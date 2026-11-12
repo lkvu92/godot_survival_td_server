@@ -1,0 +1,7 @@
+FROM python:3.12-slim-bookworm
+WORKDIR /app
+COPY requirements-node.txt ./
+RUN pip install --no-cache-dir -r requirements-node.txt
+COPY node_readiness.py ./
+USER 65534:65534
+CMD ["python", "-B", "node_readiness.py"]

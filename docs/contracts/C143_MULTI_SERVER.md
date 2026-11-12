@@ -1,12 +1,36 @@
 # C143 — Multi-server progression and lifecycle
 
-Version: 1.5.3
+Version: 1.6.0
 Status: IN_PROGRESS  
-Updated: 2026-10-19
+Updated: 2026-11-07
 
-## Realm names
+## Realm names — database only (1.6.0)
 
-`server/data/server_realms.json` reserves geographically themed xianxia display names for S1..S20. Registry `game_servers.display_name` is authoritative; store only the realm name, render `S<number> - <name>` in the client. Local sync changes existing generic/blank names only, preserves custom names and all server IDs/generations/status/admission and characters, bumps registry revision and records an audit. It never creates or opens servers. New server operators use the reserved display name in the existing create/update RPC. No client-local realm mapping or gameplay fallback.
+`game_servers.display_name` is the only source of server names. Web create/update/delete
+never read or write a local realm-name catalog. Remove the old JSON sync tool and
+catalog; reserved unused names may remain in human-readable documentation only.
+No DB name is overwritten from a file. Godot keeps rendering `S<number> - <name>`
+from server responses; no client name mapping or offline gameplay fallback.
+
+Create, update, enable and disable RPCs return the committed public registry fields:
+{server_id,display_name,status,generation,revision,opens_at,allow_new_characters,
+placement_id,config_version}; disable also returns active_requests/drained. Create
+replays return the current full server row and replayed:true in the existing query.
+Do not add post-mutation inspect calls or expose create_payload. Existing CAS,
+request fingerprints, config checks, authorization and atomic audit remain.
+
+Web uses returned DB values instead of overlaying submitted form values. A create
+followed by a rejected enable reports the created disabled record and explains the
+partial outcome; it cannot claim the server is open. DELETE keeps plan/execute/step
+and returns {status:"ok",message,data:{job_id,job_status,completed}}: HTTP200 only
+for a succeeded job, HTTP202 for accepted/incomplete work. Step failure cannot be
+reported as deletion complete. Missing job ID is an invalid upstream response.
+The shared ConfirmDialog is the sole delete confirmation (no native confirm).
+
+Validation: registry SQL regression for full rows/replay/conflict/audit; web BFF
+tests for DB-canonical values, incomplete/failed/succeeded delete, unauthorized
+requests and no filesystem dependencies; lint/typecheck/Cloudflare build+preview.
+No production deployment or destructive server operation is implied.
 
 ## Scope
 
@@ -54,7 +78,7 @@ The reusable migration CLI defaults to plan. Explicit environment, database iden
 
 ## Acceptance
 
-Seed supports `{table:"bundle",requests:[existing seed payloads...]}`: all requests validate/compile before one transaction executes under a shared advisory lock. A failed request or readback rolls back the complete bundle. Seed remains shared catalog/config only, never creates/resets registry, characters, storage, ledger or migration checkpoints. CLI loads every input before submitting a single bundle; no fallback to partial legacy seeding on unsupported runtime. Published releases/order snapshots remain unchanged unless explicitly published separately. Existing player data blocks destructive hero pruning; obsolete items remain for historical references. Deploy retains its explicit existing seed workflow. Tests must reseed twice after S1 migration and compare player/financial/registry/checkpoint data, plus inject a final-request error to prove no partial catalog writes.
+Seed supports `{table:"bundle",requests:[existing seed payloads...]}`: all requests validate/compile before one transaction executes under a shared advisory lock. A failed request or readback rolls back the complete bundle. Seed remains shared catalog/config only, never creates/resets registry, characters, storage, ledger or migration checkpoints. CLI loads every input before submitting a single bundle; no fallback to partial legacy seeding on unsupported runtime. Published releases/order snapshots remain unchanged unless explicitly published separately. Existing player data blocks destructive hero pruning; obsolete items remain for historical references. C119 v2.0.0 supersedes reseed behavior: deployed DBs are adopted and subsequent seeds skip without catalog/config writes. Deploy keeps the command as an initial bootstrap check only. Tests must reseed twice after S1 migration and compare player/financial/registry/checkpoint data, plus inject a final-request error to prove no partial catalog writes.
 
 Build runtime, Godot parse, repository static suites, cross-server isolation, callback routing, lifecycle concurrency/retry, migration reconciliation, UI selection/error recovery and load evidence must pass before ACTIVE. Incomplete capabilities remain documented and cannot be reported as completed.
 
@@ -62,6 +86,7 @@ Build runtime, Godot parse, repository static suites, cross-server isolation, ca
 
 | Version | Date | Change |
 |---|---|---|
+| 1.6.0 | 2026-11-07 | Registry DB only; remove realm JSON sync, return complete mutation rows without post-read, report lifecycle job completion accurately. |
 | 1.5.3 | 2026-10-23 | Reserve 20 realm names, name local S1 Thanh Vân Giới, and normalize blank/prefixed selection headings without duplicating server numbers. |
 | 1.5.2 | 2026-10-19 | Include player_item_requests character-scoped idempotency records in repository, S1 migration and Google transfer; preserve original markers. |
 | 1.5.1 | 2026-10-19 | Server list has_character is non-null boolean; client accepts only literal true and safely handles legacy null flags. |

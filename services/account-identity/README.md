@@ -94,7 +94,7 @@ location /account/ {
 
 Nakama accesses internal Google verification routes directly through the Docker service name, not through this public proxy. Internal routes require the separate bridge secret and do not share public IP throttling.
 
-Client defaults to production `https://api.lkvustudio.com/account` and development `http://<Nakama host>:18083/account`. Override origin with project setting `account_identity/production_url` or `account_identity/develop_url` when necessary. Confirmation pages use the same origin. Static policy/deletion pages are mounted read-only at `/account/privacy-policy/` and `/account/delete-account/`.
+Client defaults to the stable gateway origin derived from `nakama/{environment}_gateway_url`: production `https://gateway.lkvustudio.com/account`, development `http://127.0.0.1:8787/account`. Overrides must also target a stable gateway. Override origin with project setting `account_identity/production_url` or `account_identity/develop_url` when necessary. Confirmation pages use the same origin. Static policy/deletion pages are mounted read-only at `/account/privacy-policy/` and `/account/delete-account/`.
 
 Do not enable enforcement until SMTP/proxy/backend/client are ready. With the flag disabled, old email authentication behavior remains; the new client registration path still requires this service. Do not ship the new client before preparing the backend.
 
@@ -116,7 +116,7 @@ On backup restore keep service closed, restore the current deletion/tombstone le
 
 ## Transactional email design
 
-`src/mail-template.js` renders four purpose-specific HTML + plain-text messages. It uses the game's jade/gold visual language, ivory reading surface, 600px presentation tables and inline essential styles. No remote images/fonts, trackers, scripts or forms are included. Outlook VML button fallback and visible copyable URL accompany the normal CTA. Expiry is the challenge's actual timestamp in GMT+7; delivery does not restart its 15-minute lifetime. Deletion email opens a review page and never implies a click immediately deletes an account.
+`src/mail-template.js` renders five purpose-specific account mails (`renderAccountMail`) plus the deletion-received / archived notices (`renderDeletionNotice`) as HTML + plain text. v2 matches the web UI: jade gradient header with gold italic wordmark and category pill, double gold filigree frame, parchment info cards, gold-bordered pill CTA, jade footer. 600px presentation tables, inline styles only; no remote images/fonts, trackers, scripts or forms. Outlook VML button fallback and visible copyable URL accompany the CTA. Expiry is the challenge's actual timestamp in GMT+7. Deletion email opens a review page and never implies a click immediately deletes an account.
 
 Automated contrast checks cover every authored text/background pair at WCAG AA 4.5:1. Browser previews check 760px and 375px layouts and the matching confirmation page. These checks do not certify every inbox client or forced dark-mode transformation; final acceptance must include Gmail mobile/web and the Outlook versions in the supported device matrix.
 

@@ -2,6 +2,7 @@
 // recalibration, profile changes, historical hash rewriting or production access.
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
 const {execFileSync} = require('node:child_process');
+require('./legacy_sync_guard.cjs').assertLegacySyncAllowed('sync_campaign_recommendations_local.cjs');
 const ROOT = path.resolve(__dirname, '..'), WORKSPACE = path.dirname(ROOT);
 const PROJECT = 'survival_td_local', PG = PROJECT + '-postgres-1', NK = PROJECT + '-nakama-1';
 const quote = text => "'" + String(text).replace(/'/g, "''") + "'";

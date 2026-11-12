@@ -1,4 +1,5 @@
 const fs=require('fs'),path=require('path'),assert=require('assert'),{execFileSync}=require('child_process');
+require('./legacy_sync_guard.cjs').assertLegacySyncAllowed('install_enemy_attack_speed_local.cjs');
 const container='survival_td_local-postgres-1';
 const run=(args,input)=>execFileSync('docker',args,{input,encoding:'utf8',maxBuffer:32*1024*1024,stdio:['pipe','pipe','pipe']}).trim();
 assert.equal(JSON.parse(run(['inspect',container]))[0].Config.Labels['com.docker.compose.project'],'survival_td_local');

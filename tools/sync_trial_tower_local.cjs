@@ -1,6 +1,7 @@
 // Sync only trial_tower to the explicitly named local development container.
 const {execFileSync} = require('child_process');
 const fs = require('fs'), path = require('path'), assert = require('assert');
+require('./legacy_sync_guard.cjs').assertLegacySyncAllowed('sync_trial_tower_local.cjs');
 const container = 'survival_td_local-nakama-1';
 const docker = args => execFileSync('docker', args, {encoding:'utf8', stdio:['pipe','pipe','pipe']}).trim();
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));

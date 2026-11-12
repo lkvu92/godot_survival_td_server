@@ -1,6 +1,7 @@
 // Explicit local-only, hero-skill-only seed. Never print container credentials.
 const fs=require('fs'),path=require('path'),assert=require('assert');
 const {execFileSync}=require('child_process');
+require('./legacy_sync_guard.cjs').assertLegacySyncAllowed('sync_hero_skill_damage_local.cjs');
 const docker=args=>execFileSync('docker',args,{encoding:'utf8',stdio:['pipe','pipe','pipe']}).trim();
 const environment=meta=>Object.fromEntries(meta.Config.Env.map(e=>{const i=e.indexOf('=');return[e.slice(0,i),e.slice(i+1)];}));
 const keepAlive=setInterval(()=>{},1000);

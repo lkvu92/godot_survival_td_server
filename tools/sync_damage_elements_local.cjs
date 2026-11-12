@@ -1,5 +1,6 @@
 /* C240: local-only element metadata patch; preserve balance, profiles and releases. */
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{execFileSync}=require('node:child_process');
+require('./legacy_sync_guard.cjs').assertLegacySyncAllowed('sync_damage_elements_local.cjs');
 const mode=process.argv[2];if(!['--check','--apply','--verify'].includes(mode))throw Error('Use --check|--apply|--verify');
 const root=path.resolve(__dirname,'..'),project='survival_td_local',pg=project+'-postgres-1',nk=project+'-nakama-1';
 const docker=(args,input)=>execFileSync('docker',args,{input,encoding:'utf8',stdio:['pipe','pipe','pipe']}).trim();

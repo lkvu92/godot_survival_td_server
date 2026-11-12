@@ -128,13 +128,13 @@ const getPlayerAvatars: nkruntime.RpcFunction = (ctx, _logger, nk, payload) => {
     return JSON.stringify({ success: true, avatars });
 };
 
-function defaultPlayerProfile(displayName: string): any {
+function defaultPlayerProfile(nk:nkruntime.Nakama, displayName: string): any {
     return {
         display_name: displayName,
         avatar_url: "hero_1",
-        level: 1, exp: 0, next_level_exp: 1000, progression_version: 2, vip: 0, vip_exp: 0,
+        level: 1, exp: 0, next_level_exp: progressionNextUserExp(nk,1), progression_version: 2, vip: 0, vip_exp: 0,
         feature_unlocks: {schema_version:1,unlocked:{},completed_tours:[]},
-        stamina: 30, last_stamina_update: 0,
+        stamina: staminaMax(nk), last_stamina_update: 0,
         resources: { gold: 1000, gems: 100 },
         elements: { metal: 0, wood: 0, water: 0, fire: 0, earth: 0 },
         unlocked_arcs: ["arc_0", "arc_2"],
@@ -170,7 +170,7 @@ function canonicalHeroStates(nk: nkruntime.Nakama, source: any): any[] {
             hero_id: id,
             level: existing ? Math.max(1, Number(existing.level || 1)) : 1,
             exp: existing ? Math.max(0, Number(existing.exp || 0)) : 0,
-            next_level_exp: existing ? Math.max(0, Number(existing.next_level_exp || 1000)) : 1000,
+            next_level_exp: progressionNextHeroExp(nk,existing ? Number(existing.level || 1) : 1),
             owned: existing ? existing.owned === true : freeHero,
             // C238: derived stats must follow current balance, including existing heroes.
             current_attribute: progressionHeroAttributes(nk, id, existing ? Math.max(1, Number(existing.level || 1)) : 1)
@@ -219,7 +219,7 @@ const savePlayerProfile: nkruntime.RpcFunction = (
         } else {
             // Account bootstrap is completely server-owned; client supplied
             // currency, unlocks, elements, hero stats and talent rolls are ignored.
-            data.profile = defaultPlayerProfile("");
+            data.profile = defaultPlayerProfile(nk, "");
             ensurePlayerName(nk, ctx.userId, data.profile);
             cultivationEnsureProfile(nk, data.profile, false);
         }
@@ -301,6 +301,8 @@ const abandonRun: nkruntime.RpcFunction = (ctx, _logger, nk, payload) => {
         || (encounterId && (!storedProfile || String((storedProfile.value.breakthrough || {}).encounter_id || "") !== encounterId))) {
         return JSON.stringify({success: false, message: "Run identity no longer matches"});
     }
+    const purse=nk.storageRead([{collection:"player_combat_items",key:"active",userId:ctx.userId}]);
+    if (purse.length && purse[0].value.run_id===(runId||encounterId) && !purse[0].value.closed) return JSON.stringify({success:false,code:"ITEM_RESULT_REJECTED",message:"Reconcile items before exiting"});
     const writes: nkruntime.StorageWriteRequest[] = [];
     if (runId && stage && stage.value.status === "active") {
         const run = stage.value;
@@ -376,7 +378,7 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
 		}
 	}
     if (!profileObject) {
-        result.profile = defaultPlayerProfile("");
+        result.profile = defaultPlayerProfile(nk, "");
         ensurePlayerName(nk, ctx.userId, result.profile);
         cultivationEnsureProfile(nk, result.profile, false);
         repairWrites.push({ collection: "player_profiles", key: "main", userId: ctx.userId,
@@ -391,7 +393,7 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
     }
     const canonicalHeroes = canonicalHeroStates(nk, result.heroes);
     for (const hero of canonicalHeroes) {
-        const next=Number(hero.level)>=PROGRESSION_MAX_LEVEL?0:progressionNextHeroExp(nk,Number(hero.level||1));
+        const next=Number(hero.level)>=progressionMaxHeroLevel(nk)?0:progressionNextHeroExp(nk,Number(hero.level||1));
         hero.exp=Math.min(Math.max(0,Number(hero.exp||0)),next);
         hero.next_level_exp=next;
     }
@@ -440,8 +442,8 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
         // Never advance beyond an unsettled historical sweep debit. The bounded
         // worker reconstructs regeneration between rounds after a restart.
         const now = Math.floor(sweepStaminaTime(result.profile,realNow*1000)/1000);
-        const interval = Math.max(1, Number(getRemoteConfigValue(nk, "system", "stamina_regen_interval_sec", 300)));
-        const amount = Math.max(0, Number(getRemoteConfigValue(nk, "system", "stamina_regen_amount", 1)));
+        const staminaRules=staminaConfig(nk);
+        const interval=staminaRules.stamina_regen_interval_sec, amount=staminaRules.stamina_regen_amount;
         const hasLastStaminaUpdate = Number(result.profile.last_stamina_update || 0) > 0;
         const last = hasLastStaminaUpdate
             ? Math.max(0, Number(result.profile.last_stamina_update))

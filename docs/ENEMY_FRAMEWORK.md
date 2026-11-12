@@ -94,3 +94,18 @@ The ten order-1 stages of arc_2 are migrated on local Nakama with 6 species, per
 ## User correction v1.4.1
 
 Arc 1 now uses one element and the exact legacy distribution: 70% arc element, 30% authored species element. Current Arc 1 authored species are all fire, hence the effective distribution is fire-only. Arcs 1-5 cannot use multiple elements; only Arc 6+ may do so. Creep primary element remains inside its original HP-bar anchor, extras extend left. Boss secondary elements are in a horizontal HUD row below its HP bar. See [correction evidence](reports/C239_UI_ELEMENT_CORRECTION.md).
+
+
+## Fresh local cluster after initial seed
+
+The current seed contains 73 legacy stages. Do not flip only enemy_framework_version or run retired installers over an initialized DB. Use the existing target-derived C239/C259 rollout through its local wrapper:
+
+```powershell
+cd E:\LKVU\survival_td_godot\server
+python tools/initialize_campaign_v2_local.py
+python tools/initialize_campaign_v2_local.py --apply
+```
+
+Default is read-only. It uses `.env.sv1.develop` and `client/temp/enemy-asset-sources.json` (export with the command in ENEMY_CATALOG_ADMIN.md if missing), verifies canonical IDs/count/timing/EXP and projected references against a consistent DB snapshot, and saves backup/CAS rollback artifacts under ignored nakama/backups/c239-local-v2. Apply imports the empty C259 editor, migrates the 70 canonical campaign stages and publishes enemy/global config atomically. Three compatibility stages remain legacy; account/profile/identity/seed-marker/registry hashes remain unchanged. Managed catalogs are refused. Later edits use Admin APIs. Opening a migrated stage does not save it or switch scheduler.
+
+No seed or separate config publish is needed afterwards. Refresh Stage Designer to see 70 campaign stages. `python tests/test_campaign_v2_local.py` rehearses SQL in a disposable schema and rolls it back. `node tests/test_campaign_stage_admission.cjs <backup-folder>` validates all 70 documents/210 difficulty plans offline. Neither is production balance/performance acceptance.

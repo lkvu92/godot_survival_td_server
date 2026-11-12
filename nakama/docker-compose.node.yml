@@ -1,0 +1,351 @@
+# C274: all application boot goes through deploy-node.sh; restart is intentionally disabled.
+services:
+  nakama:
+    image: heroiclabs/nakama:3.24.2
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-nakama}
+      POSTGRES_USER: ${POSTGRES_USER:?Required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Required in .env}
+      NAKAMA_SERVER_KEY: ${NAKAMA_SERVER_KEY:?Required in .env}
+      NAKAMA_CONSOLE_USERNAME: ${NAKAMA_CONSOLE_USERNAME:?Required in .env}
+      NAKAMA_CONSOLE_PASSWORD: ${NAKAMA_CONSOLE_PASSWORD:?Required in .env}
+      NAKAMA_CONSOLE_SIGNING_KEY: ${NAKAMA_CONSOLE_SIGNING_KEY:?Required in .env}
+      NAKAMA_CONSOLE_MFA_KEY: ${NAKAMA_CONSOLE_MFA_KEY:?Required in .env}
+      NAKAMA_SESSION_ENCRYPTION_KEY: ${NAKAMA_SESSION_ENCRYPTION_KEY:?Required in
+        .env}
+      NAKAMA_SESSION_REFRESH_ENCRYPTION_KEY: ${NAKAMA_SESSION_REFRESH_ENCRYPTION_KEY:?Required
+        in .env}
+      NAKAMA_HTTP_KEY: ${NAKAMA_HTTP_KEY:?Required in .env}
+      MONETIZATION_VERIFIER_SECRET: ${MONETIZATION_VERIFIER_SECRET:?Required in .env}
+      APP_ENVIRONMENT: ${APP_ENVIRONMENT:-production}
+      SPEEDSMS_ACCESS_TOKEN: ${SPEEDSMS_ACCESS_TOKEN:-}
+      SPEEDSMS_SMS_TYPE: ${SPEEDSMS_SMS_TYPE:-4}
+      SPEEDSMS_SENDER: ${SPEEDSMS_SENDER:-}
+      SPEEDSMS_OTP_HMAC_KEY: ${SPEEDSMS_OTP_HMAC_KEY:-}
+      SPEEDSMS_CONTENT: ${SPEEDSMS_CONTENT:-}
+      MULTI_SERVER_ENABLED: 'true'
+      ACCOUNT_IDENTITY_ENABLED: 'true'
+      ACCOUNT_IDENTITY_SECRET: ${ACCOUNT_IDENTITY_SECRET:-}
+      ANDROID_PACKAGE_NAME: ${ANDROID_PACKAGE_NAME:-vn.lkvu92.survivaltd}
+      CONFIG_ADMIN_USER_ID: ${CONFIG_ADMIN_USER_ID:?Required in .env}
+      GOOGLE_PLAY_TESTER_EMAILS: ${GOOGLE_PLAY_TESTER_EMAILS:-}
+      ADMOB_REWARDED_UNIT_ID_DEVELOP: ${ADMOB_REWARDED_UNIT_ID_DEVELOP:-ca-app-pub-3940256099942544/5224354917}
+      ADMOB_REWARDED_UNIT_ID_PRODUCTION: ${ADMOB_REWARDED_UNIT_ID_PRODUCTION:?Required
+        in .env}
+      POSTGRES_HOST: ${DATA_CENTER_HOST:?Required}
+      POSTGRES_PORT: ${PGBOUNCER_PORT:-6432}
+      POSTGRES_DIRECT_PORT: ${POSTGRES_DIRECT_PORT:-5432}
+      NODE_ID: ${NODE_ID:?Required}
+      CONFIG_PUBLISH_TOKEN: ${CONFIG_PUBLISH_TOKEN:?Required}
+    entrypoint:
+    - /nakama/nakama
+    ports:
+    - 127.0.0.1:${NAKAMA_HTTP_PORT:-7350}:7350
+    - 127.0.0.1:${CONSOLE_PORT:-7351}:7351
+    volumes:
+    - type: bind
+      source: ./data
+      target: /nakama/data
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ${IAP_SECRET_FILE:-./iap.secret.yml}
+      target: /run/secrets/nakama-iap.yml
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ${RUNTIME_SECRET_FILE:-./runtime.node.secret.yml}
+      target: /run/secrets/nakama-runtime.yml
+      read_only: true
+      bind:
+        create_host_path: false
+    healthcheck:
+      test:
+      - CMD
+      - /nakama/nakama
+      - healthcheck
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: 'no'
+    mem_limit: ${NAKAMA_MEM_LIMIT:-2000m}
+    cpus: ${NAKAMA_CPU_LIMIT:-2.5}
+    command:
+    - --config
+    - /nakama/data/local.yml
+    - --config
+    - /run/secrets/nakama-iap.yml
+    - --config
+    - /run/secrets/nakama-runtime.yml
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  sweep-worker:
+    image: python:3.12-alpine
+    command:
+    - python
+    - -B
+    - /app/sweep_tick.py
+    environment:
+      NAKAMA_URL: http://nakama:7350
+      NAKAMA_HTTP_KEY: ${NAKAMA_HTTP_KEY:?Required}
+      APP_ENVIRONMENT: ${APP_ENVIRONMENT:-production}
+      REDIS_ADDR: ${REDIS_ADDR:?Required}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Required}
+      NODE_ID: ${NODE_ID:?Required}
+    volumes:
+    - ./sweep_tick.py:/app/sweep_tick.py:ro
+    - ./redis_leader.py:/app/redis_leader.py:ro
+    restart: 'no'
+    init: true
+    read_only: true
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    mem_limit: 64m
+    cpus: 0.25
+    depends_on:
+      nakama:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  mail-worker:
+    image: python:3.12-alpine
+    command:
+    - python
+    - -B
+    - /app/mail_tick.py
+    environment:
+      NAKAMA_URL: http://nakama:7350
+      NAKAMA_HTTP_KEY: ${NAKAMA_HTTP_KEY:?Required}
+      APP_ENVIRONMENT: ${APP_ENVIRONMENT:-production}
+      REDIS_ADDR: ${REDIS_ADDR:?Required}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Required}
+      NODE_ID: ${NODE_ID:?Required}
+    volumes:
+    - ./mail_tick.py:/app/mail_tick.py:ro
+    - ./redis_leader.py:/app/redis_leader.py:ro
+    restart: 'no'
+    init: true
+    read_only: true
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    mem_limit: 64m
+    cpus: 0.25
+    depends_on:
+      nakama:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  monetization-verifier:
+    build:
+      context: ../services/monetization-verifier
+    image: survival-td-monetization-verifier:${RELEASE_ID:?Required}
+    environment:
+      PORT: '8080'
+      APP_ENVIRONMENT: ${APP_ENVIRONMENT:-production}
+      MONETIZATION_VERIFIER_SECRET: ${MONETIZATION_VERIFIER_SECRET:?Required in .env}
+      ADMOB_REWARDED_UNIT_ID_DEVELOP: ${ADMOB_REWARDED_UNIT_ID_DEVELOP:-ca-app-pub-3940256099942544/5224354917}
+      ADMOB_REWARDED_UNIT_ID_PRODUCTION: ${ADMOB_REWARDED_UNIT_ID_PRODUCTION:-ca-app-pub-2623237649967496/5496497462}
+      NAKAMA_DEVELOP_URL: http://nakama:7350
+      NAKAMA_PRODUCTION_URL: ${NAKAMA_PRODUCTION_URL:-http://nakama:7350}
+      NAKAMA_HTTP_KEY: ${NAKAMA_HTTP_KEY:?Required in .env}
+      GOOGLE_PUBSUB_AUDIENCE: ${GOOGLE_PUBSUB_AUDIENCE:-https://gateway.lkvustudio.com/google-play/rtdn}
+      GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL: ${GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL:-}
+      PURCHASE_RECOVERY_ENCRYPTION_KEY: ${PURCHASE_RECOVERY_ENCRYPTION_KEY:-}
+      PURCHASE_RECOVERY_ENABLED: ${PURCHASE_RECOVERY_ENABLED:-false}
+      GOOGLE_PLAY_PACKAGE_NAME: ${ANDROID_PACKAGE_NAME:-vn.lkvu92.survivaltd}
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/google-play-service-account.json
+    volumes:
+    - type: bind
+      source: ${GOOGLE_PLAY_SA_FILE:-./google-play-service-account.json}
+      target: /run/secrets/google-play-service-account.json
+      read_only: true
+      bind:
+        create_host_path: false
+    ports:
+    - ${MONETIZATION_BIND:-127.0.0.1}:${MONETIZATION_PORT:-8082}:8080
+    restart: 'no'
+    mem_limit: 384m
+    cpus: 0.5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  account-identity:
+    build:
+      context: ../services/account-identity
+    environment:
+      PORT: '8080'
+      APP_ENVIRONMENT: ${APP_ENVIRONMENT:-production}
+      PGHOST: ${DATA_CENTER_HOST:?Required}
+      PGPORT: ${POSTGRES_DIRECT_PORT:-5432}
+      PGDATABASE: ${POSTGRES_DB:-nakama}
+      PGUSER: ${POSTGRES_USER:?Required}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Required}
+      NAKAMA_URL: http://nakama:7350
+      NAKAMA_HTTP_KEY: ${NAKAMA_HTTP_KEY:?Required}
+      ACCOUNT_IDENTITY_SECRET: ${ACCOUNT_IDENTITY_SECRET:-}
+      ACCOUNT_IDENTITY_OUTBOX_KEY: ${ACCOUNT_IDENTITY_OUTBOX_KEY:-}
+      ACCOUNT_RETENTION_KEY: ${ACCOUNT_RETENTION_KEY:-}
+      ACCOUNT_RETENTION_KEY_ID: ${ACCOUNT_RETENTION_KEY_ID:-}
+      ACCOUNT_RETENTION_KEYS_JSON: ${ACCOUNT_RETENTION_KEYS_JSON:-}
+      ACCOUNT_IDENTITY_PUBLIC_URL: ${ACCOUNT_IDENTITY_PUBLIC_URL:-https://gateway.lkvustudio.com}
+      WEB_CLIENT_URL: ${WEB_CLIENT_URL:-}
+      GOOGLE_WEB_CLIENT_IDS: ${GOOGLE_WEB_CLIENT_IDS:-}
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_REPLY_TO: ${SMTP_REPLY_TO:-admin@lkvustudio.com}
+      ACCOUNT_IDENTITY_PGPOOL_MAX: ${ACCOUNT_IDENTITY_PGPOOL_MAX:-5}
+    volumes:
+    - ../public/privacy-policy:/app/documents/privacy-policy:ro
+    - ../public/delete-account:/app/documents/delete-account:ro
+    ports:
+    - 127.0.0.1:${ACCOUNT_IDENTITY_PORT:-18083}:8080
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - -e
+      - fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    init: true
+    read_only: true
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    restart: 'no'
+    mem_limit: 256m
+    cpus: 0.5
+    image: survival-td-account-identity:${RELEASE_ID:?Required}
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  weekly-leaderboard-worker:
+    image: python:3.12-alpine
+    command:
+    - python
+    - -B
+    - /app/weekly_leaderboard_tick.py
+    - --daemon
+    environment:
+      NAKAMA_URL: http://nakama:7350
+      NAKAMA_HTTP_KEY: ${NAKAMA_HTTP_KEY:?Required}
+      APP_ENVIRONMENT: ${APP_ENVIRONMENT:-production}
+      REDIS_ADDR: ${REDIS_ADDR:?Required}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Required}
+      NODE_ID: ${NODE_ID:?Required}
+    volumes:
+    - ./weekly_leaderboard_tick.py:/app/weekly_leaderboard_tick.py:ro
+    - ./seed_all.py:/app/seed_all.py:ro
+    - ./redis_leader.py:/app/redis_leader.py:ro
+    depends_on:
+      nakama:
+        condition: service_healthy
+    restart: 'no'
+    init: true
+    read_only: true
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    mem_limit: 64m
+    cpus: 0.25
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  migrate:
+    image: heroiclabs/nakama:3.24.2
+    profiles:
+    - tools
+    entrypoint:
+    - /nakama/nakama
+    command:
+    - migrate
+    - up
+    - --config
+    - /run/secrets/nakama-runtime.yml
+    volumes:
+    - type: bind
+      source: ${MIGRATION_SECRET_FILE:-./runtime.migration.secret.yml}
+      target: /run/secrets/nakama-runtime.yml
+      read_only: true
+      bind:
+        create_host_path: false
+    restart: 'no'
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  uptime-kuma:
+    image: louislam/uptime-kuma:1.23.16
+    profiles:
+    - monitoring
+    ports:
+    - 127.0.0.1:3001:3001
+    volumes:
+    - monitoring:/app/data
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+  readiness:
+    build:
+      context: .
+      dockerfile: Dockerfile.readiness
+    ports:
+    - 127.0.0.1:${READINESS_PORT:-17350}:8080
+    environment:
+      PGHOST: ${DATA_CENTER_HOST:?Required}
+      PGPORT: ${PGBOUNCER_PORT:-6432}
+      PGDATABASE: ${POSTGRES_DB:-nakama}
+      PGUSER: ${POSTGRES_USER:?Required}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Required}
+    volumes:
+    - ${NODE_STATE_DIR:-./.node-state}:/state:ro
+    restart: 'no'
+    read_only: true
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    mem_limit: 128m
+    cpus: 0.25
+    image: survival-td-readiness:${RELEASE_ID:?Required}
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+volumes:
+  monitoring: {}

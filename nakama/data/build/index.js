@@ -480,6 +480,21 @@ const claimServerWeekly = (ctx, _logger, nk, payload) => {
   return JSON.stringify({ success: true, already_claimed: false, rewards, profile: p.value, inventory: i.value.items });
 };
 
+var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __propIsEnum = Object.prototype.propertyIsEnumerable;
+var __objRest = (source, exclude) => {
+  var target = {};
+  for (var prop in source)
+    if (__hasOwnProp.call(source, prop) && exclude.indexOf(prop) < 0)
+      target[prop] = source[prop];
+  if (source != null && __getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(source)) {
+      if (exclude.indexOf(prop) < 0 && __propIsEnum.call(source, prop))
+        target[prop] = source[prop];
+    }
+  return target;
+};
 const adminPlayerDataExport = (ctx, _logger, nk, payload) => {
   const denied = requireServerAdmin(ctx);
   if (denied) return denied;
@@ -554,6 +569,7 @@ function rpcAdminWhoami(ctx, _l, _n, _p) {
   if (!isConfigAdmin(ctx)) throw { message: "Forbidden", code: 7 };
   return JSON.stringify({ success: true, user_id: ctx.userId, role: "admin" });
 }
+const SERVER_ADMIN_PUBLIC_FIELDS = "server_id,display_name,status,generation,revision,opens_at,allow_new_characters,placement_id,config_version";
 function serverAdminHandler(action) {
   return (ctx, _logger, nk, payload) => {
     const denied = requireServerAdmin(ctx);
@@ -596,8 +612,12 @@ function serverAdminHandler(action) {
         allow_new_characters: req.allow_new_characters === true,
         reason: req.reason.trim()
       });
-      const previous = nk.sqlQuery("SELECT server_id,create_payload=$2::JSONB AS same FROM game_servers WHERE create_request_id=$1", [req.request_id, canonical]);
-      if (previous.length) return previous[0].same ? JSON.stringify({ success: true, server_id: previous[0].server_id, replayed: true }) : serverFailure("REQUEST_ID_CONFLICT", 409, "Request ID already used with another payload");
+      const previous = nk.sqlQuery(`SELECT ${SERVER_ADMIN_PUBLIC_FIELDS},create_payload=$2::JSONB AS same FROM game_servers WHERE create_request_id=$1`, [req.request_id, canonical]);
+      if (previous.length) {
+        if (!previous[0].same) return serverFailure("REQUEST_ID_CONFLICT", 409, "Request ID already used with another payload");
+        const _a = previous[0], { same } = _a, server = __objRest(_a, ["same"]);
+        return JSON.stringify({ success: true, server_id: server.server_id, server, replayed: true });
+      }
       const release = nk.sqlQuery("SELECT 1 FROM remote_config_releases WHERE config_version=$1", [req.config_version]);
       if (!release.length) return serverFailure("CONFIG_NOT_FOUND", 409, "Published config release not found");
       const rows = nk.sqlQuery(`WITH created AS (
@@ -606,7 +626,7 @@ function serverAdminHandler(action) {
             ), audited AS (
                 INSERT INTO server_operation_audit(server_id,actor_id,action,reason,after_revision)
                 SELECT server_id,$8::UUID,'create',$9,revision FROM created RETURNING id
-            ) SELECT server_id,generation,revision,status FROM created`, [
+            ) SELECT ${SERVER_ADMIN_PUBLIC_FIELDS} FROM created`, [
         req.server_id,
         req.display_name.trim(),
         req.opens_at,
@@ -618,8 +638,11 @@ function serverAdminHandler(action) {
         req.reason.trim()
       ]);
       if (!rows.length) {
-        const raced = nk.sqlQuery("SELECT server_id,create_payload=$2::JSONB AS same FROM game_servers WHERE create_request_id=$1", [req.request_id, canonical]);
-        if (raced.length && raced[0].same) return JSON.stringify({ success: true, server_id: raced[0].server_id, replayed: true });
+        const raced = nk.sqlQuery(`SELECT ${SERVER_ADMIN_PUBLIC_FIELDS},create_payload=$2::JSONB AS same FROM game_servers WHERE create_request_id=$1`, [req.request_id, canonical]);
+        if (raced.length && raced[0].same) {
+          const _b = raced[0], { same } = _b, server = __objRest(_b, ["same"]);
+          return JSON.stringify({ success: true, server_id: server.server_id, server, replayed: true });
+        }
         return serverFailure("SERVER_EXISTS", 409, "Server ID or request ID already exists");
       }
       return JSON.stringify({ success: true, server: rows[0], replayed: false });
@@ -646,7 +669,7 @@ function serverAdminHandler(action) {
       const rows = nk.sqlQuery(`WITH changed AS (
                 UPDATE game_servers SET status='disabled',revision=revision+1,updated_at=NOW()
                 WHERE server_id=$1 AND revision=$2 AND status IN ('open','scheduled','maintenance','disabled')
-                RETURNING server_id,generation,revision,status,active_requests
+                RETURNING ${SERVER_ADMIN_PUBLIC_FIELDS},active_requests
             ), audited AS (
                 INSERT INTO server_operation_audit(server_id,actor_id,action,reason,before_revision,after_revision)
                 SELECT server_id,$3::UUID,'disable',$4,$2,revision FROM changed RETURNING id
@@ -660,7 +683,7 @@ function serverAdminHandler(action) {
               WHERE s.server_id=$1 AND s.revision=$2 AND s.status IN ('disabled','maintenance','scheduled') AND s.active_requests=0
                 AND NOT EXISTS(SELECT 1 FROM server_lifecycle_jobs j WHERE j.server_id=s.server_id AND j.status<>'succeeded')
                 AND EXISTS(SELECT 1 FROM remote_config_releases r WHERE r.config_version=s.config_version)
-              RETURNING server_id,generation,revision,status
+              RETURNING ${SERVER_ADMIN_PUBLIC_FIELDS}
             ), audited AS (
               INSERT INTO server_operation_audit(server_id,actor_id,action,reason,before_revision,after_revision)
               SELECT server_id,$3::UUID,'enable',$4,$2,revision FROM changed RETURNING id
@@ -672,7 +695,7 @@ function serverAdminHandler(action) {
       const rows = nk.sqlQuery(`WITH changed AS (
               UPDATE game_servers SET display_name=$3,opens_at=$4::TIMESTAMPTZ,allow_new_characters=$5,
                 revision=revision+1,updated_at=NOW() WHERE server_id=$1 AND revision=$2 AND status IN ('disabled','maintenance','scheduled','open')
-              RETURNING server_id,generation,revision,status
+              RETURNING ${SERVER_ADMIN_PUBLIC_FIELDS}
             ), audited AS (
               INSERT INTO server_operation_audit(server_id,actor_id,action,reason,before_revision,after_revision)
               SELECT server_id,$6::UUID,'update',$7,$2,revision FROM changed RETURNING id
@@ -943,6 +966,7 @@ const CHARACTER_COLLECTIONS = [
   "player_daily_checkin",
   "weekly_leaderboard_claims",
   "player_purchase_grants",
+  "player_combat_items",
   "player_item_requests",
   "player_mail",
   "player_mail_deliveries"
@@ -952,6 +976,8 @@ function characterContext(nk) {
 }
 function characterRuntime(base, context) {
   const runtime = Object.create(base);
+  let leveling = null;
+  runtime.__readPersistentLeveling = () => leveling || (leveling = readPersistentLeveling(base));
   runtime.__characterContext = Object.freeze(Object.assign({}, context));
   const shared = ["player_settings", "player_compliance_profiles", "player_entitlements"];
   const scoped = (collection) => CHARACTER_COLLECTIONS.indexOf(collection) >= 0;
@@ -1052,6 +1078,12 @@ const createServerCharacter = (ctx, _logger, nk, payload) => {
   const server = validatedServer(nk, req);
   if (server.error) return server.error;
   if (!server.allow_new_characters) return serverFailure("CHARACTER_CREATION_CLOSED", 409, "M\xE1y ch\u1EE7 t\u1EA1m ng\u1EEBng t\u1EA1o nh\xE2n v\u1EADt m\u1EDBi.");
+  try {
+    persistentLeveling(nk);
+    staminaConfig(nk);
+  } catch (error) {
+    return serverFailure("CONFIG_INVALID", 503, String(error));
+  }
   const reserved = nk.sqlQuery(`INSERT INTO player_characters(account_id,server_id,generation,status)
       SELECT $1::UUID,s.server_id,s.generation,'initializing' FROM game_servers s
       WHERE s.server_id=$2 AND s.generation=$3 AND s.status='open' AND s.opens_at<=NOW() AND s.allow_new_characters
@@ -1070,7 +1102,7 @@ const createServerCharacter = (ctx, _logger, nk, payload) => {
   ];
   const stored = characterRead(nk, context, refs);
   const name = "Tu Gi\u1EA3 " + nk.uuidv4().replace(/-/g, "").slice(0, 6).toUpperCase();
-  const profile = defaultPlayerProfile(name);
+  const profile = defaultPlayerProfile(characterRuntime(nk, context), name);
   profile.server_id = context.serverId;
   profile.generation = context.generation;
   const values = {
@@ -1555,6 +1587,13 @@ function createGameConfigTables(nk, logger) {
             published_by TEXT NOT NULL DEFAULT 'system'
         )
     `, []);
+  const extensions = seedExtensionColumns();
+  Object.keys(extensions).forEach((table) => Object.keys(extensions[table]).forEach((column) => {
+    nk.sqlExec(`ALTER TABLE game_${table} ADD COLUMN IF NOT EXISTS ${column} ${extensions[table][column]}`, []);
+  }));
+  logger.info("Game config tables created/verified.");
+}
+function seedBootstrapDefaults(nk) {
   const defaultSettings = {
     system: {
       account_archive_operations: { "schema_version": 1, "revision": "unapproved-default", "enabled": false, "batch_size": 25, "identity_expiry": { "enabled": false, "approval_reference": null, "approved_by": null, "effective_at": null } },
@@ -1627,11 +1666,6 @@ function createGameConfigTables(nk, logger) {
                     (config_version, snapshot, min_app_version, latest_app_version, store_url, published_by)
                 VALUES (1, $1::jsonb, '1.0.0', '1.0.0', '', 'system')
                 ON CONFLICT (config_version) DO NOTHING`, [JSON.stringify(defaultSettings)]);
-  const extensions = seedExtensionColumns();
-  Object.keys(extensions).forEach((table) => Object.keys(extensions[table]).forEach((column) => {
-    nk.sqlExec(`ALTER TABLE game_${table} ADD COLUMN IF NOT EXISTS ${column} ${extensions[table][column]}`, []);
-  }));
-  logger.info("Game config tables created/verified.");
 }
 
 function createMonetizationTables(nk, logger) {
@@ -2025,12 +2059,19 @@ function validateEnemyFrameworkCatalog(value) {
   return "";
 }
 function validateSeedRequest(data) {
-  const tables = ["heroes", "enemies", "items", "skills", "stages", "stage_levels", "arcs", "cards", "effects", "talismans", "store_catalog", "content_configs", "config", "remote_settings"];
+  const tables = ["heroes", "enemies", "items", "skills", "stages", "stage_levels", "arcs", "cards", "effects", "talismans", "store_catalog", "content_configs", "config", "remote_settings", "spirit_roots"];
   if (tables.indexOf(data.table) < 0) return "Unknown table";
   if (data.replace_all !== void 0 && typeof data.replace_all !== "boolean") return "replace_all must be boolean";
   if (data.table === "config") {
     if (typeof data.config_key !== "string" || !data.config_key || !data.config_value || typeof data.config_value !== "object" || Array.isArray(data.config_value)) return "Invalid config";
-    if (data.config_key === "progression" && data.config_value.enemy_framework !== void 0) return validateEnemyFrameworkCatalog(data.config_value.enemy_framework);
+    if (data.config_key === "progression") {
+      try {
+        persistentLevelingValue(data.config_value.persistent_leveling);
+      } catch (err) {
+        return String(err && err.message ? err.message : err);
+      }
+      if (data.config_value.enemy_framework !== void 0) return validateEnemyFrameworkCatalog(data.config_value.enemy_framework);
+    }
     return "";
   }
   const ids = {};
@@ -2079,7 +2120,7 @@ function validateSeedRequest(data) {
   }
   return "";
 }
-const seedGameData = (ctx, logger, nk, payload) => {
+const seedCompileRequest = (ctx, logger, nk, payload) => {
   var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s, _t, _u, _v, _w, _x, _y, _z, _A, _B, _C, _D;
   if (ctx.userId && !isConfigAdmin(ctx)) {
     return JSON.stringify({ error: "Forbidden", code: 403 });
@@ -2091,7 +2132,7 @@ const seedGameData = (ctx, logger, nk, payload) => {
     return JSON.stringify({ error: "Invalid JSON" });
   }
   if (!data || typeof data !== "object" || Array.isArray(data)) return JSON.stringify({ error: "Expected object" });
-  if (data.table === "bundle") return seedGameDataBundle(ctx, logger, nk, data);
+  if (data.table === "bundle") return seedCompileBundle(ctx, logger, nk, data);
   const managedEnemyVersion = typeof enemyCatalogVersion === "function" ? enemyCatalogVersion(nk) : "0";
   if (managedEnemyVersion !== "0" && data.table === "enemies") return JSON.stringify({ success: true, table: "enemies", inserted: 0, preserved_catalog: true, enemy_catalog_version: managedEnemyVersion });
   if (managedEnemyVersion !== "0" && data.table === "config" && data.config_key === "progression") {
@@ -2556,6 +2597,15 @@ const seedGameData = (ctx, logger, nk, payload) => {
           inserted++;
         }
         break;
+      case "spirit_roots":
+        for (const row of rows) {
+          const invalid = srValidate(row);
+          if (invalid) return JSON.stringify({ error: invalid });
+          write("PERFORM spirit_root_save($1::jsonb,$2,TRUE)", [JSON.stringify(row), ctx.userId || "initial-seed"]);
+          checks.push(`IF NOT EXISTS(SELECT 1 FROM game_spirit_roots WHERE id=${seedSqlLiteral(row.id)} AND max_level=${row.max_level}) OR (SELECT count(*) FROM game_spirit_root_levels WHERE root_id=${seedSqlLiteral(row.id)})<>${row.max_level} THEN RAISE EXCEPTION 'Spirit root seed readback mismatch'; END IF`);
+          inserted++;
+        }
+        break;
       case "content_configs":
         for (const row of rows) {
           if (!row.id || !row.payload) return JSON.stringify({ error: "Invalid content config" });
@@ -2643,7 +2693,7 @@ const seedGameData = (ctx, logger, nk, payload) => {
     return JSON.stringify({ error: "Seed failed; no changes committed", code: 422 });
   }
 };
-function seedGameDataBundle(ctx, logger, nk, data) {
+function seedCompileBundle(ctx, logger, nk, data) {
   if (!Array.isArray(data.requests) || data.requests.length < 1 || data.requests.length > 100)
     return JSON.stringify({ error: "Invalid seed bundle", code: 400 });
   const compiled = [];
@@ -2663,7 +2713,7 @@ function seedGameDataBundle(ctx, logger, nk, data) {
   for (let i = 0; i < data.requests.length; i++) {
     const request = data.requests[i];
     if (!request || request.table === "bundle") return JSON.stringify({ error: "Nested or invalid seed bundle", request_index: i });
-    const result = JSON.parse(seedGameData(ctx, logger, planner, JSON.stringify(request)));
+    const result = JSON.parse(seedCompileRequest(ctx, logger, planner, JSON.stringify(request)));
     if (result.success !== true) return JSON.stringify({ error: result.error || "Seed validation failed", request_index: i, table: request.table });
     results.push(result);
     if (request.table === "items" || request.table === "heroes") staged[request.table] = (staged[request.table] || []).concat(request.rows.map((r) => String(r.id)));
@@ -2676,6 +2726,126 @@ function seedGameDataBundle(ctx, logger, nk, data) {
     return JSON.stringify({ error: "Atomic seed bundle rolled back", code: 409 });
   }
 }
+const SEED_AUTHORITY_TABLES = [
+  "enemy_catalog",
+  "enemy_catalog_releases",
+  "enemy_skill_catalog",
+  "enemy_stage_entries",
+  "enemy_visual_assets",
+  "enemy_visual_sets",
+  "game_arcs",
+  "game_cards",
+  "game_config",
+  "game_content_configs",
+  "game_effects",
+  "game_enemies",
+  "game_heroes",
+  "game_items",
+  "game_skills",
+  "game_spirit_root_levels",
+  "game_spirit_roots",
+  "game_stage_levels",
+  "game_stage_waves",
+  "game_stages",
+  "game_store_product_rewards",
+  "game_store_products",
+  "game_talismans",
+  "remote_config_releases",
+  "remote_config_settings"
+];
+const SEED_EXISTING_DATA_TABLES = SEED_AUTHORITY_TABLES.concat([
+  "enemy_catalog_state",
+  "monetization_purchase_orders",
+  "monetization_purchases",
+  "payment_financial_records",
+  "player_monetization_entitlements",
+  "player_vip_credits",
+  "storage",
+  "store_receipt_reservations"
+]);
+function createSeedInitializationTables(nk) {
+  nk.sqlExec(`CREATE TABLE IF NOT EXISTS game_seed_initialization (
+        id TEXT PRIMARY KEY CHECK(id='initial_data'),
+        state TEXT NOT NULL CHECK(state IN ('initialized','adopted_existing')),
+        actor TEXT NOT NULL, completed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`, []);
+  nk.sqlExec(`CREATE OR REPLACE FUNCTION game_seed_apply(commands JSONB, who TEXT)
+      RETURNS TEXT LANGUAGE plpgsql AS $bootstrap$
+      DECLARE current_state TEXT; target TEXT; populated BOOLEAN; statement TEXT;
+      BEGIN
+        PERFORM pg_advisory_xact_lock(143,2);
+        SELECT state INTO current_state FROM game_seed_initialization WHERE id='initial_data';
+        IF FOUND THEN RETURN current_state; END IF;
+        -- Block competing admin/catalog writes until emptiness and seed commit agree.
+        FOREACH target IN ARRAY ARRAY[${SEED_EXISTING_DATA_TABLES.map(seedSqlLiteral).join(",")}]::TEXT[] LOOP
+          IF to_regclass(target) IS NOT NULL THEN
+            EXECUTE format('LOCK TABLE %I IN SHARE ROW EXCLUSIVE MODE',target);
+          END IF;
+        END LOOP;
+        FOREACH target IN ARRAY ARRAY[${SEED_EXISTING_DATA_TABLES.map(seedSqlLiteral).join(",")}]::TEXT[] LOOP
+          IF to_regclass(target) IS NOT NULL THEN
+            IF target='enemy_catalog_state' THEN
+              EXECUTE 'SELECT EXISTS(SELECT 1 FROM enemy_catalog_state WHERE revision>0 OR active_release IS NOT NULL OR metadata<>''{}''::jsonb)' INTO populated;
+            ELSE
+              EXECUTE format('SELECT EXISTS(SELECT 1 FROM %I)',target) INTO populated;
+            END IF;
+            IF populated THEN
+              INSERT INTO game_seed_initialization(id,state,actor) VALUES('initial_data','adopted_existing',who);
+              RETURN 'adopted_existing';
+            END IF;
+          END IF;
+        END LOOP;
+        IF jsonb_typeof(commands) IS DISTINCT FROM 'array' THEN RAISE EXCEPTION 'INVALID_SEED_COMMANDS'; END IF;
+        IF jsonb_array_length(commands)=0 THEN RETURN 'pending'; END IF;
+        FOR statement IN SELECT jsonb_array_elements_text(commands) LOOP EXECUTE statement; END LOOP;
+        INSERT INTO game_seed_initialization(id,state,actor) VALUES('initial_data','initialized',who);
+        RETURN 'applied';
+      END $bootstrap$`, []);
+  nk.sqlQuery("SELECT game_seed_apply('[]'::jsonb,'startup') AS state", []);
+}
+function seedInitialBundleError(data) {
+  if (data.table !== "bundle" || !Array.isArray(data.requests) || !data.requests.length || data.requests.length > 100)
+    return "Initial seed requires one complete bundle; use admin/API or an explicit migration for changes";
+  const tables = ["heroes", "enemies", "items", "skills", "arcs", "stages", "stage_levels", "cards", "effects", "talismans", "store_catalog", "content_configs", "remote_settings", "spirit_roots"];
+  for (const table of tables) if (!data.requests.some((r) => r && r.table === table && Array.isArray(r.rows) && r.rows.length)) return "Incomplete initial bundle: " + table;
+  if (!data.requests.some((r) => r && r.table === "config" && r.config_key === "progression" && r.config_value)) return "Incomplete initial bundle: progression";
+  for (const id of SPIRIT_ROOT_IDS) if (!data.requests.some((r) => r && r.table === "spirit_roots" && r.rows.some((v) => v && v.id === id))) return "Incomplete initial spirit root: " + id;
+  const configs = ["trial_tower", "daily_checkin", "events", "stamina", "vip", "rewarded_ads", "enemy_skills", "boss_skills", "tribulation"];
+  for (const id of configs) if (!data.requests.some((r) => r && r.table === "content_configs" && r.rows.some((v) => v && v.id === id))) return "Incomplete initial content config: " + id;
+  for (const key of ["feature_unlocks", "realm_milestones", "campaign_wave_pressure"])
+    if (!data.requests.some((r) => r && r.table === "remote_settings" && r.rows.some((v) => v && v.module === "system" && v.key === key))) return "Incomplete initial setting: " + key;
+  return "";
+}
+const seedGameData = (ctx, logger, nk, payload) => {
+  if (ctx.userId && !isConfigAdmin(ctx)) return JSON.stringify({ error: "Forbidden", code: 403 });
+  let data;
+  try {
+    data = JSON.parse(payload);
+  } catch (_) {
+    return JSON.stringify({ error: "Invalid JSON", code: 400 });
+  }
+  if (!data || typeof data !== "object" || Array.isArray(data)) return JSON.stringify({ error: "Expected object", code: 400 });
+  try {
+    const actor = ctx.userId || "http-key-seed";
+    const state = nk.sqlQuery("SELECT game_seed_apply('[]'::jsonb,$1) AS state", [actor])[0].state;
+    if (data.table === "status") return JSON.stringify({ success: true, table: "status", one_time: true, seed_state: state });
+    if (state !== "pending") return JSON.stringify({ success: true, table: String(data.table || "bundle"), atomic: true, skipped: true, seed_state: state, inserted: 0, results: [] });
+    const invalid = seedInitialBundleError(data);
+    if (invalid) return JSON.stringify({ error: invalid, code: 400 });
+    const commands = [];
+    const planner = Object.create(nk);
+    planner.sqlExec = (sql, params) => commands.push(params.length ? seedBindSql(sql, params) : sql);
+    seedBootstrapDefaults(planner);
+    const result = JSON.parse(seedCompileBundle(ctx, logger, planner, data));
+    if (result.success !== true) return JSON.stringify(result);
+    const applied = nk.sqlQuery("SELECT game_seed_apply($1::jsonb,$2) AS state", [JSON.stringify(commands), actor])[0].state;
+    if (applied !== "applied") return JSON.stringify({ success: true, table: "bundle", atomic: true, skipped: true, seed_state: applied, inserted: 0, results: [] });
+    return JSON.stringify(Object.assign({}, result, { skipped: false, seed_state: "initialized" }));
+  } catch (error) {
+    logger.error("Initial seed rolled back: %s", String(error));
+    return JSON.stringify({ error: "Initial seed failed; no changes committed", code: 409 });
+  }
+};
 
 const EVENT_TIMEZONE_OFFSET_MS = 7 * 60 * 60 * 1e3;
 const EVENT_UPCOMING_WINDOW_MS = 24 * 60 * 60 * 1e3;
@@ -3445,7 +3615,7 @@ const getGameConfigTables = (ctx, logger, nk, payload) => {
       return JSON.stringify(stageLevelsWithCompletionLoot(nk));
     case "progression": {
       const rows = nk.sqlQuery("SELECT value FROM game_config WHERE key = 'progression'", []);
-      return rows.length > 0 ? JSON.stringify(parseJsonb(rows[0].value)) : "{}";
+      return rows.length > 0 ? JSON.stringify(srOverlayProgression(nk, parseJsonb(rows[0].value))) : "{}";
     }
     case "packs":
       return JSON.stringify(buildStoreConfigs(nk).packs);
@@ -3469,7 +3639,7 @@ const getGameConfigTables = (ctx, logger, nk, payload) => {
       result.stages = loadConfigStages(nk);
       result.stage_levels = stageLevelsWithCompletionLoot(nk);
       const progRows = nk.sqlQuery("SELECT value FROM game_config WHERE key = 'progression'", []);
-      result.progression = progRows.length > 0 ? parseJsonb(progRows[0].value) : {};
+      result.progression = srOverlayProgression(nk, progRows.length > 0 ? parseJsonb(progRows[0].value) : {});
       const store = buildStoreConfigs(nk);
       result.packs = store.packs;
       result.first_topup = store.first_topup;
@@ -3543,13 +3713,16 @@ function getActiveRemoteConfig(nk) {
   return { version: Number(rows[0].config_version || 0), config: parseJsonb(rows[0].snapshot) || {} };
 }
 function isRemoteFlagEnabled(nk, key) {
-  const active = getActiveRemoteConfig(nk);
-  return Boolean(active.config && active.config.system && active.config.system[key] === true);
+  const value = getRemoteConfigValue(nk, "system", key);
+  if (typeof value !== "boolean") throw Error("CONFIG_INVALID: system." + key);
+  return value;
 }
-function getRemoteConfigValue(nk, module, key, fallback) {
+function getRemoteConfigValue(nk, module, key) {
   const active = getActiveRemoteConfig(nk);
   const values = active.config && active.config[module];
-  return values && values[key] !== void 0 ? values[key] : fallback;
+  if (!values || !Object.prototype.hasOwnProperty.call(values, key) || values[key] === null || values[key] === void 0)
+    throw Error("CONFIG_UNAVAILABLE: " + module + "." + key);
+  return values[key];
 }
 function invokeWithVersionGate(ctx, logger, nk, payload, handler) {
   let request = {};
@@ -3559,7 +3732,7 @@ function invokeWithVersionGate(ctx, logger, nk, payload, handler) {
     return JSON.stringify({ status: "error", code: 400, message: "Invalid JSON" });
   }
   const active = getActiveRemoteConfig(nk);
-  const minVersion = String(getRemoteConfigValue(nk, "system", "min_app_version", "0.0.0"));
+  const minVersion = String(getRemoteConfigValue(nk, "system", "min_app_version"));
   const appVersion = String(request.app_version || "0.0.0");
   if (compareVersions(appVersion, minVersion) < 0) {
     return JSON.stringify({
@@ -3568,7 +3741,7 @@ function invokeWithVersionGate(ctx, logger, nk, payload, handler) {
       code: 426,
       config_version: active.version,
       min_app_version: minVersion,
-      latest_app_version: getRemoteConfigValue(nk, "system", "latest_app_version", minVersion),
+      latest_app_version: getRemoteConfigValue(nk, "system", "latest_app_version"),
       store_url: ""
     });
   }
@@ -3749,6 +3922,11 @@ function validateReleaseSnapshot(nk, snapshot) {
     return JSON.stringify({ status: "error", code: 422, message: "Missing or invalid system.feature_unlocks / realm_milestones" });
   }
   const minVersion = String(snapshot.system.min_app_version || "");
+  try {
+    staminaConfigValue(snapshot.system);
+  } catch (_) {
+    return JSON.stringify({ status: "error", code: 422, message: "Invalid stamina settings" });
+  }
   if (snapshot.system.campaign_wave_pressure !== void 0 && !validCampaignWavePressure(snapshot.system.campaign_wave_pressure))
     return JSON.stringify({ status: "error", code: 422, message: "Invalid system.campaign_wave_pressure" });
   if (snapshot.system.mailbox !== void 0) {
@@ -4151,18 +4329,18 @@ const getPlayerAvatars = (ctx, _logger, nk, payload) => {
   }
   return JSON.stringify({ success: true, avatars });
 };
-function defaultPlayerProfile(displayName) {
+function defaultPlayerProfile(nk, displayName) {
   return {
     display_name: displayName,
     avatar_url: "hero_1",
     level: 1,
     exp: 0,
-    next_level_exp: 1e3,
+    next_level_exp: progressionNextUserExp(nk, 1),
     progression_version: 2,
     vip: 0,
     vip_exp: 0,
     feature_unlocks: { schema_version: 1, unlocked: {}, completed_tours: [] },
-    stamina: 30,
+    stamina: staminaMax(nk),
     last_stamina_update: 0,
     resources: { gold: 1e3, gems: 100 },
     elements: { metal: 0, wood: 0, water: 0, fire: 0, earth: 0 },
@@ -4196,7 +4374,7 @@ function canonicalHeroStates(nk, source) {
       hero_id: id,
       level: existing ? Math.max(1, Number(existing.level || 1)) : 1,
       exp: existing ? Math.max(0, Number(existing.exp || 0)) : 0,
-      next_level_exp: existing ? Math.max(0, Number(existing.next_level_exp || 1e3)) : 1e3,
+      next_level_exp: progressionNextHeroExp(nk, existing ? Number(existing.level || 1) : 1),
       owned: existing ? existing.owned === true : freeHero,
       // C238: derived stats must follow current balance, including existing heroes.
       current_attribute: progressionHeroAttributes(nk, id, existing ? Math.max(1, Number(existing.level || 1)) : 1)
@@ -4241,7 +4419,7 @@ const savePlayerProfile = (ctx, logger, nk, payload) => {
       });
       ensurePlayerName(nk, ctx.userId, data.profile);
     } else {
-      data.profile = defaultPlayerProfile("");
+      data.profile = defaultPlayerProfile(nk, "");
       ensurePlayerName(nk, ctx.userId, data.profile);
       cultivationEnsureProfile(nk, data.profile, false);
     }
@@ -4320,6 +4498,8 @@ const abandonRun = (ctx, _logger, nk, payload) => {
   if (runId && (!stage || String(stage.value.run_id || "") !== runId) || encounterId && (!storedProfile || String((storedProfile.value.breakthrough || {}).encounter_id || "") !== encounterId)) {
     return JSON.stringify({ success: false, message: "Run identity no longer matches" });
   }
+  const purse = nk.storageRead([{ collection: "player_combat_items", key: "active", userId: ctx.userId }]);
+  if (purse.length && purse[0].value.run_id === (runId || encounterId) && !purse[0].value.closed) return JSON.stringify({ success: false, code: "ITEM_RESULT_REJECTED", message: "Reconcile items before exiting" });
   const writes = [];
   if (runId && stage && stage.value.status === "active") {
     const run = stage.value;
@@ -4422,7 +4602,7 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
     }
   }
   if (!profileObject) {
-    result.profile = defaultPlayerProfile("");
+    result.profile = defaultPlayerProfile(nk, "");
     ensurePlayerName(nk, ctx.userId, result.profile);
     cultivationEnsureProfile(nk, result.profile, false);
     repairWrites.push({
@@ -4451,7 +4631,7 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
   }
   const canonicalHeroes = canonicalHeroStates(nk, result.heroes);
   for (const hero of canonicalHeroes) {
-    const next = Number(hero.level) >= PROGRESSION_MAX_LEVEL ? 0 : progressionNextHeroExp(nk, Number(hero.level || 1));
+    const next = Number(hero.level) >= progressionMaxHeroLevel(nk) ? 0 : progressionNextHeroExp(nk, Number(hero.level || 1));
     hero.exp = Math.min(Math.max(0, Number(hero.exp || 0)), next);
     hero.next_level_exp = next;
   }
@@ -4514,8 +4694,8 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
     const nowRows = nk.sqlQuery("SELECT EXTRACT(EPOCH FROM NOW())::BIGINT AS now", []);
     const realNow = Number(nowRows.length > 0 ? nowRows[0].now : 0);
     const now = Math.floor(sweepStaminaTime(result.profile, realNow * 1e3) / 1e3);
-    const interval = Math.max(1, Number(getRemoteConfigValue(nk, "system", "stamina_regen_interval_sec", 300)));
-    const amount = Math.max(0, Number(getRemoteConfigValue(nk, "system", "stamina_regen_amount", 1)));
+    const staminaRules = staminaConfig(nk);
+    const interval = staminaRules.stamina_regen_interval_sec, amount = staminaRules.stamina_regen_amount;
     const hasLastStaminaUpdate = Number(result.profile.last_stamina_update || 0) > 0;
     const last = hasLastStaminaUpdate ? Math.max(0, Number(result.profile.last_stamina_update)) : now;
     const currentStamina = staminaClamp(nk, result.profile.stamina);
@@ -4934,6 +5114,7 @@ function createAccountLinkTables(nk) {
         IF EXISTS(SELECT 1 FROM monetization_purchase_orders WHERE user_id IN(a.id::TEXT,b.id::TEXT) AND status='pending' AND (expires_at>NOW() OR validated_at IS NOT NULL))
             OR EXISTS(SELECT 1 FROM monetization_ad_rewards WHERE user_id IN(a.id::TEXT,b.id::TEXT) AND (status='verified' OR (status='prepared' AND expires_at>NOW())))
             OR EXISTS(SELECT 1 FROM storage WHERE user_id IN(a.id,b.id) AND collection='player_profiles' AND value->'sweep'->>'status' IN ('running','cancelling','blocked'))
+        OR EXISTS(SELECT 1 FROM storage WHERE user_id IN(a.id,b.id) AND collection='player_combat_items' AND COALESCE((value->>'closed')::BOOLEAN,FALSE)=FALSE)
         OR EXISTS(SELECT 1 FROM storage WHERE user_id IN(a.id,b.id) AND collection='player_stage_runs' AND key='active'
                 AND value->>'status'='active' AND COALESCE((value->>'expires_at_ms')::BIGINT,0)>EXTRACT(EPOCH FROM NOW())*1000) THEN
             RAISE EXCEPTION 'Finish active run, ad or purchase before linking'; END IF;
@@ -5075,6 +5256,9 @@ function accountGuardedRpc(id, handler) {
         }
         return JSON.stringify({ success: false, status: "error", code: 401, message: "Account archived after linking; sign in again" });
       }
+      const configError = String(error instanceof Error ? error.message : error);
+      if (/^(CONFIG_INVALID|CONFIG_UNAVAILABLE|STATE_INVALID):/.test(configError))
+        return JSON.stringify({ success: false, status: "error", code: 503, reason: configError.split(":")[0], message: configError });
       throw error;
     }
   };
@@ -5270,6 +5454,7 @@ function createMultiAccountLinkFunctions(nk) {
       IF EXISTS(SELECT 1 FROM monetization_purchase_orders WHERE user_id IN(a.id::TEXT,b.id::TEXT) AND status='pending')
         OR EXISTS(SELECT 1 FROM monetization_ad_rewards WHERE user_id IN(a.id::TEXT,b.id::TEXT) AND status IN('prepared','verified'))
         OR EXISTS(SELECT 1 FROM storage WHERE user_id IN(a.id,b.id) AND collection='player_profiles' AND value->'sweep'->>'status' IN ('running','cancelling','blocked'))
+        OR EXISTS(SELECT 1 FROM storage WHERE user_id IN(a.id,b.id) AND collection='player_combat_items' AND COALESCE((value->>'closed')::BOOLEAN,FALSE)=FALSE)
         OR EXISTS(SELECT 1 FROM storage WHERE user_id IN(a.id,b.id) AND collection='player_stage_runs'
           AND value->>'status'='active' AND COALESCE((value->>'expires_at_ms')::BIGINT,0)>EXTRACT(EPOCH FROM NOW())*1000)
         THEN RAISE EXCEPTION 'FINISH_ACTIVE_DELIVERIES_OR_RUN'; END IF;
@@ -5292,7 +5477,7 @@ function createMultiAccountLinkFunctions(nk) {
       INSERT INTO storage(collection,key,user_id,value,version,read,write,create_time,update_time)
         SELECT o.collection,o.key,w.id,o.value,o.version,0,0,o.create_time,NOW() FROM storage o JOIN player_characters c
           ON c.account_id=o.user_id AND left(o.key,length(c.server_id||':g'||c.generation||':'))=c.server_id||':g'||c.generation||':'
-        WHERE o.user_id=l.id AND o.collection=ANY('{player_trial_tower,player_profiles,player_inventory,player_heroes,player_stage_runs,player_identity,player_event_progress,player_daily_checkin,weekly_leaderboard_claims,player_purchase_grants,player_item_requests,player_mail,player_mail_deliveries}'::TEXT[])
+        WHERE o.user_id=l.id AND o.collection=ANY('{player_trial_tower,player_profiles,player_inventory,player_heroes,player_stage_runs,player_identity,player_event_progress,player_daily_checkin,weekly_leaderboard_claims,player_purchase_grants,player_combat_items,player_item_requests,player_mail,player_mail_deliveries}'::TEXT[])
           AND NOT EXISTS(SELECT 1 FROM player_characters other WHERE other.account_id=w.id AND other.server_id=c.server_id);
       UPDATE server_weekly_scores s SET user_id=w.id WHERE user_id=l.id AND NOT EXISTS(SELECT 1 FROM player_characters c WHERE c.account_id=w.id AND c.server_id=s.server_id);
       UPDATE server_weekly_awards s SET user_id=w.id WHERE user_id=l.id AND NOT EXISTS(SELECT 1 FROM player_characters c WHERE c.account_id=w.id AND c.server_id=s.server_id);
@@ -5515,6 +5700,8 @@ const useConsumable = (ctx, _logger, nk, payload) => {
   const run = tribulation ? profile.breakthrough : stageRun;
   const now = Date.now(), combat = effect.context === "combat";
   if (combat) {
+    const reserved = nk.storageRead([{ collection: "player_combat_items", key: "active", userId: ctx.userId }]);
+    if (reserved.length && reserved[0].value.run_id === runId) return fail("Use the reserved combat item pouch");
     if (!runId || quantity !== 1) return fail("Invalid combat request");
     if (tribulation) {
       const started = Number(run.started_at);
@@ -5560,11 +5747,11 @@ const useConsumable = (ctx, _logger, nk, payload) => {
       profile.resources = resources;
     } else if (kind === "exp") {
       const threshold = progressionNextUserExp(nk, Number(profile.level || 1));
-      if (Number(profile.level || 1) >= PROGRESSION_MAX_LEVEL || isBreakthroughMilestone(Number(profile.level || 1)) && Number(profile.exp || 0) >= threshold) return fail("Level or breakthrough cap reached");
+      if (Number(profile.level || 1) >= progressionMaxUserLevel(nk) || isBreakthroughMilestone(nk, Number(profile.level || 1)) && Number(profile.exp || 0) >= threshold) return fail("Level or breakthrough cap reached");
       if (quantity > 1) {
         const preview = JSON.parse(JSON.stringify(profile));
         progressionApplyUser(nk, preview, value * (quantity - 1));
-        if (preview.level >= PROGRESSION_MAX_LEVEL || isBreakthroughMilestone(preview.level) && preview.exp >= progressionNextUserExp(nk, preview.level)) return fail("Reduce quantity to avoid wasting items at the breakthrough cap");
+        if (preview.level >= progressionMaxUserLevel(nk) || isBreakthroughMilestone(nk, preview.level) && preview.exp >= progressionNextUserExp(nk, preview.level)) return fail("Reduce quantity to avoid wasting items at the breakthrough cap");
       }
       progressionApplyUser(nk, profile, value * quantity);
       cultivationEnsurePreview(nk, profile);
@@ -6296,38 +6483,213 @@ const talismanAction = (ctx, _logger, nk, payload) => {
     quote: target ? talismanUpgradeQuote(nk, Number(target.level || 1), items, resources, talismanId) : {}
   });
 };
+const COMBAT_POUCH_KINDS = ["attack", "defense", "cooldown", "resistance", "critical", "attack_speed", "heal", "shield", "slow", "revive"];
+function combatPouchObjects(nk, userId) {
+  const rows = nk.storageRead([
+    { collection: "player_combat_items", key: "active", userId },
+    { collection: "player_inventory", key: "items", userId },
+    { collection: "player_stage_runs", key: "active", userId },
+    { collection: "player_profiles", key: "main", userId }
+  ]);
+  return {
+    pouch: rows.find((r) => r.collection === "player_combat_items"),
+    inventory: rows.find((r) => r.collection === "player_inventory"),
+    stage: rows.find((r) => r.collection === "player_stage_runs"),
+    profile: rows.find((r) => r.collection === "player_profiles")
+  };
+}
+function combatPouchRun(objects, mode, runId, active) {
+  if (mode === "campaign") {
+    const run2 = objects.stage && objects.stage.value;
+    if (!run2 || run2.run_id !== runId || active && (run2.status !== "active" || Date.now() > run2.expires_at_ms)) throw Error("RUN_INVALID");
+    return run2;
+  }
+  if (mode !== "tribulation") throw Error("MODE_INVALID");
+  const run = objects.profile && objects.profile.value.breakthrough;
+  if (!run || run.encounter_id !== runId || active && (run.in_tribulation !== true || Date.now() >= Number(run.started_at) + 36e5)) throw Error("RUN_INVALID");
+  return run;
+}
+function combatPouchWrite(row, collection, userId, value) {
+  return {
+    collection,
+    key: collection === "player_inventory" ? "items" : collection === "player_profiles" ? "main" : "active",
+    userId,
+    value,
+    version: row ? row.version : "*",
+    permissionRead: 0,
+    permissionWrite: 0
+  };
+}
+function combatPouchReady(nk, userId, runId) {
+  const rows = nk.storageRead([{ collection: "player_combat_items", key: "active", userId }]);
+  return rows.length === 1 && rows[0].value.run_id === runId && rows[0].value.closed === true && rows[0].value.valid === true;
+}
+const prepareCombatItems = (ctx, _logger, nk, payload) => {
+  try {
+    const req = JSON.parse(payload || "{}"), runId = req.run_id, mode = req.mode;
+    if (typeof runId !== "string" || !runId || runId.length > 128) throw Error("RUN_INVALID");
+    const objects = combatPouchObjects(nk, ctx.userId);
+    const run = combatPouchRun(objects, mode, runId, true);
+    if (!objects.inventory) throw Error("INVENTORY_MISSING");
+    if (objects.pouch && objects.pouch.value.run_id === runId) {
+      const pouch2 = objects.pouch.value;
+      if (pouch2.closed || !pouch2.valid) throw Error("POUCH_CLOSED");
+      return JSON.stringify({ success: true, pouch: pouch2, inventory: objects.inventory.value.items });
+    }
+    if (objects.pouch && !objects.pouch.value.closed) throw Error("POUCH_RECOVERY_REQUIRED");
+    const inventory = objects.inventory.value, items = inventory.items;
+    if (!Array.isArray(items)) throw Error("INVENTORY_INVALID");
+    const snapshot = {};
+    for (const entry of items) {
+      if (!entry || typeof entry.item_id !== "string" || entry.instance_id) continue;
+      const rows = nk.sqlQuery("SELECT attributes FROM game_items WHERE id=$1", [entry.item_id]);
+      if (!rows.length) continue;
+      const attrs = talismanJsonObject(rows[0].attributes), effect = talismanJsonObject(attrs.effect);
+      if (attrs.enabled === false || attrs.use_action !== "use_consumable" || effect.context !== "combat" || COMBAT_POUCH_KINDS.indexOf(effect.kind) < 0) continue;
+      if (Array.isArray(effect.modes) && effect.modes.indexOf(mode) < 0) continue;
+      if (!Number.isSafeInteger(entry.quantity) || entry.quantity < 0) throw Error("INVENTORY_INVALID");
+      if (!Number.isFinite(effect.value) || effect.value <= 0 || !Number.isFinite(effect.cooldown) || effect.cooldown < 0 || !Number.isFinite(Number(effect.duration || 0)) || Number(effect.duration || 0) < 0) throw Error("ITEM_CONFIG_INVALID");
+      if (entry.quantity > 0) {
+        const initial = entry.quantity + (snapshot[entry.item_id] ? snapshot[entry.item_id].initial : 0);
+        if (!Number.isSafeInteger(initial)) throw Error("INVENTORY_INVALID");
+        snapshot[entry.item_id] = { initial, effect: JSON.parse(JSON.stringify(effect)) };
+      }
+    }
+    for (const id of Object.keys(snapshot)) if (!talismanRemoveItems(items, id, snapshot[id].initial)) throw Error("INVENTORY_CHANGED");
+    const pouch = {
+      version: 1,
+      run_id: runId,
+      mode,
+      items: snapshot,
+      events: [],
+      current: Object.keys(snapshot).reduce((out, id) => {
+        out[id] = snapshot[id].initial;
+        return out;
+      }, {}),
+      started_at_ms: Date.now(),
+      closed: false,
+      valid: true,
+      inventory_revives: 0
+    };
+    nk.storageWrite([combatPouchWrite(objects.inventory, "player_inventory", ctx.userId, inventory), combatPouchWrite(objects.pouch, "player_combat_items", ctx.userId, pouch)]);
+    return JSON.stringify({ success: true, pouch, inventory: inventory.items });
+  } catch (error) {
+    return JSON.stringify({ success: false, code: String(error.message || error), message: "Cannot prepare combat items: " + String(error.message || error) });
+  }
+};
+function combatPouchValidate(pouch, req) {
+  if (!req.current || typeof req.current !== "object" || Array.isArray(req.current) || !Array.isArray(req.events) || req.events.length > 2e4) throw Error("ITEM_REPORT_INVALID");
+  const keys = Object.keys(pouch.items).sort(), supplied = Object.keys(req.current).sort();
+  if (JSON.stringify(keys) !== JSON.stringify(supplied)) throw Error("ITEM_KEYS_MISMATCH");
+  const used = {}, last = {};
+  let previous = 0, revives = 0;
+  if (req.events.length < pouch.events.length) throw Error("ITEM_JOURNAL_ROLLBACK");
+  for (let i = 0; i < req.events.length; i++) {
+    const event = req.events[i];
+    if (!event || event.seq !== i + 1 || typeof event.item_id !== "string" || !Object.prototype.hasOwnProperty.call(pouch.items, event.item_id) || !Number.isSafeInteger(event.t_ms) || event.t_ms < previous || event.t_ms > 144e5) throw Error("ITEM_EVENT_INVALID");
+    if (i < pouch.events.length && JSON.stringify(event) !== JSON.stringify(pouch.events[i])) throw Error("ITEM_JOURNAL_CHANGED");
+    const effect = pouch.items[event.item_id].effect;
+    if (last[event.item_id] !== void 0 && event.t_ms - last[event.item_id] < effect.cooldown * 1e3) throw Error("ITEM_COOLDOWN");
+    last[event.item_id] = event.t_ms;
+    previous = event.t_ms;
+    used[event.item_id] = (used[event.item_id] || 0) + 1;
+    if (effect.kind === "revive" && ++revives > 1) throw Error("ITEM_REVIVE_LIMIT");
+  }
+  if (previous > Math.max(0, Date.now() - pouch.started_at_ms) * 3 + 2e3) throw Error("ITEM_TIME_INVALID");
+  for (const id of keys) {
+    const current = req.current[id], initial = pouch.items[id].initial, count = used[id] || 0;
+    if (!Number.isSafeInteger(current) || current < 0 || count > initial || current !== initial - count) throw Error("ITEM_BALANCE_MISMATCH");
+  }
+}
+const settleCombatItems = (ctx, _logger, nk, payload) => {
+  let objects, pouch;
+  try {
+    const req = JSON.parse(payload || "{}");
+    objects = combatPouchObjects(nk, ctx.userId);
+    pouch = objects.pouch && objects.pouch.value;
+    if (!pouch || req.run_id !== pouch.run_id || req.mode !== pouch.mode) throw Error("POUCH_IDENTITY_MISMATCH");
+    if (typeof req.close !== "boolean") throw Error("ITEM_REPORT_INVALID");
+    const report = JSON.stringify({ current: req.current, events: req.events });
+    if (pouch.closed) {
+      if (!pouch.valid || pouch.final_report !== report || req.close !== true) throw Error("ITEM_FINAL_CONFLICT");
+      return JSON.stringify({ success: true, duplicate: true, inventory: objects.inventory.value.items });
+    }
+    if (!pouch.valid) throw Error("ITEM_RESULT_REJECTED");
+    combatPouchValidate(pouch, req);
+    const addedRevives = req.events.filter((e) => pouch.items[e.item_id].effect.kind === "revive").length - pouch.inventory_revives;
+    const run = combatPouchRun(objects, pouch.mode, pouch.run_id, false);
+    if (addedRevives > 0 && Number(run.item_revives || 0) + addedRevives > 1) throw Error("ITEM_REVIVE_LIMIT");
+    run.item_revives = Number(run.item_revives || 0) + addedRevives;
+    pouch.inventory_revives += addedRevives;
+    pouch.events = req.events;
+    pouch.current = req.current;
+    const writes = [combatPouchWrite(objects.pouch, "player_combat_items", ctx.userId, pouch)];
+    if (pouch.mode === "campaign") writes.push(combatPouchWrite(objects.stage, "player_stage_runs", ctx.userId, run));
+    else writes.push(combatPouchWrite(objects.profile, "player_profiles", ctx.userId, objects.profile.value));
+    if (req.close) {
+      const inventory = objects.inventory.value;
+      for (const id of Object.keys(pouch.items)) {
+        const amount = pouch.items[id].initial - req.events.filter((e) => e.item_id === id).length;
+        if (amount > 0 && !serverGrantInventoryItem(nk, inventory.items, id, amount)) throw Error("ITEM_REFUND_FAILED");
+      }
+      pouch.closed = true;
+      pouch.final_report = report;
+      writes.push(combatPouchWrite(objects.inventory, "player_inventory", ctx.userId, inventory));
+    }
+    nk.storageWrite(writes);
+    return JSON.stringify({ success: true, inventory: objects.inventory.value.items, closed: pouch.closed });
+  } catch (error) {
+    const code = String(error.message || error);
+    if (pouch && !pouch.closed && code.startsWith("ITEM_") && objects && objects.pouch) {
+      pouch.valid = false;
+      try {
+        nk.storageWrite([combatPouchWrite(objects.pouch, "player_combat_items", ctx.userId, pouch)]);
+      } catch (_) {
+      }
+    }
+    return JSON.stringify({ success: false, code, message: "Combat item reconciliation failed: " + code });
+  }
+};
+const forfeitCombatItems = (ctx, _logger, nk, payload) => {
+  try {
+    const req = JSON.parse(payload || "{}"), objects = combatPouchObjects(nk, ctx.userId), pouch = objects.pouch && objects.pouch.value;
+    if (!pouch) return JSON.stringify({ success: true });
+    if (req.run_id && req.run_id !== pouch.run_id) throw Error("POUCH_IDENTITY_MISMATCH");
+    if (!pouch.closed) {
+      pouch.closed = true;
+      pouch.valid = false;
+      nk.storageWrite([combatPouchWrite(objects.pouch, "player_combat_items", ctx.userId, pouch)]);
+    }
+    return JSON.stringify({ success: true });
+  } catch (error) {
+    return JSON.stringify({ success: false, message: String(error.message || error) });
+  }
+};
 
 function parseJsonObject(value) {
   const parsed = parseJsonb(value);
   return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
 }
+function staminaConfigValue(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw Error("CONFIG_INVALID: stamina");
+  for (const key of ["stamina_max", "stamina_storage_max", "stamina_purchase_amount", "stamina_regen_interval_sec"])
+    if (!Number.isSafeInteger(value[key]) || value[key] < 1) throw Error("CONFIG_INVALID: " + key);
+  for (const key of ["stamina_regen_amount", "stamina_ad_reward"])
+    if (!Number.isSafeInteger(value[key]) || value[key] < 0) throw Error("CONFIG_INVALID: " + key);
+  if (value.stamina_storage_max < value.stamina_max || !Array.isArray(value.stamina_purchase_prices) || !value.stamina_purchase_prices.length || value.stamina_purchase_prices.some((price) => !Number.isSafeInteger(price) || price < 1)) throw Error("CONFIG_INVALID: stamina limits/prices");
+  return value;
+}
+function staminaConfig(nk) {
+  return staminaConfigValue(getActiveRemoteConfig(nk).config.system);
+}
 function staminaMax(nk) {
-  return Math.max(1, Math.floor(Number(getRemoteConfigValue(nk, "system", "stamina_max", 30))));
+  return staminaConfig(nk).stamina_max;
 }
 function staminaStorageMax(nk) {
-  return Math.max(staminaMax(nk), Math.floor(Number(getRemoteConfigValue(nk, "system", "stamina_storage_max", 200))));
+  return staminaConfig(nk).stamina_storage_max;
 }
 function staminaClamp(nk, value) {
   return Math.max(0, Math.min(staminaStorageMax(nk), Number(value) || 0));
-}
-function elementUpgradeRequirement(nk, elementName, level) {
-  const tiers = level < 10 ? "low" : level < 20 ? "medium" : "high";
-  const tierStart = level < 10 ? 0 : level < 20 ? 10 : 20;
-  const configured = getRemoteConfigValue(nk, "game_play", "element_upgrade_stones", []);
-  const costs = Array.isArray(configured) ? configured : [];
-  const fallback = 1 << level - tierStart + 1;
-  const stoneCount = Math.max(1, Number(costs[Math.min(level, Math.max(costs.length - 1, 0))] || fallback));
-  const stoneId = tiers === "high" ? `rune_${elementName}_high` : `stone_${elementName}_${tiers}`;
-  const goldCost = level >= 20 ? 2e5 + (level - 20) * 2e4 : level >= 10 ? 5e4 + (level - 10) * 1e4 : 1e4 + level * 4e3;
-  return { stoneId, stoneCount, goldCost };
-}
-function elementSuccessRate(level) {
-  if (level < 5) return 1;
-  if (level < 10) return 0.8 - (level - 5) * 0.05;
-  if (level < 15) return 0.5 - (level - 10) * 0.02;
-  if (level < 20) return 0.4 - (level - 15) * 0.02;
-  if (level < 25) return 0.25 - (level - 20) * 0.02;
-  return Math.max(0, 0.15 - (level - 25) * 0.03);
 }
 const ELEMENT_ENLIGHTENMENT_CHARM_ID = "element_enlightenment_charm";
 function upgradeCharmMultiplier(nk, itemId, context) {
@@ -6338,78 +6700,96 @@ function upgradeCharmMultiplier(nk, itemId, context) {
   return Math.max(1, Number(attrs.success_rate_multiplier || 1));
 }
 const upgradeElement = (ctx, _logger, nk, payload) => {
-  let req = {};
+  let req;
   try {
-    req = JSON.parse(payload || "{}");
-  } catch (_e) {
+    req = srObject(JSON.parse(payload || "{}"));
+  } catch (_) {
     return JSON.stringify({ success: false, message: "Invalid JSON" });
   }
-  const element = String(req.element || "");
-  const useCharm = req.use_charm === true;
-  if (["metal", "wood", "water", "fire", "earth"].indexOf(element) < 0) return JSON.stringify({ success: false, message: "Invalid element" });
+  const element = String(req.element || ""), useCharm = req.use_charm === true;
+  const requestId = String(req.request_id || "");
+  if (requestId && !/^[a-zA-Z0-9_-]{1,64}$/.test(requestId)) return JSON.stringify({ success: false, message: "Invalid request_id" });
+  const receiptRef = { collection: "player_item_requests", key: "element:" + requestId, userId: ctx.userId };
+  if (requestId) {
+    const receipts = nk.storageRead([receiptRef]);
+    if (receipts.length) {
+      const receipt = parseJsonObject(receipts[0].value);
+      if (receipt.element !== element || receipt.use_charm !== useCharm) return JSON.stringify({ success: false, message: "request_id \u0111\xE3 d\xF9ng cho thao t\xE1c kh\xE1c" });
+      return JSON.stringify(Object.assign({}, receipt.result, { duplicate: true }));
+    }
+  }
+  let root;
+  try {
+    root = srCurrentRoots(nk).find((row) => row.id === element);
+  } catch (_) {
+    return JSON.stringify({ success: false, message: "C\u1EA5u h\xECnh linh c\u0103n ch\u01B0a s\u1EB5n s\xE0ng" });
+  }
+  if (!root || !root.active) return JSON.stringify({ success: false, message: "Linh c\u0103n kh\xF4ng h\u1EE3p l\u1EC7 ho\u1EB7c \u0111\xE3 t\u1EAFt", root });
   const stored = nk.storageRead([
     { collection: "player_profiles", key: "main", userId: ctx.userId },
     { collection: "player_inventory", key: "items", userId: ctx.userId }
   ]);
   const profileObject = stored.find((entry) => entry.collection === "player_profiles");
   const inventoryObject = stored.find((entry) => entry.collection === "player_inventory");
-  if (!profileObject || !inventoryObject) return JSON.stringify({ success: false, message: "Player profile is incomplete" });
-  const profile = parseJsonObject(profileObject.value);
-  const inventory = parseJsonObject(inventoryObject.value);
-  const elements = parseJsonObject(profile.elements);
-  const level = Math.max(0, Number(elements[element] || 0));
-  if (level >= 30) return JSON.stringify({ success: false, message: "Element is already max level" });
-  const requirement = elementUpgradeRequirement(nk, element, level);
-  const resources = parseJsonObject(profile.resources);
+  if (!profileObject || !inventoryObject) return JSON.stringify({ success: false, message: "Player profile is incomplete", root });
+  const profile = parseJsonObject(profileObject.value), inventory = parseJsonObject(inventoryObject.value);
+  const elements = parseJsonObject(profile.elements), resources = parseJsonObject(profile.resources);
+  const level = Number(elements[element] || 0);
+  if (!Number.isInteger(level) || level < 0) return JSON.stringify({ success: false, message: "C\u1EA5p linh c\u0103n kh\xF4ng h\u1EE3p l\u1EC7", root });
+  if (level >= root.max_level) return JSON.stringify({ success: false, message: "Element is already max level", root });
+  const target = root.levels[level];
+  const materials = target.materials.slice();
+  if (useCharm) materials.push({ item_id: ELEMENT_ENLIGHTENMENT_CHARM_ID, quantity: "1" });
   const items = Array.isArray(inventory.items) ? inventory.items : [];
-  const owned = items.filter((item) => item && String(item.item_id) === requirement.stoneId).reduce((sum, item) => sum + Math.max(0, Number(item.quantity || 0)), 0);
-  const charmOwned = items.filter((item) => item && String(item.item_id) === ELEMENT_ENLIGHTENMENT_CHARM_ID).reduce((sum, item) => sum + Math.max(0, Number(item.quantity || 0)), 0);
-  if (Number(resources.gold || 0) < requirement.goldCost) return JSON.stringify({ success: false, message: "Not enough gold" });
-  if (owned < requirement.stoneCount) return JSON.stringify({ success: false, message: "Not enough stones" });
-  if (useCharm && charmOwned < 1) return JSON.stringify({ success: false, message: "Not enough enlightenment charm" });
-  resources.gold = Number(resources.gold || 0) - requirement.goldCost;
-  let remaining = requirement.stoneCount;
-  for (let i = items.length - 1; i >= 0 && remaining > 0; i--) {
-    const item = items[i];
-    if (!item || String(item.item_id) !== requirement.stoneId) continue;
-    const taken = Math.min(remaining, Math.max(0, Number(item.quantity || 0)));
-    item.quantity = Number(item.quantity || 0) - taken;
-    remaining -= taken;
-    if (item.quantity <= 0) items.splice(i, 1);
+  const goldCost = Number(target.gold_cost), gold = Number(resources.gold || 0);
+  if (!Number.isSafeInteger(gold) || gold < goldCost) return JSON.stringify({ success: false, message: "Not enough gold", root });
+  for (const material of materials) {
+    const owned = items.filter((item) => item && item.item_id === material.item_id).reduce((sum, item) => sum + Math.max(0, Number(item.quantity || 0)), 0);
+    if (!Number.isSafeInteger(owned) || owned < Number(material.quantity)) return JSON.stringify({ success: false, message: "Thi\u1EBFu nguy\xEAn li\u1EC7u: " + material.item_id, root });
   }
-  if (useCharm) {
-    for (let i = items.length - 1; i >= 0; i--) {
+  resources.gold = gold - goldCost;
+  for (const material of materials) {
+    let remaining = Number(material.quantity);
+    for (let i = items.length - 1; i >= 0 && remaining > 0; i--) {
       const item = items[i];
-      if (!item || String(item.item_id) !== ELEMENT_ENLIGHTENMENT_CHARM_ID) continue;
-      item.quantity = Number(item.quantity || 0) - 1;
+      if (!item || item.item_id !== material.item_id) continue;
+      const taken = Math.min(remaining, Math.max(0, Number(item.quantity || 0)));
+      item.quantity = Number(item.quantity || 0) - taken;
+      remaining -= taken;
       if (item.quantity <= 0) items.splice(i, 1);
-      break;
     }
   }
-  const baseRate = elementSuccessRate(level);
-  const effectiveRate = Math.min(1, baseRate * (useCharm ? upgradeCharmMultiplier(nk, ELEMENT_ENLIGHTENMENT_CHARM_ID, "element") : 1));
-  const success = Math.random() <= effectiveRate;
+  const effectiveRate = Math.min(1, target.success_rate_bps / 1e4 * (useCharm ? upgradeCharmMultiplier(nk, ELEMENT_ENLIGHTENMENT_CHARM_ID, "element") : 1));
+  const success = Math.random() < effectiveRate;
   if (success) elements[element] = level + 1;
   profile.elements = elements;
   profile.resources = resources;
   inventory.items = items;
-  nk.storageWrite([
-    { collection: "player_profiles", key: "main", userId: ctx.userId, value: profile, permissionRead: 1, permissionWrite: 0, version: profileObject.version },
-    { collection: "player_inventory", key: "items", userId: ctx.userId, value: inventory, permissionRead: 1, permissionWrite: 0, version: inventoryObject.version }
-  ]);
-  if (success) eventRecord(nk, ctx.userId, "element_upgrade", 1, { element }, `${element}:${Number(elements[element] || level)}`);
-  return JSON.stringify({
+  const result = {
     success,
     attempted: true,
     consumed: true,
     charm_consumed: useCharm,
-    success_rate: Math.round(effectiveRate * 100),
+    success_rate: effectiveRate * 100,
     new_level: Number(elements[element] || level),
     element,
     profile,
     inventory,
+    root,
     message: success ? "Element upgraded" : "Element upgrade failed"
-  });
+  };
+  const writes = [
+    { collection: "player_profiles", key: "main", userId: ctx.userId, value: profile, permissionRead: 1, permissionWrite: 0, version: profileObject.version },
+    { collection: "player_inventory", key: "items", userId: ctx.userId, value: inventory, permissionRead: 1, permissionWrite: 0, version: inventoryObject.version }
+  ];
+  if (requestId) writes.push(Object.assign({}, receiptRef, { value: { element, use_charm: useCharm, result }, permissionRead: 0, permissionWrite: 0, version: "*" }));
+  try {
+    nk.storageWrite(writes);
+  } catch (_) {
+    return JSON.stringify({ success: false, message: "D\u1EEF li\u1EC7u \u0111\xE3 thay \u0111\u1ED5i, h\xE3y t\u1EA3i l\u1EA1i tr\u01B0\u1EDBc khi th\u1EED ti\u1EBFp", root });
+  }
+  if (success) eventRecord(nk, ctx.userId, "element_upgrade", 1, { element }, `${element}:${level + 1}`);
+  return JSON.stringify(result);
 };
 function debitResource(profile, resourceId, amount) {
   if (resourceId !== "gold" && resourceId !== "gems") {
@@ -6455,9 +6835,8 @@ const spendResource = (ctx, logger, nk, payload) => {
   return JSON.stringify(debit);
 };
 const purchaseStamina = (ctx, _logger, nk, _payload) => {
-  const staminaAmount = Math.max(1, Math.floor(Number(getRemoteConfigValue(nk, "system", "stamina_purchase_amount", 15))));
-  const rawPrices = getRemoteConfigValue(nk, "system", "stamina_purchase_prices", [30, 40, 50, 60, 70]);
-  const prices = (Array.isArray(rawPrices) ? rawPrices : []).map(Number).filter((value) => Number.isSafeInteger(value) && value > 0);
+  const config = staminaConfig(nk);
+  const staminaAmount = config.stamina_purchase_amount, prices = config.stamina_purchase_prices;
   const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
   const stored = nk.storageRead([
     { collection: "player_profiles", key: "main", userId: ctx.userId }
@@ -6626,13 +7005,14 @@ const startStage = (ctx, _logger, nk, payload) => {
     const rules = parseJsonObject(stageRequirement[0].stage_rules);
     if (rules.required_user_level !== void 0) {
       const required = Number(rules.required_user_level);
-      if (!Number.isSafeInteger(required) || required < 1 || required > 70) return JSON.stringify({ success: false, code: "STAGE_CONFIG_INVALID", message: "Invalid stage level requirement" });
+      if (!Number.isSafeInteger(required) || required < 1 || required > progressionMaxUserLevel(nk)) return JSON.stringify({ success: false, code: "STAGE_CONFIG_INVALID", message: "Invalid stage level requirement" });
       const current = Math.max(1, Number(profile.level || 1));
       if (current < required) return JSON.stringify({ success: false, code: "STAGE_LEVEL_REQUIRED", required_level: required, current_level: current, message: "Requires player level " + required });
     }
   }
   const sweepBlock = sweepCombatError(profile);
   if (sweepBlock) return JSON.stringify(sweepBlock);
+  if (req.combat_items_protocol !== 1) return JSON.stringify({ success: false, code: "CLIENT_UPDATE_REQUIRED", message: "Update client for combat item reconciliation" });
   if ((profile.breakthrough || {}).in_tribulation === true) return JSON.stringify({ success: false, code: "COMBAT_ACTIVE", message: "Tribulation is active" });
   const existingRuns = nk.storageRead([{ collection: "player_stage_runs", key: "active", userId: ctx.userId }]);
   if (existingRuns.length && existingRuns[0].value.status === "active" && Number(existingRuns[0].value.expires_at_ms) > Date.now()) {
@@ -6640,12 +7020,16 @@ const startStage = (ctx, _logger, nk, payload) => {
     if (typeof req.request_id === "string" && req.request_id === run.start_request_id && run.stage_id === stageId && run.difficulty_id === levelId) return JSON.stringify({ success: true, run_id: run.run_id, encounter_plan: run.encounter_plan || null, talisman: run.talisman, than_luan_snapshot: run.than_luan_snapshot, stamina_cost: 0, stamina_remaining: profile.stamina });
     return JSON.stringify({ success: false, code: "COMBAT_ACTIVE", message: "Combat is active" });
   }
+  const pendingPouches = nk.storageRead([{ collection: "player_combat_items", key: "active", userId: ctx.userId }]);
+  if (pendingPouches.length && !pendingPouches[0].value.closed) return JSON.stringify({ success: false, code: "POUCH_RECOVERY_REQUIRED", message: "Reconcile the previous item pouch first" });
   if (stageRequirement.length && Number(parseJsonObject(stageRequirement[0].stage_rules).stage_designer_version) === 1 && req.stage_plan_version !== 1) return JSON.stringify({ success: false, code: "CLIENT_UPDATE_REQUIRED", message: "Update client for Stage Designer" });
   if (stageRequirement.length && Number(parseJsonObject(stageRequirement[0].stage_rules).stage_designer_version) === 1 && req.enemy_catalog_version !== enemyCatalogVersion(nk)) return JSON.stringify({ success: false, code: 409, reason: "CONFIG_UPDATED", message: "Content changed; reload before entering stage" });
-  if (stageId === "stage_0_admin_test") {
+  if (stageId === "stage_0_admin_test" || stageId === "stage_0_admin_performance") {
+    if (levelId !== "normal") return JSON.stringify({ success: false, code: "INVALID_STAGE_LEVEL" });
     const allowed = nk.sqlQuery("SELECT 1 FROM users WHERE id=$1::UUID AND LOWER(email) IN (LOWER($2),LOWER($3)) AND COALESCE(EXTRACT(EPOCH FROM disable_time),0)=0 LIMIT 1", [ctx.userId, "lkvu92@gmail.com", "lkvu921@gmail.com"]);
     if (!allowed.length) return JSON.stringify({ success: false, code: "FORBIDDEN" });
     const state = talismanCreateStageRun(nk, ctx.userId, stageId, levelId);
+    state.run.combat_items_protocol = 1;
     profile.activity = { type: "combat", activity_id: state.run.run_id };
     nk.storageWrite([{ collection: "player_profiles", key: "main", userId: ctx.userId, value: profile, version: stored[0].version, permissionRead: 1, permissionWrite: 0 }, { collection: "player_stage_runs", key: "active", userId: ctx.userId, value: state.run, version: state.version, permissionRead: 1, permissionWrite: 0 }]);
     return JSON.stringify({ success: true, run_id: state.run.run_id, than_luan_snapshot: state.run.than_luan_snapshot, stamina_cost: 0, stamina_remaining: profile.stamina });
@@ -6669,6 +7053,7 @@ const startStage = (ctx, _logger, nk, payload) => {
   if (stamina < cost) return JSON.stringify({ success: false, message: "Not enough stamina", stamina_cost: cost, stamina });
   profile.stamina = stamina - cost;
   const runState = talismanCreateStageRun(nk, ctx.userId, stageId, levelId);
+  runState.run.combat_items_protocol = 1;
   try {
     const plan = stageRequirement.length && Number(parseJsonObject(stageRequirement[0].stage_rules).stage_designer_version) === 1 ? campaignRunPlan(nk, stageId, levelId, runState.run.run_id) : null;
     if (plan) {
@@ -6843,7 +7228,7 @@ function startTrialTower(ctx, logger, nk, payload) {
   if (!towerRow || Number(towerRow.value.tickets || 0) < 1) return fail("NO_TOWER_ENTRIES", "Kh\xF4ng c\xF2n l\u01B0\u1EE3t v\xE0o th\xE1p.");
   const catalog = readCombatPowerCatalog(nk), hero = catalog.heroes.find((v) => v.id === req.hero_id), state = cpArray(h.value.heroes).find((v) => v.hero_id === req.hero_id);
   if (!hero || !state || state.owned !== true) return fail("HERO_NOT_OWNED", "B\u1EA1n ch\u01B0a s\u1EDF h\u1EEFu nh\xE2n v\u1EADt n\xE0y.");
-  const level = Math.max(1, Math.min(PROGRESSION_MAX_LEVEL, Number(state.level) || 1));
+  const level = Math.max(1, Math.min(progressionMaxHeroLevel(nk), Number(state.level) || 1));
   const storedAttributes = cpObject(state.current_attribute);
   const demonAttributes = Object.assign({}, Object.keys(storedAttributes).length ? storedAttributes : progressionHeroAttributes(nk, req.hero_id, level));
   const heroElementProfile = { affinities: Object.assign({}, cpObject(profile.element_affinities)), levels: Object.assign({}, cpObject(profile.elements)) };
@@ -7047,14 +7432,14 @@ function finishTrialTower(ctx, _logger, nk, payload) {
     progressionApplyUser(nk, profile, exp);
     progressionReconcileLevelUnlocks(nk, profile);
     let level = Number(hero.level || 1), xp = Number(hero.exp || 0) + exp, next = progressionNextHeroExp(nk, level);
-    while (level < Math.min(PROGRESSION_MAX_LEVEL, profile.level) && next > 0 && xp >= next) {
+    while (level < Math.min(progressionMaxHeroLevel(nk), profile.level) && next > 0 && xp >= next) {
       xp -= next;
       level++;
       next = progressionNextHeroExp(nk, level);
     }
     hero.level = level;
-    hero.exp = level >= PROGRESSION_MAX_LEVEL ? 0 : Math.min(xp, next);
-    hero.next_level_exp = level >= PROGRESSION_MAX_LEVEL ? 0 : next;
+    hero.exp = level >= progressionMaxHeroLevel(nk) ? 0 : Math.min(xp, next);
+    hero.next_level_exp = level >= progressionMaxHeroLevel(nk) ? 0 : next;
     hero.current_attribute = progressionHeroAttributes(nk, run.hero_id, level);
     run.tower_rewards = rewards;
     rewardState.inventory = inventory;
@@ -7078,12 +7463,6 @@ function finishTrialTower(ctx, _logger, nk, payload) {
   return JSON.stringify(Object.assign({ success: true, result: req.result, highest_cleared: tower.highest_cleared, rewards: run.tower_rewards || [], rewards_granted: run.tower_rewards !== void 0, profile }, rewardState));
 }
 const PROGRESSION_VERSION = 2;
-const PROGRESSION_MAX_LEVEL = 70;
-const PROGRESSION_HERO_BASE_EXP = 1e3;
-const PROGRESSION_USER_BASE_EXP = 5e3;
-const PROGRESSION_POWER_C = 750;
-const PROGRESSION_POWER_P = 3.2;
-const PROGRESSION_USER_RATIO = 5;
 const CULTIVATION_MAX_ATTEMPTS = 3;
 const CULTIVATION_ELEMENTS = ["metal", "wood", "water", "fire", "earth"];
 const CULTIVATION_TIERS = [
@@ -7163,8 +7542,8 @@ function cultivationApplyReroll(profile, rolled, config) {
   profile.main_element = rolled.main_element;
   cultivationRebuildSources(profile);
 }
-function isBreakthroughMilestone(level) {
-  return level < PROGRESSION_MAX_LEVEL && level % 10 === 9;
+function isBreakthroughMilestone(nk, level) {
+  return level < progressionMaxUserLevel(nk) && level % 10 === 9;
 }
 function cultivationSplit(mainElement, mainPct) {
   const result = {};
@@ -7328,9 +7707,9 @@ function cultivationRollWaves(profile) {
   return Math.max(1, Math.min(9, previous + delta));
 }
 function cultivationEnsurePreview(nk, profile) {
-  const level = Math.max(1, Math.min(PROGRESSION_MAX_LEVEL, Number(profile.level || 1)));
+  const level = Math.max(1, Math.min(progressionMaxUserLevel(nk), Number(profile.level || 1)));
   const threshold = progressionNextUserExp(nk, level);
-  if (!isBreakthroughMilestone(level) || threshold <= 0 || Number(profile.exp || 0) < threshold) return false;
+  if (!isBreakthroughMilestone(nk, level) || threshold <= 0 || Number(profile.exp || 0) < threshold) return false;
   let state = profile.breakthrough || cultivationDefaultBreakthrough();
   let changed = false;
   if (Number(state.milestone_level || 0) !== level) {
@@ -7378,30 +7757,45 @@ function progressionObject(value) {
   const parsed = parseJsonb(value);
   return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
 }
-function progressionCumulativeUserExp(level) {
-  if (level <= 0) return 0;
-  if (level === 1) return PROGRESSION_USER_BASE_EXP;
-  return PROGRESSION_USER_BASE_EXP + Math.floor(PROGRESSION_POWER_C * Math.pow(level, PROGRESSION_POWER_P) - PROGRESSION_POWER_C);
+const PERSISTENT_LEVELING_SQL = "SELECT value FROM game_config WHERE key='progression'";
+function persistentLevelingValue(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw Error("CONFIG_INVALID: persistent_leveling");
+  const rules = value;
+  for (const kind of ["user", "hero"]) {
+    const cap = rules["max_" + kind + "_level"], entries = rules[kind + "_exp_required"];
+    if (!Number.isSafeInteger(cap) || cap < 1 || cap > 1e3 || !Array.isArray(entries) || entries.length !== cap)
+      throw Error("CONFIG_INVALID: persistent_leveling." + kind);
+    for (let i = 0; i < cap; i++) if (!Number.isSafeInteger(entries[i]) || (i === cap - 1 ? entries[i] !== 0 : entries[i] <= 0))
+      throw Error("CONFIG_INVALID: persistent_leveling." + kind + "_exp_required");
+  }
+  if (rules.max_hero_level > rules.max_user_level) throw Error("CONFIG_INVALID: hero cap exceeds user cap");
+  return rules;
+}
+function readPersistentLeveling(nk) {
+  const row = nk.sqlQuery(PERSISTENT_LEVELING_SQL, [])[0];
+  if (!row) throw Error("CONFIG_UNAVAILABLE: progression");
+  return persistentLevelingValue(parseJsonb(row.value).persistent_leveling);
+}
+function persistentLeveling(nk) {
+  const reader = nk.__readPersistentLeveling;
+  return typeof reader === "function" ? reader() : readPersistentLeveling(nk);
+}
+function progressionMaxUserLevel(nk) {
+  return persistentLeveling(nk).max_user_level;
+}
+function progressionMaxHeroLevel(nk) {
+  return persistentLeveling(nk).max_hero_level;
+}
+function progressionRequiredExp(nk, level, kind) {
+  const rules = persistentLeveling(nk), cap = kind === "user" ? rules.max_user_level : rules.max_hero_level;
+  if (!Number.isSafeInteger(level) || level < 1 || level > cap) throw Error("STATE_INVALID: " + kind + " level");
+  return (kind === "user" ? rules.user_exp_required : rules.hero_exp_required)[level - 1];
 }
 function progressionNextHeroExp(nk, level) {
-  if (level >= PROGRESSION_MAX_LEVEL) return 0;
-  const configured = getRemoteConfigValue(nk, "game_play", "exp_to_level", []);
-  if (Array.isArray(configured) && configured.length > level) {
-    const currentTotal = Number(configured[level - 1]);
-    const nextTotal = Number(configured[level]);
-    if (Number.isFinite(currentTotal) && Number.isFinite(nextTotal) && nextTotal > currentTotal) {
-      return Math.max(1, Math.floor(nextTotal - currentTotal));
-    }
-  }
-  const userReq = progressionNextUserExp(nk, level);
-  return Math.max(1, Math.floor(userReq / PROGRESSION_USER_RATIO));
+  return progressionRequiredExp(nk, level, "hero");
 }
 function progressionNextUserExp(nk, level) {
-  if (level >= PROGRESSION_MAX_LEVEL) return 0;
-  if (level === 1) return PROGRESSION_USER_BASE_EXP;
-  const current = progressionCumulativeUserExp(level);
-  const prev = progressionCumulativeUserExp(level - 1);
-  return Math.max(1, current - prev);
+  return progressionRequiredExp(nk, level, "user");
 }
 function progressionGameplayBoostMultiplier(profile, resource, now = Date.now()) {
   const boosts = progressionObject(profile && profile.gameplay_boosts);
@@ -7413,12 +7807,12 @@ function progressionGameplayBoostMultiplier(profile, resource, now = Date.now())
 }
 function progressionApplyUser(nk, profile, awarded) {
   cultivationEnsureSources(profile);
-  let level = Math.max(1, Math.min(PROGRESSION_MAX_LEVEL, Number(profile.level || 1)));
+  let level = Math.max(1, Math.min(progressionMaxUserLevel(nk), Number(profile.level || 1)));
   let exp = Math.max(0, Number(profile.exp || 0)) + awarded;
   let next = progressionNextUserExp(nk, level);
   let gained = 0;
-  while (level < PROGRESSION_MAX_LEVEL && next > 0 && exp >= next) {
-    if (isBreakthroughMilestone(level)) {
+  while (level < progressionMaxUserLevel(nk) && next > 0 && exp >= next) {
+    if (isBreakthroughMilestone(nk, level)) {
       exp = next;
       break;
     }
@@ -7427,7 +7821,7 @@ function progressionApplyUser(nk, profile, awarded) {
     gained++;
     next = progressionNextUserExp(nk, level);
   }
-  if (level >= PROGRESSION_MAX_LEVEL) {
+  if (level >= progressionMaxUserLevel(nk)) {
     exp = 0;
     next = 0;
   }
@@ -7708,10 +8102,10 @@ function progressionReconcileCampaignUnlocks(nk, profile) {
 }
 function progressionMigrate(nk, profile, heroes) {
   if (Number(profile.progression_version || 1) >= PROGRESSION_VERSION) return;
-  let highest = Math.max(1, Math.min(PROGRESSION_MAX_LEVEL, Number(profile.level || 1)));
+  let highest = Math.max(1, Math.min(progressionMaxUserLevel(nk), Number(profile.level || 1)));
   for (let i = 0; i < heroes.length; i++) {
     const hero = heroes[i] || {};
-    hero.level = Math.max(1, Math.min(PROGRESSION_MAX_LEVEL, Number(hero.level || 1)));
+    hero.level = Math.max(1, Math.min(progressionMaxHeroLevel(nk), Number(hero.level || 1)));
     hero.exp = Math.max(0, Number(hero.exp || 0)) * 10;
     hero.next_level_exp = progressionNextHeroExp(nk, hero.level);
     highest = Math.max(highest, hero.level);
@@ -7774,6 +8168,7 @@ const awardStageProgression = (ctx, _logger, nk, payload) => {
   const difficultyId = String(req.difficulty_id || "");
   const heroId = String(req.hero_id || "");
   const runId = String(req.run_id || "").slice(0, 128);
+  if (stageId === "stage_0_admin_performance") return JSON.stringify({ success: false, code: "SANDBOX_NO_SETTLEMENT" });
   const won = req.won === true;
   if (won && (!Number.isFinite(req.objective_hp_ratio) || req.objective_hp_ratio < 0 || req.objective_hp_ratio > 1)) return JSON.stringify({ success: false, code: "INVALID_OBJECTIVE_HP", message: "Invalid objective HP report" });
   const killedEnemies = Math.max(0, Math.floor(Number(req.killed_enemies || 0)));
@@ -7804,6 +8199,7 @@ const awardStageProgression = (ctx, _logger, nk, payload) => {
   if (String(run.run_id || "") !== runId || String(run.status || "") !== "active" || String(run.stage_id || "") !== stageId || String(run.difficulty_id || "") !== difficultyId || Date.now() > Number(run.expires_at_ms || 0)) {
     return JSON.stringify({ success: false, message: "Run validation failed" });
   }
+  if (run.combat_items_protocol === 1 && !combatPouchReady(nk, ctx.userId, runId)) return JSON.stringify({ success: false, code: "ITEM_RESULT_REJECTED", message: "Combat items must reconcile before results" });
   if (won && Date.now() - Number(run.started_at_ms || 0) < Math.max(0, Number(run.min_win_duration_ms || 0))) {
     return JSON.stringify({ success: false, message: "Victory reported before the server minimum run duration" });
   }
@@ -7853,18 +8249,18 @@ const awardStageProgression = (ctx, _logger, nk, payload) => {
   });
   progressionReconcileLevelUnlocks(nk, profile);
   if (won) progressionCompleteStage(nk, profile, stageId, difficultyId);
-  let heroLevel = Math.max(1, Math.min(PROGRESSION_MAX_LEVEL, Number(hero.level || 1)));
+  let heroLevel = Math.max(1, Math.min(progressionMaxHeroLevel(nk), Number(hero.level || 1)));
   let heroExp = Math.max(0, Number(hero.exp || 0)) + awardedExp;
   let heroNext = progressionNextHeroExp(nk, heroLevel);
   let heroLevelsGained = 0;
-  const heroCap = Math.min(PROGRESSION_MAX_LEVEL, userResult.level);
+  const heroCap = Math.min(progressionMaxHeroLevel(nk), userResult.level);
   while (heroLevel < heroCap && heroNext > 0 && heroExp >= heroNext) {
     heroExp -= heroNext;
     heroLevel++;
     heroLevelsGained++;
     heroNext = progressionNextHeroExp(nk, heroLevel);
   }
-  if (heroLevel >= PROGRESSION_MAX_LEVEL) {
+  if (heroLevel >= progressionMaxHeroLevel(nk)) {
     heroExp = 0;
     heroNext = 0;
   } else heroExp = Math.min(heroExp, heroNext);
@@ -8028,16 +8424,16 @@ function grantStageRewardMultiplier(nk, userId, adSessionId, multiplier, limit) 
   const userResult = progressionApplyUser(nk, profile, extraExp);
   cultivationEnsurePreview(nk, profile);
   progressionReconcileLevelUnlocks(nk, profile);
-  let level = Math.max(1, Math.min(PROGRESSION_MAX_LEVEL, Number(hero.level || 1)));
+  let level = Math.max(1, Math.min(progressionMaxHeroLevel(nk), Number(hero.level || 1)));
   let exp = Math.max(0, Number(hero.exp || 0)) + extraExp;
   let next = progressionNextHeroExp(nk, level);
   const beforeLevel = level;
-  while (level < Math.min(PROGRESSION_MAX_LEVEL, userResult.level) && next > 0 && exp >= next) {
+  while (level < Math.min(progressionMaxHeroLevel(nk), userResult.level) && next > 0 && exp >= next) {
     exp -= next;
     level++;
     next = progressionNextHeroExp(nk, level);
   }
-  if (level >= PROGRESSION_MAX_LEVEL) {
+  if (level >= progressionMaxHeroLevel(nk)) {
     exp = 0;
     next = 0;
   } else exp = Math.min(exp, next);
@@ -8084,17 +8480,23 @@ const tribulationAction = (ctx, _logger, nk, payload) => {
   const object = objects[0];
   const profile = progressionObject(object.value);
   cultivationEnsureProfile(nk, profile, false);
-  const level = Math.max(1, Math.min(PROGRESSION_MAX_LEVEL, Number(profile.level || 1)));
+  const level = Math.max(1, Math.min(progressionMaxUserLevel(nk), Number(profile.level || 1)));
   const threshold = progressionNextUserExp(nk, level);
-  const ready = isBreakthroughMilestone(level) && threshold > 0 && Number(profile.exp || 0) >= threshold;
+  const ready = isBreakthroughMilestone(nk, level) && threshold > 0 && Number(profile.exp || 0) >= threshold;
   let state = profile.breakthrough;
   if (action === "start") {
     const block = sweepCombatError(profile);
     if (block) return JSON.stringify(block);
+    if (request.combat_items_protocol !== 1) return JSON.stringify({ ok: false, code: "CLIENT_UPDATE_REQUIRED", message: "Update client for combat item reconciliation" });
     const runs = nk.storageRead([{ collection: "player_stage_runs", key: "active", userId: ctx.userId }]);
     if (runs.length && runs[0].value.status === "active" && Number(runs[0].value.expires_at_ms) > Date.now()) return JSON.stringify({ ok: false, success: false, code: "COMBAT_ACTIVE", message: "Combat is active" });
+    const pendingPouches = nk.storageRead([{ collection: "player_combat_items", key: "active", userId: ctx.userId }]);
+    if (pendingPouches.length && !pendingPouches[0].value.closed && state.in_tribulation !== true) return JSON.stringify({ ok: false, code: "POUCH_RECOVERY_REQUIRED", message: "Reconcile the previous item pouch first" });
     if (!ready) return JSON.stringify({ ok: false, message: "Breakthrough is not ready" });
-    if (state.in_tribulation === true) return JSON.stringify({ ok: false, message: "Tribulation is already in progress" });
+    if (state.in_tribulation === true) {
+      if (typeof request.request_id === "string" && request.request_id === state.start_request_id) return JSON.stringify({ ok: true, profile });
+      return JSON.stringify({ ok: false, message: "Tribulation is already in progress" });
+    }
     if (Number(state.milestone_level || 0) !== level) state = cultivationDefaultBreakthrough(state.history);
     state.milestone_level = level;
     if (state.count_rolled !== true) {
@@ -8105,6 +8507,8 @@ const tribulationAction = (ctx, _logger, nk, payload) => {
     cultivationPhase2Encounter(state);
     const auraConfig = thanLuanConfig(nk);
     state.than_luan_snapshot = thanLuanBattleSnapshot(profile, auraConfig);
+    state.combat_items_protocol = 1;
+    state.start_request_id = request.request_id;
     state.in_tribulation = true;
     state.penalty_applied = false;
     profile.breakthrough = state;
@@ -8134,6 +8538,7 @@ const tribulationAction = (ctx, _logger, nk, payload) => {
   if (encounterId === "" || encounterId !== String(state.encounter_id || "")) return JSON.stringify({ ok: false, message: "Invalid encounter" });
   if (!Number.isFinite(durationMs) || durationMs < 0 || durationMs > 36e5) return JSON.stringify({ ok: false, message: "Invalid encounter duration" });
   if (action === "success" && (wavesCleared < Number(state.tribulation_count || 1) || wavesCleared > Number(state.tribulation_count || 1))) return JSON.stringify({ ok: false, message: "Invalid waves cleared" });
+  if (state.combat_items_protocol === 1 && !combatPouchReady(nk, ctx.userId, encounterId)) return JSON.stringify({ ok: false, code: "ITEM_RESULT_REJECTED", message: "Combat items must reconcile before results" });
   state.in_tribulation = false;
   delete profile.activity;
   if (action === "fail") {
@@ -8168,7 +8573,7 @@ const tribulationAction = (ctx, _logger, nk, payload) => {
   const waves = Math.max(1, Math.min(9, Number(state.tribulation_count || 1)));
   const failures = Math.max(0, Number(state.failures || 0));
   cultivationEnsureSources(profile);
-  profile.level = Math.min(PROGRESSION_MAX_LEVEL, level + 1);
+  profile.level = Math.min(progressionMaxUserLevel(nk), level + 1);
   profile.element_sources.growth_levels = profile.level;
   cultivationRebuildSources(profile);
   profile.exp = Math.max(0, Number(profile.exp || 0) - threshold);
@@ -8233,13 +8638,11 @@ const adminExpTest = (ctx, _logger, nk, payload) => {
   const hero = (h.value.heroes || []).find((r) => r.hero_id === req.hero_id && r.owned === true);
   if (!hero) return fail("HERO_NOT_OWNED");
   const userLevel = Number(p.value.level), heroLevel = Number(hero.level);
-  if (!Number.isSafeInteger(userLevel) || userLevel < 1 || userLevel > PROGRESSION_MAX_LEVEL || !Number.isSafeInteger(heroLevel) || heroLevel < 1 || heroLevel > PROGRESSION_MAX_LEVEL) return fail("STATE_INVALID");
-  const level = Math.max(heroLevel, userLevel);
-  const expTable = getRemoteConfigValue(nk, "game_play", "exp_to_level", []);
-  if (!Array.isArray(expTable) || expTable.length <= level || !Number.isFinite(Number(expTable[level])) || Number(expTable[level]) <= Number(expTable[level - 1])) return fail("CONFIG_INVALID");
-  const next = level >= PROGRESSION_MAX_LEVEL ? 0 : progressionNextHeroExp(nk, level);
+  if (!Number.isSafeInteger(userLevel) || userLevel < 1 || userLevel > progressionMaxUserLevel(nk) || !Number.isSafeInteger(heroLevel) || heroLevel < 1 || heroLevel > progressionMaxHeroLevel(nk)) return fail("STATE_INVALID");
+  const level = Math.max(heroLevel, Math.min(userLevel, progressionMaxHeroLevel(nk)));
+  const next = level >= progressionMaxHeroLevel(nk) ? 0 : progressionNextHeroExp(nk, level);
   const attrs = progressionHeroAttributes(nk, req.hero_id, level);
-  if (level < PROGRESSION_MAX_LEVEL && !(next > 0) || !attrs || !Object.keys(attrs).length) return fail("CONFIG_INVALID");
+  if (level < progressionMaxHeroLevel(nk) && !(next > 0) || !attrs || !Object.keys(attrs).length) return fail("CONFIG_INVALID");
   hero.level = level;
   hero.exp = 0;
   hero.next_level_exp = next;
@@ -8344,7 +8747,7 @@ function googlePlayFinancialSync(ctx, _logger, nk, payload) {
   if (ctx.userId || !ctx.env || !ctx.env.MONETIZATION_VERIFIER_SECRET || req.verifier_secret !== ctx.env.MONETIZATION_VERIFIER_SECRET) return JSON.stringify({ success: false, reason: "FORBIDDEN" });
   let p;
   try {
-    p = financialPolicy(getRemoteConfigValue(nk, "system", "payment_financials", null));
+    p = financialPolicy(getRemoteConfigValue(nk, "system", "payment_financials"));
   } catch (_e) {
     return JSON.stringify({ success: false, reason: "POLICY_UNAVAILABLE" });
   }
@@ -8399,7 +8802,7 @@ function validRewardedAdsConfig(config) {
   return true;
 }
 function rewardedAdsConfig(nk) {
-  const config = getRemoteConfigValue(nk, "system", "rewarded_ads", null);
+  const config = getRemoteConfigValue(nk, "system", "rewarded_ads");
   return validRewardedAdsConfig(config) ? config : {};
 }
 function rewardedRunLimit(nk, placement) {
@@ -8988,7 +9391,7 @@ function applyPurchaseStorageRewards(nk, userId, grantId, productId, fulfillment
       heroRewards.forEach((line) => {
         const hero = heroes.find((value) => value && String(value.hero_id || "") === line.reward_id);
         if (hero) hero.owned = true;
-        else heroes.push({ hero_id: line.reward_id, level: 1, exp: 0, next_level_exp: 1e3, owned: true, current_attribute: {} });
+        else heroes.push({ hero_id: line.reward_id, level: 1, exp: 0, next_level_exp: progressionNextHeroExp(nk, 1), owned: true, current_attribute: {} });
       });
       heroValue.heroes = heroes;
       heroGrants.push(grantId);
@@ -9703,7 +10106,7 @@ function grantPreparedReward(nk, userId, adSessionId, transactionId) {
   const rewardIds = Array.isArray(profile._monetization_reward_ids) ? profile._monetization_reward_ids.map((value) => String(value)) : [];
   if (rewardIds.indexOf(adSessionId) < 0) {
     if (String(reward.reward_type) === "stamina") {
-      const configuredAmount = Math.max(0, Math.floor(Number(getRemoteConfigValue(nk, "system", "stamina_ad_reward", reward.reward_amount || 0))));
+      const configuredAmount = Math.max(0, Math.floor(Number(getRemoteConfigValue(nk, "system", "stamina_ad_reward"))));
       profile.stamina = staminaClamp(nk, Number(profile.stamina || 0) + configuredAmount);
     } else {
       const resources = profile.resources || {};
@@ -10275,7 +10678,9 @@ function cpHeroAttributes(hero, level, progression) {
   }
   return result;
 }
-function cpAmplification(level, progression) {
+function cpAmplification(level, progression, element = "") {
+  const maps = cpObject(cpObject(progression.element_combat).root_levels);
+  if (Object.keys(maps).length) return cpNumber(cpObject(maps[element])[String(Math.max(0, Math.floor(level)))]);
   level = cpClamp(Math.floor(level), 0, cpNumber(cpObject(progression.element_upgrade).max_level));
   for (const tier of cpArray(cpObject(progression.element_combat).level_amplification_tiers)) {
     if (level >= tier.level_min && level <= tier.level_max) return cpNumber(tier.base_pct) + (level - cpNumber(tier.base_level)) * cpNumber(tier.per_level_pct);
@@ -10362,7 +10767,7 @@ function cpEvaluate(hero, level, affinities, roots, equipped, skills, progressio
   const cfg = progression.combat_power, ec = progression.element_combat;
   const a = cpApplyEquipment(cpHeroAttributes(hero, level, progression), equipped, cfg, ec);
   const crit = 1 + cpClamp(cpNumber(a.crit_rate), 0, 1) * (cpClamp(cpNumber(a.crit_damage, 1), 1, cpNumber(cfg.crit_damage_cap)) - 1);
-  const element = String(hero.element || ""), amp = cpAmplification(cpNumber(roots[element]), progression);
+  const element = String(hero.element || ""), amp = cpAmplification(cpNumber(roots[element]), progression, element);
   const attackMultiplier = 1 + Math.max(0, cpNumber(affinities[element])) * amp * 1e-4;
   const atk = Math.max(0, cpNumber(a.atk));
   const basicRate = cpBasicAttackRate(cpNumber(a.attack_speed));
@@ -10376,7 +10781,7 @@ function cpEvaluate(hero, level, affinities, roots, equipped, skills, progressio
   let incoming = 0;
   const elements = cpArray(ec.supported_elements);
   for (const incomingElement of elements) {
-    const resist = cpNumber(ec.affinity_resistance_ratio) * Math.max(0, cpNumber(affinities[incomingElement])) * (1 + cpAmplification(cpNumber(roots[incomingElement]), progression) * 0.01);
+    const resist = cpNumber(ec.affinity_resistance_ratio) * Math.max(0, cpNumber(affinities[incomingElement])) * (1 + cpAmplification(cpNumber(roots[incomingElement]), progression, incomingElement) * 0.01);
     const counter = cpNumber(cpObject(cpObject(ec.matchup_modifier_pct)[incomingElement])[element]);
     incoming += 1 + Math.max(cpNumber(ec.modifier_floor_pct), counter - resist - cpNumber(a.element_resist_pct)) * 0.01;
   }
@@ -10434,7 +10839,7 @@ function calculateCombatPower(profile, states, inventory, heroes, skills, progre
 function readCombatPowerCatalog(nk) {
   const config = nk.sqlQuery("SELECT value FROM game_config WHERE key='progression'", []);
   return {
-    progression: config.length ? cpObject(config[0].value) : {},
+    progression: srOverlayProgression(nk, config.length ? cpObject(config[0].value) : {}),
     heroes: nk.sqlQuery("SELECT id, element, auto_basic_attack, price, attributes, level_up_stats, starting_skills FROM game_heroes ORDER BY id", []),
     skills: nk.sqlQuery("SELECT id, levels, cast_config, skill_class FROM game_skills ORDER BY id", []),
     items: nk.sqlQuery("SELECT id, category, attributes FROM game_items WHERE category='talisman' ORDER BY id", [])
@@ -10465,7 +10870,7 @@ var __spreadValues = (a, b) => {
   return a;
 };
 function getLeaderboardRealmTitle(level) {
-  const safeLvl = Math.max(1, Math.min(PROGRESSION_MAX_LEVEL, Math.floor(level)));
+  const safeLvl = Math.max(1, Math.floor(level));
   const tier = Math.max(1, Math.min(10, (safeLvl - 1) % 10 + 1));
   if (safeLvl >= 61) return `B\xE1n Ti\xEAn T\u1EA7ng ${tier}`;
   if (safeLvl >= 51) return `\u0110\u1ED9 Ki\u1EBFp T\u1EA7ng ${tier}`;
@@ -10523,7 +10928,7 @@ function syncAllStoredProfilesToLeaderboards(nk, logger) {
   }
 }
 function writePlayerLeaderboardRecords(nk, userId, profile, displayName, weeklyActive = true) {
-  const level = Math.max(1, Math.min(PROGRESSION_MAX_LEVEL, Number(profile.level || 1)));
+  const level = Math.max(1, Math.min(progressionMaxUserLevel(nk), Number(profile.level || 1)));
   const vip = Number(profile.vip || (profile.vip_progress ? profile.vip_progress.level : 0) || 0);
   const heroId = String(profile.avatar_url || "hero_1");
   let name = String(displayName || profile.display_name || "").trim();
@@ -10987,7 +11392,7 @@ const SWEEP_TICKET = "campaign_sweep_ticket";
 const TOWER_SWEEP_TICKET = "tower_sweep_ticket";
 const TOWER_SWEEP_DEFAULTS = { version: 1, enabled: true, round_duration_ms: 9e4, max_rounds: 100, stamina_cost: 2, entry_cost: 1, ticket_cost: 1, boss_ticket_rates: { normal: 0.05, epic: 0.075, legend: 0.1 } };
 function towerSweepConfig(nk) {
-  const c = getRemoteConfigValue(nk, "system", "tower_sweep", null);
+  const c = getRemoteConfigValue(nk, "system", "tower_sweep");
   return towerSweepValidateConfig(c);
 }
 function towerSweepValidateConfig(c) {
@@ -10998,7 +11403,7 @@ function towerRewardEntries(nk, rewards, profile, floor) {
   if (!Array.isArray(rewards)) throw Error("TOWER_REWARD_INVALID");
   return rewards.map((r) => {
     if (!r || ["exp", "gold", "gems", "item"].indexOf(r.kind) < 0) throw Error("TOWER_REWARD_INVALID");
-    if (r.kind === "exp" && (!Number.isInteger(profile.level) || profile.level < 1 || profile.level > PROGRESSION_MAX_LEVEL)) throw Error("TOWER_PROFILE_LEVEL_INVALID");
+    if (r.kind === "exp" && (!Number.isInteger(profile.level) || profile.level < 1 || profile.level > progressionMaxUserLevel(nk))) throw Error("TOWER_PROFILE_LEVEL_INVALID");
     const amount = r.kind === "exp" ? Math.ceil(progressionNextUserExp(nk, Number(profile.level || 1)) * 5e-3 * Number(profile.level || 1) * floor / 100 / 5e3) * 5e3 : Number(r.amount);
     if (!Number.isSafeInteger(amount) || amount < 0 || r.kind === "item" && !r.item_id) throw Error("TOWER_REWARD_INVALID");
     return Object.assign({}, r, { amount, label: r.kind === "exp" ? amount + " EXP" : r.label });
@@ -11040,7 +11445,7 @@ const SWEEP_DEFAULTS = {
   ticket_probabilities: [0.25, 0.6, 0.15]
 };
 function sweepConfig(nk) {
-  const c = getRemoteConfigValue(nk, "system", "stage_sweep", null);
+  const c = getRemoteConfigValue(nk, "system", "stage_sweep");
   return sweepValidateConfig(c);
 }
 function sweepValidateConfig(c) {
@@ -11147,7 +11552,7 @@ function sweepStaminaTime(p, nowMs) {
   return Math.min(nowMs, Number(session.next_due_at_ms), session.cancel_at_ms === void 0 ? nowMs : Number(session.cancel_at_ms));
 }
 function sweepRefreshStamina(nk, p, now) {
-  const sec = Math.max(Number(p.last_stamina_update || 0), Math.floor(sweepStaminaTime(p, now) / 1e3)), interval = Number(getRemoteConfigValue(nk, "system", "stamina_regen_interval_sec", 300)), amount = Number(getRemoteConfigValue(nk, "system", "stamina_regen_amount", 1));
+  const sec = Math.max(Number(p.last_stamina_update || 0), Math.floor(sweepStaminaTime(p, now) / 1e3)), interval = Number(getRemoteConfigValue(nk, "system", "stamina_regen_interval_sec")), amount = Number(getRemoteConfigValue(nk, "system", "stamina_regen_amount"));
   if (!Number.isFinite(interval) || interval <= 0 || !Number.isFinite(amount) || amount < 0) throw new Error("STAMINA_CONFIG_INVALID");
   const last = Number(p.last_stamina_update || sec), current = staminaClamp(nk, p.stamina), ticks = Math.max(0, Math.floor((sec - last) / interval));
   const max = staminaMax(nk);
@@ -11319,14 +11724,14 @@ function sweepProcess(nk, userId, logger, nowMs = Date.now(), limit = 4, atomicS
     progressionApplyUser(nk, s.profile, exp);
     progressionReconcileLevelUnlocks(nk, s.profile);
     let level = Number(hero.level || 1), xp = Number(hero.exp || 0) + exp, next = progressionNextHeroExp(nk, level);
-    while (level < Math.min(PROGRESSION_MAX_LEVEL, s.profile.level) && next > 0 && xp >= next) {
+    while (level < Math.min(progressionMaxHeroLevel(nk), s.profile.level) && next > 0 && xp >= next) {
       xp -= next;
       level++;
       next = progressionNextHeroExp(nk, level);
     }
     hero.level = level;
-    hero.exp = level >= PROGRESSION_MAX_LEVEL ? 0 : Math.min(xp, next);
-    hero.next_level_exp = level >= PROGRESSION_MAX_LEVEL ? 0 : next;
+    hero.exp = level >= progressionMaxHeroLevel(nk) ? 0 : Math.min(xp, next);
+    hero.next_level_exp = level >= progressionMaxHeroLevel(nk) ? 0 : next;
     hero.current_attribute = progressionHeroAttributes(nk, session.hero_id, level);
     session.completed_rounds++;
     session.reserved_tickets--;
@@ -11863,7 +12268,7 @@ function featureValidateConfig(config, realms) {
   }
 }
 function featureConfig(nk) {
-  const c = getRemoteConfigValue(nk, "system", "feature_unlocks", null), r = getRemoteConfigValue(nk, "system", "realm_milestones", null);
+  const c = getRemoteConfigValue(nk, "system", "feature_unlocks"), r = getRemoteConfigValue(nk, "system", "realm_milestones");
   featureValidateConfig(c, r);
   return { features: c.features, realms: r.milestones };
 }
@@ -12229,7 +12634,14 @@ const MAIL_COLLECTION = "player_mail";
 const MAIL_DAY = 864e5;
 const MAIL_FILTERS = ["all", "unread", "read", "reward", "expiring", "system", "battle_report"];
 function mailSettings(nk) {
-  const c = getRemoteConfigValue(nk, "system", "mailbox", { warning_hours: 24, retention_days: 7 });
+  let c = null;
+  try {
+    c = getRemoteConfigValue(nk, "system", "mailbox");
+  } catch (_e) {
+  }
+  if (!c) {
+    c = { warning_hours: 24, retention_days: 30 };
+  }
   if (!c || !Number.isSafeInteger(c.warning_hours) || c.warning_hours < 1 || c.warning_hours > 720 || !Number.isSafeInteger(c.retention_days) || c.retention_days < 1 || c.retention_days > 365) throw new Error("MAIL_CONFIG_INVALID");
   return c;
 }
@@ -12409,7 +12821,7 @@ function mailClaimOne(nk, userId, id) {
         const hero = h.value.heroes.find((entry) => entry && String(entry.hero_id || "") === reward.id);
         const alreadyOwned = !!hero && hero.owned === true;
         if (hero) hero.owned = true;
-        else h.value.heroes.push({ hero_id: reward.id, level: 1, exp: 0, next_level_exp: 1e3, owned: true, current_attribute: {} });
+        else h.value.heroes.push({ hero_id: reward.id, level: 1, exp: 0, next_level_exp: progressionNextHeroExp(nk, 1), owned: true, current_attribute: {} });
         heroesChanged = true;
         if (!alreadyOwned) assetChanges.push({ type: "hero", id: reward.id, delta: 1, balance_after: 1 });
       } else throw new Error("INVALID_STORED_REWARD");
@@ -12917,10 +13329,12 @@ function giftRedeem(ctx, logger, base, nk, payload) {
       for (const id of mailIds) mailPush(nk, ctx.userId, id);
       return JSON.stringify({ success: true, mail_ids: mailIds, replayed: false });
     } catch (_e) {
-      logger.error("Gift code processing failed");
+      const errMsg = _e instanceof Error ? _e.stack || _e.message : String(_e);
+      logger.error("Gift code processing failed: " + errMsg);
       return giftFailure("UNAVAILABLE");
     }
   }
+  logger.error("Gift code processing exhausted CAS retries");
   return giftFailure("UNAVAILABLE");
 }
 function linkedRpc_gift_code_redeem(c, l, n, p) {
@@ -12936,6 +13350,26 @@ function giftCodeManagement(ctx, logger, nk, payload, actorId) {
   try {
     if (!payload || payload.length > 15e4) throw new Error("INVALID_REQUEST");
     const req = serverRequest(payload);
+    if (req.action === "get") {
+      const code = giftCode(req.code);
+      const ref2 = giftRef("gift_codes", code, GIFT_OWNER);
+      const stored = nk.storageRead([ref2])[0];
+      if (!stored) return JSON.stringify({ success: false, code: "NOT_FOUND", message: "Gift code kh\xF4ng t\u1ED3n t\u1EA1i." });
+      return JSON.stringify({ success: true, definition: stored.value, server_time_ms: Date.now() });
+    }
+    if (req.action === "audit") {
+      const code = giftCode(req.code);
+      const limit = Number.isSafeInteger(req.limit) ? Math.min(100, Math.max(1, req.limit)) : 50;
+      const cursor = typeof req.cursor === "string" ? req.cursor : "";
+      const rows = nk.sqlQuery(
+        "SELECT key,value FROM storage WHERE collection='gift_code_audit' AND user_id=$1::UUID AND value->>'code'=$2 AND key>$3 ORDER BY key DESC LIMIT $4",
+        [GIFT_OWNER, code, cursor, limit + 1]
+      );
+      const more = rows.length > limit;
+      if (more) rows.pop();
+      for (const row of rows) row.value = parseJsonb(row.value);
+      return JSON.stringify({ success: true, entries: rows, next_cursor: more ? rows[rows.length - 1].key : "" });
+    }
     if (req.action === "list" || req.action === "history") {
       const limit = Number.isSafeInteger(req.limit) ? Math.min(100, Math.max(1, req.limit)) : 50;
       const cursor = typeof req.cursor === "string" ? req.cursor : "";
@@ -12948,7 +13382,7 @@ function giftCodeManagement(ctx, logger, nk, payload, actorId) {
       const more = rows.length > limit;
       if (more) rows.pop();
       for (const row of rows) row.value = parseJsonb(row.value);
-      return JSON.stringify({ success: true, entries: rows, next_cursor: more ? history ? rows[rows.length - 1].user_id : rows[rows.length - 1].key : "" });
+      return JSON.stringify({ success: true, entries: rows, next_cursor: more ? history ? rows[rows.length - 1].user_id : rows[rows.length - 1].key : "", server_time_ms: Date.now() });
     }
     if (req.action !== "upsert" || typeof req.reason !== "string" || !req.reason.trim() || req.reason.length > 500) throw new Error("REASON_REQUIRED");
     const definition = giftDefinition(nk, req.definition), ref = giftRef("gift_codes", definition.code, GIFT_OWNER), old = nk.storageRead([ref])[0];
@@ -12964,8 +13398,9 @@ function giftCodeManagement(ctx, logger, nk, payload, actorId) {
     }
     return JSON.stringify({ success: true, definition: value });
   } catch (error) {
-    logger.warn("Gift code admin rejected: " + String(error));
-    return JSON.stringify({ success: false, code: "INVALID_DEFINITION", message: String(error) });
+    const errStr = error instanceof Error ? error.message : String(error);
+    logger.warn("Gift code admin rejected: " + errStr);
+    return JSON.stringify({ success: false, code: "INVALID_DEFINITION", message: errStr });
   }
 }
 const rpcGiftCodeAdmin = (ctx, logger, nk, payload) => {
@@ -15475,6 +15910,170 @@ function rpcAdminPackDelete(ctx, logger, nk, payload) {
   });
 }
 
+const SPIRIT_ROOT_IDS = ["metal", "wood", "water", "fire", "earth"];
+const SPIRIT_ROOT_SAFE_MAX = "9007199254740991";
+function srObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value) ? value : {};
+}
+function srDecimal(value, positive = false) {
+  return typeof value === "string" && /^(0|[1-9][0-9]*)$/.test(value) && (value.length < 16 || value.length === 16 && value <= SPIRIT_ROOT_SAFE_MAX) && (!positive || value !== "0");
+}
+function srValidate(input) {
+  const root = srObject(input);
+  if (SPIRIT_ROOT_IDS.indexOf(String(root.id)) < 0) return "Linh c\u0103n kh\xF4ng \u0111\u01B0\u1EE3c h\u1ED7 tr\u1EE3";
+  if (typeof root.display_name !== "string" || !root.display_name.trim() || root.display_name.length > 100 || typeof root.description !== "string" || root.description.length > 2e3 || typeof root.icon_id !== "string" || root.icon_id.length > 200 || typeof root.active !== "boolean" || !Number.isInteger(root.sort_order) || Math.abs(Number(root.sort_order)) > 1e5) return "Th\xF4ng tin linh c\u0103n kh\xF4ng h\u1EE3p l\u1EC7";
+  if (!Number.isInteger(root.max_level) || Number(root.max_level) < 1 || Number(root.max_level) > 100 || !Array.isArray(root.levels) || root.levels.length !== root.max_level) return "C\u1EA7n \u0111\u1EE7 c\xE1c level t\u1EEB 1 \u0111\u1EBFn max level (t\u1ED1i \u0111a 100)";
+  for (let i = 0; i < root.levels.length; i++) {
+    const row = srObject(root.levels[i]), prefix = `Level ${i + 1}: `;
+    if (row.level !== i + 1 || !srDecimal(row.gold_cost)) return prefix + "V\xE0ng ho\u1EB7c th\u1EE9 t\u1EF1 level kh\xF4ng h\u1EE3p l\u1EC7";
+    if (!Number.isInteger(row.success_rate_bps) || Number(row.success_rate_bps) < 0 || Number(row.success_rate_bps) > 1e4) return prefix + "T\u1EF7 l\u1EC7 ph\u1EA3i t\u1EEB 0 \u0111\u1EBFn 100%";
+    if (!Array.isArray(row.materials) || row.materials.length > 20) return prefix + "T\u1ED1i \u0111a 20 nguy\xEAn li\u1EC7u";
+    const seen = [];
+    for (const raw of row.materials) {
+      const material = srObject(raw);
+      if (typeof material.item_id !== "string" || !material.item_id || material.item_id.length > 200 || material.item_id === "element_enlightenment_charm" || seen.indexOf(material.item_id) >= 0 || !srDecimal(material.quantity, true)) return prefix + "Nguy\xEAn li\u1EC7u tr\xF9ng, kh\xF4ng h\u1EE3p l\u1EC7 ho\u1EB7c s\u1ED1 l\u01B0\u1EE3ng ph\u1EA3i d\u01B0\u01A1ng";
+      seen.push(material.item_id);
+    }
+    if (!Array.isArray(row.attributes) || row.attributes.length !== 1) return prefix + "C\u1EA7n m\u1ED9t thu\u1ED9c t\xEDnh khu\u1EBFch \u0111\u1EA1i Thi\xEAn Ph\xFA";
+    const attribute = srObject(row.attributes[0]);
+    if (attribute.code !== "affinity_amplification_pct" || typeof attribute.value !== "number" || !Number.isFinite(attribute.value) || attribute.value < 0 || attribute.value > 1e5) return prefix + "Khu\u1EBFch \u0111\u1EA1i kh\xF4ng h\u1EE3p l\u1EC7";
+  }
+  return "";
+}
+function createSpiritRootTables(nk) {
+  nk.sqlExec(`CREATE TABLE IF NOT EXISTS game_spirit_roots (
+      id TEXT PRIMARY KEY CHECK (id IN ('metal','wood','water','fire','earth')),
+      display_name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', icon_id TEXT NOT NULL DEFAULT '',
+      max_level INT NOT NULL CHECK(max_level BETWEEN 1 AND 100),active BOOLEAN NOT NULL DEFAULT TRUE,
+      sort_order INT NOT NULL DEFAULT 0,updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`, []);
+  nk.sqlExec(`CREATE TABLE IF NOT EXISTS game_spirit_root_levels (
+      root_id TEXT NOT NULL REFERENCES game_spirit_roots(id) ON DELETE CASCADE,
+      level INT NOT NULL CHECK(level BETWEEN 1 AND 100),
+      gold_cost BIGINT NOT NULL CHECK(gold_cost BETWEEN 0 AND 9007199254740991),
+      success_rate_bps INT NOT NULL CHECK(success_rate_bps BETWEEN 0 AND 10000),
+      materials JSONB NOT NULL,attributes JSONB NOT NULL,PRIMARY KEY(root_id,level))`, []);
+  nk.sqlExec(`CREATE TABLE IF NOT EXISTS spirit_root_admin_audit (
+      id BIGSERIAL PRIMARY KEY,actor TEXT NOT NULL,root_id TEXT NOT NULL,action TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`, []);
+  nk.sqlExec(`CREATE OR REPLACE FUNCTION spirit_root_save(body JSONB,who TEXT,seed_only BOOLEAN DEFAULT FALSE)
+      RETURNS BOOLEAN LANGUAGE plpgsql AS $sr$
+      DECLARE old_max INT; row JSONB; mat JSONB;
+      BEGIN
+        PERFORM pg_advisory_xact_lock(hashtext('spirit_root:' || (body->>'id')));
+        SELECT max_level INTO old_max FROM game_spirit_roots WHERE id=body->>'id' FOR UPDATE;
+        IF seed_only AND old_max IS NOT NULL THEN RETURN FALSE; END IF;
+        IF old_max IS NOT NULL AND (body->>'max_level')::INT < old_max THEN
+          RAISE EXCEPTION 'Kh\xF4ng \u0111\u01B0\u1EE3c gi\u1EA3m max level \u0111\xE3 l\u01B0u'; END IF;
+        FOR row IN SELECT value FROM jsonb_array_elements(body->'levels') LOOP
+          FOR mat IN SELECT value FROM jsonb_array_elements(row->'materials') LOOP
+            IF NOT EXISTS(SELECT 1 FROM game_items WHERE id=mat->>'item_id' AND active=TRUE) THEN
+              RAISE EXCEPTION 'Nguy\xEAn li\u1EC7u kh\xF4ng t\u1ED3n t\u1EA1i ho\u1EB7c \u0111\xE3 t\u1EAFt: %',mat->>'item_id'; END IF;
+          END LOOP;
+        END LOOP;
+        INSERT INTO game_spirit_roots(id,display_name,description,icon_id,max_level,active,sort_order)
+          VALUES(body->>'id',body->>'display_name',body->>'description',body->>'icon_id',(body->>'max_level')::INT,(body->>'active')::BOOLEAN,(body->>'sort_order')::INT)
+          ON CONFLICT(id) DO UPDATE SET display_name=EXCLUDED.display_name,description=EXCLUDED.description,
+            icon_id=EXCLUDED.icon_id,max_level=EXCLUDED.max_level,active=EXCLUDED.active,sort_order=EXCLUDED.sort_order,updated_at=NOW();
+        DELETE FROM game_spirit_root_levels WHERE root_id=body->>'id';
+        INSERT INTO game_spirit_root_levels(root_id,level,gold_cost,success_rate_bps,materials,attributes)
+          SELECT body->>'id',(r->>'level')::INT,(r->>'gold_cost')::BIGINT,
+            (r->>'success_rate_bps')::INT,r->'materials',r->'attributes' FROM jsonb_array_elements(body->'levels') r;
+        IF NOT seed_only THEN INSERT INTO spirit_root_admin_audit(actor,root_id,action) VALUES(who,body->>'id','save'); END IF;
+        RETURN TRUE;
+      END $sr$`, []);
+}
+function srRead(nk, id = "") {
+  const rows = nk.sqlQuery(`SELECT r.id,r.display_name,r.description,r.icon_id,r.max_level,r.active,r.sort_order,
+      COALESCE(jsonb_agg(jsonb_build_object('level',l.level,'gold_cost',l.gold_cost::TEXT,
+        'success_rate_bps',l.success_rate_bps,'materials',l.materials,'attributes',l.attributes) ORDER BY l.level)
+        FILTER(WHERE l.level IS NOT NULL),'[]'::jsonb) AS levels
+      FROM game_spirit_roots r LEFT JOIN game_spirit_root_levels l ON l.root_id=r.id
+      WHERE ($1='' OR r.id=$1) GROUP BY r.id ORDER BY r.sort_order,r.id`, [id]);
+  return rows.map((row) => ({
+    id: String(row.id),
+    display_name: String(row.display_name),
+    description: String(row.description),
+    icon_id: String(row.icon_id),
+    max_level: Number(row.max_level),
+    active: row.active === true,
+    sort_order: Number(row.sort_order),
+    levels: parseJsonb(row.levels)
+  }));
+}
+function srCurrentRoots(nk) {
+  const roots = srRead(nk);
+  if (roots.length !== 5 || roots.some((root) => !!srValidate(root))) throw new Error("C\u1EA5u h\xECnh linh c\u0103n ch\u01B0a \u0111\u1EA7y \u0111\u1EE7 ho\u1EB7c kh\xF4ng h\u1EE3p l\u1EC7");
+  return roots;
+}
+function srOverlayProgression(nk, progression) {
+  persistentLevelingValue(progression.persistent_leveling);
+  const roots = srCurrentRoots(nk), rootLevels = {};
+  for (const root of roots) {
+    rootLevels[root.id] = { "0": 0 };
+    for (const level of root.levels) rootLevels[root.id][String(level.level)] = level.attributes[0].value;
+  }
+  progression.spirit_roots = roots;
+  progression.element_upgrade = Object.assign({}, srObject(progression.element_upgrade), { max_level: Math.max(...roots.map((r) => r.max_level)) });
+  progression.element_combat = Object.assign({}, srObject(progression.element_combat), { root_levels: rootLevels });
+  return progression;
+}
+function srAdminRpc(ctx, nk, payload, operation) {
+  if (!isConfigAdmin(ctx)) throw { message: "Forbidden", code: 7 };
+  let request;
+  try {
+    request = JSON.parse(payload || "{}");
+  } catch (_) {
+    return JSON.stringify({ success: false, code: 400, message: "JSON kh\xF4ng h\u1EE3p l\u1EC7" });
+  }
+  try {
+    if (operation === "materials") {
+      const req = srObject(request), limit = Math.min(100, Math.max(1, Number(req.limit) || 30));
+      const search = String(req.search || "").slice(0, 100), cursor = String(req.cursor || "").slice(0, 200);
+      const rows = nk.sqlQuery(`SELECT id,display_name FROM game_items WHERE active=TRUE AND id<>'element_enlightenment_charm'
+              AND id>$1 AND (id ILIKE $2 OR display_name ILIKE $2) ORDER BY id LIMIT $3`, [cursor, "%" + search + "%", Math.floor(limit) + 1]);
+      return JSON.stringify({ success: true, data: { items: rows.slice(0, limit), next_cursor: rows.length > limit ? String(rows[limit - 1].id) : "" } });
+    }
+    if (operation === "list") return JSON.stringify({ success: true, data: srRead(nk) });
+    const id = String(srObject(request).id || "");
+    if (SPIRIT_ROOT_IDS.indexOf(id) < 0) return JSON.stringify({ success: false, code: 400, message: "Linh c\u0103n kh\xF4ng h\u1EE3p l\u1EC7" });
+    if (operation === "save") {
+      const error = srValidate(request);
+      if (error) return JSON.stringify({ success: false, code: 422, message: error });
+      nk.sqlQuery("SELECT spirit_root_save($1::jsonb,$2,FALSE)", [JSON.stringify(request), ctx.userId]);
+    } else if (operation === "delete") {
+      nk.sqlExec(`WITH disabled AS (UPDATE game_spirit_roots SET active=FALSE,updated_at=NOW() WHERE id=$1 RETURNING id)
+              INSERT INTO spirit_root_admin_audit(actor,root_id,action) SELECT $2,id,'disable' FROM disabled`, [id, ctx.userId]);
+    }
+    const root = srRead(nk, id)[0];
+    return JSON.stringify(root ? { success: true, data: root } : { success: false, code: 404, message: "Kh\xF4ng t\xECm th\u1EA5y linh c\u0103n" });
+  } catch (error) {
+    const message = String(error instanceof Error ? error.message : error);
+    return JSON.stringify({ success: false, code: 422, message: message.indexOf("Kh\xF4ng \u0111\u01B0\u1EE3c gi\u1EA3m") >= 0 ? "Kh\xF4ng \u0111\u01B0\u1EE3c gi\u1EA3m max level \u0111\xE3 l\u01B0u" : message.indexOf("Nguy\xEAn li\u1EC7u") >= 0 ? "Nguy\xEAn li\u1EC7u kh\xF4ng t\u1ED3n t\u1EA1i ho\u1EB7c \u0111\xE3 t\u1EAFt" : "Kh\xF4ng th\u1EC3 \u0111\u1ECDc/l\u01B0u c\u1EA5u h\xECnh linh c\u0103n; ki\u1EC3m tra c\u1EA5u h\xECnh v\xE0 catalog nguy\xEAn li\u1EC7u" });
+  }
+}
+function rpcAdminSpiritRootList(c, _l, n, p) {
+  return srAdminRpc(c, n, p, "list");
+}
+function rpcAdminSpiritRootGet(c, _l, n, p) {
+  return srAdminRpc(c, n, p, "get");
+}
+function rpcAdminSpiritRootSave(c, _l, n, p) {
+  return srAdminRpc(c, n, p, "save");
+}
+function rpcAdminSpiritRootDelete(c, _l, n, p) {
+  return srAdminRpc(c, n, p, "delete");
+}
+function rpcAdminSpiritRootMaterials(c, _l, n, p) {
+  return srAdminRpc(c, n, p, "materials");
+}
+const getElementUpgradeState = (ctx, _logger, nk, payload) => {
+  if (!ctx.userId) throw { message: "Unauthenticated", code: 16 };
+  const req = srObject(JSON.parse(payload || "{}"));
+  if (req.element === "all") return JSON.stringify({ success: true, roots: srCurrentRoots(nk) });
+  const root = srCurrentRoots(nk).find((row) => row.id === req.element);
+  return JSON.stringify(root ? { success: true, root } : { success: false, message: "Linh c\u0103n kh\xF4ng h\u1EE3p l\u1EC7" });
+};
+
 var __defProp = Object.defineProperty;
 var __getOwnPropSymbols = Object.getOwnPropertySymbols;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
@@ -16183,6 +16782,15 @@ function linkedRpc_talisman_action(ctx, logger, nk, payload) {
 function linkedRpc_store_purchase(ctx, logger, nk, payload) {
   return accountGuardedRpc("store_purchase", gatedStorePurchase)(ctx, logger, nk, payload);
 }
+function linkedRpc_prepare_combat_items(c, l, n, p) {
+  return accountGuardedRpc("prepare_combat_items", prepareCombatItems)(c, l, n, p);
+}
+function linkedRpc_settle_combat_items(c, l, n, p) {
+  return accountGuardedRpc("settle_combat_items", settleCombatItems)(c, l, n, p);
+}
+function linkedRpc_forfeit_combat_items(c, l, n, p) {
+  return accountGuardedRpc("forfeit_combat_items", forfeitCombatItems)(c, l, n, p);
+}
 function linkedRpc_use_consumable(ctx, logger, nk, payload) {
   return accountGuardedRpc("use_consumable", gatedUseConsumable)(ctx, logger, nk, payload);
 }
@@ -16215,6 +16823,9 @@ function linkedRpc_start_stage(ctx, logger, nk, payload) {
 }
 function linkedRpc_get_stage_plan(ctx, logger, nk, payload) {
   return accountGuardedRpc("get_stage_plan", getStagePlan)(ctx, logger, nk, payload);
+}
+function linkedRpc_get_element_upgrade_state(ctx, logger, nk, payload) {
+  return accountGuardedRpc("get_element_upgrade_state", getElementUpgradeState)(ctx, logger, nk, payload);
 }
 function linkedRpc_upgrade_element(ctx, logger, nk, payload) {
   return accountGuardedRpc("upgrade_element", gatedUpgradeElement)(ctx, logger, nk, payload);
@@ -16365,6 +16976,7 @@ function InitModule(ctx, logger, nk, initializer) {
   createServerRegistryTables(nk);
   initializer.registerRpc("gift_code_redeem", linkedRpc_gift_code_redeem);
   initializer.registerRpc("gift_code_admin", linkedRpc_gift_code_admin);
+  initializer.registerRpc("admin_gift_codes", linkedRpc_gift_code_admin);
   initializer.registerRpc("operator_gift_codes", operatorGiftCodes);
   createMailboxTables(nk);
   initializer.registerRpc("mail_summary", linkedRpc_mail_summary);
@@ -16437,6 +17049,12 @@ function InitModule(ctx, logger, nk, initializer) {
   initializer.registerRpc("google_play_delivery", googlePlayDelivery);
   initializer.registerRpc("admin_ad_reward_list", rpcPortalAdList);
   initializer.registerRpc("admin_reconciliation_report", rpcPortalReconciliation);
+  initializer.registerRpc("admin_spirit_root_list", rpcAdminSpiritRootList);
+  initializer.registerRpc("admin_spirit_root_get", rpcAdminSpiritRootGet);
+  initializer.registerRpc("admin_spirit_root_save", rpcAdminSpiritRootSave);
+  initializer.registerRpc("admin_spirit_root_delete", rpcAdminSpiritRootDelete);
+  initializer.registerRpc("admin_spirit_root_material_list", rpcAdminSpiritRootMaterials);
+  initializer.registerRpc("get_element_upgrade_state", linkedRpc_get_element_upgrade_state);
   initializer.registerRpc("admin_item_list", rpcAdminItemList);
   initializer.registerRpc("admin_item_get", rpcAdminItemGet);
   initializer.registerRpc("admin_item_update", rpcAdminItemUpdate);
@@ -16466,9 +17084,10 @@ function InitModule(ctx, logger, nk, initializer) {
   initializer.registerRpc("enter_server", linkedRpc_enter_server);
   initializer.registerRpc("create_character", linkedRpc_create_character);
   createGameConfigTables(nk, logger);
+  createSpiritRootTables(nk);
   createEnemyCatalogTables(nk);
-  sweepMigratePublishedConfig(nk, logger);
   createMonetizationTables(nk, logger);
+  createSeedInitializationTables(nk);
   initializer.registerRpc("iap_claim", linkedRpc_iap_claim);
   initializer.registerRpc("resolve_purchase_order", linkedRpc_resolve_purchase_order);
   createAccountLinkTables(nk);
@@ -16537,6 +17156,9 @@ function InitModule(ctx, logger, nk, initializer) {
   initializer.registerRpc("store_purchase", linkedRpc_store_purchase);
   logger.info("Store purchase protocol v2 loaded: store_purchase requires explicit gold/gems");
   initializer.registerRpc("use_consumable", linkedRpc_use_consumable);
+  initializer.registerRpc("prepare_combat_items", linkedRpc_prepare_combat_items);
+  initializer.registerRpc("settle_combat_items", linkedRpc_settle_combat_items);
+  initializer.registerRpc("forfeit_combat_items", linkedRpc_forfeit_combat_items);
   initializer.registerRpc("talisman_cast", linkedRpc_talisman_cast);
   initializer.registerRpc("spend_resource", linkedRpc_spend_resource);
   initializer.registerRpc("purchase_stamina", linkedRpc_purchase_stamina);

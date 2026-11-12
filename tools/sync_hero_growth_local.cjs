@@ -1,5 +1,6 @@
 // C238: local-only, growth-only update. Never publish draft remote settings.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{execFileSync}=require('node:child_process');
+require('./legacy_sync_guard.cjs').assertLegacySyncAllowed('sync_hero_growth_local.cjs');
 const root=path.join(__dirname,'..'),project='survival_td_local',pg=project+'-postgres-1',nk=project+'-nakama-1';
 const docker=(args,input)=>execFileSync('docker',args,{input,encoding:'utf8',stdio:['pipe','pipe','pipe']}).trim();
 try{

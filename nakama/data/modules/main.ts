@@ -400,6 +400,15 @@ function linkedRpc_talisman_action(ctx: nkruntime.Context, logger: nkruntime.Log
 function linkedRpc_store_purchase(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return accountGuardedRpc("store_purchase", gatedStorePurchase)(ctx, logger, nk, payload);
 }
+function linkedRpc_prepare_combat_items(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {
+    return accountGuardedRpc("prepare_combat_items",prepareCombatItems)(c,l,n,p);
+}
+function linkedRpc_settle_combat_items(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {
+    return accountGuardedRpc("settle_combat_items",settleCombatItems)(c,l,n,p);
+}
+function linkedRpc_forfeit_combat_items(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {
+    return accountGuardedRpc("forfeit_combat_items",forfeitCombatItems)(c,l,n,p);
+}
 function linkedRpc_use_consumable(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return accountGuardedRpc("use_consumable", gatedUseConsumable)(ctx, logger, nk, payload);
 }
@@ -433,6 +442,10 @@ function linkedRpc_start_stage(ctx: nkruntime.Context, logger: nkruntime.Logger,
 function linkedRpc_get_stage_plan(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return accountGuardedRpc("get_stage_plan", getStagePlan)(ctx, logger, nk, payload);
 }
+function linkedRpc_get_element_upgrade_state(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return accountGuardedRpc("get_element_upgrade_state", getElementUpgradeState)(ctx, logger, nk, payload);
+}
+
 function linkedRpc_upgrade_element(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return accountGuardedRpc("upgrade_element", gatedUpgradeElement)(ctx, logger, nk, payload);
 }
@@ -579,6 +592,7 @@ function InitModule(
     createServerRegistryTables(nk);
     initializer.registerRpc('gift_code_redeem',linkedRpc_gift_code_redeem);
     initializer.registerRpc('gift_code_admin',linkedRpc_gift_code_admin);
+    initializer.registerRpc('admin_gift_codes',linkedRpc_gift_code_admin);
     initializer.registerRpc('operator_gift_codes',operatorGiftCodes);
     createMailboxTables(nk);
     initializer.registerRpc('mail_summary',linkedRpc_mail_summary);
@@ -651,6 +665,12 @@ function InitModule(
     initializer.registerRpc("google_play_delivery", googlePlayDelivery);
     initializer.registerRpc("admin_ad_reward_list", rpcPortalAdList);
     initializer.registerRpc("admin_reconciliation_report", rpcPortalReconciliation);
+    initializer.registerRpc('admin_spirit_root_list', rpcAdminSpiritRootList);
+    initializer.registerRpc('admin_spirit_root_get', rpcAdminSpiritRootGet);
+    initializer.registerRpc('admin_spirit_root_save', rpcAdminSpiritRootSave);
+    initializer.registerRpc('admin_spirit_root_delete', rpcAdminSpiritRootDelete);
+    initializer.registerRpc('admin_spirit_root_material_list', rpcAdminSpiritRootMaterials);
+    initializer.registerRpc('get_element_upgrade_state', linkedRpc_get_element_upgrade_state);
     initializer.registerRpc('admin_item_list', rpcAdminItemList);
     initializer.registerRpc('admin_item_get', rpcAdminItemGet);
     initializer.registerRpc('admin_item_update', rpcAdminItemUpdate);
@@ -680,9 +700,11 @@ function InitModule(
     initializer.registerRpc("enter_server", linkedRpc_enter_server);
     initializer.registerRpc("create_character", linkedRpc_create_character);
     createGameConfigTables(nk, logger);
+    createSpiritRootTables(nk);
     createEnemyCatalogTables(nk);
-    sweepMigratePublishedConfig(nk,logger);
+    // C119: content migrations are explicit operator actions, never startup repair.
     createMonetizationTables(nk, logger);
+    createSeedInitializationTables(nk);
     initializer.registerRpc("iap_claim", linkedRpc_iap_claim);
     initializer.registerRpc("resolve_purchase_order", linkedRpc_resolve_purchase_order);
     createAccountLinkTables(nk);
@@ -758,6 +780,9 @@ function InitModule(
     initializer.registerRpc("store_purchase", linkedRpc_store_purchase);
     logger.info("Store purchase protocol v2 loaded: store_purchase requires explicit gold/gems");
     initializer.registerRpc("use_consumable", linkedRpc_use_consumable);
+    initializer.registerRpc("prepare_combat_items", linkedRpc_prepare_combat_items);
+    initializer.registerRpc("settle_combat_items", linkedRpc_settle_combat_items);
+    initializer.registerRpc("forfeit_combat_items", linkedRpc_forfeit_combat_items);
     initializer.registerRpc("talisman_cast", linkedRpc_talisman_cast);
     initializer.registerRpc("spend_resource", linkedRpc_spend_resource);
     initializer.registerRpc("purchase_stamina", linkedRpc_purchase_stamina);

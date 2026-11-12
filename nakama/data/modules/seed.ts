@@ -131,12 +131,15 @@ function validateEnemyFrameworkCatalog(value: any): string {
 }
 
 function validateSeedRequest(data: any): string {
-    const tables = ["heroes","enemies","items","skills","stages","stage_levels","arcs","cards","effects","talismans","store_catalog","content_configs","config","remote_settings"];
+    const tables = ["heroes","enemies","items","skills","stages","stage_levels","arcs","cards","effects","talismans","store_catalog","content_configs","config","remote_settings","spirit_roots"];
     if (tables.indexOf(data.table) < 0) return "Unknown table";
     if (data.replace_all !== undefined && typeof data.replace_all !== "boolean") return "replace_all must be boolean";
     if (data.table === "config") {
         if (typeof data.config_key !== "string" || !data.config_key || !data.config_value || typeof data.config_value !== "object" || Array.isArray(data.config_value)) return "Invalid config";
-        if (data.config_key === "progression" && data.config_value.enemy_framework !== undefined) return validateEnemyFrameworkCatalog(data.config_value.enemy_framework);
+        if (data.config_key === "progression") {
+            try { persistentLevelingValue(data.config_value.persistent_leveling); } catch (err: any) { return String(err && err.message ? err.message : err); }
+            if (data.config_value.enemy_framework !== undefined) return validateEnemyFrameworkCatalog(data.config_value.enemy_framework);
+        }
         return "";
     }
     const ids: {[id:string]: boolean} = {};
@@ -183,7 +186,7 @@ function validateSeedRequest(data: any): string {
 }
 
 // One request is one transaction; do not use BEGIN/COMMIT across pooled sqlExec calls.
-const seedGameData: nkruntime.RpcFunction = (
+const seedCompileRequest: nkruntime.RpcFunction = (
     ctx: nkruntime.Context,
     logger: nkruntime.Logger,
     nk: nkruntime.Nakama,
@@ -195,7 +198,7 @@ const seedGameData: nkruntime.RpcFunction = (
     let data: any;
     try { data = JSON.parse(payload); } catch (_e) { return JSON.stringify({error: "Invalid JSON"}); }
     if (!data || typeof data !== "object" || Array.isArray(data)) return JSON.stringify({error: "Expected object"});
-    if(data.table==='bundle')return seedGameDataBundle(ctx,logger,nk,data);
+    if(data.table==='bundle')return seedCompileBundle(ctx,logger,nk,data);
     const managedEnemyVersion=typeof enemyCatalogVersion==='function'?enemyCatalogVersion(nk):'0';
     if(managedEnemyVersion!=='0'&&data.table==='enemies')return JSON.stringify({success:true,table:'enemies',inserted:0,preserved_catalog:true,enemy_catalog_version:managedEnemyVersion});
     if(managedEnemyVersion!=='0'&&data.table==='config'&&data.config_key==='progression'){
@@ -618,6 +621,16 @@ const seedGameData: nkruntime.RpcFunction = (
             }
             break;
 
+        case "spirit_roots":
+            for (const row of rows) {
+                const invalid=srValidate(row);
+                if(invalid)return JSON.stringify({error:invalid});
+                write("PERFORM spirit_root_save($1::jsonb,$2,TRUE)",[JSON.stringify(row),ctx.userId||'initial-seed']);
+                checks.push(`IF NOT EXISTS(SELECT 1 FROM game_spirit_roots WHERE id=${seedSqlLiteral(row.id)} AND max_level=${row.max_level}) OR (SELECT count(*) FROM game_spirit_root_levels WHERE root_id=${seedSqlLiteral(row.id)})<>${row.max_level} THEN RAISE EXCEPTION 'Spirit root seed readback mismatch'; END IF`);
+                inserted++;
+            }
+            break;
+
         case "content_configs":
             for (const row of rows) {
                 if (!row.id || !row.payload) return JSON.stringify({ error: "Invalid content config" });
@@ -693,7 +706,7 @@ const seedGameData: nkruntime.RpcFunction = (
     }
 };
 
-function seedGameDataBundle(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,data:any):string {
+function seedCompileBundle(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,data:any):string {
     if(!Array.isArray(data.requests)||data.requests.length<1||data.requests.length>100)
         return JSON.stringify({error:'Invalid seed bundle',code:400});
     const compiled:string[]=[];
@@ -711,7 +724,7 @@ function seedGameDataBundle(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkr
     for(let i=0;i<data.requests.length;i++) {
         const request=data.requests[i];
         if(!request||request.table==='bundle')return JSON.stringify({error:'Nested or invalid seed bundle',request_index:i});
-        const result=JSON.parse(seedGameData(ctx,logger,planner,JSON.stringify(request)));
+        const result=JSON.parse(seedCompileRequest(ctx,logger,planner,JSON.stringify(request)));
         if(result.success!==true)return JSON.stringify({error:result.error||'Seed validation failed',request_index:i,table:request.table});
         results.push(result);
         if(request.table==='items'||request.table==='heroes')staged[request.table]=(staged[request.table]||[]).concat(request.rows.map((r:any)=>String(r.id)));
@@ -722,3 +735,99 @@ function seedGameDataBundle(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkr
         return JSON.stringify({success:true,table:'bundle',atomic:true,results});
     }catch(error){logger.error('Atomic seed bundle rolled back: %s',String(error));return JSON.stringify({error:'Atomic seed bundle rolled back',code:409});}
 }
+
+// Operational bootstrap marker, not a gameplay version or content release.
+const SEED_AUTHORITY_TABLES = [
+    'enemy_catalog','enemy_catalog_releases','enemy_skill_catalog','enemy_stage_entries','enemy_visual_assets','enemy_visual_sets',
+    'game_arcs','game_cards','game_config','game_content_configs','game_effects',
+    'game_enemies','game_heroes','game_items','game_skills','game_spirit_root_levels',
+    'game_spirit_roots','game_stage_levels','game_stage_waves','game_stages',
+    'game_store_product_rewards','game_store_products','game_talismans',
+    'remote_config_releases','remote_config_settings'
+];
+// Conservative adoption also protects legacy DBs whose catalogs were removed.
+const SEED_EXISTING_DATA_TABLES = SEED_AUTHORITY_TABLES.concat([
+    'enemy_catalog_state',
+    'monetization_purchase_orders','monetization_purchases','payment_financial_records',
+    'player_monetization_entitlements','player_vip_credits','storage','store_receipt_reservations'
+]);
+
+function createSeedInitializationTables(nk:nkruntime.Nakama):void {
+    nk.sqlExec(`CREATE TABLE IF NOT EXISTS game_seed_initialization (
+        id TEXT PRIMARY KEY CHECK(id='initial_data'),
+        state TEXT NOT NULL CHECK(state IN ('initialized','adopted_existing')),
+        actor TEXT NOT NULL, completed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`,[]);
+    nk.sqlExec(`CREATE OR REPLACE FUNCTION game_seed_apply(commands JSONB, who TEXT)
+      RETURNS TEXT LANGUAGE plpgsql AS $bootstrap$
+      DECLARE current_state TEXT; target TEXT; populated BOOLEAN; statement TEXT;
+      BEGIN
+        PERFORM pg_advisory_xact_lock(143,2);
+        SELECT state INTO current_state FROM game_seed_initialization WHERE id='initial_data';
+        IF FOUND THEN RETURN current_state; END IF;
+        -- Block competing admin/catalog writes until emptiness and seed commit agree.
+        FOREACH target IN ARRAY ARRAY[${SEED_EXISTING_DATA_TABLES.map(seedSqlLiteral).join(',')}]::TEXT[] LOOP
+          IF to_regclass(target) IS NOT NULL THEN
+            EXECUTE format('LOCK TABLE %I IN SHARE ROW EXCLUSIVE MODE',target);
+          END IF;
+        END LOOP;
+        FOREACH target IN ARRAY ARRAY[${SEED_EXISTING_DATA_TABLES.map(seedSqlLiteral).join(',')}]::TEXT[] LOOP
+          IF to_regclass(target) IS NOT NULL THEN
+            IF target='enemy_catalog_state' THEN
+              EXECUTE 'SELECT EXISTS(SELECT 1 FROM enemy_catalog_state WHERE revision>0 OR active_release IS NOT NULL OR metadata<>''{}''::jsonb)' INTO populated;
+            ELSE
+              EXECUTE format('SELECT EXISTS(SELECT 1 FROM %I)',target) INTO populated;
+            END IF;
+            IF populated THEN
+              INSERT INTO game_seed_initialization(id,state,actor) VALUES('initial_data','adopted_existing',who);
+              RETURN 'adopted_existing';
+            END IF;
+          END IF;
+        END LOOP;
+        IF jsonb_typeof(commands) IS DISTINCT FROM 'array' THEN RAISE EXCEPTION 'INVALID_SEED_COMMANDS'; END IF;
+        IF jsonb_array_length(commands)=0 THEN RETURN 'pending'; END IF;
+        FOR statement IN SELECT jsonb_array_elements_text(commands) LOOP EXECUTE statement; END LOOP;
+        INSERT INTO game_seed_initialization(id,state,actor) VALUES('initial_data','initialized',who);
+        RETURN 'applied';
+      END $bootstrap$`,[]);
+    // Adopt legacy DBs without reading a seed file or changing a content row.
+    nk.sqlQuery("SELECT game_seed_apply('[]'::jsonb,'startup') AS state",[]);
+}
+
+function seedInitialBundleError(data:any):string {
+    if(data.table!=='bundle'||!Array.isArray(data.requests)||!data.requests.length||data.requests.length>100)
+        return 'Initial seed requires one complete bundle; use admin/API or an explicit migration for changes';
+    const tables=['heroes','enemies','items','skills','arcs','stages','stage_levels','cards','effects','talismans','store_catalog','content_configs','remote_settings','spirit_roots'];
+    for(const table of tables)if(!data.requests.some((r:any)=>r&&r.table===table&&Array.isArray(r.rows)&&r.rows.length))return 'Incomplete initial bundle: '+table;
+    if(!data.requests.some((r:any)=>r&&r.table==='config'&&r.config_key==='progression'&&r.config_value))return 'Incomplete initial bundle: progression';
+    for(const id of SPIRIT_ROOT_IDS)if(!data.requests.some((r:any)=>r&&r.table==='spirit_roots'&&r.rows.some((v:any)=>v&&v.id===id)))return 'Incomplete initial spirit root: '+id;
+    const configs=['trial_tower','daily_checkin','events','stamina','vip','rewarded_ads','enemy_skills','boss_skills','tribulation'];
+    for(const id of configs)if(!data.requests.some((r:any)=>r&&r.table==='content_configs'&&r.rows.some((v:any)=>v&&v.id===id)))return 'Incomplete initial content config: '+id;
+    for(const key of ['feature_unlocks','realm_milestones','campaign_wave_pressure'])
+        if(!data.requests.some((r:any)=>r&&r.table==='remote_settings'&&r.rows.some((v:any)=>v&&v.module==='system'&&v.key===key)))return 'Incomplete initial setting: '+key;
+    return '';
+}
+
+const seedGameData:nkruntime.RpcFunction=(ctx,logger,nk,payload):string=>{
+    if(ctx.userId&&!isConfigAdmin(ctx))return JSON.stringify({error:'Forbidden',code:403});
+    let data:any;
+    try{data=JSON.parse(payload);}catch(_){return JSON.stringify({error:'Invalid JSON',code:400});}
+    if(!data||typeof data!=='object'||Array.isArray(data))return JSON.stringify({error:'Expected object',code:400});
+    try{
+        const actor=ctx.userId||'http-key-seed';
+        const state=nk.sqlQuery("SELECT game_seed_apply('[]'::jsonb,$1) AS state",[actor])[0].state;
+        if(data.table==='status')return JSON.stringify({success:true,table:'status',one_time:true,seed_state:state});
+        if(state!=='pending')return JSON.stringify({success:true,table:String(data.table||'bundle'),atomic:true,skipped:true,seed_state:state,inserted:0,results:[]});
+        const invalid=seedInitialBundleError(data);
+        if(invalid)return JSON.stringify({error:invalid,code:400});
+        const commands:string[]=[];
+        const planner:any=Object.create(nk);
+        planner.sqlExec=(sql:string,params:any[])=>commands.push(params.length?seedBindSql(sql,params):sql);
+        seedBootstrapDefaults(planner);
+        const result=JSON.parse(seedCompileBundle(ctx,logger,planner,data));
+        if(result.success!==true)return JSON.stringify(result);
+        const applied=nk.sqlQuery('SELECT game_seed_apply($1::jsonb,$2) AS state',[JSON.stringify(commands),actor])[0].state;
+        if(applied!=='applied')return JSON.stringify({success:true,table:'bundle',atomic:true,skipped:true,seed_state:applied,inserted:0,results:[]});
+        return JSON.stringify(Object.assign({},result,{skipped:false,seed_state:'initialized'}));
+    }catch(error){logger.error('Initial seed rolled back: %s',String(error));return JSON.stringify({error:'Initial seed failed; no changes committed',code:409});}
+};

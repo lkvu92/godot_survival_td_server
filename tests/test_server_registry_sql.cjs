@@ -44,7 +44,9 @@ try{
   const req={server_id:'s002',request_id:'create_s002_test',display_name:'S2 Thanh Phong',config_version:1,opens_at:'2026-01-01T00:00:00Z',allow_new_characters:true,reason:'test fixture'};
   assert.equal(JSON.parse(fn('serverAdminHandler')('create')({userId:account,env:{}},{},nk,JSON.stringify(req))).code,403);
   const created=call('create',req);assert.equal(created.success,true);assert.equal(created.server.status,'disabled');
-  assert.equal(call('create',req).replayed,true);
+  for(const field of ['server_id','display_name','status','generation','revision','opens_at','allow_new_characters','placement_id','config_version'])assert(field in created.server,'Missing canonical server field '+field);
+  const replayed=call('create',req);assert.equal(replayed.replayed,true);assert.deepEqual(replayed.server,created.server);
+  assert(!('create_payload' in replayed.server));assert(!('same' in replayed.server));
   assert.equal(call('create',{...req,display_name:'Changed'}).reason,'REQUEST_ID_CONFLICT');
   assert.equal(call('create',{...req,request_id:'other_request',config_version:999}).reason,'CONFIG_NOT_FOUND');
   assert.equal(call('list',{}).servers.length,1);
@@ -54,7 +56,8 @@ try{
   assert.equal(nk.sqlQuery('SELECT COUNT(*)::INT AS count FROM server_operation_audit',[])[0].count,2,'replay/conflict cannot append audit mutation');
   assert.equal(JSON.parse(fn('enterGameServer')(ctx,{},nk,JSON.stringify({server_id:'s002',generation:1}))).reason,'SERVER_UNAVAILABLE');
   assert.equal(call('update',{server_id:'s002',expected_revision:2,display_name:'S2 updated',opens_at:req.opens_at,allow_new_characters:true,reason:'update test'}).server.revision,3);
-  assert.equal(call('enable',{server_id:'s002',expected_revision:3,reason:'enable test'}).server.status,'open');
+  const enabled=call('enable',{server_id:'s002',expected_revision:3,reason:'enable test'});assert.equal(enabled.server.status,'open');assert.equal(enabled.server.display_name,'S2 updated');assert.equal(enabled.server.placement_id,'primary');
+  const currentReplay=call('create',req);assert.equal(currentReplay.server.display_name,'S2 updated');assert.equal(currentReplay.server.status,'open');assert.equal(currentReplay.server.revision,enabled.server.revision);
   execute("UPDATE game_servers SET active_requests=1 WHERE server_id='s002'");
   assert.equal(call('disable',{server_id:'s002',expected_revision:4,reason:'drain test'}).drained,false);
   assert.equal(call('enable',{server_id:'s002',expected_revision:5,reason:'not drained'}).reason,'REVISION_OR_STATE_CONFLICT');

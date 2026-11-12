@@ -14,6 +14,20 @@
     "boss_loot_table": []
   },
   {
+    "id": "stage_0_admin_performance_normal",
+    "stage_id": "stage_0_admin_performance",
+    "level_id": "normal",
+    "display_name": "Thử nghiệm",
+    "order": 1,
+    "recommended_power": 0,
+    "exp_multiplier": 0,
+    "stamina_cost": 0,
+    "gold_reward": 0,
+    "enemy_modifiers": {},
+    "loot_table": [],
+    "boss_loot_table": []
+  },
+  {
     "id": "stage_0_1_normal",
     "stage_id": "stage_0_1",
     "level_id": "normal",

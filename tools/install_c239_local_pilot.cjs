@@ -1,5 +1,6 @@
 /* C239 local playtest only: guarded single-stage update with full rollback snapshot. */
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{execFileSync}=require('node:child_process');
+require('./legacy_sync_guard.cjs').assertLegacySyncAllowed('install_c239_local_pilot.cjs');
 const root=path.resolve(__dirname,'..'),{buildPilot,buildFramework}=require('./enemy_framework_catalog.cjs');
 const docker=(args,input)=>execFileSync('docker',args,{input,encoding:'utf8',stdio:['pipe','pipe','pipe']}).trim();
 const pg='survival_td_local-postgres-1',nk='survival_td_local-nakama-1';

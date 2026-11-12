@@ -2,6 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {isDeepStrictEqual}=require('node:util');
 const {execFileSync}=require('node:child_process');
+require('./legacy_sync_guard.cjs').assertLegacySyncAllowed('sync_hero4_poison_local.cjs');
 const ROOT=path.resolve(__dirname,'..'),PROJECT='survival_td_local',PG=PROJECT+'-postgres-1',NK=PROJECT+'-nakama-1';
 const quote=value=>"'"+String(value).replace(/'/g,"''")+"'";
 function requireValue(ok,code){if(!ok){const error=new Error(code);error.safeCode=code;throw error;}}

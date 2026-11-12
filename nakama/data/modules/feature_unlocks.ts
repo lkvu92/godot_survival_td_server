@@ -227,7 +227,7 @@ function featureValidateConfig(config:any,realms:any):void {
     }
 }
 function featureConfig(nk:nkruntime.Nakama):any {
-    const c=getRemoteConfigValue(nk,'system','feature_unlocks',null),r=getRemoteConfigValue(nk,'system','realm_milestones',null);
+    const c=getRemoteConfigValue(nk,'system','feature_unlocks'),r=getRemoteConfigValue(nk,'system','realm_milestones');
     featureValidateConfig(c,r);return {features:c.features,realms:r.milestones};
 }
 function featureState(profile:any):any {

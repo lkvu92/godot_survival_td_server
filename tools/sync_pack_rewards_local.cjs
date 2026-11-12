@@ -1,6 +1,7 @@
 // C173: local-only selective catalog update/publication. Never writes player data.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
+require('./legacy_sync_guard.cjs').assertLegacySyncAllowed('sync_pack_rewards_local.cjs');
 const root=path.join(__dirname,'..'),project='survival_td_local',pg=project+'-postgres-1',nkName=project+'-nakama-1';
 let stage='local_identity';
 const mode=process.argv[2];assert(['--check','--apply','--verify'].includes(mode),'Use --check, --apply or --verify');

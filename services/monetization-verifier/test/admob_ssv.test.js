@@ -1,12 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync, sign } from "node:crypto";
-import { processAdmobCallback, ssvErrorReason } from "../src/admob_ssv.js";
+import { processAdmobCallback, ssvErrorReason, ssvErrorStatus } from "../src/admob_ssv.js";
 
 // Generated local test key. Production still fetches Google's fixed key URL;
 // this fixture cannot create callbacks accepted by the deployed verifier.
 const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
 const unit = "ca-app-pub-fixture/123";
+
+test("invalid callbacks remain 400 while transient verification/bridge outages return 503", () => {
+  for (const code of ["MISSING_SIGNATURE", "DUPLICATE_PARAMETER", "INVALID_SIGNATURE", "UNEXPECTED_AD_UNIT", "INVALID_CUSTOM_DATA", "USER_MISMATCH", "MISSING_REWARD_METADATA"]) {
+    assert.equal(ssvErrorStatus(Error(code)), 400);
+  }
+  assert.equal(ssvErrorStatus(Error("Nakama confirmation failed: 503")), 503);
+  assert.equal(ssvErrorStatus(new DOMException("Timed out", "TimeoutError")), 503);
+});
 const getKeys = async () => new Map([["fixture", publicKey]]);
 function callback(fields = {}) {
   const params = new URLSearchParams({ ad_unit: "123", transaction_id: "fixture-transaction", ...fields });

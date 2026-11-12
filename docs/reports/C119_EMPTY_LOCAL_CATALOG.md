@@ -1,0 +1,11 @@
+# C119 v2.0.1 local empty-catalog repair
+
+Diagnosed 2026-11-12: users/account identity exist, storage contains an unverified compliance profile and operator rekey audit, catalog/config tables are all empty. Standard seed adopted the DB and skipped; explicit publication failed 422 for missing feature_unlocks/realm_milestones. No seed-guard bypass is permitted.
+
+Added an explicit develop/loopback-only migration, default read-only. Requires the expected existing UUID/username; refuses production, populated/partial catalogs, financial/registry/character data, managed enemy content and unexpected storage. Complete initial bundle/defaults use the existing internal seed compiler from the runtime build. Application locks/rechecks the target, writes and verifies all content in one transaction, preserves protected account/profile/identity/seed-marker hashes, checks release validators, and records an independent operator migration audit. Public seed behavior and runtime modules are unchanged. No live catalog mutation was executed by the agent.
+
+Read-only plan succeeded: heroes 5, enemies 99, items 128, skills 62, arcs 8, cards 30, effects 40, talismans 30, roots 5, stages 73, stage levels 215, progression 1, store products 15, content configs 9 and required remote settings plus bootstrap defaults.
+
+Verification: real PostgreSQL isolated-schema test PASS, complete load and five roots/150 levels PASS, late injected SQL failure rolls all catalog/default writes back PASS, exact protected hashes PASS, replay refusal PASS, release-validator acceptance PASS, isolated schema rollback PASS. Thirty existing seed CLI tests PASS. Python/Node syntax and diff whitespace checks PASS. No user password/token/key was printed or stored in test evidence. Full runtime rebuild is not required for the migration (runtime sources unchanged); existing environment build/network limitations remain.
+
+Run the plan, then the explicit --apply command, then normal operator publication as documented in DB_AUTHORITY_AND_SEED.md. Publication after migration still prints the adopted_existing skip, then publishes the DB draft. Game server creation is separate. Production/provider/monetization activation is not included.

@@ -7,7 +7,8 @@
     "description": "Sân Thí Luyện Của Người Tu Đạo\n\nGiữa sơn môn, Diễn Võ Trường tọa lạc trên một nền đá xanh khắc đầy trận văn cổ. Kết giới bao quanh ngăn dư ba pháp thuật, còn những khôi lỗi do trưởng lão luyện chế luôn sẵn sàng tiếp chiêu của môn hạ. Đây là nơi tu sĩ bước đầu làm quen với linh lực, thử pháp bảo và rèn luyện thân pháp trước khi xuống núi.\n\nKhông có sinh tử tranh đoạt, mỗi lần giao thủ đều là một dịp nhìn lại chỗ sơ hở trong đạo pháp của bản thân. Hãy dùng sân thí luyện để lĩnh hội nhịp xuất chiêu, điều tức chân khí và tìm ra con đường chiến đấu phù hợp với linh căn của mình.",
     "stage_ids": [
       "stage_0_1",
-      "stage_0_admin_test"
+      "stage_0_admin_test",
+      "stage_0_admin_performance"
     ]
   },
   {

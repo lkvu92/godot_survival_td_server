@@ -1,3 +1,14 @@
+- [Fresh-cluster bootstrap coverage audit](reports/BOOTSTRAP_COVERAGE_20261112.md): confirmed privacy-setting omission, complete core counts and private gift import workflow; live repair/publication remain explicit.
+- [C239 fresh local cluster v2 readiness](reports/C239_LOCAL_CLUSTER_V2_PLAN.md): guarded 70-stage migration, rollback rehearsal and 210 encounter checks; live apply remains explicit.
+- [C119 empty-local-catalog repair evidence](reports/C119_EMPTY_LOCAL_CATALOG.md): plan and disposable PostgreSQL rehearsal; local apply remains explicit.
+- [C119 v2.0.1 guarded local catalog repair](contracts/C119_CONFIG_SEED_INTEGRITY.md): explicit migration for empty catalogs with existing profile storage; public one-time seed guard unchanged.
+- [C274 v1.2 callback gateway audit](reports/C274_CALLBACK_GATEWAY_AUDIT.md): ingress inventory, fixes, focused tests and provider/key/deployment dependencies.
+- [C276 Controlled DB failback](CONTROLLED_DB_FAILBACK.md): global hold, assisted single-writer handover, pinned restore; provider adapters/live acceptance pending.
+- [C274 Three VPS deployment](contracts/C274_THREE_VPS_DEPLOYMENT.md): v1.2.0 IN_PROGRESS; node deployment, bounded bootstrap fallback and stable public callback/account gateway ingress; production acceptance pending.
+- [Implementation plan đối chiếu mã C274](IMPLEMENTATION_PLAN.md): v1.1.0; hiện trạng ba VPS, commands/data_center mới và roadmap fallback có giới hạn, audit retry/identity trước triển khai; không coi N-node/instant failover là đã có.
+- [C274 implementation evidence](reports/C274_DEPLOYMENT_ACCEPTANCE.md): scoped tests, environment blockers and remaining production acceptance.
+- [C2741.1 bounded fallback evidence](reports/C274_BOUNDED_FALLBACK_ACCEPTANCE.md): configured candidates, transport-only verification, generation/fence checks; Gateway and Godot results, live acceptance pending.
+- [Kế hoạch triển khai ba VPS](THREE_VPS_DEPLOYMENT_PLAN.md): IN_PROGRESS; sv1 ưu tiên, sv2 dự phòng, PostgreSQL/PgBouncer/Redis trên VPS 3, backup S3 và khôi phục DB lên sv2; mã triển khai có, nghiệm thu VPS thật còn pending.
 - C268 v1.1: every hero starts at 100 SPD; wood remains fastest-growing through its existing growth factor. Skill flight stays deferred.
 - [C268 Canonical SPD engine](contracts/C268_CANONICAL_SPD_ENGINE.md): 100 SPD = 1 attack/sec; factory/basic/CP units first, skill flight deferred.
 - [C267 Hero skill travel SPD](contracts/C267_HERO_SKILL_TRAVEL_SPEED.md): server-authored SPD multiplier for hero projectiles only.
@@ -108,7 +119,7 @@ C250 operations: [runbook](ARCHIVE_RECOVERY_RUNBOOK.md), contract 1.0.0 TESTED_S
 
 - [C124 Public proxy network](contracts/C124_PUBLIC_PROXY_NETWORK.md) v1.0.0: shared Nginx network and stable game service aliases.
 
-- [C119 Config and seed integrity](contracts/C119_CONFIG_SEED_INTEGRITY.md) — v1.1.1, atomic seed HTTP response budget.
+- [C119 Config and seed integrity](contracts/C119_CONFIG_SEED_INTEGRITY.md) — v2.0.0, one-time atomic initialization; preserve existing DB and deleted rows.
 - [Repository split](../REPOSITORY_SPLIT.md).
 - [Seed, remote settings and publication commands](SEEDING.md).
 
@@ -410,3 +421,23 @@ C252 1.1.2: production bulk-catalog timeout; remove redundant server JSON round-
 - C104 1.13.2: real Android SSV fails raw-query signature verification; percent-decoded signed content matches Google reference and public key. Local fix, 14 verifier tests and isolated Nakama PASS; deployed runtime image with clean VPS checkout. New real device view automatically granted stamina 149 -> 164.
 
 - C180 1.0.3: Hero 1 ice-domain radius grows 10% per level with matching visuals and no top-only fade; server snapshot publishing required.
+
+- C130 v2.0.0: reserved combat-only item pouch, immediate activation and strict batched reconciliation before results.
+
+- [C272 Admin creep performance](contracts/C272_ADMIN_CREEP_PERFORMANCE.md) - status presentation optimization and admin-only Arc 0 benchmark.
+
+- [C273 — Quản lý Linh Căn trực tiếp](contracts/C273_SPIRIT_ROOT_MANAGEMENT.md) — DB, API, admin và gameplay.
+
+- C143 v1.6.0: tên server chỉ lấy từ DB, bỏ đồng bộ catalog JSON; mutation trả bản ghi DB và trạng thái job xóa thực tế.
+
+C273 v1.0.1: DB-only runtime; explicit migration tool, no implicit reconstruction.
+
+C119 v2.0.0: DB authority; one-time atomic bootstrap, existing DB adoption and no reseed.
+
+C144 v1.4.5: initial seed only; no automatic sweep content repair on startup.
+
+- [DB authority and seed](DB_AUTHORITY_AND_SEED.md) — DB/local boundaries and operator workflow.
+- [C119 one-time seed acceptance](reports/C119_SEED_ONCE_ACCEPTANCE.md).
+
+C225 v1.1.0: DB-only persistent caps/EXP arrays; strict config, explicit one-time migration.
+- [C275 Infrastructure rehearsal](contracts/C275_INFRA_REHEARSAL_EVIDENCE.md): failover, backup/WAL/restore timing, resource metrics and console/client evidence; real execution required before PASS.

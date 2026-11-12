@@ -1,0 +1,81 @@
+# C274 — Vận hành node sv1/sv2
+
+Trạng thái: mã/cấu hình triển khai trong repository, chưa nghiệm thu VPS thật. Đọc [kế hoạch](../docs/THREE_VPS_DEPLOYMENT_PLAN.md) và [contract](../docs/contracts/C274_THREE_VPS_DEPLOYMENT.md).
+
+## Chuẩn bị mỗi host Linux
+
+Docker Engine + Compose v2, Python >=3.10 + venv, Node/npm để build runtime, Nginx/TLS và Tailscale phải được cài sẵn. Không chạy thao tác phá hủy volume production.
+
+```bash
+cd /opt/ttl/server
+python3 -m venv .venv-node
+.venv-node/bin/pip install -r nakama/requirements-node.txt
+cp nakama/.env.node.example nakama/.env.node
+chmod 600 nakama/.env.node
+chmod +x deploy-node.sh
+```
+
+Điền inventory thực tế và secret, giữ credential chung giữa hai host theo bảng trong kế hoạch. Không copy production .env vào báo cáo/chat. Cung cấp iap.secret.yml và google-play-service-account.json ở nakama/ bằng kênh riêng; file được mount với create_host_path=false. Đồng bộ retention key/keyring và purchase recovery encryption key trước bật chức năng tương ứng; không bật recovery nếu chưa có khóa bền vững.
+
+Build runtime từ đúng release, kiểm tra artifact rồi deploy cùng hash trên cả hai node:
+
+```bash
+cd nakama
+npm ci
+npm run build
+node verify_runtime.cjs
+cd ..
+./deploy-node.sh preflight
+```
+
+preflight/render xác thực Compose/identity và ghi hai config private (runtime PgBouncer, migration direct), không khởi động container. Output/node config không chứa lệnh seed tự động. Đặt release id bất biến để nhận diện verifier image; trước production cần ghi lại cả digest image nền và hash runtime vào báo cáo release.
+
+## Deploy với cửa sổ bảo trì
+
+1. Chạy drain rồi stop trên **cả sv1 và sv2**, xác nhận socket/request/job cũ đã dừng và backup hợp lệ. Drain chỉ chặn kết nối mới qua proxy, không hủy socket cũ.
+2. Chạy migration một lần trên sv1. Cờ xác nhận là chứng nhận của operator, không thay thế kiểm chứng writer đã dừng.
+3. Start sv1, đợi hoàn tất rồi start sv2. Lock PostgreSQL direct serialize migrate/start và startup identity DDL; connection mất sẽ abort/stop node đang khởi động. Không tự migrate trong start.
+4. Start giữ maintenance và chưa khởi động ba scheduler. Identity/verifier có loop nội bộ nên khi restore/cutover phải hoàn tất đối soát cần thiết hoặc cô lập outbound trước start. Chỉ resume sau smoke test, đối soát và cho phép mở traffic; sau đó mới workers-start.
+
+```bash
+./deploy-node.sh drain
+./deploy-node.sh stop
+# Both nodes stopped, backup verified:
+./deploy-node.sh migrate --maintenance-confirmed
+./deploy-node.sh start
+./deploy-node.sh status
+./deploy-node.sh resume
+./deploy-node.sh workers-start
+```
+
+Các lệnh mặc định dùng nakama/.env.node. Có thể chỉ rõ --env-file PATH; không source/eval dotenv. status/logs là thao tác đọc tại terminal operator, log có thể có dữ liệu riêng tư nên không đưa output thô vào báo cáo công khai.
+
+## Restart và monitoring
+
+Nakama/identity/verifier/workers đặt restart=no để không tự vượt guard khi reboot hoặc crash. Operator chạy start qua deploy-node; crash phát cảnh báo và tạo gián đoạn cho node đó, Gateway chọn node còn khỏe. Chưa có daemon tự recovery; không tự sửa restart thành unless-stopped. Nếu thêm systemd/supervisor phải giữ cùng guard và không tự resume traffic sau lỗi dữ liệu.
+
+sv2 có thể đặt COMPOSE_PROFILES=monitoring, khởi động Uptime Kuma riêng sau kiểm tra ngân sách tài nguyên bằng lệnh dưới; port chỉ loopback, truy cập qua VPN/tunnel. Không bật Qdrant. Trước DR dừng monitoring để dành RAM/disk cho database.
+
+```bash
+cd nakama
+docker compose --project-name ttl-node --env-file .env.node -f docker-compose.node.yml --profile monitoring up -d --no-deps uptime-kuma
+```
+
+## Nginx và readiness
+
+Render thủ công node.conf.template hoặc bằng quy trình quản lý cấu hình: thay __DOMAIN__, __STATE__ (đường dẫn tuyệt đối tới nakama/.node-state), __HTTP_PORT__ (7350), __IDENTITY_PORT__ (18083), __VERIFIER_PORT__ (8082). Kiểm tra nginx -t trước reload. Mỗi domain cần TLS và location tương đương; api.lkvustudio.com có origin sv1 mặc định, chuyển thủ công khi sự cố.
+
+Không public port 7350/7351/17350/18083/8082 hoặc DB/Redis; proxy public chỉ 80/443. Cấp quyền traverse đường dẫn state cho Nginx bằng ACL phù hợp; thư mục state/marker không chứa secret. Readiness sidecar kiểm tra PgBouncer bằng query, Nakama và identity (healthz query DB direct), trả 503 khi drained. /internal-ready chỉ loopback để operator xác nhận readiness trước resume, không expose ra Internet. Node không được ready nếu artifact/schema sai; smoke test release compatibility và node hash vẫn là bước operator bắt buộc.
+
+Không xóa header Origin để vượt qua kiểm tra identity. Chốt public URL hoặc danh sách origin theo contract rồi kiểm thử email/link/redirect trên hai host.
+
+## Giới hạn còn phải nghiệm thu
+
+Khóa Redis không hủy RPC server đã chạy sau HTTP timeout. Audit idempotency từng scheduler, restart Redis và task đang in-flight trước bật production. Kiểm thử race boot hai node, DB/lock disconnect, Nginx/TLS/WSS, payment và restore trên sv2 theo ma trận kế hoạch. Việc render/start thành công không thay thế các kiểm tra này.
+
+
+C274 v1.2 callback cutover: deploy gateway proxy support first. Configure AdMob SSV to `https://gateway.lkvustudio.com/admob/ssv`; configure Google Pub/Sub push endpoint and OIDC audience to `https://gateway.lkvustudio.com/google-play/rtdn`, then set matching `GOOGLE_PUBSUB_AUDIENCE` on both verifier nodes. Do not change an active audience before coordinating the subscription. Web `ACCOUNT_IDENTITY_URL` and identity `ACCOUNT_IDENTITY_PUBLIC_URL` use `https://gateway.lkvustudio.com`. `WEB_CLIENT_URL` remains the web-page origin. Local node envs use `http://127.0.0.1:8787` for identity ingress; they cannot receive public Google callbacks.
+
+Internal verifier-to-Nakama and identity-to-Nakama stay node-local. Keep shared DB/session/identity/outbox/verifier/recovery credentials consistent. `PURCHASE_RECOVERY_ENABLED=false` or a missing recovery encryption key means payment recovery is not ready; routing alone does not enable purchase delivery. Never generate/change an existing recovery key blindly. Provider-console changes and actual signed delivery require separate rollout validation.
+
+Before callback gateway deployment, rebuild readiness and install the new Nginx `/callback-health/verifier` location on both nodes (`nginx -t` before reload). This endpoint combines node readiness and verifier health without adding a verifier dependency to normal game readiness. Gateway cannot use a node for callbacks until this endpoint returns 200.

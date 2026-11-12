@@ -121,7 +121,7 @@ assert.equal(rpc('prepareRewardedAd',{placement_id:'talisman_enhance_charm_ad',r
 config.placements.stamina_dialog_ad.amount=-1;assert.deepEqual(clone(fn('rewardedAdsConfig')(nk)),{});
 vm.runInContext(fs.readFileSync(path.join(root,'nakama/data/modules/build/config_tables.js'),'utf8'),context);
 let initialSystem;
-fn('createGameConfigTables')({sqlExec(sql,args=[]){if(sql.includes('INSERT INTO remote_config_settings')&&args[0]==='system'&&args[1]==='rewarded_ads')initialSystem=JSON.parse(args[3]);}},{info(){}});
+fn('seedBootstrapDefaults')({sqlExec(sql,args=[]){if(sql.includes('INSERT INTO remote_config_settings')&&args[0]==='system'&&args[1]==='rewarded_ads')initialSystem=JSON.parse(args[3]);}});
 assert.deepEqual(initialSystem,JSON.parse(fs.readFileSync(path.join(root,'data/rewarded_ads.json'),'utf8')),'Initial System setting must match canonical seed defaults');
 const patch=require('../nakama/build_rewarded_system_patch.cjs').sql;
 assert(patch.includes("'system','rewarded_ads','json'")&&!/UPDATE player_|DELETE FROM monetization/i.test(patch));

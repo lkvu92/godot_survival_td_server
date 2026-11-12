@@ -348,6 +348,16 @@ function createGameConfigTables(nk: nkruntime.Nakama, logger: nkruntime.Logger) 
         )
     `, []);
 
+    const extensions = seedExtensionColumns();
+    Object.keys(extensions).forEach(table => Object.keys(extensions[table]).forEach(column => {
+        // Names/types come exclusively from the static allowlist above.
+        nk.sqlExec(`ALTER TABLE game_${table} ADD COLUMN IF NOT EXISTS ${column} ${extensions[table][column]}`, []);
+    }));
+    logger.info("Game config tables created/verified.");
+}
+
+// Called only by the initial seed planner; normal startup creates schema only.
+function seedBootstrapDefaults(nk: nkruntime.Nakama): void {
     const defaultSettings: any = {
         system: {
             account_archive_operations: {"schema_version":1,"revision":"unapproved-default","enabled":false,"batch_size":25,"identity_expiry":{"enabled":false,"approval_reference":null,"approved_by":null,"effective_at":null}},
@@ -410,10 +420,4 @@ function createGameConfigTables(nk: nkruntime.Nakama, logger: nkruntime.Logger) 
                 VALUES (1, $1::jsonb, '1.0.0', '1.0.0', '', 'system')
                 ON CONFLICT (config_version) DO NOTHING`, [JSON.stringify(defaultSettings)]);
 
-    const extensions = seedExtensionColumns();
-    Object.keys(extensions).forEach(table => Object.keys(extensions[table]).forEach(column => {
-        // Names/types come exclusively from the static allowlist above.
-        nk.sqlExec(`ALTER TABLE game_${table} ADD COLUMN IF NOT EXISTS ${column} ${extensions[table][column]}`, []);
-    }));
-    logger.info("Game config tables created/verified.");
 }

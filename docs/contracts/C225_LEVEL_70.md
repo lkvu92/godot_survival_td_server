@@ -1,6 +1,6 @@
 # C225 Account and persistent hero level 70
 
-Version: 1.0.0 | Status: IN_PROGRESS | Updated: 2026-10-27
+Version: 1.1.0 | Status: IN_PROGRESS | Updated: 2026-11-07
 
 ## Schema and behavior
 
@@ -53,3 +53,40 @@ No production deployment. New 59/69 boss difficulty has not been playtested.
 Gate 4 remains pending: full server static runner stops at existing Arc6 catalog
 seed/generator recommendation mismatch (unrelated data). Keep IN_PROGRESS until
 the complete runner passes; do not treat targeted checks as full acceptance.
+
+## DB-only leveling (1.1.0)
+
+The existing `game_config` key `progression` remains JSONB. Its
+`persistent_leveling` object is authoritative:
+`{max_user_level:int,max_hero_level:int,user_exp_required:int[],hero_exp_required:int[]}`.
+Caps are integers 1..1000 (technical bound), hero cap <= user cap. Arrays have
+exactly cap entries; index L-1 is EXP for L -> L+1, positive safe integer below
+cap, exactly zero at cap. No coercion, missing row repair, formula fallback or
+runtime level-70 constant. Hero progression still cannot exceed account level;
+breakthrough algorithm and in-run temporary hero leveling are unchanged.
+
+One validated DB snapshot per character RPC is kept only in request-local RAM.
+Profile load/new hero grants/settlement/sweep/consumables/breakthrough/admin EXP
+and leaderboard levels read the DB rules. Missing/invalid config blocks before
+debit/grant/storage writes. Profile EXP thresholds are derived from current DB,
+not trusted from stale next_level_exp fields. Client bootstrap validates the
+same schema and uses the authenticated in-memory snapshot, never local formulas.
+
+Remote gameplay configuration reads have no fallback argument. Missing or invalid
+keys fail visibly. Stamina limits, purchase prices/amount and regeneration use
+validated published DB settings on server/client, preserving current tuning.
+
+Existing DB conversion is an explicit one-time migration, separate from seed:
+read current caps and effective remote hero cumulative EXP; materialize the old
+effective curves once, atomically CAS-write only the leveling object and migration
+marker. Preserve unrelated JSONB, player state and financial data. Already
+populated valid curves are preserved; partial/invalid data or later missing
+curves are errors, never overwritten/reconstructed by rerunning migration.
+Initial empty-DB seed contains the full arrays under C119's one-time guard.
+
+RPC envelopes remain existing schemas; config failures return CONFIG_INVALID /
+CONFIG_UNAVAILABLE and no gameplay mutation. No publish/version workflow is added
+for persistent_leveling; API snapshots carry current DB values. No UI/assets change.
+
+Changelog 1.1.0 (2026-11-07): DB-only persistent caps and explicit EXP tables,
+strict configuration reads, no implicit gameplay defaults, guarded migration.

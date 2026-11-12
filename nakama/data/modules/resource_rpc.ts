@@ -3,35 +3,21 @@ function parseJsonObject(value: any): any {
     return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
 }
 
-function staminaMax(nk: nkruntime.Nakama): number {
-    return Math.max(1, Math.floor(Number(getRemoteConfigValue(nk, "system", "stamina_max", 30))));
+function staminaConfigValue(value:any):any {
+    if(!value||typeof value!=='object'||Array.isArray(value))throw Error('CONFIG_INVALID: stamina');
+    for(const key of ['stamina_max','stamina_storage_max','stamina_purchase_amount','stamina_regen_interval_sec'])
+        if(!Number.isSafeInteger(value[key])||value[key]<1)throw Error('CONFIG_INVALID: '+key);
+    for(const key of ['stamina_regen_amount','stamina_ad_reward'])
+        if(!Number.isSafeInteger(value[key])||value[key]<0)throw Error('CONFIG_INVALID: '+key);
+    if(value.stamina_storage_max<value.stamina_max||!Array.isArray(value.stamina_purchase_prices)||!value.stamina_purchase_prices.length||
+        value.stamina_purchase_prices.some((price:any)=>!Number.isSafeInteger(price)||price<1))throw Error('CONFIG_INVALID: stamina limits/prices');
+    return value;
 }
-function staminaStorageMax(nk: nkruntime.Nakama): number {
-    return Math.max(staminaMax(nk), Math.floor(Number(getRemoteConfigValue(nk, "system", "stamina_storage_max", 200))));
-}
+function staminaConfig(nk:nkruntime.Nakama):any {return staminaConfigValue(getActiveRemoteConfig(nk).config.system);}
+function staminaMax(nk: nkruntime.Nakama): number {return staminaConfig(nk).stamina_max;}
+function staminaStorageMax(nk: nkruntime.Nakama): number {return staminaConfig(nk).stamina_storage_max;}
 function staminaClamp(nk: nkruntime.Nakama, value: number): number {
     return Math.max(0, Math.min(staminaStorageMax(nk), Number(value) || 0));
-}
-
-function elementUpgradeRequirement(nk: nkruntime.Nakama, elementName: string, level: number): any {
-    const tiers = level < 10 ? "low" : (level < 20 ? "medium" : "high");
-    const tierStart = level < 10 ? 0 : (level < 20 ? 10 : 20);
-    const configured = getRemoteConfigValue(nk, "game_play", "element_upgrade_stones", []);
-    const costs: any[] = Array.isArray(configured) ? configured : [];
-    const fallback = 1 << (level - tierStart + 1);
-    const stoneCount = Math.max(1, Number(costs[Math.min(level, Math.max(costs.length - 1, 0))] || fallback));
-    const stoneId = tiers === "high" ? `rune_${elementName}_high` : `stone_${elementName}_${tiers}`;
-    const goldCost = level >= 20 ? 200000 + (level - 20) * 20000 : (level >= 10 ? 50000 + (level - 10) * 10000 : 10000 + level * 4000);
-    return { stoneId, stoneCount, goldCost };
-}
-
-function elementSuccessRate(level: number): number {
-    if (level < 5) return 1.0;
-    if (level < 10) return 0.8 - (level - 5) * 0.05;
-    if (level < 15) return 0.5 - (level - 10) * 0.02;
-    if (level < 20) return 0.4 - (level - 15) * 0.02;
-    if (level < 25) return 0.25 - (level - 20) * 0.02;
-    return Math.max(0.0, 0.15 - (level - 25) * 0.03);
 }
 
 const ELEMENT_ENLIGHTENMENT_CHARM_ID = "element_enlightenment_charm";
@@ -45,67 +31,74 @@ function upgradeCharmMultiplier(nk: nkruntime.Nakama, itemId: string, context: s
 }
 
 const upgradeElement: nkruntime.RpcFunction = (ctx, _logger, nk, payload): string => {
-    let req: any = {};
-    try { req = JSON.parse(payload || "{}"); } catch (_e) { return JSON.stringify({ success: false, message: "Invalid JSON" }); }
-    const element = String(req.element || "");
-    const useCharm = req.use_charm === true;
-    if (["metal", "wood", "water", "fire", "earth"].indexOf(element) < 0) return JSON.stringify({ success: false, message: "Invalid element" });
-    const stored = nk.storageRead([
-        { collection: "player_profiles", key: "main", userId: ctx.userId },
-        { collection: "player_inventory", key: "items", userId: ctx.userId }
-    ]);
-    const profileObject = stored.find((entry: any) => entry.collection === "player_profiles");
-    const inventoryObject = stored.find((entry: any) => entry.collection === "player_inventory");
-    if (!profileObject || !inventoryObject) return JSON.stringify({ success: false, message: "Player profile is incomplete" });
-    const profile = parseJsonObject(profileObject.value);
-    const inventory = parseJsonObject(inventoryObject.value);
-    const elements = parseJsonObject(profile.elements);
-    const level = Math.max(0, Number(elements[element] || 0));
-    if (level >= 30) return JSON.stringify({ success: false, message: "Element is already max level" });
-    const requirement = elementUpgradeRequirement(nk, element, level);
-    const resources = parseJsonObject(profile.resources);
-    const items: any[] = Array.isArray(inventory.items) ? inventory.items : [];
-    const owned = items.filter((item: any) => item && String(item.item_id) === requirement.stoneId)
-        .reduce((sum: number, item: any) => sum + Math.max(0, Number(item.quantity || 0)), 0);
-    const charmOwned = items.filter((item: any) => item && String(item.item_id) === ELEMENT_ENLIGHTENMENT_CHARM_ID)
-        .reduce((sum: number, item: any) => sum + Math.max(0, Number(item.quantity || 0)), 0);
-    if (Number(resources.gold || 0) < requirement.goldCost) return JSON.stringify({ success: false, message: "Not enough gold" });
-    if (owned < requirement.stoneCount) return JSON.stringify({ success: false, message: "Not enough stones" });
-    if (useCharm && charmOwned < 1) return JSON.stringify({ success: false, message: "Not enough enlightenment charm" });
-    resources.gold = Number(resources.gold || 0) - requirement.goldCost;
-    let remaining = requirement.stoneCount;
-    for (let i = items.length - 1; i >= 0 && remaining > 0; i--) {
-        const item = items[i];
-        if (!item || String(item.item_id) !== requirement.stoneId) continue;
-        const taken = Math.min(remaining, Math.max(0, Number(item.quantity || 0)));
-        item.quantity = Number(item.quantity || 0) - taken;
-        remaining -= taken;
-        if (item.quantity <= 0) items.splice(i, 1);
-    }
-    if (useCharm) {
-        for (let i = items.length - 1; i >= 0; i--) {
-            const item = items[i];
-            if (!item || String(item.item_id) !== ELEMENT_ENLIGHTENMENT_CHARM_ID) continue;
-            item.quantity = Number(item.quantity || 0) - 1;
-            if (item.quantity <= 0) items.splice(i, 1);
-            break;
+    let req: Record<string, unknown>;
+    try { req = srObject(JSON.parse(payload || "{}")); } catch (_) { return JSON.stringify({success:false,message:"Invalid JSON"}); }
+    const element = String(req.element || ""), useCharm = req.use_charm === true;
+    const requestId = String(req.request_id || "");
+    if (requestId && !/^[a-zA-Z0-9_-]{1,64}$/.test(requestId)) return JSON.stringify({success:false,message:"Invalid request_id"});
+    const receiptRef = {collection:"player_item_requests",key:"element:"+requestId,userId:ctx.userId};
+    if (requestId) {
+        const receipts = nk.storageRead([receiptRef]);
+        if (receipts.length) {
+            const receipt = parseJsonObject(receipts[0].value);
+            if (receipt.element !== element || receipt.use_charm !== useCharm) return JSON.stringify({success:false,message:"request_id đã dùng cho thao tác khác"});
+            return JSON.stringify(Object.assign({},receipt.result,{duplicate:true}));
         }
     }
-    const baseRate = elementSuccessRate(level);
-    const effectiveRate = Math.min(1.0, baseRate * (useCharm ? upgradeCharmMultiplier(nk, ELEMENT_ENLIGHTENMENT_CHARM_ID, "element") : 1.0));
-    const success = Math.random() <= effectiveRate;
-    if (success) elements[element] = level + 1;
-    profile.elements = elements;
-    profile.resources = resources;
-    inventory.items = items;
-    nk.storageWrite([
-        { collection: "player_profiles", key: "main", userId: ctx.userId, value: profile, permissionRead: 1, permissionWrite: 0, version: profileObject.version },
-        { collection: "player_inventory", key: "items", userId: ctx.userId, value: inventory, permissionRead: 1, permissionWrite: 0, version: inventoryObject.version }
+    let root: SpiritRoot | undefined;
+    try { root = srCurrentRoots(nk).find(row => row.id === element); }
+    catch (_) { return JSON.stringify({success:false,message:"Cấu hình linh căn chưa sẵn sàng"}); }
+    if (!root || !root.active) return JSON.stringify({success:false,message:"Linh căn không hợp lệ hoặc đã tắt",root});
+    const stored = nk.storageRead([
+        {collection:"player_profiles",key:"main",userId:ctx.userId},
+        {collection:"player_inventory",key:"items",userId:ctx.userId}
     ]);
-    if (success) eventRecord(nk, ctx.userId, "element_upgrade", 1, { element }, `${element}:${Number(elements[element] || level)}`);
-    return JSON.stringify({ success, attempted: true, consumed: true, charm_consumed: useCharm,
-        success_rate: Math.round(effectiveRate * 100), new_level: Number(elements[element] || level), element, profile, inventory,
-        message: success ? "Element upgraded" : "Element upgrade failed" });
+    const profileObject = stored.find(entry => entry.collection === "player_profiles");
+    const inventoryObject = stored.find(entry => entry.collection === "player_inventory");
+    if (!profileObject || !inventoryObject) return JSON.stringify({success:false,message:"Player profile is incomplete",root});
+    const profile = parseJsonObject(profileObject.value), inventory = parseJsonObject(inventoryObject.value);
+    const elements = parseJsonObject(profile.elements), resources = parseJsonObject(profile.resources);
+    const level = Number(elements[element] || 0);
+    if (!Number.isInteger(level) || level < 0) return JSON.stringify({success:false,message:"Cấp linh căn không hợp lệ",root});
+    if (level >= root.max_level) return JSON.stringify({success:false,message:"Element is already max level",root});
+    const target = root.levels[level];
+    const materials = target.materials.slice();
+    if (useCharm) materials.push({item_id:ELEMENT_ENLIGHTENMENT_CHARM_ID,quantity:"1"});
+    const items = Array.isArray(inventory.items) ? inventory.items : [];
+    const goldCost = Number(target.gold_cost), gold = Number(resources.gold || 0);
+    if (!Number.isSafeInteger(gold) || gold < goldCost) return JSON.stringify({success:false,message:"Not enough gold",root});
+    for (const material of materials) {
+        const owned = items.filter(item => item && item.item_id === material.item_id)
+            .reduce((sum: number,item: {quantity: number}) => sum + Math.max(0,Number(item.quantity || 0)),0);
+        if (!Number.isSafeInteger(owned) || owned < Number(material.quantity)) return JSON.stringify({success:false,message:"Thiếu nguyên liệu: " + material.item_id,root});
+    }
+    resources.gold = gold - goldCost;
+    for (const material of materials) {
+        let remaining = Number(material.quantity);
+        for (let i = items.length - 1; i >= 0 && remaining > 0; i--) {
+            const item = items[i];
+            if (!item || item.item_id !== material.item_id) continue;
+            const taken = Math.min(remaining,Math.max(0,Number(item.quantity || 0)));
+            item.quantity = Number(item.quantity || 0) - taken; remaining -= taken;
+            if (item.quantity <= 0) items.splice(i,1);
+        }
+    }
+    const effectiveRate = Math.min(1, target.success_rate_bps / 10000 * (useCharm ? upgradeCharmMultiplier(nk,ELEMENT_ENLIGHTENMENT_CHARM_ID,"element") : 1));
+    const success = Math.random() < effectiveRate;
+    if (success) elements[element] = level + 1;
+    profile.elements = elements; profile.resources = resources; inventory.items = items;
+    const result = {success,attempted:true,consumed:true,charm_consumed:useCharm,success_rate:effectiveRate*100,
+        new_level:Number(elements[element] || level),element,profile,inventory,root,
+        message:success?"Element upgraded":"Element upgrade failed"};
+    const writes: nkruntime.StorageWriteRequest[] = [
+        {collection:"player_profiles",key:"main",userId:ctx.userId,value:profile,permissionRead:1,permissionWrite:0,version:profileObject.version},
+        {collection:"player_inventory",key:"items",userId:ctx.userId,value:inventory,permissionRead:1,permissionWrite:0,version:inventoryObject.version}
+    ];
+    if (requestId) writes.push(Object.assign({},receiptRef,{value:{element,use_charm:useCharm,result},permissionRead:0,permissionWrite:0,version:"*"}));
+    try { nk.storageWrite(writes); }
+    catch (_) { return JSON.stringify({success:false,message:"Dữ liệu đã thay đổi, hãy tải lại trước khi thử tiếp",root}); }
+    if (success) eventRecord(nk,ctx.userId,"element_upgrade",1,{element},`${element}:${level+1}`);
+    return JSON.stringify(result);
 };
 
 // Shared by the generic spend RPC and server-authoritative purchases.
@@ -166,9 +159,8 @@ const purchaseStamina: nkruntime.RpcFunction = (
     nk: nkruntime.Nakama,
     _payload: string
 ): string => {
-    const staminaAmount = Math.max(1, Math.floor(Number(getRemoteConfigValue(nk, "system", "stamina_purchase_amount", 15))));
-    const rawPrices = getRemoteConfigValue(nk, "system", "stamina_purchase_prices", [30, 40, 50, 60, 70]);
-    const prices = (Array.isArray(rawPrices) ? rawPrices : []).map(Number).filter((value: number) => Number.isSafeInteger(value) && value > 0);
+    const config=staminaConfig(nk);
+    const staminaAmount=config.stamina_purchase_amount, prices=config.stamina_purchase_prices;
     const today = new Date().toISOString().slice(0, 10);
     const stored = nk.storageRead([
         { collection: "player_profiles", key: "main", userId: ctx.userId }
@@ -342,13 +334,14 @@ const startStage: nkruntime.RpcFunction = (ctx, _logger, nk, payload): string =>
         const rules = parseJsonObject(stageRequirement[0].stage_rules);
         if (rules.required_user_level !== undefined) {
             const required = Number(rules.required_user_level);
-            if (!Number.isSafeInteger(required) || required < 1 || required > 70) return JSON.stringify({success:false,code:"STAGE_CONFIG_INVALID",message:"Invalid stage level requirement"});
+            if (!Number.isSafeInteger(required) || required < 1 || required > progressionMaxUserLevel(nk)) return JSON.stringify({success:false,code:"STAGE_CONFIG_INVALID",message:"Invalid stage level requirement"});
             const current = Math.max(1,Number(profile.level || 1));
             if (current < required) return JSON.stringify({success:false,code:"STAGE_LEVEL_REQUIRED",required_level:required,current_level:current,message:"Requires player level " + required});
         }
     }
     const sweepBlock = sweepCombatError(profile);
     if (sweepBlock) return JSON.stringify(sweepBlock);
+    if(req.combat_items_protocol!==1)return JSON.stringify({success:false,code:"CLIENT_UPDATE_REQUIRED",message:"Update client for combat item reconciliation"});
     if ((profile.breakthrough || {}).in_tribulation === true) return JSON.stringify({success:false,code:'COMBAT_ACTIVE',message:'Tribulation is active'});
     const existingRuns=nk.storageRead([{collection:'player_stage_runs',key:'active',userId:ctx.userId}]);
     if(existingRuns.length&&existingRuns[0].value.status==='active'&&Number(existingRuns[0].value.expires_at_ms)>Date.now()){
@@ -356,12 +349,16 @@ const startStage: nkruntime.RpcFunction = (ctx, _logger, nk, payload): string =>
         if(typeof req.request_id==='string'&&req.request_id===run.start_request_id&&run.stage_id===stageId&&run.difficulty_id===levelId)return JSON.stringify({success:true,run_id:run.run_id,encounter_plan:run.encounter_plan||null,talisman:run.talisman,than_luan_snapshot:run.than_luan_snapshot,stamina_cost:0,stamina_remaining:profile.stamina});
         return JSON.stringify({success:false,code:'COMBAT_ACTIVE',message:'Combat is active'});
     }
+    const pendingPouches=nk.storageRead([{collection:"player_combat_items",key:"active",userId:ctx.userId}]);
+    if(pendingPouches.length&&!pendingPouches[0].value.closed)return JSON.stringify({success:false,code:"POUCH_RECOVERY_REQUIRED",message:"Reconcile the previous item pouch first"});
     if(stageRequirement.length&&Number(parseJsonObject(stageRequirement[0].stage_rules).stage_designer_version)===1&&req.stage_plan_version!==1)return JSON.stringify({success:false,code:'CLIENT_UPDATE_REQUIRED',message:'Update client for Stage Designer'});
     if(stageRequirement.length&&Number(parseJsonObject(stageRequirement[0].stage_rules).stage_designer_version)===1&&req.enemy_catalog_version!==enemyCatalogVersion(nk))return JSON.stringify({success:false,code:409,reason:'CONFIG_UPDATED',message:'Content changed; reload before entering stage'});
-    if(stageId==='stage_0_admin_test') {
+    if(stageId==='stage_0_admin_test'||stageId==='stage_0_admin_performance') {
+        if(levelId!=='normal')return JSON.stringify({success:false,code:'INVALID_STAGE_LEVEL'});
         const allowed=nk.sqlQuery("SELECT 1 FROM users WHERE id=$1::UUID AND LOWER(email) IN (LOWER($2),LOWER($3)) AND COALESCE(EXTRACT(EPOCH FROM disable_time),0)=0 LIMIT 1",[ctx.userId,'lkvu92@gmail.com','lkvu921@gmail.com']);
         if(!allowed.length)return JSON.stringify({success:false,code:'FORBIDDEN'});
         const state=talismanCreateStageRun(nk,ctx.userId,stageId,levelId);
+        state.run.combat_items_protocol=1;
         profile.activity={type:'combat',activity_id:state.run.run_id};
         nk.storageWrite([{collection:'player_profiles',key:'main',userId:ctx.userId,value:profile,version:stored[0].version,permissionRead:1,permissionWrite:0},{collection:'player_stage_runs',key:'active',userId:ctx.userId,value:state.run,version:state.version,permissionRead:1,permissionWrite:0}]);
         return JSON.stringify({success:true,run_id:state.run.run_id,than_luan_snapshot:state.run.than_luan_snapshot,stamina_cost:0,stamina_remaining:profile.stamina});
@@ -387,6 +384,7 @@ const startStage: nkruntime.RpcFunction = (ctx, _logger, nk, payload): string =>
     if (stamina < cost) return JSON.stringify({ success: false, message: "Not enough stamina", stamina_cost: cost, stamina });
     profile.stamina = stamina - cost;
 	const runState = talismanCreateStageRun(nk, ctx.userId, stageId, levelId);
+    runState.run.combat_items_protocol=1;
     try {
         const plan=stageRequirement.length&&Number(parseJsonObject(stageRequirement[0].stage_rules).stage_designer_version)===1?campaignRunPlan(nk,stageId,levelId,runState.run.run_id):null;
         if(plan){if(plan.content_version!==runState.run.enemy_catalog_version||plan.content_version!==enemyCatalogVersion(nk))return JSON.stringify({success:false,code:'CONFIG_CHANGED',message:'Reload configuration'});runState.run.encounter_plan=plan;runState.run.max_stage_base_exp=plan.total_exp;}

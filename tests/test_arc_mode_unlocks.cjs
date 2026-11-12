@@ -23,7 +23,7 @@ const nk={
 function reset(){writes=[];profile={level:50,stamina:10,completed_stage_levels:[],unlocked_stages:stages.map(s=>({stage_id:s.id,unlocked_levels:['normal','epic','legend']}))};}
 const clear=(id,mode)=>profile.completed_stage_levels.push({stage_id:id,level_id:mode});
 const allowed=(id,mode)=>fn('progressionArcModeAllowed')(nk,profile,id,mode);
-const start=(id,mode)=>JSON.parse(fn('startStage')({userId:'u'},{},nk,JSON.stringify({stage_id:id,level_id:mode})));
+const start=(id,mode)=>JSON.parse(fn('startStage')({userId:'u'},{},nk,JSON.stringify({combat_items_protocol:1,stage_id:id,level_id:mode})));
 reset();clear('a1','normal');assert(!allowed('a1','epic'));assert.equal(start('a1','epic').code,'ARC_MODE_LOCKED');assert.equal(writes.length,0);assert.equal(profile.stamina,10);
 clear('a3','normal');assert(!allowed('a1','epic'),'Boss clear alone cannot bypass missing middle stages');
 fn('progressionCompleteStage')(nk,profile,'a2','normal');

@@ -2,6 +2,12 @@ $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path $PSScriptRoot -Parent
 Push-Location $repoRoot
 try {
+    & node --test services/account-identity/test/node-pool.test.js
+    if ($LASTEXITCODE -ne 0) { throw 'C274 identity pool configuration regression failed' }
+    & node tests/test_admin_performance.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C272 admin performance access regression failed' }
+    & node tests/test_combat_item_pouch.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C130 combat item pouch regression failed' }
     & node tests/test_catalog_response_metadata.cjs
     if ($LASTEXITCODE -ne 0) { throw 'C252 catalog metadata regression failed' }
     & node --test services/monetization-verifier/test/purchase_recovery.test.js
@@ -120,6 +126,8 @@ try {
     & python -B -c "import sys,unittest; result=unittest.TextTestRunner(stream=sys.stdout).run(unittest.defaultTestLoader.discover('tests',pattern='test_*.py')); sys.exit(not result.wasSuccessful())"
     if ($LASTEXITCODE -ne 0) { throw 'Seed CLI regressions failed' }
     if ($env:SEED_TEST_PSQL -and $env:SEED_TEST_PORT) {
+        & node tests/test_seed_once.cjs
+        if ($LASTEXITCODE -ne 0) { throw 'One-time seed PostgreSQL regressions failed' }
         & node tests/test_sweep_migration.cjs
         if ($LASTEXITCODE -ne 0) { throw 'Sweep startup migration PostgreSQL regression failed' }
         & node tests/test_sweep_worker_sql.cjs

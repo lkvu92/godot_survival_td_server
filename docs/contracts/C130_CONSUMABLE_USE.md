@@ -1,8 +1,8 @@
 # C130 — Consumable use and permanent cultivation sources
 
-- Version: `1.6.0`
+- Version: `2.0.0`
 - Status: `ACTIVE`
-- Date: `2026-10-27`
+- Date: `2026-11-07`
 
 ## Scope and authority
 Revision 1.6.0: healing consumables (combat kind `heal`) use a configured 5-second cooldown; other item cooldowns remain unchanged. Hero item buffs join the existing StatusIconStrip in campaign and tribulation through its external presentation provider, without applying duplicate gameplay statuses. Existing RPC request/response and DB schema are unchanged; server item effect data remains authoritative, missing config/offline blocks use.
@@ -110,3 +110,53 @@ Use calls existing UserContext.use_consumable(energy_elixir, quantity), without 
 | 1.5.0 | 2026-10-25 | Add quick inventory elixir use, quantity/default/gain preview and shared transaction guards to stamina dialog. |
 
 Quick-use validation (2026-10-25): Godot fixture PASS for 0/1/2/8 stock defaults, quantity controls, capped gain at stamina=20, full/offline guards, concurrent-click suppression across availability refresh, failed request without debit and successful authoritative-state/claimed signal refresh. Production RPC call remains use_consumable; UI fixture substitutes its response without network/player mutations. Desktop/mobile and 420x600 geometry PASS; OpenGL rendered preview inspected at temp/quick-stamina-elixir.png. Existing stamina modal layering/close-reopen, System rewarded amount/quota UI, client static checks and compiled server consumable tests PASS. Gate score 9/10; live account/Android transaction not exercised. This addition requires only the updated client; no new backend/config deployment.
+
+
+## 2.0.0 ? Run item pouch, immediate activation (2026-11-07)
+
+Supersedes per-tap combat RPC/pause rules above. Outside-combat use is unchanged.
+Before gameplay, prepare_combat_items {run_id,mode:campaign|tribulation} validates
+an active server encounter and atomically reserves only enabled use_consumable
+items with effect.context=combat and supported kinds/modes from authoritative
+inventory. Canonical item_id keys (never inventory indices) bind initial quantity
+and immutable effect/cooldown. Reservation removes carried stock from general
+inventory, preventing concurrent spending. One unresolved pouch per character.
+New runs require a closed validated pouch before progression/rewards are accepted.
+
+Client activates from the issued pouch immediately, with simulation cooldown,
+nonnegative remaining quantity and a cumulative ordered journal {seq,item_id,t_ms}.
+Journal is durably written before effect application; it is a pending transaction
+report only, never a source for gameplay/config restore after process restart.
+settle_combat_items {run_id,mode,close,current:{item_id:quantity},events:[...]}:
+strict finite safe-integer validation; exact key set; contiguous sequence; immutable
+acknowledged prefix; monotonic simulation timestamps; server-snapshot cooldown;
+current=initial-count(events), 0<=used<=initial; one shared inventory/ad revive.
+Any mismatch invalidates the pouch and denies rewards; no negative debit/refund.
+Checkpoint acknowledgements never replay effects. Closing atomically returns only
+server-calculated unused quantities, saves the exact final report, and seals the
+pouch. Identical retries succeed once; altered final reports fail. Finish handlers
+require the matching sealed pouch before any progression or reward write.
+
+Checkpoint runs off the tap path; settlement must await its final close. A local
+journal can reconcile an interrupted/abandoned run on next entry without granting
+its result. Missing/corrupt journal uses explicit server forfeit: all reserved
+items are consumed, no unused refund and no valid result. Invalid pouches can
+only be forfeited. Old unresolved pouches cannot be overwritten. Scope journals
+by authenticated account and character/server settings scope. No mutation retry
+creates a second debit/refund. No new balances, local reward grants, or gameplay
+JSON fallback. Campaign and tribulation are supported; tower has no item bar.
+
+Interfaces: CombatItems.prepare/recover/use_item/quantity/flush; existing ads
+remain server verified. Before ad revive preparation flush the cumulative journal
+so inventory revives share the authoritative run limit. Existing HUD skin/assets
+are reused; quantities update in place, without rebuilding slots after each use.
+
+Changelog 2.0.0: immediate run-pouch combat items, strict batch reconciliation,
+reservation/refund CAS, durable scoped transaction journal, no per-item network pause.
+
+Rollout: start_stage / tribulation_action(start) require combat_items_protocol:1
+before charging entry costs. Older clients receive CLIENT_UPDATE_REQUIRED;
+legacy already-issued runs retain their original settlement policy. Publish the
+new backend and compatible client together. Account linking blocks unresolved
+pouches and migrates the new character-scoped collection. No live deployment or
+DB configuration change is part of local implementation.

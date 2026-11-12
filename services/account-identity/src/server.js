@@ -8,7 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {randomUUID,createHmac,timingSafeEqual} from 'node:crypto';
 import pg from 'pg';
 import {createSmtpTransport} from './smtp.js';
-import {renderAccountMail} from './mail-template.js';
+import {renderAccountMail,renderDeletionNotice} from './mail-template.js';
 import {OAuth2Client} from 'google-auth-library';
 import {hash,newToken,normalizeEmail,seal,unseal,validateConfig,validateWebClientURL,webClientLink,googleEmailAuthority} from './security.js';
 
@@ -18,7 +18,9 @@ const validToken=t=>typeof t==='string'&&/^[A-Za-z0-9_-]{43}$/.test(t);
 const passwordValid=p=>typeof p==='string'&&[...p].length>=8&&Buffer.byteLength(p)<=72;
 
 export async function createService(env=process.env,overrides={}) {
- const publicURL=validateConfig(env), pool=overrides.pool||new pg.Pool({max:8,host:env.PGHOST,port:Number(env.PGPORT||5432),database:env.PGDATABASE,user:env.PGUSER,password:env.PGPASSWORD,connectionTimeoutMillis:5000,statement_timeout:30000,idle_in_transaction_session_timeout:45000});
+ const poolMax=Number(env.ACCOUNT_IDENTITY_PGPOOL_MAX||8);
+ if(!Number.isInteger(poolMax)||poolMax<1||poolMax>32)throw new Error('Invalid ACCOUNT_IDENTITY_PGPOOL_MAX');
+ const publicURL=validateConfig(env), pool=overrides.pool||new pg.Pool({max:poolMax,host:env.PGHOST,port:Number(env.PGPORT||5432),database:env.PGDATABASE,user:env.PGUSER,password:env.PGPASSWORD,connectionTimeoutMillis:5000,statement_timeout:30000,idle_in_transaction_session_timeout:45000});
  const webClientURL=validateWebClientURL(env);
  const nkURL=new URL(env.NAKAMA_URL||'http://nakama:7350');
  const google=overrides.google||new OAuth2Client();
@@ -176,9 +178,9 @@ export async function createService(env=process.env,overrides={}) {
        const archivedNotice=data.event==='archived';
        if(!state.rows.length||(archivedNotice?!['archived','gameplay_purged','gameplay_review'].includes(state.rows[0].status):state.rows[0].status!=='soft_deleted'||new Date(data.restore_until)<=new Date())){await pool.query("UPDATE account_deletion_notices SET payload='',status='discarded' WHERE deletion_id=$1",[notice.deletion_id]);continue;}
        const url=webClientLink(webClientURL,'/account/confirm');url.hash=new URLSearchParams({receipt:data.receipt}).toString();
-       const until=archivedNotice?'':new Date(data.restore_until).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'});
-       await transport.sendMail({from:{name:'Thông Thiên Lộ',address:env.SMTP_FROM},to:data.email,subject:archivedNotice?'Thông Thiên Lộ — Tài khoản đã được lưu trữ':'Thông Thiên Lộ — Đã tiếp nhận yêu cầu xóa',
-         text:archivedNotice?'Tài khoản của đạo hữu đã được lưu trữ và không thể khôi phục. Email và số điện thoại đã được giải phóng. Dữ liệu trò chơi được giữ lại. Biên nhận: '+url.href:'Đạo hữu đã xác nhận yêu cầu xóa. Tài khoản tạm ngừng hoạt động. Hạn khôi phục: '+until+' (GMT+7). Email và số điện thoại tiếp tục được giữ chỗ trong thời gian chờ. Hết hạn sẽ không thể khôi phục. Khi hoàn tất lưu trữ, thông tin đăng ký được giải phóng; dữ liệu trò chơi được giữ lại. Xóa không tự hủy đăng ký hoặc hoàn tiền Google Play. Biên nhận: '+url.href+' . Để khôi phục bằng email và mật khẩu: '+webClientLink(webClientURL,'/account/confirm#restore=1').href});
+       const content=renderDeletionNotice({event:archivedNotice?'account_archived':'deletion_received',receiptUrl:url.href,publicOrigin:webClientURL.href,restoreUntil:data.restore_until,allowLocalHttp:env.APP_ENVIRONMENT==='develop'});
+       await transport.sendMail({from:{name:'Thông Thiên Lộ',address:env.SMTP_FROM},to:data.email,replyTo:env.SMTP_REPLY_TO||'admin@lkvustudio.com',
+         envelope:{from:env.SMTP_FROM,to:[data.email]},headers:{'Auto-Submitted':'auto-generated','X-Auto-Response-Suppress':'All'},...content});
        await pool.query("UPDATE account_deletion_notices SET payload='',status='sent',lease_until=NULL WHERE deletion_id=$1 AND payload=$2",[notice.deletion_id,notice.payload]);
      }catch{await pool.query("UPDATE account_deletion_notices SET next_attempt_at=NOW()+INTERVAL '60 seconds',lease_until=NULL WHERE deletion_id=$1 AND payload=$2",[notice.deletion_id,notice.payload]);}
      const {rows}=await pool.query(`UPDATE account_identity_outbox SET lease_until=NOW()+INTERVAL '90 seconds',attempts=attempts+1

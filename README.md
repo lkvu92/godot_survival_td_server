@@ -122,7 +122,7 @@ Kịch bản `deploy.sh` sẽ tự động:
 2. Build và kiểm tra Nakama runtime bằng Docker (`node:20-bookworm-slim`), không cần npm trên host.
 3. Build container Monetization Verifier và khởi động PostgreSQL + Nakama.
 4. Chờ Nakama hoàn thành khởi động và đạt trạng thái Healthy.
-5. Tự động chạy `seed_all.py` để nạp toàn bộ cấu hình từ `data/*.json` vào PostgreSQL.
+5. Chạy `seed_all.py` để khởi tạo DB mới đúng một lần. DB đã có dữ liệu được giữ nguyên; chạy lại không đồng bộ JSON, không ghi đè hoặc khôi phục dòng đã xóa.
 
 ---
 
@@ -135,7 +135,7 @@ Kịch bản `deploy.sh` sẽ tự động:
 | **Khởi động lại** | `./deploy.sh restart` |
 | **Xem log hệ thống** | `./deploy.sh logs` hoặc `./deploy.sh logs nakama` |
 | **Kiểm tra trạng thái** | `./deploy.sh health` |
-| **Seed lại dữ liệu game** | `./deploy.sh seed` (hoặc `python3 nakama/seed_all.py`) |
+| **Kiểm tra/khởi tạo DB một lần** | `./deploy.sh seed` (hoặc `python3 nakama/seed_all.py`) |
 | **Biên dịch và kiểm tra TS Runtime** | `./deploy.sh build` (chỉ cần Docker trên VPS) |
 
 ---
@@ -232,3 +232,5 @@ Required socket, console/MFA, session and bridge keys are mapped from .env.
 Do not run `docker compose config` without capturing its output: resolved
 configuration contains secrets. No production deployment is performed by this change.
 Session/signing key changes require reauthentication of existing clients.
+
+Dữ liệu gameplay do DB quyết định. Sau khởi tạo, chỉnh qua admin/API hoặc migration riêng. Xem [quy tắc seed một lần](docs/DB_AUTHORITY_AND_SEED.md).

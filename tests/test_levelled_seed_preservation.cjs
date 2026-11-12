@@ -1,3 +1,4 @@
+// Internal compiler/fixture regression. Public one-time RPC is tested in test_seed_once.cjs.
 // PostgreSQL regression in a disposable schema; never seed the live game tables.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),{execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..'),schema='c239_seed_guard_'+Date.now(),pg='survival_td_local-postgres-1';
@@ -6,10 +7,10 @@ const env=Object.fromEntries(meta.Config.Env.map(x=>{const i=x.indexOf('=');retu
 const sql=q=>execFileSync('docker',['exec','-i',pg,'psql','-XAtq','-U',env.POSTGRES_USER,'-d',env.POSTGRES_DB,'-v','ON_ERROR_STOP=1'],{input:'SET client_min_messages TO warning; SET search_path TO '+schema+',public;\n'+q,encoding:'utf8',maxBuffer:16*1024*1024,stdio:['pipe','pipe','pipe']}).trim();
 const box=vm.createContext({});vm.runInContext(fs.readFileSync(path.join(root,'nakama/data/build/index.js'),'utf8'),box);
 let lastError='';
-const api=vm.runInContext('({seedGameData,seedBindSql,createGameConfigTables})',box),log={info(){},warn(){},error(_format,message){lastError=String(message).slice(-1400);}};
+const api=vm.runInContext('({seedCompileRequest,seedBindSql,createGameConfigTables})',box),log={info(){},warn(){},error(_format,message){lastError=String(message).slice(-1400);}};
 let race=false,planned=false;
 const nk={sqlExec(q,a=[]){if(race&&!planned){planned=true;sql(`UPDATE game_stages SET stage_rules='{"enemy_framework_version":2}' WHERE id='guard_legacy'`);}return sql(api.seedBindSql(q,a));},sqlQuery(q,a=[]){return JSON.parse(sql("SELECT COALESCE(jsonb_agg(to_jsonb(r)),'[]') FROM ("+api.seedBindSql(q,a)+')r'));}};
-const seed=data=>JSON.parse(api.seedGameData({env:{CONFIG_ADMIN_USER_ID:'test'}},log,nk,JSON.stringify(data)));
+const seed=data=>JSON.parse(api.seedCompileRequest({env:{CONFIG_ADMIN_USER_ID:'test'}},log,nk,JSON.stringify(data)));
 const snapshot=id=>sql(`SELECT json_build_object('stage',(SELECT row_to_json(s) FROM game_stages s WHERE id='${id}'),'waves',(SELECT json_agg(w ORDER BY wave_index) FROM game_stage_waves w WHERE stage_id='${id}'))`);
 sql('CREATE SCHEMA '+schema);
 try{

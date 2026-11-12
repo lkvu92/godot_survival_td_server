@@ -1,3 +1,4 @@
+// Internal compiler/fixture regression. Public one-time RPC is tested in test_seed_once.cjs.
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const root = path.join(__dirname, '..');
 const effects = JSON.parse(fs.readFileSync(path.join(root, 'data/effects.json'), 'utf8'));
@@ -5,7 +6,7 @@ const context = vm.createContext({});
 for (const file of ['config_tables', 'config_rpc', 'seed'])
   vm.runInContext(fs.readFileSync(path.join(root, 'nakama/data/modules/build', file + '.js'), 'utf8'), context);
 let sql = '';
-const seed = vm.runInContext('seedGameData', context);
+const seed = vm.runInContext('seedCompileRequest', context);
 const result = JSON.parse(seed({env: {}}, {info() {}, error() {}}, {sqlExec: statement => { sql += statement; }}, JSON.stringify({table: 'effects', rows: effects})));
 assert(result.success && result.inserted === 40, 'Existing seed RPC accepts presentation metadata for every effect');
 let supplemental = 0;

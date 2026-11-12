@@ -6,6 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const crypto = require('node:crypto');
 const {execFileSync} = require('node:child_process');
+require('./legacy_sync_guard.cjs').assertLegacySyncAllowed('sync_arc6_local.cjs');
 const ROOT = path.join(__dirname, '..');
 const ARC = 'arc_ngu_to_quy_khu';
 const PROJECT = 'survival_td_local';

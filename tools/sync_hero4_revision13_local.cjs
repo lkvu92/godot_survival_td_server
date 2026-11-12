@@ -1,6 +1,7 @@
 // Local-only publication of the three C196 v1.3 skill rows.
 const fs=require('fs'),path=require('path'),assert=require('assert/strict');
 const {execFileSync}=require('child_process');
+require('./legacy_sync_guard.cjs').assertLegacySyncAllowed('sync_hero4_revision13_local.cjs');
 const docker=args=>execFileSync('docker',args,{encoding:'utf8',stdio:['pipe','pipe','pipe']}).trim();
 const envOf=m=>Object.fromEntries(m.Config.Env.map(e=>{const i=e.indexOf('=');return[e.slice(0,i),e.slice(i+1)];}));
 (async()=>{

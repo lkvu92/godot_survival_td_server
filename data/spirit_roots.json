@@ -1,0 +1,2607 @@
+[
+  {
+    "id": "metal",
+    "display_name": "Kim linh căn",
+    "description": "",
+    "icon_id": "metal",
+    "max_level": 30,
+    "active": true,
+    "sort_order": 0,
+    "levels": [
+      {
+        "level": 1,
+        "gold_cost": "10000",
+        "success_rate_bps": 10000,
+        "materials": [
+          {
+            "item_id": "stone_metal_low",
+            "quantity": "10"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 5
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "gold_cost": "14000",
+        "success_rate_bps": 10000,
+        "materials": [
+          {
+            "item_id": "stone_metal_low",
+            "quantity": "25"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 10
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "gold_cost": "18000",
+        "success_rate_bps": 10000,
+        "materials": [
+          {
+            "item_id": "stone_metal_low",
+            "quantity": "50"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 15
+          }
+        ]
+      },
+      {
+        "level": 4,
+        "gold_cost": "22000",
+        "success_rate_bps": 10000,
+        "materials": [
+          {
+            "item_id": "stone_metal_low",
+            "quantity": "100"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 20
+          }
+        ]
+      },
+      {
+        "level": 5,
+        "gold_cost": "26000",
+        "success_rate_bps": 10000,
+        "materials": [
+          {
+            "item_id": "stone_metal_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 25
+          }
+        ]
+      },
+      {
+        "level": 6,
+        "gold_cost": "30000",
+        "success_rate_bps": 8000,
+        "materials": [
+          {
+            "item_id": "stone_metal_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 30
+          }
+        ]
+      },
+      {
+        "level": 7,
+        "gold_cost": "34000",
+        "success_rate_bps": 7500,
+        "materials": [
+          {
+            "item_id": "stone_metal_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 35
+          }
+        ]
+      },
+      {
+        "level": 8,
+        "gold_cost": "38000",
+        "success_rate_bps": 7000,
+        "materials": [
+          {
+            "item_id": "stone_metal_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 40
+          }
+        ]
+      },
+      {
+        "level": 9,
+        "gold_cost": "42000",
+        "success_rate_bps": 6500,
+        "materials": [
+          {
+            "item_id": "stone_metal_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 45
+          }
+        ]
+      },
+      {
+        "level": 10,
+        "gold_cost": "46000",
+        "success_rate_bps": 6000,
+        "materials": [
+          {
+            "item_id": "stone_metal_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 50
+          }
+        ]
+      },
+      {
+        "level": 11,
+        "gold_cost": "50000",
+        "success_rate_bps": 5000,
+        "materials": [
+          {
+            "item_id": "stone_metal_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 60
+          }
+        ]
+      },
+      {
+        "level": 12,
+        "gold_cost": "60000",
+        "success_rate_bps": 4800,
+        "materials": [
+          {
+            "item_id": "stone_metal_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 70
+          }
+        ]
+      },
+      {
+        "level": 13,
+        "gold_cost": "70000",
+        "success_rate_bps": 4600,
+        "materials": [
+          {
+            "item_id": "stone_metal_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 80
+          }
+        ]
+      },
+      {
+        "level": 14,
+        "gold_cost": "80000",
+        "success_rate_bps": 4400,
+        "materials": [
+          {
+            "item_id": "stone_metal_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 90
+          }
+        ]
+      },
+      {
+        "level": 15,
+        "gold_cost": "90000",
+        "success_rate_bps": 4200,
+        "materials": [
+          {
+            "item_id": "stone_metal_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 16,
+        "gold_cost": "100000",
+        "success_rate_bps": 4000,
+        "materials": [
+          {
+            "item_id": "stone_metal_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 110
+          }
+        ]
+      },
+      {
+        "level": 17,
+        "gold_cost": "110000",
+        "success_rate_bps": 3800,
+        "materials": [
+          {
+            "item_id": "stone_metal_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 120
+          }
+        ]
+      },
+      {
+        "level": 18,
+        "gold_cost": "120000",
+        "success_rate_bps": 3600,
+        "materials": [
+          {
+            "item_id": "stone_metal_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 130
+          }
+        ]
+      },
+      {
+        "level": 19,
+        "gold_cost": "130000",
+        "success_rate_bps": 3400,
+        "materials": [
+          {
+            "item_id": "stone_metal_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 140
+          }
+        ]
+      },
+      {
+        "level": 20,
+        "gold_cost": "140000",
+        "success_rate_bps": 3200,
+        "materials": [
+          {
+            "item_id": "stone_metal_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 150
+          }
+        ]
+      },
+      {
+        "level": 21,
+        "gold_cost": "200000",
+        "success_rate_bps": 2500,
+        "materials": [
+          {
+            "item_id": "rune_metal_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 170
+          }
+        ]
+      },
+      {
+        "level": 22,
+        "gold_cost": "220000",
+        "success_rate_bps": 2300,
+        "materials": [
+          {
+            "item_id": "rune_metal_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 190
+          }
+        ]
+      },
+      {
+        "level": 23,
+        "gold_cost": "240000",
+        "success_rate_bps": 2100,
+        "materials": [
+          {
+            "item_id": "rune_metal_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 210
+          }
+        ]
+      },
+      {
+        "level": 24,
+        "gold_cost": "260000",
+        "success_rate_bps": 1900,
+        "materials": [
+          {
+            "item_id": "rune_metal_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 230
+          }
+        ]
+      },
+      {
+        "level": 25,
+        "gold_cost": "280000",
+        "success_rate_bps": 1700,
+        "materials": [
+          {
+            "item_id": "rune_metal_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 250
+          }
+        ]
+      },
+      {
+        "level": 26,
+        "gold_cost": "300000",
+        "success_rate_bps": 1500,
+        "materials": [
+          {
+            "item_id": "rune_metal_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 270
+          }
+        ]
+      },
+      {
+        "level": 27,
+        "gold_cost": "320000",
+        "success_rate_bps": 1200,
+        "materials": [
+          {
+            "item_id": "rune_metal_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 290
+          }
+        ]
+      },
+      {
+        "level": 28,
+        "gold_cost": "340000",
+        "success_rate_bps": 900,
+        "materials": [
+          {
+            "item_id": "rune_metal_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 310
+          }
+        ]
+      },
+      {
+        "level": 29,
+        "gold_cost": "360000",
+        "success_rate_bps": 600,
+        "materials": [
+          {
+            "item_id": "rune_metal_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 330
+          }
+        ]
+      },
+      {
+        "level": 30,
+        "gold_cost": "380000",
+        "success_rate_bps": 300,
+        "materials": [
+          {
+            "item_id": "rune_metal_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 350
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wood",
+    "display_name": "Mộc linh căn",
+    "description": "",
+    "icon_id": "wood",
+    "max_level": 30,
+    "active": true,
+    "sort_order": 1,
+    "levels": [
+      {
+        "level": 1,
+        "gold_cost": "10000",
+        "success_rate_bps": 10000,
+        "materials": [
+          {
+            "item_id": "stone_wood_low",
+            "quantity": "10"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 5
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "gold_cost": "14000",
+        "success_rate_bps": 10000,
+        "materials": [
+          {
+            "item_id": "stone_wood_low",
+            "quantity": "25"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 10
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "gold_cost": "18000",
+        "success_rate_bps": 10000,
+        "materials": [
+          {
+            "item_id": "stone_wood_low",
+            "quantity": "50"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 15
+          }
+        ]
+      },
+      {
+        "level": 4,
+        "gold_cost": "22000",
+        "success_rate_bps": 10000,
+        "materials": [
+          {
+            "item_id": "stone_wood_low",
+            "quantity": "100"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 20
+          }
+        ]
+      },
+      {
+        "level": 5,
+        "gold_cost": "26000",
+        "success_rate_bps": 10000,
+        "materials": [
+          {
+            "item_id": "stone_wood_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 25
+          }
+        ]
+      },
+      {
+        "level": 6,
+        "gold_cost": "30000",
+        "success_rate_bps": 8000,
+        "materials": [
+          {
+            "item_id": "stone_wood_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 30
+          }
+        ]
+      },
+      {
+        "level": 7,
+        "gold_cost": "34000",
+        "success_rate_bps": 7500,
+        "materials": [
+          {
+            "item_id": "stone_wood_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 35
+          }
+        ]
+      },
+      {
+        "level": 8,
+        "gold_cost": "38000",
+        "success_rate_bps": 7000,
+        "materials": [
+          {
+            "item_id": "stone_wood_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 40
+          }
+        ]
+      },
+      {
+        "level": 9,
+        "gold_cost": "42000",
+        "success_rate_bps": 6500,
+        "materials": [
+          {
+            "item_id": "stone_wood_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 45
+          }
+        ]
+      },
+      {
+        "level": 10,
+        "gold_cost": "46000",
+        "success_rate_bps": 6000,
+        "materials": [
+          {
+            "item_id": "stone_wood_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 50
+          }
+        ]
+      },
+      {
+        "level": 11,
+        "gold_cost": "50000",
+        "success_rate_bps": 5000,
+        "materials": [
+          {
+            "item_id": "stone_wood_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 60
+          }
+        ]
+      },
+      {
+        "level": 12,
+        "gold_cost": "60000",
+        "success_rate_bps": 4800,
+        "materials": [
+          {
+            "item_id": "stone_wood_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 70
+          }
+        ]
+      },
+      {
+        "level": 13,
+        "gold_cost": "70000",
+        "success_rate_bps": 4600,
+        "materials": [
+          {
+            "item_id": "stone_wood_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 80
+          }
+        ]
+      },
+      {
+        "level": 14,
+        "gold_cost": "80000",
+        "success_rate_bps": 4400,
+        "materials": [
+          {
+            "item_id": "stone_wood_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 90
+          }
+        ]
+      },
+      {
+        "level": 15,
+        "gold_cost": "90000",
+        "success_rate_bps": 4200,
+        "materials": [
+          {
+            "item_id": "stone_wood_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 16,
+        "gold_cost": "100000",
+        "success_rate_bps": 4000,
+        "materials": [
+          {
+            "item_id": "stone_wood_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 110
+          }
+        ]
+      },
+      {
+        "level": 17,
+        "gold_cost": "110000",
+        "success_rate_bps": 3800,
+        "materials": [
+          {
+            "item_id": "stone_wood_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 120
+          }
+        ]
+      },
+      {
+        "level": 18,
+        "gold_cost": "120000",
+        "success_rate_bps": 3600,
+        "materials": [
+          {
+            "item_id": "stone_wood_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 130
+          }
+        ]
+      },
+      {
+        "level": 19,
+        "gold_cost": "130000",
+        "success_rate_bps": 3400,
+        "materials": [
+          {
+            "item_id": "stone_wood_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 140
+          }
+        ]
+      },
+      {
+        "level": 20,
+        "gold_cost": "140000",
+        "success_rate_bps": 3200,
+        "materials": [
+          {
+            "item_id": "stone_wood_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 150
+          }
+        ]
+      },
+      {
+        "level": 21,
+        "gold_cost": "200000",
+        "success_rate_bps": 2500,
+        "materials": [
+          {
+            "item_id": "rune_wood_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 170
+          }
+        ]
+      },
+      {
+        "level": 22,
+        "gold_cost": "220000",
+        "success_rate_bps": 2300,
+        "materials": [
+          {
+            "item_id": "rune_wood_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 190
+          }
+        ]
+      },
+      {
+        "level": 23,
+        "gold_cost": "240000",
+        "success_rate_bps": 2100,
+        "materials": [
+          {
+            "item_id": "rune_wood_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 210
+          }
+        ]
+      },
+      {
+        "level": 24,
+        "gold_cost": "260000",
+        "success_rate_bps": 1900,
+        "materials": [
+          {
+            "item_id": "rune_wood_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 230
+          }
+        ]
+      },
+      {
+        "level": 25,
+        "gold_cost": "280000",
+        "success_rate_bps": 1700,
+        "materials": [
+          {
+            "item_id": "rune_wood_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 250
+          }
+        ]
+      },
+      {
+        "level": 26,
+        "gold_cost": "300000",
+        "success_rate_bps": 1500,
+        "materials": [
+          {
+            "item_id": "rune_wood_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 270
+          }
+        ]
+      },
+      {
+        "level": 27,
+        "gold_cost": "320000",
+        "success_rate_bps": 1200,
+        "materials": [
+          {
+            "item_id": "rune_wood_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 290
+          }
+        ]
+      },
+      {
+        "level": 28,
+        "gold_cost": "340000",
+        "success_rate_bps": 900,
+        "materials": [
+          {
+            "item_id": "rune_wood_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 310
+          }
+        ]
+      },
+      {
+        "level": 29,
+        "gold_cost": "360000",
+        "success_rate_bps": 600,
+        "materials": [
+          {
+            "item_id": "rune_wood_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 330
+          }
+        ]
+      },
+      {
+        "level": 30,
+        "gold_cost": "380000",
+        "success_rate_bps": 300,
+        "materials": [
+          {
+            "item_id": "rune_wood_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 350
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "water",
+    "display_name": "Thủy linh căn",
+    "description": "",
+    "icon_id": "water",
+    "max_level": 30,
+    "active": true,
+    "sort_order": 2,
+    "levels": [
+      {
+        "level": 1,
+        "gold_cost": "10000",
+        "success_rate_bps": 10000,
+        "materials": [
+          {
+            "item_id": "stone_water_low",
+            "quantity": "10"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 5
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "gold_cost": "14000",
+        "success_rate_bps": 10000,
+        "materials": [
+          {
+            "item_id": "stone_water_low",
+            "quantity": "25"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 10
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "gold_cost": "18000",
+        "success_rate_bps": 10000,
+        "materials": [
+          {
+            "item_id": "stone_water_low",
+            "quantity": "50"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 15
+          }
+        ]
+      },
+      {
+        "level": 4,
+        "gold_cost": "22000",
+        "success_rate_bps": 10000,
+        "materials": [
+          {
+            "item_id": "stone_water_low",
+            "quantity": "100"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 20
+          }
+        ]
+      },
+      {
+        "level": 5,
+        "gold_cost": "26000",
+        "success_rate_bps": 10000,
+        "materials": [
+          {
+            "item_id": "stone_water_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 25
+          }
+        ]
+      },
+      {
+        "level": 6,
+        "gold_cost": "30000",
+        "success_rate_bps": 8000,
+        "materials": [
+          {
+            "item_id": "stone_water_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 30
+          }
+        ]
+      },
+      {
+        "level": 7,
+        "gold_cost": "34000",
+        "success_rate_bps": 7500,
+        "materials": [
+          {
+            "item_id": "stone_water_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 35
+          }
+        ]
+      },
+      {
+        "level": 8,
+        "gold_cost": "38000",
+        "success_rate_bps": 7000,
+        "materials": [
+          {
+            "item_id": "stone_water_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 40
+          }
+        ]
+      },
+      {
+        "level": 9,
+        "gold_cost": "42000",
+        "success_rate_bps": 6500,
+        "materials": [
+          {
+            "item_id": "stone_water_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 45
+          }
+        ]
+      },
+      {
+        "level": 10,
+        "gold_cost": "46000",
+        "success_rate_bps": 6000,
+        "materials": [
+          {
+            "item_id": "stone_water_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 50
+          }
+        ]
+      },
+      {
+        "level": 11,
+        "gold_cost": "50000",
+        "success_rate_bps": 5000,
+        "materials": [
+          {
+            "item_id": "stone_water_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 60
+          }
+        ]
+      },
+      {
+        "level": 12,
+        "gold_cost": "60000",
+        "success_rate_bps": 4800,
+        "materials": [
+          {
+            "item_id": "stone_water_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 70
+          }
+        ]
+      },
+      {
+        "level": 13,
+        "gold_cost": "70000",
+        "success_rate_bps": 4600,
+        "materials": [
+          {
+            "item_id": "stone_water_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 80
+          }
+        ]
+      },
+      {
+        "level": 14,
+        "gold_cost": "80000",
+        "success_rate_bps": 4400,
+        "materials": [
+          {
+            "item_id": "stone_water_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 90
+          }
+        ]
+      },
+      {
+        "level": 15,
+        "gold_cost": "90000",
+        "success_rate_bps": 4200,
+        "materials": [
+          {
+            "item_id": "stone_water_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 16,
+        "gold_cost": "100000",
+        "success_rate_bps": 4000,
+        "materials": [
+          {
+            "item_id": "stone_water_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 110
+          }
+        ]
+      },
+      {
+        "level": 17,
+        "gold_cost": "110000",
+        "success_rate_bps": 3800,
+        "materials": [
+          {
+            "item_id": "stone_water_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 120
+          }
+        ]
+      },
+      {
+        "level": 18,
+        "gold_cost": "120000",
+        "success_rate_bps": 3600,
+        "materials": [
+          {
+            "item_id": "stone_water_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 130
+          }
+        ]
+      },
+      {
+        "level": 19,
+        "gold_cost": "130000",
+        "success_rate_bps": 3400,
+        "materials": [
+          {
+            "item_id": "stone_water_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 140
+          }
+        ]
+      },
+      {
+        "level": 20,
+        "gold_cost": "140000",
+        "success_rate_bps": 3200,
+        "materials": [
+          {
+            "item_id": "stone_water_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 150
+          }
+        ]
+      },
+      {
+        "level": 21,
+        "gold_cost": "200000",
+        "success_rate_bps": 2500,
+        "materials": [
+          {
+            "item_id": "rune_water_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 170
+          }
+        ]
+      },
+      {
+        "level": 22,
+        "gold_cost": "220000",
+        "success_rate_bps": 2300,
+        "materials": [
+          {
+            "item_id": "rune_water_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 190
+          }
+        ]
+      },
+      {
+        "level": 23,
+        "gold_cost": "240000",
+        "success_rate_bps": 2100,
+        "materials": [
+          {
+            "item_id": "rune_water_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 210
+          }
+        ]
+      },
+      {
+        "level": 24,
+        "gold_cost": "260000",
+        "success_rate_bps": 1900,
+        "materials": [
+          {
+            "item_id": "rune_water_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 230
+          }
+        ]
+      },
+      {
+        "level": 25,
+        "gold_cost": "280000",
+        "success_rate_bps": 1700,
+        "materials": [
+          {
+            "item_id": "rune_water_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 250
+          }
+        ]
+      },
+      {
+        "level": 26,
+        "gold_cost": "300000",
+        "success_rate_bps": 1500,
+        "materials": [
+          {
+            "item_id": "rune_water_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 270
+          }
+        ]
+      },
+      {
+        "level": 27,
+        "gold_cost": "320000",
+        "success_rate_bps": 1200,
+        "materials": [
+          {
+            "item_id": "rune_water_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 290
+          }
+        ]
+      },
+      {
+        "level": 28,
+        "gold_cost": "340000",
+        "success_rate_bps": 900,
+        "materials": [
+          {
+            "item_id": "rune_water_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 310
+          }
+        ]
+      },
+      {
+        "level": 29,
+        "gold_cost": "360000",
+        "success_rate_bps": 600,
+        "materials": [
+          {
+            "item_id": "rune_water_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 330
+          }
+        ]
+      },
+      {
+        "level": 30,
+        "gold_cost": "380000",
+        "success_rate_bps": 300,
+        "materials": [
+          {
+            "item_id": "rune_water_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 350
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fire",
+    "display_name": "Hỏa linh căn",
+    "description": "",
+    "icon_id": "fire",
+    "max_level": 30,
+    "active": true,
+    "sort_order": 3,
+    "levels": [
+      {
+        "level": 1,
+        "gold_cost": "10000",
+        "success_rate_bps": 10000,
+        "materials": [
+          {
+            "item_id": "stone_fire_low",
+            "quantity": "10"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 5
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "gold_cost": "14000",
+        "success_rate_bps": 10000,
+        "materials": [
+          {
+            "item_id": "stone_fire_low",
+            "quantity": "25"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 10
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "gold_cost": "18000",
+        "success_rate_bps": 10000,
+        "materials": [
+          {
+            "item_id": "stone_fire_low",
+            "quantity": "50"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 15
+          }
+        ]
+      },
+      {
+        "level": 4,
+        "gold_cost": "22000",
+        "success_rate_bps": 10000,
+        "materials": [
+          {
+            "item_id": "stone_fire_low",
+            "quantity": "100"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 20
+          }
+        ]
+      },
+      {
+        "level": 5,
+        "gold_cost": "26000",
+        "success_rate_bps": 10000,
+        "materials": [
+          {
+            "item_id": "stone_fire_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 25
+          }
+        ]
+      },
+      {
+        "level": 6,
+        "gold_cost": "30000",
+        "success_rate_bps": 8000,
+        "materials": [
+          {
+            "item_id": "stone_fire_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 30
+          }
+        ]
+      },
+      {
+        "level": 7,
+        "gold_cost": "34000",
+        "success_rate_bps": 7500,
+        "materials": [
+          {
+            "item_id": "stone_fire_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 35
+          }
+        ]
+      },
+      {
+        "level": 8,
+        "gold_cost": "38000",
+        "success_rate_bps": 7000,
+        "materials": [
+          {
+            "item_id": "stone_fire_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 40
+          }
+        ]
+      },
+      {
+        "level": 9,
+        "gold_cost": "42000",
+        "success_rate_bps": 6500,
+        "materials": [
+          {
+            "item_id": "stone_fire_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 45
+          }
+        ]
+      },
+      {
+        "level": 10,
+        "gold_cost": "46000",
+        "success_rate_bps": 6000,
+        "materials": [
+          {
+            "item_id": "stone_fire_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 50
+          }
+        ]
+      },
+      {
+        "level": 11,
+        "gold_cost": "50000",
+        "success_rate_bps": 5000,
+        "materials": [
+          {
+            "item_id": "stone_fire_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 60
+          }
+        ]
+      },
+      {
+        "level": 12,
+        "gold_cost": "60000",
+        "success_rate_bps": 4800,
+        "materials": [
+          {
+            "item_id": "stone_fire_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 70
+          }
+        ]
+      },
+      {
+        "level": 13,
+        "gold_cost": "70000",
+        "success_rate_bps": 4600,
+        "materials": [
+          {
+            "item_id": "stone_fire_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 80
+          }
+        ]
+      },
+      {
+        "level": 14,
+        "gold_cost": "80000",
+        "success_rate_bps": 4400,
+        "materials": [
+          {
+            "item_id": "stone_fire_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 90
+          }
+        ]
+      },
+      {
+        "level": 15,
+        "gold_cost": "90000",
+        "success_rate_bps": 4200,
+        "materials": [
+          {
+            "item_id": "stone_fire_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 16,
+        "gold_cost": "100000",
+        "success_rate_bps": 4000,
+        "materials": [
+          {
+            "item_id": "stone_fire_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 110
+          }
+        ]
+      },
+      {
+        "level": 17,
+        "gold_cost": "110000",
+        "success_rate_bps": 3800,
+        "materials": [
+          {
+            "item_id": "stone_fire_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 120
+          }
+        ]
+      },
+      {
+        "level": 18,
+        "gold_cost": "120000",
+        "success_rate_bps": 3600,
+        "materials": [
+          {
+            "item_id": "stone_fire_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 130
+          }
+        ]
+      },
+      {
+        "level": 19,
+        "gold_cost": "130000",
+        "success_rate_bps": 3400,
+        "materials": [
+          {
+            "item_id": "stone_fire_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 140
+          }
+        ]
+      },
+      {
+        "level": 20,
+        "gold_cost": "140000",
+        "success_rate_bps": 3200,
+        "materials": [
+          {
+            "item_id": "stone_fire_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 150
+          }
+        ]
+      },
+      {
+        "level": 21,
+        "gold_cost": "200000",
+        "success_rate_bps": 2500,
+        "materials": [
+          {
+            "item_id": "rune_fire_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 170
+          }
+        ]
+      },
+      {
+        "level": 22,
+        "gold_cost": "220000",
+        "success_rate_bps": 2300,
+        "materials": [
+          {
+            "item_id": "rune_fire_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 190
+          }
+        ]
+      },
+      {
+        "level": 23,
+        "gold_cost": "240000",
+        "success_rate_bps": 2100,
+        "materials": [
+          {
+            "item_id": "rune_fire_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 210
+          }
+        ]
+      },
+      {
+        "level": 24,
+        "gold_cost": "260000",
+        "success_rate_bps": 1900,
+        "materials": [
+          {
+            "item_id": "rune_fire_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 230
+          }
+        ]
+      },
+      {
+        "level": 25,
+        "gold_cost": "280000",
+        "success_rate_bps": 1700,
+        "materials": [
+          {
+            "item_id": "rune_fire_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 250
+          }
+        ]
+      },
+      {
+        "level": 26,
+        "gold_cost": "300000",
+        "success_rate_bps": 1500,
+        "materials": [
+          {
+            "item_id": "rune_fire_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 270
+          }
+        ]
+      },
+      {
+        "level": 27,
+        "gold_cost": "320000",
+        "success_rate_bps": 1200,
+        "materials": [
+          {
+            "item_id": "rune_fire_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 290
+          }
+        ]
+      },
+      {
+        "level": 28,
+        "gold_cost": "340000",
+        "success_rate_bps": 900,
+        "materials": [
+          {
+            "item_id": "rune_fire_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 310
+          }
+        ]
+      },
+      {
+        "level": 29,
+        "gold_cost": "360000",
+        "success_rate_bps": 600,
+        "materials": [
+          {
+            "item_id": "rune_fire_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 330
+          }
+        ]
+      },
+      {
+        "level": 30,
+        "gold_cost": "380000",
+        "success_rate_bps": 300,
+        "materials": [
+          {
+            "item_id": "rune_fire_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 350
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "earth",
+    "display_name": "Thổ linh căn",
+    "description": "",
+    "icon_id": "earth",
+    "max_level": 30,
+    "active": true,
+    "sort_order": 4,
+    "levels": [
+      {
+        "level": 1,
+        "gold_cost": "10000",
+        "success_rate_bps": 10000,
+        "materials": [
+          {
+            "item_id": "stone_earth_low",
+            "quantity": "10"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 5
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "gold_cost": "14000",
+        "success_rate_bps": 10000,
+        "materials": [
+          {
+            "item_id": "stone_earth_low",
+            "quantity": "25"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 10
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "gold_cost": "18000",
+        "success_rate_bps": 10000,
+        "materials": [
+          {
+            "item_id": "stone_earth_low",
+            "quantity": "50"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 15
+          }
+        ]
+      },
+      {
+        "level": 4,
+        "gold_cost": "22000",
+        "success_rate_bps": 10000,
+        "materials": [
+          {
+            "item_id": "stone_earth_low",
+            "quantity": "100"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 20
+          }
+        ]
+      },
+      {
+        "level": 5,
+        "gold_cost": "26000",
+        "success_rate_bps": 10000,
+        "materials": [
+          {
+            "item_id": "stone_earth_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 25
+          }
+        ]
+      },
+      {
+        "level": 6,
+        "gold_cost": "30000",
+        "success_rate_bps": 8000,
+        "materials": [
+          {
+            "item_id": "stone_earth_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 30
+          }
+        ]
+      },
+      {
+        "level": 7,
+        "gold_cost": "34000",
+        "success_rate_bps": 7500,
+        "materials": [
+          {
+            "item_id": "stone_earth_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 35
+          }
+        ]
+      },
+      {
+        "level": 8,
+        "gold_cost": "38000",
+        "success_rate_bps": 7000,
+        "materials": [
+          {
+            "item_id": "stone_earth_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 40
+          }
+        ]
+      },
+      {
+        "level": 9,
+        "gold_cost": "42000",
+        "success_rate_bps": 6500,
+        "materials": [
+          {
+            "item_id": "stone_earth_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 45
+          }
+        ]
+      },
+      {
+        "level": 10,
+        "gold_cost": "46000",
+        "success_rate_bps": 6000,
+        "materials": [
+          {
+            "item_id": "stone_earth_low",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 50
+          }
+        ]
+      },
+      {
+        "level": 11,
+        "gold_cost": "50000",
+        "success_rate_bps": 5000,
+        "materials": [
+          {
+            "item_id": "stone_earth_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 60
+          }
+        ]
+      },
+      {
+        "level": 12,
+        "gold_cost": "60000",
+        "success_rate_bps": 4800,
+        "materials": [
+          {
+            "item_id": "stone_earth_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 70
+          }
+        ]
+      },
+      {
+        "level": 13,
+        "gold_cost": "70000",
+        "success_rate_bps": 4600,
+        "materials": [
+          {
+            "item_id": "stone_earth_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 80
+          }
+        ]
+      },
+      {
+        "level": 14,
+        "gold_cost": "80000",
+        "success_rate_bps": 4400,
+        "materials": [
+          {
+            "item_id": "stone_earth_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 90
+          }
+        ]
+      },
+      {
+        "level": 15,
+        "gold_cost": "90000",
+        "success_rate_bps": 4200,
+        "materials": [
+          {
+            "item_id": "stone_earth_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 16,
+        "gold_cost": "100000",
+        "success_rate_bps": 4000,
+        "materials": [
+          {
+            "item_id": "stone_earth_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 110
+          }
+        ]
+      },
+      {
+        "level": 17,
+        "gold_cost": "110000",
+        "success_rate_bps": 3800,
+        "materials": [
+          {
+            "item_id": "stone_earth_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 120
+          }
+        ]
+      },
+      {
+        "level": 18,
+        "gold_cost": "120000",
+        "success_rate_bps": 3600,
+        "materials": [
+          {
+            "item_id": "stone_earth_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 130
+          }
+        ]
+      },
+      {
+        "level": 19,
+        "gold_cost": "130000",
+        "success_rate_bps": 3400,
+        "materials": [
+          {
+            "item_id": "stone_earth_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 140
+          }
+        ]
+      },
+      {
+        "level": 20,
+        "gold_cost": "140000",
+        "success_rate_bps": 3200,
+        "materials": [
+          {
+            "item_id": "stone_earth_medium",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 150
+          }
+        ]
+      },
+      {
+        "level": 21,
+        "gold_cost": "200000",
+        "success_rate_bps": 2500,
+        "materials": [
+          {
+            "item_id": "rune_earth_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 170
+          }
+        ]
+      },
+      {
+        "level": 22,
+        "gold_cost": "220000",
+        "success_rate_bps": 2300,
+        "materials": [
+          {
+            "item_id": "rune_earth_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 190
+          }
+        ]
+      },
+      {
+        "level": 23,
+        "gold_cost": "240000",
+        "success_rate_bps": 2100,
+        "materials": [
+          {
+            "item_id": "rune_earth_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 210
+          }
+        ]
+      },
+      {
+        "level": 24,
+        "gold_cost": "260000",
+        "success_rate_bps": 1900,
+        "materials": [
+          {
+            "item_id": "rune_earth_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 230
+          }
+        ]
+      },
+      {
+        "level": 25,
+        "gold_cost": "280000",
+        "success_rate_bps": 1700,
+        "materials": [
+          {
+            "item_id": "rune_earth_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 250
+          }
+        ]
+      },
+      {
+        "level": 26,
+        "gold_cost": "300000",
+        "success_rate_bps": 1500,
+        "materials": [
+          {
+            "item_id": "rune_earth_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 270
+          }
+        ]
+      },
+      {
+        "level": 27,
+        "gold_cost": "320000",
+        "success_rate_bps": 1200,
+        "materials": [
+          {
+            "item_id": "rune_earth_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 290
+          }
+        ]
+      },
+      {
+        "level": 28,
+        "gold_cost": "340000",
+        "success_rate_bps": 900,
+        "materials": [
+          {
+            "item_id": "rune_earth_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 310
+          }
+        ]
+      },
+      {
+        "level": 29,
+        "gold_cost": "360000",
+        "success_rate_bps": 600,
+        "materials": [
+          {
+            "item_id": "rune_earth_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 330
+          }
+        ]
+      },
+      {
+        "level": 30,
+        "gold_cost": "380000",
+        "success_rate_bps": 300,
+        "materials": [
+          {
+            "item_id": "rune_earth_high",
+            "quantity": "200"
+          }
+        ],
+        "attributes": [
+          {
+            "code": "affinity_amplification_pct",
+            "value": 350
+          }
+        ]
+      }
+    ]
+  }
+]

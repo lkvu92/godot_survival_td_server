@@ -50,3 +50,17 @@ Tân thủ: 20 Hồi Xuân Đan, 10 Hộ Thuẫn Đan, 10 Thể Lực Đan, 5.00
 Tester: mỗi loại mảnh pháp bảo và item khác x1000; mỗi loại pháp bảo hoàn chỉnh (category=talisman) chỉ x1, theo catalog lúc tạo draft. Mỗi thư tối đa 32 loại. Giới hạn túi 2000 ô vẫn áp dụng; cần dọn túi nếu đã đầy. Các thư và lượt đổi được tạo nguyên tử; túi đầy không làm mất quà trong thư. Tăng `mail_claim_days` trước khi phát hành nếu cần thời gian test dài hơn.
 
 RPC và quy tắc chi tiết: [C234](contracts/C234_GIFT_CODES.md).
+
+
+## C?m local m?i (2026-11-12)
+
+DB m?i kh?ng c? giftcode d? file private c? ?? ???c k?ch ho?t tr?n DB l?ch s?. Kh?ng l?y tr?ng th?i/revision trong b?o c?o c? l?m tr?ng th?i DB m?i, kh?ng publish l?i file c? v?i revision=1 v?o b?n ghi ch?a t?n t?i. Generic seed kh?ng ch?a giftcode v? kh?ng t? k?ch ho?t chi?n d?ch.
+
+File `.tmp-giftcodes/new-cluster.private.json` ?? ???c chu?n b? t? private source c?, gi? m? tester v? rewards, ch? ch?a m? ch?a c? tr?n target, expected_revision=0, enabled=false. Kh?ng in/chia s? file. Chu?n b? cho m?t target kh?c b?ng:
+
+```powershell
+node tools/gift_codes.cjs prepare-import --file .tmp-giftcodes/campaigns.private.json --out .tmp-giftcodes/new-cluster.private.json --operator-config nakama/runtime.sv1.secret.yml --url http://127.0.0.1:7350
+node tools/gift_codes.cjs publish --file .tmp-giftcodes/new-cluster.private.json --operator-config nakama/runtime.sv1.secret.yml --url http://127.0.0.1:7350
+```
+
+Preparation refuses an existing output file and never writes to server. Review dates, server scope, rewards and enabled in the NEW private file before publication. Default import creates disabled definitions; activation requires an explicit edit/publication with the correct target revision. Existing target codes are skipped during preparation, never overwritten and never have counters reset. The old private source stays unchanged.

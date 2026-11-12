@@ -66,3 +66,7 @@ export function ssvErrorReason(error) {
     "UNEXPECTED_AD_UNIT", "INVALID_CUSTOM_DATA", "USER_MISMATCH", "MISSING_REWARD_METADATA"]);
   return known.has(error?.message) ? error.message : "VERIFICATION_OR_BRIDGE_UNAVAILABLE";
 }
+
+export function ssvErrorStatus(error) {
+  return ssvErrorReason(error) === "VERIFICATION_OR_BRIDGE_UNAVAILABLE" ? 503 : 400;
+}

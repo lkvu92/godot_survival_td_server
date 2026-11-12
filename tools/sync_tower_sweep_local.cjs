@@ -1,5 +1,6 @@
 // C167: explicitly local-only content/config sync and one named test grant.
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert'),{execFileSync}=require('child_process');
+require('./legacy_sync_guard.cjs').assertLegacySyncAllowed('sync_tower_sweep_local.cjs');
 const dbContainer='survival_td_local-postgres-1';
 const metadata=JSON.parse(execFileSync('docker',['inspect',dbContainer],{encoding:'utf8'}))[0];
 assert.equal(metadata.Config.Labels['com.docker.compose.project'],'survival_td_local');

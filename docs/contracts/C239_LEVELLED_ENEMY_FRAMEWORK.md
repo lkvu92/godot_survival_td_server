@@ -1,6 +1,6 @@
 # C239 Levelled enemies and shared skill atlas
 
-Version: 1.7.1 | Status: ACTIVE | Date: 2026-11-06
+Version: 1.7.2 | Status: ACTIVE | Date: 2026-11-12
 
 ## Explicit production campaign rollout (1.7.1)
 
@@ -8,7 +8,14 @@ The authorized rollout imports the target production catalog through C259 and en
 
 |Version|Date|Change|
 |---|---|---|
+|1.7.2|2026-11-12|Guarded local cluster wrapper for the existing target-derived 70-stage rollout, protected hashes, PostgreSQL rehearsal and Stage Designer admission.|
 |1.7.1|2026-11-06|Explicit target-derived C259 import and atomic 70-stage production rollout, protected by backup/CAS/readback and rollback.|
+
+## Local cluster rollout wrapper (1.7.2)
+
+`tools/initialize_campaign_v2_local.py` exposes the existing 1.7.1 target-derived rollout planner to the local develop DB over loopback. Default is a consistent read-only plan; --apply explicitly imports/publishes all 70 canonical stages atomically. Snapshot, plan and CAS rollback artifacts are retained under ignored nakama/backups/c239-local-v2. Refuse an already managed catalog; preserve existing account/profile/identity/seed-marker/registry hashes and target compatibility stages. No generic seed guard bypass, legacy installer or automatic switch to the designer scheduler. Source snapshot CAS and catalog revision guards remain required.
+
+Disposable-schema SQL acceptance covers full publication and rollback on late failure. Offline admission validates 70 Stage Designer documents and 210 difficulty plans. This is technical readiness, not live application, production cutover or balance acceptance.
 
 ## Scope and authority
 Version 2 is opt-in per stage.stage_rules.enemy_framework_version. Legacy stages retain their original spawn/stat generation. Damage resolution for every stage is shared under C240. Authoritative catalog is progression.enemy_framework, transported by the existing authenticated config bootstrap RPC (request {table:"all"}; response progression includes enemy_framework). Existing game_config progression seed path is reused. No new RPC, local gameplay fallback, profile mutation or production publication. Test-only fixtures may load explicit server data in the existing harness.

@@ -1,5 +1,6 @@
 /* Explicitly local-only Arc 3 rollout, field-scoped and guarded against concurrent edits. */
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{execFileSync}=require('node:child_process');
+require('./legacy_sync_guard.cjs').assertLegacySyncAllowed('install_c239_arc3_local.cjs');
 const root=path.resolve(__dirname,'..'),migration=require('./arc3_levelled_catalog.cjs').load(),catalog=require('./enemy_framework_catalog.cjs').buildFramework();
 const docker=(args,input)=>execFileSync('docker',args,{input,encoding:'utf8',maxBuffer:32*1024*1024,stdio:['pipe','pipe','pipe']}).trim(),pg='survival_td_local-postgres-1',nk='survival_td_local-nakama-1';
 for(const name of [pg,nk]){const c=JSON.parse(docker(['inspect',name]))[0];assert.equal(c.Config.Labels['com.docker.compose.project'],'survival_td_local');assert(c.State.Running);if(name===nk)assert.equal(c.NetworkSettings.Ports['7350/tcp'][0].HostIp,'127.0.0.1');}

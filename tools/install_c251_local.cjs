@@ -1,5 +1,6 @@
 // Explicitly local/test only; clone current release, never republish unrelated drafts.
 const fs=require('fs'),path=require('path'),assert=require('assert'),{execFileSync}=require('child_process');
+require('./legacy_sync_guard.cjs').assertLegacySyncAllowed('install_c251_local.cjs');
 const isolated=process.argv.includes('--isolated'),project=isolated?'c232-test':'survival_td_local',container=project+'-postgres-1';
 const run=(args,input)=>execFileSync('docker',args,{input,encoding:'utf8',maxBuffer:32*1024*1024,stdio:['pipe','pipe','pipe']}).trim();
 const meta=JSON.parse(run(['inspect',container]))[0];assert.equal(meta.Config.Labels['com.docker.compose.project'],project);assert(meta.State.Running);

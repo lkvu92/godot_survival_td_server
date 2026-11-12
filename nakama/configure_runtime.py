@@ -8,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 import re
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, quote
 
 ROOT = Path(__file__).resolve().parent
 
@@ -78,9 +78,13 @@ def make_config(env):
     if str(env.get("ACCOUNT_IDENTITY_ENABLED") or "").lower() == "true":
         runtime_env.append("ACCOUNT_IDENTITY_SECRET=" + required("ACCOUNT_IDENTITY_SECRET"))
     runtime_env.append("PLAY_PURCHASE_VERIFIER_URL=http://monetization-verifier:8080/google-play/verify")
-    return {
-        "database": {"address": [required("POSTGRES_USER") + ":" + required("POSTGRES_PASSWORD")
-                                  + "@postgres:5432/" + required("POSTGRES_DB")]},
+    db_host = str(env.get("POSTGRES_HOST") or "postgres").strip()
+    db_port = str(env.get("POSTGRES_PORT") or "5432").strip()
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+", db_host) or not db_port.isdigit() or not 1 <= int(db_port) <= 65535:
+        raise ConfigError("Invalid database host or port")
+    config = {
+        "database": {"address": [quote(required("POSTGRES_USER"), safe="") + ":" + quote(required("POSTGRES_PASSWORD"), safe="")
+                                  + "@" + db_host + ":" + db_port + "/" + quote(required("POSTGRES_DB"), safe="")]},
         "socket": {"server_key": required("NAKAMA_SERVER_KEY")},
         "console": {"username": required("NAKAMA_CONSOLE_USERNAME"),
                     "password": required("NAKAMA_CONSOLE_PASSWORD"),
@@ -90,6 +94,13 @@ def make_config(env):
                     "refresh_encryption_key": required("NAKAMA_SESSION_REFRESH_ENCRYPTION_KEY")},
         "runtime": {"http_key": required("NAKAMA_HTTP_KEY"), "env": runtime_env},
     }
+    if env.get("NODE_ID"):
+        node = str(env["NODE_ID"])
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,16}", node):
+            raise ConfigError("Invalid NODE_ID")
+        config["name"] = node
+        config["database"].update({"max_open_conns": 20, "max_idle_conns": 5})
+    return config
 
 
 def write_private(config, target):
@@ -127,16 +138,20 @@ def main(seed=False, compose_file="docker-compose.yml", env_file=None, output="r
             if env.get(name) != verifier.get(name):
                 raise ConfigError("Service configuration mismatch: " + name)
         token_path = ROOT / (Path(output).name + ".publish-token")
-        try:
-            descriptor = os.open(token_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-            with os.fdopen(descriptor, "w", encoding="utf-8") as token_file:
-                token_file.write(secrets.token_hex(32))
-        except FileExistsError:
-            pass
-        publish_token = token_path.read_text(encoding="utf-8").strip()
+        publish_token = str(env.get("CONFIG_PUBLISH_TOKEN") or "").strip()
+        if env.get("NODE_ID") and not publish_token:
+            raise ConfigError("Node deployment requires shared CONFIG_PUBLISH_TOKEN")
+        if not publish_token:
+            try:
+                descriptor = os.open(token_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                with os.fdopen(descriptor, "w", encoding="utf-8") as token_file:
+                    token_file.write(secrets.token_hex(32))
+            except FileExistsError:
+                pass
+            publish_token = token_path.read_text(encoding="utf-8").strip()
+            os.chmod(token_path, 0o600)
         if len(publish_token) != 64 or any(c not in "0123456789abcdef" for c in publish_token):
             raise ConfigError("Invalid private publish credential file")
-        os.chmod(token_path, 0o600)
         config = make_config(env)
         config["runtime"]["env"].append("CONFIG_PUBLISH_TOKEN=" + publish_token)
         write_private(config, ROOT / output)

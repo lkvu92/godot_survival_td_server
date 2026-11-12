@@ -15,6 +15,12 @@ spec.loader.exec_module(cli)
 
 
 class SeedCliTests(unittest.TestCase):
+    def setUp(self):
+        # These tests focus on planning/readback/publication after the safety handshake.
+        pending = patch.object(cli, "initialization_status", return_value="pending")
+        pending.start()
+        self.addCleanup(pending.stop)
+
     def test_client_budget_exceeds_server_write_deadline(self):
         config = (Path(__file__).resolve().parents[1] / "nakama/data/local.yml").read_text(encoding="utf-8")
         deadline = int(re.search(r"write_timeout_ms:\s*(\d+)", config).group(1)) / 1000
@@ -81,7 +87,7 @@ class SeedCliTests(unittest.TestCase):
         def respond(name, body):
             self.assertEqual(name, "seed_game_data")
             self.assertEqual(body["table"], "bundle")
-            return {"success": True, "atomic": True, "table": "bundle", "results": [
+            return {"success": True, "atomic": True, "table": "bundle", "skipped": False, "seed_state": "initialized", "results": [
                 {"success": True, "table": r["table"], "inserted": len(r["rows"]) if "rows" in r else 1}
                 for r in body["requests"]]}
         with patch.object(cli, "invoke_rpc", side_effect=respond) as rpc:
@@ -134,7 +140,7 @@ class SeedCliTests(unittest.TestCase):
                 for result in results:
                     if result["table"] == "enemies":
                         result.update(inserted=0, preserved_catalog=True, enemy_catalog_version="7")
-                return {"success": True, "atomic": True, "table": "bundle", "results": results}
+                return {"success": True, "atomic": True, "table": "bundle", "skipped": False, "seed_state": "initialized", "results": results}
             return {"status": "ok", "config_version": 107}
         with patch.dict(os.environ, {"NAKAMA_CONFIG_PUBLISH_TOKEN": "synthetic-operator-token"}, clear=True), patch.object(cli, "invoke_rpc", side_effect=respond):
             self.assertEqual(self.run_main(["--publish"]), 0)
@@ -144,7 +150,7 @@ class SeedCliTests(unittest.TestCase):
         def respond(name, body, bearer=None):
             results = [{"success": True, "table": request["table"], "inserted": 0 if request["table"] == "enemies" else len(request["rows"]) if "rows" in request else 1}
                        for request in body["requests"]]
-            return {"success": True, "atomic": True, "table": "bundle", "results": results}
+            return {"success": True, "atomic": True, "table": "bundle", "skipped": False, "seed_state": "initialized", "results": results}
         with patch.dict(os.environ, {"NAKAMA_CONFIG_PUBLISH_TOKEN": "synthetic-operator-token"}, clear=True), patch.object(cli, "invoke_rpc", side_effect=respond) as rpc:
             self.assertEqual(self.run_main(["--publish"]), 1)
         self.assertEqual(rpc.call_count, 1)
@@ -160,7 +166,7 @@ class SeedCliTests(unittest.TestCase):
         with patch.object(cli, "invoke_seed", side_effect=record):
             self.assertEqual(self.run_main([]), 0)
         settings = next(payload["rows"] for table, payload in calls if table == "remote_settings")
-        self.assertEqual({row["key"] for row in settings}, {"feature_unlocks", "realm_milestones", "campaign_wave_pressure"})
+        self.assertEqual({row["key"] for row in settings}, {"feature_unlocks", "realm_milestones", "campaign_wave_pressure", "privacy_consent"})
         for row in settings:
             self.assertEqual(row["module"], "system")
             self.assertEqual(json.loads(row["value"]), cli.read_json(row["key"] + ".json"))
@@ -168,19 +174,12 @@ class SeedCliTests(unittest.TestCase):
         self.assertFalse(next(payload for table, payload in calls if table == "store_catalog")["replace_all"])
         self.assertEqual(sum(len(payload["rows"]) for table, payload in calls if table == "stages"), len(cli.read_json("stages.json")))
 
-    def test_settings_draft_only_then_explicit_publish(self):
-        filename = Path(__file__).resolve().parents[1] / "nakama/remote_settings.production.example.json"
-        args = ["--settings-only", "--settings", str(filename)]
-        with patch.object(cli, "invoke_seed") as seed, patch.object(cli, "invoke_rpc") as rpc:
-            self.assertEqual(self.run_main(args), 0)
-            self.assertEqual(seed.call_args.args[0], "remote_settings")
-            rpc.assert_not_called()
-        with patch.dict(os.environ, {}, clear=True), patch.object(cli, "invoke_seed") as seed:
-            self.assertEqual(self.run_main(args + ["--publish"]), 1)
-            seed.assert_not_called()
-        with patch.dict(os.environ, {"NAKAMA_CONFIG_ADMIN_TOKEN": "admin-token"}), patch.object(cli, "invoke_seed"), patch.object(cli, "invoke_rpc", return_value={"status": "ok", "config_version": 2}) as rpc:
-            self.assertEqual(self.run_main(args + ["--publish"]), 0)
-            self.assertEqual(rpc.call_args.args[2], "admin-token")
+    def test_partial_and_replacement_flags_never_send_rpc(self):
+        for args in (["--settings-only"], ["--content-only"], ["--replace-all"]):
+            with self.subTest(args=args), patch.object(cli, "invoke_seed") as seed, patch.object(cli, "invoke_rpc") as rpc:
+                self.assertEqual(self.run_main(args), 1)
+                seed.assert_not_called()
+                rpc.assert_not_called()
 
     def test_url_configuration(self):
         with patch.dict(os.environ, {"NAKAMA_URL": "https://example.test", "NAKAMA_HTTP_KEY": "a&b"}, clear=True):
@@ -206,10 +205,10 @@ class SeedCliTests(unittest.TestCase):
     def test_admin_email_session_is_used_for_publish(self):
         def respond(name, body, bearer=None):
             if name == "seed_game_data":
-                return {"success": True, "atomic": True, "table": "bundle", "results": [{"success": True, "table": request["table"], "inserted": len(request["rows"])} for request in body["requests"]]}
+                return {"success": True, "atomic": True, "table": "bundle", "skipped": False, "seed_state": "initialized", "results": [{"success": True, "table": request["table"], "inserted": len(request["rows"]) if "rows" in request else 1} for request in body["requests"]]}
             return {"status": "ok", "config_version": 3}
         with patch.dict(os.environ, {}, clear=True), patch.object(cli.sys.stdin, "isatty", return_value=True), patch.object(cli.getpass, "getpass", return_value="private-password") as prompt, patch.object(cli, "admin_login", return_value="session-test") as login, patch.object(cli, "invoke_rpc", side_effect=respond) as rpc:
-            self.assertEqual(self.run_main(["--settings-only", "--settings", str(Path(__file__).resolve().parents[1] / "nakama/remote_settings.production.example.json"), "--publish", "--u", "admin@example.test"]), 0)
+            self.assertEqual(self.run_main(["--settings", str(Path(__file__).resolve().parents[1] / "nakama/remote_settings.production.example.json"), "--publish", "--u", "admin@example.test"]), 0)
             prompt.assert_called_once()
             login.assert_called_once_with("admin@example.test", "private-password")
             self.assertEqual(rpc.call_args.args[0], "publish_config_release")
@@ -224,8 +223,8 @@ class SeedCliTests(unittest.TestCase):
                 self.assertIsNone(bearer)
                 self.assertEqual(body["table"], "bundle")
                 settings = next(request["rows"] for request in body["requests"] if request["table"] == "remote_settings")
-                self.assertEqual({row["key"] for row in settings}, {"feature_unlocks", "realm_milestones", "campaign_wave_pressure"})
-                return {"success": True, "atomic": True, "table": "bundle", "results": [
+                self.assertEqual({row["key"] for row in settings}, {"feature_unlocks", "realm_milestones", "campaign_wave_pressure", "privacy_consent"})
+                return {"success": True, "atomic": True, "table": "bundle", "skipped": False, "seed_state": "initialized", "results": [
                     {"success": True, "table": request["table"], "inserted": len(request["rows"]) if "rows" in request else 1}
                     for request in body["requests"]]}
             self.assertEqual(name, "publish_config_release")
@@ -248,13 +247,22 @@ class SeedCliTests(unittest.TestCase):
         self.assertEqual(rpc.call_count, 1)
         self.assertEqual(rpc.call_args.args[0], "seed_game_data")
 
-    def test_content_only_seeds_complete_remote_supplements(self):
+    def test_complete_remote_supplements_are_in_initial_bundle(self):
         with patch.object(cli, "invoke_seed") as seed:
-            self.assertEqual(self.run_main(["--content-only"]), 0)
+            cli.seed_content_configs()
             self.assertEqual(seed.call_count, 1)
             table, payload = seed.call_args.args
             self.assertEqual(table, "content_configs")
             self.assertEqual({row["id"] for row in payload["rows"]}, {"trial_tower", "daily_checkin", "events", "stamina", "vip", "rewarded_ads", "enemy_skills", "boss_skills", "tribulation"})
+
+    def test_concurrent_initializer_skip_is_success_without_fake_readback(self):
+        skipped = {"success": True, "atomic": True, "table": "bundle", "skipped": True,
+                   "seed_state": "initialized", "inserted": 0, "results": []}
+        with patch.object(cli, "invoke_rpc", return_value=skipped):
+            self.assertEqual(self.run_main([]), 0)
+        for change in ({"seed_state": "pending"}, {"inserted": True}, {"inserted": 1}, {"results": [{}]}):
+            with patch.object(cli, "invoke_rpc", return_value={**skipped, **change}):
+                self.assertEqual(self.run_main([]), 1)
 
     def test_bearer_does_not_send_http_key(self):
         class Response:
@@ -267,6 +275,38 @@ class SeedCliTests(unittest.TestCase):
             self.assertNotIn("http_key", request.full_url)
             self.assertEqual(request.get_header("Authorization"), "Bearer admin-token")
             self.assertGreater(http.call_args.kwargs["timeout"], 0)
+
+
+class SeedHandshakeTests(unittest.TestCase):
+    def test_existing_db_skips_before_reading_any_seed_or_settings_file(self):
+        for state in ("initialized", "adopted_existing"):
+            response = {"success": True, "table": "status", "one_time": True, "seed_state": state}
+            with patch.object(cli, "invoke_rpc", return_value=response) as rpc, patch.object(cli, "read_json", side_effect=AssertionError("must not read files")), contextlib.redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(cli.main(["--settings", "missing-file.json"]), 0)
+                self.assertIn("0 seed rows written", output.getvalue())
+                rpc.assert_called_once_with("seed_game_data", {"table": "status"})
+
+    def test_old_runtime_or_unrecognized_status_cannot_receive_seed(self):
+        for response in ({"error": "Unknown table"}, {"success": True, "table": "status", "seed_state": "pending"},
+                         {"success": True, "table": "status", "one_time": True, "seed_state": "invalid"}):
+            with patch.object(cli, "invoke_rpc", return_value=response) as rpc, patch.object(cli, "read_json") as read, contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(cli.main([]), 1)
+                read.assert_not_called()
+                rpc.assert_called_once_with("seed_game_data", {"table": "status"})
+
+    def test_full_handshake_then_bundle(self):
+        calls = []
+        def respond(name, body):
+            calls.append(body["table"])
+            if body["table"] == "status":
+                return {"success": True, "table": "status", "one_time": True, "seed_state": "pending"}
+            roots = next(r["rows"] for r in body["requests"] if r["table"] == "spirit_roots")
+            self.assertEqual(len(roots), 5)
+            return {"success": True, "table": "bundle", "atomic": True, "skipped": False, "seed_state": "initialized", "results": [
+                {"success": True, "table": r["table"], "inserted": len(r["rows"]) if "rows" in r else 1} for r in body["requests"]]}
+        with patch.object(cli, "invoke_rpc", side_effect=respond), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(cli.main([]), 0)
+        self.assertEqual(calls, ["status", "bundle"])
 
 
 if __name__ == "__main__":

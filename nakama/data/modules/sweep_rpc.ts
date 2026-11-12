@@ -3,7 +3,7 @@ const SWEEP_TICKET = 'campaign_sweep_ticket';
 const TOWER_SWEEP_TICKET = 'tower_sweep_ticket';
 const TOWER_SWEEP_DEFAULTS:any={version:1,enabled:true,round_duration_ms:90000,max_rounds:100,stamina_cost:2,entry_cost:1,ticket_cost:1,boss_ticket_rates:{normal:0.05,epic:0.075,legend:0.1}};
 function towerSweepConfig(nk:nkruntime.Nakama):any {
-    const c=getRemoteConfigValue(nk,'system','tower_sweep',null);
+    const c=getRemoteConfigValue(nk,'system','tower_sweep');
     return towerSweepValidateConfig(c);
 }
 function towerSweepValidateConfig(c:any):any {
@@ -15,7 +15,7 @@ function towerRewardEntries(nk:nkruntime.Nakama,rewards:any[],profile:any,floor:
     if(!Array.isArray(rewards))throw Error('TOWER_REWARD_INVALID');
     return rewards.map(r=>{
         if(!r||['exp','gold','gems','item'].indexOf(r.kind)<0)throw Error('TOWER_REWARD_INVALID');
-        if(r.kind==='exp'&&(!Number.isInteger(profile.level)||profile.level<1||profile.level>PROGRESSION_MAX_LEVEL))throw Error('TOWER_PROFILE_LEVEL_INVALID');
+        if(r.kind==='exp'&&(!Number.isInteger(profile.level)||profile.level<1||profile.level>progressionMaxUserLevel(nk)))throw Error('TOWER_PROFILE_LEVEL_INVALID');
         const amount=r.kind==='exp'?Math.ceil(progressionNextUserExp(nk,Number(profile.level||1))*0.005*Number(profile.level||1)*floor/100/5000)*5000:Number(r.amount);
         if(!Number.isSafeInteger(amount)||amount<0||(r.kind==='item'&&!r.item_id))throw Error('TOWER_REWARD_INVALID');
         return Object.assign({},r,{amount,label:r.kind==='exp'?amount+' EXP':r.label});
@@ -37,7 +37,7 @@ function towerSweepPreview(nk:nkruntime.Nakama,s:any,req:any):any {
 const SWEEP_DEFAULTS: any = {version:1,enabled:true,round_duration_ms:90000,max_rounds:100,ticket_cost:1,stamina_cost:1,
     grades:[{grade:'S',above:0.9,multiplier:1},{grade:'A',above:0.8,multiplier:0.9},{grade:'B',above:0.7,multiplier:0.8},{grade:'C',above:0.6,multiplier:0.7},{grade:'D',above:-1,multiplier:0.6}],ticket_probabilities:[0.25,0.6,0.15]};
 function sweepConfig(nk:nkruntime.Nakama):any {
-    const c=getRemoteConfigValue(nk,'system','stage_sweep',null);
+    const c=getRemoteConfigValue(nk,'system','stage_sweep');
     return sweepValidateConfig(c);
 }
 function sweepValidateConfig(c:any):any {
@@ -134,7 +134,7 @@ function sweepStaminaTime(p:any,nowMs:number):number {
     return Math.min(nowMs,Number(session.next_due_at_ms),session.cancel_at_ms===undefined?nowMs:Number(session.cancel_at_ms));
 }
 function sweepRefreshStamina(nk:nkruntime.Nakama,p:any,now:number):void {
-    const sec=Math.max(Number(p.last_stamina_update||0),Math.floor(sweepStaminaTime(p,now)/1000)),interval=Number(getRemoteConfigValue(nk,'system','stamina_regen_interval_sec',300)),amount=Number(getRemoteConfigValue(nk,'system','stamina_regen_amount',1));
+    const sec=Math.max(Number(p.last_stamina_update||0),Math.floor(sweepStaminaTime(p,now)/1000)),interval=Number(getRemoteConfigValue(nk,'system','stamina_regen_interval_sec')),amount=Number(getRemoteConfigValue(nk,'system','stamina_regen_amount'));
     if(!Number.isFinite(interval)||interval<=0||!Number.isFinite(amount)||amount<0)throw new Error('STAMINA_CONFIG_INVALID');
     const last=Number(p.last_stamina_update||sec),current=staminaClamp(nk,p.stamina),ticks=Math.max(0,Math.floor((sec-last)/interval));
     const max=staminaMax(nk);if(current<max&&ticks>0){p.stamina=Math.min(max,current+ticks*amount);p.last_stamina_update=p.stamina>=max?sec:last+ticks*interval;}else if(current>=max||!p.last_stamina_update)p.last_stamina_update=sec;
@@ -254,8 +254,8 @@ function sweepProcess(nk:nkruntime.Nakama,userId:string,logger:nkruntime.Logger,
         const exp=Math.floor(baseExp*modifiers.exp);
         progressionApplyUser(nk,s.profile,exp);progressionReconcileLevelUnlocks(nk,s.profile);
         let level=Number(hero.level||1),xp=Number(hero.exp||0)+exp,next=progressionNextHeroExp(nk,level);
-        while(level<Math.min(PROGRESSION_MAX_LEVEL,s.profile.level)&&next>0&&xp>=next){xp-=next;level++;next=progressionNextHeroExp(nk,level);}
-        hero.level=level;hero.exp=level>=PROGRESSION_MAX_LEVEL?0:Math.min(xp,next);hero.next_level_exp=level>=PROGRESSION_MAX_LEVEL?0:next;hero.current_attribute=progressionHeroAttributes(nk,session.hero_id,level);
+        while(level<Math.min(progressionMaxHeroLevel(nk),s.profile.level)&&next>0&&xp>=next){xp-=next;level++;next=progressionNextHeroExp(nk,level);}
+        hero.level=level;hero.exp=level>=progressionMaxHeroLevel(nk)?0:Math.min(xp,next);hero.next_level_exp=level>=progressionMaxHeroLevel(nk)?0:next;hero.current_attribute=progressionHeroAttributes(nk,session.hero_id,level);
         session.completed_rounds++;session.reserved_tickets--;session.reserved_stamina-=staminaCost;session.state_version++;
         session.receipts.push({round_index:session.completed_rounds,receipt_id:session.session_id+':'+session.completed_rounds,completed_at_ms:atomicState?nowMs:session.next_due_at_ms,loot:rewards,exp});
         session.next_due_at_ms=session.started_at_ms+(session.completed_rounds+1)*session.config_snapshot.round_duration_ms;

@@ -1,4 +1,4 @@
-"""Seed CLI: preflight all inputs, then commit one atomic shared-catalog bundle."""
+"""Initialize an empty DB once. Existing DBs are preserved, never synchronized."""
 import argparse
 import base64
 import getpass
@@ -13,7 +13,7 @@ from pathlib import Path
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 DEFAULT_TIMEOUT = 180
-DEFAULT_TIMEOUT = 180
+INITIAL_SETTING_FILES = ("feature_unlocks", "realm_milestones", "campaign_wave_pressure", "privacy_consent")
 _pending_requests = None
 
 
@@ -95,6 +95,25 @@ def invoke_seed(table, payload):
     print(verify_seed_readback({"table": table, **payload}, result))
 
 
+def initialization_status():
+    result = invoke_rpc("seed_game_data", {"table": "status"})
+    if (not isinstance(result, dict) or result.get("success") is not True
+            or result.get("table") != "status" or result.get("one_time") is not True
+            or result.get("seed_state") not in ("pending", "initialized", "adopted_existing")):
+        raise SeedError("Runtime does not support one-time initialization; no seed submitted")
+    return result["seed_state"]
+
+
+def verify_seed_skip(result):
+    if (result.get("success") is not True or result.get("table") != "bundle"
+            or result.get("atomic") is not True or result.get("skipped") is not True
+            or result.get("seed_state") not in ("initialized", "adopted_existing")
+            or type(result.get("inserted")) is not int or result["inserted"] != 0
+            or result.get("results") != []):
+        raise SeedError("Invalid one-time seed skip response")
+    print(f"[SKIP] {result['seed_state']}: existing DB preserved; 0 seed rows written")
+
+
 def verify_seed_readback(request, result, atomic=False):
     table = request["table"]
     expected = len(request["rows"]) if "rows" in request else 1
@@ -158,10 +177,10 @@ def seed_content_configs():
 def main(argv=None):
     global _pending_requests
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--replace-all", action="store_true", help="Prune absent heroes and deactivate absent products; full catalogs only")
-    parser.add_argument("--settings", type=Path, help="Remote settings JSON array; updates draft only")
-    parser.add_argument("--content-only", action="store_true", help="Seed only the supplemental content configs")
-    parser.add_argument("--settings-only", action="store_true", help="Skip content seed; requires --settings")
+    parser.add_argument("--replace-all", action="store_true", help="Removed: existing DBs cannot be replaced by seed")
+    parser.add_argument("--settings", type=Path, help="Remote settings JSON array for initial empty-DB seed only")
+    parser.add_argument("--content-only", action="store_true", help="Removed: use admin/API or an explicit migration")
+    parser.add_argument("--settings-only", action="store_true", help="Removed: use admin/API or an explicit migration")
     parser.add_argument("--check-active", action="store_true", help="Check active release compatibility without seeding")
     parser.add_argument("--publish", action="store_true", help="Publish with VPS credential (or legacy admin session) after successful seed")
     parser.add_argument("--u", "--user", dest="admin_email", help="Admin email for publish; prompts for password")
@@ -169,10 +188,8 @@ def main(argv=None):
     parser.add_argument("--store-url", default="")
     args = parser.parse_args(argv)
     try:
-        if args.content_only and args.settings_only:
-            raise SeedError("Choose either --content-only or --settings-only")
-        if args.settings_only and not args.settings:
-            raise SeedError("--settings-only requires --settings")
+        if args.content_only or args.settings_only or args.replace_all:
+            raise SeedError("Partial/replacement seed is disabled; use admin/API or an explicit migration")
         operator_token = os.environ.get("NAKAMA_CONFIG_PUBLISH_TOKEN")
         if args.check_active:
             if not operator_token:
@@ -189,18 +206,20 @@ def main(argv=None):
             if not sys.stdin.isatty():
                 raise SeedError("Admin password prompt requires a terminal")
             admin = admin_login(args.admin_email, getpass.getpass("Admin password: "))
-        settings = None
-        if args.settings:
-            settings = json.loads(args.settings.read_text(encoding="utf-8-sig"))
-            if not isinstance(settings, list) or not settings:
-                raise SeedError("Settings must be a nonempty JSON array")
-        # No RPC is sent until every requested source file has loaded successfully.
-        _pending_requests = []
-        if args.content_only:
-            seed_content_configs()
-        if not args.settings_only and not args.content_only:
+        state = initialization_status()
+        if state != "pending":
+            print(f"[SKIP] {state}: existing DB preserved; no seed files read, 0 seed rows written")
+        else:
+            settings = None
+            if args.settings:
+                settings = json.loads(args.settings.read_text(encoding="utf-8-sig"))
+                if not isinstance(settings, list) or not settings:
+                    raise SeedError("Settings must be a nonempty JSON array")
+            # No write request is sent until every initial source has loaded successfully.
+            _pending_requests = []
             for table in ("heroes", "enemies", "items", "skills", "arcs", "cards", "effects", "talismans"):
                 seed_file(table, table + ".json", args.replace_all and table == "heroes")
+            seed_file("spirit_roots", "spirit_roots.json")
             seed_file("stages", "stages.json", batch_size=5)
             seed_file("stage_levels", "stage_levels.json", batch_size=30)
             invoke_seed("config", {"config_key": "progression", "config_value": read_json("progression.json")})
@@ -208,25 +227,28 @@ def main(argv=None):
             invoke_seed("remote_settings", {"rows": [
                 {"module": "system", "key": key, "value_type": "json",
                  "value": json.dumps(read_json(key + ".json"), ensure_ascii=False),
-                 "description": "Versioned server seed input", "is_active": True}
-                for key in ("feature_unlocks", "realm_milestones", "campaign_wave_pressure")
+                 "description": "Initial server seed input", "is_active": True}
+                for key in INITIAL_SETTING_FILES
             ]})
-        if settings is not None:
-            invoke_seed("remote_settings", {"rows": settings})
-        requests = _pending_requests
-        _pending_requests = None
-        if requests:
-            result = invoke_rpc("seed_game_data", {"table": "bundle", "requests": requests})
-            if result.get("success") is not True or result.get("atomic") is not True or result.get("table") != "bundle":
-                raise SeedError("Runtime does not confirm atomic seed bundle; no legacy partial-seed fallback")
-            results = result.get("results", [])
-            if len(results) != len(requests):
-                raise SeedError("Bundle readback result count mismatch")
-            messages = [verify_seed_readback(request, readback, atomic=True) for request, readback in zip(requests, results)]
-            for readback, message in zip(results, messages):
-                print(message)
-                if readback.get("preserved_levelled", 0):
-                    print(f"[INFO] Preserved {readback['preserved_levelled']} deployed v2 stages; legacy stage/wave inputs skipped")
+            if settings is not None:
+                invoke_seed("remote_settings", {"rows": settings})
+            requests = _pending_requests
+            _pending_requests = None
+            if requests:
+                result = invoke_rpc("seed_game_data", {"table": "bundle", "requests": requests})
+                if result.get("success") is not True or result.get("atomic") is not True or result.get("table") != "bundle":
+                    raise SeedError("Runtime does not confirm atomic seed bundle; no legacy partial-seed fallback")
+                if result.get("skipped") is True:
+                    verify_seed_skip(result)
+                else:
+                    if result.get("skipped") is not False or result.get("seed_state") != "initialized":
+                        raise SeedError("Runtime did not confirm one-time initialization")
+                    results = result.get("results", [])
+                    if len(results) != len(requests):
+                        raise SeedError("Bundle readback result count mismatch")
+                    for request, readback in zip(requests, results):
+                        print(verify_seed_readback(request, readback, atomic=True))
+                    print("[OK] Initial catalog committed atomically; initialization recorded.")
         if args.publish:
             if operator_token:
                 result = invoke_rpc("operator_config_release", {"publish_token": operator_token, "store_url": args.store_url})
@@ -236,7 +258,7 @@ def main(argv=None):
             if result.get("status") != "ok" or not isinstance(result.get("config_version"), int):
                 raise SeedError("Publication failed")
             print(f"[OK] Published config version {result['config_version']}")
-        print("Synchronization complete. Catalog bundle committed atomically; player/server/financial data untouched. "
+        print("Initialization check complete. DB is authoritative; player/server/financial data untouched. "
               + ("Publication verified." if args.publish else "Publication is separate."))
         return 0
     except (SeedError, OSError, ValueError, KeyError, TypeError) as error:

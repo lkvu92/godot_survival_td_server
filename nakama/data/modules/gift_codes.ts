@@ -130,8 +130,13 @@ function giftRedeem(ctx:nkruntime.Context,logger:nkruntime.Logger,base:nkruntime
             try{base.storageWrite(writes);}catch(_conflict){continue;}
             for(const id of mailIds)mailPush(nk,ctx.userId,id);
             return JSON.stringify({success:true,mail_ids:mailIds,replayed:false});
-        }catch(_e){logger.error('Gift code processing failed');return giftFailure('UNAVAILABLE');}
+        }catch(_e){
+            const errMsg = _e instanceof Error ? (_e.stack || _e.message) : String(_e);
+            logger.error('Gift code processing failed: ' + errMsg);
+            return giftFailure('UNAVAILABLE');
+        }
     }
+    logger.error('Gift code processing exhausted CAS retries');
     return giftFailure('UNAVAILABLE');
 }
 function linkedRpc_gift_code_redeem(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {
@@ -142,6 +147,24 @@ function giftCodeManagement(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkr
     try {
         if(!payload||payload.length>150000)throw new Error('INVALID_REQUEST');
         const req=serverRequest(payload);
+        if(req.action==='get') {
+            const code=giftCode(req.code);
+            const ref=giftRef('gift_codes',code,GIFT_OWNER);
+            const stored=nk.storageRead([ref])[0];
+            if(!stored)return JSON.stringify({success:false,code:'NOT_FOUND',message:'Gift code không tồn tại.'});
+            return JSON.stringify({success:true,definition:stored.value,server_time_ms:Date.now()});
+        }
+        if(req.action==='audit') {
+            const code=giftCode(req.code);
+            const limit=Number.isSafeInteger(req.limit)?Math.min(100,Math.max(1,req.limit)):50;
+            const cursor=typeof req.cursor==='string'?req.cursor:'';
+            const rows=nk.sqlQuery(
+                "SELECT key,value FROM storage WHERE collection='gift_code_audit' AND user_id=$1::UUID AND value->>'code'=$2 AND key>$3 ORDER BY key DESC LIMIT $4",
+                [GIFT_OWNER,code,cursor,limit+1]);
+            const more=rows.length>limit;if(more)rows.pop();
+            for(const row of rows)row.value=parseJsonb(row.value);
+            return JSON.stringify({success:true,entries:rows,next_cursor:more?rows[rows.length-1].key:''});
+        }
         if(req.action==='list'||req.action==='history') {
             const limit=Number.isSafeInteger(req.limit)?Math.min(100,Math.max(1,req.limit)):50;
             const cursor=typeof req.cursor==='string'?req.cursor:'';
@@ -153,7 +176,7 @@ function giftCodeManagement(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkr
                 [history?code:GIFT_OWNER,cursor,limit+1]);
             const more=rows.length>limit;if(more)rows.pop();
             for(const row of rows)row.value=parseJsonb(row.value);
-            return JSON.stringify({success:true,entries:rows,next_cursor:more?(history?rows[rows.length-1].user_id:rows[rows.length-1].key):''});
+            return JSON.stringify({success:true,entries:rows,next_cursor:more?(history?rows[rows.length-1].user_id:rows[rows.length-1].key):'',server_time_ms:Date.now()});
         }
         if(req.action!=='upsert'||typeof req.reason!=='string'||!req.reason.trim()||req.reason.length>500)throw new Error('REASON_REQUIRED');
         const definition=giftDefinition(nk,req.definition),ref=giftRef('gift_codes',definition.code,GIFT_OWNER),old=nk.storageRead([ref])[0];
@@ -165,7 +188,11 @@ function giftCodeManagement(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkr
         try{nk.storageWrite([giftWrite(ref,value,old?old.version:'*'),giftWrite(giftRef('gift_code_audit',nk.uuidv4(),GIFT_OWNER),audit,'*')]);}
         catch(_e){return JSON.stringify({success:false,code:'REVISION_CONFLICT'});}
         return JSON.stringify({success:true,definition:value});
-    }catch(error){logger.warn('Gift code admin rejected: '+String(error));return JSON.stringify({success:false,code:'INVALID_DEFINITION',message:String(error)});}
+    }catch(error){
+        const errStr = error instanceof Error ? error.message : String(error);
+        logger.warn('Gift code admin rejected: '+errStr);
+        return JSON.stringify({success:false,code:'INVALID_DEFINITION',message:errStr});
+    }
 }
 const rpcGiftCodeAdmin:nkruntime.RpcFunction=(ctx,logger,nk,payload)=>{
     const denied=requireServerAdmin(ctx);if(denied)return denied;

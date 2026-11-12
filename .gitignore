@@ -47,3 +47,13 @@ nakama/iap.local.secret.yml
 nakama/iap.local.secret.yml.*
 
 nakama/*.publish-token
+nakama/.env.node
+nakama/runtime.node.secret.yml
+nakama/runtime.migration.secret.yml
+nakama/.node-state/
+.venv-node/
+
+# Private local multi-node credentials and runtime configuration
+nakama/.env.sv*.develop
+nakama/runtime.sv*.secret.yml
+nakama/.node-state-*/

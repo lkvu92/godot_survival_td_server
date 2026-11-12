@@ -1,5 +1,6 @@
 /* C239 local arc level requirements only; atomic, guarded and reversible. */
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{execFileSync}=require('node:child_process');
+require('./legacy_sync_guard.cjs').assertLegacySyncAllowed('install_c239_arc_requirements_local.cjs');
 const pg='survival_td_local-postgres-1',nk='survival_td_local-nakama-1',docker=(args,input)=>execFileSync('docker',args,{input,encoding:'utf8',maxBuffer:32*1024*1024}).trim();
 for(const name of [pg,nk]){const c=JSON.parse(docker(['inspect',name]))[0];assert.equal(c.Config.Labels['com.docker.compose.project'],'survival_td_local');assert(c.State.Running);if(name===nk)assert.equal(c.NetworkSettings.Ports['7350/tcp'][0].HostIp,'127.0.0.1');}
 const container=JSON.parse(docker(['inspect',pg]))[0],env=Object.fromEntries(container.Config.Env.map(x=>{let i=x.indexOf('=');return[x.slice(0,i),x.slice(i+1)];}));

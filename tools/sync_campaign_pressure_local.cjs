@@ -1,6 +1,7 @@
 // C218: local-only wave/settings update. Never writes profiles or logs credentials.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
+require('./legacy_sync_guard.cjs').assertLegacySyncAllowed('sync_campaign_pressure_local.cjs');
 const docker=(args,input)=>execFileSync('docker',args,{input,encoding:'utf8',stdio:['pipe','pipe','pipe'],maxBuffer:32*1024*1024}).trim();
 const environment=m=>Object.fromEntries(m.Config.Env.map(s=>{const i=s.indexOf('=');return[s.slice(0,i),s.slice(i+1)];}));
 const quote=s=>"'"+String(s).replace(/'/g,"''")+"'";

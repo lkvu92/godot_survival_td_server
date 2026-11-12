@@ -1,6 +1,7 @@
 // C172: update only the four skills of the named local development enemy.
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const {execFileSync} = require('child_process');
+require('./legacy_sync_guard.cjs').assertLegacySyncAllowed('sync_wraith_skills_local.cjs');
 const docker = args => execFileSync('docker', args, {encoding:'utf8', stdio:['pipe','pipe','pipe']}).trim();
 const environment = meta => Object.fromEntries(meta.Config.Env.map(entry => {
   const i = entry.indexOf('='); return [entry.slice(0,i), entry.slice(i+1)];

@@ -1,3 +1,4 @@
+// Internal compiler/fixture regression. Public one-time RPC is tested in test_seed_once.cjs.
 // Integration tests use only the explicitly configured disposable database.
 const fs = require('fs');
 const path = require('path');
@@ -14,10 +15,10 @@ function sql(query) {
   return result.stdout.trim();
 }
 const sandbox = vm.createContext({console});
-for (const file of ['feature_unlocks','sweep_rpc','config_tables','monetization_tables','seed','event_service_rpc','config_rpc','monetization_rpc','weekly_leaderboard']) {
+for (const file of ['server_admin','feature_unlocks','sweep_rpc','config_tables','monetization_tables','seed','event_service_rpc','config_rpc','monetization_rpc','weekly_leaderboard','spirit_root_rpc','main']) {
   vm.runInContext(fs.readFileSync(path.join(root,'nakama/data/modules/build',file+'.js'),'utf8'), sandbox);
 }
-const api = vm.runInContext('({seedGameData,createGameConfigTables,createMonetizationTables,seedBindSql,processEnemy,processHero,processArc,processCard,processTalisman,processSkill,processStage,processEffect,publishConfigRelease,getGameConfig})',sandbox);
+const api = vm.runInContext('({seedCompileRequest,seedBootstrapDefaults,createGameConfigTables,createSpiritRootTables,createMonetizationTables,seedBindSql,processEnemy,processHero,processArc,processCard,processTalisman,processSkill,processStage,processEffect,publishConfigRelease,getGameConfig})',sandbox);
 let mutations = 0;
 const nk = {
  sqlExec(query, params) { mutations++; return sql(params.length ? api.seedBindSql(query, params) : query); },
@@ -27,13 +28,16 @@ let lastError = '';
 const logger = {info(){},warn(){},error(...args){lastError=args.join(' ');}};
 const ctx = {env:{CONFIG_ADMIN_USER_ID:'admin'}};
 const read = name => JSON.parse(fs.readFileSync(path.join(root,'data',name+'.json'),'utf8'));
-const seed = (table,rows,extra={}) => JSON.parse(api.seedGameData(ctx,logger,nk,JSON.stringify({table,rows,...extra})));
+const seed = (table,rows,extra={}) => JSON.parse(api.seedCompileRequest(ctx,logger,nk,JSON.stringify({table,rows,...extra})));
 const good = (table,rows,extra={}) => {const result=seed(table,rows,extra); assert.equal(result.success,true,JSON.stringify(result)+' '+lastError); return result;};
 sql('CREATE SCHEMA '+testSchema);
 api.createGameConfigTables(nk,logger);
 api.createMonetizationTables(nk,logger);
+api.createSpiritRootTables(nk);
+api.seedBootstrapDefaults(nk); // Explicit fixture setup, never runtime startup.
 api.createGameConfigTables(nk,logger); // Additive migration is idempotent.
 for (const table of ['heroes','enemies','items','skills','arcs','stages','stage_levels','cards','effects','talismans']) {console.log('Seeding',table); good(table,read(table));}
+good('spirit_roots',read('spirit_roots')); // Complete authoritative fixture for get_game_config.
 // C148: migrate a pre-feature table, then persist and update the ordinary attack object.
 sql('ALTER TABLE game_enemies DROP COLUMN attack_skill');
 api.createGameConfigTables(nk,logger);
@@ -60,9 +64,9 @@ for (const [table,process] of [['heroes','processHero'],['arcs','processArc'],['
   }
 }
 const before=mutations;
-for (const payload of ['{','null',JSON.stringify({table:'heroes',rows:{}}),JSON.stringify({table:'heroes',rows:[{}]}),JSON.stringify({table:'cards',rows:[{id:'bad',display_name:'Bad',selection_weight:'oops'}]})]) assert.ok(JSON.parse(api.seedGameData(ctx,logger,nk,payload)).error);
+for (const payload of ['{','null',JSON.stringify({table:'heroes',rows:{}}),JSON.stringify({table:'heroes',rows:[{}]}),JSON.stringify({table:'cards',rows:[{id:'bad',display_name:'Bad',selection_weight:'oops'}]})]) assert.ok(JSON.parse(api.seedCompileRequest(ctx,logger,nk,payload)).error);
 assert.equal(mutations,before);
-assert.equal(JSON.parse(api.seedGameData({userId:'player',env:{}},logger,nk,'{}')).code,403);
+assert.equal(JSON.parse(api.seedCompileRequest({userId:'player',env:{}},logger,nk,'{}')).code,403);
 good('heroes',[{...read('heroes')[0],visual_scale:0,basic_attack_range:0}]);
 assert.equal(Number(nk.sqlQuery('SELECT visual_scale FROM game_heroes WHERE id=$1',[read('heroes')[0].id])[0].visual_scale),0);
 assert.equal(nk.sqlQuery('SELECT COUNT(*)::int AS n FROM game_heroes',[])[0].n,read('heroes').length);
@@ -106,12 +110,12 @@ good('store_catalog',[selected],{replace_all:true});
 assert.equal(nk.sqlQuery('SELECT COUNT(*)::int AS n FROM game_store_products WHERE active=TRUE',[])[0].n,1);
 assert.ok(seed('store_catalog',[selected, {...selected,id:'other-pack'}]).error);
 for (const [id,file] of [['daily_checkin','daily_checkin'],['events','events'],['stamina','stamina_config'],['vip','vip_config'],['rewarded_ads','rewarded_ads'],['enemy_skills','enemy_skills'],['boss_skills','boss_skills'],['tribulation','tribulation_config']]) good('content_configs',[{id,payload:read(file)}]);
-assert.equal(JSON.parse(api.seedGameData(ctx,logger,nk,JSON.stringify({table:'config',config_key:'progression',config_value:read('progression')}))).success,true);
+assert.equal(JSON.parse(api.seedCompileRequest(ctx,logger,nk,JSON.stringify({table:'config',config_key:'progression',config_value:read('progression')}))).success,true);
 assert.equal(JSON.parse(api.publishConfigRelease(ctx,logger,nk,'{}')).code,403);
 good('remote_settings',['tower_sweep','stage_sweep'].map(key=>({module:'system',key,value_type:'json',value:vm.runInContext('JSON.stringify('+ (key==='tower_sweep'?'TOWER_SWEEP_DEFAULTS':'SWEEP_DEFAULTS') +')',sandbox)})));
 good('remote_settings',[{module:'system',key:'payment_enabled',value_type:'bool',value:'true'}]);
 const published=JSON.parse(api.publishConfigRelease({...ctx,userId:'admin'},logger,nk,'{}'));
-assert.equal(published.status,'ok');
+assert.equal(published.status,'ok',JSON.stringify(published));
 assert.equal(published.config_version,versions+1);
 assert.equal(nk.sqlQuery("SELECT snapshot->'system'->>'payment_enabled' AS value FROM remote_config_releases ORDER BY config_version DESC LIMIT 1",[])[0].value,'true');
 const content=JSON.parse(api.getGameConfig({...ctx,userId:'admin'},logger,nk,JSON.stringify({table:'all'})));

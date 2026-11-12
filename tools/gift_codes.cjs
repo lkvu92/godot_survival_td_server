@@ -14,6 +14,22 @@ function drafts(options={}) {
         make('KHAIMOSERVER','Quà khai mở server',[{type:'random_item',pool:['earth','fire','metal','water','wood'].map(e=>'rune_'+e+'_high'),amount:20},item('talisman_enhance_charm',1),item('element_enlightenment_charm',1),item('talisman_fragment_1',15),item('campaign_sweep_ticket',20),item('revive_talisman',1)]),
         make('TEST_'+crypto.randomBytes(24).toString('hex').toUpperCase(),'Quà tester',JSON.parse(fs.readFileSync(path.join(root,'data/items.json'),'utf8').replace(/^\uFEFF/,'')).map(r=>item(r.id,r.category==='talisman'?1:1000)))];
 }
+function missingDrafts(entries,existing,now=Date.now()) {
+    if(!Array.isArray(entries)||!entries.length||!Array.isArray(existing))throw Error('Expected private upsert array and existing rows');
+    const present=new Set(existing.map(row=>row.key));
+    const seen=new Set(),result=[];
+    for(const entry of entries){
+        const definition=entry?.definition,code=typeof definition?.code==='string'?definition.code.trim().toUpperCase():'';
+        if(!/^[A-Z0-9_-]{3,64}$/.test(code)||seen.has(code))throw Error('Invalid or duplicate private code definition');
+        seen.add(code);
+        if(present.has(code))continue;
+        if(!Number.isSafeInteger(definition.expires_at_ms)||definition.expires_at_ms<=now)throw Error('Expired private definition; review source dates before importing');
+        const copy=structuredClone(definition);copy.code=code;copy.enabled=false;
+        delete copy.used_count;delete copy.revision;
+        result.push({action:'upsert',expected_revision:0,reason:'Import missing campaign into new DB; disabled for review',definition:copy});
+    }
+    return result;
+}
 async function main(args) {
     const command=args[0];
     if(command==='draft') {
@@ -46,6 +62,20 @@ async function main(args) {
         if(!response.ok||result.success!==true)throw Error('Gift admin failed: '+String(result.code||response.status)+' '+String(result.message||''));
         return result;
     };
+    if(command==='prepare-import') {
+        const file=flag(args,'file'),output=flag(args,'out');
+        if(!file||!output)throw Error('prepare-import requires --file PRIVATE_SOURCE --out NEW_PRIVATE_FILE');
+        const targetFile=path.resolve(output);
+        if(fs.existsSync(targetFile))throw Error('Output exists; preserve the prepared draft or choose another --out');
+        const entries=JSON.parse(fs.readFileSync(file,'utf8').replace(/^\uFEFF/,''));
+        const existing=[];let cursor='';
+        do {const result=await rpc({action:'list',cursor,limit:100});existing.push(...result.entries);cursor=result.next_cursor||'';}while(cursor);
+        const prepared=missingDrafts(entries,existing);
+        if(!prepared.length){console.log('No missing codes; existing definitions and counters preserved.');return;}
+        fs.mkdirSync(path.dirname(targetFile),{recursive:true});
+        fs.writeFileSync(targetFile,JSON.stringify(prepared,null,2)+'\n',{mode:0o600,flag:'wx'});
+        console.log('Prepared '+prepared.length+' missing private definitions in '+targetFile+'. All disabled; no server changes and no code values printed.');return;
+    }
     if(command==='publish') {
         const file=flag(args,'file');if(!file)throw Error('publish requires --file');
         const entries=JSON.parse(fs.readFileSync(file,'utf8').replace(/^\uFEFF/,''));
@@ -57,7 +87,7 @@ async function main(args) {
         const result=await rpc({action:command,code:flag(args,'code'),cursor:flag(args,'cursor',''),limit:50});
         console.log(JSON.stringify(result,null,2));return;
     }
-    throw Error('Usage: node tools/gift_codes.cjs draft [--start ISO --end ISO --servers s001] | publish --file PRIVATE_JSON | list | history --code CODE [--url URL]');
+    throw Error('Usage: node tools/gift_codes.cjs draft | prepare-import --file PRIVATE_SOURCE --out NEW_PRIVATE_FILE | publish --file PRIVATE_JSON | list | history --code CODE [--url URL --operator-config PRIVATE_RUNTIME_CONFIG]');
 }
-module.exports={drafts,date};
+module.exports={drafts,date,missingDrafts};
 if(require.main===module)main(process.argv.slice(2)).catch(error=>{console.error(error.message);process.exitCode=1;});

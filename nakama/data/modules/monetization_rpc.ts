@@ -36,7 +36,7 @@ function googlePlayFinancialSync(ctx:nkruntime.Context,_logger:nkruntime.Logger,
     let req:any;
     try{req=JSON.parse(payload||'{}');}catch(_e){return JSON.stringify({success:false,reason:'INVALID_REQUEST'});}
     if(ctx.userId||!ctx.env||!ctx.env.MONETIZATION_VERIFIER_SECRET||req.verifier_secret!==ctx.env.MONETIZATION_VERIFIER_SECRET)return JSON.stringify({success:false,reason:'FORBIDDEN'});
-    let p:any;try{p=financialPolicy(getRemoteConfigValue(nk,'system','payment_financials',null));}catch(_e){return JSON.stringify({success:false,reason:'POLICY_UNAVAILABLE'});}
+    let p:any;try{p=financialPolicy(getRemoteConfigValue(nk,'system','payment_financials'));}catch(_e){return JSON.stringify({success:false,reason:'POLICY_UNAVAILABLE'});}
     if(!p.enabled)return JSON.stringify(req.action==='batch'?{success:true,policy:p,orders:[]}:{success:false,reason:'SYNC_DISABLED'});
     if(req.action==='batch'){
         const orders=nk.sqlQuery(`SELECT o.id AS purchase_order_id,o.transaction_id AS google_order_id,COALESCE(NULLIF(o.store_product_id,''),o.product_id) AS store_product_id
@@ -99,7 +99,7 @@ function validRewardedAdsConfig(config: any): boolean {
 }
 
 function rewardedAdsConfig(nk: nkruntime.Nakama): any {
-    const config = getRemoteConfigValue(nk, "system", "rewarded_ads", null);
+    const config = getRemoteConfigValue(nk, "system", "rewarded_ads");
     return validRewardedAdsConfig(config) ? config : {};
 }
 
@@ -682,7 +682,7 @@ function applyPurchaseStorageRewards(
             heroRewards.forEach(line => {
                 const hero = heroes.find((value: any) => value && String(value.hero_id || "") === line.reward_id);
                 if (hero) hero.owned = true;
-                else heroes.push({ hero_id: line.reward_id, level: 1, exp: 0, next_level_exp: 1000, owned: true, current_attribute: {} });
+                else heroes.push({ hero_id: line.reward_id, level: 1, exp: 0, next_level_exp:progressionNextHeroExp(nk,1), owned: true, current_attribute: {} });
             });
             heroValue.heroes = heroes;
             heroGrants.push(grantId);
@@ -1303,7 +1303,7 @@ function grantPreparedReward(nk: nkruntime.Nakama, userId: string, adSessionId: 
         : [];
     if (rewardIds.indexOf(adSessionId) < 0) {
         if (String(reward.reward_type) === "stamina") {
-            const configuredAmount = Math.max(0, Math.floor(Number(getRemoteConfigValue(nk, "system", "stamina_ad_reward", reward.reward_amount || 0))));
+            const configuredAmount = Math.max(0, Math.floor(Number(getRemoteConfigValue(nk, "system", "stamina_ad_reward"))));
             profile.stamina = staminaClamp(nk, Number(profile.stamina || 0) + configuredAmount);
         } else {
             const resources = profile.resources || {};

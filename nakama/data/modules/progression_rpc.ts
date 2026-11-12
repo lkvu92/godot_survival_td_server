@@ -93,7 +93,7 @@ function startTrialTower(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: n
     const catalog=readCombatPowerCatalog(nk),hero=catalog.heroes.find((v:any)=>v.id===req.hero_id),
         state=cpArray(h.value.heroes).find((v:any)=>v.hero_id===req.hero_id);
     if(!hero||!state||state.owned!==true)return fail('HERO_NOT_OWNED','Bạn chưa sở hữu nhân vật này.');
-    const level=Math.max(1,Math.min(PROGRESSION_MAX_LEVEL,Number(state.level)||1));
+    const level=Math.max(1,Math.min(progressionMaxHeroLevel(nk),Number(state.level)||1));
     const storedAttributes=cpObject(state.current_attribute);
     const demonAttributes=Object.assign({},Object.keys(storedAttributes).length?storedAttributes:progressionHeroAttributes(nk,req.hero_id,level));
     const heroElementProfile={affinities:Object.assign({},cpObject(profile.element_affinities)),levels:Object.assign({},cpObject(profile.elements))};
@@ -234,8 +234,8 @@ function finishTrialTower(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkru
         }
         progressionApplyUser(nk,profile,exp);progressionReconcileLevelUnlocks(nk,profile);
         let level=Number(hero.level||1),xp=Number(hero.exp||0)+exp,next=progressionNextHeroExp(nk,level);
-        while(level<Math.min(PROGRESSION_MAX_LEVEL,profile.level)&&next>0&&xp>=next){xp-=next;level++;next=progressionNextHeroExp(nk,level);}
-        hero.level=level;hero.exp=level>=PROGRESSION_MAX_LEVEL?0:Math.min(xp,next);hero.next_level_exp=level>=PROGRESSION_MAX_LEVEL?0:next;hero.current_attribute=progressionHeroAttributes(nk,run.hero_id,level);
+        while(level<Math.min(progressionMaxHeroLevel(nk),profile.level)&&next>0&&xp>=next){xp-=next;level++;next=progressionNextHeroExp(nk,level);}
+        hero.level=level;hero.exp=level>=progressionMaxHeroLevel(nk)?0:Math.min(xp,next);hero.next_level_exp=level>=progressionMaxHeroLevel(nk)?0:next;hero.current_attribute=progressionHeroAttributes(nk,run.hero_id,level);
         run.tower_rewards=rewards;
         rewardState.inventory=inventory;rewardState.heroes=heroes.heroes;
         rewardWrites.push({collection:'player_inventory',key:'items',userId:ctx.userId,value:inventory,version:inv.version,permissionRead:1,permissionWrite:0},{collection:'player_heroes',key:'states',userId:ctx.userId,value:heroes,version:heroRow.version,permissionRead:1,permissionWrite:0});
@@ -251,12 +251,6 @@ function finishTrialTower(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkru
 }
 
 const PROGRESSION_VERSION = 2;
-const PROGRESSION_MAX_LEVEL = 70;
-const PROGRESSION_HERO_BASE_EXP = 1000;
-const PROGRESSION_USER_BASE_EXP = 5000;
-const PROGRESSION_POWER_C = 750;
-const PROGRESSION_POWER_P = 3.2;
-const PROGRESSION_USER_RATIO = 5;
 
 const CULTIVATION_MAX_ATTEMPTS = 3;
 const CULTIVATION_ELEMENTS = ["metal", "wood", "water", "fire", "earth"];
@@ -334,7 +328,7 @@ function cultivationApplyReroll(profile: any, rolled: any, config: any): void {
     profile.main_element = rolled.main_element;
     cultivationRebuildSources(profile);
 }
-function isBreakthroughMilestone(level: number): boolean { return level < PROGRESSION_MAX_LEVEL && level % 10 === 9; }
+function isBreakthroughMilestone(nk:nkruntime.Nakama, level: number): boolean { return level < progressionMaxUserLevel(nk) && level % 10 === 9; }
 
 function cultivationSplit(mainElement: string, mainPct: number): any {
     const result: any = {}; result[mainElement] = mainPct;
@@ -457,9 +451,9 @@ function cultivationRollWaves(profile: any): number {
 }
 
 function cultivationEnsurePreview(nk: nkruntime.Nakama, profile: any): boolean {
-    const level = Math.max(1, Math.min(PROGRESSION_MAX_LEVEL, Number(profile.level || 1)));
+    const level = Math.max(1, Math.min(progressionMaxUserLevel(nk), Number(profile.level || 1)));
     const threshold = progressionNextUserExp(nk, level);
-    if (!isBreakthroughMilestone(level) || threshold <= 0 || Number(profile.exp || 0) < threshold) return false;
+    if (!isBreakthroughMilestone(nk, level) || threshold <= 0 || Number(profile.exp || 0) < threshold) return false;
     let state = profile.breakthrough || cultivationDefaultBreakthrough();
     let changed = false;
     if (Number(state.milestone_level || 0) !== level) {
@@ -505,36 +499,42 @@ function progressionObject(value: any): any {
     return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
 }
 
-function progressionCumulativeUserExp(level: number): number {
-    if (level <= 0) return 0;
-    if (level === 1) return PROGRESSION_USER_BASE_EXP;
-    return PROGRESSION_USER_BASE_EXP + Math.floor(PROGRESSION_POWER_C * Math.pow(level, PROGRESSION_POWER_P) - PROGRESSION_POWER_C);
+interface PersistentLeveling {
+    max_user_level: number; max_hero_level: number;
+    user_exp_required: number[]; hero_exp_required: number[];
 }
-
-function progressionNextHeroExp(nk: nkruntime.Nakama, level: number): number {
-    if (level >= PROGRESSION_MAX_LEVEL) return 0;
-    // Remote config is a cumulative EXP table: [level 0 total, level 1 total,
-    // ...]. Convert it to the amount required for the current level. Keeping
-    // the power curve as a fallback makes old/invalid releases safe.
-    const configured: any = getRemoteConfigValue(nk, "game_play", "exp_to_level", []);
-    if (Array.isArray(configured) && configured.length > level) {
-        const currentTotal = Number(configured[level - 1]);
-        const nextTotal = Number(configured[level]);
-        if (Number.isFinite(currentTotal) && Number.isFinite(nextTotal) && nextTotal > currentTotal) {
-            return Math.max(1, Math.floor(nextTotal - currentTotal));
-        }
+const PERSISTENT_LEVELING_SQL = "SELECT value FROM game_config WHERE key='progression'";
+function persistentLevelingValue(value: unknown): PersistentLeveling {
+    if(!value || typeof value!=='object' || Array.isArray(value))throw Error('CONFIG_INVALID: persistent_leveling');
+    const rules=value as PersistentLeveling;
+    for(const kind of ['user','hero']) {
+        const cap=(rules as any)['max_'+kind+'_level'], entries=(rules as any)[kind+'_exp_required'];
+        if(!Number.isSafeInteger(cap)||cap<1||cap>1000||!Array.isArray(entries)||entries.length!==cap)
+            throw Error('CONFIG_INVALID: persistent_leveling.'+kind);
+        for(let i=0;i<cap;i++)if(!Number.isSafeInteger(entries[i])||(i===cap-1?entries[i]!==0:entries[i]<=0))
+            throw Error('CONFIG_INVALID: persistent_leveling.'+kind+'_exp_required');
     }
-    const userReq = progressionNextUserExp(nk, level);
-    return Math.max(1, Math.floor(userReq / PROGRESSION_USER_RATIO));
+    if(rules.max_hero_level>rules.max_user_level)throw Error('CONFIG_INVALID: hero cap exceeds user cap');
+    return rules;
 }
-
-function progressionNextUserExp(nk: nkruntime.Nakama, level: number): number {
-    if (level >= PROGRESSION_MAX_LEVEL) return 0;
-    if (level === 1) return PROGRESSION_USER_BASE_EXP;
-    const current = progressionCumulativeUserExp(level);
-    const prev = progressionCumulativeUserExp(level - 1);
-    return Math.max(1, current - prev);
+function readPersistentLeveling(nk:nkruntime.Nakama):PersistentLeveling {
+    const row=nk.sqlQuery(PERSISTENT_LEVELING_SQL,[])[0];
+    if(!row)throw Error('CONFIG_UNAVAILABLE: progression');
+    return persistentLevelingValue(parseJsonb(row.value).persistent_leveling);
 }
+function persistentLeveling(nk:nkruntime.Nakama):PersistentLeveling {
+    const reader=(nk as any).__readPersistentLeveling;
+    return typeof reader==='function'?reader():readPersistentLeveling(nk);
+}
+function progressionMaxUserLevel(nk:nkruntime.Nakama):number{return persistentLeveling(nk).max_user_level;}
+function progressionMaxHeroLevel(nk:nkruntime.Nakama):number{return persistentLeveling(nk).max_hero_level;}
+function progressionRequiredExp(nk:nkruntime.Nakama,level:number,kind:'user'|'hero'):number {
+    const rules=persistentLeveling(nk), cap=kind==='user'?rules.max_user_level:rules.max_hero_level;
+    if(!Number.isSafeInteger(level)||level<1||level>cap)throw Error('STATE_INVALID: '+kind+' level');
+    return (kind==='user'?rules.user_exp_required:rules.hero_exp_required)[level-1];
+}
+function progressionNextHeroExp(nk:nkruntime.Nakama,level:number):number{return progressionRequiredExp(nk,level,'hero');}
+function progressionNextUserExp(nk:nkruntime.Nakama,level:number):number{return progressionRequiredExp(nk,level,'user');}
 
 // Timed reward cards are profile-owned and evaluated only by the server at
 // settlement. Expired entries are inert; inventory use replaces or extends
@@ -550,18 +550,18 @@ function progressionGameplayBoostMultiplier(profile: any, resource: string, now:
 
 function progressionApplyUser(nk: nkruntime.Nakama, profile: any, awarded: number): any {
     cultivationEnsureSources(profile);
-    let level = Math.max(1, Math.min(PROGRESSION_MAX_LEVEL, Number(profile.level || 1)));
+    let level = Math.max(1, Math.min(progressionMaxUserLevel(nk), Number(profile.level || 1)));
     let exp = Math.max(0, Number(profile.exp || 0)) + awarded;
     let next = progressionNextUserExp(nk, level);
     let gained = 0;
-    while (level < PROGRESSION_MAX_LEVEL && next > 0 && exp >= next) {
-        if (isBreakthroughMilestone(level)) { exp = next; break; }
+    while (level < progressionMaxUserLevel(nk) && next > 0 && exp >= next) {
+        if (isBreakthroughMilestone(nk, level)) { exp = next; break; }
         exp -= next;
         level++;
         gained++;
         next = progressionNextUserExp(nk, level);
     }
-    if (level >= PROGRESSION_MAX_LEVEL) { exp = 0; next = 0; }
+    if (level >= progressionMaxUserLevel(nk)) { exp = 0; next = 0; }
     profile.level = level;
     profile.element_sources.growth_levels = level;
     cultivationRebuildSources(profile);
@@ -810,10 +810,10 @@ function progressionReconcileCampaignUnlocks(nk: nkruntime.Nakama, profile: any)
 
 function progressionMigrate(nk: nkruntime.Nakama, profile: any, heroes: any[]): void {
     if (Number(profile.progression_version || 1) >= PROGRESSION_VERSION) return;
-    let highest = Math.max(1, Math.min(PROGRESSION_MAX_LEVEL, Number(profile.level || 1)));
+    let highest = Math.max(1, Math.min(progressionMaxUserLevel(nk), Number(profile.level || 1)));
     for (let i = 0; i < heroes.length; i++) {
         const hero = heroes[i] || {};
-        hero.level = Math.max(1, Math.min(PROGRESSION_MAX_LEVEL, Number(hero.level || 1)));
+        hero.level = Math.max(1, Math.min(progressionMaxHeroLevel(nk), Number(hero.level || 1)));
         hero.exp = Math.max(0, Number(hero.exp || 0)) * 10;
         hero.next_level_exp = progressionNextHeroExp(nk, hero.level);
         highest = Math.max(highest, hero.level);
@@ -878,6 +878,7 @@ const awardStageProgression: nkruntime.RpcFunction = (
     const difficultyId = String(req.difficulty_id || "");
     const heroId = String(req.hero_id || "");
     const runId = String(req.run_id || "").slice(0, 128);
+    if(stageId==='stage_0_admin_performance')return JSON.stringify({success:false,code:'SANDBOX_NO_SETTLEMENT'});
     const won = req.won === true;
     if(won&&(!Number.isFinite(req.objective_hp_ratio)||req.objective_hp_ratio<0||req.objective_hp_ratio>1))return JSON.stringify({success:false,code:'INVALID_OBJECTIVE_HP',message:'Invalid objective HP report'});
     const killedEnemies = Math.max(0, Math.floor(Number(req.killed_enemies || 0)));
@@ -912,6 +913,7 @@ const awardStageProgression: nkruntime.RpcFunction = (
 		|| Date.now() > Number(run.expires_at_ms || 0)) {
 		return JSON.stringify({ success: false, message: "Run validation failed" });
 	}
+    if (run.combat_items_protocol===1 && !combatPouchReady(nk,ctx.userId,runId)) return JSON.stringify({success:false,code:"ITEM_RESULT_REJECTED",message:"Combat items must reconcile before results"});
 	if (won && Date.now() - Number(run.started_at_ms || 0) < Math.max(0, Number(run.min_win_duration_ms || 0))) {
 		return JSON.stringify({ success: false, message: "Victory reported before the server minimum run duration" });
 	}
@@ -957,18 +959,18 @@ const awardStageProgression: nkruntime.RpcFunction = (
 	 "comprehension_points", "unlocked_laws", "breakthrough"].forEach((key: string) => { userResult[key] = profile[key]; });
 	progressionReconcileLevelUnlocks(nk, profile);
 	if (won) progressionCompleteStage(nk, profile, stageId, difficultyId);
-    let heroLevel = Math.max(1, Math.min(PROGRESSION_MAX_LEVEL, Number(hero.level || 1)));
+    let heroLevel = Math.max(1, Math.min(progressionMaxHeroLevel(nk), Number(hero.level || 1)));
     let heroExp = Math.max(0, Number(hero.exp || 0)) + awardedExp;
     let heroNext = progressionNextHeroExp(nk, heroLevel);
     let heroLevelsGained = 0;
-    const heroCap = Math.min(PROGRESSION_MAX_LEVEL, userResult.level);
+    const heroCap = Math.min(progressionMaxHeroLevel(nk), userResult.level);
     while (heroLevel < heroCap && heroNext > 0 && heroExp >= heroNext) {
         heroExp -= heroNext;
         heroLevel++;
         heroLevelsGained++;
         heroNext = progressionNextHeroExp(nk, heroLevel);
     }
-    if (heroLevel >= PROGRESSION_MAX_LEVEL) { heroExp = 0; heroNext = 0; }
+    if (heroLevel >= progressionMaxHeroLevel(nk)) { heroExp = 0; heroNext = 0; }
     else heroExp = Math.min(heroExp, heroNext);
     hero.level = heroLevel;
     hero.exp = heroExp;
@@ -1118,14 +1120,14 @@ function grantStageRewardMultiplier(nk: nkruntime.Nakama, userId: string, adSess
     const userResult = progressionApplyUser(nk, profile, extraExp);
     cultivationEnsurePreview(nk, profile);
     progressionReconcileLevelUnlocks(nk, profile);
-    let level = Math.max(1, Math.min(PROGRESSION_MAX_LEVEL, Number(hero.level || 1)));
+    let level = Math.max(1, Math.min(progressionMaxHeroLevel(nk), Number(hero.level || 1)));
     let exp = Math.max(0, Number(hero.exp || 0)) + extraExp;
     let next = progressionNextHeroExp(nk, level);
     const beforeLevel = level;
-    while (level < Math.min(PROGRESSION_MAX_LEVEL, userResult.level) && next > 0 && exp >= next) {
+    while (level < Math.min(progressionMaxHeroLevel(nk), userResult.level) && next > 0 && exp >= next) {
         exp -= next; level++; next = progressionNextHeroExp(nk, level);
     }
-    if (level >= PROGRESSION_MAX_LEVEL) { exp = 0; next = 0; }
+    if (level >= progressionMaxHeroLevel(nk)) { exp = 0; next = 0; }
     else exp = Math.min(exp, next);
     hero.level = level; hero.exp = exp; hero.next_level_exp = next;
     if (level > beforeLevel) hero.current_attribute = progressionHeroAttributes(nk, snapshot.hero_id, level);
@@ -1164,17 +1166,23 @@ const tribulationAction: nkruntime.RpcFunction = (
     if (objects.length === 0) return JSON.stringify({ ok: false, message: "Player profile is missing" });
     const object = objects[0]; const profile = progressionObject(object.value);
     cultivationEnsureProfile(nk, profile, false);
-    const level = Math.max(1, Math.min(PROGRESSION_MAX_LEVEL, Number(profile.level || 1)));
+    const level = Math.max(1, Math.min(progressionMaxUserLevel(nk), Number(profile.level || 1)));
     const threshold = progressionNextUserExp(nk, level);
-    const ready = isBreakthroughMilestone(level) && threshold > 0 && Number(profile.exp || 0) >= threshold;
+    const ready = isBreakthroughMilestone(nk, level) && threshold > 0 && Number(profile.exp || 0) >= threshold;
     let state = profile.breakthrough;
 
     if (action === "start") {
         const block=sweepCombatError(profile);if(block)return JSON.stringify(block);
+        if(request.combat_items_protocol!==1)return JSON.stringify({ok:false,code:"CLIENT_UPDATE_REQUIRED",message:"Update client for combat item reconciliation"});
         const runs=nk.storageRead([{collection:'player_stage_runs',key:'active',userId:ctx.userId}]);
         if(runs.length&&runs[0].value.status==='active'&&Number(runs[0].value.expires_at_ms)>Date.now())return JSON.stringify({ok:false,success:false,code:'COMBAT_ACTIVE',message:'Combat is active'});
+        const pendingPouches=nk.storageRead([{collection:"player_combat_items",key:"active",userId:ctx.userId}]);
+        if(pendingPouches.length&&!pendingPouches[0].value.closed&&state.in_tribulation!==true)return JSON.stringify({ok:false,code:"POUCH_RECOVERY_REQUIRED",message:"Reconcile the previous item pouch first"});
         if (!ready) return JSON.stringify({ ok: false, message: "Breakthrough is not ready" });
-        if (state.in_tribulation === true) return JSON.stringify({ ok: false, message: "Tribulation is already in progress" });
+        if (state.in_tribulation === true) {
+            if (typeof request.request_id==="string" && request.request_id===state.start_request_id) return JSON.stringify({ok:true,profile});
+            return JSON.stringify({ ok: false, message: "Tribulation is already in progress" });
+        }
         if (Number(state.milestone_level || 0) !== level) state = cultivationDefaultBreakthrough(state.history);
         state.milestone_level = level;
         if (state.count_rolled !== true) { state.tribulation_count = cultivationRollWaves(profile); state.count_rolled = true; }
@@ -1182,6 +1190,8 @@ const tribulationAction: nkruntime.RpcFunction = (
 		cultivationPhase2Encounter(state);
         const auraConfig=thanLuanConfig(nk);
         state.than_luan_snapshot=thanLuanBattleSnapshot(profile,auraConfig);
+        state.combat_items_protocol=1;
+        state.start_request_id=request.request_id;
         state.in_tribulation = true; state.penalty_applied = false; profile.breakthrough = state;
         profile.activity={type:'combat',activity_id:state.encounter_id};
         nk.storageWrite([{ collection: "player_profiles", key: "main", userId: ctx.userId, value: profile,
@@ -1196,6 +1206,7 @@ const tribulationAction: nkruntime.RpcFunction = (
 	if (encounterId === "" || encounterId !== String(state.encounter_id || "")) return JSON.stringify({ ok: false, message: "Invalid encounter" });
 	if (!Number.isFinite(durationMs) || durationMs < 0 || durationMs > 3600000) return JSON.stringify({ ok: false, message: "Invalid encounter duration" });
 	if (action === "success" && (wavesCleared < Number(state.tribulation_count || 1) || wavesCleared > Number(state.tribulation_count || 1))) return JSON.stringify({ ok: false, message: "Invalid waves cleared" });
+    if (state.combat_items_protocol===1 && !combatPouchReady(nk,ctx.userId,encounterId)) return JSON.stringify({ok:false,code:"ITEM_RESULT_REJECTED",message:"Combat items must reconcile before results"});
     state.in_tribulation = false;
     delete profile.activity;
     if (action === "fail") {
@@ -1215,7 +1226,7 @@ const tribulationAction: nkruntime.RpcFunction = (
     const waves = Math.max(1, Math.min(9, Number(state.tribulation_count || 1)));
     const failures = Math.max(0, Number(state.failures || 0));
     cultivationEnsureSources(profile);
-    profile.level = Math.min(PROGRESSION_MAX_LEVEL, level + 1);
+    profile.level = Math.min(progressionMaxUserLevel(nk), level + 1);
     profile.element_sources.growth_levels = profile.level;
     cultivationRebuildSources(profile);
     profile.exp = Math.max(0, Number(profile.exp || 0) - threshold);
@@ -1258,13 +1269,11 @@ const adminExpTest: nkruntime.RpcFunction = (ctx,_logger,nk,payload) => {
     const hero=(h.value.heroes||[]).find((r:any)=>r.hero_id===req.hero_id&&r.owned===true);
     if(!hero)return fail("HERO_NOT_OWNED");
     const userLevel=Number(p.value.level),heroLevel=Number(hero.level);
-    if(!Number.isSafeInteger(userLevel)||userLevel<1||userLevel>PROGRESSION_MAX_LEVEL||!Number.isSafeInteger(heroLevel)||heroLevel<1||heroLevel>PROGRESSION_MAX_LEVEL)return fail("STATE_INVALID");
-    const level=Math.max(heroLevel,userLevel);
-    const expTable:any=getRemoteConfigValue(nk,"game_play","exp_to_level",[]);
-    if(!Array.isArray(expTable)||expTable.length<=level||!Number.isFinite(Number(expTable[level]))||Number(expTable[level])<=Number(expTable[level-1]))return fail("CONFIG_INVALID");
-    const next=level>=PROGRESSION_MAX_LEVEL?0:progressionNextHeroExp(nk,level);
+    if(!Number.isSafeInteger(userLevel)||userLevel<1||userLevel>progressionMaxUserLevel(nk)||!Number.isSafeInteger(heroLevel)||heroLevel<1||heroLevel>progressionMaxHeroLevel(nk))return fail("STATE_INVALID");
+    const level=Math.max(heroLevel,Math.min(userLevel,progressionMaxHeroLevel(nk)));
+    const next=level>=progressionMaxHeroLevel(nk)?0:progressionNextHeroExp(nk,level);
     const attrs=progressionHeroAttributes(nk,req.hero_id,level);
-    if((level<PROGRESSION_MAX_LEVEL&&!(next>0))||!attrs||!Object.keys(attrs).length)return fail("CONFIG_INVALID");
+    if((level<progressionMaxHeroLevel(nk)&&!(next>0))||!attrs||!Object.keys(attrs).length)return fail("CONFIG_INVALID");
     hero.level=level;hero.exp=0;hero.next_level_exp=next;hero.current_attribute=attrs;
     try{nk.storageWrite([
         {collection:"player_profiles",key:"main",userId:ctx.userId,value:p.value,version:p.version,permissionRead:1,permissionWrite:0},

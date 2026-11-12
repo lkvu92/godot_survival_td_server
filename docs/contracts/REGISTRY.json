@@ -1,6 +1,34 @@
 {
   "contracts": [
     {
+      "id": "C276_CONTROLLED_DB_FAILBACK",
+      "version": "1.0.0",
+      "status": "IN_PROGRESS",
+      "contract_file": "docs/contracts/C276_CONTROLLED_DB_FAILBACK.md",
+      "updated_at": "2026-11-11"
+    },
+    {
+      "id": "C275_INFRA_REHEARSAL_EVIDENCE",
+      "version": "1.1.0",
+      "status": "IN_PROGRESS",
+      "contract_file": "docs/contracts/C275_INFRA_REHEARSAL_EVIDENCE.md",
+      "updated_at": "2026-11-11"
+    },
+    {
+      "id": "C274_THREE_VPS_DEPLOYMENT",
+      "version": "1.2.0",
+      "status": "IN_PROGRESS",
+      "contract_file": "docs/contracts/C274_THREE_VPS_DEPLOYMENT.md",
+      "updated_at": "2026-11-12"
+    },
+    {
+      "id": "C272_ADMIN_CREEP_PERFORMANCE",
+      "version": "1.1.0",
+      "status": "IN_PROGRESS",
+      "contract_file": "docs/contracts/C272_ADMIN_CREEP_PERFORMANCE.md",
+      "updated_at": "2026-11-07"
+    },
+    {
       "id": "C271_PAYMENT_DELIVERY_RECOVERY",
       "version": "1.0.0",
       "status": "IN_PROGRESS",
@@ -171,9 +199,9 @@
     },
     {
       "id": "C239_LEVELLED_ENEMY_FRAMEWORK",
-      "version": "1.7.1",
+      "version": "1.7.2",
       "status": "ACTIVE",
-      "updated_at": "2026-11-06",
+      "updated_at": "2026-11-12",
       "contract_file": "docs/contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md"
     },
     {
@@ -192,9 +220,9 @@
     },
     {
       "id": "C234_GIFT_CODES",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "status": "ACTIVE",
-      "updated_at": "2026-10-28",
+      "updated_at": "2026-11-12",
       "contract_file": "docs/contracts/C234_GIFT_CODES.md"
     },
     {
@@ -227,9 +255,9 @@
     },
     {
       "id": "C225_LEVEL_70",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "IN_PROGRESS",
-      "updated_at": "2026-10-27",
+      "updated_at": "2026-11-07",
       "contract_file": "docs/contracts/C225_LEVEL_70.md"
     },
     {
@@ -656,16 +684,16 @@
     },
     {
       "id": "C144_STAGE_SWEEP",
-      "version": "1.4.4",
+      "version": "1.4.5",
       "status": "ACTIVE",
-      "updated_at": "2026-10-26",
+      "updated_at": "2026-11-07",
       "contract_file": "docs/contracts/C144_STAGE_SWEEP.md"
     },
     {
       "id": "C143_MULTI_SERVER",
-      "version": "1.5.3",
+      "version": "1.6.0",
       "status": "IN_PROGRESS",
-      "updated_at": "2026-10-19",
+      "updated_at": "2026-11-07",
       "contract_file": "docs/contracts/C143_MULTI_SERVER.md"
     },
     {
@@ -754,9 +782,9 @@
     },
     {
       "id": "C130_CONSUMABLE_USE",
-      "version": "1.6.0",
+      "version": "2.0.0",
       "status": "ACTIVE",
-      "updated_at": "2026-10-27",
+      "updated_at": "2026-11-07",
       "contract_file": "docs/contracts/C130_CONSUMABLE_USE.md"
     },
     {
@@ -803,7 +831,7 @@
     },
     {
       "id": "C119_CONFIG_SEED_INTEGRITY",
-      "version": "1.1.1",
+      "version": "2.0.2",
       "status": "ACTIVE",
       "contract_file": "docs/contracts/C119_CONFIG_SEED_INTEGRITY.md"
     },
@@ -813,6 +841,13 @@
       "status": "IN_PROGRESS",
       "updated_at": "2026-11-06",
       "contract_file": "docs/contracts/C270_WORKERS_ADMIN_DATA.md"
+    },
+    {
+      "id": "C273_SPIRIT_ROOT_MANAGEMENT",
+      "version": "1.0.1",
+      "status": "ACTIVE",
+      "updated_at": "2026-11-07",
+      "contract_file": "docs/contracts/C273_SPIRIT_ROOT_MANAGEMENT.md"
     }
   ],
   "updated_at": "2026-10-24"

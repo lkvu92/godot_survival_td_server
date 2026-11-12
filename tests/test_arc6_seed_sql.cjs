@@ -1,3 +1,4 @@
+// Internal compiler/fixture regression. Public one-time RPC is tested in test_seed_once.cjs.
 // C221: actual PostgreSQL seed/readback using a disposable schema only.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const {spawnSync}=require('node:child_process');
@@ -7,11 +8,11 @@ const schema='arc6_seed_'+Date.now();
 function sql(query){const r=spawnSync(psql,['-X','-q','-A','-t','-h','127.0.0.1','-p',port,'-U','postgres','-d','postgres','-v','ON_ERROR_STOP=1','-f','-'],{input:query,encoding:'utf8',maxBuffer:32*1024*1024,env:{...process.env,PGOPTIONS:'-c search_path='+schema+',public'}});if(r.status!==0)throw Error(r.stderr);return r.stdout.trim();}
 const box=vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(root,'nakama/data/build/index.js'),'utf8'),box);
-const api=vm.runInContext('({seedGameData,seedBindSql,createGameConfigTables,processEnemy,processArc,processStage,processStageLevel})',box);
+const api=vm.runInContext('({seedCompileRequest,seedBindSql,createGameConfigTables,processEnemy,processArc,processStage,processStageLevel})',box);
 const nk={sqlExec(q,args=[]){return sql(api.seedBindSql(q,args));},sqlQuery(q,args=[]){return JSON.parse(sql("SELECT COALESCE(json_agg(r),'[]') FROM ("+api.seedBindSql(q,args)+') r'));}};
 const logger={info(){},warn(){},error(){}};
 const read=name=>JSON.parse(fs.readFileSync(path.join(root,'data',name+'.json'),'utf8'));
-const seed=request=>{const result=JSON.parse(api.seedGameData({env:{CONFIG_ADMIN_USER_ID:'admin'}},logger,nk,JSON.stringify(request)));assert(result.success,JSON.stringify(result));};
+const seed=request=>{const result=JSON.parse(api.seedCompileRequest({env:{CONFIG_ADMIN_USER_ID:'admin'}},logger,nk,JSON.stringify(request)));assert(result.success,JSON.stringify(result));};
 sql('CREATE SCHEMA '+schema);
 try{
   api.createGameConfigTables(nk,logger);

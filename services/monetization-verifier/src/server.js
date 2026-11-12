@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { google } from "googleapis";
 import { syncFinancialBatch } from "./play_financials.js";
-import { processAdmobCallback, ssvErrorReason } from "./admob_ssv.js";
+import { processAdmobCallback, ssvErrorReason, ssvErrorStatus } from "./admob_ssv.js";
 import { recoveryKey, enqueueReceipt, validatePushIdentity, enqueueNotification, recoverBatch } from "./purchase_recovery.js";
 
 const port = Number(process.env.PORT || 8080);
@@ -80,7 +80,7 @@ async function verifyPlayPurchase(body) {
 
 async function getAdmobKeys() {
   if (Date.now() < keyCache.expiresAt && keyCache.keys.size > 0) return keyCache.keys;
-  const response = await fetch(admobKeysUrl);
+  const response = await fetch(admobKeysUrl, { signal: AbortSignal.timeout(5000) });
   if (!response.ok) throw new Error(`Could not fetch AdMob verifier keys: ${response.status}`);
   const body = await response.json();
   const keys = new Map();
@@ -97,6 +97,7 @@ async function confirmWithNakama(verified) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...verified, verifier_secret: verifierSecret }),
+      signal: AbortSignal.timeout(15000),
     },
   );
   if (!response.ok) throw new Error(`Nakama confirmation failed: ${response.status}`);
@@ -173,7 +174,7 @@ const server = createServer(async (request, response) => {
     if (route === "/admob/ssv") {
       const reason = ssvErrorReason(error);
       console.warn(JSON.stringify({ event: "admob_ssv_rejected", reason }));
-      return json(response, 400, { error: reason });
+      return json(response, ssvErrorStatus(error), { error: reason });
     }
     console.warn(JSON.stringify({event:'payment_bridge_request_failed',route}));
     return json(response, 503, { error: 'provider_or_bridge_unavailable' });

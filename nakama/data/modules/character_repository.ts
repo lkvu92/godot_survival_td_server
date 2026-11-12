@@ -1,6 +1,6 @@
 // C143: the only key encoder for character-owned Storage objects.
 const CHARACTER_COLLECTIONS = ['player_trial_tower','player_profiles','player_inventory','player_heroes','player_stage_runs',
-    'player_identity','player_event_progress','player_daily_checkin','weekly_leaderboard_claims','player_purchase_grants','player_item_requests','player_mail','player_mail_deliveries'];
+    'player_identity','player_event_progress','player_daily_checkin','weekly_leaderboard_claims','player_purchase_grants','player_combat_items','player_item_requests','player_mail','player_mail_deliveries'];
 
 function characterContext(nk: nkruntime.Nakama): GameServerContext|null {
     return (nk as any).__characterContext || null;
@@ -10,6 +10,8 @@ function characterContext(nk: nkruntime.Nakama): GameServerContext|null {
 // Mixed account/character batches remain one atomic Nakama Storage write.
 function characterRuntime(base: nkruntime.Nakama, context: GameServerContext): nkruntime.Nakama {
     const runtime:any=Object.create(base);
+    let leveling:PersistentLeveling|null=null;
+    runtime.__readPersistentLeveling=()=>leveling||(leveling=readPersistentLeveling(base));
     runtime.__characterContext=Object.freeze(Object.assign({},context));
     const shared=['player_settings','player_compliance_profiles','player_entitlements'];
     const scoped=(collection:string)=>CHARACTER_COLLECTIONS.indexOf(collection)>=0;
@@ -94,6 +96,7 @@ const createServerCharacter: nkruntime.RpcFunction=(ctx,_logger,nk,payload)=>{
     let req:any;try{req=serverRequest(payload);}catch(_e){return serverFailure('INVALID_REQUEST',400,'Invalid JSON');}
     const server=validatedServer(nk,req);if(server.error)return server.error;
     if(!server.allow_new_characters)return serverFailure('CHARACTER_CREATION_CLOSED',409,'Máy chủ tạm ngừng tạo nhân vật mới.');
+    try{persistentLeveling(nk);staminaConfig(nk);}catch(error){return serverFailure('CONFIG_INVALID',503,String(error));}
     // Claim creation atomically against server revision/state, rather than trusting the earlier read.
     const reserved=nk.sqlQuery(`INSERT INTO player_characters(account_id,server_id,generation,status)
       SELECT $1::UUID,s.server_id,s.generation,'initializing' FROM game_servers s
@@ -109,7 +112,7 @@ const createServerCharacter: nkruntime.RpcFunction=(ctx,_logger,nk,payload)=>{
       {collection:'player_heroes',key:'states'},{collection:'player_identity',key:'name'}];
     const stored=characterRead(nk,context,refs);
     const name='Tu Giả '+nk.uuidv4().replace(/-/g,'').slice(0,6).toUpperCase();
-    const profile=defaultPlayerProfile(name);
+    const profile=defaultPlayerProfile(characterRuntime(nk,context),name);
     profile.server_id=context.serverId;profile.generation=context.generation;
     const values:any={player_profiles:profile,player_inventory:{items:[],_iap_reward_ids:[]},
       player_heroes:{heroes:canonicalHeroStates(nk,{})},player_identity:{display_name:name,name_changes_used:0}};

@@ -1,6 +1,6 @@
 # C144 Stage grades and campaign sweep
 
-Version: 1.4.4 | Status: ACTIVE | Date: 2026-10-26
+Version: 1.4.5 | Status: ACTIVE | Date: 2026-11-07
 
 ## Authority and schema
 
@@ -77,3 +77,8 @@ Validation 1.4.1: reproduced saved-session Godot get_game_config timeout before 
 
 ## Client lifecycle patch 1.4.3 (2026-10-23)
 Home and StageSelect disconnect sweep callbacks on exit and guard late callbacks before accessing SceneTree. No backend API, balance or persistence change. Canonical client contract: ../client/docs/contracts/C144_STAGE_SWEEP.md.
+
+## C119 bootstrap authority (1.4.5, 2026-11-07)
+Startup no longer invokes sweepMigratePublishedConfig or restores the campaign ticket. New DBs receive sweep defaults and ticket through the one-time initial transaction. Existing DBs keep their data; legacy sweep migration must be an explicit operator action. Deleted/disabled rules or items are never repaired from bundled defaults at restart.
+
+Changelog 1.4.5: remove automatic content repair on startup under C119 v2.0.0.

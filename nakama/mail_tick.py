@@ -8,6 +8,10 @@ import threading
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from redis_leader import WorkerLeader
 
 
 def tick():
@@ -35,24 +39,36 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--once", action="store_true")
     args = parser.parse_args()
+    try:
+        leader = WorkerLeader.from_env("mail")
+    except ValueError as error:
+        print(str(error), file=sys.stderr, flush=True)
+        return 1
     stop = threading.Event()
     for name in (signal.SIGINT, signal.SIGTERM):
         signal.signal(name, lambda *_: stop.set())
     backoff = 1
-    while not stop.is_set():
-        try:
-            result = tick()
-            if result.get("delivered") or result.get("purged") or result.get("failures") or args.once:
-                print(json.dumps(result), flush=True)
-            backoff = 1
-        except (ValueError, RuntimeError, json.JSONDecodeError) as error:
-            print(str(error), file=sys.stderr, flush=True)
+    with leader:
+        while not stop.is_set():
+            try:
+                if not leader.allowed():
+                    if args.once:
+                        print("Mailbox scheduler skipped: another leader owns the lease", file=sys.stderr)
+                        return 1
+                    stop.wait(5)
+                    continue
+                result = tick()
+                if result.get("delivered") or result.get("purged") or result.get("failures") or args.once:
+                    print(json.dumps(result), flush=True)
+                backoff = 1
+            except (ValueError, RuntimeError, json.JSONDecodeError) as error:
+                print(str(error), file=sys.stderr, flush=True)
+                if args.once:
+                    return 1
+                backoff = min(120, backoff * 2)
             if args.once:
-                return 1
-            backoff = min(120, backoff * 2)
-        if args.once:
-            return 0
-        stop.wait(30 if backoff == 1 else backoff)
+                return 0
+            stop.wait(30 if backoff == 1 else backoff)
     return 0
 
 

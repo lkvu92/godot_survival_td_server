@@ -6,7 +6,8 @@ const c=vm.createContext({Date:Clock});
 for(const file of ['progression_rpc','resource_rpc','sweep_rpc'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../nakama/data/modules/build',file+'.js'),'utf8'),c);
 const fn=n=>vm.runInContext(n,c),config=clone(fn('SWEEP_DEFAULTS'));
 c.parseJsonObject=v=>typeof v==='string'?JSON.parse(v):v||{};c.parseJsonb=c.parseJsonObject;
-c.getRemoteConfigValue=(_nk,section,key,fallback)=>key==='stage_sweep'?clone(config):key==='tower_sweep'?clone(fn('TOWER_SWEEP_DEFAULTS')):fallback;
+c.getActiveRemoteConfig=()=>({config:{system:{stamina_max:30,stamina_storage_max:200,stamina_purchase_amount:15,stamina_regen_interval_sec:300,stamina_regen_amount:1,stamina_ad_reward:15,stamina_purchase_prices:[30,40,50,60,70]}}});
+c.getRemoteConfigValue=(_nk,section,key)=>key==='stage_sweep'?clone(config):key==='tower_sweep'?clone(fn('TOWER_SWEEP_DEFAULTS')):c.getActiveRemoteConfig().config[section][key];
 vm.runInContext(`progressionMigrate=()=>{};cultivationEnsureProfile=()=>{};cultivationEnsurePreview=()=>{};progressionReconcileLevelUnlocks=()=>{};progressionReconcileCampaignUnlocks=()=>{};progressionMaxStageBaseExp=()=>100;progressionHeroAttributes=()=>({});progressionNextHeroExp=()=>100000;progressionNextUserExp=()=>100000;progressionApplyUser=(_nk,p,exp)=>{p.exp=(p.exp||0)+exp;return {};};eventRecord=()=>{};`,c);
 c.serverGrantInventoryItem=(_nk,items,id,quantity)=>{const item=items.find(r=>r.item_id===id);if(item)item.quantity+=quantity;else items.push({item_id:id,quantity});return true;};
 const id=r=>r.collection+':'+r.key;
@@ -25,6 +26,7 @@ const nk={
  },
  notificationSend(){throw Error('disconnected socket');},
  sqlQuery(sql,args){
+  if(sql.includes('FROM game_config') && sql.includes("'progression'"))return[{value:clone(require('../data/progression.json'))}];
   if(sql==='SELECT id, level_min, sort_order FROM game_arcs ORDER BY sort_order')return[{id:'arc_1',level_min:1,sort_order:1}];
   if(sql.includes('FROM game_stages'))return[{id:'stage_1_1',exp_weight:1,is_boss:false,arc_id:'arc_1'}];
   if(sql.includes('FROM game_stage_levels'))return[{stamina_cost:1,exp_multiplier:1,gold_reward:10,loot_table:[{item_id:'material',base_quantity:10,min_qty:1,max_qty:20,drop_rate:1}],boss_loot_table:[]}];
@@ -69,16 +71,16 @@ let inventory=guarded.storageRead([{collection:'player_inventory',key:'items',us
 assert.throws(()=>guarded.storageWrite([{...inventory,value:inventory.value}]),/TICKETS_RESERVED/);
 let p=guarded.storageRead([{collection:'player_profiles',key:'main',userId:'u'}])[0];p.value.stamina=9;
 assert.throws(()=>guarded.storageWrite([{...p,value:p.value}]),/STAMINA_RESERVED/);assert.equal(profile().stamina,10);assert.equal(items()[0].quantity,10);
-profile().sweep.status='blocked';const blockedId=profile().sweep.session_id;assert.equal(rpc('startStage',{stage_id:'stage_1_1',level_id:'normal'}).code,'SWEEP_ACTIVE');
+profile().sweep.status='blocked';const blockedId=profile().sweep.session_id;assert.equal(rpc('startStage',{combat_items_protocol:1,stage_id:'stage_1_1',level_id:'normal'}).code,'SWEEP_ACTIVE');
 assert(rpc('cancelSweep',{session_id:blockedId}).success);assert.equal(profile().sweep.status,'cancelled');assert.equal(profile().activity,undefined);assert.equal(profile().stamina,10);
 // Cancellation cutoff is server time, inclusive at exactly the completion deadline.
 for(const [elapsed,rounds]of [[89999,0],[90000,1],[90001,1],[180000,2]]){reset();const session=start(3);now+=elapsed;const result=rpc('cancelSweep',{session_id:session.session_id});assert(result.success);assert.equal(result.session.completed_rounds,rounds);assert.equal(result.session.status,'cancelled');assert.equal(profile().stamina,10-rounds);assert.equal(profile().activity,undefined);const old=clone(db);rpc('cancelSweep',{session_id:session.session_id});assert.deepEqual(db,old);}
 // Start idempotency and both interleavings of simultaneous combat / sweep starts.
-reset();let req=request();assert(rpc('startSweep',req).success);const once=clone(db);assert(rpc('startSweep',req).success);assert.deepEqual(db,once);assert.equal(rpc('startStage',{stage_id:'stage_1_1',level_id:'normal'}).code,'SWEEP_ACTIVE');
-for(const stage_id of ['stage_1_1','stage_boss_fixture','stage_ruins_fixture','stage_tower_fixture','stage_0_admin_test'])for(const level_id of ['normal','epic','legend'])assert.equal(rpc('startStage',{stage_id,level_id}).code,'SWEEP_ACTIVE',stage_id+':'+level_id);
-assert.equal(rpc('tribulationAction',{action:'start',hp_ratio:1}).code,'SWEEP_ACTIVE');
-reset();let combatResult;race=()=>{combatResult=rpc('startStage',{stage_id:'stage_1_1',level_id:'normal'});};assert.equal(rpc('startSweep',request()).success,false);assert(combatResult.success);assert.equal(profile().sweep,undefined);
-reset();let sweepResult;race=()=>{sweepResult=rpc('startSweep',request());};assert.throws(()=>rpc('startStage',{stage_id:'stage_1_1',level_id:'normal'}),/CAS/);assert(sweepResult.success);assert.equal(db['player_stage_runs:active'].value.status,'settled');
+reset();let req=request();assert(rpc('startSweep',req).success);const once=clone(db);assert(rpc('startSweep',req).success);assert.deepEqual(db,once);assert.equal(rpc('startStage',{combat_items_protocol:1,stage_id:'stage_1_1',level_id:'normal'}).code,'SWEEP_ACTIVE');
+for(const stage_id of ['stage_1_1','stage_boss_fixture','stage_ruins_fixture','stage_tower_fixture','stage_0_admin_test'])for(const level_id of ['normal','epic','legend'])assert.equal(rpc('startStage',{combat_items_protocol:1,stage_id,level_id}).code,'SWEEP_ACTIVE',stage_id+':'+level_id);
+assert.equal(rpc('tribulationAction',{combat_items_protocol:1,action:'start',hp_ratio:1}).code,'SWEEP_ACTIVE');
+reset();let combatResult;race=()=>{combatResult=rpc('startStage',{combat_items_protocol:1,stage_id:'stage_1_1',level_id:'normal'});};assert.equal(rpc('startSweep',request()).success,false);assert(combatResult.success);assert.equal(profile().sweep,undefined);
+reset();let sweepResult;race=()=>{sweepResult=rpc('startSweep',request());};assert.throws(()=>rpc('startStage',{combat_items_protocol:1,stage_id:'stage_1_1',level_id:'normal'}),/CAS/);assert(sweepResult.success);assert.equal(db['player_stage_runs:active'].value.status,'settled');
 // Worker catch-up is bounded even after a long outage.
 reset();start(10);now+=900000;process();assert.equal(profile().sweep.completed_rounds,4);assert.equal(profile().sweep.status,'running');process();assert.equal(profile().sweep.completed_rounds,8);process();assert.equal(profile().sweep.completed_rounds,10);assert.equal(profile().activity,undefined);
 // Replay spending at its original deadline before applying offline regeneration.

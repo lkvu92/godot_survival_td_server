@@ -291,7 +291,7 @@ const getGameConfigTables: nkruntime.RpcFunction = (
             return JSON.stringify(stageLevelsWithCompletionLoot(nk));
         case "progression": {
             const rows = nk.sqlQuery("SELECT value FROM game_config WHERE key = 'progression'", []);
-            return rows.length > 0 ? JSON.stringify(parseJsonb(rows[0].value)) : "{}";
+            return rows.length > 0 ? JSON.stringify(srOverlayProgression(nk, parseJsonb(rows[0].value))) : "{}";
         }
         case "packs": return JSON.stringify(buildStoreConfigs(nk).packs);
         case "first_topup": return JSON.stringify(buildStoreConfigs(nk).first_topup);
@@ -312,7 +312,7 @@ const getGameConfigTables: nkruntime.RpcFunction = (
             result.stage_levels = stageLevelsWithCompletionLoot(nk);
 
             const progRows = nk.sqlQuery("SELECT value FROM game_config WHERE key = 'progression'", []);
-            result.progression = progRows.length > 0 ? parseJsonb(progRows[0].value) : {};
+            result.progression = srOverlayProgression(nk, progRows.length > 0 ? parseJsonb(progRows[0].value) : {});
 
             const store = buildStoreConfigs(nk);
             result.packs = store.packs;
@@ -385,14 +385,17 @@ function getActiveRemoteConfig(nk: nkruntime.Nakama): any {
 }
 
 function isRemoteFlagEnabled(nk: nkruntime.Nakama, key: string): boolean {
-    const active = getActiveRemoteConfig(nk);
-    return Boolean(active.config && active.config.system && active.config.system[key] === true);
+    const value=getRemoteConfigValue(nk,'system',key);
+    if(typeof value!=='boolean')throw Error('CONFIG_INVALID: system.'+key);
+    return value;
 }
 
-function getRemoteConfigValue(nk: nkruntime.Nakama, module: string, key: string, fallback: any): any {
+function getRemoteConfigValue(nk: nkruntime.Nakama, module: string, key: string): any {
     const active = getActiveRemoteConfig(nk);
     const values = active.config && active.config[module];
-    return values && values[key] !== undefined ? values[key] : fallback;
+    if(!values || !Object.prototype.hasOwnProperty.call(values,key) || values[key]===null || values[key]===undefined)
+        throw Error('CONFIG_UNAVAILABLE: '+module+'.'+key);
+    return values[key];
 }
 
 // All authenticated Nakama RPCs receive version metadata in their JSON payload.
@@ -404,12 +407,12 @@ function invokeWithVersionGate(ctx: nkruntime.Context, logger: nkruntime.Logger,
             return JSON.stringify({ status: "error", code: 400, message: "Invalid JSON" });
         }
         const active = getActiveRemoteConfig(nk);
-        const minVersion = String(getRemoteConfigValue(nk, "system", "min_app_version", "0.0.0"));
+        const minVersion = String(getRemoteConfigValue(nk, "system", "min_app_version"));
         const appVersion = String(request.app_version || "0.0.0");
         if (compareVersions(appVersion, minVersion) < 0) {
             return JSON.stringify({ status: "force_update", error: "force_update", code: 426,
                 config_version: active.version, min_app_version: minVersion,
-                latest_app_version: getRemoteConfigValue(nk, "system", "latest_app_version", minVersion),
+                latest_app_version: getRemoteConfigValue(nk, "system", "latest_app_version"),
                 store_url: "" });
         }
         if (typeof startStage==='function' && handler===startStage && typeof enemyCatalogVersion==='function'
@@ -560,6 +563,7 @@ function validateReleaseSnapshot(nk:nkruntime.Nakama,snapshot:any):string|null {
     try{featureValidateConfig(snapshot.system.feature_unlocks,snapshot.system.realm_milestones);}
     catch(_error){return JSON.stringify({status:"error",code:422,message:"Missing or invalid system.feature_unlocks / realm_milestones"});}
     const minVersion = String(snapshot.system.min_app_version || "");
+    try{staminaConfigValue(snapshot.system);}catch(_){return JSON.stringify({status:"error",code:422,message:"Invalid stamina settings"});}
     if(snapshot.system.campaign_wave_pressure!==undefined && !validCampaignWavePressure(snapshot.system.campaign_wave_pressure))
         return JSON.stringify({status:'error',code:422,message:'Invalid system.campaign_wave_pressure'});
     if(snapshot.system.mailbox!==undefined){

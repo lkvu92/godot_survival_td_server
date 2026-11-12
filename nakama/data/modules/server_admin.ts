@@ -60,6 +60,8 @@ function rpcAdminWhoami(ctx: nkruntime.Context, _l: nkruntime.Logger, _n: nkrunt
     return JSON.stringify({success:true,user_id:ctx.userId,role:'admin'});
 }
 
+const SERVER_ADMIN_PUBLIC_FIELDS = "server_id,display_name,status,generation,revision,opens_at,allow_new_characters,placement_id,config_version";
+
 function serverAdminHandler(action: string): nkruntime.RpcFunction {
     return (ctx,_logger,nk,payload)=>{
         const denied=requireServerAdmin(ctx);if(denied)return denied;
@@ -89,8 +91,12 @@ function serverAdminHandler(action: string): nkruntime.RpcFunction {
             if(typeof req.opens_at!=='string'||!Number.isFinite(Date.parse(req.opens_at)))return serverFailure('INVALID_OPEN_TIME',400,'ISO opening time required');
             const canonical=JSON.stringify({server_id:req.server_id,display_name:req.display_name.trim(),config_version:req.config_version,
                 opens_at:new Date(req.opens_at).toISOString(),allow_new_characters:req.allow_new_characters===true,reason:req.reason.trim()});
-            const previous=nk.sqlQuery('SELECT server_id,create_payload=$2::JSONB AS same FROM game_servers WHERE create_request_id=$1',[req.request_id,canonical]);
-            if(previous.length)return previous[0].same?JSON.stringify({success:true,server_id:previous[0].server_id,replayed:true}):serverFailure('REQUEST_ID_CONFLICT',409,'Request ID already used with another payload');
+            const previous=nk.sqlQuery(`SELECT ${SERVER_ADMIN_PUBLIC_FIELDS},create_payload=$2::JSONB AS same FROM game_servers WHERE create_request_id=$1`,[req.request_id,canonical]);
+            if(previous.length) {
+                if(!previous[0].same)return serverFailure('REQUEST_ID_CONFLICT',409,'Request ID already used with another payload');
+                const {same,...server}=previous[0];
+                return JSON.stringify({success:true,server_id:server.server_id,server,replayed:true});
+            }
             const release=nk.sqlQuery('SELECT 1 FROM remote_config_releases WHERE config_version=$1',[req.config_version]);
             if(!release.length)return serverFailure('CONFIG_NOT_FOUND',409,'Published config release not found');
             const rows=nk.sqlQuery(`WITH created AS (
@@ -99,11 +105,14 @@ function serverAdminHandler(action: string): nkruntime.RpcFunction {
             ), audited AS (
                 INSERT INTO server_operation_audit(server_id,actor_id,action,reason,after_revision)
                 SELECT server_id,$8::UUID,'create',$9,revision FROM created RETURNING id
-            ) SELECT server_id,generation,revision,status FROM created`,[req.server_id,req.display_name.trim(),req.opens_at,
+            ) SELECT ${SERVER_ADMIN_PUBLIC_FIELDS} FROM created`,[req.server_id,req.display_name.trim(),req.opens_at,
                 req.allow_new_characters===true,req.config_version,req.request_id,canonical,ctx.userId,req.reason.trim()]);
             if(!rows.length) {
-                const raced=nk.sqlQuery('SELECT server_id,create_payload=$2::JSONB AS same FROM game_servers WHERE create_request_id=$1',[req.request_id,canonical]);
-                if(raced.length&&raced[0].same)return JSON.stringify({success:true,server_id:raced[0].server_id,replayed:true});
+                const raced=nk.sqlQuery(`SELECT ${SERVER_ADMIN_PUBLIC_FIELDS},create_payload=$2::JSONB AS same FROM game_servers WHERE create_request_id=$1`,[req.request_id,canonical]);
+                if(raced.length&&raced[0].same) {
+                    const {same,...server}=raced[0];
+                    return JSON.stringify({success:true,server_id:server.server_id,server,replayed:true});
+                }
                 return serverFailure('SERVER_EXISTS',409,'Server ID or request ID already exists');
             }
             return JSON.stringify({success:true,server:rows[0],replayed:false});
@@ -130,7 +139,7 @@ function serverAdminHandler(action: string): nkruntime.RpcFunction {
             const rows=nk.sqlQuery(`WITH changed AS (
                 UPDATE game_servers SET status='disabled',revision=revision+1,updated_at=NOW()
                 WHERE server_id=$1 AND revision=$2 AND status IN ('open','scheduled','maintenance','disabled')
-                RETURNING server_id,generation,revision,status,active_requests
+                RETURNING ${SERVER_ADMIN_PUBLIC_FIELDS},active_requests
             ), audited AS (
                 INSERT INTO server_operation_audit(server_id,actor_id,action,reason,before_revision,after_revision)
                 SELECT server_id,$3::UUID,'disable',$4,$2,revision FROM changed RETURNING id
@@ -144,7 +153,7 @@ function serverAdminHandler(action: string): nkruntime.RpcFunction {
               WHERE s.server_id=$1 AND s.revision=$2 AND s.status IN ('disabled','maintenance','scheduled') AND s.active_requests=0
                 AND NOT EXISTS(SELECT 1 FROM server_lifecycle_jobs j WHERE j.server_id=s.server_id AND j.status<>'succeeded')
                 AND EXISTS(SELECT 1 FROM remote_config_releases r WHERE r.config_version=s.config_version)
-              RETURNING server_id,generation,revision,status
+              RETURNING ${SERVER_ADMIN_PUBLIC_FIELDS}
             ), audited AS (
               INSERT INTO server_operation_audit(server_id,actor_id,action,reason,before_revision,after_revision)
               SELECT server_id,$3::UUID,'enable',$4,$2,revision FROM changed RETURNING id
@@ -157,7 +166,7 @@ function serverAdminHandler(action: string): nkruntime.RpcFunction {
             const rows=nk.sqlQuery(`WITH changed AS (
               UPDATE game_servers SET display_name=$3,opens_at=$4::TIMESTAMPTZ,allow_new_characters=$5,
                 revision=revision+1,updated_at=NOW() WHERE server_id=$1 AND revision=$2 AND status IN ('disabled','maintenance','scheduled','open')
-              RETURNING server_id,generation,revision,status
+              RETURNING ${SERVER_ADMIN_PUBLIC_FIELDS}
             ), audited AS (
               INSERT INTO server_operation_audit(server_id,actor_id,action,reason,before_revision,after_revision)
               SELECT server_id,$6::UUID,'update',$7,$2,revision FROM changed RETURNING id

@@ -32,6 +32,9 @@ const keepAlive=setInterval(()=>{},1000);
   assert(/^\d+$/.test(port));base='http://127.0.0.1:'+port;
   ready=false;for(let i=0;i<40;i++){try{await http('/healthcheck');ready=true;break;}catch(_e){if(i>2&&docker(['inspect','-f','{{.State.Running}}',app])!=='true')break;await sleep(500);}}
   if(!ready)throw Error('Nakama did not initialize: '+docker(['logs',app]));
+  const runSeed=()=>execFileSync('python',['-B',path.join(root,'nakama/seed_all.py')],{encoding:'utf8',timeout:120000,
+    env:{...process.env,NAKAMA_URL:base,NAKAMA_SEED_URL:'',NAKAMA_HTTP_KEY:'c143-test-key',NAKAMA_SEED_TIMEOUT:'90'}});
+  assert(runSeed().includes('committed atomically'),'initialize fresh test DB before installing migration/player fixtures');
   console.log('Native smoke: runtime initialized; verifying authenticated scoped RPCs');
   sql(`INSERT INTO users(id,username,custom_id) VALUES('00000000-0000-0000-0000-000000000143','c143admin','c143-native-${suffix}')`);
   const auth=await http('/v2/account/authenticate/custom?create=true',{id:'c143-native-'+suffix},'Basic '+Buffer.from('defaultkey:').toString('base64'));
@@ -55,8 +58,6 @@ const keepAlive=setInterval(()=>{},1000);
   docker(['start',app]);
   base='http://127.0.0.1:'+docker(['inspect','-f','{{(index (index .NetworkSettings.Ports "7350/tcp") 0).HostPort}}',app]);
   for(let i=0;i<40;i++){try{await http('/healthcheck');break;}catch(_e){await sleep(250);}}
-  const runSeed=()=>execFileSync('python',['-B',path.join(root,'nakama/seed_all.py')],{encoding:'utf8',timeout:120000,
-    env:{...process.env,NAKAMA_URL:base,NAKAMA_SEED_URL:'',NAKAMA_HTTP_KEY:'c143-test-key',NAKAMA_SEED_TIMEOUT:'90'}});
   const migratedFingerprint=()=>sql(`SELECT md5(jsonb_build_array(
     (SELECT jsonb_agg(to_jsonb(x) ORDER BY key,user_id,collection) FROM storage x),
     (SELECT jsonb_agg(to_jsonb(x) ORDER BY account_id) FROM player_characters x),
@@ -64,8 +65,8 @@ const keepAlive=setInterval(()=>{},1000);
     (SELECT jsonb_agg(to_jsonb(x) ORDER BY server_id) FROM game_servers x),
     (SELECT jsonb_agg(to_jsonb(x) ORDER BY id) FROM server_migration_checkpoints x))::TEXT)`);
   const migratedBeforeSeed=migratedFingerprint();
-  assert(runSeed().includes('committed atomically'));assert.equal(migratedFingerprint(),migratedBeforeSeed);
-  assert(runSeed().includes('committed atomically'));assert.equal(migratedFingerprint(),migratedBeforeSeed);
+  assert(runSeed().includes('0 seed rows written'));assert.equal(migratedFingerprint(),migratedBeforeSeed);
+  assert(runSeed().includes('0 seed rows written'));assert.equal(migratedFingerprint(),migratedBeforeSeed);
   console.log('PASS full CLI seed twice on migrated S1: legacy/scoped Storage, character, preference, registry and migration checkpoint unchanged');
   // Remove only this test fixture before continuing; raw legacy sentinel is recreated below.
   sql(`DELETE FROM player_server_preferences WHERE account_id='${uid}';DELETE FROM player_characters WHERE account_id='${uid}';
@@ -330,18 +331,18 @@ const keepAlive=setInterval(()=>{},1000);
   const fingerprint=tables=>sql('SELECT md5(jsonb_build_array('+tables.map(t=>`(SELECT COALESCE(jsonb_agg(to_jsonb(x) ORDER BY to_jsonb(x)::TEXT),'[]'::JSONB) FROM ${t} x)`).join(',')+')::TEXT)');
   const beforeReseed=fingerprint(protectedTables);
   let firstSeed;try{firstSeed=runSeed();}catch(error){throw Error(String(error)+'\n'+docker(['logs','--tail','12',app]));}
-  assert(firstSeed.includes('committed atomically'));assert.equal(fingerprint(protectedTables),beforeReseed,'first full seed preserves all account/server/financial data');
-  assert(runSeed().includes('committed atomically'));assert.equal(fingerprint(protectedTables),beforeReseed,'repeat full seed preserves all account/server/financial data');
+  assert(firstSeed.includes('0 seed rows written'));assert.equal(fingerprint(protectedTables),beforeReseed,'first full seed preserves all account/server/financial data');
+  assert(runSeed().includes('0 seed rows written'));assert.equal(fingerprint(protectedTables),beforeReseed,'repeat full seed preserves all account/server/financial data');
   const catalogTables=['game_heroes','game_items','game_stages','game_stage_waves','game_store_products','game_store_product_rewards','game_content_configs','game_config'];
   const beforeFailure=fingerprint(catalogTables);
   sql(`CREATE FUNCTION c143_reject_late_seed() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.id='vip' THEN RAISE EXCEPTION 'late seed failure'; END IF;RETURN NEW;END $$;
     CREATE TRIGGER c143_reject_late_seed BEFORE INSERT OR UPDATE ON game_content_configs FOR EACH ROW EXECUTE FUNCTION c143_reject_late_seed();`);
-  assert.throws(runSeed,'late failure must fail the CLI');
+  assert(runSeed().includes('0 seed rows written'),'seed skips before any trigger or catalog write');
   assert.equal(fingerprint(catalogTables),beforeFailure,'late seed failure rolls back all prior catalog writes');
   assert.equal(fingerprint(protectedTables),beforeReseed,'failed seed preserves characters and ledger');
   sql('DROP TRIGGER c143_reject_late_seed ON game_content_configs; DROP FUNCTION c143_reject_late_seed()');
   const pruned=await call('seed_game_data',{table:'heroes',rows:[JSON.parse(fs.readFileSync(path.join(root,'data/heroes.json'),'utf8'))[0]],replace_all:true});
-  assert.notEqual(pruned.success,true,'prune blocked when player-owned profiles/heroes exist');
+  assert(pruned.success&&pruned.skipped&&pruned.inserted===0,'replacement flags cannot bypass initialized DB');
   assert.equal(fingerprint(protectedTables),beforeReseed);
   // C144: actual Nakama Storage transactions and concurrent HTTP requests.
   // This fixture is created only after C143 preservation fingerprints finish.

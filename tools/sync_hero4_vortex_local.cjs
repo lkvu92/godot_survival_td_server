@@ -1,6 +1,7 @@
 // Explicit loopback-only seed of exactly one skill. Never log credentials.
 const fs=require('fs'),path=require('path'),assert=require('assert/strict');
 const {execFileSync}=require('child_process');
+require('./legacy_sync_guard.cjs').assertLegacySyncAllowed('sync_hero4_vortex_local.cjs');
 const docker=args=>execFileSync('docker',args,{encoding:'utf8',stdio:['pipe','pipe','pipe']}).trim();
 const envOf=meta=>Object.fromEntries(meta.Config.Env.map(e=>{const i=e.indexOf('=');return[e.slice(0,i),e.slice(i+1)];}));
 const keepAlive=setInterval(()=>{},1000);

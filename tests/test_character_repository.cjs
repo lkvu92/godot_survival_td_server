@@ -45,3 +45,7 @@ assert.equal(runtime.leaderboardRecordWrite('combat_power_v2',a.accountId,'name'
 assert.deepEqual(boards,['s001:g1:combat_power_v2']);
 assert.equal(fn('characterRead')(nk,b,[{collection:'player_profiles',key:'main'}])[0].value.gold,200);
 console.log('PASS scoped gameplay runtime: shared compliance, inferred CAS, unknown collection rejection and leaderboard namespace');
+
+fn('characterWrite')(nk,a,[{collection:'player_combat_items',key:'active',value:{run_id:'pouch-a'},version:'*'}]);
+assert.equal(fn('characterRead')(nk,b,[{collection:'player_combat_items',key:'active'}]).length,0,'combat pouch must be server isolated');
+assert.equal(fn('characterRead')(nk,{...a,generation:2},[{collection:'player_combat_items',key:'active'}]).length,0,'combat pouch must be generation isolated');

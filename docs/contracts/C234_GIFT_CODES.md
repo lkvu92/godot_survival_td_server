@@ -1,6 +1,6 @@
 # C234 Gift codes
 
-Version: 1.1.0 | Status: ACTIVE | Updated: 2026-10-28
+Version: 1.1.1 | Status: ACTIVE | Updated: 2026-11-12
 
 ## Scope and delivery plan
 
@@ -48,9 +48,15 @@ Build backend; fault-injection runtime tests for atomic rollback, last-slot cont
 
 | Version | Date | Change |
 |---|---|---|
+| 1.1.1 | 2026-11-12 | Prepare missing-only disabled private imports for fresh DBs, preserving tester secrets and existing counters; explicit publication remains separate. |
 | 1.1.0 | 2026-10-28 | Add separate deploy-operator giftcode management and activate the existing private campaigns on local develop. |
 | 1.0.0 | 2026-10-28 | Initial giftcode contract, campaign templates, atomic mail redemption and Profile dialog. |
 
 ## Acceptance
 
 Implementation gates passed 2026-10-28. See server `docs/reports/C234_GIFT_CODES_VALIDATION.md` for evidence and live deployment/device acceptance limits. Campaign publication remains an operator action.
+
+
+## Fresh DB private import (1.1.1)
+
+Management CLI prepare-import reads the existing private upsert file and current target definitions through authenticated/operator list RPCs. It creates a NEW private file containing only absent codes with expected_revision=0 and enabled=false, preserving exact codes/rewards/timestamps and never regenerating the tester secret. Existing definitions/counters are untouched; source file is untouched. Expired/duplicate inputs and output overwrite are refused. Application is the existing explicit publish command; preparation performs no server mutations. Never attach private codes to public seed/client files or print tester values in logs. CLI handles pagination before deciding which rows are missing.

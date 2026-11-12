@@ -52,3 +52,6 @@ Console/Pub/Sub setup. Do not substitute the Play API credential's email without
 checking the actual Push subscription identity. Without RTDN, only receipts
 already persisted by client verification can recover independently of the app.
 Run `npm test` and the isolated native `server/tests/test_payment_delivery_runtime.cjs`.
+
+
+C274 v1.2 cluster ingress: register `https://gateway.lkvustudio.com/admob/ssv` with AdMob and `https://gateway.lkvustudio.com/google-play/rtdn` as Pub/Sub push URL. Set the matching OIDC audience on Pub/Sub and both verifier nodes. Gateway preserves the raw signed query, Authorization and body, probes readiness, and forwards once without automatic mutation replay. Each chosen verifier bridges to its local Nakama; shared DB, verifier/HTTP/session keys and durable recovery encryption key are required across nodes. Private `/google-play/verify` remains internal. Existing subscriptions are not changed by repository edits. Local loopback cannot receive real Google callbacks.

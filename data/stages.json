@@ -19,6 +19,29 @@
     ]
   },
   {
+    "id": "stage_0_admin_performance",
+    "arc_id": "arc_0",
+    "level": 1,
+    "order": 3,
+    "display_name": "Phòng Đo Hiệu Năng (Admin)",
+    "description": "Admin: gameplay 30/50/100/200 creep, đổi hero, tách lớp hiển thị và xuất JSON. Không phần thưởng.",
+    "background": "res://assets/bg/background.png",
+    "is_boss": false,
+    "exp_weight": 0,
+    "waves": [
+      {
+        "id": "admin_test_wave",
+        "wave_id": "wave_01",
+        "display_name": "Sandbox",
+        "entries": []
+      }
+    ],
+    "stage_rules": {
+      "admin_only": true,
+      "benchmark_version": 1
+    }
+  },
+  {
     "id": "stage_0_1",
     "arc_id": "arc_0",
     "level": 1,

@@ -1,0 +1,65 @@
+# C274: install per host after substituting __DOMAIN__, __STATE__, __HTTP_PORT__,
+# __IDENTITY_PORT__, __VERIFIER_PORT__. No internal credentials in this file.
+server {
+    listen 80;
+    server_name __DOMAIN__;
+    location ^~ /.well-known/acme-challenge/ { root /var/www/certbot; }
+    location / { return 301 https://$host$request_uri; }
+}
+
+server {
+    listen 443 ssl;
+    server_name __DOMAIN__;
+    ssl_certificate /etc/letsencrypt/live/__DOMAIN__/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/__DOMAIN__/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    client_max_body_size 8m;
+    add_header X-Content-Type-Options nosniff always;
+
+    location = /internal-ready { return 404; }
+    location ^~ /account/internal/ { return 404; }
+    location = /account/internal { return 404; }
+    location = /healthcheck {
+        proxy_pass http://127.0.0.1:17350/healthcheck;
+        proxy_connect_timeout 1s;
+        proxy_read_timeout 5s;
+        add_header Cache-Control no-store always;
+    }
+    location = /callback-health/verifier {
+        proxy_pass http://127.0.0.1:17350/callback-health/verifier;
+        proxy_connect_timeout 1s;
+        proxy_read_timeout 8s;
+        add_header Cache-Control no-store always;
+    }
+    location /account/ {
+        if (-f "__STATE__/maintenance") { return 503; }
+        proxy_pass http://127.0.0.1:__IDENTITY_PORT__;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+    location = /google-play/rtdn {
+        if (-f "__STATE__/maintenance") { return 503; }
+        proxy_pass http://127.0.0.1:__VERIFIER_PORT__;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+    location /google-play/ { return 404; }
+    location = /admob/ssv {
+        if (-f "__STATE__/maintenance") { return 503; }
+        proxy_pass http://127.0.0.1:__VERIFIER_PORT__;
+        proxy_set_header Host $host;
+    }
+    location / {
+        if (-f "__STATE__/maintenance") { return 503; }
+        proxy_pass http://127.0.0.1:__HTTP_PORT__;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_read_timeout 120s;
+        proxy_send_timeout 120s;
+    }
+}

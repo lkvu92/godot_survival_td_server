@@ -3,7 +3,11 @@ const MAIL_COLLECTION = 'player_mail';
 const MAIL_DAY = 86400000;
 const MAIL_FILTERS = ['all','unread','read','reward','expiring','system','battle_report'];
 function mailSettings(nk:nkruntime.Nakama):any {
-    const c=getRemoteConfigValue(nk,'system','mailbox',{warning_hours:24,retention_days:7});
+    let c: any = null;
+    try { c = getRemoteConfigValue(nk, 'system', 'mailbox'); } catch (_e) {}
+    if (!c) {
+        c = { warning_hours: 24, retention_days: 30 };
+    }
     if(!c || !Number.isSafeInteger(c.warning_hours)||c.warning_hours<1||c.warning_hours>720
         ||!Number.isSafeInteger(c.retention_days)||c.retention_days<1||c.retention_days>365)throw new Error('MAIL_CONFIG_INVALID');
     return c;
@@ -147,7 +151,7 @@ function mailClaimOne(nk:nkruntime.Nakama,userId:string,id:string):any {
                 const hero=h.value.heroes.find((entry:any)=>entry&&String(entry.hero_id||'')===reward.id);
                 const alreadyOwned=!!hero&&hero.owned===true;
                 if(hero)hero.owned=true;
-                else h.value.heroes.push({hero_id:reward.id,level:1,exp:0,next_level_exp:1000,owned:true,current_attribute:{}});
+                else h.value.heroes.push({hero_id:reward.id,level:1,exp:0,next_level_exp:progressionNextHeroExp(nk,1),owned:true,current_attribute:{}});
                 heroesChanged=true;
                 if(!alreadyOwned)assetChanges.push({type:'hero',id:reward.id,delta:1,balance_after:1});
             }

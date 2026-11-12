@@ -33,7 +33,9 @@ function cpHeroAttributes(hero: any, level: number, progression: any): any {
     }
     return result;
 }
-function cpAmplification(level: number, progression: any): number {
+function cpAmplification(level: number, progression: any, element: string = ""): number {
+    const maps = cpObject(cpObject(progression.element_combat).root_levels);
+    if (Object.keys(maps).length) return cpNumber(cpObject(maps[element])[String(Math.max(0,Math.floor(level)))]);
     level = cpClamp(Math.floor(level), 0, cpNumber(cpObject(progression.element_upgrade).max_level));
     for (const tier of cpArray(cpObject(progression.element_combat).level_amplification_tiers)) {
         if (level >= tier.level_min && level <= tier.level_max) return cpNumber(tier.base_pct) + (level-cpNumber(tier.base_level))*cpNumber(tier.per_level_pct);
@@ -118,7 +120,7 @@ function cpEvaluate(hero: any, level: number, affinities: any, roots: any, equip
     const cfg = progression.combat_power, ec = progression.element_combat;
     const a = cpApplyEquipment(cpHeroAttributes(hero,level,progression),equipped,cfg,ec);
     const crit = 1+cpClamp(cpNumber(a.crit_rate),0,1)*(cpClamp(cpNumber(a.crit_damage,1),1,cpNumber(cfg.crit_damage_cap))-1);
-    const element = String(hero.element || ""), amp = cpAmplification(cpNumber(roots[element]),progression);
+    const element = String(hero.element || ""), amp = cpAmplification(cpNumber(roots[element]),progression,element);
     const attackMultiplier = 1+Math.max(0,cpNumber(affinities[element]))*amp*0.0001;
     const atk = Math.max(0,cpNumber(a.atk));
     const basicRate = cpBasicAttackRate(cpNumber(a.attack_speed));
@@ -133,7 +135,7 @@ function cpEvaluate(hero: any, level: number, affinities: any, roots: any, equip
     let incoming = 0;
     const elements = cpArray(ec.supported_elements);
     for (const incomingElement of elements) {
-        const resist = cpNumber(ec.affinity_resistance_ratio)*Math.max(0,cpNumber(affinities[incomingElement]))*(1+cpAmplification(cpNumber(roots[incomingElement]),progression)*0.01);
+        const resist = cpNumber(ec.affinity_resistance_ratio)*Math.max(0,cpNumber(affinities[incomingElement]))*(1+cpAmplification(cpNumber(roots[incomingElement]),progression,incomingElement)*0.01);
         const counter = cpNumber(cpObject(cpObject(ec.matchup_modifier_pct)[incomingElement])[element]);
         incoming += 1+Math.max(cpNumber(ec.modifier_floor_pct),counter-resist-cpNumber(a.element_resist_pct))*0.01;
     }
@@ -192,7 +194,7 @@ function calculateCombatPower(profile: any, states: any[], inventory: any[], her
 }
 function readCombatPowerCatalog(nk: nkruntime.Nakama): any {
     const config = nk.sqlQuery("SELECT value FROM game_config WHERE key='progression'",[]);
-    return {progression:config.length?cpObject(config[0].value):{},
+    return {progression:srOverlayProgression(nk,config.length?cpObject(config[0].value):{}),
         heroes:nk.sqlQuery("SELECT id, element, auto_basic_attack, price, attributes, level_up_stats, starting_skills FROM game_heroes ORDER BY id",[]),
         skills:nk.sqlQuery("SELECT id, levels, cast_config, skill_class FROM game_skills ORDER BY id",[]),
         items:nk.sqlQuery("SELECT id, category, attributes FROM game_items WHERE category='talisman' ORDER BY id",[])};
