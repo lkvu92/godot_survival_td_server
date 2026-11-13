@@ -1,3 +1,4 @@
+- [Log, Sanity Check và Truy vấn — checklist triển khai](LOG_SANITY_QUERY_IMPLEMENTATION_CHECKLIST.md): PLANNED v1.0.0; gate G0–G5, transaction/ledger, match session, archive, retention và rollout. [Thiết kế v1.1](LOG_SANITY_QUERY_DESIGN.md).
 - [Fresh-cluster bootstrap coverage audit](reports/BOOTSTRAP_COVERAGE_20261112.md): confirmed privacy-setting omission, complete core counts and private gift import workflow; live repair/publication remain explicit.
 - [C239 fresh local cluster v2 readiness](reports/C239_LOCAL_CLUSTER_V2_PLAN.md): guarded 70-stage migration, rollback rehearsal and 210 encounter checks; live apply remains explicit.
 - [C119 empty-local-catalog repair evidence](reports/C119_EMPTY_LOCAL_CATALOG.md): plan and disposable PostgreSQL rehearsal; local apply remains explicit.
@@ -426,7 +427,8 @@ C252 1.1.2: production bulk-catalog timeout; remove redundant server JSON round-
 
 - [C272 Admin creep performance](contracts/C272_ADMIN_CREEP_PERFORMANCE.md) - status presentation optimization and admin-only Arc 0 benchmark.
 
-- [C273 — Quản lý Linh Căn trực tiếp](contracts/C273_SPIRIT_ROOT_MANAGEMENT.md) — DB, API, admin và gameplay.
+- [C273 — Quản lý Linh Căn trực tiếp](contracts/C273_SPIRIT_ROOT_MANAGEMENT.md) — v2.0.0: Master Data + Bảng Lộ Trình Chung (`{element}`), không giới hạn số hệ, DB, API, Godot động & Công cụ nhập công thức `x = level` ([Hướng dẫn vận hành](SPIRIT_ROOT_MANAGEMENT.md)).
+- [Quản lý Pháp Bảo v2](TALISMAN_MANAGEMENT.md) — Kiến trúc Master Data + Bảng Cấp Độ Chung (`{fragment}`), độ bền/tiêu hao chiến đấu & Công cụ nhập công thức `x = level`.
 
 - C143 v1.6.0: tên server chỉ lấy từ DB, bỏ đồng bộ catalog JSON; mutation trả bản ghi DB và trạng thái job xóa thực tế.
 

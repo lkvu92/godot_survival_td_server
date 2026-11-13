@@ -325,9 +325,55 @@ function talismanUpgradeSuccessRate(upgrade: any, currentLevel: number): number 
 }
 
 function talismanUpgradeQuote(nk: nkruntime.Nakama, level: number, items: any[], resources: any, talismanId: number = 0): any {
+    const currentLevel = Math.max(1, Math.floor(Number(level || 1)));
+
+    // C280: Prefer database-driven talisman levels when configured.
+    if (talismanId > 0 && typeof talismanDbGet === "function") {
+        try {
+            const tm = talismanDbGet(nk, talismanId);
+            if (tm && Array.isArray(tm.levels) && tm.levels.length > 0) {
+                const maxLevel = tm.max_level || 30;
+                if (currentLevel >= maxLevel) return { maxed: true, current_level: currentLevel, target_level: maxLevel };
+                const targetLevel = currentLevel + 1;
+                const targetRow = tm.levels.find(l => l.level === targetLevel);
+                if (targetRow) {
+                    const goldCost = Math.max(0, Math.floor(Number(targetRow.gold_cost || 0)));
+                    const successRate = Math.max(0, Math.min(100, Math.round(Number(targetRow.success_rate_bps || 0) / 100)));
+                    const materials = (targetRow.materials || []).map((m: any) => ({
+                        item_id: String(m.item_id),
+                        quantity: Number(m.quantity || 1),
+                        owned: talismanItemQuantity(items, String(m.item_id))
+                    }));
+
+                    // Find primary material and fragment material for legacy client compatibility
+                    const primaryMat = materials.find((m: any) => m.item_id.startsWith("talisman_heavenly_crystal")) || materials[0] || { item_id: "", quantity: 0, owned: 0 };
+                    const fragmentMat = materials.find((m: any) => m.item_id.startsWith("talisman_fragment_")) || { item_id: `talisman_fragment_${talismanId}`, quantity: 0, owned: 0 };
+
+                    return {
+                        maxed: false,
+                        current_level: currentLevel,
+                        target_level: targetLevel,
+                        material_id: primaryMat.item_id,
+                        material_quantity: primaryMat.quantity,
+                        material_owned: primaryMat.owned,
+                        gold_cost: goldCost,
+                        gold_owned: Math.max(0, Number(resources.gold || 0)),
+                        success_rate: successRate,
+                        fragment_id: fragmentMat.item_id,
+                        fragment_quantity: fragmentMat.quantity,
+                        fragment_owned: fragmentMat.owned,
+                        materials,
+                        attributes: targetRow.attributes || []
+                    };
+                }
+            }
+        } catch (_err) {
+            // Fallback to legacy config if DB lookup fails
+        }
+    }
+
     const upgrade = talismanJsonObject(talismanConfig(nk).upgrade);
     const maxLevel = Math.max(1, Math.floor(Number(upgrade.max_level || 30)));
-    const currentLevel = Math.max(1, Math.floor(Number(level || 1)));
     if (currentLevel >= maxLevel) return { maxed: true, current_level: currentLevel, target_level: maxLevel };
     const targetLevel = currentLevel + 1;
     const tiers: any[] = Array.isArray(upgrade.tiers) ? upgrade.tiers : [];
@@ -346,7 +392,7 @@ function talismanUpgradeQuote(nk: nkruntime.Nakama, level: number, items: any[],
     const fallbackMilestone = [10, 20, 30].indexOf(targetLevel) >= 0 ? targetLevel : 0;
     const fragmentQuantity = Math.max(0, Math.floor(Number(milestones[String(targetLevel)] || fallbackMilestone)));
     const fragmentId = talismanId > 0 ? `talisman_fragment_${talismanId}` : "";
-	const successRate = talismanUpgradeSuccessRate(upgrade, currentLevel);
+    const successRate = talismanUpgradeSuccessRate(upgrade, currentLevel);
     return {
         maxed: false, current_level: currentLevel, target_level: targetLevel,
         material_id: materialId, material_quantity: materialQuantity,
@@ -664,22 +710,40 @@ const talismanAction: nkruntime.RpcFunction = (ctx, _logger, nk, payload): strin
 			if (Number(resources.gold || 0) < Number(quote.gold_cost || 0)) {
 				return JSON.stringify({ success: false, message: `Not enough gold (need ${quote.gold_cost})`, quote });
 			}
-			if (Number(quote.material_owned || 0) < Number(quote.material_quantity || 0)) {
-				return JSON.stringify({ success: false, message: `Not enough ${quote.material_id} (need ${quote.material_quantity})`, quote });
-			}
-			const fragmentQuantity = Number(quote.fragment_quantity || 0);
-			const fragmentId = `talisman_fragment_${talismanId}`;
-			if (fragmentQuantity > 0 && talismanItemQuantity(items, fragmentId) < fragmentQuantity) {
-				return JSON.stringify({ success: false, message: `Not enough ${fragmentId} (need ${fragmentQuantity})`, quote });
+			if (Array.isArray(quote.materials) && quote.materials.length > 0) {
+				for (const mat of quote.materials) {
+					if (Number(mat.owned || 0) < Number(mat.quantity || 0)) {
+						return JSON.stringify({ success: false, message: `Thiếu nguyên liệu: ${mat.item_id} (cần ${mat.quantity})`, quote });
+					}
+				}
+			} else {
+				if (Number(quote.material_owned || 0) < Number(quote.material_quantity || 0)) {
+					return JSON.stringify({ success: false, message: `Not enough ${quote.material_id} (need ${quote.material_quantity})`, quote });
+				}
+				const fragmentQuantity = Number(quote.fragment_quantity || 0);
+				const fragmentId = `talisman_fragment_${talismanId}`;
+				if (fragmentQuantity > 0 && talismanItemQuantity(items, fragmentId) < fragmentQuantity) {
+					return JSON.stringify({ success: false, message: `Not enough ${fragmentId} (need ${fragmentQuantity})`, quote });
+				}
 			}
 			if (useCharm && talismanItemQuantity(items, TALISMAN_ENHANCE_CHARM_ID) < 1) {
 				return JSON.stringify({ success: false, message: "Not enough talisman enhancement charm", quote });
 			}
-			if (!talismanRemoveItems(items, String(quote.material_id), Number(quote.material_quantity))) {
-				return JSON.stringify({ success: false, message: "Material debit failed" });
-			}
-			if (fragmentQuantity > 0 && !talismanRemoveItems(items, fragmentId, fragmentQuantity)) {
-				return JSON.stringify({ success: false, message: "Fragment debit failed", quote });
+			if (Array.isArray(quote.materials) && quote.materials.length > 0) {
+				for (const mat of quote.materials) {
+					if (!talismanRemoveItems(items, String(mat.item_id), Number(mat.quantity))) {
+						return JSON.stringify({ success: false, message: `Trừ nguyên liệu thất bại: ${mat.item_id}`, quote });
+					}
+				}
+			} else {
+				if (!talismanRemoveItems(items, String(quote.material_id), Number(quote.material_quantity))) {
+					return JSON.stringify({ success: false, message: "Material debit failed" });
+				}
+				const fragmentQuantity = Number(quote.fragment_quantity || 0);
+				const fragmentId = `talisman_fragment_${talismanId}`;
+				if (fragmentQuantity > 0 && !talismanRemoveItems(items, fragmentId, fragmentQuantity)) {
+					return JSON.stringify({ success: false, message: "Fragment debit failed", quote });
+				}
 			}
 			if (useCharm && !talismanRemoveItems(items, TALISMAN_ENHANCE_CHARM_ID, 1)) {
 				return JSON.stringify({ success: false, message: "Enhancement charm debit failed", quote });
@@ -693,11 +757,17 @@ const talismanAction: nkruntime.RpcFunction = (ctx, _logger, nk, payload): strin
 			if (!upgradeSucceeded) {
 				// Costs have already been consumed; level and rolled stats remain unchanged.
 			} else {
-            const growth = talismanJsonObject(attrs.stat_growth);
-            const currentStats = talismanJsonObject(target.current_stats);
-			for (const key of Object.keys(growth)) currentStats[key] = Number(currentStats[key] || 0) + Number(growth[key] || 0);
-			level = Number(quote.target_level);
-			target.level = level; target.exp = 0; target.max_exp = 1; target.current_stats = currentStats;
+				const currentStats = talismanJsonObject(target.current_stats);
+				if (Array.isArray(quote.attributes) && quote.attributes.length > 0) {
+					for (const attr of quote.attributes) {
+						currentStats[attr.code] = Number(attr.value);
+					}
+				} else {
+					const growth = talismanJsonObject(attrs.stat_growth);
+					for (const key of Object.keys(growth)) currentStats[key] = Number(currentStats[key] || 0) + Number(growth[key] || 0);
+				}
+				level = Number(quote.target_level);
+				target.level = level; target.exp = 0; target.max_exp = 1; target.current_stats = currentStats;
 			}
         } else {
             if (target.is_repairable === false || attrs.is_repairable === false) return JSON.stringify({ success: false, message: "Talisman cannot be repaired" });

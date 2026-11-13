@@ -445,6 +445,9 @@ function linkedRpc_get_stage_plan(ctx: nkruntime.Context, logger: nkruntime.Logg
 function linkedRpc_get_element_upgrade_state(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return accountGuardedRpc("get_element_upgrade_state", getElementUpgradeState)(ctx, logger, nk, payload);
 }
+function linkedRpc_get_talisman_upgrade_state(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return accountGuardedRpc("get_talisman_upgrade_state", getTalismanUpgradeState)(ctx, logger, nk, payload);
+}
 
 function linkedRpc_upgrade_element(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return accountGuardedRpc("upgrade_element", gatedUpgradeElement)(ctx, logger, nk, payload);
@@ -670,7 +673,17 @@ function InitModule(
     initializer.registerRpc('admin_spirit_root_save', rpcAdminSpiritRootSave);
     initializer.registerRpc('admin_spirit_root_delete', rpcAdminSpiritRootDelete);
     initializer.registerRpc('admin_spirit_root_material_list', rpcAdminSpiritRootMaterials);
+    initializer.registerRpc('admin_spirit_root_level_template_list', rpcAdminSpiritRootLevelTemplateList);
+    initializer.registerRpc('admin_spirit_root_level_template_save', rpcAdminSpiritRootLevelTemplateSave);
     initializer.registerRpc('get_element_upgrade_state', linkedRpc_get_element_upgrade_state);
+    initializer.registerRpc('admin_talisman_list', rpcAdminTalismanList);
+    initializer.registerRpc('admin_talisman_get', rpcAdminTalismanGet);
+    initializer.registerRpc('admin_talisman_save', rpcAdminTalismanSave);
+    initializer.registerRpc('admin_talisman_delete', rpcAdminTalismanDelete);
+    initializer.registerRpc('admin_talisman_material_list', rpcAdminTalismanMaterials);
+    initializer.registerRpc('admin_talisman_level_template_list', rpcAdminTalismanLevelTemplateList);
+    initializer.registerRpc('admin_talisman_level_template_save', rpcAdminTalismanLevelTemplateSave);
+    initializer.registerRpc('get_talisman_upgrade_state', linkedRpc_get_talisman_upgrade_state);
     initializer.registerRpc('admin_item_list', rpcAdminItemList);
     initializer.registerRpc('admin_item_get', rpcAdminItemGet);
     initializer.registerRpc('admin_item_update', rpcAdminItemUpdate);

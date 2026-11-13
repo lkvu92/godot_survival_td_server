@@ -5656,6 +5656,257 @@ const confirmGoogleLink = (ctx, logger, nk, payload) => {
   }
 };
 
+const TALISMAN_SAFE_MAX = "9007199254740991";
+const TALISMAN_QUALITIES = ["low", "mid", "high", "ancient", "law"];
+const TALISMAN_TYPES = ["attack", "defense", "speed", "spirit", "magic"];
+const TALISMAN_ELEMENTS = ["metal", "wood", "water", "fire", "earth", "none"];
+function tmObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value) ? value : {};
+}
+function tmDecimal(value, positive = false) {
+  return typeof value === "string" && /^(0|[1-9][0-9]*)$/.test(value) && (value.length < 16 || value.length === 16 && value <= TALISMAN_SAFE_MAX) && (!positive || value !== "0");
+}
+function talismanDbReadTemplates(nk) {
+  const rows = nk.sqlQuery(`
+      SELECT level, gold_cost::TEXT, success_rate_bps, materials
+      FROM game_talisman_level_templates
+      ORDER BY level ASC
+    `, []);
+  return rows.map((r) => ({
+    level: Number(r.level),
+    gold_cost: String(r.gold_cost || "0"),
+    success_rate_bps: Number(r.success_rate_bps || 0),
+    materials: parseJsonb(r.materials) || []
+  }));
+}
+function talismanBuildDynamicLevels(talismanId, maxLevel, baseStats, growthStats, templates) {
+  const levels = [];
+  const templateMap = /* @__PURE__ */ new Map();
+  for (const t of templates) templateMap.set(t.level, t);
+  const statKeys = Array.from(/* @__PURE__ */ new Set([...Object.keys(baseStats || {}), ...Object.keys(growthStats || {})]));
+  for (let lvl = 1; lvl <= maxLevel; lvl++) {
+    const tmpl = templateMap.get(lvl) || {
+      level: lvl,
+      gold_cost: "0",
+      success_rate_bps: 1e4,
+      materials: []
+    };
+    const attributes = [];
+    for (const key of statKeys) {
+      const base = Number(baseStats[key] || 0);
+      const inc = Number(growthStats[key] || 0);
+      const total = Number((base + (lvl - 1) * inc).toFixed(2));
+      attributes.push({ code: key, value: total });
+    }
+    const resolvedMaterials = (tmpl.materials || []).map((m) => ({
+      item_id: m.item_id === "{fragment}" ? `talisman_fragment_${talismanId}` : m.item_id,
+      quantity: String(m.quantity || "1")
+    }));
+    levels.push({
+      level: lvl,
+      gold_cost: String(tmpl.gold_cost || "0"),
+      success_rate_bps: Number(tmpl.success_rate_bps || 0),
+      materials: resolvedMaterials,
+      attributes
+    });
+  }
+  return levels;
+}
+function talismanValidateMaster(input) {
+  const tm = tmObject(input);
+  const id = Number(tm.id);
+  if (!Number.isInteger(id) || id < 1 || id > 1e3) return "ID ph\xE1p b\u1EA3o kh\xF4ng h\u1EE3p l\u1EC7";
+  if (typeof tm.display_name !== "string" || !tm.display_name.trim() || tm.display_name.length > 100) return "T\xEAn ph\xE1p b\u1EA3o kh\xF4ng h\u1EE3p l\u1EC7";
+  if (typeof tm.item_id !== "string" || !/^[a-z0-9_]{1,100}$/.test(tm.item_id)) return "item_id kh\xF4ng h\u1EE3p l\u1EC7";
+  if (TALISMAN_QUALITIES.indexOf(String(tm.quality)) < 0) return "Ph\u1EA9m c\u1EA5p (quality) kh\xF4ng h\u1EE3p l\u1EC7";
+  if (TALISMAN_TYPES.indexOf(String(tm.type)) < 0) return "Lo\u1EA1i (type) kh\xF4ng h\u1EE3p l\u1EC7";
+  if (TALISMAN_ELEMENTS.indexOf(String(tm.element)) < 0) return "H\u1EC7 ng\u0169 h\xE0nh (element) kh\xF4ng h\u1EE3p l\u1EC7";
+  if (typeof tm.active !== "boolean") return "Tr\u1EA1ng th\xE1i active kh\xF4ng h\u1EE3p l\u1EC7";
+  if (!Number.isInteger(tm.max_level) || Number(tm.max_level) < 1 || Number(tm.max_level) > 100) {
+    return "Max level ph\u1EA3i t\u1EEB 1 \u0111\u1EBFn 100";
+  }
+  if (Number(tm.max_battle_uses || 0) < 1 || Number(tm.max_battle_uses || 0) > 99) {
+    return "S\u1ED1 l\u1EA7n d\xF9ng m\u1ED7i tr\u1EADn ph\u1EA3i t\u1EEB 1 \u0111\u1EBFn 99";
+  }
+  if (Number(tm.durability_cost_per_cast || 0) < 0 || Number(tm.durability_cost_per_battle || 0) < 0) {
+    return "\u0110\u1ED9 b\u1EC1n ti\xEAu hao kh\xF4ng \u0111\u01B0\u1EE3c \xE2m";
+  }
+  if (Number(tm.repair_cost_per_point || 0) < 0) {
+    return "Chi ph\xED s\u1EEDa ch\u1EEFa m\u1ED7i \u0111i\u1EC3m kh\xF4ng \u0111\u01B0\u1EE3c \xE2m";
+  }
+  return "";
+}
+function talismanValidateTemplates(input) {
+  if (!Array.isArray(input) || input.length === 0 || input.length > 100) {
+    return "Danh s\xE1ch c\u1EA5p \u0111\u1ED9 ph\u1EA3i t\u1EEB 1 \u0111\u1EBFn 100 c\u1EA5p";
+  }
+  for (let i = 0; i < input.length; i++) {
+    const row = tmObject(input[i]);
+    const prefix = `Level ${i + 1}: `;
+    if (row.level !== i + 1 || !tmDecimal(row.gold_cost)) return prefix + "V\xE0ng ho\u1EB7c th\u1EE9 t\u1EF1 level kh\xF4ng h\u1EE3p l\u1EC7";
+    if (!Number.isInteger(row.success_rate_bps) || Number(row.success_rate_bps) < 0 || Number(row.success_rate_bps) > 1e4) {
+      return prefix + "T\u1EF7 l\u1EC7 ph\u1EA3i t\u1EEB 0 \u0111\u1EBFn 100%";
+    }
+    if (!Array.isArray(row.materials) || row.materials.length > 20) return prefix + "T\u1ED1i \u0111a 20 nguy\xEAn li\u1EC7u";
+    const seen = [];
+    for (const raw of row.materials) {
+      const material = tmObject(raw);
+      if (typeof material.item_id !== "string" || !material.item_id || material.item_id.length > 200 || material.item_id === "talisman_enhance_charm" || seen.indexOf(material.item_id) >= 0 || !tmDecimal(material.quantity, true)) {
+        return prefix + "Nguy\xEAn li\u1EC7u tr\xF9ng, kh\xF4ng h\u1EE3p l\u1EC7 ho\u1EB7c s\u1ED1 l\u01B0\u1EE3ng ph\u1EA3i d\u01B0\u01A1ng";
+      }
+      seen.push(material.item_id);
+    }
+  }
+  return "";
+}
+function talismanDbRead(nk, id = 0, includeLevels = false) {
+  const rows = nk.sqlQuery(`
+      SELECT id, item_id, display_name, tier, quality, type, element,
+             description, skill_id, skill_name, skill_description,
+             max_level, active, sort_order, max_battle_uses,
+             durability_cost_per_cast, durability_cost_per_battle,
+             repair_cost_per_point, severe_repair_item_id, severe_repair_item_quantity,
+             base_stats, stat_growth
+      FROM game_talismans
+      WHERE ($1 = 0 OR id = $1)
+      ORDER BY sort_order, id
+    `, [id]);
+  let templates = [];
+  if (includeLevels && rows.length > 0) {
+    templates = talismanDbReadTemplates(nk);
+  }
+  return rows.map((row) => {
+    const tid = Number(row.id);
+    const maxLevel = Number(row.max_level || 30);
+    const baseStats = parseJsonb(row.base_stats) || {};
+    const statGrowth = parseJsonb(row.stat_growth) || {};
+    const record = {
+      id: tid,
+      item_id: String(row.item_id || `talisman_${tid}`),
+      display_name: String(row.display_name),
+      tier: String(row.tier || "H\u1EA1 ph\u1EA9m"),
+      quality: String(row.quality || "low"),
+      type: String(row.type || "attack"),
+      element: String(row.element || "none"),
+      description: String(row.description || ""),
+      skill_id: String(row.skill_id || ""),
+      skill_name: String(row.skill_name || ""),
+      skill_description: String(row.skill_description || ""),
+      max_level: maxLevel,
+      active: row.active === true,
+      sort_order: Number(row.sort_order || tid),
+      max_battle_uses: Number(row.max_battle_uses || 3),
+      durability_cost_per_cast: Number(row.durability_cost_per_cast || 1),
+      durability_cost_per_battle: Number(row.durability_cost_per_battle || 3),
+      repair_cost_per_point: Number(row.repair_cost_per_point || 50),
+      severe_repair_item_id: String(row.severe_repair_item_id || "talisman_heavenly_crystal"),
+      severe_repair_item_quantity: Number(row.severe_repair_item_quantity || 2),
+      base_stats: baseStats,
+      stat_growth: statGrowth
+    };
+    if (includeLevels) {
+      record.levels = talismanBuildDynamicLevels(tid, maxLevel, baseStats, statGrowth, templates);
+    }
+    return record;
+  });
+}
+function talismanDbGet(nk, id) {
+  const list = talismanDbRead(nk, id, true);
+  return list.length > 0 ? list[0] : null;
+}
+function talismanAdminRpc(ctx, nk, payload, operation) {
+  if (!isConfigAdmin(ctx)) throw { message: "Forbidden", code: 7 };
+  let request;
+  try {
+    request = JSON.parse(payload || "{}");
+  } catch (_) {
+    return JSON.stringify({ success: false, code: 400, message: "JSON kh\xF4ng h\u1EE3p l\u1EC7" });
+  }
+  try {
+    if (operation === "materials") {
+      const req2 = tmObject(request), limit = Math.min(100, Math.max(1, Number(req2.limit) || 30));
+      const search = String(req2.search || "").slice(0, 100), cursor = String(req2.cursor || "").slice(0, 200);
+      const rows = nk.sqlQuery(`
+              SELECT id, display_name FROM game_items
+              WHERE active = TRUE AND id <> 'talisman_enhance_charm'
+                AND id > $1 AND (id ILIKE $2 OR display_name ILIKE $2)
+              ORDER BY id LIMIT $3
+            `, [cursor, "%" + search + "%", Math.floor(limit) + 1]);
+      return JSON.stringify({
+        success: true,
+        data: {
+          items: rows.slice(0, limit),
+          next_cursor: rows.length > limit ? String(rows[limit - 1].id) : ""
+        }
+      });
+    }
+    if (operation === "list") return JSON.stringify({ success: true, data: talismanDbRead(nk, 0, false) });
+    if (operation === "level_template_list") {
+      return JSON.stringify({ success: true, data: talismanDbReadTemplates(nk) });
+    }
+    if (operation === "level_template_save") {
+      const req2 = tmObject(request);
+      const levels = req2.levels;
+      const error = talismanValidateTemplates(levels);
+      if (error) return JSON.stringify({ success: false, code: 422, message: error });
+      nk.sqlQuery("SELECT talisman_level_template_save_batch($1::jsonb, $2)", [JSON.stringify(levels), ctx.userId || "admin"]);
+      return JSON.stringify({ success: true, data: talismanDbReadTemplates(nk) });
+    }
+    const req = tmObject(request);
+    const id = Number(req.id || 0);
+    if (!id) return JSON.stringify({ success: false, code: 400, message: "ID ph\xE1p b\u1EA3o kh\xF4ng h\u1EE3p l\u1EC7" });
+    if (operation === "save") {
+      const error = talismanValidateMaster(request);
+      if (error) return JSON.stringify({ success: false, code: 422, message: error });
+      nk.sqlQuery("SELECT talisman_save_v2($1::jsonb, $2)", [JSON.stringify(request), ctx.userId || "admin"]);
+    } else if (operation === "delete") {
+      nk.sqlExec(`
+              WITH disabled AS (UPDATE game_talismans SET active = FALSE, updated_at = NOW() WHERE id = $1 RETURNING id)
+              INSERT INTO talisman_admin_audit (actor, talisman_id, action)
+              SELECT $2, id, 'disable' FROM disabled
+            `, [id, ctx.userId || "admin"]);
+    }
+    const record = talismanDbGet(nk, id);
+    return JSON.stringify(record ? { success: true, data: record } : { success: false, code: 404, message: "Kh\xF4ng t\xECm th\u1EA5y ph\xE1p b\u1EA3o" });
+  } catch (error) {
+    const message = String(error instanceof Error ? error.message : error);
+    return JSON.stringify({
+      success: false,
+      code: 422,
+      message: message.indexOf("ID ph\xE1p b\u1EA3o kh\xF4ng h\u1EE3p l\u1EC7") >= 0 ? "ID ph\xE1p b\u1EA3o kh\xF4ng h\u1EE3p l\u1EC7" : message.indexOf("Nguy\xEAn li\u1EC7u") >= 0 ? "Nguy\xEAn li\u1EC7u kh\xF4ng t\u1ED3n t\u1EA1i ho\u1EB7c \u0111\xE3 t\u1EAFt" : "Kh\xF4ng th\u1EC3 \u0111\u1ECDc/l\u01B0u c\u1EA5u h\xECnh ph\xE1p b\u1EA3o; ki\u1EC3m tra c\u1EA5u h\xECnh d\u1EEF li\u1EC7u"
+    });
+  }
+}
+function rpcAdminTalismanList(c, _l, n, p) {
+  return talismanAdminRpc(c, n, p, "list");
+}
+function rpcAdminTalismanGet(c, _l, n, p) {
+  return talismanAdminRpc(c, n, p, "get");
+}
+function rpcAdminTalismanSave(c, _l, n, p) {
+  return talismanAdminRpc(c, n, p, "save");
+}
+function rpcAdminTalismanDelete(c, _l, n, p) {
+  return talismanAdminRpc(c, n, p, "delete");
+}
+function rpcAdminTalismanMaterials(c, _l, n, p) {
+  return talismanAdminRpc(c, n, p, "materials");
+}
+function rpcAdminTalismanLevelTemplateList(c, _l, n, p) {
+  return talismanAdminRpc(c, n, p, "level_template_list");
+}
+function rpcAdminTalismanLevelTemplateSave(c, _l, n, p) {
+  return talismanAdminRpc(c, n, p, "level_template_save");
+}
+const getTalismanUpgradeState = (ctx, _logger, nk, payload) => {
+  if (!ctx.userId) throw { message: "Unauthenticated", code: 16 };
+  const req = tmObject(JSON.parse(payload || "{}"));
+  if (req.talisman_id === "all") return JSON.stringify({ success: true, talismans: talismanDbRead(nk, 0, false) });
+  const id = Number(req.talisman_id || 0);
+  const talisman = talismanDbGet(nk, id);
+  return JSON.stringify(talisman ? { success: true, talisman } : { success: false, message: "Ph\xE1p b\u1EA3o kh\xF4ng t\u1ED3n t\u1EA1i" });
+};
+
 const useConsumable = (ctx, _logger, nk, payload) => {
   const fail = (message) => JSON.stringify({ success: false, message });
   let req;
@@ -5966,9 +6217,48 @@ function talismanUpgradeSuccessRate(upgrade, currentLevel) {
   return Math.max(0, 15 - (currentLevel - 25) * 3);
 }
 function talismanUpgradeQuote(nk, level, items, resources, talismanId = 0) {
+  const currentLevel = Math.max(1, Math.floor(Number(level || 1)));
+  if (talismanId > 0 && typeof talismanDbGet === "function") {
+    try {
+      const tm = talismanDbGet(nk, talismanId);
+      if (tm && Array.isArray(tm.levels) && tm.levels.length > 0) {
+        const maxLevel2 = tm.max_level || 30;
+        if (currentLevel >= maxLevel2) return { maxed: true, current_level: currentLevel, target_level: maxLevel2 };
+        const targetLevel2 = currentLevel + 1;
+        const targetRow = tm.levels.find((l) => l.level === targetLevel2);
+        if (targetRow) {
+          const goldCost2 = Math.max(0, Math.floor(Number(targetRow.gold_cost || 0)));
+          const successRate2 = Math.max(0, Math.min(100, Math.round(Number(targetRow.success_rate_bps || 0) / 100)));
+          const materials = (targetRow.materials || []).map((m) => ({
+            item_id: String(m.item_id),
+            quantity: Number(m.quantity || 1),
+            owned: talismanItemQuantity(items, String(m.item_id))
+          }));
+          const primaryMat = materials.find((m) => m.item_id.startsWith("talisman_heavenly_crystal")) || materials[0] || { item_id: "", quantity: 0, owned: 0 };
+          const fragmentMat = materials.find((m) => m.item_id.startsWith("talisman_fragment_")) || { item_id: `talisman_fragment_${talismanId}`, quantity: 0, owned: 0 };
+          return {
+            maxed: false,
+            current_level: currentLevel,
+            target_level: targetLevel2,
+            material_id: primaryMat.item_id,
+            material_quantity: primaryMat.quantity,
+            material_owned: primaryMat.owned,
+            gold_cost: goldCost2,
+            gold_owned: Math.max(0, Number(resources.gold || 0)),
+            success_rate: successRate2,
+            fragment_id: fragmentMat.item_id,
+            fragment_quantity: fragmentMat.quantity,
+            fragment_owned: fragmentMat.owned,
+            materials,
+            attributes: targetRow.attributes || []
+          };
+        }
+      }
+    } catch (_err) {
+    }
+  }
   const upgrade = talismanJsonObject(talismanConfig(nk).upgrade);
   const maxLevel = Math.max(1, Math.floor(Number(upgrade.max_level || 30)));
-  const currentLevel = Math.max(1, Math.floor(Number(level || 1)));
   if (currentLevel >= maxLevel) return { maxed: true, current_level: currentLevel, target_level: maxLevel };
   const targetLevel = currentLevel + 1;
   const tiers = Array.isArray(upgrade.tiers) ? upgrade.tiers : [];
@@ -6351,22 +6641,40 @@ const talismanAction = (ctx, _logger, nk, payload) => {
       if (Number(resources.gold || 0) < Number(quote.gold_cost || 0)) {
         return JSON.stringify({ success: false, message: `Not enough gold (need ${quote.gold_cost})`, quote });
       }
-      if (Number(quote.material_owned || 0) < Number(quote.material_quantity || 0)) {
-        return JSON.stringify({ success: false, message: `Not enough ${quote.material_id} (need ${quote.material_quantity})`, quote });
-      }
-      const fragmentQuantity = Number(quote.fragment_quantity || 0);
-      const fragmentId = `talisman_fragment_${talismanId}`;
-      if (fragmentQuantity > 0 && talismanItemQuantity(items, fragmentId) < fragmentQuantity) {
-        return JSON.stringify({ success: false, message: `Not enough ${fragmentId} (need ${fragmentQuantity})`, quote });
+      if (Array.isArray(quote.materials) && quote.materials.length > 0) {
+        for (const mat of quote.materials) {
+          if (Number(mat.owned || 0) < Number(mat.quantity || 0)) {
+            return JSON.stringify({ success: false, message: `Thi\u1EBFu nguy\xEAn li\u1EC7u: ${mat.item_id} (c\u1EA7n ${mat.quantity})`, quote });
+          }
+        }
+      } else {
+        if (Number(quote.material_owned || 0) < Number(quote.material_quantity || 0)) {
+          return JSON.stringify({ success: false, message: `Not enough ${quote.material_id} (need ${quote.material_quantity})`, quote });
+        }
+        const fragmentQuantity = Number(quote.fragment_quantity || 0);
+        const fragmentId = `talisman_fragment_${talismanId}`;
+        if (fragmentQuantity > 0 && talismanItemQuantity(items, fragmentId) < fragmentQuantity) {
+          return JSON.stringify({ success: false, message: `Not enough ${fragmentId} (need ${fragmentQuantity})`, quote });
+        }
       }
       if (useCharm && talismanItemQuantity(items, TALISMAN_ENHANCE_CHARM_ID) < 1) {
         return JSON.stringify({ success: false, message: "Not enough talisman enhancement charm", quote });
       }
-      if (!talismanRemoveItems(items, String(quote.material_id), Number(quote.material_quantity))) {
-        return JSON.stringify({ success: false, message: "Material debit failed" });
-      }
-      if (fragmentQuantity > 0 && !talismanRemoveItems(items, fragmentId, fragmentQuantity)) {
-        return JSON.stringify({ success: false, message: "Fragment debit failed", quote });
+      if (Array.isArray(quote.materials) && quote.materials.length > 0) {
+        for (const mat of quote.materials) {
+          if (!talismanRemoveItems(items, String(mat.item_id), Number(mat.quantity))) {
+            return JSON.stringify({ success: false, message: `Tr\u1EEB nguy\xEAn li\u1EC7u th\u1EA5t b\u1EA1i: ${mat.item_id}`, quote });
+          }
+        }
+      } else {
+        if (!talismanRemoveItems(items, String(quote.material_id), Number(quote.material_quantity))) {
+          return JSON.stringify({ success: false, message: "Material debit failed" });
+        }
+        const fragmentQuantity = Number(quote.fragment_quantity || 0);
+        const fragmentId = `talisman_fragment_${talismanId}`;
+        if (fragmentQuantity > 0 && !talismanRemoveItems(items, fragmentId, fragmentQuantity)) {
+          return JSON.stringify({ success: false, message: "Fragment debit failed", quote });
+        }
       }
       if (useCharm && !talismanRemoveItems(items, TALISMAN_ENHANCE_CHARM_ID, 1)) {
         return JSON.stringify({ success: false, message: "Enhancement charm debit failed", quote });
@@ -6379,9 +6687,15 @@ const talismanAction = (ctx, _logger, nk, payload) => {
       upgradeSucceeded = Math.random() <= upgradeSuccessRate * 0.01;
       if (!upgradeSucceeded) {
       } else {
-        const growth = talismanJsonObject(attrs.stat_growth);
         const currentStats = talismanJsonObject(target.current_stats);
-        for (const key of Object.keys(growth)) currentStats[key] = Number(currentStats[key] || 0) + Number(growth[key] || 0);
+        if (Array.isArray(quote.attributes) && quote.attributes.length > 0) {
+          for (const attr of quote.attributes) {
+            currentStats[attr.code] = Number(attr.value);
+          }
+        } else {
+          const growth = talismanJsonObject(attrs.stat_growth);
+          for (const key of Object.keys(growth)) currentStats[key] = Number(currentStats[key] || 0) + Number(growth[key] || 0);
+        }
         level = Number(quote.target_level);
         target.level = level;
         target.exp = 0;
@@ -15915,14 +16229,37 @@ const SPIRIT_ROOT_SAFE_MAX = "9007199254740991";
 function srObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value) ? value : {};
 }
+function srValidId(value) {
+  return typeof value === "string" && /^[a-z0-9_]{2,50}$/.test(value) && value !== "all";
+}
 function srDecimal(value, positive = false) {
   return typeof value === "string" && /^(0|[1-9][0-9]*)$/.test(value) && (value.length < 16 || value.length === 16 && value <= SPIRIT_ROOT_SAFE_MAX) && (!positive || value !== "0");
 }
-function srValidate(input) {
+function srValidateMaster(input) {
   const root = srObject(input);
-  if (SPIRIT_ROOT_IDS.indexOf(String(root.id)) < 0) return "Linh c\u0103n kh\xF4ng \u0111\u01B0\u1EE3c h\u1ED7 tr\u1EE3";
-  if (typeof root.display_name !== "string" || !root.display_name.trim() || root.display_name.length > 100 || typeof root.description !== "string" || root.description.length > 2e3 || typeof root.icon_id !== "string" || root.icon_id.length > 200 || typeof root.active !== "boolean" || !Number.isInteger(root.sort_order) || Math.abs(Number(root.sort_order)) > 1e5) return "Th\xF4ng tin linh c\u0103n kh\xF4ng h\u1EE3p l\u1EC7";
-  if (!Number.isInteger(root.max_level) || Number(root.max_level) < 1 || Number(root.max_level) > 100 || !Array.isArray(root.levels) || root.levels.length !== root.max_level) return "C\u1EA7n \u0111\u1EE7 c\xE1c level t\u1EEB 1 \u0111\u1EBFn max level (t\u1ED1i \u0111a 100)";
+  if (!srValidId(root.id)) return "ID linh c\u0103n kh\xF4ng h\u1EE3p l\u1EC7 (ch\u1EC9 g\u1ED3m a-z, 0-9, _, d\xE0i 2-50 k\xFD t\u1EF1)";
+  if (typeof root.display_name !== "string" || !root.display_name.trim() || root.display_name.length > 100 || typeof root.description !== "string" || root.description.length > 2e3 || typeof root.icon_id !== "string" || root.icon_id.length > 200 || typeof root.active !== "boolean" || !Number.isInteger(root.sort_order) || Math.abs(Number(root.sort_order)) > 1e5) {
+    return "Th\xF4ng tin linh c\u0103n kh\xF4ng h\u1EE3p l\u1EC7";
+  }
+  if (!Number.isInteger(root.max_level) || Number(root.max_level) < 1 || Number(root.max_level) > 100) {
+    return "Max level ph\u1EA3i t\u1EEB 1 \u0111\u1EBFn 100";
+  }
+  if (root.material_prefix !== void 0 && (typeof root.material_prefix !== "string" || root.material_prefix !== "" && !/^[a-z0-9_]{1,50}$/.test(root.material_prefix))) {
+    return "Ti\u1EC1n t\u1ED1 nguy\xEAn li\u1EC7u kh\xF4ng h\u1EE3p l\u1EC7";
+  }
+  if (root.amplification_multiplier !== void 0) {
+    const mult = Number(root.amplification_multiplier);
+    if (!Number.isFinite(mult) || mult < 0 || mult > 100) return "H\u1EC7 s\u1ED1 khu\u1EBFch \u0111\u1EA1i kh\xF4ng h\u1EE3p l\u1EC7 (0 - 100)";
+  }
+  return "";
+}
+function srValidate(input) {
+  const masterErr = srValidateMaster(input);
+  if (masterErr) return masterErr;
+  const root = srObject(input);
+  if (!Array.isArray(root.levels) || root.levels.length !== Number(root.max_level)) {
+    return "C\u1EA7n \u0111\u1EE7 c\xE1c level t\u1EEB 1 \u0111\u1EBFn max level (t\u1ED1i \u0111a 100)";
+  }
   for (let i = 0; i < root.levels.length; i++) {
     const row = srObject(root.levels[i]), prefix = `Level ${i + 1}: `;
     if (row.level !== i + 1 || !srDecimal(row.gold_cost)) return prefix + "V\xE0ng ho\u1EB7c th\u1EE9 t\u1EF1 level kh\xF4ng h\u1EE3p l\u1EC7";
@@ -15940,24 +16277,61 @@ function srValidate(input) {
   }
   return "";
 }
+function srValidateTemplates(input) {
+  if (!Array.isArray(input) || input.length < 1 || input.length > 100) {
+    return "Danh s\xE1ch c\u1EA5p \u0111\u1ED9 chung ph\u1EA3i t\u1EEB 1 \u0111\u1EBFn 100 c\u1EA5p";
+  }
+  for (let i = 0; i < input.length; i++) {
+    const row = srObject(input[i]), prefix = `Level ${i + 1}: `;
+    if (row.level !== i + 1 || !srDecimal(row.gold_cost)) return prefix + "V\xE0ng ho\u1EB7c th\u1EE9 t\u1EF1 level kh\xF4ng h\u1EE3p l\u1EC7";
+    if (!Number.isInteger(row.success_rate_bps) || Number(row.success_rate_bps) < 0 || Number(row.success_rate_bps) > 1e4) return prefix + "T\u1EF7 l\u1EC7 ph\u1EA3i t\u1EEB 0 \u0111\u1EBFn 100%";
+    const amp = Number(row.base_amplification_pct);
+    if (!Number.isFinite(amp) || amp < 0 || amp > 1e5) return prefix + "Khu\u1EBFch \u0111\u1EA1i g\u1ED1c kh\xF4ng h\u1EE3p l\u1EC7";
+    if (!Array.isArray(row.materials) || row.materials.length > 20) return prefix + "T\u1ED1i \u0111a 20 nguy\xEAn li\u1EC7u";
+    const seen = [];
+    for (const raw of row.materials) {
+      const material = srObject(raw);
+      if (typeof material.item_id !== "string" || !material.item_id || material.item_id.length > 200 || material.item_id === "element_enlightenment_charm" || seen.indexOf(material.item_id) >= 0 || !srDecimal(material.quantity, true)) {
+        return prefix + "Nguy\xEAn li\u1EC7u tr\xF9ng, kh\xF4ng h\u1EE3p l\u1EC7 ho\u1EB7c s\u1ED1 l\u01B0\u1EE3ng ph\u1EA3i d\u01B0\u01A1ng";
+      }
+      seen.push(material.item_id);
+    }
+  }
+  return "";
+}
 function createSpiritRootTables(nk) {
   nk.sqlExec(`CREATE TABLE IF NOT EXISTS game_spirit_roots (
-      id TEXT PRIMARY KEY CHECK (id IN ('metal','wood','water','fire','earth')),
+      id TEXT PRIMARY KEY,
       display_name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', icon_id TEXT NOT NULL DEFAULT '',
       max_level INT NOT NULL CHECK(max_level BETWEEN 1 AND 100),active BOOLEAN NOT NULL DEFAULT TRUE,
-      sort_order INT NOT NULL DEFAULT 0,updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`, []);
+      sort_order INT NOT NULL DEFAULT 0,
+      material_prefix TEXT NOT NULL DEFAULT '',
+      amplification_multiplier DOUBLE PRECISION NOT NULL DEFAULT 1.0,
+      use_template BOOLEAN NOT NULL DEFAULT FALSE,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`, []);
+  nk.sqlExec(`ALTER TABLE game_spirit_roots DROP CONSTRAINT IF EXISTS game_spirit_roots_id_check`, []);
+  nk.sqlExec(`ALTER TABLE game_spirit_roots ADD COLUMN IF NOT EXISTS material_prefix TEXT NOT NULL DEFAULT ''`, []);
+  nk.sqlExec(`ALTER TABLE game_spirit_roots ADD COLUMN IF NOT EXISTS amplification_multiplier DOUBLE PRECISION NOT NULL DEFAULT 1.0`, []);
+  nk.sqlExec(`ALTER TABLE game_spirit_roots ADD COLUMN IF NOT EXISTS use_template BOOLEAN NOT NULL DEFAULT FALSE`, []);
   nk.sqlExec(`CREATE TABLE IF NOT EXISTS game_spirit_root_levels (
       root_id TEXT NOT NULL REFERENCES game_spirit_roots(id) ON DELETE CASCADE,
       level INT NOT NULL CHECK(level BETWEEN 1 AND 100),
       gold_cost BIGINT NOT NULL CHECK(gold_cost BETWEEN 0 AND 9007199254740991),
       success_rate_bps INT NOT NULL CHECK(success_rate_bps BETWEEN 0 AND 10000),
       materials JSONB NOT NULL,attributes JSONB NOT NULL,PRIMARY KEY(root_id,level))`, []);
+  nk.sqlExec(`CREATE TABLE IF NOT EXISTS game_spirit_root_level_templates (
+      level INT PRIMARY KEY CHECK(level BETWEEN 1 AND 100),
+      gold_cost BIGINT NOT NULL CHECK(gold_cost BETWEEN 0 AND 9007199254740991),
+      success_rate_bps INT NOT NULL CHECK(success_rate_bps BETWEEN 0 AND 10000),
+      base_amplification_pct DOUBLE PRECISION NOT NULL CHECK(base_amplification_pct >= 0 AND base_amplification_pct <= 100000),
+      materials JSONB NOT NULL DEFAULT '[]'::jsonb,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`, []);
   nk.sqlExec(`CREATE TABLE IF NOT EXISTS spirit_root_admin_audit (
       id BIGSERIAL PRIMARY KEY,actor TEXT NOT NULL,root_id TEXT NOT NULL,action TEXT NOT NULL,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`, []);
   nk.sqlExec(`CREATE OR REPLACE FUNCTION spirit_root_save(body JSONB,who TEXT,seed_only BOOLEAN DEFAULT FALSE)
       RETURNS BOOLEAN LANGUAGE plpgsql AS $sr$
-      DECLARE old_max INT; row JSONB; mat JSONB;
+      DECLARE old_max INT; row JSONB; mat JSONB; r_prefix TEXT;
       BEGIN
         PERFORM pg_advisory_xact_lock(hashtext('spirit_root:' || (body->>'id')));
         SELECT max_level INTO old_max FROM game_spirit_roots WHERE id=body->>'id' FOR UPDATE;
@@ -15970,10 +16344,13 @@ function createSpiritRootTables(nk) {
               RAISE EXCEPTION 'Nguy\xEAn li\u1EC7u kh\xF4ng t\u1ED3n t\u1EA1i ho\u1EB7c \u0111\xE3 t\u1EAFt: %',mat->>'item_id'; END IF;
           END LOOP;
         END LOOP;
-        INSERT INTO game_spirit_roots(id,display_name,description,icon_id,max_level,active,sort_order)
-          VALUES(body->>'id',body->>'display_name',body->>'description',body->>'icon_id',(body->>'max_level')::INT,(body->>'active')::BOOLEAN,(body->>'sort_order')::INT)
+        r_prefix := COALESCE(NULLIF(TRIM(body->>'material_prefix'), ''), body->>'id');
+        INSERT INTO game_spirit_roots(id,display_name,description,icon_id,max_level,active,sort_order,material_prefix,amplification_multiplier,use_template)
+          VALUES(body->>'id',body->>'display_name',body->>'description',body->>'icon_id',(body->>'max_level')::INT,(body->>'active')::BOOLEAN,(body->>'sort_order')::INT,
+                 r_prefix, COALESCE((body->>'amplification_multiplier')::DOUBLE PRECISION, 1.0), FALSE)
           ON CONFLICT(id) DO UPDATE SET display_name=EXCLUDED.display_name,description=EXCLUDED.description,
-            icon_id=EXCLUDED.icon_id,max_level=EXCLUDED.max_level,active=EXCLUDED.active,sort_order=EXCLUDED.sort_order,updated_at=NOW();
+            icon_id=EXCLUDED.icon_id,max_level=EXCLUDED.max_level,active=EXCLUDED.active,sort_order=EXCLUDED.sort_order,
+            material_prefix=EXCLUDED.material_prefix,amplification_multiplier=EXCLUDED.amplification_multiplier,use_template=FALSE,updated_at=NOW();
         DELETE FROM game_spirit_root_levels WHERE root_id=body->>'id';
         INSERT INTO game_spirit_root_levels(root_id,level,gold_cost,success_rate_bps,materials,attributes)
           SELECT body->>'id',(r->>'level')::INT,(r->>'gold_cost')::BIGINT,
@@ -15981,28 +16358,155 @@ function createSpiritRootTables(nk) {
         IF NOT seed_only THEN INSERT INTO spirit_root_admin_audit(actor,root_id,action) VALUES(who,body->>'id','save'); END IF;
         RETURN TRUE;
       END $sr$`, []);
+  nk.sqlExec(`CREATE OR REPLACE FUNCTION spirit_root_save_v2(body JSONB, who TEXT)
+      RETURNS BOOLEAN LANGUAGE plpgsql AS $sr$
+      DECLARE r_id TEXT; r_prefix TEXT; old_max INT; new_max INT; tmpl RECORD; mat JSONB; resolved_id TEXT;
+      BEGIN
+        r_id := body->>'id';
+        IF r_id IS NULL OR r_id !~ '^[a-z0-9_]{2,50}$' OR r_id = 'all' THEN
+          RAISE EXCEPTION 'ID linh c\u0103n kh\xF4ng h\u1EE3p l\u1EC7';
+        END IF;
+        r_prefix := COALESCE(NULLIF(TRIM(body->>'material_prefix'), ''), r_id);
+        new_max := COALESCE((body->>'max_level')::INT, 30);
+        PERFORM pg_advisory_xact_lock(hashtext('spirit_root:' || r_id));
+        SELECT max_level INTO old_max FROM game_spirit_roots WHERE id = r_id FOR UPDATE;
+        IF old_max IS NOT NULL AND new_max < old_max THEN
+          RAISE EXCEPTION 'Kh\xF4ng \u0111\u01B0\u1EE3c gi\u1EA3m max level \u0111\xE3 l\u01B0u';
+        END IF;
+        IF (SELECT COUNT(*) FROM game_spirit_root_level_templates WHERE level BETWEEN 1 AND new_max) < new_max THEN
+          RAISE EXCEPTION 'L\u1ED9 tr\xECnh c\u1EA5p \u0111\u1ED9 chung ch\u01B0a c\u1EA5u h\xECnh \u0111\u1EE7 \u0111\u1EBFn c\u1EA5p %', new_max;
+        END IF;
+        IF COALESCE((body->>'active')::BOOLEAN, TRUE) THEN
+          FOR tmpl IN SELECT level, materials FROM game_spirit_root_level_templates WHERE level BETWEEN 1 AND new_max LOOP
+            FOR mat IN SELECT value FROM jsonb_array_elements(tmpl.materials) LOOP
+              resolved_id := REPLACE(mat->>'item_id', '{element}', r_prefix);
+              IF NOT EXISTS (SELECT 1 FROM game_items WHERE id = resolved_id AND active = TRUE) THEN
+                RAISE EXCEPTION 'Nguy\xEAn li\u1EC7u kh\xF4ng t\u1ED3n t\u1EA1i ho\u1EB7c \u0111\xE3 t\u1EAFt: %', resolved_id;
+              END IF;
+            END LOOP;
+          END LOOP;
+        END IF;
+        INSERT INTO game_spirit_roots(id,display_name,description,icon_id,max_level,active,sort_order,material_prefix,amplification_multiplier,use_template,updated_at)
+          VALUES(r_id,body->>'display_name',COALESCE(body->>'description',''),COALESCE(NULLIF(TRIM(body->>'icon_id'),''),r_id),
+                 new_max,COALESCE((body->>'active')::BOOLEAN,TRUE),COALESCE((body->>'sort_order')::INT,0),
+                 r_prefix,COALESCE((body->>'amplification_multiplier')::DOUBLE PRECISION,1.0),TRUE,NOW())
+          ON CONFLICT(id) DO UPDATE SET
+            display_name=EXCLUDED.display_name,description=EXCLUDED.description,icon_id=EXCLUDED.icon_id,
+            max_level=EXCLUDED.max_level,active=EXCLUDED.active,sort_order=EXCLUDED.sort_order,
+            material_prefix=EXCLUDED.material_prefix,amplification_multiplier=EXCLUDED.amplification_multiplier,
+            use_template=TRUE,updated_at=NOW();
+        INSERT INTO spirit_root_admin_audit(actor,root_id,action) VALUES(COALESCE(who,'system'),r_id,'save_master_v2');
+        RETURN TRUE;
+      END $sr$`, []);
+  nk.sqlExec(`CREATE OR REPLACE FUNCTION spirit_root_level_template_save_batch(levels JSONB, who TEXT)
+      RETURNS BOOLEAN LANGUAGE plpgsql AS $sr$
+      DECLARE row JSONB; mat JSONB; lvl INT; new_cap INT; highest_root_max INT; root_rec RECORD; resolved_id TEXT;
+      BEGIN
+        PERFORM pg_advisory_xact_lock(hashtext('spirit_root_level_templates'));
+        new_cap := COALESCE(jsonb_array_length(levels), 0);
+        IF new_cap < 1 OR new_cap > 100 THEN RAISE EXCEPTION 'L\u1ED9 tr\xECnh c\u1EA5p \u0111\u1ED9 ph\u1EA3i t\u1EEB 1 \u0111\u1EBFn 100 c\u1EA5p'; END IF;
+        SELECT COALESCE(MAX(max_level), 0) INTO highest_root_max FROM game_spirit_roots WHERE use_template = TRUE;
+        IF new_cap < highest_root_max THEN
+          RAISE EXCEPTION 'Kh\xF4ng \u0111\u01B0\u1EE3c gi\u1EA3m d\u01B0\u1EDBi max level (%) \u0111ang \xE1p d\u1EE5ng cho c\xE1c linh c\u0103n', highest_root_max;
+        END IF;
+        FOR row IN SELECT value FROM jsonb_array_elements(levels) LOOP
+          FOR mat IN SELECT value FROM jsonb_array_elements(row->'materials') LOOP
+            IF POSITION('{element}' IN (mat->>'item_id')) > 0 THEN
+              FOR root_rec IN SELECT id, COALESCE(NULLIF(TRIM(material_prefix),''),id) AS prefix FROM game_spirit_roots WHERE active = TRUE AND use_template = TRUE LOOP
+                resolved_id := REPLACE(mat->>'item_id', '{element}', root_rec.prefix);
+                IF NOT EXISTS (SELECT 1 FROM game_items WHERE id = resolved_id AND active = TRUE) THEN
+                  RAISE EXCEPTION 'Nguy\xEAn li\u1EC7u kh\xF4ng t\u1ED3n t\u1EA1i ho\u1EB7c \u0111\xE3 t\u1EAFt: %', resolved_id;
+                END IF;
+              END LOOP;
+            ELSE
+              IF NOT EXISTS (SELECT 1 FROM game_items WHERE id = mat->>'item_id' AND active = TRUE) THEN
+                RAISE EXCEPTION 'Nguy\xEAn li\u1EC7u kh\xF4ng t\u1ED3n t\u1EA1i ho\u1EB7c \u0111\xE3 t\u1EAFt: %', mat->>'item_id';
+              END IF;
+            END IF;
+          END LOOP;
+        END LOOP;
+        DELETE FROM game_spirit_root_level_templates;
+        FOR row IN SELECT value FROM jsonb_array_elements(levels) LOOP
+          lvl := (row->>'level')::INT;
+          INSERT INTO game_spirit_root_level_templates(level,gold_cost,success_rate_bps,base_amplification_pct,materials,updated_at)
+            VALUES(lvl,(row->>'gold_cost')::BIGINT,(row->>'success_rate_bps')::INT,(row->>'base_amplification_pct')::DOUBLE PRECISION,COALESCE(row->'materials','[]'::jsonb),NOW());
+        END LOOP;
+        INSERT INTO spirit_root_admin_audit(actor,root_id,action) VALUES(COALESCE(who,'system'),'_templates_','save_level_templates');
+        RETURN TRUE;
+      END $sr$`, []);
+}
+function srReadTemplates(nk) {
+  const rows = nk.sqlQuery(`
+      SELECT level, gold_cost::TEXT, success_rate_bps, base_amplification_pct, materials
+      FROM game_spirit_root_level_templates
+      ORDER BY level ASC
+    `, []);
+  return rows.map((row) => ({
+    level: Number(row.level),
+    gold_cost: String(row.gold_cost || "0"),
+    success_rate_bps: Number(row.success_rate_bps || 0),
+    base_amplification_pct: Number(row.base_amplification_pct || 0),
+    materials: parseJsonb(row.materials) || []
+  }));
+}
+function srBuildDynamicLevels(prefix, maxLevel, multiplier, templates) {
+  const byLevel = /* @__PURE__ */ new Map();
+  for (const tmpl of templates) byLevel.set(tmpl.level, tmpl);
+  const levels = [];
+  for (let lvl = 1; lvl <= maxLevel; lvl++) {
+    const tmpl = byLevel.get(lvl);
+    if (!tmpl) break;
+    const amp = Number((tmpl.base_amplification_pct * multiplier).toFixed(2));
+    levels.push({
+      level: lvl,
+      gold_cost: String(tmpl.gold_cost),
+      success_rate_bps: Number(tmpl.success_rate_bps),
+      materials: (tmpl.materials || []).map((m) => ({
+        item_id: String(m.item_id).replace(/\{element\}/g, prefix),
+        quantity: String(m.quantity)
+      })),
+      attributes: [{ code: "affinity_amplification_pct", value: amp }]
+    });
+  }
+  return levels;
 }
 function srRead(nk, id = "") {
   const rows = nk.sqlQuery(`SELECT r.id,r.display_name,r.description,r.icon_id,r.max_level,r.active,r.sort_order,
+      r.material_prefix,r.amplification_multiplier,r.use_template,
       COALESCE(jsonb_agg(jsonb_build_object('level',l.level,'gold_cost',l.gold_cost::TEXT,
         'success_rate_bps',l.success_rate_bps,'materials',l.materials,'attributes',l.attributes) ORDER BY l.level)
         FILTER(WHERE l.level IS NOT NULL),'[]'::jsonb) AS levels
       FROM game_spirit_roots r LEFT JOIN game_spirit_root_levels l ON l.root_id=r.id
       WHERE ($1='' OR r.id=$1) GROUP BY r.id ORDER BY r.sort_order,r.id`, [id]);
-  return rows.map((row) => ({
-    id: String(row.id),
-    display_name: String(row.display_name),
-    description: String(row.description),
-    icon_id: String(row.icon_id),
-    max_level: Number(row.max_level),
-    active: row.active === true,
-    sort_order: Number(row.sort_order),
-    levels: parseJsonb(row.levels)
-  }));
+  const needsTemplates = rows.some((row) => row.use_template === true);
+  const templates = needsTemplates ? srReadTemplates(nk) : [];
+  return rows.map((row) => {
+    const rootId = String(row.id);
+    const maxLevel = Number(row.max_level);
+    const prefix = String(row.material_prefix || "") || rootId;
+    const multiplier = row.amplification_multiplier !== void 0 && row.amplification_multiplier !== null ? Number(row.amplification_multiplier) : 1;
+    const useTemplate = row.use_template === true;
+    return {
+      id: rootId,
+      display_name: String(row.display_name),
+      description: String(row.description),
+      icon_id: String(row.icon_id),
+      max_level: maxLevel,
+      active: row.active === true,
+      sort_order: Number(row.sort_order),
+      material_prefix: prefix,
+      amplification_multiplier: multiplier,
+      use_template: useTemplate,
+      levels: useTemplate ? srBuildDynamicLevels(prefix, maxLevel, multiplier, templates) : parseJsonb(row.levels)
+    };
+  });
 }
 function srCurrentRoots(nk) {
   const roots = srRead(nk);
-  if (roots.length !== 5 || roots.some((root) => !!srValidate(root))) throw new Error("C\u1EA5u h\xECnh linh c\u0103n ch\u01B0a \u0111\u1EA7y \u0111\u1EE7 ho\u1EB7c kh\xF4ng h\u1EE3p l\u1EC7");
+  const hasAllBase = SPIRIT_ROOT_IDS.every((base) => roots.some((root) => root.id === base));
+  if (!hasAllBase || roots.some((root) => !!srValidate(root))) {
+    throw new Error("C\u1EA5u h\xECnh linh c\u0103n ch\u01B0a \u0111\u1EA7y \u0111\u1EE7 ho\u1EB7c kh\xF4ng h\u1EE3p l\u1EC7");
+  }
   return roots;
 }
 function srOverlayProgression(nk, progression) {
@@ -16034,12 +16538,27 @@ function srAdminRpc(ctx, nk, payload, operation) {
       return JSON.stringify({ success: true, data: { items: rows.slice(0, limit), next_cursor: rows.length > limit ? String(rows[limit - 1].id) : "" } });
     }
     if (operation === "list") return JSON.stringify({ success: true, data: srRead(nk) });
-    const id = String(srObject(request).id || "");
-    if (SPIRIT_ROOT_IDS.indexOf(id) < 0) return JSON.stringify({ success: false, code: 400, message: "Linh c\u0103n kh\xF4ng h\u1EE3p l\u1EC7" });
-    if (operation === "save") {
-      const error = srValidate(request);
+    if (operation === "level_template_list") return JSON.stringify({ success: true, data: srReadTemplates(nk) });
+    if (operation === "level_template_save") {
+      const levels = srObject(request).levels;
+      const error = srValidateTemplates(levels);
       if (error) return JSON.stringify({ success: false, code: 422, message: error });
-      nk.sqlQuery("SELECT spirit_root_save($1::jsonb,$2,FALSE)", [JSON.stringify(request), ctx.userId]);
+      nk.sqlQuery("SELECT spirit_root_level_template_save_batch($1::jsonb,$2)", [JSON.stringify(levels), ctx.userId || "admin"]);
+      return JSON.stringify({ success: true, data: srReadTemplates(nk) });
+    }
+    const reqObj = srObject(request);
+    const id = String(reqObj.id || "");
+    if (!srValidId(id)) return JSON.stringify({ success: false, code: 400, message: "Linh c\u0103n kh\xF4ng h\u1EE3p l\u1EC7" });
+    if (operation === "save") {
+      if (Array.isArray(reqObj.levels) && reqObj.use_template !== true) {
+        const error = srValidate(request);
+        if (error) return JSON.stringify({ success: false, code: 422, message: error });
+        nk.sqlQuery("SELECT spirit_root_save($1::jsonb,$2,FALSE)", [JSON.stringify(request), ctx.userId]);
+      } else {
+        const error = srValidateMaster(request);
+        if (error) return JSON.stringify({ success: false, code: 422, message: error });
+        nk.sqlQuery("SELECT spirit_root_save_v2($1::jsonb,$2)", [JSON.stringify(request), ctx.userId || "admin"]);
+      }
     } else if (operation === "delete") {
       nk.sqlExec(`WITH disabled AS (UPDATE game_spirit_roots SET active=FALSE,updated_at=NOW() WHERE id=$1 RETURNING id)
               INSERT INTO spirit_root_admin_audit(actor,root_id,action) SELECT $2,id,'disable' FROM disabled`, [id, ctx.userId]);
@@ -16048,7 +16567,7 @@ function srAdminRpc(ctx, nk, payload, operation) {
     return JSON.stringify(root ? { success: true, data: root } : { success: false, code: 404, message: "Kh\xF4ng t\xECm th\u1EA5y linh c\u0103n" });
   } catch (error) {
     const message = String(error instanceof Error ? error.message : error);
-    return JSON.stringify({ success: false, code: 422, message: message.indexOf("Kh\xF4ng \u0111\u01B0\u1EE3c gi\u1EA3m") >= 0 ? "Kh\xF4ng \u0111\u01B0\u1EE3c gi\u1EA3m max level \u0111\xE3 l\u01B0u" : message.indexOf("Nguy\xEAn li\u1EC7u") >= 0 ? "Nguy\xEAn li\u1EC7u kh\xF4ng t\u1ED3n t\u1EA1i ho\u1EB7c \u0111\xE3 t\u1EAFt" : "Kh\xF4ng th\u1EC3 \u0111\u1ECDc/l\u01B0u c\u1EA5u h\xECnh linh c\u0103n; ki\u1EC3m tra c\u1EA5u h\xECnh v\xE0 catalog nguy\xEAn li\u1EC7u" });
+    return JSON.stringify({ success: false, code: 422, message: message.indexOf("Kh\xF4ng \u0111\u01B0\u1EE3c gi\u1EA3m") >= 0 ? message : message.indexOf("Nguy\xEAn li\u1EC7u") >= 0 ? message : message.indexOf("L\u1ED9 tr\xECnh") >= 0 ? message : "Kh\xF4ng th\u1EC3 \u0111\u1ECDc/l\u01B0u c\u1EA5u h\xECnh linh c\u0103n; ki\u1EC3m tra c\u1EA5u h\xECnh v\xE0 catalog nguy\xEAn li\u1EC7u" });
   }
 }
 function rpcAdminSpiritRootList(c, _l, n, p) {
@@ -16065,6 +16584,12 @@ function rpcAdminSpiritRootDelete(c, _l, n, p) {
 }
 function rpcAdminSpiritRootMaterials(c, _l, n, p) {
   return srAdminRpc(c, n, p, "materials");
+}
+function rpcAdminSpiritRootLevelTemplateList(c, _l, n, p) {
+  return srAdminRpc(c, n, p, "level_template_list");
+}
+function rpcAdminSpiritRootLevelTemplateSave(c, _l, n, p) {
+  return srAdminRpc(c, n, p, "level_template_save");
 }
 const getElementUpgradeState = (ctx, _logger, nk, payload) => {
   if (!ctx.userId) throw { message: "Unauthenticated", code: 16 };
@@ -16827,6 +17352,9 @@ function linkedRpc_get_stage_plan(ctx, logger, nk, payload) {
 function linkedRpc_get_element_upgrade_state(ctx, logger, nk, payload) {
   return accountGuardedRpc("get_element_upgrade_state", getElementUpgradeState)(ctx, logger, nk, payload);
 }
+function linkedRpc_get_talisman_upgrade_state(ctx, logger, nk, payload) {
+  return accountGuardedRpc("get_talisman_upgrade_state", getTalismanUpgradeState)(ctx, logger, nk, payload);
+}
 function linkedRpc_upgrade_element(ctx, logger, nk, payload) {
   return accountGuardedRpc("upgrade_element", gatedUpgradeElement)(ctx, logger, nk, payload);
 }
@@ -17054,7 +17582,17 @@ function InitModule(ctx, logger, nk, initializer) {
   initializer.registerRpc("admin_spirit_root_save", rpcAdminSpiritRootSave);
   initializer.registerRpc("admin_spirit_root_delete", rpcAdminSpiritRootDelete);
   initializer.registerRpc("admin_spirit_root_material_list", rpcAdminSpiritRootMaterials);
+  initializer.registerRpc("admin_spirit_root_level_template_list", rpcAdminSpiritRootLevelTemplateList);
+  initializer.registerRpc("admin_spirit_root_level_template_save", rpcAdminSpiritRootLevelTemplateSave);
   initializer.registerRpc("get_element_upgrade_state", linkedRpc_get_element_upgrade_state);
+  initializer.registerRpc("admin_talisman_list", rpcAdminTalismanList);
+  initializer.registerRpc("admin_talisman_get", rpcAdminTalismanGet);
+  initializer.registerRpc("admin_talisman_save", rpcAdminTalismanSave);
+  initializer.registerRpc("admin_talisman_delete", rpcAdminTalismanDelete);
+  initializer.registerRpc("admin_talisman_material_list", rpcAdminTalismanMaterials);
+  initializer.registerRpc("admin_talisman_level_template_list", rpcAdminTalismanLevelTemplateList);
+  initializer.registerRpc("admin_talisman_level_template_save", rpcAdminTalismanLevelTemplateSave);
+  initializer.registerRpc("get_talisman_upgrade_state", linkedRpc_get_talisman_upgrade_state);
   initializer.registerRpc("admin_item_list", rpcAdminItemList);
   initializer.registerRpc("admin_item_get", rpcAdminItemGet);
   initializer.registerRpc("admin_item_update", rpcAdminItemUpdate);

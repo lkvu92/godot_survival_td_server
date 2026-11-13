@@ -1,57 +1,46 @@
-# Quản lý Linh Căn — C273
+# Quản lý Linh Căn — C273 v2.0.0
 
 Trang admin: `/dashboard/spirit-roots` (thêm base path của môi trường, ví dụ `/ttl`).
-Chỉ quản trị viên cấu hình được dùng RPC quản trị.
+Chỉ quản trị viên cấu hình (`isConfigAdmin`) được dùng RPC quản trị.
 
-## Sử dụng
+## Kiến trúc Master Data + Lộ Trình Chung
+Từ **v2.0.0**, Linh Căn áp dụng mô hình tách **Thông tin hệ gốc** (`game_spirit_roots`) khỏi **Lộ trình cấp độ dùng chung** (`game_spirit_root_level_templates`):
+- **Hỗ trợ thêm hệ mới không giới hạn**: ngoài 5 hệ nền (`metal`, `wood`, `water`, `fire`, `earth`), admin có thể tạo thêm hệ mới với slug ID bất kỳ khớp `^[a-z0-9_]{2,50}$` (khác `"all"`), chẳng hạn `lightning`, `wind`, `ice`.
+- **Tự động nội suy nguyên liệu**: trong Lộ trình cấp độ chung, các nguyên liệu dùng biến `{element}` (ví dụ `stone_{element}_low`, `stone_{element}_medium`, `rune_{element}_high`) sẽ tự động thay bằng `material_prefix` của từng hệ (mặc định là `id` của hệ).
+- **Khuếch đại linh hoạt theo hệ**: mỗi cấp trong Bảng Chung quy định `base_amplification_pct`; mỗi hệ có thể chỉnh `amplification_multiplier` (mặc định `1.0`) để tính khuếch đại thực tế: `base_amplification_pct × amplification_multiplier`.
+- **Tương thích ngược**: các bản ghi có `use_template = FALSE` (như legacy save hoặc fixture test cũ gửi kèm `levels[]`) vẫn đọc/lưu từ `game_spirit_root_levels`.
 
-1. Chọn hệ Kim/Mộc/Thủy/Hỏa/Thổ.
-2. Sửa thông tin, trạng thái và các level. Bấm **Sửa** ở từng dòng để chỉnh vàng,
-   tỷ lệ thành công, danh sách nguyên liệu/số lượng và khuếch đại Thiên Phú.
-3. **Thêm level từ cấp trước** sao chép cấp cuối thành cấp mới, đồng thời tăng max
-   level. Chỉnh lại các giá trị trước khi lưu. Có thể bỏ level mới chưa lưu.
-4. Bấm **Lưu thay đổi**, xem xác nhận và lưu trực tiếp. Không có bước publish.
-5. **Tắt nâng cấp** giữ cấp/thuộc tính người chơi, chặn các lần nâng tiếp theo.
+## Hướng Dẫn Sử Dụng Dashboard
+Trang `/dashboard/spirit-roots` gồm 2 Tab:
 
-Level L chứa chi phí cho L−1 → L và **tổng khuếch đại tại L**. Chi phí vàng/nguyên
-liệu tiêu hao cả khi thất bại. Ngộ Đạo Phù là hỗ trợ tùy chọn, không thêm vào danh
-sách nguyên liệu cơ bản; tỷ lệ nhân theo catalog item, tối đa 100%.
+### Tab 1 — Danh Mục Linh Căn
+1. Chọn một hệ ở cột trái hoặc bấm **+ Thêm Hệ Mới** để khai mở hệ mới.
+2. Cấu hình thông tin gốc: `id` (slug, chỉ sửa khi tạo mới), Tên hiển thị, `material_prefix`, `amplification_multiplier`, `max_level` (`1..100`, không được giảm thấp hơn mức đã lưu), `sort_order`, `icon_id`, trạng thái `active`, và mô tả.
+3. Kiểm tra bảng **Xem Trước Lộ Trình Động**: tự động ghép dữ liệu từ Lộ trình chung và quy đổi `{element}` theo `material_prefix`.
+4. Bấm **Lưu Thay Đổi** / **Tạo Hệ Linh Căn** (có hộp thoại `ConfirmDialog` xác nhận). **Vô Hiệu Hóa** sẽ tắt nâng cấp tiếp nhưng vẫn giữ cấp và chỉ số chiến đấu hiện có của người chơi.
 
-Không có EXP linh căn. Không cộng trực tiếp ATK/HP/DEF. Không tự mở hệ Lôi/Phong/
-Không Gian. Để bảo toàn cấp đã sở hữu, chưa cho giảm max level đã lưu.
+### Tab 2 — Lộ Trình Cấp Độ Chung
+1. Chỉnh trực tiếp Vàng đột phá, Tỷ lệ thành công (`%`), Khuếch đại gốc (`%`) và danh sách Nguyên liệu từng cấp (`1..100`).
+2. Dùng các nút chọn nhanh `+ stone_{element}_low`, `+ stone_{element}_medium`, `+ rune_{element}_high` hoặc bấm **+ Kho Vật Phẩm** (`ItemSelectDialog`) để chọn vật phẩm cố định từ catalog.
+3. Dùng **+ Thêm Cấp** / **Xóa Cấp** (ở cấp cuối) để mở rộng/thu gọn dải cấp (không được thu gọn thấp hơn `max_level` cao nhất đang gắn trên các hệ dùng template).
+4. **Nhập Nhanh Công Thức (`x`)**: mở công cụ nhập hàng loạt theo công thức biến `x = level` (ví dụ Vàng `1000x + 2000`, Tỷ lệ `max(3, 100 - 3*(x-1))`, Khuếch đại `5x` hoặc `50 + 10*(x-10)`, số lượng nguyên liệu `ceil(x/2)`). Hỗ trợ các hàm `floor`, `ceil`, `round`, `abs`, `min`, `max`, `clamp`, lũy thừa `^` và xem trước mẫu trước khi áp dụng.
+5. Bấm **Lưu Toàn Bộ Cấp Độ** và xác nhận để ghi đồng bộ xuống server.
 
-## Cài đặt và dữ liệu
+## Quy Tắc Gameplay & Runtime
+- Level `L` chứa chi phí nâng `L−1 → L` và **tổng khuếch đại tại `L`**. Vàng và nguyên liệu tiêu hao cả khi thất bại.
+- Ngộ Đạo Phù (`element_enlightenment_charm`) là vật phẩm hỗ trợ tùy chọn khi nâng, không nằm trong danh sách nguyên liệu cơ bản.
+- Không có EXP linh căn; không cộng trực tiếp ATK/HP/DEF.
+- Client Godot (`RuneUpgrade.gd` & `SpiritRootRules.gd`) tự động đọc danh sách các hệ đang kích hoạt từ `progression.spirit_roots` (có phân trang 5 hệ/trang) và đồng bộ trạng thái nâng qua RPC `get_element_upgrade_state` / `upgrade_element`.
+- Request nâng có `request_id` (`player_item_requests`, key `element:<request_id>`) ghi nguyên tử với inventory và profile để chống trừ lặp khi retry.
 
-Build runtime trong `nakama/` bằng `npm run build`. Khi runtime mới khởi động,
-`createSpiritRootTables` chỉ tạo schema. Runtime chỉ đọc DB, không tự seed hay
-khôi phục linh căn bị thiếu. Thiếu root/level hoặc dữ liệu không hợp lệ sẽ chặn
-bootstrap và nâng cấp. Admin xem danh sách thiếu để sửa trực tiếp.
+## Cài Đặt, Migration & Kiểm Chứng
+- **Build Nakama**: `npm --prefix server/nakama run build`.
+- **Migration v2**: chạy tường minh (operator-only):
+  ```bash
+  node server/tools/migrate_spirit_roots_v2.js
+  ```
+  Script chạy `server/tools/refactor_spirit_root_templates.sql`, tách 30 cấp từ `server/data/spirit_roots.json` vào `game_spirit_root_level_templates` và chuyển 5 hệ gốc sang `spirit_root_save_v2`.
+- **Web Client**: `npm --prefix web_client run typecheck && npm --prefix web_client run lint && npm --prefix web_client run build`.
+- **Tests cũ C273**: `node server/tests/test_spirit_roots.cjs` (PostgreSQL disposable port `55473`), `client/tests/TestSpiritRoots.tscn`, `client/tests/TestElementCombatRuntime.tscn`.
 
-Công cụ chuyển đổi legacy nằm riêng tại `tools/spirit_root_legacy_migration.js`,
-không đóng gói vào runtime. Công cụ này chỉ phục vụ migration chủ động và fixture kiểm thử. DB mới dùng seed tổng một lần (`data/spirit_roots.json`); runtime không đọc file này. Công cụ reload local không seed hoặc tự sửa nội dung.
-DB hiện tại đã chuyển đổi không cần chạy lại. Không đổi mức tiêu hao đã lưu.
-
-Client Godot và backend cần cập nhật cùng đợt: bootstrap mới bắt buộc có
-`progression.spirit_roots` và `element_combat.root_levels`. Game đọc lại root đang
-chọn khi mở màn nâng, server đọc DB mỗi lần nâng, và game lấy lại cả năm hệ trước
-khi bắt đầu campaign/tháp/Thiên Kiếp. Không có cache cấu hình root trong process
-server, không workflow version hoặc fallback gameplay local.
-
-Request nâng mới có `request_id`, receipt đặt trong collection đã được scope
-theo nhân vật `player_item_requests`, key `element:<request_id>`. Receipt,
-inventory và profile ghi cùng batch CAS. Giữ ID khi mất phản hồi để retry không
-trừ lặp. Cùng ID trên hai server/generation không ảnh hưởng nhau.
-
-## Kiểm chứng
-
-- Backend: `npm run build` trong `nakama/`; `tests/run_static_tests.ps1`.
-- PostgreSQL riêng biệt: `node tests/test_spirit_roots.cjs` (port `55473`, user
-  `c273`, DB disposable; không trỏ vào DB người chơi).
-- Web: lint, typecheck, build; `node tests/spirit-roots-browser.mjs` sau build với
-  `WEB_CLIENT_URL=http://localhost:3227/ttl`. Browser test dùng Nakama giả và session
-  thử nghiệm; cần Chromium/Playwright theo biến môi trường trong script.
-- Godot: `tests/TestSpiritRoots.tscn`, `tests/TestSharedCombatDamage.tscn`,
-  `tests/TestElementCombatRuntime.tscn` (truyền server progression seed làm fixture).
-
-Xem [contract](contracts/C273_SPIRIT_ROOT_MANAGEMENT.md). Source implementation
-không tự triển khai production hoặc sửa dữ liệu production.
+Xem thêm [contract C273](contracts/C273_SPIRIT_ROOT_MANAGEMENT.md).
