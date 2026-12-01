@@ -1,4 +1,5 @@
 import http from 'node:http';
+import {recentActivityReader,recentMatchReader} from './recent-matches.js';
 import {archivedPlayerIdentity} from './player-export.js';
 import {retentionKeys,tickArchiveExpiry} from './archive-operations.js';
 import {requestRestoration} from './deletion.js';
@@ -23,11 +24,18 @@ export async function createService(env=process.env,overrides={}) {
  const publicURL=validateConfig(env), pool=overrides.pool||new pg.Pool({max:poolMax,host:env.PGHOST,port:Number(env.PGPORT||5432),database:env.PGDATABASE,user:env.PGUSER,password:env.PGPASSWORD,connectionTimeoutMillis:5000,statement_timeout:30000,idle_in_transaction_session_timeout:45000});
  const webClientURL=validateWebClientURL(env);
  const nkURL=new URL(env.NAKAMA_URL||'http://nakama:7350');
+ const readRecentMatches=recentMatchReader(env.C277_RECENT_MATCH_REDIS_URL);
+ const readRecentActivity=recentActivityReader(env.C277_RECENT_ACTIVITY_READER_REDIS_URL);
  const google=overrides.google||new OAuth2Client();
  const transport=overrides.transport||createSmtpTransport(env);
+ if(env.DB_SCHEMA_BOOTSTRAP_ENABLED!=='false'){
  await pool.query(await readFile(new URL('../schema.sql',import.meta.url),'utf8'));
  await pool.query(await readFile(new URL('../archive-v3.sql',import.meta.url),'utf8'));
  await pool.query(await readFile(new URL('../archive-operations.sql',import.meta.url),'utf8'));
+ } else {
+  const ready=await pool.query("SELECT to_regclass('public.account_link_state') AS links,to_regclass('public.account_retention_archives') AS archives");
+  if(!ready.rows[0]?.links||!ready.rows[0]?.archives)throw new Error('DATABASE_SCHEMA_NOT_READY');
+ }
  const keys=retentionKeys(env);
  const bridge=overrides.bridge||async function(action,payload={}) {
    const url=new URL('/v2/rpc/account_identity_bridge',nkURL);url.searchParams.set('http_key',env.NAKAMA_HTTP_KEY);
@@ -268,6 +276,12 @@ export async function createService(env=process.env,overrides={}) {
        const allowed=await transaction(db=>limited(db,'request-ip:'+ip,120,60));if(!allowed)throw fail('RATE_LIMIT',429);
      }
      const body=await readBody(req);let result;
+     if(path==='/account/recent-matches'||path==='/account/recent-activity') {
+       const account=await session(req.headers.authorization);
+       if(!body||Array.isArray(body)||typeof body!=='object'||Object.keys(body).length)throw fail('INVALID_REQUEST',400);
+       const readProjection=path==='/account/recent-matches'?readRecentMatches:readRecentActivity;
+       return json(res,200,{success:true,...await readProjection(account.user_id)});
+     }
      if(path==='/account/internal/player-export')return json(res,200,{success:true,...await archivedPlayerIdentity(pool,body.user_id,keys)});
      if(['/account/internal/google-email-proof','/account/internal/google-proof'].includes(path)) {
        const supplied=Buffer.from(String(req.headers.authorization||'')),expected=Buffer.from('Bearer '+env.ACCOUNT_IDENTITY_SECRET);

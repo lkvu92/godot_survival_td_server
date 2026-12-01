@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "scope": "pure combat progression transitions; awards must already be server-authorized",
+  "checks": [
+    "normalized_initial_state_exact_exp_boundary_and_direct_level_precedence",
+    "cap_excess_and_safe_integer_awards_without_intermediate_sum_overflow",
+    "malformed_or_unnormalized_state_and_invalid_awards_fail_closed",
+    "input_and_output_state_awards_are_not_aliased_or_mutated",
+    "generated_boundary_cases_for_actual_godot_player_parity",
+    "split_exp_awards_preserve_normalized_state_and_total_choice_budget",
+    "transition_is_deterministic_without_rng_or_external_reads"
+  ],
+  "parity_cases": 595,
+  "artifact_sha256": {
+    "nakama/data/modules/build/resource_rpc.js": "b12d67c91a41ed341de65cfcefdceaee5265b98a28ad5d2635ad4b077204da32",
+    "nakama/data/modules/build/progression_rpc.js": "20e288cd7b91680d79461b086ced69007b840937f8adc6af2f0830fd93708a8b",
+    "nakama/data/modules/build/config_rpc.js": "7f57203f8b2e039b14c85075f82716356ee5e07e07784c0e03b38081aeea4f52",
+    "nakama/data/modules/progression_rpc.ts": "f64f3b8a3d52131cb30fa2cbfa3d9e8f14cd4607b035db8ae81afb8270d4d32a",
+    "data/progression.json": "3cf92f1d2896ef1d69080f485b46b3a282bbc9c1cbbd983259832c7622cbd8c5",
+    "tests/test_logging_combat_progression.cjs": "b2a4f7ff503e77ea803d933a5a879006601584350fa750b894d0bea7b1a95250"
+  },
+  "not_covered": [
+    "durable sequence/idempotency/expiry fencing",
+    "award authorization from match/wave facts",
+    "skill/support-card choice validation",
+    "production RPC/client routing and load acceptance"
+  ]
+}

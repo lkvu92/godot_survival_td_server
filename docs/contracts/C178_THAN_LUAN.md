@@ -70,3 +70,25 @@ Final local acceptance: 9/10; schema-v2 chance/cost/charm behavior, complete bac
 
 ## Combat integration acceptance 2.2.0
 Backend build, both required static suites (44 Python regressions) and all six Godot feature scenes pass. New checks cover immutable server snapshot copies, level-34 lock, head-relative actor geometry, encounter-specific breakthrough rows, explicit empty campaign snapshots, shared HUD level/reduction and inspector level. Rendered HUD inspected at workspace tmp/aura_combat_hud.png; status remains above the HP frame. Local runtime restarted healthy; no player balances or progress changed. Cosmetic visibility continues to preserve permanent stats. Production was not deployed.
+
+---
+
+## Addendum v2.4.0 — Direct PostgreSQL Configuration & Web Admin Dashboard (Single Wheel)
+
+Pháp Tắc (Thần Luân) giữ nguyên mô hình **1 vòng duy nhất** (`profile.than_luan { level, revision }` không đổi), đồng thời chuyển toàn bộ cấu hình từ JSON tĩnh sang bảng PostgreSQL để chỉnh sửa trực tiếp trên DB & Web Dashboard mà không cần can thiệp file `progression.json` hay rebuild server.
+
+### 1. Schema PostgreSQL
+- **`game_than_luan_config`** (`id = 'default'`): `unlock_level` (1..500), `max_level` (1..100), `charm_item_id`, `charm_multiplier` (1.0..10.0), `updated_at`.
+- **`game_than_luan_levels`** (`level` PK 1..100): `aura_id` (`tl_1`..`tl_5`), `gold_cost` (BIGINT/DECIMAL string), `success_rate` (0..100), `materials_json` (`[{ item_id, quantity }]`, hỗ trợ nhiều nguyên liệu mỗi cấp), `persistent_damage_reduction`, `dot_damage_reduction`, `control_duration_reduction` (cap `0..0.95` bảo toàn EHP).
+- **`than_luan_admin_audit`**: lịch sử thao tác quản trị (who, payload, timestamp).
+- Migration & Stored Proc: `server/tools/refactor_than_luan_tables.sql`, `server/tools/migrate_than_luan_v2.js`, `server/tools/seed_than_luan_v2.sql`.
+
+### 2. Backend Nakama & Overlay
+- `than_luan_admin_rpc.ts`: khởi tạo schema qua `createThanLuanTables(nk)` và expose 3 RPC quản trị (`admin_than_luan_get`, `admin_than_luan_save`, `admin_than_luan_material_list`).
+- `progression_rpc.ts` & `config_rpc.ts`: `thanLuanConfig(nk)` đọc ưu tiên từ bảng quan hệ (vẫn fallback về `game_config['progression']` cho test độc lập khi bảng chưa tồn tại); `tlOverlayProgression` đồng bộ live config vào `get_game_config` (`progression` và `all`); `upgradeThanLuan` kiểm tra và trừ đa nguyên liệu động (`materials[]`), đồng bộ `max_level` và `unlock_level`.
+- `combat_power.ts` & `CombatPowerService.gd`: thay ngưỡng cứng `>= 35` thành đọc động từ `progression.than_luan.unlock_level` (mặc định `30`).
+
+### 3. Godot Client & Web Dashboard
+- **Godot Client**: `ThanLuanRules.gd` và `ThanLuanScreen.gd` hỗ trợ động `unlock_level`, `max_level`, `charm_item_id`, `charm_multiplier` và hiển thị đa nguyên liệu (`materials[]`); vẫn giữ `VALID_AURAS = ["tl_1".."tl_5"]` và trần giảm sát thương/khống chế `<= 0.95`.
+- **Web Admin (`/dashboard/than-luan`)**: `ThanLuanManager.tsx`, `modules/than-luan/*`, tích hợp `LevelFormulaDialog` (`supportsThanLuanStats`) để nhập công thức theo cấp `x` cho Vàng, Tỷ lệ %, 3 chỉ số kháng (%), và danh sách nguyên liệu.
+

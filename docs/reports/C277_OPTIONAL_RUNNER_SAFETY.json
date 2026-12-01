@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "recorded_at": "2026-11-16T03:37:08.713068+00:00",
+  "runner_sha256": "2b8b93ad67960dc0573c282b36d5329d5f1c2c4fb3084c677577ebd283845564",
+  "scenarios": [
+    {
+      "name": "occupied_port",
+      "expected_exit": 1,
+      "observed_exit": 1,
+      "failed_report_written": true,
+      "original_container_unchanged": true,
+      "no_orphan_container": true
+    },
+    {
+      "name": "docker_unavailable",
+      "expected_exit": 1,
+      "observed_exit": 1,
+      "failed_report_written": true,
+      "original_container_unchanged": true,
+      "no_orphan_container": true
+    }
+  ],
+  "holding_fixture_removed": true
+}

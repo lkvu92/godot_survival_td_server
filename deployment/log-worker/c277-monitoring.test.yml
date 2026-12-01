@@ -1,0 +1,181 @@
+rule_files:
+  - c277-probes.rules.yml
+  - nakama-latency.rules.yml
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'ttl_c277_redis_probe_attention{instance="fixture"}'
+        values: '1 1 1 0'
+      - series: 'ttl_c277_s3_probe_attention{instance="fixture"}'
+        values: '1 1 1 0'
+      - series: 'ttl_c277_postgres_probe_available{instance="fixture"}'
+        values: '0 0 0 1'
+      - series: 'ttl_c277_redis_observed_timestamp_seconds{instance="fixture"}'
+        values: '0+0x16'
+      - series: 'ttl_c277_s3_observed_timestamp_seconds{instance="fixture"}'
+        values: '0+0x16'
+      - series: 'up{job="nakama",instance="node-a"}'
+        values: '0 0 0 1'
+      - series: 'nakama_overall_latency_ms{job="nakama",instance="node-a",node_name="a",quantile="0.95"}'
+        values: '0.1+0x3'
+      - series: 'nakama_Rpc_latency_ms{job="nakama",instance="node-a",node_name="a",quantile="0.99",rpc_id="support_get"}'
+        values: '0.2+0x3'
+      - series: 'nakama_Rpc_latency_ms{job="nakama",instance="node-a",node_name="a",quantile="0.5",rpc_id="support_get"}'
+        values: '0.03+0x3'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: TtlC277ProbeAttention
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: TtlC277ProbeAttention
+        exp_alerts:
+          - exp_labels: {instance: fixture, probe: redis}
+            exp_annotations: {summary: C277 probe redis reports attention}
+          - exp_labels: {instance: fixture, probe: s3}
+            exp_annotations: {summary: C277 probe s3 reports attention}
+      - eval_time: 3m
+        alertname: TtlC277ProbeAttention
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: TtlC277ProbeUnavailable
+        exp_alerts:
+          - exp_labels: {instance: fixture, probe: postgres}
+            exp_annotations: {summary: C277 probe postgres could not observe its source}
+      - eval_time: 15m
+        alertname: TtlC277ProbeStale
+        exp_alerts: []
+      - eval_time: 16m
+        alertname: TtlC277ProbeStale
+        exp_alerts:
+          - exp_labels: {instance: fixture, probe: redis}
+            exp_annotations: {summary: C277 probe redis has not published for 15 minutes}
+          - exp_labels: {instance: fixture, probe: s3}
+            exp_annotations: {summary: C277 probe s3 has not published for 15 minutes}
+      - eval_time: 2m
+        alertname: TtlNakamaMetricsScrapeDown
+        exp_alerts:
+          - exp_labels: {instance: node-a, job: nakama}
+            exp_annotations: {summary: Nakama metrics scrape has failed for two minutes}
+      - eval_time: 3m
+        alertname: TtlNakamaMetricsScrapeDown
+        exp_alerts: []
+    promql_expr_test:
+      - eval_time: 2m
+        expr: ttl_nakama_api_latency_seconds
+        exp_samples:
+          - labels: 'ttl_nakama_api_latency_seconds{instance="node-a",job="nakama",node_name="a",quantile="0.95"}'
+            value: 0.1
+      - eval_time: 2m
+        expr: ttl_nakama_rpc_latency_seconds
+        exp_samples:
+          - labels: 'ttl_nakama_rpc_latency_seconds{instance="node-a",job="nakama",node_name="a",quantile="0.99",rpc_id="support_get"}'
+            value: 0.2
+  - interval: 5m
+    input_series:
+      - series: 'ttl_c277_postgres_cluster_wal_bytes{instance="fixture"}'
+        values: '1000 2000 4000 500 3500 3500 3500 3500 4000'
+      - series: 'ttl_c277_postgres_cluster_wal_stats_reset_epoch{instance="fixture"}'
+        values: '10 10 10 700 700 700 700 700 700'
+      - series: 'ttl_c277_postgres_observed_timestamp_seconds{instance="fixture"}'
+        values: '0 300 600 900 1200 1200 1200 1200 1350'
+      - series: 'ttl_c277_postgres_probe_available{instance="fixture"}'
+        values: '1 1 1 1 1 0 1 1 1'
+    promql_expr_test:
+      - eval_time: 10m
+        expr: ttl_c277_postgres_cluster_wal_bytes_per_second
+        exp_samples:
+          - labels: 'ttl_c277_postgres_cluster_wal_bytes_per_second{instance="fixture"}'
+            value: 5
+      - eval_time: 20m
+        expr: ttl_c277_postgres_cluster_wal_bytes_per_second
+        exp_samples: []
+      - eval_time: 25m
+        expr: ttl_c277_postgres_cluster_wal_bytes_per_second
+        exp_samples: []
+      - eval_time: 40m
+        expr: ttl_c277_postgres_cluster_wal_bytes_per_second
+        exp_samples: []
+  - interval: 1m
+    input_series:
+      - series: 'ttl_c277_redis_producer_counter_ttl_seconds{instance="fixture"}'
+        values: '-1 -1 -1 60 -2 -1+0x17'
+      - series: 'ttl_c277_redis_producer_counter_gap{instance="fixture"}'
+        values: '1 1 -1 0 stale 1+0x17'
+      - series: 'ttl_c277_redis_probe_available{instance="fixture"}'
+        values: '1 1 1 1 1 0 0 1+0x15'
+      - series: 'ttl_c277_redis_observed_timestamp_seconds{instance="fixture"}'
+        values: '0+60x6 360+0x15'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: TtlC277RedisCounterIntegrity
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: TtlC277RedisCounterIntegrity
+        exp_alerts:
+          - exp_labels: {instance: fixture, reason: missing_expiry}
+            exp_annotations: {summary: C277 Redis producer counter missing_expiry}
+          - exp_labels: {instance: fixture, reason: inconsistent_counts}
+            exp_annotations: {summary: C277 Redis producer counter inconsistent_counts}
+      - eval_time: 3m
+        alertname: TtlC277RedisCounterIntegrity
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: TtlC277RedisCounterIntegrity
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: TtlC277RedisCounterIntegrity
+        exp_alerts: []
+      - eval_time: 22m
+        alertname: TtlC277RedisCounterIntegrity
+        exp_alerts: []
+  - interval: 1m
+    input_series:
+      - series: 'ttl_c277_postgres_cluster_wal_archive_failure_pending{instance="fixture"}'
+        values: '1 1 1 0 1+0x16'
+      - series: 'ttl_c277_postgres_cluster_wal_archiver_inactive{instance="fixture"}'
+        values: '0+0x6 1+0x13'
+      - series: 'ttl_c277_postgres_probe_available{instance="fixture"}'
+        values: '1 1 1 1 0 0 0 1+0x13'
+      - series: 'ttl_c277_postgres_observed_timestamp_seconds{instance="fixture"}'
+        values: '0+60x4 240+0x15'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: TtlC277WalArchiveFailurePending
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: TtlC277WalArchiveFailurePending
+        exp_alerts:
+          - exp_labels: {instance: fixture}
+            exp_annotations: {summary: C277 PostgreSQL has a WAL archive failure with no later successful archive}
+      - eval_time: 3m
+        alertname: TtlC277WalArchiveFailurePending
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: TtlC277WalArchiveFailurePending
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: TtlC277WalArchiveFailurePending
+        exp_alerts: []
+    promql_expr_test:
+      - eval_time: 2m
+        expr: &wal_archive_panel clamp_max(ttl_c277_postgres_cluster_wal_archive_failure_pending + 2 * ttl_c277_postgres_cluster_wal_archiver_inactive, 2) and (ttl_c277_postgres_probe_available == 1) and (time() - ttl_c277_postgres_observed_timestamp_seconds <= 900)
+        exp_samples:
+          - labels: '{instance="fixture"}'
+            value: 1
+      - eval_time: 3m
+        expr: *wal_archive_panel
+        exp_samples:
+          - labels: '{instance="fixture"}'
+            value: 0
+      - eval_time: 6m
+        expr: *wal_archive_panel
+        exp_samples: []
+      - eval_time: 7m
+        expr: *wal_archive_panel
+        exp_samples:
+          - labels: '{instance="fixture"}'
+            value: 2
+      - eval_time: 20m
+        expr: *wal_archive_panel
+        exp_samples: []

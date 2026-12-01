@@ -117,7 +117,15 @@ function mailRead(nk:nkruntime.Nakama,userId:string,id:any):any {
     if(!row||row.value.deleted_at_ms||(row.value.purge_at_ms!==null&&Date.now()>=row.value.purge_at_ms))return null;
     return row;
 }
-function mailClaimOne(nk:nkruntime.Nakama,userId:string,id:string):any {
+function mailClaimOne(nk:nkruntime.Nakama,userId:string,id:string,ctx?:nkruntime.Context):any {
+    let operation:EconomyProfileCommand|null=null;
+    if(ctx&&ctx.env&&ctx.env.LOG_ECONOMY_ENABLED==='true') {
+        if(typeof id!=='string'||!/^m_[a-f0-9]{48}$/.test(id))return mailError('INVALID_MAIL_ID','Mã thư không hợp lệ.');
+        try {
+            operation=economyProfileBegin(ctx,nk,'mail_claim',JSON.stringify({request_id:id}),{mail_id:id});
+            if(operation&&operation.prior!==null)return JSON.parse(operation.prior);
+        }catch(error){return JSON.parse(economyProfileError(error));}
+    }
     const stored=mailRead(nk,userId,id);if(!stored)return mailError('MAIL_NOT_FOUND','Thư không còn tồn tại.');
     const mail=stored.value,now=Date.now();
     const reads=nk.storageRead([{collection:'player_profiles',key:'main',userId},{collection:'player_inventory',key:'items',userId},{collection:'player_heroes',key:'states',userId},{collection:'player_mail_deliveries',key:id,userId}]
@@ -172,12 +180,18 @@ function mailClaimOne(nk:nkruntime.Nakama,userId:string,id:string):any {
             {trace_schema_version:1,source_type:mail.source_type,claimed_at_ms:claimNow,asset_changes:assetChanges}),
         version:delivery?delivery.version:'*',permissionRead:0,permissionWrite:0});
     writes.push(Object.assign(mailWrite(mail,userId),{version:stored.version}));
-    try{mailCombatRuntime(nk,userId).storageWrite(writes);}catch(_e){return mailError('DATA_CHANGED','Dữ liệu vừa thay đổi. Vui lòng thử lại.');}
+    const response={success:true,already_claimed:!!oldWeekly,mail:mailPresent(nk,mail,Date.now()),profile:p.value,inventory:i.value.items,heroes:h.value.heroes||[]};
+    let committed:any=response;
+    try{
+        if(operation)committed=JSON.parse(economyProfileCommit(ctx!,nk,operation,p.version,p.value,response,
+            writes.filter(w=>w.collection!=='player_profiles').map(w=>({collection:w.collection,key:w.key,expected_version:w.version,value:w.value}))));
+        else mailCombatRuntime(nk,userId).storageWrite(writes);
+    }catch(error){return operation?JSON.parse(economyProfileError(error)):mailError('DATA_CHANGED','Dữ liệu vừa thay đổi. Vui lòng thử lại.');}
     mailPush(nk,userId,id);
-    return {success:true,already_claimed:!!oldWeekly,mail:mailPresent(nk,mail,Date.now()),profile:p.value,inventory:i.value.items,heroes:h.value.heroes||[]};
+    return committed;
 }
-function mailMutateOne(nk:nkruntime.Nakama,userId:string,id:string,action:string):any {
-    if(action==='claim')return mailClaimOne(nk,userId,id);
+function mailMutateOne(nk:nkruntime.Nakama,userId:string,id:string,action:string,ctx?:nkruntime.Context):any {
+    if(action==='claim')return mailClaimOne(nk,userId,id,ctx);
     const stored=mailRead(nk,userId,id);if(!stored)return mailError('MAIL_NOT_FOUND','Thư không còn tồn tại.');
     const row=stored.value,now=Date.now();
     if(action==='delete'&&!mailPresent(nk,row,now).can_delete)return mailError('UNCLAIMED_REWARD','Hãy nhận phần thưởng trước khi xóa thư.');
@@ -201,7 +215,7 @@ function mailList(nk:nkruntime.Nakama,userId:string,req:any):any {
     const more=rows.length>limit;if(more)rows.pop();const last=rows[rows.length-1];
     return {mails:rows.map((r:any)=>mailPresent(nk,parseJsonObject(r.value),now)),next_cursor:more?JSON.stringify([Number(parseJsonObject(last.value).created_at_ms),last.key]):'',has_more:more};
 }
-function mailBulk(nk:nkruntime.Nakama,userId:string,req:any,action:string):any {
+function mailBulk(nk:nkruntime.Nakama,userId:string,req:any,action:string,ctx?:nkruntime.Context):any {
     const cursor=req.cursor||'';if(typeof cursor!=='string'||cursor.length>150)throw new Error('INVALID_CURSOR');
     const rows=nk.sqlQuery(`SELECT key,value FROM storage WHERE collection='player_mail' AND user_id=$1::UUID AND left(key,length($2))=$2 AND ($2<>'' OR left(key,2)='m_') AND key>$4
         AND ${mailVisibleSql()} ORDER BY key LIMIT 26`,[userId,mailPrefix(nk),Date.now(),cursor]);
@@ -209,7 +223,7 @@ function mailBulk(nk:nkruntime.Nakama,userId:string,req:any,action:string):any {
     for(const stored of rows) {
         const row=parseJsonObject(stored.value),present=mailPresent(nk,row,Date.now()),eligible=action==='claim'?present.can_claim:!!present.read_at_ms&&present.can_delete;
         if(!eligible){results.push({id:row.id,success:false,code:'INELIGIBLE'});continue;}
-        const result=mailMutateOne(nk,userId,row.id,action);results.push({id:row.id,success:result.success,code:result.code||''});
+        const result=mailMutateOne(nk,userId,row.id,action,ctx);results.push({id:row.id,success:result.success,code:result.code||''});
         if(result.profile)latest={profile:result.profile,inventory:result.inventory,heroes:result.heroes||[]};
     }
     return Object.assign(latest,{results,has_more:more,next_cursor:more?rows[rows.length-1].key:''});
@@ -241,10 +255,10 @@ function mailPlayerHandler(action:string):nkruntime.RpcFunction {
             const req=serverRequest(payload);let result:any={};
             if(action==='summary'||action==='list')mailRecoverWeekly(nk,ctx.userId);
             if(action==='list')result=mailList(nk,ctx.userId,req);
-            else if(action==='claim_all'||action==='delete_read')result=mailBulk(nk,ctx.userId,req,action==='claim_all'?'claim':'delete');
-            else if(action!=='summary')result=mailMutateOne(nk,ctx.userId,req.id,action);
+            else if(action==='claim_all'||action==='delete_read')result=mailBulk(nk,ctx.userId,req,action==='claim_all'?'claim':'delete',ctx);
+            else if(action!=='summary')result=mailMutateOne(nk,ctx.userId,req.id,action,ctx);
             return mailResponse(nk,ctx.userId,result);
-        }catch(error){_logger.error('Mailbox: '+String(error));return JSON.stringify(mailError('MAIL_UNAVAILABLE','Không thể xử lý hộp thư. Vui lòng tải lại và thử lại.'));}
+        }catch(_error){return JSON.stringify(mailError('MAIL_UNAVAILABLE','Không thể xử lý hộp thư. Vui lòng tải lại và thử lại.'));}
     };
 }
 function createMailboxTables(nk:nkruntime.Nakama):void {
@@ -266,7 +280,27 @@ const rpcMailAdminSend:nkruntime.RpcFunction=(ctx,_logger,nk,payload)=>{
     const denied=requireServerAdmin(ctx);if(denied)return denied;
     try{const req=serverRequest(payload);if(!/^[a-f0-9-]{36}$/.test(req.target_user_id||''))throw new Error('INVALID_USER');
         if(ctx.env.MULTI_SERVER_ENABLED==='true'&&!req.server_id)throw new Error('CONTEXT_REQUIRED');
-        return JSON.stringify({success:true,delivery:deliverMail(mailAdminRuntime(nk,req.target_user_id,req),req.target_user_id,req)});
+        const reason=typeof req.reason==='string'&&req.reason.trim()?req.reason.trim().slice(0,500):'admin_mail_send';
+        if(req.request_id!==undefined&&(typeof req.request_id!=='string'||!/^[A-Za-z0-9_:.-]{4,128}$/.test(req.request_id)))throw Error('INVALID_REQUEST_ID');
+        const requestId=req.request_id||('admin_'+mailId(nk,String(req.source_id||'')));
+        const scope=req.server_id?`${req.server_id}:g${req.generation}`:'legacy';
+        const intent=Object.assign({},req,{request_id:requestId});
+        for(const key of ['app_version','config_version','publish_token'])delete intent[key];
+        const auditArgs=[ctx.userId,'mail_delivery',req.target_user_id,scope,'mail_admin_send',reason,requestId,JSON.stringify(intent)];
+        const replay=nk.sqlQuery('SELECT log_economy.admin_storage_result($1,$2,$3,$4,$5,$6,$7,$8::jsonb) AS result',auditArgs);
+        const prior=parseJsonb(replay[0]?.result);
+        if(prior!==null&&prior!==undefined)return JSON.stringify(prior);
+        const writes:nkruntime.StorageWriteRequest[]=[];
+        const collector=Object.create(nk) as nkruntime.Nakama;
+        (collector as any).__mailBatch=true;
+        collector.storageWrite=(batch:nkruntime.StorageWriteRequest[])=>{writes.push(...batch);return [];};
+        const delivery=deliverMail(mailAdminRuntime(collector,req.target_user_id,req),req.target_user_id,req);
+        const committed=nk.sqlQuery('SELECT log_economy.commit_admin_storage($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9::jsonb,$10::jsonb,$11::jsonb,$12::jsonb) AS result',
+            auditArgs.concat([JSON.stringify(writes),JSON.stringify({success:true,delivery}),'{}',JSON.stringify(delivery)]));
+        const response=parseJsonb(committed[0]?.result);
+        if(!response||response.success!==true)throw Error('ADMIN_STORAGE_UNAVAILABLE');
+        try{mailPush(mailAdminRuntime(nk,req.target_user_id,req),req.target_user_id,delivery.id);}catch(_pushError){}
+        return JSON.stringify(response);
     }catch(error){return JSON.stringify(mailError('INVALID_MAIL',String(error)));}
 };
 const rpcMailAdminCampaign:nkruntime.RpcFunction=(ctx,_logger,nk,payload)=>{
@@ -274,9 +308,14 @@ const rpcMailAdminCampaign:nkruntime.RpcFunction=(ctx,_logger,nk,payload)=>{
     try{const req=serverRequest(payload);if(typeof req.campaign_id!=='string'||!/^[a-zA-Z0-9_:.-]{1,100}$/.test(req.campaign_id))throw new Error('INVALID_CAMPAIGN');
         if(ctx.env.MULTI_SERVER_ENABLED==='true'&&!req.server_id)throw new Error('CONTEXT_REQUIRED');
         if(req.server_id&&!nk.sqlQuery("SELECT 1 FROM game_servers WHERE server_id=$1 AND generation=$2 AND status='open'",[req.server_id,req.generation]).length)throw new Error('INVALID_CONTEXT');
+        const reason=typeof req.reason==='string'&&req.reason.trim()?req.reason.trim().slice(0,500):'admin_mail_campaign';
+        const requestId=typeof req.request_id==='string'&&/^[A-Za-z0-9_:.-]{4,128}$/.test(req.request_id)?req.request_id:`campaign_${req.campaign_id}`;
+        const scope=req.server_id?`${req.server_id}:g${req.generation}`:'legacy';
         req.source_id='campaign:'+req.campaign_id;req.source_type='campaign';mailDefinition(nk,req);
-        nk.sqlExec(`INSERT INTO mail_campaigns(id,server_id,generation,definition) VALUES($1,$2,$3,$4::JSONB) ON CONFLICT DO NOTHING`,
-            [req.campaign_id,req.server_id||'',req.generation||0,JSON.stringify(req)]);
+        nk.sqlQuery(`WITH inserted AS (
+            INSERT INTO mail_campaigns(id,server_id,generation,definition) VALUES($1,$2,$3,$4::JSONB) ON CONFLICT DO NOTHING RETURNING id
+          ) SELECT log_economy.record_admin_audit($5,'mail_campaign',id,$6,'mail_admin_campaign',$7,$8,'{}'::jsonb,$4::JSONB) FROM inserted`,
+            [req.campaign_id,req.server_id||'',req.generation||0,JSON.stringify(req),ctx.userId,scope,reason,requestId]);
         return JSON.stringify({success:true,campaign_id:req.campaign_id});
     }catch(error){return JSON.stringify(mailError('INVALID_CAMPAIGN',String(error)));}
 };
@@ -306,7 +345,7 @@ const rpcMailTick:nkruntime.RpcFunction=(ctx,logger,nk,_payload)=>{
         ${multi?"AND EXISTS(SELECT 1 FROM game_servers g JOIN player_characters p ON p.server_id=g.server_id AND p.generation=g.generation WHERE g.server_id=a.server_id AND g.generation=a.generation AND g.status='open' AND p.account_id=a.user_id AND p.status='ready')":''}
         AND NOT EXISTS(SELECT 1 FROM storage s WHERE s.collection='player_mail_deliveries' AND s.user_id=a.user_id
         AND s.key=${multi?"a.server_id||':g'||a.generation||':'||":""}'m_'||substring(encode(sha256(convert_to('weekly:'||a.period_id||':'||a.board_id,'UTF8')),'hex'),1,48)) LIMIT 25`,[]);
-    for(const target of targets){if(Date.now()>=deadline)break;try{withActiveAccount(nk,target.user_id,()=>mailRecoverWeekly(mailAdminRuntime(nk,target.user_id,target),target.user_id));}catch(error){logger.error('Mail weekly recovery: '+String(error));failures.push({user:target.user_id});}}
+    for(const target of targets){if(Date.now()>=deadline)break;try{withActiveAccount(nk,target.user_id,()=>mailRecoverWeekly(mailAdminRuntime(nk,target.user_id,target),target.user_id));}catch(error){logger.error('Mail weekly recovery failed');failures.push({user:target.user_id});}}
     return JSON.stringify({success:failures.length===0,purged,delivered,failures});
 };
 
@@ -328,10 +367,7 @@ function applyPurchaseMailRewards(nk:nkruntime.Nakama,userId:string,grantId:stri
     return result;
 }
 // Only newly opened arcs generate progression mail; ordinary stages stay quiet.
-function mailCombatRuntime(base:nkruntime.Nakama,userId:string):nkruntime.Nakama {
-    if(typeof featureRuntime === "function")base=featureRuntime(base,userId);
-    const runtime:any=Object.create(base);
-    runtime.storageWrite=(changes:any[])=>{
+function mailCombatPrepareWriteBatch(base:nkruntime.Nakama,userId:string,changes:any[]):{writes:any[],reports:any[]} {
         const writes=changes.slice(),reports:any[]=[];
         const profile=changes.find((w:any)=>w.collection==='player_profiles'&&w.key==='main'&&w.userId===userId);
         if(profile) {
@@ -349,7 +385,14 @@ function mailCombatRuntime(base:nkruntime.Nakama,userId:string):nkruntime.Nakama
                     expires_at_ms:null}));
             }
         }
-        const ack=base.storageWrite(writes);for(const report of reports)if(!report.idempotent)mailPush(base,userId,report.id);return ack;
+        return {writes,reports};
+}
+function mailCombatRuntime(base:nkruntime.Nakama,userId:string):nkruntime.Nakama {
+    if(typeof featureRuntime === "function")base=featureRuntime(base,userId);
+    const runtime:any=Object.create(base);
+    runtime.storageWrite=(changes:any[])=>{
+        const plan=mailCombatPrepareWriteBatch(base,userId,changes);
+        const ack=base.storageWrite(plan.writes);for(const report of plan.reports)if(!report.idempotent)mailPush(base,userId,report.id);return ack;
     };
     return runtime;
 }

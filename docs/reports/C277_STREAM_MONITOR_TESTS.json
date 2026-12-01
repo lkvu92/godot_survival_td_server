@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "scope": "bounded collection and read-only worker health",
+  "tests": 7,
+  "product_sha256": {
+    "tools/logging_stream_monitor.py": "63cceb87df09413a992ac51ad590d8b0bf27c39b023e0080c2c47a0dd3b25a2b",
+    "tools/logging_stream_health.py": "6fa8aca99cbfbf11b7d657674191193f76e41013b125828492645ec250539e54"
+  },
+  "test_sha256": "077f9b6b7a25cbd90ccbaa0be122d6539ae0af4109bb0de5c3662ab07fa8eca9",
+  "not_covered": [
+    "host journal permissions and collection freshness",
+    "monitor scheduling",
+    "alert delivery",
+    "target-host thresholds/liveness",
+    "production deployment"
+  ],
+  "native_linux_validation": {
+    "scope": "isolated Debian journalctl with no journal data",
+    "status": "PASS",
+    "reason": "NO_PROCESSING_STATUS",
+    "monitor_exit": 2,
+    "exit_verified_by_shell_test": true,
+    "task_container_removed": true
+  }
+}

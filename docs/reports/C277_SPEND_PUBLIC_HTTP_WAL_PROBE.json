@@ -1,0 +1,43 @@
+{
+  "collected_at": "2026-11-19T07:49:42.540448+00:00",
+  "scope": "isolated PostgreSQL and real Nakama, authenticated public spend_resource handler",
+  "postgres_version": "16.14",
+  "nakama_image": "heroiclabs/nakama:3.24.2",
+  "clients": 8,
+  "operations_per_client": 80,
+  "cases": {
+    "storage": {
+      "operations": 640,
+      "elapsed_seconds": 1.623,
+      "debit_ledger_entries": 0,
+      "operations_per_second": 394.45,
+      "http_latency_ms": {
+        "p50": 19.313,
+        "p95": 23.959,
+        "p99": 37.044
+      },
+      "wal_bytes": 577472,
+      "wal_bytes_per_operation": 902.3
+    },
+    "ledger": {
+      "operations": 640,
+      "elapsed_seconds": 1.913,
+      "debit_ledger_entries": 640,
+      "operations_per_second": 334.51,
+      "http_latency_ms": {
+        "p50": 22.312,
+        "p95": 29.676,
+        "p99": 41.009
+      },
+      "wal_bytes": 2255496,
+      "wal_bytes_per_operation": 3524.21
+    }
+  },
+  "limitations": [
+    "One independent account per client and one gold debit per request.",
+    "Fixture bootstrap and seeded config; one node, multi-server disabled.",
+    "Both cases use the public guards; the Storage alias only disables the ledger flag.",
+    "WAL LSN delta includes background work; each case starts after checkpoint.",
+    "Short synthetic workload; no daily production growth or mixed-mode estimate."
+  ]
+}

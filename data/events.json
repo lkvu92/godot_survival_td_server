@@ -18,7 +18,7 @@
       "quests": [
         {"quest_id":"spend_stamina_100","type":"stamina_spent","name":"Tiêu hao 100 Thể lực","target":100,"icon_type":"ui","icon_key":"detail_stamina","filters":{},"rewards":{"normal":[{"type":"stamina","amount":50}],"vip":{"required_vip":1,"grants":[{"type":"stamina","amount":75}]}}},
         {"quest_id":"clear_any_stage_10","type":"stage_clear","name":"Vượt thành công 10 ải","target":10,"icon_type":"pack","icon_key":"gold_pouch","filters":{},"rewards":{"normal":[{"type":"resource","id":"gold","amount":10000}],"vip":{"required_vip":1,"grants":[{"type":"resource","id":"gold","amount":15000}]}}},
-        {"quest_id":"kill_300_enemies","type":"enemy_kill","name":"Tiêu diệt 300 yêu quái","target":300,"icon_type":"pack","icon_key":"gem_pouch","filters":{},"rewards":{"normal":[{"type":"resource","id":"gems","amount":30}],"vip":{"required_vip":1,"grants":[{"type":"resource","id":"gems","amount":45}]}}}
+        {"quest_id":"kill_300_enemies","type":"enemy_kill","name":"Đánh bại 300 yêu quái","target":300,"icon_type":"pack","icon_key":"gem_pouch","filters":{},"rewards":{"normal":[{"type":"resource","id":"gems","amount":30}],"vip":{"required_vip":1,"grants":[{"type":"resource","id":"gems","amount":45}]}}}
       ]
     },
     {

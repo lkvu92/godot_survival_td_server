@@ -1,14 +1,14 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {isCampaignArc} = require('./campaign_wave_roles.cjs');
-const REQUIREMENTS = [25, 35, 50, 70, 95, 125, 160, 205, 255, 315, 385, 465, 560, 670, 800, 950, 1120, 1310, 1520];
+const LEVELING = JSON.parse(fs.readFileSync(path.join(__dirname,'../data/progression.json'),'utf8').replace(/^\uFEFF/,'')).combat_leveling;
+if(!LEVELING||LEVELING.version!==1||!Number.isSafeInteger(LEVELING.max_level)||LEVELING.max_level<1||LEVELING.max_level>500
+ ||!Array.isArray(LEVELING.exp_required)||LEVELING.exp_required.length!==LEVELING.max_level
+ ||LEVELING.exp_required.some((n,i)=>!Number.isSafeInteger(n)||(i===LEVELING.max_level-1?n!==0:n<1)))throw Error('Invalid server combat leveling rules');
 
 function getWaveExp(wave) {
-  if (!Number.isInteger(wave) || wave < 1 || wave >= 50) throw new Error('Invalid in-run wave');
-  if (wave <= REQUIREMENTS.length) return REQUIREMENTS[wave - 1];
-  let value = REQUIREMENTS.at(-1);
-  for (let level = REQUIREMENTS.length; level < wave; level++) value = Math.round(value * 1.25);
-  return value;
+  if (!Number.isInteger(wave) || wave < 1 || wave >= LEVELING.max_level) throw new Error('Invalid in-run wave');
+  return LEVELING.exp_required[wave-1];
 }
 
 function allocate(entries, target, parts) {

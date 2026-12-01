@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "checks": 129,
+  "scope": "Godot reader regression on final native fixture; unchanged wire format; no actor restore",
+  "exit_code": 0,
+  "workspace_artifact_sha256": {
+    "client/src/services/MatchSessionClient.gd": "5ca32b8deeafbbd945dbbc29a145b7db5c875eed3c14bf756685bd8578b42cfc",
+    "client/tests/test_match_session_client.gd": "0f7b9584ad4a9b41b96c90fa166c6acd266cf8e9b841d1c6fe10be48a958b6f9",
+    "server/docs/reports/C277_RESUME_CLIENT_FIXTURE.json": "2fb31ef911f06c13bfd1a35073a6dabcfba3590b25c36237858dd921bf202b97",
+    "server/tmp/c277_v181_reader.log": "07782d13d2ed548d9ec7db1ce4cc620abf39767c8514656b1a8ec587c8874f93"
+  }
+}

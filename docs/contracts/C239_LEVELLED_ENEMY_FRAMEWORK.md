@@ -1,6 +1,14 @@
 # C239 Levelled enemies and shared skill atlas
 
-Version: 1.7.2 | Status: ACTIVE | Date: 2026-11-12
+Version: 1.7.4 | Status: ACTIVE | Date: 2026-11-24
+
+## Authoring regression alignment (1.7.4)
+
+Canonical Arc 2–7 migration builders and committed migration inputs currently
+use Epic +5 and Legend +10 enemy levels relative to Normal. The campaign
+integrity regression checks those exact authored offsets, while retaining
+stage/count/timing/EXP/species/loadout checks. This corrects stale test offsets
+of +1/+2; it does not change migration data, runtime difficulty or live stages.
 
 ## Explicit production campaign rollout (1.7.1)
 
@@ -8,6 +16,8 @@ The authorized rollout imports the target production catalog through C259 and en
 
 |Version|Date|Change|
 |---|---|---|
+|1.7.4|2026-11-24|Align campaign integrity regression with existing authored +5/+10 difficulty offsets; no gameplay changes.|
+|1.7.3|2026-11-20|Reduce move_speed of all current enemies (creeps, bosses, boss element baselines, and legacy definitions) by 20% (factor 0.8) across authoring seeds and local C259 catalog release.|
 |1.7.2|2026-11-12|Guarded local cluster wrapper for the existing target-derived 70-stage rollout, protected hashes, PostgreSQL rehearsal and Stage Designer admission.|
 |1.7.1|2026-11-06|Explicit target-derived C259 import and atomic 70-stage production rollout, protected by backup/CAS/readback and rollback.|
 
@@ -140,3 +150,12 @@ C259 neutral presentation IDs receive empty legacy binding records and retain ex
 - Reduce creep growth per level by 20% across all 5 roles (tank, damage, ranger, medium, runner): growth_per_level[stat] = 0.8 * base_attributes[stat] for HP, ATK, DEF. Base attributes at level 1 remain unchanged.
 - Reduce boss baseline stats by 20% for HP, ATK, DEF across all 5 elements in boss_element_baselines (Earth: 2816/4.16/18.0; Fire: 2304/4.8/6.0; Metal: 3008/3.84/14.4; Water: 3072/3.68/12.0; Wood: 2368/4.0/7.2). Attack speed and movement speed remain unchanged.
 - Alleviate campaign mid/late-game progression block and prevent boss timeout; preserves deterministic generation, level-1 creep baseline, schema bounds and online authority.
+
+## C239 1.7.3 — Global 20% enemy move_speed reduction (2026-11-20)
+
+- Reduce `move_speed` of all current enemies (creeps, bosses, boss element baselines, and legacy definitions) by 20% (factor `0.8`, rounded with `Number((v * 0.8).toFixed(6))`):
+  - 5 creep role baselines (`c239_role_baselines.json`): tank `116 → 92.8`, damage `118 → 94.4`, ranger `114 → 91.2`, medium `179.2 → 143.36`, runner `214.4 → 171.52`.
+  - 5 boss element baselines (`boss_element_baselines` and 13 `element_boss` species): earth `290 → 232`, fire `295 → 236`, metal `285 → 228`, water `280 → 224`, wood `335 → 268`.
+  - Scope: all 50 `enemy_catalog` / `progression.enemy_framework.species` entries (`base_attributes.move_speed`, `growth_per_level.move_speed`, and per-species `element_baselines.*.move_speed`) and all 99 legacy definitions (`enemies.json` / `metadata.legacy_enemies` projected into `game_enemies.catalog_projection`).
+- Invariants: HP, ATK, DEF, attack_speed, attack_range, skill multipliers, rewards, waves/stages, heroes, and player/run storage remain unchanged; schema bounds (`>= 0.001`) preserved.
+- Local DB rollout uses guarded C259 `enemy_catalog_batch` + `enemy_catalog_publish` (with full backup, CAS revision check, and idempotency marker); production rollout is excluded unless separately requested.

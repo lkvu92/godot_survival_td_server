@@ -1,0 +1,90 @@
+{
+  "date": "2026-11-24",
+  "status": "WAITING_FOR_INPUT",
+  "scope": "Priorities 1 and 2; preserve existing gameplay/catalog edits",
+  "checks": [
+    {
+      "name": "Nakama build",
+      "status": "PASS",
+      "notes": "Build and runtime packaging",
+      "log": "tmp/C277_20261124_build.log",
+      "log_sha256": "0c98c57dfaab27b397031bde3b3a241f42424717b9246724d3ad293150d3c139"
+    },
+    {
+      "name": "Campaign integrity",
+      "status": "PASS",
+      "notes": "60 stages, 1200 waves, 8875 entries; +5/+10 authored difficulty offsets",
+      "log": "tmp/C277_20261124_campaign.log",
+      "log_sha256": "e9ad06c9f08c80250e7ff26dcb9d54c4cf785bff8c7f5d2b50801bd6cf7abbe4"
+    },
+    {
+      "name": "Arc7 regression",
+      "status": "PASS",
+      "notes": "Preserve edited catalog text; generated combat fields remain equal",
+      "log": "tmp/C277_20261124_arc7.log",
+      "log_sha256": "4b00fe06ddc87c2ad7eeeed5b1007b86f3b288d29ece4f0928b15d238d4fa5af"
+    },
+    {
+      "name": "Arc7 materialization",
+      "status": "PASS",
+      "notes": "Generator --check, no seed file writes",
+      "log": "tmp/C277_20261124_arc7_check.log",
+      "log_sha256": "c32b114934cb48f354ae7a57ff927f82be39dac47e13da300b076d398142cd8f"
+    },
+    {
+      "name": "Python discovery",
+      "status": "PASS",
+      "notes": "134 tests",
+      "log": "tmp/C277_20261124_python.log",
+      "log_sha256": "84e2a68a1c885799359bc5b0c71328100b688c61ebdf2deb43252a1883de4d7a"
+    },
+    {
+      "name": "Remaining server node suites",
+      "status": "PASS",
+      "notes": "31 suites after the blocked Hero4 regression",
+      "log": "tmp/C277_20261124_remaining.log",
+      "log_sha256": "f67a46fb5396bd61fe5db049b000e9cf37d903e481ded9fee61578f46b41b249"
+    },
+    {
+      "name": "Client standalone static",
+      "status": "PASS",
+      "notes": "Standalone client checks",
+      "log": "tmp/C277_20261124_client_only.log",
+      "log_sha256": "a336b795d1baa2847a34d9f0d40a24a30af2ba1124f461d1aee8d31b8206fa18"
+    },
+    {
+      "name": "Full server static",
+      "status": "FAIL",
+      "notes": "Stops at Hero4 combat unlock 1 != 15; same unresolved gate decision as Hero3 cross-repository test",
+      "log": "tmp/C277_20261124_static.log",
+      "log_sha256": "112f0d97cbabf2aea6e972a1f2748908d38b63996aac210926b40fea6ceee02d"
+    }
+  ],
+  "source_sha256": {
+    "tools/arc7_catalog.cjs": "2b3395968fcc1adb263f6f573b5a3ef2400127311af4aa266aacb6bf6522a50d",
+    "tests/test_arc7_catalog.cjs": "d886ac375e5cf199464cd621802defb3ac4058de2cb348bdb309866ee8fce6d1",
+    "tests/test_campaign_levelled.cjs": "be673c17cf6369df20bd30ce708cd08846a1c08527417dcb664a4b7e4693f36c",
+    "data/skills.json": "c10f41720b7abc4b2cc2e067124827b0de524a8e4b19a3aee58ea633ebd27e3f",
+    "data/c239_arc2_migration.json": "166dd94edb2ab91964e2c82b567943fc56bd785caae4a7d9b21aab158dea852e",
+    "docs/C277_DEV_ACCEPTANCE.md": "7fb35fc0f6d4798ab41916ab72b69e305bf1d9aab9922807d26931e3e990cc1a",
+    "docs/contracts/C277_LOG_SANITY_QUERY.md": "312333dfdf2b396b7b8a986d33259de5ab4e28cf7bdc7a3b701f40b9dca7638c",
+    "docs/contracts/C237_ARC7_VAN_YEU_CO_LINH.md": "bf23f3a4e3ec497df7b0cea84160a3b88229d16ed3c71777d647329382daf79f",
+    "docs/contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md": "b19226ae061baa940a0914054d16a9dad2aa4855778d54578cac0f93c5c5c720"
+  },
+  "completed": [
+    "Correct Campaign stale +1/+2 assertions to existing canonical +5/+10",
+    "Fix Arc7 generator overwriting edited presentation text; retain strict catalog equality and add authored-edit/detachment coverage",
+    "Define dev minimum retention per dataset, hold/replay precedence, quotas, numeric API/worker/error/false-positive criteria and owner escalation"
+  ],
+  "pending_questions": [
+    "Keep existing Hero3/4/5 combat gates at level 1 and amend contracts/tests, or restore 5/10/15?",
+    "No real S3 provider specified for dev; policy/rehearsal only or configured provider?"
+  ],
+  "limitations": [
+    "No live dev mutation, seed publication, account import, cleanup or enforcement",
+    "Full static cannot pass until the conflicting gameplay gate decision is resolved",
+    "Policies are defined, not applied to host or verified against representative gameplay",
+    "G0.07/G0.08 full gates remain open for provider/IAM and measured acceptance"
+  ],
+  "gate_closures": []
+}

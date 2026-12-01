@@ -30,7 +30,7 @@ function afterSingleLogin(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: 
     try {
         nk.notificationSend(ctx.userId, "Session changed", {type:"session_changed"}, 131, undefined, false);
     } catch (error) {
-        logger.warn("Login change push failed; reconnect/RPC guards remain authoritative: %s", String(error));
+        logger.warn("Login change push failed; reconnect/RPC guards remain authoritative");
     }
 }
 
@@ -70,6 +70,22 @@ function createAccountLinkTables(nk: nkruntime.Nakama): void {
         'orders',(SELECT COALESCE(jsonb_agg(to_jsonb(o) ORDER BY id),'[]'::JSONB) FROM monetization_purchase_orders o WHERE user_id IN(p_a::TEXT,p_b::TEXT)),
         'vip',(SELECT COALESCE(jsonb_agg(to_jsonb(c) ORDER BY purchase_id),'[]'::JSONB) FROM player_vip_credits c WHERE user_id IN(p_a::TEXT,p_b::TEXT))
     ) $$`, []);
+    nk.sqlExec(`CREATE OR REPLACE FUNCTION require_account_link_economy_transfer(p_a UUID,p_b UUID)
+    RETURNS VOID LANGUAGE plpgsql SET search_path=pg_catalog AS $economy$
+    DECLARE relation REGCLASS; has_state BOOLEAN;
+    BEGIN
+        FOREACH relation IN ARRAY ARRAY[
+            to_regclass('log_economy.resource_operation'),
+            to_regclass('log_economy.resource_balance'),
+            to_regclass('log_economy.match_session')
+        ] LOOP
+            IF relation IS NULL THEN CONTINUE; END IF;
+            EXECUTE format('SELECT EXISTS (SELECT 1 FROM %s WHERE user_id IN ($1,$2))',relation)
+                INTO has_state USING p_a,p_b;
+            IF has_state THEN RAISE EXCEPTION 'ACCOUNT_LINK_ECONOMY_TRANSFER_REQUIRED'; END IF;
+        END LOOP;
+    END $economy$;
+    REVOKE ALL ON FUNCTION require_account_link_economy_transfer(UUID,UUID) FROM PUBLIC`, []);
     nk.sqlExec(`CREATE OR REPLACE FUNCTION commit_google_account_link(p_ticket UUID,p_actor UUID,p_keep UUID)
     RETURNS JSONB LANGUAGE plpgsql AS $$
     DECLARE t account_link_intents%ROWTYPE; a users%ROWTYPE; b users%ROWTYPE;
@@ -90,6 +106,7 @@ function createAccountLinkTables(nk: nkruntime.Nakama): void {
         END LOOP;
         IF EXISTS(SELECT 1 FROM account_link_state WHERE user_id IN(t.initiator,t.other_id)
             AND (status<>'active' OR active_requests<>0)) THEN RAISE EXCEPTION 'Account is busy or archived; retry'; END IF;
+        PERFORM public.require_account_link_economy_transfer(t.initiator,t.other_id);
         PERFORM 1 FROM users WHERE id IN(t.initiator,t.other_id) ORDER BY id FOR UPDATE;
         SELECT * INTO a FROM users WHERE id=t.initiator;
         SELECT * INTO b FROM users WHERE id=t.other_id;
@@ -209,12 +226,39 @@ function withActiveAccount<T>(nk: nkruntime.Nakama, userId: string, action: () =
     finally { nk.sqlExec("UPDATE account_link_state SET active_requests=GREATEST(0,active_requests-1) WHERE user_id=$1::UUID", [userId]); }
 }
 
+const guardedRpcValidationWindow: {[id: string]: {minute: number, count: number}} = Object.create(null);
+
+function guardedRpcDiagnostic(id: string, logger: nkruntime.Logger, nk: nkruntime.Nakama, code: number, exception: boolean, reason: string = ''): void {
+    if (!exception && code < 500) {
+        const minute = Math.floor(Date.now() / 60000);
+        let bucket = guardedRpcValidationWindow[id];
+        if (!bucket || bucket.minute !== minute) {
+            bucket = {minute, count: 0};
+            guardedRpcValidationWindow[id] = bucket;
+        }
+        if (bucket.count >= 3) return;
+        bucket.count++;
+    }
+    try {
+        const correlation = nk.uuidv4();
+        if (exception || code >= 500) logger.error("rpc_failure route=%s code=%d correlation=%s", id, code, correlation);
+        else if(/^[A-Z][A-Z0-9_]{2,79}$/.test(reason))logger.warn("rpc_failure route=%s code=%d correlation=%s reason=%s", id, code, correlation,reason);
+        else logger.warn("rpc_failure route=%s code=%d correlation=%s", id, code, correlation);
+    } catch (_diagnosticError) {
+        // Diagnostics must preserve business responses and exception behavior.
+    }
+}
+
 function accountGuardedRpc(id: string, handler: nkruntime.RpcFunction): nkruntime.RpcFunction {
     handler = serverAdmissionRpc(id, typeof featureGuardedRpc === "function" ? featureGuardedRpc(id, handler) : handler);
-    return (ctx, logger, nk, payload) => {
+    const guarded: nkruntime.RpcFunction = (ctx, logger, nk, payload) => {
         if(identityRestoreBlocked(nk))return JSON.stringify({success:false,code:503,reason:'ARCHIVE_RESTORE_BLOCKED',message:'Máy chủ đang đối soát dữ liệu khôi phục. Đạo hữu vui lòng thử lại sau.'});
         const rejected = requireCurrentLogin(ctx, nk);
         if (rejected) return rejected;
+        if (ctx.userId && !isAppVersionExemptRpc(id)) {
+            const versionRejected = requireCurrentAppVersion(nk, payload);
+            if (versionRejected) return versionRejected;
+        }
         const identityRejected=id==='session_status'?null:identityGameplayGate(ctx,nk);
         if(identityRejected)return identityRejected;
         const complianceRejected = typeof complianceCombatGate === 'function' ? complianceCombatGate(id, ctx, nk) : null;
@@ -232,7 +276,14 @@ function accountGuardedRpc(id: string, handler: nkruntime.RpcFunction): nkruntim
             }
         }
         if (!owner) return handler(ctx, logger, nk, payload);
-        try { return withActiveAccount(nk, owner, () => handler(ctx, logger, nk, payload)); }
+        try { return withActiveAccount(nk, owner, () => {
+            if(!ctx.userId){
+                const callbackRuntime:any=Object.create(nk);
+                callbackRuntime.__economyCallbackContext=Object.assign({},ctx,{userId:owner});
+                return handler(ctx,logger,callbackRuntime,payload);
+            }
+            return handler(ctx,logger,nk,payload);
+        }); }
         catch (error) {
             if (String(error).indexOf("Account archived") >= 0) {
                 if(id==='admob_ssv_confirm') {
@@ -247,6 +298,28 @@ function accountGuardedRpc(id: string, handler: nkruntime.RpcFunction): nkruntim
                 return JSON.stringify({success:false,status:'error',code:503,reason:configError.split(':')[0],message:configError});
             throw error;
         }
+    };
+    return withRpcDiagnostics(id, guarded);
+}
+
+function withRpcDiagnostics(id: string, handler: nkruntime.RpcFunction): nkruntime.RpcFunction {
+    return (ctx, logger, nk, payload) => {
+        let response: string;
+        try {
+            response = handler(ctx, logger, nk, payload);
+        } catch (error) {
+            guardedRpcDiagnostic(id, logger, nk, 500, true);
+            throw error;
+        }
+        let result: any;
+        try { result = JSON.parse(response); } catch (_parseError) { return response; }
+        if (result && (result.success === false || result.status === "error" ||
+                       (result.success !== true && result.status !== "success" && typeof result.error === "string"))) {
+            const code = result.code === "MAIL_UNAVAILABLE" ? 503 :
+                Number.isInteger(result.code) && result.code >= 400 && result.code <= 599 ? result.code : 400;
+            guardedRpcDiagnostic(id, logger, nk, code, false, typeof result.code==='string'?result.code:'');
+        }
+        return response;
     };
 }
 
@@ -417,16 +490,16 @@ function createMultiAccountLinkFunctions(nk:nkruntime.Nakama):void {
         OR EXISTS(SELECT 1 FROM storage WHERE user_id IN(a.id,b.id) AND collection='player_combat_items' AND COALESCE((value->>'closed')::BOOLEAN,FALSE)=FALSE)
         OR EXISTS(SELECT 1 FROM storage WHERE user_id IN(a.id,b.id) AND collection='player_stage_runs'
           AND value->>'status'='active' AND COALESCE((value->>'expires_at_ms')::BIGINT,0)>EXTRACT(EPOCH FROM NOW())*1000)
+        OR EXISTS(SELECT 1 FROM log_economy.match_session WHERE user_id IN(a.id,b.id) AND status='started')
         THEN RAISE EXCEPTION 'FINISH_ACTIVE_DELIVERIES_OR_RUN'; END IF;
       PERFORM 1 FROM storage WHERE user_id IN(a.id,b.id) ORDER BY user_id,collection,key FOR UPDATE;
       SELECT COALESCE(jsonb_object_agg(user_id::TEXT||'/'||collection||'/'||key,version),'{}'::JSONB) INTO versions_now FROM storage WHERE user_id IN(a.id,b.id);
       IF versions_now IS DISTINCT FROM t.versions OR account_link_finance_snapshot(a.id,b.id) IS DISTINCT FROM t.finance_snapshot
         OR multi_account_link_snapshot(a.id,b.id) IS DISTINCT FROM t.multi_snapshot THEN RAISE EXCEPTION 'PREVIEW_STALE'; END IF;
-      -- Paid conflicting characters require a reviewed compensation policy, not silent loss or replay.
-      IF EXISTS(SELECT 1 FROM player_characters x JOIN player_characters y ON y.server_id=x.server_id AND y.generation=x.generation
-        JOIN monetization_purchases p ON p.target_server_id=x.server_id AND p.target_generation=x.generation
-        WHERE x.account_id=w.id AND y.account_id=l.id AND p.user_id IN(w.id::TEXT,l.id::TEXT) AND p.status IN('verified','consumed'))
-        THEN RAISE EXCEPTION 'PAID_CHARACTER_CONFLICT_REQUIRES_SUPPORT'; END IF;
+      -- Reject any overlapping progressed character on the same server (R1 policy: keep both accounts intact).
+      IF EXISTS(SELECT 1 FROM player_characters x JOIN player_characters y ON y.server_id=x.server_id
+        WHERE x.account_id=w.id AND y.account_id=l.id)
+        THEN RAISE EXCEPTION 'CHARACTER_SERVER_CONFLICT_REJECTED'; END IF;
       INSERT INTO account_link_archives(loser_id,winner_id,intent_id,snapshot)
         SELECT l.id,w.id,t.id,jsonb_build_object('identity',to_jsonb(l),'winner_identity',to_jsonb(w),'finance',t.finance_snapshot,'multi',t.multi_snapshot,
           'storage',(SELECT COALESCE(jsonb_agg(to_jsonb(s)),'[]'::JSONB) FROM storage s WHERE user_id IN(a.id,b.id)));
@@ -445,6 +518,7 @@ function createMultiAccountLinkFunctions(nk:nkruntime.Nakama):void {
         SELECT w.id,c.server_id,c.generation,c.status,c.created_at,c.last_entered_at FROM player_characters c WHERE c.account_id=l.id
           AND NOT EXISTS(SELECT 1 FROM player_characters other WHERE other.account_id=w.id AND other.server_id=c.server_id);
       UPDATE player_characters SET status='retired' WHERE account_id=l.id;
+      PERFORM log_economy.transfer_account_economy(t.id,w.id,l.id);
       SELECT GREATEST(0,EXTRACT(EPOCH FROM no_ads_expires_at-NOW())) INTO seconds_left FROM player_monetization_entitlements WHERE user_id=l.id::TEXT FOR UPDATE;
       IF COALESCE(seconds_left,0)>0 THEN
         INSERT INTO player_monetization_entitlements(user_id,no_ads_expires_at,source) VALUES(w.id::TEXT,NOW()+make_interval(secs=>seconds_left),'account_link')
@@ -536,6 +610,8 @@ const prepareGoogleLink: nkruntime.RpcFunction = (ctx, _logger, nk, payload) => 
         if (a.disableTime||b.disableTime) throw new Error("Account is disabled");
         if (a.email&&b.email&&a.email.toLowerCase()!==b.email.toLowerCase()) throw new Error("Different email credentials require support");
         if (a.user.googleId&&a.user.googleId!==b.user.googleId) throw new Error("Different Google identities require support");
+        if (multi && nk.sqlQuery('SELECT 1 FROM player_characters x JOIN player_characters y ON y.server_id=x.server_id WHERE x.account_id=$1::UUID AND y.account_id=$2::UUID LIMIT 1', [ctx.userId, google.userId]).length)
+            throw new Error("CHARACTER_SERVER_CONFLICT_REJECTED");
         // Reconcile legacy VIP credits before capturing the review snapshot.
         if(!multi){readVipProgress(nk,ctx.userId,vipRuntimeMode);readVipProgress(nk,google.userId,vipRuntimeMode);}
         const snapshot=readAccountLinkSnapshot(nk,ctx.userId,google.userId);
@@ -570,8 +646,8 @@ const confirmGoogleLink: nkruntime.RpcFunction = (ctx, logger, nk, payload) => {
         }
         if(multi) {
             const tasks=nk.sqlQuery('SELECT DISTINCT server_id,generation FROM account_link_server_tasks WHERE winner_id=$1::UUID AND done=FALSE ORDER BY server_id',[String(result.winner_id)]);
-            for(const task of tasks){try{withActiveAccount(nk,String(result.winner_id),()=>repairMultiLinkBoards(nk,String(result.winner_id),String(task.server_id),Number(task.generation)));}catch(error){logger.warn('Link board repair remains queued: %s',String(error));}}
+            for(const task of tasks){try{withActiveAccount(nk,String(result.winner_id),()=>repairMultiLinkBoards(nk,String(result.winner_id),String(task.server_id),Number(task.generation)));}catch(_error){logger.warn('Link board repair remains queued');}}
         }
         return JSON.stringify({success:true,winner_id:String(result.winner_id),reauthenticate:true});
-    }catch(error){logger.warn("Account link confirmation did not complete: %s",String(error));return JSON.stringify({success:false,code:409,message:String(error)});}
+    }catch(error){return JSON.stringify({success:false,code:409,message:String(error)});}
 };

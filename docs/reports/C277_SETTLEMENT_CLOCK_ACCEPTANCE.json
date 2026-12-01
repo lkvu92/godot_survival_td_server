@@ -1,0 +1,62 @@
+{
+  "status": "SUPERSEDED",
+  "contract_version": "1.76.0",
+  "client_contract_version": "1.11.0",
+  "recorded_at": "2026-11-18T03:11:10.102287+00:00",
+  "scope": "PostgreSQL settlement boost DB-clock and post-asset-write session authorization fence, isolated failure/replay proof; native/SDK compatibility regression",
+  "counts": {
+    "sql_groups": 161,
+    "native_groups": 101,
+    "godot_reader_checks": 125,
+    "actual_http_phase_checks": 44,
+    "scripted_response_checks": 25,
+    "snapshot_groups": 16,
+    "equipment_groups": 17,
+    "settlement_growth_groups": 9
+  },
+  "source_sha256": {
+    "migrations/277_match_profile.sql": "d577af32db2639a596c6c71f68c86bfee26c5cdae4c8e42f05d51c7487593749",
+    "tests/logging_match_settlement_cases.py": "66584900196519dcd856d9a9b2b355db0f7be92e38a6b8b014114550fa6a413e",
+    "nakama/data/modules/resource_rpc.ts": "115bfbe2eba53fedc30d252aa9fcce37d52612c239652bca5002d4d0de8389df",
+    "nakama/data/modules/build/resource_rpc.js": "50b5e0f3b14a2faa5fbf6e9530667821ef1aed13c7a0e86a38ec19f4cc87fb1a",
+    "docs/contracts/C277_LOG_SANITY_QUERY.md": "7e591278861ddc75979a2de99ff772a253b0af5fda3335a8f727c3189c3c3016",
+    "docs/contracts/REGISTRY.json": "4766b9f92946b7081e2f1579a9379e18127b61c9e2f0f00a48159b463a95bdb2",
+    "docs/INDEX.md": "d70797e11865779044d27909392c0b8d7ee59957b5b58e036aeeb6655c078175",
+    "docs/C277_FROZEN_SETTLEMENT_INPUTS.md": "ad0905c3b6d66da57ab27bfc707274198fd3d52fbb627ccc32bc709a09e1a237"
+  },
+  "report_sha256": {
+    "C277_SETTLEMENT_CLOCK_SQL_TESTS.json": "b234139e9f15de13fdf4bcad55844daa774707b13bd3c7da484ca2b1b121d8ff",
+    "C277_SETTLEMENT_GROWTH_TESTS.json": "1e0431fd559e1215d58166a607990fa2c8418003611a3cc759c8cfbd1335301d",
+    "C277_CAMPAIGN_SNAPSHOT_TESTS.json": "48e17eb30089244ff662712617a255c2634c12df205504601637132e3eba23f3",
+    "C277_CAMPAIGN_EQUIPMENT_INPUT_TESTS.json": "10935bc692536009e79a19276f440360bc616611b9fb52d894013c815b480a87",
+    "C277_CAMPAIGN_START_PREPARE_TESTS.json": "ea99209137ef1487e5af34c29e99c8165e58e9e137696077e12e5d20e2b866c7",
+    "C277_NAKAMA_BRIDGE_TESTS.json": "199535d4fc72dcbde6be8d2dbc11c8a45ddccd90d104ead6b1ee57d24bcb5cbf",
+    "C277_GODOT_HTTP_TESTS.json": "2e7b4d04d48976cd7976bad1904f100dc98def0c286ec511eeb69af661bbed73",
+    "C277_CLIENT_RESUME_TESTS.json": "484d9f449f7a0c59cf83915c1b69f0d770c2942df7a199e0a0a089d29a5a2c11"
+  },
+  "commands": {
+    "build_exit": 0,
+    "server_static_exit": 0,
+    "sql_exit": 0,
+    "native_sdk_exit": 0,
+    "godot_reader_exit": 0
+  },
+  "proven_cases": [
+    "expired/stale or malformed v3 multipliers rejected without grant; changed profile boost cannot be rewound",
+    "committed active-boost receipt replays after expiry before plan/version checks",
+    "observed inventory lock wait crosses boost expiry and rolls back all core writes",
+    "legacy run guard rejects session that expires during inventory lock wait",
+    "receipt trigger verifies applied profile/ledger then delays across expiry; final session fence rolls back all writes",
+    "rejected v3 session closes without reward multipliers or financial mutation"
+  ],
+  "authorization_point": "clock_timestamp after core asset/receipt locks and writes, before terminal session write; not physical WAL flush timestamp",
+  "limitations": [
+    "complete settlement business planner still Node-only with isolated cultivation/unlock dependencies; native compatibility does not certify public v3 settlement business routing",
+    "cultivation/unlock, public start/settlement routing and atomic source progress remain open",
+    "Nakama internal SQL error argument redaction still open in G4",
+    "source reply loss injection clears successful SDK payload after HTTP, not TCP disconnect/reconnect certification",
+    "no actor restoration, production rollout, load/mobile, retention or observation acceptance"
+  ],
+  "superseded_by": "C277_CULTIVATION_ACCEPTANCE.json",
+  "superseded_reason": "Frozen law/cultivation integration changed runtime and shared component/native/SDK proofs; retain v1.76 historical evidence."
+}

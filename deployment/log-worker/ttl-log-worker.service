@@ -1,0 +1,39 @@
+[Unit]
+Description=TTL bounded match log archive worker
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ttl-log-worker
+Group=ttl-log-worker
+WorkingDirectory=/opt/ttl/server
+EnvironmentFile=/etc/ttl-log-worker/worker.env
+Environment=PYTHONUNBUFFERED=1
+Environment=AWS_EC2_METADATA_DISABLED=true
+StateDirectory=ttl-log-worker
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/bin/env /opt/ttl/server/.venv-log/bin/python /opt/ttl/server/tools/logging_stream_runner.py \
+  --bucket ${C277_STREAM_BUCKET} --prefix ${C277_STREAM_PREFIX} \
+  --source-namespace ${C277_STREAM_SOURCE_NAMESPACE} \
+  --group ${C277_STREAM_GROUP} --consumer ${C277_STREAM_CONSUMER} \
+  --spool /var/lib/ttl-log-worker --quota-bytes ${C277_STREAM_QUOTA_BYTES} \
+  --cycles ${C277_STREAM_CYCLES} --min-idle-ms ${C277_STREAM_MIN_IDLE_MS} \
+  --reclaim-count ${C277_STREAM_RECLAIM_COUNT} \
+  --max-messages ${C277_STREAM_MAX_MESSAGES} --max-bytes ${C277_STREAM_MAX_BYTES} \
+  --lease-ms ${C277_STREAM_LEASE_MS} --resume-limit ${C277_STREAM_RESUME_LIMIT} \
+  --dlq-maxlen ${C277_STREAM_DLQ_MAXLEN} --dlq-dedup-seconds ${C277_STREAM_DLQ_DEDUP_SECONDS}
+TimeoutStartSec=10min
+TimeoutStopSec=30s
+KillSignal=SIGTERM
+MemoryMax=512M
+CPUQuota=50%
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=ttl-log-worker

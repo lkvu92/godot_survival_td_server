@@ -17,7 +17,10 @@ function plan(p,sources){
    assert.equal(w.wave_index,i);const desired=s.waves[i];assert.equal(w.entries.length,desired.entries.length);
    for(const [j,e] of desired.entries.entries()){
     const before=w.entries[j],enemy=p.enemies.find(e=>e.id===before.enemy_id);
-    assert.equal(before.count,e.count);assert.equal(before.interval,e.interval);assert.equal(before.start_delay||0,e.start_delay);
+    const entryContext=s.id+' wave '+i+' entry '+j;
+    assert.equal(before.count,e.count,'Count preservation: '+entryContext);
+    assert.equal(before.interval,e.interval,'Interval preservation: '+entryContext);
+    assert.equal(before.start_delay||0,e.start_delay,'Start delay preservation: '+entryContext);
     assert.equal(before.modifiers?.exp??before.exp??enemy?.reward?.exp??enemy?.exp,e.exp,'EXP preservation');
     const visual=e.presentation_id||p.progression.enemy_framework.species[e.species_id]?.visual_definition_id;
     const allowed=[visual];if(s.stage_rules.campaign_arc_order===7){const stem=visual.replace(/_(metal|water|wood|fire|earth)$/,'');for(const element of ['metal','water','wood','fire','earth'])allowed.push(stem+'_'+element);}

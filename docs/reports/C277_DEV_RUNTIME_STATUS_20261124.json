@@ -1,0 +1,153 @@
+{
+  "observed_at": "2026-12-01T09:38:25.238343+00:00",
+  "environment": "local dev",
+  "nodes": [
+    {
+      "node": "sv1",
+      "health_http": 200,
+      "readiness_http": 200,
+      "flags": {
+        "LOG_ECONOMY_ENABLED": "true",
+        "LOG_EVENT_PROGRESS_ENABLED": "true",
+        "LOG_MATCH_SESSIONS_ENABLED": "true",
+        "LOG_COMBAT_POUCH_LEDGER_ENABLED": "true",
+        "LOG_CAMPAIGN_WAVE_SHADOW_ENABLED": "true",
+        "LOG_CAMPAIGN_DURABLE_ENABLED": "true",
+        "LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED": "true",
+        "LOG_SCOPE_ADMISSION_ENABLED": "true"
+      },
+      "schema_bootstrap": "false",
+      "runtime_user": "ttl_game_runtime",
+      "discovery_drained": false,
+      "global_hold": false
+    },
+    {
+      "node": "sv2",
+      "health_http": 200,
+      "readiness_http": 200,
+      "flags": {
+        "LOG_ECONOMY_ENABLED": "true",
+        "LOG_EVENT_PROGRESS_ENABLED": "true",
+        "LOG_MATCH_SESSIONS_ENABLED": "true",
+        "LOG_COMBAT_POUCH_LEDGER_ENABLED": "true",
+        "LOG_CAMPAIGN_WAVE_SHADOW_ENABLED": "true",
+        "LOG_CAMPAIGN_DURABLE_ENABLED": "true",
+        "LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED": "true",
+        "LOG_SCOPE_ADMISSION_ENABLED": "true"
+      },
+      "schema_bootstrap": "false",
+      "runtime_user": "ttl_game_runtime",
+      "discovery_drained": false,
+      "global_hold": false
+    }
+  ],
+  "replay_role_audit": "PASS",
+  "database": {
+    "guarded_scopes": 1,
+    "imported_scopes": 1,
+    "legacy_exclusions": 1,
+    "balance_mismatches": 0,
+    "sessions": {
+      "expired": 2,
+      "settled": 4
+    },
+    "legacy_open_pouches": 1,
+    "ledger_partitions": 5
+  },
+  "runtime_sha256": "299c28a46d42f9562c33ade853d7d8b2bd1798117b4ebcddb5b0b13567e2ee2e",
+  "local_ops": {
+    "status": "PASS",
+    "observed_at": "2026-12-01T09:38:01.940434+00:00",
+    "checks": [
+      {
+        "stage": "archive_health",
+        "status": "PASS"
+      },
+      {
+        "stage": "dispatch",
+        "exit_code": 0,
+        "status": "PASS",
+        "codes": []
+      },
+      {
+        "stage": "export",
+        "exit_code": 0,
+        "status": "PASS",
+        "codes": []
+      },
+      {
+        "stage": "cold_archive",
+        "exit_code": 0,
+        "status": "PASS",
+        "codes": []
+      },
+      {
+        "stage": "regulatory_export",
+        "exit_code": 0,
+        "status": "PASS",
+        "codes": []
+      },
+      {
+        "stage": "stream",
+        "exit_code": 0,
+        "status": "PASS",
+        "codes": []
+      },
+      {
+        "stage": "cleanup",
+        "exit_code": 0,
+        "status": "PASS",
+        "codes": []
+      },
+      {
+        "stage": "observation_history",
+        "status": "PASS"
+      },
+      {
+        "stage": "compaction_health",
+        "status": "PASS",
+        "quarantined_days": 0,
+        "expired_leases": 0,
+        "failed_jobs": 0,
+        "codes": []
+      },
+      {
+        "stage": "sql_retention_preview",
+        "status": "PASS",
+        "retention_days": 14,
+        "cutoff": "2026-11-17",
+        "candidate_count": 0,
+        "total_partitions": 5,
+        "codes": [
+          "NO_ELIGIBLE_CANDIDATES"
+        ]
+      },
+      {
+        "stage": "receipt_prune",
+        "status": "PASS",
+        "deleted_count": 0
+      },
+      {
+        "stage": "match_session_prune",
+        "status": "PASS",
+        "deleted_sessions": 0
+      },
+      {
+        "stage": "export_member_prune",
+        "status": "PASS",
+        "deleted_rows": 0
+      }
+    ],
+    "heavy_maintenance_due": true,
+    "archive_bytes": 2649079,
+    "elapsed_seconds": 6.14,
+    "cleanup_enabled": true,
+    "cleanup_held": false,
+    "cleanup_grace_seconds": 604800,
+    "sql_source_cleanup_enabled": false,
+    "synthetic_outage_drill": false
+  },
+  "scope_import": "PASS_COHORT_1_WITH_1_EXPLICIT_LEGACY_EXCLUSION",
+  "sql_source_cleanup_enabled": false,
+  "status": "PASS"
+}

@@ -1,0 +1,71 @@
+{
+  "status": "PASS",
+  "date": "2026-11-25",
+  "scope": "five review findings; security and wave-boundary recovery technical verification",
+  "parent_contract_status": "IN_PROGRESS",
+  "server_contract_version": "1.154.0",
+  "client_contract_version": "1.29.0",
+  "shared_sv1_sv2_migrations_or_restart": false,
+  "shared_player_mutations": false,
+  "tests": [
+    {
+      "name": "backend build/runtime packaging",
+      "status": "PASS"
+    },
+    {
+      "name": "server static suite and post-change gift-code regression",
+      "status": "PASS"
+    },
+    {
+      "name": "client static suite",
+      "status": "PASS"
+    },
+    {
+      "name": "semantic checkpoint forgery and legacy marker rejection",
+      "status": "PASS"
+    },
+    {
+      "name": "disposable PostgreSQL audit fault/replay/alias/role/retention floor",
+      "status": "PASS",
+      "report": "C277_REVIEW_SQL_20261125.json"
+    },
+    {
+      "name": "two-node clone checkpoint/relogin/exact retry/forgery rejection",
+      "status": "PASS",
+      "report": "C277_REVIEW_HTTP_20261125.json"
+    },
+    {
+      "name": "actual PostgreSQL + local S3 locked binary backup/restore and retirement",
+      "status": "PASS",
+      "report": "C277_REVIEW_RETENTION_DRILL_20261125.json"
+    }
+  ],
+  "limits": [
+    "recovery restarts at a validated wave boundary; no mid-wave actor/timer fidelity",
+    "scripted SDK routing and real Godot component restore do not constitute human GUI acceptance",
+    "rollout to shared sv1/sv2 and long soak/external-network/2-4 week observation remain open"
+  ],
+  "source_sha256": {
+    "server/migrations/277_review_session_replay.sql": "8845eff5b5ca7583ad01600ebff0a4a6064967a562edad444b406de88f552429",
+    "server/migrations/277_admin_storage_atomic.sql": "0d4036ff1e6adcde13fb2bcefb7b7327d1371c4ee6c3a0619e46b5da1661b407",
+    "server/migrations/277_checkpoint_validation.sql": "e5b7543eb0b3074905be318428052e9d5b64d781e8c5c5c7f2c06e9fff7979a6",
+    "server/migrations/277_runtime_role.sql": "7dde6201a1107d91297d23f5b36d7a977d09dcc64f8e26a61c63dfde9865784c",
+    "server/nakama/data/modules/resource_rpc.ts": "e8a7d387d198363231554a0850110ce2719dc0de6750b68a7412948e85a285fc",
+    "server/nakama/data/modules/gift_codes.ts": "34a6363b6e4b453cf665dcebeb79d77eb8603a3cb2f669739f41b2c488820583",
+    "server/nakama/data/modules/mailbox.ts": "f2f8aa2c15a826bfddd7ba5d78b01e6af7aad9a11affc16efd879565841c592a",
+    "server/nakama/data/modules/player_rpc.ts": "dce0b082c213d978b46d262c68f4e7c0542e4e4fa0d7d184397ffb4af87e3a30",
+    "server/tools/logging_ledger_retire.py": "fc47e2c3e5d63f132a8113e627ca6ff7081ce3a761575840bed2425d5c9d2d91",
+    "server/tools/logging_local_retention.py": "3ebdf8021306a52eda5c501a7a0f031ee21d639e7c034bcbfd077f9378b8f610",
+    "client/src/services/PlayerService.gd": "db6154fbd661916bedf6ecce6b606f8b7af375dc9053555720b4c6b5ca9d6de7",
+    "client/src/services/CombatItems.gd": "46f2003579a0c63624f6e42547a9689e724360cdbb44d8e2eb50eadff3e35f3b",
+    "client/src/services/MatchSessionClient.gd": "673d193e3a231aedfea23574f244f39b91ffb24a2202983566d6934f99ce0bdc",
+    "client/src/core/GameState.gd": "7bc972398a24bbc33cb5965d1f6a6ec49bf71817b64dfc9e5c410a9523dd870d",
+    "client/src/main/Main.gd": "0b795427a738e186187f96c1b1cfc941d91e0216464d334ef11434d496f30f2c",
+    "client/src/managers/CardManager.gd": "a7c8cf87729c8bc5381c3cef44b5b7b9e18cd789b926f9e877db47570fc57f27",
+    "client/src/managers/WaveManager.gd": "6308e39fe5baf4de3beec61b98320cd742bdc98a448bb8f3bbeebd296a020538",
+    "client/src/actors/Player.gd": "f9322e87ac89fe2a553b2095a21a34a87818e722b9aa6e5e6a6a7637950f6eb3",
+    "client/src/managers/SkillManager.gd": "80fc4e9f3a95674e9ed23442edc97baea1d225de3132fefce987f2e71e8ecee4",
+    "client/src/ui/GameplayLoading.gd": "1054a58a2b02eeefebc26854dbcef4e481d7741aa61590a49e58253f193861c7",
+    "client/src/ui/MainMenu.gd": "cb66b6c4d9eecde796d8f78a03287239334d39e73660d11b3489b08b4243d989"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "grant_definition_count": 1,
+  "snapshot_jsonb_text_bytes": 10106,
+  "grant_inputs_jsonb_text_bytes": 93,
+  "scope": "Final hydrated native resume snapshot fixture only; JSONB text, not packed storage or physical TOAST/index/WAL/backup or production capacity",
+  "fixture_sha256": "b7f34b3c2a05a834851e485ed74c011fc1ab45a3254eebb2260161c2f3ccba0d"
+}

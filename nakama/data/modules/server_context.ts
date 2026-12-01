@@ -107,6 +107,8 @@ function serverAdmissionRpc(id: string, handler: nkruntime.RpcFunction): nkrunti
     const accountOnly=['compliance_access','health_heartbeat','session_status','admin_exp_test_access','admin_test_access','account_password_status','setup_account_password','google_link_status',
       'prepare_google_link','confirm_google_link','save_compliance_profile','get_compliance_profile','seed_game_data','publish_config_release','resolve_purchase_order'];
     if (id==='gift_code_admin' || accountOnly.indexOf(id)>=0 || (id.indexOf('admin_server_')===0 || id.indexOf('mail_admin_')===0) || id==='list_servers'||id==='list_my_characters'||id==='enter_server') return handler;
+    const bootstrapHandler=handler;
+    if(typeof economyAdmittedRpc==='function')handler=economyAdmittedRpc(id,handler);
     return (ctx,logger,nk,payload)=>{
         if(id==='admob_ssv_confirm'||id==='google_play_rtdn_confirm')return handler(ctx,logger,nk,payload);
         if (!ctx.userId) return handler(ctx,logger,nk,payload); // verifier authentication stays in account guard
@@ -115,7 +117,7 @@ function serverAdmissionRpc(id: string, handler: nkruntime.RpcFunction): nkrunti
         const server=validatedServer(nk,req);if(server.error)return server.error;
         const context:GameServerContext={accountId:ctx.userId,serverId:req.server_id,generation:req.generation};
         if(id==='create_character') {
-            try{return withServerRequest(nk,context,()=>handler(ctx,logger,nk,payload));}
+            try{return withServerRequest(nk,context,()=>bootstrapHandler(ctx,logger,nk,payload));}
             catch(error){if(String(error).indexOf('SERVER_REQUEST_FENCED')>=0)return serverFailure('SERVER_UNAVAILABLE',409,'Máy chủ đã ngừng nhận thao tác.');throw error;}
         }
         const chars=nk.sqlQuery('SELECT 1 FROM player_characters WHERE account_id=$1::UUID AND server_id=$2 AND generation=$3 AND status=\'ready\'',[ctx.userId,req.server_id,req.generation]);

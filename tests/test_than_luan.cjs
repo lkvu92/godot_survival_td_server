@@ -7,7 +7,8 @@ const rng=Object.create(Math);rng.random=()=>{rollCount++;return roll;};
 const c=vm.createContext({Math:rng});
 for(const name of ['character_repository','combat_power','progression_rpc','feature_unlocks'])vm.runInContext(fs.readFileSync(path.join(root,'nakama/data/modules/build',name+'.js'),'utf8'),c);
 const fn=name=>vm.runInContext(name,c),id=r=>[r.userId,r.collection,r.key].join('/');
-const base={sqlQuery(sql){if(sql.includes("key='progression'"))return [{value:copy(activeConfig)}];throw Error(sql);},
+// This harness exercises the supported pre-relational configuration path.
+const base={sqlQuery(sql){if(sql.includes('to_regclass'))return [{cfg_tbl:null,lvl_tbl:null}];if(sql.includes("key='progression'"))return [{value:copy(activeConfig)}];throw Error(sql);},
  storageRead(refs){return refs.map(r=>db.get(id(r))).filter(Boolean).map(copy);},
  storageWrite(writes){
   if(race){const cb=race;race=null;cb();}
@@ -26,6 +27,10 @@ const upgrade=(nk,level,request='upgrade_'+level)=>{
  const receipt=read(nk,'player_item_requests','than_luan_'+request);
  return invoke('upgradeThanLuan',nk,{expected_level:level,request_id:request,expected_revision:receipt?receipt.value.expected_revision:read(nk).value.than_luan?.revision||0,use_charm:false});
 };
+for (const bad of [null, {}, [{item_id:'law_fragment_low',quantity:1},{item_id:'law_fragment_low',quantity:2}], [{item_id:'law_fragment_low',quantity:0}]]) {
+ const invalid=copy(progression.than_luan); invalid.levels[1].materials=bad;
+ assert.throws(()=>fn('tlNormalizeAndValidateConfig')(invalid),/THAN_LUAN_CONFIG_INVALID/);
+}
 const battleProfile={level:50,than_luan:{level:20}};
 const battleRow=fn('thanLuanBattleSnapshot')(battleProfile,activeConfig.than_luan);
 assert.equal(battleRow.level,20);assert.equal(battleRow.aura_id,'tl_2');
@@ -87,6 +92,11 @@ assert.equal(invoke('upgradeThanLuan',nk,{expected_level:49,expected_revision:49
 const noCharm=scoped('s007');setup(noCharm,35,1,[{item_id:'law_fragment_low',quantity:1000},{item_id:'element_enlightenment_charm',quantity:10}]);const noCharmBefore=copy([...db]);
 assert.equal(invoke('upgradeThanLuan',noCharm,{expected_level:1,expected_revision:0,request_id:'missingcharm',use_charm:true}).code,'INSUFFICIENT_CHARM');assert.deepEqual([...db],noCharmBefore);
 activeConfig.than_luan.levels[0].stats.dot_damage_reduction=NaN;assert.equal(upgrade(other,2).code,'CONFIG_INVALID');activeConfig=copy(progression);
+for(const malformed of [null,true,'0.1']) {
+ activeConfig.than_luan.levels[0].stats.dot_damage_reduction=malformed;
+ assert.equal(upgrade(other,2).code,'CONFIG_INVALID','Malformed stat must not coerce to a valid number');
+ activeConfig=copy(progression);
+}
 assert.equal(JSON.parse(fn('upgradeThanLuan')({}, {},other,'{}')).code,'AUTH_REQUIRED');
 for(const req of [null,[],{expected_level:1,request_id:'x'},{expected_level:1.5,request_id:'abcdefgh'}])assert.equal(invoke('upgradeThanLuan',other,req).code,'INVALID_REQUEST');
 assert.deepEqual(copy(fn('featureForRpc')('upgrade_than_luan',{})),['laws']);

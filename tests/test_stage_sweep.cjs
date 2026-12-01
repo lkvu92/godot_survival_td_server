@@ -105,6 +105,16 @@ assert.equal(preview.find(r=>r.item_id==='campaign_sweep_ticket').quantity_outco
 for(const level_id of ['normal','epic'])assert(!fn('stageCompletionLoot')(previewNk,finalBoss,{...rewardLevel,level_id}).some(r=>r.group==='fragment'));
 assert(!fn('stageCompletionLoot')(previewNk,{...finalBoss,id:'stage_2_05'},rewardLevel).some(r=>r.group==='fragment'));
 assert.equal(fn('stageCompletionLoot')(previewNk,{...finalBoss,arc_id:'arc_0'},rewardLevel).length,0);
+const campaignStages = require('../data/stages.json');
+const campaignLevels = require('../data/stage_levels.json');
+const fragmentStages = campaignLevels.filter(level => {
+    const stage = campaignStages.find(row => row.id === level.stage_id);
+    return stage && fn('stageCompletionLoot')(previewNk, stage, level).some(row => row.group === 'fragment');
+});
+assert.deepEqual(
+    fragmentStages.map(level => level.stage_id + '/' + level.level_id).sort(),
+    Array.from({length: 7}, (_, index) => 'stage_' + (index + 1) + '_10/legend')
+);
 for(const [roll,expected]of [[0,0],[.249999,0],[.25,1],[.849999,1],[.85,2],[.999999,2]])assert.equal(fn('stageTicketQuantity')(previewNk,roll),expected);
 console.log('PASS completion loot: shared fragment preview probabilities, tier/element weights, difficulty/final-boss exclusions, exact ticket boundaries');
 

@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "scope": "actual C273 upgrade planner/adapter and receipt admission; catalog/SQL/Storage unit fixtures",
+  "checks": [
+    "actual_element_planner_commits_gold_material_root_result_and_progress_without_native_writes",
+    "committed_receipt_precedes_catalog_rng_and_changed_charm_intent_conflicts",
+    "public_feature_wrapper_replays_receipt_through_version_middleware",
+    "zero_probability_consumed_failure_is_one_receipt_debit_charm_and_zero_progress_observation",
+    "adapter_failure_redacted_and_never_falls_back_to_storage",
+    "legacy_private_receipt_replays_without_second_operation_and_conflicting_or_malformed_intent_denies",
+    "legacy_winner_after_begin_replays_after_sql_guard_instead_of_second_charge",
+    "strict_c273_intent_and_flag_dependency_fail_before_mutation",
+    "gated_request_uses_full_128_character_operation_identity_without_legacy_storage_key_limit",
+    "nonfinite_charm_catalog_rate_blocks_before_rng_and_persistence",
+    "legal_reserved_root_id_is_an_own_data_property",
+    "unflagged_legacy_storage_and_receipt_path_remains_available"
+  ],
+  "artifact_sha256": {
+    "nakama/data/modules/build/spirit_root_rpc.js": "31f9472dcab2e54a6c713469d3aa606271db68dc1c1696ab9e39160f39b8a1e4",
+    "nakama/data/modules/build/resource_rpc.js": "b12d67c91a41ed341de65cfcefdceaee5265b98a28ad5d2635ad4b077204da32",
+    "nakama/data/modules/build/event_service_rpc.js": "e2a43bad217257be800af8dee85ff14ea87d11d95b9857eb69b2a4d8aa96dd87",
+    "nakama/data/modules/build/feature_unlocks.js": "f38a1c28d9def72f1189252f512e4b96a9671e002dfed3c017c9755364840872",
+    "nakama/data/modules/build/config_rpc.js": "7f57203f8b2e039b14c85075f82716356ee5e07e07784c0e03b38081aeea4f52",
+    "tests/test_logging_element.cjs": "24596131e9a7ba03bc3332aa608469bfedf892112e2a7d5e90773fcf7cdb4849"
+  }
+}

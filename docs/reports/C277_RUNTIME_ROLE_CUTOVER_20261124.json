@@ -1,0 +1,47 @@
+{
+  "status": "PASS",
+  "scope": "runtime DB credentials only",
+  "flags_changed": false,
+  "private_rollback_directory": "tmp\\c277-dev-prepare-runtime-2e3fbbffbb874794be37310fc268c55e",
+  "replay_role_audit": {
+    "status": "PASS",
+    "checks": [
+      {
+        "role_name": "ttl_game_runtime",
+        "relation_name": "log_economy.profile_command_receipt",
+        "role_present": true,
+        "relation_present": true,
+        "relation_owner": "nakama",
+        "superuser": false,
+        "owner_membership": false,
+        "schema_owner_membership": false,
+        "can_delete": false,
+        "can_truncate": false,
+        "can_update": false,
+        "privileged_membership": false
+      },
+      {
+        "role_name": "ttl_game_runtime",
+        "relation_name": "log_economy.resource_operation",
+        "role_present": true,
+        "relation_present": true,
+        "relation_owner": "nakama",
+        "superuser": false,
+        "owner_membership": false,
+        "schema_owner_membership": false,
+        "can_delete": false,
+        "can_truncate": false,
+        "can_update": false,
+        "privileged_membership": false
+      }
+    ]
+  },
+  "runtime_role": "ttl_game_runtime",
+  "bootstrap_enabled": false,
+  "nodes": [
+    "sv1",
+    "sv2"
+  ],
+  "migrations_credential_preserved": true,
+  "discovery_resumed": true
+}

@@ -1,0 +1,39 @@
+{
+  "status": "SUPERSEDED",
+  "contract_version": "1.65.0",
+  "recorded_at": "2026-11-17T09:01:58.960901+00:00",
+  "scope": "private event SQL primitive only; public event runtime/client unchanged",
+  "economy_sql_groups": 134,
+  "event_groups_including_migration": 11,
+  "commands": [
+    {
+      "command": "python tests/test_logging_economy.py --container ttl-c277-checkin-test --output docs/reports/C277_ECONOMY_SQL_TESTS.json",
+      "exit_code": 0
+    },
+    {
+      "command": "powershell tests/run_static_tests.ps1",
+      "exit_code": 0
+    }
+  ],
+  "report_sha256": {
+    "C277_ECONOMY_SQL_TESTS.json": "64dbcfdc4ca7c45c7984e5fbab6ec024a0077a7aedeb83ada28ddd337cc555c9"
+  },
+  "artifact_sha256": {
+    "migrations/277_event_claims.sql": "9e4c9ea3662c2fc030469b7bacebc5aea98590b4c46e63ef3a547298d378176a",
+    "migrations/277_profile_commands.sql": "8e479dc13383620b98dbe9fbcd66e75b14d274e03b2f8ea8dc5f68ddd2683863",
+    "tests/logging_event_cases.py": "235914a8d2e124dfbba9681b4d277e8df127d5632df1f08304616f6f48522505",
+    "tests/test_logging_economy.py": "784dfa7fc02b04dbdac3797958caf37523746c1138f3a431e54868ecb8b45b56",
+    "tmp/C277_v165_sql.log": "96121030e4536221a62005176cfc6bac9730da4ab7f99f6c64fe46a196eef686",
+    "tmp/C277_v165_static.log": "bda888915d7a1187e3a2c94ca2513a0ea7cdf88299be7d10ee77d8490877ce4e"
+  },
+  "not_covered": [
+    "public event RPC routing and replay guard",
+    "client durable event outbox",
+    "source-bound durable progress integration",
+    "native event/SDK integration",
+    "load/retention/live cutover"
+  ],
+  "previous_status": "PASS",
+  "superseded_by": "C277_EVENT_ACCEPTANCE.json",
+  "note": "Historical scoped proof; shared report paths have since been regenerated for the current runtime. Use the successor for current artifact verification."
+}

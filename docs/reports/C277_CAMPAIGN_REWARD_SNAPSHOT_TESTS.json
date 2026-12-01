@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "scope": "production reward/grading compiler with explicit SQL/config fixtures; no mode cutover",
+  "checks": [
+    "all_five_grades_share_production_quantity_fragment_gold_rules_without_rng_or_writes",
+    "catalog_queries_cached_across_grades_with_explicit_row_limits",
+    "nakama_jsonb_byte_arrays_and_typed_views_use_shared_decoder",
+    "snapshot_detached_from_later_config_catalog_and_run_mutation",
+    "pure_grade_and_ticket_boundaries_match_strict_shared_rules_without_current_config",
+    "jsonb_key_reordering_roundtrips_and_reader_returns_detached_data",
+    "invalid_snapshot_schema_probabilities_grades_assets_and_unknown_fields_fail_closed",
+    "configured_zero_exp_and_training_identity_preserved_without_legend_catalog_reads",
+    "missing_invalid_or_oversized_sql_rule_sources_and_catalog_fail_before_any_grant",
+    "serialized_utf8_budget_counts_vietnamese_surrogates_and_escaped_controls",
+    "unexpected_shared_helper_query_cannot_bypass_read_only_catalog_admission"
+  ],
+  "artifact_sha256": {
+    "nakama/data/modules/build/sweep_rpc.js": "73e922b47dfa35d5f0e3c2e252e2621968b202b342700f8a5a495e0228ec6056",
+    "nakama/data/modules/build/resource_rpc.js": "b12d67c91a41ed341de65cfcefdceaee5265b98a28ad5d2635ad4b077204da32",
+    "nakama/data/modules/build/progression_rpc.js": "20e288cd7b91680d79461b086ced69007b840937f8adc6af2f0830fd93708a8b",
+    "nakama/data/modules/build/config_rpc.js": "7f57203f8b2e039b14c85075f82716356ee5e07e07784c0e03b38081aeea4f52",
+    "nakama/data/modules/progression_rpc.ts": "f64f3b8a3d52131cb30fa2cbfa3d9e8f14cd4607b035db8ae81afb8270d4d32a",
+    "tests/test_logging_campaign_reward_snapshot.cjs": "b12f1dd1aa8bfd7e9893d9915dfde9a8ae2b3e971c8bac726283a619df46c58b"
+  },
+  "not_covered": [
+    "complete combat hero/item/progression snapshot",
+    "campaign handler routing and native planner integration",
+    "client protocol/shadow telemetry",
+    "SQL wire bound for out-of-contract large JSON",
+    "production load/provider/rollout"
+  ]
+}

@@ -6,6 +6,10 @@ const godot=get('godot',process.env.GODOT_BIN);if(!godot||!fs.existsSync(godot))
 const out=path.resolve(get('out',path.join(workspace,'tmp/c240-runtime')));fs.mkdirSync(out,{recursive:true});
 const data=path.join(root,'data'),read=name=>JSON.parse(fs.readFileSync(path.join(data,name+'.json'),'utf8'));
 const snapshot={schema_version:2};for(const name of ['heroes','enemies','skills','effects','enemy_skills','boss_skills','items','arcs','stages','stage_levels','cards','talismans','progression','packs','first_topup','daily_checkin','events','rewarded_ads'])snapshot[name]=read(name);
+// Mirror bootstrap's C273 root projection using authoritative external seeds.
+// This is a test fixture, never a production client gameplay fallback.
+snapshot.progression.spirit_roots=read('spirit_roots');
+snapshot.progression.element_combat.root_levels=Object.fromEntries(snapshot.progression.spirit_roots.map(root=>[root.id,Object.fromEntries([['0',0],...root.levels.map(row=>[String(row.level),Number(row.attributes[0].value)])])]));
 for(const [key,name]of [['vip','vip_config'],['stamina','stamina_config'],['tribulation','tribulation_config']])snapshot[key]=read(name);
 const snapshotFile=path.join(out,'external-test-snapshot.json');fs.writeFileSync(snapshotFile,JSON.stringify(snapshot));
 const entries=[
@@ -16,6 +20,9 @@ const entries=[
  ['tower_parity','TestTowerCombatParity.tscn',[]],
  ['tower_battle','TestTrialTowerBattle.tscn',[]],
  ['tribulation','TestTribulationBalance.tscn',[snapshotFile]],
+ ['tribulation_evolution','test_tribulation_evolution.tscn',[path.join(data,'tribulation_config.json')]],
+ ['tribulation_evolution_skills','test_tribulation_evolution_skills.tscn',[path.join(data,'tribulation_config.json')]],
+ ['tribulation_item_recovery','test_tribulation_item_recovery.tscn',[]],
  ['source_lifetime','test_damage_source_lifetime.tscn',[]],
  ['status_lifetime','TestStatusSourceLifetime.tscn',[data]],
  ['arc7','TestArc7Campaign.tscn',[data]],

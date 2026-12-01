@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "scope": "actual preparation/commit branch; SQL kernel independently integrated",
+  "checks": [
+    "receipt_precedes_enforcement_and_planning",
+    "missing_counters_do_not_grant_or_terminally_reject",
+    "open_pouch_or_foreign_activity_cannot_be_discarded",
+    "terminal_rejection_sends_unchanged_assets_empty_progress_and_private_observation_to_sql",
+    "winner_receipt_always_replays_without_a_second_commit",
+    "enforcement_cannot_silently_fall_back_to_legacy_without_dependencies",
+    "public_route_blocks_incomplete_flags_and_legacy_run_bypass"
+  ],
+  "source_sha256": {
+    "nakama/data/modules/resource_rpc.ts": "48b9440de0d00bfd77417b56cb346dbebcef0bfa1292d062680f1ee012879497",
+    "nakama/data/modules/build/resource_rpc.js": "475342fb16f056d0da4e9f8fb568a63e081ff7cdb757cf5d7f88205100224281",
+    "tests/test_logging_campaign_enforcement.cjs": "205166bc37d95e2c67e5ae207d6643f17158f5ea8d749c9d18a87a2ce9c87fcf"
+  }
+}

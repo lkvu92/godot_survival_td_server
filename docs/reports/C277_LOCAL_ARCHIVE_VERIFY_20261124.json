@@ -1,0 +1,22 @@
+{
+  "scope": "local archive only; operator compactor and restricted query identity",
+  "status": "PASS",
+  "sql_source_deleted": false,
+  "day": "2026-11-24",
+  "compaction_status": "idle",
+  "query_role": "ttl_log_query",
+  "reconciliation": "full_history_matches_balance",
+  "coverage": {
+    "archive_groups": 1,
+    "objects": 1,
+    "hot_rows": 0,
+    "source_rows": 129,
+    "complete_for_planned_range": true,
+    "download_bytes": 22501,
+    "decoded_bytes": 122265,
+    "snapshot": "repeatable-read plan; later commits excluded"
+  },
+  "published_revisions": 2,
+  "published_revision_rows": 254,
+  "query_status": "success"
+}

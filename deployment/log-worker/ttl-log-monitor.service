@@ -1,0 +1,31 @@
+[Unit]
+Description=TTL bounded local worker journal health check
+
+[Service]
+Type=oneshot
+User=ttl-log-monitor
+Group=ttl-log-monitor
+SupplementaryGroups=systemd-journal
+WorkingDirectory=/opt/ttl/server
+EnvironmentFile=/etc/ttl-log-worker/monitor.env
+Environment=PYTHONUNBUFFERED=1
+UMask=0077
+ExecStart=/usr/bin/env /opt/ttl/server/.venv-log/bin/python /opt/ttl/server/tools/logging_stream_monitor.py \
+  --unit ${C277_MONITOR_UNIT} --identifier ${C277_MONITOR_IDENTIFIER} \
+  --window-seconds ${C277_MONITOR_WINDOW_SECONDS} --timeout-seconds ${C277_MONITOR_TIMEOUT_SECONDS} \
+  --max-age-seconds ${C277_MONITOR_MAX_AGE_SECONDS} --max-cycle-ms ${C277_MONITOR_MAX_CYCLE_MS} \
+  --busy-cycles ${C277_MONITOR_BUSY_CYCLES} --future-skew-seconds ${C277_MONITOR_FUTURE_SKEW_SECONDS}
+TimeoutStartSec=45s
+TimeoutStopSec=10s
+MemoryMax=128M
+CPUQuota=10%
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateNetwork=true
+ProtectSystem=strict
+ReadWritePaths=-/var/lib/node_exporter/textfile_collector
+ProtectHome=true
+RestrictAddressFamilies=AF_UNIX
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=ttl-log-monitor

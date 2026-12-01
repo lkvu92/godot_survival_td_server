@@ -54,6 +54,9 @@ function pdApply(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Naka
     const bound=nk.sqlQuery(`UPDATE payment_delivery_jobs SET purchase_order_id=$3,payment_state='PURCHASED',updated_at=NOW()
       WHERE token_hash=$1 AND lease_id=$2 AND lease_until>NOW() RETURNING token_hash`,[job.token_hash,job.lease_id,order.id]);
     if(!bound.length)throw Error('STALE_DELIVERY_LEASE');
+    const isTestPurchase=Boolean(v.test_purchase);
+    nk.sqlExec(`UPDATE monetization_purchase_orders SET is_test_purchase=$2, accounting_class=$3, updated_at=NOW() WHERE id=$1`,
+      [order.id, isTestPurchase, isTestPurchase ? 'sandbox_test' : 'commercial']);
     const proof=pdProof(nk,order,job.token_hash);if(proof.inconsistent)throw Error('INCONSISTENT_DELIVERY');
     // A previously delivered order can finish Google's acknowledgement during maintenance.
     // Admission is required only when repairing or creating delivery effects.

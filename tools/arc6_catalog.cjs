@@ -82,7 +82,7 @@ function buildEnemies(originals) {
     boss.boss_visual_scale = .442;
     boss.collision_radius = 34;
     // Stable boss base attributes; stage scaling belongs to entry modifiers.
-    boss.attributes = {...boss.attributes,hp:6500,atk:105,def:45,move_speed:28,attack_range:85};
+    boss.attributes = {...boss.attributes,hp:6500,atk:105,def:45,move_speed:11.2,attack_range:85};
     boss.boss_skills = boss.boss_skills.slice(0, final ? 4 : 2);
     result.push(boss);
   }

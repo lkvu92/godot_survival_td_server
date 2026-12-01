@@ -5,15 +5,20 @@ vm.runInContext(fs.readFileSync(path.join(__dirname,'../nakama/data/modules/buil
 const access=vm.runInContext('adminExpTestAccess',context),grant=vm.runInContext('adminExpTest',context);
 let db,writes,conflict,configValid;
 const clone=v=>JSON.parse(JSON.stringify(v));
+// Explicit persisted 70-level fixture preserves this admin RPC's boundary cases.
+const leveling={max_user_level:70,max_hero_level:70,
+ user_exp_required:Array.from({length:70},(_,i)=>i===69?0:1000),
+ hero_exp_required:Array.from({length:70},(_,i)=>i===69?0:1000)};
 const accounts={a:'lkvu92@gmail.com',b:'LKVU921@GMAIL.COM',other:'other@gmail.com'};
 context.getRemoteConfigValue=()=>configValid?Array.from({length:71},(_,i)=>i*1000):[];
 const nk={
  sqlQuery(sql,args){
+  if(sql.includes("key='progression'"))return [{value:{persistent_leveling:clone(leveling)}}];
   if(sql.includes('FROM users')){
    assert.deepEqual(args.slice(1),['lkvu92@gmail.com','lkvu921@gmail.com']);
    return args.slice(1).includes((accounts[args[0]]||'').toLowerCase())?[{}]:[];
   }
-  if(sql.includes('FROM game_heroes'))return [{attributes:{hp:100,atk:10},level_up_stats:{hp:1.1,atk:1.1}}];
+  if(sql.includes('FROM game_heroes'))return configValid?[{attributes:{hp:100,atk:10},level_up_stats:{hp:1.1,atk:1.1}}]:[];
   throw Error(sql);
  },
  storageRead(reads){return reads.map(r=>db[r.collection]).filter(Boolean).map(clone);},

@@ -63,7 +63,7 @@
       },
       {
         "id": "tower_hp",
-        "title": "Máu tối đa +10%",
+        "title": "Sinh Lực tối đa +10%",
         "icon_id": "hp_up",
         "priority": 5,
         "effect": {
@@ -75,7 +75,7 @@
       {
         "id": "deep_wound_common",
         "title": "Vết Thương Sâu",
-        "description": "Giảm 10% lượng hồi máu mục tiêu. Đòn đánh và kỹ năng gây sát thương trực tiếp tạo vết thương trong 4 giây.",
+        "description": "Giảm 10% lượng hồi Sinh Lực mục tiêu. Đòn đánh và kỹ năng gây sát thương trực tiếp tạo vết thương trong 4 giây.",
         "icon_id": "atk_up",
         "priority": 2,
         "support_family": "deep_wound",
@@ -92,7 +92,7 @@
       {
         "id": "deep_wound_rare",
         "title": "Vết Thương Sâu · Hiếm",
-        "description": "Giảm 20% lượng hồi máu mục tiêu. Đòn đánh và kỹ năng gây sát thương trực tiếp tạo vết thương trong 4 giây.",
+        "description": "Giảm 20% lượng hồi Sinh Lực mục tiêu. Đòn đánh và kỹ năng gây sát thương trực tiếp tạo vết thương trong 4 giây.",
         "icon_id": "atk_up",
         "priority": 2,
         "support_family": "deep_wound",
@@ -109,7 +109,7 @@
       {
         "id": "deep_wound_legendary",
         "title": "Vết Thương Sâu · Huyền Thoại",
-        "description": "Giảm 30% lượng hồi máu mục tiêu. Đòn đánh và kỹ năng gây sát thương trực tiếp tạo vết thương trong 4 giây.",
+        "description": "Giảm 30% lượng hồi Sinh Lực mục tiêu. Đòn đánh và kỹ năng gây sát thương trực tiếp tạo vết thương trong 4 giây.",
         "icon_id": "atk_up",
         "priority": 2,
         "support_family": "deep_wound",
@@ -261,7 +261,7 @@
       {
         "id": "healing_power_common",
         "title": "Dưỡng Sinh",
-        "description": "Tăng 10% lượng hồi máu nhận vào. Cường hóa lượng hồi máu nhận vào, bao gồm hồi phục theo thời gian.",
+        "description": "Tăng 10% lượng hồi Sinh Lực nhận vào. Cường hóa lượng hồi Sinh Lực nhận vào, bao gồm hồi phục theo thời gian.",
         "icon_id": "heal",
         "priority": 2,
         "support_family": "healing_power",
@@ -276,7 +276,7 @@
       {
         "id": "healing_power_rare",
         "title": "Dưỡng Sinh · Hiếm",
-        "description": "Tăng 20% lượng hồi máu nhận vào. Cường hóa lượng hồi máu nhận vào, bao gồm hồi phục theo thời gian.",
+        "description": "Tăng 20% lượng hồi Sinh Lực nhận vào. Cường hóa lượng hồi Sinh Lực nhận vào, bao gồm hồi phục theo thời gian.",
         "icon_id": "heal",
         "priority": 2,
         "support_family": "healing_power",
@@ -291,7 +291,7 @@
       {
         "id": "healing_power_legendary",
         "title": "Dưỡng Sinh · Huyền Thoại",
-        "description": "Tăng 30% lượng hồi máu nhận vào. Cường hóa lượng hồi máu nhận vào, bao gồm hồi phục theo thời gian.",
+        "description": "Tăng 30% lượng hồi Sinh Lực nhận vào. Cường hóa lượng hồi Sinh Lực nhận vào, bao gồm hồi phục theo thời gian.",
         "icon_id": "heal",
         "priority": 2,
         "support_family": "healing_power",

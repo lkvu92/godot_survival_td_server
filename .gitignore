@@ -21,6 +21,9 @@ node_modules/
 __pycache__/
 *.pyc
 .tmp-*/
+# Local Python virtual environments & temporary C277 runtimes/spools
+/tmp/c277-export-venv/
+/tmp/c277_*/
 
 # Nakama runtime & build
 nakama/data/.cookie
@@ -57,3 +60,6 @@ nakama/.node-state/
 nakama/.env.sv*.develop
 nakama/runtime.sv*.secret.yml
 nakama/.node-state-*/
+# Full local dev preparation backups contain private database rows.
+/tmp/c277-dev-prepare-*/
+/tmp/c277-local-ops/

@@ -576,9 +576,9 @@ function campaignValidate(doc:any,framework:any):string[] {
     if(total>10000)fail('waves','Maximum 10000 individuals');
     return errors;
 }
-function campaignResolve(doc:any,framework:any,difficulty:string,seed:number,version:string):any {
+function campaignResolve(doc:any,framework:any,difficulty:string,seed:number,version:string,skipValidate:boolean=false):any {
     if(!['normal','epic','legend'].includes(difficulty)||!Number.isInteger(seed)||seed<0||seed>4294967295)throw Error('Invalid difficulty/seed');
-    const errors=campaignValidate(doc,framework);if(errors.length)throw Error(errors.slice(0,20).join('\n'));
+    if(!skipValidate){const errors=campaignValidate(doc,framework);if(errors.length)throw Error(errors.slice(0,20).join('\n'));}
     const stage=ecCopy(doc),random=campaignRandom(seed);let total_count=0,total_exp=0;
     stage.waves.forEach((wave:any,wi:number)=>{
         const rates=wave.element_rates||stage.stage_rules.element_rates;
@@ -637,20 +637,28 @@ function campaignRpc(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.
         const result=ecLiveEnabled(ctx)?ecProject(next):{errors:[],snapshot:null};if(result.errors.length)return ecError(422,'Content validation failed',result.errors.slice(0,30));
         const saved=parseJsonb(nk.sqlQuery('SELECT campaign_stage_write($1::JSONB,$2,$3::BIGINT,$4,$5::JSONB,$6) AS result',[JSON.stringify(doc),req.expected_revision,req.expected_draft_revision,ctx.userId,JSON.stringify(result.snapshot),ecLiveEnabled(ctx)])[0].result);
         return JSON.stringify({success:true,data:saved});
-    } catch(error){const message=String(error);if(message.includes('EC_CONFLICT'))return ecError(409,'Configuration changed; reload before saving');logger.error('Campaign operation failed: %s',message);return ecError(422,'Stage operation failed; check configuration');}
+    } catch(error){const message=String(error);if(message.includes('EC_CONFLICT'))return ecError(409,'Configuration changed; reload before saving');return ecError(422,'Stage operation failed; check configuration');}
 }
 function rpc_admin_campaign_overview(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return campaignRpc(c,l,n,p,'overview');}
 function rpc_admin_campaign_stage_get(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return campaignRpc(c,l,n,p,'get');}
 function rpc_admin_campaign_stage_save(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return campaignRpc(c,l,n,p,'save');}
 function rpc_admin_campaign_stage_resolve(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return campaignRpc(c,l,n,p,'resolve');}
+function campaignPlanSeed(runId:string):number {
+    let seed=269;for(let i=0;i<runId.length;i++)seed=(Math.imul(seed,31)+runId.charCodeAt(i))>>>0;
+    return seed;
+}
 function campaignRunPlan(nk:nkruntime.Nakama,stageId:string,difficulty:string,runId:string):any {
     const row=nk.sqlQuery('SELECT id,arc_id,display_name,stage_rules FROM game_stages WHERE id=$1',[stageId])[0];
     if(!row||Number((parseJsonb(row.stage_rules)||{}).stage_designer_version)!==1)return null;
     const framework=parseJsonb(nk.sqlQuery("SELECT value FROM game_config WHERE key='progression'",[])[0].value).enemy_framework;
     const waves=nk.sqlQuery('SELECT * FROM game_stage_waves WHERE stage_id=$1 ORDER BY wave_index',[stageId]).map((w:any)=>({id:w.wave_id,display_name:w.display_name||'',entries:parseJsonb(w.entries)}));
     const rates=(parseJsonb(row.stage_rules)||{}).wave_element_rates||{};for(const wave of waves)if(rates[wave.id])wave.element_rates=rates[wave.id];
-    let seed=269;for(let i=0;i<runId.length;i++)seed=(Math.imul(seed,31)+runId.charCodeAt(i))>>>0;
-    return campaignResolve({id:row.id,arc_id:row.arc_id,display_name:row.display_name,stage_rules:parseJsonb(row.stage_rules),waves},framework,difficulty,seed,String(framework.catalog_version||'0'));
+    const seed=campaignPlanSeed(runId);
+    const cat=(nk as any).__c277Catalog;
+    const skip=!!(cat&&cat.validatedStageDocs&&cat.validatedStageDocs[stageId]);
+    const resolved=campaignResolve({id:row.id,arc_id:row.arc_id,display_name:row.display_name,stage_rules:parseJsonb(row.stage_rules),waves},framework,difficulty,seed,String(framework.catalog_version||'0'),skip);
+    if(cat&&cat.validatedStageDocs&&!skip)cat.validatedStageDocs[stageId]=true;
+    return resolved;
 }
 const getStagePlan:nkruntime.RpcFunction=(ctx,_l,nk,payload)=>{
     if(!ctx.userId)return ecError(403,'Session required');

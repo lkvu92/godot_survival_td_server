@@ -11,6 +11,8 @@ function compliancePolicy(nk: nkruntime.Nakama, ctx:nkruntime.Context): any {
 function compliancePolicyValue(p:any):any {
     if(p)for(const spec of [['lease_seconds',10,60],['otp_ttl_seconds',30,900],['otp_max_attempts',1,10],['otp_resend_seconds',10,86400],['otp_rate_window_seconds',60,86400],['otp_rate_account_max',1,1000],['otp_rate_phone_max',1,1000],['otp_rate_ip_max',1,10000],['guardian_phone_max_accounts',1,100]] as any[])
         if(!Number.isSafeInteger(p[spec[0]])||p[spec[0]]<spec[1]||p[spec[0]]>spec[2])throw Error('COMPLIANCE_POLICY_INVALID');
+    if(p && p.min_age!==undefined && (!Number.isSafeInteger(p.min_age)||p.min_age<0||p.min_age>100))throw Error('COMPLIANCE_POLICY_INVALID');
+    if(p && p.tos_version!==undefined && (typeof p.tos_version!=='string'||!p.tos_version.trim()||p.tos_version.length>32))throw Error('COMPLIANCE_POLICY_INVALID');
     if(p && p.allow_birth_date_change!==undefined && typeof p.allow_birth_date_change!=='boolean')throw Error('COMPLIANCE_POLICY_INVALID');
     if(p && p.warning_seconds!==undefined && (!Array.isArray(p.warning_seconds) || p.warning_seconds.length>10 || p.warning_seconds.some((v:any)=>!Number.isSafeInteger(v)||v<1||v>86400)))throw Error('COMPLIANCE_POLICY_INVALID');
     if(!p || !Number.isInteger(p.revision) || p.revision<1 || ['mock','zalo_oa','speedsms'].indexOf(p.provider)<0 || typeof p.game_id!=='string' || p.game_id.length>100)throw Error('COMPLIANCE_POLICY_INVALID');
@@ -26,9 +28,29 @@ function complianceAge(dob: string, now: number): number {
     const age = Number(today.slice(0,4))-Number(dob.slice(0,4))-(today.slice(5)<dob.slice(5)?1:0);
     return dob>today || age>120 ? -1 : age;
 }
+function complianceVnTimestamp(epochSec: number): string {
+    return new Date((epochSec+25200)*1000).toISOString().slice(0,19)+'+07:00';
+}
+function complianceNormalizePhone(raw: any): string {
+    if (typeof raw !== 'string') return '';
+    return raw.replace(/[\s.-]/g,'').replace(/^\+84/,'0');
+}
+function speedSmsAsciiName(name: string): string {
+    const clean = String(name || '')
+        .replace(/[đĐ]/g, (m) => (m === 'đ' ? 'd' : 'D'))
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^A-Za-z0-9 ]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 30);
+    return clean || 'Nguoi choi';
+}
 function complianceFailure(reason: string, message: string): any { return {success:false,allowed:false,reason:reason,message:message}; }
 function speedSmsReady(env:any):boolean {
     const type=String(env.SPEEDSMS_SMS_TYPE||'4'),sender=String(env.SPEEDSMS_SENDER||'');
+    const guardianTpl=env.SPEEDSMS_GUARDIAN_CONTENT;
+    if(guardianTpl!==undefined && String(guardianTpl).indexOf('{pin_code}')<0)return false;
     return !!env.SPEEDSMS_ACCESS_TOKEN && !/[\r\n:]/.test(env.SPEEDSMS_ACCESS_TOKEN) && /^[a-fA-F0-9]{64,}$/.test(String(env.SPEEDSMS_OTP_HMAC_KEY||'')) && ['2','3','4','5','6'].indexOf(type)>=0 && (!['3','5'].includes(type)||!!sender.trim()) && String(env.SPEEDSMS_CONTENT||'Ma xac thuc cua dao huu la {pin_code}. Khong chia se ma nay.').indexOf('{pin_code}')>=0;
 }
 function speedSmsPin(nk:nkruntime.Nakama):string {
@@ -86,14 +108,16 @@ function otpRateReserve(ctx:nkruntime.Context,nk:nkruntime.Nakama,p:any,phone:st
 function compliancePublicProfile(value:any):any {
     if(!value)return {};
     const phone=String(value.phone_number||'');
-    return {full_name:String(value.full_name||''),birth_date:String(value.birth_date||''),phone_number:phone,phone_mask:phone.length>4?'*'.repeat(phone.length-4)+phone.slice(-4):'',guardian_name:String(value.guardian_name||''),phone_owner:String(value.phone_owner||'self'),revision:Number(value.revision||0),verification_method:String(value.verification_method||''),is_phone_verified:value.is_phone_verified===true,verified_at:Number(value.verified_at||0)};
+    return {full_name:String(value.full_name||''),birth_date:String(value.birth_date||''),phone_number:phone,phone_mask:phone.length>4?'*'.repeat(phone.length-4)+phone.slice(-4):'',guardian_name:String(value.guardian_name||''),guardian_birth_date:String(value.guardian_birth_date||''),phone_owner:String(value.phone_owner||'self'),revision:Number(value.revision||0),verification_method:String(value.verification_method||''),is_phone_verified:value.is_phone_verified===true,verified_at:Number(value.verified_at||0)};
 }
 function complianceStatus(ctx: nkruntime.Context,nk: nkruntime.Nakama,p: any,playing: boolean): any {
     const now=Date.now()/1000;
+    const minAge=Number.isSafeInteger(p.min_age)?p.min_age:12;
     const profile=nk.storageRead([{collection:'compliance_activation',key:'profile',userId:ctx.userId}])[0];
     const v=profile ? profile.value : {};
     if(v.verification_method==='mock' && (p.provider!=='mock'||String((ctx.env||{}).COMPLIANCE_ALLOW_MOCK)!=='true')) return Object.assign(complianceFailure('PHONE_VERIFICATION_REQUIRED','Hồ sơ thử nghiệm chưa xác thực số điện thoại thật. Đạo hữu hãy xác thực lại.'),{policy:p,is_phone_verified:false});
     const age=complianceAge(String(v.birth_date||''),now);
+    if(age>=0 && age<minAge) return Object.assign(complianceFailure('AGE_RESTRICTED','Trò chơi chỉ dành cho người chơi từ đủ 12 tuổi trở lên. Hệ thống tự động từ chối đăng ký đối với người chơi dưới 12 tuổi.'),{policy:p,is_phone_verified:Boolean(v.is_phone_verified)});
     if (!v.is_phone_verified || age<0 || (age<p.guardian_below_age && (!v.guardian_name || v.phone_owner!=='guardian'))) return Object.assign(complianceFailure('PHONE_VERIFICATION_REQUIRED',String(p.notice||'Đạo hữu hãy xác thực hồ sơ và số điện thoại trước khi tham gia chiến đấu.')),{policy:p,is_phone_verified:false});
     // Serialize every game/account budget update inside one PostgreSQL statement.
     const day=new Date((now+25200)*1000).toISOString().slice(0,10);
@@ -175,22 +199,43 @@ function complianceAccess(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkru
       if(stored&&Number(stored.value.resend_at)>now)return JSON.stringify(Object.assign(complianceFailure('OTP_COOLDOWN','Đạo hữu hãy chờ trước khi yêu cầu mã mới.'),otpTiming(now,stored.value),{retry_at:Number(stored.value.resend_at)}));
       const current=nk.storageRead([{collection:'compliance_activation',key:'profile',userId:ctx.userId}])[0];
       if(current&&String(current.value.birth_date)!==String(req.birth_date)&&p.allow_birth_date_change!==true)return JSON.stringify(complianceFailure('DOB_REVIEW_REQUIRED','Đạo hữu hãy liên hệ hỗ trợ để điều chỉnh ngày sinh đã xác thực.'));
-      const age=complianceAge(String(req.birth_date||''),now),guardian=age>=0&&age<p.guardian_below_age;
-      const phone=String(guardian?req.guardian_phone:req.phone_number).replace(/[\s.-]/g,'').replace(/^\+84/,'0');
+      const minAge=Number.isSafeInteger(p.min_age)?p.min_age:12;
+      const age=complianceAge(String(req.birth_date||''),now),guardian=age>=minAge&&age<p.guardian_below_age;
+      if(age>=0&&age<minAge)return JSON.stringify(complianceFailure('AGE_RESTRICTED','Trò chơi chỉ dành cho người chơi từ đủ 12 tuổi trở lên. Hệ thống tự động từ chối đăng ký đối với người chơi dưới 12 tuổi.'));
+      const phone=complianceNormalizePhone(String(guardian?req.guardian_phone:req.phone_number));
       if(age<0||String(req.full_name||'').trim().length<2||String(req.full_name).length>100||!/^0[35789]\d{8}$/.test(phone)||(guardian&&(String(req.guardian_name||'').trim().length<2||String(req.guardian_name).length>100||req.guardian_consent!==true)))return JSON.stringify(complianceFailure('PROFILE_INVALID','Đạo hữu hãy nhập đúng họ tên, ngày sinh, số di động Việt Nam và thông tin người giám hộ nếu cần.'));
-      let privacy:any=null;try{privacy=privacyCapture(ctx,nk,req);}catch(_e){return JSON.stringify(complianceFailure('PRIVACY_CHANGED','Đạo hữu hãy xem lại lựa chọn dữ liệu và xác nhận thông tin KYC. Chỉ người đủ tuổi theo chính sách mới được bật mục tùy chọn.'));}
+      let guardianBirthDate='';
+      if(guardian) {
+        guardianBirthDate=String(req.guardian_birth_date||'').trim();
+        const guardianAge=complianceAge(guardianBirthDate,now);
+        if(guardianAge<0)return JSON.stringify(complianceFailure('PROFILE_INVALID','Đạo hữu hãy nhập đúng ngày tháng năm sinh của người giám hộ.'));
+        if(guardianAge<18||guardianAge<=age)return JSON.stringify(complianceFailure('GUARDIAN_UNDERAGE','Người giám hộ phải từ đủ 18 tuổi trở lên và lớn tuổi hơn người chơi theo quy định pháp luật.'));
+        const playerPhone=complianceNormalizePhone(req.phone_number);
+        const existingSelfPhone=(current&&current.value&&current.value.phone_owner==='self')?complianceNormalizePhone(current.value.phone_number):'';
+        if((playerPhone&&playerPhone===phone)||(existingSelfPhone&&existingSelfPhone===phone))return JSON.stringify(complianceFailure('GUARDIAN_PHONE_SAME_AS_PLAYER','Số điện thoại người giám hộ không được trùng với số điện thoại của người chơi.'));
+      }
+      const deviceId=typeof req.device_id==='string'?req.device_id.trim().slice(0,128):'';
+      const tosVersion=typeof p.tos_version==='string'&&p.tos_version.trim()?p.tos_version.trim().slice(0,32):'v1.0';
+      let privacy:any=null;try{privacy=privacyCapture(ctx,nk,req);}catch(_e){return JSON.stringify(complianceFailure('PRIVACY_CHANGED','Đạo hữu hãy xem lại lựa chọn dữ liệu và xác nhận thông tin cá nhân. Chỉ người đủ tuổi theo chính sách mới được bật mục tùy chọn.'));}
       const limit=otpRateReserve(ctx,nk,p,phone,now);
       if(limit.retry_at)return JSON.stringify({success:false,allowed:false,reason:'OTP_COOLDOWN',message:'Đạo hữu đã yêu cầu mã gần đây. Hãy chờ trước khi thử lại.',server_time:now,retry_at:limit.retry_at,resend_at:limit.retry_at});
       if(!limit.ok)return JSON.stringify(complianceFailure('OTP_RATE_UNAVAILABLE','Chưa thể kiểm tra giới hạn gửi mã. Đạo hữu hãy thử lại sau.'));
-      const value:any={full_name:String(req.full_name).trim(),birth_date:String(req.birth_date),phone_number:phone,guardian_name:guardian?String(req.guardian_name).trim():'',phone_owner:guardian?'guardian':'self',guardian_consent:guardian&&req.guardian_consent===true,guardian_consent_at:guardian?now:null,challenge_id:nk.uuidv4(),base_profile_version:current?current.version:'*',base_profile_revision:current?Number(current.value.revision||0):0,expires:now+p.otp_ttl_seconds,resend_at:now+p.otp_resend_seconds,attempts:0,policy_revision:p.revision,provider:p.provider};
+      const value:any={full_name:String(req.full_name).trim(),birth_date:String(req.birth_date),phone_number:phone,guardian_name:guardian?String(req.guardian_name).trim():'',guardian_birth_date:guardianBirthDate,phone_owner:guardian?'guardian':'self',guardian_consent:guardian&&req.guardian_consent===true,guardian_consent_at:guardian?now:null,device_id:deviceId,tos_version:tosVersion,challenge_id:nk.uuidv4(),base_profile_version:current?current.version:'*',base_profile_revision:current?Number(current.value.revision||0):0,expires:now+p.otp_ttl_seconds,resend_at:now+p.otp_resend_seconds,attempts:0,policy_revision:p.revision,provider:p.provider};
       if(privacy)value.privacy=privacy;
       try{nk.storageWrite([{collection:'compliance_activation',key:'challenge',userId:ctx.userId,value:value,version:stored?stored.version:'*',permissionRead:0,permissionWrite:0}]);}
       catch(_e){return JSON.stringify(complianceFailure('OTP_REQUEST_BUSY','Đạo hữu vừa yêu cầu một mã khác. Hãy dùng mã mới nhất hoặc thử lại sau.'));}
       if(p.provider==='speedsms') {
         try {
-          const pin=speedSmsPin(nk),template=String(env.SPEEDSMS_CONTENT||'Ma xac thuc cua dao huu la {pin_code}. Khong chia se ma nay.');
+          const pin=speedSmsPin(nk);
+          const ttlMinutes=String(Math.max(1,Math.round(p.otp_ttl_seconds/60)));
+          const content=guardian
+            ? String(env.SPEEDSMS_GUARDIAN_CONTENT||'Ma xac thuc dong y giam ho tai khoan tro choi Thong Thien Lo cho nguoi choi {player_name} la: {pin_code}. Hieu luc {ttl_minutes} phut.')
+                .split('{player_name}').join(speedSmsAsciiName(value.full_name))
+                .split('{pin_code}').join(pin)
+                .split('{ttl_minutes}').join(ttlMinutes)
+            : String(env.SPEEDSMS_CONTENT||'Ma xac thuc cua dao huu la {pin_code}. Khong chia se ma nay.').split('{pin_code}').join(pin);
           const smsType=Number(env.SPEEDSMS_SMS_TYPE||'4'),sender=String(env.SPEEDSMS_SENDER||'');
-          const smsBody:any={to:[phone],sms_type:smsType,content:template.split('{pin_code}').join(pin)};
+          const smsBody:any={to:[phone],sms_type:smsType,content:content};
           if(smsType!==4||sender.trim())smsBody.sender=sender;
           const response=nk.httpRequest('https://api.speedsms.vn/index.php/sms/send','POST',{'Content-Type':'application/json','Authorization':'Basic '+nk.base64Encode(env.SPEEDSMS_ACCESS_TOKEN+':x')},JSON.stringify(smsBody),10000);
           const body=JSON.parse(response.body);
@@ -220,14 +265,37 @@ function complianceAccess(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkru
         if(value.phone_owner==='self'&&Number(counts.personal_count)>0)return JSON.stringify(complianceFailure('PHONE_ALREADY_USED','Số điện thoại này đã được dùng cho một tài khoản khác. Đạo hữu hãy chọn số khác hoặc liên hệ hỗ trợ.'));
         if(value.phone_owner==='guardian'&&Number(counts.guardian_count)>=p.guardian_phone_max_accounts)return JSON.stringify(complianceFailure('GUARDIAN_PHONE_LIMIT','Số điện thoại người giám hộ đã đạt giới hạn hồ sơ. Đạo hữu hãy dùng số khác hoặc liên hệ hỗ trợ.'));
       }catch(_e){return JSON.stringify(complianceFailure('PROFILE_CHANGED','Không thể kiểm tra hồ sơ hiện tại. Đạo hữu hãy tải lại và yêu cầu mã mới.'));}
-      const profile={full_name:value.full_name,birth_date:value.birth_date,phone_number:value.phone_number,guardian_name:value.guardian_name,phone_owner:value.phone_owner,guardian_consent:value.guardian_consent,guardian_consent_at:value.guardian_consent_at,policy_revision:p.revision,activation_challenge_id:value.challenge_id,revision:Number(value.base_profile_revision)+1,is_phone_verified:true,verification_method:p.provider,verified_at:now};
+      const tosVersion=String(value.tos_version||p.tos_version||'v1.0');
+      const verifiedAtVn=complianceVnTimestamp(now);
+      const profile={full_name:value.full_name,birth_date:value.birth_date,phone_number:value.phone_number,guardian_name:value.guardian_name,guardian_birth_date:String(value.guardian_birth_date||''),phone_owner:value.phone_owner,guardian_consent:value.guardian_consent,guardian_consent_at:value.guardian_consent_at,tos_version:tosVersion,policy_revision:p.revision,activation_challenge_id:value.challenge_id,revision:Number(value.base_profile_revision)+1,is_phone_verified:true,verification_method:p.provider,verified_at:now};
       let consentWrites:any[]=[];try{consentWrites=privacyWrites(ctx,nk,value.privacy,value.challenge_id,p.provider,value.phone_owner==='guardian'?'guardian':'account_holder');}catch(_e){return JSON.stringify(complianceFailure('PRIVACY_CHANGED','Lựa chọn dữ liệu đã thay đổi. Đạo hữu hãy xem lại hồ sơ và yêu cầu mã mới.'));}
-      const audit={schema_version:1,action:'verified_profile_update',revision:profile.revision,at:now,method:p.provider,phone_owner:profile.phone_owner,guardian_consent:profile.guardian_consent,policy_revision:p.revision};
+      const audit={schema_version:2,action:'verified_profile_update',revision:profile.revision,at:now,verified_at_vn:verifiedAtVn,method:p.provider,phone_owner:profile.phone_owner,guardian_consent:profile.guardian_consent,device_id:String(value.device_id||''),tos_version:tosVersion,policy_revision:p.revision};
       try{nk.storageWrite([
         {collection:'compliance_activation',key:'profile',userId:ctx.userId,value:profile,version:value.base_profile_version,permissionRead:0,permissionWrite:0},
         {collection:'compliance_activation',key:'audit:'+value.challenge_id,userId:ctx.userId,value:audit,version:'*',permissionRead:0,permissionWrite:0},
         ...locks, ...consentWrites
       ]);}catch(_e){return JSON.stringify(complianceFailure('PROFILE_CHANGED','Hồ sơ đã thay đổi. Đạo hữu hãy tải lại và yêu cầu mã mới.'));}
+      if(typeof nk.sqlExec==='function'){
+        try{
+          nk.sqlExec(`INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)
+            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING`,[
+            nk.uuidv4(),ctx.userId,String(value.challenge_id),profile.phone_owner==='guardian'?'guardian':'account_holder',
+            profile.full_name,profile.birth_date,profile.guardian_name,profile.guardian_birth_date,
+            profile.phone_number,p.provider,now,verifiedAtVn,String(ctx.clientIp||''),String(value.device_id||''),
+            tosVersion,Number(p.revision),String(value.privacy&&value.privacy.notice_hash?value.privacy.notice_hash:'')
+          ]);
+        }catch(_e){/* Immutable consent log best-effort on mock/schema-pending nodes without breaking committed profile */}
+      }
+      if(profile.phone_owner==='guardian'&&p.provider==='speedsms'){
+        try{
+          const smsType=Number(env.SPEEDSMS_SMS_TYPE||'4'),sender=String(env.SPEEDSMS_SENDER||'');
+          const confirmText=String(env.SPEEDSMS_GUARDIAN_CONFIRMED_CONTENT||'Tai khoan Thong Thien Lo cua {player_name} da duoc xac nhan giam ho. Neu khong phai ban dong y, hay yeu cau khoa tai khoan tai lkvustudio.com/account/guardian-revoke hoac admin@lkvustudio.com.')
+            .split('{player_name}').join(speedSmsAsciiName(profile.full_name));
+          const smsBody:any={to:[profile.phone_number],sms_type:smsType,content:confirmText};
+          if(smsType!==4||sender.trim())smsBody.sender=sender;
+          nk.httpRequest('https://api.speedsms.vn/index.php/sms/send','POST',{'Content-Type':'application/json','Authorization':'Basic '+nk.base64Encode(env.SPEEDSMS_ACCESS_TOKEN+':x')},JSON.stringify(smsBody),10000);
+        }catch(_e){/* Post-verify guardian notification SMS is best-effort */}
+      }
       try{nk.storageDelete([{collection:'compliance_activation',key:'challenge',userId:ctx.userId}]);}catch(_e){/* Profile+audit already committed; CAS prevents replay until cleanup/expiry. */}
       const publicProfile=compliancePublicProfile(profile);let privacy:any=null;try{privacy=privacyView(ctx,nk);}catch(_e){}if(privacy)publicProfile.consent=privacy.state;
       return JSON.stringify(Object.assign(complianceStatus(ctx,nk,p,false),{profile:publicProfile,privacy:privacy}));
@@ -337,6 +405,533 @@ function healthHeartbeat(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: n
 // Phase 2: Config Tables + Seed + Config RPC
 // Build: npx esbuild data/modules/main.ts --bundle --platform=node --target=es5 --outfile=data/build/index.js
 
+function diagnosticRpc_admin_player_data_export(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_player_data_export', adminPlayerDataExport)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_operator_gift_codes(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('operator_gift_codes', operatorGiftCodes)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_mail_tick(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('mail_tick', rpcMailTick)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_sweep_tick(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('sweep_tick', rpcSweepTick)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_whoami(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_whoami', rpcAdminWhoami)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_config_get(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_config_get', rpcAdminConfigGet)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_config_update(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_config_update', rpcAdminConfigUpdate)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_config_toggle(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_config_toggle', rpcAdminConfigToggle)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_config_validate(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_config_validate', rpcAdminConfigValidate)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_config_rollback(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_config_rollback', rpcAdminConfigRollback)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_catalog_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_catalog_list", rpc_admin_enemy_catalog_list)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_catalog_get(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_catalog_get", rpc_admin_enemy_catalog_get)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_catalog_save(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_catalog_save", rpc_admin_enemy_catalog_save)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_catalog_delete(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_catalog_delete", rpc_admin_enemy_catalog_delete)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_visual_set_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_visual_set_list", rpc_admin_enemy_visual_set_list)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_visual_set_get(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_visual_set_get", rpc_admin_enemy_visual_set_get)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_visual_set_save(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_visual_set_save", rpc_admin_enemy_visual_set_save)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_visual_set_delete(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_visual_set_delete", rpc_admin_enemy_visual_set_delete)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_visual_asset_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_visual_asset_list", rpc_admin_enemy_visual_asset_list)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_visual_asset_get(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_visual_asset_get", rpc_admin_enemy_visual_asset_get)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_visual_asset_save(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_visual_asset_save", rpc_admin_enemy_visual_asset_save)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_visual_asset_delete(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_visual_asset_delete", rpc_admin_enemy_visual_asset_delete)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_skill_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_skill_list", rpc_admin_enemy_skill_list)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_skill_get(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_skill_get", rpc_admin_enemy_skill_get)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_skill_save(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_skill_save", rpc_admin_enemy_skill_save)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_skill_delete(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_skill_delete", rpc_admin_enemy_skill_delete)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_campaign_overview(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_campaign_overview", rpc_admin_campaign_overview)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_campaign_stage_get(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_campaign_stage_get", rpc_admin_campaign_stage_get)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_campaign_stage_save(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_campaign_stage_save", rpc_admin_campaign_stage_save)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_campaign_stage_resolve(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_campaign_stage_resolve", rpc_admin_campaign_stage_resolve)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_stage_entry_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_stage_entry_list", rpc_admin_enemy_stage_entry_list)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_stage_entry_get(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_stage_entry_get", rpc_admin_enemy_stage_entry_get)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_stage_entry_save(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_stage_entry_save", rpc_admin_enemy_stage_entry_save)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_stage_entry_delete(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_stage_entry_delete", rpc_admin_enemy_stage_entry_delete)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_catalog_status(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_catalog_status", rpc_admin_enemy_catalog_status)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_catalog_normalize(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_catalog_normalize", rpc_admin_enemy_catalog_normalize)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_catalog_preview(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_catalog_preview", rpc_admin_enemy_catalog_preview)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_catalog_validate(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_catalog_validate", rpc_admin_enemy_catalog_validate)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_catalog_migrate(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_catalog_migrate", rpc_admin_enemy_catalog_migrate)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_catalog_publish(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_catalog_publish", rpc_admin_enemy_catalog_publish)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_catalog_rollback(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_catalog_rollback", rpc_admin_enemy_catalog_rollback)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_release_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_release_list", rpc_admin_enemy_release_list)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_release_get(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_release_get", rpc_admin_enemy_release_get)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_audit_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_audit_list", rpc_admin_enemy_audit_list)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_enemy_audit_get(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_audit_get", rpc_admin_enemy_audit_get)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_portal_user_get(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_portal_user_get", rpcPortalUserGet)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_portal_users_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_portal_users_list", rpcPortalUsersList)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_portal_character_get(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_portal_character_get", rpcPortalCharacterGet)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_portal_character_update(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_portal_character_update", rpcPortalCharacterUpdate)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_inventory_get(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_inventory_get", rpcPortalInventoryGet)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_character_logs_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_character_logs_list", rpcPortalCharacterLogsList)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_user_logs_query(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_user_logs_query", rpcPortalUserLogsQuery)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_regulatory_export_create(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_regulatory_export_create", rpcPortalRegulatoryExportCreate)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_regulatory_export_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_regulatory_export_list", rpcPortalRegulatoryExportList)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_regulatory_export_download(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_regulatory_export_download", rpcPortalRegulatoryExportDownload)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_log_health_summary(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_log_health_summary", rpcPortalLogHealthSummary)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_portal_catalog_get(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_portal_catalog_get", rpcPortalCatalogGet)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_order_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_order_list", rpcPortalOrderList)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_order_get(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_order_get", rpcPortalOrderGet)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_order_recovery_get(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_order_recovery_get", rpcAdminOrderRecovery)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_order_fulfill(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_order_fulfill", rpcAdminOrderFulfill)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_google_play_delivery(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("google_play_delivery", googlePlayDelivery)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_ad_reward_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_ad_reward_list", rpcPortalAdList)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_reconciliation_report(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_reconciliation_report", rpcPortalReconciliation)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_accounting_settlement(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_accounting_settlement", rpcPortalAccountingSettlement)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_spirit_root_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_spirit_root_list', rpcAdminSpiritRootList)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_spirit_root_get(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_spirit_root_get', rpcAdminSpiritRootGet)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_spirit_root_save(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_spirit_root_save', rpcAdminSpiritRootSave)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_spirit_root_delete(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_spirit_root_delete', rpcAdminSpiritRootDelete)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_spirit_root_material_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_spirit_root_material_list', rpcAdminSpiritRootMaterials)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_spirit_root_level_template_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_spirit_root_level_template_list', rpcAdminSpiritRootLevelTemplateList)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_spirit_root_level_template_save(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_spirit_root_level_template_save', rpcAdminSpiritRootLevelTemplateSave)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_talisman_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_talisman_list', rpcAdminTalismanList)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_talisman_get(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_talisman_get', rpcAdminTalismanGet)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_talisman_save(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_talisman_save', rpcAdminTalismanSave)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_talisman_delete(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_talisman_delete', rpcAdminTalismanDelete)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_talisman_material_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_talisman_material_list', rpcAdminTalismanMaterials)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_talisman_level_template_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_talisman_level_template_list', rpcAdminTalismanLevelTemplateList)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_talisman_level_template_save(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_talisman_level_template_save', rpcAdminTalismanLevelTemplateSave)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_than_luan_get(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_than_luan_get', rpcAdminThanLuanGet)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_than_luan_save(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_than_luan_save', rpcAdminThanLuanSave)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_than_luan_material_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_than_luan_material_list', rpcAdminThanLuanMaterials)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_item_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_item_list', rpcAdminItemList)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_item_get(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_item_get', rpcAdminItemGet)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_item_update(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_item_update', rpcAdminItemUpdate)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_item_toggle(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_item_toggle', rpcAdminItemToggle)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_item_group_update(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_item_group_update', rpcAdminItemGroupUpdate)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_item_batch_get(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('item_batch_get', rpcItemBatchGet)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_pack_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_pack_list', rpcAdminPackList)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_pack_get(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_pack_get', rpcAdminPackGet)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_pack_save(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_pack_save', rpcAdminPackSave)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_pack_toggle(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_pack_toggle', rpcAdminPackToggle)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_pack_delete(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_pack_delete', rpcAdminPackDelete)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_server_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_server_list', rpcAdminServerList)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_server_inspect(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_server_inspect', rpcAdminServerInspect)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_server_create(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_server_create', rpcAdminServerCreate)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_server_disable(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_server_disable', rpcAdminServerDisable)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_server_enable(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_server_enable', rpcAdminServerEnable)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_server_update(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_server_update', rpcAdminServerUpdate)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_server_expire_pending(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_server_expire_pending', rpcAdminServerExpirePending)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_server_plan(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_server_plan', rpcAdminServerPlan)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_server_execute(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_server_execute', rpcAdminServerExecute)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_server_job(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_server_job', rpcAdminServerJob)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_server_job_step(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_server_job_step', rpcAdminServerJobStep)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_server_financial_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_server_financial_list', rpcAdminServerFinancialList)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_server_financial_retry(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_server_financial_retry', rpcAdminServerFinancialRetry)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_account_identity_status(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('account_identity_status', accountIdentityStatus)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_account_identity_bridge(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('account_identity_bridge', accountIdentityBridge)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_operator_config_release(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("operator_config_release", operatorConfigRelease)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_leaderboard_reward_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_leaderboard_reward_list", rpcAdminLeaderboardRewardList)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_leaderboard_reward_get(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_leaderboard_reward_get", rpcAdminLeaderboardRewardGet)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_leaderboard_reward_save(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_leaderboard_reward_save", rpcAdminLeaderboardRewardSave)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_leaderboard_reward_delete(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_leaderboard_reward_delete", rpcAdminLeaderboardRewardDelete)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_leaderboard_reward_clone(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_leaderboard_reward_clone", rpcAdminLeaderboardRewardClone)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_event_campaign_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_event_campaign_list", rpcAdminEventCampaignList)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_event_campaign_get(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_event_campaign_get", rpcAdminEventCampaignGet)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_event_campaign_save(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_event_campaign_save", rpcAdminEventCampaignSave)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_event_campaign_toggle(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_event_campaign_toggle", rpcAdminEventCampaignToggle)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_event_campaign_delete(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_event_campaign_delete", rpcAdminEventCampaignDelete)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_event_daily_ad_save(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_event_daily_ad_save", rpcAdminEventDailyAdSave)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_weekly_leaderboard_tick(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("weekly_leaderboard_tick", linkedRpc_weekly_leaderboard_tick)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_support_create(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("support_create", rpc_support_create)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_support_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("support_list", rpc_support_list)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_support_get(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("support_get", rpc_support_get)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_support_read(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("support_read", rpc_support_read)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_support_reply(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("support_reply", rpc_support_reply)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_support_close(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("support_close", rpc_support_close)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_support_reopen(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("support_reopen", rpc_support_reopen)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_support_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_support_list", rpc_admin_support_list)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_support_get(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_support_get", rpc_admin_support_get)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_support_reply(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_support_reply", rpc_admin_support_reply)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_support_update(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_support_update", rpc_admin_support_update)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_google_play_financial_sync(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("google_play_financial_sync", googlePlayFinancialSync)(ctx, logger, nk, payload);
+}
+
 function linkedRpc_rename_player(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return accountGuardedRpc("rename_player", renamePlayer)(ctx, logger, nk, payload);
 }
@@ -374,7 +969,7 @@ function linkedRpc_save_player_profile(ctx: nkruntime.Context, logger: nkruntime
     return accountGuardedRpc("save_player_profile", gatedSavePlayerProfile)(ctx, logger, nk, payload);
 }
 function linkedRpc_load_player_profile(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("load_player_profile", gatedLoadPlayerProfile)(ctx, logger, nk, payload);
+    return accountGuardedRpc("load_player_profile", gatedLoadPlayerProfile)(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
 function linkedRpc_abandon_run(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return accountGuardedRpc("abandon_run", gatedAbandonRun)(ctx, logger, nk, payload);
@@ -386,10 +981,10 @@ function linkedRpc_get_player_avatars(ctx: nkruntime.Context, logger: nkruntime.
     return accountGuardedRpc("get_player_avatars", getPlayerAvatars)(ctx, logger, nk, payload);
 }
 function linkedRpc_save_compliance_profile(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("save_compliance_profile", gatedSaveComplianceProfile)(ctx, logger, nk, payload);
+    return accountGuardedRpc("save_compliance_profile", saveComplianceProfile)(ctx, logger, nk, payload);
 }
 function linkedRpc_get_compliance_profile(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("get_compliance_profile", gatedGetComplianceProfile)(ctx, logger, nk, payload);
+    return accountGuardedRpc("get_compliance_profile", getComplianceProfile)(ctx, logger, nk, payload);
 }
 function linkedRpc_update_inventory(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return accountGuardedRpc("update_inventory", gatedUpdateInventory)(ctx, logger, nk, payload);
@@ -437,7 +1032,13 @@ function linkedRpc_event_claim(ctx: nkruntime.Context, logger: nkruntime.Logger,
     return accountGuardedRpc("event_claim", gatedEventClaim)(ctx, logger, nk, payload);
 }
 function linkedRpc_start_stage(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("start_stage", gatedStartStage)(ctx, logger, nk, payload);
+    return accountGuardedRpc("start_stage", gatedStartStage)(ctx, logger, c277WithStaticCatalog(nk), payload);
+}
+function linkedRpc_resume_match_session(_ctx:nkruntime.Context,_logger:nkruntime.Logger,_nk:nkruntime.Nakama,_payload:string):string {
+ return JSON.stringify({success:false,code:'MATCH_RESUME_DISABLED'});
+}
+function linkedRpc_save_match_checkpoint(_ctx:nkruntime.Context,_logger:nkruntime.Logger,_nk:nkruntime.Nakama,_payload:string):string {
+ return JSON.stringify({success:false,code:'MATCH_RESUME_DISABLED'});
 }
 function linkedRpc_get_stage_plan(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return accountGuardedRpc("get_stage_plan", getStagePlan)(ctx, logger, nk, payload);
@@ -453,7 +1054,7 @@ function linkedRpc_upgrade_element(ctx: nkruntime.Context, logger: nkruntime.Log
     return accountGuardedRpc("upgrade_element", gatedUpgradeElement)(ctx, logger, nk, payload);
 }
 function linkedRpc_award_stage_progression(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("award_stage_progression", (c,l,n,p)=>gatedAwardStageProgression(c,l,mailCombatRuntime(n,c.userId),p))(ctx, logger, nk, payload);
+    return accountGuardedRpc("award_stage_progression", (c,l,n,p)=>gatedAwardStageProgression(c,l,mailCombatRuntime(n,c.userId),p))(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
 function linkedRpc_tribulation_action(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return accountGuardedRpc("tribulation_action", (c,l,n,p)=>gatedTribulationAction(c,l,mailCombatRuntime(n,c.userId),p))(ctx, logger, nk, payload);
@@ -539,9 +1140,9 @@ function linkedRpc_session_status(ctx: nkruntime.Context, logger: nkruntime.Logg
 function linkedRpc_list_servers(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc('list_servers',listGameServers)(c,l,n,p);}
 function linkedRpc_list_my_characters(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc('list_my_characters',listMyCharacters)(c,l,n,p);}
 function linkedRpc_enter_server(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc('enter_server',enterGameServer)(c,l,n,p);}
-function linkedRpc_create_character(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc('create_character',createServerCharacter)(c,l,n,p);}
+function linkedRpc_create_character(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc('create_character',createServerCharacter)(c,l,c277WithStaticCatalog(n),p);}
 function linkedRpc_iap_claim(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc('iap_claim',(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,iapClaim))(c,l,n,p);}
-function linkedRpc_resolve_purchase_order(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc('resolve_purchase_order',(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,resolvePurchaseOrder))(c,l,n,p);}
+function linkedRpc_resolve_purchase_order(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc('resolve_purchase_order',resolvePurchaseOrder)(c,l,n,p);}
 
 function InitModule(
     ctx: nkruntime.Context,
@@ -549,29 +1150,30 @@ function InitModule(
     nk: nkruntime.Nakama,
     initializer: nkruntime.Initializer
 ): void {
-    createSupportTables(nk);
-    initializer.registerRpc('support_create',rpc_support_create);
-    initializer.registerRpc('support_list',rpc_support_list);
-    initializer.registerRpc('support_get',rpc_support_get);
-    initializer.registerRpc('support_read',rpc_support_read);
-    initializer.registerRpc('support_reply',rpc_support_reply);
-    initializer.registerRpc('support_close',rpc_support_close);
-    initializer.registerRpc('support_reopen',rpc_support_reopen);
-    initializer.registerRpc('admin_support_list',rpc_admin_support_list);
-    initializer.registerRpc('admin_support_get',rpc_admin_support_get);
-    initializer.registerRpc('admin_support_reply',rpc_admin_support_reply);
-    initializer.registerRpc('admin_support_update',rpc_admin_support_update);
+    const schemaBootstrap = ctx.env?.DB_SCHEMA_BOOTSTRAP_ENABLED !== 'false';
+    if (schemaBootstrap) createSupportTables(nk);
+    initializer.registerRpc('support_create', diagnosticRpc_support_create);
+    initializer.registerRpc('support_list', diagnosticRpc_support_list);
+    initializer.registerRpc('support_get', diagnosticRpc_support_get);
+    initializer.registerRpc('support_read', diagnosticRpc_support_read);
+    initializer.registerRpc('support_reply', diagnosticRpc_support_reply);
+    initializer.registerRpc('support_close', diagnosticRpc_support_close);
+    initializer.registerRpc('support_reopen', diagnosticRpc_support_reopen);
+    initializer.registerRpc('admin_support_list', diagnosticRpc_admin_support_list);
+    initializer.registerRpc('admin_support_get', diagnosticRpc_admin_support_get);
+    initializer.registerRpc('admin_support_reply', diagnosticRpc_admin_support_reply);
+    initializer.registerRpc('admin_support_update', diagnosticRpc_admin_support_update);
     initializer.registerRpc('health_heartbeat', linkedRpc_health_heartbeat);
     initializer.registerRpc('admin_asset_trace',linkedRpc_admin_asset_trace);
-    initializer.registerRpc('admin_player_data_export',adminPlayerDataExport);
+    initializer.registerRpc('admin_player_data_export',diagnosticRpc_admin_player_data_export);
     initializer.registerRpc('compliance_access', linkedRpc_compliance_access);
     initializer.registerRpc('account_history', linkedRpc_account_history);
-    initializer.registerRpc('google_play_financial_sync', googlePlayFinancialSync);
-    nk.sqlExec(`CREATE TABLE IF NOT EXISTS compliance_playtime (
+    initializer.registerRpc('google_play_financial_sync', diagnosticRpc_google_play_financial_sync);
+    if (schemaBootstrap) nk.sqlExec(`CREATE TABLE IF NOT EXISTS compliance_playtime (
       user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, game_id TEXT NOT NULL, day TEXT NOT NULL,
       seconds DOUBLE PRECISION NOT NULL DEFAULT 0,last_at DOUBLE PRECISION NOT NULL, lease_until DOUBLE PRECISION NOT NULL DEFAULT 0,
       PRIMARY KEY(user_id,game_id,day))`, []);
-    nk.sqlExec(`CREATE OR REPLACE FUNCTION compliance_budget(uid UUID,gid TEXT,service_day TEXT,t DOUBLE PRECISION,midnight DOUBLE PRECISION,lease DOUBLE PRECISION,game_limit DOUBLE PRECISION,total_limit DOUBLE PRECISION,playing BOOLEAN)
+    if (schemaBootstrap) nk.sqlExec(`CREATE OR REPLACE FUNCTION compliance_budget(uid UUID,gid TEXT,service_day TEXT,t DOUBLE PRECISION,midnight DOUBLE PRECISION,lease DOUBLE PRECISION,game_limit DOUBLE PRECISION,total_limit DOUBLE PRECISION,playing BOOLEAN)
       RETURNS TABLE(used DOUBLE PRECISION,total DOUBLE PRECISION,remaining DOUBLE PRECISION,until_at DOUBLE PRECISION) LANGUAGE plpgsql AS $budget$
       DECLARE reserved DOUBLE PRECISION;
       BEGIN
@@ -585,19 +1187,47 @@ function InitModule(
         UPDATE compliance_playtime SET lease_until=until_at WHERE user_id=uid AND game_id=gid AND day=service_day;
         RETURN NEXT;
       END $budget$`, []);
-    nk.sqlExec(`CREATE TABLE IF NOT EXISTS player_health_activity (
+    if (schemaBootstrap) nk.sqlExec(`CREATE TABLE IF NOT EXISTS compliance_consent_log (
+      id UUID PRIMARY KEY,
+      user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      challenge_id TEXT NOT NULL UNIQUE,
+      actor_role TEXT NOT NULL,
+      player_full_name TEXT NOT NULL,
+      player_birth_date TEXT NOT NULL,
+      guardian_name TEXT NOT NULL DEFAULT '',
+      guardian_birth_date TEXT NOT NULL DEFAULT '',
+      verified_phone TEXT NOT NULL,
+      verification_method TEXT NOT NULL,
+      verified_at TIMESTAMPTZ NOT NULL,
+      verified_at_vn TEXT NOT NULL,
+      client_ip TEXT NOT NULL DEFAULT '',
+      device_id TEXT NOT NULL DEFAULT '',
+      tos_version TEXT NOT NULL DEFAULT 'v1.0',
+      policy_revision INT NOT NULL,
+      privacy_notice_hash TEXT NOT NULL DEFAULT '',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS idx_compliance_consent_log_user ON compliance_consent_log(user_id, created_at DESC);
+    CREATE OR REPLACE FUNCTION compliance_consent_log_immutable() RETURNS TRIGGER LANGUAGE plpgsql AS $$
+    BEGIN
+      RAISE EXCEPTION 'compliance_consent_log is immutable';
+    END $$;
+    DROP TRIGGER IF EXISTS trg_compliance_consent_log_immutable ON compliance_consent_log;
+    CREATE TRIGGER trg_compliance_consent_log_immutable BEFORE UPDATE OR DELETE ON compliance_consent_log
+    FOR EACH ROW EXECUTE FUNCTION compliance_consent_log_immutable();`, []);
+    if (schemaBootstrap) nk.sqlExec(`CREATE TABLE IF NOT EXISTS player_health_activity (
       user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
       day TEXT NOT NULL, seconds DOUBLE PRECISION NOT NULL DEFAULT 0,
       continuous_seconds DOUBLE PRECISION NOT NULL DEFAULT 0,
       last_at DOUBLE PRECISION NOT NULL, active BOOLEAN NOT NULL,
       milestone INTEGER NOT NULL DEFAULT 0)`, []);
     // Phase 2: Create tables on startup
-    createServerRegistryTables(nk);
+    if (schemaBootstrap) createServerRegistryTables(nk);
     initializer.registerRpc('gift_code_redeem',linkedRpc_gift_code_redeem);
     initializer.registerRpc('gift_code_admin',linkedRpc_gift_code_admin);
     initializer.registerRpc('admin_gift_codes',linkedRpc_gift_code_admin);
-    initializer.registerRpc('operator_gift_codes',operatorGiftCodes);
-    createMailboxTables(nk);
+    initializer.registerRpc('operator_gift_codes',diagnosticRpc_operator_gift_codes);
+    if (schemaBootstrap) createMailboxTables(nk);
     initializer.registerRpc('mail_summary',linkedRpc_mail_summary);
     initializer.registerRpc('mail_list',linkedRpc_mail_list);
     initializer.registerRpc('mail_open',linkedRpc_mail_open);
@@ -607,124 +1237,139 @@ function InitModule(
     initializer.registerRpc('mail_delete_read',linkedRpc_mail_delete_read);
     initializer.registerRpc('mail_admin_send',linkedRpc_mail_admin_send);
     initializer.registerRpc('mail_admin_campaign',linkedRpc_mail_admin_campaign);
-    initializer.registerRpc('mail_tick',rpcMailTick);
-    sweepCreateWorkerIndex(nk);
+    initializer.registerRpc('mail_tick',diagnosticRpc_mail_tick);
+    if (schemaBootstrap) sweepCreateWorkerIndex(nk);
     initializer.registerRpc('get_sweep_options',linkedRpc_get_sweep_options);
     initializer.registerRpc('preview_sweep',linkedRpc_preview_sweep);
     initializer.registerRpc('start_sweep',linkedRpc_start_sweep);
     initializer.registerRpc('get_sweep_status',linkedRpc_get_sweep_status);
     initializer.registerRpc('cancel_sweep',linkedRpc_cancel_sweep);
     initializer.registerRpc('finish_sweep',linkedRpc_finish_sweep);
-    initializer.registerRpc('sweep_tick',rpcSweepTick);
-    initializer.registerRpc('admin_whoami',rpcAdminWhoami);
-    initializer.registerRpc('admin_config_get', rpcAdminConfigGet);
-    initializer.registerRpc('admin_config_update', rpcAdminConfigUpdate);
-    initializer.registerRpc('admin_config_toggle', rpcAdminConfigToggle);
-    initializer.registerRpc('admin_config_validate', rpcAdminConfigValidate);
-    initializer.registerRpc('admin_config_rollback', rpcAdminConfigRollback);
-    initializer.registerRpc("admin_enemy_catalog_list", rpc_admin_enemy_catalog_list);
-    initializer.registerRpc("admin_enemy_catalog_get", rpc_admin_enemy_catalog_get);
-    initializer.registerRpc("admin_enemy_catalog_save", rpc_admin_enemy_catalog_save);
-    initializer.registerRpc("admin_enemy_catalog_delete", rpc_admin_enemy_catalog_delete);
-    initializer.registerRpc("admin_enemy_visual_set_list", rpc_admin_enemy_visual_set_list);
-    initializer.registerRpc("admin_enemy_visual_set_get", rpc_admin_enemy_visual_set_get);
-    initializer.registerRpc("admin_enemy_visual_set_save", rpc_admin_enemy_visual_set_save);
-    initializer.registerRpc("admin_enemy_visual_set_delete", rpc_admin_enemy_visual_set_delete);
-    initializer.registerRpc("admin_enemy_visual_asset_list", rpc_admin_enemy_visual_asset_list);
-    initializer.registerRpc("admin_enemy_visual_asset_get", rpc_admin_enemy_visual_asset_get);
-    initializer.registerRpc("admin_enemy_visual_asset_save", rpc_admin_enemy_visual_asset_save);
-    initializer.registerRpc("admin_enemy_visual_asset_delete", rpc_admin_enemy_visual_asset_delete);
-    initializer.registerRpc("admin_enemy_skill_list", rpc_admin_enemy_skill_list);
-    initializer.registerRpc("admin_enemy_skill_get", rpc_admin_enemy_skill_get);
-    initializer.registerRpc("admin_enemy_skill_save", rpc_admin_enemy_skill_save);
-    initializer.registerRpc("admin_enemy_skill_delete", rpc_admin_enemy_skill_delete);
-    initializer.registerRpc("admin_campaign_overview", rpc_admin_campaign_overview);
-    initializer.registerRpc("admin_campaign_stage_get", rpc_admin_campaign_stage_get);
-    initializer.registerRpc("admin_campaign_stage_save", rpc_admin_campaign_stage_save);
-    initializer.registerRpc("admin_campaign_stage_resolve", rpc_admin_campaign_stage_resolve);
+    initializer.registerRpc('sweep_tick',diagnosticRpc_sweep_tick);
+    initializer.registerRpc('admin_whoami',diagnosticRpc_admin_whoami);
+    initializer.registerRpc('admin_config_get', diagnosticRpc_admin_config_get);
+    initializer.registerRpc('admin_config_update', diagnosticRpc_admin_config_update);
+    initializer.registerRpc('admin_config_toggle', diagnosticRpc_admin_config_toggle);
+    initializer.registerRpc('admin_config_validate', diagnosticRpc_admin_config_validate);
+    initializer.registerRpc('admin_config_rollback', diagnosticRpc_admin_config_rollback);
+    initializer.registerRpc("admin_enemy_catalog_list", diagnosticRpc_admin_enemy_catalog_list);
+    initializer.registerRpc("admin_enemy_catalog_get", diagnosticRpc_admin_enemy_catalog_get);
+    initializer.registerRpc("admin_enemy_catalog_save", diagnosticRpc_admin_enemy_catalog_save);
+    initializer.registerRpc("admin_enemy_catalog_delete", diagnosticRpc_admin_enemy_catalog_delete);
+    initializer.registerRpc("admin_enemy_visual_set_list", diagnosticRpc_admin_enemy_visual_set_list);
+    initializer.registerRpc("admin_enemy_visual_set_get", diagnosticRpc_admin_enemy_visual_set_get);
+    initializer.registerRpc("admin_enemy_visual_set_save", diagnosticRpc_admin_enemy_visual_set_save);
+    initializer.registerRpc("admin_enemy_visual_set_delete", diagnosticRpc_admin_enemy_visual_set_delete);
+    initializer.registerRpc("admin_enemy_visual_asset_list", diagnosticRpc_admin_enemy_visual_asset_list);
+    initializer.registerRpc("admin_enemy_visual_asset_get", diagnosticRpc_admin_enemy_visual_asset_get);
+    initializer.registerRpc("admin_enemy_visual_asset_save", diagnosticRpc_admin_enemy_visual_asset_save);
+    initializer.registerRpc("admin_enemy_visual_asset_delete", diagnosticRpc_admin_enemy_visual_asset_delete);
+    initializer.registerRpc("admin_enemy_skill_list", diagnosticRpc_admin_enemy_skill_list);
+    initializer.registerRpc("admin_enemy_skill_get", diagnosticRpc_admin_enemy_skill_get);
+    initializer.registerRpc("admin_enemy_skill_save", diagnosticRpc_admin_enemy_skill_save);
+    initializer.registerRpc("admin_enemy_skill_delete", diagnosticRpc_admin_enemy_skill_delete);
+    initializer.registerRpc("admin_campaign_overview", diagnosticRpc_admin_campaign_overview);
+    initializer.registerRpc("admin_campaign_stage_get", diagnosticRpc_admin_campaign_stage_get);
+    initializer.registerRpc("admin_campaign_stage_save", diagnosticRpc_admin_campaign_stage_save);
+    initializer.registerRpc("admin_campaign_stage_resolve", diagnosticRpc_admin_campaign_stage_resolve);
     initializer.registerRpc("get_stage_plan", linkedRpc_get_stage_plan);
-    initializer.registerRpc("admin_enemy_stage_entry_list", rpc_admin_enemy_stage_entry_list);
-    initializer.registerRpc("admin_enemy_stage_entry_get", rpc_admin_enemy_stage_entry_get);
-    initializer.registerRpc("admin_enemy_stage_entry_save", rpc_admin_enemy_stage_entry_save);
-    initializer.registerRpc("admin_enemy_stage_entry_delete", rpc_admin_enemy_stage_entry_delete);
-    initializer.registerRpc("admin_enemy_catalog_status", rpc_admin_enemy_catalog_status);
-    initializer.registerRpc("admin_enemy_catalog_normalize", rpc_admin_enemy_catalog_normalize);
-    initializer.registerRpc("admin_enemy_catalog_preview", rpc_admin_enemy_catalog_preview);
-    initializer.registerRpc("admin_enemy_catalog_validate", rpc_admin_enemy_catalog_validate);
-    initializer.registerRpc("admin_enemy_catalog_migrate", rpc_admin_enemy_catalog_migrate);
-    initializer.registerRpc("admin_enemy_catalog_publish", rpc_admin_enemy_catalog_publish);
-    initializer.registerRpc("admin_enemy_catalog_rollback", rpc_admin_enemy_catalog_rollback);
-    initializer.registerRpc("admin_enemy_release_list", rpc_admin_enemy_release_list);
-    initializer.registerRpc("admin_enemy_release_get", rpc_admin_enemy_release_get);
-    initializer.registerRpc("admin_enemy_audit_list", rpc_admin_enemy_audit_list);
-    initializer.registerRpc("admin_enemy_audit_get", rpc_admin_enemy_audit_get);
-    initializer.registerRpc("admin_portal_user_get", rpcPortalUserGet);
-    initializer.registerRpc("admin_portal_users_list", rpcPortalUsersList);
-    initializer.registerRpc("admin_portal_catalog_get", rpcPortalCatalogGet);
-    initializer.registerRpc("admin_order_list", rpcPortalOrderList);
-    initializer.registerRpc("admin_order_get", rpcPortalOrderGet);
-    initializer.registerRpc("admin_order_recovery_get", rpcAdminOrderRecovery);
-    initializer.registerRpc("admin_order_fulfill", rpcAdminOrderFulfill);
-    initializer.registerRpc("google_play_delivery", googlePlayDelivery);
-    initializer.registerRpc("admin_ad_reward_list", rpcPortalAdList);
-    initializer.registerRpc("admin_reconciliation_report", rpcPortalReconciliation);
-    initializer.registerRpc('admin_spirit_root_list', rpcAdminSpiritRootList);
-    initializer.registerRpc('admin_spirit_root_get', rpcAdminSpiritRootGet);
-    initializer.registerRpc('admin_spirit_root_save', rpcAdminSpiritRootSave);
-    initializer.registerRpc('admin_spirit_root_delete', rpcAdminSpiritRootDelete);
-    initializer.registerRpc('admin_spirit_root_material_list', rpcAdminSpiritRootMaterials);
-    initializer.registerRpc('admin_spirit_root_level_template_list', rpcAdminSpiritRootLevelTemplateList);
-    initializer.registerRpc('admin_spirit_root_level_template_save', rpcAdminSpiritRootLevelTemplateSave);
+    initializer.registerRpc("admin_enemy_stage_entry_list", diagnosticRpc_admin_enemy_stage_entry_list);
+    initializer.registerRpc("admin_enemy_stage_entry_get", diagnosticRpc_admin_enemy_stage_entry_get);
+    initializer.registerRpc("admin_enemy_stage_entry_save", diagnosticRpc_admin_enemy_stage_entry_save);
+    initializer.registerRpc("admin_enemy_stage_entry_delete", diagnosticRpc_admin_enemy_stage_entry_delete);
+    initializer.registerRpc("admin_enemy_catalog_status", diagnosticRpc_admin_enemy_catalog_status);
+    initializer.registerRpc("admin_enemy_catalog_normalize", diagnosticRpc_admin_enemy_catalog_normalize);
+    initializer.registerRpc("admin_enemy_catalog_preview", diagnosticRpc_admin_enemy_catalog_preview);
+    initializer.registerRpc("admin_enemy_catalog_validate", diagnosticRpc_admin_enemy_catalog_validate);
+    initializer.registerRpc("admin_enemy_catalog_migrate", diagnosticRpc_admin_enemy_catalog_migrate);
+    initializer.registerRpc("admin_enemy_catalog_publish", diagnosticRpc_admin_enemy_catalog_publish);
+    initializer.registerRpc("admin_enemy_catalog_rollback", diagnosticRpc_admin_enemy_catalog_rollback);
+    initializer.registerRpc("admin_enemy_release_list", diagnosticRpc_admin_enemy_release_list);
+    initializer.registerRpc("admin_enemy_release_get", diagnosticRpc_admin_enemy_release_get);
+    initializer.registerRpc("admin_enemy_audit_list", diagnosticRpc_admin_enemy_audit_list);
+    initializer.registerRpc("admin_enemy_audit_get", diagnosticRpc_admin_enemy_audit_get);
+    initializer.registerRpc("admin_portal_user_get", diagnosticRpc_admin_portal_user_get);
+    initializer.registerRpc("admin_portal_users_list", diagnosticRpc_admin_portal_users_list);
+    initializer.registerRpc("admin_portal_character_get", diagnosticRpc_admin_portal_character_get);
+    initializer.registerRpc("admin_portal_character_update", diagnosticRpc_admin_portal_character_update);
+    initializer.registerRpc("admin_inventory_get", diagnosticRpc_admin_inventory_get);
+    initializer.registerRpc("admin_character_logs_list", diagnosticRpc_admin_character_logs_list);
+    initializer.registerRpc("admin_user_logs_query", diagnosticRpc_admin_user_logs_query);
+    initializer.registerRpc("admin_regulatory_export_create", diagnosticRpc_admin_regulatory_export_create);
+    initializer.registerRpc("admin_regulatory_export_list", diagnosticRpc_admin_regulatory_export_list);
+    initializer.registerRpc("admin_regulatory_export_download", diagnosticRpc_admin_regulatory_export_download);
+    initializer.registerRpc("admin_log_health_summary", diagnosticRpc_admin_log_health_summary);
+    initializer.registerRpc("admin_portal_catalog_get", diagnosticRpc_admin_portal_catalog_get);
+    initializer.registerRpc("admin_order_list", diagnosticRpc_admin_order_list);
+    initializer.registerRpc("admin_order_get", diagnosticRpc_admin_order_get);
+    initializer.registerRpc("admin_order_recovery_get", diagnosticRpc_admin_order_recovery_get);
+    initializer.registerRpc("admin_order_fulfill", diagnosticRpc_admin_order_fulfill);
+    initializer.registerRpc("google_play_delivery", diagnosticRpc_google_play_delivery);
+    initializer.registerRpc("admin_ad_reward_list", diagnosticRpc_admin_ad_reward_list);
+    initializer.registerRpc("admin_reconciliation_report", diagnosticRpc_admin_reconciliation_report);
+    initializer.registerRpc("admin_accounting_settlement", diagnosticRpc_admin_accounting_settlement);
+    initializer.registerRpc('admin_spirit_root_list', diagnosticRpc_admin_spirit_root_list);
+    initializer.registerRpc('admin_spirit_root_get', diagnosticRpc_admin_spirit_root_get);
+    initializer.registerRpc('admin_spirit_root_save', diagnosticRpc_admin_spirit_root_save);
+    initializer.registerRpc('admin_spirit_root_delete', diagnosticRpc_admin_spirit_root_delete);
+    initializer.registerRpc('admin_spirit_root_material_list', diagnosticRpc_admin_spirit_root_material_list);
+    initializer.registerRpc('admin_spirit_root_level_template_list', diagnosticRpc_admin_spirit_root_level_template_list);
+    initializer.registerRpc('admin_spirit_root_level_template_save', diagnosticRpc_admin_spirit_root_level_template_save);
     initializer.registerRpc('get_element_upgrade_state', linkedRpc_get_element_upgrade_state);
-    initializer.registerRpc('admin_talisman_list', rpcAdminTalismanList);
-    initializer.registerRpc('admin_talisman_get', rpcAdminTalismanGet);
-    initializer.registerRpc('admin_talisman_save', rpcAdminTalismanSave);
-    initializer.registerRpc('admin_talisman_delete', rpcAdminTalismanDelete);
-    initializer.registerRpc('admin_talisman_material_list', rpcAdminTalismanMaterials);
-    initializer.registerRpc('admin_talisman_level_template_list', rpcAdminTalismanLevelTemplateList);
-    initializer.registerRpc('admin_talisman_level_template_save', rpcAdminTalismanLevelTemplateSave);
+    initializer.registerRpc('admin_talisman_list', diagnosticRpc_admin_talisman_list);
+    initializer.registerRpc('admin_talisman_get', diagnosticRpc_admin_talisman_get);
+    initializer.registerRpc('admin_talisman_save', diagnosticRpc_admin_talisman_save);
+    initializer.registerRpc('admin_talisman_delete', diagnosticRpc_admin_talisman_delete);
+    initializer.registerRpc('admin_talisman_material_list', diagnosticRpc_admin_talisman_material_list);
+    initializer.registerRpc('admin_talisman_level_template_list', diagnosticRpc_admin_talisman_level_template_list);
+    initializer.registerRpc('admin_talisman_level_template_save', diagnosticRpc_admin_talisman_level_template_save);
     initializer.registerRpc('get_talisman_upgrade_state', linkedRpc_get_talisman_upgrade_state);
-    initializer.registerRpc('admin_item_list', rpcAdminItemList);
-    initializer.registerRpc('admin_item_get', rpcAdminItemGet);
-    initializer.registerRpc('admin_item_update', rpcAdminItemUpdate);
-    initializer.registerRpc('admin_item_toggle', rpcAdminItemToggle);
-    initializer.registerRpc('admin_item_group_update', rpcAdminItemGroupUpdate);
-    initializer.registerRpc('item_batch_get', rpcItemBatchGet);
-    initializer.registerRpc('admin_pack_list', rpcAdminPackList);
-    initializer.registerRpc('admin_pack_get', rpcAdminPackGet);
-    initializer.registerRpc('admin_pack_save', rpcAdminPackSave);
-    initializer.registerRpc('admin_pack_toggle', rpcAdminPackToggle);
-    initializer.registerRpc('admin_pack_delete', rpcAdminPackDelete);
-    initializer.registerRpc('admin_server_list',rpcAdminServerList);
-    initializer.registerRpc('admin_server_inspect',rpcAdminServerInspect);
-    initializer.registerRpc('admin_server_create',rpcAdminServerCreate);
-    initializer.registerRpc('admin_server_disable',rpcAdminServerDisable);
-    initializer.registerRpc('admin_server_enable',rpcAdminServerEnable);
-    initializer.registerRpc('admin_server_update',rpcAdminServerUpdate);
-    initializer.registerRpc('admin_server_expire_pending',rpcAdminServerExpirePending);
-    initializer.registerRpc('admin_server_plan',rpcAdminServerPlan);
-    initializer.registerRpc('admin_server_execute',rpcAdminServerExecute);
-    initializer.registerRpc('admin_server_job',rpcAdminServerJob);
-    initializer.registerRpc('admin_server_job_step',rpcAdminServerJobStep);
-    initializer.registerRpc('admin_server_financial_list',rpcAdminServerFinancialList);
-    initializer.registerRpc('admin_server_financial_retry',rpcAdminServerFinancialRetry);
+    initializer.registerRpc('admin_than_luan_get', diagnosticRpc_admin_than_luan_get);
+    initializer.registerRpc('admin_than_luan_save', diagnosticRpc_admin_than_luan_save);
+    initializer.registerRpc('admin_than_luan_material_list', diagnosticRpc_admin_than_luan_material_list);
+    initializer.registerRpc('admin_item_list', diagnosticRpc_admin_item_list);
+    initializer.registerRpc('admin_item_get', diagnosticRpc_admin_item_get);
+    initializer.registerRpc('admin_item_update', diagnosticRpc_admin_item_update);
+    initializer.registerRpc('admin_item_toggle', diagnosticRpc_admin_item_toggle);
+    initializer.registerRpc('admin_item_group_update', diagnosticRpc_admin_item_group_update);
+    initializer.registerRpc('item_batch_get', diagnosticRpc_item_batch_get);
+    initializer.registerRpc('admin_pack_list', diagnosticRpc_admin_pack_list);
+    initializer.registerRpc('admin_pack_get', diagnosticRpc_admin_pack_get);
+    initializer.registerRpc('admin_pack_save', diagnosticRpc_admin_pack_save);
+    initializer.registerRpc('admin_pack_toggle', diagnosticRpc_admin_pack_toggle);
+    initializer.registerRpc('admin_pack_delete', diagnosticRpc_admin_pack_delete);
+    initializer.registerRpc('admin_server_list',diagnosticRpc_admin_server_list);
+    initializer.registerRpc('admin_server_inspect',diagnosticRpc_admin_server_inspect);
+    initializer.registerRpc('admin_server_create',diagnosticRpc_admin_server_create);
+    initializer.registerRpc('admin_server_disable',diagnosticRpc_admin_server_disable);
+    initializer.registerRpc('admin_server_enable',diagnosticRpc_admin_server_enable);
+    initializer.registerRpc('admin_server_update',diagnosticRpc_admin_server_update);
+    initializer.registerRpc('admin_server_expire_pending',diagnosticRpc_admin_server_expire_pending);
+    initializer.registerRpc('admin_server_plan',diagnosticRpc_admin_server_plan);
+    initializer.registerRpc('admin_server_execute',diagnosticRpc_admin_server_execute);
+    initializer.registerRpc('admin_server_job',diagnosticRpc_admin_server_job);
+    initializer.registerRpc('admin_server_job_step',diagnosticRpc_admin_server_job_step);
+    initializer.registerRpc('admin_server_financial_list',diagnosticRpc_admin_server_financial_list);
+    initializer.registerRpc('admin_server_financial_retry',diagnosticRpc_admin_server_financial_retry);
     initializer.registerRpc("list_servers", linkedRpc_list_servers);
     initializer.registerRpc("list_my_characters", linkedRpc_list_my_characters);
     initializer.registerRpc("enter_server", linkedRpc_enter_server);
     initializer.registerRpc("create_character", linkedRpc_create_character);
-    createGameConfigTables(nk, logger);
-    createSpiritRootTables(nk);
-    createEnemyCatalogTables(nk);
+    if (schemaBootstrap) createGameConfigTables(nk, logger);
+    if (schemaBootstrap) createPortalAdminTables(nk);
+    if (schemaBootstrap) createSpiritRootTables(nk);
+    if (schemaBootstrap) createThanLuanTables(nk);
+    if (schemaBootstrap) createEnemyCatalogTables(nk);
     // C119: content migrations are explicit operator actions, never startup repair.
-    createMonetizationTables(nk, logger);
-    createSeedInitializationTables(nk);
+    if (schemaBootstrap) createMonetizationTables(nk, logger);
+    if (schemaBootstrap) createSeedInitializationTables(nk);
     initializer.registerRpc("iap_claim", linkedRpc_iap_claim);
     initializer.registerRpc("resolve_purchase_order", linkedRpc_resolve_purchase_order);
-    createAccountLinkTables(nk);
-    createSingleLoginTable(nk);
-    createAccountIdentityTables(nk);
-    initializer.registerRpc('account_identity_status',accountIdentityStatus);
-    initializer.registerRpc('account_identity_bridge',accountIdentityBridge);
+    if (schemaBootstrap) createAccountLinkTables(nk);
+    if (schemaBootstrap) createSingleLoginTable(nk);
+    if (schemaBootstrap) createAccountIdentityTables(nk);
+    initializer.registerRpc('account_identity_status',diagnosticRpc_account_identity_status);
+    initializer.registerRpc('account_identity_bridge',diagnosticRpc_account_identity_bridge);
     (initializer as any).registerBeforeLinkEmail(identityBlockMutation);
     (initializer as any).registerBeforeUnlinkEmail(identityBlockMutation);
     (initializer as any).registerBeforeLinkGoogle(identityBlockMutation);
@@ -778,7 +1423,7 @@ function InitModule(
     initializer.registerRpc("get_game_config", linkedRpc_get_game_config);
     initializer.registerRpc("get_config_bootstrap", linkedRpc_get_config_bootstrap);
     initializer.registerRpc("publish_config_release", linkedRpc_publish_config_release);
-    initializer.registerRpc("operator_config_release", operatorConfigRelease);
+    initializer.registerRpc("operator_config_release", diagnosticRpc_operator_config_release);
 
     // Phase 4: Player RPCs
     initializer.registerRpc("save_player_profile", linkedRpc_save_player_profile);
@@ -805,6 +1450,8 @@ function InitModule(
     initializer.registerRpc("event_list", linkedRpc_event_list);
     initializer.registerRpc("event_claim", linkedRpc_event_claim);
     initializer.registerRpc("start_stage", linkedRpc_start_stage);
+    initializer.registerRpc("resume_match_session", linkedRpc_resume_match_session);
+    initializer.registerRpc("save_match_checkpoint", linkedRpc_save_match_checkpoint);
     initializer.registerRpc("upgrade_element", linkedRpc_upgrade_element);
     initializer.registerRpc("complete_feature_tour", linkedRpc_complete_feature_tour);
     initializer.registerRpc("award_stage_progression", linkedRpc_award_stage_progression);
@@ -829,16 +1476,29 @@ function InitModule(
     initializer.registerRpc("google_play_rtdn_confirm", linkedRpc_google_play_rtdn_confirm);
 
     // Phase 5: Leaderboards
-    createWeeklyLeaderboardTables(nk);
-    createServerWeeklyTables(nk);
-    createMultiAccountLinkFunctions(nk);
+    if (schemaBootstrap) createLeaderboardRewardTables(nk, logger);
+    if (schemaBootstrap) createEventCampaignTables(nk, logger);
+    if (schemaBootstrap) createWeeklyLeaderboardTables(nk);
+    if (schemaBootstrap) createServerWeeklyTables(nk);
+    if (schemaBootstrap) createMultiAccountLinkFunctions(nk);
     if(!ctx.env || ctx.env.MULTI_SERVER_ENABLED!=='true') {
         tickWeeklyLeaderboards(nk);
         createLeaderboards(nk, logger);
     }
+    initializer.registerRpc("admin_leaderboard_reward_list", diagnosticRpc_admin_leaderboard_reward_list);
+    initializer.registerRpc("admin_leaderboard_reward_get", diagnosticRpc_admin_leaderboard_reward_get);
+    initializer.registerRpc("admin_leaderboard_reward_save", diagnosticRpc_admin_leaderboard_reward_save);
+    initializer.registerRpc("admin_leaderboard_reward_delete", diagnosticRpc_admin_leaderboard_reward_delete);
+    initializer.registerRpc("admin_leaderboard_reward_clone", diagnosticRpc_admin_leaderboard_reward_clone);
+    initializer.registerRpc("admin_event_campaign_list", diagnosticRpc_admin_event_campaign_list);
+    initializer.registerRpc("admin_event_campaign_get", diagnosticRpc_admin_event_campaign_get);
+    initializer.registerRpc("admin_event_campaign_save", diagnosticRpc_admin_event_campaign_save);
+    initializer.registerRpc("admin_event_campaign_toggle", diagnosticRpc_admin_event_campaign_toggle);
+    initializer.registerRpc("admin_event_campaign_delete", diagnosticRpc_admin_event_campaign_delete);
+    initializer.registerRpc("admin_event_daily_ad_save", diagnosticRpc_admin_event_daily_ad_save);
     initializer.registerRpc("get_weekly_leaderboard_rewards", linkedRpc_get_weekly_leaderboard_rewards);
     initializer.registerRpc("claim_weekly_leaderboard_reward", linkedRpc_claim_weekly_leaderboard_reward);
-    initializer.registerRpc("weekly_leaderboard_tick", linkedRpc_weekly_leaderboard_tick);
+    initializer.registerRpc("weekly_leaderboard_tick", diagnosticRpc_weekly_leaderboard_tick);
     initializer.registerRpc("sync_player_leaderboards", linkedRpc_sync_player_leaderboards);
     initializer.registerRpc("get_leaderboard_records", linkedRpc_get_leaderboard_records);
     initializer.registerRpc("sync_all_leaderboards", linkedRpc_sync_all_leaderboards);

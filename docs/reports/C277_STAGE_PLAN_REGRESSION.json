@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "scope": "local existing C269 prepared fixture; no production or full campaign cutover acceptance",
+  "commands": [
+    {
+      "command": "node tests/test_stage_allocation.cjs",
+      "exit_code": 0,
+      "checks": 2122
+    },
+    {
+      "command": "node tests/test_stage_start_plan.cjs",
+      "exit_code": 0
+    }
+  ],
+  "artifact_sha256": {
+    "tests/test_stage_start_plan.cjs": "9463cf48ea101fa62d5a322592cbebee762866bd4721979a1a7e32361497ab82",
+    "tests/test_stage_allocation.cjs": "6169d03ef2e9b636ac271e371d2dbf4a76f2987736800f0e0e62139a24b56f41",
+    "nakama/data/modules/build/resource_rpc.js": "ee373bfc6c423998a3ac00dbb879cd09ae57873cd521e1e49f07dda0ba33e494",
+    "nakama/data/modules/build/progression_rpc.js": "fc98d2a4ba45fcb3bd9629a042062471ba34c68245a25dd34c4363783d30f055",
+    "nakama/data/modules/build/enemy_catalog_rpc.js": "7e60e56ce13f9843d66ce5ceb6c3010abbf114aee6da58e32edb70c5078aedc9",
+    "data/progression.json": "3cf92f1d2896ef1d69080f485b46b3a282bbc9c1cbbd983259832c7622cbd8c5",
+    "../tmp/c269/plan.json": "71489cbbe2a40409e9eb5684e9c758196e94fd3acc51ec0277e070e268394019",
+    "../tmp/c269/catalog.json": "dbb4dce47c129c76e5f131d3b424f086e80992351832de5987968fffa22689f1"
+  },
+  "not_covered": [
+    "independent reproduction without existing tmp/c269 fixtures",
+    "full C277 handler cutover and production rollout"
+  ],
+  "last_verified_contract_version": "1.57.0"
+}

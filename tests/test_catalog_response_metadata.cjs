@@ -4,7 +4,7 @@ const start=source.indexOf('function invokeWithVersionGate('),end=source.indexOf
 assert(start>=0&&end>start);
 let reads=0,parses=0,release=21,raw='';
 const feature={unlocked:{mailbox:123},completed_tours:[]};
-const c=vm.createContext({JSON:{parse(...args){parses++;return JSON.parse(...args);},stringify:JSON.stringify},getActiveRemoteConfig:()=>({version:release}),getRemoteConfigValue:()=> '0.0.0',compareVersions:()=>0,sweepResourceRuntime:n=>n,featureRuntime(){},getGameConfig:()=>raw});
+const c=vm.createContext({JSON:{parse(...args){parses++;return JSON.parse(...args);},stringify:JSON.stringify},getActiveRemoteConfig:()=>({version:release}),getRemoteConfigValue:()=> '0.0.0',compareVersions:()=>0,requireCurrentAppVersion:()=>null,sweepResourceRuntime:n=>n,featureRuntime(){},getGameConfig:()=>raw});
 vm.runInContext(source.slice(start,end),c);
 const nk={storageRead(){reads++;return [{value:{feature_unlocks:feature}}];}};
 const call=(request={table:'all'},handler=c.getGameConfig)=>c.invokeWithVersionGate({userId:'fixture'},{},nk,JSON.stringify(request),handler);

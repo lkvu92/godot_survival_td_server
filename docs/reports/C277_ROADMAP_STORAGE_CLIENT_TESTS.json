@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "scope": "Godot reader with fixture produced by final native run; no actor restore or public campaign cutover",
+  "checks": 129,
+  "exit_code": 0,
+  "workspace_artifact_sha256": {
+    "client/src/services/MatchSessionClient.gd": "5ca32b8deeafbbd945dbbc29a145b7db5c875eed3c14bf756685bd8578b42cfc",
+    "client/tests/test_match_session_client.gd": "0f7b9584ad4a9b41b96c90fa166c6acd266cf8e9b841d1c6fe10be48a958b6f9",
+    "server/docs/reports/C277_RESUME_CLIENT_FIXTURE.json": "184fa28bf3286228f6dfec9b2a5877531286642f31dbcda14c10d25648d35202",
+    "server/tmp/c277_v180_reader_final.log": "07782d13d2ed548d9ec7db1ce4cc620abf39767c8514656b1a8ec587c8874f93"
+  }
+}

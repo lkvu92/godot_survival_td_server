@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "synthetic_probe": true,
+  "player_assets_mutated": false,
+  "archive_verified": true,
+  "redis_pending": 0,
+  "object_store_restart_readback": "PASS",
+  "replay_dedup": "PASS",
+  "cleanup_grace_seconds": 604800,
+  "archive_sha256": "b81be6b93e6b6ee6fa932d33dd3fb095a5b529b93cb9ee21e09d3cf51cd9fefd",
+  "cleanup_deletion_of_current_probe": false
+}

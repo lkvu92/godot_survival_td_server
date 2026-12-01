@@ -330,6 +330,1088 @@ function validateSupportText(value) {
   return true;
 }
 
+const LBR_GLOBAL_SERVER_ID = "__global__";
+const LBR_BOARD_DEFINITIONS = [
+  {
+    board_id: "cultivation_realm",
+    display_name: "Tu Vi (C\u1EA3nh Gi\u1EDBi)",
+    description: "X\u1EBFp h\u1EA1ng theo c\u1EA5p \u0111\u1ED9 v\xE0 t\u1EA7ng c\u1EA3nh gi\u1EDBi tu vi c\u1EE7a \u0111\u1EA1o h\u1EEFu.",
+    nakama_board_id: "cultivation_realm",
+    weekly_scoring_active: true
+  },
+  {
+    board_id: "campaign_stage",
+    display_name: "L\u1ECBch Duy\u1EC7t (V\u01B0\u1EE3t \u1EA2i)",
+    description: "X\u1EBFp h\u1EA1ng theo s\u1ED1 \u1EA3i chi\u1EBFn d\u1ECBch cao nh\u1EA5t \u0111\u1EA1o h\u1EEFu \u0111\xE3 th\xF4ng quan.",
+    nakama_board_id: "campaign_stage",
+    weekly_scoring_active: true
+  },
+  {
+    board_id: "combat_power",
+    display_name: "Chi\u1EBFn L\u1EF1c (L\u1EF1c Chi\u1EBFn)",
+    description: "X\u1EBFp h\u1EA1ng theo t\u1ED5ng l\u1EF1c chi\u1EBFn hi\u1EC7n t\u1EA1i c\u1EE7a t\u01B0\u1EDBng xu\u1EA5t chi\u1EBFn.",
+    nakama_board_id: "combat_power_v2",
+    weekly_scoring_active: true
+  },
+  {
+    board_id: "best_wave",
+    display_name: "\u0110\u1EE3t Qu\xE1i Cao Nh\u1EA5t",
+    description: "B\u1EA3ng th\xE0nh t\xEDch \u0111\u1EE3t qu\xE1i cao nh\u1EA5t v\u01B0\u1EE3t qua trong tr\u1EADn.",
+    nakama_board_id: "best_wave",
+    weekly_scoring_active: false
+  },
+  {
+    board_id: "most_kills",
+    display_name: "Tr\u1EA3m Y\xEAu Nhi\u1EC1u Nh\u1EA5t",
+    description: "B\u1EA3ng th\xE0nh t\xEDch t\u1ED5ng s\u1ED1 y\xEAu ma \u0111\xE3 \u0111\xE1nh b\u1EA1i.",
+    nakama_board_id: "most_kills",
+    weekly_scoring_active: false
+  },
+  {
+    board_id: "total_wins",
+    display_name: "T\u1ED5ng Th\u1EAFng Tr\u1EADn",
+    description: "B\u1EA3ng th\xE0nh t\xEDch t\u1ED5ng s\u1ED1 tr\u1EADn th\u1EAFng t\xEDch l\u0169y.",
+    nakama_board_id: "total_wins",
+    weekly_scoring_active: false
+  }
+];
+const LBR_BOARD_IDS = LBR_BOARD_DEFINITIONS.map((b) => b.board_id);
+const LBR_DEFAULT_SEED_ROWS = [
+  {
+    id: "00000000-0000-4000-8000-000000000101",
+    board_id: "cultivation_realm",
+    name: "M\u1EB7c \u0111\u1ECBnh Top 500 \u2014 Tu Vi",
+    description: "B\u1EA3ng th\u01B0\u1EDFng m\u1EB7c \u0111\u1ECBnh 13 m\u1ED1c (Top 1\u2013500) cho b\u1EA3ng C\u1EA3nh Gi\u1EDBi Tu Vi."
+  },
+  {
+    id: "00000000-0000-4000-8000-000000000102",
+    board_id: "campaign_stage",
+    name: "M\u1EB7c \u0111\u1ECBnh Top 500 \u2014 L\u1ECBch Duy\u1EC7t",
+    description: "B\u1EA3ng th\u01B0\u1EDFng m\u1EB7c \u0111\u1ECBnh 13 m\u1ED1c (Top 1\u2013500) cho b\u1EA3ng V\u01B0\u1EE3t \u1EA2i Chi\u1EBFn D\u1ECBch."
+  },
+  {
+    id: "00000000-0000-4000-8000-000000000103",
+    board_id: "combat_power",
+    name: "M\u1EB7c \u0111\u1ECBnh Top 500 \u2014 Chi\u1EBFn L\u1EF1c",
+    description: "B\u1EA3ng th\u01B0\u1EDFng m\u1EB7c \u0111\u1ECBnh 13 m\u1ED1c (Top 1\u2013500) cho b\u1EA3ng Chi\u1EBFn L\u1EF1c."
+  }
+];
+function lbrBuildDefaultTiers() {
+  const ranges = [
+    [1, 1],
+    [2, 2],
+    [3, 3],
+    [4, 4],
+    [5, 5],
+    [6, 6],
+    [7, 7],
+    [8, 8],
+    [9, 9],
+    [10, 10],
+    [11, 50],
+    [51, 200],
+    [201, 500]
+  ];
+  const gems = [300, 250, 220, 200, 180, 160, 140, 120, 110, 100, 80, 50, 30];
+  const gold = [1e5, 9e4, 8e4, 75e3, 7e4, 65e3, 6e4, 55e3, 5e4, 45e3, 35e3, 25e3, 15e3];
+  const charms = [3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 0];
+  const fragments = [15, 12, 10, 9, 8, 7, 6, 5, 4, 3, 3, 2, 1];
+  const fragmentPool = [];
+  for (let i = 1; i <= 15; i++) fragmentPool.push("talisman_fragment_" + i);
+  const buildFor = (boardId) => {
+    return ranges.map((range, idx) => {
+      const rewards = [
+        { type: "resource", id: "gems", amount: gems[idx] },
+        { type: "resource", id: "gold", amount: gold[idx] }
+      ];
+      if (boardId === "cultivation_realm" && charms[idx] > 0) {
+        rewards.push({ type: "item", id: "element_enlightenment_charm", amount: charms[idx] });
+      } else if (boardId === "campaign_stage" && fragments[idx] > 0) {
+        rewards.push({ type: "random_item", pool: fragmentPool.slice(), amount: fragments[idx] });
+      } else if (boardId === "combat_power" && charms[idx] > 0) {
+        rewards.push({ type: "item", id: "talisman_enhance_charm", amount: charms[idx] });
+      }
+      return { from: range[0], to: range[1], rewards };
+    });
+  };
+  return {
+    cultivation_realm: buildFor("cultivation_realm"),
+    campaign_stage: buildFor("campaign_stage"),
+    combat_power: buildFor("combat_power")
+  };
+}
+const LBR_DEFAULT_TIERS_BY_BOARD = lbrBuildDefaultTiers();
+function lbrParseJsonb(val) {
+  if (typeof parseJsonb === "function") return parseJsonb(val);
+  if (val === null || val === void 0) return null;
+  if (typeof val === "string") {
+    try {
+      return JSON.parse(val);
+    } catch (_e) {
+      return val;
+    }
+  }
+  const isByteView = typeof ArrayBuffer !== "undefined" && ArrayBuffer.isView(val);
+  if (Array.isArray(val) || isByteView) {
+    const bytes = Array.isArray(val) ? val : Array.prototype.slice.call(val);
+    if (bytes.length > 0 && typeof bytes[0] === "number") {
+      try {
+        let s = "";
+        for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+        return JSON.parse(decodeURIComponent(escape(s)));
+      } catch (_e) {
+        return val;
+      }
+    }
+  }
+  return val;
+}
+function lbrIsConfigAdmin(ctx) {
+  if (typeof isConfigAdmin === "function") return isConfigAdmin(ctx);
+  const uid = String(ctx && ctx.userId || "").trim().toLowerCase();
+  if (!uid) return false;
+  const allowed = String(ctx && ctx.env && ctx.env.CONFIG_ADMIN_USER_ID || "").split(",").map((s) => s.trim().toLowerCase()).filter((s) => s.length > 0);
+  return allowed.indexOf(uid) >= 0;
+}
+function lbrRequireAdmin(ctx) {
+  if (!ctx || !ctx.userId) throw { message: "Authentication required", code: 16 };
+  if (!lbrIsConfigAdmin(ctx)) throw { message: "Forbidden", code: 7 };
+}
+function lbrError(code, message) {
+  return JSON.stringify({ success: false, code, message });
+}
+function lbrValidUuid(val) {
+  return typeof val === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val.trim());
+}
+function lbrValidBoardId(val) {
+  return typeof val === "string" && LBR_BOARD_IDS.indexOf(val) >= 0;
+}
+function lbrValidServerIdSyntax(val) {
+  return val === LBR_GLOBAL_SERVER_ID || typeof val === "string" && /^[a-z][a-z0-9_]{0,31}$/.test(val);
+}
+function lbrParseRevision(val) {
+  if (typeof val === "number" && Number.isSafeInteger(val) && val >= 1) return String(val);
+  if (typeof val === "string" && /^[1-9][0-9]{0,17}$/.test(val.trim())) return val.trim();
+  return null;
+}
+function lbrParseIsoDate(val) {
+  if (typeof val !== "string") return null;
+  const trimmed = val.trim();
+  if (!trimmed || !/([zZ]|[+-]\d{2}:?\d{2})$/.test(trimmed)) return null;
+  const ms = Date.parse(trimmed);
+  if (!Number.isFinite(ms)) return null;
+  return new Date(ms).toISOString();
+}
+function lbrAssertServerExists(nk, serverId) {
+  if (serverId === LBR_GLOBAL_SERVER_ID) return null;
+  if (!lbrValidServerIdSyntax(serverId)) return "M\xE3 m\xE1y ch\u1EE7 kh\xF4ng h\u1EE3p l\u1EC7.";
+  try {
+    const reg = nk.sqlQuery("SELECT to_regclass('game_servers')::TEXT AS reg", []);
+    if (!reg.length || !reg[0].reg) return null;
+    const rows = nk.sqlQuery(
+      "SELECT server_id, status FROM game_servers WHERE server_id = $1",
+      [serverId]
+    );
+    if (!rows.length || rows[0].status === "deleted" || rows[0].status === "failed") {
+      return "M\xE1y ch\u1EE7 '" + serverId + "' kh\xF4ng t\u1ED3n t\u1EA1i ho\u1EB7c \u0111\xE3 b\u1ECB x\xF3a.";
+    }
+  } catch (_e) {
+    return null;
+  }
+  return null;
+}
+function lbrNormalizeAndValidateTiers(rawTiers) {
+  if (!Array.isArray(rawTiers) || rawTiers.length < 1 || rawTiers.length > 50) {
+    return { error: "Danh s\xE1ch m\u1ED1c h\u1EA1ng ph\u1EA3i c\xF3 t\u1EEB 1 \u0111\u1EBFn 50 m\u1ED1c." };
+  }
+  const normalized = [];
+  for (let i = 0; i < rawTiers.length; i++) {
+    const t = rawTiers[i];
+    if (!t || typeof t !== "object" || Array.isArray(t)) {
+      return { error: "M\u1ED1c h\u1EA1ng th\u1EE9 " + (i + 1) + " kh\xF4ng h\u1EE3p l\u1EC7." };
+    }
+    const from = Number(t.from);
+    const to = Number(t.to);
+    if (!Number.isSafeInteger(from) || !Number.isSafeInteger(to) || from < 1 || to < from || to > 1e5) {
+      return { error: "M\u1ED1c h\u1EA1ng th\u1EE9 " + (i + 1) + " ph\u1EA3i th\u1ECFa 1 <= from <= to <= 100000." };
+    }
+    if (!Array.isArray(t.rewards) || t.rewards.length < 1 || t.rewards.length > 12) {
+      return { error: "M\u1ED1c h\u1EA1ng [" + from + "-" + to + "] ph\u1EA3i c\xF3 t\u1EEB 1 \u0111\u1EBFn 12 ph\u1EA7n th\u01B0\u1EDFng." };
+    }
+    const rewards = [];
+    for (let j = 0; j < t.rewards.length; j++) {
+      const r = t.rewards[j];
+      if (!r || typeof r !== "object" || Array.isArray(r)) {
+        return { error: "Ph\u1EA7n th\u01B0\u1EDFng #" + (j + 1) + " \u1EDF m\u1ED1c [" + from + "-" + to + "] kh\xF4ng h\u1EE3p l\u1EC7." };
+      }
+      const amount = Number(r.amount);
+      if (r.type === "resource") {
+        const resId = String(r.id || "");
+        if (resId !== "gems" && resId !== "gold") {
+          return { error: "T\xE0i nguy\xEAn \u1EDF m\u1ED1c [" + from + "-" + to + "] ch\u1EC9 h\u1ED7 tr\u1EE3 'gems' ho\u1EB7c 'gold'." };
+        }
+        if (!Number.isSafeInteger(amount) || amount < 1 || amount > 1e7) {
+          return { error: "S\u1ED1 l\u01B0\u1EE3ng t\xE0i nguy\xEAn \u1EDF m\u1ED1c [" + from + "-" + to + "] ph\u1EA3i t\u1EEB 1 \u0111\u1EBFn 10,000,000." };
+        }
+        rewards.push({ type: "resource", id: resId, amount });
+      } else if (r.type === "item") {
+        const itemId = typeof r.id === "string" ? r.id.trim() : "";
+        if (!/^[a-z0-9_]{1,100}$/.test(itemId)) {
+          return { error: "M\xE3 v\u1EADt ph\u1EA9m kh\xF4ng h\u1EE3p l\u1EC7 \u1EDF m\u1ED1c [" + from + "-" + to + "]." };
+        }
+        if (!Number.isSafeInteger(amount) || amount < 1 || amount > 1e3) {
+          return { error: "S\u1ED1 l\u01B0\u1EE3ng v\u1EADt ph\u1EA9m \u1EDF m\u1ED1c [" + from + "-" + to + "] ph\u1EA3i t\u1EEB 1 \u0111\u1EBFn 1,000." };
+        }
+        rewards.push({ type: "item", id: itemId, amount });
+      } else if (r.type === "random_item") {
+        if (!Array.isArray(r.pool) || r.pool.length < 1 || r.pool.length > 128) {
+          return { error: "B\u1EC3 ng\u1EABu nhi\xEAn \u1EDF m\u1ED1c [" + from + "-" + to + "] ph\u1EA3i c\xF3 t\u1EEB 1 \u0111\u1EBFn 128 v\u1EADt ph\u1EA9m." };
+        }
+        const seen = {};
+        const pool = [];
+        for (let k = 0; k < r.pool.length; k++) {
+          const pid = typeof r.pool[k] === "string" ? r.pool[k].trim() : "";
+          if (!/^[a-z0-9_]{1,100}$/.test(pid)) {
+            return { error: "M\xE3 v\u1EADt ph\u1EA9m trong b\u1EC3 ng\u1EABu nhi\xEAn \u1EDF m\u1ED1c [" + from + "-" + to + "] kh\xF4ng h\u1EE3p l\u1EC7." };
+          }
+          if (seen[pid]) {
+            return { error: "B\u1EC3 ng\u1EABu nhi\xEAn \u1EDF m\u1ED1c [" + from + "-" + to + "] b\u1ECB tr\xF9ng m\xE3 v\u1EADt ph\u1EA9m '" + pid + "'." };
+          }
+          seen[pid] = true;
+          pool.push(pid);
+        }
+        if (!Number.isSafeInteger(amount) || amount < 1 || amount > 1e3) {
+          return { error: "S\u1ED1 l\u01B0\u1EE3ng random_item \u1EDF m\u1ED1c [" + from + "-" + to + "] ph\u1EA3i t\u1EEB 1 \u0111\u1EBFn 1,000." };
+        }
+        rewards.push({ type: "random_item", pool, amount });
+      } else {
+        return { error: "Lo\u1EA1i ph\u1EA7n th\u01B0\u1EDFng '" + String(r.type || "") + "' kh\xF4ng \u0111\u01B0\u1EE3c h\u1ED7 tr\u1EE3." };
+      }
+    }
+    normalized.push({ from, to, rewards });
+  }
+  normalized.sort((a, b) => a.from - b.from || a.to - b.to);
+  for (let i = 1; i < normalized.length; i++) {
+    if (normalized[i].from <= normalized[i - 1].to) {
+      return {
+        error: "Kho\u1EA3ng h\u1EA1ng b\u1ECB ch\u1ED3ng l\u1EA5n gi\u1EEFa [" + normalized[i - 1].from + "-" + normalized[i - 1].to + "] v\xE0 [" + normalized[i].from + "-" + normalized[i].to + "]."
+      };
+    }
+  }
+  return { tiers: normalized };
+}
+function lbrFindMissingItems(nk, tiers) {
+  const unique = {};
+  const ids = [];
+  for (let i = 0; i < tiers.length; i++) {
+    const rewards = tiers[i].rewards || [];
+    for (let j = 0; j < rewards.length; j++) {
+      const reward = rewards[j];
+      if (reward.type === "item") {
+        if (!unique[reward.id]) {
+          unique[reward.id] = true;
+          ids.push(reward.id);
+        }
+      } else if (reward.type === "random_item" && Array.isArray(reward.pool)) {
+        for (let k = 0; k < reward.pool.length; k++) {
+          const pid = reward.pool[k];
+          if (!unique[pid]) {
+            unique[pid] = true;
+            ids.push(pid);
+          }
+        }
+      }
+    }
+  }
+  if (!ids.length) return [];
+  const foundRows = nk.sqlQuery(
+    "SELECT id FROM game_items WHERE id IN (SELECT jsonb_array_elements_text($1::JSONB))",
+    [JSON.stringify(ids)]
+  );
+  const foundMap = {};
+  for (let i = 0; i < foundRows.length; i++) foundMap[String(foundRows[i].id)] = true;
+  return ids.filter((id) => !foundMap[id]);
+}
+function lbrEnsureTables(nk) {
+  const statements = [
+    `CREATE TABLE IF NOT EXISTS leaderboard_reward_lists (
+            id              UUID PRIMARY KEY,
+            server_id       TEXT NOT NULL DEFAULT '__global__',
+            board_id        TEXT NOT NULL CHECK (board_id IN (
+                'cultivation_realm', 'campaign_stage', 'combat_power',
+                'best_wave', 'most_kills', 'total_wins'
+            )),
+            name            TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 120),
+            description     TEXT NOT NULL DEFAULT '',
+            active_date     TIMESTAMPTZ NOT NULL,
+            enabled         BOOLEAN NOT NULL DEFAULT TRUE,
+            claim_days      INT NOT NULL DEFAULT 30 CHECK (claim_days BETWEEN 1 AND 90),
+            tiers           JSONB NOT NULL DEFAULT '[]'::jsonb,
+            revision        BIGINT NOT NULL DEFAULT 1 CHECK (revision >= 1),
+            created_by      TEXT NOT NULL DEFAULT 'system',
+            updated_by      TEXT NOT NULL DEFAULT 'system',
+            created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )`,
+    `CREATE INDEX IF NOT EXISTS leaderboard_reward_lists_resolve_idx
+            ON leaderboard_reward_lists (server_id, board_id, enabled, active_date DESC, updated_at DESC, id DESC)`,
+    `CREATE TABLE IF NOT EXISTS leaderboard_reward_audit (
+            id              BIGSERIAL PRIMARY KEY,
+            list_id         UUID,
+            server_id       TEXT NOT NULL,
+            board_id        TEXT NOT NULL,
+            actor           TEXT NOT NULL,
+            action          TEXT NOT NULL,
+            details         JSONB NOT NULL DEFAULT '{}'::jsonb,
+            created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )`,
+    `CREATE INDEX IF NOT EXISTS leaderboard_reward_audit_lookup_idx
+            ON leaderboard_reward_audit (server_id, board_id, created_at DESC)`
+  ];
+  for (let i = 0; i < statements.length; i++) {
+    nk.sqlExec(statements[i], []);
+  }
+}
+function migrateLegacyLeaderboardRewards(nk, logger) {
+  const done = nk.sqlQuery(
+    "SELECT 1 FROM leaderboard_reward_audit WHERE action = 'legacy_migration' LIMIT 1",
+    []
+  );
+  if (done.length > 0) return;
+  const existingCount = nk.sqlQuery("SELECT COUNT(*)::INT AS c FROM leaderboard_reward_lists", []);
+  if (existingCount.length > 0 && Number(existingCount[0].c || 0) > 0) {
+    try {
+      nk.sqlExec("DELETE FROM remote_config_settings WHERE module = 'system' AND key = 'leaderboard_rewards'", []);
+    } catch (_e) {
+    }
+    nk.sqlExec(
+      `INSERT INTO leaderboard_reward_audit (list_id, server_id, board_id, actor, action, details)
+             VALUES (NULL, $1, '__all__', 'system', 'legacy_migration', $2::jsonb)`,
+      [LBR_GLOBAL_SERVER_ID, JSON.stringify({ skipped: true, reason: "table_already_populated" })]
+    );
+    return;
+  }
+  let legacyCfg = null;
+  try {
+    const relRows = nk.sqlQuery(
+      "SELECT snapshot->'system'->'leaderboard_rewards' AS cfg FROM remote_config_releases ORDER BY config_version DESC LIMIT 1",
+      []
+    );
+    if (relRows.length > 0 && relRows[0].cfg !== null && relRows[0].cfg !== void 0) {
+      legacyCfg = lbrParseJsonb(relRows[0].cfg);
+    }
+  } catch (_e) {
+  }
+  if (!legacyCfg) {
+    try {
+      const setRows = nk.sqlQuery(
+        "SELECT value FROM remote_config_settings WHERE module = 'system' AND key = 'leaderboard_rewards' LIMIT 1",
+        []
+      );
+      if (setRows.length > 0 && setRows[0].value) {
+        legacyCfg = JSON.parse(String(setRows[0].value));
+      }
+    } catch (_e) {
+    }
+  }
+  if (!legacyCfg || typeof legacyCfg !== "object" || !legacyCfg.boards || typeof legacyCfg.boards !== "object") {
+    return;
+  }
+  const globalEnabled = legacyCfg.enabled !== false;
+  const rawClaimDays = Number(legacyCfg.claim_days || 30);
+  const claimDays = Number.isSafeInteger(rawClaimDays) && rawClaimDays >= 1 && rawClaimDays <= 90 ? rawClaimDays : 30;
+  const migratedBoards = [];
+  for (let i = 0; i < LBR_BOARD_DEFINITIONS.length; i++) {
+    const def = LBR_BOARD_DEFINITIONS[i];
+    const boardCfg = legacyCfg.boards[def.board_id];
+    if (!boardCfg || !Array.isArray(boardCfg.tiers) || !boardCfg.tiers.length) continue;
+    const checked = lbrNormalizeAndValidateTiers(boardCfg.tiers);
+    if (!checked.tiers) continue;
+    const listId = nk.uuidv4();
+    const isEnabled = globalEnabled && Boolean(boardCfg.enabled !== false);
+    const listName = "M\u1EB7c \u0111\u1ECBnh (di chuy\u1EC3n t\u1EEB System Config) \u2014 " + def.display_name;
+    nk.sqlExec(
+      `INSERT INTO leaderboard_reward_lists
+                (id, server_id, board_id, name, description, active_date, enabled, claim_days, tiers, revision, created_by, updated_by)
+             VALUES ($1::UUID, $2, $3, $4, $5, '2025-01-01T00:00:00Z'::TIMESTAMPTZ, $6, $7, $8::JSONB, 1, 'migration', 'migration')`,
+      [
+        listId,
+        LBR_GLOBAL_SERVER_ID,
+        def.board_id,
+        listName.slice(0, 120),
+        "D\u1EEF li\u1EC7u di chuy\u1EC3n t\u1EF1 \u0111\u1ED9ng t\u1EEB system.leaderboard_rewards.",
+        isEnabled,
+        claimDays,
+        JSON.stringify(checked.tiers)
+      ]
+    );
+    migratedBoards.push(def.board_id);
+  }
+  try {
+    nk.sqlExec("DELETE FROM remote_config_settings WHERE module = 'system' AND key = 'leaderboard_rewards'", []);
+  } catch (_e) {
+  }
+  nk.sqlExec(
+    `INSERT INTO leaderboard_reward_audit (list_id, server_id, board_id, actor, action, details)
+         VALUES (NULL, $1, '__all__', 'system', 'legacy_migration', $2::jsonb)`,
+    [LBR_GLOBAL_SERVER_ID, JSON.stringify({ migrated_boards: migratedBoards })]
+  );
+  if (logger && logger.info) {
+    logger.info("Migrated legacy system.leaderboard_rewards to leaderboard_reward_lists: " + migratedBoards.join(", "));
+  }
+}
+function createLeaderboardRewardTables(nk, logger) {
+  lbrEnsureTables(nk);
+  migrateLegacyLeaderboardRewards(nk, logger);
+}
+function seedDefaultLeaderboardRewards(nk) {
+  lbrEnsureTables(nk);
+  for (let i = 0; i < LBR_DEFAULT_SEED_ROWS.length; i++) {
+    const meta = LBR_DEFAULT_SEED_ROWS[i];
+    const tiers = LBR_DEFAULT_TIERS_BY_BOARD[meta.board_id] || [];
+    nk.sqlExec(
+      `INSERT INTO leaderboard_reward_lists
+                (id, server_id, board_id, name, description, active_date, enabled, claim_days, tiers, revision, created_by, updated_by)
+             SELECT $1::UUID, '__global__', $2, $3, $4, '2025-01-01T00:00:00Z'::TIMESTAMPTZ, TRUE, 30, $5::JSONB, 1, 'system', 'system'
+             WHERE NOT EXISTS (SELECT 1 FROM leaderboard_reward_lists WHERE server_id = '__global__' AND board_id = $2)
+               AND NOT EXISTS (SELECT 1 FROM leaderboard_reward_audit WHERE action IN ('seed_defaults', 'legacy_migration'))`,
+      [meta.id, meta.board_id, meta.name, meta.description, JSON.stringify(tiers)]
+    );
+  }
+  nk.sqlExec(
+    `INSERT INTO leaderboard_reward_audit (list_id, server_id, board_id, actor, action, details)
+         SELECT NULL, '__global__', '__all__', 'system', 'seed_defaults', '{"seeded":true}'::jsonb
+         WHERE NOT EXISTS (SELECT 1 FROM leaderboard_reward_audit WHERE action = 'seed_defaults')`,
+    []
+  );
+}
+function resolveLeaderboardRewardsConfig(nk, serverId) {
+  const targetServer = serverId && String(serverId).trim() ? String(serverId).trim() : LBR_GLOBAL_SERVER_ID;
+  const rows = nk.sqlQuery(
+    `WITH ranked AS (
+            SELECT
+                id::TEXT AS list_id,
+                server_id,
+                board_id,
+                name,
+                EXTRACT(EPOCH FROM active_date) * 1000 AS active_date_ms,
+                claim_days,
+                tiers,
+                revision,
+                ROW_NUMBER() OVER (
+                    PARTITION BY board_id
+                    ORDER BY
+                        CASE WHEN server_id = $1 THEN 0 ELSE 1 END ASC,
+                        active_date DESC,
+                        updated_at DESC,
+                        id DESC
+                ) AS rn
+            FROM leaderboard_reward_lists
+            WHERE enabled = TRUE
+              AND active_date < clock_timestamp()
+              AND server_id IN ($1, '__global__')
+        )
+        SELECT list_id, server_id, board_id, name, active_date_ms, claim_days, tiers, revision
+        FROM ranked
+        WHERE rn = 1`,
+    [targetServer]
+  );
+  if (!rows || !rows.length) return { config: null, version: 0 };
+  const boards = {};
+  let maxVersion = 0;
+  let defaultClaimDays = 30;
+  let firstClaimCaptured = false;
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    const boardId = String(row.board_id);
+    const tiers = lbrParseJsonb(row.tiers);
+    if (!Array.isArray(tiers) || !tiers.length) continue;
+    const claimDays = Number(row.claim_days || 30);
+    const rev = Number(row.revision || 1);
+    if (!firstClaimCaptured) {
+      defaultClaimDays = claimDays;
+      firstClaimCaptured = true;
+    }
+    if (rev > maxVersion) maxVersion = rev;
+    boards[boardId] = {
+      enabled: true,
+      claim_days: claimDays,
+      tiers,
+      source_list_id: String(row.list_id),
+      source_list_name: String(row.name),
+      source_server_id: String(row.server_id),
+      source_active_date_ms: Math.floor(Number(row.active_date_ms || 0)),
+      source_revision: String(row.revision || "1")
+    };
+  }
+  if (!Object.keys(boards).length) return { config: null, version: 0 };
+  return {
+    config: {
+      schema_version: 2,
+      enabled: true,
+      claim_days: defaultClaimDays,
+      boards
+    },
+    version: maxVersion > 0 ? maxVersion : 1
+  };
+}
+function lbrMaxRank(tiers) {
+  let maxRank = 0;
+  for (let i = 0; i < tiers.length; i++) {
+    const to = Number(tiers[i] && tiers[i].to || 0);
+    if (to > maxRank) maxRank = to;
+  }
+  return maxRank;
+}
+function lbrComputeStatus(row, activeListIdForScope) {
+  if (!row.enabled) return "disabled";
+  if (row.is_scheduled) return "scheduled";
+  if (activeListIdForScope && String(row.id) === activeListIdForScope) return "active";
+  return "superseded";
+}
+function lbrFormatDetail(row, activeListIdForScope) {
+  const tiers = lbrParseJsonb(row.tiers);
+  const safeTiers = Array.isArray(tiers) ? tiers : [];
+  const status = lbrComputeStatus(row, activeListIdForScope);
+  return {
+    id: String(row.id),
+    server_id: String(row.server_id),
+    board_id: String(row.board_id),
+    name: String(row.name),
+    description: String(row.description || ""),
+    active_date: String(row.active_date),
+    enabled: Boolean(row.enabled),
+    claim_days: Number(row.claim_days),
+    tiers: safeTiers,
+    tier_count: safeTiers.length,
+    max_rank: lbrMaxRank(safeTiers),
+    status,
+    is_effective: status === "active",
+    revision: String(row.revision),
+    created_by: String(row.created_by || ""),
+    updated_by: String(row.updated_by || ""),
+    created_at: String(row.created_at),
+    updated_at: String(row.updated_at)
+  };
+}
+function lbrFetchListRowWithStatus(nk, id) {
+  const rows = nk.sqlQuery(
+    `SELECT
+            id::TEXT AS id,
+            server_id,
+            board_id,
+            name,
+            description,
+            to_char(active_date AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS active_date,
+            enabled,
+            claim_days,
+            tiers,
+            revision::TEXT AS revision,
+            created_by,
+            updated_by,
+            to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS created_at,
+            to_char(updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS updated_at,
+            (active_date >= clock_timestamp()) AS is_scheduled,
+            (FLOOR(EXTRACT(EPOCH FROM clock_timestamp()) * 1000))::BIGINT::TEXT AS server_time_ms
+         FROM leaderboard_reward_lists
+         WHERE id = $1::UUID`,
+    [id]
+  );
+  if (!rows.length) return null;
+  const row = rows[0];
+  const activeRows = nk.sqlQuery(
+    `SELECT id::TEXT AS active_id
+         FROM leaderboard_reward_lists
+         WHERE server_id = $1 AND board_id = $2 AND enabled = TRUE AND active_date < clock_timestamp()
+         ORDER BY active_date DESC, updated_at DESC, id DESC
+         LIMIT 1`,
+    [row.server_id, row.board_id]
+  );
+  const activeId = activeRows.length ? String(activeRows[0].active_id) : null;
+  return {
+    detail: lbrFormatDetail(row, activeId),
+    server_time_ms: String(row.server_time_ms || Date.now())
+  };
+}
+function lbrListAvailableServers(nk) {
+  const servers = [
+    {
+      server_id: LBR_GLOBAL_SERVER_ID,
+      display_name: "M\u1EB7c \u0111\u1ECBnh to\xE0n c\u1EE5m",
+      status: "open",
+      generation: 1,
+      is_global: true
+    }
+  ];
+  try {
+    const reg = nk.sqlQuery("SELECT to_regclass('game_servers')::TEXT AS reg", []);
+    if (!reg.length || !reg[0].reg) return servers;
+    const rows = nk.sqlQuery(
+      `SELECT server_id, display_name, status, generation
+             FROM game_servers
+             WHERE status NOT IN ('deleted', 'failed')
+             ORDER BY created_at DESC, server_id ASC`,
+      []
+    );
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      servers.push({
+        server_id: String(r.server_id),
+        display_name: String(r.display_name || r.server_id),
+        status: String(r.status || "open"),
+        generation: Number(r.generation || 1),
+        is_global: false
+      });
+    }
+  } catch (_e) {
+  }
+  return servers;
+}
+function rpcAdminLeaderboardRewardList(ctx, _logger, nk, payload) {
+  lbrRequireAdmin(ctx);
+  let req = {};
+  try {
+    req = JSON.parse(payload || "{}");
+  } catch (_e) {
+    return lbrError(400, "JSON kh\xF4ng h\u1EE3p l\u1EC7.");
+  }
+  if (!req || typeof req !== "object" || Array.isArray(req)) return lbrError(400, "Payload ph\u1EA3i l\xE0 JSON object.");
+  const selectedServerId = req.server_id !== void 0 && req.server_id !== "" ? String(req.server_id) : LBR_GLOBAL_SERVER_ID;
+  const serverErr = lbrAssertServerExists(nk, selectedServerId);
+  if (serverErr) return lbrError(404, serverErr);
+  const filterBoardId = req.board_id !== void 0 && req.board_id !== "" ? String(req.board_id) : "";
+  if (filterBoardId && !lbrValidBoardId(filterBoardId)) {
+    return lbrError(400, "Board '" + filterBoardId + "' kh\xF4ng h\u1EE3p l\u1EC7.");
+  }
+  const servers = lbrListAvailableServers(nk);
+  const nowRows = nk.sqlQuery("SELECT (FLOOR(EXTRACT(EPOCH FROM clock_timestamp()) * 1000))::BIGINT::TEXT AS server_time_ms", []);
+  const serverTimeMs = nowRows.length ? String(nowRows[0].server_time_ms) : String(Date.now());
+  const rows = nk.sqlQuery(
+    `SELECT
+            id::TEXT AS id,
+            server_id,
+            board_id,
+            name,
+            description,
+            to_char(active_date AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS active_date,
+            enabled,
+            claim_days,
+            tiers,
+            revision::TEXT AS revision,
+            created_by,
+            updated_by,
+            to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS created_at,
+            to_char(updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS updated_at,
+            (enabled AND active_date < clock_timestamp()) AS is_eligible,
+            (active_date >= clock_timestamp()) AS is_scheduled
+         FROM leaderboard_reward_lists
+         WHERE server_id = $1
+         ORDER BY active_date DESC, updated_at DESC, id DESC`,
+    [selectedServerId]
+  );
+  const scopedActiveByBoard = {};
+  const listCountByBoard = {};
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    const bId = String(r.board_id);
+    listCountByBoard[bId] = (listCountByBoard[bId] || 0) + 1;
+    if (r.is_eligible && !scopedActiveByBoard[bId]) {
+      scopedActiveByBoard[bId] = String(r.id);
+    }
+  }
+  const effectiveRows = nk.sqlQuery(
+    `WITH ranked AS (
+            SELECT
+                id::TEXT AS id,
+                server_id,
+                board_id,
+                name,
+                to_char(active_date AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS active_date,
+                claim_days,
+                tiers,
+                ROW_NUMBER() OVER (
+                    PARTITION BY board_id
+                    ORDER BY
+                        CASE WHEN server_id = $1 THEN 0 ELSE 1 END ASC,
+                        active_date DESC,
+                        updated_at DESC,
+                        id DESC
+                ) AS rn
+            FROM leaderboard_reward_lists
+            WHERE enabled = TRUE
+              AND active_date < clock_timestamp()
+              AND server_id IN ($1, '__global__')
+        )
+        SELECT id, server_id, board_id, name, active_date, claim_days, tiers
+        FROM ranked
+        WHERE rn = 1`,
+    [selectedServerId]
+  );
+  const effectiveByBoard = {};
+  for (let i = 0; i < effectiveRows.length; i++) {
+    const er = effectiveRows[i];
+    effectiveByBoard[String(er.board_id)] = er;
+  }
+  const boards = LBR_BOARD_DEFINITIONS.map((def) => {
+    const eff = effectiveByBoard[def.board_id];
+    const effTiers = eff ? lbrParseJsonb(eff.tiers) : [];
+    const safeEffTiers = Array.isArray(effTiers) ? effTiers : [];
+    const activeServerId = eff ? String(eff.server_id) : null;
+    return {
+      board_id: def.board_id,
+      display_name: def.display_name,
+      description: def.description,
+      nakama_board_id: def.nakama_board_id,
+      weekly_scoring_active: def.weekly_scoring_active,
+      list_count: listCountByBoard[def.board_id] || 0,
+      active_list_id: eff ? String(eff.id) : null,
+      active_list_name: eff ? String(eff.name) : null,
+      active_server_id: activeServerId,
+      active_date: eff ? String(eff.active_date) : null,
+      active_claim_days: eff ? Number(eff.claim_days) : null,
+      active_tier_count: safeEffTiers.length,
+      active_max_rank: lbrMaxRank(safeEffTiers),
+      is_inheriting_global: selectedServerId !== LBR_GLOBAL_SERVER_ID && activeServerId === LBR_GLOBAL_SERVER_ID
+    };
+  });
+  const lists = [];
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    const bId = String(r.board_id);
+    if (filterBoardId && bId !== filterBoardId) continue;
+    const tiers = lbrParseJsonb(r.tiers);
+    const safeTiers = Array.isArray(tiers) ? tiers : [];
+    const status = lbrComputeStatus(r, scopedActiveByBoard[bId] || null);
+    lists.push({
+      id: String(r.id),
+      server_id: String(r.server_id),
+      board_id: bId,
+      name: String(r.name),
+      description: String(r.description || ""),
+      active_date: String(r.active_date),
+      enabled: Boolean(r.enabled),
+      claim_days: Number(r.claim_days),
+      tier_count: safeTiers.length,
+      max_rank: lbrMaxRank(safeTiers),
+      status,
+      is_effective: status === "active",
+      revision: String(r.revision),
+      created_by: String(r.created_by || ""),
+      updated_by: String(r.updated_by || ""),
+      created_at: String(r.created_at),
+      updated_at: String(r.updated_at)
+    });
+  }
+  return JSON.stringify({
+    success: true,
+    data: {
+      server_time_ms: serverTimeMs,
+      selected_server_id: selectedServerId,
+      servers,
+      boards,
+      lists
+    }
+  });
+}
+function rpcAdminLeaderboardRewardGet(ctx, _logger, nk, payload) {
+  lbrRequireAdmin(ctx);
+  let req = {};
+  try {
+    req = JSON.parse(payload || "{}");
+  } catch (_e) {
+    return lbrError(400, "JSON kh\xF4ng h\u1EE3p l\u1EC7.");
+  }
+  if (!req || typeof req !== "object" || !lbrValidUuid(req.id)) {
+    return lbrError(400, "M\xE3 danh s\xE1ch th\u01B0\u1EDFng (UUID) kh\xF4ng h\u1EE3p l\u1EC7.");
+  }
+  const found = lbrFetchListRowWithStatus(nk, String(req.id).trim());
+  if (!found) return lbrError(404, "Kh\xF4ng t\xECm th\u1EA5y danh s\xE1ch th\u01B0\u1EDFng.");
+  return JSON.stringify({
+    success: true,
+    data: {
+      server_time_ms: found.server_time_ms,
+      item: found.detail
+    }
+  });
+}
+function rpcAdminLeaderboardRewardSave(ctx, _logger, nk, payload) {
+  lbrRequireAdmin(ctx);
+  let req;
+  try {
+    req = JSON.parse(payload || "{}");
+  } catch (_e) {
+    return lbrError(400, "JSON kh\xF4ng h\u1EE3p l\u1EC7.");
+  }
+  if (!req || typeof req !== "object" || Array.isArray(req)) {
+    return lbrError(400, "Payload ph\u1EA3i l\xE0 JSON object.");
+  }
+  const isUpdate = req.id !== void 0 && req.id !== null && String(req.id).trim() !== "";
+  let listId = "";
+  let expectedRevision = null;
+  if (isUpdate) {
+    if (!lbrValidUuid(req.id)) return lbrError(400, "M\xE3 danh s\xE1ch th\u01B0\u1EDFng (UUID) kh\xF4ng h\u1EE3p l\u1EC7.");
+    listId = String(req.id).trim();
+    expectedRevision = lbrParseRevision(req.expected_revision);
+    if (!expectedRevision) return lbrError(400, "Thi\u1EBFu expected_revision h\u1EE3p l\u1EC7 khi c\u1EADp nh\u1EADt.");
+  }
+  const serverId = typeof req.server_id === "string" ? req.server_id.trim() : "";
+  const serverErr = lbrAssertServerExists(nk, serverId);
+  if (serverErr) return lbrError(422, serverErr);
+  const boardId = typeof req.board_id === "string" ? req.board_id.trim() : "";
+  if (!lbrValidBoardId(boardId)) return lbrError(422, "M\xE3 b\u1EA3ng x\u1EBFp h\u1EA1ng kh\xF4ng h\u1EE3p l\u1EC7.");
+  const name = typeof req.name === "string" ? req.name.trim() : "";
+  if (!name || name.length > 120) return lbrError(422, "T\xEAn danh s\xE1ch th\u01B0\u1EDFng ph\u1EA3i d\xE0i t\u1EEB 1 \u0111\u1EBFn 120 k\xFD t\u1EF1.");
+  const description = typeof req.description === "string" ? req.description.trim() : "";
+  if (description.length > 500) return lbrError(422, "M\xF4 t\u1EA3 kh\xF4ng \u0111\u01B0\u1EE3c v\u01B0\u1EE3t qu\xE1 500 k\xFD t\u1EF1.");
+  const activeDateIso = lbrParseIsoDate(req.active_date);
+  if (!activeDateIso) return lbrError(422, "Th\u1EDDi \u0111i\u1EC3m hi\u1EC7u l\u1EF1c (active_date) ph\u1EA3i l\xE0 chu\u1ED7i ISO 8601 c\xF3 m\xFAi gi\u1EDD.");
+  if (typeof req.enabled !== "boolean") return lbrError(422, "Tr\u1EA1ng th\xE1i enabled ph\u1EA3i l\xE0 boolean.");
+  const claimDays = Number(req.claim_days);
+  if (!Number.isSafeInteger(claimDays) || claimDays < 1 || claimDays > 90) {
+    return lbrError(422, "H\u1EA1n nh\u1EADn th\u01B0\u1EDFng (claim_days) ph\u1EA3i t\u1EEB 1 \u0111\u1EBFn 90 ng\xE0y.");
+  }
+  const tierCheck = lbrNormalizeAndValidateTiers(req.tiers);
+  if (!tierCheck.tiers) return lbrError(422, tierCheck.error || "M\u1ED1c h\u1EA1ng kh\xF4ng h\u1EE3p l\u1EC7.");
+  const missingItems = lbrFindMissingItems(nk, tierCheck.tiers);
+  if (missingItems.length > 0) {
+    return lbrError(422, "V\u1EADt ph\u1EA9m kh\xF4ng t\u1ED3n t\u1EA1i trong catalog: " + missingItems.join(", "));
+  }
+  const actor = String(ctx.userId || "admin");
+  if (!isUpdate) {
+    listId = nk.uuidv4();
+    nk.sqlExec(
+      `INSERT INTO leaderboard_reward_lists
+                (id, server_id, board_id, name, description, active_date, enabled, claim_days, tiers, revision, created_by, updated_by)
+             VALUES ($1::UUID, $2, $3, $4, $5, $6::TIMESTAMPTZ, $7, $8, $9::JSONB, 1, $10, $10)`,
+      [
+        listId,
+        serverId,
+        boardId,
+        name,
+        description,
+        activeDateIso,
+        req.enabled,
+        claimDays,
+        JSON.stringify(tierCheck.tiers),
+        actor
+      ]
+    );
+    nk.sqlExec(
+      `INSERT INTO leaderboard_reward_audit (list_id, server_id, board_id, actor, action, details)
+             VALUES ($1::UUID, $2, $3, $4, 'create', $5::JSONB)`,
+      [
+        listId,
+        serverId,
+        boardId,
+        actor,
+        JSON.stringify({ name, active_date: activeDateIso, enabled: req.enabled, claim_days: claimDays, tier_count: tierCheck.tiers.length })
+      ]
+    );
+  } else {
+    const beforeRows = nk.sqlQuery(
+      "SELECT server_id, board_id, revision::TEXT AS revision FROM leaderboard_reward_lists WHERE id = $1::UUID",
+      [listId]
+    );
+    if (!beforeRows.length) return lbrError(404, "Kh\xF4ng t\xECm th\u1EA5y danh s\xE1ch th\u01B0\u1EDFng \u0111\u1EC3 c\u1EADp nh\u1EADt.");
+    if (String(beforeRows[0].revision) !== expectedRevision) {
+      return lbrError(409, "Danh s\xE1ch th\u01B0\u1EDFng v\u1EEBa \u0111\u01B0\u1EE3c ng\u01B0\u1EDDi kh\xE1c c\u1EADp nh\u1EADt. Vui l\xF2ng t\u1EA3i l\u1EA1i tr\u01B0\u1EDBc khi l\u01B0u.");
+    }
+    const updated = nk.sqlQuery(
+      `UPDATE leaderboard_reward_lists
+             SET server_id = $3,
+                 board_id = $4,
+                 name = $5,
+                 description = $6,
+                 active_date = $7::TIMESTAMPTZ,
+                 enabled = $8,
+                 claim_days = $9,
+                 tiers = $10::JSONB,
+                 revision = revision + 1,
+                 updated_at = NOW(),
+                 updated_by = $11
+             WHERE id = $1::UUID AND revision = $2::BIGINT
+             RETURNING id::TEXT AS id, revision::TEXT AS revision`,
+      [
+        listId,
+        expectedRevision,
+        serverId,
+        boardId,
+        name,
+        description,
+        activeDateIso,
+        req.enabled,
+        claimDays,
+        JSON.stringify(tierCheck.tiers),
+        actor
+      ]
+    );
+    if (!updated.length) {
+      return lbrError(409, "Danh s\xE1ch th\u01B0\u1EDFng v\u1EEBa thay \u0111\u1ED5i. Vui l\xF2ng t\u1EA3i l\u1EA1i v\xE0 th\u1EED l\u1EA1i.");
+    }
+    nk.sqlExec(
+      `INSERT INTO leaderboard_reward_audit (list_id, server_id, board_id, actor, action, details)
+             VALUES ($1::UUID, $2, $3, $4, 'update', $5::JSONB)`,
+      [
+        listId,
+        serverId,
+        boardId,
+        actor,
+        JSON.stringify({
+          name,
+          active_date: activeDateIso,
+          enabled: req.enabled,
+          claim_days: claimDays,
+          tier_count: tierCheck.tiers.length,
+          new_revision: String(updated[0].revision)
+        })
+      ]
+    );
+  }
+  const saved = lbrFetchListRowWithStatus(nk, listId);
+  if (!saved) return lbrError(500, "Kh\xF4ng th\u1EC3 \u0111\u1ECDc l\u1EA1i danh s\xE1ch th\u01B0\u1EDFng sau khi l\u01B0u.");
+  return JSON.stringify({
+    success: true,
+    data: {
+      server_time_ms: saved.server_time_ms,
+      item: saved.detail
+    }
+  });
+}
+function rpcAdminLeaderboardRewardDelete(ctx, _logger, nk, payload) {
+  lbrRequireAdmin(ctx);
+  let req;
+  try {
+    req = JSON.parse(payload || "{}");
+  } catch (_e) {
+    return lbrError(400, "JSON kh\xF4ng h\u1EE3p l\u1EC7.");
+  }
+  if (!req || typeof req !== "object" || !lbrValidUuid(req.id)) {
+    return lbrError(400, "M\xE3 danh s\xE1ch th\u01B0\u1EDFng (UUID) kh\xF4ng h\u1EE3p l\u1EC7.");
+  }
+  const listId = String(req.id).trim();
+  const expectedRevision = lbrParseRevision(req.expected_revision);
+  if (!expectedRevision) return lbrError(400, "Thi\u1EBFu expected_revision h\u1EE3p l\u1EC7 khi x\xF3a.");
+  const reason = typeof req.reason === "string" ? req.reason.trim().slice(0, 300) : "";
+  const existing = nk.sqlQuery(
+    "SELECT id::TEXT AS id, server_id, board_id, name, revision::TEXT AS revision FROM leaderboard_reward_lists WHERE id = $1::UUID",
+    [listId]
+  );
+  if (!existing.length) return lbrError(404, "Kh\xF4ng t\xECm th\u1EA5y danh s\xE1ch th\u01B0\u1EDFng \u0111\u1EC3 x\xF3a.");
+  if (String(existing[0].revision) !== expectedRevision) {
+    return lbrError(409, "Danh s\xE1ch th\u01B0\u1EDFng v\u1EEBa thay \u0111\u1ED5i. Vui l\xF2ng t\u1EA3i l\u1EA1i tr\u01B0\u1EDBc khi x\xF3a.");
+  }
+  const deleted = nk.sqlQuery(
+    `DELETE FROM leaderboard_reward_lists
+         WHERE id = $1::UUID AND revision = $2::BIGINT
+         RETURNING id::TEXT AS id, server_id, board_id, name`,
+    [listId, expectedRevision]
+  );
+  if (!deleted.length) return lbrError(409, "Xung \u0111\u1ED9t phi\xEAn b\u1EA3n khi x\xF3a danh s\xE1ch th\u01B0\u1EDFng.");
+  nk.sqlExec(
+    `INSERT INTO leaderboard_reward_audit (list_id, server_id, board_id, actor, action, details)
+         VALUES ($1::UUID, $2, $3, $4, 'delete', $5::JSONB)`,
+    [
+      listId,
+      String(deleted[0].server_id),
+      String(deleted[0].board_id),
+      String(ctx.userId || "admin"),
+      JSON.stringify({ name: String(deleted[0].name), deleted_revision: expectedRevision, reason })
+    ]
+  );
+  return JSON.stringify({
+    success: true,
+    data: { deleted_id: String(deleted[0].id) }
+  });
+}
+function rpcAdminLeaderboardRewardClone(ctx, _logger, nk, payload) {
+  lbrRequireAdmin(ctx);
+  let req;
+  try {
+    req = JSON.parse(payload || "{}");
+  } catch (_e) {
+    return lbrError(400, "JSON kh\xF4ng h\u1EE3p l\u1EC7.");
+  }
+  if (!req || typeof req !== "object" || !lbrValidUuid(req.source_id)) {
+    return lbrError(400, "M\xE3 danh s\xE1ch ngu\u1ED3n (source_id) kh\xF4ng h\u1EE3p l\u1EC7.");
+  }
+  const sourceId = String(req.source_id).trim();
+  const targetServerId = typeof req.target_server_id === "string" ? req.target_server_id.trim() : "";
+  const serverErr = lbrAssertServerExists(nk, targetServerId);
+  if (serverErr) return lbrError(422, serverErr);
+  const srcRows = nk.sqlQuery(
+    `SELECT id::TEXT AS id, server_id, board_id, name, description,
+                to_char(active_date AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS active_date,
+                enabled, claim_days, tiers
+         FROM leaderboard_reward_lists
+         WHERE id = $1::UUID`,
+    [sourceId]
+  );
+  if (!srcRows.length) return lbrError(404, "Kh\xF4ng t\xECm th\u1EA5y danh s\xE1ch ngu\u1ED3n \u0111\u1EC3 nh\xE2n b\u1EA3n.");
+  const src = srcRows[0];
+  const targetBoardId = req.target_board_id !== void 0 && String(req.target_board_id).trim() !== "" ? String(req.target_board_id).trim() : String(src.board_id);
+  if (!lbrValidBoardId(targetBoardId)) return lbrError(422, "B\u1EA3ng x\u1EBFp h\u1EA1ng \u0111\xEDch kh\xF4ng h\u1EE3p l\u1EC7.");
+  const defaultName = (String(src.name) + " (B\u1EA3n sao)").slice(0, 120);
+  const name = req.name !== void 0 && String(req.name).trim() !== "" ? String(req.name).trim() : defaultName;
+  if (!name || name.length > 120) return lbrError(422, "T\xEAn danh s\xE1ch m\u1EDBi ph\u1EA3i d\xE0i t\u1EEB 1 \u0111\u1EBFn 120 k\xFD t\u1EF1.");
+  let activeDateIso = String(src.active_date);
+  if (req.active_date !== void 0 && String(req.active_date).trim() !== "") {
+    const parsedDate = lbrParseIsoDate(req.active_date);
+    if (!parsedDate) return lbrError(422, "Th\u1EDDi \u0111i\u1EC3m hi\u1EC7u l\u1EF1c (active_date) kh\xF4ng h\u1EE3p l\u1EC7.");
+    activeDateIso = parsedDate;
+  }
+  let enabled = Boolean(src.enabled);
+  if (req.enabled !== void 0) {
+    if (typeof req.enabled !== "boolean") return lbrError(422, "Tr\u1EA1ng th\xE1i enabled ph\u1EA3i l\xE0 boolean.");
+    enabled = req.enabled;
+  }
+  const rawTiers = lbrParseJsonb(src.tiers);
+  const tierCheck = lbrNormalizeAndValidateTiers(rawTiers);
+  if (!tierCheck.tiers) return lbrError(422, tierCheck.error || "D\u1EEF li\u1EC7u m\u1ED1c h\u1EA1ng ngu\u1ED3n kh\xF4ng h\u1EE3p l\u1EC7.");
+  const missingItems = lbrFindMissingItems(nk, tierCheck.tiers);
+  if (missingItems.length > 0) {
+    return lbrError(422, "V\u1EADt ph\u1EA9m trong danh s\xE1ch ngu\u1ED3n kh\xF4ng c\xF2n t\u1ED3n t\u1EA1i: " + missingItems.join(", "));
+  }
+  const newId = nk.uuidv4();
+  const actor = String(ctx.userId || "admin");
+  nk.sqlExec(
+    `INSERT INTO leaderboard_reward_lists
+            (id, server_id, board_id, name, description, active_date, enabled, claim_days, tiers, revision, created_by, updated_by)
+         VALUES ($1::UUID, $2, $3, $4, $5, $6::TIMESTAMPTZ, $7, $8, $9::JSONB, 1, $10, $10)`,
+    [
+      newId,
+      targetServerId,
+      targetBoardId,
+      name,
+      String(src.description || ""),
+      activeDateIso,
+      enabled,
+      Number(src.claim_days || 30),
+      JSON.stringify(tierCheck.tiers),
+      actor
+    ]
+  );
+  nk.sqlExec(
+    `INSERT INTO leaderboard_reward_audit (list_id, server_id, board_id, actor, action, details)
+         VALUES ($1::UUID, $2, $3, $4, 'clone', $5::JSONB)`,
+    [
+      newId,
+      targetServerId,
+      targetBoardId,
+      actor,
+      JSON.stringify({ source_id: sourceId, source_server_id: String(src.server_id), source_board_id: String(src.board_id), name })
+    ]
+  );
+  const created = lbrFetchListRowWithStatus(nk, newId);
+  if (!created) return lbrError(500, "Kh\xF4ng th\u1EC3 \u0111\u1ECDc l\u1EA1i b\u1EA3n sao v\u1EEBa t\u1EA1o.");
+  return JSON.stringify({
+    success: true,
+    data: {
+      server_time_ms: created.server_time_ms,
+      item: created.detail
+    }
+  });
+}
+
 function createServerWeeklyTables(nk) {
   nk.sqlExec(`CREATE TABLE IF NOT EXISTS server_weekly_periods (
       server_id TEXT NOT NULL REFERENCES game_servers(server_id),generation INT NOT NULL,period_id BIGINT NOT NULL,
@@ -359,14 +1441,14 @@ function createServerWeeklyTables(nk) {
           (SELECT jsonb_agg(CASE WHEN reward->>'type'='random_item' THEN
             jsonb_build_object('type','item','id',(reward->'pool')->>(get_byte(decode(md5(sid||gen::TEXT||p.period_id::TEXT||ranked.board_id||ranked.user_id::TEXT||ordinality::TEXT),'hex'),0)%jsonb_array_length(reward->'pool')),'amount',reward->'amount')
             ELSE reward END ORDER BY ordinality) FROM jsonb_array_elements(tier->'rewards') WITH ORDINALITY r(reward,ordinality)),
-          p.closes_at+make_interval(days=>(p.config->>'claim_days')::INT)
+          p.closes_at+make_interval(days=>COALESCE((p.config->'boards'->ranked.board_id->>'claim_days')::INT,(p.config->>'claim_days')::INT,30))
         FROM (SELECT s.*,ROW_NUMBER() OVER(PARTITION BY board_id ORDER BY score DESC,achieved_at,user_id) AS position
           FROM server_weekly_scores s JOIN users u ON u.id=s.user_id
           WHERE s.server_id=sid AND s.generation=gen AND s.period_id=p.period_id
             AND COALESCE(u.disable_time,to_timestamp(0))<=to_timestamp(0)
             AND NOT EXISTS(SELECT 1 FROM account_link_state a WHERE a.user_id=s.user_id AND a.status IN('archived','deleting'))) ranked
-        CROSS JOIN LATERAL jsonb_array_elements(p.config->'boards'->ranked.board_id->'tiers') tier
-        WHERE ranked.position BETWEEN (tier->>'from')::INT AND (tier->>'to')::INT AND (p.config->'boards'->ranked.board_id->>'enabled')::BOOL
+        CROSS JOIN LATERAL jsonb_array_elements(COALESCE(p.config->'boards'->ranked.board_id->'tiers','[]'::JSONB)) tier
+        WHERE ranked.position BETWEEN (tier->>'from')::INT AND (tier->>'to')::INT AND COALESCE((p.config->'boards'->ranked.board_id->>'enabled')::BOOL,FALSE)
         ON CONFLICT DO NOTHING;
         UPDATE server_weekly_periods SET status='finalized',finalized_at=ts WHERE server_id=sid AND generation=gen AND period_id=p.period_id;
       END LOOP;
@@ -394,14 +1476,14 @@ function createServerWeeklyTables(nk) {
     END $sw$;`, []);
 }
 function tickServerWeekly(nk, scope) {
-  const settings = weeklyPublishedConfig(nk);
+  const settings = weeklyPublishedConfig(nk, scope.serverId);
   return nk.sqlQuery(
     "SELECT server_weekly_tick($1,$2,$3::JSONB,$4::BIGINT) AS period_id,EXTRACT(EPOCH FROM clock_timestamp())*1000 AS server_time_ms",
     [scope.serverId, scope.generation, settings.config ? JSON.stringify(settings.config) : null, settings.version]
   )[0];
 }
 function recordServerWeekly(nk, scope, userId, name, scores) {
-  const settings = weeklyPublishedConfig(nk);
+  const settings = weeklyPublishedConfig(nk, scope.serverId);
   nk.sqlQuery(
     "SELECT server_weekly_record($1,$2,$3::UUID,$4::JSONB,$5,$6::JSONB,$7::BIGINT)",
     [scope.serverId, scope.generation, userId, JSON.stringify(scores), name, settings.config ? JSON.stringify(settings.config) : null, settings.version]
@@ -438,7 +1520,7 @@ const readServerWeekly = (ctx, _logger, nk, payload) => {
     server_time_ms: Number(tick.server_time_ms),
     enabled: !!(config && config.enabled),
     period: period ? { period_id: period.period_id, starts_at_ms: Number(period.starts_at_ms), closes_at_ms: Number(period.closes_at_ms), config_version: period.config_version } : null,
-    claim_days: period ? period.config.claim_days : null,
+    claim_days: period ? config && config.claim_days ? Number(config.claim_days) : period.config.claim_days : null,
     tiers: config ? config.tiers : [],
     records: ranks.filter((r) => Number(r.rank) <= 50),
     my_record: ranks.find((r) => r.user_id === ctx.userId) || null,
@@ -446,6 +1528,7 @@ const readServerWeekly = (ctx, _logger, nk, payload) => {
   });
 };
 const claimServerWeekly = (ctx, _logger, nk, payload) => {
+  if (ctx.env && ctx.env.LOG_ECONOMY_ENABLED === "true") return economyClaimWeeklyMail(ctx, nk, payload);
   const scope = characterContext(nk);
   if (!scope) throw new Error("Missing weekly scope");
   const req = serverRequest(payload), board = String(req.board_id || ""), period = String(req.period_id || "");
@@ -510,7 +1593,7 @@ const adminPlayerDataExport = (ctx, _logger, nk, payload) => {
   const playtime = nk.sqlQuery("SELECT game_id,day,seconds::text AS recorded_seconds FROM compliance_playtime WHERE user_id=$1::uuid ORDER BY day,game_id LIMIT 10001", [req.user_id]);
   if (playtime.length > 1e4) return serverFailure("EXPORT_TOO_LARGE", 413, "D\u1EEF li\u1EC7u v\u01B0\u1EE3t gi\u1EDBi h\u1EA1n xu\u1EA5t");
   const characters = nk.sqlQuery("SELECT server_id,generation,status,created_at,last_entered_at FROM player_characters WHERE account_id=$1::uuid ORDER BY server_id", [req.user_id]);
-  const identity = nk.sqlQuery(`SELECT collection,key,jsonb_build_object('full_name',value->'full_name','birth_date',value->'birth_date','phone_number',value->'phone_number','guardian_name',value->'guardian_name','phone_owner',value->'phone_owner','is_phone_verified',value->'is_phone_verified','verified_at',value->'verified_at','email',value->'email')::text AS profile FROM storage WHERE user_id=$1::uuid AND ((collection='compliance_activation' AND key='profile') OR (collection='player_compliance_profiles' AND key='profile')) ORDER BY collection`, [req.user_id]);
+  const identity = nk.sqlQuery(`SELECT collection,key,jsonb_build_object('full_name',value->'full_name','birth_date',value->'birth_date','phone_number',value->'phone_number','guardian_name',value->'guardian_name','guardian_birth_date',value->'guardian_birth_date','phone_owner',value->'phone_owner','is_phone_verified',value->'is_phone_verified','verified_at',value->'verified_at','email',value->'email')::text AS profile FROM storage WHERE user_id=$1::uuid AND ((collection='compliance_activation' AND key='profile') OR (collection='player_compliance_profiles' AND key='profile')) ORDER BY collection`, [req.user_id]);
   const inventory = nk.sqlQuery(`SELECT key,(value->'items')::text AS items,update_time FROM storage WHERE user_id=$1::uuid AND collection='player_inventory' ORDER BY key LIMIT 10001`, [req.user_id]);
   const resources = nk.sqlQuery(`SELECT key,(value->'resources')::text AS resources,update_time FROM storage WHERE user_id=$1::uuid AND collection='player_profiles' ORDER BY key LIMIT 10001`, [req.user_id]);
   const payments = nk.sqlQuery(accountHistoryQuery(), [req.user_id, "", "", "", 10001]);
@@ -522,8 +1605,15 @@ const adminPlayerDataExport = (ctx, _logger, nk, payload) => {
   const archived = JSON.parse(archiveResponse.body);
   if (archived.success !== true || !Array.isArray(archived.records)) return serverFailure("ARCHIVE_UNAVAILABLE", 503, "Ph\u1EA3n h\u1ED3i danh t\xEDnh l\u01B0u tr\u1EEF kh\xF4ng h\u1EE3p l\u1EC7");
   if (inventory.length > 1e4 || resources.length > 1e4 || payments.length > 1e4) return serverFailure("EXPORT_TOO_LARGE", 413, "D\u1EEF li\u1EC7u v\u01B0\u1EE3t gi\u1EDBi h\u1EA1n xu\u1EA5t");
-  nk.sqlExec(`CREATE TABLE IF NOT EXISTS player_data_export_audit(id BIGSERIAL PRIMARY KEY,actor_id UUID NOT NULL,subject_id UUID NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`, []);
-  nk.sqlExec("INSERT INTO player_data_export_audit(actor_id,subject_id) VALUES($1::uuid,$2::uuid)", [ctx.userId, req.user_id]);
+  const exportRequestId = typeof req.request_id === "string" && /^[a-zA-Z0-9_-]{8,100}$/.test(req.request_id) ? req.request_id : nk.uuidv4();
+  const exportReason = typeof req.reason === "string" && req.reason.trim() ? req.reason.trim().slice(0, 500) : "player_data_export";
+  nk.sqlQuery(
+    `WITH ins AS (
+   INSERT INTO player_data_export_audit(actor_id,subject_id,reason,request_id)
+   VALUES($1::uuid,$2::uuid,$3,$4) RETURNING id
+  ) SELECT log_economy.record_admin_audit($1,'account',$2,'account','player_data_export',$3,$4,'{}'::jsonb,jsonb_build_object('export_audit_id',id)) FROM ins`,
+    [ctx.userId, req.user_id, exportReason, exportRequestId]
+  );
   return JSON.stringify({ success: true, schema_version: 3, generated_at: (/* @__PURE__ */ new Date()).toISOString(), user_id: req.user_id, account: account[0], characters, playtime, identity, archived_identity: archived.records, inventory, resources, payments, warnings: ["Th\u1EDDi gian l\xE0 s\u1ED1 gi\xE2y \u0111\xE3 ghi nh\u1EADn; ch\u01B0a bao g\u1ED3m lease \u0111ang ch\u1EA1y.", "T\xFAi \u0111\u1ED3 v\xE0 s\u1ED1 d\u01B0 l\xE0 tr\u1EA1ng th\xE1i hi\u1EC7n t\u1EA1i; ch\u01B0a ph\u1EA3i l\u1ECBch s\u1EED m\u1ECDi bi\u1EBFn \u0111\u1ED9ng.", "S\u1ED1 ti\u1EC1n thanh to\xE1n ch\u01B0a x\xE1c minh \u0111\u01B0\u1EE3c gi\u1EEF null; kh\xF4ng suy t\u1EEB gi\xE1 catalog."].concat(archived.warnings || []) });
 };
 const adminAssetTrace = (ctx, _logger, nk, payload) => {
@@ -624,8 +1714,11 @@ function serverAdminHandler(action) {
                 INSERT INTO game_servers(server_id,display_name,status,opens_at,allow_new_characters,config_version,create_request_id,create_payload)
                 VALUES($1,$2,'disabled',$3::TIMESTAMPTZ,$4,$5,$6,$7::JSONB) ON CONFLICT DO NOTHING RETURNING *
             ), audited AS (
-                INSERT INTO server_operation_audit(server_id,actor_id,action,reason,after_revision)
-                SELECT server_id,$8::UUID,'create',$9,revision FROM created RETURNING id
+                INSERT INTO server_operation_audit(server_id,actor_id,action,reason,after_revision,request_id,target_id,before_data,after_data)
+                SELECT server_id,$8::UUID,'create',$9,revision,$6,server_id,'{}'::jsonb,to_jsonb(created) FROM created RETURNING id
+            ), economy_audit AS (
+                SELECT log_economy.record_admin_audit($8::text,'server',server_id,server_id,'server_create',$9,$6,'{}'::jsonb,to_jsonb(created))
+                FROM created
             ) SELECT ${SERVER_ADMIN_PUBLIC_FIELDS} FROM created`, [
         req.server_id,
         req.display_name.trim(),
@@ -648,6 +1741,7 @@ function serverAdminHandler(action) {
       return JSON.stringify({ success: true, server: rows[0], replayed: false });
     }
     if (!Number.isSafeInteger(req.expected_revision) || req.expected_revision < 1) return serverFailure("REVISION_REQUIRED", 400, "Expected revision required");
+    const opRequestId = typeof req.request_id === "string" && /^[a-zA-Z0-9_-]{8,100}$/.test(req.request_id) ? req.request_id : `${action}:${req.server_id}:rev${req.expected_revision}`;
     if (action === "expire_pending") {
       const rows = nk.sqlQuery(`WITH fenced AS (
               UPDATE game_servers SET revision=revision+1,updated_at=NOW() WHERE server_id=$1 AND revision=$2 AND status='disabled' AND active_requests=0
@@ -660,46 +1754,68 @@ function serverAdminHandler(action) {
               UPDATE monetization_ad_rewards a SET status='expired' FROM fenced f WHERE a.target_server_id=f.server_id AND a.target_generation=f.generation
                 AND a.status='prepared' AND a.expires_at<=NOW() RETURNING a.ad_session_id
             ), audit AS (
-              INSERT INTO server_operation_audit(server_id,actor_id,action,reason,before_revision,after_revision)
-              SELECT server_id,$3::UUID,'expire_pending',$4,$2,revision FROM fenced
-            ) SELECT f.*,(SELECT COUNT(*) FROM orders) AS expired_orders,(SELECT COUNT(*) FROM ads) AS expired_ads FROM fenced f`, [req.server_id, req.expected_revision, ctx.userId, req.reason.trim()]);
+              INSERT INTO server_operation_audit(server_id,actor_id,action,reason,before_revision,after_revision,request_id,target_id,before_data,after_data)
+              SELECT server_id,$3::UUID,'expire_pending',$4,$2,revision,$5,server_id,jsonb_build_object('revision',$2),jsonb_build_object('revision',revision) FROM fenced
+            ), economy_audit AS (
+              SELECT log_economy.record_admin_audit($3::text,'server',server_id,server_id,'server_expire_pending',$4,$5,
+                jsonb_build_object('revision',$2),jsonb_build_object('revision',revision,'expired_orders',(SELECT COUNT(*) FROM orders),'expired_ads',(SELECT COUNT(*) FROM ads)))
+              FROM fenced
+            ) SELECT f.*,(SELECT COUNT(*) FROM orders) AS expired_orders,(SELECT COUNT(*) FROM ads) AS expired_ads FROM fenced f`, [req.server_id, req.expected_revision, ctx.userId, req.reason.trim(), opRequestId]);
       return rows.length ? JSON.stringify({ success: true, server: rows[0] }) : serverFailure("SERVER_NOT_DRAINED", 409, "Disable/drain and refresh revision first");
     }
     if (action === "disable") {
-      const rows = nk.sqlQuery(`WITH changed AS (
+      const rows = nk.sqlQuery(`WITH prev AS (
+                SELECT status,revision FROM game_servers WHERE server_id=$1 AND revision=$2
+            ), changed AS (
                 UPDATE game_servers SET status='disabled',revision=revision+1,updated_at=NOW()
                 WHERE server_id=$1 AND revision=$2 AND status IN ('open','scheduled','maintenance','disabled')
                 RETURNING ${SERVER_ADMIN_PUBLIC_FIELDS},active_requests
             ), audited AS (
-                INSERT INTO server_operation_audit(server_id,actor_id,action,reason,before_revision,after_revision)
-                SELECT server_id,$3::UUID,'disable',$4,$2,revision FROM changed RETURNING id
-            ) SELECT * FROM changed`, [req.server_id, req.expected_revision, ctx.userId, req.reason.trim()]);
+                INSERT INTO server_operation_audit(server_id,actor_id,action,reason,before_revision,after_revision,request_id,target_id,before_data,after_data)
+                SELECT c.server_id,$3::UUID,'disable',$4,$2,c.revision,$5,c.server_id,
+                  (SELECT to_jsonb(p) FROM prev p),to_jsonb(c) FROM changed c RETURNING id
+            ), economy_audit AS (
+                SELECT log_economy.record_admin_audit($3::text,'server',c.server_id,c.server_id,'server_disable',$4,$5,
+                  (SELECT to_jsonb(p) FROM prev p),to_jsonb(c)) FROM changed c
+            ) SELECT * FROM changed`, [req.server_id, req.expected_revision, ctx.userId, req.reason.trim(), opRequestId]);
       return rows.length ? JSON.stringify({ success: true, server: rows[0], drained: Number(rows[0].active_requests) === 0 }) : serverFailure("REVISION_OR_STATE_CONFLICT", 409, "Server revision or state changed");
     }
     if (action === "enable") {
       if (!ctx.env || ctx.env.MULTI_SERVER_ENABLED !== "true") return serverFailure("FEATURE_DISABLED", 409, "Enable multi-server only after migration and acceptance");
-      const rows = nk.sqlQuery(`WITH changed AS (
+      const rows = nk.sqlQuery(`WITH prev AS (
+              SELECT status,revision FROM game_servers WHERE server_id=$1 AND revision=$2
+            ), changed AS (
               UPDATE game_servers s SET status='open',revision=revision+1,updated_at=NOW()
               WHERE s.server_id=$1 AND s.revision=$2 AND s.status IN ('disabled','maintenance','scheduled') AND s.active_requests=0
                 AND NOT EXISTS(SELECT 1 FROM server_lifecycle_jobs j WHERE j.server_id=s.server_id AND j.status<>'succeeded')
                 AND EXISTS(SELECT 1 FROM remote_config_releases r WHERE r.config_version=s.config_version)
               RETURNING ${SERVER_ADMIN_PUBLIC_FIELDS}
             ), audited AS (
-              INSERT INTO server_operation_audit(server_id,actor_id,action,reason,before_revision,after_revision)
-              SELECT server_id,$3::UUID,'enable',$4,$2,revision FROM changed RETURNING id
-            ) SELECT * FROM changed`, [req.server_id, req.expected_revision, ctx.userId, req.reason.trim()]);
+              INSERT INTO server_operation_audit(server_id,actor_id,action,reason,before_revision,after_revision,request_id,target_id,before_data,after_data)
+              SELECT c.server_id,$3::UUID,'enable',$4,$2,c.revision,$5,c.server_id,
+                (SELECT to_jsonb(p) FROM prev p),to_jsonb(c) FROM changed c RETURNING id
+            ), economy_audit AS (
+              SELECT log_economy.record_admin_audit($3::text,'server',c.server_id,c.server_id,'server_enable',$4,$5,
+                (SELECT to_jsonb(p) FROM prev p),to_jsonb(c)) FROM changed c
+            ) SELECT * FROM changed`, [req.server_id, req.expected_revision, ctx.userId, req.reason.trim(), opRequestId]);
       return rows.length ? JSON.stringify({ success: true, server: rows[0] }) : serverFailure("REVISION_OR_STATE_CONFLICT", 409, "Server state, config or drain check failed");
     }
     if (action === "update") {
       if (typeof req.display_name !== "string" || !req.display_name.trim() || req.display_name.length > 100 || typeof req.allow_new_characters !== "boolean" || typeof req.opens_at !== "string" || !Number.isFinite(Date.parse(req.opens_at))) return serverFailure("INVALID_UPDATE", 400, "Name, opening time and admission flag required");
-      const rows = nk.sqlQuery(`WITH changed AS (
+      const rows = nk.sqlQuery(`WITH prev AS (
+              SELECT display_name,opens_at,allow_new_characters,revision FROM game_servers WHERE server_id=$1 AND revision=$2
+            ), changed AS (
               UPDATE game_servers SET display_name=$3,opens_at=$4::TIMESTAMPTZ,allow_new_characters=$5,
                 revision=revision+1,updated_at=NOW() WHERE server_id=$1 AND revision=$2 AND status IN ('disabled','maintenance','scheduled','open')
               RETURNING ${SERVER_ADMIN_PUBLIC_FIELDS}
             ), audited AS (
-              INSERT INTO server_operation_audit(server_id,actor_id,action,reason,before_revision,after_revision)
-              SELECT server_id,$6::UUID,'update',$7,$2,revision FROM changed RETURNING id
-            ) SELECT * FROM changed`, [req.server_id, req.expected_revision, req.display_name.trim(), req.opens_at, req.allow_new_characters, ctx.userId, req.reason.trim()]);
+              INSERT INTO server_operation_audit(server_id,actor_id,action,reason,before_revision,after_revision,request_id,target_id,before_data,after_data)
+              SELECT c.server_id,$6::UUID,'update',$7,$2,c.revision,$8,c.server_id,
+                (SELECT to_jsonb(p) FROM prev p),to_jsonb(c) FROM changed c RETURNING id
+            ), economy_audit AS (
+              SELECT log_economy.record_admin_audit($6::text,'server',c.server_id,c.server_id,'server_update',$7,$8,
+                (SELECT to_jsonb(p) FROM prev p),to_jsonb(c)) FROM changed c
+            ) SELECT * FROM changed`, [req.server_id, req.expected_revision, req.display_name.trim(), req.opens_at, req.allow_new_characters, ctx.userId, req.reason.trim(), opRequestId]);
       return rows.length ? JSON.stringify({ success: true, server: rows[0] }) : serverFailure("REVISION_OR_STATE_CONFLICT", 409, "Server revision or state changed");
     }
     return serverFailure("UNSUPPORTED_ACTION", 400, "Unsupported action");
@@ -777,8 +1893,16 @@ function createServerLifecycleTables(nk) {
       ELSE
         IF p.action='delete' THEN UPDATE game_servers SET status='deleting',revision=revision+1,updated_at=NOW() WHERE server_id=p.server_id; END IF;
       END IF;
-      INSERT INTO server_operation_audit(server_id,actor_id,action,reason,before_revision,after_revision)
-        SELECT p.server_id,actor,p.action,p.reason,p.revision,revision FROM game_servers WHERE server_id=p.server_id;
+      INSERT INTO server_operation_audit(server_id,actor_id,action,reason,before_revision,after_revision,request_id,target_id,before_data,after_data)
+        SELECT p.server_id,actor,p.action,p.reason,p.revision,revision,rid,p.server_id,
+          jsonb_build_object('generation',p.generation,'revision',p.revision),
+          jsonb_build_object('generation',generation,'revision',revision,'job_id',jid)
+        FROM game_servers WHERE server_id=p.server_id;
+      PERFORM log_economy.record_admin_audit(actor::text,'server',p.server_id,p.server_id||':g'||p.generation,
+        'server_lifecycle_'||p.action,p.reason,rid,
+        jsonb_build_object('generation',p.generation,'revision',p.revision),
+        jsonb_build_object('generation',generation,'revision',revision,'job_id',jid))
+        FROM game_servers WHERE server_id=p.server_id;
       RETURN (SELECT to_jsonb(x) FROM server_lifecycle_jobs x WHERE x.id=jid);
     END $life$;`, []);
   nk.sqlExec(`CREATE OR REPLACE FUNCTION server_lifecycle_manifest(sid TEXT,gen INT) RETURNS JSONB LANGUAGE plpgsql AS $manifest$
@@ -842,17 +1966,28 @@ function serverLifecycleHandler(action) {
                               SELECT j.* FROM server_lifecycle_jobs j JOIN game_servers s ON s.server_id=j.server_id
                               WHERE j.id=$1::UUID AND j.lease_token=$2::UUID AND s.active_requests=0
                                 AND s.status IN ('disabled','deleting','deleted') FOR UPDATE OF j,s
-                            ), awards AS (DELETE FROM server_weekly_awards WHERE server_id=$3 AND generation=$4 AND EXISTS(SELECT 1 FROM locked)),
+                            ), reward_lists AS (DELETE FROM leaderboard_reward_lists WHERE server_id=$3 AND $5='delete' AND EXISTS(SELECT 1 FROM locked)),
+                            awards AS (DELETE FROM server_weekly_awards WHERE server_id=$3 AND generation=$4 AND EXISTS(SELECT 1 FROM locked)),
                             scores AS (DELETE FROM server_weekly_scores WHERE server_id=$3 AND generation=$4 AND EXISTS(SELECT 1 FROM locked)),
                             periods AS (DELETE FROM server_weekly_periods WHERE server_id=$3 AND generation=$4 AND EXISTS(SELECT 1 FROM locked)),
                             characters AS (DELETE FROM player_characters WHERE server_id=$3 AND generation=$4 AND EXISTS(SELECT 1 FROM locked)),
                             prefs AS (UPDATE player_server_preferences SET last_server_id=NULL WHERE last_server_id=$3 AND $5='delete' AND EXISTS(SELECT 1 FROM locked)),
                             registry AS (UPDATE game_servers SET status='deleted',revision=revision+1,updated_at=NOW() WHERE server_id=$3 AND $5='delete' AND EXISTS(SELECT 1 FROM locked))
-                            UPDATE server_lifecycle_jobs SET status='succeeded',phase='complete',finished_at=NOW(),lease_until=NULL
-                              WHERE id IN(SELECT id FROM locked) RETURNING id`, [job.id, token, job.server_id, job.generation, job.action]);
+                            , done_job AS (
+                              UPDATE server_lifecycle_jobs SET status='succeeded',phase='complete',finished_at=NOW(),lease_until=NULL
+                                WHERE id IN(SELECT id FROM locked) RETURNING id,server_id,generation,action
+                            ) SELECT log_economy.record_admin_audit($6::text,'server',server_id,server_id||':g'||generation,
+                                'server_lifecycle_complete','lifecycle job step completed',id::text,
+                                jsonb_build_object('cursor',$7::int),jsonb_build_object('status','succeeded','cursor',$8::int))
+                              FROM done_job`, [job.id, token, job.server_id, job.generation, job.action, ctx.userId, Number(job.cursor), end]);
             } else nk.sqlExec("UPDATE server_lifecycle_jobs SET lease_until=NULL,lease_token=NULL WHERE id=$1::UUID AND lease_token=$2::UUID", [job.id, token]);
           } catch (error) {
-            nk.sqlExec(`UPDATE server_lifecycle_jobs SET status='blocked',error=$3,lease_until=NULL,lease_token=NULL WHERE id=$1::UUID AND lease_token=$2::UUID`, [job.id, token, String(error)]);
+            nk.sqlQuery(`WITH blocked AS (
+                          UPDATE server_lifecycle_jobs SET status='blocked',error=$3,lease_until=NULL,lease_token=NULL
+                          WHERE id=$1::UUID AND lease_token=$2::UUID RETURNING id,server_id,generation
+                        ) SELECT log_economy.record_admin_audit($4::text,'server',server_id,server_id||':g'||generation,
+                          'server_lifecycle_blocked','lifecycle job step blocked',id::text||':blocked','{}'::jsonb,jsonb_build_object('error',$3))
+                          FROM blocked`, [job.id, token, String(error), ctx.userId]);
             throw error;
           }
         }
@@ -942,9 +2077,17 @@ function serverFinancialHandler(retry) {
     if (!rows.length) return serverFailure("EVENT_NOT_PENDING", 404, "Pending event not found");
     const event = rows[0], body = parseJsonb(event.payload);
     if (event.event_type !== "admob_ssv") return serverFailure("RECONCILIATION_POLICY_REQUIRED", 409, "This financial event requires reviewed compensation/revocation, not reward replay");
+    const retryReason = typeof req.reason === "string" && req.reason.trim() ? req.reason.trim().slice(0, 500) : "admin_financial_retry";
+    const retryRequestId = typeof req.request_id === "string" && /^[a-zA-Z0-9_-]{8,100}$/.test(req.request_id) ? req.request_id : String(event.event_id);
     body.verifier_secret = String(ctx.env.MONETIZATION_VERIFIER_SECRET || "");
     const result = JSON.parse(withActiveAccount(nk, String(event.user_id), () => admobSsvConfirm(ctx, logger, nk, JSON.stringify(body))));
-    if (result.status === "success" && result.data && result.data.granted === true) nk.sqlExec("UPDATE server_financial_inbox SET status='resolved' WHERE event_id=$1", [event.event_id]);
+    if (result.status === "success" && result.data && result.data.granted === true) {
+      nk.sqlQuery(`WITH resolved AS (
+              UPDATE server_financial_inbox SET status='resolved' WHERE event_id=$1 AND status='pending' RETURNING event_id,user_id,target_server_id,target_generation
+            ) SELECT log_economy.record_admin_audit($2::text,'financial_event',event_id::text,target_server_id||':g'||target_generation,
+              'admin_financial_retry',$3,$4,jsonb_build_object('status','pending'),jsonb_build_object('status','resolved','user_id',user_id))
+              FROM resolved`, [event.event_id, ctx.userId, retryReason, retryRequestId]);
+    }
     return JSON.stringify({ success: result.status === "success", result });
   };
 }
@@ -1066,7 +2209,10 @@ function characterWrite(nk, context, changes) {
   }));
   return nk.storageWrite(writes).map((ack) => Object.assign({}, ack, { key: ack.key.slice(prefix.length) }));
 }
-const createServerCharacter = (ctx, _logger, nk, payload) => {
+const createServerCharacter = (ctx, logger, nk, payload) => {
+  var _a;
+  const prof = ((_a = ctx.env) == null ? void 0 : _a.C277_PROFILE_TIMINGS) === "true";
+  const t0 = prof ? Date.now() : 0;
   if (!ctx.userId) return serverFailure("AUTH_REQUIRED", 401, "Authentication required");
   if (!ctx.env || ctx.env.MULTI_SERVER_ENABLED !== "true") return serverFailure("FEATURE_DISABLED", 409, "Multi-server is disabled");
   let req;
@@ -1077,6 +2223,7 @@ const createServerCharacter = (ctx, _logger, nk, payload) => {
   }
   const server = validatedServer(nk, req);
   if (server.error) return server.error;
+  const tSrv = prof ? Date.now() : 0;
   if (!server.allow_new_characters) return serverFailure("CHARACTER_CREATION_CLOSED", 409, "M\xE1y ch\u1EE7 t\u1EA1m ng\u1EEBng t\u1EA1o nh\xE2n v\u1EADt m\u1EDBi.");
   try {
     persistentLeveling(nk);
@@ -1084,6 +2231,7 @@ const createServerCharacter = (ctx, _logger, nk, payload) => {
   } catch (error) {
     return serverFailure("CONFIG_INVALID", 503, String(error));
   }
+  const tCfg = prof ? Date.now() : 0;
   const reserved = nk.sqlQuery(`INSERT INTO player_characters(account_id,server_id,generation,status)
       SELECT $1::UUID,s.server_id,s.generation,'initializing' FROM game_servers s
       WHERE s.server_id=$2 AND s.generation=$3 AND s.status='open' AND s.opens_at<=NOW() AND s.allow_new_characters
@@ -1091,6 +2239,7 @@ const createServerCharacter = (ctx, _logger, nk, payload) => {
         WHERE player_characters.status='retired' AND player_characters.generation<EXCLUDED.generation
       RETURNING generation`, [ctx.userId, req.server_id, req.generation]);
   const existing = nk.sqlQuery("SELECT status,generation FROM player_characters WHERE account_id=$1::UUID AND server_id=$2", [ctx.userId, req.server_id]);
+  const tClaim = prof ? Date.now() : 0;
   if (!existing.length || Number(existing[0].generation) !== req.generation) return serverFailure("CHARACTER_NOT_READY", 409, "Vui l\xF2ng l\xE0m m\u1EDBi danh s\xE1ch m\xE1y ch\u1EE7.");
   if (existing[0].status === "ready") return JSON.stringify({ success: true, server_id: req.server_id, generation: req.generation, created: false });
   const context = { accountId: ctx.userId, serverId: req.server_id, generation: req.generation };
@@ -1101,21 +2250,35 @@ const createServerCharacter = (ctx, _logger, nk, payload) => {
     { collection: "player_identity", key: "name" }
   ];
   const stored = characterRead(nk, context, refs);
+  const tRead = prof ? Date.now() : 0;
   const name = "Tu Gi\u1EA3 " + nk.uuidv4().replace(/-/g, "").slice(0, 6).toUpperCase();
   const profile = defaultPlayerProfile(characterRuntime(nk, context), name);
   profile.server_id = context.serverId;
   profile.generation = context.generation;
+  const tDefProf = prof ? Date.now() : 0;
   const values = {
     player_profiles: profile,
     player_inventory: { items: [], _iap_reward_ids: [] },
     player_heroes: { heroes: canonicalHeroStates(nk, {}) },
     player_identity: { display_name: name, name_changes_used: 0 }
   };
+  const tHeroes = prof ? Date.now() : 0;
   const writes = refs.filter((ref) => !stored.some((row) => row.collection === ref.collection && row.key === ref.key)).map((ref) => ({ collection: ref.collection, key: ref.key, userId: ctx.userId, value: values[ref.collection], version: "*", permissionRead: 0, permissionWrite: 0 }));
   if (writes.length) characterWrite(nk, context, writes);
   nk.sqlExec(`UPDATE player_characters c SET status='ready' FROM game_servers s
       WHERE c.account_id=$1::UUID AND c.server_id=$2 AND c.generation=$3 AND c.status='initializing'
         AND s.server_id=c.server_id AND s.generation=c.generation AND s.status='open'`, [ctx.userId, req.server_id, req.generation]);
+  if (prof) logger.info(
+    "C277_PROF create_character total=%d srv=%d cfg=%d claim=%d read=%d defProf=%d heroes=%d write=%d",
+    Date.now() - t0,
+    tSrv - t0,
+    tCfg - tSrv,
+    tClaim - tCfg,
+    tRead - tClaim,
+    tDefProf - tRead,
+    tHeroes - tDefProf,
+    Date.now() - tHeroes
+  );
   return JSON.stringify({ success: true, server_id: req.server_id, generation: req.generation, created: reserved.length > 0 });
 };
 
@@ -1239,6 +2402,8 @@ function serverAdmissionRpc(id, handler) {
     "resolve_purchase_order"
   ];
   if (id === "gift_code_admin" || accountOnly.indexOf(id) >= 0 || (id.indexOf("admin_server_") === 0 || id.indexOf("mail_admin_") === 0) || id === "list_servers" || id === "list_my_characters" || id === "enter_server") return handler;
+  const bootstrapHandler = handler;
+  if (typeof economyAdmittedRpc === "function") handler = economyAdmittedRpc(id, handler);
   return (ctx, logger, nk, payload) => {
     if (id === "admob_ssv_confirm" || id === "google_play_rtdn_confirm") return handler(ctx, logger, nk, payload);
     if (!ctx.userId) return handler(ctx, logger, nk, payload);
@@ -1254,7 +2419,7 @@ function serverAdmissionRpc(id, handler) {
     const context = { accountId: ctx.userId, serverId: req.server_id, generation: req.generation };
     if (id === "create_character") {
       try {
-        return withServerRequest(nk, context, () => handler(ctx, logger, nk, payload));
+        return withServerRequest(nk, context, () => bootstrapHandler(ctx, logger, nk, payload));
       } catch (error) {
         if (String(error).indexOf("SERVER_REQUEST_FENCED") >= 0) return serverFailure("SERVER_UNAVAILABLE", 409, "M\xE1y ch\u1EE7 \u0111\xE3 ng\u1EEBng nh\u1EADn thao t\xE1c.");
         throw error;
@@ -1593,6 +2758,44 @@ function createGameConfigTables(nk, logger) {
   }));
   logger.info("Game config tables created/verified.");
 }
+const BOOTSTRAP_SETTING_DESCRIPTIONS = {
+  "game_play.boss_enrage_after_sec": "Th\u1EDDi gian (gi\xE2y) t\u1EEB l\xFAc Boss xu\u1EA5t hi\u1EC7n \u0111\u1EBFn khi k\xEDch ho\u1EA1t tr\u1EA1ng th\xE1i Cu\u1ED3ng N\u1ED9 (ch\u1EC9 \xE1p d\u1EE5ng cho m\xE0n non-v2)",
+  "game_play.boss_enrage_hero_atk_per_sec": "H\u1EC7 s\u1ED1 t\u0103ng ATK cho Boss m\u1ED7i gi\xE2y sau khi Cu\u1ED3ng N\u1ED9, nh\xE2n theo ATK hi\u1EC7n t\u1EA1i c\u1EE7a Hero (0.01 = +1%/gi\xE2y; m\xE0n non-v2)",
+  "game_play.element_upgrade_stones": "[Legacy/Migration] B\u1EA3ng s\u1ED1 l\u01B0\u1EE3ng \u0111\xE1 n\xE2ng c\u1EA5p linh c\u0103n c\u0169 theo b\u1EADc; hi\u1EC7n ch\u1EC9 d\xF9ng cho script migration, gameplay \u0111\u1ECDc t\u1EEB game_spirit_root_levels",
+  "game_play.exp_to_level": "[Legacy/Migration] B\u1EA3ng EXP t\xEDch l\u0169y theo c\u1EA5p c\u0169 (51 m\u1ED1c); hi\u1EC7n ch\u1EC9 d\xF9ng \u0111\u1EC3 quy \u0111\u1ED5i d\u1EEF li\u1EC7u legacy sang progression.persistent_leveling",
+  "game_play.regular_wave_warning_delay_sec": "Th\u1EDDi gian \xE2n h\u1EA1n (gi\xE2y) \u0111\u1EBFm ng\u01B0\u1EE3c sau khi hi\u1EC7n c\u1EA3nh b\xE1o timeout wave th\u01B0\u1EDDng tr\u01B0\u1EDBc khi t\u1EF1 \u0111\u1ED9ng \xE9p sang wave ti\u1EBFp theo",
+  "game_play.regular_wave_warning_sec": "Th\u1EDDi gian (gi\xE2y) c\u1EE7a m\u1ED9t wave qu\xE1i th\u01B0\u1EDDng tr\u01B0\u1EDBc khi hi\u1EC7n c\u1EA3nh b\xE1o s\u1EAFp sang wave k\u1EBF ti\u1EBFp (b\u1ECF qua \u1EDF wave Boss, wave cu\u1ED1i v\xE0 m\xE0n designer)",
+  "system.account_archive_operations": "Ch\xEDnh s\xE1ch v\u1EADn h\xE0nh kho l\u01B0u tr\u1EEF t\xE0i kho\u1EA3n \u0111\xE3 x\xF3a (b\u1EADt/t\u1EAFt, batch_size v\xE0 ph\xEA duy\u1EC7t h\u1EBFt h\u1EA1n/x\xF3a d\u1EEF li\u1EC7u \u0111\u1ECBnh danh identity_expiry)",
+  "system.account_deletion": "Ch\xEDnh s\xE1ch x\xF3a t\xE0i kho\u1EA3n (b\u1EADt/t\u1EAFt, s\u1ED1 ng\xE0y x\xF3a m\u1EC1m ch\u1EDD kh\xF4i ph\u1EE5c, TTL x\xE1c th\u1EF1c l\u1EA1i, c\u1EA5u h\xECnh worker v\xE0 chu k\u1EF3 x\u1EED l\xFD t\u1EEBng nh\xF3m d\u1EEF li\u1EC7u)",
+  "system.account_history": "C\u1EA5u h\xECnh tra c\u1EE9u l\u1ECBch s\u1EED giao d\u1ECBch & ho\u1EA1t \u0111\u1ED9ng t\xE0i kho\u1EA3n (s\u1ED1 d\xF2ng/trang, trang t\u1ED1i \u0111a, b\u1ED9 l\u1ECDc tr\u1EA1ng th\xE1i h\u1EE3p l\u1EC7 v\xE0 m\xFAi gi\u1EDD hi\u1EC3n th\u1ECB)",
+  "system.ads_enabled": "C\u1EDD b\u1EADt/t\u1EAFt qu\u1EA3ng c\xE1o \u1EDF m\xF4i tr\u01B0\u1EDDng production (ki\u1EC3m tra c\u1EA3 client AdGate v\xE0 server confirmRewardedAd; m\xF4i tr\u01B0\u1EDDng dev t\u1EF1 cho ph\xE9p test)",
+  "system.ads_interval_sec": "Th\u1EDDi gian ch\u1EDD t\u1ED1i thi\u1EC3u (gi\xE2y) gi\u1EEFa 2 l\u1EA7n hi\u1EC7n qu\u1EA3ng c\xE1o xen k\u1EBD (interstitial) \u1EDF client AdGate (hi\u1EC7n t\u1EA1i AdGate ch\u1EC9 b\u1EADt rewarded)",
+  "system.campaign_wave_pressure": "Quy t\u1EAFc t\u0103ng \xE1p l\u1EF1c qu\xE1i th\u01B0\u1EDDng theo wave cho \u1EA3i chi\u1EBFn d\u1ECBch legacy (arc order >= 1, non-v2): chu k\u1EF3 t\u0103ng HP, DEF v\xE0 h\u1ED3i chi\xEAu qu\xE1i",
+  "system.compliance_policy": "Ch\xEDnh s\xE1ch tu\xE2n th\u1EE7 ph\xE1p lu\u1EADt VN: x\xE1c th\u1EF1c KYC & OTP S\u0110T (SpeedSMS/mock), gi\u1EDBi h\u1EA1n S\u0110T gi\xE1m h\u1ED9 d\u01B0\u1EDBi 16 tu\u1ED5i v\xE0 h\u1EA1n m\u1EE9c gi\u1EDD ch\u01A1i theo \u0111\u1ED9 tu\u1ED5i",
+  "system.default_language": "M\xE3 ng\xF4n ng\u1EEF m\u1EB7c \u0111\u1ECBnh tr\u1EA3 v\u1EC1 trong bootstrap config cho client (hi\u1EC7n l\xE0 'vi' - Ti\u1EBFng Vi\u1EC7t)",
+  "system.feature_unlocks": "C\u1EA5u h\xECnh \u0111i\u1EC1u ki\u1EC7n m\u1EDF kh\xF3a 15 t\xEDnh n\u0103ng (c\u1EA5p \u0111\u1ED9 y\xEAu c\u1EA7u, tr\u1EA1ng th\xE1i ph\xE1t h\xE0nh, tour h\u01B0\u1EDBng d\u1EABn v\xE0 n\u1ED9i dung th\u01B0 th\xF4ng b\xE1o m\u1EDF kh\xF3a)",
+  "system.gameplay_vip": "Y\xEAu c\u1EA7u c\u1EA5p VIP t\u1ED1i thi\u1EC3u \u0111\u1EC3 m\u1EDF kh\xF3a ti\u1EC7n \xEDch chi\u1EBFn \u0111\u1EA5u trong tr\u1EADn: t\u0103ng t\u1ED1c x3 (speed_3x) v\xE0 t\u1EF1 \u0111\u1ED9ng ch\u1ECDn B\xED K\xEDp (auto_card_pick)",
+  "system.latest_app_version": "Phi\xEAn b\u1EA3n \u1EE9ng d\u1EE5ng m\u1EDBi nh\u1EA5t (SemVer). N\u1EBFu client th\u1EA5p h\u01A1n m\u1EE9c n\xE0y nh\u01B0ng >= min_app_version, bootstrap tr\u1EA3 v\u1EC1 soft_update \u0111\u1EC3 nh\u1EAFc c\u1EADp nh\u1EADt",
+  "system.mailbox": "C\u1EA5u h\xECnh H\u1ED9p th\u01B0: s\u1ED1 gi\u1EDD c\u1EA3nh b\xE1o th\u01B0 s\u1EAFp h\u1EBFt h\u1EA1n (warning_hours) v\xE0 s\u1ED1 ng\xE0y l\u01B0u tr\u1EEF th\xEAm sau khi h\u1EBFt h\u1EA1n tr\u01B0\u1EDBc khi x\xF3a (retention_days)",
+  "system.min_app_version": "Phi\xEAn b\u1EA3n \u1EE9ng d\u1EE5ng t\u1ED1i thi\u1EC3u (SemVer). Thi\u1EBFt b\u1ECB c\xF3 app_version th\u1EA5p h\u01A1n s\u1EBD b\u1ECB ch\u1EB7n to\xE0n b\u1ED9 RPC v\xE0 \xE9p c\u1EADp nh\u1EADt (force_update, code 426)",
+  "system.payment_enabled": "C\u1EDD b\u1EADt/t\u1EAFt t\xEDnh n\u0103ng n\u1EA1p ti\u1EC1n & thanh to\xE1n IAP (ki\u1EC3m tra khi t\u1EA1o \u0111\u01A1n h\xE0ng tr\xEAn server v\xE0 GooglePlayBillingProvider \u1EDF client)",
+  "system.payment_financials": "Ch\xEDnh s\xE1ch \u0111\u1ED3ng b\u1ED9 d\u1EEF li\u1EC7u t\xE0i ch\xEDnh/ho\xE0n ti\u1EC1n t\u1EEB Google Orders API cho \u0111\u01A1n Android \u0111\xE3 giao (b\u1EADt/t\u1EAFt, batch_size, chu k\u1EF3 retry/resync, lookback_days)",
+  "system.payment_reconciliation": "Tham s\u1ED1 b\xE1o c\xE1o \u0111\u1ED1i so\xE1t thanh to\xE1n tr\xEAn Admin Portal (s\u1ED1 ng\xE0y tra c\u1EE9u ng\u01B0\u1EE3c lookback_days, th\u1EDDi gian \xE2n h\u1EA1n \u0111\u01A1n pending v\xE0 giao h\xE0ng)",
+  "system.privacy_consent": "Th\xF4ng b\xE1o quy\u1EC1n ri\xEAng t\u01B0 v\xE0 danh s\xE1ch m\u1EE5c \u0111\xEDch x\u1EED l\xFD d\u1EEF li\u1EC7u t\xF9y ch\u1ECDn (purposes) \u0111\u1EC3 ng\u01B0\u1EDDi ch\u01A1i x\xE1c nh\u1EADn khi KYC ho\u1EB7c r\xFAt l\u1EA1i trong h\u1ED3 s\u01A1",
+  "system.realm_milestones": "N\u1ED9i dung th\u01B0 ch\xFAc m\u1EEBng v\xE0 ch\u1EC9 d\u1EABn thi\xEAn \u0111\u1EA1o t\u1EF1 \u0111\u1ED9ng g\u1EEDi qua H\u1ED9p th\u01B0 khi ng\u01B0\u1EDDi ch\u01A1i \u0111\u1EA1t c\xE1c m\u1ED1c \u0111\u1ED9t ph\xE1 c\u1EA3nh gi\u1EDBi (Lv.10\u201370)",
+  "system.retention_assessment": "C\u1EA5u h\xECnh cho c\xF4ng c\u1EE5 \u0111\xE1nh gi\xE1 l\u01B0u tr\u1EEF d\u1EEF li\u1EC7u tu\xE2n th\u1EE7 (retention_assessment.cjs): s\u1ED1 th\xE1ng t\u1ED1i thi\u1EC3u v\xE0 tr\u1EA1ng th\xE1i r\xE0 so\xE1t ph\xE1p l\xFD (ch\u1EC9 xu\u1EA5t b\xE1o c\xE1o)",
+  "system.rewarded_ads": "C\u1EA5u h\xECnh c\xE1c v\u1ECB tr\xED xem qu\u1EA3ng c\xE1o nh\u1EADn th\u01B0\u1EDFng (th\u1EC3 l\u1EF1c, m\u1EA3nh b\xF9a, \u0111\u1ED5i B\xED K\xEDp, h\u1ED3i sinh, x2 qu\xE0 \u1EA3i, ph\xF9): ph\u1EA7n th\u01B0\u1EDFng, gi\u1EDBi h\u1EA1n ng\xE0y/tr\u1EADn v\xE0 nhi\u1EC7m v\u1EE5 ng\xE0y",
+  "system.stage_sweep": "Quy t\u1EAFc c\xE0n qu\xE9t \u1EA3i chi\u1EBFn d\u1ECBch: b\u1EADt/t\u1EAFt, th\u1EDDi gian/l\u01B0\u1EE3t (ms), s\u1ED1 l\u01B0\u1EE3t t\u1ED1i \u0111a, ti\xEAu hao v\xE9/th\u1EC3 l\u1EF1c, h\u1EC7 s\u1ED1 th\u01B0\u1EDFng h\u1EA1ng S\u2013D v\xE0 t\u1EF7 l\u1EC7 r\u01A1i v\xE9",
+  "system.stamina_ad_reward": "S\u1ED1 th\u1EC3 l\u1EF1c c\u1ED9ng th\xEAm khi xem qu\u1EA3ng c\xE1o h\u1ED3i th\u1EC3 l\u1EF1c trong h\u1ED9p tho\u1EA1i mua th\u1EC3 l\u1EF1c (server c\u1ED9ng tr\u1EF1c ti\u1EBFp, gi\u1EDBi h\u1EA1n b\u1EDFi stamina_storage_max)",
+  "system.stamina_max": "Ng\u01B0\u1EE1ng th\u1EC3 l\u1EF1c t\u1ED1i \u0111a c\xF3 th\u1EC3 h\u1ED3i ph\u1EE5c t\u1EF1 nhi\xEAn theo th\u1EDDi gian (v\u1EABn c\xF3 th\u1EC3 nh\u1EADn v\u01B0\u1EE3t ng\u01B0\u1EE1ng t\u1EEB mua/qu\u1EA3ng c\xE1o/\u0111an d\u01B0\u1EE3c \u0111\u1EBFn stamina_storage_max)",
+  "system.stamina_purchase_amount": "S\u1ED1 th\u1EC3 l\u1EF1c nh\u1EADn \u0111\u01B0\u1EE3c cho m\u1ED7i l\u1EA7n mua b\u1EB1ng Ng\u1ECDc Ti\xEAn (Gems) qua RPC purchase_stamina",
+  "system.stamina_purchase_prices": "B\u1EA3ng gi\xE1 Ng\u1ECDc Ti\xEAn theo t\u1EEBng l\u01B0\u1EE3t mua th\u1EC3 l\u1EF1c trong ng\xE0y; \u0111\u1ED9 d\xE0i m\u1EA3ng \u0111\u1ED3ng th\u1EDDi l\xE0 s\u1ED1 l\u01B0\u1EE3t mua t\u1ED1i \u0111a m\u1ED7i ng\xE0y (hi\u1EC7n 5 l\u01B0\u1EE3t: 30\u219270 Ng\u1ECDc)",
+  "system.stamina_regen_amount": "L\u01B0\u1EE3ng th\u1EC3 l\u1EF1c h\u1ED3i ph\u1EE5c t\u1EF1 nhi\xEAn sau m\u1ED7i chu k\u1EF3 stamina_regen_interval_sec (khi th\u1EC3 l\u1EF1c hi\u1EC7n t\u1EA1i th\u1EA5p h\u01A1n stamina_max)",
+  "system.stamina_regen_interval_sec": "Chu k\u1EF3 th\u1EDDi gian (gi\xE2y) \u0111\u1EC3 t\u1EF1 \u0111\u1ED9ng h\u1ED3i 1 l\u1EA7n th\u1EC3 l\u1EF1c (stamina_regen_amount) theo \u0111\u1ED3ng h\u1ED3 server UTC (300 gi\xE2y = 5 ph\xFAt)",
+  "system.stamina_storage_max": "Tr\u1EA7n t\xEDch tr\u1EEF th\u1EC3 l\u1EF1c t\u1ED1i \u0111a tuy\u1EC7t \u0111\u1ED1i khi nh\u1EADn th\xEAm t\u1EEB mua b\u1EB1ng Ng\u1ECDc, xem qu\u1EA3ng c\xE1o ho\u1EB7c d\xF9ng \u0111an d\u01B0\u1EE3c",
+  "system.supported_languages": "Danh s\xE1ch m\xE3 ng\xF4n ng\u1EEF \u0111\u01B0\u1EE3c c\xF4ng b\u1ED1 h\u1ED7 tr\u1EE3 trong bootstrap config cho client (hi\u1EC7n g\u1ED3m 'vi' v\xE0 'en')",
+  "system.tower_sweep": "Quy t\u1EAFc c\xE0n qu\xE9t Th\xE1p Th\xED Luy\u1EC7n: b\u1EADt/t\u1EAFt, th\u1EDDi gian/l\u01B0\u1EE3t, s\u1ED1 l\u01B0\u1EE3t t\u1ED1i \u0111a, ti\xEAu hao (2 th\u1EC3 l\u1EF1c + 1 l\u01B0\u1EE3t th\xE1p + 1 v\xE9) v\xE0 t\u1EF7 l\u1EC7 r\u01A1i v\xE9 \u1EDF Boss cu\u1ED1i"
+};
 function seedBootstrapDefaults(nk) {
   const defaultSettings = {
     system: {
@@ -1602,7 +2805,7 @@ function seedBootstrapDefaults(nk) {
       payment_financials: { schema_version: 1, revision: 1, enabled: false, batch_size: 20, retry_seconds: 300, resync_seconds: 86400, lookback_days: 365 },
       account_history: { schema_version: 1, revision: 1, page_size: 10, max_page_size: 30, allowed_statuses: ["pending", "validated", "fulfilled", "failed", "cancelled", "expired", "voided", "granted", "verified", "consumed"], display_utc_offset_seconds: 25200 },
       payment_reconciliation: { schema_version: 1, revision: 1, lookback_days: 30, pending_grace_seconds: 86400, delivery_grace_seconds: 600 },
-      compliance_policy: { schema_version: 1, revision: 1, game_id: "thong_thien_lo", guardian_below_age: 16, guardian_phone_max_accounts: 3, provider: "mock", otp_ttl_seconds: 300, otp_max_attempts: 5, otp_resend_seconds: 60, otp_rate_window_seconds: 3600, otp_rate_account_max: 5, otp_rate_phone_max: 5, otp_rate_ip_max: 30, lease_seconds: 45, warning_seconds: [900, 600, 300], age_bands: [{ below_age: 18, per_game_seconds: 3600, total_seconds: 10800 }], notice: "Theo quy \u0111\u1ECBnh c\u1EE7a ph\xE1p lu\u1EADt Vi\u1EC7t Nam, \u0111\u1EA1o h\u1EEFu c\u1EA7n x\xE1c th\u1EF1c s\u1ED1 \u0111i\u1EC7n tho\u1EA1i di \u0111\u1ED9ng \u0111\u1EC3 k\xEDch ho\u1EA1t quy\u1EC1n tham gia tr\xF2 ch\u01A1i." },
+      compliance_policy: { schema_version: 1, revision: 1, game_id: "thong_thien_lo", min_age: 12, guardian_below_age: 16, guardian_phone_max_accounts: 2, tos_version: "v1.0", provider: "mock", otp_ttl_seconds: 300, otp_max_attempts: 5, otp_resend_seconds: 60, otp_rate_window_seconds: 3600, otp_rate_account_max: 5, otp_rate_phone_max: 5, otp_rate_ip_max: 30, lease_seconds: 45, warning_seconds: [900, 600, 300], age_bands: [{ below_age: 18, per_game_seconds: 3600, total_seconds: 10800 }], notice: "Theo quy \u0111\u1ECBnh c\u1EE7a ph\xE1p lu\u1EADt Vi\u1EC7t Nam, \u0111\u1EA1o h\u1EEFu c\u1EA7n x\xE1c th\u1EF1c s\u1ED1 \u0111i\u1EC7n tho\u1EA1i di \u0111\u1ED9ng \u0111\u1EC3 k\xEDch ho\u1EA1t quy\u1EC1n tham gia tr\xF2 ch\u01A1i." },
       campaign_wave_pressure: { version: 1, opening_wave_count: 4, opening_count_multiplier: 0.85, growth_interval: 4, hp_growth: 0.05, def_growth: 0.05, skill_recovery_growth: 0.05 },
       feature_unlocks: FEATURE_DEFAULTS,
       realm_milestones: REALM_MILESTONE_DEFAULTS,
@@ -1624,7 +2827,6 @@ function seedBootstrapDefaults(nk) {
       ads_interval_sec: 120,
       payment_enabled: false,
       gameplay_vip: { speed_3x: 3, auto_card_pick: 4 },
-      leaderboard_rewards: { "schema_version": 1, "enabled": true, "claim_days": 30, "boards": { "cultivation_realm": { "enabled": true, "tiers": [{ "from": 1, "to": 1, "rewards": [{ "type": "resource", "id": "gems", "amount": 300 }, { "type": "resource", "id": "gold", "amount": 1e5 }, { "type": "item", "id": "element_enlightenment_charm", "amount": 3 }] }, { "from": 2, "to": 2, "rewards": [{ "type": "resource", "id": "gems", "amount": 250 }, { "type": "resource", "id": "gold", "amount": 9e4 }, { "type": "item", "id": "element_enlightenment_charm", "amount": 3 }] }, { "from": 3, "to": 3, "rewards": [{ "type": "resource", "id": "gems", "amount": 220 }, { "type": "resource", "id": "gold", "amount": 8e4 }, { "type": "item", "id": "element_enlightenment_charm", "amount": 2 }] }, { "from": 4, "to": 4, "rewards": [{ "type": "resource", "id": "gems", "amount": 200 }, { "type": "resource", "id": "gold", "amount": 75e3 }, { "type": "item", "id": "element_enlightenment_charm", "amount": 2 }] }, { "from": 5, "to": 5, "rewards": [{ "type": "resource", "id": "gems", "amount": 180 }, { "type": "resource", "id": "gold", "amount": 7e4 }, { "type": "item", "id": "element_enlightenment_charm", "amount": 2 }] }, { "from": 6, "to": 6, "rewards": [{ "type": "resource", "id": "gems", "amount": 160 }, { "type": "resource", "id": "gold", "amount": 65e3 }, { "type": "item", "id": "element_enlightenment_charm", "amount": 2 }] }, { "from": 7, "to": 7, "rewards": [{ "type": "resource", "id": "gems", "amount": 140 }, { "type": "resource", "id": "gold", "amount": 6e4 }, { "type": "item", "id": "element_enlightenment_charm", "amount": 1 }] }, { "from": 8, "to": 8, "rewards": [{ "type": "resource", "id": "gems", "amount": 120 }, { "type": "resource", "id": "gold", "amount": 55e3 }, { "type": "item", "id": "element_enlightenment_charm", "amount": 1 }] }, { "from": 9, "to": 9, "rewards": [{ "type": "resource", "id": "gems", "amount": 110 }, { "type": "resource", "id": "gold", "amount": 5e4 }, { "type": "item", "id": "element_enlightenment_charm", "amount": 1 }] }, { "from": 10, "to": 10, "rewards": [{ "type": "resource", "id": "gems", "amount": 100 }, { "type": "resource", "id": "gold", "amount": 45e3 }, { "type": "item", "id": "element_enlightenment_charm", "amount": 1 }] }, { "from": 11, "to": 50, "rewards": [{ "type": "resource", "id": "gems", "amount": 80 }, { "type": "resource", "id": "gold", "amount": 35e3 }, { "type": "item", "id": "element_enlightenment_charm", "amount": 1 }] }, { "from": 51, "to": 200, "rewards": [{ "type": "resource", "id": "gems", "amount": 50 }, { "type": "resource", "id": "gold", "amount": 25e3 }, { "type": "item", "id": "element_enlightenment_charm", "amount": 1 }] }, { "from": 201, "to": 500, "rewards": [{ "type": "resource", "id": "gems", "amount": 30 }, { "type": "resource", "id": "gold", "amount": 15e3 }] }] }, "campaign_stage": { "enabled": true, "tiers": [{ "from": 1, "to": 1, "rewards": [{ "type": "resource", "id": "gems", "amount": 300 }, { "type": "resource", "id": "gold", "amount": 1e5 }, { "type": "random_item", "pool": ["talisman_fragment_1", "talisman_fragment_2", "talisman_fragment_3", "talisman_fragment_4", "talisman_fragment_5", "talisman_fragment_6", "talisman_fragment_7", "talisman_fragment_8", "talisman_fragment_9", "talisman_fragment_10", "talisman_fragment_11", "talisman_fragment_12", "talisman_fragment_13", "talisman_fragment_14", "talisman_fragment_15"], "amount": 15 }] }, { "from": 2, "to": 2, "rewards": [{ "type": "resource", "id": "gems", "amount": 250 }, { "type": "resource", "id": "gold", "amount": 9e4 }, { "type": "random_item", "pool": ["talisman_fragment_1", "talisman_fragment_2", "talisman_fragment_3", "talisman_fragment_4", "talisman_fragment_5", "talisman_fragment_6", "talisman_fragment_7", "talisman_fragment_8", "talisman_fragment_9", "talisman_fragment_10", "talisman_fragment_11", "talisman_fragment_12", "talisman_fragment_13", "talisman_fragment_14", "talisman_fragment_15"], "amount": 12 }] }, { "from": 3, "to": 3, "rewards": [{ "type": "resource", "id": "gems", "amount": 220 }, { "type": "resource", "id": "gold", "amount": 8e4 }, { "type": "random_item", "pool": ["talisman_fragment_1", "talisman_fragment_2", "talisman_fragment_3", "talisman_fragment_4", "talisman_fragment_5", "talisman_fragment_6", "talisman_fragment_7", "talisman_fragment_8", "talisman_fragment_9", "talisman_fragment_10", "talisman_fragment_11", "talisman_fragment_12", "talisman_fragment_13", "talisman_fragment_14", "talisman_fragment_15"], "amount": 10 }] }, { "from": 4, "to": 4, "rewards": [{ "type": "resource", "id": "gems", "amount": 200 }, { "type": "resource", "id": "gold", "amount": 75e3 }, { "type": "random_item", "pool": ["talisman_fragment_1", "talisman_fragment_2", "talisman_fragment_3", "talisman_fragment_4", "talisman_fragment_5", "talisman_fragment_6", "talisman_fragment_7", "talisman_fragment_8", "talisman_fragment_9", "talisman_fragment_10", "talisman_fragment_11", "talisman_fragment_12", "talisman_fragment_13", "talisman_fragment_14", "talisman_fragment_15"], "amount": 9 }] }, { "from": 5, "to": 5, "rewards": [{ "type": "resource", "id": "gems", "amount": 180 }, { "type": "resource", "id": "gold", "amount": 7e4 }, { "type": "random_item", "pool": ["talisman_fragment_1", "talisman_fragment_2", "talisman_fragment_3", "talisman_fragment_4", "talisman_fragment_5", "talisman_fragment_6", "talisman_fragment_7", "talisman_fragment_8", "talisman_fragment_9", "talisman_fragment_10", "talisman_fragment_11", "talisman_fragment_12", "talisman_fragment_13", "talisman_fragment_14", "talisman_fragment_15"], "amount": 8 }] }, { "from": 6, "to": 6, "rewards": [{ "type": "resource", "id": "gems", "amount": 160 }, { "type": "resource", "id": "gold", "amount": 65e3 }, { "type": "random_item", "pool": ["talisman_fragment_1", "talisman_fragment_2", "talisman_fragment_3", "talisman_fragment_4", "talisman_fragment_5", "talisman_fragment_6", "talisman_fragment_7", "talisman_fragment_8", "talisman_fragment_9", "talisman_fragment_10", "talisman_fragment_11", "talisman_fragment_12", "talisman_fragment_13", "talisman_fragment_14", "talisman_fragment_15"], "amount": 7 }] }, { "from": 7, "to": 7, "rewards": [{ "type": "resource", "id": "gems", "amount": 140 }, { "type": "resource", "id": "gold", "amount": 6e4 }, { "type": "random_item", "pool": ["talisman_fragment_1", "talisman_fragment_2", "talisman_fragment_3", "talisman_fragment_4", "talisman_fragment_5", "talisman_fragment_6", "talisman_fragment_7", "talisman_fragment_8", "talisman_fragment_9", "talisman_fragment_10", "talisman_fragment_11", "talisman_fragment_12", "talisman_fragment_13", "talisman_fragment_14", "talisman_fragment_15"], "amount": 6 }] }, { "from": 8, "to": 8, "rewards": [{ "type": "resource", "id": "gems", "amount": 120 }, { "type": "resource", "id": "gold", "amount": 55e3 }, { "type": "random_item", "pool": ["talisman_fragment_1", "talisman_fragment_2", "talisman_fragment_3", "talisman_fragment_4", "talisman_fragment_5", "talisman_fragment_6", "talisman_fragment_7", "talisman_fragment_8", "talisman_fragment_9", "talisman_fragment_10", "talisman_fragment_11", "talisman_fragment_12", "talisman_fragment_13", "talisman_fragment_14", "talisman_fragment_15"], "amount": 5 }] }, { "from": 9, "to": 9, "rewards": [{ "type": "resource", "id": "gems", "amount": 110 }, { "type": "resource", "id": "gold", "amount": 5e4 }, { "type": "random_item", "pool": ["talisman_fragment_1", "talisman_fragment_2", "talisman_fragment_3", "talisman_fragment_4", "talisman_fragment_5", "talisman_fragment_6", "talisman_fragment_7", "talisman_fragment_8", "talisman_fragment_9", "talisman_fragment_10", "talisman_fragment_11", "talisman_fragment_12", "talisman_fragment_13", "talisman_fragment_14", "talisman_fragment_15"], "amount": 4 }] }, { "from": 10, "to": 10, "rewards": [{ "type": "resource", "id": "gems", "amount": 100 }, { "type": "resource", "id": "gold", "amount": 45e3 }, { "type": "random_item", "pool": ["talisman_fragment_1", "talisman_fragment_2", "talisman_fragment_3", "talisman_fragment_4", "talisman_fragment_5", "talisman_fragment_6", "talisman_fragment_7", "talisman_fragment_8", "talisman_fragment_9", "talisman_fragment_10", "talisman_fragment_11", "talisman_fragment_12", "talisman_fragment_13", "talisman_fragment_14", "talisman_fragment_15"], "amount": 3 }] }, { "from": 11, "to": 50, "rewards": [{ "type": "resource", "id": "gems", "amount": 80 }, { "type": "resource", "id": "gold", "amount": 35e3 }, { "type": "random_item", "pool": ["talisman_fragment_1", "talisman_fragment_2", "talisman_fragment_3", "talisman_fragment_4", "talisman_fragment_5", "talisman_fragment_6", "talisman_fragment_7", "talisman_fragment_8", "talisman_fragment_9", "talisman_fragment_10", "talisman_fragment_11", "talisman_fragment_12", "talisman_fragment_13", "talisman_fragment_14", "talisman_fragment_15"], "amount": 3 }] }, { "from": 51, "to": 200, "rewards": [{ "type": "resource", "id": "gems", "amount": 50 }, { "type": "resource", "id": "gold", "amount": 25e3 }, { "type": "random_item", "pool": ["talisman_fragment_1", "talisman_fragment_2", "talisman_fragment_3", "talisman_fragment_4", "talisman_fragment_5", "talisman_fragment_6", "talisman_fragment_7", "talisman_fragment_8", "talisman_fragment_9", "talisman_fragment_10", "talisman_fragment_11", "talisman_fragment_12", "talisman_fragment_13", "talisman_fragment_14", "talisman_fragment_15"], "amount": 2 }] }, { "from": 201, "to": 500, "rewards": [{ "type": "resource", "id": "gems", "amount": 30 }, { "type": "resource", "id": "gold", "amount": 15e3 }, { "type": "random_item", "pool": ["talisman_fragment_1", "talisman_fragment_2", "talisman_fragment_3", "talisman_fragment_4", "talisman_fragment_5", "talisman_fragment_6", "talisman_fragment_7", "talisman_fragment_8", "talisman_fragment_9", "talisman_fragment_10", "talisman_fragment_11", "talisman_fragment_12", "talisman_fragment_13", "talisman_fragment_14", "talisman_fragment_15"], "amount": 1 }] }] }, "combat_power": { "enabled": true, "tiers": [{ "from": 1, "to": 1, "rewards": [{ "type": "resource", "id": "gems", "amount": 300 }, { "type": "resource", "id": "gold", "amount": 1e5 }, { "type": "item", "id": "talisman_enhance_charm", "amount": 3 }] }, { "from": 2, "to": 2, "rewards": [{ "type": "resource", "id": "gems", "amount": 250 }, { "type": "resource", "id": "gold", "amount": 9e4 }, { "type": "item", "id": "talisman_enhance_charm", "amount": 3 }] }, { "from": 3, "to": 3, "rewards": [{ "type": "resource", "id": "gems", "amount": 220 }, { "type": "resource", "id": "gold", "amount": 8e4 }, { "type": "item", "id": "talisman_enhance_charm", "amount": 2 }] }, { "from": 4, "to": 4, "rewards": [{ "type": "resource", "id": "gems", "amount": 200 }, { "type": "resource", "id": "gold", "amount": 75e3 }, { "type": "item", "id": "talisman_enhance_charm", "amount": 2 }] }, { "from": 5, "to": 5, "rewards": [{ "type": "resource", "id": "gems", "amount": 180 }, { "type": "resource", "id": "gold", "amount": 7e4 }, { "type": "item", "id": "talisman_enhance_charm", "amount": 2 }] }, { "from": 6, "to": 6, "rewards": [{ "type": "resource", "id": "gems", "amount": 160 }, { "type": "resource", "id": "gold", "amount": 65e3 }, { "type": "item", "id": "talisman_enhance_charm", "amount": 2 }] }, { "from": 7, "to": 7, "rewards": [{ "type": "resource", "id": "gems", "amount": 140 }, { "type": "resource", "id": "gold", "amount": 6e4 }, { "type": "item", "id": "talisman_enhance_charm", "amount": 1 }] }, { "from": 8, "to": 8, "rewards": [{ "type": "resource", "id": "gems", "amount": 120 }, { "type": "resource", "id": "gold", "amount": 55e3 }, { "type": "item", "id": "talisman_enhance_charm", "amount": 1 }] }, { "from": 9, "to": 9, "rewards": [{ "type": "resource", "id": "gems", "amount": 110 }, { "type": "resource", "id": "gold", "amount": 5e4 }, { "type": "item", "id": "talisman_enhance_charm", "amount": 1 }] }, { "from": 10, "to": 10, "rewards": [{ "type": "resource", "id": "gems", "amount": 100 }, { "type": "resource", "id": "gold", "amount": 45e3 }, { "type": "item", "id": "talisman_enhance_charm", "amount": 1 }] }, { "from": 11, "to": 50, "rewards": [{ "type": "resource", "id": "gems", "amount": 80 }, { "type": "resource", "id": "gold", "amount": 35e3 }, { "type": "item", "id": "talisman_enhance_charm", "amount": 1 }] }, { "from": 51, "to": 200, "rewards": [{ "type": "resource", "id": "gems", "amount": 50 }, { "type": "resource", "id": "gold", "amount": 25e3 }, { "type": "item", "id": "talisman_enhance_charm", "amount": 1 }] }, { "from": 201, "to": 500, "rewards": [{ "type": "resource", "id": "gems", "amount": 30 }, { "type": "resource", "id": "gold", "amount": 15e3 }] }] } } },
       rewarded_ads: {
         schema_version: 2,
         placements: {
@@ -1656,16 +2858,20 @@ function seedBootstrapDefaults(nk) {
   };
   Object.keys(defaultSettings).forEach((module) => Object.keys(defaultSettings[module]).forEach((key) => {
     const value = defaultSettings[module][key];
+    const description = BOOTSTRAP_SETTING_DESCRIPTIONS[`${module}.${key}`] || "Bootstrap setting";
     nk.sqlExec(
       `INSERT INTO remote_config_settings (module, key, value_type, value, description)
-                    VALUES ($1, $2, $3, $4, 'Bootstrap setting') ON CONFLICT (module, key) DO NOTHING`,
-      [module, key, typeOf(value), typeof value === "string" ? value : JSON.stringify(value)]
+                    VALUES ($1, $2, $3, $4, $5) ON CONFLICT (module, key) DO NOTHING`,
+      [module, key, typeOf(value), typeof value === "string" ? value : JSON.stringify(value), description]
     );
   }));
   nk.sqlExec(`INSERT INTO remote_config_releases
                     (config_version, snapshot, min_app_version, latest_app_version, store_url, published_by)
                 VALUES (1, $1::jsonb, '1.0.0', '1.0.0', '', 'system')
                 ON CONFLICT (config_version) DO NOTHING`, [JSON.stringify(defaultSettings)]);
+  if (typeof seedDefaultLeaderboardRewards === "function") {
+    seedDefaultLeaderboardRewards(nk);
+  }
 }
 
 function createMonetizationTables(nk, logger) {
@@ -1792,7 +2998,6 @@ function createMonetizationTables(nk, logger) {
   nk.sqlExec("ALTER TABLE monetization_ad_rewards ADD COLUMN IF NOT EXISTS consumed_at TIMESTAMPTZ", []);
   nk.sqlExec("ALTER TABLE monetization_ad_rewards ADD COLUMN IF NOT EXISTS delivery_source TEXT NOT NULL DEFAULT 'ad'", []);
   nk.sqlExec("ALTER TABLE monetization_ad_rewards ADD COLUMN IF NOT EXISTS client_request_id TEXT NOT NULL DEFAULT ''", []);
-  nk.sqlExec("CREATE UNIQUE INDEX IF NOT EXISTS monetization_ad_request_uq ON monetization_ad_rewards(user_id,client_request_id) WHERE client_request_id<>''", []);
   nk.sqlExec(`
         CREATE TABLE IF NOT EXISTS monetization_daily_reward_claims (
             user_id         TEXT NOT NULL,
@@ -1847,8 +3052,8 @@ function createMonetizationTables(nk, logger) {
         token_hash TEXT PRIMARY KEY,order_id TEXT NOT NULL UNIQUE REFERENCES monetization_purchase_orders(id),
         user_id TEXT NOT NULL,target_server_id TEXT NOT NULL,target_generation INT NOT NULL,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());`, []);
-  nk.sqlExec(`DROP INDEX IF EXISTS monetization_ad_request_uq;
-      CREATE UNIQUE INDEX IF NOT EXISTS monetization_ad_request_scope_uq ON monetization_ad_rewards(user_id,target_server_id,target_generation,client_request_id) WHERE client_request_id<>'';
+  nk.sqlExec(`CREATE UNIQUE INDEX IF NOT EXISTS monetization_ad_request_scope_uq ON monetization_ad_rewards(user_id,target_server_id,target_generation,client_request_id) WHERE client_request_id<>'';
+      DROP INDEX IF EXISTS monetization_ad_request_uq;
       DO $scope$ BEGIN
         IF EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='monetization_daily_reward_claims'::regclass AND contype='p' AND pg_get_constraintdef(oid) NOT LIKE '%target_server_id%') THEN
           ALTER TABLE monetization_daily_reward_claims DROP CONSTRAINT monetization_daily_reward_claims_pkey;
@@ -1912,6 +3117,22 @@ function createMonetizationTables(nk, logger) {
       CREATE TABLE IF NOT EXISTS payment_delivery_audit (
         id BIGSERIAL PRIMARY KEY,actor TEXT NOT NULL,action TEXT NOT NULL,order_id TEXT NOT NULL DEFAULT '',token_hash TEXT NOT NULL,
         reason TEXT NOT NULL,job_revision BIGINT NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());`, []);
+  nk.sqlExec(`ALTER TABLE monetization_purchase_orders ADD COLUMN IF NOT EXISTS is_test_purchase BOOLEAN NOT NULL DEFAULT FALSE;
+      ALTER TABLE monetization_purchase_orders ADD COLUMN IF NOT EXISTS accounting_class TEXT NOT NULL DEFAULT 'commercial';
+      UPDATE monetization_purchase_orders SET is_test_purchase = TRUE, accounting_class = 'sandbox_test'
+        WHERE (COALESCE(vip_environment, '') = 'mock' OR transaction_id LIKE 'mock%' OR transaction_id LIKE 'test%') AND accounting_class = 'commercial';
+      DO $fin_fk$ BEGIN
+        IF EXISTS (
+          SELECT 1 FROM pg_constraint
+          WHERE conrelid = 'payment_financial_records'::regclass
+            AND conname = 'payment_financial_records_purchase_order_id_fkey'
+            AND confdeltype = 'c'
+        ) THEN
+          ALTER TABLE payment_financial_records DROP CONSTRAINT payment_financial_records_purchase_order_id_fkey;
+          ALTER TABLE payment_financial_records ADD CONSTRAINT payment_financial_records_purchase_order_id_fkey
+            FOREIGN KEY (purchase_order_id) REFERENCES monetization_purchase_orders(id) ON DELETE RESTRICT;
+        END IF;
+      END $fin_fk$;`, []);
   logger.info("Monetization tables created/verified.");
 }
 
@@ -2689,7 +3910,6 @@ const seedCompileRequest = (ctx, logger, nk, payload) => {
     logger.info(`Seeded ${inserted} rows into ${table}`);
     return JSON.stringify(__spreadValues({ success: true, table, inserted }, preservedLevelledStages.length ? { preserved_levelled: preservedLevelledStages.length } : {}));
   } catch (error) {
-    logger.error("Seed request failed: %s", String(error));
     return JSON.stringify({ error: "Seed failed; no changes committed", code: 422 });
   }
 };
@@ -2722,7 +3942,6 @@ function seedCompileBundle(ctx, logger, nk, data) {
     nk.sqlExec("DO " + seedSqlLiteral("BEGIN\nPERFORM pg_advisory_xact_lock(143,2);\n" + compiled.map((sql) => "EXECUTE " + seedSqlLiteral(sql) + ";").join("\n") + "\nEND"), []);
     return JSON.stringify({ success: true, table: "bundle", atomic: true, results });
   } catch (error) {
-    logger.error("Atomic seed bundle rolled back: %s", String(error));
     return JSON.stringify({ error: "Atomic seed bundle rolled back", code: 409 });
   }
 }
@@ -2842,17 +4061,158 @@ const seedGameData = (ctx, logger, nk, payload) => {
     if (applied !== "applied") return JSON.stringify({ success: true, table: "bundle", atomic: true, skipped: true, seed_state: applied, inserted: 0, results: [] });
     return JSON.stringify(Object.assign({}, result, { skipped: false, seed_state: "initialized" }));
   } catch (error) {
-    logger.error("Initial seed rolled back: %s", String(error));
     return JSON.stringify({ error: "Initial seed failed; no changes committed", code: 409 });
   }
 };
 
+var __defProp = Object.defineProperty;
+var __defProps = Object.defineProperties;
+var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
+var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __propIsEnum = Object.prototype.propertyIsEnumerable;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __spreadValues = (a, b) => {
+  for (var prop in b || (b = {}))
+    if (__hasOwnProp.call(b, prop))
+      __defNormalProp(a, prop, b[prop]);
+  if (__getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(b)) {
+      if (__propIsEnum.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    }
+  return a;
+};
+var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 const EVENT_TIMEZONE_OFFSET_MS = 7 * 60 * 60 * 1e3;
 const EVENT_UPCOMING_WINDOW_MS = 24 * 60 * 60 * 1e3;
 function eventObject(value) {
   return value && typeof value === "object" && !Array.isArray(value) ? value : {};
 }
+function eventParseJsonb(val) {
+  if (typeof parseJsonb === "function") return parseJsonb(val);
+  if (val === null || val === void 0) return null;
+  if (typeof val === "string") {
+    try {
+      return JSON.parse(val);
+    } catch (_e) {
+      return val;
+    }
+  }
+  return val;
+}
+function eventLoadRelationalCampaigns(nk, includeInactive) {
+  var _a;
+  try {
+    const reg = nk.sqlQuery("SELECT to_regclass('game_event_campaigns')::TEXT AS reg", []);
+    if (!reg.length || !reg[0].reg) return null;
+    migrateLegacyEventCampaigns(nk);
+    const whereSql = includeInactive ? "" : "WHERE active = TRUE";
+    const campaignRows = nk.sqlQuery(
+      `SELECT event_id, server_id, version, active, sort_order, title, subtitle, banner_title,
+                    description, route_id, required_level, required_vip, timezone,
+                    to_char(starts_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD"T"HH24:MI:SS"+07:00"') AS starts_at_iso,
+                    to_char(ends_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD"T"HH24:MI:SS"+07:00"') AS ends_at_iso,
+                    recurrence_interval, revision::TEXT AS revision, created_by, updated_by,
+                    to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS created_at_iso,
+                    to_char(updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS updated_at_iso
+             FROM game_event_campaigns
+             ${whereSql}
+             ORDER BY sort_order ASC, starts_at DESC, event_id ASC`,
+      []
+    );
+    const questRows = nk.sqlQuery(
+      `SELECT event_id, quest_id, sort_order, name, quest_type, target, icon_type, icon_key,
+                    filters, normal_rewards, vip_required_level, vip_rewards
+             FROM game_event_quests
+             ORDER BY event_id ASC, sort_order ASC, id ASC`,
+      []
+    );
+    const questsByEvent = {};
+    for (let i = 0; i < questRows.length; i++) {
+      const q = questRows[i];
+      const eid = String(q.event_id);
+      if (!questsByEvent[eid]) questsByEvent[eid] = [];
+      const filters = eventObject(eventParseJsonb(q.filters));
+      const normal = Array.isArray(eventParseJsonb(q.normal_rewards)) ? eventParseJsonb(q.normal_rewards) : [];
+      const vipGrants = Array.isArray(eventParseJsonb(q.vip_rewards)) ? eventParseJsonb(q.vip_rewards) : [];
+      const questObj = {
+        quest_id: String(q.quest_id),
+        sort_order: Number(q.sort_order || 0),
+        name: String(q.name || q.quest_id),
+        type: String(q.quest_type),
+        target: Math.max(1, Number(q.target || 1)),
+        icon_type: String(q.icon_type || "pack"),
+        icon_key: String(q.icon_key || "gem_pouch"),
+        rewards: {
+          normal,
+          vip: {
+            required_vip: Math.max(0, Number((_a = q.vip_required_level) != null ? _a : 1)),
+            grants: vipGrants
+          }
+        }
+      };
+      if (Object.keys(filters).length > 0) {
+        questObj.filters = filters;
+      }
+      questsByEvent[eid].push(questObj);
+    }
+    return campaignRows.map((row) => {
+      const eid = String(row.event_id);
+      return {
+        event_id: eid,
+        server_id: String(row.server_id || "__global__"),
+        version: Math.max(1, Number(row.version || 1)),
+        active: Boolean(row.active),
+        sort_order: Number(row.sort_order || 0),
+        title: String(row.title || "S\u1EF0 KI\u1EC6N"),
+        subtitle: String(row.subtitle || ""),
+        banner_title: String(row.banner_title || row.title || ""),
+        description: String(row.description || ""),
+        route_id: String(row.route_id || ""),
+        starts_at: String(row.starts_at_iso),
+        ends_at: String(row.ends_at_iso),
+        recurrence: { interval: String(row.recurrence_interval || "none") },
+        requirements: {
+          level: Math.max(1, Number(row.required_level || 1)),
+          vip: Math.max(0, Number(row.required_vip || 0))
+        },
+        quests: questsByEvent[eid] || [],
+        revision: String(row.revision || "1"),
+        created_by: String(row.created_by || "system"),
+        updated_by: String(row.updated_by || "system"),
+        created_at: String(row.created_at_iso || ""),
+        updated_at: String(row.updated_at_iso || "")
+      };
+    });
+  } catch (_e) {
+    return null;
+  }
+}
 function eventConfig(nk) {
+  const relational = eventLoadRelationalCampaigns(nk, true);
+  if (relational !== null) {
+    if (relational.length > 0) {
+      return {
+        schema_version: 2,
+        timezone: "Asia/Ho_Chi_Minh",
+        upcoming_window_hours: 24,
+        events: relational
+      };
+    }
+    const migrated = nk.sqlQuery(
+      "SELECT 1 FROM admin_event_campaign_audit WHERE action = 'legacy_migration' LIMIT 1",
+      []
+    );
+    if (migrated.length > 0) {
+      return {
+        schema_version: 2,
+        timezone: "Asia/Ho_Chi_Minh",
+        upcoming_window_hours: 24,
+        events: []
+      };
+    }
+  }
   return eventObject(readContentConfig(nk, "events"));
 }
 function eventDefinitions(nk) {
@@ -3013,13 +4373,13 @@ function eventReadState(nk, userId, campaign, occurrence) {
   const key = eventStorageKey(String(campaign.event_id), Math.max(1, Number(campaign.version || 1)), occurrence.occurrence_id);
   const found = nk.storageRead([{ collection: "player_event_progress", key, userId }]);
   const object = found.length > 0 ? found[0] : null;
-  const raw = object ? eventObject(object.value) : eventEmptyState(campaign, occurrence);
+  const raw = object ? JSON.parse(JSON.stringify(eventObject(object.value))) : eventEmptyState(campaign, occurrence);
   return { key, object, state: {
     event_id: String(campaign.event_id),
     version: Math.max(1, Number(campaign.version || 1)),
     occurrence_id: occurrence.occurrence_id,
-    progress: eventObject(raw.progress),
-    claimed: eventObject(raw.claimed),
+    progress: Object.assign(/* @__PURE__ */ Object.create(null), eventObject(raw.progress)),
+    claimed: Object.assign(/* @__PURE__ */ Object.create(null), eventObject(raw.claimed)),
     processed_receipts: Array.isArray(raw.processed_receipts) ? raw.processed_receipts.map((id) => String(id)).slice(-200) : []
   } };
 }
@@ -3130,6 +4490,53 @@ function eventQuestMatches(quest, triggerType, context) {
   }
   return true;
 }
+function eventPrepareProgressPlans(ctx, nk, profile, triggers) {
+  if (!Array.isArray(triggers) || triggers.length > 256) throw Error("EVENT_PROGRESS_LIMIT");
+  for (const trigger of triggers) {
+    if (!trigger || typeof trigger.type !== "string" || !/^[a-z_]{1,64}$/.test(trigger.type) || !Number.isSafeInteger(trigger.amount) || trigger.amount < 0 || !trigger.context || typeof trigger.context !== "object" || Array.isArray(trigger.context)) throw Error("EVENT_PROGRESS_INVALID");
+  }
+  if (!triggers.length) return [];
+  const config = eventConfig(nk);
+  if (!Array.isArray(config.events) || config.events.length && eventValidateConfig(config)) throw Error("EVENT_PROGRESS_INVALID");
+  const eligible = Object.assign({}, eventObject(profile), { vip: readVipProgress(nk, ctx.userId, monetizationMode(ctx)).level });
+  const now = Date.now(), plans = [];
+  for (const campaign of config.events) {
+    if (campaign.active === false) continue;
+    const occurrence = eventOccurrence(campaign, now);
+    if (!occurrence || occurrence.phase !== "active" || !eventRequirements(campaign, eligible).eligible) continue;
+    const changes = /* @__PURE__ */ Object.create(null);
+    for (const quest of campaign.quests) {
+      for (const trigger of triggers) {
+        if (!eventQuestMatches(quest, trigger.type, trigger.context)) continue;
+        const id2 = quest.quest_id, cap = quest.target;
+        if (typeof id2 !== "string" || !/^[A-Za-z0-9_.-]{1,96}$/.test(id2) || !Number.isSafeInteger(cap) || cap < 1)
+          throw Error("EVENT_PROGRESS_INVALID");
+        const mode = quest.type === "user_level_reached" ? "max" : "add";
+        if (!changes[id2]) changes[id2] = { quest_id: id2, mode, amount: trigger.amount, cap };
+        else changes[id2].amount = mode === "max" ? Math.max(changes[id2].amount, trigger.amount) : changes[id2].amount + trigger.amount;
+        if (!Number.isSafeInteger(changes[id2].amount)) throw Error("EVENT_PROGRESS_LIMIT");
+      }
+    }
+    const quests = Object.keys(changes).sort();
+    if (!quests.length) continue;
+    const id = campaign.event_id, version = campaign.version;
+    if (typeof id !== "string" || !/^[A-Za-z0-9_.-]{1,64}$/.test(id) || !Number.isSafeInteger(version) || version < 1)
+      throw Error("EVENT_PROGRESS_INVALID");
+    if (quests.length > 256) throw Error("EVENT_PROGRESS_LIMIT");
+    plans.push({
+      event_id: id,
+      version,
+      occurrence_id: occurrence.occurrence_id,
+      key: id + "_v" + String(version) + "_" + occurrence.occurrence_id,
+      starts_at_ms: occurrence.starts_at_ms,
+      ends_at_ms: occurrence.ends_at_ms,
+      changes: quests.map((q) => changes[q])
+    });
+  }
+  plans.sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+  if (plans.length > 64 || JSON.stringify(plans).length > 1048576) throw Error("EVENT_PROGRESS_LIMIT");
+  return plans;
+}
 function eventRecord(nk, userId, triggerType, amount, context, idempotencyKey) {
   if (!userId || amount <= 0 || !idempotencyKey) return;
   try {
@@ -3229,7 +4636,55 @@ const eventList = (ctx, _logger, nk, _payload) => {
   upcomingEvents.sort(newestFirst);
   return JSON.stringify({ success: true, server_time_ms: now, active_events: activeEvents, upcoming_events: upcomingEvents });
 };
+function economyEventBegin(ctx, nk, payload) {
+  if (!ctx.env || ctx.env.LOG_ECONOMY_ENABLED !== "true") return null;
+  if (typeof payload !== "string" || payload.length > 8192) throw Error("INVALID_PROFILE_COMMAND");
+  let raw;
+  try {
+    raw = JSON.parse(payload || "{}");
+  } catch (_error) {
+    throw Error("INVALID_PROFILE_COMMAND");
+  }
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw Error("INVALID_PROFILE_COMMAND");
+  const req = raw;
+  if (typeof req.event_id !== "string" || !/^[A-Za-z0-9_.-]{1,64}$/.test(req.event_id) || typeof req.quest_id !== "string" || !/^[A-Za-z0-9_.-]{1,96}$/.test(req.quest_id) || typeof req.version !== "number" || !Number.isSafeInteger(req.version) || req.version < 1 || typeof req.occurrence_id !== "string" || !/^[1-9][0-9]{0,15}$/.test(req.occurrence_id) || !Number.isSafeInteger(Number(req.occurrence_id)) || req.track !== "normal" && req.track !== "vip") throw Error("INVALID_PROFILE_COMMAND");
+  return economyProfileBegin(ctx, nk, "event_claim", payload, {
+    event_id: req.event_id,
+    version: req.version,
+    occurrence_id: req.occurrence_id,
+    quest_id: req.quest_id,
+    track: req.track
+  });
+}
 const eventClaim = (ctx, _logger, nk, payload) => {
+  const enabled = !!ctx.env && ctx.env.LOG_ECONOMY_ENABLED === "true";
+  let operation = null;
+  try {
+    if (enabled) {
+      operation = economyEventBegin(ctx, nk, payload);
+      if (!operation) throw Error("ECONOMY_UNAVAILABLE");
+      if (operation.prior !== null) return operation.prior;
+    }
+    const result = eventClaimPlan(ctx, nk, payload, operation);
+    if (operation && JSON.parse(result).success !== true) {
+      const replay = economyProfileBegin(ctx, nk, operation.source, JSON.stringify({ request_id: operation.requestId }), operation.command);
+      if (replay && replay.prior !== null) return replay.prior;
+    }
+    return result;
+  } catch (error) {
+    if (!enabled) throw error;
+    if (operation) {
+      try {
+        const replay = economyProfileBegin(ctx, nk, operation.source, JSON.stringify({ request_id: operation.requestId }), operation.command);
+        if (replay && replay.prior !== null) return replay.prior;
+      } catch (replayError) {
+        return economyProfileError(replayError);
+      }
+    }
+    return economyProfileError(error);
+  }
+};
+function eventClaimPlan(ctx, nk, payload, operation) {
   let req = {};
   try {
     req = JSON.parse(payload || "{}");
@@ -3241,11 +4696,12 @@ const eventClaim = (ctx, _logger, nk, payload) => {
   const questId = String(req.quest_id || "");
   const requestedTrack = String(req.track || "normal");
   if (requestedTrack !== "normal" && requestedTrack !== "vip") return JSON.stringify({ success: false, message: "Invalid reward track" });
-  const campaign = eventDefinitions(nk).find((entry) => String(entry.event_id) === eventId);
+  const campaign = eventDefinitions(nk).find((entry) => String(entry.event_id) === eventId && (req.version === void 0 || Number(entry.version || 1) === req.version));
   const occurrence = campaign ? eventOccurrence(campaign, Date.now()) : null;
   if (!campaign || !occurrence || occurrence.phase !== "active" || occurrence.occurrence_id !== occurrenceId) {
     return JSON.stringify({ success: false, message: "Event occurrence is not active" });
   }
+  if (operation) operation.eventWindow = { starts_at_ms: occurrence.starts_at_ms, ends_at_ms: occurrence.ends_at_ms };
   const objects = nk.storageRead([
     { collection: "player_profiles", key: "main", userId: ctx.userId },
     { collection: "player_inventory", key: "items", userId: ctx.userId },
@@ -3265,9 +4721,20 @@ const eventClaim = (ctx, _logger, nk, payload) => {
   const quest = campaign.quests.find((entry) => String(entry.quest_id || "") === questId);
   if (!quest) return JSON.stringify({ success: false, message: "Unknown event quest" });
   const stored = eventReadState(nk, ctx.userId, campaign, occurrence);
+  if (operation) {
+    const exactKey = eventId + "_v" + String(req.version) + "_" + occurrenceId;
+    const prefix = operation.scope === "legacy" ? "" : operation.scope + ":";
+    if (stored.key !== exactKey || (prefix + exactKey).length > 128) throw Error("INVALID_EVENT_BUNDLE");
+    if (stored.object) {
+      const raw = stored.object.value;
+      if (!raw || typeof raw !== "object" || Array.isArray(raw) || raw.event_id !== eventId || raw.version !== req.version || raw.occurrence_id !== occurrenceId || !raw.progress || typeof raw.progress !== "object" || Array.isArray(raw.progress) || !raw.claimed || typeof raw.claimed !== "object" || Array.isArray(raw.claimed) || !Array.isArray(raw.processed_receipts)) throw Error("EVENT_STATE_CONFLICT");
+      stored.state = JSON.parse(JSON.stringify(raw));
+    }
+  }
+  stored.state.claimed = Object.assign(/* @__PURE__ */ Object.create(null), eventObject(stored.state.claimed));
   const progress = eventQuestProgress(quest, stored.state, profile, compliance);
   if (progress < Math.max(1, Number(quest.target || 1))) return JSON.stringify({ success: false, message: "Quest is not completed" });
-  const questClaims = eventObject(stored.state.claimed[questId]);
+  const questClaims = Object.assign({}, eventObject(Object.prototype.hasOwnProperty.call(stored.state.claimed, questId) ? stored.state.claimed[questId] : null));
   if (questClaims.normal === true || questClaims.vip === true) return JSON.stringify({ success: false, message: "Reward was already claimed" });
   const tracks = eventRewardTracks(quest);
   const vipEligible = tracks.vip.grants.length > 0 && Number(profile.vip || 0) >= Number(tracks.vip.required_vip || 1);
@@ -3280,8 +4747,24 @@ const eventClaim = (ctx, _logger, nk, payload) => {
   const issued = eventApplyGrants(nk, profile, items, vipScaleRewardGrants(nk, grants, Number(profile.vip || 0)));
   if (!issued) return JSON.stringify({ success: false, message: "Invalid event reward configuration" });
   questClaims[track] = true;
-  stored.state.claimed[questId] = questClaims;
+  Object.defineProperty(stored.state.claimed, questId, { value: questClaims, writable: true, enumerable: true, configurable: true });
   inventory.items = items;
+  const response = {
+    success: true,
+    event_id: eventId,
+    event_version: Number(campaign.version || 1),
+    occurrence_id: occurrenceId,
+    quest_id: questId,
+    track,
+    grants: issued,
+    profile,
+    inventory: items,
+    event: eventView(nk, campaign, occurrence, stored.state, profile, compliance)
+  };
+  if (operation) return economyProfileCommit(ctx, nk, operation, profileObject.version, profile, response, [
+    { collection: "player_inventory", expected_version: inventoryObject.version, value: inventory },
+    { collection: "player_event_progress", key: stored.key, expected_version: stored.object ? stored.object.version : "*", value: stored.state }
+  ]);
   const writes = nk.storageWrite([
     {
       collection: "player_profiles",
@@ -3312,18 +4795,1303 @@ const eventClaim = (ctx, _logger, nk, payload) => {
     }
   ]);
   if (writes.length !== 3) return JSON.stringify({ success: false, message: "Could not persist event reward" });
+  return JSON.stringify(response);
+}
+const EVENT_SUPPORTED_QUEST_TYPES = [
+  "stage_clear",
+  "enemy_kill",
+  "specific_stage_clear",
+  "element_upgrade",
+  "talisman_enhance",
+  "profile_complete",
+  "user_level_reached",
+  "stamina_spent",
+  "item_earned"
+];
+const EVENT_SUPPORTED_RECURRENCES = ["none", "week", "month", "year"];
+const EVENT_SUPPORTED_ROUTES = ["", "arc_select", "element_upgrade", "talisman", "inventory", "profile_update"];
+const EVENT_SUPPORTED_ICON_TYPES = ["ui", "pack", "extra"];
+const EVENT_SUPPORTED_ELEMENTS = ["metal", "water", "wood", "fire", "earth"];
+function createEventCampaignTables(nk, logger) {
+  const statements = [
+    `CREATE TABLE IF NOT EXISTS game_event_campaigns (
+            event_id            TEXT PRIMARY KEY CHECK (event_id ~ '^[A-Za-z0-9_.-]{1,64}$'),
+            server_id           TEXT NOT NULL DEFAULT '__global__',
+            version             INT NOT NULL DEFAULT 1 CHECK (version >= 1),
+            active              BOOLEAN NOT NULL DEFAULT TRUE,
+            sort_order          INT NOT NULL DEFAULT 0,
+            title               TEXT NOT NULL CHECK (length(trim(title)) BETWEEN 1 AND 160),
+            subtitle            TEXT NOT NULL DEFAULT '',
+            banner_title        TEXT NOT NULL DEFAULT '',
+            description         TEXT NOT NULL DEFAULT '',
+            route_id            TEXT NOT NULL DEFAULT '',
+            required_level      INT NOT NULL DEFAULT 1 CHECK (required_level >= 1),
+            required_vip        INT NOT NULL DEFAULT 0 CHECK (required_vip >= 0),
+            timezone            TEXT NOT NULL DEFAULT 'Asia/Ho_Chi_Minh',
+            starts_at           TIMESTAMPTZ NOT NULL,
+            ends_at             TIMESTAMPTZ NOT NULL CHECK (ends_at > starts_at),
+            recurrence_interval TEXT NOT NULL DEFAULT 'none' CHECK (recurrence_interval IN ('none', 'week', 'month', 'year')),
+            revision            BIGINT NOT NULL DEFAULT 1 CHECK (revision >= 1),
+            created_by          TEXT NOT NULL DEFAULT 'system',
+            updated_by          TEXT NOT NULL DEFAULT 'system',
+            created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )`,
+    `CREATE INDEX IF NOT EXISTS game_event_campaigns_active_sort_idx
+            ON game_event_campaigns (active, sort_order ASC, starts_at DESC, event_id ASC)`,
+    `CREATE TABLE IF NOT EXISTS game_event_quests (
+            id                  BIGSERIAL PRIMARY KEY,
+            event_id            TEXT NOT NULL REFERENCES game_event_campaigns(event_id) ON DELETE CASCADE,
+            quest_id            TEXT NOT NULL CHECK (quest_id ~ '^[A-Za-z0-9_.-]{1,96}$'),
+            sort_order          INT NOT NULL DEFAULT 0,
+            name                TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 200),
+            quest_type          TEXT NOT NULL CHECK (quest_type IN (
+                'stage_clear', 'enemy_kill', 'specific_stage_clear', 'element_upgrade',
+                'talisman_enhance', 'profile_complete', 'user_level_reached', 'stamina_spent', 'item_earned'
+            )),
+            target              INT NOT NULL CHECK (target >= 1),
+            icon_type           TEXT NOT NULL DEFAULT 'pack' CHECK (icon_type IN ('ui', 'pack', 'extra')),
+            icon_key            TEXT NOT NULL DEFAULT 'gem_pouch',
+            filters             JSONB NOT NULL DEFAULT '{}'::jsonb,
+            normal_rewards      JSONB NOT NULL DEFAULT '[]'::jsonb,
+            vip_required_level  INT NOT NULL DEFAULT 1 CHECK (vip_required_level >= 0),
+            vip_rewards         JSONB NOT NULL DEFAULT '[]'::jsonb,
+            UNIQUE (event_id, quest_id)
+        )`,
+    `CREATE INDEX IF NOT EXISTS game_event_quests_event_sort_idx
+            ON game_event_quests (event_id, sort_order ASC, id ASC)`,
+    `CREATE TABLE IF NOT EXISTS admin_event_campaign_audit (
+            id                  BIGSERIAL PRIMARY KEY,
+            event_id            TEXT NOT NULL,
+            actor               TEXT NOT NULL,
+            action              TEXT NOT NULL,
+            reason              TEXT NOT NULL DEFAULT '',
+            details             JSONB NOT NULL DEFAULT '{}'::jsonb,
+            created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )`,
+    `CREATE INDEX IF NOT EXISTS admin_event_campaign_audit_lookup_idx
+            ON admin_event_campaign_audit (event_id, created_at DESC)`
+  ];
+  for (let i = 0; i < statements.length; i++) {
+    nk.sqlExec(statements[i], []);
+  }
+  migrateLegacyEventCampaigns(nk, logger);
+}
+function migrateLegacyEventCampaigns(nk, logger) {
+  var _a;
+  try {
+    const done = nk.sqlQuery(
+      "SELECT 1 FROM admin_event_campaign_audit WHERE action = 'legacy_migration' LIMIT 1",
+      []
+    );
+    if (done.length > 0) return;
+    const existingCount = nk.sqlQuery("SELECT COUNT(*)::INT AS c FROM game_event_campaigns", []);
+    if (existingCount.length > 0 && Number(existingCount[0].c || 0) > 0) {
+      nk.sqlExec(
+        `INSERT INTO admin_event_campaign_audit (event_id, actor, action, reason, details)
+                 VALUES ('__all__', 'system', 'legacy_migration', 'Table already populated', $1::jsonb)`,
+        [JSON.stringify({ skipped: true, reason: "table_already_populated" })]
+      );
+      return;
+    }
+    const rawRows = nk.sqlQuery("SELECT payload FROM game_content_configs WHERE id = 'events' LIMIT 1", []);
+    if (!rawRows.length || !rawRows[0].payload) return;
+    const rawConfig = eventObject(eventParseJsonb(rawRows[0].payload));
+    const rawEvents = Array.isArray(rawConfig.events) ? rawConfig.events : [];
+    if (!rawEvents.length) return;
+    const migratedIds = [];
+    for (let idx = 0; idx < rawEvents.length; idx++) {
+      const c = eventObject(rawEvents[idx]);
+      const eventId = String(c.event_id || "").trim();
+      if (!eventId || !/^[A-Za-z0-9_.-]{1,64}$/.test(eventId)) continue;
+      const version = Math.max(1, Math.floor(Number(c.version || 1)));
+      const active = c.active !== false;
+      const title = String(c.title || eventId).trim().slice(0, 160);
+      const subtitle = String(c.subtitle || "").trim();
+      const bannerTitle = String(c.banner_title || title).trim();
+      const description = String(c.description || "").trim();
+      const routeId = String(c.route_id || "").trim();
+      const reqObj = eventObject(c.requirements);
+      const requiredLevel = Math.max(1, Math.floor(Number(reqObj.level || 1)));
+      const requiredVip = Math.max(0, Math.floor(Number(reqObj.vip || 0)));
+      const startsAtMs = eventParseTime(c.starts_at);
+      const endsAtMs = eventParseTime(c.ends_at);
+      if (startsAtMs <= 0 || endsAtMs <= startsAtMs) continue;
+      const startsAtIso = new Date(startsAtMs).toISOString();
+      const endsAtIso = new Date(endsAtMs).toISOString();
+      const recInterval = String(eventObject(c.recurrence).interval || "none").toLowerCase();
+      const validInterval = EVENT_SUPPORTED_RECURRENCES.indexOf(recInterval) >= 0 ? recInterval : "none";
+      nk.sqlExec(
+        `INSERT INTO game_event_campaigns
+                    (event_id, server_id, version, active, sort_order, title, subtitle, banner_title,
+                     description, route_id, required_level, required_vip, timezone, starts_at, ends_at,
+                     recurrence_interval, revision, created_by, updated_by)
+                 VALUES ($1, '__global__', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'Asia/Ho_Chi_Minh',
+                         $12::TIMESTAMPTZ, $13::TIMESTAMPTZ, $14, 1, 'migration', 'migration')
+                 ON CONFLICT (event_id) DO NOTHING`,
+        [
+          eventId,
+          version,
+          active,
+          idx + 1,
+          title,
+          subtitle,
+          bannerTitle,
+          description,
+          routeId,
+          requiredLevel,
+          requiredVip,
+          startsAtIso,
+          endsAtIso,
+          validInterval
+        ]
+      );
+      const quests = Array.isArray(c.quests) ? c.quests : [];
+      for (let qIdx = 0; qIdx < quests.length; qIdx++) {
+        const q = eventObject(quests[qIdx]);
+        const questId = String(q.quest_id || "").trim();
+        const questType = String(q.type || "").trim();
+        if (!questId || !/^[A-Za-z0-9_.-]{1,96}$/.test(questId)) continue;
+        if (EVENT_SUPPORTED_QUEST_TYPES.indexOf(questType) < 0) continue;
+        const name = String(q.name || questId).trim().slice(0, 200);
+        const target = Math.max(1, Math.floor(Number(q.target || 1)));
+        const iconTypeRaw = String(q.icon_type || "pack").trim();
+        const iconType = EVENT_SUPPORTED_ICON_TYPES.indexOf(iconTypeRaw) >= 0 ? iconTypeRaw : "pack";
+        const iconKey = String(q.icon_key || "gem_pouch").trim() || "gem_pouch";
+        const filters = eventObject(q.filters);
+        const tracks = eventRewardTracks(q);
+        nk.sqlExec(
+          `INSERT INTO game_event_quests
+                        (event_id, quest_id, sort_order, name, quest_type, target, icon_type, icon_key,
+                         filters, normal_rewards, vip_required_level, vip_rewards)
+                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::JSONB, $10::JSONB, $11, $12::JSONB)
+                     ON CONFLICT (event_id, quest_id) DO NOTHING`,
+          [
+            eventId,
+            questId,
+            qIdx + 1,
+            name,
+            questType,
+            target,
+            iconType,
+            iconKey,
+            JSON.stringify(filters),
+            JSON.stringify(tracks.normal),
+            Math.max(0, Math.floor(Number((_a = tracks.vip.required_vip) != null ? _a : 1))),
+            JSON.stringify(tracks.vip.grants)
+          ]
+        );
+      }
+      migratedIds.push(eventId);
+    }
+    nk.sqlExec(
+      `INSERT INTO admin_event_campaign_audit (event_id, actor, action, reason, details)
+             VALUES ('__all__', 'system', 'legacy_migration', 'Auto-migrated from game_content_configs.events', $1::jsonb)`,
+      [JSON.stringify({ migrated_events: migratedIds })]
+    );
+    if (logger && logger.info) {
+      logger.info("Migrated legacy game_content_configs.events to game_event_campaigns: " + migratedIds.join(", "));
+    }
+  } catch (_e) {
+  }
+}
+function syncEventCampaignsProjection(nk) {
+  const relational = eventLoadRelationalCampaigns(nk, true);
+  if (relational === null) return;
+  const payload = {
+    schema_version: 2,
+    timezone: "Asia/Ho_Chi_Minh",
+    upcoming_window_hours: 24,
+    events: relational.map((c) => ({
+      event_id: c.event_id,
+      version: c.version,
+      active: c.active,
+      title: c.title,
+      subtitle: c.subtitle,
+      banner_title: c.banner_title,
+      description: c.description,
+      route_id: c.route_id,
+      starts_at: c.starts_at,
+      ends_at: c.ends_at,
+      recurrence: c.recurrence,
+      requirements: c.requirements,
+      quests: (c.quests || []).map((q) => {
+        const out = {
+          quest_id: q.quest_id,
+          name: q.name,
+          type: q.type,
+          target: q.target,
+          icon_type: q.icon_type,
+          icon_key: q.icon_key,
+          rewards: q.rewards
+        };
+        if (q.filters && Object.keys(q.filters).length > 0) {
+          out.filters = q.filters;
+        }
+        return out;
+      })
+    }))
+  };
+  nk.sqlExec(
+    `INSERT INTO game_content_configs (id, payload, active, updated_at)
+         VALUES ('events', $1::JSONB, TRUE, NOW())
+         ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, active = TRUE, updated_at = NOW()`,
+    [JSON.stringify(payload)]
+  );
+}
+function eventAdminError(code, message) {
+  return JSON.stringify({ success: false, code, message });
+}
+function eventRequireAdmin(ctx) {
+  if (!ctx || !ctx.userId) throw { message: "Authentication required", code: 16 };
+  if (typeof isConfigAdmin === "function" ? !isConfigAdmin(ctx) : false) {
+    throw { message: "Forbidden", code: 7 };
+  }
+}
+function eventParseRevision(val) {
+  if (typeof val === "number" && Number.isSafeInteger(val) && val >= 1) return String(val);
+  if (typeof val === "string" && /^[1-9][0-9]{0,17}$/.test(val.trim())) return val.trim();
+  return null;
+}
+function eventComputeFutureOccurrences(campaign, now, limit) {
+  const anchorStart = eventParseTime(campaign.starts_at);
+  const anchorEnd = eventParseTime(campaign.ends_at);
+  const duration = anchorEnd - anchorStart;
+  if (anchorStart <= 0 || duration <= 0) return [];
+  const interval = String(eventObject(campaign.recurrence).interval || "none").toLowerCase();
+  const results = [];
+  let probe = now;
+  for (let k = 0; k < limit; k++) {
+    let currentStart = anchorStart;
+    let nextStart = anchorStart;
+    if (interval === "week") {
+      const step = 7 * 864e5;
+      const index = Math.max(0, Math.floor((probe - anchorStart) / step));
+      currentStart = anchorStart + index * step;
+      nextStart = probe < anchorStart ? anchorStart : currentStart + step;
+    } else if (interval === "month") {
+      const anchor = eventLocalParts(anchorStart);
+      const current = eventLocalParts(probe);
+      let monthIndex = current.year * 12 + current.month;
+      currentStart = eventMonthlyOccurrence(anchor, monthIndex);
+      while ((currentStart <= 0 || currentStart > probe) && monthIndex >= anchor.year * 12 + anchor.month) {
+        monthIndex--;
+        currentStart = eventMonthlyOccurrence(anchor, monthIndex);
+      }
+      let nextIndex = Math.max(monthIndex + 1, anchor.year * 12 + anchor.month);
+      nextStart = eventMonthlyOccurrence(anchor, nextIndex);
+      while (nextStart <= 0 || nextStart <= probe) {
+        nextIndex++;
+        nextStart = eventMonthlyOccurrence(anchor, nextIndex);
+      }
+    } else if (interval === "year") {
+      const anchor = eventLocalParts(anchorStart);
+      let year = eventLocalParts(probe).year;
+      currentStart = eventYearlyOccurrence(anchor, year);
+      while ((currentStart <= 0 || currentStart > probe) && year >= anchor.year) {
+        year--;
+        currentStart = eventYearlyOccurrence(anchor, year);
+      }
+      let nextYear = Math.max(year + 1, anchor.year);
+      nextStart = eventYearlyOccurrence(anchor, nextYear);
+      while (nextStart <= 0 || nextStart <= probe) {
+        nextYear++;
+        nextStart = eventYearlyOccurrence(anchor, nextYear);
+      }
+    } else {
+      currentStart = anchorStart;
+      nextStart = anchorStart;
+    }
+    let chosenStart = 0;
+    if (currentStart >= anchorStart && probe >= currentStart && probe < currentStart + duration) {
+      chosenStart = currentStart;
+    } else if (nextStart > probe) {
+      chosenStart = nextStart;
+    }
+    if (chosenStart <= 0) break;
+    const chosenEnd = chosenStart + duration;
+    let phase = "scheduled";
+    if (now >= chosenStart && now < chosenEnd) {
+      phase = "active";
+    } else if (chosenStart > now && chosenStart - now <= EVENT_UPCOMING_WINDOW_MS) {
+      phase = "upcoming";
+    }
+    results.push({
+      occurrence_id: String(chosenStart),
+      starts_at_ms: String(chosenStart),
+      ends_at_ms: String(chosenEnd),
+      phase
+    });
+    if (interval === "none") break;
+    probe = chosenEnd + 1e3;
+  }
+  return results;
+}
+function eventBuildAdminSummary(campaign, now, itemMap) {
+  const anchorStart = eventParseTime(campaign.starts_at);
+  const anchorEnd = eventParseTime(campaign.ends_at);
+  const duration = Math.max(0, anchorEnd - anchorStart);
+  const interval = String(eventObject(campaign.recurrence).interval || "none").toLowerCase();
+  const upcomingWindows = eventComputeFutureOccurrences(campaign, now, 2);
+  let computedPhase = "expired";
+  let currentOccurrenceId = null;
+  let windowStartsAtMs = null;
+  let windowEndsAtMs = null;
+  let nextOccurrenceStartsAtMs = null;
+  if (campaign.active === false) {
+    computedPhase = "disabled";
+    if (upcomingWindows.length > 0) {
+      currentOccurrenceId = upcomingWindows[0].occurrence_id;
+      windowStartsAtMs = upcomingWindows[0].starts_at_ms;
+      windowEndsAtMs = upcomingWindows[0].ends_at_ms;
+      nextOccurrenceStartsAtMs = upcomingWindows[0].starts_at_ms;
+    }
+  } else if (upcomingWindows.length > 0) {
+    const first = upcomingWindows[0];
+    computedPhase = first.phase;
+    currentOccurrenceId = first.occurrence_id;
+    windowStartsAtMs = first.starts_at_ms;
+    windowEndsAtMs = first.ends_at_ms;
+    if (first.phase === "active") {
+      nextOccurrenceStartsAtMs = upcomingWindows.length > 1 ? upcomingWindows[1].starts_at_ms : null;
+    } else {
+      nextOccurrenceStartsAtMs = first.starts_at_ms;
+    }
+  }
+  const reqObj = eventObject(campaign.requirements);
+  const rawQuests = Array.isArray(campaign.quests) ? campaign.quests : [];
+  const safeItemMap = itemMap || {};
+  const quests = rawQuests.map((q, idx) => {
+    var _a;
+    const filters = eventObject(q.filters);
+    const tracks = eventRewardTracks(q);
+    return {
+      quest_id: String(q.quest_id),
+      sort_order: Number(q.sort_order || idx + 1),
+      name: String(q.name || q.quest_id),
+      type: String(q.type),
+      target: Math.max(1, Number(q.target || 1)),
+      icon_type: String(q.icon_type || "pack"),
+      icon_key: String(q.icon_key || "gem_pouch"),
+      filters: {
+        stage_ids: Array.isArray(filters.stage_ids) ? filters.stage_ids.map((s) => String(s)) : [],
+        elements: Array.isArray(filters.elements) ? filters.elements.map((s) => String(s)) : [],
+        talisman_ids: Array.isArray(filters.talisman_ids) ? filters.talisman_ids.map((n) => Number(n)).filter((n) => Number.isFinite(n)) : [],
+        item_ids: Array.isArray(filters.item_ids) ? filters.item_ids.map((s) => String(s)) : [],
+        item_prefixes: Array.isArray(filters.item_prefixes) ? filters.item_prefixes.map((s) => String(s)) : []
+      },
+      normal_rewards: eventEnrichGrants(tracks.normal, safeItemMap),
+      vip_required_level: Math.max(0, Number((_a = tracks.vip.required_vip) != null ? _a : 1)),
+      vip_rewards: eventEnrichGrants(tracks.vip.grants, safeItemMap)
+    };
+  });
+  return {
+    event_id: String(campaign.event_id),
+    server_id: String(campaign.server_id || "__global__"),
+    version: Math.max(1, Number(campaign.version || 1)),
+    active: Boolean(campaign.active),
+    sort_order: Number(campaign.sort_order || 0),
+    title: String(campaign.title || ""),
+    subtitle: String(campaign.subtitle || ""),
+    banner_title: String(campaign.banner_title || ""),
+    description: String(campaign.description || ""),
+    route_id: String(campaign.route_id || ""),
+    required_level: Math.max(1, Number(reqObj.level || 1)),
+    required_vip: Math.max(0, Number(reqObj.vip || 0)),
+    timezone: "Asia/Ho_Chi_Minh",
+    starts_at: String(campaign.starts_at),
+    ends_at: String(campaign.ends_at),
+    starts_at_ms: String(anchorStart),
+    ends_at_ms: String(anchorEnd),
+    duration_ms: String(duration),
+    recurrence_interval: interval,
+    quests_count: quests.length,
+    quests,
+    computed_phase: computedPhase,
+    current_occurrence_id: currentOccurrenceId,
+    window_starts_at_ms: windowStartsAtMs,
+    window_ends_at_ms: windowEndsAtMs,
+    next_occurrence_starts_at_ms: nextOccurrenceStartsAtMs,
+    revision: String(campaign.revision || "1"),
+    created_by: String(campaign.created_by || "system"),
+    updated_by: String(campaign.updated_by || "system"),
+    created_at: String(campaign.created_at || ""),
+    updated_at: String(campaign.updated_at || "")
+  };
+}
+function eventReadDailyAdMissionConfig(nk) {
+  let activeVersion = 0;
+  let rawAds = null;
+  try {
+    const rows = nk.sqlQuery("SELECT value FROM remote_config_settings WHERE module = 'system' AND key = 'rewarded_ads' LIMIT 1", []);
+    if (rows.length > 0 && rows[0].value) {
+      rawAds = JSON.parse(String(rows[0].value));
+    }
+  } catch (_e) {
+  }
+  try {
+    const active = getActiveRemoteConfig(nk);
+    activeVersion = Number(active.version || 0);
+    if (!rawAds && active.config && active.config.system && active.config.system.rewarded_ads) {
+      rawAds = active.config.system.rewarded_ads;
+    }
+  } catch (_e) {
+  }
+  const adsObj = eventObject(rawAds);
+  const placements = eventObject(adsObj.placements);
+  const placement = eventObject(placements.daily_mission_talisman_fragment_ad);
+  const mission = eventObject(adsObj.daily_mission);
+  const enabled = placement.enabled !== false;
+  const amount = Math.max(1, Number(placement.amount || 1));
+  const dailyLimit = Math.max(1, Number(placement.daily_limit || 3));
+  const completionCount = Math.max(1, Math.min(dailyLimit, Number(mission.completion_count || 3)));
+  const fqRaw = String(mission.fragment_quality || "low").toLowerCase();
+  const fragmentQuality = ["low", "medium", "high"].indexOf(fqRaw) >= 0 ? fqRaw : "low";
+  return {
+    placement_id: "daily_mission_talisman_fragment_ad",
+    enabled,
+    amount,
+    daily_limit: dailyLimit,
+    completion_count: completionCount,
+    fragment_quality: fragmentQuality,
+    active_config_version: activeVersion
+  };
+}
+function eventLoadItemCatalogMap(nk) {
+  const map = {};
+  try {
+    const rows = nk.sqlQuery(
+      "SELECT id, display_name, rarity, category, icon_id FROM game_items",
+      []
+    );
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      map[String(r.id)] = {
+        id: String(r.id),
+        display_name: String(r.display_name || r.id),
+        rarity: String(r.rarity || "common"),
+        category: String(r.category || ""),
+        icon_id: String(r.icon_id || "")
+      };
+    }
+  } catch (_e) {
+  }
+  return map;
+}
+function eventEnrichGrants(grants, itemMap) {
+  if (!Array.isArray(grants)) return [];
+  return grants.map((raw) => {
+    const g = eventObject(raw);
+    const type = String(g.type || "");
+    const amount = Math.max(1, Math.floor(Number(g.amount || 1)));
+    if (type === "resource") {
+      const id = String(g.id || "gold");
+      return {
+        type: "resource",
+        id,
+        amount,
+        item_display_name: id === "gems" ? "Ng\u1ECDc Ti\xEAn (Gems)" : "Linh Th\u1EA1ch (Gold)",
+        item_rarity: id === "gems" ? "epic" : "rare"
+      };
+    }
+    if (type === "stamina") {
+      return {
+        type: "stamina",
+        amount,
+        item_display_name: "Th\u1EC3 L\u1EF1c (Stamina)",
+        item_rarity: "uncommon"
+      };
+    }
+    if (type === "item") {
+      const id = String(g.id || "");
+      const meta = itemMap[id];
+      return {
+        type: "item",
+        id,
+        amount,
+        item_display_name: meta ? meta.display_name : id,
+        item_rarity: meta ? meta.rarity : "common",
+        item_category: meta ? meta.category : "",
+        item_icon_id: meta ? meta.icon_id : ""
+      };
+    }
+    if (type === "random_item") {
+      const pool = Array.isArray(g.pool) ? g.pool.map((p) => String(p)) : [];
+      const poolItems = pool.map((pid) => {
+        const meta = itemMap[pid];
+        return {
+          id: pid,
+          display_name: meta ? meta.display_name : pid,
+          rarity: meta ? meta.rarity : "common"
+        };
+      });
+      return {
+        type: "random_item",
+        pool,
+        amount,
+        pool_items: poolItems
+      };
+    }
+    return { type, amount };
+  });
+}
+function eventBuildAdminDetail(nk, campaign, now) {
+  const itemMap = eventLoadItemCatalogMap(nk);
+  const summary = eventBuildAdminSummary(campaign, now, itemMap);
+  const upcomingOccurrences = eventComputeFutureOccurrences(campaign, now, 5);
+  const auditRows = nk.sqlQuery(
+    `SELECT id::TEXT AS id, event_id, actor, action, reason, details,
+                to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS created_at
+         FROM admin_event_campaign_audit
+         WHERE event_id IN ($1, '__all__')
+         ORDER BY created_at DESC, id DESC
+         LIMIT 15`,
+    [String(campaign.event_id)]
+  );
+  const audits = auditRows.map((a) => ({
+    id: String(a.id),
+    event_id: String(a.event_id),
+    actor: String(a.actor),
+    action: String(a.action),
+    reason: String(a.reason || ""),
+    details: eventObject(eventParseJsonb(a.details)),
+    created_at: String(a.created_at)
+  }));
+  return __spreadProps(__spreadValues({}, summary), {
+    upcoming_occurrences: upcomingOccurrences,
+    audits
+  });
+}
+function eventNormalizeAndValidateGrants(nk, rawGrants, label, allowEmpty) {
+  if (!Array.isArray(rawGrants)) {
+    return allowEmpty ? { grants: [] } : { error: `${label}: danh s\xE1ch ph\u1EA7n th\u01B0\u1EDFng ph\u1EA3i l\xE0 m\u1EA3ng.` };
+  }
+  if (!allowEmpty && rawGrants.length === 0) {
+    return { error: `${label}: b\u1EAFt bu\u1ED9c c\xF3 \xEDt nh\u1EA5t 1 ph\u1EA7n th\u01B0\u1EDFng.` };
+  }
+  if (rawGrants.length > 16) {
+    return { error: `${label}: t\u1ED1i \u0111a 16 ph\u1EA7n th\u01B0\u1EDFng cho m\u1ED7i nh\xE1nh.` };
+  }
+  const normalized = [];
+  const referencedItemIds = [];
+  const seenItems = {};
+  for (let i = 0; i < rawGrants.length; i++) {
+    const g = eventObject(rawGrants[i]);
+    const type = String(g.type || "").trim();
+    const amount = Number(g.amount);
+    if (!Number.isSafeInteger(amount) || amount < 1 || amount > 1e8) {
+      return { error: `${label} (d\xF2ng #${i + 1}): s\u1ED1 l\u01B0\u1EE3ng ph\u1EA3i l\xE0 s\u1ED1 nguy\xEAn d\u01B0\u01A1ng t\u1EEB 1 \u0111\u1EBFn 100,000,000.` };
+    }
+    if (type === "resource") {
+      const resId = String(g.id || "").trim();
+      if (resId !== "gold" && resId !== "gems") {
+        return { error: `${label} (d\xF2ng #${i + 1}): t\xE0i nguy\xEAn ch\u1EC9 h\u1ED7 tr\u1EE3 'gold' ho\u1EB7c 'gems'.` };
+      }
+      normalized.push({ type: "resource", id: resId, amount });
+    } else if (type === "stamina") {
+      if (amount > 2e3) {
+        return { error: `${label} (d\xF2ng #${i + 1}): s\u1ED1 l\u01B0\u1EE3ng Th\u1EC3 L\u1EF1c t\u1ED1i \u0111a 2,000.` };
+      }
+      normalized.push({ type: "stamina", amount });
+    } else if (type === "item") {
+      const itemId = String(g.id || "").trim();
+      if (!/^[A-Za-z0-9_.-]{1,100}$/.test(itemId)) {
+        return { error: `${label} (d\xF2ng #${i + 1}): m\xE3 v\u1EADt ph\u1EA9m kh\xF4ng h\u1EE3p l\u1EC7.` };
+      }
+      if (!seenItems[itemId]) {
+        seenItems[itemId] = true;
+        referencedItemIds.push(itemId);
+      }
+      normalized.push({ type: "item", id: itemId, amount });
+    } else if (type === "random_item") {
+      if (!Array.isArray(g.pool) || g.pool.length < 1 || g.pool.length > 128) {
+        return { error: `${label} (d\xF2ng #${i + 1}): b\u1EC3 v\u1EADt ph\u1EA9m ng\u1EABu nhi\xEAn (pool) ph\u1EA3i c\xF3 t\u1EEB 1 \u0111\u1EBFn 128 v\u1EADt ph\u1EA9m.` };
+      }
+      const pool = [];
+      const poolSeen = {};
+      for (let k = 0; k < g.pool.length; k++) {
+        const pid = String(g.pool[k] || "").trim();
+        if (!/^[A-Za-z0-9_.-]{1,100}$/.test(pid)) {
+          return { error: `${label} (d\xF2ng #${i + 1}): m\xE3 v\u1EADt ph\u1EA9m trong b\u1EC3 ng\u1EABu nhi\xEAn kh\xF4ng h\u1EE3p l\u1EC7.` };
+        }
+        if (!poolSeen[pid]) {
+          poolSeen[pid] = true;
+          pool.push(pid);
+        }
+        if (!seenItems[pid]) {
+          seenItems[pid] = true;
+          referencedItemIds.push(pid);
+        }
+      }
+      normalized.push({ type: "random_item", pool, amount });
+    } else {
+      return { error: `${label} (d\xF2ng #${i + 1}): lo\u1EA1i ph\u1EA7n th\u01B0\u1EDFng '${type}' kh\xF4ng \u0111\u01B0\u1EE3c h\u1ED7 tr\u1EE3.` };
+    }
+  }
+  if (referencedItemIds.length > 0) {
+    const found = nk.sqlQuery(
+      "SELECT id FROM game_items WHERE id IN (SELECT jsonb_array_elements_text($1::JSONB))",
+      [JSON.stringify(referencedItemIds)]
+    );
+    const foundMap = {};
+    for (let i = 0; i < found.length; i++) foundMap[String(found[i].id)] = true;
+    const missing = referencedItemIds.filter((id) => !foundMap[id]);
+    if (missing.length > 0) {
+      return { error: `${label}: v\u1EADt ph\u1EA9m kh\xF4ng t\u1ED3n t\u1EA1i trong kho d\u1EEF li\u1EC7u: ${missing.join(", ")}` };
+    }
+  }
+  return { grants: normalized };
+}
+function rpcAdminEventCampaignList(ctx, logger, nk, payload) {
+  eventRequireAdmin(ctx);
+  createEventCampaignTables(nk, logger);
+  let req = {};
+  try {
+    req = JSON.parse(payload || "{}");
+  } catch (_e) {
+    return eventAdminError(400, "JSON kh\xF4ng h\u1EE3p l\u1EC7.");
+  }
+  if (!req || typeof req !== "object" || Array.isArray(req)) {
+    return eventAdminError(400, "Payload ph\u1EA3i l\xE0 JSON object.");
+  }
+  const filterPhase = typeof req.phase === "string" ? req.phase.trim().toLowerCase() : "all";
+  const filterRecurrence = typeof req.recurrence === "string" ? req.recurrence.trim().toLowerCase() : "all";
+  const search = typeof req.search === "string" ? req.search.trim().toLowerCase() : "";
+  const nowRows = nk.sqlQuery("SELECT (FLOOR(EXTRACT(EPOCH FROM clock_timestamp()) * 1000))::BIGINT::TEXT AS server_time_ms", []);
+  const serverTimeMsStr = nowRows.length ? String(nowRows[0].server_time_ms) : String(Date.now());
+  const nowMs = Number(serverTimeMsStr) || Date.now();
+  const allCampaigns = eventLoadRelationalCampaigns(nk, true) || [];
+  const itemMap = eventLoadItemCatalogMap(nk);
+  const allSummaries = allCampaigns.map((c) => eventBuildAdminSummary(c, nowMs, itemMap));
+  const stats = {
+    total: allSummaries.length,
+    active_now: 0,
+    upcoming_24h: 0,
+    scheduled_future: 0,
+    expired: 0,
+    disabled: 0,
+    total_quests: 0
+  };
+  for (let i = 0; i < allSummaries.length; i++) {
+    const s = allSummaries[i];
+    stats.total_quests += Number(s.quests_count || 0);
+    if (s.computed_phase === "active") stats.active_now++;
+    else if (s.computed_phase === "upcoming") stats.upcoming_24h++;
+    else if (s.computed_phase === "scheduled") stats.scheduled_future++;
+    else if (s.computed_phase === "disabled") stats.disabled++;
+    else stats.expired++;
+  }
+  const filtered = allSummaries.filter((s) => {
+    if (filterPhase && filterPhase !== "all" && s.computed_phase !== filterPhase) return false;
+    if (filterRecurrence && filterRecurrence !== "all" && s.recurrence_interval !== filterRecurrence) return false;
+    if (search) {
+      const questNames = Array.isArray(s.quests) ? s.quests.map((q) => `${q.quest_id} ${q.name}`).join(" ") : "";
+      const hay = `${s.event_id} ${s.title} ${s.subtitle} ${s.banner_title} ${s.description} ${questNames}`.toLowerCase();
+      if (hay.indexOf(search) < 0) return false;
+    }
+    return true;
+  });
+  const stageRows = nk.sqlQuery(
+    "SELECT id, display_name, arc_id, level FROM game_stages ORDER BY sort_order ASC, level ASC, id ASC",
+    []
+  );
+  const talismanRows = nk.sqlQuery(
+    "SELECT id, display_name, element, tier FROM game_talismans ORDER BY id ASC",
+    []
+  );
   return JSON.stringify({
     success: true,
-    event_id: eventId,
-    occurrence_id: occurrenceId,
-    quest_id: questId,
-    track,
-    grants: issued,
-    profile,
-    inventory: items,
-    event: eventView(nk, campaign, occurrence, stored.state, profile, compliance)
+    data: {
+      server_time_ms: serverTimeMsStr,
+      timezone: "Asia/Ho_Chi_Minh",
+      stats,
+      campaigns: filtered,
+      daily_ad_mission: eventReadDailyAdMissionConfig(nk),
+      reference_options: {
+        stages: stageRows.map((r) => ({
+          id: String(r.id),
+          display_name: String(r.display_name || r.id),
+          arc_id: String(r.arc_id || ""),
+          level: Number(r.level || 1)
+        })),
+        talismans: talismanRows.map((r) => ({
+          id: Number(r.id),
+          display_name: String(r.display_name || `Ph\xE1p B\u1EA3o #${r.id}`),
+          element: String(r.element || "metal"),
+          tier: String(r.tier || "")
+        }))
+      }
+    }
   });
-};
+}
+function rpcAdminEventCampaignGet(ctx, logger, nk, payload) {
+  eventRequireAdmin(ctx);
+  createEventCampaignTables(nk, logger);
+  let req = {};
+  try {
+    req = JSON.parse(payload || "{}");
+  } catch (_e) {
+    return eventAdminError(400, "JSON kh\xF4ng h\u1EE3p l\u1EC7.");
+  }
+  const eventId = typeof req.event_id === "string" ? req.event_id.trim() : "";
+  if (!eventId || !/^[A-Za-z0-9_.-]{1,64}$/.test(eventId)) {
+    return eventAdminError(400, "M\xE3 s\u1EF1 ki\u1EC7n (event_id) kh\xF4ng h\u1EE3p l\u1EC7.");
+  }
+  const nowRows = nk.sqlQuery("SELECT (FLOOR(EXTRACT(EPOCH FROM clock_timestamp()) * 1000))::BIGINT::TEXT AS server_time_ms", []);
+  const serverTimeMsStr = nowRows.length ? String(nowRows[0].server_time_ms) : String(Date.now());
+  const nowMs = Number(serverTimeMsStr) || Date.now();
+  const allCampaigns = eventLoadRelationalCampaigns(nk, true) || [];
+  const found = allCampaigns.find((c) => String(c.event_id) === eventId);
+  if (!found) {
+    return eventAdminError(404, `Kh\xF4ng t\xECm th\u1EA5y chi\u1EBFn d\u1ECBch s\u1EF1 ki\u1EC7n '${eventId}'.`);
+  }
+  return JSON.stringify({
+    success: true,
+    data: {
+      server_time_ms: serverTimeMsStr,
+      item: eventBuildAdminDetail(nk, found, nowMs)
+    }
+  });
+}
+function rpcAdminEventCampaignSave(ctx, logger, nk, payload) {
+  var _a, _b, _c, _d;
+  eventRequireAdmin(ctx);
+  createEventCampaignTables(nk, logger);
+  let req;
+  try {
+    req = JSON.parse(payload || "{}");
+  } catch (_e) {
+    return eventAdminError(400, "JSON kh\xF4ng h\u1EE3p l\u1EC7.");
+  }
+  if (!req || typeof req !== "object" || Array.isArray(req)) {
+    return eventAdminError(400, "Payload ph\u1EA3i l\xE0 JSON object.");
+  }
+  const c = eventObject(req.campaign || req);
+  const eventId = typeof c.event_id === "string" ? c.event_id.trim() : "";
+  if (!eventId || !/^[A-Za-z0-9_.-]{1,64}$/.test(eventId)) {
+    return eventAdminError(422, "M\xE3 s\u1EF1 ki\u1EC7n (event_id) ch\u1EC9 cho ph\xE9p ch\u1EEF c\xE1i, s\u1ED1, d\u1EA5u g\u1EA1ch d\u01B0\u1EDBi, d\u1EA5u ch\u1EA5m, g\u1EA1ch ngang (1-64 k\xFD t\u1EF1).");
+  }
+  const isCreate = req.is_create === true;
+  const existingRows = nk.sqlQuery(
+    "SELECT event_id, version, revision::TEXT AS revision FROM game_event_campaigns WHERE event_id = $1",
+    [eventId]
+  );
+  if (isCreate && existingRows.length > 0) {
+    return eventAdminError(409, `M\xE3 s\u1EF1 ki\u1EC7n '${eventId}' \u0111\xE3 t\u1ED3n t\u1EA1i. Vui l\xF2ng ch\u1ECDn m\xE3 kh\xE1c ho\u1EB7c m\u1EDF ch\u1EC9nh s\u1EEDa.`);
+  }
+  if (!isCreate && existingRows.length === 0) {
+    return eventAdminError(404, `Kh\xF4ng t\xECm th\u1EA5y s\u1EF1 ki\u1EC7n '${eventId}' \u0111\u1EC3 c\u1EADp nh\u1EADt.`);
+  }
+  let expectedRevision = null;
+  if (!isCreate) {
+    expectedRevision = eventParseRevision(req.expected_revision);
+    if (!expectedRevision) {
+      return eventAdminError(400, "Thi\u1EBFu expected_revision h\u1EE3p l\u1EC7 khi c\u1EADp nh\u1EADt chi\u1EBFn d\u1ECBch.");
+    }
+    if (String(existingRows[0].revision) !== expectedRevision) {
+      return eventAdminError(409, "Chi\u1EBFn d\u1ECBch v\u1EEBa \u0111\u01B0\u1EE3c c\u1EADp nh\u1EADt b\u1EDFi phi\xEAn kh\xE1c. Vui l\xF2ng t\u1EA3i l\u1EA1i tr\u01B0\u1EDBc khi l\u01B0u.");
+    }
+  }
+  const title = typeof c.title === "string" ? c.title.trim() : "";
+  if (!title || title.length > 160) {
+    return eventAdminError(422, "Ti\xEAu \u0111\u1EC1 s\u1EF1 ki\u1EC7n (title) ph\u1EA3i d\xE0i t\u1EEB 1 \u0111\u1EBFn 160 k\xFD t\u1EF1.");
+  }
+  const subtitle = typeof c.subtitle === "string" ? c.subtitle.trim().slice(0, 240) : "";
+  const bannerTitle = typeof c.banner_title === "string" && c.banner_title.trim() ? c.banner_title.trim().slice(0, 160) : title;
+  const description = typeof c.description === "string" ? c.description.trim().slice(0, 1e3) : "";
+  const routeId = typeof c.route_id === "string" ? c.route_id.trim() : "";
+  if (EVENT_SUPPORTED_ROUTES.indexOf(routeId) < 0) {
+    return eventAdminError(422, `\u0110\xEDch \u0111i\u1EC1u h\u01B0\u1EDBng (route_id = '${routeId}') kh\xF4ng h\u1EE3p l\u1EC7.`);
+  }
+  const active = c.active !== false;
+  const sortOrder = Number.isSafeInteger(Number(c.sort_order)) ? Number(c.sort_order) : 0;
+  const requiredLevel = Number((_a = c.required_level) != null ? _a : 1);
+  const requiredVip = Number((_b = c.required_vip) != null ? _b : 0);
+  if (!Number.isSafeInteger(requiredLevel) || requiredLevel < 1 || requiredLevel > 200) {
+    return eventAdminError(422, "C\u1EA5p \u0111\u1ED9 y\xEAu c\u1EA7u (required_level) ph\u1EA3i t\u1EEB 1 \u0111\u1EBFn 200.");
+  }
+  if (!Number.isSafeInteger(requiredVip) || requiredVip < 0 || requiredVip > 20) {
+    return eventAdminError(422, "C\u1EA5p VIP y\xEAu c\u1EA7u (required_vip) ph\u1EA3i t\u1EEB 0 \u0111\u1EBFn 20.");
+  }
+  const startsAtMs = eventParseTime(c.starts_at);
+  const endsAtMs = eventParseTime(c.ends_at);
+  if (startsAtMs <= 0 || endsAtMs <= startsAtMs) {
+    return eventAdminError(422, "Th\u1EDDi gian b\u1EAFt \u0111\u1EA7u v\xE0 k\u1EBFt th\xFAc kh\xF4ng h\u1EE3p l\u1EC7 (ends_at ph\u1EA3i l\u1EDBn h\u01A1n starts_at).");
+  }
+  const durationMs = endsAtMs - startsAtMs;
+  const recurrenceInterval = typeof c.recurrence_interval === "string" ? c.recurrence_interval.trim().toLowerCase() : String(eventObject(c.recurrence).interval || "none").toLowerCase();
+  if (EVENT_SUPPORTED_RECURRENCES.indexOf(recurrenceInterval) < 0) {
+    return eventAdminError(422, "Chu k\u1EF3 l\u1EB7p (recurrence_interval) ch\u1EC9 h\u1ED7 tr\u1EE3: none, week, month, year.");
+  }
+  if (recurrenceInterval === "week" && durationMs >= 7 * 864e5 || recurrenceInterval === "month" && durationMs >= 28 * 864e5 || recurrenceInterval === "year" && durationMs >= 365 * 864e5) {
+    return eventAdminError(422, "\u0110\u1ED9 d\xE0i m\u1ED9t k\u1EF3 s\u1EF1 ki\u1EC7n kh\xF4ng \u0111\u01B0\u1EE3c v\u01B0\u1EE3t qu\xE1 ho\u1EB7c ch\u1ED3ng l\u1EA5n chu k\u1EF3 l\u1EB7p (Tu\u1EA7n < 7 ng\xE0y, Th\xE1ng < 28 ng\xE0y, N\u0103m < 365 ng\xE0y).");
+  }
+  let version = Math.max(1, Math.floor(Number(c.version || 1)));
+  if (!isCreate) {
+    const oldVersion = Math.max(1, Number(existingRows[0].version || 1));
+    if (req.bump_version === true) {
+      version = oldVersion + 1;
+    } else {
+      version = Math.max(oldVersion, version);
+    }
+  }
+  const sampleKey = `${eventId}_v${version}_${startsAtMs}`;
+  if (sampleKey.length > 120) {
+    return eventAdminError(422, "Kh\xF3a l\u01B0u tr\u1EEF ti\u1EBFn \u0111\u1ED9 s\u1EF1 ki\u1EC7n (C277) v\u01B0\u1EE3t qu\xE1 120 k\xFD t\u1EF1. Vui l\xF2ng r\xFAt ng\u1EAFn event_id.");
+  }
+  const rawQuests = Array.isArray(c.quests) ? c.quests : [];
+  if (rawQuests.length < 1 || rawQuests.length > 50) {
+    return eventAdminError(422, "M\u1ED7i chi\u1EBFn d\u1ECBch Huy\u1EC1n Th\u01B0\u1EDFng ph\u1EA3i c\xF3 t\u1EEB 1 \u0111\u1EBFn 50 nhi\u1EC7m v\u1EE5.");
+  }
+  const normalizedQuests = [];
+  const seenQuestIds = {};
+  const allStageRefs = [];
+  const allTalismanRefs = [];
+  const allItemRefs = [];
+  for (let i = 0; i < rawQuests.length; i++) {
+    const q = eventObject(rawQuests[i]);
+    const questId = typeof q.quest_id === "string" ? q.quest_id.trim() : "";
+    if (!questId || !/^[A-Za-z0-9_.-]{1,96}$/.test(questId)) {
+      return eventAdminError(422, `Nhi\u1EC7m v\u1EE5 #${i + 1}: m\xE3 nhi\u1EC7m v\u1EE5 (quest_id) kh\xF4ng h\u1EE3p l\u1EC7 (1-96 k\xFD t\u1EF1 ASCII).`);
+    }
+    if (seenQuestIds[questId]) {
+      return eventAdminError(422, `Nhi\u1EC7m v\u1EE5 #${i + 1}: m\xE3 nhi\u1EC7m v\u1EE5 '${questId}' b\u1ECB tr\xF9ng l\u1EB7p trong c\xF9ng s\u1EF1 ki\u1EC7n.`);
+    }
+    seenQuestIds[questId] = true;
+    const name = typeof q.name === "string" ? q.name.trim() : "";
+    if (!name || name.length > 200) {
+      return eventAdminError(422, `Nhi\u1EC7m v\u1EE5 '${questId}': t\xEAn hi\u1EC3n th\u1ECB ph\u1EA3i t\u1EEB 1 \u0111\u1EBFn 200 k\xFD t\u1EF1.`);
+    }
+    const questType = typeof q.type === "string" ? q.type.trim() : String(q.quest_type || "").trim();
+    if (EVENT_SUPPORTED_QUEST_TYPES.indexOf(questType) < 0) {
+      return eventAdminError(422, `Nhi\u1EC7m v\u1EE5 '${questId}': lo\u1EA1i nhi\u1EC7m v\u1EE5 '${questType}' kh\xF4ng h\u1EE3p l\u1EC7.`);
+    }
+    const target = Number(q.target);
+    if (!Number.isSafeInteger(target) || target < 1 || target > 1e8) {
+      return eventAdminError(422, `Nhi\u1EC7m v\u1EE5 '${questId}': m\u1EE5c ti\xEAu (target) ph\u1EA3i t\u1EEB 1 \u0111\u1EBFn 100,000,000.`);
+    }
+    const iconTypeRaw = typeof q.icon_type === "string" ? q.icon_type.trim() : "pack";
+    const iconType = EVENT_SUPPORTED_ICON_TYPES.indexOf(iconTypeRaw) >= 0 ? iconTypeRaw : "pack";
+    const iconKey = typeof q.icon_key === "string" && q.icon_key.trim() ? q.icon_key.trim().slice(0, 80) : "gem_pouch";
+    const rawFilters = eventObject(q.filters);
+    const cleanFilters = {};
+    if (questType === "specific_stage_clear") {
+      const stageIds = Array.isArray(rawFilters.stage_ids) ? rawFilters.stage_ids.map((s) => String(s || "").trim()).filter((s) => s.length > 0) : [];
+      if (stageIds.length > 0) {
+        cleanFilters.stage_ids = Array.from(new Set(stageIds));
+        for (const sid of cleanFilters.stage_ids) {
+          if (allStageRefs.indexOf(sid) < 0) allStageRefs.push(sid);
+        }
+      }
+    } else if (questType === "element_upgrade") {
+      const elements = Array.isArray(rawFilters.elements) ? rawFilters.elements.map((e) => String(e || "").trim().toLowerCase()).filter((e) => e.length > 0) : [];
+      for (const el of elements) {
+        if (EVENT_SUPPORTED_ELEMENTS.indexOf(el) < 0) {
+          return eventAdminError(422, `Nhi\u1EC7m v\u1EE5 '${questId}': h\u1EC7 ng\u0169 h\xE0nh '${el}' kh\xF4ng h\u1EE3p l\u1EC7.`);
+        }
+      }
+      if (elements.length > 0) cleanFilters.elements = Array.from(new Set(elements));
+    } else if (questType === "talisman_enhance") {
+      const talismanIds = Array.isArray(rawFilters.talisman_ids) ? rawFilters.talisman_ids.map((n) => Number(n)).filter((n) => Number.isSafeInteger(n) && n > 0) : [];
+      if (talismanIds.length > 0) {
+        cleanFilters.talisman_ids = Array.from(new Set(talismanIds));
+        for (const tid of cleanFilters.talisman_ids) {
+          if (allTalismanRefs.indexOf(tid) < 0) allTalismanRefs.push(tid);
+        }
+      }
+    } else if (questType === "item_earned") {
+      const itemIds = Array.isArray(rawFilters.item_ids) ? rawFilters.item_ids.map((s) => String(s || "").trim()).filter((s) => s.length > 0) : [];
+      const itemPrefixes = Array.isArray(rawFilters.item_prefixes) ? rawFilters.item_prefixes.map((s) => String(s || "").trim()).filter((s) => s.length > 0) : [];
+      if (itemIds.length > 0) {
+        cleanFilters.item_ids = Array.from(new Set(itemIds));
+        for (const iid of cleanFilters.item_ids) {
+          if (allItemRefs.indexOf(iid) < 0) allItemRefs.push(iid);
+        }
+      }
+      if (itemPrefixes.length > 0) {
+        cleanFilters.item_prefixes = Array.from(new Set(itemPrefixes));
+      }
+    }
+    const rawNormal = q.normal_rewards !== void 0 ? q.normal_rewards : eventObject(q.rewards).normal;
+    const normalCheck = eventNormalizeAndValidateGrants(nk, rawNormal, `Nhi\u1EC7m v\u1EE5 '${questId}' (Th\u01B0\u1EDFng Th\u01B0\u1EDDng)`, false);
+    if (!normalCheck.grants) return eventAdminError(422, normalCheck.error || "Th\u01B0\u1EDFng Th\u01B0\u1EDDng kh\xF4ng h\u1EE3p l\u1EC7.");
+    const rawVip = q.vip_rewards !== void 0 ? q.vip_rewards : eventObject(eventObject(q.rewards).vip).grants;
+    const vipCheck = eventNormalizeAndValidateGrants(nk, rawVip || [], `Nhi\u1EC7m v\u1EE5 '${questId}' (Th\u01B0\u1EDFng VIP)`, true);
+    if (!vipCheck.grants) return eventAdminError(422, vipCheck.error || "Th\u01B0\u1EDFng VIP kh\xF4ng h\u1EE3p l\u1EC7.");
+    const vipRequiredLevel = Number((_d = (_c = q.vip_required_level) != null ? _c : eventObject(eventObject(q.rewards).vip).required_vip) != null ? _d : 1);
+    if (!Number.isSafeInteger(vipRequiredLevel) || vipRequiredLevel < 0 || vipRequiredLevel > 20) {
+      return eventAdminError(422, `Nhi\u1EC7m v\u1EE5 '${questId}': c\u1EA5p VIP y\xEAu c\u1EA7u cho nh\xE1nh th\u01B0\u1EDFng VIP ph\u1EA3i t\u1EEB 0 \u0111\u1EBFn 20.`);
+    }
+    normalizedQuests.push({
+      quest_id: questId,
+      sort_order: i + 1,
+      name,
+      quest_type: questType,
+      target,
+      icon_type: iconType,
+      icon_key: iconKey,
+      filters: cleanFilters,
+      normal_rewards: normalCheck.grants,
+      vip_required_level: vipRequiredLevel,
+      vip_rewards: vipCheck.grants
+    });
+  }
+  if (allStageRefs.length > 0) {
+    const foundStages = nk.sqlQuery(
+      "SELECT id FROM game_stages WHERE id IN (SELECT jsonb_array_elements_text($1::JSONB))",
+      [JSON.stringify(allStageRefs)]
+    );
+    if (foundStages.length !== allStageRefs.length) {
+      return eventAdminError(422, "M\u1ED9t ho\u1EB7c nhi\u1EC1u m\xE3 \u1EA3i (stage_ids) trong b\u1ED9 l\u1ECDc nhi\u1EC7m v\u1EE5 kh\xF4ng t\u1ED3n t\u1EA1i trong game_stages.");
+    }
+  }
+  if (allTalismanRefs.length > 0) {
+    const foundTalismans = nk.sqlQuery(
+      "SELECT id FROM game_talismans WHERE id = ANY($1::INT[])",
+      ["{" + allTalismanRefs.join(",") + "}"]
+    );
+    if (foundTalismans.length !== allTalismanRefs.length) {
+      return eventAdminError(422, "M\u1ED9t ho\u1EB7c nhi\u1EC1u m\xE3 Ph\xE1p B\u1EA3o (talisman_ids) trong b\u1ED9 l\u1ECDc nhi\u1EC7m v\u1EE5 kh\xF4ng t\u1ED3n t\u1EA1i trong game_talismans.");
+    }
+  }
+  if (allItemRefs.length > 0) {
+    const foundItems = nk.sqlQuery(
+      "SELECT id FROM game_items WHERE id IN (SELECT jsonb_array_elements_text($1::JSONB))",
+      [JSON.stringify(allItemRefs)]
+    );
+    if (foundItems.length !== allItemRefs.length) {
+      return eventAdminError(422, "M\u1ED9t ho\u1EB7c nhi\u1EC1u m\xE3 v\u1EADt ph\u1EA9m (item_ids) trong b\u1ED9 l\u1ECDc nhi\u1EC7m v\u1EE5 kh\xF4ng t\u1ED3n t\u1EA1i trong game_items.");
+    }
+  }
+  const startsAtIso = new Date(startsAtMs).toISOString();
+  const endsAtIso = new Date(endsAtMs).toISOString();
+  const actor = String(ctx.userId || "admin");
+  const reason = typeof req.reason === "string" ? req.reason.trim().slice(0, 300) : "";
+  if (isCreate) {
+    nk.sqlExec(
+      `INSERT INTO game_event_campaigns
+                (event_id, server_id, version, active, sort_order, title, subtitle, banner_title,
+                 description, route_id, required_level, required_vip, timezone, starts_at, ends_at,
+                 recurrence_interval, revision, created_by, updated_by)
+             VALUES ($1, '__global__', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'Asia/Ho_Chi_Minh',
+                     $12::TIMESTAMPTZ, $13::TIMESTAMPTZ, $14, 1, $15, $15)`,
+      [
+        eventId,
+        version,
+        active,
+        sortOrder,
+        title,
+        subtitle,
+        bannerTitle,
+        description,
+        routeId,
+        requiredLevel,
+        requiredVip,
+        startsAtIso,
+        endsAtIso,
+        recurrenceInterval,
+        actor
+      ]
+    );
+  } else {
+    const updated = nk.sqlQuery(
+      `UPDATE game_event_campaigns
+             SET version = $3,
+                 active = $4,
+                 sort_order = $5,
+                 title = $6,
+                 subtitle = $7,
+                 banner_title = $8,
+                 description = $9,
+                 route_id = $10,
+                 required_level = $11,
+                 required_vip = $12,
+                 starts_at = $13::TIMESTAMPTZ,
+                 ends_at = $14::TIMESTAMPTZ,
+                 recurrence_interval = $15,
+                 revision = revision + 1,
+                 updated_at = NOW(),
+                 updated_by = $16
+             WHERE event_id = $1 AND revision = $2::BIGINT
+             RETURNING event_id, revision::TEXT AS revision`,
+      [
+        eventId,
+        expectedRevision,
+        version,
+        active,
+        sortOrder,
+        title,
+        subtitle,
+        bannerTitle,
+        description,
+        routeId,
+        requiredLevel,
+        requiredVip,
+        startsAtIso,
+        endsAtIso,
+        recurrenceInterval,
+        actor
+      ]
+    );
+    if (!updated.length) {
+      return eventAdminError(409, "Chi\u1EBFn d\u1ECBch v\u1EEBa thay \u0111\u1ED5i. Vui l\xF2ng t\u1EA3i l\u1EA1i tr\u01B0\u1EDBc khi l\u01B0u.");
+    }
+  }
+  nk.sqlExec("DELETE FROM game_event_quests WHERE event_id = $1", [eventId]);
+  for (let i = 0; i < normalizedQuests.length; i++) {
+    const q = normalizedQuests[i];
+    nk.sqlExec(
+      `INSERT INTO game_event_quests
+                (event_id, quest_id, sort_order, name, quest_type, target, icon_type, icon_key,
+                 filters, normal_rewards, vip_required_level, vip_rewards)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::JSONB, $10::JSONB, $11, $12::JSONB)`,
+      [
+        eventId,
+        q.quest_id,
+        q.sort_order,
+        q.name,
+        q.quest_type,
+        q.target,
+        q.icon_type,
+        q.icon_key,
+        JSON.stringify(q.filters),
+        JSON.stringify(q.normal_rewards),
+        q.vip_required_level,
+        JSON.stringify(q.vip_rewards)
+      ]
+    );
+  }
+  syncEventCampaignsProjection(nk);
+  nk.sqlExec(
+    `INSERT INTO admin_event_campaign_audit (event_id, actor, action, reason, details)
+         VALUES ($1, $2, $3, $4, $5::JSONB)`,
+    [
+      eventId,
+      actor,
+      isCreate ? "create" : req.bump_version === true ? "bump_version" : "update",
+      reason,
+      JSON.stringify({
+        title,
+        version,
+        active,
+        starts_at: startsAtIso,
+        ends_at: endsAtIso,
+        recurrence_interval: recurrenceInterval,
+        quests_count: normalizedQuests.length,
+        bumped_version: req.bump_version === true
+      })
+    ]
+  );
+  return rpcAdminEventCampaignGet(ctx, logger, nk, JSON.stringify({ event_id: eventId }));
+}
+function rpcAdminEventCampaignToggle(ctx, logger, nk, payload) {
+  eventRequireAdmin(ctx);
+  createEventCampaignTables(nk, logger);
+  let req;
+  try {
+    req = JSON.parse(payload || "{}");
+  } catch (_e) {
+    return eventAdminError(400, "JSON kh\xF4ng h\u1EE3p l\u1EC7.");
+  }
+  const eventId = typeof req.event_id === "string" ? req.event_id.trim() : "";
+  const expectedRevision = eventParseRevision(req.expected_revision);
+  if (!eventId || !expectedRevision || typeof req.active !== "boolean") {
+    return eventAdminError(400, "Thi\u1EBFu event_id, expected_revision ho\u1EB7c c\u1EDD active (boolean).");
+  }
+  const actor = String(ctx.userId || "admin");
+  const reason = typeof req.reason === "string" ? req.reason.trim().slice(0, 300) : "";
+  const updated = nk.sqlQuery(
+    `UPDATE game_event_campaigns
+         SET active = $3,
+             revision = revision + 1,
+             updated_at = NOW(),
+             updated_by = $4
+         WHERE event_id = $1 AND revision = $2::BIGINT
+         RETURNING event_id, title, active, revision::TEXT AS revision`,
+    [eventId, expectedRevision, req.active, actor]
+  );
+  if (!updated.length) {
+    const exists = nk.sqlQuery("SELECT 1 FROM game_event_campaigns WHERE event_id = $1", [eventId]);
+    if (!exists.length) return eventAdminError(404, `Kh\xF4ng t\xECm th\u1EA5y s\u1EF1 ki\u1EC7n '${eventId}'.`);
+    return eventAdminError(409, "Phi\xEAn b\u1EA3n d\u1EEF li\u1EC7u \u0111\xE3 thay \u0111\u1ED5i. Vui l\xF2ng t\u1EA3i l\u1EA1i tr\u01B0\u1EDBc khi b\u1EADt/t\u1EAFt.");
+  }
+  syncEventCampaignsProjection(nk);
+  nk.sqlExec(
+    `INSERT INTO admin_event_campaign_audit (event_id, actor, action, reason, details)
+         VALUES ($1, $2, 'toggle', $3, $4::JSONB)`,
+    [
+      eventId,
+      actor,
+      reason,
+      JSON.stringify({ active: req.active, new_revision: String(updated[0].revision) })
+    ]
+  );
+  return rpcAdminEventCampaignGet(ctx, logger, nk, JSON.stringify({ event_id: eventId }));
+}
+function rpcAdminEventCampaignDelete(ctx, logger, nk, payload) {
+  eventRequireAdmin(ctx);
+  createEventCampaignTables(nk, logger);
+  let req;
+  try {
+    req = JSON.parse(payload || "{}");
+  } catch (_e) {
+    return eventAdminError(400, "JSON kh\xF4ng h\u1EE3p l\u1EC7.");
+  }
+  const eventId = typeof req.event_id === "string" ? req.event_id.trim() : "";
+  const expectedRevision = eventParseRevision(req.expected_revision);
+  if (!eventId || !expectedRevision) {
+    return eventAdminError(400, "Thi\u1EBFu event_id ho\u1EB7c expected_revision khi x\xF3a s\u1EF1 ki\u1EC7n.");
+  }
+  const totalRows = nk.sqlQuery("SELECT COUNT(*)::INT AS c FROM game_event_campaigns", []);
+  if (totalRows.length > 0 && Number(totalRows[0].c || 0) <= 1) {
+    return eventAdminError(422, "H\u1EC7 th\u1ED1ng y\xEAu c\u1EA7u gi\u1EEF l\u1EA1i \xEDt nh\u1EA5t 1 chi\u1EBFn d\u1ECBch trong Huy\u1EC1n Th\u01B0\u1EDFng B\u1EA3ng (b\u1EA1n c\xF3 th\u1EC3 T\u1EAFt hi\u1EC3n th\u1ECB s\u1EF1 ki\u1EC7n thay v\xEC x\xF3a).");
+  }
+  const deleted = nk.sqlQuery(
+    `DELETE FROM game_event_campaigns
+         WHERE event_id = $1 AND revision = $2::BIGINT
+         RETURNING event_id, title, version`,
+    [eventId, expectedRevision]
+  );
+  if (!deleted.length) {
+    const exists = nk.sqlQuery("SELECT 1 FROM game_event_campaigns WHERE event_id = $1", [eventId]);
+    if (!exists.length) return eventAdminError(404, `Kh\xF4ng t\xECm th\u1EA5y s\u1EF1 ki\u1EC7n '${eventId}'.`);
+    return eventAdminError(409, "D\u1EEF li\u1EC7u s\u1EF1 ki\u1EC7n v\u1EEBa thay \u0111\u1ED5i. Vui l\xF2ng t\u1EA3i l\u1EA1i tr\u01B0\u1EDBc khi x\xF3a.");
+  }
+  syncEventCampaignsProjection(nk);
+  const actor = String(ctx.userId || "admin");
+  const reason = typeof req.reason === "string" ? req.reason.trim().slice(0, 300) : "";
+  nk.sqlExec(
+    `INSERT INTO admin_event_campaign_audit (event_id, actor, action, reason, details)
+         VALUES ($1, $2, 'delete', $3, $4::JSONB)`,
+    [
+      eventId,
+      actor,
+      reason,
+      JSON.stringify({
+        title: String(deleted[0].title),
+        version: Number(deleted[0].version),
+        deleted_revision: expectedRevision
+      })
+    ]
+  );
+  return JSON.stringify({
+    success: true,
+    data: { deleted_event_id: eventId }
+  });
+}
+function rpcAdminEventDailyAdSave(ctx, logger, nk, payload) {
+  eventRequireAdmin(ctx);
+  createEventCampaignTables(nk, logger);
+  let req;
+  try {
+    req = JSON.parse(payload || "{}");
+  } catch (_e) {
+    return eventAdminError(400, "JSON kh\xF4ng h\u1EE3p l\u1EC7.");
+  }
+  if (!req || typeof req !== "object" || Array.isArray(req)) {
+    return eventAdminError(400, "Payload ph\u1EA3i l\xE0 JSON object.");
+  }
+  const enabled = req.enabled !== false;
+  const amount = Number(req.amount);
+  const dailyLimit = Number(req.daily_limit);
+  const completionCount = Number(req.completion_count);
+  const fragmentQuality = typeof req.fragment_quality === "string" ? req.fragment_quality.trim().toLowerCase() : "";
+  if (!Number.isSafeInteger(amount) || amount < 1 || amount > 50) {
+    return eventAdminError(422, "S\u1ED1 l\u01B0\u1EE3ng m\u1EA3nh Ph\xE1p B\u1EA3o th\u01B0\u1EDFng (amount) ph\u1EA3i t\u1EEB 1 \u0111\u1EBFn 50.");
+  }
+  if (!Number.isSafeInteger(dailyLimit) || dailyLimit < 1 || dailyLimit > 20) {
+    return eventAdminError(422, "Gi\u1EDBi h\u1EA1n l\u01B0\u1EE3t xem m\u1ED7i ng\xE0y (daily_limit) ph\u1EA3i t\u1EEB 1 \u0111\u1EBFn 20.");
+  }
+  if (!Number.isSafeInteger(completionCount) || completionCount < 1 || completionCount > dailyLimit) {
+    return eventAdminError(422, "S\u1ED1 l\u01B0\u1EE3t ho\xE0n th\xE0nh nhi\u1EC7m v\u1EE5 (completion_count) ph\u1EA3i t\u1EEB 1 v\xE0 kh\xF4ng v\u01B0\u1EE3t qu\xE1 daily_limit.");
+  }
+  if (["low", "medium", "high"].indexOf(fragmentQuality) < 0) {
+    return eventAdminError(422, "Ph\u1EA9m ch\u1EA5t m\u1EA3nh Ph\xE1p B\u1EA3o (fragment_quality) ch\u1EC9 h\u1ED7 tr\u1EE3: low (H\u1EA1 ph\u1EA9m), medium (Trung ph\u1EA9m), high (Th\u01B0\u1EE3ng ph\u1EA9m).");
+  }
+  const fragCheck = nk.sqlQuery(
+    "SELECT COUNT(*)::INT AS c FROM game_items WHERE category = 'talisman_fragment' AND attributes->>'quality' = $1",
+    [fragmentQuality]
+  );
+  if (!fragCheck.length || Number(fragCheck[0].c || 0) < 1) {
+    return eventAdminError(422, `Trong kho v\u1EADt ph\u1EA9m ch\u01B0a c\xF3 m\u1EA3nh Ph\xE1p B\u1EA3o n\xE0o thu\u1ED9c ph\u1EA9m ch\u1EA5t '${fragmentQuality}'.`);
+  }
+  let currentAds = null;
+  try {
+    const rows = nk.sqlQuery("SELECT value FROM remote_config_settings WHERE module = 'system' AND key = 'rewarded_ads' LIMIT 1", []);
+    if (rows.length > 0 && rows[0].value) {
+      currentAds = JSON.parse(String(rows[0].value));
+    }
+  } catch (_e) {
+  }
+  if (!currentAds || typeof currentAds !== "object") {
+    const active = getActiveRemoteConfig(nk);
+    currentAds = active.config && active.config.system && active.config.system.rewarded_ads || {
+      schema_version: 2,
+      placements: {
+        stamina_dialog_ad: { type: "stamina", amount: 15, daily_limit: 3 },
+        daily_mission_talisman_fragment_ad: { type: "daily_fragment", amount: 1, daily_limit: 3 },
+        card_reroll_ad: { type: "card_reroll", amount: 1, run_limit: 3 },
+        combat_revive_ad: { type: "combat_revive", amount: 1, run_limit: 1 },
+        stage_reward_x2_ad: { type: "stage_reward_x2", amount: 2, daily_limit: 5 },
+        talisman_enhance_charm_ad: { type: "item", amount: 1, item_id: "talisman_enhance_charm", daily_limit: 1 },
+        element_enlightenment_charm_ad: { type: "item", amount: 1, item_id: "element_enlightenment_charm", daily_limit: 1 }
+      },
+      daily_mission: { completion_count: 3, fragment_quality: "low" }
+    };
+  }
+  currentAds.schema_version = 2;
+  currentAds.placements = eventObject(currentAds.placements);
+  currentAds.placements.daily_mission_talisman_fragment_ad = __spreadProps(__spreadValues({}, eventObject(currentAds.placements.daily_mission_talisman_fragment_ad)), {
+    type: "daily_fragment",
+    enabled,
+    amount,
+    daily_limit: dailyLimit
+  });
+  currentAds.daily_mission = __spreadProps(__spreadValues({}, eventObject(currentAds.daily_mission)), {
+    completion_count: completionCount,
+    fragment_quality: fragmentQuality
+  });
+  if (typeof validRewardedAdsConfig === "function" && !validRewardedAdsConfig(currentAds)) {
+    return eventAdminError(422, "C\u1EA5u h\xECnh system.rewarded_ads sau khi c\u1EADp nh\u1EADt kh\xF4ng h\u1EE3p l\u1EC7.");
+  }
+  const actor = String(ctx.userId || "admin");
+  nk.sqlExec(
+    `INSERT INTO remote_config_settings (module, key, value_type, value, description, is_active, updated_at, updated_by)
+         VALUES ('system', 'rewarded_ads', 'json', $1, 'C\u1EA5u h\xECnh qu\u1EA3ng c\xE1o nh\u1EADn th\u01B0\u1EDFng & nhi\u1EC7m v\u1EE5 ng\xE0y', TRUE, NOW(), $2)
+         ON CONFLICT (module, key) DO UPDATE SET
+            value_type = 'json',
+            value = EXCLUDED.value,
+            is_active = TRUE,
+            updated_at = NOW(),
+            updated_by = EXCLUDED.updated_by`,
+    [JSON.stringify(currentAds), actor]
+  );
+  if (req.publish_now !== false && typeof publishValidatedConfig === "function") {
+    const pubRes = JSON.parse(publishValidatedConfig(actor, nk, "{}"));
+    if (pubRes.status !== "ok") {
+      return eventAdminError(422, pubRes.message || "Kh\xF4ng th\u1EC3 ph\xE1t h\xE0nh b\u1EA3n c\u1EA5u h\xECnh m\u1EDBi cho nhi\u1EC7m v\u1EE5 qu\u1EA3ng c\xE1o.");
+    }
+  }
+  const reason = typeof req.reason === "string" ? req.reason.trim().slice(0, 300) : "";
+  nk.sqlExec(
+    `INSERT INTO admin_event_campaign_audit (event_id, actor, action, reason, details)
+         VALUES ('daily_mission_talisman_fragment_ad', $1, 'daily_ad_save', $2, $3::JSONB)`,
+    [
+      actor,
+      reason,
+      JSON.stringify({ enabled, amount, daily_limit: dailyLimit, completion_count: completionCount, fragment_quality: fragmentQuality })
+    ]
+  );
+  const nowRows = nk.sqlQuery("SELECT (FLOOR(EXTRACT(EPOCH FROM clock_timestamp()) * 1000))::BIGINT::TEXT AS server_time_ms", []);
+  const serverTimeMsStr = nowRows.length ? String(nowRows[0].server_time_ms) : String(Date.now());
+  return JSON.stringify({
+    success: true,
+    data: {
+      server_time_ms: serverTimeMsStr,
+      daily_ad_mission: eventReadDailyAdMissionConfig(nk)
+    }
+  });
+}
 
 var __defProp = Object.defineProperty;
 var __getOwnPropSymbols = Object.getOwnPropertySymbols;
@@ -3358,10 +6126,18 @@ const getGameConfig = (ctx, logger, nk, payload) => {
 };
 function decodeUtf8Bytes(val) {
   let str = "";
+  let ascii = true;
+  for (let i = 0; i < val.length; i++) {
+    if (val[i] >= 128) {
+      ascii = false;
+      break;
+    }
+  }
   const batchSize = 1e3;
   for (let i = 0; i < val.length; i += batchSize) {
     str += String.fromCharCode.apply(null, val.slice(i, i + batchSize));
   }
+  if (ascii) return str;
   try {
     return decodeURIComponent(escape(str));
   } catch (e) {
@@ -3615,7 +6391,7 @@ const getGameConfigTables = (ctx, logger, nk, payload) => {
       return JSON.stringify(stageLevelsWithCompletionLoot(nk));
     case "progression": {
       const rows = nk.sqlQuery("SELECT value FROM game_config WHERE key = 'progression'", []);
-      return rows.length > 0 ? JSON.stringify(srOverlayProgression(nk, parseJsonb(rows[0].value))) : "{}";
+      return rows.length > 0 ? JSON.stringify(tlOverlayProgression(nk, srOverlayProgression(nk, parseJsonb(rows[0].value)))) : "{}";
     }
     case "packs":
       return JSON.stringify(buildStoreConfigs(nk).packs);
@@ -3624,7 +6400,7 @@ const getGameConfigTables = (ctx, logger, nk, payload) => {
     case "daily_checkin":
       return JSON.stringify(readContentConfig(nk, "daily_checkin"));
     case "events":
-      return JSON.stringify(readContentConfig(nk, "events"));
+      return JSON.stringify(typeof eventConfig === "function" ? eventConfig(nk) : readContentConfig(nk, "events"));
     case "tribulation":
       return JSON.stringify(readContentConfig(nk, "tribulation"));
     case "all": {
@@ -3639,12 +6415,12 @@ const getGameConfigTables = (ctx, logger, nk, payload) => {
       result.stages = loadConfigStages(nk);
       result.stage_levels = stageLevelsWithCompletionLoot(nk);
       const progRows = nk.sqlQuery("SELECT value FROM game_config WHERE key = 'progression'", []);
-      result.progression = srOverlayProgression(nk, progRows.length > 0 ? parseJsonb(progRows[0].value) : {});
+      result.progression = tlOverlayProgression(nk, srOverlayProgression(nk, progRows.length > 0 ? parseJsonb(progRows[0].value) : {}));
       const store = buildStoreConfigs(nk);
       result.packs = store.packs;
       result.first_topup = store.first_topup;
       result.daily_checkin = readContentConfig(nk, "daily_checkin");
-      result.events = readContentConfig(nk, "events");
+      result.events = typeof eventConfig === "function" ? eventConfig(nk) : readContentConfig(nk, "events");
       result.stamina = readContentConfig(nk, "stamina");
       result.tribulation = readContentConfig(nk, "tribulation");
       result.enemy_skills = readContentConfig(nk, "enemy_skills");
@@ -3666,6 +6442,73 @@ function compareVersions(left, right) {
   }
   return 0;
 }
+function releaseStoreUrl(config, platform, fallback) {
+  const urls = config && config.system && config.system.store_urls;
+  if (urls && typeof urls[platform] === "string") return urls[platform];
+  return platform === "android" ? fallback : "";
+}
+function requireCurrentAppVersion(nk, payload) {
+  let request;
+  try {
+    request = JSON.parse(payload || "{}");
+  } catch (_e) {
+    return JSON.stringify({ success: false, status: "error", code: 400, message: "Invalid JSON" });
+  }
+  if (!request || typeof request !== "object" || Array.isArray(request))
+    return JSON.stringify({ success: false, status: "error", code: 400, message: "Invalid request" });
+  const active = getActiveRemoteConfig(nk);
+  const system = active.config && active.config.system;
+  if (!active.version || !system || !/^\d+\.\d+\.\d+$/.test(String(system.min_app_version)) || !/^\d+\.\d+\.\d+$/.test(String(system.latest_app_version)))
+    return JSON.stringify({ success: false, status: "error", code: 503, reason: "CONFIG_UNAVAILABLE", message: "No valid published app-version policy" });
+  const appVersion = typeof request.app_version === "string" && /^\d+\.\d+\.\d+$/.test(request.app_version) ? request.app_version : "0.0.0";
+  if (compareVersions(appVersion, system.min_app_version) >= 0) return null;
+  const platform = String(request.platform || "").toLowerCase();
+  let url = releaseStoreUrl(active.config, platform, "");
+  if (!url && platform === "android" && !(system.store_urls && typeof system.store_urls.android === "string")) {
+    const rows = nk.sqlQuery("SELECT store_url FROM remote_config_releases WHERE config_version=$1", [active.version]);
+    url = rows.length ? String(rows[0].store_url || "") : "";
+  }
+  return JSON.stringify({
+    success: false,
+    status: "force_update",
+    error: "force_update",
+    code: 426,
+    config_version: active.version,
+    min_app_version: system.min_app_version,
+    latest_app_version: system.latest_app_version,
+    store_url: url
+  });
+}
+function isAppVersionExemptRpc(id) {
+  return id.indexOf("admin_") === 0 || id.indexOf("mail_admin_") === 0 || [
+    "get_config_bootstrap",
+    "publish_config_release",
+    "seed_game_data",
+    "gift_code_admin",
+    "sync_all_leaderboards",
+    "session_status",
+    "health_heartbeat",
+    "list_servers",
+    "list_my_characters",
+    "enter_server",
+    "create_character",
+    "account_identity_status",
+    "account_password_status",
+    "setup_account_password",
+    "google_link_status",
+    "prepare_google_link",
+    "confirm_google_link",
+    "compliance_access",
+    "save_compliance_profile",
+    "get_compliance_profile",
+    "account_history",
+    "request_account_deletion",
+    "cancel_account_deletion",
+    "resolve_purchase_order",
+    "admob_ssv_confirm",
+    "google_play_rtdn_confirm"
+  ].indexOf(id) >= 0;
+}
 const getConfigBootstrap = (ctx, _logger, nk, payload) => {
   if (!ctx.userId) return JSON.stringify({ status: "error", code: 401, message: "Authentication required" });
   let request = {};
@@ -3684,11 +6527,16 @@ const getConfigBootstrap = (ctx, _logger, nk, payload) => {
   if (release.length === 0) return JSON.stringify({ status: "error", code: 503, message: "No config release" });
   const row = release[0];
   const snapshot = parseJsonb(row.snapshot) || {};
-  const urls = snapshot.system && snapshot.system.store_urls;
-  row.store_url = urls && typeof urls[platform] === "string" ? urls[platform] : platform === "android" ? row.store_url : "";
-  const appVersion = String(request.app_version || "0.0.0");
+  if (snapshot.system && typeof snapshot.system === "object") {
+    delete snapshot.system.leaderboard_rewards;
+  }
+  row.store_url = releaseStoreUrl(snapshot, platform, String(row.store_url || ""));
+  const appVersion = typeof request.app_version === "string" && /^\d+\.\d+\.\d+$/.test(request.app_version) ? request.app_version : "0.0.0";
   if (compareVersions(appVersion, String(row.min_app_version)) < 0) {
     return JSON.stringify({
+      success: false,
+      error: "force_update",
+      code: 426,
       status: "force_update",
       config_version: Number(row.config_version),
       min_app_version: row.min_app_version,
@@ -3703,11 +6551,13 @@ const getConfigBootstrap = (ctx, _logger, nk, payload) => {
     min_app_version: row.min_app_version,
     latest_app_version: row.latest_app_version,
     store_url: row.store_url,
-    config: parseJsonb(row.snapshot),
+    config: snapshot,
     server_time: Number(row.server_time)
   });
 };
 function getActiveRemoteConfig(nk) {
+  const cat = nk.__c277Catalog;
+  if (cat && cat.release) return { version: cat.release.config_version, config: cat.release.snapshot };
   const rows = nk.sqlQuery("SELECT config_version, snapshot FROM remote_config_releases ORDER BY config_version DESC LIMIT 1", []);
   if (rows.length === 0) return { version: 0, config: {} };
   return { version: Number(rows[0].config_version || 0), config: parseJsonb(rows[0].snapshot) || {} };
@@ -3732,19 +6582,8 @@ function invokeWithVersionGate(ctx, logger, nk, payload, handler) {
     return JSON.stringify({ status: "error", code: 400, message: "Invalid JSON" });
   }
   const active = getActiveRemoteConfig(nk);
-  const minVersion = String(getRemoteConfigValue(nk, "system", "min_app_version"));
-  const appVersion = String(request.app_version || "0.0.0");
-  if (compareVersions(appVersion, minVersion) < 0) {
-    return JSON.stringify({
-      status: "force_update",
-      error: "force_update",
-      code: 426,
-      config_version: active.version,
-      min_app_version: minVersion,
-      latest_app_version: getRemoteConfigValue(nk, "system", "latest_app_version"),
-      store_url: ""
-    });
-  }
+  const versionRejected = requireCurrentAppVersion(nk, payload);
+  if (versionRejected) return versionRejected;
   if (typeof startStage === "function" && handler === startStage && typeof enemyCatalogVersion === "function" && enemyCatalogVersion(nk) !== "0" && Number(request.config_version) !== active.version) {
     return JSON.stringify({
       success: false,
@@ -3793,9 +6632,10 @@ const gatedUseConsumable = (ctx, logger, nk, payload) => invokeWithVersionGate(c
 const gatedSpendResource = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, spendResource);
 const gatedPurchaseStamina = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, purchaseStamina);
 const gatedPurchaseHero = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, purchaseHero);
-const gatedStartStage = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, startStage);
+const gatedStartStage = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, campaignStartRoute);
+const gatedResumeMatchSession = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, resumeMatchSession);
 const gatedUpgradeElement = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, upgradeElement);
-const gatedAwardStageProgression = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, awardStageProgression);
+const gatedAwardStageProgression = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, campaignSettlementRoute);
 const gatedTribulationAction = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, tribulationAction);
 const gatedGetMonetizationStatus = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, getMonetizationStatus);
 const gatedGetDailyPackStatus = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, getDailyPackStatus);
@@ -3848,6 +6688,7 @@ function publishValidatedConfig(publisher, nk, payload) {
   const snapshot = { system: {}, game_play: {} };
   try {
     rows.forEach((row) => {
+      if (String(row.module) === "system" && String(row.key) === "leaderboard_rewards") return;
       snapshot[String(row.module)][String(row.key)] = parseRemoteSetting(String(row.value_type), String(row.value));
     });
   } catch (e) {
@@ -3956,7 +6797,6 @@ function validateReleaseSnapshot(nk, snapshot) {
   const staminaPrices = snapshot.system.stamina_purchase_prices;
   if (!Number.isSafeInteger(staminaMaxValue) || staminaMaxValue < 1 || !Number.isSafeInteger(staminaStorageValue) || staminaStorageValue < staminaMaxValue || !Number.isSafeInteger(staminaAdReward) || staminaAdReward < 0 || !Number.isSafeInteger(staminaPurchaseAmount) || staminaPurchaseAmount < 1 || !Array.isArray(staminaPrices) || staminaPrices.length < 1 || staminaPrices.some((price) => !Number.isSafeInteger(price) || price < 1))
     return JSON.stringify({ status: "error", code: 422, message: "Invalid stamina economy settings" });
-  if (snapshot.system.leaderboard_rewards !== void 0 && (!validWeeklyLeaderboardConfig(snapshot.system.leaderboard_rewards) || !weeklyConfigItemsExist(nk, snapshot.system.leaderboard_rewards))) return JSON.stringify({ status: "error", code: 422, message: "Invalid system.leaderboard_rewards or unknown reward items" });
   const latestVersion = String(snapshot.system.latest_app_version || "");
   const gameplayVip = snapshot.system.gameplay_vip;
   if (gameplayVip !== void 0 && (!gameplayVip || Array.isArray(gameplayVip) || ["speed_3x", "auto_card_pick"].some((key) => !Number.isSafeInteger(gameplayVip[key]) || gameplayVip[key] < 0)))
@@ -4192,6 +7032,138 @@ function ensurePlayerName(nk, userId, profile) {
   }]);
   return !existing || generatedGoogle;
 }
+function renameNameFailure(name) {
+  const check = typeof validatePlayerName === "function" ? validatePlayerName(name) : Array.from(name).length < 3 || Array.from(name).length > 24 || /[\x00-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff<>\[\]]/.test(name) ? { valid: false, code: 400, error_code: "NAME_INVALID_FORMAT", message: "T\xEAn c\u1EA7n t\u1EEB 3 \u0111\u1EBFn 24 k\xFD t\u1EF1, kh\xF4ng ch\u1EE9a k\xFD t\u1EF1 \u0111i\u1EC1u khi\u1EC3n ho\u1EB7c k\xFD hi\u1EC7u \u0111\u1ECBnh d\u1EA1ng." } : { valid: true };
+  if (!check.valid) {
+    return JSON.stringify({
+      success: false,
+      code: check.code || 400,
+      error_code: check.error_code || "NAME_INVALID_FORMAT",
+      message: check.message || "T\xEAn ng\u01B0\u1EDDi ch\u01A1i kh\xF4ng h\u1EE3p l\u1EC7."
+    });
+  }
+  return null;
+}
+function economyRenameReject(ctx, nk, operation, decision) {
+  const profile = nk.storageRead([{ collection: "player_profiles", key: "main", userId: ctx.userId }]);
+  if (profile.length !== 1) throw Error("ECONOMY_UNAVAILABLE");
+  const response = Object.assign({}, decision, {
+    receipt_state: "rejected",
+    request_id: operation.requestId,
+    display_name: operation.command.display_name
+  });
+  const limits = economyRejectionLimits(ctx);
+  const rows = nk.sqlQuery(
+    "SELECT log_economy.commit_profile_rejection($1::uuid,$2,$3,$4,$5::jsonb,$6,$7::jsonb,$8::jsonb,$9::int,$10::int) AS result",
+    [
+      ctx.userId,
+      operation.scope,
+      operation.source,
+      operation.requestId,
+      JSON.stringify(operation.command),
+      profile[0].version,
+      JSON.stringify(profile[0].value),
+      JSON.stringify(response),
+      limits[0],
+      limits[1]
+    ]
+  );
+  if (rows.length !== 1) throw Error("ECONOMY_UNAVAILABLE");
+  const winner = parseJsonb(rows[0].result);
+  if (!winner || typeof winner !== "object" || Array.isArray(winner) || typeof winner.success !== "boolean") throw Error("ECONOMY_UNAVAILABLE");
+  return JSON.stringify(winner);
+}
+function economyRenamePlayer(ctx, nk, payload, name) {
+  let operation = null;
+  try {
+    operation = economyProfileBegin(ctx, nk, "rename_player", payload, { display_name: name });
+    if (!operation) throw Error("ECONOMY_UNAVAILABLE");
+    if (operation.prior !== null) return operation.prior;
+    const nameFailure = renameNameFailure(name);
+    if (nameFailure !== null) return economyRenameReject(ctx, nk, operation, JSON.parse(nameFailure));
+    const refs = [
+      { collection: "player_profiles", key: "main", userId: ctx.userId },
+      { collection: "player_identity", key: "name", userId: ctx.userId },
+      { collection: "player_inventory", key: "items", userId: ctx.userId }
+    ];
+    const rows = nk.storageRead(refs), p = rows.find((r) => r.collection === "player_profiles"), identity = rows.find((r) => r.collection === "player_identity"), inv = rows.find((r) => r.collection === "player_inventory");
+    if (!p || !identity || !inv) throw Error("RENAME_IDENTITY_CONFLICT");
+    const profile = JSON.parse(JSON.stringify(p.value)), identityValue = JSON.parse(JSON.stringify(identity.value));
+    const inventory = JSON.parse(JSON.stringify(inv.value));
+    const used = Number(profile.name_changes_used || 0);
+    if (!Number.isSafeInteger(used) || used < 0 || used >= Number.MAX_SAFE_INTEGER || Number(identityValue.name_changes_used || 0) !== used || typeof profile.display_name !== "string" || identityValue.display_name !== profile.display_name || !Array.isArray(inventory.items))
+      throw Error("RENAME_IDENTITY_CONFLICT");
+    if (profile.display_name === name) {
+      if (used === 0) return economyRenameReject(ctx, nk, operation, { success: false, code: "RENAME_SAME_NAME", message: "H\xE3y nh\u1EADp t\xEAn m\u1EDBi kh\xE1c t\xEAn hi\u1EC7n t\u1EA1i." });
+      const response2 = { success: true, display_name: name, name_changes_used: used, idempotent: true, inventory: inventory.items };
+      const result2 = nk.sqlQuery(
+        "SELECT log_economy.commit_profile_operation($1::uuid,$2,$3,$4,$5::jsonb,$6,$7::jsonb,$8::jsonb,$9::jsonb) AS result",
+        [
+          ctx.userId,
+          operation.scope,
+          operation.source,
+          operation.requestId,
+          JSON.stringify(operation.command),
+          p.version,
+          JSON.stringify(profile),
+          JSON.stringify(response2),
+          "[]"
+        ]
+      );
+      if (result2.length !== 1) throw Error("ECONOMY_UNAVAILABLE");
+      return JSON.stringify(parseJsonb(result2[0].result));
+    }
+    let inventoryWrite = null;
+    if (used > 0) {
+      const card = inventory.items.find((entry) => entry && entry.item_id === "rename_talisman" && Number.isSafeInteger(entry.quantity) && entry.quantity > 0);
+      if (!card) return economyRenameReject(ctx, nk, operation, { success: false, code: "RENAME_CARD_REQUIRED", message: "C\u1EA7n 1 Th\u1EBB \u0111\u1ED5i t\xEAn. B\u1EA1n \u0111\xE3 s\u1EED d\u1EE5ng l\u01B0\u1EE3t mi\u1EC5n ph\xED." });
+      card.quantity -= 1;
+      inventory.items = inventory.items.filter((entry) => entry.quantity > 0);
+      inventoryWrite = { collection: "player_inventory", expected_version: inv.version, value: inventory };
+    }
+    profile.display_name = name;
+    profile.name_changes_used = used + 1;
+    identityValue.display_name = name;
+    identityValue.name_changes_used = used + 1;
+    const response = {
+      success: true,
+      display_name: name,
+      name_changes_used: used + 1,
+      used_free: used === 0,
+      consumed_item_id: used > 0 ? "rename_talisman" : "",
+      inventory: inventory.items
+    };
+    const result = nk.sqlQuery(
+      "SELECT log_economy.commit_profile_rename($1::uuid,$2,$3,$4::jsonb,$5,$6::jsonb,$7::jsonb,$8::jsonb,$9,$10::jsonb) AS result",
+      [
+        ctx.userId,
+        operation.scope,
+        operation.requestId,
+        JSON.stringify(operation.command),
+        p.version,
+        JSON.stringify(profile),
+        JSON.stringify(response),
+        inventoryWrite === null ? null : JSON.stringify(inventoryWrite),
+        identity.version,
+        JSON.stringify(identityValue)
+      ]
+    );
+    if (result.length !== 1) throw Error("ECONOMY_UNAVAILABLE");
+    const winner = parseJsonb(result[0].result);
+    if (!winner || typeof winner !== "object" || Array.isArray(winner) || typeof winner.success !== "boolean") throw Error("ECONOMY_UNAVAILABLE");
+    return JSON.stringify(winner);
+  } catch (error) {
+    if (operation) {
+      try {
+        const replay = economyProfileBegin(ctx, nk, operation.source, payload, operation.command);
+        if (replay && replay.prior !== null) return replay.prior;
+      } catch (replayError) {
+        return economyProfileError(replayError);
+      }
+    }
+    return economyProfileError(error);
+  }
+}
 const renamePlayer = (ctx, _logger, nk, payload) => {
   const fail = (code, message) => JSON.stringify({ success: false, code, message });
   if (!ctx.userId) return fail(401, "C\u1EA7n \u0111\u0103ng nh\u1EADp l\u1EA1i.");
@@ -4203,15 +7175,9 @@ const renamePlayer = (ctx, _logger, nk, payload) => {
   }
   if (!req || typeof req.display_name !== "string" || req.display_name.length > 200) return fail(400, "T\xEAn ng\u01B0\u1EDDi ch\u01A1i kh\xF4ng h\u1EE3p l\u1EC7.");
   const name = req.display_name.trim();
-  const check = typeof validatePlayerName === "function" ? validatePlayerName(name) : Array.from(name).length < 3 || Array.from(name).length > 24 || /[\x00-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff<>\[\]]/.test(name) ? { valid: false, code: 400, error_code: "NAME_INVALID_FORMAT", message: "T\xEAn c\u1EA7n t\u1EEB 3 \u0111\u1EBFn 24 k\xFD t\u1EF1, kh\xF4ng ch\u1EE9a k\xFD t\u1EF1 \u0111i\u1EC1u khi\u1EC3n ho\u1EB7c k\xFD hi\u1EC7u \u0111\u1ECBnh d\u1EA1ng." } : { valid: true };
-  if (!check.valid) {
-    return JSON.stringify({
-      success: false,
-      code: check.code || 400,
-      error_code: check.error_code || "NAME_INVALID_FORMAT",
-      message: check.message || "T\xEAn ng\u01B0\u1EDDi ch\u01A1i kh\xF4ng h\u1EE3p l\u1EC7."
-    });
-  }
+  if (ctx.env && ctx.env.LOG_ECONOMY_ENABLED === "true") return economyRenamePlayer(ctx, nk, payload, name);
+  const nameFailure = renameNameFailure(name);
+  if (nameFailure !== null) return nameFailure;
   const rows = nk.storageRead([{ collection: "player_profiles", key: "main", userId: ctx.userId }]);
   if (!rows.length) return fail(409, "Ch\u01B0a t\u1EA3i \u0111\u01B0\u1EE3c h\u1ED3 s\u01A1. H\xE3y \u0111\u0103ng nh\u1EADp l\u1EA1i.");
   const profile = rows[0].value;
@@ -4364,6 +7330,32 @@ function canonicalHeroStates(nk, source) {
     const targetId = HERO_ID_MIGRATIONS[id] || id;
     if (!byId[targetId] || id === targetId) byId[targetId] = entry;
   }
+  const cat = nk.__c277Catalog;
+  if (cat && cat.defaultHeroStates && cat.defaultHeroStates.length) {
+    return cat.defaultHeroStates.map((def) => {
+      const existing = byId[def.hero_id];
+      if (!existing) {
+        return {
+          hero_id: def.hero_id,
+          level: 1,
+          exp: 0,
+          next_level_exp: def.next_level_exp,
+          owned: def.owned,
+          current_attribute: Object.assign({}, def.current_attribute)
+        };
+      }
+      const lvl = Math.max(1, Number(existing.level || 1));
+      const expVal = Math.max(0, Number(existing.exp || 0));
+      return {
+        hero_id: def.hero_id,
+        level: lvl,
+        exp: expVal,
+        next_level_exp: lvl === 1 ? def.next_level_exp : progressionNextHeroExp(nk, lvl),
+        owned: existing.owned === true,
+        current_attribute: lvl === 1 ? Object.assign({}, def.current_attribute) : progressionHeroAttributes(nk, def.hero_id, lvl)
+      };
+    });
+  }
   const rows = nk.sqlQuery("SELECT id, price, attributes FROM game_heroes ORDER BY id", []);
   return rows.map((hero) => {
     const id = String(hero.id);
@@ -4381,23 +7373,32 @@ function canonicalHeroStates(nk, source) {
     };
   });
 }
-const savePlayerProfile = (ctx, logger, nk, payload) => {
-  const data = JSON.parse(payload);
+const savePlayerProfile = (ctx, _logger, nk, payload) => {
+  const data = JSON.parse(payload || "{}") || {};
   const writes = [];
   const stored = nk.storageRead([
     { collection: "player_profiles", key: "main", userId: ctx.userId },
-    { collection: "player_heroes", key: "states", userId: ctx.userId }
+    { collection: "player_heroes", key: "states", userId: ctx.userId },
+    { collection: "player_inventory", key: "items", userId: ctx.userId },
+    { collection: "player_settings", key: "prefs", userId: ctx.userId }
   ]);
   let storedProfile = null;
   let storedHeroes = null;
+  let storedInventory = null;
+  let storedSettings = null;
   for (const object of stored) {
     if (object.collection === "player_profiles") storedProfile = object;
     if (object.collection === "player_heroes") storedHeroes = object;
+    if (object.collection === "player_inventory") storedInventory = object;
+    if (object.collection === "player_settings") storedSettings = object;
   }
   if (data.profile || !storedProfile) {
+    let shouldWriteProfile = false;
     if (storedProfile) {
       const authoritative = storedProfile.value || {};
+      const beforeProfileJson = JSON.stringify(authoritative);
       cultivationEnsureProfile(nk, authoritative, false);
+      data.profile = data.profile && typeof data.profile === "object" ? data.profile : {};
       data.profile.resources = authoritative.resources || { gold: 0, gems: 0 };
       [
         "talent_tier",
@@ -4418,20 +7419,24 @@ const savePlayerProfile = (ctx, logger, nk, payload) => {
         avatar_url: String(authoritative.avatar_url || "hero_1")
       });
       ensurePlayerName(nk, ctx.userId, data.profile);
+      shouldWriteProfile = JSON.stringify(data.profile) !== beforeProfileJson;
     } else {
       data.profile = defaultPlayerProfile(nk, "");
       ensurePlayerName(nk, ctx.userId, data.profile);
       cultivationEnsureProfile(nk, data.profile, false);
+      shouldWriteProfile = true;
     }
-    writes.push({
-      collection: "player_profiles",
-      key: "main",
-      userId: ctx.userId,
-      value: data.profile,
-      permissionRead: 1,
-      permissionWrite: 0,
-      version: storedProfile ? storedProfile.version : "*"
-    });
+    if (shouldWriteProfile) {
+      writes.push({
+        collection: "player_profiles",
+        key: "main",
+        userId: ctx.userId,
+        value: data.profile,
+        permissionRead: 1,
+        permissionWrite: 0,
+        version: storedProfile ? storedProfile.version : "*"
+      });
+    }
   }
   if (data.heroes || !storedHeroes) {
     const sanitizedStates = canonicalHeroStates(nk, storedHeroes ? storedHeroes.value : null);
@@ -4439,44 +7444,74 @@ const savePlayerProfile = (ctx, logger, nk, payload) => {
       heroes: sanitizedStates,
       _iap_reward_ids: storedHeroes && storedHeroes.value ? storedHeroes.value._iap_reward_ids || [] : []
     };
-    writes.push({
-      collection: "player_heroes",
-      key: "states",
-      userId: ctx.userId,
-      value: data.heroes,
-      permissionRead: 1,
-      permissionWrite: 0,
-      version: storedHeroes ? storedHeroes.version : "*"
-    });
+    if (!storedHeroes || JSON.stringify(data.heroes) !== JSON.stringify(storedHeroes.value || {})) {
+      writes.push({
+        collection: "player_heroes",
+        key: "states",
+        userId: ctx.userId,
+        value: data.heroes,
+        permissionRead: 1,
+        permissionWrite: 0,
+        version: storedHeroes ? storedHeroes.version : "*"
+      });
+    }
   }
-  if (data.inventory || !nk.storageRead([{ collection: "player_inventory", key: "items", userId: ctx.userId }]).length) {
-    const storedInventory = nk.storageRead([{ collection: "player_inventory", key: "items", userId: ctx.userId }]);
-    data.inventory = storedInventory.length > 0 && storedInventory[0].value ? storedInventory[0].value : { items: [], _iap_reward_ids: [] };
+  if (!storedInventory) {
+    data.inventory = { items: [], _iap_reward_ids: [] };
     writes.push({
       collection: "player_inventory",
       key: "items",
       userId: ctx.userId,
       value: data.inventory,
       permissionRead: 1,
-      permissionWrite: 0
+      permissionWrite: 0,
+      version: "*"
     });
   }
-  if (data.settings || !nk.storageRead([{ collection: "player_settings", key: "prefs", userId: ctx.userId }]).length) {
-    writes.push({
-      collection: "player_settings",
-      key: "prefs",
-      userId: ctx.userId,
-      value: data.settings || defaultPlayerSettings(),
-      permissionRead: 1,
-      permissionWrite: 0
-    });
+  if (data.settings || !storedSettings) {
+    const nextSettings = data.settings || defaultPlayerSettings();
+    if (!storedSettings || JSON.stringify(nextSettings) !== JSON.stringify(storedSettings.value || {})) {
+      writes.push({
+        collection: "player_settings",
+        key: "prefs",
+        userId: ctx.userId,
+        value: nextSettings,
+        permissionRead: 1,
+        permissionWrite: 0,
+        version: storedSettings ? storedSettings.version : "*"
+      });
+    }
   }
   if (writes.length > 0) {
-    nk.storageWrite(writes);
+    try {
+      nk.storageWrite(writes);
+    } catch (error) {
+      const text = String(error);
+      if (text.includes("FEATURE_PROFILE_CONFLICT") || text.includes("Storage write rejected") || text.includes("CAS conflict")) {
+        return JSON.stringify({ success: false, code: 409, message: "Profile changed; please retry" });
+      }
+      throw error;
+    }
   }
   return JSON.stringify({ success: true });
 };
+function abandonDurableCampaign(ctx, nk, runId) {
+  var _a;
+  economyMatchUuid(runId);
+  const character = characterContext(nk);
+  if (!character && ((_a = ctx.env) == null ? void 0 : _a.MULTI_SERVER_ENABLED) === "true" || character && character.accountId !== ctx.userId)
+    throw Error("ECONOMY_SCOPE_REQUIRED");
+  const scope = character ? character.serverId + ":g" + character.generation : "legacy";
+  const rows = nk.sqlQuery(
+    "SELECT log_economy.abandon_profile_session($1::uuid,$2,$3::uuid) AS result",
+    [ctx.userId, scope, runId]
+  );
+  const result = rows.length === 1 ? parseJsonb(rows[0].result) : null;
+  if ((result == null ? void 0 : result.success) !== true) throw Error("MATCH_NOT_FOUND");
+  return result;
+}
 const abandonRun = (ctx, _logger, nk, payload) => {
+  var _a, _b, _c;
   let req;
   try {
     req = JSON.parse(payload || "{}");
@@ -4495,6 +7530,17 @@ const abandonRun = (ctx, _logger, nk, payload) => {
   ]);
   const stage = objects.find((o) => o.collection === "player_stage_runs");
   const storedProfile = objects.find((o) => o.collection === "player_profiles");
+  const pointsToDurable = ((_a = stage == null ? void 0 : stage.value) == null ? void 0 : _a.run_id) === runId && Boolean(stage.value.match_session_id);
+  if (runId && (pointsToDurable || ((_b = ctx.env) == null ? void 0 : _b.LOG_CAMPAIGN_DURABLE_ENABLED) === "true" && ((_c = stage == null ? void 0 : stage.value) == null ? void 0 : _c.run_id) !== runId)) {
+    try {
+      if (encounterId) throw Error("INVALID_MATCH_REQUEST");
+      return JSON.stringify(abandonDurableCampaign(ctx, nk, runId));
+    } catch (error) {
+      if (String(error).includes("ITEM_RESULT_REJECTED"))
+        return JSON.stringify({ success: false, code: "ITEM_RESULT_REJECTED", message: "Reconcile items before exiting" });
+      return economyMatchError(error);
+    }
+  }
   if (runId && (!stage || String(stage.value.run_id || "") !== runId) || encounterId && (!storedProfile || String((storedProfile.value.breakthrough || {}).encounter_id || "") !== encounterId)) {
     return JSON.stringify({ success: false, message: "Run identity no longer matches" });
   }
@@ -4540,6 +7586,9 @@ const abandonRun = (ctx, _logger, nk, payload) => {
   return JSON.stringify({ success: true, profile: storedProfile ? storedProfile.value : {} });
 };
 const loadPlayerProfile = (ctx, logger, nk, payload) => {
+  var _a, _b, _c, _d, _e, _f, _g;
+  const prof = ((_a = ctx.env) == null ? void 0 : _a.C277_PROFILE_TIMINGS) === "true";
+  const t0 = prof ? Date.now() : 0;
   let request = {};
   try {
     request = JSON.parse(payload || "{}");
@@ -4548,14 +7597,27 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
   }
   if (!request || typeof request !== "object" || Array.isArray(request)) return JSON.stringify({ success: false, message: "Invalid request" });
   const freshLogin = request.fresh_login === true;
-  const objects = nk.storageRead([
+  const reads = [
     { collection: "player_profiles", key: "main", userId: ctx.userId },
     { collection: "player_heroes", key: "states", userId: ctx.userId },
     { collection: "player_inventory", key: "items", userId: ctx.userId },
     { collection: "player_settings", key: "prefs", userId: ctx.userId },
     { collection: "player_compliance_profiles", key: "profile", userId: ctx.userId },
     { collection: "player_stage_runs", key: "active", userId: ctx.userId }
-  ]);
+  ];
+  let objects = nk.storageRead(reads);
+  const tRead = prof ? Date.now() : 0;
+  let campaignRecoveryRunId = "";
+  const initialRun = (_b = objects.find((o) => o.collection === "player_stage_runs")) == null ? void 0 : _b.value;
+  if (freshLogin && (initialRun == null ? void 0 : initialRun.match_session_id) && initialRun.status === "active") {
+    try {
+      abandonDurableCampaign(ctx, nk, String(initialRun.run_id));
+      objects = nk.storageRead(reads);
+    } catch (error) {
+      if (!String(error).includes("ITEM_RESULT_REJECTED")) return economyMatchError(error);
+      campaignRecoveryRunId = String(initialRun.run_id);
+    }
+  }
   const result = { profile: {}, heroes: {}, inventory: {}, settings: {}, compliance_profile: {} };
   let profileObject = null;
   let inventoryObject = null;
@@ -4585,7 +7647,19 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
     }
   }
   const repairWrites = [];
-  if (freshLogin && activeRunObject) {
+  const ledgerWrites = [];
+  let importedScope = "";
+  if (((_c = ctx.env) == null ? void 0 : _c.LOG_ECONOMY_ENABLED) === "true" && ctx.userId) {
+    const character = characterContext(nk);
+    if (!character && ((_d = ctx.env) == null ? void 0 : _d.MULTI_SERVER_ENABLED) === "true" || character && character.accountId !== ctx.userId)
+      return economyProfileError(Error("ECONOMY_SCOPE_REQUIRED"));
+    const scope = character ? character.serverId + ":g" + character.generation : "legacy";
+    if (nk.sqlQuery("SELECT 1 FROM log_economy.resource_profile_scope WHERE user_id=$1::uuid AND scope=$2", [ctx.userId, scope]).length)
+      importedScope = scope;
+  }
+  const durableRun = Boolean((_e = activeRunObject == null ? void 0 : activeRunObject.value) == null ? void 0 : _e.match_session_id);
+  if (campaignRecoveryRunId) result.campaign_recovery_run_id = campaignRecoveryRunId;
+  if (freshLogin && activeRunObject && !durableRun) {
     const activeRun = activeRunObject.value && typeof activeRunObject.value === "object" ? activeRunObject.value : {};
     if (String(activeRun.status || "") === "active") {
       activeRun.status = "abandoned";
@@ -4625,29 +7699,38 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
       version: profileObject.version
     });
   }
-  if (freshLogin && profileObject && (result.profile.activity || {}).type === "combat") {
+  if (freshLogin && !(durableRun && ((_f = activeRunObject == null ? void 0 : activeRunObject.value) == null ? void 0 : _f.status) === "active") && profileObject && (result.profile.activity || {}).type === "combat") {
     delete result.profile.activity;
     if (!repairWrites.some((w) => w.collection === "player_profiles")) repairWrites.push({ collection: "player_profiles", key: "main", userId: ctx.userId, value: result.profile, version: profileObject.version, permissionRead: 1, permissionWrite: 0 });
   }
+  const tPreHeroes = prof ? Date.now() : 0;
   const canonicalHeroes = canonicalHeroStates(nk, result.heroes);
   for (const hero of canonicalHeroes) {
     const next = Number(hero.level) >= progressionMaxHeroLevel(nk) ? 0 : progressionNextHeroExp(nk, Number(hero.level || 1));
     hero.exp = Math.min(Math.max(0, Number(hero.exp || 0)), next);
     hero.next_level_exp = next;
   }
+  const tPostHeroes = prof ? Date.now() : 0;
   const heroesChanged = !result.heroes || JSON.stringify(result.heroes.heroes || []) !== JSON.stringify(canonicalHeroes);
   if (heroesChanged) {
+    const previousOwned = (Array.isArray((_g = result.heroes) == null ? void 0 : _g.heroes) ? result.heroes.heroes : []).filter((hero) => (hero == null ? void 0 : hero.owned) === true).map((hero) => hero.hero_id).sort();
+    const nextOwned = canonicalHeroes.filter((hero) => hero.owned).map((hero) => hero.hero_id).sort();
     result.heroes = { heroes: canonicalHeroes, _iap_reward_ids: result.heroes && result.heroes._iap_reward_ids ? result.heroes._iap_reward_ids : [] };
     const previousHero = objects.find((obj) => obj.collection === "player_heroes");
-    repairWrites.push({
-      collection: "player_heroes",
-      key: "states",
-      userId: ctx.userId,
-      value: result.heroes,
-      permissionRead: 1,
-      permissionWrite: 0,
-      version: previousHero ? previousHero.version : "*"
-    });
+    if (importedScope && JSON.stringify(previousOwned) !== JSON.stringify(nextOwned)) {
+      if (!previousHero) return economyProfileError(Error("PROFILE_VERSION_CONFLICT"));
+      ledgerWrites.push({ collection: "player_heroes", expected_version: previousHero.version, value: result.heroes });
+    } else {
+      repairWrites.push({
+        collection: "player_heroes",
+        key: "states",
+        userId: ctx.userId,
+        value: result.heroes,
+        permissionRead: 1,
+        permissionWrite: 0,
+        version: previousHero ? previousHero.version : "*"
+      });
+    }
   }
   const inventoryWasMissing = !result.inventory || Object.keys(result.inventory).length === 0;
   if (inventoryWasMissing) {
@@ -4686,7 +7769,9 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
       if (profileAck) profileObject.version = profileAck.version;
     }
   }
+  const tPreMon = prof ? Date.now() : 0;
   result.monetization = buildMonetizationResponse(nk, ctx.userId, monetizationMode(ctx));
+  const tPostMon = prof ? Date.now() : 0;
   if (result.profile && typeof result.profile === "object" && Object.keys(result.profile).length > 0) {
     let profileChanged = cultivationEnsureProfile(nk, result.profile, freshLogin);
     if (typeof featureRuntime === "function") profileChanged = true;
@@ -4740,7 +7825,21 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
       result.profile.unlocked_stages = uStages;
       profileChanged = true;
     }
-    if (profileChanged && profileObject) {
+    if (importedScope && (ledgerWrites.length || result.profile.stamina !== currentStamina)) {
+      if (!profileObject) return economyProfileError(Error("PROFILE_VERSION_CONFLICT"));
+      try {
+        const request2 = {
+          scope: importedScope,
+          requestId: nk.uuidv4(),
+          source: "profile_load",
+          command: { profile_version: profileObject.version },
+          prior: null
+        };
+        economyProfileCommit(ctx, nk, request2, profileObject.version, result.profile, { success: true }, ledgerWrites);
+      } catch (error) {
+        return economyProfileError(error);
+      }
+    } else if (profileChanged && profileObject) {
       nk.storageWrite([{
         collection: "player_profiles",
         key: "main",
@@ -4756,15 +7855,25 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
     try {
       writePlayerLeaderboardRecords(nk, ctx.userId, result.profile, result.profile.display_name);
     } catch (e) {
-      logger.warn("Weekly/profile leaderboard sync deferred: " + String(e));
+      logger.warn("Weekly/profile leaderboard sync deferred");
     }
   }
+  const tPostLb = prof ? Date.now() : 0;
   const vip = result.monetization.vip;
   if (vip && vip.configured) {
     result.profile.vip = vip.level;
     result.profile.vip_exp = vip.exp;
     result.profile.vip_progress = vip;
   }
+  if (prof) logger.info(
+    "C277_PROF load_player_profile total=%d read=%d heroes=%d mon=%d postMon=%d lb=%d",
+    tPostLb - t0,
+    tRead - t0,
+    tPostHeroes - tPreHeroes,
+    tPostMon - tPreMon,
+    tPostLb - tPostMon,
+    tPostLb - t0
+  );
   return JSON.stringify(result);
 };
 const saveComplianceProfile = (ctx, logger, nk, payload) => {
@@ -5041,7 +8150,7 @@ function afterSingleLogin(ctx, logger, nk, _session, request) {
   try {
     nk.notificationSend(ctx.userId, "Session changed", { type: "session_changed" }, 131, void 0, false);
   } catch (error) {
-    logger.warn("Login change push failed; reconnect/RPC guards remain authoritative: %s", String(error));
+    logger.warn("Login change push failed; reconnect/RPC guards remain authoritative");
   }
 }
 function requireCurrentLogin(ctx, nk) {
@@ -5077,6 +8186,22 @@ function createAccountLinkTables(nk) {
         'orders',(SELECT COALESCE(jsonb_agg(to_jsonb(o) ORDER BY id),'[]'::JSONB) FROM monetization_purchase_orders o WHERE user_id IN(p_a::TEXT,p_b::TEXT)),
         'vip',(SELECT COALESCE(jsonb_agg(to_jsonb(c) ORDER BY purchase_id),'[]'::JSONB) FROM player_vip_credits c WHERE user_id IN(p_a::TEXT,p_b::TEXT))
     ) $$`, []);
+  nk.sqlExec(`CREATE OR REPLACE FUNCTION require_account_link_economy_transfer(p_a UUID,p_b UUID)
+    RETURNS VOID LANGUAGE plpgsql SET search_path=pg_catalog AS $economy$
+    DECLARE relation REGCLASS; has_state BOOLEAN;
+    BEGIN
+        FOREACH relation IN ARRAY ARRAY[
+            to_regclass('log_economy.resource_operation'),
+            to_regclass('log_economy.resource_balance'),
+            to_regclass('log_economy.match_session')
+        ] LOOP
+            IF relation IS NULL THEN CONTINUE; END IF;
+            EXECUTE format('SELECT EXISTS (SELECT 1 FROM %s WHERE user_id IN ($1,$2))',relation)
+                INTO has_state USING p_a,p_b;
+            IF has_state THEN RAISE EXCEPTION 'ACCOUNT_LINK_ECONOMY_TRANSFER_REQUIRED'; END IF;
+        END LOOP;
+    END $economy$;
+    REVOKE ALL ON FUNCTION require_account_link_economy_transfer(UUID,UUID) FROM PUBLIC`, []);
   nk.sqlExec(`CREATE OR REPLACE FUNCTION commit_google_account_link(p_ticket UUID,p_actor UUID,p_keep UUID)
     RETURNS JSONB LANGUAGE plpgsql AS $$
     DECLARE t account_link_intents%ROWTYPE; a users%ROWTYPE; b users%ROWTYPE;
@@ -5097,6 +8222,7 @@ function createAccountLinkTables(nk) {
         END LOOP;
         IF EXISTS(SELECT 1 FROM account_link_state WHERE user_id IN(t.initiator,t.other_id)
             AND (status<>'active' OR active_requests<>0)) THEN RAISE EXCEPTION 'Account is busy or archived; retry'; END IF;
+        PERFORM public.require_account_link_economy_transfer(t.initiator,t.other_id);
         PERFORM 1 FROM users WHERE id IN(t.initiator,t.other_id) ORDER BY id FOR UPDATE;
         SELECT * INTO a FROM users WHERE id=t.initiator;
         SELECT * INTO b FROM users WHERE id=t.other_id;
@@ -5217,12 +8343,36 @@ function withActiveAccount(nk, userId, action) {
     nk.sqlExec("UPDATE account_link_state SET active_requests=GREATEST(0,active_requests-1) WHERE user_id=$1::UUID", [userId]);
   }
 }
+const guardedRpcValidationWindow = /* @__PURE__ */ Object.create(null);
+function guardedRpcDiagnostic(id, logger, nk, code, exception, reason = "") {
+  if (!exception && code < 500) {
+    const minute = Math.floor(Date.now() / 6e4);
+    let bucket = guardedRpcValidationWindow[id];
+    if (!bucket || bucket.minute !== minute) {
+      bucket = { minute, count: 0 };
+      guardedRpcValidationWindow[id] = bucket;
+    }
+    if (bucket.count >= 3) return;
+    bucket.count++;
+  }
+  try {
+    const correlation = nk.uuidv4();
+    if (exception || code >= 500) logger.error("rpc_failure route=%s code=%d correlation=%s", id, code, correlation);
+    else if (/^[A-Z][A-Z0-9_]{2,79}$/.test(reason)) logger.warn("rpc_failure route=%s code=%d correlation=%s reason=%s", id, code, correlation, reason);
+    else logger.warn("rpc_failure route=%s code=%d correlation=%s", id, code, correlation);
+  } catch (_diagnosticError) {
+  }
+}
 function accountGuardedRpc(id, handler) {
   handler = serverAdmissionRpc(id, typeof featureGuardedRpc === "function" ? featureGuardedRpc(id, handler) : handler);
-  return (ctx, logger, nk, payload) => {
+  const guarded = (ctx, logger, nk, payload) => {
     if (identityRestoreBlocked(nk)) return JSON.stringify({ success: false, code: 503, reason: "ARCHIVE_RESTORE_BLOCKED", message: "M\xE1y ch\u1EE7 \u0111ang \u0111\u1ED1i so\xE1t d\u1EEF li\u1EC7u kh\xF4i ph\u1EE5c. \u0110\u1EA1o h\u1EEFu vui l\xF2ng th\u1EED l\u1EA1i sau." });
     const rejected = requireCurrentLogin(ctx, nk);
     if (rejected) return rejected;
+    if (ctx.userId && !isAppVersionExemptRpc(id)) {
+      const versionRejected = requireCurrentAppVersion(nk, payload);
+      if (versionRejected) return versionRejected;
+    }
     const identityRejected = id === "session_status" ? null : identityGameplayGate(ctx, nk);
     if (identityRejected) return identityRejected;
     const complianceRejected = typeof complianceCombatGate === "function" ? complianceCombatGate(id, ctx, nk) : null;
@@ -5246,7 +8396,14 @@ function accountGuardedRpc(id, handler) {
     }
     if (!owner) return handler(ctx, logger, nk, payload);
     try {
-      return withActiveAccount(nk, owner, () => handler(ctx, logger, nk, payload));
+      return withActiveAccount(nk, owner, () => {
+        if (!ctx.userId) {
+          const callbackRuntime = Object.create(nk);
+          callbackRuntime.__economyCallbackContext = Object.assign({}, ctx, { userId: owner });
+          return handler(ctx, logger, callbackRuntime, payload);
+        }
+        return handler(ctx, logger, nk, payload);
+      });
     } catch (error) {
       if (String(error).indexOf("Account archived") >= 0) {
         if (id === "admob_ssv_confirm") {
@@ -5261,6 +8418,29 @@ function accountGuardedRpc(id, handler) {
         return JSON.stringify({ success: false, status: "error", code: 503, reason: configError.split(":")[0], message: configError });
       throw error;
     }
+  };
+  return withRpcDiagnostics(id, guarded);
+}
+function withRpcDiagnostics(id, handler) {
+  return (ctx, logger, nk, payload) => {
+    let response;
+    try {
+      response = handler(ctx, logger, nk, payload);
+    } catch (error) {
+      guardedRpcDiagnostic(id, logger, nk, 500, true);
+      throw error;
+    }
+    let result;
+    try {
+      result = JSON.parse(response);
+    } catch (_parseError) {
+      return response;
+    }
+    if (result && (result.success === false || result.status === "error" || result.success !== true && result.status !== "success" && typeof result.error === "string")) {
+      const code = result.code === "MAIL_UNAVAILABLE" ? 503 : Number.isInteger(result.code) && result.code >= 400 && result.code <= 599 ? result.code : 400;
+      guardedRpcDiagnostic(id, logger, nk, code, false, typeof result.code === "string" ? result.code : "");
+    }
+    return response;
   };
 }
 function isLinkedReceiptOwner(nk, receiptOwner, userId) {
@@ -5457,16 +8637,16 @@ function createMultiAccountLinkFunctions(nk) {
         OR EXISTS(SELECT 1 FROM storage WHERE user_id IN(a.id,b.id) AND collection='player_combat_items' AND COALESCE((value->>'closed')::BOOLEAN,FALSE)=FALSE)
         OR EXISTS(SELECT 1 FROM storage WHERE user_id IN(a.id,b.id) AND collection='player_stage_runs'
           AND value->>'status'='active' AND COALESCE((value->>'expires_at_ms')::BIGINT,0)>EXTRACT(EPOCH FROM NOW())*1000)
+        OR EXISTS(SELECT 1 FROM log_economy.match_session WHERE user_id IN(a.id,b.id) AND status='started')
         THEN RAISE EXCEPTION 'FINISH_ACTIVE_DELIVERIES_OR_RUN'; END IF;
       PERFORM 1 FROM storage WHERE user_id IN(a.id,b.id) ORDER BY user_id,collection,key FOR UPDATE;
       SELECT COALESCE(jsonb_object_agg(user_id::TEXT||'/'||collection||'/'||key,version),'{}'::JSONB) INTO versions_now FROM storage WHERE user_id IN(a.id,b.id);
       IF versions_now IS DISTINCT FROM t.versions OR account_link_finance_snapshot(a.id,b.id) IS DISTINCT FROM t.finance_snapshot
         OR multi_account_link_snapshot(a.id,b.id) IS DISTINCT FROM t.multi_snapshot THEN RAISE EXCEPTION 'PREVIEW_STALE'; END IF;
-      -- Paid conflicting characters require a reviewed compensation policy, not silent loss or replay.
-      IF EXISTS(SELECT 1 FROM player_characters x JOIN player_characters y ON y.server_id=x.server_id AND y.generation=x.generation
-        JOIN monetization_purchases p ON p.target_server_id=x.server_id AND p.target_generation=x.generation
-        WHERE x.account_id=w.id AND y.account_id=l.id AND p.user_id IN(w.id::TEXT,l.id::TEXT) AND p.status IN('verified','consumed'))
-        THEN RAISE EXCEPTION 'PAID_CHARACTER_CONFLICT_REQUIRES_SUPPORT'; END IF;
+      -- Reject any overlapping progressed character on the same server (R1 policy: keep both accounts intact).
+      IF EXISTS(SELECT 1 FROM player_characters x JOIN player_characters y ON y.server_id=x.server_id
+        WHERE x.account_id=w.id AND y.account_id=l.id)
+        THEN RAISE EXCEPTION 'CHARACTER_SERVER_CONFLICT_REJECTED'; END IF;
       INSERT INTO account_link_archives(loser_id,winner_id,intent_id,snapshot)
         SELECT l.id,w.id,t.id,jsonb_build_object('identity',to_jsonb(l),'winner_identity',to_jsonb(w),'finance',t.finance_snapshot,'multi',t.multi_snapshot,
           'storage',(SELECT COALESCE(jsonb_agg(to_jsonb(s)),'[]'::JSONB) FROM storage s WHERE user_id IN(a.id,b.id)));
@@ -5485,6 +8665,7 @@ function createMultiAccountLinkFunctions(nk) {
         SELECT w.id,c.server_id,c.generation,c.status,c.created_at,c.last_entered_at FROM player_characters c WHERE c.account_id=l.id
           AND NOT EXISTS(SELECT 1 FROM player_characters other WHERE other.account_id=w.id AND other.server_id=c.server_id);
       UPDATE player_characters SET status='retired' WHERE account_id=l.id;
+      PERFORM log_economy.transfer_account_economy(t.id,w.id,l.id);
       SELECT GREATEST(0,EXTRACT(EPOCH FROM no_ads_expires_at-NOW())) INTO seconds_left FROM player_monetization_entitlements WHERE user_id=l.id::TEXT FOR UPDATE;
       IF COALESCE(seconds_left,0)>0 THEN
         INSERT INTO player_monetization_entitlements(user_id,no_ads_expires_at,source) VALUES(w.id::TEXT,NOW()+make_interval(secs=>seconds_left),'account_link')
@@ -5588,6 +8769,8 @@ const prepareGoogleLink = (ctx, _logger, nk, payload) => {
     if (a.disableTime || b.disableTime) throw new Error("Account is disabled");
     if (a.email && b.email && a.email.toLowerCase() !== b.email.toLowerCase()) throw new Error("Different email credentials require support");
     if (a.user.googleId && a.user.googleId !== b.user.googleId) throw new Error("Different Google identities require support");
+    if (multi && nk.sqlQuery("SELECT 1 FROM player_characters x JOIN player_characters y ON y.server_id=x.server_id WHERE x.account_id=$1::UUID AND y.account_id=$2::UUID LIMIT 1", [ctx.userId, google.userId]).length)
+      throw new Error("CHARACTER_SERVER_CONFLICT_REJECTED");
     if (!multi) {
       readVipProgress(nk, ctx.userId, vipRuntimeMode);
       readVipProgress(nk, google.userId, vipRuntimeMode);
@@ -5644,14 +8827,13 @@ const confirmGoogleLink = (ctx, logger, nk, payload) => {
       for (const task of tasks) {
         try {
           withActiveAccount(nk, String(result.winner_id), () => repairMultiLinkBoards(nk, String(result.winner_id), String(task.server_id), Number(task.generation)));
-        } catch (error) {
-          logger.warn("Link board repair remains queued: %s", String(error));
+        } catch (_error) {
+          logger.warn("Link board repair remains queued");
         }
       }
     }
     return JSON.stringify({ success: true, winner_id: String(result.winner_id), reauthenticate: true });
   } catch (error) {
-    logger.warn("Account link confirmation did not complete: %s", String(error));
     return JSON.stringify({ success: false, code: 409, message: String(error) });
   }
 };
@@ -5907,6 +9089,279 @@ const getTalismanUpgradeState = (ctx, _logger, nk, payload) => {
   return JSON.stringify(talisman ? { success: true, talisman } : { success: false, message: "Ph\xE1p b\u1EA3o kh\xF4ng t\u1ED3n t\u1EA1i" });
 };
 
+const TL_SAFE_MAX = "9007199254740991";
+const TL_AURA_IDS = ["tl_1", "tl_2", "tl_3", "tl_4", "tl_5"];
+function tlObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value) ? value : {};
+}
+function tlDecimal(value, positive = false) {
+  return typeof value === "string" && /^(0|[1-9][0-9]*)$/.test(value) && (value.length < 16 || value.length === 16 && value <= TL_SAFE_MAX) && (!positive || value !== "0");
+}
+function createThanLuanTables(nk) {
+  nk.sqlExec(
+    `CREATE TABLE IF NOT EXISTS game_than_luan_config (
+			id TEXT PRIMARY KEY DEFAULT 'default' CHECK (id = 'default'),
+			unlock_level INT NOT NULL DEFAULT 30 CHECK (unlock_level BETWEEN 1 AND 500),
+			max_level INT NOT NULL DEFAULT 50 CHECK (max_level BETWEEN 1 AND 100),
+			charm_item_id TEXT NOT NULL DEFAULT 'than_luan_boost_charm',
+			charm_multiplier DOUBLE PRECISION NOT NULL DEFAULT 1.5 CHECK (charm_multiplier >= 1.0 AND charm_multiplier <= 10.0),
+			updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+		)`,
+    []
+  );
+  nk.sqlExec(
+    `CREATE TABLE IF NOT EXISTS game_than_luan_levels (
+			level INT PRIMARY KEY CHECK (level BETWEEN 1 AND 100),
+			aura_id TEXT NOT NULL,
+			gold_cost BIGINT NOT NULL CHECK (gold_cost BETWEEN 0 AND 9007199254740991),
+			success_rate INT NOT NULL CHECK (success_rate BETWEEN 0 AND 100),
+			materials JSONB NOT NULL DEFAULT '[]'::jsonb,
+			persistent_damage_reduction DOUBLE PRECISION NOT NULL DEFAULT 0 CHECK (persistent_damage_reduction >= 0 AND persistent_damage_reduction <= 0.95),
+			dot_damage_reduction DOUBLE PRECISION NOT NULL DEFAULT 0 CHECK (dot_damage_reduction >= 0 AND dot_damage_reduction <= 0.95),
+			control_duration_reduction DOUBLE PRECISION NOT NULL DEFAULT 0 CHECK (control_duration_reduction >= 0 AND control_duration_reduction <= 0.95),
+			updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+		)`,
+    []
+  );
+  nk.sqlExec(
+    `CREATE TABLE IF NOT EXISTS than_luan_admin_audit (
+			id BIGSERIAL PRIMARY KEY,
+			actor TEXT NOT NULL,
+			action TEXT NOT NULL,
+			details JSONB NOT NULL DEFAULT '{}'::jsonb,
+			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+		)`,
+    []
+  );
+}
+function tlReadAdminBundle(nk) {
+  const cfgRows = nk.sqlQuery(
+    "SELECT unlock_level, max_level, charm_item_id, charm_multiplier FROM game_than_luan_config WHERE id = 'default'",
+    []
+  );
+  const lvlRows = nk.sqlQuery(
+    `SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials,
+			persistent_damage_reduction, dot_damage_reduction, control_duration_reduction
+		 FROM game_than_luan_levels ORDER BY level ASC`,
+    []
+  );
+  if (cfgRows.length > 0 && lvlRows.length > 0) {
+    const c = cfgRows[0];
+    return {
+      config: {
+        unlock_level: Number(c.unlock_level),
+        max_level: Number(c.max_level),
+        charm_item_id: String(c.charm_item_id),
+        charm_multiplier: Number(c.charm_multiplier)
+      },
+      levels: lvlRows.map((row) => {
+        const rawMats = parseJsonb(row.materials);
+        const mats = Array.isArray(rawMats) ? rawMats.map((m) => {
+          var _a;
+          return {
+            item_id: String(m.item_id || ""),
+            quantity: String((_a = m.quantity) != null ? _a : "0")
+          };
+        }) : [];
+        return {
+          level: Number(row.level),
+          aura_id: String(row.aura_id),
+          gold_cost: String(row.gold_cost),
+          success_rate: Number(row.success_rate),
+          materials: mats,
+          stats: {
+            persistent_damage_reduction: Number(row.persistent_damage_reduction),
+            dot_damage_reduction: Number(row.dot_damage_reduction),
+            control_duration_reduction: Number(row.control_duration_reduction)
+          }
+        };
+      })
+    };
+  }
+  const legacyRows = nk.sqlQuery("SELECT value FROM game_config WHERE key = 'progression'", []);
+  const prog = legacyRows.length > 0 ? tlObject(parseJsonb(legacyRows[0].value)) : {};
+  const tl = tlObject(prog.than_luan);
+  const legacyLevels = Array.isArray(tl.levels) ? tl.levels : [];
+  if (!legacyLevels.length) {
+    throw new Error("Ch\u01B0a c\xF3 c\u1EA5u h\xECnh Ph\xE1p T\u1EAFc trong DB. H\xE3y ch\u1EA1y migrate ho\u1EB7c kh\u1EDFi t\u1EA1o d\u1EEF li\u1EC7u.");
+  }
+  return {
+    config: {
+      unlock_level: Number(tl.unlock_level || 30),
+      max_level: Number(tl.max_level || legacyLevels.length),
+      charm_item_id: String(tl.charm_item_id || "than_luan_boost_charm"),
+      charm_multiplier: Number(tl.charm_multiplier || 1.5)
+    },
+    levels: legacyLevels.map((raw) => {
+      var _a;
+      const row = tlObject(raw);
+      const cost = tlObject(row.cost);
+      const stats = tlObject(row.stats);
+      const matsRaw = Array.isArray(row.materials) ? row.materials : null;
+      const mats = matsRaw ? matsRaw.map((m) => {
+        var _a2;
+        const obj = tlObject(m);
+        return { item_id: String(obj.item_id || ""), quantity: String((_a2 = obj.quantity) != null ? _a2 : "1") };
+      }) : String(cost.item_id || "") && Number(cost.quantity || 0) > 0 ? [{ item_id: String(cost.item_id), quantity: String(cost.quantity) }] : [];
+      return {
+        level: Number(row.level),
+        aura_id: String(row.aura_id || "tl_1"),
+        gold_cost: String(Math.max(0, Math.floor(Number(cost.gold || 0)))),
+        success_rate: Number((_a = row.success_rate) != null ? _a : 100),
+        materials: mats,
+        stats: {
+          persistent_damage_reduction: Number(stats.persistent_damage_reduction || 0),
+          dot_damage_reduction: Number(stats.dot_damage_reduction || 0),
+          control_duration_reduction: Number(stats.control_duration_reduction || 0)
+        }
+      };
+    })
+  };
+}
+function tlValidateAdminPayload(input) {
+  const root = tlObject(input);
+  const cfg = tlObject(root.config);
+  const unlock = Number(cfg.unlock_level);
+  const maxLevel = Number(cfg.max_level);
+  const charmId = typeof cfg.charm_item_id === "string" ? cfg.charm_item_id.trim() : "";
+  const charmMult = Number(cfg.charm_multiplier);
+  if (!Number.isInteger(unlock) || unlock < 1 || unlock > 500) {
+    return "C\u1EA5p m\u1EDF kh\xF3a ph\u1EA3i l\xE0 s\u1ED1 nguy\xEAn t\u1EEB 1 \u0111\u1EBFn 500";
+  }
+  if (!Number.isInteger(maxLevel) || maxLevel < 1 || maxLevel > 100) {
+    return "C\u1EA5p t\u1ED1i \u0111a ph\u1EA3i l\xE0 s\u1ED1 nguy\xEAn t\u1EEB 1 \u0111\u1EBFn 100";
+  }
+  if (!charmId || charmId.length > 200) {
+    return "M\xE3 Ph\xE1p T\u1EAFc Ph\xF9 kh\xF4ng h\u1EE3p l\u1EC7";
+  }
+  if (!Number.isFinite(charmMult) || charmMult < 1 || charmMult > 10) {
+    return "H\u1EC7 s\u1ED1 Ph\xE1p T\u1EAFc Ph\xF9 ph\u1EA3i t\u1EEB 1.0 \u0111\u1EBFn 10.0";
+  }
+  const levels = root.levels;
+  if (!Array.isArray(levels) || levels.length !== maxLevel) {
+    return `C\u1EA7n \u0111\u1EE7 ${maxLevel} c\u1EA5p \u0111\u1ED9 li\xEAn t\u1EE5c t\u1EEB 1 \u0111\u1EBFn ${maxLevel}`;
+  }
+  for (let i = 0; i < levels.length; i++) {
+    const row = tlObject(levels[i]);
+    const prefix = `C\u1EA5p ${i + 1}: `;
+    if (row.level !== i + 1) return prefix + "Th\u1EE9 t\u1EF1 c\u1EA5p \u0111\u1ED9 kh\xF4ng kh\u1EDBp";
+    if (typeof row.aura_id !== "string" || TL_AURA_IDS.indexOf(row.aura_id) < 0) {
+      return prefix + "M\xE3 ngo\u1EA1i h\xECnh aura_id kh\xF4ng h\u1EE3p l\u1EC7 (tl_1 .. tl_5)";
+    }
+    if (!tlDecimal(row.gold_cost)) return prefix + "V\xE0ng kh\xF4ng h\u1EE3p l\u1EC7";
+    const rate = Number(row.success_rate);
+    if (!Number.isInteger(rate) || rate < 0 || rate > 100) {
+      return prefix + "T\u1EF7 l\u1EC7 th\xE0nh c\xF4ng ph\u1EA3i t\u1EEB 0 \u0111\u1EBFn 100%";
+    }
+    if (!Array.isArray(row.materials) || row.materials.length > 20) {
+      return prefix + "T\u1ED1i \u0111a 20 nguy\xEAn li\u1EC7u m\u1ED7i c\u1EA5p";
+    }
+    const seen = [];
+    for (const rawMat of row.materials) {
+      const mat = tlObject(rawMat);
+      if (typeof mat.item_id !== "string" || !mat.item_id.trim() || mat.item_id.length > 200 || mat.item_id === charmId || seen.indexOf(mat.item_id) >= 0 || !tlDecimal(mat.quantity, true)) {
+        return prefix + "Nguy\xEAn li\u1EC7u tr\xF9ng, tr\xF9ng v\u1EDBi Ph\xE1p T\u1EAFc Ph\xF9 ho\u1EB7c s\u1ED1 l\u01B0\u1EE3ng kh\xF4ng h\u1EE3p l\u1EC7";
+      }
+      seen.push(mat.item_id);
+    }
+    const stats = tlObject(row.stats);
+    for (const k of [
+      "persistent_damage_reduction",
+      "dot_damage_reduction",
+      "control_duration_reduction"
+    ]) {
+      const val = Number(stats[k]);
+      if (!Number.isFinite(val) || val < 0 || val > 0.95) {
+        return prefix + `Ch\u1EC9 s\u1ED1 ${k} ph\u1EA3i n\u1EB1m trong kho\u1EA3ng 0 .. 0.95 (t\u1ED1i \u0111a 95%)`;
+      }
+    }
+  }
+  return "";
+}
+function rpcAdminThanLuanGet(ctx, _logger, nk, _payload) {
+  if (!isConfigAdmin(ctx)) throw { message: "Forbidden", code: 7 };
+  try {
+    return JSON.stringify({ success: true, data: tlReadAdminBundle(nk) });
+  } catch (error) {
+    return JSON.stringify({
+      success: false,
+      code: 404,
+      message: String(error instanceof Error ? error.message : error)
+    });
+  }
+}
+function rpcAdminThanLuanSave(ctx, _logger, nk, payload) {
+  if (!isConfigAdmin(ctx)) throw { message: "Forbidden", code: 7 };
+  let request;
+  try {
+    request = JSON.parse(payload || "{}");
+  } catch (_) {
+    return JSON.stringify({ success: false, code: 400, message: "JSON kh\xF4ng h\u1EE3p l\u1EC7" });
+  }
+  const err = tlValidateAdminPayload(request);
+  if (err) return JSON.stringify({ success: false, code: 422, message: err });
+  try {
+    nk.sqlQuery("SELECT than_luan_save_v2($1::jsonb, $2)", [
+      JSON.stringify(request),
+      ctx.userId || "admin"
+    ]);
+    return JSON.stringify({ success: true, data: tlReadAdminBundle(nk) });
+  } catch (error) {
+    return JSON.stringify({
+      success: false,
+      code: 422,
+      message: String(error instanceof Error ? error.message : error)
+    });
+  }
+}
+function rpcAdminThanLuanMaterials(ctx, _logger, nk, payload) {
+  if (!isConfigAdmin(ctx)) throw { message: "Forbidden", code: 7 };
+  try {
+    const req = tlObject(JSON.parse(payload || "{}"));
+    const limit = Math.min(100, Math.max(1, Number(req.limit) || 30));
+    const search = String(req.search || "").slice(0, 100);
+    const cursor = String(req.cursor || "").slice(0, 200);
+    const rows = nk.sqlQuery(
+      `SELECT id, display_name FROM game_items
+			 WHERE active = TRUE AND id > $1 AND (id ILIKE $2 OR display_name ILIKE $2)
+			 ORDER BY id LIMIT $3`,
+      [cursor, "%" + search + "%", Math.floor(limit) + 1]
+    );
+    return JSON.stringify({
+      success: true,
+      data: {
+        items: rows.slice(0, limit),
+        next_cursor: rows.length > limit ? String(rows[limit - 1].id) : ""
+      }
+    });
+  } catch (error) {
+    return JSON.stringify({
+      success: false,
+      code: 500,
+      message: String(error instanceof Error ? error.message : error)
+    });
+  }
+}
+
+var __defProp = Object.defineProperty;
+var __defProps = Object.defineProperties;
+var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
+var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __propIsEnum = Object.prototype.propertyIsEnumerable;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __spreadValues = (a, b) => {
+  for (var prop in b || (b = {}))
+    if (__hasOwnProp.call(b, prop))
+      __defNormalProp(a, prop, b[prop]);
+  if (__getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(b)) {
+      if (__propIsEnum.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    }
+  return a;
+};
+var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 const useConsumable = (ctx, _logger, nk, payload) => {
   const fail = (message) => JSON.stringify({ success: false, message });
   let req;
@@ -5920,6 +9375,28 @@ const useConsumable = (ctx, _logger, nk, payload) => {
   const quantity = req.quantity === void 0 ? 1 : req.quantity;
   if (!/^[A-Za-z0-9_-]{1,128}$/.test(requestId) || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99) return fail("Invalid request");
   const fingerprint = JSON.stringify(["use_consumable", itemId, quantity, runId, req.confirm_replace === true]);
+  let operation = null;
+  if (ctx.env && ctx.env.LOG_ECONOMY_ENABLED === "true") {
+    try {
+      operation = economyProfileBegin(
+        ctx,
+        nk,
+        "use_consumable",
+        payload,
+        {
+          item_id: itemId,
+          quantity,
+          run_id: runId,
+          confirm_replace: req.confirm_replace === true,
+          paused: req.paused,
+          alive: req.alive
+        }
+      );
+      if (operation && operation.prior !== null) return operation.prior;
+    } catch (error) {
+      return economyProfileError(error);
+    }
+  }
   const stored = nk.storageRead([
     { collection: "player_profiles", key: "main", userId: ctx.userId },
     { collection: "player_inventory", key: "items", userId: ctx.userId },
@@ -6035,10 +9512,23 @@ const useConsumable = (ctx, _logger, nk, payload) => {
     { collection: "player_item_requests", key: requestId, userId: ctx.userId, value: { fingerprint, effect, created_at: now, asset_changes: assetChanges }, version: "*", permissionRead: 0, permissionWrite: 0 }
   ];
   if (combat && !tribulation) writes.push({ collection: "player_stage_runs", key: "active", userId: ctx.userId, value: run, version: runObject.version, permissionRead: 1, permissionWrite: 0 });
+  const response = { success: true, inventory: items, profile, effect, receipt_id: requestId };
+  let committed = null;
   try {
-    nk.storageWrite(writes);
-  } catch (_) {
-    return fail("Data changed; retry the same request");
+    if (operation) committed = economyProfileCommit(
+      ctx,
+      nk,
+      operation,
+      profileObject.version,
+      profile,
+      response,
+      [{ collection: "player_inventory", expected_version: inventoryObject.version, value: inventory }].concat(
+        combat && !tribulation ? [{ collection: "player_stage_runs", expected_version: runObject.version, value: run }] : []
+      )
+    );
+    else nk.storageWrite(writes);
+  } catch (error) {
+    return operation ? economyProfileError(error) : fail("Data changed; retry the same request");
   }
   if (!combat && typeof writePlayerLeaderboardRecords === "function") {
     try {
@@ -6046,7 +9536,7 @@ const useConsumable = (ctx, _logger, nk, payload) => {
     } catch (_) {
     }
   }
-  return JSON.stringify({ success: true, inventory: items, profile, effect, receipt_id: requestId });
+  return committed || JSON.stringify(response);
 };
 const storePurchase = (ctx, logger, nk, payload) => {
   let req;
@@ -6062,62 +9552,92 @@ const storePurchase = (ctx, logger, nk, payload) => {
   const quantity = req.quantity === void 0 ? 1 : req.quantity;
   return JSON.stringify(Object.assign(response, { purchase_protocol: 2, item_id: req.item_id, currency: req.currency, quantity }));
 };
-const updateInventory = (ctx, logger, nk, payload) => {
-  const req = JSON.parse(payload);
-  const action = req.action;
-  const itemId = req.item_id;
-  const quantity = req.quantity || 0;
-  if (!itemId || quantity <= 0) {
-    throw new Error("Invalid item_id or quantity");
+const updateInventory = (ctx, _logger, nk, payload) => {
+  var _a, _b, _c;
+  const fail = (message) => JSON.stringify({ success: false, message });
+  let req;
+  try {
+    req = JSON.parse(payload || "{}");
+  } catch (_) {
+    return fail("Invalid JSON");
   }
-  if (itemId === SWEEP_TICKET) return JSON.stringify({ success: false, code: "SWEEP_TICKET_MANAGED", message: "V\xE9 c\xE0n qu\xE9t ch\u1EC9 \u0111\u01B0\u1EE3c s\u1EED d\u1EE5ng trong C\xE0n qu\xE9t." });
-  const itemRows = nk.sqlQuery("SELECT * FROM game_items WHERE id = $1", [itemId]);
-  if (itemRows.length === 0) {
-    throw new Error(`Unknown item: ${itemId}`);
-  }
-  const itemDef = itemRows[0];
-  const stored = nk.storageRead([
-    { collection: "player_inventory", key: "items", userId: ctx.userId }
-  ]);
-  let inventory = [];
-  let iapRewardIds = [];
-  if (stored.length > 0 && stored[0].value && stored[0].value.items) {
-    inventory = stored[0].value.items;
-    iapRewardIds = Array.isArray(stored[0].value._iap_reward_ids) ? stored[0].value._iap_reward_ids : [];
-  }
-  if (action === "add") {
-    return JSON.stringify({ success: false, message: "Client item grants are forbidden" });
-  } else if (action === "remove") {
+  if (!ctx.userId || !req || typeof req !== "object" || Array.isArray(req)) return fail("Invalid request");
+  if (req.action === "add") return fail("Client item grants are forbidden");
+  const itemId = req.item_id, quantity = req.quantity, requestId = req.request_id;
+  if (req.action !== "remove" || typeof itemId !== "string" || !itemId || !Number.isSafeInteger(quantity) || quantity <= 0 || requestId !== void 0 && (typeof requestId !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(requestId)))
+    return fail("Invalid inventory removal");
+  if (itemId === SWEEP_TICKET) return JSON.stringify({ success: false, code: "SWEEP_TICKET_MANAGED" });
+  const command = { item_id: itemId, quantity };
+  const fingerprint = JSON.stringify(["inventory_remove", itemId, quantity]);
+  const receipt = { collection: "player_item_requests", key: "inventory_remove:" + requestId, userId: ctx.userId };
+  const inventory = { collection: "player_inventory", key: "items", userId: ctx.userId };
+  const profile = { collection: "player_profiles", key: "main", userId: ctx.userId };
+  const reads = requestId ? [inventory, profile, receipt] : [inventory, profile];
+  const legacyReplay = (rows) => {
+    const prior = requestId && rows.find((row) => row.collection === receipt.collection);
+    if (!prior) return null;
+    if (prior.value.fingerprint !== fingerprint) throw Error("OPERATION_CONFLICT");
+    return JSON.stringify(prior.value.response);
+  };
+  let operation = null;
+  const begin = () => economyProfileBegin(ctx, nk, "inventory_remove", payload, command);
+  try {
+    operation = begin();
+    if (operation == null ? void 0 : operation.prior) return operation.prior;
+    const rows = nk.storageRead(reads);
+    const prior = legacyReplay(rows);
+    if (prior) return prior;
+    const current = rows.find((row) => row.collection === inventory.collection);
+    const currentProfile = rows.find((row) => row.collection === profile.collection);
+    const items = (_a = current == null ? void 0 : current.value) == null ? void 0 : _a.items;
+    if (!Array.isArray(items) || items.reduce((total, entry) => total + (entry.item_id === itemId ? entry.quantity : 0), 0) < quantity) {
+      return ((_b = begin()) == null ? void 0 : _b.prior) || fail("Not enough items");
+    }
+    if (!nk.sqlQuery("SELECT 1 FROM game_items WHERE id=$1", [itemId]).length) return fail("Unknown item");
     let remaining = quantity;
-    let total = 0;
-    for (const entry of inventory) {
-      if (entry.item_id === itemId) total += entry.quantity || 0;
-    }
-    if (total < quantity) {
-      return JSON.stringify({ success: false, message: "Not enough items" });
-    }
-    for (let i = inventory.length - 1; i >= 0 && remaining > 0; i--) {
-      if (inventory[i].item_id !== itemId) continue;
-      const current = inventory[i].quantity || 0;
-      const taken = Math.min(current, remaining);
+    for (let i = items.length - 1; i >= 0 && remaining > 0; i--) {
+      if (items[i].item_id !== itemId) continue;
+      const taken = Math.min(items[i].quantity, remaining);
       remaining -= taken;
-      if (taken >= current) {
-        inventory.splice(i, 1);
-      } else {
-        inventory[i].quantity = current - taken;
-      }
+      items[i].quantity -= taken;
+      if (items[i].quantity === 0) items.splice(i, 1);
     }
+    const response = { success: true, inventory: items };
+    if (operation) {
+      if (!currentProfile) throw Error("ECONOMY_SCOPE_NOT_IMPORTED");
+      return economyProfileCommit(
+        ctx,
+        nk,
+        operation,
+        currentProfile.version,
+        currentProfile.value,
+        response,
+        [{ collection: inventory.collection, expected_version: current.version, value: current.value }]
+      );
+    }
+    const writes = [__spreadProps(__spreadValues({}, inventory), {
+      value: current.value,
+      version: current.version,
+      permissionRead: 1,
+      permissionWrite: 0
+    })];
+    if (requestId) writes.push(__spreadProps(__spreadValues({}, receipt), {
+      value: { fingerprint, response },
+      version: "*",
+      permissionRead: 0,
+      permissionWrite: 0
+    }));
+    nk.storageWrite(writes);
+    return JSON.stringify(response);
+  } catch (error) {
+    try {
+      const prior = ((_c = begin()) == null ? void 0 : _c.prior) || (requestId ? legacyReplay(nk.storageRead([receipt])) : null);
+      if (prior) return prior;
+    } catch (retryError) {
+      return economyProfileError(retryError);
+    }
+    return economyProfileError(error);
   }
-  nk.storageWrite([{
-    collection: "player_inventory",
-    key: "items",
-    userId: ctx.userId,
-    value: { items: inventory, _iap_reward_ids: iapRewardIds },
-    version: stored.length ? stored[0].version : "*",
-    permissionRead: 1,
-    permissionWrite: 0
-  }]);
-  return JSON.stringify({ success: true, inventory });
 };
 function talismanJsonObject(value) {
   const decoded = parseJsonb(value);
@@ -6188,6 +9708,9 @@ function talismanConfig(nk) {
   const rows = nk.sqlQuery("SELECT value FROM game_config WHERE key = 'progression'", []);
   if (rows.length === 0) return {};
   return talismanJsonObject(talismanJsonObject(rows[0].value).talisman_system);
+}
+function talismanSkillTier(level) {
+  return Math.max(1, Math.min(5, 1 + Math.floor((Math.max(1, Math.floor(level || 1)) - 1) / 5)));
 }
 function talismanDurabilityFactor(config, durability) {
   const tiers = Array.isArray(config.durability_tiers) ? config.durability_tiers : [];
@@ -6351,6 +9874,7 @@ function talismanCreateStageRun(nk, userId, stageId, difficultyId) {
   return { run, version: previousRun ? previousRun.version : "*" };
 }
 const talismanCast = (ctx, _logger, nk, payload) => {
+  var _a;
   let req = {};
   try {
     req = JSON.parse(payload || "{}");
@@ -6362,6 +9886,21 @@ const talismanCast = (ctx, _logger, nk, payload) => {
   const castSeq = Math.floor(Number(req.cast_seq || 0));
   if (!runId || !skillId || !Number.isSafeInteger(castSeq) || castSeq <= 0) {
     return JSON.stringify({ success: false, message: "Invalid talisman cast request" });
+  }
+  let operation = null;
+  if (((_a = ctx.env) == null ? void 0 : _a.LOG_ECONOMY_ENABLED) === "true") {
+    try {
+      operation = economyProfileBegin(
+        ctx,
+        nk,
+        "talisman_cast",
+        JSON.stringify({ request_id: "cast_" + runId + "_" + castSeq }),
+        { run_id: runId, skill_id: skillId, cast_seq: castSeq }
+      );
+      if (operation && operation.prior !== null) return operation.prior;
+    } catch (error) {
+      return economyProfileError(error);
+    }
   }
   const objects = nk.storageRead([
     { collection: "player_stage_runs", key: "active", userId: ctx.userId },
@@ -6407,7 +9946,9 @@ const talismanCast = (ctx, _logger, nk, payload) => {
   const maxUses = Math.max(0, Math.floor(Number(snapshot.max_uses || 0)));
   if (maxUses > 0 && uses >= maxUses) return JSON.stringify({ success: false, message: "Talisman battle-use limit reached" });
   const levels = parseJsonb(skillRows[0].levels) || [];
-  const stats = levels.length > 0 ? talismanJsonObject(levels[0].stats) : {};
+  const skillTier = talismanSkillTier(Number(snapshot.level || 1));
+  const tierEntry = levels.length > 0 ? levels[Math.min(skillTier - 1, levels.length - 1)] || levels[0] : null;
+  const stats = tierEntry ? talismanJsonObject(tierEntry.stats) : {};
   const baseCooldownMs = Math.max(0, Number(stats.cooldown || 0) * 1e3);
   const minimumCooldownMs = Math.floor(baseCooldownMs * 0.35);
   const lastCastAt = Math.max(0, Number(run.last_talisman_cast_at_ms || 0));
@@ -6420,7 +9961,7 @@ const talismanCast = (ctx, _logger, nk, payload) => {
   run.talisman_uses = uses + 1;
   run.last_talisman_cast_at_ms = now;
   inventoryValue.items = items;
-  nk.storageWrite([
+  const castWrites = [
     {
       collection: "player_stage_runs",
       key: "active",
@@ -6439,16 +9980,87 @@ const talismanCast = (ctx, _logger, nk, payload) => {
       permissionWrite: 0,
       version: inventoryObject.version
     }
-  ]);
-  return JSON.stringify({
+  ];
+  const castResponse = {
     success: true,
     duplicate: false,
     cast_seq: castSeq,
     uses_left: maxUses > 0 ? Math.max(0, maxUses - uses - 1) : -1,
     durability: equipped.durability,
     inventory: items
-  });
+  };
+  if (operation) return towerWrite(ctx, nk, operation, castWrites, castResponse);
+  nk.storageWrite(castWrites);
+  return JSON.stringify(castResponse);
 };
+function talismanEnsureLegacyAdmission(nk, userId) {
+  const rows = nk.storageRead([
+    { collection: "player_inventory", key: "items", userId },
+    { collection: "player_stage_runs", key: "active", userId },
+    { collection: "player_combat_items", key: "active", userId },
+    { collection: "player_profiles", key: "main", userId }
+  ]);
+  const inventory = rows.find((row) => row.collection === "player_inventory");
+  const run = rows.find((row) => row.collection === "player_stage_runs");
+  const pouch = rows.find((row) => row.collection === "player_combat_items");
+  const profile = rows.find((row) => row.collection === "player_profiles");
+  if (run && run.value.status === "active" || pouch && pouch.value.closed !== true || profile && profile.value.breakthrough && profile.value.breakthrough.in_tribulation === true) return false;
+  if (!inventory || typeof inventory.version !== "string" || !inventory.version.length || inventory.version === "*" || !inventory.value || !Array.isArray(inventory.value.items) || inventory.value.items.length > 2048)
+    throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+  const items = inventory.value.items;
+  const selected = items.filter((item) => item && item.is_equipped === true);
+  if (selected.length > 1) throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+  if (!selected.length) return false;
+  const target = selected[0];
+  if (typeof target.item_id !== "string" || !/^talisman_[1-9][0-9]*$/.test(target.item_id) || target.quantity !== 1 || items.filter((item) => item && item.item_id === target.item_id).length !== 1)
+    throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+  const has = (key) => Object.prototype.hasOwnProperty.call(target, key);
+  const ids = /* @__PURE__ */ new Set();
+  for (const item of items) {
+    if (item && Object.prototype.hasOwnProperty.call(item, "instance_id")) {
+      if (typeof item.instance_id !== "string" || !item.instance_id.length || item.instance_id.length > 160 || ids.has(item.instance_id))
+        throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+      ids.add(item.instance_id);
+    }
+  }
+  if (has("durability") && (!Number.isSafeInteger(target.durability) || target.durability < 0 || target.durability > 100))
+    throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+  if (has("instance_id") && has("durability") && has("level")) return false;
+  const definitions = nk.sqlQuery("SELECT id,attributes FROM game_items WHERE id=$1 AND category='talisman' LIMIT 2", [target.item_id]);
+  if (definitions.length !== 1 || definitions[0].id !== target.item_id) throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+  const attrs = parseJsonb(definitions[0].attributes);
+  const max = attrs && attrs.max_durability;
+  const cap = attrs && attrs.max_level !== void 0 ? attrs.max_level : 30;
+  if (!Number.isSafeInteger(max) || max < 1 || max > 100 || (has("durability") ? target.durability : max) > max)
+    throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+  if (!Number.isSafeInteger(cap) || cap < 1 || cap > 1e3 || has("level") && (!Number.isSafeInteger(target.level) || target.level < 1 || target.level > cap))
+    throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+  const value = JSON.parse(JSON.stringify(inventory.value));
+  const normalized = value.items.find((item) => item && item.is_equipped === true);
+  if (!has("instance_id")) {
+    const scope = typeof characterContext === "function" ? characterContext(nk) : null;
+    const prefix = scope ? scope.serverId + ":g" + scope.generation + ":" : "";
+    const id = "legacy:" + prefix + userId + ":" + target.item_id;
+    if (id.length > 160 || ids.has(id)) throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+    normalized.instance_id = id;
+  }
+  if (!has("durability")) normalized.durability = max;
+  if (!has("level")) normalized.level = 1;
+  try {
+    nk.storageWrite([{
+      collection: "player_inventory",
+      key: "items",
+      userId,
+      value,
+      version: inventory.version,
+      permissionRead: inventory.permissionRead === 0 ? 0 : 1,
+      permissionWrite: 0
+    }]);
+  } catch (_error) {
+    throw Error("PROFILE_VERSION_CONFLICT");
+  }
+  return true;
+}
 const talismanAction = (ctx, _logger, nk, payload) => {
   let req = {};
   try {
@@ -6459,6 +10071,22 @@ const talismanAction = (ctx, _logger, nk, payload) => {
   const action = String(req.action || "");
   if (["equip", "upgrade", "repair", "quote_upgrade", "quote_craft", "craft", "buy_fragment", "buy_material", "reroll_talent"].indexOf(action) < 0) {
     return JSON.stringify({ success: false, message: "Unsupported talisman action" });
+  }
+  let operation = null;
+  if (action !== "quote_upgrade" && action !== "quote_craft" && ctx.env && ctx.env.LOG_ECONOMY_ENABLED === "true") {
+    try {
+      operation = economyProfileBegin(ctx, nk, "talisman_action", payload, {
+        action,
+        talisman_id: req.talisman_id === void 0 ? 0 : req.talisman_id,
+        item_id: req.item_id === void 0 ? "" : req.item_id,
+        currency: req.currency === void 0 ? "gold" : req.currency,
+        quantity: req.quantity === void 0 ? 1 : req.quantity,
+        use_charm: req.use_charm === true
+      });
+      if (operation && operation.prior !== null) return operation.prior;
+    } catch (error) {
+      return economyProfileError(error);
+    }
   }
   const stored = nk.storageRead([
     { collection: "player_inventory", key: "items", userId: ctx.userId },
@@ -6684,7 +10312,7 @@ const talismanAction = (ctx, _logger, nk, payload) => {
       upgradeAttempted = true;
       const baseSuccessRate = Math.max(0, Math.min(100, Math.floor(Number(quote.success_rate || 0))));
       upgradeSuccessRate = Math.min(100, Math.round(baseSuccessRate * (useCharm ? talismanCharmMultiplier(nk) : 1)));
-      upgradeSucceeded = Math.random() <= upgradeSuccessRate * 0.01;
+      upgradeSucceeded = Math.random() < upgradeSuccessRate * 0.01;
       if (!upgradeSucceeded) {
       } else {
         const currentStats = talismanJsonObject(target.current_stats);
@@ -6745,7 +10373,7 @@ const talismanAction = (ctx, _logger, nk, payload) => {
       version: profileObject.version
     }
   ];
-  if (isItemRequest) actionWrites.push({
+  if (isItemRequest && !operation) actionWrites.push({
     collection: "player_item_requests",
     key: requestId,
     userId: ctx.userId,
@@ -6754,30 +10382,9 @@ const talismanAction = (ctx, _logger, nk, payload) => {
     permissionWrite: 0,
     version: "*"
   });
-  try {
-    nk.storageWrite(actionWrites);
-  } catch (_e) {
-    return JSON.stringify({ success: false, message: "D\u1EEF li\u1EC7u \u0111\xE3 thay \u0111\u1ED5i. Vui l\xF2ng \u0111\u1ED3ng b\u1ED9 r\u1ED3i th\u1EED l\u1EA1i." });
-  }
-  if (rerolledTalent && typeof writePlayerLeaderboardRecords === "function") {
-    try {
-      writePlayerLeaderboardRecords(nk, ctx.userId, profile, profile.display_name);
-    } catch (_) {
-    }
-  }
-  if (action === "upgrade" && upgradeSucceeded) {
-    eventRecord(
-      nk,
-      ctx.userId,
-      "talisman_enhance",
-      1,
-      { talisman_id: talismanId },
-      requestId || `${talismanId}:${Number(target ? target.level : 0)}`
-    );
-  }
   const durabilityFactor = target ? talismanDurabilityFactor(talismanConfig(nk), Number(target.durability || 0)) : 0;
   const effectiveStats = target ? talismanEffectiveStats(target.current_stats, durabilityFactor) : {};
-  return JSON.stringify({
+  const response = {
     success: action === "upgrade" ? upgradeSucceeded : true,
     attempted: upgradeAttempted,
     consumed: upgradeAttempted,
@@ -6795,7 +10402,48 @@ const talismanAction = (ctx, _logger, nk, payload) => {
     durability_factor: durabilityFactor,
     effective_stats: effectiveStats,
     quote: target ? talismanUpgradeQuote(nk, Number(target.level || 1), items, resources, talismanId) : {}
-  });
+  };
+  let committedResponse;
+  const atomicEventProgress = !!ctx.env && ctx.env.LOG_EVENT_PROGRESS_ENABLED === "true";
+  try {
+    if (atomicEventProgress) {
+      if (!operation) throw Error("EVENT_PROGRESS_INVALID");
+      operation.eventProgress = action === "upgrade" ? [{ type: "talisman_enhance", amount: upgradeSucceeded ? 1 : 0, context: { talisman_id: talismanId } }] : [];
+    }
+    if (operation) committedResponse = economyProfileCommit(
+      ctx,
+      nk,
+      operation,
+      profileObject.version,
+      profile,
+      response,
+      [{ collection: "player_inventory", expected_version: inventoryObject.version, value: inventoryValue }]
+    );
+    else {
+      nk.storageWrite(actionWrites);
+      committedResponse = JSON.stringify(response);
+    }
+  } catch (error) {
+    if (operation || atomicEventProgress) return economyProfileError(error);
+    return JSON.stringify({ success: false, message: "D\u1EEF li\u1EC7u \u0111\xE3 thay \u0111\u1ED5i. Vui l\xF2ng \u0111\u1ED3ng b\u1ED9 r\u1ED3i th\u1EED l\u1EA1i." });
+  }
+  if (rerolledTalent && typeof writePlayerLeaderboardRecords === "function") {
+    try {
+      writePlayerLeaderboardRecords(nk, ctx.userId, profile, profile.display_name);
+    } catch (_) {
+    }
+  }
+  if (action === "upgrade" && upgradeSucceeded && !atomicEventProgress) {
+    eventRecord(
+      nk,
+      ctx.userId,
+      "talisman_enhance",
+      1,
+      { talisman_id: talismanId },
+      requestId || `${talismanId}:${Number(target ? target.level : 0)}`
+    );
+  }
+  return committedResponse;
 };
 const COMBAT_POUCH_KINDS = ["attack", "defense", "cooldown", "resistance", "critical", "attack_speed", "heal", "shield", "slow", "revive"];
 function combatPouchObjects(nk, userId) {
@@ -6815,12 +10463,14 @@ function combatPouchObjects(nk, userId) {
 function combatPouchRun(objects, mode, runId, active) {
   if (mode === "campaign") {
     const run2 = objects.stage && objects.stage.value;
-    if (!run2 || run2.run_id !== runId || active && (run2.status !== "active" || Date.now() > run2.expires_at_ms)) throw Error("RUN_INVALID");
+    const expiresAt = run2 && run2.expires_at_ms;
+    if (!run2 || run2.run_id !== runId || active && (run2.status !== "active" || !Number.isFinite(expiresAt) || expiresAt <= 0 || Date.now() >= expiresAt)) throw Error("RUN_INVALID");
     return run2;
   }
   if (mode !== "tribulation") throw Error("MODE_INVALID");
   const run = objects.profile && objects.profile.value.breakthrough;
-  if (!run || run.encounter_id !== runId || active && (run.in_tribulation !== true || Date.now() >= Number(run.started_at) + 36e5)) throw Error("RUN_INVALID");
+  const startedAt = Number(run && run.started_at);
+  if (!run || run.encounter_id !== runId || active && (run.in_tribulation !== true || !Number.isFinite(startedAt) || startedAt <= 0 || Date.now() >= startedAt + 36e5)) throw Error("RUN_INVALID");
   return run;
 }
 function combatPouchWrite(row, collection, userId, value) {
@@ -6834,13 +10484,49 @@ function combatPouchWrite(row, collection, userId, value) {
     permissionWrite: 0
   };
 }
+function combatPouchCommit(ctx, nk, objects, pouch, phase, writes, response) {
+  var _a, _b, _c;
+  const character = characterContext(nk);
+  if (((_a = ctx.env) == null ? void 0 : _a.MULTI_SERVER_ENABLED) === "true" && !character || character && character.accountId !== ctx.userId)
+    throw Error("ECONOMY_SCOPE_REQUIRED");
+  const scope = character ? character.serverId + ":g" + character.generation : "legacy";
+  const profile = writes.find((row) => row.collection === "player_profiles") || objects.profile;
+  if (!profile || !profile.version) throw Error("PROFILE_VERSION_CONFLICT");
+  const extras = writes.filter((row) => row.collection !== "player_profiles").map((row) => ({
+    collection: row.collection,
+    key: row.key,
+    expected_version: row.version,
+    value: row.value
+  }));
+  const command = {
+    run_id: pouch.run_id,
+    mode: pouch.mode,
+    phase,
+    report: phase === "reserve" ? null : { current: pouch.current, events: pouch.events }
+  };
+  const request = pouch.mode + ":" + pouch.run_id + ":" + phase;
+  const rows = nk.sqlQuery(
+    "SELECT log_economy.commit_profile_operation($1::uuid,$2,'combat_pouch',encode(sha256(convert_to($3::text,'UTF8')),'hex'),$4::jsonb,$5,$6::jsonb,$7::jsonb,$8::jsonb) AS result",
+    [ctx.userId, scope, request, JSON.stringify(command), profile.version, JSON.stringify(profile.value), response, JSON.stringify(extras)]
+  );
+  const receipt = rows.length === 1 ? parseJsonb(rows[0].result) : null;
+  if (!receipt || receipt.success !== true || !Array.isArray(receipt.inventory))
+    throw Error("POUCH_RECEIPT_INVALID");
+  if (phase === "reserve" && (((_b = receipt.pouch) == null ? void 0 : _b.run_id) !== pouch.run_id || ((_c = receipt.pouch) == null ? void 0 : _c.mode) !== pouch.mode))
+    throw Error("POUCH_RECEIPT_INVALID");
+  return JSON.stringify(receipt);
+}
 function combatPouchReady(nk, userId, runId) {
   const rows = nk.storageRead([{ collection: "player_combat_items", key: "active", userId }]);
   return rows.length === 1 && rows[0].value.run_id === runId && rows[0].value.closed === true && rows[0].value.valid === true;
 }
 const prepareCombatItems = (ctx, _logger, nk, payload) => {
+  var _a;
+  let runId = "", mode = "";
   try {
-    const req = JSON.parse(payload || "{}"), runId = req.run_id, mode = req.mode;
+    const req = JSON.parse(payload || "{}");
+    runId = req.run_id;
+    mode = req.mode;
     if (typeof runId !== "string" || !runId || runId.length > 128) throw Error("RUN_INVALID");
     const objects = combatPouchObjects(nk, ctx.userId);
     const run = combatPouchRun(objects, mode, runId, true);
@@ -6885,12 +10571,37 @@ const prepareCombatItems = (ctx, _logger, nk, payload) => {
       valid: true,
       inventory_revives: 0
     };
-    nk.storageWrite([combatPouchWrite(objects.inventory, "player_inventory", ctx.userId, inventory), combatPouchWrite(objects.pouch, "player_combat_items", ctx.userId, pouch)]);
-    return JSON.stringify({ success: true, pouch, inventory: inventory.items });
+    const writes = [
+      combatPouchWrite(objects.inventory, "player_inventory", ctx.userId, inventory),
+      combatPouchWrite(objects.pouch, "player_combat_items", ctx.userId, pouch)
+    ];
+    const response = JSON.stringify({ success: true, pouch, inventory: inventory.items });
+    if (((_a = ctx.env) == null ? void 0 : _a.LOG_COMBAT_POUCH_LEDGER_ENABLED) === "true") {
+      if (ctx.env.LOG_ECONOMY_ENABLED !== "true") throw Error("ECONOMY_UNAVAILABLE");
+      Object.assign(pouch, { ledger_backed: true });
+      if (mode === "campaign") writes.push(combatPouchWrite(objects.stage, "player_stage_runs", ctx.userId, run));
+      return combatPouchCommit(ctx, nk, objects, pouch, "reserve", writes, JSON.stringify({ success: true, pouch, inventory: inventory.items }));
+    }
+    nk.storageWrite(writes);
+    return response;
   } catch (error) {
-    return JSON.stringify({ success: false, code: String(error.message || error), message: "Cannot prepare combat items: " + String(error.message || error) });
+    const code = String(error.message || error);
+    return JSON.stringify({ success: false, code, message: "Cannot prepare combat items: " + code });
   }
 };
+function combatPouchCanonicalJson(input) {
+  if (typeof economyCampaignJsonIdentity === "function") return economyCampaignJsonIdentity(input);
+  const normalize = (value) => {
+    if (Array.isArray(value)) return value.map(normalize);
+    if (value !== null && typeof value === "object") {
+      const sorted = /* @__PURE__ */ Object.create(null);
+      for (const key of Object.keys(value).sort()) sorted[key] = normalize(value[key]);
+      return sorted;
+    }
+    return value;
+  };
+  return JSON.stringify(normalize(input));
+}
 function combatPouchValidate(pouch, req) {
   if (!req.current || typeof req.current !== "object" || Array.isArray(req.current) || !Array.isArray(req.events) || req.events.length > 2e4) throw Error("ITEM_REPORT_INVALID");
   const keys = Object.keys(pouch.items).sort(), supplied = Object.keys(req.current).sort();
@@ -6901,7 +10612,8 @@ function combatPouchValidate(pouch, req) {
   for (let i = 0; i < req.events.length; i++) {
     const event = req.events[i];
     if (!event || event.seq !== i + 1 || typeof event.item_id !== "string" || !Object.prototype.hasOwnProperty.call(pouch.items, event.item_id) || !Number.isSafeInteger(event.t_ms) || event.t_ms < previous || event.t_ms > 144e5) throw Error("ITEM_EVENT_INVALID");
-    if (i < pouch.events.length && JSON.stringify(event) !== JSON.stringify(pouch.events[i])) throw Error("ITEM_JOURNAL_CHANGED");
+    if (i < pouch.events.length && combatPouchCanonicalJson(event) !== combatPouchCanonicalJson(pouch.events[i]))
+      throw Error("ITEM_JOURNAL_CHANGED");
     const effect = pouch.items[event.item_id].effect;
     if (last[event.item_id] !== void 0 && event.t_ms - last[event.item_id] < effect.cooldown * 1e3) throw Error("ITEM_COOLDOWN");
     last[event.item_id] = event.t_ms;
@@ -6909,7 +10621,8 @@ function combatPouchValidate(pouch, req) {
     used[event.item_id] = (used[event.item_id] || 0) + 1;
     if (effect.kind === "revive" && ++revives > 1) throw Error("ITEM_REVIVE_LIMIT");
   }
-  if (previous > Math.max(0, Date.now() - pouch.started_at_ms) * 3 + 2e3) throw Error("ITEM_TIME_INVALID");
+  const elapsedMs = Math.max(0, Date.now() - Number(pouch.started_at_ms || 0));
+  if (previous > Math.ceil(elapsedMs * 3.05) + 15e3) throw Error("ITEM_TIME_INVALID");
   for (const id of keys) {
     const current = req.current[id], initial = pouch.items[id].initial, count = used[id] || 0;
     if (!Number.isSafeInteger(current) || current < 0 || count > initial || current !== initial - count) throw Error("ITEM_BALANCE_MISMATCH");
@@ -6923,12 +10636,32 @@ const settleCombatItems = (ctx, _logger, nk, payload) => {
     pouch = objects.pouch && objects.pouch.value;
     if (!pouch || req.run_id !== pouch.run_id || req.mode !== pouch.mode) throw Error("POUCH_IDENTITY_MISMATCH");
     if (typeof req.close !== "boolean") throw Error("ITEM_REPORT_INVALID");
-    const report = JSON.stringify({ current: req.current, events: req.events });
+    const report = combatPouchCanonicalJson({ current: req.current, events: req.events });
     if (pouch.closed) {
-      if (!pouch.valid || pouch.final_report !== report || req.close !== true) throw Error("ITEM_FINAL_CONFLICT");
+      let storedFinal = "";
+      if (typeof pouch.final_report === "string") {
+        try {
+          storedFinal = combatPouchCanonicalJson(JSON.parse(pouch.final_report));
+        } catch (_) {
+          storedFinal = pouch.final_report;
+        }
+      }
+      if (!pouch.valid || storedFinal !== report || req.close !== true) throw Error("ITEM_FINAL_CONFLICT");
       return JSON.stringify({ success: true, duplicate: true, inventory: objects.inventory.value.items });
     }
     if (!pouch.valid) throw Error("ITEM_RESULT_REJECTED");
+    if (pouch.mode === "tribulation" || pouch.mode === "campaign" && pouch.ledger_backed === true) {
+      try {
+        combatPouchRun(objects, pouch.mode, pouch.run_id, true);
+      } catch (error) {
+        if (String(error.message || error) !== "RUN_INVALID") throw error;
+        return JSON.stringify({
+          success: false,
+          code: "ITEM_RUN_INVALID",
+          message: "Combat has ended; forfeit its reserved item pouch before starting again"
+        });
+      }
+    }
     combatPouchValidate(pouch, req);
     const addedRevives = req.events.filter((e) => pouch.items[e.item_id].effect.kind === "revive").length - pouch.inventory_revives;
     const run = combatPouchRun(objects, pouch.mode, pouch.run_id, false);
@@ -6944,17 +10677,30 @@ const settleCombatItems = (ctx, _logger, nk, payload) => {
       const inventory = objects.inventory.value;
       for (const id of Object.keys(pouch.items)) {
         const amount = pouch.items[id].initial - req.events.filter((e) => e.item_id === id).length;
-        if (amount > 0 && !serverGrantInventoryItem(nk, inventory.items, id, amount)) throw Error("ITEM_REFUND_FAILED");
+        if (amount > 0 && !serverGrantInventoryItem(nk, inventory.items, id, amount)) throw Error("POUCH_REFUND_FAILED");
       }
       pouch.closed = true;
       pouch.final_report = report;
       writes.push(combatPouchWrite(objects.inventory, "player_inventory", ctx.userId, inventory));
     }
+    if (pouch.ledger_backed === true) {
+      const phase = req.close ? "close" : "checkpoint-" + req.events.length;
+      return combatPouchCommit(
+        ctx,
+        nk,
+        objects,
+        pouch,
+        phase,
+        writes,
+        JSON.stringify({ success: true, inventory: objects.inventory.value.items, closed: pouch.closed })
+      );
+    }
     nk.storageWrite(writes);
     return JSON.stringify({ success: true, inventory: objects.inventory.value.items, closed: pouch.closed });
   } catch (error) {
     const code = String(error.message || error);
-    if (pouch && !pouch.closed && code.startsWith("ITEM_") && objects && objects.pouch) {
+    const invalidate = Boolean(pouch && !pouch.closed && code.startsWith("ITEM_") && code !== "ITEM_REFUND_FAILED" && objects && objects.pouch);
+    if (invalidate) {
       pouch.valid = false;
       try {
         nk.storageWrite([combatPouchWrite(objects.pouch, "player_combat_items", ctx.userId, pouch)]);
@@ -6976,10 +10722,30 @@ const forfeitCombatItems = (ctx, _logger, nk, payload) => {
     }
     return JSON.stringify({ success: true });
   } catch (error) {
-    return JSON.stringify({ success: false, message: String(error.message || error) });
+    const code = String(error.message || error);
+    return JSON.stringify({ success: false, message: code });
   }
 };
 
+var __defProp = Object.defineProperty;
+var __defProps = Object.defineProperties;
+var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
+var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __propIsEnum = Object.prototype.propertyIsEnumerable;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __spreadValues = (a, b) => {
+  for (var prop in b || (b = {}))
+    if (__hasOwnProp.call(b, prop))
+      __defNormalProp(a, prop, b[prop]);
+  if (__getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(b)) {
+      if (__propIsEnum.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    }
+  return a;
+};
+var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 function parseJsonObject(value) {
   const parsed = parseJsonb(value);
   return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
@@ -6994,13 +10760,24 @@ function staminaConfigValue(value) {
   return value;
 }
 function staminaConfig(nk) {
+  var _a;
+  const cached = (_a = nk.__c277Catalog) == null ? void 0 : _a.staminaCfg;
+  if (cached) return cached;
   return staminaConfigValue(getActiveRemoteConfig(nk).config.system);
 }
 function staminaMax(nk) {
-  return staminaConfig(nk).stamina_max;
+  var _a;
+  const cached = (_a = nk.__c277Catalog) == null ? void 0 : _a.staminaCfg;
+  if (cached) return cached.stamina_max;
+  const read = nk.__readStaminaLimits;
+  return typeof read === "function" ? read().stamina_max : staminaConfig(nk).stamina_max;
 }
 function staminaStorageMax(nk) {
-  return staminaConfig(nk).stamina_storage_max;
+  var _a;
+  const cached = (_a = nk.__c277Catalog) == null ? void 0 : _a.staminaCfg;
+  if (cached) return cached.stamina_storage_max;
+  const read = nk.__readStaminaLimits;
+  return typeof read === "function" ? read().stamina_storage_max : staminaConfig(nk).stamina_storage_max;
 }
 function staminaClamp(nk, value) {
   return Math.max(0, Math.min(staminaStorageMax(nk), Number(value) || 0));
@@ -7013,7 +10790,64 @@ function upgradeCharmMultiplier(nk, itemId, context) {
   if (String(attrs.upgrade_context || "") !== context) return 1;
   return Math.max(1, Number(attrs.success_rate_multiplier || 1));
 }
+function economyElementBegin(ctx, nk, payload) {
+  if (!ctx.env || ctx.env.LOG_ECONOMY_ENABLED !== "true") return null;
+  if (typeof payload !== "string" || payload.length > 8192) throw Error("INVALID_PROFILE_COMMAND");
+  let raw;
+  try {
+    raw = JSON.parse(payload || "{}");
+  } catch (_error) {
+    throw Error("INVALID_PROFILE_COMMAND");
+  }
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw Error("INVALID_PROFILE_COMMAND");
+  const req = raw;
+  if (typeof req.element !== "string" || !srValidId(req.element) || req.use_charm !== void 0 && typeof req.use_charm !== "boolean") throw Error("INVALID_PROFILE_COMMAND");
+  const operation = economyProfileBegin(ctx, nk, "upgrade_element", payload, { element: req.element, use_charm: req.use_charm === true });
+  if (!operation || operation.prior !== null) return operation;
+  const key = "element:" + operation.requestId, prefix = operation.scope === "legacy" ? "" : operation.scope + ":";
+  if (operation.requestId.length <= 64 && (prefix + key).length <= 128) {
+    const rows = nk.storageRead([{ collection: "player_item_requests", key, userId: ctx.userId }]);
+    if (rows.length) {
+      const receipt = parseJsonObject(rows[0].value);
+      if (typeof receipt.element !== "string" || typeof receipt.use_charm !== "boolean") throw Error("ELEMENT_RECEIPT_INVALID");
+      if (receipt.element !== req.element || receipt.use_charm !== (req.use_charm === true)) throw Error("OPERATION_CONFLICT");
+      const result = receipt.result;
+      if (!result || typeof result !== "object" || Array.isArray(result) || typeof result.success !== "boolean" || result.attempted !== true || result.consumed !== true || result.element !== req.element || result.charm_consumed !== (req.use_charm === true) || !Number.isSafeInteger(result.new_level) || result.new_level < 0 || result.new_level > 100 || !result.profile || typeof result.profile !== "object" || Array.isArray(result.profile) || !result.inventory || typeof result.inventory !== "object" || !Array.isArray(result.inventory.items)) throw Error("ELEMENT_RECEIPT_INVALID");
+      operation.prior = JSON.stringify(Object.assign({}, result, { duplicate: true }));
+    }
+  }
+  return operation;
+}
 const upgradeElement = (ctx, _logger, nk, payload) => {
+  const enabled = !!ctx.env && ctx.env.LOG_ECONOMY_ENABLED === "true";
+  let operation = null;
+  try {
+    if (ctx.env && ctx.env.LOG_EVENT_PROGRESS_ENABLED === "true" && !enabled) throw Error("EVENT_PROGRESS_INVALID");
+    if (enabled) {
+      operation = economyElementBegin(ctx, nk, payload);
+      if (!operation) throw Error("ECONOMY_UNAVAILABLE");
+      if (operation.prior !== null) return operation.prior;
+    }
+    const result = upgradeElementPlan(ctx, nk, payload, operation);
+    if (operation && JSON.parse(result).attempted !== true) {
+      const replay = economyElementBegin(ctx, nk, payload);
+      if (replay && replay.prior !== null) return replay.prior;
+    }
+    return result;
+  } catch (error) {
+    if (!enabled && (!ctx.env || ctx.env.LOG_EVENT_PROGRESS_ENABLED !== "true")) throw error;
+    if (operation) {
+      try {
+        const replay = economyElementBegin(ctx, nk, payload);
+        if (replay && replay.prior !== null) return replay.prior;
+      } catch (replayError) {
+        return economyProfileError(replayError);
+      }
+    }
+    return economyProfileError(error);
+  }
+};
+function upgradeElementPlan(ctx, nk, payload, operation) {
   let req;
   try {
     req = srObject(JSON.parse(payload || "{}"));
@@ -7022,9 +10856,9 @@ const upgradeElement = (ctx, _logger, nk, payload) => {
   }
   const element = String(req.element || ""), useCharm = req.use_charm === true;
   const requestId = String(req.request_id || "");
-  if (requestId && !/^[a-zA-Z0-9_-]{1,64}$/.test(requestId)) return JSON.stringify({ success: false, message: "Invalid request_id" });
+  if (!operation && requestId && !/^[a-zA-Z0-9_-]{1,64}$/.test(requestId)) return JSON.stringify({ success: false, message: "Invalid request_id" });
   const receiptRef = { collection: "player_item_requests", key: "element:" + requestId, userId: ctx.userId };
-  if (requestId) {
+  if (!operation && requestId) {
     const receipts = nk.storageRead([receiptRef]);
     if (receipts.length) {
       const receipt = parseJsonObject(receipts[0].value);
@@ -7047,8 +10881,8 @@ const upgradeElement = (ctx, _logger, nk, payload) => {
   const inventoryObject = stored.find((entry) => entry.collection === "player_inventory");
   if (!profileObject || !inventoryObject) return JSON.stringify({ success: false, message: "Player profile is incomplete", root });
   const profile = parseJsonObject(profileObject.value), inventory = parseJsonObject(inventoryObject.value);
-  const elements = parseJsonObject(profile.elements), resources = parseJsonObject(profile.resources);
-  const level = Number(elements[element] || 0);
+  const elements = Object.assign(/* @__PURE__ */ Object.create(null), parseJsonObject(profile.elements)), resources = parseJsonObject(profile.resources);
+  const level = Number(Object.prototype.hasOwnProperty.call(elements, element) ? elements[element] : 0);
   if (!Number.isInteger(level) || level < 0) return JSON.stringify({ success: false, message: "C\u1EA5p linh c\u0103n kh\xF4ng h\u1EE3p l\u1EC7", root });
   if (level >= root.max_level) return JSON.stringify({ success: false, message: "Element is already max level", root });
   const target = root.levels[level];
@@ -7074,8 +10908,9 @@ const upgradeElement = (ctx, _logger, nk, payload) => {
     }
   }
   const effectiveRate = Math.min(1, target.success_rate_bps / 1e4 * (useCharm ? upgradeCharmMultiplier(nk, ELEMENT_ENLIGHTENMENT_CHARM_ID, "element") : 1));
+  if (operation && (!Number.isFinite(effectiveRate) || effectiveRate < 0 || effectiveRate > 1)) throw Error("ELEMENT_CONFIG_INVALID");
   const success = Math.random() < effectiveRate;
-  if (success) elements[element] = level + 1;
+  if (success) Object.defineProperty(elements, element, { value: level + 1, writable: true, enumerable: true, configurable: true });
   profile.elements = elements;
   profile.resources = resources;
   inventory.items = items;
@@ -7085,13 +10920,27 @@ const upgradeElement = (ctx, _logger, nk, payload) => {
     consumed: true,
     charm_consumed: useCharm,
     success_rate: effectiveRate * 100,
-    new_level: Number(elements[element] || level),
+    previous_level: level,
+    new_level: success ? level + 1 : level,
     element,
     profile,
     inventory,
     root,
     message: success ? "Element upgraded" : "Element upgrade failed"
   };
+  if (operation) {
+    if (ctx.env && ctx.env.LOG_EVENT_PROGRESS_ENABLED === "true")
+      operation.eventProgress = [{ type: "element_upgrade", amount: success ? 1 : 0, context: { element } }];
+    return economyProfileCommit(
+      ctx,
+      nk,
+      operation,
+      profileObject.version,
+      profile,
+      result,
+      [{ collection: "player_inventory", expected_version: inventoryObject.version, value: inventory }]
+    );
+  }
   const writes = [
     { collection: "player_profiles", key: "main", userId: ctx.userId, value: profile, permissionRead: 1, permissionWrite: 0, version: profileObject.version },
     { collection: "player_inventory", key: "items", userId: ctx.userId, value: inventory, permissionRead: 1, permissionWrite: 0, version: inventoryObject.version }
@@ -7104,7 +10953,7 @@ const upgradeElement = (ctx, _logger, nk, payload) => {
   }
   if (success) eventRecord(nk, ctx.userId, "element_upgrade", 1, { element }, `${element}:${level + 1}`);
   return JSON.stringify(result);
-};
+}
 function debitResource(profile, resourceId, amount) {
   if (resourceId !== "gold" && resourceId !== "gems") {
     return { success: false, message: "Unsupported currency" };
@@ -7128,6 +10977,17 @@ const spendResource = (ctx, logger, nk, payload) => {
   const req = JSON.parse(payload || "{}");
   const resourceId = String(req.resource_id || "");
   const amount = Number(req.amount || 0);
+  let operation = null;
+  if (ctx.env && ctx.env.LOG_ECONOMY_ENABLED === "true") {
+    if (!ctx.userId || !Number.isSafeInteger(amount) || amount <= 0 || !["gold", "gems"].includes(resourceId) || typeof req.request_id !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(req.request_id))
+      return JSON.stringify({ success: false, code: "INVALID_RESOURCE_COMMAND" });
+    try {
+      operation = economyProfileBegin(ctx, nk, "spend_resource", payload, { resource_id: resourceId, amount });
+      if (operation && operation.prior !== null) return operation.prior;
+    } catch (error) {
+      return economyProfileError(error);
+    }
+  }
   const stored = nk.storageRead([
     { collection: "player_profiles", key: "main", userId: ctx.userId }
   ]);
@@ -7136,7 +10996,14 @@ const spendResource = (ctx, logger, nk, payload) => {
   }
   const profile = stored[0].value;
   const debit = debitResource(profile, resourceId, amount);
-  if (!debit.success) return JSON.stringify(debit);
+  if (!debit.success) return JSON.stringify(operation ? Object.assign({}, debit, { code: "INSUFFICIENT_RESOURCE" }) : debit);
+  if (operation) {
+    try {
+      return economyProfileCommit(ctx, nk, operation, stored[0].version, profile, debit);
+    } catch (error) {
+      return economyProfileError(error);
+    }
+  }
   nk.storageWrite([{
     collection: "player_profiles",
     key: "main",
@@ -7148,7 +11015,1456 @@ const spendResource = (ctx, logger, nk, payload) => {
   }]);
   return JSON.stringify(debit);
 };
+function economyMatchObject(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw Error("INVALID_MATCH_REQUEST");
+  return value;
+}
+function economyMatchUuid(value) {
+  if (typeof value !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value))
+    throw Error("INVALID_MATCH_REQUEST");
+  return value;
+}
+function economyMatchScope(ctx, nk) {
+  var _a;
+  if (((_a = ctx.env) == null ? void 0 : _a.LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED) === "true" && (ctx.env.LOG_MATCH_SESSIONS_ENABLED !== "true" || ctx.env.LOG_ECONOMY_ENABLED !== "true" || ctx.env.LOG_EVENT_PROGRESS_ENABLED !== "true")) throw Error("MATCH_FEATURE_UNAVAILABLE");
+  if (!ctx.env || ctx.env.LOG_MATCH_SESSIONS_ENABLED !== "true") return null;
+  if (ctx.env.LOG_ECONOMY_ENABLED !== "true" || !ctx.userId) throw Error("MATCH_FEATURE_UNAVAILABLE");
+  const context = characterContext(nk);
+  if (ctx.env.MULTI_SERVER_ENABLED === "true" && !context || context && context.accountId !== ctx.userId)
+    throw Error("ECONOMY_SCOPE_REQUIRED");
+  return context ? context.serverId + ":g" + context.generation : "legacy";
+}
+function economyMatchRequest(payload) {
+  if (typeof payload !== "string" || payload.length > 262144) throw Error("INVALID_MATCH_REQUEST");
+  try {
+    return economyMatchObject(JSON.parse(payload || "{}"));
+  } catch (_error) {
+    throw Error("INVALID_MATCH_REQUEST");
+  }
+}
+function economyMatchResponse(value) {
+  const parsed = parseJsonb(value);
+  if (parsed === null) return null;
+  const result = economyMatchObject(parsed);
+  if (typeof result.success !== "boolean") throw Error("MATCH_RECEIPT_INVALID");
+  economyMatchUuid(result.match_session_id);
+  return JSON.stringify(result);
+}
+function economyMatchStartBegin(ctx, nk, payload) {
+  const scope = economyMatchScope(ctx, nk);
+  if (scope === null) return null;
+  const request = economyMatchRequest(payload);
+  if (typeof request.request_id !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(request.request_id) || typeof request.stage_id !== "string" || !request.stage_id.length || request.stage_id.length > 128 || typeof request.level_id !== "string" || !request.level_id.length || request.level_id.length > 64)
+    throw Error("INVALID_MATCH_REQUEST");
+  if (request.combat_items_protocol !== 1) throw Error("MATCH_PROTOCOL_REQUIRED");
+  const command = { stage_id: request.stage_id, difficulty_id: request.level_id, combat_items_protocol: 1 };
+  for (const key of ["stage_plan_version"]) if (request[key] !== void 0) {
+    if (typeof request[key] !== "number" || !Number.isSafeInteger(request[key]) || Number(request[key]) < 0)
+      throw Error("INVALID_MATCH_REQUEST");
+    command[key] = request[key];
+  }
+  if (request.enemy_catalog_version !== void 0) {
+    if (typeof request.enemy_catalog_version !== "string" || !request.enemy_catalog_version.length || request.enemy_catalog_version.length > 160)
+      throw Error("INVALID_MATCH_REQUEST");
+    command.enemy_catalog_version = request.enemy_catalog_version;
+  }
+  if (request.hero_id !== void 0) {
+    if (typeof request.hero_id !== "string" || !request.hero_id.length || request.hero_id.length > 128) throw Error("INVALID_MATCH_REQUEST");
+    command.hero_id = request.hero_id;
+  }
+  const rows = nk.sqlQuery(
+    `SELECT log_economy.profile_command_result($1::uuid,$2,'match_start',$3,$4::jsonb) AS result,
+        log_economy.session_start_result($1::uuid,$2,$3,$4::jsonb) AS session`,
+    [ctx.userId, scope, request.request_id, JSON.stringify(command)]
+  );
+  if (rows.length !== 1) throw Error("MATCH_RECEIPT_INVALID");
+  const prior = economyMatchResponse(rows[0].result);
+  if (prior !== null) {
+    const session = economyMatchObject(parseJsonb(rows[0].session));
+    if (JSON.parse(prior).match_session_id !== session.match_id) throw Error("MATCH_RECEIPT_INVALID");
+  }
+  return { scope, requestId: request.request_id, command, prior };
+}
+function economyMatchStartCommit(ctx, nk, request, snapshot, ruleVersion, ttlSeconds, profileVersion, profile, response, runVersion, run, eventPlans, trustedSnapshot = false) {
+  let preparedSnapshot = snapshot;
+  if (!trustedSnapshot) {
+    if (snapshot.snapshot_version !== void 0) {
+      snapshot = economyCampaignReadSnapshot(snapshot);
+      if (snapshot.rule_version !== ruleVersion) throw Error("MATCH_SNAPSHOT_INVALID");
+    }
+    if (!snapshot.source_versions || typeof snapshot.source_versions !== "object" || Array.isArray(snapshot.source_versions))
+      throw Error("MATCH_SNAPSHOT_INVALID");
+    const sources = snapshot.source_versions;
+    if (Object.keys(sources).sort().join(",") !== "player_heroes,player_inventory" || ["player_heroes", "player_inventory"].some((key) => typeof sources[key] !== "string" || !String(sources[key]).length || String(sources[key]).length > 128 || sources[key] === "*"))
+      throw Error("MATCH_SNAPSHOT_INVALID");
+    preparedSnapshot = snapshot;
+    if (snapshot.combat_rules !== void 0) {
+      preparedSnapshot = Object.assign({}, snapshot, { combat_rules: economyCampaignReadCombatRules(snapshot.combat_rules) });
+    }
+    if (snapshot.hero_inputs !== void 0) {
+      const hero = economyCampaignReadHeroInputs(snapshot.hero_inputs);
+      if (hero.profile_version !== profileVersion || hero.heroes_version !== sources.player_heroes || hero.hero_id !== request.command.hero_id)
+        throw Error("MATCH_SNAPSHOT_INVALID");
+      preparedSnapshot = Object.assign({}, preparedSnapshot, { hero_inputs: hero });
+    }
+    if (snapshot.equipment_inputs !== void 0) {
+      const equipment = economyCampaignReadEquipmentInputs(snapshot.equipment_inputs);
+      if (equipment.inventory_version !== sources.player_inventory) throw Error("MATCH_SNAPSHOT_INVALID");
+      preparedSnapshot = Object.assign({}, preparedSnapshot, { equipment_inputs: equipment });
+    }
+    if (snapshot.law_inputs !== void 0) {
+      const law = economyCampaignReadLawInputs(snapshot.law_inputs);
+      if (law.profile_version !== profileVersion || law.user_level !== economyMatchObject(profile).level) throw Error("MATCH_SNAPSHOT_INVALID");
+      preparedSnapshot = Object.assign({}, preparedSnapshot, { law_inputs: law });
+    }
+    if (snapshot.wave_inputs !== void 0) {
+      const wave = economyCampaignReadWaveInputs(snapshot.wave_inputs);
+      if (wave.run_id !== snapshot.run_id || wave.stage_id !== request.command.stage_id || wave.difficulty_id !== request.command.difficulty_id || wave.content_version !== request.command.enemy_catalog_version || wave.total_exp !== snapshot.max_stage_base_exp)
+        throw Error("MATCH_SNAPSHOT_INVALID");
+      preparedSnapshot = Object.assign({}, preparedSnapshot, { wave_inputs: wave });
+    }
+  } else {
+    if (snapshot.rule_version !== ruleVersion) throw Error("MATCH_SNAPSHOT_INVALID");
+    const sources = economyMatchObject(snapshot.source_versions);
+    const hero = economyMatchObject(snapshot.hero_inputs), equipment = economyMatchObject(snapshot.equipment_inputs), law = economyMatchObject(snapshot.law_inputs), wave = economyMatchObject(snapshot.wave_inputs);
+    if (hero.profile_version !== profileVersion || hero.heroes_version !== sources.player_heroes || hero.hero_id !== request.command.hero_id || equipment.inventory_version !== sources.player_inventory || law.profile_version !== profileVersion || law.user_level !== economyMatchObject(profile).level || wave.run_id !== snapshot.run_id || wave.stage_id !== request.command.stage_id || wave.difficulty_id !== request.command.difficulty_id || wave.content_version !== request.command.enemy_catalog_version || wave.total_exp !== snapshot.max_stage_base_exp)
+      throw Error("MATCH_SNAPSHOT_INVALID");
+  }
+  const params = [
+    ctx.userId,
+    request.scope,
+    request.requestId,
+    JSON.stringify(request.command),
+    JSON.stringify(preparedSnapshot),
+    ruleVersion,
+    ttlSeconds,
+    profileVersion,
+    JSON.stringify(profile),
+    JSON.stringify(response),
+    runVersion,
+    JSON.stringify(run)
+  ];
+  const statement = eventPlans === void 0 ? "SELECT log_economy.start_profile_session($1::uuid,$2,$3,$4::jsonb,'campaign',$5::jsonb,$6,$7::int,$8,$9::jsonb,$10::jsonb,$11,$12::jsonb) AS result" : "SELECT log_economy.start_profile_session_events($1::uuid,$2,$3,$4::jsonb,'campaign',$5::jsonb,$6,$7::int,$8,$9::jsonb,$10::jsonb,$11,$12::jsonb,$13::jsonb) AS result";
+  if (eventPlans !== void 0) params.push(JSON.stringify(eventPlans));
+  const rows = nk.sqlQuery(statement, params);
+  if (rows.length !== 1) throw Error("MATCH_RECEIPT_INVALID");
+  const result = economyMatchResponse(rows[0].result);
+  if (result === null) throw Error("MATCH_RECEIPT_INVALID");
+  return result;
+}
+function economyMatchResumePayloadValid(payload) {
+  if (typeof payload !== "string" || payload.length > 4096) return false;
+  try {
+    return economyCampaignUtf8Size(payload) <= 4096;
+  } catch (_error) {
+    return false;
+  }
+}
+const resumeMatchSession = (_ctx, _logger, _nk, _payload) => JSON.stringify({ success: false, code: "MATCH_RESUME_DISABLED" });
+function economyMatchResumeRequest(payload) {
+  if (!economyMatchResumePayloadValid(payload)) throw Error("INVALID_MATCH_REQUEST");
+  const request = economyMatchRequest(payload);
+  if (economyCampaignJsonSize(request) > 4096 || Object.keys(request).some((key) => ["match_session_id", "app_version", "config_version", "server_id", "generation"].indexOf(key) < 0))
+    throw Error("INVALID_MATCH_REQUEST");
+  if (request.app_version !== void 0 && (typeof request.app_version !== "string" || request.app_version.length > 32) || request.config_version !== void 0 && (typeof request.config_version !== "number" || !Number.isSafeInteger(request.config_version) || request.config_version < 0) || request.server_id !== void 0 && (typeof request.server_id !== "string" || !/^[a-z][a-z0-9_]{0,31}$/.test(request.server_id)) || request.generation !== void 0 && (typeof request.generation !== "number" || !Number.isSafeInteger(request.generation) || request.generation < 1))
+    throw Error("INVALID_MATCH_REQUEST");
+  economyMatchUuid(request.match_session_id);
+  return request;
+}
+const saveMatchCheckpoint = (_ctx, _logger, _nk, _payload) => JSON.stringify({ success: false, code: "MATCH_RESUME_DISABLED" });
+function economyMatchProgressionResume(ctx, nk, matchId) {
+  const scope = economyMatchScope(ctx, nk);
+  if (scope === null) throw Error("MATCH_FEATURE_UNAVAILABLE");
+  economyMatchUuid(matchId);
+  const rows = nk.sqlQuery(
+    "SELECT log_economy.read_match_progression($1::uuid,$2::uuid,$3) AS result",
+    [matchId, ctx.userId, scope]
+  );
+  if (rows.length !== 1) throw Error("MATCH_RECEIPT_INVALID");
+  const result = economyMatchObject(economyHeroDecode(rows[0].result, 335872));
+  const keys = Object.keys(result).sort().join(",");
+  const legacyKeys = "expires_at_ms,match_id,revision,rule_version,snapshot,state,success";
+  if (economyCampaignJsonSize(result) > 335872 || keys !== legacyKeys || result.success !== true || result.match_id !== matchId || typeof result.revision !== "number" || !Number.isInteger(result.revision) || result.revision < 0 || result.revision > 4096 || typeof result.expires_at_ms !== "number" || !Number.isSafeInteger(result.expires_at_ms) || result.expires_at_ms < 1)
+    throw Error("MATCH_RECEIPT_INVALID");
+  const snapshot = economyCampaignReadSnapshot(result.snapshot);
+  if ([2, 3].indexOf(Number(snapshot.snapshot_version)) < 0 || snapshot.rule_version !== result.rule_version) throw Error("MATCH_SNAPSHOT_INVALID");
+  const state = combatProgressionAdvance(snapshot.combat_leveling, result.state, { exp: 0, direct_levels: 0 }).state;
+  if (result.revision === 0 && (state.level !== 1 || state.exp !== 0)) throw Error("MATCH_RECEIPT_INVALID");
+  return JSON.stringify(Object.assign({}, result, { snapshot, state }));
+}
+function economyMatchProgressionApply(ctx, nk, matchId, requestId, source, refId, exp, directLevels) {
+  const scope = economyMatchScope(ctx, nk);
+  if (scope === null) throw Error("MATCH_FEATURE_UNAVAILABLE");
+  economyMatchUuid(matchId);
+  if (typeof requestId !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(requestId) || typeof source !== "string" || !source.length || source.length > 64 || typeof refId !== "string" || !refId.length || refId.length > 128 || !Number.isSafeInteger(exp) || exp < 0 || !Number.isSafeInteger(directLevels) || directLevels < 0)
+    throw Error("INVALID_MATCH_PROGRESSION");
+  const command = { source, ref_id: refId, exp, direct_levels: directLevels };
+  if (economyCampaignJsonSize(command) > 1024) throw Error("INVALID_MATCH_PROGRESSION");
+  const rows = nk.sqlQuery(
+    "SELECT log_economy.apply_match_progression($1::uuid,$2::uuid,$3,$4,$5::jsonb) AS result",
+    [matchId, ctx.userId, scope, requestId, JSON.stringify(command)]
+  );
+  if (rows.length !== 1) throw Error("MATCH_RECEIPT_INVALID");
+  const result = economyMatchObject(parseJsonb(rows[0].result)), state = economyMatchObject(result.state);
+  if (Object.keys(result).sort().join(",") !== "level_gains,match_id,revision,state,success" || result.success !== true || result.match_id !== matchId || typeof result.revision !== "number" || !Number.isInteger(result.revision) || result.revision < 1 || result.revision > 4096 || Object.keys(state).sort().join(",") !== "earned_choices,exp,level,version" || state.version !== 1 || typeof state.level !== "number" || !Number.isInteger(state.level) || state.level < 1 || state.level > 500 || typeof state.exp !== "number" || !Number.isSafeInteger(state.exp) || state.exp < 0 || state.earned_choices !== state.level - 1 || typeof result.level_gains !== "number" || !Number.isInteger(result.level_gains) || result.level_gains < 0 || result.level_gains >= state.level)
+    throw Error("MATCH_RECEIPT_INVALID");
+  return JSON.stringify(result);
+}
+function decodeMatchWaveCounters(value) {
+  const invalid = () => Error("MATCH_WAVE_COUNTERS_INVALID");
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw invalid();
+  const envelope = value;
+  if (Object.keys(envelope).sort().join(",") !== "rows_b64,skill_slots,version,wave_count") throw invalid();
+  const { version, wave_count: waves, skill_slots: skills, rows_b64: encoded } = envelope;
+  if (version !== 1 || typeof waves !== "number" || !Number.isSafeInteger(waves) || waves < 1 || waves > 128 || typeof skills !== "number" || !Number.isSafeInteger(skills) || skills < 0 || skills > 32 || typeof encoded !== "string" || encoded.length > 32768) throw invalid();
+  const stride = (9 + skills) * 4;
+  const size = waves * stride;
+  const padding = (3 - size % 3) % 3;
+  if (encoded.length !== Math.ceil(size / 3) * 4 || padding > 0 && encoded.slice(-padding) !== "=".repeat(padding)) throw invalid();
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  const bytes = new Uint8Array(size);
+  let bits = 0, accumulator = 0, cursor = 0;
+  for (let i = 0; i < encoded.length - padding; i++) {
+    const digit = alphabet.indexOf(encoded[i]);
+    if (digit < 0) throw invalid();
+    accumulator = accumulator << 6 | digit;
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      bytes[cursor++] = accumulator >> bits;
+      accumulator &= (1 << bits) - 1;
+    }
+  }
+  if (cursor !== size || accumulator !== 0) throw invalid();
+  const field = (offset, index) => {
+    const i = offset + index * 4;
+    return bytes[i] + bytes[i + 1] * 256 + bytes[i + 2] * 65536 + bytes[i + 3] * 16777216;
+  };
+  let previousEnd = 0;
+  const rows = [];
+  const totalCasts = [];
+  for (let s = 0; s < skills; s++) totalCasts.push(0);
+  let kills = 0, spawns = 0, dmgTotal = 0, dmgMaxHit = 0, goldGain = 0, hpLost = 0, leaks = 0, activeWaveMs = 0;
+  for (let offset = 0; offset < size; offset += stride) {
+    for (let i = offset + 3; i < offset + stride; i += 4) {
+      if (bytes[i] >= 128) throw invalid();
+    }
+    const rowKills = field(offset, 0), rowSpawns = field(offset, 1), rowDmg = field(offset, 2), rowMaxHit = field(offset, 3);
+    const rowGold = field(offset, 4), rowHpLost = field(offset, 5), rowLeaks = field(offset, 6);
+    const start = field(offset, 7), end = field(offset, 8);
+    if (start < previousEnd || end < start || rowMaxHit > rowDmg) throw invalid();
+    previousEnd = end;
+    const casts = [];
+    for (let s = 0; s < skills; s++) {
+      const c = field(offset, 9 + s);
+      casts.push(c);
+      totalCasts[s] += c;
+    }
+    rows.push({
+      kills: rowKills,
+      spawns: rowSpawns,
+      dmg_total: rowDmg,
+      dmg_max_hit: rowMaxHit,
+      gold_gain: rowGold,
+      hp_lost: rowHpLost,
+      leaks: rowLeaks,
+      start_ms: start,
+      end_ms: end,
+      casts
+    });
+    kills += rowKills;
+    spawns += rowSpawns;
+    dmgTotal += rowDmg;
+    if (rowMaxHit > dmgMaxHit) dmgMaxHit = rowMaxHit;
+    goldGain += rowGold;
+    hpLost += rowHpLost;
+    leaks += rowLeaks;
+    activeWaveMs += end - start;
+  }
+  const totalGameMs = rows[rows.length - 1].end_ms - rows[0].start_ms;
+  return {
+    version: 1,
+    waves: rows,
+    totals: {
+      waves,
+      skills,
+      kills,
+      spawns,
+      dmg_total: dmgTotal,
+      dmg_max_hit: dmgMaxHit,
+      gold_gain: goldGain,
+      hp_lost: hpLost,
+      leaks,
+      active_wave_ms: activeWaveMs,
+      total_game_ms: totalGameMs,
+      casts: totalCasts
+    }
+  };
+}
+function validateMatchWaveCounters(value) {
+  const decoded = decodeMatchWaveCounters(value);
+  return { waves: decoded.totals.waves, skills: decoded.totals.skills, kills: decoded.totals.kills };
+}
+function evaluateCombatSanitySemantics(input) {
+  var _a;
+  if (!input || typeof input !== "object" || Array.isArray(input)) throw Error("MATCH_SANITY_INPUT_INVALID");
+  const mode = (_a = input.mode) != null ? _a : "campaign";
+  if (mode !== "campaign" && mode !== "trial_tower" && mode !== "tribulation") throw Error("MATCH_SANITY_INPUT_INVALID");
+  if (mode !== "campaign" || input.wave_counters === void 0 || input.wave_counters === null) {
+    return { version: 1, mode, verdict: "not_applicable", reason_codes: [] };
+  }
+  const decoded = decodeMatchWaveCounters(input.wave_counters);
+  const totals = decoded.totals;
+  const reasons = [];
+  const addReason = (code) => {
+    if (reasons.indexOf(code) < 0) reasons.push(code);
+  };
+  if (typeof input.expected_wave_count === "number" && Number.isSafeInteger(input.expected_wave_count) && input.expected_wave_count > 0) {
+    if (totals.waves > input.expected_wave_count || input.won === true && totals.waves !== input.expected_wave_count) {
+      addReason("WAVE_COUNT_MISMATCH");
+    }
+  }
+  const summonBudget = typeof input.summon_budget === "number" && Number.isSafeInteger(input.summon_budget) && input.summon_budget >= 0 ? input.summon_budget : 0;
+  if (Array.isArray(input.wave_scheduled_spawns)) {
+    let cumKills = 0, cumSpawns = 0;
+    for (let w = 0; w < decoded.waves.length; w++) {
+      cumKills += decoded.waves[w].kills;
+      const scheduled = w < input.wave_scheduled_spawns.length ? input.wave_scheduled_spawns[w] : 0;
+      if (typeof scheduled !== "number" || !Number.isSafeInteger(scheduled) || scheduled < 0) throw Error("MATCH_SANITY_INPUT_INVALID");
+      cumSpawns += scheduled;
+      if (cumKills > cumSpawns + summonBudget) {
+        addReason("KILLS_EXCEED_SPAWN");
+        break;
+      }
+    }
+  }
+  if (typeof input.total_scheduled_spawns === "number" && Number.isSafeInteger(input.total_scheduled_spawns) && input.total_scheduled_spawns >= 0) {
+    if (totals.kills > input.total_scheduled_spawns + summonBudget) {
+      addReason("KILLS_EXCEED_SPAWN");
+    }
+  }
+  if (typeof input.max_enemy_hp === "number" && Number.isFinite(input.max_enemy_hp) && input.max_enemy_hp >= 0) {
+    if (totals.dmg_max_hit > input.max_enemy_hp + 1) {
+      addReason("DMG_MAX_HIT");
+    }
+  }
+  const enemyHealBudget = typeof input.enemy_heal_budget === "number" && Number.isFinite(input.enemy_heal_budget) && input.enemy_heal_budget >= 0 ? input.enemy_heal_budget : 0;
+  if (typeof input.max_enemy_hp_total === "number" && Number.isFinite(input.max_enemy_hp_total) && input.max_enemy_hp_total >= 0) {
+    if (totals.dmg_total > input.max_enemy_hp_total + enemyHealBudget + totals.kills) {
+      addReason("DMG_TOTAL");
+    }
+  }
+  if (input.has_hp_bypass_execute !== true && typeof input.killed_enemy_hp_min_total === "number" && Number.isFinite(input.killed_enemy_hp_min_total) && input.killed_enemy_hp_min_total > 0 && totals.kills > 0) {
+    if (totals.dmg_total < Math.max(0, input.killed_enemy_hp_min_total - totals.kills)) {
+      addReason("DMG_TOO_LOW");
+    }
+  }
+  const cdrFloor = input.cdr_floor === void 0 ? 0.35 : input.cdr_floor;
+  if (typeof cdrFloor !== "number" || !Number.isFinite(cdrFloor) || cdrFloor <= 0 || cdrFloor > 1) {
+    throw Error("MATCH_SANITY_INPUT_INVALID");
+  }
+  if (Array.isArray(input.skill_min_cooldowns_sec)) {
+    const bonuses = Array.isArray(input.skill_charge_bonuses) ? input.skill_charge_bonuses : [];
+    const totalSec = totals.total_game_ms / 1e3;
+    for (let i = 0; i < totals.casts.length && i < input.skill_min_cooldowns_sec.length; i++) {
+      const baseCd = input.skill_min_cooldowns_sec[i];
+      if (typeof baseCd !== "number" || !Number.isFinite(baseCd) || baseCd <= 0) continue;
+      const bonus = i < bonuses.length && typeof bonuses[i] === "number" && Number.isSafeInteger(bonuses[i]) && bonuses[i] >= 0 ? bonuses[i] : 0;
+      const effectiveCd = Math.max(baseCd * cdrFloor, 0.05);
+      const maxCasts = Math.floor(totalSec / effectiveCd) + 1 + bonus;
+      if (totals.casts[i] > maxCasts) {
+        addReason("SKILL_CD_VIOLATION");
+        break;
+      }
+    }
+  }
+  reasons.sort();
+  return {
+    version: 1,
+    mode,
+    verdict: reasons.length ? "flagged" : "accepted",
+    reason_codes: reasons
+  };
+}
+const SANITY_SHA256_K = [
+  1116352408,
+  1899447441,
+  3049323471,
+  3921009573,
+  961987163,
+  1508970993,
+  2453635748,
+  2870763221,
+  3624381080,
+  310598401,
+  607225278,
+  1426881987,
+  1925078388,
+  2162078206,
+  2614888103,
+  3248222580,
+  3835390401,
+  4022224774,
+  264347078,
+  604807628,
+  770255983,
+  1249150122,
+  1555081692,
+  1996064986,
+  2554220882,
+  2821834349,
+  2952996808,
+  3210313671,
+  3336571891,
+  3584528711,
+  113926993,
+  338241895,
+  666307205,
+  773529912,
+  1294757372,
+  1396182291,
+  1695183700,
+  1986661051,
+  2177026350,
+  2456956037,
+  2730485921,
+  2820302411,
+  3259730800,
+  3345764771,
+  3516065817,
+  3600352804,
+  4094571909,
+  275423344,
+  430227734,
+  506948616,
+  659060556,
+  883997877,
+  958139571,
+  1322822218,
+  1537002063,
+  1747873779,
+  1955562222,
+  2024104815,
+  2227730452,
+  2361852424,
+  2428436474,
+  2756734187,
+  3204031479,
+  3329325298
+];
+const SANITY_SHA256_INIT = [
+  1779033703,
+  3144134277,
+  1013904242,
+  2773480762,
+  1359893119,
+  2600822924,
+  528734635,
+  1541459225
+];
+function sanityUtf8Bytes(text) {
+  const out = [];
+  for (let i = 0; i < text.length; i++) {
+    let code = text.charCodeAt(i);
+    if (code < 128) {
+      out.push(code);
+    } else if (code < 2048) {
+      out.push(192 | code >> 6, 128 | code & 63);
+    } else if (code >= 55296 && code <= 56319 && i + 1 < text.length) {
+      const next = text.charCodeAt(i + 1);
+      if (next >= 56320 && next <= 57343) {
+        code = 65536 + (code - 55296 << 10 | next - 56320);
+        i++;
+        out.push(
+          240 | code >> 18,
+          128 | code >> 12 & 63,
+          128 | code >> 6 & 63,
+          128 | code & 63
+        );
+      } else {
+        out.push(224 | code >> 12, 128 | code >> 6 & 63, 128 | code & 63);
+      }
+    } else {
+      out.push(224 | code >> 12, 128 | code >> 6 & 63, 128 | code & 63);
+    }
+  }
+  return out;
+}
+function sanitySha256Hex(text) {
+  if (typeof text !== "string") throw Error("MATCH_SANITY_INPUT_INVALID");
+  const bytes = sanityUtf8Bytes(text);
+  const bitLen = bytes.length * 8;
+  bytes.push(128);
+  while (bytes.length % 64 !== 56) bytes.push(0);
+  const hiLen = Math.floor(bitLen / 4294967296);
+  const loLen = bitLen >>> 0;
+  bytes.push(
+    hiLen >>> 24 & 255,
+    hiLen >>> 16 & 255,
+    hiLen >>> 8 & 255,
+    hiLen & 255,
+    loLen >>> 24 & 255,
+    loLen >>> 16 & 255,
+    loLen >>> 8 & 255,
+    loLen & 255
+  );
+  const h = SANITY_SHA256_INIT.slice();
+  const w = new Array(64);
+  const rotr = (x, n) => x >>> n | x << 32 - n;
+  for (let offset = 0; offset < bytes.length; offset += 64) {
+    for (let i = 0; i < 16; i++) {
+      const p = offset + i * 4;
+      w[i] = (bytes[p] << 24 | bytes[p + 1] << 16 | bytes[p + 2] << 8 | bytes[p + 3]) >>> 0;
+    }
+    for (let i = 16; i < 64; i++) {
+      const s0 = (rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ w[i - 15] >>> 3) >>> 0;
+      const s1 = (rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ w[i - 2] >>> 10) >>> 0;
+      w[i] = w[i - 16] + s0 + w[i - 7] + s1 >>> 0;
+    }
+    let a = h[0], b = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], hh = h[7];
+    for (let i = 0; i < 64; i++) {
+      const S1 = (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) >>> 0;
+      const ch = (e & f ^ ~e & g) >>> 0;
+      const temp1 = hh + S1 + ch + SANITY_SHA256_K[i] + w[i] >>> 0;
+      const S0 = (rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) >>> 0;
+      const maj = (a & b ^ a & c ^ b & c) >>> 0;
+      const temp2 = S0 + maj >>> 0;
+      hh = g;
+      g = f;
+      f = e;
+      e = d + temp1 >>> 0;
+      d = c;
+      c = b;
+      b = a;
+      a = temp1 + temp2 >>> 0;
+    }
+    h[0] = h[0] + a >>> 0;
+    h[1] = h[1] + b >>> 0;
+    h[2] = h[2] + c >>> 0;
+    h[3] = h[3] + d >>> 0;
+    h[4] = h[4] + e >>> 0;
+    h[5] = h[5] + f >>> 0;
+    h[6] = h[6] + g >>> 0;
+    h[7] = h[7] + hh >>> 0;
+  }
+  let hex = "";
+  for (let i = 0; i < 8; i++) hex += ("00000000" + h[i].toString(16)).slice(-8);
+  return hex;
+}
+function computeWaveHashChain(matchId, decoded) {
+  if (typeof matchId !== "string" || !matchId.length) throw Error("MATCH_TIMING_INPUT_INVALID");
+  if (!decoded || !Array.isArray(decoded.waves) || !decoded.waves.length) throw Error("MATCH_WAVE_COUNTERS_INVALID");
+  let prev = sanitySha256Hex("c277-wave-chain-v1:" + matchId);
+  const hashes = [];
+  for (let w = 0; w < decoded.waves.length; w++) {
+    const row = decoded.waves[w];
+    const parts = [
+      w,
+      row.kills,
+      row.spawns,
+      row.dmg_total,
+      row.dmg_max_hit,
+      row.gold_gain,
+      row.hp_lost,
+      row.leaks,
+      row.start_ms,
+      row.end_ms
+    ];
+    for (let s = 0; s < row.casts.length; s++) parts.push(row.casts[s]);
+    prev = sanitySha256Hex(prev + "|" + parts.join(","));
+    hashes.push(prev);
+  }
+  return { hashes, final_hash: prev };
+}
+function evaluateMatchTimingAndContinuity(input) {
+  if (!input || typeof input !== "object" || Array.isArray(input) || typeof input.match_id !== "string" || !input.match_id.length || typeof input.wall_time_ms !== "number" || !Number.isSafeInteger(input.wall_time_ms) || input.wall_time_ms < 0) {
+    throw Error("MATCH_TIMING_INPUT_INVALID");
+  }
+  const pauseMs = input.pause_ms === void 0 ? 0 : input.pause_ms;
+  if (typeof pauseMs !== "number" || !Number.isSafeInteger(pauseMs) || pauseMs < 0) throw Error("MATCH_TIMING_INPUT_INVALID");
+  const clockSkewMs = input.clock_skew_ms === void 0 ? 5e3 : input.clock_skew_ms;
+  if (typeof clockSkewMs !== "number" || !Number.isSafeInteger(clockSkewMs) || clockSkewMs < 0) throw Error("MATCH_TIMING_INPUT_INVALID");
+  const maxTimeScale = input.max_time_scale !== void 0 ? input.max_time_scale : input.allow_speed_3x === true ? 3 : 2;
+  if (typeof maxTimeScale !== "number" || !Number.isFinite(maxTimeScale) || maxTimeScale <= 0 || maxTimeScale > 10) {
+    throw Error("MATCH_TIMING_INPUT_INVALID");
+  }
+  if (input.min_win_duration_ms !== void 0 && (typeof input.min_win_duration_ms !== "number" || !Number.isSafeInteger(input.min_win_duration_ms) || input.min_win_duration_ms < 0)) {
+    throw Error("MATCH_TIMING_INPUT_INVALID");
+  }
+  if (input.max_stage_bounty !== void 0 && (typeof input.max_stage_bounty !== "number" || !Number.isFinite(input.max_stage_bounty) || input.max_stage_bounty < 0)) {
+    throw Error("MATCH_TIMING_INPUT_INVALID");
+  }
+  const maxGoldMultiplier = input.max_gold_multiplier === void 0 ? 1 : input.max_gold_multiplier;
+  if (typeof maxGoldMultiplier !== "number" || !Number.isFinite(maxGoldMultiplier) || maxGoldMultiplier < 0) {
+    throw Error("MATCH_TIMING_INPUT_INVALID");
+  }
+  const decoded = decodeMatchWaveCounters(input.wave_counters);
+  const totals = decoded.totals;
+  const reasons = [];
+  const addReason = (code) => {
+    if (reasons.indexOf(code) < 0) reasons.push(code);
+  };
+  if (input.won === true && typeof input.min_win_duration_ms === "number" && input.min_win_duration_ms > 0) {
+    const minWallRequired = Math.max(0, Math.floor(input.min_win_duration_ms / maxTimeScale) - clockSkewMs);
+    if (totals.total_game_ms < input.min_win_duration_ms || input.wall_time_ms < minWallRequired) {
+      addReason("TIME_TOO_SHORT");
+    }
+  }
+  const activeWallMs = Math.max(0, input.wall_time_ms - pauseMs);
+  if (totals.total_game_ms > (activeWallMs + clockSkewMs) * maxTimeScale) {
+    addReason("TIME_MISMATCH");
+  }
+  if (input.wave_hashes !== void 0 || input.final_hash !== void 0 || input.checkpoint_hash !== void 0 || input.checkpoint_wave_index !== void 0) {
+    const chain = computeWaveHashChain(input.match_id, decoded);
+    if (input.wave_hashes !== void 0) {
+      if (!Array.isArray(input.wave_hashes) || input.wave_hashes.length !== chain.hashes.length || chain.hashes.some((expected, idx) => input.wave_hashes[idx] !== expected)) {
+        addReason("HASH_CHAIN_BROKEN");
+      }
+    }
+    if (input.final_hash !== void 0 && input.final_hash !== chain.final_hash) {
+      addReason("HASH_CHAIN_BROKEN");
+    }
+    if (input.checkpoint_hash !== void 0 || input.checkpoint_wave_index !== void 0) {
+      const idx = input.checkpoint_wave_index;
+      if (typeof idx !== "number" || !Number.isSafeInteger(idx) || idx < 0 || idx >= chain.hashes.length || input.checkpoint_hash !== chain.hashes[idx]) {
+        addReason("HASH_CHAIN_BROKEN");
+      }
+    }
+  }
+  if (typeof input.max_stage_bounty === "number" && totals.gold_gain > Math.floor(input.max_stage_bounty * maxGoldMultiplier)) {
+    addReason("GOLD_SPIKE");
+  }
+  reasons.sort();
+  return {
+    version: 1,
+    verdict: reasons.length ? "flagged" : "accepted",
+    reason_codes: reasons,
+    server_reward_uses_client_gold: false
+  };
+}
+function deriveMatchChoiceOffer(seed, offerSeq, rerollCount, eligiblePool, offerSize = 3) {
+  if (typeof seed !== "string" || !seed.length || typeof offerSeq !== "number" || !Number.isSafeInteger(offerSeq) || offerSeq < 1 || typeof rerollCount !== "number" || !Number.isSafeInteger(rerollCount) || rerollCount < 0 || !Array.isArray(eligiblePool) || typeof offerSize !== "number" || !Number.isSafeInteger(offerSize) || offerSize < 1 || offerSize > 10) {
+    throw Error("MATCH_PROGRESSION_CHOICE_INPUT_INVALID");
+  }
+  const unique = /* @__PURE__ */ Object.create(null);
+  const pool = [];
+  for (let i = 0; i < eligiblePool.length; i++) {
+    const id = eligiblePool[i];
+    if (typeof id !== "string" || !id.length) throw Error("MATCH_PROGRESSION_CHOICE_INPUT_INVALID");
+    if (!unique[id]) {
+      unique[id] = true;
+      pool.push(id);
+    }
+  }
+  pool.sort();
+  const count = Math.min(offerSize, pool.length);
+  if (!count) return [];
+  const baseDigest = sanitySha256Hex("c277-offer-v1:" + seed + ":" + offerSeq + ":" + rerollCount);
+  for (let i = 0; i < count; i++) {
+    const stepHex = sanitySha256Hex(baseDigest + ":" + i);
+    const u32 = parseInt(stepHex.slice(0, 8), 16) >>> 0;
+    const j = i + u32 % (pool.length - i);
+    const tmp = pool[i];
+    pool[i] = pool[j];
+    pool[j] = tmp;
+  }
+  return pool.slice(0, count);
+}
+function evaluateMatchProgressionChoices(input) {
+  if (!input || typeof input !== "object" || Array.isArray(input) || typeof input.seed !== "string" || !input.seed.length || typeof input.wave_count !== "number" || !Number.isSafeInteger(input.wave_count) || input.wave_count < 1 || input.wave_count > 128 || !input.skill_pool || typeof input.skill_pool !== "object" || Array.isArray(input.skill_pool) || !Array.isArray(input.choices)) {
+    throw Error("MATCH_PROGRESSION_CHOICE_INPUT_INVALID");
+  }
+  const offerSize = input.offer_size === void 0 ? 3 : input.offer_size;
+  if (typeof offerSize !== "number" || !Number.isSafeInteger(offerSize) || offerSize < 1 || offerSize > 10) {
+    throw Error("MATCH_PROGRESSION_CHOICE_INPUT_INVALID");
+  }
+  const maxAdRerolls = input.max_ad_rerolls === void 0 ? 0 : input.max_ad_rerolls;
+  if (typeof maxAdRerolls !== "number" || !Number.isSafeInteger(maxAdRerolls) || maxAdRerolls < 0) {
+    throw Error("MATCH_PROGRESSION_CHOICE_INPUT_INVALID");
+  }
+  let earnedChoices;
+  if (input.earned_choices_budget !== void 0) {
+    if (typeof input.earned_choices_budget !== "number" || !Number.isSafeInteger(input.earned_choices_budget) || input.earned_choices_budget < 0) {
+      throw Error("MATCH_PROGRESSION_CHOICE_INPUT_INVALID");
+    }
+    earnedChoices = input.earned_choices_budget;
+  } else {
+    if (input.combat_leveling === void 0 || typeof input.total_wave_exp !== "number" || !Number.isSafeInteger(input.total_wave_exp) || input.total_wave_exp < 0) {
+      throw Error("MATCH_PROGRESSION_CHOICE_INPUT_INVALID");
+    }
+    const initial = combatProgressionInitial(input.combat_leveling);
+    earnedChoices = combatProgressionAdvance(input.combat_leveling, initial, { exp: input.total_wave_exp, direct_levels: 0 }).state.earned_choices;
+  }
+  const poolIds = Object.keys(input.skill_pool).sort();
+  const specs = /* @__PURE__ */ Object.create(null);
+  const currentLevels = /* @__PURE__ */ Object.create(null);
+  for (let i = 0; i < poolIds.length; i++) {
+    const id = poolIds[i];
+    const raw = input.skill_pool[id];
+    if (!id.length || !raw || typeof raw !== "object" || Array.isArray(raw) || typeof raw.max_level !== "number" || !Number.isSafeInteger(raw.max_level) || raw.max_level < 1) {
+      throw Error("MATCH_PROGRESSION_CHOICE_INPUT_INVALID");
+    }
+    const initialLevel = raw.initial_level === void 0 ? 0 : raw.initial_level;
+    const minWave = raw.min_wave === void 0 ? 1 : raw.min_wave;
+    if (typeof initialLevel !== "number" || !Number.isSafeInteger(initialLevel) || initialLevel < 0 || initialLevel > raw.max_level || typeof minWave !== "number" || !Number.isSafeInteger(minWave) || minWave < 1) {
+      throw Error("MATCH_PROGRESSION_CHOICE_INPUT_INVALID");
+    }
+    specs[id] = { max_level: raw.max_level, min_wave: minWave };
+    currentLevels[id] = initialLevel;
+  }
+  const reasons = [];
+  const addReason = (code) => {
+    if (reasons.indexOf(code) < 0) reasons.push(code);
+  };
+  if (input.choices.length > earnedChoices) addReason("PROGRESSION_BUDGET_EXCEEDED");
+  let totalRerolls = 0;
+  let prevWaveIndex = 1;
+  for (let idx = 0; idx < input.choices.length; idx++) {
+    const ch = input.choices[idx];
+    if (!ch || typeof ch !== "object" || Array.isArray(ch) || typeof ch.skill_id !== "string" || !ch.skill_id.length) {
+      throw Error("MATCH_PROGRESSION_CHOICE_INPUT_INVALID");
+    }
+    const rerollCount = ch.reroll_count === void 0 ? 0 : ch.reroll_count;
+    if (typeof rerollCount !== "number" || !Number.isSafeInteger(rerollCount) || rerollCount < 0) {
+      throw Error("MATCH_PROGRESSION_CHOICE_INPUT_INVALID");
+    }
+    totalRerolls += rerollCount;
+    const validSeq = typeof ch.offer_seq === "number" && Number.isSafeInteger(ch.offer_seq) && ch.offer_seq === idx + 1;
+    const validWave = typeof ch.wave_index === "number" && Number.isSafeInteger(ch.wave_index) && ch.wave_index >= 1 && ch.wave_index <= input.wave_count && ch.wave_index >= prevWaveIndex;
+    if (!validSeq || !validWave) {
+      addReason("PROGRESSION_WAVE_ORDER_INVALID");
+    }
+    if (typeof ch.wave_index === "number" && Number.isSafeInteger(ch.wave_index) && ch.wave_index >= prevWaveIndex) {
+      prevWaveIndex = ch.wave_index;
+    }
+    const waveForOffer = typeof ch.wave_index === "number" && Number.isSafeInteger(ch.wave_index) ? Math.max(1, Math.min(input.wave_count, ch.wave_index)) : 1;
+    const eligiblePool = [];
+    for (let p = 0; p < poolIds.length; p++) {
+      const id = poolIds[p];
+      if (currentLevels[id] < specs[id].max_level && specs[id].min_wave <= waveForOffer) {
+        eligiblePool.push(id);
+      }
+    }
+    const spec = specs[ch.skill_id];
+    if (!spec || currentLevels[ch.skill_id] >= spec.max_level || waveForOffer < spec.min_wave) {
+      addReason("SKILL_LOCKED");
+    } else if (typeof ch.offer_seq === "number" && Number.isSafeInteger(ch.offer_seq) && ch.offer_seq >= 1) {
+      const offer = deriveMatchChoiceOffer(input.seed, ch.offer_seq, rerollCount, eligiblePool, offerSize);
+      if (offer.indexOf(ch.skill_id) < 0) {
+        addReason("PROGRESSION_OFFER_INVALID");
+      }
+      currentLevels[ch.skill_id] += 1;
+    }
+  }
+  if (totalRerolls > maxAdRerolls) addReason("PROGRESSION_REROLL_EXCEEDED");
+  reasons.sort();
+  const finalLevels = {};
+  for (let i = 0; i < poolIds.length; i++) finalLevels[poolIds[i]] = currentLevels[poolIds[i]];
+  return {
+    version: 1,
+    verdict: reasons.length ? "flagged" : "accepted",
+    reason_codes: reasons,
+    earned_choices: earnedChoices,
+    used_choices: input.choices.length,
+    final_levels: finalLevels
+  };
+}
+const COMBAT_SANITY_HARD_VIOLATIONS = [
+  "WAVE_COUNT_MISMATCH",
+  "KILL_TOTAL_MISMATCH",
+  "KILLS_EXCEED_SPAWN",
+  "DMG_MAX_HIT",
+  "DMG_TOO_LOW",
+  "SKILL_CD_VIOLATION",
+  "SKILL_LOCKED",
+  "TIME_TOO_SHORT",
+  "HASH_CHAIN_BROKEN",
+  "PROGRESSION_BUDGET_EXCEEDED",
+  "PROGRESSION_OFFER_INVALID",
+  "PROGRESSION_WAVE_ORDER_INVALID",
+  "PROGRESSION_REROLL_EXCEEDED",
+  "STATS_MISMATCH"
+];
+const COMBAT_SANITY_SOFT_FLAGS = [
+  "TIME_MISMATCH",
+  "GOLD_SPIKE",
+  "DMG_TOTAL",
+  "RATE_LIMIT"
+];
+function classifyMatchSanityVerdict(reasonCodes, options) {
+  if (!Array.isArray(reasonCodes)) throw Error("MATCH_VERDICT_INPUT_INVALID");
+  const mode = options && options.enforcement_mode !== void 0 ? options.enforcement_mode : "enforce";
+  if (mode !== "shadow" && mode !== "enforce") throw Error("MATCH_VERDICT_INPUT_INVALID");
+  const dailyRejected = options && options.daily_rejected_count !== void 0 ? options.daily_rejected_count : 0;
+  const dailyThreshold = options && options.daily_flag_threshold !== void 0 ? options.daily_flag_threshold : 3;
+  if (typeof dailyRejected !== "number" || !Number.isSafeInteger(dailyRejected) || dailyRejected < 0 || typeof dailyThreshold !== "number" || !Number.isSafeInteger(dailyThreshold) || dailyThreshold < 1) {
+    throw Error("MATCH_VERDICT_INPUT_INVALID");
+  }
+  const unique = /* @__PURE__ */ Object.create(null);
+  const normalized = [];
+  const hard = [];
+  const soft = [];
+  for (let i = 0; i < reasonCodes.length; i++) {
+    const code = reasonCodes[i];
+    if (typeof code !== "string" || !code.length) throw Error("MATCH_VERDICT_INPUT_INVALID");
+    if (unique[code]) continue;
+    unique[code] = true;
+    normalized.push(code);
+    if (COMBAT_SANITY_SOFT_FLAGS.indexOf(code) >= 0) soft.push(code);
+    else hard.push(code);
+  }
+  normalized.sort();
+  hard.sort();
+  soft.sort();
+  const thresholdFlagged = dailyRejected >= dailyThreshold;
+  const observedVerdict = hard.length ? "rejected_candidate" : soft.length || thresholdFlagged ? "flagged" : "accepted";
+  if (mode === "shadow") {
+    return {
+      version: 1,
+      enforcement_mode: mode,
+      decision: "accepted",
+      observed_verdict: observedVerdict,
+      enforcement_decision: "accepted",
+      allow_reward: true,
+      manual_review: observedVerdict !== "accepted",
+      hard_violations: hard,
+      soft_flags: soft,
+      reason_codes: normalized
+    };
+  }
+  const decision = hard.length ? "rejected" : soft.length || thresholdFlagged ? "flagged" : "accepted";
+  return {
+    version: 1,
+    enforcement_mode: mode,
+    decision,
+    observed_verdict: observedVerdict,
+    enforcement_decision: decision,
+    allow_reward: decision !== "rejected",
+    manual_review: decision === "flagged",
+    hard_violations: hard,
+    soft_flags: soft,
+    reason_codes: normalized
+  };
+}
+function sanitizeMatchVerdictClientResponse(decision, acceptedResponse) {
+  if (decision !== "accepted" && decision !== "flagged" && decision !== "rejected") {
+    throw Error("MATCH_VERDICT_INPUT_INVALID");
+  }
+  if (decision === "rejected") {
+    return {
+      success: false,
+      code: "MATCH_SETTLEMENT_REJECTED",
+      message: "Kh\xF4ng th\u1EC3 x\xE1c nh\u1EADn k\u1EBFt qu\u1EA3 tr\u1EADn \u0111\u1EA5u. H\xE3y th\u1EED l\u1EA1i."
+    };
+  }
+  if (!acceptedResponse || typeof acceptedResponse !== "object" || Array.isArray(acceptedResponse)) {
+    throw Error("MATCH_VERDICT_INPUT_INVALID");
+  }
+  const strippedKeys = [
+    "reason_codes",
+    "reason_detail",
+    "thresholds",
+    "observed_verdict",
+    "enforcement_decision",
+    "hard_violations",
+    "soft_flags",
+    "shadow",
+    "manual_review"
+  ];
+  const out = {};
+  const keys = Object.keys(acceptedResponse);
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    if (strippedKeys.indexOf(k) >= 0) continue;
+    out[k] = acceptedResponse[k];
+  }
+  return out;
+}
+function buildMatchVerdictReceipt(input) {
+  if (!input || typeof input !== "object" || Array.isArray(input) || typeof input.match_id !== "string" || !input.match_id.length || typeof input.rule_version !== "string" || !input.rule_version.length || typeof input.report_hash !== "string" || !/^[a-f0-9]{64}$/.test(input.report_hash) || input.decision !== "accepted" && input.decision !== "flagged" && input.decision !== "rejected" || !Array.isArray(input.reason_codes)) {
+    throw Error("MATCH_VERDICT_INPUT_INVALID");
+  }
+  const deltas = input.asset_deltas === void 0 ? [] : input.asset_deltas;
+  if (!Array.isArray(deltas)) throw Error("MATCH_VERDICT_INPUT_INVALID");
+  const settledAt = input.settled_at_ms === void 0 ? 0 : input.settled_at_ms;
+  if (typeof settledAt !== "number" || !Number.isSafeInteger(settledAt) || settledAt < 0) {
+    throw Error("MATCH_VERDICT_INPUT_INVALID");
+  }
+  if (input.decision === "rejected" && deltas.length > 0) {
+    throw Error("REJECTED_REWARD");
+  }
+  const unique = /* @__PURE__ */ Object.create(null);
+  const reasons = [];
+  for (let i = 0; i < input.reason_codes.length; i++) {
+    const code = input.reason_codes[i];
+    if (typeof code !== "string" || !code.length) throw Error("MATCH_VERDICT_INPUT_INVALID");
+    if (!unique[code]) {
+      unique[code] = true;
+      reasons.push(code);
+    }
+  }
+  reasons.sort();
+  return {
+    version: 1,
+    match_id: input.match_id,
+    rule_version: input.rule_version,
+    report_hash: input.report_hash,
+    decision: input.decision,
+    reward_granted: input.decision !== "rejected",
+    reason_codes: reasons,
+    asset_deltas: input.decision === "rejected" ? [] : JSON.parse(JSON.stringify(deltas)),
+    settled_at_ms: settledAt
+  };
+}
+function observeCampaignWaveCounters(snapshot, report, counters) {
+  if (!counters || snapshot.wave_inputs === void 0)
+    return { version: 1, verdict: "not_observed", reason_codes: [] };
+  const inputs = economyHeroObject(snapshot.wave_inputs);
+  const waves = economyHeroObject(inputs.document).waves;
+  const reasons = [];
+  if (counters.waves > waves.length || report.won === true && counters.waves !== waves.length)
+    reasons.push("WAVE_COUNT_MISMATCH");
+  if (counters.kills !== report.killed_enemies) reasons.push("KILL_TOTAL_MISMATCH");
+  return { version: 1, verdict: reasons.length ? "flagged" : "accepted", reason_codes: reasons };
+}
+function campaignWaveSkillIds(snapshot) {
+  if (snapshot.hero_inputs === void 0) return null;
+  const hero = economyHeroObject(snapshot.hero_inputs);
+  const ids = economyHeroIds(economyHeroObject(hero.definition).skill_pool);
+  return ids.length <= 32 ? ids.slice().sort() : null;
+}
+function economyMatchSettlementBegin(ctx, nk, payload) {
+  const scope = economyMatchScope(ctx, nk);
+  if (scope === null) return null;
+  const request = economyMatchRequest(payload), runId = economyMatchUuid(request.run_id);
+  for (const key of ["stage_id", "difficulty_id", "hero_id"])
+    if (typeof request[key] !== "string" || !String(request[key]).length || String(request[key]).length > 128) throw Error("INVALID_MATCH_REQUEST");
+  if (typeof request.won !== "boolean" || typeof request.base_exp !== "number" || !Number.isSafeInteger(request.base_exp) || request.base_exp < 0 || typeof request.killed_enemies !== "number" || !Number.isSafeInteger(request.killed_enemies) || request.killed_enemies < 0 || request.killed_enemies > 1e4)
+    throw Error("INVALID_MATCH_REQUEST");
+  const ratio = request.objective_hp_ratio;
+  if ((request.won || ratio !== void 0) && (typeof ratio !== "number" || !Number.isFinite(ratio) || ratio < 0 || ratio > 1)) throw Error("INVALID_MATCH_REQUEST");
+  const report = {
+    run_id: runId,
+    stage_id: request.stage_id,
+    difficulty_id: request.difficulty_id,
+    hero_id: request.hero_id,
+    won: request.won,
+    base_exp: request.base_exp,
+    killed_enemies: request.killed_enemies,
+    objective_hp_ratio: ratio === void 0 ? null : ratio
+  };
+  if (request.wave_reached !== void 0) {
+    if (typeof request.wave_reached !== "number" || !Number.isSafeInteger(request.wave_reached) || request.wave_reached < 0 || request.wave_reached > 1e3) throw Error("INVALID_MATCH_REQUEST");
+    report.wave_reached = request.wave_reached;
+  }
+  let waveCounters = null;
+  if (request.wave_counters !== void 0) {
+    waveCounters = validateMatchWaveCounters(request.wave_counters);
+    report.wave_counters = request.wave_counters;
+  }
+  if (request.wave_skill_ids !== void 0) {
+    const ids = request.wave_skill_ids;
+    if (!waveCounters || !Array.isArray(ids) || ids.length !== waveCounters.skills || ids.some((id) => typeof id !== "string" || !id.length || id.length > 160))
+      throw Error("MATCH_WAVE_COUNTERS_INVALID");
+    report.wave_skill_ids = ids;
+  }
+  const cat = nk.__c277Catalog;
+  let rows;
+  let usedPackedFastPath = false;
+  if (cat && cat.hasPackCols) {
+    const pKeys = Array.from(_C277_PACK_CACHE_MAP.keys()), rKeys = Array.from(_C277_ROADMAP_SHA_CACHE_MAP.keys());
+    rows = nk.sqlQuery(
+      `SELECT match_id, rule_version, pack_sha256, roadmap_sha256,
+            (CASE WHEN pack_sha256 IN(SELECT jsonb_array_elements_text($4::jsonb))
+                  AND roadmap_sha256 IN(SELECT jsonb_array_elements_text($5::jsonb))
+                 THEN snapshot ELSE log_economy.hydrate_match_snapshot(snapshot) END)::TEXT AS snapshot
+            FROM log_economy.match_session
+            WHERE user_id=ANY(log_economy.resolve_owner_aliases($1::uuid)) AND scope=$2 AND profile_backed AND mode='campaign' AND snapshot->>'run_id'=$3`,
+      [ctx.userId, scope, runId, JSON.stringify(pKeys), JSON.stringify(rKeys)]
+    );
+  } else {
+    rows = nk.sqlQuery(`SELECT match_id,log_economy.hydrate_match_snapshot(snapshot)::TEXT AS snapshot,rule_version FROM log_economy.match_session
+            WHERE user_id=ANY(log_economy.resolve_owner_aliases($1::uuid)) AND scope=$2 AND profile_backed AND mode='campaign' AND snapshot->>'run_id'=$3`, [ctx.userId, scope, runId]);
+  }
+  if (rows.length !== 1) throw Error("MATCH_NOT_FOUND");
+  const matchId = economyMatchUuid(rows[0].match_id), rawSnap = economyMatchObject(parseJsonb(rows[0].snapshot));
+  const packSha = typeof rows[0].pack_sha256 === "string" ? rows[0].pack_sha256 : "";
+  const roadmapSha = typeof rows[0].roadmap_sha256 === "string" ? rows[0].roadmap_sha256 : "";
+  let snapshot = rawSnap;
+  const cachedPackEntry = packSha ? _C277_PACK_CACHE_MAP.get(packSha) : void 0;
+  const cachedRmEntry = roadmapSha ? _C277_ROADMAP_SHA_CACHE_MAP.get(roadmapSha) : void 0;
+  if (packSha && roadmapSha && cachedPackEntry && cachedRmEntry && rawSnap.pack_ref === packSha && !rawSnap.combat_rules) {
+    const cachedPack = cachedPackEntry;
+    const rawWave = economyHeroObject(rawSnap.wave_inputs), rawHero = economyHeroObject(rawSnap.hero_inputs), rawRew = economyHeroObject(rawSnap.reward_rules), rawPol = economyHeroObject(rawSnap.settlement_inputs);
+    snapshot = Object.assign({}, rawSnap, {
+      combat_rules: cachedPack.combat_rules,
+      wave_inputs: Object.assign({}, cachedPack.wave_pack, { run_id: rawWave.run_id, seed: rawWave.seed }),
+      hero_inputs: Object.assign({}, rawHero, cachedPack.hero_static),
+      reward_rules: Object.assign({}, rawRew, cachedPack.reward_static),
+      settlement_inputs: Object.assign({}, rawPol, { version: 2, roadmap: cachedRmEntry })
+    });
+    delete snapshot.pack_ref;
+    delete snapshot.settlement_inputs.roadmap_ref;
+    usedPackedFastPath = true;
+  }
+  if (snapshot.run_id !== runId || snapshot.stage_id !== report.stage_id || snapshot.difficulty_id !== report.difficulty_id)
+    throw Error("MATCH_REPORT_CONFLICT");
+  if (snapshot.hero_inputs !== void 0 && economyHeroObject(snapshot.hero_inputs).hero_id !== report.hero_id)
+    throw Error("MATCH_REPORT_CONFLICT");
+  const result = nk.sqlQuery(
+    "SELECT log_economy.profile_settlement_result($1::uuid,$2::uuid,$3,$4::jsonb) AS result",
+    [matchId, ctx.userId, scope, JSON.stringify(report)]
+  );
+  if (result.length !== 1) throw Error("MATCH_RECEIPT_INVALID");
+  const prior = economyMatchResponse(result[0].result);
+  if (prior === null && waveCounters) {
+    const expected = campaignWaveSkillIds(snapshot);
+    const supplied = report.wave_skill_ids;
+    if (!expected || !supplied || expected.length !== waveCounters.skills || expected.some((id, index) => id !== supplied[index])) throw Error("MATCH_WAVE_COUNTERS_INVALID");
+  }
+  let preparedSnapshot = snapshot;
+  let trusted = false;
+  if (prior === null && snapshot.snapshot_version !== void 0) {
+    if (usedPackedFastPath) {
+      if (snapshot.rule_version !== String(rows[0].rule_version)) throw Error("MATCH_SNAPSHOT_INVALID");
+      const sources = economyHeroObject(snapshot.source_versions);
+      economyHeroKeys(sources, ["player_heroes", "player_inventory"]);
+      const hero = economyHeroObject(snapshot.hero_inputs), eq = economyHeroObject(snapshot.equipment_inputs), law = economyHeroObject(snapshot.law_inputs), wave = economyHeroObject(snapshot.wave_inputs), rew = economyHeroObject(snapshot.reward_rules), pol = economyHeroObject(snapshot.settlement_inputs);
+      if (hero.heroes_version !== sources.player_heroes || eq.inventory_version !== sources.player_inventory || hero.profile_version !== law.profile_version || hero.user_level !== law.user_level || wave.run_id !== snapshot.run_id || wave.stage_id !== snapshot.stage_id || wave.difficulty_id !== snapshot.difficulty_id || wave.content_version !== snapshot.content_version || rew.stage_id !== snapshot.stage_id || rew.difficulty_id !== snapshot.difficulty_id || rew.max_base_exp !== wave.total_exp || snapshot.max_stage_base_exp !== wave.total_exp || snapshot.min_win_duration_ms !== rew.min_win_duration_ms)
+        throw Error("MATCH_SNAPSHOT_INVALID");
+      economyCampaignBoostInputs(pol.boosts);
+      economyCampaignReadLawInputs(law);
+      economyCampaignReadEquipmentInputs(eq);
+      trusted = true;
+    } else {
+      preparedSnapshot = economyCampaignReadSnapshot(snapshot);
+      if (preparedSnapshot.rule_version !== String(rows[0].rule_version)) throw Error("MATCH_SNAPSHOT_INVALID");
+      trusted = true;
+      if (packSha && roadmapSha && preparedSnapshot.snapshot_version === 3) {
+        if (_C277_PACK_CACHE_MAP.size >= 256) _C277_PACK_CACHE_MAP.clear();
+        if (_C277_ROADMAP_SHA_CACHE_MAP.size >= 32) _C277_ROADMAP_SHA_CACHE_MAP.clear();
+        const wp = Object.assign({}, preparedSnapshot.wave_inputs);
+        delete wp.run_id;
+        delete wp.seed;
+        const hi = preparedSnapshot.hero_inputs;
+        const rw = Object.assign({}, preparedSnapshot.reward_rules);
+        delete rw.max_base_exp;
+        delete rw.min_win_duration_ms;
+        _C277_PACK_CACHE_MAP.set(packSha, { wave_pack: wp, combat_rules: preparedSnapshot.combat_rules, hero_static: { definition: hi.definition, skills: hi.skills }, reward_static: rw });
+        _C277_ROADMAP_SHA_CACHE_MAP.set(roadmapSha, preparedSnapshot.settlement_inputs.roadmap);
+      }
+    }
+  }
+  const waveObservation = observeCampaignWaveCounters(preparedSnapshot, report, prior === null ? waveCounters : null);
+  const clientBuild = typeof request.app_version === "string" && request.app_version.length <= 50 ? request.app_version : null;
+  return { scope, matchId, report, snapshot: preparedSnapshot, ruleVersion: String(rows[0].rule_version), prior, waveObservation, clientBuild, trusted };
+}
+function economyMatchSettlementReplay(ctx, nk, matchId, scope, report) {
+  const result = nk.sqlQuery(
+    "SELECT log_economy.profile_settlement_result($1::uuid,$2::uuid,$3,$4::jsonb) AS result",
+    [matchId, ctx.userId, scope, JSON.stringify(report)]
+  );
+  if (result.length !== 1) throw Error("MATCH_RECEIPT_INVALID");
+  return economyMatchResponse(result[0].result);
+}
+function economyMatchSettlementCommit(ctx, nk, request, verdict, profileVersion, profile, response, extraWrites, eventPlans, waveObservation) {
+  var _a;
+  const params = [
+    request.matchId,
+    ctx.userId,
+    request.scope,
+    JSON.stringify(request.report),
+    verdict,
+    profileVersion,
+    JSON.stringify(profile),
+    JSON.stringify(response),
+    JSON.stringify(extraWrites)
+  ];
+  const statement = waveObservation !== void 0 ? "SELECT log_economy.settle_profile_session_shadow($1::uuid,$2::uuid,$3,$4::jsonb,$5,$6,$7::jsonb,$8::jsonb,$9::jsonb,$10::jsonb,$11::jsonb) AS result" : eventPlans === void 0 ? "SELECT log_economy.settle_profile_session($1::uuid,$2::uuid,$3,$4::jsonb,$5,$6,$7::jsonb,$8::jsonb,$9::jsonb) AS result" : "SELECT log_economy.settle_profile_session_events($1::uuid,$2::uuid,$3,$4::jsonb,$5,$6,$7::jsonb,$8::jsonb,$9::jsonb,$10::jsonb) AS result";
+  if (eventPlans !== void 0 || waveObservation !== void 0) params.push(eventPlans === void 0 ? null : JSON.stringify(eventPlans));
+  if (waveObservation !== void 0) params.push(JSON.stringify(__spreadProps(__spreadValues({}, waveObservation), {
+    client_build: request.clientBuild,
+    sample_percent: (_a = ctx.env) == null ? void 0 : _a.LOG_CAMPAIGN_WAVE_SAMPLE_PERCENT
+  })));
+  const rows = nk.sqlQuery(statement, params);
+  if (rows.length !== 1) throw Error("MATCH_RECEIPT_INVALID");
+  const result = economyMatchResponse(rows[0].result);
+  if (result === null) throw Error("MATCH_RECEIPT_INVALID");
+  return result;
+}
+function economyMatchError(error) {
+  const text = String(error);
+  const codes = [
+    "INVALID_MATCH_REQUEST",
+    "MATCH_PROTOCOL_REQUIRED",
+    "MATCH_REPORT_REQUIRED",
+    "MATCH_FEATURE_UNAVAILABLE",
+    "ECONOMY_SCOPE_REQUIRED",
+    "MATCH_WAVE_COUNTERS_INVALID",
+    "POUCH_RECOVERY_REQUIRED",
+    "MATCH_NOT_FOUND",
+    "MATCH_EXPIRED",
+    "MATCH_REPORT_CONFLICT",
+    "MATCH_REQUEST_CONFLICT",
+    "MATCH_ALREADY_ACTIVE",
+    "MATCH_ALREADY_SETTLED",
+    "PROFILE_VERSION_CONFLICT",
+    "ECONOMY_SCOPE_NOT_IMPORTED",
+    "ECONOMY_PROJECTION_DRIFT",
+    "MATCH_START_INCONSISTENT",
+    "MATCH_SETTLEMENT_INCONSISTENT",
+    "MATCH_RECEIPT_INVALID",
+    "MATCH_START_LEGACY_CONFLICT",
+    "MATCH_PROFILE_REQUIRED",
+    "MATCH_PROFILE_SETTLEMENT_REQUIRED",
+    "REJECTED_REWARD",
+    "INVALID_SETTLEMENT_BUNDLE",
+    "INVALID_MATCH_START_BUNDLE",
+    "INVALID_MATCH_START_COST",
+    "MATCH_START_PLAN_INVALID",
+    "MATCH_REWARD_RULES_INVALID",
+    "MATCH_REWARD_RULES_LIMIT",
+    "MATCH_REWARD_QUERY_INVALID",
+    "MATCH_SNAPSHOT_INVALID",
+    "MATCH_SNAPSHOT_VERSION_CONFLICT",
+    "MATCH_HERO_INPUTS_INVALID",
+    "MATCH_HERO_INPUTS_LIMIT",
+    "MATCH_HERO_NOT_OWNED",
+    "MATCH_GROWTH_STATE_CONFLICT",
+    "MATCH_CULTIVATION_STATE_CONFLICT",
+    "MATCH_ROADMAP_INVALID",
+    "MATCH_ROADMAP_QUERY_INVALID",
+    "MATCH_BOOST_STATE_CONFLICT",
+    "MATCH_BOOST_WINDOW_CHANGED",
+    "MATCH_STAMINA_STATE_CONFLICT",
+    "MATCH_SETTLEMENT_INPUTS_INVALID",
+    "MATCH_EQUIPMENT_INPUTS_INVALID",
+    "MATCH_EQUIPMENT_INPUTS_LIMIT",
+    "MATCH_EQUIPMENT_STATE_CONFLICT",
+    "MATCH_COMBAT_RULES_INVALID",
+    "MATCH_LOADOUT_CATALOG_INVALID",
+    "MATCH_LOADOUT_CATALOG_LIMIT",
+    "MATCH_LOADOUT_QUERY_INVALID",
+    "MATCH_LAW_INPUTS_INVALID",
+    "MATCH_LAW_STATE_INVALID",
+    "MATCH_WAVE_INPUTS_INVALID",
+    "MATCH_WAVE_INPUTS_LIMIT",
+    "MATCH_CAMPAIGN_SOURCE_INVALID",
+    "MATCH_CAMPAIGN_SOURCE_LIMIT",
+    "MATCH_CAMPAIGN_CONTENT_CHANGED",
+    "INVALID_MATCH_PROGRESSION",
+    "MATCH_PROGRESSION_CONFLICT",
+    "MATCH_PROGRESSION_REF_CONFLICT",
+    "MATCH_PROGRESSION_LIMIT",
+    "MATCH_PROGRESSION_INCONSISTENT",
+    "COMBAT_PROGRESSION_INVALID",
+    "INVALID_MATCH_CHECKPOINT",
+    "MATCH_CHECKPOINT_CONFLICT",
+    "MATCH_CHECKPOINT_REVISION_CONFLICT",
+    "MATCH_CHECKPOINT_INCONSISTENT",
+    "MATCH_CHECKPOINT_REQUIRES_VALIDATED_PROJECTION",
+    "MATCH_CHECKPOINT_POLICY_REQUIRED",
+    "MATCH_CHECKPOINT_POUCH_CHANGED"
+  ];
+  const code = text.indexOf("OPERATION_CONFLICT") >= 0 ? "MATCH_REQUEST_CONFLICT" : codes.find((value) => text.indexOf(value) >= 0) || "MATCH_UNAVAILABLE";
+  return JSON.stringify({ success: false, code, message: "Kh\xF4ng th\u1EC3 x\xE1c nh\u1EADn phi\xEAn tr\u1EADn. H\xE3y th\u1EED l\u1EA1i." });
+}
+function economyRejectionLimits(ctx) {
+  var _a, _b, _c, _d;
+  const limit = (_b = (_a = ctx.env) == null ? void 0 : _a.LOG_REJECTION_LIMIT_PER_WINDOW) != null ? _b : "20";
+  const seconds = (_d = (_c = ctx.env) == null ? void 0 : _c.LOG_REJECTION_WINDOW_SECONDS) != null ? _d : "60";
+  if (!/^[0-9]{1,5}$/.test(limit) || !/^[0-9]{1,5}$/.test(seconds)) throw Error("ECONOMY_UNAVAILABLE");
+  const max = Number(limit), window = Number(seconds);
+  if (max < 1 || max > 1e3 || window < 1 || window > 86400) throw Error("ECONOMY_UNAVAILABLE");
+  return [max, window];
+}
+function economyProfileError(error) {
+  const text = String(error).replace("FEATURE_PROFILE_CONFLICT", "PROFILE_VERSION_CONFLICT");
+  const code = [
+    "OPERATION_CONFLICT",
+    "OPERATION_RECEIPT_EXPIRED",
+    "PROFILE_VERSION_CONFLICT",
+    "ECONOMY_SCOPE_NOT_IMPORTED",
+    "ECONOMY_PROJECTION_DRIFT",
+    "ECONOMY_SCOPE_REQUIRED",
+    "INVALID_PROFILE_COMMAND",
+    "RUN_MISMATCH",
+    "MAIL_EXPIRED",
+    "CHECKIN_WINDOW_CHANGED",
+    "CHECKIN_STATE_CONFLICT",
+    "INVALID_CHECKIN_BUNDLE",
+    "EVENT_WINDOW_CHANGED",
+    "EVENT_STATE_CONFLICT",
+    "INVALID_EVENT_BUNDLE",
+    "EVENT_PROGRESS_INVALID",
+    "EVENT_PROGRESS_CONFLICT",
+    "EVENT_PROGRESS_LIMIT",
+    "ELEMENT_STATE_CONFLICT",
+    "ELEMENT_RECEIPT_INVALID",
+    "ELEMENT_CONFIG_INVALID",
+    "RENAME_IDENTITY_CONFLICT",
+    "RENAME_INVENTORY_INVALID",
+    "REJECTION_RATE_LIMIT",
+    "INVALID_SWEEP_TRANSITION"
+  ].find((value) => text.includes(value)) || "ECONOMY_UNAVAILABLE";
+  return JSON.stringify({ success: false, code, message: "Kh\xF4ng th\u1EC3 x\xE1c nh\u1EADn thao t\xE1c. H\xE3y th\u1EED l\u1EA1i." });
+}
+function economyScopeAdmission(ctx, nk) {
+  var _a, _b, _c;
+  if (((_a = ctx.env) == null ? void 0 : _a.LOG_SCOPE_ADMISSION_ENABLED) !== "true" || ((_b = ctx.env) == null ? void 0 : _b.LOG_ECONOMY_ENABLED) !== "true" || !ctx.userId) return null;
+  const character = characterContext(nk);
+  if (ctx.env.MULTI_SERVER_ENABLED === "true" && !character || character && character.accountId !== ctx.userId) throw Error("ECONOMY_SCOPE_REQUIRED");
+  const scope = character ? character.serverId + ":g" + character.generation : "legacy";
+  const key = scope === "legacy" ? "main" : scope + ":main";
+  const rows = nk.sqlQuery("SELECT log_economy.scope_admission_state($1::uuid,$2,$3) AS state", [ctx.userId, scope, key]);
+  const state = String(((_c = rows[0]) == null ? void 0 : _c.state) || "blocked");
+  if (state === "ledger") return { context: ctx, state, scope, key };
+  if (state !== "legacy" && state !== "onboard") throw Error("ECONOMY_SCOPE_NOT_IMPORTED");
+  const env = Object.assign({}, ctx.env);
+  for (const flag of [
+    "LOG_ECONOMY_ENABLED",
+    "LOG_EVENT_PROGRESS_ENABLED",
+    "LOG_MATCH_SESSIONS_ENABLED",
+    "LOG_COMBAT_POUCH_LEDGER_ENABLED",
+    "LOG_CAMPAIGN_WAVE_SHADOW_ENABLED",
+    "LOG_CAMPAIGN_DURABLE_ENABLED",
+    "LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED"
+  ]) env[flag] = "false";
+  return { context: Object.assign({}, ctx, { env }), state, scope, key };
+}
+function economyStorageRuntime(base, ctx, sourceRpc) {
+  var _a;
+  if (((_a = ctx.env) == null ? void 0 : _a.LOG_ECONOMY_ENABLED) !== "true" || !ctx.userId) return base;
+  const runtime = Object.create(base);
+  const financial = { player_profiles: "main", player_inventory: "items", player_heroes: "states", player_trial_tower: "main" };
+  runtime.storageWrite = (writes) => {
+    var _a2, _b, _c;
+    if (!writes.some((w) => Object.prototype.hasOwnProperty.call(financial, w.collection))) return base.storageWrite(writes);
+    if (writes.length > 64 || writes.some((w) => (w.userId || ctx.userId) !== ctx.userId || typeof w.version !== "string" || financial[w.collection] && w.key !== financial[w.collection])) throw Error("INVALID_PROFILE_BUNDLE");
+    const context = characterContext(base);
+    if (ctx.env.MULTI_SERVER_ENABLED === "true" && !context || context && context.accountId !== ctx.userId) throw Error("ECONOMY_SCOPE_REQUIRED");
+    const scope = context ? context.serverId + ":g" + context.generation : "legacy";
+    const targets = writes.map((w) => ({ collection: w.collection, key: w.key, expected_version: w.version, value: w.value })).sort((a, b) => (a.collection + "/" + a.key).localeCompare(b.collection + "/" + b.key));
+    const digestRows = base.sqlQuery("SELECT encode(sha256(convert_to($1::jsonb::text,'UTF8')),'hex') AS hash", [JSON.stringify(targets)]);
+    const digest = String(((_a2 = digestRows[0]) == null ? void 0 : _a2.hash) || "");
+    if (!/^[a-f0-9]{64}$/.test(digest)) throw Error("ECONOMY_UNAVAILABLE");
+    const requestId = "st_" + digest;
+    const run = targets.find((w) => w.collection === "player_stage_runs");
+    const command = { transition_hash: digest, source_rpc: sourceRpc, run_id: run ? run.value.run_id : null };
+    const prior = base.sqlQuery(
+      "SELECT log_economy.profile_command_result($1::uuid,$2,$3,$4,$5::jsonb) AS result",
+      [ctx.userId, scope, "storage_transition", requestId, JSON.stringify(command)]
+    );
+    const replay = prior.length ? parseJsonb(prior[0].result) : null;
+    if (replay) {
+      if (!Array.isArray(replay.acks)) throw Error("ECONOMY_UNAVAILABLE");
+      return replay.acks;
+    }
+    let profile = targets.find((w) => w.collection === "player_profiles");
+    if (!profile) {
+      const row = base.storageRead([{ collection: "player_profiles", key: "main", userId: ctx.userId }])[0];
+      if (!row) throw Error("PROFILE_INCOMPLETE");
+      profile = { collection: "player_profiles", key: "main", expected_version: row.version, value: row.value };
+    }
+    const ackRows = base.sqlQuery(
+      "SELECT jsonb_agg(jsonb_build_object('collection',w->>'collection','key',w->>'key','userId',$2::text,'version',md5((w->'value')::text)) ORDER BY n) AS acks FROM jsonb_array_elements($1::jsonb) WITH ORDINALITY e(w,n)",
+      [JSON.stringify(writes), ctx.userId]
+    );
+    const acks = parseJsonb((_b = ackRows[0]) == null ? void 0 : _b.acks);
+    const response = { success: true, acks };
+    const result = base.sqlQuery(
+      "SELECT log_economy.commit_profile_operation($1::uuid,$2,$3,$4,$5::jsonb,$6,$7::jsonb,$8::jsonb,$9::jsonb) AS result",
+      [
+        ctx.userId,
+        scope,
+        "storage_transition",
+        requestId,
+        JSON.stringify(command),
+        profile.expected_version,
+        JSON.stringify(profile.value),
+        JSON.stringify(response),
+        JSON.stringify(targets.filter((w) => w !== profile))
+      ]
+    );
+    const committed = parseJsonb((_c = result[0]) == null ? void 0 : _c.result);
+    if (!committed || !Array.isArray(committed.acks)) throw Error("ECONOMY_UNAVAILABLE");
+    return committed.acks;
+  };
+  runtime.storageDelete = (deletes) => {
+    if (deletes.some((w) => Object.prototype.hasOwnProperty.call(financial, w.collection))) throw Error("ECONOMY_FINANCIAL_DELETE_FORBIDDEN");
+    return base.storageDelete(deletes);
+  };
+  return runtime;
+}
+function economyAdmittedRpc(id, handler) {
+  return (ctx, logger, nk, payload) => {
+    let admission;
+    try {
+      admission = economyScopeAdmission(ctx, nk);
+    } catch (error) {
+      return economyProfileError(error);
+    }
+    if ((admission == null ? void 0 : admission.state) === "onboard" && id !== "load_player_profile") return economyProfileError(Error("ECONOMY_SCOPE_NOT_IMPORTED"));
+    const effective = admission ? admission.context : ctx;
+    const reply = handler(effective, logger, economyStorageRuntime(nk, effective, id), payload);
+    if ((admission == null ? void 0 : admission.state) === "onboard") {
+      let result;
+      try {
+        result = JSON.parse(reply);
+      } catch (_e) {
+        return reply;
+      }
+      if (result.success === false || result.ok === false || result.status === "error") return reply;
+      try {
+        nk.sqlQuery("SELECT log_economy.onboard_profile_resources($1::uuid,$2,$3) AS result", [ctx.userId, admission.scope, admission.key]);
+      } catch (error) {
+        return economyProfileError(error);
+      }
+    }
+    return reply;
+  };
+}
+function economyProfileBegin(ctx, nk, source, payload, command) {
+  if (!ctx.env || ctx.env.LOG_ECONOMY_ENABLED !== "true") return null;
+  let request;
+  try {
+    request = JSON.parse(payload || "{}");
+  } catch (_error) {
+    throw Error("INVALID_PROFILE_COMMAND");
+  }
+  if (!ctx.userId || !request || typeof request.request_id !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(request.request_id)) throw Error("INVALID_PROFILE_COMMAND");
+  const context = characterContext(nk);
+  if (ctx.env.MULTI_SERVER_ENABLED === "true" && !context || context && context.accountId !== ctx.userId)
+    throw Error("ECONOMY_SCOPE_REQUIRED");
+  const scope = context ? context.serverId + ":g" + context.generation : "legacy";
+  const rows = nk.sqlQuery(
+    "SELECT log_economy.profile_command_result($1::uuid,$2,$3,$4,$5::jsonb) AS result",
+    [ctx.userId, scope, source, request.request_id, JSON.stringify(command)]
+  );
+  if (!rows.length) throw Error("ECONOMY_UNAVAILABLE");
+  const prior = parseJsonb(rows[0].result);
+  if (prior !== null && (!prior || typeof prior !== "object" || Array.isArray(prior) || typeof prior.success !== "boolean"))
+    throw Error("ECONOMY_UNAVAILABLE");
+  return { scope, requestId: request.request_id, source, command, prior: prior === null ? null : JSON.stringify(prior) };
+}
+function economyProfileCommit(ctx, nk, request, version, profile, response, extraWrites = []) {
+  let plannedProfile = profile, plannedExtras = extraWrites, reports = [];
+  if (typeof featurePrepareWriteBatch !== "function" || typeof mailCombatPrepareWriteBatch !== "function" || typeof mailPush !== "function") throw Error("ECONOMY_UNAVAILABLE");
+  try {
+    const primary = { collection: "player_profiles", key: "main", userId: ctx.userId, value: profile, version };
+    const keys = { player_heroes: "states", player_inventory: "items", player_stage_runs: "active" };
+    const writes = extraWrites.map((value) => {
+      const write = value;
+      return {
+        collection: write.collection,
+        key: write.key || keys[String(write.collection)],
+        userId: ctx.userId,
+        value: write.value,
+        version: write.expected_version
+      };
+    });
+    const arcPlan = mailCombatPrepareWriteBatch(nk, ctx.userId, [primary].concat(writes));
+    const plan = featurePrepareWriteBatch(nk, ctx.userId, arcPlan.writes);
+    plannedProfile = primary.value;
+    reports = arcPlan.reports.concat(plan.reports);
+    plannedExtras = plan.writes.filter((write) => write !== primary).map((write) => ({
+      collection: write.collection,
+      key: write.key,
+      expected_version: write.version,
+      value: write.value
+    }));
+  } catch (error) {
+    if (String(error).indexOf("FEATURE_PROFILE_CONFLICT") >= 0) {
+      const replay = economyProfileBegin(ctx, nk, request.source, JSON.stringify({ request_id: request.requestId }), request.command);
+      if (replay && replay.scope === request.scope && replay.prior !== null) return replay.prior;
+    }
+    throw error;
+  }
+  let rows;
+  if (request.eventProgress !== void 0) {
+    if (!ctx.env || ctx.env.LOG_EVENT_PROGRESS_ENABLED !== "true" || typeof eventPrepareProgressPlans !== "function")
+      throw Error("EVENT_PROGRESS_INVALID");
+    const plans = eventPrepareProgressPlans(ctx, nk, plannedProfile, request.eventProgress);
+    rows = nk.sqlQuery(
+      "SELECT log_economy.commit_profile_event_operation($1::uuid,$2,$3,$4,$5::jsonb,$6,$7::jsonb,$8::jsonb,$9::jsonb,$10::jsonb) AS result",
+      [
+        ctx.userId,
+        request.scope,
+        request.source,
+        request.requestId,
+        JSON.stringify(request.command),
+        version,
+        JSON.stringify(plannedProfile),
+        JSON.stringify(response),
+        JSON.stringify(plannedExtras),
+        JSON.stringify(plans)
+      ]
+    );
+  } else if (request.source === "checkin_claim") {
+    const markers = plannedExtras.filter((value) => value.collection === "player_daily_checkin");
+    if (markers.length !== 1 || !request.checkinWindow) throw Error("INVALID_CHECKIN_BUNDLE");
+    rows = nk.sqlQuery(
+      "SELECT log_economy.commit_checkin_operation($1::uuid,$2,$3,$4::jsonb,$5,$6::jsonb,$7::jsonb,$8::jsonb,$9::jsonb,$10::jsonb) AS result",
+      [
+        ctx.userId,
+        request.scope,
+        request.requestId,
+        JSON.stringify(request.command),
+        version,
+        JSON.stringify(plannedProfile),
+        JSON.stringify(response),
+        JSON.stringify(plannedExtras.filter((value) => value.collection !== "player_daily_checkin")),
+        JSON.stringify(markers[0]),
+        JSON.stringify(request.checkinWindow)
+      ]
+    );
+  } else if (request.source === "event_claim") {
+    const markers = plannedExtras.filter((value) => value.collection === "player_event_progress");
+    if (markers.length !== 1 || !request.eventWindow) throw Error("INVALID_EVENT_BUNDLE");
+    rows = nk.sqlQuery(
+      "SELECT log_economy.commit_event_operation($1::uuid,$2,$3,$4::jsonb,$5,$6::jsonb,$7::jsonb,$8::jsonb,$9::jsonb,$10::jsonb) AS result",
+      [
+        ctx.userId,
+        request.scope,
+        request.requestId,
+        JSON.stringify(request.command),
+        version,
+        JSON.stringify(plannedProfile),
+        JSON.stringify(response),
+        JSON.stringify(plannedExtras.filter((value) => value.collection !== "player_event_progress")),
+        JSON.stringify(markers[0]),
+        JSON.stringify(request.eventWindow)
+      ]
+    );
+  } else rows = nk.sqlQuery(
+    "SELECT log_economy.commit_profile_operation($1::uuid,$2,$3,$4,$5::jsonb,$6,$7::jsonb,$8::jsonb,$9::jsonb) AS result",
+    [
+      ctx.userId,
+      request.scope,
+      request.source,
+      request.requestId,
+      JSON.stringify(request.command),
+      version,
+      JSON.stringify(plannedProfile),
+      JSON.stringify(response),
+      JSON.stringify(plannedExtras)
+    ]
+  );
+  if (!rows.length) throw Error("ECONOMY_UNAVAILABLE");
+  const result = parseJsonb(rows[0].result);
+  if (!result || typeof result !== "object" || Array.isArray(result) || typeof result.success !== "boolean")
+    throw Error("ECONOMY_UNAVAILABLE");
+  for (const report of reports) if (!report.idempotent) mailPush(nk, ctx.userId, report.id);
+  return JSON.stringify(result);
+}
 const purchaseStamina = (ctx, _logger, nk, _payload) => {
+  let operation;
+  try {
+    operation = economyProfileBegin(ctx, nk, "purchase_stamina", _payload, {});
+    if (operation && operation.prior !== null) return operation.prior;
+  } catch (error) {
+    return economyProfileError(error);
+  }
   const config = staminaConfig(nk);
   const staminaAmount = config.stamina_purchase_amount, prices = config.stamina_purchase_prices;
   const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
@@ -7186,6 +12502,23 @@ const purchaseStamina = (ctx, _logger, nk, _payload) => {
   profile.stamina = currentStamina + staminaAdded;
   profile.stamina_purchase_day = today;
   profile.stamina_purchases_today = purchasesToday + 1;
+  const response = {
+    success: true,
+    stamina_added: staminaAdded,
+    stamina: profile.stamina,
+    gems: debit.remaining,
+    gem_cost: gemCost,
+    purchases_today: purchasesToday + 1,
+    purchases_remaining: prices.length - purchasesToday - 1,
+    purchase_day: today
+  };
+  if (operation) {
+    try {
+      return economyProfileCommit(ctx, nk, operation, profileObject.version, profile, response);
+    } catch (error) {
+      return economyProfileError(error);
+    }
+  }
   nk.storageWrite([{
     collection: "player_profiles",
     key: "main",
@@ -7195,16 +12528,7 @@ const purchaseStamina = (ctx, _logger, nk, _payload) => {
     permissionWrite: 0,
     version: profileObject.version
   }]);
-  return JSON.stringify({
-    success: true,
-    stamina_added: staminaAdded,
-    stamina: profile.stamina,
-    gems: debit.remaining,
-    gem_cost: gemCost,
-    purchases_today: purchasesToday + 1,
-    purchases_remaining: prices.length - purchasesToday - 1,
-    purchase_day: today
-  });
+  return JSON.stringify(response);
 };
 const purchaseHero = (ctx, logger, nk, payload) => {
   const req = JSON.parse(payload || "{}");
@@ -7212,6 +12536,13 @@ const purchaseHero = (ctx, logger, nk, payload) => {
   const currencyId = String(req.currency_id || "");
   if (!heroId || currencyId !== "gold" && currencyId !== "gems") {
     return JSON.stringify({ success: false, message: "Invalid purchase request" });
+  }
+  let operation;
+  try {
+    operation = economyProfileBegin(ctx, nk, "purchase_hero", payload, { hero_id: heroId, currency_id: currencyId });
+    if (operation && operation.prior !== null) return operation.prior;
+  } catch (error) {
+    return economyProfileError(error);
   }
   const rows = nk.sqlQuery(
     "SELECT id, display_name, price, require FROM game_heroes WHERE id = $1",
@@ -7271,6 +12602,29 @@ const purchaseHero = (ctx, logger, nk, payload) => {
     if (!debit.success) return JSON.stringify(debit);
   }
   state.owned = true;
+  const response = {
+    success: true,
+    message: `Unlocked ${String(hero.display_name || heroId)}`,
+    hero_id: heroId,
+    currency_id: currencyId,
+    cost: isFree ? 0 : cost,
+    remaining: debit.remaining
+  };
+  if (operation) {
+    try {
+      return economyProfileCommit(
+        ctx,
+        nk,
+        operation,
+        profileObject.version,
+        profile,
+        response,
+        [{ collection: "player_heroes", expected_version: heroesObject.version, value: { heroes } }]
+      );
+    } catch (error) {
+      return economyProfileError(error);
+    }
+  }
   nk.storageWrite([
     {
       collection: "player_profiles",
@@ -7292,95 +12646,97 @@ const purchaseHero = (ctx, logger, nk, payload) => {
     }
   ]);
   logger.info("Hero purchased user=%s hero=%s currency=%s cost=%d", ctx.userId, heroId, currencyId, isFree ? 0 : cost);
-  return JSON.stringify({
-    success: true,
-    message: `Unlocked ${String(hero.display_name || heroId)}`,
-    hero_id: heroId,
-    currency_id: currencyId,
-    cost: isFree ? 0 : cost,
-    remaining: debit.remaining
-  });
+  return JSON.stringify(response);
 };
-const startStage = (ctx, _logger, nk, payload) => {
+function stageStartReply(value, writes = [], observations = []) {
+  return { response: JSON.stringify(value), writes, observations };
+}
+function prepareStageStart(ctx, nk, payload) {
   let req = {};
   try {
     req = JSON.parse(payload || "{}");
   } catch (_) {
-    return JSON.stringify({ success: false, message: "Invalid JSON" });
+    return stageStartReply({ success: false, message: "Invalid JSON" });
   }
   const stageId = String(req.stage_id || "");
   const levelId = String(req.level_id || "");
-  if (!stageId || !levelId) return JSON.stringify({ success: false, message: "Invalid stage" });
+  if (!stageId || !levelId) return stageStartReply({ success: false, message: "Invalid stage" });
   const stored = nk.storageRead([{ collection: "player_profiles", key: "main", userId: ctx.userId }]);
-  if (stored.length === 0) return JSON.stringify({ success: false, message: "Player profile is incomplete" });
+  if (stored.length === 0) return stageStartReply({ success: false, message: "Player profile is incomplete" });
   const profile = parseJsonObject(stored[0].value);
   const stageRequirement = nk.sqlQuery("SELECT stage_rules FROM game_stages WHERE id=$1", [stageId]);
   if (stageRequirement.length) {
     const rules = parseJsonObject(stageRequirement[0].stage_rules);
     if (rules.required_user_level !== void 0) {
       const required = Number(rules.required_user_level);
-      if (!Number.isSafeInteger(required) || required < 1 || required > progressionMaxUserLevel(nk)) return JSON.stringify({ success: false, code: "STAGE_CONFIG_INVALID", message: "Invalid stage level requirement" });
+      if (!Number.isSafeInteger(required) || required < 1 || required > progressionMaxUserLevel(nk)) return stageStartReply({ success: false, code: "STAGE_CONFIG_INVALID", message: "Invalid stage level requirement" });
       const current = Math.max(1, Number(profile.level || 1));
-      if (current < required) return JSON.stringify({ success: false, code: "STAGE_LEVEL_REQUIRED", required_level: required, current_level: current, message: "Requires player level " + required });
+      if (current < required) return stageStartReply({ success: false, code: "STAGE_LEVEL_REQUIRED", required_level: required, current_level: current, message: "Requires player level " + required });
     }
   }
   const sweepBlock = sweepCombatError(profile);
-  if (sweepBlock) return JSON.stringify(sweepBlock);
-  if (req.combat_items_protocol !== 1) return JSON.stringify({ success: false, code: "CLIENT_UPDATE_REQUIRED", message: "Update client for combat item reconciliation" });
-  if ((profile.breakthrough || {}).in_tribulation === true) return JSON.stringify({ success: false, code: "COMBAT_ACTIVE", message: "Tribulation is active" });
+  if (sweepBlock) return stageStartReply(sweepBlock);
+  if (req.combat_items_protocol !== 1) return stageStartReply({ success: false, code: "CLIENT_UPDATE_REQUIRED", message: "Update client for combat item reconciliation" });
+  if ((profile.breakthrough || {}).in_tribulation === true) return stageStartReply({ success: false, code: "COMBAT_ACTIVE", message: "Tribulation is active" });
   const existingRuns = nk.storageRead([{ collection: "player_stage_runs", key: "active", userId: ctx.userId }]);
   if (existingRuns.length && existingRuns[0].value.status === "active" && Number(existingRuns[0].value.expires_at_ms) > Date.now()) {
     const run = existingRuns[0].value;
-    if (typeof req.request_id === "string" && req.request_id === run.start_request_id && run.stage_id === stageId && run.difficulty_id === levelId) return JSON.stringify({ success: true, run_id: run.run_id, encounter_plan: run.encounter_plan || null, talisman: run.talisman, than_luan_snapshot: run.than_luan_snapshot, stamina_cost: 0, stamina_remaining: profile.stamina });
-    return JSON.stringify({ success: false, code: "COMBAT_ACTIVE", message: "Combat is active" });
+    if (run.match_session_id) return stageStartReply({ success: false, code: "COMBAT_ACTIVE" });
+    if (typeof req.request_id === "string" && req.request_id === run.start_request_id && run.stage_id === stageId && run.difficulty_id === levelId) return stageStartReply({ success: true, run_id: run.run_id, encounter_plan: run.encounter_plan || null, talisman: run.talisman, than_luan_snapshot: run.than_luan_snapshot, stamina_cost: 0, stamina_remaining: profile.stamina });
+    return stageStartReply({ success: false, code: "COMBAT_ACTIVE", message: "Combat is active" });
   }
   const pendingPouches = nk.storageRead([{ collection: "player_combat_items", key: "active", userId: ctx.userId }]);
-  if (pendingPouches.length && !pendingPouches[0].value.closed) return JSON.stringify({ success: false, code: "POUCH_RECOVERY_REQUIRED", message: "Reconcile the previous item pouch first" });
-  if (stageRequirement.length && Number(parseJsonObject(stageRequirement[0].stage_rules).stage_designer_version) === 1 && req.stage_plan_version !== 1) return JSON.stringify({ success: false, code: "CLIENT_UPDATE_REQUIRED", message: "Update client for Stage Designer" });
-  if (stageRequirement.length && Number(parseJsonObject(stageRequirement[0].stage_rules).stage_designer_version) === 1 && req.enemy_catalog_version !== enemyCatalogVersion(nk)) return JSON.stringify({ success: false, code: 409, reason: "CONFIG_UPDATED", message: "Content changed; reload before entering stage" });
+  if (pendingPouches.length && !pendingPouches[0].value.closed) return stageStartReply({ success: false, code: "POUCH_RECOVERY_REQUIRED", message: "Reconcile the previous item pouch first" });
+  if (stageRequirement.length && Number(parseJsonObject(stageRequirement[0].stage_rules).stage_designer_version) === 1 && req.stage_plan_version !== 1) return stageStartReply({ success: false, code: "CLIENT_UPDATE_REQUIRED", message: "Update client for Stage Designer" });
+  if (stageRequirement.length && Number(parseJsonObject(stageRequirement[0].stage_rules).stage_designer_version) === 1 && req.enemy_catalog_version !== enemyCatalogVersion(nk)) return stageStartReply({ success: false, code: 409, reason: "CONFIG_UPDATED", message: "Content changed; reload before entering stage" });
   if (stageId === "stage_0_admin_test" || stageId === "stage_0_admin_performance") {
-    if (levelId !== "normal") return JSON.stringify({ success: false, code: "INVALID_STAGE_LEVEL" });
+    if (levelId !== "normal") return stageStartReply({ success: false, code: "INVALID_STAGE_LEVEL" });
     const allowed = nk.sqlQuery("SELECT 1 FROM users WHERE id=$1::UUID AND LOWER(email) IN (LOWER($2),LOWER($3)) AND COALESCE(EXTRACT(EPOCH FROM disable_time),0)=0 LIMIT 1", [ctx.userId, "lkvu92@gmail.com", "lkvu921@gmail.com"]);
-    if (!allowed.length) return JSON.stringify({ success: false, code: "FORBIDDEN" });
+    if (!allowed.length) return stageStartReply({ success: false, code: "FORBIDDEN" });
     const state = talismanCreateStageRun(nk, ctx.userId, stageId, levelId);
     state.run.combat_items_protocol = 1;
     profile.activity = { type: "combat", activity_id: state.run.run_id };
-    nk.storageWrite([{ collection: "player_profiles", key: "main", userId: ctx.userId, value: profile, version: stored[0].version, permissionRead: 1, permissionWrite: 0 }, { collection: "player_stage_runs", key: "active", userId: ctx.userId, value: state.run, version: state.version, permissionRead: 1, permissionWrite: 0 }]);
-    return JSON.stringify({ success: true, run_id: state.run.run_id, than_luan_snapshot: state.run.than_luan_snapshot, stamina_cost: 0, stamina_remaining: profile.stamina });
+    return stageStartReply(
+      { success: true, run_id: state.run.run_id, than_luan_snapshot: state.run.than_luan_snapshot, stamina_cost: 0, stamina_remaining: profile.stamina },
+      [
+        { collection: "player_profiles", key: "main", userId: ctx.userId, value: profile, version: stored[0].version, permissionRead: 1, permissionWrite: 0 },
+        { collection: "player_stage_runs", key: "active", userId: ctx.userId, value: state.run, version: state.version, permissionRead: 1, permissionWrite: 0 }
+      ]
+    );
   }
   try {
     sweepConfig(nk);
   } catch (_error) {
-    return JSON.stringify({ success: false, code: "SWEEP_CONFIG_INVALID", message: "Stage grading configuration is unavailable" });
+    return stageStartReply({ success: false, code: "SWEEP_CONFIG_INVALID", message: "Stage grading configuration is unavailable" });
   }
   progressionReconcileCampaignUnlocks(nk, profile);
   progressionReconcileArcModes(nk, profile);
   if (typeof sweepReconcileStageGrades === "function") sweepReconcileStageGrades(profile);
   const unlock = (Array.isArray(profile.unlocked_stages) ? profile.unlocked_stages : []).find((entry) => entry && String(entry.stage_id || entry) === stageId);
   const unlockedLevels = unlock && typeof unlock === "object" && Array.isArray(unlock.unlocked_levels) ? unlock.unlocked_levels : unlock ? ["normal"] : [];
-  if (!progressionArcModeAllowed(nk, profile, stageId, levelId)) return JSON.stringify({ success: false, code: "ARC_MODE_LOCKED", message: "Clear the previous difficulty across this arc first" });
-  if (unlockedLevels.indexOf(levelId) === -1) return JSON.stringify({ success: false, message: "Stage level is locked" });
+  if (!progressionArcModeAllowed(nk, profile, stageId, levelId)) return stageStartReply({ success: false, code: "ARC_MODE_LOCKED", message: "Clear the previous difficulty across this arc first" });
+  if (unlockedLevels.indexOf(levelId) === -1) return stageStartReply({ success: false, message: "Stage level is locked" });
   const rows = nk.sqlQuery("SELECT stamina_cost FROM game_stage_levels WHERE stage_id = $1 AND level_id = $2", [stageId, levelId]);
-  if (rows.length === 0) return JSON.stringify({ success: false, message: "Unknown stage level" });
+  if (rows.length === 0) return stageStartReply({ success: false, message: "Unknown stage level" });
   const cost = Math.max(0, Number(rows[0].stamina_cost || 0));
   const stamina = Math.max(0, Number(profile.stamina || 0));
-  if (stamina < cost) return JSON.stringify({ success: false, message: "Not enough stamina", stamina_cost: cost, stamina });
+  if (stamina < cost) return stageStartReply({ success: false, message: "Not enough stamina", stamina_cost: cost, stamina });
   profile.stamina = stamina - cost;
   const runState = talismanCreateStageRun(nk, ctx.userId, stageId, levelId);
   runState.run.combat_items_protocol = 1;
   try {
     const plan = stageRequirement.length && Number(parseJsonObject(stageRequirement[0].stage_rules).stage_designer_version) === 1 ? campaignRunPlan(nk, stageId, levelId, runState.run.run_id) : null;
     if (plan) {
-      if (plan.content_version !== runState.run.enemy_catalog_version || plan.content_version !== enemyCatalogVersion(nk)) return JSON.stringify({ success: false, code: "CONFIG_CHANGED", message: "Reload configuration" });
+      if (plan.content_version !== runState.run.enemy_catalog_version || plan.content_version !== enemyCatalogVersion(nk)) return stageStartReply({ success: false, code: "CONFIG_CHANGED", message: "Reload configuration" });
       runState.run.encounter_plan = plan;
       runState.run.max_stage_base_exp = plan.total_exp;
     }
     if (typeof req.request_id === "string" && req.request_id.length <= 128) runState.run.start_request_id = req.request_id;
   } catch (_error) {
-    return JSON.stringify({ success: false, code: "STAGE_CONFIG_INVALID", message: "Cannot prepare stage plan" });
+    return stageStartReply({ success: false, code: "STAGE_CONFIG_INVALID", message: "Cannot prepare stage plan" });
   }
   profile.activity = { type: "combat", activity_id: runState.run.run_id };
-  nk.storageWrite([
+  const writes = [
     {
       collection: "player_profiles",
       key: "main",
@@ -7399,24 +12755,337 @@ const startStage = (ctx, _logger, nk, payload) => {
       permissionWrite: 0,
       version: runState.version
     }
+  ];
+  return stageStartReply(
+    {
+      success: true,
+      stamina_cost: cost,
+      stamina_remaining: profile.stamina,
+      run_id: runState.run.run_id,
+      encounter_plan: runState.run.encounter_plan || null,
+      than_luan_snapshot: runState.run.than_luan_snapshot,
+      talisman: runState.run.talisman
+    },
+    writes,
+    cost > 0 ? [{ type: "stamina_spent", amount: cost, context: { stage_id: stageId, difficulty_id: levelId }, ref_id: String(runState.run.run_id) }] : []
+  );
+}
+function economyCampaignJsonIdentity(input) {
+  const normalize = (value) => {
+    if (Array.isArray(value)) return value.map(normalize);
+    if (value !== null && typeof value === "object") {
+      const sorted = /* @__PURE__ */ Object.create(null);
+      for (const key of Object.keys(value).sort()) sorted[key] = normalize(value[key]);
+      return sorted;
+    }
+    return value;
+  };
+  return JSON.stringify(normalize(input));
+}
+function economyCampaignPrepareStart(ctx, nk, payload) {
+  var _a;
+  const request = economyMatchStartBegin(ctx, nk, payload);
+  if (request === null) return null;
+  if (request.prior !== null) return { response: request.prior };
+  if (typeof request.command.hero_id !== "string") throw Error("MATCH_HERO_INPUTS_INVALID");
+  const plan = prepareStageStart(ctx, nk, payload), response = economyMatchObject(JSON.parse(plan.response));
+  if (response.success !== true) {
+    const winner = economyMatchStartBegin(ctx, nk, payload);
+    return { response: (_a = winner == null ? void 0 : winner.prior) != null ? _a : plan.response };
+  }
+  if (!plan.writes.length) throw Error("MATCH_START_LEGACY_CONFLICT");
+  const profile = plan.writes.find((row) => row.collection === "player_profiles" && row.key === "main" && row.userId === ctx.userId);
+  const run = plan.writes.find((row) => row.collection === "player_stage_runs" && row.key === "active" && row.userId === ctx.userId);
+  if (plan.writes.length !== 2 || !profile || !run) throw Error("MATCH_START_PLAN_INVALID");
+  const rows = nk.storageRead([
+    { collection: "player_profiles", key: "main", userId: ctx.userId },
+    { collection: "player_heroes", key: "states", userId: ctx.userId },
+    { collection: "player_inventory", key: "items", userId: ctx.userId }
   ]);
-  if (cost > 0) eventRecord(
+  const source = (collection, key) => {
+    const found = rows.filter((row) => row.collection === collection && row.key === key && row.userId === ctx.userId);
+    if (found.length !== 1) throw Error("MATCH_START_PLAN_INVALID");
+    return found[0];
+  };
+  const original = source("player_profiles", "main");
+  if (original.version !== profile.version) throw Error("PROFILE_VERSION_CONFLICT");
+  const plannedRun = economyMatchObject(run.value), plannedProfile = economyMatchObject(profile.value);
+  const snapshot = economyCampaignSnapshot(
     nk,
     ctx.userId,
-    "stamina_spent",
-    cost,
-    { stage_id: stageId, difficulty_id: levelId },
-    String(runState.run.run_id)
+    String(request.command.hero_id),
+    original,
+    source("player_heroes", "states"),
+    source("player_inventory", "items"),
+    String(request.command.stage_id),
+    String(request.command.difficulty_id),
+    String(plannedRun.run_id),
+    String(request.command.enemy_catalog_version)
   );
-  return JSON.stringify({
-    success: true,
-    stamina_cost: cost,
-    stamina_remaining: profile.stamina,
-    run_id: runState.run.run_id,
-    encounter_plan: runState.run.encounter_plan || null,
-    than_luan_snapshot: runState.run.than_luan_snapshot,
-    talisman: runState.run.talisman
+  const hasCat = !!nk.__c277Catalog;
+  const policy = hasCat ? economyHeroObject(snapshot.settlement_inputs) : economyCampaignReadSettlementInputs(snapshot.settlement_inputs);
+  if (policy.version === 2 && !progressionArcModeAllowed(economyCampaignRoadmapScope(nk, policy.roadmap, hasCat).nk, plannedProfile, String(request.command.stage_id), String(request.command.difficulty_id))) throw Error("MATCH_CAMPAIGN_CONTENT_CHANGED");
+  const wave = hasCat ? economyHeroObject(snapshot.wave_inputs) : economyCampaignReadWaveInputs(snapshot.wave_inputs);
+  let encounter;
+  if (hasCat && plannedRun.encounter_plan && economyHeroObject(plannedRun.encounter_plan).version === 1) {
+    const plannedEnc = economyHeroObject(plannedRun.encounter_plan);
+    if (plannedEnc.stage_id !== wave.stage_id || plannedEnc.difficulty_id !== wave.difficulty_id || plannedEnc.content_version !== wave.content_version || plannedEnc.seed !== wave.seed || plannedEnc.total_exp !== wave.total_exp || plannedEnc.total_count !== wave.total_count)
+      throw Error("MATCH_CAMPAIGN_CONTENT_CHANGED");
+    encounter = plannedEnc;
+  } else {
+    encounter = economyCampaignResolveWave(wave.document, wave.framework, String(wave.difficulty_id), Number(wave.seed), String(wave.content_version));
+    if (encounter.version === 1 ? economyCampaignJsonIdentity(plannedRun.encounter_plan) !== economyCampaignJsonIdentity(encounter) : plannedRun.encounter_plan != null)
+      throw Error("MATCH_CAMPAIGN_CONTENT_CHANGED");
+  }
+  if (response.stamina_cost !== snapshot.stamina_cost || response.stamina_remaining !== plannedProfile.stamina || Number(economyMatchObject(original.value).stamina) - Number(snapshot.stamina_cost) !== plannedProfile.stamina || plannedRun.stage_id !== request.command.stage_id || plannedRun.difficulty_id !== request.command.difficulty_id || plannedRun.enemy_catalog_version !== snapshot.content_version || plannedRun.max_stage_base_exp !== snapshot.max_stage_base_exp || plannedRun.min_win_duration_ms !== snapshot.min_win_duration_ms)
+    throw Error("MATCH_CAMPAIGN_CONTENT_CHANGED");
+  const talisman = economyCampaignTalismanProjection(snapshot.equipment_inputs, hasCat);
+  const law = hasCat ? economyHeroObject(snapshot.law_inputs) : economyCampaignReadLawInputs(snapshot.law_inputs), aura = law.active === null ? {} : law.active;
+  run.value = Object.assign({}, plannedRun, { encounter_plan: encounter, talisman, than_luan_snapshot: aura });
+  const waveSkillIds = campaignWaveSkillIds(snapshot);
+  return {
+    response: JSON.stringify(Object.assign(
+      {},
+      response,
+      { encounter_plan: encounter, talisman, than_luan_snapshot: aura },
+      waveSkillIds === null ? {} : { wave_skill_ids: waveSkillIds }
+    )),
+    prepared: { request, snapshot, profile, run, observations: plan.observations, trusted: hasCat }
+  };
+}
+function economyCampaignCommitStart(ctx, nk, payload, ttlSeconds) {
+  var _a;
+  nk = c277WithStaticCatalog(nk);
+  const plan = economyCampaignPrepareStart(ctx, nk, payload);
+  if (!plan) return null;
+  if (!plan.prepared) return plan.response;
+  const p = plan.prepared;
+  let eventPlans;
+  try {
+    if (((_a = ctx.env) == null ? void 0 : _a.LOG_EVENT_PROGRESS_ENABLED) !== "true") throw Error("EVENT_PROGRESS_INVALID");
+    eventPlans = eventPrepareProgressPlans(ctx, nk, p.profile.value, p.observations);
+  } catch (error) {
+    const winner = economyMatchStartBegin(ctx, nk, payload);
+    if (winner && winner.prior !== null) return winner.prior;
+    throw error;
+  }
+  return economyMatchStartCommit(
+    ctx,
+    nk,
+    p.request,
+    p.snapshot,
+    String(p.snapshot.rule_version),
+    ttlSeconds,
+    p.profile.version,
+    p.profile.value,
+    JSON.parse(plan.response),
+    p.run.version,
+    p.run.value,
+    eventPlans,
+    p.trusted === true
+  );
+}
+function economyCampaignRejectedPlan(ctx, nk, request) {
+  const rows = nk.storageRead([
+    { collection: "player_profiles", key: "main", userId: ctx.userId },
+    { collection: "player_stage_runs", key: "active", userId: ctx.userId },
+    { collection: "player_combat_items", key: "active", userId: ctx.userId }
+  ]);
+  const profile = rows.find((row) => row.collection === "player_profiles");
+  const run = rows.find((row) => row.collection === "player_stage_runs");
+  const pouch = rows.find((row) => row.collection === "player_combat_items");
+  if (pouch && economyMatchObject(pouch.value).closed !== true) throw Error("POUCH_RECOVERY_REQUIRED");
+  if (!profile || !run || !profile.version || !run.version) throw Error("RUN_MISMATCH");
+  const profileValue = JSON.parse(JSON.stringify(profile.value));
+  const runValue = JSON.parse(JSON.stringify(run.value));
+  if (runValue.run_id !== request.report.run_id || runValue.match_session_id !== request.matchId || runValue.stage_id !== request.report.stage_id || runValue.difficulty_id !== request.report.difficulty_id || runValue.status !== "active") throw Error("RUN_MISMATCH");
+  if (profileValue.activity !== void 0) {
+    const activity = economyMatchObject(profileValue.activity);
+    if (activity.type !== "combat" || activity.activity_id !== runValue.run_id) throw Error("RUN_MISMATCH");
+    delete profileValue.activity;
+  }
+  runValue.status = "settled";
+  runValue.result = "rejected";
+  delete runValue.encounter_plan;
+  const response = JSON.stringify({
+    success: false,
+    code: "MATCH_REJECTED",
+    message: "Kh\xF4ng th\u1EC3 x\xE1c nh\u1EADn k\u1EBFt qu\u1EA3 tr\u1EADn.",
+    run_id: runValue.run_id,
+    match_session_id: request.matchId,
+    rewards_granted: false
   });
+  return { response, prepared: {
+    request,
+    profile: {
+      collection: "player_profiles",
+      key: "main",
+      userId: ctx.userId,
+      version: profile.version,
+      value: profileValue
+    },
+    extraWrites: [{ collection: "player_stage_runs", expected_version: run.version, value: runValue }],
+    observations: [],
+    enforcementRejected: true
+  } };
+}
+function economyCampaignPrepareSettlement(ctx, nk, payload) {
+  var _a;
+  const request = economyMatchSettlementBegin(ctx, nk, payload);
+  if (request === null) return null;
+  if (request.prior !== null) return { response: request.prior };
+  if (((_a = ctx.env) == null ? void 0 : _a.LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED) === "true") {
+    if (request.waveObservation.verdict === "not_observed") throw Error("MATCH_REPORT_REQUIRED");
+    if (request.waveObservation.verdict === "flagged") return economyCampaignRejectedPlan(ctx, nk, request);
+  }
+  const snapshot = request.snapshot;
+  if (snapshot.snapshot_version !== 3 || economyHeroObject(snapshot.reward_rules).version !== 2 || economyHeroObject(snapshot.settlement_inputs).version !== 2) throw Error("MATCH_SNAPSHOT_VERSION_CONFLICT");
+  const plan = prepareStageSettlement(
+    ctx,
+    nk,
+    JSON.stringify(request.report),
+    snapshot.reward_rules,
+    snapshot.equipment_inputs,
+    snapshot.hero_inputs,
+    snapshot.settlement_inputs,
+    snapshot.law_inputs,
+    void 0,
+    request.trusted === true
+  );
+  const response = economyMatchObject(JSON.parse(plan.response));
+  if (response.success !== true) {
+    const winner = economyMatchSettlementBegin(ctx, nk, payload);
+    return { response: winner && winner.prior !== null ? winner.prior : plan.response };
+  }
+  const expected = { player_profiles: "main", player_heroes: "states", player_inventory: "items", player_stage_runs: "active" };
+  const seen = /* @__PURE__ */ new Set();
+  for (const row of plan.writes) {
+    if (!Object.prototype.hasOwnProperty.call(expected, row.collection) || row.key !== expected[row.collection] || row.userId !== ctx.userId || typeof row.version !== "string" || !row.version.length || row.version === "*" || seen.has(row.collection)) throw Error("INVALID_SETTLEMENT_BUNDLE");
+    seen.add(row.collection);
+  }
+  if (seen.size !== 4) throw Error("INVALID_SETTLEMENT_BUNDLE");
+  const profile = plan.writes.find((row) => row.collection === "player_profiles");
+  const run = economyMatchObject(plan.writes.find((row) => row.collection === "player_stage_runs").value);
+  if (run.run_id !== request.report.run_id || run.match_session_id !== request.matchId || run.stage_id !== request.report.stage_id || run.difficulty_id !== request.report.difficulty_id || run.status !== "settled") throw Error("INVALID_SETTLEMENT_BUNDLE");
+  return {
+    response: JSON.stringify(Object.assign({}, response, { run_id: request.report.run_id, match_session_id: request.matchId })),
+    prepared: { request, profile, extraWrites: plan.writes.filter((row) => row !== profile).map((row) => ({
+      collection: row.collection,
+      expected_version: row.version,
+      value: row.value
+    })), observations: plan.observations, leaderboardProfile: plan.leaderboardProfile, runLeaderboard: plan.runLeaderboard }
+  };
+}
+function economyCampaignCommitSettlement(ctx, nk, plan, verdict) {
+  var _a;
+  if (!plan.prepared) return plan.response;
+  const prepared = plan.prepared;
+  const replay = () => economyMatchSettlementReplay(ctx, nk, prepared.request.matchId, prepared.request.scope, prepared.request.report);
+  const prior = replay();
+  if (prior !== null) return prior;
+  if (prepared.enforcementRejected === true) {
+    return economyMatchSettlementCommit(
+      ctx,
+      nk,
+      prepared.request,
+      "rejected",
+      prepared.profile.version,
+      prepared.profile.value,
+      JSON.parse(plan.response),
+      prepared.extraWrites,
+      [],
+      prepared.request.waveObservation
+    );
+  }
+  if (verdict !== "accepted" && verdict !== "flagged") throw Error("REJECTED_REWARD");
+  let plans;
+  try {
+    if (!ctx.env || ctx.env.LOG_EVENT_PROGRESS_ENABLED !== "true" || typeof eventPrepareProgressPlans !== "function") throw Error("EVENT_PROGRESS_INVALID");
+    plans = eventPrepareProgressPlans(ctx, nk, prepared.profile.value, prepared.observations.map((row) => ({ type: row.type, amount: row.amount, context: row.context })));
+  } catch (error) {
+    const winner = replay();
+    if (winner !== null) return winner;
+    throw error;
+  }
+  const committed = economyMatchSettlementCommit(
+    ctx,
+    nk,
+    prepared.request,
+    verdict,
+    prepared.profile.version,
+    prepared.profile.value,
+    JSON.parse(plan.response),
+    prepared.extraWrites,
+    plans,
+    ((_a = ctx.env) == null ? void 0 : _a.LOG_CAMPAIGN_WAVE_SHADOW_ENABLED) === "true" ? prepared.request.waveObservation : void 0
+  );
+  if (prepared.leaderboardProfile && typeof writePlayerLeaderboardRecords === "function") {
+    try {
+      writePlayerLeaderboardRecords(nk, ctx.userId, prepared.leaderboardProfile, String(prepared.leaderboardProfile.display_name || ""));
+    } catch (_lbErr) {
+    }
+  }
+  if (prepared.leaderboardProfile && prepared.runLeaderboard && typeof writeStageRunLeaderboardRecords === "function") {
+    try {
+      writeStageRunLeaderboardRecords(nk, ctx.userId, prepared.leaderboardProfile, prepared.runLeaderboard, String(prepared.leaderboardProfile.display_name || ""));
+    } catch (_runLbErr) {
+    }
+  }
+  return committed;
+}
+const startStage = (ctx, _logger, nk, payload) => {
+  nk = c277WithStaticCatalog(nk);
+  const plan = prepareStageStart(ctx, nk, payload);
+  if (plan.writes.length) nk.storageWrite(plan.writes);
+  for (const observation of plan.observations) eventRecord(nk, ctx.userId, observation.type, observation.amount, observation.context, observation.ref_id);
+  return plan.response;
+};
+const campaignStartRoute = (ctx, logger, nk, payload) => {
+  var _a, _b, _c, _d, _e;
+  nk = c277WithStaticCatalog(nk);
+  if (((_a = ctx.env) == null ? void 0 : _a.LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED) === "true" && ctx.env.LOG_CAMPAIGN_DURABLE_ENABLED !== "true")
+    return economyMatchError("MATCH_FEATURE_UNAVAILABLE");
+  if (((_b = ctx.env) == null ? void 0 : _b.LOG_CAMPAIGN_DURABLE_ENABLED) !== "true") return startStage(ctx, logger, nk, payload);
+  try {
+    const request = economyMatchRequest(payload);
+    if (request.stage_id === "stage_0_admin_test" || request.stage_id === "stage_0_admin_performance")
+      return startStage(ctx, logger, nk, payload);
+    const run = (_c = nk.storageRead([{ collection: "player_stage_runs", key: "active", userId: ctx.userId }])[0]) == null ? void 0 : _c.value;
+    if (run && !run.match_session_id && run.status === "active" && Number(run.expires_at_ms) > Date.now() && run.start_request_id === request.request_id && run.stage_id === request.stage_id && run.difficulty_id === request.level_id)
+      return ((_d = ctx.env) == null ? void 0 : _d.LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED) === "true" ? economyMatchError("MATCH_PROFILE_REQUIRED") : startStage(ctx, logger, nk, payload);
+    talismanEnsureLegacyAdmission(nk, ctx.userId);
+    return (_e = economyCampaignCommitStart(ctx, nk, payload, 7200)) != null ? _e : economyMatchError("MATCH_FEATURE_UNAVAILABLE");
+  } catch (error) {
+    const coded = /^Error: ([A-Z][A-Z0-9_]{3,79})$/.exec(String(error));
+    const stack = String((error == null ? void 0 : error.stack) || "");
+    const frame = /index\.js:[0-9]+:[0-9]+/.exec(stack);
+    if (typeof guardedRpcDiagnostic === "function") guardedRpcDiagnostic("campaign_start_detail", logger, nk, 400, false, coded ? coded[1] : "UNCLASSIFIED");
+    else if (logger && typeof logger.warn === "function") logger.warn("campaign_start_diagnostic code=%s frame=%s", coded ? coded[1] : "UNCLASSIFIED", frame ? frame[0] : "NONE");
+    return economyMatchError(error);
+  }
+};
+const campaignSettlementRoute = (ctx, logger, nk, payload) => {
+  var _a, _b, _c, _d;
+  nk = c277WithStaticCatalog(nk);
+  if (((_a = ctx.env) == null ? void 0 : _a.LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED) === "true" && ctx.env.LOG_CAMPAIGN_DURABLE_ENABLED !== "true")
+    return economyMatchError("MATCH_FEATURE_UNAVAILABLE");
+  if (((_b = ctx.env) == null ? void 0 : _b.LOG_CAMPAIGN_DURABLE_ENABLED) !== "true") return awardStageProgression(ctx, logger, nk, payload);
+  try {
+    const request = economyMatchRequest(payload);
+    const run = (_c = nk.storageRead([{ collection: "player_stage_runs", key: "active", userId: ctx.userId }])[0]) == null ? void 0 : _c.value;
+    if (run && !run.match_session_id && run.run_id === request.run_id)
+      return ((_d = ctx.env) == null ? void 0 : _d.LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED) === "true" ? economyMatchError("MATCH_PROFILE_REQUIRED") : awardStageProgression(ctx, logger, nk, payload);
+    const plan = economyCampaignPrepareSettlement(ctx, nk, payload);
+    if (!plan) return economyMatchError("MATCH_FEATURE_UNAVAILABLE");
+    return economyCampaignCommitSettlement(ctx, nk, plan, "accepted");
+  } catch (error) {
+    const coded = /Error: ([A-Za-z0-9_:. -]{3,100})/.exec(String(error));
+    const stack = String((error == null ? void 0 : error.stack) || "");
+    const frame = /index\.js:[0-9]+:[0-9]+/.exec(stack);
+    if (typeof guardedRpcDiagnostic === "function") guardedRpcDiagnostic("campaign_settle_detail", logger, nk, 400, false, coded ? coded[1] : "UNCLASSIFIED");
+    if (logger && typeof logger.warn === "function") logger.warn("campaign_settle_diagnostic code=%s frame=%s", coded ? coded[1] : String(error).slice(0, 100), frame ? frame[0] : "NONE");
+    return economyMatchError(error);
+  }
 };
 
 var __defProp = Object.defineProperty;
@@ -7438,6 +13107,392 @@ var __spreadValues = (a, b) => {
   return a;
 };
 var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
+const _C277_CATALOG_MAP = /* @__PURE__ */ new Map();
+const _C277_ROADMAP_SCOPE_MAP = /* @__PURE__ */ new Map();
+const _C277_PACK_CACHE_MAP = /* @__PURE__ */ new Map();
+const _C277_ROADMAP_SHA_CACHE_MAP = /* @__PURE__ */ new Map();
+function c277IsNativeNakama(nk) {
+  if (!nk || typeof nk.sqlQuery !== "function" || nk.__c277NoCache) return false;
+  return typeof nk.leaderboardRecordWrite === "function";
+}
+const C277_CATALOG_STAMP_SQL = `WITH stamp_calc AS MATERIALIZED (
+  SELECT md5(string_agg(tag, '|')) AS stamp FROM (
+    SELECT 'cv:'||(CASE WHEN to_regclass('public.static_catalog_version') IS NOT NULL
+                        THEN COALESCE((SELECT config_version::TEXT FROM public.static_catalog_version WHERE id=1), '0')
+                        ELSE '0' END) AS tag
+    UNION ALL SELECT 'cfg:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) AS tag FROM game_config
+    UNION ALL SELECT 'rel:'||COALESCE(max(config_version),0)||':'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM remote_config_releases
+    UNION ALL SELECT 'ecs:'||COALESCE(max(revision),0)||':'||COALESCE(max(active_release),0)||':'||COALESCE(sum(xmin::text::bigint),0) FROM enemy_catalog_state
+    UNION ALL SELECT 'her:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_heroes
+    UNION ALL SELECT 'skl:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_skills
+    UNION ALL SELECT 'itm:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_items
+    UNION ALL SELECT 'spr:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_spirit_roots
+    UNION ALL SELECT 'spl:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_spirit_root_levels
+    UNION ALL SELECT 'spt:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_spirit_root_level_templates
+    UNION ALL SELECT 'tlc:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_than_luan_config
+    UNION ALL SELECT 'tll:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_than_luan_levels
+    UNION ALL SELECT 'arc:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_arcs
+    UNION ALL SELECT 'stg:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_stages
+    UNION ALL SELECT 'lvl:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_stage_levels
+    UNION ALL SELECT 'wav:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_stage_waves
+    UNION ALL SELECT 'tal:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_talismans
+    UNION ALL SELECT 'cnt:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_content_configs
+  ) s
+)
+SELECT st.stamp,
+  CASE WHEN st.stamp = $1 THEN NULL ELSE jsonb_build_object(
+    'game_config', COALESCE((SELECT jsonb_agg(c) FROM (SELECT key, value FROM game_config) c), '[]'::jsonb),
+    'remote_config_releases', COALESCE((SELECT jsonb_agg(r) FROM (SELECT config_version, snapshot, min_app_version, latest_app_version, store_url FROM remote_config_releases ORDER BY config_version DESC LIMIT 1) r), '[]'::jsonb),
+    'enemy_catalog_state', COALESCE((SELECT jsonb_agg(e) FROM (SELECT revision, active_release, metadata, COALESCE(metadata->>'runtime_version', active_release::TEXT) AS version FROM enemy_catalog_state WHERE id=1 LIMIT 2) e), '[]'::jsonb),
+    'game_heroes', COALESCE((SELECT jsonb_agg(h) FROM (SELECT id, element, auto_basic_attack, basic_attack_range, price, attributes, level_up_stats, starting_skills, skill_pool FROM game_heroes ORDER BY id) h), '[]'::jsonb),
+    'game_skills', COALESCE((SELECT jsonb_agg(k) FROM (SELECT id, element, skill_class, activation, skill_type, hero_level_unlock, criteria_unlock, cast_config, levels FROM game_skills ORDER BY id) k), '[]'::jsonb),
+    'game_items', COALESCE((SELECT jsonb_agg(i) FROM (SELECT id, category, stackable, max_stack, attributes FROM game_items ORDER BY id) i), '[]'::jsonb),
+    'game_spirit_roots', COALESCE((SELECT jsonb_agg(r) FROM (SELECT r.id, r.display_name, r.description, r.icon_id, r.max_level, r.active, r.sort_order, r.material_prefix, r.amplification_multiplier, r.use_template, COALESCE(jsonb_agg(jsonb_build_object('level',l.level,'gold_cost',l.gold_cost::TEXT,'success_rate_bps',l.success_rate_bps,'materials',l.materials,'attributes',l.attributes) ORDER BY l.level) FILTER(WHERE l.level IS NOT NULL), '[]'::jsonb) AS levels FROM game_spirit_roots r LEFT JOIN game_spirit_root_levels l ON l.root_id=r.id GROUP BY r.id ORDER BY r.sort_order, r.id) r), '[]'::jsonb),
+    'game_spirit_root_level_templates', COALESCE((SELECT jsonb_agg(t) FROM (SELECT level, gold_cost::TEXT AS gold_cost, success_rate_bps, base_amplification_pct, materials FROM game_spirit_root_level_templates ORDER BY level ASC) t), '[]'::jsonb),
+    'game_than_luan_config', COALESCE((SELECT jsonb_agg(tc) FROM (SELECT unlock_level, max_level, charm_item_id, charm_multiplier FROM game_than_luan_config WHERE id='default' LIMIT 2) tc), '[]'::jsonb),
+    'game_than_luan_levels', COALESCE((SELECT jsonb_agg(tl) FROM (SELECT level, aura_id, gold_cost::TEXT AS gold_cost, success_rate, materials, persistent_damage_reduction, dot_damage_reduction, control_duration_reduction FROM game_than_luan_levels ORDER BY level ASC) tl), '[]'::jsonb),
+    'game_arcs', COALESCE((SELECT jsonb_agg(a) FROM (SELECT id, element, level_min, sort_order FROM game_arcs ORDER BY sort_order, id) a), '[]'::jsonb),
+    'game_stages', COALESCE((SELECT jsonb_agg(sg) FROM (SELECT id, arc_id, display_name, stage_rules, exp_weight, is_boss, sort_order FROM game_stages ORDER BY arc_id, sort_order, id) sg), '[]'::jsonb),
+    'game_stage_levels', COALESCE((SELECT jsonb_agg(sl) FROM (SELECT stage_id, level_id, sort_order, exp_multiplier, gold_reward, loot_table, boss_loot_table, stamina_cost FROM game_stage_levels ORDER BY stage_id, sort_order, level_id) sl), '[]'::jsonb),
+    'game_talismans', COALESCE((SELECT jsonb_agg(gt) FROM (SELECT id, element, tier FROM game_talismans ORDER BY tier, id) gt), '[]'::jsonb),
+    'game_content_configs', COALESCE((SELECT jsonb_agg(gc) FROM (SELECT id, active, payload FROM game_content_configs ORDER BY id) gc), '[]'::jsonb),
+    'has_pack_cols', EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='log_economy' AND table_name='match_session' AND column_name='pack_sha256'),
+    'roadmap_sha', encode(sha256(convert_to(jsonb_build_object('version',1,'arcs',(SELECT COALESCE(jsonb_agg(a),'[]'::jsonb) FROM (SELECT id,level_min,sort_order FROM game_arcs ORDER BY sort_order,id LIMIT 129) a),'stages',(SELECT COALESCE(jsonb_agg(s),'[]'::jsonb) FROM (SELECT id,arc_id,sort_order FROM game_stages ORDER BY arc_id,sort_order,id LIMIT 2049) s),'levels',(SELECT COALESCE(jsonb_agg(l),'[]'::jsonb) FROM (SELECT stage_id,level_id,sort_order FROM game_stage_levels ORDER BY stage_id,sort_order,level_id LIMIT 6145) l))::text,'UTF8')),'hex')
+  )::TEXT END AS bundle
+FROM stamp_calc st`;
+function c277BuildCatalog(nk, stamp, rawBundle) {
+  const cfgList = rawBundle.game_config || [];
+  const progRow = cfgList.find((r) => r.key === "progression");
+  const rawProgression = Object.assign({}, parseJsonb(progRow ? progRow.value : {}) || {});
+  const tlCfgRows = rawBundle.game_than_luan_config || [];
+  const tlLvlRows = rawBundle.game_than_luan_levels || [];
+  const srRows = rawBundle.game_spirit_roots || [];
+  const srTplRows = rawBundle.game_spirit_root_level_templates || [];
+  const sqlReadShim = {
+    sqlQuery: (sql, params = []) => {
+      const q = sql.replace(/\s+/g, " ").trim();
+      if (q === "SELECT to_regclass('game_than_luan_config') AS cfg_tbl, to_regclass('game_than_luan_levels') AS lvl_tbl")
+        return [{ cfg_tbl: tlCfgRows.length ? "game_than_luan_config" : null, lvl_tbl: tlLvlRows.length ? "game_than_luan_levels" : null }];
+      if (q === "SELECT unlock_level, max_level, charm_item_id, charm_multiplier FROM game_than_luan_config WHERE id = 'default'")
+        return tlCfgRows;
+      if (q === "SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials, persistent_damage_reduction, dot_damage_reduction, control_duration_reduction FROM game_than_luan_levels ORDER BY level ASC")
+        return tlLvlRows;
+      if (q === "SELECT level, gold_cost::TEXT, success_rate_bps, base_amplification_pct, materials FROM game_spirit_root_level_templates ORDER BY level ASC")
+        return srTplRows;
+      if (q.indexOf("FROM game_spirit_roots r LEFT JOIN game_spirit_root_levels l") >= 0)
+        return params[0] ? srRows.filter((r) => r.id === params[0]) : srRows;
+      if (q === PERSISTENT_LEVELING_SQL) return [{ value: rawProgression }];
+      return nk.sqlQuery(sql, params);
+    }
+  };
+  const spiritRoots = srCurrentRoots(sqlReadShim);
+  const overlaidProgression = srOverlayProgression(sqlReadShim, Object.assign({}, rawProgression));
+  const thanLuanCfg = thanLuanConfig(sqlReadShim);
+  overlaidProgression.than_luan = thanLuanCfg;
+  const combatRules = economyCampaignCombatRules(overlaidProgression);
+  const persistentLevelingRules = persistentLevelingValue(rawProgression.persistent_leveling);
+  const combatLeveling = combatLevelingValue(rawProgression.combat_leveling);
+  const releases = rawBundle.remote_config_releases || [];
+  const relRow = releases[0] || null;
+  const relSnap = relRow ? economyHeroObject(relRow.snapshot) : {};
+  const relSys = economyHeroObject(relSnap.system || {});
+  const release = relRow ? {
+    config_version: Number(relRow.config_version),
+    min_app_version: String(relRow.min_app_version || ""),
+    latest_app_version: String(relRow.latest_app_version || ""),
+    store_url: String(relRow.store_url || ""),
+    snapshot: relSnap,
+    rules: {
+      stage_sweep: relSys.stage_sweep,
+      tower_sweep: relSys.tower_sweep,
+      stamina: { stamina_max: relSys.stamina_max, stamina_storage_max: relSys.stamina_storage_max }
+    }
+  } : null;
+  const sweepCfg = release && release.rules.stage_sweep ? sweepValidateConfig(release.rules.stage_sweep) : sweepConfig(sqlReadShim);
+  const towerSweepCfg = release && release.rules.tower_sweep ? towerSweepValidateConfig(release.rules.tower_sweep) : towerSweepConfig(sqlReadShim);
+  const ecsRows = rawBundle.enemy_catalog_state || [];
+  const contentVersion = ecsRows.length ? String(ecsRows[0].version || "0") : "0";
+  const heroesList = rawBundle.game_heroes || [];
+  const heroesById = {};
+  for (const h of heroesList) heroesById[String(h.id)] = h;
+  const skillsList = rawBundle.game_skills || [];
+  const skillsById = {};
+  for (const s of skillsList) skillsById[String(s.id)] = s;
+  const itemsList = rawBundle.game_items || [];
+  const itemsById = {};
+  const talismanItemsList = [];
+  for (const it of itemsList) {
+    itemsById[String(it.id)] = it;
+    if (it.category === "talisman") talismanItemsList.push(it);
+  }
+  const arcsList = rawBundle.game_arcs || [];
+  const arcsById = {};
+  for (const a of arcsList) arcsById[String(a.id)] = a;
+  const stagesList = rawBundle.game_stages || [];
+  const stagesById = {};
+  const stagesByArcId = {};
+  for (const st of stagesList) {
+    stagesById[String(st.id)] = st;
+    const aid = String(st.arc_id);
+    if (!stagesByArcId[aid]) stagesByArcId[aid] = [];
+    stagesByArcId[aid].push(st);
+  }
+  for (const aid of Object.keys(stagesByArcId)) {
+    stagesByArcId[aid].sort((a, b) => Number(a.sort_order) - Number(b.sort_order) || (String(a.id) < String(b.id) ? -1 : 1));
+  }
+  const stageLevels = rawBundle.game_stage_levels || [];
+  const stageLevelsByPair = {};
+  for (const sl of stageLevels) stageLevelsByPair[String(sl.stage_id) + ":" + String(sl.level_id)] = sl;
+  const stageWaves = rawBundle.game_stage_waves || [];
+  const stageWavesByStageId = {};
+  for (const sw of stageWaves) {
+    const sid = String(sw.stage_id);
+    if (!stageWavesByStageId[sid]) stageWavesByStageId[sid] = [];
+    stageWavesByStageId[sid].push(sw);
+  }
+  const roadmap = {
+    version: 1,
+    arcs: arcsList.map((a) => ({ id: a.id, level_min: a.level_min, sort_order: a.sort_order })),
+    stages: stagesList.map((s) => ({ id: s.id, arc_id: s.arc_id, sort_order: s.sort_order })),
+    levels: stageLevels.map((l) => ({ stage_id: l.stage_id, level_id: l.level_id, sort_order: l.sort_order }))
+  };
+  const arcModeRows = [];
+  const stagesForJoin = stagesList.slice().sort((a, b) => String(a.arc_id) < String(b.arc_id) ? -1 : String(a.arc_id) > String(b.arc_id) ? 1 : Number(a.sort_order) - Number(b.sort_order) || (String(a.id) < String(b.id) ? -1 : 1));
+  for (const st of stagesForJoin) {
+    const ownedLevels = stageLevels.filter((l) => l.stage_id === st.id).sort((a, b) => Number(a.sort_order) - Number(b.sort_order));
+    for (const l of ownedLevels) arcModeRows.push({ stage_id: st.id, arc_id: st.arc_id, level_id: l.level_id });
+  }
+  const combatPowerCatalog = {
+    progression: overlaidProgression,
+    heroes: heroesList.map((h) => ({ id: h.id, element: h.element, auto_basic_attack: h.auto_basic_attack, price: h.price, attributes: h.attributes, level_up_stats: h.level_up_stats, starting_skills: h.starting_skills })),
+    skills: skillsList.map((s) => ({ id: s.id, levels: s.levels, cast_config: s.cast_config, skill_class: s.skill_class })),
+    items: talismanItemsList
+  };
+  const contentConfigRows = rawBundle.game_content_configs || [];
+  const contentConfigsById = {};
+  for (const row of contentConfigRows) {
+    if (row.active === true || row.active === "t") {
+      contentConfigsById[String(row.id)] = parseJsonb(row.payload) || {};
+    }
+  }
+  let staminaCfg = null;
+  try {
+    if (typeof staminaConfigValue === "function" && relRow) {
+      staminaCfg = staminaConfigValue(relSys);
+    }
+  } catch (_err) {
+    staminaCfg = null;
+  }
+  let vipCfg = void 0;
+  try {
+    const fakeNk = {
+      sqlQuery: () => contentConfigsById["vip"] !== void 0 ? [{ payload: contentConfigsById["vip"] }] : []
+    };
+    if (typeof vipConfig === "function") vipCfg = vipConfig(fakeNk);
+  } catch (_err) {
+    vipCfg = void 0;
+  }
+  const lv1NextExp = persistentLevelingRules.hero_exp_required[0];
+  const defaultHeroStates = heroesList.map((h) => {
+    const price = economyHeroObject(h.price);
+    const freeHero = Number(price.gold || 0) <= 0 && Number(price.gems || 0) <= 0;
+    const attrs = Object.assign({}, economyHeroObject(h.attributes));
+    attrs.luck = Math.min(70, Math.max(0, Number(attrs.luck || 0)));
+    return {
+      hero_id: String(h.id),
+      level: 1,
+      exp: 0,
+      next_level_exp: lv1NextExp,
+      owned: freeHero,
+      current_attribute: attrs
+    };
+  });
+  return {
+    stamp,
+    rawProgression,
+    overlaidProgression,
+    combatRules,
+    thanLuanCfg,
+    spiritRoots,
+    spiritRootTemplates: srTplRows,
+    persistentLevelingRules,
+    sweepCfg,
+    towerSweepCfg,
+    combatLeveling,
+    release,
+    latestReleaseRows: relRow ? [{ config_version: relRow.config_version, snapshot: relRow.snapshot }] : [],
+    enemyCatalogStateRows: ecsRows.map((e) => ({ version: e.version })),
+    contentVersion,
+    enemyFramework: economyHeroObject(rawProgression.enemy_framework || {}),
+    heroesById,
+    heroesList,
+    skillsById,
+    skillsList,
+    itemsById,
+    talismanItemsList,
+    talismansList: rawBundle.game_talismans || [],
+    thanLuanCfgRows: tlCfgRows,
+    thanLuanLevelRows: tlLvlRows,
+    arcsList,
+    arcsById,
+    stagesList,
+    stagesById,
+    stagesByArcId,
+    stageLevelsByPair,
+    stageWavesByStageId,
+    arcModeRows,
+    roadmap,
+    roadmapSha: String(rawBundle.roadmap_sha || ""),
+    hasPackCols: rawBundle.has_pack_cols === true,
+    combatPowerCatalog,
+    stageWaveCache: {},
+    heroStaticCache: {},
+    validatedStageDocs: {},
+    contentConfigsById,
+    staminaCfg,
+    vipCfg,
+    defaultHeroStates
+  };
+}
+function c277EnsureCatalog(nk) {
+  if (!c277IsNativeNakama(nk)) return null;
+  const prev = _C277_CATALOG_MAP.get("current") || null;
+  const rows = nk.sqlQuery(C277_CATALOG_STAMP_SQL, [prev ? prev.stamp : ""]);
+  if (!rows || !rows.length) return null;
+  const stamp = String(rows[0].stamp || "");
+  if (prev && prev.stamp === stamp) return prev;
+  const rawBundle = parseJsonb(rows[0].bundle);
+  if (!rawBundle || typeof rawBundle !== "object") return null;
+  const built = c277BuildCatalog(nk, stamp, rawBundle);
+  _C277_CATALOG_MAP.set("current", built);
+  return built;
+}
+function c277StageWaves(cat, nk, stageId) {
+  let waves = cat.stageWavesByStageId[stageId];
+  if (!waves) {
+    const rows = nk.sqlQuery("SELECT stage_id, wave_id, display_name, entries::TEXT AS entries, wave_index FROM game_stage_waves WHERE stage_id=$1 ORDER BY wave_index", [stageId]);
+    waves = rows.map((r) => ({ stage_id: r.stage_id, wave_id: r.wave_id, display_name: r.display_name, entries: parseJsonb(r.entries), wave_index: r.wave_index }));
+    cat.stageWavesByStageId[stageId] = waves;
+  }
+  return waves;
+}
+function c277WithStaticCatalog(nk, logger) {
+  if (nk.__c277Catalog) return nk;
+  if (!c277IsNativeNakama(nk)) return nk;
+  let cat = null;
+  try {
+    cat = c277EnsureCatalog(nk);
+  } catch (err) {
+    if (logger && typeof logger.warn === "function") logger.warn("C277_CATALOG_CACHE_BYPASS " + String(err));
+    return nk;
+  }
+  if (!cat) return nk;
+  const catalog = cat;
+  const wrapped = Object.create(nk);
+  wrapped.__c277Catalog = catalog;
+  wrapped.sqlQuery = (sql, params = []) => {
+    const q = sql.replace(/\s+/g, " ").trim();
+    if (q === PERSISTENT_LEVELING_SQL) return [{ value: Object.assign({}, catalog.overlaidProgression) }];
+    if (q === "SELECT config_version, snapshot FROM remote_config_releases ORDER BY config_version DESC LIMIT 1") return catalog.latestReleaseRows;
+    if (q === "SELECT COALESCE(metadata->>'runtime_version',active_release::TEXT) AS version FROM enemy_catalog_state WHERE id=1" || q === "SELECT COALESCE(metadata->>'runtime_version',active_release::TEXT) AS version FROM enemy_catalog_state WHERE id=1 LIMIT 2")
+      return catalog.enemyCatalogStateRows;
+    if (q === "SELECT stage_rules FROM game_stages WHERE id=$1" || q === "SELECT id,arc_id,display_name,stage_rules FROM game_stages WHERE id=$1" || q === "SELECT arc_id, sort_order FROM game_stages WHERE id = $1" || q === "SELECT exp_weight,is_boss,arc_id FROM game_stages WHERE id=$1" || q === "SELECT exp_weight,is_boss,arc_id FROM game_stages WHERE id=$1 LIMIT 2") {
+      const s = catalog.stagesById[String(params[0])];
+      return s ? [s] : [];
+    }
+    if (q === "SELECT id FROM game_stages WHERE arc_id = $1 ORDER BY sort_order") return catalog.stagesByArcId[String(params[0])] || [];
+    if (q === "SELECT id FROM game_stages WHERE arc_id = $1 ORDER BY sort_order LIMIT 1") return (catalog.stagesByArcId[String(params[0])] || []).slice(0, 1);
+    if (q === "SELECT id FROM game_stages WHERE arc_id = $1 AND sort_order > $2 ORDER BY sort_order LIMIT 1") {
+      const list = catalog.stagesByArcId[String(params[0])] || [];
+      const minOrder = Number(params[1]);
+      for (const row of list) if (Number(row.sort_order) > minOrder) return [row];
+      return [];
+    }
+    if (q === "SELECT stamina_cost FROM game_stage_levels WHERE stage_id = $1 AND level_id = $2" || q === "SELECT exp_multiplier,gold_reward,loot_table,boss_loot_table FROM game_stage_levels WHERE stage_id=$1 AND level_id=$2 LIMIT 2") {
+      const l = catalog.stageLevelsByPair[String(params[0]) + ":" + String(params[1])];
+      return l ? [l] : [];
+    }
+    if (q === "SELECT * FROM game_stage_waves WHERE stage_id=$1 ORDER BY wave_index") return c277StageWaves(catalog, nk, String(params[0]));
+    if (q === "SELECT id, level_min, sort_order FROM game_arcs ORDER BY sort_order" || q === "SELECT id FROM game_arcs WHERE level_min <= $1 ORDER BY sort_order") {
+      return q.indexOf("<= $1") >= 0 ? catalog.arcsList.filter((a) => Number(a.level_min) <= Number(params[0])) : catalog.arcsList;
+    }
+    if (q === "SELECT sort_order FROM game_arcs WHERE id = $1" || q === "SELECT element FROM game_arcs WHERE id = $1 LIMIT 2") {
+      const a = catalog.arcsById[String(params[0])];
+      return a ? [a] : [];
+    }
+    if (q === "SELECT id FROM game_arcs WHERE sort_order > $1 ORDER BY sort_order LIMIT 1") {
+      const minOrder = Number(params[0]);
+      for (const a of catalog.arcsList) if (Number(a.sort_order) > minOrder) return [a];
+      return [];
+    }
+    if (q === "SELECT s.id AS stage_id,s.arc_id,l.level_id FROM game_stages s JOIN game_stage_levels l ON l.stage_id=s.id ORDER BY s.arc_id,s.sort_order,l.sort_order")
+      return catalog.arcModeRows;
+    if (q === "SELECT to_regclass('game_than_luan_config') AS cfg_tbl, to_regclass('game_than_luan_levels') AS lvl_tbl")
+      return [{ cfg_tbl: catalog.thanLuanCfgRows.length ? "game_than_luan_config" : null, lvl_tbl: catalog.thanLuanLevelRows.length ? "game_than_luan_levels" : null }];
+    if (q === "SELECT unlock_level, max_level, charm_item_id, charm_multiplier FROM game_than_luan_config WHERE id = 'default'")
+      return catalog.thanLuanCfgRows;
+    if (q === "SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials, persistent_damage_reduction, dot_damage_reduction, control_duration_reduction FROM game_than_luan_levels ORDER BY level ASC")
+      return catalog.thanLuanLevelRows;
+    if (q === "SELECT attributes, level_up_stats FROM game_heroes WHERE id = $1" || q === "SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,starting_skills,skill_pool FROM game_heroes WHERE id=$1 LIMIT 2") {
+      const h = catalog.heroesById[String(params[0])];
+      return h ? [h] : [];
+    }
+    if (q === "SELECT id, price, attributes FROM game_heroes ORDER BY id" || q === "SELECT id FROM game_heroes ORDER BY id") {
+      return catalog.heroesList;
+    }
+    if (q === "SELECT payload FROM game_content_configs WHERE id = $1 AND active = TRUE" || q === "SELECT payload FROM game_content_configs WHERE id=$1 AND active=TRUE") {
+      const cfg = catalog.contentConfigsById[String(params[0])];
+      return cfg !== void 0 ? [{ payload: cfg }] : [];
+    }
+    if (q === "SELECT payload FROM game_content_configs WHERE id='vip' AND active=TRUE") {
+      const cfg = catalog.contentConfigsById["vip"];
+      return cfg !== void 0 ? [{ payload: cfg }] : [];
+    }
+    if (q === "SELECT id,attributes FROM game_items WHERE id=$1 AND category='talisman' LIMIT 2") {
+      const it = catalog.itemsById[String(params[0])];
+      return it && it.category === "talisman" ? [it] : [];
+    }
+    if (q === "SELECT stackable, max_stack FROM game_items WHERE id = $1" || q === "SELECT id, stackable, max_stack FROM game_items WHERE id = $1") {
+      const it = catalog.itemsById[String(params[0])];
+      return it ? [it] : [];
+    }
+    if (q === "SELECT level, gold_cost::TEXT, success_rate_bps, base_amplification_pct, materials FROM game_spirit_root_level_templates ORDER BY level ASC")
+      return catalog.spiritRootTemplates;
+    if (q.indexOf("FROM game_spirit_roots r LEFT JOIN game_spirit_root_levels l") >= 0)
+      return params[0] ? catalog.spiritRoots.filter((r) => r.id === params[0]) : catalog.spiritRoots;
+    return nk.sqlQuery(sql, params);
+  };
+  return wrapped;
+}
+function towerBegin(ctx, nk, source, requestId, command) {
+  var _a;
+  if (((_a = ctx.env) == null ? void 0 : _a.LOG_ECONOMY_ENABLED) !== "true") return null;
+  return economyProfileBegin(ctx, nk, source, JSON.stringify({ request_id: requestId }), command);
+}
+function towerWrite(ctx, nk, operation, writes, response) {
+  var _a;
+  if (!operation) {
+    if (((_a = ctx.env) == null ? void 0 : _a.LOG_ECONOMY_ENABLED) === "true") throw Error("ECONOMY_UNAVAILABLE");
+    nk.storageWrite(writes);
+    return JSON.stringify(response);
+  }
+  if (operation.prior !== null) return operation.prior;
+  let profile = writes.find((w) => w.collection === "player_profiles" && w.key === "main");
+  if (!profile) {
+    const row = nk.storageRead([{ collection: "player_profiles", key: "main", userId: ctx.userId }])[0];
+    if (!row) throw Error("PROFILE_INCOMPLETE");
+    profile = __spreadProps(__spreadValues({}, row), { userId: ctx.userId });
+  }
+  return economyProfileCommit(
+    ctx,
+    nk,
+    operation,
+    profile.version,
+    profile.value,
+    response,
+    writes.filter((w) => w !== profile).map((w) => ({ collection: w.collection, key: w.key, expected_version: w.version, value: w.value }))
+  );
+}
 function trialTowerStatus(ctx, logger, nk, _payload) {
   const fail = (code, message) => JSON.stringify({ success: false, code, message });
   if (!ctx.userId) return fail(401, "Authentication required");
@@ -7469,12 +13524,18 @@ function trialTowerStatus(ctx, logger, nk, _payload) {
     }
     if (!previous || state.last_ticket_day !== previous.last_ticket_day) {
       try {
-        nk.storageWrite([Object.assign({}, ref, {
+        const operation = towerBegin(ctx, nk, "tower_daily", "tower_day_" + day, { day });
+        towerWrite(ctx, nk, operation, [Object.assign({}, ref, {
           value: state,
           version: rows.length ? rows[0].version : "*",
           permissionRead: 0,
           permissionWrite: 0
-        })]);
+        })], { success: true });
+        if (operation) {
+          const saved = nk.storageRead([ref])[0];
+          if (!saved) throw Error("INVALID_TOWER_STATE");
+          Object.assign(state, saved.value);
+        }
       } catch (error) {
         if (attempt < 2) continue;
         logger.warn("Trial tower status write could not complete");
@@ -7509,6 +13570,19 @@ function startTrialTower(ctx, logger, nk, payload) {
     return fail("INVALID_REQUEST", "Invalid JSON");
   }
   if (!req || typeof req !== "object" || Array.isArray(req) || !Number.isInteger(req.floor) || req.floor < 1 || req.floor > 30 || typeof req.hero_id !== "string" || typeof req.request_id !== "string" || !/^[a-zA-Z0-9_-]{8,128}$/.test(req.request_id)) return fail("INVALID_REQUEST", "Y\xEAu c\u1EA7u kh\xF4ng h\u1EE3p l\u1EC7.");
+  let operation;
+  try {
+    operation = towerBegin(
+      ctx,
+      nk,
+      "tower_start",
+      req.request_id,
+      { request_id: req.request_id, floor: req.floor, hero_id: req.hero_id }
+    );
+    if (operation && operation.prior !== null) return operation.prior;
+  } catch (error) {
+    return economyProfileError(error);
+  }
   const status = JSON.parse(trialTowerStatus(ctx, logger, nk, "{}"));
   if (!status.success) return JSON.stringify(status);
   if (req.floor > status.snapshot.highest_cleared + 1) return fail("FLOOR_LOCKED", "Ch\u01B0a m\u1EDF t\u1EA7ng n\xE0y.");
@@ -7613,11 +13687,11 @@ function startTrialTower(ctx, logger, nk, payload) {
   });
   profile.activity = { type: "combat", activity_id: run.run_id };
   try {
-    nk.storageWrite([
+    return towerWrite(ctx, nk, operation, [
       __spreadProps(__spreadValues({}, refs[0]), { value: profile, version: p.version, permissionRead: 0, permissionWrite: 0 }),
       __spreadProps(__spreadValues({}, refs[4]), { value: Object.assign({}, towerRow.value, { tickets: towerRow.value.tickets - 1 }), version: towerRow.version, permissionRead: 0, permissionWrite: 0 }),
       __spreadProps(__spreadValues({}, refs[2]), { value: run, version: issued.version, permissionRead: 0, permissionWrite: 0 })
-    ]);
+    ], { success: true, run });
   } catch (_e) {
     return fail("CONFLICT", "C\xF3 thao t\xE1c kh\xE1c. H\xE3y th\u1EED l\u1EA1i.");
   }
@@ -7652,6 +13726,13 @@ function prepareTrialTower(ctx, _logger, nk, payload) {
   }
   if (!req || typeof req.run_id !== "string" || !Array.isArray(req.picks) || req.picks.length !== 19 || req.picks.some((p) => typeof p !== "string"))
     return fail("INVALID_BUILD", "C\u1EA7n ch\u1ECDn \u0111\u1EE7 19 n\xE2ng c\u1EA5p.");
+  let operation;
+  try {
+    operation = towerBegin(ctx, nk, "tower_prepare", "tower_prepare_" + req.run_id, { run_id: req.run_id, picks: req.picks });
+    if (operation && operation.prior !== null) return operation.prior;
+  } catch (error) {
+    return economyProfileError(error);
+  }
   const ref = { collection: "player_stage_runs", key: "active", userId: ctx.userId }, rows = nk.storageRead([ref]);
   const row = rows[0], run = row && cpObject(row.value);
   if (!run || run.run_id !== req.run_id || run.stage_id !== "stage_trial_tower" || run.status !== "active") return fail("RUN_MISMATCH", "Tr\u1EADn kh\xF4ng h\u1EE3p l\u1EC7.");
@@ -7679,13 +13760,14 @@ function prepareTrialTower(ctx, _logger, nk, payload) {
   run.phase = "countdown";
   run.combat_started_at_ms = Date.now() + 5e3;
   try {
-    nk.storageWrite([__spreadProps(__spreadValues({}, ref), { value: run, version: row.version, permissionRead: 0, permissionWrite: 0 })]);
+    return towerWrite(ctx, nk, operation, [__spreadProps(__spreadValues({}, ref), { value: run, version: row.version, permissionRead: 0, permissionWrite: 0 })], { success: true, run });
   } catch (_e) {
     return fail("CONFLICT", "Ch\u01B0a x\xE1c nh\u1EADn \u0111\u01B0\u1EE3c build. H\xE3y th\u1EED l\u1EA1i.");
   }
   return JSON.stringify({ success: true, run });
 }
 function finishTrialTower(ctx, _logger, nk, payload) {
+  var _a, _b;
   const fail = (code, message) => JSON.stringify({ success: false, code, message });
   if (!ctx.userId) return fail("AUTH_REQUIRED", "Authentication required");
   let req;
@@ -7695,6 +13777,19 @@ function finishTrialTower(ctx, _logger, nk, payload) {
     return fail("INVALID_REQUEST", "Invalid JSON");
   }
   if (!req || typeof req.run_id !== "string" || ["win", "loss", "abandon"].indexOf(req.result) < 0) return fail("INVALID_REQUEST", "K\u1EBFt qu\u1EA3 kh\xF4ng h\u1EE3p l\u1EC7.");
+  let operation;
+  try {
+    operation = towerBegin(
+      ctx,
+      nk,
+      "tower_finish",
+      "tower_finish_" + req.run_id,
+      { run_id: req.run_id, result: req.result, player_hp: (_a = req.player_hp) != null ? _a : null, demon_hp: (_b = req.demon_hp) != null ? _b : null }
+    );
+    if (operation && operation.prior !== null) return operation.prior;
+  } catch (error) {
+    return economyProfileError(error);
+  }
   const refs = [
     { collection: "player_stage_runs", key: "active", userId: ctx.userId },
     { collection: "player_trial_tower", key: "main", userId: ctx.userId },
@@ -7765,12 +13860,13 @@ function finishTrialTower(ctx, _logger, nk, payload) {
   run.result = req.result;
   run.settled_at_ms = Date.now();
   if ((profile.activity || {}).activity_id === run.run_id) delete profile.activity;
+  const response = Object.assign({ success: true, result: req.result, highest_cleared: tower.highest_cleared, rewards: run.tower_rewards || [], rewards_granted: run.tower_rewards !== void 0, profile }, rewardState);
   try {
-    nk.storageWrite([
+    return towerWrite(ctx, nk, operation, [
       __spreadProps(__spreadValues({}, refs[0]), { value: run, version: r.version, permissionRead: 0, permissionWrite: 0 }),
       __spreadProps(__spreadValues({}, refs[1]), { value: tower, version: t.version, permissionRead: 0, permissionWrite: 0 }),
       __spreadProps(__spreadValues({}, refs[2]), { value: profile, version: p.version, permissionRead: 0, permissionWrite: 0 })
-    ].concat(rewardWrites));
+    ].concat(rewardWrites), response);
   } catch (_e) {
     return fail("CONFLICT", "Ch\u01B0a l\u01B0u \u0111\u01B0\u1EE3c k\u1EBFt qu\u1EA3. H\xE3y th\u1EED l\u1EA1i.");
   }
@@ -7948,7 +14044,7 @@ function cultivationPhase2Encounter(state) {
   state.item_revives = 0;
 }
 function cultivationEnsureProfile(nk, profile, recoverInterrupted) {
-  let changed = thanLuanReconcile(profile, thanLuanConfig(nk));
+  let changed = thanLuanReconcile(profile, thanLuanReconcileConfig(nk));
   const required = ["talent_tier", "talent_score", "main_element", "element_affinities"];
   if (required.some((key) => profile[key] === void 0 || profile[key] === null)) {
     const rolled = cultivationRollProfile();
@@ -8091,8 +14187,1620 @@ function readPersistentLeveling(nk) {
   return persistentLevelingValue(parseJsonb(row.value).persistent_leveling);
 }
 function persistentLeveling(nk) {
+  const cat = nk.__c277Catalog;
+  if (cat) return cat.persistentLevelingRules;
   const reader = nk.__readPersistentLeveling;
   return typeof reader === "function" ? reader() : readPersistentLeveling(nk);
+}
+function economyCampaignNumber(value, min, max, integral = false, code = "MATCH_REWARD_RULES_INVALID") {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max || integral && !Number.isSafeInteger(value))
+    throw Error(code);
+  return value;
+}
+function economyCampaignText(value, max, code = "MATCH_REWARD_RULES_INVALID") {
+  if (typeof value !== "string" || !value.length || value.length > max) throw Error(code);
+  return value;
+}
+function economyCampaignJsonSize(value) {
+  return economyCampaignUtf8Size(JSON.stringify(value));
+}
+function economyCampaignUtf8Size(text) {
+  let bytes = 0;
+  for (let index = 0; index < text.length; index++) {
+    const code = text.charCodeAt(index);
+    if (code < 128) bytes++;
+    else if (code < 2048) bytes += 2;
+    else if (code >= 55296 && code <= 56319) {
+      const next = text.charCodeAt(++index);
+      if (!(next >= 56320 && next <= 57343)) throw Error("MATCH_REWARD_RULES_INVALID");
+      bytes += 4;
+    } else {
+      if (code >= 56320 && code <= 57343) throw Error("MATCH_REWARD_RULES_INVALID");
+      bytes += 3;
+    }
+  }
+  return bytes;
+}
+function economyCampaignJsonbSize(value) {
+  let bytes = economyCampaignJsonSize(value);
+  function visit(node) {
+    if (typeof node === "number") {
+      if (!Number.isFinite(node)) throw Error("MATCH_CAMPAIGN_SOURCE_INVALID");
+      const text = String(node), match = /^(-?)(\d+)(?:\.(\d+))?e([+-]?\d+)$/.exec(text);
+      if (match) {
+        const digits = match[2].length + (match[3] || "").length, point = match[2].length + Number(match[4]);
+        const expanded = match[1].length + (point <= 0 ? 2 - point + digits : point >= digits ? point : digits + 1);
+        bytes += Math.max(0, expanded - text.length);
+      }
+    } else if (Array.isArray(node)) {
+      bytes += Math.max(0, node.length - 1);
+      for (const child of node) visit(child);
+    } else if (node && typeof node === "object") {
+      const object = node, keys = Object.keys(object);
+      bytes += keys.length + Math.max(0, keys.length - 1);
+      for (const key of keys) visit(object[key]);
+    }
+  }
+  visit(value);
+  return bytes;
+}
+function economyCampaignLootRows(value, strict = false) {
+  if (!Array.isArray(value) || value.length > 256) throw Error("MATCH_REWARD_RULES_INVALID");
+  return value.map((input) => {
+    const row = economyMatchObject(input), item = row.item_id, resource = row.resource_id;
+    if (strict && Object.keys(row).some((key) => ["quantity", "item_id", "resource_id", "group", "drop_rate", "group_drop_rate", "weight"].indexOf(key) < 0))
+      throw Error("MATCH_REWARD_RULES_INVALID");
+    if (item === void 0 === (resource === void 0)) throw Error("MATCH_REWARD_RULES_INVALID");
+    const result = { quantity: economyCampaignNumber(row.quantity, 1, Number.MAX_SAFE_INTEGER, true) };
+    if (item !== void 0) result.item_id = economyCampaignText(item, 160);
+    else result.resource_id = economyCampaignText(resource, 160);
+    if (row.group !== void 0) result.group = economyCampaignText(row.group, 32);
+    for (const key of ["drop_rate", "group_drop_rate"]) if (row[key] !== void 0)
+      result[key] = economyCampaignNumber(row[key], 0, 1);
+    if (row.weight !== void 0) result.weight = economyCampaignNumber(row.weight, 0, 1e9);
+    return result;
+  });
+}
+function economyCampaignReadRewardRules(value) {
+  if (economyCampaignJsonSize(value) > 131072) throw Error("MATCH_REWARD_RULES_LIMIT");
+  const data = economyMatchObject(value);
+  const keys = [
+    "version",
+    "stage_id",
+    "difficulty_id",
+    "arc_id",
+    "is_boss",
+    "is_training",
+    "exp_multiplier",
+    "max_base_exp",
+    "min_win_duration_ms",
+    "grades",
+    "loot_by_grade",
+    "ticket_probabilities",
+    "tower_ticket_rate"
+  ];
+  if (data.version === 2) keys.push("grant_inputs");
+  if (Object.keys(data).length !== keys.length || keys.some((key) => !Object.prototype.hasOwnProperty.call(data, key)) || data.version !== 1 && data.version !== 2)
+    throw Error("MATCH_REWARD_RULES_INVALID");
+  economyCampaignText(data.stage_id, 128);
+  economyCampaignText(data.difficulty_id, 64);
+  economyCampaignText(data.arc_id, 128);
+  if (typeof data.is_boss !== "boolean" || typeof data.is_training !== "boolean" || data.is_training !== (data.stage_id === "stage_0_1" || data.arc_id === "arc_0")) throw Error("MATCH_REWARD_RULES_INVALID");
+  economyCampaignNumber(data.exp_multiplier, 0, 1e6);
+  economyCampaignNumber(data.max_base_exp, 0, Number.MAX_SAFE_INTEGER, true);
+  economyCampaignNumber(data.min_win_duration_ms, 0, 864e5, true);
+  if (!Array.isArray(data.grades) || !Array.isArray(data.ticket_probabilities)) throw Error("MATCH_REWARD_RULES_INVALID");
+  for (const row of data.grades) {
+    const grade = economyMatchObject(row);
+    if (Object.keys(grade).sort().join(",") !== "above,grade,multiplier") throw Error("MATCH_REWARD_RULES_INVALID");
+  }
+  sweepValidateConfig({
+    version: 1,
+    enabled: true,
+    round_duration_ms: 1e3,
+    max_rounds: 1,
+    ticket_cost: 1,
+    stamina_cost: 1,
+    grades: data.grades,
+    ticket_probabilities: data.ticket_probabilities
+  });
+  const tables = economyMatchObject(data.loot_by_grade);
+  if (Object.keys(tables).sort().join(",") !== "A,B,C,D,S") throw Error("MATCH_REWARD_RULES_INVALID");
+  for (const grade of ["S", "A", "B", "C", "D"]) {
+    economyCampaignLootRows(tables[grade], true);
+  }
+  economyCampaignNumber(data.tower_ticket_rate, 0, 1);
+  if (data.version === 2) {
+    economyMatchObject(data.grant_inputs);
+    economyCampaignReadGrantInputs(data.grant_inputs, data);
+  }
+  return JSON.parse(JSON.stringify(data));
+}
+function economyCampaignGrantScope(nk, input, rewardInput, preValidated = false) {
+  const rewards = preValidated ? rewardInput : economyCampaignReadRewardRules(rewardInput);
+  const data = preValidated ? input : economyCampaignReadGrantInputs(input, rewards);
+  const definitions = /* @__PURE__ */ new Map();
+  for (const value of data.items) definitions.set(String(value.id), { stackable: value.stackable, max_stack: Number(value.max_stack) });
+  const scoped = Object.create(nk);
+  scoped.sqlQuery = (sql, params = []) => {
+    if (sql === "SELECT stackable, max_stack FROM game_items WHERE id = $1") {
+      if (params.length !== 1 || typeof params[0] !== "string") throw Error("MATCH_GRANT_QUERY_INVALID");
+      const definition = definitions.get(params[0]);
+      if (!definition) throw Error("MATCH_GRANT_QUERY_INVALID");
+      return [{ stackable: definition.stackable, max_stack: definition.max_stack }];
+    }
+    if (/\bgame_items\b/i.test(sql)) throw Error("MATCH_GRANT_QUERY_INVALID");
+    return nk.sqlQuery(sql, params);
+  };
+  return { nk: scoped, inputs: data };
+}
+function economyCampaignRequiredGrantIds(rewards) {
+  const required = /* @__PURE__ */ new Set();
+  for (const grade of ["S", "A", "B", "C", "D"]) for (const row of rewards.loot_by_grade[grade]) if (row.item_id !== void 0) required.add(String(row.item_id));
+  if (!rewards.is_training) {
+    if (rewards.ticket_probabilities[0] < 1) required.add(SWEEP_TICKET);
+    if (campaignFinalBossStage(rewards.stage_id, rewards.is_boss) && rewards.tower_ticket_rate > 0) required.add(TOWER_SWEEP_TICKET);
+  }
+  return required;
+}
+function economyCampaignReadGrantInputs(input, rewards) {
+  const data = economyHeroObject(economyHeroBoundedCopy(economyHeroDecode(input, 262144), { bytes: 262144, nodes: 1e4, depth: 4, array: 1282 }));
+  economyHeroKeys(data, ["version", "items"]);
+  if (data.version !== 1 || !Array.isArray(data.items) || data.items.length > 1282) throw Error("MATCH_GRANT_INPUT_INVALID");
+  const required = economyCampaignRequiredGrantIds(rewards);
+  const definitions = /* @__PURE__ */ new Map();
+  for (const value of data.items) {
+    const row = economyHeroObject(value);
+    economyHeroKeys(row, ["id", "stackable", "max_stack"]);
+    const id = economyCampaignText(row.id, 160);
+    if (typeof row.stackable !== "boolean" || !Number.isSafeInteger(row.max_stack) || Number(row.max_stack) < 1 || definitions.has(id) || !required.has(id)) throw Error("MATCH_GRANT_INPUT_INVALID");
+    if (/^talisman_fragment_([1-9]|[12][0-9]|30)$/.test(id) && (row.stackable !== true || row.max_stack !== 999999)) throw Error("MATCH_GRANT_INPUT_INVALID");
+    definitions.set(id, { stackable: row.stackable, max_stack: Number(row.max_stack) });
+  }
+  if (definitions.size !== required.size) throw Error("MATCH_GRANT_INPUT_INVALID");
+  return data;
+}
+function economyCampaignCaptureGrantInputs(rows, rewards) {
+  const byId = /* @__PURE__ */ new Map();
+  for (const row of rows) {
+    const id = economyCampaignText(row.id, 160);
+    if (byId.has(id)) throw Error("MATCH_GRANT_INPUT_INVALID");
+    byId.set(id, row);
+  }
+  const items = [];
+  for (const id of Array.from(economyCampaignRequiredGrantIds(rewards)).sort()) {
+    if (/^talisman_fragment_([1-9]|[12][0-9]|30)$/.test(id)) {
+      items.push({ id, stackable: true, max_stack: 999999 });
+      continue;
+    }
+    const row = byId.get(id);
+    if (!row) throw Error("MATCH_GRANT_INPUT_INVALID");
+    if (row.stackable !== null && typeof row.stackable !== "boolean") throw Error("MATCH_GRANT_INPUT_INVALID");
+    const raw = row.max_stack;
+    if (raw !== null && (typeof raw !== "number" && (typeof raw !== "string" || !/^\d+$/.test(raw)))) throw Error("MATCH_GRANT_INPUT_INVALID");
+    const limit = Math.max(1, Math.floor(Number(raw || 999)));
+    items.push({ id, stackable: row.stackable !== false, max_stack: limit });
+  }
+  return economyCampaignReadGrantInputs({ version: 1, items }, rewards);
+}
+function economyCampaignRewardSnapshot(nk, stageId, difficultyId, run, ruleInputs) {
+  economyCampaignText(stageId, 128);
+  economyCampaignText(difficultyId, 64);
+  const stages = nk.sqlQuery("SELECT exp_weight,is_boss,arc_id FROM game_stages WHERE id=$1 LIMIT 2", [stageId]);
+  const levels = nk.sqlQuery("SELECT exp_multiplier,gold_reward,loot_table,boss_loot_table FROM game_stage_levels WHERE stage_id=$1 AND level_id=$2 LIMIT 2", [stageId, difficultyId]);
+  if (stages.length !== 1 || levels.length !== 1) throw Error("MATCH_REWARD_RULES_INVALID");
+  const stage = stages[0], level = Object.assign({}, levels[0]);
+  if (typeof stage.is_boss !== "boolean") throw Error("MATCH_REWARD_RULES_INVALID");
+  economyCampaignText(stage.arc_id, 128);
+  const sqlNumber = (value2, max = 1e6, integral = false) => {
+    if (typeof value2 !== "number" && (typeof value2 !== "string" || !/^\d+(\.\d+)?$/.test(value2))) throw Error("MATCH_REWARD_RULES_INVALID");
+    return economyCampaignNumber(Number(value2), 0, max, integral);
+  };
+  const exp = sqlNumber(stage.exp_weight) * sqlNumber(level.exp_multiplier);
+  sqlNumber(level.gold_reward, Number.MAX_SAFE_INTEGER, true);
+  for (const key of ["loot_table", "boss_loot_table"]) {
+    const raw = level[key];
+    if (typeof raw === "string" && raw.length > 131072) throw Error("MATCH_REWARD_RULES_LIMIT");
+    if (Array.isArray(raw) && raw.length > 131072) throw Error("MATCH_REWARD_RULES_LIMIT");
+    if (raw && typeof raw === "object" && typeof raw.byteLength === "number" && Number(raw.byteLength) > 131072) throw Error("MATCH_REWARD_RULES_LIMIT");
+    const table = parseJsonb(raw);
+    if (!Array.isArray(table) || table.length > 256 || economyCampaignJsonSize(table) > 131072) throw Error("MATCH_REWARD_RULES_LIMIT");
+    for (const row of table) economyMatchObject(row);
+    level[key] = table;
+  }
+  const rules = ruleInputs ? sweepValidateConfig(ruleInputs.stage_sweep) : sweepConfig(nk), cache = {};
+  const catalog = Object.create(nk);
+  catalog.sqlQuery = (sql, params) => {
+    let bounded, limit;
+    if (sql === "SELECT element FROM game_arcs WHERE id = $1") {
+      bounded = sql + " LIMIT 2";
+      limit = 1;
+    } else if (sql === "SELECT id, element FROM game_talismans WHERE tier = $1 ORDER BY id") {
+      bounded = sql + " LIMIT 257";
+      limit = 256;
+    } else throw Error("MATCH_REWARD_QUERY_INVALID");
+    const key = JSON.stringify([sql, params]);
+    if (!Object.prototype.hasOwnProperty.call(cache, key)) {
+      const rows = nk.sqlQuery(bounded, params);
+      if (rows.length > limit) throw Error("MATCH_REWARD_RULES_LIMIT");
+      if (!rows.length) throw Error("MATCH_REWARD_RULES_INVALID");
+      if (limit === 256) for (const row of rows) {
+        sqlNumber(row.id, Number.MAX_SAFE_INTEGER, true);
+        if (Number(row.id) < 1) throw Error("MATCH_REWARD_RULES_INVALID");
+        economyCampaignText(row.element, 64);
+      }
+      cache[key] = rows;
+    }
+    return cache[key];
+  };
+  const tables = {};
+  for (const row of rules.grades)
+    tables[row.grade] = economyCampaignLootRows(sweepRewardTable(catalog, stageId, difficultyId, stage, level, row.grade, rules));
+  const value = {
+    version: 1,
+    stage_id: stageId,
+    difficulty_id: difficultyId,
+    arc_id: stage.arc_id,
+    is_boss: stage.is_boss,
+    is_training: stageId === "stage_0_1" || stage.arc_id === "arc_0",
+    exp_multiplier: exp,
+    max_base_exp: run.max_stage_base_exp,
+    min_win_duration_ms: run.min_win_duration_ms,
+    grades: rules.grades.map((row) => ({ grade: row.grade, above: row.above, multiplier: row.multiplier })),
+    loot_by_grade: tables,
+    ticket_probabilities: rules.ticket_probabilities.slice(),
+    tower_ticket_rate: campaignFinalBossStage(stageId, stage.is_boss) ? (ruleInputs ? towerSweepValidateConfig(ruleInputs.tower_sweep) : towerSweepConfig(nk)).boss_ticket_rates[difficultyId] : 0
+  };
+  return economyCampaignReadRewardRules(value);
+}
+function economyCampaignGrade(rules, ratio, won) {
+  if (typeof won !== "boolean") throw Error("INVALID_MATCH_REQUEST");
+  if (!won) return "";
+  economyCampaignNumber(ratio, 0, 1);
+  return rules.grades.find((row) => ratio > row.above).grade;
+}
+function economyCampaignTicketQuantity(rules, roll) {
+  if (typeof roll !== "number" || !Number.isFinite(roll) || roll < 0 || roll >= 1) throw Error("INVALID_MATCH_REQUEST");
+  return roll < rules.ticket_probabilities[0] ? 0 : roll < rules.ticket_probabilities[0] + rules.ticket_probabilities[1] ? 1 : 2;
+}
+function economyHeroDecode(value, maxBytes = 262144) {
+  if (typeof value === "string" && value.length > maxBytes) throw Error("MATCH_HERO_INPUTS_LIMIT");
+  if (Array.isArray(value) && typeof value[0] === "number" && value.length > maxBytes) throw Error("MATCH_HERO_INPUTS_LIMIT");
+  if (value && typeof value === "object" && typeof value.byteLength === "number" && Number(value.byteLength) > maxBytes) throw Error("MATCH_HERO_INPUTS_LIMIT");
+  return parseJsonb(value);
+}
+function economyHeroObject(value) {
+  const parsed = economyHeroDecode(value);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw Error("MATCH_HERO_INPUTS_INVALID");
+  return parsed;
+}
+function economyFastLeafJsonBytes(value) {
+  let bytes = 2;
+  for (let i = 0; i < value.length; i++) {
+    const c = value.charCodeAt(i);
+    if (c >= 32 && c < 127 && c !== 34 && c !== 92) bytes++;
+    else return economyCampaignUtf8Size(JSON.stringify(value));
+  }
+  return bytes;
+}
+function economyHeroKeys(value, keys) {
+  const actual = Object.keys(value);
+  if (actual.length !== keys.length) throw Error("MATCH_HERO_INPUTS_INVALID");
+  if (actual.length === 1) {
+    if (actual[0] !== keys[0]) throw Error("MATCH_HERO_INPUTS_INVALID");
+    return;
+  }
+  if (actual.sort().join(",") !== keys.slice().sort().join(",")) throw Error("MATCH_HERO_INPUTS_INVALID");
+}
+function economyHeroBoundedCopy(value, limits = { bytes: 65536, nodes: 8192, depth: 10, array: 1024 }) {
+  const budget = { nodes: 0, bytes: 0 };
+  const add = (bytes) => {
+    budget.bytes += bytes;
+    if (budget.bytes > limits.bytes) throw Error("MATCH_HERO_INPUTS_LIMIT");
+  };
+  const copy = (input, depth) => {
+    if (++budget.nodes > limits.nodes || depth > limits.depth) throw Error("MATCH_HERO_INPUTS_LIMIT");
+    if (input === null) {
+      add(4);
+      return input;
+    }
+    const t = typeof input;
+    if (t === "boolean") {
+      add(input ? 4 : 5);
+      return input;
+    }
+    if (t === "number") {
+      if (!Number.isFinite(input) || Math.abs(input) > Number.MAX_SAFE_INTEGER) throw Error("MATCH_HERO_INPUTS_INVALID");
+      add(String(input).length);
+      return input;
+    }
+    if (t === "string") {
+      if (input.length > 2048) throw Error("MATCH_HERO_INPUTS_LIMIT");
+      add(economyFastLeafJsonBytes(input));
+      return input;
+    }
+    if (Array.isArray(input)) {
+      if (input.length > limits.array) throw Error("MATCH_HERO_INPUTS_LIMIT");
+      add(2 + Math.max(0, input.length - 1));
+      return input.map((item) => copy(item, depth + 1));
+    }
+    if (t !== "object") throw Error("MATCH_HERO_INPUTS_INVALID");
+    const object = input, keys = Object.keys(object), out = {};
+    if (keys.length > 128) throw Error("MATCH_HERO_INPUTS_LIMIT");
+    add(2 + Math.max(0, keys.length - 1));
+    for (const key of keys) {
+      if (!key.length || key.length > 128 || ["__proto__", "constructor", "prototype"].indexOf(key) >= 0) throw Error("MATCH_HERO_INPUTS_INVALID");
+      add(economyFastLeafJsonBytes(key) + 1);
+      out[key] = copy(object[key], depth + 1);
+    }
+    return out;
+  };
+  return copy(value, 0);
+}
+function economyHeroIds(value) {
+  const array = economyHeroDecode(value);
+  if (!Array.isArray(array) || array.length > 64) throw Error("MATCH_HERO_INPUTS_INVALID");
+  const ids = array.map((id) => economyCampaignText(id, 160));
+  if (new Set(ids).size !== ids.length) throw Error("MATCH_HERO_INPUTS_INVALID");
+  return ids;
+}
+function economyHeroNumericMap(value, nonnegative = false, integral = false) {
+  const object = economyHeroObject(value);
+  if (Object.keys(object).length > 64) throw Error("MATCH_HERO_INPUTS_LIMIT");
+  for (const key of Object.keys(object)) {
+    economyCampaignText(key, 64);
+    economyCampaignNumber(object[key], nonnegative ? 0 : -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER, integral);
+  }
+  return object;
+}
+function economyCampaignValidateSkills(skills, expected) {
+  if (expected.length > 64 || !Array.isArray(skills) || skills.length !== expected.length) throw Error("MATCH_HERO_INPUTS_INVALID");
+  for (let index = 0; index < skills.length; index++) {
+    const skill = economyHeroObject(skills[index]);
+    economyHeroKeys(skill, ["id", "element", "skill_class", "activation", "skill_type", "hero_level_unlock", "criteria_unlock", "cast_config", "levels"]);
+    if (skill.id !== expected[index] || ["neutral", "metal", "wood", "water", "fire", "earth", "thunder"].indexOf(String(skill.element)) < 0 || typeof skill.element !== "string" || ["active", "passive", "buff"].indexOf(String(skill.skill_class)) < 0) throw Error("MATCH_HERO_INPUTS_INVALID");
+    if (skill.id === "hero_basic_attack" && skill.element !== "neutral") throw Error("MATCH_HERO_INPUTS_INVALID");
+    economyCampaignText(skill.activation, 64);
+    economyCampaignText(skill.skill_type, 64);
+    economyCampaignNumber(skill.hero_level_unlock, 1, 1e3, true);
+    economyHeroObject(skill.criteria_unlock);
+    economyHeroObject(skill.cast_config);
+    if (!Array.isArray(skill.levels) || !skill.levels.length || skill.levels.length > 100) throw Error("MATCH_HERO_INPUTS_INVALID");
+    for (let i = 0; i < skill.levels.length; i++) {
+      const level = economyHeroObject(skill.levels[i]);
+      if (level.level !== i + 1 || Object.keys(level).some((key) => ["level", "stats", "cast_config", "effects", "passive_effects"].indexOf(key) < 0)) throw Error("MATCH_HERO_INPUTS_INVALID");
+      economyHeroObject(level.stats);
+      if (level.cast_config !== void 0) economyHeroObject(level.cast_config);
+      for (const key of ["effects", "passive_effects"]) if (level[key] !== void 0 && !Array.isArray(level[key])) throw Error("MATCH_HERO_INPUTS_INVALID");
+    }
+  }
+}
+function economyCampaignReadHeroInputs(input) {
+  const data = economyHeroObject(economyHeroBoundedCopy(economyHeroDecode(input)));
+  economyHeroKeys(data, [
+    "version",
+    "hero_id",
+    "profile_version",
+    "heroes_version",
+    "user_level",
+    "hero_level",
+    "main_element",
+    "element_affinities",
+    "root_levels",
+    "leveling",
+    "definition",
+    "skills"
+  ]);
+  if (data.version !== 1) throw Error("MATCH_HERO_INPUTS_INVALID");
+  for (const key of ["hero_id", "profile_version", "heroes_version"]) {
+    economyCampaignText(data[key], key === "hero_id" ? 160 : 128);
+    if (data[key] === "*") throw Error("MATCH_HERO_INPUTS_INVALID");
+  }
+  const leveling = economyHeroObject(data.leveling);
+  economyHeroKeys(leveling, ["max_user_level", "max_hero_level", "user_exp_required", "hero_exp_required"]);
+  const caps = persistentLevelingValue(leveling);
+  const user = economyCampaignNumber(data.user_level, 1, caps.max_user_level, true);
+  economyCampaignNumber(data.hero_level, 1, Math.min(user, caps.max_hero_level), true);
+  if (data.main_element !== null) economyCampaignText(data.main_element, 64);
+  economyHeroNumericMap(data.element_affinities, true);
+  if (data.root_levels !== null) economyHeroNumericMap(data.root_levels, true, true);
+  const definition = economyHeroObject(data.definition);
+  economyHeroKeys(definition, ["element", "auto_basic_attack", "basic_attack_range", "attributes", "level_up_stats", "starting_skills", "skill_pool"]);
+  if (["", "neutral", "metal", "wood", "water", "fire", "earth", "thunder"].indexOf(String(definition.element)) < 0 || typeof definition.element !== "string" || typeof definition.auto_basic_attack !== "boolean") throw Error("MATCH_HERO_INPUTS_INVALID");
+  if (definition.basic_attack_range !== null) economyCampaignNumber(definition.basic_attack_range, 0, Number.MAX_SAFE_INTEGER);
+  const attrs = economyHeroNumericMap(definition.attributes);
+  for (const key of ["hp", "atk", "def", "move_speed", "attack_speed", "attack_range"]) economyCampaignNumber(attrs[key], key === "hp" ? Number.MIN_VALUE : 0, Number.MAX_SAFE_INTEGER);
+  economyHeroNumericMap(definition.level_up_stats);
+  const starting = economyHeroIds(definition.starting_skills), pool = economyHeroIds(definition.skill_pool);
+  if (starting.some((id) => pool.indexOf(id) < 0)) throw Error("MATCH_HERO_INPUTS_INVALID");
+  const expected = pool.slice();
+  if (definition.auto_basic_attack && expected.indexOf("hero_basic_attack") < 0) expected.push("hero_basic_attack");
+  expected.sort();
+  economyCampaignValidateSkills(data.skills, expected);
+  return data;
+}
+function economyCampaignGrowthScope(nk, input, preValidated = false) {
+  const hero = preValidated ? input : economyCampaignReadHeroInputs(input), definition = economyHeroObject(hero.definition);
+  const leveling = persistentLevelingValue(hero.leveling), scoped = Object.create(nk);
+  scoped.__readPersistentLeveling = () => leveling;
+  scoped.sqlQuery = (sql, params) => {
+    if (sql === "SELECT attributes, level_up_stats FROM game_heroes WHERE id = $1") {
+      if (params.length !== 1 || params[0] !== hero.hero_id) throw Error("MATCH_REPORT_CONFLICT");
+      return [{ attributes: Object.assign({}, definition.attributes), level_up_stats: Object.assign({}, definition.level_up_stats) }];
+    }
+    return nk.sqlQuery(sql, params);
+  };
+  return { nk: scoped, hero };
+}
+function economyCampaignSkillInputs(nk, ids) {
+  const cat = nk.__c277Catalog;
+  let skills;
+  if (cat) {
+    skills = [];
+    for (const id of ids) {
+      const row = cat.skillsById[id];
+      if (row) skills.push(row);
+    }
+  } else {
+    skills = ids.length ? nk.sqlQuery(`SELECT id,element,skill_class,activation,skill_type,hero_level_unlock,criteria_unlock,cast_config,levels
+            FROM game_skills WHERE id IN(SELECT jsonb_array_elements_text($1::jsonb)) ORDER BY id LIMIT 65`, [JSON.stringify(ids)]) : [];
+  }
+  if (skills.length !== ids.length) throw Error("MATCH_HERO_INPUTS_INVALID");
+  skills.sort((a, b) => String(a.id) < String(b.id) ? -1 : String(a.id) > String(b.id) ? 1 : 0);
+  return skills.map((skill) => {
+    const entries = economyHeroDecode(skill.levels);
+    if (!Array.isArray(entries) || entries.length > 100) throw Error("MATCH_HERO_INPUTS_LIMIT");
+    return {
+      id: skill.id,
+      element: skill.element,
+      skill_class: skill.skill_class,
+      activation: skill.activation,
+      skill_type: skill.skill_type,
+      hero_level_unlock: skill.hero_level_unlock,
+      criteria_unlock: economyHeroDecode(skill.criteria_unlock),
+      cast_config: economyHeroDecode(skill.cast_config),
+      levels: entries.map((entry) => {
+        const source = economyHeroObject(entry), out = { level: source.level, stats: source.stats };
+        for (const key of ["cast_config", "effects", "passive_effects"]) if (source[key] !== void 0) out[key] = source[key];
+        return out;
+      })
+    };
+  });
+}
+function economyCampaignHeroInputs(nk, userId, heroId, profileObject, heroesObject) {
+  economyMatchUuid(userId);
+  economyCampaignText(heroId, 160);
+  for (const pair of [[profileObject, "player_profiles", "main"], [heroesObject, "player_heroes", "states"]]) {
+    const row = pair[0];
+    if (!row || row.userId !== userId || row.collection !== pair[1] || row.key !== pair[2] || typeof row.version !== "string" || !row.version.length || row.version === "*") throw Error("MATCH_HERO_INPUTS_INVALID");
+  }
+  const profile = economyHeroObject(profileObject.value), states = economyHeroObject(heroesObject.value).heroes;
+  if (!Array.isArray(states) || states.length > 256) throw Error("MATCH_HERO_INPUTS_LIMIT");
+  const selected = states.filter((value) => economyHeroObject(value).hero_id === heroId);
+  if (selected.length !== 1 || selected[0].owned !== true) throw Error("MATCH_HERO_NOT_OWNED");
+  const levels = persistentLeveling(nk);
+  const rows = nk.sqlQuery("SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,starting_skills,skill_pool FROM game_heroes WHERE id=$1 LIMIT 2", [heroId]);
+  if (rows.length !== 1) throw Error("MATCH_HERO_INPUTS_INVALID");
+  const hero = rows[0], starting = economyHeroIds(hero.starting_skills), pool = economyHeroIds(hero.skill_pool);
+  const ids = pool.slice();
+  if (hero.auto_basic_attack && ids.indexOf("hero_basic_attack") < 0) ids.push("hero_basic_attack");
+  if (ids.length > 64) throw Error("MATCH_HERO_INPUTS_LIMIT");
+  ids.sort();
+  const normalized = economyCampaignSkillInputs(nk, ids);
+  return economyCampaignReadHeroInputs({
+    version: 1,
+    hero_id: heroId,
+    profile_version: profileObject.version,
+    heroes_version: heroesObject.version,
+    user_level: profile.level,
+    hero_level: selected[0].level,
+    main_element: profile.main_element === void 0 ? null : profile.main_element,
+    element_affinities: profile.element_affinities,
+    root_levels: profile.elements === void 0 ? null : profile.elements,
+    leveling: {
+      max_user_level: levels.max_user_level,
+      max_hero_level: levels.max_hero_level,
+      user_exp_required: levels.user_exp_required,
+      hero_exp_required: levels.hero_exp_required
+    },
+    definition: {
+      element: hero.element,
+      auto_basic_attack: hero.auto_basic_attack,
+      basic_attack_range: hero.basic_attack_range,
+      attributes: economyHeroDecode(hero.attributes),
+      level_up_stats: economyHeroDecode(hero.level_up_stats),
+      starting_skills: starting,
+      skill_pool: pool
+    },
+    skills: normalized
+  });
+}
+function economyCampaignReadEquipmentInputs(input) {
+  const data = economyHeroObject(economyHeroBoundedCopy(economyHeroDecode(input)));
+  economyHeroKeys(data, data.version === 2 ? ["version", "inventory_version", "rules", "equipped", "skills"] : ["version", "inventory_version", "rules", "equipped"]);
+  if (data.version !== 1 && data.version !== 2 || data.inventory_version === "*") throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+  economyCampaignText(data.inventory_version, 128, "MATCH_EQUIPMENT_INPUTS_INVALID");
+  const rules = economyHeroObject(data.rules);
+  economyHeroKeys(rules, ["max_equipped_talismans", "durability_tiers", "default_durability_loss_win", "default_durability_loss_loss"]);
+  if (rules.max_equipped_talismans !== 1) throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+  for (const key of ["default_durability_loss_win", "default_durability_loss_loss"]) economyCampaignNumber(rules[key], 0, 100, true, "MATCH_EQUIPMENT_INPUTS_INVALID");
+  if (rules.durability_tiers !== null && (!Array.isArray(rules.durability_tiers) || !rules.durability_tiers.length || rules.durability_tiers.length > 16)) throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+  let previous = -1;
+  for (const value of rules.durability_tiers === null ? [] : rules.durability_tiers) {
+    const tier = economyHeroObject(value);
+    economyHeroKeys(tier, ["max", "factor"]);
+    const max = economyCampaignNumber(tier.max, 0, 100, false, "MATCH_EQUIPMENT_INPUTS_INVALID");
+    if (max <= previous) throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+    previous = max;
+    economyCampaignNumber(tier.factor, 0, 1, false, "MATCH_EQUIPMENT_INPUTS_INVALID");
+  }
+  if (rules.durability_tiers !== null && previous !== 100 || !Array.isArray(data.equipped) || data.equipped.length > 1) throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+  for (const value of data.equipped) {
+    const item = economyHeroObject(value);
+    economyHeroKeys(item, [
+      "instance_id",
+      "item_id",
+      "quantity",
+      "level",
+      "durability",
+      "skill_id",
+      "max_battle_uses",
+      "current_stats",
+      "base_rolled_stats",
+      "definition"
+    ]);
+    economyCampaignText(item.instance_id, 160, "MATCH_EQUIPMENT_INPUTS_INVALID");
+    economyCampaignText(item.item_id, 160, "MATCH_EQUIPMENT_INPUTS_INVALID");
+    if (!/^talisman_[0-9]+$/.test(String(item.item_id)) || item.quantity !== 1) throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+    const def = economyHeroObject(item.definition);
+    economyHeroKeys(def, [
+      "element",
+      "skill_id",
+      "max_level",
+      "max_durability",
+      "max_battle_uses",
+      "durability_cost_per_cast",
+      "durability_cost_per_battle",
+      "base_stats",
+      "stat_growth"
+    ]);
+    if (typeof def.element !== "string" || ["neutral", "metal", "wood", "water", "fire", "earth", "thunder"].indexOf(def.element) < 0) throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+    economyCampaignText(def.skill_id, 160, "MATCH_EQUIPMENT_INPUTS_INVALID");
+    const cap = economyCampaignNumber(def.max_level, 1, 1e3, true, "MATCH_EQUIPMENT_INPUTS_INVALID");
+    const durability = economyCampaignNumber(def.max_durability, 1, 100, true, "MATCH_EQUIPMENT_INPUTS_INVALID");
+    economyCampaignNumber(item.level, 1, cap, true, "MATCH_EQUIPMENT_INPUTS_INVALID");
+    economyCampaignNumber(item.durability, 0, durability, true, "MATCH_EQUIPMENT_INPUTS_INVALID");
+    for (const key of ["max_battle_uses", "durability_cost_per_cast", "durability_cost_per_battle"]) economyCampaignNumber(def[key], 0, 1e4, true, "MATCH_EQUIPMENT_INPUTS_INVALID");
+    if (item.skill_id !== null && item.skill_id !== def.skill_id) throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+    if (item.max_battle_uses !== null && item.max_battle_uses !== def.max_battle_uses) throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+    for (const key of ["current_stats", "base_rolled_stats"]) if (item[key] !== null) economyHeroNumericMap(item[key]);
+    economyHeroNumericMap(def.base_stats);
+    economyHeroNumericMap(def.stat_growth);
+  }
+  if (data.version === 2) {
+    const ids = data.equipped.map((value) => String(economyHeroObject(economyHeroObject(value).definition).skill_id));
+    economyCampaignValidateSkills(data.skills, ids);
+  }
+  return data;
+}
+function economyCampaignTalismanProjection(input, preValidated = false) {
+  const equipment = preValidated ? input : economyCampaignReadEquipmentInputs(input);
+  const item = equipment.equipped[0];
+  if (!item) return null;
+  const definition = economyHeroObject(item.definition);
+  return {
+    instance_id: item.instance_id,
+    item_id: item.item_id,
+    skill_id: definition.skill_id,
+    level: item.level,
+    durability: item.durability,
+    max_uses: definition.max_battle_uses,
+    durability_cost_per_cast: definition.durability_cost_per_cast,
+    durability_cost_per_battle: definition.durability_cost_per_battle
+  };
+}
+function economyCampaignDurabilityPlan(input, runTalisman, items, won, preValidated = false) {
+  const equipment = preValidated ? input : economyCampaignReadEquipmentInputs(input), projection = economyCampaignTalismanProjection(equipment, true);
+  if (typeof won !== "boolean" || !Array.isArray(items) || items.length > 2048 || economyCampaignJsonIdentity(runTalisman) !== economyCampaignJsonIdentity(projection)) throw Error("MATCH_EQUIPMENT_STATE_CONFLICT");
+  const instances = /* @__PURE__ */ new Set();
+  let selected = -1;
+  for (let index = 0; index < items.length; index++) {
+    const item = economyHeroObject(items[index]);
+    if (item.instance_id !== void 0 && item.instance_id !== null) {
+      if (typeof item.instance_id !== "string" || !item.instance_id.length || instances.has(item.instance_id)) throw Error("MATCH_EQUIPMENT_STATE_CONFLICT");
+      instances.add(item.instance_id);
+    }
+    if (item.is_equipped === true) {
+      if (selected !== -1) throw Error("MATCH_EQUIPMENT_STATE_CONFLICT");
+      selected = index;
+    } else if (item.is_equipped !== void 0 && item.is_equipped !== false) throw Error("MATCH_EQUIPMENT_STATE_CONFLICT");
+  }
+  if (projection === null) {
+    if (selected !== -1) throw Error("MATCH_EQUIPMENT_STATE_CONFLICT");
+    return { index: -1, loss: 0, durability: 0 };
+  }
+  const frozen = equipment.equipped[0], definition = economyHeroObject(frozen.definition);
+  if (selected < 0) throw Error("MATCH_EQUIPMENT_STATE_CONFLICT");
+  const current = economyHeroObject(items[selected]);
+  if (current.instance_id !== frozen.instance_id || current.item_id !== frozen.item_id || current.quantity !== 1 || current.level !== frozen.level || current.skill_id !== void 0 && current.skill_id !== definition.skill_id || current.max_battle_uses !== void 0 && current.max_battle_uses !== definition.max_battle_uses || typeof current.durability !== "number" || !Number.isSafeInteger(current.durability) || current.durability < 0 || current.durability > Number(definition.max_durability)) throw Error("MATCH_EQUIPMENT_STATE_CONFLICT");
+  const rules = economyHeroObject(equipment.rules), custom = Number(definition.durability_cost_per_battle);
+  const loss = custom > 0 ? won ? custom : custom * 2 : Number(won ? rules.default_durability_loss_win : rules.default_durability_loss_loss);
+  return { index: selected, loss, durability: Math.max(0, current.durability - loss) };
+}
+function economyCampaignEquipmentSelection(userId, inventoryObject) {
+  economyMatchUuid(userId);
+  if (!inventoryObject || inventoryObject.userId !== userId || inventoryObject.collection !== "player_inventory" || inventoryObject.key !== "items" || typeof inventoryObject.version !== "string" || !inventoryObject.version.length || inventoryObject.version === "*") throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+  const inventory = economyHeroObject(inventoryObject.value).items;
+  if (!Array.isArray(inventory) || inventory.length > 2048) throw Error("MATCH_EQUIPMENT_INPUTS_LIMIT");
+  const selected = [], instances = /* @__PURE__ */ new Set();
+  for (const value of inventory) {
+    const item = economyHeroObject(value);
+    if (typeof item.instance_id === "string") {
+      if (instances.has(item.instance_id)) throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+      instances.add(item.instance_id);
+    }
+    if (item.is_equipped === true) {
+      if (selected.length) throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+      selected.push(item);
+    } else if (item.is_equipped !== void 0 && item.is_equipped !== false) throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+  }
+  return selected;
+}
+function economyCampaignEquipmentInputs(nk, userId, inventoryObject) {
+  const selected = economyCampaignEquipmentSelection(userId, inventoryObject);
+  const configRows = nk.sqlQuery("SELECT value->'talisman_system' AS value FROM game_config WHERE key = 'progression' LIMIT 2", []);
+  if (configRows.length !== 1) throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+  const config = economyHeroObject(configRows[0].value);
+  const rules = {};
+  for (const key of ["max_equipped_talismans", "durability_tiers", "default_durability_loss_win", "default_durability_loss_loss"]) rules[key] = config[key];
+  if (config.durability_tiers === void 0) rules.durability_tiers = null;
+  const equipped = selected.map((item) => {
+    economyCampaignText(item.item_id, 160, "MATCH_EQUIPMENT_INPUTS_INVALID");
+    if (item.instance_id === void 0 || item.level === void 0 || item.durability === void 0) throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+    if (!/^talisman_[0-9]+$/.test(String(item.item_id))) throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+    const rows = nk.sqlQuery("SELECT id,attributes FROM game_items WHERE id=$1 AND category='talisman' LIMIT 2", [item.item_id]);
+    if (rows.length !== 1 || rows[0].id !== item.item_id) throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+    const attrs = economyHeroObject(rows[0].attributes), definition = {};
+    for (const key of [
+      "element",
+      "skill_id",
+      "max_level",
+      "max_durability",
+      "max_battle_uses",
+      "durability_cost_per_cast",
+      "durability_cost_per_battle",
+      "base_stats",
+      "stat_growth"
+    ]) definition[key] = attrs[key];
+    return {
+      instance_id: item.instance_id,
+      item_id: item.item_id,
+      quantity: item.quantity,
+      level: item.level,
+      durability: item.durability,
+      skill_id: item.skill_id === void 0 ? null : item.skill_id,
+      max_battle_uses: item.max_battle_uses === void 0 ? null : item.max_battle_uses,
+      current_stats: item.current_stats === void 0 ? null : economyHeroDecode(item.current_stats),
+      base_rolled_stats: item.base_rolled_stats === void 0 ? null : economyHeroDecode(item.base_rolled_stats),
+      definition
+    };
+  });
+  const skills = economyCampaignSkillInputs(nk, equipped.map((item) => String(item.definition.skill_id)));
+  return economyCampaignReadEquipmentInputs({ version: 2, inventory_version: inventoryObject.version, rules, equipped, skills });
+}
+function economyCampaignReadCombatRules(input) {
+  const data = economyHeroObject(economyHeroBoundedCopy(economyHeroDecode(input)));
+  economyHeroKeys(data, ["version", "kernel", "combat_speed", "element_combat"]);
+  if (data.version !== 1 || data.kernel !== "C240-v1") throw Error("MATCH_COMBAT_RULES_INVALID");
+  const speed = economyHeroObject(data.combat_speed);
+  economyHeroKeys(speed, ["version", "hero_unit", "enemy_source_unit", "reference_spd", "skill_flight_enabled"]);
+  if (speed.version !== 1 || speed.hero_unit !== "spd_points" || speed.enemy_source_unit !== "attacks_per_second" || speed.reference_spd !== 100 || speed.skill_flight_enabled !== false) throw Error("MATCH_COMBAT_RULES_INVALID");
+  const elements = ["metal", "wood", "water", "fire", "earth"], element = economyHeroObject(data.element_combat);
+  economyHeroKeys(element, [
+    "ruleset_version",
+    "supported_elements",
+    "affinity_resistance_ratio",
+    "modifier_floor_pct",
+    "talisman_resistance_cap_pct",
+    "matchup_modifier_pct",
+    "root_levels"
+  ]);
+  if (element.ruleset_version !== 2 || !Array.isArray(element.supported_elements) || element.supported_elements.length !== 5 || elements.some((id) => element.supported_elements.filter((x) => x === id).length !== 1))
+    throw Error("MATCH_COMBAT_RULES_INVALID");
+  economyCampaignNumber(element.affinity_resistance_ratio, 0, Number.MAX_SAFE_INTEGER);
+  economyCampaignNumber(element.modifier_floor_pct, -100, Number.MAX_SAFE_INTEGER);
+  economyCampaignNumber(element.talisman_resistance_cap_pct, 0, 100);
+  const matrix = economyHeroObject(element.matchup_modifier_pct);
+  economyHeroKeys(matrix, elements);
+  for (const id of elements) {
+    const row = economyHeroObject(matrix[id]);
+    economyHeroKeys(row, elements);
+    for (const target of elements) economyCampaignNumber(row[target], -100, Number.MAX_SAFE_INTEGER);
+  }
+  const roots = economyHeroObject(element.root_levels), ids = Object.keys(roots);
+  if (ids.length > 32 || elements.some((id) => ids.indexOf(id) < 0)) throw Error("MATCH_COMBAT_RULES_INVALID");
+  for (const id of ids) {
+    if (!/^[a-z][a-z0-9_]{0,63}$/.test(id)) throw Error("MATCH_COMBAT_RULES_INVALID");
+    const levels = economyHeroObject(roots[id]), keys = Object.keys(levels);
+    if (!keys.length || levels["0"] !== 0) throw Error("MATCH_COMBAT_RULES_INVALID");
+    for (let i = 0; i < keys.length; i++) {
+      if (!Object.prototype.hasOwnProperty.call(levels, String(i))) throw Error("MATCH_COMBAT_RULES_INVALID");
+      economyCampaignNumber(levels[String(i)], 0, Number.MAX_SAFE_INTEGER);
+    }
+  }
+  return data;
+}
+function economyCampaignCombatRules(preparedProgression) {
+  const progression = economyHeroObject(preparedProgression), source = economyHeroObject(progression.element_combat);
+  const element = {};
+  for (const key of [
+    "ruleset_version",
+    "supported_elements",
+    "affinity_resistance_ratio",
+    "modifier_floor_pct",
+    "talisman_resistance_cap_pct",
+    "matchup_modifier_pct",
+    "root_levels"
+  ]) element[key] = source[key];
+  return economyCampaignReadCombatRules({ version: 1, kernel: "C240-v1", combat_speed: progression.combat_speed, element_combat: element });
+}
+function economyCampaignReadLawInputs(input) {
+  const data = economyHeroObject(economyHeroBoundedCopy(economyHeroDecode(input)));
+  economyHeroKeys(data, ["version", "profile_version", "user_level", "unlock_level", "max_level", "state", "active"]);
+  if (data.version !== 1 || data.profile_version === "*") throw Error("MATCH_LAW_INPUTS_INVALID");
+  economyCampaignText(data.profile_version, 128);
+  const user = economyCampaignNumber(data.user_level, 1, Number.MAX_SAFE_INTEGER, true);
+  const unlock = economyCampaignNumber(data.unlock_level, 1, 500, true), max = economyCampaignNumber(data.max_level, 1, 100, true);
+  let level = 0;
+  if (data.state !== null) {
+    const state = economyHeroObject(data.state);
+    economyHeroKeys(state, ["level", "revision"]);
+    level = economyCampaignNumber(state.level, 0, max, true);
+    economyCampaignNumber(state.revision, 0, Number.MAX_SAFE_INTEGER, true);
+  }
+  if (user >= unlock && level === 0) throw Error("MATCH_LAW_STATE_INVALID");
+  if (user < unlock) {
+    if (data.active !== null) throw Error("MATCH_LAW_INPUTS_INVALID");
+  } else {
+    const active = economyHeroObject(data.active);
+    economyHeroKeys(active, ["level", "aura_id", "stats"]);
+    if (active.level !== level || TL_VALID_AURAS.indexOf(String(active.aura_id)) < 0) throw Error("MATCH_LAW_INPUTS_INVALID");
+    const stats = economyHeroObject(active.stats), keys = ["persistent_damage_reduction", "dot_damage_reduction", "control_duration_reduction"];
+    economyHeroKeys(stats, keys);
+    for (const key of keys) economyCampaignNumber(stats[key], 0, 0.95);
+  }
+  return data;
+}
+function economyCampaignLawInputs(profile, config) {
+  if (!profile || profile.collection !== "player_profiles" || profile.key !== "main") throw Error("MATCH_LAW_INPUTS_INVALID");
+  const value = economyHeroObject(profile.value), rules = economyHeroObject(config), raw = value.than_luan;
+  const state = raw === void 0 ? null : economyHeroObject(raw);
+  const selected = economyHeroObject(thanLuanBattleSnapshot(value, rules));
+  return economyCampaignReadLawInputs({
+    version: 1,
+    profile_version: profile.version,
+    user_level: value.level,
+    unlock_level: rules.unlock_level,
+    max_level: rules.max_level,
+    state: state === null ? null : { level: state.level, revision: state.revision },
+    active: Object.keys(selected).length ? { level: selected.level, aura_id: selected.aura_id, stats: selected.stats } : null
+  });
+}
+function economyCampaignLoadoutInputs(nk, userId, heroId, profile, heroes, inventory) {
+  economyMatchUuid(userId);
+  economyCampaignText(heroId, 160);
+  const selected = economyCampaignEquipmentSelection(userId, inventory);
+  const itemId = selected.length ? economyCampaignText(selected[0].item_id, 160) : null;
+  const rows = nk.sqlQuery(`WITH hero AS MATERIALIZED (
+        SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,starting_skills,skill_pool
+        FROM game_heroes WHERE id=$1 LIMIT 2
+    ), item AS MATERIALIZED (
+        SELECT id,attributes FROM game_items WHERE id=$2 AND category='talisman' LIMIT 2
+    ), skill_ids AS (
+        SELECT jsonb_array_elements_text(skill_pool) AS id FROM hero
+        UNION SELECT 'hero_basic_attack' FROM hero WHERE auto_basic_attack=true
+        UNION SELECT attributes->>'skill_id' FROM item
+    ), skills AS (
+        SELECT id,element,skill_class,activation,skill_type,hero_level_unlock,criteria_unlock,cast_config,levels
+        FROM game_skills WHERE id IN(SELECT id FROM skill_ids) ORDER BY id LIMIT 66
+    ), law_config AS (
+        SELECT unlock_level,max_level,charm_item_id,charm_multiplier FROM game_than_luan_config WHERE id='default' LIMIT 2
+    ), law_levels AS (
+        SELECT level,aura_id,gold_cost::TEXT AS gold_cost,success_rate,materials,
+            persistent_damage_reduction,dot_damage_reduction,control_duration_reduction
+        FROM game_than_luan_levels ORDER BY level ASC LIMIT 101
+    ), config AS (
+        SELECT jsonb_build_object('persistent_leveling',value->'persistent_leveling',
+            'combat_speed',value->'combat_speed','element_combat',value->'element_combat','talisman_system',
+            jsonb_build_object('max_equipped_talismans',value#>'{talisman_system,max_equipped_talismans}',
+                'durability_tiers',value#>'{talisman_system,durability_tiers}',
+                'default_durability_loss_win',value#>'{talisman_system,default_durability_loss_win}',
+                'default_durability_loss_loss',value#>'{talisman_system,default_durability_loss_loss}')) AS value
+        FROM game_config WHERE key='progression' LIMIT 2
+    ), roots AS (
+        SELECT r.id,r.display_name,r.description,r.icon_id,r.max_level,r.active,r.sort_order,
+            r.material_prefix,r.amplification_multiplier,r.use_template,
+            COALESCE((SELECT jsonb_agg(l) FROM (
+                SELECT level,gold_cost::TEXT,success_rate_bps,materials,attributes
+                FROM game_spirit_root_levels WHERE root_id=r.id ORDER BY level LIMIT 101
+            ) l),'[]'::jsonb) AS levels
+        FROM game_spirit_roots r ORDER BY r.sort_order,r.id LIMIT 33
+    ), templates AS (
+        SELECT level,gold_cost::TEXT,success_rate_bps,base_amplification_pct,materials
+        FROM game_spirit_root_level_templates ORDER BY level ASC LIMIT 101
+    ), captured AS MATERIALIZED (SELECT jsonb_build_object(
+        'heroes',COALESCE((SELECT jsonb_agg(h) FROM hero h),'[]'::jsonb),
+        'items',COALESCE((SELECT jsonb_agg(i) FROM item i),'[]'::jsonb),
+        'skills',COALESCE((SELECT jsonb_agg(s) FROM skills s),'[]'::jsonb),
+        'config',COALESCE((SELECT jsonb_agg(c) FROM config c),'[]'::jsonb),
+        'roots',COALESCE((SELECT jsonb_agg(r) FROM roots r),'[]'::jsonb),
+        'templates',COALESCE((SELECT jsonb_agg(t) FROM templates t),'[]'::jsonb),
+        'law_config',COALESCE((SELECT jsonb_agg(c) FROM law_config c),'[]'::jsonb),
+        'law_levels',COALESCE((SELECT jsonb_agg(l) FROM law_levels l),'[]'::jsonb))::TEXT AS catalog_text
+    ), measured AS MATERIALIZED (
+        SELECT catalog_text,octet_length(catalog_text)>262144 AS catalog_limit FROM captured
+    )
+        SELECT CASE WHEN catalog_limit THEN NULL ELSE catalog_text END AS catalog,
+            catalog_limit FROM measured`, [heroId, itemId]);
+  if (rows.length !== 1) throw Error("MATCH_LOADOUT_CATALOG_INVALID");
+  if (rows[0].catalog_limit === true) throw Error("MATCH_LOADOUT_CATALOG_LIMIT");
+  const encoded = rows[0].catalog;
+  const wireText = typeof encoded === "string" && rows[0].catalog_limit === false;
+  const catalog = economyHeroObject(encoded);
+  if (!wireText && economyCampaignJsonSize(catalog) > 262144) throw Error("MATCH_LOADOUT_CATALOG_LIMIT");
+  economyHeroKeys(catalog, ["heroes", "items", "skills", "config", "roots", "templates", "law_config", "law_levels"]);
+  for (const key of ["heroes", "items", "skills", "config", "roots", "templates", "law_config", "law_levels"]) {
+    const entries = catalog[key];
+    const limit = key === "skills" ? 65 : key === "roots" ? 32 : key === "templates" || key === "law_levels" ? 100 : 1;
+    if (!Array.isArray(entries) || entries.length > limit) throw Error("MATCH_LOADOUT_CATALOG_INVALID");
+    for (const row of entries) economyHeroObject(row);
+  }
+  if (!catalog.law_config.length || !catalog.law_levels.length) throw Error("MATCH_LAW_INPUTS_INVALID");
+  for (const row of catalog.roots) {
+    if (!Array.isArray(row.levels) || row.levels.length > 100) throw Error("MATCH_LOADOUT_CATALOG_INVALID");
+  }
+  const readOnly = { sqlQuery: (sql, params) => {
+    const query = sql.replace(/\s+/g, " ").trim();
+    if (query === "SELECT to_regclass('game_than_luan_config') AS cfg_tbl, to_regclass('game_than_luan_levels') AS lvl_tbl" && params.length === 0)
+      return [{ cfg_tbl: "game_than_luan_config", lvl_tbl: "game_than_luan_levels" }];
+    if (query === "SELECT unlock_level, max_level, charm_item_id, charm_multiplier FROM game_than_luan_config WHERE id = 'default'" && params.length === 0)
+      return catalog.law_config;
+    if (query === "SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials, persistent_damage_reduction, dot_damage_reduction, control_duration_reduction FROM game_than_luan_levels ORDER BY level ASC" && params.length === 0)
+      return catalog.law_levels;
+    if (query === "SELECT level, gold_cost::TEXT, success_rate_bps, base_amplification_pct, materials FROM game_spirit_root_level_templates ORDER BY level ASC" && params.length === 0) return catalog.templates;
+    if (query === `SELECT r.id,r.display_name,r.description,r.icon_id,r.max_level,r.active,r.sort_order, r.material_prefix,r.amplification_multiplier,r.use_template, COALESCE(jsonb_agg(jsonb_build_object('level',l.level,'gold_cost',l.gold_cost::TEXT, 'success_rate_bps',l.success_rate_bps,'materials',l.materials,'attributes',l.attributes) ORDER BY l.level) FILTER(WHERE l.level IS NOT NULL),'[]'::jsonb) AS levels FROM game_spirit_roots r LEFT JOIN game_spirit_root_levels l ON l.root_id=r.id WHERE ($1='' OR r.id=$1) GROUP BY r.id ORDER BY r.sort_order,r.id` && params.length === 1 && params[0] === "") return catalog.roots;
+    if (query === PERSISTENT_LEVELING_SQL && params.length === 0) return catalog.config;
+    if (query === "SELECT value->'talisman_system' AS value FROM game_config WHERE key = 'progression' LIMIT 2" && params.length === 0)
+      return catalog.config.map((row) => ({ value: economyHeroObject(row.value).talisman_system }));
+    if (query === "SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,starting_skills,skill_pool FROM game_heroes WHERE id=$1 LIMIT 2" && params.length === 1 && params[0] === heroId) return catalog.heroes;
+    if (query === "SELECT id,attributes FROM game_items WHERE id=$1 AND category='talisman' LIMIT 2" && params.length === 1 && params[0] === itemId) return catalog.items;
+    if (query === "SELECT id,element,skill_class,activation,skill_type,hero_level_unlock,criteria_unlock,cast_config,levels FROM game_skills WHERE id IN(SELECT jsonb_array_elements_text($1::jsonb)) ORDER BY id LIMIT 65" && params.length === 1) {
+      const ids = economyHeroIds(params[0]);
+      return catalog.skills.filter((row) => ids.indexOf(String(row.id)) >= 0);
+    }
+    throw Error("MATCH_LOADOUT_QUERY_INVALID");
+  } };
+  const heroInputs = economyCampaignHeroInputs(readOnly, userId, heroId, profile, heroes);
+  const equipmentInputs = economyCampaignEquipmentInputs(readOnly, userId, inventory);
+  const prepared = srOverlayProgression(readOnly, economyHeroObject(catalog.config[0].value));
+  const combatRules = economyCampaignCombatRules(prepared);
+  if (heroInputs.root_levels !== null) {
+    const playerRoots = economyHeroObject(heroInputs.root_levels), levels = economyHeroObject(economyHeroObject(combatRules.element_combat).root_levels);
+    for (const id of Object.keys(playerRoots)) {
+      const root = levels[id];
+      if (!root || !Object.prototype.hasOwnProperty.call(root, String(playerRoots[id]))) throw Error("MATCH_LOADOUT_CATALOG_INVALID");
+    }
+  }
+  const lawInputs = economyCampaignLawInputs(profile, thanLuanConfig(readOnly));
+  return {
+    version: 3,
+    source_versions: { player_heroes: heroes.version, player_inventory: inventory.version },
+    hero_inputs: heroInputs,
+    equipment_inputs: equipmentInputs,
+    combat_rules: combatRules,
+    law_inputs: lawInputs
+  };
+}
+function economyWaveNativeRefs(value, atlas, ids, depth = 0, budget = { nodes: 0 }) {
+  if (++budget.nodes > 1e4 || depth > 16) throw Error("MATCH_WAVE_INPUTS_LIMIT");
+  if (Array.isArray(value)) {
+    for (const row of value) economyWaveNativeRefs(row, atlas, ids, depth + 1, budget);
+    return;
+  }
+  if (!value || typeof value !== "object") return;
+  const object = value;
+  if (object.skill_id !== void 0) {
+    const id = economyCampaignText(object.skill_id, 160), skill = economyHeroObject(atlas[id]);
+    if (!Array.isArray(skill.levels) || !skill.levels.some((row) => economyHeroObject(row).level === object.level)) throw Error("MATCH_WAVE_INPUTS_INVALID");
+    ids.add(id);
+  }
+  for (const key of Object.keys(object)) economyWaveNativeRefs(object[key], atlas, ids, depth + 1, budget);
+}
+function economyCampaignResolveWave(doc, framework, difficulty, seed, version) {
+  var _a, _b, _c;
+  if (((_a = doc == null ? void 0 : doc.stage_rules) == null ? void 0 : _a.stage_designer_version) === 1) return campaignResolve(doc, framework, difficulty, seed, version);
+  if (!["normal", "epic", "legend"].includes(difficulty) || !Number.isInteger(seed) || seed < 0 || seed > 4294967295 || !EC_ID.test((doc == null ? void 0 : doc.id) || "") || !EC_ID.test((doc == null ? void 0 : doc.arc_id) || "") || typeof (doc == null ? void 0 : doc.display_name) !== "string" || !Array.isArray(doc == null ? void 0 : doc.waves) || !doc.waves.length || doc.waves.length > 100)
+    throw Error("MATCH_WAVE_INPUTS_INVALID");
+  if (((_b = doc == null ? void 0 : doc.stage_rules) == null ? void 0 : _b.enemy_framework_version) !== 2) {
+    let total_count2 = 0, total_exp2 = 0;
+    for (const wave of doc.waves) {
+      if (!ecObject(wave) || !Array.isArray(wave.entries) || !wave.entries.length || wave.entries.length > 100) throw Error("MATCH_WAVE_INPUTS_INVALID");
+      for (const entry of wave.entries) {
+        if (!ecObject(entry) || typeof entry.enemy_id !== "string" || !entry.enemy_id.length || entry.enemy_id.length > 128) throw Error("MATCH_WAVE_INPUTS_INVALID");
+        const count = Number(entry.count);
+        if (!Number.isSafeInteger(count) || count < 0 || count > 1e4) throw Error("MATCH_WAVE_INPUTS_INVALID");
+        const rawExp = entry.exp !== void 0 ? entry.exp : (_c = entry.modifiers) == null ? void 0 : _c.exp;
+        const exp = rawExp === void 0 ? 0 : Number(rawExp);
+        if (!Number.isSafeInteger(exp) || exp < 0) throw Error("MATCH_WAVE_INPUTS_INVALID");
+        total_count2 += count;
+        total_exp2 += count * exp;
+      }
+    }
+    if (total_count2 > 1e4 || !Number.isSafeInteger(total_exp2)) throw Error("MATCH_WAVE_INPUTS_LIMIT");
+    return { version: 3, compat_version: 1, stage_id: doc.id, difficulty_id: difficulty, content_version: version, seed, stage: ecCopy(doc), total_count: total_count2, total_exp: total_exp2 };
+  }
+  let total_count = 0, total_exp = 0;
+  for (const wave of doc.waves) {
+    if (!ecObject(wave) || !Array.isArray(wave.entries) || !wave.entries.length || wave.entries.length > 100) throw Error("MATCH_WAVE_INPUTS_INVALID");
+    for (const entry of wave.entries) {
+      if (!ecObject(entry) || !ecObject(entry.difficulty_overrides || {})) throw Error("MATCH_WAVE_INPUTS_INVALID");
+      for (const mode of ["normal", "epic", "legend"]) {
+        const override = (entry.difficulty_overrides || {})[mode] || {};
+        if (!ecObject(override) || Object.keys(override).some((k) => !["level", "skills", "skills_by_element", "loadout_template_id"].includes(k))) throw Error("MATCH_WAVE_INPUTS_INVALID");
+        if (ecValidateEntry(Object.assign({}, entry, override), framework, doc)) throw Error("MATCH_WAVE_INPUTS_INVALID");
+      }
+      if (!Number.isSafeInteger(entry.exp) || entry.exp < 0) throw Error("MATCH_WAVE_INPUTS_INVALID");
+      total_count += entry.count;
+      total_exp += entry.count * entry.exp;
+    }
+  }
+  if (total_count > 1e4 || !Number.isSafeInteger(total_exp)) throw Error("MATCH_WAVE_INPUTS_LIMIT");
+  return { version: 2, stage_id: doc.id, difficulty_id: difficulty, content_version: version, seed, stage: ecCopy(doc), total_count, total_exp };
+}
+function economyCampaignReadWaveInputs(input) {
+  try {
+    const data = economyHeroObject(economyHeroBoundedCopy(economyHeroDecode(input, 1048576), { bytes: 1048576, nodes: 2e5, depth: 16, array: 1e4 }));
+    economyHeroKeys(data, ["version", "run_id", "stage_id", "difficulty_id", "content_version", "seed", "document", "framework", "total_count", "total_exp"]);
+    if (data.version !== 1 || data.seed !== campaignPlanSeed(economyMatchUuid(data.run_id))) throw Error("MATCH_WAVE_INPUTS_INVALID");
+    economyCampaignText(data.stage_id, 128);
+    economyCampaignText(data.content_version, 128);
+    const doc = economyHeroObject(data.document), framework = economyHeroObject(data.framework);
+    if (doc.id !== data.stage_id || ["normal", "epic", "legend"].indexOf(String(data.difficulty_id)) < 0) throw Error("MATCH_WAVE_INPUTS_INVALID");
+    for (const pair of [["species", 64], ["skill_atlas", 128], ["loadout_templates", 64]]) {
+      if (Object.keys(economyHeroObject(framework[String(pair[0])])).length > Number(pair[1])) throw Error("MATCH_WAVE_INPUTS_LIMIT");
+    }
+    for (const key of ["native_defaults", "enemy_skill_bindings"]) economyWaveNativeRefs(framework[key], economyHeroObject(framework.skill_atlas), /* @__PURE__ */ new Set());
+    const plan = economyCampaignResolveWave(doc, framework, String(data.difficulty_id), Number(data.seed), String(data.content_version));
+    if (data.total_count !== plan.total_count || data.total_exp !== plan.total_exp) throw Error("MATCH_WAVE_INPUTS_INVALID");
+    economyCampaignNumber(data.total_count, 1, 1e4, true);
+    economyCampaignNumber(data.total_exp, 0, Number.MAX_SAFE_INTEGER, true);
+    return data;
+  } catch (error) {
+    throw Error(String(error).indexOf("LIMIT") >= 0 ? "MATCH_WAVE_INPUTS_LIMIT" : "MATCH_WAVE_INPUTS_INVALID");
+  }
+}
+function economyCampaignWaveInputs(document, frameworkInput, difficulty, runId, contentVersion) {
+  const doc = economyHeroObject(document), framework = economyHeroObject(frameworkInput);
+  economyMatchUuid(runId);
+  economyCampaignText(contentVersion, 128);
+  if (economyCampaignJsonSize(doc) > 1048576) throw Error("MATCH_WAVE_INPUTS_LIMIT");
+  const seed = campaignPlanSeed(runId), plan = economyCampaignResolveWave(doc, framework, difficulty, seed, contentVersion);
+  if (plan.compat_version === 1) {
+    const compatSelected = { catalog_version: framework.catalog_version, compat_version: 1, species: {}, skill_atlas: {}, loadout_templates: {} };
+    return economyCampaignReadWaveInputs({
+      version: 1,
+      run_id: runId,
+      stage_id: doc.id,
+      difficulty_id: difficulty,
+      content_version: contentVersion,
+      seed,
+      document: doc,
+      framework: compatSelected,
+      total_count: plan.total_count,
+      total_exp: plan.total_exp
+    });
+  }
+  const species = /* @__PURE__ */ new Set(), skills = /* @__PURE__ */ new Set(), templates = /* @__PURE__ */ new Set();
+  const atlas = economyHeroObject(framework.skill_atlas), pool = economyHeroObject(framework.loadout_templates || {});
+  for (const wave of doc.waves) for (const entry of wave.entries) {
+    species.add(String(entry.species_id));
+    const overrides = economyHeroObject(entry.difficulty_overrides || {});
+    for (const mode of ["normal", "epic", "legend"]) {
+      const effective = Object.assign({}, entry, overrides[mode] || {});
+      let branches;
+      if (effective.loadout_template_id) {
+        const id = String(effective.loadout_template_id);
+        templates.add(id);
+        branches = Object.values(economyHeroObject(pool[id]));
+      } else if (effective.skills_by_element) branches = Object.values(economyHeroObject(effective.skills_by_element));
+      else branches = [effective.skills];
+      for (const refs of branches) {
+        if (!Array.isArray(refs)) throw Error("MATCH_WAVE_INPUTS_INVALID");
+        for (const ref of refs) skills.add(economyCampaignText(economyHeroObject(ref).skill_id, 160));
+      }
+    }
+  }
+  const selected = Object.assign({}, framework, { species: {}, skill_atlas: {}, loadout_templates: {} });
+  for (const id of Array.from(species).sort()) selected.species[id] = economyHeroObject(framework.species)[id];
+  if (framework.enemy_skill_bindings !== void 0) {
+    const keys = new Set(Array.from(species));
+    for (const row of Object.values(selected.species)) {
+      const data = economyHeroObject(row);
+      if (typeof data.visual_definition_id === "string") keys.add(data.visual_definition_id);
+      if (Array.isArray(data.presentation_variants)) for (const id of data.presentation_variants) keys.add(String(id));
+    }
+    const bindings = economyHeroObject(framework.enemy_skill_bindings), kept = {};
+    for (const key of Object.keys(bindings)) if (keys.has(key)) kept[key] = bindings[key];
+    selected.enemy_skill_bindings = kept;
+  }
+  for (const key of ["native_defaults", "enemy_skill_bindings"]) economyWaveNativeRefs(selected[key], atlas, skills);
+  if (species.size > 64 || skills.size > 128 || templates.size > 64) throw Error("MATCH_WAVE_INPUTS_LIMIT");
+  for (const id of Array.from(skills).sort()) selected.skill_atlas[id] = atlas[id];
+  for (const id of Array.from(templates).sort()) selected.loadout_templates[id] = pool[id];
+  return economyCampaignReadWaveInputs({
+    version: 1,
+    run_id: runId,
+    stage_id: doc.id,
+    difficulty_id: difficulty,
+    content_version: contentVersion,
+    seed,
+    document: doc,
+    framework: selected,
+    total_count: plan.total_count,
+    total_exp: plan.total_exp
+  });
+}
+function combatLevelingValue(input) {
+  const rules = economyHeroObject(input);
+  economyHeroKeys(rules, ["version", "max_level", "exp_required"]);
+  if (rules.version !== 1) throw Error("COMBAT_LEVELING_INVALID");
+  const max = economyCampaignNumber(rules.max_level, 1, 500, true), table = rules.exp_required;
+  if (!Array.isArray(table) || table.length !== max) throw Error("COMBAT_LEVELING_INVALID");
+  for (let i = 0; i < table.length; i++) {
+    economyCampaignNumber(table[i], i === max - 1 ? 0 : 1, Number.MAX_SAFE_INTEGER, true);
+    if (i === max - 1 && table[i] !== 0) throw Error("COMBAT_LEVELING_INVALID");
+  }
+  return { version: 1, max_level: max, exp_required: table.slice() };
+}
+function combatProgressionInitial(input) {
+  combatLevelingValue(input);
+  return { version: 1, level: 1, exp: 0, earned_choices: 0 };
+}
+function combatProgressionAdvance(input, stateInput, awardInput) {
+  const rules = combatLevelingValue(input), state = economyHeroObject(stateInput), award = economyHeroObject(awardInput);
+  economyHeroKeys(state, ["version", "level", "exp", "earned_choices"]);
+  economyHeroKeys(award, ["exp", "direct_levels"]);
+  if (state.version !== 1) throw Error("COMBAT_PROGRESSION_INVALID");
+  const before = economyCampaignNumber(state.level, 1, rules.max_level, true);
+  let level = before, exp = economyCampaignNumber(state.exp, 0, Number.MAX_SAFE_INTEGER, true);
+  const choices = economyCampaignNumber(state.earned_choices, 0, rules.max_level - 1, true);
+  if (choices !== level - 1 || (level === rules.max_level ? exp !== 0 : exp >= rules.exp_required[level - 1])) throw Error("COMBAT_PROGRESSION_INVALID");
+  let remaining = economyCampaignNumber(award.exp, 0, Number.MAX_SAFE_INTEGER, true);
+  const direct = economyCampaignNumber(award.direct_levels, 0, Number.MAX_SAFE_INTEGER, true);
+  if (direct > 0) {
+    level += Math.min(direct, rules.max_level - level);
+    exp = 0;
+  } else {
+    while (level < rules.max_level && remaining > 0) {
+      const needed = rules.exp_required[level - 1] - exp;
+      if (remaining < needed) {
+        exp += remaining;
+        remaining = 0;
+      } else {
+        remaining -= needed;
+        level++;
+        exp = 0;
+      }
+    }
+    if (level === rules.max_level) exp = 0;
+  }
+  return { state: { version: 1, level, exp, earned_choices: choices + level - before }, level_gains: level - before };
+}
+function economyCampaignBoostInputs(input) {
+  const raw = input === void 0 ? {} : economyHeroObject(input), boosts = {};
+  economyHeroKeys(raw, Object.keys(raw).filter((key) => key === "exp" || key === "gold"));
+  for (const key of ["exp", "gold"]) {
+    if (raw[key] === void 0 || raw[key] === null) {
+      boosts[key] = null;
+      continue;
+    }
+    const value = economyHeroObject(raw[key]);
+    economyHeroKeys(value, ["multiplier", "expires_at_ms"]);
+    boosts[key] = { multiplier: economyCampaignNumber(value.multiplier, 1, 5), expires_at_ms: economyCampaignNumber(value.expires_at_ms, 0, Number.MAX_SAFE_INTEGER, true) };
+  }
+  return boosts;
+}
+function economyCampaignReadRoadmap(input) {
+  const data = economyHeroObject(economyHeroBoundedCopy(economyHeroDecode(input, 196608), { bytes: 196608, nodes: 5e4, depth: 5, array: 8192 }));
+  economyHeroKeys(data, ["version", "arcs", "stages", "levels"]);
+  if (data.version !== 1 || !Array.isArray(data.arcs) || !Array.isArray(data.stages) || !Array.isArray(data.levels) || !data.arcs.length || data.arcs.length > 128 || !data.stages.length || data.stages.length > 2048 || data.levels.length > 6144) throw Error("MATCH_ROADMAP_INVALID");
+  const arcs = /* @__PURE__ */ new Set(), stages = /* @__PURE__ */ new Set(), orders = /* @__PURE__ */ new Set(), pairs = /* @__PURE__ */ new Set();
+  for (const value of data.arcs) {
+    const row = economyHeroObject(value);
+    economyHeroKeys(row, ["id", "level_min", "sort_order"]);
+    const id = economyCampaignText(row.id, 128);
+    economyCampaignNumber(row.level_min, 0, 1e3, true);
+    economyCampaignNumber(row.sort_order, Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER, true);
+    const order = String(row.sort_order);
+    if (arcs.has(id) || orders.has(order)) throw Error("MATCH_ROADMAP_INVALID");
+    arcs.add(id);
+    orders.add(order);
+  }
+  orders.clear();
+  for (const value of data.stages) {
+    const row = economyHeroObject(value);
+    economyHeroKeys(row, ["id", "arc_id", "sort_order"]);
+    const id = economyCampaignText(row.id, 128), arc = economyCampaignText(row.arc_id, 128);
+    economyCampaignNumber(row.sort_order, Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER, true);
+    const order = JSON.stringify([arc, row.sort_order]);
+    if (!arcs.has(arc) || stages.has(id) || orders.has(order)) throw Error("MATCH_ROADMAP_INVALID");
+    stages.add(id);
+    orders.add(order);
+  }
+  for (const value of data.levels) {
+    const row = economyHeroObject(value);
+    economyHeroKeys(row, ["stage_id", "level_id", "sort_order"]);
+    const stage = economyCampaignText(row.stage_id, 128), level = economyCampaignText(row.level_id, 64);
+    economyCampaignNumber(row.sort_order, Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER, true);
+    const pair = JSON.stringify([stage, level]);
+    if (!stages.has(stage) || pairs.has(pair)) throw Error("MATCH_ROADMAP_INVALID");
+    pairs.add(pair);
+  }
+  return data;
+}
+function economyCampaignRoadmapScope(nk, input, preValidated = false) {
+  const cat = nk.__c277Catalog;
+  const roadmap = preValidated && input && typeof input === "object" ? input : economyCampaignReadRoadmap(input);
+  const cacheKey = cat && roadmap === cat.roadmap ? "cat:" + cat.stamp : "";
+  let idx = cacheKey ? _C277_ROADMAP_SCOPE_MAP.get(cacheKey) : void 0;
+  if (!idx) {
+    const textOrder = (a, b) => String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0;
+    const order = (a, b) => Number(a.sort_order) - Number(b.sort_order) || textOrder(a.id, b.id);
+    const arcs = roadmap.arcs.slice().sort(order);
+    const stages = roadmap.stages.slice().sort(order);
+    const levels = roadmap.levels;
+    const arcById = {}, stagesByArc = {}, stageById = {};
+    for (const a of arcs) arcById[String(a.id)] = a;
+    for (const s of stages) {
+      stageById[String(s.id)] = s;
+      const aid = String(s.arc_id);
+      if (!stagesByArc[aid]) stagesByArc[aid] = [];
+      stagesByArc[aid].push(s);
+    }
+    const joined = [];
+    for (const stage of stages.slice().sort((a, b) => textOrder(a.arc_id, b.arc_id) || order(a, b))) {
+      const owned = levels.filter((row) => row.stage_id === stage.id).slice().sort((a, b) => Number(a.sort_order) - Number(b.sort_order) || textOrder(a.level_id, b.level_id));
+      for (const level of owned) joined.push({ stage_id: stage.id, arc_id: stage.arc_id, level_id: level.level_id });
+    }
+    idx = { roadmap, arcs, arcById, stages, stagesByArc, stageById, joined };
+    if (cacheKey) {
+      _C277_ROADMAP_SCOPE_MAP.clear();
+      _C277_ROADMAP_SCOPE_MAP.set(cacheKey, idx);
+    }
+  }
+  const scoped = Object.create(nk);
+  const copy = (rows) => rows.map((r) => Object.assign({}, r));
+  scoped.sqlQuery = (sql, params = []) => {
+    if (sql === "SELECT id FROM game_arcs WHERE level_min <= $1 ORDER BY sort_order") return copy(idx.arcs.filter((row) => Number(row.level_min) <= Number(params[0])).map((row) => ({ id: row.id })));
+    if (sql === "SELECT id, level_min, sort_order FROM game_arcs ORDER BY sort_order") return copy(idx.arcs);
+    if (sql === "SELECT id FROM game_stages WHERE arc_id = $1 ORDER BY sort_order") return copy((idx.stagesByArc[String(params[0])] || []).map((row) => ({ id: row.id })));
+    if (sql === "SELECT id FROM game_stages WHERE arc_id = $1 ORDER BY sort_order LIMIT 1") return copy((idx.stagesByArc[String(params[0])] || []).slice(0, 1).map((row) => ({ id: row.id })));
+    if (sql === "SELECT arc_id, sort_order FROM game_stages WHERE id = $1") {
+      const s = idx.stageById[String(params[0])];
+      return s ? [{ arc_id: s.arc_id, sort_order: s.sort_order }] : [];
+    }
+    if (sql === "SELECT id FROM game_stages WHERE arc_id = $1 AND sort_order > $2 ORDER BY sort_order LIMIT 1") {
+      const list = idx.stagesByArc[String(params[0])] || [], minO = Number(params[1]);
+      for (const row of list) if (Number(row.sort_order) > minO) return [{ id: row.id }];
+      return [];
+    }
+    if (sql === "SELECT sort_order FROM game_arcs WHERE id = $1") {
+      const a = idx.arcById[String(params[0])];
+      return a ? [{ sort_order: a.sort_order }] : [];
+    }
+    if (sql === "SELECT id FROM game_arcs WHERE sort_order > $1 ORDER BY sort_order LIMIT 1") {
+      const minO = Number(params[0]);
+      for (const row of idx.arcs) if (Number(row.sort_order) > minO) return [{ id: row.id }];
+      return [];
+    }
+    if (sql === "SELECT s.id AS stage_id,s.arc_id,l.level_id FROM game_stages s JOIN game_stage_levels l ON l.stage_id=s.id ORDER BY s.arc_id,s.sort_order,l.sort_order")
+      return copy(idx.joined);
+    if (/\bgame_(arcs|stages|stage_levels)\b/i.test(sql)) throw Error("MATCH_ROADMAP_QUERY_INVALID");
+    return nk.sqlQuery(sql, params);
+  };
+  return { nk: scoped, roadmap };
+}
+function economyCampaignReadSettlementInputs(input) {
+  const raw = economyHeroObject(input);
+  economyHeroKeys(raw, raw.version === 2 ? ["version", "stamina", "boosts", "roadmap"] : ["version", "stamina", "boosts"]);
+  const data = economyHeroObject(economyHeroBoundedCopy({ version: raw.version, stamina: raw.stamina, boosts: raw.boosts }, { bytes: 4096, nodes: 64, depth: 5, array: 4 }));
+  if (data.version !== 1 && data.version !== 2) throw Error("MATCH_SETTLEMENT_INPUTS_INVALID");
+  const limits = economyHeroObject(data.stamina);
+  economyHeroKeys(limits, ["stamina_max", "stamina_storage_max"]);
+  const active = economyCampaignNumber(limits.stamina_max, 1, Number.MAX_SAFE_INTEGER, true);
+  economyCampaignNumber(limits.stamina_storage_max, active, Number.MAX_SAFE_INTEGER, true);
+  economyHeroKeys(economyHeroObject(data.boosts), ["exp", "gold"]);
+  const result = { version: data.version, stamina: limits, boosts: economyCampaignBoostInputs(data.boosts) };
+  if (data.version === 2) result.roadmap = economyCampaignReadRoadmap(raw.roadmap);
+  return result;
+}
+function economyCampaignSnapshot(nk, userId, heroId, profile, heroes, inventory, stageId, difficulty, runId, expectedContentVersion) {
+  economyCampaignText(stageId, 128);
+  economyMatchUuid(runId);
+  economyCampaignText(expectedContentVersion, 128);
+  if (["normal", "epic", "legend"].indexOf(difficulty) < 0) throw Error("MATCH_CAMPAIGN_SOURCE_INVALID");
+  const cachedCat = nk.__c277Catalog;
+  if (cachedCat) {
+    economyMatchUuid(userId);
+    economyCampaignText(heroId, 160);
+    if (cachedCat.contentVersion === "0" || cachedCat.contentVersion !== expectedContentVersion || String(cachedCat.enemyFramework.catalog_version) !== cachedCat.contentVersion) throw Error("MATCH_CAMPAIGN_CONTENT_CHANGED");
+    const swKey = stageId + ":" + difficulty;
+    let sw = cachedCat.stageWaveCache[swKey];
+    if (!sw) {
+      const stRow = cachedCat.stagesById[stageId], lvlRow = cachedCat.stageLevelsByPair[swKey];
+      const wRows = c277StageWaves(cachedCat, nk, stageId);
+      if (!stRow || !lvlRow || !wRows || !wRows.length || !cachedCat.release) throw Error("MATCH_CAMPAIGN_SOURCE_INVALID");
+      const waves2 = wRows.map((row) => ({ id: row.wave_id, display_name: row.display_name || "", entries: row.entries }));
+      const rules2 = economyHeroObject(stRow.stage_rules || {}), rates2 = economyHeroObject(rules2.wave_element_rates || {});
+      for (const wave of waves2) if (rates2[String(wave.id)]) wave.element_rates = rates2[String(wave.id)];
+      const docObj = { id: stRow.id, arc_id: stRow.arc_id, display_name: stRow.display_name, stage_rules: rules2, waves: waves2 };
+      const waveBuilt = economyCampaignWaveInputs(docObj, cachedCat.enemyFramework, difficulty, runId, cachedCat.contentVersion);
+      if (docObj.stage_rules && Number(docObj.stage_rules.stage_designer_version) === 1) {
+        const errs = campaignValidate(docObj, cachedCat.enemyFramework);
+        if (errs.length) throw Error("MATCH_WAVE_INPUTS_INVALID");
+        cachedCat.validatedStageDocs[stageId] = true;
+      }
+      const minTime2 = Math.min(12e4, Math.max(3e3, waves2.length * 1500));
+      const relRules = cachedCat.release.rules;
+      const rewardBuilt = economyCampaignRewardSnapshot(
+        nk,
+        stageId,
+        difficulty,
+        { max_stage_base_exp: waveBuilt.total_exp, min_win_duration_ms: minTime2 },
+        { stage_sweep: relRules.stage_sweep, tower_sweep: relRules.tower_sweep }
+      );
+      const lootRows = [];
+      for (const k of ["loot_table", "boss_loot_table"]) {
+        const tbl = parseJsonb(lvlRow[k]);
+        if (Array.isArray(tbl)) {
+          for (const it of tbl) if (it && typeof it === "object" && typeof it.item_id === "string") lootRows.push(String(it.item_id));
+        }
+      }
+      const reqGrantIds = new Set(lootRows);
+      reqGrantIds.add("campaign_sweep_ticket");
+      reqGrantIds.add("tower_sweep_ticket");
+      if (difficulty === "legend" && stRow.is_boss === true && /^stage_[1-7]_10$/.test(stageId)) {
+        for (const tal of cachedCat.talismansList) reqGrantIds.add("talisman_fragment_" + String(tal.id));
+      }
+      const grantRows = [];
+      for (const gid of Array.from(reqGrantIds)) {
+        const gi = cachedCat.itemsById[gid];
+        if (gi) grantRows.push({ id: gi.id, stackable: gi.stackable, max_stack: gi.max_stack });
+      }
+      rewardBuilt.grant_inputs = economyCampaignCaptureGrantInputs(grantRows, rewardBuilt);
+      rewardBuilt.version = 2;
+      const waveBase = Object.assign({}, waveBuilt);
+      delete waveBase.run_id;
+      delete waveBase.seed;
+      sw = {
+        wave_base: waveBase,
+        reward_base: rewardBuilt,
+        min_time: minTime2,
+        stamina_cost: economyCampaignNumber(lvlRow.stamina_cost, 0, Number.MAX_SAFE_INTEGER, true),
+        total_exp: Number(waveBuilt.total_exp),
+        doc_size_ok: true
+      };
+      cachedCat.stageWaveCache[swKey] = sw;
+    }
+    const selectedEq = economyCampaignEquipmentSelection(userId, inventory);
+    const itemId = selectedEq.length ? economyCampaignText(selectedEq[0].item_id, 160, "MATCH_EQUIPMENT_INPUTS_INVALID") : "";
+    const hKey = heroId + ":" + itemId;
+    let hs = cachedCat.heroStaticCache[hKey];
+    if (!hs) {
+      const heroRow = cachedCat.heroesById[heroId];
+      if (!heroRow) throw Error("MATCH_HERO_INPUTS_INVALID");
+      const starting = economyHeroIds(heroRow.starting_skills), pool = economyHeroIds(heroRow.skill_pool);
+      const hSkillIds = pool.slice();
+      if (heroRow.auto_basic_attack && hSkillIds.indexOf("hero_basic_attack") < 0) hSkillIds.push("hero_basic_attack");
+      if (hSkillIds.length > 64) throw Error("MATCH_HERO_INPUTS_LIMIT");
+      hSkillIds.sort();
+      const hSkills = economyCampaignSkillInputs(nk, hSkillIds);
+      economyCampaignValidateSkills(hSkills, hSkillIds);
+      const defObj = {
+        element: heroRow.element,
+        auto_basic_attack: heroRow.auto_basic_attack,
+        basic_attack_range: heroRow.basic_attack_range,
+        attributes: economyHeroDecode(heroRow.attributes),
+        level_up_stats: economyHeroDecode(heroRow.level_up_stats),
+        starting_skills: starting,
+        skill_pool: pool
+      };
+      const tsCfg = economyHeroObject(cachedCat.rawProgression.talisman_system);
+      const eqRules = {
+        max_equipped_talismans: tsCfg.max_equipped_talismans,
+        durability_tiers: tsCfg.durability_tiers === void 0 ? null : tsCfg.durability_tiers,
+        default_durability_loss_win: tsCfg.default_durability_loss_win,
+        default_durability_loss_loss: tsCfg.default_durability_loss_loss
+      };
+      let eqDef = null, eqSkills = [];
+      if (itemId) {
+        if (!/^talisman_[0-9]+$/.test(itemId)) throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+        const itRow = cachedCat.itemsById[itemId];
+        if (!itRow || itRow.category !== "talisman") throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+        const attrs = economyHeroObject(itRow.attributes);
+        eqDef = {};
+        for (const k of ["element", "skill_id", "max_level", "max_durability", "max_battle_uses", "durability_cost_per_cast", "durability_cost_per_battle", "base_stats", "stat_growth"]) eqDef[k] = attrs[k];
+        eqSkills = economyCampaignSkillInputs(nk, [String(eqDef.skill_id)]);
+        economyCampaignValidateSkills(eqSkills, [String(eqDef.skill_id)]);
+      }
+      hs = { definition: defObj, skills: hSkills, eqRules, eqDef, eqSkills };
+      cachedCat.heroStaticCache[hKey] = hs;
+    }
+    for (const pair of [[profile, "player_profiles", "main"], [heroes, "player_heroes", "states"]]) {
+      const row = pair[0];
+      if (!row || row.userId !== userId || row.collection !== pair[1] || row.key !== pair[2] || typeof row.version !== "string" || !row.version.length || row.version === "*") throw Error("MATCH_HERO_INPUTS_INVALID");
+    }
+    const profVal = economyHeroObject(profile.value), states = economyHeroObject(heroes.value).heroes;
+    if (!Array.isArray(states) || states.length > 256) throw Error("MATCH_HERO_INPUTS_LIMIT");
+    const hSel = states.filter((v) => economyHeroObject(v).hero_id === heroId);
+    if (hSel.length !== 1 || hSel[0].owned !== true) throw Error("MATCH_HERO_NOT_OWNED");
+    const caps = cachedCat.persistentLevelingRules;
+    const userLevel = economyCampaignNumber(profVal.level, 1, caps.max_user_level, true);
+    const heroLevel = economyCampaignNumber(hSel[0].level, 1, Math.min(userLevel, caps.max_hero_level), true);
+    const mainEl = profVal.main_element === void 0 ? null : profVal.main_element;
+    if (mainEl !== null) economyCampaignText(mainEl, 64);
+    economyHeroNumericMap(profVal.element_affinities, true);
+    const rootLevels = profVal.elements === void 0 ? null : economyHeroNumericMap(profVal.elements, true, true);
+    if (rootLevels !== null) {
+      const combatRoots = economyHeroObject(economyHeroObject(cachedCat.combatRules.element_combat).root_levels);
+      for (const id of Object.keys(rootLevels)) {
+        const root = combatRoots[id];
+        if (!root || !Object.prototype.hasOwnProperty.call(root, String(rootLevels[id]))) throw Error("MATCH_LOADOUT_CATALOG_INVALID");
+      }
+    }
+    const heroInputs = {
+      version: 1,
+      hero_id: heroId,
+      profile_version: profile.version,
+      heroes_version: heroes.version,
+      user_level: userLevel,
+      hero_level: heroLevel,
+      main_element: mainEl,
+      element_affinities: profVal.element_affinities,
+      root_levels: rootLevels,
+      leveling: {
+        max_user_level: caps.max_user_level,
+        max_hero_level: caps.max_hero_level,
+        user_exp_required: caps.user_exp_required,
+        hero_exp_required: caps.hero_exp_required
+      },
+      definition: hs.definition,
+      skills: hs.skills
+    };
+    const equipped = selectedEq.map((item) => {
+      const def = hs.eqDef;
+      const cap = economyCampaignNumber(def.max_level, 1, 1e3, true, "MATCH_EQUIPMENT_INPUTS_INVALID"), durCap = economyCampaignNumber(def.max_durability, 1, 100, true, "MATCH_EQUIPMENT_INPUTS_INVALID");
+      economyCampaignText(item.instance_id, 160, "MATCH_EQUIPMENT_INPUTS_INVALID");
+      economyCampaignText(item.item_id, 160, "MATCH_EQUIPMENT_INPUTS_INVALID");
+      if (item.quantity !== 1) throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+      economyCampaignNumber(item.level, 1, cap, true, "MATCH_EQUIPMENT_INPUTS_INVALID");
+      economyCampaignNumber(item.durability, 0, durCap, true, "MATCH_EQUIPMENT_INPUTS_INVALID");
+      if (item.skill_id !== void 0 && item.skill_id !== null && item.skill_id !== def.skill_id) throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+      if (item.max_battle_uses !== void 0 && item.max_battle_uses !== null && item.max_battle_uses !== def.max_battle_uses) throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
+      if (item.current_stats !== void 0 && item.current_stats !== null) economyHeroNumericMap(item.current_stats);
+      if (item.base_rolled_stats !== void 0 && item.base_rolled_stats !== null) economyHeroNumericMap(item.base_rolled_stats);
+      return {
+        instance_id: item.instance_id,
+        item_id: item.item_id,
+        quantity: item.quantity,
+        level: item.level,
+        durability: item.durability,
+        skill_id: item.skill_id === void 0 ? null : item.skill_id,
+        max_battle_uses: item.max_battle_uses === void 0 ? null : item.max_battle_uses,
+        current_stats: item.current_stats === void 0 ? null : economyHeroDecode(item.current_stats),
+        base_rolled_stats: item.base_rolled_stats === void 0 ? null : economyHeroDecode(item.base_rolled_stats),
+        definition: def
+      };
+    });
+    const equipmentInputs = { version: 2, inventory_version: inventory.version, rules: hs.eqRules, equipped, skills: hs.eqSkills };
+    const lawInputs = economyCampaignLawInputs(profile, cachedCat.thanLuanCfg);
+    const rel = cachedCat.release;
+    const waveInputs2 = Object.assign({}, sw.wave_base, { run_id: runId, seed: campaignPlanSeed(runId) });
+    const roadmap = cachedCat.roadmap;
+    if (!roadmap.stages.some((r) => r.id === stageId) || roadmap.levels.every((r) => r.stage_id !== stageId || r.level_id !== difficulty))
+      throw Error("MATCH_SNAPSHOT_INVALID");
+    const snapshot2 = {
+      version: 3,
+      source_versions: { player_heroes: heroes.version, player_inventory: inventory.version },
+      hero_inputs: heroInputs,
+      equipment_inputs: equipmentInputs,
+      combat_rules: cachedCat.combatRules,
+      law_inputs: lawInputs,
+      snapshot_version: 3,
+      run_id: runId,
+      stage_id: stageId,
+      difficulty_id: difficulty,
+      combat_leveling: cachedCat.combatLeveling,
+      content_version: cachedCat.contentVersion,
+      config_version: rel.config_version,
+      rule_version: "campaign-v3:" + rel.config_version + ":" + cachedCat.contentVersion,
+      wave_inputs: waveInputs2,
+      reward_rules: sw.reward_base,
+      max_stage_base_exp: sw.total_exp,
+      min_win_duration_ms: sw.min_time,
+      stamina_cost: sw.stamina_cost,
+      settlement_inputs: { version: 2, stamina: rel.rules.stamina, boosts: economyCampaignBoostInputs(profVal.gameplay_boosts), roadmap }
+    };
+    return snapshot2;
+  }
+  let captured = null, calls = 0;
+  const captureNk = { sqlQuery: (sql, params) => {
+    if (calls++ || params.length !== 2 || sql.indexOf("WITH hero AS MATERIALIZED") !== 0) throw Error("MATCH_CAMPAIGN_SOURCE_INVALID");
+    const result = nk.sqlQuery(`WITH loadout AS MATERIALIZED (${sql}), stage AS (
+            SELECT id,arc_id,display_name,stage_rules,exp_weight,is_boss FROM game_stages WHERE id=$3 LIMIT 2
+        ), difficulty AS (
+            SELECT exp_multiplier,gold_reward,loot_table,boss_loot_table,stamina_cost FROM game_stage_levels WHERE stage_id=$3 AND level_id=$4 LIMIT 2
+        ), waves AS (
+            SELECT wave_id,display_name,entries,wave_index FROM game_stage_waves WHERE stage_id=$3 ORDER BY wave_index LIMIT 101
+        ), framework AS (SELECT value->'enemy_framework' AS value,value->'combat_leveling' AS combat_leveling FROM game_config WHERE key='progression' LIMIT 2),
+        catalog_state AS (SELECT COALESCE(metadata->>'runtime_version',active_release::TEXT) AS version FROM enemy_catalog_state WHERE id=1 LIMIT 2),
+        release AS (SELECT config_version,jsonb_build_object('stage_sweep',snapshot#>'{system,stage_sweep}',
+            'tower_sweep',snapshot#>'{system,tower_sweep}','stamina',jsonb_build_object(
+            'stamina_max',snapshot#>'{system,stamina_max}','stamina_storage_max',snapshot#>'{system,stamina_storage_max}')) AS rules FROM remote_config_releases ORDER BY config_version DESC LIMIT 1),
+        arcs AS (SELECT id,element FROM game_arcs WHERE id IN(SELECT arc_id FROM stage) LIMIT 2),
+        talismans AS (SELECT id,element,tier FROM game_talismans WHERE $4='legend' AND EXISTS(
+            SELECT 1 FROM stage WHERE is_boss=true AND id ~ '^stage_[1-7]_10$') ORDER BY tier,id LIMIT 513
+        ), requested_items AS (
+            SELECT DISTINCT item->>'item_id' AS id FROM difficulty d CROSS JOIN LATERAL jsonb_array_elements(
+                CASE WHEN jsonb_typeof(d.loot_table)='array' THEN d.loot_table ELSE '[]'::jsonb END ||
+                CASE WHEN jsonb_typeof(d.boss_loot_table)='array' THEN d.boss_loot_table ELSE '[]'::jsonb END) item
+                WHERE jsonb_typeof(item->'item_id')='string'
+            UNION SELECT 'campaign_sweep_ticket' UNION SELECT 'tower_sweep_ticket'
+            UNION SELECT 'talisman_fragment_'||id::text FROM talismans
+        ), grant_items AS (
+            SELECT i.id,i.stackable,i.max_stack FROM game_items i JOIN requested_items r ON r.id=i.id ORDER BY i.id LIMIT 1283
+        ),
+        roadmap AS (SELECT jsonb_build_object('version',1,
+            'arcs',(SELECT COALESCE(jsonb_agg(a),'[]'::jsonb) FROM (SELECT id,level_min,sort_order FROM game_arcs ORDER BY sort_order,id LIMIT 129) a),
+            'stages',(SELECT COALESCE(jsonb_agg(s),'[]'::jsonb) FROM (SELECT id,arc_id,sort_order FROM game_stages ORDER BY arc_id,sort_order,id LIMIT 2049) s),
+            'levels',(SELECT COALESCE(jsonb_agg(l),'[]'::jsonb) FROM (SELECT stage_id,level_id,sort_order FROM game_stage_levels ORDER BY stage_id,sort_order,level_id LIMIT 6145) l)) AS value),
+        source AS MATERIALIZED (SELECT jsonb_build_object('grant_items',COALESCE((SELECT jsonb_agg(i) FROM grant_items i),'[]'::jsonb),
+            'roadmap',COALESCE((SELECT jsonb_agg(r) FROM roadmap r),'[]'::jsonb),
+            'loadout',COALESCE((SELECT jsonb_agg(l) FROM loadout l),'[]'::jsonb),
+            'stage',COALESCE((SELECT jsonb_agg(s) FROM stage s),'[]'::jsonb),
+            'difficulty',COALESCE((SELECT jsonb_agg(d) FROM difficulty d),'[]'::jsonb),
+            'waves',COALESCE((SELECT jsonb_agg(w) FROM waves w),'[]'::jsonb),
+            'framework',COALESCE((SELECT jsonb_agg(f) FROM framework f),'[]'::jsonb),
+            'catalog_state',COALESCE((SELECT jsonb_agg(c) FROM catalog_state c),'[]'::jsonb),
+            'release',COALESCE((SELECT jsonb_agg(r) FROM release r),'[]'::jsonb),
+            'arcs',COALESCE((SELECT jsonb_agg(a) FROM arcs a),'[]'::jsonb),
+            'talismans',COALESCE((SELECT jsonb_agg(t) FROM talismans t),'[]'::jsonb)) AS value)
+        SELECT CASE WHEN octet_length(value::TEXT)>2097152 THEN NULL ELSE value END AS source,
+            octet_length(value::TEXT)>2097152 AS source_limit FROM source`, params.concat([stageId, difficulty]));
+    if (result.length !== 1) throw Error("MATCH_CAMPAIGN_SOURCE_INVALID");
+    if (result[0].source_limit === true) throw Error("MATCH_CAMPAIGN_SOURCE_LIMIT");
+    const source2 = economyHeroObject(economyHeroDecode(result[0].source, 2097152));
+    if (economyCampaignJsonSize(source2) > 2097152) throw Error("MATCH_CAMPAIGN_SOURCE_LIMIT");
+    economyHeroKeys(source2, ["loadout", "stage", "difficulty", "waves", "framework", "catalog_state", "release", "arcs", "talismans", "roadmap", "grant_items"]);
+    for (const key of Object.keys(source2)) {
+      const values = source2[key], limit = key === "waves" ? 100 : key === "talismans" ? 512 : key === "grant_items" ? 1282 : 1;
+      if (!Array.isArray(values) || values.length > limit || !values.length && ["arcs", "talismans", "grant_items"].indexOf(key) < 0) throw Error("MATCH_CAMPAIGN_SOURCE_INVALID");
+      for (const row of values) economyHeroObject(row);
+    }
+    captured = source2;
+    return source2.loadout;
+  } };
+  const loadout = economyCampaignLoadoutInputs(captureNk, userId, heroId, profile, heroes, inventory);
+  if (!captured) throw Error("MATCH_CAMPAIGN_SOURCE_INVALID");
+  const source = captured, stage = source.stage[0], level = source.difficulty[0];
+  const framework = economyHeroObject(source.framework[0].value), content = economyCampaignText(source.catalog_state[0].version, 128);
+  if (content === "0" || content !== expectedContentVersion || String(framework.catalog_version) !== content) throw Error("MATCH_CAMPAIGN_CONTENT_CHANGED");
+  const waves = source.waves.map((row) => ({ id: row.wave_id, display_name: row.display_name || "", entries: row.entries }));
+  const rules = economyHeroObject(stage.stage_rules || {}), rates = economyHeroObject(rules.wave_element_rates || {});
+  for (const wave of waves) if (rates[String(wave.id)]) wave.element_rates = rates[String(wave.id)];
+  const waveInputs = economyCampaignWaveInputs({ id: stage.id, arc_id: stage.arc_id, display_name: stage.display_name, stage_rules: rules, waves }, framework, difficulty, runId, content);
+  const minTime = Math.min(12e4, Math.max(3e3, waves.length * 1500));
+  const readOnly = { sqlQuery: (sql, params) => {
+    if (sql === "SELECT exp_weight,is_boss,arc_id FROM game_stages WHERE id=$1 LIMIT 2" && params.length === 1 && params[0] === stageId) return source.stage;
+    if (sql === "SELECT exp_multiplier,gold_reward,loot_table,boss_loot_table FROM game_stage_levels WHERE stage_id=$1 AND level_id=$2 LIMIT 2" && params.length === 2 && params[0] === stageId && params[1] === difficulty) return source.difficulty;
+    if (sql === "SELECT element FROM game_arcs WHERE id = $1 LIMIT 2" && params.length === 1 && params[0] === stage.arc_id) return source.arcs;
+    if (sql === "SELECT id, element FROM game_talismans WHERE tier = $1 ORDER BY id LIMIT 257" && params.length === 1)
+      return source.talismans.filter((row) => row.tier === params[0]);
+    throw Error("MATCH_CAMPAIGN_SOURCE_INVALID");
+  } };
+  const released = economyHeroObject(source.release[0].rules), configVersion = economyCampaignNumber(source.release[0].config_version, 1, Number.MAX_SAFE_INTEGER, true);
+  const reward = economyCampaignRewardSnapshot(
+    readOnly,
+    stageId,
+    difficulty,
+    { max_stage_base_exp: waveInputs.total_exp, min_win_duration_ms: minTime },
+    { stage_sweep: released.stage_sweep, tower_sweep: released.tower_sweep }
+  );
+  reward.grant_inputs = economyCampaignCaptureGrantInputs(source.grant_items, reward);
+  reward.version = 2;
+  const snapshot = Object.assign({}, loadout, {
+    snapshot_version: 3,
+    run_id: runId,
+    stage_id: stageId,
+    difficulty_id: difficulty,
+    combat_leveling: combatLevelingValue(source.framework[0].combat_leveling),
+    content_version: content,
+    config_version: configVersion,
+    rule_version: economyCampaignText("campaign-v3:" + configVersion + ":" + content, 128),
+    wave_inputs: waveInputs,
+    reward_rules: reward,
+    max_stage_base_exp: waveInputs.total_exp,
+    min_win_duration_ms: minTime,
+    stamina_cost: economyCampaignNumber(level.stamina_cost, 0, Number.MAX_SAFE_INTEGER, true),
+    settlement_inputs: economyCampaignReadSettlementInputs({ version: 2, stamina: released.stamina, boosts: economyCampaignBoostInputs(economyHeroObject(profile.value).gameplay_boosts), roadmap: source.roadmap[0].value })
+  });
+  if (economyCampaignJsonbSize(snapshot) > 262144) throw Error("MATCH_CAMPAIGN_SOURCE_LIMIT");
+  return economyCampaignReadSnapshot(snapshot);
+}
+function economyCampaignReadSnapshot(input) {
+  try {
+    const data = economyHeroObject(economyHeroBoundedCopy(economyHeroDecode(input, 1048576), { bytes: 1048576, nodes: 25e4, depth: 20, array: 1e4 }));
+    const keys = [
+      "version",
+      "source_versions",
+      "hero_inputs",
+      "equipment_inputs",
+      "combat_rules",
+      "law_inputs",
+      "snapshot_version",
+      "run_id",
+      "stage_id",
+      "difficulty_id",
+      "content_version",
+      "config_version",
+      "rule_version",
+      "wave_inputs",
+      "reward_rules",
+      "max_stage_base_exp",
+      "min_win_duration_ms",
+      "stamina_cost"
+    ];
+    if (data.snapshot_version === 2 || data.snapshot_version === 3) keys.push("combat_leveling");
+    if (data.snapshot_version === 3) keys.push("settlement_inputs");
+    economyHeroKeys(data, keys);
+    if ([1, 2, 3].indexOf(data.snapshot_version) < 0 || data.version !== 3) throw Error("MATCH_SNAPSHOT_INVALID");
+    if (data.snapshot_version === 2 || data.snapshot_version === 3) data.combat_leveling = combatLevelingValue(data.combat_leveling);
+    if (data.snapshot_version === 3) data.settlement_inputs = economyCampaignReadSettlementInputs(data.settlement_inputs);
+    if (data.snapshot_version === 3 && economyHeroObject(data.settlement_inputs).version === 2) {
+      const roadmap = economyHeroObject(economyHeroObject(data.settlement_inputs).roadmap);
+      const stage = roadmap.stages.find((row) => row.id === data.stage_id);
+      if (!stage || roadmap.levels.every((row) => row.stage_id !== data.stage_id || row.level_id !== data.difficulty_id)) throw Error("MATCH_SNAPSHOT_INVALID");
+      if (stage.arc_id !== economyHeroObject(economyHeroObject(data.wave_inputs).document).arc_id) throw Error("MATCH_SNAPSHOT_INVALID");
+    }
+    economyMatchUuid(data.run_id);
+    economyCampaignText(data.stage_id, 128);
+    economyCampaignText(data.content_version, 128);
+    const config = economyCampaignNumber(data.config_version, 1, Number.MAX_SAFE_INTEGER, true);
+    if (data.content_version === "0" || data.rule_version !== "campaign-v" + data.snapshot_version + ":" + config + ":" + data.content_version) throw Error("MATCH_SNAPSHOT_INVALID");
+    economyCampaignText(data.rule_version, 128);
+    economyCampaignNumber(data.stamina_cost, 0, Number.MAX_SAFE_INTEGER, true);
+    const sources = economyHeroObject(data.source_versions);
+    economyHeroKeys(sources, ["player_heroes", "player_inventory"]);
+    for (const key of Object.keys(sources)) {
+      economyCampaignText(sources[key], 128);
+      if (sources[key] === "*") throw Error("MATCH_SNAPSHOT_INVALID");
+    }
+    const hero = economyCampaignReadHeroInputs(data.hero_inputs), equipment = economyCampaignReadEquipmentInputs(data.equipment_inputs);
+    const combat = economyCampaignReadCombatRules(data.combat_rules), law = economyCampaignReadLawInputs(data.law_inputs);
+    const wave = economyCampaignReadWaveInputs(data.wave_inputs), reward = economyCampaignReadRewardRules(data.reward_rules);
+    if (equipment.version !== 2 || hero.heroes_version !== sources.player_heroes || equipment.inventory_version !== sources.player_inventory || hero.profile_version !== law.profile_version || hero.user_level !== law.user_level) throw Error("MATCH_SNAPSHOT_INVALID");
+    if (wave.run_id !== data.run_id || wave.stage_id !== data.stage_id || wave.difficulty_id !== data.difficulty_id || wave.content_version !== data.content_version || String(economyHeroObject(wave.framework).catalog_version) !== data.content_version || reward.stage_id !== data.stage_id || reward.difficulty_id !== data.difficulty_id || reward.arc_id !== economyHeroObject(wave.document).arc_id || reward.max_base_exp !== wave.total_exp || data.max_stage_base_exp !== wave.total_exp) throw Error("MATCH_SNAPSHOT_INVALID");
+    const waves = economyHeroObject(wave.document).waves;
+    const minimum = Math.min(12e4, Math.max(3e3, waves.length * 1500));
+    if (data.min_win_duration_ms !== minimum || reward.min_win_duration_ms !== minimum) throw Error("MATCH_SNAPSHOT_INVALID");
+    if (hero.root_levels !== null) {
+      const levels = economyHeroObject(economyHeroObject(combat.element_combat).root_levels), owned = economyHeroObject(hero.root_levels);
+      for (const id of Object.keys(owned)) if (!levels[id] || !Object.prototype.hasOwnProperty.call(levels[id], String(owned[id]))) throw Error("MATCH_SNAPSHOT_INVALID");
+    }
+    return Object.assign(data, { hero_inputs: hero, equipment_inputs: equipment, combat_rules: combat, law_inputs: law, wave_inputs: wave, reward_rules: reward });
+  } catch (_error) {
+    throw Error("MATCH_SNAPSHOT_INVALID");
+  }
 }
 function progressionMaxUserLevel(nk) {
   return persistentLeveling(nk).max_user_level;
@@ -8153,7 +15861,7 @@ function progressionApplyUser(nk, profile, awarded) {
   return { level, exp, next_level_exp: next, levels_gained: gained };
 }
 function progressionReconcileLevelUnlocks(nk, profile) {
-  thanLuanReconcile(profile, thanLuanConfig(nk));
+  thanLuanReconcile(profile, thanLuanReconcileConfig(nk));
   const level = Number(profile.level || 1);
   const arcs = nk.sqlQuery("SELECT id FROM game_arcs WHERE level_min <= $1 ORDER BY sort_order", [level]);
   const unlockedArcs = Array.isArray(profile.unlocked_arcs) ? profile.unlocked_arcs : [];
@@ -8171,15 +15879,116 @@ function progressionReconcileLevelUnlocks(nk, profile) {
   profile.unlocked_arcs = unlockedArcs;
   profile.unlocked_stages = unlockedStages;
 }
-function thanLuanConfig(nk) {
-  const rows = nk.sqlQuery("SELECT value FROM game_config WHERE key='progression'", []);
-  const config = rows.length ? cpObject(rows[0].value).than_luan : null;
-  if (!config || config.schema_version !== 2 || config.unlock_level !== 30 || config.max_level !== 50 || config.charm_item_id !== "than_luan_boost_charm" || config.charm_multiplier !== 1.5 || !Array.isArray(config.levels) || config.levels.length !== 50) throw Error("THAN_LUAN_CONFIG_INVALID");
-  for (let i = 0; i < 50; i++) {
-    const row = config.levels[i], cost = row && row.cost, stats = row && row.stats;
-    if (!row || row.level !== i + 1 || row.aura_id !== "tl_" + (Math.floor(i / 10) + 1) || !cost || !stats || !Number.isSafeInteger(cost.quantity) || cost.quantity < 0 || !Number.isSafeInteger(cost.gold) || cost.gold < 0 || !Number.isInteger(row.success_rate) || row.success_rate < 1 || row.success_rate > 100 || (i === 0 ? cost.quantity !== 0 || cost.item_id !== "" : cost.quantity === 0 || ["law_fragment_low", "law_fragment_medium", "law_fragment_high"].indexOf(cost.item_id) < 0) || ["persistent_damage_reduction", "dot_damage_reduction", "control_duration_reduction"].some((k) => !Number.isFinite(stats[k]) || stats[k] < 0 || stats[k] > 0.95)) throw Error("THAN_LUAN_CONFIG_INVALID");
+const TL_VALID_AURAS = ["tl_1", "tl_2", "tl_3", "tl_4", "tl_5"];
+function tlReadRelationalConfig(nk) {
+  const existsRows = nk.sqlQuery("SELECT to_regclass('game_than_luan_config') AS cfg_tbl, to_regclass('game_than_luan_levels') AS lvl_tbl", []);
+  if (!existsRows.length || !existsRows[0].cfg_tbl || !existsRows[0].lvl_tbl) return null;
+  const cfgRows = nk.sqlQuery("SELECT unlock_level, max_level, charm_item_id, charm_multiplier FROM game_than_luan_config WHERE id = 'default'", []);
+  if (!cfgRows.length) return null;
+  const lvlRows = nk.sqlQuery(
+    `SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials,
+            persistent_damage_reduction, dot_damage_reduction, control_duration_reduction
+         FROM game_than_luan_levels ORDER BY level ASC`,
+    []
+  );
+  if (!lvlRows.length) return null;
+  const c = cfgRows[0];
+  return {
+    schema_version: 2,
+    unlock_level: Number(c.unlock_level),
+    max_level: Number(c.max_level),
+    charm_item_id: String(c.charm_item_id || ""),
+    charm_multiplier: Number(c.charm_multiplier),
+    levels: lvlRows.map((row) => {
+      const rawMats = parseJsonb(row.materials);
+      if (!Array.isArray(rawMats)) throw Error("THAN_LUAN_CONFIG_INVALID");
+      const mats = rawMats.map((m) => {
+        if (!m || typeof m !== "object" || Array.isArray(m) || typeof m.item_id !== "string" || typeof m.quantity !== "number" && (typeof m.quantity !== "string" || !/^(0|[1-9][0-9]*)$/.test(m.quantity)))
+          throw Error("THAN_LUAN_CONFIG_INVALID");
+        return { item_id: m.item_id, quantity: Number(m.quantity) };
+      });
+      const firstMat = mats[0];
+      return {
+        level: Number(row.level),
+        aura_id: String(row.aura_id || ""),
+        stats: {
+          persistent_damage_reduction: Number(row.persistent_damage_reduction),
+          dot_damage_reduction: Number(row.dot_damage_reduction),
+          control_duration_reduction: Number(row.control_duration_reduction)
+        },
+        success_rate: Number(row.success_rate),
+        materials: mats,
+        cost: {
+          item_id: firstMat ? firstMat.item_id : "",
+          quantity: firstMat ? firstMat.quantity : 0,
+          gold: Number(row.gold_cost)
+        }
+      };
+    })
+  };
+}
+function tlNormalizeAndValidateConfig(config) {
+  if (!config || config.schema_version !== 2 || !Number.isInteger(config.unlock_level) || config.unlock_level < 1 || config.unlock_level > 500 || !Number.isInteger(config.max_level) || config.max_level < 1 || config.max_level > 100 || typeof config.charm_item_id !== "string" || !config.charm_item_id.trim() || !Number.isFinite(Number(config.charm_multiplier)) || Number(config.charm_multiplier) < 1 || Number(config.charm_multiplier) > 10 || !Array.isArray(config.levels) || config.levels.length !== config.max_level) {
+    throw Error("THAN_LUAN_CONFIG_INVALID");
+  }
+  for (let i = 0; i < config.max_level; i++) {
+    const row = config.levels[i], stats = row && row.stats, cost = row && row.cost;
+    if (!row || row.level !== i + 1 || TL_VALID_AURAS.indexOf(String(row.aura_id || "")) < 0 || !stats) {
+      throw Error("THAN_LUAN_CONFIG_INVALID");
+    }
+    const gold = Number(cost && cost.gold !== void 0 ? cost.gold : 0);
+    const rate = Number(row.success_rate);
+    if (!Number.isSafeInteger(gold) || gold < 0 || !Number.isInteger(rate) || rate < 0 || rate > 100) {
+      throw Error("THAN_LUAN_CONFIG_INVALID");
+    }
+    if (row.materials !== void 0 && !Array.isArray(row.materials)) throw Error("THAN_LUAN_CONFIG_INVALID");
+    const mats = Array.isArray(row.materials) ? row.materials.map((m) => {
+      if (!m || typeof m !== "object" || Array.isArray(m) || typeof m.item_id !== "string" || typeof m.quantity !== "number" && (typeof m.quantity !== "string" || !/^(0|[1-9][0-9]*)$/.test(m.quantity)))
+        throw Error("THAN_LUAN_CONFIG_INVALID");
+      return { item_id: m.item_id, quantity: Number(m.quantity) };
+    }) : cost && cost.item_id && Number(cost.quantity) > 0 ? [{ item_id: String(cost.item_id), quantity: Number(cost.quantity) }] : [];
+    const seenMaterials = /* @__PURE__ */ new Set();
+    if (mats.length > 20 || mats.some((m) => {
+      if (!m.item_id.trim() || m.item_id.length > 200 || m.item_id === config.charm_item_id || seenMaterials.has(m.item_id) || !Number.isSafeInteger(m.quantity) || m.quantity <= 0) return true;
+      seenMaterials.add(m.item_id);
+      return false;
+    })) {
+      throw Error("THAN_LUAN_CONFIG_INVALID");
+    }
+    row.materials = mats;
+    if (!row.cost) {
+      row.cost = { item_id: mats[0] ? mats[0].item_id : "", quantity: mats[0] ? mats[0].quantity : 0, gold };
+    }
+    if (["persistent_damage_reduction", "dot_damage_reduction", "control_duration_reduction"].some(
+      (k) => typeof stats[k] !== "number" || !Number.isFinite(stats[k]) || stats[k] < 0 || stats[k] > 0.95
+    )) {
+      throw Error("THAN_LUAN_CONFIG_INVALID");
+    }
   }
   return config;
+}
+function thanLuanConfig(nk) {
+  const relational = tlReadRelationalConfig(nk);
+  if (relational) return tlNormalizeAndValidateConfig(relational);
+  const rows = nk.sqlQuery("SELECT value FROM game_config WHERE key='progression'", []);
+  const config = rows.length ? cpObject(rows[0].value).than_luan : null;
+  return tlNormalizeAndValidateConfig(config);
+}
+function tlOverlayProgression(nk, progression) {
+  const relational = tlReadRelationalConfig(nk);
+  if (relational) {
+    progression.than_luan = tlNormalizeAndValidateConfig(relational);
+  }
+  return progression;
+}
+function thanLuanReconcileConfig(nk) {
+  const reader = nk.__readFrozenLawLimits;
+  return typeof reader === "function" ? reader() : thanLuanConfig(nk);
+}
+function economyCampaignLawScope(nk, input, preValidated = false) {
+  const law = preValidated ? input : economyCampaignReadLawInputs(input), scoped = Object.create(nk);
+  scoped.__readFrozenLawLimits = () => ({ unlock_level: Number(law.unlock_level), max_level: Number(law.max_level) });
+  return { nk: scoped, law };
 }
 function thanLuanReconcile(profile, config) {
   if (profile.than_luan === void 0) {
@@ -8204,8 +16013,12 @@ function thanLuanStats(profile, config) {
   return level > 0 && Number.isInteger(level) && level <= config.max_level ? Object.assign({}, config.levels[level - 1].stats) : {};
 }
 function thanLuanResponse(profile, inventory, config) {
-  const level = profile.than_luan.level, materials = {};
-  for (const item of cpArray(inventory.items)) if (item && ["law_fragment_low", "law_fragment_medium", "law_fragment_high", config.charm_item_id].indexOf(item.item_id) >= 0) {
+  const level = profile.than_luan.level, materials = {}, watchedIds = { [config.charm_item_id]: true };
+  for (const lvl of cpArray(config.levels)) {
+    for (const m of cpArray(lvl && lvl.materials)) if (m && m.item_id) watchedIds[String(m.item_id)] = true;
+    if (lvl && lvl.cost && lvl.cost.item_id) watchedIds[String(lvl.cost.item_id)] = true;
+  }
+  for (const item of cpArray(inventory.items)) if (item && watchedIds[String(item.item_id)]) {
     if (!Number.isSafeInteger(item.quantity) || item.quantity < 0) throw Error("THAN_LUAN_INVENTORY_INVALID");
     materials[item.item_id] = (materials[item.item_id] || 0) + item.quantity;
     if (!Number.isSafeInteger(materials[item.item_id])) throw Error("THAN_LUAN_INVENTORY_INVALID");
@@ -8240,7 +16053,78 @@ function getThanLuanState(ctx, _logger, nk, _payload) {
     return JSON.stringify({ success: false, code: "STATE_UNAVAILABLE", message: "Ch\u01B0a t\u1EA3i \u0111\u01B0\u1EE3c Ph\xE1p T\u1EAFc. H\xE3y th\u1EED l\u1EA1i." });
   }
 }
-function upgradeThanLuan(ctx, _logger, nk, payload) {
+function upgradeThanLuan(ctx, logger, nk, payload) {
+  if (!ctx.env || ctx.env.LOG_ECONOMY_ENABLED !== "true")
+    return upgradeThanLuanPlan(ctx, logger, nk, payload, null);
+  let operation = null;
+  try {
+    const req = JSON.parse(payload || "{}");
+    if (!req || typeof req !== "object" || Array.isArray(req) || !Number.isSafeInteger(req.expected_level) || req.expected_level < 1 || req.expected_level > 100 || !Number.isSafeInteger(req.expected_revision) || req.expected_revision < 0 || typeof req.use_charm !== "boolean")
+      throw Error("INVALID_PROFILE_COMMAND");
+    const command = { expected_level: req.expected_level, expected_revision: req.expected_revision, use_charm: req.use_charm };
+    operation = economyProfileBegin(ctx, nk, "upgrade_than_luan", payload, command);
+    if (!operation) throw Error("ECONOMY_UNAVAILABLE");
+    if (operation.prior !== null) return operation.prior;
+    const result = upgradeThanLuanPlan(ctx, logger, nk, payload, operation);
+    const decision = JSON.parse(result);
+    const sealable = [
+      "LEVEL_CONFLICT",
+      "REVISION_CONFLICT",
+      "MAX_LEVEL",
+      "INSUFFICIENT_MATERIALS",
+      "INSUFFICIENT_GOLD",
+      "INSUFFICIENT_CHARM",
+      "FEATURE_LOCKED"
+    ];
+    if (decision.success === false && sealable.indexOf(decision.code) >= 0) {
+      const legacy = nk.storageRead([{
+        collection: "player_item_requests",
+        key: "than_luan_" + operation.requestId,
+        userId: ctx.userId
+      }]);
+      if (legacy.length) return result;
+      const profile = nk.storageRead([{ collection: "player_profiles", key: "main", userId: ctx.userId }]);
+      if (profile.length !== 1) throw Error("ECONOMY_UNAVAILABLE");
+      const rejection = Object.assign({}, decision, { receipt_state: "rejected", request_id: operation.requestId });
+      const limits = economyRejectionLimits(ctx);
+      const rows = nk.sqlQuery(
+        "SELECT log_economy.commit_profile_rejection($1::uuid,$2,$3,$4,$5::jsonb,$6,$7::jsonb,$8::jsonb,$9::int,$10::int) AS result",
+        [
+          ctx.userId,
+          operation.scope,
+          operation.source,
+          operation.requestId,
+          JSON.stringify(operation.command),
+          profile[0].version,
+          JSON.stringify(profile[0].value),
+          JSON.stringify(rejection),
+          limits[0],
+          limits[1]
+        ]
+      );
+      if (rows.length !== 1) throw Error("ECONOMY_UNAVAILABLE");
+      const winner = parseJsonb(rows[0].result);
+      if (!winner || typeof winner !== "object" || Array.isArray(winner) || typeof winner.success !== "boolean") throw Error("ECONOMY_UNAVAILABLE");
+      return JSON.stringify(winner);
+    }
+    if (decision.attempted !== true) {
+      const replay = economyProfileBegin(ctx, nk, operation.source, payload, command);
+      if (replay && replay.prior !== null) return replay.prior;
+    }
+    return result;
+  } catch (error) {
+    if (operation) {
+      try {
+        const replay = economyProfileBegin(ctx, nk, operation.source, payload, operation.command);
+        if (replay && replay.prior !== null) return replay.prior;
+      } catch (replayError) {
+        return economyProfileError(replayError);
+      }
+    }
+    return economyProfileError(error);
+  }
+}
+function upgradeThanLuanPlan(ctx, _logger, nk, payload, operation) {
   const fail = (code, message) => JSON.stringify({ success: false, code, message });
   if (!ctx.userId) return fail("AUTH_REQUIRED", "C\u1EA7n \u0111\u0103ng nh\u1EADp.");
   let req;
@@ -8249,13 +16133,14 @@ function upgradeThanLuan(ctx, _logger, nk, payload) {
   } catch (_e) {
     return fail("INVALID_REQUEST", "Y\xEAu c\u1EA7u kh\xF4ng h\u1EE3p l\u1EC7.");
   }
-  if (!req || typeof req.request_id !== "string" || !/^[a-zA-Z0-9_-]{8,128}$/.test(req.request_id) || !Number.isSafeInteger(req.expected_level) || req.expected_level < 1 || req.expected_level > 50 || !Number.isSafeInteger(req.expected_revision) || req.expected_revision < 0 || typeof req.use_charm !== "boolean") return fail("INVALID_REQUEST", "Y\xEAu c\u1EA7u kh\xF4ng h\u1EE3p l\u1EC7.");
+  if (!req || typeof req.request_id !== "string" || !/^[a-zA-Z0-9_-]{8,128}$/.test(req.request_id) || !Number.isSafeInteger(req.expected_level) || req.expected_level < 1 || req.expected_level > 100 || !Number.isSafeInteger(req.expected_revision) || req.expected_revision < 0 || typeof req.use_charm !== "boolean") return fail("INVALID_REQUEST", "Y\xEAu c\u1EA7u kh\xF4ng h\u1EE3p l\u1EC7.");
   let config;
   try {
     config = thanLuanConfig(nk);
   } catch (_e) {
     return fail("CONFIG_INVALID", "C\u1EA5u h\xECnh Ph\xE1p T\u1EAFc ch\u01B0a s\u1EB5n s\xE0ng.");
   }
+  if (req.expected_level > config.max_level) return fail("INVALID_REQUEST", "C\u1EA5p \u0111\u1ED9 n\xE2ng c\u1EA5p v\u01B0\u1EE3t qu\xE1 gi\u1EDBi h\u1EA1n.");
   const receiptRef = { collection: "player_item_requests", key: "than_luan_" + req.request_id, userId: ctx.userId };
   const rows = nk.storageRead([{ collection: "player_profiles", key: "main", userId: ctx.userId }, { collection: "player_inventory", key: "items", userId: ctx.userId }, receiptRef]);
   const p = rows.find((r) => r.collection === "player_profiles"), inv = rows.find((r) => r.collection === "player_inventory"), receipt = rows.find((r) => r.collection === "player_item_requests");
@@ -8266,7 +16151,7 @@ function upgradeThanLuan(ctx, _logger, nk, payload) {
   } catch (_e) {
     return fail("STATE_INVALID", "Ti\u1EBFn \u0111\u1ED9 Ph\xE1p T\u1EAFc kh\xF4ng h\u1EE3p l\u1EC7.");
   }
-  if (Number(profile.level || 1) < config.unlock_level) return fail("FEATURE_LOCKED", "Ph\xE1p T\u1EAFc m\u1EDF \u1EDF Lv.30.");
+  if (Number(profile.level || 1) < config.unlock_level) return fail("FEATURE_LOCKED", `Ph\xE1p T\u1EAFc m\u1EDF \u1EDF Lv.${config.unlock_level}.`);
   if (receipt) {
     if (receipt.value.expected_level !== req.expected_level || receipt.value.expected_revision !== req.expected_revision || receipt.value.use_charm !== req.use_charm) return fail("REQUEST_CONFLICT", "M\xE3 y\xEAu c\u1EA7u \u0111\xE3 \u0111\u01B0\u1EE3c d\xF9ng.");
     return JSON.stringify(Object.assign(thanLuanResponse(profile, inventory, config), receipt.value.outcome, { duplicate: true }));
@@ -8274,30 +16159,36 @@ function upgradeThanLuan(ctx, _logger, nk, payload) {
   if (profile.than_luan.level !== req.expected_level) return fail("LEVEL_CONFLICT", "Ti\u1EBFn \u0111\u1ED9 \u0111\xE3 thay \u0111\u1ED5i. H\xE3y t\u1EA3i l\u1EA1i.");
   if (profile.than_luan.revision !== req.expected_revision) return fail("REVISION_CONFLICT", "L\u1EA7n n\xE2ng c\u1EA5p \u0111\xE3 thay \u0111\u1ED5i. H\xE3y t\u1EA3i l\u1EA1i.");
   if (profile.than_luan.level >= config.max_level) return fail("MAX_LEVEL", "\u0110\xE3 \u0111\u1EA1t c\u1EA5p t\u1ED1i \u0111a.");
-  const cost = config.levels[profile.than_luan.level].cost;
+  const targetRow = config.levels[profile.than_luan.level];
+  const cost = targetRow.cost;
+  const requiredMats = Array.isArray(targetRow.materials) && targetRow.materials.length ? targetRow.materials : cost && cost.item_id && cost.quantity > 0 ? [{ item_id: cost.item_id, quantity: cost.quantity }] : [];
   let response;
   try {
     response = thanLuanResponse(profile, inventory, config);
   } catch (_e) {
     return fail("INVENTORY_INVALID", "Nguy\xEAn li\u1EC7u kh\xF4ng h\u1EE3p l\u1EC7.");
   }
-  if ((response.state.materials[cost.item_id] || 0) < cost.quantity) return fail("INSUFFICIENT_MATERIALS", "Kh\xF4ng \u0111\u1EE7 M\u1EA3nh ph\xE1p t\u1EAFc.");
-  const resources = cpObject(profile.resources), gold = Number(resources.gold || 0);
-  if (!Number.isSafeInteger(gold) || gold < cost.gold) return fail("INSUFFICIENT_GOLD", "Kh\xF4ng \u0111\u1EE7 v\xE0ng.");
-  if (req.use_charm && (response.state.materials[config.charm_item_id] || 0) < 1) return fail("INSUFFICIENT_CHARM", "Kh\xF4ng \u0111\u1EE7 Ph\xE1p T\u1EAFc Ph\xF9.");
-  let remaining = cost.quantity;
-  for (const item of inventory.items) if (item.item_id === cost.item_id) {
-    const spend = Math.min(item.quantity, remaining);
-    item.quantity -= spend;
-    remaining -= spend;
+  for (const mat of requiredMats) {
+    if ((response.state.materials[mat.item_id] || 0) < Number(mat.quantity)) return fail("INSUFFICIENT_MATERIALS", "Kh\xF4ng \u0111\u1EE7 nguy\xEAn li\u1EC7u Ph\xE1p T\u1EAFc.");
   }
-  inventory.items = inventory.items.filter((i) => i.item_id !== cost.item_id || i.quantity > 0);
+  const resources = cpObject(profile.resources), gold = Number(resources.gold || 0), goldCost = Number(cost && cost.gold || 0);
+  if (!Number.isSafeInteger(gold) || gold < goldCost) return fail("INSUFFICIENT_GOLD", "Kh\xF4ng \u0111\u1EE7 v\xE0ng.");
+  if (req.use_charm && (response.state.materials[config.charm_item_id] || 0) < 1) return fail("INSUFFICIENT_CHARM", "Kh\xF4ng \u0111\u1EE7 Ph\xE1p T\u1EAFc Ph\xF9.");
+  for (const mat of requiredMats) {
+    let remaining = Number(mat.quantity);
+    for (const item of inventory.items) if (item.item_id === mat.item_id && remaining > 0) {
+      const spend = Math.min(item.quantity, remaining);
+      item.quantity -= spend;
+      remaining -= spend;
+    }
+    inventory.items = inventory.items.filter((i) => i.item_id !== mat.item_id || i.quantity > 0);
+  }
   if (req.use_charm) {
     const charm = inventory.items.find((i) => i.item_id === config.charm_item_id && i.quantity > 0);
     charm.quantity--;
     inventory.items = inventory.items.filter((i) => i.item_id !== config.charm_item_id || i.quantity > 0);
   }
-  resources.gold = gold - cost.gold;
+  resources.gold = gold - goldCost;
   profile.resources = resources;
   const successRate = Math.min(100, Math.round(config.levels[profile.than_luan.level].success_rate * (req.use_charm ? config.charm_multiplier : 1)));
   const upgraded = Math.random() < successRate / 100;
@@ -8311,23 +16202,36 @@ function upgradeThanLuan(ctx, _logger, nk, payload) {
     new_level: profile.than_luan.level + (upgraded ? 1 : 0)
   };
   profile.than_luan = { level: profile.than_luan.level + (upgraded ? 1 : 0), revision: profile.than_luan.revision + 1 };
-  try {
+  let result;
+  if (operation) {
+    result = economyProfileCommit(
+      ctx,
+      nk,
+      operation,
+      p.version,
+      profile,
+      Object.assign(thanLuanResponse(profile, inventory, config), outcome),
+      [{ collection: "player_inventory", expected_version: inv.version, value: inventory }]
+    );
+  } else try {
     nk.storageWrite([
       { collection: "player_profiles", key: "main", userId: ctx.userId, value: profile, version: p.version, permissionRead: 1, permissionWrite: 0 },
       { collection: "player_inventory", key: "items", userId: ctx.userId, value: inventory, version: inv.version, permissionRead: 1, permissionWrite: 0 },
       __spreadProps(__spreadValues({}, receiptRef), { value: { expected_level: req.expected_level, expected_revision: req.expected_revision, use_charm: req.use_charm, outcome }, version: "*", permissionRead: 0, permissionWrite: 0 })
     ]);
+    result = JSON.stringify(Object.assign(thanLuanResponse(profile, inventory, config), outcome));
   } catch (_e) {
     return fail("CONFLICT", "C\xF3 thao t\xE1c kh\xE1c. H\xE3y t\u1EA3i l\u1EA1i v\xE0 th\u1EED l\u1EA1i.");
   }
   if (typeof writePlayerLeaderboardRecords === "function") {
     try {
-      writePlayerLeaderboardRecords(nk, ctx.userId, profile, profile.display_name);
+      const committed = operation ? JSON.parse(result).profile : profile;
+      writePlayerLeaderboardRecords(nk, ctx.userId, committed, committed.display_name);
     } catch (_e) {
       _logger.warn("Phap Tac committed; leaderboard refresh deferred until profile sync.");
     }
   }
-  return JSON.stringify(Object.assign(thanLuanResponse(profile, inventory, config), outcome));
+  return result;
 }
 function progressionCompleteStage(nk, profile, stageId, levelId) {
   const completed = Array.isArray(profile.completed_stage_levels) ? profile.completed_stage_levels : [];
@@ -8469,26 +16373,73 @@ function progressionHeroAttributes(nk, heroId, level) {
     attributes.regen_percent_per_10s = Math.max(0, Math.min(0.1, Number(attributes.regen_percent_per_10s || 0)));
     attributes.def = Math.max(0, Number(attributes.def || 0));
   }
+  attributes.luck = Math.min(70, Math.max(0, Number(attributes.luck || 0)));
   return attributes;
 }
-const awardStageProgression = (ctx, _logger, nk, payload) => {
+function stageSettlementReply(value, writes = [], observations = [], leaderboardProfile, runLeaderboard) {
+  return { response: JSON.stringify(value), writes, observations, leaderboardProfile, runLeaderboard };
+}
+function prepareStageSettlement(ctx, nk, payload, frozenRewardInput, frozenEquipmentInput, frozenHeroInput, frozenSettlementInput, frozenLawInput, frozenGrantInput, trustedSnapshot = false) {
+  var _a, _b;
   let req = {};
   try {
     req = JSON.parse(payload || "{}");
   } catch (_) {
-    return JSON.stringify({ success: false, message: "Invalid JSON" });
+    return stageSettlementReply({ success: false, message: "Invalid JSON" });
   }
   const stageId = String(req.stage_id || "");
   const difficultyId = String(req.difficulty_id || "");
   const heroId = String(req.hero_id || "");
   const runId = String(req.run_id || "").slice(0, 128);
-  if (stageId === "stage_0_admin_performance") return JSON.stringify({ success: false, code: "SANDBOX_NO_SETTLEMENT" });
+  if (stageId === "stage_0_admin_performance") return stageSettlementReply({ success: false, code: "SANDBOX_NO_SETTLEMENT" });
+  const frozen = frozenRewardInput === void 0 ? null : trustedSnapshot ? frozenRewardInput : economyCampaignReadRewardRules(frozenRewardInput);
+  if (frozen && frozen.version === 2) {
+    if (frozenGrantInput !== void 0) {
+      const supplied = economyCampaignReadGrantInputs(frozenGrantInput, frozen).items;
+      const stored2 = frozen.grant_inputs.items;
+      if (supplied.some((row) => !stored2.some((other) => row.id === other.id && row.stackable === other.stackable && row.max_stack === other.max_stack)))
+        throw Error("MATCH_GRANT_INPUT_INVALID");
+    }
+    frozenGrantInput = frozen.grant_inputs;
+  }
+  if (frozenGrantInput !== void 0) {
+    if (!frozen) throw Error("MATCH_SNAPSHOT_INVALID");
+    nk = economyCampaignGrantScope(nk, frozenGrantInput, frozen, trustedSnapshot).nk;
+  }
+  if (frozenEquipmentInput !== void 0 && !frozen) throw Error("MATCH_SNAPSHOT_INVALID");
+  let frozenHero = null;
+  if (frozenHeroInput !== void 0) {
+    if (!frozen) throw Error("MATCH_SNAPSHOT_INVALID");
+    const scope = economyCampaignGrowthScope(nk, frozenHeroInput, trustedSnapshot);
+    frozenHero = scope.hero;
+    if (frozenHero.hero_id !== heroId) throw Error("MATCH_REPORT_CONFLICT");
+    nk = scope.nk;
+  }
+  if (frozen && (frozen.stage_id !== stageId || frozen.difficulty_id !== difficultyId)) throw Error("MATCH_REPORT_CONFLICT");
+  const settlementPolicy = frozenSettlementInput === void 0 ? null : trustedSnapshot ? frozenSettlementInput : economyCampaignReadSettlementInputs(frozenSettlementInput);
+  if (settlementPolicy) {
+    if (!frozen || frozenEquipmentInput === void 0 || frozenHeroInput === void 0) throw Error("MATCH_SNAPSHOT_INVALID");
+    if (settlementPolicy.version === 2) nk = economyCampaignRoadmapScope(nk, settlementPolicy.roadmap, trustedSnapshot).nk;
+    const scoped = Object.create(nk);
+    scoped.__readStaminaLimits = () => settlementPolicy.stamina;
+    nk = scoped;
+  }
+  let frozenLaw = null;
+  if (frozenLawInput !== void 0) {
+    if (!settlementPolicy || !frozenHero) throw Error("MATCH_SNAPSHOT_INVALID");
+    const scope = economyCampaignLawScope(nk, frozenLawInput, trustedSnapshot);
+    frozenLaw = scope.law;
+    if (frozenLaw.profile_version !== frozenHero.profile_version || frozenLaw.user_level !== frozenHero.user_level) throw Error("MATCH_SNAPSHOT_INVALID");
+    nk = scope.nk;
+  }
+  const settlementNow = Date.now();
   const won = req.won === true;
-  if (won && (!Number.isFinite(req.objective_hp_ratio) || req.objective_hp_ratio < 0 || req.objective_hp_ratio > 1)) return JSON.stringify({ success: false, code: "INVALID_OBJECTIVE_HP", message: "Invalid objective HP report" });
+  if (won && (!Number.isFinite(req.objective_hp_ratio) || req.objective_hp_ratio < 0 || req.objective_hp_ratio > 1)) return stageSettlementReply({ success: false, code: "INVALID_OBJECTIVE_HP", message: "Invalid objective HP report" });
   const killedEnemies = Math.max(0, Math.floor(Number(req.killed_enemies || 0)));
+  const waveReached = req.wave_reached === void 0 ? 0 : req.wave_reached;
   const requestedBaseExp = Number(req.base_exp || 0);
-  if (!stageId || !difficultyId || !heroId || !runId || !Number.isSafeInteger(requestedBaseExp) || requestedBaseExp < 0 || !Number.isSafeInteger(killedEnemies) || killedEnemies > 1e4) {
-    return JSON.stringify({ success: false, message: "Invalid stage progression request" });
+  if (!stageId || !difficultyId || !heroId || !runId || !Number.isSafeInteger(requestedBaseExp) || requestedBaseExp < 0 || !Number.isSafeInteger(killedEnemies) || killedEnemies > 1e4 || typeof waveReached !== "number" || !Number.isSafeInteger(waveReached) || waveReached < 0 || waveReached > 1e3) {
+    return stageSettlementReply({ success: false, message: "Invalid stage progression request" });
   }
   const stored = nk.storageRead([
     { collection: "player_profiles", key: "main", userId: ctx.userId },
@@ -8507,44 +16458,58 @@ const awardStageProgression = (ctx, _logger, nk, payload) => {
     if (stored[i].collection === "player_stage_runs") runObject = stored[i];
   }
   if (!profileObject || !heroesObject || !inventoryObject || !runObject) {
-    return JSON.stringify({ success: false, message: "Player run state is incomplete" });
+    return stageSettlementReply({ success: false, message: "Player run state is incomplete" });
   }
   const run = progressionObject(runObject.value);
   if (String(run.run_id || "") !== runId || String(run.status || "") !== "active" || String(run.stage_id || "") !== stageId || String(run.difficulty_id || "") !== difficultyId || Date.now() > Number(run.expires_at_ms || 0)) {
-    return JSON.stringify({ success: false, message: "Run validation failed" });
+    return stageSettlementReply({ success: false, message: "Run validation failed" });
   }
-  if (run.combat_items_protocol === 1 && !combatPouchReady(nk, ctx.userId, runId)) return JSON.stringify({ success: false, code: "ITEM_RESULT_REJECTED", message: "Combat items must reconcile before results" });
-  if (won && Date.now() - Number(run.started_at_ms || 0) < Math.max(0, Number(run.min_win_duration_ms || 0))) {
-    return JSON.stringify({ success: false, message: "Victory reported before the server minimum run duration" });
+  if (run.combat_items_protocol === 1 && !combatPouchReady(nk, ctx.userId, runId)) return stageSettlementReply({ success: false, code: "ITEM_RESULT_REJECTED", message: "Combat items must reconcile before results" });
+  const skipMinDuration = ((_a = ctx.env) == null ? void 0 : _a.APP_ENVIRONMENT) === "develop" && ((_b = ctx.env) == null ? void 0 : _b.C277_TEST_SKIP_MIN_DURATION) === "true";
+  if (!skipMinDuration && won && Date.now() - Number(run.started_at_ms || 0) < (frozen ? frozen.min_win_duration_ms : Math.max(0, Number(run.min_win_duration_ms || 0)))) {
+    return stageSettlementReply({ success: false, message: "Victory reported before the server minimum run duration" });
   }
-  const stageRows = nk.sqlQuery("SELECT exp_weight, is_boss, arc_id FROM game_stages WHERE id = $1", [stageId]);
-  const difficultyRows = nk.sqlQuery("SELECT exp_multiplier, gold_reward, loot_table, boss_loot_table FROM game_stage_levels WHERE stage_id = $1 AND level_id = $2", [stageId, difficultyId]);
-  if (stageRows.length === 0 || difficultyRows.length === 0) return JSON.stringify({ success: false, message: "Unknown stage or difficulty" });
-  const maxBaseExp = Number.isSafeInteger(run.max_stage_base_exp) && run.max_stage_base_exp >= 0 ? run.max_stage_base_exp : progressionMaxStageBaseExp(nk, stageId);
-  if (requestedBaseExp > maxBaseExp) return JSON.stringify({ success: false, message: "Invalid stage EXP" });
+  const stageRows = frozen ? [{ exp_weight: 1, is_boss: frozen.is_boss, arc_id: frozen.arc_id }] : nk.sqlQuery("SELECT exp_weight, is_boss, arc_id FROM game_stages WHERE id = $1", [stageId]);
+  const difficultyRows = frozen ? [{ exp_multiplier: frozen.exp_multiplier }] : nk.sqlQuery("SELECT exp_multiplier, gold_reward, loot_table, boss_loot_table FROM game_stage_levels WHERE stage_id = $1 AND level_id = $2", [stageId, difficultyId]);
+  if (stageRows.length === 0 || difficultyRows.length === 0) return stageSettlementReply({ success: false, message: "Unknown stage or difficulty" });
+  const maxBaseExp = frozen ? frozen.max_base_exp : Number.isSafeInteger(run.max_stage_base_exp) && run.max_stage_base_exp >= 0 ? run.max_stage_base_exp : progressionMaxStageBaseExp(nk, stageId);
+  if (requestedBaseExp > maxBaseExp) return stageSettlementReply({ success: false, message: "Invalid stage EXP" });
   const profile = progressionObject(profileObject.value);
   if (typeof sweepReconcileStageGrades === "function") sweepReconcileStageGrades(profile);
-  const grade = sweepGrade(nk, Number(req.objective_hp_ratio), won);
+  const grade = frozen ? economyCampaignGrade(frozen, Number(req.objective_hp_ratio), won) : sweepGrade(nk, Number(req.objective_hp_ratio), won);
   if (won) sweepSetBest(profile, stageId, difficultyId, grade);
   delete profile.activity;
   const heroesData = progressionObject(heroesObject.value);
   const heroes = Array.isArray(heroesData.heroes) ? heroesData.heroes : [];
   const inventoryValue = progressionObject(inventoryObject.value);
   const inventoryItems = Array.isArray(inventoryValue.items) ? inventoryValue.items : [];
+  if (frozenLaw) {
+    const state = profile.breakthrough, lawState = profile.than_luan, initial = frozenLaw.state;
+    if (typeof profile.talent_tier !== "string" || !CULTIVATION_TIERS.some((tier) => tier.id === profile.talent_tier) || typeof profile.talent_score !== "number" || !Number.isFinite(profile.talent_score) || profile.talent_score < 0 || profile.talent_score > 100 || typeof profile.main_element !== "string" || !profile.main_element.length || profile.main_element.length > 64 || !profile.element_affinities || typeof profile.element_affinities !== "object" || Array.isArray(profile.element_affinities) || !Array.isArray(profile.affinity_flags) || !Array.isArray(profile.unlocked_laws) || typeof profile.comprehension_points !== "number" || !Number.isFinite(profile.comprehension_points) || profile.comprehension_points < 0 || !state || typeof state !== "object" || Array.isArray(state) || !Array.isArray(state.history) || state.in_tribulation !== false || typeof state.count_rolled !== "boolean" || !Number.isSafeInteger(state.tribulation_count) || state.tribulation_count < 0 || state.tribulation_count > 9 || !Number.isSafeInteger(state.failures) || state.failures < 0 || !Number.isSafeInteger(state.milestone_level) || state.milestone_level < 0 || !Number.isSafeInteger(state.attempts_left) || state.attempts_left < 0 || state.attempts_left > CULTIVATION_MAX_ATTEMPTS || lawState === void 0 && initial !== null) throw Error("MATCH_CULTIVATION_STATE_CONFLICT");
+    for (const key of Object.keys(profile.element_affinities)) if (typeof profile.element_affinities[key] !== "number" || !Number.isFinite(profile.element_affinities[key]) || profile.element_affinities[key] < 0) throw Error("MATCH_CULTIVATION_STATE_CONFLICT");
+    if (lawState !== void 0 && (!lawState || typeof lawState !== "object" || Array.isArray(lawState) || !Number.isSafeInteger(lawState.level) || lawState.level < Number(initial ? initial.level : 0) || lawState.level > Number(frozenLaw.max_level) || !Number.isSafeInteger(lawState.revision) || lawState.revision < Number(initial ? initial.revision : 0))) throw Error("MATCH_CULTIVATION_STATE_CONFLICT");
+  }
+  if (settlementPolicy && (typeof profile.stamina !== "number" || !Number.isSafeInteger(profile.stamina) || profile.stamina < 0 || profile.stamina > Number(economyHeroObject(settlementPolicy.stamina).stamina_storage_max))) throw Error("MATCH_STAMINA_STATE_CONFLICT");
+  if (settlementPolicy && economyCampaignJsonIdentity(economyCampaignBoostInputs(profile.gameplay_boosts)) !== economyCampaignJsonIdentity(settlementPolicy.boosts)) throw Error("MATCH_BOOST_STATE_CONFLICT");
+  if (frozenHero) {
+    const caps = persistentLevelingValue(frozenHero.leveling), selected = heroes.filter((entry) => entry && entry.hero_id === heroId && entry.owned === true);
+    if (selected.length !== 1 || profile.progression_version !== PROGRESSION_VERSION || typeof profile.level !== "number" || !Number.isSafeInteger(profile.level) || profile.level < Number(frozenHero.user_level) || profile.level > caps.max_user_level || typeof profile.exp !== "number" || !Number.isSafeInteger(profile.exp) || profile.exp < 0 || typeof selected[0].level !== "number" || !Number.isSafeInteger(selected[0].level) || selected[0].level < Number(frozenHero.hero_level) || selected[0].level > Math.min(caps.max_hero_level, profile.level) || typeof selected[0].exp !== "number" || !Number.isSafeInteger(selected[0].exp) || selected[0].exp < 0)
+      throw Error("MATCH_GROWTH_STATE_CONFLICT");
+  }
   progressionMigrate(nk, profile, heroes);
   cultivationEnsureProfile(nk, profile, false);
   const awardedRuns = Array.isArray(profile._progression_run_ids) ? profile._progression_run_ids : [];
-  if (awardedRuns.indexOf(runId) !== -1) return JSON.stringify({ success: false, message: "Run already rewarded" });
+  if (awardedRuns.indexOf(runId) !== -1) return stageSettlementReply({ success: false, message: "Run already rewarded" });
   let hero = null;
   for (let i = 0; i < heroes.length; i++) if (heroes[i] && String(heroes[i].hero_id || "") === heroId) hero = heroes[i];
-  if (!hero || hero.owned !== true) return JSON.stringify({ success: false, message: "Hero is not owned" });
-  const multiplier = Math.max(0, Number(stageRows[0].exp_weight || 1)) * Math.max(0, Number(difficultyRows[0].exp_multiplier || 1));
+  if (!hero || hero.owned !== true) return stageSettlementReply({ success: false, message: "Hero is not owned" });
+  const multiplier = frozen ? frozen.exp_multiplier : Math.max(0, Number(stageRows[0].exp_weight || 1)) * Math.max(0, Number(difficultyRows[0].exp_multiplier || 1));
   const completed = Array.isArray(profile.completed_stage_levels) ? profile.completed_stage_levels : [];
   const firstClear = won && !completed.some((entry) => entry && String(entry.stage_id) === stageId && String(entry.level_id) === difficultyId);
-  const isTrainingStage = stageId === "stage_0_1" || String(stageRows[0].arc_id || "") === "arc_0";
+  const isTrainingStage = frozen ? frozen.is_training : stageId === "stage_0_1" || String(stageRows[0].arc_id || "") === "arc_0";
   const ordinaryExp = isTrainingStage ? 0 : Math.max(0, Math.round(requestedBaseExp * multiplier));
   const firstClearBonusExp = firstClear ? ordinaryExp : 0;
-  const expBoostMultiplier = progressionGameplayBoostMultiplier(profile, "exp");
+  const expBoostMultiplier = progressionGameplayBoostMultiplier(settlementPolicy ? { gameplay_boosts: settlementPolicy.boosts } : profile, "exp", settlementNow);
   const awardedExp = Math.max(0, Math.round((ordinaryExp + firstClearBonusExp) * expBoostMultiplier));
   const boostedFirstClearBonusExp = Math.max(0, Math.round(firstClearBonusExp * expBoostMultiplier));
   const userResult = progressionApplyUser(nk, profile, awardedExp);
@@ -8586,7 +16551,11 @@ const awardStageProgression = (ctx, _logger, nk, payload) => {
   profile._progression_run_ids = awardedRuns.slice(-100);
   let talismanDurability = 0;
   const snapshot = run.talisman && typeof run.talisman === "object" ? run.talisman : null;
-  if (snapshot) {
+  if (frozenEquipmentInput !== void 0) {
+    const durabilityPlan = economyCampaignDurabilityPlan(frozenEquipmentInput, run.talisman, inventoryItems, won, trustedSnapshot);
+    if (durabilityPlan.index >= 0) inventoryItems[durabilityPlan.index].durability = durabilityPlan.durability;
+    talismanDurability = durabilityPlan.durability;
+  } else if (snapshot) {
     const equipped = inventoryItems.find((entry) => entry && String(entry.instance_id || "") === String(snapshot.instance_id || "") && String(entry.item_id || "") === String(snapshot.item_id || ""));
     if (equipped) {
       const config = talismanConfig(nk);
@@ -8598,9 +16567,9 @@ const awardStageProgression = (ctx, _logger, nk, payload) => {
     }
   }
   const loot = [];
-  const goldBoostMultiplier = progressionGameplayBoostMultiplier(profile, "gold");
+  const goldBoostMultiplier = progressionGameplayBoostMultiplier(settlementPolicy ? { gameplay_boosts: settlementPolicy.boosts } : profile, "gold", settlementNow);
   if (won) {
-    const rewards = sweepRoll(sweepRewardTable(nk, stageId, difficultyId, stageRows[0], difficultyRows[0], grade));
+    const rewards = sweepRoll(frozen ? frozen.loot_by_grade[grade] : sweepRewardTable(nk, stageId, difficultyId, stageRows[0], difficultyRows[0], grade));
     for (const reward of rewards) {
       if (reward.resource_id === "gold") reward.quantity = Math.max(0, Math.round(Number(reward.quantity || 0) * goldBoostMultiplier));
       if (reward.item_id) {
@@ -8614,6 +16583,7 @@ const awardStageProgression = (ctx, _logger, nk, payload) => {
   }
   inventoryValue.items = inventoryItems;
   run.status = "settled";
+  delete run.encounter_plan;
   run.settled_at_ms = Date.now();
   run.won = won;
   run.stage_reward = {
@@ -8626,38 +16596,34 @@ const awardStageProgression = (ctx, _logger, nk, payload) => {
   };
   if (won && !isTrainingStage) {
     const ticketLootStart = loot.length;
-    const quantity = stageTicketQuantity(nk);
+    const quantity = frozen ? economyCampaignTicketQuantity(frozen, Math.random()) : stageTicketQuantity(nk);
     if (quantity > 0) {
       if (!serverGrantInventoryItem(nk, inventoryItems, SWEEP_TICKET, quantity)) throw new Error("SWEEP_TICKET_CONFIG_MISSING");
       loot.push({ item_id: SWEEP_TICKET, quantity });
     }
-    if (campaignFinalBossStage(stageId, stageRows[0].is_boss) && Math.random() < Number(towerSweepConfig(nk).boss_ticket_rates[difficultyId] || 0)) {
+    if (campaignFinalBossStage(stageId, stageRows[0].is_boss) && Math.random() < (frozen ? frozen.tower_ticket_rate : Number(towerSweepConfig(nk).boss_ticket_rates[difficultyId] || 0))) {
       if (!serverGrantInventoryItem(nk, inventoryItems, TOWER_SWEEP_TICKET, 1)) throw Error("TOWER_TICKET_CONFIG_MISSING");
       loot.push({ item_id: TOWER_SWEEP_TICKET, quantity: 1 });
     }
     run.stage_reward.fixed_loot = loot.slice(ticketLootStart);
   }
-  nk.storageWrite([
+  const writes = [
     { collection: "player_profiles", key: "main", userId: ctx.userId, value: profile, permissionRead: 1, permissionWrite: 0, version: profileObject.version },
     { collection: "player_heroes", key: "states", userId: ctx.userId, value: { heroes }, permissionRead: 1, permissionWrite: 0, version: heroesObject.version },
     { collection: "player_inventory", key: "items", userId: ctx.userId, value: inventoryValue, permissionRead: 1, permissionWrite: 0, version: inventoryObject.version },
     { collection: "player_stage_runs", key: "active", userId: ctx.userId, value: run, permissionRead: 1, permissionWrite: 0, version: runObject.version }
-  ]);
+  ];
+  const observations = [];
+  const observe = (type, amount, context, ref_id) => observations.push({ type, amount, context, ref_id });
   if (won) {
-    eventRecord(nk, ctx.userId, "stage_clear", 1, { stage_id: stageId, difficulty_id: difficultyId }, runId);
-    eventRecord(nk, ctx.userId, "specific_stage_clear", 1, { stage_id: stageId, difficulty_id: difficultyId }, runId);
+    observe("stage_clear", 1, { stage_id: stageId, difficulty_id: difficultyId }, runId);
+    observe("specific_stage_clear", 1, { stage_id: stageId, difficulty_id: difficultyId }, runId);
   }
-  if (killedEnemies > 0) eventRecord(nk, ctx.userId, "enemy_kill", killedEnemies, { stage_id: stageId }, runId);
-  eventRecord(nk, ctx.userId, "user_level_reached", Math.max(1, Number(profile.level || 1)), {}, runId);
+  if (killedEnemies > 0) observe("enemy_kill", killedEnemies, { stage_id: stageId }, runId);
+  observe("user_level_reached", Math.max(1, Number(profile.level || 1)), {}, runId);
   for (const reward of loot) {
     if (reward.item_id && Number(reward.quantity || 0) > 0) {
-      eventRecord(nk, ctx.userId, "item_earned", Number(reward.quantity), { item_id: String(reward.item_id) }, `${runId}:${reward.item_id}`);
-    }
-  }
-  if (typeof writePlayerLeaderboardRecords === "function") {
-    try {
-      writePlayerLeaderboardRecords(nk, ctx.userId, profile, profile.display_name);
-    } catch (_lbErr) {
+      observe("item_earned", Number(reward.quantity), { item_id: String(reward.item_id) }, `${runId}:${reward.item_id}`);
     }
   }
   userResult.than_luan = profile.than_luan;
@@ -8665,7 +16631,7 @@ const awardStageProgression = (ctx, _logger, nk, payload) => {
   userResult.unlocked_stages = profile.unlocked_stages;
   userResult.completed_stage_levels = profile.completed_stage_levels;
   userResult.stage_grades = profile.stage_grades;
-  return JSON.stringify({
+  return stageSettlementReply({
     success: true,
     grade,
     best_grade: (profile.stage_grades || {})[stageId + ":" + difficultyId] || "",
@@ -8687,7 +16653,27 @@ const awardStageProgression = (ctx, _logger, nk, payload) => {
       levels_gained: heroLevelsGained,
       current_attribute: hero.current_attribute || {}
     }
-  });
+  }, writes, observations, profile, { wave_reached: waveReached, killed_enemies: killedEnemies, won, stage_id: stageId, difficulty_id: difficultyId, hero_id: heroId, is_training: isTrainingStage });
+}
+const awardStageProgression = (ctx, _logger, nk, payload) => {
+  const plan = prepareStageSettlement(ctx, nk, payload);
+  if (plan.writes.some((row) => row.collection === "player_stage_runs" && row.value.match_session_id))
+    return economyMatchError("MATCH_FEATURE_UNAVAILABLE");
+  if (plan.writes.length) nk.storageWrite(plan.writes);
+  for (const observation of plan.observations) eventRecord(nk, ctx.userId, observation.type, observation.amount, observation.context, observation.ref_id);
+  if (plan.leaderboardProfile && typeof writePlayerLeaderboardRecords === "function") {
+    try {
+      writePlayerLeaderboardRecords(nk, ctx.userId, plan.leaderboardProfile, plan.leaderboardProfile.display_name);
+    } catch (_lbErr) {
+    }
+  }
+  if (plan.leaderboardProfile && plan.runLeaderboard && typeof writeStageRunLeaderboardRecords === "function") {
+    try {
+      writeStageRunLeaderboardRecords(nk, ctx.userId, plan.leaderboardProfile, plan.runLeaderboard, String(plan.leaderboardProfile.display_name || ""));
+    } catch (_runLbErr) {
+    }
+  }
+  return plan.response;
 };
 function stageRewardSummary(run) {
   const snapshot = run.stage_reward || {};
@@ -8776,6 +16762,7 @@ function grantStageRewardMultiplier(nk, userId, adSessionId, multiplier, limit) 
   return { granted: true, reward_type: "stage_reward_x2", reward_amount: multiplier, stage_reward: stageRewardSummary(run) };
 }
 const tribulationAction = (ctx, _logger, nk, payload) => {
+  var _a;
   let request = {};
   try {
     request = JSON.parse(payload || "{}");
@@ -8789,6 +16776,21 @@ const tribulationAction = (ctx, _logger, nk, payload) => {
   const encounterId = String(request.encounter_id || "");
   const durationMs = Math.floor(Number(request.duration_ms || 0));
   const wavesCleared = Math.floor(Number(request.waves_cleared || 0));
+  let operation = null;
+  if (((_a = ctx.env) == null ? void 0 : _a.LOG_ECONOMY_ENABLED) === "true") {
+    try {
+      operation = economyProfileBegin(
+        ctx,
+        nk,
+        action === "start" ? "tribulation_start" : "tribulation_finish",
+        JSON.stringify({ request_id: action === "start" ? request.request_id : "tribulation_finish_" + encounterId }),
+        action === "start" ? { request_id: request.request_id, combat_items_protocol: request.combat_items_protocol } : { encounter_id: encounterId, action, hp_ratio: hpRatio, duration_ms: durationMs, waves_cleared: wavesCleared }
+      );
+      if (operation && operation.prior !== null) return operation.prior;
+    } catch (error) {
+      return economyProfileError(error);
+    }
+  }
   const objects = nk.storageRead([{ collection: "player_profiles", key: "main", userId: ctx.userId }]);
   if (objects.length === 0) return JSON.stringify({ ok: false, message: "Player profile is missing" });
   const object = objects[0];
@@ -8827,6 +16829,29 @@ const tribulationAction = (ctx, _logger, nk, payload) => {
     state.penalty_applied = false;
     profile.breakthrough = state;
     profile.activity = { type: "combat", activity_id: state.encounter_id };
+    if (operation) return economyProfileCommit(
+      ctx,
+      nk,
+      operation,
+      object.version,
+      profile,
+      {
+        success: true,
+        ok: true,
+        outcome_success: false,
+        attempts_left: state.attempts_left,
+        tribulation_count: state.tribulation_count,
+        than_luan_snapshot: state.than_luan_snapshot,
+        encounter: {
+          id: state.encounter_id,
+          seed: state.encounter_seed,
+          ruleset_version: state.ruleset_version,
+          skill_set: state.skill_set,
+          server_started_at: state.started_at
+        },
+        profile
+      }
+    );
     nk.storageWrite([{
       collection: "player_profiles",
       key: "main",
@@ -8865,6 +16890,23 @@ const tribulationAction = (ctx, _logger, nk, payload) => {
       state.penalty_applied = true;
       penaltyApplied = true;
     }
+    if (operation) return economyProfileCommit(
+      ctx,
+      nk,
+      operation,
+      object.version,
+      profile,
+      {
+        success: true,
+        ok: true,
+        outcome_success: false,
+        old_level: level,
+        new_level: level,
+        attempts_left: state.attempts_left,
+        penalty_applied: penaltyApplied,
+        profile
+      }
+    );
     nk.storageWrite([{
       collection: "player_profiles",
       key: "main",
@@ -8898,7 +16940,26 @@ const tribulationAction = (ctx, _logger, nk, payload) => {
   history.push({ level: profile.level, waves, failures, gains: reward.gains });
   profile.breakthrough = cultivationDefaultBreakthrough(history);
   progressionReconcileLevelUnlocks(nk, profile);
-  nk.storageWrite([{
+  let committed = null;
+  if (operation) committed = economyProfileCommit(
+    ctx,
+    nk,
+    operation,
+    object.version,
+    profile,
+    {
+      success: true,
+      ok: true,
+      outcome_success: true,
+      old_level: level,
+      new_level: profile.level,
+      attempts_left: CULTIVATION_MAX_ATTEMPTS,
+      penalty_applied: false,
+      reward,
+      profile
+    }
+  );
+  else nk.storageWrite([{
     collection: "player_profiles",
     key: "main",
     userId: ctx.userId,
@@ -8913,6 +16974,7 @@ const tribulationAction = (ctx, _logger, nk, payload) => {
     } catch (_lbErr) {
     }
   }
+  if (committed !== null) return committed;
   return JSON.stringify({
     ok: true,
     outcome_success: true,
@@ -8932,6 +16994,7 @@ function adminExpTestAllowed(ctx, nk) {
 }
 const adminExpTestAccess = (ctx, _logger, nk) => JSON.stringify({ success: true, allowed: adminExpTestAllowed(ctx, nk) });
 const adminExpTest = (ctx, _logger, nk, payload) => {
+  var _a;
   const fail = (code) => JSON.stringify({ success: false, code });
   if (!adminExpTestAllowed(ctx, nk)) return fail("FORBIDDEN");
   let req;
@@ -8941,6 +17004,16 @@ const adminExpTest = (ctx, _logger, nk, payload) => {
     return fail("INVALID_REQUEST");
   }
   if (!req || typeof req.hero_id !== "string") return fail("INVALID_REQUEST");
+  const reason = typeof req.reason === "string" && req.reason.trim() ? req.reason.trim().slice(0, 500) : "admin_exp_test";
+  let operation = null;
+  if (((_a = ctx.env) == null ? void 0 : _a.LOG_ECONOMY_ENABLED) === "true") {
+    try {
+      operation = economyProfileBegin(ctx, nk, "admin_exp_test", payload, { hero_id: req.hero_id, reason });
+      if (operation == null ? void 0 : operation.prior) return operation.prior;
+    } catch (error) {
+      return economyProfileError(error);
+    }
+  }
   const rows = nk.storageRead([
     { collection: "player_profiles", key: "main", userId: ctx.userId },
     { collection: "player_heroes", key: "states", userId: ctx.userId },
@@ -8961,15 +17034,25 @@ const adminExpTest = (ctx, _logger, nk, payload) => {
   hero.exp = 0;
   hero.next_level_exp = next;
   hero.current_attribute = attrs;
+  const response = { success: true, hero };
   try {
+    if (operation) return economyProfileCommit(
+      ctx,
+      nk,
+      operation,
+      p.version,
+      p.value,
+      response,
+      [{ collection: "player_heroes", expected_version: h.version, value: h.value }]
+    );
     nk.storageWrite([
       { collection: "player_profiles", key: "main", userId: ctx.userId, value: p.value, version: p.version, permissionRead: 1, permissionWrite: 0 },
       { collection: "player_heroes", key: "states", userId: ctx.userId, value: h.value, version: h.version, permissionRead: 1, permissionWrite: 0 }
     ]);
-  } catch (_) {
-    return fail("STATE_CONFLICT");
+  } catch (error) {
+    return operation ? economyProfileError(error) : fail("STATE_CONFLICT");
   }
-  return JSON.stringify({ success: true, hero });
+  return JSON.stringify(response);
 };
 function progressionArcModeRows(nk) {
   return nk.sqlQuery("SELECT s.id AS stage_id,s.arc_id,l.level_id FROM game_stages s JOIN game_stage_levels l ON l.stage_id=s.id ORDER BY s.arc_id,s.sort_order,l.sort_order", []);
@@ -9283,6 +17366,9 @@ function buildDailyRewardStatus(nk, userId) {
   return dailyRewards;
 }
 function vipConfig(nk) {
+  var _a;
+  const cached = (_a = nk.__c277Catalog) == null ? void 0 : _a.vipCfg;
+  if (cached !== void 0) return cached;
   const rows = nk.sqlQuery("SELECT payload FROM game_content_configs WHERE id='vip' AND active=TRUE", []);
   if (rows.length === 0) return null;
   const config = objectValue(parseJsonb(rows[0].payload));
@@ -9935,8 +18021,7 @@ const iapGoogleClaim = (ctx, logger, nk, payload) => {
     let validation;
     try {
       validation = nk.purchaseValidateGoogle(ctx.userId, receipt, true);
-    } catch (e) {
-      logger.warn("Google purchase validation failed user=%s product=%s error=%s", ctx.userId, productId, String(e));
+    } catch (_error) {
       return monetizationError(409, "Purchase is not valid");
     }
     const purchases = validation.validatedPurchases || [];
@@ -10080,8 +18165,7 @@ function fulfillVerifiedStoreOrder(ctx, logger, nk, order, verified) {
       lines: rewardSnapshot
     };
     return JSON.stringify({ status: "success", data, idempotent: seenBefore });
-  } catch (e) {
-    logger.error("Store fulfillment failed user=%s product=%s: %s", ctx.userId, productId, String(e));
+  } catch (_error) {
     return monetizationError(500, "Could not grant purchase");
   }
 }
@@ -10325,6 +18409,11 @@ function grantDailyMissionFragment(nk, userId, adSessionId, claim) {
   };
 }
 function grantPreparedReward(nk, userId, adSessionId, transactionId) {
+  const callbackContext = nk.__economyCallbackContext;
+  if (callbackContext && typeof economyStorageRuntime === "function") {
+    const admitted = economyScopeAdmission(callbackContext, nk);
+    nk = economyStorageRuntime(nk, admitted ? admitted.context : callbackContext, "admob_ssv_confirm");
+  }
   const scope = nk.__characterContext;
   if (scope) {
     const rows2 = nk.sqlQuery("SELECT target_server_id,target_generation FROM monetization_ad_rewards WHERE ad_session_id=$1 AND user_id=$2", [adSessionId, userId]);
@@ -10866,7 +18955,49 @@ const dailyCheckinStatus = (ctx, _logger, nk, _payload) => {
   const vip = readVipProgress(nk, ctx.userId, monetizationMode(ctx));
   return JSON.stringify(Object.assign({ success: true }, vipCheckinStatus(nk, checkinStatusFor(stored.state, selected.campaign, selected.window), vip.level)));
 };
+function economyCheckinBegin(ctx, nk, payload) {
+  if (!ctx.env || ctx.env.LOG_ECONOMY_ENABLED !== "true") return null;
+  if (typeof payload !== "string" || payload.length > 8192) throw Error("INVALID_PROFILE_COMMAND");
+  let raw;
+  try {
+    raw = JSON.parse(payload || "{}");
+  } catch (_error) {
+    throw Error("INVALID_PROFILE_COMMAND");
+  }
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw Error("INVALID_PROFILE_COMMAND");
+  const request = raw;
+  if (typeof request.campaign_id !== "string" || !/^[A-Za-z0-9_.-]{1,111}$/.test(request.campaign_id) || typeof request.day !== "number" || !Number.isSafeInteger(request.day) || request.day < 1) throw Error("INVALID_PROFILE_COMMAND");
+  return economyProfileBegin(ctx, nk, "checkin_claim", payload, { campaign_id: request.campaign_id, day: request.day });
+}
 const dailyCheckinClaim = (ctx, _logger, nk, payload) => {
+  const enabled = !!ctx.env && ctx.env.LOG_ECONOMY_ENABLED === "true";
+  let operation = null;
+  try {
+    if (enabled) {
+      operation = economyCheckinBegin(ctx, nk, payload);
+      if (!operation) throw Error("ECONOMY_UNAVAILABLE");
+      if (operation.prior !== null) return operation.prior;
+    }
+    const result = dailyCheckinClaimPlan(ctx, nk, payload, operation);
+    if (operation && JSON.parse(result).success !== true) {
+      const replay = economyProfileBegin(ctx, nk, operation.source, JSON.stringify({ request_id: operation.requestId }), operation.command);
+      if (replay && replay.prior !== null) return replay.prior;
+    }
+    return result;
+  } catch (error) {
+    if (!enabled) throw error;
+    if (operation) {
+      try {
+        const replay = economyProfileBegin(ctx, nk, operation.source, JSON.stringify({ request_id: operation.requestId }), operation.command);
+        if (replay && replay.prior !== null) return replay.prior;
+      } catch (replayError) {
+        return economyProfileError(replayError);
+      }
+    }
+    return economyProfileError(error);
+  }
+};
+function dailyCheckinClaimPlan(ctx, nk, payload, operation) {
   let req = {};
   try {
     req = JSON.parse(payload || "{}");
@@ -10882,6 +19013,12 @@ const dailyCheckinClaim = (ctx, _logger, nk, payload) => {
   if (req.campaign_id && String(req.campaign_id) !== selected.campaign.campaign_id) {
     return JSON.stringify({ success: false, message: "Check-in campaign has changed; refresh and try again" });
   }
+  if (operation) operation.checkinWindow = {
+    starts_at_ms: selected.window.start_ms,
+    ends_at_ms: selected.window.end_ms,
+    duration_days: selected.campaign.duration_days,
+    legacy_migration: selected.campaign.start_mode === "account_created"
+  };
   const objects = nk.storageRead([
     { collection: "player_profiles", key: "main", userId: ctx.userId },
     { collection: "player_inventory", key: "items", userId: ctx.userId }
@@ -10920,6 +19057,21 @@ const dailyCheckinClaim = (ctx, _logger, nk, payload) => {
     last_free_claim_date: cost === 0 ? claimDate : state.last_free_claim_date
   };
   inventoryValue.items = items;
+  const response = {
+    success: true,
+    day: requestedDay,
+    campaign_id: selected.campaign.campaign_id,
+    claim_mode: claimMode,
+    gem_cost: cost,
+    grants,
+    profile,
+    inventory: items,
+    state: vipCheckinStatus(nk, checkinStatusFor(nextState, selected.campaign, selected.window), authoritativeVip.level)
+  };
+  if (operation) return economyProfileCommit(ctx, nk, operation, profileObject.version, profile, response, [
+    { collection: "player_inventory", expected_version: inventoryObject.version, value: inventoryValue },
+    { collection: "player_daily_checkin", key: stored.key, expected_version: stored.object ? stored.object.version : "*", value: nextState }
+  ]);
   const writes = nk.storageWrite([
     { collection: "player_profiles", key: "main", userId: ctx.userId, value: profile, permissionRead: 1, permissionWrite: 0, version: profileObject.version },
     { collection: "player_inventory", key: "items", userId: ctx.userId, value: inventoryValue, permissionRead: 1, permissionWrite: 0, version: inventoryObject.version },
@@ -10930,18 +19082,8 @@ const dailyCheckinClaim = (ctx, _logger, nk, payload) => {
   if (persisted.length !== 1 || !Array.isArray(persisted[0].value.claimed_days) || persisted[0].value.claimed_days.indexOf(requestedDay) < 0) {
     return JSON.stringify({ success: false, message: "Check-in reward was not persisted" });
   }
-  return JSON.stringify({
-    success: true,
-    day: requestedDay,
-    campaign_id: selected.campaign.campaign_id,
-    claim_mode: claimMode,
-    gem_cost: cost,
-    grants,
-    profile,
-    inventory: items,
-    state: vipCheckinStatus(nk, checkinStatusFor(nextState, selected.campaign, selected.window), authoritativeVip.level)
-  });
-};
+  return JSON.stringify(response);
+}
 
 function cpObject(value) {
   if (typeof parseJsonb === "function") value = parseJsonb(value);
@@ -10983,7 +19125,7 @@ function cpValidSpeedUnits(progression) {
   return c.version === 1 && c.hero_unit === "spd_points" && c.enemy_source_unit === "attacks_per_second" && c.reference_spd === 100 && c.skill_flight_enabled === false;
 }
 function cpHeroAttributes(hero, level, progression) {
-  const result = JSON.parse(JSON.stringify(cpObject(hero.attributes)));
+  const result = Object.assign({}, cpObject(hero.attributes));
   const growth = cpObject(hero.level_up_stats);
   const cap = cpNumber(cpObject(progression.persistent_leveling).max_hero_level, 1);
   const multiplicative = ["hp", "atk", "def", "move_speed", "attack_speed", "attack_range"];
@@ -11039,15 +19181,20 @@ function cpApplyEquipment(attributes, equipped, cfg, elementCfg) {
     result.dodge_rate = cpClamp(cpNumber(result.dodge_rate) + Math.max(0, cpNumber(s.dodge_rate)) * factor, 0, cpNumber(cfg.dodge_cap));
     result.element_resist_pct = cpClamp(cpNumber(result.element_resist_pct) + Math.max(0, cpNumber(s.element_resist_pct)) * factor, 0, cpNumber(elementCfg.talisman_resistance_cap_pct));
     result.attack_range = cpNumber(result.attack_range) * (1 + Math.max(0, cpNumber(s.skill_range_bonus_pct)) * factor * 0.01);
+    result.luck = cpClamp(cpNumber(result.luck) + Math.max(0, cpNumber(s.luck)) * factor, 0, 70);
   }
   return result;
+}
+function cpTalismanSkillTier(level) {
+  return Math.max(1, Math.min(5, 1 + Math.floor((Math.max(1, Math.floor(level || 1)) - 1) / 5)));
 }
 function cpSkillData(id, level, skills) {
   const skill = skills.find((s) => s.id === id);
   if (!skill) return {};
   const levels = cpArray(skill.levels);
   if (!levels.length) return {};
-  const entry = levels[cpClamp(Math.floor(level) - 1, 0, levels.length - 1)];
+  const effectiveLevel = id.startsWith("skill_talisman_") ? cpTalismanSkillTier(level) : Math.floor(level);
+  const entry = levels[cpClamp(effectiveLevel - 1, 0, levels.length - 1)];
   return Object.assign({}, cpObject(entry.stats), cpObject(skill.cast_config), cpObject(entry.cast_config), { passive: skill.skill_class === "passive" });
 }
 function cpSkillCasts(stats, cooldownMul, cfg, item = null) {
@@ -11135,7 +19282,8 @@ function calculateCombatPower(profile, states, inventory, heroes, skills, progre
     const root = cpEvaluate(hero, level, affinities, roots, [], skills, progression);
     const full = cpEvaluate(hero, level, affinities, roots, equipped, skills, progression);
     const equippedScore = full.score;
-    const auraLevel = Number(profile.level || 1) >= 35 ? cpNumber(cpObject(profile.than_luan).level) : 0;
+    const tlUnlock = cpNumber(cpObject(progression.than_luan).unlock_level, 30);
+    const auraLevel = Number(profile.level || 1) >= tlUnlock ? cpNumber(cpObject(profile.than_luan).level) : 0;
     const auraRow = cpArray(cpObject(progression.than_luan).levels).find((r) => r.level === auraLevel);
     const reduction = cpClamp(cpNumber(cpObject(auraRow && auraRow.stats).persistent_damage_reduction), 0, 0.95);
     full.survival /= 1 - reduction;
@@ -11151,6 +19299,9 @@ function calculateCombatPower(profile, states, inventory, heroes, skills, progre
   return result;
 }
 function readCombatPowerCatalog(nk) {
+  var _a;
+  const cached = (_a = nk.__c277Catalog) == null ? void 0 : _a.combatPowerCatalog;
+  if (cached) return cached;
   const config = nk.sqlQuery("SELECT value FROM game_config WHERE key='progression'", []);
   return {
     progression: srOverlayProgression(nk, config.length ? cpObject(config[0].value) : {}),
@@ -11209,6 +19360,37 @@ function formatLeaderboardScore(boardId, score, meta) {
 function combatPowerBoard(id) {
   return id === "combat_power" ? "combat_power_v2" : id;
 }
+const VALID_LEADERBOARD_IDS = [
+  "cultivation_realm",
+  "campaign_stage",
+  "combat_power",
+  "combat_power_v2",
+  "best_wave",
+  "most_kills",
+  "total_wins"
+];
+function resolveLeaderboardPlayerIdentity(nk, userId, profile, displayName) {
+  const level = Math.max(1, Math.min(progressionMaxUserLevel(nk), Number(profile && profile.level || 1)));
+  const vip = Number(profile && (profile.vip || (profile.vip_progress ? profile.vip_progress.level : 0)) || 0);
+  const avatarUrl = String(profile && profile.avatar_url || "hero_1");
+  let name = String(displayName || profile && profile.display_name || "").trim();
+  if (!name) {
+    try {
+      const acc = nk.accountGetId(userId);
+      name = acc && acc.user && (acc.user.displayName || acc.user.username) ? acc.user.displayName || acc.user.username : "\u0110\u1EA1o H\u1EEFu";
+    } catch (_e) {
+      name = "\u0110\u1EA1o H\u1EEFu";
+    }
+  }
+  return { name, level, vip, avatarUrl, realmTitle: getLeaderboardRealmTitle(level) };
+}
+function leaderboardRecordScore(rec, fallback) {
+  if (rec && rec.score !== void 0) {
+    const parsed = Number(rec.score);
+    if (Number.isSafeInteger(parsed) && parsed >= 0) return parsed;
+  }
+  return fallback;
+}
 function syncAllStoredProfilesToLeaderboards(nk, logger) {
   if (nk.__characterContext) throw new Error("Use a server-scoped rebuild job instead of scanning every profile");
   try {
@@ -11237,23 +19419,13 @@ function syncAllStoredProfilesToLeaderboards(nk, logger) {
     logger.info(`Synced ${count} real player profiles from DB to leaderboards.`);
     return count;
   } catch (err) {
-    logger.warn("syncAllStoredProfilesToLeaderboards error: " + String(err.message || err));
+    logger.warn("Bulk leaderboard sync incomplete");
     return -1;
   }
 }
 function writePlayerLeaderboardRecords(nk, userId, profile, displayName, weeklyActive = true) {
-  const level = Math.max(1, Math.min(progressionMaxUserLevel(nk), Number(profile.level || 1)));
-  const vip = Number(profile.vip || (profile.vip_progress ? profile.vip_progress.level : 0) || 0);
-  const heroId = String(profile.avatar_url || "hero_1");
-  let name = String(displayName || profile.display_name || "").trim();
-  if (!name) {
-    try {
-      const acc = nk.accountGetId(userId);
-      name = acc && acc.user && (acc.user.displayName || acc.user.username) ? acc.user.displayName || acc.user.username : "\u0110\u1EA1o H\u1EEFu";
-    } catch (_e) {
-      name = "\u0110\u1EA1o H\u1EEFu";
-    }
-  }
+  const identity = resolveLeaderboardPlayerIdentity(nk, userId, profile, displayName);
+  const { name, level, vip, avatarUrl: heroId, realmTitle } = identity;
   let highestStage = 1;
   if (Array.isArray(profile.unlocked_stages)) {
     highestStage = Math.max(1, profile.unlocked_stages.length);
@@ -11265,7 +19437,6 @@ function writePlayerLeaderboardRecords(nk, userId, profile, displayName, weeklyA
     throw new Error("Combat power configuration unavailable");
   }
   const combatPower = Number(power.score || 0);
-  const realmTitle = getLeaderboardRealmTitle(level);
   const metadata = {
     display_name: name,
     avatar_url: heroId,
@@ -11286,6 +19457,41 @@ function writePlayerLeaderboardRecords(nk, userId, profile, displayName, weeklyA
   }
   return { metadata, power, level, highestStage, combatPower, name };
 }
+function writeStageRunLeaderboardRecords(nk, userId, profile, runStats, displayName, weeklyActive = true) {
+  if (!runStats || runStats.is_training) return null;
+  const identity = resolveLeaderboardPlayerIdentity(nk, userId, profile, displayName);
+  const { name, level, vip, avatarUrl, realmTitle } = identity;
+  const heroId = String(runStats.hero_id || avatarUrl || "hero_1");
+  const waveReached = Math.max(0, Math.floor(Number(runStats.wave_reached || 0)));
+  const killedEnemies = Math.max(0, Math.floor(Number(runStats.killed_enemies || 0)));
+  const metadata = {
+    display_name: name,
+    avatar_url: avatarUrl,
+    hero_id: heroId,
+    vip,
+    level,
+    realm: realmTitle,
+    stage: String(runStats.stage_id || ""),
+    difficulty: String(runStats.difficulty_id || "")
+  };
+  const weeklyScores = {};
+  if (waveReached > 0) {
+    const waveRec = nk.leaderboardRecordWrite("best_wave", userId, name, waveReached, 0, metadata);
+    weeklyScores.best_wave = leaderboardRecordScore(waveRec, waveReached);
+  }
+  if (killedEnemies > 0) {
+    const killsRec = nk.leaderboardRecordWrite("most_kills", userId, name, killedEnemies, 0, metadata);
+    weeklyScores.most_kills = leaderboardRecordScore(killsRec, killedEnemies);
+  }
+  if (runStats.won === true) {
+    const winsRec = nk.leaderboardRecordWrite("total_wins", userId, name, 1, 0, metadata);
+    weeklyScores.total_wins = leaderboardRecordScore(winsRec, 1);
+  }
+  if (weeklyActive && Object.keys(weeklyScores).length > 0 && typeof recordWeeklyLeaderboardScores === "function") {
+    recordWeeklyLeaderboardScores(nk, userId, name, weeklyScores);
+  }
+  return { scores: weeklyScores, metadata };
+}
 const syncPlayerLeaderboards = (ctx, logger, nk, _payload) => {
   if (!ctx.userId) return JSON.stringify({ success: false, code: 401, message: "Unauthorized" });
   const stored = nk.storageRead([{ collection: "player_profiles", key: "main", userId: ctx.userId }]);
@@ -11298,7 +19504,7 @@ const syncPlayerLeaderboards = (ctx, logger, nk, _payload) => {
   try {
     result = writePlayerLeaderboardRecords(nk, ctx.userId, profile, displayName);
   } catch (e) {
-    if (logger && logger.error) logger.error("Failed to write leaderboard records: " + String(e.message || e));
+    if (logger && logger.error) logger.error("Failed to write leaderboard records");
     return JSON.stringify({ success: false, code: 503, message: "Leaderboard sync unavailable; please retry" });
   }
   return JSON.stringify({
@@ -11319,12 +19525,24 @@ const getLeaderboardRecords = (ctx, logger, nk, payload) => {
   } catch (_e) {
   }
   const boardId = String(req.board_id || "cultivation_realm");
+  if (VALID_LEADERBOARD_IDS.indexOf(boardId) < 0) {
+    return JSON.stringify({ success: false, code: 400, message: "Unknown leaderboard" });
+  }
   const limit = Math.min(50, Math.max(1, Number(req.limit || 20)));
   let topList;
   try {
     topList = nk.leaderboardRecordsList(combatPowerBoard(boardId), [], limit, "", 0);
   } catch (e) {
-    logger.warn(`Failed to list leaderboard ${boardId}: ` + String(e.message || e));
+    if (String(e).toLowerCase().indexOf("not found") >= 0) {
+      return JSON.stringify({
+        success: true,
+        board_id: boardId,
+        power_version: combatPowerBoard(boardId) === "combat_power_v2" ? 2 : void 0,
+        records: [],
+        my_record: null
+      });
+    }
+    logger.warn("Failed to list leaderboard");
     return JSON.stringify({ success: false, code: 500, message: "Cannot load leaderboard" });
   }
   const records = [];
@@ -11408,9 +19626,9 @@ const rpcSyncAllLeaderboards = (ctx, logger, nk, _payload) => {
 
 function createLeaderboards(nk, logger) {
   try {
-    nk.leaderboardCreate("best_wave", false, "desc", "best", "", {});
-    nk.leaderboardCreate("most_kills", false, "desc", "best", "", {});
-    nk.leaderboardCreate("total_wins", false, "desc", "incr", "", {});
+    nk.leaderboardCreate("best_wave", true, "desc", "best", "", {});
+    nk.leaderboardCreate("most_kills", true, "desc", "best", "", {});
+    nk.leaderboardCreate("total_wins", true, "desc", "incr", "", {});
     nk.leaderboardCreate("cultivation_realm", false, "desc", "best", "", {});
     nk.leaderboardCreate("campaign_stage", false, "desc", "best", "", {});
     nk.leaderboardCreate("combat_power_v2", true, "desc", "set", "0 0 * * 1", { power_version: 2 });
@@ -11419,7 +19637,7 @@ function createLeaderboards(nk, logger) {
     }
     logger.info("Leaderboards created and initialized with real database users.");
   } catch (e) {
-    logger.info("Leaderboards already exist or failed: " + String(e.message || e));
+    logger.info("Leaderboard initialization did not create new boards");
   }
 }
 
@@ -11439,26 +19657,34 @@ var __spreadValues = (a, b) => {
     }
   return a;
 };
-const WEEKLY_BOARDS = ["cultivation_realm", "campaign_stage", "combat_power"];
+const WEEKLY_BOARDS = typeof LBR_BOARD_IDS !== "undefined" ? LBR_BOARD_IDS : ["cultivation_realm", "campaign_stage", "combat_power", "best_wave", "most_kills", "total_wins"];
 function validWeeklyLeaderboardConfig(cfg) {
-  if (!cfg || cfg.schema_version !== 1 || typeof cfg.enabled !== "boolean" || !Number.isSafeInteger(cfg.claim_days) || cfg.claim_days < 1 || cfg.claim_days > 90 || !cfg.boards || typeof cfg.boards !== "object" || Array.isArray(cfg.boards) || Object.keys(cfg.boards).some((id) => WEEKLY_BOARDS.indexOf(id) < 0)) return false;
-  for (const id of WEEKLY_BOARDS) {
+  if (!cfg || cfg.schema_version !== 1 && cfg.schema_version !== 2 || typeof cfg.enabled !== "boolean" || !Number.isSafeInteger(cfg.claim_days) || cfg.claim_days < 1 || cfg.claim_days > 90 || !cfg.boards || typeof cfg.boards !== "object" || Array.isArray(cfg.boards)) return false;
+  const boardKeys = Object.keys(cfg.boards);
+  if (!boardKeys.length || boardKeys.some((id) => WEEKLY_BOARDS.indexOf(id) < 0)) return false;
+  for (const id of boardKeys) {
     const board = cfg.boards[id];
-    if (!board || typeof board.enabled !== "boolean" || !Array.isArray(board.tiers) || board.tiers.length !== 13) return false;
-    let next = 1;
-    for (let i = 0; i < board.tiers.length; i++) {
-      const tier = board.tiers[i], end = i < 10 ? i + 1 : [50, 200, 500][i - 10];
-      if (!tier || tier.from !== next || tier.to !== end || !Array.isArray(tier.rewards) || !tier.rewards.length || tier.rewards.length > 8) return false;
-      next = end + 1;
-      for (const reward of tier.rewards) {
-        if (!reward || !Number.isSafeInteger(reward.amount) || reward.amount <= 0 || reward.amount > 1e7) return false;
-        if (reward.type === "resource") {
-          if (["gold", "gems"].indexOf(reward.id) < 0) return false;
-        } else if (reward.type === "item") {
-          if (typeof reward.id !== "string" || !/^[a-z0-9_]{1,100}$/.test(reward.id) || reward.amount > 1e3) return false;
-        } else if (reward.type === "random_item") {
-          if (!Array.isArray(reward.pool) || !reward.pool.length || reward.pool.length > 128 || reward.amount > 1e3 || reward.pool.some((item) => typeof item !== "string" || !/^[a-z0-9_]{1,100}$/.test(item))) return false;
-        } else return false;
+    if (!board || typeof board.enabled !== "boolean") return false;
+    if (board.claim_days !== void 0 && (!Number.isSafeInteger(board.claim_days) || board.claim_days < 1 || board.claim_days > 90)) return false;
+    if (typeof lbrNormalizeAndValidateTiers === "function") {
+      const checked = lbrNormalizeAndValidateTiers(board.tiers);
+      if (!checked.tiers) return false;
+    } else {
+      if (!Array.isArray(board.tiers) || !board.tiers.length || board.tiers.length > 50) return false;
+      const sorted = board.tiers.slice().sort((a, b) => Number(a.from) - Number(b.from) || Number(a.to) - Number(b.to));
+      for (let i = 0; i < sorted.length; i++) {
+        const tier = sorted[i];
+        if (!tier || !Number.isSafeInteger(tier.from) || !Number.isSafeInteger(tier.to) || tier.from < 1 || tier.to < tier.from || tier.to > 1e5 || i > 0 && tier.from <= sorted[i - 1].to || !Array.isArray(tier.rewards) || !tier.rewards.length || tier.rewards.length > 12) return false;
+        for (const reward of tier.rewards) {
+          if (!reward || !Number.isSafeInteger(reward.amount) || reward.amount <= 0 || reward.amount > 1e7) return false;
+          if (reward.type === "resource") {
+            if (["gold", "gems"].indexOf(reward.id) < 0) return false;
+          } else if (reward.type === "item") {
+            if (typeof reward.id !== "string" || !/^[a-z0-9_]{1,100}$/.test(reward.id) || reward.amount > 1e3) return false;
+          } else if (reward.type === "random_item") {
+            if (!Array.isArray(reward.pool) || !reward.pool.length || reward.pool.length > 128 || reward.amount > 1e3 || reward.pool.some((item) => typeof item !== "string" || !/^[a-z0-9_]{1,100}$/.test(item))) return false;
+          } else return false;
+        }
       }
     }
   }
@@ -11466,9 +19692,13 @@ function validWeeklyLeaderboardConfig(cfg) {
 }
 function weeklyConfigItemsExist(nk, config) {
   const ids = [];
-  for (const id of WEEKLY_BOARDS) for (const tier of config.boards[id].tiers) for (const reward of tier.rewards) {
-    for (const item of reward.type === "item" ? [reward.id] : reward.type === "random_item" ? reward.pool : []) {
-      if (ids.indexOf(item) < 0) ids.push(item);
+  for (const id of Object.keys(config && config.boards ? config.boards : {})) {
+    const board = config.boards[id];
+    if (!board || !Array.isArray(board.tiers)) continue;
+    for (const tier of board.tiers) for (const reward of tier.rewards) {
+      for (const item of reward.type === "item" ? [reward.id] : reward.type === "random_item" ? reward.pool : []) {
+        if (ids.indexOf(item) < 0) ids.push(item);
+      }
     }
   }
   if (!ids.length) return true;
@@ -11508,16 +19738,16 @@ BEGIN
                 jsonb_build_object('type','item','id',(reward->'pool')->>(get_byte(decode(md5(p.period_id::TEXT||ranked.board_id||ranked.user_id::TEXT||ordinality::TEXT),'hex'),0) % jsonb_array_length(reward->'pool')),
                     'amount',reward->'amount') ELSE reward END ORDER BY ordinality)
              FROM jsonb_array_elements(tier->'rewards') WITH ORDINALITY r(reward,ordinality)),
-            p.closes_at + make_interval(days => (p.config->>'claim_days')::INT)
+            p.closes_at + make_interval(days => COALESCE((p.config->'boards'->ranked.board_id->>'claim_days')::INT, (p.config->>'claim_days')::INT, 30))
         FROM (
             SELECT s.*, ROW_NUMBER() OVER(PARTITION BY board_id ORDER BY score DESC,achieved_at,user_id) AS position
             FROM weekly_leaderboard_scores s JOIN users u ON u.id=s.user_id
             WHERE s.period_id=p.period_id AND COALESCE(u.disable_time,to_timestamp(0))<=to_timestamp(0)
                 AND NOT EXISTS(SELECT 1 FROM account_link_state a WHERE a.user_id=s.user_id AND a.status IN('archived','deleting'))
         ) ranked
-        CROSS JOIN LATERAL jsonb_array_elements(p.config->'boards'->ranked.board_id->'tiers') tier
+        CROSS JOIN LATERAL jsonb_array_elements(COALESCE(p.config->'boards'->ranked.board_id->'tiers', '[]'::JSONB)) tier
         WHERE ranked.position BETWEEN (tier->>'from')::INT AND (tier->>'to')::INT
-            AND (p.config->'boards'->ranked.board_id->>'enabled')::BOOL
+            AND COALESCE((p.config->'boards'->ranked.board_id->>'enabled')::BOOL, FALSE)
         ON CONFLICT DO NOTHING;
         UPDATE weekly_leaderboard_periods SET status='finalized',finalized_at=ts WHERE period_id=p.period_id;
     END LOOP;
@@ -11552,13 +19782,22 @@ BEGIN
     RETURN active_id;
 END $weekly$;`, []);
 }
-function weeklyPublishedConfig(nk) {
+function weeklyPublishedConfig(nk, serverId) {
+  if (typeof resolveLeaderboardRewardsConfig === "function") {
+    return resolveLeaderboardRewardsConfig(nk, serverId);
+  }
   const release = getActiveRemoteConfig(nk);
   const cfg = release.config && release.config.system && release.config.system.leaderboard_rewards;
   return { config: validWeeklyLeaderboardConfig(cfg) ? cfg : null, version: release.version };
 }
 function recordWeeklyLeaderboardScores(nk, userId, name, scores) {
-  for (const board of WEEKLY_BOARDS) if (!Number.isSafeInteger(scores[board]) || scores[board] < 0) throw new Error("Invalid weekly score");
+  const keys = scores && typeof scores === "object" && !Array.isArray(scores) ? Object.keys(scores) : [];
+  if (!keys.length) throw new Error("Invalid weekly score");
+  for (const board of keys) {
+    if (WEEKLY_BOARDS.indexOf(board) < 0 || !Number.isSafeInteger(scores[board]) || scores[board] < 0) {
+      throw new Error("Invalid weekly score");
+    }
+  }
   if (nk.__characterContext) {
     recordServerWeekly(nk, nk.__characterContext, userId, name, scores);
     return;
@@ -11612,7 +19851,7 @@ const readWeeklyLeaderboardRewards = (ctx, _logger, nk, payload) => {
     server_time_ms: Number(tick.server_time_ms),
     enabled: !!(boardConfig && boardConfig.enabled),
     period: period ? { period_id: period.period_id, starts_at_ms: Number(period.starts_at_ms), closes_at_ms: Number(period.closes_at_ms), config_version: period.config_version } : null,
-    claim_days: period ? period.config.claim_days : null,
+    claim_days: period ? boardConfig && boardConfig.claim_days ? Number(boardConfig.claim_days) : period.config.claim_days : null,
     tiers: boardConfig ? boardConfig.tiers : [],
     records: ranks.filter((r) => Number(r.rank) <= 50),
     my_record: ranks.find((r) => r.user_id === ctx.userId) || null,
@@ -11623,11 +19862,11 @@ const getWeeklyLeaderboardRewards = (ctx, logger, nk, payload) => {
   try {
     return nk.__characterContext ? readServerWeekly(ctx, logger, nk, payload) : readWeeklyLeaderboardRewards(ctx, logger, nk, payload);
   } catch (error) {
-    if (logger && logger.error) logger.error("Weekly standings unavailable: " + String(error));
     return JSON.stringify({ success: false, code: 503, message: "Ch\u01B0a t\u1EA3i \u0111\u01B0\u1EE3c th\u01B0\u1EDFng tu\u1EA7n. Vui l\xF2ng th\u1EED l\u1EA1i." });
   }
 };
 const claimWeeklyLeaderboardRewardInternal = (ctx, _logger, nk, payload) => {
+  if (ctx.env && ctx.env.LOG_ECONOMY_ENABLED === "true") return economyClaimWeeklyMail(ctx, nk, payload);
   const fail = (code, message) => JSON.stringify({ success: false, code, message });
   if (!ctx.userId) return fail(401, "Authentication required");
   let req;
@@ -11675,11 +19914,82 @@ const claimWeeklyLeaderboardRewardInternal = (ctx, _logger, nk, payload) => {
   }
   return JSON.stringify({ success: true, already_claimed: false, rewards: awards[0].rewards, profile, inventory: inventory.items });
 };
+function economyClaimWeeklyMail(ctx, nk, payload) {
+  if (!ctx.userId) return JSON.stringify({ success: false, code: 401, message: "Authentication required" });
+  let req;
+  try {
+    req = JSON.parse(payload || "{}");
+  } catch (_) {
+    return JSON.stringify({ success: false, code: 400, message: "Invalid JSON" });
+  }
+  if (!req || typeof req !== "object") return JSON.stringify({ success: false, code: 400, message: "Invalid weekly reward" });
+  const board = String(req.board_id || ""), rawPeriod = String(req.period_id || "");
+  if (WEEKLY_BOARDS.indexOf(board) < 0 || !/^\d{1,12}$/.test(rawPeriod)) return JSON.stringify({ success: false, code: 400, message: "Invalid weekly reward" });
+  const period = String(Number(rawPeriod));
+  try {
+    const source = "weekly:" + period + ":" + board, id = mailId(nk, source);
+    const operation = economyProfileBegin(ctx, nk, "mail_claim", JSON.stringify({ request_id: id }), { mail_id: id });
+    if (!operation) throw Error("ECONOMY_UNAVAILABLE");
+    let result;
+    if (operation.prior !== null) result = JSON.parse(operation.prior);
+    else {
+      const marker = nk.storageRead([{ collection: "weekly_leaderboard_claims", key: weeklyClaimKey(period, board), userId: ctx.userId }])[0];
+      if (marker) {
+        const replay = economyProfileBegin(ctx, nk, "mail_claim", JSON.stringify({ request_id: id }), { mail_id: id });
+        if (replay && replay.prior !== null) result = JSON.parse(replay.prior);
+        else {
+          const state = nk.storageRead([
+            { collection: "player_profiles", key: "main", userId: ctx.userId },
+            { collection: "player_inventory", key: "items", userId: ctx.userId }
+          ]);
+          const p = state.find((row) => row.collection === "player_profiles"), i = state.find((row) => row.collection === "player_inventory");
+          if (!p || !i || !Array.isArray(i.value.items)) throw Error("ECONOMY_UNAVAILABLE");
+          return JSON.stringify({ success: true, already_claimed: true, rewards: marker.value.rewards, profile: p.value, inventory: i.value.items });
+        }
+      }
+      if (!result) {
+        if (!mailRead(nk, ctx.userId, id)) {
+          const scope = characterContext(nk);
+          const table = scope ? "server_weekly_awards" : "weekly_leaderboard_awards";
+          const args = scope ? [scope.serverId, scope.generation, period, board, ctx.userId] : [period, board, ctx.userId];
+          const filter = scope ? "server_id=$1 AND generation=$2 AND period_id=$3::BIGINT AND board_id=$4 AND user_id=$5::UUID" : "period_id=$1::BIGINT AND board_id=$2 AND user_id=$3::UUID";
+          const awards = nk.sqlQuery("SELECT rewards,expires_at>clock_timestamp() AS available,EXTRACT(EPOCH FROM expires_at)*1000 AS expires_at_ms FROM " + table + " WHERE " + filter, args);
+          if (!awards.length) return JSON.stringify({ success: false, code: 404, message: "Kh\xF4ng c\xF3 ph\u1EA7n th\u01B0\u1EDFng tu\u1EA7n n\xE0y." });
+          if (!awards[0].available) return JSON.stringify({ success: false, code: 410, message: "Ph\u1EA7n th\u01B0\u1EDFng \u0111\xE3 h\u1EBFt h\u1EA1n nh\u1EADn." });
+          try {
+            deliverMail(nk, ctx.userId, {
+              source_id: source,
+              source_type: "weekly",
+              category: "system",
+              title: "Ph\u1EA7n th\u01B0\u1EDFng x\u1EBFp h\u1EA1ng tu\u1EA7n",
+              body: "B\u1EA3ng " + board + ".",
+              attachments: parseJsonb(awards[0].rewards),
+              expires_at_ms: Math.floor(Number(awards[0].expires_at_ms)),
+              weekly: { period_id: period, board_id: board }
+            });
+          } catch (error) {
+            if (!mailRead(nk, ctx.userId, id)) throw error;
+          }
+        }
+        result = mailClaimOne(nk, ctx.userId, id, ctx);
+      }
+    }
+    if (!result.success) return JSON.stringify(result);
+    return JSON.stringify({
+      success: true,
+      already_claimed: result.already_claimed,
+      rewards: result.mail.attachments,
+      profile: result.profile,
+      inventory: result.inventory
+    });
+  } catch (error) {
+    return economyProfileError(error);
+  }
+}
 const claimWeeklyLeaderboardReward = (ctx, logger, nk, payload) => {
   try {
     return nk.__characterContext ? claimServerWeekly(ctx, logger, nk, payload) : claimWeeklyLeaderboardRewardInternal(ctx, logger, nk, payload);
   } catch (error) {
-    if (logger && logger.error) logger.error("Weekly reward claim unavailable: " + String(error));
     return JSON.stringify({ success: false, code: 503, message: "Ch\u01B0a th\u1EC3 nh\u1EADn th\u01B0\u1EDFng tu\u1EA7n. Vui l\xF2ng t\u1EA3i l\u1EA1i v\xE0 th\u1EED l\u1EA1i." });
   }
 };
@@ -11886,12 +20196,37 @@ function sweepRead(nk, userId, nowMs = Date.now()) {
   const t = get("player_trial_tower");
   return { p, i, h, r, t, tower: t ? parseJsonObject(t.value) : {}, profile, inventory: parseJsonObject(i.value), heroes: parseJsonObject(h.value) };
 }
-function sweepWrite(nk, userId, s, full) {
+function sweepWrite(nk, userId, s, full, ctx) {
+  var _a;
   const writes = [{ collection: "player_profiles", key: "main", userId, value: s.profile, version: s.p.version, permissionRead: 1, permissionWrite: 0 }];
   if (full) writes.push({ collection: "player_inventory", key: "items", userId, value: s.inventory, version: s.i.version, permissionRead: 1, permissionWrite: 0 }, { collection: "player_heroes", key: "states", userId, value: s.heroes, version: s.h.version, permissionRead: 1, permissionWrite: 0 });
   if (s.extraWrites) writes.push.apply(writes, s.extraWrites);
   if (s.towerDirty && s.t) writes.push({ collection: "player_trial_tower", key: "main", userId, value: s.tower, version: s.t.version, permissionRead: 0, permissionWrite: 0 });
-  nk.storageWrite(writes);
+  if (((_a = ctx == null ? void 0 : ctx.env) == null ? void 0 : _a.LOG_ECONOMY_ENABLED) === "true") {
+    const session = s.profile.sweep;
+    if (!session) throw Error("INVALID_SWEEP_TRANSITION");
+    const requestId = "sw_" + session.session_id + "_" + session.state_version;
+    const command = {
+      session_id: session.session_id,
+      state_version: session.state_version,
+      completed_rounds: session.completed_rounds,
+      status: session.status,
+      start_request_id: session.request_id
+    };
+    const operation = economyProfileBegin(ctx, nk, "sweep_transition", JSON.stringify({ request_id: requestId }), command);
+    if (!operation) throw Error("ECONOMY_UNAVAILABLE");
+    if (operation.prior === null) economyProfileCommit(
+      ctx,
+      nk,
+      operation,
+      s.p.version,
+      s.profile,
+      { success: true, session_id: session.session_id, state_version: session.state_version },
+      writes.slice(1).map((w) => ({ collection: w.collection, key: w.key, expected_version: w.version, value: w.value }))
+    );
+    const committed = sweepRead(nk, userId);
+    Object.assign(s, committed);
+  } else nk.storageWrite(writes);
 }
 function campaignFinalBossStage(stage, isBoss) {
   return isBoss === true && /^stage_[1-7]_10$/.test(stage);
@@ -11985,7 +20320,7 @@ function sweepRoll(items) {
   }
   return out;
 }
-function sweepProcess(nk, userId, logger, nowMs = Date.now(), limit = 4, atomicState = null) {
+function sweepProcess(nk, userId, logger, nowMs = Date.now(), limit = 4, atomicState = null, ctx) {
   for (let index = 0; index < (atomicState ? 100 : Math.min(8, Math.max(1, limit))); index++) {
     const s = atomicState || sweepRead(nk, userId, nowMs), session = s.profile.sweep;
     if (!sweepActive(s.profile) || session.status === "blocked") return session || null;
@@ -11999,7 +20334,7 @@ function sweepProcess(nk, userId, logger, nowMs = Date.now(), limit = 4, atomicS
         session.state_version++;
         delete s.profile.activity;
         sweepRefreshStamina(nk, s.profile, nowMs);
-        sweepWrite(nk, userId, s, false);
+        sweepWrite(nk, userId, s, false, ctx);
       }
       return session;
     }
@@ -12062,11 +20397,11 @@ function sweepProcess(nk, userId, logger, nowMs = Date.now(), limit = 4, atomicS
     }
     if (!sweepActive(s.profile)) sweepRefreshStamina(nk, s.profile, nowMs);
     s.inventory.items = items;
-    if (!atomicState) sweepWrite(nk, userId, s, true);
+    if (!atomicState) sweepWrite(nk, userId, s, true, ctx);
     try {
       nk.notificationSend(userId, "C\xE0n qu\xE9t", { session_id: session.session_id, state_version: session.state_version, status: session.status }, 144, null, false);
     } catch (e) {
-      if (logger) logger.warn("Sweep notification deferred: %s", String(e));
+      if (logger) logger.warn("Sweep notification deferred");
     }
     if (!sweepActive(s.profile)) return session;
   }
@@ -12082,7 +20417,8 @@ function sweepResponse(s, extra = {}) {
 function sweepRpc(handler) {
   return (ctx, logger, nk, payload) => {
     try {
-      return handler(ctx, logger, nk, JSON.parse(payload || "{}"));
+      const request = JSON.parse(payload || "{}");
+      return handler(ctx, logger, nk, request);
     } catch (e) {
       return JSON.stringify({ success: false, code: String(e).replace(/^Error: /, ""), message: String(e), server_time_ms: Date.now() });
     }
@@ -12133,11 +20469,11 @@ const startSweep = sweepRpc((ctx, _logger, nk, req) => {
   s.profile.activity = { type: "sweeping", activity_id: s.profile.sweep.session_id };
   s.profile.sweep_request_ids = (s.profile.sweep_request_ids || []).concat([req.request_id]).slice(-100);
   s.extraWrites = [{ collection: "player_item_requests", key: requestKey, userId: ctx.userId, value: { fingerprint, session_id: s.profile.sweep.session_id, created_at: now }, version: "*", permissionRead: 0, permissionWrite: 0 }];
-  sweepWrite(nk, ctx.userId, s, false);
+  sweepWrite(nk, ctx.userId, s, false, ctx);
   return sweepResponse(s);
 });
 const getSweepStatus = sweepRpc((ctx, logger, nk) => {
-  sweepProcess(nk, ctx.userId, logger);
+  sweepProcess(nk, ctx.userId, logger, Date.now(), 4, null, ctx);
   return sweepResponse(sweepRead(nk, ctx.userId));
 });
 const cancelSweep = sweepRpc((ctx, logger, nk, req) => {
@@ -12151,16 +20487,16 @@ const cancelSweep = sweepRpc((ctx, logger, nk, req) => {
     session.reserved_entries = 0;
     session.state_version++;
     delete s.profile.activity;
-    sweepWrite(nk, ctx.userId, s, false);
+    sweepWrite(nk, ctx.userId, s, false, ctx);
     return sweepResponse(s);
   }
   if (sweepActive(s.profile) && session.cancel_at_ms === void 0) {
     session.cancel_at_ms = Date.now();
     session.status = "cancelling";
     session.state_version++;
-    sweepWrite(nk, ctx.userId, s, false);
+    sweepWrite(nk, ctx.userId, s, false, ctx);
   }
-  sweepProcess(nk, ctx.userId, logger);
+  sweepProcess(nk, ctx.userId, logger, Date.now(), 4, null, ctx);
   return sweepResponse(sweepRead(nk, ctx.userId));
 });
 const finishSweep = sweepRpc((ctx, logger, nk, req) => {
@@ -12174,10 +20510,10 @@ const finishSweep = sweepRpc((ctx, logger, nk, req) => {
   if (gems < quote.cost_gems) throw new Error("INSUFFICIENT_GEMS");
   s.profile.resources = s.profile.resources || {};
   s.profile.resources.gems = gems - quote.cost_gems;
-  sweepProcess(nk, ctx.userId, logger, now, 100, s);
+  sweepProcess(nk, ctx.userId, logger, now, 100, s, ctx);
   if (session.status !== "completed") throw new Error("SWEEP_FINISH_FAILED");
   session.instant_finish = { cost_gems: quote.cost_gems, paid_rounds: quote.remaining_rounds, finished_at_ms: now };
-  sweepWrite(nk, ctx.userId, s, true);
+  sweepWrite(nk, ctx.userId, s, true, ctx);
   return sweepResponse(s);
 });
 
@@ -12228,8 +20564,14 @@ const rpcSweepTick = (ctx, logger, nk, _payload) => {
         if (!match) throw new Error("Invalid sweep character key");
         scope = { accountId: job.user_id, serverId: match[1], generation: Number(match[2]) };
         runtime = mailCombatRuntime(characterRuntime(nk, scope), job.user_id);
-        session = withActiveAccount(nk, job.user_id, () => withServerRequest(nk, scope, () => sweepProcess(runtime, job.user_id, logger, Date.now(), 4)));
-      } else session = withActiveAccount(nk, job.user_id, () => sweepProcess(mailCombatRuntime(nk, job.user_id), job.user_id, logger, Date.now(), 4));
+        const candidate = Object.assign({}, ctx, { userId: job.user_id });
+        const admitted = typeof economyScopeAdmission === "function" ? economyScopeAdmission(candidate, runtime) : null;
+        session = withActiveAccount(nk, job.user_id, () => withServerRequest(nk, scope, () => sweepProcess(runtime, job.user_id, logger, Date.now(), 4, null, admitted ? admitted.context : candidate)));
+      } else {
+        const candidate = Object.assign({}, ctx, { userId: job.user_id });
+        const admitted = typeof economyScopeAdmission === "function" ? economyScopeAdmission(candidate, nk) : null;
+        session = withActiveAccount(nk, job.user_id, () => sweepProcess(mailCombatRuntime(nk, job.user_id), job.user_id, logger, Date.now(), 4, null, admitted ? admitted.context : candidate));
+      }
       nk.sqlExec(`DELETE FROM sweep_worker_claims WHERE user_id=$1::UUID AND storage_key=$2 AND lease_id=$3`, [job.user_id, job.storage_key, lease]);
       processed++;
       if (session) {
@@ -12243,7 +20585,7 @@ const rpcSweepTick = (ctx, logger, nk, _payload) => {
             storage_key: job.storage_key
           }, 144, null, false);
         } catch (error) {
-          logger.warn("Sweep notification failed: %s", String(error));
+          logger.warn("Sweep notification failed");
         }
       }
     } catch (error) {
@@ -12260,15 +20602,7 @@ const rpcSweepTick = (ctx, logger, nk, _payload) => {
           session.status = "blocked";
           session.last_error = message.slice(0, 240);
           session.state_version++;
-          runtime.storageWrite([{
-            collection: "player_profiles",
-            key: "main",
-            userId: job.user_id,
-            value: profile,
-            version: rows[0].version,
-            permissionRead: 1,
-            permissionWrite: 0
-          }]);
+          sweepWrite(runtime, job.user_id, { p: rows[0], profile }, false, Object.assign({}, ctx, { userId: job.user_id }));
         };
         try {
           withActiveAccount(nk, job.user_id, () => {
@@ -12276,13 +20610,13 @@ const rpcSweepTick = (ctx, logger, nk, _payload) => {
             else block();
           });
         } catch (blockError) {
-          logger.warn("Sweep error state retry: %s", String(blockError));
+          logger.warn("Sweep error state retry");
         }
       }
       nk.sqlExec(`UPDATE sweep_worker_claims SET lease_until=NOW(),
               retry_at=NOW()+make_interval(secs=>LEAST(60,5*(attempts+1))),attempts=LEAST(12,attempts+1)
               WHERE user_id=$1::UUID AND storage_key=$2 AND lease_id=$3`, [job.user_id, job.storage_key, lease]);
-      logger.warn("Sweep retry user=%s key=%s: %s", job.user_id, job.storage_key, String(error));
+      logger.warn("Sweep job retry scheduled");
     }
   }
   nk.sqlExec(`DELETE FROM sweep_worker_claims WHERE (user_id,storage_key) IN
@@ -12596,46 +20930,50 @@ function featureAccess(profile, id, config) {
   if (!featureState(profile).unlocked[id] && level < f.required_user_level) return { success: false, code: "FEATURE_LOCKED", feature_id: id, required_user_level: f.required_user_level, current_user_level: level, message: "M\u1EDF \u1EDF Lv." + f.required_user_level };
   return { success: true };
 }
+function featurePrepareWriteBatch(base, userId, input) {
+  const writes = input.slice(), profile = writes.find((w) => w.collection === "player_profiles" && w.key === "main" && w.userId === userId);
+  if (!profile) return { writes, reports: [] };
+  const c = featureConfig(base), old = base.storageRead([{ collection: "player_profiles", key: "main", userId }])[0];
+  if (old && profile.version && profile.version !== old.version) throw Error("FEATURE_PROFILE_CONFLICT");
+  const previous = old ? old.value : {}, state = featureState(profile.value), migrating = !!old && !previous.feature_unlocks;
+  profile.value.feature_unlocks = state;
+  const priorState = featureState(previous);
+  Object.keys(priorState.unlocked).forEach((id) => state.unlocked[id] = priorState.unlocked[id]);
+  priorState.completed_tours.forEach((id) => {
+    if (state.completed_tours.indexOf(id) < 0) state.completed_tours.push(id);
+  });
+  const reports = [], batch = Object.create(base);
+  batch.__mailBatch = true;
+  batch.storageWrite = (extra) => {
+    writes.push(...extra);
+    return [];
+  };
+  const send = (definition) => reports.push(deliverMail(batch, userId, Object.assign({ category: "system", sender_name: "Thi\xEAn \u0110\u1EA1o Truy\u1EC1n Th\u01B0", attachments: [], expires_at_ms: null }, definition)));
+  Object.keys(c.features).forEach((id) => {
+    const f = c.features[id];
+    if (!f.enabled || f.release_status !== "released" || Number(profile.value.level || 1) < f.required_user_level) return;
+    if (!state.unlocked[id]) {
+      state.unlocked[id] = Date.now();
+      send({ source_id: "feature_unlocked:" + id, source_type: "feature_unlocked", title: f.mail_title, body: f.mail_body.split("{level}").join(String(f.required_user_level)) });
+    }
+    if (migrating && f.tour_id && state.completed_tours.indexOf(f.tour_id) < 0) state.completed_tours.push(f.tour_id);
+  });
+  const history = profile.value.breakthrough && profile.value.breakthrough.history;
+  if (Array.isArray(history)) for (const level of ["10", "20", "30", "40", "50", "60", "70"]) {
+    if (!history.some((h) => Number(h.level) === Number(level))) continue;
+    const r = c.realms[level];
+    send({ source_id: "realm_breakthrough:" + level, source_type: "realm_breakthrough", title: r.title, body: r.body });
+  }
+  return { writes, reports };
+}
 function featureRuntime(base, userId) {
   if (!userId || base.__featureRuntime === userId) return base;
   const runtime = Object.create(base);
   runtime.__featureRuntime = userId;
   runtime.storageWrite = (input) => {
-    const writes = input.slice(), profile = writes.find((w) => w.collection === "player_profiles" && w.key === "main" && w.userId === userId);
-    if (!profile) return base.storageWrite(writes);
-    const c = featureConfig(base), old = base.storageRead([{ collection: "player_profiles", key: "main", userId }])[0];
-    if (old && profile.version && profile.version !== old.version) throw Error("FEATURE_PROFILE_CONFLICT");
-    const previous = old ? old.value : {}, state = featureState(profile.value), migrating = !!old && !previous.feature_unlocks;
-    profile.value.feature_unlocks = state;
-    const priorState = featureState(previous);
-    Object.keys(priorState.unlocked).forEach((id) => state.unlocked[id] = priorState.unlocked[id]);
-    priorState.completed_tours.forEach((id) => {
-      if (state.completed_tours.indexOf(id) < 0) state.completed_tours.push(id);
-    });
-    const reports = [], batch = Object.create(base);
-    batch.__mailBatch = true;
-    batch.storageWrite = (extra) => {
-      writes.push(...extra);
-      return [];
-    };
-    const send = (definition) => reports.push(deliverMail(batch, userId, Object.assign({ category: "system", sender_name: "Thi\xEAn \u0110\u1EA1o Truy\u1EC1n Th\u01B0", attachments: [], expires_at_ms: null }, definition)));
-    Object.keys(c.features).forEach((id) => {
-      const f = c.features[id];
-      if (!f.enabled || f.release_status !== "released" || Number(profile.value.level || 1) < f.required_user_level) return;
-      if (!state.unlocked[id]) {
-        state.unlocked[id] = Date.now();
-        send({ source_id: "feature_unlocked:" + id, source_type: "feature_unlocked", title: f.mail_title, body: f.mail_body.split("{level}").join(String(f.required_user_level)) });
-      }
-      if (migrating && f.tour_id && state.completed_tours.indexOf(f.tour_id) < 0) state.completed_tours.push(f.tour_id);
-    });
-    const history = profile.value.breakthrough && profile.value.breakthrough.history;
-    if (Array.isArray(history)) for (const level of ["10", "20", "30", "40", "50", "60", "70"]) {
-      if (!history.some((h) => Number(h.level) === Number(level))) continue;
-      const r = c.realms[level];
-      send({ source_id: "realm_breakthrough:" + level, source_type: "realm_breakthrough", title: r.title, body: r.body });
-    }
-    const result = base.storageWrite(writes);
-    for (const report of reports) if (!report.idempotent) mailPush(base, userId, report.id);
+    const plan = featurePrepareWriteBatch(base, userId, input);
+    const result = base.storageWrite(plan.writes);
+    for (const report of plan.reports) if (!report.idempotent) mailPush(base, userId, report.id);
     return result;
   };
   return runtime;
@@ -12675,6 +21013,19 @@ function featureForRpc(id, req) {
 function featureGuardedRpc(id, handler) {
   return (ctx, logger, nk, payload) => {
     if (!ctx.userId) return handler(ctx, logger, nk, payload);
+    if ((id === "daily_checkin_claim" || id === "event_claim" || id === "upgrade_element") && ctx.env && ctx.env.LOG_ECONOMY_ENABLED === "true") {
+      try {
+        if (typeof invokeWithVersionGate !== "function") throw Error("ECONOMY_UNAVAILABLE");
+        if (id === "daily_checkin_claim" && typeof economyCheckinBegin !== "function" || id === "event_claim" && typeof economyEventBegin !== "function" || id === "upgrade_element" && typeof economyElementBegin !== "function") throw Error("ECONOMY_UNAVAILABLE");
+        const operation = id === "daily_checkin_claim" ? economyCheckinBegin(ctx, nk, payload) : id === "event_claim" ? economyEventBegin(ctx, nk, payload) : economyElementBegin(ctx, nk, payload);
+        if (operation && operation.prior !== null) {
+          const prior = operation.prior;
+          return invokeWithVersionGate(ctx, logger, nk, payload, (_c, _l, _n, _p) => prior);
+        }
+      } catch (error) {
+        return economyProfileError(error);
+      }
+    }
     let req;
     try {
       req = JSON.parse(payload || "{}");
@@ -13099,7 +21450,17 @@ function mailRead(nk, userId, id) {
   if (!row || row.value.deleted_at_ms || row.value.purge_at_ms !== null && Date.now() >= row.value.purge_at_ms) return null;
   return row;
 }
-function mailClaimOne(nk, userId, id) {
+function mailClaimOne(nk, userId, id, ctx) {
+  let operation = null;
+  if (ctx && ctx.env && ctx.env.LOG_ECONOMY_ENABLED === "true") {
+    if (typeof id !== "string" || !/^m_[a-f0-9]{48}$/.test(id)) return mailError("INVALID_MAIL_ID", "M\xE3 th\u01B0 kh\xF4ng h\u1EE3p l\u1EC7.");
+    try {
+      operation = economyProfileBegin(ctx, nk, "mail_claim", JSON.stringify({ request_id: id }), { mail_id: id });
+      if (operation && operation.prior !== null) return JSON.parse(operation.prior);
+    } catch (error) {
+      return JSON.parse(economyProfileError(error));
+    }
+  }
   const stored = mailRead(nk, userId, id);
   if (!stored) return mailError("MAIL_NOT_FOUND", "Th\u01B0 kh\xF4ng c\xF2n t\u1ED3n t\u1EA1i.");
   const mail = stored.value, now = Date.now();
@@ -13176,16 +21537,27 @@ function mailClaimOne(nk, userId, id) {
     permissionWrite: 0
   });
   writes.push(Object.assign(mailWrite(mail, userId), { version: stored.version }));
+  const response = { success: true, already_claimed: !!oldWeekly, mail: mailPresent(nk, mail, Date.now()), profile: p.value, inventory: i.value.items, heroes: h.value.heroes || [] };
+  let committed = response;
   try {
-    mailCombatRuntime(nk, userId).storageWrite(writes);
-  } catch (_e) {
-    return mailError("DATA_CHANGED", "D\u1EEF li\u1EC7u v\u1EEBa thay \u0111\u1ED5i. Vui l\xF2ng th\u1EED l\u1EA1i.");
+    if (operation) committed = JSON.parse(economyProfileCommit(
+      ctx,
+      nk,
+      operation,
+      p.version,
+      p.value,
+      response,
+      writes.filter((w) => w.collection !== "player_profiles").map((w) => ({ collection: w.collection, key: w.key, expected_version: w.version, value: w.value }))
+    ));
+    else mailCombatRuntime(nk, userId).storageWrite(writes);
+  } catch (error) {
+    return operation ? JSON.parse(economyProfileError(error)) : mailError("DATA_CHANGED", "D\u1EEF li\u1EC7u v\u1EEBa thay \u0111\u1ED5i. Vui l\xF2ng th\u1EED l\u1EA1i.");
   }
   mailPush(nk, userId, id);
-  return { success: true, already_claimed: !!oldWeekly, mail: mailPresent(nk, mail, Date.now()), profile: p.value, inventory: i.value.items, heroes: h.value.heroes || [] };
+  return committed;
 }
-function mailMutateOne(nk, userId, id, action) {
-  if (action === "claim") return mailClaimOne(nk, userId, id);
+function mailMutateOne(nk, userId, id, action, ctx) {
+  if (action === "claim") return mailClaimOne(nk, userId, id, ctx);
   const stored = mailRead(nk, userId, id);
   if (!stored) return mailError("MAIL_NOT_FOUND", "Th\u01B0 kh\xF4ng c\xF2n t\u1ED3n t\u1EA1i.");
   const row = stored.value, now = Date.now();
@@ -13227,7 +21599,7 @@ function mailList(nk, userId, req) {
   const last = rows[rows.length - 1];
   return { mails: rows.map((r) => mailPresent(nk, parseJsonObject(r.value), now)), next_cursor: more ? JSON.stringify([Number(parseJsonObject(last.value).created_at_ms), last.key]) : "", has_more: more };
 }
-function mailBulk(nk, userId, req, action) {
+function mailBulk(nk, userId, req, action, ctx) {
   const cursor = req.cursor || "";
   if (typeof cursor !== "string" || cursor.length > 150) throw new Error("INVALID_CURSOR");
   const rows = nk.sqlQuery(`SELECT key,value FROM storage WHERE collection='player_mail' AND user_id=$1::UUID AND left(key,length($2))=$2 AND ($2<>'' OR left(key,2)='m_') AND key>$4
@@ -13242,7 +21614,7 @@ function mailBulk(nk, userId, req, action) {
       results.push({ id: row.id, success: false, code: "INELIGIBLE" });
       continue;
     }
-    const result = mailMutateOne(nk, userId, row.id, action);
+    const result = mailMutateOne(nk, userId, row.id, action, ctx);
     results.push({ id: row.id, success: result.success, code: result.code || "" });
     if (result.profile) latest = { profile: result.profile, inventory: result.inventory, heroes: result.heroes || [] };
   }
@@ -13293,11 +21665,10 @@ function mailPlayerHandler(action) {
       let result = {};
       if (action === "summary" || action === "list") mailRecoverWeekly(nk, ctx.userId);
       if (action === "list") result = mailList(nk, ctx.userId, req);
-      else if (action === "claim_all" || action === "delete_read") result = mailBulk(nk, ctx.userId, req, action === "claim_all" ? "claim" : "delete");
-      else if (action !== "summary") result = mailMutateOne(nk, ctx.userId, req.id, action);
+      else if (action === "claim_all" || action === "delete_read") result = mailBulk(nk, ctx.userId, req, action === "claim_all" ? "claim" : "delete", ctx);
+      else if (action !== "summary") result = mailMutateOne(nk, ctx.userId, req.id, action, ctx);
       return mailResponse(nk, ctx.userId, result);
-    } catch (error) {
-      _logger.error("Mailbox: " + String(error));
+    } catch (_error) {
       return JSON.stringify(mailError("MAIL_UNAVAILABLE", "Kh\xF4ng th\u1EC3 x\u1EED l\xFD h\u1ED9p th\u01B0. Vui l\xF2ng t\u1EA3i l\u1EA1i v\xE0 th\u1EED l\u1EA1i."));
     }
   };
@@ -13318,13 +21689,42 @@ function mailAdminRuntime(nk, userId, req) {
   return characterRuntime(nk, { accountId: userId, serverId: req.server_id, generation: req.generation });
 }
 const rpcMailAdminSend = (ctx, _logger, nk, payload) => {
+  var _a, _b;
   const denied = requireServerAdmin(ctx);
   if (denied) return denied;
   try {
     const req = serverRequest(payload);
     if (!/^[a-f0-9-]{36}$/.test(req.target_user_id || "")) throw new Error("INVALID_USER");
     if (ctx.env.MULTI_SERVER_ENABLED === "true" && !req.server_id) throw new Error("CONTEXT_REQUIRED");
-    return JSON.stringify({ success: true, delivery: deliverMail(mailAdminRuntime(nk, req.target_user_id, req), req.target_user_id, req) });
+    const reason = typeof req.reason === "string" && req.reason.trim() ? req.reason.trim().slice(0, 500) : "admin_mail_send";
+    if (req.request_id !== void 0 && (typeof req.request_id !== "string" || !/^[A-Za-z0-9_:.-]{4,128}$/.test(req.request_id))) throw Error("INVALID_REQUEST_ID");
+    const requestId = req.request_id || "admin_" + mailId(nk, String(req.source_id || ""));
+    const scope = req.server_id ? `${req.server_id}:g${req.generation}` : "legacy";
+    const intent = Object.assign({}, req, { request_id: requestId });
+    for (const key of ["app_version", "config_version", "publish_token"]) delete intent[key];
+    const auditArgs = [ctx.userId, "mail_delivery", req.target_user_id, scope, "mail_admin_send", reason, requestId, JSON.stringify(intent)];
+    const replay = nk.sqlQuery("SELECT log_economy.admin_storage_result($1,$2,$3,$4,$5,$6,$7,$8::jsonb) AS result", auditArgs);
+    const prior = parseJsonb((_a = replay[0]) == null ? void 0 : _a.result);
+    if (prior !== null && prior !== void 0) return JSON.stringify(prior);
+    const writes = [];
+    const collector = Object.create(nk);
+    collector.__mailBatch = true;
+    collector.storageWrite = (batch) => {
+      writes.push(...batch);
+      return [];
+    };
+    const delivery = deliverMail(mailAdminRuntime(collector, req.target_user_id, req), req.target_user_id, req);
+    const committed = nk.sqlQuery(
+      "SELECT log_economy.commit_admin_storage($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9::jsonb,$10::jsonb,$11::jsonb,$12::jsonb) AS result",
+      auditArgs.concat([JSON.stringify(writes), JSON.stringify({ success: true, delivery }), "{}", JSON.stringify(delivery)])
+    );
+    const response = parseJsonb((_b = committed[0]) == null ? void 0 : _b.result);
+    if (!response || response.success !== true) throw Error("ADMIN_STORAGE_UNAVAILABLE");
+    try {
+      mailPush(mailAdminRuntime(nk, req.target_user_id, req), req.target_user_id, delivery.id);
+    } catch (_pushError) {
+    }
+    return JSON.stringify(response);
   } catch (error) {
     return JSON.stringify(mailError("INVALID_MAIL", String(error)));
   }
@@ -13337,12 +21737,17 @@ const rpcMailAdminCampaign = (ctx, _logger, nk, payload) => {
     if (typeof req.campaign_id !== "string" || !/^[a-zA-Z0-9_:.-]{1,100}$/.test(req.campaign_id)) throw new Error("INVALID_CAMPAIGN");
     if (ctx.env.MULTI_SERVER_ENABLED === "true" && !req.server_id) throw new Error("CONTEXT_REQUIRED");
     if (req.server_id && !nk.sqlQuery("SELECT 1 FROM game_servers WHERE server_id=$1 AND generation=$2 AND status='open'", [req.server_id, req.generation]).length) throw new Error("INVALID_CONTEXT");
+    const reason = typeof req.reason === "string" && req.reason.trim() ? req.reason.trim().slice(0, 500) : "admin_mail_campaign";
+    const requestId = typeof req.request_id === "string" && /^[A-Za-z0-9_:.-]{4,128}$/.test(req.request_id) ? req.request_id : `campaign_${req.campaign_id}`;
+    const scope = req.server_id ? `${req.server_id}:g${req.generation}` : "legacy";
     req.source_id = "campaign:" + req.campaign_id;
     req.source_type = "campaign";
     mailDefinition(nk, req);
-    nk.sqlExec(
-      `INSERT INTO mail_campaigns(id,server_id,generation,definition) VALUES($1,$2,$3,$4::JSONB) ON CONFLICT DO NOTHING`,
-      [req.campaign_id, req.server_id || "", req.generation || 0, JSON.stringify(req)]
+    nk.sqlQuery(
+      `WITH inserted AS (
+            INSERT INTO mail_campaigns(id,server_id,generation,definition) VALUES($1,$2,$3,$4::JSONB) ON CONFLICT DO NOTHING RETURNING id
+          ) SELECT log_economy.record_admin_audit($5,'mail_campaign',id,$6,'mail_admin_campaign',$7,$8,'{}'::jsonb,$4::JSONB) FROM inserted`,
+      [req.campaign_id, req.server_id || "", req.generation || 0, JSON.stringify(req), ctx.userId, scope, reason, requestId]
     );
     return JSON.stringify({ success: true, campaign_id: req.campaign_id });
   } catch (error) {
@@ -13395,7 +21800,7 @@ const rpcMailTick = (ctx, logger, nk, _payload) => {
     try {
       withActiveAccount(nk, target.user_id, () => mailRecoverWeekly(mailAdminRuntime(nk, target.user_id, target), target.user_id));
     } catch (error) {
-      logger.error("Mail weekly recovery: " + String(error));
+      logger.error("Mail weekly recovery failed");
       failures.push({ user: target.user_id });
     }
   }
@@ -13428,38 +21833,42 @@ function applyPurchaseMailRewards(nk, userId, grantId, productId, fulfillmentTyp
   if (result.mail) mailPush(nk, userId, result.mail.id);
   return result;
 }
+function mailCombatPrepareWriteBatch(base, userId, changes) {
+  const writes = changes.slice(), reports = [];
+  const profile = changes.find((w) => w.collection === "player_profiles" && w.key === "main" && w.userId === userId);
+  if (profile) {
+    const previous = base.storageRead([{ collection: "player_profiles", key: "main", userId }])[0];
+    const oldArcs = previous && Array.isArray(previous.value.unlocked_arcs) ? previous.value.unlocked_arcs : [];
+    const nextArcs = Array.isArray(profile.value.unlocked_arcs) ? profile.value.unlocked_arcs : [];
+    const batch = Object.create(base);
+    batch.__mailBatch = true;
+    batch.storageWrite = (extra) => {
+      for (const w of extra) writes.push(w);
+      return [];
+    };
+    for (const arcId of nextArcs.filter((id, index, list) => typeof id === "string" && id !== "arc_0" && oldArcs.indexOf(id) < 0 && list.indexOf(id) === index)) {
+      const arc = base.sqlQuery("SELECT display_name FROM game_arcs WHERE id=$1", [arcId])[0];
+      if (!arc) throw new Error("UNKNOWN_UNLOCKED_ARC");
+      const name = String(arc.display_name || arcId);
+      reports.push(deliverMail(batch, userId, {
+        source_id: "arc_opened:" + arcId,
+        source_type: "arc_opened",
+        category: "system",
+        title: "Khai m\u1EDF " + name,
+        body: "Ch\xFAc m\u1EEBng tu gi\u1EA3 \u0111\xE3 khai m\u1EDF " + name + "!\n\nM\u1ED9t h\xE0nh tr\xECnh m\u1EDBi \u0111ang ch\u1EDD \u0111\xF3n b\u1EA1n. H\xE3y \u0111\u1EBFn Chi\u1EBFn d\u1ECBch \u0111\u1EC3 kh\xE1m ph\xE1 c\xE1c \u1EA3i v\xE0 th\u1EED th\xE1ch c\u1EE7a khu v\u1EF1c n\xE0y.",
+        expires_at_ms: null
+      }));
+    }
+  }
+  return { writes, reports };
+}
 function mailCombatRuntime(base, userId) {
   if (typeof featureRuntime === "function") base = featureRuntime(base, userId);
   const runtime = Object.create(base);
   runtime.storageWrite = (changes) => {
-    const writes = changes.slice(), reports = [];
-    const profile = changes.find((w) => w.collection === "player_profiles" && w.key === "main" && w.userId === userId);
-    if (profile) {
-      const previous = base.storageRead([{ collection: "player_profiles", key: "main", userId }])[0];
-      const oldArcs = previous && Array.isArray(previous.value.unlocked_arcs) ? previous.value.unlocked_arcs : [];
-      const nextArcs = Array.isArray(profile.value.unlocked_arcs) ? profile.value.unlocked_arcs : [];
-      const batch = Object.create(base);
-      batch.__mailBatch = true;
-      batch.storageWrite = (extra) => {
-        for (const w of extra) writes.push(w);
-        return [];
-      };
-      for (const arcId of nextArcs.filter((id, index, list) => typeof id === "string" && id !== "arc_0" && oldArcs.indexOf(id) < 0 && list.indexOf(id) === index)) {
-        const arc = base.sqlQuery("SELECT display_name FROM game_arcs WHERE id=$1", [arcId])[0];
-        if (!arc) throw new Error("UNKNOWN_UNLOCKED_ARC");
-        const name = String(arc.display_name || arcId);
-        reports.push(deliverMail(batch, userId, {
-          source_id: "arc_opened:" + arcId,
-          source_type: "arc_opened",
-          category: "system",
-          title: "Khai m\u1EDF " + name,
-          body: "Ch\xFAc m\u1EEBng tu gi\u1EA3 \u0111\xE3 khai m\u1EDF " + name + "!\n\nM\u1ED9t h\xE0nh tr\xECnh m\u1EDBi \u0111ang ch\u1EDD \u0111\xF3n b\u1EA1n. H\xE3y \u0111\u1EBFn Chi\u1EBFn d\u1ECBch \u0111\u1EC3 kh\xE1m ph\xE1 c\xE1c \u1EA3i v\xE0 th\u1EED th\xE1ch c\u1EE7a khu v\u1EF1c n\xE0y.",
-          expires_at_ms: null
-        }));
-      }
-    }
-    const ack = base.storageWrite(writes);
-    for (const report of reports) if (!report.idempotent) mailPush(base, userId, report.id);
+    const plan = mailCombatPrepareWriteBatch(base, userId, changes);
+    const ack = base.storageWrite(plan.writes);
+    for (const report of plan.reports) if (!report.idempotent) mailPush(base, userId, report.id);
     return ack;
   };
   return runtime;
@@ -13661,6 +22070,7 @@ function linkedRpc_gift_code_redeem(c, l, n, p) {
   ))(c, l, n, p);
 }
 function giftCodeManagement(ctx, logger, nk, payload, actorId) {
+  var _a, _b;
   try {
     if (!payload || payload.length > 15e4) throw new Error("INVALID_REQUEST");
     const req = serverRequest(payload);
@@ -13699,18 +22109,28 @@ function giftCodeManagement(ctx, logger, nk, payload, actorId) {
       return JSON.stringify({ success: true, entries: rows, next_cursor: more ? history ? rows[rows.length - 1].user_id : rows[rows.length - 1].key : "", server_time_ms: Date.now() });
     }
     if (req.action !== "upsert" || typeof req.reason !== "string" || !req.reason.trim() || req.reason.length > 500) throw new Error("REASON_REQUIRED");
+    const requestId = req.request_id !== void 0 && req.request_id !== null ? String(req.request_id) : "";
+    if (requestId && !/^[A-Za-z0-9_-]{8,128}$/.test(requestId)) throw new Error("INVALID_REQUEST_ID");
     const definition = giftDefinition(nk, req.definition), ref = giftRef("gift_codes", definition.code, GIFT_OWNER), old = nk.storageRead([ref])[0];
+    const auditKey = requestId || `gift_${definition.code}_r${Number(req.expected_revision) + 1}`;
+    const intent = { definition, expected_revision: req.expected_revision };
+    const auditArgs = [actorId, "gift_code", definition.code, "global", "gift_code_upsert", req.reason.trim(), auditKey, JSON.stringify(intent)];
+    const replay = requestId ? nk.sqlQuery("SELECT log_economy.admin_storage_result($1,$2,$3,$4,$5,$6,$7,$8::jsonb) AS result", auditArgs) : [];
+    const prior = requestId ? parseJsonb((_a = replay[0]) == null ? void 0 : _a.result) : null;
+    if (prior !== null && prior !== void 0) return JSON.stringify(prior);
     if (!Number.isSafeInteger(req.expected_revision) || req.expected_revision !== (old ? old.value.revision : 0)) return JSON.stringify({ success: false, code: "REVISION_CONFLICT" });
     if (old && old.value.used_count > 0 && (JSON.stringify(old.value.rewards) !== JSON.stringify(definition.rewards) || old.value.mail_claim_days !== definition.mail_claim_days)) throw new Error("REWARDS_LOCKED");
     if (old && definition.max_uses !== null && definition.max_uses < old.value.used_count) throw new Error("QUOTA_BELOW_USED");
     const value = Object.assign({}, definition, { used_count: old ? old.value.used_count : 0, revision: req.expected_revision + 1 });
-    const audit = { actor_id: actorId, reason: req.reason.trim(), at_ms: Date.now(), code: value.code, revision: value.revision, before: old ? old.value : null, after: value };
-    try {
-      nk.storageWrite([giftWrite(ref, value, old ? old.version : "*"), giftWrite(giftRef("gift_code_audit", nk.uuidv4(), GIFT_OWNER), audit, "*")]);
-    } catch (_e) {
-      return JSON.stringify({ success: false, code: "REVISION_CONFLICT" });
-    }
-    return JSON.stringify({ success: true, definition: value });
+    const audit = { actor_id: actorId, reason: req.reason.trim(), request_id: auditKey, at_ms: Date.now(), code: value.code, revision: value.revision, before: old ? old.value : null, after: value };
+    const writes = [giftWrite(ref, value, old ? old.version : "*"), giftWrite(giftRef("gift_code_audit", nk.uuidv4(), GIFT_OWNER), audit, "*")];
+    const committed = nk.sqlQuery(
+      "SELECT log_economy.commit_admin_storage($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9::jsonb,$10::jsonb,$11::jsonb,$12::jsonb) AS result",
+      auditArgs.concat([JSON.stringify(writes), JSON.stringify({ success: true, definition: value }), JSON.stringify(old ? old.value : {}), JSON.stringify(value)])
+    );
+    const response = parseJsonb((_b = committed[0]) == null ? void 0 : _b.result);
+    if (!response || response.success !== true) throw Error("ADMIN_STORAGE_UNAVAILABLE");
+    return JSON.stringify(response);
   } catch (error) {
     const errStr = error instanceof Error ? error.message : String(error);
     logger.warn("Gift code admin rejected: " + errStr);
@@ -13739,6 +22159,22 @@ function linkedRpc_gift_code_admin(c, l, n, p) {
   return accountGuardedRpc("gift_code_admin", rpcGiftCodeAdmin)(c, l, n, p);
 }
 
+function createPortalAdminTables(nk) {
+  nk.sqlExec(`CREATE TABLE IF NOT EXISTS admin_character_audit (
+  id BIGSERIAL PRIMARY KEY,
+  actor_id UUID NOT NULL,
+  user_id UUID NOT NULL,
+  server_id TEXT NOT NULL,
+  generation INT NOT NULL,
+  action TEXT NOT NULL,
+  before_data JSONB NOT NULL DEFAULT '{}'::jsonb,
+  after_data JSONB NOT NULL DEFAULT '{}'::jsonb,
+  reason TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+ );
+ CREATE INDEX IF NOT EXISTS admin_character_audit_scope_idx
+  ON admin_character_audit(user_id, server_id, generation, created_at DESC);`, []);
+}
 function portalError(code, message) {
   return JSON.stringify({ success: false, code, message });
 }
@@ -13757,6 +22193,55 @@ function portalChoice(value, choices, fallback) {
   if (typeof value !== "string" || choices.indexOf(value) < 0) throw Error("Invalid filter");
   return value;
 }
+function portalUuid(value) {
+  const s = portalText(value).trim();
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s)) throw Error("Invalid user ID");
+  return s;
+}
+function portalServerId(value) {
+  const s = portalText(value).trim();
+  if (!/^[a-z][a-z0-9_]{0,31}$/.test(s)) throw Error("Invalid server ID");
+  return s;
+}
+function portalOptionalGeneration(value) {
+  if (value === void 0 || value === null || value === "") return null;
+  return portalInt(value, 1, 1, 1e6);
+}
+function portalHasTable(nk, regclassName) {
+  const rows = nk.sqlQuery("SELECT to_regclass($1) IS NOT NULL AS ok", [regclassName]);
+  return Boolean(rows && rows[0] && (rows[0].ok === true || rows[0].ok === "t"));
+}
+function portalHasColumn(nk, schemaName, tableName, columnName) {
+  const rows = nk.sqlQuery(
+    `SELECT 1 FROM information_schema.columns WHERE table_schema=$1 AND table_name=$2 AND column_name=$3 LIMIT 1`,
+    [schemaName, tableName, columnName]
+  );
+  return Boolean(rows && rows.length > 0);
+}
+function portalResolveCharacter(nk, userId, serverId, requestedGen) {
+  const rows = nk.sqlQuery(
+    `SELECT c.account_id::text AS user_id,c.server_id,COALESCE(s.display_name,c.server_id) AS server_name,
+          COALESCE(s.status,'unknown') AS server_status,c.generation,c.status,
+          c.created_at::text,c.last_entered_at::text
+   FROM player_characters c
+   LEFT JOIN game_servers s ON s.server_id=c.server_id
+   WHERE c.account_id=$1::uuid AND c.server_id=$2`,
+    [userId, serverId]
+  );
+  if (!rows || !rows.length) throw Error("Character not found");
+  const row = rows[0], currentGen = Number(row.generation || 1);
+  return {
+    user_id: String(row.user_id || userId),
+    server_id: String(row.server_id || serverId),
+    server_name: String(row.server_name || serverId),
+    server_status: String(row.server_status || "unknown"),
+    current_generation: currentGen,
+    generation: requestedGen !== null ? requestedGen : currentGen,
+    status: String(row.status || "ready"),
+    created_at: row.created_at ? String(row.created_at) : "",
+    last_entered_at: row.last_entered_at ? String(row.last_entered_at) : null
+  };
+}
 function portalUserList(nk, req) {
   const search = portalText(req.search), server_id = portalText(req.server_id), email = portalText(req.email), phone = portalText(req.phone), guardian_phone = portalText(req.guardian_phone), name = portalText(req.name), id = portalText(req.id);
   const status = portalChoice(req.status, ["all", "active", "deactivated", "soft_deleted", "pending_restore", "archived"], "all"), profile_status = portalChoice(req.profile_status, ["all", "has_profile", "no_profile"], "all"), verify_status = portalChoice(req.verify_status, ["all", "verified", "unverified"], "all");
@@ -13772,6 +22257,7 @@ function portalUserList(nk, req) {
   const conditions = ["1=1"];
   const params = [];
   let paramIndex = 1;
+  let filterServerParamIndex = 0;
   if (search.trim()) {
     const term = `%${search.trim().toLowerCase()}%`;
     conditions.push(`(
@@ -13788,8 +22274,10 @@ function portalUserList(nk, req) {
     paramIndex++;
   }
   if (server_id && server_id !== "all") {
-    conditions.push(`COALESCE(pref.last_server_id, c.server_id) = $${paramIndex}`);
-    params.push(server_id);
+    const validServerId = portalServerId(server_id);
+    filterServerParamIndex = paramIndex;
+    conditions.push(`EXISTS (SELECT 1 FROM player_characters pc_filter WHERE pc_filter.account_id = u.id AND pc_filter.server_id = $${paramIndex})`);
+    params.push(validServerId);
     paramIndex++;
   }
   if (email.trim()) {
@@ -13852,6 +22340,8 @@ function portalUserList(nk, req) {
     orderSql = `u.create_time ${sort_order.toUpperCase()}`;
   }
   const offset = (page - 1) * limit;
+  const serverExpr = filterServerParamIndex > 0 ? "COALESCE(c.server_id, pref.last_server_id)" : "COALESCE(pref.last_server_id, c.server_id)";
+  const charOrderExpr = filterServerParamIndex > 0 ? `(pc.server_id = $${filterServerParamIndex}) DESC, pc.last_entered_at DESC NULLS LAST, pc.created_at DESC` : `(pc.server_id = pref.last_server_id) DESC NULLS LAST, pc.last_entered_at DESC NULLS LAST, pc.created_at DESC`;
   const baseSql = `
       SELECT
         u.id,
@@ -13867,8 +22357,9 @@ function portalUserList(nk, req) {
         u.verify_time::text,
         u.disable_time::text,
         u.custom_id,
-        COALESCE(pref.last_server_id, c.server_id) AS server_id,
+        ${serverExpr} AS server_id,
         s.display_name AS server_name,
+        (SELECT COUNT(*)::INT FROM player_characters pc_cnt WHERE pc_cnt.account_id = u.id) AS character_count,
         prof.value::text AS profile_raw,
         comp.value::text AS compliance_raw,
         del.status AS deletion_status,
@@ -13880,16 +22371,23 @@ function portalUserList(nk, req) {
       FROM users u
       LEFT JOIN player_server_preferences pref ON pref.account_id = u.id
       LEFT JOIN LATERAL (
-        SELECT pc.server_id FROM player_characters pc
+        SELECT pc.server_id, pc.generation FROM player_characters pc
         WHERE pc.account_id = u.id
-        ORDER BY pc.last_entered_at DESC NULLS LAST, pc.created_at DESC
+        ORDER BY ${charOrderExpr}
         LIMIT 1
       ) c ON true
-      LEFT JOIN game_servers s ON s.server_id = COALESCE(pref.last_server_id, c.server_id)
+      LEFT JOIN game_servers s ON s.server_id = ${serverExpr}
       LEFT JOIN LATERAL (
         SELECT value FROM storage
         WHERE user_id = u.id AND collection = 'player_profiles'
-        ORDER BY (key LIKE '%s001%') DESC, create_time DESC
+        ORDER BY
+          (CASE WHEN c.server_id IS NOT NULL AND c.generation IS NOT NULL
+                THEN key = (c.server_id || ':g' || c.generation || ':main')
+                ELSE FALSE END) DESC,
+          (CASE WHEN ${serverExpr} IS NOT NULL
+                THEN left(key, length(${serverExpr} || ':')) = (${serverExpr} || ':')
+                ELSE FALSE END) DESC,
+          create_time DESC
         LIMIT 1
       ) prof ON true
       LEFT JOIN LATERAL (
@@ -13963,6 +22461,7 @@ function portalUserList(nk, req) {
       disable_time: isDisableTimeSet ? row.disable_time : null,
       server_id: row.server_id,
       server_name: row.server_name,
+      character_count: Number(row.character_count || 0),
       has_profile: Boolean(profile),
       profile,
       compliance,
@@ -14024,14 +22523,22 @@ function portalMakeReport(data, policy, configVersion) {
 }
 const PORTAL_ORDER_SELECT = `SELECT o.id,o.user_id,o.product_id,o.status,o.platform,o.store_product_id,o.transaction_id,
  o.purchase_token_hash,o.failure_reason,o.target_server_id,o.target_generation,o.reward_snapshot,o.vip_exp,o.vip_environment,
+ COALESCE(o.is_test_purchase, COALESCE(o.vip_environment,'')='mock') AS is_test_purchase,
+ CASE WHEN COALESCE(o.is_test_purchase, FALSE) OR COALESCE(o.vip_environment,'')='mock' OR o.transaction_id LIKE 'mock%' OR o.transaction_id LIKE 'test%' THEN 'sandbox_test' ELSE COALESCE(NULLIF(o.accounting_class,''),'commercial') END AS accounting_class,
  o.created_at::text,o.validated_at::text,o.fulfilled_at::text,
  COALESCE(p.display_name,o.product_id) AS product_name,f.currency,f.original_amount::text,f.tax_amount::text,
+ CASE WHEN f.currency IS NOT NULL THEN GREATEST(0, f.original_amount - COALESCE(f.tax_amount, 0))::text ELSE NULL END AS base_price_amount,
+ CASE WHEN f.currency IS NOT NULL THEN GREATEST(0, f.original_amount - COALESCE(f.tax_amount, 0) - COALESCE(refund.refunded_amount, 0))::text ELSE NULL END AS net_base_revenue,
+ CASE WHEN f.currency IS NOT NULL THEN ROUND(GREATEST(0, f.original_amount - COALESCE(f.tax_amount, 0) - COALESCE(refund.refunded_amount, 0)) * 0.15, 9)::text ELSE NULL END AS platform_fee_amount,
+ CASE WHEN f.currency IS NOT NULL THEN GREATEST(0, GREATEST(0, f.original_amount - COALESCE(f.tax_amount, 0) - COALESCE(refund.refunded_amount, 0)) - ROUND(GREATEST(0, f.original_amount - COALESCE(f.tax_amount, 0) - COALESCE(refund.refunded_amount, 0)) * 0.15, 9))::text ELSE NULL END AS estimated_payout_amount,
  f.google_order_id,f.last_synced_at::text,COALESCE(refund.refunded_amount,0)::text AS refunded_amount
  FROM monetization_purchase_orders o LEFT JOIN game_store_products p ON p.product_id=o.product_id
  LEFT JOIN payment_financial_records f ON f.purchase_order_id=o.id
  LEFT JOIN LATERAL (SELECT refunded_amount FROM payment_financial_snapshots WHERE purchase_order_id=o.id ORDER BY provider_event_at DESC,synced_at DESC LIMIT 1) refund ON TRUE`;
 function portalOrder(row) {
   const currency = row.currency || "", amount = row.original_amount || "";
+  const isTest = Boolean(row.is_test_purchase);
+  const accountingClass = String(row.accounting_class || (isTest ? "sandbox_test" : "commercial"));
   return {
     id: String(row.id),
     user_id: String(row.user_id),
@@ -14045,6 +22552,8 @@ function portalOrder(row) {
     failure_reason: row.failure_reason,
     target_server_id: row.target_server_id,
     target_generation: Number(row.target_generation),
+    is_test_purchase: isTest,
+    accounting_class: accountingClass,
     created_at: row.created_at,
     validated_at: row.validated_at,
     fulfilled_at: row.fulfilled_at,
@@ -14052,7 +22561,7 @@ function portalOrder(row) {
     amount,
     price_display: currency ? amount + " " + currency : "",
     reward_snapshot: parseJsonb(row.reward_snapshot) || [],
-    financial: currency ? { google_order_id: row.google_order_id, currency, original_amount: amount, tax_amount: row.tax_amount, refunded_amount: row.refunded_amount, last_synced_at: row.last_synced_at } : null,
+    financial: currency ? { google_order_id: row.google_order_id, currency, original_amount: amount, tax_amount: row.tax_amount, base_price_amount: row.base_price_amount, refunded_amount: row.refunded_amount, net_base_revenue: row.net_base_revenue, platform_fee_amount: row.platform_fee_amount, estimated_payout_amount: row.estimated_payout_amount, last_synced_at: row.last_synced_at } : null,
     timeline: [{ action: "created", time: row.created_at }, ...row.validated_at ? [{ action: "validated", time: row.validated_at }] : [], ...row.fulfilled_at ? [{ action: "fulfilled", time: row.fulfilled_at }] : []]
   };
 }
@@ -14062,12 +22571,22 @@ function portalOrderList(nk, req) {
     params.push(value);
     where.push(sql.replace(/\?/g, "$" + params.length));
   };
+  const userId = portalText(req.user_id).trim();
+  if (userId) add("o.user_id=?", portalUuid(userId));
+  const serverId = portalText(req.server_id).trim();
+  if (serverId && serverId !== "all") add("o.target_server_id=?", portalServerId(serverId));
+  const generation = portalOptionalGeneration(req.generation);
+  if (generation !== null) add("o.target_generation=?", generation);
   const search = portalText(req.search);
   if (search) add("(o.id ILIKE ? OR o.user_id ILIKE ? OR o.transaction_id ILIKE ? OR p.display_name ILIKE ?)", "%" + search + "%");
   const status = portalText(req.status);
   if (status && status !== "all") add("o.status=?", status);
   const platform = portalChoice(req.platform, ["all", "android", "ios", "web"], "all");
   if (platform !== "all") add("o.platform=?", platform);
+  const accountingFilter = portalChoice(req.accounting_class, ["all", "commercial", "sandbox_test"], "all");
+  const testPredicate = "(COALESCE(o.is_test_purchase, FALSE) OR COALESCE(o.vip_environment,'')='mock' OR o.transaction_id LIKE 'mock%' OR o.transaction_id LIKE 'test%' OR COALESCE(o.accounting_class,'')='sandbox_test')";
+  if (accountingFilter === "commercial") where.push(`NOT ${testPredicate}`);
+  else if (accountingFilter === "sandbox_test") where.push(testPredicate);
   for (const key of ["date_from", "date_to"]) if (req[key]) {
     const value = portalText(req[key]);
     if (!/^\d{4}-\d{2}-\d{2}(T.*)?$/.test(value) || !isFinite(Date.parse(value))) throw Error("Invalid date");
@@ -14075,7 +22594,7 @@ function portalOrderList(nk, req) {
   }
   const filter = where.join(" AND "), from = PORTAL_ORDER_SELECT.slice(PORTAL_ORDER_SELECT.indexOf(" FROM "));
   const totals = nk.sqlQuery(`SELECT COUNT(*)::INT AS total_orders,COUNT(*) FILTER(WHERE o.status='fulfilled')::INT AS fulfilled_orders,COUNT(*) FILTER(WHERE o.status IN ('pending','validated'))::INT AS pending_orders ${from} WHERE ${filter}`, params)[0];
-  const revenue = nk.sqlQuery(`SELECT f.currency,SUM(f.original_amount)::text AS total_amount,SUM(COALESCE(refund.refunded_amount,0))::text AS refunded_amount ${from} WHERE ${filter} AND f.currency IS NOT NULL GROUP BY f.currency ORDER BY f.currency`, params);
+  const revenue = nk.sqlQuery(`SELECT f.currency,SUM(f.original_amount)::text AS total_amount,SUM(COALESCE(f.tax_amount,0))::text AS tax_amount,SUM(GREATEST(0,f.original_amount-COALESCE(f.tax_amount,0)))::text AS base_price_amount,SUM(COALESCE(refund.refunded_amount,0))::text AS refunded_amount,SUM(GREATEST(0,f.original_amount-COALESCE(f.tax_amount,0)-COALESCE(refund.refunded_amount,0)))::text AS net_base_revenue,SUM(ROUND(GREATEST(0,f.original_amount-COALESCE(f.tax_amount,0)-COALESCE(refund.refunded_amount,0))*0.15,9))::text AS platform_fee_amount,SUM(GREATEST(0,GREATEST(0,f.original_amount-COALESCE(f.tax_amount,0)-COALESCE(refund.refunded_amount,0))-ROUND(GREATEST(0,f.original_amount-COALESCE(f.tax_amount,0)-COALESCE(refund.refunded_amount,0))*0.15,9)))::text AS estimated_payout_amount ${from} WHERE ${filter} AND f.currency IS NOT NULL AND NOT ${testPredicate} GROUP BY f.currency ORDER BY f.currency`, params);
   const cursor = portalText(req.cursor);
   if (cursor) {
     const pivot = nk.sqlQuery("SELECT created_at::text,id FROM monetization_purchase_orders WHERE id=$1", [cursor])[0];
@@ -14088,6 +22607,220 @@ function portalOrderList(nk, req) {
   const more = rows.length > limit;
   rows.splice(limit);
   return { orders: rows.map((row) => Object.assign(portalOrder(row), { recovery: typeof pdSummary === "function" ? pdSummary(nk, row) : void 0 })), total_count: Number(totals.total_orders), next_cursor: more ? String(rows[rows.length - 1].id) : null, stats: { total_orders: Number(totals.total_orders), fulfilled_orders: Number(totals.fulfilled_orders), pending_orders: Number(totals.pending_orders), revenue_by_currency: revenue } };
+}
+function portalPad2(n) {
+  return n < 10 ? "0" + n : String(n);
+}
+function portalAccountingSettlement(nk, req) {
+  const vnNow = new Date(Date.now() + 7 * 3600 * 1e3);
+  const defYear = vnNow.getUTCFullYear(), defMonth = vnNow.getUTCMonth() + 1, defQuarter = Math.floor((defMonth - 1) / 3) + 1;
+  const periodType = portalChoice(req.period_type, ["quarter", "month", "year", "custom"], "quarter");
+  const year = portalInt(req.year, defYear, 2020, 2100);
+  const quarter = portalInt(req.quarter, defQuarter, 1, 4);
+  const month = portalInt(req.month, defMonth, 1, 12);
+  const feeRaw = req.fee_rate_percent === void 0 ? 15 : Number(req.fee_rate_percent);
+  if (feeRaw !== 15 && feeRaw !== 30) throw Error("Invalid fee rate");
+  const feeRatePercent = feeRaw;
+  const includeTestOrders = Boolean(req.include_test_orders);
+  let startAt = "", endAt = "", label = "";
+  if (periodType === "quarter") {
+    const startMonth = (quarter - 1) * 3 + 1;
+    const endYear = quarter === 4 ? year + 1 : year;
+    const endMonth = quarter === 4 ? 1 : startMonth + 3;
+    startAt = `${year}-${portalPad2(startMonth)}-01T00:00:00+07:00`;
+    endAt = `${endYear}-${portalPad2(endMonth)}-01T00:00:00+07:00`;
+    label = `Qu\xFD ${quarter}/${year}`;
+  } else if (periodType === "month") {
+    const endYear = month === 12 ? year + 1 : year;
+    const endMonth = month === 12 ? 1 : month + 1;
+    startAt = `${year}-${portalPad2(month)}-01T00:00:00+07:00`;
+    endAt = `${endYear}-${portalPad2(endMonth)}-01T00:00:00+07:00`;
+    label = `Th\xE1ng ${portalPad2(month)}/${year}`;
+  } else if (periodType === "year") {
+    startAt = `${year}-01-01T00:00:00+07:00`;
+    endAt = `${year + 1}-01-01T00:00:00+07:00`;
+    label = `N\u0103m ${year}`;
+  } else {
+    const rawFrom = portalText(req.date_from), rawTo = portalText(req.date_to);
+    if (!rawFrom || !rawTo) throw Error("Invalid date range");
+    const dateOnly = /^\d{4}-\d{2}-\d{2}$/;
+    if (dateOnly.test(rawFrom)) {
+      if (!isFinite(Date.parse(rawFrom + "T00:00:00+07:00"))) throw Error("Invalid date");
+      startAt = rawFrom + "T00:00:00+07:00";
+    } else if (/^\d{4}-\d{2}-\d{2}T/.test(rawFrom) && isFinite(Date.parse(rawFrom))) {
+      startAt = rawFrom;
+    } else throw Error("Invalid date");
+    if (dateOnly.test(rawTo)) {
+      const toMs = Date.parse(rawTo + "T00:00:00Z");
+      if (!isFinite(toMs)) throw Error("Invalid date");
+      const nextDay = new Date(toMs + 864e5);
+      endAt = `${nextDay.getUTCFullYear()}-${portalPad2(nextDay.getUTCMonth() + 1)}-${portalPad2(nextDay.getUTCDate())}T00:00:00+07:00`;
+    } else if (/^\d{4}-\d{2}-\d{2}T/.test(rawTo) && isFinite(Date.parse(rawTo))) {
+      endAt = rawTo;
+    } else throw Error("Invalid date");
+    if (Date.parse(startAt) >= Date.parse(endAt)) throw Error("Invalid date range");
+    label = `${rawFrom.slice(0, 10)} \u0111\u1EBFn ${rawTo.slice(0, 10)}`;
+  }
+  const isTestExpr = "(COALESCE(o.is_test_purchase, FALSE) OR COALESCE(o.vip_environment,'')='mock' OR o.transaction_id LIKE 'mock%' OR o.transaction_id LIKE 'test%' OR COALESCE(o.accounting_class,'')='sandbox_test')";
+  const countsRow = nk.sqlQuery(`SELECT
+  COUNT(*)::INT AS total_orders,
+  COUNT(*) FILTER(WHERE NOT ${isTestExpr} AND o.status='fulfilled')::INT AS commercial_fulfilled_orders,
+  COUNT(*) FILTER(WHERE NOT ${isTestExpr} AND f.purchase_order_id IS NOT NULL)::INT AS commercial_verified_financial_orders,
+  COUNT(*) FILTER(WHERE NOT ${isTestExpr} AND o.status='fulfilled' AND f.purchase_order_id IS NULL)::INT AS commercial_unverified_orders,
+  COUNT(*) FILTER(WHERE ${isTestExpr})::INT AS sandbox_test_orders,
+  COUNT(*) FILTER(WHERE NOT ${isTestExpr} AND (o.status='voided' OR COALESCE(refund.refunded_amount,0)>0 OR EXISTS(SELECT 1 FROM monetization_purchases mp WHERE COALESCE(NULLIF(mp.purchase_order_id,''),mp.request_id)=o.id AND mp.status='voided')))::INT AS refunded_or_voided_orders,
+  COUNT(*) FILTER(WHERE NOT ${isTestExpr} AND o.status IN ('pending','validated','failed','expired'))::INT AS pending_or_failed_orders
+  FROM monetization_purchase_orders o
+  LEFT JOIN payment_financial_records f ON f.purchase_order_id=o.id
+  LEFT JOIN LATERAL (SELECT refunded_amount FROM payment_financial_snapshots WHERE purchase_order_id=o.id ORDER BY provider_event_at DESC,synced_at DESC LIMIT 1) refund ON TRUE
+  WHERE o.created_at>=$1::timestamptz AND o.created_at<$2::timestamptz`, [startAt, endAt])[0] || {};
+  const iapSettlement = nk.sqlQuery(`SELECT
+  f.currency,
+  COUNT(*)::INT AS order_count,
+  SUM(f.original_amount)::text AS buyer_total_amount,
+  SUM(COALESCE(f.tax_amount,0))::text AS buyer_tax_amount,
+  SUM(GREATEST(0,f.original_amount-COALESCE(f.tax_amount,0)))::text AS base_price_amount,
+  SUM(COALESCE(refund.refunded_amount,0))::text AS refunded_amount,
+  SUM(GREATEST(0,f.original_amount-COALESCE(f.tax_amount,0)-COALESCE(refund.refunded_amount,0)))::text AS net_base_revenue,
+  $3::INT AS platform_fee_rate_percent,
+  SUM(ROUND(GREATEST(0,f.original_amount-COALESCE(f.tax_amount,0)-COALESCE(refund.refunded_amount,0))*($3::numeric/100.0),9))::text AS platform_fee_amount,
+  SUM(GREATEST(0,GREATEST(0,f.original_amount-COALESCE(f.tax_amount,0)-COALESCE(refund.refunded_amount,0))-ROUND(GREATEST(0,f.original_amount-COALESCE(f.tax_amount,0)-COALESCE(refund.refunded_amount,0))*($3::numeric/100.0),9)))::text AS estimated_payout_amount
+  FROM monetization_purchase_orders o
+  JOIN payment_financial_records f ON f.purchase_order_id=o.id
+  LEFT JOIN LATERAL (SELECT refunded_amount FROM payment_financial_snapshots WHERE purchase_order_id=o.id ORDER BY provider_event_at DESC,synced_at DESC LIMIT 1) refund ON TRUE
+  WHERE o.created_at>=$1::timestamptz AND o.created_at<$2::timestamptz AND NOT ${isTestExpr}
+  GROUP BY f.currency ORDER BY f.currency`, [startAt, endAt, feeRatePercent]);
+  const adCounts = nk.sqlQuery(`SELECT
+  COUNT(*)::INT AS total_sessions,
+  COUNT(*) FILTER(WHERE status IN ('granted','consumed'))::INT AS granted_sessions
+  FROM monetization_ad_rewards
+  WHERE created_at>=$1::timestamptz AND created_at<$2::timestamptz`, [startAt, endAt])[0] || {};
+  const adPlacements = nk.sqlQuery(`SELECT
+  placement_id,reward_type,COUNT(*)::INT AS granted_count,COALESCE(SUM(reward_amount),0)::text AS total_reward_granted
+  FROM monetization_ad_rewards
+  WHERE created_at>=$1::timestamptz AND created_at<$2::timestamptz AND status IN ('granted','consumed')
+  GROUP BY placement_id,reward_type ORDER BY granted_count DESC,placement_id ASC`, [startAt, endAt]);
+  const paidGrants = nk.sqlQuery(`SELECT
+  COALESCE(elem->>'reward_type','unknown') AS asset_type,
+  COALESCE(elem->>'reward_id','unknown') AS asset_id,
+  COUNT(DISTINCT o.id)::INT AS order_count,
+  SUM(CASE WHEN (elem->>'quantity') ~ '^\\d+(\\.\\d+)?$' THEN (elem->>'quantity')::numeric ELSE 0 END)::text AS total_quantity
+  FROM monetization_purchase_orders o
+  CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(o.reward_snapshot)='array' THEN o.reward_snapshot ELSE '[]'::jsonb END) AS elem
+  WHERE o.created_at>=$1::timestamptz AND o.created_at<$2::timestamptz AND o.status='fulfilled' AND NOT ${isTestExpr}
+  GROUP BY 1,2 ORDER BY asset_type ASC,asset_id ASC`, [startAt, endAt]);
+  const testGrants = nk.sqlQuery(`SELECT
+  COALESCE(elem->>'reward_type','unknown') AS asset_type,
+  COALESCE(elem->>'reward_id','unknown') AS asset_id,
+  COUNT(DISTINCT o.id)::INT AS order_count,
+  SUM(CASE WHEN (elem->>'quantity') ~ '^\\d+(\\.\\d+)?$' THEN (elem->>'quantity')::numeric ELSE 0 END)::text AS total_quantity
+  FROM monetization_purchase_orders o
+  CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(o.reward_snapshot)='array' THEN o.reward_snapshot ELSE '[]'::jsonb END) AS elem
+  WHERE o.created_at>=$1::timestamptz AND o.created_at<$2::timestamptz AND o.status='fulfilled' AND ${isTestExpr}
+  GROUP BY 1,2 ORDER BY asset_type ASC,asset_id ASC`, [startAt, endAt]);
+  const adGrants = nk.sqlQuery(`SELECT
+  'ad_reward'::text AS asset_type,
+  reward_type AS asset_id,
+  COUNT(*)::INT AS order_count,
+  COALESCE(SUM(reward_amount),0)::text AS total_quantity
+  FROM monetization_ad_rewards
+  WHERE created_at>=$1::timestamptz AND created_at<$2::timestamptz AND status IN ('granted','consumed')
+  GROUP BY reward_type ORDER BY reward_type ASC`, [startAt, endAt]);
+  const ledgerWhere = includeTestOrders ? "TRUE" : `NOT ${isTestExpr}`;
+  const ledgerRaw = nk.sqlQuery(`SELECT
+  o.id,o.user_id,o.product_id,COALESCE(p.display_name,o.product_id) AS product_name,
+  o.store_product_id,o.platform,o.status,o.transaction_id,o.target_server_id,o.target_generation,o.reward_snapshot,
+  ${isTestExpr} AS is_test_purchase,
+  CASE WHEN ${isTestExpr} THEN 'sandbox_test' ELSE COALESCE(NULLIF(o.accounting_class,''),'commercial') END AS accounting_class,
+  EXISTS(SELECT 1 FROM monetization_purchases mp WHERE COALESCE(NULLIF(mp.purchase_order_id,''),mp.request_id)=o.id AND mp.status='voided') AS is_voided,
+  o.created_at::text,to_char(o.created_at AT TIME ZONE 'Asia/Ho_Chi_Minh','YYYY-MM-DD HH24:MI:SS') AS created_at_vn,
+  o.fulfilled_at::text,CASE WHEN o.fulfilled_at IS NOT NULL THEN to_char(o.fulfilled_at AT TIME ZONE 'Asia/Ho_Chi_Minh','YYYY-MM-DD HH24:MI:SS') ELSE NULL END AS fulfilled_at_vn,
+  f.google_order_id,f.currency,
+  f.original_amount::text AS buyer_total_amount,
+  CASE WHEN f.currency IS NOT NULL THEN COALESCE(f.tax_amount,0)::text ELSE NULL END AS buyer_tax_amount,
+  CASE WHEN f.currency IS NOT NULL THEN GREATEST(0,f.original_amount-COALESCE(f.tax_amount,0))::text ELSE NULL END AS base_price_amount,
+  CASE WHEN f.currency IS NOT NULL THEN COALESCE(refund.refunded_amount,0)::text ELSE NULL END AS refunded_amount,
+  CASE WHEN f.currency IS NOT NULL THEN GREATEST(0,f.original_amount-COALESCE(f.tax_amount,0)-COALESCE(refund.refunded_amount,0))::text ELSE NULL END AS net_base_revenue,
+  CASE WHEN f.currency IS NOT NULL THEN ROUND(GREATEST(0,f.original_amount-COALESCE(f.tax_amount,0)-COALESCE(refund.refunded_amount,0))*($3::numeric/100.0),9)::text ELSE NULL END AS platform_fee_amount,
+  CASE WHEN f.currency IS NOT NULL THEN GREATEST(0,GREATEST(0,f.original_amount-COALESCE(f.tax_amount,0)-COALESCE(refund.refunded_amount,0))-ROUND(GREATEST(0,f.original_amount-COALESCE(f.tax_amount,0)-COALESCE(refund.refunded_amount,0))*($3::numeric/100.0),9))::text ELSE NULL END AS estimated_payout_amount
+  FROM monetization_purchase_orders o
+  LEFT JOIN game_store_products p ON p.product_id=o.product_id
+  LEFT JOIN payment_financial_records f ON f.purchase_order_id=o.id
+  LEFT JOIN LATERAL (SELECT refunded_amount FROM payment_financial_snapshots WHERE purchase_order_id=o.id ORDER BY provider_event_at DESC,synced_at DESC LIMIT 1) refund ON TRUE
+  WHERE o.created_at>=$1::timestamptz AND o.created_at<$2::timestamptz AND ${ledgerWhere}
+  ORDER BY o.created_at ASC,o.id ASC LIMIT 5000`, [startAt, endAt, feeRatePercent]);
+  const ledgerRows = ledgerRaw.map((row) => {
+    const rewards = parseJsonb(row.reward_snapshot) || [];
+    const rewardSummary = Array.isArray(rewards) ? rewards.map((r) => {
+      var _a;
+      return `${String(r.reward_id || r.reward_type || "")} x${String((_a = r.quantity) != null ? _a : 0)}`;
+    }).join("; ") : "";
+    return {
+      order_id: String(row.id),
+      google_order_id: String(row.google_order_id || row.transaction_id || ""),
+      user_id: String(row.user_id),
+      product_id: String(row.product_id),
+      product_name: String(row.product_name || row.product_id),
+      store_product_id: String(row.store_product_id || ""),
+      platform: String(row.platform || "android"),
+      status: String(row.status),
+      is_test_purchase: Boolean(row.is_test_purchase),
+      accounting_class: String(row.accounting_class || "commercial"),
+      is_voided: Boolean(row.is_voided),
+      target_server_id: String(row.target_server_id || ""),
+      target_generation: Number(row.target_generation || 0),
+      created_at: String(row.created_at),
+      created_at_vn: String(row.created_at_vn || ""),
+      fulfilled_at: row.fulfilled_at ? String(row.fulfilled_at) : null,
+      fulfilled_at_vn: row.fulfilled_at_vn ? String(row.fulfilled_at_vn) : null,
+      reward_summary: rewardSummary,
+      has_financial_record: Boolean(row.currency),
+      currency: String(row.currency || ""),
+      buyer_total_amount: row.buyer_total_amount != null ? String(row.buyer_total_amount) : null,
+      buyer_tax_amount: row.buyer_tax_amount != null ? String(row.buyer_tax_amount) : null,
+      base_price_amount: row.base_price_amount != null ? String(row.base_price_amount) : null,
+      refunded_amount: row.refunded_amount != null ? String(row.refunded_amount) : null,
+      net_base_revenue: row.net_base_revenue != null ? String(row.net_base_revenue) : null,
+      platform_fee_rate_percent: feeRatePercent,
+      platform_fee_amount: row.platform_fee_amount != null ? String(row.platform_fee_amount) : null,
+      estimated_payout_amount: row.estimated_payout_amount != null ? String(row.estimated_payout_amount) : null
+    };
+  });
+  return {
+    period_info: { period_type: periodType, year, quarter, month, label, timezone: "Asia/Ho_Chi_Minh (UTC+7)", start_at: startAt, end_at: endAt, fee_rate_percent: feeRatePercent, generated_at: (/* @__PURE__ */ new Date()).toISOString() },
+    order_counts: {
+      total_orders: Number(countsRow.total_orders || 0),
+      commercial_fulfilled_orders: Number(countsRow.commercial_fulfilled_orders || 0),
+      commercial_verified_financial_orders: Number(countsRow.commercial_verified_financial_orders || 0),
+      commercial_unverified_orders: Number(countsRow.commercial_unverified_orders || 0),
+      sandbox_test_orders: Number(countsRow.sandbox_test_orders || 0),
+      refunded_or_voided_orders: Number(countsRow.refunded_or_voided_orders || 0),
+      pending_or_failed_orders: Number(countsRow.pending_or_failed_orders || 0)
+    },
+    iap_settlement_by_currency: iapSettlement.map((r) => ({
+      currency: String(r.currency),
+      order_count: Number(r.order_count || 0),
+      buyer_total_amount: String(r.buyer_total_amount || "0"),
+      buyer_tax_amount: String(r.buyer_tax_amount || "0"),
+      base_price_amount: String(r.base_price_amount || "0"),
+      refunded_amount: String(r.refunded_amount || "0"),
+      net_base_revenue: String(r.net_base_revenue || "0"),
+      platform_fee_rate_percent: Number(r.platform_fee_rate_percent || feeRatePercent),
+      platform_fee_amount: String(r.platform_fee_amount || "0"),
+      estimated_payout_amount: String(r.estimated_payout_amount || "0")
+    })),
+    admob_summary: {
+      total_sessions: Number(adCounts.total_sessions || 0),
+      granted_sessions: Number(adCounts.granted_sessions || 0),
+      by_placement: adPlacements.map((r) => ({ placement_id: String(r.placement_id), reward_type: String(r.reward_type), granted_count: Number(r.granted_count || 0), total_reward_granted: String(r.total_reward_granted || "0") }))
+    },
+    virtual_currency_reconciliation: {
+      paid_grants: paidGrants.map((r) => ({ asset_type: String(r.asset_type), asset_id: String(r.asset_id), order_count: Number(r.order_count || 0), total_quantity: String(r.total_quantity || "0") })),
+      test_grants: testGrants.map((r) => ({ asset_type: String(r.asset_type), asset_id: String(r.asset_id), order_count: Number(r.order_count || 0), total_quantity: String(r.total_quantity || "0") })),
+      ad_grants: adGrants.map((r) => ({ asset_type: String(r.asset_type), asset_id: String(r.asset_id), order_count: Number(r.order_count || 0), total_quantity: String(r.total_quantity || "0") }))
+    },
+    ledger_rows: ledgerRows
+  };
 }
 function portalAdList(nk, req) {
   const limit = portalInt(req.limit, 50, 1, 100), cursor = portalText(req.cursor), params = [];
@@ -14134,11 +22867,15 @@ function portalAdminRead(ctx, logger, nk, payload, action) {
       const row = nk.sqlQuery(portalReportSql(policy), [])[0];
       const value = parseJsonb(row && row.json_build_object);
       data = portalMakeReport(value, policy, Number(release.config_version));
-    } else return portalError(404, "Unknown operation");
+    } else if (action === "accounting_settlement") data = portalAccountingSettlement(nk, req);
+    else if (action === "character_get") data = portalCharacterGet(nk, req);
+    else if (action === "inventory_get") data = portalInventoryGet(nk, req);
+    else if (action === "character_logs_list") data = portalCharacterLogsList(nk, req);
+    else return portalError(404, "Unknown operation");
     return JSON.stringify({ success: true, data });
   } catch (error) {
     const message = String(error && error.message || error);
-    if (message === "User not found") return portalError(404, message);
+    if (message === "User not found" || message === "Character not found") return portalError(404, message);
     if (message.indexOf("Invalid") === 0) return portalError(400, message);
     if (message.indexOf("CONFIG_") >= 0) return portalError(503, "CONFIG_REQUIRED");
     logger.error("C270 admin read failed: %s", action);
@@ -14163,6 +22900,18 @@ function rpcPortalAdList(c, l, n, p) {
 function rpcPortalReconciliation(c, l, n, p) {
   return portalAdminRead(c, l, n, p, "reconciliation");
 }
+function rpcPortalAccountingSettlement(c, l, n, p) {
+  return portalAdminRead(c, l, n, p, "accounting_settlement");
+}
+function rpcPortalCharacterGet(c, l, n, p) {
+  return portalAdminRead(c, l, n, p, "character_get");
+}
+function rpcPortalInventoryGet(c, l, n, p) {
+  return portalAdminRead(c, l, n, p, "inventory_get");
+}
+function rpcPortalCharacterLogsList(c, l, n, p) {
+  return portalAdminRead(c, l, n, p, "character_logs_list");
+}
 function portalUserGet(nk, req) {
   const id = portalText(req.id);
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) throw Error("Invalid user ID");
@@ -14175,13 +22924,14 @@ function portalUserGet(nk, req) {
         u.custom_id,
         COALESCE(pref.last_server_id, c.server_id) AS server_id,
         s.display_name AS server_name,
+        c.generation AS char_generation,
         del.status AS deletion_status,
         del.soft_deleted_at::text,
         del.restore_until::text
       FROM users u
       LEFT JOIN player_server_preferences pref ON pref.account_id = u.id
       LEFT JOIN LATERAL (
-        SELECT pc.server_id FROM player_characters pc
+        SELECT pc.server_id, pc.generation FROM player_characters pc
         WHERE pc.account_id = u.id
         ORDER BY pc.last_entered_at DESC NULLS LAST, pc.created_at DESC
         LIMIT 1
@@ -14200,11 +22950,12 @@ function portalUserGet(nk, req) {
     throw Error("User not found");
   }
   const row = userRes.rows[0];
+  const activeServerPrefix = row.server_id ? `${String(row.server_id)}:` : "";
   const profileRes = queryDb(
     `SELECT key, value::text FROM storage
        WHERE user_id = $1::uuid AND collection = 'player_profiles'
-       ORDER BY (key LIKE '%s001%') DESC, create_time DESC LIMIT 1`,
-    [id]
+       ORDER BY (CASE WHEN $2 <> '' THEN left(key, length($2)) = $2 ELSE FALSE END) DESC, create_time DESC LIMIT 1`,
+    [id, activeServerPrefix]
   );
   let profileData = null;
   if (profileRes.rows.length > 0) {
@@ -14217,8 +22968,8 @@ function portalUserGet(nk, req) {
   const invRes = queryDb(
     `SELECT value::text FROM storage
        WHERE user_id = $1::uuid AND collection = 'player_inventory'
-       ORDER BY create_time DESC LIMIT 1`,
-    [id]
+       ORDER BY (CASE WHEN $2 <> '' THEN left(key, length($2)) = $2 ELSE FALSE END) DESC, create_time DESC LIMIT 1`,
+    [id, activeServerPrefix]
   );
   let inventoryData = null;
   if (invRes.rows.length > 0) {
@@ -14244,21 +22995,56 @@ function portalUserGet(nk, req) {
   }
   const charRes = queryDb(
     `SELECT
-        c.server_id, s.display_name AS server_name, c.generation, c.status,
-        c.created_at::text, c.last_entered_at::text
+        c.server_id,
+        COALESCE(s.display_name, c.server_id) AS server_name,
+        COALESCE(s.status, 'unknown') AS server_status,
+        c.generation,
+        c.status,
+        c.created_at::text,
+        c.last_entered_at::text,
+        COALESCE(NULLIF(p.value->>'display_name', ''), NULLIF(ident.value->>'display_name', '')) AS character_name,
+        CASE WHEN p.value IS NOT NULL AND (p.value->>'level') ~ '^\\d+$' THEN (p.value->>'level')::INT ELSE NULL END AS level,
+        CASE WHEN p.value IS NOT NULL AND (p.value->>'vip') ~ '^\\d+$' THEN (p.value->>'vip')::INT ELSE NULL END AS vip,
+        CASE WHEN inv.value IS NOT NULL AND jsonb_typeof(inv.value->'items') = 'array' THEN jsonb_array_length(inv.value->'items') ELSE 0 END AS inventory_count
       FROM player_characters c
       LEFT JOIN game_servers s ON s.server_id = c.server_id
+      LEFT JOIN storage p ON p.user_id = c.account_id
+        AND p.collection = 'player_profiles'
+        AND p.key = (c.server_id || ':g' || c.generation || ':main')
+      LEFT JOIN storage ident ON ident.user_id = c.account_id
+        AND ident.collection = 'player_identity'
+        AND ident.key = (c.server_id || ':g' || c.generation || ':name')
+      LEFT JOIN storage inv ON inv.user_id = c.account_id
+        AND inv.collection = 'player_inventory'
+        AND inv.key = (c.server_id || ':g' || c.generation || ':items')
       WHERE c.account_id = $1::uuid
-      ORDER BY c.created_at ASC`,
+      ORDER BY c.last_entered_at DESC NULLS LAST, c.created_at ASC`,
     [id]
   );
   const characters = charRes.rows.map((c) => ({
     server_id: c.server_id,
     server_name: c.server_name || c.server_id,
-    generation: c.generation,
+    server_status: c.server_status || "unknown",
+    generation: Number(c.generation || 1),
     status: c.status,
     created_at: c.created_at,
-    last_entered_at: c.last_entered_at
+    last_entered_at: c.last_entered_at,
+    character_name: c.character_name || null,
+    level: c.level !== null && c.level !== void 0 ? Number(c.level) : null,
+    vip: c.vip !== null && c.vip !== void 0 ? Number(c.vip) : null,
+    inventory_count: Number(c.inventory_count || 0)
+  }));
+  const serversRes = queryDb(
+    `SELECT server_id, display_name, status, generation
+       FROM game_servers
+       WHERE status <> 'deleted'
+       ORDER BY server_id ASC`
+  );
+  const servers = serversRes.rows.map((s) => ({
+    server_id: String(s.server_id),
+    display_name: String(s.display_name || s.server_id),
+    status: String(s.status || "disabled"),
+    generation: Number(s.generation || 1)
   }));
   let wallet = {};
   if (row.wallet) {
@@ -14279,6 +23065,8 @@ function portalUserGet(nk, req) {
   let userStatus = "active";
   if (row.deletion_status === "soft_deleted") {
     userStatus = "soft_deleted";
+  } else if (row.deletion_status === "archived") {
+    userStatus = "archived";
   } else if (isDisableTimeSet) {
     userStatus = "deactivated";
   }
@@ -14314,12 +23102,673 @@ function portalUserGet(nk, req) {
     devices,
     profile: profileData,
     inventory: inventoryData,
-    characters
+    characters,
+    servers
   };
   return detailData;
 }
 function rpcPortalUserGet(c, l, n, p) {
   return portalAdminRead(c, l, n, p, "user_get");
+}
+function portalCharacterGet(nk, req) {
+  const userId = portalUuid(req.user_id), serverId = portalServerId(req.server_id), requestedGen = portalOptionalGeneration(req.generation);
+  const character = portalResolveCharacter(nk, userId, serverId, requestedGen);
+  const scope = `${character.server_id}:g${character.generation}`;
+  const rows = nk.sqlQuery(
+    `SELECT collection,key,value::text,version,to_char(update_time AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS update_time
+   FROM storage
+   WHERE user_id=$1::uuid
+     AND ((collection='player_profiles' AND key=$2)
+       OR (collection='player_heroes' AND key=$3)
+       OR (collection='player_identity' AND key=$4))`,
+    [userId, `${scope}:main`, `${scope}:states`, `${scope}:name`]
+  );
+  const profileRow = rows.find((r) => r.collection === "player_profiles");
+  const heroesRow = rows.find((r) => r.collection === "player_heroes");
+  const identityRow = rows.find((r) => r.collection === "player_identity");
+  const profile = profileRow ? parseJsonb(profileRow.value) : null;
+  const heroesObj = heroesRow ? parseJsonb(heroesRow.value) : null;
+  const identity = identityRow ? parseJsonb(identityRow.value) : null;
+  let heroes = heroesObj && Array.isArray(heroesObj.heroes) ? heroesObj.heroes : [];
+  if (heroes.length > 0) {
+    const catalogRows = nk.sqlQuery("SELECT id,display_name,element FROM game_heroes", []);
+    const heroCatalog = {};
+    for (const hr of catalogRows) heroCatalog[String(hr.id)] = { display_name: String(hr.display_name || hr.id), element: String(hr.element || "") };
+    heroes = heroes.map((entry) => {
+      const hid = String(entry && entry.hero_id || "");
+      const meta = heroCatalog[hid];
+      return Object.assign({}, entry, {
+        display_name: meta ? meta.display_name : entry.display_name || hid,
+        element: meta ? meta.element : entry.element || ""
+      });
+    });
+  }
+  let hasEconomyLedger = false;
+  if (portalHasTable(nk, "log_economy.resource_balance")) {
+    const bal = nk.sqlQuery("SELECT 1 FROM log_economy.resource_balance WHERE user_id=$1::uuid AND scope=$2 LIMIT 1", [userId, scope]);
+    hasEconomyLedger = Boolean(bal && bal.length > 0);
+  }
+  return {
+    character,
+    profile,
+    heroes,
+    identity,
+    storage_version: profileRow ? String(profileRow.version || "") : "",
+    updated_at: profileRow && profileRow.update_time ? String(profileRow.update_time) : null,
+    has_economy_ledger: hasEconomyLedger
+  };
+}
+function rpcPortalCharacterUpdate(ctx, logger, nk, payload) {
+  var _a;
+  if (!ctx.userId || !isConfigAdmin(ctx)) return portalError(403, "Forbidden");
+  let req;
+  try {
+    if (payload.length > 8192) throw Error();
+    req = JSON.parse(payload || "{}");
+    if (!req || Array.isArray(req) || typeof req !== "object") throw Error();
+  } catch (_e) {
+    return portalError(400, "Invalid JSON request");
+  }
+  try {
+    const userId = portalUuid(req.user_id);
+    const serverId = portalServerId(req.server_id);
+    if (req.generation === void 0 || req.generation === null || req.generation === "") return portalError(400, "Invalid generation");
+    const generation = portalInt(req.generation, -1, 1, 1e6);
+    if (typeof req.reason !== "string" || req.reason.trim().length < 3 || req.reason.trim().length > 500) return portalError(400, "L\xFD do ch\u1EC9nh s\u1EEDa ph\u1EA3i t\u1EEB 3 \u0111\u1EBFn 500 k\xFD t\u1EF1");
+    const reason = req.reason.trim();
+    const hasDisplayName = req.display_name !== void 0;
+    const hasLevel = req.level !== void 0;
+    const hasExp = req.exp !== void 0;
+    const hasVip = req.vip !== void 0;
+    const hasStamina = req.stamina !== void 0;
+    if (!hasDisplayName && !hasLevel && !hasExp && !hasVip && !hasStamina) return portalError(400, "C\u1EA7n \xEDt nh\u1EA5t m\u1ED9t tr\u01B0\u1EDDng c\u1EA7n c\u1EADp nh\u1EADt");
+    let nextDisplayName = "";
+    if (hasDisplayName) {
+      if (typeof req.display_name !== "string") return portalError(400, "T\xEAn nh\xE2n v\u1EADt kh\xF4ng h\u1EE3p l\u1EC7");
+      nextDisplayName = req.display_name.trim();
+      if (nextDisplayName.length < 1 || nextDisplayName.length > 60) return portalError(400, "T\xEAn nh\xE2n v\u1EADt ph\u1EA3i t\u1EEB 1 \u0111\u1EBFn 60 k\xFD t\u1EF1");
+    }
+    if (hasLevel && (!Number.isSafeInteger(req.level) || req.level < 1 || req.level > 200)) return portalError(400, "C\u1EA5p \u0111\u1ED9 ph\u1EA3i t\u1EEB 1 \u0111\u1EBFn 200");
+    if (hasExp && (!Number.isSafeInteger(req.exp) || req.exp < 0 || req.exp > 9007199254740991)) return portalError(400, "Tu vi (EXP) kh\xF4ng h\u1EE3p l\u1EC7");
+    if (hasVip && (!Number.isSafeInteger(req.vip) || req.vip < 0 || req.vip > 20)) return portalError(400, "C\u1EA5p VIP ph\u1EA3i t\u1EEB 0 \u0111\u1EBFn 20");
+    if (hasStamina && (!Number.isSafeInteger(req.stamina) || req.stamina < 0 || req.stamina > 9999)) return portalError(400, "Th\u1EC3 l\u1EF1c ph\u1EA3i t\u1EEB 0 \u0111\u1EBFn 9999");
+    const character = portalResolveCharacter(nk, userId, serverId, null);
+    if (character.current_generation !== generation) return portalError(409, "Th\u1EBF h\u1EC7 m\xE1y ch\u1EE7 c\u1EE7a nh\xE2n v\u1EADt kh\xF4ng kh\u1EDBp; vui l\xF2ng t\u1EA3i l\u1EA1i.");
+    const scope = `${character.server_id}:g${generation}`;
+    if ((hasLevel || hasExp || hasStamina) && portalHasTable(nk, "log_economy.resource_balance")) {
+      const bal = nk.sqlQuery("SELECT 1 FROM log_economy.resource_balance WHERE user_id=$1::uuid AND scope=$2 LIMIT 1", [userId, scope]);
+      if (bal && bal.length > 0) return portalError(409, "Nh\xE2n v\u1EADt \u0111ang g\u1EAFn s\u1ED5 c\xE1i kinh t\u1EBF C277; kh\xF4ng th\u1EC3 ch\u1EC9nh tr\u1EF1c ti\u1EBFp level/exp/stamina v\xE0o Storage.");
+    }
+    if (typeof req.expected_version !== "string" || !req.expected_version || req.expected_version.length > 128)
+      return portalError(400, "expected_version is required");
+    let requestId = null;
+    if (req.request_id !== void 0 && req.request_id !== null && req.request_id !== "") {
+      if (typeof req.request_id !== "string" || !/^[A-Za-z0-9_-]{8,128}$/.test(req.request_id))
+        return portalError(400, "Invalid request_id");
+      requestId = req.request_id;
+    }
+    const patch = {};
+    if (hasDisplayName) patch.display_name = nextDisplayName;
+    if (hasLevel) patch.level = req.level;
+    if (hasExp) patch.exp = req.exp;
+    if (hasVip) patch.vip = req.vip;
+    if (hasStamina) patch.stamina = req.stamina;
+    const rows = nk.sqlQuery(
+      "SELECT log_economy.admin_character_update($1::uuid,$2::uuid,$3,$4,$5,$6::jsonb,$7,$8) AS result",
+      [ctx.userId, userId, character.server_id, generation, req.expected_version, JSON.stringify(patch), reason, requestId]
+    );
+    const committed = parseJsonb((_a = rows[0]) == null ? void 0 : _a.result);
+    if (!committed || committed.success !== true || !committed.data) throw Error("ADMIN_COMMIT_UNAVAILABLE");
+    return JSON.stringify({ success: true, data: Object.assign({}, committed.data, { character: Object.assign({}, character, { generation }) }) });
+  } catch (error) {
+    const message = String(error && error.message || error);
+    if (/PROFILE_VERSION_CONFLICT|CHARACTER_NOT_READY|ACCOUNT_NOT_ACTIVE|ADMIN_FINANCIAL_CHANGE_FORBIDDEN/.test(message)) return portalError(409, "Profile changed or target unavailable; reload before retrying.");
+    if (message === "Character not found") return portalError(404, message);
+    if (message.indexOf("Invalid") === 0) return portalError(400, message);
+    return portalError(503, "Kh\xF4ng th\u1EC3 c\u1EADp nh\u1EADt h\u1ED3 s\u01A1 nh\xE2n v\u1EADt");
+  }
+}
+function portalInventoryGet(nk, req) {
+  const userId = portalUuid(req.user_id), serverId = portalServerId(req.server_id), requestedGen = portalOptionalGeneration(req.generation);
+  const search = portalText(req.search).trim().toLowerCase(), categoryFilter = portalText(req.category).trim(), rarityFilter = portalText(req.rarity).trim();
+  const page = portalInt(req.page, 1, 1, 1e5), limit = portalInt(req.limit, 20, 1, 100);
+  const character = portalResolveCharacter(nk, userId, serverId, requestedGen);
+  const storageKey = `${character.server_id}:g${character.generation}:items`;
+  const invRows = nk.sqlQuery(
+    `SELECT value::text,to_char(update_time AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS update_time
+   FROM storage
+   WHERE user_id=$1::uuid AND collection='player_inventory' AND key=$2
+   LIMIT 1`,
+    [userId, storageKey]
+  );
+  const invRow = invRows[0] || null;
+  const invVal = invRow ? parseJsonb(invRow.value) : null;
+  const rawItems = invVal && Array.isArray(invVal.items) ? invVal.items : [];
+  const uniqueIds = [];
+  for (const entry of rawItems) {
+    const itemId = entry && typeof entry.item_id === "string" ? entry.item_id : "";
+    if (itemId && uniqueIds.indexOf(itemId) < 0) uniqueIds.push(itemId);
+  }
+  const catalogById = {};
+  if (uniqueIds.length > 0) {
+    const itemRows = nk.sqlQuery(
+      `SELECT id,display_name,category,rarity,icon_id,stackable,max_stack,tags,active
+    FROM game_items WHERE id = ANY($1)`,
+      [uniqueIds]
+    );
+    for (const r of itemRows) {
+      catalogById[String(r.id)] = {
+        display_name: String(r.display_name || r.id),
+        category: String(r.category || ""),
+        rarity: String(r.rarity || "common"),
+        icon_id: String(r.icon_id || ""),
+        stackable: Boolean(r.stackable),
+        max_stack: Number(r.max_stack || 1),
+        tags: parseJsonb(r.tags) || [],
+        active: Boolean(r.active)
+      };
+    }
+  }
+  const enriched = rawItems.map((entry) => {
+    const itemId = String(entry && entry.item_id || "");
+    const def = catalogById[itemId];
+    const qty = Math.max(0, Number(entry && entry.quantity !== void 0 ? entry.quantity : 1));
+    return {
+      item_id: itemId,
+      instance_id: entry && entry.instance_id ? String(entry.instance_id) : null,
+      quantity: qty,
+      level: entry && entry.level !== void 0 && entry.level !== null ? Number(entry.level) : null,
+      durability: entry && entry.durability !== void 0 && entry.durability !== null ? Number(entry.durability) : null,
+      is_equipped: Boolean(entry && entry.is_equipped === true),
+      skill_id: entry && entry.skill_id ? String(entry.skill_id) : null,
+      acquired_at: entry && entry.acquired_at ? String(entry.acquired_at) : null,
+      display_name: def ? def.display_name : itemId,
+      category: def ? def.category : String(entry && entry.category || ""),
+      rarity: def ? def.rarity : String(entry && entry.rarity || "common"),
+      icon_id: def ? def.icon_id : "",
+      stackable: def ? def.stackable : true,
+      max_stack: def ? def.max_stack : 999,
+      tags: def ? def.tags : [],
+      active: def ? def.active : true
+    };
+  });
+  const totalSlots = enriched.length;
+  const totalQuantity = enriched.reduce((acc, item) => acc + Number(item.quantity || 0), 0);
+  const filtered = enriched.filter((item) => {
+    if (categoryFilter && categoryFilter !== "all" && item.category !== categoryFilter) return false;
+    if (rarityFilter && rarityFilter !== "all" && item.rarity !== rarityFilter) return false;
+    if (search) {
+      const hay = `${item.item_id} ${item.display_name} ${item.instance_id || ""}`.toLowerCase();
+      if (hay.indexOf(search) < 0) return false;
+    }
+    return true;
+  });
+  const filteredCount = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(filteredCount / limit));
+  const currentPage = Math.min(page, totalPages);
+  const offset = (currentPage - 1) * limit;
+  const pagedItems = filtered.slice(offset, offset + limit);
+  return {
+    user_id: userId,
+    server_id: character.server_id,
+    generation: character.generation,
+    storage_key: storageKey,
+    updated_at: invRow && invRow.update_time ? String(invRow.update_time) : null,
+    total_slots: totalSlots,
+    total_quantity: totalQuantity,
+    filtered_count: filteredCount,
+    pagination: {
+      page: currentPage,
+      limit,
+      total_count: filteredCount,
+      total_pages: totalPages
+    },
+    items: pagedItems
+  };
+}
+function portalNormalizeChanges(raw) {
+  const parsed = parseJsonb(raw);
+  if (!Array.isArray(parsed)) return [];
+  return parsed.map((c) => ({
+    type: String(c && c.type || "asset"),
+    id: String(c && c.id || ""),
+    delta: Number(c && c.delta || 0),
+    balance_after: c && c.balance_after !== void 0 && c.balance_after !== null ? Number(c.balance_after) : void 0
+  }));
+}
+function portalEpochIso(msVal, fallbackIso) {
+  const n = Number(msVal);
+  if (Number.isFinite(n) && n > 0) return new Date(n).toISOString();
+  return fallbackIso;
+}
+function portalCharacterLogsList(nk, req) {
+  const userId = portalUuid(req.user_id), serverId = portalServerId(req.server_id), requestedGen = portalOptionalGeneration(req.generation);
+  const sourceFilter = portalChoice(req.source, ["all", "item_request", "mail_claim", "economy_ledger", "match_session", "ad_reward", "gift_code", "admin_audit"], "all");
+  const limit = portalInt(req.limit, 30, 1, 50), offset = portalInt(req.offset, 0, 0, 500);
+  const character = portalResolveCharacter(nk, userId, serverId, requestedGen);
+  const scope = `${character.server_id}:g${character.generation}`, prefix = `${scope}:`;
+  const hasEconomyLedger = portalHasTable(nk, "log_economy.resource_operation") && portalHasTable(nk, "log_economy.resource_ledger");
+  const hasMatchSession = portalHasTable(nk, "log_economy.match_session");
+  const hasAdminAudit = portalHasTable(nk, "admin_character_audit");
+  const sourcesAvailable = {
+    item_request: true,
+    mail_claim: true,
+    economy_ledger: hasEconomyLedger,
+    match_session: hasMatchSession,
+    ad_reward: true,
+    gift_code: true,
+    admin_audit: hasAdminAudit
+  };
+  const want = (src) => sourceFilter === "all" || sourceFilter === src;
+  const logs = [];
+  if (want("item_request")) {
+    const rows = nk.sqlQuery(
+      `SELECT key,value::text,to_char(create_time AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS created_iso
+    FROM storage
+    WHERE user_id=$1::uuid AND collection='player_item_requests' AND left(key,length($2))=$2
+    ORDER BY create_time DESC LIMIT 150`,
+      [userId, prefix]
+    );
+    for (const r of rows) {
+      const v = parseJsonb(r.value) || {};
+      const fp = typeof v.fingerprint === "string" ? parseJsonb(v.fingerprint) : v.fingerprint;
+      const actionName = Array.isArray(fp) && fp.length > 0 ? String(fp[0]) : "item_request";
+      const targetId = Array.isArray(fp) && fp.length > 1 ? String(fp[1] || "") : "";
+      const ref = String(r.key).slice(prefix.length);
+      logs.push({
+        id: `item_request:${r.key}`,
+        source: "item_request",
+        action: actionName,
+        status: "committed",
+        summary: targetId ? `${actionName} (${targetId})` : `Thao t\xE1c v\u1EADt ph\u1EA9m (${actionName})`,
+        reference: ref,
+        at: portalEpochIso(v.created_at, String(r.created_iso || "")),
+        asset_changes: portalNormalizeChanges(v.asset_changes),
+        metadata: { operation: actionName, target_id: targetId || null }
+      });
+    }
+  }
+  if (want("mail_claim")) {
+    const rows = nk.sqlQuery(
+      `SELECT key,value::text,to_char(update_time AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS updated_iso
+    FROM storage
+    WHERE user_id=$1::uuid AND collection='player_mail_deliveries' AND left(key,length($2))=$2
+    ORDER BY update_time DESC LIMIT 150`,
+      [userId, prefix]
+    );
+    for (const r of rows) {
+      const v = parseJsonb(r.value) || {};
+      const ref = String(r.key).slice(prefix.length);
+      const srcType = String(v.source_type || "mail");
+      const isClaimed = Boolean(v.claimed_at_ms);
+      const status = isClaimed ? "claimed" : v.already_claimed ? "already_claimed" : "delivered";
+      logs.push({
+        id: `mail_claim:${r.key}`,
+        source: "mail_claim",
+        action: isClaimed ? "mail_claim" : "mail_deliver",
+        status,
+        summary: `Th\u01B0 (${srcType}) \u2014 ${isClaimed ? "\u0110\xE3 nh\u1EADn qu\xE0" : v.already_claimed ? "\u0110\xE3 nh\u1EADn tr\u01B0\u1EDBc \u0111\xF3" : "\u0110\xE3 ph\xE1t v\xE0o h\u1ED9p th\u01B0"}`,
+        reference: String(v.source_id || ref),
+        at: portalEpochIso(v.claimed_at_ms || v.created_at_ms, String(r.updated_iso || "")),
+        asset_changes: portalNormalizeChanges(v.asset_changes),
+        metadata: { source_type: srcType, mail_id: ref }
+      });
+    }
+  }
+  if (want("economy_ledger") && hasEconomyLedger) {
+    const hasCommandHash = portalHasColumn(nk, "log_economy", "resource_operation", "command_hash");
+    const hasProfileReceipt = portalHasTable(nk, "log_economy.profile_command_receipt");
+    const commandHashSelect = hasCommandHash ? "o.command_hash," : "";
+    const receiptSelect = hasProfileReceipt ? ",EXISTS(SELECT 1 FROM log_economy.profile_command_receipt r WHERE r.operation_id=o.operation_id) AS has_hot_receipt" : "";
+    const rows = nk.sqlQuery(
+      `SELECT o.operation_id,o.source,o.ref_id,${commandHashSelect}
+      to_char(o.created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS created_iso,
+      COALESCE((
+        SELECT json_agg(json_build_object(
+          'type',l.asset_type,'id',l.asset_id,'delta',l.delta,'balance_after',l.balance_after
+        ) ORDER BY l.entry_no)
+        FROM log_economy.resource_ledger l
+        WHERE l.operation_id=o.operation_id AND l.op_date=o.op_date
+      ),'[]'::json)::text AS entries_raw${receiptSelect}
+    FROM log_economy.resource_operation o
+    WHERE o.user_id=$1::uuid AND o.scope=$2
+    ORDER BY o.created_at DESC LIMIT 150`,
+      [userId, scope]
+    );
+    for (const r of rows) {
+      const changes = portalNormalizeChanges(r.entries_raw);
+      const src = String(r.source || "economy");
+      const meta = { ref_id: String(r.ref_id || "") };
+      if (r.command_hash) meta.command_hash = String(r.command_hash);
+      if (hasProfileReceipt) meta.has_hot_receipt = Boolean(r.has_hot_receipt === true || r.has_hot_receipt === "t");
+      logs.push({
+        id: `economy_ledger:${r.operation_id}`,
+        source: "economy_ledger",
+        action: src,
+        status: "committed",
+        summary: `S\u1ED5 c\xE1i ${src} (${changes.length} bi\u1EBFn \u0111\u1ED9ng)`,
+        reference: String(r.operation_id),
+        at: String(r.created_iso || ""),
+        asset_changes: changes,
+        metadata: meta
+      });
+    }
+  }
+  if (want("match_session") && hasMatchSession) {
+    const rows = nk.sqlQuery(
+      `SELECT match_id::text,request_id,mode,rule_version,status,verdict,
+      to_char(COALESCE(settled_at,started_at) AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS event_iso,
+      to_char(started_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS started_iso
+    FROM log_economy.match_session
+    WHERE user_id=$1::uuid AND scope=$2
+    ORDER BY started_at DESC LIMIT 150`,
+      [userId, scope]
+    );
+    for (const r of rows) {
+      const mode = String(r.mode || "campaign");
+      const st = String(r.status || "started");
+      const verdict = r.verdict ? String(r.verdict) : "";
+      logs.push({
+        id: `match_session:${r.match_id}`,
+        source: "match_session",
+        action: mode,
+        status: verdict ? `${st}:${verdict}` : st,
+        summary: `Phi\xEAn ${mode} (${st}${verdict ? " \xB7 " + verdict : ""})`,
+        reference: String(r.match_id),
+        at: String(r.event_iso || r.started_iso || ""),
+        asset_changes: [],
+        metadata: { request_id: String(r.request_id || ""), rule_version: String(r.rule_version || "") }
+      });
+    }
+  }
+  if (want("ad_reward")) {
+    const rows = nk.sqlQuery(
+      `SELECT ad_session_id,placement_id,reward_type,reward_amount,status,delivery_source,
+      to_char(COALESCE(consumed_at,granted_at,created_at) AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS event_iso
+    FROM monetization_ad_rewards
+    WHERE user_id=$1 AND target_server_id=$2 AND target_generation=$3
+    ORDER BY created_at DESC LIMIT 150`,
+      [userId, character.server_id, character.generation]
+    );
+    for (const r of rows) {
+      const amt = Number(r.reward_amount || 0);
+      const rType = String(r.reward_type || "");
+      const status = String(r.status || "prepared");
+      logs.push({
+        id: `ad_reward:${r.ad_session_id}`,
+        source: "ad_reward",
+        action: String(r.placement_id || "ad_reward"),
+        status,
+        summary: `Qu\u1EA3ng c\xE1o ${String(r.placement_id || "")} (+${amt} ${rType})`,
+        reference: String(r.ad_session_id),
+        at: String(r.event_iso || ""),
+        asset_changes: (status === "granted" || status === "consumed") && amt > 0 ? [{ type: "ad_reward", id: rType, delta: amt }] : [],
+        metadata: { delivery_source: String(r.delivery_source || "ad"), placement_id: String(r.placement_id || "") }
+      });
+    }
+  }
+  if (want("gift_code")) {
+    const rows = nk.sqlQuery(
+      `SELECT key AS code,value::text,
+      to_char(create_time AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS created_iso
+    FROM storage
+    WHERE user_id=$1::uuid AND collection='gift_code_redemptions'
+      AND value->>'server_id'=$2 AND COALESCE((value->>'generation')::INT,0)=$3
+    ORDER BY create_time DESC LIMIT 150`,
+      [userId, character.server_id, character.generation]
+    );
+    for (const r of rows) {
+      const v = parseJsonb(r.value) || {};
+      const code = String(r.code || "");
+      logs.push({
+        id: `gift_code:${code}`,
+        source: "gift_code",
+        action: "redeem_gift_code",
+        status: "redeemed",
+        summary: `\u0110\u1ED5i Gift Code ${code}`,
+        reference: code,
+        at: portalEpochIso(v.redeemed_at_ms, String(r.created_iso || "")),
+        asset_changes: [],
+        metadata: { mail_count: Array.isArray(v.mail_ids) ? v.mail_ids.length : 0, request_id: String(v.request_id || "") }
+      });
+    }
+  }
+  if (want("admin_audit") && hasAdminAudit) {
+    const rows = nk.sqlQuery(
+      `SELECT id::text,actor_id::text,action,before_data::text,after_data::text,reason,
+      to_char(created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS created_iso
+    FROM admin_character_audit
+    WHERE user_id=$1::uuid AND server_id=$2 AND generation=$3
+    ORDER BY created_at DESC LIMIT 150`,
+      [userId, character.server_id, character.generation]
+    );
+    for (const r of rows) {
+      logs.push({
+        id: `admin_audit:${r.id}`,
+        source: "admin_audit",
+        action: String(r.action || "admin_update"),
+        status: "audited",
+        summary: `Qu\u1EA3n tr\u1ECB vi\xEAn ch\u1EC9nh s\u1EEDa: ${String(r.reason || "")}`,
+        reference: `audit:${r.id}`,
+        at: String(r.created_iso || ""),
+        asset_changes: [],
+        metadata: {
+          actor_id: String(r.actor_id || ""),
+          before: parseJsonb(r.before_data) || {},
+          after: parseJsonb(r.after_data) || {}
+        }
+      });
+    }
+  }
+  logs.sort((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0) || String(b.id).localeCompare(String(a.id)));
+  const totalCount = logs.length;
+  const paged = logs.slice(offset, offset + limit);
+  const nextOffset = offset + paged.length < totalCount ? offset + paged.length : null;
+  return {
+    user_id: userId,
+    server_id: character.server_id,
+    generation: character.generation,
+    scope,
+    sources_available: sourcesAvailable,
+    total_count: totalCount,
+    next_offset: nextOffset,
+    logs: paged
+  };
+}
+function portalValidUuid(value) {
+  const v = portalText(value);
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)) throw Error("Invalid UUID");
+  return v;
+}
+function portalOptionalDate(value) {
+  if (value === void 0 || value === null || String(value).trim() === "") return null;
+  const v = String(value).trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) throw Error("Invalid date format");
+  return v;
+}
+function rpcPortalUserLogsQuery(ctx, logger, nk, payload) {
+  var _a, _b, _c, _d;
+  if (!ctx.userId || !isConfigAdmin(ctx)) return portalError(403, "Forbidden");
+  let req;
+  try {
+    if (payload.length > 8192) throw Error();
+    req = JSON.parse(payload || "{}");
+  } catch (_) {
+    return portalError(400, "Invalid JSON request");
+  }
+  try {
+    const userId = portalValidUuid(req.user_id);
+    const dataset = String(req.dataset || "ledger");
+    if (["ledger", "matches", "operations", "audit"].indexOf(dataset) < 0) return portalError(400, "Invalid dataset");
+    const fromDate = portalOptionalDate(req.from_date);
+    const toDate = portalOptionalDate(req.to_date);
+    const limit = Math.min(100, Math.max(1, Math.floor(Number(req.limit || 50))));
+    const offset = Math.max(0, Math.floor(Number(req.offset || 0)));
+    let rows = [];
+    let total = 0;
+    if (dataset === "ledger") {
+      const params = [userId];
+      let cond = "user_id=$1::uuid";
+      if (fromDate) {
+        params.push(fromDate);
+        cond += ` AND op_date >= $${params.length}::date`;
+      }
+      if (toDate) {
+        params.push(toDate);
+        cond += ` AND op_date <= $${params.length}::date`;
+      }
+      total = Number(((_a = nk.sqlQuery(`SELECT count(*)::int AS c FROM log_economy.resource_ledger WHERE ${cond}`, params)[0]) == null ? void 0 : _a.c) || 0);
+      params.push(limit, offset);
+      rows = nk.sqlQuery(`SELECT operation_id,entry_no,op_date::text,scope,asset_type,asset_id,delta::text,balance_after::text,COALESCE(rule_version,'') AS rule_version,(exported_at IS NOT NULL) AS exported,to_char(created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS created_iso FROM log_economy.resource_ledger WHERE ${cond} ORDER BY op_date DESC,ledger_id DESC LIMIT $${params.length - 1} OFFSET $${params.length}`, params);
+    } else if (dataset === "matches") {
+      const params = [userId];
+      let cond = "m.user_id=$1::uuid";
+      if (fromDate) {
+        params.push(fromDate);
+        cond += ` AND (m.started_at AT TIME ZONE 'UTC')::date >= $${params.length}::date`;
+      }
+      if (toDate) {
+        params.push(toDate);
+        cond += ` AND (m.started_at AT TIME ZONE 'UTC')::date <= $${params.length}::date`;
+      }
+      total = Number(((_b = nk.sqlQuery(`SELECT count(*)::int AS c FROM log_economy.match_session m WHERE ${cond}`, params)[0]) == null ? void 0 : _b.c) || 0);
+      params.push(limit, offset);
+      rows = nk.sqlQuery(`SELECT m.match_id::text,m.scope,m.mode,m.rule_version,m.status,COALESCE(m.verdict,'') AS verdict,COALESCE(w.observed_verdict,'') AS observed_verdict,COALESCE(w.enforcement_decision,'') AS enforcement_decision,(m.pack_sha256 IS NOT NULL) AS has_pack,to_char(m.started_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS created_iso FROM log_economy.match_session m LEFT JOIN log_economy.campaign_wave_observation w ON w.match_id=m.match_id WHERE ${cond} ORDER BY m.started_at DESC,m.match_id DESC LIMIT $${params.length - 1} OFFSET $${params.length}`, params);
+    } else if (dataset === "operations") {
+      const params = [userId];
+      let cond = "user_id=$1::uuid";
+      if (fromDate) {
+        params.push(fromDate);
+        cond += ` AND op_date >= $${params.length}::date`;
+      }
+      if (toDate) {
+        params.push(toDate);
+        cond += ` AND op_date <= $${params.length}::date`;
+      }
+      total = Number(((_c = nk.sqlQuery(`SELECT count(*)::int AS c FROM log_economy.resource_operation WHERE ${cond}`, params)[0]) == null ? void 0 : _c.c) || 0);
+      params.push(limit, offset);
+      rows = nk.sqlQuery(`SELECT operation_id,scope,source,COALESCE(ref_id,'') AS ref_id,op_date::text,ledger_entry_count,to_char(created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS created_iso FROM log_economy.resource_operation WHERE ${cond} ORDER BY op_date DESC,created_at DESC LIMIT $${params.length - 1} OFFSET $${params.length}`, params);
+    } else {
+      const params = [userId];
+      let cond = "target_id=$1";
+      if (fromDate) {
+        params.push(fromDate);
+        cond += ` AND (created_at AT TIME ZONE 'UTC')::date >= $${params.length}::date`;
+      }
+      if (toDate) {
+        params.push(toDate);
+        cond += ` AND (created_at AT TIME ZONE 'UTC')::date <= $${params.length}::date`;
+      }
+      total = Number(((_d = nk.sqlQuery(`SELECT count(*)::int AS c FROM log_economy.admin_audit_event WHERE ${cond}`, params)[0]) == null ? void 0 : _d.c) || 0);
+      params.push(limit, offset);
+      rows = nk.sqlQuery(`SELECT audit_id,actor_id,scope,action,reason,payload_sha256,to_char(created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS created_iso FROM log_economy.admin_audit_event WHERE ${cond} ORDER BY created_at DESC,audit_id DESC LIMIT $${params.length - 1} OFFSET $${params.length}`, params);
+    }
+    const coldParams = [];
+    let coldCond = "1=1";
+    if (fromDate) {
+      coldParams.push(fromDate);
+      coldCond += ` AND op_date >= $${coldParams.length}::date`;
+    }
+    if (toDate) {
+      coldParams.push(toDate);
+      coldCond += ` AND op_date <= $${coldParams.length}::date`;
+    }
+    const coldRows = nk.sqlQuery(`SELECT DISTINCT op_date::text FROM log_economy.cold_archive_export WHERE ${coldCond} ORDER BY 1 DESC LIMIT 60`, coldParams);
+    return JSON.stringify({ success: true, data: { user_id: userId, dataset, from_date: fromDate, to_date: toDate, total, rows, cold_archive_dates: coldRows.map((r) => String(r.op_date)) } });
+  } catch (error) {
+    const message = String(error && error.message || error);
+    if (message.indexOf("Invalid") === 0) return portalError(400, message);
+    logger.error("admin_user_logs_query failed: %s", message);
+    return portalError(503, "Log query unavailable");
+  }
+}
+function rpcPortalRegulatoryExportCreate(ctx, logger, nk, payload) {
+  var _a;
+  if (!ctx.userId || !isConfigAdmin(ctx)) return portalError(403, "Forbidden");
+  let req;
+  try {
+    if (payload.length > 8192) throw Error();
+    req = JSON.parse(payload || "{}");
+  } catch (_) {
+    return portalError(400, "Invalid JSON request");
+  }
+  try {
+    const targetUserId = portalValidUuid(req.user_id);
+    const fromDate = portalOptionalDate(req.from_date);
+    const toDate = portalOptionalDate(req.to_date);
+    if (!fromDate || !toDate) return portalError(400, "from_date and to_date are required");
+    const scope = String(req.scope || "all").trim() || "all";
+    const datasets = Array.isArray(req.datasets) ? req.datasets.map((d) => String(d)) : [];
+    const legalBasis = String(req.legal_basis || "");
+    const refDocNo = String(req.reference_doc_no || "").trim();
+    const reason = String(req.reason || "").trim();
+    const res = nk.sqlQuery(
+      "SELECT log_economy.create_regulatory_export_job($1::uuid,$2::uuid,$3,$4::date,$5::date,$6::text[],$7,$8,$9) AS job",
+      [ctx.userId, targetUserId, scope, fromDate, toDate, datasets, legalBasis, refDocNo, reason]
+    );
+    return JSON.stringify({ success: true, data: parseJsonb((_a = res[0]) == null ? void 0 : _a.job) });
+  } catch (error) {
+    const message = String(error && error.message || error);
+    if (message.indexOf("USER_NOT_FOUND") >= 0) return portalError(404, "User not found");
+    if (message.indexOf("INVALID_") >= 0 || message.indexOf("Invalid") === 0) return portalError(400, message);
+    logger.error("admin_regulatory_export_create failed: %s", message);
+    return portalError(503, "Regulatory export unavailable");
+  }
+}
+function rpcPortalRegulatoryExportList(ctx, logger, nk, payload) {
+  var _a;
+  if (!ctx.userId || !isConfigAdmin(ctx)) return portalError(403, "Forbidden");
+  let req = {};
+  try {
+    if (payload) req = JSON.parse(payload);
+  } catch (_) {
+    return portalError(400, "Invalid JSON request");
+  }
+  try {
+    const targetUserId = req.user_id ? portalValidUuid(req.user_id) : null;
+    const limit = Math.min(100, Math.max(1, Math.floor(Number(req.limit || 30))));
+    const res = nk.sqlQuery("SELECT log_economy.list_regulatory_export_jobs($1::uuid,$2) AS jobs", [targetUserId, limit]);
+    return JSON.stringify({ success: true, data: { jobs: parseJsonb((_a = res[0]) == null ? void 0 : _a.jobs) || [] } });
+  } catch (error) {
+    const message = String(error && error.message || error);
+    if (message.indexOf("Invalid") === 0) return portalError(400, message);
+    logger.error("admin_regulatory_export_list failed: %s", message);
+    return portalError(503, "Regulatory export list unavailable");
+  }
+}
+function rpcPortalRegulatoryExportDownload(ctx, logger, nk, payload) {
+  var _a;
+  if (!ctx.userId || !isConfigAdmin(ctx)) return portalError(403, "Forbidden");
+  let req;
+  try {
+    req = JSON.parse(payload || "{}");
+  } catch (_) {
+    return portalError(400, "Invalid JSON request");
+  }
+  try {
+    const jobId = portalValidUuid(req.job_id);
+    const reason = String(req.reason || "T\u1EA3i g\xF3i h\u1ED3 s\u01A1 ph\xE1p l\xFD").trim();
+    const res = nk.sqlQuery("SELECT log_economy.download_regulatory_export_job($1::uuid,$2::uuid,$3) AS artifact", [ctx.userId, jobId, reason]);
+    return JSON.stringify({ success: true, data: parseJsonb((_a = res[0]) == null ? void 0 : _a.artifact) });
+  } catch (error) {
+    const message = String(error && error.message || error);
+    if (message.indexOf("REGULATORY_EXPORT_NOT_FOUND") >= 0) return portalError(404, "Export job not found");
+    if (message.indexOf("REGULATORY_EXPORT_") >= 0) return portalError(409, message);
+    if (message.indexOf("Invalid") === 0) return portalError(400, message);
+    logger.error("admin_regulatory_export_download failed: %s", message);
+    return portalError(503, "Regulatory export download unavailable");
+  }
+}
+function rpcPortalLogHealthSummary(ctx, logger, nk, _payload) {
+  var _a;
+  if (!ctx.userId || !isConfigAdmin(ctx)) return portalError(403, "Forbidden");
+  try {
+    const res = nk.sqlQuery("SELECT log_economy.admin_log_health_summary() AS summary", []);
+    return JSON.stringify({ success: true, data: parseJsonb((_a = res[0]) == null ? void 0 : _a.summary) });
+  } catch (error) {
+    logger.error("admin_log_health_summary failed: %s", String(error));
+    return portalError(503, "Log health summary unavailable");
+  }
 }
 
 function parseJsonbSafe(val, fallback = {}) {
@@ -15579,10 +25028,12 @@ function campaignValidate(doc, framework) {
   if (total > 1e4) fail("waves", "Maximum 10000 individuals");
   return errors;
 }
-function campaignResolve(doc, framework, difficulty, seed, version) {
+function campaignResolve(doc, framework, difficulty, seed, version, skipValidate = false) {
   if (!["normal", "epic", "legend"].includes(difficulty) || !Number.isInteger(seed) || seed < 0 || seed > 4294967295) throw Error("Invalid difficulty/seed");
-  const errors = campaignValidate(doc, framework);
-  if (errors.length) throw Error(errors.slice(0, 20).join("\n"));
+  if (!skipValidate) {
+    const errors = campaignValidate(doc, framework);
+    if (errors.length) throw Error(errors.slice(0, 20).join("\n"));
+  }
   const stage = ecCopy(doc), random = campaignRandom(seed);
   let total_count = 0, total_exp = 0;
   stage.waves.forEach((wave, wi) => {
@@ -15693,7 +25144,6 @@ function campaignRpc(ctx, logger, nk, payload, action) {
   } catch (error) {
     const message = String(error);
     if (message.includes("EC_CONFLICT")) return ecError(409, "Configuration changed; reload before saving");
-    logger.error("Campaign operation failed: %s", message);
     return ecError(422, "Stage operation failed; check configuration");
   }
 }
@@ -15709,6 +25159,11 @@ function rpc_admin_campaign_stage_save(c, l, n, p) {
 function rpc_admin_campaign_stage_resolve(c, l, n, p) {
   return campaignRpc(c, l, n, p, "resolve");
 }
+function campaignPlanSeed(runId) {
+  let seed = 269;
+  for (let i = 0; i < runId.length; i++) seed = Math.imul(seed, 31) + runId.charCodeAt(i) >>> 0;
+  return seed;
+}
 function campaignRunPlan(nk, stageId, difficulty, runId) {
   const row = nk.sqlQuery("SELECT id,arc_id,display_name,stage_rules FROM game_stages WHERE id=$1", [stageId])[0];
   if (!row || Number((parseJsonb(row.stage_rules) || {}).stage_designer_version) !== 1) return null;
@@ -15716,9 +25171,12 @@ function campaignRunPlan(nk, stageId, difficulty, runId) {
   const waves = nk.sqlQuery("SELECT * FROM game_stage_waves WHERE stage_id=$1 ORDER BY wave_index", [stageId]).map((w) => ({ id: w.wave_id, display_name: w.display_name || "", entries: parseJsonb(w.entries) }));
   const rates = (parseJsonb(row.stage_rules) || {}).wave_element_rates || {};
   for (const wave of waves) if (rates[wave.id]) wave.element_rates = rates[wave.id];
-  let seed = 269;
-  for (let i = 0; i < runId.length; i++) seed = Math.imul(seed, 31) + runId.charCodeAt(i) >>> 0;
-  return campaignResolve({ id: row.id, arc_id: row.arc_id, display_name: row.display_name, stage_rules: parseJsonb(row.stage_rules), waves }, framework, difficulty, seed, String(framework.catalog_version || "0"));
+  const seed = campaignPlanSeed(runId);
+  const cat = nk.__c277Catalog;
+  const skip = !!(cat && cat.validatedStageDocs && cat.validatedStageDocs[stageId]);
+  const resolved = campaignResolve({ id: row.id, arc_id: row.arc_id, display_name: row.display_name, stage_rules: parseJsonb(row.stage_rules), waves }, framework, difficulty, seed, String(framework.catalog_version || "0"), skip);
+  if (cat && cat.validatedStageDocs && !skip) cat.validatedStageDocs[stageId] = true;
+  return resolved;
 }
 const getStagePlan = (ctx, _l, nk, payload) => {
   if (!ctx.userId) return ecError(403, "Session required");
@@ -16687,6 +26145,11 @@ function pdApply(ctx, logger, nk, job, v) {
   const bound = nk.sqlQuery(`UPDATE payment_delivery_jobs SET purchase_order_id=$3,payment_state='PURCHASED',updated_at=NOW()
       WHERE token_hash=$1 AND lease_id=$2 AND lease_until>NOW() RETURNING token_hash`, [job.token_hash, job.lease_id, order.id]);
   if (!bound.length) throw Error("STALE_DELIVERY_LEASE");
+  const isTestPurchase = Boolean(v.test_purchase);
+  nk.sqlExec(
+    `UPDATE monetization_purchase_orders SET is_test_purchase=$2, accounting_class=$3, updated_at=NOW() WHERE id=$1`,
+    [order.id, isTestPurchase, isTestPurchase ? "sandbox_test" : "commercial"]
+  );
   const proof = pdProof(nk, order, job.token_hash);
   if (proof.inconsistent) throw Error("INCONSISTENT_DELIVERY");
   if (!proof.complete || order.status !== "fulfilled") {
@@ -16831,6 +26294,8 @@ function compliancePolicyValue(p) {
     for (const spec of [["lease_seconds", 10, 60], ["otp_ttl_seconds", 30, 900], ["otp_max_attempts", 1, 10], ["otp_resend_seconds", 10, 86400], ["otp_rate_window_seconds", 60, 86400], ["otp_rate_account_max", 1, 1e3], ["otp_rate_phone_max", 1, 1e3], ["otp_rate_ip_max", 1, 1e4], ["guardian_phone_max_accounts", 1, 100]])
       if (!Number.isSafeInteger(p[spec[0]]) || p[spec[0]] < spec[1] || p[spec[0]] > spec[2]) throw Error("COMPLIANCE_POLICY_INVALID");
   }
+  if (p && p.min_age !== void 0 && (!Number.isSafeInteger(p.min_age) || p.min_age < 0 || p.min_age > 100)) throw Error("COMPLIANCE_POLICY_INVALID");
+  if (p && p.tos_version !== void 0 && (typeof p.tos_version !== "string" || !p.tos_version.trim() || p.tos_version.length > 32)) throw Error("COMPLIANCE_POLICY_INVALID");
   if (p && p.allow_birth_date_change !== void 0 && typeof p.allow_birth_date_change !== "boolean") throw Error("COMPLIANCE_POLICY_INVALID");
   if (p && p.warning_seconds !== void 0 && (!Array.isArray(p.warning_seconds) || p.warning_seconds.length > 10 || p.warning_seconds.some((v) => !Number.isSafeInteger(v) || v < 1 || v > 86400))) throw Error("COMPLIANCE_POLICY_INVALID");
   if (!p || !Number.isInteger(p.revision) || p.revision < 1 || ["mock", "zalo_oa", "speedsms"].indexOf(p.provider) < 0 || typeof p.game_id !== "string" || p.game_id.length > 100) throw Error("COMPLIANCE_POLICY_INVALID");
@@ -16846,11 +26311,24 @@ function complianceAge(dob, now) {
   const age = Number(today.slice(0, 4)) - Number(dob.slice(0, 4)) - (today.slice(5) < dob.slice(5) ? 1 : 0);
   return dob > today || age > 120 ? -1 : age;
 }
+function complianceVnTimestamp(epochSec) {
+  return new Date((epochSec + 25200) * 1e3).toISOString().slice(0, 19) + "+07:00";
+}
+function complianceNormalizePhone(raw) {
+  if (typeof raw !== "string") return "";
+  return raw.replace(/[\s.-]/g, "").replace(/^\+84/, "0");
+}
+function speedSmsAsciiName(name) {
+  const clean = String(name || "").replace(/[đĐ]/g, (m) => m === "\u0111" ? "d" : "D").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 30);
+  return clean || "Nguoi choi";
+}
 function complianceFailure(reason, message) {
   return { success: false, allowed: false, reason, message };
 }
 function speedSmsReady(env) {
   const type = String(env.SPEEDSMS_SMS_TYPE || "4"), sender = String(env.SPEEDSMS_SENDER || "");
+  const guardianTpl = env.SPEEDSMS_GUARDIAN_CONTENT;
+  if (guardianTpl !== void 0 && String(guardianTpl).indexOf("{pin_code}") < 0) return false;
   return !!env.SPEEDSMS_ACCESS_TOKEN && !/[\r\n:]/.test(env.SPEEDSMS_ACCESS_TOKEN) && /^[a-fA-F0-9]{64,}$/.test(String(env.SPEEDSMS_OTP_HMAC_KEY || "")) && ["2", "3", "4", "5", "6"].indexOf(type) >= 0 && (!["3", "5"].includes(type) || !!sender.trim()) && String(env.SPEEDSMS_CONTENT || "Ma xac thuc cua dao huu la {pin_code}. Khong chia se ma nay.").indexOf("{pin_code}") >= 0;
 }
 function speedSmsPin(nk) {
@@ -16915,14 +26393,16 @@ function otpRateReserve(ctx, nk, p, phone, now) {
 function compliancePublicProfile(value) {
   if (!value) return {};
   const phone = String(value.phone_number || "");
-  return { full_name: String(value.full_name || ""), birth_date: String(value.birth_date || ""), phone_number: phone, phone_mask: phone.length > 4 ? "*".repeat(phone.length - 4) + phone.slice(-4) : "", guardian_name: String(value.guardian_name || ""), phone_owner: String(value.phone_owner || "self"), revision: Number(value.revision || 0), verification_method: String(value.verification_method || ""), is_phone_verified: value.is_phone_verified === true, verified_at: Number(value.verified_at || 0) };
+  return { full_name: String(value.full_name || ""), birth_date: String(value.birth_date || ""), phone_number: phone, phone_mask: phone.length > 4 ? "*".repeat(phone.length - 4) + phone.slice(-4) : "", guardian_name: String(value.guardian_name || ""), guardian_birth_date: String(value.guardian_birth_date || ""), phone_owner: String(value.phone_owner || "self"), revision: Number(value.revision || 0), verification_method: String(value.verification_method || ""), is_phone_verified: value.is_phone_verified === true, verified_at: Number(value.verified_at || 0) };
 }
 function complianceStatus(ctx, nk, p, playing) {
   const now = Date.now() / 1e3;
+  const minAge = Number.isSafeInteger(p.min_age) ? p.min_age : 12;
   const profile = nk.storageRead([{ collection: "compliance_activation", key: "profile", userId: ctx.userId }])[0];
   const v = profile ? profile.value : {};
   if (v.verification_method === "mock" && (p.provider !== "mock" || String((ctx.env || {}).COMPLIANCE_ALLOW_MOCK) !== "true")) return Object.assign(complianceFailure("PHONE_VERIFICATION_REQUIRED", "H\u1ED3 s\u01A1 th\u1EED nghi\u1EC7m ch\u01B0a x\xE1c th\u1EF1c s\u1ED1 \u0111i\u1EC7n tho\u1EA1i th\u1EADt. \u0110\u1EA1o h\u1EEFu h\xE3y x\xE1c th\u1EF1c l\u1EA1i."), { policy: p, is_phone_verified: false });
   const age = complianceAge(String(v.birth_date || ""), now);
+  if (age >= 0 && age < minAge) return Object.assign(complianceFailure("AGE_RESTRICTED", "Tr\xF2 ch\u01A1i ch\u1EC9 d\xE0nh cho ng\u01B0\u1EDDi ch\u01A1i t\u1EEB \u0111\u1EE7 12 tu\u1ED5i tr\u1EDF l\xEAn. H\u1EC7 th\u1ED1ng t\u1EF1 \u0111\u1ED9ng t\u1EEB ch\u1ED1i \u0111\u0103ng k\xFD \u0111\u1ED1i v\u1EDBi ng\u01B0\u1EDDi ch\u01A1i d\u01B0\u1EDBi 12 tu\u1ED5i."), { policy: p, is_phone_verified: Boolean(v.is_phone_verified) });
   if (!v.is_phone_verified || age < 0 || age < p.guardian_below_age && (!v.guardian_name || v.phone_owner !== "guardian")) return Object.assign(complianceFailure("PHONE_VERIFICATION_REQUIRED", String(p.notice || "\u0110\u1EA1o h\u1EEFu h\xE3y x\xE1c th\u1EF1c h\u1ED3 s\u01A1 v\xE0 s\u1ED1 \u0111i\u1EC7n tho\u1EA1i tr\u01B0\u1EDBc khi tham gia chi\u1EBFn \u0111\u1EA5u.")), { policy: p, is_phone_verified: false });
   const day = new Date((now + 25200) * 1e3).toISOString().slice(0, 10);
   const midnight = Math.floor((now + 25200) / 86400) * 86400 - 25200;
@@ -17033,19 +26513,33 @@ function complianceAccess(ctx, _logger, nk, payload) {
     if (stored && Number(stored.value.resend_at) > now) return JSON.stringify(Object.assign(complianceFailure("OTP_COOLDOWN", "\u0110\u1EA1o h\u1EEFu h\xE3y ch\u1EDD tr\u01B0\u1EDBc khi y\xEAu c\u1EA7u m\xE3 m\u1EDBi."), otpTiming(now, stored.value), { retry_at: Number(stored.value.resend_at) }));
     const current = nk.storageRead([{ collection: "compliance_activation", key: "profile", userId: ctx.userId }])[0];
     if (current && String(current.value.birth_date) !== String(req.birth_date) && p.allow_birth_date_change !== true) return JSON.stringify(complianceFailure("DOB_REVIEW_REQUIRED", "\u0110\u1EA1o h\u1EEFu h\xE3y li\xEAn h\u1EC7 h\u1ED7 tr\u1EE3 \u0111\u1EC3 \u0111i\u1EC1u ch\u1EC9nh ng\xE0y sinh \u0111\xE3 x\xE1c th\u1EF1c."));
-    const age = complianceAge(String(req.birth_date || ""), now), guardian = age >= 0 && age < p.guardian_below_age;
-    const phone = String(guardian ? req.guardian_phone : req.phone_number).replace(/[\s.-]/g, "").replace(/^\+84/, "0");
+    const minAge = Number.isSafeInteger(p.min_age) ? p.min_age : 12;
+    const age = complianceAge(String(req.birth_date || ""), now), guardian = age >= minAge && age < p.guardian_below_age;
+    if (age >= 0 && age < minAge) return JSON.stringify(complianceFailure("AGE_RESTRICTED", "Tr\xF2 ch\u01A1i ch\u1EC9 d\xE0nh cho ng\u01B0\u1EDDi ch\u01A1i t\u1EEB \u0111\u1EE7 12 tu\u1ED5i tr\u1EDF l\xEAn. H\u1EC7 th\u1ED1ng t\u1EF1 \u0111\u1ED9ng t\u1EEB ch\u1ED1i \u0111\u0103ng k\xFD \u0111\u1ED1i v\u1EDBi ng\u01B0\u1EDDi ch\u01A1i d\u01B0\u1EDBi 12 tu\u1ED5i."));
+    const phone = complianceNormalizePhone(String(guardian ? req.guardian_phone : req.phone_number));
     if (age < 0 || String(req.full_name || "").trim().length < 2 || String(req.full_name).length > 100 || !/^0[35789]\d{8}$/.test(phone) || guardian && (String(req.guardian_name || "").trim().length < 2 || String(req.guardian_name).length > 100 || req.guardian_consent !== true)) return JSON.stringify(complianceFailure("PROFILE_INVALID", "\u0110\u1EA1o h\u1EEFu h\xE3y nh\u1EADp \u0111\xFAng h\u1ECD t\xEAn, ng\xE0y sinh, s\u1ED1 di \u0111\u1ED9ng Vi\u1EC7t Nam v\xE0 th\xF4ng tin ng\u01B0\u1EDDi gi\xE1m h\u1ED9 n\u1EBFu c\u1EA7n."));
+    let guardianBirthDate = "";
+    if (guardian) {
+      guardianBirthDate = String(req.guardian_birth_date || "").trim();
+      const guardianAge = complianceAge(guardianBirthDate, now);
+      if (guardianAge < 0) return JSON.stringify(complianceFailure("PROFILE_INVALID", "\u0110\u1EA1o h\u1EEFu h\xE3y nh\u1EADp \u0111\xFAng ng\xE0y th\xE1ng n\u0103m sinh c\u1EE7a ng\u01B0\u1EDDi gi\xE1m h\u1ED9."));
+      if (guardianAge < 18 || guardianAge <= age) return JSON.stringify(complianceFailure("GUARDIAN_UNDERAGE", "Ng\u01B0\u1EDDi gi\xE1m h\u1ED9 ph\u1EA3i t\u1EEB \u0111\u1EE7 18 tu\u1ED5i tr\u1EDF l\xEAn v\xE0 l\u1EDBn tu\u1ED5i h\u01A1n ng\u01B0\u1EDDi ch\u01A1i theo quy \u0111\u1ECBnh ph\xE1p lu\u1EADt."));
+      const playerPhone = complianceNormalizePhone(req.phone_number);
+      const existingSelfPhone = current && current.value && current.value.phone_owner === "self" ? complianceNormalizePhone(current.value.phone_number) : "";
+      if (playerPhone && playerPhone === phone || existingSelfPhone && existingSelfPhone === phone) return JSON.stringify(complianceFailure("GUARDIAN_PHONE_SAME_AS_PLAYER", "S\u1ED1 \u0111i\u1EC7n tho\u1EA1i ng\u01B0\u1EDDi gi\xE1m h\u1ED9 kh\xF4ng \u0111\u01B0\u1EE3c tr\xF9ng v\u1EDBi s\u1ED1 \u0111i\u1EC7n tho\u1EA1i c\u1EE7a ng\u01B0\u1EDDi ch\u01A1i."));
+    }
+    const deviceId = typeof req.device_id === "string" ? req.device_id.trim().slice(0, 128) : "";
+    const tosVersion = typeof p.tos_version === "string" && p.tos_version.trim() ? p.tos_version.trim().slice(0, 32) : "v1.0";
     let privacy = null;
     try {
       privacy = privacyCapture(ctx, nk, req);
     } catch (_e) {
-      return JSON.stringify(complianceFailure("PRIVACY_CHANGED", "\u0110\u1EA1o h\u1EEFu h\xE3y xem l\u1EA1i l\u1EF1a ch\u1ECDn d\u1EEF li\u1EC7u v\xE0 x\xE1c nh\u1EADn th\xF4ng tin KYC. Ch\u1EC9 ng\u01B0\u1EDDi \u0111\u1EE7 tu\u1ED5i theo ch\xEDnh s\xE1ch m\u1EDBi \u0111\u01B0\u1EE3c b\u1EADt m\u1EE5c t\xF9y ch\u1ECDn."));
+      return JSON.stringify(complianceFailure("PRIVACY_CHANGED", "\u0110\u1EA1o h\u1EEFu h\xE3y xem l\u1EA1i l\u1EF1a ch\u1ECDn d\u1EEF li\u1EC7u v\xE0 x\xE1c nh\u1EADn th\xF4ng tin c\xE1 nh\xE2n. Ch\u1EC9 ng\u01B0\u1EDDi \u0111\u1EE7 tu\u1ED5i theo ch\xEDnh s\xE1ch m\u1EDBi \u0111\u01B0\u1EE3c b\u1EADt m\u1EE5c t\xF9y ch\u1ECDn."));
     }
     const limit = otpRateReserve(ctx, nk, p, phone, now);
     if (limit.retry_at) return JSON.stringify({ success: false, allowed: false, reason: "OTP_COOLDOWN", message: "\u0110\u1EA1o h\u1EEFu \u0111\xE3 y\xEAu c\u1EA7u m\xE3 g\u1EA7n \u0111\xE2y. H\xE3y ch\u1EDD tr\u01B0\u1EDBc khi th\u1EED l\u1EA1i.", server_time: now, retry_at: limit.retry_at, resend_at: limit.retry_at });
     if (!limit.ok) return JSON.stringify(complianceFailure("OTP_RATE_UNAVAILABLE", "Ch\u01B0a th\u1EC3 ki\u1EC3m tra gi\u1EDBi h\u1EA1n g\u1EEDi m\xE3. \u0110\u1EA1o h\u1EEFu h\xE3y th\u1EED l\u1EA1i sau."));
-    const value = { full_name: String(req.full_name).trim(), birth_date: String(req.birth_date), phone_number: phone, guardian_name: guardian ? String(req.guardian_name).trim() : "", phone_owner: guardian ? "guardian" : "self", guardian_consent: guardian && req.guardian_consent === true, guardian_consent_at: guardian ? now : null, challenge_id: nk.uuidv4(), base_profile_version: current ? current.version : "*", base_profile_revision: current ? Number(current.value.revision || 0) : 0, expires: now + p.otp_ttl_seconds, resend_at: now + p.otp_resend_seconds, attempts: 0, policy_revision: p.revision, provider: p.provider };
+    const value = { full_name: String(req.full_name).trim(), birth_date: String(req.birth_date), phone_number: phone, guardian_name: guardian ? String(req.guardian_name).trim() : "", guardian_birth_date: guardianBirthDate, phone_owner: guardian ? "guardian" : "self", guardian_consent: guardian && req.guardian_consent === true, guardian_consent_at: guardian ? now : null, device_id: deviceId, tos_version: tosVersion, challenge_id: nk.uuidv4(), base_profile_version: current ? current.version : "*", base_profile_revision: current ? Number(current.value.revision || 0) : 0, expires: now + p.otp_ttl_seconds, resend_at: now + p.otp_resend_seconds, attempts: 0, policy_revision: p.revision, provider: p.provider };
     if (privacy) value.privacy = privacy;
     try {
       nk.storageWrite([{ collection: "compliance_activation", key: "challenge", userId: ctx.userId, value, version: stored ? stored.version : "*", permissionRead: 0, permissionWrite: 0 }]);
@@ -17054,9 +26548,11 @@ function complianceAccess(ctx, _logger, nk, payload) {
     }
     if (p.provider === "speedsms") {
       try {
-        const pin = speedSmsPin(nk), template = String(env.SPEEDSMS_CONTENT || "Ma xac thuc cua dao huu la {pin_code}. Khong chia se ma nay.");
+        const pin = speedSmsPin(nk);
+        const ttlMinutes = String(Math.max(1, Math.round(p.otp_ttl_seconds / 60)));
+        const content = guardian ? String(env.SPEEDSMS_GUARDIAN_CONTENT || "Ma xac thuc dong y giam ho tai khoan tro choi Thong Thien Lo cho nguoi choi {player_name} la: {pin_code}. Hieu luc {ttl_minutes} phut.").split("{player_name}").join(speedSmsAsciiName(value.full_name)).split("{pin_code}").join(pin).split("{ttl_minutes}").join(ttlMinutes) : String(env.SPEEDSMS_CONTENT || "Ma xac thuc cua dao huu la {pin_code}. Khong chia se ma nay.").split("{pin_code}").join(pin);
         const smsType = Number(env.SPEEDSMS_SMS_TYPE || "4"), sender = String(env.SPEEDSMS_SENDER || "");
-        const smsBody = { to: [phone], sms_type: smsType, content: template.split("{pin_code}").join(pin) };
+        const smsBody = { to: [phone], sms_type: smsType, content };
         if (smsType !== 4 || sender.trim()) smsBody.sender = sender;
         const response = nk.httpRequest("https://api.speedsms.vn/index.php/sms/send", "POST", { "Content-Type": "application/json", "Authorization": "Basic " + nk.base64Encode(env.SPEEDSMS_ACCESS_TOKEN + ":x") }, JSON.stringify(smsBody), 1e4);
         const body = JSON.parse(response.body);
@@ -17094,14 +26590,16 @@ function complianceAccess(ctx, _logger, nk, payload) {
     } catch (_e) {
       return JSON.stringify(complianceFailure("PROFILE_CHANGED", "Kh\xF4ng th\u1EC3 ki\u1EC3m tra h\u1ED3 s\u01A1 hi\u1EC7n t\u1EA1i. \u0110\u1EA1o h\u1EEFu h\xE3y t\u1EA3i l\u1EA1i v\xE0 y\xEAu c\u1EA7u m\xE3 m\u1EDBi."));
     }
-    const profile = { full_name: value.full_name, birth_date: value.birth_date, phone_number: value.phone_number, guardian_name: value.guardian_name, phone_owner: value.phone_owner, guardian_consent: value.guardian_consent, guardian_consent_at: value.guardian_consent_at, policy_revision: p.revision, activation_challenge_id: value.challenge_id, revision: Number(value.base_profile_revision) + 1, is_phone_verified: true, verification_method: p.provider, verified_at: now };
+    const tosVersion = String(value.tos_version || p.tos_version || "v1.0");
+    const verifiedAtVn = complianceVnTimestamp(now);
+    const profile = { full_name: value.full_name, birth_date: value.birth_date, phone_number: value.phone_number, guardian_name: value.guardian_name, guardian_birth_date: String(value.guardian_birth_date || ""), phone_owner: value.phone_owner, guardian_consent: value.guardian_consent, guardian_consent_at: value.guardian_consent_at, tos_version: tosVersion, policy_revision: p.revision, activation_challenge_id: value.challenge_id, revision: Number(value.base_profile_revision) + 1, is_phone_verified: true, verification_method: p.provider, verified_at: now };
     let consentWrites = [];
     try {
       consentWrites = privacyWrites(ctx, nk, value.privacy, value.challenge_id, p.provider, value.phone_owner === "guardian" ? "guardian" : "account_holder");
     } catch (_e) {
       return JSON.stringify(complianceFailure("PRIVACY_CHANGED", "L\u1EF1a ch\u1ECDn d\u1EEF li\u1EC7u \u0111\xE3 thay \u0111\u1ED5i. \u0110\u1EA1o h\u1EEFu h\xE3y xem l\u1EA1i h\u1ED3 s\u01A1 v\xE0 y\xEAu c\u1EA7u m\xE3 m\u1EDBi."));
     }
-    const audit = { schema_version: 1, action: "verified_profile_update", revision: profile.revision, at: now, method: p.provider, phone_owner: profile.phone_owner, guardian_consent: profile.guardian_consent, policy_revision: p.revision };
+    const audit = { schema_version: 2, action: "verified_profile_update", revision: profile.revision, at: now, verified_at_vn: verifiedAtVn, method: p.provider, phone_owner: profile.phone_owner, guardian_consent: profile.guardian_consent, device_id: String(value.device_id || ""), tos_version: tosVersion, policy_revision: p.revision };
     try {
       nk.storageWrite([
         { collection: "compliance_activation", key: "profile", userId: ctx.userId, value: profile, version: value.base_profile_version, permissionRead: 0, permissionWrite: 0 },
@@ -17111,6 +26609,41 @@ function complianceAccess(ctx, _logger, nk, payload) {
       ]);
     } catch (_e) {
       return JSON.stringify(complianceFailure("PROFILE_CHANGED", "H\u1ED3 s\u01A1 \u0111\xE3 thay \u0111\u1ED5i. \u0110\u1EA1o h\u1EEFu h\xE3y t\u1EA3i l\u1EA1i v\xE0 y\xEAu c\u1EA7u m\xE3 m\u1EDBi."));
+    }
+    if (typeof nk.sqlExec === "function") {
+      try {
+        nk.sqlExec(`INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)
+            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING`, [
+          nk.uuidv4(),
+          ctx.userId,
+          String(value.challenge_id),
+          profile.phone_owner === "guardian" ? "guardian" : "account_holder",
+          profile.full_name,
+          profile.birth_date,
+          profile.guardian_name,
+          profile.guardian_birth_date,
+          profile.phone_number,
+          p.provider,
+          now,
+          verifiedAtVn,
+          String(ctx.clientIp || ""),
+          String(value.device_id || ""),
+          tosVersion,
+          Number(p.revision),
+          String(value.privacy && value.privacy.notice_hash ? value.privacy.notice_hash : "")
+        ]);
+      } catch (_e) {
+      }
+    }
+    if (profile.phone_owner === "guardian" && p.provider === "speedsms") {
+      try {
+        const smsType = Number(env.SPEEDSMS_SMS_TYPE || "4"), sender = String(env.SPEEDSMS_SENDER || "");
+        const confirmText = String(env.SPEEDSMS_GUARDIAN_CONFIRMED_CONTENT || "Tai khoan Thong Thien Lo cua {player_name} da duoc xac nhan giam ho. Neu khong phai ban dong y, hay yeu cau khoa tai khoan tai lkvustudio.com/account/guardian-revoke hoac admin@lkvustudio.com.").split("{player_name}").join(speedSmsAsciiName(profile.full_name));
+        const smsBody = { to: [profile.phone_number], sms_type: smsType, content: confirmText };
+        if (smsType !== 4 || sender.trim()) smsBody.sender = sender;
+        nk.httpRequest("https://api.speedsms.vn/index.php/sms/send", "POST", { "Content-Type": "application/json", "Authorization": "Basic " + nk.base64Encode(env.SPEEDSMS_ACCESS_TOKEN + ":x") }, JSON.stringify(smsBody), 1e4);
+      } catch (_e) {
+      }
     }
     try {
       nk.storageDelete([{ collection: "compliance_activation", key: "challenge", userId: ctx.userId }]);
@@ -17244,6 +26777,405 @@ function healthHeartbeat(ctx, logger, nk, payload) {
   }
   return JSON.stringify(result);
 }
+function diagnosticRpc_admin_player_data_export(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_player_data_export", adminPlayerDataExport)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_operator_gift_codes(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("operator_gift_codes", operatorGiftCodes)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_mail_tick(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("mail_tick", rpcMailTick)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_sweep_tick(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("sweep_tick", rpcSweepTick)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_whoami(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_whoami", rpcAdminWhoami)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_config_get(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_config_get", rpcAdminConfigGet)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_config_update(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_config_update", rpcAdminConfigUpdate)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_config_toggle(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_config_toggle", rpcAdminConfigToggle)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_config_validate(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_config_validate", rpcAdminConfigValidate)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_config_rollback(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_config_rollback", rpcAdminConfigRollback)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_catalog_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_catalog_list", rpc_admin_enemy_catalog_list)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_catalog_get(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_catalog_get", rpc_admin_enemy_catalog_get)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_catalog_save(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_catalog_save", rpc_admin_enemy_catalog_save)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_catalog_delete(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_catalog_delete", rpc_admin_enemy_catalog_delete)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_visual_set_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_visual_set_list", rpc_admin_enemy_visual_set_list)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_visual_set_get(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_visual_set_get", rpc_admin_enemy_visual_set_get)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_visual_set_save(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_visual_set_save", rpc_admin_enemy_visual_set_save)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_visual_set_delete(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_visual_set_delete", rpc_admin_enemy_visual_set_delete)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_visual_asset_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_visual_asset_list", rpc_admin_enemy_visual_asset_list)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_visual_asset_get(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_visual_asset_get", rpc_admin_enemy_visual_asset_get)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_visual_asset_save(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_visual_asset_save", rpc_admin_enemy_visual_asset_save)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_visual_asset_delete(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_visual_asset_delete", rpc_admin_enemy_visual_asset_delete)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_skill_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_skill_list", rpc_admin_enemy_skill_list)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_skill_get(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_skill_get", rpc_admin_enemy_skill_get)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_skill_save(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_skill_save", rpc_admin_enemy_skill_save)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_skill_delete(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_skill_delete", rpc_admin_enemy_skill_delete)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_campaign_overview(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_campaign_overview", rpc_admin_campaign_overview)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_campaign_stage_get(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_campaign_stage_get", rpc_admin_campaign_stage_get)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_campaign_stage_save(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_campaign_stage_save", rpc_admin_campaign_stage_save)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_campaign_stage_resolve(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_campaign_stage_resolve", rpc_admin_campaign_stage_resolve)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_stage_entry_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_stage_entry_list", rpc_admin_enemy_stage_entry_list)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_stage_entry_get(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_stage_entry_get", rpc_admin_enemy_stage_entry_get)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_stage_entry_save(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_stage_entry_save", rpc_admin_enemy_stage_entry_save)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_stage_entry_delete(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_stage_entry_delete", rpc_admin_enemy_stage_entry_delete)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_catalog_status(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_catalog_status", rpc_admin_enemy_catalog_status)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_catalog_normalize(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_catalog_normalize", rpc_admin_enemy_catalog_normalize)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_catalog_preview(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_catalog_preview", rpc_admin_enemy_catalog_preview)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_catalog_validate(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_catalog_validate", rpc_admin_enemy_catalog_validate)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_catalog_migrate(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_catalog_migrate", rpc_admin_enemy_catalog_migrate)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_catalog_publish(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_catalog_publish", rpc_admin_enemy_catalog_publish)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_catalog_rollback(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_catalog_rollback", rpc_admin_enemy_catalog_rollback)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_release_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_release_list", rpc_admin_enemy_release_list)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_release_get(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_release_get", rpc_admin_enemy_release_get)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_audit_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_audit_list", rpc_admin_enemy_audit_list)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_enemy_audit_get(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_audit_get", rpc_admin_enemy_audit_get)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_portal_user_get(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_portal_user_get", rpcPortalUserGet)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_portal_users_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_portal_users_list", rpcPortalUsersList)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_portal_character_get(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_portal_character_get", rpcPortalCharacterGet)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_portal_character_update(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_portal_character_update", rpcPortalCharacterUpdate)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_inventory_get(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_inventory_get", rpcPortalInventoryGet)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_character_logs_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_character_logs_list", rpcPortalCharacterLogsList)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_user_logs_query(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_user_logs_query", rpcPortalUserLogsQuery)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_regulatory_export_create(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_regulatory_export_create", rpcPortalRegulatoryExportCreate)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_regulatory_export_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_regulatory_export_list", rpcPortalRegulatoryExportList)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_regulatory_export_download(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_regulatory_export_download", rpcPortalRegulatoryExportDownload)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_log_health_summary(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_log_health_summary", rpcPortalLogHealthSummary)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_portal_catalog_get(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_portal_catalog_get", rpcPortalCatalogGet)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_order_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_order_list", rpcPortalOrderList)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_order_get(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_order_get", rpcPortalOrderGet)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_order_recovery_get(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_order_recovery_get", rpcAdminOrderRecovery)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_order_fulfill(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_order_fulfill", rpcAdminOrderFulfill)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_google_play_delivery(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("google_play_delivery", googlePlayDelivery)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_ad_reward_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_ad_reward_list", rpcPortalAdList)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_reconciliation_report(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_reconciliation_report", rpcPortalReconciliation)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_accounting_settlement(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_accounting_settlement", rpcPortalAccountingSettlement)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_spirit_root_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_spirit_root_list", rpcAdminSpiritRootList)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_spirit_root_get(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_spirit_root_get", rpcAdminSpiritRootGet)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_spirit_root_save(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_spirit_root_save", rpcAdminSpiritRootSave)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_spirit_root_delete(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_spirit_root_delete", rpcAdminSpiritRootDelete)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_spirit_root_material_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_spirit_root_material_list", rpcAdminSpiritRootMaterials)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_spirit_root_level_template_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_spirit_root_level_template_list", rpcAdminSpiritRootLevelTemplateList)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_spirit_root_level_template_save(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_spirit_root_level_template_save", rpcAdminSpiritRootLevelTemplateSave)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_talisman_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_talisman_list", rpcAdminTalismanList)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_talisman_get(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_talisman_get", rpcAdminTalismanGet)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_talisman_save(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_talisman_save", rpcAdminTalismanSave)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_talisman_delete(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_talisman_delete", rpcAdminTalismanDelete)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_talisman_material_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_talisman_material_list", rpcAdminTalismanMaterials)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_talisman_level_template_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_talisman_level_template_list", rpcAdminTalismanLevelTemplateList)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_talisman_level_template_save(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_talisman_level_template_save", rpcAdminTalismanLevelTemplateSave)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_than_luan_get(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_than_luan_get", rpcAdminThanLuanGet)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_than_luan_save(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_than_luan_save", rpcAdminThanLuanSave)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_than_luan_material_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_than_luan_material_list", rpcAdminThanLuanMaterials)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_item_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_item_list", rpcAdminItemList)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_item_get(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_item_get", rpcAdminItemGet)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_item_update(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_item_update", rpcAdminItemUpdate)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_item_toggle(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_item_toggle", rpcAdminItemToggle)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_item_group_update(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_item_group_update", rpcAdminItemGroupUpdate)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_item_batch_get(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("item_batch_get", rpcItemBatchGet)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_pack_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_pack_list", rpcAdminPackList)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_pack_get(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_pack_get", rpcAdminPackGet)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_pack_save(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_pack_save", rpcAdminPackSave)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_pack_toggle(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_pack_toggle", rpcAdminPackToggle)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_pack_delete(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_pack_delete", rpcAdminPackDelete)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_server_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_server_list", rpcAdminServerList)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_server_inspect(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_server_inspect", rpcAdminServerInspect)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_server_create(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_server_create", rpcAdminServerCreate)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_server_disable(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_server_disable", rpcAdminServerDisable)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_server_enable(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_server_enable", rpcAdminServerEnable)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_server_update(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_server_update", rpcAdminServerUpdate)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_server_expire_pending(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_server_expire_pending", rpcAdminServerExpirePending)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_server_plan(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_server_plan", rpcAdminServerPlan)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_server_execute(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_server_execute", rpcAdminServerExecute)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_server_job(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_server_job", rpcAdminServerJob)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_server_job_step(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_server_job_step", rpcAdminServerJobStep)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_server_financial_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_server_financial_list", rpcAdminServerFinancialList)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_server_financial_retry(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_server_financial_retry", rpcAdminServerFinancialRetry)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_account_identity_status(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("account_identity_status", accountIdentityStatus)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_account_identity_bridge(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("account_identity_bridge", accountIdentityBridge)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_operator_config_release(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("operator_config_release", operatorConfigRelease)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_leaderboard_reward_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_leaderboard_reward_list", rpcAdminLeaderboardRewardList)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_leaderboard_reward_get(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_leaderboard_reward_get", rpcAdminLeaderboardRewardGet)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_leaderboard_reward_save(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_leaderboard_reward_save", rpcAdminLeaderboardRewardSave)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_leaderboard_reward_delete(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_leaderboard_reward_delete", rpcAdminLeaderboardRewardDelete)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_leaderboard_reward_clone(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_leaderboard_reward_clone", rpcAdminLeaderboardRewardClone)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_event_campaign_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_event_campaign_list", rpcAdminEventCampaignList)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_event_campaign_get(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_event_campaign_get", rpcAdminEventCampaignGet)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_event_campaign_save(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_event_campaign_save", rpcAdminEventCampaignSave)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_event_campaign_toggle(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_event_campaign_toggle", rpcAdminEventCampaignToggle)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_event_campaign_delete(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_event_campaign_delete", rpcAdminEventCampaignDelete)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_event_daily_ad_save(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_event_daily_ad_save", rpcAdminEventDailyAdSave)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_weekly_leaderboard_tick(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("weekly_leaderboard_tick", linkedRpc_weekly_leaderboard_tick)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_support_create(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("support_create", rpc_support_create)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_support_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("support_list", rpc_support_list)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_support_get(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("support_get", rpc_support_get)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_support_read(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("support_read", rpc_support_read)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_support_reply(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("support_reply", rpc_support_reply)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_support_close(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("support_close", rpc_support_close)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_support_reopen(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("support_reopen", rpc_support_reopen)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_support_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_support_list", rpc_admin_support_list)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_support_get(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_support_get", rpc_admin_support_get)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_support_reply(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_support_reply", rpc_admin_support_reply)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_support_update(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_support_update", rpc_admin_support_update)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_google_play_financial_sync(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("google_play_financial_sync", googlePlayFinancialSync)(ctx, logger, nk, payload);
+}
 function linkedRpc_rename_player(ctx, logger, nk, payload) {
   return accountGuardedRpc("rename_player", renamePlayer)(ctx, logger, nk, payload);
 }
@@ -17281,7 +27213,7 @@ function linkedRpc_save_player_profile(ctx, logger, nk, payload) {
   return accountGuardedRpc("save_player_profile", gatedSavePlayerProfile)(ctx, logger, nk, payload);
 }
 function linkedRpc_load_player_profile(ctx, logger, nk, payload) {
-  return accountGuardedRpc("load_player_profile", gatedLoadPlayerProfile)(ctx, logger, nk, payload);
+  return accountGuardedRpc("load_player_profile", gatedLoadPlayerProfile)(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
 function linkedRpc_abandon_run(ctx, logger, nk, payload) {
   return accountGuardedRpc("abandon_run", gatedAbandonRun)(ctx, logger, nk, payload);
@@ -17293,10 +27225,10 @@ function linkedRpc_get_player_avatars(ctx, logger, nk, payload) {
   return accountGuardedRpc("get_player_avatars", getPlayerAvatars)(ctx, logger, nk, payload);
 }
 function linkedRpc_save_compliance_profile(ctx, logger, nk, payload) {
-  return accountGuardedRpc("save_compliance_profile", gatedSaveComplianceProfile)(ctx, logger, nk, payload);
+  return accountGuardedRpc("save_compliance_profile", saveComplianceProfile)(ctx, logger, nk, payload);
 }
 function linkedRpc_get_compliance_profile(ctx, logger, nk, payload) {
-  return accountGuardedRpc("get_compliance_profile", gatedGetComplianceProfile)(ctx, logger, nk, payload);
+  return accountGuardedRpc("get_compliance_profile", getComplianceProfile)(ctx, logger, nk, payload);
 }
 function linkedRpc_update_inventory(ctx, logger, nk, payload) {
   return accountGuardedRpc("update_inventory", gatedUpdateInventory)(ctx, logger, nk, payload);
@@ -17344,7 +27276,13 @@ function linkedRpc_event_claim(ctx, logger, nk, payload) {
   return accountGuardedRpc("event_claim", gatedEventClaim)(ctx, logger, nk, payload);
 }
 function linkedRpc_start_stage(ctx, logger, nk, payload) {
-  return accountGuardedRpc("start_stage", gatedStartStage)(ctx, logger, nk, payload);
+  return accountGuardedRpc("start_stage", gatedStartStage)(ctx, logger, c277WithStaticCatalog(nk), payload);
+}
+function linkedRpc_resume_match_session(_ctx, _logger, _nk, _payload) {
+  return JSON.stringify({ success: false, code: "MATCH_RESUME_DISABLED" });
+}
+function linkedRpc_save_match_checkpoint(_ctx, _logger, _nk, _payload) {
+  return JSON.stringify({ success: false, code: "MATCH_RESUME_DISABLED" });
 }
 function linkedRpc_get_stage_plan(ctx, logger, nk, payload) {
   return accountGuardedRpc("get_stage_plan", getStagePlan)(ctx, logger, nk, payload);
@@ -17359,7 +27297,7 @@ function linkedRpc_upgrade_element(ctx, logger, nk, payload) {
   return accountGuardedRpc("upgrade_element", gatedUpgradeElement)(ctx, logger, nk, payload);
 }
 function linkedRpc_award_stage_progression(ctx, logger, nk, payload) {
-  return accountGuardedRpc("award_stage_progression", (c, l, n, p) => gatedAwardStageProgression(c, l, mailCombatRuntime(n, c.userId), p))(ctx, logger, nk, payload);
+  return accountGuardedRpc("award_stage_progression", (c, l, n, p) => gatedAwardStageProgression(c, l, mailCombatRuntime(n, c.userId), p))(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
 function linkedRpc_tribulation_action(ctx, logger, nk, payload) {
   return accountGuardedRpc("tribulation_action", (c, l, n, p) => gatedTribulationAction(c, l, mailCombatRuntime(n, c.userId), p))(ctx, logger, nk, payload);
@@ -17450,38 +27388,40 @@ function linkedRpc_enter_server(c, l, n, p) {
   return accountGuardedRpc("enter_server", enterGameServer)(c, l, n, p);
 }
 function linkedRpc_create_character(c, l, n, p) {
-  return accountGuardedRpc("create_character", createServerCharacter)(c, l, n, p);
+  return accountGuardedRpc("create_character", createServerCharacter)(c, l, c277WithStaticCatalog(n), p);
 }
 function linkedRpc_iap_claim(c, l, n, p) {
   return accountGuardedRpc("iap_claim", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, iapClaim))(c, l, n, p);
 }
 function linkedRpc_resolve_purchase_order(c, l, n, p) {
-  return accountGuardedRpc("resolve_purchase_order", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, resolvePurchaseOrder))(c, l, n, p);
+  return accountGuardedRpc("resolve_purchase_order", resolvePurchaseOrder)(c, l, n, p);
 }
 function InitModule(ctx, logger, nk, initializer) {
-  createSupportTables(nk);
-  initializer.registerRpc("support_create", rpc_support_create);
-  initializer.registerRpc("support_list", rpc_support_list);
-  initializer.registerRpc("support_get", rpc_support_get);
-  initializer.registerRpc("support_read", rpc_support_read);
-  initializer.registerRpc("support_reply", rpc_support_reply);
-  initializer.registerRpc("support_close", rpc_support_close);
-  initializer.registerRpc("support_reopen", rpc_support_reopen);
-  initializer.registerRpc("admin_support_list", rpc_admin_support_list);
-  initializer.registerRpc("admin_support_get", rpc_admin_support_get);
-  initializer.registerRpc("admin_support_reply", rpc_admin_support_reply);
-  initializer.registerRpc("admin_support_update", rpc_admin_support_update);
+  var _a;
+  const schemaBootstrap = ((_a = ctx.env) == null ? void 0 : _a.DB_SCHEMA_BOOTSTRAP_ENABLED) !== "false";
+  if (schemaBootstrap) createSupportTables(nk);
+  initializer.registerRpc("support_create", diagnosticRpc_support_create);
+  initializer.registerRpc("support_list", diagnosticRpc_support_list);
+  initializer.registerRpc("support_get", diagnosticRpc_support_get);
+  initializer.registerRpc("support_read", diagnosticRpc_support_read);
+  initializer.registerRpc("support_reply", diagnosticRpc_support_reply);
+  initializer.registerRpc("support_close", diagnosticRpc_support_close);
+  initializer.registerRpc("support_reopen", diagnosticRpc_support_reopen);
+  initializer.registerRpc("admin_support_list", diagnosticRpc_admin_support_list);
+  initializer.registerRpc("admin_support_get", diagnosticRpc_admin_support_get);
+  initializer.registerRpc("admin_support_reply", diagnosticRpc_admin_support_reply);
+  initializer.registerRpc("admin_support_update", diagnosticRpc_admin_support_update);
   initializer.registerRpc("health_heartbeat", linkedRpc_health_heartbeat);
   initializer.registerRpc("admin_asset_trace", linkedRpc_admin_asset_trace);
-  initializer.registerRpc("admin_player_data_export", adminPlayerDataExport);
+  initializer.registerRpc("admin_player_data_export", diagnosticRpc_admin_player_data_export);
   initializer.registerRpc("compliance_access", linkedRpc_compliance_access);
   initializer.registerRpc("account_history", linkedRpc_account_history);
-  initializer.registerRpc("google_play_financial_sync", googlePlayFinancialSync);
-  nk.sqlExec(`CREATE TABLE IF NOT EXISTS compliance_playtime (
+  initializer.registerRpc("google_play_financial_sync", diagnosticRpc_google_play_financial_sync);
+  if (schemaBootstrap) nk.sqlExec(`CREATE TABLE IF NOT EXISTS compliance_playtime (
       user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, game_id TEXT NOT NULL, day TEXT NOT NULL,
       seconds DOUBLE PRECISION NOT NULL DEFAULT 0,last_at DOUBLE PRECISION NOT NULL, lease_until DOUBLE PRECISION NOT NULL DEFAULT 0,
       PRIMARY KEY(user_id,game_id,day))`, []);
-  nk.sqlExec(`CREATE OR REPLACE FUNCTION compliance_budget(uid UUID,gid TEXT,service_day TEXT,t DOUBLE PRECISION,midnight DOUBLE PRECISION,lease DOUBLE PRECISION,game_limit DOUBLE PRECISION,total_limit DOUBLE PRECISION,playing BOOLEAN)
+  if (schemaBootstrap) nk.sqlExec(`CREATE OR REPLACE FUNCTION compliance_budget(uid UUID,gid TEXT,service_day TEXT,t DOUBLE PRECISION,midnight DOUBLE PRECISION,lease DOUBLE PRECISION,game_limit DOUBLE PRECISION,total_limit DOUBLE PRECISION,playing BOOLEAN)
       RETURNS TABLE(used DOUBLE PRECISION,total DOUBLE PRECISION,remaining DOUBLE PRECISION,until_at DOUBLE PRECISION) LANGUAGE plpgsql AS $budget$
       DECLARE reserved DOUBLE PRECISION;
       BEGIN
@@ -17495,18 +27435,46 @@ function InitModule(ctx, logger, nk, initializer) {
         UPDATE compliance_playtime SET lease_until=until_at WHERE user_id=uid AND game_id=gid AND day=service_day;
         RETURN NEXT;
       END $budget$`, []);
-  nk.sqlExec(`CREATE TABLE IF NOT EXISTS player_health_activity (
+  if (schemaBootstrap) nk.sqlExec(`CREATE TABLE IF NOT EXISTS compliance_consent_log (
+      id UUID PRIMARY KEY,
+      user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      challenge_id TEXT NOT NULL UNIQUE,
+      actor_role TEXT NOT NULL,
+      player_full_name TEXT NOT NULL,
+      player_birth_date TEXT NOT NULL,
+      guardian_name TEXT NOT NULL DEFAULT '',
+      guardian_birth_date TEXT NOT NULL DEFAULT '',
+      verified_phone TEXT NOT NULL,
+      verification_method TEXT NOT NULL,
+      verified_at TIMESTAMPTZ NOT NULL,
+      verified_at_vn TEXT NOT NULL,
+      client_ip TEXT NOT NULL DEFAULT '',
+      device_id TEXT NOT NULL DEFAULT '',
+      tos_version TEXT NOT NULL DEFAULT 'v1.0',
+      policy_revision INT NOT NULL,
+      privacy_notice_hash TEXT NOT NULL DEFAULT '',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS idx_compliance_consent_log_user ON compliance_consent_log(user_id, created_at DESC);
+    CREATE OR REPLACE FUNCTION compliance_consent_log_immutable() RETURNS TRIGGER LANGUAGE plpgsql AS $$
+    BEGIN
+      RAISE EXCEPTION 'compliance_consent_log is immutable';
+    END $$;
+    DROP TRIGGER IF EXISTS trg_compliance_consent_log_immutable ON compliance_consent_log;
+    CREATE TRIGGER trg_compliance_consent_log_immutable BEFORE UPDATE OR DELETE ON compliance_consent_log
+    FOR EACH ROW EXECUTE FUNCTION compliance_consent_log_immutable();`, []);
+  if (schemaBootstrap) nk.sqlExec(`CREATE TABLE IF NOT EXISTS player_health_activity (
       user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
       day TEXT NOT NULL, seconds DOUBLE PRECISION NOT NULL DEFAULT 0,
       continuous_seconds DOUBLE PRECISION NOT NULL DEFAULT 0,
       last_at DOUBLE PRECISION NOT NULL, active BOOLEAN NOT NULL,
       milestone INTEGER NOT NULL DEFAULT 0)`, []);
-  createServerRegistryTables(nk);
+  if (schemaBootstrap) createServerRegistryTables(nk);
   initializer.registerRpc("gift_code_redeem", linkedRpc_gift_code_redeem);
   initializer.registerRpc("gift_code_admin", linkedRpc_gift_code_admin);
   initializer.registerRpc("admin_gift_codes", linkedRpc_gift_code_admin);
-  initializer.registerRpc("operator_gift_codes", operatorGiftCodes);
-  createMailboxTables(nk);
+  initializer.registerRpc("operator_gift_codes", diagnosticRpc_operator_gift_codes);
+  if (schemaBootstrap) createMailboxTables(nk);
   initializer.registerRpc("mail_summary", linkedRpc_mail_summary);
   initializer.registerRpc("mail_list", linkedRpc_mail_list);
   initializer.registerRpc("mail_open", linkedRpc_mail_open);
@@ -17516,123 +27484,138 @@ function InitModule(ctx, logger, nk, initializer) {
   initializer.registerRpc("mail_delete_read", linkedRpc_mail_delete_read);
   initializer.registerRpc("mail_admin_send", linkedRpc_mail_admin_send);
   initializer.registerRpc("mail_admin_campaign", linkedRpc_mail_admin_campaign);
-  initializer.registerRpc("mail_tick", rpcMailTick);
-  sweepCreateWorkerIndex(nk);
+  initializer.registerRpc("mail_tick", diagnosticRpc_mail_tick);
+  if (schemaBootstrap) sweepCreateWorkerIndex(nk);
   initializer.registerRpc("get_sweep_options", linkedRpc_get_sweep_options);
   initializer.registerRpc("preview_sweep", linkedRpc_preview_sweep);
   initializer.registerRpc("start_sweep", linkedRpc_start_sweep);
   initializer.registerRpc("get_sweep_status", linkedRpc_get_sweep_status);
   initializer.registerRpc("cancel_sweep", linkedRpc_cancel_sweep);
   initializer.registerRpc("finish_sweep", linkedRpc_finish_sweep);
-  initializer.registerRpc("sweep_tick", rpcSweepTick);
-  initializer.registerRpc("admin_whoami", rpcAdminWhoami);
-  initializer.registerRpc("admin_config_get", rpcAdminConfigGet);
-  initializer.registerRpc("admin_config_update", rpcAdminConfigUpdate);
-  initializer.registerRpc("admin_config_toggle", rpcAdminConfigToggle);
-  initializer.registerRpc("admin_config_validate", rpcAdminConfigValidate);
-  initializer.registerRpc("admin_config_rollback", rpcAdminConfigRollback);
-  initializer.registerRpc("admin_enemy_catalog_list", rpc_admin_enemy_catalog_list);
-  initializer.registerRpc("admin_enemy_catalog_get", rpc_admin_enemy_catalog_get);
-  initializer.registerRpc("admin_enemy_catalog_save", rpc_admin_enemy_catalog_save);
-  initializer.registerRpc("admin_enemy_catalog_delete", rpc_admin_enemy_catalog_delete);
-  initializer.registerRpc("admin_enemy_visual_set_list", rpc_admin_enemy_visual_set_list);
-  initializer.registerRpc("admin_enemy_visual_set_get", rpc_admin_enemy_visual_set_get);
-  initializer.registerRpc("admin_enemy_visual_set_save", rpc_admin_enemy_visual_set_save);
-  initializer.registerRpc("admin_enemy_visual_set_delete", rpc_admin_enemy_visual_set_delete);
-  initializer.registerRpc("admin_enemy_visual_asset_list", rpc_admin_enemy_visual_asset_list);
-  initializer.registerRpc("admin_enemy_visual_asset_get", rpc_admin_enemy_visual_asset_get);
-  initializer.registerRpc("admin_enemy_visual_asset_save", rpc_admin_enemy_visual_asset_save);
-  initializer.registerRpc("admin_enemy_visual_asset_delete", rpc_admin_enemy_visual_asset_delete);
-  initializer.registerRpc("admin_enemy_skill_list", rpc_admin_enemy_skill_list);
-  initializer.registerRpc("admin_enemy_skill_get", rpc_admin_enemy_skill_get);
-  initializer.registerRpc("admin_enemy_skill_save", rpc_admin_enemy_skill_save);
-  initializer.registerRpc("admin_enemy_skill_delete", rpc_admin_enemy_skill_delete);
-  initializer.registerRpc("admin_campaign_overview", rpc_admin_campaign_overview);
-  initializer.registerRpc("admin_campaign_stage_get", rpc_admin_campaign_stage_get);
-  initializer.registerRpc("admin_campaign_stage_save", rpc_admin_campaign_stage_save);
-  initializer.registerRpc("admin_campaign_stage_resolve", rpc_admin_campaign_stage_resolve);
+  initializer.registerRpc("sweep_tick", diagnosticRpc_sweep_tick);
+  initializer.registerRpc("admin_whoami", diagnosticRpc_admin_whoami);
+  initializer.registerRpc("admin_config_get", diagnosticRpc_admin_config_get);
+  initializer.registerRpc("admin_config_update", diagnosticRpc_admin_config_update);
+  initializer.registerRpc("admin_config_toggle", diagnosticRpc_admin_config_toggle);
+  initializer.registerRpc("admin_config_validate", diagnosticRpc_admin_config_validate);
+  initializer.registerRpc("admin_config_rollback", diagnosticRpc_admin_config_rollback);
+  initializer.registerRpc("admin_enemy_catalog_list", diagnosticRpc_admin_enemy_catalog_list);
+  initializer.registerRpc("admin_enemy_catalog_get", diagnosticRpc_admin_enemy_catalog_get);
+  initializer.registerRpc("admin_enemy_catalog_save", diagnosticRpc_admin_enemy_catalog_save);
+  initializer.registerRpc("admin_enemy_catalog_delete", diagnosticRpc_admin_enemy_catalog_delete);
+  initializer.registerRpc("admin_enemy_visual_set_list", diagnosticRpc_admin_enemy_visual_set_list);
+  initializer.registerRpc("admin_enemy_visual_set_get", diagnosticRpc_admin_enemy_visual_set_get);
+  initializer.registerRpc("admin_enemy_visual_set_save", diagnosticRpc_admin_enemy_visual_set_save);
+  initializer.registerRpc("admin_enemy_visual_set_delete", diagnosticRpc_admin_enemy_visual_set_delete);
+  initializer.registerRpc("admin_enemy_visual_asset_list", diagnosticRpc_admin_enemy_visual_asset_list);
+  initializer.registerRpc("admin_enemy_visual_asset_get", diagnosticRpc_admin_enemy_visual_asset_get);
+  initializer.registerRpc("admin_enemy_visual_asset_save", diagnosticRpc_admin_enemy_visual_asset_save);
+  initializer.registerRpc("admin_enemy_visual_asset_delete", diagnosticRpc_admin_enemy_visual_asset_delete);
+  initializer.registerRpc("admin_enemy_skill_list", diagnosticRpc_admin_enemy_skill_list);
+  initializer.registerRpc("admin_enemy_skill_get", diagnosticRpc_admin_enemy_skill_get);
+  initializer.registerRpc("admin_enemy_skill_save", diagnosticRpc_admin_enemy_skill_save);
+  initializer.registerRpc("admin_enemy_skill_delete", diagnosticRpc_admin_enemy_skill_delete);
+  initializer.registerRpc("admin_campaign_overview", diagnosticRpc_admin_campaign_overview);
+  initializer.registerRpc("admin_campaign_stage_get", diagnosticRpc_admin_campaign_stage_get);
+  initializer.registerRpc("admin_campaign_stage_save", diagnosticRpc_admin_campaign_stage_save);
+  initializer.registerRpc("admin_campaign_stage_resolve", diagnosticRpc_admin_campaign_stage_resolve);
   initializer.registerRpc("get_stage_plan", linkedRpc_get_stage_plan);
-  initializer.registerRpc("admin_enemy_stage_entry_list", rpc_admin_enemy_stage_entry_list);
-  initializer.registerRpc("admin_enemy_stage_entry_get", rpc_admin_enemy_stage_entry_get);
-  initializer.registerRpc("admin_enemy_stage_entry_save", rpc_admin_enemy_stage_entry_save);
-  initializer.registerRpc("admin_enemy_stage_entry_delete", rpc_admin_enemy_stage_entry_delete);
-  initializer.registerRpc("admin_enemy_catalog_status", rpc_admin_enemy_catalog_status);
-  initializer.registerRpc("admin_enemy_catalog_normalize", rpc_admin_enemy_catalog_normalize);
-  initializer.registerRpc("admin_enemy_catalog_preview", rpc_admin_enemy_catalog_preview);
-  initializer.registerRpc("admin_enemy_catalog_validate", rpc_admin_enemy_catalog_validate);
-  initializer.registerRpc("admin_enemy_catalog_migrate", rpc_admin_enemy_catalog_migrate);
-  initializer.registerRpc("admin_enemy_catalog_publish", rpc_admin_enemy_catalog_publish);
-  initializer.registerRpc("admin_enemy_catalog_rollback", rpc_admin_enemy_catalog_rollback);
-  initializer.registerRpc("admin_enemy_release_list", rpc_admin_enemy_release_list);
-  initializer.registerRpc("admin_enemy_release_get", rpc_admin_enemy_release_get);
-  initializer.registerRpc("admin_enemy_audit_list", rpc_admin_enemy_audit_list);
-  initializer.registerRpc("admin_enemy_audit_get", rpc_admin_enemy_audit_get);
-  initializer.registerRpc("admin_portal_user_get", rpcPortalUserGet);
-  initializer.registerRpc("admin_portal_users_list", rpcPortalUsersList);
-  initializer.registerRpc("admin_portal_catalog_get", rpcPortalCatalogGet);
-  initializer.registerRpc("admin_order_list", rpcPortalOrderList);
-  initializer.registerRpc("admin_order_get", rpcPortalOrderGet);
-  initializer.registerRpc("admin_order_recovery_get", rpcAdminOrderRecovery);
-  initializer.registerRpc("admin_order_fulfill", rpcAdminOrderFulfill);
-  initializer.registerRpc("google_play_delivery", googlePlayDelivery);
-  initializer.registerRpc("admin_ad_reward_list", rpcPortalAdList);
-  initializer.registerRpc("admin_reconciliation_report", rpcPortalReconciliation);
-  initializer.registerRpc("admin_spirit_root_list", rpcAdminSpiritRootList);
-  initializer.registerRpc("admin_spirit_root_get", rpcAdminSpiritRootGet);
-  initializer.registerRpc("admin_spirit_root_save", rpcAdminSpiritRootSave);
-  initializer.registerRpc("admin_spirit_root_delete", rpcAdminSpiritRootDelete);
-  initializer.registerRpc("admin_spirit_root_material_list", rpcAdminSpiritRootMaterials);
-  initializer.registerRpc("admin_spirit_root_level_template_list", rpcAdminSpiritRootLevelTemplateList);
-  initializer.registerRpc("admin_spirit_root_level_template_save", rpcAdminSpiritRootLevelTemplateSave);
+  initializer.registerRpc("admin_enemy_stage_entry_list", diagnosticRpc_admin_enemy_stage_entry_list);
+  initializer.registerRpc("admin_enemy_stage_entry_get", diagnosticRpc_admin_enemy_stage_entry_get);
+  initializer.registerRpc("admin_enemy_stage_entry_save", diagnosticRpc_admin_enemy_stage_entry_save);
+  initializer.registerRpc("admin_enemy_stage_entry_delete", diagnosticRpc_admin_enemy_stage_entry_delete);
+  initializer.registerRpc("admin_enemy_catalog_status", diagnosticRpc_admin_enemy_catalog_status);
+  initializer.registerRpc("admin_enemy_catalog_normalize", diagnosticRpc_admin_enemy_catalog_normalize);
+  initializer.registerRpc("admin_enemy_catalog_preview", diagnosticRpc_admin_enemy_catalog_preview);
+  initializer.registerRpc("admin_enemy_catalog_validate", diagnosticRpc_admin_enemy_catalog_validate);
+  initializer.registerRpc("admin_enemy_catalog_migrate", diagnosticRpc_admin_enemy_catalog_migrate);
+  initializer.registerRpc("admin_enemy_catalog_publish", diagnosticRpc_admin_enemy_catalog_publish);
+  initializer.registerRpc("admin_enemy_catalog_rollback", diagnosticRpc_admin_enemy_catalog_rollback);
+  initializer.registerRpc("admin_enemy_release_list", diagnosticRpc_admin_enemy_release_list);
+  initializer.registerRpc("admin_enemy_release_get", diagnosticRpc_admin_enemy_release_get);
+  initializer.registerRpc("admin_enemy_audit_list", diagnosticRpc_admin_enemy_audit_list);
+  initializer.registerRpc("admin_enemy_audit_get", diagnosticRpc_admin_enemy_audit_get);
+  initializer.registerRpc("admin_portal_user_get", diagnosticRpc_admin_portal_user_get);
+  initializer.registerRpc("admin_portal_users_list", diagnosticRpc_admin_portal_users_list);
+  initializer.registerRpc("admin_portal_character_get", diagnosticRpc_admin_portal_character_get);
+  initializer.registerRpc("admin_portal_character_update", diagnosticRpc_admin_portal_character_update);
+  initializer.registerRpc("admin_inventory_get", diagnosticRpc_admin_inventory_get);
+  initializer.registerRpc("admin_character_logs_list", diagnosticRpc_admin_character_logs_list);
+  initializer.registerRpc("admin_user_logs_query", diagnosticRpc_admin_user_logs_query);
+  initializer.registerRpc("admin_regulatory_export_create", diagnosticRpc_admin_regulatory_export_create);
+  initializer.registerRpc("admin_regulatory_export_list", diagnosticRpc_admin_regulatory_export_list);
+  initializer.registerRpc("admin_regulatory_export_download", diagnosticRpc_admin_regulatory_export_download);
+  initializer.registerRpc("admin_log_health_summary", diagnosticRpc_admin_log_health_summary);
+  initializer.registerRpc("admin_portal_catalog_get", diagnosticRpc_admin_portal_catalog_get);
+  initializer.registerRpc("admin_order_list", diagnosticRpc_admin_order_list);
+  initializer.registerRpc("admin_order_get", diagnosticRpc_admin_order_get);
+  initializer.registerRpc("admin_order_recovery_get", diagnosticRpc_admin_order_recovery_get);
+  initializer.registerRpc("admin_order_fulfill", diagnosticRpc_admin_order_fulfill);
+  initializer.registerRpc("google_play_delivery", diagnosticRpc_google_play_delivery);
+  initializer.registerRpc("admin_ad_reward_list", diagnosticRpc_admin_ad_reward_list);
+  initializer.registerRpc("admin_reconciliation_report", diagnosticRpc_admin_reconciliation_report);
+  initializer.registerRpc("admin_accounting_settlement", diagnosticRpc_admin_accounting_settlement);
+  initializer.registerRpc("admin_spirit_root_list", diagnosticRpc_admin_spirit_root_list);
+  initializer.registerRpc("admin_spirit_root_get", diagnosticRpc_admin_spirit_root_get);
+  initializer.registerRpc("admin_spirit_root_save", diagnosticRpc_admin_spirit_root_save);
+  initializer.registerRpc("admin_spirit_root_delete", diagnosticRpc_admin_spirit_root_delete);
+  initializer.registerRpc("admin_spirit_root_material_list", diagnosticRpc_admin_spirit_root_material_list);
+  initializer.registerRpc("admin_spirit_root_level_template_list", diagnosticRpc_admin_spirit_root_level_template_list);
+  initializer.registerRpc("admin_spirit_root_level_template_save", diagnosticRpc_admin_spirit_root_level_template_save);
   initializer.registerRpc("get_element_upgrade_state", linkedRpc_get_element_upgrade_state);
-  initializer.registerRpc("admin_talisman_list", rpcAdminTalismanList);
-  initializer.registerRpc("admin_talisman_get", rpcAdminTalismanGet);
-  initializer.registerRpc("admin_talisman_save", rpcAdminTalismanSave);
-  initializer.registerRpc("admin_talisman_delete", rpcAdminTalismanDelete);
-  initializer.registerRpc("admin_talisman_material_list", rpcAdminTalismanMaterials);
-  initializer.registerRpc("admin_talisman_level_template_list", rpcAdminTalismanLevelTemplateList);
-  initializer.registerRpc("admin_talisman_level_template_save", rpcAdminTalismanLevelTemplateSave);
+  initializer.registerRpc("admin_talisman_list", diagnosticRpc_admin_talisman_list);
+  initializer.registerRpc("admin_talisman_get", diagnosticRpc_admin_talisman_get);
+  initializer.registerRpc("admin_talisman_save", diagnosticRpc_admin_talisman_save);
+  initializer.registerRpc("admin_talisman_delete", diagnosticRpc_admin_talisman_delete);
+  initializer.registerRpc("admin_talisman_material_list", diagnosticRpc_admin_talisman_material_list);
+  initializer.registerRpc("admin_talisman_level_template_list", diagnosticRpc_admin_talisman_level_template_list);
+  initializer.registerRpc("admin_talisman_level_template_save", diagnosticRpc_admin_talisman_level_template_save);
   initializer.registerRpc("get_talisman_upgrade_state", linkedRpc_get_talisman_upgrade_state);
-  initializer.registerRpc("admin_item_list", rpcAdminItemList);
-  initializer.registerRpc("admin_item_get", rpcAdminItemGet);
-  initializer.registerRpc("admin_item_update", rpcAdminItemUpdate);
-  initializer.registerRpc("admin_item_toggle", rpcAdminItemToggle);
-  initializer.registerRpc("admin_item_group_update", rpcAdminItemGroupUpdate);
-  initializer.registerRpc("item_batch_get", rpcItemBatchGet);
-  initializer.registerRpc("admin_pack_list", rpcAdminPackList);
-  initializer.registerRpc("admin_pack_get", rpcAdminPackGet);
-  initializer.registerRpc("admin_pack_save", rpcAdminPackSave);
-  initializer.registerRpc("admin_pack_toggle", rpcAdminPackToggle);
-  initializer.registerRpc("admin_pack_delete", rpcAdminPackDelete);
-  initializer.registerRpc("admin_server_list", rpcAdminServerList);
-  initializer.registerRpc("admin_server_inspect", rpcAdminServerInspect);
-  initializer.registerRpc("admin_server_create", rpcAdminServerCreate);
-  initializer.registerRpc("admin_server_disable", rpcAdminServerDisable);
-  initializer.registerRpc("admin_server_enable", rpcAdminServerEnable);
-  initializer.registerRpc("admin_server_update", rpcAdminServerUpdate);
-  initializer.registerRpc("admin_server_expire_pending", rpcAdminServerExpirePending);
-  initializer.registerRpc("admin_server_plan", rpcAdminServerPlan);
-  initializer.registerRpc("admin_server_execute", rpcAdminServerExecute);
-  initializer.registerRpc("admin_server_job", rpcAdminServerJob);
-  initializer.registerRpc("admin_server_job_step", rpcAdminServerJobStep);
-  initializer.registerRpc("admin_server_financial_list", rpcAdminServerFinancialList);
-  initializer.registerRpc("admin_server_financial_retry", rpcAdminServerFinancialRetry);
+  initializer.registerRpc("admin_than_luan_get", diagnosticRpc_admin_than_luan_get);
+  initializer.registerRpc("admin_than_luan_save", diagnosticRpc_admin_than_luan_save);
+  initializer.registerRpc("admin_than_luan_material_list", diagnosticRpc_admin_than_luan_material_list);
+  initializer.registerRpc("admin_item_list", diagnosticRpc_admin_item_list);
+  initializer.registerRpc("admin_item_get", diagnosticRpc_admin_item_get);
+  initializer.registerRpc("admin_item_update", diagnosticRpc_admin_item_update);
+  initializer.registerRpc("admin_item_toggle", diagnosticRpc_admin_item_toggle);
+  initializer.registerRpc("admin_item_group_update", diagnosticRpc_admin_item_group_update);
+  initializer.registerRpc("item_batch_get", diagnosticRpc_item_batch_get);
+  initializer.registerRpc("admin_pack_list", diagnosticRpc_admin_pack_list);
+  initializer.registerRpc("admin_pack_get", diagnosticRpc_admin_pack_get);
+  initializer.registerRpc("admin_pack_save", diagnosticRpc_admin_pack_save);
+  initializer.registerRpc("admin_pack_toggle", diagnosticRpc_admin_pack_toggle);
+  initializer.registerRpc("admin_pack_delete", diagnosticRpc_admin_pack_delete);
+  initializer.registerRpc("admin_server_list", diagnosticRpc_admin_server_list);
+  initializer.registerRpc("admin_server_inspect", diagnosticRpc_admin_server_inspect);
+  initializer.registerRpc("admin_server_create", diagnosticRpc_admin_server_create);
+  initializer.registerRpc("admin_server_disable", diagnosticRpc_admin_server_disable);
+  initializer.registerRpc("admin_server_enable", diagnosticRpc_admin_server_enable);
+  initializer.registerRpc("admin_server_update", diagnosticRpc_admin_server_update);
+  initializer.registerRpc("admin_server_expire_pending", diagnosticRpc_admin_server_expire_pending);
+  initializer.registerRpc("admin_server_plan", diagnosticRpc_admin_server_plan);
+  initializer.registerRpc("admin_server_execute", diagnosticRpc_admin_server_execute);
+  initializer.registerRpc("admin_server_job", diagnosticRpc_admin_server_job);
+  initializer.registerRpc("admin_server_job_step", diagnosticRpc_admin_server_job_step);
+  initializer.registerRpc("admin_server_financial_list", diagnosticRpc_admin_server_financial_list);
+  initializer.registerRpc("admin_server_financial_retry", diagnosticRpc_admin_server_financial_retry);
   initializer.registerRpc("list_servers", linkedRpc_list_servers);
   initializer.registerRpc("list_my_characters", linkedRpc_list_my_characters);
   initializer.registerRpc("enter_server", linkedRpc_enter_server);
   initializer.registerRpc("create_character", linkedRpc_create_character);
-  createGameConfigTables(nk, logger);
-  createSpiritRootTables(nk);
-  createEnemyCatalogTables(nk);
-  createMonetizationTables(nk, logger);
-  createSeedInitializationTables(nk);
+  if (schemaBootstrap) createGameConfigTables(nk, logger);
+  if (schemaBootstrap) createPortalAdminTables(nk);
+  if (schemaBootstrap) createSpiritRootTables(nk);
+  if (schemaBootstrap) createThanLuanTables(nk);
+  if (schemaBootstrap) createEnemyCatalogTables(nk);
+  if (schemaBootstrap) createMonetizationTables(nk, logger);
+  if (schemaBootstrap) createSeedInitializationTables(nk);
   initializer.registerRpc("iap_claim", linkedRpc_iap_claim);
   initializer.registerRpc("resolve_purchase_order", linkedRpc_resolve_purchase_order);
-  createAccountLinkTables(nk);
-  createSingleLoginTable(nk);
-  createAccountIdentityTables(nk);
-  initializer.registerRpc("account_identity_status", accountIdentityStatus);
-  initializer.registerRpc("account_identity_bridge", accountIdentityBridge);
+  if (schemaBootstrap) createAccountLinkTables(nk);
+  if (schemaBootstrap) createSingleLoginTable(nk);
+  if (schemaBootstrap) createAccountIdentityTables(nk);
+  initializer.registerRpc("account_identity_status", diagnosticRpc_account_identity_status);
+  initializer.registerRpc("account_identity_bridge", diagnosticRpc_account_identity_bridge);
   initializer.registerBeforeLinkEmail(identityBlockMutation);
   initializer.registerBeforeUnlinkEmail(identityBlockMutation);
   initializer.registerBeforeLinkGoogle(identityBlockMutation);
@@ -17681,7 +27664,7 @@ function InitModule(ctx, logger, nk, initializer) {
   initializer.registerRpc("get_game_config", linkedRpc_get_game_config);
   initializer.registerRpc("get_config_bootstrap", linkedRpc_get_config_bootstrap);
   initializer.registerRpc("publish_config_release", linkedRpc_publish_config_release);
-  initializer.registerRpc("operator_config_release", operatorConfigRelease);
+  initializer.registerRpc("operator_config_release", diagnosticRpc_operator_config_release);
   initializer.registerRpc("save_player_profile", linkedRpc_save_player_profile);
   initializer.registerRpc("load_player_profile", linkedRpc_load_player_profile);
   initializer.registerRpc("abandon_run", linkedRpc_abandon_run);
@@ -17706,6 +27689,8 @@ function InitModule(ctx, logger, nk, initializer) {
   initializer.registerRpc("event_list", linkedRpc_event_list);
   initializer.registerRpc("event_claim", linkedRpc_event_claim);
   initializer.registerRpc("start_stage", linkedRpc_start_stage);
+  initializer.registerRpc("resume_match_session", linkedRpc_resume_match_session);
+  initializer.registerRpc("save_match_checkpoint", linkedRpc_save_match_checkpoint);
   initializer.registerRpc("upgrade_element", linkedRpc_upgrade_element);
   initializer.registerRpc("complete_feature_tour", linkedRpc_complete_feature_tour);
   initializer.registerRpc("award_stage_progression", linkedRpc_award_stage_progression);
@@ -17727,16 +27712,29 @@ function InitModule(ctx, logger, nk, initializer) {
   initializer.registerRpc("consume_ad_gameplay_reward", linkedRpc_consume_ad_gameplay_reward);
   initializer.registerRpc("admob_ssv_confirm", linkedRpc_admob_ssv_confirm);
   initializer.registerRpc("google_play_rtdn_confirm", linkedRpc_google_play_rtdn_confirm);
-  createWeeklyLeaderboardTables(nk);
-  createServerWeeklyTables(nk);
-  createMultiAccountLinkFunctions(nk);
+  if (schemaBootstrap) createLeaderboardRewardTables(nk, logger);
+  if (schemaBootstrap) createEventCampaignTables(nk, logger);
+  if (schemaBootstrap) createWeeklyLeaderboardTables(nk);
+  if (schemaBootstrap) createServerWeeklyTables(nk);
+  if (schemaBootstrap) createMultiAccountLinkFunctions(nk);
   if (!ctx.env || ctx.env.MULTI_SERVER_ENABLED !== "true") {
     tickWeeklyLeaderboards(nk);
     createLeaderboards(nk, logger);
   }
+  initializer.registerRpc("admin_leaderboard_reward_list", diagnosticRpc_admin_leaderboard_reward_list);
+  initializer.registerRpc("admin_leaderboard_reward_get", diagnosticRpc_admin_leaderboard_reward_get);
+  initializer.registerRpc("admin_leaderboard_reward_save", diagnosticRpc_admin_leaderboard_reward_save);
+  initializer.registerRpc("admin_leaderboard_reward_delete", diagnosticRpc_admin_leaderboard_reward_delete);
+  initializer.registerRpc("admin_leaderboard_reward_clone", diagnosticRpc_admin_leaderboard_reward_clone);
+  initializer.registerRpc("admin_event_campaign_list", diagnosticRpc_admin_event_campaign_list);
+  initializer.registerRpc("admin_event_campaign_get", diagnosticRpc_admin_event_campaign_get);
+  initializer.registerRpc("admin_event_campaign_save", diagnosticRpc_admin_event_campaign_save);
+  initializer.registerRpc("admin_event_campaign_toggle", diagnosticRpc_admin_event_campaign_toggle);
+  initializer.registerRpc("admin_event_campaign_delete", diagnosticRpc_admin_event_campaign_delete);
+  initializer.registerRpc("admin_event_daily_ad_save", diagnosticRpc_admin_event_daily_ad_save);
   initializer.registerRpc("get_weekly_leaderboard_rewards", linkedRpc_get_weekly_leaderboard_rewards);
   initializer.registerRpc("claim_weekly_leaderboard_reward", linkedRpc_claim_weekly_leaderboard_reward);
-  initializer.registerRpc("weekly_leaderboard_tick", linkedRpc_weekly_leaderboard_tick);
+  initializer.registerRpc("weekly_leaderboard_tick", diagnosticRpc_weekly_leaderboard_tick);
   initializer.registerRpc("sync_player_leaderboards", linkedRpc_sync_player_leaderboards);
   initializer.registerRpc("get_leaderboard_records", linkedRpc_get_leaderboard_records);
   initializer.registerRpc("sync_all_leaderboards", linkedRpc_sync_all_leaderboards);

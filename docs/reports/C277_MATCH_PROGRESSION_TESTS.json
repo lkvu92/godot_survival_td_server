@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "scope": "private server progression transport helper; no award authorization or production RPC",
+  "checks": [
+    "private_helper_parameterizes_owned_intent_and_decodes_native_jsonb_receipt",
+    "disabled_flags_or_missing_authenticated_scope_block_before_sql",
+    "invalid_or_oversize_intents_do_not_reach_sql",
+    "receipt_identity_revision_state_and_gain_bounds_fail_closed",
+    "progression_errors_are_stable_and_private_sql_details_redacted"
+  ],
+  "artifact_sha256": {
+    "nakama/data/modules/build/resource_rpc.js": "b12d67c91a41ed341de65cfcefdceaee5265b98a28ad5d2635ad4b077204da32",
+    "nakama/data/modules/build/progression_rpc.js": "20e288cd7b91680d79461b086ced69007b840937f8adc6af2f0830fd93708a8b",
+    "nakama/data/modules/build/config_rpc.js": "7f57203f8b2e039b14c85075f82716356ee5e07e07784c0e03b38081aeea4f52",
+    "nakama/data/modules/resource_rpc.ts": "c0f478ee857e7508f8f98a2fb02f9074984ffe055a3634edccae63691f6a535f",
+    "tests/test_logging_match_progression.cjs": "d7ae3b4d580c3a87cd73074c297c42fcf88a3fe4b938fb5a740c57bf2e27ae0f"
+  }
+}

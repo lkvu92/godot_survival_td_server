@@ -1,0 +1,65 @@
+{
+  "collected_at": "2026-11-21T06:36:54.381484+00:00",
+  "environment": {
+    "image": "postgres:16-alpine",
+    "image_id": "sha256:de3a4eab8fdfa507ea92aac488b916b08089e515db49b055fe71dfa271ba3a28",
+    "postgres_settings": {
+      "checkpoint_timeout": "300",
+      "fsync": "on",
+      "full_page_writes": "on",
+      "max_wal_size": "1024",
+      "server_version": "16.14",
+      "synchronous_commit": "on",
+      "wal_compression": "pglz"
+    }
+  },
+  "migration_sha256": "cc24db6ec6dd60660c741f6d579373277d19f1acd73418461aab81f8aeea1697",
+  "workload": {
+    "clients": 8,
+    "operations_per_client": 500,
+    "operations": 4000,
+    "description": "One scope per client, one gold credit per commit"
+  },
+  "elapsed_seconds": 3.566,
+  "operations_per_second": 1121.76,
+  "commit_round_trip_ms": {
+    "p50": 5.824,
+    "p95": 13.637,
+    "p99": 17.885
+  },
+  "before": {
+    "wal_lsn": "0/1535E78",
+    "table_bytes": 24576,
+    "index_bytes": 65536,
+    "wal_stats": {
+      "bytes": 5405451,
+      "records": 25228,
+      "full_page_images": 560,
+      "reset_at": "2026-11-21T06:36:48.212658+00:00"
+    }
+  },
+  "after": {
+    "wal_lsn": "0/19EC180",
+    "table_bytes": 1482752,
+    "index_bytes": 1417216,
+    "wal_stats": {
+      "bytes": 10266654,
+      "records": 77582,
+      "full_page_images": 562,
+      "reset_at": "2026-11-21T06:36:48.212658+00:00"
+    }
+  },
+  "wal_bytes": 4940552,
+  "wal_bytes_per_operation": 1235.14,
+  "wal_bytes_per_second": 1385523.33,
+  "wal_stats_delta": {
+    "bytes": 4861203,
+    "records": 52354,
+    "full_page_images": 2
+  },
+  "limitations": [
+    "Cluster WAL LSN delta includes WAL overhead and background activity.",
+    "pg_stat_wal counters and WAL insertion LSN distance are reported separately.",
+    "Synthetic SQL workload after a checkpoint, without Nakama RPC or production traffic."
+  ]
+}

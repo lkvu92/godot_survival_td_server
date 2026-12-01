@@ -11,8 +11,10 @@ const results=[];
 function test(name,fn){fn();results.push({name,result:'PASS'});}
 test('unverified lobby status denied gameplay only',()=>assert.equal(call({action:'status'}).reason,'PHONE_VERIFICATION_REQUIRED'));
 test('reject invalid DOB and non-Vietnamese phone',()=>assert.equal(call({action:'request',full_name:'Test',birth_date:'2010-02-30',phone_number:'+12025550123'}).reason,'PROFILE_INVALID'));
-test('under-16 requires guardian',()=>assert.equal(call({action:'request',full_name:'Test',birth_date:'2015-01-01',phone_number:'0901234567'}).reason,'PROFILE_INVALID'));
-test('guardian request mock only',()=>assert.equal(call({action:'request',full_name:'Test',birth_date:'2015-01-01',guardian_name:'Guardian',guardian_phone:'0901234567',guardian_consent:true}).mock,true));
+test('under-12 rejected automatically',()=>assert.equal(call({action:'request',full_name:'Child',birth_date:'2016-01-01',guardian_name:'Guardian',guardian_birth_date:'1985-01-01',guardian_phone:'0901234567',guardian_consent:true}).reason,'AGE_RESTRICTED'));
+test('under-16 requires guardian',()=>assert.equal(call({action:'request',full_name:'Test',birth_date:'2012-01-01',phone_number:'0901234567'}).reason,'PROFILE_INVALID'));
+test('guardian under 18 rejected',()=>assert.equal(call({action:'request',full_name:'Test',birth_date:'2012-01-01',guardian_name:'Young Guardian',guardian_birth_date:'2010-01-01',guardian_phone:'0901234567',guardian_consent:true}).reason,'GUARDIAN_UNDERAGE'));
+test('guardian request mock only',()=>assert.equal(call({action:'request',full_name:'Test',birth_date:'2012-01-01',guardian_name:'Guardian',guardian_birth_date:'1985-01-01',guardian_phone:'0901234567',guardian_consent:true,device_id:'dev-123'}).mock,true));
 test('wrong OTP rejected',()=>assert.equal(call({action:'verify',otp:'000000'}).reason,'OTP_INVALID'));
 test('mock success explicitly labeled and guardian ownership persisted',()=>{const r=call({action:'verify',otp:'12345'});assert.equal(r.allowed,true);assert.equal(r.verification_method,'mock');assert.equal(store.profile.value.phone_owner,'guardian');});
 test('challenge cannot be replayed',()=>assert.equal(call({action:'verify',otp:'12345'}).reason,'OTP_EXPIRED'));

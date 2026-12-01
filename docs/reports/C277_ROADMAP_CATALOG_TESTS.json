@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "scope": "catalog and session storage SQL; native/client acceptance separate",
+  "checks": [
+    "migration_rerunnable",
+    "concurrent_retry_one_row_without_update",
+    "update_delete_truncate_denied",
+    "invalid_shape_null_version_digest_denied",
+    "registration_rollback_and_distinct_content",
+    "untrusted_role_denied",
+    "session_pack_hydrate_replay_immutable_rerun",
+    "distinct_sessions_share_immutable_catalog_with_fk",
+    "missing_reference_and_internal_input_rejected",
+    "legacy_update_cannot_inject_unbound_reference",
+    "session_and_catalog_rollback_together"
+  ],
+  "footprint_probe": {
+    "rows": 1000,
+    "ref_relation_bytes": 335872,
+    "ref_jsonb_text_bytes": 172,
+    "inline_relation_bytes": 3203072,
+    "catalog_relation_bytes": 90112,
+    "inline_jsonb_text_bytes": 19967,
+    "scope": "1000 synthetic roadmap-only snapshots, seed projection; physical heap/TOAST/index, catalog includes prior fixtures; excludes full sessions, WAL, backups and load"
+  },
+  "source_sha256": {
+    "migrations/277_economy.sql": "cc24db6ec6dd60660c741f6d579373277d19f1acd73418461aab81f8aeea1697",
+    "migrations/277_roadmap_catalog.sql": "71d259cbc4f49faecea00e5c98809250b822f320f0a3e77ab3088649bad0ec8f",
+    "migrations/277_match_sessions.sql": "123d528a61ab3a63a9adb1bdfc3f6f3dcd5b9e6acecb9217fc87fe3a71607dad",
+    "migrations/277_roadmap_sessions.sql": "554abec10ba37a5d2d982d142bc34bc202dd548fd420e65c45fa0e4540d19cd0",
+    "data/arcs.json": "bb6c16d257a90ed5027347e19f470bcd63357202530f96bfa5a556f5e4223491",
+    "data/stages.json": "beb70fa24ccdc9749446601adde0d9914efec66c84bcc6e9ea6f671ec74a5f3c",
+    "data/stage_levels.json": "01c55f832fe34a3696acf8c4dd952d33ef924972fd87944614fd9ea0d5c7230d",
+    "tests/test_logging_roadmap_catalog.py": "a776212cbf2feb6cf0926978cc15e8acc46f6cc634040b5413d82ac19e521d5a"
+  }
+}

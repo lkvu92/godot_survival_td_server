@@ -1,0 +1,257 @@
+{
+  "status": "FAIL",
+  "observed_at": "2026-11-24T16:08:34.543728+00:00",
+  "scenario": "grind-lv30",
+  "virtual_users": 100,
+  "completed_users": 97,
+  "rounds_per_user": 1,
+  "cadence_ms": 0,
+  "ramp_ms_per_user": 250,
+  "elapsed_seconds": 581.234,
+  "total_requests": 3862,
+  "effective_rps": 6.64,
+  "infra_errors": 3,
+  "expected_feature_locked": 99,
+  "business_rejections": 0,
+  "rejection_codes": {},
+  "grind_summary": {
+    "target_level": 5,
+    "users_reached_target": 97,
+    "min_final_level": 4,
+    "max_final_level": 5,
+    "avg_matches_per_user": 6.9,
+    "total_matches_won": 690,
+    "total_tribulations_passed": 0
+  },
+  "assertions": {
+    "checkpoint_relogin_verified": 0,
+    "idempotent_replays_ok": 0,
+    "compliance_verified": 100,
+    "target_level_reached": 97
+  },
+  "routes": {
+    "authenticate_custom": {
+      "count": 100,
+      "ok": 100,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 237.51,
+      "p95_ms": 5985.1,
+      "p99_ms": 7251.19,
+      "max_ms": 8081.9
+    },
+    "award_stage_progression": {
+      "count": 690,
+      "ok": 690,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 22475.31,
+      "p95_ms": 28219.06,
+      "p99_ms": 29869.18,
+      "max_ms": 31697.4
+    },
+    "compliance_otp_request": {
+      "count": 100,
+      "ok": 100,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 2390.29,
+      "p95_ms": 6490.91,
+      "p99_ms": 7899.42,
+      "max_ms": 9855.44
+    },
+    "compliance_otp_verify": {
+      "count": 100,
+      "ok": 100,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 2937.87,
+      "p95_ms": 8617.77,
+      "p99_ms": 12704.61,
+      "max_ms": 12765.41
+    },
+    "compliance_profile": {
+      "count": 100,
+      "ok": 100,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 2270.51,
+      "p95_ms": 5503.57,
+      "p99_ms": 6380.45,
+      "max_ms": 6526.04
+    },
+    "create_character": {
+      "count": 100,
+      "ok": 100,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 19203.93,
+      "p95_ms": 23039.94,
+      "p99_ms": 24524.96,
+      "max_ms": 25060.32
+    },
+    "enter_server": {
+      "count": 100,
+      "ok": 100,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 2013.98,
+      "p95_ms": 4590.93,
+      "p99_ms": 6352.42,
+      "max_ms": 6433.63
+    },
+    "get_config_bootstrap": {
+      "count": 100,
+      "ok": 100,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 2500.0,
+      "p95_ms": 9558.71,
+      "p99_ms": 10974.93,
+      "max_ms": 12533.51
+    },
+    "list_servers": {
+      "count": 100,
+      "ok": 100,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 97.51,
+      "p95_ms": 4059.4,
+      "p99_ms": 5751.9,
+      "max_ms": 6148.27
+    },
+    "load_player_profile": {
+      "count": 100,
+      "ok": 100,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 10366.93,
+      "p95_ms": 14625.04,
+      "p99_ms": 18623.49,
+      "max_ms": 18921.7
+    },
+    "onboard_load_profile": {
+      "count": 100,
+      "ok": 100,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 9852.92,
+      "p95_ms": 14045.24,
+      "p99_ms": 14559.4,
+      "max_ms": 15617.95
+    },
+    "prepare_combat_items": {
+      "count": 690,
+      "ok": 690,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 5973.07,
+      "p95_ms": 10954.67,
+      "p99_ms": 12399.58,
+      "max_ms": 12897.29
+    },
+    "settle_combat_items": {
+      "count": 690,
+      "ok": 690,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 5677.26,
+      "p95_ms": 10658.1,
+      "p99_ms": 12470.04,
+      "max_ms": 12912.94
+    },
+    "start_stage": {
+      "count": 792,
+      "ok": 690,
+      "expected_locked": 99,
+      "business_rejected": 0,
+      "infra_errors": 3,
+      "p50_ms": 34688.91,
+      "p95_ms": 41200.25,
+      "p99_ms": 43662.11,
+      "max_ms": 45012.26,
+      "codes": {
+        "STAGE_LEVEL_REQUIRED": 99,
+        "TimeoutError": 3
+      }
+    }
+  },
+  "disclaimer": "Simulated virtual-user lifecycle is for clone concurrency/reconciliation testing only and does not replace real Godot UI playtesting or the 2-4 week production observation window.",
+  "isolated_clone": true,
+  "clone_nakama_nodes": 2,
+  "skip_min_duration": true,
+  "zero_virtual_users_leaked_on_dev": true,
+  "dev_fingerprint_exact_match": true,
+  "dev_fingerprint_before": {
+    "balance_rows": 124,
+    "storage_count": 117,
+    "operation_rows": 77,
+    "storage_digest": "800dd99ef0488a5a9ad2c240be302d57",
+    "legacy_open_pouches": 1,
+    "virtual_users_leaked": 0
+  },
+  "dev_fingerprint_after": {
+    "balance_rows": 124,
+    "storage_count": 117,
+    "operation_rows": 77,
+    "storage_digest": "800dd99ef0488a5a9ad2c240be302d57",
+    "legacy_open_pouches": 1,
+    "virtual_users_leaked": 0
+  },
+  "ledger_mismatch_count": 0,
+  "db_before": {
+    "db_bytes": 87751703,
+    "wal_bytes": 97202232,
+    "operations": 77,
+    "ledger_rows": 399,
+    "sessions": 2,
+    "checkpoints": 0,
+    "characters": 2,
+    "ledger_mismatch_count": 0
+  },
+  "db_after": {
+    "db_bytes": 128195607,
+    "wal_bytes": 183123000,
+    "operations": 3137,
+    "ledger_rows": 4978,
+    "sessions": 692,
+    "checkpoints": 0,
+    "characters": 102,
+    "ledger_mismatch_count": 0
+  },
+  "consumption_deltas": {
+    "db_bytes_added": 40443904,
+    "wal_bytes_generated": 85920768,
+    "operations_added": 3060,
+    "ledger_rows_added": 4579,
+    "sessions_added": 690,
+    "checkpoints_added": 0,
+    "characters_added": 100,
+    "bytes_per_virtual_user": 404439.04,
+    "wal_bytes_per_virtual_user": 859207.68,
+    "ops_per_virtual_user": 30.6,
+    "ledger_rows_per_virtual_user": 45.79
+  },
+  "nakama_tail_logs": [
+    "{\"level\":\"warn\",\"ts\":\"2026-11-24T16:05:07.643Z\",\"caller\":\"server/runtime_javascript_logger.go:84\",\"msg\":\"rpc_failure route=start_stage code=400 correlation=2f7d4616-7121-4f7b-8a18-1f0c77195990 reason=STAGE_LEVEL_REQUIRED\",\"rpc_id\":\"start_stage\"}",
+    "{\"level\":\"warn\",\"ts\":\"2026-11-24T16:05:09.425Z\",\"caller\":\"server/runtime_javascript_logger.go:84\",\"msg\":\"rpc_failure route=start_stage code=400 correlation=2872599e-cefe-41b0-ab67-d2384ca6c745 reason=STAGE_LEVEL_REQUIRED\",\"rpc_id\":\"start_stage\"}",
+    "{\"level\":\"warn\",\"ts\":\"2026-11-24T16:05:09.671Z\",\"caller\":\"server/runtime_javascript_logger.go:84\",\"msg\":\"rpc_failure route=start_stage code=400 correlation=64cc7a6e-fd65-4759-a6c3-f5260ffe0004 reason=STAGE_LEVEL_REQUIRED\",\"rpc_id\":\"start_stage\"}",
+    "{\"level\":\"warn\",\"ts\":\"2026-11-24T16:05:10.476Z\",\"caller\":\"server/runtime_javascript_logger.go:84\",\"msg\":\"rpc_failure route=start_stage code=400 correlation=a90b534d-d098-4fdf-b472-46c0fd86a821 reason=STAGE_LEVEL_REQUIRED\",\"rpc_id\":\"start_stage\"}",
+    "{\"level\":\"warn\",\"ts\":\"2026-11-24T16:05:12.934Z\",\"caller\":\"server/runtime_javascript_logger.go:84\",\"msg\":\"rpc_failure route=start_stage code=400 correlation=4eebc9fc-98c3-43f1-b002-db1e8fd2459c reason=STAGE_LEVEL_REQUIRED\",\"rpc_id\":\"start_stage\"}",
+    "{\"level\":\"warn\",\"ts\":\"2026-11-24T16:05:13.490Z\",\"caller\":\"server/runtime_javascript_logger.go:84\",\"msg\":\"rpc_failure route=start_stage code=400 correlation=2c7ff429-f89c-4024-8197-080462ed2a98 reason=STAGE_LEVEL_REQUIRED\",\"rpc_id\":\"start_stage\"}",
+    "{\"level\":\"warn\",\"ts\":\"2026-11-24T16:05:19.387Z\",\"caller\":\"server/runtime_javascript_logger.go:84\",\"msg\":\"rpc_failure route=start_stage code=400 correlation=cfb7805a-be07-4432-8092-acd02599c25f reason=STAGE_LEVEL_REQUIRED\",\"rpc_id\":\"start_stage\"}",
+    "{\"level\":\"warn\",\"ts\":\"2026-11-24T16:05:27.366Z\",\"caller\":\"server/runtime_javascript_logger.go:84\",\"msg\":\"rpc_failure route=start_stage code=400 correlation=269434c9-8e7f-48b3-b2f7-7adc5011f2c4 reason=STAGE_LEVEL_REQUIRED\",\"rpc_id\":\"start_stage\"}",
+    "{\"level\":\"warn\",\"ts\":\"2026-11-24T16:05:30.246Z\",\"caller\":\"server/runtime_javascript_logger.go:84\",\"msg\":\"rpc_failure route=start_stage code=400 correlation=89e72eff-90ee-4f5e-9d0c-d6473f887adf reason=STAGE_LEVEL_REQUIRED\",\"rpc_id\":\"start_stage\"}",
+    "{\"level\":\"warn\",\"ts\":\"2026-11-24T16:05:31.543Z\",\"caller\":\"server/runtime_javascript_logger.go:84\",\"msg\":\"rpc_failure route=start_stage code=400 correlation=8975be14-0c67-48ee-8789-b8f36b4f3b8d reason=STAGE_LEVEL_REQUIRED\",\"rpc_id\":\"start_stage\"}",
+    "{\"level\":\"warn\",\"ts\":\"2026-11-24T16:05:32.323Z\",\"caller\":\"server/runtime_javascript_logger.go:84\",\"msg\":\"rpc_failure route=start_stage code=400 correlation=1225fe64-5444-4818-b046-ec2d122c4b18 reason=STAGE_LEVEL_REQUIRED\",\"rpc_id\":\"start_stage\"}",
+    "{\"level\":\"warn\",\"ts\":\"2026-11-24T16:05:32.724Z\",\"caller\":\"server/runtime_javascript_logger.go:84\",\"msg\":\"rpc_failure route=start_stage code=400 correlation=cfc137ed-0c2f-4860-b778-a15b7c9566a0 reason=STAGE_LEVEL_REQUIRED\",\"rpc_id\":\"start_stage\"}",
+    "{\"level\":\"warn\",\"ts\":\"2026-11-24T16:05:33.587Z\",\"caller\":\"server/runtime_javascript_logger.go:84\",\"msg\":\"rpc_failure route=start_stage code=400 correlation=dd1bd5c9-3289-4419-a821-f6b5d304c003 reason=STAGE_LEVEL_REQUIRED\",\"rpc_id\":\"start_stage\"}",
+    "{\"level\":\"warn\",\"ts\":\"2026-11-24T16:05:34.354Z\",\"caller\":\"server/runtime_javascript_logger.go:84\",\"msg\":\"rpc_failure route=start_stage code=400 correlation=370a4b2a-89b2-448f-a917-91a5ab83d055 reason=STAGE_LEVEL_REQUIRED\",\"rpc_id\":\"start_stage\"}",
+    "{\"level\":\"warn\",\"ts\":\"2026-11-24T16:05:35.303Z\",\"caller\":\"server/runtime_javascript_logger.go:84\",\"msg\":\"rpc_failure route=start_stage code=400 correlation=84e9ed97-03de-40d0-81b5-159306d071f5 reason=STAGE_LEVEL_REQUIRED\",\"rpc_id\":\"start_stage\"}",
+    "{\"level\":\"warn\",\"ts\":\"2026-11-24T16:05:38.284Z\",\"caller\":\"server/runtime_javascript_logger.go:84\",\"msg\":\"rpc_failure route=start_stage code=400 correlation=ce03626d-0738-4002-8967-d223be873d72 reason=STAGE_LEVEL_REQUIRED\",\"rpc_id\":\"start_stage\"}",
+    "{\"level\":\"warn\",\"ts\":\"2026-11-24T16:05:39.830Z\",\"caller\":\"server/runtime_javascript_logger.go:84\",\"msg\":\"rpc_failure route=start_stage code=400 correlation=648e9a93-1678-4d02-a881-8fe76eb2c68a reason=STAGE_LEVEL_REQUIRED\",\"rpc_id\":\"start_stage\"}",
+    "{\"level\":\"warn\",\"ts\":\"2026-11-24T16:05:48.319Z\",\"caller\":\"server/runtime_javascript_logger.go:84\",\"msg\":\"rpc_failure route=start_stage code=400 correlation=e2bcd4fc-81b3-4f98-856e-5eaf5f6194ab reason=STAGE_LEVEL_REQUIRED\",\"rpc_id\":\"start_stage\"}",
+    "{\"level\":\"warn\",\"ts\":\"2026-11-24T16:05:50.464Z\",\"caller\":\"server/runtime_javascript_logger.go:84\",\"msg\":\"rpc_failure route=start_stage code=400 correlation=f564cc27-b2d3-46f0-b8c2-8fa7325e0db1 reason=STAGE_LEVEL_REQUIRED\",\"rpc_id\":\"start_stage\"}",
+    "{\"level\":\"warn\",\"ts\":\"2026-11-24T16:05:50.823Z\",\"caller\":\"server/runtime_javascript_logger.go:84\",\"msg\":\"rpc_failure route=start_stage code=400 correlation=03bbf410-2979-4b2e-94a8-1d8c67ddd115 reason=STAGE_LEVEL_REQUIRED\",\"rpc_id\":\"start_stage\"}"
+  ]
+}

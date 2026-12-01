@@ -1,0 +1,5 @@
+{
+  "status": "PLAN_ONLY",
+  "scope": "runtime DB credentials only",
+  "flags_changed": false
+}

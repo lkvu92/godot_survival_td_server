@@ -1,0 +1,68 @@
+{
+  "status": "SUPERSEDED",
+  "contract_version": "1.74.0",
+  "recorded_at": "2026-11-18T02:45:10.010411+00:00",
+  "scope": "actual frozen persistent growth preparation in Node and native JSONB growth helper; no public session cutover",
+  "targeted_commands": {
+    "test_first_clear_exp.cjs": {
+      "exit_code": 0,
+      "output": "PASS first-clear EXP: normal first/repeat/difficulty/loss/replay/conflict, active EXP boost; training victory/defeat/repeat grant zero User/Hero EXP\nPASS C186 campaign EXP: legacy overflow capped; normal hero level progression preserved\nPASS C225 persistent hero reaches 70 under account cap; max EXP is zero\nPASS C277 settlement preparation: real planner has no writes/events/leaderboard, ordered observations, failed CAS emits nothing, terminal replay no effects\nPASS C277 frozen settlement reward plan: snapshot grade/EXP/cap/loot/tickets, zero multiplier, no current reward policy reads or side effects, route/config rejection\nPASS C277 frozen settlement wear: actual planner uses snapshot cost/current cast wear, win/loss/zero, no current config or durable effects, changed instance rejected"
+    },
+    "test_stage_reward_ads.cjs": {
+      "exit_code": 0,
+      "output": "PASS C134: real settlement/prepare/grant, EXP+Gold+identical loot x2, forged data ignored, replay/CAS/crash recovery, five/day/reset, loss/training/cancel blocked and dynamic System amounts/limits"
+    }
+  },
+  "counts": {
+    "settlement_growth_groups": 6,
+    "equipment_groups": 17,
+    "native_groups": 98,
+    "sql_groups": 155,
+    "static_pass_lines": 103
+  },
+  "source_sha256": {
+    "nakama/data/modules/progression_rpc.ts": "310e0cebc2ed03b9b80df16fab13679930adf6249e3d669f66514b35c38602b3",
+    "nakama/data/modules/resource_rpc.ts": "9b064d2f07140b72cdf5f8195ebd4e4d9284e8be3f5c1684af4504ffba57e837",
+    "nakama/data/modules/build/progression_rpc.js": "cfd25d0cec16b186a2cf7fcadd084788ec6a5f2f2bde1a3aa1b08f1d130d0b7c",
+    "nakama/data/modules/build/resource_rpc.js": "2ea22aa1e26cb8bca198898bc1d35a84d9ab153675a53049f14f4f04c54f9e4c",
+    "tests/test_logging_campaign_settlement_growth.cjs": "e4c06ca30292e42d58edcb7b0fbcf4a15210047818fa4fcb848f240835c414e0",
+    "tests/test_logging_nakama_bridge.py": "a3efdc09b2228522bb189d60095035c9c5cbbcd0ee832454636dde34ad18b124",
+    "tests/run_static_tests.ps1": "dc3dbe830d5437093a5872092a66c6ac7de6019581ee6375eedcc045b86def6a",
+    "docs/contracts/C277_LOG_SANITY_QUERY.md": "bc2806660c06cf853597c9c3d7fdca01b482d328080ec8aab76cd4f6c2968e7a",
+    "docs/contracts/REGISTRY.json": "61787c3f0e65437e5ad5d3a51f40bcef1ae92c59e444d7b37d850719db354ca2",
+    "docs/INDEX.md": "e6bdadfe0448a32c0531cd094894f928f001878cc6978e855ef58a915ba04d29",
+    "docs/C277_FROZEN_SETTLEMENT_INPUTS.md": "9eb5e93b3ef3d4cd1640457e97e11102554323d2e6dead2871acf5913e1130d0"
+  },
+  "report_sha256": {
+    "C277_FROZEN_GROWTH_SQL_TESTS.json": "f9074e8d8d3989ceda4e08a7cea005a151e9fd5d644b7e61f09280ce74b570a4",
+    "C277_SETTLEMENT_GROWTH_TESTS.json": "92550e1c9040163d4ac58db5a886386c1fd5b2aec1642adcac447b4732cc34aa",
+    "C277_CAMPAIGN_EQUIPMENT_INPUT_TESTS.json": "e8d1e61f956269a924361bf73e83dbe71288c07173f627f62cf2d5d6e20b4082",
+    "C277_CAMPAIGN_START_PREPARE_TESTS.json": "f308e5b039b61f1dea02c0cf4be01c1fe40da85fb565e38186449cd9f55bae04",
+    "C277_NAKAMA_BRIDGE_TESTS.json": "7a28ed3cbf2891fb27d6eec7269109b881cf7b9d2ff5205053b926f062eaee72"
+  },
+  "commands": {
+    "build": {
+      "exit_code": 0,
+      "log_sha256": "c3d881a0d4de9144335369f040bcde032417d0262446d351d5c8b6f1a9972756"
+    },
+    "server_static": {
+      "exit_code": 0,
+      "log_sha256": "ff2c7a0d409b4d6798b7848966f5579fc38ae1c80600c03399ea33c6203b93ff"
+    },
+    "sql": {
+      "exit_code": 0
+    },
+    "native": {
+      "exit_code": 0,
+      "godot_http": "NOT_RUN"
+    }
+  },
+  "limitations": [
+    "Actual growth settlement tested in Node with cultivation/unlock/stamina refill/item grant isolated; native tests the growth scope helper, not complete business settlement",
+    "boost/cultivation/unlock/stamina policy bindings remain open",
+    "public start/settlement SQL routing and atomic source progress remain open",
+    "no Godot SDK HTTP rerun, production rollout, load/mobile, retention or observation acceptance"
+  ],
+  "superseded_by": "C277_SNAPSHOT_V3_ACCEPTANCE.json",
+  "superseded_reason": "Snapshot v3, client reader and shared component/native/SDK reports regenerated; retain v1.74 historical evidence."
+}

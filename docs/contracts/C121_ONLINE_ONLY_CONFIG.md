@@ -1,8 +1,8 @@
 # C121 Online-only gameplay configuration
 
-Version: 1.3.0
+Version: 1.4.0
 Status: ACTIVE
-Updated: 2026-10-19
+Updated: 2026-11-25
 
 ## Authority and storage
 
@@ -82,3 +82,28 @@ removing packaged JSON is not a secrecy guarantee.
 C144 client API version is 1.1.0. A complete published system.stage_sweep is required by client bootstrap and campaign start before stamina debit. Invalid supplied sweep settings are rejected on publication. Missing/invalid rules have no local fallback; see C144_STAGE_SWEEP.md.
 
 Changelog 1.3.0 (2026-11-03): C252 moves client bulk parse/validation to worker, pure element-matrix validation and opt-out of live matchup prepare for admission only. Gameplay/default compilation and authority rules unchanged; desktop regressions PASS.
+
+
+## Mandatory application update (2026-11-25)
+
+Published system.min_app_version is the required app SemVer, independent of config_version.
+All authenticated player gameplay RPCs pass a common app-version check before admission,
+feature checks and business writes, including legacy handlers without individual wrappers.
+Explicit exemptions: bootstrap (performs its own version check), account/session discovery,
+identity/compliance/account recovery, administrative/operator RPCs and trusted billing callbacks.
+Do not block provider fulfillment or account recovery because of an app version.
+Missing/invalid app SemVer is treated as 0.0.0; no release/invalid policy fails closed.
+Force-update response: {success:false,status:"force_update",error:"force_update",code:426,
+config_version,min_app_version,latest_app_version,store_url}. Platform-specific URLs come
+from system.store_urls; only Android can use the release store_url fallback.
+Client sends platform with app/config versions on every RPC. A latched force-update state
+clears readiness, invalidates outstanding config generations and rejects new gameplay RPCs.
+Outstanding successes cannot restore readiness or overwrite the update blocker. Scene
+routing is deferred and clears pause. Loading always prioritizes the update blocker over
+retry/profile/catalog errors, including publication between bootstrap and catalog loading.
+The latch lasts until session reset (a new login validates the published policy again).
+Heartbeat is a bounded periodic bootstrap check; background/billing/ad operations defer
+it, ordinary concurrent RPCs do not indefinitely starve the check. No realtime push or
+revocation of already committed server transactions is claimed. No offline fallback.
+
+Changelog 1.4.0 (2026-11-25): Central player RPC version gate, platform URL, persistent client blocker and race-safe loading.

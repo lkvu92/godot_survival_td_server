@@ -8,7 +8,7 @@ const adminPlayerDataExport:nkruntime.RpcFunction=(ctx,_logger,nk,payload)=>{
  const playtime=nk.sqlQuery('SELECT game_id,day,seconds::text AS recorded_seconds FROM compliance_playtime WHERE user_id=$1::uuid ORDER BY day,game_id LIMIT 10001',[req.user_id]);
  if(playtime.length>10000)return serverFailure('EXPORT_TOO_LARGE',413,'Dữ liệu vượt giới hạn xuất');
  const characters=nk.sqlQuery('SELECT server_id,generation,status,created_at,last_entered_at FROM player_characters WHERE account_id=$1::uuid ORDER BY server_id',[req.user_id]);
- const identity=nk.sqlQuery(`SELECT collection,key,jsonb_build_object('full_name',value->'full_name','birth_date',value->'birth_date','phone_number',value->'phone_number','guardian_name',value->'guardian_name','phone_owner',value->'phone_owner','is_phone_verified',value->'is_phone_verified','verified_at',value->'verified_at','email',value->'email')::text AS profile FROM storage WHERE user_id=$1::uuid AND ((collection='compliance_activation' AND key='profile') OR (collection='player_compliance_profiles' AND key='profile')) ORDER BY collection`,[req.user_id]);
+ const identity=nk.sqlQuery(`SELECT collection,key,jsonb_build_object('full_name',value->'full_name','birth_date',value->'birth_date','phone_number',value->'phone_number','guardian_name',value->'guardian_name','guardian_birth_date',value->'guardian_birth_date','phone_owner',value->'phone_owner','is_phone_verified',value->'is_phone_verified','verified_at',value->'verified_at','email',value->'email')::text AS profile FROM storage WHERE user_id=$1::uuid AND ((collection='compliance_activation' AND key='profile') OR (collection='player_compliance_profiles' AND key='profile')) ORDER BY collection`,[req.user_id]);
  const inventory=nk.sqlQuery(`SELECT key,(value->'items')::text AS items,update_time FROM storage WHERE user_id=$1::uuid AND collection='player_inventory' ORDER BY key LIMIT 10001`,[req.user_id]);
  const resources=nk.sqlQuery(`SELECT key,(value->'resources')::text AS resources,update_time FROM storage WHERE user_id=$1::uuid AND collection='player_profiles' ORDER BY key LIMIT 10001`,[req.user_id]);
  const payments=nk.sqlQuery(accountHistoryQuery(),[req.user_id,'','','',10001]);
@@ -20,8 +20,13 @@ const adminPlayerDataExport:nkruntime.RpcFunction=(ctx,_logger,nk,payload)=>{
  const archived=JSON.parse(archiveResponse.body);
  if(archived.success!==true||!Array.isArray(archived.records))return serverFailure('ARCHIVE_UNAVAILABLE',503,'Phản hồi danh tính lưu trữ không hợp lệ');
  if(inventory.length>10000||resources.length>10000||payments.length>10000)return serverFailure('EXPORT_TOO_LARGE',413,'Dữ liệu vượt giới hạn xuất');
- nk.sqlExec(`CREATE TABLE IF NOT EXISTS player_data_export_audit(id BIGSERIAL PRIMARY KEY,actor_id UUID NOT NULL,subject_id UUID NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`,[]);
- nk.sqlExec('INSERT INTO player_data_export_audit(actor_id,subject_id) VALUES($1::uuid,$2::uuid)',[ctx.userId,req.user_id]);
+ const exportRequestId=typeof req.request_id==='string'&&/^[a-zA-Z0-9_-]{8,100}$/.test(req.request_id)?req.request_id:nk.uuidv4();
+ const exportReason=typeof req.reason==='string'&&req.reason.trim()?req.reason.trim().slice(0,500):'player_data_export';
+ nk.sqlQuery(`WITH ins AS (
+   INSERT INTO player_data_export_audit(actor_id,subject_id,reason,request_id)
+   VALUES($1::uuid,$2::uuid,$3,$4) RETURNING id
+  ) SELECT log_economy.record_admin_audit($1,'account',$2,'account','player_data_export',$3,$4,'{}'::jsonb,jsonb_build_object('export_audit_id',id)) FROM ins`,
+  [ctx.userId,req.user_id,exportReason,exportRequestId]);
  return JSON.stringify({success:true,schema_version:3,generated_at:new Date().toISOString(),user_id:req.user_id,account:account[0],characters,playtime,identity,archived_identity:archived.records,inventory,resources,payments,warnings:['Thời gian là số giây đã ghi nhận; chưa bao gồm lease đang chạy.','Túi đồ và số dư là trạng thái hiện tại; chưa phải lịch sử mọi biến động.','Số tiền thanh toán chưa xác minh được giữ null; không suy từ giá catalog.'].concat(archived.warnings||[])});
 };
 // C143: registry administration and explicitly planned, generation-scoped lifecycle.
@@ -103,8 +108,11 @@ function serverAdminHandler(action: string): nkruntime.RpcFunction {
                 INSERT INTO game_servers(server_id,display_name,status,opens_at,allow_new_characters,config_version,create_request_id,create_payload)
                 VALUES($1,$2,'disabled',$3::TIMESTAMPTZ,$4,$5,$6,$7::JSONB) ON CONFLICT DO NOTHING RETURNING *
             ), audited AS (
-                INSERT INTO server_operation_audit(server_id,actor_id,action,reason,after_revision)
-                SELECT server_id,$8::UUID,'create',$9,revision FROM created RETURNING id
+                INSERT INTO server_operation_audit(server_id,actor_id,action,reason,after_revision,request_id,target_id,before_data,after_data)
+                SELECT server_id,$8::UUID,'create',$9,revision,$6,server_id,'{}'::jsonb,to_jsonb(created) FROM created RETURNING id
+            ), economy_audit AS (
+                SELECT log_economy.record_admin_audit($8::text,'server',server_id,server_id,'server_create',$9,$6,'{}'::jsonb,to_jsonb(created))
+                FROM created
             ) SELECT ${SERVER_ADMIN_PUBLIC_FIELDS} FROM created`,[req.server_id,req.display_name.trim(),req.opens_at,
                 req.allow_new_characters===true,req.config_version,req.request_id,canonical,ctx.userId,req.reason.trim()]);
             if(!rows.length) {
@@ -118,6 +126,7 @@ function serverAdminHandler(action: string): nkruntime.RpcFunction {
             return JSON.stringify({success:true,server:rows[0],replayed:false});
         }
         if(!Number.isSafeInteger(req.expected_revision)||req.expected_revision<1)return serverFailure('REVISION_REQUIRED',400,'Expected revision required');
+        const opRequestId=typeof req.request_id==='string'&&/^[a-zA-Z0-9_-]{8,100}$/.test(req.request_id)?req.request_id:`${action}:${req.server_id}:rev${req.expected_revision}`;
         if(action==='expire_pending') {
             const rows=nk.sqlQuery(`WITH fenced AS (
               UPDATE game_servers SET revision=revision+1,updated_at=NOW() WHERE server_id=$1 AND revision=$2 AND status='disabled' AND active_requests=0
@@ -130,47 +139,69 @@ function serverAdminHandler(action: string): nkruntime.RpcFunction {
               UPDATE monetization_ad_rewards a SET status='expired' FROM fenced f WHERE a.target_server_id=f.server_id AND a.target_generation=f.generation
                 AND a.status='prepared' AND a.expires_at<=NOW() RETURNING a.ad_session_id
             ), audit AS (
-              INSERT INTO server_operation_audit(server_id,actor_id,action,reason,before_revision,after_revision)
-              SELECT server_id,$3::UUID,'expire_pending',$4,$2,revision FROM fenced
-            ) SELECT f.*,(SELECT COUNT(*) FROM orders) AS expired_orders,(SELECT COUNT(*) FROM ads) AS expired_ads FROM fenced f`,[req.server_id,req.expected_revision,ctx.userId,req.reason.trim()]);
+              INSERT INTO server_operation_audit(server_id,actor_id,action,reason,before_revision,after_revision,request_id,target_id,before_data,after_data)
+              SELECT server_id,$3::UUID,'expire_pending',$4,$2,revision,$5,server_id,jsonb_build_object('revision',$2),jsonb_build_object('revision',revision) FROM fenced
+            ), economy_audit AS (
+              SELECT log_economy.record_admin_audit($3::text,'server',server_id,server_id,'server_expire_pending',$4,$5,
+                jsonb_build_object('revision',$2),jsonb_build_object('revision',revision,'expired_orders',(SELECT COUNT(*) FROM orders),'expired_ads',(SELECT COUNT(*) FROM ads)))
+              FROM fenced
+            ) SELECT f.*,(SELECT COUNT(*) FROM orders) AS expired_orders,(SELECT COUNT(*) FROM ads) AS expired_ads FROM fenced f`,[req.server_id,req.expected_revision,ctx.userId,req.reason.trim(),opRequestId]);
             return rows.length?JSON.stringify({success:true,server:rows[0]}):serverFailure('SERVER_NOT_DRAINED',409,'Disable/drain and refresh revision first');
         }
         if(action==='disable') {
-            const rows=nk.sqlQuery(`WITH changed AS (
+            const rows=nk.sqlQuery(`WITH prev AS (
+                SELECT status,revision FROM game_servers WHERE server_id=$1 AND revision=$2
+            ), changed AS (
                 UPDATE game_servers SET status='disabled',revision=revision+1,updated_at=NOW()
                 WHERE server_id=$1 AND revision=$2 AND status IN ('open','scheduled','maintenance','disabled')
                 RETURNING ${SERVER_ADMIN_PUBLIC_FIELDS},active_requests
             ), audited AS (
-                INSERT INTO server_operation_audit(server_id,actor_id,action,reason,before_revision,after_revision)
-                SELECT server_id,$3::UUID,'disable',$4,$2,revision FROM changed RETURNING id
-            ) SELECT * FROM changed`,[req.server_id,req.expected_revision,ctx.userId,req.reason.trim()]);
+                INSERT INTO server_operation_audit(server_id,actor_id,action,reason,before_revision,after_revision,request_id,target_id,before_data,after_data)
+                SELECT c.server_id,$3::UUID,'disable',$4,$2,c.revision,$5,c.server_id,
+                  (SELECT to_jsonb(p) FROM prev p),to_jsonb(c) FROM changed c RETURNING id
+            ), economy_audit AS (
+                SELECT log_economy.record_admin_audit($3::text,'server',c.server_id,c.server_id,'server_disable',$4,$5,
+                  (SELECT to_jsonb(p) FROM prev p),to_jsonb(c)) FROM changed c
+            ) SELECT * FROM changed`,[req.server_id,req.expected_revision,ctx.userId,req.reason.trim(),opRequestId]);
             return rows.length?JSON.stringify({success:true,server:rows[0],drained:Number(rows[0].active_requests)===0}):serverFailure('REVISION_OR_STATE_CONFLICT',409,'Server revision or state changed');
         }
         if(action==='enable') {
             if(!ctx.env || ctx.env.MULTI_SERVER_ENABLED!=='true')return serverFailure('FEATURE_DISABLED',409,'Enable multi-server only after migration and acceptance');
-            const rows=nk.sqlQuery(`WITH changed AS (
+            const rows=nk.sqlQuery(`WITH prev AS (
+              SELECT status,revision FROM game_servers WHERE server_id=$1 AND revision=$2
+            ), changed AS (
               UPDATE game_servers s SET status='open',revision=revision+1,updated_at=NOW()
               WHERE s.server_id=$1 AND s.revision=$2 AND s.status IN ('disabled','maintenance','scheduled') AND s.active_requests=0
                 AND NOT EXISTS(SELECT 1 FROM server_lifecycle_jobs j WHERE j.server_id=s.server_id AND j.status<>'succeeded')
                 AND EXISTS(SELECT 1 FROM remote_config_releases r WHERE r.config_version=s.config_version)
               RETURNING ${SERVER_ADMIN_PUBLIC_FIELDS}
             ), audited AS (
-              INSERT INTO server_operation_audit(server_id,actor_id,action,reason,before_revision,after_revision)
-              SELECT server_id,$3::UUID,'enable',$4,$2,revision FROM changed RETURNING id
-            ) SELECT * FROM changed`,[req.server_id,req.expected_revision,ctx.userId,req.reason.trim()]);
+              INSERT INTO server_operation_audit(server_id,actor_id,action,reason,before_revision,after_revision,request_id,target_id,before_data,after_data)
+              SELECT c.server_id,$3::UUID,'enable',$4,$2,c.revision,$5,c.server_id,
+                (SELECT to_jsonb(p) FROM prev p),to_jsonb(c) FROM changed c RETURNING id
+            ), economy_audit AS (
+              SELECT log_economy.record_admin_audit($3::text,'server',c.server_id,c.server_id,'server_enable',$4,$5,
+                (SELECT to_jsonb(p) FROM prev p),to_jsonb(c)) FROM changed c
+            ) SELECT * FROM changed`,[req.server_id,req.expected_revision,ctx.userId,req.reason.trim(),opRequestId]);
             return rows.length?JSON.stringify({success:true,server:rows[0]}):serverFailure('REVISION_OR_STATE_CONFLICT',409,'Server state, config or drain check failed');
         }
         if(action==='update') {
             if(typeof req.display_name!=='string'||!req.display_name.trim()||req.display_name.length>100||typeof req.allow_new_characters!=='boolean'
               ||typeof req.opens_at!=='string'||!Number.isFinite(Date.parse(req.opens_at)))return serverFailure('INVALID_UPDATE',400,'Name, opening time and admission flag required');
-            const rows=nk.sqlQuery(`WITH changed AS (
+            const rows=nk.sqlQuery(`WITH prev AS (
+              SELECT display_name,opens_at,allow_new_characters,revision FROM game_servers WHERE server_id=$1 AND revision=$2
+            ), changed AS (
               UPDATE game_servers SET display_name=$3,opens_at=$4::TIMESTAMPTZ,allow_new_characters=$5,
                 revision=revision+1,updated_at=NOW() WHERE server_id=$1 AND revision=$2 AND status IN ('disabled','maintenance','scheduled','open')
               RETURNING ${SERVER_ADMIN_PUBLIC_FIELDS}
             ), audited AS (
-              INSERT INTO server_operation_audit(server_id,actor_id,action,reason,before_revision,after_revision)
-              SELECT server_id,$6::UUID,'update',$7,$2,revision FROM changed RETURNING id
-            ) SELECT * FROM changed`,[req.server_id,req.expected_revision,req.display_name.trim(),req.opens_at,req.allow_new_characters,ctx.userId,req.reason.trim()]);
+              INSERT INTO server_operation_audit(server_id,actor_id,action,reason,before_revision,after_revision,request_id,target_id,before_data,after_data)
+              SELECT c.server_id,$6::UUID,'update',$7,$2,c.revision,$8,c.server_id,
+                (SELECT to_jsonb(p) FROM prev p),to_jsonb(c) FROM changed c RETURNING id
+            ), economy_audit AS (
+              SELECT log_economy.record_admin_audit($6::text,'server',c.server_id,c.server_id,'server_update',$7,$8,
+                (SELECT to_jsonb(p) FROM prev p),to_jsonb(c)) FROM changed c
+            ) SELECT * FROM changed`,[req.server_id,req.expected_revision,req.display_name.trim(),req.opens_at,req.allow_new_characters,ctx.userId,req.reason.trim(),opRequestId]);
             return rows.length?JSON.stringify({success:true,server:rows[0]}):serverFailure('REVISION_OR_STATE_CONFLICT',409,'Server revision or state changed');
         }
         return serverFailure('UNSUPPORTED_ACTION',400,'Unsupported action');
@@ -236,8 +267,16 @@ function createServerLifecycleTables(nk:nkruntime.Nakama):void {
       ELSE
         IF p.action='delete' THEN UPDATE game_servers SET status='deleting',revision=revision+1,updated_at=NOW() WHERE server_id=p.server_id; END IF;
       END IF;
-      INSERT INTO server_operation_audit(server_id,actor_id,action,reason,before_revision,after_revision)
-        SELECT p.server_id,actor,p.action,p.reason,p.revision,revision FROM game_servers WHERE server_id=p.server_id;
+      INSERT INTO server_operation_audit(server_id,actor_id,action,reason,before_revision,after_revision,request_id,target_id,before_data,after_data)
+        SELECT p.server_id,actor,p.action,p.reason,p.revision,revision,rid,p.server_id,
+          jsonb_build_object('generation',p.generation,'revision',p.revision),
+          jsonb_build_object('generation',generation,'revision',revision,'job_id',jid)
+        FROM game_servers WHERE server_id=p.server_id;
+      PERFORM log_economy.record_admin_audit(actor::text,'server',p.server_id,p.server_id||':g'||p.generation,
+        'server_lifecycle_'||p.action,p.reason,rid,
+        jsonb_build_object('generation',p.generation,'revision',p.revision),
+        jsonb_build_object('generation',generation,'revision',revision,'job_id',jid))
+        FROM game_servers WHERE server_id=p.server_id;
       RETURN (SELECT to_jsonb(x) FROM server_lifecycle_jobs x WHERE x.id=jid);
     END $life$;`,[]);
     // Exact, registered ownership only. Unknown collections are reported, never deleted.
@@ -298,17 +337,28 @@ function serverLifecycleHandler(action:string):nkruntime.RpcFunction {
                               SELECT j.* FROM server_lifecycle_jobs j JOIN game_servers s ON s.server_id=j.server_id
                               WHERE j.id=$1::UUID AND j.lease_token=$2::UUID AND s.active_requests=0
                                 AND s.status IN ('disabled','deleting','deleted') FOR UPDATE OF j,s
-                            ), awards AS (DELETE FROM server_weekly_awards WHERE server_id=$3 AND generation=$4 AND EXISTS(SELECT 1 FROM locked)),
+                            ), reward_lists AS (DELETE FROM leaderboard_reward_lists WHERE server_id=$3 AND $5='delete' AND EXISTS(SELECT 1 FROM locked)),
+                            awards AS (DELETE FROM server_weekly_awards WHERE server_id=$3 AND generation=$4 AND EXISTS(SELECT 1 FROM locked)),
                             scores AS (DELETE FROM server_weekly_scores WHERE server_id=$3 AND generation=$4 AND EXISTS(SELECT 1 FROM locked)),
                             periods AS (DELETE FROM server_weekly_periods WHERE server_id=$3 AND generation=$4 AND EXISTS(SELECT 1 FROM locked)),
                             characters AS (DELETE FROM player_characters WHERE server_id=$3 AND generation=$4 AND EXISTS(SELECT 1 FROM locked)),
                             prefs AS (UPDATE player_server_preferences SET last_server_id=NULL WHERE last_server_id=$3 AND $5='delete' AND EXISTS(SELECT 1 FROM locked)),
                             registry AS (UPDATE game_servers SET status='deleted',revision=revision+1,updated_at=NOW() WHERE server_id=$3 AND $5='delete' AND EXISTS(SELECT 1 FROM locked))
-                            UPDATE server_lifecycle_jobs SET status='succeeded',phase='complete',finished_at=NOW(),lease_until=NULL
-                              WHERE id IN(SELECT id FROM locked) RETURNING id`,[job.id,token,job.server_id,job.generation,job.action]);
+                            , done_job AS (
+                              UPDATE server_lifecycle_jobs SET status='succeeded',phase='complete',finished_at=NOW(),lease_until=NULL
+                                WHERE id IN(SELECT id FROM locked) RETURNING id,server_id,generation,action
+                            ) SELECT log_economy.record_admin_audit($6::text,'server',server_id,server_id||':g'||generation,
+                                'server_lifecycle_complete','lifecycle job step completed',id::text,
+                                jsonb_build_object('cursor',$7::int),jsonb_build_object('status','succeeded','cursor',$8::int))
+                              FROM done_job`,[job.id,token,job.server_id,job.generation,job.action,ctx.userId,Number(job.cursor),end]);
                         } else nk.sqlExec('UPDATE server_lifecycle_jobs SET lease_until=NULL,lease_token=NULL WHERE id=$1::UUID AND lease_token=$2::UUID',[job.id,token]);
                     } catch(error) {
-                        nk.sqlExec(`UPDATE server_lifecycle_jobs SET status='blocked',error=$3,lease_until=NULL,lease_token=NULL WHERE id=$1::UUID AND lease_token=$2::UUID`,[job.id,token,String(error)]);
+                        nk.sqlQuery(`WITH blocked AS (
+                          UPDATE server_lifecycle_jobs SET status='blocked',error=$3,lease_until=NULL,lease_token=NULL
+                          WHERE id=$1::UUID AND lease_token=$2::UUID RETURNING id,server_id,generation
+                        ) SELECT log_economy.record_admin_audit($4::text,'server',server_id,server_id||':g'||generation,
+                          'server_lifecycle_blocked','lifecycle job step blocked',id::text||':blocked','{}'::jsonb,jsonb_build_object('error',$3))
+                          FROM blocked`,[job.id,token,String(error),ctx.userId]);
                         throw error;
                     }
                 }
@@ -366,10 +416,18 @@ function serverFinancialHandler(retry:boolean):nkruntime.RpcFunction {
         if(!rows.length)return serverFailure('EVENT_NOT_PENDING',404,'Pending event not found');
         const event=rows[0],body=parseJsonb(event.payload);
         if(event.event_type!=='admob_ssv')return serverFailure('RECONCILIATION_POLICY_REQUIRED',409,'This financial event requires reviewed compensation/revocation, not reward replay');
+        const retryReason=typeof req.reason==='string'&&req.reason.trim()?req.reason.trim().slice(0,500):'admin_financial_retry';
+        const retryRequestId=typeof req.request_id==='string'&&/^[a-zA-Z0-9_-]{8,100}$/.test(req.request_id)?req.request_id:String(event.event_id);
         body.verifier_secret=String(ctx.env.MONETIZATION_VERIFIER_SECRET||'');
         // The recipient's account and original server admission guards still apply.
         const result=JSON.parse(withActiveAccount(nk,String(event.user_id),()=>admobSsvConfirm(ctx,logger,nk,JSON.stringify(body))));
-        if(result.status==='success'&&result.data&&result.data.granted===true)nk.sqlExec("UPDATE server_financial_inbox SET status='resolved' WHERE event_id=$1",[event.event_id]);
+        if(result.status==='success'&&result.data&&result.data.granted===true){
+            nk.sqlQuery(`WITH resolved AS (
+              UPDATE server_financial_inbox SET status='resolved' WHERE event_id=$1 AND status='pending' RETURNING event_id,user_id,target_server_id,target_generation
+            ) SELECT log_economy.record_admin_audit($2::text,'financial_event',event_id::text,target_server_id||':g'||target_generation,
+              'admin_financial_retry',$3,$4,jsonb_build_object('status','pending'),jsonb_build_object('status','resolved','user_id',user_id))
+              FROM resolved`,[event.event_id,ctx.userId,retryReason,retryRequestId]);
+        }
         return JSON.stringify({success:result.status==='success',result});
     };
 }

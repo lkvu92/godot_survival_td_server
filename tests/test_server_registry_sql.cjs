@@ -51,6 +51,16 @@ try{
   assert.equal(call('create',{...req,request_id:'other_request',config_version:999}).reason,'CONFIG_NOT_FOUND');
   assert.equal(call('list',{}).servers.length,1);
   assert.equal(call('inspect',{server_id:'s002'}).server.character_count,0);
+  const registryState=()=>nk.sqlQuery("SELECT status,revision FROM game_servers WHERE server_id='s002'",[])[0];
+  const beforeDisable=registryState();
+  execute("ALTER TABLE server_operation_audit ADD CONSTRAINT fixture_disable_audit_failure CHECK (action <> 'disable')");
+  try {
+    assert.throws(()=>call('disable',{server_id:'s002',expected_revision:1,reason:'disable test'}),/fixture_disable_audit_failure/);
+    assert.deepStrictEqual(registryState(),beforeDisable);
+    assert.equal(nk.sqlQuery("SELECT count(*) FROM server_operation_audit WHERE action='disable'",[])[0].count,0);
+  } finally {
+    execute('ALTER TABLE server_operation_audit DROP CONSTRAINT fixture_disable_audit_failure');
+  }
   assert.equal(call('disable',{server_id:'s002',expected_revision:1,reason:'disable test'}).server.revision,2);
   assert.equal(call('disable',{server_id:'s002',expected_revision:1,reason:'stale'}).reason,'REVISION_OR_STATE_CONFLICT');
   assert.equal(nk.sqlQuery('SELECT COUNT(*)::INT AS count FROM server_operation_audit',[])[0].count,2,'replay/conflict cannot append audit mutation');

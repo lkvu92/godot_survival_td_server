@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "scope": "single-statement campaign snapshot compiler and private stored resume admission; no handler or envelope cutover",
+  "checks": [
+    "one_statement_compiles_loadout_wave_reward_and_admitted_release_with_no_live_config_fallback",
+    "compiled_snapshot_detaches_from_all_source_families",
+    "native_binary_jsonb_aggregate_roundtrip",
+    "wire_and_inner_limits_missing_sources_changed_content_release_and_cost_reject",
+    "reward_compiler_uses_explicit_captured_release_rules",
+    "stored_complete_snapshot_binary_and_key_order_roundtrip_without_current_config",
+    "v3_requires_bounded_stamina_boost_block_and_legacy_v1_v2_do_not_synthesize_it",
+    "v2_requires_combat_rules_and_v1_read_does_not_invent_them",
+    "combat_curve_preserves_all_49_historical_thresholds_rejects_bad_rules_and_is_detached",
+    "partial_and_cross_mixed_blocks_versions_route_exp_time_and_release_reject",
+    "settlement_receipt_precedes_full_admission_but_unsettled_corruption_and_rule_mismatch_reject",
+    "start_rule_identity_admission_precedes_sql",
+    "jsonb_storage_budget_counts_utf8_separators_exponents_and_exact_boundary",
+    "valid_large_wave_source_rejects_before_returning_unstorable_snapshot",
+    "owned_resume_uses_one_parameterized_read_and_admits_native_frozen_snapshot_without_current_config",
+    "resume_rejects_corrupt_identity_curve_state_revision_transport_and_disabled_flags"
+  ],
+  "artifact_sha256": {
+    "nakama/data/modules/build/resource_rpc.js": "027ed05eb41eb2fe6bb128a7d2f7d714bdcd10f3ab211bb3bebd21b79012f423",
+    "nakama/data/modules/build/progression_rpc.js": "44430a6729b0f95a903112a67be385da7d86b576790f67310f7b5a1d381a656a",
+    "nakama/data/modules/build/config_rpc.js": "7f57203f8b2e039b14c85075f82716356ee5e07e07784c0e03b38081aeea4f52",
+    "nakama/data/modules/build/spirit_root_rpc.js": "31f9472dcab2e54a6c713469d3aa606271db68dc1c1696ab9e39160f39b8a1e4",
+    "nakama/data/modules/build/combat_power.js": "6320b6477913d2b7e2124b0f333aef9b0cd670d452c1bf93f8d3bcdbd0bda74a",
+    "nakama/data/modules/build/enemy_catalog_rpc.js": "7e60e56ce13f9843d66ce5ceb6c3010abbf114aee6da58e32edb70c5078aedc9",
+    "nakama/data/modules/build/sweep_rpc.js": "73e922b47dfa35d5f0e3c2e252e2621968b202b342700f8a5a495e0228ec6056",
+    "nakama/data/modules/progression_rpc.ts": "de5c1d9fd2a77356545bc218a704b7df1161b46c80151efa4bb9af9d12ca5299",
+    "tests/test_logging_campaign_snapshot.cjs": "86d6c524fa4d8e47ed8d6d389969d031b70117723e60cf3f894b8740b429354a",
+    "tests/fixtures/c277_campaign_loadout.cjs": "51cc9e9d5ed914ea3f1e1d7921569bcf2a6a71788d507316eddd8ee8daed7b2d",
+    "data/progression.json": "3cf92f1d2896ef1d69080f485b46b3a282bbc9c1cbbd983259832c7622cbd8c5"
+  },
+  "not_covered": [
+    "actual campaign handler/client routing",
+    "complete in-match progression and mode envelope verdict",
+    "production load/mobile/shadow/retention acceptance"
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "status": "SUPERSEDED",
+  "readiness": "NOT_READY_FOR_ROLLOUT",
+  "contract_version": "1.83.0",
+  "client_contract_version": "1.13.0",
+  "recorded_at": "2026-11-18T14:49:47.326352+00:00",
+  "scope": "Actual frozen campaign core settlement in legacy win/empty-pouch/non-equipped/no-level-up fixture; atomic SQL bundle, late-fault rollback, concurrent receipt and cached-receipt independence; public routing remains unchanged",
+  "counts": {
+    "settlement_composition_groups": 6,
+    "snapshot_groups": 16,
+    "settlement_growth_groups": 13,
+    "sql_groups": 162,
+    "native_groups": 106,
+    "actual_http_phase_checks": 44,
+    "scripted_response_checks": 25,
+    "godot_reader_checks": 136
+  },
+  "business_settlement": {
+    "mode": "campaign",
+    "verdict": "accepted test-only trusted fixture",
+    "pouch": "real empty prepare/close",
+    "equipped_talisman": false,
+    "preparation_no_writes": true,
+    "late_inventory_failure_rolls_back": true,
+    "concurrent_requests": 12,
+    "exp_awarded": 48,
+    "gold_ledger_delta": 180,
+    "ticket_ledger_delta": 2,
+    "one_operation": true,
+    "receipt_survives_missing_current_config_run_and_pouch": true,
+    "not_covered": [
+      "defeat",
+      "nonempty pouch asset writes",
+      "equipped talisman wear",
+      "native level-up/milestone variants",
+      "source progress atomicity"
+    ]
+  },
+  "sql_evidence_reused_unchanged_sources": true,
+  "source_sha256": {
+    "nakama/data/modules/resource_rpc.ts": "22c688d9f0203168aafba6ea4ceadce5d2925cbc50ea12f0fb1c031c444b66b4",
+    "nakama/data/modules/build/resource_rpc.js": "ce40ab6b5d14bf067a5d47a351f80a3bb4a1cedde3ad5ced62361b90b99deed6",
+    "nakama/data/modules/progression_rpc.ts": "de5c1d9fd2a77356545bc218a704b7df1161b46c80151efa4bb9af9d12ca5299",
+    "nakama/data/modules/build/progression_rpc.js": "44430a6729b0f95a903112a67be385da7d86b576790f67310f7b5a1d381a656a",
+    "tests/test_logging_campaign_settlement_prepare.cjs": "b585eb14a5e0512709f71cd9f0d0b35b2d4628464b942746e021c463dd7efe6a",
+    "tests/test_logging_nakama_bridge.py": "c8b1fb3492bc5e47a523e655271fb907596f0ff8b06a81de03faf9cafda32521",
+    "tests/run_static_tests.ps1": "abdd3ec550a96ced78718ab5cf690d7093865552ef118ea17c2a7ba41a59c220",
+    "docs/contracts/C277_LOG_SANITY_QUERY.md": "410df987064476335c6c8775102918117ed629393cabcddbf52294371445b1d5",
+    "docs/contracts/REGISTRY.json": "9d0a8d88f026d36b4812c0e76bfd5374558ecd24af67d09ef792a4a1c8a6461e",
+    "docs/INDEX.md": "a838d18a133e51fe54f90fe1a8b8b7411d9ab6f5e3ff5dc00796642247aa8cf9",
+    "docs/C277_BUSINESS_SETTLEMENT.md": "77e1489aadd4b30c0d8cfd288674dd49d0d79e967567c12b1ece2894ea255751",
+    "docs/C277_GRANT_INPUTS.md": "c3ba4f2253a2e9f95897f8eeaa52d7280bf7d8d71607791137fa0eb2bdf90177",
+    "docs/C277_FROZEN_SETTLEMENT_INPUTS.md": "9f6385182fd0140b408d40173474a18fc0e37981142ed16ba736add22579f10f",
+    "docs/LOG_SANITY_QUERY_IMPLEMENTATION_CHECKLIST.md": "a825f9e883aae289de8cde9cd33e414da0ab7452e5d2d258a95c420f062c399f"
+  },
+  "report_sha256": {
+    "C277_SETTLEMENT_PREPARE_TESTS.json": "155172381aceda3f81f9c21bcae48bf7d75245cac673684d6804c76ad99e44b4",
+    "C277_CAMPAIGN_SNAPSHOT_TESTS.json": "9872ba12911024238f9f77d294e0efe655d577b3d4c9dd42327bf01a6aeae965",
+    "C277_SETTLEMENT_GROWTH_TESTS.json": "16c0e2801657e55fe96231de781b98e6745bb2ee7efaf2619032a4164885be0d",
+    "C277_GRANT_SNAPSHOT_SQL_TESTS.json": "98945fb1d5d7ce770ce535441c60685aa2e69b13f1c4d040a378c3bece3a2e1b",
+    "C277_NAKAMA_BRIDGE_TESTS.json": "dd77c664de5e666482d61f1cc9972402254b414ab7c5f0031036e0bc8fef0321",
+    "C277_GODOT_HTTP_TESTS.json": "f9411f4527028f9551e6752e125528fc9c8ef7e7231473cdfe977c2fdfc707ec",
+    "C277_BUSINESS_SETTLEMENT_CLIENT_TESTS.json": "f2d32c907679a119a0553ce47e9a45ffc612f56055ccff976823d2f507d57af2"
+  },
+  "commands": [
+    {
+      "command": "npm --prefix nakama run build",
+      "exit_code": 0,
+      "log": "tmp/c277_v183_build_final.log",
+      "log_sha256": "7abe23a2a4f103a10a8aeaea089858cd203007da5831fe0a7908c85508518eb9"
+    },
+    {
+      "command": "tests/run_static_tests.ps1",
+      "exit_code": 0,
+      "log": "tmp/c277_v183_static.log",
+      "log_sha256": "20ae97fa6038943c10b388839caee64755d03d792fde54967d3df4813d2bd51c"
+    }
+  ],
+  "not_covered": [
+    "source observations/progress atomic with settlement/start",
+    "sanity verdict authorization and progression/choice authority",
+    "public campaign routing and client actor/progression restore",
+    "native defeat/nonempty pouch/equipped talisman/level-up/milestone/character-scope variants",
+    "legacy reward v1 active-session policy",
+    "remaining asset writers, live cutover and operational rollout",
+    "Nakama SQL error argument redaction",
+    "archive dependency/scoped restore/retention/GC",
+    "representative load/mobile/physical full-session WAL/backup capacity and 2-4 week observation"
+  ],
+  "superseded_by": "C277_SETTLEMENT_EVENT_ACCEPTANCE.json",
+  "superseded_reason": "Atomic settlement source progress changes SQL/runtime and regenerates shared native/SDK evidence; retain prior core settlement proof as history."
+}

@@ -108,6 +108,31 @@ class NodeConfigTests(unittest.TestCase):
         with self.assertRaises(operator.OperatorError):
             operator.render(environment())
 
+    def test_restricted_runtime_preserves_separate_migration_secret(self):
+        env = environment()
+        env.update(NODE_ID="sv1", POSTGRES_HOST="db.internal", POSTGRES_PORT="6432",
+                   POSTGRES_DIRECT_PORT="5432", CONFIG_PUBLISH_TOKEN="a" * 64)
+        with tempfile.TemporaryDirectory() as temp, mock.patch.object(operator, "ROOT", Path(temp)):
+            operator.render(env)
+            target = Path(temp) / "runtime.migration.secret.yml"
+            original = target.read_bytes()
+            env.update(POSTGRES_USER="restricted", POSTGRES_PASSWORD="runtime-only",
+                       DB_SCHEMA_BOOTSTRAP_ENABLED="false")
+            operator.render(env)
+            self.assertEqual(target.read_bytes(), original)
+            runtime_doc = json.loads((Path(temp) / "runtime.node.secret.yml").read_text())
+            self.assertIn("restricted:runtime-only@", runtime_doc["database"]["address"][0])
+            self.assertNotIn("synthetic-POSTGRES_PASSWORD", json.dumps(runtime_doc))
+            self.assertIn("DB_SCHEMA_BOOTSTRAP_ENABLED=false", runtime_doc["runtime"]["env"])
+            for change in [{"POSTGRES_USER": "synthetic-POSTGRES_USER"},
+                           {"POSTGRES_DB": "other"}, {"POSTGRES_HOST": "other"},
+                           {"POSTGRES_DIRECT_PORT": "5433"}]:
+                with self.subTest(change=change), self.assertRaises(operator.OperatorError):
+                    operator.render({**env, **change})
+            target.unlink()
+            with self.assertRaises(operator.OperatorError):
+                operator.render(env)
+
     def test_render_uses_each_nodes_resolved_secret_mount(self):
         with tempfile.TemporaryDirectory() as temp, mock.patch.object(operator, "ROOT", Path(temp)), mock.patch.object(operator, "render") as render:
             doc = {"services": {name: {"volumes": [{"source": str(Path(temp) / file), "target": "/run/secrets/nakama-runtime.yml"}]} for name, file in [("nakama", "sv2.runtime.yml"), ("migrate", "sv2.migration.yml")]}}

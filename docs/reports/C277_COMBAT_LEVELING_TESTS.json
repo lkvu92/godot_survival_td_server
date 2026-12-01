@@ -1,0 +1,45 @@
+{
+  "status": "PASS",
+  "contract_version": "1.56.0",
+  "client_contract_version": "1.5.0",
+  "recorded_at": "2026-11-17T02:28:38.063884+00:00",
+  "scope": "isolated server seed and Godot client rule/EXP regressions; no live publication",
+  "godot_checks": 160,
+  "campaign": {
+    "stages": 70,
+    "modes": 210,
+    "wave_clears": 4155,
+    "kill_callbacks": 69324
+  },
+  "combat_scenes": 3,
+  "artifact_sha256": {
+    "data/progression.json": "3cf92f1d2896ef1d69080f485b46b3a282bbc9c1cbbd983259832c7622cbd8c5",
+    "nakama/data/modules/progression_rpc.ts": "9c14595ccb378ebc4fe614e8d3b84910cd256e0d7f41f755641ef3e392001ebc",
+    "tools/campaign_wave_exp.cjs": "84d1e1ee4b8148f9f12b8eed9629b35e4c60eb2b308aaf7db5d4f11b608fb010",
+    "tests/test_campaign_wave_exp.cjs": "ddd72d1f94177729eb0d84eb89946c8bef17ed994fa93b67744d7cfe5e1248a1",
+    "../client/src/actors/Player.gd": "c344c0d1c2751dd04e4707f159a7dec70fe82718e62b80c07e515601858bb157",
+    "../client/src/data/DataRegistry.gd": "ff948c9d34ea2b8016a51999942b615e9181eb2b539162f0f8b188ba72c4c9db",
+    "../client/src/services/CombatLevelingService.gd": "0bde9a93cae49fb7964c86002b922d532f7d33df41e77221ab199f5d0edaf9a0",
+    "../client/tests/test_combat_leveling.gd": "21b9a1cb76aebbfe0fcc46c1306c261fef01c6cbe2c336e19fb19cd407d91f0b",
+    "../client/tests/TestCombatLeveling.tscn": "1a1009aae0a20cc3fe62ea8e1e2fb052ea5fea4a5dbfccd936816b17973c4310",
+    "../client/tests/test_campaign_wave_exp.gd": "c2f27c097f28635879c23b36eee9269c6c4893867bc8b7cbdf99b21f748a7360",
+    "tmp/C277_v156_godot_leveling_final.log": "599a9122c2e09f7c0437920f2944d8a192ddfdba925dca7f96944c008c8841e1",
+    "tmp/C277_v156_godot_wave_exp_fixed.log": "2a37f2c5d1dbd61d79616ca9125a3cdb7931c8ef5006471eb2d8bcfd4c94de73",
+    "tmp/C277_v156_client_static_final.log": "a336b795d1baa2847a34d9f0d40a24a30af2ba1124f461d1aee8d31b8206fa18",
+    "tmp/c277_v156_combat_runtime/report.json": "70b759e3ce6ca186d4c2a55b6894ca86acaa1cfc03bfc9b4637a265d723b86be",
+    "tmp/c277_v156_combat_runtime/shared.log": "5b11c98ec5bd0e6583f44e54125ab2042871c564d6c2f6bec5cc9c0d38622000",
+    "tmp/c277_v156_combat_runtime/element.log": "fed28ea3a459d8e5d574cd48eccc44c270b2c53af3fd6bf4a87831fef74f2de5",
+    "tmp/c277_v156_combat_runtime/additive.log": "d727a64f6602170d3f299deeaa6aa992f51d2772dd87b77ad05416886cf5c085",
+    "tmp/C277_v157_godot_leveling.log": "599a9122c2e09f7c0437920f2944d8a192ddfdba925dca7f96944c008c8841e1",
+    "tmp/C277_v157_client_static.log": "a336b795d1baa2847a34d9f0d40a24a30af2ba1124f461d1aee8d31b8206fa18"
+  },
+  "not_covered": [
+    "live server config publication/bootstrap",
+    "per-run rule response wiring",
+    "durable choices and progression protocol",
+    "authoritative mode envelope",
+    "production load/mobile/shadow rollout"
+  ],
+  "last_verified_contract_version": "1.57.0",
+  "verification_note": "Production client/rule inputs unchanged; base 160 checks rerun on the extended test script, plus 595 actual Player progression parity cases."
+}

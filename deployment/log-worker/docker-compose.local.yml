@@ -1,0 +1,19 @@
+services:
+  archive:
+    image: chrislusf/seaweedfs@sha256:7ca46aeae2f223b37e5d91593c17ab37738eec6df6ab69b48a0487f7643342b9
+    command: ["mini", "-dir=/data"]
+    environment:
+      AWS_ACCESS_KEY_ID: ${C277_LOCAL_ACCESS_KEY:?Required}
+      AWS_SECRET_ACCESS_KEY: ${C277_LOCAL_SECRET_KEY:?Required}
+      S3_BUCKET: c277-local-archive
+    ports:
+      - "127.0.0.1:18333:8333"
+    volumes:
+      - ${C277_LOCAL_ARCHIVE_DIR:?Required}:/data
+    restart: unless-stopped
+    mem_limit: 1g
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

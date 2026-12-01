@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "recorded_at": "2026-11-18T03:47:11.072002+00:00",
+  "scope": "seed projection validated by actual roadmap reader; constant JSONB encoding in isolated PostgreSQL, not physical disk/TOAST/WAL measurement",
+  "counts": {
+    "arcs": 8,
+    "stages": 73,
+    "levels": 215
+  },
+  "compact_json_utf8_bytes": 18085,
+  "jsonb_text_bytes": 19865,
+  "jsonb_value_bytes": 24808,
+  "assumed_100000_sessions_per_day_jsonb_value_gib": 2.31,
+  "assumptions": [
+    "Arc level_min uses seed.ts default 1 when absent in seed JSON",
+    "100000 sessions/day is a scenario, not measured traffic",
+    "full per-session copy before compression; excludes other snapshot blocks, indexes, WAL, replicas and backups"
+  ],
+  "follow_up": "shared immutable roadmap catalog dedup and capacity/retention acceptance required before public rollout",
+  "source_sha256": {
+    "data/arcs.json": "bd92097af5d81ff774ccab40f8b745b2bf8edf9bee524a62a122cc7bbb88fb18",
+    "data/stages.json": "75a9790a4dea603d02657852325fd635acf1d8f0f227f624db01fb8db7e28cc4",
+    "data/stage_levels.json": "01c55f832fe34a3696acf8c4dd952d33ef924972fd87944614fd9ea0d5c7230d",
+    "nakama/data/modules/seed.ts": "ac44fd72dcbe5b8c1391d7379c0a2e05355668dc234b47f02d9cc962f021bb21",
+    "nakama/data/modules/progression_rpc.ts": "a91da28bf54e6a1315e899ca42ec54b016fe005eabd5e63c53eed18a8230bce8"
+  }
+}

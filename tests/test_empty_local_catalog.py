@@ -19,7 +19,9 @@ repair = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(repair)
 sys.path.insert(0, str(ROOT / "tools"))
 import audit_bootstrap_local
-env = repair.load_env(ROOT / "nakama/.env.sv1.develop")
+from local_migration_credentials import migration_environment
+env_path = ROOT / "nakama/.env.sv1.develop"
+env = migration_environment(repair.load_env(env_path), env_path)
 plan = repair.compile_plan()
 schema = "catalog_rehearsal_" + uuid.uuid4().hex
 uid = uuid.uuid4()

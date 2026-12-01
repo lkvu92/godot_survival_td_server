@@ -1,0 +1,597 @@
+{
+  "uid": "ttl-c277-logging",
+  "title": "Thông Thiên Lộ | Logging and archive",
+  "schemaVersion": 39,
+  "tags": [
+    "ttl",
+    "c277"
+  ],
+  "refresh": "1m",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "prometheus",
+        "label": "Prometheus",
+        "type": "datasource",
+        "query": "prometheus"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Nakama API latency by node",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ttl_nakama_api_latency_seconds",
+          "legendFormat": "{{node_name}} p{{quantile}}"
+        }
+      ],
+      "description": "Per-node summaries. Keep each series separate."
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Nakama RPC latency by route and node",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ttl_nakama_rpc_latency_seconds",
+          "legendFormat": "{{node_name}} {{rpc_id}} p{{quantile}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "PostgreSQL and index size",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ttl_c277_postgres_database_physical_bytes",
+          "legendFormat": "database_physical_bytes {{instance}}"
+        },
+        {
+          "refId": "B",
+          "expr": "ttl_c277_postgres_log_schema_physical_bytes",
+          "legendFormat": "log_schema_physical_bytes {{instance}}"
+        },
+        {
+          "refId": "C",
+          "expr": "ttl_c277_postgres_log_schema_index_bytes",
+          "legendFormat": "log_schema_index_bytes {{instance}}"
+        },
+        {
+          "refId": "D",
+          "expr": "ttl_c277_postgres_profile_command_receipt_physical_bytes and (ttl_c277_postgres_profile_command_receipt_metrics_available == 1)",
+          "legendFormat": "profile_command_receipt_physical_bytes {{instance}}"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "WAL generation rate",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ttl_c277_postgres_cluster_wal_bytes_per_second",
+          "legendFormat": "{{instance}}"
+        }
+      ],
+      "description": "Cluster-wide WAL bytes per second from two probe observations. Gaps indicate insufficient or stale samples, probe unavailability, or a statistics reset."
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Resource operations and match sessions",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ttl_c277_postgres_resource_operation_rows",
+          "legendFormat": "resource_operation_rows {{instance}}"
+        },
+        {
+          "refId": "B",
+          "expr": "ttl_c277_postgres_match_session_overdue_rows and (ttl_c277_postgres_match_session_metrics_available == 1)",
+          "legendFormat": "match_session_overdue_rows {{instance}}"
+        },
+        {
+          "refId": "C",
+          "expr": "ttl_c277_postgres_match_session_rows and (ttl_c277_postgres_match_session_metrics_available == 1)",
+          "legendFormat": "session cohort {{instance}}"
+        },
+        {
+          "refId": "D",
+          "expr": "ttl_c277_postgres_profile_command_receipt_rows and (ttl_c277_postgres_profile_command_receipt_metrics_available == 1)",
+          "legendFormat": "profile_command_receipt_rows {{instance}}"
+        }
+      ],
+      "description": "Counts use the probe UTC window, except overdue sessions and profile_command_receipt_rows, which span the table."
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Export backlog age",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ttl_c277_postgres_oldest_unexported_seconds",
+          "legendFormat": "oldest_unexported_seconds {{instance}}"
+        },
+        {
+          "refId": "B",
+          "expr": "ttl_c277_postgres_oldest_unfinished_export_seconds",
+          "legendFormat": "oldest_unfinished_export_seconds {{instance}}"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Redis Stream backlog and dead letters",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ttl_c277_redis_pending",
+          "legendFormat": "pending {{instance}}"
+        },
+        {
+          "refId": "B",
+          "expr": "ttl_c277_redis_consumer_lag",
+          "legendFormat": "consumer_lag {{instance}}"
+        },
+        {
+          "refId": "C",
+          "expr": "ttl_c277_redis_dead_letter_length",
+          "legendFormat": "dead_letter_length {{instance}}"
+        },
+        {
+          "refId": "D",
+          "expr": "ttl_c277_redis_entries_removed",
+          "legendFormat": "entries_removed {{instance}}"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Dispatcher drops and S3 PUT failures",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ttl_c277_dispatcher_dropped",
+          "legendFormat": "dropped {{instance}}"
+        },
+        {
+          "refId": "B",
+          "expr": "ttl_c277_dispatcher_uncertain",
+          "legendFormat": "uncertain {{instance}}"
+        },
+        {
+          "refId": "C",
+          "expr": "ttl_c277_worker_upload_failures",
+          "legendFormat": "upload_failures {{instance}}"
+        }
+      ],
+      "description": "Dispatcher counts cover one pass. Worker failures cover its journal window."
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Spool filesystem headroom",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ttl_c277_worker_spool_disk_free_bytes",
+          "legendFormat": "spool_disk_free_bytes {{instance}}"
+        },
+        {
+          "refId": "B",
+          "expr": "ttl_c277_worker_spool_disk_minimum_free_bytes",
+          "legendFormat": "spool_disk_minimum_free_bytes {{instance}}"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Current S3 object bytes",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ttl_c277_s3_bytes",
+          "legendFormat": "bytes {{instance}}"
+        }
+      ],
+      "description": "Incomplete listings are lower bounds."
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "S3 objects and small objects",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ttl_c277_s3_objects",
+          "legendFormat": "objects {{instance}}"
+        },
+        {
+          "refId": "B",
+          "expr": "ttl_c277_s3_small_objects",
+          "legendFormat": "small_objects {{instance}}"
+        }
+      ],
+      "description": "Inspect S3 probe attention and completeness before interpreting counts."
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Probe availability and attention",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ttl_c277_postgres_probe_available",
+          "legendFormat": "postgres probe_available {{instance}}"
+        },
+        {
+          "refId": "B",
+          "expr": "ttl_c277_postgres_probe_attention",
+          "legendFormat": "postgres probe_attention {{instance}}"
+        },
+        {
+          "refId": "C",
+          "expr": "ttl_c277_redis_probe_available",
+          "legendFormat": "redis probe_available {{instance}}"
+        },
+        {
+          "refId": "D",
+          "expr": "ttl_c277_redis_probe_attention",
+          "legendFormat": "redis probe_attention {{instance}}"
+        },
+        {
+          "refId": "E",
+          "expr": "ttl_c277_worker_probe_available",
+          "legendFormat": "worker probe_available {{instance}}"
+        },
+        {
+          "refId": "F",
+          "expr": "ttl_c277_worker_probe_attention",
+          "legendFormat": "worker probe_attention {{instance}}"
+        },
+        {
+          "refId": "G",
+          "expr": "ttl_c277_s3_probe_available",
+          "legendFormat": "s3 probe_available {{instance}}"
+        },
+        {
+          "refId": "H",
+          "expr": "ttl_c277_s3_probe_attention",
+          "legendFormat": "s3 probe_attention {{instance}}"
+        },
+        {
+          "refId": "I",
+          "expr": "ttl_c277_dispatcher_probe_available",
+          "legendFormat": "dispatcher probe_available {{instance}}"
+        },
+        {
+          "refId": "J",
+          "expr": "ttl_c277_dispatcher_probe_attention",
+          "legendFormat": "dispatcher probe_attention {{instance}}"
+        },
+        {
+          "refId": "K",
+          "expr": "ttl_c277_s3_complete",
+          "legendFormat": "s3 listing complete {{instance}}"
+        }
+      ],
+      "description": "Availability and attention are independent 0/1 values. A missing series is unknown."
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Probe publication age",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 48,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "time() - ttl_c277_postgres_observed_timestamp_seconds",
+          "legendFormat": "postgres {{instance}}"
+        },
+        {
+          "refId": "B",
+          "expr": "time() - ttl_c277_redis_observed_timestamp_seconds",
+          "legendFormat": "redis {{instance}}"
+        },
+        {
+          "refId": "C",
+          "expr": "time() - ttl_c277_worker_observed_timestamp_seconds",
+          "legendFormat": "worker {{instance}}"
+        },
+        {
+          "refId": "D",
+          "expr": "time() - ttl_c277_s3_observed_timestamp_seconds",
+          "legendFormat": "s3 {{instance}}"
+        },
+        {
+          "refId": "E",
+          "expr": "time() - ttl_c277_dispatcher_observed_timestamp_seconds",
+          "legendFormat": "dispatcher {{instance}}"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Redis producer counter integrity",
+      "datasource": {"type": "prometheus", "uid": "$prometheus"},
+      "gridPos": {"x": 12, "y": 48, "w": 12, "h": 8},
+      "fieldConfig": {
+        "defaults": {"unit": "short"},
+        "overrides": [
+          {
+            "matcher": {"id": "byRegexp", "options": "^TTL "},
+            "properties": [{"id": "unit", "value": "s"}]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ttl_c277_redis_producer_counter_ttl_seconds",
+          "legendFormat": "TTL {{instance}}"
+        },
+        {
+          "refId": "B",
+          "expr": "ttl_c277_redis_producer_counter_gap",
+          "legendFormat": "Attempts minus outcomes {{instance}}"
+        }
+      ],
+      "description": "TTL -1 means missing expiry, and TTL -2 means the bucket is absent. An absent bucket has no gap series. A nonzero gap signals inconsistent outcomes."
+    },
+    {
+      "id": 15,
+      "type": "state-timeline",
+      "title": "PostgreSQL WAL archive status",
+      "datasource": {"type": "prometheus", "uid": "$prometheus"},
+      "gridPos": {"x": 0, "y": 56, "w": 24, "h": 5},
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {"text": "No pending failure", "color": "green", "index": 0},
+                "1": {"text": "Failure pending", "color": "red", "index": 1},
+                "2": {"text": "Archiver inactive", "color": "orange", "index": 2}
+              }
+            }
+          ],
+          "custom": {"spanNulls": false}
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "clamp_max(ttl_c277_postgres_cluster_wal_archive_failure_pending + 2 * ttl_c277_postgres_cluster_wal_archiver_inactive, 2) and (ttl_c277_postgres_probe_available == 1) and (time() - ttl_c277_postgres_observed_timestamp_seconds <= 900)",
+          "legendFormat": "{{instance}}"
+        }
+      ],
+      "description": "Archiver inactive identifies an instance that is currently unable to archive by configuration or recovery state. A gap indicates missing, stale or unavailable probe data. Verify the required WAL segment in the backup store before recovery."
+    }
+  ]
+}

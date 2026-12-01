@@ -17,7 +17,7 @@ for (const [family, [stat, values]] of Object.entries(expected)) {
   assert.equal(rows.length, 3, `${family} has exactly three tiers`);
   assert.deepEqual(rows.map(c => c.tier), ['common', 'rare', 'legendary']);
   assert.deepEqual(rows.map(c => c.effect.value), values);
-  assert.deepEqual(rows.map(c => c.min_hero_level), [1, 11, 16]);
+  assert.deepEqual(rows.map(c => c.min_hero_level), [1, 1, 1]);
   assert.deepEqual(rows.map(c => c.selection_weight), [70, 20, 10]);
   const levels = {};
   for (const card of rows) {

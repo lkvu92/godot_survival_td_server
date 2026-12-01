@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "scope": "real campaign completion/arc mode algorithms with frozen roadmap and coherent compiler; no public routing",
+  "checks": [
+    "actual_completion_opens_next_stage_then_next_arc_and_epic_only_after_all_normal_clears",
+    "actual_arc_mode_algorithm_requires_all_epic_clears_before_legend",
+    "scope_is_detached_from_catalog_drift_preserves_nonroadmap_queries_and_blocks_unknown_roadmap_queries",
+    "bounded_reader_rejects_dangling_references_duplicates_ambiguous_ordering_invalid_fields_and_oversize",
+    "coherent_snapshot_captures_roadmap_policy_v2_and_reads_policy_v1_without_synthetic_catalog",
+    "full_70_stage_210_mode_roadmap_uses_its_own_bound_and_small_header_remains_bounded"
+  ],
+  "source_sha256": {
+    "nakama/data/modules/build/resource_rpc.js": "475342fb16f056d0da4e9f8fb568a63e081ff7cdb757cf5d7f88205100224281",
+    "nakama/data/modules/build/progression_rpc.js": "350adb567f2549dd2b98b8a4624a3b9c8e78296b7749698d6006016970ff5d18",
+    "nakama/data/modules/build/config_rpc.js": "68791c5feb8b47836390e2e6da26edc3b3aa83aa9aa118dfd01a18ffe16bcd4d",
+    "nakama/data/modules/build/spirit_root_rpc.js": "31f9472dcab2e54a6c713469d3aa606271db68dc1c1696ab9e39160f39b8a1e4",
+    "nakama/data/modules/build/combat_power.js": "f8be2e04f9267d75a45c8583da6776487944d6cce26849e8c978385eb4c160d8",
+    "nakama/data/modules/build/enemy_catalog_rpc.js": "efe5a1673c3d02ea312281cb492565ba84de2241fe4bbaeaac50027027b6b0e7",
+    "nakama/data/modules/build/sweep_rpc.js": "09b38af92a5309d48e6c3d0d6519111d9021f2e0d7ea509f440c1e78e4cb7de8",
+    "nakama/data/modules/progression_rpc.ts": "9e47190ba52ea677da9d8f480d7fbe518bb5d6230ca1dfebdb03747e96d7cb57",
+    "tests/test_logging_campaign_roadmap.cjs": "6520ebe37297b8454b8c5601beef4e982bbaa159a933775b4f5ab08ddbfb2139",
+    "tests/fixtures/c277_campaign_snapshot.cjs": "4fe4e5342b3e626ab2be7c98ecfa014bcf79a87829a2f27fd0d92b5256428f5d",
+    "tests/fixtures/c277_campaign_loadout.cjs": "89ef1eb86868d58fda1e9e4acbf5a540864116f1949e874c8f582e7b551bb85d",
+    "data/progression.json": "ceff7cb106b8ff02e99ff24e22770be17f08cd82bc99d1cd9731a5404897c96c"
+  }
+}

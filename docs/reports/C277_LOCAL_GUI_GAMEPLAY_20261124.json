@@ -1,0 +1,30 @@
+{
+  "observed_at": "2026-11-24T12:32:53.661231+00:00",
+  "status": "PASS",
+  "scope": "actual shared-dev GUI run played with user participation; read-only terminal/receipt verification",
+  "not_covered": [
+    "relogin actor/checkpoint restoration",
+    "real UI gameplay of other modes",
+    "independently adjudicated 3000-match false-positive sample",
+    "multi-week SLO observation"
+  ],
+  "stage_id": "stage_1_02",
+  "hero_id": "hero_3",
+  "difficulty": "normal",
+  "terminal_status": "settled",
+  "verdict": "accepted",
+  "won": true,
+  "wave_reached": 20,
+  "killed_enemies": 443,
+  "base_exp": 11015,
+  "wave_count": 20,
+  "observed_verdict": "accepted",
+  "enforcement_decision": "accepted",
+  "reason_codes": [],
+  "settlement_operations_for_actor_scope": 1,
+  "repeated_read_receipt_equal": true,
+  "receipt_sha256": "3e905cb7590bbf19e84534784b5eb6d5a1457bd2ad74f375f57bb848dd8db53d",
+  "actor_pouch_closed": true,
+  "balance_mismatches": 0,
+  "runtime_sha256": "bbc9adf366d84cf7aa544d249a3fc529f96adada156733b4412c0fab6a1ebcb9"
+}

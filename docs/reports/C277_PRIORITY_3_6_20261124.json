@@ -1,0 +1,96 @@
+{
+  "date": "2026-11-24",
+  "contract_version": "1.140.0",
+  "status": "PARTIAL",
+  "steps": {
+    "3": {
+      "status": "AUDITED_CONTAINMENT_ONLY",
+      "evidence": "262 source files, 257 writer candidates, 223/223 RPC source/bundle parity; fresh native multi-server/link suite PASS",
+      "open": "Sweep and non-Campaign Storage writers, payment/admin boundaries and atomic account-link owner/replay transfer remain open; C277-state links remain rejected"
+    },
+    "4": {
+      "status": "ADDITIVE_SCHEMA_INSTALLED_CUTOVER_BLOCKED",
+      "evidence": "Full dev backup restored; late fault witnessed and rolled back; 17 migrations twice on restore; one atomic dev install preserves public data; both nodes HTTP200 with all C277 flags unset",
+      "open": "0/2 scopes imported or ready; runtime nakama role remains superuser; no import, projection guard activation or writer cutover"
+    },
+    "5": {
+      "status": "ISOLATED_HTTP_PASS_REAL_GAMEPLAY_OPEN",
+      "evidence": "163 native Nakama checks and 72 Godot SDK HTTP checks PASS",
+      "open": "Fixture injects readiness/session; actual dev bootstrap/login/combat/disconnect/relogin/mobile and unresolved Hero3/4/5 gate decisions remain open"
+    },
+    "6": {
+      "status": "ISOLATED_OPS_PASS_TARGET_PROVIDER_OPEN",
+      "evidence": "74 Redis/spool/archive groups and 110 worker/export/restore/PITR groups PASS; target SQL health collected; backup excluded from git",
+      "open": "Real S3 provider/IAM, host scheduler/reboot and alert delivery to owner not installed or certified; no cleanup or reject enabled"
+    }
+  },
+  "evidence_sha256": {
+    "C277_DEV_PREPARE_20261124.json": "eb4bc94dc351aabbe2f233b074e4c7c073fe5ada373540d1c37c7fb502f85b64",
+    "C277_DEV_CUTOVER_CENSUS_20261124.json": "e33e19da7dde6dcfee1e35731dd3576b9624b7ecd0d1523bb7fb94433fab1228",
+    "C277_DEV_POST_PREPARE_HEALTH_20261124.json": "e5222e8eef076a49131872d65a8a238741da20b0777816bfc043fc1b19c24738",
+    "C277_DEV_POST_PREPARE_PLAN_20261124.json": "172680e7d67b64b9eb6dad9ed9d5fcecb6b31f01c8806d8a348830ec4fabbf3d",
+    "C277_WRITER_REAUDIT_20261124.json": "49ea389001b6b1a6ae5e16d75ca943921817e6cb2bbcf43a6947f3c22a8b68f2",
+    "C277_OPS_STREAM_20261124.json": "d62822ea34cdeea63f23386a1b354596f9cd5c10ba2d4e759ceac77ca71f0594",
+    "C277_OPS_RESTORE_20261124.json": "fec3b677ac826bf0f2fef4386fceabb42762db09c2a685d861f87d8346708fc1",
+    "C277_NAKAMA_BRIDGE_TESTS.json": "45df99000535af36c46b5a3240c2e9f491fffc1679c91b1328f12bca81604f64",
+    "C277_GODOT_HTTP_TESTS.json": "61863ef99139cd93f23683facb2f371b8d6e897d8e8f0908e7aefde46404d34b"
+  },
+  "source_sha256": {
+    "tools/logging_dev_prepare.py": "36295c7e07896c6ce6acc3e97819308cbd687be65f3e17d60e4885383b1a01b7",
+    "tests/test_logging_dev_prepare.py": "ce96dc6767c52af630cdc02938b835401a5a20d9dae1eac5371824f66b5eacfc",
+    "nakama/data/modules/account_link.ts": "c6035059931769fb441a03bbf0325c3da72645bfb9837735bd21f56cd9822b0e",
+    "nakama/data/modules/sweep_rpc.ts": "f64e6cd73265dad069d268cb5c99dfa07d5806ad4c887c5ad0d5d4e98f6d8c7b",
+    "nakama/data/modules/progression_rpc.ts": "ec67f5fcc763cfc4ab0e7053757bdc3e850005074452a189649c0fb313dcf2a7"
+  },
+  "native_runtime_hashes_match": {
+    "combat_power.js": true,
+    "feature_unlocks.js": true,
+    "mailbox.js": true,
+    "config_rpc.js": true,
+    "progression_rpc.js": true,
+    "resource_rpc.js": true,
+    "inventory_rpc.js": true,
+    "sweep_rpc.js": true,
+    "monetization_rpc.js": true,
+    "monetization_tables.js": true,
+    "weekly_leaderboard.js": true,
+    "character_repository.js": true,
+    "server_weekly.js": true,
+    "server_context.js": true,
+    "spirit_root_rpc.js": true,
+    "enemy_catalog_rpc.js": true,
+    "account_identity.js": true,
+    "account_link.js": true,
+    "daily_checkin_rpc.js": true,
+    "event_service_rpc.js": true,
+    "gift_codes.js": true,
+    "player_rpc.js": true,
+    "main.js": true
+  },
+  "live_mutations": [
+    "17 additive C277 migrations in one transaction; no existing public row changes",
+    "Migration-created private reader roles; no login principal granted"
+  ],
+  "runtime_flags_changed": false,
+  "assets_imported": false,
+  "writer_cutover": false,
+  "cleanup_enabled": false,
+  "sanity_reject_enabled": false,
+  "full_gates_closed": [],
+  "safety_tests": {
+    "status": "PASS",
+    "count": 4,
+    "log_sha256": "fd0b7ccca8b850e4b0da9a7814c2839eeec31ba577b89563761aaf9c35d0ba77"
+  },
+  "logs": {
+    "C277_20261124_prepare.log": "1d83a4264e63f3cd297e5d0b6d1d8639365cba6f7fa31c0297743b73819b1fd7",
+    "C277_20261124_link_guard.log": "13d83b08a1a3adc4f5eda5d32d556e5c3e665b4ae2c6ca74c0987cb45b1a6f40",
+    "C277_20261124_campaign_http.log": "a9abbbdfa69814e5b2722b28eda97a8c8a890d922cb66350917cc12b6d51c960",
+    "C277_20261124_ops_stream.log": "214be0cce23f380d1c80d9b6cbba84f4994281cd2c693f52051c51c94ee1c055",
+    "C277_20261124_ops_restore.log": "994d24c53a45521ecbdb54026dfff6efeff9ad7c4f36bd7f834fc4a7fd66c969"
+  },
+  "python_discovery": {
+    "status": "PASS",
+    "tests": 138
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "scope": "pure timing, pause/resume, time_scale, hash-chain continuity and server gold invariance (G2.09)",
+  "checks": [
+    "pure_sha256_matches_node_crypto_utf8",
+    "time_too_short_checks_game_time_and_scaled_wall_time",
+    "time_mismatch_handles_pause_resume_and_vip_3x_time_scale",
+    "wave_hash_chain_and_checkpoint_detect_tampering",
+    "gold_spike_server_reward_flag_deterministic_and_input_validation"
+  ],
+  "artifact_sha256": {
+    "nakama/data/modules/build/resource_rpc.js": "65b2af12a64afd14eec310a1a420436bc1fc7bb9cb6745ddc92eae33bfd37aca",
+    "nakama/data/modules/resource_rpc.ts": "d43c1f52e7e5fb6620eca71b365c29a6dd1c251c65a9e76633d3db484ba6cc7e",
+    "docs/C277_MATCH_TIMING_AND_VERDICT.md": "be7dcf2946e2f446c7e870221f9749909ce9b40ced4bb344f613f3ee9741102c",
+    "tests/test_logging_match_timing_continuity.cjs": "336a5c2898d86e83857f4c68f50092b049b604f83f0be8b3b70967fc86267a27"
+  }
+}

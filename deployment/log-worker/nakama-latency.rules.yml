@@ -1,0 +1,12 @@
+groups:
+  - name: c277-nakama-latency
+    rules:
+      - record: ttl_nakama_api_latency_seconds
+        expr: nakama_overall_latency_ms{job="nakama",quantile=~"0.95|0.99"} >= 0
+      - record: ttl_nakama_rpc_latency_seconds
+        expr: nakama_Rpc_latency_ms{job="nakama",quantile=~"0.95|0.99"} >= 0
+      - alert: TtlNakamaMetricsScrapeDown
+        expr: up{job="nakama"} == 0
+        for: 2m
+        annotations:
+          summary: Nakama metrics scrape has failed for two minutes

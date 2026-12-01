@@ -1,0 +1,6 @@
+{
+  "status": "PLAN_ONLY",
+  "scope": "explicit reconciled cohort on local sv1/sv2",
+  "pouch_forfeiture": false,
+  "sql_cleanup_enabled": false
+}

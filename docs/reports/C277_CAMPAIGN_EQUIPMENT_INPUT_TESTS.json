@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "scope": "owned equipment raw input compiler; no combat assembly or handler cutover",
+  "checks": [
+    "real_catalog_selected_equipment_and_minimal_rules_without_scoring_tier_inference_or_private_metadata",
+    "detached_snapshot_and_jsonb_binary_roundtrip_survive_catalog_inventory_rule_mutation",
+    "native_sql_jsonb_byte_columns_use_shared_decoder",
+    "empty_loadout_does_not_query_item_catalog_or_invent_equipment",
+    "wrong_owner_scope_version_duplicate_instance_ambiguous_flag_and_oversize_scan_reject_before_queries",
+    "ambiguous_slots_invalid_instance_stats_catalog_overrides_and_durability_rules_reject",
+    "stored_block_strict_schema_and_numeric_admission",
+    "explicit_tiers_preserve_zero_and_absent_optional_stats_remain_null",
+    "start_transport_binds_equipment_source_version_before_sql_commit",
+    "selected_skill_missing_duplicate_wrong_identity_or_schema_rejects",
+    "fixed_skill_element_retained_independently_of_equipment_element",
+    "legacy_v1_read_does_not_recompute_skills_and_v2_requires_exact_skill_set",
+    "frozen_durability_preserves_prior_cast_wear_and_ignores_current_catalog_with_no_input_mutation",
+    "custom_battle_loss_doubles_on_defeat_and_never_goes_below_zero",
+    "stored_default_zero_is_preserved_and_loss_default_does_not_use_live_rules",
+    "changed_missing_duplicate_or_malformed_current_equipment_and_tampered_run_projection_reject",
+    "empty_initial_loadout_has_no_wear_and_cannot_gain_new_equipment_mid_run"
+  ],
+  "artifact_sha256": {
+    "nakama/data/modules/build/resource_rpc.js": "979b8ef891963fe7fb097775e43526c6605e53b871f257c7d04429201bebfa20",
+    "nakama/data/modules/build/progression_rpc.js": "4a0484d2282730aeb0ed195eba3c33342a624814b5cb6c4d8da395c5c7d2f250",
+    "nakama/data/modules/build/config_rpc.js": "7f57203f8b2e039b14c85075f82716356ee5e07e07784c0e03b38081aeea4f52",
+    "nakama/data/modules/progression_rpc.ts": "a91da28bf54e6a1315e899ca42ec54b016fe005eabd5e63c53eed18a8230bce8",
+    "tests/test_logging_campaign_equipment_inputs.cjs": "3ad3db9c2c48eb1f020680af84a06352f1b6a016f626a7445e9663cde00cdf84",
+    "tests/fixtures/c277_campaign_equipment.cjs": "55e1c67d6fcc34da363b00e28f0da77dccd4dfdfb43bf24b588bcfbea1d3c70e",
+    "data/items.json": "dab5b0d94951ad9434c96cb68eba21dcc4e0bf56e3c5fcbdd2a4707cd2de2ab2",
+    "data/skills.json": "cdd75aadaa07460232e131c4f151996447d48b2260cab59c8d937b219e827c55",
+    "data/progression.json": "3cf92f1d2896ef1d69080f485b46b3a282bbc9c1cbbd983259832c7622cbd8c5"
+  },
+  "not_covered": [
+    "complete combat/progression assembly",
+    "handler/client routing",
+    "production rollout and capacity"
+  ]
+}

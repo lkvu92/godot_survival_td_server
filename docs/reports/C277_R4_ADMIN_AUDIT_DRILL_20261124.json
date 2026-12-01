@@ -1,0 +1,5 @@
+{
+  "status": "FAIL",
+  "scope": "R4 real PostgreSQL isolated database; no shared player mutation",
+  "checks": []
+}

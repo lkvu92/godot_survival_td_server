@@ -1,0 +1,279 @@
+{
+  "status": "PASS",
+  "observed_at": "2026-11-25T04:57:41.934308+00:00",
+  "scenario": "pass3-sweep",
+  "provisioned_users": 100,
+  "provision_seconds": 63.02,
+  "provision_routes": {
+    "authenticate_custom": {
+      "count": 100,
+      "ok": 100,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 59.1,
+      "p95_ms": 183.76,
+      "p99_ms": 258.98,
+      "max_ms": 259.11
+    },
+    "compliance_otp_request": {
+      "count": 105,
+      "ok": 100,
+      "business_rejected": 5,
+      "infra_errors": 0,
+      "p50_ms": 217.1,
+      "p95_ms": 344.21,
+      "p99_ms": 445.86,
+      "max_ms": 471.47,
+      "codes": {
+        "OTP_RATE_UNAVAILABLE": 5
+      }
+    },
+    "compliance_profile": {
+      "count": 100,
+      "ok": 100,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 154.52,
+      "p95_ms": 263.84,
+      "p99_ms": 308.94,
+      "max_ms": 456.02
+    },
+    "compliance_verify": {
+      "count": 100,
+      "ok": 100,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 261.93,
+      "p95_ms": 421.39,
+      "p99_ms": 500.32,
+      "max_ms": 526.6
+    },
+    "create_character": {
+      "count": 100,
+      "ok": 100,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 10545.03,
+      "p95_ms": 11521.71,
+      "p99_ms": 11741.88,
+      "max_ms": 11760.44
+    },
+    "enter_server": {
+      "count": 100,
+      "ok": 100,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 75.48,
+      "p95_ms": 163.73,
+      "p99_ms": 203.93,
+      "max_ms": 219.98
+    },
+    "get_config_bootstrap": {
+      "count": 100,
+      "ok": 100,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 148.35,
+      "p95_ms": 292.85,
+      "p99_ms": 339.01,
+      "max_ms": 430.98
+    },
+    "list_servers": {
+      "count": 100,
+      "ok": 100,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 47.63,
+      "p95_ms": 135.13,
+      "p99_ms": 189.83,
+      "max_ms": 198.05
+    },
+    "load_player_profile": {
+      "count": 100,
+      "ok": 100,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 3984.6,
+      "p95_ms": 4867.68,
+      "p99_ms": 5027.32,
+      "max_ms": 5128.95
+    },
+    "onboard_load_profile": {
+      "count": 100,
+      "ok": 100,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 3903.24,
+      "p95_ms": 4567.84,
+      "p99_ms": 4738.99,
+      "max_ms": 4860.93
+    }
+  },
+  "post_provision_db": {
+    "db_bytes": 92650519,
+    "wal_bytes": 104819912,
+    "operations": 377,
+    "ledger_rows": 899,
+    "sessions": 2,
+    "checkpoints": 0,
+    "characters": 102,
+    "match_session_total_bytes": 180224,
+    "storage_total_bytes": 1957888,
+    "stage_runs_raw_bytes": 58909,
+    "storage_dead_tuples": 664,
+    "ledger_mismatch_count": 0
+  },
+  "tiers": [
+    {
+      "ccu": 100,
+      "match_duration_s": 0,
+      "matches_per_user": 50,
+      "target_arrival_rps_matches": 1000.0,
+      "measured_completed_matches_per_s": 15.844,
+      "elapsed_seconds": 315.578,
+      "total_requests": 20000,
+      "infra_errors": 0,
+      "business_rejections": 0,
+      "rejection_codes": {},
+      "routes": {
+        "award_stage_progression": {
+          "count": 5000,
+          "ok": 5000,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 1484.48,
+          "p95_ms": 2956.24,
+          "p99_ms": 3983.91,
+          "max_ms": 7088.41
+        },
+        "prepare_combat_items": {
+          "count": 5000,
+          "ok": 5000,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 1303.35,
+          "p95_ms": 2692.5,
+          "p99_ms": 3678.6,
+          "max_ms": 7432.35
+        },
+        "settle_combat_items": {
+          "count": 5000,
+          "ok": 5000,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 1265.03,
+          "p95_ms": 2704.48,
+          "p99_ms": 3812.08,
+          "max_ms": 6704.06
+        },
+        "start_stage": {
+          "count": 5000,
+          "ok": 5000,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 1638.85,
+          "p95_ms": 3635.7,
+          "p99_ms": 7787.63,
+          "max_ms": 10504.02
+        }
+      },
+      "host_metrics": {
+        "cpu_cores": 16,
+        "cpu_pct_avg": 90.5,
+        "cpu_pct_max": 99.7,
+        "ram_total_mb": 32012.8,
+        "ram_used_mb_avg": 30878.3,
+        "ram_used_mb_max": 31142.6,
+        "docker_sample": {
+          "c277-vu-pg-f85330b8": {
+            "cpu": "422.75%",
+            "mem": "1.525GiB / 15.26GiB"
+          },
+          "c277-vu-nk-f85330b8-0": {
+            "cpu": "389.38%",
+            "mem": "1.613GiB / 15.26GiB"
+          },
+          "c277-vu-nk-f85330b8-1": {
+            "cpu": "353.99%",
+            "mem": "1.568GiB / 15.26GiB"
+          }
+        }
+      },
+      "ledger_mismatch_count": 0,
+      "db_deltas": {
+        "db_bytes_added": 193454080,
+        "wal_bytes_generated": 477852472,
+        "sessions_added": 5000,
+        "match_session_bytes_added": 24707072,
+        "storage_bytes_added": 49979392,
+        "stage_runs_raw_bytes_after": 152290,
+        "storage_dead_tuples_added": 902
+      }
+    }
+  ],
+  "total_infra_errors": 0,
+  "total_business_rejections": 0,
+  "isolated_clone": true,
+  "clone_nakama_nodes": 2,
+  "skip_min_duration": true,
+  "zero_virtual_users_leaked_on_dev": true,
+  "dev_fingerprint_exact_match": true,
+  "dev_fingerprint_before": {
+    "balance_rows": 124,
+    "storage_count": 117,
+    "operation_rows": 77,
+    "storage_digest": "800dd99ef0488a5a9ad2c240be302d57",
+    "legacy_open_pouches": 1,
+    "virtual_users_leaked": 0
+  },
+  "dev_fingerprint_after": {
+    "balance_rows": 124,
+    "storage_count": 117,
+    "operation_rows": 77,
+    "storage_digest": "800dd99ef0488a5a9ad2c240be302d57",
+    "legacy_open_pouches": 1,
+    "virtual_users_leaked": 0
+  },
+  "ledger_mismatch_count": 0,
+  "db_before": {
+    "db_bytes": 87997463,
+    "wal_bytes": 97406824,
+    "operations": 77,
+    "ledger_rows": 399,
+    "sessions": 2,
+    "checkpoints": 0,
+    "characters": 2,
+    "match_session_total_bytes": 180224,
+    "storage_total_bytes": 434176,
+    "stage_runs_raw_bytes": 58909,
+    "storage_dead_tuples": 0,
+    "ledger_mismatch_count": 0
+  },
+  "db_after": {
+    "db_bytes": 286104599,
+    "wal_bytes": 582680576,
+    "operations": 20377,
+    "ledger_rows": 25641,
+    "sessions": 5002,
+    "checkpoints": 0,
+    "characters": 102,
+    "match_session_total_bytes": 24887296,
+    "storage_total_bytes": 51937280,
+    "stage_runs_raw_bytes": 152290,
+    "storage_dead_tuples": 1550,
+    "ledger_mismatch_count": 0
+  },
+  "consumption_deltas": {
+    "db_bytes_added": 198107136,
+    "wal_bytes_generated": 485273752,
+    "operations_added": 20300,
+    "ledger_rows_added": 25242,
+    "sessions_added": 5000,
+    "checkpoints_added": 0,
+    "characters_added": 100,
+    "bytes_per_virtual_user": 198107136.0,
+    "wal_bytes_per_virtual_user": 485273752.0,
+    "ops_per_virtual_user": 20300.0,
+    "ledger_rows_per_virtual_user": 25242.0
+  }
+}

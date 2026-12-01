@@ -1,0 +1,130 @@
+{
+  "date": "2026-11-24",
+  "contract_version": "1.141.0",
+  "status": "LOCAL_TRIAL_PASSED_SHARED_DEV_NOT_ACTIVATED",
+  "user_choices": {
+    "hero_combat_gate": "keep existing level 1",
+    "archive": "local trial; no real S3"
+  },
+  "completed": {
+    "priority_1": "server full static and client/server cross static PASS; existing source gates preserved",
+    "cleanup": "finite --cleanup-apply trial on acknowledged fixture spool, verified local HTTP object store, receipt/archive preserved; corruption/grace cases blocked",
+    "sanity_reject": "opt-in terminal no-reward branch for two observed counter contradictions; missing counters do not grant; 12 concurrent retries, conflict and disabled-switch replay verified natively"
+  },
+  "not_completed": {
+    "priority_2": "Sweep, non-Campaign and remaining payment/admin writer coverage",
+    "priority_3": "runtime/migration owner separation; current nakama DB role remains superuser; account-link owner transfer remains blocked",
+    "priority_4": "real scope import, complete reconciliation, projection guard and writer cutover"
+  },
+  "activation_scope": {
+    "cleanup": "disposable local fixture spool only",
+    "sanity_reject": "private native Campaign fixture context only",
+    "sv1_sv2_flags_changed": false,
+    "dev_ledger_partitions_dropped": false,
+    "persistent_cleanup_service_enabled": false
+  },
+  "limitations": [
+    "Counter contradictions are not a complete combat envelope or proof of true client combat",
+    "Client rejection/reconnect UI still needs real gameplay acceptance",
+    "No production deployment or real S3/IAM acceptance",
+    "Runtime startup still performs DDL; role separation requires compatible ownership/bootstrap changes, not just revoking superuser"
+  ],
+  "evidence": {
+    "C277_CAMPAIGN_ENFORCEMENT_TESTS.json": {
+      "status": "PASS",
+      "sha256": "ef8bb8ca178f26de4b5e46a5ab6749ae9dbb3ab6a1efcac9528e379d84aff97e",
+      "checks": 7
+    },
+    "C277_NAKAMA_BRIDGE_TESTS.json": {
+      "status": "PASS",
+      "sha256": "451c73c6eeca9ca7845edb51fa9b502951f233bf83d0f2ed2ebcea32aed0a7bf",
+      "checks": 156
+    },
+    "C277_GODOT_HTTP_TESTS.json": {
+      "status": "PASS",
+      "sha256": "8991bfb75b8d5ac199d5900568ccd354d06cff27f8da6027543562b18074a993",
+      "checks": 72
+    },
+    "C277_LOCAL_CLEANUP_ACTIVATION_20261124.json": {
+      "status": "PASS",
+      "sha256": "d62822ea34cdeea63f23386a1b354596f9cd5c10ba2d4e759ceac77ca71f0594",
+      "checks": 74
+    },
+    "C277_ACTIVATE_WRITER_AUDIT_20261124.json": {
+      "status": "OBSERVED",
+      "sha256": "35ee6e5e23405d8fdf7bcb0103e5f95fd3699e8f322420143f11192b5930a08e",
+      "checks": null
+    }
+  },
+  "native_module_hashes_match": {
+    "combat_power.js": true,
+    "feature_unlocks.js": true,
+    "mailbox.js": true,
+    "config_rpc.js": true,
+    "progression_rpc.js": true,
+    "resource_rpc.js": true,
+    "inventory_rpc.js": true,
+    "sweep_rpc.js": true,
+    "monetization_rpc.js": true,
+    "monetization_tables.js": true,
+    "weekly_leaderboard.js": true,
+    "character_repository.js": true,
+    "server_weekly.js": true,
+    "server_context.js": true,
+    "spirit_root_rpc.js": true,
+    "enemy_catalog_rpc.js": true,
+    "account_identity.js": true,
+    "account_link.js": true,
+    "daily_checkin_rpc.js": true,
+    "event_service_rpc.js": true,
+    "gift_codes.js": true,
+    "player_rpc.js": true,
+    "main.js": true
+  },
+  "skills_source_unchanged_since_gate_question": true,
+  "source_sha256": {
+    "nakama/data/modules/resource_rpc.ts": "c25b5b338aeeaddd8045f3ef68cbaa95e8e225fd47f33b371caec653d2d949c2",
+    "nakama/configure_runtime.py": "04c3835343b1c3e695e1ffda538da3fad35f1ff9255b174a940188faceaf7021",
+    "nakama/docker-compose.node.yml": "5c2e8cc656313f1f071bf626bbf8bdce8f03617c9ea32ab50d7691bb7a0de545",
+    "tests/test_logging_nakama_bridge.py": "6e7e326d5327af459bec629b81674485b3cde751b03ce1b90be6b8f8717da4a7",
+    "tests/test_logging_campaign_enforcement.cjs": "699410f77821fc7218d176bdef2639e6d886e5dfd6fefbb3f72e0bcc149217fe",
+    "tests/run_static_tests.ps1": "a0d7e20fc8dbc12b6e5222e22c462c09cb6efc9d68bc5068e807e277ca782507",
+    "tests/test_runtime_secrets.py": "3e01cfd5c35872dbed61afb01aafb1e74002b2467d8436f0cc0399d5f2218ad8"
+  },
+  "shared_dev_state": {
+    "imported_scopes": 0,
+    "operations": 0,
+    "runtime_superuser": true
+  },
+  "node_state": {
+    "ttl-sv1-nakama-1": {
+      "health_http": 200,
+      "container_flags": {
+        "LOG_ECONOMY_ENABLED": "UNSET",
+        "LOG_MATCH_SESSIONS_ENABLED": "UNSET",
+        "LOG_CAMPAIGN_DURABLE_ENABLED": "UNSET",
+        "LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED": "UNSET"
+      }
+    },
+    "ttl-sv2-nakama-1": {
+      "health_http": 200,
+      "container_flags": {
+        "LOG_ECONOMY_ENABLED": "UNSET",
+        "LOG_MATCH_SESSIONS_ENABLED": "UNSET",
+        "LOG_CAMPAIGN_DURABLE_ENABLED": "UNSET",
+        "LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED": "UNSET"
+      }
+    }
+  },
+  "static_checks": {
+    "server": {
+      "status": "PASS",
+      "log_sha256": "763cc0090461e30e69137c99313a443b1ab110bd231ebd44a9cd651e91639915"
+    },
+    "cross_client_server": {
+      "status": "PASS",
+      "log_sha256": "38974f13d5436b0c48e27b0cbcf21a80d46fcfb44855b1ff4ddbb24df2cdc686"
+    }
+  },
+  "optional_sql": "NOT_RUN by default static; separate native suite used disposable PostgreSQL"
+}

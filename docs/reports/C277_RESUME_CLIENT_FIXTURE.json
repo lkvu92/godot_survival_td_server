@@ -1,0 +1,860 @@
+{
+  "version": 1,
+  "provenance": "isolated Nakama registered resume_match_session response; no credentials or real player data",
+  "request": {
+    "match_session_id": "9f93012b-877d-44c6-9589-f2a30f2c8c3f",
+    "app_version": "1.0.0",
+    "config_version": 2
+  },
+  "response": {
+    "state": {
+      "version": 1,
+      "level": 2,
+      "exp": 0,
+      "earned_choices": 1
+    },
+    "success": true,
+    "match_id": "9f93012b-877d-44c6-9589-f2a30f2c8c3f",
+    "revision": 1,
+    "snapshot": {
+      "run_id": "48d1e17d-318b-4db2-aad5-e894a1e3151e",
+      "version": 3,
+      "stage_id": "stage_fixture",
+      "law_inputs": {
+        "state": {
+          "level": 1,
+          "revision": 0
+        },
+        "active": {
+          "level": 1,
+          "stats": {
+            "dot_damage_reduction": 0.006,
+            "control_duration_reduction": 0.008,
+            "persistent_damage_reduction": 0.1
+          },
+          "aura_id": "tl_1"
+        },
+        "version": 1,
+        "max_level": 1,
+        "user_level": 2,
+        "unlock_level": 1,
+        "profile_version": "b5252f418242518b818f58c4f8e75846"
+      },
+      "hero_inputs": {
+        "skills": [
+          {
+            "id": "hero_1_skill_1",
+            "levels": [
+              {
+                "level": 1,
+                "stats": {
+                  "cooldown": 2,
+                  "damage_pct": 100
+                }
+              }
+            ],
+            "element": "water",
+            "activation": "auto",
+            "skill_type": "projectile",
+            "cast_config": {},
+            "skill_class": "active",
+            "criteria_unlock": {},
+            "hero_level_unlock": 1
+          },
+          {
+            "id": "hero_basic_attack",
+            "levels": [
+              {
+                "level": 1,
+                "stats": {
+                  "damage_pct": 75
+                }
+              }
+            ],
+            "element": "neutral",
+            "activation": "auto",
+            "skill_type": "basic_instant",
+            "cast_config": {},
+            "skill_class": "active",
+            "criteria_unlock": {},
+            "hero_level_unlock": 1
+          }
+        ],
+        "hero_id": "hero_1",
+        "version": 1,
+        "leveling": {
+          "max_hero_level": 70,
+          "max_user_level": 70,
+          "hero_exp_required": [
+            1000,
+            1228,
+            3666,
+            7622,
+            13202,
+            20493,
+            29565,
+            40478,
+            53287,
+            68039,
+            84779,
+            103547,
+            124379,
+            147311,
+            172376,
+            199604,
+            229024,
+            260664,
+            294549,
+            330706,
+            369158,
+            409929,
+            453040,
+            498513,
+            546369,
+            596627,
+            649307,
+            704427,
+            762006,
+            822062,
+            884610,
+            949669,
+            1017255,
+            1087382,
+            1160067,
+            1235325,
+            1313171,
+            1393618,
+            1476682,
+            1562375,
+            1650712,
+            1741705,
+            1835368,
+            1931714,
+            2030754,
+            2132501,
+            2236968,
+            2344166,
+            2454106,
+            2566800,
+            2682260,
+            2800497,
+            2921521,
+            3045343,
+            3171974,
+            3301424,
+            3433703,
+            3568822,
+            3706791,
+            3847619,
+            3991316,
+            4137891,
+            4287355,
+            4439717,
+            4594985,
+            4753168,
+            4914277,
+            5078319,
+            5245304,
+            0
+          ],
+          "user_exp_required": [
+            5000,
+            6142,
+            18334,
+            38110,
+            66013,
+            102467,
+            147826,
+            202393,
+            266436,
+            340198,
+            423898,
+            517735,
+            621898,
+            736559,
+            861882,
+            998021,
+            1145121,
+            1303320,
+            1472748,
+            1653534,
+            1845794,
+            2049648,
+            2265203,
+            2492568,
+            2731846,
+            2983136,
+            3246536,
+            3522138,
+            3810033,
+            4110310,
+            4423054,
+            4748349,
+            5086275,
+            5436913,
+            5800339,
+            6176629,
+            6565857,
+            6968094,
+            7383411,
+            7811879,
+            8253562,
+            8708528,
+            9176844,
+            9658570,
+            10153772,
+            10662509,
+            11184841,
+            11720830,
+            12270531,
+            12834004,
+            13411304,
+            14002487,
+            14607605,
+            15226717,
+            15859870,
+            16507120,
+            17168517,
+            17844113,
+            18533955,
+            19238095,
+            19956580,
+            20689458,
+            21436778,
+            22198585,
+            22974925,
+            23765843,
+            24571387,
+            25391597,
+            26226521,
+            0
+          ]
+        },
+        "definition": {
+          "element": "water",
+          "attributes": {
+            "hp": 100,
+            "atk": 20,
+            "def": 1,
+            "move_speed": 100,
+            "attack_range": 100,
+            "attack_speed": 100
+          },
+          "skill_pool": [
+            "hero_1_skill_1"
+          ],
+          "level_up_stats": {
+            "hp": 1.05,
+            "atk": 1.1
+          },
+          "starting_skills": [
+            "hero_1_skill_1"
+          ],
+          "auto_basic_attack": true,
+          "basic_attack_range": 100
+        },
+        "hero_level": 1,
+        "user_level": 2,
+        "root_levels": null,
+        "main_element": "metal",
+        "heroes_version": "02b8f2a6e7476cc90022fdba767f4aef",
+        "profile_version": "b5252f418242518b818f58c4f8e75846",
+        "element_affinities": {
+          "fire": 5,
+          "wood": 5,
+          "earth": 5,
+          "metal": 5,
+          "water": 5
+        }
+      },
+      "wave_inputs": {
+        "seed": 94886434,
+        "run_id": "48d1e17d-318b-4db2-aad5-e894a1e3151e",
+        "version": 1,
+        "document": {
+          "id": "stage_fixture",
+          "waves": [
+            {
+              "id": "wave_1",
+              "entries": [
+                {
+                  "id": "entry_1",
+                  "exp": 2,
+                  "boss": false,
+                  "count": 4,
+                  "level": 1,
+                  "skills": [
+                    {
+                      "level": 1,
+                      "skill_id": "metal_strike"
+                    }
+                  ],
+                  "interval": 1,
+                  "species_id": "stone_ape",
+                  "start_delay": 0
+                }
+              ],
+              "display_name": "Wave"
+            }
+          ],
+          "arc_id": "arc_fixture",
+          "stage_rules": {
+            "progression": {
+              "every": 4,
+              "max_bonus": 0,
+              "level_step": 0,
+              "start_wave": 1
+            },
+            "spawn_pacing": {
+              "jitter": 0.25,
+              "batch_max": 8,
+              "max_alive": 45,
+              "batch_size": 1,
+              "lane_count": 7,
+              "batch_delay": 0.65,
+              "individual_delay": 0.4,
+              "batch_growth_every": 4
+            },
+            "element_rates": {
+              "fire": 0,
+              "wood": 0,
+              "earth": 0,
+              "metal": 100,
+              "water": 0
+            },
+            "wave_transition": {
+              "grace_sec": 10,
+              "warning_sec": 120,
+              "next_wave_delay": 1.5
+            },
+            "campaign_arc_order": 1,
+            "stage_designer_version": 1,
+            "enemy_framework_version": 2,
+            "boss_visual_scale_multiplier": 1,
+            "enemy_visual_scale_multiplier": 1
+          },
+          "display_name": "Coherent fixture"
+        },
+        "stage_id": "stage_fixture",
+        "framework": {
+          "species": {
+            "stone_ape": {
+              "role": "normal",
+              "reward": {
+                "exp": 1,
+                "gold": 100
+              },
+              "base_attributes": {
+                "hp": 120,
+                "atk": 20,
+                "def": 1.6,
+                "crit_rate": 0,
+                "move_speed": 46.4,
+                "crit_damage": 1.5,
+                "attack_range": 220,
+                "attack_speed": 0.35
+              },
+              "growth_per_level": {
+                "hp": 60,
+                "atk": 5,
+                "def": 1.6,
+                "move_speed": 0,
+                "attack_range": 0,
+                "attack_speed": 0
+              },
+              "visual_definition_id": "arc7_pha_son_cu_vien_fire"
+            }
+          },
+          "version": 2,
+          "max_level": 200,
+          "skill_atlas": {
+            "metal_strike": {
+              "id": "metal_strike",
+              "kind": "direct",
+              "levels": [
+                {
+                  "level": 1,
+                  "range": 380,
+                  "radius": 0,
+                  "cooldown": 2,
+                  "slow_percent": 0,
+                  "slow_duration": 0,
+                  "damage_multiplier": 0.65
+                },
+                {
+                  "level": 2,
+                  "range": 380,
+                  "radius": 0,
+                  "cooldown": 1.9,
+                  "slow_percent": 0,
+                  "slow_duration": 0,
+                  "damage_multiplier": 0.75
+                },
+                {
+                  "level": 3,
+                  "range": 380,
+                  "radius": 0,
+                  "cooldown": 1.8,
+                  "slow_percent": 0,
+                  "slow_duration": 0,
+                  "damage_multiplier": 0.8500000000000001
+                },
+                {
+                  "level": 4,
+                  "range": 380,
+                  "radius": 0,
+                  "cooldown": 1.7,
+                  "slow_percent": 0,
+                  "slow_duration": 0,
+                  "damage_multiplier": 0.9500000000000001
+                },
+                {
+                  "level": 5,
+                  "range": 380,
+                  "radius": 0,
+                  "cooldown": 1.6,
+                  "slow_percent": 0,
+                  "slow_duration": 0,
+                  "damage_multiplier": 1.05
+                }
+              ],
+              "element": "metal",
+              "vfx_key": "metal_slash",
+              "display_name": "metal_strike"
+            }
+          },
+          "catalog_version": "fixture-catalog-v1",
+          "loadout_templates": {}
+        },
+        "total_exp": 8,
+        "total_count": 4,
+        "difficulty_id": "normal",
+        "content_version": "fixture-catalog-v1"
+      },
+      "combat_rules": {
+        "kernel": "C240-v1",
+        "version": 1,
+        "combat_speed": {
+          "version": 1,
+          "hero_unit": "spd_points",
+          "reference_spd": 100,
+          "enemy_source_unit": "attacks_per_second",
+          "skill_flight_enabled": false
+        },
+        "element_combat": {
+          "root_levels": {
+            "fire": {
+              "0": 0,
+              "1": 5,
+              "2": 10,
+              "3": 15,
+              "4": 20,
+              "5": 25,
+              "6": 30,
+              "7": 35,
+              "8": 40,
+              "9": 45,
+              "10": 50,
+              "11": 60,
+              "12": 70,
+              "13": 80,
+              "14": 90,
+              "15": 100,
+              "16": 110,
+              "17": 120,
+              "18": 130,
+              "19": 140,
+              "20": 150,
+              "21": 170,
+              "22": 190,
+              "23": 210,
+              "24": 230,
+              "25": 250,
+              "26": 270,
+              "27": 290,
+              "28": 310,
+              "29": 330,
+              "30": 350
+            },
+            "wood": {
+              "0": 0,
+              "1": 5,
+              "2": 10,
+              "3": 15,
+              "4": 20,
+              "5": 25,
+              "6": 30,
+              "7": 35,
+              "8": 40,
+              "9": 45,
+              "10": 50,
+              "11": 60,
+              "12": 70,
+              "13": 80,
+              "14": 90,
+              "15": 100,
+              "16": 110,
+              "17": 120,
+              "18": 130,
+              "19": 140,
+              "20": 150,
+              "21": 170,
+              "22": 190,
+              "23": 210,
+              "24": 230,
+              "25": 250,
+              "26": 270,
+              "27": 290,
+              "28": 310,
+              "29": 330,
+              "30": 350
+            },
+            "earth": {
+              "0": 0,
+              "1": 5,
+              "2": 10,
+              "3": 15,
+              "4": 20,
+              "5": 25,
+              "6": 30,
+              "7": 35,
+              "8": 40,
+              "9": 45,
+              "10": 50,
+              "11": 60,
+              "12": 70,
+              "13": 80,
+              "14": 90,
+              "15": 100,
+              "16": 110,
+              "17": 120,
+              "18": 130,
+              "19": 140,
+              "20": 150,
+              "21": 170,
+              "22": 190,
+              "23": 210,
+              "24": 230,
+              "25": 250,
+              "26": 270,
+              "27": 290,
+              "28": 310,
+              "29": 330,
+              "30": 350
+            },
+            "metal": {
+              "0": 0,
+              "1": 14
+            },
+            "water": {
+              "0": 0,
+              "1": 5,
+              "2": 10,
+              "3": 15,
+              "4": 20,
+              "5": 25,
+              "6": 30,
+              "7": 35,
+              "8": 40,
+              "9": 45,
+              "10": 50,
+              "11": 60,
+              "12": 70,
+              "13": 80,
+              "14": 90,
+              "15": 100,
+              "16": 110,
+              "17": 120,
+              "18": 130,
+              "19": 140,
+              "20": 150,
+              "21": 170,
+              "22": 190,
+              "23": 210,
+              "24": 230,
+              "25": 250,
+              "26": 270,
+              "27": 290,
+              "28": 310,
+              "29": 330,
+              "30": 350
+            },
+            "element_fixture": {
+              "0": 0,
+              "1": 1,
+              "2": 2
+            }
+          },
+          "ruleset_version": 2,
+          "modifier_floor_pct": -80,
+          "supported_elements": [
+            "metal",
+            "wood",
+            "water",
+            "fire",
+            "earth"
+          ],
+          "matchup_modifier_pct": {
+            "fire": {
+              "fire": 0,
+              "wood": 30,
+              "earth": 0,
+              "metal": 0,
+              "water": -30
+            },
+            "wood": {
+              "fire": -30,
+              "wood": 0,
+              "earth": 30,
+              "metal": 0,
+              "water": 0
+            },
+            "earth": {
+              "fire": 0,
+              "wood": -30,
+              "earth": 0,
+              "metal": 30,
+              "water": 0
+            },
+            "metal": {
+              "fire": 0,
+              "wood": 0,
+              "earth": -30,
+              "metal": 0,
+              "water": 30
+            },
+            "water": {
+              "fire": 30,
+              "wood": 0,
+              "earth": 0,
+              "metal": -30,
+              "water": 0
+            }
+          },
+          "affinity_resistance_ratio": 0.5,
+          "talisman_resistance_cap_pct": 75
+        }
+      },
+      "reward_rules": {
+        "arc_id": "arc_fixture",
+        "grades": [
+          {
+            "above": 0.9,
+            "grade": "S",
+            "multiplier": 0.9
+          },
+          {
+            "above": 0.8,
+            "grade": "A",
+            "multiplier": 0.9
+          },
+          {
+            "above": 0.7,
+            "grade": "B",
+            "multiplier": 0.8
+          },
+          {
+            "above": 0.6,
+            "grade": "C",
+            "multiplier": 0.7
+          },
+          {
+            "above": -1,
+            "grade": "D",
+            "multiplier": 0.6
+          }
+        ],
+        "is_boss": false,
+        "version": 2,
+        "stage_id": "stage_fixture",
+        "is_training": false,
+        "grant_inputs": {
+          "items": [
+            {
+              "id": "campaign_sweep_ticket",
+              "max_stack": 3,
+              "stackable": true
+            }
+          ],
+          "version": 1
+        },
+        "max_base_exp": 8,
+        "difficulty_id": "normal",
+        "loot_by_grade": {
+          "A": [
+            {
+              "quantity": 180,
+              "drop_rate": 1,
+              "resource_id": "gold"
+            }
+          ],
+          "B": [
+            {
+              "quantity": 160,
+              "drop_rate": 1,
+              "resource_id": "gold"
+            }
+          ],
+          "C": [
+            {
+              "quantity": 140,
+              "drop_rate": 1,
+              "resource_id": "gold"
+            }
+          ],
+          "D": [
+            {
+              "quantity": 120,
+              "drop_rate": 1,
+              "resource_id": "gold"
+            }
+          ],
+          "S": [
+            {
+              "quantity": 180,
+              "drop_rate": 1,
+              "resource_id": "gold"
+            }
+          ]
+        },
+        "exp_multiplier": 3,
+        "tower_ticket_rate": 0,
+        "min_win_duration_ms": 3000,
+        "ticket_probabilities": [
+          0.25,
+          0.6,
+          0.15
+        ]
+      },
+      "rule_version": "campaign-v3:2:fixture-catalog-v1",
+      "stamina_cost": 5,
+      "difficulty_id": "normal",
+      "config_version": 2,
+      "combat_leveling": {
+        "version": 1,
+        "max_level": 50,
+        "exp_required": [
+          25,
+          35,
+          50,
+          70,
+          95,
+          125,
+          160,
+          205,
+          255,
+          315,
+          385,
+          465,
+          560,
+          670,
+          800,
+          950,
+          1120,
+          1310,
+          1520,
+          1900,
+          2375,
+          2969,
+          3711,
+          4639,
+          5799,
+          7249,
+          9061,
+          11326,
+          14158,
+          17698,
+          22123,
+          27654,
+          34568,
+          43210,
+          54013,
+          67516,
+          84395,
+          105494,
+          131868,
+          164835,
+          206044,
+          257555,
+          321944,
+          402430,
+          503038,
+          628798,
+          785998,
+          982498,
+          1228123,
+          0
+        ]
+      },
+      "content_version": "fixture-catalog-v1",
+      "source_versions": {
+        "player_heroes": "02b8f2a6e7476cc90022fdba767f4aef",
+        "player_inventory": "cd19cc229642c721310ea935e484a708"
+      },
+      "equipment_inputs": {
+        "rules": {
+          "durability_tiers": null,
+          "max_equipped_talismans": 1,
+          "default_durability_loss_win": 3,
+          "default_durability_loss_loss": 6
+        },
+        "skills": [],
+        "version": 2,
+        "equipped": [],
+        "inventory_version": "cd19cc229642c721310ea935e484a708"
+      },
+      "snapshot_version": 3,
+      "settlement_inputs": {
+        "version": 2,
+        "stamina": {
+          "stamina_max": 100,
+          "stamina_storage_max": 200
+        },
+        "boosts": {
+          "exp": null,
+          "gold": null
+        },
+        "roadmap": {
+          "arcs": [
+            {
+              "id": "arc_fixture",
+              "level_min": 2,
+              "sort_order": 1
+            }
+          ],
+          "levels": [
+            {
+              "level_id": "normal",
+              "stage_id": "fixture_reward_stage",
+              "sort_order": 1
+            },
+            {
+              "level_id": "normal",
+              "stage_id": "stage_fixture",
+              "sort_order": 1
+            }
+          ],
+          "stages": [
+            {
+              "id": "fixture_reward_stage",
+              "arc_id": "arc_fixture",
+              "sort_order": 1
+            },
+            {
+              "id": "stage_fixture",
+              "arc_id": "arc_fixture",
+              "sort_order": 2
+            }
+          ],
+          "version": 1
+        }
+      },
+      "max_stage_base_exp": 8,
+      "min_win_duration_ms": 3000
+    },
+    "rule_version": "campaign-v3:2:fixture-catalog-v1",
+    "expires_at_ms": 1795530438614,
+    "config_version": 2
+  },
+  "scope": "legacy"
+}

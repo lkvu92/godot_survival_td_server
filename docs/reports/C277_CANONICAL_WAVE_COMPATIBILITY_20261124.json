@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "scope": "frozen C269 wave inputs; no damage verdict or coherent full-campaign DB capture",
+  "checks": [
+    "existing_c269_resolver_preserves_difficulty_progression_exp_and_referenced_catalog",
+    "shared_run_seed_matches_previous_algorithm_and_no_unseeded_rng",
+    "detached_document_catalog_and_native_jsonb_byte_roundtrip",
+    "jsonb_key_order_independent_stored_resolution",
+    "tampered_identity_totals_seed_catalog_and_source_bounds_reject",
+    "referenced_elemental_loadout_templates_are_frozen",
+    "native_default_references_have_frozen_definitions_and_dangling_references_reject",
+    "canonical_c239_all_difficulties_freeze_without_designer_pacing_or_double_override",
+    "actual_local_70_canonical_stages_210_difficulty_snapshots",
+    "start_binds_run_route_content_and_base_exp_before_sql"
+  ],
+  "artifact_sha256": {
+    "nakama/data/modules/build/resource_rpc.js": "dc8a60cd1a202c092d5db374f598248eb8b8a08cb94f851c56e97325e73104dd",
+    "nakama/data/modules/build/progression_rpc.js": "7120292c5f6ecde69392986039dd3d2154fecade4218a151630b097bfe269f5b",
+    "nakama/data/modules/build/config_rpc.js": "bcd72656417b012e00f3c2104b92c211f1a38cb1079c594ab4af2fc2d5d4641c",
+    "nakama/data/modules/build/enemy_catalog_rpc.js": "245a69bf75967125bc835af23de26aecf7bdc342baafb5a974601063430c1d64",
+    "nakama/data/modules/progression_rpc.ts": "1d2b4d467abd319ece1e77b4ed5ec72518ff67cec051dd40257a3051cf4b395f",
+    "nakama/data/modules/enemy_catalog_rpc.ts": "f0c5cbdb3254989fc6d17866f9348b3b57a0bee67646d077ea1b99a0e9e9d590",
+    "tests/test_logging_campaign_wave_inputs.cjs": "c573c777fea6a70a02f1053a0dc0370d937d84aa2aef1aa8460fbe4e0167bdea",
+    "data/progression.json": "ceff7cb106b8ff02e99ff24e22770be17f08cd82bc99d1cd9731a5404897c96c"
+  },
+  "not_covered": [
+    "same-statement loadout/wave/reward source capture",
+    "mode envelope verdicts and in-match progression",
+    "production handler/client routing",
+    "load/mobile/shadow acceptance"
+  ]
+}

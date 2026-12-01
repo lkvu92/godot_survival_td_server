@@ -15,6 +15,32 @@ SPEC.loader.exec_module(runtime)
 
 
 class RuntimeSecretsTests(unittest.TestCase):
+    def test_bootstrap_boolean_is_strict_and_forwarded(self):
+        env = self.env()
+        self.assertIn('DB_SCHEMA_BOOTSTRAP_ENABLED=true', runtime.make_config(env)['runtime']['env'])
+        env['DB_SCHEMA_BOOTSTRAP_ENABLED'] = 'false'
+        self.assertIn('DB_SCHEMA_BOOTSTRAP_ENABLED=false', runtime.make_config(env)['runtime']['env'])
+        env['DB_SCHEMA_BOOTSTRAP_ENABLED'] = 'private-invalid-marker'
+        with self.assertRaises(runtime.ConfigError) as failure:
+            runtime.make_config(env)
+        self.assertNotIn('private-invalid-marker', str(failure.exception))
+
+    def test_enforcement_flags_are_rendered_and_dependencies_fail_closed(self):
+        env = self.env()
+        env['LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED'] = 'true'
+        with self.assertRaises(runtime.ConfigError):
+            runtime.make_config(env)
+        for name in ['LOG_ECONOMY_ENABLED', 'LOG_EVENT_PROGRESS_ENABLED', 'LOG_MATCH_SESSIONS_ENABLED',
+                     'LOG_COMBAT_POUCH_LEDGER_ENABLED', 'LOG_CAMPAIGN_DURABLE_ENABLED']:
+            env[name] = 'true'
+        rendered = runtime.make_config(env)['runtime']['env']
+        self.assertIn('LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED=true', rendered)
+        self.assertIn('LOG_CAMPAIGN_WAVE_SHADOW_ENABLED=false', rendered)
+        env['LOG_ECONOMY_ENABLED'] = 'invalid-secret-marker'
+        with self.assertRaises(runtime.ConfigError) as failure:
+            runtime.make_config(env)
+        self.assertNotIn('invalid-secret-marker', str(failure.exception))
+
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)

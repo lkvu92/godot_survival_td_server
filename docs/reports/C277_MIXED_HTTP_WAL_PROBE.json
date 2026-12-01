@@ -1,0 +1,231 @@
+{
+  "collected_at": "2026-11-20T02:08:52.500955+00:00",
+  "scope": "isolated PostgreSQL and real Nakama, authenticated spend_resource and use_consumable",
+  "postgres_version": "16.14",
+  "nakama_image": "heroiclabs/nakama:3.24.2",
+  "clients": 8,
+  "operations_per_client": 80,
+  "cases": {
+    "storage": {
+      "operations": 640,
+      "elapsed_seconds": 1.912,
+      "debit_ledger_entries": 0,
+      "operations_per_second": 334.79,
+      "peak_http_completions_in_one_second": 357,
+      "peak_ledger_rows_in_one_second": 0,
+      "http_latency_ms": {
+        "p50": 22.318,
+        "p95": 31.514,
+        "p99": 39.585
+      },
+      "wal_bytes": 1335240,
+      "wal_bytes_per_operation": 2086.31,
+      "relation_sizes": {
+        "ledger": {
+          "before": {
+            "index_bytes": 81920,
+            "table_bytes": 73728
+          },
+          "after": {
+            "index_bytes": 81920,
+            "table_bytes": 73728
+          },
+          "delta": {
+            "index_bytes": 0,
+            "table_bytes": 0
+          }
+        },
+        "balance": {
+          "before": {
+            "index_bytes": 32768,
+            "table_bytes": 49152
+          },
+          "after": {
+            "index_bytes": 32768,
+            "table_bytes": 49152
+          },
+          "delta": {
+            "index_bytes": 0,
+            "table_bytes": 0
+          }
+        },
+        "receipt": {
+          "before": {
+            "index_bytes": 8192,
+            "table_bytes": 8192
+          },
+          "after": {
+            "index_bytes": 8192,
+            "table_bytes": 8192
+          },
+          "delta": {
+            "index_bytes": 0,
+            "table_bytes": 0
+          }
+        },
+        "storage": {
+          "before": {
+            "index_bytes": 81920,
+            "table_bytes": 49152
+          },
+          "after": {
+            "index_bytes": 262144,
+            "table_bytes": 278528
+          },
+          "delta": {
+            "index_bytes": 180224,
+            "table_bytes": 229376
+          }
+        },
+        "operation": {
+          "before": {
+            "index_bytes": 49152,
+            "table_bytes": 16384
+          },
+          "after": {
+            "index_bytes": 49152,
+            "table_bytes": 16384
+          },
+          "delta": {
+            "index_bytes": 0,
+            "table_bytes": 0
+          }
+        }
+      },
+      "routes": {
+        "spend_resource": {
+          "operations": 320,
+          "ledger_entries": 0,
+          "http_latency_ms": {
+            "p50": 21.647,
+            "p95": 32.055,
+            "p99": 41.383
+          }
+        },
+        "use_consumable": {
+          "operations": 320,
+          "item_debit_entries": 0,
+          "http_latency_ms": {
+            "p50": 22.831,
+            "p95": 31.208,
+            "p99": 37.76
+          }
+        }
+      }
+    },
+    "ledger": {
+      "operations": 640,
+      "elapsed_seconds": 7.711,
+      "debit_ledger_entries": 320,
+      "operations_per_second": 83.0,
+      "peak_http_completions_in_one_second": 336,
+      "peak_ledger_rows_in_one_second": 501,
+      "http_latency_ms": {
+        "p50": 24.636,
+        "p95": 409.354,
+        "p99": 1814.722
+      },
+      "wal_bytes": 3391272,
+      "wal_bytes_per_operation": 5298.86,
+      "relation_sizes": {
+        "ledger": {
+          "before": {
+            "index_bytes": 122880,
+            "table_bytes": 114688
+          },
+          "after": {
+            "index_bytes": 352256,
+            "table_bytes": 360448
+          },
+          "delta": {
+            "index_bytes": 229376,
+            "table_bytes": 245760
+          }
+        },
+        "balance": {
+          "before": {
+            "index_bytes": 49152,
+            "table_bytes": 65536
+          },
+          "after": {
+            "index_bytes": 49152,
+            "table_bytes": 65536
+          },
+          "delta": {
+            "index_bytes": 0,
+            "table_bytes": 0
+          }
+        },
+        "receipt": {
+          "before": {
+            "index_bytes": 8192,
+            "table_bytes": 8192
+          },
+          "after": {
+            "index_bytes": 90112,
+            "table_bytes": 761856
+          },
+          "delta": {
+            "index_bytes": 81920,
+            "table_bytes": 753664
+          }
+        },
+        "storage": {
+          "before": {
+            "index_bytes": 262144,
+            "table_bytes": 294912
+          },
+          "after": {
+            "index_bytes": 270336,
+            "table_bytes": 335872
+          },
+          "delta": {
+            "index_bytes": 8192,
+            "table_bytes": 40960
+          }
+        },
+        "operation": {
+          "before": {
+            "index_bytes": 49152,
+            "table_bytes": 16384
+          },
+          "after": {
+            "index_bytes": 286720,
+            "table_bytes": 393216
+          },
+          "delta": {
+            "index_bytes": 237568,
+            "table_bytes": 376832
+          }
+        }
+      },
+      "routes": {
+        "spend_resource": {
+          "operations": 320,
+          "ledger_entries": 320,
+          "http_latency_ms": {
+            "p50": 23.006,
+            "p95": 407.042,
+            "p99": 608.63
+          }
+        },
+        "use_consumable": {
+          "operations": 320,
+          "item_debit_entries": 320,
+          "http_latency_ms": {
+            "p50": 25.684,
+            "p95": 410.716,
+            "p99": 1814.978
+          }
+        }
+      }
+    }
+  },
+  "limitations": [
+    "One independent account per client, alternating gold spend and gold bag activation.",
+    "Fixture bootstrap and seeded config; one node, multi-server disabled.",
+    "Both cases use the public guards; the Storage alias only disables the ledger flag.",
+    "WAL LSN delta includes background work; each case starts after checkpoint.",
+    "Short synthetic workload; no daily production growth or game-mode estimate."
+  ]
+}

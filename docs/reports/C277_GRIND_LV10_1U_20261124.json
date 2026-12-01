@@ -1,0 +1,254 @@
+{
+  "status": "PASS",
+  "observed_at": "2026-11-24T15:58:15.247592+00:00",
+  "scenario": "grind-lv30",
+  "virtual_users": 1,
+  "completed_users": 1,
+  "rounds_per_user": 1,
+  "cadence_ms": 0,
+  "ramp_ms_per_user": 250,
+  "elapsed_seconds": 248.141,
+  "total_requests": 320,
+  "effective_rps": 1.29,
+  "infra_errors": 0,
+  "expected_feature_locked": 6,
+  "business_rejections": 0,
+  "rejection_codes": {},
+  "grind_summary": {
+    "target_level": 10,
+    "users_reached_target": 1,
+    "min_final_level": 10,
+    "max_final_level": 10,
+    "avg_matches_per_user": 75.0,
+    "total_matches_won": 75,
+    "total_tribulations_passed": 1
+  },
+  "assertions": {
+    "checkpoint_relogin_verified": 0,
+    "idempotent_replays_ok": 0,
+    "compliance_verified": 1,
+    "target_level_reached": 1
+  },
+  "routes": {
+    "authenticate_custom": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 16.77,
+      "p95_ms": 16.77,
+      "p99_ms": 16.77,
+      "max_ms": 16.77
+    },
+    "award_stage_progression": {
+      "count": 75,
+      "ok": 75,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 1151.78,
+      "p95_ms": 1347.7,
+      "p99_ms": 1423.45,
+      "max_ms": 1423.45
+    },
+    "compliance_otp_request": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 32.76,
+      "p95_ms": 32.76,
+      "p99_ms": 32.76,
+      "max_ms": 32.76
+    },
+    "compliance_otp_verify": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 49.74,
+      "p95_ms": 49.74,
+      "p99_ms": 49.74,
+      "max_ms": 49.74
+    },
+    "compliance_profile": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 25.75,
+      "p95_ms": 25.75,
+      "p99_ms": 25.75,
+      "max_ms": 25.75
+    },
+    "create_character": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 1125.91,
+      "p95_ms": 1125.91,
+      "p99_ms": 1125.91,
+      "max_ms": 1125.91
+    },
+    "enter_server": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 18.15,
+      "p95_ms": 18.15,
+      "p99_ms": 18.15,
+      "max_ms": 18.15
+    },
+    "get_config_bootstrap": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 32.24,
+      "p95_ms": 32.24,
+      "p99_ms": 32.24,
+      "max_ms": 32.24
+    },
+    "list_servers": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 20.91,
+      "p95_ms": 20.91,
+      "p99_ms": 20.91,
+      "max_ms": 20.91
+    },
+    "load_player_profile": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 504.97,
+      "p95_ms": 504.97,
+      "p99_ms": 504.97,
+      "max_ms": 504.97
+    },
+    "onboard_load_profile": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 523.99,
+      "p95_ms": 523.99,
+      "p99_ms": 523.99,
+      "max_ms": 523.99
+    },
+    "prepare_combat_items": {
+      "count": 76,
+      "ok": 76,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 37.77,
+      "p95_ms": 58.92,
+      "p99_ms": 87.0,
+      "max_ms": 87.0
+    },
+    "settle_combat_items": {
+      "count": 76,
+      "ok": 76,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 35.65,
+      "p95_ms": 51.48,
+      "p99_ms": 59.66,
+      "max_ms": 59.66
+    },
+    "start_stage": {
+      "count": 81,
+      "ok": 75,
+      "expected_locked": 6,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 1988.28,
+      "p95_ms": 2117.42,
+      "p99_ms": 2156.11,
+      "max_ms": 2156.11,
+      "codes": {
+        "STAGE_LEVEL_REQUIRED": 6
+      }
+    },
+    "tribulation_start": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 256.21,
+      "p95_ms": 256.21,
+      "p99_ms": 256.21,
+      "max_ms": 256.21
+    },
+    "tribulation_success": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 450.17,
+      "p95_ms": 450.17,
+      "p99_ms": 450.17,
+      "max_ms": 450.17
+    }
+  },
+  "disclaimer": "Simulated virtual-user lifecycle is for clone concurrency/reconciliation testing only and does not replace real Godot UI playtesting or the 2-4 week production observation window.",
+  "isolated_clone": true,
+  "clone_nakama_nodes": 2,
+  "skip_min_duration": true,
+  "zero_virtual_users_leaked_on_dev": true,
+  "dev_fingerprint_exact_match": true,
+  "dev_fingerprint_before": {
+    "balance_rows": 124,
+    "storage_count": 117,
+    "operation_rows": 77,
+    "storage_digest": "800dd99ef0488a5a9ad2c240be302d57",
+    "legacy_open_pouches": 1,
+    "virtual_users_leaked": 0
+  },
+  "dev_fingerprint_after": {
+    "balance_rows": 124,
+    "storage_count": 117,
+    "operation_rows": 77,
+    "storage_digest": "800dd99ef0488a5a9ad2c240be302d57",
+    "legacy_open_pouches": 1,
+    "virtual_users_leaked": 0
+  },
+  "ledger_mismatch_count": 0,
+  "db_before": {
+    "db_bytes": 87751703,
+    "wal_bytes": 97202176,
+    "operations": 77,
+    "ledger_rows": 399,
+    "sessions": 2,
+    "checkpoints": 0,
+    "characters": 2,
+    "ledger_mismatch_count": 0
+  },
+  "db_after": {
+    "db_bytes": 92699671,
+    "wal_bytes": 106967672,
+    "operations": 384,
+    "ledger_rows": 781,
+    "sessions": 77,
+    "checkpoints": 0,
+    "characters": 3,
+    "ledger_mismatch_count": 0
+  },
+  "consumption_deltas": {
+    "db_bytes_added": 4947968,
+    "wal_bytes_generated": 9765496,
+    "operations_added": 307,
+    "ledger_rows_added": 382,
+    "sessions_added": 75,
+    "checkpoints_added": 0,
+    "characters_added": 1,
+    "bytes_per_virtual_user": 4947968.0,
+    "wal_bytes_per_virtual_user": 9765496.0,
+    "ops_per_virtual_user": 307.0,
+    "ledger_rows_per_virtual_user": 382.0
+  }
+}

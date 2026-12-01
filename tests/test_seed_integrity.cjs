@@ -15,7 +15,7 @@ function sql(query) {
   return result.stdout.trim();
 }
 const sandbox = vm.createContext({console});
-for (const file of ['server_admin','feature_unlocks','sweep_rpc','config_tables','monetization_tables','seed','event_service_rpc','config_rpc','monetization_rpc','weekly_leaderboard','spirit_root_rpc','main']) {
+for (const file of ['server_admin','feature_unlocks','sweep_rpc','progression_rpc','resource_rpc','config_tables','monetization_tables','seed','event_service_rpc','config_rpc','monetization_rpc','weekly_leaderboard','spirit_root_rpc','main']) {
   vm.runInContext(fs.readFileSync(path.join(root,'nakama/data/modules/build',file+'.js'),'utf8'), sandbox);
 }
 const api = vm.runInContext('({seedCompileRequest,seedBootstrapDefaults,createGameConfigTables,createSpiritRootTables,createMonetizationTables,seedBindSql,processEnemy,processHero,processArc,processCard,processTalisman,processSkill,processStage,processEffect,publishConfigRelease,getGameConfig})',sandbox);

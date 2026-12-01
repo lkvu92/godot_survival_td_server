@@ -1,8 +1,16 @@
 # C237 ? Arc 7 Van Yeu Co Linh
 
-- Version: 1.8.1
+- Version: 1.8.2
 - Status: ACTIVE
-- Updated: 2026-10-29
+- Updated: 2026-11-24
+
+## Authoring text preservation (1.8.2)
+
+Rebuilding Arc 7 preserves existing display_name, description, ui_description
+and ui_description_rows on matching authored IDs and matching skill levels.
+Only those presentation fields are carried forward; generated combat values
+remain deterministic. New rows retain generated defaults. No gameplay data,
+RPC, player state or live catalog publication is changed by this correction.
 
 ## Scope and canonical plan
 
@@ -100,6 +108,7 @@ Arc7 actor animation cells declare 512x512, VFX cells 400x400, all 3x3/9 frames.
 
 |Version|Date|Change|
 |---|---|---|
+|1.8.2|2026-11-24|Preserve authored presentation fields on matching catalog IDs/skill levels during rebuild; retain generated gameplay and deterministic merge checks.|
 |1.8.1|2026-10-29|Audit Phoenix lethal passive through control: Z04 is protected from action-interruption cancellation, still cleans up on death/pool. Require caster HP<=0. Restore only launched wave visuals, avoid duplicated wave0, expand all four rings outward and retain4s/50% revival/300s cooldown.|
 |1.8.0|2026-10-29|Correct Cuong Da to caster/boss HP strictly below50%: activation=self_hp_below, hp_below_pct=.5. Trigger immediately on nonlethal damage and before control/target gates in physics. All control is ignored for passive activation; cleanse occurs once; later control cannot cancel the six waves. Supersedes prior player-HP interpretation.|
 |1.7.1|2026-10-29|Reserve overhead tiger seal for B04; B02 uses a separate body buff visual. Render six explicit outward-expanding waves synchronized to collision fronts; retain strict player HP below50% activation and300s cooldown.|

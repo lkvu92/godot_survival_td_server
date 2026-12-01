@@ -4,14 +4,18 @@
 |---|---|
 | **Contract ID** | `C110_CULTIVATION_TRIBULATION` |
 | **Feature Ref** | `docs/features/F010_CULTIVATION_TRIBULATION.md` |
-| **Current Version** | `2.2.1` |
+| **Current Version** | `2.2.2` |
 | **Status** | `ACTIVE` |
-| **Last Updated** | `2026-10-26` |
+| **Last Updated** | `2026-11-25` |
 | **Backend Target** | `nakama/data/modules/progression_rpc.ts`, `player_rpc.ts`, `config_rpc.ts`, `main.ts` |
 | **Client Target** | `src/core/UserContext.gd`, `src/services/PlayerService.gd`, `src/services/CombatFormulaService.gd`, `src/ui/MainMenu.gd`, `src/tribulation/` |
 | **Scene/Asset Target** | `scenes/tribulation/HeavenlyTribulation.tscn`, `assets/boss/violet-lightning/` |
 
 ---
+
+## C281 evolution revision ? 2026-11-25
+
+[C281](C281_EVOLVING_TRIBULATION_SPIRITS.md) supersedes the historical form/unlock and skill coefficient scheduling below: forms change at ??o 1/4/6/8, skills have five server-authored levels. Existing maximum nine-wave encounter, rewards and stat profiles remain unchanged.
 
 ## Balance revision 2026-10-16
 
@@ -377,3 +381,9 @@ All authoritative EXP grants through progressionApplyUser initialize the milesto
 ### 2.2.1 verification
 
 Backend build/package verification and test_breakthrough_preview pass for all five milestones, crossing into Lv.9, insufficient EXP and repeated rewards preserving attempts/encounters. Tower sweep, first-clear EXP, run lifecycle and stage-reward ads tests pass. Full static suite remains blocked by existing daily-pack cap expectation 330 vs runtime 200; standalone consumable suite similarly retains an older full-stamina expectation. No client source or asset changes. Local Nakama restarted to load the compiled fix; no data seed or config publication is needed. Interactive reproduction remains for user verification.
+
+### Changelog 2.2.2
+
+| Version | Date | Change |
+|---|---|---|
+| 2.2.2 | 2026-11-25 | Refer form and skill-level scheduling to C281; preserve cultivation and settlement rules. |

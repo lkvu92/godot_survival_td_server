@@ -2,53 +2,464 @@
   {
     "id": "haste",
     "display_name": "Tăng Tốc",
-    "description": "Tăng tốc di chuyển khi thỏa điều kiện HP.",
+    "description": "Passive speed boost: when HP < 50% Max HP, Move SPD x1.4.",
     "params": {
       "hp_below_pct": 0.5,
       "move_speed_multiplier": 1.4
-    }
+    },
+    "ui_description": "Khi sinh lực xuống thấp, yêu vật bộc phát hung tính gia tăng tốc độ truy kích.",
+    "description_rows": [
+      "Condition: HP < 50% Max HP",
+      "Move SPD x1.4 (+40%)"
+    ],
+    "ui_description_rows": [
+      "Kích hoạt khi Sinh Lực dưới 50%",
+      "Tăng +40% Tốc Độ Di Chuyển"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "params": {
+          "hp_below_pct": 0.5,
+          "move_speed_multiplier": 1.4
+        },
+        "description_rows": [
+          "Condition: HP < 50% Max HP",
+          "Move SPD x1.4 (+40%)"
+        ],
+        "ui_description_rows": [
+          "Kích hoạt khi Sinh Lực dưới 50%",
+          "Tăng +40% Tốc Độ Di Chuyển"
+        ]
+      },
+      {
+        "level": 2,
+        "params": {
+          "hp_below_pct": 0.5,
+          "move_speed_multiplier": 1.4
+        },
+        "description_rows": [
+          "Condition: HP < 50% Max HP",
+          "Move SPD x1.4 (+40%)"
+        ],
+        "ui_description_rows": [
+          "Kích hoạt khi Sinh Lực dưới 50%",
+          "Tăng +40% Tốc Độ Di Chuyển"
+        ]
+      },
+      {
+        "level": 3,
+        "params": {
+          "hp_below_pct": 0.5,
+          "move_speed_multiplier": 1.4
+        },
+        "description_rows": [
+          "Condition: HP < 50% Max HP",
+          "Move SPD x1.4 (+40%)"
+        ],
+        "ui_description_rows": [
+          "Kích hoạt khi Sinh Lực dưới 50%",
+          "Tăng +40% Tốc Độ Di Chuyển"
+        ]
+      },
+      {
+        "level": 4,
+        "params": {
+          "hp_below_pct": 0.5,
+          "move_speed_multiplier": 1.4
+        },
+        "description_rows": [
+          "Condition: HP < 50% Max HP",
+          "Move SPD x1.4 (+40%)"
+        ],
+        "ui_description_rows": [
+          "Kích hoạt khi Sinh Lực dưới 50%",
+          "Tăng +40% Tốc Độ Di Chuyển"
+        ]
+      },
+      {
+        "level": 5,
+        "params": {
+          "hp_below_pct": 0.5,
+          "move_speed_multiplier": 1.4
+        },
+        "description_rows": [
+          "Condition: HP < 50% Max HP",
+          "Move SPD x1.4 (+40%)"
+        ],
+        "ui_description_rows": [
+          "Kích hoạt khi Sinh Lực dưới 50%",
+          "Tăng +40% Tốc Độ Di Chuyển"
+        ]
+      }
+    ]
   },
   {
     "id": "damage_shield",
     "display_name": "Lá Chắn Hộ Thể",
-    "description": "Lá chắn hấp thụ sát thương sau phòng thủ.",
+    "description": "Periodic post-DEF absorb shield: 25% Max HP (+0), duration 6s, init 1.5s, CD 10s.",
     "params": {
       "shield_percent_max_hp": 0.25,
       "shield_flat_hp": 0,
       "duration_seconds": 6,
       "cooldown_seconds": 10,
       "initial_delay_seconds": 1.5
-    }
+    },
+    "ui_description": "Ngưng tụ Lá Chắn Hộ Thể theo phần trăm sinh lực tối đa để hóa giải sát thương.",
+    "description_rows": [
+      "Shield 25% Max HP (+0)",
+      "Duration 6s | Init 1.5s | CD 10s"
+    ],
+    "ui_description_rows": [
+      "Tạo khiên hộ thể bằng 25% Sinh Lực tối đa trong 6 giây",
+      "Hồi chiêu: 10 giây"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "params": {
+          "shield_percent_max_hp": 0.25,
+          "shield_flat_hp": 0,
+          "duration_seconds": 6,
+          "cooldown_seconds": 10,
+          "initial_delay_seconds": 1.5
+        },
+        "description_rows": [
+          "Shield 25% Max HP (+0)",
+          "Duration 6s | Init 1.5s | CD 10s"
+        ],
+        "ui_description_rows": [
+          "Tạo khiên hộ thể bằng 25% Sinh Lực tối đa trong 6 giây",
+          "Hồi chiêu: 10 giây"
+        ]
+      },
+      {
+        "level": 2,
+        "params": {
+          "shield_percent_max_hp": 0.25,
+          "shield_flat_hp": 0,
+          "duration_seconds": 6,
+          "cooldown_seconds": 10,
+          "initial_delay_seconds": 1.5
+        },
+        "description_rows": [
+          "Shield 25% Max HP (+0)",
+          "Duration 6s | Init 1.5s | CD 10s"
+        ],
+        "ui_description_rows": [
+          "Tạo khiên hộ thể bằng 25% Sinh Lực tối đa trong 6 giây",
+          "Hồi chiêu: 10 giây"
+        ]
+      },
+      {
+        "level": 3,
+        "params": {
+          "shield_percent_max_hp": 0.25,
+          "shield_flat_hp": 0,
+          "duration_seconds": 6,
+          "cooldown_seconds": 10,
+          "initial_delay_seconds": 1.5
+        },
+        "description_rows": [
+          "Shield 25% Max HP (+0)",
+          "Duration 6s | Init 1.5s | CD 10s"
+        ],
+        "ui_description_rows": [
+          "Tạo khiên hộ thể bằng 25% Sinh Lực tối đa trong 6 giây",
+          "Hồi chiêu: 10 giây"
+        ]
+      },
+      {
+        "level": 4,
+        "params": {
+          "shield_percent_max_hp": 0.25,
+          "shield_flat_hp": 0,
+          "duration_seconds": 6,
+          "cooldown_seconds": 10,
+          "initial_delay_seconds": 1.5
+        },
+        "description_rows": [
+          "Shield 25% Max HP (+0)",
+          "Duration 6s | Init 1.5s | CD 10s"
+        ],
+        "ui_description_rows": [
+          "Tạo khiên hộ thể bằng 25% Sinh Lực tối đa trong 6 giây",
+          "Hồi chiêu: 10 giây"
+        ]
+      },
+      {
+        "level": 5,
+        "params": {
+          "shield_percent_max_hp": 0.25,
+          "shield_flat_hp": 0,
+          "duration_seconds": 6,
+          "cooldown_seconds": 10,
+          "initial_delay_seconds": 1.5
+        },
+        "description_rows": [
+          "Shield 25% Max HP (+0)",
+          "Duration 6s | Init 1.5s | CD 10s"
+        ],
+        "ui_description_rows": [
+          "Tạo khiên hộ thể bằng 25% Sinh Lực tối đa trong 6 giây",
+          "Hồi chiêu: 10 giây"
+        ]
+      }
+    ]
   },
   {
     "id": "defense_aura",
     "display_name": "Hào Quang Phòng Thủ",
-    "description": "Tăng DEF đồng minh trong bán kính; chỉ lấy buff mạnh nhất.",
+    "description": "Ally DEF aura (radius 180px): DEF x1.35; non-stacking (highest multiplier wins).",
     "params": {
       "radius": 180,
       "def_multiplier": 1.35
-    }
+    },
+    "ui_description": "Tỏa Hào Quang Phòng Thủ bao bọc đồng minh lân cận, gia tăng độ kiên cố toàn đội.",
+    "description_rows": [
+      "Ally Aura radius 180px",
+      "DEF x1.35 (non-stacking, max wins)"
+    ],
+    "ui_description_rows": [
+      "Tăng +35% Phòng Thủ cho đồng minh trong phạm vi 180 đơn vị",
+      "Không cộng dồn nhiều hào quang (chỉ lấy hiệu ứng cao nhất)"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "params": {
+          "radius": 180,
+          "def_multiplier": 1.35
+        },
+        "description_rows": [
+          "Ally Aura radius 180px",
+          "DEF x1.35 (non-stacking, max wins)"
+        ],
+        "ui_description_rows": [
+          "Tăng +35% Phòng Thủ cho đồng minh trong phạm vi 180 đơn vị",
+          "Không cộng dồn nhiều hào quang (chỉ lấy hiệu ứng cao nhất)"
+        ]
+      },
+      {
+        "level": 2,
+        "params": {
+          "radius": 180,
+          "def_multiplier": 1.35
+        },
+        "description_rows": [
+          "Ally Aura radius 180px",
+          "DEF x1.35 (non-stacking, max wins)"
+        ],
+        "ui_description_rows": [
+          "Tăng +35% Phòng Thủ cho đồng minh trong phạm vi 180 đơn vị",
+          "Không cộng dồn nhiều hào quang (chỉ lấy hiệu ứng cao nhất)"
+        ]
+      },
+      {
+        "level": 3,
+        "params": {
+          "radius": 180,
+          "def_multiplier": 1.35
+        },
+        "description_rows": [
+          "Ally Aura radius 180px",
+          "DEF x1.35 (non-stacking, max wins)"
+        ],
+        "ui_description_rows": [
+          "Tăng +35% Phòng Thủ cho đồng minh trong phạm vi 180 đơn vị",
+          "Không cộng dồn nhiều hào quang (chỉ lấy hiệu ứng cao nhất)"
+        ]
+      },
+      {
+        "level": 4,
+        "params": {
+          "radius": 180,
+          "def_multiplier": 1.35
+        },
+        "description_rows": [
+          "Ally Aura radius 180px",
+          "DEF x1.35 (non-stacking, max wins)"
+        ],
+        "ui_description_rows": [
+          "Tăng +35% Phòng Thủ cho đồng minh trong phạm vi 180 đơn vị",
+          "Không cộng dồn nhiều hào quang (chỉ lấy hiệu ứng cao nhất)"
+        ]
+      },
+      {
+        "level": 5,
+        "params": {
+          "radius": 180,
+          "def_multiplier": 1.35
+        },
+        "description_rows": [
+          "Ally Aura radius 180px",
+          "DEF x1.35 (non-stacking, max wins)"
+        ],
+        "ui_description_rows": [
+          "Tăng +35% Phòng Thủ cho đồng minh trong phạm vi 180 đơn vị",
+          "Không cộng dồn nhiều hào quang (chỉ lấy hiệu ứng cao nhất)"
+        ]
+      }
+    ]
   },
   {
     "id": "max_hp_buff",
     "display_name": "Cường Hóa Sinh Lực",
-    "description": "Tăng máu tối đa khi spawn.",
+    "description": "Spawn Max HP buff: Max HP x1.25.",
     "params": {
       "max_hp_multiplier": 1.25
-    }
+    },
+    "ui_description": "Cường hóa nhục thân ngay khi xuất trận, gia tăng mạnh tổng Sinh Lực tối đa.",
+    "description_rows": [
+      "Spawn buff: Max HP x1.25 (+25%)"
+    ],
+    "ui_description_rows": [
+      "Tăng +25% Sinh Lực tối đa ngay khi xuất hiện"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "params": {
+          "max_hp_multiplier": 1.25
+        },
+        "description_rows": [
+          "Spawn buff: Max HP x1.25 (+25%)"
+        ],
+        "ui_description_rows": [
+          "Tăng +25% Sinh Lực tối đa ngay khi xuất hiện"
+        ]
+      },
+      {
+        "level": 2,
+        "params": {
+          "max_hp_multiplier": 1.25
+        },
+        "description_rows": [
+          "Spawn buff: Max HP x1.25 (+25%)"
+        ],
+        "ui_description_rows": [
+          "Tăng +25% Sinh Lực tối đa ngay khi xuất hiện"
+        ]
+      },
+      {
+        "level": 3,
+        "params": {
+          "max_hp_multiplier": 1.25
+        },
+        "description_rows": [
+          "Spawn buff: Max HP x1.25 (+25%)"
+        ],
+        "ui_description_rows": [
+          "Tăng +25% Sinh Lực tối đa ngay khi xuất hiện"
+        ]
+      },
+      {
+        "level": 4,
+        "params": {
+          "max_hp_multiplier": 1.25
+        },
+        "description_rows": [
+          "Spawn buff: Max HP x1.25 (+25%)"
+        ],
+        "ui_description_rows": [
+          "Tăng +25% Sinh Lực tối đa ngay khi xuất hiện"
+        ]
+      },
+      {
+        "level": 5,
+        "params": {
+          "max_hp_multiplier": 1.25
+        },
+        "description_rows": [
+          "Spawn buff: Max HP x1.25 (+25%)"
+        ],
+        "ui_description_rows": [
+          "Tăng +25% Sinh Lực tối đa ngay khi xuất hiện"
+        ]
+      }
+    ]
   },
   {
     "id": "pierce_guard",
     "display_name": "Hộ Thể Giảm Xuyên",
-    "description": "Giảm sát thương xuyên.",
+    "description": "Pierce damage mitigation: incoming piercing damage multiplied by 0.4 (-60%).",
     "params": {
       "damage_multiplier": 0.4
-    }
+    },
+    "ui_description": "Khí kình hộ thể phản xạ đòn xuyên thấu, giảm đáng kể sát thương từ chiêu thức xuyên giáp.",
+    "description_rows": [
+      "Incoming pierce damage x0.4 (-60%)"
+    ],
+    "ui_description_rows": [
+      "Giảm 60% sát thương gánh chịu từ các đòn tấn công xuyên thấu"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "params": {
+          "damage_multiplier": 0.4
+        },
+        "description_rows": [
+          "Incoming pierce damage x0.4 (-60%)"
+        ],
+        "ui_description_rows": [
+          "Giảm 60% sát thương gánh chịu từ các đòn tấn công xuyên thấu"
+        ]
+      },
+      {
+        "level": 2,
+        "params": {
+          "damage_multiplier": 0.4
+        },
+        "description_rows": [
+          "Incoming pierce damage x0.4 (-60%)"
+        ],
+        "ui_description_rows": [
+          "Giảm 60% sát thương gánh chịu từ các đòn tấn công xuyên thấu"
+        ]
+      },
+      {
+        "level": 3,
+        "params": {
+          "damage_multiplier": 0.4
+        },
+        "description_rows": [
+          "Incoming pierce damage x0.4 (-60%)"
+        ],
+        "ui_description_rows": [
+          "Giảm 60% sát thương gánh chịu từ các đòn tấn công xuyên thấu"
+        ]
+      },
+      {
+        "level": 4,
+        "params": {
+          "damage_multiplier": 0.4
+        },
+        "description_rows": [
+          "Incoming pierce damage x0.4 (-60%)"
+        ],
+        "ui_description_rows": [
+          "Giảm 60% sát thương gánh chịu từ các đòn tấn công xuyên thấu"
+        ]
+      },
+      {
+        "level": 5,
+        "params": {
+          "damage_multiplier": 0.4
+        },
+        "description_rows": [
+          "Incoming pierce damage x0.4 (-60%)"
+        ],
+        "ui_description_rows": [
+          "Giảm 60% sát thương gánh chịu từ các đòn tấn công xuyên thấu"
+        ]
+      }
+    ]
   },
   {
     "id": "debuff_resistance",
     "display_name": "Kháng Hiệu Ứng",
-    "description": "Giảm thời lượng hiệu ứng bất lợi.",
+    "description": "Control duration reduction: multiplies duration by 0.55 (-45%) on [slow, freeze, stun, holy_stun, knockback, knockback_light].",
     "params": {
       "duration_multiplier": 0.55,
       "effect_ids": [
@@ -60,52 +471,518 @@
         "knockback_light"
       ],
       "duration_seconds": null
-    }
+    },
+    "ui_description": "Thân thể kiên cường kháng lại thuật pháp khống chế, rút ngắn thời gian bất lợi.",
+    "description_rows": [
+      "Debuff duration x0.55 (-45%)",
+      "Effects: slow, freeze, stun, holy_stun, knockback, knockback_light"
+    ],
+    "ui_description_rows": [
+      "Rút ngắn 45% thời gian chịu hiệu ứng khống chế",
+      "Áp dụng với Làm Chậm, Đóng Băng, Choáng và Đẩy Lùi"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "params": {
+          "duration_multiplier": 0.55,
+          "effect_ids": [
+            "slow",
+            "freeze",
+            "stun",
+            "holy_stun",
+            "knockback",
+            "knockback_light"
+          ],
+          "duration_seconds": null
+        },
+        "description_rows": [
+          "Debuff duration x0.55 (-45%)",
+          "Effects: slow, freeze, stun, holy_stun, knockback, knockback_light"
+        ],
+        "ui_description_rows": [
+          "Rút ngắn 45% thời gian chịu hiệu ứng khống chế",
+          "Áp dụng với Làm Chậm, Đóng Băng, Choáng và Đẩy Lùi"
+        ]
+      },
+      {
+        "level": 2,
+        "params": {
+          "duration_multiplier": 0.55,
+          "effect_ids": [
+            "slow",
+            "freeze",
+            "stun",
+            "holy_stun",
+            "knockback",
+            "knockback_light"
+          ],
+          "duration_seconds": null
+        },
+        "description_rows": [
+          "Debuff duration x0.55 (-45%)",
+          "Effects: slow, freeze, stun, holy_stun, knockback, knockback_light"
+        ],
+        "ui_description_rows": [
+          "Rút ngắn 45% thời gian chịu hiệu ứng khống chế",
+          "Áp dụng với Làm Chậm, Đóng Băng, Choáng và Đẩy Lùi"
+        ]
+      },
+      {
+        "level": 3,
+        "params": {
+          "duration_multiplier": 0.55,
+          "effect_ids": [
+            "slow",
+            "freeze",
+            "stun",
+            "holy_stun",
+            "knockback",
+            "knockback_light"
+          ],
+          "duration_seconds": null
+        },
+        "description_rows": [
+          "Debuff duration x0.55 (-45%)",
+          "Effects: slow, freeze, stun, holy_stun, knockback, knockback_light"
+        ],
+        "ui_description_rows": [
+          "Rút ngắn 45% thời gian chịu hiệu ứng khống chế",
+          "Áp dụng với Làm Chậm, Đóng Băng, Choáng và Đẩy Lùi"
+        ]
+      },
+      {
+        "level": 4,
+        "params": {
+          "duration_multiplier": 0.55,
+          "effect_ids": [
+            "slow",
+            "freeze",
+            "stun",
+            "holy_stun",
+            "knockback",
+            "knockback_light"
+          ],
+          "duration_seconds": null
+        },
+        "description_rows": [
+          "Debuff duration x0.55 (-45%)",
+          "Effects: slow, freeze, stun, holy_stun, knockback, knockback_light"
+        ],
+        "ui_description_rows": [
+          "Rút ngắn 45% thời gian chịu hiệu ứng khống chế",
+          "Áp dụng với Làm Chậm, Đóng Băng, Choáng và Đẩy Lùi"
+        ]
+      },
+      {
+        "level": 5,
+        "params": {
+          "duration_multiplier": 0.55,
+          "effect_ids": [
+            "slow",
+            "freeze",
+            "stun",
+            "holy_stun",
+            "knockback",
+            "knockback_light"
+          ],
+          "duration_seconds": null
+        },
+        "description_rows": [
+          "Debuff duration x0.55 (-45%)",
+          "Effects: slow, freeze, stun, holy_stun, knockback, knockback_light"
+        ],
+        "ui_description_rows": [
+          "Rút ngắn 45% thời gian chịu hiệu ứng khống chế",
+          "Áp dụng với Làm Chậm, Đóng Băng, Choáng và Đẩy Lùi"
+        ]
+      }
+    ]
   },
   {
     "id": "defense_buff",
     "display_name": "Gia Cố Giáp",
-    "description": "Tăng phòng thủ theo điểm hoặc hệ số trong thời gian hiệu lực.",
+    "description": "Permanent DEF reinforcement: +0 flat DEF, DEF x1.25.",
     "params": {
       "def_flat": 0,
       "def_multiplier": 1.25,
       "duration_seconds": null
-    }
+    },
+    "ui_description": "Tôi luyện giáp trụ vững chắc, tăng vĩnh viễn sức chống chịu vật lý và pháp thuật.",
+    "description_rows": [
+      "DEF x1.25 (+25%), flat +0"
+    ],
+    "ui_description_rows": [
+      "Gia cố giáp giúp tăng +25% Phòng Thủ"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "params": {
+          "def_flat": 0,
+          "def_multiplier": 1.25,
+          "duration_seconds": null
+        },
+        "description_rows": [
+          "DEF x1.25 (+25%), flat +0"
+        ],
+        "ui_description_rows": [
+          "Gia cố giáp giúp tăng +25% Phòng Thủ"
+        ]
+      },
+      {
+        "level": 2,
+        "params": {
+          "def_flat": 0,
+          "def_multiplier": 1.25,
+          "duration_seconds": null
+        },
+        "description_rows": [
+          "DEF x1.25 (+25%), flat +0"
+        ],
+        "ui_description_rows": [
+          "Gia cố giáp giúp tăng +25% Phòng Thủ"
+        ]
+      },
+      {
+        "level": 3,
+        "params": {
+          "def_flat": 0,
+          "def_multiplier": 1.25,
+          "duration_seconds": null
+        },
+        "description_rows": [
+          "DEF x1.25 (+25%), flat +0"
+        ],
+        "ui_description_rows": [
+          "Gia cố giáp giúp tăng +25% Phòng Thủ"
+        ]
+      },
+      {
+        "level": 4,
+        "params": {
+          "def_flat": 0,
+          "def_multiplier": 1.25,
+          "duration_seconds": null
+        },
+        "description_rows": [
+          "DEF x1.25 (+25%), flat +0"
+        ],
+        "ui_description_rows": [
+          "Gia cố giáp giúp tăng +25% Phòng Thủ"
+        ]
+      },
+      {
+        "level": 5,
+        "params": {
+          "def_flat": 0,
+          "def_multiplier": 1.25,
+          "duration_seconds": null
+        },
+        "description_rows": [
+          "DEF x1.25 (+25%), flat +0"
+        ],
+        "ui_description_rows": [
+          "Gia cố giáp giúp tăng +25% Phòng Thủ"
+        ]
+      }
+    ]
   },
   {
     "id": "damage_reflect",
     "display_name": "Phản Sát Thương",
-    "description": "Phản sát thương điểm hoặc phần trăm sát thương đã nhận.",
+    "description": "Periodic damage reflection: returns 25% received dmg (+0), duration 4s, CD 10s.",
     "params": {
       "reflect_flat_damage": 0,
       "reflect_percent_received": 0.25,
       "duration_seconds": 4,
       "cooldown_seconds": 10,
       "initial_delay_seconds": 0
-    }
+    },
+    "ui_description": "Kích hoạt kết giới phản chấn, trả lại một phần sát thương vừa gánh chịu lên kẻ tấn công.",
+    "description_rows": [
+      "Reflect 25% received damage (+0)",
+      "Duration 4s | CD 10s"
+    ],
+    "ui_description_rows": [
+      "Phản lại 25% sát thương nhận vào trong 4 giây",
+      "Hồi chiêu: 10 giây"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "params": {
+          "reflect_flat_damage": 0,
+          "reflect_percent_received": 0.25,
+          "duration_seconds": 4,
+          "cooldown_seconds": 10,
+          "initial_delay_seconds": 0
+        },
+        "description_rows": [
+          "Reflect 25% received damage (+0)",
+          "Duration 4s | CD 10s"
+        ],
+        "ui_description_rows": [
+          "Phản lại 25% sát thương nhận vào trong 4 giây",
+          "Hồi chiêu: 10 giây"
+        ]
+      },
+      {
+        "level": 2,
+        "params": {
+          "reflect_flat_damage": 0,
+          "reflect_percent_received": 0.25,
+          "duration_seconds": 4,
+          "cooldown_seconds": 10,
+          "initial_delay_seconds": 0
+        },
+        "description_rows": [
+          "Reflect 25% received damage (+0)",
+          "Duration 4s | CD 10s"
+        ],
+        "ui_description_rows": [
+          "Phản lại 25% sát thương nhận vào trong 4 giây",
+          "Hồi chiêu: 10 giây"
+        ]
+      },
+      {
+        "level": 3,
+        "params": {
+          "reflect_flat_damage": 0,
+          "reflect_percent_received": 0.25,
+          "duration_seconds": 4,
+          "cooldown_seconds": 10,
+          "initial_delay_seconds": 0
+        },
+        "description_rows": [
+          "Reflect 25% received damage (+0)",
+          "Duration 4s | CD 10s"
+        ],
+        "ui_description_rows": [
+          "Phản lại 25% sát thương nhận vào trong 4 giây",
+          "Hồi chiêu: 10 giây"
+        ]
+      },
+      {
+        "level": 4,
+        "params": {
+          "reflect_flat_damage": 0,
+          "reflect_percent_received": 0.25,
+          "duration_seconds": 4,
+          "cooldown_seconds": 10,
+          "initial_delay_seconds": 0
+        },
+        "description_rows": [
+          "Reflect 25% received damage (+0)",
+          "Duration 4s | CD 10s"
+        ],
+        "ui_description_rows": [
+          "Phản lại 25% sát thương nhận vào trong 4 giây",
+          "Hồi chiêu: 10 giây"
+        ]
+      },
+      {
+        "level": 5,
+        "params": {
+          "reflect_flat_damage": 0,
+          "reflect_percent_received": 0.25,
+          "duration_seconds": 4,
+          "cooldown_seconds": 10,
+          "initial_delay_seconds": 0
+        },
+        "description_rows": [
+          "Reflect 25% received damage (+0)",
+          "Duration 4s | CD 10s"
+        ],
+        "ui_description_rows": [
+          "Phản lại 25% sát thương nhận vào trong 4 giây",
+          "Hồi chiêu: 10 giây"
+        ]
+      }
+    ]
   },
   {
     "id": "invincible",
     "display_name": "Bất Tử",
-    "description": "Miễn toàn bộ sát thương trong thời gian hiệu lực.",
+    "description": "Periodic full damage immunity: duration 2s, CD 14s.",
     "params": {
       "duration_seconds": 2,
       "cooldown_seconds": 14,
       "initial_delay_seconds": 0
-    }
+    },
+    "ui_description": "Thi triển Kim Thân Bất Tử miễn nhiễm hoàn toàn mọi đòn tấn công trong khoảnh khắc.",
+    "description_rows": [
+      "100% damage immunity",
+      "Duration 2s | CD 14s"
+    ],
+    "ui_description_rows": [
+      "Miễn nhiễm toàn bộ sát thương nhận vào trong 2 giây",
+      "Hồi chiêu: 14 giây"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "params": {
+          "duration_seconds": 2,
+          "cooldown_seconds": 14,
+          "initial_delay_seconds": 0
+        },
+        "description_rows": [
+          "100% damage immunity",
+          "Duration 2s | CD 14s"
+        ],
+        "ui_description_rows": [
+          "Miễn nhiễm toàn bộ sát thương nhận vào trong 2 giây",
+          "Hồi chiêu: 14 giây"
+        ]
+      },
+      {
+        "level": 2,
+        "params": {
+          "duration_seconds": 2,
+          "cooldown_seconds": 14,
+          "initial_delay_seconds": 0
+        },
+        "description_rows": [
+          "100% damage immunity",
+          "Duration 2s | CD 14s"
+        ],
+        "ui_description_rows": [
+          "Miễn nhiễm toàn bộ sát thương nhận vào trong 2 giây",
+          "Hồi chiêu: 14 giây"
+        ]
+      },
+      {
+        "level": 3,
+        "params": {
+          "duration_seconds": 2,
+          "cooldown_seconds": 14,
+          "initial_delay_seconds": 0
+        },
+        "description_rows": [
+          "100% damage immunity",
+          "Duration 2s | CD 14s"
+        ],
+        "ui_description_rows": [
+          "Miễn nhiễm toàn bộ sát thương nhận vào trong 2 giây",
+          "Hồi chiêu: 14 giây"
+        ]
+      },
+      {
+        "level": 4,
+        "params": {
+          "duration_seconds": 2,
+          "cooldown_seconds": 14,
+          "initial_delay_seconds": 0
+        },
+        "description_rows": [
+          "100% damage immunity",
+          "Duration 2s | CD 14s"
+        ],
+        "ui_description_rows": [
+          "Miễn nhiễm toàn bộ sát thương nhận vào trong 2 giây",
+          "Hồi chiêu: 14 giây"
+        ]
+      },
+      {
+        "level": 5,
+        "params": {
+          "duration_seconds": 2,
+          "cooldown_seconds": 14,
+          "initial_delay_seconds": 0
+        },
+        "description_rows": [
+          "100% damage immunity",
+          "Duration 2s | CD 14s"
+        ],
+        "ui_description_rows": [
+          "Miễn nhiễm toàn bộ sát thương nhận vào trong 2 giây",
+          "Hồi chiêu: 14 giây"
+        ]
+      }
+    ]
   },
   {
     "id": "regeneration",
     "display_name": "Hồi Phục",
-    "description": "Hồi phần trăm máu tối đa mỗi giây.",
+    "description": "Continuous HP regeneration: restores 2% Max HP per second.",
     "params": {
       "percent_max_hp_per_sec": 0.02
-    }
+    },
+    "ui_description": "Sinh tức vận chuyển không ngừng, tự động khôi phục Sinh Lực mỗi giây.",
+    "description_rows": [
+      "Regen 2% Max HP/s"
+    ],
+    "ui_description_rows": [
+      "Hồi phục 2% Sinh Lực tối đa mỗi giây"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "params": {
+          "percent_max_hp_per_sec": 0.02
+        },
+        "description_rows": [
+          "Regen 2% Max HP/s"
+        ],
+        "ui_description_rows": [
+          "Hồi phục 2% Sinh Lực tối đa mỗi giây"
+        ]
+      },
+      {
+        "level": 2,
+        "params": {
+          "percent_max_hp_per_sec": 0.02
+        },
+        "description_rows": [
+          "Regen 2% Max HP/s"
+        ],
+        "ui_description_rows": [
+          "Hồi phục 2% Sinh Lực tối đa mỗi giây"
+        ]
+      },
+      {
+        "level": 3,
+        "params": {
+          "percent_max_hp_per_sec": 0.02
+        },
+        "description_rows": [
+          "Regen 2% Max HP/s"
+        ],
+        "ui_description_rows": [
+          "Hồi phục 2% Sinh Lực tối đa mỗi giây"
+        ]
+      },
+      {
+        "level": 4,
+        "params": {
+          "percent_max_hp_per_sec": 0.02
+        },
+        "description_rows": [
+          "Regen 2% Max HP/s"
+        ],
+        "ui_description_rows": [
+          "Hồi phục 2% Sinh Lực tối đa mỗi giây"
+        ]
+      },
+      {
+        "level": 5,
+        "params": {
+          "percent_max_hp_per_sec": 0.02
+        },
+        "description_rows": [
+          "Regen 2% Max HP/s"
+        ],
+        "ui_description_rows": [
+          "Hồi phục 2% Sinh Lực tối đa mỗi giây"
+        ]
+      }
+    ]
   },
   {
     "id": "beast_bloodline",
-    "display_name": "Cổ Huyết Bạo Thể",
-    "description": "Một lần khi HP thấp: tăng sát thương và tốc độ di chuyển; không hồi máu.",
+    "display_name": "Cổ Linh Bạo Thể",
+    "description": "Một lần khi HP thấp (<30% Max HP): ATK x1.35, Move SPD x1.15; max_triggers=1; không hồi Sinh Lực.",
     "params": {
       "hp_below_pct": 0.3,
       "atk_multiplier": 1.35,
@@ -113,6 +990,112 @@
       "max_triggers": 1,
       "duration_seconds": null,
       "manual_activation": false
-    }
+    },
+    "ui_description": "Khi lâm nguy dưới 30% Sinh Lực, Cổ Linh Bạo Thể thức tỉnh bùng phát hung uy.",
+    "description_rows": [
+      "Trigger once when HP < 30% Max HP (max_triggers=1, no heal)",
+      "ATK x1.35 (+35%) | Move SPD x1.15 (+15%)"
+    ],
+    "ui_description_rows": [
+      "Kích hoạt 1 lần khi Sinh Lực dưới 30% (không hồi Sinh Lực)",
+      "Tăng +35% Công Kích và +15% Tốc Chạy vĩnh viễn"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "params": {
+          "hp_below_pct": 0.3,
+          "atk_multiplier": 1.35,
+          "move_speed_multiplier": 1.15,
+          "max_triggers": 1,
+          "duration_seconds": null,
+          "manual_activation": false
+        },
+        "description_rows": [
+          "Trigger once when HP < 30% Max HP (max_triggers=1, no heal)",
+          "ATK x1.35 (+35%) | Move SPD x1.15 (+15%)"
+        ],
+        "ui_description_rows": [
+          "Kích hoạt 1 lần khi Sinh Lực dưới 30% (không hồi Sinh Lực)",
+          "Tăng +35% Công Kích và +15% Tốc Chạy vĩnh viễn"
+        ]
+      },
+      {
+        "level": 2,
+        "params": {
+          "hp_below_pct": 0.3,
+          "atk_multiplier": 1.35,
+          "move_speed_multiplier": 1.15,
+          "max_triggers": 1,
+          "duration_seconds": null,
+          "manual_activation": false
+        },
+        "description_rows": [
+          "Trigger once when HP < 30% Max HP (max_triggers=1, no heal)",
+          "ATK x1.35 (+35%) | Move SPD x1.15 (+15%)"
+        ],
+        "ui_description_rows": [
+          "Kích hoạt 1 lần khi Sinh Lực dưới 30% (không hồi Sinh Lực)",
+          "Tăng +35% Công Kích và +15% Tốc Chạy vĩnh viễn"
+        ]
+      },
+      {
+        "level": 3,
+        "params": {
+          "hp_below_pct": 0.3,
+          "atk_multiplier": 1.35,
+          "move_speed_multiplier": 1.15,
+          "max_triggers": 1,
+          "duration_seconds": null,
+          "manual_activation": false
+        },
+        "description_rows": [
+          "Trigger once when HP < 30% Max HP (max_triggers=1, no heal)",
+          "ATK x1.35 (+35%) | Move SPD x1.15 (+15%)"
+        ],
+        "ui_description_rows": [
+          "Kích hoạt 1 lần khi Sinh Lực dưới 30% (không hồi Sinh Lực)",
+          "Tăng +35% Công Kích và +15% Tốc Chạy vĩnh viễn"
+        ]
+      },
+      {
+        "level": 4,
+        "params": {
+          "hp_below_pct": 0.3,
+          "atk_multiplier": 1.35,
+          "move_speed_multiplier": 1.15,
+          "max_triggers": 1,
+          "duration_seconds": null,
+          "manual_activation": false
+        },
+        "description_rows": [
+          "Trigger once when HP < 30% Max HP (max_triggers=1, no heal)",
+          "ATK x1.35 (+35%) | Move SPD x1.15 (+15%)"
+        ],
+        "ui_description_rows": [
+          "Kích hoạt 1 lần khi Sinh Lực dưới 30% (không hồi Sinh Lực)",
+          "Tăng +35% Công Kích và +15% Tốc Chạy vĩnh viễn"
+        ]
+      },
+      {
+        "level": 5,
+        "params": {
+          "hp_below_pct": 0.3,
+          "atk_multiplier": 1.35,
+          "move_speed_multiplier": 1.15,
+          "max_triggers": 1,
+          "duration_seconds": null,
+          "manual_activation": false
+        },
+        "description_rows": [
+          "Trigger once when HP < 30% Max HP (max_triggers=1, no heal)",
+          "ATK x1.35 (+35%) | Move SPD x1.15 (+15%)"
+        ],
+        "ui_description_rows": [
+          "Kích hoạt 1 lần khi Sinh Lực dưới 30% (không hồi Sinh Lực)",
+          "Tăng +35% Công Kích và +15% Tốc Chạy vĩnh viễn"
+        ]
+      }
+    ]
   }
 ]

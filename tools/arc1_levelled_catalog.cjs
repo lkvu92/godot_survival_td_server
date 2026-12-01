@@ -4,12 +4,12 @@ const data=path.resolve(__dirname,'../data'),file=path.join(data,'c239_arc1_migr
 const ELEMENTS=['metal','water','wood','fire','earth'];
 // id, role, base HP/ATK/DEF, per-level HP/ATK/DEF, speed, attack speed, range, gold.
 const GROWTH=[
- ['flame_imp','fighter',56,5.4,1.4,8,1.1,.3,74,1,36,10],
- ['magma_hound','fast',35,3.3,.35,5,.8,.15,100,1.15,32,13],
- ['pyromancer','ranger',42,7.8,1.05,6,1.8,.2,46,.65,320,16],
- ['lava_brute','tank',84,11.4,6.3,18,1.4,1.2,34,.45,68,22],
- ['magma_golem','boss',1800,30,8,300,6,1.5,24,.55,75,120],
- ['infernal_dragon','boss',3200,42,10,420,8,1.8,36,.62,360,180]
+ ['flame_imp','fighter',56,5.4,1.4,8,1.1,.3,59.2,1,36,10],
+ ['magma_hound','fast',35,3.3,.35,5,.8,.15,80,1.15,32,13],
+ ['pyromancer','ranger',42,7.8,1.05,6,1.8,.2,36.8,.65,320,16],
+ ['lava_brute','tank',84,11.4,6.3,18,1.4,1.2,27.2,.45,68,22],
+ ['magma_golem','boss',1800,30,8,300,6,1.5,9.6,.275,75,120],
+ ['infernal_dragon','boss',3200,42,10,420,8,1.8,14.4,.31,360,180]
 ];
 function build(){
  const native=require('./creep_boss_skill_atlas.cjs').load(),enemies=Object.fromEntries(read('enemies').map(e=>[e.id,e])),species={};
@@ -25,7 +25,7 @@ function build(){
     const passive=lv=>binding.generic_skills.map(ref=>({...ref,level:lv,slot:'generic_skills'}));
     const loadouts=lv=>Object.fromEntries(ELEMENTS.map(element=>[element,[{skill_id:attack(element,enemy.attack_type==='ranged'),level:lv,slot:'attack_skill'},...passive(lv)]]));
     const bossSkills=lv=>[{skill_id:'shared_neutral_basic',level:lv,slot:'attack_skill'},...binding.boss_skills.map(ref=>({...ref,level:lv,slot:'boss_skills'})),...passive(lv),{...native.defaults.boss_skills.control_resistance_growth,level:lv,slot:'boss_skills'}];
-    const entry={species_id:'a1_'+enemy.id,level,count:old.count,interval:old.interval,start_delay:old.start_delay||0,boss,spawn_role:old.spawn_role||'normal',formation_lead_seconds:old.formation_lead_seconds||0,exp:old.modifiers?.exp??enemy.reward.exp,skills:boss?bossSkills(1):[],difficulty_overrides:{epic:{level:level+1},legend:{level:level+2}}};
+    const entry={species_id:'a1_'+enemy.id,level,count:old.count,interval:old.interval,start_delay:old.start_delay||0,boss,spawn_role:old.spawn_role||'normal',formation_lead_seconds:old.formation_lead_seconds||0,exp:old.modifiers?.exp??enemy.reward.exp,skills:boss?bossSkills(1):[],difficulty_overrides:{epic:{level:level+5},legend:{level:level+10}}};
     if(boss){entry.elements=['fire'];entry.difficulty_overrides.epic.skills=bossSkills(2);entry.difficulty_overrides.legend.skills=bossSkills(3);}else{const weights=Object.fromEntries(ELEMENTS.map(e=>[e,(e==='fire'?.7:0)+(e===enemy.element?.3:0)]));entry.random_elements={pool:ELEMENTS.filter(e=>weights[e]>0),weights,count:1,second_element_chance:0};entry.skills_by_element=loadouts(1);entry.difficulty_overrides.epic.skills_by_element=loadouts(2);entry.difficulty_overrides.legend.skills_by_element=loadouts(3);}
     return entry;
    });

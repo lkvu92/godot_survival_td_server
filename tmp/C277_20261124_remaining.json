@@ -1,0 +1,126 @@
+﻿[
+    {
+        "test":  "tests/test_vip_benefits.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_arc6_catalog.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_tactical_support.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_status_icon_metadata.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_arc_mode_unlocks.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_feature_unlocks.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_than_luan.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_server_admission.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_character_repository.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_store_platforms.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_mailbox_runtime.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_stage_start_plan.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_run_lifecycle.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_stage_sweep.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_operator_publish.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_sweep_config.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_layered_talisman_config.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_weekly_leaderboard_config.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_stage_reward_ads.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_arc_visual_scale.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_daily_pack_entitlements.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_currency_pricing.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_daily_pack_rewards.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_new_profile_inventory.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_hero_exp_test.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_admin_skill_test.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_account_password.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_single_login.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_player_names.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_consumable_store.cjs",
+        "exit_code":  0
+    },
+    {
+        "test":  "tests/test_consumable_use.cjs",
+        "exit_code":  0
+    }
+]

@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "postgres": 160014,
+  "scope": "disposable PostgreSQL role fixture",
+  "checks": [
+    "missing relations",
+    "missing role",
+    "baseline",
+    "no inherit membership",
+    "inherited DELETE and TRUNCATE",
+    "table and schema ownership membership",
+    "superuser",
+    "revocation"
+  ],
+  "source_sha256": "bc4a0261d8c19d2085081de999dc4da36492d052b5d797731fd17a1bf7b77f88"
+}

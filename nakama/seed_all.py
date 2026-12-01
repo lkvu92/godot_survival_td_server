@@ -14,6 +14,12 @@ from pathlib import Path
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 DEFAULT_TIMEOUT = 180
 INITIAL_SETTING_FILES = ("feature_unlocks", "realm_milestones", "campaign_wave_pressure", "privacy_consent")
+INITIAL_SETTING_DESCRIPTIONS = {
+    "feature_unlocks": "Cấu hình điều kiện mở khóa 15 tính năng (cấp độ yêu cầu, trạng thái phát hành, tour hướng dẫn và nội dung thư thông báo mở khóa)",
+    "realm_milestones": "Nội dung thư chúc mừng và chỉ dẫn thiên đạo tự động gửi qua Hộp thư khi người chơi đạt các mốc đột phá cảnh giới (Lv.10–70)",
+    "campaign_wave_pressure": "Quy tắc tăng áp lực quái thường theo wave cho ải chiến dịch legacy (arc order >= 1, non-v2): chu kỳ tăng HP, DEF và hồi chiêu quái",
+    "privacy_consent": "Thông báo quyền riêng tư và danh sách mục đích xử lý dữ liệu tùy chọn (purposes) để người chơi xác nhận khi KYC hoặc rút lại trong hồ sơ",
+}
 _pending_requests = None
 
 
@@ -227,7 +233,7 @@ def main(argv=None):
             invoke_seed("remote_settings", {"rows": [
                 {"module": "system", "key": key, "value_type": "json",
                  "value": json.dumps(read_json(key + ".json"), ensure_ascii=False),
-                 "description": "Initial server seed input", "is_active": True}
+                 "description": INITIAL_SETTING_DESCRIPTIONS.get(key, "Initial server seed input"), "is_active": True}
                 for key in INITIAL_SETTING_FILES
             ]})
             if settings is not None:

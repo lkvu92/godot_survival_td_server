@@ -1,0 +1,9 @@
+{
+  "status": "FAILED",
+  "started_at": "2026-11-16T03:30:18.479085+00:00",
+  "scope": "six existing optional SQL scripts on fresh loopback PostgreSQL 16",
+  "tests": [],
+  "error_type": "RuntimeError",
+  "code": "optional_sql_fixture_or_execution_failed",
+  "finished_at": "2026-11-16T03:30:19.431091+00:00"
+}

@@ -1,0 +1,22 @@
+{
+    "status":  "PASS",
+    "contract_version":  "1.130.28",
+    "recorded_at":  "2026-11-20T17:24:10.8913106Z",
+    "scope":  "Default server static suite with Python venv and local development PostgreSQL disposable schema",
+    "command":  "powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_static_tests.ps1",
+    "exit_code":  0,
+    "python_discovery_tests":  132,
+    "campaign_rehearsal":  {
+                               "published_stages":  70,
+                               "entries":  9766,
+                               "late_projection_failure_rolled_back":  true,
+                               "live_catalog_and_profile_unchanged":  true
+                           },
+    "artifact_sha256":  {
+                            "tests/run_static_tests.ps1":  "abdd3ec550a96ced78718ab5cf690d7093865552ef118ea17c2a7ba41a59c220",
+                            "tests/test_campaign_v2_local.py":  "0d4a81a7ea8d8a8807b6fac17b28c2db88ff637a8e24879a7aa32426cd9f0b40",
+                            "tests/fixtures/campaign_preimport.json.gz":  "ee6934f08d76a51c34eb9915fe4f9ea63c85452052034f9c5979be0f3d35130f",
+                            "tools/plan_campaign_v2_rollout.cjs":  "d9bb4d31359bfbdd8bd668037b9ed8f093793b95be26c87368663c4d612ef4e5",
+                            "nakama/data/build/index.js":  "ee8972c9920095be375e00fd590ee1f053393b18b007a8b2361ae09f32d320ac"
+                        }
+}

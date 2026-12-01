@@ -1,0 +1,61 @@
+{
+  "status": "SUPERSEDED",
+  "contract_version": "1.77.0",
+  "client_contract_version": "1.11.0",
+  "recorded_at": "2026-11-18T03:25:07.746238+00:00",
+  "scope": "actual cultivation/preview and law reconciliation in Node settlement preparation, native frozen-law helper, existing transaction/SDK regression; no roadmap/public routing completion",
+  "counts": {
+    "growth_boost_stamina_cultivation_groups": 12,
+    "snapshot_groups": 16,
+    "equipment_groups": 17,
+    "sql_groups": 161,
+    "native_groups": 102,
+    "godot_reader_checks": 125,
+    "actual_http_phase_checks": 44,
+    "scripted_response_checks": 25
+  },
+  "source_sha256": {
+    "nakama/data/modules/progression_rpc.ts": "43e1fac2078b14a39edf2aee51e698f828e165c717a38cd9644fcea6e0908ac5",
+    "nakama/data/modules/resource_rpc.ts": "741e1b594d61f852b0418ca07024f7b6dc552a7689295610f9783b912a66a42a",
+    "nakama/data/modules/build/progression_rpc.js": "de61b56c5ee7b2fd032b23fbc1d5dfc482384cc7a71cef7d015a6f8e59055e7f",
+    "nakama/data/modules/build/resource_rpc.js": "9f9da0f7b47c5a6d86dde3faa748c3aa0ffacfac128e38d990687aab5b429e8d",
+    "tests/test_logging_campaign_settlement_growth.cjs": "09e30ae134b2acb11559d6b67051a1ccf74a2662c61647aa2a8c23e5e30089e9",
+    "tests/test_logging_nakama_bridge.py": "61c320b6ee5a19866e4e2fd5e4636276654cada422b0917a5476758e1e13ea7e",
+    "docs/contracts/C277_LOG_SANITY_QUERY.md": "ae99d2808896e53324cb6f3416214183ccfa63db60651500501f75c4a36801ed",
+    "docs/contracts/REGISTRY.json": "8c8ad9b6f204729bfa0505b79f961f4250c2a5501fc9466b2e17884a18c9d800",
+    "docs/INDEX.md": "a9e554f7efde38b2f6a365ce3744cfcfe12f0e1a34fcf7ecf5d09c89098b7eda",
+    "docs/C277_FROZEN_SETTLEMENT_INPUTS.md": "b53c30e89c9038f0d33e3099065f945343c1887a94089011ae521c8f2ea636e1"
+  },
+  "report_sha256": {
+    "C277_CULTIVATION_SQL_TESTS.json": "889e758a786399adc1a698459e0b32218a356b64421bd0979b231a5a63468f8e",
+    "C277_SETTLEMENT_GROWTH_TESTS.json": "8b7fb9e0bff40867b880e786dcd5004e531baaf8978ad7bbf0b34a252634af6d",
+    "C277_CAMPAIGN_SNAPSHOT_TESTS.json": "64e0246dd3b5f86406fd9cbe640a04a29d8115623cc81be34d3379ca0cc92ecf",
+    "C277_CAMPAIGN_EQUIPMENT_INPUT_TESTS.json": "23d1bee48fcd03e8f4c7f383355f356db9eeaeddaf94a2c0462fb0395df06cde",
+    "C277_CAMPAIGN_START_PREPARE_TESTS.json": "b5c83eaa007af560cd3620a153ea5af360985972e5b74bd020600ae36c7c9cd0",
+    "C277_NAKAMA_BRIDGE_TESTS.json": "3d39da561eadc0898b0cbc8aa9727adf640983fc431ce5c801376a30debbc245",
+    "C277_GODOT_HTTP_TESTS.json": "6e406e5325c20ca81a08077d3dc5753241f1a2b96f7ab5130e2f0ddf780fa70a",
+    "C277_CLIENT_RESUME_TESTS.json": "bc737a167d791a345d2385cbba0bbbb2917a7d9e037510a54bdeaebfcbd56292"
+  },
+  "commands": {
+    "build_exit": 0,
+    "server_static_exit": 0,
+    "sql_exit": 0,
+    "native_sdk_exit": 0,
+    "godot_reader_exit": 0
+  },
+  "new_proven_cases": [
+    "actual_cultivation_and_level_law_reconciliation_use_frozen_unlock_without_live_law_tables_or_talent_reroll",
+    "unreconciled_talent_active_tribulation_and_law_state_regression_or_mixed_source_reject_before_mutation",
+    "actual_milestone_stops_exp_rolls_preview_once_and_initializes_law_from_same_frozen_threshold"
+  ],
+  "limitations": [
+    "actual cultivation tests use empty arc unlock rows and isolated stage-completion/item grants; full roadmap remains live in public legacy path",
+    "native checks frozen-law helper, not complete settlement business planner",
+    "public start/settlement SQL routing and atomic source progress remain open",
+    "Nakama SQL error argument redaction remains open in G4",
+    "SDK fixture injects readiness/session; source reply loss after successful HTTP is not TCP reconnect proof",
+    "no actor restoration, production rollout, load/mobile, retention or observation acceptance"
+  ],
+  "superseded_by": "C277_ROADMAP_ACCEPTANCE.json",
+  "superseded_reason": "Roadmap policy v2 changed runtime/client and shared evidence; retain v1.77 historical proof."
+}

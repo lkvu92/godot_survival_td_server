@@ -4,6 +4,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const root = path.join(__dirname, '..');
+const progression = JSON.parse(fs.readFileSync(path.join(root, 'data/progression.json'), 'utf8'));
 const clone = value => JSON.parse(JSON.stringify(value));
 function runtime() {
   const context = vm.createContext({});
@@ -107,6 +108,7 @@ for (const [stageId, isBoss, expectTicket] of [['stage_7_10', true, true], ['sta
     storageRead: refs => refs.map(ref => clone(db[ref.collection])),
     storageWrite: writes => { for (const write of writes) db[write.collection] = clone(write); },
     sqlQuery(sql) {
+      if (sql.includes('FROM game_config')) return [{value: clone(progression)}];
       if (sql.includes('FROM game_stages')) return [{exp_weight: 1, arc_id: arc, is_boss: isBoss}];
       if (sql.includes('FROM game_stage_levels')) return [{exp_multiplier: 1, gold_reward: 1, loot_table: [], boss_loot_table: []}];
       return [];

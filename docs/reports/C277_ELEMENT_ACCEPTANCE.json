@@ -1,0 +1,76 @@
+{
+  "status": "SUPERSEDED",
+  "contract_version": "1.68.0",
+  "client_contract_version": "1.10.0",
+  "recorded_at": "2026-11-17T14:32:59.965162+00:00",
+  "scope": "gated element financial/root journal/receipt/source-progress adapter and durable client ownership/ACK fences",
+  "counts": {
+    "element_adapter_groups": 12,
+    "economy_sql_groups": 153,
+    "native_groups": 99,
+    "actual_http_phase_checks": 44,
+    "scripted_response_checks": 25,
+    "resume_adapter_checks": 121
+  },
+  "fixture_flags": {
+    "LOG_ECONOMY_ENABLED": "true",
+    "LOG_EVENT_PROGRESS_ENABLED": "true",
+    "LOG_MATCH_SESSIONS_ENABLED": "true"
+  },
+  "source_reply_loss_injection": "successful SDK payload cleared after real HTTP; not TCP reconnect certification",
+  "report_sha256": {
+    "C277_ELEMENT_ADAPTER_TESTS.json": "81a43d1b2c90fe2a9a6cc77173c3f2a88976278d7c5b21781f02a331ecfe28e9",
+    "C277_EVENT_PROGRESS_ADAPTER_TESTS.json": "6bbf003175a3bf530e2e3451af52eb908156f9f68d9ae9782726a243a86f3ab6",
+    "C277_EVENT_ADAPTER_TESTS.json": "b60c320b92f78ceeea780c07d728e13a2d68bfe76388a5984c76faecf060d4a3",
+    "C277_CHECKIN_ADAPTER_TESTS.json": "db9701bfdf16cce7061ac9fb001ce2e476b1da2b7c2cd5a06b07e9bafd3e5774",
+    "C277_ECONOMY_SQL_TESTS.json": "aa0a73c6b1ef54600fff76d922471fe41b9b64ebd91f54f7b76e65cc7a792bde",
+    "C277_NAKAMA_BRIDGE_TESTS.json": "2d5cd7e5f1881f2cf3d8a71d419df14f0a5a2b314f7d0b8a1fbcf20ad76e9cc2",
+    "C277_GODOT_HTTP_TESTS.json": "fb0fedd54c12edb169699502672535004ef45e1a7f2e725354f3f260ee1bd2a2",
+    "C277_STATIC_ACCEPTANCE.json": "63a182f352f89feb67f130c9f3f0cd65fc8237b86269f061a57e2c00c0af3172",
+    "C277_CLIENT_RESUME_TESTS.json": "f1b31851710b30d9b25d37245fe986c42dbb1460b0dbfb6fc856b838868e093b"
+  },
+  "workspace_source_sha256": {
+    "server/migrations/277_profile_commands.sql": "1d5cc99940d71d00eda9b98e42f6b85da257d738d563093cd1e9b7bc2712a1ec",
+    "server/nakama/data/modules/resource_rpc.ts": "c0f478ee857e7508f8f98a2fb02f9074984ffe055a3634edccae63691f6a535f",
+    "server/nakama/data/modules/feature_unlocks.ts": "4a4146b559b34ae9c88391ba1486bb21aa1f265f692d98bdcb82e44138a22e65",
+    "server/tests/logging_element_cases.py": "d4385db2632766935450af45b572a9a5441bb9edab543f1c8045e38f1c49049a",
+    "server/tests/test_logging_element.cjs": "24596131e9a7ba03bc3332aa608469bfedf892112e2a7d5e90773fcf7cdb4849",
+    "server/tests/test_logging_nakama_bridge.py": "526661cd8ae575273da4331fef44605563cc7051bdcfbdbef0fefde4f78e03d1",
+    "server/tests/logging_godot_http.py": "6245b724877f76db292c035d5b7f539a183e832147fcae6f80086d3ff443f189",
+    "client/src/services/PlayerService.gd": "e1b9e1f8104365953bfad0ffd966216838892371f4a827bc76f2cde075b25193",
+    "client/tests/test_match_resume_http.gd": "b79cdb67da8f8bb0ab70f25f553496d22d3f5ecd0f68af48d16067d00979f8b7",
+    "client/docs/contracts/C277_LOG_SANITY_QUERY.md": "322442a802870be7562baa1277ffbfa650e9f03c0844749802cdace585c52a41"
+  },
+  "commands": [
+    {
+      "command": "npm run build",
+      "exit_code": 0
+    },
+    {
+      "command": "server/tests/run_static_tests.ps1",
+      "exit_code": 0
+    },
+    {
+      "command": "client/tests/run_static_tests.ps1",
+      "exit_code": 0
+    },
+    {
+      "command": "python tests/test_logging_economy.py --container ttl-c277-element-test --output docs/reports/C277_ECONOMY_SQL_TESTS.json",
+      "exit_code": 0
+    },
+    {
+      "command": "python tests/test_logging_nakama_bridge.py --godot-executable <Godot 4.6.3 console>",
+      "exit_code": 0
+    }
+  ],
+  "not_covered": [
+    "start/settlement and profile/compliance event producers",
+    "all admin/legacy root writers and full progression traceability",
+    "full login/config bootstrap and TCP reconnect",
+    "remaining payment/ads/admin writers",
+    "Nakama internal SQL argument redaction",
+    "load/mobile/retention/production rollout"
+  ],
+  "superseded_by": "C277_START_PREPARATION_ACCEPTANCE.json",
+  "superseded_reason": "Runtime preparation refactor and shared component report regeneration; v1.68 native/SDK evidence remains historical, not rerun by v1.70."
+}

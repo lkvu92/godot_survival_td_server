@@ -1,0 +1,78 @@
+{
+  "status": "SUPERSEDED",
+  "contract_version": "1.67.0",
+  "client_contract_version": "1.9.1",
+  "recorded_at": "2026-11-17T13:31:13.366453+00:00",
+  "scope": "gated talisman enhancement source operation and event-progress atomicity; other producers remain open",
+  "counts": {
+    "source_progress_adapter_groups": 7,
+    "economy_sql_groups": 146,
+    "native_groups": 92,
+    "actual_http_phase_checks": 38,
+    "scripted_response_checks": 11,
+    "resume_adapter_checks": 121
+  },
+  "fixture_flags": {
+    "LOG_ECONOMY_ENABLED": "true",
+    "LOG_EVENT_PROGRESS_ENABLED": "true",
+    "LOG_MATCH_SESSIONS_ENABLED": "true"
+  },
+  "source_reply_loss_injection": "successful SDK payload cleared after real HTTP completes; does not certify TCP disconnect/reconnect",
+  "report_sha256": {
+    "C277_EVENT_PROGRESS_ADAPTER_TESTS.json": "6946377f99801e609edd3e81a0a2b247e60c8d5b8181e946a355ae4300db2d0e",
+    "C277_EVENT_ADAPTER_TESTS.json": "5952827ae627c617ed39eaa21cde16b45c0a68ed9e4fa0dbe53eeef6a1e9302f",
+    "C277_CHECKIN_ADAPTER_TESTS.json": "5625683be22d612168d6a8d49682be2cd10fe866fb96a75a7711e8c2c0308970",
+    "C277_ECONOMY_SQL_TESTS.json": "c54a019d0f73918a680202df0de9c4142ab0457ea5470c38d127c25ef19c5816",
+    "C277_NAKAMA_BRIDGE_TESTS.json": "12e7cd9af4f3c20afce42517e942e94b0f7a4616fcd37ed1ee551a107484cba0",
+    "C277_GODOT_HTTP_TESTS.json": "14111ac6f57155acf4ab6cbf76b9e4eb3babd4b275d5932c5c9eb4f3ebac04f3",
+    "C277_STATIC_ACCEPTANCE.json": "fbf2b9422b051f14a6ce59a60ac036149ce40de689d29a72fd85ac95d9ac3303",
+    "C277_CLIENT_RESUME_TESTS.json": "3de0acc71aa6855b8dc93ca80b537e108d76373af0b7186ab593995fb9ec2b3d"
+  },
+  "workspace_source_sha256": {
+    "server/migrations/277_event_progress.sql": "ac3d4ff2c67d2f88be8884dcb630bce78715f41955f08da503df11070c90c831",
+    "server/nakama/data/modules/resource_rpc.ts": "228ac649d73fb2d1151281e6d78f16fdf30286bb67da6d9f9720f5d78f158992",
+    "server/nakama/data/modules/event_service_rpc.ts": "aee0001e8866086d756f0ae31e4ecec94bb19d934edd98e6d09cabaf8f709d43",
+    "server/nakama/data/modules/inventory_rpc.ts": "4c1ac0cdd2623119234541434def625ff93f21f67636c111d108ac9e602e90be",
+    "server/tests/logging_event_progress_cases.py": "8c9561a98ccdd3cb43e4271530499591f181781af7d0b50824ff78cec561cac3",
+    "server/tests/test_logging_event_progress.cjs": "68cd8d46dd61a77fa4aff34ce6a3a52fb198e954c7a91cb516aa3f7263c999f9",
+    "server/tests/test_logging_talisman.cjs": "327a70863239ec25861c3005dd955c53ca2df85e1c7b868355d0a8c088962855",
+    "server/tests/test_logging_nakama_bridge.py": "2ce5876fef52827c9aac926ac02e43931f303dbb86c9d7f2296506ac1751fec2",
+    "server/tests/logging_godot_http.py": "76e4395afeebe04ea12370779758125b8d2a7d1e4c0e8f321ccad83940b16a2e",
+    "client/tests/test_match_resume_http.gd": "a8018f10b085ad17b8d3a76dfe352ec8fee0203954c1386f119961a4d4ff3041",
+    "client/src/services/PlayerService.gd": "682c6935530f11bddb0d972eca2a0896864c84bc3d4d2fcdc33287189cd24cf1",
+    "client/docs/contracts/C277_LOG_SANITY_QUERY.md": "1f324bf3e3c0e349c9db33748caee25e3501bbfa69bc410d555795d5f0956065"
+  },
+  "commands": [
+    {
+      "command": "npm run build",
+      "exit_code": 0
+    },
+    {
+      "command": "server/tests/run_static_tests.ps1",
+      "exit_code": 0
+    },
+    {
+      "command": "client/tests/run_static_tests.ps1",
+      "exit_code": 0
+    },
+    {
+      "command": "python tests/test_logging_economy.py --container ttl-c277-source-event-test --output docs/reports/C277_ECONOMY_SQL_TESTS.json",
+      "exit_code": 0
+    },
+    {
+      "command": "python tests/test_logging_nakama_bridge.py --godot-executable <Godot 4.6.3 console>",
+      "exit_code": 0
+    }
+  ],
+  "not_covered": [
+    "start/settlement, element and profile event producers",
+    "full scoped public talisman admission",
+    "full login/config bootstrap and TCP reconnect",
+    "remaining payment/ads/admin writers",
+    "Nakama internal SQL query-argument redaction",
+    "load/mobile/retention/production rollout"
+  ],
+  "previous_status": "PASS",
+  "superseded_by": "C277_ELEMENT_ACCEPTANCE.json",
+  "note": "Historical v1.67 source-progress proof; shared reports regenerated for element adapter. Use successor for current artifact verification."
+}

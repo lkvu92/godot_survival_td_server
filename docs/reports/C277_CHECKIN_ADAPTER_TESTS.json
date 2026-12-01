@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "scope": "actual check-in planner/adapter dispatch; config/VIP/storage/SQL are unit fixtures, SQL/native suites cover persistence",
+  "checks": [
+    "gated_real_claim_planner_dispatches_marker_inventory_profile_receipt_to_one_sql_call_without_storage_write",
+    "same_intent_replays_before_config_vip_rng_and_changed_intent_conflicts",
+    "committed_receipt_survives_feature_policy_change_with_version_middleware_but_new_claim_requires_admission",
+    "different_id_for_claimed_day_cannot_plan_second_grant",
+    "winner_between_begin_and_business_failure_replays_receipt_after_campaign_change",
+    "commit_failure_is_redacted_and_never_falls_back_to_storage",
+    "gated_commands_require_stable_request_campaign_and_integer_day",
+    "unflagged_legacy_storage_path_and_grant_values_preserved"
+  ],
+  "artifact_sha256": {
+    "nakama/data/modules/build/resource_rpc.js": "b12d67c91a41ed341de65cfcefdceaee5265b98a28ad5d2635ad4b077204da32",
+    "nakama/data/modules/build/daily_checkin_rpc.js": "5401434e69071b2a639f5b821e6ae6ad1be7ef85f6d9af865f1e3444f2fcf455",
+    "nakama/data/modules/build/feature_unlocks.js": "f38a1c28d9def72f1189252f512e4b96a9671e002dfed3c017c9755364840872",
+    "nakama/data/modules/build/config_rpc.js": "7f57203f8b2e039b14c85075f82716356ee5e07e07784c0e03b38081aeea4f52",
+    "nakama/data/modules/daily_checkin_rpc.ts": "be113a0d16c0ac2d4b37e5a1f452c07fe2d5230a30808eb9a615536d464cf979",
+    "nakama/data/modules/resource_rpc.ts": "c0f478ee857e7508f8f98a2fb02f9074984ffe055a3634edccae63691f6a535f",
+    "tests/test_logging_checkin.cjs": "85e8131052c97190628777baf46754272c04b31cf21a1474be6399d75e143c20"
+  }
+}

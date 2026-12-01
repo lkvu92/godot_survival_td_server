@@ -127,7 +127,6 @@ function createMonetizationTables(nk: nkruntime.Nakama, logger: nkruntime.Logger
     nk.sqlExec("ALTER TABLE monetization_ad_rewards ADD COLUMN IF NOT EXISTS consumed_at TIMESTAMPTZ", []);
     nk.sqlExec("ALTER TABLE monetization_ad_rewards ADD COLUMN IF NOT EXISTS delivery_source TEXT NOT NULL DEFAULT 'ad'", []);
     nk.sqlExec("ALTER TABLE monetization_ad_rewards ADD COLUMN IF NOT EXISTS client_request_id TEXT NOT NULL DEFAULT ''", []);
-    nk.sqlExec("CREATE UNIQUE INDEX IF NOT EXISTS monetization_ad_request_uq ON monetization_ad_rewards(user_id,client_request_id) WHERE client_request_id<>''", []);
     // The unique key is the server-side daily quota guard. It prevents two
     // rewarded sessions from granting the same daily placement concurrently.
     nk.sqlExec(`
@@ -187,8 +186,8 @@ function createMonetizationTables(nk: nkruntime.Nakama, logger: nkruntime.Logger
         token_hash TEXT PRIMARY KEY,order_id TEXT NOT NULL UNIQUE REFERENCES monetization_purchase_orders(id),
         user_id TEXT NOT NULL,target_server_id TEXT NOT NULL,target_generation INT NOT NULL,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());`,[]);
-    nk.sqlExec(`DROP INDEX IF EXISTS monetization_ad_request_uq;
-      CREATE UNIQUE INDEX IF NOT EXISTS monetization_ad_request_scope_uq ON monetization_ad_rewards(user_id,target_server_id,target_generation,client_request_id) WHERE client_request_id<>'';
+    nk.sqlExec(`CREATE UNIQUE INDEX IF NOT EXISTS monetization_ad_request_scope_uq ON monetization_ad_rewards(user_id,target_server_id,target_generation,client_request_id) WHERE client_request_id<>'';
+      DROP INDEX IF EXISTS monetization_ad_request_uq;
       DO $scope$ BEGIN
         IF EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='monetization_daily_reward_claims'::regclass AND contype='p' AND pg_get_constraintdef(oid) NOT LIKE '%target_server_id%') THEN
           ALTER TABLE monetization_daily_reward_claims DROP CONSTRAINT monetization_daily_reward_claims_pkey;
@@ -252,5 +251,21 @@ function createMonetizationTables(nk: nkruntime.Nakama, logger: nkruntime.Logger
       CREATE TABLE IF NOT EXISTS payment_delivery_audit (
         id BIGSERIAL PRIMARY KEY,actor TEXT NOT NULL,action TEXT NOT NULL,order_id TEXT NOT NULL DEFAULT '',token_hash TEXT NOT NULL,
         reason TEXT NOT NULL,job_revision BIGINT NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());`,[]);
+    nk.sqlExec(`ALTER TABLE monetization_purchase_orders ADD COLUMN IF NOT EXISTS is_test_purchase BOOLEAN NOT NULL DEFAULT FALSE;
+      ALTER TABLE monetization_purchase_orders ADD COLUMN IF NOT EXISTS accounting_class TEXT NOT NULL DEFAULT 'commercial';
+      UPDATE monetization_purchase_orders SET is_test_purchase = TRUE, accounting_class = 'sandbox_test'
+        WHERE (COALESCE(vip_environment, '') = 'mock' OR transaction_id LIKE 'mock%' OR transaction_id LIKE 'test%') AND accounting_class = 'commercial';
+      DO $fin_fk$ BEGIN
+        IF EXISTS (
+          SELECT 1 FROM pg_constraint
+          WHERE conrelid = 'payment_financial_records'::regclass
+            AND conname = 'payment_financial_records_purchase_order_id_fkey'
+            AND confdeltype = 'c'
+        ) THEN
+          ALTER TABLE payment_financial_records DROP CONSTRAINT payment_financial_records_purchase_order_id_fkey;
+          ALTER TABLE payment_financial_records ADD CONSTRAINT payment_financial_records_purchase_order_id_fkey
+            FOREIGN KEY (purchase_order_id) REFERENCES monetization_purchase_orders(id) ON DELETE RESTRICT;
+        END IF;
+      END $fin_fk$;`, []);
     logger.info("Monetization tables created/verified.");
 }

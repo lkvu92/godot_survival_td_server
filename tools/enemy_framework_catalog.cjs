@@ -2,19 +2,19 @@
 const fs=require('node:fs'),path=require('node:path');
 const ELEMENTS=['metal','water','wood','fire','earth'];
 const SPECIES=[
- ['stone_ape','pha_son_cu_vien','normal',60,5,1.6,58,220],
- ['blood_lion','huyet_man_cuong_su','normal',55,5.5,1.5,64,220],
- ['armored_rhino','co_giap_long_te','tank',95,4.5,5,49,220],
- ['venom_croc','doc_tich_man_ngac','ranger',32,7,0.6,49,360],
- ['thunder_bear','loi_trao_hung_bi','normal',65,5.5,1.8,58,220],
- ['shadow_leopard','huyen_lan_long_bao','normal',48,6,1.2,70,220],
- ['bone_beast','man_cot_toan_nghe','ranger',35,7.5,0.7,49,360],
- ['tiger_king','bach_ho_yeu_vuong','boss',1800,11,8,60,260],
+ ['stone_ape','pha_son_cu_vien','normal',60,5,1.6,46.4,220],
+ ['blood_lion','huyet_man_cuong_su','normal',55,5.5,1.5,51.2,220],
+ ['armored_rhino','co_giap_long_te','tank',95,4.5,5,39.2,220],
+ ['venom_croc','doc_tich_man_ngac','ranger',32,7,0.6,39.2,360],
+ ['thunder_bear','loi_trao_hung_bi','normal',65,5.5,1.8,46.4,220],
+ ['shadow_leopard','huyen_lan_long_bao','normal',48,6,1.2,56,220],
+ ['bone_beast','man_cot_toan_nghe','ranger',35,7.5,0.7,39.2,360],
+ ['tiger_king','bach_ho_yeu_vuong','boss',1800,11,8,24,260],
 ];
 function buildFramework(){
  const species={},skill_atlas={};
  for(const [id,visual,role,hp,atk,def,speed,range] of SPECIES){
-  species[id]={visual_definition_id:`arc7_${visual}_fire`,role,base_attributes:{hp:hp*2,atk:atk*2,def,move_speed:speed,attack_range:range,attack_speed:.35,crit_rate:0,crit_damage:1.5},growth_per_level:{hp,atk,def,move_speed:0,attack_range:0,attack_speed:0},reward:{exp:1,gold:role==='boss'?1000:100}};
+  species[id]={visual_definition_id:`arc7_${visual}_fire`,role,base_attributes:{hp:hp*2,atk:atk*2,def,move_speed:speed,attack_range:range,attack_speed:role==='boss'?.175:.35,crit_rate:0,crit_damage:1.5},growth_per_level:{hp,atk,def,move_speed:0,attack_range:0,attack_speed:0},reward:{exp:1,gold:role==='boss'?1000:100}};
  }
  for(const element of ELEMENTS){
   for(const [suffix,kind] of [['strike','direct'],['burst','area'],['vitality','max_hp']]){

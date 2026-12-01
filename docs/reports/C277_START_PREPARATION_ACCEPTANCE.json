@@ -1,0 +1,46 @@
+{
+  "status": "SUPERSEDED",
+  "contract_version": "1.70.0",
+  "recorded_at": "2026-11-17T14:53:37.113389+00:00",
+  "scope": "actual startStage uses shared read-only preparation; legacy commit route retained, no session cutover",
+  "commands": {
+    "test_stage_start_plan.cjs": {
+      "exit_code": 0,
+      "output": "PASS start_stage: capability gate, invalid plan before debit, frozen plan/EXP, atomic debit+run, retry without debit, active-run guard, shared read-only preparation, error/replay no-write, failed commit emits no progress"
+    },
+    "test_run_lifecycle.cjs": {
+      "exit_code": 0,
+      "output": "PASS run lifecycle: exit/retry/stale/terminal/expired/CAS, tribulation penalty once, fresh login vs refresh, paid stamina and daily-pack preservation"
+    }
+  },
+  "build": {
+    "exit_code": 0,
+    "log": "tmp/c277_v170_build.log",
+    "sha256": "256c543e3c95690bce79057effd14d62896b52ae41de16cb75ccac054b23d174"
+  },
+  "server_static": {
+    "exit_code": 0,
+    "log": "tmp/c277_v170_static.log",
+    "sha256": "c0444e4a769ef74600de99dc0c92bfdd752c8847e5780e5eeeb5dcc58ad0a0b0",
+    "pass_output_lines": 100
+  },
+  "source_sha256": {
+    "nakama/data/modules/resource_rpc.ts": "51fdf393b73fe60ae579a4a046766970b94f13a27bbcda73c7c3d56e3ef9afd4",
+    "nakama/data/modules/build/resource_rpc.js": "be96bde5d92db83d8fa1c9865a04441b59859189e7b913bce0671d7bcb443f84",
+    "tests/test_stage_start_plan.cjs": "899ecf7789cd84b2f77e60ef5014df5ac2788c0c4eac9fbe94b46b9aff79ea7f",
+    "tests/test_run_lifecycle.cjs": "ab88fde43c354adf10eb90648ccd7b2fd1357c345c8dbb8677ba980a3b8f9995",
+    "tests/run_static_tests.ps1": "4f2e4305bcb67bc5b3b8505b4bfc7f628055bd63b16926073d5224135c2340f8",
+    "data/progression.json": "3cf92f1d2896ef1d69080f485b46b3a282bbc9c1cbbd983259832c7622cbd8c5",
+    "docs/contracts/C277_LOG_SANITY_QUERY.md": "538b67377b41b7ff32e40dea523240b0c2d5c1863f49dc5023bfbad995a3ec5b",
+    "docs/contracts/REGISTRY.json": "91ed96e09b7d3df1ca961e80f47a3b2421eab44a0370b88438db60c4c46c8fae",
+    "docs/INDEX.md": "0dcdb55e11e4ca057d910c4f9d11ff3b0ee6de76f5a665e7a4f04f955aaf2be0"
+  },
+  "not_covered": [
+    "real start/settlement session routing",
+    "native Nakama/SDK rerun after this refactor",
+    "production cutover or deployment",
+    "load, retention, mobile performance and observation period"
+  ],
+  "superseded_by": "C277_CAMPAIGN_PREPARED_START_ACCEPTANCE.json",
+  "superseded_reason": "Shared runtime/component reports changed; current native verifies real prepared start and no SDK HTTP rerun."
+}

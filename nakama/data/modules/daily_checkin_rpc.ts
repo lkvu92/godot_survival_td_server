@@ -214,7 +214,45 @@ const dailyCheckinStatus: nkruntime.RpcFunction = (ctx, _logger, nk, _payload): 
     return JSON.stringify(Object.assign({ success: true }, vipCheckinStatus(nk,checkinStatusFor(stored.state, selected.campaign, selected.window),vip.level)));
 };
 
+function economyCheckinBegin(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:string):EconomyProfileCommand|null {
+    if(!ctx.env||ctx.env.LOG_ECONOMY_ENABLED!=='true')return null;
+    if(typeof payload!=='string'||payload.length>8192)throw Error('INVALID_PROFILE_COMMAND');
+    let raw:unknown;
+    try{raw=JSON.parse(payload||'{}');}catch(_error){throw Error('INVALID_PROFILE_COMMAND');}
+    if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('INVALID_PROFILE_COMMAND');
+    const request=raw as Record<string,unknown>;
+    if(typeof request.campaign_id!=='string'||!/^[A-Za-z0-9_.-]{1,111}$/.test(request.campaign_id)
+        ||typeof request.day!=='number'||!Number.isSafeInteger(request.day)||request.day<1)throw Error('INVALID_PROFILE_COMMAND');
+    return economyProfileBegin(ctx,nk,'checkin_claim',payload,{campaign_id:request.campaign_id,day:request.day});
+}
 const dailyCheckinClaim: nkruntime.RpcFunction = (ctx, _logger, nk, payload): string => {
+    const enabled=!!ctx.env&&ctx.env.LOG_ECONOMY_ENABLED==='true';
+    let operation:EconomyProfileCommand|null=null;
+    try {
+        if(enabled){
+            operation=economyCheckinBegin(ctx,nk,payload);
+            if(!operation)throw Error('ECONOMY_UNAVAILABLE');
+            if(operation.prior!==null)return operation.prior;
+        }
+        const result=dailyCheckinClaimPlan(ctx,nk,payload,operation);
+        if(operation&&JSON.parse(result).success!==true){
+            const replay=economyProfileBegin(ctx,nk,operation.source,JSON.stringify({request_id:operation.requestId}),operation.command);
+            if(replay&&replay.prior!==null)return replay.prior;
+        }
+        return result;
+    }catch(error){
+        if(!enabled)throw error;
+        if(operation){
+            try {
+                const replay=economyProfileBegin(ctx,nk,operation.source,JSON.stringify({request_id:operation.requestId}),operation.command);
+                if(replay&&replay.prior!==null)return replay.prior;
+            }catch(replayError){return economyProfileError(replayError);}
+        }
+        return economyProfileError(error);
+    }
+};
+
+function dailyCheckinClaimPlan(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:string,operation:EconomyProfileCommand|null):string {
     let req: any = {};
     try { req = JSON.parse(payload || "{}"); } catch (_e) { return JSON.stringify({ success: false, message: "Invalid request" }); }
     const config = checkinConfig(nk);
@@ -226,6 +264,8 @@ const dailyCheckinClaim: nkruntime.RpcFunction = (ctx, _logger, nk, payload): st
     if (req.campaign_id && String(req.campaign_id) !== selected.campaign.campaign_id) {
         return JSON.stringify({ success: false, message: "Check-in campaign has changed; refresh and try again" });
     }
+    if(operation)operation.checkinWindow={starts_at_ms:selected.window.start_ms,ends_at_ms:selected.window.end_ms,
+        duration_days:selected.campaign.duration_days,legacy_migration:selected.campaign.start_mode==='account_created'};
     const objects = nk.storageRead([
         { collection: "player_profiles", key: "main", userId: ctx.userId },
         { collection: "player_inventory", key: "items", userId: ctx.userId }
@@ -260,6 +300,13 @@ const dailyCheckinClaim: nkruntime.RpcFunction = (ctx, _logger, nk, payload): st
         claimed_days: status.claimed_days.concat([requestedDay]), last_claim_date: claimDate,
         last_free_claim_date: cost === 0 ? claimDate : state.last_free_claim_date };
     inventoryValue.items = items;
+    const response={ success: true, day: requestedDay, campaign_id: selected.campaign.campaign_id,
+        claim_mode: claimMode, gem_cost: cost, grants, profile, inventory: items,
+        state: vipCheckinStatus(nk,checkinStatusFor(nextState, selected.campaign, selected.window),authoritativeVip.level) };
+    if(operation)return economyProfileCommit(ctx,nk,operation,profileObject.version,profile,response,[
+        {collection:'player_inventory',expected_version:inventoryObject.version,value:inventoryValue},
+        {collection:'player_daily_checkin',key:stored.key,expected_version:stored.object?stored.object.version:'*',value:nextState}
+    ]);
     const writes = nk.storageWrite([
         { collection: "player_profiles", key: "main", userId: ctx.userId, value: profile, permissionRead: 1, permissionWrite: 0, version: profileObject.version },
         { collection: "player_inventory", key: "items", userId: ctx.userId, value: inventoryValue, permissionRead: 1, permissionWrite: 0, version: inventoryObject.version },
@@ -271,7 +318,5 @@ const dailyCheckinClaim: nkruntime.RpcFunction = (ctx, _logger, nk, payload): st
         || persisted[0].value.claimed_days.indexOf(requestedDay) < 0) {
         return JSON.stringify({ success: false, message: "Check-in reward was not persisted" });
     }
-    return JSON.stringify({ success: true, day: requestedDay, campaign_id: selected.campaign.campaign_id,
-        claim_mode: claimMode, gem_cost: cost, grants, profile, inventory: items,
-        state: vipCheckinStatus(nk,checkinStatusFor(nextState, selected.campaign, selected.window),authoritativeVip.level) });
-};
+    return JSON.stringify(response);
+}

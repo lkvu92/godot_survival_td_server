@@ -1,0 +1,52 @@
+{
+  "status": "PASS",
+  "clients": 2000,
+  "round_seconds": 10,
+  "start": {
+    "operations": 2000,
+    "elapsed_seconds": 26.459,
+    "operations_per_second": 75.59,
+    "http_latency_ms": {
+      "p50": 400.24,
+      "p95": 653.932,
+      "p99": 790.853
+    }
+  },
+  "settle": {
+    "operations": 2000,
+    "elapsed_seconds": 10.022,
+    "operations_per_second": 199.56,
+    "http_latency_ms": {
+      "p50": 19.719,
+      "p95": 43.335,
+      "p99": 71.143
+    }
+  },
+  "settlement_replay": {
+    "operations": 2000,
+    "elapsed_seconds": 10.011,
+    "operations_per_second": 199.78,
+    "http_latency_ms": {
+      "p50": 8.937,
+      "p95": 17.026,
+      "p99": 24.454
+    }
+  },
+  "settled_sessions": 2000,
+  "reward_ledger": {
+    "gold": 20000,
+    "entries": 2000,
+    "sessions": 2000
+  },
+  "wal_bytes": 40968824,
+  "postgres_version": "16.14",
+  "nakama_image": "heroiclabs/nakama:3.24.2",
+  "scope": "Authenticated isolated HTTP fixture using durable match start and settlement transactions",
+  "limitations": [
+    "Fixed fixture reward and verdict; excludes full Campaign planner and export workers."
+  ],
+  "docker_capacity": {
+    "cpus": 16,
+    "memory_bytes": 16381198336
+  }
+}

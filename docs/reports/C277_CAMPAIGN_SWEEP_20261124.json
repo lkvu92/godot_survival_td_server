@@ -1,0 +1,114 @@
+{
+  "date": "2026-11-24",
+  "status": "PASS_SCOPED_IMPLEMENTATION",
+  "contract": "C277 1.143.0",
+  "implemented": [
+    "Campaign sweep start and native start marker",
+    "Campaign sweep round, cancel and instant finish",
+    "Scheduler economy context propagation and durable blocked transition",
+    "Unmigrated Tower sweep fence under economy flag"
+  ],
+  "validation": {
+    "build": "PASS",
+    "full_static": "PASS",
+    "optional_sql": {
+      "status": "PASS",
+      "scripts": 6
+    },
+    "native_http": {
+      "status": "PASS",
+      "nodes": 2,
+      "cases": [
+        {
+          "scope": "legacy",
+          "cross_node_start_calls": 12,
+          "cross_node_worker_ticks": 12,
+          "cross_node_round_calls": 12,
+          "cross_node_finish_calls": 12,
+          "ticket_debits": 4,
+          "gem_debit": 15,
+          "late_fault_rollback": true,
+          "replay_no_mutation": true,
+          "projection_guard": true,
+          "reconciled": true,
+          "committed_operations": 9,
+          "start_markers": 3,
+          "unbound_marker_rejected": true,
+          "permanent_failure_blocked_and_cancelled_without_debit": true
+        },
+        {
+          "scope": "s001:g1",
+          "cross_node_start_calls": 12,
+          "cross_node_worker_ticks": 12,
+          "cross_node_round_calls": 12,
+          "cross_node_finish_calls": 12,
+          "ticket_debits": 4,
+          "gem_debit": 15,
+          "late_fault_rollback": true,
+          "replay_no_mutation": true,
+          "projection_guard": true,
+          "reconciled": true,
+          "committed_operations": 9,
+          "start_markers": 3,
+          "unbound_marker_rejected": true,
+          "permanent_failure_blocked_and_cancelled_without_debit": true
+        }
+      ],
+      "restricted_db_role": true,
+      "runtime_bootstrap_disabled": true,
+      "scope": "isolated local Docker HTTP, not shared sv1/sv2 or actual player gameplay"
+    }
+  },
+  "shared_dev": {
+    "deployment": "PASS",
+    "nodes": [
+      {
+        "node": "sv1",
+        "health_http": 200,
+        "readiness_http": 200,
+        "sweep_tick": {
+          "success": true,
+          "scanned": 0,
+          "claimed": 0,
+          "processed": 0,
+          "failed": 0,
+          "elapsed_ms": 9,
+          "server_time_ms": 1795507649850
+        },
+        "replay_role_audit": "PASS"
+      },
+      {
+        "node": "sv2",
+        "health_http": 200,
+        "readiness_http": 200,
+        "sweep_tick": {
+          "success": true,
+          "scanned": 0,
+          "claimed": 0,
+          "processed": 0,
+          "failed": 0,
+          "elapsed_ms": 8,
+          "server_time_ms": 1795507650439
+        },
+        "replay_role_audit": "PASS"
+      }
+    ],
+    "deployed_runtime_sha256": "4b5af40c4a0fc2e1db091abbd281666edc92e5a07cb9590d3000755856d2a6f5",
+    "asset_images_unchanged": true,
+    "legacy_pouch_changed": false,
+    "flags_changed": false,
+    "scope_imported": false
+  },
+  "remaining": [
+    "Tower energy/tower_entry and Tower sweep adapter",
+    "Other non-Campaign asset writers and mode sessions",
+    "Scope import/reconciliation and guarded cutover on shared dev",
+    "Owner disposition of the legacy open pouch; preserved with 10000 units",
+    "Real gameplay acceptance and persistent archive/cleanup activation"
+  ],
+  "evidence": {
+    "native_report_sha256": "b6749374a432374d9baa94be58933dccb7e84827d5448d6c8b7cd8c300abf898",
+    "deployment_report": "C277_SWEEP_DEV_DEPLOY_20261124.json",
+    "optional_sql_report": "C277_SWEEP_OPTIONAL_SQL_20261124.json"
+  }
+}

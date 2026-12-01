@@ -1,0 +1,66 @@
+{
+  "status": "SUPERSEDED",
+  "contract_version": "1.75.0",
+  "client_contract_version": "1.11.0",
+  "recorded_at": "2026-11-18T02:57:13.799476+00:00",
+  "scope": "v3 immutable boost/stamina capture and internal settlement binding; v1/v2 server reader and v2/v3 client/SQL progression compatibility",
+  "counts": {
+    "settlement_growth_groups": 9,
+    "snapshot_groups": 16,
+    "equipment_groups": 17,
+    "sql_groups": 155,
+    "native_groups": 101,
+    "godot_reader_checks": 125,
+    "actual_http_phase_checks": 44,
+    "scripted_response_checks": 25
+  },
+  "source_sha256": {
+    "nakama/data/modules/progression_rpc.ts": "fb4c13c1e48b50d01d396e864fc280f10c3da5e006167459ac64392fef9c663e",
+    "nakama/data/modules/resource_rpc.ts": "a1ca0a17a2baa2ba1f57a5324b66c369331efe60e13234ad9d6365bb31406b20",
+    "migrations/277_match_progression.sql": "5a9a4402db23ac86d67c046215bb46e051e49552cf58b94d8c029de51e431360",
+    "tests/logging_godot_http.py": "e516bbac575922dd62a1888dc757772bb91ac4389ce0a68c5eb51b5f090e680a",
+    "tests/test_logging_nakama_bridge.py": "cbef5b45f64fe3b6e4b89ea7ee9f10c57f1be62feb508b79c3ea7e282d9aee78",
+    "tests/test_logging_campaign_settlement_growth.cjs": "8a6a135ce38e9943f4cb3b5c2abb9f471d29e6688eed19504ba749d8531da2a1",
+    "tests/fixtures/c277_campaign_snapshot.cjs": "38cb0aef912f1f4aa9cb581285f7b54c18d250540bec52b382316836f056bed7",
+    "docs/contracts/C277_LOG_SANITY_QUERY.md": "3d621a077764412dc8e33f4a8930bde981b4eb67ca119549a2c2771d5089524c",
+    "docs/contracts/REGISTRY.json": "3274f48eee3e5bf1fd295eb80cfa3d0ada209cf09b03bec050e0afd31315dde7",
+    "docs/INDEX.md": "664cae1bbff9f76fd98515bf3cb87895d3e2a2a596aba0c1c5f21ba55eadd66f",
+    "docs/C277_FROZEN_SETTLEMENT_INPUTS.md": "10ed84a51975f15c5c153a4e37285ef79237b62ee15c0ff33baf806a009381a6"
+  },
+  "workspace_artifact_sha256": {
+    "client/src/services/MatchSessionClient.gd": "7debf383b4550aa3b902ad41828f6c8ced854c95a5d171f7863920e9a7eb81a9",
+    "client/src/services/PlayerService.gd": "e1b9e1f8104365953bfad0ffd966216838892371f4a827bc76f2cde075b25193",
+    "client/tests/test_match_session_client.gd": "72a1615da982df7b08fb58ed0104ae48fa5d934af8bc1aea0f19de8fca30f804",
+    "client/tests/test_match_resume_http.gd": "b79cdb67da8f8bb0ab70f25f553496d22d3f5ecd0f68af48d16067d00979f8b7",
+    "client/docs/contracts/C277_LOG_SANITY_QUERY.md": "73c47c605f4c7076bbfc110490b77e8a7dbad9c65d8e9ec6f0f315daeb14daa9",
+    "client/docs/contracts/REGISTRY.json": "3cdb715938d7193ffd886352f7b3fe30ff2c82ba0afd557dc8c855422374ce5c",
+    "server/docs/reports/C277_RESUME_CLIENT_FIXTURE.json": "fcc7fafa224fae5357c933a8216bf5c81216a824c066f34f4567cae735aaa797"
+  },
+  "report_sha256": {
+    "C277_SNAPSHOT_V3_SQL_TESTS.json": "d9bfc4e4b779b1092e7bc874a7e5cd87e06c0dcb3e18c65fa22fb08225449468",
+    "C277_SETTLEMENT_GROWTH_TESTS.json": "201186c7d97633d842e92a31f8e44d735b855be3f039eacba155054cff9a39fe",
+    "C277_CAMPAIGN_SNAPSHOT_TESTS.json": "536ea955dc0266a2305eec398c14677e2ecc88819327361d71a98e227c89b14c",
+    "C277_CAMPAIGN_EQUIPMENT_INPUT_TESTS.json": "86087ee45c94cce20021784aade6a25d7bb5e4913ffa0678935a5e60898f1857",
+    "C277_CAMPAIGN_START_PREPARE_TESTS.json": "66f513f78de4833db1045b70a3336849e8b84ca0e30a094232a72869dab00c41",
+    "C277_NAKAMA_BRIDGE_TESTS.json": "f6a2767b60a7d2c113e309a91fbd663739189edbeec5644de0a091af8e69165c",
+    "C277_GODOT_HTTP_TESTS.json": "238d56648446b179c8b43971bd3640b29295af404a5b4c5ce532a36a357b976b",
+    "C277_CLIENT_RESUME_TESTS.json": "8191dfd383369e3f3c8d85247873752bee85df22671ec32064d1879096db9ff5"
+  },
+  "commands": {
+    "build_exit": 0,
+    "server_static_exit": 0,
+    "client_static_exit": 0,
+    "sql_exit": 0,
+    "native_sdk_exit": 0,
+    "godot_reader_exit": 0
+  },
+  "limitations": [
+    "boost expiry evaluated at one server planning timestamp; final DB-clock commit fencing still required",
+    "cultivation/unlock binding, public SQL start/settlement routing and atomic source progress remain open",
+    "complete settlement business planner still Node-only with isolated cultivation/unlock/item grant; native checks helpers/kernel/prepared start and actual resume/claim SDK transports",
+    "SDK fixture injects config readiness and attached session; source reply loss clears successful payload after actual HTTP, not TCP disconnect proof",
+    "no actor restoration, production rollout, load/mobile, retention or observation acceptance"
+  ],
+  "superseded_by": "C277_SETTLEMENT_CLOCK_ACCEPTANCE.json",
+  "superseded_reason": "Settlement clock fence and shared runtime/native/component proof regenerated; keep v1.75 as historical evidence."
+}

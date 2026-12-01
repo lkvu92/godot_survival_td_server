@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "scope": "explicit reconciled cohort on local sv1/sv2",
+  "pouch_forfeiture": false,
+  "sql_cleanup_enabled": false,
+  "backup": {
+    "path": "tmp\\c277-dev-prepare-cutover-98702d72b9b14de19b6018b6733391af\\before.dump",
+    "sha256": "249863312330f49710e2b04002b72eabd1c8c6d2c8144dcd27bf3831ae1ea620"
+  },
+  "restored_rehearsal": {
+    "guarded_scopes": 1,
+    "imported_scopes": 1,
+    "legacy_exclusions": 1,
+    "balance_mismatches": 0
+  },
+  "actual_cohort": {
+    "guarded_scopes": 1,
+    "imported_scopes": 1,
+    "legacy_exclusions": 1,
+    "balance_mismatches": 0
+  },
+  "asset_images_unchanged": true,
+  "flags": {
+    "LOG_ECONOMY_ENABLED": true,
+    "LOG_EVENT_PROGRESS_ENABLED": true,
+    "LOG_MATCH_SESSIONS_ENABLED": true,
+    "LOG_COMBAT_POUCH_LEDGER_ENABLED": true,
+    "LOG_CAMPAIGN_WAVE_SHADOW_ENABLED": true,
+    "LOG_CAMPAIGN_DURABLE_ENABLED": true,
+    "LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED": true,
+    "LOG_SCOPE_ADMISSION_ENABLED": true
+  },
+  "nodes": [
+    "sv1",
+    "sv2"
+  ],
+  "discovery_and_workers_resumed": true
+}

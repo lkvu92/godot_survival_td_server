@@ -1,6 +1,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert');
 const read=p=>JSON.parse(fs.readFileSync(path.join(__dirname,'..',p),'utf8'));
 const catalog=read('data/items.json'), progression=read('data/progression.json');
+const staminaRelease=require('./fixtures/stamina_policy.cjs');
 const context=vm.createContext({});
 for(const f of ['combat_power','config_rpc','progression_rpc','resource_rpc','inventory_rpc','sweep_rpc']) vm.runInContext(fs.readFileSync(path.join(__dirname,'../nakama/data/modules/build/'+f+'.js'),'utf8'),context);
 const use=vm.runInContext('useConsumable',context),reroll=vm.runInContext('cultivationApplyReroll',context), reward=vm.runInContext('cultivationReward',context);
@@ -9,7 +10,7 @@ let db,revision=0,conflict=false;
 const key=(c,k)=>c+':'+k;
 const row=(c,k,value)=>db[key(c,k)]={collection:c,key:k,userId:'u',value:clone(value),version:String(++revision)};
 const nk={
- sqlQuery(sql,args){if(sql.includes('game_items'))return catalog.filter(i=>i.id===args[0]).map(clone);if(sql.includes('game_config'))return [{value:clone(progression)}];return [];},
+ sqlQuery(sql,args){if(sql.includes('remote_config_releases'))return [staminaRelease()];if(sql.includes('game_items'))return catalog.filter(i=>i.id===args[0]).map(clone);if(sql.includes('game_config'))return [{value:clone(progression)}];return [];},
  storageRead(reads){return reads.flatMap(r=>db[key(r.collection,r.key)]?[clone(db[key(r.collection,r.key)])]:[]);},
  storageWrite(writes){if(conflict)throw Error('conflict');for(const w of writes){const old=db[key(w.collection,w.key)];assert(w.version==='*'?!old:old&&old.version===w.version);}for(const w of writes)row(w.collection,w.key,w.value);}
 };

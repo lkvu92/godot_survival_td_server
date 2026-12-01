@@ -1,0 +1,68 @@
+{
+  "date": "2026-11-24",
+  "status": "BLOCKED",
+  "scope": "local dev post-additive read-only census",
+  "summary": {
+    "profile_scopes": 2,
+    "imported_scopes": 0,
+    "operations": 0,
+    "sessions": 0,
+    "ledger": 0,
+    "census": {
+      "returned": 2,
+      "ready": 0,
+      "errors": {
+        "ECONOMY_SCOPE_NOT_IMPORTED": 2
+      }
+    },
+    "runtime_role": {
+      "name": "nakama",
+      "superuser": true,
+      "create_role": true,
+      "create_db": true
+    }
+  },
+  "pipeline_health": {
+    "unexported_rows": 0,
+    "cluster_wal_bytes": 157852615,
+    "match_session_rows": 0,
+    "cluster_wal_records": 417731,
+    "expired_query_leases": 0,
+    "expired_export_leases": 0,
+    "uncovered_raw_batches": 0,
+    "invalid_marked_batches": 0,
+    "log_schema_index_bytes": 393216,
+    "database_physical_bytes": 103037975,
+    "match_session_open_rows": 0,
+    "planned_archive_queries": 0,
+    "planned_compaction_jobs": 0,
+    "resource_operation_rows": 0,
+    "expired_compaction_leases": 0,
+    "log_schema_physical_bytes": 565248,
+    "oldest_unexported_seconds": 0,
+    "unfinished_export_batches": 0,
+    "match_session_expired_rows": 0,
+    "match_session_overdue_rows": 0,
+    "match_session_settled_rows": 0,
+    "cluster_wal_full_page_images": 6217,
+    "oldest_uncovered_raw_seconds": 0,
+    "profile_command_receipt_rows": 0,
+    "cluster_wal_stats_reset_epoch": 1795328294,
+    "obsolete_base_compaction_jobs": 0,
+    "match_session_metrics_available": 1,
+    "oldest_unfinished_export_seconds": 0,
+    "match_session_expiry_split_available": 1,
+    "profile_command_receipt_oldest_seconds": 0,
+    "profile_command_receipt_physical_bytes": 24576,
+    "profile_command_receipt_metrics_available": 1,
+    "match_session_expired_with_abandon_marker_rows": 0,
+    "match_session_expired_without_abandon_marker_rows": 0
+  },
+  "mutation": false,
+  "blockers": [
+    "All scopes must be explicitly imported and reconciled after old writers drain",
+    "Sweep and non-Campaign mode writers remain Storage-based",
+    "Runtime database role privileges need review before cutover",
+    "Full static/gameplay and target provider/alert prerequisites remain open"
+  ]
+}

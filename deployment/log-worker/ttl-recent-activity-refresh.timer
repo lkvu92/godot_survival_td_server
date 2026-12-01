@@ -1,0 +1,10 @@
+[Unit]
+Description=Schedule TTL recent activity projection refresh
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=15min
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

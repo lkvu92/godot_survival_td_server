@@ -28,9 +28,10 @@ def repair_settings(conn):
         if not missing:
             return []
         for key, value in missing.items():
+            description = seed_all.INITIAL_SETTING_DESCRIPTIONS.get(key, "Explicit missing initial setting repair")
             conn.execute("""INSERT INTO remote_config_settings(module,key,value_type,value,description,is_active,updated_by)
-              VALUES('system',%s,'json',%s,'Explicit missing initial setting repair',true,'operator:local-bootstrap-repair')
-              ON CONFLICT(module,key) DO NOTHING""", (key, json.dumps(value, ensure_ascii=False)))
+              VALUES('system',%s,'json',%s,%s,true,'operator:local-bootstrap-repair')
+              ON CONFLICT(module,key) DO NOTHING""", (key, json.dumps(value, ensure_ascii=False), description))
         validate_release(conn)
         conn.execute("""CREATE TABLE IF NOT EXISTS operator_initial_settings_repairs(
           setting_key text PRIMARY KEY,source_hash text NOT NULL,completed_at timestamptz NOT NULL DEFAULT NOW())""")

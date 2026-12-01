@@ -90,13 +90,17 @@ function characterWrite(nk: nkruntime.Nakama, context: GameServerContext, change
     return nk.storageWrite(writes).map(ack=>Object.assign({},ack,{key:ack.key.slice(prefix.length)}));
 }
 
-const createServerCharacter: nkruntime.RpcFunction=(ctx,_logger,nk,payload)=>{
+const createServerCharacter: nkruntime.RpcFunction=(ctx,logger,nk,payload)=>{
+    const prof=ctx.env?.C277_PROFILE_TIMINGS==='true';
+    const t0=prof?Date.now():0;
     if(!ctx.userId)return serverFailure('AUTH_REQUIRED',401,'Authentication required');
     if(!ctx.env || ctx.env.MULTI_SERVER_ENABLED!=='true')return serverFailure('FEATURE_DISABLED',409,'Multi-server is disabled');
     let req:any;try{req=serverRequest(payload);}catch(_e){return serverFailure('INVALID_REQUEST',400,'Invalid JSON');}
     const server=validatedServer(nk,req);if(server.error)return server.error;
+    const tSrv=prof?Date.now():0;
     if(!server.allow_new_characters)return serverFailure('CHARACTER_CREATION_CLOSED',409,'Máy chủ tạm ngừng tạo nhân vật mới.');
     try{persistentLeveling(nk);staminaConfig(nk);}catch(error){return serverFailure('CONFIG_INVALID',503,String(error));}
+    const tCfg=prof?Date.now():0;
     // Claim creation atomically against server revision/state, rather than trusting the earlier read.
     const reserved=nk.sqlQuery(`INSERT INTO player_characters(account_id,server_id,generation,status)
       SELECT $1::UUID,s.server_id,s.generation,'initializing' FROM game_servers s
@@ -105,22 +109,28 @@ const createServerCharacter: nkruntime.RpcFunction=(ctx,_logger,nk,payload)=>{
         WHERE player_characters.status='retired' AND player_characters.generation<EXCLUDED.generation
       RETURNING generation`,[ctx.userId,req.server_id,req.generation]);
     const existing=nk.sqlQuery('SELECT status,generation FROM player_characters WHERE account_id=$1::UUID AND server_id=$2',[ctx.userId,req.server_id]);
+    const tClaim=prof?Date.now():0;
     if(!existing.length || Number(existing[0].generation)!==req.generation)return serverFailure('CHARACTER_NOT_READY',409,'Vui lòng làm mới danh sách máy chủ.');
     if(existing[0].status==='ready')return JSON.stringify({success:true,server_id:req.server_id,generation:req.generation,created:false});
     const context:GameServerContext={accountId:ctx.userId,serverId:req.server_id,generation:req.generation};
     const refs=[{collection:'player_profiles',key:'main'},{collection:'player_inventory',key:'items'},
       {collection:'player_heroes',key:'states'},{collection:'player_identity',key:'name'}];
     const stored=characterRead(nk,context,refs);
+    const tRead=prof?Date.now():0;
     const name='Tu Giả '+nk.uuidv4().replace(/-/g,'').slice(0,6).toUpperCase();
     const profile=defaultPlayerProfile(characterRuntime(nk,context),name);
     profile.server_id=context.serverId;profile.generation=context.generation;
+    const tDefProf=prof?Date.now():0;
     const values:any={player_profiles:profile,player_inventory:{items:[],_iap_reward_ids:[]},
       player_heroes:{heroes:canonicalHeroStates(nk,{})},player_identity:{display_name:name,name_changes_used:0}};
+    const tHeroes=prof?Date.now():0;
     const writes=refs.filter(ref=>!stored.some(row=>row.collection===ref.collection&&row.key===ref.key))
       .map(ref=>({collection:ref.collection,key:ref.key,userId:ctx.userId,value:values[ref.collection],version:'*',permissionRead:0,permissionWrite:0}));
     if(writes.length)characterWrite(nk,context,writes);
     nk.sqlExec(`UPDATE player_characters c SET status='ready' FROM game_servers s
       WHERE c.account_id=$1::UUID AND c.server_id=$2 AND c.generation=$3 AND c.status='initializing'
         AND s.server_id=c.server_id AND s.generation=c.generation AND s.status='open'`,[ctx.userId,req.server_id,req.generation]);
+    if(prof)logger.info('C277_PROF create_character total=%d srv=%d cfg=%d claim=%d read=%d defProf=%d heroes=%d write=%d',
+      Date.now()-t0, tSrv-t0, tCfg-tSrv, tClaim-tCfg, tRead-tClaim, tDefProf-tRead, tHeroes-tDefProf, Date.now()-tHeroes);
     return JSON.stringify({success:true,server_id:req.server_id,generation:req.generation,created:reserved.length>0});
 };

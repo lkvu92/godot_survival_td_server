@@ -1,6 +1,48 @@
 {
   "contracts": [
     {
+      "id": "C284_LEGACY_TALISMAN_ADMISSION",
+      "version": "1.0.0",
+      "status": "IMPLEMENTING",
+      "updated_at": "2026-11-26",
+      "contract_file": "docs/contracts/C284_LEGACY_TALISMAN_ADMISSION.md"
+    },
+    {
+      "id": "C283_INTERRUPTED_TRIBULATION_RECOVERY",
+      "version": "1.1.0",
+      "status": "ACTIVE",
+      "updated_at": "2026-11-25",
+      "contract_file": "docs/contracts/C283_INTERRUPTED_TRIBULATION_RECOVERY.md"
+    },
+    {
+      "id": "C281_EVOLVING_TRIBULATION_SPIRITS",
+      "version": "1.0.0",
+      "status": "ACTIVE",
+      "contract_file": "docs/contracts/C281_EVOLVING_TRIBULATION_SPIRITS.md",
+      "updated_at": "2026-11-25"
+    },
+    {
+      "id": "C280_BOUNTY_BOARD_ADMIN",
+      "version": "1.0.0",
+      "status": "ACTIVE",
+      "contract_file": "docs/contracts/C280_BOUNTY_BOARD_ADMIN.md",
+      "updated_at": "2026-11-22"
+    },
+    {
+      "id": "C279_SPAWN_DENSITY_AND_PACING",
+      "version": "1.0.0",
+      "status": "ACTIVE",
+      "contract_file": "docs/contracts/C279_SPAWN_DENSITY_AND_PACING.md",
+      "updated_at": "2026-11-20"
+    },
+    {
+      "id": "C277_LOG_SANITY_QUERY",
+      "version": "1.155.1",
+      "status": "IN_PROGRESS",
+      "contract_file": "docs/contracts/C277_LOG_SANITY_QUERY.md",
+      "updated_at": "2026-11-25"
+    },
+    {
       "id": "C276_CONTROLLED_DB_FAILBACK",
       "version": "1.0.0",
       "status": "IN_PROGRESS",
@@ -162,8 +204,9 @@
     },
     {
       "id": "C246_GOOGLE_FINANCIALS",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "IN_PROGRESS",
+      "updated_at": "2026-11-18",
       "contract_file": "docs/contracts/C246_GOOGLE_FINANCIALS.md"
     },
     {
@@ -199,9 +242,9 @@
     },
     {
       "id": "C239_LEVELLED_ENEMY_FRAMEWORK",
-      "version": "1.7.2",
+      "version": "1.7.4",
       "status": "ACTIVE",
-      "updated_at": "2026-11-12",
+      "updated_at": "2026-11-24",
       "contract_file": "docs/contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md"
     },
     {
@@ -213,9 +256,9 @@
     },
     {
       "id": "C237_ARC7_VAN_YEU_CO_LINH",
-      "version": "1.8.1",
+      "version": "1.8.2",
       "status": "ACTIVE",
-      "updated_at": "2026-10-30",
+      "updated_at": "2026-11-24",
       "contract_file": "docs/contracts/C237_ARC7_VAN_YEU_CO_LINH.md"
     },
     {
@@ -290,9 +333,9 @@
     },
     {
       "id": "C220_TACTICAL_SUPPORT_CARDS",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "status": "ACTIVE",
-      "updated_at": "2026-10-26",
+      "updated_at": "2026-11-24",
       "contract_file": "docs/contracts/C220_TACTICAL_SUPPORT_CARDS.md"
     },
     {
@@ -346,9 +389,9 @@
     },
     {
       "id": "C198_HERO_SKILL_DOCS_CURRENT",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "status": "ACTIVE",
-      "updated_at": "2026-10-24",
+      "updated_at": "2026-11-24",
       "contract_file": "docs/contracts/C198_HERO_SKILL_DOCS_CURRENT.md"
     },
     {
@@ -563,9 +606,9 @@
     },
     {
       "id": "C162_HERO_SKILL_DAMAGE_CURVES",
-      "version": "1.0.2",
+      "version": "1.1.0",
       "status": "ACTIVE",
-      "updated_at": "2026-10-24",
+      "updated_at": "2026-11-19",
       "contract_file": "docs/contracts/C162_HERO_SKILL_DAMAGE_CURVES.md"
     },
     {
@@ -626,9 +669,9 @@
     },
     {
       "id": "C153_EXACT_CAMPAIGN_WAVE_EXP",
-      "version": "1.0.0",
+      "version": "1.1.1",
       "status": "ACTIVE",
-      "updated_at": "2026-10-21",
+      "updated_at": "2026-11-17",
       "contract_file": "docs/contracts/C153_EXACT_CAMPAIGN_WAVE_EXP.md"
     },
     {
@@ -661,9 +704,9 @@
     },
     {
       "id": "C110_CULTIVATION_TRIBULATION",
-      "version": "2.2.1",
+      "version": "2.2.2",
       "status": "ACTIVE",
-      "updated_at": "2026-10-26",
+      "updated_at": "2026-11-25",
       "contract_file": "docs/contracts/C110_CULTIVATION_TRIBULATION.md"
     },
     {
@@ -733,9 +776,9 @@
     },
     {
       "id": "C135_WEEKLY_LEADERBOARD_REWARDS",
-      "version": "1.0.1",
+      "version": "2.0.1",
       "status": "IN_PROGRESS",
-      "updated_at": "2026-10-18",
+      "updated_at": "2026-11-20",
       "contract_file": "docs/contracts/C135_WEEKLY_LEADERBOARD_REWARDS.md"
     },
     {
@@ -782,9 +825,9 @@
     },
     {
       "id": "C130_CONSUMABLE_USE",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "status": "ACTIVE",
-      "updated_at": "2026-11-07",
+      "updated_at": "2026-11-19",
       "contract_file": "docs/contracts/C130_CONSUMABLE_USE.md"
     },
     {
@@ -824,10 +867,10 @@
     },
     {
       "id": "C121_ONLINE_ONLY_CONFIG",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "ACTIVE",
       "contract_file": "docs/contracts/C121_ONLINE_ONLY_CONFIG.md",
-      "updated_at": "2026-10-20"
+      "updated_at": "2026-11-25"
     },
     {
       "id": "C119_CONFIG_SEED_INTEGRITY",
@@ -837,9 +880,9 @@
     },
     {
       "id": "C270_WORKERS_ADMIN_DATA",
-      "version": "1.0.0",
+      "version": "1.3.0",
       "status": "IN_PROGRESS",
-      "updated_at": "2026-11-06",
+      "updated_at": "2026-11-21",
       "contract_file": "docs/contracts/C270_WORKERS_ADMIN_DATA.md"
     },
     {

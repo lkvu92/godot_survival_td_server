@@ -10,6 +10,7 @@ import sys
 import time
 import urllib.request
 import uuid
+from urllib.parse import urlsplit, unquote
 
 from configure_runtime import ConfigError, make_config, validate_identity, write_private
 
@@ -63,9 +64,23 @@ def render(env, runtime_path=None, migration_path=None):
     config["runtime"]["env"].append("CONFIG_PUBLISH_TOKEN=" + token)
     direct = copy.deepcopy(env)
     direct["POSTGRES_PORT"] = env.get("POSTGRES_DIRECT_PORT", "5432")
-    migration = make_config(direct)
+    migration_target = migration_path or (ROOT / "runtime.migration.secret.yml")
+    if str(env.get("DB_SCHEMA_BOOTSTRAP_ENABLED", "true")).lower() == "false":
+        try:
+            migration = json.loads(Path(migration_target).read_text(encoding="utf-8"))
+            address = urlsplit("postgresql://" + migration["database"]["address"][0])
+            if (unquote(address.username or "") == env["POSTGRES_USER"]
+                or address.hostname != direct.get("POSTGRES_HOST", "postgres")
+                or address.port != int(direct["POSTGRES_PORT"])
+                or unquote(address.path.lstrip("/")) != env["POSTGRES_DB"]):
+                raise ValueError("migration boundary")
+        except (OSError,ValueError,KeyError,IndexError,TypeError):
+            raise OperatorError("Restricted runtime requires an existing separate migration credential file") from None
+    else:
+        migration = make_config(direct)
     write_private(config, runtime_path or (ROOT / "runtime.node.secret.yml"))
-    write_private(migration, migration_path or (ROOT / "runtime.migration.secret.yml"))
+    if str(env.get("DB_SCHEMA_BOOTSTRAP_ENABLED", "true")).lower() != "false":
+        write_private(migration, migration_target)
 
 
 def readiness_url(doc):

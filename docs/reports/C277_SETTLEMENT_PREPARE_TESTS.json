@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "scope": "composition/admission boundaries; actual planner covered separately",
+  "checks": [
+    "disabled_and_committed_receipt_skip_new_policy_and_business_planner",
+    "new_preparation_requires_complete_modern_snapshot_policy",
+    "business_admission_failure_has_no_commit_bundle",
+    "concurrent_committed_winner_between_begin_and_business_read_replays_without_replanning",
+    "partial_duplicate_foreign_owner_wildcard_and_mixed_route_bundles_reject_before_commit",
+    "valid_plan_converts_exact_cas_writes_and_retains_deferred_observations_without_committing",
+    "atomic_commit_receipt_first_then_requires_flag_builds_trusted_observations_and_uses_event_sql_without_legacy_callback",
+    "event_config_failure_rechecks_concurrent_receipt_and_otherwise_blocks_new_mutation",
+    "shadow_is_opt_in_and_is_forwarded_separately_from_event_plans",
+    "disabling_observation_preserves_flagged_run_reward_and_authoritative_decision"
+  ],
+  "source_sha256": {
+    "nakama/data/modules/resource_rpc.ts": "48b9440de0d00bfd77417b56cb346dbebcef0bfa1292d062680f1ee012879497",
+    "nakama/data/modules/build/resource_rpc.js": "475342fb16f056d0da4e9f8fb568a63e081ff7cdb757cf5d7f88205100224281",
+    "tests/test_logging_campaign_settlement_prepare.cjs": "79d3aed1632cd3c0b53ec73ef3f50175339316852f252275d804a161fda7d16e"
+  }
+}

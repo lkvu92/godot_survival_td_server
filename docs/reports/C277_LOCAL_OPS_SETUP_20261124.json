@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "service": "ttl-c277-local-archive-1",
+  "endpoint": "http://127.0.0.1:18333",
+  "persistent_storage": true,
+  "redis_database": 15,
+  "export_role_audit": {
+    "status": "PASS",
+    "checks": [
+      {
+        "role_name": "ttl_log_exporter",
+        "relation_name": "log_economy.profile_command_receipt",
+        "role_present": true,
+        "relation_present": true,
+        "relation_owner": "nakama",
+        "superuser": false,
+        "owner_membership": false,
+        "schema_owner_membership": false,
+        "can_delete": false,
+        "can_truncate": false,
+        "can_update": false,
+        "privileged_membership": false
+      },
+      {
+        "role_name": "ttl_log_exporter",
+        "relation_name": "log_economy.resource_operation",
+        "role_present": true,
+        "relation_present": true,
+        "relation_owner": "nakama",
+        "superuser": false,
+        "owner_membership": false,
+        "schema_owner_membership": false,
+        "can_delete": false,
+        "can_truncate": false,
+        "can_update": false,
+        "privileged_membership": false
+      }
+    ]
+  },
+  "cleanup_grace_seconds": 604800,
+  "source_sql_cleanup": false,
+  "reference": "https://github.com/seaweedfs/seaweedfs#quick-start"
+}

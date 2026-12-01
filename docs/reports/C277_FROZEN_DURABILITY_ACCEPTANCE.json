@@ -1,0 +1,67 @@
+{
+  "status": "SUPERSEDED",
+  "contract_version": "1.73.0",
+  "recorded_at": "2026-11-18T02:36:03.351019+00:00",
+  "scope": "frozen equipment durability kernel and actual settlement planner integration in Node; native JSONB helper validation; no public session cutover",
+  "targeted_commands": {
+    "test_first_clear_exp.cjs": {
+      "exit_code": 0,
+      "output": "PASS first-clear EXP: normal first/repeat/difficulty/loss/replay/conflict, active EXP boost; training victory/defeat/repeat grant zero User/Hero EXP\nPASS C186 campaign EXP: legacy overflow capped; normal hero level progression preserved\nPASS C225 persistent hero reaches 70 under account cap; max EXP is zero\nPASS C277 settlement preparation: real planner has no writes/events/leaderboard, ordered observations, failed CAS emits nothing, terminal replay no effects\nPASS C277 frozen settlement reward plan: snapshot grade/EXP/cap/loot/tickets, zero multiplier, no current reward policy reads or side effects, route/config rejection\nPASS C277 frozen settlement wear: actual planner uses snapshot cost/current cast wear, win/loss/zero, no current config or durable effects, changed instance rejected"
+    },
+    "test_stage_reward_ads.cjs": {
+      "exit_code": 0,
+      "output": "PASS C134: real settlement/prepare/grant, EXP+Gold+identical loot x2, forged data ignored, replay/CAS/crash recovery, five/day/reset, loss/training/cancel blocked and dynamic System amounts/limits"
+    }
+  },
+  "counts": {
+    "equipment_groups": 17,
+    "native_groups": 97,
+    "sql_groups": 155,
+    "static_pass_lines": 103
+  },
+  "source_sha256": {
+    "nakama/data/modules/progression_rpc.ts": "be4a881dde41245691b74ea687c927c155c25a3cd27a52a3fc0ea09abf13994d",
+    "nakama/data/modules/resource_rpc.ts": "41e867d0fdbf1ee2afbc6d554185dbe57264de43a8739deacf1841563feb7cf2",
+    "nakama/data/modules/build/progression_rpc.js": "350bc8b91571a2824296248fdc71ffa64b8c65e0a747ef6169edec9e6bf07c40",
+    "nakama/data/modules/build/resource_rpc.js": "4d21bc20465420ed265fb2c970305e0db1ea045a183b380ff2df645f1239d7bb",
+    "tests/test_logging_campaign_equipment_inputs.cjs": "3ad3db9c2c48eb1f020680af84a06352f1b6a016f626a7445e9663cde00cdf84",
+    "tests/fixtures/c277_campaign_equipment.cjs": "55e1c67d6fcc34da363b00e28f0da77dccd4dfdfb43bf24b588bcfbea1d3c70e",
+    "tests/test_first_clear_exp.cjs": "f0cd76015ebfc6975ad7ea4a317b9b7c26e9a0a0bb8ea7aa4facab793354f4a5",
+    "tests/test_stage_reward_ads.cjs": "2dae2535fb6dafc02ac843706a872938d42ec0c4b480615a89f0201fdfcb23f6",
+    "tests/test_logging_nakama_bridge.py": "c966b2a30866cf8a4b9b17bc5fcc91c3f762412eb6bce853d186b602b22aa24d",
+    "docs/contracts/C277_LOG_SANITY_QUERY.md": "c3bdab18b04c338719a259b1d8e80e4343a4000e5c55b57bec1ecc12b7cb49a8",
+    "docs/contracts/REGISTRY.json": "e0da51f80fa723029c6309d7770968c141df3d17f51134247c85653a2c51fbb1",
+    "docs/INDEX.md": "ef2435ae74573555c2aa916c2d92937696412126c7b21c0c906cd5a1b840bea3"
+  },
+  "report_sha256": {
+    "C277_FROZEN_WEAR_SQL_TESTS.json": "35f3ae1cc58473723ef7eced9cfee2e4f969c6bc65fcacda4c2b8d6ffc8e45ea",
+    "C277_CAMPAIGN_EQUIPMENT_INPUT_TESTS.json": "05f93d0fc6266a48c4d6472fcb106427681f8b2e9c65ba97a43fe00d6d271ed9",
+    "C277_CAMPAIGN_START_PREPARE_TESTS.json": "598e8311694b4cd71d96b479318f67146d1d52501e0a8d11dd9e32cc332f5093",
+    "C277_NAKAMA_BRIDGE_TESTS.json": "02dab92dae9ce814b5b783083a8ef526ce4659af4c9ba3959308dc3b31cd9ba4"
+  },
+  "commands": {
+    "build": {
+      "exit_code": 0,
+      "log_sha256": "9c5b88cc5be009be3c057f297dca3b321aabc256a7374ac651748540ff4987e2"
+    },
+    "server_static": {
+      "exit_code": 0,
+      "log_sha256": "d86b28e41c8366d8971bfb41334f7a2a3a7358817c4056375899662baf40c8b4"
+    },
+    "sql": {
+      "exit_code": 0
+    },
+    "native": {
+      "exit_code": 0,
+      "godot_http": "NOT_RUN"
+    }
+  },
+  "limitations": [
+    "Native executes frozen durability helper and existing prepared start/kernel paths; complete settlement business planner is still Node-only with isolated cultivation/unlock catalogs",
+    "persistent growth, boost and cultivation/unlock bindings remain open",
+    "public start/settlement SQL routing and atomic source progress remain open",
+    "no Godot SDK HTTP rerun, deployment, load/mobile, retention or observation acceptance"
+  ],
+  "superseded_by": "C277_FROZEN_GROWTH_ACCEPTANCE.json",
+  "superseded_reason": "Growth binding and shared runtime/component/native reports changed; retain v1.73 historical proof."
+}

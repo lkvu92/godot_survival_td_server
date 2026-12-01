@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "scope": "actual event claim planner/dispatcher and guarded receipt; SQL/config/storage unit fixtures",
+  "checks": [
+    "version_exact_campaign_reward_planner_dispatches_atomic_profile_inventory_marker_without_storage_write",
+    "receipt_precedes_campaign_vip_rng_and_versioned_intent_conflicts_with_guarded_replay",
+    "new_id_for_claimed_quest_cannot_plan_another_grant",
+    "winner_between_begin_and_business_failure_replays_original_result",
+    "late_commit_error_redacted_without_storage_fallback_or_local_grant",
+    "raw_marker_progress_claims_and_receipts_preserved_without_legacy_200_entry_normalization",
+    "server_selects_vip_for_normal_request_and_denies_ineligible_vip_without_grant",
+    "strict_request_identity_types_track_and_json_reject_before_mutation",
+    "literal_reserved_quest_key_does_not_mutate_object_prototype_or_disappear_from_marker",
+    "unflagged_legacy_batch_preserves_reward_and_accepts_explicit_version"
+  ],
+  "artifact_sha256": {
+    "nakama/data/modules/build/resource_rpc.js": "b12d67c91a41ed341de65cfcefdceaee5265b98a28ad5d2635ad4b077204da32",
+    "nakama/data/modules/build/event_service_rpc.js": "e2a43bad217257be800af8dee85ff14ea87d11d95b9857eb69b2a4d8aa96dd87",
+    "nakama/data/modules/build/feature_unlocks.js": "f38a1c28d9def72f1189252f512e4b96a9671e002dfed3c017c9755364840872",
+    "nakama/data/modules/build/config_rpc.js": "7f57203f8b2e039b14c85075f82716356ee5e07e07784c0e03b38081aeea4f52",
+    "tests/test_logging_event.cjs": "d018095a3ae76e9a459e6a39e7054d67976e7043dc9a9fc8aed623fe74f3e71c"
+  }
+}

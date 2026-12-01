@@ -1,0 +1,35 @@
+{
+    "status":  "PASS",
+    "exit_code":  0,
+    "scope":  "Client static suite with cross-repository server checks",
+    "command":  "tests/run_static_tests.ps1 -IncludeServerChecks",
+    "cwd":  "client",
+    "recorded_at":  "2026-11-20T18:00:32.3062172Z",
+    "test_source_sha256":  {
+                               "client/tests/run_static_tests.ps1":  "73fa19a11315a70855eb45fa0e9035ad35d1936444716af80410c660d5efda41",
+                               "client/tests/run_integration_tests.ps1":  "9c878fe3ffbf949ea716a6a1c0abc58143968167629e1fec7c4bbe20f080ba9a",
+                               "client/tests/test_c016_static.ps1":  "eabddfd8a069e0f67dba9c55a1b13da61c834d3f381ba25190d26f4fcf2da6d7",
+                               "client/tests/test_c116_static.ps1":  "a690d1613faf9aeb086ddb75a7cb19f7b03de64436fabb4590eb1d7d10dd3c30",
+                               "client/tests/test_c118_static.ps1":  "668be08eb9eaaa12fcfbbcbb7067491a06292ff27af3559a4fecf8c7e12c0669"
+                           },
+    "output_tail":  [
+                        "OK C015 deep verification: Skill Definitions, Ownership Controls, Centralized Configs, Stats Calculation \u0026 Tabs UI PASS",
+                        "PASS C144 runtime: strict HP boundaries, best S/current A quantity, exact mode, resource reservations, both start races, pre/post-commit crashes, missed socket recovery, inclusive cancel cutoff, final/cancel unlock and bounded catch-up",
+                        "PASS completion loot: shared fragment preview probabilities, tier/element weights, difficulty/final-boss exclusions, exact ticket boundaries",
+                        "PASS instant finish: quote, due-round exclusion, all rewards, insufficient funds, consent limit, atomic pre/post crash, replay and worker CAS race",
+                        "PASS catalog loading regression: 150 stage levels, single rules decode, no repeated SQL, unchanged reward quantities",
+                        "C113 STATIC TESTS PASSED",
+                        "== C016 User Compliance Profile Static Verification ==",
+                        "OK C016 deep verification: schema, storage collection, RPC wiring, UserContext fallback, DatePicker, and ProfileUpdateDialog PASS",
+                        "== C007 Inventory Screen \u0026 Bag System v2.4.0 ==",
+                        "OK C007 Inventory Screen \u0026 Bag System v2.4.0 PASS",
+                        "PASS: generic talisman cast-family contract",
+                        "C017 STATIC TESTS PASSED",
+                        "C115 STATIC TESTS PASSED: all VIP thresholds and pack EXP mappings",
+                        "C116 STATIC TESTS PASSED: owned avatar picker, util/skin/atlas, account leaderboard lookup and RPC protection",
+                        "C117 STATIC TESTS PASSED: Google proof, atomic archive, leases, real link status, two-stage UI, secure reauthentication",
+                        "C118 STATIC TESTS PASSED: shared config, strongest hero, stored loadout, authoritative replace-score board",
+                        "C018 Back static checks PASSED",
+                        "STATIC TESTS PASSED"
+                    ]
+}

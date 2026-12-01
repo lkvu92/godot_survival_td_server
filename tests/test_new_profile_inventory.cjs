@@ -4,12 +4,14 @@ const path = require('path');
 const vm = require('vm');
 
 const context = vm.createContext({});
-for (const name of ['combat_power', 'progression_rpc', 'resource_rpc', 'player_rpc', 'sweep_rpc']) {
+for (const name of ['combat_power', 'config_rpc', 'progression_rpc', 'resource_rpc', 'player_rpc', 'sweep_rpc']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../nakama/data/modules/build', `${name}.js`), 'utf8'), context);
 }
 const loadPlayerProfile = vm.runInContext('loadPlayerProfile', context);
 const clone = value => JSON.parse(JSON.stringify(value));
 context.getRemoteConfigValue = (_nk, _section, _key, fallback) => fallback;
+const staminaRelease = require('./fixtures/stamina_policy.cjs');
+context.getActiveRemoteConfig = () => ({config:staminaRelease().snapshot});
 context.ensurePlayerName = () => false;
 context.buildMonetizationResponse = () => ({});
 context.monetizationMode = () => 'develop';

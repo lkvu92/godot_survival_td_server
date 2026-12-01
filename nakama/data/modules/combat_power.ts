@@ -23,7 +23,7 @@ function cpValidSpeedUnits(progression: any): boolean {
     return c.version === 1 && c.hero_unit === "spd_points" && c.enemy_source_unit === "attacks_per_second" && c.reference_spd === 100 && c.skill_flight_enabled === false;
 }
 function cpHeroAttributes(hero: any, level: number, progression: any): any {
-    const result = JSON.parse(JSON.stringify(cpObject(hero.attributes)));
+    const result = Object.assign({}, cpObject(hero.attributes));
     const growth = cpObject(hero.level_up_stats);
     const cap = cpNumber(cpObject(progression.persistent_leveling).max_hero_level, 1);
     const multiplicative = ["hp", "atk", "def", "move_speed", "attack_speed", "attack_range"];
@@ -80,14 +80,19 @@ function cpApplyEquipment(attributes: any, equipped: any[], cfg: any, elementCfg
         result.dodge_rate = cpClamp(cpNumber(result.dodge_rate)+Math.max(0,cpNumber(s.dodge_rate))*factor,0,cpNumber(cfg.dodge_cap));
         result.element_resist_pct = cpClamp(cpNumber(result.element_resist_pct)+Math.max(0,cpNumber(s.element_resist_pct))*factor,0,cpNumber(elementCfg.talisman_resistance_cap_pct));
         result.attack_range = cpNumber(result.attack_range)*(1+Math.max(0,cpNumber(s.skill_range_bonus_pct))*factor*0.01);
+        result.luck = cpClamp(cpNumber(result.luck) + Math.max(0, cpNumber(s.luck)) * factor, 0, 70);
     }
     return result;
+}
+function cpTalismanSkillTier(level: number): number {
+    return Math.max(1, Math.min(5, 1 + Math.floor((Math.max(1, Math.floor(level || 1)) - 1) / 5)));
 }
 function cpSkillData(id: string, level: number, skills: any[]): any {
     const skill = skills.find(s => s.id === id);
     if (!skill) return {};
     const levels = cpArray(skill.levels); if (!levels.length) return {};
-    const entry = levels[cpClamp(Math.floor(level)-1,0,levels.length-1)];
+    const effectiveLevel = id.startsWith("skill_talisman_") ? cpTalismanSkillTier(level) : Math.floor(level);
+    const entry = levels[cpClamp(effectiveLevel-1,0,levels.length-1)];
     return Object.assign({},cpObject(entry.stats),cpObject(skill.cast_config),cpObject(entry.cast_config),{passive:skill.skill_class==="passive"});
 }
 function cpSkillCasts(stats: any, cooldownMul: number, cfg: any, item: any = null): number {
@@ -180,7 +185,8 @@ function calculateCombatPower(profile: any, states: any[], inventory: any[], her
         const root = cpEvaluate(hero,level,affinities,roots,[],skills,progression);
         const full = cpEvaluate(hero,level,affinities,roots,equipped,skills,progression);
         const equippedScore=full.score;
-        const auraLevel=Number(profile.level||1)>=35?cpNumber(cpObject(profile.than_luan).level):0;
+        const tlUnlock=cpNumber(cpObject(progression.than_luan).unlock_level,30);
+        const auraLevel=Number(profile.level||1)>=tlUnlock?cpNumber(cpObject(profile.than_luan).level):0;
         const auraRow=cpArray(cpObject(progression.than_luan).levels).find(r=>r.level===auraLevel);
         const reduction=cpClamp(cpNumber(cpObject(auraRow&&auraRow.stats).persistent_damage_reduction),0,.95);
         full.survival/=1-reduction;
@@ -193,6 +199,8 @@ function calculateCombatPower(profile: any, states: any[], inventory: any[], her
     return result;
 }
 function readCombatPowerCatalog(nk: nkruntime.Nakama): any {
+    const cached = (nk as any).__c277Catalog?.combatPowerCatalog;
+    if (cached) return cached;
     const config = nk.sqlQuery("SELECT value FROM game_config WHERE key='progression'",[]);
     return {progression:srOverlayProgression(nk,config.length?cpObject(config[0].value):{}),
         heroes:nk.sqlQuery("SELECT id, element, auto_basic_attack, price, attributes, level_up_stats, starting_skills FROM game_heroes ORDER BY id",[]),

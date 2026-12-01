@@ -1,10 +1,11 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.join(__dirname,'..');
 const heroes=JSON.parse(fs.readFileSync(path.join(root,'data/heroes.json'),'utf8'));
+const progression=JSON.parse(fs.readFileSync(path.join(root,'data/progression.json'),'utf8'));
 const ctx=vm.createContext({parseJsonb:x=>x,parseJsonObject:x=>typeof x==='string'?JSON.parse(x):x});
 for(const file of ['progression_rpc','player_rpc'])vm.runInContext(fs.readFileSync(path.join(root,'nakama/data/modules/build',file+'.js'),'utf8'),ctx);
 const calc=vm.runInContext('progressionHeroAttributes',ctx),canonical=vm.runInContext('canonicalHeroStates',ctx);
-const nk={sqlQuery(sql,args){return JSON.parse(JSON.stringify(sql.includes('WHERE id')?heroes.filter(h=>h.id===args[0]):heroes));}};
+const nk={sqlQuery(sql,args){return JSON.parse(JSON.stringify(sql.includes("FROM game_config")?[{value:progression}]:sql.includes('WHERE id')?heroes.filter(h=>h.id===args[0]):heroes));}};
 const near=(a,b)=>assert(Math.abs(a-b)<Math.max(1,Math.abs(b))*1e-9,`${a} != ${b}`);
 const expected=[
  [1.06,1.075,1.045,1.002,1.01,.004,.015,.001],

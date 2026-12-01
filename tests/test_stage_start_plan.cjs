@@ -1,6 +1,13 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'../..'),fixture=JSON.parse(fs.readFileSync(path.join(root,'tmp/c269/plan.json'))),catalog=JSON.parse(fs.readFileSync(path.join(root,'tmp/c269/catalog.json')));
-const c=vm.createContext({JSON,Math,Number,String,Array,Set,Date});for(const module of ['server_admin','config_rpc','enemy_catalog_rpc','resource_rpc'])vm.runInContext(fs.readFileSync(path.join(root,'server/nakama/data/modules/build',module+'.js'),'utf8'),c);
+const root=path.resolve(__dirname,'..');
+const c=vm.createContext({JSON,Math,Number,String,Array,Set,Date});for(const module of ['server_admin','config_rpc','enemy_catalog_rpc','resource_rpc','progression_rpc'])vm.runInContext(fs.readFileSync(path.join(root,'nakama/data/modules/build',module+'.js'),'utf8'),c);
+const leveling=JSON.parse(fs.readFileSync(path.join(root,'data/progression.json'),'utf8').replace(/^\uFEFF/,'')).persistent_leveling;
+const catalog=JSON.parse(fs.readFileSync(path.join(root,'data/progression.json'),'utf8').replace(/^\uFEFF/,'' )).enemy_framework;
+const rules=JSON.parse(JSON.stringify(c.campaignDefaults()));
+rules.element_rates={metal:100,wood:0,water:0,fire:0,earth:0};rules.campaign_arc_order=1;
+const authored={id:'stage_fixture',arc_id:'arc_fixture',display_name:'Fixture',stage_rules:rules,waves:[{id:'wave_1',display_name:'Wave',entries:[
+ {id:'entry_1',species_id:'stone_ape',count:3,level:1,exp:2,interval:1,start_delay:0,boss:false,skills:[{skill_id:'metal_strike',level:1}]}]}]};
+const fixture=c.campaignResolve(authored,catalog,'normal',269,'catalog-v1');
 let objects,writes=0,broken=false;
 c.parseJsonObject=v=>typeof v==='string'?JSON.parse(v):v||{};c.sweepCombatError=()=>null;c.sweepConfig=()=>({});c.progressionReconcileCampaignUnlocks=()=>{};c.progressionReconcileArcModes=()=>{};c.progressionArcModeAllowed=()=>true;c.eventRecord=()=>{};
 c.enemyCatalogVersion=()=>fixture.content_version;c.talismanCreateStageRun=()=>({run:{run_id:'new-run',stage_id:fixture.stage_id,difficulty_id:'normal',status:'active',expires_at_ms:Date.now()+60000,enemy_catalog_version:fixture.content_version},version:'*'});
@@ -8,9 +15,9 @@ c.campaignRunPlan=()=>{if(broken)throw Error('Bad plan');return c.campaignResolv
 // The resolver input is an authored document, not its resolved run projection.
 const document=structuredClone(fixture.stage);for(const wave of document.waves)for(const entry of wave.entries)delete entry.resolved_elements;
 c.campaignRunPlan=()=>{if(broken)throw Error('Bad plan');return c.campaignResolve(document,catalog,'normal',269,fixture.content_version);};
-const nk={storageRead:requests=>requests.flatMap(r=>objects[r.collection]?[{collection:r.collection,key:r.key,userId:r.userId,value:structuredClone(objects[r.collection]),version:'1'}]:[]),storageWrite:batch=>{writes++;for(const row of batch)objects[row.collection]=structuredClone(row.value);return [];},sqlQuery:sql=>sql.includes('SELECT stage_rules')?[{stage_rules:document.stage_rules}]:sql.includes('stamina_cost')?[{stamina_cost:5}]:[]};
+const nk={storageRead:requests=>requests.flatMap(r=>objects[r.collection]?[{collection:r.collection,key:r.key,userId:r.userId,value:structuredClone(objects[r.collection]),version:'1'}]:[]),storageWrite:batch=>{writes++;for(const row of batch)objects[row.collection]=structuredClone(row.value);return [];},sqlQuery:sql=>sql.includes('FROM game_config')?[{value:{persistent_leveling:leveling}}]:sql.includes('SELECT stage_rules')?[{stage_rules:document.stage_rules,required_user_level:1}]:sql.includes('stamina_cost')?[{stamina_cost:5}]:[]};
 const start=vm.runInContext('startStage',c),request={combat_items_protocol:1,stage_id:fixture.stage_id,level_id:'normal',stage_plan_version:1,enemy_catalog_version:fixture.content_version,request_id:'retry-key'};
-const reset=()=>{writes=0;broken=false;objects={player_profiles:{stamina:30,unlocked_stages:[{stage_id:fixture.stage_id,unlocked_levels:['normal']}]}};};
+const reset=()=>{writes=0;broken=false;objects={player_profiles:{level:1,stamina:30,unlocked_stages:[{stage_id:fixture.stage_id,unlocked_levels:['normal']}]}};};
 const call=r=>JSON.parse(start({userId:'owner'},{},nk,JSON.stringify(r)));
 reset();assert.equal(call({...request,combat_items_protocol:0}).code,'CLIENT_UPDATE_REQUIRED');assert.equal(writes,0);assert.equal(call({...request,stage_plan_version:0}).code,'CLIENT_UPDATE_REQUIRED');assert.equal(writes,0);
 assert.equal(call({...request,enemy_catalog_version:'stale'}).reason,'CONFIG_UPDATED');assert.equal(writes,0);
@@ -18,4 +25,43 @@ broken=true;assert.equal(call(request).code,'STAGE_CONFIG_INVALID');assert.equal
 broken=false;const accepted=call(request);assert.equal(accepted.success,true);assert.equal(accepted.encounter_plan.total_count,fixture.total_count);assert.equal(objects.player_profiles.stamina,25);assert.equal(objects.player_stage_runs.max_stage_base_exp,fixture.total_exp);assert.equal(writes,1);
 assert.equal(call(request).run_id,accepted.run_id);assert.equal(writes,1);assert.equal(objects.player_profiles.stamina,25);
 assert.equal(call({...request,request_id:'different'}).code,'COMBAT_ACTIVE');assert.equal(writes,1);
-console.log('PASS start_stage: capability gate, invalid plan before debit, frozen plan/EXP, atomic debit+run, retry without debit, active-run guard');
+// The actual handler and future SQL adapter share one admission/run planner.
+const prepare=vm.runInContext('prepareStageStart',c);
+let observations=[];
+c.eventRecord=(_nk,_owner,type,amount,context,ref)=>{
+ assert.equal(writes,1,'progress must follow commit');
+ observations.push({type,amount,context,ref});
+};
+reset();const before=structuredClone(objects);
+const planned=prepare({userId:'owner'},nk,JSON.stringify(request));
+assert.equal(JSON.parse(planned.response).success,true);
+assert.equal(writes,0);assert.equal(observations.length,0);assert.deepEqual(objects,before);
+assert.equal(planned.writes.length,2);
+assert.equal(planned.writes[0].value.stamina,25);
+assert.equal(planned.writes[1].value.start_request_id,request.request_id);
+assert.equal(planned.writes[0].value.activity.activity_id,planned.writes[1].value.run_id);
+assert.equal(planned.observations.length,1);assert.equal(planned.observations[0].amount,5);
+assert.equal(planned.observations[0].ref_id,planned.writes[1].value.run_id);
+const invalid=prepare({userId:'owner'},nk,JSON.stringify({...request,combat_items_protocol:0}));
+assert.equal(invalid.writes.length,0);assert.equal(invalid.observations.length,0);
+assert.equal(JSON.parse(invalid.response).code,'CLIENT_UPDATE_REQUIRED');
+broken=true;
+const bad=prepare({userId:'owner'},nk,JSON.stringify(request));
+assert.equal(JSON.parse(bad.response).code,'STAGE_CONFIG_INVALID');
+assert.equal(bad.writes.length,0);assert.equal(bad.observations.length,0);
+assert.equal(writes,0);assert.deepEqual(objects,before);
+broken=false;
+const commit=nk.storageWrite;nk.storageWrite=()=>{throw Error('fixture CAS failure');};
+assert.throws(()=>call(request),/fixture CAS failure/);
+assert.equal(observations.length,0);assert.deepEqual(objects,before);
+nk.storageWrite=commit;
+const committed=call(request);assert.equal(committed.success,true);assert.equal(observations.length,1);
+const replay=prepare({userId:'owner'},nk,JSON.stringify(request));
+assert.equal(JSON.parse(replay.response).run_id,committed.run_id);
+assert.equal(replay.writes.length,0);assert.equal(replay.observations.length,0);
+call(request);assert.equal(writes,1);assert.equal(observations.length,1);
+reset();observations=[];
+const forbidden=prepare({userId:'owner'},nk,JSON.stringify({...request,stage_id:'stage_0_admin_test'}));
+assert.equal(JSON.parse(forbidden.response).code,'FORBIDDEN');
+assert.equal(forbidden.writes.length,0);assert.equal(forbidden.observations.length,0);assert.equal(writes,0);
+console.log('PASS start_stage: capability gate, invalid plan before debit, frozen plan/EXP, atomic debit+run, retry without debit, active-run guard, shared read-only preparation, error/replay no-write, failed commit emits no progress');

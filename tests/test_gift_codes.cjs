@@ -11,6 +11,7 @@ const owner='00000000-0000-0000-0000-000000000000',key=r=>r.userId+'/'+r.collect
 const logger={error(){},warn(){}};
 const base={
  sqlQuery(sql,args){
+  const atomic=adminStorage(sql,args);if(atomic!==undefined)return atomic;
   if(sql.includes('sha256'))return[{hash:crypto.createHash('sha256').update(args[0]).digest('hex')}];
   if(sql.includes('FROM game_items')){const item=catalog.find(r=>r.id===args[0]);return item?[copy(item)]:[];}
   if(sql.includes('FROM game_servers'))return args[0]==='s001'?[{server_id:'s001'}]:[];
@@ -28,6 +29,7 @@ const base={
   return writes.map(write=>{const row={...copy(write),version:'v'+(++serial)};store.set(key(write),row);return copy(row);});
  },notificationSend(){throw Error('Socket disconnected');}
 };
+const adminStorage=require('./fixtures/admin_storage_mock.cjs')(base);
 c.getRemoteConfigValue=()=>({warning_hours:24,retention_days:7});
 c.serverRequest=payload=>JSON.parse(payload);
 c.requireServerAdmin=ctx=>ctx.userId==='admin'?null:JSON.stringify({success:false,code:'FORBIDDEN'});

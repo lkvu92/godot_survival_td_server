@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "scope": "scripted SDK recovery routing plus real Main/Player/CardManager/WaveManager restoration",
+  "actual_godot_gui_acceptance": false,
+  "isolated_user_data": true,
+  "temporary_data_removed": true,
+  "wave_boundary_only": true,
+  "checks": [
+    {
+      "scene": "TestMatchSessionClient",
+      "status": "PASS",
+      "exit_code": 0
+    },
+    {
+      "scene": "TestC277RecoveryFlow",
+      "status": "PASS",
+      "exit_code": 0
+    }
+  ],
+  "fixture_sha256": "dbe4ec78d98cc87d1c2c1fc441c5ff342978c3f89594e8c2043c3b2c7ca16c1f",
+  "superseded_by_user_policy": "No gameplay resume; exiting ends participation",
+  "current_gameplay_acceptance": false
+}

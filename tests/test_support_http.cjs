@@ -15,13 +15,17 @@ async function main(){let created=false,started=false;
  const base=path.join(__dirname,'../nakama/data/modules/build');
  const adminSource=fs.readFileSync(path.join(base,'server_admin.js'),'utf8');
  const contextSource=fs.readFileSync(path.join(base,'server_context.js'),'utf8');
+ const accountSource=fs.readFileSync(path.join(base,'account_link.js'),'utf8');
+ const mainSource=fs.readFileSync(path.join(base,'main.js'),'utf8');
  const runtime=fs.readFileSync(path.join(base,'profanity_filter.js'),'utf8')+adminSource.slice(adminSource.indexOf('function isConfigAdmin'),adminSource.indexOf('function serverAdminHandler'))+
  contextSource.slice(contextSource.indexOf('function serverFailure'),contextSource.indexOf('function validatedServer'))+
- fs.readFileSync(path.join(base,'support.js'),'utf8')+`
+ fs.readFileSync(path.join(base,'support.js'),'utf8')+
+ accountSource.slice(accountSource.indexOf('const guardedRpcValidationWindow'),accountSource.indexOf('function isLinkedReceiptOwner'))+
+ mainSource.slice(mainSource.indexOf('function diagnosticRpc_support_get'),mainSource.indexOf('function diagnosticRpc_support_read'))+`
  var InitModule=function(ctx,logger,nk,initializer){logger.info("SUPPORT INIT START");try{createSupportTables(nk);logger.info("SUPPORT SCHEMA READY");}catch(e){logger.error("SUPPORT INIT ERROR: "+String(e));throw e;}
  initializer.registerRpc('support_create',rpc_support_create);
  initializer.registerRpc('support_list',rpc_support_list);
- initializer.registerRpc('support_get',rpc_support_get);
+ initializer.registerRpc('support_get',diagnosticRpc_support_get);
  initializer.registerRpc('support_read',rpc_support_read);
  initializer.registerRpc('support_reply',rpc_support_reply);
  initializer.registerRpc('support_close',rpc_support_close);
@@ -45,7 +49,7 @@ console:\n  username: testadmin\n  password: ${crypto.randomUUID()}\n  signing_k
  const mount=dir+':/test:ro';
  docker(['run','--rm','--network',network,'-v',mount,'--entrypoint','/nakama/nakama','heroiclabs/nakama:3.24.2','migrate','up','--config','/test/test.yml']);
  psql(`INSERT INTO users(id,username,custom_id) VALUES('${admin}','support_admin','${customId}');`);
- docker(['run','-d','--name',name,'--network',network,'-p','127.0.0.1::7350','-v',mount,'--entrypoint','/nakama/nakama','heroiclabs/nakama:3.24.2','--config','/test/test.yml']);started=true;
+ docker(['run','-d','--name',name,'--network',network,'-p','127.0.0.1::7350','-p','127.0.0.1::9100','-v',mount,'--entrypoint','/nakama/nakama','heroiclabs/nakama:3.24.2','--config','/test/test.yml','--metrics.prometheus_port','9100','--metrics.reporting_freq_sec','1']);started=true;
  await new Promise(r=>setTimeout(r,1500));let port;try{port=docker(['port',name,'7350/tcp']).split(':').pop();}catch{const logs=spawnSync('docker',['logs',name],{encoding:'utf8'});throw new Error((logs.stdout+logs.stderr+docker(['inspect','-f','{{json .State}}',name])).replaceAll(password,'[redacted]').replaceAll(serverKey,'[redacted]'));}const url='http://127.0.0.1:'+port;
  let healthy=false;for(let i=0;i<40;i++){try{const res=await fetch(url+'/healthcheck');if(res.ok){healthy=true;break;}}catch{}await new Promise(r=>setTimeout(r,250));}
  if(!healthy)throw new Error('Test Nakama failed to start: '+docker(['logs',name]));
@@ -56,6 +60,10 @@ console:\n  username: testadmin\n  password: ${crypto.randomUUID()}\n  signing_k
  const createdTicket=await rpc(playerToken,'support_create',request);assert.equal(createdTicket.success,true,JSON.stringify(createdTicket));let t=createdTicket.data.ticket;
  assert.equal((await rpc(playerToken,'support_create',request)).data.ticket.id,t.id);
  assert.equal((await rpc(otherToken,'support_get',{ticket_id:t.id})).code,404);
+ const diagnostics=docker(['logs',name]).split('\n').filter(line=>line.includes('rpc_failure route=support_get'));
+ assert.equal(diagnostics.length,1);
+ assert.match(diagnostics[0],/code=404 correlation=[a-f0-9-]{36}/);
+ assert.equal(diagnostics[0].includes(t.id),false);
  assert.equal((await rpc(otherToken,'admin_support_list')).code,403);
  const note=await rpc(adminToken,'admin_support_reply',{ticket_id:t.id,request_id:crypto.randomUUID(),expected_version:t.version,body:'PRIVATE',internal:true});assert.equal(note.success,true,JSON.stringify(note));t=note.data.ticket;
  const playerGet=await rpc(playerToken,'support_get',{ticket_id:t.id});assert.equal(playerGet.data.messages.length,1);assert.equal(JSON.stringify(playerGet).includes('PRIVATE'),false);
@@ -71,6 +79,22 @@ console:\n  username: testadmin\n  password: ${crypto.randomUUID()}\n  signing_k
  assert.equal(updated.success,true);t=updated.data.ticket;
  const closed=await rpc(playerToken,'support_close',{ticket_id:t.id,request_id:crypto.randomUUID(),expected_version:t.version});assert.equal(closed.success,true);t=closed.data.ticket;
  const reopened=await rpc(playerToken,'support_reopen',{ticket_id:t.id,request_id:crypto.randomUUID(),expected_version:t.version});assert.equal(reopened.data.ticket.status,'in_progress');
+ const metricsPort=docker(['port',name,'9100/tcp']).split(':').pop();
+ let latencySamples=[];
+ for(let i=0;i<20;i++){
+  const scrape=await fetch('http://127.0.0.1:'+metricsPort+'/metrics');
+  assert.equal(scrape.status,200);
+  latencySamples=(await scrape.text()).split('\n').filter(line=>line.startsWith('nakama_Rpc_latency_ms{')&&line.includes('rpc_id="support_get"'));
+  if(latencySamples.some(line=>line.includes('quantile="0.99"')))break;
+  await new Promise(r=>setTimeout(r,250));
+ }
+ for(const quantile of ['0.95','0.99']){
+  const sample=latencySamples.find(line=>line.includes('quantile="'+quantile+'"'));
+  assert.ok(sample,'missing RPC latency quantile '+quantile);
+  const seconds=Number(sample.split(' ').at(-1));
+  assert.ok(Number.isFinite(seconds)&&seconds>=0&&seconds<10);
+ }
+ console.log('PASS Nakama 3.24.2 Prometheus RPC p95/p99 scrape');
  console.log('PASS real Nakama HTTP: auth, create, retry, ownership, admin auth, private notes, reply, JSON types, unread/read');
  }finally{
  if(started)docker(['rm','-f',name]);

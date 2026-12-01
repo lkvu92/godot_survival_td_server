@@ -1,4 +1,455 @@
-// Persistent progression is server-owned. In-run XP remains entirely client/runtime state.
+// Permanent progression is server-owned. In-run rules/transitions are defined
+// below; durable live in-run routing is still pending.
+
+interface C277StaticCatalog {
+    stamp: string;
+    rawProgression: Record<string, unknown>;
+    overlaidProgression: Record<string, unknown>;
+    combatRules: Record<string, unknown>;
+    thanLuanCfg: Record<string, unknown>;
+    spiritRoots: any[];
+    spiritRootTemplates: any[];
+    persistentLevelingRules: PersistentLeveling;
+    sweepCfg: any;
+    towerSweepCfg: any;
+    combatLeveling: { version: number; max_level: number; exp_required: number[] };
+    release: { config_version: number; min_app_version: string; latest_app_version: string; store_url: string; snapshot: Record<string, unknown>; rules: Record<string, unknown> } | null;
+    latestReleaseRows: Record<string, unknown>[];
+    enemyCatalogStateRows: Record<string, unknown>[];
+    contentVersion: string;
+    enemyFramework: Record<string, unknown>;
+    heroesById: Record<string, Record<string, unknown>>;
+    heroesList: Record<string, unknown>[];
+    skillsById: Record<string, Record<string, unknown>>;
+    skillsList: Record<string, unknown>[];
+    itemsById: Record<string, Record<string, unknown>>;
+    talismanItemsList: Record<string, unknown>[];
+    talismansList: Record<string, unknown>[];
+    thanLuanCfgRows: Record<string, unknown>[];
+    thanLuanLevelRows: Record<string, unknown>[];
+    arcsList: Record<string, unknown>[];
+    arcsById: Record<string, Record<string, unknown>>;
+    stagesList: Record<string, unknown>[];
+    stagesById: Record<string, Record<string, unknown>>;
+    stagesByArcId: Record<string, Record<string, unknown>[]>;
+    stageLevelsByPair: Record<string, Record<string, unknown>>;
+    stageWavesByStageId: Record<string, Record<string, unknown>[]>;
+    arcModeRows: Record<string, unknown>[];
+    roadmap: Record<string, unknown>;
+    roadmapSha: string;
+    hasPackCols: boolean;
+    combatPowerCatalog: Record<string, unknown>;
+    stageWaveCache: Record<string, Record<string, unknown>>;
+    heroStaticCache: Record<string, Record<string, unknown>>;
+    validatedStageDocs: Record<string, boolean>;
+    contentConfigsById: Record<string, unknown>;
+    staminaCfg: Record<string, unknown> | null;
+    vipCfg: Record<string, unknown> | null | undefined;
+    defaultHeroStates: Record<string, unknown>[];
+}
+
+const _C277_CATALOG_MAP = new Map<string, C277StaticCatalog>();
+const _C277_ROADMAP_SCOPE_MAP = new Map<string, Record<string, unknown>>();
+const _C277_PACK_CACHE_MAP = new Map<string, Record<string, unknown>>();
+const _C277_ROADMAP_SHA_CACHE_MAP = new Map<string, Record<string, unknown>>();
+
+function c277IsNativeNakama(nk: nkruntime.Nakama): boolean {
+    if (!nk || typeof nk.sqlQuery !== 'function' || (nk as any).__c277NoCache) return false;
+    return typeof (nk as any).leaderboardRecordWrite === 'function';
+}
+
+const C277_CATALOG_STAMP_SQL = `WITH stamp_calc AS MATERIALIZED (
+  SELECT md5(string_agg(tag, '|')) AS stamp FROM (
+    SELECT 'cv:'||(CASE WHEN to_regclass('public.static_catalog_version') IS NOT NULL
+                        THEN COALESCE((SELECT config_version::TEXT FROM public.static_catalog_version WHERE id=1), '0')
+                        ELSE '0' END) AS tag
+    UNION ALL SELECT 'cfg:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) AS tag FROM game_config
+    UNION ALL SELECT 'rel:'||COALESCE(max(config_version),0)||':'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM remote_config_releases
+    UNION ALL SELECT 'ecs:'||COALESCE(max(revision),0)||':'||COALESCE(max(active_release),0)||':'||COALESCE(sum(xmin::text::bigint),0) FROM enemy_catalog_state
+    UNION ALL SELECT 'her:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_heroes
+    UNION ALL SELECT 'skl:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_skills
+    UNION ALL SELECT 'itm:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_items
+    UNION ALL SELECT 'spr:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_spirit_roots
+    UNION ALL SELECT 'spl:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_spirit_root_levels
+    UNION ALL SELECT 'spt:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_spirit_root_level_templates
+    UNION ALL SELECT 'tlc:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_than_luan_config
+    UNION ALL SELECT 'tll:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_than_luan_levels
+    UNION ALL SELECT 'arc:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_arcs
+    UNION ALL SELECT 'stg:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_stages
+    UNION ALL SELECT 'lvl:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_stage_levels
+    UNION ALL SELECT 'wav:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_stage_waves
+    UNION ALL SELECT 'tal:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_talismans
+    UNION ALL SELECT 'cnt:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_content_configs
+  ) s
+)
+SELECT st.stamp,
+  CASE WHEN st.stamp = $1 THEN NULL ELSE jsonb_build_object(
+    'game_config', COALESCE((SELECT jsonb_agg(c) FROM (SELECT key, value FROM game_config) c), '[]'::jsonb),
+    'remote_config_releases', COALESCE((SELECT jsonb_agg(r) FROM (SELECT config_version, snapshot, min_app_version, latest_app_version, store_url FROM remote_config_releases ORDER BY config_version DESC LIMIT 1) r), '[]'::jsonb),
+    'enemy_catalog_state', COALESCE((SELECT jsonb_agg(e) FROM (SELECT revision, active_release, metadata, COALESCE(metadata->>'runtime_version', active_release::TEXT) AS version FROM enemy_catalog_state WHERE id=1 LIMIT 2) e), '[]'::jsonb),
+    'game_heroes', COALESCE((SELECT jsonb_agg(h) FROM (SELECT id, element, auto_basic_attack, basic_attack_range, price, attributes, level_up_stats, starting_skills, skill_pool FROM game_heroes ORDER BY id) h), '[]'::jsonb),
+    'game_skills', COALESCE((SELECT jsonb_agg(k) FROM (SELECT id, element, skill_class, activation, skill_type, hero_level_unlock, criteria_unlock, cast_config, levels FROM game_skills ORDER BY id) k), '[]'::jsonb),
+    'game_items', COALESCE((SELECT jsonb_agg(i) FROM (SELECT id, category, stackable, max_stack, attributes FROM game_items ORDER BY id) i), '[]'::jsonb),
+    'game_spirit_roots', COALESCE((SELECT jsonb_agg(r) FROM (SELECT r.id, r.display_name, r.description, r.icon_id, r.max_level, r.active, r.sort_order, r.material_prefix, r.amplification_multiplier, r.use_template, COALESCE(jsonb_agg(jsonb_build_object('level',l.level,'gold_cost',l.gold_cost::TEXT,'success_rate_bps',l.success_rate_bps,'materials',l.materials,'attributes',l.attributes) ORDER BY l.level) FILTER(WHERE l.level IS NOT NULL), '[]'::jsonb) AS levels FROM game_spirit_roots r LEFT JOIN game_spirit_root_levels l ON l.root_id=r.id GROUP BY r.id ORDER BY r.sort_order, r.id) r), '[]'::jsonb),
+    'game_spirit_root_level_templates', COALESCE((SELECT jsonb_agg(t) FROM (SELECT level, gold_cost::TEXT AS gold_cost, success_rate_bps, base_amplification_pct, materials FROM game_spirit_root_level_templates ORDER BY level ASC) t), '[]'::jsonb),
+    'game_than_luan_config', COALESCE((SELECT jsonb_agg(tc) FROM (SELECT unlock_level, max_level, charm_item_id, charm_multiplier FROM game_than_luan_config WHERE id='default' LIMIT 2) tc), '[]'::jsonb),
+    'game_than_luan_levels', COALESCE((SELECT jsonb_agg(tl) FROM (SELECT level, aura_id, gold_cost::TEXT AS gold_cost, success_rate, materials, persistent_damage_reduction, dot_damage_reduction, control_duration_reduction FROM game_than_luan_levels ORDER BY level ASC) tl), '[]'::jsonb),
+    'game_arcs', COALESCE((SELECT jsonb_agg(a) FROM (SELECT id, element, level_min, sort_order FROM game_arcs ORDER BY sort_order, id) a), '[]'::jsonb),
+    'game_stages', COALESCE((SELECT jsonb_agg(sg) FROM (SELECT id, arc_id, display_name, stage_rules, exp_weight, is_boss, sort_order FROM game_stages ORDER BY arc_id, sort_order, id) sg), '[]'::jsonb),
+    'game_stage_levels', COALESCE((SELECT jsonb_agg(sl) FROM (SELECT stage_id, level_id, sort_order, exp_multiplier, gold_reward, loot_table, boss_loot_table, stamina_cost FROM game_stage_levels ORDER BY stage_id, sort_order, level_id) sl), '[]'::jsonb),
+    'game_talismans', COALESCE((SELECT jsonb_agg(gt) FROM (SELECT id, element, tier FROM game_talismans ORDER BY tier, id) gt), '[]'::jsonb),
+    'game_content_configs', COALESCE((SELECT jsonb_agg(gc) FROM (SELECT id, active, payload FROM game_content_configs ORDER BY id) gc), '[]'::jsonb),
+    'has_pack_cols', EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='log_economy' AND table_name='match_session' AND column_name='pack_sha256'),
+    'roadmap_sha', encode(sha256(convert_to(jsonb_build_object('version',1,'arcs',(SELECT COALESCE(jsonb_agg(a),'[]'::jsonb) FROM (SELECT id,level_min,sort_order FROM game_arcs ORDER BY sort_order,id LIMIT 129) a),'stages',(SELECT COALESCE(jsonb_agg(s),'[]'::jsonb) FROM (SELECT id,arc_id,sort_order FROM game_stages ORDER BY arc_id,sort_order,id LIMIT 2049) s),'levels',(SELECT COALESCE(jsonb_agg(l),'[]'::jsonb) FROM (SELECT stage_id,level_id,sort_order FROM game_stage_levels ORDER BY stage_id,sort_order,level_id LIMIT 6145) l))::text,'UTF8')),'hex')
+  )::TEXT END AS bundle
+FROM stamp_calc st`;
+
+function c277BuildCatalog(nk: nkruntime.Nakama, stamp: string, rawBundle: Record<string, unknown>): C277StaticCatalog {
+    const cfgList = (rawBundle.game_config as Record<string, unknown>[]) || [];
+    const progRow = cfgList.find(r => r.key === 'progression');
+    const rawProgression = Object.assign({}, parseJsonb(progRow ? progRow.value : {}) || {});
+    const tlCfgRows = (rawBundle.game_than_luan_config as Record<string, unknown>[]) || [];
+    const tlLvlRows = (rawBundle.game_than_luan_levels as Record<string, unknown>[]) || [];
+    const srRows = (rawBundle.game_spirit_roots as Record<string, unknown>[]) || [];
+    const srTplRows = (rawBundle.game_spirit_root_level_templates as Record<string, unknown>[]) || [];
+
+    const sqlReadShim = {
+        sqlQuery: (sql: string, params: unknown[] = []) => {
+            const q = sql.replace(/\s+/g, ' ').trim();
+            if (q === "SELECT to_regclass('game_than_luan_config') AS cfg_tbl, to_regclass('game_than_luan_levels') AS lvl_tbl")
+                return [{ cfg_tbl: tlCfgRows.length ? 'game_than_luan_config' : null, lvl_tbl: tlLvlRows.length ? 'game_than_luan_levels' : null }];
+            if (q === "SELECT unlock_level, max_level, charm_item_id, charm_multiplier FROM game_than_luan_config WHERE id = 'default'")
+                return tlCfgRows;
+            if (q === 'SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials, persistent_damage_reduction, dot_damage_reduction, control_duration_reduction FROM game_than_luan_levels ORDER BY level ASC')
+                return tlLvlRows;
+            if (q === 'SELECT level, gold_cost::TEXT, success_rate_bps, base_amplification_pct, materials FROM game_spirit_root_level_templates ORDER BY level ASC')
+                return srTplRows;
+            if (q.indexOf('FROM game_spirit_roots r LEFT JOIN game_spirit_root_levels l') >= 0)
+                return params[0] ? srRows.filter(r => r.id === params[0]) : srRows;
+            if (q === PERSISTENT_LEVELING_SQL) return [{ value: rawProgression }];
+            return nk.sqlQuery(sql, params);
+        }
+    } as unknown as nkruntime.Nakama;
+
+    const spiritRoots = srCurrentRoots(sqlReadShim);
+    const overlaidProgression = srOverlayProgression(sqlReadShim, Object.assign({}, rawProgression));
+    const thanLuanCfg = thanLuanConfig(sqlReadShim);
+    overlaidProgression.than_luan = thanLuanCfg;
+    const combatRules = economyCampaignCombatRules(overlaidProgression);
+    const persistentLevelingRules = persistentLevelingValue(rawProgression.persistent_leveling);
+    const combatLeveling = combatLevelingValue(rawProgression.combat_leveling);
+
+    const releases = (rawBundle.remote_config_releases as Record<string, unknown>[]) || [];
+    const relRow = releases[0] || null;
+    const relSnap = relRow ? economyHeroObject(relRow.snapshot) : {};
+    const relSys = economyHeroObject(relSnap.system || {});
+    const release = relRow ? {
+        config_version: Number(relRow.config_version),
+        min_app_version: String(relRow.min_app_version || ''),
+        latest_app_version: String(relRow.latest_app_version || ''),
+        store_url: String(relRow.store_url || ''),
+        snapshot: relSnap,
+        rules: {
+            stage_sweep: relSys.stage_sweep,
+            tower_sweep: relSys.tower_sweep,
+            stamina: { stamina_max: relSys.stamina_max, stamina_storage_max: relSys.stamina_storage_max },
+        },
+    } : null;
+    const sweepCfg = release && release.rules.stage_sweep ? sweepValidateConfig(release.rules.stage_sweep) : sweepConfig(sqlReadShim);
+    const towerSweepCfg = release && release.rules.tower_sweep ? towerSweepValidateConfig(release.rules.tower_sweep) : towerSweepConfig(sqlReadShim);
+
+    const ecsRows = (rawBundle.enemy_catalog_state as Record<string, unknown>[]) || [];
+    const contentVersion = ecsRows.length ? String(ecsRows[0].version || '0') : '0';
+
+    const heroesList = (rawBundle.game_heroes as Record<string, unknown>[]) || [];
+    const heroesById: Record<string, Record<string, unknown>> = {};
+    for (const h of heroesList) heroesById[String(h.id)] = h;
+
+    const skillsList = (rawBundle.game_skills as Record<string, unknown>[]) || [];
+    const skillsById: Record<string, Record<string, unknown>> = {};
+    for (const s of skillsList) skillsById[String(s.id)] = s;
+
+    const itemsList = (rawBundle.game_items as Record<string, unknown>[]) || [];
+    const itemsById: Record<string, Record<string, unknown>> = {};
+    const talismanItemsList: Record<string, unknown>[] = [];
+    for (const it of itemsList) {
+        itemsById[String(it.id)] = it;
+        if (it.category === 'talisman') talismanItemsList.push(it);
+    }
+
+    const arcsList = (rawBundle.game_arcs as Record<string, unknown>[]) || [];
+    const arcsById: Record<string, Record<string, unknown>> = {};
+    for (const a of arcsList) arcsById[String(a.id)] = a;
+
+    const stagesList = (rawBundle.game_stages as Record<string, unknown>[]) || [];
+    const stagesById: Record<string, Record<string, unknown>> = {};
+    const stagesByArcId: Record<string, Record<string, unknown>[]> = {};
+    for (const st of stagesList) {
+        stagesById[String(st.id)] = st;
+        const aid = String(st.arc_id);
+        if (!stagesByArcId[aid]) stagesByArcId[aid] = [];
+        stagesByArcId[aid].push(st);
+    }
+    for (const aid of Object.keys(stagesByArcId)) {
+        stagesByArcId[aid].sort((a, b) => Number(a.sort_order) - Number(b.sort_order) || (String(a.id) < String(b.id) ? -1 : 1));
+    }
+
+    const stageLevels = (rawBundle.game_stage_levels as Record<string, unknown>[]) || [];
+    const stageLevelsByPair: Record<string, Record<string, unknown>> = {};
+    for (const sl of stageLevels) stageLevelsByPair[String(sl.stage_id) + ':' + String(sl.level_id)] = sl;
+
+    const stageWaves = (rawBundle.game_stage_waves as Record<string, unknown>[]) || [];
+    const stageWavesByStageId: Record<string, Record<string, unknown>[]> = {};
+    for (const sw of stageWaves) {
+        const sid = String(sw.stage_id);
+        if (!stageWavesByStageId[sid]) stageWavesByStageId[sid] = [];
+        stageWavesByStageId[sid].push(sw);
+    }
+
+    const roadmap = {
+        version: 1,
+        arcs: arcsList.map(a => ({ id: a.id, level_min: a.level_min, sort_order: a.sort_order })),
+        stages: stagesList.map(s => ({ id: s.id, arc_id: s.arc_id, sort_order: s.sort_order })),
+        levels: stageLevels.map(l => ({ stage_id: l.stage_id, level_id: l.level_id, sort_order: l.sort_order })),
+    };
+    const arcModeRows: Record<string, unknown>[] = [];
+    const stagesForJoin = stagesList.slice().sort((a, b) => (String(a.arc_id) < String(b.arc_id) ? -1 : String(a.arc_id) > String(b.arc_id) ? 1 : Number(a.sort_order) - Number(b.sort_order) || (String(a.id) < String(b.id) ? -1 : 1)));
+    for (const st of stagesForJoin) {
+        const ownedLevels = stageLevels.filter(l => l.stage_id === st.id).sort((a, b) => Number(a.sort_order) - Number(b.sort_order));
+        for (const l of ownedLevels) arcModeRows.push({ stage_id: st.id, arc_id: st.arc_id, level_id: l.level_id });
+    }
+
+    const combatPowerCatalog = {
+        progression: overlaidProgression,
+        heroes: heroesList.map(h => ({ id: h.id, element: h.element, auto_basic_attack: h.auto_basic_attack, price: h.price, attributes: h.attributes, level_up_stats: h.level_up_stats, starting_skills: h.starting_skills })),
+        skills: skillsList.map(s => ({ id: s.id, levels: s.levels, cast_config: s.cast_config, skill_class: s.skill_class })),
+        items: talismanItemsList,
+    };
+
+    const contentConfigRows = (rawBundle.game_content_configs as Record<string, unknown>[]) || [];
+    const contentConfigsById: Record<string, unknown> = {};
+    for (const row of contentConfigRows) {
+        if (row.active === true || row.active === 't') {
+            contentConfigsById[String(row.id)] = parseJsonb(row.payload) || {};
+        }
+    }
+    let staminaCfg: Record<string, unknown> | null = null;
+    try {
+        if (typeof staminaConfigValue === 'function' && relRow) {
+            staminaCfg = staminaConfigValue(relSys);
+        }
+    } catch (_err) { staminaCfg = null; }
+
+    let vipCfg: Record<string, unknown> | null | undefined = undefined;
+    try {
+        const fakeNk = {
+            sqlQuery: () => contentConfigsById['vip'] !== undefined ? [{ payload: contentConfigsById['vip'] }] : [],
+        } as unknown as nkruntime.Nakama;
+        if (typeof vipConfig === 'function') vipCfg = vipConfig(fakeNk);
+    } catch (_err) { vipCfg = undefined; }
+
+    const lv1NextExp = persistentLevelingRules.hero_exp_required[0];
+    const defaultHeroStates: Record<string, unknown>[] = heroesList.map(h => {
+        const price = economyHeroObject(h.price);
+        const freeHero = Number(price.gold || 0) <= 0 && Number(price.gems || 0) <= 0;
+        const attrs = Object.assign({}, economyHeroObject(h.attributes));
+        attrs.luck = Math.min(70, Math.max(0, Number(attrs.luck || 0)));
+        return {
+            hero_id: String(h.id),
+            level: 1,
+            exp: 0,
+            next_level_exp: lv1NextExp,
+            owned: freeHero,
+            current_attribute: attrs,
+        };
+    });
+
+    return {
+        stamp,
+        rawProgression,
+        overlaidProgression,
+        combatRules,
+        thanLuanCfg,
+        spiritRoots,
+        spiritRootTemplates: srTplRows,
+        persistentLevelingRules,
+        sweepCfg,
+        towerSweepCfg,
+        combatLeveling,
+        release,
+        latestReleaseRows: relRow ? [{ config_version: relRow.config_version, snapshot: relRow.snapshot }] : [],
+        enemyCatalogStateRows: ecsRows.map(e => ({ version: e.version })),
+        contentVersion,
+        enemyFramework: economyHeroObject(rawProgression.enemy_framework || {}),
+        heroesById,
+        heroesList,
+        skillsById,
+        skillsList,
+        itemsById,
+        talismanItemsList,
+        talismansList: (rawBundle.game_talismans as Record<string, unknown>[]) || [],
+        thanLuanCfgRows: tlCfgRows,
+        thanLuanLevelRows: tlLvlRows,
+        arcsList,
+        arcsById,
+        stagesList,
+        stagesById,
+        stagesByArcId,
+        stageLevelsByPair,
+        stageWavesByStageId,
+        arcModeRows,
+        roadmap,
+        roadmapSha: String(rawBundle.roadmap_sha || ''),
+        hasPackCols: rawBundle.has_pack_cols === true,
+        combatPowerCatalog,
+        stageWaveCache: {},
+        heroStaticCache: {},
+        validatedStageDocs: {},
+        contentConfigsById,
+        staminaCfg,
+        vipCfg,
+        defaultHeroStates,
+    };
+}
+
+function c277EnsureCatalog(nk: nkruntime.Nakama): C277StaticCatalog | null {
+    if (!c277IsNativeNakama(nk)) return null;
+    const prev = _C277_CATALOG_MAP.get('current') || null;
+    const rows = nk.sqlQuery(C277_CATALOG_STAMP_SQL, [prev ? prev.stamp : '']);
+    if (!rows || !rows.length) return null;
+    const stamp = String(rows[0].stamp || '');
+    if (prev && prev.stamp === stamp) return prev;
+    const rawBundle = parseJsonb(rows[0].bundle);
+    if (!rawBundle || typeof rawBundle !== 'object') return null;
+    const built = c277BuildCatalog(nk, stamp, rawBundle as Record<string, unknown>);
+    _C277_CATALOG_MAP.set('current', built);
+    return built;
+}
+
+function c277StageWaves(cat: C277StaticCatalog, nk: nkruntime.Nakama, stageId: string): Record<string, unknown>[] {
+    let waves = cat.stageWavesByStageId[stageId];
+    if (!waves) {
+        const rows = nk.sqlQuery('SELECT stage_id, wave_id, display_name, entries::TEXT AS entries, wave_index FROM game_stage_waves WHERE stage_id=$1 ORDER BY wave_index', [stageId]);
+        waves = rows.map((r: Record<string, unknown>) => ({ stage_id: r.stage_id, wave_id: r.wave_id, display_name: r.display_name, entries: parseJsonb(r.entries), wave_index: r.wave_index }));
+        cat.stageWavesByStageId[stageId] = waves;
+    }
+    return waves;
+}
+
+function c277WithStaticCatalog(nk: nkruntime.Nakama, logger?: nkruntime.Logger): nkruntime.Nakama {
+    if ((nk as any).__c277Catalog) return nk;
+    if (!c277IsNativeNakama(nk)) return nk;
+    let cat: C277StaticCatalog | null = null;
+    try { cat = c277EnsureCatalog(nk); } catch (err) {
+        if (logger && typeof logger.warn === 'function') logger.warn('C277_CATALOG_CACHE_BYPASS ' + String(err));
+        return nk;
+    }
+    if (!cat) return nk;
+    const catalog = cat;
+    const wrapped = Object.create(nk) as nkruntime.Nakama;
+    (wrapped as any).__c277Catalog = catalog;
+    wrapped.sqlQuery = (sql: string, params: unknown[] = []) => {
+        const q = sql.replace(/\s+/g, ' ').trim();
+        if (q === PERSISTENT_LEVELING_SQL) return [{ value: Object.assign({}, catalog.overlaidProgression) }];
+        if (q === "SELECT config_version, snapshot FROM remote_config_releases ORDER BY config_version DESC LIMIT 1") return catalog.latestReleaseRows;
+        if (q === "SELECT COALESCE(metadata->>'runtime_version',active_release::TEXT) AS version FROM enemy_catalog_state WHERE id=1"
+            || q === "SELECT COALESCE(metadata->>'runtime_version',active_release::TEXT) AS version FROM enemy_catalog_state WHERE id=1 LIMIT 2")
+            return catalog.enemyCatalogStateRows;
+        if (q === "SELECT stage_rules FROM game_stages WHERE id=$1" || q === "SELECT id,arc_id,display_name,stage_rules FROM game_stages WHERE id=$1"
+            || q === "SELECT arc_id, sort_order FROM game_stages WHERE id = $1" || q === "SELECT exp_weight,is_boss,arc_id FROM game_stages WHERE id=$1"
+            || q === "SELECT exp_weight,is_boss,arc_id FROM game_stages WHERE id=$1 LIMIT 2") {
+            const s = catalog.stagesById[String(params[0])];
+            return s ? [s] : [];
+        }
+        if (q === "SELECT id FROM game_stages WHERE arc_id = $1 ORDER BY sort_order") return catalog.stagesByArcId[String(params[0])] || [];
+        if (q === "SELECT id FROM game_stages WHERE arc_id = $1 ORDER BY sort_order LIMIT 1") return (catalog.stagesByArcId[String(params[0])] || []).slice(0, 1);
+        if (q === "SELECT id FROM game_stages WHERE arc_id = $1 AND sort_order > $2 ORDER BY sort_order LIMIT 1") {
+            const list = catalog.stagesByArcId[String(params[0])] || [];
+            const minOrder = Number(params[1]);
+            for (const row of list) if (Number(row.sort_order) > minOrder) return [row];
+            return [];
+        }
+        if (q === "SELECT stamina_cost FROM game_stage_levels WHERE stage_id = $1 AND level_id = $2"
+            || q === "SELECT exp_multiplier,gold_reward,loot_table,boss_loot_table FROM game_stage_levels WHERE stage_id=$1 AND level_id=$2 LIMIT 2") {
+            const l = catalog.stageLevelsByPair[String(params[0]) + ':' + String(params[1])];
+            return l ? [l] : [];
+        }
+        if (q === "SELECT * FROM game_stage_waves WHERE stage_id=$1 ORDER BY wave_index") return c277StageWaves(catalog, nk, String(params[0]));
+        if (q === "SELECT id, level_min, sort_order FROM game_arcs ORDER BY sort_order" || q === "SELECT id FROM game_arcs WHERE level_min <= $1 ORDER BY sort_order") {
+            return q.indexOf('<= $1') >= 0 ? catalog.arcsList.filter(a => Number(a.level_min) <= Number(params[0])) : catalog.arcsList;
+        }
+        if (q === "SELECT sort_order FROM game_arcs WHERE id = $1" || q === "SELECT element FROM game_arcs WHERE id = $1 LIMIT 2") {
+            const a = catalog.arcsById[String(params[0])];
+            return a ? [a] : [];
+        }
+        if (q === "SELECT id FROM game_arcs WHERE sort_order > $1 ORDER BY sort_order LIMIT 1") {
+            const minOrder = Number(params[0]);
+            for (const a of catalog.arcsList) if (Number(a.sort_order) > minOrder) return [a];
+            return [];
+        }
+        if (q === "SELECT s.id AS stage_id,s.arc_id,l.level_id FROM game_stages s JOIN game_stage_levels l ON l.stage_id=s.id ORDER BY s.arc_id,s.sort_order,l.sort_order")
+            return catalog.arcModeRows;
+        if (q === "SELECT to_regclass('game_than_luan_config') AS cfg_tbl, to_regclass('game_than_luan_levels') AS lvl_tbl")
+            return [{ cfg_tbl: catalog.thanLuanCfgRows.length ? 'game_than_luan_config' : null, lvl_tbl: catalog.thanLuanLevelRows.length ? 'game_than_luan_levels' : null }];
+        if (q === "SELECT unlock_level, max_level, charm_item_id, charm_multiplier FROM game_than_luan_config WHERE id = 'default'")
+            return catalog.thanLuanCfgRows;
+        if (q === "SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials, persistent_damage_reduction, dot_damage_reduction, control_duration_reduction FROM game_than_luan_levels ORDER BY level ASC")
+            return catalog.thanLuanLevelRows;
+        if (q === "SELECT attributes, level_up_stats FROM game_heroes WHERE id = $1"
+            || q === "SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,starting_skills,skill_pool FROM game_heroes WHERE id=$1 LIMIT 2") {
+            const h = catalog.heroesById[String(params[0])];
+            return h ? [h] : [];
+        }
+        if (q === "SELECT id, price, attributes FROM game_heroes ORDER BY id" || q === "SELECT id FROM game_heroes ORDER BY id") {
+            return catalog.heroesList;
+        }
+        if (q === "SELECT payload FROM game_content_configs WHERE id = $1 AND active = TRUE"
+            || q === "SELECT payload FROM game_content_configs WHERE id=$1 AND active=TRUE") {
+            const cfg = catalog.contentConfigsById[String(params[0])];
+            return cfg !== undefined ? [{ payload: cfg }] : [];
+        }
+        if (q === "SELECT payload FROM game_content_configs WHERE id='vip' AND active=TRUE") {
+            const cfg = catalog.contentConfigsById['vip'];
+            return cfg !== undefined ? [{ payload: cfg }] : [];
+        }
+        if (q === "SELECT id,attributes FROM game_items WHERE id=$1 AND category='talisman' LIMIT 2") {
+            const it = catalog.itemsById[String(params[0])];
+            return it && it.category === 'talisman' ? [it] : [];
+        }
+        if (q === "SELECT stackable, max_stack FROM game_items WHERE id = $1" || q === "SELECT id, stackable, max_stack FROM game_items WHERE id = $1") {
+            const it = catalog.itemsById[String(params[0])];
+            return it ? [it] : [];
+        }
+        if (q === "SELECT level, gold_cost::TEXT, success_rate_bps, base_amplification_pct, materials FROM game_spirit_root_level_templates ORDER BY level ASC")
+            return catalog.spiritRootTemplates;
+        if (q.indexOf('FROM game_spirit_roots r LEFT JOIN game_spirit_root_levels l') >= 0)
+            return params[0] ? catalog.spiritRoots.filter(r => r.id === params[0]) : catalog.spiritRoots;
+        return nk.sqlQuery(sql, params);
+    };
+    return wrapped;
+}
+
+function towerBegin(ctx:nkruntime.Context,nk:nkruntime.Nakama,source:string,requestId:string,command:any):EconomyProfileCommand|null {
+    if(ctx.env?.LOG_ECONOMY_ENABLED!=='true')return null;
+    return economyProfileBegin(ctx,nk,source,JSON.stringify({request_id:requestId}),command);
+}
+
+function towerWrite(ctx:nkruntime.Context,nk:nkruntime.Nakama,operation:EconomyProfileCommand|null,
+    writes:any[],response:any):string {
+    if(!operation){
+        if(ctx.env?.LOG_ECONOMY_ENABLED==='true')throw Error('ECONOMY_UNAVAILABLE');
+        nk.storageWrite(writes);return JSON.stringify(response);
+    }
+    if(operation.prior!==null)return operation.prior;
+    let profile=writes.find(w=>w.collection==='player_profiles'&&w.key==='main');
+    if(!profile){
+        const row=nk.storageRead([{collection:'player_profiles',key:'main',userId:ctx.userId}])[0];
+        if(!row)throw Error('PROFILE_INCOMPLETE');
+        profile={...row,userId:ctx.userId};
+    }
+    return economyProfileCommit(ctx,nk,operation,profile.version,profile.value,response,
+        writes.filter(w=>w!==profile).map(w=>({collection:w.collection,key:w.key,expected_version:w.version,value:w.value})));
+}
 
 function trialTowerStatus(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, _payload: string): string {
     const fail = (code: number, message: string) => JSON.stringify({success:false,code,message});
@@ -35,8 +486,10 @@ function trialTowerStatus(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: 
         }
         if (!previous || state.last_ticket_day !== previous.last_ticket_day) {
             try {
-                nk.storageWrite([Object.assign({},ref,{value:state,version:rows.length ? rows[0].version : "*",
-                    permissionRead:0,permissionWrite:0})]);
+                const operation=towerBegin(ctx,nk,'tower_daily','tower_day_'+day,{day});
+                towerWrite(ctx,nk,operation,[Object.assign({},ref,{value:state,version:rows.length ? rows[0].version : "*",
+                    permissionRead:0,permissionWrite:0})],{success:true});
+                if(operation){const saved=nk.storageRead([ref])[0];if(!saved)throw Error('INVALID_TOWER_STATE');Object.assign(state,saved.value);}
             } catch (error) {
                 if (attempt < 2) continue;
                 logger.warn("Trial tower status write could not complete");
@@ -59,6 +512,11 @@ function startTrialTower(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: n
     let req:any;try{req=JSON.parse(payload||'{}');}catch(_e){return fail('INVALID_REQUEST','Invalid JSON');}
     if(!req||typeof req!=='object'||Array.isArray(req)||!Number.isInteger(req.floor)||req.floor<1||req.floor>30||typeof req.hero_id!=='string'
         ||typeof req.request_id!=='string'||!/^[a-zA-Z0-9_-]{8,128}$/.test(req.request_id))return fail('INVALID_REQUEST','Yêu cầu không hợp lệ.');
+    let operation:EconomyProfileCommand|null;
+    try{operation=towerBegin(ctx,nk,'tower_start',req.request_id,
+        {request_id:req.request_id,floor:req.floor,hero_id:req.hero_id});
+        if(operation&&operation.prior!==null)return operation.prior;
+    }catch(error){return economyProfileError(error);}
     const status=JSON.parse(trialTowerStatus(ctx,logger,nk,'{}'));
     if(!status.success)return JSON.stringify(status);
     if(req.floor>status.snapshot.highest_cleared+1)return fail('FLOOR_LOCKED','Chưa mở tầng này.');
@@ -134,9 +592,9 @@ function startTrialTower(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: n
         demon_attributes:demonAttributes,hero_element_profile:heroElementProfile,demon_element_profile:demonElementProfile,
         demon_element:demonElement,demon_skill_levels:demonSkills,demon_draft_catalog:demonDraftCatalog,phase:'preparing',combat_level:20,upgrade_count:19,countdown_sec:5,draft_catalog:draftCatalog,skill_unlock_version:5,arena});
     profile.activity={type:'combat',activity_id:run.run_id};
-    try{nk.storageWrite([{...refs[0],value:profile,version:p.version,permissionRead:0,permissionWrite:0},
+    try{return towerWrite(ctx,nk,operation,[{...refs[0],value:profile,version:p.version,permissionRead:0,permissionWrite:0},
         {...refs[4],value:Object.assign({},towerRow.value,{tickets:towerRow.value.tickets-1}),version:towerRow.version,permissionRead:0,permissionWrite:0},
-        {...refs[2],value:run,version:issued.version,permissionRead:0,permissionWrite:0}]);}
+        {...refs[2],value:run,version:issued.version,permissionRead:0,permissionWrite:0}],{success:true,run});}
     catch(_e){return fail('CONFLICT','Có thao tác khác. Hãy thử lại.');}
     return JSON.stringify({success:true,run});
 }
@@ -168,6 +626,10 @@ function prepareTrialTower(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkr
     let req:any;try{req=JSON.parse(payload||'{}');}catch(_e){return fail('INVALID_REQUEST','Invalid JSON');}
     if(!req||typeof req.run_id!=='string'||!Array.isArray(req.picks)||req.picks.length!==19||req.picks.some((p:any)=>typeof p!=='string'))
         return fail('INVALID_BUILD','Cần chọn đủ 19 nâng cấp.');
+    let operation:EconomyProfileCommand|null;
+    try{operation=towerBegin(ctx,nk,'tower_prepare','tower_prepare_'+req.run_id,{run_id:req.run_id,picks:req.picks});
+        if(operation&&operation.prior!==null)return operation.prior;
+    }catch(error){return economyProfileError(error);}
     const ref={collection:'player_stage_runs',key:'active',userId:ctx.userId},rows=nk.storageRead([ref]);
     const row=rows[0],run=row&&cpObject(row.value);
     if(!run||run.run_id!==req.run_id||run.stage_id!=='stage_trial_tower'||run.status!=='active')return fail('RUN_MISMATCH','Trận không hợp lệ.');
@@ -189,7 +651,7 @@ function prepareTrialTower(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkr
         aiPicks.push(chosen.id);towerDraftApply(chosen,aiLevels);
     }
     run.player_picks=req.picks;run.demon_picks=aiPicks;run.phase='countdown';run.combat_started_at_ms=Date.now()+5000;
-    try{nk.storageWrite([{...ref,value:run,version:row.version,permissionRead:0,permissionWrite:0}]);}
+    try{return towerWrite(ctx,nk,operation,[{...ref,value:run,version:row.version,permissionRead:0,permissionWrite:0}],{success:true,run});}
     catch(_e){return fail('CONFLICT','Chưa xác nhận được build. Hãy thử lại.');}
     return JSON.stringify({success:true,run});
 }
@@ -199,6 +661,11 @@ function finishTrialTower(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkru
     if(!ctx.userId)return fail('AUTH_REQUIRED','Authentication required');
     let req:any;try{req=JSON.parse(payload||'{}');}catch(_e){return fail('INVALID_REQUEST','Invalid JSON');}
     if(!req||typeof req.run_id!=='string'||['win','loss','abandon'].indexOf(req.result)<0)return fail('INVALID_REQUEST','Kết quả không hợp lệ.');
+    let operation:EconomyProfileCommand|null;
+    try{operation=towerBegin(ctx,nk,'tower_finish','tower_finish_'+req.run_id,
+        {run_id:req.run_id,result:req.result,player_hp:req.player_hp??null,demon_hp:req.demon_hp??null});
+        if(operation&&operation.prior!==null)return operation.prior;
+    }catch(error){return economyProfileError(error);}
     const refs=[{collection:'player_stage_runs',key:'active',userId:ctx.userId},
         {collection:'player_trial_tower',key:'main',userId:ctx.userId},{collection:'player_profiles',key:'main',userId:ctx.userId}];
     const rows=nk.storageRead(refs),r=rows.find(v=>v.collection==='player_stage_runs'),t=rows.find(v=>v.collection==='player_trial_tower'),p=rows.find(v=>v.collection==='player_profiles');
@@ -243,9 +710,10 @@ function finishTrialTower(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkru
     }
     run.status='settled';run.result=req.result;run.settled_at_ms=Date.now();
     if((profile.activity||{}).activity_id===run.run_id)delete profile.activity;
-    try{nk.storageWrite([{...refs[0],value:run,version:r.version,permissionRead:0,permissionWrite:0},
+    const response=Object.assign({success:true,result:req.result,highest_cleared:tower.highest_cleared,rewards:run.tower_rewards||[],rewards_granted:run.tower_rewards!==undefined,profile},rewardState);
+    try{return towerWrite(ctx,nk,operation,[{...refs[0],value:run,version:r.version,permissionRead:0,permissionWrite:0},
         {...refs[1],value:tower,version:t.version,permissionRead:0,permissionWrite:0},
-        {...refs[2],value:profile,version:p.version,permissionRead:0,permissionWrite:0}].concat(rewardWrites));}
+        {...refs[2],value:profile,version:p.version,permissionRead:0,permissionWrite:0}].concat(rewardWrites),response);}
     catch(_e){return fail('CONFLICT','Chưa lưu được kết quả. Hãy thử lại.');}
     return JSON.stringify(Object.assign({success:true,result:req.result,highest_cleared:tower.highest_cleared,rewards:run.tower_rewards||[],rewards_granted:run.tower_rewards!==undefined,profile},rewardState));
 }
@@ -399,7 +867,7 @@ function cultivationPhase2Encounter(state: any): void {
 
 // Returns true when migration or interrupted-run recovery changed the profile.
 function cultivationEnsureProfile(nk: nkruntime.Nakama, profile: any, recoverInterrupted: boolean): boolean {
-    let changed = thanLuanReconcile(profile, thanLuanConfig(nk));
+    let changed = thanLuanReconcile(profile, thanLuanReconcileConfig(nk));
     const required = ["talent_tier", "talent_score", "main_element", "element_affinities"];
     if (required.some((key: string) => profile[key] === undefined || profile[key] === null)) {
         const rolled = cultivationRollProfile();
@@ -523,8 +991,1308 @@ function readPersistentLeveling(nk:nkruntime.Nakama):PersistentLeveling {
     return persistentLevelingValue(parseJsonb(row.value).persistent_leveling);
 }
 function persistentLeveling(nk:nkruntime.Nakama):PersistentLeveling {
+    const cat = (nk as any).__c277Catalog as C277StaticCatalog | undefined;
+    if (cat) return cat.persistentLevelingRules;
     const reader=(nk as any).__readPersistentLeveling;
     return typeof reader==='function'?reader():readPersistentLeveling(nk);
+}
+interface EconomyCampaignRewardRules {
+    version: number; stage_id: string; difficulty_id: string; arc_id: string;
+    is_boss: boolean; is_training: boolean; exp_multiplier: number;
+    max_base_exp: number; min_win_duration_ms: number;
+    grades: {grade:string;above:number;multiplier:number}[];
+    loot_by_grade: Record<string,Record<string,unknown>[]>;
+    ticket_probabilities: number[]; tower_ticket_rate: number;
+    grant_inputs?: Record<string,unknown>;
+}
+function economyCampaignNumber(value:unknown,min:number,max:number,integral:boolean=false,code:string='MATCH_REWARD_RULES_INVALID'):number {
+    if(typeof value!=='number'||!Number.isFinite(value)||value<min||value>max||(integral&&!Number.isSafeInteger(value)))
+        throw Error(code);
+    return value;
+}
+function economyCampaignText(value:unknown,max:number,code:string='MATCH_REWARD_RULES_INVALID'):string {
+    if(typeof value!=='string'||!value.length||value.length>max)throw Error(code);
+    return value;
+}
+function economyCampaignJsonSize(value:unknown):number {
+    return economyCampaignUtf8Size(JSON.stringify(value));
+}
+function economyCampaignUtf8Size(text:string):number {
+    let bytes=0;
+    for(let index=0;index<text.length;index++){
+        const code=text.charCodeAt(index);
+        if(code<128)bytes++;else if(code<2048)bytes+=2;
+        else if(code>=0xd800&&code<=0xdbff){
+            const next=text.charCodeAt(++index);
+            if(!(next>=0xdc00&&next<=0xdfff))throw Error('MATCH_REWARD_RULES_INVALID');
+            bytes+=4;
+        }else{if(code>=0xdc00&&code<=0xdfff)throw Error('MATCH_REWARD_RULES_INVALID');bytes+=3;}
+    }
+    return bytes;
+}
+function economyCampaignJsonbSize(value:unknown):number {
+    // jsonb::text adds separator spaces and expands JSON exponent notation.
+    let bytes=economyCampaignJsonSize(value);
+    function visit(node:unknown):void {
+        if(typeof node==='number'){
+            if(!Number.isFinite(node))throw Error('MATCH_CAMPAIGN_SOURCE_INVALID');
+            const text=String(node),match=/^(-?)(\d+)(?:\.(\d+))?e([+-]?\d+)$/.exec(text);
+            if(match){
+                const digits=match[2].length+(match[3]||'').length,point=match[2].length+Number(match[4]);
+                const expanded=match[1].length+(point<=0?2-point+digits:point>=digits?point:digits+1);
+                bytes+=Math.max(0,expanded-text.length);
+            }
+        }else if(Array.isArray(node)){
+            bytes+=Math.max(0,node.length-1);for(const child of node)visit(child);
+        }else if(node&&typeof node==='object'){
+            const object=node as Record<string,unknown>,keys=Object.keys(object);
+            bytes+=keys.length+Math.max(0,keys.length-1);for(const key of keys)visit(object[key]);
+        }
+    }
+    visit(value);return bytes;
+}
+function economyCampaignLootRows(value:unknown,strict:boolean=false):Record<string,unknown>[] {
+    if(!Array.isArray(value)||value.length>256)throw Error('MATCH_REWARD_RULES_INVALID');
+    return value.map(input=>{
+        const row=economyMatchObject(input),item=row.item_id,resource=row.resource_id;
+        if(strict&&Object.keys(row).some(key=>['quantity','item_id','resource_id','group','drop_rate','group_drop_rate','weight'].indexOf(key)<0))
+            throw Error('MATCH_REWARD_RULES_INVALID');
+        if((item===undefined)===(resource===undefined))throw Error('MATCH_REWARD_RULES_INVALID');
+        const result:Record<string,unknown>={quantity:economyCampaignNumber(row.quantity,1,Number.MAX_SAFE_INTEGER,true)};
+        if(item!==undefined)result.item_id=economyCampaignText(item,160);
+        else result.resource_id=economyCampaignText(resource,160);
+        if(row.group!==undefined)result.group=economyCampaignText(row.group,32);
+        for(const key of ['drop_rate','group_drop_rate'])if(row[key]!==undefined)
+            result[key]=economyCampaignNumber(row[key],0,1);
+        if(row.weight!==undefined)result.weight=economyCampaignNumber(row.weight,0,1000000000);
+        return result;
+    });
+}
+function economyCampaignReadRewardRules(value:unknown):EconomyCampaignRewardRules {
+    if(economyCampaignJsonSize(value)>131072)throw Error('MATCH_REWARD_RULES_LIMIT');
+    const data=economyMatchObject(value);
+    const keys=['version','stage_id','difficulty_id','arc_id','is_boss','is_training','exp_multiplier',
+        'max_base_exp','min_win_duration_ms','grades','loot_by_grade','ticket_probabilities','tower_ticket_rate'];
+    if(data.version===2)keys.push('grant_inputs');
+    if(Object.keys(data).length!==keys.length||keys.some(key=>!Object.prototype.hasOwnProperty.call(data,key))||(data.version!==1&&data.version!==2))
+        throw Error('MATCH_REWARD_RULES_INVALID');
+    economyCampaignText(data.stage_id,128);economyCampaignText(data.difficulty_id,64);economyCampaignText(data.arc_id,128);
+    if(typeof data.is_boss!=='boolean'||typeof data.is_training!=='boolean'
+        ||data.is_training!==(data.stage_id==='stage_0_1'||data.arc_id==='arc_0'))throw Error('MATCH_REWARD_RULES_INVALID');
+    economyCampaignNumber(data.exp_multiplier,0,1000000);
+    economyCampaignNumber(data.max_base_exp,0,Number.MAX_SAFE_INTEGER,true);
+    economyCampaignNumber(data.min_win_duration_ms,0,86400000,true);
+    if(!Array.isArray(data.grades)||!Array.isArray(data.ticket_probabilities))throw Error('MATCH_REWARD_RULES_INVALID');
+    for(const row of data.grades){
+        const grade=economyMatchObject(row);
+        if(Object.keys(grade).sort().join(',')!=='above,grade,multiplier')throw Error('MATCH_REWARD_RULES_INVALID');
+    }
+    // Reuse publication's authoritative grade/probability validator.
+    sweepValidateConfig({version:1,enabled:true,round_duration_ms:1000,max_rounds:1,ticket_cost:1,stamina_cost:1,
+        grades:data.grades,ticket_probabilities:data.ticket_probabilities});
+    const tables=economyMatchObject(data.loot_by_grade);
+    if(Object.keys(tables).sort().join(',')!=='A,B,C,D,S')throw Error('MATCH_REWARD_RULES_INVALID');
+    for(const grade of ['S','A','B','C','D']){
+        economyCampaignLootRows(tables[grade],true);
+    }
+    economyCampaignNumber(data.tower_ticket_rate,0,1);
+    if(data.version===2){
+        economyMatchObject(data.grant_inputs);
+        economyCampaignReadGrantInputs(data.grant_inputs,data as unknown as EconomyCampaignRewardRules);
+    }
+    return JSON.parse(JSON.stringify(data)) as EconomyCampaignRewardRules;
+}
+function economyCampaignGrantScope(nk:nkruntime.Nakama,input:unknown,rewardInput:unknown,preValidated:boolean=false):{nk:nkruntime.Nakama;inputs:Record<string,unknown>} {
+    const rewards=preValidated?(rewardInput as EconomyCampaignRewardRules):economyCampaignReadRewardRules(rewardInput);
+    const data=preValidated?(input as Record<string,unknown>):economyCampaignReadGrantInputs(input,rewards);
+    const definitions=new Map<string,{stackable:boolean;max_stack:number}>();
+    for(const value of data.items as Record<string,unknown>[])definitions.set(String(value.id),{stackable:value.stackable as boolean,max_stack:Number(value.max_stack)});
+    const scoped=Object.create(nk) as nkruntime.Nakama;
+    scoped.sqlQuery=(sql:string,params:unknown[]=[])=>{
+        if(sql==='SELECT stackable, max_stack FROM game_items WHERE id = $1'){
+            if(params.length!==1||typeof params[0]!=='string')throw Error('MATCH_GRANT_QUERY_INVALID');
+            const definition=definitions.get(params[0]);if(!definition)throw Error('MATCH_GRANT_QUERY_INVALID');
+            return [{stackable:definition.stackable,max_stack:definition.max_stack}];
+        }
+        if(/\bgame_items\b/i.test(sql))throw Error('MATCH_GRANT_QUERY_INVALID');
+        return nk.sqlQuery(sql,params);
+    };
+    return {nk:scoped,inputs:data};
+}
+function economyCampaignRequiredGrantIds(rewards:EconomyCampaignRewardRules):Set<string> {
+    const required=new Set<string>();
+    for(const grade of ['S','A','B','C','D'])for(const row of rewards.loot_by_grade[grade])if(row.item_id!==undefined)required.add(String(row.item_id));
+    if(!rewards.is_training){
+        if(rewards.ticket_probabilities[0]<1)required.add(SWEEP_TICKET);
+        if(campaignFinalBossStage(rewards.stage_id,rewards.is_boss)&&rewards.tower_ticket_rate>0)required.add(TOWER_SWEEP_TICKET);
+    }
+    return required;
+}
+function economyCampaignReadGrantInputs(input:unknown,rewards:EconomyCampaignRewardRules):Record<string,unknown> {
+    const data=economyHeroObject(economyHeroBoundedCopy(economyHeroDecode(input,262144),{bytes:262144,nodes:10000,depth:4,array:1282}));
+    economyHeroKeys(data,['version','items']);
+    if(data.version!==1||!Array.isArray(data.items)||data.items.length>1282)throw Error('MATCH_GRANT_INPUT_INVALID');
+    const required=economyCampaignRequiredGrantIds(rewards);
+    const definitions=new Map<string,{stackable:boolean;max_stack:number}>();
+    for(const value of data.items){
+        const row=economyHeroObject(value);economyHeroKeys(row,['id','stackable','max_stack']);
+        const id=economyCampaignText(row.id,160);
+        if(typeof row.stackable!=='boolean'||!Number.isSafeInteger(row.max_stack)||Number(row.max_stack)<1
+            ||definitions.has(id)||!required.has(id))throw Error('MATCH_GRANT_INPUT_INVALID');
+        if(/^talisman_fragment_([1-9]|[12][0-9]|30)$/.test(id)
+            &&(row.stackable!==true||row.max_stack!==999999))throw Error('MATCH_GRANT_INPUT_INVALID');
+        definitions.set(id,{stackable:row.stackable,max_stack:Number(row.max_stack)});
+    }
+    if(definitions.size!==required.size)throw Error('MATCH_GRANT_INPUT_INVALID');
+    return data;
+}
+function economyCampaignCaptureGrantInputs(rows:Record<string,unknown>[],rewards:EconomyCampaignRewardRules):Record<string,unknown> {
+    const byId=new Map<string,Record<string,unknown>>();
+    for(const row of rows){const id=economyCampaignText(row.id,160);if(byId.has(id))throw Error('MATCH_GRANT_INPUT_INVALID');byId.set(id,row);}
+    const items:Record<string,unknown>[]=[];
+    for(const id of Array.from(economyCampaignRequiredGrantIds(rewards)).sort()){
+        if(/^talisman_fragment_([1-9]|[12][0-9]|30)$/.test(id)){items.push({id,stackable:true,max_stack:999999});continue;}
+        const row=byId.get(id);if(!row)throw Error('MATCH_GRANT_INPUT_INVALID');
+        if(row.stackable!==null&&typeof row.stackable!=='boolean')throw Error('MATCH_GRANT_INPUT_INVALID');
+        const raw=row.max_stack;
+        if(raw!==null&&(typeof raw!=='number'&&(typeof raw!=='string'||!/^\d+$/.test(raw))))throw Error('MATCH_GRANT_INPUT_INVALID');
+        const limit=Math.max(1,Math.floor(Number(raw||999)));
+        items.push({id,stackable:row.stackable!==false,max_stack:limit});
+    }
+    return economyCampaignReadGrantInputs({version:1,items},rewards);
+}
+function economyCampaignRewardSnapshot(nk:nkruntime.Nakama,stageId:string,difficultyId:string,
+    run:Record<string,unknown>,ruleInputs?:{stage_sweep:unknown;tower_sweep:unknown}):EconomyCampaignRewardRules {
+    economyCampaignText(stageId,128);economyCampaignText(difficultyId,64);
+    const stages=nk.sqlQuery('SELECT exp_weight,is_boss,arc_id FROM game_stages WHERE id=$1 LIMIT 2',[stageId]);
+    const levels=nk.sqlQuery('SELECT exp_multiplier,gold_reward,loot_table,boss_loot_table FROM game_stage_levels WHERE stage_id=$1 AND level_id=$2 LIMIT 2',[stageId,difficultyId]);
+    if(stages.length!==1||levels.length!==1)throw Error('MATCH_REWARD_RULES_INVALID');
+    const stage=stages[0],level=Object.assign({},levels[0]);
+    if(typeof stage.is_boss!=='boolean')throw Error('MATCH_REWARD_RULES_INVALID');
+    economyCampaignText(stage.arc_id,128);
+    // SQL numeric columns may be returned as number or decimal text, never client input.
+    const sqlNumber=(value:unknown,max:number=1000000,integral:boolean=false):number=>{
+        if(typeof value!=='number'&&(typeof value!=='string'||!/^\d+(\.\d+)?$/.test(value)))throw Error('MATCH_REWARD_RULES_INVALID');
+        return economyCampaignNumber(Number(value),0,max,integral);
+    };
+    const exp=sqlNumber(stage.exp_weight)*sqlNumber(level.exp_multiplier);
+    sqlNumber(level.gold_reward,Number.MAX_SAFE_INTEGER,true);
+    for(const key of ['loot_table','boss_loot_table']){
+        const raw=level[key];
+        if(typeof raw==='string'&&raw.length>131072)throw Error('MATCH_REWARD_RULES_LIMIT');
+        if(Array.isArray(raw)&&raw.length>131072)throw Error('MATCH_REWARD_RULES_LIMIT');
+        if(raw&&typeof raw==='object'&&typeof (raw as {byteLength?:unknown}).byteLength==='number'
+            &&Number((raw as {byteLength:number}).byteLength)>131072)throw Error('MATCH_REWARD_RULES_LIMIT');
+        const table=parseJsonb(raw);
+        if(!Array.isArray(table)||table.length>256||economyCampaignJsonSize(table)>131072)throw Error('MATCH_REWARD_RULES_LIMIT');
+        for(const row of table)economyMatchObject(row);
+        level[key]=table;
+    }
+    const rules=ruleInputs?sweepValidateConfig(ruleInputs.stage_sweep):sweepConfig(nk),cache:Record<string,Record<string,unknown>[]>={};
+    const catalog:nkruntime.Nakama=Object.create(nk);
+    catalog.sqlQuery=(sql:string,params:unknown[])=>{
+        let bounded:string,limit:number;
+        if(sql==='SELECT element FROM game_arcs WHERE id = $1'){bounded=sql+' LIMIT 2';limit=1;}
+        else if(sql==='SELECT id, element FROM game_talismans WHERE tier = $1 ORDER BY id'){bounded=sql+' LIMIT 257';limit=256;}
+        else throw Error('MATCH_REWARD_QUERY_INVALID');
+        const key=JSON.stringify([sql,params]);
+        if(!Object.prototype.hasOwnProperty.call(cache,key)){
+            const rows=nk.sqlQuery(bounded,params);
+            if(rows.length>limit)throw Error('MATCH_REWARD_RULES_LIMIT');
+            if(!rows.length)throw Error('MATCH_REWARD_RULES_INVALID');
+            if(limit===256)for(const row of rows){
+                sqlNumber(row.id,Number.MAX_SAFE_INTEGER,true);
+                if(Number(row.id)<1)throw Error('MATCH_REWARD_RULES_INVALID');
+                economyCampaignText(row.element,64);
+            }
+            cache[key]=rows;
+        }
+        return cache[key];
+    };
+    const tables:Record<string,Record<string,unknown>[]>={};
+    for(const row of rules.grades)
+        tables[row.grade]=economyCampaignLootRows(sweepRewardTable(catalog,stageId,difficultyId,stage,level,row.grade,rules));
+    const value={version:1,stage_id:stageId,difficulty_id:difficultyId,arc_id:stage.arc_id,is_boss:stage.is_boss,
+        is_training:stageId==='stage_0_1'||stage.arc_id==='arc_0',exp_multiplier:exp,
+        max_base_exp:run.max_stage_base_exp,min_win_duration_ms:run.min_win_duration_ms,
+        grades:rules.grades.map((row:Record<string,unknown>)=>({grade:row.grade,above:row.above,multiplier:row.multiplier})),
+        loot_by_grade:tables,ticket_probabilities:rules.ticket_probabilities.slice(),
+        tower_ticket_rate:campaignFinalBossStage(stageId,stage.is_boss)?(ruleInputs?towerSweepValidateConfig(ruleInputs.tower_sweep):towerSweepConfig(nk)).boss_ticket_rates[difficultyId]:0};
+    return economyCampaignReadRewardRules(value);
+}
+function economyCampaignGrade(rules:EconomyCampaignRewardRules,ratio:number,won:boolean):string {
+    if(typeof won!=='boolean')throw Error('INVALID_MATCH_REQUEST');
+    if(!won)return '';
+    economyCampaignNumber(ratio,0,1);
+    return rules.grades.find(row=>ratio>row.above)!.grade;
+}
+function economyCampaignTicketQuantity(rules:EconomyCampaignRewardRules,roll:number):number {
+    if(typeof roll!=='number'||!Number.isFinite(roll)||roll<0||roll>=1)throw Error('INVALID_MATCH_REQUEST');
+    return roll<rules.ticket_probabilities[0]?0:(roll<rules.ticket_probabilities[0]+rules.ticket_probabilities[1]?1:2);
+}
+function economyHeroDecode(value:unknown,maxBytes:number=262144):unknown {
+    if(typeof value==='string'&&value.length>maxBytes)throw Error('MATCH_HERO_INPUTS_LIMIT');
+    if(Array.isArray(value)&&typeof value[0]==='number'&&value.length>maxBytes)throw Error('MATCH_HERO_INPUTS_LIMIT');
+    if(value&&typeof value==='object'&&typeof (value as {byteLength?:unknown}).byteLength==='number'
+        &&Number((value as {byteLength:number}).byteLength)>maxBytes)throw Error('MATCH_HERO_INPUTS_LIMIT');
+    return parseJsonb(value);
+}
+function economyHeroObject(value:unknown):Record<string,unknown> {
+    const parsed=economyHeroDecode(value);
+    if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw Error('MATCH_HERO_INPUTS_INVALID');
+    return parsed as Record<string,unknown>;
+}
+function economyFastLeafJsonBytes(value:string):number {
+    let bytes=2;
+    for(let i=0;i<value.length;i++){
+        const c=value.charCodeAt(i);
+        if(c>=32&&c<127&&c!==34&&c!==92)bytes++;
+        else return economyCampaignUtf8Size(JSON.stringify(value));
+    }
+    return bytes;
+}
+function economyHeroKeys(value:Record<string,unknown>,keys:string[]):void {
+    const actual=Object.keys(value);
+    if(actual.length!==keys.length)throw Error('MATCH_HERO_INPUTS_INVALID');
+    if(actual.length===1){if(actual[0]!==keys[0])throw Error('MATCH_HERO_INPUTS_INVALID');return;}
+    if(actual.sort().join(',')!==keys.slice().sort().join(','))throw Error('MATCH_HERO_INPUTS_INVALID');
+}
+function economyHeroBoundedCopy(value:unknown,limits={bytes:65536,nodes:8192,depth:10,array:1024}):unknown {
+    const budget={nodes:0,bytes:0};
+    const add=(bytes:number)=>{budget.bytes+=bytes;if(budget.bytes>limits.bytes)throw Error('MATCH_HERO_INPUTS_LIMIT');};
+    const copy=(input:unknown,depth:number):unknown=>{
+        if(++budget.nodes>limits.nodes||depth>limits.depth)throw Error('MATCH_HERO_INPUTS_LIMIT');
+        if(input===null){add(4);return input;}
+        const t=typeof input;
+        if(t==='boolean'){add(input?4:5);return input;}
+        if(t==='number'){
+            if(!Number.isFinite(input as number)||Math.abs(input as number)>Number.MAX_SAFE_INTEGER)throw Error('MATCH_HERO_INPUTS_INVALID');
+            add(String(input).length);return input;
+        }
+        if(t==='string'){
+            if((input as string).length>2048)throw Error('MATCH_HERO_INPUTS_LIMIT');
+            add(economyFastLeafJsonBytes(input as string));return input;
+        }
+        if(Array.isArray(input)){
+            if(input.length>limits.array)throw Error('MATCH_HERO_INPUTS_LIMIT');
+            add(2+Math.max(0,input.length-1));return input.map(item=>copy(item,depth+1));
+        }
+        if(t!=='object')throw Error('MATCH_HERO_INPUTS_INVALID');
+        const object=input as Record<string,unknown>,keys=Object.keys(object),out:Record<string,unknown>={};
+        if(keys.length>128)throw Error('MATCH_HERO_INPUTS_LIMIT');
+        add(2+Math.max(0,keys.length-1));
+        for(const key of keys){
+            if(!key.length||key.length>128||['__proto__','constructor','prototype'].indexOf(key)>=0)throw Error('MATCH_HERO_INPUTS_INVALID');
+            add(economyFastLeafJsonBytes(key)+1);out[key]=copy(object[key],depth+1);
+        }
+        return out;
+    };
+    return copy(value,0);
+}
+function economyHeroIds(value:unknown):string[] {
+    const array=economyHeroDecode(value);
+    if(!Array.isArray(array)||array.length>64)throw Error('MATCH_HERO_INPUTS_INVALID');
+    const ids=array.map(id=>economyCampaignText(id,160));
+    if(new Set(ids).size!==ids.length)throw Error('MATCH_HERO_INPUTS_INVALID');
+    return ids;
+}
+function economyHeroNumericMap(value:unknown,nonnegative:boolean=false,integral:boolean=false):Record<string,unknown> {
+    const object=economyHeroObject(value);
+    if(Object.keys(object).length>64)throw Error('MATCH_HERO_INPUTS_LIMIT');
+    for(const key of Object.keys(object)){
+        economyCampaignText(key,64);
+        economyCampaignNumber(object[key],nonnegative?0:-Number.MAX_SAFE_INTEGER,Number.MAX_SAFE_INTEGER,integral);
+    }
+    return object;
+}
+function economyCampaignValidateSkills(skills:unknown,expected:string[]):void {
+    if(expected.length>64||!Array.isArray(skills)||skills.length!==expected.length)throw Error('MATCH_HERO_INPUTS_INVALID');
+    for(let index=0;index<skills.length;index++){
+        const skill=economyHeroObject(skills[index]);
+        economyHeroKeys(skill,['id','element','skill_class','activation','skill_type','hero_level_unlock','criteria_unlock','cast_config','levels']);
+        if(skill.id!==expected[index]||['neutral','metal','wood','water','fire','earth','thunder'].indexOf(String(skill.element))<0
+            ||typeof skill.element!=='string'||['active','passive','buff'].indexOf(String(skill.skill_class))<0)throw Error('MATCH_HERO_INPUTS_INVALID');
+        if(skill.id==='hero_basic_attack'&&skill.element!=='neutral')throw Error('MATCH_HERO_INPUTS_INVALID');
+        economyCampaignText(skill.activation,64);economyCampaignText(skill.skill_type,64);
+        economyCampaignNumber(skill.hero_level_unlock,1,1000,true);
+        economyHeroObject(skill.criteria_unlock);economyHeroObject(skill.cast_config);
+        if(!Array.isArray(skill.levels)||!skill.levels.length||skill.levels.length>100)throw Error('MATCH_HERO_INPUTS_INVALID');
+        for(let i=0;i<skill.levels.length;i++){
+            const level=economyHeroObject(skill.levels[i]);
+            if(level.level!==i+1||Object.keys(level).some(key=>['level','stats','cast_config','effects','passive_effects'].indexOf(key)<0))throw Error('MATCH_HERO_INPUTS_INVALID');
+            economyHeroObject(level.stats);
+            if(level.cast_config!==undefined)economyHeroObject(level.cast_config);
+            for(const key of ['effects','passive_effects'])if(level[key]!==undefined&&!Array.isArray(level[key]))throw Error('MATCH_HERO_INPUTS_INVALID');
+        }
+    }
+}
+function economyCampaignReadHeroInputs(input:unknown):Record<string,unknown> {
+    const data=economyHeroObject(economyHeroBoundedCopy(economyHeroDecode(input)));
+    economyHeroKeys(data,['version','hero_id','profile_version','heroes_version','user_level','hero_level','main_element',
+        'element_affinities','root_levels','leveling','definition','skills']);
+    if(data.version!==1)throw Error('MATCH_HERO_INPUTS_INVALID');
+    for(const key of ['hero_id','profile_version','heroes_version']){
+        economyCampaignText(data[key],key==='hero_id'?160:128);if(data[key]==='*')throw Error('MATCH_HERO_INPUTS_INVALID');
+    }
+    const leveling=economyHeroObject(data.leveling);
+    economyHeroKeys(leveling,['max_user_level','max_hero_level','user_exp_required','hero_exp_required']);
+    const caps=persistentLevelingValue(leveling);
+    const user=economyCampaignNumber(data.user_level,1,caps.max_user_level,true);
+    economyCampaignNumber(data.hero_level,1,Math.min(user,caps.max_hero_level),true);
+    if(data.main_element!==null)economyCampaignText(data.main_element,64);
+    economyHeroNumericMap(data.element_affinities,true);
+    if(data.root_levels!==null)economyHeroNumericMap(data.root_levels,true,true);
+    const definition=economyHeroObject(data.definition);
+    economyHeroKeys(definition,['element','auto_basic_attack','basic_attack_range','attributes','level_up_stats','starting_skills','skill_pool']);
+    if(['','neutral','metal','wood','water','fire','earth','thunder'].indexOf(String(definition.element))<0
+        ||typeof definition.element!=='string'||typeof definition.auto_basic_attack!=='boolean')throw Error('MATCH_HERO_INPUTS_INVALID');
+    if(definition.basic_attack_range!==null)economyCampaignNumber(definition.basic_attack_range,0,Number.MAX_SAFE_INTEGER);
+    const attrs=economyHeroNumericMap(definition.attributes);
+    for(const key of ['hp','atk','def','move_speed','attack_speed','attack_range'])economyCampaignNumber(attrs[key],key==='hp'?Number.MIN_VALUE:0,Number.MAX_SAFE_INTEGER);
+    economyHeroNumericMap(definition.level_up_stats);
+    const starting=economyHeroIds(definition.starting_skills),pool=economyHeroIds(definition.skill_pool);
+    if(starting.some(id=>pool.indexOf(id)<0))throw Error('MATCH_HERO_INPUTS_INVALID');
+    const expected=pool.slice();if(definition.auto_basic_attack&&expected.indexOf('hero_basic_attack')<0)expected.push('hero_basic_attack');
+    expected.sort();
+    economyCampaignValidateSkills(data.skills,expected);
+    return data;
+}
+function economyCampaignGrowthScope(nk:nkruntime.Nakama,input:unknown,preValidated:boolean=false):{nk:nkruntime.Nakama;hero:Record<string,unknown>} {
+    const hero=preValidated?(input as Record<string,unknown>):economyCampaignReadHeroInputs(input),definition=economyHeroObject(hero.definition);
+    const leveling=persistentLevelingValue(hero.leveling),scoped=Object.create(nk) as nkruntime.Nakama;
+    (scoped as unknown as {__readPersistentLeveling:()=>PersistentLeveling}).__readPersistentLeveling=()=>leveling;
+    scoped.sqlQuery=(sql:string,params:unknown[])=>{
+        if(sql==='SELECT attributes, level_up_stats FROM game_heroes WHERE id = $1'){
+            if(params.length!==1||params[0]!==hero.hero_id)throw Error('MATCH_REPORT_CONFLICT');
+            return [{attributes:Object.assign({},definition.attributes as Record<string,unknown>),level_up_stats:Object.assign({},definition.level_up_stats as Record<string,unknown>)}];
+        }
+        return nk.sqlQuery(sql,params);
+    };
+    return {nk:scoped,hero};
+}
+function economyCampaignSkillInputs(nk:nkruntime.Nakama,ids:string[]):Record<string,unknown>[] {
+    const cat=(nk as any).__c277Catalog as C277StaticCatalog|undefined;
+    let skills:Record<string,unknown>[];
+    if(cat){
+        skills=[];
+        for(const id of ids){const row=cat.skillsById[id];if(row)skills.push(row);}
+    }else{
+        skills=ids.length?nk.sqlQuery(`SELECT id,element,skill_class,activation,skill_type,hero_level_unlock,criteria_unlock,cast_config,levels
+            FROM game_skills WHERE id IN(SELECT jsonb_array_elements_text($1::jsonb)) ORDER BY id LIMIT 65`,[JSON.stringify(ids)]):[];
+    }
+    if(skills.length!==ids.length)throw Error('MATCH_HERO_INPUTS_INVALID');
+    skills.sort((a,b)=>String(a.id)<String(b.id)?-1:String(a.id)>String(b.id)?1:0);
+    return skills.map(skill=>{
+        const entries=economyHeroDecode(skill.levels);
+        if(!Array.isArray(entries)||entries.length>100)throw Error('MATCH_HERO_INPUTS_LIMIT');
+        return {id:skill.id,element:skill.element,skill_class:skill.skill_class,activation:skill.activation,skill_type:skill.skill_type,
+            hero_level_unlock:skill.hero_level_unlock,criteria_unlock:economyHeroDecode(skill.criteria_unlock),cast_config:economyHeroDecode(skill.cast_config),
+            levels:entries.map(entry=>{
+                const source=economyHeroObject(entry),out:Record<string,unknown>={level:source.level,stats:source.stats};
+                for(const key of ['cast_config','effects','passive_effects'])if(source[key]!==undefined)out[key]=source[key];
+                return out;
+            })};
+    });
+}
+function economyCampaignHeroInputs(nk:nkruntime.Nakama,userId:string,heroId:string,
+    profileObject:nkruntime.StorageObject,heroesObject:nkruntime.StorageObject):Record<string,unknown> {
+    economyMatchUuid(userId);economyCampaignText(heroId,160);
+    for(const pair of [[profileObject,'player_profiles','main'],[heroesObject,'player_heroes','states']]){
+        const row=pair[0] as nkruntime.StorageObject;
+        if(!row||row.userId!==userId||row.collection!==pair[1]||row.key!==pair[2]
+            ||typeof row.version!=='string'||!row.version.length||row.version==='*')throw Error('MATCH_HERO_INPUTS_INVALID');
+    }
+    const profile=economyHeroObject(profileObject.value),states=economyHeroObject(heroesObject.value).heroes;
+    if(!Array.isArray(states)||states.length>256)throw Error('MATCH_HERO_INPUTS_LIMIT');
+    const selected=states.filter(value=>economyHeroObject(value).hero_id===heroId);
+    if(selected.length!==1||selected[0].owned!==true)throw Error('MATCH_HERO_NOT_OWNED');
+    const levels=persistentLeveling(nk);
+    const rows=nk.sqlQuery('SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,starting_skills,skill_pool FROM game_heroes WHERE id=$1 LIMIT 2',[heroId]);
+    if(rows.length!==1)throw Error('MATCH_HERO_INPUTS_INVALID');
+    const hero=rows[0],starting=economyHeroIds(hero.starting_skills),pool=economyHeroIds(hero.skill_pool);
+    const ids=pool.slice();if(hero.auto_basic_attack&&ids.indexOf('hero_basic_attack')<0)ids.push('hero_basic_attack');
+    if(ids.length>64)throw Error('MATCH_HERO_INPUTS_LIMIT');ids.sort();
+    const normalized=economyCampaignSkillInputs(nk,ids);
+    return economyCampaignReadHeroInputs({version:1,hero_id:heroId,profile_version:profileObject.version,heroes_version:heroesObject.version,
+        user_level:profile.level,hero_level:selected[0].level,main_element:profile.main_element===undefined?null:profile.main_element,
+        element_affinities:profile.element_affinities,root_levels:profile.elements===undefined?null:profile.elements,
+        leveling:{max_user_level:levels.max_user_level,max_hero_level:levels.max_hero_level,
+            user_exp_required:levels.user_exp_required,hero_exp_required:levels.hero_exp_required},
+        definition:{element:hero.element,auto_basic_attack:hero.auto_basic_attack,basic_attack_range:hero.basic_attack_range,
+            attributes:economyHeroDecode(hero.attributes),level_up_stats:economyHeroDecode(hero.level_up_stats),starting_skills:starting,skill_pool:pool},skills:normalized});
+}
+function economyCampaignReadEquipmentInputs(input:unknown):Record<string,unknown> {
+    const data=economyHeroObject(economyHeroBoundedCopy(economyHeroDecode(input)));
+    economyHeroKeys(data,data.version===2?['version','inventory_version','rules','equipped','skills']:['version','inventory_version','rules','equipped']);
+    if((data.version!==1&&data.version!==2)||data.inventory_version==='*')throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+    economyCampaignText(data.inventory_version,128,'MATCH_EQUIPMENT_INPUTS_INVALID');
+    const rules=economyHeroObject(data.rules);
+    economyHeroKeys(rules,['max_equipped_talismans','durability_tiers','default_durability_loss_win','default_durability_loss_loss']);
+    if(rules.max_equipped_talismans!==1)throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+    for(const key of ['default_durability_loss_win','default_durability_loss_loss'])economyCampaignNumber(rules[key],0,100,true,'MATCH_EQUIPMENT_INPUTS_INVALID');
+    if(rules.durability_tiers!==null&&(!Array.isArray(rules.durability_tiers)||!rules.durability_tiers.length||rules.durability_tiers.length>16))throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+    let previous=-1;
+    for(const value of (rules.durability_tiers===null?[]:rules.durability_tiers as unknown[])){
+        const tier=economyHeroObject(value);economyHeroKeys(tier,['max','factor']);
+        const max=economyCampaignNumber(tier.max,0,100,false,'MATCH_EQUIPMENT_INPUTS_INVALID');
+        if(max<=previous)throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');previous=max;
+        economyCampaignNumber(tier.factor,0,1,false,'MATCH_EQUIPMENT_INPUTS_INVALID');
+    }
+    if((rules.durability_tiers!==null&&previous!==100)||!Array.isArray(data.equipped)||data.equipped.length>1)throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+    for(const value of data.equipped){
+        const item=economyHeroObject(value);
+        economyHeroKeys(item,['instance_id','item_id','quantity','level','durability','skill_id','max_battle_uses',
+            'current_stats','base_rolled_stats','definition']);
+        economyCampaignText(item.instance_id,160,'MATCH_EQUIPMENT_INPUTS_INVALID');economyCampaignText(item.item_id,160,'MATCH_EQUIPMENT_INPUTS_INVALID');
+        if(!/^talisman_[0-9]+$/.test(String(item.item_id))||item.quantity!==1)throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+        const def=economyHeroObject(item.definition);
+        economyHeroKeys(def,['element','skill_id','max_level','max_durability','max_battle_uses','durability_cost_per_cast',
+            'durability_cost_per_battle','base_stats','stat_growth']);
+        if(typeof def.element!=='string'||['neutral','metal','wood','water','fire','earth','thunder'].indexOf(def.element)<0)throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+        economyCampaignText(def.skill_id,160,'MATCH_EQUIPMENT_INPUTS_INVALID');
+        const cap=economyCampaignNumber(def.max_level,1,1000,true,'MATCH_EQUIPMENT_INPUTS_INVALID');
+        const durability=economyCampaignNumber(def.max_durability,1,100,true,'MATCH_EQUIPMENT_INPUTS_INVALID');
+        economyCampaignNumber(item.level,1,cap,true,'MATCH_EQUIPMENT_INPUTS_INVALID');economyCampaignNumber(item.durability,0,durability,true,'MATCH_EQUIPMENT_INPUTS_INVALID');
+        for(const key of ['max_battle_uses','durability_cost_per_cast','durability_cost_per_battle'])economyCampaignNumber(def[key],0,10000,true,'MATCH_EQUIPMENT_INPUTS_INVALID');
+        if(item.skill_id!==null&&item.skill_id!==def.skill_id)throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+        if(item.max_battle_uses!==null&&item.max_battle_uses!==def.max_battle_uses)throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+        for(const key of ['current_stats','base_rolled_stats'])if(item[key]!==null)economyHeroNumericMap(item[key]);
+        economyHeroNumericMap(def.base_stats);economyHeroNumericMap(def.stat_growth);
+    }
+    if(data.version===2){
+        const ids=data.equipped.map(value=>String(economyHeroObject(economyHeroObject(value).definition).skill_id));
+        economyCampaignValidateSkills(data.skills,ids);
+    }
+    return data;
+}
+function economyCampaignTalismanProjection(input:unknown,preValidated:boolean=false):Record<string,unknown>|null {
+    const equipment=preValidated?(input as Record<string,unknown>):economyCampaignReadEquipmentInputs(input);
+    const item=(equipment.equipped as Record<string,unknown>[])[0];
+    if(!item)return null;
+    const definition=economyHeroObject(item.definition);
+    return {instance_id:item.instance_id,item_id:item.item_id,skill_id:definition.skill_id,level:item.level,
+        durability:item.durability,max_uses:definition.max_battle_uses,
+        durability_cost_per_cast:definition.durability_cost_per_cast,durability_cost_per_battle:definition.durability_cost_per_battle};
+}
+function economyCampaignDurabilityPlan(input:unknown,runTalisman:unknown,items:unknown,won:boolean,preValidated:boolean=false):{index:number;loss:number;durability:number} {
+    const equipment=preValidated?(input as Record<string,unknown>):economyCampaignReadEquipmentInputs(input),projection=economyCampaignTalismanProjection(equipment,true);
+    if(typeof won!=='boolean'||!Array.isArray(items)||items.length>2048
+        ||economyCampaignJsonIdentity(runTalisman)!==economyCampaignJsonIdentity(projection))throw Error('MATCH_EQUIPMENT_STATE_CONFLICT');
+    const instances=new Set<string>();let selected=-1;
+    for(let index=0;index<items.length;index++){
+        const item=economyHeroObject(items[index]);
+        if(item.instance_id!==undefined&&item.instance_id!==null){
+            if(typeof item.instance_id!=='string'||!item.instance_id.length||instances.has(item.instance_id))throw Error('MATCH_EQUIPMENT_STATE_CONFLICT');
+            instances.add(item.instance_id);
+        }
+        if(item.is_equipped===true){if(selected!==-1)throw Error('MATCH_EQUIPMENT_STATE_CONFLICT');selected=index;}
+        else if(item.is_equipped!==undefined&&item.is_equipped!==false)throw Error('MATCH_EQUIPMENT_STATE_CONFLICT');
+    }
+    if(projection===null){
+        if(selected!==-1)throw Error('MATCH_EQUIPMENT_STATE_CONFLICT');
+        return {index:-1,loss:0,durability:0};
+    }
+    const frozen=(equipment.equipped as Record<string,unknown>[])[0],definition=economyHeroObject(frozen.definition);
+    if(selected<0)throw Error('MATCH_EQUIPMENT_STATE_CONFLICT');
+    const current=economyHeroObject(items[selected]);
+    if(current.instance_id!==frozen.instance_id||current.item_id!==frozen.item_id||current.quantity!==1||current.level!==frozen.level
+        ||(current.skill_id!==undefined&&current.skill_id!==definition.skill_id)
+        ||(current.max_battle_uses!==undefined&&current.max_battle_uses!==definition.max_battle_uses)
+        ||typeof current.durability!=='number'||!Number.isSafeInteger(current.durability)||current.durability<0
+        ||current.durability>Number(definition.max_durability))throw Error('MATCH_EQUIPMENT_STATE_CONFLICT');
+    const rules=economyHeroObject(equipment.rules),custom=Number(definition.durability_cost_per_battle);
+    const loss=custom>0?(won?custom:custom*2):Number(won?rules.default_durability_loss_win:rules.default_durability_loss_loss);
+    return {index:selected,loss,durability:Math.max(0,current.durability-loss)};
+}
+function economyCampaignEquipmentSelection(userId:string,inventoryObject:nkruntime.StorageObject):Record<string,unknown>[] {
+    economyMatchUuid(userId);
+    if(!inventoryObject||inventoryObject.userId!==userId||inventoryObject.collection!=='player_inventory'
+        ||inventoryObject.key!=='items'||typeof inventoryObject.version!=='string'||!inventoryObject.version.length
+        ||inventoryObject.version==='*')throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+    const inventory=economyHeroObject(inventoryObject.value).items;
+    if(!Array.isArray(inventory)||inventory.length>2048)throw Error('MATCH_EQUIPMENT_INPUTS_LIMIT');
+    const selected:Record<string,unknown>[]=[],instances=new Set<string>();
+    for(const value of inventory){
+        const item=economyHeroObject(value);
+        if(typeof item.instance_id==='string'){
+            if(instances.has(item.instance_id))throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+            instances.add(item.instance_id);
+        }
+        if(item.is_equipped===true){
+            if(selected.length)throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');selected.push(item);
+        }else if(item.is_equipped!==undefined&&item.is_equipped!==false)throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+    }
+    return selected;
+}
+function economyCampaignEquipmentInputs(nk:nkruntime.Nakama,userId:string,inventoryObject:nkruntime.StorageObject):Record<string,unknown> {
+    const selected=economyCampaignEquipmentSelection(userId,inventoryObject);
+    const configRows=nk.sqlQuery("SELECT value->'talisman_system' AS value FROM game_config WHERE key = 'progression' LIMIT 2",[]);
+    if(configRows.length!==1)throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+    const config=economyHeroObject(configRows[0].value);
+    const rules:Record<string,unknown>={};
+    for(const key of ['max_equipped_talismans','durability_tiers','default_durability_loss_win','default_durability_loss_loss'])rules[key]=config[key];
+    if(config.durability_tiers===undefined)rules.durability_tiers=null;
+    const equipped=selected.map(item=>{
+        economyCampaignText(item.item_id,160,'MATCH_EQUIPMENT_INPUTS_INVALID');
+        if(item.instance_id===undefined||item.level===undefined||item.durability===undefined)throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+        if(!/^talisman_[0-9]+$/.test(String(item.item_id)))throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+        const rows=nk.sqlQuery("SELECT id,attributes FROM game_items WHERE id=$1 AND category='talisman' LIMIT 2",[item.item_id]);
+        if(rows.length!==1||rows[0].id!==item.item_id)throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+        const attrs=economyHeroObject(rows[0].attributes),definition:Record<string,unknown>={};
+        for(const key of ['element','skill_id','max_level','max_durability','max_battle_uses','durability_cost_per_cast',
+            'durability_cost_per_battle','base_stats','stat_growth'])definition[key]=attrs[key];
+        return {instance_id:item.instance_id,item_id:item.item_id,quantity:item.quantity,level:item.level,durability:item.durability,
+            skill_id:item.skill_id===undefined?null:item.skill_id,max_battle_uses:item.max_battle_uses===undefined?null:item.max_battle_uses,
+            current_stats:item.current_stats===undefined?null:economyHeroDecode(item.current_stats),
+            base_rolled_stats:item.base_rolled_stats===undefined?null:economyHeroDecode(item.base_rolled_stats),definition};
+    });
+    const skills=economyCampaignSkillInputs(nk,equipped.map(item=>String(item.definition.skill_id)));
+    return economyCampaignReadEquipmentInputs({version:2,inventory_version:inventoryObject.version,rules,equipped,skills});
+}
+function economyCampaignReadCombatRules(input:unknown):Record<string,unknown> {
+    const data=economyHeroObject(economyHeroBoundedCopy(economyHeroDecode(input)));
+    economyHeroKeys(data,['version','kernel','combat_speed','element_combat']);
+    if(data.version!==1||data.kernel!=='C240-v1')throw Error('MATCH_COMBAT_RULES_INVALID');
+    const speed=economyHeroObject(data.combat_speed);
+    economyHeroKeys(speed,['version','hero_unit','enemy_source_unit','reference_spd','skill_flight_enabled']);
+    if(speed.version!==1||speed.hero_unit!=='spd_points'||speed.enemy_source_unit!=='attacks_per_second'
+        ||speed.reference_spd!==100||speed.skill_flight_enabled!==false)throw Error('MATCH_COMBAT_RULES_INVALID');
+    const elements=['metal','wood','water','fire','earth'],element=economyHeroObject(data.element_combat);
+    economyHeroKeys(element,['ruleset_version','supported_elements','affinity_resistance_ratio','modifier_floor_pct',
+        'talisman_resistance_cap_pct','matchup_modifier_pct','root_levels']);
+    if(element.ruleset_version!==2||!Array.isArray(element.supported_elements)
+        ||element.supported_elements.length!==5||elements.some(id=>(element.supported_elements as unknown[]).filter(x=>x===id).length!==1))
+        throw Error('MATCH_COMBAT_RULES_INVALID');
+    economyCampaignNumber(element.affinity_resistance_ratio,0,Number.MAX_SAFE_INTEGER);
+    economyCampaignNumber(element.modifier_floor_pct,-100,Number.MAX_SAFE_INTEGER);
+    economyCampaignNumber(element.talisman_resistance_cap_pct,0,100);
+    const matrix=economyHeroObject(element.matchup_modifier_pct);economyHeroKeys(matrix,elements);
+    for(const id of elements){
+        const row=economyHeroObject(matrix[id]);economyHeroKeys(row,elements);
+        for(const target of elements)economyCampaignNumber(row[target],-100,Number.MAX_SAFE_INTEGER);
+    }
+    const roots=economyHeroObject(element.root_levels),ids=Object.keys(roots);
+    if(ids.length>32||elements.some(id=>ids.indexOf(id)<0))throw Error('MATCH_COMBAT_RULES_INVALID');
+    for(const id of ids){
+        if(!/^[a-z][a-z0-9_]{0,63}$/.test(id))throw Error('MATCH_COMBAT_RULES_INVALID');
+        const levels=economyHeroObject(roots[id]),keys=Object.keys(levels);
+        if(!keys.length||levels['0']!==0)throw Error('MATCH_COMBAT_RULES_INVALID');
+        for(let i=0;i<keys.length;i++){
+            if(!Object.prototype.hasOwnProperty.call(levels,String(i)))throw Error('MATCH_COMBAT_RULES_INVALID');
+            economyCampaignNumber(levels[String(i)],0,Number.MAX_SAFE_INTEGER);
+        }
+    }
+    return data;
+}
+function economyCampaignCombatRules(preparedProgression:unknown):Record<string,unknown> {
+    const progression=economyHeroObject(preparedProgression),source=economyHeroObject(progression.element_combat);
+    const element:Record<string,unknown>={};
+    for(const key of ['ruleset_version','supported_elements','affinity_resistance_ratio','modifier_floor_pct',
+        'talisman_resistance_cap_pct','matchup_modifier_pct','root_levels'])element[key]=source[key];
+    return economyCampaignReadCombatRules({version:1,kernel:'C240-v1',combat_speed:progression.combat_speed,element_combat:element});
+}
+function economyCampaignReadLawInputs(input:unknown):Record<string,unknown> {
+    const data=economyHeroObject(economyHeroBoundedCopy(economyHeroDecode(input)));
+    economyHeroKeys(data,['version','profile_version','user_level','unlock_level','max_level','state','active']);
+    if(data.version!==1||data.profile_version==='*')throw Error('MATCH_LAW_INPUTS_INVALID');
+    economyCampaignText(data.profile_version,128);
+    const user=economyCampaignNumber(data.user_level,1,Number.MAX_SAFE_INTEGER,true);
+    const unlock=economyCampaignNumber(data.unlock_level,1,500,true),max=economyCampaignNumber(data.max_level,1,100,true);
+    let level=0;
+    if(data.state!==null){
+        const state=economyHeroObject(data.state);economyHeroKeys(state,['level','revision']);
+        level=economyCampaignNumber(state.level,0,max,true);economyCampaignNumber(state.revision,0,Number.MAX_SAFE_INTEGER,true);
+    }
+    if(user>=unlock&&level===0)throw Error('MATCH_LAW_STATE_INVALID');
+    if(user<unlock){if(data.active!==null)throw Error('MATCH_LAW_INPUTS_INVALID');}
+    else {
+        const active=economyHeroObject(data.active);economyHeroKeys(active,['level','aura_id','stats']);
+        if(active.level!==level||TL_VALID_AURAS.indexOf(String(active.aura_id))<0)throw Error('MATCH_LAW_INPUTS_INVALID');
+        const stats=economyHeroObject(active.stats),keys=['persistent_damage_reduction','dot_damage_reduction','control_duration_reduction'];
+        economyHeroKeys(stats,keys);for(const key of keys)economyCampaignNumber(stats[key],0,.95);
+    }
+    return data;
+}
+function economyCampaignLawInputs(profile:nkruntime.StorageObject,config:unknown):Record<string,unknown> {
+    if(!profile||profile.collection!=='player_profiles'||profile.key!=='main')throw Error('MATCH_LAW_INPUTS_INVALID');
+    const value=economyHeroObject(profile.value),rules=economyHeroObject(config),raw=value.than_luan;
+    const state=raw===undefined?null:economyHeroObject(raw);
+    const selected=economyHeroObject(thanLuanBattleSnapshot(value,rules));
+    return economyCampaignReadLawInputs({version:1,profile_version:profile.version,user_level:value.level,
+        unlock_level:rules.unlock_level,max_level:rules.max_level,state:state===null?null:{level:state.level,revision:state.revision},
+        active:Object.keys(selected).length?{level:selected.level,aura_id:selected.aura_id,stats:selected.stats}:null});
+}
+function economyCampaignLoadoutInputs(nk:nkruntime.Nakama,userId:string,heroId:string,
+    profile:nkruntime.StorageObject,heroes:nkruntime.StorageObject,inventory:nkruntime.StorageObject):Record<string,unknown> {
+    economyMatchUuid(userId);economyCampaignText(heroId,160);
+    const selected=economyCampaignEquipmentSelection(userId,inventory);
+    const itemId=selected.length?economyCampaignText(selected[0].item_id,160):null;
+    const rows=nk.sqlQuery(`WITH hero AS MATERIALIZED (
+        SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,starting_skills,skill_pool
+        FROM game_heroes WHERE id=$1 LIMIT 2
+    ), item AS MATERIALIZED (
+        SELECT id,attributes FROM game_items WHERE id=$2 AND category='talisman' LIMIT 2
+    ), skill_ids AS (
+        SELECT jsonb_array_elements_text(skill_pool) AS id FROM hero
+        UNION SELECT 'hero_basic_attack' FROM hero WHERE auto_basic_attack=true
+        UNION SELECT attributes->>'skill_id' FROM item
+    ), skills AS (
+        SELECT id,element,skill_class,activation,skill_type,hero_level_unlock,criteria_unlock,cast_config,levels
+        FROM game_skills WHERE id IN(SELECT id FROM skill_ids) ORDER BY id LIMIT 66
+    ), law_config AS (
+        SELECT unlock_level,max_level,charm_item_id,charm_multiplier FROM game_than_luan_config WHERE id='default' LIMIT 2
+    ), law_levels AS (
+        SELECT level,aura_id,gold_cost::TEXT AS gold_cost,success_rate,materials,
+            persistent_damage_reduction,dot_damage_reduction,control_duration_reduction
+        FROM game_than_luan_levels ORDER BY level ASC LIMIT 101
+    ), config AS (
+        SELECT jsonb_build_object('persistent_leveling',value->'persistent_leveling',
+            'combat_speed',value->'combat_speed','element_combat',value->'element_combat','talisman_system',
+            jsonb_build_object('max_equipped_talismans',value#>'{talisman_system,max_equipped_talismans}',
+                'durability_tiers',value#>'{talisman_system,durability_tiers}',
+                'default_durability_loss_win',value#>'{talisman_system,default_durability_loss_win}',
+                'default_durability_loss_loss',value#>'{talisman_system,default_durability_loss_loss}')) AS value
+        FROM game_config WHERE key='progression' LIMIT 2
+    ), roots AS (
+        SELECT r.id,r.display_name,r.description,r.icon_id,r.max_level,r.active,r.sort_order,
+            r.material_prefix,r.amplification_multiplier,r.use_template,
+            COALESCE((SELECT jsonb_agg(l) FROM (
+                SELECT level,gold_cost::TEXT,success_rate_bps,materials,attributes
+                FROM game_spirit_root_levels WHERE root_id=r.id ORDER BY level LIMIT 101
+            ) l),'[]'::jsonb) AS levels
+        FROM game_spirit_roots r ORDER BY r.sort_order,r.id LIMIT 33
+    ), templates AS (
+        SELECT level,gold_cost::TEXT,success_rate_bps,base_amplification_pct,materials
+        FROM game_spirit_root_level_templates ORDER BY level ASC LIMIT 101
+    ), captured AS MATERIALIZED (SELECT jsonb_build_object(
+        'heroes',COALESCE((SELECT jsonb_agg(h) FROM hero h),'[]'::jsonb),
+        'items',COALESCE((SELECT jsonb_agg(i) FROM item i),'[]'::jsonb),
+        'skills',COALESCE((SELECT jsonb_agg(s) FROM skills s),'[]'::jsonb),
+        'config',COALESCE((SELECT jsonb_agg(c) FROM config c),'[]'::jsonb),
+        'roots',COALESCE((SELECT jsonb_agg(r) FROM roots r),'[]'::jsonb),
+        'templates',COALESCE((SELECT jsonb_agg(t) FROM templates t),'[]'::jsonb),
+        'law_config',COALESCE((SELECT jsonb_agg(c) FROM law_config c),'[]'::jsonb),
+        'law_levels',COALESCE((SELECT jsonb_agg(l) FROM law_levels l),'[]'::jsonb))::TEXT AS catalog_text
+    ), measured AS MATERIALIZED (
+        SELECT catalog_text,octet_length(catalog_text)>262144 AS catalog_limit FROM captured
+    )
+        SELECT CASE WHEN catalog_limit THEN NULL ELSE catalog_text END AS catalog,
+            catalog_limit FROM measured`,[heroId,itemId]);
+    if(rows.length!==1)throw Error('MATCH_LOADOUT_CATALOG_INVALID');
+    if(rows[0].catalog_limit===true)throw Error('MATCH_LOADOUT_CATALOG_LIMIT');
+    const encoded=rows[0].catalog;
+    // PostgreSQL measures the exact UTF-8 text returned by this statement.
+    const wireText=typeof encoded==='string'&&rows[0].catalog_limit===false;
+    const catalog=economyHeroObject(encoded);
+    if(!wireText&&economyCampaignJsonSize(catalog)>262144)throw Error('MATCH_LOADOUT_CATALOG_LIMIT');
+    economyHeroKeys(catalog,['heroes','items','skills','config','roots','templates','law_config','law_levels']);
+    for(const key of ['heroes','items','skills','config','roots','templates','law_config','law_levels']){
+        const entries=catalog[key];
+        const limit=key==='skills'?65:key==='roots'?32:key==='templates'||key==='law_levels'?100:1;
+        if(!Array.isArray(entries)||entries.length>limit)throw Error('MATCH_LOADOUT_CATALOG_INVALID');
+        for(const row of entries)economyHeroObject(row);
+    }
+    if(!(catalog.law_config as unknown[]).length||!(catalog.law_levels as unknown[]).length)throw Error('MATCH_LAW_INPUTS_INVALID');
+    for(const row of catalog.roots as Record<string,unknown>[]){
+        if(!Array.isArray(row.levels)||row.levels.length>100)throw Error('MATCH_LOADOUT_CATALOG_INVALID');
+    }
+    const readOnly={sqlQuery:(sql:string,params:unknown[])=>{
+        const query=sql.replace(/\s+/g,' ').trim();
+        if(query==="SELECT to_regclass('game_than_luan_config') AS cfg_tbl, to_regclass('game_than_luan_levels') AS lvl_tbl"&&params.length===0)
+            return [{cfg_tbl:'game_than_luan_config',lvl_tbl:'game_than_luan_levels'}];
+        if(query==="SELECT unlock_level, max_level, charm_item_id, charm_multiplier FROM game_than_luan_config WHERE id = 'default'"&&params.length===0)
+            return catalog.law_config as Record<string,unknown>[];
+        if(query==='SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials, persistent_damage_reduction, dot_damage_reduction, control_duration_reduction FROM game_than_luan_levels ORDER BY level ASC'&&params.length===0)
+            return catalog.law_levels as Record<string,unknown>[];
+        if(query==='SELECT level, gold_cost::TEXT, success_rate_bps, base_amplification_pct, materials FROM game_spirit_root_level_templates ORDER BY level ASC'
+            &&params.length===0)return catalog.templates as Record<string,unknown>[];
+        if(query===`SELECT r.id,r.display_name,r.description,r.icon_id,r.max_level,r.active,r.sort_order, r.material_prefix,r.amplification_multiplier,r.use_template, COALESCE(jsonb_agg(jsonb_build_object('level',l.level,'gold_cost',l.gold_cost::TEXT, 'success_rate_bps',l.success_rate_bps,'materials',l.materials,'attributes',l.attributes) ORDER BY l.level) FILTER(WHERE l.level IS NOT NULL),'[]'::jsonb) AS levels FROM game_spirit_roots r LEFT JOIN game_spirit_root_levels l ON l.root_id=r.id WHERE ($1='' OR r.id=$1) GROUP BY r.id ORDER BY r.sort_order,r.id`
+            &&params.length===1&&params[0]==='')return catalog.roots as Record<string,unknown>[];
+        if(query===PERSISTENT_LEVELING_SQL&&params.length===0)return catalog.config as Record<string,unknown>[];
+        if(query==="SELECT value->'talisman_system' AS value FROM game_config WHERE key = 'progression' LIMIT 2"&&params.length===0)
+            return (catalog.config as Record<string,unknown>[]).map(row=>({value:economyHeroObject(row.value).talisman_system}));
+        if(query==='SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,starting_skills,skill_pool FROM game_heroes WHERE id=$1 LIMIT 2'
+            &&params.length===1&&params[0]===heroId)return catalog.heroes as Record<string,unknown>[];
+        if(query==="SELECT id,attributes FROM game_items WHERE id=$1 AND category='talisman' LIMIT 2"
+            &&params.length===1&&params[0]===itemId)return catalog.items as Record<string,unknown>[];
+        if(query==='SELECT id,element,skill_class,activation,skill_type,hero_level_unlock,criteria_unlock,cast_config,levels FROM game_skills WHERE id IN(SELECT jsonb_array_elements_text($1::jsonb)) ORDER BY id LIMIT 65'
+            &&params.length===1){
+            const ids=economyHeroIds(params[0]);
+            return (catalog.skills as Record<string,unknown>[]).filter(row=>ids.indexOf(String(row.id))>=0);
+        }
+        throw Error('MATCH_LOADOUT_QUERY_INVALID');
+    }} as unknown as nkruntime.Nakama;
+    const heroInputs=economyCampaignHeroInputs(readOnly,userId,heroId,profile,heroes);
+    const equipmentInputs=economyCampaignEquipmentInputs(readOnly,userId,inventory);
+    const prepared=srOverlayProgression(readOnly,economyHeroObject((catalog.config as Record<string,unknown>[])[0].value));
+    const combatRules=economyCampaignCombatRules(prepared);
+    if(heroInputs.root_levels!==null){
+        const playerRoots=economyHeroObject(heroInputs.root_levels),levels=economyHeroObject(economyHeroObject(combatRules.element_combat).root_levels);
+        for(const id of Object.keys(playerRoots)){
+            const root=levels[id];
+            if(!root||!Object.prototype.hasOwnProperty.call(root,String(playerRoots[id])))throw Error('MATCH_LOADOUT_CATALOG_INVALID');
+        }
+    }
+    const lawInputs=economyCampaignLawInputs(profile,thanLuanConfig(readOnly));
+    return {version:3,source_versions:{player_heroes:heroes.version,player_inventory:inventory.version},
+        hero_inputs:heroInputs,equipment_inputs:equipmentInputs,combat_rules:combatRules,law_inputs:lawInputs};
+}
+function economyWaveNativeRefs(value:unknown,atlas:Record<string,unknown>,ids:Set<string>,depth:number=0,budget={nodes:0}):void {
+    if(++budget.nodes>10000||depth>16)throw Error('MATCH_WAVE_INPUTS_LIMIT');
+    if(Array.isArray(value)){for(const row of value)economyWaveNativeRefs(row,atlas,ids,depth+1,budget);return;}
+    if(!value||typeof value!=='object')return;
+    const object=value as Record<string,unknown>;
+    if(object.skill_id!==undefined){
+        const id=economyCampaignText(object.skill_id,160),skill=economyHeroObject(atlas[id]);
+        if(!Array.isArray(skill.levels)||!skill.levels.some(row=>economyHeroObject(row).level===object.level))throw Error('MATCH_WAVE_INPUTS_INVALID');
+        ids.add(id);
+    }
+    for(const key of Object.keys(object))economyWaveNativeRefs(object[key],atlas,ids,depth+1,budget);
+}
+function economyCampaignResolveWave(doc:any,framework:any,difficulty:string,seed:number,version:string):any {
+    if(doc?.stage_rules?.stage_designer_version===1)return campaignResolve(doc,framework,difficulty,seed,version);
+    if(!['normal','epic','legend'].includes(difficulty)
+        ||!Number.isInteger(seed)||seed<0||seed>4294967295||!EC_ID.test(doc?.id||'')||!EC_ID.test(doc?.arc_id||'')
+        ||typeof doc?.display_name!=='string'||!Array.isArray(doc?.waves)||!doc.waves.length||doc.waves.length>100)
+        throw Error('MATCH_WAVE_INPUTS_INVALID');
+    if(doc?.stage_rules?.enemy_framework_version!==2){
+        let total_count=0,total_exp=0;
+        for(const wave of doc.waves){
+            if(!ecObject(wave)||!Array.isArray(wave.entries)||!wave.entries.length||wave.entries.length>100)throw Error('MATCH_WAVE_INPUTS_INVALID');
+            for(const entry of wave.entries){
+                if(!ecObject(entry)||typeof entry.enemy_id!=='string'||!entry.enemy_id.length||entry.enemy_id.length>128)throw Error('MATCH_WAVE_INPUTS_INVALID');
+                const count=Number(entry.count);
+                if(!Number.isSafeInteger(count)||count<0||count>10000)throw Error('MATCH_WAVE_INPUTS_INVALID');
+                const rawExp=entry.exp!==undefined?entry.exp:entry.modifiers?.exp;
+                const exp=rawExp===undefined?0:Number(rawExp);
+                if(!Number.isSafeInteger(exp)||exp<0)throw Error('MATCH_WAVE_INPUTS_INVALID');
+                total_count+=count;total_exp+=count*exp;
+            }
+        }
+        if(total_count>10000||!Number.isSafeInteger(total_exp))throw Error('MATCH_WAVE_INPUTS_LIMIT');
+        return {version:3,compat_version:1,stage_id:doc.id,difficulty_id:difficulty,content_version:version,seed,stage:ecCopy(doc),total_count,total_exp};
+    }
+    let total_count=0,total_exp=0;
+    for(const wave of doc.waves){
+        if(!ecObject(wave)||!Array.isArray(wave.entries)||!wave.entries.length||wave.entries.length>100)throw Error('MATCH_WAVE_INPUTS_INVALID');
+        for(const entry of wave.entries){
+            if(!ecObject(entry)||!ecObject(entry.difficulty_overrides||{}))throw Error('MATCH_WAVE_INPUTS_INVALID');
+            for(const mode of ['normal','epic','legend']){
+                const override=(entry.difficulty_overrides||{})[mode]||{};
+                if(!ecObject(override)||Object.keys(override).some(k=>!['level','skills','skills_by_element','loadout_template_id'].includes(k)))throw Error('MATCH_WAVE_INPUTS_INVALID');
+                if(ecValidateEntry(Object.assign({},entry,override),framework,doc))throw Error('MATCH_WAVE_INPUTS_INVALID');
+            }
+            if(!Number.isSafeInteger(entry.exp)||entry.exp<0)throw Error('MATCH_WAVE_INPUTS_INVALID');
+            total_count+=entry.count;total_exp+=entry.count*entry.exp;
+        }
+    }
+    if(total_count>10000||!Number.isSafeInteger(total_exp))throw Error('MATCH_WAVE_INPUTS_LIMIT');
+    return {version:2,stage_id:doc.id,difficulty_id:difficulty,content_version:version,seed,stage:ecCopy(doc),total_count,total_exp};
+}
+function economyCampaignReadWaveInputs(input:unknown):Record<string,unknown> {
+    try {
+        const data=economyHeroObject(economyHeroBoundedCopy(economyHeroDecode(input,1048576),{bytes:1048576,nodes:200000,depth:16,array:10000}));
+        economyHeroKeys(data,['version','run_id','stage_id','difficulty_id','content_version','seed','document','framework','total_count','total_exp']);
+        if(data.version!==1||data.seed!==campaignPlanSeed(economyMatchUuid(data.run_id)))throw Error('MATCH_WAVE_INPUTS_INVALID');
+        economyCampaignText(data.stage_id,128);economyCampaignText(data.content_version,128);
+        const doc=economyHeroObject(data.document),framework=economyHeroObject(data.framework);
+        if(doc.id!==data.stage_id||['normal','epic','legend'].indexOf(String(data.difficulty_id))<0)throw Error('MATCH_WAVE_INPUTS_INVALID');
+        for(const pair of [['species',64],['skill_atlas',128],['loadout_templates',64]]){
+            if(Object.keys(economyHeroObject(framework[String(pair[0])])).length>Number(pair[1]))throw Error('MATCH_WAVE_INPUTS_LIMIT');
+        }
+        for(const key of ['native_defaults','enemy_skill_bindings'])economyWaveNativeRefs(framework[key],economyHeroObject(framework.skill_atlas),new Set<string>());
+        const plan=economyCampaignResolveWave(doc,framework,String(data.difficulty_id),Number(data.seed),String(data.content_version));
+        if(data.total_count!==plan.total_count||data.total_exp!==plan.total_exp)throw Error('MATCH_WAVE_INPUTS_INVALID');
+        economyCampaignNumber(data.total_count,1,10000,true);economyCampaignNumber(data.total_exp,0,Number.MAX_SAFE_INTEGER,true);
+        return data;
+    } catch(error){
+        throw Error(String(error).indexOf('LIMIT')>=0?'MATCH_WAVE_INPUTS_LIMIT':'MATCH_WAVE_INPUTS_INVALID');
+    }
+}
+function economyCampaignWaveInputs(document:unknown,frameworkInput:unknown,difficulty:string,runId:string,contentVersion:string):Record<string,unknown> {
+    const doc=economyHeroObject(document),framework=economyHeroObject(frameworkInput);
+    economyMatchUuid(runId);economyCampaignText(contentVersion,128);
+    if(economyCampaignJsonSize(doc)>1048576)throw Error('MATCH_WAVE_INPUTS_LIMIT');
+    const seed=campaignPlanSeed(runId),plan=economyCampaignResolveWave(doc,framework,difficulty,seed,contentVersion);
+    if(plan.compat_version===1){
+        const compatSelected:Record<string,unknown>={catalog_version:framework.catalog_version,compat_version:1,species:{},skill_atlas:{},loadout_templates:{}};
+        return economyCampaignReadWaveInputs({version:1,run_id:runId,stage_id:doc.id,difficulty_id:difficulty,
+            content_version:contentVersion,seed,document:doc,framework:compatSelected,total_count:plan.total_count,total_exp:plan.total_exp});
+    }
+    const species=new Set<string>(),skills=new Set<string>(),templates=new Set<string>();
+    const atlas=economyHeroObject(framework.skill_atlas),pool=economyHeroObject(framework.loadout_templates||{});
+    for(const wave of doc.waves as Record<string,unknown>[])for(const entry of wave.entries as Record<string,unknown>[]){
+        species.add(String(entry.species_id));
+        const overrides=economyHeroObject(entry.difficulty_overrides||{});
+        for(const mode of ['normal','epic','legend']){
+            const effective=Object.assign({},entry,overrides[mode]||{});
+            let branches:unknown[];
+            if(effective.loadout_template_id){
+                const id=String(effective.loadout_template_id);templates.add(id);branches=Object.values(economyHeroObject(pool[id]));
+            }else if(effective.skills_by_element)branches=Object.values(economyHeroObject(effective.skills_by_element));
+            else branches=[effective.skills];
+            for(const refs of branches){
+                if(!Array.isArray(refs))throw Error('MATCH_WAVE_INPUTS_INVALID');
+                for(const ref of refs)skills.add(economyCampaignText(economyHeroObject(ref).skill_id,160));
+            }
+        }
+    }
+    const selected:Record<string,unknown>=Object.assign({},framework,{species:{},skill_atlas:{},loadout_templates:{}});
+    for(const id of Array.from(species).sort())(selected.species as Record<string,unknown>)[id]=economyHeroObject(framework.species)[id];
+    if(framework.enemy_skill_bindings!==undefined){
+        const keys=new Set<string>(Array.from(species));
+        for(const row of Object.values(selected.species as Record<string,unknown>)){
+            const data=economyHeroObject(row);if(typeof data.visual_definition_id==='string')keys.add(data.visual_definition_id);
+            if(Array.isArray(data.presentation_variants))for(const id of data.presentation_variants)keys.add(String(id));
+        }
+        const bindings=economyHeroObject(framework.enemy_skill_bindings),kept:Record<string,unknown>={};
+        for(const key of Object.keys(bindings))if(keys.has(key))kept[key]=bindings[key];
+        selected.enemy_skill_bindings=kept;
+    }
+    for(const key of ['native_defaults','enemy_skill_bindings'])economyWaveNativeRefs(selected[key],atlas,skills);
+    if(species.size>64||skills.size>128||templates.size>64)throw Error('MATCH_WAVE_INPUTS_LIMIT');
+    for(const id of Array.from(skills).sort())(selected.skill_atlas as Record<string,unknown>)[id]=atlas[id];
+    for(const id of Array.from(templates).sort())(selected.loadout_templates as Record<string,unknown>)[id]=pool[id];
+    return economyCampaignReadWaveInputs({version:1,run_id:runId,stage_id:doc.id,difficulty_id:difficulty,
+        content_version:contentVersion,seed,document:doc,framework:selected,total_count:plan.total_count,total_exp:plan.total_exp});
+}
+function combatLevelingValue(input:unknown):{version:number;max_level:number;exp_required:number[]} {
+    const rules=economyHeroObject(input);economyHeroKeys(rules,['version','max_level','exp_required']);
+    if(rules.version!==1)throw Error('COMBAT_LEVELING_INVALID');
+    const max=economyCampaignNumber(rules.max_level,1,500,true),table=rules.exp_required;
+    if(!Array.isArray(table)||table.length!==max)throw Error('COMBAT_LEVELING_INVALID');
+    for(let i=0;i<table.length;i++){
+        economyCampaignNumber(table[i],i===max-1?0:1,Number.MAX_SAFE_INTEGER,true);
+        if(i===max-1&&table[i]!==0)throw Error('COMBAT_LEVELING_INVALID');
+    }
+    return {version:1,max_level:max,exp_required:table.slice()};
+}
+interface CombatProgressionState {version:number;level:number;exp:number;earned_choices:number;}
+function combatProgressionInitial(input:unknown):CombatProgressionState {
+    combatLevelingValue(input);
+    return {version:1,level:1,exp:0,earned_choices:0};
+}
+function combatProgressionAdvance(input:unknown,stateInput:unknown,awardInput:unknown):{state:CombatProgressionState;level_gains:number} {
+    const rules=combatLevelingValue(input),state=economyHeroObject(stateInput),award=economyHeroObject(awardInput);
+    economyHeroKeys(state,['version','level','exp','earned_choices']);economyHeroKeys(award,['exp','direct_levels']);
+    if(state.version!==1)throw Error('COMBAT_PROGRESSION_INVALID');
+    const before=economyCampaignNumber(state.level,1,rules.max_level,true);
+    let level=before,exp=economyCampaignNumber(state.exp,0,Number.MAX_SAFE_INTEGER,true);
+    const choices=economyCampaignNumber(state.earned_choices,0,rules.max_level-1,true);
+    if(choices!==level-1||(level===rules.max_level?exp!==0:exp>=rules.exp_required[level-1]))throw Error('COMBAT_PROGRESSION_INVALID');
+    let remaining=economyCampaignNumber(award.exp,0,Number.MAX_SAFE_INTEGER,true);
+    const direct=economyCampaignNumber(award.direct_levels,0,Number.MAX_SAFE_INTEGER,true);
+    if(direct>0){level+=Math.min(direct,rules.max_level-level);exp=0;}
+    else {
+        while(level<rules.max_level&&remaining>0){
+            const needed=rules.exp_required[level-1]-exp;
+            if(remaining<needed){exp+=remaining;remaining=0;}
+            else {remaining-=needed;level++;exp=0;}
+        }
+        if(level===rules.max_level)exp=0;
+    }
+    return {state:{version:1,level,exp,earned_choices:choices+level-before},level_gains:level-before};
+}
+function economyCampaignBoostInputs(input:unknown):Record<string,unknown> {
+    const raw=input===undefined?{}:economyHeroObject(input),boosts:Record<string,unknown>={};
+    economyHeroKeys(raw,Object.keys(raw).filter(key=>key==='exp'||key==='gold'));
+    for(const key of ['exp','gold']){
+        if(raw[key]===undefined||raw[key]===null){boosts[key]=null;continue;}
+        const value=economyHeroObject(raw[key]);economyHeroKeys(value,['multiplier','expires_at_ms']);
+        boosts[key]={multiplier:economyCampaignNumber(value.multiplier,1,5),expires_at_ms:economyCampaignNumber(value.expires_at_ms,0,Number.MAX_SAFE_INTEGER,true)};
+    }
+    return boosts;
+}
+function economyCampaignReadRoadmap(input:unknown):Record<string,unknown> {
+    const data=economyHeroObject(economyHeroBoundedCopy(economyHeroDecode(input,196608),{bytes:196608,nodes:50000,depth:5,array:8192}));
+    economyHeroKeys(data,['version','arcs','stages','levels']);
+    if(data.version!==1||!Array.isArray(data.arcs)||!Array.isArray(data.stages)||!Array.isArray(data.levels)
+        ||!data.arcs.length||data.arcs.length>128||!data.stages.length||data.stages.length>2048||data.levels.length>6144)throw Error('MATCH_ROADMAP_INVALID');
+    const arcs=new Set<string>(),stages=new Set<string>(),orders=new Set<string>(),pairs=new Set<string>();
+    for(const value of data.arcs){
+        const row=economyHeroObject(value);economyHeroKeys(row,['id','level_min','sort_order']);
+        const id=economyCampaignText(row.id,128);economyCampaignNumber(row.level_min,0,1000,true);
+        economyCampaignNumber(row.sort_order,Number.MIN_SAFE_INTEGER,Number.MAX_SAFE_INTEGER,true);
+        const order=String(row.sort_order);if(arcs.has(id)||orders.has(order))throw Error('MATCH_ROADMAP_INVALID');arcs.add(id);orders.add(order);
+    }
+    orders.clear();
+    for(const value of data.stages){
+        const row=economyHeroObject(value);economyHeroKeys(row,['id','arc_id','sort_order']);
+        const id=economyCampaignText(row.id,128),arc=economyCampaignText(row.arc_id,128);
+        economyCampaignNumber(row.sort_order,Number.MIN_SAFE_INTEGER,Number.MAX_SAFE_INTEGER,true);
+        const order=JSON.stringify([arc,row.sort_order]);if(!arcs.has(arc)||stages.has(id)||orders.has(order))throw Error('MATCH_ROADMAP_INVALID');stages.add(id);orders.add(order);
+    }
+    for(const value of data.levels){
+        const row=economyHeroObject(value);economyHeroKeys(row,['stage_id','level_id','sort_order']);
+        const stage=economyCampaignText(row.stage_id,128),level=economyCampaignText(row.level_id,64);
+        economyCampaignNumber(row.sort_order,Number.MIN_SAFE_INTEGER,Number.MAX_SAFE_INTEGER,true);
+        const pair=JSON.stringify([stage,level]);if(!stages.has(stage)||pairs.has(pair))throw Error('MATCH_ROADMAP_INVALID');pairs.add(pair);
+    }
+    return data;
+}
+function economyCampaignRoadmapScope(nk:nkruntime.Nakama,input:unknown,preValidated:boolean=false):{nk:nkruntime.Nakama;roadmap:Record<string,unknown>} {
+    const cat = (nk as any).__c277Catalog as C277StaticCatalog | undefined;
+    const roadmap = (preValidated && input && typeof input === 'object' ? input : economyCampaignReadRoadmap(input)) as Record<string, unknown>;
+    const cacheKey = cat && roadmap === cat.roadmap ? 'cat:' + cat.stamp : '';
+    let idx = cacheKey ? (_C277_ROADMAP_SCOPE_MAP.get(cacheKey) as { roadmap: Record<string, unknown>; arcs: Record<string, unknown>[]; arcById: Record<string, Record<string, unknown>>; stages: Record<string, unknown>[]; stagesByArc: Record<string, Record<string, unknown>[]>; stageById: Record<string, Record<string, unknown>>; joined: Record<string, unknown>[] } | undefined) : undefined;
+    if (!idx) {
+        const textOrder=(a:unknown,b:unknown)=>String(a)<String(b)?-1:String(a)>String(b)?1:0;
+        const order=(a:Record<string,unknown>,b:Record<string,unknown>)=>Number(a.sort_order)-Number(b.sort_order)||textOrder(a.id,b.id);
+        const arcs=(roadmap.arcs as Record<string,unknown>[]).slice().sort(order);
+        const stages=(roadmap.stages as Record<string,unknown>[]).slice().sort(order);
+        const levels=roadmap.levels as Record<string,unknown>[];
+        const arcById:Record<string,Record<string,unknown>>={},stagesByArc:Record<string,Record<string,unknown>[]>={},stageById:Record<string,Record<string,unknown>>={};
+        for(const a of arcs)arcById[String(a.id)]=a;
+        for(const s of stages){stageById[String(s.id)]=s;const aid=String(s.arc_id);if(!stagesByArc[aid])stagesByArc[aid]=[];stagesByArc[aid].push(s);}
+        const joined:Record<string,unknown>[]=[];
+        for(const stage of stages.slice().sort((a,b)=>textOrder(a.arc_id,b.arc_id)||order(a,b))){
+            const owned=levels.filter(row=>row.stage_id===stage.id).slice().sort((a,b)=>Number(a.sort_order)-Number(b.sort_order)||textOrder(a.level_id,b.level_id));
+            for(const level of owned)joined.push({stage_id:stage.id,arc_id:stage.arc_id,level_id:level.level_id});
+        }
+        idx={roadmap,arcs,arcById,stages,stagesByArc,stageById,joined};
+        if(cacheKey){
+            _C277_ROADMAP_SCOPE_MAP.clear();
+            _C277_ROADMAP_SCOPE_MAP.set(cacheKey, idx as unknown as Record<string, unknown>);
+        }
+    }
+    const scoped=Object.create(nk) as nkruntime.Nakama;
+    const copy=(rows:Record<string,unknown>[])=>rows.map(r=>Object.assign({},r));
+    scoped.sqlQuery=(sql:string,params:unknown[]=[])=>{
+        if(sql==='SELECT id FROM game_arcs WHERE level_min <= $1 ORDER BY sort_order')return copy(idx!.arcs.filter(row=>Number(row.level_min)<=Number(params[0])).map(row=>({id:row.id})));
+        if(sql==='SELECT id, level_min, sort_order FROM game_arcs ORDER BY sort_order')return copy(idx!.arcs);
+        if(sql==='SELECT id FROM game_stages WHERE arc_id = $1 ORDER BY sort_order')return copy((idx!.stagesByArc[String(params[0])]||[]).map(row=>({id:row.id})));
+        if(sql==='SELECT id FROM game_stages WHERE arc_id = $1 ORDER BY sort_order LIMIT 1')return copy((idx!.stagesByArc[String(params[0])]||[]).slice(0,1).map(row=>({id:row.id})));
+        if(sql==='SELECT arc_id, sort_order FROM game_stages WHERE id = $1'){const s=idx!.stageById[String(params[0])];return s?[{arc_id:s.arc_id,sort_order:s.sort_order}]:[];}
+        if(sql==='SELECT id FROM game_stages WHERE arc_id = $1 AND sort_order > $2 ORDER BY sort_order LIMIT 1'){
+            const list=idx!.stagesByArc[String(params[0])]||[],minO=Number(params[1]);
+            for(const row of list)if(Number(row.sort_order)>minO)return [{id:row.id}];
+            return [];
+        }
+        if(sql==='SELECT sort_order FROM game_arcs WHERE id = $1'){const a=idx!.arcById[String(params[0])];return a?[{sort_order:a.sort_order}]:[];}
+        if(sql==='SELECT id FROM game_arcs WHERE sort_order > $1 ORDER BY sort_order LIMIT 1'){
+            const minO=Number(params[0]);
+            for(const row of idx!.arcs)if(Number(row.sort_order)>minO)return [{id:row.id}];
+            return [];
+        }
+        if(sql==='SELECT s.id AS stage_id,s.arc_id,l.level_id FROM game_stages s JOIN game_stage_levels l ON l.stage_id=s.id ORDER BY s.arc_id,s.sort_order,l.sort_order')
+            return copy(idx!.joined);
+        if(/\bgame_(arcs|stages|stage_levels)\b/i.test(sql))throw Error('MATCH_ROADMAP_QUERY_INVALID');
+        return nk.sqlQuery(sql,params);
+    };
+    return {nk:scoped,roadmap};
+}
+function economyCampaignReadSettlementInputs(input:unknown):Record<string,unknown> {
+    const raw=economyHeroObject(input);
+    economyHeroKeys(raw,raw.version===2?['version','stamina','boosts','roadmap']:['version','stamina','boosts']);
+    const data=economyHeroObject(economyHeroBoundedCopy({version:raw.version,stamina:raw.stamina,boosts:raw.boosts},{bytes:4096,nodes:64,depth:5,array:4}));
+    if(data.version!==1&&data.version!==2)throw Error('MATCH_SETTLEMENT_INPUTS_INVALID');
+    const limits=economyHeroObject(data.stamina);economyHeroKeys(limits,['stamina_max','stamina_storage_max']);
+    const active=economyCampaignNumber(limits.stamina_max,1,Number.MAX_SAFE_INTEGER,true);
+    economyCampaignNumber(limits.stamina_storage_max,active,Number.MAX_SAFE_INTEGER,true);
+    economyHeroKeys(economyHeroObject(data.boosts),['exp','gold']);
+    const result:Record<string,unknown>={version:data.version,stamina:limits,boosts:economyCampaignBoostInputs(data.boosts)};
+    if(data.version===2)result.roadmap=economyCampaignReadRoadmap(raw.roadmap);
+    return result;
+}
+function economyCampaignSnapshot(nk:nkruntime.Nakama,userId:string,heroId:string,profile:nkruntime.StorageObject,
+    heroes:nkruntime.StorageObject,inventory:nkruntime.StorageObject,stageId:string,difficulty:string,runId:string,expectedContentVersion:string):Record<string,unknown> {
+    economyCampaignText(stageId,128);economyMatchUuid(runId);economyCampaignText(expectedContentVersion,128);
+    if(['normal','epic','legend'].indexOf(difficulty)<0)throw Error('MATCH_CAMPAIGN_SOURCE_INVALID');
+    const cachedCat=(nk as any).__c277Catalog as C277StaticCatalog|undefined;
+    if(cachedCat){
+        economyMatchUuid(userId);economyCampaignText(heroId,160);
+        if(cachedCat.contentVersion==='0'||cachedCat.contentVersion!==expectedContentVersion
+            ||String(cachedCat.enemyFramework.catalog_version)!==cachedCat.contentVersion)throw Error('MATCH_CAMPAIGN_CONTENT_CHANGED');
+        const swKey=stageId+':'+difficulty;
+        let sw=cachedCat.stageWaveCache[swKey] as {wave_base:Record<string,unknown>;reward_base:Record<string,unknown>;min_time:number;stamina_cost:number;total_exp:number;doc_size_ok:boolean}|undefined;
+        if(!sw){
+            const stRow=cachedCat.stagesById[stageId],lvlRow=cachedCat.stageLevelsByPair[swKey];
+            const wRows=c277StageWaves(cachedCat,nk,stageId);
+            if(!stRow||!lvlRow||!wRows||!wRows.length||!cachedCat.release)throw Error('MATCH_CAMPAIGN_SOURCE_INVALID');
+            const waves=wRows.map(row=>({id:row.wave_id,display_name:row.display_name||'',entries:row.entries} as Record<string,unknown>));
+            const rules=economyHeroObject(stRow.stage_rules||{}),rates=economyHeroObject(rules.wave_element_rates||{});
+            for(const wave of waves)if(rates[String(wave.id)])wave.element_rates=rates[String(wave.id)];
+            const docObj={id:stRow.id,arc_id:stRow.arc_id,display_name:stRow.display_name,stage_rules:rules,waves};
+            const waveBuilt=economyCampaignWaveInputs(docObj,cachedCat.enemyFramework,difficulty,runId,cachedCat.contentVersion);
+            if(docObj.stage_rules&&Number((docObj.stage_rules as Record<string,unknown>).stage_designer_version)===1){
+                const errs=campaignValidate(docObj,cachedCat.enemyFramework);
+                if(errs.length)throw Error('MATCH_WAVE_INPUTS_INVALID');
+                cachedCat.validatedStageDocs[stageId]=true;
+            }
+            const minTime=Math.min(120000,Math.max(3000,waves.length*1500));
+            const relRules=cachedCat.release.rules;
+            const rewardBuilt=economyCampaignRewardSnapshot(nk,stageId,difficulty,{max_stage_base_exp:waveBuilt.total_exp,min_win_duration_ms:minTime},
+                {stage_sweep:relRules.stage_sweep,tower_sweep:relRules.tower_sweep});
+            const lootRows:string[]=[];
+            for(const k of ['loot_table','boss_loot_table']){
+                const tbl=parseJsonb(lvlRow[k]);
+                if(Array.isArray(tbl))for(const it of tbl)if(it&&typeof it==='object'&&typeof (it as Record<string,unknown>).item_id==='string')lootRows.push(String((it as Record<string,unknown>).item_id));
+            }
+            const reqGrantIds=new Set<string>(lootRows);
+            reqGrantIds.add('campaign_sweep_ticket');reqGrantIds.add('tower_sweep_ticket');
+            if(difficulty==='legend'&&stRow.is_boss===true&&/^stage_[1-7]_10$/.test(stageId)){
+                for(const tal of cachedCat.talismansList)reqGrantIds.add('talisman_fragment_'+String(tal.id));
+            }
+            const grantRows:Record<string,unknown>[]=[];
+            for(const gid of Array.from(reqGrantIds)){
+                const gi=cachedCat.itemsById[gid];
+                if(gi)grantRows.push({id:gi.id,stackable:gi.stackable,max_stack:gi.max_stack});
+            }
+            rewardBuilt.grant_inputs=economyCampaignCaptureGrantInputs(grantRows,rewardBuilt);
+            (rewardBuilt as unknown as Record<string,unknown>).version=2;
+            const waveBase=Object.assign({},waveBuilt);
+            delete (waveBase as Record<string,unknown>).run_id;delete (waveBase as Record<string,unknown>).seed;
+            sw={
+                wave_base:waveBase,
+                reward_base:rewardBuilt as unknown as Record<string,unknown>,
+                min_time:minTime,
+                stamina_cost:economyCampaignNumber(lvlRow.stamina_cost,0,Number.MAX_SAFE_INTEGER,true),
+                total_exp:Number(waveBuilt.total_exp),
+                doc_size_ok:true
+            };
+            cachedCat.stageWaveCache[swKey]=sw as unknown as Record<string,unknown>;
+        }
+        const selectedEq=economyCampaignEquipmentSelection(userId,inventory);
+        const itemId=selectedEq.length?economyCampaignText(selectedEq[0].item_id,160,'MATCH_EQUIPMENT_INPUTS_INVALID'):'';
+        const hKey=heroId+':'+itemId;
+        let hs=cachedCat.heroStaticCache[hKey] as {definition:Record<string,unknown>;skills:Record<string,unknown>[];eqRules:Record<string,unknown>;eqDef:Record<string,unknown>|null;eqSkills:Record<string,unknown>[]}|undefined;
+        if(!hs){
+            const heroRow=cachedCat.heroesById[heroId];
+            if(!heroRow)throw Error('MATCH_HERO_INPUTS_INVALID');
+            const starting=economyHeroIds(heroRow.starting_skills),pool=economyHeroIds(heroRow.skill_pool);
+            const hSkillIds=pool.slice();if(heroRow.auto_basic_attack&&hSkillIds.indexOf('hero_basic_attack')<0)hSkillIds.push('hero_basic_attack');
+            if(hSkillIds.length>64)throw Error('MATCH_HERO_INPUTS_LIMIT');hSkillIds.sort();
+            const hSkills=economyCampaignSkillInputs(nk,hSkillIds);
+            economyCampaignValidateSkills(hSkills,hSkillIds);
+            const defObj={element:heroRow.element,auto_basic_attack:heroRow.auto_basic_attack,basic_attack_range:heroRow.basic_attack_range,
+                attributes:economyHeroDecode(heroRow.attributes),level_up_stats:economyHeroDecode(heroRow.level_up_stats),starting_skills:starting,skill_pool:pool};
+            const tsCfg=economyHeroObject(cachedCat.rawProgression.talisman_system);
+            const eqRules:Record<string,unknown>={max_equipped_talismans:tsCfg.max_equipped_talismans,
+                durability_tiers:tsCfg.durability_tiers===undefined?null:tsCfg.durability_tiers,
+                default_durability_loss_win:tsCfg.default_durability_loss_win,default_durability_loss_loss:tsCfg.default_durability_loss_loss};
+            let eqDef:Record<string,unknown>|null=null,eqSkills:Record<string,unknown>[]=[];
+            if(itemId){
+                if(!/^talisman_[0-9]+$/.test(itemId))throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+                const itRow=cachedCat.itemsById[itemId];
+                if(!itRow||itRow.category!=='talisman')throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+                const attrs=economyHeroObject(itRow.attributes);
+                eqDef={};
+                for(const k of ['element','skill_id','max_level','max_durability','max_battle_uses','durability_cost_per_cast','durability_cost_per_battle','base_stats','stat_growth'])eqDef[k]=attrs[k];
+                eqSkills=economyCampaignSkillInputs(nk,[String(eqDef.skill_id)]);
+                economyCampaignValidateSkills(eqSkills,[String(eqDef.skill_id)]);
+            }
+            hs={definition:defObj,skills:hSkills,eqRules,eqDef,eqSkills};
+            cachedCat.heroStaticCache[hKey]=hs as unknown as Record<string,unknown>;
+        }
+        for(const pair of [[profile,'player_profiles','main'],[heroes,'player_heroes','states']]){
+            const row=pair[0] as nkruntime.StorageObject;
+            if(!row||row.userId!==userId||row.collection!==pair[1]||row.key!==pair[2]
+                ||typeof row.version!=='string'||!row.version.length||row.version==='*')throw Error('MATCH_HERO_INPUTS_INVALID');
+        }
+        const profVal=economyHeroObject(profile.value),states=economyHeroObject(heroes.value).heroes;
+        if(!Array.isArray(states)||states.length>256)throw Error('MATCH_HERO_INPUTS_LIMIT');
+        const hSel=states.filter(v=>economyHeroObject(v).hero_id===heroId);
+        if(hSel.length!==1||hSel[0].owned!==true)throw Error('MATCH_HERO_NOT_OWNED');
+        const caps=cachedCat.persistentLevelingRules;
+        const userLevel=economyCampaignNumber(profVal.level,1,caps.max_user_level,true);
+        const heroLevel=economyCampaignNumber(hSel[0].level,1,Math.min(userLevel,caps.max_hero_level),true);
+        const mainEl=profVal.main_element===undefined?null:profVal.main_element;
+        if(mainEl!==null)economyCampaignText(mainEl,64);
+        economyHeroNumericMap(profVal.element_affinities,true);
+        const rootLevels=profVal.elements===undefined?null:economyHeroNumericMap(profVal.elements,true,true);
+        if(rootLevels!==null){
+            const combatRoots=economyHeroObject(economyHeroObject(cachedCat.combatRules.element_combat).root_levels);
+            for(const id of Object.keys(rootLevels)){
+                const root=combatRoots[id];
+                if(!root||!Object.prototype.hasOwnProperty.call(root,String(rootLevels[id])))throw Error('MATCH_LOADOUT_CATALOG_INVALID');
+            }
+        }
+        const heroInputs:Record<string,unknown>={
+            version:1,hero_id:heroId,profile_version:profile.version,heroes_version:heroes.version,
+            user_level:userLevel,hero_level:heroLevel,main_element:mainEl,
+            element_affinities:profVal.element_affinities,root_levels:rootLevels,
+            leveling:{max_user_level:caps.max_user_level,max_hero_level:caps.max_hero_level,
+                user_exp_required:caps.user_exp_required,hero_exp_required:caps.hero_exp_required},
+            definition:hs.definition,skills:hs.skills
+        };
+        const equipped=selectedEq.map(item=>{
+            const def=hs!.eqDef!;
+            const cap=economyCampaignNumber(def.max_level,1,1000,true,'MATCH_EQUIPMENT_INPUTS_INVALID'),durCap=economyCampaignNumber(def.max_durability,1,100,true,'MATCH_EQUIPMENT_INPUTS_INVALID');
+            economyCampaignText(item.instance_id,160,'MATCH_EQUIPMENT_INPUTS_INVALID');economyCampaignText(item.item_id,160,'MATCH_EQUIPMENT_INPUTS_INVALID');
+            if(item.quantity!==1)throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+            economyCampaignNumber(item.level,1,cap,true,'MATCH_EQUIPMENT_INPUTS_INVALID');economyCampaignNumber(item.durability,0,durCap,true,'MATCH_EQUIPMENT_INPUTS_INVALID');
+            if(item.skill_id!==undefined&&item.skill_id!==null&&item.skill_id!==def.skill_id)throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+            if(item.max_battle_uses!==undefined&&item.max_battle_uses!==null&&item.max_battle_uses!==def.max_battle_uses)throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+            if(item.current_stats!==undefined&&item.current_stats!==null)economyHeroNumericMap(item.current_stats);
+            if(item.base_rolled_stats!==undefined&&item.base_rolled_stats!==null)economyHeroNumericMap(item.base_rolled_stats);
+            return {instance_id:item.instance_id,item_id:item.item_id,quantity:item.quantity,level:item.level,durability:item.durability,
+                skill_id:item.skill_id===undefined?null:item.skill_id,max_battle_uses:item.max_battle_uses===undefined?null:item.max_battle_uses,
+                current_stats:item.current_stats===undefined?null:economyHeroDecode(item.current_stats),
+                base_rolled_stats:item.base_rolled_stats===undefined?null:economyHeroDecode(item.base_rolled_stats),definition:def};
+        });
+        const equipmentInputs={version:2,inventory_version:inventory.version,rules:hs.eqRules,equipped,skills:hs.eqSkills};
+        const lawInputs=economyCampaignLawInputs(profile,cachedCat.thanLuanCfg);
+        const rel=cachedCat.release!;
+        const waveInputs=Object.assign({},sw.wave_base,{run_id:runId,seed:campaignPlanSeed(runId)});
+        const roadmap=cachedCat.roadmap;
+        if(!(roadmap.stages as Record<string,unknown>[]).some(r=>r.id===stageId)
+            ||(roadmap.levels as Record<string,unknown>[]).every(r=>r.stage_id!==stageId||r.level_id!==difficulty))
+            throw Error('MATCH_SNAPSHOT_INVALID');
+        const snapshot:Record<string,unknown>={
+            version:3,
+            source_versions:{player_heroes:heroes.version,player_inventory:inventory.version},
+            hero_inputs:heroInputs,
+            equipment_inputs:equipmentInputs,
+            combat_rules:cachedCat.combatRules,
+            law_inputs:lawInputs,
+            snapshot_version:3,
+            run_id:runId,
+            stage_id:stageId,
+            difficulty_id:difficulty,
+            combat_leveling:cachedCat.combatLeveling,
+            content_version:cachedCat.contentVersion,
+            config_version:rel.config_version,
+            rule_version:'campaign-v3:'+rel.config_version+':'+cachedCat.contentVersion,
+            wave_inputs:waveInputs,
+            reward_rules:sw.reward_base,
+            max_stage_base_exp:sw.total_exp,
+            min_win_duration_ms:sw.min_time,
+            stamina_cost:sw.stamina_cost,
+            settlement_inputs:{version:2,stamina:rel.rules.stamina,boosts:economyCampaignBoostInputs(profVal.gameplay_boosts),roadmap}
+        };
+        return snapshot;
+    }
+    let captured:Record<string,unknown>|null=null,calls=0;
+    const captureNk={sqlQuery:(sql:string,params:unknown[])=>{
+        if(calls++||params.length!==2||sql.indexOf('WITH hero AS MATERIALIZED')!==0)throw Error('MATCH_CAMPAIGN_SOURCE_INVALID');
+        const result=nk.sqlQuery(`WITH loadout AS MATERIALIZED (${sql}), stage AS (
+            SELECT id,arc_id,display_name,stage_rules,exp_weight,is_boss FROM game_stages WHERE id=$3 LIMIT 2
+        ), difficulty AS (
+            SELECT exp_multiplier,gold_reward,loot_table,boss_loot_table,stamina_cost FROM game_stage_levels WHERE stage_id=$3 AND level_id=$4 LIMIT 2
+        ), waves AS (
+            SELECT wave_id,display_name,entries,wave_index FROM game_stage_waves WHERE stage_id=$3 ORDER BY wave_index LIMIT 101
+        ), framework AS (SELECT value->'enemy_framework' AS value,value->'combat_leveling' AS combat_leveling FROM game_config WHERE key='progression' LIMIT 2),
+        catalog_state AS (SELECT COALESCE(metadata->>'runtime_version',active_release::TEXT) AS version FROM enemy_catalog_state WHERE id=1 LIMIT 2),
+        release AS (SELECT config_version,jsonb_build_object('stage_sweep',snapshot#>'{system,stage_sweep}',
+            'tower_sweep',snapshot#>'{system,tower_sweep}','stamina',jsonb_build_object(
+            'stamina_max',snapshot#>'{system,stamina_max}','stamina_storage_max',snapshot#>'{system,stamina_storage_max}')) AS rules FROM remote_config_releases ORDER BY config_version DESC LIMIT 1),
+        arcs AS (SELECT id,element FROM game_arcs WHERE id IN(SELECT arc_id FROM stage) LIMIT 2),
+        talismans AS (SELECT id,element,tier FROM game_talismans WHERE $4='legend' AND EXISTS(
+            SELECT 1 FROM stage WHERE is_boss=true AND id ~ '^stage_[1-7]_10$') ORDER BY tier,id LIMIT 513
+        ), requested_items AS (
+            SELECT DISTINCT item->>'item_id' AS id FROM difficulty d CROSS JOIN LATERAL jsonb_array_elements(
+                CASE WHEN jsonb_typeof(d.loot_table)='array' THEN d.loot_table ELSE '[]'::jsonb END ||
+                CASE WHEN jsonb_typeof(d.boss_loot_table)='array' THEN d.boss_loot_table ELSE '[]'::jsonb END) item
+                WHERE jsonb_typeof(item->'item_id')='string'
+            UNION SELECT 'campaign_sweep_ticket' UNION SELECT 'tower_sweep_ticket'
+            UNION SELECT 'talisman_fragment_'||id::text FROM talismans
+        ), grant_items AS (
+            SELECT i.id,i.stackable,i.max_stack FROM game_items i JOIN requested_items r ON r.id=i.id ORDER BY i.id LIMIT 1283
+        ),
+        roadmap AS (SELECT jsonb_build_object('version',1,
+            'arcs',(SELECT COALESCE(jsonb_agg(a),'[]'::jsonb) FROM (SELECT id,level_min,sort_order FROM game_arcs ORDER BY sort_order,id LIMIT 129) a),
+            'stages',(SELECT COALESCE(jsonb_agg(s),'[]'::jsonb) FROM (SELECT id,arc_id,sort_order FROM game_stages ORDER BY arc_id,sort_order,id LIMIT 2049) s),
+            'levels',(SELECT COALESCE(jsonb_agg(l),'[]'::jsonb) FROM (SELECT stage_id,level_id,sort_order FROM game_stage_levels ORDER BY stage_id,sort_order,level_id LIMIT 6145) l)) AS value),
+        source AS MATERIALIZED (SELECT jsonb_build_object('grant_items',COALESCE((SELECT jsonb_agg(i) FROM grant_items i),'[]'::jsonb),
+            'roadmap',COALESCE((SELECT jsonb_agg(r) FROM roadmap r),'[]'::jsonb),
+            'loadout',COALESCE((SELECT jsonb_agg(l) FROM loadout l),'[]'::jsonb),
+            'stage',COALESCE((SELECT jsonb_agg(s) FROM stage s),'[]'::jsonb),
+            'difficulty',COALESCE((SELECT jsonb_agg(d) FROM difficulty d),'[]'::jsonb),
+            'waves',COALESCE((SELECT jsonb_agg(w) FROM waves w),'[]'::jsonb),
+            'framework',COALESCE((SELECT jsonb_agg(f) FROM framework f),'[]'::jsonb),
+            'catalog_state',COALESCE((SELECT jsonb_agg(c) FROM catalog_state c),'[]'::jsonb),
+            'release',COALESCE((SELECT jsonb_agg(r) FROM release r),'[]'::jsonb),
+            'arcs',COALESCE((SELECT jsonb_agg(a) FROM arcs a),'[]'::jsonb),
+            'talismans',COALESCE((SELECT jsonb_agg(t) FROM talismans t),'[]'::jsonb)) AS value)
+        SELECT CASE WHEN octet_length(value::TEXT)>2097152 THEN NULL ELSE value END AS source,
+            octet_length(value::TEXT)>2097152 AS source_limit FROM source`,params.concat([stageId,difficulty]));
+        if(result.length!==1)throw Error('MATCH_CAMPAIGN_SOURCE_INVALID');
+        if(result[0].source_limit===true)throw Error('MATCH_CAMPAIGN_SOURCE_LIMIT');
+        const source=economyHeroObject(economyHeroDecode(result[0].source,2097152));
+        if(economyCampaignJsonSize(source)>2097152)throw Error('MATCH_CAMPAIGN_SOURCE_LIMIT');
+        economyHeroKeys(source,['loadout','stage','difficulty','waves','framework','catalog_state','release','arcs','talismans','roadmap','grant_items']);
+        for(const key of Object.keys(source)){
+            const values=source[key],limit=key==='waves'?100:key==='talismans'?512:key==='grant_items'?1282:1;
+            if(!Array.isArray(values)||values.length>limit||(!values.length&&['arcs','talismans','grant_items'].indexOf(key)<0))throw Error('MATCH_CAMPAIGN_SOURCE_INVALID');
+            for(const row of values)economyHeroObject(row);
+        }
+        captured=source;return source.loadout as Record<string,unknown>[];
+    }} as unknown as nkruntime.Nakama;
+    const loadout=economyCampaignLoadoutInputs(captureNk,userId,heroId,profile,heroes,inventory);
+    if(!captured)throw Error('MATCH_CAMPAIGN_SOURCE_INVALID');
+    const source=captured as Record<string,Record<string,unknown>[]>,stage=source.stage[0],level=source.difficulty[0];
+    const framework=economyHeroObject(source.framework[0].value),content=economyCampaignText(source.catalog_state[0].version,128);
+    if(content==='0'||content!==expectedContentVersion||String(framework.catalog_version)!==content)throw Error('MATCH_CAMPAIGN_CONTENT_CHANGED');
+    const waves=source.waves.map(row=>({id:row.wave_id,display_name:row.display_name||'',entries:row.entries} as Record<string,unknown>));
+    const rules=economyHeroObject(stage.stage_rules||{}),rates=economyHeroObject(rules.wave_element_rates||{});
+    for(const wave of waves)if(rates[String(wave.id)])wave.element_rates=rates[String(wave.id)];
+    const waveInputs=economyCampaignWaveInputs({id:stage.id,arc_id:stage.arc_id,display_name:stage.display_name,stage_rules:rules,waves},framework,difficulty,runId,content);
+    const minTime=Math.min(120000,Math.max(3000,waves.length*1500));
+    const readOnly={sqlQuery:(sql:string,params:unknown[])=>{
+        if(sql==='SELECT exp_weight,is_boss,arc_id FROM game_stages WHERE id=$1 LIMIT 2'&&params.length===1&&params[0]===stageId)return source.stage;
+        if(sql==='SELECT exp_multiplier,gold_reward,loot_table,boss_loot_table FROM game_stage_levels WHERE stage_id=$1 AND level_id=$2 LIMIT 2'
+            &&params.length===2&&params[0]===stageId&&params[1]===difficulty)return source.difficulty;
+        if(sql==='SELECT element FROM game_arcs WHERE id = $1 LIMIT 2'&&params.length===1&&params[0]===stage.arc_id)return source.arcs;
+        if(sql==='SELECT id, element FROM game_talismans WHERE tier = $1 ORDER BY id LIMIT 257'&&params.length===1)
+            return source.talismans.filter(row=>row.tier===params[0]);
+        throw Error('MATCH_CAMPAIGN_SOURCE_INVALID');
+    }} as unknown as nkruntime.Nakama;
+    const released=economyHeroObject(source.release[0].rules),configVersion=economyCampaignNumber(source.release[0].config_version,1,Number.MAX_SAFE_INTEGER,true);
+    const reward=economyCampaignRewardSnapshot(readOnly,stageId,difficulty,{max_stage_base_exp:waveInputs.total_exp,min_win_duration_ms:minTime},
+        {stage_sweep:released.stage_sweep,tower_sweep:released.tower_sweep});
+    reward.grant_inputs=economyCampaignCaptureGrantInputs(source.grant_items,reward);reward.version=2;
+    const snapshot=Object.assign({},loadout,{snapshot_version:3,run_id:runId,stage_id:stageId,difficulty_id:difficulty,
+        combat_leveling:combatLevelingValue(source.framework[0].combat_leveling),
+        content_version:content,config_version:configVersion,rule_version:economyCampaignText('campaign-v3:'+configVersion+':'+content,128),
+        wave_inputs:waveInputs,reward_rules:reward,max_stage_base_exp:waveInputs.total_exp,min_win_duration_ms:minTime,
+        stamina_cost:economyCampaignNumber(level.stamina_cost,0,Number.MAX_SAFE_INTEGER,true),
+        settlement_inputs:economyCampaignReadSettlementInputs({version:2,stamina:released.stamina,boosts:economyCampaignBoostInputs(economyHeroObject(profile.value).gameplay_boosts),roadmap:source.roadmap[0].value})});
+    if(economyCampaignJsonbSize(snapshot)>262144)throw Error('MATCH_CAMPAIGN_SOURCE_LIMIT');
+    return economyCampaignReadSnapshot(snapshot);
+}
+function economyCampaignReadSnapshot(input:unknown):Record<string,unknown> {
+    try {
+        const data=economyHeroObject(economyHeroBoundedCopy(economyHeroDecode(input,1048576),{bytes:1048576,nodes:250000,depth:20,array:10000}));
+        const keys=['version','source_versions','hero_inputs','equipment_inputs','combat_rules','law_inputs',
+            'snapshot_version','run_id','stage_id','difficulty_id','content_version','config_version','rule_version',
+            'wave_inputs','reward_rules','max_stage_base_exp','min_win_duration_ms','stamina_cost'];
+        if(data.snapshot_version===2||data.snapshot_version===3)keys.push('combat_leveling');
+        if(data.snapshot_version===3)keys.push('settlement_inputs');
+        economyHeroKeys(data,keys);
+        if([1,2,3].indexOf(data.snapshot_version as number)<0||data.version!==3)throw Error('MATCH_SNAPSHOT_INVALID');
+        if(data.snapshot_version===2||data.snapshot_version===3)data.combat_leveling=combatLevelingValue(data.combat_leveling);
+        if(data.snapshot_version===3)data.settlement_inputs=economyCampaignReadSettlementInputs(data.settlement_inputs);
+        if(data.snapshot_version===3&&economyHeroObject(data.settlement_inputs).version===2){
+            const roadmap=economyHeroObject(economyHeroObject(data.settlement_inputs).roadmap);
+            const stage=(roadmap.stages as Record<string,unknown>[]).find(row=>row.id===data.stage_id);
+            if(!stage||(roadmap.levels as Record<string,unknown>[]).every(row=>row.stage_id!==data.stage_id||row.level_id!==data.difficulty_id))throw Error('MATCH_SNAPSHOT_INVALID');
+            if(stage.arc_id!==economyHeroObject(economyHeroObject(data.wave_inputs).document).arc_id)throw Error('MATCH_SNAPSHOT_INVALID');
+        }
+        economyMatchUuid(data.run_id);economyCampaignText(data.stage_id,128);economyCampaignText(data.content_version,128);
+        const config=economyCampaignNumber(data.config_version,1,Number.MAX_SAFE_INTEGER,true);
+        if(data.content_version==='0'||data.rule_version!=='campaign-v'+data.snapshot_version+':'+config+':'+data.content_version)throw Error('MATCH_SNAPSHOT_INVALID');
+        economyCampaignText(data.rule_version,128);economyCampaignNumber(data.stamina_cost,0,Number.MAX_SAFE_INTEGER,true);
+        const sources=economyHeroObject(data.source_versions);economyHeroKeys(sources,['player_heroes','player_inventory']);
+        for(const key of Object.keys(sources)){economyCampaignText(sources[key],128);if(sources[key]==='*')throw Error('MATCH_SNAPSHOT_INVALID');}
+        const hero=economyCampaignReadHeroInputs(data.hero_inputs),equipment=economyCampaignReadEquipmentInputs(data.equipment_inputs);
+        const combat=economyCampaignReadCombatRules(data.combat_rules),law=economyCampaignReadLawInputs(data.law_inputs);
+        const wave=economyCampaignReadWaveInputs(data.wave_inputs),reward=economyCampaignReadRewardRules(data.reward_rules);
+        if(equipment.version!==2||hero.heroes_version!==sources.player_heroes||equipment.inventory_version!==sources.player_inventory
+            ||hero.profile_version!==law.profile_version||hero.user_level!==law.user_level)throw Error('MATCH_SNAPSHOT_INVALID');
+        if(wave.run_id!==data.run_id||wave.stage_id!==data.stage_id||wave.difficulty_id!==data.difficulty_id
+            ||wave.content_version!==data.content_version||String(economyHeroObject(wave.framework).catalog_version)!==data.content_version
+            ||reward.stage_id!==data.stage_id||reward.difficulty_id!==data.difficulty_id
+            ||reward.arc_id!==economyHeroObject(wave.document).arc_id||reward.max_base_exp!==wave.total_exp
+            ||data.max_stage_base_exp!==wave.total_exp)throw Error('MATCH_SNAPSHOT_INVALID');
+        const waves=economyHeroObject(wave.document).waves as unknown[];
+        const minimum=Math.min(120000,Math.max(3000,waves.length*1500));
+        if(data.min_win_duration_ms!==minimum||reward.min_win_duration_ms!==minimum)throw Error('MATCH_SNAPSHOT_INVALID');
+        if(hero.root_levels!==null){
+            const levels=economyHeroObject(economyHeroObject(combat.element_combat).root_levels),owned=economyHeroObject(hero.root_levels);
+            for(const id of Object.keys(owned))if(!levels[id]||!Object.prototype.hasOwnProperty.call(levels[id],String(owned[id])))throw Error('MATCH_SNAPSHOT_INVALID');
+        }
+        return Object.assign(data,{hero_inputs:hero,equipment_inputs:equipment,combat_rules:combat,law_inputs:law,wave_inputs:wave,reward_rules:reward});
+    }catch(_error){throw Error('MATCH_SNAPSHOT_INVALID');}
 }
 function progressionMaxUserLevel(nk:nkruntime.Nakama):number{return persistentLeveling(nk).max_user_level;}
 function progressionMaxHeroLevel(nk:nkruntime.Nakama):number{return persistentLeveling(nk).max_hero_level;}
@@ -581,7 +2349,7 @@ function progressionApplyUser(nk: nkruntime.Nakama, profile: any, awarded: numbe
 }
 
 function progressionReconcileLevelUnlocks(nk: nkruntime.Nakama, profile: any): void {
-    thanLuanReconcile(profile, thanLuanConfig(nk));
+    thanLuanReconcile(profile, thanLuanReconcileConfig(nk));
     const level = Number(profile.level || 1);
     const arcs = nk.sqlQuery("SELECT id FROM game_arcs WHERE level_min <= $1 ORDER BY sort_order", [level]);
     const unlockedArcs: string[] = Array.isArray(profile.unlocked_arcs) ? profile.unlocked_arcs : [];
@@ -600,24 +2368,134 @@ function progressionReconcileLevelUnlocks(nk: nkruntime.Nakama, profile: any): v
     profile.unlocked_stages = unlockedStages;
 }
 
-// C178: permanent character progression; profile/inventory/request receipt share one CAS batch.
-function thanLuanConfig(nk: nkruntime.Nakama): any {
-    const rows = nk.sqlQuery("SELECT value FROM game_config WHERE key='progression'", []);
-    const config = rows.length ? cpObject(rows[0].value).than_luan : null;
-    if (!config || config.schema_version !== 2 || config.unlock_level !== 30 || config.max_level !== 50
-        ||config.charm_item_id!=='than_luan_boost_charm'||config.charm_multiplier!==1.5
-        || !Array.isArray(config.levels) || config.levels.length !== 50) throw Error('THAN_LUAN_CONFIG_INVALID');
-    for (let i=0;i<50;i++) {
-        const row=config.levels[i], cost=row && row.cost, stats=row && row.stats;
-        if (!row || row.level!==i+1 || row.aura_id!=='tl_'+(Math.floor(i/10)+1) || !cost || !stats
-            || !Number.isSafeInteger(cost.quantity) || cost.quantity<0
-            || !Number.isSafeInteger(cost.gold)||cost.gold<0||!Number.isInteger(row.success_rate)||row.success_rate<1||row.success_rate>100
-            || (i===0 ? cost.quantity!==0 || cost.item_id!=='' : cost.quantity===0 || ['law_fragment_low','law_fragment_medium','law_fragment_high'].indexOf(cost.item_id)<0)
-            || ['persistent_damage_reduction','dot_damage_reduction','control_duration_reduction'].some(k=>!Number.isFinite(stats[k])||stats[k]<0||stats[k]>.95)) throw Error('THAN_LUAN_CONFIG_INVALID');
+// C178 v2: permanent character progression backed by relational tables (with legacy game_config fallback for isolated tests).
+const TL_VALID_AURAS = ['tl_1', 'tl_2', 'tl_3', 'tl_4', 'tl_5'];
+
+function tlReadRelationalConfig(nk: nkruntime.Nakama): any | null {
+    const existsRows = nk.sqlQuery("SELECT to_regclass('game_than_luan_config') AS cfg_tbl, to_regclass('game_than_luan_levels') AS lvl_tbl", []);
+    if (!existsRows.length || !existsRows[0].cfg_tbl || !existsRows[0].lvl_tbl) return null;
+    const cfgRows = nk.sqlQuery("SELECT unlock_level, max_level, charm_item_id, charm_multiplier FROM game_than_luan_config WHERE id = 'default'", []);
+    if (!cfgRows.length) return null;
+    const lvlRows = nk.sqlQuery(
+        `SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials,
+            persistent_damage_reduction, dot_damage_reduction, control_duration_reduction
+         FROM game_than_luan_levels ORDER BY level ASC`,
+        []
+    );
+    if (!lvlRows.length) return null;
+    const c = cfgRows[0];
+    return {
+        schema_version: 2,
+        unlock_level: Number(c.unlock_level),
+        max_level: Number(c.max_level),
+        charm_item_id: String(c.charm_item_id || ''),
+        charm_multiplier: Number(c.charm_multiplier),
+        levels: lvlRows.map((row: any) => {
+            const rawMats = parseJsonb(row.materials);
+            if (!Array.isArray(rawMats)) throw Error('THAN_LUAN_CONFIG_INVALID');
+            const mats = rawMats.map((m: any) => {
+                if (!m || typeof m !== 'object' || Array.isArray(m) || typeof m.item_id !== 'string'
+                    || (typeof m.quantity !== 'number' && (typeof m.quantity !== 'string' || !/^(0|[1-9][0-9]*)$/.test(m.quantity))))
+                    throw Error('THAN_LUAN_CONFIG_INVALID');
+                return {item_id:m.item_id,quantity:Number(m.quantity)};
+            });
+            const firstMat = mats[0];
+            return {
+                level: Number(row.level),
+                aura_id: String(row.aura_id || ''),
+                stats: {
+                    persistent_damage_reduction: Number(row.persistent_damage_reduction),
+                    dot_damage_reduction: Number(row.dot_damage_reduction),
+                    control_duration_reduction: Number(row.control_duration_reduction),
+                },
+                success_rate: Number(row.success_rate),
+                materials: mats,
+                cost: {
+                    item_id: firstMat ? firstMat.item_id : '',
+                    quantity: firstMat ? firstMat.quantity : 0,
+                    gold: Number(row.gold_cost),
+                },
+            };
+        }),
+    };
+}
+
+function tlNormalizeAndValidateConfig(config: any): any {
+    if (!config || config.schema_version !== 2
+        || !Number.isInteger(config.unlock_level) || config.unlock_level < 1 || config.unlock_level > 500
+        || !Number.isInteger(config.max_level) || config.max_level < 1 || config.max_level > 100
+        || typeof config.charm_item_id !== 'string' || !config.charm_item_id.trim()
+        || !Number.isFinite(Number(config.charm_multiplier)) || Number(config.charm_multiplier) < 1 || Number(config.charm_multiplier) > 10
+        || !Array.isArray(config.levels) || config.levels.length !== config.max_level) {
+        throw Error('THAN_LUAN_CONFIG_INVALID');
+    }
+    for (let i = 0; i < config.max_level; i++) {
+        const row = config.levels[i], stats = row && row.stats, cost = row && row.cost;
+        if (!row || row.level !== i + 1 || TL_VALID_AURAS.indexOf(String(row.aura_id || '')) < 0 || !stats) {
+            throw Error('THAN_LUAN_CONFIG_INVALID');
+        }
+        const gold = Number(cost && cost.gold !== undefined ? cost.gold : 0);
+        const rate = Number(row.success_rate);
+        if (!Number.isSafeInteger(gold) || gold < 0 || !Number.isInteger(rate) || rate < 0 || rate > 100) {
+            throw Error('THAN_LUAN_CONFIG_INVALID');
+        }
+        if (row.materials !== undefined && !Array.isArray(row.materials)) throw Error('THAN_LUAN_CONFIG_INVALID');
+        const mats = Array.isArray(row.materials)
+            ? row.materials.map((m: any) => {
+                if (!m || typeof m !== 'object' || Array.isArray(m) || typeof m.item_id !== 'string'
+                    || (typeof m.quantity !== 'number' && (typeof m.quantity !== 'string' || !/^(0|[1-9][0-9]*)$/.test(m.quantity))))
+                    throw Error('THAN_LUAN_CONFIG_INVALID');
+                return {item_id:m.item_id,quantity:Number(m.quantity)};
+            })
+            : (cost && cost.item_id && Number(cost.quantity) > 0 ? [{ item_id: String(cost.item_id), quantity: Number(cost.quantity) }] : []);
+        const seenMaterials = new Set<string>();
+        if (mats.length > 20 || mats.some((m: any) => {
+            if (!m.item_id.trim() || m.item_id.length > 200 || m.item_id === config.charm_item_id
+                || seenMaterials.has(m.item_id) || !Number.isSafeInteger(m.quantity) || m.quantity <= 0) return true;
+            seenMaterials.add(m.item_id);
+            return false;
+        })) {
+            throw Error('THAN_LUAN_CONFIG_INVALID');
+        }
+        row.materials = mats;
+        if (!row.cost) {
+            row.cost = { item_id: mats[0] ? mats[0].item_id : '', quantity: mats[0] ? mats[0].quantity : 0, gold };
+        }
+        if (['persistent_damage_reduction', 'dot_damage_reduction', 'control_duration_reduction'].some(
+            k => typeof stats[k] !== 'number' || !Number.isFinite(stats[k]) || stats[k] < 0 || stats[k] > .95
+        )) {
+            throw Error('THAN_LUAN_CONFIG_INVALID');
+        }
     }
     return config;
 }
 
+function thanLuanConfig(nk: nkruntime.Nakama): any {
+    const relational = tlReadRelationalConfig(nk);
+    if (relational) return tlNormalizeAndValidateConfig(relational);
+    const rows = nk.sqlQuery("SELECT value FROM game_config WHERE key='progression'", []);
+    const config = rows.length ? cpObject(rows[0].value).than_luan : null;
+    return tlNormalizeAndValidateConfig(config);
+}
+
+function tlOverlayProgression(nk: nkruntime.Nakama, progression: Record<string, unknown>): Record<string, unknown> {
+    const relational = tlReadRelationalConfig(nk);
+    if (relational) {
+        progression.than_luan = tlNormalizeAndValidateConfig(relational);
+    }
+    return progression;
+}
+
+function thanLuanReconcileConfig(nk:nkruntime.Nakama):{unlock_level:number;max_level:number} {
+    const reader=(nk as unknown as {__readFrozenLawLimits?:()=>{unlock_level:number;max_level:number}}).__readFrozenLawLimits;
+    return typeof reader==='function'?reader():thanLuanConfig(nk);
+}
+function economyCampaignLawScope(nk:nkruntime.Nakama,input:unknown,preValidated:boolean=false):{nk:nkruntime.Nakama;law:Record<string,unknown>} {
+    const law=preValidated?(input as Record<string,unknown>):economyCampaignReadLawInputs(input),scoped=Object.create(nk) as nkruntime.Nakama;
+    (scoped as unknown as {__readFrozenLawLimits:()=>{unlock_level:number;max_level:number}}).__readFrozenLawLimits=
+        ()=>({unlock_level:Number(law.unlock_level),max_level:Number(law.max_level)});
+    return {nk:scoped,law};
+}
 function thanLuanReconcile(profile:any, config:any):boolean {
     if (profile.than_luan===undefined) {
         profile.than_luan={level:Number(profile.level||1)>=config.unlock_level?1:0,revision:0};return true;
@@ -640,8 +2518,12 @@ function thanLuanStats(profile:any, config:any):any {
 }
 
 function thanLuanResponse(profile:any, inventory:any, config:any):any {
-    const level=profile.than_luan.level, materials:any={};
-    for(const item of cpArray(inventory.items))if(item&&['law_fragment_low','law_fragment_medium','law_fragment_high',config.charm_item_id].indexOf(item.item_id)>=0){
+    const level=profile.than_luan.level, materials:any={}, watchedIds:Record<string,boolean>={[config.charm_item_id]:true};
+    for(const lvl of cpArray(config.levels)){
+        for(const m of cpArray(lvl&&lvl.materials))if(m&&m.item_id)watchedIds[String(m.item_id)]=true;
+        if(lvl&&lvl.cost&&lvl.cost.item_id)watchedIds[String(lvl.cost.item_id)]=true;
+    }
+    for(const item of cpArray(inventory.items))if(item&&watchedIds[String(item.item_id)]){
         if(!Number.isSafeInteger(item.quantity)||item.quantity<0)throw Error('THAN_LUAN_INVENTORY_INVALID');
         materials[item.item_id]=(materials[item.item_id]||0)+item.quantity;
         if(!Number.isSafeInteger(materials[item.item_id]))throw Error('THAN_LUAN_INVENTORY_INVALID');
@@ -664,21 +2546,75 @@ function getThanLuanState(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkru
     }catch(_e){return JSON.stringify({success:false,code:'STATE_UNAVAILABLE',message:'Chưa tải được Pháp Tắc. Hãy thử lại.'});}
 }
 
-function upgradeThanLuan(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
+function upgradeThanLuan(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
+    if (!ctx.env || ctx.env.LOG_ECONOMY_ENABLED !== 'true')
+        return upgradeThanLuanPlan(ctx,logger,nk,payload,null);
+    let operation:EconomyProfileCommand|null=null;
+    try {
+        const req=JSON.parse(payload||'{}');
+        if(!req||typeof req!=='object'||Array.isArray(req)||
+           !Number.isSafeInteger(req.expected_level)||req.expected_level<1||req.expected_level>100||
+           !Number.isSafeInteger(req.expected_revision)||req.expected_revision<0||typeof req.use_charm!=='boolean')
+            throw Error('INVALID_PROFILE_COMMAND');
+        const command={expected_level:req.expected_level,expected_revision:req.expected_revision,use_charm:req.use_charm};
+        operation=economyProfileBegin(ctx,nk,'upgrade_than_luan',payload,command);
+        if(!operation)throw Error('ECONOMY_UNAVAILABLE');
+        if(operation.prior!==null)return operation.prior;
+        const result=upgradeThanLuanPlan(ctx,logger,nk,payload,operation);
+        const decision=JSON.parse(result);
+        const sealable=['LEVEL_CONFLICT','REVISION_CONFLICT','MAX_LEVEL','INSUFFICIENT_MATERIALS',
+            'INSUFFICIENT_GOLD','INSUFFICIENT_CHARM','FEATURE_LOCKED'];
+        if(decision.success===false && sealable.indexOf(decision.code)>=0){
+            // A legacy writer may have committed this request before cutover.
+            // Never replace that receipt with a new rejection after config drift.
+            const legacy=nk.storageRead([{collection:'player_item_requests',
+                key:'than_luan_'+operation.requestId,userId:ctx.userId}]);
+            if(legacy.length)return result;
+            const profile=nk.storageRead([{collection:'player_profiles',key:'main',userId:ctx.userId}]);
+            if(profile.length!==1)throw Error('ECONOMY_UNAVAILABLE');
+            const rejection=Object.assign({},decision,{receipt_state:'rejected',request_id:operation.requestId});
+            const limits=economyRejectionLimits(ctx);
+            const rows=nk.sqlQuery('SELECT log_economy.commit_profile_rejection($1::uuid,$2,$3,$4,$5::jsonb,$6,$7::jsonb,$8::jsonb,$9::int,$10::int) AS result',
+                [ctx.userId,operation.scope,operation.source,operation.requestId,JSON.stringify(operation.command),
+                 profile[0].version,JSON.stringify(profile[0].value),JSON.stringify(rejection),limits[0],limits[1]]);
+            if(rows.length!==1)throw Error('ECONOMY_UNAVAILABLE');
+            const winner=parseJsonb(rows[0].result);
+            if(!winner||typeof winner!=='object'||Array.isArray(winner)||typeof winner.success!=='boolean')throw Error('ECONOMY_UNAVAILABLE');
+            return JSON.stringify(winner);
+        }
+        if(decision.attempted!==true){
+            const replay=economyProfileBegin(ctx,nk,operation.source,payload,command);
+            if(replay&&replay.prior!==null)return replay.prior;
+        }
+        return result;
+    } catch(error) {
+        if(operation){
+            try {
+                const replay=economyProfileBegin(ctx,nk,operation.source,payload,operation.command);
+                if(replay&&replay.prior!==null)return replay.prior;
+            } catch(replayError) {return economyProfileError(replayError);}
+        }
+        return economyProfileError(error);
+    }
+}
+
+function upgradeThanLuanPlan(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string,
+    operation:EconomyProfileCommand|null):string {
     const fail=(code:string,message:string)=>JSON.stringify({success:false,code,message});
     if(!ctx.userId)return fail('AUTH_REQUIRED','Cần đăng nhập.');
     let req:any;try{req=JSON.parse(payload||'{}');}catch(_e){return fail('INVALID_REQUEST','Yêu cầu không hợp lệ.');}
     if(!req||typeof req.request_id!=='string'||!/^[a-zA-Z0-9_-]{8,128}$/.test(req.request_id)
-        ||!Number.isSafeInteger(req.expected_level)||req.expected_level<1||req.expected_level>50
+        ||!Number.isSafeInteger(req.expected_level)||req.expected_level<1||req.expected_level>100
         ||!Number.isSafeInteger(req.expected_revision)||req.expected_revision<0||typeof req.use_charm!=='boolean')return fail('INVALID_REQUEST','Yêu cầu không hợp lệ.');
     let config:any;try{config=thanLuanConfig(nk);}catch(_e){return fail('CONFIG_INVALID','Cấu hình Pháp Tắc chưa sẵn sàng.');}
+    if(req.expected_level>config.max_level)return fail('INVALID_REQUEST','Cấp độ nâng cấp vượt quá giới hạn.');
     const receiptRef={collection:'player_item_requests',key:'than_luan_'+req.request_id,userId:ctx.userId};
     const rows=nk.storageRead([{collection:'player_profiles',key:'main',userId:ctx.userId},{collection:'player_inventory',key:'items',userId:ctx.userId},receiptRef]);
     const p=rows.find(r=>r.collection==='player_profiles'), inv=rows.find(r=>r.collection==='player_inventory'), receipt=rows.find(r=>r.collection==='player_item_requests');
     if(!p||!inv)return fail('PROFILE_INCOMPLETE','Chưa tải đủ nhân vật.');
     const profile=cpObject(p.value), inventory=cpObject(inv.value);
     try{thanLuanReconcile(profile,config);}catch(_e){return fail('STATE_INVALID','Tiến độ Pháp Tắc không hợp lệ.');}
-    if(Number(profile.level||1)<config.unlock_level)return fail('FEATURE_LOCKED','Pháp Tắc mở ở Lv.30.');
+    if(Number(profile.level||1)<config.unlock_level)return fail('FEATURE_LOCKED',`Pháp Tắc mở ở Lv.${config.unlock_level}.`);
     if(receipt){
         if(receipt.value.expected_level!==req.expected_level||receipt.value.expected_revision!==req.expected_revision||receipt.value.use_charm!==req.use_charm)return fail('REQUEST_CONFLICT','Mã yêu cầu đã được dùng.');
         return JSON.stringify(Object.assign(thanLuanResponse(profile,inventory,config),receipt.value.outcome,{duplicate:true}));
@@ -686,35 +2622,47 @@ function upgradeThanLuan(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkrun
     if(profile.than_luan.level!==req.expected_level)return fail('LEVEL_CONFLICT','Tiến độ đã thay đổi. Hãy tải lại.');
     if(profile.than_luan.revision!==req.expected_revision)return fail('REVISION_CONFLICT','Lần nâng cấp đã thay đổi. Hãy tải lại.');
     if(profile.than_luan.level>=config.max_level)return fail('MAX_LEVEL','Đã đạt cấp tối đa.');
-    const cost=config.levels[profile.than_luan.level].cost;
+    const targetRow=config.levels[profile.than_luan.level];
+    const cost=targetRow.cost;
+    const requiredMats:any[]=Array.isArray(targetRow.materials)&&targetRow.materials.length?targetRow.materials:(cost&&cost.item_id&&cost.quantity>0?[{item_id:cost.item_id,quantity:cost.quantity}]:[]);
     let response:any;try{response=thanLuanResponse(profile,inventory,config);}catch(_e){return fail('INVENTORY_INVALID','Nguyên liệu không hợp lệ.');}
-    if((response.state.materials[cost.item_id]||0)<cost.quantity)return fail('INSUFFICIENT_MATERIALS','Không đủ Mảnh pháp tắc.');
-    const resources=cpObject(profile.resources),gold=Number(resources.gold||0);
-    if(!Number.isSafeInteger(gold)||gold<cost.gold)return fail('INSUFFICIENT_GOLD','Không đủ vàng.');
+    for(const mat of requiredMats){
+        if((response.state.materials[mat.item_id]||0)<Number(mat.quantity))return fail('INSUFFICIENT_MATERIALS','Không đủ nguyên liệu Pháp Tắc.');
+    }
+    const resources=cpObject(profile.resources),gold=Number(resources.gold||0),goldCost=Number(cost&&cost.gold||0);
+    if(!Number.isSafeInteger(gold)||gold<goldCost)return fail('INSUFFICIENT_GOLD','Không đủ vàng.');
     if(req.use_charm&&(response.state.materials[config.charm_item_id]||0)<1)return fail('INSUFFICIENT_CHARM','Không đủ Pháp Tắc Phù.');
-    let remaining=cost.quantity;
-    for(const item of inventory.items)if(item.item_id===cost.item_id){const spend=Math.min(item.quantity,remaining);item.quantity-=spend;remaining-=spend;}
-    inventory.items=inventory.items.filter((i:any)=>i.item_id!==cost.item_id||i.quantity>0);
+    for(const mat of requiredMats){
+        let remaining=Number(mat.quantity);
+        for(const item of inventory.items)if(item.item_id===mat.item_id&&remaining>0){const spend=Math.min(item.quantity,remaining);item.quantity-=spend;remaining-=spend;}
+        inventory.items=inventory.items.filter((i:any)=>i.item_id!==mat.item_id||i.quantity>0);
+    }
     if(req.use_charm){
         const charm=inventory.items.find((i:any)=>i.item_id===config.charm_item_id&&i.quantity>0);
         charm.quantity--;inventory.items=inventory.items.filter((i:any)=>i.item_id!==config.charm_item_id||i.quantity>0);
     }
-    resources.gold=gold-cost.gold;profile.resources=resources;
+    resources.gold=gold-goldCost;profile.resources=resources;
     const successRate=Math.min(100,Math.round(config.levels[profile.than_luan.level].success_rate*(req.use_charm?config.charm_multiplier:1)));
     const upgraded=Math.random()<successRate/100;
     const outcome={attempted:true,consumed:true,upgraded,charm_consumed:req.use_charm,success_rate:successRate,
         previous_level:profile.than_luan.level,new_level:profile.than_luan.level+(upgraded?1:0)};
     profile.than_luan={level:profile.than_luan.level+(upgraded?1:0),revision:profile.than_luan.revision+1};
-    try{nk.storageWrite([
+    let result:string;
+    if(operation){
+        result=economyProfileCommit(ctx,nk,operation,p.version,profile,
+            Object.assign(thanLuanResponse(profile,inventory,config),outcome),
+            [{collection:'player_inventory',expected_version:inv.version,value:inventory}]);
+    }else try{nk.storageWrite([
         {collection:'player_profiles',key:'main',userId:ctx.userId,value:profile,version:p.version,permissionRead:1,permissionWrite:0},
         {collection:'player_inventory',key:'items',userId:ctx.userId,value:inventory,version:inv.version,permissionRead:1,permissionWrite:0},
         {...receiptRef,value:{expected_level:req.expected_level,expected_revision:req.expected_revision,use_charm:req.use_charm,outcome},version:'*',permissionRead:0,permissionWrite:0}
-    ]);}catch(_e){return fail('CONFLICT','Có thao tác khác. Hãy tải lại và thử lại.');}
+    ]);result=JSON.stringify(Object.assign(thanLuanResponse(profile,inventory,config),outcome));}catch(_e){return fail('CONFLICT','Có thao tác khác. Hãy tải lại và thử lại.');}
     if(typeof writePlayerLeaderboardRecords==='function') {
-        try{writePlayerLeaderboardRecords(nk,ctx.userId,profile,profile.display_name);}
+        try{const committed=operation?JSON.parse(result).profile:profile;
+            writePlayerLeaderboardRecords(nk,ctx.userId,committed,committed.display_name);}
         catch(_e){_logger.warn('Phap Tac committed; leaderboard refresh deferred until profile sync.');}
     }
-    return JSON.stringify(Object.assign(thanLuanResponse(profile,inventory,config),outcome));
+    return result;
 }
 
 function progressionCompleteStage(nk: nkruntime.Nakama, profile: any, stageId: string, levelId: string): void {
@@ -866,26 +2814,87 @@ function progressionHeroAttributes(nk: nkruntime.Nakama, heroId: string, level: 
         attributes.regen_percent_per_10s = Math.max(0, Math.min(0.1, Number(attributes.regen_percent_per_10s || 0)));
         attributes.def = Math.max(0, Number(attributes.def || 0));
     }
+    attributes.luck = Math.min(70, Math.max(0, Number(attributes.luck || 0)));
     return attributes;
 }
 
-const awardStageProgression: nkruntime.RpcFunction = (
-    ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string
-): string => {
+interface StageSettlementObservation {
+    type:string;amount:number;context:Record<string,string>;ref_id:string;
+}
+interface RunLeaderboardStats {
+    wave_reached: number;
+    killed_enemies: number;
+    won: boolean;
+    stage_id: string;
+    difficulty_id: string;
+    hero_id: string;
+    is_training: boolean;
+}
+interface StageSettlementPlan {
+    response:string;writes:nkruntime.StorageWriteRequest[];observations:StageSettlementObservation[];
+    leaderboardProfile?:Record<string,unknown>;
+    runLeaderboard?:RunLeaderboardStats;
+}
+function stageSettlementReply(value:unknown,writes:nkruntime.StorageWriteRequest[]=[],
+    observations:StageSettlementObservation[]=[],leaderboardProfile?:Record<string,unknown>,runLeaderboard?:RunLeaderboardStats):StageSettlementPlan {
+    return {response:JSON.stringify(value),writes,observations,leaderboardProfile,runLeaderboard};
+}
+function prepareStageSettlement(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:string,frozenRewardInput?:unknown,frozenEquipmentInput?:unknown,frozenHeroInput?:unknown,frozenSettlementInput?:unknown,frozenLawInput?:unknown,frozenGrantInput?:unknown,trustedSnapshot:boolean=false):StageSettlementPlan {
     let req: any = {};
-    try { req = JSON.parse(payload || "{}"); } catch (_) { return JSON.stringify({ success: false, message: "Invalid JSON" }); }
+    try { req = JSON.parse(payload || "{}"); } catch (_) { return stageSettlementReply({ success: false, message: "Invalid JSON" }); }
     const stageId = String(req.stage_id || "");
     const difficultyId = String(req.difficulty_id || "");
     const heroId = String(req.hero_id || "");
     const runId = String(req.run_id || "").slice(0, 128);
-    if(stageId==='stage_0_admin_performance')return JSON.stringify({success:false,code:'SANDBOX_NO_SETTLEMENT'});
+    if(stageId==='stage_0_admin_performance')return stageSettlementReply({success:false,code:'SANDBOX_NO_SETTLEMENT'});
+    const frozen=frozenRewardInput===undefined?null:(trustedSnapshot?(frozenRewardInput as EconomyCampaignRewardRules):economyCampaignReadRewardRules(frozenRewardInput));
+    if(frozen&&frozen.version===2){
+        if(frozenGrantInput!==undefined){
+            const supplied=economyCampaignReadGrantInputs(frozenGrantInput,frozen).items as Record<string,unknown>[];
+            const stored=(frozen.grant_inputs as Record<string,unknown>).items as Record<string,unknown>[];
+            if(supplied.some(row=>!stored.some(other=>row.id===other.id&&row.stackable===other.stackable&&row.max_stack===other.max_stack)))
+                throw Error('MATCH_GRANT_INPUT_INVALID');
+        }
+        frozenGrantInput=frozen.grant_inputs;
+    }
+    if(frozenGrantInput!==undefined){
+        if(!frozen)throw Error('MATCH_SNAPSHOT_INVALID');
+        nk=economyCampaignGrantScope(nk,frozenGrantInput,frozen,trustedSnapshot).nk;
+    }
+    if(frozenEquipmentInput!==undefined&&!frozen)throw Error('MATCH_SNAPSHOT_INVALID');
+    let frozenHero:Record<string,unknown>|null=null;
+    if(frozenHeroInput!==undefined){
+        if(!frozen)throw Error('MATCH_SNAPSHOT_INVALID');
+        const scope=economyCampaignGrowthScope(nk,frozenHeroInput,trustedSnapshot);frozenHero=scope.hero;
+        if(frozenHero.hero_id!==heroId)throw Error('MATCH_REPORT_CONFLICT');
+        nk=scope.nk;
+    }
+    if(frozen&&(frozen.stage_id!==stageId||frozen.difficulty_id!==difficultyId))throw Error('MATCH_REPORT_CONFLICT');
+    const settlementPolicy=frozenSettlementInput===undefined?null:(trustedSnapshot?(frozenSettlementInput as Record<string,unknown>):economyCampaignReadSettlementInputs(frozenSettlementInput));
+    if(settlementPolicy){
+        if(!frozen||frozenEquipmentInput===undefined||frozenHeroInput===undefined)throw Error('MATCH_SNAPSHOT_INVALID');
+        if(settlementPolicy.version===2)nk=economyCampaignRoadmapScope(nk,settlementPolicy.roadmap,trustedSnapshot).nk;
+        const scoped=Object.create(nk) as nkruntime.Nakama;
+        (scoped as unknown as {__readStaminaLimits:()=>unknown}).__readStaminaLimits=()=>settlementPolicy.stamina;
+        nk=scoped;
+    }
+    let frozenLaw:Record<string,unknown>|null=null;
+    if(frozenLawInput!==undefined){
+        if(!settlementPolicy||!frozenHero)throw Error('MATCH_SNAPSHOT_INVALID');
+        const scope=economyCampaignLawScope(nk,frozenLawInput,trustedSnapshot);frozenLaw=scope.law;
+        if(frozenLaw.profile_version!==frozenHero.profile_version||frozenLaw.user_level!==frozenHero.user_level)throw Error('MATCH_SNAPSHOT_INVALID');
+        nk=scope.nk;
+    }
+    const settlementNow=Date.now();
     const won = req.won === true;
-    if(won&&(!Number.isFinite(req.objective_hp_ratio)||req.objective_hp_ratio<0||req.objective_hp_ratio>1))return JSON.stringify({success:false,code:'INVALID_OBJECTIVE_HP',message:'Invalid objective HP report'});
+    if(won&&(!Number.isFinite(req.objective_hp_ratio)||req.objective_hp_ratio<0||req.objective_hp_ratio>1))return stageSettlementReply({success:false,code:'INVALID_OBJECTIVE_HP',message:'Invalid objective HP report'});
     const killedEnemies = Math.max(0, Math.floor(Number(req.killed_enemies || 0)));
+    const waveReached = req.wave_reached === undefined ? 0 : req.wave_reached;
     const requestedBaseExp = Number(req.base_exp || 0);
     if (!stageId || !difficultyId || !heroId || !runId || !Number.isSafeInteger(requestedBaseExp) || requestedBaseExp < 0
-        || !Number.isSafeInteger(killedEnemies) || killedEnemies > 10000) {
-        return JSON.stringify({ success: false, message: "Invalid stage progression request" });
+        || !Number.isSafeInteger(killedEnemies) || killedEnemies > 10000
+        || typeof waveReached !== "number" || !Number.isSafeInteger(waveReached) || waveReached < 0 || waveReached > 1000) {
+        return stageSettlementReply({ success: false, message: "Invalid stage progression request" });
     }
 
     const stored = nk.storageRead([
@@ -905,52 +2914,84 @@ const awardStageProgression: nkruntime.RpcFunction = (
 		if (stored[i].collection === "player_stage_runs") runObject = stored[i];
     }
 	if (!profileObject || !heroesObject || !inventoryObject || !runObject) {
-		return JSON.stringify({ success: false, message: "Player run state is incomplete" });
+		return stageSettlementReply({ success: false, message: "Player run state is incomplete" });
 	}
 	const run = progressionObject(runObject.value);
 	if (String(run.run_id || "") !== runId || String(run.status || "") !== "active"
 		|| String(run.stage_id || "") !== stageId || String(run.difficulty_id || "") !== difficultyId
 		|| Date.now() > Number(run.expires_at_ms || 0)) {
-		return JSON.stringify({ success: false, message: "Run validation failed" });
+		return stageSettlementReply({ success: false, message: "Run validation failed" });
 	}
-    if (run.combat_items_protocol===1 && !combatPouchReady(nk,ctx.userId,runId)) return JSON.stringify({success:false,code:"ITEM_RESULT_REJECTED",message:"Combat items must reconcile before results"});
-	if (won && Date.now() - Number(run.started_at_ms || 0) < Math.max(0, Number(run.min_win_duration_ms || 0))) {
-		return JSON.stringify({ success: false, message: "Victory reported before the server minimum run duration" });
+    if (run.combat_items_protocol===1 && !combatPouchReady(nk,ctx.userId,runId)) return stageSettlementReply({success:false,code:"ITEM_RESULT_REJECTED",message:"Combat items must reconcile before results"});
+	const skipMinDuration = ctx.env?.APP_ENVIRONMENT === "develop" && ctx.env?.C277_TEST_SKIP_MIN_DURATION === "true";
+	if (!skipMinDuration && won && Date.now() - Number(run.started_at_ms || 0) < (frozen?frozen.min_win_duration_ms:Math.max(0, Number(run.min_win_duration_ms || 0)))) {
+		return stageSettlementReply({ success: false, message: "Victory reported before the server minimum run duration" });
 	}
 
-    const stageRows = nk.sqlQuery("SELECT exp_weight, is_boss, arc_id FROM game_stages WHERE id = $1", [stageId]);
-	const difficultyRows = nk.sqlQuery("SELECT exp_multiplier, gold_reward, loot_table, boss_loot_table FROM game_stage_levels WHERE stage_id = $1 AND level_id = $2", [stageId, difficultyId]);
-    if (stageRows.length === 0 || difficultyRows.length === 0) return JSON.stringify({ success: false, message: "Unknown stage or difficulty" });
-    const maxBaseExp = Number.isSafeInteger(run.max_stage_base_exp) && run.max_stage_base_exp >= 0
+    const stageRows = frozen?[{exp_weight:1,is_boss:frozen.is_boss,arc_id:frozen.arc_id}]:nk.sqlQuery("SELECT exp_weight, is_boss, arc_id FROM game_stages WHERE id = $1", [stageId]);
+	const difficultyRows = frozen?[{exp_multiplier:frozen.exp_multiplier}]:nk.sqlQuery("SELECT exp_multiplier, gold_reward, loot_table, boss_loot_table FROM game_stage_levels WHERE stage_id = $1 AND level_id = $2", [stageId, difficultyId]);
+    if (stageRows.length === 0 || difficultyRows.length === 0) return stageSettlementReply({ success: false, message: "Unknown stage or difficulty" });
+    const maxBaseExp = frozen?frozen.max_base_exp:Number.isSafeInteger(run.max_stage_base_exp) && run.max_stage_base_exp >= 0
         ? run.max_stage_base_exp : progressionMaxStageBaseExp(nk, stageId);
-    if (requestedBaseExp > maxBaseExp) return JSON.stringify({ success: false, message: "Invalid stage EXP" });
+    if (requestedBaseExp > maxBaseExp) return stageSettlementReply({ success: false, message: "Invalid stage EXP" });
 
     const profile = progressionObject(profileObject.value);
     if (typeof sweepReconcileStageGrades === "function") sweepReconcileStageGrades(profile);
-    const grade = sweepGrade(nk, Number(req.objective_hp_ratio), won);
+    const grade = frozen?economyCampaignGrade(frozen,Number(req.objective_hp_ratio),won):sweepGrade(nk, Number(req.objective_hp_ratio), won);
     if(won) sweepSetBest(profile,stageId,difficultyId,grade);
     delete profile.activity;
     const heroesData = progressionObject(heroesObject.value);
     const heroes: any[] = Array.isArray(heroesData.heroes) ? heroesData.heroes : [];
 	const inventoryValue = progressionObject(inventoryObject.value);
 	const inventoryItems: any[] = Array.isArray(inventoryValue.items) ? inventoryValue.items : [];
+    if(frozenLaw){
+        const state=profile.breakthrough,lawState=profile.than_luan,initial=frozenLaw.state as Record<string,unknown>|null;
+        if(typeof profile.talent_tier!=='string'||!CULTIVATION_TIERS.some(tier=>tier.id===profile.talent_tier)
+            ||typeof profile.talent_score!=='number'||!Number.isFinite(profile.talent_score)||profile.talent_score<0||profile.talent_score>100
+            ||typeof profile.main_element!=='string'||!profile.main_element.length||profile.main_element.length>64
+            ||!profile.element_affinities||typeof profile.element_affinities!=='object'||Array.isArray(profile.element_affinities)
+            ||!Array.isArray(profile.affinity_flags)||!Array.isArray(profile.unlocked_laws)
+            ||typeof profile.comprehension_points!=='number'||!Number.isFinite(profile.comprehension_points)||profile.comprehension_points<0
+            ||!state||typeof state!=='object'||Array.isArray(state)||!Array.isArray(state.history)||state.in_tribulation!==false
+            ||typeof state.count_rolled!=='boolean'||!Number.isSafeInteger(state.tribulation_count)||state.tribulation_count<0||state.tribulation_count>9
+            ||!Number.isSafeInteger(state.failures)||state.failures<0||!Number.isSafeInteger(state.milestone_level)||state.milestone_level<0
+            ||!Number.isSafeInteger(state.attempts_left)||state.attempts_left<0||state.attempts_left>CULTIVATION_MAX_ATTEMPTS
+            ||(lawState===undefined&&initial!==null))throw Error('MATCH_CULTIVATION_STATE_CONFLICT');
+        for(const key of Object.keys(profile.element_affinities))if(typeof profile.element_affinities[key]!=='number'
+            ||!Number.isFinite(profile.element_affinities[key])||profile.element_affinities[key]<0)throw Error('MATCH_CULTIVATION_STATE_CONFLICT');
+        if(lawState!==undefined&&(!lawState||typeof lawState!=='object'||Array.isArray(lawState)
+            ||!Number.isSafeInteger(lawState.level)||lawState.level<Number(initial?initial.level:0)||lawState.level>Number(frozenLaw.max_level)
+            ||!Number.isSafeInteger(lawState.revision)||lawState.revision<Number(initial?initial.revision:0)))throw Error('MATCH_CULTIVATION_STATE_CONFLICT');
+    }
+    if(settlementPolicy&&(typeof profile.stamina!=='number'||!Number.isSafeInteger(profile.stamina)||profile.stamina<0||profile.stamina>Number(economyHeroObject(settlementPolicy.stamina).stamina_storage_max)))throw Error('MATCH_STAMINA_STATE_CONFLICT');
+    if(settlementPolicy&&economyCampaignJsonIdentity(economyCampaignBoostInputs(profile.gameplay_boosts))!==economyCampaignJsonIdentity(settlementPolicy.boosts))throw Error('MATCH_BOOST_STATE_CONFLICT');
+    if(frozenHero){
+        const caps=persistentLevelingValue(frozenHero.leveling),selected=heroes.filter(entry=>entry&&entry.hero_id===heroId&&entry.owned===true);
+        if(selected.length!==1||profile.progression_version!==PROGRESSION_VERSION
+            ||typeof profile.level!=='number'||!Number.isSafeInteger(profile.level)||profile.level<Number(frozenHero.user_level)||profile.level>caps.max_user_level
+            ||typeof profile.exp!=='number'||!Number.isSafeInteger(profile.exp)||profile.exp<0
+            ||typeof selected[0].level!=='number'||!Number.isSafeInteger(selected[0].level)||selected[0].level<Number(frozenHero.hero_level)
+            ||selected[0].level>Math.min(caps.max_hero_level,profile.level)
+            ||typeof selected[0].exp!=='number'||!Number.isSafeInteger(selected[0].exp)||selected[0].exp<0)
+            throw Error('MATCH_GROWTH_STATE_CONFLICT');
+    }
     progressionMigrate(nk, profile, heroes);
     cultivationEnsureProfile(nk, profile, false);
     const awardedRuns: string[] = Array.isArray(profile._progression_run_ids) ? profile._progression_run_ids : [];
-    if (awardedRuns.indexOf(runId) !== -1) return JSON.stringify({ success: false, message: "Run already rewarded" });
+    if (awardedRuns.indexOf(runId) !== -1) return stageSettlementReply({ success: false, message: "Run already rewarded" });
     let hero: any = null;
     for (let i = 0; i < heroes.length; i++) if (heroes[i] && String(heroes[i].hero_id || "") === heroId) hero = heroes[i];
-    if (!hero || hero.owned !== true) return JSON.stringify({ success: false, message: "Hero is not owned" });
+    if (!hero || hero.owned !== true) return stageSettlementReply({ success: false, message: "Hero is not owned" });
 
-    const multiplier = Math.max(0, Number(stageRows[0].exp_weight || 1)) * Math.max(0, Number(difficultyRows[0].exp_multiplier || 1));
+    const multiplier = frozen?frozen.exp_multiplier:Math.max(0, Number(stageRows[0].exp_weight || 1)) * Math.max(0, Number(difficultyRows[0].exp_multiplier || 1));
     const completed: any[] = Array.isArray(profile.completed_stage_levels) ? profile.completed_stage_levels : [];
     const firstClear = won && !completed.some((entry: any) => entry
         && String(entry.stage_id) === stageId && String(entry.level_id) === difficultyId);
     // The skill-testing arena may grant temporary run levels, never persistent EXP.
-    const isTrainingStage = stageId === "stage_0_1" || String(stageRows[0].arc_id || "") === "arc_0";
+    const isTrainingStage = frozen?frozen.is_training:stageId === "stage_0_1" || String(stageRows[0].arc_id || "") === "arc_0";
     const ordinaryExp = isTrainingStage ? 0 : Math.max(0, Math.round(requestedBaseExp * multiplier));
     const firstClearBonusExp = firstClear ? ordinaryExp : 0;
-    const expBoostMultiplier = progressionGameplayBoostMultiplier(profile, "exp");
+    const expBoostMultiplier = progressionGameplayBoostMultiplier(settlementPolicy?{gameplay_boosts:settlementPolicy.boosts}:profile, "exp",settlementNow);
     const awardedExp = Math.max(0, Math.round((ordinaryExp + firstClearBonusExp) * expBoostMultiplier));
     const boostedFirstClearBonusExp = Math.max(0, Math.round(firstClearBonusExp * expBoostMultiplier));
     const userResult = progressionApplyUser(nk, profile, awardedExp);
@@ -983,7 +3024,11 @@ const awardStageProgression: nkruntime.RpcFunction = (
 	// client cannot choose the equipped item or the amount to subtract.
 	let talismanDurability = 0;
 	const snapshot = run.talisman && typeof run.talisman === "object" ? run.talisman : null;
-	if (snapshot) {
+    if(frozenEquipmentInput!==undefined){
+        const durabilityPlan=economyCampaignDurabilityPlan(frozenEquipmentInput,run.talisman,inventoryItems,won,trustedSnapshot);
+        if(durabilityPlan.index>=0)inventoryItems[durabilityPlan.index].durability=durabilityPlan.durability;
+        talismanDurability=durabilityPlan.durability;
+    }else if (snapshot) {
 		const equipped = inventoryItems.find((entry: any) => entry
 			&& String(entry.instance_id || "") === String(snapshot.instance_id || "")
 			&& String(entry.item_id || "") === String(snapshot.item_id || ""));
@@ -998,9 +3043,9 @@ const awardStageProgression: nkruntime.RpcFunction = (
 	}
 
 	const loot: any[] = [];
-    const goldBoostMultiplier = progressionGameplayBoostMultiplier(profile, "gold");
+    const goldBoostMultiplier = progressionGameplayBoostMultiplier(settlementPolicy?{gameplay_boosts:settlementPolicy.boosts}:profile, "gold",settlementNow);
     if(won){
-        const rewards=sweepRoll(sweepRewardTable(nk,stageId,difficultyId,stageRows[0],difficultyRows[0],grade));
+        const rewards=sweepRoll(frozen?frozen.loot_by_grade[grade]:sweepRewardTable(nk,stageId,difficultyId,stageRows[0],difficultyRows[0],grade));
         for(const reward of rewards){
 			if (reward.resource_id === "gold") reward.quantity = Math.max(0, Math.round(Number(reward.quantity || 0) * goldBoostMultiplier));
             if(reward.item_id){
@@ -1014,6 +3059,7 @@ const awardStageProgression: nkruntime.RpcFunction = (
     }
 	inventoryValue.items = inventoryItems;
 	run.status = "settled";
+	delete run.encounter_plan;
 	run.settled_at_ms = Date.now();
 	run.won = won;
 	run.stage_reward = { eligible: won && !isTrainingStage && (awardedExp > 0 || loot.length > 0),
@@ -1021,9 +3067,9 @@ const awardStageProgression: nkruntime.RpcFunction = (
         base_loot: loot.slice(), claimed: false };
     if(won&&!isTrainingStage){
         const ticketLootStart = loot.length;
-        const quantity=stageTicketQuantity(nk);
+        const quantity=frozen?economyCampaignTicketQuantity(frozen,Math.random()):stageTicketQuantity(nk);
         if(quantity>0){if(!serverGrantInventoryItem(nk,inventoryItems,SWEEP_TICKET,quantity))throw new Error('SWEEP_TICKET_CONFIG_MISSING');loot.push({item_id:SWEEP_TICKET,quantity});}
-        if(campaignFinalBossStage(stageId,stageRows[0].is_boss)&&Math.random()<Number(towerSweepConfig(nk).boss_ticket_rates[difficultyId]||0)){
+        if(campaignFinalBossStage(stageId,stageRows[0].is_boss)&&Math.random()<(frozen?frozen.tower_ticket_rate:Number(towerSweepConfig(nk).boss_ticket_rates[difficultyId]||0))){
             if(!serverGrantInventoryItem(nk,inventoryItems,TOWER_SWEEP_TICKET,1))throw Error('TOWER_TICKET_CONFIG_MISSING');
             loot.push({item_id:TOWER_SWEEP_TICKET,quantity:1});
         }
@@ -1033,40 +3079,51 @@ const awardStageProgression: nkruntime.RpcFunction = (
         run.stage_reward.fixed_loot = loot.slice(ticketLootStart);
     }
 
-    nk.storageWrite([
+    const writes:nkruntime.StorageWriteRequest[] = [
         { collection: "player_profiles", key: "main", userId: ctx.userId, value: profile, permissionRead: 1, permissionWrite: 0, version: profileObject.version },
 		{ collection: "player_heroes", key: "states", userId: ctx.userId, value: { heroes }, permissionRead: 1, permissionWrite: 0, version: heroesObject.version },
 		{ collection: "player_inventory", key: "items", userId: ctx.userId, value: inventoryValue, permissionRead: 1, permissionWrite: 0, version: inventoryObject.version },
 		{ collection: "player_stage_runs", key: "active", userId: ctx.userId, value: run, permissionRead: 1, permissionWrite: 0, version: runObject.version }
-    ]);
+    ];
+    const observations:StageSettlementObservation[]=[];
+    const observe=(type:string,amount:number,context:Record<string,string>,ref_id:string)=>observations.push({type,amount,context,ref_id});
     if (won) {
-        eventRecord(nk, ctx.userId, "stage_clear", 1, { stage_id: stageId, difficulty_id: difficultyId }, runId);
-        eventRecord(nk, ctx.userId, "specific_stage_clear", 1, { stage_id: stageId, difficulty_id: difficultyId }, runId);
+        observe("stage_clear", 1, { stage_id: stageId, difficulty_id: difficultyId }, runId);
+        observe("specific_stage_clear", 1, { stage_id: stageId, difficulty_id: difficultyId }, runId);
     }
-    if (killedEnemies > 0) eventRecord(nk, ctx.userId, "enemy_kill", killedEnemies, { stage_id: stageId }, runId);
-    eventRecord(nk, ctx.userId, "user_level_reached", Math.max(1, Number(profile.level || 1)), {}, runId);
+    if (killedEnemies > 0) observe("enemy_kill", killedEnemies, { stage_id: stageId }, runId);
+    observe("user_level_reached", Math.max(1, Number(profile.level || 1)), {}, runId);
     for (const reward of loot) {
         if (reward.item_id && Number(reward.quantity || 0) > 0) {
-            eventRecord(nk, ctx.userId, "item_earned", Number(reward.quantity), { item_id: String(reward.item_id) }, `${runId}:${reward.item_id}`);
+            observe("item_earned", Number(reward.quantity), { item_id: String(reward.item_id) }, `${runId}:${reward.item_id}`);
         }
-    }
-    if (typeof writePlayerLeaderboardRecords === "function") {
-        try {
-            writePlayerLeaderboardRecords(nk, ctx.userId, profile, profile.display_name);
-        } catch (_lbErr) { }
     }
     userResult.than_luan = profile.than_luan;
     userResult.unlocked_arcs = profile.unlocked_arcs;
     userResult.unlocked_stages = profile.unlocked_stages;
     userResult.completed_stage_levels = profile.completed_stage_levels;
     userResult.stage_grades=profile.stage_grades;
-	return JSON.stringify({ success: true, grade, best_grade:(profile.stage_grades||{})[stageId+':'+difficultyId]||'', stage_reward: stageRewardSummary(run), exp_awarded: awardedExp, first_clear: firstClear,
+	return stageSettlementReply({ success: true, grade, best_grade:(profile.stage_grades||{})[stageId+':'+difficultyId]||'', stage_reward: stageRewardSummary(run), exp_awarded: awardedExp, first_clear: firstClear,
 		first_clear_bonus_exp: boostedFirstClearBonusExp, gameplay_boosts: {exp:expBoostMultiplier,gold:goldBoostMultiplier}, profile: userResult,
 		inventory: inventoryValue, resources: profile.resources, loot, talisman_durability: talismanDurability, hero: {
 
         hero_id: heroId, level: heroLevel, exp: heroExp, next_level_exp: heroNext, levels_gained: heroLevelsGained,
         current_attribute: hero.current_attribute || {}
-    }});
+    }},writes,observations,profile,{ wave_reached: waveReached, killed_enemies: killedEnemies, won, stage_id: stageId, difficulty_id: difficultyId, hero_id: heroId, is_training: isTrainingStage });
+}
+const awardStageProgression:nkruntime.RpcFunction=(ctx,_logger,nk,payload):string=>{
+    const plan=prepareStageSettlement(ctx,nk,payload);
+    if(plan.writes.some(row=>row.collection==='player_stage_runs'&&row.value.match_session_id))
+        return economyMatchError('MATCH_FEATURE_UNAVAILABLE');
+    if(plan.writes.length)nk.storageWrite(plan.writes);
+    for(const observation of plan.observations)eventRecord(nk,ctx.userId,observation.type,observation.amount,observation.context,observation.ref_id);
+    if(plan.leaderboardProfile&&typeof writePlayerLeaderboardRecords==='function'){
+        try{writePlayerLeaderboardRecords(nk,ctx.userId,plan.leaderboardProfile,plan.leaderboardProfile.display_name);}catch(_lbErr){}
+    }
+    if(plan.leaderboardProfile&&plan.runLeaderboard&&typeof writeStageRunLeaderboardRecords==='function'){
+        try{writeStageRunLeaderboardRecords(nk,ctx.userId,plan.leaderboardProfile,plan.runLeaderboard,String(plan.leaderboardProfile.display_name||''));}catch(_runLbErr){}
+    }
+    return plan.response;
 };
 
 function stageRewardSummary(run: any): any {
@@ -1162,6 +3219,16 @@ const tribulationAction: nkruntime.RpcFunction = (
 	const encounterId = String(request.encounter_id || "");
 	const durationMs = Math.floor(Number(request.duration_ms || 0));
 	const wavesCleared = Math.floor(Number(request.waves_cleared || 0));
+    let operation:EconomyProfileCommand|null=null;
+    if(ctx.env?.LOG_ECONOMY_ENABLED==='true'){
+        try{
+            operation=economyProfileBegin(ctx,nk,action==='start'?'tribulation_start':'tribulation_finish',
+                JSON.stringify({request_id:action==='start'?request.request_id:'tribulation_finish_'+encounterId}),
+                action==='start'?{request_id:request.request_id,combat_items_protocol:request.combat_items_protocol}
+                    :{encounter_id:encounterId,action,hp_ratio:hpRatio,duration_ms:durationMs,waves_cleared:wavesCleared});
+            if(operation&&operation.prior!==null)return operation.prior;
+        }catch(error){return economyProfileError(error);}
+    }
     const objects = nk.storageRead([{ collection: "player_profiles", key: "main", userId: ctx.userId }]);
     if (objects.length === 0) return JSON.stringify({ ok: false, message: "Player profile is missing" });
     const object = objects[0]; const profile = progressionObject(object.value);
@@ -1194,6 +3261,10 @@ const tribulationAction: nkruntime.RpcFunction = (
         state.start_request_id=request.request_id;
         state.in_tribulation = true; state.penalty_applied = false; profile.breakthrough = state;
         profile.activity={type:'combat',activity_id:state.encounter_id};
+        if(operation)return economyProfileCommit(ctx,nk,operation,object.version,profile,
+            {success:true,ok:true,outcome_success:false,attempts_left:state.attempts_left,tribulation_count:state.tribulation_count,
+                than_luan_snapshot:state.than_luan_snapshot,encounter:{id:state.encounter_id,seed:state.encounter_seed,
+                    ruleset_version:state.ruleset_version,skill_set:state.skill_set,server_started_at:state.started_at},profile});
         nk.storageWrite([{ collection: "player_profiles", key: "main", userId: ctx.userId, value: profile,
             permissionRead: 1, permissionWrite: 0, version: object.version }]);
         return JSON.stringify({ ok: true, outcome_success: false, attempts_left: state.attempts_left,
@@ -1217,6 +3288,9 @@ const tribulationAction: nkruntime.RpcFunction = (
             profile.exp = Math.max(0, Number(profile.exp || 0) - Math.round(threshold * 0.3));
             state.attempts_left = CULTIVATION_MAX_ATTEMPTS; state.penalty_applied = true; penaltyApplied = true;
         }
+        if(operation)return economyProfileCommit(ctx,nk,operation,object.version,profile,
+            {success:true,ok:true,outcome_success:false,old_level:level,new_level:level,
+                attempts_left:state.attempts_left,penalty_applied:penaltyApplied,profile});
         nk.storageWrite([{ collection: "player_profiles", key: "main", userId: ctx.userId, value: profile,
             permissionRead: 1, permissionWrite: 0, version: object.version }]);
         return JSON.stringify({ ok: true, outcome_success: false, old_level: level, new_level: level,
@@ -1237,13 +3311,18 @@ const tribulationAction: nkruntime.RpcFunction = (
     history.push({ level: profile.level, waves, failures, gains: reward.gains });
     profile.breakthrough = cultivationDefaultBreakthrough(history);
     progressionReconcileLevelUnlocks(nk, profile);
-    nk.storageWrite([{ collection: "player_profiles", key: "main", userId: ctx.userId, value: profile,
+    let committed:string|null=null;
+    if(operation)committed=economyProfileCommit(ctx,nk,operation,object.version,profile,
+        {success:true,ok:true,outcome_success:true,old_level:level,new_level:profile.level,
+            attempts_left:CULTIVATION_MAX_ATTEMPTS,penalty_applied:false,reward,profile});
+    else nk.storageWrite([{ collection: "player_profiles", key: "main", userId: ctx.userId, value: profile,
         permissionRead: 1, permissionWrite: 0, version: object.version }]);
     if (typeof writePlayerLeaderboardRecords === "function") {
         try {
             writePlayerLeaderboardRecords(nk, ctx.userId, profile, profile.display_name);
         } catch (_lbErr) { }
     }
+    if(committed!==null)return committed;
     return JSON.stringify({ ok: true, outcome_success: true, old_level: level, new_level: profile.level,
         attempts_left: CULTIVATION_MAX_ATTEMPTS, penalty_applied: false, reward, profile });
 };
@@ -1260,6 +3339,14 @@ const adminExpTest: nkruntime.RpcFunction = (ctx,_logger,nk,payload) => {
     if(!adminExpTestAllowed(ctx,nk))return fail("FORBIDDEN");
     let req:any;try{req=JSON.parse(payload||"{}");}catch(_){return fail("INVALID_REQUEST");}
     if(!req||typeof req.hero_id!=="string")return fail("INVALID_REQUEST");
+    const reason = typeof req.reason === "string" && req.reason.trim() ? req.reason.trim().slice(0, 500) : "admin_exp_test";
+    let operation: EconomyProfileCommand|null = null;
+    if (ctx.env?.LOG_ECONOMY_ENABLED === 'true') {
+        try {
+            operation = economyProfileBegin(ctx,nk,'admin_exp_test',payload,{hero_id:req.hero_id,reason});
+            if (operation?.prior) return operation.prior;
+        } catch (error) { return economyProfileError(error); }
+    }
     const rows=nk.storageRead([{collection:"player_profiles",key:"main",userId:ctx.userId},
         {collection:"player_heroes",key:"states",userId:ctx.userId},
         {collection:"player_stage_runs",key:"active",userId:ctx.userId}]);
@@ -1275,11 +3362,15 @@ const adminExpTest: nkruntime.RpcFunction = (ctx,_logger,nk,payload) => {
     const attrs=progressionHeroAttributes(nk,req.hero_id,level);
     if((level<progressionMaxHeroLevel(nk)&&!(next>0))||!attrs||!Object.keys(attrs).length)return fail("CONFIG_INVALID");
     hero.level=level;hero.exp=0;hero.next_level_exp=next;hero.current_attribute=attrs;
-    try{nk.storageWrite([
+    const response = {success:true,hero};
+    try {
+        if (operation) return economyProfileCommit(ctx,nk,operation,p.version,p.value,response,
+            [{collection:'player_heroes',expected_version:h.version,value:h.value}]);
+        nk.storageWrite([
         {collection:"player_profiles",key:"main",userId:ctx.userId,value:p.value,version:p.version,permissionRead:1,permissionWrite:0},
         {collection:"player_heroes",key:"states",userId:ctx.userId,value:h.value,version:h.version,permissionRead:1,permissionWrite:0}]);}
-    catch(_){return fail("STATE_CONFLICT");}
-    return JSON.stringify({success:true,hero});
+    catch(error){return operation ? economyProfileError(error) : fail("STATE_CONFLICT");}
+    return JSON.stringify(response);
 };
 
 // C192: derive advanced modes from complete, authoritative arc catalogs.

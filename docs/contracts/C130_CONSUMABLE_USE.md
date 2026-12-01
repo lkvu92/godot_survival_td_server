@@ -1,8 +1,8 @@
 # C130 — Consumable use and permanent cultivation sources
 
-- Version: `2.0.0`
+- Version: `2.0.1`
 - Status: `ACTIVE`
-- Date: `2026-11-07`
+- Date: `2026-11-19`
 
 ## Scope and authority
 Revision 1.6.0: healing consumables (combat kind `heal`) use a configured 5-second cooldown; other item cooldowns remain unchanged. Hero item buffs join the existing StatusIconStrip in campaign and tribulation through its external presentation provider, without applying duplicate gameplay statuses. Existing RPC request/response and DB schema are unchanged; server item effect data remains authoritative, missing config/offline blocks use.
@@ -153,6 +153,12 @@ are reused; quantities update in place, without rebuilding slots after each use.
 
 Changelog 2.0.0: immediate run-pouch combat items, strict batch reconciliation,
 reservation/refund CAS, durable scoped transaction journal, no per-item network pause.
+
+Changelog 2.0.1: canonical JSON comparison for acknowledged events and final_report
+(PostgreSQL JSONB key-order safe), non-invalidating POUCH_REFUND_FAILED on server
+refund failure, structured warn logging on pouch failures, bounded 3x clock-drift
+slack (3.05x + 15000ms), integer-ms client cooldown sync, and client
+_checkpoint_elapsed/_closing state resets.
 
 Rollout: start_stage / tribulation_action(start) require combat_items_protocol:1
 before charging entry costs. Older clients receive CLIENT_UPDATE_REQUIRED;

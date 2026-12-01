@@ -1,0 +1,18 @@
+[Unit]
+Description=Refresh recent TTL asset and payment activity
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ttl-recent-activity
+Group=ttl-recent-activity
+WorkingDirectory=/opt/ttl/server
+EnvironmentFile=/etc/ttl-log-worker/recent-activity.env
+ExecStart=/usr/bin/env /opt/ttl/server/.venv-log/bin/python /opt/ttl/server/tools/logging_recent_activity_refresh.py --owner-file /etc/ttl-log-worker/recent-activity-owners.txt
+TimeoutStartSec=10min
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

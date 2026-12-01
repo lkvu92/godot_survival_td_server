@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "checks": 136,
+  "scope": "Latest native resume fixture; evidence stays private and public wire remains unchanged; no actor restore",
+  "exit_code": 0,
+  "workspace_artifact_sha256": {
+    "client/src/services/MatchSessionClient.gd": "f0802544f4816dffe1e656da42d5715b4587342b9387e73b14d822d52005f603",
+    "client/tests/test_match_session_client.gd": "0fdfb2888f7980e47f95f8056989ed6085ebdac3910805b79bdde35f6b38d9ef",
+    "server/docs/reports/C277_RESUME_CLIENT_FIXTURE.json": "e47578fdcd4b26b9257c7e16cc63c10c5297e9177dd5262d3f40d1f74cd4cce5",
+    "server/tmp/c277_v185_reader.log": "cde0c22cd6a1bff51e4a78895bbf7d64cee20bedc51dee8463f8e27c5c4fc5bf"
+  }
+}

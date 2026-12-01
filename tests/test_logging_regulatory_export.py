@@ -1,0 +1,243 @@
+"""Isolated end-to-end test for Phase 4 regulatory export jobs (ND 147/2024/ND-CP), audit & health summary."""
+import argparse
+import base64
+from datetime import date, timedelta
+import hashlib
+import io
+import json
+from pathlib import Path
+import subprocess
+import sys
+import time
+import uuid
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+
+MIGRATIONS = [
+    '277_economy.sql',
+    '277_match_sessions.sql',
+    '277_snapshot_pack_catalog.sql',
+    '277_snapshot_pack_sessions.sql',
+    '277_storage_bridge.sql',
+    '277_profile_commands.sql',
+    '277_match_profile.sql',
+    '277_match_progression.sql',
+    '277_match_checkpoint.sql',
+    '277_checkpoint_validation.sql',
+    '277_resource_export.sql',
+    '277_archive_query.sql',
+    '277_audit_export.sql',
+    '277_admin_audit_atomic.sql',
+    '277_cold_archive_retention.sql',
+    '277_regulatory_export.sql',
+]
+
+
+class MemoryS3:
+    def __init__(self):
+        self.objects = {}
+
+    def put_object(self, Bucket, Key, Body, ContentType='application/octet-stream'):
+        self.objects[(Bucket, Key)] = bytes(Body)
+
+    def get_object(self, Bucket, Key):
+        return {'Body': io.BytesIO(self.objects[(Bucket, Key)])}
+
+
+def start_temp_pg():
+    import psycopg
+    name = f'c277-reg-test-{uuid.uuid4().hex[:8]}'
+    subprocess.run(
+        ['docker', 'run', '-d', '--rm', '--name', name, '-e', 'POSTGRES_PASSWORD=postgres', '-P', 'postgres:16-alpine'],
+        check=True, capture_output=True, text=True,
+    )
+    port_out = subprocess.run(['docker', 'port', name, '5432/tcp'], check=True, capture_output=True, text=True).stdout.strip()
+    port = int(port_out.splitlines()[0].rsplit(':', 1)[1])
+    dsn = f'postgresql://postgres:postgres@127.0.0.1:{port}/postgres'
+    for _ in range(40):
+        try:
+            with psycopg.connect(dsn, connect_timeout=2) as conn:
+                conn.execute('SELECT 1')
+            return name, dsn
+        except Exception:
+            time.sleep(0.5)
+    subprocess.run(['docker', 'rm', '-f', name], capture_output=True)
+    raise RuntimeError('Temporary postgres failed to become ready')
+
+
+def setup_public_tables(conn):
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS public.users (
+            id UUID PRIMARY KEY, username TEXT NOT NULL DEFAULT '', display_name TEXT DEFAULT '',
+            email TEXT, lang_tag TEXT DEFAULT 'vi', location TEXT DEFAULT 'VN',
+            timezone TEXT DEFAULT 'Asia/Ho_Chi_Minh', password BYTEA, custom_id TEXT,
+            create_time TIMESTAMPTZ NOT NULL DEFAULT NOW(), update_time TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            verify_time TIMESTAMPTZ NOT NULL DEFAULT NOW(), disable_time TIMESTAMPTZ NOT NULL DEFAULT to_timestamp(0)
+        );
+        CREATE TABLE IF NOT EXISTS public.storage (
+            collection TEXT NOT NULL, key TEXT NOT NULL, user_id UUID NOT NULL,
+            value JSONB NOT NULL, version TEXT NOT NULL, read SMALLINT NOT NULL DEFAULT 1,
+            write SMALLINT NOT NULL DEFAULT 0, create_time TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            update_time TIMESTAMPTZ NOT NULL DEFAULT NOW(), PRIMARY KEY (collection, key, user_id)
+        );
+        CREATE TABLE IF NOT EXISTS public.player_characters (
+            account_id UUID NOT NULL, server_id TEXT NOT NULL, generation INT NOT NULL,
+            character_name TEXT NOT NULL DEFAULT '', created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            last_entered_at TIMESTAMPTZ
+        );
+        CREATE TABLE IF NOT EXISTS public.monetization_purchase_orders (
+            id UUID PRIMARY KEY, user_id UUID NOT NULL, product_id TEXT NOT NULL,
+            status TEXT NOT NULL, platform TEXT NOT NULL DEFAULT 'google',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+        CREATE TABLE IF NOT EXISTS public.payment_financial_records (
+            purchase_order_id UUID PRIMARY KEY, currency TEXT NOT NULL,
+            original_amount NUMERIC NOT NULL, tax_amount NUMERIC NOT NULL DEFAULT 0,
+            source TEXT NOT NULL DEFAULT 'provider'
+        );
+        CREATE TABLE IF NOT EXISTS public.account_identity_deletions (
+            user_id UUID NOT NULL, status TEXT NOT NULL, reason TEXT DEFAULT '',
+            soft_deleted_at TIMESTAMPTZ, restore_until TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+    """)
+
+
+def run_suite(dsn):
+    import psycopg
+    from psycopg.rows import dict_row
+    if str(ROOT / 'tools') not in sys.path:
+        sys.path.insert(0, str(ROOT / 'tools'))
+    from logging_cold_archive_worker import export_cold_archives
+    from logging_regulatory_export_worker import process_pending_jobs
+
+    with psycopg.connect(dsn, autocommit=True, row_factory=dict_row) as conn:
+        setup_public_tables(conn)
+        for name in MIGRATIONS:
+            conn.execute((ROOT / 'migrations' / name).read_text(encoding='utf-8'))
+
+        today_utc = conn.execute("SELECT (clock_timestamp() AT TIME ZONE 'UTC')::date AS d").fetchone()['d']
+        old_day = today_utc - timedelta(days=20)
+        conn.execute('SELECT log_economy.ensure_week(%s)', (old_day - timedelta(days=old_day.weekday()),))
+        conn.execute('SELECT log_economy.ensure_week(%s)', (today_utc,))
+
+        actor = str(uuid.uuid4())
+        target = str(uuid.uuid4())
+        conn.execute(
+            "INSERT INTO public.users(id,username,display_name,email,password) VALUES (%s::uuid,'u_target','Dao Huu Test','target@example.com','SECRET_PW_HASH'::bytea)",
+            (target,),
+        )
+        conn.execute("INSERT INTO public.player_characters(account_id,server_id,generation,character_name) VALUES (%s::uuid,'s0000',1,'TestChar')", (target,))
+        conn.execute(
+            "INSERT INTO public.storage(collection,key,user_id,value,version) VALUES ('player_profiles','main',%s::uuid,%s,'v1'),('player_compliance_profiles','kyc',%s::uuid,%s,'k1')",
+            (target, json.dumps({'resources': {'gold': 500}}), target, json.dumps({'full_name': 'Nguyen Van A', 'phone': '+84901234567'})),
+        )
+        conn.execute("SELECT log_economy.import_profile_resources(%s::uuid,'legacy','main','v1')", (target,))
+
+        # 1 settled match on old_day (will be exported cold to S3) + pruned from hot PG
+        old_match = str(uuid.uuid4())
+        snap_doc = json.dumps({
+            'snapshot_version': 3,
+            'wave_inputs': {'run_id': 'r1', 'seed': 1, 'document': {}, 'framework': {}},
+            'combat_rules': {},
+            'hero_inputs': {'definition': {}, 'skills': []},
+            'reward_rules': {'loot_by_grade': {}, 'grades': [], 'max_base_exp': 100, 'min_win_duration_ms': 3000},
+        })
+        conn.execute("""
+            INSERT INTO log_economy.match_session(
+                match_id, user_id, scope, request_id, request_hash, mode, snapshot, rule_version,
+                status, verdict, report_hash, decision_hash, result, started_at, expires_at, settled_at
+            ) VALUES (
+                %s::uuid, %s::uuid, 'legacy', 'r-old', %s, 'campaign', %s::jsonb, 'v3',
+                'settled', 'accepted', %s, %s, '{"success":true}'::jsonb, %s::timestamptz, %s::timestamptz, %s::timestamptz
+            )
+        """, (old_match, target, hashlib.sha256(b'r-old').hexdigest(), snap_doc,
+              hashlib.sha256(b'rep').hexdigest(), hashlib.sha256(b'dec').hexdigest(),
+              f"{old_day.isoformat()}T09:00:00Z", f"{old_day.isoformat()}T11:00:00Z", f"{old_day.isoformat()}T09:05:00Z"))
+
+        order_id = str(uuid.uuid4())
+        conn.execute("INSERT INTO public.monetization_purchase_orders(id,user_id,product_id,status) VALUES (%s::uuid,%s::uuid,'pack_1','fulfilled')", (order_id, target))
+        conn.execute("INSERT INTO public.payment_financial_records(purchase_order_id,currency,original_amount,tax_amount) VALUES (%s::uuid,'VND',22000,2000)", (order_id,))
+
+        s3 = MemoryS3()
+        export_cold_archives(conn, s3, 'reg-bucket', 'logs/cold', max_days=7)
+        conn.execute("SELECT log_economy.prune_terminal_match_sessions(clock_timestamp() - interval '14 days', 100)")
+        assert conn.execute("SELECT count(*) AS c FROM log_economy.match_session WHERE match_id = %s::uuid", (old_match,)).fetchone()['c'] == 0
+
+        # Create regulatory export job covering both old_day (cold S3) and today_utc (hot PG)
+        job = conn.execute("""
+            SELECT log_economy.create_regulatory_export_job(
+                %s::uuid, %s::uuid, 'all', %s, %s,
+                ARRAY['identity_kyc','playtime_sessions','payments','asset_ledger','admin_audit'],
+                'regulatory_inspection', 'CV-123/PA05', 'Kiem tra ho so nguoi choi theo ND 147'
+            ) AS job
+        """, (actor, target, old_day, today_utc)).fetchone()['job']
+        job_id = job['job_id']
+        assert job['status'] == 'pending'
+
+        # Request audit must exist
+        req_audits = conn.execute("SELECT count(*) AS c FROM log_economy.admin_audit_event WHERE action='regulatory_export_request' AND target_id=%s", (target,)).fetchone()['c']
+        export_audits = conn.execute("SELECT count(*) AS c FROM public.player_data_export_audit WHERE subject_id=%s::uuid", (target,)).fetchone()['c']
+        assert req_audits == 1 and export_audits == 1
+
+        # Process job via worker
+        res = process_pending_jobs(conn, s3, 'reg-bucket', 'logs/regulatory', limit=10)
+        assert res['status'] == 'PASS' and res['processed_count'] == 1 and res['processed'][0]['status'] == 'ready', res
+
+        # List jobs confirms ready + has_download
+        listed = conn.execute("SELECT log_economy.list_regulatory_export_jobs(%s::uuid, 10) AS jobs", (target,)).fetchone()['jobs']
+        assert len(listed) == 1 and listed[0]['status'] == 'ready' and listed[0]['has_download'] is True
+
+        # Download artifact & verify download audit
+        dl = conn.execute("SELECT log_economy.download_regulatory_export_job(%s::uuid, %s::uuid, 'Tai nop co quan chuc nang') AS dl", (actor, job_id)).fetchone()['dl']
+        dl_audits = conn.execute("SELECT count(*) AS c FROM log_economy.admin_audit_event WHERE action='regulatory_export_download' AND target_id=%s", (target,)).fetchone()['c']
+        assert dl_audits == 1
+
+        zip_raw = base64.b64decode(dl['artifact_base64'])
+        with zipfile.ZipFile(io.BytesIO(zip_raw), 'r') as zf:
+            names = set(zf.namelist())
+            assert names == {'01_identity_kyc.json', '02_playtime_sessions.csv', '03_payments.csv', '04_asset_ledger.csv', '05_admin_audit.csv', 'manifest.json'}, names
+            manifest = json.loads(zf.read('manifest.json').decode('utf-8'))
+            assert manifest['balance_reconciled'] is True
+            assert manifest['reference_doc_no'] == 'CV-123/PA05'
+            for fmeta in manifest['files']:
+                raw_f = zf.read(fmeta['name'])
+                assert hashlib.sha256(raw_f).hexdigest() == fmeta['sha256'], fmeta
+                if fmeta['name'].endswith('.csv'):
+                    assert raw_f.startswith(b'\xef\xbb\xbf'), f"{fmeta['name']} missing UTF-8 BOM"
+            kyc_txt = zf.read('01_identity_kyc.json').decode('utf-8')
+            assert 'Nguyen Van A' in kyc_txt and 'SECRET_PW_HASH' not in kyc_txt
+            sessions_csv = zf.read('02_playtime_sessions.csv').decode('utf-8')
+            assert old_match in sessions_csv and 'verified_archive' in sessions_csv
+            payments_csv = zf.read('03_payments.csv').decode('utf-8')
+            assert order_id in payments_csv and '22000' in payments_csv
+
+        # Expire job cleanup
+        conn.execute("UPDATE log_economy.regulatory_export_job SET expires_at = clock_timestamp() - interval '1 second' WHERE job_id = %s::uuid", (job_id,))
+        exp = conn.execute("SELECT log_economy.expire_regulatory_export_jobs() AS e").fetchone()['e']
+        assert exp['expired_count'] == 1
+
+        # Health summary check
+        health = conn.execute("SELECT log_economy.admin_log_health_summary() AS h").fetchone()['h']
+        assert health['balance_mismatches'] == 0 and health['hot_retention_days'] == 14 and isinstance(health['tables'], list), health
+
+    print('PASS Phase 4 regulatory export: ND 147 package (PG hot + S3 verified_archive), SHA-256 manifest, BOM CSV, atomic audits & health summary')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--dsn', default='')
+    args = parser.parse_args()
+    container = None
+    try:
+        dsn = args.dsn
+        if not dsn:
+            container, dsn = start_temp_pg()
+        run_suite(dsn)
+    finally:
+        if container:
+            subprocess.run(['docker', 'rm', '-f', container], capture_output=True)
+
+
+if __name__ == '__main__':
+    main()

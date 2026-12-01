@@ -1,0 +1,48 @@
+{
+  "status": "PASS",
+  "flags_changed": false,
+  "scopes_imported": false,
+  "legacy_pouch_changed": false,
+  "scope": "flag-off adapter deployment on shared local sv1/sv2",
+  "migration_sha256": "47811bed9f3b09fc7258293cbe3c3f1d34800fa5770a0cfd3fd55738aa06364f",
+  "runtime_sha256": "4b5af40c4a0fc2e1db091abbd281666edc92e5a07cb9590d3000755856d2a6f5",
+  "schema_rollback_file": "tmp\\c277-dev-prepare-sweep-04dafbf70fd14a1ea5cdcac134c2fbf4\\functions.before.sql",
+  "live_checks": [
+    {
+      "node": "sv1",
+      "health_http": 200,
+      "readiness_http": 200,
+      "sweep_tick": {
+        "success": true,
+        "scanned": 0,
+        "claimed": 0,
+        "processed": 0,
+        "failed": 0,
+        "elapsed_ms": 9,
+        "server_time_ms": 1795507649850
+      },
+      "replay_role_audit": "PASS"
+    },
+    {
+      "node": "sv2",
+      "health_http": 200,
+      "readiness_http": 200,
+      "sweep_tick": {
+        "success": true,
+        "scanned": 0,
+        "claimed": 0,
+        "processed": 0,
+        "failed": 0,
+        "elapsed_ms": 8,
+        "server_time_ms": 1795507650439
+      },
+      "replay_role_audit": "PASS"
+    }
+  ],
+  "asset_images_unchanged": true,
+  "nodes": [
+    "sv1",
+    "sv2"
+  ],
+  "discovery_and_workers_resumed": true
+}

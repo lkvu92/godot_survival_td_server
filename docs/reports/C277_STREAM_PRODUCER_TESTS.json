@@ -1,0 +1,56 @@
+{
+  "status": "PASS",
+  "scope": "isolated native Redis; producer utility only",
+  "checks": [
+    "canonical_enqueue_duplicate_and_same_id_content_conflict",
+    "native_redis_concurrent_event_id_dedup",
+    "dedup_retry_does_not_extend_ttl_and_expiry_allows_duplicate",
+    "unknown_pii_free_text_boolean_nan_and_nonterminal_events_rejected_before_io",
+    "rejected_reason_measurements_and_explicit_incomplete_wave_coverage",
+    "preflight_wrong_key_type_and_counter_preserve_existing_state",
+    "approximate_maxlen_trims_without_claiming_exact_stream_cap",
+    "dedup_after_stream_trim_does_not_claim_retained_or_archived_delivery",
+    "noeviction_oom_is_best_effort_failure_not_gameplay_exception",
+    "native_timeout_uncertainty_circuit_open_and_recovery",
+    "clean_aof_restart_preserves_stream_pending_and_dedup",
+    "fsynced_aof_survives_sigkill_with_pending_and_dedup",
+    "redis_counter_probe_textfile_signals_attention_and_clears_on_valid_bucket",
+    "stream_dedup_and_group_pending_memory_measured",
+    "redis_health_counts_pending_lag_removed_and_producer_counters_without_payload",
+    "redis_health_cli_threshold_signals_attention_and_unknown_lag",
+    "redis_health_reports_missing_counter_ttl_and_partial_write_without_mutation",
+    "producer_counters_bucket_by_event_utc_day_and_expire_after_last_touch",
+    "optional_recent_match_cache_preflight_30_item_ttl_dedup_sort_and_redaction",
+    "producer_acl_preflight_blocks_all_known_write_denials_before_append",
+    "failure_after_append_and_before_dedup_keeps_original_entry_and_retry_can_duplicate",
+    "injected_failure_before_each_append_branch_mutation_preserves_only_prior_writes",
+    "least_privilege_redis_roles_publish_and_read_recent_cache_without_stream_access"
+  ],
+  "capacity_fixture": {
+    "events": 256,
+    "elapsed_seconds": 0.200782,
+    "average_enqueues_per_second": 1275.01,
+    "stream_bytes": 176928,
+    "dedup_key_bytes": 51200,
+    "mean_stream_bytes_per_entry": 691.12,
+    "mean_bytes_per_dedup_key": 200.0,
+    "pending_entries": 128,
+    "group_and_pending_bytes": 133158,
+    "limits": "One synthetic payload and one producer; Redis key memory only, excludes disk, AOF rewrite and allocator headroom."
+  },
+  "redis_version": "7.4.12",
+  "redis_py": "6.4.0",
+  "source_sha256": {
+    "logging_stream_producer.py": "fb83b689f127d13ad2ad6d58a37290f432c7b63cddead5cb1c718a300695eeed",
+    "logging_stream_enqueue.lua": "b5fb997cb0d947b10fdeabb9f006241dfa86f9dca9f39bc9e4b6e6af5ff055cc",
+    "logging_stream_redis_health.py": "c491ecb0380eadb65adfd0ff9d46087e90c54e1d0bbf2ddacfbbc782ed76e676"
+  },
+  "not_covered": [
+    "Nakama/runtime commit adapter",
+    "producer service admission/auth",
+    "Parquet worker",
+    "host power loss",
+    "deployment/load",
+    "end-to-end dedup/query"
+  ]
+}

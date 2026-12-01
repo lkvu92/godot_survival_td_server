@@ -1,0 +1,78 @@
+{
+  "status": "PASS",
+  "scope": "read-only PostgreSQL dev snapshots, same cluster and database; WAL includes entire dev cluster",
+  "comparison": {
+    "status": "MEASURED",
+    "from": "2026-11-20T02:16:20.423179+00:00",
+    "to": "2026-11-21T01:42:15.539464+00:00",
+    "elapsed_seconds": 84355.116285,
+    "net_size_bytes": {
+      "database_bytes": 15343616,
+      "table_bytes": 14688256,
+      "index_bytes": 344064
+    },
+    "mean_net_size_bytes_per_elapsed_day": {
+      "database_bytes": 15715566.3,
+      "table_bytes": 15044319.47,
+      "index_bytes": 352404.58
+    },
+    "wal": {
+      "status": "MEASURED",
+      "bytes": 302865196,
+      "records": 919025,
+      "mean_bytes_per_elapsed_day": 310207063.74
+    }
+  },
+  "largest_relation_name_deltas": [
+    {
+      "relation": "enemy_catalog_audit",
+      "table_bytes": 8331264,
+      "index_bytes": 90112
+    },
+    {
+      "relation": "enemy_stage_entries",
+      "table_bytes": 4096000,
+      "index_bytes": 155648
+    },
+    {
+      "relation": "enemy_catalog_releases",
+      "table_bytes": 1531904,
+      "index_bytes": 0
+    },
+    {
+      "relation": "enemy_catalog_state",
+      "table_bytes": 344064,
+      "index_bytes": 0
+    },
+    {
+      "relation": "game_stage_waves",
+      "table_bytes": 98304,
+      "index_bytes": 0
+    },
+    {
+      "relation": "game_config",
+      "table_bytes": 81920,
+      "index_bytes": 0
+    },
+    {
+      "relation": "storage",
+      "table_bytes": 32768,
+      "index_bytes": 32768
+    },
+    {
+      "relation": "monetization_ad_rewards",
+      "table_bytes": 49152,
+      "index_bytes": 0
+    },
+    {
+      "relation": "leaderboard_reward_audit",
+      "table_bytes": 16384,
+      "index_bytes": 32768
+    },
+    {
+      "relation": "leaderboard_reward_lists",
+      "table_bytes": 16384,
+      "index_bytes": 32768
+    }
+  ]
+}

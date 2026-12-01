@@ -1,0 +1,11 @@
+[Unit]
+Description=Run TTL match log worker after each completed invocation
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=30s
+AccuracySec=5s
+Unit=ttl-log-worker.service
+
+[Install]
+WantedBy=timers.target

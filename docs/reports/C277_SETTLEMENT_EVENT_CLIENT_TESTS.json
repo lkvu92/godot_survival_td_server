@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "checks": 136,
+  "scope": "Godot read model/transport regression on latest native fixture; no public campaign writer/actor restore",
+  "exit_code": 0,
+  "workspace_artifact_sha256": {
+    "client/src/services/MatchSessionClient.gd": "f0802544f4816dffe1e656da42d5715b4587342b9387e73b14d822d52005f603",
+    "client/tests/test_match_session_client.gd": "0fdfb2888f7980e47f95f8056989ed6085ebdac3910805b79bdde35f6b38d9ef",
+    "server/docs/reports/C277_RESUME_CLIENT_FIXTURE.json": "a17aa75dcc9cdcde5ab1e2fdb420d05ff0ca49fa0895bf19f0a9335895760932",
+    "server/tmp/c277_v184_reader.log": "cde0c22cd6a1bff51e4a78895bbf7d64cee20bedc51dee8463f8e27c5c4fc5bf"
+  }
+}

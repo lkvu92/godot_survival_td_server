@@ -179,15 +179,26 @@ function giftCodeManagement(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkr
             return JSON.stringify({success:true,entries:rows,next_cursor:more?(history?rows[rows.length-1].user_id:rows[rows.length-1].key):'',server_time_ms:Date.now()});
         }
         if(req.action!=='upsert'||typeof req.reason!=='string'||!req.reason.trim()||req.reason.length>500)throw new Error('REASON_REQUIRED');
+        const requestId=req.request_id!==undefined&&req.request_id!==null?String(req.request_id):'';
+        if(requestId&&!/^[A-Za-z0-9_-]{8,128}$/.test(requestId))throw new Error('INVALID_REQUEST_ID');
         const definition=giftDefinition(nk,req.definition),ref=giftRef('gift_codes',definition.code,GIFT_OWNER),old=nk.storageRead([ref])[0];
+        const auditKey=requestId||`gift_${definition.code}_r${Number(req.expected_revision)+1}`;
+        const intent={definition,expected_revision:req.expected_revision};
+        const auditArgs=[actorId,'gift_code',definition.code,'global','gift_code_upsert',req.reason.trim(),auditKey,JSON.stringify(intent)];
+        const replay=requestId?nk.sqlQuery('SELECT log_economy.admin_storage_result($1,$2,$3,$4,$5,$6,$7,$8::jsonb) AS result',auditArgs):[];
+        const prior=requestId?parseJsonb(replay[0]?.result):null;
+        if(prior!==null&&prior!==undefined)return JSON.stringify(prior);
         if(!Number.isSafeInteger(req.expected_revision)||req.expected_revision!==(old?old.value.revision:0))return JSON.stringify({success:false,code:'REVISION_CONFLICT'});
         if(old&&old.value.used_count>0&&(JSON.stringify(old.value.rewards)!==JSON.stringify(definition.rewards)||old.value.mail_claim_days!==definition.mail_claim_days))throw new Error('REWARDS_LOCKED');
         if(old&&definition.max_uses!==null&&definition.max_uses<old.value.used_count)throw new Error('QUOTA_BELOW_USED');
         const value=Object.assign({},definition,{used_count:old?old.value.used_count:0,revision:req.expected_revision+1});
-        const audit={actor_id:actorId,reason:req.reason.trim(),at_ms:Date.now(),code:value.code,revision:value.revision,before:old?old.value:null,after:value};
-        try{nk.storageWrite([giftWrite(ref,value,old?old.version:'*'),giftWrite(giftRef('gift_code_audit',nk.uuidv4(),GIFT_OWNER),audit,'*')]);}
-        catch(_e){return JSON.stringify({success:false,code:'REVISION_CONFLICT'});}
-        return JSON.stringify({success:true,definition:value});
+        const audit={actor_id:actorId,reason:req.reason.trim(),request_id:auditKey,at_ms:Date.now(),code:value.code,revision:value.revision,before:old?old.value:null,after:value};
+        const writes=[giftWrite(ref,value,old?old.version:'*'),giftWrite(giftRef('gift_code_audit',nk.uuidv4(),GIFT_OWNER),audit,'*')];
+        const committed=nk.sqlQuery('SELECT log_economy.commit_admin_storage($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9::jsonb,$10::jsonb,$11::jsonb,$12::jsonb) AS result',
+            auditArgs.concat([JSON.stringify(writes),JSON.stringify({success:true,definition:value}),JSON.stringify(old?old.value:{}),JSON.stringify(value)]));
+        const response=parseJsonb(committed[0]?.result);
+        if(!response||response.success!==true)throw Error('ADMIN_STORAGE_UNAVAILABLE');
+        return JSON.stringify(response);
     }catch(error){
         const errStr = error instanceof Error ? error.message : String(error);
         logger.warn('Gift code admin rejected: '+errStr);

@@ -2,10 +2,12 @@
 
 > **Hiện hành:** [Bảng của đủ 5 hero](../HERO_SKILLS_CURRENT.md). Công thức làm phẳng đường cong bên dưới là lịch sử; các override C189/C195/C196/C197 và bảng source hiện tại thay thế khi có mâu thuẫn. Không áp lại planner cũ như thông số hiện hành.
 
-Version: 1.0.2
+Version: 1.1.0
 Status: ACTIVE
 
 ## Balance and authority
+
+1.1.0 addendum (Dual-Description Architecture, 2026-11-19): Whole-catalog separation of Machine-Readable Technical Descriptions (`description`, `levels[].description_rows`, 1..6 rows/level) and User UI Xianxia Descriptions (`ui_description`, `levels[].ui_description_rows`, 1..4 rows/level) across `server/data/skills.json`, `server/data/boss_skills.json`, and `server/data/enemy_skills.json`. Combat coefficients (`stats`, `effects`, `cast_config`, `payload`) and C239/C277 snapshot projections (`progression.json`, `creep_boss_skill_atlas.json`, `enemies.json`) remain untouched.
 
 1.0.1 override: Hero 1 skill 2 damage_pct is [65,75,85,95,105], radius
 [100,120,140,160,180], flank_bolts [0,1,2,3,4]. Each flank projectile deals
@@ -55,6 +57,7 @@ Gate score: 9/10; live gameplay balance still requires player feedback.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.1.0 | 2026-11-19 | Dual-Description schema (`description`/`description_rows` machine-readable vs `ui_description`/`ui_description_rows` Tiên Hiệp UI) across `skills.json`, `boss_skills.json`, and `enemy_skills.json`; fixed per-level drift without mutating gameplay stats or C239/C277 snapshots. |
 | 1.0.2 | 2026-10-24 | Đồng bộ đường dẫn thông số hiện hành và phạm vi override; không thay config/gameplay. |
 | 1.0.1 | 2026-10-24 | Explicit Hero 1 skill 2 damage/radius/flank-count curves and 40% secondary coefficient; matching descriptions. |
 | 1.0.0 | 2026-10-22 | Stronger first skill level with flattened subsequent damage growth. |

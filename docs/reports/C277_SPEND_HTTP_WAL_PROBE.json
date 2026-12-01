@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-11-19T07:48:13.939885+00:00",
+  "scope": "isolated PostgreSQL and real Nakama, authenticated fixture RPC calling spendResource",
+  "postgres_version": "16.14",
+  "nakama_image": "heroiclabs/nakama:3.24.2",
+  "clients": 8,
+  "operations_per_client": 80,
+  "cases": {
+    "storage": {
+      "operations": 640,
+      "elapsed_seconds": 0.76,
+      "debit_ledger_entries": 0,
+      "operations_per_second": 841.83,
+      "http_latency_ms": {
+        "p50": 8.747,
+        "p95": 12.368,
+        "p99": 18.461
+      },
+      "wal_bytes": 286384,
+      "wal_bytes_per_operation": 447.48
+    },
+    "ledger": {
+      "operations": 640,
+      "elapsed_seconds": 1.16,
+      "debit_ledger_entries": 640,
+      "operations_per_second": 551.59,
+      "http_latency_ms": {
+        "p50": 13.235,
+        "p95": 20.025,
+        "p99": 32.604
+      },
+      "wal_bytes": 2047504,
+      "wal_bytes_per_operation": 3199.22
+    }
+  },
+  "limitations": [
+    "One independent account per client and one gold debit per request.",
+    "Fixture route bypasses public admission middleware.",
+    "WAL LSN delta includes background work; each case starts after checkpoint.",
+    "Short synthetic workload; no daily production growth or mixed-mode estimate."
+  ]
+}

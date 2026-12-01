@@ -1,0 +1,68 @@
+{
+  "status": "SUPERSEDED",
+  "readiness": "NOT_READY_FOR_ROLLOUT",
+  "contract_version": "1.81.0",
+  "client_contract_version": "1.12.0",
+  "recorded_at": "2026-11-18T04:23:32.049546+00:00",
+  "scope": "Private frozen grant query scope and actual Node business planner with real item helper; native helper and existing SQL/SDK/reader regression",
+  "counts": {
+    "grant_groups": 7,
+    "sql_groups": 162,
+    "native_groups": 104,
+    "actual_http_phase_checks": 44,
+    "scripted_response_checks": 25,
+    "godot_reader_checks": 129
+  },
+  "source_sha256": {
+    "nakama/data/modules/progression_rpc.ts": "a7a055d220bddd7e69591285c8bd55af31d1d0a331a01294979dc3225a9fa751",
+    "nakama/data/modules/inventory_rpc.ts": "4c1ac0cdd2623119234541434def625ff93f21f67636c111d108ac9e602e90be",
+    "nakama/data/modules/build/progression_rpc.js": "8b196792dabb3ef2da09febfa1ed573d1b0c08d2eaf3a0e4c3bdad7601f8325a",
+    "nakama/data/modules/build/inventory_rpc.js": "bc4e0affa70ff8c988d8d5d4bd45c646b0437dcbf9230de0c558bb064680f8f8",
+    "tests/test_logging_campaign_grant_inputs.cjs": "037b1396c4fc64bcd54f303623b559c6e39485b20b2d5a761424af03f45afa55",
+    "tests/fixtures/c277_campaign_snapshot.cjs": "cc68601f6721e1f9e2daac57cb8bac75581e89b925fde9daebaea6047e000e08",
+    "tests/fixtures/c277_campaign_loadout.cjs": "51cc9e9d5ed914ea3f1e1d7921569bcf2a6a71788d507316eddd8ee8daed7b2d",
+    "data/progression.json": "3cf92f1d2896ef1d69080f485b46b3a282bbc9c1cbbd983259832c7622cbd8c5",
+    "tests/test_logging_nakama_bridge.py": "30e64ee46d8edb0ac2d31710e36f33fbe89f686c1ea59903226b52b20223b5da",
+    "tests/run_static_tests.ps1": "2ef7c475b09705a235def2071cf0475c8c8040341e3e23b86bbc9a85fea7b4d1",
+    "docs/contracts/C277_LOG_SANITY_QUERY.md": "46ebf22954b596b935470cb824f22b49a1f3ecab343367c4903d51367ef55663",
+    "docs/contracts/REGISTRY.json": "8167b664006e8c87bf3b14b761d11f62f79681fc574682a62a6cffc4465cf640",
+    "docs/INDEX.md": "449a9acda486944b9cf8201c758d6a81e80d7bf4a19f80d4a47426786bba7d2c",
+    "docs/C277_GRANT_INPUTS.md": "f611d53f043295c00e6f71f98da3e16802f114607361d57e3d5e02fdf17c3094",
+    "docs/C277_FROZEN_SETTLEMENT_INPUTS.md": "f69300f2d96eb5e5eb4af10e96cf678aadb453d98f5dbc9041615e1a52672731",
+    "docs/LOG_SANITY_QUERY_IMPLEMENTATION_CHECKLIST.md": "d1888a176bf3705d7e2172bf2cdb66882888eb7637893e9bea11f13e657475dd"
+  },
+  "report_sha256": {
+    "C277_GRANT_INPUT_TESTS.json": "3d297260c615fb8cc6b843b1930fab4fc2745cfbd6b005656a46b3f397c78711",
+    "C277_GRANT_SQL_TESTS.json": "b274c218d9eff83f84c41cf7cf24257ce270c8b4382649ed8da22f49b3085480",
+    "C277_NAKAMA_BRIDGE_TESTS.json": "d55f5e361d58b101a081dc7aba9650b7263406342feae03ef236f2e252e30327",
+    "C277_GODOT_HTTP_TESTS.json": "0f73b61c7a60158fa6ed98eff60c9b3eef566be08a2fb93d294b8b122453c00b",
+    "C277_ROADMAP_CATALOG_TESTS.json": "342c46fb1ac4c5bffc1ee478a6d33d3f97c9f752331c90bfa39e2badc1162420",
+    "C277_GRANT_CLIENT_TESTS.json": "b7cbf9fe2c401cbfcc043f353b3f079618d31bed659332ffac45be1fc10fc1b4"
+  },
+  "commands": [
+    {
+      "command": "npm --prefix nakama run build",
+      "exit_code": 0,
+      "log": "tmp/c277_v181_build.log",
+      "log_sha256": "7e58415394ee2c9e5a5d379de90c0aa0f154af441682f53e31dcf9f3ba6a5aea"
+    },
+    {
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_static_tests.ps1",
+      "exit_code": 0,
+      "log": "tmp/c277_v181_static_final.log",
+      "log_sha256": "62c650257cdf74c36da949051fe3f1623287cb4c4689a7748fb7d2055edc78c7"
+    }
+  ],
+  "not_covered": [
+    "coherent grant catalog capture and durable snapshot version binding",
+    "native complete settlement business planner and public campaign start/settlement cutover",
+    "client grant block reader and protocol version integration",
+    "source progress atomic with start/settlement",
+    "other asset writers and live cutover",
+    "Nakama SQL internal error argument redaction",
+    "archive dependency/scoped restore/retention/GC",
+    "representative load/mobile/production provider acceptance and 2-4 week observation"
+  ],
+  "superseded_by": "C277_GRANT_SNAPSHOT_ACCEPTANCE.json",
+  "superseded_reason": "Coherent snapshot and client reader integration regenerates shared native/SDK evidence; prior foundation remains historical."
+}

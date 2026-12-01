@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "scope": "bounded collection and read-only worker health",
+  "tests": 12,
+  "product_sha256": {
+    "tools/logging_stream_health.py": "6fa8aca99cbfbf11b7d657674191193f76e41013b125828492645ec250539e54"
+  },
+  "test_sha256": "0807c98fb822f0b3ea8bfcd23b3b7383ec2dda4d4dc4aaab7e64446750bf583e",
+  "not_covered": [
+    "host journal permissions and collection freshness",
+    "monitor scheduling",
+    "alert delivery",
+    "target-host thresholds/liveness",
+    "production deployment"
+  ],
+  "source_sha256": "6fa8aca99cbfbf11b7d657674191193f76e41013b125828492645ec250539e54"
+}

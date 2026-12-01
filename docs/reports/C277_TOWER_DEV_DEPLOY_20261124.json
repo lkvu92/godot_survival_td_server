@@ -1,0 +1,49 @@
+{
+  "status": "PASS",
+  "flags_changed": false,
+  "scopes_imported": false,
+  "legacy_pouch_changed": false,
+  "scope": "flag-off Campaign and Tower adapter deployment on shared local sv1/sv2",
+  "migration_sha256": "428be9847ad712d1055742d5e25e8279283f49efb153254c937da937c2d931c8",
+  "runtime_sha256": "63789fa4923d7fea2549e952af7af5c5fc9a115c00863b1c8b4a680c32f1adea",
+  "storage_bridge_sha256": "87f992a63269a3cdf80f1c73b862e6a3b60ae2a81e429f27a8f348e74a29a028",
+  "schema_rollback_file": "tmp\\c277-dev-prepare-sweep-dc810c073aaa40d89ce8c197d2540bbc\\functions.before.sql",
+  "live_checks": [
+    {
+      "node": "sv1",
+      "health_http": 200,
+      "readiness_http": 200,
+      "sweep_tick": {
+        "success": true,
+        "scanned": 0,
+        "claimed": 0,
+        "processed": 0,
+        "failed": 0,
+        "elapsed_ms": 8,
+        "server_time_ms": 1795513473790
+      },
+      "replay_role_audit": "PASS"
+    },
+    {
+      "node": "sv2",
+      "health_http": 200,
+      "readiness_http": 200,
+      "sweep_tick": {
+        "success": true,
+        "scanned": 0,
+        "claimed": 0,
+        "processed": 0,
+        "failed": 0,
+        "elapsed_ms": 8,
+        "server_time_ms": 1795513474429
+      },
+      "replay_role_audit": "PASS"
+    }
+  ],
+  "asset_images_unchanged": true,
+  "nodes": [
+    "sv1",
+    "sv2"
+  ],
+  "discovery_and_workers_resumed": true
+}

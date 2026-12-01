@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "contract_version": "1.57.0",
+  "recorded_at": "2026-11-17T02:43:28.477809+00:00",
+  "scope": "pure server transition versus actual Godot Player callback and owned stored-rule native fixture; no durable award authorization",
+  "parity_cases": 595,
+  "godot_checks": 1350,
+  "native_groups": 72,
+  "artifact_sha256": {
+    "nakama/data/modules/progression_rpc.ts": "9c14595ccb378ebc4fe614e8d3b84910cd256e0d7f41f755641ef3e392001ebc",
+    "nakama/data/modules/build/progression_rpc.js": "fc98d2a4ba45fcb3bd9629a042062471ba34c68245a25dd34c4363783d30f055",
+    "tests/test_logging_combat_progression.cjs": "aabfde567541171cfa55c9fcaae2d649b9f94596a32cbc9a3d4922f709d97a32",
+    "tests/test_logging_nakama_bridge.py": "796ef0282a032f9bd8b023806013e022419b13d87b0a7644a7f2bb976f9943c4",
+    "data/progression.json": "3cf92f1d2896ef1d69080f485b46b3a282bbc9c1cbbd983259832c7622cbd8c5",
+    "../client/src/actors/Player.gd": "c344c0d1c2751dd04e4707f159a7dec70fe82718e62b80c07e515601858bb157",
+    "../client/tests/test_combat_leveling.gd": "21b9a1cb76aebbfe0fcc46c1306c261fef01c6cbe2c336e19fb19cd407d91f0b",
+    "tmp/C277_progression_parity.json": "b1f7ba69981b5843e5ec4640611c38d389adbd86ad36ccebca0a35e89ad4f2c0",
+    "tmp/C277_v157_godot_parity.log": "49dbc96c3e8d01f9919b1b108438ed562d73baad2aad97d5b40a2af625becc8d",
+    "tmp/C277_v157_native.log": "c4c506b30e30519a5e511efc046cfdde8e6c5bfea265a07910363cd5577f15dc",
+    "tmp/C277_v157_client_static.log": "a336b795d1baa2847a34d9f0d40a24a30af2ba1124f461d1aee8d31b8206fa18"
+  },
+  "not_covered": [
+    "durable sequence/idempotency/expiry protocol",
+    "server authorization of EXP/direct-level awards",
+    "skill/support-card choices",
+    "actual production RPC/client routing and load acceptance"
+  ]
+}

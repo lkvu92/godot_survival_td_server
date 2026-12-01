@@ -1,0 +1,94 @@
+{
+  "status": "SUPERSEDED",
+  "readiness": "NOT_READY_FOR_ROLLOUT",
+  "contract_version": "1.82.0",
+  "client_contract_version": "1.13.0",
+  "recorded_at": "2026-11-18T14:32:07.927012+00:00",
+  "scope": "Coherent grant definitions in durable reward v2 snapshots, full server/client read binding, automatic prepared-planner scope, native config-drift/helper/start/resume and scoped regressions",
+  "counts": {
+    "grant_groups": 8,
+    "coherent_grant_groups": 4,
+    "snapshot_groups": 16,
+    "sql_groups": 162,
+    "native_groups": 105,
+    "actual_http_phase_checks": 44,
+    "scripted_response_checks": 25,
+    "godot_reader_checks": 136
+  },
+  "native_fixture_size_probe": {
+    "grant_definition_count": 1,
+    "snapshot_jsonb_text_bytes": 10106,
+    "grant_inputs_jsonb_text_bytes": 93,
+    "scope": "Final hydrated native resume snapshot fixture only; JSONB text, not packed storage or physical TOAST/index/WAL/backup or production capacity",
+    "fixture_sha256": "b7f34b3c2a05a834851e485ed74c011fc1ab45a3254eebb2260161c2f3ccba0d"
+  },
+  "source_sha256": {
+    "nakama/data/modules/progression_rpc.ts": "de5c1d9fd2a77356545bc218a704b7df1161b46c80151efa4bb9af9d12ca5299",
+    "nakama/data/modules/inventory_rpc.ts": "4c1ac0cdd2623119234541434def625ff93f21f67636c111d108ac9e602e90be",
+    "nakama/data/modules/build/progression_rpc.js": "44430a6729b0f95a903112a67be385da7d86b576790f67310f7b5a1d381a656a",
+    "nakama/data/modules/build/inventory_rpc.js": "bc4e0affa70ff8c988d8d5d4bd45c646b0437dcbf9230de0c558bb064680f8f8",
+    "tests/test_logging_campaign_grant_inputs.cjs": "3fd6be2b5fe6ae3f95ed22bc81ce68025ccf57202eea67b7a7066518f887abcb",
+    "tests/test_logging_campaign_grant_snapshot.cjs": "8bd384492fadfa5d236454e19ce895a2a4154a8050316b8849cba0434941ba6b",
+    "tests/fixtures/c277_campaign_snapshot.cjs": "4fe4e5342b3e626ab2be7c98ecfa014bcf79a87829a2f27fd0d92b5256428f5d",
+    "tests/fixtures/c277_campaign_loadout.cjs": "51cc9e9d5ed914ea3f1e1d7921569bcf2a6a71788d507316eddd8ee8daed7b2d",
+    "tests/test_logging_nakama_bridge.py": "d6dc83901f27ba5be26c96528c65cf592345be62075e4cd85902c13aaa2f20af",
+    "tests/run_static_tests.ps1": "578ba24752f0b7da8f62e01565d098c0f1690ff52d9bd226c205d9f9ad7a5687",
+    "docs/contracts/C277_LOG_SANITY_QUERY.md": "de5aea02600421cc5c1ad44e8f757b4558dc420c197adf09411c0b628d59ab62",
+    "docs/contracts/REGISTRY.json": "8753f0c59c5a9e3aaa7aa01b4052f73a3c0d231751d91e0e8b095bca4a8523f6",
+    "docs/INDEX.md": "a72ec765947e9070c69a571ed4e8d3b6b38e52c39653458ce305b508223f0ba9",
+    "docs/C277_GRANT_INPUTS.md": "202e4f29a8c46d5e22de4d1d08ad252f554cf3fce269e9c4fda265d5e4fe7fc0",
+    "docs/C277_FROZEN_SETTLEMENT_INPUTS.md": "cc4f943f93aa63a3a378a27f99dc29fb27d34297d6ab4747576e2eb8ef357750",
+    "docs/C277_ROADMAP_STORAGE.md": "258a3df6c6813f73ed5fe4e5ff642422d1c1c13ad550e9a667b6b37a04fdf424",
+    "docs/LOG_SANITY_QUERY_IMPLEMENTATION_CHECKLIST.md": "f00c651ebaf06d9ba536796611397d5b5f721abb2065352a0cbefce53d1bdc29"
+  },
+  "workspace_artifact_sha256": {
+    "client/src/services/MatchSessionClient.gd": "f0802544f4816dffe1e656da42d5715b4587342b9387e73b14d822d52005f603",
+    "client/tests/test_match_session_client.gd": "0fdfb2888f7980e47f95f8056989ed6085ebdac3910805b79bdde35f6b38d9ef",
+    "client/docs/contracts/C277_LOG_SANITY_QUERY.md": "6cf4fac44a347017e62a982080fd739dab6ea9164c6728a30c9e4f05b15bb246",
+    "client/docs/contracts/REGISTRY.json": "cea2eed59a10c77bcde30820c5b21b1766d497d8e115370fbb9724641f01f844",
+    "client/docs/INDEX.md": "c85526e07e515211055637b03fea5a94290727b9e1288866603524c6d26abefa"
+  },
+  "report_sha256": {
+    "C277_GRANT_INPUT_TESTS.json": "b4fc1c45f6c8b35941569c50dd8c01a9fb0cd4caa9c5bb8d3ed2d6657ddde118",
+    "C277_GRANT_SNAPSHOT_TESTS.json": "ee3235f249ba22a09f136eac22fbdb9a0a0ab8ce9d2f93561dd72b25971c88e6",
+    "C277_CAMPAIGN_SNAPSHOT_TESTS.json": "ee9cb48676d1359e0ca367440461be1573db30ff1541ffbc5a032693af9dafad",
+    "C277_GRANT_SNAPSHOT_SQL_TESTS.json": "98945fb1d5d7ce770ce535441c60685aa2e69b13f1c4d040a378c3bece3a2e1b",
+    "C277_NAKAMA_BRIDGE_TESTS.json": "06f74995b942ea8bb602a96670da09a636cb1da9a630906a646c6c7a7a0d0146",
+    "C277_GODOT_HTTP_TESTS.json": "99a112c0f4b979a6b3f55fab8ca272a6c624b1551d373295b8cf548865607bf7",
+    "C277_ROADMAP_CATALOG_TESTS.json": "342c46fb1ac4c5bffc1ee478a6d33d3f97c9f752331c90bfa39e2badc1162420",
+    "C277_GRANT_SNAPSHOT_SIZE_PROBE.json": "ca110034a19f4a5217c7daeeb8e330c50558286090b59c0118f26dc965d46230",
+    "C277_GRANT_SNAPSHOT_CLIENT_TESTS.json": "fd3cd46deea5068ae41d84e5d8a379c0542f84a1299cac2750c9dc0fb1d15293"
+  },
+  "commands": [
+    {
+      "command": "npm --prefix nakama run build",
+      "exit_code": 0,
+      "workspace_log": "server/tmp/c277_v182_build_final.log",
+      "log_sha256": "2b0d7e313bd2b648140e7ee6d81b3de3a864e3b97226306daa5f491a1c19a7ff"
+    },
+    {
+      "command": "server/tests/run_static_tests.ps1",
+      "exit_code": 0,
+      "workspace_log": "server/tmp/c277_v182_static_final.log",
+      "log_sha256": "2992c6d67bb3f22a83d96dc100108b7b6ddfb8785139e723add3f6d1aa293a52"
+    },
+    {
+      "command": "client/tests/run_static_tests.ps1",
+      "exit_code": 0,
+      "workspace_log": "server/tmp/c277_v182_client_static_final.log",
+      "log_sha256": "a336b795d1baa2847a34d9f0d40a24a30af2ba1124f461d1aee8d31b8206fa18"
+    }
+  ],
+  "not_covered": [
+    "complete native business settlement with real planners",
+    "public campaign start/settlement and actor/progression restore cutover",
+    "source progress atomic with start/settlement",
+    "legacy reward v1 active-session policy before rollout",
+    "remaining asset writers and live flags",
+    "Nakama SQL internal error argument redaction",
+    "catalog/archive dependency/scoped restore/retention/GC",
+    "representative load/mobile/physical full-session WAL/backup capacity and 2-4 week operational observation"
+  ],
+  "superseded_by": "C277_BUSINESS_SETTLEMENT_ACCEPTANCE.json",
+  "superseded_reason": "Actual business settlement preparation and native case regenerate shared native/SDK evidence; retain prior grant snapshot measurements as history."
+}

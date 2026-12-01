@@ -267,6 +267,8 @@ function buildDailyRewardStatus(nk: nkruntime.Nakama, userId: string): any {
 }
 
 function vipConfig(nk: nkruntime.Nakama): any {
+    const cached = (nk as any).__c277Catalog?.vipCfg;
+    if (cached !== undefined) return cached;
     const rows = nk.sqlQuery("SELECT payload FROM game_content_configs WHERE id='vip' AND active=TRUE", []);
     if (rows.length === 0) return null;
     const config = objectValue(parseJsonb(rows[0].payload));
@@ -872,8 +874,7 @@ const iapGoogleClaim: nkruntime.RpcFunction = (ctx, logger, nk, payload) => {
         let validation: nkruntime.ValidatePurchaseResponse;
         try {
             validation = nk.purchaseValidateGoogle(ctx.userId, receipt, true);
-        } catch (e) {
-            logger.warn("Google purchase validation failed user=%s product=%s error=%s", ctx.userId, productId, String(e));
+        } catch (_error) {
             return monetizationError(409, "Purchase is not valid");
         }
         const purchases = validation.validatedPurchases || [];
@@ -997,8 +998,7 @@ function fulfillVerifiedStoreOrder(ctx:nkruntime.Context,logger:nkruntime.Logger
         data.reward = { product_id: productId, purchase_order_id: purchaseOrderId,
             fulfillment_type: fulfillmentType, profile: granted, lines: rewardSnapshot };
         return JSON.stringify({ status: "success", data, idempotent: seenBefore });
-    } catch (e) {
-        logger.error("Store fulfillment failed user=%s product=%s: %s", ctx.userId, productId, String(e));
+    } catch (_error) {
         return monetizationError(500, "Could not grant purchase");
     }
 };
@@ -1212,6 +1212,11 @@ function grantDailyMissionFragment(nk: nkruntime.Nakama, userId: string, adSessi
 }
 
 function grantPreparedReward(nk: nkruntime.Nakama, userId: string, adSessionId: string, transactionId: string): any {
+    const callbackContext=(nk as any).__economyCallbackContext;
+    if(callbackContext&&typeof economyStorageRuntime==='function'){
+        const admitted=economyScopeAdmission(callbackContext,nk);
+        nk=economyStorageRuntime(nk,admitted?admitted.context:callbackContext,'admob_ssv_confirm');
+    }
     const scope=(nk as any).__characterContext;
     if(scope) {
         const rows=nk.sqlQuery('SELECT target_server_id,target_generation FROM monetization_ad_rewards WHERE ad_session_id=$1 AND user_id=$2',[adSessionId,userId]);

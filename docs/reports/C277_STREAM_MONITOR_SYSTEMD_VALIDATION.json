@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "scope": "systemd unit syntax and artifact consistency only",
+  "systemd_version": "252.39-1~deb12u2",
+  "checks": [
+    "all four worker/monitor units verified together from mode-0644 installed copies, exit 0",
+    "no systemd unit warnings",
+    "monitor environment contains all ExecStart variables",
+    "monitor does not load worker credential environment",
+    "monitor/worker log identifiers distinct"
+  ],
+  "artifact_sha256": {
+    "ttl-log-monitor.service": "cf629bc30dffb508584bfc3296fdaff5219d176184a1022c34c65ed922707a73",
+    "ttl-log-monitor.timer": "d9210eb6bf92128c8220b1afe38b65f559b474b717f62f165964299d37af45e9",
+    "monitor.env.example": "c3924437b5058bb7bb26eba6223aa224959c034e9c6989e2bb968c7dd2df0662",
+    "MONITOR.md": "c35bd1c4fd620c781b41fa45b763b8f05d7642e4796ec9206c75251e2c4addb7"
+  },
+  "not_covered": [
+    "target-host journal group/ACL and service account",
+    "actual service start/timer/reboot",
+    "resource/runtime behavior under load",
+    "external alert delivery",
+    "production deployment"
+  ]
+}

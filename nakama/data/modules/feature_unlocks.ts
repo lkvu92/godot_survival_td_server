@@ -241,13 +241,10 @@ function featureAccess(profile:any,id:string,config:any):any {
     if(!featureState(profile).unlocked[id]&&level<f.required_user_level)return {success:false,code:'FEATURE_LOCKED',feature_id:id,required_user_level:f.required_user_level,current_user_level:level,message:'Mở ở Lv.'+f.required_user_level};
     return {success:true};
 }
-// Adds mail + ledger to the SAME Storage batch as progression (also used by workers).
-function featureRuntime(base:nkruntime.Nakama,userId:string):nkruntime.Nakama {
-    if(!userId||(base as any).__featureRuntime===userId)return base;
-    const runtime:any=Object.create(base);runtime.__featureRuntime=userId;
-    runtime.storageWrite=(input:any[])=>{
+// Shared planner: no persistent write or notification before the caller commits.
+function featurePrepareWriteBatch(base:nkruntime.Nakama,userId:string,input:any[]):{writes:any[];reports:any[]} {
         const writes=input.slice(),profile=writes.find((w:any)=>w.collection==='player_profiles'&&w.key==='main'&&w.userId===userId);
-        if(!profile)return base.storageWrite(writes);
+        if(!profile)return {writes,reports:[]};
         const c=featureConfig(base),old=base.storageRead([{collection:'player_profiles',key:'main',userId}])[0];
         // Honor the caller's version fence; fail before constructing any notification.
         if(old&&profile.version&&profile.version!==old.version)throw Error('FEATURE_PROFILE_CONFLICT');
@@ -275,8 +272,16 @@ function featureRuntime(base:nkruntime.Nakama,userId:string):nkruntime.Nakama {
             if(!history.some((h:any)=>Number(h.level)===Number(level)))continue;
             const r=c.realms[level];send({source_id:'realm_breakthrough:'+level,source_type:'realm_breakthrough',title:r.title,body:r.body});
         }
-        const result=base.storageWrite(writes);
-        for(const report of reports)if(!report.idempotent)mailPush(base,userId,report.id);
+        return {writes,reports};
+}
+// Adds mail + receipts to the SAME Storage batch as progression (also used by workers).
+function featureRuntime(base:nkruntime.Nakama,userId:string):nkruntime.Nakama {
+    if(!userId||(base as any).__featureRuntime===userId)return base;
+    const runtime:any=Object.create(base);runtime.__featureRuntime=userId;
+    runtime.storageWrite=(input:any[])=>{
+        const plan=featurePrepareWriteBatch(base,userId,input);
+        const result=base.storageWrite(plan.writes);
+        for(const report of plan.reports)if(!report.idempotent)mailPush(base,userId,report.id);
         return result;
     };
     return runtime;
@@ -305,6 +310,20 @@ function featureForRpc(id:string,req:any):string[] {
 function featureGuardedRpc(id:string,handler:nkruntime.RpcFunction):nkruntime.RpcFunction {
     return (ctx,logger,nk,payload)=>{
         if(!ctx.userId)return handler(ctx,logger,nk,payload);
+        if((id==='daily_checkin_claim'||id==='event_claim'||id==='upgrade_element')&&ctx.env&&ctx.env.LOG_ECONOMY_ENABLED==='true'){
+            try{
+                if(typeof invokeWithVersionGate!=='function')throw Error('ECONOMY_UNAVAILABLE');
+                if(id==='daily_checkin_claim'&&typeof economyCheckinBegin!=='function'
+                    ||id==='event_claim'&&typeof economyEventBegin!=='function'
+                    ||id==='upgrade_element'&&typeof economyElementBegin!=='function')throw Error('ECONOMY_UNAVAILABLE');
+                const operation=id==='daily_checkin_claim'?economyCheckinBegin(ctx,nk,payload)
+                    :id==='event_claim'?economyEventBegin(ctx,nk,payload):economyElementBegin(ctx,nk,payload);
+                if(operation&&operation.prior!==null){
+                    const prior=operation.prior;
+                    return invokeWithVersionGate(ctx,logger,nk,payload,(_c,_l,_n,_p)=>prior);
+                }
+            }catch(error){return economyProfileError(error);}
+        }
         let req:any;try{req=JSON.parse(payload||'{}');}catch(_e){return JSON.stringify({success:false,code:400,message:'Invalid JSON'});}
         const needed=featureForRpc(id,req||{});
         if(needed.length){

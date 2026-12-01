@@ -35,4 +35,11 @@ ensure(nk,'user',db.player_profiles.value);assert.equal(db.player_profiles.value
 reset({display_name:'Initial'});ensure(nk,'user',db.player_profiles.value);conflict=true;assert.equal(call('Concurrent Name').code,409);assert.equal(db.player_identity.value.name_changes_used,0);
 reset();assert.equal(JSON.parse(rename({}, {}, nk,'{}')).code,401);
 assert.equal(JSON.parse(rename({userId:'user'}, {}, nk,'null')).code,400);
+// Committed C277 receipts are checked before a later name-policy change.
+const oldValidator=c.validatePlayerName;
+c.validatePlayerName=()=>({valid:false,code:400,error_code:'NAME_BLOCKED'});
+c.economyProfileBegin=()=>({prior:JSON.stringify({success:true,display_name:'Historic Name',name_changes_used:1})});
+const historical=JSON.parse(rename({userId:'user',env:{LOG_ECONOMY_ENABLED:'true'}},{},nk,JSON.stringify({display_name:'Historic Name',request_id:'historic_request'})));
+assert.equal(historical.success,true);assert.equal(historical.display_name,'Historic Name');
+c.validatePlayerName=oldValidator;
 console.log('PASS player names: Google generation/persistence, email/custom preservation, validation, CAS, one-time/replay, stale-save guard and profanity filter');

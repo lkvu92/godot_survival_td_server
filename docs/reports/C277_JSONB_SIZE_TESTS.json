@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "scope": "isolated PostgreSQL 16 jsonb text size bound; no production mutation",
+  "cases": 1275,
+  "artifact_sha256": {
+    "nakama/data/modules/progression_rpc.ts": "f64f3b8a3d52131cb30fa2cbfa3d9e8f14cd4607b035db8ae81afb8270d4d32a",
+    "nakama/data/modules/build/progression_rpc.js": "20e288cd7b91680d79461b086ced69007b840937f8adc6af2f0830fd93708a8b",
+    "tests/test_logging_jsonb_size.cjs": "5e1ad9089dd4759c13f4ab4fe414faae72e0b44b91ca0fa6b1fad5bcd2f62516"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "contract_version": "1.78.0",
+  "client_contract_version": "1.12.0",
+  "recorded_at": "2026-11-18T03:49:50.602946+00:00",
+  "scope": "owned v2/v3 read-model admission and SDK fixture; no actor restoration or live bootstrap certification",
+  "godot": "4.6.3",
+  "godot_checks": 129,
+  "native_groups": 103,
+  "server_static": true,
+  "client_static": true,
+  "actual_sdk_http_checks": 44,
+  "scripted_event_response_checks": 25,
+  "sdk_fixture_total_checks": 69,
+  "checks": [
+    "native_v3_snapshot_admission",
+    "legacy_v2_without_synthetic_policy",
+    "v3_missing_policy_invalid_limit_and_boost_rejection",
+    "existing_async_owner_scope_endpoint_and_state_fences",
+    "policy_v1_read_compatibility",
+    "policy_v2_missing_dangling_duplicate_roadmap_rejection"
+  ],
+  "workspace_artifact_sha256": {
+    "client/src/services/MatchSessionClient.gd": "5ca32b8deeafbbd945dbbc29a145b7db5c875eed3c14bf756685bd8578b42cfc",
+    "client/src/services/PlayerService.gd": "e1b9e1f8104365953bfad0ffd966216838892371f4a827bc76f2cde075b25193",
+    "client/tests/test_match_session_client.gd": "0f7b9584ad4a9b41b96c90fa166c6acd266cf8e9b841d1c6fe10be48a958b6f9",
+    "client/tests/test_match_resume_http.gd": "b79cdb67da8f8bb0ab70f25f553496d22d3f5ecd0f68af48d16067d00979f8b7",
+    "client/docs/contracts/C277_LOG_SANITY_QUERY.md": "9a5ebe22dd1bd82c4835f16b1e4ee9a72054d267813b94473b0154712c3d5b40",
+    "client/docs/contracts/REGISTRY.json": "c2e48f8575cf43dbb1c072699feacb9c4a87edab256f61620eac14d7dbcf5c4f",
+    "server/docs/reports/C277_RESUME_CLIENT_FIXTURE.json": "82518fc6ff36afef0d3e0cd0d6c765ef8736ba5ac2c071579b18a91ae6986fba"
+  },
+  "not_covered": [
+    "full login/config bootstrap",
+    "actor restoration, wave/choice authorization",
+    "public start/settlement cutover",
+    "production performance, retention and observation"
+  ]
+}

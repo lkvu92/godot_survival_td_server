@@ -1,0 +1,451 @@
+{
+  "status": "PASS",
+  "observed_at": "2026-11-25T02:44:13.824219+00:00",
+  "scenario": "pass3-sweep",
+  "provisioned_users": 800,
+  "provision_seconds": 518.27,
+  "provision_routes": {
+    "authenticate_custom": {
+      "count": 800,
+      "ok": 800,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 68.5,
+      "p95_ms": 166.08,
+      "p99_ms": 229.54,
+      "max_ms": 307.13
+    },
+    "compliance_otp_request": {
+      "count": 820,
+      "ok": 800,
+      "business_rejected": 20,
+      "infra_errors": 0,
+      "p50_ms": 240.17,
+      "p95_ms": 406.48,
+      "p99_ms": 481.82,
+      "max_ms": 733.18,
+      "codes": {
+        "OTP_RATE_UNAVAILABLE": 20
+      }
+    },
+    "compliance_profile": {
+      "count": 800,
+      "ok": 800,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 184.91,
+      "p95_ms": 332.59,
+      "p99_ms": 411.04,
+      "max_ms": 481.55
+    },
+    "compliance_verify": {
+      "count": 800,
+      "ok": 800,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 296.71,
+      "p95_ms": 471.06,
+      "p99_ms": 578.66,
+      "max_ms": 689.05
+    },
+    "create_character": {
+      "count": 800,
+      "ok": 800,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 10814.69,
+      "p95_ms": 11964.59,
+      "p99_ms": 13541.36,
+      "max_ms": 14341.94
+    },
+    "enter_server": {
+      "count": 800,
+      "ok": 800,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 95.94,
+      "p95_ms": 190.13,
+      "p99_ms": 236.09,
+      "max_ms": 358.75
+    },
+    "get_config_bootstrap": {
+      "count": 800,
+      "ok": 800,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 175.24,
+      "p95_ms": 312.28,
+      "p99_ms": 735.76,
+      "max_ms": 2429.38
+    },
+    "list_servers": {
+      "count": 800,
+      "ok": 800,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 66.36,
+      "p95_ms": 139.72,
+      "p99_ms": 199.88,
+      "max_ms": 264.59
+    },
+    "load_player_profile": {
+      "count": 800,
+      "ok": 800,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 4308.71,
+      "p95_ms": 5085.0,
+      "p99_ms": 5529.79,
+      "max_ms": 6540.79
+    },
+    "onboard_load_profile": {
+      "count": 800,
+      "ok": 800,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 4268.41,
+      "p95_ms": 5053.14,
+      "p99_ms": 5409.08,
+      "max_ms": 7854.4
+    }
+  },
+  "post_provision_db": {
+    "db_bytes": 115989527,
+    "wal_bytes": 155042792,
+    "operations": 2477,
+    "ledger_rows": 4399,
+    "sessions": 2,
+    "checkpoints": 0,
+    "characters": 802,
+    "match_session_total_bytes": 180224,
+    "storage_total_bytes": 11550720,
+    "stage_runs_raw_bytes": 58909,
+    "storage_dead_tuples": 1949,
+    "ledger_mismatch_count": 0
+  },
+  "tiers": [
+    {
+      "ccu": 400,
+      "match_duration_s": 60,
+      "matches_per_user": 1,
+      "target_arrival_rps_matches": 6.667,
+      "measured_completed_matches_per_s": 3.331,
+      "elapsed_seconds": 120.078,
+      "total_requests": 1600,
+      "infra_errors": 0,
+      "business_rejections": 0,
+      "rejection_codes": {},
+      "routes": {
+        "award_stage_progression": {
+          "count": 400,
+          "ok": 400,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 112.24,
+          "p95_ms": 747.99,
+          "p99_ms": 1304.9,
+          "max_ms": 1681.33
+        },
+        "prepare_combat_items": {
+          "count": 400,
+          "ok": 400,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 34.12,
+          "p95_ms": 59.63,
+          "p99_ms": 70.4,
+          "max_ms": 94.7
+        },
+        "settle_combat_items": {
+          "count": 400,
+          "ok": 400,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 35.58,
+          "p95_ms": 432.92,
+          "p99_ms": 963.93,
+          "max_ms": 2077.48
+        },
+        "start_stage": {
+          "count": 400,
+          "ok": 400,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 194.83,
+          "p95_ms": 694.75,
+          "p99_ms": 852.15,
+          "max_ms": 887.21
+        }
+      },
+      "host_metrics": {
+        "cpu_cores": 16,
+        "cpu_pct_avg": 32.5,
+        "cpu_pct_max": 73.1,
+        "ram_total_mb": 32012.8,
+        "ram_used_mb_avg": 27011.4,
+        "ram_used_mb_max": 27411.4,
+        "docker_sample": {
+          "c277-vu-pg-ef409707": {
+            "cpu": "0.12%",
+            "mem": "582.7MiB / 15.26GiB"
+          },
+          "c277-vu-nk-ef409707-0": {
+            "cpu": "0.04%",
+            "mem": "983.1MiB / 15.26GiB"
+          },
+          "c277-vu-nk-ef409707-1": {
+            "cpu": "5.46%",
+            "mem": "995.7MiB / 15.26GiB"
+          }
+        }
+      },
+      "ledger_mismatch_count": 0,
+      "db_deltas": {
+        "db_bytes_added": 21127168,
+        "wal_bytes_generated": 52459688,
+        "sessions_added": 400,
+        "match_session_bytes_added": 2088960,
+        "storage_bytes_added": 8617984,
+        "stage_runs_raw_bytes_after": 434319,
+        "storage_dead_tuples_added": -792
+      }
+    },
+    {
+      "ccu": 600,
+      "match_duration_s": 60,
+      "matches_per_user": 1,
+      "target_arrival_rps_matches": 10.0,
+      "measured_completed_matches_per_s": 4.99,
+      "elapsed_seconds": 120.25,
+      "total_requests": 2400,
+      "infra_errors": 0,
+      "business_rejections": 0,
+      "rejection_codes": {},
+      "routes": {
+        "award_stage_progression": {
+          "count": 600,
+          "ok": 600,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 117.79,
+          "p95_ms": 150.63,
+          "p99_ms": 211.41,
+          "max_ms": 285.01
+        },
+        "prepare_combat_items": {
+          "count": 600,
+          "ok": 600,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 36.88,
+          "p95_ms": 59.89,
+          "p99_ms": 89.07,
+          "max_ms": 163.63
+        },
+        "settle_combat_items": {
+          "count": 600,
+          "ok": 600,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 39.12,
+          "p95_ms": 56.06,
+          "p99_ms": 79.59,
+          "max_ms": 88.73
+        },
+        "start_stage": {
+          "count": 600,
+          "ok": 600,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 200.59,
+          "p95_ms": 276.38,
+          "p99_ms": 501.04,
+          "max_ms": 589.2
+        }
+      },
+      "host_metrics": {
+        "cpu_cores": 16,
+        "cpu_pct_avg": 35.7,
+        "cpu_pct_max": 70.7,
+        "ram_total_mb": 32012.8,
+        "ram_used_mb_avg": 27149.2,
+        "ram_used_mb_max": 27675.3,
+        "docker_sample": {
+          "c277-vu-pg-ef409707": {
+            "cpu": "41.69%",
+            "mem": "630.3MiB / 15.26GiB"
+          },
+          "c277-vu-nk-ef409707-0": {
+            "cpu": "100.76%",
+            "mem": "1005MiB / 15.26GiB"
+          },
+          "c277-vu-nk-ef409707-1": {
+            "cpu": "109.73%",
+            "mem": "1008MiB / 15.26GiB"
+          }
+        }
+      },
+      "ledger_mismatch_count": 0,
+      "db_deltas": {
+        "db_bytes_added": 21200896,
+        "wal_bytes_generated": 56114120,
+        "sessions_added": 600,
+        "match_session_bytes_added": 2932736,
+        "storage_bytes_added": 4251648,
+        "stage_runs_raw_bytes_after": 621382,
+        "storage_dead_tuples_added": 769
+      }
+    },
+    {
+      "ccu": 800,
+      "match_duration_s": 60,
+      "matches_per_user": 1,
+      "target_arrival_rps_matches": 13.333,
+      "measured_completed_matches_per_s": 6.65,
+      "elapsed_seconds": 120.297,
+      "total_requests": 3200,
+      "infra_errors": 0,
+      "business_rejections": 0,
+      "rejection_codes": {},
+      "routes": {
+        "award_stage_progression": {
+          "count": 800,
+          "ok": 800,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 123.39,
+          "p95_ms": 1068.33,
+          "p99_ms": 2851.53,
+          "max_ms": 4625.13
+        },
+        "prepare_combat_items": {
+          "count": 800,
+          "ok": 800,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 39.93,
+          "p95_ms": 95.86,
+          "p99_ms": 152.66,
+          "max_ms": 340.11
+        },
+        "settle_combat_items": {
+          "count": 800,
+          "ok": 800,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 40.22,
+          "p95_ms": 1391.24,
+          "p99_ms": 2808.55,
+          "max_ms": 3898.76
+        },
+        "start_stage": {
+          "count": 800,
+          "ok": 800,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 220.94,
+          "p95_ms": 461.95,
+          "p99_ms": 691.55,
+          "max_ms": 922.65
+        }
+      },
+      "host_metrics": {
+        "cpu_cores": 16,
+        "cpu_pct_avg": 45.6,
+        "cpu_pct_max": 94.2,
+        "ram_total_mb": 32012.8,
+        "ram_used_mb_avg": 26720.1,
+        "ram_used_mb_max": 27379.0,
+        "docker_sample": {
+          "c277-vu-pg-ef409707": {
+            "cpu": "58.42%",
+            "mem": "1016MiB / 15.26GiB"
+          },
+          "c277-vu-nk-ef409707-0": {
+            "cpu": "46.67%",
+            "mem": "1.076GiB / 15.26GiB"
+          },
+          "c277-vu-nk-ef409707-1": {
+            "cpu": "43.70%",
+            "mem": "1.14GiB / 15.26GiB"
+          }
+        }
+      },
+      "ledger_mismatch_count": 0,
+      "db_deltas": {
+        "db_bytes_added": 27172864,
+        "wal_bytes_generated": 69893472,
+        "sessions_added": 800,
+        "match_session_bytes_added": 3850240,
+        "storage_bytes_added": 4521984,
+        "stage_runs_raw_bytes_after": 807743,
+        "storage_dead_tuples_added": 668
+      }
+    }
+  ],
+  "total_infra_errors": 0,
+  "total_business_rejections": 0,
+  "isolated_clone": true,
+  "clone_nakama_nodes": 2,
+  "skip_min_duration": false,
+  "zero_virtual_users_leaked_on_dev": true,
+  "dev_fingerprint_exact_match": true,
+  "dev_fingerprint_before": {
+    "balance_rows": 124,
+    "storage_count": 117,
+    "operation_rows": 77,
+    "storage_digest": "800dd99ef0488a5a9ad2c240be302d57",
+    "legacy_open_pouches": 1,
+    "virtual_users_leaked": 0
+  },
+  "dev_fingerprint_after": {
+    "balance_rows": 124,
+    "storage_count": 117,
+    "operation_rows": 77,
+    "storage_digest": "800dd99ef0488a5a9ad2c240be302d57",
+    "legacy_open_pouches": 1,
+    "virtual_users_leaked": 0
+  },
+  "ledger_mismatch_count": 0,
+  "db_before": {
+    "db_bytes": 87850007,
+    "wal_bytes": 97235360,
+    "operations": 77,
+    "ledger_rows": 399,
+    "sessions": 2,
+    "checkpoints": 0,
+    "characters": 2,
+    "match_session_total_bytes": 180224,
+    "storage_total_bytes": 434176,
+    "stage_runs_raw_bytes": 58909,
+    "storage_dead_tuples": 0,
+    "ledger_mismatch_count": 0
+  },
+  "db_after": {
+    "db_bytes": 185490455,
+    "wal_bytes": 334151680,
+    "operations": 9677,
+    "ledger_rows": 15766,
+    "sessions": 1802,
+    "checkpoints": 0,
+    "characters": 802,
+    "match_session_total_bytes": 9052160,
+    "storage_total_bytes": 28942336,
+    "stage_runs_raw_bytes": 807743,
+    "storage_dead_tuples": 2576,
+    "ledger_mismatch_count": 0
+  },
+  "consumption_deltas": {
+    "db_bytes_added": 97640448,
+    "wal_bytes_generated": 236916320,
+    "operations_added": 9600,
+    "ledger_rows_added": 15367,
+    "sessions_added": 1800,
+    "checkpoints_added": 0,
+    "characters_added": 800,
+    "bytes_per_virtual_user": 97640448.0,
+    "wal_bytes_per_virtual_user": 236916320.0,
+    "ops_per_virtual_user": 9600.0,
+    "ledger_rows_per_virtual_user": 15367.0
+  }
+}

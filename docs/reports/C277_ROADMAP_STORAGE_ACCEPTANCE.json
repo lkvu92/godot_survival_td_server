@@ -1,0 +1,75 @@
+{
+  "status": "SUPERSEDED",
+  "readiness": "NOT_READY_FOR_ROLLOUT",
+  "contract_version": "1.80.0",
+  "client_contract_version": "1.12.0",
+  "recorded_at": "2026-11-18T04:12:39.569660+00:00",
+  "scope": "Transactional immutable roadmap reference storage with unchanged hydrated wire protocol; isolated SQL/native/SDK/reader regression",
+  "counts": {
+    "catalog_storage_groups": 11,
+    "sql_groups": 162,
+    "native_groups": 103,
+    "actual_http_phase_checks": 44,
+    "scripted_response_checks": 25,
+    "godot_reader_checks": 129
+  },
+  "footprint_probe": {
+    "rows": 1000,
+    "ref_relation_bytes": 335872,
+    "ref_jsonb_text_bytes": 172,
+    "inline_relation_bytes": 3203072,
+    "catalog_relation_bytes": 49152,
+    "inline_jsonb_text_bytes": 19967,
+    "scope": "1000 synthetic roadmap-only snapshots, seed projection; physical heap/TOAST/index, catalog includes prior fixtures; excludes full sessions, WAL, backups and load"
+  },
+  "source_sha256": {
+    "migrations/277_roadmap_catalog.sql": "71d259cbc4f49faecea00e5c98809250b822f320f0a3e77ab3088649bad0ec8f",
+    "migrations/277_roadmap_sessions.sql": "554abec10ba37a5d2d982d142bc34bc202dd548fd420e65c45fa0e4540d19cd0",
+    "migrations/277_match_sessions.sql": "68f22c5e0b75dfdfde138a551c781a7d5c125c4e463df88171a8aec204cbee91",
+    "migrations/277_match_profile.sql": "9b76cd20c658bfa3f705a58ae1ef14726ae3cd90fbb98a065c27cb2049563b2a",
+    "migrations/277_match_progression.sql": "653d00a84ffe2f026f5f2dd93820fb5b2d61d936d260764b3f296362c3830c3c",
+    "nakama/data/modules/resource_rpc.ts": "8e565f18fd806f8db9f5207ba7df73a1ee547bd3464c3d749f7e4053001c0b64",
+    "nakama/data/modules/build/resource_rpc.js": "9a74b19d3fc91dadd4cb113f3816bf521ce3796142c29895a4f2b47681266b60",
+    "tests/test_logging_roadmap_catalog.py": "a776212cbf2feb6cf0926978cc15e8acc46f6cc634040b5413d82ac19e521d5a",
+    "tests/test_logging_economy.py": "b3bfacdd00df2b9272ba806feaa4a9cecd1936a5f73eb56673c0fa6f6b25924d",
+    "tests/test_logging_nakama_bridge.py": "48bf1e2a9cc0f6a13fabe901b77a2bc3f2f8a8ddd40aa14cf900e8d1bc562083",
+    "docs/contracts/C277_LOG_SANITY_QUERY.md": "034567db2099c0e1b15d49349965d686935d0264ab143c39e5a76879dd3504ae",
+    "docs/contracts/REGISTRY.json": "e43a832e27a2d39253b97103320949f0902555a92541d6dcd9eacb0acc0284e2",
+    "docs/INDEX.md": "a4635f13ef1f1fec771508795fafdb4858849cd1d9dd2bd30f62325e2d0fb86d",
+    "docs/C277_ROADMAP_STORAGE.md": "557b54556e3a2044cd2c93f48e519c23de021ab74a4a0c513ce8117d669fec00",
+    "docs/C277_FROZEN_SETTLEMENT_INPUTS.md": "14abca25f507d19f5eaad399c32637c5ae8c712d02be045838307ef463ecfa8b",
+    "docs/LOG_SANITY_QUERY_IMPLEMENTATION_CHECKLIST.md": "362b85faeb97ab4b671c4f42cd46f5b762ef4df33c0eb81b7a31a2493d2ff36d"
+  },
+  "report_sha256": {
+    "C277_ROADMAP_CATALOG_TESTS.json": "342c46fb1ac4c5bffc1ee478a6d33d3f97c9f752331c90bfa39e2badc1162420",
+    "C277_ROADMAP_STORAGE_SQL_TESTS.json": "0ffe3c2b54f5a66c54a38e168a702203626ccd2bfed8b2392226498c5eec5caf",
+    "C277_NAKAMA_BRIDGE_TESTS.json": "692e4cb456e43c1d984e596ad57eeff99b17ac248e8ff228e08dfdb933cea348",
+    "C277_GODOT_HTTP_TESTS.json": "ee22dd8d9271f47fd4b90ea83742afffd6f8ce1afb4f3de1c52075aeff28e487",
+    "C277_ROADMAP_STORAGE_CLIENT_TESTS.json": "49d33c9d6bdf9eb0e008156b6a841dcd95f3896c71334f97ce4c682823bdef24"
+  },
+  "commands": [
+    {
+      "command": "npm --prefix nakama run build",
+      "exit_code": 0,
+      "log": "tmp/c277_v180_build.log",
+      "log_sha256": "288f53b78ace22ae4cdee15a78a622621d976e3775b1f98bfb1693b765084ce8"
+    },
+    {
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_static_tests.ps1",
+      "exit_code": 0,
+      "log": "tmp/c277_v180_static_final.log",
+      "log_sha256": "744eaa60b7662773cff023573075560161a88c0eea4c3a7a0bb35dc8eb5004d6"
+    }
+  ],
+  "not_covered": [
+    "public campaign start and settlement cutover",
+    "complete native business settlement and frozen item-grant catalog",
+    "source progress atomic with start/settlement",
+    "archive catalog dependencies, scoped restore and GC",
+    "representative load, production migration locks, WAL/backup capacity and mobile",
+    "Nakama internal SQL logger argument redaction",
+    "remaining writers, operational rollout and 2-4 week observation"
+  ],
+  "superseded_by": "C277_GRANT_ACCEPTANCE.json",
+  "superseded_reason": "New runtime grant foundation and regenerated shared native/SDK evidence; original storage and footprint results remain historical."
+}

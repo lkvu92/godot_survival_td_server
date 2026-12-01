@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "live_database_changed": false,
+  "privileges": {
+    "superuser": false,
+    "public_create": false,
+    "economy_create": false,
+    "import_execute": false,
+    "receipt_update": false,
+    "storage_update": true,
+    "operation_delete": false,
+    "entrypoint_execute": true,
+    "operation_truncate": false
+  },
+  "import_rehearsal": {
+    "ready": 1,
+    "scopes": 2,
+    "profile_mismatches": 0,
+    "legacy_open_pouches": 1,
+    "inventory_mismatches": 0
+  },
+  "restored_backup": true,
+  "repeated_grants": 2,
+  "denied_commands": 5,
+  "delegated_receipt_lookup": "PASS",
+  "opening_ledger_mismatches": 0,
+  "public_asset_images_unchanged": true,
+  "legacy_writer_guard": "PASS",
+  "blocked_scope_preserved": true
+}

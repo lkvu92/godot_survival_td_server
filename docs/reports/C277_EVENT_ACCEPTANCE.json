@@ -1,0 +1,71 @@
+{
+  "status": "SUPERSEDED",
+  "contract_version": "1.66.0",
+  "client_contract_version": "1.9.0",
+  "recorded_at": "2026-11-17T09:18:55.770676+00:00",
+  "scope": "gated public daily event reward claim and durable client outbox; source progress remains open",
+  "counts": {
+    "event_adapter_groups": 10,
+    "economy_sql_groups": 134,
+    "native_groups": 87,
+    "actual_http_phase_checks": 31,
+    "scripted_response_checks": 11,
+    "resume_adapter_checks": 121
+  },
+  "commands": [
+    {
+      "command": "npm run build",
+      "exit_code": 0
+    },
+    {
+      "command": "server/tests/run_static_tests.ps1",
+      "exit_code": 0
+    },
+    {
+      "command": "client/tests/run_static_tests.ps1",
+      "exit_code": 0
+    },
+    {
+      "command": "python tests/test_logging_economy.py --container ttl-c277-event-test --output docs/reports/C277_ECONOMY_SQL_TESTS.json",
+      "exit_code": 0
+    },
+    {
+      "command": "python tests/test_logging_nakama_bridge.py --godot-executable <Godot 4.6.3 console>",
+      "exit_code": 0
+    }
+  ],
+  "report_sha256": {
+    "C277_EVENT_ADAPTER_TESTS.json": "a67d9b33d5f38c217163c6ad26f8449ee5e7db44996fb3db6942f9764f3d7c68",
+    "C277_ECONOMY_SQL_TESTS.json": "d9c3bce1933508eec25f854495476b33f1b6daf69132e3b80b0d621af342eaed",
+    "C277_NAKAMA_BRIDGE_TESTS.json": "ee55e359346ee8dd04f0422cd82ab95bfff4ed19bdb2a4ec9fb8bb68be3d8f85",
+    "C277_GODOT_HTTP_TESTS.json": "300cc6bfb235095ede6ac1514da6d2aaf7c2157338bc163c1ef1c05bb5451caa",
+    "C277_STATIC_ACCEPTANCE.json": "93d39b2bed35348b3009b8f6faf453e675f02ddd2249531a6677451d6070a564",
+    "C277_CLIENT_RESUME_TESTS.json": "ecbef2cec0ee6f797653c814bc0582622af2882c4d08f1c17c9d4e89dfe36c17"
+  },
+  "workspace_source_sha256": {
+    "server/nakama/data/modules/event_service_rpc.ts": "c876c97f59028b3a12c70cf1ab0463952d25f801ecfbb66b00fddbd340cab43b",
+    "server/nakama/data/modules/resource_rpc.ts": "a01b164055e40955c05dde9671232ad1d846ed81c0c1cfc00219d10df5652844",
+    "server/nakama/data/modules/feature_unlocks.ts": "a09132fbce193c19ff83db2c175d31f29eb729bf947ae36bf7105caa3bd1c95f",
+    "server/migrations/277_event_claims.sql": "9f3bb4f8ee436730d65ae71515fb03f6a9c77b2c82e60058f9398a6148110e34",
+    "server/migrations/277_profile_commands.sql": "2bb694fef9d875bc2a134b5c06a53f3826cf9a3171f87d01f9de320cc5581ac3",
+    "client/src/services/PlayerService.gd": "682c6935530f11bddb0d972eca2a0896864c84bc3d4d2fcdc33287189cd24cf1",
+    "client/src/core/NakamaClient.gd": "bc40018522f11d01a9b78a16f4ae417b1da173758de8a1810b4f02f5e3fe7101",
+    "client/src/ui/EventsDialog.gd": "f76f84347716b0142915cf76bb126b110a1d1f68e877d50e0c6134dca59ca202",
+    "server/tests/test_logging_event.cjs": "d018095a3ae76e9a459e6a39e7054d67976e7043dc9a9fc8aed623fe74f3e71c",
+    "server/tests/logging_event_cases.py": "45998d42175fc104b648e0b3c0f17633676e8087ca20513ec3886f63c94cec24",
+    "server/tests/test_logging_nakama_bridge.py": "fb46b2947cb093bf1e606008c58898ba24c4d4d0c5f34589ac75fa3566068f05",
+    "server/tests/logging_godot_http.py": "06b3cb568ee766bfe9575faa6e8f396c2cf123c9071c9518947b057268034584",
+    "client/tests/test_match_resume_http.gd": "ed4cb34f4fab124f5dfacbfb93ecc0bc15a0b893bb3bfb18ffaf3b09df2584e6"
+  },
+  "not_covered": [
+    "durable source-bound event progress and progress receipt retention",
+    "remaining payment/ads/admin writers",
+    "Nakama internal SQL error argument redaction",
+    "full login/config bootstrap",
+    "campaign start/settlement cutover",
+    "representative load/mobile/retention/production rollout"
+  ],
+  "previous_status": "PASS",
+  "superseded_by": "C277_EVENT_PROGRESS_ACCEPTANCE.json",
+  "note": "Historical v1.66 claim proof; shared reports regenerated for current source-progress runtime. Use successor for current artifact verification."
+}

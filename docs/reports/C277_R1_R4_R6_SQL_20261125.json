@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "results": {
+    "R1_account_link_transfer": {
+      "status": "PASS",
+      "conflict_rejected": true,
+      "atomic_transfer": true,
+      "replay_idempotent": true,
+      "old_receipt_preserved": true
+    },
+    "R2_match_checkpoint": {
+      "status": "PASS",
+      "checkpoint_saved": true,
+      "replay_idempotent": true,
+      "read_hydrated": true
+    },
+    "R4_admin_audit_atomic": {
+      "status": "PASS",
+      "fault_injection_rollback": true,
+      "replay_idempotent": true
+    },
+    "R5_compactor_role": {
+      "status": "PASS",
+      "compactor_role_audit": "PASS"
+    },
+    "R6_retention_floor": {
+      "status": "PASS",
+      "no_eligible_candidates": true
+    }
+  }
+}

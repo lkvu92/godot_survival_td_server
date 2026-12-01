@@ -1,12 +1,19 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert'),crypto=require('crypto');
 const root=path.join(__dirname,'..'),c=vm.createContext({});
-for(const name of ['character_repository','feature_unlocks','mailbox','player_rpc'])vm.runInContext(fs.readFileSync(path.join(root,'nakama/data/modules/build',name+'.js'),'utf8'),c);
+for(const name of ['character_repository','feature_unlocks','mailbox','player_rpc','progression_rpc','resource_rpc','config_rpc'])vm.runInContext(fs.readFileSync(path.join(root,'nakama/data/modules/build',name+'.js'),'utf8'),c);
 const fn=name=>vm.runInContext(name,c),copy=x=>JSON.parse(JSON.stringify(x));
 const config=JSON.parse(fs.readFileSync(path.join(root,'data/feature_unlocks.json'),'utf8'));
 const realms=JSON.parse(fs.readFileSync(path.join(root,'data/realm_milestones.json'),'utf8'));
 assert.deepEqual(copy(fn('FEATURE_DEFAULTS')),config);assert.deepEqual(copy(fn('REALM_MILESTONE_DEFAULTS')),realms);
 fn('featureValidateConfig')(config,realms);
-assert.deepEqual(copy(fn('defaultPlayerProfile')('new-user').feature_unlocks),{schema_version:1,unlocked:{},completed_tours:[]},'Fresh characters retain a pending Lv1 mailbox tour rather than being baselined as legacy');
+const progression=JSON.parse(fs.readFileSync(path.join(root,'data/progression.json'),'utf8'));
+const newProfileNk={sqlQuery(sql){
+    if(sql.includes('FROM game_config'))return [{value:progression}];
+    if(sql.includes('remote_config_releases'))return [{config_version:1,snapshot:{system:{stamina_max:100,stamina_storage_max:200,
+        stamina_purchase_amount:15,stamina_purchase_prices:[2,3],stamina_regen_interval_sec:60,stamina_regen_amount:1,stamina_ad_reward:15}}}];
+    throw Error('Unexpected fresh-profile SQL: '+sql);
+}};
+assert.deepEqual(copy(fn('defaultPlayerProfile')(newProfileNk,'new-user').feature_unlocks),{schema_version:1,unlocked:{},completed_tours:[]},'Fresh characters retain a pending Lv1 mailbox tour rather than being baselined as legacy');
 const requested={mailbox:1,checkin:2,daily_quests:3,shop:4,sweep:5,leaderboard:10,elements:15,talisman:20,trial_tower:25,laws:30};
 for(const [id,level] of Object.entries(requested)){assert.equal(config.features[id].required_user_level,level);assert.equal(config.features[id].enabled,true);assert(config.features[id].tour_id);}
 for(const id of ['guild_war','ancient_battlefield','multiverse']){assert.equal(config.features[id].enabled,false);assert.equal(config.features[id].required_user_level,null);}

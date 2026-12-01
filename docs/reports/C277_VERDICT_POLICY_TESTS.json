@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "scope": "verdict policy classification, client error/threshold redaction and receipt construction (G2.11)",
+  "checks": [
+    "hard_vs_soft_classification_and_no_hard_downgrade",
+    "daily_threshold_and_shadow_observation_separation",
+    "client_response_never_leaks_reason_codes_or_thresholds",
+    "verdict_receipts_for_all_three_states_and_rejected_reward_guard"
+  ],
+  "artifact_sha256": {
+    "nakama/data/modules/build/resource_rpc.js": "65b2af12a64afd14eec310a1a420436bc1fc7bb9cb6745ddc92eae33bfd37aca",
+    "nakama/data/modules/resource_rpc.ts": "d43c1f52e7e5fb6620eca71b365c29a6dd1c251c65a9e76633d3db484ba6cc7e",
+    "docs/C277_MATCH_TIMING_AND_VERDICT.md": "be7dcf2946e2f446c7e870221f9749909ce9b40ced4bb344f613f3ee9741102c",
+    "tests/test_logging_verdict_policy.cjs": "6275fd652cc2277fc586e125374736912382d9cae3a96db72fc66cbfaf41540f"
+  }
+}

@@ -4,7 +4,7 @@ const c=runtime();let calls=0;
 c.startStage=()=>{calls++;return JSON.stringify({success:true});};
 c.sweepResourceRuntime=n=>n;
 const nk={sqlQuery(query){
- if(query.includes('FROM remote_config_releases'))return [{config_version:100,snapshot:{system:{min_app_version:'1.0.0'}}}];
+ if(query.includes('FROM remote_config_releases'))return [{config_version:100,snapshot:{system:{min_app_version:'1.0.0',latest_app_version:'1.1.0'}}}];
  if(query.includes('FROM enemy_catalog_state'))return [{version:'1'}];
  throw Error('Unexpected query: '+query);
 }};

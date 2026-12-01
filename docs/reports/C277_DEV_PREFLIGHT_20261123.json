@@ -1,0 +1,85 @@
+{
+  "date": "2026-11-23",
+  "scope": "local dev read-only preflight",
+  "owner": "current user (explicit confirmation in conversation)",
+  "status": "BLOCKED",
+  "database": {
+    "database": "nakama",
+    "postgres_version": "16.15 (Debian 16.15-1.pgdg12+2)",
+    "storage_rows": 115,
+    "database_bytes": 101850135,
+    "c277_tables": 0,
+    "operation_table": null,
+    "session_table": null
+  },
+  "containers": [
+    {
+      "name": "ttl-sv1-nakama-1",
+      "image": "heroiclabs/nakama:3.24.2",
+      "status": "running",
+      "log_config": {
+        "Type": "json-file",
+        "Config": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      },
+      "c277_flags": {
+        "LOG_ECONOMY_ENABLED": "UNSET",
+        "LOG_EVENT_PROGRESS_ENABLED": "UNSET",
+        "LOG_MATCH_SESSIONS_ENABLED": "UNSET",
+        "LOG_COMBAT_POUCH_LEDGER_ENABLED": "UNSET",
+        "LOG_CAMPAIGN_WAVE_SHADOW_ENABLED": "UNSET"
+      }
+    },
+    {
+      "name": "ttl-sv2-nakama-1",
+      "image": "heroiclabs/nakama:3.24.2",
+      "status": "running",
+      "log_config": {
+        "Type": "json-file",
+        "Config": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      },
+      "c277_flags": {
+        "LOG_ECONOMY_ENABLED": "UNSET",
+        "LOG_EVENT_PROGRESS_ENABLED": "UNSET",
+        "LOG_MATCH_SESSIONS_ENABLED": "UNSET",
+        "LOG_COMBAT_POUCH_LEDGER_ENABLED": "UNSET",
+        "LOG_CAMPAIGN_WAVE_SHADOW_ENABLED": "UNSET"
+      }
+    },
+    {
+      "name": "ttl-data-dev-postgres-1",
+      "image": "ttl-postgres-backrest:16.15-1",
+      "status": "running",
+      "log_config": {
+        "Type": "json-file",
+        "Config": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      }
+    },
+    {
+      "name": "ttl-data-dev-redis-1",
+      "image": "redis:7.4.12-alpine3.22",
+      "status": "running",
+      "log_config": {
+        "Type": "json-file",
+        "Config": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      }
+    }
+  ],
+  "blockers": [
+    "C277 schema is absent; no scope can be certified for cutover",
+    "Full static and cross-repository gates failed; see revalidation report",
+    "S3 provider/IAM, complete writer cutover and real gameplay acceptance remain open"
+  ],
+  "mutations_performed": false
+}

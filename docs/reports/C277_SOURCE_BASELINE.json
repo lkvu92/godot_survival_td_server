@@ -1,0 +1,2066 @@
+{
+  "schema_version": 1,
+  "collected_at": "2026-11-16T02:44:20.469725+00:00",
+  "source_inventory": {
+    "files": [
+      {
+        "path": "migrations/277_archive_query.sql",
+        "sha256": "a04ccc1e46b2c6165a66c596928c8feea66e212ad9ca5a28211c9bcbde4961c2"
+      },
+      {
+        "path": "migrations/277_economy.sql",
+        "sha256": "0ac31f4e7da299869a3aa838e7689edb7d1303c9068523d95e27f125d8a14c1b"
+      },
+      {
+        "path": "migrations/277_match_sessions.sql",
+        "sha256": "7a0b8a9fd20deb60927a93c5929e2bfce5f2c3035ba01f429340383f5b8bcccf"
+      },
+      {
+        "path": "migrations/277_profile_commands.sql",
+        "sha256": "8fe272ed44b039472aec2bd94f4d331a471a3c50a004d2e6177018bb1ae617fa"
+      },
+      {
+        "path": "migrations/277_resource_export.sql",
+        "sha256": "27faba6be88dd425ccab6252504456799b1af7daa33b64b4a08cc2aae760f2e1"
+      },
+      {
+        "path": "migrations/277_storage_bridge.sql",
+        "sha256": "96c55a6d702abbe7f704af5b592203be5da6ebb6eb55ce9e447924e420bcc41d"
+      },
+      {
+        "path": "nakama/data/modules/account_identity.ts",
+        "sha256": "c7034ec4a2865f9d65c745423a78aa2beb73e0a8e6a8dc27da13ab0a8bf678bc"
+      },
+      {
+        "path": "nakama/data/modules/account_link.ts",
+        "sha256": "f5b45c036726848a6a79d23773e43e69ba721be178868cf502f6c0df11363627"
+      },
+      {
+        "path": "nakama/data/modules/character_repository.ts",
+        "sha256": "990212d2f24345465bc8db9b3ac412642361aa8340054ccf3b96b192404c4940"
+      },
+      {
+        "path": "nakama/data/modules/combat_power.ts",
+        "sha256": "25eab4e8554ab31a05371f429c55cd2df1a789e2180a1f4d94ad58f6d8e9378e"
+      },
+      {
+        "path": "nakama/data/modules/config_rpc.ts",
+        "sha256": "2df801fc6ad65d43f3f6066cdea205c9d8e0102997458f6a884dd7b67f5c795a"
+      },
+      {
+        "path": "nakama/data/modules/config_tables.ts",
+        "sha256": "02be61a7e739e4b70064ccee6521e98c6fe7ae43e7933ec49f506815115e8b3c"
+      },
+      {
+        "path": "nakama/data/modules/daily_checkin_rpc.ts",
+        "sha256": "15dcf041f6046ed0e4d6d2735f7a4e1f28d70799dd4941db699f464bdef2d509"
+      },
+      {
+        "path": "nakama/data/modules/enemy_catalog_rpc.ts",
+        "sha256": "7b790932d2ecb78ff64f5c393afec263107f43081f22ee0f9967556013308f73"
+      },
+      {
+        "path": "nakama/data/modules/event_service_rpc.ts",
+        "sha256": "c0dc11b8b23903a0acea20f3738df621dd8c42364c1feb664e3766e6f1441bd5"
+      },
+      {
+        "path": "nakama/data/modules/feature_unlocks.ts",
+        "sha256": "7711a772c07359f86a8fd7fced4cc1693891359ef12d1fd87b796fbb1f1914fd"
+      },
+      {
+        "path": "nakama/data/modules/gift_codes.ts",
+        "sha256": "b20332e73d0634e3ecb2dce3011ef1e67648a199d91f7aede1494200c6183613"
+      },
+      {
+        "path": "nakama/data/modules/inventory_rpc.ts",
+        "sha256": "db9e5117d16b5ff40a1f48b74dc1e1d24755cf39d75eef796653e02d4fec6d4d"
+      },
+      {
+        "path": "nakama/data/modules/item_admin_rpc.ts",
+        "sha256": "e3515ea6040d87bc5cc5b51850d4e0d41c924b657513a9766b82bd3b552d9d98"
+      },
+      {
+        "path": "nakama/data/modules/leaderboard_rpc.ts",
+        "sha256": "6d8872f7d9d2092dd134019aab1585d7c589dcf9e6433ace98fe07ffe327d2ad"
+      },
+      {
+        "path": "nakama/data/modules/leaderboard_setup.ts",
+        "sha256": "6bb8c846126d313edd44fc4c162c2aa514d5d4e908b13de7328384236b2c1477"
+      },
+      {
+        "path": "nakama/data/modules/mailbox.ts",
+        "sha256": "aeb0805ad41e437b22b74b93233d2691252e807aa9120fc713e1819cf00429c0"
+      },
+      {
+        "path": "nakama/data/modules/main.ts",
+        "sha256": "15688b4d08e3f958b5f704ae1fed0fb37d6821f8176d8b0a169ef7925ea9d1ac"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "sha256": "df4d291d756e696bfe7ac9f5828dfd4bfd2620eab3ca514de626ed6cf36ee170"
+      },
+      {
+        "path": "nakama/data/modules/monetization_tables.ts",
+        "sha256": "0c7fad6fcefab3aeb06a9edd4b9b2aa30c49e304e742d54103b7f1f289882116"
+      },
+      {
+        "path": "nakama/data/modules/nkruntime.d.ts",
+        "sha256": "b38448c320f392c40ec1f7598d84cb59b65a00d392a2f079af5cb0e3587f58b7"
+      },
+      {
+        "path": "nakama/data/modules/pack_admin_rpc.ts",
+        "sha256": "7cc4827968970828c9a083f244a69a08e5fe3fd7329901c3c86b84cb36bd6feb"
+      },
+      {
+        "path": "nakama/data/modules/payment_delivery.ts",
+        "sha256": "27af22d00b4e1ebfabe7e08feea97ff11541a8066a813e1dc8ca764343f0543c"
+      },
+      {
+        "path": "nakama/data/modules/player_rpc.ts",
+        "sha256": "7d916cc9ee3b3cd469c2a1692db474f6c28ef8751f264844a51270f8e9fad9a4"
+      },
+      {
+        "path": "nakama/data/modules/portal_admin_rpc.ts",
+        "sha256": "c3f6ab198f13e3e60400b5cfb3bc7be5f706cf082d74deb22d6f478ca1d56caf"
+      },
+      {
+        "path": "nakama/data/modules/profanity_filter.ts",
+        "sha256": "abf8afa99bf8f8b3d21d9459f8b22baf92d12305d3ce11d6453cbbfc6fe034d1"
+      },
+      {
+        "path": "nakama/data/modules/progression_rpc.ts",
+        "sha256": "c22ccc686331ed0af081c8d8850e6b2f983bd57952e6b697355e8bc26f6a7286"
+      },
+      {
+        "path": "nakama/data/modules/resource_rpc.ts",
+        "sha256": "9cb0c923eab9da996cd06e9e877d95a31c7af7eea5db547d2a87b43c4b17f5d1"
+      },
+      {
+        "path": "nakama/data/modules/seed.ts",
+        "sha256": "ac44fd72dcbe5b8c1391d7379c0a2e05355668dc234b47f02d9cc962f021bb21"
+      },
+      {
+        "path": "nakama/data/modules/server_admin.ts",
+        "sha256": "65dfa0631ec1b35ea813ae79c6ee67f241bd9f3fab1d4fbe6cd003fb03bba3ec"
+      },
+      {
+        "path": "nakama/data/modules/server_context.ts",
+        "sha256": "104f29554444f79315a4d4c8692a35687e13291d1c07d48015f5e776ef380371"
+      },
+      {
+        "path": "nakama/data/modules/server_weekly.ts",
+        "sha256": "08f99849f8c195f66f1573f003c3feb1e8897cd96eba7f3831266026f9ec35fe"
+      },
+      {
+        "path": "nakama/data/modules/spirit_root_rpc.ts",
+        "sha256": "fd0b435f412289611200dc48fb11630f51b59e86551b4a2cebe106fd97ac0c6b"
+      },
+      {
+        "path": "nakama/data/modules/support.ts",
+        "sha256": "3b74df32d6c3bf2b6266df4b6379adcfffc78e7713ec57b1553daecc7c8deaab"
+      },
+      {
+        "path": "nakama/data/modules/sweep_migration.ts",
+        "sha256": "5e10e5e33c1391c8acbed36281003b2d995a565505c89b690ec97f9201416062"
+      },
+      {
+        "path": "nakama/data/modules/sweep_rpc.ts",
+        "sha256": "ad550fcd8b1011243537c84ce8b6d60070f36407c71a331f624ceb537cbf0588"
+      },
+      {
+        "path": "nakama/data/modules/sweep_worker.ts",
+        "sha256": "e65e85f0f3dba2f2af337bb955c9f604af7cf27ad6535aae294c2aa943ad4e66"
+      },
+      {
+        "path": "nakama/data/modules/talisman_admin_rpc.ts",
+        "sha256": "b817abb3d93b28acafd7a0505d40d22de858c64a8e92d7e79a9227f375a567d3"
+      },
+      {
+        "path": "nakama/data/modules/than_luan_admin_rpc.ts",
+        "sha256": "d5d59a0763714a2fee259f3de4c6dce44817604123fed55fdbfe152b0e289c23"
+      },
+      {
+        "path": "nakama/data/modules/weekly_leaderboard.ts",
+        "sha256": "39c8fd35191a8e698e50bc761bfae844a6b8d6a357bd2eaf78876cfe4233fde4"
+      },
+      {
+        "path": "services/account-identity/archive-operations.sql",
+        "sha256": "88605529937945752d2eb083763537598952c57ccc5f3b66e821a6d79d7676e6"
+      },
+      {
+        "path": "services/account-identity/archive-permissions.sql",
+        "sha256": "68160d5c36552085988e14508133e5a90e3c53bb5c8a0d7179053254a7bf7816"
+      },
+      {
+        "path": "services/account-identity/archive-v3.sql",
+        "sha256": "54381a5987b4ecb9032ea32b4c07edef2ee9f2540261a40150be22f8b7528d56"
+      },
+      {
+        "path": "services/account-identity/schema.sql",
+        "sha256": "ea5c94543c30b6397d46703671774a954bf0fe717134452b6e784d539a10c87e"
+      },
+      {
+        "path": "services/account-identity/src/archive-operations.js",
+        "sha256": "3811f9a40514f07aba63c37bed55234b7a71f1cebe3b792fdebfc41e9948960a"
+      },
+      {
+        "path": "services/account-identity/src/archive-operator.js",
+        "sha256": "11ebcb0bbbdb32d35b7f130993d24f3c4ae530c0b1f8467de4b56ad40e99bfca"
+      },
+      {
+        "path": "services/account-identity/src/archive-recovery-cli.js",
+        "sha256": "6db746265d1d45d389bb24c227e05b711a6de20ae21252e2de98a27e00d022aa"
+      },
+      {
+        "path": "services/account-identity/src/archive-recovery.js",
+        "sha256": "55c583b36872a299185f414c70699e2e6355c37b6dbfc5623478e129aa525148"
+      },
+      {
+        "path": "services/account-identity/src/archive.js",
+        "sha256": "86a79add4533092b9f681da629999af6a280afcfa64ee215a78f712771211283"
+      },
+      {
+        "path": "services/account-identity/src/deletion.js",
+        "sha256": "6c916895e11c62886d29aae69c0ae1f25493a425e169ca5a9284dc7ee3e55075"
+      },
+      {
+        "path": "services/account-identity/src/mail-template.js",
+        "sha256": "970ff720d1af1a7f3e9c5da8e79b1b2e08583770fad2ae03e34c739e75e5498e"
+      },
+      {
+        "path": "services/account-identity/src/operator.js",
+        "sha256": "ab9b8d543e37a2f76e494ecf475b67364a299c19f044f0833a79ec7811f8ef35"
+      },
+      {
+        "path": "services/account-identity/src/player-export.js",
+        "sha256": "f9ef71f26457a64650819482789fee5f55edc313c52e5caa62470a269e56a146"
+      },
+      {
+        "path": "services/account-identity/src/restore-operator.js",
+        "sha256": "7e3c7a527063b23f68370230dd9ba6b059c0856e58a39667e2caef3b3538bb34"
+      },
+      {
+        "path": "services/account-identity/src/security.js",
+        "sha256": "329a4fe8656c0552b7a00518420d5474abb41f275794999dc0e541369d5fbeb4"
+      },
+      {
+        "path": "services/account-identity/src/server.js",
+        "sha256": "3ef291d36ad27d940d9d954299c7f68e4c98f9e8fb0fad2b187f194082e58446"
+      },
+      {
+        "path": "services/account-identity/src/smtp.js",
+        "sha256": "d8c65d8f327d6c4bb5e2d1d01411b3cab3067624503ec47f70f34a864711b9e5"
+      },
+      {
+        "path": "services/account-identity/src/verify-smtp.js",
+        "sha256": "d4f44b294321c0c57d192d1da8ee7a890afd4bcc9449d1b18e6c031812df786a"
+      },
+      {
+        "path": "services/monetization-verifier/src/admob_ssv.js",
+        "sha256": "1e85ab3416ed5c5854fffc8e25bb0824e6786d07a8243d6c6669914d57e662b7"
+      },
+      {
+        "path": "services/monetization-verifier/src/play_financials.js",
+        "sha256": "da3ed2e6d82f08b01194c938da9408e4d5467fcecaa3de0bea2bc6a6df602937"
+      },
+      {
+        "path": "services/monetization-verifier/src/purchase_recovery.js",
+        "sha256": "9f7decbaed2d6162c6ef09ddca973caf71228f5562844ee013b6c860f3108f59"
+      },
+      {
+        "path": "services/monetization-verifier/src/server.js",
+        "sha256": "00728b8dbbc22d5e5ace42644c020b2cb76c77a6c49361d78822ea3ce81061eb"
+      },
+      {
+        "path": "tools/alter_talisman_tables.sql",
+        "sha256": "2d71a14b13c739a48df00f325524fec432512c7ecd4223fbec1bc88010659b4d"
+      },
+      {
+        "path": "tools/apply_c261_boss_speed_local.cjs",
+        "sha256": "58c8c37444297443289c067682e1f811b7b4c02fad36f9d225f24dc91447a3f6"
+      },
+      {
+        "path": "tools/apply_c269_growth_reduction_local.cjs",
+        "sha256": "c1dec6ce4008508c4a7bd03bbed22b840bf85cdf109fdfb63cc9de5759ce7e31"
+      },
+      {
+        "path": "tools/apply_user_wave_pressure.cjs",
+        "sha256": "408b7f3d699dcfbf69786b72fdbcb395e994e9b176e7a943b2f1a454985ebb56"
+      },
+      {
+        "path": "tools/arc1_levelled_catalog.cjs",
+        "sha256": "fba060ed77f1225a7957cfac6530fa72287231233515f70b04e28790a59e1f7e"
+      },
+      {
+        "path": "tools/arc2_level_spread_balance.cjs",
+        "sha256": "7ba82b0e67f340d2a24b5ed264db60945e9daed45194d259149a06da6dfaebcf"
+      },
+      {
+        "path": "tools/arc2_levelled_catalog.cjs",
+        "sha256": "13a75239cb91e953608f0a7bd83938090c08f1bd0a73d7dc35d6db78966effe5"
+      },
+      {
+        "path": "tools/arc3_levelled_catalog.cjs",
+        "sha256": "60b95a62d46208c4e7133c1b2c27317e29e82bd19fdae2a4e727a6a10a323f96"
+      },
+      {
+        "path": "tools/arc4_levelled_catalog.cjs",
+        "sha256": "0670cab2840d40b52c84bb54da7f6981f23ea31d9ce996ffc642bf390418a5e5"
+      },
+      {
+        "path": "tools/arc5_levelled_catalog.cjs",
+        "sha256": "61c751831b409f7f01a17e99d61e6d9d98bbf6a88d9cb9dc24f6f8685b2962fa"
+      },
+      {
+        "path": "tools/arc67_levelled_catalog.cjs",
+        "sha256": "fa1b561d6c1631effec4b79583cf30ff7f57a45b6e7b8b4ec5bccd6188c873e0"
+      },
+      {
+        "path": "tools/arc6_catalog.cjs",
+        "sha256": "26536d0712c40ac88fbdcc6b4b1f5a7093242fea29eaae5c9ab2b7fdb9e4ba3c"
+      },
+      {
+        "path": "tools/arc6_runtime_audit.cjs",
+        "sha256": "ff047e17862c6d0e34560f0326f01532aff2b54ef67d51cbe2102bd27c5e2b47"
+      },
+      {
+        "path": "tools/arc7_catalog.cjs",
+        "sha256": "d769167b32ea0bc778b71f270718b0b77cef5693541eb4f761982608304cbcd1"
+      },
+      {
+        "path": "tools/arc7_progression.cjs",
+        "sha256": "7a308de81ab9c7a43b756996f72a49bdfc15eefb0b392fe75ab6dfbc3aba331d"
+      },
+      {
+        "path": "tools/arc7_runtime_audit.cjs",
+        "sha256": "cba5526d820b291f018fd26787dbd5276a9379e2fd1595e386f0753df1596a66"
+      },
+      {
+        "path": "tools/audit_bootstrap_local.py",
+        "sha256": "4b00c9a6f9c76ef8d80ab320726541397e8404791fbde96a772902b0ede70fdc"
+      },
+      {
+        "path": "tools/benchmark_enemy_framework.cjs",
+        "sha256": "3e2ba1a2a58fc00de58ce78a84334cde0d61c87846b680aabf1de12ffe9f612b"
+      },
+      {
+        "path": "tools/c239_loadout_templates.cjs",
+        "sha256": "ba9792e3fe1f41fe0483a66148b884fdf189d1f7dbea9e6f74febe0be115d3a5"
+      },
+      {
+        "path": "tools/c239_role_balance.cjs",
+        "sha256": "94174a0df3f83856e67aa25564ec447531711b8c4ddb8d16caa8f953aa88b7f8"
+      },
+      {
+        "path": "tools/campaign_opening_relief.cjs",
+        "sha256": "2750ec1544172da1f81c1e82c0b640be9651290cc800dbb0fd320abe337fdff2"
+      },
+      {
+        "path": "tools/campaign_pressure_engine.cjs",
+        "sha256": "a630799adc7b5e36244294050e86cac07e2001d99fb5f27c98366c16f3d16b06"
+      },
+      {
+        "path": "tools/campaign_recommendation_calibrator.cjs",
+        "sha256": "9c204b397dbb5e8ee893c119622839ecb3d7da72b5ae6f2ce750688c86790e86"
+      },
+      {
+        "path": "tools/campaign_spawn_formation.cjs",
+        "sha256": "8a355ff36b637a9d7898644c5773fae5f1b7be45ae6e494e797d3995322ce711"
+      },
+      {
+        "path": "tools/campaign_wave_exp.cjs",
+        "sha256": "9f61939581c070221b72faa37a4cb1c9a1ddcf8b70af3d2a31b45dfa88b2913e"
+      },
+      {
+        "path": "tools/campaign_wave_pressure.cjs",
+        "sha256": "21811a49cf59f4bb2254f7cff60756f9c76a93676c6b167f0e9a9dd12f28e31a"
+      },
+      {
+        "path": "tools/campaign_wave_roles.cjs",
+        "sha256": "e4f2b6090ff76563432c1a36cc1e49bd6395cede4d65daea683070e59ca414ff"
+      },
+      {
+        "path": "tools/compile_initial_catalog.cjs",
+        "sha256": "ec41fa25f8d9b2002844f7fee00e3d4316795e6e9c604c46739c6f04fe080a25"
+      },
+      {
+        "path": "tools/consolidate_inventory_stacks.sql",
+        "sha256": "d738e21b6380874dd238214d57e3bd74b89598c948fe8fecca1d1d298d9cd03f"
+      },
+      {
+        "path": "tools/create_talisman_tables.sql",
+        "sha256": "d03123f793e25d2738d8467ab3515315598e10f9397453f593229788a35b074e"
+      },
+      {
+        "path": "tools/creep_boss_skill_atlas.cjs",
+        "sha256": "d405298944254c9cd937de845cfc0bb613e641529527914b93d6ce268495d250"
+      },
+      {
+        "path": "tools/enemy_catalog_db.cjs",
+        "sha256": "03067927f034b1a61d1938e5749c01279deacb76ce4a6260afe943f01bab0087"
+      },
+      {
+        "path": "tools/enemy_framework_catalog.cjs",
+        "sha256": "e490f408965c2e3e2570a2bf786a5f69ebaf4a66d17ca8325dee51c895ab1b74"
+      },
+      {
+        "path": "tools/gift_codes.cjs",
+        "sha256": "ec4c8b6e2f8b6d811352110ad3460df8432d3a2c2f5b706ab7d3c94c8d29ea95"
+      },
+      {
+        "path": "tools/godot_campaign_recommender.cjs",
+        "sha256": "8073470075b4bc9ec7acafa8bcccc14e593b99744da3d0eb98c62d350331a32b"
+      },
+      {
+        "path": "tools/hero_skill_damage_curves.cjs",
+        "sha256": "6235398202aab88996348a7bb291fbd2c5c766de05f3f860598566a60f298489"
+      },
+      {
+        "path": "tools/initialize_campaign_v2_local.py",
+        "sha256": "21ed6b9325d4871a631593e3f015f153b78f04cd14a4de6c3a0e6addd7d52fa6"
+      },
+      {
+        "path": "tools/initialize_empty_local_catalog.py",
+        "sha256": "fc07bf706993acc3bf2cb3bfba54ea67fe8cf63d03ab966cb96339a6c6c8920b"
+      },
+      {
+        "path": "tools/install_account_deletion_local.sql",
+        "sha256": "6f41deff4eeac0bbacf0db8f249b55206b471ab9c9440e8f5fbeeb6bba615129"
+      },
+      {
+        "path": "tools/install_account_history_local.sql",
+        "sha256": "d9e699c453f9a6e785e28c50dc3d2abc3ba05c79e0caa4b847a2af6020775552"
+      },
+      {
+        "path": "tools/install_c239_arc1_local.cjs",
+        "sha256": "61c9284193a30645bb0b450a4d4420a2f89e04a98c27abbda5b1521797f449c2"
+      },
+      {
+        "path": "tools/install_c239_arc2_local.cjs",
+        "sha256": "661696de66cb39d62a78cc2136effc1dd4238516313e0d91c4f9fed49e6db0b8"
+      },
+      {
+        "path": "tools/install_c239_arc3_local.cjs",
+        "sha256": "05d754836d878fcef08a781b0bbd483cad510dd9cc4a931ba6f07b4b6600d186"
+      },
+      {
+        "path": "tools/install_c239_arc4_local.cjs",
+        "sha256": "c464b50c3380ea71b681c9c43ed7ee82265c9c27e2dcb196e4facc308cd16ac8"
+      },
+      {
+        "path": "tools/install_c239_arc5_local.cjs",
+        "sha256": "ed51cbae6dac09513da3e1e67cfd00e4dfd529116cfbb7b51d08a5e229baeadf"
+      },
+      {
+        "path": "tools/install_c239_arc6_local.cjs",
+        "sha256": "04bea05526028a13d205c6bf00f0bb27d553bef855b13254c53a061ee6f7787a"
+      },
+      {
+        "path": "tools/install_c239_arc7_local.cjs",
+        "sha256": "ce6ec635062ffd942f22183b4715f983c33963d3e83fa6e21f0508f4bca1607a"
+      },
+      {
+        "path": "tools/install_c239_arc_requirements_local.cjs",
+        "sha256": "6c702be724da6b2f7fec23d73ead4a8f590d48baf844d7f61b55e40a9f675a11"
+      },
+      {
+        "path": "tools/install_c239_local_pilot.cjs",
+        "sha256": "c01fce89fe45eb9d75f033331b086106ebd4b9814a78e8ffa25a46ebe861e074"
+      },
+      {
+        "path": "tools/install_c251_local.cjs",
+        "sha256": "7073e97f7c8ae7c6f1ff030b49f66df4d1266f2f803c5a12d3f49b846d1ab681"
+      },
+      {
+        "path": "tools/install_c267_local.cjs",
+        "sha256": "4eb97bd7071a219b59abda4723918571eb57a41eb85c640dc31fabd0a59d9df2"
+      },
+      {
+        "path": "tools/install_c268_local.cjs",
+        "sha256": "91b5853cc70068abdab8678edc5516460117625d231eb4bc9a9b5a226c9e585a"
+      },
+      {
+        "path": "tools/install_c272_local.cjs",
+        "sha256": "1a0601d0c3e4f8a045d81e9a4c085b81383ff17b3f88f76cf638276180254d0a"
+      },
+      {
+        "path": "tools/install_compliance_local.sql",
+        "sha256": "b0eb21dd4848deaf00372a5aa1dd9462897dcba082c1dd82c25b2272fa1d17ea"
+      },
+      {
+        "path": "tools/install_enemy_attack_speed_local.cjs",
+        "sha256": "f1678f04e376238b81d70b7abe00dd8512110726e5fbce08d1fca8d71d7953b4"
+      },
+      {
+        "path": "tools/install_gameplay_vip_local.cjs",
+        "sha256": "c36f23b82ba35e171059b0252f3deafa60a656fa99adc050f7e90b75c68c9529"
+      },
+      {
+        "path": "tools/install_guardian_limit_local.sql",
+        "sha256": "038641c123e099bcca710982d5fe707a560d1ee7444517689a5e7a3d5f899022"
+      },
+      {
+        "path": "tools/install_item_tags_local.cjs",
+        "sha256": "a69ca1bd95db7a0fc9499b048ab942e936f4717f1633e07af1832e3cab977cc8"
+      },
+      {
+        "path": "tools/install_otp_rate_local.sql",
+        "sha256": "776a65c2620319131b0e602d9c6c18ef3431aeffe1ac1d3035f3bac02538a8a7"
+      },
+      {
+        "path": "tools/install_payment_financials_local.sql",
+        "sha256": "5ec70d0f7816e2fd67c06b19984310c935cb7c26fe9f32c3ac343e348a13b0da"
+      },
+      {
+        "path": "tools/install_payment_reconciliation_local.sql",
+        "sha256": "09aa7ef72fc31d6b677c7464becb4cea2565ec10505177c4e45b7738c93da68f"
+      },
+      {
+        "path": "tools/install_persistent_leveling_local.cjs",
+        "sha256": "2fef623a304c8c6a7e7acfd8ff170306a86824f5f4f4925d5a4966ab04648e72"
+      },
+      {
+        "path": "tools/install_retention_assessment_local.sql",
+        "sha256": "0dce417433aefd36b327583201a932ebc3de9fa4d57f1d21c3317163163aae96"
+      },
+      {
+        "path": "tools/install_seed_once_local.cjs",
+        "sha256": "01d0ec38eadbb7abcc4637e20387f2339e2efea50cad28622feca1786c638277"
+      },
+      {
+        "path": "tools/install_spirit_roots_local.cjs",
+        "sha256": "45cab24e6a2cb0a2371e582e1b0b38cc219f1445bd96fa3938dbb25ca7ea6a95"
+      },
+      {
+        "path": "tools/legacy_sync_guard.cjs",
+        "sha256": "7a9cb7dfb74eadf25487cd141ce9d8cc05ef98958ef602ca85d64697fb0be503"
+      },
+      {
+        "path": "tools/logging_archive_query.py",
+        "sha256": "352815f1b2393d2e47f777163890c4b2a11a85bbd0e476027d10c88b087274c2"
+      },
+      {
+        "path": "tools/logging_baseline.py",
+        "sha256": "775e4dd19c5ce6fd4a6ed3de401cb68f3d50eef87c364549a17fcc5d6c6b89b4"
+      },
+      {
+        "path": "tools/logging_export_worker.py",
+        "sha256": "fc55a1feb5dacd3badbbe38e04e1af5302b18f464d4b4e8ce73cf817a05b9437"
+      },
+      {
+        "path": "tools/migrate_s1.cjs",
+        "sha256": "f534ae7ba2e866c504cca5643897e28901274a6e56d90273ea730a4546b18b0e"
+      },
+      {
+        "path": "tools/normalize_c268_hero_base_spd_local.cjs",
+        "sha256": "9a6048f06e121d54bc15fe2b77e6cd8f6aa58fc89ce1156cb622670df6cba30d"
+      },
+      {
+        "path": "tools/payment_reconciliation.cjs",
+        "sha256": "043143a791fa74b6dd1686c41ce3c34503d57b76a0f342b48fabebf25331a5b2"
+      },
+      {
+        "path": "tools/persistent_leveling_legacy.cjs",
+        "sha256": "f061b7a9148ff0a84f5a3e58b8d97f388fb07dbb1603b4c6bd5b5ca66d6b290e"
+      },
+      {
+        "path": "tools/plan_campaign_v2_rollout.cjs",
+        "sha256": "79beeb8d8b02a3650265a565a712026cf2158612fc0cb8f0ed4d61bbb595a65a"
+      },
+      {
+        "path": "tools/refactor_spirit_root_templates.sql",
+        "sha256": "256f222883f5580b77ea778f606142880a2734b058976e7575b900879ca342d3"
+      },
+      {
+        "path": "tools/refactor_talisman_templates.sql",
+        "sha256": "5b07bd8b3d88e7b9c3fa0ccf1af16c0803f36d6db8c7cbd8a899df753720afad"
+      },
+      {
+        "path": "tools/refactor_than_luan_tables.sql",
+        "sha256": "994fbfd43e744eb74cc8bc78d6f515ce3f310f4e98617ed940df2deefee97d28"
+      },
+      {
+        "path": "tools/remove_c259_pilot_local.cjs",
+        "sha256": "ee5a6917f3e8bcfd3f90ef945b10c48451648f73fa53e1d3ba32145823ff8e28"
+      },
+      {
+        "path": "tools/retention_assessment.cjs",
+        "sha256": "ca22645683f5f39d6667f4c25e75fd94a2cda60899b34303e215ea673aace1c1"
+      },
+      {
+        "path": "tools/retire_c259_chu_tuoc_local.cjs",
+        "sha256": "c64307f38ac5c17ecac07c4663f6e545fa1cc0139e6234819df51b35ddd946c1"
+      },
+      {
+        "path": "tools/s1_migration_cli.cjs",
+        "sha256": "3701814801213f9b4287b378f8944ade4ad90434ac2ac09dd1f727527ab75178"
+      },
+      {
+        "path": "tools/seed_spirit_roots_v2.sql",
+        "sha256": "6dcd6b6cde57e59f1a1853ca2d6fd49c21cf416d3cead2a51b90958be050cd32"
+      },
+      {
+        "path": "tools/seed_talismans.sql",
+        "sha256": "113205c5c68e68fa358d8fe9696b8b21e7e7a5727e6d8409d848b63af850bd78"
+      },
+      {
+        "path": "tools/seed_talismans_v2.sql",
+        "sha256": "53633e091f39deaa9775fddac0cf0570ed832bf1057159fd5fde1daff77fccb1"
+      },
+      {
+        "path": "tools/seed_than_luan_v2.sql",
+        "sha256": "38794df4d42c50c9fc9a0b3a1ad4cd430c7ee7a57fb3c6eafb67fa18e286fa05"
+      },
+      {
+        "path": "tools/server_lifecycle.cjs",
+        "sha256": "b26aa6ad8ecaaa87e40f58fae7b1533e4ca8f761362f0c883249bd9c45c321a5"
+      },
+      {
+        "path": "tools/sync_arc6_local.cjs",
+        "sha256": "97f031b1a3cdd799a209a24b3d1c1a0618396db0b670768c805a207884cbb172"
+      },
+      {
+        "path": "tools/sync_arc7_local.cjs",
+        "sha256": "bfd799bbc80f03e2ee24ab8b48f00bfb8fed0013b0e43d332e45b837d9c09e6f"
+      },
+      {
+        "path": "tools/sync_campaign_pressure_local.cjs",
+        "sha256": "eaa120c31db69e254ad2b405382ff8aee765137c737ad99d5b5f59bcbcf0fa7f"
+      },
+      {
+        "path": "tools/sync_campaign_recommendations_local.cjs",
+        "sha256": "0251505106c7840383f29688fba6b74f8146bc5aaf1ad8c4f8b97706e4d98370"
+      },
+      {
+        "path": "tools/sync_damage_elements_local.cjs",
+        "sha256": "362d69baf4dad8d0217f7d7bc66ad689a1b97e376e0b019c58ad1e6a5dffe1ee"
+      },
+      {
+        "path": "tools/sync_hero3_falling_seal_local.cjs",
+        "sha256": "009c1a48ecfda7f288e470b9b4dbcf0d88ce18b74cbd26cdc4186aadb1803a1c"
+      },
+      {
+        "path": "tools/sync_hero4_poison_local.cjs",
+        "sha256": "a26040d431d6fa032b502772347a9774251f024dc9f645d103dd84f1edcec1e8"
+      },
+      {
+        "path": "tools/sync_hero4_revision13_local.cjs",
+        "sha256": "2b6b6927906ade9cf11b29b40552d428b12d2df82e369c8f410ec5dfa0d37029"
+      },
+      {
+        "path": "tools/sync_hero4_skill1_local.cjs",
+        "sha256": "90a70e9314f0ff6766711e4d98349e239b17bbc2c7392d98c4655a3f8dfe80ca"
+      },
+      {
+        "path": "tools/sync_hero4_vortex_local.cjs",
+        "sha256": "bfd9531d059ebe73aea1b2b38560c3f7d476e8c511df64d1be7202b321992fff"
+      },
+      {
+        "path": "tools/sync_hero_growth_local.cjs",
+        "sha256": "5c9ce860555f1e6a13462ecc6cf34495006d762b529951281d828bc7b7c1ad1e"
+      },
+      {
+        "path": "tools/sync_hero_skill_damage_local.cjs",
+        "sha256": "55dcb8d8e3bdf7b22c8f443cc0670e394e37072c2acf89ba93fd359640104c79"
+      },
+      {
+        "path": "tools/sync_pack_rewards_local.cjs",
+        "sha256": "bc61817bf45ac18559d96a978e768e23cc3fe1a0795d3cbf2611635a44c35c4a"
+      },
+      {
+        "path": "tools/sync_tower_sweep_local.cjs",
+        "sha256": "f266644f188662f6275e2b31411161f3dfb038e196e1a58204159a01f3bc971a"
+      },
+      {
+        "path": "tools/sync_trial_tower_local.cjs",
+        "sha256": "159d4f012e219d43fcaf8613d96d2a84f43cacbdd9a5f47e074df25c59fb83d5"
+      },
+      {
+        "path": "tools/sync_wood_thorns_local.cjs",
+        "sha256": "5a945000d06c4c8a8fe004a29a6c0670626b99b866bb2e4c050ff1a104eab79c"
+      },
+      {
+        "path": "tools/sync_wraith_skills_local.cjs",
+        "sha256": "a5271333d531138c2b1325d7ba60275e32b963bdaf6a9a86fb938332d942ef45"
+      },
+      {
+        "path": "tools/test_arc1_levelled_campaign.cjs",
+        "sha256": "12febb11476c5dae26cf9495092dcc0faa187c3fbff593df6926417962072e5c"
+      },
+      {
+        "path": "tools/test_shared_combat_damage.cjs",
+        "sha256": "9bde2dc282d7b11b425994119e1bddbef87d0e18efa16db4cf2621ed8c0051ba"
+      },
+      {
+        "path": "tools/test_talisman_rpc_live.cjs",
+        "sha256": "a62416797ead44b01b52e0792ccb7565e5fb9c87e29cdcb2f4cc410b7d61cfc3"
+      },
+      {
+        "path": "tools/test_talisman_v2_live.cjs",
+        "sha256": "3ec53e63426763db0d1e1c108e4945cf0d8dd323a0aa5cc9b911a20dcd7d96fd"
+      },
+      {
+        "path": "tools/update_remote_config_descriptions.sql",
+        "sha256": "c871a3e0402052a290167e10ae86412ae71ed5e2293b8297573af0cba23f2a9a"
+      },
+      {
+        "path": "tools/verify_c239_arc1_local_rpc.cjs",
+        "sha256": "7b45473b8339fbf2257d6cbe2d265fa50cd644cb1207d4fd49b958ba0619f0d8"
+      },
+      {
+        "path": "tools/verify_enemy_catalog_local_rpc.cjs",
+        "sha256": "0980586bd0764f2424b8a87b84743bfa15e36184e4aa1a953921426162d09617"
+      }
+    ],
+    "writer_candidates": [
+      {
+        "path": "migrations/277_archive_query.sql",
+        "line": 17,
+        "nearest_declaration": null,
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_archive_query.sql",
+        "line": 76,
+        "nearest_declaration": "log_economy.publish_resource_compaction",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_archive_query.sql",
+        "line": 77,
+        "nearest_declaration": "log_economy.publish_resource_compaction",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_archive_query.sql",
+        "line": 78,
+        "nearest_declaration": "log_economy.publish_resource_compaction",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_archive_query.sql",
+        "line": 147,
+        "nearest_declaration": "log_economy.begin_resource_archive_query",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_archive_query.sql",
+        "line": 194,
+        "nearest_declaration": "log_economy.finish_resource_archive_query",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_economy.sql",
+        "line": 47,
+        "nearest_declaration": "log_economy.apply_operation",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_economy.sql",
+        "line": 66,
+        "nearest_declaration": "log_economy.apply_operation",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_economy.sql",
+        "line": 98,
+        "nearest_declaration": "log_economy.apply_operation",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_economy.sql",
+        "line": 106,
+        "nearest_declaration": "log_economy.apply_operation",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_economy.sql",
+        "line": 110,
+        "nearest_declaration": "log_economy.apply_operation",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_economy.sql",
+        "line": 119,
+        "nearest_declaration": "log_economy.apply_operation",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_match_sessions.sql",
+        "line": 61,
+        "nearest_declaration": "log_economy.settle_session",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_match_sessions.sql",
+        "line": 85,
+        "nearest_declaration": "log_economy.settle_session",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_match_sessions.sql",
+        "line": 106,
+        "nearest_declaration": "log_economy.settle_session",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_profile_commands.sql",
+        "line": 27,
+        "nearest_declaration": "log_economy.write_profile_metadata",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_profile_commands.sql",
+        "line": 30,
+        "nearest_declaration": "log_economy.write_profile_metadata",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_profile_commands.sql",
+        "line": 72,
+        "nearest_declaration": "log_economy.profile_command_result",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_profile_commands.sql",
+        "line": 73,
+        "nearest_declaration": "log_economy.commit_profile_operation",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_profile_commands.sql",
+        "line": 230,
+        "nearest_declaration": "log_economy.commit_profile_operation",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_profile_commands.sql",
+        "line": 233,
+        "nearest_declaration": "log_economy.commit_profile_operation",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_profile_commands.sql",
+        "line": 236,
+        "nearest_declaration": "log_economy.commit_profile_operation",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_profile_commands.sql",
+        "line": 239,
+        "nearest_declaration": "log_economy.commit_profile_operation",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_profile_commands.sql",
+        "line": 243,
+        "nearest_declaration": "log_economy.commit_profile_operation",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_profile_commands.sql",
+        "line": 247,
+        "nearest_declaration": "log_economy.commit_profile_operation",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_profile_commands.sql",
+        "line": 250,
+        "nearest_declaration": "log_economy.commit_profile_operation",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_profile_commands.sql",
+        "line": 256,
+        "nearest_declaration": "log_economy.commit_profile_operation",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_resource_export.sql",
+        "line": 27,
+        "nearest_declaration": null,
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_resource_export.sql",
+        "line": 55,
+        "nearest_declaration": "log_economy.claim_resource_export",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_resource_export.sql",
+        "line": 64,
+        "nearest_declaration": "log_economy.claim_resource_export",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_resource_export.sql",
+        "line": 70,
+        "nearest_declaration": "log_economy.claim_resource_export",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_resource_export.sql",
+        "line": 73,
+        "nearest_declaration": "log_economy.claim_resource_export",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_resource_export.sql",
+        "line": 79,
+        "nearest_declaration": "log_economy.claim_resource_export",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_resource_export.sql",
+        "line": 97,
+        "nearest_declaration": "log_economy.renew_resource_export",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_resource_export.sql",
+        "line": 108,
+        "nearest_declaration": "log_economy.record_resource_upload",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_resource_export.sql",
+        "line": 119,
+        "nearest_declaration": "log_economy.verify_resource_export",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_resource_export.sql",
+        "line": 140,
+        "nearest_declaration": "log_economy.mark_resource_export",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_resource_export.sql",
+        "line": 141,
+        "nearest_declaration": "log_economy.mark_resource_export",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_storage_bridge.sql",
+        "line": 38,
+        "nearest_declaration": "log_economy.import_profile_resources",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_storage_bridge.sql",
+        "line": 122,
+        "nearest_declaration": "log_economy.import_profile_resources",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_storage_bridge.sql",
+        "line": 125,
+        "nearest_declaration": "log_economy.import_profile_resources",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_storage_bridge.sql",
+        "line": 130,
+        "nearest_declaration": "log_economy.spend_profile_resource",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_storage_bridge.sql",
+        "line": 163,
+        "nearest_declaration": "log_economy.spend_profile_resource",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_storage_bridge.sql",
+        "line": 167,
+        "nearest_declaration": "log_economy.spend_profile_resource",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_storage_bridge.sql",
+        "line": 169,
+        "nearest_declaration": "log_economy.spend_profile_resource",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_storage_bridge.sql",
+        "line": 173,
+        "nearest_declaration": "log_economy.import_profile_resources",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "migrations/277_storage_bridge.sql",
+        "line": 174,
+        "nearest_declaration": "log_economy.spend_profile_resource",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/account_link.ts",
+        "line": 26,
+        "nearest_declaration": "generation",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/account_link.ts",
+        "line": 140,
+        "nearest_declaration": "commit_google_account_link",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/account_link.ts",
+        "line": 149,
+        "nearest_declaration": "commit_google_account_link",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/account_link.ts",
+        "line": 165,
+        "nearest_declaration": "commit_google_account_link",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/account_link.ts",
+        "line": 169,
+        "nearest_declaration": "commit_google_account_link",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/account_link.ts",
+        "line": 172,
+        "nearest_declaration": "commit_google_account_link",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/account_link.ts",
+        "line": 174,
+        "nearest_declaration": "commit_google_account_link",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/account_link.ts",
+        "line": 175,
+        "nearest_declaration": "commit_google_account_link",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/account_link.ts",
+        "line": 176,
+        "nearest_declaration": "commit_google_account_link",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/account_link.ts",
+        "line": 177,
+        "nearest_declaration": "commit_google_account_link",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/account_link.ts",
+        "line": 183,
+        "nearest_declaration": "commit_google_account_link",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/account_link.ts",
+        "line": 437,
+        "nearest_declaration": "commit_multi_google_account_link",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/account_link.ts",
+        "line": 444,
+        "nearest_declaration": "commit_multi_google_account_link",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/account_link.ts",
+        "line": 447,
+        "nearest_declaration": "commit_multi_google_account_link",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/account_link.ts",
+        "line": 450,
+        "nearest_declaration": "commit_multi_google_account_link",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/account_link.ts",
+        "line": 452,
+        "nearest_declaration": "commit_multi_google_account_link",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/account_link.ts",
+        "line": 454,
+        "nearest_declaration": "commit_multi_google_account_link",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/account_link.ts",
+        "line": 455,
+        "nearest_declaration": "commit_multi_google_account_link",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/account_link.ts",
+        "line": 456,
+        "nearest_declaration": "commit_multi_google_account_link",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/account_link.ts",
+        "line": 461,
+        "nearest_declaration": "commit_multi_google_account_link",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/account_link.ts",
+        "line": 468,
+        "nearest_declaration": "commit_multi_google_account_link",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/character_repository.ts",
+        "line": 40,
+        "nearest_declaration": "rows",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/character_repository.ts",
+        "line": 48,
+        "nearest_declaration": "version",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/character_repository.ts",
+        "line": 90,
+        "nearest_declaration": "writes",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/character_repository.ts",
+        "line": 101,
+        "nearest_declaration": "reserved",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/character_repository.ts",
+        "line": 122,
+        "nearest_declaration": "writes",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/daily_checkin_rpc.ts",
+        "line": 209,
+        "nearest_declaration": "created",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/daily_checkin_rpc.ts",
+        "line": 263,
+        "nearest_declaration": "writes",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/event_service_rpc.ts",
+        "line": 277,
+        "nearest_declaration": "previous",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/event_service_rpc.ts",
+        "line": 398,
+        "nearest_declaration": "writes",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/feature_unlocks.ts",
+        "line": 283,
+        "nearest_declaration": "result",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/feature_unlocks.ts",
+        "line": 334,
+        "nearest_declaration": "s",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/gift_codes.ts",
+        "line": 70,
+        "nearest_declaration": "count",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/gift_codes.ts",
+        "line": 130,
+        "nearest_declaration": "marker",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/gift_codes.ts",
+        "line": 188,
+        "nearest_declaration": "audit",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/inventory_rpc.ts",
+        "line": 137,
+        "nearest_declaration": "committed",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/inventory_rpc.ts",
+        "line": 222,
+        "nearest_declaration": "taken",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/inventory_rpc.ts",
+        "line": 541,
+        "nearest_declaration": "durabilityCost",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/inventory_rpc.ts",
+        "line": 849,
+        "nearest_declaration": "response",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/inventory_rpc.ts",
+        "line": 931,
+        "nearest_declaration": "pouch",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/inventory_rpc.ts",
+        "line": 991,
+        "nearest_declaration": "amount",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/inventory_rpc.ts",
+        "line": 998,
+        "nearest_declaration": "code",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/inventory_rpc.ts",
+        "line": 1008,
+        "nearest_declaration": "req",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/mailbox.ts",
+        "line": 59,
+        "nearest_declaration": "row",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/mailbox.ts",
+        "line": 188,
+        "nearest_declaration": "committed",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/mailbox.ts",
+        "line": 201,
+        "nearest_declaration": "row",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/mailbox.ts",
+        "line": 247,
+        "nearest_declaration": "id",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/mailbox.ts",
+        "line": 302,
+        "nearest_declaration": "expired",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/mailbox.ts",
+        "line": 340,
+        "nearest_declaration": "result",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/mailbox.ts",
+        "line": 370,
+        "nearest_declaration": "ack",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/mailbox.ts",
+        "line": 378,
+        "nearest_declaration": "claimNow",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/main.ts",
+        "line": 82,
+        "nearest_declaration": "old",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/main.ts",
+        "line": 151,
+        "nearest_declaration": "snapshot",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/main.ts",
+        "line": 187,
+        "nearest_declaration": "value",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/main.ts",
+        "line": 201,
+        "nearest_declaration": "pending",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/main.ts",
+        "line": 210,
+        "nearest_declaration": "value",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/main.ts",
+        "line": 226,
+        "nearest_declaration": "audit",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/main.ts",
+        "line": 231,
+        "nearest_declaration": "audit",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/main.ts",
+        "line": 319,
+        "nearest_declaration": "rows",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/main.ts",
+        "line": 329,
+        "nearest_declaration": "claimed",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 139,
+        "nearest_declaration": "rows",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 153,
+        "nearest_declaration": "rows",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 336,
+        "nearest_declaration": "scope",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 350,
+        "nearest_declaration": "rows",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 383,
+        "nearest_declaration": "exp",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 384,
+        "nearest_declaration": "exp",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 429,
+        "nearest_declaration": "write",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 456,
+        "nearest_declaration": "rows",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 463,
+        "nearest_declaration": "rows",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 594,
+        "nearest_declaration": "marker",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 618,
+        "nearest_declaration": "result",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 638,
+        "nearest_declaration": "pack",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 667,
+        "nearest_declaration": "owned",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 690,
+        "nearest_declaration": "hero",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 709,
+        "nearest_declaration": "inventory",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 810,
+        "nearest_declaration": "orderId",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 814,
+        "nearest_declaration": "orderId",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 866,
+        "nearest_declaration": "exp",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 956,
+        "nearest_declaration": "originalOrderId",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 961,
+        "nearest_declaration": "data",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 965,
+        "nearest_declaration": "data",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 981,
+        "nearest_declaration": "noAdsSeconds",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 991,
+        "nearest_declaration": "noAdsSeconds",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 994,
+        "nearest_declaration": "noAdsSeconds",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 1135,
+        "nearest_declaration": "customData",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 1145,
+        "nearest_declaration": "customData",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 1185,
+        "nearest_declaration": "itemId",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 1204,
+        "nearest_declaration": "marker",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 1206,
+        "nearest_declaration": "marker",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 1209,
+        "nearest_declaration": "marker",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 1221,
+        "nearest_declaration": "rows",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 1256,
+        "nearest_declaration": "granted",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 1261,
+        "nearest_declaration": "dailyClaim",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 1267,
+        "nearest_declaration": "dailyClaim",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 1286,
+        "nearest_declaration": "inventory",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 1292,
+        "nearest_declaration": "inventory",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 1315,
+        "nearest_declaration": "resources",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 1321,
+        "nearest_declaration": "resources",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 1394,
+        "nearest_declaration": "effect",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 1399,
+        "nearest_declaration": "consumed",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 1422,
+        "nearest_declaration": "maxRerolls",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_rpc.ts",
+        "line": 1427,
+        "nearest_declaration": "consumed",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_tables.ts",
+        "line": 153,
+        "nearest_declaration": "createMonetizationTables",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_tables.ts",
+        "line": 211,
+        "nearest_declaration": "void_store_purchase",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_tables.ts",
+        "line": 213,
+        "nearest_declaration": "void_store_purchase",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/monetization_tables.ts",
+        "line": 218,
+        "nearest_declaration": "void_store_purchase",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/nkruntime.d.ts",
+        "line": 54,
+        "nearest_declaration": null,
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/nkruntime.d.ts",
+        "line": 55,
+        "nearest_declaration": null,
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/player_rpc.ts",
+        "line": 19,
+        "nearest_declaration": "changed",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/player_rpc.ts",
+        "line": 30,
+        "nearest_declaration": "generatedGoogle",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/player_rpc.ts",
+        "line": 81,
+        "nearest_declaration": "writes",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/player_rpc.ts",
+        "line": 103,
+        "nearest_declaration": "profile",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/player_rpc.ts",
+        "line": 280,
+        "nearest_declaration": "storedInventory",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/player_rpc.ts",
+        "line": 324,
+        "nearest_declaration": "run",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/player_rpc.ts",
+        "line": 424,
+        "nearest_declaration": "repaired",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/player_rpc.ts",
+        "line": 494,
+        "nearest_declaration": "uStages",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/player_rpc.ts",
+        "line": 547,
+        "nearest_declaration": "complianceData",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/progression_rpc.ts",
+        "line": 38,
+        "nearest_declaration": "state",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/progression_rpc.ts",
+        "line": 137,
+        "nearest_declaration": "run",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/progression_rpc.ts",
+        "line": 192,
+        "nearest_declaration": "priority",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/progression_rpc.ts",
+        "line": 246,
+        "nearest_declaration": "level",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/progression_rpc.ts",
+        "line": 750,
+        "nearest_declaration": "profile",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/progression_rpc.ts",
+        "line": 803,
+        "nearest_declaration": "outcome",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/progression_rpc.ts",
+        "line": 1131,
+        "nearest_declaration": "quantity",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/progression_rpc.ts",
+        "line": 1196,
+        "nearest_declaration": "run",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/progression_rpc.ts",
+        "line": 1197,
+        "nearest_declaration": "run",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/progression_rpc.ts",
+        "line": 1239,
+        "nearest_declaration": "quantity",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/progression_rpc.ts",
+        "line": 1292,
+        "nearest_declaration": "auraConfig",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/progression_rpc.ts",
+        "line": 1315,
+        "nearest_declaration": "penaltyApplied",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/progression_rpc.ts",
+        "line": 1335,
+        "nearest_declaration": "history",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/progression_rpc.ts",
+        "line": 1373,
+        "nearest_declaration": "attrs",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/resource_rpc.ts",
+        "line": 98,
+        "nearest_declaration": "writes",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/resource_rpc.ts",
+        "line": 163,
+        "nearest_declaration": "debit",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/resource_rpc.ts",
+        "line": 223,
+        "nearest_declaration": "rows",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/resource_rpc.ts",
+        "line": 298,
+        "nearest_declaration": "response",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/resource_rpc.ts",
+        "line": 406,
+        "nearest_declaration": "response",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/resource_rpc.ts",
+        "line": 463,
+        "nearest_declaration": "state",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/resource_rpc.ts",
+        "line": 494,
+        "nearest_declaration": "plan",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/server_admin.ts",
+        "line": 24,
+        "nearest_declaration": "archived",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/server_admin.ts",
+        "line": 126,
+        "nearest_declaration": "rows",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/server_admin.ts",
+        "line": 130,
+        "nearest_declaration": "rows",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/server_admin.ts",
+        "line": 233,
+        "nearest_declaration": "server_lifecycle_begin",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/server_admin.ts",
+        "line": 288,
+        "nearest_declaration": "existing",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/server_admin.ts",
+        "line": 304,
+        "nearest_declaration": "existing",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/server_admin.ts",
+        "line": 305,
+        "nearest_declaration": "existing",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/server_context.ts",
+        "line": 98,
+        "nearest_declaration": "chars",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/server_context.ts",
+        "line": 99,
+        "nearest_declaration": "chars",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/server_weekly.ts",
+        "line": 122,
+        "nearest_declaration": "total",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/sweep_rpc.ts",
+        "line": 98,
+        "nearest_declaration": "acks",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/sweep_rpc.ts",
+        "line": 156,
+        "nearest_declaration": "writes",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/sweep_worker.ts",
+        "line": 74,
+        "nearest_declaration": "profile",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "nakama/data/modules/weekly_leaderboard.ts",
+        "line": 215,
+        "nearest_declaration": "total",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "services/account-identity/archive-v3.sql",
+        "line": 51,
+        "nearest_declaration": "account_gameplay_cleanup_v1",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "services/account-identity/archive-v3.sql",
+        "line": 52,
+        "nearest_declaration": "account_gameplay_cleanup_v1",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "services/account-identity/archive-v3.sql",
+        "line": 53,
+        "nearest_declaration": "account_gameplay_cleanup_v1",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "services/account-identity/schema.sql",
+        "line": 45,
+        "nearest_declaration": "account_identity_cleanup",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "services/account-identity/schema.sql",
+        "line": 46,
+        "nearest_declaration": "account_identity_cleanup",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "services/account-identity/schema.sql",
+        "line": 55,
+        "nearest_declaration": "account_identity_cleanup",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "services/account-identity/schema.sql",
+        "line": 57,
+        "nearest_declaration": "account_identity_cleanup",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "services/account-identity/src/archive-recovery.js",
+        "line": 78,
+        "nearest_declaration": "existing",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "services/account-identity/src/archive-recovery.js",
+        "line": 90,
+        "nearest_declaration": "count",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "services/account-identity/src/archive-recovery.js",
+        "line": 91,
+        "nearest_declaration": "count",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "services/account-identity/src/archive-recovery.js",
+        "line": 94,
+        "nearest_declaration": "count",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "services/account-identity/src/archive-recovery.js",
+        "line": 106,
+        "nearest_declaration": "a",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "services/account-identity/src/archive.js",
+        "line": 48,
+        "nearest_declaration": "payload",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "services/account-identity/src/archive.js",
+        "line": 49,
+        "nearest_declaration": "payload",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "services/account-identity/src/archive.js",
+        "line": 51,
+        "nearest_declaration": "payload",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "services/account-identity/src/deletion.js",
+        "line": 26,
+        "nearest_declaration": "changed",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "services/account-identity/src/operator.js",
+        "line": 25,
+        "nearest_declaration": "receipt",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "services/account-identity/src/server.js",
+        "line": 90,
+        "nearest_declaration": "accepted",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "services/account-identity/src/server.js",
+        "line": 135,
+        "nearest_declaration": "valid",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "tools/consolidate_inventory_stacks.sql",
+        "line": 89,
+        "nearest_declaration": null,
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "tools/migrate_s1.cjs",
+        "line": 67,
+        "nearest_declaration": "migrationSql",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "tools/migrate_s1.cjs",
+        "line": 70,
+        "nearest_declaration": "migrationSql",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "tools/migrate_s1.cjs",
+        "line": 73,
+        "nearest_declaration": "migrationSql",
+        "classification": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "tools/sync_tower_sweep_local.cjs",
+        "line": 31,
+        "nearest_declaration": "key",
+        "classification": "REVIEW_REQUIRED"
+      }
+    ],
+    "limitations": [
+      "Syntactic candidates, not proof of complete mutation coverage.",
+      "No raw source, player data or environment secrets included.",
+      "SQL dynamic writers, wrappers and operator scripts require manual review."
+    ]
+  },
+  "database": null,
+  "latency": {
+    "status": "NOT_MEASURED"
+  },
+  "gate": "G0_PARTIAL"
+}

@@ -1,5 +1,5 @@
 import {hash,unseal} from './security.js';
-const fields=['full_name','birth_date','phone_number','guardian_name','phone_owner','is_phone_verified','verified_at','email'];
+const fields=['full_name','birth_date','phone_number','guardian_name','guardian_birth_date','phone_owner','is_phone_verified','verified_at','email'];
 export async function archivedPlayerIdentity(db,userId,keys){
  if(typeof userId!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(userId))throw Error('INVALID_USER_ID');
  const {rows}=await db.query(`SELECT a.deletion_id,a.payload,a.key_id,a.content_digest,a.expired_at FROM account_retention_archives a JOIN account_identity_deletions d ON d.id=a.deletion_id WHERE d.user_id=$1::uuid OR d.subject_manifest @> jsonb_build_array($1::text) ORDER BY a.created_at`,[userId]);

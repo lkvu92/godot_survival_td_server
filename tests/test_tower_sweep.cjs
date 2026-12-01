@@ -1,22 +1,24 @@
 const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('assert');
 const clone=x=>JSON.parse(JSON.stringify(x));let now=1800000000000,db,revision=0,conflict=false;
 const c=vm.createContext({Date:class extends Date{static now(){return now;}}});
-for(const f of ['progression_rpc','resource_rpc','sweep_rpc'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../nakama/data/modules/build',f+'.js'),'utf8'),c);
+for(const f of ['progression_rpc','resource_rpc','sweep_rpc','config_rpc'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../nakama/data/modules/build',f+'.js'),'utf8'),c);
+const staminaRelease=require('./fixtures/stamina_policy.cjs');
+const progression=JSON.parse(fs.readFileSync(path.join(__dirname,'../data/progression.json'),'utf8'));
 const fn=n=>vm.runInContext(n,c),config=JSON.parse(fs.readFileSync(path.join(__dirname,'../data/trial_tower.json'),'utf8'));
 c.parseJsonObject=v=>v||{};c.parseJsonb=v=>v||{};c.readContentConfig=()=>clone(config);
-c.getRemoteConfigValue=(_nk,_section,key,fallback)=>key==='tower_sweep'?clone(fn('TOWER_SWEEP_DEFAULTS')):key==='stage_sweep'?clone(fn('SWEEP_DEFAULTS')):fallback;
+c.getRemoteConfigValue=(_nk,_section,key,fallback)=>key==='tower_sweep'?clone(fn('TOWER_SWEEP_DEFAULTS')):key==='stage_sweep'?clone(fn('SWEEP_DEFAULTS')):(staminaRelease().snapshot.system[key]??fallback);
 vm.runInContext(`trialTowerStatus=()=>JSON.stringify({success:true});progressionMigrate=()=>{};progressionReconcileLevelUnlocks=()=>{};progressionHeroAttributes=()=>({});progressionNextHeroExp=()=>99999999;progressionNextUserExp=()=>40000000;progressionApplyUser=(_nk,p,exp)=>{p.exp=(p.exp||0)+exp;};`,c);
 c.serverGrantInventoryItem=(_nk,items,id,quantity)=>{const item=items.find(r=>r.item_id===id);if(item)item.quantity+=quantity;else items.push({item_id:id,quantity});return true;};
 const key=r=>r.collection+':'+r.key;
 function row(collection,k,value){db[collection+':'+k]={collection,key:k,userId:'u',value:clone(value),version:String(++revision)};}
-const nk={uuidv4:()=>String(++revision),notificationSend(){},storageRead:refs=>refs.flatMap(r=>db[key(r)]?[clone(db[key(r)])]:[]),storageWrite(writes){if(conflict)throw Error('CAS');for(const w of writes){const old=db[key(w)];assert(w.version==='*'?!old:old&&old.version===w.version,'CAS');}for(const w of writes)row(w.collection,w.key,w.value);return writes.map(w=>db[key(w)]);}};
+const nk={sqlQuery(sql){if(sql.includes('remote_config_releases'))return [staminaRelease()];if(sql.includes('FROM game_config'))return [{value:clone(progression)}];throw Error('Unexpected tower fixture SQL: '+sql);},uuidv4:()=>String(++revision),notificationSend(){},storageRead:refs=>refs.flatMap(r=>db[key(r)]?[clone(db[key(r)])]:[]),storageWrite(writes){if(conflict)throw Error('CAS');for(const w of writes){const old=db[key(w)];assert(w.version==='*'?!old:old&&old.version===w.version,'CAS');}for(const w of writes)row(w.collection,w.key,w.value);return writes.map(w=>db[key(w)]);}};
 const rpc=(name,payload={})=>JSON.parse(fn(name)({userId:'u'},{warn(){}},nk,JSON.stringify(payload)));
 const profile=()=>db['player_profiles:main'].value,tower=()=>db['player_trial_tower:main'].value,items=()=>db['player_inventory:items'].value.items;
 const qty=id=>items().filter(r=>r.item_id===id).reduce((n,r)=>n+r.quantity,0);
 function reset(){db={};conflict=false;row('player_profiles','main',{level:30,exp:0,stamina:20,last_stamina_update:now/1000,resources:{gems:100,gold:0}});row('player_inventory','items',{items:[{item_id:'tower_sweep_ticket',quantity:10},{item_id:'campaign_sweep_ticket',quantity:10}]});row('player_heroes','states',{heroes:[{hero_id:'hero',owned:true,level:30,exp:0}]});row('player_trial_tower','main',{highest_cleared:3,tickets:5});}
 const selection={sweep_type:'tower',floor:1,hero_id:'hero'};
 const start=(id='tower-request',rounds=2)=>rpc('startSweep',{...selection,rounds,request_id:id});
-reset();let preview=rpc('previewSweep',selection).preview;assert.equal(preview.max_rounds,5);assert.equal(preview.round_duration_ms,90000);assert.equal(preview.exp,60000);assert.equal(preview.exp%5000,0);
+reset();const initialPreview=rpc('previewSweep',selection);assert(initialPreview.success,JSON.stringify(initialPreview));let preview=initialPreview.preview;assert.equal(preview.max_rounds,5);assert.equal(preview.round_duration_ms,90000);assert.equal(preview.exp,60000);assert.equal(preview.exp%5000,0);
 assert(!rpc('previewSweep',{...selection,floor:4}).success);assert(!rpc('previewSweep',{...selection,hero_id:'unowned'}).success);
 assert(start().success);assert.equal(profile().sweep.reserved_stamina,4);assert.equal(qty('tower_sweep_ticket'),10);assert.equal(tower().tickets,5);
 assert(start().duplicate);assert(!rpc('startSweep',{stage_id:'stage_1_1',level_id:'normal',hero_id:'hero',rounds:1,request_id:'campaign-request'}).success);

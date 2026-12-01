@@ -2,14 +2,24 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), assert = r
 const clone = x => JSON.parse(JSON.stringify(x));
 let now = Date.parse('2026-10-22T16:59:00Z');
 const config = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/trial_tower.json')));
+const progression = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/progression.json'), 'utf8').replace(/^\uFEFF/, ''));
 let activeConfig = config, db = {}, revision = 0, race = null;
-const sandbox = vm.createContext({Date: class extends Date { static now() { return now; } },
-    readContentConfig: () => activeConfig});
-for (const module of ['server_context', 'character_repository', 'progression_rpc', 'sweep_rpc'])
+const sandbox = vm.createContext({Date: class extends Date { static now() { return now; } }});
+for (const module of ['server_context', 'character_repository', 'progression_rpc', 'sweep_rpc', 'config_rpc'])
     vm.runInContext(fs.readFileSync(path.join(__dirname, '../nakama/data/modules/build/' + module + '.js'), 'utf8'), sandbox);
 const fn = name => vm.runInContext(name, sandbox);
 const identity = ref => [ref.userId, ref.collection, ref.key].join('/');
 const nk = {
+    sqlQuery(sql, params) {
+        if (sql === 'SELECT payload FROM game_content_configs WHERE id = $1 AND active = TRUE') {
+            assert.equal(params.length, 1);
+            assert.equal(params[0], 'trial_tower');
+            return [{payload: clone(activeConfig)}];
+        }
+        assert.equal(sql, "SELECT value FROM game_config WHERE key='progression'");
+        assert.equal(params.length, 0);
+        return [{value: clone(progression)}];
+    },
     storageRead(refs) { return refs.flatMap(ref => ref.collection==='player_profiles' ? [{...ref,value:{level:30},version:'fixture'}] : db[identity(ref)] ? [clone(db[identity(ref)])] : []); },
     storageWrite(writes) {
         if (race) { const callback = race; race = null; callback(); }

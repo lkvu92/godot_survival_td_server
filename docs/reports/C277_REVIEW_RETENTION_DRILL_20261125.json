@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "scope": "new disposable PostgreSQL database and dedicated real local S3 prefix",
+  "shared_player_mutations": false,
+  "checks": [
+    {
+      "stage": "unexported_source_blocks_retirement",
+      "status": "PASS"
+    },
+    {
+      "stage": "real_s3_export_readback",
+      "status": "PASS"
+    },
+    {
+      "stage": "restricted_compactor_publish_reconnect_idle",
+      "status": "PASS"
+    },
+    {
+      "stage": "persistent_hold_blocks_retirement",
+      "status": "PASS"
+    },
+    {
+      "stage": "locked_binary_backup_restore_and_retire",
+      "status": "PASS",
+      "rows": 1,
+      "backup_bytes": 235,
+      "backup_sha256": "5dff08994353a9340ace9054cc2f8114324bfd486277831799f8b69491c4f917"
+    },
+    {
+      "stage": "archive_only_query_after_retirement_operations_preserved",
+      "status": "PASS",
+      "source_rows": 1
+    }
+  ]
+}

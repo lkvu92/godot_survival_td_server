@@ -1,0 +1,256 @@
+{
+  "status": "FAIL",
+  "observed_at": "2026-11-24T15:43:16.827190+00:00",
+  "scenario": "grind-lv30",
+  "virtual_users": 1,
+  "completed_users": 0,
+  "rounds_per_user": 1,
+  "cadence_ms": 0,
+  "ramp_ms_per_user": 250,
+  "elapsed_seconds": 5.094,
+  "total_requests": 14,
+  "effective_rps": 2.75,
+  "infra_errors": 0,
+  "expected_feature_locked": 0,
+  "business_rejections": 1,
+  "rejection_codes": {
+    "MATCH_WAVE_COUNTERS_INVALID": 1
+  },
+  "grind_summary": {
+    "target_level": 30,
+    "users_reached_target": 0,
+    "min_final_level": 1,
+    "max_final_level": 1,
+    "avg_matches_per_user": 0.0,
+    "total_matches_won": 0,
+    "total_tribulations_passed": 0
+  },
+  "assertions": {
+    "checkpoint_relogin_verified": 0,
+    "idempotent_replays_ok": 0,
+    "compliance_verified": 1
+  },
+  "routes": {
+    "authenticate_custom": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 15.49,
+      "p95_ms": 15.49,
+      "p99_ms": 15.49,
+      "max_ms": 15.49
+    },
+    "award_stage_progression": {
+      "count": 1,
+      "ok": 0,
+      "business_rejected": 1,
+      "infra_errors": 0,
+      "p50_ms": 61.92,
+      "p95_ms": 61.92,
+      "p99_ms": 61.92,
+      "max_ms": 61.92,
+      "codes": {
+        "MATCH_WAVE_COUNTERS_INVALID": 1
+      }
+    },
+    "compliance_otp_request": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 40.5,
+      "p95_ms": 40.5,
+      "p99_ms": 40.5,
+      "max_ms": 40.5
+    },
+    "compliance_otp_verify": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 49.83,
+      "p95_ms": 49.83,
+      "p99_ms": 49.83,
+      "max_ms": 49.83
+    },
+    "compliance_profile": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 27.95,
+      "p95_ms": 27.95,
+      "p99_ms": 27.95,
+      "max_ms": 27.95
+    },
+    "create_character": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 1382.65,
+      "p95_ms": 1382.65,
+      "p99_ms": 1382.65,
+      "max_ms": 1382.65
+    },
+    "enter_server": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 20.07,
+      "p95_ms": 20.07,
+      "p99_ms": 20.07,
+      "max_ms": 20.07
+    },
+    "get_config_bootstrap": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 48.41,
+      "p95_ms": 48.41,
+      "p99_ms": 48.41,
+      "max_ms": 48.41
+    },
+    "list_servers": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 19.46,
+      "p95_ms": 19.46,
+      "p99_ms": 19.46,
+      "max_ms": 19.46
+    },
+    "load_player_profile": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 655.92,
+      "p95_ms": 655.92,
+      "p99_ms": 655.92,
+      "max_ms": 655.92
+    },
+    "onboard_load_profile": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 606.42,
+      "p95_ms": 606.42,
+      "p99_ms": 606.42,
+      "max_ms": 606.42
+    },
+    "prepare_combat_items": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 44.61,
+      "p95_ms": 44.61,
+      "p99_ms": 44.61,
+      "max_ms": 44.61
+    },
+    "settle_combat_items": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 39.98,
+      "p95_ms": 39.98,
+      "p99_ms": 39.98,
+      "max_ms": 39.98
+    },
+    "start_stage": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 2090.02,
+      "p95_ms": 2090.02,
+      "p99_ms": 2090.02,
+      "max_ms": 2090.02
+    }
+  },
+  "disclaimer": "Simulated virtual-user lifecycle is for clone concurrency/reconciliation testing only and does not replace real Godot UI playtesting or the 2-4 week production observation window.",
+  "isolated_clone": true,
+  "clone_nakama_nodes": 2,
+  "skip_min_duration": true,
+  "zero_virtual_users_leaked_on_dev": true,
+  "dev_fingerprint_exact_match": true,
+  "dev_fingerprint_before": {
+    "balance_rows": 124,
+    "storage_count": 117,
+    "operation_rows": 76,
+    "storage_digest": "8af7b713360f405f043f9aba1051b6fa",
+    "legacy_open_pouches": 1,
+    "virtual_users_leaked": 0
+  },
+  "dev_fingerprint_after": {
+    "balance_rows": 124,
+    "storage_count": 117,
+    "operation_rows": 76,
+    "storage_digest": "8af7b713360f405f043f9aba1051b6fa",
+    "legacy_open_pouches": 1,
+    "virtual_users_leaked": 0
+  },
+  "ledger_mismatch_count": 0,
+  "db_before": {
+    "db_bytes": 87751703,
+    "wal_bytes": 97193912,
+    "operations": 76,
+    "ledger_rows": 394,
+    "sessions": 2,
+    "checkpoints": 0,
+    "characters": 2,
+    "ledger_mismatch_count": 0
+  },
+  "db_after": {
+    "db_bytes": 87858199,
+    "wal_bytes": 97343176,
+    "operations": 82,
+    "ledger_rows": 400,
+    "sessions": 3,
+    "checkpoints": 0,
+    "characters": 3,
+    "ledger_mismatch_count": 0
+  },
+  "consumption_deltas": {
+    "db_bytes_added": 106496,
+    "wal_bytes_generated": 149264,
+    "operations_added": 6,
+    "ledger_rows_added": 6,
+    "sessions_added": 1,
+    "checkpoints_added": 0,
+    "characters_added": 1,
+    "bytes_per_virtual_user": 106496.0,
+    "wal_bytes_per_virtual_user": 149264.0,
+    "ops_per_virtual_user": 6.0,
+    "ledger_rows_per_virtual_user": 6.0
+  },
+  "nakama_tail_logs": [
+    "{\"level\":\"info\",\"ts\":\"2026-11-24T15:43:10.792Z\",\"caller\":\"server/runtime.go:942\",\"msg\":\"Registered JavaScript runtime Before function invocation\",\"id\":\"unlinkapple\"}",
+    "{\"level\":\"info\",\"ts\":\"2026-11-24T15:43:10.792Z\",\"caller\":\"server/runtime.go:945\",\"msg\":\"Registered JavaScript runtime Before function invocation\",\"id\":\"unlinkcustom\"}",
+    "{\"level\":\"info\",\"ts\":\"2026-11-24T15:43:10.792Z\",\"caller\":\"server/runtime.go:948\",\"msg\":\"Registered JavaScript runtime Before function invocation\",\"id\":\"unlinkdevice\"}",
+    "{\"level\":\"info\",\"ts\":\"2026-11-24T15:43:10.792Z\",\"caller\":\"server/runtime.go:951\",\"msg\":\"Registered JavaScript runtime Before function invocation\",\"id\":\"unlinkemail\"}",
+    "{\"level\":\"info\",\"ts\":\"2026-11-24T15:43:10.792Z\",\"caller\":\"server/runtime.go:954\",\"msg\":\"Registered JavaScript runtime Before function invocation\",\"id\":\"unlinkfacebook\"}",
+    "{\"level\":\"info\",\"ts\":\"2026-11-24T15:43:10.792Z\",\"caller\":\"server/runtime.go:957\",\"msg\":\"Registered JavaScript runtime Before function invocation\",\"id\":\"unlinkfacebookinstantgame\"}",
+    "{\"level\":\"info\",\"ts\":\"2026-11-24T15:43:10.792Z\",\"caller\":\"server/runtime.go:960\",\"msg\":\"Registered JavaScript runtime Before function invocation\",\"id\":\"unlinkgamecenter\"}",
+    "{\"level\":\"info\",\"ts\":\"2026-11-24T15:43:10.792Z\",\"caller\":\"server/runtime.go:963\",\"msg\":\"Registered JavaScript runtime Before function invocation\",\"id\":\"unlinkgoogle\"}",
+    "{\"level\":\"info\",\"ts\":\"2026-11-24T15:43:10.792Z\",\"caller\":\"server/runtime.go:966\",\"msg\":\"Registered JavaScript runtime Before function invocation\",\"id\":\"unlinksteam\"}",
+    "{\"level\":\"info\",\"ts\":\"2026-11-24T15:43:10.792Z\",\"caller\":\"server/runtime.go:1667\",\"msg\":\"Registered JavaScript runtime After function invocation\",\"id\":\"authenticatecustom\"}",
+    "{\"level\":\"info\",\"ts\":\"2026-11-24T15:43:10.793Z\",\"caller\":\"server/runtime.go:1670\",\"msg\":\"Registered JavaScript runtime After function invocation\",\"id\":\"authenticatedevice\"}",
+    "{\"level\":\"info\",\"ts\":\"2026-11-24T15:43:10.793Z\",\"caller\":\"server/runtime.go:1673\",\"msg\":\"Registered JavaScript runtime After function invocation\",\"id\":\"authenticateemail\"}",
+    "{\"level\":\"info\",\"ts\":\"2026-11-24T15:43:10.793Z\",\"caller\":\"server/runtime.go:1685\",\"msg\":\"Registered JavaScript runtime After function invocation\",\"id\":\"authenticategoogle\"}",
+    "{\"level\":\"info\",\"ts\":\"2026-11-24T15:43:10.795Z\",\"caller\":\"server/leaderboard_scheduler.go:109\",\"msg\":\"Leaderboard scheduler start\"}",
+    "{\"level\":\"info\",\"ts\":\"2026-11-24T15:43:10.795Z\",\"caller\":\"server/leaderboard_scheduler.go:304\",\"msg\":\"Leaderboard scheduler update\",\"end_active\":\"-1ns\",\"end_active_count\":0,\"expiry\":\"128h16m49.204513979s\",\"expiry_count\":1}",
+    "{\"level\":\"info\",\"ts\":\"2026-11-24T15:43:10.798Z\",\"caller\":\"server/api.go:154\",\"msg\":\"Starting API server for gRPC requests\",\"port\":7349}",
+    "{\"level\":\"info\",\"ts\":\"2026-11-24T15:43:10.798Z\",\"caller\":\"server/api.go:316\",\"msg\":\"Starting API server gateway for HTTP requests\",\"port\":7350}",
+    "{\"level\":\"info\",\"ts\":\"2026-11-24T15:43:10.800Z\",\"caller\":\"server/console.go:230\",\"msg\":\"Starting Console server for gRPC requests\",\"port\":7348}",
+    "{\"level\":\"info\",\"ts\":\"2026-11-24T15:43:10.801Z\",\"caller\":\"server/console.go:334\",\"msg\":\"Starting Console server gateway for HTTP requests\",\"port\":7351}",
+    "{\"level\":\"info\",\"ts\":\"2026-11-24T15:43:11.506Z\",\"caller\":\"main.go:236\",\"msg\":\"Startup done\"}"
+  ]
+}

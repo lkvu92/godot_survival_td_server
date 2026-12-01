@@ -1,0 +1,59 @@
+{
+  "status": "PASS",
+  "started_at": "2026-11-20T17:26:56.177031+00:00",
+  "scope": "six existing optional SQL scripts on fresh loopback PostgreSQL 16",
+  "tests": [
+    {
+      "name": "test_seed_once.cjs",
+      "exit_code": 0,
+      "seconds": 67.34,
+      "stdout_tail": "{\"status\":\"PASS\",\"checks\":190,\"sql_calls\":960,\"scope\":\"public one-time RPC, isolated PostgreSQL, two real processes\"}\n",
+      "stderr_tail": "",
+      "sha256": "9bd26da50919daf87b4630608505e33bc229a537da0ac9eb748614bb7072cc43"
+    },
+    {
+      "name": "test_sweep_migration.cjs",
+      "exit_code": 0,
+      "seconds": 0.73,
+      "stdout_tail": "PASS C144 startup migration PostgreSQL: restart exactly once, immutable history, custom rules/items preserved, drafts not published, player data untouched\n",
+      "stderr_tail": "",
+      "sha256": "ade3c6b49d2d3fc84dc38818cf9d20815562de613f9a0b359f7a477f923b5339"
+    },
+    {
+      "name": "test_sweep_worker_sql.cjs",
+      "exit_code": 0,
+      "seconds": 9.25,
+      "stdout_tail": "PASS C144 real PostgreSQL: repeatable index DDL, bounded 32-profile scan, four-round cap, deadline, auth, retry backoff, failed socket, server/generation admission\n",
+      "stderr_tail": "",
+      "sha256": "7a7b95c200b0626425ad8168240ffbae6219a1817abafae288b6d49f66718b8a"
+    },
+    {
+      "name": "test_server_registry_sql.cjs",
+      "exit_code": 0,
+      "seconds": 2.42,
+      "stdout_tail": "PASS PostgreSQL server registry: repeatable DDL, auth, config pin, create replay/conflict, revision CAS and atomic audit\nPASS server weekly PostgreSQL/RPC: independent rank, scoped finalization, atomic reward/claim replay and reset-generation isolation\n",
+      "stderr_tail": "",
+      "sha256": "8ace11dbf1f106a43cae6263acb51e015cda86a1c3815e95b3ea2d780b56c8b6"
+    },
+    {
+      "name": "test_weekly_leaderboard.cjs",
+      "exit_code": 0,
+      "seconds": 5.27,
+      "stdout_tail": "PASS weekly PostgreSQL/RPC: dedicated DB lists, active_date < now(), 13 tiers, 1500 awards, concurrent close, config freeze, activity, exclusions, ties, persisted random loot, atomic CAS/replay, triple top1 totals, expiry, permissions and cutoff\n",
+      "stderr_tail": "",
+      "sha256": "f1363005c403bfe456b0b39be8275c87a4e4e13a5131dde5c2d271dae54d948a"
+    },
+    {
+      "name": "test_seed_integrity.cjs",
+      "exit_code": 0,
+      "seconds": 33.66,
+      "stdout_tail": "Seeding heroes\nSeeding enemies\nSeeding items\nSeeding skills\nSeeding arcs\nSeeding stages\nSeeding stage_levels\nSeeding cards\nSeeding effects\nSeeding talismans\nPASS PostgreSQL schema, config roundtrips, permissions, validation, zero values, injection, explicit replacement, wave/catalog rollback, draft isolation and admin publication\n",
+      "stderr_tail": "",
+      "sha256": "d2b36d68020a6e2cad74c558915cd716f03689943ddab85b08d71a625d412677"
+    }
+  ],
+  "runtime_sha256": "ee8972c9920095be375e00fd590ee1f053393b18b007a8b2361ae09f32d320ac",
+  "fixture_removed": true,
+  "runner_sha256": "2b8b93ad67960dc0573c282b36d5329d5f1c2c4fb3084c677577ebd283845564",
+  "finished_at": "2026-11-20T17:28:58.425620+00:00"
+}

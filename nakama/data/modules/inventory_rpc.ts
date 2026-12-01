@@ -9,6 +9,15 @@ const useConsumable: nkruntime.RpcFunction = (ctx, _logger, nk, payload): string
     const quantity = req.quantity === undefined ? 1 : req.quantity;
     if (!/^[A-Za-z0-9_-]{1,128}$/.test(requestId) || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99) return fail("Invalid request");
     const fingerprint = JSON.stringify(["use_consumable", itemId, quantity, runId, req.confirm_replace === true]);
+    let operation:EconomyProfileCommand|null=null;
+    if (ctx.env && ctx.env.LOG_ECONOMY_ENABLED==='true') {
+        try {
+            operation=economyProfileBegin(ctx,nk,'use_consumable',payload,
+                {item_id:itemId,quantity,run_id:runId,confirm_replace:req.confirm_replace===true,
+                    paused:req.paused,alive:req.alive});
+            if(operation&&operation.prior!==null)return operation.prior;
+        } catch(error){return economyProfileError(error);}
+    }
     const stored = nk.storageRead([
         {collection:"player_profiles",key:"main",userId:ctx.userId},
         {collection:"player_inventory",key:"items",userId:ctx.userId},
@@ -119,11 +128,18 @@ const useConsumable: nkruntime.RpcFunction = (ctx, _logger, nk, payload): string
         {collection:"player_item_requests",key:requestId,userId:ctx.userId,value:{fingerprint,effect,created_at:now,asset_changes:assetChanges},version:"*",permissionRead:0,permissionWrite:0}
     ];
     if (combat && !tribulation) writes.push({collection:"player_stage_runs",key:"active",userId:ctx.userId,value:run,version:runObject.version,permissionRead:1,permissionWrite:0});
-    try { nk.storageWrite(writes); } catch (_) { return fail("Data changed; retry the same request"); }
+    const response={success:true,inventory:items,profile,effect,receipt_id:requestId};
+    let committed:string|null=null;
+    try {
+        if(operation)committed=economyProfileCommit(ctx,nk,operation,profileObject.version,profile,response,
+            [{collection:'player_inventory',expected_version:inventoryObject.version,value:inventory}].concat(
+                combat&&!tribulation?[{collection:'player_stage_runs',expected_version:runObject.version,value:run}]:[]));
+        else nk.storageWrite(writes);
+    } catch(error) { return operation?economyProfileError(error):fail("Data changed; retry the same request"); }
     if (!combat && typeof writePlayerLeaderboardRecords === "function") {
         try { writePlayerLeaderboardRecords(nk, ctx.userId, profile, profile.display_name); } catch (_) { /* Next profile refresh reconciles ranking. */ }
     }
-    return JSON.stringify({success:true,inventory:items,profile,effect,receipt_id:requestId});
+    return committed||JSON.stringify(response);
 };
 
 // A distinct endpoint prevents legacy Gold-only runtimes from handling new
@@ -140,78 +156,78 @@ const storePurchase: nkruntime.RpcFunction = (ctx, logger, nk, payload): string 
     return JSON.stringify(Object.assign(response, {purchase_protocol:2,item_id:req.item_id,currency:req.currency,quantity}));
 };
 
-const updateInventory: nkruntime.RpcFunction = (
-    ctx: nkruntime.Context,
-    logger: nkruntime.Logger,
-    nk: nkruntime.Nakama,
-    payload: string
-): string => {
-    const req = JSON.parse(payload);
-    const action = req.action;  // "add" | "remove"
-    const itemId = req.item_id;
-    const quantity = req.quantity || 0;
+const updateInventory: nkruntime.RpcFunction = (ctx, _logger, nk, payload): string => {
+    const fail = (message: string) => JSON.stringify({success:false,message});
+    let req: any;
+    try { req = JSON.parse(payload || '{}'); } catch (_) { return fail('Invalid JSON'); }
+    if (!ctx.userId || !req || typeof req !== 'object' || Array.isArray(req)) return fail('Invalid request');
+    if (req.action === 'add') return fail('Client item grants are forbidden');
+    const itemId = req.item_id, quantity = req.quantity, requestId = req.request_id;
+    if (req.action !== 'remove' || typeof itemId !== 'string' || !itemId ||
+        !Number.isSafeInteger(quantity) || quantity <= 0 ||
+        (requestId !== undefined && (typeof requestId !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(requestId))))
+        return fail('Invalid inventory removal');
+    if (itemId === SWEEP_TICKET) return JSON.stringify({success:false,code:'SWEEP_TICKET_MANAGED'});
 
-    if (!itemId || quantity <= 0) {
-        throw new Error("Invalid item_id or quantity");
-    }
-    if(itemId===SWEEP_TICKET)return JSON.stringify({success:false,code:'SWEEP_TICKET_MANAGED',message:'Vé càn quét chỉ được sử dụng trong Càn quét.'});
+    const command = {item_id:itemId,quantity};
+    const fingerprint = JSON.stringify(['inventory_remove',itemId,quantity]);
+    const receipt = {collection:'player_item_requests',key:'inventory_remove:'+requestId,userId:ctx.userId};
+    const inventory = {collection:'player_inventory',key:'items',userId:ctx.userId};
+    const profile = {collection:'player_profiles',key:'main',userId:ctx.userId};
+    const reads = requestId ? [inventory,profile,receipt] : [inventory,profile];
+    const legacyReplay = (rows: nkruntime.StorageObject[]): string|null => {
+        const prior = requestId && rows.find(row => row.collection === receipt.collection);
+        if (!prior) return null;
+        if (prior.value.fingerprint !== fingerprint) throw Error('OPERATION_CONFLICT');
+        return JSON.stringify(prior.value.response);
+    };
 
-    // Validate item exists in game_items
-    const itemRows = nk.sqlQuery("SELECT * FROM game_items WHERE id = $1", [itemId]);
-    if (itemRows.length === 0) {
-        throw new Error(`Unknown item: ${itemId}`);
-    }
-    const itemDef = itemRows[0];
+    let operation: EconomyProfileCommand|null = null;
+    const begin = () => economyProfileBegin(ctx,nk,'inventory_remove',payload,command);
+    try {
+        operation = begin();
+        if (operation?.prior) return operation.prior;
+        const rows = nk.storageRead(reads);
+        const prior = legacyReplay(rows);
+        if (prior) return prior;
+        const current = rows.find(row => row.collection === inventory.collection);
+        const currentProfile = rows.find(row => row.collection === profile.collection);
+        const items = current?.value?.items;
+        if (!Array.isArray(items) || items.reduce((total, entry) =>
+            total + (entry.item_id === itemId ? entry.quantity : 0), 0) < quantity) {
+            return begin()?.prior || fail('Not enough items');
+        }
+        if (!nk.sqlQuery('SELECT 1 FROM game_items WHERE id=$1',[itemId]).length) return fail('Unknown item');
 
-    // Read current inventory
-    const stored = nk.storageRead([
-        { collection: "player_inventory", key: "items", userId: ctx.userId }
-    ]);
-    let inventory: any[] = [];
-    let iapRewardIds: string[] = [];
-    if (stored.length > 0 && stored[0].value && stored[0].value.items) {
-        inventory = stored[0].value.items;
-        iapRewardIds = Array.isArray(stored[0].value._iap_reward_ids) ? stored[0].value._iap_reward_ids : [];
-    }
-
-    // Inventory grants must originate from a trusted server flow (purchase,
-    // stage settlement, check-in, event). Clients may only consume items here.
-    if (action === "add") {
-        return JSON.stringify({ success: false, message: "Client item grants are forbidden" });
-    } else if (action === "remove") {
         let remaining = quantity;
-        // Validate enough quantity
-        let total = 0;
-        for (const entry of inventory) {
-            if (entry.item_id === itemId) total += entry.quantity || 0;
-        }
-        if (total < quantity) {
-            return JSON.stringify({ success: false, message: "Not enough items" });
-        }
-        // Remove from end
-        for (let i = inventory.length - 1; i >= 0 && remaining > 0; i--) {
-            if (inventory[i].item_id !== itemId) continue;
-            const current = inventory[i].quantity || 0;
-            const taken = Math.min(current, remaining);
+        for (let i = items.length - 1; i >= 0 && remaining > 0; i--) {
+            if (items[i].item_id !== itemId) continue;
+            const taken = Math.min(items[i].quantity, remaining);
             remaining -= taken;
-            if (taken >= current) {
-                inventory.splice(i, 1);
-            } else {
-                inventory[i].quantity = current - taken;
-            }
+            items[i].quantity -= taken;
+            if (items[i].quantity === 0) items.splice(i, 1);
         }
+        const response = {success:true,inventory:items};
+        if (operation) {
+            if (!currentProfile) throw Error('ECONOMY_SCOPE_NOT_IMPORTED');
+            return economyProfileCommit(ctx,nk,operation,currentProfile.version,currentProfile.value,response,
+                [{collection:inventory.collection,expected_version:current!.version,value:current!.value}]);
+        }
+        const writes: nkruntime.StorageWriteRequest[] = [{
+            ...inventory,value:current!.value,version:current!.version,permissionRead:1,permissionWrite:0
+        }];
+        if (requestId) writes.push({
+            ...receipt,value:{fingerprint,response},version:'*',permissionRead:0,permissionWrite:0
+        });
+        nk.storageWrite(writes);
+        return JSON.stringify(response);
+    } catch (error) {
+        try {
+            const prior = begin()?.prior || (requestId ? legacyReplay(nk.storageRead([receipt])) : null);
+            if (prior) return prior;
+        } catch (retryError) { return economyProfileError(retryError); }
+        return economyProfileError(error);
     }
-
-    // Write back
-    nk.storageWrite([{
-        collection: "player_inventory", key: "items",
-        userId: ctx.userId,
-        value: { items: inventory, _iap_reward_ids: iapRewardIds },
-        version:stored.length?stored[0].version:'*',
-        permissionRead: 1, permissionWrite: 0
-    }]);
-
-    return JSON.stringify({ success: true, inventory });
 };
 
 function talismanJsonObject(value: any): any {
@@ -288,6 +304,11 @@ function talismanConfig(nk: nkruntime.Nakama): any {
     const rows = nk.sqlQuery("SELECT value FROM game_config WHERE key = 'progression'", []);
     if (rows.length === 0) return {};
     return talismanJsonObject(talismanJsonObject(rows[0].value).talisman_system);
+}
+
+/** Maps equipment enhancement level (1..30) to active skill tier (1..5), unlocking +1 tier every 5 levels. */
+function talismanSkillTier(level: number): number {
+    return Math.max(1, Math.min(5, 1 + Math.floor((Math.max(1, Math.floor(level || 1)) - 1) / 5)));
 }
 
 /** Mirrors combat_power.ts so every talisman-action response can expose the
@@ -463,6 +484,13 @@ const talismanCast: nkruntime.RpcFunction = (ctx, _logger, nk, payload): string 
     if (!runId || !skillId || !Number.isSafeInteger(castSeq) || castSeq <= 0) {
         return JSON.stringify({ success: false, message: "Invalid talisman cast request" });
     }
+    let operation:EconomyProfileCommand|null=null;
+    if(ctx.env?.LOG_ECONOMY_ENABLED==='true'){
+        try{operation=economyProfileBegin(ctx,nk,'talisman_cast',JSON.stringify({request_id:'cast_'+runId+'_'+castSeq}),
+            {run_id:runId,skill_id:skillId,cast_seq:castSeq});
+            if(operation&&operation.prior!==null)return operation.prior;
+        }catch(error){return economyProfileError(error);}
+    }
     const objects = nk.storageRead([
         { collection: "player_stage_runs", key: "active", userId: ctx.userId },
         { collection: "player_inventory", key: "items", userId: ctx.userId }
@@ -508,7 +536,9 @@ const talismanCast: nkruntime.RpcFunction = (ctx, _logger, nk, payload): string 
     const maxUses = Math.max(0, Math.floor(Number(snapshot.max_uses || 0)));
     if (maxUses > 0 && uses >= maxUses) return JSON.stringify({ success: false, message: "Talisman battle-use limit reached" });
     const levels: any[] = parseJsonb(skillRows[0].levels) || [];
-    const stats = levels.length > 0 ? talismanJsonObject(levels[0].stats) : {};
+    const skillTier = talismanSkillTier(Number(snapshot.level || 1));
+    const tierEntry = levels.length > 0 ? (levels[Math.min(skillTier - 1, levels.length - 1)] || levels[0]) : null;
+    const stats = tierEntry ? talismanJsonObject(tierEntry.stats) : {};
     const baseCooldownMs = Math.max(0, Number(stats.cooldown || 0) * 1000);
     // Player runtime can legally reduce cooldown, but never below the global 35% cap.
     const minimumCooldownMs = Math.floor(baseCooldownMs * 0.35);
@@ -522,16 +552,84 @@ const talismanCast: nkruntime.RpcFunction = (ctx, _logger, nk, payload): string 
     run.talisman_uses = uses + 1;
     run.last_talisman_cast_at_ms = now;
     inventoryValue.items = items;
-    nk.storageWrite([
+    const castWrites=[
         { collection: "player_stage_runs", key: "active", userId: ctx.userId, value: run,
             permissionRead: 1, permissionWrite: 0, version: runObject.version },
         { collection: "player_inventory", key: "items", userId: ctx.userId, value: inventoryValue,
             permissionRead: 1, permissionWrite: 0, version: inventoryObject.version }
-    ]);
-    return JSON.stringify({ success: true, duplicate: false, cast_seq: castSeq,
+    ];
+    const castResponse={ success: true, duplicate: false, cast_seq: castSeq,
         uses_left: maxUses > 0 ? Math.max(0, maxUses - uses - 1) : -1,
-        durability: equipped.durability, inventory: items });
+        durability: equipped.durability, inventory: items };
+    if(operation)return towerWrite(ctx,nk,operation,castWrites,castResponse);
+    nk.storageWrite(castWrites);
+    return JSON.stringify(castResponse);
 };
+
+/** C284: fill absent legacy identity/durability before a new campaign freezes inventory. */
+function talismanEnsureLegacyAdmission(nk:nkruntime.Nakama,userId:string):boolean {
+    const rows=nk.storageRead([
+        {collection:'player_inventory',key:'items',userId},
+        {collection:'player_stage_runs',key:'active',userId},
+        {collection:'player_combat_items',key:'active',userId},
+        {collection:'player_profiles',key:'main',userId}
+    ]);
+    const inventory=rows.find(row=>row.collection==='player_inventory');
+    const run=rows.find(row=>row.collection==='player_stage_runs');
+    const pouch=rows.find(row=>row.collection==='player_combat_items');
+    const profile=rows.find(row=>row.collection==='player_profiles');
+    // A replay must retain exactly the metadata captured by its run/pouch.
+    if((run&&run.value.status==='active')||(pouch&&pouch.value.closed!==true)
+        ||(profile&&profile.value.breakthrough&&profile.value.breakthrough.in_tribulation===true))return false;
+    if(!inventory||typeof inventory.version!=='string'||!inventory.version.length||inventory.version==='*'
+        ||!inventory.value||!Array.isArray(inventory.value.items)||inventory.value.items.length>2048)
+        throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+    const items=inventory.value.items;
+    const selected=items.filter((item:any)=>item&&item.is_equipped===true);
+    if(selected.length>1)throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+    if(!selected.length)return false;
+    const target=selected[0];
+    if(typeof target.item_id!=='string'||!/^talisman_[1-9][0-9]*$/.test(target.item_id)||target.quantity!==1
+        ||items.filter((item:any)=>item&&item.item_id===target.item_id).length!==1)
+        throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+    const has=(key:string)=>Object.prototype.hasOwnProperty.call(target,key);
+    const ids=new Set<string>();
+    for(const item of items){
+        if(item&&Object.prototype.hasOwnProperty.call(item,'instance_id')){
+            if(typeof item.instance_id!=='string'||!item.instance_id.length||item.instance_id.length>160||ids.has(item.instance_id))
+                throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+            ids.add(item.instance_id);
+        }
+    }
+    if(has('durability')&&(!Number.isSafeInteger(target.durability)||target.durability<0||target.durability>100))
+        throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+    if(has('instance_id')&&has('durability')&&has('level'))return false;
+    const definitions=nk.sqlQuery("SELECT id,attributes FROM game_items WHERE id=$1 AND category='talisman' LIMIT 2",[target.item_id]);
+    if(definitions.length!==1||definitions[0].id!==target.item_id)throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+    const attrs=parseJsonb(definitions[0].attributes);
+    const max=attrs&&attrs.max_durability;
+    const cap=attrs&&attrs.max_level!==undefined?attrs.max_level:30;
+    if(!Number.isSafeInteger(max)||max<1||max>100||(has('durability')?target.durability:max)>max)
+        throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+    if(!Number.isSafeInteger(cap)||cap<1||cap>1000||(has('level')&&(!Number.isSafeInteger(target.level)||target.level<1||target.level>cap)))
+        throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+    const value=JSON.parse(JSON.stringify(inventory.value));
+    const normalized=value.items.find((item:any)=>item&&item.is_equipped===true);
+    if(!has('instance_id')){
+        const scope=typeof characterContext==='function'?characterContext(nk):null;
+        const prefix=scope?scope.serverId+':g'+scope.generation+':':'';
+        const id='legacy:'+prefix+userId+':'+target.item_id;
+        if(id.length>160||ids.has(id))throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+        normalized.instance_id=id;
+    }
+    if(!has('durability'))normalized.durability=max;
+    if(!has('level'))normalized.level=1;
+    try{
+        nk.storageWrite([{collection:'player_inventory',key:'items',userId,value,version:inventory.version,
+            permissionRead:inventory.permissionRead===0?0:1,permissionWrite:0}]);
+    }catch(_error){throw Error('PROFILE_VERSION_CONFLICT');}
+    return true;
+}
 
 /** Mutates owned talisman instances and related currency in one authoritative RPC. */
 const talismanAction: nkruntime.RpcFunction = (ctx, _logger, nk, payload): string => {
@@ -541,6 +639,19 @@ const talismanAction: nkruntime.RpcFunction = (ctx, _logger, nk, payload): strin
     const action = String(req.action || "");
     if (["equip", "upgrade", "repair", "quote_upgrade", "quote_craft", "craft", "buy_fragment", "buy_material", "reroll_talent"].indexOf(action) < 0) {
         return JSON.stringify({ success: false, message: "Unsupported talisman action" });
+    }
+
+    let operation:EconomyProfileCommand|null=null;
+    if (action !== 'quote_upgrade' && action !== 'quote_craft' && ctx.env && ctx.env.LOG_ECONOMY_ENABLED==='true') {
+        try {
+            operation=economyProfileBegin(ctx,nk,'talisman_action',payload,{
+                action,talisman_id:req.talisman_id===undefined?0:req.talisman_id,
+                item_id:req.item_id===undefined?'':req.item_id,
+                currency:req.currency===undefined?'gold':req.currency,
+                quantity:req.quantity===undefined?1:req.quantity,use_charm:req.use_charm===true
+            });
+            if(operation&&operation.prior!==null)return operation.prior;
+        } catch(error){return economyProfileError(error);}
     }
 
     const stored = nk.storageRead([
@@ -753,7 +864,7 @@ const talismanAction: nkruntime.RpcFunction = (ctx, _logger, nk, payload): strin
 			upgradeAttempted = true;
 			const baseSuccessRate = Math.max(0, Math.min(100, Math.floor(Number(quote.success_rate || 0))));
 			upgradeSuccessRate = Math.min(100, Math.round(baseSuccessRate * (useCharm ? talismanCharmMultiplier(nk) : 1.0)));
-			upgradeSucceeded = Math.random() <= upgradeSuccessRate * 0.01;
+			upgradeSucceeded = Math.random() < upgradeSuccessRate * 0.01;
 			if (!upgradeSucceeded) {
 				// Costs have already been consumed; level and rolled stats remain unchanged.
 			} else {
@@ -799,28 +910,43 @@ const talismanAction: nkruntime.RpcFunction = (ctx, _logger, nk, payload): strin
         { collection: "player_profiles", key: "main", userId: ctx.userId, value: profile,
             permissionRead: 1, permissionWrite: 0, version: profileObject.version }
     ];
-	if (isItemRequest) actionWrites.push({collection:"player_item_requests",key:requestId,userId:ctx.userId,
+	if (isItemRequest && !operation) actionWrites.push({collection:"player_item_requests",key:requestId,userId:ctx.userId,
 		value:{fingerprint,rolled:rerolledTalent,created_at:Date.now(),asset_changes:action==='reroll_talent'?[{type:'item',id:'spirit_root_reset',delta:-1,balance_after:talismanItemQuantity(items,'spirit_root_reset')}]:purchaseChanges},permissionRead:0,permissionWrite:0,version:"*"});
-    try { nk.storageWrite(actionWrites); } catch (_e) { return JSON.stringify({success:false,message:"Dữ liệu đã thay đổi. Vui lòng đồng bộ rồi thử lại."}); }
-	if (rerolledTalent && typeof writePlayerLeaderboardRecords === "function") {
-		try { writePlayerLeaderboardRecords(nk, ctx.userId, profile, profile.display_name); } catch (_) { }
-	}
-	if (action === "upgrade" && upgradeSucceeded) {
-		eventRecord(nk, ctx.userId, "talisman_enhance", 1, { talisman_id: talismanId },
-			requestId || `${talismanId}:${Number(target ? target.level : 0)}`);
-	}
-	const durabilityFactor = target ? talismanDurabilityFactor(talismanConfig(nk), Number(target.durability || 0)) : 0;
-	const effectiveStats = target ? talismanEffectiveStats(target.current_stats, durabilityFactor) : {};
-	return JSON.stringify({ success: action === "upgrade" ? upgradeSucceeded : true,
-		attempted: upgradeAttempted, consumed: upgradeAttempted, charm_consumed: charmConsumed, success_rate: upgradeSuccessRate,
-		message: action === "upgrade" && !upgradeSucceeded ? "Talisman enhancement failed" : "",
-		inventory: items, resources, profile: rerolledTalent ? profile : undefined, rolled: rerolledTalent || undefined,
+    const durabilityFactor = target ? talismanDurabilityFactor(talismanConfig(nk), Number(target.durability || 0)) : 0;
+    const effectiveStats = target ? talismanEffectiveStats(target.current_stats, durabilityFactor) : {};
+    const response = { success: action === "upgrade" ? upgradeSucceeded : true,
+        attempted: upgradeAttempted, consumed: upgradeAttempted, charm_consumed: charmConsumed, success_rate: upgradeSuccessRate,
+        message: action === "upgrade" && !upgradeSucceeded ? "Talisman enhancement failed" : "",
+        inventory: items, resources, profile: rerolledTalent ? profile : undefined, rolled: rerolledTalent || undefined,
         level: target ? Number(target.level || 1) : 0,
         exp: target ? Number(target.exp || 0) : 0,
         max_exp: target ? Number(target.max_exp || 20) : 0,
-		durability: target ? Number(target.durability || 0) : 0,
-		durability_factor: durabilityFactor, effective_stats: effectiveStats,
-		quote: target ? talismanUpgradeQuote(nk, Number(target.level || 1), items, resources, talismanId) : {} });
+        durability: target ? Number(target.durability || 0) : 0,
+        durability_factor: durabilityFactor, effective_stats: effectiveStats,
+        quote: target ? talismanUpgradeQuote(nk, Number(target.level || 1), items, resources, talismanId) : {} };
+    let committedResponse:string;
+    const atomicEventProgress=!!ctx.env&&ctx.env.LOG_EVENT_PROGRESS_ENABLED==='true';
+    try {
+        if(atomicEventProgress){
+            if(!operation)throw Error('EVENT_PROGRESS_INVALID');
+            operation.eventProgress=action==='upgrade'
+                ?[{type:'talisman_enhance',amount:upgradeSucceeded?1:0,context:{talisman_id:talismanId}}]:[];
+        }
+        if(operation)committedResponse=economyProfileCommit(ctx,nk,operation,profileObject.version,profile,response,
+            [{collection:'player_inventory',expected_version:inventoryObject.version,value:inventoryValue}]);
+        else {nk.storageWrite(actionWrites);committedResponse=JSON.stringify(response);}
+    } catch(error) {
+        if(operation||atomicEventProgress)return economyProfileError(error);
+        return JSON.stringify({success:false,message:"Dữ liệu đã thay đổi. Vui lòng đồng bộ rồi thử lại."});
+    }
+	if (rerolledTalent && typeof writePlayerLeaderboardRecords === "function") {
+		try { writePlayerLeaderboardRecords(nk, ctx.userId, profile, profile.display_name); } catch (_) { }
+	}
+	if (action === "upgrade" && upgradeSucceeded && !atomicEventProgress) {
+		eventRecord(nk, ctx.userId, "talisman_enhance", 1, { talisman_id: talismanId },
+			requestId || `${talismanId}:${Number(target ? target.level : 0)}`);
+	}
+	return committedResponse;
 };
 
 
@@ -839,25 +965,53 @@ function combatPouchObjects(nk: nkruntime.Nakama, userId: string): any {
 function combatPouchRun(objects: any, mode: string, runId: string, active: boolean): any {
     if (mode === "campaign") {
         const run=objects.stage && objects.stage.value;
-        if (!run || run.run_id!==runId || (active && (run.status!=="active" || Date.now()>run.expires_at_ms))) throw Error("RUN_INVALID");
+        const expiresAt=run && run.expires_at_ms;
+        if (!run || run.run_id!==runId || (active && (run.status!=="active"
+            || !Number.isFinite(expiresAt) || expiresAt<=0 || Date.now()>=expiresAt))) throw Error("RUN_INVALID");
         return run;
     }
     if (mode !== "tribulation") throw Error("MODE_INVALID");
     const run=objects.profile && objects.profile.value.breakthrough;
-    if (!run || run.encounter_id!==runId || (active && (run.in_tribulation!==true || Date.now()>=Number(run.started_at)+3600000))) throw Error("RUN_INVALID");
+    const startedAt=Number(run && run.started_at);
+    if (!run || run.encounter_id!==runId || (active && (run.in_tribulation!==true
+        || !Number.isFinite(startedAt) || startedAt<=0 || Date.now()>=startedAt+3600000))) throw Error("RUN_INVALID");
     return run;
 }
 function combatPouchWrite(row: any, collection: string, userId: string, value: any): nkruntime.StorageWriteRequest {
     return {collection,key:collection==="player_inventory"?"items":collection==="player_profiles"?"main":"active",userId,
         value,version:row?row.version:"*",permissionRead:0,permissionWrite:0};
 }
+function combatPouchCommit(ctx:nkruntime.Context,nk:nkruntime.Nakama,objects:any,
+    pouch:any,phase:string,writes:nkruntime.StorageWriteRequest[],response:string):string {
+    const character=characterContext(nk);
+    if((ctx.env?.MULTI_SERVER_ENABLED==='true'&&!character)||(character&&character.accountId!==ctx.userId))
+        throw Error("ECONOMY_SCOPE_REQUIRED");
+    const scope=character?character.serverId+':g'+character.generation:'legacy';
+    const profile=writes.find(row=>row.collection==="player_profiles")||objects.profile;
+    if(!profile||!profile.version)throw Error("PROFILE_VERSION_CONFLICT");
+    const extras=writes.filter(row=>row.collection!=="player_profiles").map(row=>({
+        collection:row.collection,key:row.key,expected_version:row.version,value:row.value
+    }));
+    const command={run_id:pouch.run_id,mode:pouch.mode,phase,
+        report:phase==="reserve"?null:{current:pouch.current,events:pouch.events}};
+    const request=pouch.mode+':'+pouch.run_id+':'+phase;
+    const rows=nk.sqlQuery("SELECT log_economy.commit_profile_operation($1::uuid,$2,'combat_pouch',encode(sha256(convert_to($3::text,'UTF8')),'hex'),$4::jsonb,$5,$6::jsonb,$7::jsonb,$8::jsonb) AS result",
+        [ctx.userId,scope,request,JSON.stringify(command),profile.version,JSON.stringify(profile.value),response,JSON.stringify(extras)]);
+    const receipt=rows.length===1?parseJsonb(rows[0].result):null;
+    if(!receipt||receipt.success!==true||!Array.isArray(receipt.inventory))
+        throw Error("POUCH_RECEIPT_INVALID");
+    if(phase==="reserve"&&(receipt.pouch?.run_id!==pouch.run_id||receipt.pouch?.mode!==pouch.mode))
+        throw Error("POUCH_RECEIPT_INVALID");
+    return JSON.stringify(receipt);
+}
 function combatPouchReady(nk: nkruntime.Nakama, userId: string, runId: string): boolean {
     const rows=nk.storageRead([{collection:"player_combat_items",key:"active",userId}]);
     return rows.length===1 && rows[0].value.run_id===runId && rows[0].value.closed===true && rows[0].value.valid===true;
 }
 const prepareCombatItems: nkruntime.RpcFunction = (ctx,_logger,nk,payload): string => {
+    let runId:any="", mode:any="";
     try {
-        const req=JSON.parse(payload||"{}"), runId=req.run_id, mode=req.mode;
+        const req=JSON.parse(payload||"{}"); runId=req.run_id; mode=req.mode;
         if (typeof runId!=="string" || !runId || runId.length>128) throw Error("RUN_INVALID");
         const objects=combatPouchObjects(nk,ctx.userId);
         const run=combatPouchRun(objects,mode,runId,true);
@@ -890,10 +1044,35 @@ const prepareCombatItems: nkruntime.RpcFunction = (ctx,_logger,nk,payload): stri
         for (const id of Object.keys(snapshot)) if (!talismanRemoveItems(items,id,snapshot[id].initial)) throw Error("INVENTORY_CHANGED");
         const pouch={version:1,run_id:runId,mode,items:snapshot,events:[],current:Object.keys(snapshot).reduce((out:any,id)=>{out[id]=snapshot[id].initial;return out;},{}),
             started_at_ms:Date.now(),closed:false,valid:true,inventory_revives:0};
-        nk.storageWrite([combatPouchWrite(objects.inventory,"player_inventory",ctx.userId,inventory),combatPouchWrite(objects.pouch,"player_combat_items",ctx.userId,pouch)]);
-        return JSON.stringify({success:true,pouch,inventory:inventory.items});
-    } catch(error) {return JSON.stringify({success:false,code:String(error.message||error),message:"Cannot prepare combat items: "+String(error.message||error)});}
+        const writes=[combatPouchWrite(objects.inventory,"player_inventory",ctx.userId,inventory),
+            combatPouchWrite(objects.pouch,"player_combat_items",ctx.userId,pouch)];
+        const response=JSON.stringify({success:true,pouch,inventory:inventory.items});
+        if(ctx.env?.LOG_COMBAT_POUCH_LEDGER_ENABLED==='true'){
+            if(ctx.env.LOG_ECONOMY_ENABLED!=='true')throw Error("ECONOMY_UNAVAILABLE");
+            Object.assign(pouch,{ledger_backed:true});
+            if(mode==="campaign")writes.push(combatPouchWrite(objects.stage,"player_stage_runs",ctx.userId,run));
+            return combatPouchCommit(ctx,nk,objects,pouch,"reserve",writes,JSON.stringify({success:true,pouch,inventory:inventory.items}));
+        }
+        nk.storageWrite(writes);
+        return response;
+    } catch(error) {
+        const code=String(error.message||error);
+        return JSON.stringify({success:false,code,message:"Cannot prepare combat items: "+code});
+    }
 };
+function combatPouchCanonicalJson(input: unknown): string {
+    if (typeof economyCampaignJsonIdentity === "function") return economyCampaignJsonIdentity(input);
+    const normalize = (value: unknown): unknown => {
+        if (Array.isArray(value)) return value.map(normalize);
+        if (value !== null && typeof value === "object") {
+            const sorted: Record<string, unknown> = Object.create(null);
+            for (const key of Object.keys(value).sort()) sorted[key] = normalize((value as Record<string, unknown>)[key]);
+            return sorted;
+        }
+        return value;
+    };
+    return JSON.stringify(normalize(input));
+}
 function combatPouchValidate(pouch: any, req: any): void {
     if (!req.current || typeof req.current!=="object" || Array.isArray(req.current) || !Array.isArray(req.events) || req.events.length>20000) throw Error("ITEM_REPORT_INVALID");
     const keys=Object.keys(pouch.items).sort(), supplied=Object.keys(req.current).sort();
@@ -904,15 +1083,18 @@ function combatPouchValidate(pouch: any, req: any): void {
         const event=req.events[i];
         if (!event || event.seq!==i+1 || typeof event.item_id!=="string" || !Object.prototype.hasOwnProperty.call(pouch.items,event.item_id)
             || !Number.isSafeInteger(event.t_ms) || event.t_ms<previous || event.t_ms>14400000) throw Error("ITEM_EVENT_INVALID");
-        if (i<pouch.events.length && JSON.stringify(event)!==JSON.stringify(pouch.events[i])) throw Error("ITEM_JOURNAL_CHANGED");
+        if (i<pouch.events.length && combatPouchCanonicalJson(event)!==combatPouchCanonicalJson(pouch.events[i]))
+            throw Error("ITEM_JOURNAL_CHANGED");
         const effect=pouch.items[event.item_id].effect;
         if (last[event.item_id]!==undefined && event.t_ms-last[event.item_id]<effect.cooldown*1000) throw Error("ITEM_COOLDOWN");
         last[event.item_id]=event.t_ms; previous=event.t_ms;
         used[event.item_id]=(used[event.item_id]||0)+1;
         if (effect.kind==="revive" && ++revives>1) throw Error("ITEM_REVIVE_LIMIT");
     }
-    // Reject impossible accelerated journals, while supporting the existing 3x simulation.
-    if (previous>Math.max(0,Date.now()-pouch.started_at_ms)*3+2000) throw Error("ITEM_TIME_INVALID");
+    // Reject impossible accelerated journals, while supporting the existing 3x simulation
+    // with bounded clock-drift / NTP slack (3.05x + 15s simulation = 5s wall at 3x).
+    const elapsedMs=Math.max(0,Date.now()-Number(pouch.started_at_ms||0));
+    if (previous>Math.ceil(elapsedMs*3.05)+15000) throw Error("ITEM_TIME_INVALID");
     for (const id of keys) {
         const current=req.current[id], initial=pouch.items[id].initial, count=used[id]||0;
         if (!Number.isSafeInteger(current) || current<0 || count>initial || current!==initial-count) throw Error("ITEM_BALANCE_MISMATCH");
@@ -925,12 +1107,29 @@ const settleCombatItems: nkruntime.RpcFunction = (ctx,_logger,nk,payload): strin
         pouch=objects.pouch && objects.pouch.value;
         if (!pouch || req.run_id!==pouch.run_id || req.mode!==pouch.mode) throw Error("POUCH_IDENTITY_MISMATCH");
         if (typeof req.close!=="boolean") throw Error("ITEM_REPORT_INVALID");
-        const report=JSON.stringify({current:req.current,events:req.events});
+        const report=combatPouchCanonicalJson({current:req.current,events:req.events});
         if (pouch.closed) {
-            if (!pouch.valid || pouch.final_report!==report || req.close!==true) throw Error("ITEM_FINAL_CONFLICT");
+            let storedFinal="";
+            if (typeof pouch.final_report==="string") {
+                try { storedFinal=combatPouchCanonicalJson(JSON.parse(pouch.final_report)); }
+                catch(_) { storedFinal=pouch.final_report; }
+            }
+            if (!pouch.valid || storedFinal!==report || req.close!==true) throw Error("ITEM_FINAL_CONFLICT");
             return JSON.stringify({success:true,duplicate:true,inventory:objects.inventory.value.items});
         }
         if (!pouch.valid) throw Error("ITEM_RESULT_REJECTED");
+        // Fresh login ends tribulation and legacy campaign participation before
+        // journal replay. Ledger escrow can no longer pass the active-run
+        // guard; return a terminal domain code before mutating or refunding it.
+        // The caller may then forfeit that exact pouch without granting items.
+        if (pouch.mode==="tribulation" || (pouch.mode==="campaign" && pouch.ledger_backed===true)) {
+            try { combatPouchRun(objects,pouch.mode,pouch.run_id,true); }
+            catch(error) {
+                if (String(error.message||error)!=="RUN_INVALID") throw error;
+                return JSON.stringify({success:false,code:"ITEM_RUN_INVALID",
+                    message:"Combat has ended; forfeit its reserved item pouch before starting again"});
+            }
+        }
         combatPouchValidate(pouch,req);
         const addedRevives=req.events.filter((e:any)=>pouch.items[e.item_id].effect.kind==="revive").length-pouch.inventory_revives;
         const run=combatPouchRun(objects,pouch.mode,pouch.run_id,false);
@@ -945,17 +1144,23 @@ const settleCombatItems: nkruntime.RpcFunction = (ctx,_logger,nk,payload): strin
             const inventory=objects.inventory.value;
             for (const id of Object.keys(pouch.items)) {
                 const amount=pouch.items[id].initial-req.events.filter((e:any)=>e.item_id===id).length;
-                if (amount>0 && !serverGrantInventoryItem(nk,inventory.items,id,amount)) throw Error("ITEM_REFUND_FAILED");
+                if (amount>0 && !serverGrantInventoryItem(nk,inventory.items,id,amount)) throw Error("POUCH_REFUND_FAILED");
             }
             pouch.closed=true; pouch.final_report=report;
             writes.push(combatPouchWrite(objects.inventory,"player_inventory",ctx.userId,inventory));
+        }
+        if(pouch.ledger_backed===true){
+            const phase=req.close?"close":"checkpoint-"+req.events.length;
+            return combatPouchCommit(ctx,nk,objects,pouch,phase,writes,
+                JSON.stringify({success:true,inventory:objects.inventory.value.items,closed:pouch.closed}));
         }
         nk.storageWrite(writes);
         return JSON.stringify({success:true,inventory:objects.inventory.value.items,closed:pouch.closed});
     } catch(error) {
         const code=String(error.message||error);
+        const invalidate=Boolean(pouch && !pouch.closed && code.startsWith("ITEM_") && code!=="ITEM_REFUND_FAILED" && objects && objects.pouch);
         // A malformed report can never be corrected later to obtain a valid result.
-        if (pouch && !pouch.closed && code.startsWith("ITEM_") && objects && objects.pouch) {
+        if (invalidate) {
             pouch.valid=false;
             try {nk.storageWrite([combatPouchWrite(objects.pouch,"player_combat_items",ctx.userId,pouch)]);} catch(_) {}
         }
@@ -967,7 +1172,13 @@ const forfeitCombatItems: nkruntime.RpcFunction = (ctx,_logger,nk,payload): stri
         const req=JSON.parse(payload||"{}"), objects=combatPouchObjects(nk,ctx.userId), pouch=objects.pouch && objects.pouch.value;
         if (!pouch) return JSON.stringify({success:true});
         if (req.run_id && req.run_id!==pouch.run_id) throw Error("POUCH_IDENTITY_MISMATCH");
-        if (!pouch.closed) {pouch.closed=true;pouch.valid=false;nk.storageWrite([combatPouchWrite(objects.pouch,"player_combat_items",ctx.userId,pouch)]);}
+        if (!pouch.closed) {
+            pouch.closed=true;pouch.valid=false;
+            nk.storageWrite([combatPouchWrite(objects.pouch,"player_combat_items",ctx.userId,pouch)]);
+        }
         return JSON.stringify({success:true});
-    } catch(error){return JSON.stringify({success:false,message:String(error.message||error)});}
+    } catch(error){
+        const code=String(error.message||error);
+        return JSON.stringify({success:false,message:code});
+    }
 };

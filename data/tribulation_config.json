@@ -113,18 +113,66 @@
     "cooldown": 6.0,
     "warning_duration": 1.5,
     "radius": 120.0,
-    "damage_multiplier": 0.8
+    "damage_multiplier": 0.8,
+    "element": "thunder",
+    "levels": [
+      {
+        "level": 1,
+        "strike_count": 1,
+        "strike_interval": 1.3,
+        "damage_multiplier": 0.7,
+        "warning_duration": 1.2,
+        "residue_duration": 0,
+        "slow_pct": 0
+      },
+      {
+        "level": 2,
+        "strike_count": 1,
+        "strike_interval": 1.3,
+        "damage_multiplier": 0.8,
+        "warning_duration": 1.2,
+        "residue_duration": 1.5,
+        "slow_pct": 0.1
+      },
+      {
+        "level": 3,
+        "strike_count": 2,
+        "strike_interval": 1.3,
+        "damage_multiplier": 0.6,
+        "warning_duration": 1.2,
+        "residue_duration": 1.5,
+        "slow_pct": 0.1
+      },
+      {
+        "level": 4,
+        "strike_count": 2,
+        "strike_interval": 1.3,
+        "damage_multiplier": 0.7,
+        "warning_duration": 1.2,
+        "residue_duration": 1.5,
+        "slow_pct": 0.15
+      },
+      {
+        "level": 5,
+        "strike_count": 3,
+        "strike_interval": 1.3,
+        "damage_multiplier": 0.6,
+        "warning_duration": 1.2,
+        "residue_duration": 1.5,
+        "slow_pct": 0.15
+      }
+    ]
   },
   "phase_2": {
     "enabled": true,
-    "ruleset_version": 3,
+    "ruleset_version": 4,
     "global_cast_gap": 0.65,
     "max_simultaneous_warnings": 1,
     "skill_2": {
       "id": "loi_vuc",
       "display_name": "Lôi Vực",
       "enabled": true,
-      "unlock_wave": 3,
+      "unlock_wave": 4,
       "cooldown": 8.0,
       "scheduler_weight": 1.0,
       "warning_duration": 0.8,
@@ -132,13 +180,76 @@
       "tick_interval": 0.5,
       "radius": 105.0,
       "damage_multiplier_per_tick": 0.25,
-      "stun_duration": 0.1
+      "stun_duration": 0.1,
+      "element": "thunder",
+      "levels": [
+        {
+          "level": 1,
+          "field_count": 1,
+          "field_offset": 180.0,
+          "duration": 2.0,
+          "damage_multiplier_per_tick": 0.2,
+          "slow_pct": 0,
+          "stun_duration": 0,
+          "end_pulse_multiplier": 0,
+          "end_pulse_warning": 0.7,
+          "stun_after": 1.0
+        },
+        {
+          "level": 2,
+          "field_count": 1,
+          "field_offset": 180.0,
+          "duration": 2.0,
+          "damage_multiplier_per_tick": 0.23,
+          "slow_pct": 0.1,
+          "stun_duration": 0,
+          "end_pulse_multiplier": 0,
+          "end_pulse_warning": 0.7,
+          "stun_after": 1.0
+        },
+        {
+          "level": 3,
+          "field_count": 2,
+          "field_offset": 180.0,
+          "duration": 2.0,
+          "damage_multiplier_per_tick": 0.2,
+          "slow_pct": 0.1,
+          "stun_duration": 0,
+          "end_pulse_multiplier": 0,
+          "end_pulse_warning": 0.7,
+          "stun_after": 1.0
+        },
+        {
+          "level": 4,
+          "field_count": 2,
+          "field_offset": 180.0,
+          "duration": 2.5,
+          "damage_multiplier_per_tick": 0.23,
+          "slow_pct": 0.15,
+          "stun_duration": 0.2,
+          "end_pulse_multiplier": 0,
+          "end_pulse_warning": 0.7,
+          "stun_after": 1.0
+        },
+        {
+          "level": 5,
+          "field_count": 2,
+          "field_offset": 180.0,
+          "duration": 2.5,
+          "damage_multiplier_per_tick": 0.25,
+          "slow_pct": 0.15,
+          "stun_duration": 0.2,
+          "end_pulse_multiplier": 0.35,
+          "end_pulse_warning": 0.7,
+          "stun_after": 1.0
+        }
+      ]
     },
     "skill_3": {
       "id": "loi_vong",
       "display_name": "Lôi Võng",
       "enabled": true,
-      "unlock_wave": 5,
+      "unlock_wave": 6,
       "cooldown": 10.0,
       "scheduler_weight": 0.8,
       "radius": 120.0,
@@ -154,13 +265,129 @@
       ],
       "stun_chance": 0.3,
       "stun_duration": 0.25,
-      "warning_duration": 0.7
+      "warning_duration": 0.7,
+      "element": "thunder",
+      "levels": [
+        {
+          "level": 1,
+          "hit_delays": [
+            0.0,
+            0.6,
+            1.2
+          ],
+          "damage_multipliers": [
+            0.25,
+            0.3,
+            0.35
+          ],
+          "stun_chance": 0,
+          "stun_duration": 0,
+          "slow_pct": 0,
+          "slow_duration": 1.0,
+          "burn_multiplier": 0,
+          "burn_duration": 2.0,
+          "healing_reduction": 0,
+          "root_duration": 0
+        },
+        {
+          "level": 2,
+          "hit_delays": [
+            0.0,
+            0.6,
+            1.2
+          ],
+          "damage_multipliers": [
+            0.3,
+            0.35,
+            0.4
+          ],
+          "stun_chance": 0,
+          "stun_duration": 0,
+          "slow_pct": 0.15,
+          "slow_duration": 1.0,
+          "burn_multiplier": 0,
+          "burn_duration": 2.0,
+          "healing_reduction": 0,
+          "root_duration": 0
+        },
+        {
+          "level": 3,
+          "hit_delays": [
+            0.0,
+            0.6,
+            1.2,
+            1.8
+          ],
+          "damage_multipliers": [
+            0.25,
+            0.3,
+            0.35,
+            0.4
+          ],
+          "stun_chance": 0,
+          "stun_duration": 0,
+          "slow_pct": 0.15,
+          "slow_duration": 1.0,
+          "burn_multiplier": 0.15,
+          "burn_duration": 2.0,
+          "healing_reduction": 0,
+          "root_duration": 0
+        },
+        {
+          "level": 4,
+          "hit_delays": [
+            0.0,
+            0.6,
+            1.2,
+            1.8
+          ],
+          "damage_multipliers": [
+            0.3,
+            0.35,
+            0.4,
+            0.45
+          ],
+          "stun_chance": 0,
+          "stun_duration": 0,
+          "slow_pct": 0.15,
+          "slow_duration": 1.0,
+          "burn_multiplier": 0.15,
+          "burn_duration": 2.0,
+          "healing_reduction": 0.2,
+          "root_duration": 0
+        },
+        {
+          "level": 5,
+          "hit_delays": [
+            0.0,
+            0.6,
+            1.2,
+            1.8,
+            2.4
+          ],
+          "damage_multipliers": [
+            0.25,
+            0.3,
+            0.35,
+            0.4,
+            0.5
+          ],
+          "stun_chance": 0,
+          "stun_duration": 0,
+          "slow_pct": 0.15,
+          "slow_duration": 1.0,
+          "burn_multiplier": 0.15,
+          "burn_duration": 2.0,
+          "healing_reduction": 0.2,
+          "root_duration": 0.3
+        }
+      ]
     },
     "skill_4": {
       "id": "cuong_loi",
       "display_name": "Cuồng Lôi",
       "enabled": true,
-      "unlock_wave": 7,
+      "unlock_wave": 8,
       "cooldown": 14.0,
       "scheduler_weight": 0.5,
       "charge_duration": 2.0,
@@ -170,7 +397,65 @@
       "track_target": false,
       "asset_forward_angle_degrees": 0.0,
       "repeat_warning_duration": 0.6,
-      "radius": 120.0
+      "radius": 120.0,
+      "element": "thunder",
+      "levels": [
+        {
+          "level": 1,
+          "dragon_count": 1,
+          "damage_multiplier": 1.2,
+          "repeat_chance": 0,
+          "aftershock_multiplier": 0,
+          "aftershock_delay": 0.8,
+          "rift_duration": 0,
+          "rift_tick_multiplier": 0,
+          "rift_tick_interval": 0.5
+        },
+        {
+          "level": 2,
+          "dragon_count": 1,
+          "damage_multiplier": 1.35,
+          "repeat_chance": 0,
+          "aftershock_multiplier": 0.3,
+          "aftershock_delay": 0.8,
+          "rift_duration": 0,
+          "rift_tick_multiplier": 0,
+          "rift_tick_interval": 0.5
+        },
+        {
+          "level": 3,
+          "dragon_count": 2,
+          "damage_multiplier": 1.1,
+          "repeat_chance": 0,
+          "aftershock_multiplier": 0,
+          "aftershock_delay": 0.8,
+          "rift_duration": 0,
+          "rift_tick_multiplier": 0,
+          "rift_tick_interval": 0.5
+        },
+        {
+          "level": 4,
+          "dragon_count": 2,
+          "damage_multiplier": 1.2,
+          "repeat_chance": 0,
+          "aftershock_multiplier": 0,
+          "aftershock_delay": 0.8,
+          "rift_duration": 2.0,
+          "rift_tick_multiplier": 0.15,
+          "rift_tick_interval": 0.5
+        },
+        {
+          "level": 5,
+          "dragon_count": 3,
+          "damage_multiplier": 1.0,
+          "repeat_chance": 0,
+          "aftershock_multiplier": 0.4,
+          "aftershock_delay": 0.8,
+          "rift_duration": 0,
+          "rift_tick_multiplier": 0,
+          "rift_tick_interval": 0.5
+        }
+      ]
     },
     "enrage": {
       "id": "cuong_loi_enrage",
@@ -254,5 +539,126 @@
     0.3,
     0.35,
     0.35
+  ],
+  "evolution_version": 1,
+  "forms": [
+    {
+      "id": "tribulation_loi_linh_1",
+      "display_name": "Tử Điện Lôi Linh"
+    },
+    {
+      "id": "tribulation_loi_linh_2",
+      "display_name": "Cửu Tiêu Lôi Kiếp"
+    },
+    {
+      "id": "tribulation_loi_linh_3",
+      "display_name": "Ngũ Hành Thần Lôi"
+    },
+    {
+      "id": "tribulation_loi_linh_4",
+      "display_name": "Tử Tiêu Thiên Phạt"
+    }
+  ],
+  "wave_loadouts": [
+    {
+      "wave": 1,
+      "form_level": 1,
+      "skill_levels": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "wave": 2,
+      "form_level": 1,
+      "skill_levels": [
+        2,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "wave": 3,
+      "form_level": 1,
+      "skill_levels": [
+        3,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "wave": 4,
+      "form_level": 2,
+      "skill_levels": [
+        4,
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "wave": 5,
+      "form_level": 2,
+      "skill_levels": [
+        5,
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "wave": 6,
+      "form_level": 3,
+      "skill_levels": [
+        5,
+        3,
+        1,
+        0
+      ]
+    },
+    {
+      "wave": 7,
+      "form_level": 3,
+      "skill_levels": [
+        5,
+        4,
+        2,
+        0
+      ]
+    },
+    {
+      "wave": 8,
+      "form_level": 4,
+      "skill_levels": [
+        5,
+        5,
+        3,
+        1
+      ]
+    },
+    {
+      "wave": 9,
+      "form_level": 4,
+      "skill_levels": [
+        5,
+        5,
+        4,
+        3
+      ]
+    },
+    {
+      "wave": 10,
+      "form_level": 4,
+      "skill_levels": [
+        5,
+        5,
+        5,
+        5
+      ]
+    }
   ]
 }

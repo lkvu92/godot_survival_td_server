@@ -1,4 +1,15 @@
-- [Log, Sanity Check và Truy vấn — checklist triển khai](LOG_SANITY_QUERY_IMPLEMENTATION_CHECKLIST.md): PLANNED v1.0.0; gate G0–G5, transaction/ledger, match session, archive, retention và rollout. [Thiết kế v1.1](LOG_SANITY_QUERY_DESIGN.md).
+- [C277 current dev runtime](reports/C277_DEV_RUNTIME_STATUS_20261124.json): cohort active on sv1/sv2, eight flags enabled, restricted runtime/export identities; one explicit legacy exclusion.
+- [C198 current combat gates](contracts/C198_HERO_SKILL_DOCS_CURRENT.md) / [C220 card eligibility](contracts/C220_TACTICAL_SUPPORT_CARDS.md): existing Lv1 source behavior; stale regressions aligned without gameplay changes.
+- [C277 cohort cutover](reports/C277_DEV_COHORT_CUTOVER_20261124.json): backup/restore rehearsal, one guarded import, zero balance mismatches; legacy pouch preserved.
+- [C239 regression difficulty](contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md) v1.7.4 và [C237 bảo toàn nội dung authored](contracts/C237_ARC7_VAN_YEU_CO_LINH.md) v1.8.2: kiểm đúng offset +5/+10 hiện có, giữ tên/mô tả đã chỉnh khi build Arc 7; không sửa gameplay hay publish catalog.
+- [C277 local dev acceptance](C277_DEV_ACCEPTANCE.md) v1.151.0 (IN_PROGRESS): persistent local archive/spool cleanup and drills installed; gameplay, account transfer and long-term SLO acceptance tracked separately.
+- [C280 Huyền Thưởng Bảng DB & Admin](contracts/C280_BOUNTY_BOARD_ADMIN.md) v1.0.0 (ACTIVE): relational DB tables (`game_event_campaigns`, `game_event_quests`, `admin_event_campaign_audit`), idempotent migration from `game_content_configs (id='events')`, C277/C224 preservation, Daily Ad Mission integration, and `/dashboard/events` management UI.
+- [C279 Campaign Spawn Density and Pacing](contracts/C279_SPAWN_DENSITY_AND_PACING.md) v1.0.0 (ACTIVE): formation-gated spawn timers, non-designer serial batching, spatial lane clearance, and Arc 1–5 wave interval/start_delay normalization (`campaign_spawn_pacing.cjs`, C259 publish).
+- [C162 Dual-Description System](contracts/C162_HERO_SKILL_DAMAGE_CURVES.md): v1.1.0 separated Machine (`description`/`description_rows`) and Xianxia UI (`ui_description`/`ui_description_rows`) descriptions across `skills.json`, `boss_skills.json`, and `enemy_skills.json` with zero stat/balance drift.
+- [C178 Pháp Tắc / Thần Luân](contracts/C178_THAN_LUAN.md): v2.4.0 direct PostgreSQL configuration (`game_than_luan_config`, `game_than_luan_levels`), Nakama live overlay & `/dashboard/than-luan` admin UI (1 vòng duy nhất).
+- [C277 pending-command recovery](C277_COMMAND_OUTBOX_RECOVERY.md): preserve client outbox, reconcile authenticated server receipts; no blind reset or replacement grants.
+- [C277 Log/Sanity/Query](contracts/C277_LOG_SANITY_QUERY.md): IN_PROGRESS v1.155.1; [review fixes and recovery limits](C277_REVIEW_FIXES_20261125.md); [acceptance by environment](LOG_SANITY_QUERY_IMPLEMENTATION_CHECKLIST.md#91-acceptance); [R1–R7 backlog & execution tracker](C277_REMAINING_1_7.md); [durable submitted report](C277_SUBMITTED_REPORT.md), [actual business settlement preparation](C277_BUSINESS_SETTLEMENT.md), [coherent frozen item grants](C277_GRANT_INPUTS.md), [shared roadmap storage and recovery](C277_ROADMAP_STORAGE.md), [frozen settlement inputs and integration limits](C277_FROZEN_SETTLEMENT_INPUTS.md), [atomic element upgrades](C277_ELEMENT_UPGRADES.md), [source-bound event progress](C277_EVENT_PROGRESS.md), [event claims and runtime audit](C277_EVENT_CLAIMS.md), [atomic check-in](C277_CHECKIN_CLAIMS.md), [durable progression](C277_MATCH_PROGRESSION.md), [ledger export](C277_LEDGER_EXPORT_MANIFEST.md), [archive query/compaction](C277_ARCHIVE_QUERY.md), [pipeline health](C277_PIPELINE_HEALTH.md), [stream worker CLI, durable reclaim and recovery](C277_STREAM_SPOOL.md), [Linux timer deployment](../deployment/log-worker/README.md), [static/build](reports/C277_STATIC_ACCEPTANCE.json), [optional SQL](C277_SQL_ACCEPTANCE.md); local cohort/scheduling are installed; global Redis loss/repair, account transfer, full gameplay and long-term operational acceptance remain open.
+- [Log, Sanity Check và Truy vấn — checklist triển khai](LOG_SANITY_QUERY_IMPLEMENTATION_CHECKLIST.md): IN_PROGRESS v1.15.2 (tách nghiệm thu Develop | Production; 55/68 Develop PASS); hướng dẫn bắt đầu từng đợt, phiếu triển khai từng writer/mode, 68 đầu việc G0–G5, tiêu chí nghiệm thu, inventory producer, đánh giá latency/ping và tăng trưởng 30/90/365 ngày, diễn tập sự cố và rollback. [Thiết kế v1.1](LOG_SANITY_QUERY_DESIGN.md).
 - [Fresh-cluster bootstrap coverage audit](reports/BOOTSTRAP_COVERAGE_20261112.md): confirmed privacy-setting omission, complete core counts and private gift import workflow; live repair/publication remain explicit.
 - [C239 fresh local cluster v2 readiness](reports/C239_LOCAL_CLUSTER_V2_PLAN.md): guarded 70-stage migration, rollback rehearsal and 210 encounter checks; live apply remains explicit.
 - [C119 empty-local-catalog repair evidence](reports/C119_EMPTY_LOCAL_CATALOG.md): plan and disposable PostgreSQL rehearsal; local apply remains explicit.
@@ -33,6 +44,7 @@ C245 1.2.0: account history cards and shared inventory pagination restored; curs
 C232 3.1.0 / C250 1.0.0: protected archive operations TESTED_SCOPED; runtime local deployed, production acceptance pending.
 
 C250 operations: [runbook](ARCHIVE_RECOVERY_RUNBOOK.md), contract 1.0.0 TESTED_SCOPED; production recovery/IAM/offsite acceptance remains open.
+
 - [C239 v1.4.1 correction](reports/C239_UI_ELEMENT_CORRECTION.md): restored creep HP/icon anchor, leftward secondary icons, boss elements below HP bar and single-element Arc 1.
 - C239 v1.4 Arc 1 local migration: all ten stages, random/dual elements and native skills; ACTIVE. [Acceptance and UI proof](reports/C239_ARC1_ACCEPTANCE.md).
 - C239 v1.2: creep/boss canonical atlas migration and native executor bindings; ACTIVE.
@@ -54,6 +66,7 @@ C250 operations: [runbook](ARCHIVE_RECOVERY_RUNBOOK.md), contract 1.0.0 TESTED_S
 - [C198 Current hero documentation](contracts/C198_HERO_SKILL_DOCS_CURRENT.md) v1.0.1: đối chiếu source và thay đường dẫn ưu tiên khỏi snapshot cũ.
 - [Feature unlock operations](FEATURE_UNLOCKS.md): published settings, migration, system mail and tour ACK.
 - [C176 Feature unlocks](contracts/C176_FEATURE_UNLOCKS.md): published level gates, atomic mail and generic tours.
+
 # Server documentation
 
 - [C181 Trial Tower 30 floors](contracts/C181_TRIAL_TOWER_30_FLOORS.md): three ten-floor fragment bands, 3.60× final scaling and server-authoritative 1–30 challenge/sweep.
@@ -133,10 +146,11 @@ C250 operations: [runbook](ARCHIVE_RECOVERY_RUNBOOK.md), contract 1.0.0 TESTED_S
 
 - [C125 Player names](contracts/C125_PLAYER_NAMES.md) v1.2.0 - persistent Google game names, one-time rename and bilingual profanity filter.
 
-- [C135 Weekly leaderboard rewards](contracts/C135_WEEKLY_LEADERBOARD_REWARDS.md): weekly snapshots, 3 categories, top500 rewards and System configuration.
+- [C135 Weekly leaderboard rewards](contracts/C135_WEEKLY_LEADERBOARD_REWARDS.md) v2.0.0: dedicated `leaderboard_reward_lists` DB configuration per `(server_id, board_id)` across 6 boards, `active_date < now()` latest resolution, weekly snapshots and admin CRUD RPCs.
 
-- [Weekly rewards operations and Settings](WEEKLY_LEADERBOARD_REWARDS.md): approved reward table, configuration, publication and scheduler installation.
+- [Weekly rewards operations and Settings](WEEKLY_LEADERBOARD_REWARDS.md): approved default reward table, dedicated DB management via `/dashboard/leaderboards`, legacy migration and scheduler installation.
 
+- C135 v2.0.0: decoupled `leaderboard_rewards` from `remote_config_settings` / `remote_config_releases` into `leaderboard_reward_lists` & `leaderboard_reward_audit`.
 - C135 v1.0.1: production users.display_name ambiguity regression and retryable weekly dialog errors.
 
 - [C137 Layered talisman skills](contracts/C137_LAYERED_TALISMAN_SKILLS.md): skills 16, 26-30, phase damage, statuses and four-layer assets.
@@ -179,7 +193,7 @@ C250 operations: [runbook](ARCHIVE_RECOVERY_RUNBOOK.md), contract 1.0.0 TESTED_S
 
 - [C152: Halve opening waves](contracts/C152_HALVE_OPENING_WAVES.md): halve wave1?3 creep totals across all five arcs, per-creep EXP retained.
 
-- [C153: Exact campaign wave EXP](contracts/C153_EXACT_CAMPAIGN_WAVE_EXP.md): maintain reduced counts while restoring one level per fully cleared wave.
+- [C153: Exact campaign wave EXP](contracts/C153_EXACT_CAMPAIGN_WAVE_EXP.md): v1.1: unchanged exact wave EXP; in-run thresholds now come from server combat_leveling rules.
 - [C167 Tower sweep](contracts/C167_TOWER_SWEEP.md): campaign/tower mutual exclusion, dynamic EXP, entry reservations and boss ticket drops.
 - [C160 Trial Tower Status](contracts/C160_TRIAL_TOWER_STATUS.md) v1.1.0: scoped progress, 20 floors, reward-display curve and server daily tickets.
 - [C161 Trial Tower Challenge](contracts/C161_TRIAL_TOWER_CHALLENGE.md): authenticated tower runs and atomic progress settlement.
@@ -225,8 +239,6 @@ C250 operations: [runbook](ARCHIVE_RECOVERY_RUNBOOK.md), contract 1.0.0 TESTED_S
 - [C193 Feature milestones/tours](contracts/C193_FEATURE_MILESTONES_TOURS.md): revised levels, matching tours and local/VPS seed/publication repair (1.0.2).
 
 C193 1.0.3: sweep tour stage focus takes precedence over latest-unlocked scroll.
-
-
 
 C180 v1.0.1: support-only ice domain level curves and owner-specific recast cleanup.
 
@@ -304,7 +316,6 @@ C197 v1.1.0: fixed golden phantom, 0.5s protection, actual-hit repeat damage and
 
 - [C227 Ordered wave spawning](contracts/C227_ORDERED_WAVE_SPAWNING.md) v1.0.0: USER_VERIFIED_PASS 2026-11-04. Metadata/Arc6 tests PASS; full-suite and deployed revision verification remain open.
 
-
 - [C015 v1.16.0 — Cân bằng Hạ phẩm ID 2–15](contracts/C015_TALISMAN_EQUIPMENT_SYSTEM.md): baseline mới, tích hợp và nghiệm thu lần lượt bốn nhóm; IN_PROGRESS.
 - [C130 Consumable effects](contracts/C130_CONSUMABLE_USE.md) v1.6.0: 5s healing cooldown and shared hero buff icons with actual remaining lifetime.
 
@@ -328,6 +339,7 @@ C197 v1.1.0: fixed golden phantom, 0.5s protection, actual-hit repeat damage and
 C164 v1.1.0: Tower elemental combat training cycle (water/fire/earth/wood/metal).
 
 C015 v1.18.0: talisman and element enhancement gold x1000.
+
 - [C237 Bach Ho rework](contracts/C237_ARC7_VAN_YEU_CO_LINH.md) v1.7.0 ACTIVE: triple punches, tracking claws, four directional kicks, player-HP-triggered Cuong Da; two new layered VFX sheets.
 - C237 v1.7.1: reserve Cuong Da seal for HP-triggered B04; explicit outward wave expansion, six pulses; distinguish B02 speed buff.
 - C237 v1.8.0: Cuong Da uses boss/caster HP below50%, activates through every control state immediately on nonlethal damage; supersedes player-HP interpretation.
@@ -344,9 +356,11 @@ C015 v1.18.0: talisman and element enhancement gold x1000.
 - [C243 Soft Gate](contracts/C243_SOFT_GATE.md): lobby preview, mock OTP/guardian and server time admission.
 - [C244 payment reconciliation](contracts/C244_PAYMENT_RECONCILIATION.md): B1 read-only report and policy.
 - [C245 Account history](contracts/C245_ACCOUNT_HISTORY.md): B2 customer lookup and server-authoritative summaries.
-- [C246 Google financial records](contracts/C246_GOOGLE_FINANCIALS.md): trusted order totals/refunds and B1/B2 integration.
+- [C246 Google financial records](contracts/C246_GOOGLE_FINANCIALS.md): v1.1.0 — trusted order totals/refunds, `is_test_purchase`/`accounting_class` separation, 10-year `ON DELETE RESTRICT` retention, Google Play settlement breakdown (`buyer_total`, `buyer_tax`, `base_price`, `platform_fee`, `estimated_payout`) and B1/B2 integration.
 - [C247 Protected profile lifecycle](contracts/C247_PROFILE_LIFECYCLE.md): B3 owner lookup, masked phone, atomic audit and re-verification.
+
 # C248 SpeedSMS OTP: [contract](contracts/C248_SPEEDSMS_OTP.md)
+
 # C249 retention assessment: [contract](contracts/C249_RETENTION_ASSESSMENT.md)
 
 - C232 v2.0.0 (LOCAL / TESTED_SCOPED): 14-day configurable soft delete, identity reservations, proof-based restoration and encrypted archive gate before operational purge; B6 acceptance still open.
@@ -356,6 +370,7 @@ C015 v1.18.0: talisman and element enhancement gold x1000.
 - C232 v3.0.1 core LOCAL/TESTED_SCOPED: native atomic archive/release, daily3-month gameplay cleanup retaining users/finance, native API/session guards, scoped host hold/retry; phase-v3 evidence. Production/legal/backup acceptance still open.
 
 - C2391.6.1: seed preserves deployed v2 stage/wave metadata against legacy inputs; mixed-schema loading regression repaired locally and rechecked via DataRegistry.
+
 # C250 archive operations/recovery
 
 [Contract C250](contracts/C250_ARCHIVE_RECOVERY.md): protected expiry/key rotation/DB roles and isolated encrypted restore drill; production acceptance pending. [Seed/loading repair](reports/C239_SEED_LOADING_REPAIR.md) records C2391.6.1 regression verification.
@@ -412,7 +427,8 @@ C252 1.1.0: job-local admission validation cache and batched stage-wave transpor
 - [C257 Daily Pack Mail](contracts/C257_DAILY_PACK_MAIL.md) ? mail delivery/claim regression and full server static suite PASS (0.2.1).
 - C232 v3.4.2: WEB_CLIENT_URL preserves the public web base path (/ttl) independently from the identity API origin.
 
-- [C270 Workers admin data](contracts/C270_WORKERS_ADMIN_DATA.md): database-backed portal reads and Workers compatibility; implementation and production validation pending.
+- [C270 Workers admin data](contracts/C270_WORKERS_ADMIN_DATA.md): v1.1.0 — database-backed portal reads, Workers compatibility and `admin_accounting_settlement` (UTC+7 quarterly/monthly/yearly settlement & G2 virtual grant reconciliation); implementation and production validation pending.
+
 # C271 payment delivery recovery
 
 [C271](contracts/C271_PAYMENT_DELIVERY_RECOVERY.md): runtime/worker/admin deployed; exact RTDN Push identity and Google acceptance pending (IN_PROGRESS, 2026-11-06). [Operations](PAYMENT_DELIVERY_OPERATIONS.md) · [Deployment](reports/C271_DEPLOYMENT.md).
@@ -424,6 +440,7 @@ C252 1.1.2: production bulk-catalog timeout; remove redundant server JSON round-
 - C180 1.0.3: Hero 1 ice-domain radius grows 10% per level with matching visuals and no top-only fade; server snapshot publishing required.
 
 - C130 v2.0.0: reserved combat-only item pouch, immediate activation and strict batched reconciliation before results.
+- C130 v2.0.1: canonical JSON comparison for acknowledged events and `final_report` (JSONB key-order safe), non-invalidating `POUCH_REFUND_FAILED` on server refund failure, warn logging on pouch failures, bounded 3x clock-drift slack (`3.05x + 15000ms`), integer-ms client cooldown sync, and client `_checkpoint_elapsed`/`_closing` resets.
 
 - [C272 Admin creep performance](contracts/C272_ADMIN_CREEP_PERFORMANCE.md) - status presentation optimization and admin-only Arc 0 benchmark.
 
@@ -442,4 +459,20 @@ C144 v1.4.5: initial seed only; no automatic sweep content repair on startup.
 - [C119 one-time seed acceptance](reports/C119_SEED_ONCE_ACCEPTANCE.md).
 
 C225 v1.1.0: DB-only persistent caps/EXP arrays; strict config, explicit one-time migration.
+
 - [C275 Infrastructure rehearsal](contracts/C275_INFRA_REHEARSAL_EVIDENCE.md): failover, backup/WAL/restore timing, resource metrics and console/client evidence; real execution required before PASS.
+- [C153 local combat leveling repair](contracts/C153_EXACT_CAMPAIGN_WAVE_EXP.md): v1.1.1; guarded missing-field migration with backup/CAS, version invalidation and authenticated admission verification. [Local repair evidence](reports/C153_LOCAL_COMBAT_LEVELING_REPAIR_20261117.md).
+
+- [C277 remaining R1-R7](C277_REMAINING_1_7.md): approved local implementation and 100 virtual-client recovery/backup workload.
+- [C270 atomic admin update](contracts/C270_WORKERS_ADMIN_DATA.md) v1.3.0: SQL CAS/receipt and mandatory audit in one transaction.
+
+- C121 1.4.0 (2026-11-25): mandatory app update, common gameplay RPC gate and persistent loading blocker; see [contract](contracts/C121_ONLINE_ONLY_CONFIG.md).
+- [C121 forced-update acceptance, 2026-11-25](reports/C121_FORCE_UPDATE_20261125.md): backend/native/Godot checks and deployment limits.
+
+- [C281 Evolving tribulation spirits](contracts/C281_EVOLVING_TRIBULATION_SPIRITS.md): four forms, five-level skills and wave loadouts.
+
+- [C283 Interrupted tribulation recovery](contracts/C283_INTERRUPTED_TRIBULATION_RECOVERY.md).
+
+- C283 v1.1: interrupted legacy campaign ledger recovery and relogin lifecycle regression.
+
+- [C284 Legacy talisman admission](contracts/C284_LEGACY_TALISMAN_ADMISSION.md).

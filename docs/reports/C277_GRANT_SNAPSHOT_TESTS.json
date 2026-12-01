@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "checks": [
+    "coherent_single_source_compiles_bound_effective_item_and_builtin_fragment_definitions",
+    "helper_defaults_preserved_and_missing_duplicate_invalid_captured_rows_fail_admission",
+    "full_reader_binds_reward_v2_grants_and_preserves_legacy_v1_without_synthesis",
+    "stored_definitions_drive_real_grant_algorithm_without_live_catalog_after_config_drift"
+  ],
+  "scope": "coherent snapshot and full reader plus real item helper; native business settlement separate",
+  "source_sha256": {
+    "nakama/data/modules/progression_rpc.ts": "9e47190ba52ea677da9d8f480d7fbe518bb5d6230ca1dfebdb03747e96d7cb57",
+    "nakama/data/modules/build/progression_rpc.js": "350adb567f2549dd2b98b8a4624a3b9c8e78296b7749698d6006016970ff5d18",
+    "tests/test_logging_campaign_grant_snapshot.cjs": "8bd384492fadfa5d236454e19ce895a2a4154a8050316b8849cba0434941ba6b",
+    "tests/fixtures/c277_campaign_snapshot.cjs": "4fe4e5342b3e626ab2be7c98ecfa014bcf79a87829a2f27fd0d92b5256428f5d"
+  }
+}

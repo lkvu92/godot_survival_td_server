@@ -48,8 +48,14 @@ const rpcSweepTick: nkruntime.RpcFunction = (ctx, logger, nk, _payload) => {
                 if (!match) throw new Error('Invalid sweep character key');
                 scope={accountId:job.user_id,serverId:match[1],generation:Number(match[2])};
                 runtime=mailCombatRuntime(characterRuntime(nk,scope),job.user_id);
-                session=withActiveAccount(nk,job.user_id,()=>withServerRequest(nk,scope!,()=>sweepProcess(runtime,job.user_id,logger,Date.now(),4)));
-            } else session=withActiveAccount(nk,job.user_id,()=>sweepProcess(mailCombatRuntime(nk,job.user_id),job.user_id,logger,Date.now(),4));
+                const candidate=Object.assign({},ctx,{userId:job.user_id});
+                const admitted=typeof economyScopeAdmission==='function'?economyScopeAdmission(candidate,runtime):null;
+                session=withActiveAccount(nk,job.user_id,()=>withServerRequest(nk,scope!,()=>sweepProcess(runtime,job.user_id,logger,Date.now(),4,null,admitted?admitted.context:candidate)));
+            } else {
+                const candidate=Object.assign({},ctx,{userId:job.user_id});
+                const admitted=typeof economyScopeAdmission==='function'?economyScopeAdmission(candidate,nk):null;
+                session=withActiveAccount(nk,job.user_id,()=>sweepProcess(mailCombatRuntime(nk,job.user_id),job.user_id,logger,Date.now(),4,null,admitted?admitted.context:candidate));
+            }
             nk.sqlExec(`DELETE FROM sweep_worker_claims WHERE user_id=$1::UUID AND storage_key=$2 AND lease_id=$3`,[job.user_id,job.storage_key,lease]);
             processed++;
             // Notification is a hint; failure never rolls back a committed receipt.
@@ -57,7 +63,7 @@ const rpcSweepTick: nkruntime.RpcFunction = (ctx, logger, nk, _payload) => {
                 try {nk.notificationSend(job.user_id,'Càn quét',{
                     type:'sweep_updated',session_id:session.session_id,state_version:session.state_version,
                     status:session.status,server_time_ms:Date.now(),storage_key:job.storage_key
-                },144,null,false);} catch(error) {logger.warn('Sweep notification failed: %s',String(error));}
+                },144,null,false);} catch(error) {logger.warn('Sweep notification failed');}
             }
         } catch(error) {
             failed++;
@@ -71,16 +77,15 @@ const rpcSweepTick: nkruntime.RpcFunction = (ctx, logger, nk, _payload) => {
                     const profile=parseJsonObject(rows[0].value),session=profile.sweep;
                     if (!session || session.session_id!==job.session_id || !sweepActive(profile)) return;
                     session.status='blocked';session.last_error=message.slice(0,240);session.state_version++;
-                    runtime.storageWrite([{collection:'player_profiles',key:'main',userId:job.user_id,
-                        value:profile,version:rows[0].version,permissionRead:1,permissionWrite:0}]);
+                    sweepWrite(runtime,job.user_id,{p:rows[0],profile},false,Object.assign({},ctx,{userId:job.user_id}));
                 };
                 try {withActiveAccount(nk,job.user_id,()=>{if(scope)withServerRequest(nk,scope,block);else block();});}
-                catch(blockError) {logger.warn('Sweep error state retry: %s',String(blockError));}
+                catch(blockError) {logger.warn('Sweep error state retry');}
             }
             nk.sqlExec(`UPDATE sweep_worker_claims SET lease_until=NOW(),
               retry_at=NOW()+make_interval(secs=>LEAST(60,5*(attempts+1))),attempts=LEAST(12,attempts+1)
               WHERE user_id=$1::UUID AND storage_key=$2 AND lease_id=$3`,[job.user_id,job.storage_key,lease]);
-            logger.warn('Sweep retry user=%s key=%s: %s',job.user_id,job.storage_key,String(error));
+            logger.warn('Sweep job retry scheduled');
         }
     }
     // Bounded housekeeping; claims are expendable and never determine entitlement.

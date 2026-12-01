@@ -1,0 +1,83 @@
+{
+  "collected_at": "2026-11-20T01:52:33.450227+00:00",
+  "scope": "isolated PostgreSQL and real Nakama, authenticated spend_resource and use_consumable",
+  "postgres_version": "16.14",
+  "nakama_image": "heroiclabs/nakama:3.24.2",
+  "clients": 8,
+  "operations_per_client": 80,
+  "cases": {
+    "ledger": {
+      "operations": 640,
+      "elapsed_seconds": 2.086,
+      "debit_ledger_entries": 320,
+      "operations_per_second": 306.82,
+      "http_latency_ms": {
+        "p50": 24.535,
+        "p95": 34.313,
+        "p99": 50.565
+      },
+      "wal_bytes": 3260824,
+      "wal_bytes_per_operation": 5095.04,
+      "routes": {
+        "spend_resource": {
+          "operations": 320,
+          "ledger_entries": 320,
+          "http_latency_ms": {
+            "p50": 22.701,
+            "p95": 32.749,
+            "p99": 55.792
+          }
+        },
+        "use_consumable": {
+          "operations": 320,
+          "item_debit_entries": 320,
+          "http_latency_ms": {
+            "p50": 26.214,
+            "p95": 34.549,
+            "p99": 46.609
+          }
+        }
+      }
+    },
+    "ledger_guard": {
+      "operations": 640,
+      "elapsed_seconds": 2.036,
+      "debit_ledger_entries": 320,
+      "operations_per_second": 314.36,
+      "http_latency_ms": {
+        "p50": 24.677,
+        "p95": 31.813,
+        "p99": 38.204
+      },
+      "wal_bytes": 3904272,
+      "wal_bytes_per_operation": 6100.43,
+      "routes": {
+        "spend_resource": {
+          "operations": 320,
+          "ledger_entries": 320,
+          "http_latency_ms": {
+            "p50": 22.804,
+            "p95": 31.156,
+            "p99": 38.275
+          }
+        },
+        "use_consumable": {
+          "operations": 320,
+          "item_debit_entries": 320,
+          "http_latency_ms": {
+            "p50": 25.859,
+            "p95": 32.086,
+            "p99": 37.793
+          }
+        }
+      }
+    }
+  },
+  "limitations": [
+    "One independent account per client, alternating gold spend and gold bag activation.",
+    "Fixture bootstrap and seeded config; one node, multi-server disabled.",
+    "Both cases use the ledger and public guards; only ledger_guard enables the PostgreSQL projection guard.",
+    "WAL LSN delta includes background work; each case starts after checkpoint.",
+    "Short synthetic workload; no daily production growth or game-mode estimate."
+  ]
+}

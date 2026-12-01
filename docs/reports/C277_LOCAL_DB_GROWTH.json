@@ -1,0 +1,60 @@
+{
+  "scope": "local dev PostgreSQL, database nakama; passive aggregate snapshots",
+  "observations": [
+    {
+      "collected_at": "2026-11-13T03:58:32.050945+00:00",
+      "postgres": "16.15 (Debian 16.15-1.pgdg12+2)",
+      "database_bytes": 35650583,
+      "user_tables": 107,
+      "user_table_bytes": 19783680,
+      "user_index_bytes": 2940928,
+      "wal": {
+        "bytes": 998834,
+        "records": 3295,
+        "stats_reset": "2026-11-13T03:20:41.076954+00:00"
+      }
+    },
+    {
+      "collected_at": "2026-11-20T02:14:04.290017+00:00",
+      "postgres": "16.15 (Debian 16.15-1.pgdg12+2)",
+      "database_bytes": 37526551,
+      "user_tables": 111,
+      "user_table_bytes": 20135936,
+      "user_index_bytes": 3055616,
+      "wal": {
+        "bytes": 3148229278,
+        "records": 10413901,
+        "stats_reset": "2026-11-17T01:14:49.421294+00:00"
+      }
+    }
+  ],
+  "elapsed_days": 6.927456,
+  "net_bytes_delta": {
+    "database_bytes": 1875968,
+    "user_table_bytes": 352256,
+    "user_index_bytes": 114688
+  },
+  "net_bytes_per_elapsed_day": {
+    "database_bytes": 270801.85,
+    "user_table_bytes": 50849.25,
+    "user_index_bytes": 16555.57
+  },
+  "wal_interval_bytes": null,
+  "wal_interval_unavailable": "pg_stat_wal stats_reset changed between snapshots",
+  "limitations": [
+    "Two point-in-time snapshots; net physical allocation includes schema changes, deletes and maintenance.",
+    "Dev snapshots contain no C277 ledger workload attribution.",
+    "Historical baseline has no cluster system identifier."
+  ],
+  "wal_since_latest_reset": {
+    "scope": "cluster-wide PostgreSQL counter on local dev",
+    "observed_at": "2026-11-20T02:15:08.423015+00:00",
+    "database_name": "nakama",
+    "cluster_system_identifier_sha256": "679c71f6443ea43f01e5a93d8276ee550a28aa87e11ddfc0919bd1e5f414f382",
+    "stats_reset": "2026-11-17T01:14:49.421294+00:00",
+    "elapsed_days": 3.041887,
+    "bytes": 3148245272,
+    "records": 10414066,
+    "mean_bytes_per_elapsed_day": 1034964708.49
+  }
+}

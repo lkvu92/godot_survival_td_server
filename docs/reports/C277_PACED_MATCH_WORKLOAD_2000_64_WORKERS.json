@@ -1,0 +1,84 @@
+{
+  "status": "PASS",
+  "clients": 2000,
+  "round_seconds": 10,
+  "client_workers": 64,
+  "offered_requests_per_second": 200.0,
+  "start": {
+    "operations": 2000,
+    "elapsed_seconds": 23.28,
+    "operations_per_second": 85.91,
+    "http_latency_ms": {
+      "p50": 706.653,
+      "p95": 1009.569,
+      "p99": 1202.619
+    },
+    "dispatch_delay_ms": {
+      "p50": 6598.862,
+      "p95": 12039.809,
+      "p99": 12458.162
+    },
+    "executor_wait_ms": {
+      "p50": 6597.303,
+      "p95": 12039.547,
+      "p99": 12451.897
+    }
+  },
+  "settle": {
+    "operations": 2000,
+    "elapsed_seconds": 10.033,
+    "operations_per_second": 199.34,
+    "http_latency_ms": {
+      "p50": 23.633,
+      "p95": 292.797,
+      "p99": 401.899
+    },
+    "dispatch_delay_ms": {
+      "p50": 10.044,
+      "p95": 138.767,
+      "p99": 268.024
+    },
+    "executor_wait_ms": {
+      "p50": 0.323,
+      "p95": 43.812,
+      "p99": 140.671
+    }
+  },
+  "settlement_replay": {
+    "operations": 2000,
+    "elapsed_seconds": 10.02,
+    "operations_per_second": 199.61,
+    "http_latency_ms": {
+      "p50": 8.912,
+      "p95": 18.228,
+      "p99": 25.032
+    },
+    "dispatch_delay_ms": {
+      "p50": 7.892,
+      "p95": 14.636,
+      "p99": 15.467
+    },
+    "executor_wait_ms": {
+      "p50": 0.298,
+      "p95": 0.687,
+      "p99": 1.181
+    }
+  },
+  "settled_sessions": 2000,
+  "reward_ledger": {
+    "gold": 20000,
+    "entries": 2000,
+    "sessions": 2000
+  },
+  "wal_bytes": 42035464,
+  "postgres_version": "16.14",
+  "nakama_image": "heroiclabs/nakama:3.24.2",
+  "scope": "Authenticated isolated HTTP fixture using durable match start and settlement transactions",
+  "limitations": [
+    "Fixed fixture reward and verdict; excludes full Campaign planner and export workers."
+  ],
+  "docker_capacity": {
+    "cpus": 16,
+    "memory_bytes": 16381198336
+  }
+}

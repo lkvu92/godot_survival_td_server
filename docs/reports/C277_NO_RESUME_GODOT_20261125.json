@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "scope": "no gameplay resume; client routes removed and stale overrides rejected",
+  "actual_godot_gui_acceptance": false,
+  "isolated_user_data": true,
+  "temporary_data_removed": true,
+  "gameplay_resume_enabled": false,
+  "checks": [
+    {
+      "scene": "TestC277RecoveryFlow",
+      "status": "PASS",
+      "exit_code": 0
+    }
+  ],
+  "fixture_applied": false
+}

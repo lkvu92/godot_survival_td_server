@@ -1,0 +1,231 @@
+{
+  "status": "PASS",
+  "clients": 500,
+  "round_seconds": 10,
+  "client_workers": 64,
+  "offered_requests_per_second": 50.0,
+  "start": {
+    "operations": 500,
+    "elapsed_seconds": 10.028,
+    "operations_per_second": 49.86,
+    "http_latency_ms": {
+      "p50": 42.084,
+      "p95": 64.008,
+      "p99": 85.171
+    },
+    "dispatch_delay_ms": {
+      "p50": 8.435,
+      "p95": 15.233,
+      "p99": 17.119
+    },
+    "executor_wait_ms": {
+      "p50": 0.128,
+      "p95": 0.678,
+      "p99": 1.216
+    },
+    "scheduled_completion_ms": {
+      "p50": 51.76,
+      "p95": 73.277,
+      "p99": 92.875
+    },
+    "nakama_fixture_ms": {
+      "begin": {
+        "p50": 1,
+        "p95": 1,
+        "p99": 2
+      },
+      "storage_read": {
+        "p50": 1,
+        "p95": 1,
+        "p99": 2
+      },
+      "loadout_sql": {
+        "p50": 10,
+        "p95": 14,
+        "p99": 20
+      },
+      "loadout_after_sql": {
+        "p50": 11,
+        "p95": 17,
+        "p99": 20
+      },
+      "loadout": {
+        "p50": 21,
+        "p95": 30,
+        "p99": 36
+      },
+      "commit": {
+        "p50": 16,
+        "p95": 23,
+        "p99": 49
+      },
+      "handler_total": {
+        "p50": 38,
+        "p95": 53,
+        "p99": 82
+      }
+    }
+  },
+  "settle": {
+    "operations": 500,
+    "elapsed_seconds": 10.009,
+    "operations_per_second": 49.95,
+    "http_latency_ms": {
+      "p50": 16.682,
+      "p95": 24.706,
+      "p99": 32.935
+    },
+    "dispatch_delay_ms": {
+      "p50": 8.443,
+      "p95": 15.402,
+      "p99": 16.265
+    },
+    "executor_wait_ms": {
+      "p50": 0.123,
+      "p95": 0.638,
+      "p99": 1.799
+    },
+    "scheduled_completion_ms": {
+      "p50": 25.801,
+      "p95": 36.133,
+      "p99": 46.261
+    }
+  },
+  "settlement_replay": {
+    "operations": 500,
+    "elapsed_seconds": 10.001,
+    "operations_per_second": 49.99,
+    "http_latency_ms": {
+      "p50": 7.75,
+      "p95": 22.006,
+      "p99": 23.488
+    },
+    "dispatch_delay_ms": {
+      "p50": 8.347,
+      "p95": 15.359,
+      "p99": 16.006
+    },
+    "executor_wait_ms": {
+      "p50": 0.106,
+      "p95": 0.302,
+      "p99": 0.427
+    },
+    "scheduled_completion_ms": {
+      "p50": 16.738,
+      "p95": 30.259,
+      "p99": 37.893
+    }
+  },
+  "settled_sessions": 500,
+  "reward_ledger": {
+    "gold": 5000,
+    "entries": 500,
+    "sessions": 500
+  },
+  "wal_bytes": 46143576,
+  "postgres_version": "16.14",
+  "nakama_image": "heroiclabs/nakama:3.24.2",
+  "scope": "Authenticated isolated HTTP fixture using durable match start and settlement transactions",
+  "limitations": [
+    "Fixed fixture reward and verdict; excludes the full Campaign planner."
+  ],
+  "wal_bytes_during_drain": 3936,
+  "wal_bytes_through_drain": 46147512,
+  "worker_layout": "parallel_ledger_publish_archive",
+  "worker_step_ms": {
+    "ledger_export": {
+      "calls": 224,
+      "total": 20438.409,
+      "max": 235.267
+    },
+    "stream_publish": {
+      "calls": 406,
+      "total": 11869.744,
+      "max": 81.672
+    },
+    "stream_archive": {
+      "calls": 239,
+      "total": 11175.054,
+      "max": 262.347
+    },
+    "publish_fetch": {
+      "calls": 406,
+      "total": 9330.452,
+      "max": 67.427
+    },
+    "publish_redis": {
+      "calls": 500,
+      "total": 788.681,
+      "max": 12.519
+    },
+    "publish_receipt": {
+      "calls": 233,
+      "total": 1741.096,
+      "max": 17.907
+    }
+  },
+  "concurrent_ledger_export": {
+    "batches_marked": 130,
+    "batches_marked_before_workload_finished": 130,
+    "rows_marked": 10000,
+    "rows_marked_after_workload": 0,
+    "parquet_bytes": 2212195,
+    "drain_seconds": 0.172,
+    "remaining_unexported_rows": 0,
+    "store": "isolated HTTP S3 emulator",
+    "match_rows": {
+      "match_start": {
+        "total": 500,
+        "marked": 500,
+        "distinct_settled_matches": 500
+      },
+      "match_settle": {
+        "total": 500,
+        "marked": 500,
+        "distinct_settled_matches": 500
+      }
+    },
+    "peak_match_rows_in_one_second": {
+      "match_start": 54,
+      "match_settle": 53
+    }
+  },
+  "concurrent_stream_export": {
+    "archived_rows": 500,
+    "batches": 56,
+    "rows_archived_during_workload": 500,
+    "verified_match_stream_id_pairs": 500,
+    "parquet_bytes": 434752,
+    "parquet_bytes_per_event": 869.504,
+    "observation_to_publish_receipt_ms": {
+      "max": 157.342,
+      "min": 17.878,
+      "p50": 62.462,
+      "p95": 125.777,
+      "p99": 142.945,
+      "samples": 500
+    },
+    "redis_enqueue_to_ack_ms": {
+      "p50": 250,
+      "p95": 357,
+      "p99": 405,
+      "samples": 500,
+      "max": 415
+    },
+    "peak_events_in_one_second": {
+      "enqueue": 56,
+      "ack": 62
+    },
+    "redis_memory_after_drain": {
+      "stream_entries": 500,
+      "stream_bytes": 340214,
+      "pending_entries": 0,
+      "dedup_keys": 500,
+      "dedup_bytes": 100000
+    }
+  },
+  "docker_capacity": {
+    "cpus": 16,
+    "memory_bytes": 16381198336
+  }
+}

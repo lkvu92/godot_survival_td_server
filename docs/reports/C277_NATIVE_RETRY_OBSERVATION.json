@@ -1,0 +1,23 @@
+{
+  "status": "ADDRESSED_REPRODUCIBLE_RACE",
+  "recorded_at": "2026-11-16T10:34:17.796445+00:00",
+  "initial_run": {
+    "exit_code": 1,
+    "stage": "existing weekly/mail cross-endpoint contention before loadout test",
+    "result": "one mail request ECONOMY_UNAVAILABLE",
+    "root_cause": "not established"
+  },
+  "isolated_rerun": {
+    "exit_code": 0,
+    "checks": 58,
+    "assertions_changed": false
+  },
+  "limitation": "The old generic error did not preserve the internal exception. Controlled reproduction repairs a matching race; exact historical attribution and broad acceptance remain unproven.",
+  "artifact_sha256": {
+    "tests/test_logging_nakama_bridge.py": "8322f8166b00390c00749c22455c48cf1c2025df8251ee9531a119dffbf65897",
+    "tmp/C277_v149_native.log": "163382e260ec7813b2ea0e64fb84ff2bb965fa66095e0a6ad7c4ba258160e671",
+    "tmp/C277_v149_native_retry.log": "2710cd4bc42bfdadf51e6252618cf5bfdda7681eec6f312646b5965f6b96e0ee"
+  },
+  "resolution_evidence": "C277_PLANNER_REPLAY_TESTS.json",
+  "resolution": "Same-operation receipt replay after FEATURE_PROFILE_CONFLICT; controlled native legacy/character interleavings pass without a second commit."
+}

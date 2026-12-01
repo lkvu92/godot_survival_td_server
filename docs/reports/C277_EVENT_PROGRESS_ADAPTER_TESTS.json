@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "scope": "actual trusted event progress planner and profile dispatcher; config/VIP/SQL are fixtures",
+  "checks": [
+    "trusted_trigger_merge_filters_active_eligible_campaigns_with_add_max_caps_literal_keys_and_stable_order",
+    "talisman_filter_prevents_unrelated_source_progress",
+    "zero_outcome_keeps_matching_event_admission_without_positive_progress",
+    "empty_outcome_plan_has_no_catalog_vip_or_storage_dependency",
+    "invalid_catalog_trigger_and_unsafe_accumulation_block_source_planning",
+    "actual_profile_dispatcher_sends_source_assets_and_progress_plans_to_one_sql_call_without_reading_marker",
+    "progress_command_cannot_silently_fall_back_when_progress_flag_disabled"
+  ],
+  "artifact_sha256": {
+    "nakama/data/modules/build/resource_rpc.js": "32fe056eec289a7c6b16ee70f2b56e5db6af5d703424bfec60c0442601f979d8",
+    "nakama/data/modules/build/event_service_rpc.js": "f5fd25a02423862b54a128e2ae973f4b96ad1a5e6476088fe4f620ff97dea0e3",
+    "tests/test_logging_event_progress.cjs": "340f5a240712258c160158d318a655544f28307112ae37556a0981cf912bf748"
+  }
+}

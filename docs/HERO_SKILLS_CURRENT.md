@@ -1,3 +1,4 @@
+<!-- 2026-11-24: current source card gates are Lv1; persistent hero gates stay 1/10/20/30. Historical combat-level tables below are superseded. -->
 # Skill hero — thông số source hiện tại
 
 Version: 1.1.0

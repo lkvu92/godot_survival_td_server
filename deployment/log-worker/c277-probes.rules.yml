@@ -1,0 +1,46 @@
+groups:
+  - name: c277-probes
+    rules:
+      - record: ttl_c277_postgres_cluster_wal_bytes_per_second
+        expr: |
+          ((ttl_c277_postgres_cluster_wal_bytes - ttl_c277_postgres_cluster_wal_bytes offset 10m) >= 0)
+          / ((ttl_c277_postgres_observed_timestamp_seconds - ttl_c277_postgres_observed_timestamp_seconds offset 10m) > 0)
+          and (ttl_c277_postgres_cluster_wal_stats_reset_epoch > 0)
+          and (ttl_c277_postgres_cluster_wal_stats_reset_epoch == ttl_c277_postgres_cluster_wal_stats_reset_epoch offset 10m)
+          and (ttl_c277_postgres_probe_available == 1)
+          and (ttl_c277_postgres_probe_available offset 10m == 1)
+          and (time() - ttl_c277_postgres_observed_timestamp_seconds <= 900)
+          and (time() - 600 - ttl_c277_postgres_observed_timestamp_seconds offset 10m <= 900)
+      - alert: TtlC277ProbeAttention
+        expr: label_replace({__name__=~"ttl_c277_.+_probe_attention"} == 1, "probe", "$1", "__name__", "ttl_c277_(.+)_probe_attention")
+        for: 2m
+        annotations:
+          summary: C277 probe {{ $labels.probe }} reports attention
+      - alert: TtlC277RedisCounterIntegrity
+        expr: |
+          (
+            label_replace(ttl_c277_redis_producer_counter_ttl_seconds == -1, "reason", "missing_expiry", "__name__", ".+")
+            or label_replace(ttl_c277_redis_producer_counter_gap != 0, "reason", "inconsistent_counts", "__name__", ".+")
+          )
+          and ignoring(reason) (ttl_c277_redis_probe_available == 1)
+          and ignoring(reason) (time() - ttl_c277_redis_observed_timestamp_seconds <= 900)
+        for: 2m
+        annotations:
+          summary: C277 Redis producer counter {{ $labels.reason }}
+      - alert: TtlC277ProbeUnavailable
+        expr: label_replace({__name__=~"ttl_c277_.+_probe_available"} == 0, "probe", "$1", "__name__", "ttl_c277_(.+)_probe_available")
+        for: 2m
+        annotations:
+          summary: C277 probe {{ $labels.probe }} could not observe its source
+      - alert: TtlC277WalArchiveFailurePending
+        expr: |
+          (ttl_c277_postgres_cluster_wal_archive_failure_pending == 1)
+          and (ttl_c277_postgres_probe_available == 1)
+          and (time() - ttl_c277_postgres_observed_timestamp_seconds <= 900)
+        for: 2m
+        annotations:
+          summary: C277 PostgreSQL has a WAL archive failure with no later successful archive
+      - alert: TtlC277ProbeStale
+        expr: time() - label_replace({__name__=~"ttl_c277_.+_observed_timestamp_seconds"}, "probe", "$1", "__name__", "ttl_c277_(.+)_observed_timestamp_seconds") > 900
+        annotations:
+          summary: C277 probe {{ $labels.probe }} has not published for 15 minutes

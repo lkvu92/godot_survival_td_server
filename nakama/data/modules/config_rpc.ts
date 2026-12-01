@@ -19,10 +19,15 @@ const getGameConfig: nkruntime.RpcFunction = (ctx,logger,nk,payload) => {
 // Client gọi RPC này để lấy game config — tương đương DataRegistry._load_json()
 function decodeUtf8Bytes(val: number[]): string {
     let str = "";
+    let ascii = true;
+    for (let i = 0; i < val.length; i++) {
+        if (val[i] >= 128) { ascii = false; break; }
+    }
     const batchSize = 1000;
     for (let i = 0; i < val.length; i += batchSize) {
         str += String.fromCharCode.apply(null, val.slice(i, i + batchSize));
     }
+    if (ascii) return str;
     try {
         return decodeURIComponent(escape(str));
     } catch (e) {
@@ -291,12 +296,12 @@ const getGameConfigTables: nkruntime.RpcFunction = (
             return JSON.stringify(stageLevelsWithCompletionLoot(nk));
         case "progression": {
             const rows = nk.sqlQuery("SELECT value FROM game_config WHERE key = 'progression'", []);
-            return rows.length > 0 ? JSON.stringify(srOverlayProgression(nk, parseJsonb(rows[0].value))) : "{}";
+            return rows.length > 0 ? JSON.stringify(tlOverlayProgression(nk, srOverlayProgression(nk, parseJsonb(rows[0].value)))) : "{}";
         }
         case "packs": return JSON.stringify(buildStoreConfigs(nk).packs);
         case "first_topup": return JSON.stringify(buildStoreConfigs(nk).first_topup);
         case "daily_checkin": return JSON.stringify(readContentConfig(nk, "daily_checkin"));
-        case "events": return JSON.stringify(readContentConfig(nk, "events"));
+        case "events": return JSON.stringify(typeof eventConfig === "function" ? eventConfig(nk) : readContentConfig(nk, "events"));
         case "tribulation": return JSON.stringify(readContentConfig(nk, "tribulation"));
         case "all": {
             const result: any = {schema_version: 2};
@@ -312,13 +317,13 @@ const getGameConfigTables: nkruntime.RpcFunction = (
             result.stage_levels = stageLevelsWithCompletionLoot(nk);
 
             const progRows = nk.sqlQuery("SELECT value FROM game_config WHERE key = 'progression'", []);
-            result.progression = srOverlayProgression(nk, progRows.length > 0 ? parseJsonb(progRows[0].value) : {});
+            result.progression = tlOverlayProgression(nk, srOverlayProgression(nk, progRows.length > 0 ? parseJsonb(progRows[0].value) : {}));
 
             const store = buildStoreConfigs(nk);
             result.packs = store.packs;
             result.first_topup = store.first_topup;
             result.daily_checkin = readContentConfig(nk, "daily_checkin");
-            result.events = readContentConfig(nk, "events");
+            result.events = typeof eventConfig === "function" ? eventConfig(nk) : readContentConfig(nk, "events");
             result.stamina = readContentConfig(nk, "stamina");
             result.tribulation = readContentConfig(nk, "tribulation");
             result.enemy_skills = readContentConfig(nk, "enemy_skills");
@@ -344,6 +349,47 @@ function compareVersions(left: string, right: string): number {
     return 0;
 }
 
+// Shared by bootstrap, legacy gameplay handlers and individually gated RPCs.
+function releaseStoreUrl(config: any, platform: string, fallback: string): string {
+    const urls = config && config.system && config.system.store_urls;
+    if (urls && typeof urls[platform] === "string") return urls[platform];
+    return platform === "android" ? fallback : "";
+}
+
+function requireCurrentAppVersion(nk: nkruntime.Nakama, payload: string): string | null {
+    let request: any;
+    try { request = JSON.parse(payload || "{}"); } catch (_e) { return JSON.stringify({success:false,status:"error",code:400,message:"Invalid JSON"}); }
+    if (!request || typeof request !== "object" || Array.isArray(request))
+        return JSON.stringify({success:false,status:"error",code:400,message:"Invalid request"});
+    const active = getActiveRemoteConfig(nk);
+    const system = active.config && active.config.system;
+    if (!active.version || !system || !/^\d+\.\d+\.\d+$/.test(String(system.min_app_version)) || !/^\d+\.\d+\.\d+$/.test(String(system.latest_app_version)))
+        return JSON.stringify({success:false,status:"error",code:503,reason:"CONFIG_UNAVAILABLE",message:"No valid published app-version policy"});
+    const appVersion = typeof request.app_version === "string" && /^\d+\.\d+\.\d+$/.test(request.app_version) ? request.app_version : "0.0.0";
+    if (compareVersions(appVersion, system.min_app_version) >= 0) return null;
+    const platform = String(request.platform || "").toLowerCase();
+    let url = releaseStoreUrl(active.config, platform, "");
+    if (!url && platform === "android" && !(system.store_urls && typeof system.store_urls.android === "string")) {
+        const rows = nk.sqlQuery("SELECT store_url FROM remote_config_releases WHERE config_version=$1", [active.version]);
+        url = rows.length ? String(rows[0].store_url || "") : "";
+    }
+    return JSON.stringify({success:false,status:"force_update",error:"force_update",code:426,
+        config_version:active.version,min_app_version:system.min_app_version,
+        latest_app_version:system.latest_app_version,store_url:url});
+}
+
+function isAppVersionExemptRpc(id: string): boolean {
+    // Account recovery, admin operations and trusted provider callbacks remain available.
+    return id.indexOf("admin_") === 0 || id.indexOf("mail_admin_") === 0 || [
+        "get_config_bootstrap", "publish_config_release", "seed_game_data", "gift_code_admin", "sync_all_leaderboards",
+        "session_status", "health_heartbeat", "list_servers", "list_my_characters", "enter_server", "create_character",
+        "account_identity_status", "account_password_status", "setup_account_password", "google_link_status",
+        "prepare_google_link", "confirm_google_link", "compliance_access", "save_compliance_profile",
+        "get_compliance_profile", "account_history", "request_account_deletion", "cancel_account_deletion",
+        "resolve_purchase_order", "admob_ssv_confirm", "google_play_rtdn_confirm"
+    ].indexOf(id) >= 0;
+}
+
 // Nakama RPC transports version metadata in JSON rather than custom HTTP
 // headers. The response has the same semantics as GET /config/bootstrap.
 const getConfigBootstrap: nkruntime.RpcFunction = (
@@ -362,11 +408,13 @@ const getConfigBootstrap: nkruntime.RpcFunction = (
     if (release.length === 0) return JSON.stringify({ status: "error", code: 503, message: "No config release" });
     const row = release[0];
     const snapshot=parseJsonb(row.snapshot)||{};
-    const urls=snapshot.system && snapshot.system.store_urls;
-    row.store_url=urls && typeof urls[platform]==="string" ? urls[platform] : platform==="android" ? row.store_url : "";
-    const appVersion = String(request.app_version || "0.0.0");
+    if (snapshot.system && typeof snapshot.system === "object") {
+        delete snapshot.system.leaderboard_rewards;
+    }
+    row.store_url=releaseStoreUrl(snapshot, platform, String(row.store_url || ""));
+    const appVersion = typeof request.app_version === "string" && /^\d+\.\d+\.\d+$/.test(request.app_version) ? request.app_version : "0.0.0";
     if (compareVersions(appVersion, String(row.min_app_version)) < 0) {
-        return JSON.stringify({ status: "force_update", config_version: Number(row.config_version),
+        return JSON.stringify({ success: false, error: "force_update", code: 426, status: "force_update", config_version: Number(row.config_version),
             min_app_version: row.min_app_version, latest_app_version: row.latest_app_version, store_url: row.store_url,
             server_time: Number(row.server_time) });
     }
@@ -374,11 +422,13 @@ const getConfigBootstrap: nkruntime.RpcFunction = (
         status: compareVersions(appVersion, String(row.latest_app_version)) < 0 ? "soft_update" : "ok",
         config_version: Number(row.config_version), min_app_version: row.min_app_version,
         latest_app_version: row.latest_app_version, store_url: row.store_url,
-        config: parseJsonb(row.snapshot), server_time: Number(row.server_time)
+        config: snapshot, server_time: Number(row.server_time)
     });
 };
 
 function getActiveRemoteConfig(nk: nkruntime.Nakama): any {
+    const cat = (nk as any).__c277Catalog;
+    if (cat && cat.release) return { version: cat.release.config_version, config: cat.release.snapshot };
     const rows = nk.sqlQuery("SELECT config_version, snapshot FROM remote_config_releases ORDER BY config_version DESC LIMIT 1", []);
     if (rows.length === 0) return { version: 0, config: {} };
     return { version: Number(rows[0].config_version || 0), config: parseJsonb(rows[0].snapshot) || {} };
@@ -407,14 +457,8 @@ function invokeWithVersionGate(ctx: nkruntime.Context, logger: nkruntime.Logger,
             return JSON.stringify({ status: "error", code: 400, message: "Invalid JSON" });
         }
         const active = getActiveRemoteConfig(nk);
-        const minVersion = String(getRemoteConfigValue(nk, "system", "min_app_version"));
-        const appVersion = String(request.app_version || "0.0.0");
-        if (compareVersions(appVersion, minVersion) < 0) {
-            return JSON.stringify({ status: "force_update", error: "force_update", code: 426,
-                config_version: active.version, min_app_version: minVersion,
-                latest_app_version: getRemoteConfigValue(nk, "system", "latest_app_version"),
-                store_url: "" });
-        }
+        const versionRejected = requireCurrentAppVersion(nk, payload);
+        if (versionRejected) return versionRejected;
         if (typeof startStage==='function' && handler===startStage && typeof enemyCatalogVersion==='function'
             && enemyCatalogVersion(nk)!=='0' && Number(request.config_version)!==active.version) {
             return JSON.stringify({success:false,code:409,reason:'CONFIG_UPDATED',config_version:active.version,
@@ -463,9 +507,10 @@ const gatedUseConsumable: nkruntime.RpcFunction = (ctx, logger, nk, payload) => 
 const gatedSpendResource: nkruntime.RpcFunction = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, spendResource);
 const gatedPurchaseStamina: nkruntime.RpcFunction = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, purchaseStamina);
 const gatedPurchaseHero: nkruntime.RpcFunction = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, purchaseHero);
-const gatedStartStage: nkruntime.RpcFunction = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, startStage);
+const gatedStartStage: nkruntime.RpcFunction = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, campaignStartRoute);
+const gatedResumeMatchSession: nkruntime.RpcFunction = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, resumeMatchSession);
 const gatedUpgradeElement: nkruntime.RpcFunction = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, upgradeElement);
-const gatedAwardStageProgression: nkruntime.RpcFunction = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, awardStageProgression);
+const gatedAwardStageProgression: nkruntime.RpcFunction = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, campaignSettlementRoute);
 const gatedTribulationAction: nkruntime.RpcFunction = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, tribulationAction);
 const gatedGetMonetizationStatus: nkruntime.RpcFunction = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, getMonetizationStatus);
 const gatedGetDailyPackStatus: nkruntime.RpcFunction = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, getDailyPackStatus);
@@ -515,7 +560,10 @@ function publishValidatedConfig(publisher:string, nk:nkruntime.Nakama, payload:s
     const rows = nk.sqlQuery("SELECT module, key, value_type, value FROM remote_config_settings WHERE is_active = TRUE ORDER BY module, key", []);
     const snapshot: any = { system: {}, game_play: {} };
     try {
-        rows.forEach((row: any) => { snapshot[String(row.module)][String(row.key)] = parseRemoteSetting(String(row.value_type), String(row.value)); });
+        rows.forEach((row: any) => {
+            if (String(row.module) === "system" && String(row.key) === "leaderboard_rewards") return;
+            snapshot[String(row.module)][String(row.key)] = parseRemoteSetting(String(row.value_type), String(row.value));
+        });
     } catch (e) { return JSON.stringify({ status: "error", code: 422, message: String(e) }); }
     if(typeof enemyCatalogVersion==='function'){
         const catalogVersion=enemyCatalogVersion(nk);
@@ -591,8 +639,6 @@ function validateReleaseSnapshot(nk:nkruntime.Nakama,snapshot:any):string|null {
         || !Number.isSafeInteger(staminaPurchaseAmount) || staminaPurchaseAmount < 1
         || !Array.isArray(staminaPrices) || staminaPrices.length < 1 || staminaPrices.some((price:any) => !Number.isSafeInteger(price) || price < 1))
         return JSON.stringify({status:'error',code:422,message:'Invalid stamina economy settings'});
-    if (snapshot.system.leaderboard_rewards !== undefined && (!validWeeklyLeaderboardConfig(snapshot.system.leaderboard_rewards)
-        || !weeklyConfigItemsExist(nk,snapshot.system.leaderboard_rewards))) return JSON.stringify({status:"error",code:422,message:"Invalid system.leaderboard_rewards or unknown reward items"});
     const latestVersion = String(snapshot.system.latest_app_version || "");
     const gameplayVip = snapshot.system.gameplay_vip;
     if (gameplayVip !== undefined && (!gameplayVip || Array.isArray(gameplayVip)

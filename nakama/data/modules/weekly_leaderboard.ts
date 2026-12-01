@@ -1,30 +1,41 @@
 // C135: weekly reward standings are independent of mutable lifetime boards.
-const WEEKLY_BOARDS = ["cultivation_realm", "campaign_stage", "combat_power"];
+const WEEKLY_BOARDS = typeof LBR_BOARD_IDS !== "undefined"
+    ? LBR_BOARD_IDS
+    : ["cultivation_realm", "campaign_stage", "combat_power", "best_wave", "most_kills", "total_wins"];
 
 function validWeeklyLeaderboardConfig(cfg: any): boolean {
-    if (!cfg || cfg.schema_version !== 1 || typeof cfg.enabled !== "boolean"
+    if (!cfg || (cfg.schema_version !== 1 && cfg.schema_version !== 2) || typeof cfg.enabled !== "boolean"
         || !Number.isSafeInteger(cfg.claim_days) || cfg.claim_days < 1 || cfg.claim_days > 90
-        || !cfg.boards || typeof cfg.boards !== "object" || Array.isArray(cfg.boards)
-        || Object.keys(cfg.boards).some(id => WEEKLY_BOARDS.indexOf(id) < 0)) return false;
-    for (const id of WEEKLY_BOARDS) {
+        || !cfg.boards || typeof cfg.boards !== "object" || Array.isArray(cfg.boards)) return false;
+    const boardKeys = Object.keys(cfg.boards);
+    if (!boardKeys.length || boardKeys.some((id) => WEEKLY_BOARDS.indexOf(id) < 0)) return false;
+    for (const id of boardKeys) {
         const board = cfg.boards[id];
-        if (!board || typeof board.enabled !== "boolean" || !Array.isArray(board.tiers) || board.tiers.length !== 13) return false;
-        let next = 1;
-        for (let i = 0; i < board.tiers.length; i++) {
-            const tier = board.tiers[i], end = i < 10 ? i + 1 : [50, 200, 500][i - 10];
-            if (!tier || tier.from !== next || tier.to !== end || !Array.isArray(tier.rewards)
-                || !tier.rewards.length || tier.rewards.length > 8) return false;
-            next = end + 1;
-            for (const reward of tier.rewards) {
-                if (!reward || !Number.isSafeInteger(reward.amount) || reward.amount <= 0 || reward.amount > 10000000) return false;
-                if (reward.type === "resource") {
-                    if (["gold", "gems"].indexOf(reward.id) < 0) return false;
-                } else if (reward.type === "item") {
-                    if (typeof reward.id !== "string" || !/^[a-z0-9_]{1,100}$/.test(reward.id) || reward.amount > 1000) return false;
-                } else if (reward.type === "random_item") {
-                    if (!Array.isArray(reward.pool) || !reward.pool.length || reward.pool.length > 128 || reward.amount > 1000
-                        || reward.pool.some((item: any) => typeof item !== "string" || !/^[a-z0-9_]{1,100}$/.test(item))) return false;
-                } else return false;
+        if (!board || typeof board.enabled !== "boolean") return false;
+        if (board.claim_days !== undefined && (!Number.isSafeInteger(board.claim_days) || board.claim_days < 1 || board.claim_days > 90)) return false;
+        if (typeof lbrNormalizeAndValidateTiers === "function") {
+            const checked = lbrNormalizeAndValidateTiers(board.tiers);
+            if (!checked.tiers) return false;
+        } else {
+            if (!Array.isArray(board.tiers) || !board.tiers.length || board.tiers.length > 50) return false;
+            const sorted = board.tiers.slice().sort((a: any, b: any) => (Number(a.from) - Number(b.from)) || (Number(a.to) - Number(b.to)));
+            for (let i = 0; i < sorted.length; i++) {
+                const tier = sorted[i];
+                if (!tier || !Number.isSafeInteger(tier.from) || !Number.isSafeInteger(tier.to)
+                    || tier.from < 1 || tier.to < tier.from || tier.to > 100000
+                    || (i > 0 && tier.from <= sorted[i - 1].to)
+                    || !Array.isArray(tier.rewards) || !tier.rewards.length || tier.rewards.length > 12) return false;
+                for (const reward of tier.rewards) {
+                    if (!reward || !Number.isSafeInteger(reward.amount) || reward.amount <= 0 || reward.amount > 10000000) return false;
+                    if (reward.type === "resource") {
+                        if (["gold", "gems"].indexOf(reward.id) < 0) return false;
+                    } else if (reward.type === "item") {
+                        if (typeof reward.id !== "string" || !/^[a-z0-9_]{1,100}$/.test(reward.id) || reward.amount > 1000) return false;
+                    } else if (reward.type === "random_item") {
+                        if (!Array.isArray(reward.pool) || !reward.pool.length || reward.pool.length > 128 || reward.amount > 1000
+                            || reward.pool.some((item: any) => typeof item !== "string" || !/^[a-z0-9_]{1,100}$/.test(item))) return false;
+                    } else return false;
+                }
             }
         }
     }
@@ -33,9 +44,13 @@ function validWeeklyLeaderboardConfig(cfg: any): boolean {
 
 function weeklyConfigItemsExist(nk: nkruntime.Nakama, config: any): boolean {
     const ids: string[] = [];
-    for (const id of WEEKLY_BOARDS) for (const tier of config.boards[id].tiers) for (const reward of tier.rewards) {
-        for (const item of reward.type === "item" ? [reward.id] : reward.type === "random_item" ? reward.pool : []) {
-            if (ids.indexOf(item) < 0) ids.push(item);
+    for (const id of Object.keys(config && config.boards ? config.boards : {})) {
+        const board = config.boards[id];
+        if (!board || !Array.isArray(board.tiers)) continue;
+        for (const tier of board.tiers) for (const reward of tier.rewards) {
+            for (const item of reward.type === "item" ? [reward.id] : reward.type === "random_item" ? reward.pool : []) {
+                if (ids.indexOf(item) < 0) ids.push(item);
+            }
         }
     }
     if (!ids.length) return true;
@@ -76,16 +91,16 @@ BEGIN
                 jsonb_build_object('type','item','id',(reward->'pool')->>(get_byte(decode(md5(p.period_id::TEXT||ranked.board_id||ranked.user_id::TEXT||ordinality::TEXT),'hex'),0) % jsonb_array_length(reward->'pool')),
                     'amount',reward->'amount') ELSE reward END ORDER BY ordinality)
              FROM jsonb_array_elements(tier->'rewards') WITH ORDINALITY r(reward,ordinality)),
-            p.closes_at + make_interval(days => (p.config->>'claim_days')::INT)
+            p.closes_at + make_interval(days => COALESCE((p.config->'boards'->ranked.board_id->>'claim_days')::INT, (p.config->>'claim_days')::INT, 30))
         FROM (
             SELECT s.*, ROW_NUMBER() OVER(PARTITION BY board_id ORDER BY score DESC,achieved_at,user_id) AS position
             FROM weekly_leaderboard_scores s JOIN users u ON u.id=s.user_id
             WHERE s.period_id=p.period_id AND COALESCE(u.disable_time,to_timestamp(0))<=to_timestamp(0)
                 AND NOT EXISTS(SELECT 1 FROM account_link_state a WHERE a.user_id=s.user_id AND a.status IN('archived','deleting'))
         ) ranked
-        CROSS JOIN LATERAL jsonb_array_elements(p.config->'boards'->ranked.board_id->'tiers') tier
+        CROSS JOIN LATERAL jsonb_array_elements(COALESCE(p.config->'boards'->ranked.board_id->'tiers', '[]'::JSONB)) tier
         WHERE ranked.position BETWEEN (tier->>'from')::INT AND (tier->>'to')::INT
-            AND (p.config->'boards'->ranked.board_id->>'enabled')::BOOL
+            AND COALESCE((p.config->'boards'->ranked.board_id->>'enabled')::BOOL, FALSE)
         ON CONFLICT DO NOTHING;
         UPDATE weekly_leaderboard_periods SET status='finalized',finalized_at=ts WHERE period_id=p.period_id;
     END LOOP;
@@ -121,14 +136,23 @@ BEGIN
 END $weekly$;`, []);
 }
 
-function weeklyPublishedConfig(nk: nkruntime.Nakama): any {
+function weeklyPublishedConfig(nk: nkruntime.Nakama, serverId?: string): any {
+    if (typeof resolveLeaderboardRewardsConfig === "function") {
+        return resolveLeaderboardRewardsConfig(nk, serverId);
+    }
     const release = getActiveRemoteConfig(nk);
     const cfg = release.config && release.config.system && release.config.system.leaderboard_rewards;
     return { config: validWeeklyLeaderboardConfig(cfg) ? cfg : null, version: release.version };
 }
 
 function recordWeeklyLeaderboardScores(nk: nkruntime.Nakama, userId: string, name: string, scores: any): void {
-    for (const board of WEEKLY_BOARDS) if (!Number.isSafeInteger(scores[board]) || scores[board] < 0) throw new Error("Invalid weekly score");
+    const keys = scores && typeof scores === "object" && !Array.isArray(scores) ? Object.keys(scores) : [];
+    if (!keys.length) throw new Error("Invalid weekly score");
+    for (const board of keys) {
+        if (WEEKLY_BOARDS.indexOf(board) < 0 || !Number.isSafeInteger(scores[board]) || scores[board] < 0) {
+            throw new Error("Invalid weekly score");
+        }
+    }
     if((nk as any).__characterContext){recordServerWeekly(nk,(nk as any).__characterContext,userId,name,scores);return;}
     const settings = weeklyPublishedConfig(nk);
     nk.sqlQuery("SELECT weekly_leaderboard_record($1::UUID,$2::JSONB,$3,$4::JSONB,$5::BIGINT) AS period_id",
@@ -169,18 +193,18 @@ const readWeeklyLeaderboardRewards: nkruntime.RpcFunction = (ctx, _logger, nk, p
     }
     return JSON.stringify({success:true,server_time_ms:Number(tick.server_time_ms),enabled:!!(boardConfig && boardConfig.enabled),
         period:period ? {period_id:period.period_id,starts_at_ms:Number(period.starts_at_ms),closes_at_ms:Number(period.closes_at_ms),config_version:period.config_version} : null,
-        claim_days:period ? period.config.claim_days : null,tiers:boardConfig ? boardConfig.tiers : [],records:ranks.filter((r:any)=>Number(r.rank)<=50),my_record:ranks.find((r:any)=>r.user_id===ctx.userId)||null,awards});
+        claim_days:period ? (boardConfig && boardConfig.claim_days ? Number(boardConfig.claim_days) : period.config.claim_days) : null,tiers:boardConfig ? boardConfig.tiers : [],records:ranks.filter((r:any)=>Number(r.rank)<=50),my_record:ranks.find((r:any)=>r.user_id===ctx.userId)||null,awards});
 };
 
 const getWeeklyLeaderboardRewards: nkruntime.RpcFunction = (ctx, logger, nk, payload) => {
     try { return (nk as any).__characterContext ? readServerWeekly(ctx,logger,nk,payload) : readWeeklyLeaderboardRewards(ctx,logger,nk,payload); }
     catch (error) {
-        if (logger && logger.error) logger.error("Weekly standings unavailable: " + String(error));
         return JSON.stringify({success:false,code:503,message:"Chưa tải được thưởng tuần. Vui lòng thử lại."});
     }
 };
 
 const claimWeeklyLeaderboardRewardInternal: nkruntime.RpcFunction = (ctx, _logger, nk, payload) => {
+    if(ctx.env&&ctx.env.LOG_ECONOMY_ENABLED==='true')return economyClaimWeeklyMail(ctx,nk,payload);
     const fail = (code:number,message:string)=>JSON.stringify({success:false,code,message});
     if (!ctx.userId) return fail(401,"Authentication required");
     let req:any;
@@ -220,10 +244,62 @@ const claimWeeklyLeaderboardRewardInternal: nkruntime.RpcFunction = (ctx, _logge
     return JSON.stringify({success:true,already_claimed:false,rewards:awards[0].rewards,profile,inventory:inventory.items});
 };
 
+// Both weekly entry points and mailbox claims share one operation identity.
+function economyClaimWeeklyMail(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:string):string {
+    if(!ctx.userId)return JSON.stringify({success:false,code:401,message:'Authentication required'});
+    let req:any;
+    try{req=JSON.parse(payload||'{}');}catch(_){return JSON.stringify({success:false,code:400,message:'Invalid JSON'});}
+    if(!req||typeof req!=='object')return JSON.stringify({success:false,code:400,message:'Invalid weekly reward'});
+    const board=String(req.board_id||''),rawPeriod=String(req.period_id||'');
+    if(WEEKLY_BOARDS.indexOf(board)<0||!/^\d{1,12}$/.test(rawPeriod))return JSON.stringify({success:false,code:400,message:'Invalid weekly reward'});
+    const period=String(Number(rawPeriod));
+    try {
+        const source='weekly:'+period+':'+board,id=mailId(nk,source);
+        const operation=economyProfileBegin(ctx,nk,'mail_claim',JSON.stringify({request_id:id}),{mail_id:id});
+        if(!operation)throw Error('ECONOMY_UNAVAILABLE');
+        let result:any;
+        if(operation.prior!==null)result=JSON.parse(operation.prior);
+        else {
+            const marker=nk.storageRead([{collection:'weekly_leaderboard_claims',key:weeklyClaimKey(period,board),userId:ctx.userId}])[0];
+            if(marker) {
+                const replay=economyProfileBegin(ctx,nk,'mail_claim',JSON.stringify({request_id:id}),{mail_id:id});
+                if(replay&&replay.prior!==null)result=JSON.parse(replay.prior);
+                else {
+                    const state=nk.storageRead([{collection:'player_profiles',key:'main',userId:ctx.userId},
+                        {collection:'player_inventory',key:'items',userId:ctx.userId}]);
+                    const p=state.find(row=>row.collection==='player_profiles'),i=state.find(row=>row.collection==='player_inventory');
+                    if(!p||!i||!Array.isArray(i.value.items))throw Error('ECONOMY_UNAVAILABLE');
+                    return JSON.stringify({success:true,already_claimed:true,rewards:marker.value.rewards,profile:p.value,inventory:i.value.items});
+                }
+            }
+            if(!result) {
+            if(!mailRead(nk,ctx.userId,id)) {
+                const scope=characterContext(nk);
+                const table=scope?'server_weekly_awards':'weekly_leaderboard_awards';
+                const args:any[]=scope?[scope.serverId,scope.generation,period,board,ctx.userId]:[period,board,ctx.userId];
+                const filter=scope?'server_id=$1 AND generation=$2 AND period_id=$3::BIGINT AND board_id=$4 AND user_id=$5::UUID':
+                    'period_id=$1::BIGINT AND board_id=$2 AND user_id=$3::UUID';
+                const awards=nk.sqlQuery('SELECT rewards,expires_at>clock_timestamp() AS available,EXTRACT(EPOCH FROM expires_at)*1000 AS expires_at_ms FROM '+table+' WHERE '+filter,args);
+                if(!awards.length)return JSON.stringify({success:false,code:404,message:'Không có phần thưởng tuần này.'});
+                if(!awards[0].available)return JSON.stringify({success:false,code:410,message:'Phần thưởng đã hết hạn nhận.'});
+                try {
+                    deliverMail(nk,ctx.userId,{source_id:source,source_type:'weekly',category:'system',
+                        title:'Phần thưởng xếp hạng tuần',body:'Bảng '+board+'.',attachments:parseJsonb(awards[0].rewards),
+                        expires_at_ms:Math.floor(Number(awards[0].expires_at_ms)),weekly:{period_id:period,board_id:board}});
+                }catch(error){if(!mailRead(nk,ctx.userId,id))throw error;}
+            }
+            result=mailClaimOne(nk,ctx.userId,id,ctx);
+            }
+        }
+        if(!result.success)return JSON.stringify(result);
+        return JSON.stringify({success:true,already_claimed:result.already_claimed,rewards:result.mail.attachments,
+            profile:result.profile,inventory:result.inventory});
+    }catch(error){return economyProfileError(error);}
+}
+
 const claimWeeklyLeaderboardReward: nkruntime.RpcFunction = (ctx, logger, nk, payload) => {
     try { return (nk as any).__characterContext ? claimServerWeekly(ctx,logger,nk,payload) : claimWeeklyLeaderboardRewardInternal(ctx,logger,nk,payload); }
     catch (error) {
-        if (logger && logger.error) logger.error("Weekly reward claim unavailable: " + String(error));
         return JSON.stringify({success:false,code:503,message:"Chưa thể nhận thưởng tuần. Vui lòng tải lại và thử lại."});
     }
 };

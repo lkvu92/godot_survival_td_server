@@ -1,8 +1,16 @@
 # C220 Tactical support cards and status accuracy
 
-Version: 1.0.1
+Version: 1.0.2
 Status: ACTIVE
 Updated: 2026-10-26
+
+## Current authoring compatibility (2026-11-24)
+
+Current cards.json and server regression admit all tiers from level 1. Client
+selection filters eligible tiers and applies existing luck-adjusted weights;
+zero-luck weights stay 70/20/10. The cross-repository regression now checks this
+existing behavior rather than historical 1/11/16 gates or a literal RNG call.
+No card data, odds or client implementation was changed.
 
 ## Design and balance
 
@@ -54,3 +62,5 @@ Card icons retain the existing AtlasRegistry art. Wound displays a timed status 
 - Local gate score 9/10. Existing environment certificate-store warning remains; physical-device visuals/play balance are not yet accepted. No local DB seed, release activation or production deployment performed.
 
 | 1.0.1 | 2026-10-26 | Separate ui_icon_id metadata from gameplay aliases; use the unique C112 supplemental wound icon instead of bleeding artwork. |
+
+| 1.0.2 | 2026-11-24 | Document existing level-1 tier eligibility and weighted eligible-category selection; align stale cross-repository checks. |

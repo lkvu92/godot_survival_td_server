@@ -1,0 +1,87 @@
+{
+  "status": "SUPERSEDED",
+  "readiness": "NOT_READY_FOR_ROLLOUT",
+  "contract_version": "1.78.0",
+  "client_contract_version": "1.12.0",
+  "recorded_at": "2026-11-18T03:49:50.602946+00:00",
+  "scope": "coherent frozen roadmap policy v2 and existing completion/unlock algorithms, legacy policy compatibility and scoped regression; capacity/dedup not accepted",
+  "counts": {
+    "roadmap_groups": 5,
+    "settlement_groups": 13,
+    "snapshot_groups": 16,
+    "equipment_groups": 17,
+    "sql_groups": 162,
+    "native_groups": 103,
+    "godot_reader_checks": 129,
+    "actual_http_phase_checks": 44,
+    "scripted_response_checks": 25
+  },
+  "source_sha256": {
+    "nakama/data/modules/progression_rpc.ts": "a91da28bf54e6a1315e899ca42ec54b016fe005eabd5e63c53eed18a8230bce8",
+    "nakama/data/modules/resource_rpc.ts": "cf751087597548598d50ed6bbbdeb9444292683dcd1aceb5b54dfcf85d387db6",
+    "nakama/data/modules/build/progression_rpc.js": "4a0484d2282730aeb0ed195eba3c33342a624814b5cb6c4d8da395c5c7d2f250",
+    "nakama/data/modules/build/resource_rpc.js": "979b8ef891963fe7fb097775e43526c6605e53b871f257c7d04429201bebfa20",
+    "migrations/277_match_profile.sql": "d5d2d181f4fd8f3f48578fe1a9712a5a94be0b64fb4cafe6090c3a60863c140e",
+    "tests/test_logging_campaign_roadmap.cjs": "6895f407276f755b954ec9f06a497aa35f192214b21f93e5e585df58b46f3455",
+    "tests/test_logging_campaign_settlement_growth.cjs": "985c548fc4f73e4097579104374b68d184c69d91a54d85467c33103c9799b316",
+    "tests/fixtures/c277_campaign_snapshot.cjs": "cc68601f6721e1f9e2daac57cb8bac75581e89b925fde9daebaea6047e000e08",
+    "tests/logging_match_settlement_cases.py": "4f24a715fc47e2940bcb2b6e7c9826aeab3d845d87d46f45a3251bbe3dfe3e2f",
+    "tests/test_logging_nakama_bridge.py": "e4612aaec92f1263081b6444767c6dbba7556d55e07de2a4fc1978379f1442f0",
+    "docs/contracts/C277_LOG_SANITY_QUERY.md": "d42b2330c73c0a693534a80e75f810955086d4816caedf1aeaa72914af012dce",
+    "docs/contracts/REGISTRY.json": "c0ef344512ff0e309c28d4064c25942c6fb7ac05fd51d8f5cbca7736328a57fe",
+    "docs/INDEX.md": "7d27cd4249a4077a5fd73d4360bc65f2d79c446a0299d1f3ed86653586091ec2",
+    "docs/C277_FROZEN_SETTLEMENT_INPUTS.md": "1847ae1ecda4d6a6176ee2508cb531fa7699c572fb91435d347b94d8a301108c"
+  },
+  "workspace_artifact_sha256": {
+    "client/src/services/MatchSessionClient.gd": "5ca32b8deeafbbd945dbbc29a145b7db5c875eed3c14bf756685bd8578b42cfc",
+    "client/tests/test_match_session_client.gd": "0f7b9584ad4a9b41b96c90fa166c6acd266cf8e9b841d1c6fe10be48a958b6f9",
+    "client/docs/contracts/C277_LOG_SANITY_QUERY.md": "9a5ebe22dd1bd82c4835f16b1e4ee9a72054d267813b94473b0154712c3d5b40",
+    "client/docs/contracts/REGISTRY.json": "c2e48f8575cf43dbb1c072699feacb9c4a87edab256f61620eac14d7dbcf5c4f",
+    "client/docs/INDEX.md": "66fd1a9c8ce7ba22855af7609aef53c6aa2a475691098036ef0b622bbc6c2138"
+  },
+  "report_sha256": {
+    "C277_ROADMAP_SQL_TESTS.json": "8d5b189d7735e1ce749e4ed645b99815baa529f4b202b488206d6c5164799a38",
+    "C277_ROADMAP_TESTS.json": "6e8386dc5505a3e81528fc87257eddeba065e159e8477a01003fac163c0f4ab9",
+    "C277_SETTLEMENT_GROWTH_TESTS.json": "874fcab7c589814cbc68e7739c73d7deafa85bd321312cc736296006751cee6f",
+    "C277_CAMPAIGN_SNAPSHOT_TESTS.json": "b9fb3e5242e11eb6933ad08bf59c787b50a21142c94e5ed6865821bb4d28729c",
+    "C277_CAMPAIGN_EQUIPMENT_INPUT_TESTS.json": "71a7d5583f0f4e0b8fc299591850d959b8686a7fc9a7290c5cf4c9d03576af5f",
+    "C277_CAMPAIGN_START_PREPARE_TESTS.json": "a7351ee548162a9a6104ce4885ee3e11fb7f6f476ccba7c0e4165f65bc63eb44",
+    "C277_ROADMAP_SIZE_PROBE.json": "f9ec470d66dd1a4e702d7974ac968a670fc1a800a95749e76859d5c39e41ea0e",
+    "C277_NAKAMA_BRIDGE_TESTS.json": "c4b34aa2146d202db6f606fb301b0628460097a89263de06f16fc08be2683595",
+    "C277_GODOT_HTTP_TESTS.json": "a9739ec98cc846085608a2ce7ae97566529b6d06b92f107d85c24c3c2bfb0ad1",
+    "C277_CLIENT_RESUME_TESTS.json": "4de88d19860c5f2080581fe08163b0b7cb3c966822457732372f62f1ccd95557"
+  },
+  "commands": {
+    "build_exit": 0,
+    "server_static_exit": 0,
+    "client_static_exit": 0,
+    "sql_exit": 0,
+    "native_sdk_exit": 0,
+    "godot_reader_exit": 0
+  },
+  "size_probe": {
+    "counts": {
+      "arcs": 8,
+      "stages": 73,
+      "levels": 215
+    },
+    "jsonb_value_bytes": 24808,
+    "assumed_100000_sessions_per_day_gib": 2.31,
+    "not_production_disk_or_toast_measurement": true
+  },
+  "required_next_work": [
+    "shared immutable roadmap catalog/ref dedup, integrity/retention/restore checks and measured capacity before public rollout",
+    "item-grant definition binding and full native business settlement",
+    "public start/settlement routing, atomic source progress and remaining G0-G5 acceptance"
+  ],
+  "limitations": [
+    "last Node settlement case executes real cultivation, level unlock and stage completion, but item grants remain isolated; earlier cases retain specific mocks",
+    "native executes real roadmap completion/reconciliation helpers under catalog drift, not complete settlement business planner",
+    "inline roadmap currently duplicated per session; seed probe is before compression and excludes other data/index/WAL/backup",
+    "Nakama SQL error-argument redaction remains open",
+    "SDK injects readiness/session; reply loss after successful HTTP is not TCP reconnect proof",
+    "no actor restoration, production rollout, load/mobile, retention or observation acceptance"
+  ],
+  "superseded_by": "C277_ROADMAP_STORAGE_ACCEPTANCE.json",
+  "superseded_reason": "Storage integration changes sources and regenerates shared native/SDK reports; retain original measurements as history."
+}

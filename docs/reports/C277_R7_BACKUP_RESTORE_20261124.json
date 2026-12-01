@@ -1,0 +1,28 @@
+{
+  "observed_at": "2026-11-24T14:47:05.686354+00:00",
+  "mode": "backup-restore",
+  "results": {
+    "backup_restore": {
+      "status": "PASS",
+      "backup_bytes": 3977162,
+      "backup_sha256": "9767c603f623a924bfd4b891aabcd2b882257542d10fc072663b4be4417ae8bb",
+      "backup_seconds": 4.656,
+      "archive_snapshot_bytes": 713263,
+      "restore_rto_seconds": 9.454,
+      "rpo_events_lost": 0,
+      "original_dev_unchanged": true,
+      "legacy_open_pouches_preserved": 1,
+      "restored_reconciliation": {
+        "balance_rows": 124,
+        "receipt_rows": 38,
+        "storage_count": 117,
+        "operation_rows": 39,
+        "storage_digest": "a6bda659fc33de7d063ebaf6b5b0173b",
+        "legacy_open_pouches": 1,
+        "ledger_mismatch_count": 0
+      },
+      "total_drill_seconds": 19.469
+    }
+  },
+  "status": "PASS"
+}

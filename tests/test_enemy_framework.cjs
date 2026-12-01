@@ -1,14 +1,19 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {buildFramework,buildPilot}=require('../tools/enemy_framework_catalog.cjs');
 const root=path.resolve(__dirname,'..'),catalog=buildFramework(),clone=x=>structuredClone(x);
-assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root,'data/progression.json'))).enemy_framework,catalog,'seed and generator agree');
+const progression=JSON.parse(fs.readFileSync(path.join(root,'data/progression.json')));
+assert.deepEqual(progression.enemy_framework,catalog,'seed and generator agree');
 const ctx=vm.createContext({});vm.runInContext(fs.readFileSync(path.join(root,'nakama/data/modules/build/seed.js'),'utf8'),ctx);
+vm.runInContext(fs.readFileSync(path.join(root,'nakama/data/modules/build/progression_rpc.js'),'utf8'),ctx);
 const validate=vm.runInContext('validateEnemyFrameworkCatalog',ctx),seed=vm.runInContext('validateSeedRequest',ctx);
-assert.equal(validate(catalog),'');assert.equal(seed({table:'config',config_key:'progression',config_value:{enemy_framework:catalog}}),'');
+const progressionRequest=framework=>({table:'config',config_key:'progression',config_value:{...clone(progression),enemy_framework:framework}});
+assert.equal(validate(catalog),'');assert.equal(seed(progressionRequest(catalog)),'');
 for(const mutate of [x=>x.version=1,x=>x.max_level=0,x=>x.species.stone_ape.skills=[],x=>x.species.stone_ape.elements=['fire'],x=>x.species.stone_ape.growth_per_level.hp=-1,x=>x.species.stone_ape.growth_per_level.hp=NaN,x=>x.species.stone_ape.reward.exp=-1,x=>x.skill_atlas.fire_strike.element='unknown',x=>x.skill_atlas.fire_strike.levels[0].cooldown=0,x=>x.skill_atlas.fire_strike.levels[1].level=1,x=>x.skill_atlas.fire_burst.levels[0].slow_percent=1]){
- const invalid=clone(catalog);mutate(invalid);assert.notEqual(validate(invalid),'');assert.notEqual(seed({table:'config',config_key:'progression',config_value:{enemy_framework:invalid}}),'');
+ const invalid=clone(catalog);mutate(invalid);assert.notEqual(validate(invalid),'');assert.notEqual(seed(progressionRequest(invalid)),'');
 }
-assert.equal(seed({table:'config',config_key:'progression',config_value:{legacy:true}}),'','legacy progression accepted');
+const legacyProgression=clone(progression);delete legacyProgression.enemy_framework;
+assert.equal(seed({table:'config',config_key:'progression',config_value:legacyProgression}),'','progression without enemy framework still accepted with valid mandatory leveling');
+assert.notEqual(seed({table:'config',config_key:'progression',config_value:{legacy:true}}),'','missing mandatory leveling rejected');
 const stage=JSON.parse(fs.readFileSync(path.join(root,'data/stages.json'))).find(s=>s.id==='stage_7_05'),before=JSON.stringify(stage),pilot=buildPilot(stage);
 assert.equal(JSON.stringify(stage),before,'fixture never mutates source');assert.equal(pilot.waves.length,20);
 for(const [i,wave]of pilot.waves.entries()){

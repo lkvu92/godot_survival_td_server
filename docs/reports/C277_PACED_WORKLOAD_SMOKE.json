@@ -1,0 +1,250 @@
+{
+  "collected_at": "2026-11-20T12:06:58.079706+00:00",
+  "scope": "isolated PostgreSQL and real Nakama, authenticated spend_resource and use_consumable",
+  "postgres_version": "16.14",
+  "nakama_image": "heroiclabs/nakama:3.24.2",
+  "clients": 8,
+  "operations_per_client": 4,
+  "pacing_seconds": 2,
+  "cases": {
+    "storage": {
+      "operations": 32,
+      "elapsed_seconds": 8.024,
+      "debit_ledger_entries": 0,
+      "operations_per_second": 3.99,
+      "peak_http_completions_in_one_second": 5,
+      "peak_ledger_rows_in_one_second": 0,
+      "http_latency_ms": {
+        "p50": 18.288,
+        "p95": 23.358,
+        "p99": 25.462
+      },
+      "wal_bytes": 122312,
+      "wal_bytes_per_operation": 3822.25,
+      "relation_sizes": {
+        "ledger": {
+          "before": {
+            "index_bytes": 81920,
+            "table_bytes": 73728
+          },
+          "after": {
+            "index_bytes": 81920,
+            "table_bytes": 73728
+          },
+          "delta": {
+            "index_bytes": 0,
+            "table_bytes": 0
+          }
+        },
+        "balance": {
+          "before": {
+            "index_bytes": 32768,
+            "table_bytes": 49152
+          },
+          "after": {
+            "index_bytes": 32768,
+            "table_bytes": 49152
+          },
+          "delta": {
+            "index_bytes": 0,
+            "table_bytes": 0
+          }
+        },
+        "receipt": {
+          "before": {
+            "index_bytes": 8192,
+            "table_bytes": 8192
+          },
+          "after": {
+            "index_bytes": 8192,
+            "table_bytes": 8192
+          },
+          "delta": {
+            "index_bytes": 0,
+            "table_bytes": 0
+          }
+        },
+        "storage": {
+          "before": {
+            "index_bytes": 81920,
+            "table_bytes": 49152
+          },
+          "after": {
+            "index_bytes": 81920,
+            "table_bytes": 81920
+          },
+          "delta": {
+            "index_bytes": 0,
+            "table_bytes": 32768
+          }
+        },
+        "operation": {
+          "before": {
+            "index_bytes": 49152,
+            "table_bytes": 16384
+          },
+          "after": {
+            "index_bytes": 49152,
+            "table_bytes": 16384
+          },
+          "delta": {
+            "index_bytes": 0,
+            "table_bytes": 0
+          }
+        }
+      },
+      "offered_requests_per_second": 4.0,
+      "dispatch_delay_ms": {
+        "p50": 8.44,
+        "p95": 15.074,
+        "p99": 16.155
+      },
+      "round_duration_seconds": 2,
+      "routes": {
+        "spend_resource": {
+          "operations": 16,
+          "ledger_entries": 0,
+          "http_latency_ms": {
+            "p50": 17.286,
+            "p95": 23.358,
+            "p99": 23.358
+          }
+        },
+        "use_consumable": {
+          "operations": 16,
+          "item_debit_entries": 0,
+          "http_latency_ms": {
+            "p50": 18.681,
+            "p95": 25.462,
+            "p99": 25.462
+          }
+        }
+      }
+    },
+    "ledger": {
+      "operations": 32,
+      "elapsed_seconds": 8.018,
+      "debit_ledger_entries": 16,
+      "operations_per_second": 3.99,
+      "peak_http_completions_in_one_second": 5,
+      "peak_ledger_rows_in_one_second": 10,
+      "http_latency_ms": {
+        "p50": 21.039,
+        "p95": 35.676,
+        "p99": 38.568
+      },
+      "wal_bytes": 301040,
+      "wal_bytes_per_operation": 9407.5,
+      "relation_sizes": {
+        "ledger": {
+          "before": {
+            "index_bytes": 139264,
+            "table_bytes": 114688
+          },
+          "after": {
+            "index_bytes": 147456,
+            "table_bytes": 122880
+          },
+          "delta": {
+            "index_bytes": 8192,
+            "table_bytes": 8192
+          }
+        },
+        "balance": {
+          "before": {
+            "index_bytes": 49152,
+            "table_bytes": 65536
+          },
+          "after": {
+            "index_bytes": 49152,
+            "table_bytes": 65536
+          },
+          "delta": {
+            "index_bytes": 0,
+            "table_bytes": 0
+          }
+        },
+        "receipt": {
+          "before": {
+            "index_bytes": 8192,
+            "table_bytes": 8192
+          },
+          "after": {
+            "index_bytes": 16384,
+            "table_bytes": 73728
+          },
+          "delta": {
+            "index_bytes": 8192,
+            "table_bytes": 65536
+          }
+        },
+        "storage": {
+          "before": {
+            "index_bytes": 81920,
+            "table_bytes": 98304
+          },
+          "after": {
+            "index_bytes": 81920,
+            "table_bytes": 114688
+          },
+          "delta": {
+            "index_bytes": 0,
+            "table_bytes": 16384
+          }
+        },
+        "operation": {
+          "before": {
+            "index_bytes": 49152,
+            "table_bytes": 16384
+          },
+          "after": {
+            "index_bytes": 49152,
+            "table_bytes": 57344
+          },
+          "delta": {
+            "index_bytes": 0,
+            "table_bytes": 40960
+          }
+        }
+      },
+      "offered_requests_per_second": 4.0,
+      "dispatch_delay_ms": {
+        "p50": 7.257,
+        "p95": 15.315,
+        "p99": 15.948
+      },
+      "round_duration_seconds": 2,
+      "routes": {
+        "spend_resource": {
+          "operations": 16,
+          "ledger_entries": 16,
+          "http_latency_ms": {
+            "p50": 18.627,
+            "p95": 34.74,
+            "p99": 34.74
+          }
+        },
+        "use_consumable": {
+          "operations": 16,
+          "item_debit_entries": 16,
+          "http_latency_ms": {
+            "p50": 22.387,
+            "p95": 38.568,
+            "p99": 38.568
+          }
+        }
+      }
+    }
+  },
+  "limitations": [
+    "One independent account per client, alternating gold spend and gold bag activation.",
+    "Fixture bootstrap and seeded config; one node, multi-server disabled.",
+    "Both cases use the public guards; the Storage alias only disables the ledger flag.",
+    "WAL LSN delta includes background work; each case starts after checkpoint.",
+    "Short synthetic workload; no daily production growth or game-mode estimate."
+  ],
+  "docker_capacity": {
+    "cpus": 16,
+    "memory_bytes": 16381198336
+  }
+}

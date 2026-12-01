@@ -1,5 +1,61 @@
 {
   "progression_version": 2,
+  "combat_leveling": {
+    "version": 1,
+    "max_level": 50,
+    "exp_required": [
+      25,
+      35,
+      50,
+      70,
+      95,
+      125,
+      160,
+      205,
+      255,
+      315,
+      385,
+      465,
+      560,
+      670,
+      800,
+      950,
+      1120,
+      1310,
+      1520,
+      1900,
+      2375,
+      2969,
+      3711,
+      4639,
+      5799,
+      7249,
+      9061,
+      11326,
+      14158,
+      17698,
+      22123,
+      27654,
+      34568,
+      43210,
+      54013,
+      67516,
+      84395,
+      105494,
+      131868,
+      164835,
+      206044,
+      257555,
+      321944,
+      402430,
+      503038,
+      628798,
+      785998,
+      982498,
+      1228123,
+      0
+    ]
+  },
   "combat_power": {
     "version": 2,
     "horizon_seconds": 30,
@@ -38,10 +94,6 @@
       "explosion_damage_pct": 1
     },
     "skill_overrides": {
-      "skill_talisman_1": {
-        "projectile_base": 3,
-        "projectile_level_interval": 3
-      },
       "skill_talisman_2": {
         "center_hit_weight": 0.5
       },
@@ -1603,36 +1655,36 @@
         "hp": 2816,
         "atk": 4.16,
         "def": 18,
-        "attack_speed": 1.302,
-        "move_speed": 290
+        "attack_speed": 0.651,
+        "move_speed": 116
       },
       "fire": {
         "hp": 2304,
         "atk": 4.8,
         "def": 6,
-        "attack_speed": 1.218,
-        "move_speed": 295
+        "attack_speed": 0.609,
+        "move_speed": 118
       },
       "metal": {
         "hp": 3008,
         "atk": 3.84,
         "def": 14.4,
-        "attack_speed": 1.26,
-        "move_speed": 285
+        "attack_speed": 0.63,
+        "move_speed": 114
       },
       "water": {
         "hp": 3072,
         "atk": 3.68,
         "def": 12,
-        "attack_speed": 1.26,
-        "move_speed": 280
+        "attack_speed": 0.63,
+        "move_speed": 112
       },
       "wood": {
         "hp": 2368,
         "atk": 4,
         "def": 7.2,
-        "attack_speed": 1.638,
-        "move_speed": 335
+        "attack_speed": 0.819,
+        "move_speed": 134
       }
     },
     "species": {
@@ -1643,7 +1695,7 @@
           "hp": 120,
           "atk": 10,
           "def": 1.6,
-          "move_speed": 58,
+          "move_speed": 46.4,
           "attack_range": 220,
           "attack_speed": 0.35,
           "crit_rate": 0,
@@ -1669,7 +1721,7 @@
           "hp": 110,
           "atk": 11,
           "def": 1.5,
-          "move_speed": 64,
+          "move_speed": 51.2,
           "attack_range": 220,
           "attack_speed": 0.35,
           "crit_rate": 0,
@@ -1695,7 +1747,7 @@
           "hp": 190,
           "atk": 9,
           "def": 5,
-          "move_speed": 49,
+          "move_speed": 39.2,
           "attack_range": 220,
           "attack_speed": 0.35,
           "crit_rate": 0,
@@ -1721,7 +1773,7 @@
           "hp": 64,
           "atk": 14,
           "def": 0.6,
-          "move_speed": 49,
+          "move_speed": 39.2,
           "attack_range": 360,
           "attack_speed": 0.35,
           "crit_rate": 0,
@@ -1747,7 +1799,7 @@
           "hp": 130,
           "atk": 11,
           "def": 1.8,
-          "move_speed": 58,
+          "move_speed": 46.4,
           "attack_range": 220,
           "attack_speed": 0.35,
           "crit_rate": 0,
@@ -1773,7 +1825,7 @@
           "hp": 96,
           "atk": 12,
           "def": 1.2,
-          "move_speed": 70,
+          "move_speed": 56,
           "attack_range": 220,
           "attack_speed": 0.35,
           "crit_rate": 0,
@@ -1799,7 +1851,7 @@
           "hp": 70,
           "atk": 15,
           "def": 0.7,
-          "move_speed": 49,
+          "move_speed": 39.2,
           "attack_range": 360,
           "attack_speed": 0.35,
           "crit_rate": 0,
@@ -1825,9 +1877,9 @@
           "hp": 3600,
           "atk": 22,
           "def": 8,
-          "move_speed": 60,
+          "move_speed": 24,
           "attack_range": 260,
-          "attack_speed": 0.35,
+          "attack_speed": 0.175,
           "crit_rate": 0,
           "crit_damage": 1.5
         },
@@ -1849,9 +1901,9 @@
         "role": "damage",
         "base_attributes": {
           "hp": 18,
-          "atk": 6,
+          "atk": 4,
           "def": 0.25,
-          "move_speed": 118,
+          "move_speed": 94.4,
           "attack_speed": 0.5075,
           "attack_range": 36,
           "projectile_speed": 340,
@@ -1861,7 +1913,7 @@
         },
         "growth_per_level": {
           "hp": 14.4,
-          "atk": 4.8,
+          "atk": 3.2,
           "def": 0.2,
           "move_speed": 0,
           "attack_speed": 0,
@@ -1882,7 +1934,7 @@
           "hp": 37,
           "atk": 1.25,
           "def": 0.3,
-          "move_speed": 214.4,
+          "move_speed": 171.52,
           "attack_speed": 1.092,
           "attack_range": 32,
           "projectile_speed": 340,
@@ -1910,7 +1962,7 @@
           "hp": 23.5,
           "atk": 2.4,
           "def": 1.2,
-          "move_speed": 114,
+          "move_speed": 91.2,
           "attack_speed": 1.05,
           "attack_range": 320,
           "projectile_speed": 340,
@@ -1941,7 +1993,7 @@
           "hp": 88,
           "atk": 2.6,
           "def": 3,
-          "move_speed": 116,
+          "move_speed": 92.8,
           "attack_speed": 0.5425,
           "attack_range": 68,
           "projectile_speed": 340,
@@ -1972,8 +2024,8 @@
           "hp": 1800,
           "atk": 30,
           "def": 8,
-          "move_speed": 24,
-          "attack_speed": 0.55,
+          "move_speed": 9.6,
+          "attack_speed": 0.275,
           "attack_range": 75,
           "projectile_speed": 340,
           "crit_rate": 0,
@@ -2001,8 +2053,8 @@
           "hp": 3200,
           "atk": 42,
           "def": 10,
-          "move_speed": 36,
-          "attack_speed": 0.62,
+          "move_speed": 14.4,
+          "attack_speed": 0.31,
           "attack_range": 360,
           "projectile_speed": 340,
           "crit_rate": 0,
@@ -2028,9 +2080,9 @@
         "role": "damage",
         "base_attributes": {
           "hp": 18,
-          "atk": 6,
+          "atk": 4,
           "def": 0.25,
-          "move_speed": 118,
+          "move_speed": 94.4,
           "attack_speed": 0.5075,
           "attack_range": 85,
           "projectile_speed": 340,
@@ -2040,7 +2092,7 @@
         },
         "growth_per_level": {
           "hp": 14.4,
-          "atk": 4.8,
+          "atk": 3.2,
           "def": 0.2,
           "move_speed": 0,
           "attack_speed": 0,
@@ -2061,7 +2113,7 @@
           "hp": 48,
           "atk": 2.3,
           "def": 1,
-          "move_speed": 179.2,
+          "move_speed": 143.36,
           "attack_speed": 0.525,
           "attack_range": 52,
           "projectile_speed": 340,
@@ -2092,8 +2144,8 @@
           "hp": 2275,
           "atk": 31.5,
           "def": 15.749999999999998,
-          "move_speed": 28,
-          "attack_speed": 0.56,
+          "move_speed": 11.2,
+          "attack_speed": 0.28,
           "attack_range": 85,
           "projectile_speed": 340,
           "crit_rate": 0,
@@ -2125,7 +2177,7 @@
           "hp": 48,
           "atk": 2.3,
           "def": 1,
-          "move_speed": 179.2,
+          "move_speed": 143.36,
           "attack_speed": 0.525,
           "attack_range": 70,
           "projectile_speed": 320,
@@ -2151,9 +2203,9 @@
         "role": "damage",
         "base_attributes": {
           "hp": 18,
-          "atk": 6,
+          "atk": 4,
           "def": 0.25,
-          "move_speed": 118,
+          "move_speed": 94.4,
           "attack_speed": 0.5075,
           "attack_range": 195,
           "projectile_speed": 320,
@@ -2163,7 +2215,7 @@
         },
         "growth_per_level": {
           "hp": 14.4,
-          "atk": 4.8,
+          "atk": 3.2,
           "def": 0.2,
           "move_speed": 0,
           "attack_speed": 0,
@@ -2181,7 +2233,7 @@
           "hp": 48,
           "atk": 2.3,
           "def": 1,
-          "move_speed": 179.2,
+          "move_speed": 143.36,
           "attack_speed": 0.525,
           "attack_range": 80,
           "projectile_speed": 320,
@@ -2209,7 +2261,7 @@
           "hp": 23.5,
           "atk": 2.4,
           "def": 1.2,
-          "move_speed": 114,
+          "move_speed": 91.2,
           "attack_speed": 1.05,
           "attack_range": 350,
           "projectile_speed": 320,
@@ -2235,9 +2287,9 @@
         "role": "damage",
         "base_attributes": {
           "hp": 18,
-          "atk": 6,
+          "atk": 4,
           "def": 0.25,
-          "move_speed": 118,
+          "move_speed": 94.4,
           "attack_speed": 0.5075,
           "attack_range": 65,
           "projectile_speed": 320,
@@ -2247,7 +2299,7 @@
         },
         "growth_per_level": {
           "hp": 14.4,
-          "atk": 4.8,
+          "atk": 3.2,
           "def": 0.2,
           "move_speed": 0,
           "attack_speed": 0,
@@ -2265,7 +2317,7 @@
           "hp": 23.5,
           "atk": 2.4,
           "def": 1.2,
-          "move_speed": 114,
+          "move_speed": 91.2,
           "attack_speed": 1.05,
           "attack_range": 330,
           "projectile_speed": 320,
@@ -2293,7 +2345,7 @@
           "hp": 88,
           "atk": 2.6,
           "def": 3,
-          "move_speed": 116,
+          "move_speed": 92.8,
           "attack_speed": 0.5425,
           "attack_range": 170,
           "projectile_speed": 320,
@@ -2321,8 +2373,8 @@
           "hp": 3286.0872516499994,
           "atk": 21.3190956,
           "def": 20.935856549999997,
-          "move_speed": 80,
-          "attack_speed": 0.35,
+          "move_speed": 32,
+          "attack_speed": 0.175,
           "attack_range": 110,
           "projectile_speed": 320,
           "crit_rate": 0,
@@ -2350,8 +2402,8 @@
           "hp": 2802.8391265,
           "atk": 19.380996,
           "def": 18.318874349999998,
-          "move_speed": 60,
-          "attack_speed": 0.245,
+          "move_speed": 24,
+          "attack_speed": 0.1225,
           "attack_range": 500,
           "projectile_speed": 320,
           "crit_rate": 0,
@@ -2377,9 +2429,9 @@
         "role": "damage",
         "base_attributes": {
           "hp": 18,
-          "atk": 6,
+          "atk": 4,
           "def": 0.25,
-          "move_speed": 118,
+          "move_speed": 94.4,
           "attack_speed": 0.5075,
           "attack_range": 38,
           "projectile_speed": 340,
@@ -2389,7 +2441,7 @@
         },
         "growth_per_level": {
           "hp": 14.4,
-          "atk": 4.8,
+          "atk": 3.2,
           "def": 0.2,
           "move_speed": 0,
           "attack_speed": 0,
@@ -2410,7 +2462,7 @@
           "hp": 37,
           "atk": 1.25,
           "def": 0.3,
-          "move_speed": 214.4,
+          "move_speed": 171.52,
           "attack_speed": 1.092,
           "attack_range": 34,
           "projectile_speed": 340,
@@ -2438,7 +2490,7 @@
           "hp": 23.5,
           "atk": 2.4,
           "def": 1.2,
-          "move_speed": 114,
+          "move_speed": 91.2,
           "attack_speed": 1.05,
           "attack_range": 290,
           "projectile_speed": 340,
@@ -2469,7 +2521,7 @@
           "hp": 88,
           "atk": 2.6,
           "def": 3,
-          "move_speed": 116,
+          "move_speed": 92.8,
           "attack_speed": 0.5425,
           "attack_range": 54,
           "projectile_speed": 340,
@@ -2497,8 +2549,8 @@
           "hp": 1900,
           "atk": 32,
           "def": 9,
-          "move_speed": 18,
-          "attack_speed": 0.55,
+          "move_speed": 7.2,
+          "attack_speed": 0.275,
           "attack_range": 70,
           "projectile_speed": 340,
           "crit_rate": 0,
@@ -2526,8 +2578,8 @@
           "hp": 2600,
           "atk": 38,
           "def": 10,
-          "move_speed": 34,
-          "attack_speed": 0.55,
+          "move_speed": 13.6,
+          "attack_speed": 0.275,
           "attack_range": 150,
           "projectile_speed": 340,
           "crit_rate": 0,
@@ -2555,7 +2607,7 @@
           "hp": 23.5,
           "atk": 2.4,
           "def": 1.2,
-          "move_speed": 114,
+          "move_speed": 91.2,
           "attack_speed": 1.05,
           "attack_range": 340,
           "projectile_speed": 340,
@@ -2583,7 +2635,7 @@
           "hp": 37,
           "atk": 1.25,
           "def": 0.3,
-          "move_speed": 214.4,
+          "move_speed": 171.52,
           "attack_speed": 1.092,
           "attack_range": 36,
           "projectile_speed": 340,
@@ -2611,7 +2663,7 @@
           "hp": 23.5,
           "atk": 2.4,
           "def": 1.2,
-          "move_speed": 114,
+          "move_speed": 91.2,
           "attack_speed": 1.05,
           "attack_range": 340,
           "projectile_speed": 340,
@@ -2642,7 +2694,7 @@
           "hp": 88,
           "atk": 2.6,
           "def": 3,
-          "move_speed": 116,
+          "move_speed": 92.8,
           "attack_speed": 0.5425,
           "attack_range": 68,
           "projectile_speed": 340,
@@ -2673,8 +2725,8 @@
           "hp": 2200,
           "atk": 34,
           "def": 9,
-          "move_speed": 28,
-          "attack_speed": 0.45,
+          "move_speed": 11.2,
+          "attack_speed": 0.225,
           "attack_range": 95,
           "projectile_speed": 340,
           "crit_rate": 0,
@@ -2702,8 +2754,8 @@
           "hp": 2200,
           "atk": 34,
           "def": 9,
-          "move_speed": 28,
-          "attack_speed": 0.55,
+          "move_speed": 11.2,
+          "attack_speed": 0.275,
           "attack_range": 400,
           "projectile_speed": 340,
           "crit_rate": 0,
@@ -2729,9 +2781,9 @@
         "role": "damage",
         "base_attributes": {
           "hp": 18,
-          "atk": 6,
+          "atk": 4,
           "def": 0.25,
-          "move_speed": 118,
+          "move_speed": 94.4,
           "attack_speed": 0.5075,
           "attack_range": 40,
           "projectile_speed": 340,
@@ -2741,7 +2793,7 @@
         },
         "growth_per_level": {
           "hp": 14.4,
-          "atk": 4.8,
+          "atk": 3.2,
           "def": 0.2,
           "move_speed": 0,
           "attack_speed": 0,
@@ -2762,7 +2814,7 @@
           "hp": 37,
           "atk": 1.25,
           "def": 0.3,
-          "move_speed": 214.4,
+          "move_speed": 171.52,
           "attack_speed": 1.092,
           "attack_range": 34,
           "projectile_speed": 340,
@@ -2790,7 +2842,7 @@
           "hp": 23.5,
           "atk": 2.4,
           "def": 1.2,
-          "move_speed": 114,
+          "move_speed": 91.2,
           "attack_speed": 1.05,
           "attack_range": 320,
           "projectile_speed": 340,
@@ -2821,7 +2873,7 @@
           "hp": 88,
           "atk": 2.6,
           "def": 3,
-          "move_speed": 116,
+          "move_speed": 92.8,
           "attack_speed": 0.5425,
           "attack_range": 64,
           "projectile_speed": 340,
@@ -2852,8 +2904,8 @@
           "hp": 2200,
           "atk": 34,
           "def": 9,
-          "move_speed": 30,
-          "attack_speed": 0.48,
+          "move_speed": 12,
+          "attack_speed": 0.24,
           "attack_range": 90,
           "projectile_speed": 340,
           "crit_rate": 0,
@@ -2881,8 +2933,8 @@
           "hp": 2200,
           "atk": 34,
           "def": 9,
-          "move_speed": 26,
-          "attack_speed": 0.55,
+          "move_speed": 10.4,
+          "attack_speed": 0.275,
           "attack_range": 390,
           "projectile_speed": 340,
           "crit_rate": 0,
@@ -2908,9 +2960,9 @@
         "role": "damage",
         "base_attributes": {
           "hp": 18,
-          "atk": 6,
+          "atk": 4,
           "def": 0.25,
-          "move_speed": 118,
+          "move_speed": 94.4,
           "attack_speed": 0.5075,
           "attack_range": 38,
           "projectile_speed": 340,
@@ -2920,7 +2972,7 @@
         },
         "growth_per_level": {
           "hp": 14.4,
-          "atk": 4.8,
+          "atk": 3.2,
           "def": 0.2,
           "move_speed": 0,
           "attack_speed": 0,
@@ -2941,7 +2993,7 @@
           "hp": 37,
           "atk": 1.25,
           "def": 0.3,
-          "move_speed": 214.4,
+          "move_speed": 171.52,
           "attack_speed": 1.092,
           "attack_range": 34,
           "projectile_speed": 340,
@@ -2969,7 +3021,7 @@
           "hp": 23.5,
           "atk": 2.4,
           "def": 1.2,
-          "move_speed": 114,
+          "move_speed": 91.2,
           "attack_speed": 1.05,
           "attack_range": 310,
           "projectile_speed": 340,
@@ -3000,7 +3052,7 @@
           "hp": 88,
           "atk": 2.6,
           "def": 3,
-          "move_speed": 116,
+          "move_speed": 92.8,
           "attack_speed": 0.5425,
           "attack_range": 64,
           "projectile_speed": 340,
@@ -3031,8 +3083,8 @@
           "hp": 2200,
           "atk": 34,
           "def": 9,
-          "move_speed": 20,
-          "attack_speed": 0.45,
+          "move_speed": 8,
+          "attack_speed": 0.225,
           "attack_range": 400,
           "projectile_speed": 340,
           "crit_rate": 0,
@@ -3060,8 +3112,8 @@
           "hp": 2200,
           "atk": 34,
           "def": 9,
-          "move_speed": 28,
-          "attack_speed": 0.58,
+          "move_speed": 11.2,
+          "attack_speed": 0.29,
           "attack_range": 380,
           "projectile_speed": 340,
           "crit_rate": 0,
@@ -5426,7 +5478,7 @@
       },
       "native_wood_vine_wood_926cbba69b415f2e": {
         "id": "native_wood_vine_wood_926cbba69b415f2e",
-        "display_name": "Dây Leo Hút Máu",
+        "display_name": "Dây Leo Hấp Linh",
         "element": "wood",
         "kind": "native",
         "executor": "enemy_cast",
@@ -5435,7 +5487,7 @@
             "level": 1,
             "payload": {
               "id": "day_leo_hut_mau",
-              "display_name": "Dây Leo Hút Máu",
+              "display_name": "Dây Leo Hấp Linh",
               "type": "wood_vine",
               "damage_multiplier": 1,
               "radius": 72,
@@ -5460,7 +5512,7 @@
             "level": 2,
             "payload": {
               "id": "day_leo_hut_mau",
-              "display_name": "Dây Leo Hút Máu",
+              "display_name": "Dây Leo Hấp Linh",
               "type": "wood_vine",
               "damage_multiplier": 1.1,
               "radius": 72,
@@ -5485,7 +5537,7 @@
             "level": 3,
             "payload": {
               "id": "day_leo_hut_mau",
-              "display_name": "Dây Leo Hút Máu",
+              "display_name": "Dây Leo Hấp Linh",
               "type": "wood_vine",
               "damage_multiplier": 1.2,
               "radius": 72,
@@ -5510,7 +5562,7 @@
             "level": 4,
             "payload": {
               "id": "day_leo_hut_mau",
-              "display_name": "Dây Leo Hút Máu",
+              "display_name": "Dây Leo Hấp Linh",
               "type": "wood_vine",
               "damage_multiplier": 1.3,
               "radius": 72,
@@ -5535,7 +5587,7 @@
             "level": 5,
             "payload": {
               "id": "day_leo_hut_mau",
-              "display_name": "Dây Leo Hút Máu",
+              "display_name": "Dây Leo Hấp Linh",
               "type": "wood_vine",
               "damage_multiplier": 1.4,
               "radius": 72,
@@ -8397,7 +8449,7 @@
       },
       "native_wood_soul_wood_606f7df68f5faf91": {
         "id": "native_wood_soul_wood_606f7df68f5faf91",
-        "display_name": "U Hồn Phệ Cốt",
+        "display_name": "U Hồn Linh Trận",
         "element": "wood",
         "kind": "native",
         "executor": "enemy_cast",
@@ -8406,7 +8458,7 @@
             "level": 1,
             "payload": {
               "id": "u_hon_phe_cot",
-              "display_name": "U Hồn Phệ Cốt",
+              "display_name": "U Hồn Linh Trận",
               "type": "wood_soul",
               "charge_duration": 4,
               "skull_offset": 125,
@@ -8427,7 +8479,7 @@
             "level": 2,
             "payload": {
               "id": "u_hon_phe_cot",
-              "display_name": "U Hồn Phệ Cốt",
+              "display_name": "U Hồn Linh Trận",
               "type": "wood_soul",
               "charge_duration": 4,
               "skull_offset": 125,
@@ -8448,7 +8500,7 @@
             "level": 3,
             "payload": {
               "id": "u_hon_phe_cot",
-              "display_name": "U Hồn Phệ Cốt",
+              "display_name": "U Hồn Linh Trận",
               "type": "wood_soul",
               "charge_duration": 4,
               "skull_offset": 125,
@@ -8469,7 +8521,7 @@
             "level": 4,
             "payload": {
               "id": "u_hon_phe_cot",
-              "display_name": "U Hồn Phệ Cốt",
+              "display_name": "U Hồn Linh Trận",
               "type": "wood_soul",
               "charge_duration": 4,
               "skull_offset": 125,
@@ -8490,7 +8542,7 @@
             "level": 5,
             "payload": {
               "id": "u_hon_phe_cot",
-              "display_name": "U Hồn Phệ Cốt",
+              "display_name": "U Hồn Linh Trận",
               "type": "wood_soul",
               "charge_duration": 4,
               "skull_offset": 125,
@@ -11010,7 +11062,7 @@
       },
       "native_beast_bloodline_neutral_af0852ab25e68091": {
         "id": "native_beast_bloodline_neutral_af0852ab25e68091",
-        "display_name": "Cổ Huyết Bạo Thể",
+        "display_name": "Cổ Linh Bạo Thể",
         "element": "neutral",
         "kind": "native",
         "executor": "enemy_trait",
@@ -11019,7 +11071,7 @@
             "level": 1,
             "payload": {
               "id": "beast_bloodline",
-              "display_name": "Cổ Huyết Bạo Thể",
+              "display_name": "Cổ Linh Bạo Thể",
               "params": {
                 "hp_below_pct": 0.3,
                 "atk_multiplier": 1.35,
@@ -11035,7 +11087,7 @@
             "level": 2,
             "payload": {
               "id": "beast_bloodline",
-              "display_name": "Cổ Huyết Bạo Thể",
+              "display_name": "Cổ Linh Bạo Thể",
               "params": {
                 "hp_below_pct": 0.3,
                 "atk_multiplier": 1.35,
@@ -11051,7 +11103,7 @@
             "level": 3,
             "payload": {
               "id": "beast_bloodline",
-              "display_name": "Cổ Huyết Bạo Thể",
+              "display_name": "Cổ Linh Bạo Thể",
               "params": {
                 "hp_below_pct": 0.3,
                 "atk_multiplier": 1.35,
@@ -11067,7 +11119,7 @@
             "level": 4,
             "payload": {
               "id": "beast_bloodline",
-              "display_name": "Cổ Huyết Bạo Thể",
+              "display_name": "Cổ Linh Bạo Thể",
               "params": {
                 "hp_below_pct": 0.3,
                 "atk_multiplier": 1.35,
@@ -11083,7 +11135,7 @@
             "level": 5,
             "payload": {
               "id": "beast_bloodline",
-              "display_name": "Cổ Huyết Bạo Thể",
+              "display_name": "Cổ Linh Bạo Thể",
               "params": {
                 "hp_below_pct": 0.3,
                 "atk_multiplier": 1.35,
@@ -11099,7 +11151,7 @@
       },
       "native_beast_melee_metal_8d2c084a7a2179da": {
         "id": "native_beast_melee_metal_8d2c084a7a2179da",
-        "display_name": "Huyết Nha Phệ",
+        "display_name": "Xích Nha Phệ",
         "element": "metal",
         "kind": "native",
         "executor": "enemy_cast",
@@ -11109,7 +11161,7 @@
             "payload": {
               "id": "C02",
               "type": "beast_melee",
-              "display_name": "Huyết Nha Phệ",
+              "display_name": "Xích Nha Phệ",
               "radius": 65,
               "damage_multiplier": 1,
               "warning_time": 0.35,
@@ -11122,7 +11174,7 @@
             "payload": {
               "id": "C02",
               "type": "beast_melee",
-              "display_name": "Huyết Nha Phệ",
+              "display_name": "Xích Nha Phệ",
               "radius": 65,
               "damage_multiplier": 1.1,
               "warning_time": 0.35,
@@ -11135,7 +11187,7 @@
             "payload": {
               "id": "C02",
               "type": "beast_melee",
-              "display_name": "Huyết Nha Phệ",
+              "display_name": "Xích Nha Phệ",
               "radius": 65,
               "damage_multiplier": 1.2,
               "warning_time": 0.35,
@@ -11148,7 +11200,7 @@
             "payload": {
               "id": "C02",
               "type": "beast_melee",
-              "display_name": "Huyết Nha Phệ",
+              "display_name": "Xích Nha Phệ",
               "radius": 65,
               "damage_multiplier": 1.3,
               "warning_time": 0.35,
@@ -11161,7 +11213,7 @@
             "payload": {
               "id": "C02",
               "type": "beast_melee",
-              "display_name": "Huyết Nha Phệ",
+              "display_name": "Xích Nha Phệ",
               "radius": 65,
               "damage_multiplier": 1.4,
               "warning_time": 0.35,
@@ -12298,7 +12350,7 @@
       },
       "native_beast_bloodline_neutral_5cecf445f7f5a405": {
         "id": "native_beast_bloodline_neutral_5cecf445f7f5a405",
-        "display_name": "Cổ Huyết Bạo Thể",
+        "display_name": "Cổ Linh Bạo Thể",
         "element": "neutral",
         "kind": "native",
         "executor": "enemy_trait",
@@ -12307,7 +12359,7 @@
             "level": 1,
             "payload": {
               "id": "beast_bloodline",
-              "display_name": "Cổ Huyết Bạo Thể",
+              "display_name": "Cổ Linh Bạo Thể",
               "params": {
                 "hp_below_pct": 0.3,
                 "atk_multiplier": 1.35,
@@ -12323,7 +12375,7 @@
             "level": 2,
             "payload": {
               "id": "beast_bloodline",
-              "display_name": "Cổ Huyết Bạo Thể",
+              "display_name": "Cổ Linh Bạo Thể",
               "params": {
                 "hp_below_pct": 0.3,
                 "atk_multiplier": 1.35,
@@ -12339,7 +12391,7 @@
             "level": 3,
             "payload": {
               "id": "beast_bloodline",
-              "display_name": "Cổ Huyết Bạo Thể",
+              "display_name": "Cổ Linh Bạo Thể",
               "params": {
                 "hp_below_pct": 0.3,
                 "atk_multiplier": 1.35,
@@ -12355,7 +12407,7 @@
             "level": 4,
             "payload": {
               "id": "beast_bloodline",
-              "display_name": "Cổ Huyết Bạo Thể",
+              "display_name": "Cổ Linh Bạo Thể",
               "params": {
                 "hp_below_pct": 0.3,
                 "atk_multiplier": 1.35,
@@ -12371,7 +12423,7 @@
             "level": 5,
             "payload": {
               "id": "beast_bloodline",
-              "display_name": "Cổ Huyết Bạo Thể",
+              "display_name": "Cổ Linh Bạo Thể",
               "params": {
                 "hp_below_pct": 0.3,
                 "atk_multiplier": 1.35,
@@ -12461,7 +12513,7 @@
       },
       "native_beast_melee_water_153c636c18ccba16": {
         "id": "native_beast_melee_water_153c636c18ccba16",
-        "display_name": "Huyết Nha Phệ",
+        "display_name": "Xích Nha Phệ",
         "element": "water",
         "kind": "native",
         "executor": "enemy_cast",
@@ -12471,7 +12523,7 @@
             "payload": {
               "id": "C02",
               "type": "beast_melee",
-              "display_name": "Huyết Nha Phệ",
+              "display_name": "Xích Nha Phệ",
               "radius": 65,
               "damage_multiplier": 1,
               "warning_time": 0.35,
@@ -12484,7 +12536,7 @@
             "payload": {
               "id": "C02",
               "type": "beast_melee",
-              "display_name": "Huyết Nha Phệ",
+              "display_name": "Xích Nha Phệ",
               "radius": 65,
               "damage_multiplier": 1.1,
               "warning_time": 0.35,
@@ -12497,7 +12549,7 @@
             "payload": {
               "id": "C02",
               "type": "beast_melee",
-              "display_name": "Huyết Nha Phệ",
+              "display_name": "Xích Nha Phệ",
               "radius": 65,
               "damage_multiplier": 1.2,
               "warning_time": 0.35,
@@ -12510,7 +12562,7 @@
             "payload": {
               "id": "C02",
               "type": "beast_melee",
-              "display_name": "Huyết Nha Phệ",
+              "display_name": "Xích Nha Phệ",
               "radius": 65,
               "damage_multiplier": 1.3,
               "warning_time": 0.35,
@@ -12523,7 +12575,7 @@
             "payload": {
               "id": "C02",
               "type": "beast_melee",
-              "display_name": "Huyết Nha Phệ",
+              "display_name": "Xích Nha Phệ",
               "radius": 65,
               "damage_multiplier": 1.4,
               "warning_time": 0.35,
@@ -13069,7 +13121,7 @@
       },
       "native_beast_melee_wood_1e23728d286f2d11": {
         "id": "native_beast_melee_wood_1e23728d286f2d11",
-        "display_name": "Huyết Nha Phệ",
+        "display_name": "Xích Nha Phệ",
         "element": "wood",
         "kind": "native",
         "executor": "enemy_cast",
@@ -13079,7 +13131,7 @@
             "payload": {
               "id": "C02",
               "type": "beast_melee",
-              "display_name": "Huyết Nha Phệ",
+              "display_name": "Xích Nha Phệ",
               "radius": 65,
               "damage_multiplier": 1,
               "warning_time": 0.35,
@@ -13092,7 +13144,7 @@
             "payload": {
               "id": "C02",
               "type": "beast_melee",
-              "display_name": "Huyết Nha Phệ",
+              "display_name": "Xích Nha Phệ",
               "radius": 65,
               "damage_multiplier": 1.1,
               "warning_time": 0.35,
@@ -13105,7 +13157,7 @@
             "payload": {
               "id": "C02",
               "type": "beast_melee",
-              "display_name": "Huyết Nha Phệ",
+              "display_name": "Xích Nha Phệ",
               "radius": 65,
               "damage_multiplier": 1.2,
               "warning_time": 0.35,
@@ -13118,7 +13170,7 @@
             "payload": {
               "id": "C02",
               "type": "beast_melee",
-              "display_name": "Huyết Nha Phệ",
+              "display_name": "Xích Nha Phệ",
               "radius": 65,
               "damage_multiplier": 1.3,
               "warning_time": 0.35,
@@ -13131,7 +13183,7 @@
             "payload": {
               "id": "C02",
               "type": "beast_melee",
-              "display_name": "Huyết Nha Phệ",
+              "display_name": "Xích Nha Phệ",
               "radius": 65,
               "damage_multiplier": 1.4,
               "warning_time": 0.35,
@@ -13677,7 +13729,7 @@
       },
       "native_beast_melee_fire_0a324674bca725a3": {
         "id": "native_beast_melee_fire_0a324674bca725a3",
-        "display_name": "Huyết Nha Phệ",
+        "display_name": "Xích Nha Phệ",
         "element": "fire",
         "kind": "native",
         "executor": "enemy_cast",
@@ -13687,7 +13739,7 @@
             "payload": {
               "id": "C02",
               "type": "beast_melee",
-              "display_name": "Huyết Nha Phệ",
+              "display_name": "Xích Nha Phệ",
               "radius": 65,
               "damage_multiplier": 1,
               "warning_time": 0.35,
@@ -13700,7 +13752,7 @@
             "payload": {
               "id": "C02",
               "type": "beast_melee",
-              "display_name": "Huyết Nha Phệ",
+              "display_name": "Xích Nha Phệ",
               "radius": 65,
               "damage_multiplier": 1.1,
               "warning_time": 0.35,
@@ -13713,7 +13765,7 @@
             "payload": {
               "id": "C02",
               "type": "beast_melee",
-              "display_name": "Huyết Nha Phệ",
+              "display_name": "Xích Nha Phệ",
               "radius": 65,
               "damage_multiplier": 1.2,
               "warning_time": 0.35,
@@ -13726,7 +13778,7 @@
             "payload": {
               "id": "C02",
               "type": "beast_melee",
-              "display_name": "Huyết Nha Phệ",
+              "display_name": "Xích Nha Phệ",
               "radius": 65,
               "damage_multiplier": 1.3,
               "warning_time": 0.35,
@@ -13739,7 +13791,7 @@
             "payload": {
               "id": "C02",
               "type": "beast_melee",
-              "display_name": "Huyết Nha Phệ",
+              "display_name": "Xích Nha Phệ",
               "radius": 65,
               "damage_multiplier": 1.4,
               "warning_time": 0.35,
@@ -14841,7 +14893,7 @@
       },
       "native_beast_melee_earth_5216024854b02557": {
         "id": "native_beast_melee_earth_5216024854b02557",
-        "display_name": "Huyết Nha Phệ",
+        "display_name": "Xích Nha Phệ",
         "element": "earth",
         "kind": "native",
         "executor": "enemy_cast",
@@ -14851,7 +14903,7 @@
             "payload": {
               "id": "C02",
               "type": "beast_melee",
-              "display_name": "Huyết Nha Phệ",
+              "display_name": "Xích Nha Phệ",
               "radius": 65,
               "damage_multiplier": 1,
               "warning_time": 0.35,
@@ -14864,7 +14916,7 @@
             "payload": {
               "id": "C02",
               "type": "beast_melee",
-              "display_name": "Huyết Nha Phệ",
+              "display_name": "Xích Nha Phệ",
               "radius": 65,
               "damage_multiplier": 1.1,
               "warning_time": 0.35,
@@ -14877,7 +14929,7 @@
             "payload": {
               "id": "C02",
               "type": "beast_melee",
-              "display_name": "Huyết Nha Phệ",
+              "display_name": "Xích Nha Phệ",
               "radius": 65,
               "damage_multiplier": 1.2,
               "warning_time": 0.35,
@@ -14890,7 +14942,7 @@
             "payload": {
               "id": "C02",
               "type": "beast_melee",
-              "display_name": "Huyết Nha Phệ",
+              "display_name": "Xích Nha Phệ",
               "radius": 65,
               "damage_multiplier": 1.3,
               "warning_time": 0.35,
@@ -14903,7 +14955,7 @@
             "payload": {
               "id": "C02",
               "type": "beast_melee",
-              "display_name": "Huyết Nha Phệ",
+              "display_name": "Xích Nha Phệ",
               "radius": 65,
               "damage_multiplier": 1.4,
               "warning_time": 0.35,
@@ -15622,7 +15674,7 @@
             "payload": {
               "id": "max_hp_buff",
               "display_name": "Cường Hóa Sinh Lực",
-              "description": "Tăng máu tối đa khi spawn.",
+              "description": "Tăng Sinh Lực tối đa khi spawn.",
               "params": {
                 "max_hp_multiplier": 1.25
               },
@@ -15634,7 +15686,7 @@
             "payload": {
               "id": "max_hp_buff",
               "display_name": "Cường Hóa Sinh Lực",
-              "description": "Tăng máu tối đa khi spawn.",
+              "description": "Tăng Sinh Lực tối đa khi spawn.",
               "params": {
                 "max_hp_multiplier": 1.25
               },
@@ -15646,7 +15698,7 @@
             "payload": {
               "id": "max_hp_buff",
               "display_name": "Cường Hóa Sinh Lực",
-              "description": "Tăng máu tối đa khi spawn.",
+              "description": "Tăng Sinh Lực tối đa khi spawn.",
               "params": {
                 "max_hp_multiplier": 1.25
               },
@@ -15658,7 +15710,7 @@
             "payload": {
               "id": "max_hp_buff",
               "display_name": "Cường Hóa Sinh Lực",
-              "description": "Tăng máu tối đa khi spawn.",
+              "description": "Tăng Sinh Lực tối đa khi spawn.",
               "params": {
                 "max_hp_multiplier": 1.25
               },
@@ -15670,7 +15722,7 @@
             "payload": {
               "id": "max_hp_buff",
               "display_name": "Cường Hóa Sinh Lực",
-              "description": "Tăng máu tối đa khi spawn.",
+              "description": "Tăng Sinh Lực tối đa khi spawn.",
               "params": {
                 "max_hp_multiplier": 1.25
               },
@@ -16121,7 +16173,7 @@
             "payload": {
               "id": "regeneration",
               "display_name": "Hồi Phục",
-              "description": "Hồi phần trăm máu tối đa mỗi giây.",
+              "description": "Hồi phần trăm Sinh Lực tối đa mỗi giây.",
               "params": {
                 "percent_max_hp_per_sec": 0.02
               },
@@ -16133,7 +16185,7 @@
             "payload": {
               "id": "regeneration",
               "display_name": "Hồi Phục",
-              "description": "Hồi phần trăm máu tối đa mỗi giây.",
+              "description": "Hồi phần trăm Sinh Lực tối đa mỗi giây.",
               "params": {
                 "percent_max_hp_per_sec": 0.02
               },
@@ -16145,7 +16197,7 @@
             "payload": {
               "id": "regeneration",
               "display_name": "Hồi Phục",
-              "description": "Hồi phần trăm máu tối đa mỗi giây.",
+              "description": "Hồi phần trăm Sinh Lực tối đa mỗi giây.",
               "params": {
                 "percent_max_hp_per_sec": 0.02
               },
@@ -16157,7 +16209,7 @@
             "payload": {
               "id": "regeneration",
               "display_name": "Hồi Phục",
-              "description": "Hồi phần trăm máu tối đa mỗi giây.",
+              "description": "Hồi phần trăm Sinh Lực tối đa mỗi giây.",
               "params": {
                 "percent_max_hp_per_sec": 0.02
               },
@@ -16169,7 +16221,7 @@
             "payload": {
               "id": "regeneration",
               "display_name": "Hồi Phục",
-              "description": "Hồi phần trăm máu tối đa mỗi giây.",
+              "description": "Hồi phần trăm Sinh Lực tối đa mỗi giây.",
               "params": {
                 "percent_max_hp_per_sec": 0.02
               },
@@ -16180,7 +16232,7 @@
       },
       "native_beast_bloodline_neutral_be584ae051e6b4e0": {
         "id": "native_beast_bloodline_neutral_be584ae051e6b4e0",
-        "display_name": "Cổ Huyết Bạo Thể",
+        "display_name": "Cổ Linh Bạo Thể",
         "element": "neutral",
         "kind": "native",
         "executor": "enemy_trait",
@@ -16189,8 +16241,8 @@
             "level": 1,
             "payload": {
               "id": "beast_bloodline",
-              "display_name": "Cổ Huyết Bạo Thể",
-              "description": "Một lần khi HP thấp: tăng sát thương và tốc độ di chuyển; không hồi máu.",
+              "display_name": "Cổ Linh Bạo Thể",
+              "description": "Một lần khi HP thấp: tăng sát thương và tốc độ di chuyển; không hồi Sinh Lực.",
               "params": {
                 "hp_below_pct": 0.3,
                 "atk_multiplier": 1.35,
@@ -16206,8 +16258,8 @@
             "level": 2,
             "payload": {
               "id": "beast_bloodline",
-              "display_name": "Cổ Huyết Bạo Thể",
-              "description": "Một lần khi HP thấp: tăng sát thương và tốc độ di chuyển; không hồi máu.",
+              "display_name": "Cổ Linh Bạo Thể",
+              "description": "Một lần khi HP thấp: tăng sát thương và tốc độ di chuyển; không hồi Sinh Lực.",
               "params": {
                 "hp_below_pct": 0.3,
                 "atk_multiplier": 1.35,
@@ -16223,8 +16275,8 @@
             "level": 3,
             "payload": {
               "id": "beast_bloodline",
-              "display_name": "Cổ Huyết Bạo Thể",
-              "description": "Một lần khi HP thấp: tăng sát thương và tốc độ di chuyển; không hồi máu.",
+              "display_name": "Cổ Linh Bạo Thể",
+              "description": "Một lần khi HP thấp: tăng sát thương và tốc độ di chuyển; không hồi Sinh Lực.",
               "params": {
                 "hp_below_pct": 0.3,
                 "atk_multiplier": 1.35,
@@ -16240,8 +16292,8 @@
             "level": 4,
             "payload": {
               "id": "beast_bloodline",
-              "display_name": "Cổ Huyết Bạo Thể",
-              "description": "Một lần khi HP thấp: tăng sát thương và tốc độ di chuyển; không hồi máu.",
+              "display_name": "Cổ Linh Bạo Thể",
+              "description": "Một lần khi HP thấp: tăng sát thương và tốc độ di chuyển; không hồi Sinh Lực.",
               "params": {
                 "hp_below_pct": 0.3,
                 "atk_multiplier": 1.35,
@@ -16257,8 +16309,8 @@
             "level": 5,
             "payload": {
               "id": "beast_bloodline",
-              "display_name": "Cổ Huyết Bạo Thể",
-              "description": "Một lần khi HP thấp: tăng sát thương và tốc độ di chuyển; không hồi máu.",
+              "display_name": "Cổ Linh Bạo Thể",
+              "description": "Một lần khi HP thấp: tăng sát thương và tốc độ di chuyển; không hồi Sinh Lực.",
               "params": {
                 "hp_below_pct": 0.3,
                 "atk_multiplier": 1.35,

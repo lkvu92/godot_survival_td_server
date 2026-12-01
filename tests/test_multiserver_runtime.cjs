@@ -22,12 +22,14 @@ const keepAlive=setInterval(()=>{},1000);
   for(let i=0;i<30;i++){try{docker(['exec',pg,'pg_isready','-U','postgres','-d','nakama']);ready=true;break;}catch(_e){await sleep(500);}}
   assert(ready,'test PostgreSQL readiness');
   docker(['run','--rm','--network',network,'--entrypoint','/nakama/nakama','heroiclabs/nakama:3.24.2','migrate','up','--database.address','postgres@'+pg+':5432/nakama']);
-  docker(['run','-d','--name',app,'--network',network,'-p','127.0.0.1::7350','--mount','type=bind,src='+path.join(root,'nakama/data')+',dst=/nakama/data,readonly',
+  const startNakama=(environmentArgs=[])=>docker(['run','-d','--name',app,'--network',network,'-p','127.0.0.1::7350','--mount','type=bind,src='+path.join(root,'nakama/data')+',dst=/nakama/data,readonly',
     '--entrypoint','/nakama/nakama','heroiclabs/nakama:3.24.2','--name','c143test','--database.address','postgres@'+pg+':5432/nakama',
     '--socket.max_request_size_bytes','8388608','--runtime.path','/nakama/data','--runtime.js_entrypoint','build/index.js','--runtime.env','MULTI_SERVER_ENABLED=true',
     '--runtime.env','CONFIG_ADMIN_USER_ID=00000000-0000-0000-0000-000000000143','--runtime.env','MONETIZATION_MODE=mock',
+    ...environmentArgs,
     '--runtime.http_key','c143-test-key','--runtime.env','MONETIZATION_VERIFIER_SECRET=c143-test-secret',
-    '--runtime.env','ADMOB_REWARDED_UNIT_ID_DEVELOP=c143-test-unit','--logger.level','WARN']);created.app=true;
+    '--runtime.env','ADMOB_REWARDED_UNIT_ID_DEVELOP=c143-test-unit','--logger.level','WARN']);
+  startNakama();created.app=true;
   const port=docker(['inspect','-f','{{(index (index .NetworkSettings.Ports "7350/tcp") 0).HostPort}}',app]);
   assert(/^\d+$/.test(port));base='http://127.0.0.1:'+port;
   ready=false;for(let i=0;i<40;i++){try{await http('/healthcheck');ready=true;break;}catch(_e){if(i>2&&docker(['inspect','-f','{{.State.Running}}',app])!=='true')break;await sleep(500);}}
@@ -71,16 +73,32 @@ const keepAlive=setInterval(()=>{},1000);
   // Remove only this test fixture before continuing; raw legacy sentinel is recreated below.
   sql(`DELETE FROM player_server_preferences WHERE account_id='${uid}';DELETE FROM player_characters WHERE account_id='${uid}';
     DELETE FROM storage WHERE user_id='${uid}';DELETE FROM server_migration_checkpoints WHERE id='legacy_to_s001_g1';DELETE FROM game_servers WHERE server_id='s001';`);
+  const settings=Object.fromEntries(['feature_unlocks','realm_milestones'].map(key=>
+    [key,JSON.parse(fs.readFileSync(path.join(root,'data',key+'.json'),'utf8'))]));
+  const smokeSnapshot={system:{...settings,min_app_version:'0.0.0',latest_app_version:'0.0.0',
+    compliance_policy:{schema_version:1,revision:1,game_id:'smoke',guardian_below_age:16,
+      guardian_phone_max_accounts:3,provider:'mock',otp_ttl_seconds:300,otp_max_attempts:5,
+      otp_resend_seconds:60,otp_rate_window_seconds:3600,otp_rate_account_max:5,otp_rate_phone_max:5,
+      otp_rate_ip_max:30,lease_seconds:45,age_bands:[{below_age:18,per_game_seconds:3600,total_seconds:10800}]},
+    mailbox:{warning_hours:24,retention_days:7},
+    stamina_max:30,stamina_storage_max:200,stamina_purchase_amount:15,
+    stamina_regen_interval_sec:300,stamina_regen_amount:1,stamina_purchase_prices:[30,40,50,60,70],
+    payment_enabled:true,ads_enabled:true,stamina_ad_reward:5,rewarded_ads:{schema_version:2,
+    placements:{stamina_dialog_ad:{type:'stamina',amount:5,daily_limit:2}}}},game_play:{}};
   sql(`INSERT INTO remote_config_releases(config_version,snapshot,min_app_version,latest_app_version,store_url)
-    VALUES(1,'{"system":{"payment_enabled":true,"rewarded_ads":{"schema_version":2,"placements":{"stamina_dialog_ad":{"type":"stamina","amount":5,"daily_limit":2}}}},"game_play":{}}','0.0.0','0.0.0','') ON CONFLICT(config_version) DO UPDATE SET snapshot=EXCLUDED.snapshot,min_app_version=EXCLUDED.min_app_version,latest_app_version=EXCLUDED.latest_app_version;
+    VALUES(1,$snapshot$${JSON.stringify(smokeSnapshot)}$snapshot$,'0.0.0','0.0.0','') ON CONFLICT(config_version) DO UPDATE SET snapshot=EXCLUDED.snapshot,min_app_version=EXCLUDED.min_app_version,latest_app_version=EXCLUDED.latest_app_version;
     INSERT INTO game_servers(server_id,display_name,status,allow_new_characters,config_version) VALUES('s001','S1','open',TRUE,1),('s002','S2','open',TRUE,1),('s003','S3','open',TRUE,1);
     INSERT INTO player_characters(account_id,server_id,generation,status) VALUES('${uid}','s001',1,'ready'),('${uid}','s002',1,'ready');
     INSERT INTO storage(collection,key,user_id,value,version,read,write) VALUES
       ('player_profiles','main','${uid}','{"display_name":"Legacy sentinel"}','v1',0,0),
-      ('player_profiles','s001:g1:main','${uid}','{"display_name":"S1 before","name_changes_used":0,"avatar_url":"hero_1"}','v1',0,0),
-      ('player_profiles','s002:g1:main','${uid}','{"display_name":"S2 sentinel","name_changes_used":0}','v1',0,0),
+      ('player_profiles','s001:g1:main','${uid}','{"display_name":"S1 before","name_changes_used":0,"avatar_url":"hero_1","level":25}','v1',0,0),
+      ('player_profiles','s002:g1:main','${uid}','{"display_name":"S2 sentinel","name_changes_used":0,"level":25}','v1',0,0),
       ('player_identity','s001:g1:name','${uid}','{"display_name":"S1 before","name_changes_used":0}','v1',0,0),
+      ('player_heroes','s001:g1:states','${uid}','{"heroes":[{"hero_id":"hero_1","owned":true,"level":1}]}','v1',0,0),
+      ('compliance_activation','profile','${uid}','{"birth_date":"1990-01-01","is_phone_verified":true,"verification_method":"mock"}','v1',0,0),
       ('player_inventory','s001:g1:items','${uid}','{"items":[]}','v1',0,0);`);
+  const accountLinkOnly=process.argv.includes('--account-link-only');
+  if(!accountLinkOnly){
   assert.equal((await call('get_config_bootstrap',{platform:'ios'})).reason,'SERVER_REQUIRED');
   assert.equal((await call('get_config_bootstrap',{platform:'ios',server_id:'s001',generation:1})).status,'ok');
   assert.equal((await call('get_trial_tower_status',{})).reason,'SERVER_REQUIRED');
@@ -95,7 +113,8 @@ const keepAlive=setInterval(()=>{},1000);
   console.log('PASS native trial tower: registered authenticated RPC, seeded 30 floors, daily tickets and S1/S2 private isolation');
   if(process.argv.includes('--trial-tower-only')) {
     const towerContext={server_id:'s001',generation:1};
-    sql(`INSERT INTO storage(collection,key,user_id,value,version,read,write) VALUES('player_heroes','s001:g1:states','${uid}','{"heroes":[{"hero_id":"hero_1","owned":true,"level":10}]}','tower-test',0,0)`);
+    sql(`UPDATE storage SET value='{"heroes":[{"hero_id":"hero_1","owned":true,"level":10}]}',version='tower-test'
+      WHERE user_id='${uid}' AND collection='player_heroes' AND key='s001:g1:states'`);
     sql(`UPDATE storage SET value=value||'{"element_affinities":{"fire":55,"water":40},"elements":{"fire":10,"water":5}}'::jsonb WHERE collection='player_profiles' AND key='s001:g1:main' AND user_id='${uid}'`);
     const gearId=sql("SELECT id FROM game_items WHERE category='talisman' ORDER BY id LIMIT 1");
     const towerGear={items:[{item_id:gearId,instance_id:'tower-gear-test',is_equipped:true,quantity:1,durability:100,level:1,current_stats:{atk:500,def:50,hp:2000}}]};
@@ -167,6 +186,7 @@ const keepAlive=setInterval(()=>{},1000);
   const renamed=await call('rename_player',{server_id:'s001',generation:1,display_name:'Native Player'});
   assert.equal(renamed.success,true,JSON.stringify(renamed));
   assert.equal(sql("SELECT value->>'display_name' FROM storage WHERE collection='player_profiles' AND key='s001:g1:main'"),'Native Player');
+  }
   const loser='00000000-0000-0000-0000-000000000144',ticket='00000000-0000-0000-0000-000000000145';
   sql(`INSERT INTO users(id,username,google_id) VALUES('${loser}','google_fixture','verified_google_fixture');
     INSERT INTO game_servers(server_id,display_name,status,config_version) VALUES('s004','S4','open',1);
@@ -177,6 +197,30 @@ const keepAlive=setInterval(()=>{},1000);
       (SELECT jsonb_object_agg(id::TEXT,jsonb_build_object('email',email,'google',google_id,'password',password,'custom',custom_id,'disabled',disable_time)) FROM users WHERE id IN('${uid}','${loser}')),
       (SELECT jsonb_object_agg(user_id::TEXT||'/'||collection||'/'||key,version) FROM storage WHERE user_id IN('${uid}','${loser}')),
       account_link_finance_snapshot('${uid}','${loser}'),multi_account_link_snapshot('${uid}','${loser}');`);
+  sql(fs.readFileSync(path.join(root,'migrations/277_economy.sql'),'utf8'));
+  sql(`BEGIN;
+    INSERT INTO log_economy.resource_operation(operation_id,user_id,scope,source,ref_id,request_hash,op_date,result)
+    VALUES('link-guard-fixture','${loser}','s004:g1','test','fixture','fixture',current_date,'{}');
+    DO $test$
+    BEGIN
+      BEGIN
+        PERFORM commit_google_account_link('${ticket}','${uid}','${uid}');
+        RAISE EXCEPTION 'Legacy link accepted a C277 account';
+      EXCEPTION WHEN raise_exception THEN
+        IF SQLERRM <> 'ACCOUNT_LINK_ECONOMY_TRANSFER_REQUIRED' THEN RAISE; END IF;
+      END;
+      BEGIN
+        PERFORM commit_multi_google_account_link('${ticket}','${uid}','${uid}');
+        RAISE EXCEPTION 'Multi-server link accepted a C277 account';
+      EXCEPTION WHEN raise_exception THEN
+        IF SQLERRM <> 'ACCOUNT_LINK_ECONOMY_TRANSFER_REQUIRED' THEN RAISE; END IF;
+      END;
+      IF EXISTS(SELECT 1 FROM storage WHERE user_id='${uid}' AND key='s004:g1:main')
+        OR NOT EXISTS(SELECT 1 FROM log_economy.resource_operation WHERE operation_id='link-guard-fixture' AND user_id='${loser}')
+        OR EXISTS(SELECT 1 FROM account_link_intents WHERE id='${ticket}' AND status='completed')
+      THEN RAISE EXCEPTION 'Blocked link changed account ownership'; END IF;
+    END $test$;
+    ROLLBACK;`);
   const merge=JSON.parse(sql(`SELECT commit_multi_google_account_link('${ticket}','${uid}','${uid}')`));
   assert.equal(merge.winner_id,uid);
   assert.equal(JSON.parse(sql(`SELECT commit_multi_google_account_link('${ticket}','${uid}','${uid}')`)).replayed,true);
@@ -184,17 +228,21 @@ const keepAlive=setInterval(()=>{},1000);
   assert.equal(sql(`SELECT status FROM player_characters WHERE account_id='${uid}' AND server_id='s004'`),'ready');
   assert.equal(sql(`SELECT google_id FROM users WHERE id='${uid}'`),'verified_google_fixture');
   assert.equal(sql(`SELECT status FROM account_link_state WHERE user_id='${loser}'`),'archived');
+  console.log('PASS legacy and multi-server link reject C277 ownership changes atomically');
+  if(accountLinkOnly)return;
   assert.equal(sql("SELECT value->>'display_name' FROM storage WHERE collection='player_profiles' AND key='s002:g1:main'"),'S2 sentinel');
   assert.equal(sql("SELECT value->>'display_name' FROM storage WHERE collection='player_profiles' AND key='main'"),'Legacy sentinel');
   assert.equal(sql("SELECT active_requests FROM game_servers WHERE server_id='s001'"),'0');
   const serverCards=await call('list_servers',{});
   const s1Card=serverCards.servers.find(s=>s.server_id==='s001');
   assert.strictEqual(serverCards.servers.find(s=>s.server_id==='s003').has_character,false,'missing character returns false, never SQL null');
-  assert.equal(s1Card.character_name,'Native Player');assert.equal(s1Card.character_level,1);
+  assert.equal(s1Card.character_name,'Native Player');assert.equal(s1Card.character_level,25);
   assert(serverCards.servers.every((s,i,list)=>i===0||Number(list[i-1].created_at_ms)>=Number(s.created_at_ms)),'newest-first API order');
+  const vipConfig=JSON.parse(fs.readFileSync(path.join(root,'data','vip_config.json'),'utf8'));
+  vipConfig.product_exp={...vipConfig.product_exp,c143pack:500};
   sql(`INSERT INTO game_store_products(product_id,pack_id,display_name,active) VALUES('c143pack','c143pack','Test pack',TRUE);
     INSERT INTO game_store_product_rewards(product_id,line_no,reward_type,reward_id,quantity) VALUES('c143pack',1,'currency','gems',10);
-    INSERT INTO game_content_configs(id,payload) VALUES('vip','{"max_level":1,"levels":[{"level":1,"min_exp":500}],"product_exp":{"c143pack":500}}')
+    INSERT INTO game_content_configs(id,payload) VALUES('vip',$vip$${JSON.stringify(vipConfig)}$vip$)
       ON CONFLICT(id) DO UPDATE SET payload=EXCLUDED.payload;`);
   const buy=async sid=>call('create_purchase_order',{server_id:sid,generation:1,platform:'android',product_id:'c143pack'});
   const order1=await buy('s001'),order2=await buy('s002');assert.equal(order1.status,'success',JSON.stringify(order1));assert.equal(order2.status,'success',JSON.stringify(order2));
@@ -202,17 +250,20 @@ const keepAlive=setInterval(()=>{},1000);
   assert.equal((await buy('s001')).data.purchase_order_id,order1.data.purchase_order_id,'pending order replay');
   const claim=async(sid,id)=>call('iap_claim',{server_id:sid,generation:1,platform:'android',purchase_order_id:id});
   assert.equal((await claim('s002',order1.data.purchase_order_id)).reason,'ORDER_TARGET_MISMATCH');
-  const paid=await claim('s001',order1.data.purchase_order_id);assert.equal(paid.status,'success',JSON.stringify(paid));
+  const paid=await claim('s001',order1.data.purchase_order_id);
+  assert.equal(paid.status,'success',paid.status==='success' ? undefined :
+    JSON.stringify(paid)+'\n'+docker(['logs','--tail','12',app]));
   assert.equal(paid.data.vip.exp,500,'VIP credited in original character');
   assert.equal((await claim('s001',order1.data.purchase_order_id)).status,'success');
   const mailbox=async(name,body={})=>call('mail_'+name,{server_id:'s001',generation:1,...body});
   let inbox=await mailbox('list');assert.equal(inbox.success,true,JSON.stringify(inbox));
-  assert.equal(inbox.mails.length,1,'purchase delivered through inbox');
-  const purchaseMail=inbox.mails[0].id;
-  assert.equal(inbox.mails[0].expires_at_ms,null,'paid rewards do not expire');
-  assert.equal(inbox.summary.unread_count,1);
+  const purchaseMails=inbox.mails.filter(mail=>mail.source_type==='purchase');
+  assert.equal(purchaseMails.length,1,'purchase delivered through inbox exactly once');
+  const purchaseMail=purchaseMails[0].id;
+  assert.equal(purchaseMails[0].expires_at_ms,null,'paid rewards do not expire');
+  assert(inbox.summary.unread_count>=1);
   assert.equal((await mailbox('delete',{id:purchaseMail})).code,'UNCLAIMED_REWARD');
-  assert.equal((await mailbox('open',{id:purchaseMail})).summary.unread_count,0);
+  assert.equal((await mailbox('open',{id:purchaseMail})).summary.unread_count,inbox.summary.unread_count-1);
   assert.equal((await call('mail_claim',{server_id:'s002',generation:1,id:purchaseMail})).code,'MAIL_NOT_FOUND');
   const parallel=await Promise.all([mailbox('claim',{id:purchaseMail}),mailbox('claim',{id:purchaseMail})]);
   assert(parallel.some(r=>r.success===true),JSON.stringify(parallel));
@@ -236,13 +287,23 @@ const keepAlive=setInterval(()=>{},1000);
   assert.equal((await mailbox('open',{id:expired.delivery.id})).success,true);
   const expiring=await send({...gift,source_id:'native:expiring',expires_at_ms:Date.now()+3600000});
   assert.equal((await mailbox('list',{filter:'expiring'})).mails[0].id,expiring.delivery.id);
-  for(let n=0;n<28;n++)assert.equal((await send({source_id:'bulk:'+n,title:'Bulk '+n,body:'Test',category:n%2?'battle_report':'system',attachments:[{type:'resource',id:'gold',amount:1}]})).success,true);
+  const batchMailIds=new Set([expiring.delivery.id]);
+  for(let n=0;n<28;n++){
+    const sent=await send({source_id:'bulk:'+n,title:'Bulk '+n,body:'Test',category:n%2?'battle_report':'system',attachments:[{type:'resource',id:'gold',amount:1}]});
+    assert.equal(sent.success,true,JSON.stringify(sent));
+    batchMailIds.add(sent.delivery.id);
+  }
   inbox=await mailbox('list');assert.equal(inbox.mails.length,20);assert(inbox.next_cursor);
   const page2=await mailbox('list',{cursor:inbox.next_cursor});assert(page2.mails.length>0);assert(!inbox.mails.some(a=>page2.mails.some(b=>a.id===b.id)));
   assert((await mailbox('list',{filter:'battle_report'})).mails.every(m=>m.category==='battle_report'));
-  let cursor='',processed=0;
-  do{const r=await mailbox('claim_all',{cursor});assert.equal(r.success,true,JSON.stringify(r));processed+=r.results.filter(x=>x.success).length;cursor=r.next_cursor;}while(cursor);
-  assert.equal(processed,29,'all eligible mail across batch boundary');
+  let cursor='';
+  do{
+    const r=await mailbox('claim_all',{cursor});
+    assert.equal(r.success,true,JSON.stringify(r));
+    for(const row of r.results)if(row.success)batchMailIds.delete(row.id);
+    cursor=r.next_cursor;
+  }while(cursor);
+  assert.equal(batchMailIds.size,0,'all fixture mail across batch boundary');
   assert.equal(sql("SELECT value->'resources'->>'gold' FROM storage WHERE key='s001:g1:main'"),'62');
   const campaign=await call('mail_admin_campaign',{server_id:'s001',generation:1,campaign_id:'native:campaign',title:'Maintenance',body:'Offline notice'});assert.equal(campaign.success,true,JSON.stringify(campaign));
   const staleMail=await send({...gift,source_id:'native:retention',expires_at_ms:Date.now()-8*86400000});assert.equal(staleMail.success,true);
@@ -277,7 +338,8 @@ const keepAlive=setInterval(()=>{},1000);
   const ad1=await ad('s001'),ad2=await ad('s002');assert.equal(ad1.status,'success',JSON.stringify(ad1));assert.equal(ad2.status,'success',JSON.stringify(ad2));
   assert.notEqual(ad1.data.ad_session_id,ad2.data.ad_session_id,'request IDs are character-scoped');
   assert.equal((await call('confirm_rewarded_ad',{server_id:'s001',generation:1,ad_session_id:ad2.data.ad_session_id})).reason,'AD_TARGET_MISMATCH');
-  assert.equal((await call('confirm_rewarded_ad',{server_id:'s002',generation:1,ad_session_id:ad2.data.ad_session_id})).status,'success');
+  const confirmedAd=await call('confirm_rewarded_ad',{server_id:'s002',generation:1,ad_session_id:ad2.data.ad_session_id});
+  assert.equal(confirmedAd.status,'success',JSON.stringify(confirmedAd));
   const made=await call('create_character',{server_id:'s003',generation:1});assert.equal(made.success,true,JSON.stringify(made));
   assert.equal((await call('enter_server',{server_id:'s003',generation:1})).success,true);
   assert.equal((await call('iap_claim',{server_id:'s001',generation:1,platform:'ios'})).code,404);
@@ -298,7 +360,9 @@ const keepAlive=setInterval(()=>{},1000);
   const reset=await lifecycle('execute',execution);assert.equal(reset.success,true,JSON.stringify(reset));
   assert.equal((await lifecycle('execute',execution)).success,true,'request replay');
   assert.equal(sql("SELECT generation FROM game_servers WHERE server_id='s002'"),'2');
-  assert.equal(sql("SELECT COUNT(*) FROM storage WHERE key='s002:g1:main'"),'1','reset retains snapshot namespace');
+  const retainedProfileCount=()=>sql(`SELECT COUNT(*) FROM storage
+    WHERE collection='player_profiles' AND key='s002:g1:main' AND user_id='${uid}'`);
+  assert.equal(retainedProfileCount(),'1','reset retains snapshot namespace');
   assert.equal((await lifecycle('enable',{server_id:'s002',expected_revision:2,reason:'test reenable'})).success,true);
   assert.equal((await call('create_character',{server_id:'s002',generation:2})).success,true,'retired character can recreate');
   assert.equal((await call('enter_server',{server_id:'s002',generation:2})).success,true);
@@ -312,7 +376,7 @@ const keepAlive=setInterval(()=>{},1000);
   assert.equal(stepped.job.status,'succeeded',JSON.stringify(stepped));
   assert.equal(sql("SELECT status FROM game_servers WHERE server_id='s002'"),'deleted');
   assert.equal(sql("SELECT COUNT(*) FROM storage WHERE key LIKE 's002:g2:%'"),'0');
-  assert.equal(sql("SELECT COUNT(*) FROM storage WHERE key='s002:g1:main'"),'1','retired generation requires retained cleanup');
+  assert.equal(retainedProfileCount(),'1','retired generation requires retained cleanup');
   assert.equal(sql("SELECT value->>'display_name' FROM storage WHERE collection='player_profiles' AND key='s001:g1:main'"),'Native Player');
   const cleanupScope={server_id:'s002',action:'cleanup',expected_generation:1,expected_revision:6,reason:'retired generation cleanup'};
   const cp=await lifecycle('plan',cleanupScope);assert.equal(cp.success,true,JSON.stringify(cp));
@@ -350,26 +414,62 @@ const keepAlive=setInterval(()=>{},1000);
   const sweepConfig=require('vm').runInContext('SWEEP_DEFAULTS',sweepVm);
   assert(sweepConfig,'seed system sweep config');
   sql(`UPDATE remote_config_releases SET snapshot=jsonb_set(snapshot,'{system,stage_sweep}',${"'"+JSON.stringify(sweepConfig).replace(/'/g,"''")+"'"}::JSONB,TRUE) WHERE config_version=1`);
-  const sweepStage=sql("SELECT s.id FROM game_stages s JOIN game_stage_levels l ON l.stage_id=s.id AND l.level_id='normal' WHERE s.arc_id<>'arc_0' ORDER BY s.id LIMIT 1");
+  const sweepStage=sql(`SELECT s.id FROM game_stages s
+    JOIN game_arcs a ON a.id=s.arc_id
+    JOIN game_stage_levels l ON l.stage_id=s.id AND l.level_id='normal'
+    WHERE a.id=(SELECT id FROM game_arcs WHERE id<>'arc_0' ORDER BY sort_order LIMIT 1)
+    ORDER BY s.sort_order,s.id LIMIT 1`);
+  // Mock purchases and mock compliance use different runtime environments.
+  docker(['rm','-f',app]);created.app=false;
+  startNakama(['--runtime.env','APP_ENVIRONMENT=develop','--runtime.env','COMPLIANCE_ALLOW_MOCK=true']);
+  created.app=true;
+  base='http://127.0.0.1:'+docker(['inspect','-f','{{(index (index .NetworkSettings.Ports "7350/tcp") 0).HostPort}}',app]);
+  for(let attempt=0;;attempt++){
+    try{await http('/healthcheck');break;}
+    catch(error){
+      if(attempt===39||docker(['inspect','-f','{{.State.Running}}',app])!=='true')
+        throw Error('Combat fixture Nakama did not start: '+docker(['logs','--tail','12',app]),{cause:error});
+      await sleep(250);
+    }
+  }
+  assert.equal(sql("SELECT COUNT(*) FROM monetization_ad_rewards WHERE client_request_id='same_request_both_servers'"),'2');
+  console.log('PASS Nakama restart preserves both scoped rewarded-ad requests');
   const sweepHero=sql('SELECT id FROM game_heroes ORDER BY id LIMIT 1');
   assert(/^[a-zA-Z0-9_]+$/.test(sweepStage)&&/^[a-zA-Z0-9_]+$/.test(sweepHero));
   sql(`UPDATE game_stage_levels SET loot_table='[]',boss_loot_table='[]',gold_reward=10 WHERE stage_id='${sweepStage}' AND level_id='normal'`);
   const sweepScope={server_id:'s003',generation:1};
-  const nativeFixture=()=>sql(`DELETE FROM storage WHERE user_id='${uid}' AND key IN('s003:g1:active');
+  const stageBody={...sweepScope,stage_id:sweepStage,level_id:'normal',hero_id:sweepHero,combat_items_protocol:1};
+  const nativeFixture=()=>sql(`DELETE FROM storage WHERE user_id='${uid}' AND key='s003:g1:active'
+      AND collection IN ('player_stage_runs','player_combat_items');
     UPDATE storage SET value=jsonb_build_object('level',10,'exp',0,'stamina',20,'resources',jsonb_build_object('gold',0),'stage_grades',jsonb_build_object('${sweepStage}:normal','S'),'unlocked_stages',jsonb_build_array(jsonb_build_object('stage_id','${sweepStage}','unlocked_levels',jsonb_build_array('normal')))),version=md5(random()::TEXT)
       WHERE user_id='${uid}' AND collection='player_profiles' AND key='s003:g1:main';
     UPDATE storage SET value='{"items":[{"item_id":"campaign_sweep_ticket","quantity":20}]}',version=md5(random()::TEXT)
       WHERE user_id='${uid}' AND collection='player_inventory' AND key='s003:g1:items';
     UPDATE storage SET value='{"heroes":[{"hero_id":"${sweepHero}","owned":true,"level":1,"exp":0}]}',version=md5(random()::TEXT)
       WHERE user_id='${uid}' AND collection='player_heroes' AND key='s003:g1:states';`);
+  nativeFixture();
+  const standaloneStage=await call('start_stage',stageBody);
+  assert.equal(standaloneStage.success,true,JSON.stringify(standaloneStage));
   for(let attempt=0;attempt<5;attempt++){
     nativeFixture();
     const sweepBody={...sweepScope,stage_id:sweepStage,level_id:'normal',hero_id:sweepHero,rounds:2,request_id:'native_sweep_race_'+attempt};
-    const results=await Promise.allSettled([call('start_sweep',sweepBody),call('start_stage',{...sweepScope,stage_id:sweepStage,level_id:'normal'})]);
+    const results=await Promise.allSettled([call('start_sweep',sweepBody),call('start_stage',stageBody)]);
+    for(const result of results)if(result.status==='rejected')
+      assert.match(String(result.reason),/HTTP 500:.*(?:storage write rejected|FEATURE_PROFILE_CONFLICT)/i);
     const successes=results.filter(r=>r.status==='fulfilled'&&r.value.success===true);
     assert.equal(successes.length,1,JSON.stringify(results));
     const state=JSON.parse(sql(`SELECT value FROM storage WHERE user_id='${uid}' AND collection='player_profiles' AND key='s003:g1:main'`));
-    if(state.sweep){assert.equal(state.sweep.status,'running');assert.equal((await call('start_stage',{...sweepScope,stage_id:sweepStage,level_id:'normal'})).code,'SWEEP_ACTIVE');}
+    const activeRunCount=sql(`SELECT count(*) FROM storage WHERE user_id='${uid}'
+      AND collection='player_stage_runs' AND key='s003:g1:active' AND value->>'status'='active'`);
+    if(results[0].status==='fulfilled'&&results[0].value.success===true){
+      assert.equal(state.sweep.status,'running');
+      assert.equal(activeRunCount,'0');
+      assert.equal((await call('start_stage',stageBody)).code,'SWEEP_ACTIVE');
+    }else{
+      assert.equal(activeRunCount,'1');
+      assert(!state.sweep);
+      assert.equal((await call('start_sweep',sweepBody)).code,'COMBAT_ACTIVE');
+    }
   }
   nativeFixture();
   const nativeStart={...sweepScope,stage_id:sweepStage,level_id:'normal',hero_id:sweepHero,rounds:2,request_id:'native_sweep_worker'};
@@ -393,4 +493,4 @@ const keepAlive=setInterval(()=>{},1000);
   // Exact generated names only. No existing project/container/volume is removed.
   for(const [flag,name] of [['app',app],['pg',pg]])if(created[flag])docker(['rm','-f',name]);
   if(created.network)docker(['network','rm',network]);
-}})().catch(error=>{console.error(error.message);process.exitCode=1;});
+}})().catch(error=>{console.error(error.stack||error);process.exitCode=1;});

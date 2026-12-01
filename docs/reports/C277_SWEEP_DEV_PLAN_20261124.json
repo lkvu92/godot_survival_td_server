@@ -1,0 +1,9 @@
+{
+  "status": "PLAN_ONLY",
+  "flags_changed": false,
+  "scopes_imported": false,
+  "legacy_pouch_changed": false,
+  "scope": "flag-off adapter deployment on shared local sv1/sv2",
+  "migration_sha256": "47811bed9f3b09fc7258293cbe3c3f1d34800fa5770a0cfd3fd55738aa06364f",
+  "runtime_sha256": "4b5af40c4a0fc2e1db091abbd281666edc92e5a07cb9590d3000755856d2a6f5"
+}

@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "scope": "owned hero and skill input compiler; no combat verdict or handler cutover",
+  "checks": [
+    "explicit_owned_state_and_catalog_inputs_exclude_profile_metadata_cached_stats_and_descriptions",
+    "selected_hero_and_exact_bounded_pool_query_include_neutral_basic_without_full_catalog_fetch",
+    "profile_state_catalog_skill_and_leveling_mutation_cannot_change_detached_snapshot",
+    "jsonb_key_order_and_driver_bytes_roundtrip_without_recomputing_inputs",
+    "sql_jsonb_columns_use_shared_binary_decoder",
+    "missing_false_or_duplicate_ownership_has_no_free_hero_fallback_or_catalog_reads",
+    "owner_scope_source_and_hero_account_level_admission_fail_closed",
+    "missing_pool_definitions_non_neutral_basic_and_malformed_levels_or_stats_reject",
+    "stored_schema_unknown_fields_elements_and_progression_tamper_reject",
+    "node_depth_string_array_field_and_source_byte_budgets_limit_input",
+    "optional_absent_root_metadata_is_explicit_null_without_invented_player_stats"
+  ],
+  "artifact_sha256": {
+    "nakama/data/modules/build/resource_rpc.js": "b12d67c91a41ed341de65cfcefdceaee5265b98a28ad5d2635ad4b077204da32",
+    "nakama/data/modules/build/progression_rpc.js": "20e288cd7b91680d79461b086ced69007b840937f8adc6af2f0830fd93708a8b",
+    "nakama/data/modules/build/config_rpc.js": "7f57203f8b2e039b14c85075f82716356ee5e07e07784c0e03b38081aeea4f52",
+    "nakama/data/modules/progression_rpc.ts": "f64f3b8a3d52131cb30fa2cbfa3d9e8f14cd4607b035db8ae81afb8270d4d32a",
+    "tests/test_logging_campaign_hero_inputs.cjs": "98bdffa5f7e6cfd430576718ff4c5b8de46d7c9fa0c853eed608d64993d9c313"
+  },
+  "not_covered": [
+    "equipment/combat-rule assembly",
+    "catalog revision consistency and native planner integration",
+    "handler/client routing and validated in-match skill progression",
+    "SQL wire bound before driver decode",
+    "production capacity/rollout"
+  ]
+}

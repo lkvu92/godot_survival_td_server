@@ -4,12 +4,12 @@ const data=path.resolve(__dirname,'../data'),file=path.join(data,'c239_arc5_migr
 const ELEMENTS=['metal','water','wood','fire','earth'];
 // id, role, base HP/ATK/DEF, per-level HP/ATK/DEF, speed, attack speed, range, gold.
 const GROWTH=[
- ['amber_spirit','ranger',50,9,1.1,6,1.8,0.2,58,0.8,340,16],
- ['sand_stalker','fast',42,5,0.7,5,0.8,0.15,96,1.15,36,13],
- ['seismic_shaman','ranger',50,9,1.1,6,1.8,0.2,44,0.6,340,16],
- ['granite_colossus','tank',100,14,7,18,1.4,1.2,30,0.42,68,22],
- ['earth_titan','boss',2200,34,9,320,7,1.6,28,0.45,95,150],
- ['primordial_god','boss',2200,34,9,320,7,1.6,28,0.55,400,150]
+ ['amber_spirit','ranger',50,9,1.1,6,1.8,0.2,46.4,0.8,340,16],
+ ['sand_stalker','fast',42,5,0.7,5,0.8,0.15,76.8,1.15,36,13],
+ ['seismic_shaman','ranger',50,9,1.1,6,1.8,0.2,35.2,0.6,340,16],
+ ['granite_colossus','tank',100,14,7,18,1.4,1.2,24,0.42,68,22],
+ ['earth_titan','boss',2200,34,9,320,7,1.6,11.2,0.225,95,150],
+ ['primordial_god','boss',2200,34,9,320,7,1.6,11.2,0.275,400,150]
 ];
 function build(){
  const native=require('./creep_boss_skill_atlas.cjs').load(),enemies=Object.fromEntries(read('enemies').map(e=>[e.id,e])),species={};
@@ -25,7 +25,7 @@ function build(){
     const passive=lv=>binding.generic_skills.map(ref=>({...ref,level:lv,slot:'generic_skills'}));
     const loadouts=lv=>Object.fromEntries(ELEMENTS.map(element=>[element,[{skill_id:attack(element,enemy.attack_type==='ranged'),level:lv,slot:'attack_skill'},...passive(lv)]]));
     const bossSkills=lv=>[{skill_id:'shared_neutral_basic',level:lv,slot:'attack_skill'},...binding.boss_skills.map(ref=>({...ref,level:lv,slot:'boss_skills'})),...passive(lv),{...native.defaults.boss_skills.control_resistance_growth,level:lv,slot:'boss_skills'}];
-    const entry={species_id:'a5_'+enemy.id,level,count:old.count,interval:old.interval,start_delay:old.start_delay||0,boss,spawn_role:old.spawn_role||'normal',formation_lead_seconds:old.formation_lead_seconds||0,exp:old.modifiers?.exp??enemy.reward.exp,skills:boss?bossSkills(1):[],difficulty_overrides:{epic:{level:level+1},legend:{level:level+2}}};
+    const entry={species_id:'a5_'+enemy.id,level,count:old.count,interval:old.interval,start_delay:old.start_delay||0,boss,spawn_role:old.spawn_role||'normal',formation_lead_seconds:old.formation_lead_seconds||0,exp:old.modifiers?.exp??enemy.reward.exp,skills:boss?bossSkills(1):[],difficulty_overrides:{epic:{level:level+5},legend:{level:level+10}}};
     if(boss){entry.elements=['earth'];entry.difficulty_overrides.epic.skills=bossSkills(2);entry.difficulty_overrides.legend.skills=bossSkills(3);}else{const weights=Object.fromEntries(ELEMENTS.map(e=>[e,(e==='earth'?.7:0)+(e===enemy.element?.3:0)]));entry.random_elements={pool:ELEMENTS.filter(e=>weights[e]>0),weights,count:1,second_element_chance:0};entry.skills_by_element=loadouts(1);entry.difficulty_overrides.epic.skills_by_element=loadouts(2);entry.difficulty_overrides.legend.skills_by_element=loadouts(3);}
     return entry;
    });

@@ -1,0 +1,45 @@
+{
+  "status": "PASS",
+  "contract_version": "1.50.0",
+  "recorded_at": "2026-11-16T10:41:09.281876+00:00",
+  "scope": "controlled feature planner receipt race; no broad rollout acceptance",
+  "commands": [
+    {
+      "command": "node tests/test_logging_resource_rpc.cjs",
+      "exit_code": 0
+    },
+    {
+      "command": "python tests/test_logging_nakama_bridge.py",
+      "exit_code": 0,
+      "log": "tmp/C277_v157_native.log"
+    }
+  ],
+  "checks": [
+    "matching_committed_receipt_returned_before_second_commit",
+    "negative_control_without_new_branch_throws_same_planner_conflict",
+    "absent_receipt_preserves_conflict",
+    "changed_command_rejected",
+    "wrong_scope_receipt_not_adopted",
+    "native_legacy_and_character_winner_between_begin_and_feature_read",
+    "native_loser_zero_commit_and_single_ledger_grant"
+  ],
+  "artifact_sha256": {
+    "nakama/data/modules/resource_rpc.ts": "d0d8b1a5ebeb4f46f4632564879be749a4c787fa5a4905f86b14bb1505f9bb5d",
+    "nakama/data/modules/build/resource_rpc.js": "ee373bfc6c423998a3ac00dbb879cd09ae57873cd521e1e49f07dda0ba33e494",
+    "tests/test_logging_resource_rpc.cjs": "4a706f86e0361058f4b171127fb2546ba7d642ea4a9e7d6d8bafb871fb344843",
+    "tests/test_logging_nakama_bridge.py": "796ef0282a032f9bd8b023806013e022419b13d87b0a7644a7f2bb976f9943c4",
+    "tmp/C277_v150_native_fixed_fixture.log": "40215a2e902ec82abad8e294da69f4ea1db2c53db313be120023830de3d33a3e",
+    "tmp/C277_v151_native_assembled.log": "5ed9ca9b1bcaac0263669bcee1163a46c43988c8d4459a83b79f5393278bb8b0",
+    "tmp/C277_v152_native_ready.log": "2ab1cf31751a73afd2c80f999871e890174fa76c21369096c6f9b76b718b6910",
+    "tmp/C277_v153_native_final.log": "cae9e275d45036a6d09f28f4335f470cf26823920cfb1e7296bdedcaabfe6f10",
+    "tmp/C277_v154_native_fixed.log": "e789dccbff5d1996b4b9b427121309e90d4f91c87743a3fdf78ed04d8675de0f",
+    "tmp/C277_v155_native_session.log": "3c6f9bbd7fc8810f8de3033413e8ce2db7493e6a569bc565570e5a0fde9ffd5d",
+    "tmp/C277_v156_native.log": "c9e9959e174a3622151bcce6e0672d7839189e47e522a5d3802045bed152f547",
+    "tmp/C277_v157_native.log": "c4c506b30e30519a5e511efc046cfdde8e6c5bfea265a07910363cd5577f15dc"
+  },
+  "not_covered": [
+    "unique forensic attribution of historical generic ECONOMY_UNAVAILABLE log",
+    "all remaining writer/capacity/production gates"
+  ],
+  "last_verified_contract_version": "1.57.0"
+}

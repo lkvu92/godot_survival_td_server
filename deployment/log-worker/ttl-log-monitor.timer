@@ -1,0 +1,11 @@
+[Unit]
+Description=Evaluate TTL worker journal after each completed monitor invocation
+
+[Timer]
+OnBootSec=3min
+OnUnitInactiveSec=60s
+AccuracySec=5s
+Unit=ttl-log-monitor.service
+
+[Install]
+WantedBy=timers.target

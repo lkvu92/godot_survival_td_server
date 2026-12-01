@@ -1,0 +1,10 @@
+[Unit]
+Description=Run a bounded TTL match expiry batch after each completed invocation
+
+[Timer]
+OnBootSec=1min
+OnUnitInactiveSec=30s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

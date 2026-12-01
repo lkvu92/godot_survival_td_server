@@ -1,0 +1,304 @@
+{
+  "status": "PASS",
+  "observed_at": "2026-11-24T15:18:22.803298+00:00",
+  "virtual_users": 1,
+  "completed_users": 1,
+  "rounds_per_user": 1,
+  "cadence_ms": 50,
+  "elapsed_seconds": 6.234,
+  "total_requests": 22,
+  "effective_rps": 3.53,
+  "infra_errors": 0,
+  "expected_feature_locked": 3,
+  "business_rejections": 0,
+  "rejection_codes": {},
+  "assertions": {
+    "checkpoint_relogin_verified": 1,
+    "idempotent_replays_ok": 1,
+    "compliance_verified": 1
+  },
+  "routes": {
+    "abandon_run": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 51.75,
+      "p95_ms": 51.75,
+      "p99_ms": 51.75,
+      "max_ms": 51.75
+    },
+    "authenticate_custom": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 14.56,
+      "p95_ms": 14.56,
+      "p99_ms": 14.56,
+      "max_ms": 14.56
+    },
+    "compliance_otp_request": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 38.07,
+      "p95_ms": 38.07,
+      "p99_ms": 38.07,
+      "max_ms": 38.07
+    },
+    "compliance_otp_verify": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 48.82,
+      "p95_ms": 48.82,
+      "p99_ms": 48.82,
+      "max_ms": 48.82
+    },
+    "compliance_profile": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 27.08,
+      "p95_ms": 27.08,
+      "p99_ms": 27.08,
+      "max_ms": 27.08
+    },
+    "create_character": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 1435.46,
+      "p95_ms": 1435.46,
+      "p99_ms": 1435.46,
+      "max_ms": 1435.46
+    },
+    "daily_checkin_status": {
+      "count": 1,
+      "ok": 0,
+      "expected_locked": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 31.29,
+      "p95_ms": 31.29,
+      "p99_ms": 31.29,
+      "max_ms": 31.29,
+      "codes": {
+        "FEATURE_LOCKED": 1
+      }
+    },
+    "enter_server": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 19.0,
+      "p95_ms": 19.0,
+      "p99_ms": 19.0,
+      "max_ms": 19.0
+    },
+    "event_list": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 75.81,
+      "p95_ms": 75.81,
+      "p99_ms": 75.81,
+      "max_ms": 75.81
+    },
+    "get_config_bootstrap": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 26.11,
+      "p95_ms": 26.11,
+      "p99_ms": 26.11,
+      "max_ms": 26.11
+    },
+    "get_sweep_options": {
+      "count": 1,
+      "ok": 0,
+      "expected_locked": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 37.04,
+      "p95_ms": 37.04,
+      "p99_ms": 37.04,
+      "max_ms": 37.04,
+      "codes": {
+        "FEATURE_LOCKED": 1
+      }
+    },
+    "get_trial_tower_status": {
+      "count": 1,
+      "ok": 0,
+      "expected_locked": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 32.76,
+      "p95_ms": 32.76,
+      "p99_ms": 32.76,
+      "max_ms": 32.76,
+      "codes": {
+        "FEATURE_LOCKED": 1
+      }
+    },
+    "list_servers": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 18.51,
+      "p95_ms": 18.51,
+      "p99_ms": 18.51,
+      "max_ms": 18.51
+    },
+    "load_player_profile": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 550.33,
+      "p95_ms": 550.33,
+      "p99_ms": 550.33,
+      "max_ms": 550.33
+    },
+    "mail_summary": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 60.65,
+      "p95_ms": 60.65,
+      "p99_ms": 60.65,
+      "max_ms": 60.65
+    },
+    "onboard_load_profile": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 580.3,
+      "p95_ms": 580.3,
+      "p99_ms": 580.3,
+      "max_ms": 580.3
+    },
+    "relogin_load_profile": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 572.46,
+      "p95_ms": 572.46,
+      "p99_ms": 572.46,
+      "max_ms": 572.46
+    },
+    "resume_match_session": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 405.33,
+      "p95_ms": 405.33,
+      "p99_ms": 405.33,
+      "max_ms": 405.33
+    },
+    "save_match_checkpoint": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 24.72,
+      "p95_ms": 24.72,
+      "p99_ms": 24.72,
+      "max_ms": 24.72
+    },
+    "spend_resource": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 84.79,
+      "p95_ms": 84.79,
+      "p99_ms": 84.79,
+      "max_ms": 84.79
+    },
+    "spend_resource_replay": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 33.7,
+      "p95_ms": 33.7,
+      "p99_ms": 33.7,
+      "max_ms": 33.7
+    },
+    "start_stage": {
+      "count": 1,
+      "ok": 1,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 1995.93,
+      "p95_ms": 1995.93,
+      "p99_ms": 1995.93,
+      "max_ms": 1995.93
+    }
+  },
+  "disclaimer": "Simulated virtual-user lifecycle is for clone concurrency/reconciliation testing only and does not replace real Godot UI playtesting or the 2-4 week production observation window.",
+  "isolated_clone": true,
+  "zero_virtual_users_leaked_on_dev": true,
+  "dev_fingerprint_exact_match": false,
+  "dev_fingerprint_before": {
+    "balance_rows": 124,
+    "storage_count": 117,
+    "operation_rows": 59,
+    "storage_digest": "2f397526c941928c0740a83b1153df17",
+    "legacy_open_pouches": 1,
+    "virtual_users_leaked": 0
+  },
+  "dev_fingerprint_after": {
+    "balance_rows": 124,
+    "storage_count": 117,
+    "operation_rows": 60,
+    "storage_digest": "ddac35f367522c6b6521cf6dfdb936e9",
+    "legacy_open_pouches": 1,
+    "virtual_users_leaked": 0
+  },
+  "ledger_mismatch_count": 0,
+  "db_before": {
+    "db_bytes": 87694359,
+    "operations": 59,
+    "ledger_rows": 314,
+    "sessions": 2,
+    "checkpoints": 0,
+    "characters": 2,
+    "ledger_mismatch_count": 0
+  },
+  "db_after": {
+    "db_bytes": 87850007,
+    "operations": 66,
+    "ledger_rows": 321,
+    "sessions": 3,
+    "checkpoints": 1,
+    "characters": 3,
+    "ledger_mismatch_count": 0
+  },
+  "consumption_deltas": {
+    "db_bytes_added": 155648,
+    "operations_added": 7,
+    "ledger_rows_added": 7,
+    "sessions_added": 1,
+    "checkpoints_added": 1,
+    "characters_added": 1,
+    "bytes_per_virtual_user": 155648.0,
+    "ops_per_virtual_user": 7.0,
+    "ledger_rows_per_virtual_user": 7.0
+  }
+}

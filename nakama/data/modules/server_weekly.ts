@@ -28,14 +28,14 @@ function createServerWeeklyTables(nk:nkruntime.Nakama):void {
           (SELECT jsonb_agg(CASE WHEN reward->>'type'='random_item' THEN
             jsonb_build_object('type','item','id',(reward->'pool')->>(get_byte(decode(md5(sid||gen::TEXT||p.period_id::TEXT||ranked.board_id||ranked.user_id::TEXT||ordinality::TEXT),'hex'),0)%jsonb_array_length(reward->'pool')),'amount',reward->'amount')
             ELSE reward END ORDER BY ordinality) FROM jsonb_array_elements(tier->'rewards') WITH ORDINALITY r(reward,ordinality)),
-          p.closes_at+make_interval(days=>(p.config->>'claim_days')::INT)
+          p.closes_at+make_interval(days=>COALESCE((p.config->'boards'->ranked.board_id->>'claim_days')::INT,(p.config->>'claim_days')::INT,30))
         FROM (SELECT s.*,ROW_NUMBER() OVER(PARTITION BY board_id ORDER BY score DESC,achieved_at,user_id) AS position
           FROM server_weekly_scores s JOIN users u ON u.id=s.user_id
           WHERE s.server_id=sid AND s.generation=gen AND s.period_id=p.period_id
             AND COALESCE(u.disable_time,to_timestamp(0))<=to_timestamp(0)
             AND NOT EXISTS(SELECT 1 FROM account_link_state a WHERE a.user_id=s.user_id AND a.status IN('archived','deleting'))) ranked
-        CROSS JOIN LATERAL jsonb_array_elements(p.config->'boards'->ranked.board_id->'tiers') tier
-        WHERE ranked.position BETWEEN (tier->>'from')::INT AND (tier->>'to')::INT AND (p.config->'boards'->ranked.board_id->>'enabled')::BOOL
+        CROSS JOIN LATERAL jsonb_array_elements(COALESCE(p.config->'boards'->ranked.board_id->'tiers','[]'::JSONB)) tier
+        WHERE ranked.position BETWEEN (tier->>'from')::INT AND (tier->>'to')::INT AND COALESCE((p.config->'boards'->ranked.board_id->>'enabled')::BOOL,FALSE)
         ON CONFLICT DO NOTHING;
         UPDATE server_weekly_periods SET status='finalized',finalized_at=ts WHERE server_id=sid AND generation=gen AND period_id=p.period_id;
       END LOOP;
@@ -64,13 +64,13 @@ function createServerWeeklyTables(nk:nkruntime.Nakama):void {
 }
 
 function tickServerWeekly(nk:nkruntime.Nakama,scope:GameServerContext):any {
-    const settings=weeklyPublishedConfig(nk);
+    const settings=weeklyPublishedConfig(nk,scope.serverId);
     return nk.sqlQuery('SELECT server_weekly_tick($1,$2,$3::JSONB,$4::BIGINT) AS period_id,EXTRACT(EPOCH FROM clock_timestamp())*1000 AS server_time_ms',
         [scope.serverId,scope.generation,settings.config?JSON.stringify(settings.config):null,settings.version])[0];
 }
 
 function recordServerWeekly(nk:nkruntime.Nakama,scope:GameServerContext,userId:string,name:string,scores:any):void {
-    const settings=weeklyPublishedConfig(nk);
+    const settings=weeklyPublishedConfig(nk,scope.serverId);
     nk.sqlQuery('SELECT server_weekly_record($1,$2,$3::UUID,$4::JSONB,$5,$6::JSONB,$7::BIGINT)',
         [scope.serverId,scope.generation,userId,JSON.stringify(scores),name,settings.config?JSON.stringify(settings.config):null,settings.version]);
 }
@@ -96,10 +96,11 @@ const readServerWeekly:nkruntime.RpcFunction=(ctx,_logger,nk,payload)=>{
     for(const award of awards){award.rewards=parseJsonb(award.rewards);award.claimed=markers.some((o:any)=>o.key===weeklyClaimKey(award.period_id,board));}
     return JSON.stringify({success:true,server_id:scope.serverId,generation:scope.generation,server_time_ms:Number(tick.server_time_ms),enabled:!!(config&&config.enabled),
       period:period?{period_id:period.period_id,starts_at_ms:Number(period.starts_at_ms),closes_at_ms:Number(period.closes_at_ms),config_version:period.config_version}:null,
-      claim_days:period?period.config.claim_days:null,tiers:config?config.tiers:[],records:ranks.filter((r:any)=>Number(r.rank)<=50),my_record:ranks.find((r:any)=>r.user_id===ctx.userId)||null,awards});
+      claim_days:period?(config&&config.claim_days?Number(config.claim_days):period.config.claim_days):null,tiers:config?config.tiers:[],records:ranks.filter((r:any)=>Number(r.rank)<=50),my_record:ranks.find((r:any)=>r.user_id===ctx.userId)||null,awards});
 };
 
 const claimServerWeekly:nkruntime.RpcFunction=(ctx,_logger,nk,payload)=>{
+    if(ctx.env&&ctx.env.LOG_ECONOMY_ENABLED==='true')return economyClaimWeeklyMail(ctx,nk,payload);
     const scope=characterContext(nk);if(!scope)throw new Error('Missing weekly scope');
     const req=serverRequest(payload),board=String(req.board_id||''),period=String(req.period_id||'');
     if(WEEKLY_BOARDS.indexOf(board)<0||!/^\d{1,12}$/.test(period))return serverFailure('INVALID_REWARD',400,'Invalid reward');

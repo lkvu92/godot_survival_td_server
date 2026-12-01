@@ -64,6 +64,24 @@ def make_config(env):
                      "MONETIZATION_VERIFIER_SECRET", "ADMOB_REWARDED_UNIT_ID_DEVELOP",
                      "ADMOB_REWARDED_UNIT_ID_PRODUCTION"]
     runtime_env = [name + "=" + required(name) for name in runtime_names]
+    bootstrap = str(env.get("DB_SCHEMA_BOOTSTRAP_ENABLED", "true")).lower()
+    if bootstrap not in ("true", "false"):
+        raise ConfigError("Invalid schema bootstrap configuration")
+    runtime_env.append("DB_SCHEMA_BOOTSTRAP_ENABLED=" + bootstrap)
+    c277_names = ["LOG_ECONOMY_ENABLED", "LOG_EVENT_PROGRESS_ENABLED", "LOG_MATCH_SESSIONS_ENABLED",
+                  "LOG_COMBAT_POUCH_LEDGER_ENABLED", "LOG_CAMPAIGN_DURABLE_ENABLED",
+                  "LOG_CAMPAIGN_WAVE_SHADOW_ENABLED", "LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED", "LOG_SCOPE_ADMISSION_ENABLED"]
+    c277 = {name: str(env.get(name, "false")).lower() for name in c277_names}
+    if any(value not in ("true", "false") for value in c277.values()):
+        raise ConfigError("Invalid C277 boolean configuration")
+    if c277["LOG_CAMPAIGN_DURABLE_ENABLED"] == "true" and any(c277[name] != "true" for name in
+        ["LOG_ECONOMY_ENABLED", "LOG_EVENT_PROGRESS_ENABLED", "LOG_MATCH_SESSIONS_ENABLED", "LOG_COMBAT_POUCH_LEDGER_ENABLED"]):
+        raise ConfigError("Durable Campaign requires ledger, progress, session and pouch adapters")
+    if c277["LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED"] == "true" and c277["LOG_CAMPAIGN_DURABLE_ENABLED"] != "true":
+        raise ConfigError("Campaign enforcement requires durable Campaign")
+    if c277["LOG_SCOPE_ADMISSION_ENABLED"] == "true" and c277["LOG_ECONOMY_ENABLED"] != "true":
+        raise ConfigError("Scope admission requires economy")
+    runtime_env.extend(name + "=" + value for name,value in c277.items())
     runtime_env.append("CONFIG_DRAFT_LIVE_ENABLED=" + ("true" if env.get("APP_ENVIRONMENT") == "develop" and str(env.get("CONFIG_DRAFT_LIVE_ENABLED", "false")).lower() == "true" else "false"))
     runtime_env.append("COMPLIANCE_ALLOW_MOCK=" + ("true" if env.get("APP_ENVIRONMENT") == "develop" else "false"))
     for name in ["SPEEDSMS_ACCESS_TOKEN", "SPEEDSMS_SMS_TYPE", "SPEEDSMS_SENDER", "SPEEDSMS_OTP_HMAC_KEY", "SPEEDSMS_CONTENT"]:

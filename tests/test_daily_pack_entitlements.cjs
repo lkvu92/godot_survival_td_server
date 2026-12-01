@@ -1,5 +1,6 @@
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert'), crypto = require('crypto');
 const root = path.join(__dirname, '..'), DAY = 86400000, STAMINA_STORAGE_MAX = 200;
+const staminaRelease = require('./fixtures/stamina_policy.cjs');
 const packs = JSON.parse(fs.readFileSync(path.join(root, 'data/packs.json'), 'utf8')).packs_by_tab.daily;
 const items = JSON.parse(fs.readFileSync(path.join(root, 'data/items.json'), 'utf8'));
 let now = 1800000123456, conflict = false;
@@ -7,6 +8,7 @@ class ServerDate extends Date { static now() { return now; } }
 const ctx = vm.createContext({Date: ServerDate});
 vm.runInContext(fs.readFileSync(path.join(root, 'nakama/data/modules/build/resource_rpc.js'), 'utf8'), ctx);
 ctx.getRemoteConfigValue = (_nk, _section, key, fallback) => key === 'mailbox' ? {warning_hours:24,retention_days:7} : fallback;
+ctx.getActiveRemoteConfig = () => ({config:staminaRelease().snapshot});
 ctx.characterContext = () => null;
 assert.equal(vm.runInContext('staminaStorageMax',ctx)({}),STAMINA_STORAGE_MAX,'Canonical storage default is 200; natural regeneration is separate');
 vm.runInContext(fs.readFileSync(path.join(root, 'nakama/data/modules/build/monetization_rpc.js'), 'utf8'), ctx);

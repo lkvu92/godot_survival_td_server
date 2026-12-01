@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "scope": "batch end-of-match progression offer/seed/budget/milestone validation (G2.10); zero per-hit/frame RPCs",
+  "checks": [
+    "deterministic_offer_derivation_per_seed_seq_reroll",
+    "valid_progression_choices_with_frozen_combat_leveling_and_reroll",
+    "progression_budget_and_reroll_limits",
+    "skill_locked_and_wave_order_validation",
+    "rejects_skill_not_in_seed_derived_offer_without_per_hit_rpc"
+  ],
+  "artifact_sha256": {
+    "nakama/data/modules/build/resource_rpc.js": "65b2af12a64afd14eec310a1a420436bc1fc7bb9cb6745ddc92eae33bfd37aca",
+    "nakama/data/modules/resource_rpc.ts": "d43c1f52e7e5fb6620eca71b365c29a6dd1c251c65a9e76633d3db484ba6cc7e",
+    "data/progression.json": "35aeb967af500f544194a9b574b2c0b2d12ec8d14621872fd665671a48df94b3",
+    "docs/C277_MATCH_TIMING_AND_VERDICT.md": "be7dcf2946e2f446c7e870221f9749909ce9b40ced4bb344f613f3ee9741102c",
+    "tests/test_logging_match_progression_choices.cjs": "9c9187e4e0eb2d964f7a55d9514aee423f2c599d24472111a29580e1f3d6c5bd"
+  }
+}

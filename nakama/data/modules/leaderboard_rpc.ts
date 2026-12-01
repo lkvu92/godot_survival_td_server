@@ -31,6 +31,40 @@ function combatPowerBoard(id: string): string {
     return id === "combat_power" ? "combat_power_v2" : id;
 }
 
+const VALID_LEADERBOARD_IDS = [
+    "cultivation_realm",
+    "campaign_stage",
+    "combat_power",
+    "combat_power_v2",
+    "best_wave",
+    "most_kills",
+    "total_wins"
+];
+
+function resolveLeaderboardPlayerIdentity(nk: nkruntime.Nakama, userId: string, profile: any, displayName?: string): { name: string; level: number; vip: number; avatarUrl: string; realmTitle: string } {
+    const level = Math.max(1, Math.min(progressionMaxUserLevel(nk), Number(profile && profile.level || 1)));
+    const vip = Number((profile && (profile.vip || (profile.vip_progress ? profile.vip_progress.level : 0))) || 0);
+    const avatarUrl = String((profile && profile.avatar_url) || "hero_1");
+    let name = String(displayName || (profile && profile.display_name) || "").trim();
+    if (!name) {
+        try {
+            const acc = nk.accountGetId(userId);
+            name = (acc && acc.user && (acc.user.displayName || acc.user.username)) ? (acc.user.displayName || acc.user.username) : "Đạo Hữu";
+        } catch (_e) {
+            name = "Đạo Hữu";
+        }
+    }
+    return { name, level, vip, avatarUrl, realmTitle: getLeaderboardRealmTitle(level) };
+}
+
+function leaderboardRecordScore(rec: any, fallback: number): number {
+    if (rec && rec.score !== undefined) {
+        const parsed = Number(rec.score);
+        if (Number.isSafeInteger(parsed) && parsed >= 0) return parsed;
+    }
+    return fallback;
+}
+
 // Đồng bộ toàn bộ tài khoản người chơi thực tế trong DB vào Bảng Xếp Hạng
 function syncAllStoredProfilesToLeaderboards(nk: nkruntime.Nakama, logger: nkruntime.Logger): number {
     if((nk as any).__characterContext)throw new Error('Use a server-scoped rebuild job instead of scanning every profile');
@@ -66,24 +100,14 @@ function syncAllStoredProfilesToLeaderboards(nk: nkruntime.Nakama, logger: nkrun
         logger.info(`Synced ${count} real player profiles from DB to leaderboards.`);
         return count;
     } catch (err: any) {
-        logger.warn("syncAllStoredProfilesToLeaderboards error: " + String(err.message || err));
+        logger.warn("Bulk leaderboard sync incomplete");
         return -1;
     }
 }
 
 function writePlayerLeaderboardRecords(nk: nkruntime.Nakama, userId: string, profile: any, displayName?: string, weeklyActive: boolean = true): any {
-    const level = Math.max(1, Math.min(progressionMaxUserLevel(nk), Number(profile.level || 1)));
-    const vip = Number(profile.vip || (profile.vip_progress ? profile.vip_progress.level : 0) || 0);
-    const heroId = String(profile.avatar_url || "hero_1");
-    let name = String(displayName || profile.display_name || "").trim();
-    if (!name) {
-        try {
-            const acc = nk.accountGetId(userId);
-            name = (acc && acc.user && (acc.user.displayName || acc.user.username)) ? (acc.user.displayName || acc.user.username) : "Đạo Hữu";
-        } catch (_e) {
-            name = "Đạo Hữu";
-        }
-    }
+    const identity = resolveLeaderboardPlayerIdentity(nk, userId, profile, displayName);
+    const { name, level, vip, avatarUrl: heroId, realmTitle } = identity;
 
     let highestStage = 1;
     if (Array.isArray(profile.unlocked_stages)) {
@@ -96,7 +120,6 @@ function writePlayerLeaderboardRecords(nk: nkruntime.Nakama, userId: string, pro
         throw new Error("Combat power configuration unavailable");
     }
     const combatPower = Number(power.score || 0);
-    const realmTitle = getLeaderboardRealmTitle(level);
 
     const metadata = {
         display_name: name,
@@ -121,6 +144,49 @@ function writePlayerLeaderboardRecords(nk: nkruntime.Nakama, userId: string, pro
     return { metadata, power, level, highestStage, combatPower, name };
 }
 
+function writeStageRunLeaderboardRecords(
+    nk: nkruntime.Nakama,
+    userId: string,
+    profile: any,
+    runStats: { wave_reached: number; killed_enemies: number; won: boolean; stage_id: string; difficulty_id: string; hero_id: string; is_training?: boolean },
+    displayName?: string,
+    weeklyActive: boolean = true
+): any {
+    if (!runStats || runStats.is_training) return null;
+    const identity = resolveLeaderboardPlayerIdentity(nk, userId, profile, displayName);
+    const { name, level, vip, avatarUrl, realmTitle } = identity;
+    const heroId = String(runStats.hero_id || avatarUrl || "hero_1");
+    const waveReached = Math.max(0, Math.floor(Number(runStats.wave_reached || 0)));
+    const killedEnemies = Math.max(0, Math.floor(Number(runStats.killed_enemies || 0)));
+    const metadata = {
+        display_name: name,
+        avatar_url: avatarUrl,
+        hero_id: heroId,
+        vip: vip,
+        level: level,
+        realm: realmTitle,
+        stage: String(runStats.stage_id || ""),
+        difficulty: String(runStats.difficulty_id || "")
+    };
+    const weeklyScores: any = {};
+    if (waveReached > 0) {
+        const waveRec = nk.leaderboardRecordWrite("best_wave", userId, name, waveReached, 0, metadata);
+        weeklyScores.best_wave = leaderboardRecordScore(waveRec, waveReached);
+    }
+    if (killedEnemies > 0) {
+        const killsRec = nk.leaderboardRecordWrite("most_kills", userId, name, killedEnemies, 0, metadata);
+        weeklyScores.most_kills = leaderboardRecordScore(killsRec, killedEnemies);
+    }
+    if (runStats.won === true) {
+        const winsRec = nk.leaderboardRecordWrite("total_wins", userId, name, 1, 0, metadata);
+        weeklyScores.total_wins = leaderboardRecordScore(winsRec, 1);
+    }
+    if (weeklyActive && Object.keys(weeklyScores).length > 0 && typeof recordWeeklyLeaderboardScores === "function") {
+        recordWeeklyLeaderboardScores(nk, userId, name, weeklyScores);
+    }
+    return { scores: weeklyScores, metadata };
+}
+
 const syncPlayerLeaderboards: nkruntime.RpcFunction = (ctx, logger, nk, _payload) => {
     if (!ctx.userId) return JSON.stringify({ success: false, code: 401, message: "Unauthorized" });
     const stored = nk.storageRead([{ collection: "player_profiles", key: "main", userId: ctx.userId }]);
@@ -134,7 +200,7 @@ const syncPlayerLeaderboards: nkruntime.RpcFunction = (ctx, logger, nk, _payload
     try {
         result = writePlayerLeaderboardRecords(nk, ctx.userId, profile, displayName);
     } catch (e: any) {
-        if (logger && logger.error) logger.error("Failed to write leaderboard records: " + String(e.message || e));
+        if (logger && logger.error) logger.error("Failed to write leaderboard records");
         return JSON.stringify({ success: false, code: 503, message: "Leaderboard sync unavailable; please retry" });
     }
 
@@ -154,13 +220,25 @@ const getLeaderboardRecords: nkruntime.RpcFunction = (ctx, logger, nk, payload) 
     let req: any = {};
     try { req = JSON.parse(payload || "{}"); } catch (_e) { }
     const boardId = String(req.board_id || "cultivation_realm");
+    if (VALID_LEADERBOARD_IDS.indexOf(boardId) < 0) {
+        return JSON.stringify({ success: false, code: 400, message: "Unknown leaderboard" });
+    }
     const limit = Math.min(50, Math.max(1, Number(req.limit || 20)));
 
     let topList: any;
     try {
         topList = nk.leaderboardRecordsList(combatPowerBoard(boardId), [], limit, "", 0);
     } catch (e: any) {
-        logger.warn(`Failed to list leaderboard ${boardId}: ` + String(e.message || e));
+        if (String(e).toLowerCase().indexOf("not found") >= 0) {
+            return JSON.stringify({
+                success: true,
+                board_id: boardId,
+                power_version: combatPowerBoard(boardId) === "combat_power_v2" ? 2 : undefined,
+                records: [],
+                my_record: null
+            });
+        }
+        logger.warn("Failed to list leaderboard");
         return JSON.stringify({ success: false, code: 500, message: "Cannot load leaderboard" });
     }
 

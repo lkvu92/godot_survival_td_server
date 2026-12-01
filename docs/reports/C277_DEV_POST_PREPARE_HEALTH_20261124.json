@@ -1,0 +1,10 @@
+{
+  "ttl-sv1-nakama-1": {
+    "container_running": true,
+    "health_http_status": 200
+  },
+  "ttl-sv2-nakama-1": {
+    "container_running": true,
+    "health_http_status": 200
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "scope": "disposable PostgreSQL export manifest only",
+  "migration_sha256": {
+    "277_economy.sql": "0ac31f4e7da299869a3aa838e7689edb7d1303c9068523d95e27f125d8a14c1b",
+    "277_resource_export.sql": "9ff6225e962005eb62b5f7092bb879ecda7f181fcb670b1b791c07d2e2380b4d"
+  },
+  "checks": [
+    "additive_export_migration_rerunnable",
+    "concurrent_claims_disjoint_fixed_membership",
+    "existing_manifest_owner_scope_upgrade_preserves_members_and_digest",
+    "member_owner_metadata_must_match_typed_original_payload",
+    "member_update_and_delete_denied",
+    "unverified_batch_cannot_mark_source",
+    "immutable_object_and_readback_count_enforced",
+    "expired_batch_resumed_before_new_work_old_fence_denied",
+    "payload_drift_blocks_mark",
+    "late_mark_failure_rolls_back_all_exported_flags",
+    "lower_ledger_id_late_commit_not_skipped",
+    "no_empty_batch_when_only_active_assigned_work_remains",
+    "worker_functions_not_public"
+  ],
+  "not_covered": [
+    "Parquet/S3 read-back worker",
+    "production IAM",
+    "compaction/query",
+    "retention deletion",
+    "load/SLO"
+  ]
+}

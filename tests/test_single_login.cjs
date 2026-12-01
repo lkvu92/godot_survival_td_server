@@ -1,5 +1,8 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const context=vm.createContext({});
+vm.runInContext(fs.readFileSync(require('path').join(__dirname,'../nakama/data/modules/build/config_rpc.js'),'utf8'),context);
+// This suite isolates login ownership; version admission has its own regression.
+context.requireCurrentAppVersion=()=>null;
 vm.runInContext(fs.readFileSync(require('path').join(__dirname,'../nakama/data/modules/build/account_identity.js'),'utf8'),context);
 vm.runInContext(fs.readFileSync(require('path').join(__dirname,'../nakama/data/modules/build/server_context.js'),'utf8'),context);
 vm.runInContext(fs.readFileSync(require('path').join(__dirname,'../nakama/data/modules/build/account_link.js'),'utf8'),context);

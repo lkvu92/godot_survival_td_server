@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "scope": "unit syntax and deployment artifact consistency only",
+  "systemd_version": "252.39-1~deb12u2",
+  "checks": [
+    "systemd-analyze verify --man=no: service and timer, exit 0",
+    "installed copies mode 0644: no unit warnings",
+    "all ExecStart environment substitutions present in example",
+    "git diff --check: no whitespace errors",
+    "task-owned verification container removed"
+  ],
+  "artifact_sha256": {
+    "README.md": "f4bbbd40af1ce0abe487a454fcfad1dfdea73fb8138aa0a61fcd626d0b592336",
+    "ttl-log-worker.service": "c83568804345d59f1cbf91f3f86877a4cf6721f12364b87a3b9da3d88ccc01cc",
+    "ttl-log-worker.timer": "991e8e083a9b4c54e13c37ab6f95ff5b9ae2d9c477fdcde7a7f7cc45bfc8d150",
+    "worker.env.example": "063ff65c0f3284e67e312dde5d5fe83f7320eb192dc11cec2ca8cada65cb4b62"
+  },
+  "not_covered": [
+    "host service start/reboot/cadence",
+    "resource limits under load",
+    "network TLS/provider/IAM",
+    "alert delivery and journal retention",
+    "timeout/OOM/restart/restore rehearsal",
+    "production deployment"
+  ]
+}

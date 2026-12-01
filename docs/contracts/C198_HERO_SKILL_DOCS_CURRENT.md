@@ -1,7 +1,14 @@
 # C198 Current hero skill documentation
 
-Version: 1.0.1
+Version: 1.0.2
 Status: ACTIVE
+
+## Current source alignment (2026-11-24)
+
+Current skills.json has combat card criteria level 1 for all five hero pools;
+persistent hero gates remain 1/10/20/30. Documentation and stale integration
+assertions follow those existing values without editing gameplay JSON. This
+supersedes older combat-card gate numbers in the historical hero contracts.
 
 ## Scope and interfaces
 Documentation-only consolidation for all five heroes. Canonical entry point is
@@ -30,6 +37,7 @@ static suites. Source hashes before/after must prove no gameplay edits.
 ## Changelog
 | Version | Date | Change |
 |---|---|---|
+| 1.0.2 | 2026-11-24 | Align documentation/regressions to existing Lv1 combat criteria, preserving persistent hero gates and gameplay data. |
 | 1.0.1 | 2026-10-24 | Synchronize the five confirmed rune HP levels, removing pending notices. |
 | 1.0.0 | 2026-10-24 | Consolidate current hero stats/behavior and distinguish historical docs and pending HP curve. |
 

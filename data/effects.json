@@ -56,7 +56,7 @@
   },
   {
     "id": "lifesteal",
-    "display_name": "Hấp Huyết",
+    "display_name": "Hấp Linh",
     "category": "buff",
     "is_harmful": false,
     "icon_frame": 4,
@@ -182,7 +182,7 @@
   },
   {
     "id": "bleed",
-    "display_name": "Xuất Huyết",
+    "display_name": "Nội Thương",
     "category": "dot",
     "is_harmful": true,
     "icon_frame": 12,

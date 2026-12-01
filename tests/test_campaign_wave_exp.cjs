@@ -12,8 +12,8 @@ const requirements = [25, 35, 50, 70, 95, 125, 160, 205, 255, 315, 385, 465, 560
 const playerPath = path.join(__dirname, '../../client/src/actors/Player.gd');
 if (fs.existsSync(playerPath)) {
   const player = fs.readFileSync(playerPath, 'utf8');
-  assert.deepEqual(JSON.parse(player.match(/const HERO_EXP_REQUIREMENTS := (\[[^\n]+\])/)[1]), requirements, 'sibling Player matches C153 contract fixture');
-  assert.match(player, /roundi\(float\(required\) \* 1\.25\)/);
+  assert(!player.includes('const HERO_EXP_REQUIREMENTS')&&!player.includes('const MAX_HERO_LEVEL'));
+  assert(player.includes('CombatLevelingService.gd')&&player.includes('"combat_leveling"'));
 }
 let expected = requirements.at(-1);
 for (let wave = 1; wave < 50; wave++) {

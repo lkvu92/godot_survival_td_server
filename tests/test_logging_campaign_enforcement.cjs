@@ -1,0 +1,51 @@
+const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert'),crypto=require('crypto');
+const root=path.resolve(__dirname,'..'),c=vm.createContext({});
+vm.runInContext(fs.readFileSync(path.join(root,'nakama/data/modules/build/resource_rpc.js'),'utf8'),c);
+const get=n=>vm.runInContext(n,c),copy=x=>JSON.parse(JSON.stringify(x));
+const ctx={userId:'owner',env:{LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED:'true',LOG_MATCH_SESSIONS_ENABLED:'true',LOG_ECONOMY_ENABLED:'true',LOG_EVENT_PROGRESS_ENABLED:'true'}};
+let request,rows,committed,plannerCalls=0;
+const reset=()=>{
+ request={scope:'legacy',matchId:'match',prior:null,report:{run_id:'run',stage_id:'stage',difficulty_id:'normal'},waveObservation:{version:1,verdict:'flagged',reason_codes:['KILL_TOTAL_MISMATCH']}};
+ rows=[{collection:'player_profiles',version:'p1',value:{resources:{gold:100},stamina:20,level:1,exp:0,activity:{type:'combat',activity_id:'run'}}},
+ {collection:'player_stage_runs',version:'r1',value:{run_id:'run',match_session_id:'match',stage_id:'stage',difficulty_id:'normal',status:'active',expires_at_ms:123}},
+ {collection:'player_combat_items',version:'i1',value:{closed:true}}];committed=null;
+};
+c.economyMatchSettlementBegin=()=>request;
+c.economyMatchSettlementReplay=()=>request.prior;
+c.c277WithStaticCatalog=nk=>nk; // This suite isolates enforcement; cache is tested separately.
+c.prepareStageSettlement=()=>{plannerCalls++;assert.fail('Rejected report must not plan rewards or roll RNG');};
+c.eventPrepareProgressPlans=()=>assert.fail('Rejected report must not plan event progress');
+c.writePlayerLeaderboardRecords=()=>assert.fail('No leaderboard publication');
+c.economyMatchSettlementCommit=(...args)=>{committed=args;return JSON.stringify(args[6]);};
+const nk={storageRead:()=>copy(rows),storageWrite:()=>assert.fail('No Storage write outside SQL')};
+const prepare=get('economyCampaignPrepareSettlement'),commit=get('economyCampaignCommitSettlement'),checks=[];
+reset();request.prior='committed-receipt';assert.equal(prepare(ctx,nk,'{}').response,'committed-receipt');assert.equal(plannerCalls,0);
+checks.push('receipt_precedes_enforcement_and_planning');
+reset();request.waveObservation.verdict='not_observed';assert.throws(()=>prepare(ctx,nk,'{}'),/MATCH_REPORT_REQUIRED/);assert.equal(committed,null);
+checks.push('missing_counters_do_not_grant_or_terminally_reject');
+reset();rows[2].value.closed=false;assert.throws(()=>prepare(ctx,nk,'{}'),/POUCH_RECOVERY_REQUIRED/);
+reset();rows[0].value.activity.activity_id='another-run';assert.throws(()=>prepare(ctx,nk,'{}'),/RUN_MISMATCH/);
+checks.push('open_pouch_or_foreign_activity_cannot_be_discarded');
+reset();const before=copy(rows),plan=prepare(ctx,nk,'{}');assert.equal(plan.prepared.enforcementRejected,true);
+assert.deepEqual(rows,before);assert.deepEqual(copy(plan.prepared.profile.value),{resources:{gold:100},stamina:20,level:1,exp:0});
+assert.equal(plan.prepared.extraWrites.length,1);assert.equal(plan.prepared.extraWrites[0].value.status,'settled');
+assert.equal(plan.prepared.extraWrites[0].value.result,'rejected');assert.equal(plannerCalls,0);
+const result=JSON.parse(commit(ctx,nk,plan,'accepted'));
+assert.equal(result.success,false);assert.equal(result.code,'MATCH_REJECTED');assert(!JSON.stringify(result).includes('KILL_TOTAL_MISMATCH'));
+assert.equal(committed[3],'rejected');assert.deepEqual(copy(committed[8]),[]);assert.deepEqual(copy(committed[9]),request.waveObservation);
+assert.equal(committed[4],'p1');assert.equal(committed[7][0].expected_version,'r1');
+checks.push('terminal_rejection_sends_unchanged_assets_empty_progress_and_private_observation_to_sql');
+request.prior='winner-receipt';committed=null;assert.equal(commit(ctx,nk,plan,'accepted'),'winner-receipt');assert.equal(committed,null);
+checks.push('winner_receipt_always_replays_without_a_second_commit');
+const scope=get('economyMatchScope');
+assert.throws(()=>scope({userId:'owner',env:{LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED:'true'}},nk),/MATCH_FEATURE_UNAVAILABLE/);
+checks.push('enforcement_cannot_silently_fall_back_to_legacy_without_dependencies');
+const route=get('campaignSettlementRoute');
+const forbiddenRead={storageRead:()=>assert.fail('Incomplete enforcement must fail before fallback or Storage reads')};
+assert.equal(JSON.parse(route({userId:'owner',env:{LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED:'true'}},{},forbiddenRead,'{}')).code,'MATCH_FEATURE_UNAVAILABLE');
+const legacyRun={storageRead:()=>[{value:{run_id:'run'}}]};
+assert.equal(JSON.parse(route({...ctx,env:{...ctx.env,LOG_CAMPAIGN_DURABLE_ENABLED:'true'}},{},legacyRun,'{"run_id":"run"}')).code,'MATCH_PROFILE_REQUIRED');
+checks.push('public_route_blocks_incomplete_flags_and_legacy_run_bypass');
+const files=['nakama/data/modules/resource_rpc.ts','nakama/data/modules/build/resource_rpc.js','tests/test_logging_campaign_enforcement.cjs'];
+fs.writeFileSync(path.join(root,'docs/reports/C277_CAMPAIGN_ENFORCEMENT_TESTS.json'),JSON.stringify({status:'PASS',scope:'actual preparation/commit branch; SQL kernel independently integrated',checks,source_sha256:Object.fromEntries(files.map(f=>[f,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,f))).digest('hex')]))},null,2)+'\n');
+console.log('PASS Campaign enforcement: '+checks.length+' groups');

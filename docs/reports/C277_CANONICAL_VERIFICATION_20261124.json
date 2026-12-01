@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "scope": "build/static and focused regression only; gameplay separate",
+  "date": "2026-11-24",
+  "server_contract": "1.150.0",
+  "client_contract": "1.27.0",
+  "checks": [
+    {
+      "artifact": "tmp\\C277_CANONICAL_BUILD_20261124.log",
+      "status": "PASS",
+      "sha256": "089112a9457f550b973408fd3e5b7f5df45d2e7782484e085cd9e5abada933f1"
+    },
+    {
+      "artifact": "tmp\\C277_CANONICAL_FINAL_STATIC_20261124.log",
+      "status": "PASS",
+      "sha256": "027a4fee4386863ca7a4135a3341b0d190b1c46ac0752eeacff5454b1b42972a"
+    },
+    {
+      "artifact": "tmp\\C277_CANONICAL_CLIENT_STATIC_20261124.log",
+      "status": "PASS",
+      "sha256": "a336b795d1baa2847a34d9f0d40a24a30af2ba1124f461d1aee8d31b8206fa18"
+    }
+  ],
+  "runtime_sha256": "bbc9adf366d84cf7aa544d249a3fc529f96adada156733b4412c0fab6a1ebcb9",
+  "native_checks": 156,
+  "godot_http_checks": 72,
+  "native_report_sha256": "90f7b1403deeec9087263eeae0a9d06a4ec657302c248cb049cba524e38573a2"
+}

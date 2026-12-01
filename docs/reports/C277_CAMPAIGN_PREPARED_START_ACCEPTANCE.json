@@ -1,0 +1,53 @@
+{
+  "status": "SUPERSEDED",
+  "contract_version": "1.71.0",
+  "recorded_at": "2026-11-17T15:00:43.888797+00:00",
+  "scope": "actual campaign start admission/run preparation plus coherent snapshot and atomic commit via private native fixture; public handler still legacy",
+  "counts": {
+    "prepare_groups": 7,
+    "native_groups": 96,
+    "sql_groups": 155,
+    "static_pass_lines": 100
+  },
+  "source_sha256": {
+    "nakama/data/modules/resource_rpc.ts": "3a8d4f8440c24fe166b0663741d3c044550e9c45884a6853cd1a997644d3dc84",
+    "nakama/data/modules/build/resource_rpc.js": "6b03c3d874c573584767e0ade4830e37683118882a13de392daee489845814b7",
+    "tests/test_logging_campaign_start_prepare.cjs": "4e6088fd1100e43fb3bebd754ce314be6aa2b11ead77dcac5675d546b2d24e96",
+    "tests/fixtures/c277_campaign_snapshot.cjs": "ba92c091176bd4c72bf6d1eec5b5121decaaffaa34496da16af985876abf04c0",
+    "tests/test_logging_campaign_snapshot.cjs": "870e3cad4bd8c70b726bb84a2a9d0f3d11d901228f1a9c39eaa7d4def6eafee3",
+    "tests/test_logging_nakama_bridge.py": "fe65f5bf63623ee997cb104225d6cc316451560ee491f9f4c24e3cee929bcaf1",
+    "tests/run_static_tests.ps1": "9fd05607274e03758a512d8010c8b01ebab331f7bcf07928908a07f8194f0e1f",
+    "docs/contracts/C277_LOG_SANITY_QUERY.md": "54907e6db292805e10eaddcb69168e6d21981291e37db0496b055ba268d02772",
+    "docs/contracts/REGISTRY.json": "46ba1599b335f1e8a787d37e26e0e5e33a83c9943ae9bd0d64f1d5d79284018a",
+    "docs/INDEX.md": "2554444f903619f221dd761790019d1f8f15644829eb07e788c06b23396859d1"
+  },
+  "report_sha256": {
+    "C277_NAKAMA_BRIDGE_TESTS.json": "b4a17605f43e483c1e4208a0648284d945c6ec8ea8540ab3c75ebcaf7232f506",
+    "C277_CAMPAIGN_START_PREPARE_TESTS.json": "5ff7fa974373efb2940dee0e4f9f612bd50a350a1fa3cbbf542f6dd2b96a9e5f",
+    "C277_START_COST_SQL_TESTS.json": "d7d15e0f8f69e1ed152ff7af1926fe357d1ef0f0c368e6757a53abc2e2600b64",
+    "C277_CAMPAIGN_SNAPSHOT_TESTS.json": "1fc7118ad8d2dcef7c673fbc12dc6ba6ddf5f9e8e12099659c6847c560d7ac7c"
+  },
+  "commands": {
+    "build": {
+      "exit_code": 0,
+      "sha256": "d705f4e9d9cada2bc5dbf034c6ee25cdcffa9cf50c6a6b5f4678865ecef9384e"
+    },
+    "server_static": {
+      "exit_code": 0,
+      "sha256": "597f29c6243cfe07ee75980ba193269ed5364722e11ba531d7cb589c9aa7ad0b"
+    },
+    "native": {
+      "exit_code": 0,
+      "godot_http": "NOT_RUN"
+    }
+  },
+  "not_covered": [
+    "public start/settlement SQL routing",
+    "atomic start/settlement source event progress",
+    "client durable start/actor restoration",
+    "new Godot SDK HTTP rerun",
+    "production rollout, load, retention, shadow and observation gates"
+  ],
+  "superseded_by": "C277_SETTLEMENT_PREPARATION_ACCEPTANCE.json",
+  "superseded_reason": "Runtime settlement planner and shared evidence regenerated; historical v1.71 start verification remains available."
+}

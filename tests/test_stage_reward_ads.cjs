@@ -1,5 +1,8 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert');
 const root=path.join(__dirname,'..'),clone=x=>JSON.parse(JSON.stringify(x));
+const progression=JSON.parse(fs.readFileSync(path.join(root,'data/progression.json'),'utf8'));
+const staminaRelease=require('./fixtures/stamina_policy.cjs');
+const heroFixture=JSON.parse(fs.readFileSync(path.join(root,'data/heroes.json'),'utf8'))[0];
 let now=1800000000000,noAds=true,conflict=false,sequence=0;
 class ServerDate extends Date {static now(){return now;}}
 const context=vm.createContext({Date:ServerDate});
@@ -18,7 +21,9 @@ const nk={
  storageRead(reads){return reads.filter(r=>db[r.collection]).map(r=>clone(db[r.collection]));},
  storageWrite(writes){if(conflict)throw Error('CAS conflict');for(const w of writes)assert.equal(w.version,db[w.collection].version);for(const w of writes)row(w.collection,w.value);},
  sqlQuery(sql,args=[]){
-  if(sql.includes('FROM remote_config_releases'))return[{config_version:1,snapshot:{system:{rewarded_ads:config,ads_enabled:true,stage_sweep:clone(fn('SWEEP_DEFAULTS'))}}}];
+  if(sql.includes('FROM game_config'))return[{value:clone(progression)}];
+  if(sql.includes('FROM game_heroes'))return[{...clone(heroFixture),id:'hero'}];
+  if(sql.includes('FROM remote_config_releases'))return[{config_version:1,snapshot:{system:{...staminaRelease().snapshot.system,rewarded_ads:config,ads_enabled:true,stage_sweep:clone(fn('SWEEP_DEFAULTS'))}}}];
   if(sql.includes('FROM player_monetization_entitlements'))return[{server_time:now/1000,no_ads_expires_at:noAds?now/1000+86400:0}];
   if(sql.includes('SELECT exp_weight'))return[{exp_weight:1,is_boss:false,arc_id:'arc_1'}];
   if(sql.includes('SELECT exp_multiplier'))return[{exp_multiplier:1,gold_reward:50,loot_table:[{item_id:'stone_fixture',weight:1,min_qty:2,max_qty:2}],boss_loot_table:[]}];
@@ -112,7 +117,7 @@ config.placements.card_reroll_ad.run_limit=7;
 assert.equal(fn('rewardedAdsConfig')(nk).placements.stamina_dialog_ad.amount,9);assert.equal(fn('rewardedRunLimit')(nk,'card_reroll_ad'),7);
 noAds=true;row('player_profiles',{level:10,stamina:0,resources:{}});
 for(let i=0;i<2;i++)assert.equal(rpc('prepareRewardedAd',{placement_id:'stamina_dialog_ad',request_id:'stamina-'+i}).status,'success');
-assert.equal(db.player_profiles.value.stamina,18);assert.equal(rpc('prepareRewardedAd',{placement_id:'stamina_dialog_ad',request_id:'stamina-over'}).code,409);
+assert.equal(db.player_profiles.value.stamina,2*staminaRelease().snapshot.system.stamina_ad_reward,'C134 system stamina_ad_reward is authoritative over placement metadata');assert.equal(rpc('prepareRewardedAd',{placement_id:'stamina_dialog_ad',request_id:'stamina-over'}).code,409);
 config.placements.talisman_enhance_charm_ad.amount=3;config.placements.talisman_enhance_charm_ad.daily_limit=2;
 const beforeCharms=db.player_inventory.value.items.find(i=>i.item_id==='talisman_enhance_charm')?.quantity||0;
 for(let i=0;i<2;i++)assert.equal(rpc('prepareRewardedAd',{placement_id:'talisman_enhance_charm_ad',request_id:'charm-'+i}).status,'success');

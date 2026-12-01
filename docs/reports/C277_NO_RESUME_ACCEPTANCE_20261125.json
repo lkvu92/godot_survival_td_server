@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "policy": "Exiting ends participation; no gameplay resume",
+  "shared_sv1_sv2_rollout": false,
+  "checks": [
+    "backend build and packaging PASS",
+    "disabled public RPCs have zero service access PASS",
+    "fresh login abandons durable sessions; open pouch reconciliation only PASS",
+    "Godot stale checkpoint loading blocked PASS",
+    "client static PASS",
+    "two-node clone relogin end + disabled endpoints PASS; ledger mismatch 0; shared dev fingerprint unchanged",
+    "isolated SQL regression PASS; checkpoint write entry not granted to runtime"
+  ],
+  "full_server_static": "PASS",
+  "source_sha256": {
+    "nakama/data/modules/main.ts": "51b7097c62833a80477d2261b0231de00f115e7006dfb7b4146bcbb9dadc548c",
+    "nakama/data/modules/resource_rpc.ts": "7149119f965566bcdb537db8f4339ab281917de3715670c078be8bef8bdf03fd",
+    "nakama/data/modules/player_rpc.ts": "83a81a86ab309ab3a90b6ab8d5e57995b6f379b4e0ab22736c043b9253a22d26",
+    "../client/src/main/Main.gd": "62d41b7a386f8f8f1109883caed8ef32ea8f467a917a328e43cdc5cba0265276",
+    "../client/src/core/GameState.gd": "dab01665ae05b7a1cb151f363a363f6835431e9ff90523382b283dc273389d18",
+    "../client/src/services/PlayerService.gd": "29f134e5664bfda14d5a0dd1027baaa6fa2eaacc88c62c6ceb750288fa6c0cef"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "status": "SUPERSEDED",
+  "contract_version": "1.64.0",
+  "recorded_at": "2026-11-17T08:52:30.885446+00:00",
+  "scope": "isolated atomic daily check-in adapter; no production cutover",
+  "counts": {
+    "adapter_groups": 8,
+    "economy_sql_groups": 123,
+    "native_groups": 84,
+    "godot_http_checks": 22,
+    "godot_resume_adapter_checks": 121
+  },
+  "report_sha256": {
+    "C277_CHECKIN_ADAPTER_TESTS.json": "047390d1c2dc73420cb87f025f9a9b9874466fd009cee5b977fd4c85a3d2fca5",
+    "C277_NAKAMA_BRIDGE_TESTS.json": "f613d6ec6ddb0fd54530145dbd8032ba2c7b3e9aa86409b1f5f0f3e503bd3a47",
+    "C277_GODOT_HTTP_TESTS.json": "2b12af56e85932fdbbd23d8ed15a90e45d62ed977d2ed0142a805722fa40664b",
+    "C277_ECONOMY_SQL_V164_TESTS.json": "621bc98b7c57c6894d540fe3d0a4c6ae52c37f6df614d5f65054999dbbc2c0b9"
+  },
+  "source_sha256": {
+    "migrations/277_checkin_claims.sql": "33c790e53e5d30f4be84a6ab086b3b6edf1f50cda2d1315e9ed29356fecf71e1",
+    "migrations/277_profile_commands.sql": "a9bf9af31dab875995a74d81c0699b41b7087845125bf5a2b043c22c72f00fc0",
+    "nakama/data/modules/daily_checkin_rpc.ts": "be113a0d16c0ac2d4b37e5a1f452c07fe2d5230a30808eb9a615536d464cf979",
+    "nakama/data/modules/resource_rpc.ts": "42786b4d3910a863b3d891c92c70457d096049a3753a3294544f80420cf9dbf9",
+    "nakama/data/modules/feature_unlocks.ts": "180d23539734e870073957076fc0d9f87b3db5220fd8291d9dbb7e003b8ee3c9",
+    "tests/logging_checkin_cases.py": "d41d8066d6d2478c89bf1257cc6172f7789648e024f2dc4b568a1e04a37b2a6c",
+    "tests/test_logging_checkin.cjs": "85e8131052c97190628777baf46754272c04b31cf21a1474be6399d75e143c20"
+  },
+  "not_covered": [
+    "event claim/progress writers",
+    "remaining payment/admin writers",
+    "full login/config bootstrap",
+    "representative load and marker/receipt retention acceptance",
+    "production migration/flag/cutover"
+  ],
+  "previous_status": "PASS",
+  "superseded_by": "C277_EVENT_ACCEPTANCE.json",
+  "note": "Historical scoped proof; shared report paths have since been regenerated for the current runtime. Use the successor for current artifact verification."
+}

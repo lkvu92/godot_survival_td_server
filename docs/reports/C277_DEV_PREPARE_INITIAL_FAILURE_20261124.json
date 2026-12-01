@@ -1,0 +1,51 @@
+{
+  "status": "FAILED",
+  "target": "ttl-data-dev-postgres-1",
+  "database": "nakama",
+  "scope": "additive preparation only",
+  "flags_changed": false,
+  "writer_cutover": false,
+  "cleanup_enabled": false,
+  "migration_sha256": {
+    "277_economy.sql": "cc24db6ec6dd60660c741f6d579373277d19f1acd73418461aab81f8aeea1697",
+    "277_match_sessions.sql": "123d528a61ab3a63a9adb1bdfc3f6f3dcd5b9e6acecb9217fc87fe3a71607dad",
+    "277_roadmap_catalog.sql": "71d259cbc4f49faecea00e5c98809250b822f320f0a3e77ab3088649bad0ec8f",
+    "277_roadmap_sessions.sql": "554abec10ba37a5d2d982d142bc34bc202dd548fd420e65c45fa0e4540d19cd0",
+    "277_storage_bridge.sql": "36b8eeae424edbbe390a64bef9c442fc5139f4fb8fdefc47dde2ab9861402de1",
+    "277_profile_commands.sql": "edec26a511d943d97ecb07265b9a9ec3889b3fcdbe25704893d63def7e7919e0",
+    "277_checkin_claims.sql": "33c790e53e5d30f4be84a6ab086b3b6edf1f50cda2d1315e9ed29356fecf71e1",
+    "277_event_claims.sql": "9f3bb4f8ee436730d65ae71515fb03f6a9c77b2c82e60058f9398a6148110e34",
+    "277_event_progress.sql": "3c5c96bc9897875d03a0c309e9e0173273dcba204f506fba92f79398411596a6",
+    "277_match_profile.sql": "23c2548553d02ef46e33da5394a1ecb88ca7d8379d3d4bef5fa53757f07e71c4",
+    "277_match_progression.sql": "653d00a84ffe2f026f5f2dd93820fb5b2d61d936d260764b3f296362c3830c3c",
+    "277_resource_export.sql": "50dc5586396ae494bc1e1cf99654dc94016fe9178d810954490182ee7705900b",
+    "277_archive_query.sql": "132808419b11d35ce93c44032c6ba7083b362863e244919c5ecc80841af4eb08",
+    "277_compaction_jobs.sql": "2b6cd99b2d1d0c46fba2af9532909430e082860650a5697eb05ac5eddb53fadd",
+    "277_pipeline_health.sql": "ffc4869dcc31c025ef47505456057f9acad1a94c806323fde32e8e2ced901ff6",
+    "277_audit_export.sql": "2648b4dc379acafd58b1b177605cae1c8e78ed598b414c5fde7164413ba3f519",
+    "277_financial_support_export.sql": "e6f760e9ed65d90e0075d2b2615e678b1f6239cbc03aef1e2ebd02b102e74576"
+  },
+  "runtime_flags": {
+    "ttl-sv1-nakama-1": {
+      "LOG_ECONOMY_ENABLED": "UNSET",
+      "LOG_EVENT_PROGRESS_ENABLED": "UNSET",
+      "LOG_MATCH_SESSIONS_ENABLED": "UNSET",
+      "LOG_COMBAT_POUCH_LEDGER_ENABLED": "UNSET",
+      "LOG_CAMPAIGN_WAVE_SHADOW_ENABLED": "UNSET"
+    },
+    "ttl-sv2-nakama-1": {
+      "LOG_ECONOMY_ENABLED": "UNSET",
+      "LOG_EVENT_PROGRESS_ENABLED": "UNSET",
+      "LOG_MATCH_SESSIONS_ENABLED": "UNSET",
+      "LOG_COMBAT_POUCH_LEDGER_ENABLED": "UNSET",
+      "LOG_CAMPAIGN_WAVE_SHADOW_ENABLED": "UNSET"
+    }
+  },
+  "backup": {
+    "path": "tmp\\c277-dev-prepare-6d825fa08c104d6ea1721cf9058fd3b4\\before.dump",
+    "bytes": 3468548,
+    "sha256": "ff570d17287cdb3283a487cc5673d225b8f5cb994a9e75a2990e491b582a99ee"
+  },
+  "backup_restore": "PASS",
+  "error_code": "C277_SCHEMA_ROLLBACK_FAILED"
+}

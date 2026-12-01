@@ -1,0 +1,18 @@
+[Unit]
+Description=TTL PostgreSQL match session expiry
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ttl-match-expiry
+Group=ttl-match-expiry
+WorkingDirectory=/opt/ttl/server
+EnvironmentFile=/etc/ttl-log-worker/match-expiry.env
+ExecStart=/usr/bin/env /opt/ttl/server/.venv-log/bin/python /opt/ttl/server/tools/logging_match_expiry.py
+TimeoutStartSec=25s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

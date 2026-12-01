@@ -1,0 +1,480 @@
+{
+  "status": "PASS",
+  "nakama": "3.24.2",
+  "postgres": "16-alpine",
+  "storage_transition_native": {
+    "status": "PASS",
+    "cases": [
+      {
+        "scope": "legacy",
+        "cross_node_calls": 12,
+        "operations": 1,
+        "replay_acks_exact": true,
+        "cross_owner_rejected": true,
+        "financial_delete_rejected": true,
+        "reconciled": true
+      },
+      {
+        "scope": "s001:g1",
+        "cross_node_calls": 12,
+        "operations": 1,
+        "replay_acks_exact": true,
+        "cross_owner_rejected": true,
+        "financial_delete_rejected": true,
+        "reconciled": true
+      }
+    ]
+  },
+  "scope_onboarding_native": {
+    "status": "PASS",
+    "cases": [
+      {
+        "scope": "legacy",
+        "fresh_onboarding": true,
+        "before_bootstrap_mutation_blocked": true,
+        "guard_enabled": true,
+        "replay": true
+      },
+      {
+        "scope": "s001:g1",
+        "fresh_onboarding": true,
+        "before_bootstrap_mutation_blocked": true,
+        "guard_enabled": true,
+        "replay": true
+      }
+    ]
+  },
+  "other_writer_native": {
+    "status": "PASS",
+    "cases": [
+      {
+        "scope": "legacy",
+        "writer": "fail",
+        "concurrent_calls": 12,
+        "replay": true,
+        "conflict_rejected": true,
+        "reconciled": true
+      },
+      {
+        "scope": "legacy",
+        "writer": "success",
+        "concurrent_calls": 12,
+        "replay": true,
+        "conflict_rejected": true,
+        "reconciled": true
+      },
+      {
+        "scope": "legacy",
+        "writer": "cast",
+        "concurrent_calls": 12,
+        "replay": true,
+        "conflict_rejected": true,
+        "reconciled": true
+      },
+      {
+        "scope": "s001:g1",
+        "writer": "fail",
+        "concurrent_calls": 12,
+        "replay": true,
+        "conflict_rejected": true,
+        "reconciled": true
+      },
+      {
+        "scope": "s001:g1",
+        "writer": "success",
+        "concurrent_calls": 12,
+        "replay": true,
+        "conflict_rejected": true,
+        "reconciled": true
+      },
+      {
+        "scope": "s001:g1",
+        "writer": "cast",
+        "concurrent_calls": 12,
+        "replay": true,
+        "conflict_rejected": true,
+        "reconciled": true
+      }
+    ]
+  },
+  "tower_native": {
+    "status": "PASS",
+    "nodes": 2,
+    "restricted_db_role": true,
+    "cases": [
+      {
+        "scope": "legacy",
+        "daily_calls": 12,
+        "start_calls": 12,
+        "prepare_calls": 12,
+        "finish_calls": 12,
+        "opening_entries": 5,
+        "remaining_entries": 2,
+        "sweep_gem_debit": 10,
+        "reconciled": true,
+        "conflicting_result_rejected": true
+      },
+      {
+        "scope": "s001:g1",
+        "daily_calls": 12,
+        "start_calls": 12,
+        "prepare_calls": 12,
+        "finish_calls": 12,
+        "opening_entries": 5,
+        "remaining_entries": 2,
+        "sweep_gem_debit": 10,
+        "reconciled": true,
+        "conflicting_result_rejected": true
+      }
+    ]
+  },
+  "campaign_sweep_native": {
+    "status": "PASS",
+    "nodes": 2,
+    "cases": [
+      {
+        "scope": "legacy",
+        "cross_node_start_calls": 12,
+        "cross_node_worker_ticks": 12,
+        "cross_node_round_calls": 12,
+        "cross_node_finish_calls": 12,
+        "ticket_debits": 4,
+        "gem_debit": 15,
+        "late_fault_rollback": true,
+        "replay_no_mutation": true,
+        "projection_guard": true,
+        "reconciled": true,
+        "committed_operations": 9,
+        "start_markers": 3,
+        "unbound_marker_rejected": true,
+        "permanent_failure_blocked_and_cancelled_without_debit": true
+      },
+      {
+        "scope": "s001:g1",
+        "cross_node_start_calls": 12,
+        "cross_node_worker_ticks": 12,
+        "cross_node_round_calls": 12,
+        "cross_node_finish_calls": 12,
+        "ticket_debits": 4,
+        "gem_debit": 15,
+        "late_fault_rollback": true,
+        "replay_no_mutation": true,
+        "projection_guard": true,
+        "reconciled": true,
+        "committed_operations": 9,
+        "start_markers": 3,
+        "unbound_marker_rejected": true,
+        "permanent_failure_blocked_and_cancelled_without_debit": true
+      }
+    ],
+    "restricted_db_role": true,
+    "runtime_bootstrap_disabled": true,
+    "scope": "isolated local Docker HTTP, not shared sv1/sv2 or actual player gameplay"
+  },
+  "combat_fixture_http": {
+    "latency_ms": {
+      "campaign_start": [
+        141.681
+      ],
+      "campaign_pouch_reserve": [
+        26.359
+      ],
+      "campaign_pouch_close": [
+        20.284
+      ],
+      "campaign_settle_same_match_contention": [
+        12.085,
+        12.683,
+        14.592,
+        16.45,
+        18.16,
+        18.857,
+        121.084,
+        128.616,
+        134.766,
+        140.984,
+        151.592,
+        155.341
+      ],
+      "tribulation_legacy_pouch_reserve": [
+        19.103
+      ],
+      "tribulation_legacy_pouch_close": [
+        13.346
+      ],
+      "tribulation_character_pouch_reserve": [
+        29.804
+      ],
+      "tribulation_character_pouch_close": [
+        24.97
+      ]
+    },
+    "limitations": [
+      "Single successful call per named start or pouch path.",
+      "Settlement repeats one match with 12 requests, one commit and receipt reuse.",
+      "Fixture verdict and config; no gameplay load or WAL estimate."
+    ]
+  },
+  "fixture_runtime_env": {
+    "LOG_ECONOMY_ENABLED": "true",
+    "LOG_EVENT_PROGRESS_ENABLED": "true",
+    "LOG_MATCH_SESSIONS_ENABLED": "true",
+    "LOG_COMBAT_POUCH_LEDGER_ENABLED": "true",
+    "LOG_CAMPAIGN_WAVE_SHADOW_ENABLED": "true"
+  },
+  "weekly_contention": {
+    "scopes": [
+      "legacy",
+      "s001:g1"
+    ],
+    "awards_per_scope": 3,
+    "calls_per_award": 12,
+    "max_client_threads": 6
+  },
+  "runtime_module_sha256": {
+    "combat_power.js": "f365aad573a2b86a2256ce4896900a04603a37f669a63c01aad60bfbaa43b93c",
+    "feature_unlocks.js": "f38a1c28d9def72f1189252f512e4b96a9671e002dfed3c017c9755364840872",
+    "mailbox.js": "4846657efb40b294349628dd29ce9f7f0c270948817ce1907c537885cbff0a62",
+    "config_rpc.js": "bcd72656417b012e00f3c2104b92c211f1a38cb1079c594ab4af2fc2d5d4641c",
+    "progression_rpc.js": "9d3860a1b98cda7073c914edbb2e41c07f6c086e7aed307f8ab2fcc4ef212afd",
+    "resource_rpc.js": "dc8a60cd1a202c092d5db374f598248eb8b8a08cb94f851c56e97325e73104dd",
+    "inventory_rpc.js": "1e4abde5d64a2c2d5a8a2c5666f19c19cff54007d1b4f71ae57d76566e8aa745",
+    "sweep_rpc.js": "09b38af92a5309d48e6c3d0d6519111d9021f2e0d7ea509f440c1e78e4cb7de8",
+    "monetization_rpc.js": "8142a0cce43ca9b6ef8233416422abca0c27cb7384875d3759919fb6ad05bfce",
+    "monetization_tables.js": "340b2fa8ddbf96831fa90f5ba6a7bc2bbe365d212374eaed0fdf0e8b433919d8",
+    "weekly_leaderboard.js": "54da33af848e3cfdc74050d79c40e544f5abc51ffbe3d9729266917b93e84adb",
+    "character_repository.js": "db473413b3e427a6d0fce43ae39bca00780b8b5434acab579eb0f2867608f3a2",
+    "server_weekly.js": "325c0e05dca2cacc62bb3e9d650b425982dbc7f50130688f4f2291070951e552",
+    "server_context.js": "ca66f3557099f39e29575140e2dbf40af01c1b86aed9c75840a29c8a502016df",
+    "spirit_root_rpc.js": "31f9472dcab2e54a6c713469d3aa606271db68dc1c1696ab9e39160f39b8a1e4",
+    "enemy_catalog_rpc.js": "245a69bf75967125bc835af23de26aecf7bdc342baafb5a974601063430c1d64",
+    "account_identity.js": "7cf18cbfc76d6275ac8727e6da9219c521c996bac2ac1c945bd32c588ab7e278",
+    "account_link.js": "73fc4ff28efa6786e5b62e2a33697d716e4702ecd193abd97836fff5041c62b3",
+    "daily_checkin_rpc.js": "5401434e69071b2a639f5b821e6ae6ad1be7ef85f6d9af865f1e3444f2fcf455",
+    "event_service_rpc.js": "f5fd25a02423862b54a128e2ae973f4b96ad1a5e6476088fe4f620ff97dea0e3",
+    "sweep_worker.js": "9f74048c59b5b545c5d9b15851614e02774eaf7131217e3651c098c4a951a28e",
+    "gift_codes.js": "0f40b85587952631bc27987ac76143bc24dea906ca3a16a3bd12ada5aa1e8101",
+    "player_rpc.js": "dd52c98badad0649da538e0880e4db68d95f492712958e7a426f57c6410fbf35",
+    "main.js": "71be7f8dce69eb646bafc67377209c0097fc09c9f9bda837a0944796b5016f39"
+  },
+  "migration_sha256": {
+    "277_economy.sql": "cc24db6ec6dd60660c741f6d579373277d19f1acd73418461aab81f8aeea1697",
+    "277_match_sessions.sql": "123d528a61ab3a63a9adb1bdfc3f6f3dcd5b9e6acecb9217fc87fe3a71607dad",
+    "277_roadmap_catalog.sql": "71d259cbc4f49faecea00e5c98809250b822f320f0a3e77ab3088649bad0ec8f",
+    "277_roadmap_sessions.sql": "554abec10ba37a5d2d982d142bc34bc202dd548fd420e65c45fa0e4540d19cd0",
+    "277_storage_bridge.sql": "87f992a63269a3cdf80f1c73b862e6a3b60ae2a81e429f27a8f348e74a29a028",
+    "277_profile_commands.sql": "f55b55b932f6dd74ccd25486d96f41b9c22bb3b6ad4e8f0c9b528b3f95acef57",
+    "277_checkin_claims.sql": "33c790e53e5d30f4be84a6ab086b3b6edf1f50cda2d1315e9ed29356fecf71e1",
+    "277_event_claims.sql": "9f3bb4f8ee436730d65ae71515fb03f6a9c77b2c82e60058f9398a6148110e34",
+    "277_event_progress.sql": "3c5c96bc9897875d03a0c309e9e0173273dcba204f506fba92f79398411596a6",
+    "277_match_profile.sql": "23c2548553d02ef46e33da5394a1ecb88ca7d8379d3d4bef5fa53757f07e71c4",
+    "277_match_progression.sql": "653d00a84ffe2f026f5f2dd93820fb5b2d61d936d260764b3f296362c3830c3c",
+    "277_runtime_admission.sql": "9a1594e597dcd752a1c11d2d107a375dae558709cf25a7747a54083076933e27"
+  },
+  "runner_sha256": "90de638257f6d0fc72862007eb8c1e0bcff6dca869ca38de13e4f0be0088ea39",
+  "fixture_source_sha256": "3031c468d68682cd2163baf6d6b694f67bb84781ab3fbf0cd15439a7e98076b6",
+  "fixture_bootstrap_transform": {
+    "module": "main.js",
+    "only_change": "rename unused production InitModule; keep callback and guard code unchanged",
+    "execution_sha256": "5057b14d4cc23a2343110ebb093e333707578e626cac4c98f17f0aba8c735b59"
+  },
+  "scope": "disposable real Nakama runtime; economy/mail/weekly/check-in/event claims, actual campaign core settlement and atomic event progress with explicit fixture verdict; public campaign routing/start progress excluded",
+  "business_settlement": {
+    "mode": "campaign",
+    "verdict": "accepted test-only trusted fixture",
+    "pouch": "ledger-backed reserve, consume heal, refund shield and retry",
+    "equipped_talisman": false,
+    "preparation_no_writes": true,
+    "late_inventory_failure_rolls_back": true,
+    "concurrent_requests": 12,
+    "exp_awarded": 48,
+    "gold_ledger_delta": 180,
+    "ticket_ledger_delta": 2,
+    "one_operation": true,
+    "receipt_survives_missing_current_config_run_and_pouch": true,
+    "submitted_report_retained": true,
+    "atomic_event_progress": {
+      "level": 2,
+      "clears": 1,
+      "kills": 4,
+      "tickets": 2
+    },
+    "not_covered": [
+      "defeat",
+      "equipped talisman wear",
+      "native level-up/milestone variants",
+      "start source progress"
+    ]
+  },
+  "checks": [
+    "inventory_remove_legacy_and_ledger_exact_replay_across_cutover",
+    "inventory_remove_character_admission_fault_rollback_and_12_concurrent_replays",
+    "inventory_remove_committed_retry_fenced_after_server_generation_reset",
+    "inventory_remove_committed_retry_fenced_for_archived_account_alias",
+    "public_gift_redeem_delivers_once_and_concurrent_mail_claim_commits_one_grant",
+    "character_gift_claim_is_scope_bound_and_atomic_under_fault_and_concurrency",
+    "gift_redemption_marker_blocks_reuse_by_link_winner_with_quota_remaining",
+    "public_admin_hero_exp_atomic_receipt_and_allowlist_on_replay",
+    "admin_hero_exp_receipts_are_independent_by_scope_and_fenced_after_reset",
+    "pouch_preflight_reports_hero_ownership_drift",
+    "pouch_preflight_reports_profile_drift_even_when_inventory_matches",
+    "ledger_writer_rejects_positive_sql_currency_absent_from_both_profile_images",
+    "pouch_cutover_batch_includes_unimported_scopes_and_isolates_invalid_inventory",
+    "pouch_cutover_diagnostic_reports_clean_open_and_consumed_projection_states",
+    "ledger_reserve_rejects_asset_missing_after_legacy_pouch_consumption",
+    "open_legacy_pouch_refunds_once_after_ledger_flag_enabled",
+    "public_campaign_pouch_rpc_restore_gate_reserve_checkpoint_close_and_fault_retry",
+    "durable_campaign_abandon_pouch_guard_retry_resume_expired_and_new_start",
+    "fresh_login_closes_durable_campaign_and_preserves_open_pouch_until_recovery",
+    "profile_load_ledgers_starter_hero_and_stamina_regeneration_before_campaign_settlement",
+    "scoped_profile_load_generation_guard_atomic_rollback_retry_and_legacy_balance_isolation",
+    "projection_guard_rejects_storage_only_role_drift_and_allows_campaign_bundle_writers",
+    "storage_bridge_reapply_preserves_projection_guard_and_blocks_legacy_writer",
+    "campaign_shadow_reason_counts_are_aggregate_only_for_reviewer",
+    "campaign_settlement_coverage_distinguishes_evaluated_unobserved_and_missing",
+    "legacy_spend_http_after_cutover_fails_without_profile_or_ledger_mutation",
+    "ledger_writer_after_rollback_retries_original_request_with_one_debit",
+    "campaign_committed_shadow_stream_envelope_is_stable_redacted_and_private",
+    "admin_exp_outbox_fault_rolls_back_operation_and_retry_keeps_one_evidence_row_per_scope",
+    "tribulation_pouch_ledger_reserve_checkpoint_consume_refund_and_retry",
+    "scoped_tribulation_pouch_close_keeps_ledger_route_after_flag_disabled",
+    "public_pouch_character_admission_rejects_unready_and_wrong_generation",
+    "actual_business_settlement_pouch_preparation_no_writes_atomic_fault_rollback_frozen_gold_and_receipt_retry",
+    "coherent_reward_v2_captures_item_limits_and_saved_grants_ignore_live_catalog_drift",
+    "private_frozen_grant_scope_runs_real_stack_and_instance_grants_without_current_item_reads",
+    "native_storage_import",
+    "compiled_rpc_debit_and_receipt_retry",
+    "native_storage_read_after_sql_projection",
+    "native_cas_write_after_sql_version",
+    "changed_command_conflict",
+    "legacy_writer_drift_denied",
+    "stamina_purchase_currency_energy_projection",
+    "stamina_retry_before_daily_limit",
+    "hero_purchase_debit_and_owned_receipt",
+    "already_owned_no_second_debit",
+    "free_hero_ownership_ledger",
+    "gold_consumable_profile_inventory_receipt",
+    "stamina_consumable_profile_inventory_receipt",
+    "insufficient_inventory_no_grant",
+    "exp_level_and_current_exp_ledger",
+    "exp_feature_mail_exactly_once",
+    "boost_receipt_no_double_extension",
+    "affinity_fruit_outcome",
+    "legacy_combat_run_cooldown_bundle",
+    "tribulation_profile_cooldown_bundle",
+    "compact_operation_full_receipt_hash_link",
+    "rename_free_and_paid_atomic_identity_late_failure_12_retry_one_card_debit",
+    "rename_character_scope_public_guards_and_12_retry_card_isolation",
+    "rename_sealed_rejection_blocks_late_success_and_allows_new_intent",
+    "rejection_receipt_fixed_window_concurrent_limit_replay_success_and_reset",
+    "law_upgrade_native_jsonb_materials_atomic_rollback_concurrent_retry_and_conflict",
+    "law_upgrade_failed_random_attempt_receipt_and_legacy_storage_receipt_replay",
+    "law_upgrade_character_scope_public_guards_12_retries_and_account_isolation",
+    "law_upgrade_sealed_rejection_concurrent_retry_and_new_intent_after_config_change",
+    "law_upgrade_malformed_and_duplicate_material_policy_fails_closed_both_writers",
+    "talisman_repair_currency_inventory_exact_retry",
+    "talisman_equip_metadata_receipt",
+    "talisman_command_conflict_and_missing_id",
+    "store_protocol_currency_quantity_exact_retry",
+    "failed_enhancement_committed_cost_and_exact_receipt",
+    "successful_enhancement_exact_retry_and_old_failure_replay",
+    "craft_fragment_currency_instance_atomic_receipt",
+    "read_only_craft_quote",
+    "mail_currency_item_exp_hero_atomic_receipt",
+    "weekly_mail_shared_private_marker_exact_retry",
+    "mail_receipt_replays_after_source_deletion",
+    "shared_arc_mail_planner_exactly_once",
+    "legacy_weekly_mail_12_concurrent_cross_endpoint_one_grant",
+    "character_weekly_mail_12_concurrent_cross_endpoint_one_grant",
+    "weekly_period_leading_zero_alias_replay",
+    "weekly_receipt_after_award_and_mail_deleted",
+    "weekly_direct_delivery_claim_receipt_both_scopes",
+    "weekly_missing_and_expired_awards_denied_both_scopes",
+    "weekly_pre_cutover_marker_without_award_no_new_grant",
+    "bulk_claim_handler_paginated_both_scopes",
+    "bulk_item_failure_rolls_back_only_failed_mail",
+    "bulk_restart_recovers_failed_mail_without_duplicate_grants",
+    "bulk_expired_and_information_mail_ineligible",
+    "match_transport_12_concurrent_starts_one_cost_and_receipt",
+    "match_transport_12_concurrent_settlements_one_reward",
+    "match_transport_receipt_before_storage_after_projection_deletion",
+    "match_transport_changed_intent_report_and_invalid_numeric_rejected",
+    "match_transport_disabled_dependency_and_scope_gates",
+    "campaign_reward_rules_compile_and_jsonb_roundtrip_in_native_goja",
+    "campaign_reward_rules_stay_original_after_sql_catalog_drift",
+    "owned_hero_skill_inputs_compile_and_jsonb_roundtrip_in_native_goja",
+    "owned_hero_inputs_remain_original_after_catalog_mutation",
+    "frozen_persistent_growth_scope_native_jsonb_caps_curves_stats_repeated_after_catalog_drift_and_wrong_hero_rejected",
+    "owned_equipment_inputs_native_jsonb_roundtrip_and_immutable_catalog_snapshot",
+    "frozen_durability_native_jsonb_preserves_cast_wear_custom_win_loss_zero_and_rejects_changed_duplicate_instance",
+    "equipment_v2_skill_definitions_stay_original_after_native_sql_skill_mutation",
+    "combat_rule_block_native_jsonb_roundtrip_and_immutable_prepared_root_inputs",
+    "single_postgres_statement_compiles_hero_equipment_skills_and_rules_in_native_goja",
+    "same_statement_manual_root_catalog_and_combat_rules_use_actual_server_overlay",
+    "frozen_law_reconciliation_native_jsonb_ignores_live_unlock_change_and_preserves_revision_rules",
+    "coherent_roadmap_native_jsonb_runs_actual_completion_and_level_unlock_after_live_arc_level_drift",
+    "same_statement_dynamic_template_multiplier_and_old_combat_snapshot_readback",
+    "profile_backed_start_persists_coherent_loadout_root_combat_blocks_in_immutable_session",
+    "relational_law_active_locked_and_immutable_native_snapshot_readback",
+    "oversized_catalog_returns_only_null_and_limit_flag_before_nakama_decode",
+    "frozen_wave_inputs_native_c269_resolution_and_jsonb_roundtrip",
+    "campaign_match_snapshot_persists_the_seed_returned_by_start",
+    "campaign_packed_wave_validation_and_report_hash_binding",
+    "campaign_wave_skill_slots_bind_to_frozen_hero_pool_after_catalog_drift",
+    "campaign_wave_shadow_flags_window_and_kill_mismatch_without_changing_reward_plan",
+    "campaign_shadow_receipt_is_atomic_deduplicated_and_separate_from_enforcement",
+    "campaign_shadow_rollup_aggregates_first_client_build_and_frozen_rule",
+    "campaign_shadow_event_discloses_client_provenance_and_sampled_wave_detail",
+    "campaign_version_gated_start_and_settlement_route_together_without_legacy_mutation",
+    "stored_wave_catalog_stays_original_after_native_source_mutation",
+    "single_statement_full_campaign_snapshot_native_loadout_wave_and_released_rewards",
+    "full_snapshot_new_release_wave_reward_changes_and_old_wave_readback",
+    "complete_stored_snapshot_native_jsonb_readback_and_cross_block_tamper_rejection",
+    "full_snapshot_native_atomic_start_receipt_retry_and_stored_session_admission",
+    "pure_progression_uses_owned_stored_rules_after_config_drift_without_profile_mutation",
+    "durable_progression_native_frozen_rules_concurrent_replay_conflicts_and_profile_unchanged",
+    "durable_progression_native_expired_replay_and_new_award_rejection",
+    "resume_native_owned_virtual_initial_state_without_lazy_insert",
+    "resume_native_frozen_snapshot_and_persisted_revision_after_config_drift",
+    "resume_and_progression_receipt_survive_nakama_restart_missing_match_fails_closed",
+    "resume_native_expiry_rejects_read_without_changing_award_receipt_replay",
+    "registered_resume_rpc_real_login_account_version_guards_and_concurrent_read",
+    "registered_resume_rpc_restore_archived_replaced_login_and_disabled_flags_reject",
+    "registered_resume_rpc_server_character_generation_scope_fencing_and_leases_release",
+    "checkin_legacy_and_character_12_concurrent_claims_one_grant_receipt_and_marker",
+    "checkin_committed_receipt_survives_missing_campaign_vip_config_without_bypassing_app_version",
+    "checkin_late_inventory_projection_failure_rolls_back_marker_profile_and_ledger_then_retries",
+    "event_legacy_and_character_12_concurrent_claims_one_grant_and_versioned_receipt",
+    "event_receipt_survives_campaign_vip_config_change_with_minimum_version_admission",
+    "event_late_inventory_failure_preserves_marker_profile_and_retries_same_request",
+    "source_talisman_success_progress_shares_operation_and_exact_retry_without_legacy_post_commit_callback",
+    "source_talisman_late_inventory_failure_rolls_back_progress_assets_operation_and_same_id_retry_succeeds_both_scopes",
+    "source_talisman_missing_event_config_blocks_new_mutation_but_committed_receipt_replays",
+    "source_talisman_missing_event_config_also_blocks_failed_roll_debit_to_avoid_outcome_selection_bias",
+    "element_legacy_and_character_12_concurrent_callback_replays_one_upgrade_and_charm_debit",
+    "element_receipt_survives_disabled_catalog_event_policy_and_still_enforces_minimum_version",
+    "element_consumed_failure_replays_and_bad_event_policy_blocks_both_rng_outcomes_without_debit",
+    "element_late_inventory_failure_rolls_back_root_assets_and_progress_then_same_id_succeeds",
+    "element_pre_cutover_storage_receipt_replays_without_second_charge_or_new_operation",
+    "element_historical_receipts_without_new_journal_fields_replay_in_account_and_character_scopes",
+    "legacy_committed_winner_between_begin_and_feature_read_replays_receipt_without_second_commit",
+    "character_committed_winner_between_begin_and_feature_read_replays_receipt_without_second_commit",
+    "started_profile_session_rejects_wrong_hero_in_sql_before_reward_planning",
+    "actual_godot_sdk_http_resume_checkin_event_and_scripted_response_faults_with_durable_ack_and_no_local_grant_or_token_persistence",
+    "actual_godot_public_talisman_feature_gate_and_reply_loss_after_commit_one_debit_source_progress_and_durable_id_retry",
+    "actual_godot_public_element_feature_gate_reply_loss_charm_debit_progress_and_consumed_failure_identity_before_ack"
+  ],
+  "not_covered": [
+    "public campaign start/settlement routing and all-mode planner variants/start source progress",
+    "client match protocol and shadow telemetry",
+    "remaining mutation RPCs/workers",
+    "production cutover",
+    "API load/SLO"
+  ],
+  "client_resume_fixture_sha256": "77ff1cd470fbc6cb3fbd6891a25ed67a38faf7d32485c727035b3831c466035d",
+  "godot_http": {
+    "status": "PASS",
+    "checks": 72,
+    "report_sha256": "0311b544ec1ca48a994d7634bae7a2d144c0f9c66764ca32453e68547f30018b"
+  }
+}

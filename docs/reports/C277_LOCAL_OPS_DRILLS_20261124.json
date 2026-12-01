@@ -1,0 +1,23 @@
+{
+  "scope": "local dev spool hold and synthetic archive outage; no SQL source deletion",
+  "checks": [
+    {
+      "stage": "operator_hold",
+      "status": "PASS",
+      "cleanup_held": true
+    },
+    {
+      "stage": "synthetic_archive_outage",
+      "status": "PASS",
+      "local_alert_observed": true,
+      "cleanup_held": true
+    },
+    {
+      "stage": "recovery",
+      "status": "PASS",
+      "alert_cleared": true,
+      "cleanup_held": false
+    }
+  ],
+  "status": "PASS"
+}

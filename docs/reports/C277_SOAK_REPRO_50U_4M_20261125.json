@@ -1,0 +1,600 @@
+{
+  "status": "FAIL",
+  "observed_at": "2026-11-25T04:50:25.656009+00:00",
+  "scenario": "soak",
+  "ccu": 50,
+  "soak_minutes": 4,
+  "match_duration_s": 20,
+  "elapsed_seconds": 242.38,
+  "total_requests": 2209,
+  "infra_errors": 11,
+  "unrecovered_infra_errors": 0,
+  "business_rejections": 0,
+  "debug_rejections": [],
+  "minor_cap_events": [],
+  "retention_jobs": [
+    {
+      "job_index": 1,
+      "t_sec": 79.2,
+      "status": "FAIL",
+      "error": "update or delete on table \"match_session\" violates foreign key constraint \"match_checkpoint_policy_match_id_fkey\" on table \"match_checkpoint_policy\"\nDETAIL:  Key (match_id)=(8ae54924-e32b-4359-b2d1-2d5100da6d03) is still referenced from table \"match_checkpoint_policy\"."
+    },
+    {
+      "job_index": 2,
+      "t_sec": 172.8,
+      "status": "FAIL",
+      "error": "update or delete on table \"match_session\" violates foreign key constraint \"match_checkpoint_policy_match_id_fkey\" on table \"match_checkpoint_policy\"\nDETAIL:  Key (match_id)=(141b49fe-1a93-4543-b7b8-904758d36a86) is still referenced from table \"match_checkpoint_policy\"."
+    }
+  ],
+  "mid_soak_restart": {
+    "restarted_node": "c277-vu-nk-805ba5bc-1",
+    "t_sec": 120.0,
+    "ready_after_s": 2.52,
+    "status": "PASS"
+  },
+  "soak_criteria": {
+    "start_p95_m10_20_avg_ms": null,
+    "start_p95_m80_90_avg_ms": null,
+    "p95_drift_start_pct": null,
+    "settle_p95_m10_20_avg_ms": null,
+    "settle_p95_m80_90_avg_ms": null,
+    "p95_drift_settle_pct": null,
+    "nk0_rss_m15_25_avg_mib": null,
+    "nk0_rss_m80_90_avg_mib": null,
+    "pg_rss_m15_25_avg_mib": null,
+    "pg_rss_m80_90_avg_mib": null,
+    "bytes_per_match_session": 4959.1,
+    "minor_60m_capped": "0/5",
+    "minor_180m_capped": "0/5",
+    "retention_jobs_ok": false,
+    "mid_soak_restart_ok": true,
+    "unrecovered_infra_errors": 0,
+    "transient_infra_errors_during_restart": 11
+  },
+  "routes": {
+    "award_stage_progression": {
+      "count": 522,
+      "ok": 519,
+      "business_rejected": 0,
+      "infra_errors": 3,
+      "p50_ms": 112.64,
+      "p95_ms": 345.07,
+      "p99_ms": 557.2,
+      "max_ms": 579.27,
+      "codes": {
+        "RemoteDisconnected": 3
+      }
+    },
+    "award_stage_progression_failover_retry": {
+      "count": 3,
+      "ok": 3,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 114.51,
+      "p95_ms": 115.83,
+      "p99_ms": 115.83,
+      "max_ms": 115.83
+    },
+    "compliance_heartbeat": {
+      "count": 110,
+      "ok": 110,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 22.92,
+      "p95_ms": 37.09,
+      "p99_ms": 41.16,
+      "max_ms": 44.37
+    },
+    "prepare_combat_items": {
+      "count": 522,
+      "ok": 520,
+      "business_rejected": 0,
+      "infra_errors": 2,
+      "p50_ms": 35.73,
+      "p95_ms": 57.2,
+      "p99_ms": 66.9,
+      "max_ms": 351.23,
+      "codes": {
+        "RemoteDisconnected": 2
+      }
+    },
+    "prepare_combat_items_failover_retry": {
+      "count": 2,
+      "ok": 2,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 32.23,
+      "p95_ms": 48.98,
+      "p99_ms": 48.98,
+      "max_ms": 48.98
+    },
+    "settle_combat_items": {
+      "count": 522,
+      "ok": 519,
+      "business_rejected": 0,
+      "infra_errors": 3,
+      "p50_ms": 35.11,
+      "p95_ms": 51.18,
+      "p99_ms": 62.88,
+      "max_ms": 259.24,
+      "codes": {
+        "RemoteDisconnected": 3
+      }
+    },
+    "settle_combat_items_failover_retry": {
+      "count": 3,
+      "ok": 3,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 36.15,
+      "p95_ms": 50.95,
+      "p99_ms": 50.95,
+      "max_ms": 50.95
+    },
+    "start_stage": {
+      "count": 522,
+      "ok": 519,
+      "business_rejected": 0,
+      "infra_errors": 3,
+      "p50_ms": 201.83,
+      "p95_ms": 522.26,
+      "p99_ms": 585.47,
+      "max_ms": 638.05,
+      "codes": {
+        "RemoteDisconnected": 3
+      }
+    },
+    "start_stage_failover_retry": {
+      "count": 3,
+      "ok": 3,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 184.52,
+      "p95_ms": 245.48,
+      "p99_ms": 245.48,
+      "max_ms": 245.48
+    }
+  },
+  "timeline": [
+    {
+      "db_bytes": 91675671,
+      "wal_bytes": 103990536,
+      "operations": 1227,
+      "ledger_rows": 2649,
+      "sessions": 52,
+      "checkpoints": 0,
+      "characters": 52,
+      "match_session_total_bytes": 229376,
+      "storage_total_bytes": 1204224,
+      "stage_runs_raw_bytes": 58909,
+      "storage_dead_tuples": 220,
+      "ledger_mismatch_count": 0,
+      "match_session_dead_tuples": 0,
+      "storage_autovacuum_count": 1,
+      "match_session_autovacuum_count": 0,
+      "docker": {
+        "c277-vu-pg-805ba5bc": {
+          "cpu": "0.07%",
+          "mem": "370.9MiB / 15.26GiB"
+        },
+        "c277-vu-nk-805ba5bc-0": {
+          "cpu": "0.05%",
+          "mem": "387.3MiB / 15.26GiB"
+        },
+        "c277-vu-nk-805ba5bc-1": {
+          "cpu": "0.03%",
+          "mem": "304.1MiB / 15.26GiB"
+        }
+      },
+      "pg_rss_mib": 370.9,
+      "nk0_rss_mib": 387.3,
+      "nk1_rss_mib": 304.1,
+      "t_sec": 9.8,
+      "matches_settled": 0,
+      "infra_errors": 0,
+      "start_p50_ms": null,
+      "start_p95_ms": null,
+      "settle_p50_ms": null,
+      "settle_p95_ms": null,
+      "win_start_p50_ms": null,
+      "win_start_p95_ms": null,
+      "win_settle_p50_ms": null,
+      "win_settle_p95_ms": null
+    },
+    {
+      "db_bytes": 98155543,
+      "wal_bytes": 115379096,
+      "operations": 1724,
+      "ledger_rows": 3371,
+      "sessions": 201,
+      "checkpoints": 0,
+      "characters": 52,
+      "match_session_total_bytes": 942080,
+      "storage_total_bytes": 3506176,
+      "stage_runs_raw_bytes": 2683755,
+      "storage_dead_tuples": 868,
+      "ledger_mismatch_count": 0,
+      "match_session_dead_tuples": 141,
+      "storage_autovacuum_count": 2,
+      "match_session_autovacuum_count": 1,
+      "docker": {
+        "c277-vu-pg-805ba5bc": {
+          "cpu": "14.29%",
+          "mem": "421.2MiB / 15.26GiB"
+        },
+        "c277-vu-nk-805ba5bc-0": {
+          "cpu": "24.92%",
+          "mem": "942.9MiB / 15.26GiB"
+        },
+        "c277-vu-nk-805ba5bc-1": {
+          "cpu": "26.83%",
+          "mem": "718MiB / 15.26GiB"
+        }
+      },
+      "pg_rss_mib": 421.2,
+      "nk0_rss_mib": 942.9,
+      "nk1_rss_mib": 718.0,
+      "t_sec": 72.1,
+      "matches_settled": 104,
+      "infra_errors": 0,
+      "start_p50_ms": 209.76,
+      "start_p95_ms": 563.51,
+      "settle_p50_ms": 114.02,
+      "settle_p95_ms": 468.8,
+      "win_start_p50_ms": 209.76,
+      "win_start_p95_ms": 563.51,
+      "win_settle_p50_ms": 114.02,
+      "win_settle_p95_ms": 468.8
+    },
+    {
+      "db_bytes": 104881175,
+      "wal_bytes": 128127888,
+      "operations": 2335,
+      "ledger_rows": 4101,
+      "sessions": 354,
+      "checkpoints": 0,
+      "characters": 52,
+      "match_session_total_bytes": 1703936,
+      "storage_total_bytes": 5767168,
+      "stage_runs_raw_bytes": 2683736,
+      "storage_dead_tuples": 920,
+      "ledger_mismatch_count": 0,
+      "match_session_dead_tuples": 140,
+      "storage_autovacuum_count": 3,
+      "match_session_autovacuum_count": 2,
+      "docker": {
+        "c277-vu-pg-805ba5bc": {
+          "cpu": "30.72%",
+          "mem": "327.1MiB / 15.26GiB"
+        },
+        "c277-vu-nk-805ba5bc-0": {
+          "cpu": "17.46%",
+          "mem": "958MiB / 15.26GiB"
+        },
+        "c277-vu-nk-805ba5bc-1": {
+          "cpu": "88.84%",
+          "mem": "549.9MiB / 15.26GiB"
+        }
+      },
+      "pg_rss_mib": 327.1,
+      "nk0_rss_mib": 958.0,
+      "nk1_rss_mib": 549.9,
+      "t_sec": 134.4,
+      "matches_settled": 255,
+      "infra_errors": 11,
+      "start_p50_ms": 203.41,
+      "start_p95_ms": 547.93,
+      "settle_p50_ms": 113.19,
+      "settle_p95_ms": 502.86,
+      "win_start_p50_ms": 198.79,
+      "win_start_p95_ms": 540.93,
+      "win_settle_p50_ms": 112.27,
+      "win_settle_p95_ms": 502.86
+    },
+    {
+      "db_bytes": 109681687,
+      "wal_bytes": 141403552,
+      "operations": 2954,
+      "ledger_rows": 4934,
+      "sessions": 508,
+      "checkpoints": 0,
+      "characters": 52,
+      "match_session_total_bytes": 2433024,
+      "storage_total_bytes": 6029312,
+      "stage_runs_raw_bytes": 2632159,
+      "storage_dead_tuples": 1035,
+      "ledger_mismatch_count": 0,
+      "match_session_dead_tuples": 217,
+      "storage_autovacuum_count": 4,
+      "match_session_autovacuum_count": 3,
+      "docker": {
+        "c277-vu-pg-805ba5bc": {
+          "cpu": "44.97%",
+          "mem": "353.1MiB / 15.26GiB"
+        },
+        "c277-vu-nk-805ba5bc-0": {
+          "cpu": "20.36%",
+          "mem": "960.3MiB / 15.26GiB"
+        },
+        "c277-vu-nk-805ba5bc-1": {
+          "cpu": "28.15%",
+          "mem": "640.8MiB / 15.26GiB"
+        }
+      },
+      "pg_rss_mib": 353.1,
+      "nk0_rss_mib": 960.3,
+      "nk1_rss_mib": 640.8,
+      "t_sec": 196.8,
+      "matches_settled": 410,
+      "infra_errors": 11,
+      "start_p50_ms": 203.21,
+      "start_p95_ms": 532.48,
+      "settle_p50_ms": 113.17,
+      "settle_p95_ms": 365.78,
+      "win_start_p50_ms": 202.73,
+      "win_start_p95_ms": 269.53,
+      "win_settle_p50_ms": 113.02,
+      "win_settle_p95_ms": 149.05
+    },
+    {
+      "db_bytes": 111221783,
+      "wal_bytes": 149035152,
+      "operations": 3315,
+      "ledger_rows": 5430,
+      "sessions": 574,
+      "checkpoints": 0,
+      "characters": 52,
+      "match_session_total_bytes": 2818048,
+      "storage_total_bytes": 5619712,
+      "stage_runs_raw_bytes": 105696,
+      "storage_dead_tuples": 291,
+      "ledger_mismatch_count": 0,
+      "match_session_dead_tuples": 33,
+      "storage_autovacuum_count": 5,
+      "match_session_autovacuum_count": 4,
+      "docker": {
+        "c277-vu-pg-805ba5bc": {
+          "cpu": "0.01%",
+          "mem": "351.4MiB / 15.26GiB"
+        },
+        "c277-vu-nk-805ba5bc-0": {
+          "cpu": "0.03%",
+          "mem": "960.1MiB / 15.26GiB"
+        },
+        "c277-vu-nk-805ba5bc-1": {
+          "cpu": "0.02%",
+          "mem": "641.1MiB / 15.26GiB"
+        }
+      },
+      "pg_rss_mib": 351.4,
+      "nk0_rss_mib": 960.1,
+      "nk1_rss_mib": 641.1,
+      "t_sec": 242.4,
+      "matches_settled": 519,
+      "infra_errors": 11,
+      "start_p50_ms": 201.83,
+      "start_p95_ms": 522.26,
+      "settle_p50_ms": 112.64,
+      "settle_p95_ms": 345.07,
+      "win_start_p50_ms": 193.87,
+      "win_start_p95_ms": 239.11,
+      "win_settle_p50_ms": 110.93,
+      "win_settle_p95_ms": 135.64
+    }
+  ],
+  "provision_seconds": 272.2,
+  "provision_routes": {
+    "authenticate_custom": {
+      "count": 50,
+      "ok": 50,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 51.96,
+      "p95_ms": 249.31,
+      "p99_ms": 381.07,
+      "max_ms": 381.07
+    },
+    "compliance_otp_request": {
+      "count": 64,
+      "ok": 50,
+      "business_rejected": 14,
+      "infra_errors": 0,
+      "p50_ms": 174.35,
+      "p95_ms": 502.25,
+      "p99_ms": 561.89,
+      "max_ms": 561.89,
+      "codes": {
+        "OTP_RATE_UNAVAILABLE": 14
+      }
+    },
+    "compliance_profile": {
+      "count": 50,
+      "ok": 50,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 102.51,
+      "p95_ms": 197.0,
+      "p99_ms": 231.1,
+      "max_ms": 231.1
+    },
+    "compliance_verify": {
+      "count": 50,
+      "ok": 50,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 160.87,
+      "p95_ms": 391.34,
+      "p99_ms": 478.36,
+      "max_ms": 478.36
+    },
+    "create_character": {
+      "count": 50,
+      "ok": 50,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 9891.78,
+      "p95_ms": 10523.39,
+      "p99_ms": 10607.42,
+      "max_ms": 10607.42
+    },
+    "enter_server": {
+      "count": 50,
+      "ok": 50,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 70.36,
+      "p95_ms": 150.85,
+      "p99_ms": 166.49,
+      "max_ms": 166.49
+    },
+    "get_config_bootstrap": {
+      "count": 50,
+      "ok": 50,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 118.83,
+      "p95_ms": 212.91,
+      "p99_ms": 348.01,
+      "max_ms": 348.01
+    },
+    "list_servers": {
+      "count": 50,
+      "ok": 50,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 41.58,
+      "p95_ms": 88.9,
+      "p99_ms": 120.39,
+      "max_ms": 120.39
+    },
+    "load_player_profile": {
+      "count": 50,
+      "ok": 50,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 3552.05,
+      "p95_ms": 4570.78,
+      "p99_ms": 4651.62,
+      "max_ms": 4651.62
+    },
+    "onboard_load_profile": {
+      "count": 50,
+      "ok": 50,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 3383.55,
+      "p95_ms": 3858.43,
+      "p99_ms": 4208.81,
+      "max_ms": 4208.81
+    }
+  },
+  "isolated_clone": true,
+  "clone_nakama_nodes": 2,
+  "skip_min_duration": true,
+  "zero_virtual_users_leaked_on_dev": true,
+  "dev_fingerprint_exact_match": true,
+  "dev_fingerprint_before": {
+    "balance_rows": 124,
+    "storage_count": 117,
+    "operation_rows": 77,
+    "storage_digest": "800dd99ef0488a5a9ad2c240be302d57",
+    "legacy_open_pouches": 1,
+    "virtual_users_leaked": 0
+  },
+  "dev_fingerprint_after": {
+    "balance_rows": 124,
+    "storage_count": 117,
+    "operation_rows": 77,
+    "storage_digest": "800dd99ef0488a5a9ad2c240be302d57",
+    "legacy_open_pouches": 1,
+    "virtual_users_leaked": 0
+  },
+  "ledger_mismatch_count": 0,
+  "db_before": {
+    "db_bytes": 87997463,
+    "wal_bytes": 97406824,
+    "operations": 77,
+    "ledger_rows": 399,
+    "sessions": 2,
+    "checkpoints": 0,
+    "characters": 2,
+    "match_session_total_bytes": 180224,
+    "storage_total_bytes": 434176,
+    "stage_runs_raw_bytes": 58909,
+    "storage_dead_tuples": 0,
+    "ledger_mismatch_count": 0
+  },
+  "db_after": {
+    "db_bytes": 111221783,
+    "wal_bytes": 149038520,
+    "operations": 3315,
+    "ledger_rows": 5430,
+    "sessions": 574,
+    "checkpoints": 0,
+    "characters": 52,
+    "match_session_total_bytes": 2818048,
+    "storage_total_bytes": 5619712,
+    "stage_runs_raw_bytes": 105696,
+    "storage_dead_tuples": 289,
+    "ledger_mismatch_count": 0
+  },
+  "consumption_deltas": {
+    "db_bytes_added": 23224320,
+    "wal_bytes_generated": 51631696,
+    "operations_added": 3238,
+    "ledger_rows_added": 5031,
+    "sessions_added": 572,
+    "checkpoints_added": 0,
+    "characters_added": 50,
+    "bytes_per_virtual_user": 464486.4,
+    "wal_bytes_per_virtual_user": 1032633.92,
+    "ops_per_virtual_user": 64.76,
+    "ledger_rows_per_virtual_user": 100.62
+  },
+  "nakama_tail_logs": {
+    "c277-vu-nk-805ba5bc-0": [
+      "{\"level\":\"info\",\"ts\":\"2026-11-25T04:45:52.566Z\",\"caller\":\"server/runtime.go:1667\",\"msg\":\"Registered JavaScript runtime After function invocation\",\"id\":\"authenticatecustom\"}",
+      "{\"level\":\"info\",\"ts\":\"2026-11-25T04:45:52.567Z\",\"caller\":\"server/runtime.go:1670\",\"msg\":\"Registered JavaScript runtime After function invocation\",\"id\":\"authenticatedevice\"}",
+      "{\"level\":\"info\",\"ts\":\"2026-11-25T04:45:52.567Z\",\"caller\":\"server/runtime.go:1673\",\"msg\":\"Registered JavaScript runtime After function invocation\",\"id\":\"authenticateemail\"}",
+      "{\"level\":\"info\",\"ts\":\"2026-11-25T04:45:52.567Z\",\"caller\":\"server/runtime.go:1685\",\"msg\":\"Registered JavaScript runtime After function invocation\",\"id\":\"authenticategoogle\"}",
+      "{\"level\":\"info\",\"ts\":\"2026-11-25T04:45:52.568Z\",\"caller\":\"server/leaderboard_scheduler.go:109\",\"msg\":\"Leaderboard scheduler start\"}",
+      "{\"level\":\"info\",\"ts\":\"2026-11-25T04:45:52.568Z\",\"caller\":\"server/leaderboard_scheduler.go:304\",\"msg\":\"Leaderboard scheduler update\",\"end_active\":\"-1ns\",\"end_active_count\":0,\"expiry\":\"115h14m7.431422256s\",\"expiry_count\":1}",
+      "{\"level\":\"info\",\"ts\":\"2026-11-25T04:45:52.570Z\",\"caller\":\"server/api.go:154\",\"msg\":\"Starting API server for gRPC requests\",\"port\":7349}",
+      "{\"level\":\"info\",\"ts\":\"2026-11-25T04:45:52.570Z\",\"caller\":\"server/api.go:316\",\"msg\":\"Starting API server gateway for HTTP requests\",\"port\":7350}",
+      "{\"level\":\"info\",\"ts\":\"2026-11-25T04:45:52.573Z\",\"caller\":\"server/console.go:230\",\"msg\":\"Starting Console server for gRPC requests\",\"port\":7348}",
+      "{\"level\":\"info\",\"ts\":\"2026-11-25T04:45:52.573Z\",\"caller\":\"server/console.go:334\",\"msg\":\"Starting Console server gateway for HTTP requests\",\"port\":7351}",
+      "{\"level\":\"info\",\"ts\":\"2026-11-25T04:45:53.258Z\",\"caller\":\"main.go:236\",\"msg\":\"Startup done\"}",
+      "{\"level\":\"warn\",\"ts\":\"2026-11-25T04:46:07.894Z\",\"caller\":\"server/runtime_javascript_logger.go:84\",\"msg\":\"rpc_failure route=compliance_access code=400 correlation=c5c99428-b4d5-4781-a9d2-aef472d5f1c4\",\"rpc_id\":\"compliance_access\"}",
+      "{\"level\":\"warn\",\"ts\":\"2026-11-25T04:46:07.906Z\",\"caller\":\"server/runtime_javascript_logger.go:84\",\"msg\":\"rpc_failure route=compliance_access code=400 correlation=721569a5-b97e-462a-955a-8ac17d80c1ac\",\"rpc_id\":\"compliance_access\"}",
+      "{\"level\":\"warn\",\"ts\":\"2026-11-25T04:46:07.956Z\",\"caller\":\"server/runtime_javascript_logger.go:84\",\"msg\":\"rpc_failure route=compliance_access code=400 correlation=c710332d-8f31-4662-b913-b23250c7a14b\",\"rpc_id\":\"compliance_access\"}",
+      "{\"level\":\"warn\",\"ts\":\"2026-11-25T04:46:07.977Z\",\"caller\":\"server/runtime_javascript_logger.go:84\",\"msg\":\"rpc_failure route=compliance_access code=400 correlation=9c17f196-180d-44e9-a2dd-0dcab8a793b2\",\"rpc_id\":\"compliance_access\"}",
+      "{\"level\":\"warn\",\"ts\":\"2026-11-25T04:46:08.004Z\",\"caller\":\"server/runtime_javascript_logger.go:84\",\"msg\":\"rpc_failure route=compliance_access code=400 correlation=5ce91cb3-5f0f-4988-9bb6-9b31631a9ddf\",\"rpc_id\":\"compliance_access\"}",
+      "{\"level\":\"warn\",\"ts\":\"2026-11-25T04:46:08.013Z\",\"caller\":\"server/runtime_javascript_logger.go:84\",\"msg\":\"rpc_failure route=compliance_access code=400 correlation=d60dc961-5ceb-4a39-b2b7-dcbb6935e63a\",\"rpc_id\":\"compliance_access\"}",
+      "{\"level\":\"warn\",\"ts\":\"2026-11-25T04:46:08.021Z\",\"caller\":\"server/runtime_javascript_logger.go:84\",\"msg\":\"rpc_failure route=compliance_access code=400 correlation=46a846b8-b54f-4ad4-afdf-304317168bf7\",\"rpc_id\":\"compliance_access\"}",
+      "{\"level\":\"warn\",\"ts\":\"2026-11-25T04:46:08.040Z\",\"caller\":\"server/runtime_javascript_logger.go:84\",\"msg\":\"rpc_failure route=compliance_access code=400 correlation=673c5d2a-68aa-4472-ab28-0b6cc06d8874\",\"rpc_id\":\"compliance_access\"}",
+      "{\"level\":\"warn\",\"ts\":\"2026-11-25T04:46:08.244Z\",\"caller\":\"server/runtime_javascript_logger.go:84\",\"msg\":\"rpc_failure route=compliance_access code=400 correlation=fc9ad1b6-70b5-4ba7-99fc-f96facc18f10\",\"rpc_id\":\"compliance_access\"}"
+    ],
+    "c277-vu-nk-805ba5bc-1": [
+      "{\"level\":\"info\",\"ts\":\"2026-11-25T04:48:25.637Z\",\"caller\":\"server/runtime.go:960\",\"msg\":\"Registered JavaScript runtime Before function invocation\",\"id\":\"unlinkgamecenter\"}",
+      "{\"level\":\"info\",\"ts\":\"2026-11-25T04:48:25.637Z\",\"caller\":\"server/runtime.go:963\",\"msg\":\"Registered JavaScript runtime Before function invocation\",\"id\":\"unlinkgoogle\"}",
+      "{\"level\":\"info\",\"ts\":\"2026-11-25T04:48:25.637Z\",\"caller\":\"server/runtime.go:966\",\"msg\":\"Registered JavaScript runtime Before function invocation\",\"id\":\"unlinksteam\"}",
+      "{\"level\":\"info\",\"ts\":\"2026-11-25T04:48:25.637Z\",\"caller\":\"server/runtime.go:1667\",\"msg\":\"Registered JavaScript runtime After function invocation\",\"id\":\"authenticatecustom\"}",
+      "{\"level\":\"info\",\"ts\":\"2026-11-25T04:48:25.637Z\",\"caller\":\"server/runtime.go:1670\",\"msg\":\"Registered JavaScript runtime After function invocation\",\"id\":\"authenticatedevice\"}",
+      "{\"level\":\"info\",\"ts\":\"2026-11-25T04:48:25.637Z\",\"caller\":\"server/runtime.go:1673\",\"msg\":\"Registered JavaScript runtime After function invocation\",\"id\":\"authenticateemail\"}",
+      "{\"level\":\"info\",\"ts\":\"2026-11-25T04:48:25.637Z\",\"caller\":\"server/runtime.go:1685\",\"msg\":\"Registered JavaScript runtime After function invocation\",\"id\":\"authenticategoogle\"}",
+      "{\"level\":\"info\",\"ts\":\"2026-11-25T04:48:25.639Z\",\"caller\":\"server/leaderboard_scheduler.go:109\",\"msg\":\"Leaderboard scheduler start\"}",
+      "{\"level\":\"info\",\"ts\":\"2026-11-25T04:48:25.639Z\",\"caller\":\"server/leaderboard_scheduler.go:304\",\"msg\":\"Leaderboard scheduler update\",\"end_active\":\"-1ns\",\"end_active_count\":0,\"expiry\":\"115h11m34.360700295s\",\"expiry_count\":1}",
+      "{\"level\":\"info\",\"ts\":\"2026-11-25T04:48:25.640Z\",\"caller\":\"server/api.go:154\",\"msg\":\"Starting API server for gRPC requests\",\"port\":7349}",
+      "{\"level\":\"info\",\"ts\":\"2026-11-25T04:48:25.641Z\",\"caller\":\"server/api.go:316\",\"msg\":\"Starting API server gateway for HTTP requests\",\"port\":7350}",
+      "{\"level\":\"info\",\"ts\":\"2026-11-25T04:48:25.643Z\",\"caller\":\"server/console.go:230\",\"msg\":\"Starting Console server for gRPC requests\",\"port\":7348}",
+      "{\"level\":\"info\",\"ts\":\"2026-11-25T04:48:25.644Z\",\"caller\":\"server/console.go:334\",\"msg\":\"Starting Console server gateway for HTTP requests\",\"port\":7351}",
+      "{\"level\":\"error\",\"ts\":\"2026-11-25T04:48:25.678Z\",\"caller\":\"server/runtime_javascript_nakama.go:652\",\"msg\":\"Failed to exec db query.\",\"query\":\"SELECT state FROM account_archive_restore_gate WHERE singleton=TRUE\",\"args\":[],\"error\":\"context canceled\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-11-25T04:48:25.678Z\",\"caller\":\"server/runtime_javascript_logger.go:94\",\"msg\":\"rpc_failure route=prepare_combat_items code=500 correlation=9e6aa17a-3857-43c6-89e5-728c7b1bda7e\",\"rpc_id\":\"prepare_combat_items\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-11-25T04:48:25.678Z\",\"caller\":\"server/runtime_javascript.go:586\",\"msg\":\"JavaScript runtime function raised an uncaught exception\",\"mode\":\"rpc\",\"id\":\"prepare_combat_items\",\"error\":\"GoError: failed to exec db query: context canceled at github.com/heroiclabs/nakama/v3/server.(*runtimeJavascriptNakamaModule).mappings.(*runtimeJavascriptNakamaModule).sqlQuery.func9 (native)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-11-25T04:48:25.759Z\",\"caller\":\"server/runtime_javascript_nakama.go:652\",\"msg\":\"Failed to exec db query.\",\"query\":\"SELECT state FROM account_archive_restore_gate WHERE singleton=TRUE\",\"args\":[],\"error\":\"context canceled\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-11-25T04:48:25.759Z\",\"caller\":\"server/runtime_javascript_logger.go:94\",\"msg\":\"rpc_failure route=settle_combat_items code=500 correlation=41bc8637-0ad2-45d6-a8e2-e29898c35ea0\",\"rpc_id\":\"settle_combat_items\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-11-25T04:48:25.759Z\",\"caller\":\"server/runtime_javascript.go:586\",\"msg\":\"JavaScript runtime function raised an uncaught exception\",\"mode\":\"rpc\",\"id\":\"settle_combat_items\",\"error\":\"GoError: failed to exec db query: context canceled at github.com/heroiclabs/nakama/v3/server.(*runtimeJavascriptNakamaModule).mappings.(*runtimeJavascriptNakamaModule).sqlQuery.func9 (native)\"}",
+      "{\"level\":\"info\",\"ts\":\"2026-11-25T04:48:26.281Z\",\"caller\":\"main.go:236\",\"msg\":\"Startup done\"}"
+    ]
+  }
+}

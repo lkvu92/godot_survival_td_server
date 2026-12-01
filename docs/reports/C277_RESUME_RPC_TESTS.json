@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "scope": "actual production resume callback and guards; read primitive stubbed only in this unit suite",
+  "checks": [
+    "actual_named_callback_registers_guarded_rpc_and_preserves_frozen_vs_active_release_identity",
+    "restore_login_archived_and_identity_guards_deny_before_match_read",
+    "old_app_forged_fields_invalid_metadata_utf8_limit_and_flags_fail_closed",
+    "real_server_generation_character_admission_derives_scope_and_releases_leases",
+    "unauthenticated_and_guard_database_failures_return_no_private_match_or_sql_data"
+  ],
+  "artifact_sha256": {
+    "nakama/data/modules/build/resource_rpc.js": "b12d67c91a41ed341de65cfcefdceaee5265b98a28ad5d2635ad4b077204da32",
+    "nakama/data/modules/build/progression_rpc.js": "20e288cd7b91680d79461b086ced69007b840937f8adc6af2f0830fd93708a8b",
+    "nakama/data/modules/build/config_rpc.js": "7f57203f8b2e039b14c85075f82716356ee5e07e07784c0e03b38081aeea4f52",
+    "nakama/data/modules/build/sweep_rpc.js": "73e922b47dfa35d5f0e3c2e252e2621968b202b342700f8a5a495e0228ec6056",
+    "nakama/data/modules/build/feature_unlocks.js": "f38a1c28d9def72f1189252f512e4b96a9671e002dfed3c017c9755364840872",
+    "nakama/data/modules/build/server_context.js": "e3b468b375052de028f3409f5a18e2647116b1c09531404ddca5cb482e9e271f",
+    "nakama/data/modules/build/character_repository.js": "db473413b3e427a6d0fce43ae39bca00780b8b5434acab579eb0f2867608f3a2",
+    "nakama/data/modules/build/account_identity.js": "7cf18cbfc76d6275ac8727e6da9219c521c996bac2ac1c945bd32c588ab7e278",
+    "nakama/data/modules/build/account_link.js": "871f91cf183ff41f74169dd7c6ce56f14607fdc9ea6749de3b12e18636485b9a",
+    "nakama/data/modules/build/main.js": "b53bbce9c8bce7839de8eec62b5d6e55f472175cbb3a22dec9c19990248fb369",
+    "tests/test_logging_resume_rpc.cjs": "14fb49919f88402fe17d5471a6dd368fec6016c4b118980c3d4b79e752f4f5b9",
+    "nakama/data/modules/main.ts": "076913362e6ac6d16b5c517de61df8605337f57cdfbb085fbdd2e1269116fdcd",
+    "nakama/data/modules/resource_rpc.ts": "c0f478ee857e7508f8f98a2fb02f9074984ffe055a3634edccae63691f6a535f",
+    "nakama/data/modules/config_rpc.ts": "7f6e6d3f56792c4df6364f43eb1f0fde33263602bf3c0994d584c686c0791396"
+  }
+}

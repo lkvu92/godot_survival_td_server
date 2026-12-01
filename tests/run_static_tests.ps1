@@ -2,12 +2,72 @@ $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path $PSScriptRoot -Parent
 Push-Location $repoRoot
 try {
+    & node tests/test_c277_checkpoint_projection.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 checkpoint projection regression failed' }
+    & node tests/test_logging_resource_rpc.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 resource command regression failed' }
+    & node tests/test_logging_campaign_reward_snapshot.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 campaign reward snapshot regression failed' }
+    & node tests/test_logging_campaign_hero_inputs.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 campaign hero inputs regression failed' }
+    & node tests/test_logging_campaign_equipment_inputs.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 campaign equipment inputs regression failed' }
+    & node tests/test_logging_campaign_combat_rules.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 campaign combat rules regression failed' }
+    & node tests/test_logging_campaign_loadout_inputs.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 campaign loadout inputs regression failed' }
+    & node tests/test_logging_campaign_wave_inputs.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 campaign wave inputs regression failed' }
+    & node tests/test_logging_campaign_roadmap.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 frozen roadmap regression failed' }
+    & node tests/test_logging_campaign_grant_inputs.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 frozen grant inputs regression failed' }
+    & node tests/test_logging_campaign_grant_snapshot.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 coherent grant snapshot regression failed' }
+    & node tests/test_logging_campaign_settlement_growth.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 frozen settlement growth regression failed' }
+    & node tests/test_logging_campaign_settlement_prepare.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 actual settlement preparation regression failed' }
+    & node tests/test_logging_campaign_enforcement.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 Campaign enforcement regression failed' }
+    & node tests/test_logging_campaign_start_prepare.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 actual campaign start preparation regression failed' }
+    & node tests/test_logging_campaign_snapshot.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 coherent campaign snapshot regression failed' }
+    & node tests/test_logging_combat_progression.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 combat progression regression failed' }
+    & node tests/test_logging_combat_sanity_semantics.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 combat sanity semantics regression failed' }
+    & node tests/test_logging_match_timing_continuity.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 match timing continuity regression failed' }
+    & node tests/test_logging_match_progression_choices.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 match progression choices regression failed' }
+    & node tests/test_logging_verdict_policy.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 verdict policy regression failed' }
+    & node tests/test_logging_match_progression.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 durable match progression transport regression failed' }
+    & node tests/test_logging_resume_rpc.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 guarded resume RPC regression failed' }
+    & node tests/test_logging_checkin.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 atomic check-in adapter regression failed' }
+    & node tests/test_logging_event.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 atomic event adapter regression failed' }
+    & node tests/test_logging_event_progress.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 source event progress regression failed' }
+    & node tests/test_logging_element.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 atomic element upgrade regression failed' }
+    & node tests/test_logging_talisman.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 talisman command regression failed' }
+    & python -c "import sys,unittest; suite=unittest.defaultTestLoader.discover('tests',pattern='test_logging_baseline.py'); result=unittest.TextTestRunner(stream=sys.stdout).run(suite); sys.exit(0 if result.wasSuccessful() else 1)"
+    if ($LASTEXITCODE -ne 0) { throw 'C277 read-only baseline regression failed' }
     & node --test services/account-identity/test/node-pool.test.js
     if ($LASTEXITCODE -ne 0) { throw 'C274 identity pool configuration regression failed' }
     & node tests/test_admin_performance.cjs
     if ($LASTEXITCODE -ne 0) { throw 'C272 admin performance access regression failed' }
     & node tests/test_combat_item_pouch.cjs
     if ($LASTEXITCODE -ne 0) { throw 'C130 combat item pouch regression failed' }
+    & node tests/test_legacy_campaign_ledger_recovery.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C283 legacy campaign ledger recovery regression failed' }
     & node tests/test_catalog_response_metadata.cjs
     if ($LASTEXITCODE -ne 0) { throw 'C252 catalog metadata regression failed' }
     & node --test services/monetization-verifier/test/purchase_recovery.test.js
@@ -75,10 +135,14 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Server admission regression failed' }
     & node tests/test_character_repository.cjs
     if ($LASTEXITCODE -ne 0) { throw 'Character repository regression failed' }
+    & node tests/test_force_update.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'Mandatory app update regression failed' }
     & node tests/test_store_platforms.cjs
     if ($LASTEXITCODE -ne 0) { throw 'Store platform boundary regression failed' }
     & node tests/test_mailbox_runtime.cjs
     if ($LASTEXITCODE -ne 0) { throw 'Mailbox regression failed' }
+    & node tests/test_stage_start_plan.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'Campaign start preparation regression failed' }
     & node tests/test_run_lifecycle.cjs
     if ($LASTEXITCODE -ne 0) { throw 'Run lifecycle regression failed' }
     & node tests/test_stage_sweep.cjs

@@ -148,12 +148,26 @@ function sweepRead(nk:nkruntime.Nakama,userId:string,nowMs:number=Date.now()):an
     const t=get('player_trial_tower');
     return {p,i,h,r,t,tower:t?parseJsonObject(t.value):{},profile,inventory:parseJsonObject(i.value),heroes:parseJsonObject(h.value)};
 }
-function sweepWrite(nk:nkruntime.Nakama,userId:string,s:any,full:boolean):void {
+function sweepWrite(nk:nkruntime.Nakama,userId:string,s:any,full:boolean,ctx?:nkruntime.Context):void {
     const writes:any[]=[{collection:'player_profiles',key:'main',userId,value:s.profile,version:s.p.version,permissionRead:1,permissionWrite:0}];
     if(full)writes.push({collection:'player_inventory',key:'items',userId,value:s.inventory,version:s.i.version,permissionRead:1,permissionWrite:0},{collection:'player_heroes',key:'states',userId,value:s.heroes,version:s.h.version,permissionRead:1,permissionWrite:0});
     if(s.extraWrites)writes.push.apply(writes,s.extraWrites);
     if(s.towerDirty&&s.t)writes.push({collection:'player_trial_tower',key:'main',userId,value:s.tower,version:s.t.version,permissionRead:0,permissionWrite:0});
-    nk.storageWrite(writes);
+    if(ctx?.env?.LOG_ECONOMY_ENABLED==='true'){
+        const session=s.profile.sweep;
+        if(!session)throw Error('INVALID_SWEEP_TRANSITION');
+        const requestId='sw_'+session.session_id+'_'+session.state_version;
+        const command={session_id:session.session_id,state_version:session.state_version,
+            completed_rounds:session.completed_rounds,status:session.status,start_request_id:session.request_id};
+        const operation=economyProfileBegin(ctx,nk,'sweep_transition',JSON.stringify({request_id:requestId}),command);
+        if(!operation)throw Error('ECONOMY_UNAVAILABLE');
+        if(operation.prior===null)economyProfileCommit(ctx,nk,operation,s.p.version,s.profile,
+            {success:true,session_id:session.session_id,state_version:session.state_version},
+            writes.slice(1).map(w=>({collection:w.collection,key:w.key,expected_version:w.version,value:w.value})));
+        // A replay must return committed rewards and timestamps, not a speculative RNG plan.
+        const committed=sweepRead(nk,userId);
+        Object.assign(s,committed);
+    }else nk.storageWrite(writes);
 }
 // C221: display levels 51–60 do not change the account/hero level cap.
 // The sixth campaign final shares the existing final-boss reward rules.
@@ -231,12 +245,12 @@ function sweepRoll(items:any[]):any[] {
     }
     return out;
 }
-function sweepProcess(nk:nkruntime.Nakama,userId:string,logger:nkruntime.Logger,nowMs:number=Date.now(),limit:number=4,atomicState:any=null):any {
+function sweepProcess(nk:nkruntime.Nakama,userId:string,logger:nkruntime.Logger,nowMs:number=Date.now(),limit:number=4,atomicState:any=null,ctx?:nkruntime.Context):any {
     for(let index=0;index<(atomicState?100:Math.min(8,Math.max(1,limit)));index++) {
         const s=atomicState||sweepRead(nk,userId,nowMs),session=s.profile.sweep;if(!sweepActive(s.profile)||session.status==='blocked')return session||null;
         const cutoff=atomicState?Infinity:(session.cancel_at_ms===undefined?nowMs:Math.min(nowMs,session.cancel_at_ms));
         if(session.next_due_at_ms>cutoff||session.completed_rounds>=session.total_rounds) {
-            if(session.cancel_at_ms!==undefined||session.completed_rounds>=session.total_rounds){session.status=session.cancel_at_ms!==undefined?'cancelled':'completed';session.reserved_tickets=0;session.reserved_stamina=0;session.reserved_entries=0;session.state_version++;delete s.profile.activity;sweepRefreshStamina(nk,s.profile,nowMs);sweepWrite(nk,userId,s,false);}
+            if(session.cancel_at_ms!==undefined||session.completed_rounds>=session.total_rounds){session.status=session.cancel_at_ms!==undefined?'cancelled':'completed';session.reserved_tickets=0;session.reserved_stamina=0;session.reserved_entries=0;session.state_version++;delete s.profile.activity;sweepRefreshStamina(nk,s.profile,nowMs);sweepWrite(nk,userId,s,false,ctx);}
             return session;
         }
         const towerMode=session.sweep_type==='tower',ticket=towerMode?TOWER_SWEEP_TICKET:SWEEP_TICKET,staminaCost=towerMode?2:1;
@@ -261,8 +275,8 @@ function sweepProcess(nk:nkruntime.Nakama,userId:string,logger:nkruntime.Logger,
         session.next_due_at_ms=session.started_at_ms+(session.completed_rounds+1)*session.config_snapshot.round_duration_ms;
         if(session.completed_rounds===session.total_rounds||(session.cancel_at_ms!==undefined&&session.next_due_at_ms>session.cancel_at_ms)){session.status=session.cancel_at_ms!==undefined?'cancelled':'completed';session.reserved_tickets=0;session.reserved_stamina=0;session.reserved_entries=0;delete s.profile.activity;}
         if(!sweepActive(s.profile))sweepRefreshStamina(nk,s.profile,nowMs);
-        s.inventory.items=items;if(!atomicState)sweepWrite(nk,userId,s,true);
-        try{nk.notificationSend(userId,'Càn quét',{session_id:session.session_id,state_version:session.state_version,status:session.status},144,null,false);}catch(e){if(logger)logger.warn('Sweep notification deferred: %s',String(e));}
+        s.inventory.items=items;if(!atomicState)sweepWrite(nk,userId,s,true,ctx);
+        try{nk.notificationSend(userId,'Càn quét',{session_id:session.session_id,state_version:session.state_version,status:session.status},144,null,false);}catch(e){if(logger)logger.warn('Sweep notification deferred');}
         if(!sweepActive(s.profile))return session;
     }
     return sweepRead(nk,userId,nowMs).profile.sweep;
@@ -272,7 +286,10 @@ function sweepInstantQuote(session:any,now:number=Date.now()):any {
     return {unit_cost_gems:5,remaining_rounds:remaining,cost_gems:remaining*5};
 }
 function sweepResponse(s:any,extra:any={}):string {return JSON.stringify(Object.assign({success:true,instant_finish:sweepInstantQuote(s.profile.sweep),session:s.profile.sweep||null,server_time_ms:Date.now(),profile:s.profile,inventory:s.inventory,heroes:s.heroes.heroes||[]},extra));}
-function sweepRpc(handler:any):nkruntime.RpcFunction {return (ctx,logger,nk,payload)=>{try{return handler(ctx,logger,nk,JSON.parse(payload||'{}'));}catch(e){return JSON.stringify({success:false,code:String(e).replace(/^Error: /,''),message:String(e),server_time_ms:Date.now()});}};}
+function sweepRpc(handler:any):nkruntime.RpcFunction {return (ctx,logger,nk,payload)=>{try{
+    const request=JSON.parse(payload||'{}');
+    return handler(ctx,logger,nk,request);
+}catch(e){return JSON.stringify({success:false,code:String(e).replace(/^Error: /,''),message:String(e),server_time_ms:Date.now()});}};}
 const getSweepOptions=sweepRpc((ctx:any,_logger:any,nk:any)=>{
     const s=sweepRead(nk,ctx.userId),c=sweepConfig(nk),options:any[]=[];
     for(const key of Object.keys(s.profile.stage_grades||{})){if(s.profile.stage_grades[key]!=='S')continue;const split=key.lastIndexOf(':'),stage=key.slice(0,split),mode=key.slice(split+1);const rows=nk.sqlQuery('SELECT id, arc_id, is_boss FROM game_stages WHERE id = $1',[stage]);if(rows.length&&rows[0].arc_id!=='arc_0'&&stage!=='stage_0_admin_test'&&['normal','epic','legend'].indexOf(mode)>=0)options.push({stage_id:stage,level_id:mode,arc_id:rows[0].arc_id,is_boss:rows[0].is_boss});}
@@ -298,18 +315,18 @@ const startSweep=sweepRpc((ctx:any,_logger:any,nk:any,req:any)=>{
     if(req.sweep_type==='tower')Object.assign(s.profile.sweep,{sweep_type:'tower',floor:req.floor,stage_id:'stage_trial_tower',level_id:'floor_'+req.floor,reserved_entries:rounds,reserved_stamina:rounds*2});
     s.profile.activity={type:'sweeping',activity_id:s.profile.sweep.session_id};s.profile.sweep_request_ids=(s.profile.sweep_request_ids||[]).concat([req.request_id]).slice(-100);
     s.extraWrites=[{collection:'player_item_requests',key:requestKey,userId:ctx.userId,value:{fingerprint,session_id:s.profile.sweep.session_id,created_at:now},version:'*',permissionRead:0,permissionWrite:0}];
-    sweepWrite(nk,ctx.userId,s,false);return sweepResponse(s);
+    sweepWrite(nk,ctx.userId,s,false,ctx);return sweepResponse(s);
 });
-const getSweepStatus=sweepRpc((ctx:any,logger:any,nk:any)=>{sweepProcess(nk,ctx.userId,logger);return sweepResponse(sweepRead(nk,ctx.userId));});
+const getSweepStatus=sweepRpc((ctx:any,logger:any,nk:any)=>{sweepProcess(nk,ctx.userId,logger,Date.now(),4,null,ctx);return sweepResponse(sweepRead(nk,ctx.userId));});
 const cancelSweep=sweepRpc((ctx:any,logger:any,nk:any,req:any)=>{
     const s=sweepRead(nk,ctx.userId),session=s.profile.sweep;if(!session||session.session_id!==req.session_id)throw new Error('SESSION_NOT_FOUND');
     // A permanently invalid reward snapshot cannot be settled. Preserve every
     // committed receipt and release only the uncharged, failed remainder.
     if(session.status==='blocked'){
-        session.cancel_at_ms=Date.now();session.status='cancelled';session.reserved_tickets=0;session.reserved_stamina=0;session.reserved_entries=0;session.state_version++;delete s.profile.activity;sweepWrite(nk,ctx.userId,s,false);return sweepResponse(s);
+        session.cancel_at_ms=Date.now();session.status='cancelled';session.reserved_tickets=0;session.reserved_stamina=0;session.reserved_entries=0;session.state_version++;delete s.profile.activity;sweepWrite(nk,ctx.userId,s,false,ctx);return sweepResponse(s);
     }
-    if(sweepActive(s.profile)&&session.cancel_at_ms===undefined){session.cancel_at_ms=Date.now();session.status='cancelling';session.state_version++;sweepWrite(nk,ctx.userId,s,false);}
-    sweepProcess(nk,ctx.userId,logger);return sweepResponse(sweepRead(nk,ctx.userId));
+    if(sweepActive(s.profile)&&session.cancel_at_ms===undefined){session.cancel_at_ms=Date.now();session.status='cancelling';session.state_version++;sweepWrite(nk,ctx.userId,s,false,ctx);}
+    sweepProcess(nk,ctx.userId,logger,Date.now(),4,null,ctx);return sweepResponse(sweepRead(nk,ctx.userId));
 });
 
 const finishSweep=sweepRpc((ctx:any,logger:any,nk:any,req:any)=>{
@@ -322,9 +339,9 @@ const finishSweep=sweepRpc((ctx:any,logger:any,nk:any,req:any)=>{
     const gems=Number((s.profile.resources||{}).gems||0);
     if(gems<quote.cost_gems)throw new Error('INSUFFICIENT_GEMS');
     s.profile.resources=s.profile.resources||{};s.profile.resources.gems=gems-quote.cost_gems;
-    sweepProcess(nk,ctx.userId,logger,now,100,s);
+    sweepProcess(nk,ctx.userId,logger,now,100,s,ctx);
     if(session.status!=='completed')throw new Error('SWEEP_FINISH_FAILED');
     session.instant_finish={cost_gems:quote.cost_gems,paid_rounds:quote.remaining_rounds,finished_at_ms:now};
-    sweepWrite(nk,ctx.userId,s,true);
+    sweepWrite(nk,ctx.userId,s,true,ctx);
     return sweepResponse(s);
 });

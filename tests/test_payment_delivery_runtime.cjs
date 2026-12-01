@@ -94,8 +94,25 @@ const keepAlive=setInterval(()=>{},1000);
   // Requeue provider retry atomically with audit; request cannot select new rewards.
   await make(7);const [retry]=await lease();await bridge({action:'retry',token_hash:hash(7),lease_id:retry.lease_id,reason:'PROVIDER_RETRY'});
   assert.equal((await call('admin_order_fulfill',{order_id:order(7),reason:'x'})).code,400);
+  const retryState=()=>sql(`SELECT to_jsonb(j)::text FROM payment_delivery_jobs j WHERE token_hash='${hash(7)}'`);
+  const beforeRequeue=retryState();
+  sql(`ALTER TABLE payment_delivery_audit ADD CONSTRAINT fixture_requeue_audit_failure CHECK (action <> 'admin_retry')`);
+  try {
+    await assert.rejects(call('admin_order_fulfill',{order_id:order(7),reason:'Verified support retry'}),/HTTP 500/);
+    assert.equal(retryState(),beforeRequeue);
+    assert.equal(sql(`SELECT COUNT(*) FROM payment_delivery_audit WHERE order_id='${order(7)}'`),'0');
+  } finally {
+    sql('ALTER TABLE payment_delivery_audit DROP CONSTRAINT fixture_requeue_audit_failure');
+  }
   const queued=await call('admin_order_fulfill',{order_id:order(7),reason:'Verified support retry'});assert.equal(queued.success,true,JSON.stringify(queued));
-  assert.equal(sql(`SELECT COUNT(*) FROM payment_delivery_audit WHERE order_id='${order(7)}'`),'1');
+  const updatedRetry=JSON.parse(retryState());
+  assert.equal(updatedRetry.status,'queued');
+  assert.equal(updatedRetry.revision,JSON.parse(beforeRequeue).revision+1);
+  const retryAudit=JSON.parse(sql(`SELECT jsonb_agg(jsonb_build_object('actor',actor,'action',action,'order_id',order_id,
+    'token_hash',token_hash,'reason',reason,'job_revision',job_revision)) FROM payment_delivery_audit WHERE order_id='${order(7)}'`));
+  assert.deepStrictEqual(retryAudit,[{actor:uid,action:'admin_retry',order_id:order(7),token_hash:hash(7),
+    reason:'Verified support retry',job_revision:updatedRetry.revision}]);
+  assert.equal(effects(),before);
   const [next]=await lease();assert.equal((await apply(next,verified(7))).delivered,true);
   const afterTwo=effects();assert.notEqual(afterTwo,before);
   // Reapplying same live lease (e.g. bridge response lost) stays idempotent.

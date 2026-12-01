@@ -1,8 +1,9 @@
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const c = vm.createContext({});
+const staminaRelease = require('./fixtures/stamina_policy.cjs');
 // Profile loading now resolves stamina through resource_rpc; load the same
 // dependency before exercising login rather than only before startStage.
-for (const name of ['combat_power', 'progression_rpc', 'resource_rpc', 'player_rpc', 'sweep_rpc']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../nakama/data/modules/build', name + '.js'), 'utf8'), c);
+for (const name of ['combat_power', 'progression_rpc', 'resource_rpc', 'player_rpc', 'sweep_rpc', 'config_rpc']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../nakama/data/modules/build', name + '.js'), 'utf8'), c);
 const fn = name => vm.runInContext(name, c), clone = x => JSON.parse(JSON.stringify(x));
 // Keep actual cultivation recovery/penalties; isolate unrelated name, VIP and catalog code.
 c.getRemoteConfigValue = (_nk, _section, _key, fallback) => fallback;
@@ -21,7 +22,7 @@ const nk = {
     for (const w of writes) row(w.collection, w.key, w.value);
     return writes.map(w => ({collection: w.collection, key: w.key, version: db[key(w)].version}));
   },
-  sqlQuery(sql) { if (sql.includes("key='progression'")) return [{value:JSON.parse(fs.readFileSync(path.join(__dirname,'../data/progression.json'),'utf8'))}]; if (sql.includes('AS now')) return [{now: Math.floor(Date.now()/1000)}]; return []; }
+  sqlQuery(sql) { if(sql.includes('remote_config_releases'))return [staminaRelease()]; if (sql.includes("key='progression'")) return [{value:JSON.parse(fs.readFileSync(path.join(__dirname,'../data/progression.json'),'utf8'))}]; if (sql.includes('AS now')) return [{now: Math.floor(Date.now()/1000)}]; return []; }
 };
 function reset() {
   db = {}; conflict = false;
@@ -87,3 +88,16 @@ assert.equal(gated.code,'STAGE_LEVEL_REQUIRED');assert.equal(gated.required_leve
 const started=JSON.parse(fn('startStage')({userId:'u'},{},stageNk,JSON.stringify({combat_items_protocol:1,stage_id:'stage_0_1',level_id:'normal'})));
 assert(started.success); assert.equal(profile().stamina,75,'Starting a stage must debit from the full paid stamina balance');
 console.log('PASS run lifecycle: exit/retry/stale/terminal/expired/CAS, tribulation penalty once, fresh login vs refresh, paid stamina and daily-pack preservation');
+
+// A valid/unexpired durable match must also end on a new login, never become resumable.
+reset();stage().match_session_id='00000000-0000-0000-0000-000000000123';
+let durableAbandons=0;
+c.abandonDurableCampaign=()=>{durableAbandons++;stage().status='abandoned';return {success:true};};
+let interrupted=load({fresh_login:true});
+assert.equal(durableAbandons,1);assert.equal(stage().status,'abandoned');assert(!interrupted.active_match_session);
+load({fresh_login:true});assert.equal(durableAbandons,1);
+reset();stage().match_session_id='00000000-0000-0000-0000-000000000123';
+c.abandonDurableCampaign=()=>{throw Error('ITEM_RESULT_REJECTED');};
+interrupted=load({fresh_login:true});
+assert(interrupted.campaign_recovery_run_id);assert(!interrupted.active_match_session);
+console.log('PASS durable relogin ends participation; open pouch exposes reconciliation only, never gameplay resume');

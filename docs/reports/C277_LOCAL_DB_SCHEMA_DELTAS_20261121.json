@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "scope": "read-only PostgreSQL dev validation of schema-qualified relation deltas",
+  "comparison": {
+    "status": "MEASURED",
+    "from": "2026-11-21T01:43:22.237442+00:00",
+    "to": "2026-11-21T01:43:33.960236+00:00",
+    "elapsed_seconds": 11.722794,
+    "net_size_bytes": {
+      "database_bytes": 0,
+      "table_bytes": 0,
+      "index_bytes": 0
+    },
+    "mean_net_size_bytes_per_elapsed_day": {
+      "database_bytes": 0.0,
+      "table_bytes": 0.0,
+      "index_bytes": 0.0
+    },
+    "wal": {
+      "status": "MEASURED",
+      "bytes": 50,
+      "records": 1,
+      "mean_bytes_per_elapsed_day": 368512.83
+    },
+    "relation_deltas": {
+      "status": "MEASURED",
+      "changes": []
+    }
+  },
+  "qualified_tables": 113
+}

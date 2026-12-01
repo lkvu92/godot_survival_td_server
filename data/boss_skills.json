@@ -8,7 +8,12 @@
     "interval_seconds": 1.0,
     "resistance_per_tick": 0.0,
     "max_resistance": 1.0,
-    "activation_flash_color": [1.0, 0.22, 0.18, 0.16],
+    "activation_flash_color": [
+      1.0,
+      0.22,
+      0.18,
+      0.16
+    ],
     "activation_flash_duration": 0.9,
     "activation_flash_pulses": 3,
     "resisted_effect_ids": [
@@ -19,6 +24,5148 @@
       "sleep",
       "knockback",
       "knockback_light"
+    ],
+    "description": "Passive boss phase resistance: at 60s grants 100% immunity to slow, freeze, stun, holy_stun, sleep, knockback, knockback_light with 3 flash pulses.",
+    "ui_description": "Ý Chí Bất Khuất thức tỉnh sau 60 giây chiến đấu, giúp Boss miễn nhiễm hoàn toàn khống chế.",
+    "description_rows": [
+      "Trigger after 60s combat elapsed in boss phase",
+      "Grants 100% control immunity (activation_resistance=1.0, max_resistance=1.0)",
+      "Resists & cleanses: slow, freeze, stun, holy_stun, sleep, knockback, knockback_light",
+      "Visual: 3 crimson flash pulses (duration 0.9s)"
+    ],
+    "ui_description_rows": [
+      "Sau 60 giây giao chiến, Boss kích hoạt ý chí bất khuất",
+      "Thanh tẩy ngay và miễn nhiễm hoàn toàn mọi hiệu ứng khống chế",
+      "Áp dụng với Làm Chậm, Đóng Băng, Choáng, Ngủ và Đẩy Lùi"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "description_rows": [
+          "Trigger after 60s combat elapsed in boss phase",
+          "Grants 100% control immunity (activation_resistance=1.0, max_resistance=1.0)",
+          "Resists & cleanses: slow, freeze, stun, holy_stun, sleep, knockback, knockback_light",
+          "Visual: 3 crimson flash pulses (duration 0.9s)"
+        ],
+        "ui_description_rows": [
+          "Sau 60 giây giao chiến, Boss kích hoạt ý chí bất khuất",
+          "Thanh tẩy ngay và miễn nhiễm hoàn toàn mọi hiệu ứng khống chế",
+          "Áp dụng với Làm Chậm, Đóng Băng, Choáng, Ngủ và Đẩy Lùi"
+        ]
+      },
+      {
+        "level": 2,
+        "description_rows": [
+          "Trigger after 60s combat elapsed in boss phase",
+          "Grants 100% control immunity (activation_resistance=1.0, max_resistance=1.0)",
+          "Resists & cleanses: slow, freeze, stun, holy_stun, sleep, knockback, knockback_light",
+          "Visual: 3 crimson flash pulses (duration 0.9s)"
+        ],
+        "ui_description_rows": [
+          "Sau 60 giây giao chiến, Boss kích hoạt ý chí bất khuất",
+          "Thanh tẩy ngay và miễn nhiễm hoàn toàn mọi hiệu ứng khống chế",
+          "Áp dụng với Làm Chậm, Đóng Băng, Choáng, Ngủ và Đẩy Lùi"
+        ]
+      },
+      {
+        "level": 3,
+        "description_rows": [
+          "Trigger after 60s combat elapsed in boss phase",
+          "Grants 100% control immunity (activation_resistance=1.0, max_resistance=1.0)",
+          "Resists & cleanses: slow, freeze, stun, holy_stun, sleep, knockback, knockback_light",
+          "Visual: 3 crimson flash pulses (duration 0.9s)"
+        ],
+        "ui_description_rows": [
+          "Sau 60 giây giao chiến, Boss kích hoạt ý chí bất khuất",
+          "Thanh tẩy ngay và miễn nhiễm hoàn toàn mọi hiệu ứng khống chế",
+          "Áp dụng với Làm Chậm, Đóng Băng, Choáng, Ngủ và Đẩy Lùi"
+        ]
+      },
+      {
+        "level": 4,
+        "description_rows": [
+          "Trigger after 60s combat elapsed in boss phase",
+          "Grants 100% control immunity (activation_resistance=1.0, max_resistance=1.0)",
+          "Resists & cleanses: slow, freeze, stun, holy_stun, sleep, knockback, knockback_light",
+          "Visual: 3 crimson flash pulses (duration 0.9s)"
+        ],
+        "ui_description_rows": [
+          "Sau 60 giây giao chiến, Boss kích hoạt ý chí bất khuất",
+          "Thanh tẩy ngay và miễn nhiễm hoàn toàn mọi hiệu ứng khống chế",
+          "Áp dụng với Làm Chậm, Đóng Băng, Choáng, Ngủ và Đẩy Lùi"
+        ]
+      },
+      {
+        "level": 5,
+        "description_rows": [
+          "Trigger after 60s combat elapsed in boss phase",
+          "Grants 100% control immunity (activation_resistance=1.0, max_resistance=1.0)",
+          "Resists & cleanses: slow, freeze, stun, holy_stun, sleep, knockback, knockback_light",
+          "Visual: 3 crimson flash pulses (duration 0.9s)"
+        ],
+        "ui_description_rows": [
+          "Sau 60 giây giao chiến, Boss kích hoạt ý chí bất khuất",
+          "Thanh tẩy ngay và miễn nhiễm hoàn toàn mọi hiệu ứng khống chế",
+          "Áp dụng với Làm Chậm, Đóng Băng, Choáng, Ngủ và Đẩy Lùi"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cuc_bang_tam_trong_thien",
+    "display_name": "Cực Băng Tam Trọng Thiên",
+    "type": "ice_trinity",
+    "damage_multiplier": 1.5,
+    "impact_multiplier": 0.2,
+    "pulse_count": 3,
+    "pulse_interval": 0.8,
+    "pulse_multiplier": 0.1,
+    "pulse_radius_multiplier": 1.5,
+    "radius": 120,
+    "range": 700,
+    "charge_duration": 2,
+    "warning_time": 0,
+    "cooldown": 12,
+    "initial_cooldown": 2,
+    "element": "water",
+    "description": "Boss charged AoE frost slam (150-210% ATK base, r=120px) + 20% shatter + 3 expanding ice pulses (10% each, r=180px); CD 12s.",
+    "ui_description": "Boss tụ hàn khí giáng Cực Băng Tam Trọng Thiên đập nát mục tiêu kèm ba tầng hàn xung lan tỏa.",
+    "description_rows": [
+      "Charge 2s AoE slam: 150% ATK (r=120px) + shatter 20% ATK",
+      "3 ice pulse(s) x 10% ATK every 0.8s (r=180px)",
+      "Range 700px | Init CD 2s | CD 12s"
+    ],
+    "ui_description_rows": [
+      "Tụ lực 2 giây giáng Cực Băng gây 150% Công Kích diện rộng",
+      "Kèm mảnh băng vỡ 20% và 3 đợt hàn xung (10% Công Kích/đợt)",
+      "Hồi chiêu: 12 giây"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "payload": {
+          "id": "cuc_bang_tam_trong_thien",
+          "display_name": "Cực Băng Tam Trọng Thiên",
+          "type": "ice_trinity",
+          "damage_multiplier": 1.5,
+          "impact_multiplier": 0.2,
+          "pulse_count": 3,
+          "pulse_interval": 0.8,
+          "pulse_multiplier": 0.1,
+          "pulse_radius_multiplier": 1.5,
+          "radius": 120,
+          "range": 700,
+          "charge_duration": 2,
+          "warning_time": 0,
+          "cooldown": 12,
+          "initial_cooldown": 2,
+          "element": "water"
+        },
+        "description_rows": [
+          "Charge 2s AoE slam: 150% ATK (r=120px) + shatter 20% ATK",
+          "3 ice pulse(s) x 10% ATK every 0.8s (r=180px)",
+          "Range 700px | Init CD 2s | CD 12s"
+        ],
+        "ui_description_rows": [
+          "Tụ lực 2 giây giáng Cực Băng gây 150% Công Kích diện rộng",
+          "Kèm mảnh băng vỡ 20% và 3 đợt hàn xung (10% Công Kích/đợt)",
+          "Hồi chiêu: 12 giây"
+        ]
+      },
+      {
+        "level": 2,
+        "payload": {
+          "id": "cuc_bang_tam_trong_thien",
+          "display_name": "Cực Băng Tam Trọng Thiên",
+          "type": "ice_trinity",
+          "damage_multiplier": 1.65,
+          "impact_multiplier": 0.2,
+          "pulse_count": 3,
+          "pulse_interval": 0.8,
+          "pulse_multiplier": 0.1,
+          "pulse_radius_multiplier": 1.5,
+          "radius": 120,
+          "range": 700,
+          "charge_duration": 2,
+          "warning_time": 0,
+          "cooldown": 12,
+          "initial_cooldown": 2,
+          "element": "water"
+        },
+        "description_rows": [
+          "Charge 2s AoE slam: 165% ATK (r=120px) + shatter 20% ATK",
+          "3 ice pulse(s) x 10% ATK every 0.8s (r=180px)",
+          "Range 700px | Init CD 2s | CD 12s"
+        ],
+        "ui_description_rows": [
+          "Tụ lực 2 giây giáng Cực Băng gây 165% Công Kích diện rộng",
+          "Kèm mảnh băng vỡ 20% và 3 đợt hàn xung (10% Công Kích/đợt)",
+          "Hồi chiêu: 12 giây"
+        ]
+      },
+      {
+        "level": 3,
+        "payload": {
+          "id": "cuc_bang_tam_trong_thien",
+          "display_name": "Cực Băng Tam Trọng Thiên",
+          "type": "ice_trinity",
+          "damage_multiplier": 1.8,
+          "impact_multiplier": 0.2,
+          "pulse_count": 3,
+          "pulse_interval": 0.8,
+          "pulse_multiplier": 0.1,
+          "pulse_radius_multiplier": 1.5,
+          "radius": 120,
+          "range": 700,
+          "charge_duration": 2,
+          "warning_time": 0,
+          "cooldown": 12,
+          "initial_cooldown": 2,
+          "element": "water"
+        },
+        "description_rows": [
+          "Charge 2s AoE slam: 180% ATK (r=120px) + shatter 20% ATK",
+          "3 ice pulse(s) x 10% ATK every 0.8s (r=180px)",
+          "Range 700px | Init CD 2s | CD 12s"
+        ],
+        "ui_description_rows": [
+          "Tụ lực 2 giây giáng Cực Băng gây 180% Công Kích diện rộng",
+          "Kèm mảnh băng vỡ 20% và 3 đợt hàn xung (10% Công Kích/đợt)",
+          "Hồi chiêu: 12 giây"
+        ]
+      },
+      {
+        "level": 4,
+        "payload": {
+          "id": "cuc_bang_tam_trong_thien",
+          "display_name": "Cực Băng Tam Trọng Thiên",
+          "type": "ice_trinity",
+          "damage_multiplier": 1.95,
+          "impact_multiplier": 0.2,
+          "pulse_count": 3,
+          "pulse_interval": 0.8,
+          "pulse_multiplier": 0.1,
+          "pulse_radius_multiplier": 1.5,
+          "radius": 120,
+          "range": 700,
+          "charge_duration": 2,
+          "warning_time": 0,
+          "cooldown": 12,
+          "initial_cooldown": 2,
+          "element": "water"
+        },
+        "description_rows": [
+          "Charge 2s AoE slam: 195% ATK (r=120px) + shatter 20% ATK",
+          "3 ice pulse(s) x 10% ATK every 0.8s (r=180px)",
+          "Range 700px | Init CD 2s | CD 12s"
+        ],
+        "ui_description_rows": [
+          "Tụ lực 2 giây giáng Cực Băng gây 195% Công Kích diện rộng",
+          "Kèm mảnh băng vỡ 20% và 3 đợt hàn xung (10% Công Kích/đợt)",
+          "Hồi chiêu: 12 giây"
+        ]
+      },
+      {
+        "level": 5,
+        "payload": {
+          "id": "cuc_bang_tam_trong_thien",
+          "display_name": "Cực Băng Tam Trọng Thiên",
+          "type": "ice_trinity",
+          "damage_multiplier": 2.1,
+          "impact_multiplier": 0.2,
+          "pulse_count": 3,
+          "pulse_interval": 0.8,
+          "pulse_multiplier": 0.1,
+          "pulse_radius_multiplier": 1.5,
+          "radius": 120,
+          "range": 700,
+          "charge_duration": 2,
+          "warning_time": 0,
+          "cooldown": 12,
+          "initial_cooldown": 2,
+          "element": "water"
+        },
+        "description_rows": [
+          "Charge 2s AoE slam: 210% ATK (r=120px) + shatter 20% ATK",
+          "3 ice pulse(s) x 10% ATK every 0.8s (r=180px)",
+          "Range 700px | Init CD 2s | CD 12s"
+        ],
+        "ui_description_rows": [
+          "Tụ lực 2 giây giáng Cực Băng gây 210% Công Kích diện rộng",
+          "Kèm mảnh băng vỡ 20% và 3 đợt hàn xung (10% Công Kích/đợt)",
+          "Hồi chiêu: 12 giây"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bang_linh_long",
+    "display_name": "Băng Linh Lung",
+    "type": "ice_linglong",
+    "damage_multiplier": 1.5,
+    "cocoon_multiplier": 0.5,
+    "splinter_multiplier": 0.5,
+    "radius": 145,
+    "range": 550,
+    "charge_duration": 2,
+    "warning_time": 0,
+    "cooldown": 16,
+    "initial_cooldown": 1.5,
+    "element": "water",
+    "description": "Boss charged frost prison (150-210% ATK base, r=145px) + 50% cocoon + 50% splinters; CD 16s.",
+    "ui_description": "Boss ngưng tụ Băng Linh Lung giam hãm nạn nhân trong kén băng lạnh buốt rồi bạo vỡ.",
+    "description_rows": [
+      "Charge 2s AoE burst: 150% ATK (r=145px)",
+      "Ice cocoon 50% ATK + splinters 50% ATK",
+      "Range 550px | Init CD 1.5s | CD 16s"
+    ],
+    "ui_description_rows": [
+      "Tụ lực 2 giây kết Băng Linh Lung nổ 150% Công Kích",
+      "Giam hãm kén băng (50%) và bắn mảnh băng vỡ (50% Công Kích)",
+      "Hồi chiêu: 16 giây"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "payload": {
+          "id": "bang_linh_long",
+          "display_name": "Băng Linh Lung",
+          "type": "ice_linglong",
+          "damage_multiplier": 1.5,
+          "cocoon_multiplier": 0.5,
+          "splinter_multiplier": 0.5,
+          "radius": 145,
+          "range": 550,
+          "charge_duration": 2,
+          "warning_time": 0,
+          "cooldown": 16,
+          "initial_cooldown": 1.5,
+          "element": "water"
+        },
+        "description_rows": [
+          "Charge 2s AoE burst: 150% ATK (r=145px)",
+          "Ice cocoon 50% ATK + splinters 50% ATK",
+          "Range 550px | Init CD 1.5s | CD 16s"
+        ],
+        "ui_description_rows": [
+          "Tụ lực 2 giây kết Băng Linh Lung nổ 150% Công Kích",
+          "Giam hãm kén băng (50%) và bắn mảnh băng vỡ (50% Công Kích)",
+          "Hồi chiêu: 16 giây"
+        ]
+      },
+      {
+        "level": 2,
+        "payload": {
+          "id": "bang_linh_long",
+          "display_name": "Băng Linh Lung",
+          "type": "ice_linglong",
+          "damage_multiplier": 1.65,
+          "cocoon_multiplier": 0.5,
+          "splinter_multiplier": 0.5,
+          "radius": 145,
+          "range": 550,
+          "charge_duration": 2,
+          "warning_time": 0,
+          "cooldown": 16,
+          "initial_cooldown": 1.5,
+          "element": "water"
+        },
+        "description_rows": [
+          "Charge 2s AoE burst: 165% ATK (r=145px)",
+          "Ice cocoon 50% ATK + splinters 50% ATK",
+          "Range 550px | Init CD 1.5s | CD 16s"
+        ],
+        "ui_description_rows": [
+          "Tụ lực 2 giây kết Băng Linh Lung nổ 165% Công Kích",
+          "Giam hãm kén băng (50%) và bắn mảnh băng vỡ (50% Công Kích)",
+          "Hồi chiêu: 16 giây"
+        ]
+      },
+      {
+        "level": 3,
+        "payload": {
+          "id": "bang_linh_long",
+          "display_name": "Băng Linh Lung",
+          "type": "ice_linglong",
+          "damage_multiplier": 1.8,
+          "cocoon_multiplier": 0.5,
+          "splinter_multiplier": 0.5,
+          "radius": 145,
+          "range": 550,
+          "charge_duration": 2,
+          "warning_time": 0,
+          "cooldown": 16,
+          "initial_cooldown": 1.5,
+          "element": "water"
+        },
+        "description_rows": [
+          "Charge 2s AoE burst: 180% ATK (r=145px)",
+          "Ice cocoon 50% ATK + splinters 50% ATK",
+          "Range 550px | Init CD 1.5s | CD 16s"
+        ],
+        "ui_description_rows": [
+          "Tụ lực 2 giây kết Băng Linh Lung nổ 180% Công Kích",
+          "Giam hãm kén băng (50%) và bắn mảnh băng vỡ (50% Công Kích)",
+          "Hồi chiêu: 16 giây"
+        ]
+      },
+      {
+        "level": 4,
+        "payload": {
+          "id": "bang_linh_long",
+          "display_name": "Băng Linh Lung",
+          "type": "ice_linglong",
+          "damage_multiplier": 1.95,
+          "cocoon_multiplier": 0.5,
+          "splinter_multiplier": 0.5,
+          "radius": 145,
+          "range": 550,
+          "charge_duration": 2,
+          "warning_time": 0,
+          "cooldown": 16,
+          "initial_cooldown": 1.5,
+          "element": "water"
+        },
+        "description_rows": [
+          "Charge 2s AoE burst: 195% ATK (r=145px)",
+          "Ice cocoon 50% ATK + splinters 50% ATK",
+          "Range 550px | Init CD 1.5s | CD 16s"
+        ],
+        "ui_description_rows": [
+          "Tụ lực 2 giây kết Băng Linh Lung nổ 195% Công Kích",
+          "Giam hãm kén băng (50%) và bắn mảnh băng vỡ (50% Công Kích)",
+          "Hồi chiêu: 16 giây"
+        ]
+      },
+      {
+        "level": 5,
+        "payload": {
+          "id": "bang_linh_long",
+          "display_name": "Băng Linh Lung",
+          "type": "ice_linglong",
+          "damage_multiplier": 2.1,
+          "cocoon_multiplier": 0.5,
+          "splinter_multiplier": 0.5,
+          "radius": 145,
+          "range": 550,
+          "charge_duration": 2,
+          "warning_time": 0,
+          "cooldown": 16,
+          "initial_cooldown": 1.5,
+          "element": "water"
+        },
+        "description_rows": [
+          "Charge 2s AoE burst: 210% ATK (r=145px)",
+          "Ice cocoon 50% ATK + splinters 50% ATK",
+          "Range 550px | Init CD 1.5s | CD 16s"
+        ],
+        "ui_description_rows": [
+          "Tụ lực 2 giây kết Băng Linh Lung nổ 210% Công Kích",
+          "Giam hãm kén băng (50%) và bắn mảnh băng vỡ (50% Công Kích)",
+          "Hồi chiêu: 16 giây"
+        ]
+      }
+    ]
+  },
+  {
+    "range": 700,
+    "warning_time": 0,
+    "id": "ngu_hanh_lien_xung",
+    "display_name": "Ngũ Hành Liên Xung",
+    "type": "wraith_volley",
+    "cooldown": 9,
+    "initial_cooldown": 2,
+    "radius": 38,
+    "charge_duration": 0.7,
+    "volley_interval": 0.18,
+    "projectile_speed": 620,
+    "projectile_lifetime": 3,
+    "hit_radius": 16,
+    "damage_multiplier": 0.45,
+    "impact_multiplier": 0.12,
+    "impact_radius": 65,
+    "earth_multiplier": 0.25,
+    "earth_radius": 95,
+    "elements": [
+      "metal",
+      "water",
+      "wood",
+      "fire",
+      "earth"
+    ],
+    "element": "earth",
+    "description": "Boss 5-element projectile volley (45-63% ATK each) with element impact bursts (12% / 25% Earth); CD 9s.",
+    "ui_description": "Boss vận Ngũ Hành Liên Xung bắn năm đạo pháp cầu ngũ sắc nối đuôi truy kích.",
+    "description_rows": [
+      "Charge 0.7s: 5-element volley (0.18s apart) x 45% ATK (hit r=16px)",
+      "Impact burst 12% ATK (r=65px) | Earth burst 25% ATK (r=95px)",
+      "Range 700px | CD 9s"
+    ],
+    "ui_description_rows": [
+      "Liên phóng 5 đạo Ngũ Hành cầu (45% Công Kích/cầu) truy kích mục tiêu",
+      "Chạm đích nổ lan 12% (cầu Thổ nổ rộng 25% Công Kích)",
+      "Hồi chiêu: 9 giây"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "payload": {
+          "range": 700,
+          "warning_time": 0,
+          "id": "ngu_hanh_lien_xung",
+          "display_name": "Ngũ Hành Liên Xung",
+          "type": "wraith_volley",
+          "cooldown": 9,
+          "initial_cooldown": 2,
+          "radius": 38,
+          "charge_duration": 0.7,
+          "volley_interval": 0.18,
+          "projectile_speed": 620,
+          "projectile_lifetime": 3,
+          "hit_radius": 16,
+          "damage_multiplier": 0.45,
+          "impact_multiplier": 0.12,
+          "impact_radius": 65,
+          "earth_multiplier": 0.25,
+          "earth_radius": 95,
+          "elements": [
+            "metal",
+            "water",
+            "wood",
+            "fire",
+            "earth"
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Charge 0.7s: 5-element volley (0.18s apart) x 45% ATK (hit r=16px)",
+          "Impact burst 12% ATK (r=65px) | Earth burst 25% ATK (r=95px)",
+          "Range 700px | CD 9s"
+        ],
+        "ui_description_rows": [
+          "Liên phóng 5 đạo Ngũ Hành cầu (45% Công Kích/cầu) truy kích mục tiêu",
+          "Chạm đích nổ lan 12% (cầu Thổ nổ rộng 25% Công Kích)",
+          "Hồi chiêu: 9 giây"
+        ]
+      },
+      {
+        "level": 2,
+        "payload": {
+          "range": 700,
+          "warning_time": 0,
+          "id": "ngu_hanh_lien_xung",
+          "display_name": "Ngũ Hành Liên Xung",
+          "type": "wraith_volley",
+          "cooldown": 9,
+          "initial_cooldown": 2,
+          "radius": 38,
+          "charge_duration": 0.7,
+          "volley_interval": 0.18,
+          "projectile_speed": 620,
+          "projectile_lifetime": 3,
+          "hit_radius": 16,
+          "damage_multiplier": 0.495,
+          "impact_multiplier": 0.12,
+          "impact_radius": 65,
+          "earth_multiplier": 0.25,
+          "earth_radius": 95,
+          "elements": [
+            "metal",
+            "water",
+            "wood",
+            "fire",
+            "earth"
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Charge 0.7s: 5-element volley (0.18s apart) x 49.5% ATK (hit r=16px)",
+          "Impact burst 12% ATK (r=65px) | Earth burst 25% ATK (r=95px)",
+          "Range 700px | CD 9s"
+        ],
+        "ui_description_rows": [
+          "Liên phóng 5 đạo Ngũ Hành cầu (49.5% Công Kích/cầu) truy kích mục tiêu",
+          "Chạm đích nổ lan 12% (cầu Thổ nổ rộng 25% Công Kích)",
+          "Hồi chiêu: 9 giây"
+        ]
+      },
+      {
+        "level": 3,
+        "payload": {
+          "range": 700,
+          "warning_time": 0,
+          "id": "ngu_hanh_lien_xung",
+          "display_name": "Ngũ Hành Liên Xung",
+          "type": "wraith_volley",
+          "cooldown": 9,
+          "initial_cooldown": 2,
+          "radius": 38,
+          "charge_duration": 0.7,
+          "volley_interval": 0.18,
+          "projectile_speed": 620,
+          "projectile_lifetime": 3,
+          "hit_radius": 16,
+          "damage_multiplier": 0.54,
+          "impact_multiplier": 0.12,
+          "impact_radius": 65,
+          "earth_multiplier": 0.25,
+          "earth_radius": 95,
+          "elements": [
+            "metal",
+            "water",
+            "wood",
+            "fire",
+            "earth"
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Charge 0.7s: 5-element volley (0.18s apart) x 54% ATK (hit r=16px)",
+          "Impact burst 12% ATK (r=65px) | Earth burst 25% ATK (r=95px)",
+          "Range 700px | CD 9s"
+        ],
+        "ui_description_rows": [
+          "Liên phóng 5 đạo Ngũ Hành cầu (54% Công Kích/cầu) truy kích mục tiêu",
+          "Chạm đích nổ lan 12% (cầu Thổ nổ rộng 25% Công Kích)",
+          "Hồi chiêu: 9 giây"
+        ]
+      },
+      {
+        "level": 4,
+        "payload": {
+          "range": 700,
+          "warning_time": 0,
+          "id": "ngu_hanh_lien_xung",
+          "display_name": "Ngũ Hành Liên Xung",
+          "type": "wraith_volley",
+          "cooldown": 9,
+          "initial_cooldown": 2,
+          "radius": 38,
+          "charge_duration": 0.7,
+          "volley_interval": 0.18,
+          "projectile_speed": 620,
+          "projectile_lifetime": 3,
+          "hit_radius": 16,
+          "damage_multiplier": 0.585,
+          "impact_multiplier": 0.12,
+          "impact_radius": 65,
+          "earth_multiplier": 0.25,
+          "earth_radius": 95,
+          "elements": [
+            "metal",
+            "water",
+            "wood",
+            "fire",
+            "earth"
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Charge 0.7s: 5-element volley (0.18s apart) x 58.5% ATK (hit r=16px)",
+          "Impact burst 12% ATK (r=65px) | Earth burst 25% ATK (r=95px)",
+          "Range 700px | CD 9s"
+        ],
+        "ui_description_rows": [
+          "Liên phóng 5 đạo Ngũ Hành cầu (58.5% Công Kích/cầu) truy kích mục tiêu",
+          "Chạm đích nổ lan 12% (cầu Thổ nổ rộng 25% Công Kích)",
+          "Hồi chiêu: 9 giây"
+        ]
+      },
+      {
+        "level": 5,
+        "payload": {
+          "range": 700,
+          "warning_time": 0,
+          "id": "ngu_hanh_lien_xung",
+          "display_name": "Ngũ Hành Liên Xung",
+          "type": "wraith_volley",
+          "cooldown": 9,
+          "initial_cooldown": 2,
+          "radius": 38,
+          "charge_duration": 0.7,
+          "volley_interval": 0.18,
+          "projectile_speed": 620,
+          "projectile_lifetime": 3,
+          "hit_radius": 16,
+          "damage_multiplier": 0.63,
+          "impact_multiplier": 0.12,
+          "impact_radius": 65,
+          "earth_multiplier": 0.25,
+          "earth_radius": 95,
+          "elements": [
+            "metal",
+            "water",
+            "wood",
+            "fire",
+            "earth"
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Charge 0.7s: 5-element volley (0.18s apart) x 63% ATK (hit r=16px)",
+          "Impact burst 12% ATK (r=65px) | Earth burst 25% ATK (r=95px)",
+          "Range 700px | CD 9s"
+        ],
+        "ui_description_rows": [
+          "Liên phóng 5 đạo Ngũ Hành cầu (63% Công Kích/cầu) truy kích mục tiêu",
+          "Chạm đích nổ lan 12% (cầu Thổ nổ rộng 25% Công Kích)",
+          "Hồi chiêu: 9 giây"
+        ]
+      }
+    ]
+  },
+  {
+    "range": 550,
+    "warning_time": 0,
+    "id": "can_khon_ngu_hoa_toa",
+    "display_name": "Càn Khôn Ngũ Hóa Tỏa",
+    "type": "wraith_binding",
+    "cooldown": 15,
+    "initial_cooldown": 5,
+    "radius": 155,
+    "charge_duration": 0.8,
+    "duration": 2.8,
+    "pull_speed": 100,
+    "tick_interval": 0.5,
+    "damage_multiplier": 0.12,
+    "effects": [
+      {
+        "id": "root",
+        "duration": 2
+      },
+      {
+        "id": "silence",
+        "duration": 2
+      }
+    ],
+    "element": "earth",
+    "description": "Boss 2.8s pull-binding formation (r=155px, 12-16.8% ATK/0.5s) applying Root 2s & Silence 2s; CD 15s.",
+    "ui_description": "Boss mở Càn Khôn Ngũ Hóa Tỏa hút chặt kẻ địch vào tâm trận, phong ấn kỹ năng và trói chân.",
+    "description_rows": [
+      "Charge 0.8s locking zone (2.8s, r=155px, pull 100px/s)",
+      "Ticks every 0.5s: 12% ATK + Root 2s + Silence 2s",
+      "Range 550px | Init CD 5s | CD 15s"
+    ],
+    "ui_description_rows": [
+      "Trận pháp hút kéo 2.8 giây, giật sát thương 12% Công Kích mỗi 0.5 giây",
+      "Trói chân 2 giây và câm lặng 2 giây toàn bộ mục tiêu trong trận",
+      "Hồi chiêu: 15 giây"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "payload": {
+          "range": 550,
+          "warning_time": 0,
+          "id": "can_khon_ngu_hoa_toa",
+          "display_name": "Càn Khôn Ngũ Hóa Tỏa",
+          "type": "wraith_binding",
+          "cooldown": 15,
+          "initial_cooldown": 5,
+          "radius": 155,
+          "charge_duration": 0.8,
+          "duration": 2.8,
+          "pull_speed": 100,
+          "tick_interval": 0.5,
+          "damage_multiplier": 0.12,
+          "effects": [
+            {
+              "id": "root",
+              "duration": 2
+            },
+            {
+              "id": "silence",
+              "duration": 2
+            }
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Charge 0.8s locking zone (2.8s, r=155px, pull 100px/s)",
+          "Ticks every 0.5s: 12% ATK + Root 2s + Silence 2s",
+          "Range 550px | Init CD 5s | CD 15s"
+        ],
+        "ui_description_rows": [
+          "Trận pháp hút kéo 2.8 giây, giật sát thương 12% Công Kích mỗi 0.5 giây",
+          "Trói chân 2 giây và câm lặng 2 giây toàn bộ mục tiêu trong trận",
+          "Hồi chiêu: 15 giây"
+        ]
+      },
+      {
+        "level": 2,
+        "payload": {
+          "range": 550,
+          "warning_time": 0,
+          "id": "can_khon_ngu_hoa_toa",
+          "display_name": "Càn Khôn Ngũ Hóa Tỏa",
+          "type": "wraith_binding",
+          "cooldown": 15,
+          "initial_cooldown": 5,
+          "radius": 155,
+          "charge_duration": 0.8,
+          "duration": 2.8,
+          "pull_speed": 100,
+          "tick_interval": 0.5,
+          "damage_multiplier": 0.132,
+          "effects": [
+            {
+              "id": "root",
+              "duration": 2
+            },
+            {
+              "id": "silence",
+              "duration": 2
+            }
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Charge 0.8s locking zone (2.8s, r=155px, pull 100px/s)",
+          "Ticks every 0.5s: 13.2% ATK + Root 2s + Silence 2s",
+          "Range 550px | Init CD 5s | CD 15s"
+        ],
+        "ui_description_rows": [
+          "Trận pháp hút kéo 2.8 giây, giật sát thương 13.2% Công Kích mỗi 0.5 giây",
+          "Trói chân 2 giây và câm lặng 2 giây toàn bộ mục tiêu trong trận",
+          "Hồi chiêu: 15 giây"
+        ]
+      },
+      {
+        "level": 3,
+        "payload": {
+          "range": 550,
+          "warning_time": 0,
+          "id": "can_khon_ngu_hoa_toa",
+          "display_name": "Càn Khôn Ngũ Hóa Tỏa",
+          "type": "wraith_binding",
+          "cooldown": 15,
+          "initial_cooldown": 5,
+          "radius": 155,
+          "charge_duration": 0.8,
+          "duration": 2.8,
+          "pull_speed": 100,
+          "tick_interval": 0.5,
+          "damage_multiplier": 0.144,
+          "effects": [
+            {
+              "id": "root",
+              "duration": 2
+            },
+            {
+              "id": "silence",
+              "duration": 2
+            }
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Charge 0.8s locking zone (2.8s, r=155px, pull 100px/s)",
+          "Ticks every 0.5s: 14.4% ATK + Root 2s + Silence 2s",
+          "Range 550px | Init CD 5s | CD 15s"
+        ],
+        "ui_description_rows": [
+          "Trận pháp hút kéo 2.8 giây, giật sát thương 14.4% Công Kích mỗi 0.5 giây",
+          "Trói chân 2 giây và câm lặng 2 giây toàn bộ mục tiêu trong trận",
+          "Hồi chiêu: 15 giây"
+        ]
+      },
+      {
+        "level": 4,
+        "payload": {
+          "range": 550,
+          "warning_time": 0,
+          "id": "can_khon_ngu_hoa_toa",
+          "display_name": "Càn Khôn Ngũ Hóa Tỏa",
+          "type": "wraith_binding",
+          "cooldown": 15,
+          "initial_cooldown": 5,
+          "radius": 155,
+          "charge_duration": 0.8,
+          "duration": 2.8,
+          "pull_speed": 100,
+          "tick_interval": 0.5,
+          "damage_multiplier": 0.156,
+          "effects": [
+            {
+              "id": "root",
+              "duration": 2
+            },
+            {
+              "id": "silence",
+              "duration": 2
+            }
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Charge 0.8s locking zone (2.8s, r=155px, pull 100px/s)",
+          "Ticks every 0.5s: 15.6% ATK + Root 2s + Silence 2s",
+          "Range 550px | Init CD 5s | CD 15s"
+        ],
+        "ui_description_rows": [
+          "Trận pháp hút kéo 2.8 giây, giật sát thương 15.6% Công Kích mỗi 0.5 giây",
+          "Trói chân 2 giây và câm lặng 2 giây toàn bộ mục tiêu trong trận",
+          "Hồi chiêu: 15 giây"
+        ]
+      },
+      {
+        "level": 5,
+        "payload": {
+          "range": 550,
+          "warning_time": 0,
+          "id": "can_khon_ngu_hoa_toa",
+          "display_name": "Càn Khôn Ngũ Hóa Tỏa",
+          "type": "wraith_binding",
+          "cooldown": 15,
+          "initial_cooldown": 5,
+          "radius": 155,
+          "charge_duration": 0.8,
+          "duration": 2.8,
+          "pull_speed": 100,
+          "tick_interval": 0.5,
+          "damage_multiplier": 0.168,
+          "effects": [
+            {
+              "id": "root",
+              "duration": 2
+            },
+            {
+              "id": "silence",
+              "duration": 2
+            }
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Charge 0.8s locking zone (2.8s, r=155px, pull 100px/s)",
+          "Ticks every 0.5s: 16.8% ATK + Root 2s + Silence 2s",
+          "Range 550px | Init CD 5s | CD 15s"
+        ],
+        "ui_description_rows": [
+          "Trận pháp hút kéo 2.8 giây, giật sát thương 16.8% Công Kích mỗi 0.5 giây",
+          "Trói chân 2 giây và câm lặng 2 giây toàn bộ mục tiêu trong trận",
+          "Hồi chiêu: 15 giây"
+        ]
+      }
+    ]
+  },
+  {
+    "range": 650,
+    "warning_time": 0,
+    "id": "ngu_nguyen_diet_gioi_tran",
+    "display_name": "Ngũ Nguyên Diệt Giới Trận",
+    "type": "wraith_calamity",
+    "cooldown": 21,
+    "initial_cooldown": 9,
+    "radius": 235,
+    "charge_duration": 1.3,
+    "duration": 4,
+    "tick_interval": 0.5,
+    "damage_multiplier": 0.24,
+    "pulse_multiplier": 0.45,
+    "pulse_radius_multiplier": 1.15,
+    "effects": [
+      {
+        "id": "bleed",
+        "duration": 3,
+        "dps_multiplier": 0.05
+      },
+      {
+        "id": "burn",
+        "duration": 3,
+        "dps_multiplier": 0.05
+      },
+      {
+        "id": "armor_break",
+        "duration": 4,
+        "defense_percent": 0.2
+      }
+    ],
+    "element": "earth",
+    "description": "Boss 4s calamity formation (r=235px, 24-33.6% ATK/0.5s + 45% pulse) inflicting Bleed, Burn & Armor Break -20%; CD 21s.",
+    "ui_description": "Boss giáng Ngũ Nguyên Diệt Giới Trận nghiền nát trận địa, gây nội thương và phá tan giáp trụ.",
+    "description_rows": [
+      "Charge 1.3s calamity (4s, r=235px): ticks 24% ATK/0.5s",
+      "Detonation pulse 45% ATK (r=270.2px)",
+      "Applies Bleed 5%/s (3s), Burn 5%/s (3s), Armor Break -20% DEF (4s)",
+      "Range 650px | Init CD 9s | CD 21s"
+    ],
+    "ui_description_rows": [
+      "Diệt Giới Trận duy trì 4 giây (mỗi 0.5s gây 24% Công Kích), kết thúc nổ 45%",
+      "Gây Nội Thương, Thiêu Đốt (5%/giây trong 3 giây) và Phá Giáp 20% trong 4 giây",
+      "Hồi chiêu: 21 giây"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "payload": {
+          "range": 650,
+          "warning_time": 0,
+          "id": "ngu_nguyen_diet_gioi_tran",
+          "display_name": "Ngũ Nguyên Diệt Giới Trận",
+          "type": "wraith_calamity",
+          "cooldown": 21,
+          "initial_cooldown": 9,
+          "radius": 235,
+          "charge_duration": 1.3,
+          "duration": 4,
+          "tick_interval": 0.5,
+          "damage_multiplier": 0.24,
+          "pulse_multiplier": 0.45,
+          "pulse_radius_multiplier": 1.15,
+          "effects": [
+            {
+              "id": "bleed",
+              "duration": 3,
+              "dps_multiplier": 0.05
+            },
+            {
+              "id": "burn",
+              "duration": 3,
+              "dps_multiplier": 0.05
+            },
+            {
+              "id": "armor_break",
+              "duration": 4,
+              "defense_percent": 0.2
+            }
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Charge 1.3s calamity (4s, r=235px): ticks 24% ATK/0.5s",
+          "Detonation pulse 45% ATK (r=270.2px)",
+          "Applies Bleed 5%/s (3s), Burn 5%/s (3s), Armor Break -20% DEF (4s)",
+          "Range 650px | Init CD 9s | CD 21s"
+        ],
+        "ui_description_rows": [
+          "Diệt Giới Trận duy trì 4 giây (mỗi 0.5s gây 24% Công Kích), kết thúc nổ 45%",
+          "Gây Nội Thương, Thiêu Đốt (5%/giây trong 3 giây) và Phá Giáp 20% trong 4 giây",
+          "Hồi chiêu: 21 giây"
+        ]
+      },
+      {
+        "level": 2,
+        "payload": {
+          "range": 650,
+          "warning_time": 0,
+          "id": "ngu_nguyen_diet_gioi_tran",
+          "display_name": "Ngũ Nguyên Diệt Giới Trận",
+          "type": "wraith_calamity",
+          "cooldown": 21,
+          "initial_cooldown": 9,
+          "radius": 235,
+          "charge_duration": 1.3,
+          "duration": 4,
+          "tick_interval": 0.5,
+          "damage_multiplier": 0.264,
+          "pulse_multiplier": 0.45,
+          "pulse_radius_multiplier": 1.15,
+          "effects": [
+            {
+              "id": "bleed",
+              "duration": 3,
+              "dps_multiplier": 0.05
+            },
+            {
+              "id": "burn",
+              "duration": 3,
+              "dps_multiplier": 0.05
+            },
+            {
+              "id": "armor_break",
+              "duration": 4,
+              "defense_percent": 0.2
+            }
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Charge 1.3s calamity (4s, r=235px): ticks 26.4% ATK/0.5s",
+          "Detonation pulse 45% ATK (r=270.2px)",
+          "Applies Bleed 5%/s (3s), Burn 5%/s (3s), Armor Break -20% DEF (4s)",
+          "Range 650px | Init CD 9s | CD 21s"
+        ],
+        "ui_description_rows": [
+          "Diệt Giới Trận duy trì 4 giây (mỗi 0.5s gây 26.4% Công Kích), kết thúc nổ 45%",
+          "Gây Nội Thương, Thiêu Đốt (5%/giây trong 3 giây) và Phá Giáp 20% trong 4 giây",
+          "Hồi chiêu: 21 giây"
+        ]
+      },
+      {
+        "level": 3,
+        "payload": {
+          "range": 650,
+          "warning_time": 0,
+          "id": "ngu_nguyen_diet_gioi_tran",
+          "display_name": "Ngũ Nguyên Diệt Giới Trận",
+          "type": "wraith_calamity",
+          "cooldown": 21,
+          "initial_cooldown": 9,
+          "radius": 235,
+          "charge_duration": 1.3,
+          "duration": 4,
+          "tick_interval": 0.5,
+          "damage_multiplier": 0.288,
+          "pulse_multiplier": 0.45,
+          "pulse_radius_multiplier": 1.15,
+          "effects": [
+            {
+              "id": "bleed",
+              "duration": 3,
+              "dps_multiplier": 0.05
+            },
+            {
+              "id": "burn",
+              "duration": 3,
+              "dps_multiplier": 0.05
+            },
+            {
+              "id": "armor_break",
+              "duration": 4,
+              "defense_percent": 0.2
+            }
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Charge 1.3s calamity (4s, r=235px): ticks 28.8% ATK/0.5s",
+          "Detonation pulse 45% ATK (r=270.2px)",
+          "Applies Bleed 5%/s (3s), Burn 5%/s (3s), Armor Break -20% DEF (4s)",
+          "Range 650px | Init CD 9s | CD 21s"
+        ],
+        "ui_description_rows": [
+          "Diệt Giới Trận duy trì 4 giây (mỗi 0.5s gây 28.8% Công Kích), kết thúc nổ 45%",
+          "Gây Nội Thương, Thiêu Đốt (5%/giây trong 3 giây) và Phá Giáp 20% trong 4 giây",
+          "Hồi chiêu: 21 giây"
+        ]
+      },
+      {
+        "level": 4,
+        "payload": {
+          "range": 650,
+          "warning_time": 0,
+          "id": "ngu_nguyen_diet_gioi_tran",
+          "display_name": "Ngũ Nguyên Diệt Giới Trận",
+          "type": "wraith_calamity",
+          "cooldown": 21,
+          "initial_cooldown": 9,
+          "radius": 235,
+          "charge_duration": 1.3,
+          "duration": 4,
+          "tick_interval": 0.5,
+          "damage_multiplier": 0.312,
+          "pulse_multiplier": 0.45,
+          "pulse_radius_multiplier": 1.15,
+          "effects": [
+            {
+              "id": "bleed",
+              "duration": 3,
+              "dps_multiplier": 0.05
+            },
+            {
+              "id": "burn",
+              "duration": 3,
+              "dps_multiplier": 0.05
+            },
+            {
+              "id": "armor_break",
+              "duration": 4,
+              "defense_percent": 0.2
+            }
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Charge 1.3s calamity (4s, r=235px): ticks 31.2% ATK/0.5s",
+          "Detonation pulse 45% ATK (r=270.2px)",
+          "Applies Bleed 5%/s (3s), Burn 5%/s (3s), Armor Break -20% DEF (4s)",
+          "Range 650px | Init CD 9s | CD 21s"
+        ],
+        "ui_description_rows": [
+          "Diệt Giới Trận duy trì 4 giây (mỗi 0.5s gây 31.2% Công Kích), kết thúc nổ 45%",
+          "Gây Nội Thương, Thiêu Đốt (5%/giây trong 3 giây) và Phá Giáp 20% trong 4 giây",
+          "Hồi chiêu: 21 giây"
+        ]
+      },
+      {
+        "level": 5,
+        "payload": {
+          "range": 650,
+          "warning_time": 0,
+          "id": "ngu_nguyen_diet_gioi_tran",
+          "display_name": "Ngũ Nguyên Diệt Giới Trận",
+          "type": "wraith_calamity",
+          "cooldown": 21,
+          "initial_cooldown": 9,
+          "radius": 235,
+          "charge_duration": 1.3,
+          "duration": 4,
+          "tick_interval": 0.5,
+          "damage_multiplier": 0.336,
+          "pulse_multiplier": 0.45,
+          "pulse_radius_multiplier": 1.15,
+          "effects": [
+            {
+              "id": "bleed",
+              "duration": 3,
+              "dps_multiplier": 0.05
+            },
+            {
+              "id": "burn",
+              "duration": 3,
+              "dps_multiplier": 0.05
+            },
+            {
+              "id": "armor_break",
+              "duration": 4,
+              "defense_percent": 0.2
+            }
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Charge 1.3s calamity (4s, r=235px): ticks 33.6% ATK/0.5s",
+          "Detonation pulse 45% ATK (r=270.2px)",
+          "Applies Bleed 5%/s (3s), Burn 5%/s (3s), Armor Break -20% DEF (4s)",
+          "Range 650px | Init CD 9s | CD 21s"
+        ],
+        "ui_description_rows": [
+          "Diệt Giới Trận duy trì 4 giây (mỗi 0.5s gây 33.6% Công Kích), kết thúc nổ 45%",
+          "Gây Nội Thương, Thiêu Đốt (5%/giây trong 3 giây) và Phá Giáp 20% trong 4 giây",
+          "Hồi chiêu: 21 giây"
+        ]
+      }
+    ]
+  },
+  {
+    "range": 650,
+    "warning_time": 0,
+    "id": "thai_so_hon_don_kich",
+    "display_name": "Thái Sơ Hỗn Độn Kích",
+    "type": "wraith_ultimate",
+    "cooldown": 28,
+    "initial_cooldown": 14,
+    "radius": 200,
+    "charge_duration": 1.8,
+    "slam_duration": 0.45,
+    "implosion_duration": 0.5,
+    "damage_multiplier": 1.4,
+    "pulse_count": 5,
+    "pulse_interval": 0.22,
+    "pulse_multiplier": 0.25,
+    "pulse_radius_multiplier": 1.5,
+    "pillar_multiplier": 0.5,
+    "effects": [
+      {
+        "id": "stun",
+        "duration": 0.5
+      }
+    ],
+    "element": "earth",
+    "description": "Boss ultimate charged slam (140-196% ATK, r=200px, Stun 0.5s) + 5 shock pulses (25%) + pillar (50%); CD 28s.",
+    "ui_description": "Boss tụ hết Hỗn Độn chi lực tung Thái Sơ Hỗn Độn Kích làm trời đất rung chuyển.",
+    "description_rows": [
+      "Charge 1.8s slam: 140% ATK (r=200px) + Stun 0.5s",
+      "5 pulses x 25% ATK (0.22s apart) + pillar 50% ATK",
+      "Range 650px | Init CD 14s | CD 28s"
+    ],
+    "ui_description_rows": [
+      "Tụ lực giáng Hỗn Độn Kích cực đại gây 140% Công Kích và làm choáng 0.5 giây",
+      "Kèm 5 đợt xung chấn liên hoàn (25%/đợt) và trụ năng lượng nổ 50% Công Kích",
+      "Hồi chiêu: 28 giây"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "payload": {
+          "range": 650,
+          "warning_time": 0,
+          "id": "thai_so_hon_don_kich",
+          "display_name": "Thái Sơ Hỗn Độn Kích",
+          "type": "wraith_ultimate",
+          "cooldown": 28,
+          "initial_cooldown": 14,
+          "radius": 200,
+          "charge_duration": 1.8,
+          "slam_duration": 0.45,
+          "implosion_duration": 0.5,
+          "damage_multiplier": 1.4,
+          "pulse_count": 5,
+          "pulse_interval": 0.22,
+          "pulse_multiplier": 0.25,
+          "pulse_radius_multiplier": 1.5,
+          "pillar_multiplier": 0.5,
+          "effects": [
+            {
+              "id": "stun",
+              "duration": 0.5
+            }
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Charge 1.8s slam: 140% ATK (r=200px) + Stun 0.5s",
+          "5 pulses x 25% ATK (0.22s apart) + pillar 50% ATK",
+          "Range 650px | Init CD 14s | CD 28s"
+        ],
+        "ui_description_rows": [
+          "Tụ lực giáng Hỗn Độn Kích cực đại gây 140% Công Kích và làm choáng 0.5 giây",
+          "Kèm 5 đợt xung chấn liên hoàn (25%/đợt) và trụ năng lượng nổ 50% Công Kích",
+          "Hồi chiêu: 28 giây"
+        ]
+      },
+      {
+        "level": 2,
+        "payload": {
+          "range": 650,
+          "warning_time": 0,
+          "id": "thai_so_hon_don_kich",
+          "display_name": "Thái Sơ Hỗn Độn Kích",
+          "type": "wraith_ultimate",
+          "cooldown": 28,
+          "initial_cooldown": 14,
+          "radius": 200,
+          "charge_duration": 1.8,
+          "slam_duration": 0.45,
+          "implosion_duration": 0.5,
+          "damage_multiplier": 1.54,
+          "pulse_count": 5,
+          "pulse_interval": 0.22,
+          "pulse_multiplier": 0.25,
+          "pulse_radius_multiplier": 1.5,
+          "pillar_multiplier": 0.5,
+          "effects": [
+            {
+              "id": "stun",
+              "duration": 0.5
+            }
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Charge 1.8s slam: 154% ATK (r=200px) + Stun 0.5s",
+          "5 pulses x 25% ATK (0.22s apart) + pillar 50% ATK",
+          "Range 650px | Init CD 14s | CD 28s"
+        ],
+        "ui_description_rows": [
+          "Tụ lực giáng Hỗn Độn Kích cực đại gây 154% Công Kích và làm choáng 0.5 giây",
+          "Kèm 5 đợt xung chấn liên hoàn (25%/đợt) và trụ năng lượng nổ 50% Công Kích",
+          "Hồi chiêu: 28 giây"
+        ]
+      },
+      {
+        "level": 3,
+        "payload": {
+          "range": 650,
+          "warning_time": 0,
+          "id": "thai_so_hon_don_kich",
+          "display_name": "Thái Sơ Hỗn Độn Kích",
+          "type": "wraith_ultimate",
+          "cooldown": 28,
+          "initial_cooldown": 14,
+          "radius": 200,
+          "charge_duration": 1.8,
+          "slam_duration": 0.45,
+          "implosion_duration": 0.5,
+          "damage_multiplier": 1.68,
+          "pulse_count": 5,
+          "pulse_interval": 0.22,
+          "pulse_multiplier": 0.25,
+          "pulse_radius_multiplier": 1.5,
+          "pillar_multiplier": 0.5,
+          "effects": [
+            {
+              "id": "stun",
+              "duration": 0.5
+            }
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Charge 1.8s slam: 168% ATK (r=200px) + Stun 0.5s",
+          "5 pulses x 25% ATK (0.22s apart) + pillar 50% ATK",
+          "Range 650px | Init CD 14s | CD 28s"
+        ],
+        "ui_description_rows": [
+          "Tụ lực giáng Hỗn Độn Kích cực đại gây 168% Công Kích và làm choáng 0.5 giây",
+          "Kèm 5 đợt xung chấn liên hoàn (25%/đợt) và trụ năng lượng nổ 50% Công Kích",
+          "Hồi chiêu: 28 giây"
+        ]
+      },
+      {
+        "level": 4,
+        "payload": {
+          "range": 650,
+          "warning_time": 0,
+          "id": "thai_so_hon_don_kich",
+          "display_name": "Thái Sơ Hỗn Độn Kích",
+          "type": "wraith_ultimate",
+          "cooldown": 28,
+          "initial_cooldown": 14,
+          "radius": 200,
+          "charge_duration": 1.8,
+          "slam_duration": 0.45,
+          "implosion_duration": 0.5,
+          "damage_multiplier": 1.82,
+          "pulse_count": 5,
+          "pulse_interval": 0.22,
+          "pulse_multiplier": 0.25,
+          "pulse_radius_multiplier": 1.5,
+          "pillar_multiplier": 0.5,
+          "effects": [
+            {
+              "id": "stun",
+              "duration": 0.5
+            }
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Charge 1.8s slam: 182% ATK (r=200px) + Stun 0.5s",
+          "5 pulses x 25% ATK (0.22s apart) + pillar 50% ATK",
+          "Range 650px | Init CD 14s | CD 28s"
+        ],
+        "ui_description_rows": [
+          "Tụ lực giáng Hỗn Độn Kích cực đại gây 182% Công Kích và làm choáng 0.5 giây",
+          "Kèm 5 đợt xung chấn liên hoàn (25%/đợt) và trụ năng lượng nổ 50% Công Kích",
+          "Hồi chiêu: 28 giây"
+        ]
+      },
+      {
+        "level": 5,
+        "payload": {
+          "range": 650,
+          "warning_time": 0,
+          "id": "thai_so_hon_don_kich",
+          "display_name": "Thái Sơ Hỗn Độn Kích",
+          "type": "wraith_ultimate",
+          "cooldown": 28,
+          "initial_cooldown": 14,
+          "radius": 200,
+          "charge_duration": 1.8,
+          "slam_duration": 0.45,
+          "implosion_duration": 0.5,
+          "damage_multiplier": 1.96,
+          "pulse_count": 5,
+          "pulse_interval": 0.22,
+          "pulse_multiplier": 0.25,
+          "pulse_radius_multiplier": 1.5,
+          "pillar_multiplier": 0.5,
+          "effects": [
+            {
+              "id": "stun",
+              "duration": 0.5
+            }
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Charge 1.8s slam: 196% ATK (r=200px) + Stun 0.5s",
+          "5 pulses x 25% ATK (0.22s apart) + pillar 50% ATK",
+          "Range 650px | Init CD 14s | CD 28s"
+        ],
+        "ui_description_rows": [
+          "Tụ lực giáng Hỗn Độn Kích cực đại gây 196% Công Kích và làm choáng 0.5 giây",
+          "Kèm 5 đợt xung chấn liên hoàn (25%/đợt) và trụ năng lượng nổ 50% Công Kích",
+          "Hồi chiêu: 28 giây"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tam_tai_hoa_tinh",
+    "display_name": "Tam Tài Hỏa Tinh",
+    "type": "fire_meteor",
+    "damage_multiplier": 0.5,
+    "meteor_count": 3,
+    "radius": 80,
+    "range": 700,
+    "warning_time": 0.8,
+    "cooldown": 12,
+    "scatter_radius": 85,
+    "fall_duration": 0.65,
+    "meteor_interval": 0.25,
+    "explosion_multiplier": 0.3,
+    "crater_duration": 3,
+    "dot_multiplier": 0.01,
+    "dot_interval": 1,
+    "pulse_count": 3,
+    "pulse_interval": 0.5,
+    "pulse_multiplier": 0.1,
+    "pulse_radius_multiplier": 1.5,
+    "element": "fire",
+    "description": "Boss 3-meteor bombardment (50-70% ATK + 30% burst, r=80px) leaving 3s burn craters & 3 pulses; CD 12s.",
+    "ui_description": "Boss triệu gọi Tam Tài Hỏa Tinh từ thiên ngoại nện xuống tạo biển lửa thiêu đốt.",
+    "description_rows": [
+      "Warning 0.8s: 3 meteors x 50% ATK + explosion 30% ATK (r=80px)",
+      "Crater 3s: 1% ATK/s + 3 pulses x 10% ATK (r=120px)",
+      "Range 700px | CD 12s"
+    ],
+    "ui_description_rows": [
+      "Triệu hồi 3 Thiên Hỏa Tinh giáng đập (50% Công Kích) kèm nổ lan 30%",
+      "Lưu lại hố lửa 3 giây thiêu đốt và phát 3 đợt sóng nhiệt (10%/đợt)",
+      "Hồi chiêu: 12 giây"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "payload": {
+          "id": "tam_tai_hoa_tinh",
+          "display_name": "Tam Tài Hỏa Tinh",
+          "type": "fire_meteor",
+          "damage_multiplier": 0.5,
+          "meteor_count": 3,
+          "radius": 80,
+          "range": 700,
+          "warning_time": 0.8,
+          "cooldown": 12,
+          "scatter_radius": 85,
+          "fall_duration": 0.65,
+          "meteor_interval": 0.25,
+          "explosion_multiplier": 0.3,
+          "crater_duration": 3,
+          "dot_multiplier": 0.01,
+          "dot_interval": 1,
+          "pulse_count": 3,
+          "pulse_interval": 0.5,
+          "pulse_multiplier": 0.1,
+          "pulse_radius_multiplier": 1.5,
+          "element": "fire"
+        },
+        "description_rows": [
+          "Warning 0.8s: 3 meteors x 50% ATK + explosion 30% ATK (r=80px)",
+          "Crater 3s: 1% ATK/s + 3 pulses x 10% ATK (r=120px)",
+          "Range 700px | CD 12s"
+        ],
+        "ui_description_rows": [
+          "Triệu hồi 3 Thiên Hỏa Tinh giáng đập (50% Công Kích) kèm nổ lan 30%",
+          "Lưu lại hố lửa 3 giây thiêu đốt và phát 3 đợt sóng nhiệt (10%/đợt)",
+          "Hồi chiêu: 12 giây"
+        ]
+      },
+      {
+        "level": 2,
+        "payload": {
+          "id": "tam_tai_hoa_tinh",
+          "display_name": "Tam Tài Hỏa Tinh",
+          "type": "fire_meteor",
+          "damage_multiplier": 0.55,
+          "meteor_count": 3,
+          "radius": 80,
+          "range": 700,
+          "warning_time": 0.8,
+          "cooldown": 12,
+          "scatter_radius": 85,
+          "fall_duration": 0.65,
+          "meteor_interval": 0.25,
+          "explosion_multiplier": 0.3,
+          "crater_duration": 3,
+          "dot_multiplier": 0.01,
+          "dot_interval": 1,
+          "pulse_count": 3,
+          "pulse_interval": 0.5,
+          "pulse_multiplier": 0.1,
+          "pulse_radius_multiplier": 1.5,
+          "element": "fire"
+        },
+        "description_rows": [
+          "Warning 0.8s: 3 meteors x 55% ATK + explosion 30% ATK (r=80px)",
+          "Crater 3s: 1% ATK/s + 3 pulses x 10% ATK (r=120px)",
+          "Range 700px | CD 12s"
+        ],
+        "ui_description_rows": [
+          "Triệu hồi 3 Thiên Hỏa Tinh giáng đập (55% Công Kích) kèm nổ lan 30%",
+          "Lưu lại hố lửa 3 giây thiêu đốt và phát 3 đợt sóng nhiệt (10%/đợt)",
+          "Hồi chiêu: 12 giây"
+        ]
+      },
+      {
+        "level": 3,
+        "payload": {
+          "id": "tam_tai_hoa_tinh",
+          "display_name": "Tam Tài Hỏa Tinh",
+          "type": "fire_meteor",
+          "damage_multiplier": 0.6,
+          "meteor_count": 3,
+          "radius": 80,
+          "range": 700,
+          "warning_time": 0.8,
+          "cooldown": 12,
+          "scatter_radius": 85,
+          "fall_duration": 0.65,
+          "meteor_interval": 0.25,
+          "explosion_multiplier": 0.3,
+          "crater_duration": 3,
+          "dot_multiplier": 0.01,
+          "dot_interval": 1,
+          "pulse_count": 3,
+          "pulse_interval": 0.5,
+          "pulse_multiplier": 0.1,
+          "pulse_radius_multiplier": 1.5,
+          "element": "fire"
+        },
+        "description_rows": [
+          "Warning 0.8s: 3 meteors x 60% ATK + explosion 30% ATK (r=80px)",
+          "Crater 3s: 1% ATK/s + 3 pulses x 10% ATK (r=120px)",
+          "Range 700px | CD 12s"
+        ],
+        "ui_description_rows": [
+          "Triệu hồi 3 Thiên Hỏa Tinh giáng đập (60% Công Kích) kèm nổ lan 30%",
+          "Lưu lại hố lửa 3 giây thiêu đốt và phát 3 đợt sóng nhiệt (10%/đợt)",
+          "Hồi chiêu: 12 giây"
+        ]
+      },
+      {
+        "level": 4,
+        "payload": {
+          "id": "tam_tai_hoa_tinh",
+          "display_name": "Tam Tài Hỏa Tinh",
+          "type": "fire_meteor",
+          "damage_multiplier": 0.65,
+          "meteor_count": 3,
+          "radius": 80,
+          "range": 700,
+          "warning_time": 0.8,
+          "cooldown": 12,
+          "scatter_radius": 85,
+          "fall_duration": 0.65,
+          "meteor_interval": 0.25,
+          "explosion_multiplier": 0.3,
+          "crater_duration": 3,
+          "dot_multiplier": 0.01,
+          "dot_interval": 1,
+          "pulse_count": 3,
+          "pulse_interval": 0.5,
+          "pulse_multiplier": 0.1,
+          "pulse_radius_multiplier": 1.5,
+          "element": "fire"
+        },
+        "description_rows": [
+          "Warning 0.8s: 3 meteors x 65% ATK + explosion 30% ATK (r=80px)",
+          "Crater 3s: 1% ATK/s + 3 pulses x 10% ATK (r=120px)",
+          "Range 700px | CD 12s"
+        ],
+        "ui_description_rows": [
+          "Triệu hồi 3 Thiên Hỏa Tinh giáng đập (65% Công Kích) kèm nổ lan 30%",
+          "Lưu lại hố lửa 3 giây thiêu đốt và phát 3 đợt sóng nhiệt (10%/đợt)",
+          "Hồi chiêu: 12 giây"
+        ]
+      },
+      {
+        "level": 5,
+        "payload": {
+          "id": "tam_tai_hoa_tinh",
+          "display_name": "Tam Tài Hỏa Tinh",
+          "type": "fire_meteor",
+          "damage_multiplier": 0.7,
+          "meteor_count": 3,
+          "radius": 80,
+          "range": 700,
+          "warning_time": 0.8,
+          "cooldown": 12,
+          "scatter_radius": 85,
+          "fall_duration": 0.65,
+          "meteor_interval": 0.25,
+          "explosion_multiplier": 0.3,
+          "crater_duration": 3,
+          "dot_multiplier": 0.01,
+          "dot_interval": 1,
+          "pulse_count": 3,
+          "pulse_interval": 0.5,
+          "pulse_multiplier": 0.1,
+          "pulse_radius_multiplier": 1.5,
+          "element": "fire"
+        },
+        "description_rows": [
+          "Warning 0.8s: 3 meteors x 70% ATK + explosion 30% ATK (r=80px)",
+          "Crater 3s: 1% ATK/s + 3 pulses x 10% ATK (r=120px)",
+          "Range 700px | CD 12s"
+        ],
+        "ui_description_rows": [
+          "Triệu hồi 3 Thiên Hỏa Tinh giáng đập (70% Công Kích) kèm nổ lan 30%",
+          "Lưu lại hố lửa 3 giây thiêu đốt và phát 3 đợt sóng nhiệt (10%/đợt)",
+          "Hồi chiêu: 12 giây"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "phan_thien_linh_tran",
+    "display_name": "Phần Thiên Linh Trận",
+    "type": "fire_formation",
+    "damage_multiplier": 0.75,
+    "radius": 100,
+    "column_radius": 48,
+    "range": 550,
+    "warning_time": 0.8,
+    "cooldown": 20,
+    "duration": 4,
+    "dot_multiplier": 0.02,
+    "dot_interval": 1,
+    "side_multiplier": 0.5,
+    "side_delay": 0.8,
+    "side_offset": 120,
+    "element": "fire",
+    "description": "Boss central fire formation (75-105% ATK, r=100px) + 2 delayed side columns (50% ATK) + 4s burn ground; CD 20s.",
+    "ui_description": "Boss dựng Phần Thiên Linh Trận đốt cháy mặt đất và gọi thêm hai cột hỏa diễm kẹp hai bên.",
+    "description_rows": [
+      "Warning 0.8s formation (75% ATK, r=100px) + 2 side columns (50% ATK, r=48px after 0.8s)",
+      "Scorched ground 4s burning 2% ATK/s",
+      "Range 550px | CD 20s"
+    ],
+    "ui_description_rows": [
+      "Kích nổ Phần Thiên Linh Trận (75% Công Kích) rồi gọi tiếp 2 hỏa trụ hai bên (50%)",
+      "Mặt đất bốc cháy suốt 4 giây thiêu đốt kẻ đứng trong trận",
+      "Hồi chiêu: 20 giây"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "payload": {
+          "id": "phan_thien_linh_tran",
+          "display_name": "Phần Thiên Linh Trận",
+          "type": "fire_formation",
+          "damage_multiplier": 0.75,
+          "radius": 100,
+          "column_radius": 48,
+          "range": 550,
+          "warning_time": 0.8,
+          "cooldown": 20,
+          "duration": 4,
+          "dot_multiplier": 0.02,
+          "dot_interval": 1,
+          "side_multiplier": 0.5,
+          "side_delay": 0.8,
+          "side_offset": 120,
+          "element": "fire"
+        },
+        "description_rows": [
+          "Warning 0.8s formation (75% ATK, r=100px) + 2 side columns (50% ATK, r=48px after 0.8s)",
+          "Scorched ground 4s burning 2% ATK/s",
+          "Range 550px | CD 20s"
+        ],
+        "ui_description_rows": [
+          "Kích nổ Phần Thiên Linh Trận (75% Công Kích) rồi gọi tiếp 2 hỏa trụ hai bên (50%)",
+          "Mặt đất bốc cháy suốt 4 giây thiêu đốt kẻ đứng trong trận",
+          "Hồi chiêu: 20 giây"
+        ]
+      },
+      {
+        "level": 2,
+        "payload": {
+          "id": "phan_thien_linh_tran",
+          "display_name": "Phần Thiên Linh Trận",
+          "type": "fire_formation",
+          "damage_multiplier": 0.825,
+          "radius": 100,
+          "column_radius": 48,
+          "range": 550,
+          "warning_time": 0.8,
+          "cooldown": 20,
+          "duration": 4,
+          "dot_multiplier": 0.02,
+          "dot_interval": 1,
+          "side_multiplier": 0.5,
+          "side_delay": 0.8,
+          "side_offset": 120,
+          "element": "fire"
+        },
+        "description_rows": [
+          "Warning 0.8s formation (82.5% ATK, r=100px) + 2 side columns (50% ATK, r=48px after 0.8s)",
+          "Scorched ground 4s burning 2% ATK/s",
+          "Range 550px | CD 20s"
+        ],
+        "ui_description_rows": [
+          "Kích nổ Phần Thiên Linh Trận (82.5% Công Kích) rồi gọi tiếp 2 hỏa trụ hai bên (50%)",
+          "Mặt đất bốc cháy suốt 4 giây thiêu đốt kẻ đứng trong trận",
+          "Hồi chiêu: 20 giây"
+        ]
+      },
+      {
+        "level": 3,
+        "payload": {
+          "id": "phan_thien_linh_tran",
+          "display_name": "Phần Thiên Linh Trận",
+          "type": "fire_formation",
+          "damage_multiplier": 0.9,
+          "radius": 100,
+          "column_radius": 48,
+          "range": 550,
+          "warning_time": 0.8,
+          "cooldown": 20,
+          "duration": 4,
+          "dot_multiplier": 0.02,
+          "dot_interval": 1,
+          "side_multiplier": 0.5,
+          "side_delay": 0.8,
+          "side_offset": 120,
+          "element": "fire"
+        },
+        "description_rows": [
+          "Warning 0.8s formation (90% ATK, r=100px) + 2 side columns (50% ATK, r=48px after 0.8s)",
+          "Scorched ground 4s burning 2% ATK/s",
+          "Range 550px | CD 20s"
+        ],
+        "ui_description_rows": [
+          "Kích nổ Phần Thiên Linh Trận (90% Công Kích) rồi gọi tiếp 2 hỏa trụ hai bên (50%)",
+          "Mặt đất bốc cháy suốt 4 giây thiêu đốt kẻ đứng trong trận",
+          "Hồi chiêu: 20 giây"
+        ]
+      },
+      {
+        "level": 4,
+        "payload": {
+          "id": "phan_thien_linh_tran",
+          "display_name": "Phần Thiên Linh Trận",
+          "type": "fire_formation",
+          "damage_multiplier": 0.975,
+          "radius": 100,
+          "column_radius": 48,
+          "range": 550,
+          "warning_time": 0.8,
+          "cooldown": 20,
+          "duration": 4,
+          "dot_multiplier": 0.02,
+          "dot_interval": 1,
+          "side_multiplier": 0.5,
+          "side_delay": 0.8,
+          "side_offset": 120,
+          "element": "fire"
+        },
+        "description_rows": [
+          "Warning 0.8s formation (97.5% ATK, r=100px) + 2 side columns (50% ATK, r=48px after 0.8s)",
+          "Scorched ground 4s burning 2% ATK/s",
+          "Range 550px | CD 20s"
+        ],
+        "ui_description_rows": [
+          "Kích nổ Phần Thiên Linh Trận (97.5% Công Kích) rồi gọi tiếp 2 hỏa trụ hai bên (50%)",
+          "Mặt đất bốc cháy suốt 4 giây thiêu đốt kẻ đứng trong trận",
+          "Hồi chiêu: 20 giây"
+        ]
+      },
+      {
+        "level": 5,
+        "payload": {
+          "id": "phan_thien_linh_tran",
+          "display_name": "Phần Thiên Linh Trận",
+          "type": "fire_formation",
+          "damage_multiplier": 1.05,
+          "radius": 100,
+          "column_radius": 48,
+          "range": 550,
+          "warning_time": 0.8,
+          "cooldown": 20,
+          "duration": 4,
+          "dot_multiplier": 0.02,
+          "dot_interval": 1,
+          "side_multiplier": 0.5,
+          "side_delay": 0.8,
+          "side_offset": 120,
+          "element": "fire"
+        },
+        "description_rows": [
+          "Warning 0.8s formation (105% ATK, r=100px) + 2 side columns (50% ATK, r=48px after 0.8s)",
+          "Scorched ground 4s burning 2% ATK/s",
+          "Range 550px | CD 20s"
+        ],
+        "ui_description_rows": [
+          "Kích nổ Phần Thiên Linh Trận (105% Công Kích) rồi gọi tiếp 2 hỏa trụ hai bên (50%)",
+          "Mặt đất bốc cháy suốt 4 giây thiêu đốt kẻ đứng trong trận",
+          "Hồi chiêu: 20 giây"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "van_doc_xich_dang",
+    "display_name": "Vạn Độc Xích Đằng",
+    "type": "wood_swamp",
+    "duration": 4,
+    "dot_interval": 0.5,
+    "thorn_delay": 2,
+    "thorn_offset": 40,
+    "thorn_multiplier": 0.5,
+    "burst_multiplier": 0.1,
+    "radius": 165,
+    "range": 700,
+    "warning_time": 0,
+    "cooldown": 12,
+    "effects": [
+      {
+        "id": "poison",
+        "duration": 0.75,
+        "dps_multiplier": 0.1,
+        "tick_interval": 0.5
+      }
+    ],
+    "thorn_diameter": 120,
+    "thorn_vertical_ratio": 0.55,
+    "initial_cooldown": 3,
+    "element": "wood",
+    "description": "Boss 4s poison swamp (r=165px, 10% ATK/s) erupting toxic thorns (50-70% ATK + 10% burst); CD 12s.",
+    "ui_description": "Boss trải đầm Vạn Độc Xích Đằng ăn mòn sinh lực trước khi gai độc trồi lên phá vỡ đội hình.",
+    "description_rows": [
+      "Poison swamp 4s (r=165px): Poison 10% ATK/s (tick 0.5s)",
+      "Thorn eruption after 2s: 100% ATK + burst 10% ATK (dia 120px)",
+      "Range 700px | Init CD 3s | CD 12s"
+    ],
+    "ui_description_rows": [
+      "Phun đầm Xích Đằng duy trì 4 giây, rút độc 10% Công Kích/giây",
+      "Sau 2 giây gai độc trồi lên gây 100% Công Kích kèm nổ 10%",
+      "Hồi chiêu: 12 giây"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "payload": {
+          "id": "van_doc_xich_dang",
+          "display_name": "Vạn Độc Xích Đằng",
+          "type": "wood_swamp",
+          "duration": 4,
+          "dot_interval": 0.5,
+          "thorn_delay": 2,
+          "thorn_offset": 40,
+          "thorn_multiplier": 0.5,
+          "burst_multiplier": 0.1,
+          "radius": 165,
+          "range": 700,
+          "warning_time": 0,
+          "cooldown": 12,
+          "effects": [
+            {
+              "id": "poison",
+              "duration": 0.75,
+              "dps_multiplier": 0.1,
+              "tick_interval": 0.5
+            }
+          ],
+          "thorn_diameter": 120,
+          "thorn_vertical_ratio": 0.55,
+          "initial_cooldown": 3,
+          "element": "wood"
+        },
+        "description_rows": [
+          "Poison swamp 4s (r=165px): Poison 10% ATK/s (tick 0.5s)",
+          "Thorn eruption after 2s: 100% ATK + burst 10% ATK (dia 120px)",
+          "Range 700px | Init CD 3s | CD 12s"
+        ],
+        "ui_description_rows": [
+          "Phun đầm Xích Đằng duy trì 4 giây, rút độc 10% Công Kích/giây",
+          "Sau 2 giây gai độc trồi lên gây 100% Công Kích kèm nổ 10%",
+          "Hồi chiêu: 12 giây"
+        ]
+      },
+      {
+        "level": 2,
+        "payload": {
+          "id": "van_doc_xich_dang",
+          "display_name": "Vạn Độc Xích Đằng",
+          "type": "wood_swamp",
+          "duration": 4,
+          "dot_interval": 0.5,
+          "thorn_delay": 2,
+          "thorn_offset": 40,
+          "thorn_multiplier": 0.5,
+          "burst_multiplier": 0.1,
+          "radius": 165,
+          "range": 700,
+          "warning_time": 0,
+          "cooldown": 12,
+          "effects": [
+            {
+              "id": "poison",
+              "duration": 0.75,
+              "dps_multiplier": 0.1,
+              "tick_interval": 0.5
+            }
+          ],
+          "thorn_diameter": 120,
+          "thorn_vertical_ratio": 0.55,
+          "initial_cooldown": 3,
+          "element": "wood"
+        },
+        "description_rows": [
+          "Poison swamp 4s (r=165px): Poison 10% ATK/s (tick 0.5s)",
+          "Thorn eruption after 2s: 110% ATK + burst 10% ATK (dia 120px)",
+          "Range 700px | Init CD 3s | CD 12s"
+        ],
+        "ui_description_rows": [
+          "Phun đầm Xích Đằng duy trì 4 giây, rút độc 10% Công Kích/giây",
+          "Sau 2 giây gai độc trồi lên gây 110% Công Kích kèm nổ 10%",
+          "Hồi chiêu: 12 giây"
+        ]
+      },
+      {
+        "level": 3,
+        "payload": {
+          "id": "van_doc_xich_dang",
+          "display_name": "Vạn Độc Xích Đằng",
+          "type": "wood_swamp",
+          "duration": 4,
+          "dot_interval": 0.5,
+          "thorn_delay": 2,
+          "thorn_offset": 40,
+          "thorn_multiplier": 0.5,
+          "burst_multiplier": 0.1,
+          "radius": 165,
+          "range": 700,
+          "warning_time": 0,
+          "cooldown": 12,
+          "effects": [
+            {
+              "id": "poison",
+              "duration": 0.75,
+              "dps_multiplier": 0.1,
+              "tick_interval": 0.5
+            }
+          ],
+          "thorn_diameter": 120,
+          "thorn_vertical_ratio": 0.55,
+          "initial_cooldown": 3,
+          "element": "wood"
+        },
+        "description_rows": [
+          "Poison swamp 4s (r=165px): Poison 10% ATK/s (tick 0.5s)",
+          "Thorn eruption after 2s: 120% ATK + burst 10% ATK (dia 120px)",
+          "Range 700px | Init CD 3s | CD 12s"
+        ],
+        "ui_description_rows": [
+          "Phun đầm Xích Đằng duy trì 4 giây, rút độc 10% Công Kích/giây",
+          "Sau 2 giây gai độc trồi lên gây 120% Công Kích kèm nổ 10%",
+          "Hồi chiêu: 12 giây"
+        ]
+      },
+      {
+        "level": 4,
+        "payload": {
+          "id": "van_doc_xich_dang",
+          "display_name": "Vạn Độc Xích Đằng",
+          "type": "wood_swamp",
+          "duration": 4,
+          "dot_interval": 0.5,
+          "thorn_delay": 2,
+          "thorn_offset": 40,
+          "thorn_multiplier": 0.5,
+          "burst_multiplier": 0.1,
+          "radius": 165,
+          "range": 700,
+          "warning_time": 0,
+          "cooldown": 12,
+          "effects": [
+            {
+              "id": "poison",
+              "duration": 0.75,
+              "dps_multiplier": 0.1,
+              "tick_interval": 0.5
+            }
+          ],
+          "thorn_diameter": 120,
+          "thorn_vertical_ratio": 0.55,
+          "initial_cooldown": 3,
+          "element": "wood"
+        },
+        "description_rows": [
+          "Poison swamp 4s (r=165px): Poison 10% ATK/s (tick 0.5s)",
+          "Thorn eruption after 2s: 130% ATK + burst 10% ATK (dia 120px)",
+          "Range 700px | Init CD 3s | CD 12s"
+        ],
+        "ui_description_rows": [
+          "Phun đầm Xích Đằng duy trì 4 giây, rút độc 10% Công Kích/giây",
+          "Sau 2 giây gai độc trồi lên gây 130% Công Kích kèm nổ 10%",
+          "Hồi chiêu: 12 giây"
+        ]
+      },
+      {
+        "level": 5,
+        "payload": {
+          "id": "van_doc_xich_dang",
+          "display_name": "Vạn Độc Xích Đằng",
+          "type": "wood_swamp",
+          "duration": 4,
+          "dot_interval": 0.5,
+          "thorn_delay": 2,
+          "thorn_offset": 40,
+          "thorn_multiplier": 0.5,
+          "burst_multiplier": 0.1,
+          "radius": 165,
+          "range": 700,
+          "warning_time": 0,
+          "cooldown": 12,
+          "effects": [
+            {
+              "id": "poison",
+              "duration": 0.75,
+              "dps_multiplier": 0.1,
+              "tick_interval": 0.5
+            }
+          ],
+          "thorn_diameter": 120,
+          "thorn_vertical_ratio": 0.55,
+          "initial_cooldown": 3,
+          "element": "wood"
+        },
+        "description_rows": [
+          "Poison swamp 4s (r=165px): Poison 10% ATK/s (tick 0.5s)",
+          "Thorn eruption after 2s: 140% ATK + burst 10% ATK (dia 120px)",
+          "Range 700px | Init CD 3s | CD 12s"
+        ],
+        "ui_description_rows": [
+          "Phun đầm Xích Đằng duy trì 4 giây, rút độc 10% Công Kích/giây",
+          "Sau 2 giây gai độc trồi lên gây 140% Công Kích kèm nổ 10%",
+          "Hồi chiêu: 12 giây"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "u_hon_phe_cot",
+    "display_name": "U Hồn Linh Trận",
+    "type": "wood_soul",
+    "charge_duration": 4,
+    "skull_offset": 125,
+    "skull_count": 8,
+    "skull_launch_interval": 0.15,
+    "skull_speed": 540,
+    "skull_multiplier": 0.35,
+    "explosion_multiplier": 0.15,
+    "radius": 150,
+    "range": 550,
+    "warning_time": 0,
+    "cooldown": 18,
+    "initial_cooldown": 3,
+    "element": "wood",
+    "description": "Boss 4s charge launching 8 homing poison skulls (35-49% ATK + 15% AoE); CD 18s.",
+    "ui_description": "Boss triệu tập tám U Hồn Linh Trận lao tới công kích và giải phóng độc khí.",
+    "description_rows": [
+      "Charge 4s: launches 8 skulls (0.15s apart) x 100% ATK",
+      "Skull explosion 15% ATK (r=150px)",
+      "Range 550px | Init CD 3s | CD 18s"
+    ],
+    "ui_description_rows": [
+      "Tụ lực 4 giây rồi phóng liên hoàn 8 Ám Hồn Cầu (100% Công Kích/đầu)",
+      "Mỗi Ám Hồn Cầu phát nổ diện rộng 15% Công Kích · Hồi chiêu: 18 giây"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "payload": {
+          "id": "u_hon_phe_cot",
+          "display_name": "U Hồn Linh Trận",
+          "type": "wood_soul",
+          "charge_duration": 4,
+          "skull_offset": 125,
+          "skull_count": 8,
+          "skull_launch_interval": 0.15,
+          "skull_speed": 540,
+          "skull_multiplier": 0.35,
+          "explosion_multiplier": 0.15,
+          "radius": 150,
+          "range": 550,
+          "warning_time": 0,
+          "cooldown": 18,
+          "initial_cooldown": 3,
+          "element": "wood"
+        },
+        "description_rows": [
+          "Charge 4s: launches 8 skulls (0.15s apart) x 100% ATK",
+          "Skull explosion 15% ATK (r=150px)",
+          "Range 550px | Init CD 3s | CD 18s"
+        ],
+        "ui_description_rows": [
+          "Tụ lực 4 giây rồi phóng liên hoàn 8 Ám Hồn Cầu (100% Công Kích/đầu)",
+          "Mỗi Ám Hồn Cầu phát nổ diện rộng 15% Công Kích · Hồi chiêu: 18 giây"
+        ]
+      },
+      {
+        "level": 2,
+        "payload": {
+          "id": "u_hon_phe_cot",
+          "display_name": "U Hồn Linh Trận",
+          "type": "wood_soul",
+          "charge_duration": 4,
+          "skull_offset": 125,
+          "skull_count": 8,
+          "skull_launch_interval": 0.15,
+          "skull_speed": 540,
+          "skull_multiplier": 0.35,
+          "explosion_multiplier": 0.15,
+          "radius": 150,
+          "range": 550,
+          "warning_time": 0,
+          "cooldown": 18,
+          "initial_cooldown": 3,
+          "element": "wood"
+        },
+        "description_rows": [
+          "Charge 4s: launches 8 skulls (0.15s apart) x 110% ATK",
+          "Skull explosion 15% ATK (r=150px)",
+          "Range 550px | Init CD 3s | CD 18s"
+        ],
+        "ui_description_rows": [
+          "Tụ lực 4 giây rồi phóng liên hoàn 8 Ám Hồn Cầu (110% Công Kích/đầu)",
+          "Mỗi Ám Hồn Cầu phát nổ diện rộng 15% Công Kích · Hồi chiêu: 18 giây"
+        ]
+      },
+      {
+        "level": 3,
+        "payload": {
+          "id": "u_hon_phe_cot",
+          "display_name": "U Hồn Linh Trận",
+          "type": "wood_soul",
+          "charge_duration": 4,
+          "skull_offset": 125,
+          "skull_count": 8,
+          "skull_launch_interval": 0.15,
+          "skull_speed": 540,
+          "skull_multiplier": 0.35,
+          "explosion_multiplier": 0.15,
+          "radius": 150,
+          "range": 550,
+          "warning_time": 0,
+          "cooldown": 18,
+          "initial_cooldown": 3,
+          "element": "wood"
+        },
+        "description_rows": [
+          "Charge 4s: launches 8 skulls (0.15s apart) x 120% ATK",
+          "Skull explosion 15% ATK (r=150px)",
+          "Range 550px | Init CD 3s | CD 18s"
+        ],
+        "ui_description_rows": [
+          "Tụ lực 4 giây rồi phóng liên hoàn 8 Ám Hồn Cầu (120% Công Kích/đầu)",
+          "Mỗi Ám Hồn Cầu phát nổ diện rộng 15% Công Kích · Hồi chiêu: 18 giây"
+        ]
+      },
+      {
+        "level": 4,
+        "payload": {
+          "id": "u_hon_phe_cot",
+          "display_name": "U Hồn Linh Trận",
+          "type": "wood_soul",
+          "charge_duration": 4,
+          "skull_offset": 125,
+          "skull_count": 8,
+          "skull_launch_interval": 0.15,
+          "skull_speed": 540,
+          "skull_multiplier": 0.35,
+          "explosion_multiplier": 0.15,
+          "radius": 150,
+          "range": 550,
+          "warning_time": 0,
+          "cooldown": 18,
+          "initial_cooldown": 3,
+          "element": "wood"
+        },
+        "description_rows": [
+          "Charge 4s: launches 8 skulls (0.15s apart) x 130% ATK",
+          "Skull explosion 15% ATK (r=150px)",
+          "Range 550px | Init CD 3s | CD 18s"
+        ],
+        "ui_description_rows": [
+          "Tụ lực 4 giây rồi phóng liên hoàn 8 Ám Hồn Cầu (130% Công Kích/đầu)",
+          "Mỗi Ám Hồn Cầu phát nổ diện rộng 15% Công Kích · Hồi chiêu: 18 giây"
+        ]
+      },
+      {
+        "level": 5,
+        "payload": {
+          "id": "u_hon_phe_cot",
+          "display_name": "U Hồn Linh Trận",
+          "type": "wood_soul",
+          "charge_duration": 4,
+          "skull_offset": 125,
+          "skull_count": 8,
+          "skull_launch_interval": 0.15,
+          "skull_speed": 540,
+          "skull_multiplier": 0.35,
+          "explosion_multiplier": 0.15,
+          "radius": 150,
+          "range": 550,
+          "warning_time": 0,
+          "cooldown": 18,
+          "initial_cooldown": 3,
+          "element": "wood"
+        },
+        "description_rows": [
+          "Charge 4s: launches 8 skulls (0.15s apart) x 140% ATK",
+          "Skull explosion 15% ATK (r=150px)",
+          "Range 550px | Init CD 3s | CD 18s"
+        ],
+        "ui_description_rows": [
+          "Tụ lực 4 giây rồi phóng liên hoàn 8 Ám Hồn Cầu (140% Công Kích/đầu)",
+          "Mỗi Ám Hồn Cầu phát nổ diện rộng 15% Công Kích · Hồi chiêu: 18 giây"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bach_kim_toai_kich",
+    "display_name": "Bạch Kim Toái Kích",
+    "type": "metal_shatter",
+    "range": 700,
+    "radius": 145,
+    "warning_time": 0,
+    "cooldown": 9,
+    "initial_cooldown": 3,
+    "lock_duration": 2,
+    "slow_percent": 0.3,
+    "damage_multiplier": 1,
+    "burst_multiplier": 0.3,
+    "repeat_interval": 0.8,
+    "impact_duration": 0.5,
+    "core_duration": 0.5,
+    "pull_distance": 110,
+    "final_radius": 240,
+    "final_multiplier": 1,
+    "burst_effects": [
+      {
+        "id": "paralyze",
+        "duration": 1,
+        "chance": 0.2
+      }
+    ],
+    "core_effects": [
+      {
+        "id": "paralyze",
+        "duration": 0.2,
+        "chance": 0.5
+      }
+    ],
+    "element": "metal",
+    "description": "Boss 2s slow-lock AoE shatter (100-140% ATK, r=145px) with paralyze bursts, finishing with pull & 100% blast (r=240px); CD 9s.",
+    "ui_description": "Boss khóa bước tiến rồi kích nổ Bạch Kim Toái Kích làm tê liệt và hút dồn tất cả về tâm nổ.",
+    "description_rows": [
+      "Lock 2s (-30% Move SPD): 100% ATK slam (r=145px) + 30% repeat bursts (20% paralyze 1s)",
+      "Final blast 100% ATK (r=240px, pull 110px; core 50% paralyze 0.2s)",
+      "Range 700px | Init CD 3s | CD 9s"
+    ],
+    "ui_description_rows": [
+      "Tỏa hàn lực giảm 30% tốc chạy rồi giáng Bạch Kim Kích 100% Công Kích (20% tê liệt 1 giây)",
+      "Kéo địch lại và kết thúc bằng đại bạo phá 100% Công Kích · Hồi chiêu: 9 giây"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "payload": {
+          "id": "bach_kim_toai_kich",
+          "display_name": "Bạch Kim Toái Kích",
+          "type": "metal_shatter",
+          "range": 700,
+          "radius": 145,
+          "warning_time": 0,
+          "cooldown": 9,
+          "initial_cooldown": 3,
+          "lock_duration": 2,
+          "slow_percent": 0.3,
+          "damage_multiplier": 1.0,
+          "burst_multiplier": 0.3,
+          "repeat_interval": 0.8,
+          "impact_duration": 0.5,
+          "core_duration": 0.5,
+          "pull_distance": 110,
+          "final_radius": 240,
+          "final_multiplier": 1,
+          "burst_effects": [
+            {
+              "id": "paralyze",
+              "duration": 1,
+              "chance": 0.2
+            }
+          ],
+          "core_effects": [
+            {
+              "id": "paralyze",
+              "duration": 0.2,
+              "chance": 0.5
+            }
+          ],
+          "element": "metal"
+        },
+        "description_rows": [
+          "Lock 2s (-30% Move SPD): 100% ATK slam (r=145px) + 30% repeat bursts (20% paralyze 1s)",
+          "Final blast 100% ATK (r=240px, pull 110px; core 50% paralyze 0.2s)",
+          "Range 700px | Init CD 3s | CD 9s"
+        ],
+        "ui_description_rows": [
+          "Tỏa hàn lực giảm 30% tốc chạy rồi giáng Bạch Kim Kích 100% Công Kích (20% tê liệt 1 giây)",
+          "Kéo địch lại và kết thúc bằng đại bạo phá 100% Công Kích · Hồi chiêu: 9 giây"
+        ]
+      },
+      {
+        "level": 2,
+        "payload": {
+          "id": "bach_kim_toai_kich",
+          "display_name": "Bạch Kim Toái Kích",
+          "type": "metal_shatter",
+          "range": 700,
+          "radius": 145,
+          "warning_time": 0,
+          "cooldown": 9,
+          "initial_cooldown": 3,
+          "lock_duration": 2,
+          "slow_percent": 0.3,
+          "damage_multiplier": 1.1,
+          "burst_multiplier": 0.3,
+          "repeat_interval": 0.8,
+          "impact_duration": 0.5,
+          "core_duration": 0.5,
+          "pull_distance": 110,
+          "final_radius": 240,
+          "final_multiplier": 1,
+          "burst_effects": [
+            {
+              "id": "paralyze",
+              "duration": 1,
+              "chance": 0.2
+            }
+          ],
+          "core_effects": [
+            {
+              "id": "paralyze",
+              "duration": 0.2,
+              "chance": 0.5
+            }
+          ],
+          "element": "metal"
+        },
+        "description_rows": [
+          "Lock 2s (-30% Move SPD): 110% ATK slam (r=145px) + 30% repeat bursts (20% paralyze 1s)",
+          "Final blast 100% ATK (r=240px, pull 110px; core 50% paralyze 0.2s)",
+          "Range 700px | Init CD 3s | CD 9s"
+        ],
+        "ui_description_rows": [
+          "Tỏa hàn lực giảm 30% tốc chạy rồi giáng Bạch Kim Kích 110% Công Kích (20% tê liệt 1 giây)",
+          "Kéo địch lại và kết thúc bằng đại bạo phá 100% Công Kích · Hồi chiêu: 9 giây"
+        ]
+      },
+      {
+        "level": 3,
+        "payload": {
+          "id": "bach_kim_toai_kich",
+          "display_name": "Bạch Kim Toái Kích",
+          "type": "metal_shatter",
+          "range": 700,
+          "radius": 145,
+          "warning_time": 0,
+          "cooldown": 9,
+          "initial_cooldown": 3,
+          "lock_duration": 2,
+          "slow_percent": 0.3,
+          "damage_multiplier": 1.2,
+          "burst_multiplier": 0.3,
+          "repeat_interval": 0.8,
+          "impact_duration": 0.5,
+          "core_duration": 0.5,
+          "pull_distance": 110,
+          "final_radius": 240,
+          "final_multiplier": 1,
+          "burst_effects": [
+            {
+              "id": "paralyze",
+              "duration": 1,
+              "chance": 0.2
+            }
+          ],
+          "core_effects": [
+            {
+              "id": "paralyze",
+              "duration": 0.2,
+              "chance": 0.5
+            }
+          ],
+          "element": "metal"
+        },
+        "description_rows": [
+          "Lock 2s (-30% Move SPD): 120% ATK slam (r=145px) + 30% repeat bursts (20% paralyze 1s)",
+          "Final blast 100% ATK (r=240px, pull 110px; core 50% paralyze 0.2s)",
+          "Range 700px | Init CD 3s | CD 9s"
+        ],
+        "ui_description_rows": [
+          "Tỏa hàn lực giảm 30% tốc chạy rồi giáng Bạch Kim Kích 120% Công Kích (20% tê liệt 1 giây)",
+          "Kéo địch lại và kết thúc bằng đại bạo phá 100% Công Kích · Hồi chiêu: 9 giây"
+        ]
+      },
+      {
+        "level": 4,
+        "payload": {
+          "id": "bach_kim_toai_kich",
+          "display_name": "Bạch Kim Toái Kích",
+          "type": "metal_shatter",
+          "range": 700,
+          "radius": 145,
+          "warning_time": 0,
+          "cooldown": 9,
+          "initial_cooldown": 3,
+          "lock_duration": 2,
+          "slow_percent": 0.3,
+          "damage_multiplier": 1.3,
+          "burst_multiplier": 0.3,
+          "repeat_interval": 0.8,
+          "impact_duration": 0.5,
+          "core_duration": 0.5,
+          "pull_distance": 110,
+          "final_radius": 240,
+          "final_multiplier": 1,
+          "burst_effects": [
+            {
+              "id": "paralyze",
+              "duration": 1,
+              "chance": 0.2
+            }
+          ],
+          "core_effects": [
+            {
+              "id": "paralyze",
+              "duration": 0.2,
+              "chance": 0.5
+            }
+          ],
+          "element": "metal"
+        },
+        "description_rows": [
+          "Lock 2s (-30% Move SPD): 130% ATK slam (r=145px) + 30% repeat bursts (20% paralyze 1s)",
+          "Final blast 100% ATK (r=240px, pull 110px; core 50% paralyze 0.2s)",
+          "Range 700px | Init CD 3s | CD 9s"
+        ],
+        "ui_description_rows": [
+          "Tỏa hàn lực giảm 30% tốc chạy rồi giáng Bạch Kim Kích 130% Công Kích (20% tê liệt 1 giây)",
+          "Kéo địch lại và kết thúc bằng đại bạo phá 100% Công Kích · Hồi chiêu: 9 giây"
+        ]
+      },
+      {
+        "level": 5,
+        "payload": {
+          "id": "bach_kim_toai_kich",
+          "display_name": "Bạch Kim Toái Kích",
+          "type": "metal_shatter",
+          "range": 700,
+          "radius": 145,
+          "warning_time": 0,
+          "cooldown": 9,
+          "initial_cooldown": 3,
+          "lock_duration": 2,
+          "slow_percent": 0.3,
+          "damage_multiplier": 1.4,
+          "burst_multiplier": 0.3,
+          "repeat_interval": 0.8,
+          "impact_duration": 0.5,
+          "core_duration": 0.5,
+          "pull_distance": 110,
+          "final_radius": 240,
+          "final_multiplier": 1,
+          "burst_effects": [
+            {
+              "id": "paralyze",
+              "duration": 1,
+              "chance": 0.2
+            }
+          ],
+          "core_effects": [
+            {
+              "id": "paralyze",
+              "duration": 0.2,
+              "chance": 0.5
+            }
+          ],
+          "element": "metal"
+        },
+        "description_rows": [
+          "Lock 2s (-30% Move SPD): 140% ATK slam (r=145px) + 30% repeat bursts (20% paralyze 1s)",
+          "Final blast 100% ATK (r=240px, pull 110px; core 50% paralyze 0.2s)",
+          "Range 700px | Init CD 3s | CD 9s"
+        ],
+        "ui_description_rows": [
+          "Tỏa hàn lực giảm 30% tốc chạy rồi giáng Bạch Kim Kích 140% Công Kích (20% tê liệt 1 giây)",
+          "Kéo địch lại và kết thúc bằng đại bạo phá 100% Công Kích · Hồi chiêu: 9 giây"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bach_ho_pha_son_quyen",
+    "display_name": "Bạch Hổ Phá Sơn Quyền",
+    "type": "metal_fist",
+    "range": 550,
+    "radius": 160,
+    "warning_time": 0,
+    "cooldown": 10,
+    "initial_cooldown": 7,
+    "lock_duration": 2,
+    "slow_percent": 0.3,
+    "fist_count": 4,
+    "fist_interval": 0.7,
+    "fist_radius": 80,
+    "damage_multiplier": 0.4,
+    "acoustic_multiplier": 0.1,
+    "acoustic_effects": [
+      {
+        "id": "stun",
+        "duration": 0.3,
+        "chance": 0.3
+      }
+    ],
+    "impact_duration": 0.5,
+    "palm_multiplier": 1.5,
+    "knockback_distance": 95,
+    "element": "metal",
+    "description": "Boss 2s slow-lock 4-fist combo (40-56% ATK) + acoustic stun, finishing with 150% palm & 95px knockback; CD 10s.",
+    "ui_description": "Boss vung liên hoàn Bạch Hổ Phá Sơn Quyền chấn nát không khí rồi tung chưởng đánh văng đối thủ.",
+    "description_rows": [
+      "Lock 2s (-30% Move SPD): 4 fists x 40% ATK (r=80px) + acoustic 10% (30% stun 0.3s)",
+      "Final palm 150% ATK (r=160px) + knockback 95px",
+      "Range 550px | Init CD 7s | CD 10s"
+    ],
+    "ui_description_rows": [
+      "Khóa mục tiêu tung 4 đấm Phá Sơn (40% Công Kích/đấm), sóng âm 30% làm choáng",
+      "Kết đòn bằng đại chưởng 150% Công Kích đẩy lùi 95 đơn vị · Hồi chiêu: 10 giây"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "payload": {
+          "id": "bach_ho_pha_son_quyen",
+          "display_name": "Bạch Hổ Phá Sơn Quyền",
+          "type": "metal_fist",
+          "range": 550,
+          "radius": 160,
+          "warning_time": 0,
+          "cooldown": 10,
+          "initial_cooldown": 7,
+          "lock_duration": 2,
+          "slow_percent": 0.3,
+          "fist_count": 4,
+          "fist_interval": 0.7,
+          "fist_radius": 80,
+          "damage_multiplier": 0.4,
+          "acoustic_multiplier": 0.1,
+          "acoustic_effects": [
+            {
+              "id": "stun",
+              "duration": 0.3,
+              "chance": 0.3
+            }
+          ],
+          "impact_duration": 0.5,
+          "palm_multiplier": 1.5,
+          "knockback_distance": 95,
+          "element": "metal"
+        },
+        "description_rows": [
+          "Lock 2s (-30% Move SPD): 4 fists x 40% ATK (r=80px) + acoustic 10% (30% stun 0.3s)",
+          "Final palm 150% ATK (r=160px) + knockback 95px",
+          "Range 550px | Init CD 7s | CD 10s"
+        ],
+        "ui_description_rows": [
+          "Khóa mục tiêu tung 4 đấm Phá Sơn (40% Công Kích/đấm), sóng âm 30% làm choáng",
+          "Kết đòn bằng đại chưởng 150% Công Kích đẩy lùi 95 đơn vị · Hồi chiêu: 10 giây"
+        ]
+      },
+      {
+        "level": 2,
+        "payload": {
+          "id": "bach_ho_pha_son_quyen",
+          "display_name": "Bạch Hổ Phá Sơn Quyền",
+          "type": "metal_fist",
+          "range": 550,
+          "radius": 160,
+          "warning_time": 0,
+          "cooldown": 10,
+          "initial_cooldown": 7,
+          "lock_duration": 2,
+          "slow_percent": 0.3,
+          "fist_count": 4,
+          "fist_interval": 0.7,
+          "fist_radius": 80,
+          "damage_multiplier": 0.44,
+          "acoustic_multiplier": 0.1,
+          "acoustic_effects": [
+            {
+              "id": "stun",
+              "duration": 0.3,
+              "chance": 0.3
+            }
+          ],
+          "impact_duration": 0.5,
+          "palm_multiplier": 1.5,
+          "knockback_distance": 95,
+          "element": "metal"
+        },
+        "description_rows": [
+          "Lock 2s (-30% Move SPD): 4 fists x 44% ATK (r=80px) + acoustic 10% (30% stun 0.3s)",
+          "Final palm 150% ATK (r=160px) + knockback 95px",
+          "Range 550px | Init CD 7s | CD 10s"
+        ],
+        "ui_description_rows": [
+          "Khóa mục tiêu tung 4 đấm Phá Sơn (44% Công Kích/đấm), sóng âm 30% làm choáng",
+          "Kết đòn bằng đại chưởng 150% Công Kích đẩy lùi 95 đơn vị · Hồi chiêu: 10 giây"
+        ]
+      },
+      {
+        "level": 3,
+        "payload": {
+          "id": "bach_ho_pha_son_quyen",
+          "display_name": "Bạch Hổ Phá Sơn Quyền",
+          "type": "metal_fist",
+          "range": 550,
+          "radius": 160,
+          "warning_time": 0,
+          "cooldown": 10,
+          "initial_cooldown": 7,
+          "lock_duration": 2,
+          "slow_percent": 0.3,
+          "fist_count": 4,
+          "fist_interval": 0.7,
+          "fist_radius": 80,
+          "damage_multiplier": 0.48,
+          "acoustic_multiplier": 0.1,
+          "acoustic_effects": [
+            {
+              "id": "stun",
+              "duration": 0.3,
+              "chance": 0.3
+            }
+          ],
+          "impact_duration": 0.5,
+          "palm_multiplier": 1.5,
+          "knockback_distance": 95,
+          "element": "metal"
+        },
+        "description_rows": [
+          "Lock 2s (-30% Move SPD): 4 fists x 48% ATK (r=80px) + acoustic 10% (30% stun 0.3s)",
+          "Final palm 150% ATK (r=160px) + knockback 95px",
+          "Range 550px | Init CD 7s | CD 10s"
+        ],
+        "ui_description_rows": [
+          "Khóa mục tiêu tung 4 đấm Phá Sơn (48% Công Kích/đấm), sóng âm 30% làm choáng",
+          "Kết đòn bằng đại chưởng 150% Công Kích đẩy lùi 95 đơn vị · Hồi chiêu: 10 giây"
+        ]
+      },
+      {
+        "level": 4,
+        "payload": {
+          "id": "bach_ho_pha_son_quyen",
+          "display_name": "Bạch Hổ Phá Sơn Quyền",
+          "type": "metal_fist",
+          "range": 550,
+          "radius": 160,
+          "warning_time": 0,
+          "cooldown": 10,
+          "initial_cooldown": 7,
+          "lock_duration": 2,
+          "slow_percent": 0.3,
+          "fist_count": 4,
+          "fist_interval": 0.7,
+          "fist_radius": 80,
+          "damage_multiplier": 0.52,
+          "acoustic_multiplier": 0.1,
+          "acoustic_effects": [
+            {
+              "id": "stun",
+              "duration": 0.3,
+              "chance": 0.3
+            }
+          ],
+          "impact_duration": 0.5,
+          "palm_multiplier": 1.5,
+          "knockback_distance": 95,
+          "element": "metal"
+        },
+        "description_rows": [
+          "Lock 2s (-30% Move SPD): 4 fists x 52% ATK (r=80px) + acoustic 10% (30% stun 0.3s)",
+          "Final palm 150% ATK (r=160px) + knockback 95px",
+          "Range 550px | Init CD 7s | CD 10s"
+        ],
+        "ui_description_rows": [
+          "Khóa mục tiêu tung 4 đấm Phá Sơn (52% Công Kích/đấm), sóng âm 30% làm choáng",
+          "Kết đòn bằng đại chưởng 150% Công Kích đẩy lùi 95 đơn vị · Hồi chiêu: 10 giây"
+        ]
+      },
+      {
+        "level": 5,
+        "payload": {
+          "id": "bach_ho_pha_son_quyen",
+          "display_name": "Bạch Hổ Phá Sơn Quyền",
+          "type": "metal_fist",
+          "range": 550,
+          "radius": 160,
+          "warning_time": 0,
+          "cooldown": 10,
+          "initial_cooldown": 7,
+          "lock_duration": 2,
+          "slow_percent": 0.3,
+          "fist_count": 4,
+          "fist_interval": 0.7,
+          "fist_radius": 80,
+          "damage_multiplier": 0.56,
+          "acoustic_multiplier": 0.1,
+          "acoustic_effects": [
+            {
+              "id": "stun",
+              "duration": 0.3,
+              "chance": 0.3
+            }
+          ],
+          "impact_duration": 0.5,
+          "palm_multiplier": 1.5,
+          "knockback_distance": 95,
+          "element": "metal"
+        },
+        "description_rows": [
+          "Lock 2s (-30% Move SPD): 4 fists x 56% ATK (r=80px) + acoustic 10% (30% stun 0.3s)",
+          "Final palm 150% ATK (r=160px) + knockback 95px",
+          "Range 550px | Init CD 7s | CD 10s"
+        ],
+        "ui_description_rows": [
+          "Khóa mục tiêu tung 4 đấm Phá Sơn (56% Công Kích/đấm), sóng âm 30% làm choáng",
+          "Kết đòn bằng đại chưởng 150% Công Kích đẩy lùi 95 đơn vị · Hồi chiêu: 10 giây"
+        ]
+      }
+    ]
+  },
+  {
+    "range": 700,
+    "radius": 180,
+    "warning_time": 0,
+    "lock_duration": 2,
+    "slow_percent": 0.5,
+    "attack_slow_percent": 0.3,
+    "id": "sa_thach_toai_kich",
+    "display_name": "Sa Thạch Toái Kích",
+    "type": "earth_stones",
+    "cooldown": 12,
+    "initial_cooldown": 3,
+    "stone_count": 6,
+    "orbit_radius": 90,
+    "orbit_speed": 1.5,
+    "stone_diameter": 70,
+    "downwash_diameter": 65,
+    "launch_interval": 0.8,
+    "projectile_speed": 630,
+    "projectile_lifetime": 5,
+    "hit_radius": 18,
+    "damage_multiplier": 0.5,
+    "impact_multiplier": 0.15,
+    "impact_radius": 100,
+    "effects": [
+      {
+        "id": "stun",
+        "duration": 0.2,
+        "chance": 0.25
+      }
+    ],
+    "element": "earth",
+    "description": "Boss slow-lock orbiting 6-stone barrage (50-70% ATK + 15% AoE burst, 25% stun 0.2s); CD 12s.",
+    "ui_description": "Boss nâng sáu khối cự thạch xoay quanh mình trước khi phóng đi nghiền nát mục tiêu.",
+    "description_rows": [
+      "Lock 2s (Move -50%, ATK_SPD -30%): orbits & launches 6 stones x 50% ATK",
+      "Impact burst 15% ATK (r=100px) + 25% stun 0.2s",
+      "Range 700px | Init CD 3s | CD 12s"
+    ],
+    "ui_description_rows": [
+      "Giam tốc chạy 50%, gọi 6 khối Sa Thạch lao kích (50% Công Kích/tảng)",
+      "Va chạm nổ lan 15% Công Kích kèm 25% tỷ lệ choáng 0.2 giây · Hồi chiêu: 12 giây"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "payload": {
+          "range": 700,
+          "radius": 180,
+          "warning_time": 0,
+          "lock_duration": 2,
+          "slow_percent": 0.5,
+          "attack_slow_percent": 0.3,
+          "id": "sa_thach_toai_kich",
+          "display_name": "Sa Thạch Toái Kích",
+          "type": "earth_stones",
+          "cooldown": 12,
+          "initial_cooldown": 3,
+          "stone_count": 6,
+          "orbit_radius": 90,
+          "orbit_speed": 1.5,
+          "stone_diameter": 70,
+          "downwash_diameter": 65,
+          "launch_interval": 0.8,
+          "projectile_speed": 630,
+          "projectile_lifetime": 5,
+          "hit_radius": 18,
+          "damage_multiplier": 0.5,
+          "impact_multiplier": 0.15,
+          "impact_radius": 100,
+          "effects": [
+            {
+              "id": "stun",
+              "duration": 0.2,
+              "chance": 0.25
+            }
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Lock 2s (Move -50%, ATK_SPD -30%): orbits & launches 6 stones x 50% ATK",
+          "Impact burst 15% ATK (r=100px) + 25% stun 0.2s",
+          "Range 700px | Init CD 3s | CD 12s"
+        ],
+        "ui_description_rows": [
+          "Giam tốc chạy 50%, gọi 6 khối Sa Thạch lao kích (50% Công Kích/tảng)",
+          "Va chạm nổ lan 15% Công Kích kèm 25% tỷ lệ choáng 0.2 giây · Hồi chiêu: 12 giây"
+        ]
+      },
+      {
+        "level": 2,
+        "payload": {
+          "range": 700,
+          "radius": 180,
+          "warning_time": 0,
+          "lock_duration": 2,
+          "slow_percent": 0.5,
+          "attack_slow_percent": 0.3,
+          "id": "sa_thach_toai_kich",
+          "display_name": "Sa Thạch Toái Kích",
+          "type": "earth_stones",
+          "cooldown": 12,
+          "initial_cooldown": 3,
+          "stone_count": 6,
+          "orbit_radius": 90,
+          "orbit_speed": 1.5,
+          "stone_diameter": 70,
+          "downwash_diameter": 65,
+          "launch_interval": 0.8,
+          "projectile_speed": 630,
+          "projectile_lifetime": 5,
+          "hit_radius": 18,
+          "damage_multiplier": 0.55,
+          "impact_multiplier": 0.15,
+          "impact_radius": 100,
+          "effects": [
+            {
+              "id": "stun",
+              "duration": 0.2,
+              "chance": 0.25
+            }
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Lock 2s (Move -50%, ATK_SPD -30%): orbits & launches 6 stones x 55% ATK",
+          "Impact burst 15% ATK (r=100px) + 25% stun 0.2s",
+          "Range 700px | Init CD 3s | CD 12s"
+        ],
+        "ui_description_rows": [
+          "Giam tốc chạy 50%, gọi 6 khối Sa Thạch lao kích (55% Công Kích/tảng)",
+          "Va chạm nổ lan 15% Công Kích kèm 25% tỷ lệ choáng 0.2 giây · Hồi chiêu: 12 giây"
+        ]
+      },
+      {
+        "level": 3,
+        "payload": {
+          "range": 700,
+          "radius": 180,
+          "warning_time": 0,
+          "lock_duration": 2,
+          "slow_percent": 0.5,
+          "attack_slow_percent": 0.3,
+          "id": "sa_thach_toai_kich",
+          "display_name": "Sa Thạch Toái Kích",
+          "type": "earth_stones",
+          "cooldown": 12,
+          "initial_cooldown": 3,
+          "stone_count": 6,
+          "orbit_radius": 90,
+          "orbit_speed": 1.5,
+          "stone_diameter": 70,
+          "downwash_diameter": 65,
+          "launch_interval": 0.8,
+          "projectile_speed": 630,
+          "projectile_lifetime": 5,
+          "hit_radius": 18,
+          "damage_multiplier": 0.6,
+          "impact_multiplier": 0.15,
+          "impact_radius": 100,
+          "effects": [
+            {
+              "id": "stun",
+              "duration": 0.2,
+              "chance": 0.25
+            }
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Lock 2s (Move -50%, ATK_SPD -30%): orbits & launches 6 stones x 60% ATK",
+          "Impact burst 15% ATK (r=100px) + 25% stun 0.2s",
+          "Range 700px | Init CD 3s | CD 12s"
+        ],
+        "ui_description_rows": [
+          "Giam tốc chạy 50%, gọi 6 khối Sa Thạch lao kích (60% Công Kích/tảng)",
+          "Va chạm nổ lan 15% Công Kích kèm 25% tỷ lệ choáng 0.2 giây · Hồi chiêu: 12 giây"
+        ]
+      },
+      {
+        "level": 4,
+        "payload": {
+          "range": 700,
+          "radius": 180,
+          "warning_time": 0,
+          "lock_duration": 2,
+          "slow_percent": 0.5,
+          "attack_slow_percent": 0.3,
+          "id": "sa_thach_toai_kich",
+          "display_name": "Sa Thạch Toái Kích",
+          "type": "earth_stones",
+          "cooldown": 12,
+          "initial_cooldown": 3,
+          "stone_count": 6,
+          "orbit_radius": 90,
+          "orbit_speed": 1.5,
+          "stone_diameter": 70,
+          "downwash_diameter": 65,
+          "launch_interval": 0.8,
+          "projectile_speed": 630,
+          "projectile_lifetime": 5,
+          "hit_radius": 18,
+          "damage_multiplier": 0.65,
+          "impact_multiplier": 0.15,
+          "impact_radius": 100,
+          "effects": [
+            {
+              "id": "stun",
+              "duration": 0.2,
+              "chance": 0.25
+            }
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Lock 2s (Move -50%, ATK_SPD -30%): orbits & launches 6 stones x 65% ATK",
+          "Impact burst 15% ATK (r=100px) + 25% stun 0.2s",
+          "Range 700px | Init CD 3s | CD 12s"
+        ],
+        "ui_description_rows": [
+          "Giam tốc chạy 50%, gọi 6 khối Sa Thạch lao kích (65% Công Kích/tảng)",
+          "Va chạm nổ lan 15% Công Kích kèm 25% tỷ lệ choáng 0.2 giây · Hồi chiêu: 12 giây"
+        ]
+      },
+      {
+        "level": 5,
+        "payload": {
+          "range": 700,
+          "radius": 180,
+          "warning_time": 0,
+          "lock_duration": 2,
+          "slow_percent": 0.5,
+          "attack_slow_percent": 0.3,
+          "id": "sa_thach_toai_kich",
+          "display_name": "Sa Thạch Toái Kích",
+          "type": "earth_stones",
+          "cooldown": 12,
+          "initial_cooldown": 3,
+          "stone_count": 6,
+          "orbit_radius": 90,
+          "orbit_speed": 1.5,
+          "stone_diameter": 70,
+          "downwash_diameter": 65,
+          "launch_interval": 0.8,
+          "projectile_speed": 630,
+          "projectile_lifetime": 5,
+          "hit_radius": 18,
+          "damage_multiplier": 0.7,
+          "impact_multiplier": 0.15,
+          "impact_radius": 100,
+          "effects": [
+            {
+              "id": "stun",
+              "duration": 0.2,
+              "chance": 0.25
+            }
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Lock 2s (Move -50%, ATK_SPD -30%): orbits & launches 6 stones x 70% ATK",
+          "Impact burst 15% ATK (r=100px) + 25% stun 0.2s",
+          "Range 700px | Init CD 3s | CD 12s"
+        ],
+        "ui_description_rows": [
+          "Giam tốc chạy 50%, gọi 6 khối Sa Thạch lao kích (70% Công Kích/tảng)",
+          "Va chạm nổ lan 15% Công Kích kèm 25% tỷ lệ choáng 0.2 giây · Hồi chiêu: 12 giây"
+        ]
+      }
+    ]
+  },
+  {
+    "range": 550,
+    "radius": 180,
+    "warning_time": 0,
+    "lock_duration": 2,
+    "slow_percent": 0.5,
+    "attack_slow_percent": 0.3,
+    "id": "hoang_long_pha_dia",
+    "display_name": "Hoàng Long Phá Địa",
+    "type": "earth_dragon",
+    "cooldown": 13,
+    "initial_cooldown": 8,
+    "rune_duration": 1.5,
+    "pull_speed": 100,
+    "rune_tick_interval": 0.5,
+    "rune_multiplier": 0.1,
+    "vortex_duration": 1.5,
+    "vortex_tick_interval": 0.5,
+    "vortex_dps_multiplier": 0.05,
+    "bite_offset_before_end": 0.5,
+    "damage_multiplier": 2.5,
+    "effects": [
+      {
+        "id": "stun",
+        "duration": 1
+      }
+    ],
+    "element": "earth",
+    "description": "Boss 1.5s pull vortex into 250-350% ATK Earth Dragon bite (r=180px, Stun 1s); CD 13s.",
+    "ui_description": "Boss mở Cổ Trận hút địch vào xoáy cát rồi triệu hồi Hoàng Long phá đất nuốt chửng.",
+    "description_rows": [
+      "Lock 2s (Move -50%, ATK_SPD -30%): rune pulls (1.5s, 10% ATK/0.5s) & vortex (1.5s, 5% ATK/0.5s)",
+      "Hoang Long bite 250% ATK (r=180px) + Stun 1s",
+      "Range 550px | Init CD 8s | CD 13s"
+    ],
+    "ui_description_rows": [
+      "Mở địa trận hút địch và xoáy bào mòn Sinh Lực liên tục trong 1.5 giây",
+      "Hoàng Long phá đất cắn xé gây 250% Công Kích và làm choáng 1 giây · Hồi chiêu: 13 giây"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "payload": {
+          "range": 550,
+          "radius": 180,
+          "warning_time": 0,
+          "lock_duration": 2,
+          "slow_percent": 0.5,
+          "attack_slow_percent": 0.3,
+          "id": "hoang_long_pha_dia",
+          "display_name": "Hoàng Long Phá Địa",
+          "type": "earth_dragon",
+          "cooldown": 13,
+          "initial_cooldown": 8,
+          "rune_duration": 1.5,
+          "pull_speed": 100,
+          "rune_tick_interval": 0.5,
+          "rune_multiplier": 0.1,
+          "vortex_duration": 1.5,
+          "vortex_tick_interval": 0.5,
+          "vortex_dps_multiplier": 0.05,
+          "bite_offset_before_end": 0.5,
+          "damage_multiplier": 2.5,
+          "effects": [
+            {
+              "id": "stun",
+              "duration": 1
+            }
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Lock 2s (Move -50%, ATK_SPD -30%): rune pulls (1.5s, 10% ATK/0.5s) & vortex (1.5s, 5% ATK/0.5s)",
+          "Hoang Long bite 250% ATK (r=180px) + Stun 1s",
+          "Range 550px | Init CD 8s | CD 13s"
+        ],
+        "ui_description_rows": [
+          "Mở địa trận hút địch và xoáy bào mòn Sinh Lực liên tục trong 1.5 giây",
+          "Hoàng Long phá đất cắn xé gây 250% Công Kích và làm choáng 1 giây · Hồi chiêu: 13 giây"
+        ]
+      },
+      {
+        "level": 2,
+        "payload": {
+          "range": 550,
+          "radius": 180,
+          "warning_time": 0,
+          "lock_duration": 2,
+          "slow_percent": 0.5,
+          "attack_slow_percent": 0.3,
+          "id": "hoang_long_pha_dia",
+          "display_name": "Hoàng Long Phá Địa",
+          "type": "earth_dragon",
+          "cooldown": 13,
+          "initial_cooldown": 8,
+          "rune_duration": 1.5,
+          "pull_speed": 100,
+          "rune_tick_interval": 0.5,
+          "rune_multiplier": 0.1,
+          "vortex_duration": 1.5,
+          "vortex_tick_interval": 0.5,
+          "vortex_dps_multiplier": 0.05,
+          "bite_offset_before_end": 0.5,
+          "damage_multiplier": 2.75,
+          "effects": [
+            {
+              "id": "stun",
+              "duration": 1
+            }
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Lock 2s (Move -50%, ATK_SPD -30%): rune pulls (1.5s, 10% ATK/0.5s) & vortex (1.5s, 5% ATK/0.5s)",
+          "Hoang Long bite 275% ATK (r=180px) + Stun 1s",
+          "Range 550px | Init CD 8s | CD 13s"
+        ],
+        "ui_description_rows": [
+          "Mở địa trận hút địch và xoáy bào mòn Sinh Lực liên tục trong 1.5 giây",
+          "Hoàng Long phá đất cắn xé gây 275% Công Kích và làm choáng 1 giây · Hồi chiêu: 13 giây"
+        ]
+      },
+      {
+        "level": 3,
+        "payload": {
+          "range": 550,
+          "radius": 180,
+          "warning_time": 0,
+          "lock_duration": 2,
+          "slow_percent": 0.5,
+          "attack_slow_percent": 0.3,
+          "id": "hoang_long_pha_dia",
+          "display_name": "Hoàng Long Phá Địa",
+          "type": "earth_dragon",
+          "cooldown": 13,
+          "initial_cooldown": 8,
+          "rune_duration": 1.5,
+          "pull_speed": 100,
+          "rune_tick_interval": 0.5,
+          "rune_multiplier": 0.1,
+          "vortex_duration": 1.5,
+          "vortex_tick_interval": 0.5,
+          "vortex_dps_multiplier": 0.05,
+          "bite_offset_before_end": 0.5,
+          "damage_multiplier": 3.0,
+          "effects": [
+            {
+              "id": "stun",
+              "duration": 1
+            }
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Lock 2s (Move -50%, ATK_SPD -30%): rune pulls (1.5s, 10% ATK/0.5s) & vortex (1.5s, 5% ATK/0.5s)",
+          "Hoang Long bite 300% ATK (r=180px) + Stun 1s",
+          "Range 550px | Init CD 8s | CD 13s"
+        ],
+        "ui_description_rows": [
+          "Mở địa trận hút địch và xoáy bào mòn Sinh Lực liên tục trong 1.5 giây",
+          "Hoàng Long phá đất cắn xé gây 300% Công Kích và làm choáng 1 giây · Hồi chiêu: 13 giây"
+        ]
+      },
+      {
+        "level": 4,
+        "payload": {
+          "range": 550,
+          "radius": 180,
+          "warning_time": 0,
+          "lock_duration": 2,
+          "slow_percent": 0.5,
+          "attack_slow_percent": 0.3,
+          "id": "hoang_long_pha_dia",
+          "display_name": "Hoàng Long Phá Địa",
+          "type": "earth_dragon",
+          "cooldown": 13,
+          "initial_cooldown": 8,
+          "rune_duration": 1.5,
+          "pull_speed": 100,
+          "rune_tick_interval": 0.5,
+          "rune_multiplier": 0.1,
+          "vortex_duration": 1.5,
+          "vortex_tick_interval": 0.5,
+          "vortex_dps_multiplier": 0.05,
+          "bite_offset_before_end": 0.5,
+          "damage_multiplier": 3.25,
+          "effects": [
+            {
+              "id": "stun",
+              "duration": 1
+            }
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Lock 2s (Move -50%, ATK_SPD -30%): rune pulls (1.5s, 10% ATK/0.5s) & vortex (1.5s, 5% ATK/0.5s)",
+          "Hoang Long bite 325% ATK (r=180px) + Stun 1s",
+          "Range 550px | Init CD 8s | CD 13s"
+        ],
+        "ui_description_rows": [
+          "Mở địa trận hút địch và xoáy bào mòn Sinh Lực liên tục trong 1.5 giây",
+          "Hoàng Long phá đất cắn xé gây 325% Công Kích và làm choáng 1 giây · Hồi chiêu: 13 giây"
+        ]
+      },
+      {
+        "level": 5,
+        "payload": {
+          "range": 550,
+          "radius": 180,
+          "warning_time": 0,
+          "lock_duration": 2,
+          "slow_percent": 0.5,
+          "attack_slow_percent": 0.3,
+          "id": "hoang_long_pha_dia",
+          "display_name": "Hoàng Long Phá Địa",
+          "type": "earth_dragon",
+          "cooldown": 13,
+          "initial_cooldown": 8,
+          "rune_duration": 1.5,
+          "pull_speed": 100,
+          "rune_tick_interval": 0.5,
+          "rune_multiplier": 0.1,
+          "vortex_duration": 1.5,
+          "vortex_tick_interval": 0.5,
+          "vortex_dps_multiplier": 0.05,
+          "bite_offset_before_end": 0.5,
+          "damage_multiplier": 3.5,
+          "effects": [
+            {
+              "id": "stun",
+              "duration": 1
+            }
+          ],
+          "element": "earth"
+        },
+        "description_rows": [
+          "Lock 2s (Move -50%, ATK_SPD -30%): rune pulls (1.5s, 10% ATK/0.5s) & vortex (1.5s, 5% ATK/0.5s)",
+          "Hoang Long bite 350% ATK (r=180px) + Stun 1s",
+          "Range 550px | Init CD 8s | CD 13s"
+        ],
+        "ui_description_rows": [
+          "Mở địa trận hút địch và xoáy bào mòn Sinh Lực liên tục trong 1.5 giây",
+          "Hoàng Long phá đất cắn xé gây 350% Công Kích và làm choáng 1 giây · Hồi chiêu: 13 giây"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dummy_strike",
+    "display_name": "Cú Đập Hình Nộm",
+    "type": "slam_aoe",
+    "radius": 40,
+    "cooldown": 15,
+    "range": 700,
+    "element": "water",
+    "damage_multiplier": 1,
+    "description": "Training boss AoE slam (100-140% ATK, r=40px); CD 15s.",
+    "ui_description": "Đòn công kích chuẩn của Hình Nộm Thử Nghiệm.",
+    "description_rows": [
+      "Test slam AoE 100% ATK (r=40px, range 700px) | CD 15s"
+    ],
+    "ui_description_rows": [
+      "Đòn đập thử nghiệm gây 100% Công Kích diện hẹp · Hồi chiêu: 15 giây"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "payload": {
+          "id": "dummy_strike",
+          "display_name": "Cú Đập Hình Nộm",
+          "type": "slam_aoe",
+          "radius": 40,
+          "cooldown": 15,
+          "range": 700,
+          "element": "water",
+          "damage_multiplier": 1.0
+        },
+        "description_rows": [
+          "Test slam AoE 100% ATK (r=40px, range 700px) | CD 15s"
+        ],
+        "ui_description_rows": [
+          "Đòn đập thử nghiệm gây 100% Công Kích diện hẹp · Hồi chiêu: 15 giây"
+        ]
+      },
+      {
+        "level": 2,
+        "payload": {
+          "id": "dummy_strike",
+          "display_name": "Cú Đập Hình Nộm",
+          "type": "slam_aoe",
+          "radius": 40,
+          "cooldown": 15,
+          "range": 700,
+          "element": "water",
+          "damage_multiplier": 1.1
+        },
+        "description_rows": [
+          "Test slam AoE 110% ATK (r=40px, range 700px) | CD 15s"
+        ],
+        "ui_description_rows": [
+          "Đòn đập thử nghiệm gây 110% Công Kích diện hẹp · Hồi chiêu: 15 giây"
+        ]
+      },
+      {
+        "level": 3,
+        "payload": {
+          "id": "dummy_strike",
+          "display_name": "Cú Đập Hình Nộm",
+          "type": "slam_aoe",
+          "radius": 40,
+          "cooldown": 15,
+          "range": 700,
+          "element": "water",
+          "damage_multiplier": 1.2
+        },
+        "description_rows": [
+          "Test slam AoE 120% ATK (r=40px, range 700px) | CD 15s"
+        ],
+        "ui_description_rows": [
+          "Đòn đập thử nghiệm gây 120% Công Kích diện hẹp · Hồi chiêu: 15 giây"
+        ]
+      },
+      {
+        "level": 4,
+        "payload": {
+          "id": "dummy_strike",
+          "display_name": "Cú Đập Hình Nộm",
+          "type": "slam_aoe",
+          "radius": 40,
+          "cooldown": 15,
+          "range": 700,
+          "element": "water",
+          "damage_multiplier": 1.3
+        },
+        "description_rows": [
+          "Test slam AoE 130% ATK (r=40px, range 700px) | CD 15s"
+        ],
+        "ui_description_rows": [
+          "Đòn đập thử nghiệm gây 130% Công Kích diện hẹp · Hồi chiêu: 15 giây"
+        ]
+      },
+      {
+        "level": 5,
+        "payload": {
+          "id": "dummy_strike",
+          "display_name": "Cú Đập Hình Nộm",
+          "type": "slam_aoe",
+          "radius": 40,
+          "cooldown": 15,
+          "range": 700,
+          "element": "water",
+          "damage_multiplier": 1.4
+        },
+        "description_rows": [
+          "Test slam AoE 140% ATK (r=40px, range 700px) | CD 15s"
+        ],
+        "ui_description_rows": [
+          "Đòn đập thử nghiệm gây 140% Công Kích diện hẹp · Hồi chiêu: 15 giây"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "B01",
+    "type": "tiger_claw",
+    "display_name": "Bạch Hổ Tam Quyền",
+    "radius": 100,
+    "damage_multiplier": 0.35,
+    "warning_time": 0.2,
+    "recovery": 0.3,
+    "tiger_version": 2,
+    "basic": true,
+    "half_angle": 1.05,
+    "punch_count": 3,
+    "punch_interval": 0.2,
+    "paralysis_chance": 0.1,
+    "paralysis_duration": 0.5,
+    "cooldown": 2,
+    "initial_cooldown": 0,
+    "range": 180,
+    "element": "metal",
+    "description": "Bach Ho Boss basic 3-punch cone (35-49% ATK/punch, r=100px, 10% paralyze 0.5s); CD 2s.",
+    "ui_description": "Bạch Hổ Yêu Vương vung liên tiếp Bạch Hổ Tam Quyền với xác suất gây tê liệt.",
+    "description_rows": [
+      "Basic melee cone (half_angle 1.05 rad, r=100px): 3 punches x 35% ATK (0.2s apart)",
+      "Each hit 10% paralyze 0.5s",
+      "Range 180px | CD 2s"
+    ],
+    "ui_description_rows": [
+      "Vung 3 cú Hổ Quyền liên tiếp vùng hình quạt (35% Công Kích/cú)",
+      "Mỗi đòn có 10% tỷ lệ gây tê liệt 0.5 giây · Hồi chiêu: 2 giây"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "payload": {
+          "id": "B01",
+          "type": "tiger_claw",
+          "display_name": "Bạch Hổ Tam Quyền",
+          "radius": 100,
+          "damage_multiplier": 0.35,
+          "warning_time": 0.2,
+          "recovery": 0.3,
+          "tiger_version": 2,
+          "basic": true,
+          "half_angle": 1.05,
+          "punch_count": 3,
+          "punch_interval": 0.2,
+          "paralysis_chance": 0.1,
+          "paralysis_duration": 0.5,
+          "cooldown": 2,
+          "initial_cooldown": 0,
+          "range": 180,
+          "element": "metal"
+        },
+        "description_rows": [
+          "Basic melee cone (half_angle 1.05 rad, r=100px): 3 punches x 35% ATK (0.2s apart)",
+          "Each hit 10% paralyze 0.5s",
+          "Range 180px | CD 2s"
+        ],
+        "ui_description_rows": [
+          "Vung 3 cú Hổ Quyền liên tiếp vùng hình quạt (35% Công Kích/cú)",
+          "Mỗi đòn có 10% tỷ lệ gây tê liệt 0.5 giây · Hồi chiêu: 2 giây"
+        ]
+      },
+      {
+        "level": 2,
+        "payload": {
+          "id": "B01",
+          "type": "tiger_claw",
+          "display_name": "Bạch Hổ Tam Quyền",
+          "radius": 100,
+          "damage_multiplier": 0.385,
+          "warning_time": 0.2,
+          "recovery": 0.3,
+          "tiger_version": 2,
+          "basic": true,
+          "half_angle": 1.05,
+          "punch_count": 3,
+          "punch_interval": 0.2,
+          "paralysis_chance": 0.1,
+          "paralysis_duration": 0.5,
+          "cooldown": 2,
+          "initial_cooldown": 0,
+          "range": 180,
+          "element": "metal"
+        },
+        "description_rows": [
+          "Basic melee cone (half_angle 1.05 rad, r=100px): 3 punches x 38.5% ATK (0.2s apart)",
+          "Each hit 10% paralyze 0.5s",
+          "Range 180px | CD 2s"
+        ],
+        "ui_description_rows": [
+          "Vung 3 cú Hổ Quyền liên tiếp vùng hình quạt (38.5% Công Kích/cú)",
+          "Mỗi đòn có 10% tỷ lệ gây tê liệt 0.5 giây · Hồi chiêu: 2 giây"
+        ]
+      },
+      {
+        "level": 3,
+        "payload": {
+          "id": "B01",
+          "type": "tiger_claw",
+          "display_name": "Bạch Hổ Tam Quyền",
+          "radius": 100,
+          "damage_multiplier": 0.42,
+          "warning_time": 0.2,
+          "recovery": 0.3,
+          "tiger_version": 2,
+          "basic": true,
+          "half_angle": 1.05,
+          "punch_count": 3,
+          "punch_interval": 0.2,
+          "paralysis_chance": 0.1,
+          "paralysis_duration": 0.5,
+          "cooldown": 2,
+          "initial_cooldown": 0,
+          "range": 180,
+          "element": "metal"
+        },
+        "description_rows": [
+          "Basic melee cone (half_angle 1.05 rad, r=100px): 3 punches x 42% ATK (0.2s apart)",
+          "Each hit 10% paralyze 0.5s",
+          "Range 180px | CD 2s"
+        ],
+        "ui_description_rows": [
+          "Vung 3 cú Hổ Quyền liên tiếp vùng hình quạt (42% Công Kích/cú)",
+          "Mỗi đòn có 10% tỷ lệ gây tê liệt 0.5 giây · Hồi chiêu: 2 giây"
+        ]
+      },
+      {
+        "level": 4,
+        "payload": {
+          "id": "B01",
+          "type": "tiger_claw",
+          "display_name": "Bạch Hổ Tam Quyền",
+          "radius": 100,
+          "damage_multiplier": 0.455,
+          "warning_time": 0.2,
+          "recovery": 0.3,
+          "tiger_version": 2,
+          "basic": true,
+          "half_angle": 1.05,
+          "punch_count": 3,
+          "punch_interval": 0.2,
+          "paralysis_chance": 0.1,
+          "paralysis_duration": 0.5,
+          "cooldown": 2,
+          "initial_cooldown": 0,
+          "range": 180,
+          "element": "metal"
+        },
+        "description_rows": [
+          "Basic melee cone (half_angle 1.05 rad, r=100px): 3 punches x 45.5% ATK (0.2s apart)",
+          "Each hit 10% paralyze 0.5s",
+          "Range 180px | CD 2s"
+        ],
+        "ui_description_rows": [
+          "Vung 3 cú Hổ Quyền liên tiếp vùng hình quạt (45.5% Công Kích/cú)",
+          "Mỗi đòn có 10% tỷ lệ gây tê liệt 0.5 giây · Hồi chiêu: 2 giây"
+        ]
+      },
+      {
+        "level": 5,
+        "payload": {
+          "id": "B01",
+          "type": "tiger_claw",
+          "display_name": "Bạch Hổ Tam Quyền",
+          "radius": 100,
+          "damage_multiplier": 0.49,
+          "warning_time": 0.2,
+          "recovery": 0.3,
+          "tiger_version": 2,
+          "basic": true,
+          "half_angle": 1.05,
+          "punch_count": 3,
+          "punch_interval": 0.2,
+          "paralysis_chance": 0.1,
+          "paralysis_duration": 0.5,
+          "cooldown": 2,
+          "initial_cooldown": 0,
+          "range": 180,
+          "element": "metal"
+        },
+        "description_rows": [
+          "Basic melee cone (half_angle 1.05 rad, r=100px): 3 punches x 49% ATK (0.2s apart)",
+          "Each hit 10% paralyze 0.5s",
+          "Range 180px | CD 2s"
+        ],
+        "ui_description_rows": [
+          "Vung 3 cú Hổ Quyền liên tiếp vùng hình quạt (49% Công Kích/cú)",
+          "Mỗi đòn có 10% tỷ lệ gây tê liệt 0.5 giây · Hồi chiêu: 2 giây"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "B02",
+    "type": "tiger_pounce",
+    "display_name": "Liên Hoàn Hổ Trảo",
+    "radius": 110,
+    "damage_multiplier": 1,
+    "warning_time": 0.3,
+    "recovery": 0.3,
+    "tiger_version": 2,
+    "dash_distance": 260,
+    "dash_duration": 0.42,
+    "slash_count": 2,
+    "slash_interval": 0.5,
+    "buff_duration": 2,
+    "move_speed_multiplier": 1.3,
+    "attack_speed_multiplier": 1.3,
+    "bleed_chance": 0.5,
+    "bleed_multiplier": 0.1,
+    "bleed_duration": 4,
+    "cooldown": 7,
+    "initial_cooldown": 2,
+    "range": 470,
+    "element": "metal",
+    "description": "Bach Ho Boss dash-pounce (260px) + 2 slashes (100-140% ATK) with 50% Bleed & 2s Move/ATK SPD +30%; CD 7s.",
+    "ui_description": "Bạch Hổ Yêu Vương vồ lướt chém Liên Hoàn Hổ Trảo gây nội thương và tự tăng tốc xuất chiêu.",
+    "description_rows": [
+      "Dash 260px (warn 0.3s): 2 slashes x 100% ATK (r=110px)",
+      "50% Bleed 10% ATK/s (4s) + Self Move SPD +30% & ATK_SPD +30% for 2s",
+      "Range 470px | CD 7s"
+    ],
+    "ui_description_rows": [
+      "Vồ lướt cực nhanh chém 2 trảo (100% Công Kích), 50% gây nội thương 4 giây",
+      "Cuồng hóa tăng 30% Tốc Chạy & Tốc Đánh trong 2 giây · Hồi chiêu: 7 giây"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "payload": {
+          "id": "B02",
+          "type": "tiger_pounce",
+          "display_name": "Liên Hoàn Hổ Trảo",
+          "radius": 110,
+          "damage_multiplier": 1.0,
+          "warning_time": 0.3,
+          "recovery": 0.3,
+          "tiger_version": 2,
+          "dash_distance": 260,
+          "dash_duration": 0.42,
+          "slash_count": 2,
+          "slash_interval": 0.5,
+          "buff_duration": 2,
+          "move_speed_multiplier": 1.3,
+          "attack_speed_multiplier": 1.3,
+          "bleed_chance": 0.5,
+          "bleed_multiplier": 0.1,
+          "bleed_duration": 4,
+          "cooldown": 7,
+          "initial_cooldown": 2,
+          "range": 470,
+          "element": "metal"
+        },
+        "description_rows": [
+          "Dash 260px (warn 0.3s): 2 slashes x 100% ATK (r=110px)",
+          "50% Bleed 10% ATK/s (4s) + Self Move SPD +30% & ATK_SPD +30% for 2s",
+          "Range 470px | CD 7s"
+        ],
+        "ui_description_rows": [
+          "Vồ lướt cực nhanh chém 2 trảo (100% Công Kích), 50% gây nội thương 4 giây",
+          "Cuồng hóa tăng 30% Tốc Chạy & Tốc Đánh trong 2 giây · Hồi chiêu: 7 giây"
+        ]
+      },
+      {
+        "level": 2,
+        "payload": {
+          "id": "B02",
+          "type": "tiger_pounce",
+          "display_name": "Liên Hoàn Hổ Trảo",
+          "radius": 110,
+          "damage_multiplier": 1.1,
+          "warning_time": 0.3,
+          "recovery": 0.3,
+          "tiger_version": 2,
+          "dash_distance": 260,
+          "dash_duration": 0.42,
+          "slash_count": 2,
+          "slash_interval": 0.5,
+          "buff_duration": 2,
+          "move_speed_multiplier": 1.3,
+          "attack_speed_multiplier": 1.3,
+          "bleed_chance": 0.5,
+          "bleed_multiplier": 0.1,
+          "bleed_duration": 4,
+          "cooldown": 7,
+          "initial_cooldown": 2,
+          "range": 470,
+          "element": "metal"
+        },
+        "description_rows": [
+          "Dash 260px (warn 0.3s): 2 slashes x 110% ATK (r=110px)",
+          "50% Bleed 10% ATK/s (4s) + Self Move SPD +30% & ATK_SPD +30% for 2s",
+          "Range 470px | CD 7s"
+        ],
+        "ui_description_rows": [
+          "Vồ lướt cực nhanh chém 2 trảo (110% Công Kích), 50% gây nội thương 4 giây",
+          "Cuồng hóa tăng 30% Tốc Chạy & Tốc Đánh trong 2 giây · Hồi chiêu: 7 giây"
+        ]
+      },
+      {
+        "level": 3,
+        "payload": {
+          "id": "B02",
+          "type": "tiger_pounce",
+          "display_name": "Liên Hoàn Hổ Trảo",
+          "radius": 110,
+          "damage_multiplier": 1.2,
+          "warning_time": 0.3,
+          "recovery": 0.3,
+          "tiger_version": 2,
+          "dash_distance": 260,
+          "dash_duration": 0.42,
+          "slash_count": 2,
+          "slash_interval": 0.5,
+          "buff_duration": 2,
+          "move_speed_multiplier": 1.3,
+          "attack_speed_multiplier": 1.3,
+          "bleed_chance": 0.5,
+          "bleed_multiplier": 0.1,
+          "bleed_duration": 4,
+          "cooldown": 7,
+          "initial_cooldown": 2,
+          "range": 470,
+          "element": "metal"
+        },
+        "description_rows": [
+          "Dash 260px (warn 0.3s): 2 slashes x 120% ATK (r=110px)",
+          "50% Bleed 10% ATK/s (4s) + Self Move SPD +30% & ATK_SPD +30% for 2s",
+          "Range 470px | CD 7s"
+        ],
+        "ui_description_rows": [
+          "Vồ lướt cực nhanh chém 2 trảo (120% Công Kích), 50% gây nội thương 4 giây",
+          "Cuồng hóa tăng 30% Tốc Chạy & Tốc Đánh trong 2 giây · Hồi chiêu: 7 giây"
+        ]
+      },
+      {
+        "level": 4,
+        "payload": {
+          "id": "B02",
+          "type": "tiger_pounce",
+          "display_name": "Liên Hoàn Hổ Trảo",
+          "radius": 110,
+          "damage_multiplier": 1.3,
+          "warning_time": 0.3,
+          "recovery": 0.3,
+          "tiger_version": 2,
+          "dash_distance": 260,
+          "dash_duration": 0.42,
+          "slash_count": 2,
+          "slash_interval": 0.5,
+          "buff_duration": 2,
+          "move_speed_multiplier": 1.3,
+          "attack_speed_multiplier": 1.3,
+          "bleed_chance": 0.5,
+          "bleed_multiplier": 0.1,
+          "bleed_duration": 4,
+          "cooldown": 7,
+          "initial_cooldown": 2,
+          "range": 470,
+          "element": "metal"
+        },
+        "description_rows": [
+          "Dash 260px (warn 0.3s): 2 slashes x 130% ATK (r=110px)",
+          "50% Bleed 10% ATK/s (4s) + Self Move SPD +30% & ATK_SPD +30% for 2s",
+          "Range 470px | CD 7s"
+        ],
+        "ui_description_rows": [
+          "Vồ lướt cực nhanh chém 2 trảo (130% Công Kích), 50% gây nội thương 4 giây",
+          "Cuồng hóa tăng 30% Tốc Chạy & Tốc Đánh trong 2 giây · Hồi chiêu: 7 giây"
+        ]
+      },
+      {
+        "level": 5,
+        "payload": {
+          "id": "B02",
+          "type": "tiger_pounce",
+          "display_name": "Liên Hoàn Hổ Trảo",
+          "radius": 110,
+          "damage_multiplier": 1.4,
+          "warning_time": 0.3,
+          "recovery": 0.3,
+          "tiger_version": 2,
+          "dash_distance": 260,
+          "dash_duration": 0.42,
+          "slash_count": 2,
+          "slash_interval": 0.5,
+          "buff_duration": 2,
+          "move_speed_multiplier": 1.3,
+          "attack_speed_multiplier": 1.3,
+          "bleed_chance": 0.5,
+          "bleed_multiplier": 0.1,
+          "bleed_duration": 4,
+          "cooldown": 7,
+          "initial_cooldown": 2,
+          "range": 470,
+          "element": "metal"
+        },
+        "description_rows": [
+          "Dash 260px (warn 0.3s): 2 slashes x 140% ATK (r=110px)",
+          "50% Bleed 10% ATK/s (4s) + Self Move SPD +30% & ATK_SPD +30% for 2s",
+          "Range 470px | CD 7s"
+        ],
+        "ui_description_rows": [
+          "Vồ lướt cực nhanh chém 2 trảo (140% Công Kích), 50% gây nội thương 4 giây",
+          "Cuồng hóa tăng 30% Tốc Chạy & Tốc Đánh trong 2 giây · Hồi chiêu: 7 giây"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "B03",
+    "type": "tiger_roar",
+    "display_name": "Hổ Trận Tứ Phương",
+    "radius": 210,
+    "damage_multiplier": 1,
+    "warning_time": 0,
+    "recovery": 0.3,
+    "tiger_version": 2,
+    "wave_duration": 0.55,
+    "field_duration": 2,
+    "field_tick_interval": 1,
+    "paralysis_chance": 0.3,
+    "paralysis_duration": 0.5,
+    "tails_duration": 1,
+    "stun_chance": 0.5,
+    "stun_duration": 0.5,
+    "kick_count": 4,
+    "kick_interval": 0.25,
+    "kick_damage_multiplier": 0.3,
+    "kick_origin_distance": 120,
+    "knockback_distance": 50,
+    "cooldown": 11,
+    "initial_cooldown": 5,
+    "range": 600,
+    "element": "metal",
+    "description": "Bach Ho Boss roar wave (100-140% ATK, r=210px) + 2s paralyze/stun field + 4 phantom kicks (30-42% ATK); CD 11s.",
+    "ui_description": "Bạch Hổ Yêu Vương gầm vang mở Hổ Trận Tứ Phương làm choáng và gọi tứ ảnh cước đẩy lùi địch.",
+    "description_rows": [
+      "Roar wave 100% ATK (r=210px) + 2s field (30% paralyze 0.5s, 50% stun 0.5s)",
+      "4 phantom kicks x 30% ATK + knockback 50px",
+      "Range 600px | CD 11s"
+    ],
+    "ui_description_rows": [
+      "Gầm rung chuyển (100% Công Kích) tạo Hổ Trận gây tê liệt (30%) và choáng (50%)",
+      "Gọi 4 Hổ Ảnh Cước (30% Công Kích/cước) đẩy lùi 50 đơn vị · Hồi chiêu: 11 giây"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "payload": {
+          "id": "B03",
+          "type": "tiger_roar",
+          "display_name": "Hổ Trận Tứ Phương",
+          "radius": 210,
+          "damage_multiplier": 1.0,
+          "warning_time": 0,
+          "recovery": 0.3,
+          "tiger_version": 2,
+          "wave_duration": 0.55,
+          "field_duration": 2,
+          "field_tick_interval": 1,
+          "paralysis_chance": 0.3,
+          "paralysis_duration": 0.5,
+          "tails_duration": 1,
+          "stun_chance": 0.5,
+          "stun_duration": 0.5,
+          "kick_count": 4,
+          "kick_interval": 0.25,
+          "kick_damage_multiplier": 0.3,
+          "kick_origin_distance": 120,
+          "knockback_distance": 50,
+          "cooldown": 11,
+          "initial_cooldown": 5,
+          "range": 600,
+          "element": "metal"
+        },
+        "description_rows": [
+          "Roar wave 100% ATK (r=210px) + 2s field (30% paralyze 0.5s, 50% stun 0.5s)",
+          "4 phantom kicks x 30% ATK + knockback 50px",
+          "Range 600px | CD 11s"
+        ],
+        "ui_description_rows": [
+          "Gầm rung chuyển (100% Công Kích) tạo Hổ Trận gây tê liệt (30%) và choáng (50%)",
+          "Gọi 4 Hổ Ảnh Cước (30% Công Kích/cước) đẩy lùi 50 đơn vị · Hồi chiêu: 11 giây"
+        ]
+      },
+      {
+        "level": 2,
+        "payload": {
+          "id": "B03",
+          "type": "tiger_roar",
+          "display_name": "Hổ Trận Tứ Phương",
+          "radius": 210,
+          "damage_multiplier": 1.1,
+          "warning_time": 0,
+          "recovery": 0.3,
+          "tiger_version": 2,
+          "wave_duration": 0.55,
+          "field_duration": 2,
+          "field_tick_interval": 1,
+          "paralysis_chance": 0.3,
+          "paralysis_duration": 0.5,
+          "tails_duration": 1,
+          "stun_chance": 0.5,
+          "stun_duration": 0.5,
+          "kick_count": 4,
+          "kick_interval": 0.25,
+          "kick_damage_multiplier": 0.33,
+          "kick_origin_distance": 120,
+          "knockback_distance": 50,
+          "cooldown": 11,
+          "initial_cooldown": 5,
+          "range": 600,
+          "element": "metal"
+        },
+        "description_rows": [
+          "Roar wave 110% ATK (r=210px) + 2s field (30% paralyze 0.5s, 50% stun 0.5s)",
+          "4 phantom kicks x 33% ATK + knockback 50px",
+          "Range 600px | CD 11s"
+        ],
+        "ui_description_rows": [
+          "Gầm rung chuyển (110% Công Kích) tạo Hổ Trận gây tê liệt (30%) và choáng (50%)",
+          "Gọi 4 Hổ Ảnh Cước (33% Công Kích/cước) đẩy lùi 50 đơn vị · Hồi chiêu: 11 giây"
+        ]
+      },
+      {
+        "level": 3,
+        "payload": {
+          "id": "B03",
+          "type": "tiger_roar",
+          "display_name": "Hổ Trận Tứ Phương",
+          "radius": 210,
+          "damage_multiplier": 1.2,
+          "warning_time": 0,
+          "recovery": 0.3,
+          "tiger_version": 2,
+          "wave_duration": 0.55,
+          "field_duration": 2,
+          "field_tick_interval": 1,
+          "paralysis_chance": 0.3,
+          "paralysis_duration": 0.5,
+          "tails_duration": 1,
+          "stun_chance": 0.5,
+          "stun_duration": 0.5,
+          "kick_count": 4,
+          "kick_interval": 0.25,
+          "kick_damage_multiplier": 0.36,
+          "kick_origin_distance": 120,
+          "knockback_distance": 50,
+          "cooldown": 11,
+          "initial_cooldown": 5,
+          "range": 600,
+          "element": "metal"
+        },
+        "description_rows": [
+          "Roar wave 120% ATK (r=210px) + 2s field (30% paralyze 0.5s, 50% stun 0.5s)",
+          "4 phantom kicks x 36% ATK + knockback 50px",
+          "Range 600px | CD 11s"
+        ],
+        "ui_description_rows": [
+          "Gầm rung chuyển (120% Công Kích) tạo Hổ Trận gây tê liệt (30%) và choáng (50%)",
+          "Gọi 4 Hổ Ảnh Cước (36% Công Kích/cước) đẩy lùi 50 đơn vị · Hồi chiêu: 11 giây"
+        ]
+      },
+      {
+        "level": 4,
+        "payload": {
+          "id": "B03",
+          "type": "tiger_roar",
+          "display_name": "Hổ Trận Tứ Phương",
+          "radius": 210,
+          "damage_multiplier": 1.3,
+          "warning_time": 0,
+          "recovery": 0.3,
+          "tiger_version": 2,
+          "wave_duration": 0.55,
+          "field_duration": 2,
+          "field_tick_interval": 1,
+          "paralysis_chance": 0.3,
+          "paralysis_duration": 0.5,
+          "tails_duration": 1,
+          "stun_chance": 0.5,
+          "stun_duration": 0.5,
+          "kick_count": 4,
+          "kick_interval": 0.25,
+          "kick_damage_multiplier": 0.39,
+          "kick_origin_distance": 120,
+          "knockback_distance": 50,
+          "cooldown": 11,
+          "initial_cooldown": 5,
+          "range": 600,
+          "element": "metal"
+        },
+        "description_rows": [
+          "Roar wave 130% ATK (r=210px) + 2s field (30% paralyze 0.5s, 50% stun 0.5s)",
+          "4 phantom kicks x 39% ATK + knockback 50px",
+          "Range 600px | CD 11s"
+        ],
+        "ui_description_rows": [
+          "Gầm rung chuyển (130% Công Kích) tạo Hổ Trận gây tê liệt (30%) và choáng (50%)",
+          "Gọi 4 Hổ Ảnh Cước (39% Công Kích/cước) đẩy lùi 50 đơn vị · Hồi chiêu: 11 giây"
+        ]
+      },
+      {
+        "level": 5,
+        "payload": {
+          "id": "B03",
+          "type": "tiger_roar",
+          "display_name": "Hổ Trận Tứ Phương",
+          "radius": 210,
+          "damage_multiplier": 1.4,
+          "warning_time": 0,
+          "recovery": 0.3,
+          "tiger_version": 2,
+          "wave_duration": 0.55,
+          "field_duration": 2,
+          "field_tick_interval": 1,
+          "paralysis_chance": 0.3,
+          "paralysis_duration": 0.5,
+          "tails_duration": 1,
+          "stun_chance": 0.5,
+          "stun_duration": 0.5,
+          "kick_count": 4,
+          "kick_interval": 0.25,
+          "kick_damage_multiplier": 0.42,
+          "kick_origin_distance": 120,
+          "knockback_distance": 50,
+          "cooldown": 11,
+          "initial_cooldown": 5,
+          "range": 600,
+          "element": "metal"
+        },
+        "description_rows": [
+          "Roar wave 140% ATK (r=210px) + 2s field (30% paralyze 0.5s, 50% stun 0.5s)",
+          "4 phantom kicks x 42% ATK + knockback 50px",
+          "Range 600px | CD 11s"
+        ],
+        "ui_description_rows": [
+          "Gầm rung chuyển (140% Công Kích) tạo Hổ Trận gây tê liệt (30%) và choáng (50%)",
+          "Gọi 4 Hổ Ảnh Cước (42% Công Kích/cước) đẩy lùi 50 đơn vị · Hồi chiêu: 11 giây"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "B04",
+    "type": "tiger_bloodline",
+    "display_name": "Cuồng Dã",
+    "radius": 320,
+    "damage_multiplier": 0.05,
+    "warning_time": 0,
+    "recovery": 0.3,
+    "tiger_version": 2,
+    "passive": true,
+    "activation": "self_hp_below",
+    "hp_below_pct": 0.5,
+    "duration": 6,
+    "pulse_count": 6,
+    "pulse_interval": 1,
+    "wave_duration": 0.75,
+    "paralysis_chance": 0.15,
+    "paralysis_duration": 0.5,
+    "buff_duration": 6,
+    "move_speed_multiplier": 1.3,
+    "attack_speed_multiplier": 1.25,
+    "cleanse_on_activate": true,
+    "cooldown": 300,
+    "initial_cooldown": 0,
+    "range": 1200,
+    "element": "metal",
+    "description": "Bach Ho Boss <50% HP passive: cleanses debuffs, pulses 6x (5-7% ATK, r=320px, 15% paralyze), Move +30% & ATK_SPD +25% for 6s.",
+    "ui_description": "Huyết mạch Cuồng Dã bộc phát khi Bạch Hổ lâm nguy: tẩy bất lợi, bạo tăng tốc độ và tỏa sóng sét.",
+    "description_rows": [
+      "Passive (<50% HP, CD 300s): cleanse debuffs; 6 pulses x 5% ATK (r=320px, 1s apart)",
+      "15% paralyze 0.5s/pulse + Self Move SPD +30% & ATK_SPD +25% for 6s"
+    ],
+    "ui_description_rows": [
+      "Nội tại (<50% Sinh Lực): tẩy giải mọi bất lợi, bùng 6 đợt Cuồng Dã (5% Công Kích/đợt)",
+      "Tăng mạnh +30% Tốc Chạy, +25% Tốc Đánh trong 6 giây và dễ gây tê liệt"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "payload": {
+          "id": "B04",
+          "type": "tiger_bloodline",
+          "display_name": "Cuồng Dã",
+          "radius": 320,
+          "damage_multiplier": 0.05,
+          "warning_time": 0,
+          "recovery": 0.3,
+          "tiger_version": 2,
+          "passive": true,
+          "activation": "self_hp_below",
+          "hp_below_pct": 0.5,
+          "duration": 6,
+          "pulse_count": 6,
+          "pulse_interval": 1,
+          "wave_duration": 0.75,
+          "paralysis_chance": 0.15,
+          "paralysis_duration": 0.5,
+          "buff_duration": 6,
+          "move_speed_multiplier": 1.3,
+          "attack_speed_multiplier": 1.25,
+          "cleanse_on_activate": true,
+          "cooldown": 300,
+          "initial_cooldown": 0,
+          "range": 1200,
+          "element": "metal"
+        },
+        "description_rows": [
+          "Passive (<50% HP, CD 300s): cleanse debuffs; 6 pulses x 5% ATK (r=320px, 1s apart)",
+          "15% paralyze 0.5s/pulse + Self Move SPD +30% & ATK_SPD +25% for 6s"
+        ],
+        "ui_description_rows": [
+          "Nội tại (<50% Sinh Lực): tẩy giải mọi bất lợi, bùng 6 đợt Cuồng Dã (5% Công Kích/đợt)",
+          "Tăng mạnh +30% Tốc Chạy, +25% Tốc Đánh trong 6 giây và dễ gây tê liệt"
+        ]
+      },
+      {
+        "level": 2,
+        "payload": {
+          "id": "B04",
+          "type": "tiger_bloodline",
+          "display_name": "Cuồng Dã",
+          "radius": 320,
+          "damage_multiplier": 0.055,
+          "warning_time": 0,
+          "recovery": 0.3,
+          "tiger_version": 2,
+          "passive": true,
+          "activation": "self_hp_below",
+          "hp_below_pct": 0.5,
+          "duration": 6,
+          "pulse_count": 6,
+          "pulse_interval": 1,
+          "wave_duration": 0.75,
+          "paralysis_chance": 0.15,
+          "paralysis_duration": 0.5,
+          "buff_duration": 6,
+          "move_speed_multiplier": 1.3,
+          "attack_speed_multiplier": 1.25,
+          "cleanse_on_activate": true,
+          "cooldown": 300,
+          "initial_cooldown": 0,
+          "range": 1200,
+          "element": "metal"
+        },
+        "description_rows": [
+          "Passive (<50% HP, CD 300s): cleanse debuffs; 6 pulses x 5.5% ATK (r=320px, 1s apart)",
+          "15% paralyze 0.5s/pulse + Self Move SPD +30% & ATK_SPD +25% for 6s"
+        ],
+        "ui_description_rows": [
+          "Nội tại (<50% Sinh Lực): tẩy giải mọi bất lợi, bùng 6 đợt Cuồng Dã (5.5% Công Kích/đợt)",
+          "Tăng mạnh +30% Tốc Chạy, +25% Tốc Đánh trong 6 giây và dễ gây tê liệt"
+        ]
+      },
+      {
+        "level": 3,
+        "payload": {
+          "id": "B04",
+          "type": "tiger_bloodline",
+          "display_name": "Cuồng Dã",
+          "radius": 320,
+          "damage_multiplier": 0.06,
+          "warning_time": 0,
+          "recovery": 0.3,
+          "tiger_version": 2,
+          "passive": true,
+          "activation": "self_hp_below",
+          "hp_below_pct": 0.5,
+          "duration": 6,
+          "pulse_count": 6,
+          "pulse_interval": 1,
+          "wave_duration": 0.75,
+          "paralysis_chance": 0.15,
+          "paralysis_duration": 0.5,
+          "buff_duration": 6,
+          "move_speed_multiplier": 1.3,
+          "attack_speed_multiplier": 1.25,
+          "cleanse_on_activate": true,
+          "cooldown": 300,
+          "initial_cooldown": 0,
+          "range": 1200,
+          "element": "metal"
+        },
+        "description_rows": [
+          "Passive (<50% HP, CD 300s): cleanse debuffs; 6 pulses x 6% ATK (r=320px, 1s apart)",
+          "15% paralyze 0.5s/pulse + Self Move SPD +30% & ATK_SPD +25% for 6s"
+        ],
+        "ui_description_rows": [
+          "Nội tại (<50% Sinh Lực): tẩy giải mọi bất lợi, bùng 6 đợt Cuồng Dã (6% Công Kích/đợt)",
+          "Tăng mạnh +30% Tốc Chạy, +25% Tốc Đánh trong 6 giây và dễ gây tê liệt"
+        ]
+      },
+      {
+        "level": 4,
+        "payload": {
+          "id": "B04",
+          "type": "tiger_bloodline",
+          "display_name": "Cuồng Dã",
+          "radius": 320,
+          "damage_multiplier": 0.065,
+          "warning_time": 0,
+          "recovery": 0.3,
+          "tiger_version": 2,
+          "passive": true,
+          "activation": "self_hp_below",
+          "hp_below_pct": 0.5,
+          "duration": 6,
+          "pulse_count": 6,
+          "pulse_interval": 1,
+          "wave_duration": 0.75,
+          "paralysis_chance": 0.15,
+          "paralysis_duration": 0.5,
+          "buff_duration": 6,
+          "move_speed_multiplier": 1.3,
+          "attack_speed_multiplier": 1.25,
+          "cleanse_on_activate": true,
+          "cooldown": 300,
+          "initial_cooldown": 0,
+          "range": 1200,
+          "element": "metal"
+        },
+        "description_rows": [
+          "Passive (<50% HP, CD 300s): cleanse debuffs; 6 pulses x 6.5% ATK (r=320px, 1s apart)",
+          "15% paralyze 0.5s/pulse + Self Move SPD +30% & ATK_SPD +25% for 6s"
+        ],
+        "ui_description_rows": [
+          "Nội tại (<50% Sinh Lực): tẩy giải mọi bất lợi, bùng 6 đợt Cuồng Dã (6.5% Công Kích/đợt)",
+          "Tăng mạnh +30% Tốc Chạy, +25% Tốc Đánh trong 6 giây và dễ gây tê liệt"
+        ]
+      },
+      {
+        "level": 5,
+        "payload": {
+          "id": "B04",
+          "type": "tiger_bloodline",
+          "display_name": "Cuồng Dã",
+          "radius": 320,
+          "damage_multiplier": 0.07,
+          "warning_time": 0,
+          "recovery": 0.3,
+          "tiger_version": 2,
+          "passive": true,
+          "activation": "self_hp_below",
+          "hp_below_pct": 0.5,
+          "duration": 6,
+          "pulse_count": 6,
+          "pulse_interval": 1,
+          "wave_duration": 0.75,
+          "paralysis_chance": 0.15,
+          "paralysis_duration": 0.5,
+          "buff_duration": 6,
+          "move_speed_multiplier": 1.3,
+          "attack_speed_multiplier": 1.25,
+          "cleanse_on_activate": true,
+          "cooldown": 300,
+          "initial_cooldown": 0,
+          "range": 1200,
+          "element": "metal"
+        },
+        "description_rows": [
+          "Passive (<50% HP, CD 300s): cleanse debuffs; 6 pulses x 7% ATK (r=320px, 1s apart)",
+          "15% paralyze 0.5s/pulse + Self Move SPD +30% & ATK_SPD +25% for 6s"
+        ],
+        "ui_description_rows": [
+          "Nội tại (<50% Sinh Lực): tẩy giải mọi bất lợi, bùng 6 đợt Cuồng Dã (7% Công Kích/đợt)",
+          "Tăng mạnh +30% Tốc Chạy, +25% Tốc Đánh trong 6 giây và dễ gây tê liệt"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Z01",
+    "type": "vermilion_volley",
+    "display_name": "Phần Tâm Hỏa Chưởng",
+    "radius": 85,
+    "damage_multiplier": 1,
+    "warning_time": 0.45,
+    "recovery": 0.3,
+    "vermilion_version": 2,
+    "basic": true,
+    "projectile_speed": 320,
+    "projectile_lifetime": 3,
+    "hit_radius": 18,
+    "volley_interval": 0.2,
+    "burn_multiplier": 0.05,
+    "burn_duration": 4,
+    "cooldown": 2.8,
+    "initial_cooldown": 0,
+    "range": 600,
+    "element": "fire",
+    "description": "Chu Tuoc Boss basic ranged fireball (100-140% ATK, r=85px) + Burn 5% ATK/s 4s; CD 2.8s.",
+    "ui_description": "Chu Tước Nữ Vương tung Phần Tâm Hỏa Chưởng thiêu đốt mục tiêu tầm xa.",
+    "description_rows": [
+      "Basic ranged volley (warn 0.45s, spd 320px/s, r=85px): 100% ATK",
+      "Burn 5% ATK/s for 4s",
+      "Range 600px | CD 2.8s"
+    ],
+    "ui_description_rows": [
+      "Phóng hỏa chưởng tầm xa gây 100% Công Kích lên vùng mục tiêu",
+      "Thiêu đốt 5% Công Kích/giây trong 4 giây · Hồi chiêu: 2.8 giây"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "payload": {
+          "id": "Z01",
+          "type": "vermilion_volley",
+          "display_name": "Phần Tâm Hỏa Chưởng",
+          "radius": 85,
+          "damage_multiplier": 1.0,
+          "warning_time": 0.45,
+          "recovery": 0.3,
+          "vermilion_version": 2,
+          "basic": true,
+          "projectile_speed": 320,
+          "projectile_lifetime": 3,
+          "hit_radius": 18,
+          "volley_interval": 0.2,
+          "burn_multiplier": 0.05,
+          "burn_duration": 4,
+          "cooldown": 2.8,
+          "initial_cooldown": 0,
+          "range": 600,
+          "element": "fire"
+        },
+        "description_rows": [
+          "Basic ranged volley (warn 0.45s, spd 320px/s, r=85px): 100% ATK",
+          "Burn 5% ATK/s for 4s",
+          "Range 600px | CD 2.8s"
+        ],
+        "ui_description_rows": [
+          "Phóng hỏa chưởng tầm xa gây 100% Công Kích lên vùng mục tiêu",
+          "Thiêu đốt 5% Công Kích/giây trong 4 giây · Hồi chiêu: 2.8 giây"
+        ]
+      },
+      {
+        "level": 2,
+        "payload": {
+          "id": "Z01",
+          "type": "vermilion_volley",
+          "display_name": "Phần Tâm Hỏa Chưởng",
+          "radius": 85,
+          "damage_multiplier": 1.1,
+          "warning_time": 0.45,
+          "recovery": 0.3,
+          "vermilion_version": 2,
+          "basic": true,
+          "projectile_speed": 320,
+          "projectile_lifetime": 3,
+          "hit_radius": 18,
+          "volley_interval": 0.2,
+          "burn_multiplier": 0.05,
+          "burn_duration": 4,
+          "cooldown": 2.8,
+          "initial_cooldown": 0,
+          "range": 600,
+          "element": "fire"
+        },
+        "description_rows": [
+          "Basic ranged volley (warn 0.45s, spd 320px/s, r=85px): 110% ATK",
+          "Burn 5% ATK/s for 4s",
+          "Range 600px | CD 2.8s"
+        ],
+        "ui_description_rows": [
+          "Phóng hỏa chưởng tầm xa gây 110% Công Kích lên vùng mục tiêu",
+          "Thiêu đốt 5% Công Kích/giây trong 4 giây · Hồi chiêu: 2.8 giây"
+        ]
+      },
+      {
+        "level": 3,
+        "payload": {
+          "id": "Z01",
+          "type": "vermilion_volley",
+          "display_name": "Phần Tâm Hỏa Chưởng",
+          "radius": 85,
+          "damage_multiplier": 1.2,
+          "warning_time": 0.45,
+          "recovery": 0.3,
+          "vermilion_version": 2,
+          "basic": true,
+          "projectile_speed": 320,
+          "projectile_lifetime": 3,
+          "hit_radius": 18,
+          "volley_interval": 0.2,
+          "burn_multiplier": 0.05,
+          "burn_duration": 4,
+          "cooldown": 2.8,
+          "initial_cooldown": 0,
+          "range": 600,
+          "element": "fire"
+        },
+        "description_rows": [
+          "Basic ranged volley (warn 0.45s, spd 320px/s, r=85px): 120% ATK",
+          "Burn 5% ATK/s for 4s",
+          "Range 600px | CD 2.8s"
+        ],
+        "ui_description_rows": [
+          "Phóng hỏa chưởng tầm xa gây 120% Công Kích lên vùng mục tiêu",
+          "Thiêu đốt 5% Công Kích/giây trong 4 giây · Hồi chiêu: 2.8 giây"
+        ]
+      },
+      {
+        "level": 4,
+        "payload": {
+          "id": "Z01",
+          "type": "vermilion_volley",
+          "display_name": "Phần Tâm Hỏa Chưởng",
+          "radius": 85,
+          "damage_multiplier": 1.3,
+          "warning_time": 0.45,
+          "recovery": 0.3,
+          "vermilion_version": 2,
+          "basic": true,
+          "projectile_speed": 320,
+          "projectile_lifetime": 3,
+          "hit_radius": 18,
+          "volley_interval": 0.2,
+          "burn_multiplier": 0.05,
+          "burn_duration": 4,
+          "cooldown": 2.8,
+          "initial_cooldown": 0,
+          "range": 600,
+          "element": "fire"
+        },
+        "description_rows": [
+          "Basic ranged volley (warn 0.45s, spd 320px/s, r=85px): 130% ATK",
+          "Burn 5% ATK/s for 4s",
+          "Range 600px | CD 2.8s"
+        ],
+        "ui_description_rows": [
+          "Phóng hỏa chưởng tầm xa gây 130% Công Kích lên vùng mục tiêu",
+          "Thiêu đốt 5% Công Kích/giây trong 4 giây · Hồi chiêu: 2.8 giây"
+        ]
+      },
+      {
+        "level": 5,
+        "payload": {
+          "id": "Z01",
+          "type": "vermilion_volley",
+          "display_name": "Phần Tâm Hỏa Chưởng",
+          "radius": 85,
+          "damage_multiplier": 1.4,
+          "warning_time": 0.45,
+          "recovery": 0.3,
+          "vermilion_version": 2,
+          "basic": true,
+          "projectile_speed": 320,
+          "projectile_lifetime": 3,
+          "hit_radius": 18,
+          "volley_interval": 0.2,
+          "burn_multiplier": 0.05,
+          "burn_duration": 4,
+          "cooldown": 2.8,
+          "initial_cooldown": 0,
+          "range": 600,
+          "element": "fire"
+        },
+        "description_rows": [
+          "Basic ranged volley (warn 0.45s, spd 320px/s, r=85px): 140% ATK",
+          "Burn 5% ATK/s for 4s",
+          "Range 600px | CD 2.8s"
+        ],
+        "ui_description_rows": [
+          "Phóng hỏa chưởng tầm xa gây 140% Công Kích lên vùng mục tiêu",
+          "Thiêu đốt 5% Công Kích/giây trong 4 giây · Hồi chiêu: 2.8 giây"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Z02",
+    "type": "vermilion_sweep",
+    "display_name": "Lục Vũ Hỏa Trận",
+    "radius": 150,
+    "damage_multiplier": 0.2,
+    "warning_time": 0.2,
+    "recovery": 0.3,
+    "vermilion_version": 2,
+    "half_angle": 1.15,
+    "duration": 2,
+    "shot_count": 6,
+    "shot_interval": 0.2,
+    "flight_duration": 0.35,
+    "launch_distance": 300,
+    "hit_radius": 18,
+    "impact_multiplier": 0.1,
+    "bleed_multiplier": 0.1,
+    "bleed_duration": 4,
+    "burn_multiplier": 0.05,
+    "tick_interval": 1,
+    "cooldown": 7,
+    "initial_cooldown": 3,
+    "range": 600,
+    "element": "fire",
+    "description": "Chu Tuoc Boss 6-feather fan sweep (20-28% ATK + 10% impact) applying Bleed 4s & Burn 2s; CD 7s.",
+    "ui_description": "Chu Tước Nữ Vương rải Lục Vũ Hỏa Trận vừa gây nội thương vừa thiêu đốt mục tiêu.",
+    "description_rows": [
+      "Fan sweep (half_angle 1.15 rad, r=150px): 6 feathers x 20% ATK + 10% impact",
+      "Applies Bleed 10% ATK/s (4s) + Burn 5% ATK/s (2s)",
+      "Range 600px | CD 7s"
+    ],
+    "ui_description_rows": [
+      "Vung cánh phóng 6 hỏa vũ (20% Công Kích + nổ 10% mỗi tia)",
+      "Khiến địch vừa Nội Thương (4 giây) vừa Thiêu Đốt (2 giây) · Hồi chiêu: 7 giây"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "payload": {
+          "id": "Z02",
+          "type": "vermilion_sweep",
+          "display_name": "Lục Vũ Hỏa Trận",
+          "radius": 150,
+          "damage_multiplier": 0.2,
+          "warning_time": 0.2,
+          "recovery": 0.3,
+          "vermilion_version": 2,
+          "half_angle": 1.15,
+          "duration": 2,
+          "shot_count": 6,
+          "shot_interval": 0.2,
+          "flight_duration": 0.35,
+          "launch_distance": 300,
+          "hit_radius": 18,
+          "impact_multiplier": 0.1,
+          "bleed_multiplier": 0.1,
+          "bleed_duration": 4,
+          "burn_multiplier": 0.05,
+          "tick_interval": 1,
+          "cooldown": 7,
+          "initial_cooldown": 3,
+          "range": 600,
+          "element": "fire"
+        },
+        "description_rows": [
+          "Fan sweep (half_angle 1.15 rad, r=150px): 6 feathers x 20% ATK + 10% impact",
+          "Applies Bleed 10% ATK/s (4s) + Burn 5% ATK/s (2s)",
+          "Range 600px | CD 7s"
+        ],
+        "ui_description_rows": [
+          "Vung cánh phóng 6 hỏa vũ (20% Công Kích + nổ 10% mỗi tia)",
+          "Khiến địch vừa Nội Thương (4 giây) vừa Thiêu Đốt (2 giây) · Hồi chiêu: 7 giây"
+        ]
+      },
+      {
+        "level": 2,
+        "payload": {
+          "id": "Z02",
+          "type": "vermilion_sweep",
+          "display_name": "Lục Vũ Hỏa Trận",
+          "radius": 150,
+          "damage_multiplier": 0.22,
+          "warning_time": 0.2,
+          "recovery": 0.3,
+          "vermilion_version": 2,
+          "half_angle": 1.15,
+          "duration": 2,
+          "shot_count": 6,
+          "shot_interval": 0.2,
+          "flight_duration": 0.35,
+          "launch_distance": 300,
+          "hit_radius": 18,
+          "impact_multiplier": 0.1,
+          "bleed_multiplier": 0.1,
+          "bleed_duration": 4,
+          "burn_multiplier": 0.05,
+          "tick_interval": 1,
+          "cooldown": 7,
+          "initial_cooldown": 3,
+          "range": 600,
+          "element": "fire"
+        },
+        "description_rows": [
+          "Fan sweep (half_angle 1.15 rad, r=150px): 6 feathers x 22% ATK + 10% impact",
+          "Applies Bleed 10% ATK/s (4s) + Burn 5% ATK/s (2s)",
+          "Range 600px | CD 7s"
+        ],
+        "ui_description_rows": [
+          "Vung cánh phóng 6 hỏa vũ (22% Công Kích + nổ 10% mỗi tia)",
+          "Khiến địch vừa Nội Thương (4 giây) vừa Thiêu Đốt (2 giây) · Hồi chiêu: 7 giây"
+        ]
+      },
+      {
+        "level": 3,
+        "payload": {
+          "id": "Z02",
+          "type": "vermilion_sweep",
+          "display_name": "Lục Vũ Hỏa Trận",
+          "radius": 150,
+          "damage_multiplier": 0.24,
+          "warning_time": 0.2,
+          "recovery": 0.3,
+          "vermilion_version": 2,
+          "half_angle": 1.15,
+          "duration": 2,
+          "shot_count": 6,
+          "shot_interval": 0.2,
+          "flight_duration": 0.35,
+          "launch_distance": 300,
+          "hit_radius": 18,
+          "impact_multiplier": 0.1,
+          "bleed_multiplier": 0.1,
+          "bleed_duration": 4,
+          "burn_multiplier": 0.05,
+          "tick_interval": 1,
+          "cooldown": 7,
+          "initial_cooldown": 3,
+          "range": 600,
+          "element": "fire"
+        },
+        "description_rows": [
+          "Fan sweep (half_angle 1.15 rad, r=150px): 6 feathers x 24% ATK + 10% impact",
+          "Applies Bleed 10% ATK/s (4s) + Burn 5% ATK/s (2s)",
+          "Range 600px | CD 7s"
+        ],
+        "ui_description_rows": [
+          "Vung cánh phóng 6 hỏa vũ (24% Công Kích + nổ 10% mỗi tia)",
+          "Khiến địch vừa Nội Thương (4 giây) vừa Thiêu Đốt (2 giây) · Hồi chiêu: 7 giây"
+        ]
+      },
+      {
+        "level": 4,
+        "payload": {
+          "id": "Z02",
+          "type": "vermilion_sweep",
+          "display_name": "Lục Vũ Hỏa Trận",
+          "radius": 150,
+          "damage_multiplier": 0.26,
+          "warning_time": 0.2,
+          "recovery": 0.3,
+          "vermilion_version": 2,
+          "half_angle": 1.15,
+          "duration": 2,
+          "shot_count": 6,
+          "shot_interval": 0.2,
+          "flight_duration": 0.35,
+          "launch_distance": 300,
+          "hit_radius": 18,
+          "impact_multiplier": 0.1,
+          "bleed_multiplier": 0.1,
+          "bleed_duration": 4,
+          "burn_multiplier": 0.05,
+          "tick_interval": 1,
+          "cooldown": 7,
+          "initial_cooldown": 3,
+          "range": 600,
+          "element": "fire"
+        },
+        "description_rows": [
+          "Fan sweep (half_angle 1.15 rad, r=150px): 6 feathers x 26% ATK + 10% impact",
+          "Applies Bleed 10% ATK/s (4s) + Burn 5% ATK/s (2s)",
+          "Range 600px | CD 7s"
+        ],
+        "ui_description_rows": [
+          "Vung cánh phóng 6 hỏa vũ (26% Công Kích + nổ 10% mỗi tia)",
+          "Khiến địch vừa Nội Thương (4 giây) vừa Thiêu Đốt (2 giây) · Hồi chiêu: 7 giây"
+        ]
+      },
+      {
+        "level": 5,
+        "payload": {
+          "id": "Z02",
+          "type": "vermilion_sweep",
+          "display_name": "Lục Vũ Hỏa Trận",
+          "radius": 150,
+          "damage_multiplier": 0.28,
+          "warning_time": 0.2,
+          "recovery": 0.3,
+          "vermilion_version": 2,
+          "half_angle": 1.15,
+          "duration": 2,
+          "shot_count": 6,
+          "shot_interval": 0.2,
+          "flight_duration": 0.35,
+          "launch_distance": 300,
+          "hit_radius": 18,
+          "impact_multiplier": 0.1,
+          "bleed_multiplier": 0.1,
+          "bleed_duration": 4,
+          "burn_multiplier": 0.05,
+          "tick_interval": 1,
+          "cooldown": 7,
+          "initial_cooldown": 3,
+          "range": 600,
+          "element": "fire"
+        },
+        "description_rows": [
+          "Fan sweep (half_angle 1.15 rad, r=150px): 6 feathers x 28% ATK + 10% impact",
+          "Applies Bleed 10% ATK/s (4s) + Burn 5% ATK/s (2s)",
+          "Range 600px | CD 7s"
+        ],
+        "ui_description_rows": [
+          "Vung cánh phóng 6 hỏa vũ (28% Công Kích + nổ 10% mỗi tia)",
+          "Khiến địch vừa Nội Thương (4 giây) vừa Thiêu Đốt (2 giây) · Hồi chiêu: 7 giây"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Z03",
+    "type": "vermilion_rain",
+    "display_name": "Phượng Hoàng Phần Nguyên",
+    "radius": 150,
+    "damage_multiplier": 0.5,
+    "warning_time": 0,
+    "recovery": 0.3,
+    "vermilion_version": 2,
+    "duration": 2,
+    "fall_interval": 0.5,
+    "eruption_count": 4,
+    "eruption_radius": 85,
+    "slow_percent": 0.3,
+    "burn_multiplier": 0.05,
+    "burn_duration": 4,
+    "cooldown": 10,
+    "initial_cooldown": 6,
+    "range": 750,
+    "element": "fire",
+    "description": "Chu Tuoc Boss 4-wave fire eruption (50-70% ATK/wave) inflicting Slow 30% & Burn 4s; CD 10s.",
+    "ui_description": "Chu Tước Nữ Vương hạ Phượng Hoàng Phần Nguyên liên hoàn nổ bốn cột lửa từ trên trời.",
+    "description_rows": [
+      "4 fire eruptions (0.5s apart, r=85px in r=150px): 50% ATK each",
+      "Applies Slow 30% + Burn 5% ATK/s (4s)",
+      "Range 750px | CD 10s"
+    ],
+    "ui_description_rows": [
+      "Giáng 4 cột Liệt Hỏa liên hoàn (50% Công Kích/cột)",
+      "Làm chậm 30% và thiêu đốt kẻ địch trong 4 giây · Hồi chiêu: 10 giây"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "payload": {
+          "id": "Z03",
+          "type": "vermilion_rain",
+          "display_name": "Phượng Hoàng Phần Nguyên",
+          "radius": 150,
+          "damage_multiplier": 0.5,
+          "warning_time": 0,
+          "recovery": 0.3,
+          "vermilion_version": 2,
+          "duration": 2,
+          "fall_interval": 0.5,
+          "eruption_count": 4,
+          "eruption_radius": 85,
+          "slow_percent": 0.3,
+          "burn_multiplier": 0.05,
+          "burn_duration": 4,
+          "cooldown": 10,
+          "initial_cooldown": 6,
+          "range": 750,
+          "element": "fire"
+        },
+        "description_rows": [
+          "4 fire eruptions (0.5s apart, r=85px in r=150px): 50% ATK each",
+          "Applies Slow 30% + Burn 5% ATK/s (4s)",
+          "Range 750px | CD 10s"
+        ],
+        "ui_description_rows": [
+          "Giáng 4 cột Liệt Hỏa liên hoàn (50% Công Kích/cột)",
+          "Làm chậm 30% và thiêu đốt kẻ địch trong 4 giây · Hồi chiêu: 10 giây"
+        ]
+      },
+      {
+        "level": 2,
+        "payload": {
+          "id": "Z03",
+          "type": "vermilion_rain",
+          "display_name": "Phượng Hoàng Phần Nguyên",
+          "radius": 150,
+          "damage_multiplier": 0.55,
+          "warning_time": 0,
+          "recovery": 0.3,
+          "vermilion_version": 2,
+          "duration": 2,
+          "fall_interval": 0.5,
+          "eruption_count": 4,
+          "eruption_radius": 85,
+          "slow_percent": 0.3,
+          "burn_multiplier": 0.05,
+          "burn_duration": 4,
+          "cooldown": 10,
+          "initial_cooldown": 6,
+          "range": 750,
+          "element": "fire"
+        },
+        "description_rows": [
+          "4 fire eruptions (0.5s apart, r=85px in r=150px): 55% ATK each",
+          "Applies Slow 30% + Burn 5% ATK/s (4s)",
+          "Range 750px | CD 10s"
+        ],
+        "ui_description_rows": [
+          "Giáng 4 cột Liệt Hỏa liên hoàn (55% Công Kích/cột)",
+          "Làm chậm 30% và thiêu đốt kẻ địch trong 4 giây · Hồi chiêu: 10 giây"
+        ]
+      },
+      {
+        "level": 3,
+        "payload": {
+          "id": "Z03",
+          "type": "vermilion_rain",
+          "display_name": "Phượng Hoàng Phần Nguyên",
+          "radius": 150,
+          "damage_multiplier": 0.6,
+          "warning_time": 0,
+          "recovery": 0.3,
+          "vermilion_version": 2,
+          "duration": 2,
+          "fall_interval": 0.5,
+          "eruption_count": 4,
+          "eruption_radius": 85,
+          "slow_percent": 0.3,
+          "burn_multiplier": 0.05,
+          "burn_duration": 4,
+          "cooldown": 10,
+          "initial_cooldown": 6,
+          "range": 750,
+          "element": "fire"
+        },
+        "description_rows": [
+          "4 fire eruptions (0.5s apart, r=85px in r=150px): 60% ATK each",
+          "Applies Slow 30% + Burn 5% ATK/s (4s)",
+          "Range 750px | CD 10s"
+        ],
+        "ui_description_rows": [
+          "Giáng 4 cột Liệt Hỏa liên hoàn (60% Công Kích/cột)",
+          "Làm chậm 30% và thiêu đốt kẻ địch trong 4 giây · Hồi chiêu: 10 giây"
+        ]
+      },
+      {
+        "level": 4,
+        "payload": {
+          "id": "Z03",
+          "type": "vermilion_rain",
+          "display_name": "Phượng Hoàng Phần Nguyên",
+          "radius": 150,
+          "damage_multiplier": 0.65,
+          "warning_time": 0,
+          "recovery": 0.3,
+          "vermilion_version": 2,
+          "duration": 2,
+          "fall_interval": 0.5,
+          "eruption_count": 4,
+          "eruption_radius": 85,
+          "slow_percent": 0.3,
+          "burn_multiplier": 0.05,
+          "burn_duration": 4,
+          "cooldown": 10,
+          "initial_cooldown": 6,
+          "range": 750,
+          "element": "fire"
+        },
+        "description_rows": [
+          "4 fire eruptions (0.5s apart, r=85px in r=150px): 65% ATK each",
+          "Applies Slow 30% + Burn 5% ATK/s (4s)",
+          "Range 750px | CD 10s"
+        ],
+        "ui_description_rows": [
+          "Giáng 4 cột Liệt Hỏa liên hoàn (65% Công Kích/cột)",
+          "Làm chậm 30% và thiêu đốt kẻ địch trong 4 giây · Hồi chiêu: 10 giây"
+        ]
+      },
+      {
+        "level": 5,
+        "payload": {
+          "id": "Z03",
+          "type": "vermilion_rain",
+          "display_name": "Phượng Hoàng Phần Nguyên",
+          "radius": 150,
+          "damage_multiplier": 0.7,
+          "warning_time": 0,
+          "recovery": 0.3,
+          "vermilion_version": 2,
+          "duration": 2,
+          "fall_interval": 0.5,
+          "eruption_count": 4,
+          "eruption_radius": 85,
+          "slow_percent": 0.3,
+          "burn_multiplier": 0.05,
+          "burn_duration": 4,
+          "cooldown": 10,
+          "initial_cooldown": 6,
+          "range": 750,
+          "element": "fire"
+        },
+        "description_rows": [
+          "4 fire eruptions (0.5s apart, r=85px in r=150px): 70% ATK each",
+          "Applies Slow 30% + Burn 5% ATK/s (4s)",
+          "Range 750px | CD 10s"
+        ],
+        "ui_description_rows": [
+          "Giáng 4 cột Liệt Hỏa liên hoàn (70% Công Kích/cột)",
+          "Làm chậm 30% và thiêu đốt kẻ địch trong 4 giây · Hồi chiêu: 10 giây"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Z04",
+    "type": "vermilion_domain",
+    "display_name": "Niết Bàn Trọng Sinh",
+    "radius": 235,
+    "damage_multiplier": 0.05,
+    "warning_time": 0,
+    "recovery": 0.3,
+    "vermilion_version": 2,
+    "passive": true,
+    "activation": "on_death",
+    "inner_radius": 0,
+    "duration": 4,
+    "tick_interval": 1,
+    "dot_multiplier": 0.05,
+    "wave_count": 4,
+    "wave_duration": 0.8,
+    "slow_percent": 0.4,
+    "revive_hp_ratio": 0.5,
+    "cooldown": 300,
+    "initial_cooldown": 0,
+    "range": 650,
+    "element": "fire",
+    "description": "Chu Tuoc Boss on-death rebirth passive (CD 300s): revives at 50% HP & radiates 4 inferno waves (5-7% ATK) + Slow 40%.",
+    "ui_description": "Niết Bàn Trọng Sinh giúp Chu Tước hồi sinh từ đống tro tàn cùng bốn tầng lửa ngục.",
+    "description_rows": [
+      "Passive on death (CD 300s): revives with 50% Max HP",
+      "4 inferno waves (r=235px, 4s): 5% ATK + DoT 5% ATK/s + Slow 40%"
+    ],
+    "ui_description_rows": [
+      "Nội tại Niết Bàn: Niết Bàn hồi sinh tức thời với 50% Sinh Lực tối đa",
+      "Bung 4 đợt hỏa ngục (5% Công Kích + đốt 5%/giây), làm chậm 40%"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "payload": {
+          "id": "Z04",
+          "type": "vermilion_domain",
+          "display_name": "Niết Bàn Trọng Sinh",
+          "radius": 235,
+          "damage_multiplier": 0.05,
+          "warning_time": 0,
+          "recovery": 0.3,
+          "vermilion_version": 2,
+          "passive": true,
+          "activation": "on_death",
+          "inner_radius": 0,
+          "duration": 4,
+          "tick_interval": 1,
+          "dot_multiplier": 0.05,
+          "wave_count": 4,
+          "wave_duration": 0.8,
+          "slow_percent": 0.4,
+          "revive_hp_ratio": 0.5,
+          "cooldown": 300,
+          "initial_cooldown": 0,
+          "range": 650,
+          "element": "fire"
+        },
+        "description_rows": [
+          "Passive on death (CD 300s): revives with 50% Max HP",
+          "4 inferno waves (r=235px, 4s): 5% ATK + DoT 5% ATK/s + Slow 40%"
+        ],
+        "ui_description_rows": [
+          "Nội tại Niết Bàn: Niết Bàn hồi sinh tức thời với 50% Sinh Lực tối đa",
+          "Bung 4 đợt hỏa ngục (5% Công Kích + đốt 5%/giây), làm chậm 40%"
+        ]
+      },
+      {
+        "level": 2,
+        "payload": {
+          "id": "Z04",
+          "type": "vermilion_domain",
+          "display_name": "Niết Bàn Trọng Sinh",
+          "radius": 235,
+          "damage_multiplier": 0.055,
+          "warning_time": 0,
+          "recovery": 0.3,
+          "vermilion_version": 2,
+          "passive": true,
+          "activation": "on_death",
+          "inner_radius": 0,
+          "duration": 4,
+          "tick_interval": 1,
+          "dot_multiplier": 0.05,
+          "wave_count": 4,
+          "wave_duration": 0.8,
+          "slow_percent": 0.4,
+          "revive_hp_ratio": 0.5,
+          "cooldown": 300,
+          "initial_cooldown": 0,
+          "range": 650,
+          "element": "fire"
+        },
+        "description_rows": [
+          "Passive on death (CD 300s): revives with 50% Max HP",
+          "4 inferno waves (r=235px, 4s): 5.5% ATK + DoT 5% ATK/s + Slow 40%"
+        ],
+        "ui_description_rows": [
+          "Nội tại Niết Bàn: Niết Bàn hồi sinh tức thời với 50% Sinh Lực tối đa",
+          "Bung 4 đợt hỏa ngục (5.5% Công Kích + đốt 5%/giây), làm chậm 40%"
+        ]
+      },
+      {
+        "level": 3,
+        "payload": {
+          "id": "Z04",
+          "type": "vermilion_domain",
+          "display_name": "Niết Bàn Trọng Sinh",
+          "radius": 235,
+          "damage_multiplier": 0.06,
+          "warning_time": 0,
+          "recovery": 0.3,
+          "vermilion_version": 2,
+          "passive": true,
+          "activation": "on_death",
+          "inner_radius": 0,
+          "duration": 4,
+          "tick_interval": 1,
+          "dot_multiplier": 0.05,
+          "wave_count": 4,
+          "wave_duration": 0.8,
+          "slow_percent": 0.4,
+          "revive_hp_ratio": 0.5,
+          "cooldown": 300,
+          "initial_cooldown": 0,
+          "range": 650,
+          "element": "fire"
+        },
+        "description_rows": [
+          "Passive on death (CD 300s): revives with 50% Max HP",
+          "4 inferno waves (r=235px, 4s): 6% ATK + DoT 5% ATK/s + Slow 40%"
+        ],
+        "ui_description_rows": [
+          "Nội tại Niết Bàn: Niết Bàn hồi sinh tức thời với 50% Sinh Lực tối đa",
+          "Bung 4 đợt hỏa ngục (6% Công Kích + đốt 5%/giây), làm chậm 40%"
+        ]
+      },
+      {
+        "level": 4,
+        "payload": {
+          "id": "Z04",
+          "type": "vermilion_domain",
+          "display_name": "Niết Bàn Trọng Sinh",
+          "radius": 235,
+          "damage_multiplier": 0.065,
+          "warning_time": 0,
+          "recovery": 0.3,
+          "vermilion_version": 2,
+          "passive": true,
+          "activation": "on_death",
+          "inner_radius": 0,
+          "duration": 4,
+          "tick_interval": 1,
+          "dot_multiplier": 0.05,
+          "wave_count": 4,
+          "wave_duration": 0.8,
+          "slow_percent": 0.4,
+          "revive_hp_ratio": 0.5,
+          "cooldown": 300,
+          "initial_cooldown": 0,
+          "range": 650,
+          "element": "fire"
+        },
+        "description_rows": [
+          "Passive on death (CD 300s): revives with 50% Max HP",
+          "4 inferno waves (r=235px, 4s): 6.5% ATK + DoT 5% ATK/s + Slow 40%"
+        ],
+        "ui_description_rows": [
+          "Nội tại Niết Bàn: Niết Bàn hồi sinh tức thời với 50% Sinh Lực tối đa",
+          "Bung 4 đợt hỏa ngục (6.5% Công Kích + đốt 5%/giây), làm chậm 40%"
+        ]
+      },
+      {
+        "level": 5,
+        "payload": {
+          "id": "Z04",
+          "type": "vermilion_domain",
+          "display_name": "Niết Bàn Trọng Sinh",
+          "radius": 235,
+          "damage_multiplier": 0.07,
+          "warning_time": 0,
+          "recovery": 0.3,
+          "vermilion_version": 2,
+          "passive": true,
+          "activation": "on_death",
+          "inner_radius": 0,
+          "duration": 4,
+          "tick_interval": 1,
+          "dot_multiplier": 0.05,
+          "wave_count": 4,
+          "wave_duration": 0.8,
+          "slow_percent": 0.4,
+          "revive_hp_ratio": 0.5,
+          "cooldown": 300,
+          "initial_cooldown": 0,
+          "range": 650,
+          "element": "fire"
+        },
+        "description_rows": [
+          "Passive on death (CD 300s): revives with 50% Max HP",
+          "4 inferno waves (r=235px, 4s): 7% ATK + DoT 5% ATK/s + Slow 40%"
+        ],
+        "ui_description_rows": [
+          "Nội tại Niết Bàn: Niết Bàn hồi sinh tức thời với 50% Sinh Lực tối đa",
+          "Bung 4 đợt hỏa ngục (7% Công Kích + đốt 5%/giây), làm chậm 40%"
+        ]
+      }
     ]
   }
 ]

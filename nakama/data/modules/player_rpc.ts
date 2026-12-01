@@ -33,13 +33,7 @@ function ensurePlayerName(nk: nkruntime.Nakama, userId: string, profile: any): b
     return !existing || generatedGoogle;
 }
 
-const renamePlayer: nkruntime.RpcFunction = (ctx, _logger, nk, payload) => {
-    const fail=(code:number,message:string)=>JSON.stringify({success:false,code,message});
-    if (!ctx.userId) return fail(401,"Cần đăng nhập lại.");
-    let req:any;
-    try {req=JSON.parse(payload||"{}");} catch (_e) {return fail(400,"Tên người chơi không hợp lệ.");}
-    if (!req || typeof req.display_name!=="string" || req.display_name.length>200) return fail(400,"Tên người chơi không hợp lệ.");
-    const name=req.display_name.trim();
+function renameNameFailure(name:string):string|null {
     const check = typeof validatePlayerName === 'function'
         ? validatePlayerName(name)
         : (Array.from(name).length<3 || Array.from(name).length>24 || /[\x00-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff<>\[\]]/.test(name))
@@ -53,6 +47,91 @@ const renamePlayer: nkruntime.RpcFunction = (ctx, _logger, nk, payload) => {
             message: check.message || 'Tên người chơi không hợp lệ.'
         });
     }
+    return null;
+}
+
+function economyRenameReject(ctx:nkruntime.Context,nk:nkruntime.Nakama,
+    operation:EconomyProfileCommand,decision:Record<string,unknown>):string {
+    const profile=nk.storageRead([{collection:'player_profiles',key:'main',userId:ctx.userId}]);
+    if(profile.length!==1)throw Error('ECONOMY_UNAVAILABLE');
+    const response=Object.assign({},decision,{receipt_state:'rejected',request_id:operation.requestId,
+        display_name:operation.command.display_name});
+    const limits=economyRejectionLimits(ctx);
+    const rows=nk.sqlQuery('SELECT log_economy.commit_profile_rejection($1::uuid,$2,$3,$4,$5::jsonb,$6,$7::jsonb,$8::jsonb,$9::int,$10::int) AS result',
+        [ctx.userId,operation.scope,operation.source,operation.requestId,JSON.stringify(operation.command),
+         profile[0].version,JSON.stringify(profile[0].value),JSON.stringify(response),limits[0],limits[1]]);
+    if(rows.length!==1)throw Error('ECONOMY_UNAVAILABLE');
+    const winner=parseJsonb(rows[0].result);
+    if(!winner||typeof winner!=='object'||Array.isArray(winner)||typeof winner.success!=='boolean')throw Error('ECONOMY_UNAVAILABLE');
+    return JSON.stringify(winner);
+}
+
+function economyRenamePlayer(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:string,name:string):string {
+    let operation:EconomyProfileCommand|null=null;
+    try {
+        operation=economyProfileBegin(ctx,nk,'rename_player',payload,{display_name:name});
+        if(!operation)throw Error('ECONOMY_UNAVAILABLE');
+        if(operation.prior!==null)return operation.prior;
+        const nameFailure=renameNameFailure(name);if(nameFailure!==null)return economyRenameReject(ctx,nk,operation,JSON.parse(nameFailure));
+        const refs=[{collection:'player_profiles',key:'main',userId:ctx.userId},
+            {collection:'player_identity',key:'name',userId:ctx.userId},
+            {collection:'player_inventory',key:'items',userId:ctx.userId}];
+        const rows=nk.storageRead(refs), p=rows.find(r=>r.collection==='player_profiles'),
+            identity=rows.find(r=>r.collection==='player_identity'), inv=rows.find(r=>r.collection==='player_inventory');
+        if(!p||!identity||!inv)throw Error('RENAME_IDENTITY_CONFLICT');
+        const profile=JSON.parse(JSON.stringify(p.value)), identityValue=JSON.parse(JSON.stringify(identity.value));
+        const inventory=JSON.parse(JSON.stringify(inv.value));
+        const used=Number(profile.name_changes_used||0);
+        if(!Number.isSafeInteger(used)||used<0||used>=Number.MAX_SAFE_INTEGER||
+           Number(identityValue.name_changes_used||0)!==used||typeof profile.display_name!=='string'||
+           identityValue.display_name!==profile.display_name||!Array.isArray(inventory.items))
+            throw Error('RENAME_IDENTITY_CONFLICT');
+        if(profile.display_name===name){
+            if(used===0)return economyRenameReject(ctx,nk,operation,{success:false,code:'RENAME_SAME_NAME',message:'H\u00e3y nh\u1eadp t\u00ean m\u1edbi kh\u00e1c t\u00ean hi\u1ec7n t\u1ea1i.'});
+            const response={success:true,display_name:name,name_changes_used:used,idempotent:true,inventory:inventory.items};
+            const result=nk.sqlQuery('SELECT log_economy.commit_profile_operation($1::uuid,$2,$3,$4,$5::jsonb,$6,$7::jsonb,$8::jsonb,$9::jsonb) AS result',
+                [ctx.userId,operation.scope,operation.source,operation.requestId,JSON.stringify(operation.command),
+                 p.version,JSON.stringify(profile),JSON.stringify(response),'[]']);
+            if(result.length!==1)throw Error('ECONOMY_UNAVAILABLE');
+            return JSON.stringify(parseJsonb(result[0].result));
+        }
+        let inventoryWrite:unknown=null;
+        if(used>0){
+            const card=inventory.items.find((entry:any)=>entry && entry.item_id==='rename_talisman' && Number.isSafeInteger(entry.quantity) && entry.quantity>0);
+            if(!card)return economyRenameReject(ctx,nk,operation,{success:false,code:'RENAME_CARD_REQUIRED',message:'C\u1ea7n 1 Th\u1ebb \u0111\u1ed5i t\u00ean. B\u1ea1n \u0111\u00e3 s\u1eed d\u1ee5ng l\u01b0\u1ee3t mi\u1ec5n ph\u00ed.'});
+            card.quantity-=1;inventory.items=inventory.items.filter((entry:any)=>entry.quantity>0);
+            inventoryWrite={collection:'player_inventory',expected_version:inv.version,value:inventory};
+        }
+        profile.display_name=name;profile.name_changes_used=used+1;
+        identityValue.display_name=name;identityValue.name_changes_used=used+1;
+        const response={success:true,display_name:name,name_changes_used:used+1,used_free:used===0,
+            consumed_item_id:used>0?'rename_talisman':'',inventory:inventory.items};
+        const result=nk.sqlQuery('SELECT log_economy.commit_profile_rename($1::uuid,$2,$3,$4::jsonb,$5,$6::jsonb,$7::jsonb,$8::jsonb,$9,$10::jsonb) AS result',
+            [ctx.userId,operation.scope,operation.requestId,JSON.stringify(operation.command),p.version,
+             JSON.stringify(profile),JSON.stringify(response),inventoryWrite===null?null:JSON.stringify(inventoryWrite),identity.version,JSON.stringify(identityValue)]);
+        if(result.length!==1)throw Error('ECONOMY_UNAVAILABLE');
+        const winner=parseJsonb(result[0].result);
+        if(!winner||typeof winner!=='object'||Array.isArray(winner)||typeof winner.success!=='boolean')throw Error('ECONOMY_UNAVAILABLE');
+        return JSON.stringify(winner);
+    } catch(error) {
+        if(operation){
+            try { const replay=economyProfileBegin(ctx,nk,operation.source,payload,operation.command);
+                if(replay&&replay.prior!==null)return replay.prior;
+            } catch(replayError) {return economyProfileError(replayError);}
+        }
+        return economyProfileError(error);
+    }
+}
+
+const renamePlayer: nkruntime.RpcFunction = (ctx, _logger, nk, payload) => {
+    const fail=(code:number,message:string)=>JSON.stringify({success:false,code,message});
+    if (!ctx.userId) return fail(401,"Cần đăng nhập lại.");
+    let req:any;
+    try {req=JSON.parse(payload||"{}");} catch (_e) {return fail(400,"Tên người chơi không hợp lệ.");}
+    if (!req || typeof req.display_name!=="string" || req.display_name.length>200) return fail(400,"Tên người chơi không hợp lệ.");
+    const name=req.display_name.trim();
+    if(ctx.env && ctx.env.LOG_ECONOMY_ENABLED==='true') return economyRenamePlayer(ctx,nk,payload,name);
+    const nameFailure=renameNameFailure(name);if(nameFailure!==null)return nameFailure;
     const rows=nk.storageRead([{collection:"player_profiles",key:"main",userId:ctx.userId}]);
     if (!rows.length) return fail(409,"Chưa tải được hồ sơ. Hãy đăng nhập lại.");
     const profile=rows[0].value;
@@ -160,6 +239,32 @@ function canonicalHeroStates(nk: nkruntime.Nakama, source: any): any[] {
         // Prefer an already-current state if an interrupted earlier migration left both.
         if (!byId[targetId] || id === targetId) byId[targetId] = entry;
     }
+    const cat = (nk as any).__c277Catalog as C277StaticCatalog | undefined;
+    if (cat && cat.defaultHeroStates && cat.defaultHeroStates.length) {
+        return cat.defaultHeroStates.map((def: any) => {
+            const existing = byId[def.hero_id];
+            if (!existing) {
+                return {
+                    hero_id: def.hero_id,
+                    level: 1,
+                    exp: 0,
+                    next_level_exp: def.next_level_exp,
+                    owned: def.owned,
+                    current_attribute: Object.assign({}, def.current_attribute),
+                };
+            }
+            const lvl = Math.max(1, Number(existing.level || 1));
+            const expVal = Math.max(0, Number(existing.exp || 0));
+            return {
+                hero_id: def.hero_id,
+                level: lvl,
+                exp: expVal,
+                next_level_exp: lvl === 1 ? def.next_level_exp : progressionNextHeroExp(nk, lvl),
+                owned: existing.owned === true,
+                current_attribute: lvl === 1 ? Object.assign({}, def.current_attribute) : progressionHeroAttributes(nk, def.hero_id, lvl),
+            };
+        });
+    }
     const rows = nk.sqlQuery("SELECT id, price, attributes FROM game_heroes ORDER BY id", []);
     return rows.map((hero: any) => {
         const id = String(hero.id);
@@ -180,28 +285,37 @@ function canonicalHeroStates(nk: nkruntime.Nakama, source: any): any[] {
 
 const savePlayerProfile: nkruntime.RpcFunction = (
     ctx: nkruntime.Context,
-    logger: nkruntime.Logger,
+    _logger: nkruntime.Logger,
     nk: nkruntime.Nakama,
     payload: string
 ): string => {
-    const data = JSON.parse(payload);
+    const data = JSON.parse(payload || "{}") || {};
     const writes: nkruntime.StorageWriteRequest[] = [];
 
     const stored = nk.storageRead([
         { collection: "player_profiles", key: "main", userId: ctx.userId },
-        { collection: "player_heroes", key: "states", userId: ctx.userId }
+        { collection: "player_heroes", key: "states", userId: ctx.userId },
+        { collection: "player_inventory", key: "items", userId: ctx.userId },
+        { collection: "player_settings", key: "prefs", userId: ctx.userId }
     ]);
     let storedProfile: nkruntime.StorageObject | null = null;
     let storedHeroes: nkruntime.StorageObject | null = null;
+    let storedInventory: nkruntime.StorageObject | null = null;
+    let storedSettings: nkruntime.StorageObject | null = null;
     for (const object of stored) {
         if (object.collection === "player_profiles") storedProfile = object;
         if (object.collection === "player_heroes") storedHeroes = object;
+        if (object.collection === "player_inventory") storedInventory = object;
+        if (object.collection === "player_settings") storedSettings = object;
     }
 
     if (data.profile || !storedProfile) {
+        let shouldWriteProfile = false;
         if (storedProfile) {
             const authoritative = storedProfile.value || {};
+            const beforeProfileJson = JSON.stringify(authoritative);
             cultivationEnsureProfile(nk, authoritative, false);
+            data.profile = data.profile && typeof data.profile === "object" ? data.profile : {};
             // Generic cloud saves may update presentation only. All gameplay and
             // economy fields are server-owned and must use their dedicated RPC.
             data.profile.resources = authoritative.resources || { gold: 0, gems: 0 };
@@ -216,22 +330,26 @@ const savePlayerProfile: nkruntime.RpcFunction = (
                 avatar_url: String(authoritative.avatar_url || "hero_1")
             });
             ensurePlayerName(nk, ctx.userId, data.profile);
+            shouldWriteProfile = JSON.stringify(data.profile) !== beforeProfileJson;
         } else {
             // Account bootstrap is completely server-owned; client supplied
             // currency, unlocks, elements, hero stats and talent rolls are ignored.
             data.profile = defaultPlayerProfile(nk, "");
             ensurePlayerName(nk, ctx.userId, data.profile);
             cultivationEnsureProfile(nk, data.profile, false);
+            shouldWriteProfile = true;
         }
-        writes.push({
-            collection: "player_profiles",
-            key: "main",
-            userId: ctx.userId,
-            value: data.profile,
-            permissionRead: 1,
-            permissionWrite: 0,
-            version: storedProfile ? storedProfile.version : "*"
-        });
+        if (shouldWriteProfile) {
+            writes.push({
+                collection: "player_profiles",
+                key: "main",
+                userId: ctx.userId,
+                value: data.profile,
+                permissionRead: 1,
+                permissionWrite: 0,
+                version: storedProfile ? storedProfile.version : "*"
+            });
+        }
     }
     if (data.heroes || !storedHeroes) {
         const sanitizedStates = canonicalHeroStates(nk, storedHeroes ? storedHeroes.value : null);
@@ -240,47 +358,75 @@ const savePlayerProfile: nkruntime.RpcFunction = (
             _iap_reward_ids: storedHeroes && storedHeroes.value
                 ? (storedHeroes.value._iap_reward_ids || []) : [],
         };
-        writes.push({
-            collection: "player_heroes",
-            key: "states",
-            userId: ctx.userId,
-            value: data.heroes,
-            permissionRead: 1,
-            permissionWrite: 0,
-            version: storedHeroes ? storedHeroes.version : "*"
-        });
+        if (!storedHeroes || JSON.stringify(data.heroes) !== JSON.stringify(storedHeroes.value || {})) {
+            writes.push({
+                collection: "player_heroes",
+                key: "states",
+                userId: ctx.userId,
+                value: data.heroes,
+                permissionRead: 1,
+                permissionWrite: 0,
+                version: storedHeroes ? storedHeroes.version : "*"
+            });
+        }
     }
-    if (data.inventory || !nk.storageRead([{ collection: "player_inventory", key: "items", userId: ctx.userId }]).length) {
-        const storedInventory = nk.storageRead([{ collection: "player_inventory", key: "items", userId: ctx.userId }]);
-        // Generic profile save cannot mint items. Trusted reward RPCs own the
-        // inventory object; retain the current authoritative contents.
-        data.inventory = storedInventory.length > 0 && storedInventory[0].value
-            ? storedInventory[0].value : { items: [], _iap_reward_ids: [] };
+    if (!storedInventory) {
+        // Generic profile save only bootstraps missing inventory; authoritative
+        // reward and consumable RPCs own subsequent inventory writes.
+        data.inventory = { items: [], _iap_reward_ids: [] };
         writes.push({
             collection: "player_inventory",
             key: "items",
             userId: ctx.userId,
             value: data.inventory,
             permissionRead: 1,
-            permissionWrite: 0
+            permissionWrite: 0,
+            version: "*"
         });
     }
-    if (data.settings || !nk.storageRead([{ collection: "player_settings", key: "prefs", userId: ctx.userId }]).length) {
-        writes.push({
-            collection: "player_settings",
-            key: "prefs",
-            userId: ctx.userId,
-            value: data.settings || defaultPlayerSettings(),
-            permissionRead: 1,
-            permissionWrite: 0
-        });
+    if (data.settings || !storedSettings) {
+        const nextSettings = data.settings || defaultPlayerSettings();
+        if (!storedSettings || JSON.stringify(nextSettings) !== JSON.stringify(storedSettings.value || {})) {
+            writes.push({
+                collection: "player_settings",
+                key: "prefs",
+                userId: ctx.userId,
+                value: nextSettings,
+                permissionRead: 1,
+                permissionWrite: 0,
+                version: storedSettings ? storedSettings.version : "*"
+            });
+        }
     }
 
     if (writes.length > 0) {
-        nk.storageWrite(writes);
+        try {
+            nk.storageWrite(writes);
+        } catch (error) {
+            const text = String(error);
+            if (text.includes("FEATURE_PROFILE_CONFLICT")
+                || text.includes("Storage write rejected")
+                || text.includes("CAS conflict")) {
+                return JSON.stringify({ success: false, code: 409, message: "Profile changed; please retry" });
+            }
+            throw error;
+        }
     }
     return JSON.stringify({ success: true });
 };
+
+function abandonDurableCampaign(ctx: nkruntime.Context, nk: nkruntime.Nakama, runId: string): any {
+    economyMatchUuid(runId);
+    const character = characterContext(nk);
+    if ((!character && ctx.env?.MULTI_SERVER_ENABLED==='true') || (character && character.accountId!==ctx.userId))
+        throw Error('ECONOMY_SCOPE_REQUIRED');
+    const scope = character ? character.serverId+':g'+character.generation : 'legacy';
+    const rows = nk.sqlQuery('SELECT log_economy.abandon_profile_session($1::uuid,$2,$3::uuid) AS result',
+        [ctx.userId,scope,runId]);
+    const result = rows.length===1 ? parseJsonb(rows[0].result) : null;
+    if (result?.success!==true) throw Error('MATCH_NOT_FOUND');
+    return result;
+}
 
 const abandonRun: nkruntime.RpcFunction = (ctx, _logger, nk, payload) => {
     let req: any;
@@ -297,6 +443,17 @@ const abandonRun: nkruntime.RpcFunction = (ctx, _logger, nk, payload) => {
     ]);
     const stage = objects.find(o => o.collection === "player_stage_runs");
     const storedProfile = objects.find(o => o.collection === "player_profiles");
+    const pointsToDurable = stage?.value?.run_id===runId && Boolean(stage.value.match_session_id);
+    if (runId && (pointsToDurable || (ctx.env?.LOG_CAMPAIGN_DURABLE_ENABLED==='true' && stage?.value?.run_id!==runId))) {
+        try {
+            if (encounterId) throw Error('INVALID_MATCH_REQUEST');
+            return JSON.stringify(abandonDurableCampaign(ctx,nk,runId));
+        } catch (error) {
+            if (String(error).includes('ITEM_RESULT_REJECTED'))
+                return JSON.stringify({success:false,code:'ITEM_RESULT_REJECTED',message:'Reconcile items before exiting'});
+            return economyMatchError(error);
+        }
+    }
     if ((runId && (!stage || String(stage.value.run_id || "") !== runId))
         || (encounterId && (!storedProfile || String((storedProfile.value.breakthrough || {}).encounter_id || "") !== encounterId))) {
         return JSON.stringify({success: false, message: "Run identity no longer matches"});
@@ -332,19 +489,35 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
     nk: nkruntime.Nakama,
     payload: string
 ): string => {
+    const prof=ctx.env?.C277_PROFILE_TIMINGS==='true';
+    const t0=prof?Date.now():0;
     let request: any = {};
     try { request = JSON.parse(payload || "{}"); }
     catch (_) { return JSON.stringify({ success: false, message: "Invalid payload JSON" }); }
     if (!request || typeof request !== "object" || Array.isArray(request)) return JSON.stringify({success: false, message: "Invalid request"});
     const freshLogin = request.fresh_login === true;
-    const objects = nk.storageRead([
+    const reads = [
         { collection: "player_profiles", key: "main", userId: ctx.userId },
         { collection: "player_heroes", key: "states", userId: ctx.userId },
         { collection: "player_inventory", key: "items", userId: ctx.userId },
         { collection: "player_settings", key: "prefs", userId: ctx.userId },
         { collection: "player_compliance_profiles", key: "profile", userId: ctx.userId },
         { collection: "player_stage_runs", key: "active", userId: ctx.userId },
-    ]);
+    ];
+    let objects = nk.storageRead(reads);
+    const tRead=prof?Date.now():0;
+    let campaignRecoveryRunId = "";
+    const initialRun = objects.find(o => o.collection === "player_stage_runs")?.value;
+    if (freshLogin && initialRun?.match_session_id && initialRun.status === "active") {
+        try {
+            abandonDurableCampaign(ctx,nk,String(initialRun.run_id));
+            objects = nk.storageRead(reads);
+        } catch (error) {
+            if (!String(error).includes('ITEM_RESULT_REJECTED')) return economyMatchError(error);
+            // Financial reconciliation only; LoadingScreen closes the pouch and abandons.
+            campaignRecoveryRunId = String(initialRun.run_id);
+        }
+    }
 
     const result: any = { profile: {}, heroes: {}, inventory: {}, settings: {}, compliance_profile: {} };
     let profileObject: nkruntime.StorageObject | null = null;
@@ -364,11 +537,23 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
     // Repair incomplete accounts and migrate legacy hero IDs during load. This
     // makes a failed first bootstrap recoverable on the next login.
     const repairWrites: nkruntime.StorageWriteRequest[] = [];
+    const ledgerWrites: unknown[] = [];
+    let importedScope = "";
+    if (ctx.env?.LOG_ECONOMY_ENABLED === "true" && ctx.userId) {
+        const character = characterContext(nk);
+        if ((!character && ctx.env?.MULTI_SERVER_ENABLED === "true") || (character && character.accountId !== ctx.userId))
+            return economyProfileError(Error("ECONOMY_SCOPE_REQUIRED"));
+        const scope = character ? character.serverId + ":g" + character.generation : "legacy";
+        if (nk.sqlQuery("SELECT 1 FROM log_economy.resource_profile_scope WHERE user_id=$1::uuid AND scope=$2", [ctx.userId,scope]).length)
+            importedScope = scope;
+    }
 	// Combat is intentionally not resumable. A new authenticated session
 	// abandons a still-live server run, so account-wide actions cannot remain
 	// locked until its two-hour lease expires. Ordinary profile refreshes omit
 	// fresh_login and never alter an active combat run.
-	if (freshLogin && activeRunObject) {
+    const durableRun = Boolean(activeRunObject?.value?.match_session_id);
+    if (campaignRecoveryRunId) result.campaign_recovery_run_id = campaignRecoveryRunId;
+	if (freshLogin && activeRunObject && !durableRun) {
 		const activeRun: any = activeRunObject.value && typeof activeRunObject.value === "object" ? activeRunObject.value : {};
 		if (String(activeRun.status || "") === "active") {
 			activeRun.status = "abandoned";
@@ -387,22 +572,32 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
         repairWrites.push({collection:"player_profiles",key:"main",userId:ctx.userId,value:result.profile,
             permissionRead:1,permissionWrite:0,version:profileObject.version});
     }
-    if(freshLogin&&profileObject&&(result.profile.activity||{}).type==='combat'){
+    if(freshLogin&&!(durableRun&&activeRunObject?.value?.status==="active")&&profileObject&&(result.profile.activity||{}).type==='combat'){
         delete result.profile.activity;
         if(!repairWrites.some(w=>w.collection==='player_profiles'))repairWrites.push({collection:'player_profiles',key:'main',userId:ctx.userId,value:result.profile,version:profileObject.version,permissionRead:1,permissionWrite:0});
     }
+    const tPreHeroes=prof?Date.now():0;
     const canonicalHeroes = canonicalHeroStates(nk, result.heroes);
     for (const hero of canonicalHeroes) {
         const next=Number(hero.level)>=progressionMaxHeroLevel(nk)?0:progressionNextHeroExp(nk,Number(hero.level||1));
         hero.exp=Math.min(Math.max(0,Number(hero.exp||0)),next);
         hero.next_level_exp=next;
     }
+    const tPostHeroes=prof?Date.now():0;
     const heroesChanged = !result.heroes || JSON.stringify(result.heroes.heroes || []) !== JSON.stringify(canonicalHeroes);
     if (heroesChanged) {
+        const previousOwned = (Array.isArray(result.heroes?.heroes) ? result.heroes.heroes : [])
+            .filter((hero: any) => hero?.owned === true).map((hero: any) => hero.hero_id).sort();
+        const nextOwned = canonicalHeroes.filter(hero => hero.owned).map(hero => hero.hero_id).sort();
         result.heroes = { heroes: canonicalHeroes, _iap_reward_ids: result.heroes && result.heroes._iap_reward_ids ? result.heroes._iap_reward_ids : [] };
         const previousHero = objects.find((obj: any) => obj.collection === "player_heroes");
-        repairWrites.push({ collection: "player_heroes", key: "states", userId: ctx.userId,
-            value: result.heroes, permissionRead: 1, permissionWrite: 0, version: previousHero ? previousHero.version : "*" });
+        if (importedScope && JSON.stringify(previousOwned) !== JSON.stringify(nextOwned)) {
+            if (!previousHero) return economyProfileError(Error("PROFILE_VERSION_CONFLICT"));
+            ledgerWrites.push({collection:"player_heroes",expected_version:previousHero.version,value:result.heroes});
+        } else {
+            repairWrites.push({ collection: "player_heroes", key: "states", userId: ctx.userId,
+                value: result.heroes, permissionRead: 1, permissionWrite: 0, version: previousHero ? previousHero.version : "*" });
+        }
     }
     const inventoryWasMissing = !result.inventory || Object.keys(result.inventory).length === 0;
     if (inventoryWasMissing) {
@@ -428,7 +623,9 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
         }
     }
 
+    const tPreMon=prof?Date.now():0;
     result.monetization = buildMonetizationResponse(nk, ctx.userId, monetizationMode(ctx));
+    const tPostMon=prof?Date.now():0;
 
     if (result.profile && typeof result.profile === "object" && Object.keys(result.profile).length > 0) {
         let profileChanged = cultivationEnsureProfile(nk, result.profile, freshLogin);
@@ -490,7 +687,18 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
             result.profile.unlocked_stages = uStages;
             profileChanged = true;
         }
-        if (profileChanged && profileObject) {
+        if (importedScope && (ledgerWrites.length || result.profile.stamina !== currentStamina)) {
+            if (!profileObject) return economyProfileError(Error("PROFILE_VERSION_CONFLICT"));
+            try {
+                const request: EconomyProfileCommand = {
+                    scope: importedScope, requestId: nk.uuidv4(), source: "profile_load",
+                    command: {profile_version: profileObject.version}, prior: null
+                };
+                economyProfileCommit(ctx,nk,request,profileObject.version,result.profile,{success:true},ledgerWrites);
+            } catch (error) {
+                return economyProfileError(error);
+            }
+        } else if (profileChanged && profileObject) {
             nk.storageWrite([{ collection: "player_profiles", key: "main", userId: ctx.userId,
                 value: result.profile, permissionRead: 1, permissionWrite: 0, version: profileObject.version }]);
         }
@@ -498,14 +706,17 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
 
     if (result.profile && typeof writePlayerLeaderboardRecords === "function") {
         try { writePlayerLeaderboardRecords(nk,ctx.userId,result.profile,result.profile.display_name); }
-        catch (e) { logger.warn("Weekly/profile leaderboard sync deferred: " + String(e)); }
+        catch (e) { logger.warn("Weekly/profile leaderboard sync deferred"); }
     }
+    const tPostLb=prof?Date.now():0;
     const vip = result.monetization.vip;
     if (vip && vip.configured) {
         result.profile.vip = vip.level;
         result.profile.vip_exp = vip.exp;
         result.profile.vip_progress = vip;
     }
+    if(prof)logger.info('C277_PROF load_player_profile total=%d read=%d heroes=%d mon=%d postMon=%d lb=%d',
+      tPostLb-t0, tRead-t0, tPostHeroes-tPreHeroes, tPostMon-tPreMon, tPostLb-tPostMon, tPostLb-t0);
     return JSON.stringify(result);
 };
 const saveComplianceProfile: nkruntime.RpcFunction = (

@@ -1,0 +1,57 @@
+{
+  "observed_at": "2026-11-25T14:18:20.177409+00:00",
+  "status": "PASS",
+  "checks": {
+    "fresh_login_no_resume": {
+      "status": "PASS",
+      "save_match_checkpoint_code": "MATCH_RESUME_DISABLED",
+      "resume_match_session_code": "MATCH_RESUME_DISABLED",
+      "interrupted_match_status_after_relogin": "expired",
+      "new_match_started_after_relogin": true
+    },
+    "campaign_pack_and_shadow": {
+      "status": "PASS",
+      "match_status": "settled",
+      "pack_sha256_populated": true,
+      "shadow_verdict": "accepted",
+      "replay_success": true
+    },
+    "talisman_cast_e2e": {
+      "status": "PASS",
+      "cast_seq": 1,
+      "uses_left": 2,
+      "durability": 99,
+      "replay_same_durability": true
+    },
+    "trial_tower_and_sweep_e2e": {
+      "status": "PASS",
+      "highest_cleared": 1,
+      "tower_finish_replay_ok": true,
+      "campaign_sweep_options_count": 1,
+      "tower_sweep_preview_success": true
+    },
+    "tribulation_e2e": {
+      "status": "PASS",
+      "old_level": 9,
+      "new_level": 10,
+      "waves": 2,
+      "replay_ok": true
+    },
+    "account_link_guard_and_clean": {
+      "status": "PASS",
+      "c277_account_blocked_code": "ACCOUNT_LINK_ECONOMY_TRANSFER_REQUIRED",
+      "clean_link_winner_id": "e026a2f2-3b94-4cd8-9ce2-a279072d8b83",
+      "clean_link_replay": true
+    }
+  },
+  "clone_ledger_mismatch_count": 0,
+  "dev_fingerprint_exact_match": true,
+  "dev_fingerprint": {
+    "balance_rows": 124,
+    "storage_count": 117,
+    "operation_rows": 77,
+    "storage_digest": "800dd99ef0488a5a9ad2c240be302d57",
+    "legacy_open_pouches": 1,
+    "virtual_users_leaked": 0
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "status": "SUPERSEDED",
+  "contract_version": "1.72.0",
+  "recorded_at": "2026-11-17T15:08:08.299873+00:00",
+  "scope": "actual legacy campaign settlement planner/commit separation and internal frozen reward policy; no durable public settlement routing",
+  "targeted_commands": {
+    "test_first_clear_exp.cjs": {
+      "exit_code": 0,
+      "output": "PASS first-clear EXP: normal first/repeat/difficulty/loss/replay/conflict, active EXP boost; training victory/defeat/repeat grant zero User/Hero EXP\nPASS C186 campaign EXP: legacy overflow capped; normal hero level progression preserved\nPASS C225 persistent hero reaches 70 under account cap; max EXP is zero\nPASS C277 settlement preparation: real planner has no writes/events/leaderboard, ordered observations, failed CAS emits nothing, terminal replay no effects\nPASS C277 frozen settlement reward plan: snapshot grade/EXP/cap/loot/tickets, zero multiplier, no current reward policy reads or side effects, route/config rejection"
+    },
+    "test_stage_reward_ads.cjs": {
+      "exit_code": 0,
+      "output": "PASS C134: real settlement/prepare/grant, EXP+Gold+identical loot x2, forged data ignored, replay/CAS/crash recovery, five/day/reset, loss/training/cancel blocked and dynamic System amounts/limits"
+    }
+  },
+  "counts": {
+    "sql_groups": 155,
+    "native_groups": 96,
+    "static_pass_lines": 102
+  },
+  "source_sha256": {
+    "nakama/data/modules/progression_rpc.ts": "f477c9dfbf1e814627fb9a9d6f5de3e9508b9671fbef5119df1368232b8507a6",
+    "nakama/data/modules/build/progression_rpc.js": "9651c3dc5c2c6d8fa58917466d802f74cc8d9974776e3845cbc98e4d0fc9c326",
+    "tests/test_first_clear_exp.cjs": "6fb89c5d93e38377a2be1dba21f2198f861bb7781aec21a982a97632717d598d",
+    "tests/test_stage_reward_ads.cjs": "2dae2535fb6dafc02ac843706a872938d42ec0c4b480615a89f0201fdfcb23f6",
+    "tests/run_static_tests.ps1": "9fd05607274e03758a512d8010c8b01ebab331f7bcf07928908a07f8194f0e1f",
+    "docs/contracts/C277_LOG_SANITY_QUERY.md": "d982c84ef4081c6d86a65ab0395fd541c513ebfdf293e98832eaae6e0fa0f6db",
+    "docs/contracts/REGISTRY.json": "706b5528b0a32944601a338dff4fbb530b20b2eb8f3175a5148e7c8b27e40698",
+    "docs/INDEX.md": "b587597ed26e3437ece98ef269936f2115c35079df874649a32d33a9bc2db23c"
+  },
+  "report_sha256": {
+    "C277_SETTLEMENT_PLAN_SQL_TESTS.json": "ec0140df6475bba228891dfef8eb9301e0e6be28659fe372da20917a2dfc5c03",
+    "C277_NAKAMA_BRIDGE_TESTS.json": "fd9ebec8fc25e2698eba59bc81c693ba77363d4d63cd76a2f1e9159fa5017e35",
+    "C277_CAMPAIGN_START_PREPARE_TESTS.json": "eccd772e25a8750a0794b2fcd5670e8c52fb5d21b817df8d63cebad1f441c188"
+  },
+  "commands": {
+    "build": {
+      "exit_code": 0,
+      "log_sha256": "bd5ace8f6afe665ce037a441005d2157db4efcd9a2ebbef6a7c4fb9309bf4f8c"
+    },
+    "server_static": {
+      "exit_code": 0,
+      "log_sha256": "a7d9b0b720b3d38c33b996e3a4b216f50114b01931a9617d9940a89d822ada0a"
+    },
+    "sql": {
+      "exit_code": 0
+    },
+    "native": {
+      "exit_code": 0,
+      "godot_http": "NOT_RUN"
+    }
+  },
+  "limitations": [
+    "Node settlement tests isolate cultivation/unlocks/event/leaderboard catalogs; native fixture still does not execute actual settlement business planner",
+    "frozen rewards do not yet bind persistent growth, boosts, durability and unlock/cultivation policies",
+    "no atomic source event progress or public start/settlement SQL routing",
+    "no Godot SDK HTTP rerun, deployment, load/mobile, retention or observation acceptance"
+  ],
+  "superseded_by": "C277_FROZEN_DURABILITY_ACCEPTANCE.json",
+  "superseded_reason": "Frozen equipment integration changed shared runtime and regenerated native/component proof; retain v1.72 as historical evidence."
+}

@@ -5,35 +5,35 @@
       "atk": 2.6,
       "def": 3,
       "attack_speed": 0.5425,
-      "move_speed": 116
+      "move_speed": 92.8
     },
     "damage": {
       "hp": 18,
-      "atk": 6,
+      "atk": 4,
       "def": 0.25,
       "attack_speed": 0.5075,
-      "move_speed": 118
+      "move_speed": 94.4
     },
     "ranger": {
       "hp": 23.5,
       "atk": 2.4,
       "def": 1.2,
       "attack_speed": 1.05,
-      "move_speed": 114
+      "move_speed": 91.2
     },
     "medium": {
       "hp": 48,
       "atk": 2.3,
       "def": 1,
       "attack_speed": 0.525,
-      "move_speed": 179.2
+      "move_speed": 143.36
     },
     "runner": {
       "hp": 37,
       "atk": 1.25,
       "def": 0.3,
       "attack_speed": 1.092,
-      "move_speed": 214.4
+      "move_speed": 171.52
     }
   },
   "boss_elements": {
@@ -41,36 +41,36 @@
       "hp": 2816,
       "atk": 4.16,
       "def": 18,
-      "attack_speed": 1.302,
-      "move_speed": 290
+      "attack_speed": 0.651,
+      "move_speed": 116
     },
     "fire": {
       "hp": 2304,
       "atk": 4.8,
       "def": 6,
-      "attack_speed": 1.218,
-      "move_speed": 295
+      "attack_speed": 0.609,
+      "move_speed": 118
     },
     "metal": {
       "hp": 3008,
       "atk": 3.84,
       "def": 14.4,
-      "attack_speed": 1.26,
-      "move_speed": 285
+      "attack_speed": 0.63,
+      "move_speed": 114
     },
     "water": {
       "hp": 3072,
       "atk": 3.68,
       "def": 12,
-      "attack_speed": 1.26,
-      "move_speed": 280
+      "attack_speed": 0.63,
+      "move_speed": 112
     },
     "wood": {
       "hp": 2368,
       "atk": 4,
       "def": 7.2,
-      "attack_speed": 1.638,
-      "move_speed": 335
+      "attack_speed": 0.819,
+      "move_speed": 134
     }
   }
 }

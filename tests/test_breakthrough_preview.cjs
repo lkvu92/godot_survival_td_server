@@ -11,6 +11,10 @@ const progression = JSON.parse(fs.readFileSync(path.join(root, 'data/progression
 context.parseJsonb = value => typeof value === 'string' ? JSON.parse(value) : value;
 context.getRemoteConfigValue = (_nk, _module, _key, fallback) => fallback;
 const nk = {sqlQuery(sql) {
+  // Required remote stamina dependency for level-up; preview assertions stay unchanged.
+  if (sql.includes('remote_config_releases')) return [{config_version:1,snapshot:{system:{
+    stamina_max:100,stamina_storage_max:200,stamina_purchase_amount:15,stamina_purchase_prices:[2,3],
+    stamina_regen_interval_sec:60,stamina_regen_amount:1,stamina_ad_reward:15}}}];
   if (sql.includes('game_config')) return [{value: progression}];
   throw Error('Unexpected SQL: ' + sql);
 }};

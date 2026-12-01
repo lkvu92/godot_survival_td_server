@@ -1,0 +1,148 @@
+{
+  "date": "2026-11-23",
+  "contract_version": "1.139.1",
+  "status": "PARTIAL",
+  "owner": "current user (explicit confirmation)",
+  "environment": "local dev read-only; integration on disposable fixtures",
+  "checks": [
+    {
+      "name": "Build Nakama",
+      "status": "PASS",
+      "detail": "Runtime packaging verified",
+      "log": "tmp/C277_20261123_build.log",
+      "log_sha256": "01e74f30fa498fbf3aea7d64ab659068a46d3b66481107410235cff08c50a6f4"
+    },
+    {
+      "name": "C277 Node",
+      "status": "PASS",
+      "detail": "26 standalone suites; JSONB run separately",
+      "log": "tmp/C277_20261123_node_units.log",
+      "log_sha256": "1a4e763dc7804caa1f6212ff0e6fbffcf5bbf92150a24d694aed243eaef76ed7"
+    },
+    {
+      "name": "JSONB PostgreSQL",
+      "status": "PASS",
+      "detail": "1275 cases in disposable PostgreSQL",
+      "log": "tmp/C277_20261123_jsonb.log",
+      "log_sha256": "7b2d0f7b9f449c2fa0284ea91e5de7e7da862dfc249e186c38ca64a5b4614877"
+    },
+    {
+      "name": "C277 Python unit",
+      "status": "PASS",
+      "detail": "30 tests",
+      "log": "tmp/C277_20261123_python_units.log",
+      "log_sha256": "755a16f4854c69ae67faa2b61164943c0c5abdb3355c38e28a5bfaa11a7a3198"
+    },
+    {
+      "name": "Worker/query/health/PITR",
+      "status": "PASS",
+      "detail": "110 groups; corrected bounded heartbeat wait",
+      "log": "tmp/C277_20261123_worker.log",
+      "log_sha256": "31a711259dd0bfc6974622967096e89e26ead4341b210381af9f4b289b9f9438"
+    },
+    {
+      "name": "Nakama/Godot HTTP",
+      "status": "PASS",
+      "detail": "163 native groups, 72 Godot HTTP checks; fixture readiness and session injected",
+      "log": "tmp/C277_20261123_native.log",
+      "log_sha256": "a0c0933ab12e1101e67fd75e41c0784f0fe36f410afe1f326e36da971c360828"
+    },
+    {
+      "name": "Multi-server/link",
+      "status": "PASS",
+      "detail": "Native multi-server suite; both link commits reject C277 state without changing ownership",
+      "log": "tmp/C277_20261123_link.log",
+      "log_sha256": "13d83b08a1a3adc4f5eda5d32d556e5c3e665b4ae2c6ca74c0987cb45b1a6f40"
+    },
+    {
+      "name": "Client standalone static",
+      "status": "PASS",
+      "detail": "Standalone client static passes",
+      "log": "tmp/C277_20261123_client_only.log",
+      "log_sha256": "a336b795d1baa2847a34d9f0d40a24a30af2ba1124f461d1aee8d31b8206fa18"
+    },
+    {
+      "name": "Server full static",
+      "status": "FAIL",
+      "detail": "test_campaign_levelled.cjs:14: expected 11, actual 15; gameplay unchanged",
+      "log": "tmp/C277_20261123_static.log",
+      "log_sha256": "e9c306e40e3aac9d3e28a92b99c250c57864a62ec0a68d4e1130f4a1a12a6b56"
+    },
+    {
+      "name": "Cross-repository static",
+      "status": "FAIL",
+      "detail": "Hero 3 skill level gates mismatch",
+      "log": "tmp/C277_20261123_client_static.log",
+      "log_sha256": "cf4f4bb4c1e46717b36bc1011b5a4ce960d891712012c111c032167f1ec2f8d2"
+    },
+    {
+      "name": "Dev schema clone",
+      "status": "PASS",
+      "detail": "17 migrations applied twice to disposable clone; no target data changed"
+    }
+  ],
+  "source_sha256": {
+    "tests/test_logging_event_progress.cjs": "340f5a240712258c160158d318a655544f28307112ae37556a0981cf912bf748",
+    "tests/test_logging_export_worker.py": "9c3e7b224903eaa496b29125daecc318db4add076cd7027e877d7491d428794b",
+    "tests/run_static_tests.ps1": "b20f58226e6946adc845d84565d529bdf6cbcf21f8606bc99149d9853d725e09",
+    "nakama/data/build/index.js": "dd4cffb4eb592d4ed5ea5afff1c6ae5fe404ee36aceab01b6a1966f38ed810a3",
+    "tools/logging_archive_query.py": "46603941c096bda1f9c89faa601747d49644dc03b8a48565c355f6767154702c",
+    "tools/logging_pipeline_health.py": "f9176b06d80cf5e3ca5daeaee48aaf7b3708d6f36c19eaf0fc84b66c9d11458f",
+    "tools/logging_export_worker.py": "203b4c13bc9cb49159f2ef634c9dfb6c80060f545f31961b1e50339e7639d3dd",
+    "tools/logging_compaction_worker.py": "f7d6263aad6ed4c21a450f6c6a67aace89ebc21da9a778056f9e39eb5c485ad6",
+    "nakama/data/modules/account_link.ts": "c6035059931769fb441a03bbf0325c3da72645bfb9837735bd21f56cd9822b0e"
+  },
+  "evidence_sha256": {
+    "docs/reports/C277_REVALIDATION_WORKER_20261123.json": "60bb9badf90c7c9d0058c398ca9124cb580527d8ddff7aaad6ae7d10090004d7",
+    "docs/reports/C277_NAKAMA_BRIDGE_TESTS.json": "01412d775adb533f7a4ae05f701b9114020ab6c1187052796f93ad538d242dd6",
+    "docs/reports/C277_GODOT_HTTP_TESTS.json": "49f54a993e3536802de87f46c66de39079240ab1f7ad0a72644bcc5eff0ae4a1",
+    "docs/reports/C277_DEV_PREFLIGHT_20261123.json": "0dd6c8bde91b4b908e1efeafd3cc025df9fab37736c216404d6b06cb6b22ed0b",
+    "docs/reports/C277_DEV_SCHEMA_REHEARSAL_20261123.json": "3222ff3102489777aae0a19ffeb190e0a89d0cd9606c3d70e967c3bc2bcd725f",
+    "docs/reports/C277_EVENT_PROGRESS_ADAPTER_TESTS.json": "6de0d1c1af0146f920388e8548abf58dc619ad6f85cd4842a1ef411bdd3ed224"
+  },
+  "native_runtime_hashes_match": {
+    "combat_power.js": true,
+    "feature_unlocks.js": true,
+    "mailbox.js": true,
+    "config_rpc.js": true,
+    "progression_rpc.js": true,
+    "resource_rpc.js": true,
+    "inventory_rpc.js": true,
+    "sweep_rpc.js": true,
+    "monetization_rpc.js": true,
+    "monetization_tables.js": true,
+    "weekly_leaderboard.js": true,
+    "character_repository.js": true,
+    "server_weekly.js": true,
+    "server_context.js": true,
+    "spirit_root_rpc.js": true,
+    "enemy_catalog_rpc.js": true,
+    "account_identity.js": true,
+    "account_link.js": true,
+    "daily_checkin_rpc.js": true,
+    "event_service_rpc.js": true,
+    "gift_codes.js": true,
+    "player_rpc.js": true,
+    "main.js": true
+  },
+  "worker_hashes_match": {
+    "worker_sha256": true,
+    "query_sha256": true,
+    "compaction_sha256": true,
+    "health_sha256": true
+  },
+  "fixture_corrections": [
+    "Stub eventConfig directly rather than triggering a relational lookup whose catch swallowed the SQL mock assertion",
+    "Poll up to 20 seconds for renewal instead of assuming 11 seconds covers connection establishment and the 10-second heartbeat; renewal assertion retained"
+  ],
+  "blockers": [
+    "Full server static campaign expected 11/actual 15",
+    "Cross-repository Hero 3 skill gates mismatch",
+    "Local dev C277 schema absent and runtime flags unset",
+    "Remaining writer coverage, atomic account-link ownership/replay transfer and cutover not completed",
+    "Real bootstrap/login/combat/disconnect/relogin/mobile acceptance not run",
+    "Target object store IAM, host scheduler, delivered alerts, retention and observation period not accepted"
+  ],
+  "live_dev_changes": false,
+  "gates_closed": []
+}

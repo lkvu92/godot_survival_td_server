@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "scope": "pure combat sanity semantics (G2.08); server-owned thresholds and public mode routing tested separately",
+  "checks": [
+    "decode_match_wave_counters_preserves_legacy_validator_and_observer_parity",
+    "overkill_clamp_and_dmg_max_hit_rounding_boundary",
+    "cross_wave_backlog_kills_allowed_when_cumulative_invariant_holds",
+    "summon_budget_bounds_extra_kills",
+    "aoe_dot_and_enemy_heal_budget_bound_dmg_total",
+    "cumulative_dmg_too_low_and_hp_bypass_execute_toggle",
+    "player_heal_and_shield_zero_hp_loss_never_rejected",
+    "cooldown_reduction_floor_charge_bonus_and_skill_cd_violation",
+    "mode_differentiation_and_wave_count_mismatch",
+    "deterministic_no_rng_and_immutable_inputs"
+  ],
+  "artifact_sha256": {
+    "nakama/data/modules/build/resource_rpc.js": "65b2af12a64afd14eec310a1a420436bc1fc7bb9cb6745ddc92eae33bfd37aca",
+    "nakama/data/modules/resource_rpc.ts": "d43c1f52e7e5fb6620eca71b365c29a6dd1c251c65a9e76633d3db484ba6cc7e",
+    "docs/C277_COMBAT_SANITY_SEMANTICS.md": "5249b980b5019c71940055e7d324ed0b0ae42ba98ccabf98eb1934e5c0dd8e81",
+    "tests/test_logging_combat_sanity_semantics.cjs": "d272b69ffb635ee8bd18c1257e59071fdb35c108c5351f8d37a2335cfab17b49"
+  },
+  "not_covered": [
+    "wall/game time & time_scale (G2.09)",
+    "in-run card offer/seed validation (G2.10)",
+    "public shadow traffic calibration (G2.13)"
+  ]
+}

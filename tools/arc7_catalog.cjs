@@ -7,16 +7,19 @@ const {rebalanceWaveExp}=require('./campaign_wave_exp.cjs');
 const ARC='arc_van_yeu_co_linh',VERSION=1,SEED=70261029;
 const ELEMENTS=['metal','water','wood','fire','earth'];
 const SPECIES=[
- ['pha_son_cu_vien','Phá Sơn Cự Viên','C01','beast_melee',2600,200,25,78,70,.58],
- ['huyet_man_cuong_su','Huyết Man Cuồng Sư','C02','beast_melee',2100,185,18,95,65,.72],
- ['co_giap_long_te','Cổ Giáp Long Tê','C03','beast_dash',4400,250,48,65,170,.42],
- ['doc_tich_man_ngac','Độc Tích Man Ngạc','C04','beast_bolt',1500,160,12,65,330,.48],
- ['loi_trao_hung_bi','Lôi Trảo Hùng Bi','C05','beast_melee',3000,230,32,72,80,.48],
- ['huyen_lan_long_bao','Huyền Lân Long Báo','C06','beast_dash',1800,175,15,110,195,.65],
- ['man_cot_toan_nghe','Man Cốt Toan Nghê','C07','beast_bolt',1800,190,23,70,350,.42],
+ ['pha_son_cu_vien','Phá Sơn Cự Viên','C01','beast_melee',2600,200,25,62.4,70,.58],
+ ['huyet_man_cuong_su','Huyết Man Cuồng Sư','C02','beast_melee',2100,185,18,76,65,.72],
+ ['co_giap_long_te','Cổ Giáp Long Tê','C03','beast_dash',4400,250,48,52,170,.42],
+ ['doc_tich_man_ngac','Độc Tích Man Ngạc','C04','beast_bolt',1500,160,12,52,330,.48],
+ ['loi_trao_hung_bi','Lôi Trảo Hùng Bi','C05','beast_melee',3000,230,32,57.6,80,.48],
+ ['huyen_lan_long_bao','Huyền Lân Long Báo','C06','beast_dash',1800,175,15,88,195,.65],
+ ['man_cot_toan_nghe','Man Cốt Toan Nghê','C07','beast_bolt',1800,190,23,56,350,.42],
 ];
 const BOSSES=['bach_ho_yeu_vuong','chu_tuoc_nu_vuong'];
-const BLOODLINE_DEFINITION={id:'beast_bloodline',display_name:'Cổ Huyết Bạo Thể',description:'Một lần khi HP thấp: tăng sát thương và tốc độ di chuyển; không hồi máu.',params:{hp_below_pct:.3,atk_multiplier:1.35,move_speed_multiplier:1.15,max_triggers:1,duration_seconds:null,manual_activation:false}};
+const BLOODLINE_PARAMS={hp_below_pct:.3,atk_multiplier:1.35,move_speed_multiplier:1.15,max_triggers:1,duration_seconds:null,manual_activation:false};
+const BLOODLINE_MACHINE_ROWS=['Trigger once when HP < 30% Max HP (max_triggers=1, no heal)','ATK x1.35 (+35%) | Move SPD x1.15 (+15%)'];
+const BLOODLINE_UI_ROWS=['Kích hoạt 1 lần khi Sinh Lực dưới 30% (không hồi máu)','Tăng +35% Công Kích và +15% Tốc Chạy vĩnh viễn'];
+const BLOODLINE_DEFINITION={id:'beast_bloodline',display_name:'Cổ Huyết Bạo Thể',description:'Một lần khi HP thấp (<30% Max HP): ATK x1.35, Move SPD x1.15; max_triggers=1; không hồi máu.',params:BLOODLINE_PARAMS,ui_description:'Khi lâm nguy dưới 30% Sinh Lực, Cổ Huyết Bạo Thể thức tỉnh bùng phát hung uy.',description_rows:BLOODLINE_MACHINE_ROWS,ui_description_rows:BLOODLINE_UI_ROWS,levels:Array.from({length:5},(_,i)=>({level:i+1,params:{...BLOODLINE_PARAMS},description_rows:[...BLOODLINE_MACHINE_ROWS],ui_description_rows:[...BLOODLINE_UI_ROWS]}))};
 const NAMES=['Cổ Lĩnh Ngoại Vi','Tử Chướng U Lâm','Huyết Ngân Thú Đạo','Cự Cốt Sơn Khê','Bạch Hổ Vương Đình','Yêu Mạch Thâm Lâm','Vạn Cốt Huyết Địa','Liệt Vũ Cổ Thụ','Xích Hà Cấm Lĩnh','Chu Tước Huyết Sào'];
 const clone=x=>JSON.parse(JSON.stringify(x)),round=x=>Math.round(x*1e6)/1e6;
 const stageId=i=>`stage_7_${String(i).padStart(2,'0')}`;
@@ -39,7 +42,7 @@ function buildEnemies(){const rows=[];for(const e of ELEMENTS){for(const [id,nam
  const extra=type==='beast_dash'?{dash_distance:code==='C03'?160:200,dash_duration:code==='C03'?.5:.32,warning_time:.65}:type==='beast_bolt'?{projectile_speed:code==='C04'?260:320,projectile_lifetime:3.5,hit_radius:16}:{};
  if(code==='C04')extra.effects=[{id:'poison',duration:3,dps:20,tick_interval:.75}];
  rows.push({id:variant(id,e),display_name:name,element:e,attack_type:type==='beast_bolt'?'ranged':'melee',visual_scale:.26,balance_reference_level:60,attributes:{hp,atk,def,move_speed:speed,attack_range:range,attack_speed:round(as*.7),projectile_speed:320,crit_rate:0,crit_damage:1.5},collision_radius:25,skills:[],generic_skills:[{id:'debuff_resistance',display_name:'Yêu Thể Bất Phược',params:{effect_ids:['root'],duration_multiplier:0,duration_seconds:null}},bloodline()],attack_skill:skill(code,type,code==='C05'?85:65,1,extra),reward:{exp:1,gold:100}});
- }for(const [i,id] of BOSSES.entries()){const skills=bossSkills(i===1);rows.push({id:variant(id,e),display_name:i===0?'Bạch Hổ Yêu Vương':'Chu Tước Nữ Vương',element:e,attack_type:i===0?'melee':'ranged',is_boss:true,boss_scale:1,boss_visual_scale:.48,visual_scale:.48,balance_reference_level:60,collision_radius:38,attributes:{hp:i===0?170000:145000,atk:i===0?550:500,def:i===0?40:35,move_speed:i===0?80:60,attack_range:i===0?110:500,attack_speed:round((i===0?.5:.35)*.7),projectile_speed:320,crit_rate:0,crit_damage:1.5},skills:[],generic_skills:[{id:'debuff_resistance',params:{effect_ids:['root'],duration_multiplier:0,duration_seconds:null}},bloodline(i===0)],attack_skill:clone(skills[0]),boss_skills:skills,reward:{exp:1,gold:1000}});}}
+ }for(const [i,id] of BOSSES.entries()){const skills=bossSkills(i===1);rows.push({id:variant(id,e),display_name:i===0?'Bạch Hổ Yêu Vương':'Chu Tước Nữ Vương',element:e,attack_type:i===0?'melee':'ranged',is_boss:true,boss_scale:1,boss_visual_scale:.48,visual_scale:.48,balance_reference_level:60,collision_radius:38,attributes:{hp:i===0?170000:145000,atk:i===0?550:500,def:i===0?40:35,move_speed:i===0?32:24,attack_range:i===0?110:500,attack_speed:round((i===0?.5:.35)*.7*.5),projectile_speed:320,crit_rate:0,crit_damage:1.5},skills:[],generic_skills:[{id:'debuff_resistance',params:{effect_ids:['root'],duration_multiplier:0,duration_seconds:null}},bloodline(i===0)],attack_skill:clone(skills[0]),boss_skills:skills,reward:{exp:1,gold:1000}});}}
  for(const enemy of rows) for(const attack of [enemy.attack_skill,...(enemy.boss_skills||[])]) if(attack)attack.element=enemy.element;
  return require("./creep_boss_skill_atlas.cjs").project(rows);}
 function buildStages(){const result=[];for(let i=1;i<=10;i++){const random=rng(SEED+i*1009),factor=round(1+(i-1)*.035);const stage={id:stageId(i),arc_id:ARC,level:60+i,order:i,display_name:NAMES[i-1],description:'Vạn Yêu Cổ Lĩnh · Rừng Thiêng Đẫm Máu. Đọc hướng đòn, tránh cú vồ và chế ngự cổ huyết bạo thể.',is_boss:i===5||i===10,exp_weight:1,background:'res://assets/bg/arc7_van_yeu_co_linh_bg.jpg',campaign_pressure_version:1,campaign_opening_relief_version:1,stage_rules:{arc7_version:VERSION,generation_seed:SEED+i*1009,balance_reference_level:60,stat_curve:{model:'authored_stage_with_runtime_pressure_v1',stage_factor:factor},element_weights:Object.fromEntries(ELEMENTS.map(e=>[e,20]))},waves:[]};
@@ -52,6 +55,14 @@ function buildStages(){const result=[];for(let i=1;i<=10;i++){const random=rng(S
  regular.forEach((e,k)=>e.modifiers.exp=base+(k<remainder?1:0));if(bossWave)entries[0].modifiers.exp=bossShare;stage.waves.push(wave);
  }result.push(stage);}return result;}
 function equalRunes(table){const groups=new Map();for(const row of table||[]){if(row.group!=='rune')continue;const key=row.item_id.replace(/_(metal|water|wood|fire|earth)_/,'_');if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);}for(const rows of groups.values()){if(rows.length!==5)throw Error('Incomplete rune pool');const weight=rows.reduce((s,r)=>s+r.weight,0)/5;for(const row of rows){row.weight=weight;row.drop_rate=round(weight/100);}}return table;}
+function preserveAuthoredText(row,existing){
+ if(!existing)return row;
+ for(const key of ['display_name','description','ui_description','ui_description_rows'])
+  if(Object.prototype.hasOwnProperty.call(existing,key))row[key]=clone(existing[key]);
+ if(Array.isArray(row.levels)&&Array.isArray(existing.levels))for(const level of row.levels)
+  preserveAuthoredText(level,existing.levels.find(old=>old.level===level.level));
+ return row;
+}
 function buildCatalog(catalog){const stage_levels=[];for(let i=1;i<=10;i++)for(const mode of ['normal','epic','legend']){const template=catalog.stage_levels.find(r=>r.stage_id===`stage_6_${String(i).padStart(2,'0')}`&&r.level_id===mode);if(!template)throw Error('Missing Arc6 economy');const row=clone(template);row.id=`${stageId(i)}_${mode}`;row.stage_id=stageId(i);row.description=`Vạn Yêu Cổ Lĩnh · ${row.display_name} · nền tảng hero Lv60`;row.unlock_condition=mode==='normal'?{stage_id:i===1?'stage_6_10':stageId(i-1),level_id:'normal'}:{stage_id:stageId(i),level_id:mode==='epic'?'normal':'epic'};row.gold_reward+=Math.round(150*(mode==='normal'?1:mode==='epic'?1.8:3));equalRunes(row.loot_table);equalRunes(row.boss_loot_table);row.stage_rules={...(row.stage_rules||{}),balance_reference_level:60,recommendation:{model:'arc7_lv60_base_pending_runtime_v1',requires_balance_reaudit:true}};stage_levels.push(row);}
  const result = {arcs:[{id:ARC,display_name:'Vạn Yêu Cổ Lĩnh',description:'Rừng Thiêng Đẫm Máu. Yêu tộc lấy nhục thân và huyết mạch thượng cổ làm gốc; kẻ yếu là mồi cho kẻ mạnh.',level_min:55,level_max:65,enabled_if:{type:'always'},element:'',order:7,enemy_visual_scale_multiplier:1,boss_skill_ids:[],stage_ids:Array.from({length:10},(_,i)=>stageId(i+1))}],enemies:buildEnemies(),stages:buildStages(),stage_levels};
  const existingArc=catalog.arcs.find(arc=>arc.id===ARC);
@@ -69,9 +80,10 @@ function buildCatalog(catalog){const stage_levels=[];for(let i=1;i<=10;i++)for(c
    if(measured&&measured.passed===measured.cases&&measured.cases>=5){row.recommended_power=measured.max_reference_power;row.stage_rules.recommendation={model:'godot_lv60_neutral_mortal_kite_offered_cards_v1',reference_hero_level:60,cases:measured.cases,passed:measured.passed,minimum_power_search:false};}
   }
  }
+ for(const key of ['enemies','stages','stage_levels'])for(const row of result[key])preserveAuthoredText(row,catalog[key].find(old=>old.id===row.id));
  return result;}
 function loadCatalog(root){return Object.fromEntries(['arcs','enemies','stages','stage_levels','progression','campaign_pressure_profiles','enemy_skills','heroes'].map(k=>[k,JSON.parse(fs.readFileSync(path.join(root,'data',k+'.json'),'utf8'))]));}
-function mergeCatalog(catalog,built){const out=clone(catalog);out.enemy_skills=[...(out.enemy_skills||[]).filter(r=>r.id!==BLOODLINE_DEFINITION.id),clone(BLOODLINE_DEFINITION)];for(const [key,rows]of Object.entries(built)){const ids=new Set(rows.map(r=>r.id));const replacements=new Map(rows.map(r=>[r.id,r]));out[key]=out[key].map(r=>replacements.get(r.id)||r).concat(rows.filter(r=>!catalog[key].some(old=>old.id===r.id)));}const eligible=out.progression.talisman_system.fragment_drop.eligible_stages;if(!eligible.includes('stage_7_10'))eligible.push('stage_7_10');if(!out.campaign_pressure_profiles.profiles.some(r=>r.arc_id===ARC))out.campaign_pressure_profiles.profiles.push({arc_id:ARC,version:1,power_start:1,power_end:1.315,curve:'ease_in_out',opening_allowed_roles:['normal','ranger'],late_requirements:['single_target_check','crowd_check']});return out;}
+function mergeCatalog(catalog,built){const out=clone(catalog);out.enemy_skills=[...(out.enemy_skills||[]).filter(r=>r.id!==BLOODLINE_DEFINITION.id),preserveAuthoredText(clone(BLOODLINE_DEFINITION),(catalog.enemy_skills||[]).find(row=>row.id===BLOODLINE_DEFINITION.id))];for(const [key,rows]of Object.entries(built)){const ids=new Set(rows.map(r=>r.id));const replacements=new Map(rows.map(r=>[r.id,r]));out[key]=out[key].map(r=>replacements.get(r.id)||r).concat(rows.filter(r=>!catalog[key].some(old=>old.id===r.id)));}const eligible=out.progression.talisman_system.fragment_drop.eligible_stages;if(!eligible.includes('stage_7_10'))eligible.push('stage_7_10');if(!out.campaign_pressure_profiles.profiles.some(r=>r.arc_id===ARC))out.campaign_pressure_profiles.profiles.push({arc_id:ARC,version:1,power_start:1,power_end:1.315,curve:'ease_in_out',opening_allowed_roles:['normal','ranger'],late_requirements:['single_target_check','crowd_check']});return out;}
 const combatDigest=b=>crypto.createHash('sha256').update(JSON.stringify({enemies:b.enemies,stages:b.stages})).digest('hex');
 const catalogDigest=b=>crypto.createHash('sha256').update(JSON.stringify(b)).digest('hex');
 if(require.main===module){const mode=process.argv[2];if(!['--write','--check'].includes(mode))throw Error('Use --check or --write');const root=path.join(__dirname,'..'),old=loadCatalog(root),built=buildCatalog(old),next=mergeCatalog(old,built);let changed=0;for(const k of Object.keys(old)){if(JSON.stringify(old[k])===JSON.stringify(next[k]))continue;changed++;if(mode==='--write')fs.writeFileSync(path.join(root,'data',k+'.json'),JSON.stringify(next[k],null,2)+'\n');}console.log(`${mode==='--check'&&changed?'FAIL':'PASS'} C237 catalog: ${changed} files; seed=${SEED}; sha256=${catalogDigest(built)}`);if(mode==='--check'&&changed)process.exitCode=1;}
