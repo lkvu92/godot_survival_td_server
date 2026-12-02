@@ -15830,12 +15830,13 @@ function progressionGameplayBoostMultiplier(profile, resource, now = Date.now())
 function progressionApplyUser(nk, profile, awarded) {
   cultivationEnsureSources(profile);
   let level = Math.max(1, Math.min(progressionMaxUserLevel(nk), Number(profile.level || 1)));
-  let exp = Math.max(0, Number(profile.exp || 0)) + awarded;
+  const priorExp = Math.max(0, Number(profile.exp || 0));
+  let exp = priorExp + awarded;
   let next = progressionNextUserExp(nk, level);
   let gained = 0;
   while (level < progressionMaxUserLevel(nk) && next > 0 && exp >= next) {
     if (isBreakthroughMilestone(nk, level)) {
-      exp = next;
+      exp = Math.max(priorExp, next);
       break;
     }
     exp -= next;
@@ -15844,7 +15845,6 @@ function progressionApplyUser(nk, profile, awarded) {
     next = progressionNextUserExp(nk, level);
   }
   if (level >= progressionMaxUserLevel(nk)) {
-    exp = 0;
     next = 0;
   }
   profile.level = level;
@@ -16939,6 +16939,7 @@ const tribulationAction = (ctx, _logger, nk, payload) => {
   const history = Array.isArray(state.history) ? state.history : [];
   history.push({ level: profile.level, waves, failures, gains: reward.gains });
   profile.breakthrough = cultivationDefaultBreakthrough(history);
+  progressionApplyUser(nk, profile, 0);
   progressionReconcileLevelUnlocks(nk, profile);
   let committed = null;
   if (operation) committed = economyProfileCommit(
@@ -19336,13 +19337,14 @@ var __spreadValues = (a, b) => {
 };
 function getLeaderboardRealmTitle(level) {
   const safeLvl = Math.max(1, Math.floor(level));
-  const tier = Math.max(1, Math.min(10, (safeLvl - 1) % 10 + 1));
-  if (safeLvl >= 61) return `B\xE1n Ti\xEAn T\u1EA7ng ${tier}`;
-  if (safeLvl >= 51) return `\u0110\u1ED9 Ki\u1EBFp T\u1EA7ng ${tier}`;
-  if (safeLvl >= 41) return `H\xF3a Th\u1EA7n T\u1EA7ng ${tier}`;
-  if (safeLvl >= 31) return `Nguy\xEAn Anh T\u1EA7ng ${tier}`;
-  if (safeLvl >= 21) return `K\u1EBFt \u0110an T\u1EA7ng ${tier}`;
-  if (safeLvl >= 11) return `Tr\xFAc C\u01A1 T\u1EA7ng ${tier}`;
+  const tier = safeLvl < 10 ? safeLvl : safeLvl % 10 + 1;
+  if (safeLvl >= 70) return `Ch\xE2n Ti\xEAn T\u1EA7ng ${tier}`;
+  if (safeLvl >= 60) return `B\xE1n Ti\xEAn T\u1EA7ng ${tier}`;
+  if (safeLvl >= 50) return `\u0110\u1ED9 Ki\u1EBFp T\u1EA7ng ${tier}`;
+  if (safeLvl >= 40) return `H\xF3a Th\u1EA7n T\u1EA7ng ${tier}`;
+  if (safeLvl >= 30) return `Nguy\xEAn Anh T\u1EA7ng ${tier}`;
+  if (safeLvl >= 20) return `K\u1EBFt \u0110an T\u1EA7ng ${tier}`;
+  if (safeLvl >= 10) return `Tr\xFAc C\u01A1 T\u1EA7ng ${tier}`;
   return `Luy\u1EC7n Kh\xED T\u1EA7ng ${tier}`;
 }
 function formatThousandsNumber(num) {
@@ -20889,12 +20891,12 @@ const REALM_MILESTONE_DEFAULTS = {
       "body": "Ch\xFAc m\u1EEBng \u0111\u1EA1o h\u1EEFu \u0111\u1ED9t ph\xE1 th\xE0nh c\xF4ng! Ti\xEAn l\u1ED9 ti\u1EBFp t\u1EE5c r\u1ED9ng m\u1EDF t\u1EDBi \u0110\u1ED9 Ki\u1EBFp v\xE0 B\xE1n Ti\xEAn. H\xE3y ti\u1EBFp t\u1EE5c t\xEDch l\u0169y c\u0103n c\u01A1, chu\u1EA9n b\u1ECB cho nh\u1EEFng t\u1EA7ng thi\xEAn ki\u1EBFp ti\u1EBFp theo."
     },
     "60": {
-      "title": "Ch\xFAc m\u1EEBng \u0111\u1ED9t ph\xE1 \u2014 Lv.60 \u2014 \u0110\u1ED9 Ki\u1EBFp k\u1EF3",
-      "body": "Ch\xFAc m\u1EEBng \u0111\u1EA1o h\u1EEFu v\u01B0\u1EE3t thi\xEAn ki\u1EBFp, \u0111\u1EA1t c\u1EA5p 60 \u0110\u1ED9 Ki\u1EBFp k\u1EF3! H\xE3y gi\u1EEF v\u1EEFng \u0111\u1EA1o t\xE2m v\xE0 ti\u1EBFp t\u1EE5c t\xF4i luy\u1EC7n c\u0103n c\u01A1."
+      "title": "Ch\xFAc m\u1EEBng \u0111\u1ED9t ph\xE1 \u2014 Lv.60 \u2014 B\xE1n Ti\xEAn",
+      "body": "Ch\xFAc m\u1EEBng \u0111\u1EA1o h\u1EEFu v\u01B0\u1EE3t thi\xEAn ki\u1EBFp, \u0111\u1EA1t c\u1EA5p 60 B\xE1n Ti\xEAn! Ti\u1EBFn l\u1ED9 ph\xEDa tr\u01B0\u1EDBc ch\u1EC9 c\xF2n m\u1ED9t b\u01B0\u1EDBc t\u1EDBi Ch\xE2n Ti\xEAn; h\xE3y gi\u1EEF v\u1EEFng \u0111\u1EA1o t\xE2m v\xE0 ti\u1EBFp t\u1EE5c t\xF4i luy\u1EC7n c\u0103n c\u01A1."
     },
     "70": {
-      "title": "Ch\xFAc m\u1EEBng \u0111\u1ED9t ph\xE1 \u2014 Lv.70 \u2014 B\xE1n Ti\xEAn",
-      "body": "Ch\xFAc m\u1EEBng \u0111\u1EA1o h\u1EEFu v\u01B0\u1EE3t thi\xEAn ki\u1EBFp, \u0111\u1EA1t c\u1EA5p 70 B\xE1n Ti\xEAn! H\xE3y gi\u1EEF v\u1EEFng \u0111\u1EA1o t\xE2m v\xE0 ti\u1EBFp t\u1EE5c t\xF4i luy\u1EC7n c\u0103n c\u01A1."
+      "title": "Ch\xFAc m\u1EEBng \u0111\u1ED9t ph\xE1 \u2014 Lv.70 \u2014 Ch\xE2n Ti\xEAn",
+      "body": "Ch\xFAc m\u1EEBng \u0111\u1EA1o h\u1EEFu v\u01B0\u1EE3t thi\xEAn ki\u1EBFp, \u0111\u1EA1t c\u1EA5p 70 Ch\xE2n Ti\xEAn! H\xE3y ti\u1EBFp t\u1EE5c t\xF4i luy\u1EC7n t\u1EDBi \u0111\u1EC9nh phong v\u1ECB di\u1EC7n Lv.79."
     }
   }
 };
@@ -20903,7 +20905,7 @@ function featureValidateConfig(config, realms) {
   const tours = [];
   for (const id of FEATURE_IDS) {
     const f = config.features[id];
-    if (!f || typeof f.enabled !== "boolean" || ["planned", "released"].indexOf(f.release_status) < 0 || f.required_user_level !== null && (!Number.isSafeInteger(f.required_user_level) || f.required_user_level < 1 || f.required_user_level > 70) || f.enabled && (f.required_user_level === null || f.release_status !== "released") || typeof f.display_name !== "string" || !f.display_name.trim() || f.display_name.length > 100 || typeof f.description !== "string" || f.description.length > 2e3 || typeof f.tour_id !== "string" || f.tour_id !== "" && !/^[a-z][a-z0-9_]{0,79}$/.test(f.tour_id) || ["dismiss_any", "guided"].indexOf(f.tour_mode) < 0 || typeof f.mail_title !== "string" || !f.mail_title.trim() || f.mail_title.length > 160 || typeof f.mail_body !== "string" || !f.mail_body.trim() || f.mail_body.length > 1e4) throw Error("FEATURE_CONFIG_INVALID:" + id);
+    if (!f || typeof f.enabled !== "boolean" || ["planned", "released"].indexOf(f.release_status) < 0 || f.required_user_level !== null && (!Number.isSafeInteger(f.required_user_level) || f.required_user_level < 1 || f.required_user_level > 79) || f.enabled && (f.required_user_level === null || f.release_status !== "released") || typeof f.display_name !== "string" || !f.display_name.trim() || f.display_name.length > 100 || typeof f.description !== "string" || f.description.length > 2e3 || typeof f.tour_id !== "string" || f.tour_id !== "" && !/^[a-z][a-z0-9_]{0,79}$/.test(f.tour_id) || ["dismiss_any", "guided"].indexOf(f.tour_mode) < 0 || typeof f.mail_title !== "string" || !f.mail_title.trim() || f.mail_title.length > 160 || typeof f.mail_body !== "string" || !f.mail_body.trim() || f.mail_body.length > 1e4) throw Error("FEATURE_CONFIG_INVALID:" + id);
     if (f.tour_id) {
       if (tours.indexOf(f.tour_id) >= 0) throw Error("DUPLICATE_TOUR");
       tours.push(f.tour_id);

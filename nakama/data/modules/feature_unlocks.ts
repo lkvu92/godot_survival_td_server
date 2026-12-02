@@ -194,12 +194,12 @@ const REALM_MILESTONE_DEFAULTS:any={
       "body": "Chúc mừng đạo hữu đột phá thành công! Tiên lộ tiếp tục rộng mở tới Độ Kiếp và Bán Tiên. Hãy tiếp tục tích lũy căn cơ, chuẩn bị cho những tầng thiên kiếp tiếp theo."
     },
     "60": {
-      "title": "Chúc mừng đột phá — Lv.60 — Độ Kiếp kỳ",
-      "body": "Chúc mừng đạo hữu vượt thiên kiếp, đạt cấp 60 Độ Kiếp kỳ! Hãy giữ vững đạo tâm và tiếp tục tôi luyện căn cơ."
+      "title": "Chúc mừng đột phá — Lv.60 — Bán Tiên",
+      "body": "Chúc mừng đạo hữu vượt thiên kiếp, đạt cấp 60 Bán Tiên! Tiến lộ phía trước chỉ còn một bước tới Chân Tiên; hãy giữ vững đạo tâm và tiếp tục tôi luyện căn cơ."
     },
     "70": {
-      "title": "Chúc mừng đột phá — Lv.70 — Bán Tiên",
-      "body": "Chúc mừng đạo hữu vượt thiên kiếp, đạt cấp 70 Bán Tiên! Hãy giữ vững đạo tâm và tiếp tục tôi luyện căn cơ."
+      "title": "Chúc mừng đột phá — Lv.70 — Chân Tiên",
+      "body": "Chúc mừng đạo hữu vượt thiên kiếp, đạt cấp 70 Chân Tiên! Hãy tiếp tục tôi luyện tới đỉnh phong vị diện Lv.79."
     }
   }
 };
@@ -210,7 +210,7 @@ function featureValidateConfig(config:any,realms:any):void {
     for(const id of FEATURE_IDS){
         const f=config.features[id];
         if(!f||typeof f.enabled!=='boolean'||['planned','released'].indexOf(f.release_status)<0
-            ||(f.required_user_level!==null&&(!Number.isSafeInteger(f.required_user_level)||f.required_user_level<1||f.required_user_level>70))
+            ||(f.required_user_level!==null&&(!Number.isSafeInteger(f.required_user_level)||f.required_user_level<1||f.required_user_level>79))
             ||(f.enabled&&(f.required_user_level===null||f.release_status!=='released'))
             ||typeof f.display_name!=='string'||!f.display_name.trim()||f.display_name.length>100
             ||typeof f.description!=='string'||f.description.length>2000

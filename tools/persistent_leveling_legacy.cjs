@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 function fromLegacy(progression,remote){
  const previous=progression.persistent_leveling;
  assert(previous&&Number.isSafeInteger(previous.max_user_level)&&Number.isSafeInteger(previous.max_hero_level),'Missing DB caps');
- assert(previous.max_user_level>=1&&previous.max_user_level<=70&&previous.max_hero_level>=1&&previous.max_hero_level<=previous.max_user_level,'Legacy cap outside supported conversion range');
+ assert(previous.max_user_level>=1&&previous.max_user_level<=79&&previous.max_hero_level>=1&&previous.max_hero_level<=previous.max_user_level,'Legacy cap outside supported conversion range');
  const cumulative=remote.game_play?.exp_to_level;
  assert(Array.isArray(cumulative)&&cumulative.length>=2&&cumulative.every((value,index)=>Number.isSafeInteger(value)&&value>=0&&(index===0||value>cumulative[index-1])),'Missing/invalid legacy DB EXP table');
  const total=level=>level<=0?0:level===1?5000:5000+Math.floor(750*Math.pow(level,3.2)-750);

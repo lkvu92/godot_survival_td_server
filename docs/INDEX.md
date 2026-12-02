@@ -310,7 +310,7 @@ C197 v1.1.0: fixed golden phantom, 0.5s protection, actual-hit repeat damage and
 - C223 v1.1.1: gameplay actions use one aligned vertical column with equal spacing.
 - C223 v1.1.2: card selection follows Settings without showing a redundant Auto/Manual control.
 
-- [C225 Level 70](contracts/C225_LEVEL_70.md): persistent caps 70, Độ Kiếp 51–60 / Bán Tiên 61–70 and seven-tier frames.
+- [C225 Level 79](contracts/C225_LEVEL_70.md): persistent caps 79, aligned 8 realms (1–9 Luyện Khí .. 60–69 Bán Tiên, 70–79 Chân Tiên), max-level EXP accumulation and Home breakthrough spotlight.
 
 - C196 v1.3.0: halve Skill1 poison, Skill2 art +30%, Skill4 combat unlock15 and ground vortex below hero.
 

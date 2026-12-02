@@ -33,8 +33,8 @@ assert(bootstrapSnapshot && bootstrapSnapshot.system && bootstrapSnapshot.game_p
 const legacyProgression = {
   ...canonicalProgression,
   persistent_leveling: {
-    max_user_level: 70,
-    max_hero_level: 70,
+    max_user_level: 79,
+    max_hero_level: 79,
     hero_base_next_level_exp: 1000,
     growth_multiplier: 1.25,
     user_to_hero_exp_ratio: 5,
@@ -43,12 +43,12 @@ const legacyProgression = {
 };
 const converted = fromLegacy(legacyProgression, bootstrapSnapshot);
 assert.deepEqual(converted, canonicalProgression.persistent_leveling, 'Converted legacy EXP table must match canonical progression.json');
-assert.equal(converted.user_exp_required.length, 70);
-assert.equal(converted.hero_exp_required.length, 70);
+assert.equal(converted.user_exp_required.length, 79);
+assert.equal(converted.hero_exp_required.length, 79);
 assert.equal(converted.user_exp_required[0], 5000);
 assert.equal(converted.hero_exp_required[0], 1000);
-assert.equal(converted.user_exp_required[69], 0);
-assert.equal(converted.hero_exp_required[69], 0);
+assert.equal(converted.user_exp_required[78], 0);
+assert.equal(converted.hero_exp_required[78], 0);
 
 // 2. Verify compiled server runtime modules enforce DB config and reject missing/invalid values
 let activeProgression = structuredClone(canonicalProgression);
@@ -66,14 +66,38 @@ ctx.nk = {
   }
 };
 
-assert.equal(vm.runInContext('progressionMaxUserLevel(nk)', ctx), 70);
-assert.equal(vm.runInContext('progressionMaxHeroLevel(nk)', ctx), 70);
+assert.equal(vm.runInContext('progressionMaxUserLevel(nk)', ctx), 79);
+assert.equal(vm.runInContext('progressionMaxHeroLevel(nk)', ctx), 79);
 assert.equal(vm.runInContext('progressionNextUserExp(nk, 1)', ctx), 5000);
 assert.equal(vm.runInContext('progressionNextHeroExp(nk, 1)', ctx), 1000);
-assert.equal(vm.runInContext('progressionNextUserExp(nk, 70)', ctx), 0);
-assert.equal(vm.runInContext('progressionNextHeroExp(nk, 70)', ctx), 0);
+assert.equal(vm.runInContext('progressionNextUserExp(nk, 79)', ctx), 0);
+assert.equal(vm.runInContext('progressionNextHeroExp(nk, 79)', ctx), 0);
 assert.equal(vm.runInContext('staminaMax(nk)', ctx), 30);
 assert.equal(vm.runInContext('staminaStorageMax(nk)', ctx), 200);
+
+// 2b. Verify max-level EXP accumulates instead of zeroing and bursts after clearing the gate
+ctx.__profileAtCap = { level: 79, exp: 10000, next_level_exp: 0, stamina: 30, element_sources: { growth_levels: 79 } };
+vm.runInContext('progressionApplyUser(nk, __profileAtCap, 50000)', ctx);
+assert.equal(ctx.__profileAtCap.level, 79);
+assert.equal(ctx.__profileAtCap.next_level_exp, 0);
+assert.equal(ctx.__profileAtCap.exp, 60000, 'Max-level EXP must accumulate instead of resetting to zero');
+activeProgression = structuredClone(canonicalProgression);
+activeProgression.persistent_leveling.max_user_level = 89;
+activeProgression.persistent_leveling.user_exp_required = [
+  ...canonicalProgression.persistent_leveling.user_exp_required.slice(0, 78),
+  10000, 12000, 14000, 20000, 25000, 30000, 35000, 40000, 45000, 50000, 0
+];
+// Before breaking Lv.79 tribulation: milestone gate holds at 79 while preserving dimensional EXP
+vm.runInContext('progressionApplyUser(nk, __profileAtCap, 0)', ctx);
+assert.equal(ctx.__profileAtCap.level, 79, 'Breakthrough gate 79 must not be bypassed before tribulation');
+assert.equal(ctx.__profileAtCap.exp, 60000, 'Dimensional EXP must not be wiped before passing Lv.79 tribulation');
+// Simulate clearing Lv.79 tribulation -> enters Lv.80 with remaining 50,000 EXP -> bursts to Lv.82!
+ctx.__profileAtCap.level = 80;
+ctx.__profileAtCap.exp = 50000;
+vm.runInContext('progressionApplyUser(nk, __profileAtCap, 0)', ctx);
+assert.equal(ctx.__profileAtCap.level, 83, 'Post-breakthrough progressionApplyUser must burst accumulated EXP across levels');
+assert.equal(ctx.__profileAtCap.exp, 4000);
+activeProgression = structuredClone(canonicalProgression);
 
 // Missing progression config must throw CONFIG_UNAVAILABLE
 activeProgression = null;
@@ -82,7 +106,7 @@ assert.throws(() => vm.runInContext('progressionMaxUserLevel(nk)', ctx), /CONFIG
 // Corrupted persistent_leveling must throw CONFIG_INVALID
 activeProgression = {
   ...canonicalProgression,
-  persistent_leveling: { max_user_level: 70, max_hero_level: 70, user_exp_required: [5000], hero_exp_required: [1000] }
+  persistent_leveling: { max_user_level: 79, max_hero_level: 79, user_exp_required: [5000], hero_exp_required: [1000] }
 };
 assert.throws(() => vm.runInContext('progressionNextUserExp(nk, 1)', ctx), /CONFIG_INVALID/);
 assert.ok(

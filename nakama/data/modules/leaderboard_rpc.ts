@@ -3,13 +3,14 @@
 
 function getLeaderboardRealmTitle(level: number): string {
     const safeLvl = Math.max(1, Math.floor(level));
-    const tier = Math.max(1, Math.min(10, ((safeLvl - 1) % 10) + 1));
-    if (safeLvl >= 61) return `Bán Tiên Tầng ${tier}`;
-    if (safeLvl >= 51) return `Độ Kiếp Tầng ${tier}`;
-    if (safeLvl >= 41) return `Hóa Thần Tầng ${tier}`;
-    if (safeLvl >= 31) return `Nguyên Anh Tầng ${tier}`;
-    if (safeLvl >= 21) return `Kết Đan Tầng ${tier}`;
-    if (safeLvl >= 11) return `Trúc Cơ Tầng ${tier}`;
+    const tier = safeLvl < 10 ? safeLvl : (safeLvl % 10) + 1;
+    if (safeLvl >= 70) return `Chân Tiên Tầng ${tier}`;
+    if (safeLvl >= 60) return `Bán Tiên Tầng ${tier}`;
+    if (safeLvl >= 50) return `Độ Kiếp Tầng ${tier}`;
+    if (safeLvl >= 40) return `Hóa Thần Tầng ${tier}`;
+    if (safeLvl >= 30) return `Nguyên Anh Tầng ${tier}`;
+    if (safeLvl >= 20) return `Kết Đan Tầng ${tier}`;
+    if (safeLvl >= 10) return `Trúc Cơ Tầng ${tier}`;
     return `Luyện Khí Tầng ${tier}`;
 }
 

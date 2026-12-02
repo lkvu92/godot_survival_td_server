@@ -1,40 +1,51 @@
-# C225 Account and persistent hero level 70
+# C225 Account and persistent hero level 79
 
-Version: 1.1.0 | Status: IN_PROGRESS | Updated: 2026-11-07
+Version: 1.2.0 | Status: IN_PROGRESS | Updated: 2026-12-02
 
 ## Schema and behavior
 
 Supersedes the level-50 limits in C105/C110 and the reachability note in C210.
-`progression.persistent_leveling` has `max_user_level:70`, `max_hero_level:70`.
+`progression.persistent_leveling` has `max_user_level:79`, `max_hero_level:79`.
 Persistent heroes remain capped by account level. Existing EXP curves continue
-through 69; level 70 has zero EXP and next-level EXP. Existing level-50 accounts
-can earn EXP again; no automatic levels or historical EXP refunds.
-Breakthrough gates: 9/19/29/39/49/59/69; success enters the next level.
-`tribulation_config.boss_profiles` contains seven ordered profiles. New 59/69
-profiles continue the final tier's HP ratio (2.2222) and ATK ratio (1.56), rounded:
-59 = HP 222222, ATK 1354; 69 = HP 493827, ATK 2112. DEF and wave steps unchanged.
-These are initial balance values, not a measured combat-difficulty guarantee.
-`system.realm_milestones.milestones` includes 60 and 70 congratulations, granted
-once from committed breakthrough history using existing mail ledgers.
+through 78; level 79 has `next_level_exp = 0`. When an account at `max_user_level`
+(79) earns EXP from settlement/sweep/mail, EXP continues accumulating in
+`profile.exp` (dimensional suppression) instead of resetting to zero, ready to
+burst through future realms once `max_user_level` increases.
+Breakthrough gates remain `level % 10 == 9 && level < max_user_level`:
+9/19/29/39/49/59/69; success enters the next realm's Tầng 1 (10/20/30/40/50/60/70).
+`tribulation_config.boss_profiles` contains seven ordered profiles (9..69).
+`system.realm_milestones.milestones` includes 60 (Bán Tiên) and 70 (Chân Tiên)
+congratulations, granted once from committed breakthrough history using existing mail ledgers.
 
 ## RPC and interfaces
 
 Existing profile, stage settlement and tribulation RPC requests/responses retain
-their schemas. Server controls level/EXP, attempts and rewards. Client cap checks
-accept 70. In-run temporary hero levels retain their separate level-50 limit.
+their schemas. Server controls level/EXP, attempts and rewards. Client and feature unlock
+validation accept levels through 79 (`required_user_level <= 79`).
+In-run temporary hero levels retain their separate level-50 limit.
 Missing/invalid authenticated config blocks play and mutations (C121); no local
 gameplay fallback. Publish progression, tribulation and system settings together
 with the matching runtime/client release.
 Leaderboard scores, realm captions and tower hero snapshots accept levels through
-70. Tower sweep reward validation accepts the same cap.
+79. Tower sweep reward validation accepts the same cap.
 
 ## Presentation
 
-Existing AtlasRegistry avatar_frame_1..7 and rank_frame_1..7 use the supplied
-profile atlases. Preserve bands: 1–10 Luyện Khí, 11–20 Trúc Cơ, 21–30 Kim Đan,
-31–40 Nguyên Anh, 41–50 Hóa Thần, 51–60 Độ Kiếp, 61–70 Bán Tiên. Thus level
-60 uses frame 6 and level 70 uses frame 7. All access through AtlasRegistry;
-shared UiRealmAvatar/RealmRankBanner and UiSkin remain in use.
+Existing AtlasRegistry `avatar_frame_1..7` and `rank_frame_1..7` align cleanly with
+breakthrough milestones via `floor(level / 10)` bands:
+- `1–9`: **Luyện Khí** (frame 1)
+- `10–19`: **Trúc Cơ** (frame 2)
+- `20–29`: **Kim Đan** (frame 3)
+- `30–39`: **Nguyên Anh** (frame 4)
+- `40–49`: **Hóa Thần** (frame 5)
+- `50–59`: **Độ Kiếp** (frame 6)
+- `60–69`: **Bán Tiên** (frame 7)
+- `70–79`: **Chân Tiên** (frame 7)
+On Home (`MainMenu.gd`), reaching a breakthrough gate updates the progress readout to
+`Lv. X • ĐỘT PHÁ`, pulses `BreakthroughButton`, and triggers a guided `TourService` spotlight
+(`home.breakthrough`) once per milestone until tapped. At max level (`79`), Home displays
+`Lv. 79 (MAX • +<EXP>)` when dimensional EXP has accumulated. All access through
+`AtlasRegistry`; shared `UiRealmAvatar`/`RealmRankBanner` and `UiSkin` remain in use.
 
 ## Changelog
 

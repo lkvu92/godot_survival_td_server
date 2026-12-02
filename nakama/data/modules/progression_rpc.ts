@@ -2319,17 +2319,20 @@ function progressionGameplayBoostMultiplier(profile: any, resource: string, now:
 function progressionApplyUser(nk: nkruntime.Nakama, profile: any, awarded: number): any {
     cultivationEnsureSources(profile);
     let level = Math.max(1, Math.min(progressionMaxUserLevel(nk), Number(profile.level || 1)));
-    let exp = Math.max(0, Number(profile.exp || 0)) + awarded;
+    const priorExp = Math.max(0, Number(profile.exp || 0));
+    let exp = priorExp + awarded;
     let next = progressionNextUserExp(nk, level);
     let gained = 0;
     while (level < progressionMaxUserLevel(nk) && next > 0 && exp >= next) {
-        if (isBreakthroughMilestone(nk, level)) { exp = next; break; }
+        // Preserve any prior dimensional EXP accumulated while at a previous max_user_level cap,
+        // while capping new intermediate EXP at active breakthrough gates.
+        if (isBreakthroughMilestone(nk, level)) { exp = Math.max(priorExp, next); break; }
         exp -= next;
         level++;
         gained++;
         next = progressionNextUserExp(nk, level);
     }
-    if (level >= progressionMaxUserLevel(nk)) { exp = 0; next = 0; }
+    if (level >= progressionMaxUserLevel(nk)) { next = 0; }
     profile.level = level;
     profile.element_sources.growth_levels = level;
     cultivationRebuildSources(profile);
@@ -3310,6 +3313,7 @@ const tribulationAction: nkruntime.RpcFunction = (
     const history = Array.isArray(state.history) ? state.history : [];
     history.push({ level: profile.level, waves, failures, gains: reward.gains });
     profile.breakthrough = cultivationDefaultBreakthrough(history);
+    progressionApplyUser(nk, profile, 0);
     progressionReconcileLevelUnlocks(nk, profile);
     let committed:string|null=null;
     if(operation)committed=economyProfileCommit(ctx,nk,operation,object.version,profile,
