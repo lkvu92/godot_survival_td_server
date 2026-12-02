@@ -1,5 +1,17 @@
 # C015 — Talisman low-tier balance
 
+## Addendum 1.20.0 (2026-12-02)
+
+| Version | Date | Change |
+| --- | --- | --- |
+| 1.20.0 | 2026-12-02 | Adjust six low-tier talisman effects and sweep orbit contacts against actor bodies. |
+
+- #7 and #13 place VFX from the bottom of the target collision body, plus their existing artwork offset. Damage geometry stays in the existing actor coordinate system.
+- #9 fires four piercing rays at -24/-4/+4/+24 degrees from predictive aim. VFX scale is halved and travel speed is 1.5x. The rays share a cast-wide hit ledger, preserving damage and knockback once per enemy generation.
+- #12 and #14 increase VFX scale by 20%. #15 reduces VFX scale by 15% and sweeps from the previous orb position against the target collision body. Existing per-orb and per-target cooldowns still apply.
+- Use the existing authenticated skill snapshot and cast_config. No RPC or offline fallback change.
+
+
 Version: 1.17.0
 
 ## Addendum 1.17.0 — Pháp Bảo Trung phẩm theo C230 (2026-10-27)

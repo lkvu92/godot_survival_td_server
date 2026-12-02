@@ -476,3 +476,7 @@ C225 v1.1.0: DB-only persistent caps/EXP arrays; strict config, explicit one-tim
 - C283 v1.1: interrupted legacy campaign ledger recovery and relogin lifecycle regression.
 
 - [C284 Legacy talisman admission](contracts/C284_LEGACY_TALISMAN_ADMISSION.md).
+
+- [C230 v1.2.0](contracts/C230_MID_TIER_TALISMAN_SKILLS.md) updates mid-tier skills 16-19 and 22.
+
+- [C015 v1.20.0](contracts/C015_TALISMAN_EQUIPMENT_SYSTEM.md) retunes six low-tier effects and orbit contact.

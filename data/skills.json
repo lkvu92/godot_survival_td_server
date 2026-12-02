@@ -7531,7 +7531,8 @@
       "minimum_hp": 1,
       "vfx_scale": 0.72,
       "vfx_duration": 0.6,
-      "vfx_layer": 66
+      "vfx_layer": 66,
+      "vfx_at_feet": true
     },
     "description_rows": [
       "Tiêu hao 10% HP tối đa (còn tối thiểu 1 HP)",
@@ -7913,21 +7914,27 @@
     "deployment": {
       "type": "line_area"
     },
-    "description": "Hỏa Diễm Tản: Phóng luồng sóng lửa xuyên suốt 650px (bán kính va chạm 48–64px), gây 90–165% ATK và đẩy lùi 50–70px; hồi chiêu 30–26s.",
+    "description": "Hỏa Diễm Tản: Bốn tia lửa xuyên theo hình nón (tầm 650px, tốc độ 540px/s), gây 90–165% ATK và đẩy lùi 50–70px mỗi mục tiêu; hồi chiêu 30–26s.",
     "cast_config": {
       "range": 650,
       "damage_pct": 90,
-      "speed": 360,
+      "speed": 540,
       "hit_radius": 48,
       "status_id": "knockback",
       "status_chance": 1,
       "status_duration": 0.25,
       "knockback_distance": 50,
-      "vfx_scale": 0.65,
-      "frame_duration": 0.07
+      "vfx_scale": 0.325,
+      "frame_duration": 0.07,
+      "ray_angles": [
+        -24,
+        -4,
+        4,
+        24
+      ]
     },
     "description_rows": [
-      "Sóng lửa xuyên suốt: gây 90–165% ATK mỗi mục tiêu trên đường bay",
+      "Bốn tia lửa xuyên theo hình nón, gây 90–165% ATK mỗi mục tiêu",
       "Đẩy lùi 50–70px trong 0.25 giây",
       "Hồi chiêu: 30–26 giây"
     ],
@@ -7951,16 +7958,16 @@
           "range": 650,
           "radius": 0,
           "projectile_count": 1,
-          "vfx_scale": 0.65
+          "vfx_scale": 0.325
         },
         "description_rows": [
-          "Sóng lửa xuyên suốt (r=48px): gây 90% ATK mỗi mục tiêu",
+          "Bốn tia lửa xuyên theo hình nón, gây 90% ATK mỗi mục tiêu",
           "Đẩy lùi 50px trong 0.25 giây",
           "Hồi chiêu: 30 giây"
         ],
         "effects": [],
         "ui_description_rows": [
-          "Thổi luồng sóng lửa xuyên qua toàn đội hình, gây 90% Công Kích",
+          "Bốn tia lửa xuyên theo hình nón, gây 90% Công Kích mỗi mục tiêu",
           "Hất đẩy lùi mọi kẻ địch trúng chiêu 50 đơn vị",
           "Hồi chiêu: 30 giây"
         ],
@@ -7978,16 +7985,16 @@
           "range": 650,
           "radius": 0,
           "projectile_count": 1,
-          "vfx_scale": 0.65
+          "vfx_scale": 0.325
         },
         "description_rows": [
-          "Sóng lửa xuyên suốt (r=52px): gây 108% ATK mỗi mục tiêu",
+          "Bốn tia lửa xuyên theo hình nón, gây 108% ATK mỗi mục tiêu",
           "Đẩy lùi 55px trong 0.25 giây",
           "Hồi chiêu: 29 giây"
         ],
         "effects": [],
         "ui_description_rows": [
-          "Thổi luồng sóng lửa xuyên qua toàn đội hình, gây 108% Công Kích",
+          "Bốn tia lửa xuyên theo hình nón, gây 108% Công Kích mỗi mục tiêu",
           "Hất đẩy lùi mọi kẻ địch trúng chiêu 55 đơn vị",
           "Hồi chiêu: 29 giây"
         ],
@@ -8005,16 +8012,16 @@
           "range": 650,
           "radius": 0,
           "projectile_count": 1,
-          "vfx_scale": 0.65
+          "vfx_scale": 0.325
         },
         "description_rows": [
-          "Sóng lửa xuyên suốt (r=56px): gây 126% ATK mỗi mục tiêu",
+          "Bốn tia lửa xuyên theo hình nón, gây 126% ATK mỗi mục tiêu",
           "Đẩy lùi 60px trong 0.25 giây",
           "Hồi chiêu: 28 giây"
         ],
         "effects": [],
         "ui_description_rows": [
-          "Thổi luồng sóng lửa xuyên qua toàn đội hình, gây 126% Công Kích",
+          "Bốn tia lửa xuyên theo hình nón, gây 126% Công Kích mỗi mục tiêu",
           "Hất đẩy lùi mọi kẻ địch trúng chiêu 60 đơn vị",
           "Hồi chiêu: 28 giây"
         ],
@@ -8032,16 +8039,16 @@
           "range": 650,
           "radius": 0,
           "projectile_count": 1,
-          "vfx_scale": 0.65
+          "vfx_scale": 0.325
         },
         "description_rows": [
-          "Sóng lửa xuyên suốt (r=60px): gây 144% ATK mỗi mục tiêu",
+          "Bốn tia lửa xuyên theo hình nón, gây 144% ATK mỗi mục tiêu",
           "Đẩy lùi 65px trong 0.25 giây",
           "Hồi chiêu: 27 giây"
         ],
         "effects": [],
         "ui_description_rows": [
-          "Thổi luồng sóng lửa xuyên qua toàn đội hình, gây 144% Công Kích",
+          "Bốn tia lửa xuyên theo hình nón, gây 144% Công Kích mỗi mục tiêu",
           "Hất đẩy lùi mọi kẻ địch trúng chiêu 65 đơn vị",
           "Hồi chiêu: 27 giây"
         ],
@@ -8059,16 +8066,16 @@
           "range": 650,
           "radius": 0,
           "projectile_count": 1,
-          "vfx_scale": 0.65
+          "vfx_scale": 0.325
         },
         "description_rows": [
-          "Sóng lửa xuyên suốt (r=64px): gây 165% ATK mỗi mục tiêu",
+          "Bốn tia lửa xuyên theo hình nón, gây 165% ATK mỗi mục tiêu",
           "Đẩy lùi 70px trong 0.25 giây",
           "Hồi chiêu: 26 giây"
         ],
         "effects": [],
         "ui_description_rows": [
-          "Thổi luồng sóng lửa xuyên qua toàn đội hình, gây 165% Công Kích",
+          "Bốn tia lửa xuyên theo hình nón, gây 165% Công Kích mỗi mục tiêu",
           "Hất đẩy lùi mọi kẻ địch trúng chiêu 70 đơn vị",
           "Hồi chiêu: 26 giây"
         ],
@@ -8085,9 +8092,9 @@
         "timing": "cast"
       }
     ],
-    "ui_description": "Phất Hỏa Vân Phiến cuốn lên làn sóng lửa xuyên phá hàng dài kẻ địch và đẩy lùi chúng ra xa.",
+    "ui_description": "Phất Hỏa Vân Phiến phóng bốn tia lửa theo hình nón, xuyên qua và đẩy lùi kẻ địch.",
     "ui_description_rows": [
-      "Thổi sóng lửa xuyên thấu gây 90–165% Công Kích lên mọi kẻ địch trúng chiêu",
+      "Bốn tia lửa xuyên theo hình nón, gây 90–165% Công Kích mỗi mục tiêu",
       "Đẩy lùi mục tiêu ra xa 50–70 đơn vị"
     ]
   },
@@ -8558,7 +8565,7 @@
     "description": "Thái Sơn Hộ Thể: Gia cố giáp bản thân +30–50% DEF (theo tỷ lệ, không cộng phẳng) trong 3–5 giây; hồi chiêu 30–26s.",
     "cast_config": {
       "duration": 3,
-      "vfx_scale": 0.52,
+      "vfx_scale": 0.624,
       "vfx_offset_y": -14,
       "vfx_layer": 8,
       "effects": [
@@ -8596,7 +8603,7 @@
           "range": 350,
           "radius": 0,
           "projectile_count": 1,
-          "vfx_scale": 0.3
+          "vfx_scale": 0.36
         },
         "description_rows": [
           "Bản thân: +30% DEF trong 3 giây",
@@ -8633,7 +8640,7 @@
           "range": 350,
           "radius": 0,
           "projectile_count": 1,
-          "vfx_scale": 0.3
+          "vfx_scale": 0.36
         },
         "description_rows": [
           "Bản thân: +35% DEF trong 3.5 giây",
@@ -8670,7 +8677,7 @@
           "range": 350,
           "radius": 0,
           "projectile_count": 1,
-          "vfx_scale": 0.3
+          "vfx_scale": 0.36
         },
         "description_rows": [
           "Bản thân: +40% DEF trong 4 giây",
@@ -8707,7 +8714,7 @@
           "range": 350,
           "radius": 0,
           "projectile_count": 1,
-          "vfx_scale": 0.3
+          "vfx_scale": 0.36
         },
         "description_rows": [
           "Bản thân: +45% DEF trong 4.5 giây",
@@ -8744,7 +8751,7 @@
           "range": 350,
           "radius": 0,
           "projectile_count": 1,
-          "vfx_scale": 0.3
+          "vfx_scale": 0.36
         },
         "description_rows": [
           "Bản thân: +50% DEF trong 5 giây",
@@ -8817,7 +8824,8 @@
       "vfx_offset_y": -105,
       "vfx_duration": 0.35,
       "vfx_layer": 66,
-      "impact_delay": 0.12
+      "impact_delay": 0.12,
+      "vfx_at_feet": true
     },
     "description_rows": [
       "3–5 tia sét ngẫu nhiên: 35–46% ATK mỗi tia (tổng 105–230% ATK)",
@@ -9012,7 +9020,7 @@
       "range": 350,
       "damage_pct": 100,
       "lifesteal_pct": 0.2,
-      "vfx_scale": 0.3,
+      "vfx_scale": 0.36,
       "vfx_duration": 0.63,
       "impact_delay": 0.21,
       "vfx_layer": 65
@@ -9042,7 +9050,7 @@
           "range": 350,
           "radius": 0,
           "projectile_count": 1,
-          "vfx_scale": 0.3
+          "vfx_scale": 0.36
         },
         "description_rows": [
           "Gây 100% ATK lên 1 mục tiêu",
@@ -9068,7 +9076,7 @@
           "range": 350,
           "radius": 0,
           "projectile_count": 1,
-          "vfx_scale": 0.3
+          "vfx_scale": 0.36
         },
         "description_rows": [
           "Gây 120% ATK lên 1 mục tiêu",
@@ -9094,7 +9102,7 @@
           "range": 350,
           "radius": 0,
           "projectile_count": 1,
-          "vfx_scale": 0.3
+          "vfx_scale": 0.36
         },
         "description_rows": [
           "Gây 140% ATK lên 1 mục tiêu",
@@ -9120,7 +9128,7 @@
           "range": 350,
           "radius": 0,
           "projectile_count": 1,
-          "vfx_scale": 0.3
+          "vfx_scale": 0.36
         },
         "description_rows": [
           "Gây 160% ATK lên 1 mục tiêu",
@@ -9146,7 +9154,7 @@
           "range": 350,
           "radius": 0,
           "projectile_count": 1,
-          "vfx_scale": 0.3
+          "vfx_scale": 0.36
         },
         "description_rows": [
           "Gây 180% ATK lên 1 mục tiêu",
@@ -9203,7 +9211,7 @@
       "damage_pct": 8,
       "contact_radius": 34,
       "contact_cooldown": 1.5,
-      "vfx_scale": 0.24,
+      "vfx_scale": 0.204,
       "frame_duration": 0.08,
       "vfx_layer": 4,
       "target_contact_cooldown": 0.5
@@ -9233,7 +9241,7 @@
           "range": 350,
           "radius": 0,
           "projectile_count": 3,
-          "vfx_scale": 0.24
+          "vfx_scale": 0.204
         },
         "description_rows": [
           "Bị động: 3 đốm sáng xoay quanh Hero (4 giây/vòng, bán kính 25% màn hình)",
@@ -9260,7 +9268,7 @@
           "range": 350,
           "radius": 0,
           "projectile_count": 3,
-          "vfx_scale": 0.24
+          "vfx_scale": 0.204
         },
         "description_rows": [
           "Bị động: 3 đốm sáng xoay quanh Hero (4 giây/vòng, bán kính 25% màn hình)",
@@ -9287,7 +9295,7 @@
           "range": 350,
           "radius": 0,
           "projectile_count": 3,
-          "vfx_scale": 0.24
+          "vfx_scale": 0.204
         },
         "description_rows": [
           "Bị động: 4 đốm sáng xoay quanh Hero (4 giây/vòng, bán kính 25% màn hình)",
@@ -9314,7 +9322,7 @@
           "range": 350,
           "radius": 0,
           "projectile_count": 3,
-          "vfx_scale": 0.24
+          "vfx_scale": 0.204
         },
         "description_rows": [
           "Bị động: 4 đốm sáng xoay quanh Hero (4 giây/vòng, bán kính 25% màn hình)",
@@ -9341,7 +9349,7 @@
           "range": 350,
           "radius": 0,
           "projectile_count": 3,
-          "vfx_scale": 0.24
+          "vfx_scale": 0.204
         },
         "description_rows": [
           "Bị động: 5 đốm sáng xoay quanh Hero (4 giây/vòng, bán kính 25% màn hình)",
@@ -9390,7 +9398,7 @@
     "deployment": {
       "type": "area"
     },
-    "description": "Tuyết Lạc Băng Phong: Kiếm băng (30%) và trồi băng (70%) gây tổng 140–260% ATK diện rộng (r=100–140px); đóng băng 2.5–3.8 giây; hồi chiêu 30–26s.",
+    "description": "Tuyết Lạc Băng Phong: Ba nhịp băng giáng tại cùng một điểm, cách nhau 0.3 giây, tổng 168–312% ATK; Đóng băng 2.5–3.8 giây theo kháng/miễn khống chế; Hồi chiêu: 30–26 giây.",
     "vfx_frames": [
       "talisman_16_main_cold_ice_sword_0",
       "talisman_16_main_cold_ice_sword_1",
@@ -9406,7 +9414,7 @@
       {
         "level": 1,
         "stats": {
-          "damage_pct": 140,
+          "damage_pct": 168,
           "speed_pct": 200,
           "range": 665,
           "projectile_count": 1,
@@ -9415,18 +9423,18 @@
           "vfx_scale": 0.26
         },
         "description_rows": [
-          "Kiếm băng (30%) + trồi băng (70%, r=100px) gây tổng 140% ATK",
+          "Ba nhịp băng giáng tại cùng một điểm, cách nhau 0.3 giây, tổng 168% ATK",
           "Đóng băng 2.5 giây theo kháng/miễn khống chế",
           "Hồi chiêu: 30 giây"
         ],
         "effects": [],
         "cast_config": {
-          "damage_pct": 140,
+          "damage_pct": 168,
           "radius": 100,
           "freeze_duration": 2.5
         },
         "ui_description_rows": [
-          "Kiếm băng kết hợp băng trồi gây tổng 140% Công Kích trong vùng 100 đơn vị",
+          "Ba nhịp băng giáng tại cùng một điểm, cách nhau 0.3 giây, tổng 168% Công Kích",
           "Đóng băng kẻ địch trúng đòn trong 2.5 giây",
           "Hồi chiêu: 30 giây"
         ]
@@ -9434,7 +9442,7 @@
       {
         "level": 2,
         "stats": {
-          "damage_pct": 170,
+          "damage_pct": 204,
           "speed_pct": 200,
           "range": 680,
           "projectile_count": 1,
@@ -9443,18 +9451,18 @@
           "vfx_scale": 0.28
         },
         "description_rows": [
-          "Kiếm băng (30%) + trồi băng (70%, r=110px) gây tổng 170% ATK",
+          "Ba nhịp băng giáng tại cùng một điểm, cách nhau 0.3 giây, tổng 204% ATK",
           "Đóng băng 2.8 giây theo kháng/miễn khống chế",
           "Hồi chiêu: 29 giây"
         ],
         "effects": [],
         "cast_config": {
-          "damage_pct": 170,
+          "damage_pct": 204,
           "radius": 110,
           "freeze_duration": 2.8
         },
         "ui_description_rows": [
-          "Kiếm băng kết hợp băng trồi gây tổng 170% Công Kích trong vùng 110 đơn vị",
+          "Ba nhịp băng giáng tại cùng một điểm, cách nhau 0.3 giây, tổng 204% Công Kích",
           "Đóng băng kẻ địch trúng đòn trong 2.8 giây",
           "Hồi chiêu: 29 giây"
         ]
@@ -9462,7 +9470,7 @@
       {
         "level": 3,
         "stats": {
-          "damage_pct": 200,
+          "damage_pct": 240,
           "speed_pct": 200,
           "range": 695,
           "projectile_count": 1,
@@ -9471,18 +9479,18 @@
           "vfx_scale": 0.3
         },
         "description_rows": [
-          "Kiếm băng (30%) + trồi băng (70%, r=120px) gây tổng 200% ATK",
+          "Ba nhịp băng giáng tại cùng một điểm, cách nhau 0.3 giây, tổng 240% ATK",
           "Đóng băng 3.1 giây theo kháng/miễn khống chế",
           "Hồi chiêu: 28 giây"
         ],
         "effects": [],
         "cast_config": {
-          "damage_pct": 200,
+          "damage_pct": 240,
           "radius": 120,
           "freeze_duration": 3.1
         },
         "ui_description_rows": [
-          "Kiếm băng kết hợp băng trồi gây tổng 200% Công Kích trong vùng 120 đơn vị",
+          "Ba nhịp băng giáng tại cùng một điểm, cách nhau 0.3 giây, tổng 240% Công Kích",
           "Đóng băng kẻ địch trúng đòn trong 3.1 giây",
           "Hồi chiêu: 28 giây"
         ]
@@ -9490,7 +9498,7 @@
       {
         "level": 4,
         "stats": {
-          "damage_pct": 230,
+          "damage_pct": 276,
           "speed_pct": 200,
           "range": 710,
           "projectile_count": 1,
@@ -9499,18 +9507,18 @@
           "vfx_scale": 0.32
         },
         "description_rows": [
-          "Kiếm băng (30%) + trồi băng (70%, r=130px) gây tổng 230% ATK",
+          "Ba nhịp băng giáng tại cùng một điểm, cách nhau 0.3 giây, tổng 276% ATK",
           "Đóng băng 3.4 giây theo kháng/miễn khống chế",
           "Hồi chiêu: 27 giây"
         ],
         "effects": [],
         "cast_config": {
-          "damage_pct": 230,
+          "damage_pct": 276,
           "radius": 130,
           "freeze_duration": 3.4
         },
         "ui_description_rows": [
-          "Kiếm băng kết hợp băng trồi gây tổng 230% Công Kích trong vùng 130 đơn vị",
+          "Ba nhịp băng giáng tại cùng một điểm, cách nhau 0.3 giây, tổng 276% Công Kích",
           "Đóng băng kẻ địch trúng đòn trong 3.4 giây",
           "Hồi chiêu: 27 giây"
         ]
@@ -9518,7 +9526,7 @@
       {
         "level": 5,
         "stats": {
-          "damage_pct": 260,
+          "damage_pct": 312,
           "speed_pct": 200,
           "range": 725,
           "projectile_count": 1,
@@ -9527,18 +9535,18 @@
           "vfx_scale": 0.34
         },
         "description_rows": [
-          "Kiếm băng (30%) + trồi băng (70%, r=140px) gây tổng 260% ATK",
+          "Ba nhịp băng giáng tại cùng một điểm, cách nhau 0.3 giây, tổng 312% ATK",
           "Đóng băng 3.8 giây theo kháng/miễn khống chế",
           "Hồi chiêu: 26 giây"
         ],
         "effects": [],
         "cast_config": {
-          "damage_pct": 260,
+          "damage_pct": 312,
           "radius": 140,
           "freeze_duration": 3.8
         },
         "ui_description_rows": [
-          "Kiếm băng kết hợp băng trồi gây tổng 260% Công Kích trong vùng 140 đơn vị",
+          "Ba nhịp băng giáng tại cùng một điểm, cách nhau 0.3 giây, tổng 312% Công Kích",
           "Đóng băng kẻ địch trúng đòn trong 3.8 giây",
           "Hồi chiêu: 26 giây"
         ]
@@ -9553,9 +9561,9 @@
     "element": "water",
     "cast_config": {
       "behavior": "ice",
-      "duration": 1.1,
+      "duration": 1.7,
       "range": 665,
-      "damage_pct": 140,
+      "damage_pct": 168,
       "radius": 100,
       "sword_radius": 28,
       "sword_ratio": 0.3,
@@ -9656,16 +9664,23 @@
           "hold": true,
           "coordinate_size": 256
         }
-      }
+      },
+      "pulse_ratios": [
+        0.2,
+        0.3,
+        0.5
+      ],
+      "pulse_interval": 0.3,
+      "pulse_scale_step": 1.3
     },
     "description_rows": [
-      "Kiếm băng (30%) + trồi băng (70%) gây tổng 140–260% ATK diện rộng",
+      "Ba nhịp băng giáng tại cùng một điểm, cách nhau 0.3 giây, tổng 168–312% ATK",
       "Đóng băng 2.5–3.8 giây theo kháng/miễn khống chế",
       "Hồi chiêu: 30–26 giây"
     ],
-    "ui_description": "Gọi kiếm băng giáng thế kèm trụ băng Tuyết Lạc Băng Phong, đóng băng toàn bộ mục tiêu trong vùng kết ấn.",
+    "ui_description": "Gọi kiếm băng giáng thế kèm trụ băng Tuyết Lạc Băng Phong, đóng băng toàn bộ mục tiêu trong vùng kết ấn. Ba nhịp băng giáng tại cùng một điểm, cách nhau 0.3 giây.",
     "ui_description_rows": [
-      "Kiếm băng giáng hạ cùng băng trồi gây tổng 140–260% Công Kích diện rộng",
+      "Ba nhịp băng giáng tại cùng một điểm, cách nhau 0.3 giây, tổng 168–312% Công Kích",
       "Đóng băng kẻ địch 2.5–3.8 giây trong phạm vi kết ấn"
     ]
   },
@@ -9686,7 +9701,7 @@
     "deployment": {
       "type": "area"
     },
-    "description": "Phệ Hồn Trảm: Trảm khí xuyên tuyến (rộng 44–60px), gây 160–280% ATK mỗi mục tiêu; Vết thương sâu giảm 50–70% hồi Sinh Lực trong 4–6 giây; hồi chiêu 30–26s.",
+    "description": "Phệ Hồn Trảm: Ba đạo kiếm khí thẳng, trái, phải cách nhau 0.1 giây, tổng 192–336% ATK; Vết thương sâu: giảm hồi Sinh Lực 50–70% trong 4–6 giây; Hồi chiêu: 30–26 giây.",
     "vfx_frames": [
       "talisman_17_nether_slash_0",
       "talisman_17_nether_slash_1",
@@ -9702,7 +9717,7 @@
       {
         "level": 1,
         "stats": {
-          "damage_pct": 160,
+          "damage_pct": 192,
           "speed_pct": 200,
           "range": 665,
           "projectile_count": 1,
@@ -9711,13 +9726,13 @@
           "vfx_scale": 0.26
         },
         "description_rows": [
-          "Trảm khí xuyên tuyến (rộng 44px), gây 160% ATK mỗi mục tiêu",
+          "Ba đạo kiếm khí thẳng, trái, phải cách nhau 0.1 giây, tổng 192% ATK",
           "Vết thương sâu: giảm hồi Sinh Lực 50% trong 4 giây",
           "Hồi chiêu: 30 giây"
         ],
         "effects": [],
         "cast_config": {
-          "damage_pct": 160,
+          "damage_pct": 192,
           "width": 44,
           "healing_reduction": 0.5,
           "debuff_duration": 4,
@@ -9735,7 +9750,7 @@
           ]
         },
         "ui_description_rows": [
-          "Phóng trảm khí xuyên tuyến gây 160% Công Kích lên mỗi kẻ địch",
+          "Ba đạo kiếm khí thẳng, trái, phải cách nhau 0.1 giây, tổng 192% Công Kích",
           "Gây vết thương sâu giảm 50% hiệu quả hồi Sinh Lực trong 4 giây",
           "Hồi chiêu: 30 giây"
         ]
@@ -9743,7 +9758,7 @@
       {
         "level": 2,
         "stats": {
-          "damage_pct": 190,
+          "damage_pct": 228,
           "speed_pct": 200,
           "range": 665,
           "projectile_count": 1,
@@ -9752,13 +9767,13 @@
           "vfx_scale": 0.28
         },
         "description_rows": [
-          "Trảm khí xuyên tuyến (rộng 48px), gây 190% ATK mỗi mục tiêu",
+          "Ba đạo kiếm khí thẳng, trái, phải cách nhau 0.1 giây, tổng 228% ATK",
           "Vết thương sâu: giảm hồi Sinh Lực 55% trong 4.5 giây",
           "Hồi chiêu: 29 giây"
         ],
         "effects": [],
         "cast_config": {
-          "damage_pct": 190,
+          "damage_pct": 228,
           "width": 48,
           "healing_reduction": 0.55,
           "debuff_duration": 4.5,
@@ -9776,7 +9791,7 @@
           ]
         },
         "ui_description_rows": [
-          "Phóng trảm khí xuyên tuyến gây 190% Công Kích lên mỗi kẻ địch",
+          "Ba đạo kiếm khí thẳng, trái, phải cách nhau 0.1 giây, tổng 228% Công Kích",
           "Gây vết thương sâu giảm 55% hiệu quả hồi Sinh Lực trong 4.5 giây",
           "Hồi chiêu: 29 giây"
         ]
@@ -9784,7 +9799,7 @@
       {
         "level": 3,
         "stats": {
-          "damage_pct": 220,
+          "damage_pct": 264,
           "speed_pct": 200,
           "range": 665,
           "projectile_count": 1,
@@ -9793,13 +9808,13 @@
           "vfx_scale": 0.3
         },
         "description_rows": [
-          "Trảm khí xuyên tuyến (rộng 52px), gây 220% ATK mỗi mục tiêu",
+          "Ba đạo kiếm khí thẳng, trái, phải cách nhau 0.1 giây, tổng 264% ATK",
           "Vết thương sâu: giảm hồi Sinh Lực 60% trong 5 giây",
           "Hồi chiêu: 28 giây"
         ],
         "effects": [],
         "cast_config": {
-          "damage_pct": 220,
+          "damage_pct": 264,
           "width": 52,
           "healing_reduction": 0.6,
           "debuff_duration": 5,
@@ -9817,7 +9832,7 @@
           ]
         },
         "ui_description_rows": [
-          "Phóng trảm khí xuyên tuyến gây 220% Công Kích lên mỗi kẻ địch",
+          "Ba đạo kiếm khí thẳng, trái, phải cách nhau 0.1 giây, tổng 264% Công Kích",
           "Gây vết thương sâu giảm 60% hiệu quả hồi Sinh Lực trong 5 giây",
           "Hồi chiêu: 28 giây"
         ]
@@ -9825,7 +9840,7 @@
       {
         "level": 4,
         "stats": {
-          "damage_pct": 250,
+          "damage_pct": 300,
           "speed_pct": 200,
           "range": 665,
           "projectile_count": 1,
@@ -9834,13 +9849,13 @@
           "vfx_scale": 0.32
         },
         "description_rows": [
-          "Trảm khí xuyên tuyến (rộng 56px), gây 250% ATK mỗi mục tiêu",
+          "Ba đạo kiếm khí thẳng, trái, phải cách nhau 0.1 giây, tổng 300% ATK",
           "Vết thương sâu: giảm hồi Sinh Lực 65% trong 5.5 giây",
           "Hồi chiêu: 27 giây"
         ],
         "effects": [],
         "cast_config": {
-          "damage_pct": 250,
+          "damage_pct": 300,
           "width": 56,
           "healing_reduction": 0.65,
           "debuff_duration": 5.5,
@@ -9858,7 +9873,7 @@
           ]
         },
         "ui_description_rows": [
-          "Phóng trảm khí xuyên tuyến gây 250% Công Kích lên mỗi kẻ địch",
+          "Ba đạo kiếm khí thẳng, trái, phải cách nhau 0.1 giây, tổng 300% Công Kích",
           "Gây vết thương sâu giảm 65% hiệu quả hồi Sinh Lực trong 5.5 giây",
           "Hồi chiêu: 27 giây"
         ]
@@ -9866,7 +9881,7 @@
       {
         "level": 5,
         "stats": {
-          "damage_pct": 280,
+          "damage_pct": 336,
           "speed_pct": 200,
           "range": 665,
           "projectile_count": 1,
@@ -9875,13 +9890,13 @@
           "vfx_scale": 0.34
         },
         "description_rows": [
-          "Trảm khí xuyên tuyến (rộng 60px), gây 280% ATK mỗi mục tiêu",
+          "Ba đạo kiếm khí thẳng, trái, phải cách nhau 0.1 giây, tổng 336% ATK",
           "Vết thương sâu: giảm hồi Sinh Lực 70% trong 6 giây",
           "Hồi chiêu: 26 giây"
         ],
         "effects": [],
         "cast_config": {
-          "damage_pct": 280,
+          "damage_pct": 336,
           "width": 60,
           "healing_reduction": 0.7,
           "debuff_duration": 6,
@@ -9899,7 +9914,7 @@
           ]
         },
         "ui_description_rows": [
-          "Phóng trảm khí xuyên tuyến gây 280% Công Kích lên mỗi kẻ địch",
+          "Ba đạo kiếm khí thẳng, trái, phải cách nhau 0.1 giây, tổng 336% Công Kích",
           "Gây vết thương sâu giảm 70% hiệu quả hồi Sinh Lực trong 6 giây",
           "Hồi chiêu: 26 giây"
         ]
@@ -9912,7 +9927,7 @@
       }
     ],
     "description_rows": [
-      "Trảm khí xuyên tuyến hẹp (44–60px), gây 160–280% ATK mỗi mục tiêu",
+      "Ba đạo kiếm khí thẳng, trái, phải cách nhau 0.1 giây, tổng 192–336% ATK",
       "Vết thương sâu: giảm hồi Sinh Lực 50–70% trong 4–6 giây",
       "Hồi chiêu: 30–26 giây"
     ],
@@ -9937,7 +9952,7 @@
       ],
       "travel_duration": 0.65,
       "release_at": 0.09,
-      "damage_pct": 160,
+      "damage_pct": 192,
       "layers": {
         "nether_slash": {
           "frames": [
@@ -10023,12 +10038,18 @@
           "hold": false,
           "layer": 20
         }
-      }
+      },
+      "slash_interval": 0.1,
+      "slash_angles": [
+        0,
+        -45,
+        45
+      ]
     },
     "element": "wood",
-    "ui_description": "Chém ra trảm khí Phệ Hồn Trảm xuyên tuyến u minh, gây trọng thương cắt giảm mạnh khả năng hồi phục của địch.",
+    "ui_description": "Chém ra trảm khí Phệ Hồn Trảm xuyên tuyến u minh, gây trọng thương cắt giảm mạnh khả năng hồi phục của địch. Ba đạo kiếm khí thẳng, trái, phải cách nhau 0.1 giây.",
     "ui_description_rows": [
-      "Phóng trảm khí xuyên tuyến gây 160–280% Công Kích mỗi kẻ địch",
+      "Ba đạo kiếm khí thẳng, trái, phải cách nhau 0.1 giây, tổng 192–336% Công Kích",
       "Gây vết thương sâu làm giảm 50–70% khả năng hồi Sinh Lực trong 4–6 giây"
     ]
   },
@@ -10049,7 +10070,7 @@
     "deployment": {
       "type": "area"
     },
-    "description": "Tử Lôi Phá Diệt: Cột sét đánh mục tiêu chính (2/3 tổng) + chớp/điện trường (1/3 tổng, r=110–150px) gây tổng 190–330% ATK; tỷ lệ tê liệt 35–55% (0.5–0.9s); hồi chiêu 30–26s.",
+    "description": "Tử Lôi Phá Diệt: Hai nhịp sét theo mục tiêu, cách nhau 1 giây, tổng 228–396% ATK; Tỷ lệ tê liệt mục tiêu chính 35–55% trong 0.5–0.9 giây; Hồi chiêu: 30–26 giây.",
     "vfx_frames": [
       "talisman_18_lightning_pillar_0",
       "talisman_18_lightning_pillar_1",
@@ -10065,7 +10086,7 @@
       {
         "level": 1,
         "stats": {
-          "damage_pct": 190,
+          "damage_pct": 228,
           "speed_pct": 200,
           "range": 665,
           "projectile_count": 1,
@@ -10074,13 +10095,13 @@
           "vfx_scale": 0.26
         },
         "description_rows": [
-          "Sét chính + vùng điện r=110px: tổng 190% ATK",
+          "Hai nhịp sét theo mục tiêu, cách nhau 1 giây, tổng 228% ATK",
           "Tỷ lệ tê liệt mục tiêu chính 35% trong 0.5 giây",
           "Hồi chiêu: 30 giây"
         ],
         "effects": [],
         "cast_config": {
-          "damage_pct": 190,
+          "damage_pct": 228,
           "radius": 110,
           "effect_bindings": [
             {
@@ -10095,7 +10116,7 @@
           ]
         },
         "ui_description_rows": [
-          "Giáng cột sét hủy diệt kèm vùng điện r=110 đơn vị, tổng uy lực 190% Công Kích",
+          "Hai nhịp sét theo mục tiêu, cách nhau 1 giây, tổng 228% Công Kích",
           "Có 35% cơ hội làm tê liệt mục tiêu chính 0.5 giây",
           "Hồi chiêu: 30 giây"
         ]
@@ -10103,7 +10124,7 @@
       {
         "level": 2,
         "stats": {
-          "damage_pct": 225,
+          "damage_pct": 270,
           "speed_pct": 200,
           "range": 665,
           "projectile_count": 1,
@@ -10112,13 +10133,13 @@
           "vfx_scale": 0.28
         },
         "description_rows": [
-          "Sét chính + vùng điện r=120px: tổng 225% ATK",
+          "Hai nhịp sét theo mục tiêu, cách nhau 1 giây, tổng 270% ATK",
           "Tỷ lệ tê liệt mục tiêu chính 40% trong 0.6 giây",
           "Hồi chiêu: 29 giây"
         ],
         "effects": [],
         "cast_config": {
-          "damage_pct": 225,
+          "damage_pct": 270,
           "radius": 120,
           "effect_bindings": [
             {
@@ -10133,7 +10154,7 @@
           ]
         },
         "ui_description_rows": [
-          "Giáng cột sét hủy diệt kèm vùng điện r=120 đơn vị, tổng uy lực 225% Công Kích",
+          "Hai nhịp sét theo mục tiêu, cách nhau 1 giây, tổng 270% Công Kích",
           "Có 40% cơ hội làm tê liệt mục tiêu chính 0.6 giây",
           "Hồi chiêu: 29 giây"
         ]
@@ -10141,7 +10162,7 @@
       {
         "level": 3,
         "stats": {
-          "damage_pct": 260,
+          "damage_pct": 312,
           "speed_pct": 200,
           "range": 665,
           "projectile_count": 1,
@@ -10150,13 +10171,13 @@
           "vfx_scale": 0.3
         },
         "description_rows": [
-          "Sét chính + vùng điện r=130px: tổng 260% ATK",
+          "Hai nhịp sét theo mục tiêu, cách nhau 1 giây, tổng 312% ATK",
           "Tỷ lệ tê liệt mục tiêu chính 45% trong 0.7 giây",
           "Hồi chiêu: 28 giây"
         ],
         "effects": [],
         "cast_config": {
-          "damage_pct": 260,
+          "damage_pct": 312,
           "radius": 130,
           "effect_bindings": [
             {
@@ -10171,7 +10192,7 @@
           ]
         },
         "ui_description_rows": [
-          "Giáng cột sét hủy diệt kèm vùng điện r=130 đơn vị, tổng uy lực 260% Công Kích",
+          "Hai nhịp sét theo mục tiêu, cách nhau 1 giây, tổng 312% Công Kích",
           "Có 45% cơ hội làm tê liệt mục tiêu chính 0.7 giây",
           "Hồi chiêu: 28 giây"
         ]
@@ -10179,7 +10200,7 @@
       {
         "level": 4,
         "stats": {
-          "damage_pct": 295,
+          "damage_pct": 354,
           "speed_pct": 200,
           "range": 665,
           "projectile_count": 1,
@@ -10188,13 +10209,13 @@
           "vfx_scale": 0.32
         },
         "description_rows": [
-          "Sét chính + vùng điện r=140px: tổng 295% ATK",
+          "Hai nhịp sét theo mục tiêu, cách nhau 1 giây, tổng 354% ATK",
           "Tỷ lệ tê liệt mục tiêu chính 50% trong 0.8 giây",
           "Hồi chiêu: 27 giây"
         ],
         "effects": [],
         "cast_config": {
-          "damage_pct": 295,
+          "damage_pct": 354,
           "radius": 140,
           "effect_bindings": [
             {
@@ -10209,7 +10230,7 @@
           ]
         },
         "ui_description_rows": [
-          "Giáng cột sét hủy diệt kèm vùng điện r=140 đơn vị, tổng uy lực 295% Công Kích",
+          "Hai nhịp sét theo mục tiêu, cách nhau 1 giây, tổng 354% Công Kích",
           "Có 50% cơ hội làm tê liệt mục tiêu chính 0.8 giây",
           "Hồi chiêu: 27 giây"
         ]
@@ -10217,7 +10238,7 @@
       {
         "level": 5,
         "stats": {
-          "damage_pct": 330,
+          "damage_pct": 396,
           "speed_pct": 200,
           "range": 665,
           "projectile_count": 1,
@@ -10226,13 +10247,13 @@
           "vfx_scale": 0.34
         },
         "description_rows": [
-          "Sét chính + vùng điện r=150px: tổng 330% ATK",
+          "Hai nhịp sét theo mục tiêu, cách nhau 1 giây, tổng 396% ATK",
           "Tỷ lệ tê liệt mục tiêu chính 55% trong 0.9 giây",
           "Hồi chiêu: 26 giây"
         ],
         "effects": [],
         "cast_config": {
-          "damage_pct": 330,
+          "damage_pct": 396,
           "radius": 150,
           "effect_bindings": [
             {
@@ -10247,7 +10268,7 @@
           ]
         },
         "ui_description_rows": [
-          "Giáng cột sét hủy diệt kèm vùng điện r=150 đơn vị, tổng uy lực 330% Công Kích",
+          "Hai nhịp sét theo mục tiêu, cách nhau 1 giây, tổng 396% Công Kích",
           "Có 55% cơ hội làm tê liệt mục tiêu chính 0.9 giây",
           "Hồi chiêu: 26 giây"
         ]
@@ -10260,14 +10281,14 @@
       }
     ],
     "description_rows": [
-      "Sét chính (2/3 tổng) + nổ chớp & vùng điện trường (1/3 tổng, r=110–150px): tổng 190–330% ATK",
+      "Hai nhịp sét theo mục tiêu, cách nhau 1 giây, tổng 228–396% ATK",
       "Tỷ lệ tê liệt mục tiêu chính 35–55% trong 0.5–0.9 giây",
       "Hồi chiêu: 30–26 giây"
     ],
     "cast_config": {
       "behavior": "lightning_pillar",
       "range": 665,
-      "duration": 1.5,
+      "duration": 2.5,
       "radius": 110,
       "phase_ratios": [
         0.6666666666666666,
@@ -10289,7 +10310,7 @@
       "impact_at": 0.25,
       "field_at": 0.69,
       "field_interval": 0.4,
-      "damage_pct": 190,
+      "damage_pct": 228,
       "layers": {
         "lightning_pillar": {
           "frames": [
@@ -10375,12 +10396,14 @@
           "hold": true,
           "layer": 0
         }
-      }
+      },
+      "strike_count": 2,
+      "strike_interval": 1.0
     },
     "element": "water",
-    "ui_description": "Dẫn Tử Tiêu Thần Lôi giáng thẳng xuống mục tiêu chính rồi tỏa điện trường càn quét xung quanh, kèm cơ hội làm tê liệt.",
+    "ui_description": "Dẫn Tử Tiêu Thần Lôi giáng thẳng xuống mục tiêu chính rồi tỏa điện trường càn quét xung quanh, kèm cơ hội làm tê liệt. Hai nhịp sét theo mục tiêu, cách nhau 1 giây.",
     "ui_description_rows": [
-      "Giáng cột sét đơn mục tiêu kèm nổ điện trường diện rộng, tổng 190–330% Công Kích",
+      "Hai nhịp sét theo mục tiêu, cách nhau 1 giây, tổng 228–396% Công Kích",
       "Tỷ lệ 35–55% gây tê liệt mục tiêu chính trong 0.5–0.9 giây"
     ]
   },
@@ -10401,7 +10424,7 @@
     "deployment": {
       "type": "area"
     },
-    "description": "Phần Thiên Chướng: Vòng lửa quanh bản thân (r=140–180px) thiêu đốt mọi kẻ địch bước vào, gây tổng 240–360% ATK trong 4–6 giây; hồi chiêu 30–26s.",
+    "description": "Phần Thiên Chướng: Vòng lửa quanh bản thân (r=168–216px) thiêu đốt mọi kẻ địch bước vào, gây tổng 240–360% ATK trong 4–6 giây; hồi chiêu 30–26s.",
     "vfx_frames": [
       "talisman_19_fire_array_0",
       "talisman_19_fire_array_1",
@@ -10422,18 +10445,18 @@
           "range": 665,
           "projectile_count": 1,
           "cooldown": 30,
-          "radius": 140,
+          "radius": 168,
           "vfx_scale": 0.26
         },
         "description_rows": [
-          "Vòng lửa r=140px đốt mỗi 0.5 giây trong 4 giây",
+          "Vòng lửa r=168px đốt mỗi 0.5 giây trong 4 giây",
           "Tổng 240% ATK mỗi mục tiêu",
           "Hồi chiêu: 30 giây"
         ],
         "effects": [],
         "cast_config": {
           "damage_pct": 240,
-          "radius": 140,
+          "radius": 168,
           "effect_duration": 4,
           "duration": 4.11,
           "effect_bindings": [
@@ -10453,7 +10476,7 @@
           ]
         },
         "ui_description_rows": [
-          "Khai mở hỏa chướng rộng 140 đơn vị quanh thân, thiêu đốt kẻ địch trong 4 giây",
+          "Khai mở hỏa chướng rộng 168 đơn vị quanh thân, thiêu đốt kẻ địch trong 4 giây",
           "Gây tổng cộng 240% Công Kích sát thương thiêu đốt",
           "Hồi chiêu: 30 giây"
         ]
@@ -10466,18 +10489,18 @@
           "range": 665,
           "projectile_count": 1,
           "cooldown": 29,
-          "radius": 150,
+          "radius": 180,
           "vfx_scale": 0.28
         },
         "description_rows": [
-          "Vòng lửa r=150px đốt mỗi 0.5 giây trong 4.5 giây",
+          "Vòng lửa r=180px đốt mỗi 0.5 giây trong 4.5 giây",
           "Tổng 270% ATK mỗi mục tiêu",
           "Hồi chiêu: 29 giây"
         ],
         "effects": [],
         "cast_config": {
           "damage_pct": 270,
-          "radius": 150,
+          "radius": 180,
           "effect_duration": 4.5,
           "duration": 4.61,
           "effect_bindings": [
@@ -10497,7 +10520,7 @@
           ]
         },
         "ui_description_rows": [
-          "Khai mở hỏa chướng rộng 150 đơn vị quanh thân, thiêu đốt kẻ địch trong 4.5 giây",
+          "Khai mở hỏa chướng rộng 180 đơn vị quanh thân, thiêu đốt kẻ địch trong 4.5 giây",
           "Gây tổng cộng 270% Công Kích sát thương thiêu đốt",
           "Hồi chiêu: 29 giây"
         ]
@@ -10510,18 +10533,18 @@
           "range": 665,
           "projectile_count": 1,
           "cooldown": 28,
-          "radius": 160,
+          "radius": 192,
           "vfx_scale": 0.3
         },
         "description_rows": [
-          "Vòng lửa r=160px đốt mỗi 0.5 giây trong 5 giây",
+          "Vòng lửa r=192px đốt mỗi 0.5 giây trong 5 giây",
           "Tổng 300% ATK mỗi mục tiêu",
           "Hồi chiêu: 28 giây"
         ],
         "effects": [],
         "cast_config": {
           "damage_pct": 300,
-          "radius": 160,
+          "radius": 192,
           "effect_duration": 5,
           "duration": 5.11,
           "effect_bindings": [
@@ -10541,7 +10564,7 @@
           ]
         },
         "ui_description_rows": [
-          "Khai mở hỏa chướng rộng 160 đơn vị quanh thân, thiêu đốt kẻ địch trong 5 giây",
+          "Khai mở hỏa chướng rộng 192 đơn vị quanh thân, thiêu đốt kẻ địch trong 5 giây",
           "Gây tổng cộng 300% Công Kích sát thương thiêu đốt",
           "Hồi chiêu: 28 giây"
         ]
@@ -10554,18 +10577,18 @@
           "range": 665,
           "projectile_count": 1,
           "cooldown": 27,
-          "radius": 170,
+          "radius": 204,
           "vfx_scale": 0.32
         },
         "description_rows": [
-          "Vòng lửa r=170px đốt mỗi 0.5 giây trong 5.5 giây",
+          "Vòng lửa r=204px đốt mỗi 0.5 giây trong 5.5 giây",
           "Tổng 330% ATK mỗi mục tiêu",
           "Hồi chiêu: 27 giây"
         ],
         "effects": [],
         "cast_config": {
           "damage_pct": 330,
-          "radius": 170,
+          "radius": 204,
           "effect_duration": 5.5,
           "duration": 5.61,
           "effect_bindings": [
@@ -10585,7 +10608,7 @@
           ]
         },
         "ui_description_rows": [
-          "Khai mở hỏa chướng rộng 170 đơn vị quanh thân, thiêu đốt kẻ địch trong 5.5 giây",
+          "Khai mở hỏa chướng rộng 204 đơn vị quanh thân, thiêu đốt kẻ địch trong 5.5 giây",
           "Gây tổng cộng 330% Công Kích sát thương thiêu đốt",
           "Hồi chiêu: 27 giây"
         ]
@@ -10598,18 +10621,18 @@
           "range": 665,
           "projectile_count": 1,
           "cooldown": 26,
-          "radius": 180,
+          "radius": 216,
           "vfx_scale": 0.34
         },
         "description_rows": [
-          "Vòng lửa r=180px đốt mỗi 0.5 giây trong 6 giây",
+          "Vòng lửa r=216px đốt mỗi 0.5 giây trong 6 giây",
           "Tổng 360% ATK mỗi mục tiêu",
           "Hồi chiêu: 26 giây"
         ],
         "effects": [],
         "cast_config": {
           "damage_pct": 360,
-          "radius": 180,
+          "radius": 216,
           "effect_duration": 6,
           "duration": 6.11,
           "effect_bindings": [
@@ -10629,7 +10652,7 @@
           ]
         },
         "ui_description_rows": [
-          "Khai mở hỏa chướng rộng 180 đơn vị quanh thân, thiêu đốt kẻ địch trong 6 giây",
+          "Khai mở hỏa chướng rộng 216 đơn vị quanh thân, thiêu đốt kẻ địch trong 6 giây",
           "Gây tổng cộng 360% Công Kích sát thương thiêu đốt",
           "Hồi chiêu: 26 giây"
         ]
@@ -10642,7 +10665,7 @@
       }
     ],
     "description_rows": [
-      "Vòng lửa quanh thân (r=140–180px) gây trạng thái thiêu đốt chuẩn mỗi 0.5 giây",
+      "Vòng lửa quanh thân (r=168–216px) gây trạng thái thiêu đốt chuẩn mỗi 0.5 giây",
       "Tổng 240–360% ATK mỗi mục tiêu trong 4–6 giây (không gây thêm sát thương trực tiếp)",
       "Hồi chiêu: 30–26 giây"
     ],
@@ -10650,7 +10673,7 @@
       "behavior": "fire_aura",
       "range": 665,
       "duration": 4.11,
-      "radius": 140,
+      "radius": 168,
       "effect_duration": 4,
       "effect_bindings": [
         {
@@ -10688,8 +10711,8 @@
             200
           ],
           "scale": [
-            0.8,
-            0.8
+            0.96,
+            0.96
           ],
           "coordinate_size": 400,
           "start_at": 0.13,
@@ -10716,8 +10739,8 @@
             200
           ],
           "scale": [
-            0.8,
-            0.8
+            0.96,
+            0.96
           ],
           "coordinate_size": 400,
           "start_at": 0.11,
@@ -10744,8 +10767,8 @@
             200
           ],
           "scale": [
-            0.5,
-            0.5
+            0.6,
+            0.6
           ],
           "coordinate_size": 400,
           "start_at": 0.15,
@@ -10755,7 +10778,8 @@
           "hold": false,
           "layer": 30
         }
-      }
+      },
+      "aura_offset_y": 10
     },
     "element": "fire",
     "ui_description": "Triệu hồi vòng lửa Phần Thiên Chướng bao quanh bản thân, thiêu đốt dữ dội mọi kẻ địch bước vào vùng hỏa ngục.",
@@ -11913,8 +11937,8 @@
             200
           ],
           "scale": [
-            0.5,
-            0.5
+            0.6,
+            0.6
           ],
           "coordinate_size": 400,
           "start_at": 0.1,
@@ -11941,8 +11965,8 @@
             200
           ],
           "scale": [
-            0.5,
-            0.5
+            0.6,
+            0.6
           ],
           "coordinate_size": 400,
           "start_at": 0.3,
@@ -11969,8 +11993,8 @@
             200
           ],
           "scale": [
-            0.5,
-            0.5
+            0.6,
+            0.6
           ],
           "coordinate_size": 400,
           "start_at": 0.3,

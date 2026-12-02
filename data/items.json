@@ -857,7 +857,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_9",
       "skill_name": "Hỏa Diễm Tản",
-      "skill_description": "Phất Hỏa Vân Phiến cuốn lên làn sóng lửa xuyên phá hàng dài kẻ địch và đẩy lùi chúng ra xa.",
+      "skill_description": "Phất Hỏa Vân Phiến phóng bốn tia lửa theo hình nón, xuyên qua và đẩy lùi kẻ địch.",
       "base_stats": {
         "atk": 18,
         "spirit": 30,
@@ -1227,7 +1227,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_16",
       "skill_name": "Tuyết Lạc Băng Phong",
-      "skill_description": "Gọi kiếm băng giáng thế kèm trụ băng Tuyết Lạc Băng Phong, đóng băng toàn bộ mục tiêu trong vùng kết ấn.",
+      "skill_description": "Gọi kiếm băng giáng thế kèm trụ băng Tuyết Lạc Băng Phong, đóng băng toàn bộ mục tiêu trong vùng kết ấn. Ba nhịp băng giáng tại cùng một điểm, cách nhau 0.3 giây.",
       "base_stats": {
         "atk": 32,
         "speed_pct": 8,
@@ -1279,7 +1279,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_17",
       "skill_name": "Phệ Hồn Trảm",
-      "skill_description": "Chém ra trảm khí Phệ Hồn Trảm xuyên tuyến u minh, gây trọng thương cắt giảm mạnh khả năng hồi phục của địch.",
+      "skill_description": "Chém ra trảm khí Phệ Hồn Trảm xuyên tuyến u minh, gây trọng thương cắt giảm mạnh khả năng hồi phục của địch. Ba đạo kiếm khí thẳng, trái, phải cách nhau 0.1 giây.",
       "base_stats": {
         "atk": 30,
         "hp": 380,
@@ -1331,7 +1331,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_18",
       "skill_name": "Tử Lôi Phá Diệt",
-      "skill_description": "Dẫn Tử Tiêu Thần Lôi giáng thẳng xuống mục tiêu chính rồi tỏa điện trường càn quét xung quanh, kèm cơ hội làm tê liệt.",
+      "skill_description": "Dẫn Tử Tiêu Thần Lôi giáng thẳng xuống mục tiêu chính rồi tỏa điện trường càn quét xung quanh, kèm cơ hội làm tê liệt. Hai nhịp sét theo mục tiêu, cách nhau 1 giây.",
       "base_stats": {
         "atk": 28,
         "spirit": 48,

@@ -1,6 +1,6 @@
 # C230 — Pháp Bảo Trung phẩm: 31 tầng và effect gameplay
 
-Version: 1.0.0 | Status: IN_PROGRESS | Updated: 2026-10-27
+Version: 1.2.0 | Status: ACTIVE | Updated: 2026-12-02
 
 ## Scope và nguồn chuẩn
 
@@ -42,10 +42,19 @@ Không đổi RPC hoặc payload C015. Snapshot server đầu trận quyết đ�
 
 31 file phải có mapping và frame đúng. Test mỗi chiêu đủ tầng, damage/effect timing, chance 0/1, immunity/resistance, boss policy, long frame, cleanse, pooled target, caster death, interrupt/pause/scene reset; DOT cùng/khác nguồn Hero không đè nhau; shield vỡ/hết hạn; tổng 7 kiếm; ring sweep; root/silence/basic distinction. Kiểm tra mô tả năm level, giữ element ba catalog, hồi quy 14 skill Hạ phẩm và sáu cast C137. Chạy static client/server và parser; không coi test logic là playtest art trên thiết bị.
 
+## Mid-tier cast tuning (v1.2.0)
+
+- #16 uses three pulses at the original cast point with 0.3s spacing. Damage shares are 20/30/50%, with the existing 30/70% sword/spike split per pulse. Pulse size and hit radii are 1x, 1.3x, and 1.69x of base.
+- #17 launches three slashes spaced 0.1s apart: straight, left, and right (90/45/135 degrees with forward at 90). Each slash carries one third of the total damage and hits each target in its lane once.
+- #18 uses two equal strikes spaced 1s apart. Each telegraph samples the initially selected target's current position. Each field stays at its own strike point and runs all three ticks.
+- #16-18 gain 20% total damage across all five tiers. #19 gains 20% layer scale and radius with a +10px vertical offset shared by the VFX and burn area. #22 gains 20% layer scale.
+- The authenticated skill snapshot supplies optional cast-config pulse, volley, strike, and aura-offset fields. Older rows retain single-phase behavior and their existing tuning. No RPC schema or offline fallback change.
+
 ## Changelog
 
 | Version | Date | Change |
 |---|---|---|
+| 1.2.0 | 2026-12-02 | Tuned #16-19 and #22 across all five tiers. |
 | 1.0.0 | 2026-10-27 | Docs và mô tả trước runtime; 31 tầng Trung phẩm, effect thật và scope DOT/shield. |
 
 ## Kết quả triển khai

@@ -344,7 +344,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Quạt lông dệt bằng tơ mây hỏa diệm, phẩy nhẹ sinh bão lửa thiêu rụi bầy yêu.",
-    "skill": "Phất Hỏa Vân Phiến cuốn lên làn sóng lửa xuyên phá hàng dài kẻ địch và đẩy lùi chúng ra xa.",
+    "skill": "Phất Hỏa Vân Phiến phóng bốn tia lửa theo hình nón, xuyên qua và đẩy lùi kẻ địch.",
     "stats": {
       "atk": 18,
       "spirit": 30,
@@ -638,7 +638,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Thần kiếm đúc từ hàn ngọc ngàn năm nơi vực sâu Bắc Cực cực kỳ buốt giá.",
-    "skill": "Gọi kiếm băng giáng thế kèm trụ băng Tuyết Lạc Băng Phong, đóng băng toàn bộ mục tiêu trong vùng kết ấn.",
+    "skill": "Gọi kiếm băng giáng thế kèm trụ băng Tuyết Lạc Băng Phong, đóng băng toàn bộ mục tiêu trong vùng kết ấn. Ba nhịp băng giáng tại cùng một điểm, cách nhau 0.3 giây.",
     "stats": {
       "atk": 32,
       "speed_pct": 8,
@@ -682,7 +682,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Đao chứa oán niệm và ma khí u ám thu thập từ chiến trường cổ xưa.",
-    "skill": "Chém ra trảm khí Phệ Hồn Trảm xuyên tuyến u minh, gây trọng thương cắt giảm mạnh khả năng hồi phục của địch.",
+    "skill": "Chém ra trảm khí Phệ Hồn Trảm xuyên tuyến u minh, gây trọng thương cắt giảm mạnh khả năng hồi phục của địch. Ba đạo kiếm khí thẳng, trái, phải cách nhau 0.1 giây.",
     "stats": {
       "atk": 30,
       "hp": 380,
@@ -726,7 +726,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Gương bát quái bằng đồng tím hấp thụ linh lôi tầng trời thứ chín.",
-    "skill": "Dẫn Tử Tiêu Thần Lôi giáng thẳng xuống mục tiêu chính rồi tỏa điện trường càn quét xung quanh, kèm cơ hội làm tê liệt.",
+    "skill": "Dẫn Tử Tiêu Thần Lôi giáng thẳng xuống mục tiêu chính rồi tỏa điện trường càn quét xung quanh, kèm cơ hội làm tê liệt. Hai nhịp sét theo mục tiêu, cách nhau 1 giây.",
     "stats": {
       "atk": 28,
       "spirit": 48,
