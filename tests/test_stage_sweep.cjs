@@ -8,7 +8,7 @@ const fn=n=>vm.runInContext(n,c),config=clone(fn('SWEEP_DEFAULTS'));
 c.parseJsonObject=v=>typeof v==='string'?JSON.parse(v):v||{};c.parseJsonb=c.parseJsonObject;
 c.getActiveRemoteConfig=()=>({config:{system:{stamina_max:30,stamina_storage_max:200,stamina_purchase_amount:15,stamina_regen_interval_sec:300,stamina_regen_amount:1,stamina_ad_reward:15,stamina_purchase_prices:[30,40,50,60,70]}}});
 c.getRemoteConfigValue=(_nk,section,key)=>key==='stage_sweep'?clone(config):key==='tower_sweep'?clone(fn('TOWER_SWEEP_DEFAULTS')):c.getActiveRemoteConfig().config[section][key];
-vm.runInContext(`progressionMigrate=()=>{};cultivationEnsureProfile=()=>{};cultivationEnsurePreview=()=>{};progressionReconcileLevelUnlocks=()=>{};progressionReconcileCampaignUnlocks=()=>{};progressionMaxStageBaseExp=()=>100;progressionHeroAttributes=()=>({});progressionNextHeroExp=()=>100000;progressionNextUserExp=()=>100000;progressionApplyUser=(_nk,p,exp)=>{p.exp=(p.exp||0)+exp;return {};};eventRecord=()=>{};`,c);
+vm.runInContext(`progressionMigrate=()=>{};cultivationEnsureProfile=()=>{};cultivationEnsurePreview=()=>{};progressionReconcileLevelUnlocks=()=>{};progressionReconcileCampaignUnlocks=()=>{};progressionArcModeAllowed=()=>true;progressionMaxStageBaseExp=()=>100;progressionHeroAttributes=()=>({});progressionNextHeroExp=()=>100000;progressionNextUserExp=()=>100000;progressionApplyUser=(_nk,p,exp)=>{p.exp=(p.exp||0)+exp;return {};};eventRecord=()=>{};`,c);
 c.serverGrantInventoryItem=(_nk,items,id,quantity)=>{const item=items.find(r=>r.item_id===id);if(item)item.quantity+=quantity;else items.push({item_id:id,quantity});return true;};
 const id=r=>r.collection+':'+r.key;
 function row(collection,key,value){db[collection+':'+key]={collection,key,userId:'u',value:clone(value),version:String(++revision)};}
@@ -85,25 +85,35 @@ reset();let sweepResult;race=()=>{sweepResult=rpc('startSweep',request());};asse
 reset();start(10);now+=900000;process();assert.equal(profile().sweep.completed_rounds,4);assert.equal(profile().sweep.status,'running');process();assert.equal(profile().sweep.completed_rounds,8);process();assert.equal(profile().sweep.completed_rounds,10);assert.equal(profile().activity,undefined);
 // Replay spending at its original deadline before applying offline regeneration.
 reset();profile().stamina=30;profile().last_stamina_update=Math.floor(now/1000);start(10);now+=3600000;process();process();process();assert.equal(profile().stamina,30,'offline recovery must regenerate after historical debits');
-// Fixed fragment quantity must not accidentally turn the legacy 70% drop into 100%.
-vm.runInContext('Math.random = () => 0.9',c);
-assert.equal(fn('sweepRoll')([{item_id:'fragment',group:'fragment',group_drop_rate:0.7,weight:1,quantity:3}]).length,0);
+// Independent items can all be awarded in one clear.
 vm.runInContext('Math.random = () => 0.1',c);
-assert.equal(fn('sweepRoll')([{item_id:'fragment',group:'fragment',group_drop_rate:0.7,weight:1,quantity:3}])[0].quantity,3);
+assert.equal(fn('sweepRoll')([{item_id:'stone_fire_low',drop_rate:.75,quantity:2},{item_id:'stone_water_low',drop_rate:.2,quantity:1},{item_id:'talisman_heavenly_crystal',drop_rate:.3,quantity:1}]).length,3);
+const fragmentRows=[{item_id:'fragment_a',group:'fragment',group_drop_rate:.3,weight:1,min_qty:1,quantity:3,quantity_outcomes:[{quantity:1,probability:.7},{quantity:2,probability:.2},{quantity:3,probability:.1}]},{item_id:'fragment_b',group:'fragment',group_drop_rate:.3,weight:1,min_qty:1,quantity:3,quantity_outcomes:[{quantity:1,probability:.7},{quantity:2,probability:.2},{quantity:3,probability:.1}]}];
+vm.runInContext('rolls=[.31];Math.random=()=>rolls.shift()',c);
+assert.equal(fn('sweepRoll')(fragmentRows).length,0);
+for(const [quantityRoll,expected] of [[.1,1],[.75,2],[.95,3]]){
+ vm.runInContext(`rolls=[.1,${quantityRoll},.8];Math.random=()=>rolls.shift()`,c);
+ const loot=fn('sweepRoll')(fragmentRows);assert.equal(loot.length,1);assert.equal(loot[0].item_id,'fragment_b');assert.equal(loot[0].quantity,expected);
+}
+// Old frozen snapshots keep their previous 70% chance and uniform quantity.
+vm.runInContext('Math.random = () => 0.69',c);
+assert.equal(fn('sweepRoll')([{item_id:'fragment',group:'fragment',group_drop_rate:.7,weight:1,min_qty:1,quantity:3}])[0].quantity,3);
 console.log('PASS C144 runtime: strict HP boundaries, best S/current A quantity, exact mode, resource reservations, both start races, pre/post-commit crashes, missed socket recovery, inclusive cancel cutoff, final/cancel unlock and bounded catch-up');
 // Completion preview and actual rolls must share boss/fragment selection.
-const previewNk={sqlQuery(sql,args){
- if(sql.includes('FROM game_arcs'))return[{element:'fire'}];
- if(sql.includes('FROM game_talismans'))return args[0]==='Hạ phẩm'?[{id:1,element:'fire'},{id:2,element:'water'}]:[{id:3,element:'fire'},{id:4,element:'water'}];
- throw Error('Unexpected preview query '+sql);
-}};
-const finalBoss={id:'stage_2_10',arc_id:'arc_2',is_boss:true},rewardLevel={level_id:'legend',gold_reward:10,loot_table:[],boss_loot_table:[]};
+const previewNk={sqlQuery(sql){throw Error('Unexpected preview query '+sql);}};
+const finalBoss={id:'stage_2_10',arc_id:'arc_2',is_boss:true},rewardLevel=require('../data/stage_levels.json').find(row=>row.stage_id==='stage_2_10'&&row.level_id==='legend');
 const preview=fn('stageCompletionLoot')(previewNk,finalBoss,rewardLevel),fragments=preview.filter(r=>r.group==='fragment');
-assert.equal(fragments.length,4);assert(Math.abs(fragments.reduce((sum,r)=>sum+r.drop_rate,0)-.7)<1e-9);
-assert(Math.abs(fragments.find(r=>r.item_id==='talisman_fragment_1').drop_rate-.7*.85*.75)<1e-9);
+assert.equal(fragments.length,3);assert(Math.abs(fragments.reduce((sum,r)=>sum+r.drop_rate,0)-.3)<1e-9);
+assert(fragments.every(r=>r.min_qty===1&&r.quantity===3&&r.quantity_outcomes[0].probability===.7));
+const stonePreview=preview.filter(r=>String(r.item_id||'').startsWith('rune_'));
+assert.equal(stonePreview.length,5);
+assert(Math.abs(stonePreview.reduce((sum,r)=>sum+r.drop_rate,0)-1)<1e-9);
+assert.equal(stonePreview.find(r=>r.item_id==='rune_fire_high').drop_rate,.75);
+const arc6Level=require('../data/stage_levels.json').find(row=>row.stage_id==='stage_6_10'&&row.level_id==='legend');
+const arc6Preview=fn('stageCompletionLoot')(previewNk,{id:'stage_6_10',arc_id:'arc_ngu_to_quy_khu',is_boss:true},arc6Level);
+assert(arc6Preview.filter(r=>String(r.item_id||'').startsWith('rune_')).every(r=>Math.abs(r.drop_rate-.2)<1e-9));
 assert.equal(preview.find(r=>r.item_id==='campaign_sweep_ticket').quantity_outcomes.length,3);
-for(const level_id of ['normal','epic'])assert(!fn('stageCompletionLoot')(previewNk,finalBoss,{...rewardLevel,level_id}).some(r=>r.group==='fragment'));
-assert(!fn('stageCompletionLoot')(previewNk,{...finalBoss,id:'stage_2_05'},rewardLevel).some(r=>r.group==='fragment'));
+for(const level_id of ['normal','epic'])assert(!fn('stageCompletionLoot')(previewNk,finalBoss,{...rewardLevel,level_id,boss_loot_table:[]}).some(r=>r.group==='fragment'));
 assert.equal(fn('stageCompletionLoot')(previewNk,{...finalBoss,arc_id:'arc_0'},rewardLevel).length,0);
 const campaignStages = require('../data/stages.json');
 const campaignLevels = require('../data/stage_levels.json');
@@ -113,10 +123,10 @@ const fragmentStages = campaignLevels.filter(level => {
 });
 assert.deepEqual(
     fragmentStages.map(level => level.stage_id + '/' + level.level_id).sort(),
-    Array.from({length: 7}, (_, index) => 'stage_' + (index + 1) + '_10/legend')
+    Array.from({length: 7}, (_, index) => ['05','10'].map(suffix=>'stage_' + (index + 1) + '_' + suffix + '/legend')).flat()
 );
 for(const [roll,expected]of [[0,0],[.249999,0],[.25,1],[.849999,1],[.85,2],[.999999,2]])assert.equal(fn('stageTicketQuantity')(previewNk,roll),expected);
-console.log('PASS completion loot: shared fragment preview probabilities, tier/element weights, difficulty/final-boss exclusions, exact ticket boundaries');
+console.log('PASS completion loot: authored fragment preview probabilities, difficulty exclusions, exact ticket boundaries');
 
 // Instant completion: one atomic debit + all remaining rewards, including due rounds free.
 reset();let instant=start(3);profile().resources.gems=20;now+=90000;

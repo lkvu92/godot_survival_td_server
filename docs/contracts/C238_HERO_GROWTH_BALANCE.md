@@ -1,6 +1,6 @@
 # C238 Hero growth balance round 2
 
-Version: 1.1.2 | Status: ACTIVE | Updated: 2026-11-04
+Version: 1.1.3 | Status: ACTIVE | Updated: 2026-12-04
 
 ## Contract
 
@@ -37,6 +37,13 @@ Verify Lv1/50/70 against the actual backend calculator; check H4 remains fastest
 
 ## Changelog
 
+1.1.3 cache integrity: `progressionHeroAttributes` copies the catalog's Lv1
+attributes before applying persistent growth. C277 may share that catalog row
+across requests; mutating it inflates later hero definitions and battle
+snapshots. The formula, data schema and RPC payloads are unchanged. Existing
+immutable match snapshots remain historical evidence; no profile migration or
+offline fallback is introduced.
+
 1.1.2 admin display correction: show exact level_up_stats coefficients and choose
 multiply/add notation by the stat's contract, never by the magnitude of its
 numeric value. HP/ATK/DEF/move_speed/attack_speed/attack_range are multiplicative;
@@ -45,6 +52,7 @@ does not change hero growth data or either runtime growth formula.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.1.3 | 2026-12-04 | Prevent growth calculations from mutating the shared hero catalog row. |
 | 1.1.2 | 2026-11-04 | Correct admin growth labels for additive versus multiplicative stats; retain raw DB coefficients. |
 | 1.1.1 | 2026-10-30 | User-authorized production catalog-only rollout of the six approved H2/H4 growth fields; preserve other catalog fields, seed data outside scope, profiles and published settings. |
 | 1.1.0 | 2026-10-30 | Approved H2 ATK/HP/crit-rate and H4 HP/attack-speed/crit-damage growth adjustment; Lv70 endpoint targets and updated stat tables. |

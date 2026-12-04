@@ -1,5 +1,5 @@
 // C193: published feature configuration; no client gameplay authority.
-const FEATURE_IDS = ["mailbox", "checkin", "daily_quests", "shop", "leaderboard", "stage_epic", "sweep", "elements", "stage_legend", "talisman", "trial_tower", "laws", "guild_war", "ancient_battlefield", "multiverse"];
+const FEATURE_IDS = ["mailbox", "checkin", "daily_quests", "shop", "leaderboard", "stage_epic", "sweep", "elements", "stage_legend", "talisman", "trial_tower", "laws", "guild_war", "ancient_battlefield", "multiverse", "ruins", "meridian"];
 const FEATURE_DEFAULTS: any = {
   "schema_version": 1,
   "features": {
@@ -135,6 +135,28 @@ const FEATURE_DEFAULTS: any = {
       "mail_title": "Đã khai mở: Pháp Tắc",
       "mail_body": "Chúc mừng đạo hữu đạt cấp {level}! Pháp Tắc đã khai mở.\n\nBồi dưỡng Pháp Tắc bằng Mảnh pháp tắc từ Tâm Ma Tháp để tăng khả năng sinh tồn.\n\nTrở về Trang chủ để khám phá chức năng mới."
     },
+    "ruins": {
+      "required_user_level": 5,
+      "enabled": false,
+      "release_status": "planned",
+      "display_name": "Di tích",
+      "description": "Mở Di tích để xem lịch Bạch Trạch, chọn phẩm và kiểm tra vé cùng số lượt tuần.",
+      "tour_id": "ruins_v1",
+      "tour_mode": "guided",
+      "mail_title": "Đã khai mở: Di tích",
+      "mail_body": "Chúc mừng đạo hữu đạt cấp {level}! Trở về Trang chủ và mở Di tích để xem lịch khiêu chiến."
+    },
+    "meridian": {
+      "required_user_level": 5,
+      "enabled": true,
+      "release_status": "released",
+      "display_name": "Khai Khiếu",
+      "description": "Khai mở Chu Thiên Tinh Đồ bằng Đá Khai Khiếu để tăng vĩnh viễn chỉ số nhân vật.",
+      "tour_id": "meridian_v1",
+      "tour_mode": "guided",
+      "mail_title": "Đã khai mở: Khai Khiếu",
+      "mail_body": "Chúc mừng đạo hữu đạt cấp {level}! Khai Khiếu đã khai mở.\n\nDùng Đá Khai Khiếu từ Di tích để khai thông Chu Thiên Tinh Đồ.\n\nTrở về Trang chủ để khám phá chức năng mới."
+    },
     "guild_war": {
       "required_user_level": null,
       "enabled": false,
@@ -208,6 +230,7 @@ function featureValidateConfig(config:any,realms:any):void {
     if(!config||config.schema_version!==1||!config.features||Array.isArray(config.features)||!realms||realms.schema_version!==1||!realms.milestones)throw Error('FEATURE_CONFIG_INVALID');
     const tours:string[]=[];
     for(const id of FEATURE_IDS){
+        if((id==="ruins"||id==="meridian")&&!Object.prototype.hasOwnProperty.call(config.features,id))continue;
         const f=config.features[id];
         if(!f||typeof f.enabled!=='boolean'||['planned','released'].indexOf(f.release_status)<0
             ||(f.required_user_level!==null&&(!Number.isSafeInteger(f.required_user_level)||f.required_user_level<1||f.required_user_level>79))
@@ -287,7 +310,7 @@ function featureRuntime(base:nkruntime.Nakama,userId:string):nkruntime.Nakama {
     return runtime;
 }
 function featureForRpc(id:string,req:any):string[] {
-    const map:any={get_than_luan_state:'laws',upgrade_than_luan:'laws',daily_checkin_status:'checkin',daily_checkin_claim:'checkin',store_purchase:'shop',purchase_hero:'shop',upgrade_element:'elements',
+    const map:any={get_than_luan_state:'laws',upgrade_than_luan:'laws',get_meridian_state:'meridian',attempt_meridian_unlock:'meridian',daily_checkin_status:'checkin',daily_checkin_claim:'checkin',store_purchase:'shop',purchase_hero:'shop',upgrade_element:'elements',
         talisman_action:'talisman',get_trial_tower_status:'trial_tower',start_trial_tower:'trial_tower',
         get_weekly_leaderboard_rewards:'leaderboard',claim_weekly_leaderboard_reward:'leaderboard',get_leaderboard_records:'leaderboard'};
     if(id==='prepare_rewarded_ad'&&req.placement_id==='daily_mission_talisman_fragment_ad')return ['daily_quests'];

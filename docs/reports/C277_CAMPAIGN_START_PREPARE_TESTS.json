@@ -11,17 +11,17 @@
     "wave_content_change_between_admission_and_snapshot_fails_closed"
   ],
   "source_sha256": {
-    "nakama/data/modules/build/resource_rpc.js": "475342fb16f056d0da4e9f8fb568a63e081ff7cdb757cf5d7f88205100224281",
-    "nakama/data/modules/build/progression_rpc.js": "350adb567f2549dd2b98b8a4624a3b9c8e78296b7749698d6006016970ff5d18",
-    "nakama/data/modules/build/config_rpc.js": "68791c5feb8b47836390e2e6da26edc3b3aa83aa9aa118dfd01a18ffe16bcd4d",
+    "nakama/data/modules/build/resource_rpc.js": "47da72ac35b21c3ba5800754855770e6c7954c95bea7e502f5600b999c543a30",
+    "nakama/data/modules/build/progression_rpc.js": "2e3180684643a21c429fb42e205b30e4bd0d49d8329ab582671152a7ba6ef2ef",
+    "nakama/data/modules/build/config_rpc.js": "34e9e197e9e5b1a1a3f08a44ddcdb9c5441397345a40318c6498f1211bb3b10c",
     "nakama/data/modules/build/spirit_root_rpc.js": "31f9472dcab2e54a6c713469d3aa606271db68dc1c1696ab9e39160f39b8a1e4",
-    "nakama/data/modules/build/combat_power.js": "f8be2e04f9267d75a45c8583da6776487944d6cce26849e8c978385eb4c160d8",
+    "nakama/data/modules/build/combat_power.js": "e18b5d9be3ce98f96e3b90f4a6f00aa8da21cde71f3b98f56ff7f352152adfa0",
     "nakama/data/modules/build/enemy_catalog_rpc.js": "efe5a1673c3d02ea312281cb492565ba84de2241fe4bbaeaac50027027b6b0e7",
-    "nakama/data/modules/build/sweep_rpc.js": "09b38af92a5309d48e6c3d0d6519111d9021f2e0d7ea509f440c1e78e4cb7de8",
-    "nakama/data/modules/resource_rpc.ts": "48b9440de0d00bfd77417b56cb346dbebcef0bfa1292d062680f1ee012879497",
+    "nakama/data/modules/build/sweep_rpc.js": "77fb0722a575ef87861de9e1460453bdccb612cb08a7e34239a9b252b9c02dc8",
+    "nakama/data/modules/resource_rpc.ts": "95bf7ca6ee56eb32c851bfba74d43872e80796bce146885cd3a71a7bbca24473",
     "tests/test_logging_campaign_start_prepare.cjs": "4e6088fd1100e43fb3bebd754ce314be6aa2b11ead77dcac5675d546b2d24e96",
     "tests/fixtures/c277_campaign_snapshot.cjs": "4fe4e5342b3e626ab2be7c98ecfa014bcf79a87829a2f27fd0d92b5256428f5d",
     "tests/fixtures/c277_campaign_loadout.cjs": "89ef1eb86868d58fda1e9e4acbf5a540864116f1949e874c8f582e7b551bb85d",
-    "data/progression.json": "ceff7cb106b8ff02e99ff24e22770be17f08cd82bc99d1cd9731a5404897c96c"
+    "data/progression.json": "b909b5402f8ff15163262732851e1b76d2efc7aff6633befa3b7c225d3485506"
   }
 }

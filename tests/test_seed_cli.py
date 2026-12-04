@@ -253,7 +253,7 @@ class SeedCliTests(unittest.TestCase):
             self.assertEqual(seed.call_count, 1)
             table, payload = seed.call_args.args
             self.assertEqual(table, "content_configs")
-            self.assertEqual({row["id"] for row in payload["rows"]}, {"trial_tower", "daily_checkin", "events", "stamina", "vip", "rewarded_ads", "enemy_skills", "boss_skills", "tribulation"})
+            self.assertEqual({row["id"] for row in payload["rows"]}, {"trial_tower", "daily_checkin", "events", "stamina", "vip", "rewarded_ads", "enemy_skills", "boss_skills", "tribulation", "ruins"})
 
     def test_concurrent_initializer_skip_is_success_without_fake_readback(self):
         skipped = {"success": True, "atomic": True, "table": "bundle", "skipped": True,

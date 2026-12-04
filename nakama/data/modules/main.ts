@@ -303,7 +303,7 @@ function complianceAccess(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkru
     return JSON.stringify(complianceFailure('INVALID_ACTION','Thao tác chưa hợp lệ.'));
 }
 function complianceCombatGate(id:string,ctx:nkruntime.Context,nk:nkruntime.Nakama):string|null {
-    const combat=['start_stage','start_trial_tower','prepare_trial_tower','tribulation_action','start_sweep','award_stage_progression','finish_trial_tower'];
+    const combat=['start_stage','start_trial_tower','prepare_trial_tower','start_ruins','pick_ruins_card','sweep_ruins','tribulation_action','start_sweep','award_stage_progression','finish_trial_tower'];
     if(combat.indexOf(id)<0||!ctx.userId)return null;
     try {const result=complianceStatus(ctx,nk,compliancePolicy(nk,ctx),true);return result.allowed?null:JSON.stringify(result);}
     catch(_e){return JSON.stringify(complianceFailure('POLICY_UNAVAILABLE','Thiết lập quyền chơi chưa sẵn sàng. Đạo hữu hãy thử lại sau.'));}
@@ -728,6 +728,18 @@ function diagnosticRpc_admin_than_luan_material_list(ctx: nkruntime.Context, log
     return withRpcDiagnostics('admin_than_luan_material_list', rpcAdminThanLuanMaterials)(ctx, logger, nk, payload);
 }
 
+function diagnosticRpc_admin_meridian_get(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_meridian_get', rpcAdminMeridianGet)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_meridian_save(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_meridian_save', rpcAdminMeridianSave)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_meridian_audit_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_meridian_audit_list', rpcAdminMeridianAuditList)(ctx, logger, nk, payload);
+}
+
 function diagnosticRpc_admin_item_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return withRpcDiagnostics('admin_item_list', rpcAdminItemList)(ctx, logger, nk, payload);
 }
@@ -1065,8 +1077,35 @@ function linkedRpc_get_than_luan_state(c:nkruntime.Context,l:nkruntime.Logger,n:
 function linkedRpc_upgrade_than_luan(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {
     return accountGuardedRpc('upgrade_than_luan',(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,upgradeThanLuan))(c,l,n,p);
 }
+function linkedRpc_get_meridian_state(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {
+    return accountGuardedRpc('get_meridian_state',(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,rpcGetMeridianState))(c,l,n,p);
+}
+function linkedRpc_attempt_meridian_unlock(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {
+    return accountGuardedRpc('attempt_meridian_unlock',(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,rpcAttemptMeridianUnlock))(c,l,n,p);
+}
 function linkedRpc_get_trial_tower_status(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return accountGuardedRpc("get_trial_tower_status", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,trialTowerStatus))(ctx,logger,nk,payload);
+}
+function linkedRpc_get_ruins_status(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return accountGuardedRpc("get_ruins_status", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,ruinsStatus))(ctx,logger,nk,payload);
+}
+function linkedRpc_start_ruins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return accountGuardedRpc("start_ruins", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,startRuins))(ctx,logger,nk,payload);
+}
+function linkedRpc_get_ruins_run(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return accountGuardedRpc("get_ruins_run", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,getRuinsRun))(ctx,logger,nk,payload);
+}
+function linkedRpc_checkpoint_ruins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return accountGuardedRpc("checkpoint_ruins", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,checkpointRuins))(ctx,logger,nk,payload);
+}
+function linkedRpc_pick_ruins_card(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return accountGuardedRpc("pick_ruins_card", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,pickRuinsCard))(ctx,logger,nk,payload);
+}
+function linkedRpc_finish_ruins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return accountGuardedRpc("finish_ruins", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,finishRuins))(ctx,logger,nk,payload);
+}
+function linkedRpc_sweep_ruins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return accountGuardedRpc("sweep_ruins", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,sweepRuins))(ctx,logger,nk,payload);
 }
 function linkedRpc_start_trial_tower(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {
     return accountGuardedRpc('start_trial_tower',(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,startTrialTower))(c,l,n,p);
@@ -1327,6 +1366,9 @@ function InitModule(
     initializer.registerRpc('admin_than_luan_get', diagnosticRpc_admin_than_luan_get);
     initializer.registerRpc('admin_than_luan_save', diagnosticRpc_admin_than_luan_save);
     initializer.registerRpc('admin_than_luan_material_list', diagnosticRpc_admin_than_luan_material_list);
+    initializer.registerRpc('admin_meridian_get', diagnosticRpc_admin_meridian_get);
+    initializer.registerRpc('admin_meridian_save', diagnosticRpc_admin_meridian_save);
+    initializer.registerRpc('admin_meridian_audit_list', diagnosticRpc_admin_meridian_audit_list);
     initializer.registerRpc('admin_item_list', diagnosticRpc_admin_item_list);
     initializer.registerRpc('admin_item_get', diagnosticRpc_admin_item_get);
     initializer.registerRpc('admin_item_update', diagnosticRpc_admin_item_update);
@@ -1359,6 +1401,7 @@ function InitModule(
     if (schemaBootstrap) createPortalAdminTables(nk);
     if (schemaBootstrap) createSpiritRootTables(nk);
     if (schemaBootstrap) createThanLuanTables(nk);
+    if (schemaBootstrap) createMeridianTables(nk);
     if (schemaBootstrap) createEnemyCatalogTables(nk);
     // C119: content migrations are explicit operator actions, never startup repair.
     if (schemaBootstrap) createMonetizationTables(nk, logger);
@@ -1458,7 +1501,18 @@ function InitModule(
     initializer.registerRpc("tribulation_action", linkedRpc_tribulation_action);
     initializer.registerRpc("get_than_luan_state", linkedRpc_get_than_luan_state);
     initializer.registerRpc("upgrade_than_luan", linkedRpc_upgrade_than_luan);
+    initializer.registerRpc("get_meridian_state", linkedRpc_get_meridian_state);
+    initializer.registerRpc("attempt_meridian_unlock", linkedRpc_attempt_meridian_unlock);
     initializer.registerRpc("get_trial_tower_status", linkedRpc_get_trial_tower_status);
+    initializer.registerRpc("get_ruins_status", linkedRpc_get_ruins_status);
+    initializer.registerRpc("admin_ruins_get", rpcAdminRuinsGet);
+    initializer.registerRpc("admin_ruins_publish", rpcAdminRuinsPublish);
+    initializer.registerRpc("start_ruins", linkedRpc_start_ruins);
+    initializer.registerRpc("get_ruins_run", linkedRpc_get_ruins_run);
+    initializer.registerRpc("checkpoint_ruins", linkedRpc_checkpoint_ruins);
+    initializer.registerRpc("pick_ruins_card", linkedRpc_pick_ruins_card);
+    initializer.registerRpc("finish_ruins", linkedRpc_finish_ruins);
+    initializer.registerRpc("sweep_ruins", linkedRpc_sweep_ruins);
     initializer.registerRpc("start_trial_tower", linkedRpc_start_trial_tower);
     initializer.registerRpc("prepare_trial_tower", linkedRpc_prepare_trial_tower);
     initializer.registerRpc("finish_trial_tower", linkedRpc_finish_trial_tower);

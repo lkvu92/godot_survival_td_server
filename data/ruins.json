@@ -1,0 +1,42 @@
+{
+  "arcs": [
+    {
+      "id": "bach_trach",
+      "display_name": "Di tích Bạch Trạch",
+      "cadence": "weekly",
+      "anchor_ms": 1796576400000,
+      "duration_ms": 86400000,
+      "stages": [
+        {
+          "id": "bach_trach",
+          "display_name": "Bạch Trạch",
+          "boss_id": "bach_trach",
+          "combat_level": 20,
+          "preparation_mode": "draft",
+          "gameplay_mode": "default",
+          "boss_elements": ["metal", "wood", "water", "fire", "earth"],
+          "waves": [{"id": "guardian", "kind": "boss", "entries": []}],
+          "boss_base": {"hp": 4500, "atk": 105, "def": 16},
+          "boss_growth": {"hp": 950, "atk": 5, "def": 1.5},
+          "grades": [
+            {
+              "id": "low", "stars": 1, "required_user_level": 5, "stone_min": 1, "stone_max": 3,
+              "boss_level": 20, "exp": 500, "gold": 1000,
+              "skills": {"thien_mon_kim_trao": 1, "thien_nhan_lam_quang": 1}
+            },
+            {
+              "id": "medium", "stars": 2, "required_user_level": 20, "stone_min": 3, "stone_max": 5,
+              "boss_level": 30, "exp": 1500, "gold": 2500,
+              "skills": {"thien_mon_kim_trao": 2, "thien_nhan_lam_quang": 2, "van_vu_thien_tru": 2}
+            },
+            {
+              "id": "high", "stars": 3, "required_user_level": 30, "stone_min": 5, "stone_max": 10,
+              "boss_level": 40, "exp": 3000, "gold": 5000,
+              "skills": {"thien_mon_kim_trao": 3, "thien_nhan_lam_quang": 3, "van_vu_thien_tru": 3, "cuu_thien_bach_trach_an": 3}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

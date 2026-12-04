@@ -18,7 +18,7 @@ FLAGS = ('LOG_ECONOMY_ENABLED', 'LOG_EVENT_PROGRESS_ENABLED',
          'LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED','LOG_SCOPE_ADMISSION_ENABLED')
 MIGRATIONS = ('277_economy.sql', '277_match_sessions.sql', '277_roadmap_catalog.sql',
               '277_roadmap_sessions.sql', '277_snapshot_pack_catalog.sql',
-              '277_snapshot_pack_sessions.sql', '277_storage_bridge.sql',
+              '277_snapshot_pack_sessions.sql', '277_transient_match_snapshot_cap.sql', '277_storage_bridge.sql',
               '277_profile_commands.sql', '277_receipt_retention.sql', '277_cold_archive_retention.sql', '277_regulatory_export.sql', '277_checkin_claims.sql',
               '277_event_claims.sql', '277_event_progress.sql',
               '277_match_profile.sql', '277_match_progression.sql',

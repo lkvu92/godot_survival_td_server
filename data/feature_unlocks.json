@@ -133,6 +133,17 @@
       "mail_title": "Đã khai mở: Pháp Tắc",
       "mail_body": "Chúc mừng đạo hữu đạt cấp {level}! Pháp Tắc đã khai mở.\n\nBồi dưỡng Pháp Tắc bằng Mảnh pháp tắc từ Tâm Ma Tháp để tăng khả năng sinh tồn.\n\nTrở về Trang chủ để khám phá chức năng mới."
     },
+    "ruins": {
+      "required_user_level": 5,
+      "enabled": false,
+      "release_status": "planned",
+      "display_name": "Di tích",
+      "description": "Mở Di tích để xem lịch Bạch Trạch, chọn phẩm và kiểm tra vé cùng số lượt tuần.",
+      "tour_id": "ruins_v1",
+      "tour_mode": "guided",
+      "mail_title": "Đã khai mở: Di tích",
+      "mail_body": "Chúc mừng đạo hữu đạt cấp {level}! Trở về Trang chủ và mở Di tích để xem lịch khiêu chiến."
+    },
     "guild_war": {
       "required_user_level": null,
       "enabled": false,
@@ -165,6 +176,17 @@
       "tour_mode": "dismiss_any",
       "mail_title": "Đã khai mở: Vạn giới chư thiên",
       "mail_body": "Chúc mừng đạo hữu đạt cấp {level}! Vạn giới chư thiên đã khai mở.\n\nPhá bỏ thiên đạo gông cùm, mở ra map mới, cấp độ mới và chức năng mới — sắp ra mắt.\n\nTrở về Trang chủ để khám phá chức năng mới."
+    },
+    "meridian": {
+      "required_user_level": 5,
+      "enabled": true,
+      "release_status": "released",
+      "display_name": "Khai Khiếu",
+      "description": "Khai mở Chu Thiên Tinh Đồ bằng Đá Khai Khiếu để tăng vĩnh viễn chỉ số nhân vật.",
+      "tour_id": "meridian_v1",
+      "tour_mode": "guided",
+      "mail_title": "Đã khai mở: Khai Khiếu",
+      "mail_body": "Chúc mừng đạo hữu đạt cấp {level}! Khai Khiếu đã khai mở.\n\nDùng Đá Khai Khiếu từ Di tích để khai thông Chu Thiên Tinh Đồ.\n\nTrở về Trang chủ để khám phá chức năng mới."
     }
   }
 }

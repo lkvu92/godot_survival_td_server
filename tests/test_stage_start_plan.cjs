@@ -64,4 +64,20 @@ reset();observations=[];
 const forbidden=prepare({userId:'owner'},nk,JSON.stringify({...request,stage_id:'stage_0_admin_test'}));
 assert.equal(JSON.parse(forbidden.response).code,'FORBIDDEN');
 assert.equal(forbidden.writes.length,0);assert.equal(forbidden.observations.length,0);assert.equal(writes,0);
+const maUyen=JSON.parse(fs.readFileSync(path.join(root,'data/c287_ma_uyen_authoring.json'),'utf8'));
+for(const stage of maUyen.stages){
+ reset();
+ const required=stage.stage_rules.required_user_level;
+ objects.player_profiles.level=required-1;
+ const scoped={...nk,sqlQuery:(sql,args)=>sql.includes('SELECT stage_rules')&&args[0]===stage.id
+  ? [{stage_rules:stage.stage_rules}] : nk.sqlQuery(sql,args)};
+ const denied=prepare({userId:'owner'},scoped,JSON.stringify({...request,stage_id:stage.id}));
+ const response=JSON.parse(denied.response);
+ assert.equal(response.code,'STAGE_LEVEL_REQUIRED',stage.id);
+ assert.equal(response.required_level,required,stage.id);
+ assert.equal(response.current_level,required-1,stage.id);
+ assert.equal(denied.writes.length,0,stage.id);
+ assert.equal(objects.player_profiles.stamina,30,stage.id);
+}
+console.log('PASS Ma Uyen: all ten authored level gates reject before stamina debit');
 console.log('PASS start_stage: capability gate, invalid plan before debit, frozen plan/EXP, atomic debit+run, retry without debit, active-run guard, shared read-only preparation, error/replay no-write, failed commit emits no progress');

@@ -12,10 +12,10 @@
     "reward_v2_automatically_scopes_actual_planner_and_rejects_different_override_independently_of_array_order"
   ],
   "source_sha256": {
-    "nakama/data/modules/progression_rpc.ts": "9e47190ba52ea677da9d8f480d7fbe518bb5d6230ca1dfebdb03747e96d7cb57",
-    "nakama/data/modules/inventory_rpc.ts": "f6e47a626fb3fa258eacc83e06cf94589b4d0dcbb427508f8fe0fd3db93f2742",
-    "nakama/data/modules/build/progression_rpc.js": "350adb567f2549dd2b98b8a4624a3b9c8e78296b7749698d6006016970ff5d18",
-    "nakama/data/modules/build/inventory_rpc.js": "52b990756db57e482bee21b436e925ce7e847600e6710c2ae814ce27073ccbc6",
+    "nakama/data/modules/progression_rpc.ts": "6244d35a5f538ba8f19e89cae0575a28f578889ab9d68a55596be1119447dc00",
+    "nakama/data/modules/inventory_rpc.ts": "81eb0c813b2acd7233a3d6f73fc6995cf2fb4185f8fd6ec8677316a7fd25c6a2",
+    "nakama/data/modules/build/progression_rpc.js": "2e3180684643a21c429fb42e205b30e4bd0d49d8329ab582671152a7ba6ef2ef",
+    "nakama/data/modules/build/inventory_rpc.js": "b774ef80cdc892e2f52c0bbd53a2e7ab22cee77bfe12d5fd52b1f49b18f3eb08",
     "tests/test_logging_campaign_grant_inputs.cjs": "3fd6be2b5fe6ae3f95ed22bc81ce68025ccf57202eea67b7a7066518f887abcb",
     "tests/fixtures/c277_campaign_snapshot.cjs": "4fe4e5342b3e626ab2be7c98ecfa014bcf79a87829a2f27fd0d92b5256428f5d"
   }

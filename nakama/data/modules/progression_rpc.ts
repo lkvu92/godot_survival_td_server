@@ -74,6 +74,9 @@ const C277_CATALOG_STAMP_SQL = `WITH stamp_calc AS MATERIALIZED (
     UNION ALL SELECT 'spt:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_spirit_root_level_templates
     UNION ALL SELECT 'tlc:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_than_luan_config
     UNION ALL SELECT 'tll:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_than_luan_levels
+    UNION ALL SELECT 'mrdc:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_meridian_config
+    UNION ALL SELECT 'mrdl:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_meridian_constellations
+    UNION ALL SELECT 'mrdn:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_meridian_nodes
     UNION ALL SELECT 'arc:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_arcs
     UNION ALL SELECT 'stg:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_stages
     UNION ALL SELECT 'lvl:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_stage_levels
@@ -135,6 +138,7 @@ function c277BuildCatalog(nk: nkruntime.Nakama, stamp: string, rawBundle: Record
     const overlaidProgression = srOverlayProgression(sqlReadShim, Object.assign({}, rawProgression));
     const thanLuanCfg = thanLuanConfig(sqlReadShim);
     overlaidProgression.than_luan = thanLuanCfg;
+    if (typeof mrdOverlayProgression === 'function') mrdOverlayProgression(nk, overlaidProgression);
     const combatRules = economyCampaignCombatRules(overlaidProgression);
     const persistentLevelingRules = persistentLevelingValue(rawProgression.persistent_leveling);
     const combatLeveling = combatLevelingValue(rawProgression.combat_leveling);
@@ -451,6 +455,787 @@ function towerWrite(ctx:nkruntime.Context,nk:nkruntime.Nakama,operation:EconomyP
         writes.filter(w=>w!==profile).map(w=>({collection:w.collection,key:w.key,expected_version:w.version,value:w.value})));
 }
 
+const RUINS_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const RUINS_WEEK_ORIGIN_MS = Date.UTC(1970, 0, 4, 17); // Monday 00:00 in Vietnam.
+
+function ruinsWeekStart(now: number): number {
+    return RUINS_WEEK_ORIGIN_MS + Math.floor((now - RUINS_WEEK_ORIGIN_MS) / RUINS_WEEK_MS) * RUINS_WEEK_MS;
+}
+
+function ruinsWeeklyAttempts(nk: nkruntime.Nakama, userId: string, weekStart: number): number {
+    const rows = nk.sqlQuery("SELECT public.ruins_weekly_used($1::uuid,$2::bigint) AS used", [userId, weekStart]);
+    const used = Number(rows[0]?.used);
+    if (!Number.isSafeInteger(used) || used < 0 || used > 10) throw Error("RUINS_WEEKLY_INVALID");
+    return used;
+}
+
+function ruinsScheduleWindow(anchor: number, duration: number, cadence: string, now: number): any {
+    if (now < anchor)
+        return {is_open: false, opens_at_ms: null, closes_at_ms: null, next_open_at_ms: anchor};
+    const cycle = cadence === "weekly" ? Math.floor((now - anchor) / RUINS_WEEK_MS) : 0;
+    const start = anchor + cycle * RUINS_WEEK_MS;
+    const end = start + duration;
+    const isOpen = now < end;
+    return {
+        is_open: isOpen,
+        opens_at_ms: isOpen ? start : null,
+        closes_at_ms: isOpen ? end : null,
+        next_open_at_ms: cadence === "weekly" ? start + RUINS_WEEK_MS : null,
+    };
+}
+
+function ruinsConfigArcs(config: any, now: number, ranks: any = {}): any[]|null {
+    if (!config || !Array.isArray(config.arcs)) return null;
+    const ids: string[] = [];
+    const arcs: any[] = [];
+    for (const arc of config.arcs) {
+        if (!arc || typeof arc.id !== "string" || !/^[a-z][a-z0-9_]{0,79}$/.test(arc.id)
+            || ids.indexOf(arc.id) >= 0 || typeof arc.display_name !== "string" || !arc.display_name.trim()
+            || !Number.isSafeInteger(arc.anchor_ms) || arc.anchor_ms < 0 || arc.anchor_ms > Date.UTC(9999, 0, 1)
+            || !Number.isSafeInteger(arc.duration_ms) || arc.duration_ms < 1 || arc.duration_ms > RUINS_WEEK_MS
+            || (arc.enabled !== undefined && typeof arc.enabled !== "boolean")
+            || (arc.cadence !== "weekly" && arc.cadence !== "once")) return null;
+        if (!Array.isArray(arc.stages) || !arc.stages.length) return null;
+        const stageIds: string[] = [];
+        const stages: any[] = [];
+        for (const stage of arc.stages) {
+            if (!stage || typeof stage.id !== "string" || !/^[a-z][a-z0-9_]{0,79}$/.test(stage.id)
+                || stageIds.indexOf(stage.id) >= 0 || typeof stage.display_name !== "string" || !stage.display_name.trim()
+                || typeof stage.boss_id !== "string" || !/^[a-z][a-z0-9_]{0,79}$/.test(stage.boss_id)
+                || !Array.isArray(stage.boss_elements) || !stage.boss_elements.length
+                || new Set(stage.boss_elements).size !== stage.boss_elements.length
+                || stage.boss_elements.some((v: string) => !["metal", "wood", "water", "fire", "earth"].includes(v))
+                || !["hp", "atk", "def"].every(key => Number.isFinite(stage.boss_base?.[key]) && stage.boss_base[key] > 0
+                    && Number.isFinite(stage.boss_growth?.[key]) && stage.boss_growth[key] >= 0)
+                || !Array.isArray(stage.grades) || stage.grades.length !== 3) return null;
+            const combatLevel = stage.combat_level ?? 20;
+            const preparationMode = stage.preparation_mode ?? "draft";
+            const gameplayMode = stage.gameplay_mode === undefined ? "default" : stage.gameplay_mode;
+            if (!Number.isSafeInteger(combatLevel) || combatLevel < 1 || combatLevel > 40
+                || !["draft", "direct"].includes(preparationMode)
+                || !["default", "pk"].includes(gameplayMode)
+                || (stage.arena !== undefined && !ruinsArenaValid(stage.arena))) return null;
+            const waves = stage.waves ?? [{id:"guardian",kind:"boss",entries:[]}];
+            if (!Array.isArray(waves) || !waves.length || waves.length > 8) return null;
+            const waveIds = new Set<string>();
+            for (const [waveIndex, wave] of waves.entries()) {
+                const final = waveIndex === waves.length - 1;
+                if (!wave || typeof wave.id !== "string" || !/^[a-z][a-z0-9_]{0,79}$/.test(wave.id)
+                    || waveIds.has(wave.id) || wave.kind !== (final ? "boss" : "creeps")
+                    || !Array.isArray(wave.entries) || (final ? wave.entries.length !== 0 : !wave.entries.length)
+                    || wave.entries.some((entry: any) => !entry || typeof entry.enemy_id !== "string"
+                        || !/^[a-z][a-z0-9_]{0,79}$/.test(entry.enemy_id)
+                        || !Number.isSafeInteger(entry.count) || entry.count < 1 || entry.count > 12)
+                    || wave.entries.reduce((sum: number, entry: any) => sum + entry.count, 0) > 12)
+                    return null;
+                waveIds.add(wave.id);
+            }
+            const grades: any[] = [];
+            for (const [index, gradeId] of ["low", "medium", "high"].entries()) {
+                const grade = stage.grades.find((value: any) => value && value.id === gradeId);
+                const castIntervalMs = grade?.cast_interval_ms ?? 3100;
+                const bonus = grade?.bonus_item;
+                if (bonus !== undefined && (!bonus || typeof bonus.item_id !== "string"
+                    || !/^[a-z][a-z0-9_]{0,79}$/.test(bonus.item_id) || ["aperture_stone", "ruins_sweep_ticket"].includes(bonus.item_id)
+                    || !Number.isSafeInteger(bonus.min) || !Number.isSafeInteger(bonus.max) || bonus.min < 1
+                    || bonus.max < bonus.min || bonus.max > 1000
+                    || !Number.isFinite(bonus.chance) || bonus.chance <= 0 || bonus.chance > 1)) return null;
+                if (!grade || grade.stars !== index + 1
+                    || !Number.isSafeInteger(castIntervalMs) || castIntervalMs < 2500 || castIntervalMs > 30000
+                    || !Number.isSafeInteger(grade.required_user_level) || grade.required_user_level < 1 || grade.required_user_level > 79
+                    || !Number.isSafeInteger(grade.stone_min) || !Number.isSafeInteger(grade.stone_max)
+                    || grade.stone_min < 1 || grade.stone_max < grade.stone_min
+                    || !Number.isSafeInteger(grade.boss_level) || grade.boss_level < 1
+                    || !Number.isSafeInteger(grade.exp) || grade.exp <= (grades[index - 1]?.exp || 0)
+                    || !Number.isSafeInteger(grade.gold) || grade.gold <= (grades[index - 1]?.gold || 0)
+                    || !grade.skills || typeof grade.skills !== "object" || Array.isArray(grade.skills)
+                    || !Object.keys(grade.skills).length
+                    || Object.keys(grade.skills).some(key => !/^[a-z][a-z0-9_]{0,79}$/.test(key)
+                        || !Number.isSafeInteger(grade.skills[key]) || grade.skills[key] < 1)) return null;
+                const bestGrade = ranks?.[[arc.id, stage.id, gradeId].join(":")];
+                grades.push({id: gradeId, stars: grade.stars, required_user_level: grade.required_user_level,
+                    stone_min: grade.stone_min, stone_max: grade.stone_max,
+                    exp:grade.exp, gold:grade.gold, boss_level:grade.boss_level, skills:grade.skills, cast_interval_ms:castIntervalMs,
+                    ...(bonus ? {bonus_item:bonus} : {}),
+                    best_grade: ["S", "A", "B", "C", "D"].includes(bestGrade) ? bestGrade : null});
+            }
+            stageIds.push(stage.id);
+            stages.push({id: stage.id, display_name: stage.display_name, boss_id:stage.boss_id,
+                boss_elements:stage.boss_elements, boss_base:stage.boss_base, boss_growth:stage.boss_growth,
+                arena:stage.arena, combat_level:combatLevel, preparation_mode:preparationMode, gameplay_mode:gameplayMode, waves, grades});
+        }
+        ids.push(arc.id);
+        arcs.push(Object.assign({id: arc.id, display_name: arc.display_name, stages, enabled:arc.enabled !== false},
+            arc.enabled === false ? {is_open:false, opens_at_ms:null, closes_at_ms:null, next_open_at_ms:null}
+                : ruinsScheduleWindow(arc.anchor_ms, arc.duration_ms, arc.cadence, now)));
+    }
+    arcs.sort((a, b) => Number(b.is_open) - Number(a.is_open)
+        || (a.closes_at_ms || a.next_open_at_ms || Infinity) - (b.closes_at_ms || b.next_open_at_ms || Infinity)
+        || a.id.localeCompare(b.id));
+    return arcs;
+}
+
+function combatSettlementRunMatches(run: any, runId: string): boolean {
+    return run?.run_id === runId && run.status === "active";
+}
+
+function combatSettlementHealthValid(value: unknown): value is number {
+    return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1;
+}
+
+function combatSettlementVictoryTooEarly(now: number, started: number, minimum: number): boolean {
+    return now - started < minimum;
+}
+
+function combatSettlementItemsReady(nk: nkruntime.Nakama, userId: string, run: any, abandon = false): boolean {
+    return run.combat_items_protocol !== 1 || combatPouchReady(nk, userId, run.run_id, abandon);
+}
+
+function ruinsStatus(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, _payload: string): string {
+    if (!ctx.userId) return JSON.stringify({success: false, code: "AUTH_REQUIRED"});
+    const rows = nk.storageRead([
+        {collection: "player_profiles", key: "main", userId: ctx.userId},
+        {collection: "player_inventory", key: "items", userId: ctx.userId},
+    ]);
+    const profile = rows.find(row => row.collection === "player_profiles");
+    const access = featureAccess(profile ? profile.value : {}, "ruins", featureConfig(nk));
+    if (!access.success) return JSON.stringify(access);
+
+    const config = readContentConfig(nk, "ruins");
+    const invalid = () => {
+        logger.warn(JSON.stringify({event: "ruins.status.config_invalid", config_id: "ruins"}));
+        return JSON.stringify({success: false, code: "RUINS_CONFIG_INVALID", message: "Cấu hình Di tích chưa sẵn sàng."});
+    };
+    const now = Date.now();
+    const weekStart = ruinsWeekStart(now);
+    const arcs = ruinsConfigArcs(config, now, profile?.value?.ruins_grades);
+    if (!arcs) return invalid();
+    const inventory = rows.find(row => row.collection === "player_inventory");
+    let used: number;
+    try { used = ruinsWeeklyAttempts(nk, ctx.userId, weekStart); }
+    catch (_) {
+        logger.warn(JSON.stringify({event: "ruins.status.weekly_invalid", week_start_ms: weekStart}));
+        return JSON.stringify({success: false, code: "RUINS_WEEKLY_INVALID", message: "Chưa tải được lượt Di tích."});
+    }
+    return JSON.stringify({success: true, server_time_ms: now, week_start_ms: weekStart,
+        week_end_ms: weekStart + RUINS_WEEK_MS, tickets: sweepCount(cpArray(inventory && inventory.value.items), "ruins_sweep_ticket"),
+        attempts_remaining: 10 - used, ads_remaining: 3 - ruinsAdClaimsUsed(nk, ctx.userId, weekStart),
+        config_revision:config.revision || "seed", arcs:arcs.filter(arc => arc.enabled)});
+}
+
+function ruinsAdminDocument(config: any, revision: string): any {
+    const now = Date.now();
+    const windows = ruinsConfigArcs(config, now);
+    if (!windows) throw Error("RUINS_CONFIG_INVALID");
+    return {config, revision, server_time_ms:now, windows:windows.map(arc => ({
+        id:arc.id, display_name:arc.display_name, enabled:arc.enabled, is_open:arc.is_open, opens_at_ms:arc.opens_at_ms,
+        closes_at_ms:arc.closes_at_ms, next_open_at_ms:arc.next_open_at_ms,
+    }))};
+}
+
+function rpcAdminRuinsGet(ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkruntime.Nakama, _payload: string): string {
+    if (!isConfigAdmin(ctx)) throw {message:"Forbidden", code:7};
+    const row = nk.sqlQuery("SELECT payload, md5(payload::text) AS revision FROM game_content_configs WHERE id='ruins' AND active")[0];
+    if (!row) return JSON.stringify({success:true, data:ruinsAdminDocument({arcs:[]},"")});
+    try { return JSON.stringify({success:true, data:ruinsAdminDocument(parseJsonb(row.payload),String(row.revision))}); }
+    catch (_) { return JSON.stringify({success:false,code:422,message:"Cấu hình Di tích đang lưu không hợp lệ."}); }
+}
+
+function rpcAdminRuinsPublish(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    if (!isConfigAdmin(ctx)) throw {message:"Forbidden", code:7};
+    const fail = (code: number, message: string) => JSON.stringify({success:false, code, message});
+    if (payload.length > 200000) return fail(400,"Cấu hình quá lớn.");
+    let input: any;
+    try { input = JSON.parse(payload); } catch (_) { return fail(400,"JSON không hợp lệ."); }
+    if (!input || typeof input.expected_revision !== "string" || !/^(|[0-9a-f]{32})$/.test(input.expected_revision))
+        return fail(400,"Phiên bản cấu hình không hợp lệ.");
+    const now = Date.now();
+    const arcs = ruinsConfigArcs(input.config, now);
+    if (!arcs || arcs.length > 50) return fail(422,"Lịch, cấp, kỹ năng hoặc bảng thưởng Di tích không hợp lệ.");
+    const knownSkills = ["thien_mon_kim_trao", "thien_nhan_lam_quang", "van_vu_thien_tru", "cuu_thien_bach_trach_an"];
+    if (arcs.some(arc => arc.stages.some((stage: any) => stage.boss_id !== "bach_trach"
+        || stage.grades.some((grade: any) => Object.keys(grade.skills).some(skill => !knownSkills.includes(skill))))))
+        return fail(422,"Boss hoặc kỹ năng chưa được đăng ký trong runtime Di tích.");
+    const enemyIds = new Set<string>();
+    for (const arc of arcs) for (const stage of arc.stages) for (const wave of stage.waves)
+        for (const entry of wave.entries) enemyIds.add(entry.enemy_id);
+    for (const id of enemyIds) if (!nk.sqlQuery("SELECT 1 FROM game_enemies WHERE id=$1", [id]).length)
+        return fail(422,"Không tìm thấy quái " + id + " trong catalog.");
+    if (arcs.length && !nk.sqlQuery("SELECT 1 FROM game_items WHERE id='aperture_stone'").length)
+        return fail(422,"Thiếu Đá Khai Khiếu trong catalog.");
+    for (const arc of arcs) for (const stage of arc.stages) for (const grade of stage.grades) {
+        const id = grade.bonus_item?.item_id;
+        if (id && !nk.sqlQuery("SELECT 1 FROM game_items WHERE id=$1", [id]).length)
+            return fail(422,"Không tìm thấy vật phẩm thưởng " + id + " trong catalog.");
+    }
+    const publishId = nk.uuidv4();
+    const document = {arcs:input.config.arcs, revision:publishId};
+    const rows = nk.sqlQuery(`WITH prior AS (
+        SELECT payload FROM game_content_configs WHERE id='ruins' AND active AND md5(payload::text)=$1 FOR UPDATE
+    ), saved AS (
+        UPDATE game_content_configs SET payload=$2::jsonb, updated_at=NOW() WHERE id='ruins'
+        AND active AND md5(payload::text)=$1 AND EXISTS(SELECT 1 FROM prior) RETURNING payload
+    ), initialized AS (
+        INSERT INTO game_content_configs(id,payload,active) SELECT 'ruins',$2::jsonb,TRUE WHERE $1=''
+        ON CONFLICT(id) DO NOTHING RETURNING payload
+    ), published AS (SELECT payload FROM saved UNION ALL SELECT payload FROM initialized),
+    reviewed AS (
+        INSERT INTO admin_ruins_config_audit(revision,previous_revision,actor,previous_config,published_config)
+        SELECT $3,NULLIF($1,''),$4,(SELECT payload FROM prior),payload FROM published
+        RETURNING published_config
+    ) SELECT published_config AS payload, md5(published_config::text) AS revision FROM reviewed`,
+        [input.expected_revision,JSON.stringify(document),publishId,ctx.userId || "admin"]);
+    if (!rows.length) return fail(409,"Cấu hình đã đổi. Hãy tải lại trước khi publish.");
+    logger.info(JSON.stringify({event:"ruins.admin.published", revision:publishId, actor:ctx.userId || "admin", arc_count:arcs.length}));
+    return JSON.stringify({success:true, data:ruinsAdminDocument(parseJsonb(rows[0].payload),String(rows[0].revision))});
+}
+
+function startRuins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    const fail = (code: string, message: string) => JSON.stringify({success:false, code, message});
+    if (!ctx.userId) return fail("AUTH_REQUIRED", "Cần đăng nhập.");
+    let req: any;
+    try { req = JSON.parse(payload); } catch (_) { return fail("INVALID_REQUEST", "Yêu cầu không hợp lệ."); }
+    const id = (value: any) => typeof value === "string" && /^[a-z][a-z0-9_]{0,79}$/.test(value);
+    if (!req || ![req.arc_id, req.stage_id, req.grade_id, req.hero_id].every(id)
+        || typeof req.request_id !== "string" || !/^[a-zA-Z0-9_-]{8,64}$/.test(req.request_id))
+        return fail("INVALID_REQUEST", "Yêu cầu không hợp lệ.");
+    const fingerprint = JSON.stringify([req.arc_id, req.stage_id, req.grade_id, req.hero_id]);
+    const userId = ctx.userId;
+    const receiptRef = {collection:"player_item_requests", key:"ruins_start:"+req.request_id, userId};
+    const replay = (row: any): string|null => {
+        if (!row) return null;
+        return row.value.fingerprint === fingerprint ? JSON.stringify(row.value.response)
+            : fail("REQUEST_CONFLICT", "Mã yêu cầu đã được dùng cho lượt khác.");
+    };
+    const rows = nk.storageRead([
+        receiptRef, {collection:"player_profiles", key:"main", userId}, {collection:"player_inventory", key:"items", userId},
+        {collection:"player_heroes", key:"states", userId}, {collection:"player_stage_runs", key:"active", userId}]);
+    const get = (collection: string) => rows.find(row => row.collection === collection);
+    const previous = replay(get(receiptRef.collection));
+    if (previous) return previous;
+    const p = get("player_profiles"), inv = get("player_inventory"), heroRows = get("player_heroes");
+    const active = get("player_stage_runs");
+    if (!p || !inv || !heroRows) return fail("PROFILE_INCOMPLETE", "Chưa tải đủ hồ sơ.");
+    const profile = p.value, now = Date.now();
+    if ((active?.value?.status === "active" && active.value.expires_at_ms > now)
+        || profile.breakthrough?.in_tribulation || sweepCombatError(profile))
+        return fail("COMBAT_ACTIVE", "Hãy kết thúc hoạt động hiện tại.");
+    const status = JSON.parse(ruinsStatus(ctx, logger, nk, "{}"));
+    if (!status.success) return JSON.stringify(status);
+    const arc = status.arcs.find((entry: any) => entry.id === req.arc_id);
+    const stage = arc?.stages.find((entry: any) => entry.id === req.stage_id);
+    const grade = stage?.grades.find((entry: any) => entry.id === req.grade_id);
+    if (!grade) return fail("RUINS_NOT_FOUND", "Không tìm thấy ải Di tích.");
+    if (!arc.is_open) return fail("RUINS_CLOSED", "Di tích đang đóng.");
+    if (Number(profile.level || 1) < grade.required_user_level) return fail("LEVEL_REQUIRED", "Chưa đủ cấp tham gia.");
+    if (status.attempts_remaining < 1) return fail("RUINS_WEEKLY_LIMIT", "Đã hết lượt Di tích trong tuần.");
+    const owned = cpArray(heroRows.value.heroes).find((entry: any) => entry.hero_id === req.hero_id && entry.owned === true);
+    if (!owned) return fail("HERO_NOT_OWNED", "Bạn chưa sở hữu nhân vật này.");
+    const draft = ruinsHeroDraft(nk, req.hero_id, owned, stage.combat_level);
+    if (!draft) return fail("RUINS_DRAFT_INVALID", "Cấu hình chọn thẻ Di tích chưa sẵn sàng.");
+    const items = cpArray(inv.value.items);
+    const combat = ruinsCombatSnapshot(nk, profile, items, owned, req.hero_id, stage, grade, userId);
+    if (!combat) return fail("RUINS_COMBAT_INVALID", "Cấu hình đấu trường Di tích chưa sẵn sàng.");
+    if (!talismanRemoveItems(items, "ruins_sweep_ticket", 1)) return fail("NO_RUINS_TICKET", "Không còn vé Di tích.");
+    const issued = talismanCreateStageRun(nk, userId, "stage_ruins_" + stage.id, grade.id);
+    const seeds = stage.boss_elements;
+    const random = parseInt(issued.run.run_id.slice(0, 8), 16);
+    const bossSkillMultipliers: Record<string, number> = {};
+    for (const skillId of Object.keys(grade.skills))
+        bossSkillMultipliers[skillId] = 0.8 + 0.2 * grade.skills[skillId];
+    const upgradeCount = stage.preparation_mode === "draft" ? stage.combat_level - 1 : 0;
+    const run = Object.assign(issued.run, combat, {
+        mode: "ruins", phase: upgradeCount ? "preparing" : "countdown",
+        arc_id: arc.id, stage_key: stage.id, grade_id: grade.id,
+        hero_id: req.hero_id, request_id: req.request_id, combat_level:stage.combat_level, upgrade_count:upgradeCount,
+        gameplay_mode:stage.gameplay_mode, wave_count:stage.waves.length, waves:stage.waves,
+        boss_element: seeds[random % seeds.length], week_start_ms: status.week_start_ms,
+        boss_id:stage.boss_id, boss_level:grade.boss_level, boss_skills:grade.skills,
+        boss_cast_interval_ms:grade.cast_interval_ms,
+        boss_skill_multipliers:bossSkillMultipliers,
+        config_revision:status.config_revision,
+        draft_catalog: draft.catalog, skill_levels: draft.levels, player_picks: [],
+        card_category_weights:draft.weights ?? CARD_OFFER_WEIGHTS,
+        reward_snapshot: {stone_min: grade.stone_min, stone_max: grade.stone_max, exp:grade.exp, gold:grade.gold,
+            ...(grade.bonus_item ? {bonus_item:grade.bonus_item} : {}), grades:sweepConfig(nk).grades},
+    });
+    run.draft_offer = upgradeCount ? ruinsNextOffer(run) : [];
+    if (upgradeCount && !run.draft_offer.length) return fail("RUINS_DRAFT_INVALID", "Cấu hình chọn thẻ Di tích chưa sẵn sàng.");
+    if (!upgradeCount) run.combat_started_at_ms = Date.now() + 5000;
+    profile.activity = {type:"combat", activity_id:run.run_id};
+    const ticketBalance = talismanItemQuantity(items, "ruins_sweep_ticket");
+    const response = {success:true, run, tickets:ticketBalance, attempts_remaining:status.attempts_remaining - 1};
+    const writes = [
+        {collection:"player_profiles", key:"main", userId, value:profile, version:p.version, permissionRead:1, permissionWrite:0},
+        {collection:"player_inventory", key:"items", userId, value:Object.assign({}, inv.value, {items}), version:inv.version, permissionRead:1, permissionWrite:0},
+        {collection:"player_stage_runs", key:"active", userId, value:run, version:active?.version || "*", permissionRead:1, permissionWrite:0},
+        {...receiptRef, value:{fingerprint, response, ruins_usage:{week_start_ms:status.week_start_ms, quantity:1},
+            asset_changes:[{type:"item", id:"ruins_sweep_ticket", delta:-1, balance_after:ticketBalance}]},
+            version:"*", permissionRead:0, permissionWrite:0},
+    ];
+    try {
+        nk.storageWrite(writes);
+    } catch (_) {
+        const persisted = replay(nk.storageRead([receiptRef])[0]);
+        if (persisted) return persisted;
+        if (ruinsQuotaIsExhausted(nk, userId, status.week_start_ms, 1))
+            return fail("RUINS_WEEKLY_LIMIT", "Đã hết lượt Di tích trong tuần.");
+        return fail("RUINS_RETRY", "Dữ liệu đã thay đổi. Hãy thử lại cùng yêu cầu.");
+    }
+    logger.info(JSON.stringify({event:"ruins.admission.committed", run_id:run.run_id, request_id:req.request_id,
+        arc_id:arc.id, stage_id:stage.id, grade_id:grade.id, gameplay_mode:run.gameplay_mode, week_start_ms:status.week_start_ms, outcome:"started"}));
+    return JSON.stringify(response);
+}
+
+function ruinsQuotaIsExhausted(nk: nkruntime.Nakama, userId: string, weekStart: number, quantity: number): boolean {
+    try {
+        return weekStart === ruinsWeekStart(Date.now()) && ruinsWeeklyAttempts(nk, userId, weekStart) + quantity > 10;
+    } catch (_) { return false; }
+}
+
+function ruinsArenaValid(arena: any): boolean {
+    const size = arena?.world_size;
+    return Array.isArray(size) && size.length === 2
+        && Number.isFinite(size[0]) && size[0] >= 720 && size[0] <= 10000
+        && Number.isFinite(size[1]) && size[1] >= 1280 && size[1] <= 10000
+        && Number.isFinite(arena.edge_margin) && arena.edge_margin > 0 && arena.edge_margin < size[1] * 0.1
+        && Number.isFinite(arena.spawn_gap) && arena.spawn_gap > 0 && arena.spawn_gap < size[1];
+}
+
+function ruinsCombatSnapshot(nk: nkruntime.Nakama, profile: any, items: any[], owned: any,
+        heroId: string, stage: any, grade: any, userId: string = ""): any {
+    const arena = stage.arena ?? readContentConfig(nk, "trial_tower")?.arena;
+    if (!ruinsArenaValid(arena)) return null;
+    const level = Math.max(1, Math.min(progressionMaxHeroLevel(nk), Number(owned.level) || 1));
+    const stored = cpObject(owned.current_attribute);
+    const catalog = readCombatPowerCatalog(nk);
+    const attributesBase = cpApplyEquipment(Object.keys(stored).length ? stored : progressionHeroAttributes(nk, heroId, level),
+        cpEquipped(items, catalog.items), catalog.progression.combat_power, catalog.progression.element_combat);
+    const meridianSnap = typeof mrdBattleSnapshot === "function" ? mrdBattleSnapshot(nk, userId || String(profile.user_id || profile.id || ""), profile) : {};
+    const attributes = typeof mrdApplyStatsToAttributes === "function" && Object.keys(cpObject(meridianSnap.stats)).length
+        ? mrdApplyStatsToAttributes(attributesBase, cpObject(meridianSnap.stats), catalog.progression.element_combat, catalog.progression.combat_power)
+        : attributesBase;
+    Object.assign(attributes, thanLuanStats(profile, thanLuanConfig(nk)));
+    if (!(attributes.hp > 0) || !(attributes.atk > 0) || Object.keys(attributes).some(key => !Number.isFinite(attributes[key])))
+        return null;
+    const boss: any = {};
+    for (const key of ["hp", "atk", "def"]) boss[key] = stage.boss_base[key] + (grade.boss_level - 1) * stage.boss_growth[key];
+    return {attributes, boss_attributes:boss, arena, meridian_snapshot:meridianSnap, hero_element_profile:{
+        affinities:cpObject(profile.element_affinities), levels:cpObject(profile.elements),
+    }};
+}
+
+function ruinsHeroDraft(nk: nkruntime.Nakama, heroId: string, owned: any, combatLevel: number): any {
+    const combatCatalog = readCombatPowerCatalog(nk);
+    const hero = combatCatalog.heroes.find((record: any) => record.id === heroId);
+    const prep = readContentConfig(nk, "trial_tower").preparation;
+    if (!hero || !Array.isArray(prep?.supports) || prep.supports.length < 5 || !prep.supports.every(towerSupportValid)) return null;
+    const level = Math.max(1, Math.min(progressionMaxHeroLevel(nk), Number(owned.level) || 1));
+    const catalog = towerHeroDraftCatalog(nk, heroId, level, prep.supports, combatLevel);
+    const starting = cpArray(hero.starting_skills).map((s: any) => typeof s === "string" ? s : s.skill_id || s.id)
+        .find((entry: string) => catalog.some((card: any) => card.skill_id === entry));
+    return starting ? {catalog, levels: {[starting]:1}, weights:cardOfferWeights(combatCatalog.progression)} : null;
+}
+
+const CARD_OFFER_WEIGHTS = {skill:55, buff:30, effect:15};
+type CardOfferCategory = keyof typeof CARD_OFFER_WEIGHTS;
+
+function cardOfferWeights(progression: any): typeof CARD_OFFER_WEIGHTS {
+    const configured = progression?.card_category_weights;
+    return configured && Object.keys(CARD_OFFER_WEIGHTS).every(key => Number.isFinite(configured[key]) && configured[key] > 0)
+        ? {skill:configured.skill, buff:configured.buff, effect:configured.effect} : CARD_OFFER_WEIGHTS;
+}
+
+function cardOfferCategory(card: any): CardOfferCategory {
+    if (card.skill_id) return "skill";
+    return card.effect?.type === "tactical_stat" ? "effect" : "buff";
+}
+
+function rollWeightedCardOffer(eligible: any[], weights: typeof CARD_OFFER_WEIGHTS, random: () => number): any[] {
+    let pool = eligible.slice();
+    const offer: any[] = [];
+    const family = (card: any): string => card.skill_id ? "skill:" + card.skill_id : "support:" + (card.support_family || card.id);
+    while (pool.length && offer.length < 3) {
+        const groups = (Object.keys(CARD_OFFER_WEIGHTS) as CardOfferCategory[])
+            .map(category => ({weight:weights[category], cards:pool.filter(card => cardOfferCategory(card) === category)}))
+            .filter(group => group.cards.length > 0);
+        let roll = random() * groups.reduce((sum, group) => sum + group.weight, 0);
+        const group = groups.find(candidate => (roll -= candidate.weight) < 0) || groups[groups.length - 1];
+        const chosen = group.cards[Math.floor(random() * group.cards.length)];
+        offer.push(chosen);
+        pool = pool.filter(card => family(card) !== family(chosen));
+    }
+    return offer;
+}
+
+function ruinsNextOffer(run: any): string[] {
+    const pool = run.draft_catalog.filter((card: any) => towerDraftLegal(card, run.skill_levels));
+    const result: string[] = [];
+    const key = run.run_id + ":" + run.player_picks.length;
+    let seed = 2166136261;
+    for (let index = 0; index < key.length; index++) seed = Math.imul(seed ^ key.charCodeAt(index), 16777619);
+    if (run.card_category_weights) {
+        return rollWeightedCardOffer(pool, cardOfferWeights(run), () => {
+            seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+            return seed / 4294967296;
+        }).map(card => card.id);
+    }
+    while (pool.length && result.length < 3) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        const [card] = pool.splice(seed % pool.length, 1);
+        result.push(card.id);
+    }
+    return result;
+}
+
+function getRuinsRun(ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkruntime.Nakama, _payload: string): string {
+    if (!ctx.userId) return JSON.stringify({success:false, code:"AUTH_REQUIRED"});
+    const row = nk.storageRead([{collection:"player_stage_runs", key:"active", userId:ctx.userId}])[0];
+    const run = row?.value;
+    return JSON.stringify({success:true, run:run?.mode === "ruins" && run.status === "active"
+        && run.expires_at_ms > Date.now() ? run : null});
+}
+
+function checkpointRuins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    const fail = (code: string) => JSON.stringify({success:false, code});
+    if (!ctx.userId) return fail("AUTH_REQUIRED");
+    if (payload.length > 16000) return fail("INVALID_CHECKPOINT");
+    let req: any;
+    try { req = JSON.parse(payload); } catch (_) { return fail("INVALID_CHECKPOINT"); }
+    const state = req?.state;
+    const bounded = (n: any, lo: number, hi: number) => Number.isFinite(n) && n >= lo && n <= hi;
+    const point = (v: any) => Array.isArray(v) && v.length === 2 && v.every(n => bounded(n,-10000,10000));
+    if (typeof req?.run_id !== "string" || !Number.isSafeInteger(req.revision) || req.revision < 0
+        || !state || !bounded(state.elapsed,0,14400) || !bounded(state.hero_hp,0,1) || !bounded(state.boss_hp,0,1)
+        || !point(state.hero_position) || !point(state.boss_position) || !bounded(state.next_cast_at,0,14430)
+        || !Number.isSafeInteger(state.cast_index) || !bounded(state.cast_index,0,10000)
+        || !state.skill_manager || typeof state.skill_manager !== "object" || Array.isArray(state.skill_manager))
+        return fail("INVALID_CHECKPOINT");
+    const ref = {collection:"player_stage_runs",key:"active",userId:ctx.userId};
+    const row = nk.storageRead([ref])[0];
+    const run = row?.value, now = Date.now();
+    if (!run || run.mode !== "ruins" || run.run_id !== req.run_id || run.status !== "active"
+        || run.phase !== "countdown" || now < run.combat_started_at_ms || now >= run.expires_at_ms)
+        return fail("RUN_MISMATCH");
+    const effects = state.item_effects ?? {};
+    const shield = state.item_shield_ratio ?? 0;
+    if (typeof effects !== "object" || Array.isArray(effects) || Object.keys(effects).length > COMBAT_POUCH_KINDS.length
+        || !bounded(shield,0,1)) return fail("INVALID_CHECKPOINT");
+    if (Object.keys(effects).length || shield > 0) {
+        const pouch = nk.storageRead([{collection:"player_combat_items",key:"active",userId:ctx.userId}])[0]?.value;
+        if (!pouch || pouch.run_id !== req.run_id || pouch.mode !== "ruins" || pouch.closed || !pouch.valid)
+            return fail("INVALID_CHECKPOINT");
+        const applied = new Map<string, string>();
+        for (const event of pouch.events) {
+            const kind = pouch.items[event.item_id]?.effect?.kind;
+            if (kind) applied.set(kind, event.item_id);
+        }
+        for (const [kind, active] of Object.entries(effects) as [string, any][]) {
+            const itemId = applied.get(kind);
+            const definition = itemId ? pouch.items[itemId].effect : null;
+            if (!definition || !active || active.item_id !== itemId || active.value !== definition.value
+                || active.duration !== definition.duration || !bounded(active.remaining,0,definition.duration))
+                return fail("INVALID_CHECKPOINT");
+        }
+        if (shield > (effects.shield?.value ?? 0) + 0.000001) return fail("INVALID_CHECKPOINT");
+    }
+    const waveIndex = state.wave_index ?? 0;
+    const wave = (run.waves ?? [{kind:"boss",entries:[]}])[waveIndex];
+    const creeps = state.creeps ?? [];
+    if (!Number.isSafeInteger(waveIndex) || waveIndex < 0 || !wave
+        || !Array.isArray(creeps) || creeps.length > 12 || (wave.kind === "boss" && creeps.length))
+        return fail("INVALID_CHECKPOINT");
+    const remaining: Record<string,number> = {};
+    for (const entry of wave.entries) remaining[entry.enemy_id] = (remaining[entry.enemy_id] || 0) + entry.count;
+    for (const creep of creeps) {
+        if (!creep || typeof creep.enemy_id !== "string" || !point(creep.position) || !bounded(creep.hp,0,1)
+            || !(remaining[creep.enemy_id] > 0)) return fail("INVALID_CHECKPOINT");
+        remaining[creep.enemy_id]--;
+    }
+    if (state.cast !== null) {
+        const cast = state.cast;
+        if (wave.kind !== "boss" || !cast || typeof cast.skill_id !== "string" || !Object.prototype.hasOwnProperty.call(run.boss_skills,cast.skill_id)
+            || !point(cast.origin) || !point(cast.locked_target) || !bounded(cast.age,-0.001,3)
+            || cast.boss_width !== 200 || !Array.isArray(cast.hit_indexes) || cast.hit_indexes.length > 12
+            || cast.hit_indexes.some((v: any) => !Number.isSafeInteger(v) || !bounded(v,0,11)))
+            return fail("INVALID_CHECKPOINT");
+    }
+    const previous = run.checkpoint, revision = previous?.revision || 0;
+    const previousState = previous?.state;
+    if (req.revision < revision && req.revision + 1 === revision && combatPouchCanonicalJson(previousState) === combatPouchCanonicalJson(state))
+        return JSON.stringify({success:true, checkpoint:previous});
+    if (revision !== req.revision) return fail("CHECKPOINT_CONFLICT");
+    if (state.elapsed > (now - run.combat_started_at_ms) / 1000 * 4 + 2
+        || (previousState && (state.elapsed < previousState.elapsed || state.boss_hp > previousState.boss_hp
+            || waveIndex < (previousState.wave_index ?? 0)
+            || state.cast_index < previousState.cast_index))) return fail("INVALID_CHECKPOINT");
+    run.checkpoint = {revision:revision+1, state};
+    try { nk.storageWrite([{...ref,value:run,version:row.version,permissionRead:1,permissionWrite:0}]); }
+    catch (_) { return fail("CHECKPOINT_RETRY"); }
+    if (revision === 0) logger.info(JSON.stringify({event:"ruins.checkpoint.started",run_id:run.run_id,grade_id:run.grade_id}));
+    return JSON.stringify({success:true, checkpoint:run.checkpoint});
+}
+
+function ruinsAward(nk: nkruntime.Nakama, profile: any, inventory: any, hero: any, run: any, grade: string): any {
+    const rewards = run.reward_snapshot;
+    const rule = cpArray(rewards?.grades).find((entry: any) => entry.grade === grade);
+    if (!rule || !Number.isFinite(rule.multiplier) || rule.multiplier <= 0 || rule.multiplier > 1) return null;
+    const stoneSpan = rewards.stone_max - rewards.stone_min + 1;
+    const seed = parseInt(run.run_id.replace(/-/g, "").slice(-8), 16);
+    const stones = rewards.stone_min + seed % stoneSpan;
+    const exp = Math.floor(rewards.exp * rule.multiplier);
+    const gold = Math.floor(rewards.gold * rule.multiplier);
+    const resources = cpObject(profile.resources);
+    const goldBalance = Number(resources.gold || 0) + gold;
+    if (!Number.isSafeInteger(stones) || stones <= 0 || !Number.isSafeInteger(exp) || exp < 0
+        || !Number.isSafeInteger(gold) || gold < 0 || !Number.isSafeInteger(goldBalance)) return null;
+    inventory.items = cpArray(inventory.items);
+    if (!serverGrantInventoryItem(nk, inventory.items, "aperture_stone", stones)) return null;
+    const bonus = rewards.bonus_item;
+    const roll = parseInt(run.run_id.slice(0, 8), 16) / 0x100000000;
+    const bonusQuantity = bonus && roll < bonus.chance
+        ? bonus.min + parseInt(run.run_id.slice(9, 13), 16) % (bonus.max - bonus.min + 1) : 0;
+    if (bonusQuantity && !serverGrantInventoryItem(nk, inventory.items, bonus.item_id, bonusQuantity)) return null;
+    resources.gold = goldBalance;
+    profile.resources = resources;
+    progressionApplyUser(nk, profile, exp);
+    progressionReconcileLevelUnlocks(nk, profile);
+    let level = Number(hero.level || 1), xp = Number(hero.exp || 0) + exp, next = progressionNextHeroExp(nk, level);
+    const cap = Math.min(progressionMaxHeroLevel(nk), profile.level);
+    while (level < cap && next > 0 && xp >= next) { xp -= next; level++; next = progressionNextHeroExp(nk, level); }
+    hero.level = level;
+    hero.exp = level >= progressionMaxHeroLevel(nk) ? 0 : Math.min(xp, next);
+    hero.next_level_exp = level >= progressionMaxHeroLevel(nk) ? 0 : next;
+    hero.current_attribute = progressionHeroAttributes(nk, run.hero_id, level);
+    return {exp, gold, aperture_stone:stones, ...(bonusQuantity ? {bonus_item:{item_id:bonus.item_id, quantity:bonusQuantity}} : {})};
+}
+
+function finishRuins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    const fail = (code: string, message: string) => JSON.stringify({success:false, code, message});
+    if (!ctx.userId) return fail("AUTH_REQUIRED", "Cần đăng nhập.");
+    let req: any;
+    try { req = JSON.parse(payload); } catch (_) { return fail("INVALID_REQUEST", "Kết quả không hợp lệ."); }
+    if (!req || typeof req.run_id !== "string" || !/^[0-9a-f-]{36}$/i.test(req.run_id)
+        || !["win", "loss", "abandon"].includes(req.result)) return fail("INVALID_REQUEST", "Kết quả không hợp lệ.");
+    const fingerprint = JSON.stringify([req.result, req.result === "abandon" ? null : req.player_hp_ratio,
+        req.result === "abandon" ? null : req.boss_hp_ratio]);
+    const userId = ctx.userId;
+    const receipt = {collection:"player_item_requests", key:"ruins_finish:"+req.run_id, userId};
+    const replay = (row: any): string|null => !row ? null : row.value.fingerprint === fingerprint
+        ? JSON.stringify(row.value.response) : fail("RESULT_CONFLICT", "Trận đã ghi nhận kết quả khác.");
+    const ref = (collection: string, key: string) => ({collection, key, userId});
+    const rows = nk.storageRead([receipt, ref("player_stage_runs","active"), ref("player_profiles","main"),
+        ref("player_inventory","items"), ref("player_heroes","states")]);
+    const get = (collection: string) => rows.find(row => row.collection === collection);
+    const prior = replay(get(receipt.collection));
+    if (prior) return prior;
+    const runRow = get("player_stage_runs"), profileRow = get("player_profiles");
+    const run = runRow?.value, profile = profileRow?.value;
+    if (!profile || run?.mode !== "ruins" || !combatSettlementRunMatches(run, req.run_id))
+        return fail("RUN_MISMATCH", "Không tìm thấy phiên Di tích đang hoạt động.");
+    if (!combatSettlementItemsReady(nk, userId, run, req.result === "abandon"))
+        return fail("ITEM_RESULT_REJECTED", "Cần đối soát túi vật phẩm trước khi kết toán.");
+    const now = Date.now();
+    let grade = "F";
+    const outcome = req.result;
+    if (req.result !== "abandon") {
+        if (run.phase !== "countdown" || !Number.isFinite(run.combat_started_at_ms) || now < run.combat_started_at_ms)
+            return fail("NOT_STARTED", "Trận chưa bắt đầu.");
+        if (now >= run.expires_at_ms) return fail("RUN_EXPIRED", "Phiên Di tích đã hết hạn.");
+        const hp = req.player_hp_ratio, bossHp = req.boss_hp_ratio;
+        if (![hp, bossHp].every(combatSettlementHealthValid)
+            || (req.result === "win" ? hp <= 0 || bossHp !== 0 : hp !== 0))
+            return fail("INVALID_RESULT", "Sinh lực kết thúc không hợp lệ.");
+        if (req.result === "win") {
+            if (combatSettlementVictoryTooEarly(now, run.combat_started_at_ms, run.min_win_duration_ms))
+                return fail("TOO_EARLY", "Chưa thể xác nhận kết quả.");
+            grade = cpArray(run.reward_snapshot?.grades).find((entry: any) => hp > entry.above)?.grade || "";
+            if (!["S", "A", "B", "C", "D"].includes(grade))
+                return fail("REWARD_CONFIG_INVALID", "Cấu hình xếp hạng không hợp lệ.");
+        }
+    }
+    const write = (row: any) => ({...ref(row.collection,row.key), value:row.value, version:row.version, permissionRead:1, permissionWrite:0});
+    const writes = [write(runRow), write(profileRow)];
+    const key = [run.arc_id, run.stage_key, run.grade_id].join(":");
+    const rankOrder = ["S", "A", "B", "C", "D"];
+    const best = cpObject(profile.ruins_grades);
+    let rewards = null;
+    const changes: any[] = [];
+    if (outcome === "win") {
+        const inventory = get("player_inventory"), heroes = get("player_heroes");
+        const hero = cpArray(heroes?.value?.heroes).find((entry: any) => entry.hero_id === run.hero_id && entry.owned === true);
+        if (!inventory || !hero) return fail("PROFILE_INCOMPLETE", "Thiếu hồ sơ nhận thưởng.");
+        const oldExp = Number(profile.exp || 0), oldLevel = Number(profile.level || 1);
+        rewards = ruinsAward(nk, profile, inventory.value, hero, run, grade);
+        if (!rewards) return fail("REWARD_CONFIG_INVALID", "Không thể cấp phần thưởng Di tích.");
+        if (!rankOrder.includes(best[key]) || rankOrder.indexOf(grade) < rankOrder.indexOf(best[key])) best[key] = grade;
+        profile.ruins_grades = best;
+        writes.push(write(inventory), write(heroes));
+        changes.push({type:"resource", id:"gold", delta:rewards.gold, balance_after:profile.resources.gold},
+            {type:"item", id:"aperture_stone", delta:rewards.aperture_stone,
+                balance_after:talismanItemQuantity(inventory.value.items,"aperture_stone")});
+        if (rewards.bonus_item) {
+            const bonus = rewards.bonus_item;
+            changes.push({type:"item", id:bonus.item_id, delta:bonus.quantity,
+                balance_after:talismanItemQuantity(inventory.value.items,bonus.item_id)});
+        }
+        if (profile.exp !== oldExp) changes.push({type:"resource", id:"exp", delta:profile.exp-oldExp, balance_after:profile.exp});
+        if (profile.level !== oldLevel) changes.push({type:"progression", id:"level", delta:profile.level-oldLevel, balance_after:profile.level});
+    }
+    run.status = "settled"; run.result = outcome; run.settled_at_ms = now;
+    if (profile.activity?.activity_id === run.run_id) delete profile.activity;
+    const result = {success:true, run_id:run.run_id, arc_id:run.arc_id, stage_id:run.stage_key, grade_id:run.grade_id,
+        result:outcome, grade, best_grade:best[key] || null, rewards};
+    writes.push({...receipt, value:{fingerprint, response:result, asset_changes:changes}, version:"*", permissionRead:0, permissionWrite:0});
+    try { nk.storageWrite(writes); }
+    catch (_) { return replay(nk.storageRead([receipt])[0]) || fail("RUINS_RETRY", "Chưa lưu được kết quả. Hãy thử lại."); }
+    logger.info(JSON.stringify({event:"ruins.settlement.committed", run_id:run.run_id, arc_id:run.arc_id,
+        stage_id:run.stage_key, grade_id:run.grade_id, gameplay_mode:run.gameplay_mode ?? "pk", week_start_ms:run.week_start_ms, result:outcome, grade}));
+    return JSON.stringify(result);
+}
+
+function sweepRuins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    const fail = (code: string, message: string) => JSON.stringify({success:false, code, message});
+    if (!ctx.userId) return fail("AUTH_REQUIRED", "Cần đăng nhập.");
+    let req: any;
+    try { req = JSON.parse(payload); } catch (_) { return fail("INVALID_REQUEST", "Yêu cầu không hợp lệ."); }
+    const id = (value: any) => typeof value === "string" && /^[a-z][a-z0-9_]{0,79}$/.test(value);
+    if (!req || ![req.arc_id, req.stage_id, req.grade_id, req.hero_id].every(id)
+        || !Number.isSafeInteger(req.quantity) || req.quantity < 1 || req.quantity > 10
+        || !sweepRequestIdValid(req.request_id, 64))
+        return fail("INVALID_REQUEST", "Yêu cầu càn quét không hợp lệ.");
+    const fingerprint = JSON.stringify([req.arc_id, req.stage_id, req.grade_id, req.hero_id, req.quantity]);
+    const userId = ctx.userId;
+    const ref = (collection: string, key: string) => ({collection, key, userId});
+    const receipt = sweepRequestReceipt(userId, "ruins_sweep:"+req.request_id);
+    const replay = (row: any): string|null => !row ? null : sweepRequestMatches(row, fingerprint)
+        ? JSON.stringify(row.value.response) : fail("REQUEST_CONFLICT", "Mã yêu cầu đã được dùng cho lượt khác.");
+    const rows = nk.storageRead([receipt, ref("player_profiles","main"), ref("player_inventory","items"),
+        ref("player_heroes","states"), ref("player_stage_runs","active")]);
+    const get = (collection: string) => rows.find(row => row.collection === collection);
+    const prior = replay(get(receipt.collection));
+    if (prior) return prior;
+    const p = get("player_profiles"), inventory = get("player_inventory"), heroes = get("player_heroes");
+    const profile = p?.value, active = get("player_stage_runs")?.value;
+    if (!profile || !inventory || !heroes) return fail("PROFILE_INCOMPLETE", "Chưa tải đủ hồ sơ.");
+    if (sweepCombatInProgress(active, profile) || sweepCombatError(profile))
+        return fail("COMBAT_ACTIVE", "Hãy kết thúc hoạt động hiện tại.");
+    const status = JSON.parse(ruinsStatus(ctx, logger, nk, "{}"));
+    if (!status.success) return JSON.stringify(status);
+    const arc = status.arcs.find((entry: any) => entry.id === req.arc_id);
+    const stage = arc?.stages.find((entry: any) => entry.id === req.stage_id);
+    const grade = stage?.grades.find((entry: any) => entry.id === req.grade_id);
+    if (!grade) return fail("RUINS_NOT_FOUND", "Không tìm thấy ải Di tích.");
+    if (!arc.is_open) return fail("RUINS_CLOSED", "Di tích đang đóng.");
+    if (Number(profile.level || 1) < grade.required_user_level) return fail("LEVEL_REQUIRED", "Chưa đủ cấp tham gia.");
+    if (grade.best_grade !== "S") return fail("STAGE_S_REQUIRED", "Cần hạng S đúng ải và phẩm.");
+    if (req.quantity > status.attempts_remaining) return fail("RUINS_WEEKLY_LIMIT", "Không đủ lượt Di tích trong tuần.");
+    const hero = cpArray(heroes.value.heroes).find((entry: any) => entry.hero_id === req.hero_id && entry.owned === true);
+    if (!hero) return fail("HERO_NOT_OWNED", "Bạn chưa sở hữu nhân vật này.");
+    const items = cpArray(inventory.value.items);
+    if (!talismanRemoveItems(items, "ruins_sweep_ticket", req.quantity)) return fail("NO_RUINS_TICKET", "Không đủ vé Di tích.");
+    inventory.value.items = items;
+    const snapshot = {stone_min:grade.stone_min, stone_max:grade.stone_max, exp:grade.exp, gold:grade.gold,
+        bonus_item:grade.bonus_item, grades:sweepConfig(nk).grades};
+    const rewards: {exp:number; gold:number; aperture_stone:number; bonus_item?:{item_id:string; quantity:number}} =
+        {exp:0, gold:0, aperture_stone:0};
+    const oldExp = Number(profile.exp || 0), oldLevel = Number(profile.level || 1);
+    for (let index = 0; index < req.quantity; index++) {
+        const awarded = ruinsAward(nk, profile, inventory.value, hero, {
+            run_id:nk.uuidv4(), hero_id:req.hero_id, reward_snapshot:snapshot,
+        }, "S");
+        if (!awarded) return fail("REWARD_CONFIG_INVALID", "Không thể cấp phần thưởng Di tích.");
+        rewards.exp += awarded.exp;
+        rewards.gold += awarded.gold;
+        rewards.aperture_stone += awarded.aperture_stone;
+        if (awarded.bonus_item) rewards.bonus_item = {item_id:awarded.bonus_item.item_id,
+            quantity:(rewards.bonus_item?.quantity ?? 0) + awarded.bonus_item.quantity};
+    }
+    const left = status.attempts_remaining - req.quantity;
+    const tickets = talismanItemQuantity(items, "ruins_sweep_ticket");
+    const result = {success:true, arc_id:arc.id, stage_id:stage.id, grade_id:grade.id, quantity:req.quantity,
+        grade:"S", rewards, tickets, attempts_remaining:left};
+    const changes = [
+        {type:"item", id:"ruins_sweep_ticket", delta:-req.quantity, balance_after:tickets},
+        {type:"item", id:"aperture_stone", delta:rewards.aperture_stone, balance_after:talismanItemQuantity(items,"aperture_stone")},
+        {type:"resource", id:"gold", delta:rewards.gold, balance_after:profile.resources.gold},
+    ];
+    if (rewards.bonus_item) changes.push({type:"item", id:rewards.bonus_item.item_id, delta:rewards.bonus_item.quantity,
+        balance_after:talismanItemQuantity(items,rewards.bonus_item.item_id)});
+    if (profile.exp !== oldExp) changes.push({type:"resource", id:"exp", delta:profile.exp-oldExp, balance_after:profile.exp});
+    if (profile.level !== oldLevel) changes.push({type:"progression", id:"level", delta:profile.level-oldLevel, balance_after:profile.level});
+    const writes = [p, inventory, heroes].map(row => ({...ref(row.collection,row.key), value:row.value, version:row.version, permissionRead:1, permissionWrite:0}));
+    writes.push(sweepRequestReceiptWrite(receipt, fingerprint, {response:result,
+        ruins_usage:{week_start_ms:status.week_start_ms, quantity:req.quantity}, asset_changes:changes}));
+    try { nk.storageWrite(writes); }
+    catch (_) {
+        const persisted = replay(nk.storageRead([receipt])[0]);
+        if (persisted) return persisted;
+        if (ruinsQuotaIsExhausted(nk, userId, status.week_start_ms, req.quantity))
+            return fail("RUINS_WEEKLY_LIMIT", "Không đủ lượt Di tích trong tuần.");
+        return fail("RUINS_RETRY", "Chưa lưu được lượt càn quét. Hãy thử lại.");
+    }
+    logger.info(JSON.stringify({event:"ruins.sweep.committed", request_id:req.request_id, arc_id:arc.id,
+        stage_id:stage.id, grade_id:grade.id, week_start_ms:status.week_start_ms, quantity:req.quantity}));
+    return JSON.stringify(result);
+}
+
+function pickRuinsCard(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    const fail = (code: string, message: string) => JSON.stringify({success:false, code, message});
+    if (!ctx.userId) return fail("AUTH_REQUIRED", "Cần đăng nhập.");
+    let req: any;
+    try { req = JSON.parse(payload); } catch (_) { return fail("INVALID_REQUEST", "Yêu cầu không hợp lệ."); }
+    if (!req || typeof req.run_id !== "string" || !Number.isSafeInteger(req.pick_index) || req.pick_index < 0
+        || typeof req.card_id !== "string" || req.card_id.length < 1 || req.card_id.length > 128)
+        return fail("INVALID_REQUEST", "Yêu cầu không hợp lệ.");
+    const ref = {collection:"player_stage_runs", key:"active", userId:ctx.userId};
+    const row = nk.storageRead([ref])[0], run = row?.value;
+    if (!run || run.mode !== "ruins" || run.run_id !== req.run_id || run.status !== "active")
+        return fail("RUN_MISMATCH", "Không tìm thấy phiên Di tích.");
+    if (Date.now() >= run.expires_at_ms) return fail("RUN_EXPIRED", "Phiên Di tích đã hết hạn.");
+    const picks = run.player_picks;
+    if (!Array.isArray(picks) || !Array.isArray(run.draft_catalog) || !Array.isArray(run.draft_offer))
+        return fail("RUINS_DRAFT_INVALID", "Phiên chọn thẻ không hợp lệ.");
+    const alreadyChosen = (current: any): string|null =>
+        current?.run_id === req.run_id && Array.isArray(current.player_picks) && current.player_picks.length > req.pick_index
+            ? current.player_picks[req.pick_index] === req.card_id ? JSON.stringify({success:true, run:current})
+                : fail("PICK_CONFLICT", "Ô này đã được chọn thẻ khác.")
+            : null;
+    const prior = alreadyChosen(run);
+    if (prior) return prior;
+    if (run.phase !== "preparing" || req.pick_index !== picks.length || picks.length >= run.upgrade_count)
+        return fail("PICK_OUT_OF_ORDER", "Hãy tải lại lượt chọn hiện tại.");
+    const card = run.draft_catalog.find((entry: any) => entry.id === req.card_id);
+    if (!card || !run.draft_offer.includes(card.id) || !towerDraftLegal(card, run.skill_levels))
+        return fail("PICK_NOT_OFFERED", "Thẻ không có trong lượt chọn hiện tại.");
+    towerDraftApply(card, run.skill_levels);
+    picks.push(card.id);
+    const completed = picks.length === run.upgrade_count;
+    run.draft_offer = completed ? [] : ruinsNextOffer(run);
+    if (!completed && !run.draft_offer.length) return fail("RUINS_DRAFT_INVALID", "Không còn thẻ hợp lệ.");
+    if (completed) {
+        run.phase = "countdown";
+        run.combat_started_at_ms = Date.now() + 5000;
+    }
+    try {
+        nk.storageWrite([{...ref, value:run, version:row.version, permissionRead:1, permissionWrite:0}]);
+    } catch (_) {
+        return alreadyChosen(nk.storageRead([ref])[0]?.value) || fail("RUINS_RETRY", "Chưa lưu được thẻ. Hãy thử lại.");
+    }
+    logger.info(JSON.stringify({event:"ruins.draft.pick_committed", run_id:run.run_id, pick_index:req.pick_index,
+        card_id:card.id, stage_id:run.stage_key, grade_id:run.grade_id, completed}));
+    return JSON.stringify({success:true, run});
+}
+
+function towerHeroDraftCatalog(nk: nkruntime.Nakama, heroId: string, heroLevel: number, supports: any[], combatLevel = 20): any[] {
+    const skills = nk.sqlQuery("SELECT id,display_name,criteria_unlock,hero_level_unlock,levels FROM game_skills WHERE id IN (SELECT jsonb_array_elements_text(skill_pool) FROM game_heroes WHERE id=$1) ORDER BY id", [heroId]);
+    return skills.filter((s: any) => cpArray(s.levels).length > 0 && Number(s.hero_level_unlock || 1) <= heroLevel
+        && Number(cpObject(s.criteria_unlock).level || 1) <= combatLevel).map((s: any) => ({
+        id:s.id, skill_id:s.id, title:s.display_name, priority:0, max_level:cpArray(s.levels).length,
+        required_skill:cpObject(s.criteria_unlock).required_skill || "", icon_id:s.id,
+    })).concat(supports);
+}
+
 function trialTowerStatus(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, _payload: string): string {
     const fail = (code: number, message: string) => JSON.stringify({success:false,code,message});
     if (!ctx.userId) return fail(401, "Authentication required");
@@ -558,18 +1343,19 @@ function startTrialTower(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: n
     const zeroRoots:any={};
     for(const key of Object.keys(heroElementProfile.affinities).concat(Object.keys(heroElementProfile.levels)))zeroRoots[key]=0;
     const demonElementProfile={affinities:Object.assign({},heroElementProfile.affinities),levels:zeroRoots};
-    const attrs=cpApplyEquipment(demonAttributes,cpEquipped(cpArray(inv&&inv.value.items),catalog.items),
+    const attrsBase=cpApplyEquipment(demonAttributes,cpEquipped(cpArray(inv&&inv.value.items),catalog.items),
         catalog.progression.combat_power,catalog.progression.element_combat);
+    const meridianSnap=typeof mrdBattleSnapshot==='function'?mrdBattleSnapshot(nk,ctx.userId,profile):{};
+    // Tâm Ma giữ nguyên base tách biệt (demonAttributes), chỉ Hero nhận chỉ số Khai Khiếu.
+    const attrs=typeof mrdApplyStatsToAttributes==='function'&&Object.keys(cpObject(meridianSnap.stats)).length
+        ?mrdApplyStatsToAttributes(attrsBase,cpObject(meridianSnap.stats),catalog.progression.element_combat,catalog.progression.combat_power)
+        :attrsBase;
     Object.assign(attrs,thanLuanStats(profile,thanLuanConfig(nk)));
     if(!(attrs.hp>0)||!(attrs.atk>0)||Object.keys(attrs).some(k=>!Number.isFinite(attrs[k])))return fail('CONFIG_INVALID','Chỉ số nhân vật không hợp lệ.');
     const prep=config.preparation;
     if(!prep||prep.combat_level!==20||prep.upgrade_count!==19||prep.countdown_sec!==5||!Array.isArray(prep.supports)||prep.supports.length<5||prep.supports.some((c:any)=>!towerSupportValid(c)))
         return fail('CONFIG_INVALID','Chưa cấu hình chuẩn bị tháp.');
-    const skillRows=nk.sqlQuery('SELECT id,display_name,criteria_unlock,hero_level_unlock,levels FROM game_skills WHERE id IN (SELECT jsonb_array_elements_text(skill_pool) FROM game_heroes WHERE id=$1) ORDER BY id',[req.hero_id]);
-    const draftCatalog:any[]=skillRows.filter((s:any)=>cpArray(s.levels).length>0&&Number(s.hero_level_unlock||1)<=level&&Number(cpObject(s.criteria_unlock).level||1)<=20).map((s:any)=>({
-        id:s.id,skill_id:s.id,title:s.display_name,priority:0,max_level:cpArray(s.levels).length,
-        required_skill:cpObject(s.criteria_unlock).required_skill||'',icon_id:s.id
-    })).concat(prep.supports);
+    const draftCatalog=towerHeroDraftCatalog(nk,req.hero_id,level,prep.supports);
     const skills:any={};
     const starting=cpArray(hero.starting_skills).map((s:any)=>typeof s==='string'?s:s.skill_id||s.id).find((id:any)=>draftCatalog.some(c=>c.skill_id===id));
     if(starting)skills[starting]=1;
@@ -577,8 +1363,7 @@ function startTrialTower(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: n
     const demonElement=config.element_cycle[(req.floor-1)%5];
     const demonHero=catalog.heroes.filter((v:any)=>v.element===demonElement).sort((a:any,b:any)=>String(a.id).localeCompare(String(b.id)))[0];
     if(!demonHero)return fail('CONFIG_INVALID','Tower training element is not configured.');
-    const demonRows=nk.sqlQuery('SELECT id,display_name,criteria_unlock,hero_level_unlock,levels FROM game_skills WHERE id IN (SELECT jsonb_array_elements_text(skill_pool) FROM game_heroes WHERE id=$1) ORDER BY id',[demonHero.id]);
-    const demonDraftCatalog=demonRows.filter((s:any)=>cpArray(s.levels).length>0&&Number(s.hero_level_unlock||1)<=level&&Number(cpObject(s.criteria_unlock).level||1)<=20).map((s:any)=>({id:s.id,skill_id:s.id,title:s.display_name,priority:0,max_level:cpArray(s.levels).length,required_skill:cpObject(s.criteria_unlock).required_skill||'',icon_id:s.id})).concat(prep.supports);
+    const demonDraftCatalog=towerHeroDraftCatalog(nk,demonHero.id,level,prep.supports);
     const demonSkills:any={};
     const demonStarting=cpArray(demonHero.starting_skills).map((s:any)=>typeof s==='string'?s:s.skill_id||s.id).find((id:any)=>demonDraftCatalog.some((c:any)=>c.skill_id===id));
     if(!demonStarting)return fail('CONFIG_INVALID','Tower training skills are not configured.');
@@ -588,9 +1373,9 @@ function startTrialTower(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: n
     demonElementProfile.affinities[demonElement]=originalAffinity;
     const issued=talismanCreateStageRun(nk,ctx.userId,'stage_trial_tower','floor_'+req.floor);
     const run:any=Object.assign(issued.run,{request_id:req.request_id,floor:req.floor,hero_id:req.hero_id,skill_levels:skills,
-        attributes:attrs,than_luan:Object.assign({},profile.than_luan),stat_multiplier:status.snapshot.floors[req.floor-1].stat_multiplier,speed_multiplier:status.snapshot.floors[req.floor-1].speed_multiplier,combat_rules:rules,
+        attributes:attrs,than_luan:Object.assign({},profile.than_luan),meridian_snapshot:meridianSnap,stat_multiplier:status.snapshot.floors[req.floor-1].stat_multiplier,speed_multiplier:status.snapshot.floors[req.floor-1].speed_multiplier,combat_rules:rules,
         demon_attributes:demonAttributes,hero_element_profile:heroElementProfile,demon_element_profile:demonElementProfile,
-        demon_element:demonElement,demon_skill_levels:demonSkills,demon_draft_catalog:demonDraftCatalog,phase:'preparing',combat_level:20,upgrade_count:19,countdown_sec:5,draft_catalog:draftCatalog,skill_unlock_version:5,arena});
+        demon_element:demonElement,demon_skill_levels:demonSkills,demon_draft_catalog:demonDraftCatalog,phase:'preparing',combat_level:20,upgrade_count:19,countdown_sec:5,draft_catalog:draftCatalog,skill_unlock_version:5,card_category_weights:cardOfferWeights(readCombatPowerCatalog(nk).progression),arena});
     profile.activity={type:'combat',activity_id:run.run_id};
     try{return towerWrite(ctx,nk,operation,[{...refs[0],value:profile,version:p.version,permissionRead:0,permissionWrite:0},
         {...refs[4],value:Object.assign({},towerRow.value,{tickets:towerRow.value.tickets-1}),version:towerRow.version,permissionRead:0,permissionWrite:0},
@@ -644,8 +1429,8 @@ function prepareTrialTower(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkr
     }
     const aiLevels=Object.assign({},run.demon_skill_levels),aiPicks:string[]=[];
     for(let i=0;i<19;i++){
-        const pool=run.demon_draft_catalog.filter((c:any)=>towerDraftLegal(c,aiLevels)),offer:any[]=[];
-        while(pool.length&&offer.length<3)offer.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+        const pool=run.demon_draft_catalog.filter((c:any)=>towerDraftLegal(c,aiLevels));
+        const offer=rollWeightedCardOffer(pool, cardOfferWeights(run), Math.random);
         if(!offer.length)return fail('CONFIG_INVALID','Không đủ nâng cấp cho Tâm Ma.');
         const priority=Math.min(...offer.map(c=>c.priority)),best=offer.filter(c=>c.priority===priority),chosen=best[Math.floor(Math.random()*best.length)];
         aiPicks.push(chosen.id);towerDraftApply(chosen,aiLevels);
@@ -1055,7 +1840,7 @@ function economyCampaignLootRows(value:unknown,strict:boolean=false):Record<stri
     if(!Array.isArray(value)||value.length>256)throw Error('MATCH_REWARD_RULES_INVALID');
     return value.map(input=>{
         const row=economyMatchObject(input),item=row.item_id,resource=row.resource_id;
-        if(strict&&Object.keys(row).some(key=>['quantity','item_id','resource_id','group','drop_rate','group_drop_rate','weight'].indexOf(key)<0))
+        if(strict&&Object.keys(row).some(key=>['quantity','item_id','resource_id','group','drop_rate','group_drop_rate','weight','min_qty','quantity_outcomes'].indexOf(key)<0))
             throw Error('MATCH_REWARD_RULES_INVALID');
         if((item===undefined)===(resource===undefined))throw Error('MATCH_REWARD_RULES_INVALID');
         const result:Record<string,unknown>={quantity:economyCampaignNumber(row.quantity,1,Number.MAX_SAFE_INTEGER,true)};
@@ -1065,6 +1850,21 @@ function economyCampaignLootRows(value:unknown,strict:boolean=false):Record<stri
         for(const key of ['drop_rate','group_drop_rate'])if(row[key]!==undefined)
             result[key]=economyCampaignNumber(row[key],0,1);
         if(row.weight!==undefined)result.weight=economyCampaignNumber(row.weight,0,1000000000);
+        if(row.min_qty!==undefined){
+            const minimum=economyCampaignNumber(row.min_qty,1,Number(result.quantity),true);
+            if(result.group!=='fragment')throw Error('MATCH_REWARD_RULES_INVALID');
+            result.min_qty=minimum;
+        }
+        if(row.quantity_outcomes!==undefined){
+            if(result.group!=='fragment'||!Array.isArray(row.quantity_outcomes)||row.quantity_outcomes.length!==3||Number(result.quantity)!==3)throw Error('MATCH_REWARD_RULES_INVALID');
+            const expected=[0.7,0.2,0.1];
+            result.quantity_outcomes=row.quantity_outcomes.map((input:unknown,index:number)=>{
+                const outcome=economyMatchObject(input);economyHeroKeys(outcome,['quantity','probability']);
+                const quantity=economyCampaignNumber(outcome.quantity,1,3,true),probability=economyCampaignNumber(outcome.probability,0,1);
+                if(quantity!==index+1||Math.abs(probability-expected[index])>0.0000001)throw Error('MATCH_REWARD_RULES_INVALID');
+                return {quantity,probability};
+            });
+        }
         return result;
     });
 }
@@ -2247,7 +3047,7 @@ function economyCampaignSnapshot(nk:nkruntime.Nakama,userId:string,heroId:string
         wave_inputs:waveInputs,reward_rules:reward,max_stage_base_exp:waveInputs.total_exp,min_win_duration_ms:minTime,
         stamina_cost:economyCampaignNumber(level.stamina_cost,0,Number.MAX_SAFE_INTEGER,true),
         settlement_inputs:economyCampaignReadSettlementInputs({version:2,stamina:released.stamina,boosts:economyCampaignBoostInputs(economyHeroObject(profile.value).gameplay_boosts),roadmap:source.roadmap[0].value})});
-    if(economyCampaignJsonbSize(snapshot)>262144)throw Error('MATCH_CAMPAIGN_SOURCE_LIMIT');
+    if(economyCampaignJsonbSize(snapshot)>524288)throw Error('MATCH_CAMPAIGN_SOURCE_LIMIT');
     return economyCampaignReadSnapshot(snapshot);
 }
 function economyCampaignReadSnapshot(input:unknown):Record<string,unknown> {
@@ -2804,7 +3604,9 @@ function progressionMaxStageBaseExp(nk: nkruntime.Nakama, stageId: string): numb
 function progressionHeroAttributes(nk: nkruntime.Nakama, heroId: string, level: number): any {
     const rows = nk.sqlQuery("SELECT attributes, level_up_stats FROM game_heroes WHERE id = $1", [heroId]);
     if (rows.length === 0) return {};
-    const attributes = progressionObject(rows[0].attributes);
+    // Cached catalog rows are shared across requests. Growth must work on a
+    // detached copy or each calculation inflates the next battle's Lv1 base.
+    const attributes = Object.assign({}, progressionObject(rows[0].attributes));
     const levelUp = progressionObject(rows[0].level_up_stats);
     const multiplicative: any = { hp: true, atk: true, def: true, move_speed: true, attack_speed: true, attack_range: true };
     for (let i = 1; i < level; i++) {
@@ -2890,7 +3692,7 @@ function prepareStageSettlement(ctx:nkruntime.Context,nk:nkruntime.Nakama,payloa
     }
     const settlementNow=Date.now();
     const won = req.won === true;
-    if(won&&(!Number.isFinite(req.objective_hp_ratio)||req.objective_hp_ratio<0||req.objective_hp_ratio>1))return stageSettlementReply({success:false,code:'INVALID_OBJECTIVE_HP',message:'Invalid objective HP report'});
+    if(won&&!combatSettlementHealthValid(req.objective_hp_ratio))return stageSettlementReply({success:false,code:'INVALID_OBJECTIVE_HP',message:'Invalid objective HP report'});
     const killedEnemies = Math.max(0, Math.floor(Number(req.killed_enemies || 0)));
     const waveReached = req.wave_reached === undefined ? 0 : req.wave_reached;
     const requestedBaseExp = Number(req.base_exp || 0);
@@ -2920,14 +3722,14 @@ function prepareStageSettlement(ctx:nkruntime.Context,nk:nkruntime.Nakama,payloa
 		return stageSettlementReply({ success: false, message: "Player run state is incomplete" });
 	}
 	const run = progressionObject(runObject.value);
-	if (String(run.run_id || "") !== runId || String(run.status || "") !== "active"
+	if (!combatSettlementRunMatches(run, runId)
 		|| String(run.stage_id || "") !== stageId || String(run.difficulty_id || "") !== difficultyId
 		|| Date.now() > Number(run.expires_at_ms || 0)) {
 		return stageSettlementReply({ success: false, message: "Run validation failed" });
 	}
-    if (run.combat_items_protocol===1 && !combatPouchReady(nk,ctx.userId,runId)) return stageSettlementReply({success:false,code:"ITEM_RESULT_REJECTED",message:"Combat items must reconcile before results"});
+    if (!combatSettlementItemsReady(nk,ctx.userId,run)) return stageSettlementReply({success:false,code:"ITEM_RESULT_REJECTED",message:"Combat items must reconcile before results"});
 	const skipMinDuration = ctx.env?.APP_ENVIRONMENT === "develop" && ctx.env?.C277_TEST_SKIP_MIN_DURATION === "true";
-	if (!skipMinDuration && won && Date.now() - Number(run.started_at_ms || 0) < (frozen?frozen.min_win_duration_ms:Math.max(0, Number(run.min_win_duration_ms || 0)))) {
+	if (!skipMinDuration && won && combatSettlementVictoryTooEarly(Date.now(), Number(run.started_at_ms || 0), frozen?frozen.min_win_duration_ms:Math.max(0, Number(run.min_win_duration_ms || 0)))) {
 		return stageSettlementReply({ success: false, message: "Victory reported before the server minimum run duration" });
 	}
 
@@ -3260,18 +4062,19 @@ const tribulationAction: nkruntime.RpcFunction = (
 		cultivationPhase2Encounter(state);
         const auraConfig=thanLuanConfig(nk);
         state.than_luan_snapshot=thanLuanBattleSnapshot(profile,auraConfig);
+        state.meridian_snapshot=typeof mrdBattleSnapshot==='function'?mrdBattleSnapshot(nk,ctx.userId,profile):{};
         state.combat_items_protocol=1;
         state.start_request_id=request.request_id;
         state.in_tribulation = true; state.penalty_applied = false; profile.breakthrough = state;
         profile.activity={type:'combat',activity_id:state.encounter_id};
         if(operation)return economyProfileCommit(ctx,nk,operation,object.version,profile,
             {success:true,ok:true,outcome_success:false,attempts_left:state.attempts_left,tribulation_count:state.tribulation_count,
-                than_luan_snapshot:state.than_luan_snapshot,encounter:{id:state.encounter_id,seed:state.encounter_seed,
+                than_luan_snapshot:state.than_luan_snapshot,meridian_snapshot:state.meridian_snapshot,encounter:{id:state.encounter_id,seed:state.encounter_seed,
                     ruleset_version:state.ruleset_version,skill_set:state.skill_set,server_started_at:state.started_at},profile});
         nk.storageWrite([{ collection: "player_profiles", key: "main", userId: ctx.userId, value: profile,
             permissionRead: 1, permissionWrite: 0, version: object.version }]);
         return JSON.stringify({ ok: true, outcome_success: false, attempts_left: state.attempts_left,
-			tribulation_count: state.tribulation_count, than_luan_snapshot: state.than_luan_snapshot, encounter: { id: state.encounter_id, seed: state.encounter_seed, ruleset_version: state.ruleset_version, skill_set: state.skill_set, server_started_at: state.started_at }, profile });
+			tribulation_count: state.tribulation_count, than_luan_snapshot: state.than_luan_snapshot, meridian_snapshot: state.meridian_snapshot, encounter: { id: state.encounter_id, seed: state.encounter_seed, ruleset_version: state.ruleset_version, skill_set: state.skill_set, server_started_at: state.started_at }, profile });
     }
 
     if (state.in_tribulation !== true || Number(state.milestone_level || 0) !== level || !ready) {
@@ -3382,8 +4185,7 @@ function progressionArcModeRows(nk:nkruntime.Nakama):any[] {
     return nk.sqlQuery("SELECT s.id AS stage_id,s.arc_id,l.level_id FROM game_stages s JOIN game_stage_levels l ON l.stage_id=s.id ORDER BY s.arc_id,s.sort_order,l.sort_order",[]);
 }
 function progressionArcModeFromRows(profile:any,stageId:string,mode:string,rows:any[]):boolean {
-    if(mode==='normal')return true;
-    if(mode!=='epic'&&mode!=='legend')return false;
+    if(mode!=='normal'&&mode!=='epic'&&mode!=='legend')return false;
     const target=rows.find(r=>r.stage_id===stageId&&r.level_id===mode);
     if(!target)return false;
     if(target.arc_id==='arc_0')return true;
@@ -3391,13 +4193,17 @@ function progressionArcModeFromRows(profile:any,stageId:string,mode:string,rows:
     const arc=rows.filter(r=>r.arc_id===target.arc_id),normal=arc.filter(r=>r.level_id==='normal');
     if(!normal.length)return false;
     const completed=Array.isArray(profile.completed_stage_levels)?profile.completed_stage_levels:[];
-    const all=(required:string)=>normal.every(stage=>arc.some(r=>r.stage_id===stage.stage_id&&r.level_id===required)&&completed.some((c:any)=>c.stage_id===stage.stage_id&&c.level_id===required));
-    return all('normal')&&(mode==='epic'||all('epic'));
+    const cleared=(stageId:string,required:string)=>completed.some((c:any)=>c&&c.stage_id===stageId&&c.level_id===required);
+    const all=(required:string)=>normal.every(stage=>arc.some(r=>r.stage_id===stage.stage_id&&r.level_id===required)&&cleared(stage.stage_id,required));
+    if(mode==='epic'&&!all('normal'))return false;
+    if(mode==='legend'&&(!all('normal')||!all('epic')))return false;
+    const index=normal.findIndex(stage=>stage.stage_id===stageId);
+    return index>=0&&(index===0||cleared(normal[index-1].stage_id,mode));
 }
 function progressionArcModeAllowed(nk:nkruntime.Nakama,profile:any,stageId:string,mode:string):boolean {
     const stageRows = nk.sqlQuery('SELECT arc_id, sort_order FROM game_stages WHERE id = $1', [stageId]);
     if (!stageRows.length || !progressionCampaignArcAllowed(nk, profile, String(stageRows[0].arc_id))) return false;
-    return mode==='normal'||progressionArcModeFromRows(profile,stageId,mode,progressionArcModeRows(nk));
+    return progressionArcModeFromRows(profile,stageId,mode,progressionArcModeRows(nk));
 }
 
 function progressionCampaignArcAllowed(nk:nkruntime.Nakama,profile:any,arcId:string):boolean {
@@ -3420,7 +4226,7 @@ function progressionReconcileArcModes(nk:nkruntime.Nakama,profile:any):boolean {
         }
         if(typeof entry==='string'){const index=stages.indexOf(entry);entry={stage_id:row.stage_id,unlocked_levels:['normal']};stages[index]=entry;}
         if(!entry||typeof entry!=='object')continue;
-        entry.unlocked_levels=['normal',...['epic','legend'].filter(mode=>progressionArcModeFromRows(profile,row.stage_id,mode,rows))];
+        entry.unlocked_levels=['normal','epic','legend'].filter(mode=>progressionArcModeFromRows(profile,row.stage_id,mode,rows));
     }
     if(JSON.stringify(stages)===before)return false;
     profile.unlocked_stages=stages;return true;

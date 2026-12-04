@@ -1,3 +1,5 @@
+- [C286 Khai Khiếu (Chu Thiên Tinh Đồ)](contracts/C286_MERIDIAN_SYSTEM.md) v1.1.0 (ACTIVE)
+- [C285 Di tich](contracts/C285_RUINS.md) v1.7.0 (IMPLEMENTING)
 - [C277 current dev runtime](reports/C277_DEV_RUNTIME_STATUS_20261124.json): cohort active on sv1/sv2, eight flags enabled, restricted runtime/export identities; one explicit legacy exclusion.
 - [C198 current combat gates](contracts/C198_HERO_SKILL_DOCS_CURRENT.md) / [C220 card eligibility](contracts/C220_TACTICAL_SUPPORT_CARDS.md): existing Lv1 source behavior; stale regressions aligned without gameplay changes.
 - [C277 cohort cutover](reports/C277_DEV_COHORT_CUTOVER_20261124.json): backup/restore rehearsal, one guarded import, zero balance mismatches; legacy pouch preserved.
@@ -53,7 +55,7 @@ C250 operations: [runbook](ARCHIVE_RECOVERY_RUNBOOK.md), contract 1.0.0 TESTED_S
 - [C239 production stage migration](reports/C239_PRODUCTION_STAGE_MIGRATION.md): 70 stages / 1,385 waves, enemy release 2 / config 21, backup and tested rollback (2026-11-06).
 - [C237 Chu Tước rework](contracts/C237_ARC7_VAN_YEU_CO_LINH.md) v1.6.1: six-angle feather shots converge on the locked snapshot center; retains Lv60 campaign progression.
 - [C196 v1.5 Skill 1 H4](contracts/C196_HERO4_SKILL_REBALANCE.md): phục hồi sát thương trực tiếp 40/55/70/85/100% ATK sau C238; giữ nguyên độc và hồi chiêu.
-- [C238 Hero growth balance](contracts/C238_HERO_GROWTH_BALANCE.md) v1.1.1: [Lv1/30/50/70 simulation and exact curves](HERO_STATS_CURRENT.md), approved H2/H4 growth; [production rollout verified](reports/C238_PRODUCTION_ROLLOUT.md).
+- [C238 Hero growth balance](contracts/C238_HERO_GROWTH_BALANCE.md) v1.1.3: [Lv1/30/50/70 simulation and exact curves](HERO_STATS_CURRENT.md), approved H2/H4 growth, shared catalog integrity; [production rollout verified](reports/C238_PRODUCTION_ROLLOUT.md).
 - [C237 Arc 7 Van Yeu Co Linh](contracts/C237_ARC7_VAN_YEU_CO_LINH.md) v1.4.1 ACTIVE: fixed Lv60 baseline, seven creeps, random elements, Bach Ho stage 5 and Chu Tuoc stage 10.
 - [C234 Gift codes](contracts/C234_GIFT_CODES.md): server management, atomic mail redemption, welcome/opening/tester campaigns and Profile dialog. [Operations](GIFT_CODES.md) · [Validation](reports/C234_GIFT_CODES_VALIDATION.md).
 - [C134 stamina storage cap](contracts/C134_RESULT_AD_SYSTEM_CONFIG.md) v1.0.2: storage 200, natural regeneration 30; daily-pack/current/legacy grants and regression expectations aligned.
@@ -155,7 +157,7 @@ C250 operations: [runbook](ARCHIVE_RECOVERY_RUNBOOK.md), contract 1.0.0 TESTED_S
 
 - [C137 Layered talisman skills](contracts/C137_LAYERED_TALISMAN_SKILLS.md): skills 16, 26-30, phase damage, statuses and four-layer assets.
 
-- [C144 Stage sweep](contracts/C144_STAGE_SWEEP.md): v1.0.1 ACTIVE; campaign grades, atomic combat exclusion, durable sweep and Home widget.
+- [C144 Stage sweep](contracts/C144_STAGE_SWEEP.md): v1.6.0 ACTIVE; independent stage item rolls and boss Legend fragments by arc tier and boss element.
 
 - [Stage sweep operations](STAGE_SWEEP.md): worker deployment, recovery, queue diagnostics and HP authority.
 
@@ -234,7 +236,7 @@ C250 operations: [runbook](ARCHIVE_RECOVERY_RUNBOOK.md), contract 1.0.0 TESTED_S
 
 - [C189 Hero 1 skill order](contracts/C189_HERO_1_SKILL_ORDER.md): domain slot 3 at hero 20/combat 10; mastery slot 4 at hero 30/combat 15. Supersedes C185 skill 3/4 levels.
 
-- [C192 Arc difficulty unlocks](contracts/C192_ARC_DIFFICULTY_UNLOCKS.md): clear all Normal in an arc for Epic; all Epic for Legend.
+- [C192 Arc difficulty unlocks](contracts/C192_ARC_DIFFICULTY_UNLOCKS.md): clear all Normal in an arc for Epic and all Epic for Legend; each mode requires the previous stage in that mode.
 
 - [C193 Feature milestones/tours](contracts/C193_FEATURE_MILESTONES_TOURS.md): revised levels, matching tours and local/VPS seed/publication repair (1.0.2).
 
@@ -480,3 +482,5 @@ C225 v1.1.0: DB-only persistent caps/EXP arrays; strict config, explicit one-tim
 - [C230 v1.2.0](contracts/C230_MID_TIER_TALISMAN_SKILLS.md) updates mid-tier skills 16-19 and 22.
 
 - [C015 v1.20.0](contracts/C015_TALISMAN_EQUIPMENT_SYSTEM.md) retunes six low-tier effects and orbit contact.
+
+- [C287 Ma Uyen campaign](contracts/C287_MA_UYEN_CAMPAIGN.md) - ACTIVE v1.1.0

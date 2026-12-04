@@ -1,6 +1,6 @@
 # C192 Arc-wide campaign difficulty unlocks
 
-Version: 1.1.0
+Version: 1.2.0
 Status: ACTIVE
 
 ## Schema and eligibility
@@ -14,14 +14,19 @@ Existing profile.completed_stage_levels [{stage_id,level_id}] remains authoritat
 For a campaign arc, Epic requires Normal wins on every configured Normal stage
 in that same arc. Legend requires Epic wins on every such stage, and a complete
 Normal clear. No grade/S requirement. Global feature gates remain user Lv10/22.
+Within each mode, stage N requires a clear of stage N-1 in the same mode;
+stage 1 is the only entry point after the previous mode is fully cleared.
+Normal stage N follows the same previous-stage rule. Catalog sort_order defines
+the stage sequence; stale unlocked_levels cannot bypass it.
 Other arcs' wins do not contribute. Training arc_0 and admin sandbox keep their
 existing exceptions; ordinary stage and stamina/ownership restrictions remain.
 
 ## RPC and storage
 
 No new payloads/interfaces. start_stage and campaign sweep preview/start enforce
-arc eligibility independently of stale unlocked_levels. Completing the last
-prerequisite stage reconciles all stage modes in that arc. load_player_profile
+arc eligibility independently of stale unlocked_levels. Completing a stage
+reconciles the next stage in that mode; completing the last stage opens the
+first stage of the next mode. load_player_profile
 repairs stale per-stage Epic/Legend grants via CAS and the server catalog; no
 completion history is removed. Client computes the same UI predicate from the
 authenticated catalog and completion snapshot; it cannot grant rewards/unlocks.
@@ -41,6 +46,7 @@ configuration or gameplay fallback.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.2.0 | 2026-12-05 | Require the previous stage in the same mode for Normal, Epic and Legend admissions and UI. |
 | 1.1.0 | 2026-10-29 | Require minimum level AND full previous Normal arc clear; show locked arc requirements. |
 | 1.0.0 | 2026-10-24 | Unlock difficulties per fully cleared arc, replace per-stage mode grants and guard new admissions. |
 

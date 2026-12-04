@@ -1,5 +1,6 @@
 {
   "progression_version": 2,
+  "card_category_weights": {"skill": 55, "buff": 30, "effect": 15},
   "combat_leveling": {
     "version": 1,
     "max_level": 50,
@@ -462,6 +463,22 @@
     },
     "store": {
       "materials": [
+        {
+          "item_id": "ruins_sweep_ticket",
+          "category": "ruins",
+          "currency": "gold",
+          "price": 50000,
+          "quantity": 1,
+          "enabled": true
+        },
+        {
+          "item_id": "ruins_sweep_ticket",
+          "category": "ruins",
+          "currency": "gems",
+          "price": 200,
+          "quantity": 1,
+          "enabled": true
+        },
         {
           "item_id": "campaign_sweep_ticket",
           "category": "cards",

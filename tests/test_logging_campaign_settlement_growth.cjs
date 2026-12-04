@@ -43,8 +43,9 @@ assert.equal(get('progressionHeroAttributes')(detached.nk,'hero_fixture',2).atk,
 assert.equal(get('progressionNextHeroExp')(detached.nk,1),10);
 checks.push('scope_is_detached_from_later_source_policy_mutation');
 reset();plan=call(hero,{...request,base_exp:6});result=JSON.parse(plan.response);
-assert.equal(result.profile.level,3);assert.equal(result.profile.exp,0);assert.equal(result.hero.level,3);assert.equal(result.hero.exp,0);assert.equal(result.hero.next_level_exp,0);
-checks.push('frozen_terminal_caps_zero_exp_without_banking_or_reading_new_caps');
+assert.equal(result.profile.level,3);assert.equal(result.profile.exp,6);assert.equal(result.profile.next_level_exp,0);
+assert.equal(result.hero.level,3);assert.equal(result.hero.exp,0);assert.equal(result.hero.next_level_exp,0);
+checks.push('frozen_terminal_caps_bank_account_exp_per_c225_and_zero_hero_exp_without_reading_new_caps');
 for(const change of [x=>x[0].value.level=4,x=>x[0].value.exp=-1,x=>x[0].value.exp=1.5,x=>delete x[0].value.progression_version,
  x=>x[1].value.heroes[0].level=4,x=>x[1].value.heroes[0].exp=Infinity,x=>x[1].value.heroes.push(clone(x[1].value.heroes[0]))]){
  reset();change(rows);assert.throws(()=>call(),/MATCH_GROWTH_STATE_CONFLICT/);

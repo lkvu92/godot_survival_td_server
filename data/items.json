@@ -3495,6 +3495,34 @@
     }
   },
   {
+    "id": "ruins_sweep_ticket",
+    "display_name": "Vé càn quét di tích",
+    "description": "Dùng để truyền tống hoặc càn quét một ải Di tích đủ điều kiện.",
+    "category": "consumable",
+    "rarity": "rare",
+    "icon_id": "consumable_1",
+    "stackable": true,
+    "max_stack": 999999,
+    "order": 48,
+    "expires_after_hours": 0,
+    "tags": ["sweep", "ticket", "consumable"],
+    "attributes": {"sweep_type": "ruins", "atlas_index": 1}
+  },
+  {
+    "id": "aperture_stone",
+    "display_name": "Đá Khai Khiếu",
+    "description": "Nguyên liệu khai khiếu thu được khi thắng Di tích.",
+    "category": "material",
+    "rarity": "rare",
+    "icon_id": "aperture_stone",
+    "stackable": true,
+    "max_stack": 999999,
+    "order": 48,
+    "expires_after_hours": 0,
+    "tags": ["ruins", "material"],
+    "attributes": {}
+  },
+  {
     "id": "tower_sweep_ticket",
     "display_name": "Vé càn quét ma tháp",
     "description": "Càn quét một tầng ma tháp đã đủ điều kiện.",

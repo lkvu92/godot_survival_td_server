@@ -15,7 +15,7 @@ BEGIN
   OR jsonb_typeof(command->'run_id') IS DISTINCT FROM 'string'
   OR length(command->>'run_id') NOT BETWEEN 1 AND 128
   OR metadata->'value'->'run_id' IS DISTINCT FROM command->'run_id'
-  OR COALESCE(command->>'mode','') NOT IN ('campaign','tribulation')
+  OR COALESCE(command->>'mode','') NOT IN ('campaign','tribulation','ruins')
   OR metadata->'value'->'mode' IS DISTINCT FROM command->'mode')
  THEN RAISE EXCEPTION 'INVALID_PROFILE_BUNDLE'; END IF;
  IF metadata->>'collection'='player_item_requests' AND origin<>'storage_transition' AND (

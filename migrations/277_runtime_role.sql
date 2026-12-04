@@ -10,7 +10,7 @@ DECLARE target text:=current_setting('c277.runtime_role'); r record; f record;
  'abandon_profile_session','apply_match_progression','commit_checkin_operation',
  'commit_event_operation','commit_profile_event_operation','commit_profile_operation',
  'commit_profile_rejection','commit_profile_rename','hydrate_match_snapshot',
- 'profile_command_result','profile_settlement_result',
+ 'profile_command_result','profile_settlement_result','read_meridian_character_history',
  'read_match_progression','record_admin_audit',
  'session_start_result','settle_profile_session','settle_profile_session_events',
  'settle_profile_session_shadow','start_profile_session','start_profile_session_events',

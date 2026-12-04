@@ -37,6 +37,10 @@ for (const [id, slot, rarity] of [['law_fragment_low',10,'common'], ['law_fragme
 }
 const offers = progression.talisman_system.store.materials;
 assert.deepEqual(offers.filter(p=>p.item_id==='campaign_sweep_ticket'),[{item_id:'campaign_sweep_ticket',category:'cards',currency:'gems',price:20,quantity:1,enabled:true}]);
+assert.deepEqual(offers.filter(p=>p.item_id==='ruins_sweep_ticket'),[
+ {item_id:'ruins_sweep_ticket',category:'ruins',currency:'gold',price:50000,quantity:1,enabled:true},
+ {item_id:'ruins_sweep_ticket',category:'ruins',currency:'gems',price:200,quantity:1,enabled:true}
+]);
 const boostShopPrices={exp_boost_card_10_1h:[100,50000],exp_boost_card_25_1h:[250,125000],gold_boost_card_10_1h:[100,50000],gold_boost_card_25_1h:[250,125000]};
 for(const [item_id,[gems,gold]] of Object.entries(boostShopPrices)){
  const rows=offers.filter(p=>p.item_id===item_id);
@@ -70,7 +74,7 @@ const c=vm.createContext({});
 const mountedContext=vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(__dirname, '../nakama/data/build/index.js'),'utf8'),mountedContext);
 assert.equal(vm.runInContext('typeof storePurchase',mountedContext),'function','actual mounted runtime must include the strict purchase RPC');
-for(const file of ['config_rpc','progression_rpc','inventory_rpc','player_rpc']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../nakama/data/modules/build/'+file+'.js'),'utf8'),c);
+for(const file of ['config_rpc','progression_rpc','inventory_rpc','player_rpc','feature_unlocks']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../nakama/data/modules/build/'+file+'.js'),'utf8'),c);
 const action=vm.runInContext('talismanAction',c), rename=vm.runInContext('renamePlayer',c);
 const storePurchase=vm.runInContext('storePurchase',c);
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -94,6 +98,22 @@ const quantity=id=>inventory().filter(i=>i.item_id===id).reduce((n,i)=>n+i.quant
 const buy=(id,currency,request,quantity=1)=>JSON.parse(action({userId:'u'}, {}, nk,JSON.stringify({action:'buy_material',item_id:id,currency,quantity,request_id:request})));
 const renameTo=name=>JSON.parse(rename({userId:'u'}, {}, nk,JSON.stringify({display_name:name})));
 const reroll=id=>JSON.parse(action({userId:'u'}, {}, nk,JSON.stringify({action:'reroll_talent',request_id:id})));
+const ruinsFeature=read('data/feature_unlocks.json').features.ruins;
+c.featureConfig=()=>({features:{ruins:ruinsFeature}});
+reset();
+assert.equal(buy('ruins_sweep_ticket','gold','ruins_buy_locked').code,'FEATURE_UNAVAILABLE');
+assert.equal(profile().resources.gold,1000000);
+Object.assign(ruinsFeature,{enabled:true,release_status:'released'});
+assert(buy('ruins_sweep_ticket','gold','ruins_buy_gold').success);
+assert(buy('ruins_sweep_ticket','gold','ruins_buy_gold').success);
+assert(buy('ruins_sweep_ticket','gems','ruins_buy_gems').success);
+assert.equal(quantity('ruins_sweep_ticket'),2);
+assert.equal(profile().resources.gold,950000);
+assert.equal(profile().resources.gems,19800);
+assert.deepEqual(db['player_item_requests:ruins_buy_gold'].value.asset_changes,[
+ {type:'resource',id:'gold',delta:-50000,balance_after:950000},
+ {type:'item',id:'ruins_sweep_ticket',delta:1,balance_after:1}
+]);
 reset();assert(renameTo('Free Name').used_free);assert.equal(quantity('rename_talisman'),2);
 assert(renameTo('Paid Name').success);assert.equal(quantity('rename_talisman'),1);assert.equal(profile().name_changes_used,2);
 assert(renameTo('Paid Name').success);assert.equal(quantity('rename_talisman'),1,'same-name retry cannot consume again');

@@ -45,6 +45,12 @@
       "status": "granted"
     },
     {
+      "case": "ruins_signed_callback",
+      "tickets": 3,
+      "weekly_cap": 3,
+      "replay_delta": 0
+    },
+    {
       "case": "negative_and_isolation",
       "wrong_unit_rejected_before_bridge": true,
       "user_metadata_mismatch_rejected_before_bridge": true,

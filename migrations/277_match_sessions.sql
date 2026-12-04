@@ -45,7 +45,7 @@ BEGIN
   OR request IS NULL OR length(request) NOT BETWEEN 1 AND 128
   OR game_mode IS NULL OR length(game_mode) NOT BETWEEN 1 AND 64
   OR initial_snapshot IS NULL OR jsonb_typeof(initial_snapshot)<>'object'
-  OR octet_length(initial_snapshot::text)>262144
+  OR octet_length(initial_snapshot::text)>524288
   OR rules IS NULL OR length(rules) NOT BETWEEN 1 AND 128
   OR ttl_seconds IS NULL OR ttl_seconds NOT BETWEEN 1 AND 86400 THEN RAISE EXCEPTION 'INVALID_MATCH_START'; END IF;
  fingerprint:=encode(sha256(convert_to(jsonb_build_array(owner,character_scope,request,game_mode,

@@ -19,7 +19,7 @@ const keepAlive=setInterval(()=>{},1000);
  console.log('Provisioning isolated local PostgreSQL/Nakama for direct grant and signed callback tests');
  docker(['network','create',network]);created.network=true;
  docker(['run','-d','--name',pg,'--network',network,'--tmpfs','/var/lib/postgresql/data','-e','POSTGRES_HOST_AUTH_METHOD=trust','-e','POSTGRES_DB=nakama','postgres:16-alpine']);created.pg=true;
- let ready=false;for(let i=0;i<40;i++){try{docker(['exec',pg,'pg_isready','-U','postgres','-d','nakama']);ready=true;break;}catch{await sleep(500);}}assert(ready);
+ let ready=false;for(let i=0;i<40;i++){try{docker(['exec',pg,'pg_isready','-h','127.0.0.1','-U','postgres','-d','nakama']);ready=true;break;}catch{await sleep(500);}}assert(ready);
  docker(['run','--rm','--network',network,'--entrypoint','/nakama/nakama','heroiclabs/nakama:3.24.2','migrate','up','--database.address','postgres@'+pg+':5432/nakama']);
  docker(['run','-d','--name',app,'--network',network,'-p','127.0.0.1::7350','--mount','type=bind,src='+path.join(root,'nakama/data')+',dst=/nakama/data,readonly',
   '--entrypoint','/nakama/nakama','heroiclabs/nakama:3.24.2','--name','ssvtest','--database.address','postgres@'+pg+':5432/nakama',
@@ -95,6 +95,16 @@ const keepAlive=setInterval(()=>{},1000);
  assert.equal(sql(`SELECT attributes->>'quality' FROM game_items WHERE id=${literal(item.item_id)}`),'low');
  const countBeforeReplay=inventory()[0].quantity;await callback(last);assert.equal(inventory()[0].quantity,countBeforeReplay);
  console.log('PASS signed HTTP callback -> verifier -> real Nakama grant: daily 1/3, 2/3, 3/3; third grants exactly one low fragment; duplicate grants zero extra');
+ const ruinsTickets=()=>inventory().find(entry=>entry.item_id==='ruins_sweep_ticket')?.quantity ?? 0;
+ for(let n=1;n<=4;n++){
+  const custom=prepare('ruins-'+suffix+'-'+n,'ruins_ticket_ad','ruins_ticket',1);
+  const url=signed(custom,'ruins-tx-'+suffix+'-'+n);
+  await callback(url,n<=3?200:400);
+  if(n<=3)await callback(url);
+  assert.equal(ruinsTickets(),Math.min(n,3));
+ }
+ results.push({case:'ruins_signed_callback',tickets:ruinsTickets(),weekly_cap:3,replay_delta:0});
+ console.log('PASS signed Di tích callbacks: three tickets, replay grants zero extra, fourth denied');
  // Negative cases cannot change assets or select rewards from callback parameters.
  const good=prepare('negative-'+suffix,'stamina_dialog_ad','stamina',15);
  let calls=bridgeCalls;

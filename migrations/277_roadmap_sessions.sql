@@ -41,7 +41,7 @@ BEGIN
   (NEW.snapshot->'snapshot_version'='3'::jsonb AND policy->'version'='3'::jsonb)
   THEN RAISE EXCEPTION 'INVALID_MATCH_ROADMAP_INPUT'; END IF;
  IF NEW.snapshot->'snapshot_version'='3'::jsonb AND policy->'version'='2'::jsonb THEN
-  IF octet_length(NEW.snapshot::text)>262144
+  IF octet_length(NEW.snapshot::text)>524288
    OR NOT(policy ?& ARRAY['version','stamina','boosts','roadmap'])
    OR policy-ARRAY['version','stamina','boosts','roadmap']<>'{}'::jsonb
    THEN RAISE EXCEPTION 'INVALID_MATCH_ROADMAP_INPUT'; END IF;

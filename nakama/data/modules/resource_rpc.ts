@@ -1442,7 +1442,7 @@ function economyMatchError(error:unknown):string {
         'PROFILE_VERSION_CONFLICT','ECONOMY_SCOPE_NOT_IMPORTED','ECONOMY_PROJECTION_DRIFT','MATCH_START_INCONSISTENT',
         'MATCH_SETTLEMENT_INCONSISTENT','MATCH_RECEIPT_INVALID','MATCH_START_LEGACY_CONFLICT',
         'MATCH_PROFILE_REQUIRED','MATCH_PROFILE_SETTLEMENT_REQUIRED','REJECTED_REWARD',
-        'INVALID_SETTLEMENT_BUNDLE','INVALID_MATCH_START_BUNDLE','INVALID_MATCH_START_COST','MATCH_START_PLAN_INVALID','MATCH_REWARD_RULES_INVALID',
+        'INVALID_SETTLEMENT_BUNDLE','INVALID_MATCH_START_BUNDLE','INVALID_MATCH_START_COST','INVALID_MATCH_START','MATCH_START_PLAN_INVALID','MATCH_REWARD_RULES_INVALID',
         'MATCH_REWARD_RULES_LIMIT','MATCH_REWARD_QUERY_INVALID','MATCH_SNAPSHOT_INVALID','MATCH_SNAPSHOT_VERSION_CONFLICT',
         'MATCH_HERO_INPUTS_INVALID','MATCH_HERO_INPUTS_LIMIT','MATCH_HERO_NOT_OWNED','MATCH_GROWTH_STATE_CONFLICT','MATCH_CULTIVATION_STATE_CONFLICT','MATCH_ROADMAP_INVALID','MATCH_ROADMAP_QUERY_INVALID','MATCH_BOOST_STATE_CONFLICT','MATCH_BOOST_WINDOW_CHANGED','MATCH_STAMINA_STATE_CONFLICT','MATCH_SETTLEMENT_INPUTS_INVALID',
         'MATCH_EQUIPMENT_INPUTS_INVALID','MATCH_EQUIPMENT_INPUTS_LIMIT','MATCH_EQUIPMENT_STATE_CONFLICT','MATCH_COMBAT_RULES_INVALID',
@@ -1870,7 +1870,7 @@ function prepareStageStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:str
         const state=talismanCreateStageRun(nk,ctx.userId,stageId,levelId);
         state.run.combat_items_protocol=1;
         profile.activity={type:'combat',activity_id:state.run.run_id};
-        return stageStartReply({success:true,run_id:state.run.run_id,than_luan_snapshot:state.run.than_luan_snapshot,stamina_cost:0,stamina_remaining:profile.stamina},
+        return stageStartReply({success:true,run_id:state.run.run_id,than_luan_snapshot:state.run.than_luan_snapshot,meridian_snapshot:state.run.meridian_snapshot,stamina_cost:0,stamina_remaining:profile.stamina},
             [{collection:'player_profiles',key:'main',userId:ctx.userId,value:profile,version:stored[0].version,permissionRead:1,permissionWrite:0},
              {collection:'player_stage_runs',key:'active',userId:ctx.userId,value:state.run,version:state.version,permissionRead:1,permissionWrite:0}]);
     }
@@ -1886,7 +1886,7 @@ function prepareStageStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:str
         .find((entry: any) => entry && String(entry.stage_id || entry) === stageId);
     const unlockedLevels = unlock && typeof unlock === "object" && Array.isArray(unlock.unlocked_levels)
         ? unlock.unlocked_levels : (unlock ? ["normal"] : []);
-    if (!progressionArcModeAllowed(nk,profile,stageId,levelId)) return stageStartReply({success:false,code:"ARC_MODE_LOCKED",message:"Clear the previous difficulty across this arc first"});
+    if (!progressionArcModeAllowed(nk,profile,stageId,levelId)) return stageStartReply({success:false,code:"ARC_MODE_LOCKED",message:"Hoàn thành độ khó trước trong arc và ải trước trong độ khó hiện tại."});
     if (unlockedLevels.indexOf(levelId) === -1) return stageStartReply({ success: false, message: "Stage level is locked" });
     const rows = nk.sqlQuery("SELECT stamina_cost FROM game_stage_levels WHERE stage_id = $1 AND level_id = $2", [stageId, levelId]);
     if (rows.length === 0) return stageStartReply({ success: false, message: "Unknown stage level" });
@@ -1909,7 +1909,7 @@ function prepareStageStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:str
 			permissionRead: 1, permissionWrite: 0, version: runState.version }
 	];
 	return stageStartReply({ success: true, stamina_cost: cost, stamina_remaining: profile.stamina,
-		run_id: runState.run.run_id, encounter_plan:runState.run.encounter_plan||null, than_luan_snapshot:runState.run.than_luan_snapshot, talisman: runState.run.talisman }, writes,
+		run_id: runState.run.run_id, encounter_plan:runState.run.encounter_plan||null, than_luan_snapshot:runState.run.than_luan_snapshot, meridian_snapshot:runState.run.meridian_snapshot, talisman: runState.run.talisman }, writes,
         cost > 0 ? [{type:'stamina_spent',amount:cost,context:{stage_id:stageId,difficulty_id:levelId},ref_id:String(runState.run.run_id)}] : []);
 }
 interface EconomyCampaignStartPlan {

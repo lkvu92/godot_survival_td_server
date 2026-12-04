@@ -7,7 +7,8 @@
     "combat_revive_ad": {"type": "combat_revive", "amount": 1, "run_limit": 1},
     "stage_reward_x2_ad": {"type": "stage_reward_x2", "amount": 2, "daily_limit": 5},
     "talisman_enhance_charm_ad": {"type": "item", "amount": 1, "item_id": "talisman_enhance_charm", "daily_limit": 1},
-    "element_enlightenment_charm_ad": {"type": "item", "amount": 1, "item_id": "element_enlightenment_charm", "daily_limit": 1}
+    "element_enlightenment_charm_ad": {"type": "item", "amount": 1, "item_id": "element_enlightenment_charm", "daily_limit": 1},
+    "ruins_ticket_ad": {"type": "ruins_ticket", "amount": 1, "weekly_limit": 3}
   },
   "daily_mission": {"completion_count": 3, "fragment_quality": "low"}
 }

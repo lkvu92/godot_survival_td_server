@@ -296,7 +296,7 @@ const getGameConfigTables: nkruntime.RpcFunction = (
             return JSON.stringify(stageLevelsWithCompletionLoot(nk));
         case "progression": {
             const rows = nk.sqlQuery("SELECT value FROM game_config WHERE key = 'progression'", []);
-            return rows.length > 0 ? JSON.stringify(tlOverlayProgression(nk, srOverlayProgression(nk, parseJsonb(rows[0].value)))) : "{}";
+            return rows.length > 0 ? JSON.stringify(mrdOverlayProgression(nk, tlOverlayProgression(nk, srOverlayProgression(nk, parseJsonb(rows[0].value))))) : "{}";
         }
         case "packs": return JSON.stringify(buildStoreConfigs(nk).packs);
         case "first_topup": return JSON.stringify(buildStoreConfigs(nk).first_topup);
@@ -317,7 +317,7 @@ const getGameConfigTables: nkruntime.RpcFunction = (
             result.stage_levels = stageLevelsWithCompletionLoot(nk);
 
             const progRows = nk.sqlQuery("SELECT value FROM game_config WHERE key = 'progression'", []);
-            result.progression = tlOverlayProgression(nk, srOverlayProgression(nk, progRows.length > 0 ? parseJsonb(progRows[0].value) : {}));
+            result.progression = mrdOverlayProgression(nk, tlOverlayProgression(nk, srOverlayProgression(nk, progRows.length > 0 ? parseJsonb(progRows[0].value) : {})));
 
             const store = buildStoreConfigs(nk);
             result.packs = store.packs;

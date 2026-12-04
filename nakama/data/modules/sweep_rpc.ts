@@ -177,24 +177,7 @@ function campaignFinalBossStage(stage:string,isBoss:boolean):boolean {
 function sweepRewardTable(nk:nkruntime.Nakama,stage:string,mode:string,stageRow:any,level:any,grade:string,rules:any=null):any[] {
     const boss=parseJsonb(level.boss_loot_table)||[],normal=parseJsonb(level.loot_table)||[];
     const table=(stageRow.is_boss&&boss.length?boss:normal).filter((r:any)=>r.item_id!==SWEEP_TICKET&&r.item_id!==TOWER_SWEEP_TICKET&&r.resource_id!=='gold');
-    const items=table.map((r:any)=>Object.assign({},r,{quantity:sweepQuantity(nk,r,grade,rules)})).filter((r:any)=>r.quantity>0);
-    if(mode==='legend'&&campaignFinalBossStage(stage,stageRow.is_boss)){
-        const arcs=nk.sqlQuery('SELECT element FROM game_arcs WHERE id = $1',[stageRow.arc_id]);
-        const element=arcs.length?String(arcs[0].element||''):'';
-        const mixed=['arc_ngu_to_quy_khu','arc_van_yeu_co_linh'].indexOf(stageRow.arc_id)>=0;
-        for(const tier of [{name:'Hạ phẩm',weight:0.85},{name:'Trung phẩm',weight:0.15}]){
-            const candidates=nk.sqlQuery('SELECT id, element FROM game_talismans WHERE tier = $1 ORDER BY id',[tier.name]);
-            const match=candidates.filter((r:any)=>String(r.element||'')===element),other=candidates.filter((r:any)=>String(r.element||'')!==element);
-            const elementCounts:any={};
-            if(mixed)for(const row of candidates){const key=String(row.element||'');elementCounts[key]=(elementCounts[key]||0)+1;}
-            for(const row of candidates){
-                const same=String(row.element||'')===element;
-                const weight=mixed?tier.weight/Object.keys(elementCounts).length/elementCounts[String(row.element||'')]
-                    :tier.weight*(same?(other.length?0.75:1):(match.length?0.25:1))/(same?match.length:other.length);
-                items.push({item_id:'talisman_fragment_'+Number(row.id),quantity:sweepQuantity(nk,{base_quantity:3},grade,rules),group:'fragment',group_drop_rate:0.7,weight,drop_rate:weight});
-            }
-        }
-    }
+    const items=table.map((r:any)=>Object.assign({},r,{quantity:r.group==='fragment'?Number(r.base_quantity):sweepQuantity(nk,r,grade,rules)})).filter((r:any)=>r.quantity>0);
     const gold=sweepQuantity(nk,{base_quantity:Number(level.gold_reward||0)},grade,rules);if(gold)items.push({resource_id:'gold',quantity:gold,drop_rate:1});
     return items;
 }
@@ -202,6 +185,9 @@ function sweepRewardTable(nk:nkruntime.Nakama,stage:string,mode:string,stageRow:
 function stageCompletionLoot(nk:nkruntime.Nakama,stage:any,level:any,ticketProbabilities?:number[],rules:any=null):any[] {
     if(stage.arc_id==='arc_0'||stage.id==='stage_0_admin_test')return [];
     const items=sweepRewardTable(nk,stage.id,level.level_id,stage,level,'S',rules);
+    const runes=items.filter((line:any)=>line.group==='rune');
+    const runeWeight=runes.reduce((sum:number,line:any)=>sum+Math.max(0,Number(line.weight||line.drop_rate||0)),0);
+    if(runeWeight>0)for(const line of runes)line.drop_rate=Math.max(0,Number(line.weight||line.drop_rate||0))/runeWeight;
     for(const line of items) {
         if(line.group==='fragment') {
             const total=items.filter((r:any)=>r.group==='fragment').reduce((sum:number,r:any)=>sum+Number(r.weight||0),0);
@@ -235,13 +221,25 @@ function sweepPreviewData(nk:nkruntime.Nakama,s:any,req:any):any {
     return {items,exp,modifiers:{exp:progressionGameplayBoostMultiplier(s.profile,'exp'),gold:progressionGameplayBoostMultiplier(s.profile,'gold')},round_duration_ms:c.round_duration_ms,max_rounds:Math.max(0,Math.min(c.max_rounds,sweepCount(s.inventory.items||[])-held,Math.floor(Number(s.profile.stamina||0))-staminaHeld)),arc_id:stages[0].arc_id,is_boss:stages[0].is_boss,config:c};
 }
 function sweepRoll(items:any[]):any[] {
-    const rune=(r:any)=>r.group==='rune'||String(r.item_id||'').indexOf('stone_')===0||String(r.item_id||'').indexOf('rune_')===0;
-    const out=items.filter(r=>!rune(r)&&r.group!=='fragment'&&Math.random()<Math.max(0,Math.min(1,Number(r.drop_rate||0)))).map(r=>Object.assign({},r));
-    for(const group of [items.filter(rune),items.filter(r=>r.group==='fragment')]){
-        // Preserve the legacy 70% fragment drop chance; only its quantity stops rolling.
-        if(group.length&&group[0].group_drop_rate!==undefined&&Math.random()>=Number(group[0].group_drop_rate))continue;
-        const total=group.reduce((n:number,r:any)=>n+Math.max(0,Number(r.weight||r.drop_rate||0)),0);let roll=Math.random()*total;
-        if(total>0)for(const r of group){roll-=Math.max(0,Number(r.weight||r.drop_rate||0));if(roll<=0){out.push(Object.assign({},r));break;}}
+    const out=items.filter(r=>r.group!=='rune'&&r.group!=='fragment'&&Math.random()<Math.max(0,Math.min(1,Number(r.drop_rate||0)))).map(r=>Object.assign({},r));
+    const select=(group:any[]):any=>{
+        const total=group.reduce((n:number,r:any)=>n+Math.max(0,Number(r.weight||r.drop_rate||0)),0);
+        let roll=Math.random()*total;
+        if(total>0)for(const row of group){roll-=Math.max(0,Number(row.weight||row.drop_rate||0));if(roll<=0)return row;}
+        return null;
+    };
+    const legacyRunes=items.filter(r=>r.group==='rune');
+    if(legacyRunes.length){const selected=select(legacyRunes);if(selected)out.push(Object.assign({},selected));}
+    const fragments=items.filter(r=>r.group==='fragment');
+    if(fragments.length&&Math.random()<Math.max(0,Math.min(1,Number(fragments[0].group_drop_rate||0)))){
+        const outcomes=fragments[0].quantity_outcomes;
+        let quantity:number;
+        if(Array.isArray(outcomes)&&outcomes.length){
+            let roll=Math.random();quantity=Number(outcomes[outcomes.length-1].quantity);
+            for(const outcome of outcomes){roll-=Number(outcome.probability);if(roll<0){quantity=Number(outcome.quantity);break;}}
+        }else quantity=Math.floor(Math.random()*(Number(fragments[0].quantity)-Number(fragments[0].min_qty||1)+1))+Number(fragments[0].min_qty||1);
+        const selected=select(fragments);
+        if(selected)out.push(Object.assign({},selected,{quantity}));
     }
     return out;
 }
@@ -297,24 +295,45 @@ const getSweepOptions=sweepRpc((ctx:any,_logger:any,nk:any)=>{
     return sweepResponse(s,{options,available_tickets:Math.max(0,sweepCount(s.inventory.items||[])-held),available_stamina:Math.max(0,Number(s.profile.stamina||0)-(sweepActive(s.profile)?s.profile.sweep.reserved_stamina:0)),max_rounds:c.max_rounds});
 });
 const previewSweep=sweepRpc((ctx:any,logger:any,nk:any,req:any)=>{if(req.sweep_type==='tower'){const status=JSON.parse(trialTowerStatus(ctx,logger,nk,'{}'));if(!status.success)return JSON.stringify(status);}const s=sweepRead(nk,ctx.userId);return sweepResponse(s,{preview:sweepPreviewData(nk,s,req)});});
+function sweepRequestIdValid(value: unknown, maximumLength: number): value is string {
+    return typeof value === "string" && value.length >= 8 && value.length <= maximumLength && /^[a-zA-Z0-9_-]+$/.test(value);
+}
+
+function sweepRequestReceipt(userId: string, key: string) {
+    return {collection:"player_item_requests", key, userId};
+}
+
+function sweepRequestMatches(receipt: nkruntime.StorageObject, fingerprint: string): boolean {
+    return receipt.value.fingerprint === fingerprint;
+}
+
+function sweepRequestReceiptWrite(ref: ReturnType<typeof sweepRequestReceipt>, fingerprint: string, result: Record<string, unknown>) {
+    return {...ref, value:{...result, fingerprint}, version:"*", permissionRead:0, permissionWrite:0};
+}
+
+function sweepCombatInProgress(run: any, profile: any): boolean {
+    return (run?.status === "active" && Number(run.expires_at_ms) > Date.now()) || profile.breakthrough?.in_tribulation === true;
+}
+
 const startSweep=sweepRpc((ctx:any,_logger:any,nk:any,req:any)=>{
     if(req.sweep_type==='tower'){const status=JSON.parse(trialTowerStatus(ctx,_logger,nk,'{}'));if(!status.success)return JSON.stringify(status);}
     const s=sweepRead(nk,ctx.userId),old=s.profile.sweep;
-    if(typeof req.request_id!=='string'||!/^[a-zA-Z0-9_-]{8,60}$/.test(req.request_id))throw new Error('INVALID_REQUEST_ID');
+    if(!sweepRequestIdValid(req.request_id,60))throw new Error('INVALID_REQUEST_ID');
     const fingerprint=JSON.stringify(req.sweep_type==='tower'?['tower',req.floor,req.hero_id,req.rounds]:[req.stage_id,req.level_id,req.hero_id,req.rounds]),requestKey='sweep_'+req.request_id;
-    const requestRows=nk.storageRead([{collection:'player_item_requests',key:requestKey,userId:ctx.userId}]);
-    if(requestRows.length){if(requestRows[0].value.fingerprint!==fingerprint)throw new Error('REQUEST_CONFLICT');return sweepResponse(s,{duplicate:true,request_session_id:requestRows[0].value.session_id});}
+    const receipt=sweepRequestReceipt(ctx.userId,requestKey);
+    const requestRows=nk.storageRead([receipt]);
+    if(requestRows.length){if(!sweepRequestMatches(requestRows[0],fingerprint))throw new Error('REQUEST_CONFLICT');return sweepResponse(s,{duplicate:true,request_session_id:requestRows[0].value.session_id});}
     if(old&&old.request_id===req.request_id)return sweepResponse(s);
     if((s.profile.sweep_request_ids||[]).indexOf(req.request_id)>=0)throw new Error('REQUEST_ALREADY_COMPLETED');
     if(sweepActive(s.profile))throw new Error('SWEEP_ACTIVE');
     const run=s.r?parseJsonObject(s.r.value):{};
-    if((run.status==='active'&&Number(run.expires_at_ms)>Date.now())||(s.profile.breakthrough||{}).in_tribulation===true)throw new Error('COMBAT_ACTIVE');
+    if(sweepCombatInProgress(run,s.profile))throw new Error('COMBAT_ACTIVE');
     const preview=sweepPreviewData(nk,s,req),rounds=Number(req.rounds);
     if(!Number.isSafeInteger(rounds)||rounds<1||rounds>preview.max_rounds)throw new Error('INSUFFICIENT_TICKETS_OR_STAMINA');
     const now=Date.now();s.profile.sweep={session_id:nk.uuidv4(),request_id:req.request_id,stage_id:req.stage_id,level_id:req.level_id,hero_id:req.hero_id,arc_id:preview.arc_id,is_boss:preview.is_boss,total_rounds:rounds,completed_rounds:0,started_at_ms:now,next_due_at_ms:now+preview.round_duration_ms,status:'running',reserved_tickets:rounds,reserved_stamina:rounds,config_snapshot:preview,state_version:1,receipts:[]};
     if(req.sweep_type==='tower')Object.assign(s.profile.sweep,{sweep_type:'tower',floor:req.floor,stage_id:'stage_trial_tower',level_id:'floor_'+req.floor,reserved_entries:rounds,reserved_stamina:rounds*2});
     s.profile.activity={type:'sweeping',activity_id:s.profile.sweep.session_id};s.profile.sweep_request_ids=(s.profile.sweep_request_ids||[]).concat([req.request_id]).slice(-100);
-    s.extraWrites=[{collection:'player_item_requests',key:requestKey,userId:ctx.userId,value:{fingerprint,session_id:s.profile.sweep.session_id,created_at:now},version:'*',permissionRead:0,permissionWrite:0}];
+    s.extraWrites=[sweepRequestReceiptWrite(receipt,fingerprint,{session_id:s.profile.sweep.session_id,created_at:now})];
     sweepWrite(nk,ctx.userId,s,false,ctx);return sweepResponse(s);
 });
 const getSweepStatus=sweepRpc((ctx:any,logger:any,nk:any)=>{sweepProcess(nk,ctx.userId,logger,Date.now(),4,null,ctx);return sweepResponse(sweepRead(nk,ctx.userId));});

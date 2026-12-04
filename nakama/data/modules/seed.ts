@@ -26,7 +26,7 @@ function seedPgArray(values: string[]): string {
 
 // C239 native executor admission mirrors client validation; no runtime fallback.
 function validNativeSkillPayload(skill:any, payload:any):boolean {
-    const castTypes=["basic_attack", "beast_melee", "beast_dash", "beast_bolt", "tiger_claw", "tiger_pounce", "tiger_roar", "tiger_bloodline", "vermilion_volley", "vermilion_sweep", "vermilion_rain", "vermilion_domain", "ice_claw", "ice_pillar", "ice_bolt", "ice_trinity", "ice_linglong", "fire_claw", "fire_ball", "fire_stomp", "fire_meteor", "fire_formation", "wood_bolt", "wood_vine", "wood_swamp", "wood_soul", "metal_slash", "metal_bolt", "metal_punch", "metal_shatter", "metal_fist", "earth_punch", "earth_orb", "earth_stones", "earth_dragon", "wraith_volley", "wraith_binding", "wraith_calamity", "wraith_ultimate", "slam_aoe", "control_resistance_over_time"], traitIds=["haste", "damage_shield", "defense_aura", "max_hp_buff", "pierce_guard", "debuff_resistance", "defense_buff", "damage_reflect", "invincible", "beast_bloodline", "regeneration"];
+    const castTypes=["wood_swamp", "basic_attack", "beast_melee", "beast_dash", "beast_bolt", "tiger_claw", "tiger_pounce", "tiger_roar", "tiger_bloodline", "vermilion_volley", "vermilion_sweep", "vermilion_rain", "vermilion_domain", "ice_claw", "ice_pillar", "ice_bolt", "ice_trinity", "ice_linglong", "fire_claw", "fire_ball", "fire_stomp", "fire_meteor", "fire_formation", "wood_bolt", "wood_vine", "wood_soul", "metal_slash", "metal_bolt", "metal_punch", "metal_shatter", "metal_fist", "earth_punch", "earth_orb", "earth_stones", "earth_dragon", "wraith_volley", "wraith_binding", "wraith_calamity", "wraith_ultimate", "slam_aoe", "control_resistance_over_time"], traitIds=["haste", "damage_shield", "defense_aura", "max_hp_buff", "pierce_guard", "debuff_resistance", "defense_buff", "damage_reflect", "invincible", "beast_bloodline", "regeneration", "ma_uyen_combat_trait", "ma_uyen_stealth", "ma_uyen_suppression", "ma_uyen_phase", "ma_uyen_rebirth"];
     const validNumbers=(value:any):boolean=>{
         if(typeof value==="number")return Number.isFinite(value);
         if(Array.isArray(value))return value.every(validNumbers);
@@ -34,6 +34,28 @@ function validNativeSkillPayload(skill:any, payload:any):boolean {
         return true;
     };
     return !!payload&&typeof payload==="object"&&!Array.isArray(payload)&&!!(payload.id||payload.type)&&payload.element===skill.element&&validNumbers(payload)&&(skill.executor==="enemy_cast"?castTypes.indexOf(payload.type)>=0:skill.executor==="enemy_trait"&&traitIds.indexOf(payload.id)>=0&&!!payload.params&&typeof payload.params==="object"&&!Array.isArray(payload.params));
+}
+
+function validLockedEnemyCast(skill: any): boolean {
+    const events = skill.cast_events;
+    if (skill.kind !== "area" || !Array.isArray(events) || events.length < 1 || events.length > 32) return false;
+    const boss = /^arc8_ma_(quan|vuong)_/.test(skill.id);
+    const ids = new Set<string>();
+    const finite = (value: any): boolean => typeof value === "number" && Number.isFinite(value);
+    for (const event of events) {
+        if (!event || !/^[a-z0-9_-]{1,64}$/.test(event.id || "") || typeof event.id !== "string" || ids.has(event.id)) return false;
+        ids.add(event.id);
+        if (!["lane", "sector", "disk", "annulus"].includes(event.shape)) return false;
+        const warning = event.warning_at ?? 0, release = event.release_at ?? 0;
+        const hit = event.hit_at ?? release, end = event.hit_end ?? hit;
+        const inner = event.inner_radius ?? 0;
+        if (![warning, release, hit, end, event.radius, inner, event.forward_offset ?? 0, event.lateral_offset ?? 0].every(finite)) return false;
+        if (warning < 0 || release < warning || hit < release || end < hit || event.radius <= 0 || inner < 0 || inner >= event.radius) return false;
+        if (boss && (release - warning < 0.999999 || release - warning > 2.000001)) return false;
+        if (event.shape === "lane" && (!finite(event.length) || event.length <= 0)) return false;
+        if (event.shape === "sector" && (!finite(event.half_angle_deg) || event.half_angle_deg <= 0 || event.half_angle_deg >= 180)) return false;
+    }
+    return true;
 }
 
 // C239: validate the opt-in catalog before accepting authoritative progression seed.
@@ -66,9 +88,11 @@ function validateEnemyFrameworkCatalog(value: any): string {
     for (const id of Object.keys(value.skill_atlas)) {
         const skill = value.skill_atlas[id], seen:{[key:string]:boolean}={};
         if (!object(skill) || skill.id !== id || elements.indexOf(skill.element) < 0 || ["direct","area","max_hp","native"].indexOf(skill.kind) < 0 || !Array.isArray(skill.levels) || !skill.levels.length) return "Invalid shared skill";
+        if (skill.cast_events !== undefined && !validLockedEnemyCast(skill)) return "Invalid locked cast geometry: " + id;
         for (const level of skill.levels) {
             if (!object(level) || !Number.isInteger(level.level) || level.level < 1 || seen[level.level]) return "Invalid skill level";
             seen[level.level] = true;
+            if (level.cast_events !== undefined) return "Locked cast geometry must be defined on the skill: " + id;
             if (skill.kind === "native") {
                 if (!validNativeSkillPayload(skill,level.payload)) return "Invalid native skill payload";
             } else if (skill.kind === "max_hp") { if (!nonnegative(level.hp_multiplier) || level.hp_multiplier < 1) return "Invalid passive"; }
@@ -670,6 +694,14 @@ const seedCompileRequest: nkruntime.RpcFunction = (
             inserted = 1;
             break;
 
+        case "meridian": {
+            const mErr = mrdValidateBundle(data.meridian_bundle || data);
+            if (mErr) return JSON.stringify({ error: mErr, code: 422 });
+            const mBundle = mrdNormalizeBundle(data.meridian_bundle || data);
+            mrdSaveBundleToDb(nk, mBundle, ctx.userId || "http-key-seed");
+            return JSON.stringify({ success: true, table: "meridian", inserted: mBundle.nodes.length });
+        }
+
         default:
             return JSON.stringify({ error: `Unknown table: ${table}` });
     }
@@ -800,7 +832,7 @@ function seedInitialBundleError(data:any):string {
     for(const table of tables)if(!data.requests.some((r:any)=>r&&r.table===table&&Array.isArray(r.rows)&&r.rows.length))return 'Incomplete initial bundle: '+table;
     if(!data.requests.some((r:any)=>r&&r.table==='config'&&r.config_key==='progression'&&r.config_value))return 'Incomplete initial bundle: progression';
     for(const id of SPIRIT_ROOT_IDS)if(!data.requests.some((r:any)=>r&&r.table==='spirit_roots'&&r.rows.some((v:any)=>v&&v.id===id)))return 'Incomplete initial spirit root: '+id;
-    const configs=['trial_tower','daily_checkin','events','stamina','vip','rewarded_ads','enemy_skills','boss_skills','tribulation'];
+    const configs=['trial_tower','daily_checkin','events','stamina','vip','rewarded_ads','enemy_skills','boss_skills','tribulation','ruins'];
     for(const id of configs)if(!data.requests.some((r:any)=>r&&r.table==='content_configs'&&r.rows.some((v:any)=>v&&v.id===id)))return 'Incomplete initial content config: '+id;
     for(const key of ['feature_unlocks','realm_milestones','campaign_wave_pressure'])
         if(!data.requests.some((r:any)=>r&&r.table==='remote_settings'&&r.rows.some((v:any)=>v&&v.module==='system'&&v.key===key)))return 'Incomplete initial setting: '+key;

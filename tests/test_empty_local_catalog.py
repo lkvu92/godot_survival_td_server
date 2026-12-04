@@ -70,7 +70,10 @@ try:
                 conn.execute("DROP TRIGGER late_catalog_failure ON game_content_configs")
                 repair.migrate(conn, plan, uid, "fixture_account")
                 assert repair.protected_snapshot(conn) == before
-                assert repair.count(conn, "game_items") == 128
+                assert repair.count(conn, "game_items") == 130
+                assert conn.execute("SELECT id FROM game_items WHERE id IN ('ruins_sweep_ticket','aperture_stone') ORDER BY id").fetchall() == [
+                    ("aperture_stone",), ("ruins_sweep_ticket",),
+                ]
                 assert repair.count(conn, "game_spirit_roots") == 5
                 assert repair.count(conn, "game_spirit_root_levels") == 150
                 assert repair.count(conn, "remote_config_settings") > 0
@@ -97,7 +100,7 @@ try:
                 assert audit_bootstrap_local.repair_settings(conn) == []
                 assert repair.protected_snapshot(conn) == before
                 print("PASS: missing-only privacy repair, existing admin edits preserved, invalid policy rollback and replay no-op")
-                print("PASS: full PostgreSQL migration, 128 items, 5 roots/150 levels, exact protected hashes, late rollback and replay rejection")
+                print("PASS: full PostgreSQL migration, 130 items, 5 roots/150 levels, exact protected hashes, late rollback and replay rejection")
                 raise RehearsalComplete()
         except RehearsalComplete:
             pass

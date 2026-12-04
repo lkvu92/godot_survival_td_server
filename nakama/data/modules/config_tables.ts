@@ -320,6 +320,16 @@ function createGameConfigTables(nk: nkruntime.Nakama, logger: nkruntime.Logger) 
             updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
     `, []);
+    nk.sqlExec(`
+        CREATE TABLE IF NOT EXISTS admin_ruins_config_audit (
+            revision TEXT PRIMARY KEY,
+            previous_revision TEXT,
+            actor TEXT NOT NULL,
+            previous_config JSONB,
+            published_config JSONB NOT NULL,
+            published_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+    `, []);
 
     // Published settings are immutable snapshots. Draft values can be edited in
     // remote_config_settings then published as the next release by backend ops.
@@ -429,7 +439,8 @@ function seedBootstrapDefaults(nk: nkruntime.Nakama): void {
                     combat_revive_ad: {type: "combat_revive", amount: 1, run_limit: 1},
                     stage_reward_x2_ad: {type: "stage_reward_x2", amount: 2, daily_limit: 5},
                     talisman_enhance_charm_ad: {type: "item", amount: 1, item_id: "talisman_enhance_charm", daily_limit: 1},
-                    element_enlightenment_charm_ad: {type: "item", amount: 1, item_id: "element_enlightenment_charm", daily_limit: 1}
+                    element_enlightenment_charm_ad: {type: "item", amount: 1, item_id: "element_enlightenment_charm", daily_limit: 1},
+                    ruins_ticket_ad: {type: "ruins_ticket", amount: 1, weekly_limit: 3}
                 },
                 daily_mission: {completion_count: 3, fragment_quality: "low"}
             }

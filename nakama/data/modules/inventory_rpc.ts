@@ -430,6 +430,7 @@ function talismanCreateStageRun(nk: nkruntime.Nakama, userId: string, stageId: s
     const auraProfile=nk.storageRead([{collection:'player_profiles',key:'main',userId}])[0];
     const auraConfig=thanLuanConfig(nk);
     const thanLuanSnapshot=auraProfile?thanLuanBattleSnapshot(auraProfile.value,auraConfig):{};
+    const meridianSnapshot=auraProfile&&typeof mrdBattleSnapshot==='function'?mrdBattleSnapshot(nk,userId,cpObject(auraProfile.value)):{};
     const objects = nk.storageRead([
         { collection: "player_inventory", key: "items", userId },
         { collection: "player_stage_runs", key: "active", userId }
@@ -469,7 +470,7 @@ function talismanCreateStageRun(nk: nkruntime.Nakama, userId: string, stageId: s
         // rejects impossible instant-win reports using server-owned stage data.
         min_win_duration_ms: Math.min(120000, Math.max(3000, waveCount * 1500)),
         cast_seq: 0, talisman_uses: 0, last_talisman_cast_at_ms: 0,
-        ad_card_rerolls_used: 0, than_luan_snapshot:thanLuanSnapshot, talisman
+        ad_card_rerolls_used: 0, than_luan_snapshot:thanLuanSnapshot, meridian_snapshot:meridianSnapshot, talisman
     };
 	return { run, version: previousRun ? previousRun.version : "*" };
 }
@@ -508,6 +509,10 @@ const talismanCast: nkruntime.RpcFunction = (ctx, _logger, nk, payload): string 
     }
     if (!snapshot || String(snapshot.skill_id || "") !== skillId) {
         return JSON.stringify({ success: false, message: "Skill is not provided by the equipped talisman" });
+    }
+    if (run.mode === "ruins" && (run.phase !== "countdown" || !Number.isFinite(run.combat_started_at_ms)
+        || now < run.combat_started_at_ms)) {
+        return JSON.stringify({ success: false, message: "Di tích chưa bắt đầu chiến đấu." });
     }
     // Passive talismans are initialized once from this run snapshot by the
     // client. They are not casts and can never consume sequence, uses or
@@ -733,6 +738,10 @@ const talismanAction: nkruntime.RpcFunction = (ctx, _logger, nk, payload): strin
 		if (handledRequestIds.indexOf(requestId) >= 0) return JSON.stringify({ success: false, message: "Mã giao dịch đã được sử dụng" });
 		const store = talismanJsonObject(talismanConfig(nk).store);
 		const materialProducts: any[] = Array.isArray(store.materials) ? store.materials : [];
+		if (requestedItemId === "ruins_sweep_ticket") {
+			const access = featureAccess(profile, "ruins", featureConfig(nk));
+			if (!access.success) return JSON.stringify(access);
+		}
 		const product = materialProducts.find((entry: any) => entry
 			&& String(entry.item_id || "") === requestedItemId
 			&& String(entry.currency || "") === currency);
@@ -963,10 +972,11 @@ function combatPouchObjects(nk: nkruntime.Nakama, userId: string): any {
         stage:rows.find(r=>r.collection==="player_stage_runs"),profile:rows.find(r=>r.collection==="player_profiles")};
 }
 function combatPouchRun(objects: any, mode: string, runId: string, active: boolean): any {
-    if (mode === "campaign") {
+    if (mode === "campaign" || mode === "ruins") {
         const run=objects.stage && objects.stage.value;
         const expiresAt=run && run.expires_at_ms;
-        if (!run || run.run_id!==runId || (active && (run.status!=="active"
+        if (!run || run.run_id!==runId || (mode === "ruins" ? run.mode !== "ruins" : run.mode === "ruins")
+            || (active && (run.status!=="active"
             || !Number.isFinite(expiresAt) || expiresAt<=0 || Date.now()>=expiresAt))) throw Error("RUN_INVALID");
         return run;
     }
@@ -1004,9 +1014,10 @@ function combatPouchCommit(ctx:nkruntime.Context,nk:nkruntime.Nakama,objects:any
         throw Error("POUCH_RECEIPT_INVALID");
     return JSON.stringify(receipt);
 }
-function combatPouchReady(nk: nkruntime.Nakama, userId: string, runId: string): boolean {
+function combatPouchReady(nk: nkruntime.Nakama, userId: string, runId: string, allowForfeited = false): boolean {
     const rows=nk.storageRead([{collection:"player_combat_items",key:"active",userId}]);
-    return rows.length===1 && rows[0].value.run_id===runId && rows[0].value.closed===true && rows[0].value.valid===true;
+    return rows.length===1 && rows[0].value.run_id===runId && rows[0].value.closed===true
+        && (rows[0].value.valid===true || allowForfeited);
 }
 const prepareCombatItems: nkruntime.RpcFunction = (ctx,_logger,nk,payload): string => {
     let runId:any="", mode:any="";
@@ -1015,6 +1026,7 @@ const prepareCombatItems: nkruntime.RpcFunction = (ctx,_logger,nk,payload): stri
         if (typeof runId!=="string" || !runId || runId.length>128) throw Error("RUN_INVALID");
         const objects=combatPouchObjects(nk,ctx.userId);
         const run=combatPouchRun(objects,mode,runId,true);
+        if (mode==="ruins" && run.phase!=="countdown") throw Error("RUN_INVALID");
         if (!objects.inventory) throw Error("INVENTORY_MISSING");
         if (objects.pouch && objects.pouch.value.run_id===runId) {
             const pouch=objects.pouch.value;
@@ -1031,6 +1043,7 @@ const prepareCombatItems: nkruntime.RpcFunction = (ctx,_logger,nk,payload): stri
             if (!rows.length) continue;
             const attrs=talismanJsonObject(rows[0].attributes), effect=talismanJsonObject(attrs.effect);
             if (attrs.enabled===false || attrs.use_action!=="use_consumable" || effect.context!=="combat" || COMBAT_POUCH_KINDS.indexOf(effect.kind)<0) continue;
+            if (mode==="ruins" && effect.kind==="revive") continue;
             if (Array.isArray(effect.modes) && effect.modes.indexOf(mode)<0) continue;
             if (!Number.isSafeInteger(entry.quantity) || entry.quantity<0) throw Error("INVENTORY_INVALID");
             if (!Number.isFinite(effect.value) || effect.value<=0 || !Number.isFinite(effect.cooldown) || effect.cooldown<0
@@ -1046,6 +1059,10 @@ const prepareCombatItems: nkruntime.RpcFunction = (ctx,_logger,nk,payload): stri
             started_at_ms:Date.now(),closed:false,valid:true,inventory_revives:0};
         const writes=[combatPouchWrite(objects.inventory,"player_inventory",ctx.userId,inventory),
             combatPouchWrite(objects.pouch,"player_combat_items",ctx.userId,pouch)];
+        if (mode==="ruins") {
+            run.combat_items_protocol=1;
+            writes.push(combatPouchWrite(objects.stage,"player_stage_runs",ctx.userId,run));
+        }
         const response=JSON.stringify({success:true,pouch,inventory:inventory.items});
         if(ctx.env?.LOG_COMBAT_POUCH_LEDGER_ENABLED==='true'){
             if(ctx.env.LOG_ECONOMY_ENABLED!=='true')throw Error("ECONOMY_UNAVAILABLE");
@@ -1138,7 +1155,7 @@ const settleCombatItems: nkruntime.RpcFunction = (ctx,_logger,nk,payload): strin
         pouch.inventory_revives+=addedRevives;
         pouch.events=req.events; pouch.current=req.current;
         const writes=[combatPouchWrite(objects.pouch,"player_combat_items",ctx.userId,pouch)];
-        if (pouch.mode==="campaign") writes.push(combatPouchWrite(objects.stage,"player_stage_runs",ctx.userId,run));
+        if (pouch.mode==="campaign" || pouch.mode==="ruins") writes.push(combatPouchWrite(objects.stage,"player_stage_runs",ctx.userId,run));
         else writes.push(combatPouchWrite(objects.profile,"player_profiles",ctx.userId,objects.profile.value));
         if (req.close) {
             const inventory=objects.inventory.value;

@@ -1,6 +1,6 @@
 # C144 Stage grades and campaign sweep
 
-Version: 1.4.5 | Status: ACTIVE | Date: 2026-11-07
+Version: 1.6.0 | Status: ACTIVE | Date: 2026-12-05
 
 ## Authority and schema
 
@@ -8,6 +8,8 @@ Revision 1.4.4: Settlement persists non-multipliable campaign/tower ticket grant
 
 | Version | Date | Change |
 |---|---|---|
+| 1.6.0 | 2026-12-05 | Roll each stone element independently; reduce Legend boss fragment chance to 30%, then roll 1/2/3 fragments at 70%/20%/10% and select one item type. |
+| 1.5.0 | 2026-12-05 | Separate stone and Heavenly Crystal tiers by mode; author fixed boss-element talisman fragments for Legend stage 5/10 in arcs 1–8. |
 | 1.4.4 | 2026-10-26 | Preserve ticket grants in result summaries without applying grade/ad multipliers or granting twice. |
 
 No Redis. Server configuration owns grading (S >90%, A >80%, B >70%, C >60%, D otherwise on victory), quantity multipliers 1/.9/.8/.7/.6, fixed base quantities, 90-second rounds, one campaign ticket plus one stamina per successful round. Defeat has no grade. Best grades are keyed by stage and difficulty; historical ungraded clears never imply S. Current run grade determines ordinary rewards; only exact S mode permits sweep. Training/admin stages excluded. Grading HP is the current defended objective: existing campaign has no separate base actor and defeats on player death, so use hero remaining HP/max HP. Future base-defense content must explicitly configure its objective. HP report must be bounded and bound to the active run; existing client combat authority limitations must be documented.
@@ -82,3 +84,51 @@ Home and StageSelect disconnect sweep callbacks on exit and guard late callbacks
 Startup no longer invokes sweepMigratePublishedConfig or restores the campaign ticket. New DBs receive sweep defaults and ticket through the one-time initial transaction. Existing DBs keep their data; legacy sweep migration must be an explicit operator action. Deleted/disabled rules or items are never repaired from bundled defaults at restart.
 
 Changelog 1.4.5: remove automatic content repair on startup under C119 v2.0.0.
+
+## Legend boss fragments (1.5.0)
+
+Normal stage loot uses low element stones and Thiên Tinh Hạ; Epic uses medium
+element stones and Thiên Tinh Trung; Legend uses the existing `rune_*_high`
+material consumed by high-level spirit-root upgrades and Thiên Tinh Thượng.
+Legend no longer mixes medium stones into its exclusive rune group. Normal
+Thiên Tinh remains restricted to the boss rows already configured. Existing
+drop probabilities and quantities for Thiên Tinh are preserved when changing
+the item IDs. Huyền Thiết is not added to stage loot. Campaign sweep ticket
+probabilities remain 25% zero, 60% one and 15% two on ordinary victory only.
+The completion-loot projection normalizes stone/rune weights across the
+exclusive group before reporting each candidate's drop_rate; their authored
+drop_rate fields can be relative weights and do not describe independent rolls.
+
+For campaign arcs 1–8, only Legend stage 5 and stage 10 boss completion tables
+contain talisman fragments. Arcs 1–5 use Hạ phẩm; arcs 6–8 use Trung phẩm.
+Eligible fragment item IDs are authored from the boss's single fixed element in
+the versioned stage authoring catalog. One group roll succeeds with probability
+0.7, selects one eligible talisman by weight and grants a uniformly random
+quantity from 1 through 3. The quantity is independent of combat grade; the
+70% group chance is shared by ordinary victories and campaign sweeps. Preview
+shows each candidate's unconditional probability and the 1–3 range.
+
+The stage-level boss_loot_table is the source of these fragment rows. The old
+runtime-generated final-boss pool and its cross-element/tier weights are
+superseded. Existing accepted runs and sweep sessions retain their stored
+reward snapshots. Catalog publication must update stage-level rows before
+enabling this runtime; missing or invalid rows must not be silently restored.
+
+## Independent item rolls (1.6.0)
+
+Each configured element stone is an independent Bernoulli reward line using
+its own authored `drop_rate`; a clear can grant several stone elements. Stone,
+campaign ticket, Heavenly Crystal, talisman fragment and other item lines are
+rolled independently, so they can all appear in one successful clear. Existing
+stone `base_quantity` and grade multipliers are retained. New stone rows omit
+the legacy `group: rune` marker and weight. Old frozen reward snapshots with
+that marker retain the previous exclusive selection behavior.
+
+Legend boss fragments use one independent group roll at 30%. On success,
+quantity is selected first: one at 70%, two at 20%, three at 10%. Then one
+eligible talisman fragment item is selected by weight; all awarded fragments
+have that single item ID. New snapshots carry the quantity outcomes on their
+fragment rows. Old snapshots without outcomes retain the prior uniform 1–3
+quantity roll and their snapshotted group chance. The read-only completion
+preview displays each item's unconditional chance and the conditional quantity
+distribution; it does not grant loot. Defeat still grants no stage loot.

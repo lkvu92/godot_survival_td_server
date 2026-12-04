@@ -78,12 +78,14 @@ function validRewardedAdsConfig(config: any): boolean {
     if (!config || config.schema_version !== 2) return false;
     const placements = objectValue(config.placements);
     if (!Object.keys(placements).length) return false;
-    const expectedTypes: any = {stamina_dialog_ad:"stamina",daily_mission_talisman_fragment_ad:"daily_fragment",card_reroll_ad:"card_reroll",combat_revive_ad:"combat_revive",stage_reward_x2_ad:"stage_reward_x2",talisman_enhance_charm_ad:"item",element_enlightenment_charm_ad:"item"};
+    const expectedTypes: any = {stamina_dialog_ad:"stamina",daily_mission_talisman_fragment_ad:"daily_fragment",card_reroll_ad:"card_reroll",combat_revive_ad:"combat_revive",stage_reward_x2_ad:"stage_reward_x2",talisman_enhance_charm_ad:"item",element_enlightenment_charm_ad:"item",ruins_ticket_ad:"ruins_ticket"};
     for (const id of Object.keys(placements)) {
         const entry = placements[id];
         if (!entry || !Number.isSafeInteger(entry.amount) || entry.amount <= 0
             || (expectedTypes[id] && entry.type !== expectedTypes[id])
-            || ["stamina", "item", "daily_fragment", "card_reroll", "combat_revive", "stage_reward_x2"].indexOf(entry.type) < 0
+            || ["stamina", "item", "daily_fragment", "card_reroll", "combat_revive", "stage_reward_x2", "ruins_ticket"].indexOf(entry.type) < 0
+            || (entry.type === "ruins_ticket" && (id !== "ruins_ticket_ad" || entry.amount !== 1 || entry.weekly_limit !== 3
+                || entry.daily_limit !== undefined || entry.run_limit !== undefined))
             || (entry.daily_limit !== undefined && (!Number.isSafeInteger(entry.daily_limit) || entry.daily_limit < 0 || entry.daily_limit > 1000))
             || (entry.run_limit !== undefined && (!Number.isSafeInteger(entry.run_limit) || entry.run_limit < 0 || entry.run_limit > 100))
             || (entry.enabled !== undefined && typeof entry.enabled !== "boolean")
@@ -235,7 +237,7 @@ function buildDailyRewardStatus(nk: nkruntime.Nakama, userId: string): any {
         return daily;
     }
     const interrupted = nk.sqlQuery(`SELECT ad_session_id FROM monetization_ad_rewards
-        WHERE user_id=$1 AND status='verified' AND reward_type IN ('stamina','item','daily_fragment','stage_reward_x2')
+        WHERE user_id=$1 AND status='verified' AND reward_type IN ('stamina','item','daily_fragment','stage_reward_x2','ruins_ticket')
         ORDER BY created_at LIMIT 32`, [userId]);
     for (const session of interrupted) {
         try { grantPreparedReward(nk, userId, String(session.ad_session_id), ""); }
@@ -1063,7 +1065,7 @@ const iapClaim: nkruntime.RpcFunction = (ctx,logger,nk,payload)=>{
     return iapGoogleClaim(ctx,logger,nk,payload);
 };
 
-const prepareRewardedAd: nkruntime.RpcFunction = (ctx, _logger, nk, payload) => {
+const prepareRewardedAd: nkruntime.RpcFunction = (ctx, logger, nk, payload) => {
     if (!ctx.userId) return monetizationError(401, "Authentication required");
     let req: any;
     try { req = JSON.parse(payload || "{}"); } catch (_e) { return monetizationError(400, "Invalid JSON"); }
@@ -1077,8 +1079,15 @@ const prepareRewardedAd: nkruntime.RpcFunction = (ctx, _logger, nk, payload) => 
     const sessionSql="SELECT * FROM monetization_ad_rewards WHERE user_id=$1 AND client_request_id=$2 AND target_server_id=$3 AND target_generation=$4";
     let sessions = nk.sqlQuery(sessionSql, [ctx.userId, requestId,target?target.serverId:'',target?target.generation:0]);
     if (sessions.length && canonicalRewardPlacement(String(sessions[0].placement_id)) !== placementId) return monetizationError(409, "Reward request already belongs to another placement");
+    if (placementId === "ruins_ticket_ad" && !sessions.length) {
+        const profile = nk.storageRead([{collection:"player_profiles",key:"main",userId:ctx.userId}])[0];
+        if (!profile || !featureAccess(profile.value, "ruins", featureConfig(nk)).success)
+            return monetizationError(403, "Di tích chưa mở khóa.");
+        if (ruinsAdClaimsUsed(nk, ctx.userId, ruinsWeekStart(Date.now())) >= 3)
+            return monetizationError(409, "Đã hết lượt nhận vé quảng cáo trong tuần.");
+    }
     const entitlement = readEntitlementRow(nk, ctx.userId);
-    const noAds = Number(entitlement.no_ads_expires_at || 0) > Number(entitlement.server_time || 0);
+    const noAds = placementId !== "ruins_ticket_ad" && Number(entitlement.no_ads_expires_at || 0) > Number(entitlement.server_time || 0);
     if (!noAds && !isRemoteFlagEnabled(nk, "ads_enabled") && monetizationMode(ctx) === "production") return monetizationError(403, "Ads are disabled");
     const dailyLimit = Math.max(0, Number(reward.daily_limit || 0));
     if (dailyLimit > 0 && !sessions.length) {
@@ -1154,7 +1163,7 @@ const prepareRewardedAd: nkruntime.RpcFunction = (ctx, _logger, nk, payload) => 
         if (saved.run_id !== rewardContext.run_id) return monetizationError(409, "Reward request belongs to another run");
     }
     const skipAd = String(sessions[0].delivery_source) === "no_ads" || String(sessions[0].status) === "verified" || String(sessions[0].status) === "granted";
-    const granted = skipAd ? grantPreparedReward(nk, ctx.userId, adSessionId, "") : {};
+    const granted = skipAd ? grantPreparedReward(nk, ctx.userId, adSessionId, "", logger) : {};
     if (skipAd && !granted.granted) return monetizationError(409, String(granted.message || "Reward is not available"));
     return JSON.stringify({
         status: "success",
@@ -1211,7 +1220,80 @@ function grantDailyMissionFragment(nk: nkruntime.Nakama, userId: string, adSessi
         daily_progress: Number(claim.claim_slot), daily_target: completionCount, inventory };
 }
 
-function grantPreparedReward(nk: nkruntime.Nakama, userId: string, adSessionId: string, transactionId: string): any {
+function ruinsAdWeekDate(weekStartMs: number): string {
+    return new Date(weekStartMs + 7 * 3600000).toISOString().slice(0, 10);
+}
+
+function ruinsAdClaimsUsed(nk: nkruntime.Nakama, userId: string, weekStartMs: number): number {
+    const rows = nk.sqlQuery(
+        "SELECT COUNT(*) AS used FROM monetization_daily_reward_claims WHERE user_id=$1 AND placement_id='ruins_ticket_ad' AND reward_date=$2::date AND target_server_id='' AND target_generation=0",
+        [userId, ruinsAdWeekDate(weekStartMs)]);
+    return Math.min(3, Math.max(0, Number(rows[0]?.used || 0)));
+}
+
+function reserveRuinsAdClaim(nk: nkruntime.Nakama, userId: string, adSessionId: string, weekStartMs: number): boolean {
+    const day = ruinsAdWeekDate(weekStartMs);
+    for (let attempt = 0; attempt < 3; attempt++) {
+        const own = nk.sqlQuery(
+            "SELECT 1 FROM monetization_daily_reward_claims WHERE user_id=$1 AND placement_id='ruins_ticket_ad' AND ad_session_id=$2",
+            [userId, adSessionId]);
+        if (own.length) return true;
+        const reserved = nk.sqlQuery(`INSERT INTO monetization_daily_reward_claims
+            (user_id,placement_id,reward_date,claim_slot,ad_session_id,target_server_id,target_generation)
+            SELECT $1,'ruins_ticket_ad',$2::date,slot,$3,'',0 FROM generate_series(1,3) AS slots(slot)
+            WHERE NOT EXISTS (SELECT 1 FROM monetization_daily_reward_claims c
+                WHERE c.user_id=$1 AND c.placement_id='ruins_ticket_ad' AND c.reward_date=$2::date
+                AND c.target_server_id='' AND c.target_generation=0 AND c.claim_slot=slot)
+            ORDER BY slot LIMIT 1 ON CONFLICT DO NOTHING RETURNING claim_slot`,
+            [userId, day, adSessionId]);
+        if (reserved.length) return true;
+    }
+    // The same session may have won the final slot during the last insert.
+    return nk.sqlQuery("SELECT 1 FROM monetization_daily_reward_claims WHERE user_id=$1 AND placement_id='ruins_ticket_ad' AND ad_session_id=$2",
+        [userId, adSessionId]).length > 0;
+}
+
+function grantRuinsAdTicket(nk: nkruntime.Nakama, userId: string, adSessionId: string, logger?: nkruntime.Logger): any {
+    const rows = nk.sqlQuery(`SELECT delivery_source, EXTRACT(EPOCH FROM verified_at)*1000 AS verified_ms
+        FROM monetization_ad_rewards WHERE ad_session_id=$1 AND user_id=$2`, [adSessionId, userId]);
+    const verifiedMs = Number(rows[0]?.verified_ms || 0);
+    if (rows[0]?.delivery_source !== "ad" || !Number.isFinite(verifiedMs) || verifiedMs <= 0)
+        return {granted:false, message:"Quảng cáo chưa được xác minh."};
+    const weekStart = ruinsWeekStart(verifiedMs);
+    const receipt = {collection:"player_item_requests", key:"ruins_ad:"+adSessionId, userId};
+    const inventoryRef = {collection:"player_inventory", key:"items", userId};
+    const result = {granted:true, reward_type:"ruins_ticket", reward_id:"ruins_sweep_ticket", reward_amount:1};
+    const complete = () => {
+        nk.sqlExec("UPDATE monetization_ad_rewards SET status='granted', granted_at=NOW() WHERE ad_session_id=$1 AND status='verified'", [adSessionId]);
+        return result;
+    };
+    for (let attempt = 0; attempt < 3; attempt++) {
+        const storage = nk.storageRead([receipt, inventoryRef]);
+        if (storage.some(row => row.collection === receipt.collection)) return complete();
+        const inventory = storage.find(row => row.collection === inventoryRef.collection);
+        if (!inventory) return {granted:false, status:"verified", message:"Chưa tải được túi đồ."};
+        const items = cpArray(inventory.value.items);
+        if (!serverGrantInventoryItem(nk, items, result.reward_id, 1))
+            return {granted:false, status:"verified", message:"Không thể cấp vé Di tích."};
+        if (!reserveRuinsAdClaim(nk, userId, adSessionId, weekStart)) {
+            nk.sqlExec("UPDATE monetization_ad_rewards SET status='rejected' WHERE ad_session_id=$1 AND status='verified'", [adSessionId]);
+            return {granted:false, status:"rejected", message:"Đã hết lượt nhận vé quảng cáo trong tuần."};
+        }
+        try {
+            nk.storageWrite([
+                {...inventoryRef, value:Object.assign({}, inventory.value, {items}), version:inventory.version, permissionRead:1, permissionWrite:0},
+                {...receipt, value:{response:result, week_start_ms:weekStart, asset_changes:[
+                    {type:"item", id:result.reward_id, delta:1, balance_after:talismanItemQuantity(items,result.reward_id)}
+                ]}, version:"*", permissionRead:0, permissionWrite:0},
+            ]);
+        } catch (_) { continue; }
+        logger?.info(JSON.stringify({event:"ruins.ad_reward.committed", ad_session_id:adSessionId, week_start_ms:weekStart, quantity:1}));
+        return complete();
+    }
+    return {granted:false, status:"verified", message:"Vé đang được đồng bộ. Hãy thử lại."};
+}
+
+function grantPreparedReward(nk: nkruntime.Nakama, userId: string, adSessionId: string, transactionId: string, logger?: nkruntime.Logger): any {
     const callbackContext=(nk as any).__economyCallbackContext;
     if(callbackContext&&typeof economyStorageRuntime==='function'){
         const admitted=economyScopeAdmission(callbackContext,nk);
@@ -1255,6 +1337,8 @@ function grantPreparedReward(nk: nkruntime.Nakama, userId: string, adSessionId: 
     const rewardDefinition = objectValue(rewardedAdsConfig(nk).placements)[canonicalRewardPlacement(placementId)];
     if (!rewardDefinition) return { granted: false, message: "Unknown rewarded placement" };
     if (rewardDefinition.enabled === false || rewardDefinition.daily_limit === 0 || rewardDefinition.run_limit === 0) return {granted: false, message: "Rewarded placement disabled"};
+    if (placementId === "ruins_ticket_ad" && String(reward.reward_type) === "ruins_ticket")
+        return grantRuinsAdTicket(nk, userId, adSessionId, logger);
     const limit = Number(rewardDefinition.daily_limit || 0);
     if (String(reward.reward_type) === "stage_reward_x2") {
         const granted = grantStageRewardMultiplier(nk, userId, adSessionId, Number(reward.reward_amount), limit);
@@ -1335,7 +1419,7 @@ function grantPreparedReward(nk: nkruntime.Nakama, userId: string, adSessionId: 
     };
 }
 
-const confirmRewardedAd: nkruntime.RpcFunction = (ctx, _logger, nk, payload) => {
+const confirmRewardedAd: nkruntime.RpcFunction = (ctx, logger, nk, payload) => {
     if (!ctx.userId) return monetizationError(401, "Authentication required");
     let req: any;
     try { req = JSON.parse(payload || "{}"); } catch (_e) { return monetizationError(400, "Invalid JSON"); }
@@ -1345,7 +1429,7 @@ const confirmRewardedAd: nkruntime.RpcFunction = (ctx, _logger, nk, payload) => 
     const delivery = nk.sqlQuery("SELECT delivery_source FROM monetization_ad_rewards WHERE ad_session_id=$1 AND user_id=$2", [adSessionId, ctx.userId]);
     const noAdsDelivery = delivery.length && String(delivery[0].delivery_source) === "no_ads";
     if (noAdsDelivery || mode === "mock" || mode === "sandbox") {
-        const reward = grantPreparedReward(nk, ctx.userId, adSessionId, noAdsDelivery ? "" : `${mode}:${adSessionId}`);
+        const reward = grantPreparedReward(nk, ctx.userId, adSessionId, noAdsDelivery ? "" : `${mode}:${adSessionId}`, logger);
         return JSON.stringify({ status: reward.granted ? "success" : "error", data: reward, code: reward.granted ? undefined : 409 });
     }
     const rows = nk.sqlQuery(
@@ -1354,8 +1438,8 @@ const confirmRewardedAd: nkruntime.RpcFunction = (ctx, _logger, nk, payload) => 
         [adSessionId, ctx.userId]
     );
     if (rows.length === 0) return monetizationError(404, "Reward session not found");
-    if (String(rows[0].reward_type) === "stage_reward_x2" && ["verified", "granted"].indexOf(String(rows[0].status)) >= 0) {
-        const reward = grantPreparedReward(nk, ctx.userId, adSessionId, "");
+    if (["stage_reward_x2", "ruins_ticket"].includes(String(rows[0].reward_type)) && ["verified", "granted"].includes(String(rows[0].status))) {
+        const reward = grantPreparedReward(nk, ctx.userId, adSessionId, "", logger);
         return JSON.stringify({status: reward.granted ? "success" : "error", data: reward, code: reward.granted ? undefined : 409});
     }
     return JSON.stringify({ status: "success", data: rows[0] });
@@ -1441,7 +1525,7 @@ const consumeAdGameplayReward: nkruntime.RpcFunction = (ctx, _logger, nk, payloa
     }});
 };
 
-const admobSsvConfirm: nkruntime.RpcFunction = (ctx, _logger, nk, payload) => {
+const admobSsvConfirm: nkruntime.RpcFunction = (ctx, logger, nk, payload) => {
     let req: any;
     try { req = JSON.parse(payload || "{}"); } catch (_e) { return monetizationError(400, "Invalid JSON"); }
     const expectedSecret = String(ctx.env.MONETIZATION_VERIFIER_SECRET || "");
@@ -1472,9 +1556,9 @@ const admobSsvConfirm: nkruntime.RpcFunction = (ctx, _logger, nk, payload) => {
                 JSON.stringify({ad_session_id:adSessionId,user_id:userId,transaction_id:transactionId,ad_unit:adUnit}),server.error?JSON.parse(server.error).reason:'DELIVERY_EXPIRED']);
             return JSON.stringify({status:'success',data:{queued:true,granted:false,reconciliation_required:true}});
         }
-        try{reward=withServerRequest(nk,scope,()=>grantPreparedReward(characterRuntime(nk,scope),userId,adSessionId,transactionId));}
+        try{reward=withServerRequest(nk,scope,()=>grantPreparedReward(characterRuntime(nk,scope),userId,adSessionId,transactionId,logger));}
         catch(_e){return monetizationError(503,'Server fenced; retry callback');}
-    } else reward=grantPreparedReward(nk,userId,adSessionId,transactionId);
+    } else reward=grantPreparedReward(nk,userId,adSessionId,transactionId,logger);
     return JSON.stringify({ status: reward.granted ? "success" : "error", data: reward });
 };
 

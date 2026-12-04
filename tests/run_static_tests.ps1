@@ -129,6 +129,10 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Arc difficulty unlock regression failed' }
     & node tests/test_feature_unlocks.cjs
     if ($LASTEXITCODE -ne 0) { throw 'Feature unlock regression failed' }
+    & node tests/test_ruins_schedule.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'Ruins schedule regression failed' }
+    & node tests/test_ruins_ads.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'Ruins ads regression failed' }
     & node tests/test_than_luan.cjs
     if ($LASTEXITCODE -ne 0) { throw 'Than Luan regression failed' }
     & node tests/test_server_admission.cjs

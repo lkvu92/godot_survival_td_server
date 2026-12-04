@@ -41,10 +41,10 @@ row=read();row.value.level=2;write(row.value,row.version);
 assert.equal(Object.keys(read().value.feature_unlocks.unlocked).length,2);assert.equal(pushes,2);
 assert.equal(read().value.feature_unlocks.completed_tours.length,0,'Newly earned tour stays pending');
 const stale=read();row=read();row.value.level=30;row.value.breakthrough.history=[{level:10},{level:20},{level:30}];write(row.value,row.version);
-assert.equal(Object.keys(read().value.feature_unlocks.unlocked).length,12,'Jump reconciles all released features only');
-assert.equal(pushes,15,'Nine unlock mails plus three proven breakthrough mails');
+assert.equal(Object.keys(read().value.feature_unlocks.unlocked).length,13,'Jump reconciles all released features only');
+assert.equal(pushes,16,'Thirteen unlock mails plus three proven breakthrough mails');
 assert.throws(()=>write(stale.value,stale.version));
-row=read();write(row.value,row.version);assert.equal(pushes,15,'Retries never redeliver');
+row=read();write(row.value,row.version);assert.equal(pushes,16,'Retries never redeliver');
 const definition=copy(config.features.shop);config.features.shop.required_user_level=40;
 assert.equal(fn('featureAccess')(read().value,'shop',{features:config.features}).success,true,'Existing rights survive threshold increases');
 config.features.shop=definition;
@@ -69,10 +69,10 @@ assert.deepEqual(copy(fn('featureForRpc')('finish_sweep',{})),[],'Settlements re
 const complete=fn('completeFeatureTour');
 assert.equal(JSON.parse(complete(ctx,{},runtime,JSON.stringify({tour_id:'elements_v1'}))).success,true);
 assert.equal(JSON.parse(complete(ctx,{},runtime,JSON.stringify({tour_id:'elements_v1'}))).success,true);
-assert.deepEqual(copy(read().value.feature_unlocks.completed_tours),['elements_v1']);assert.equal(pushes,15);
+assert.deepEqual(copy(read().value.feature_unlocks.completed_tours),['elements_v1']);assert.equal(pushes,16);
 // Another character has its own ledger, rights and tour state.
 const other=fn('featureRuntime')(fn('characterRuntime')(base,{...scope,serverId:'s002'}),userId);
-other.storageWrite([{collection:'player_profiles',key:'main',userId,value:{level:2},version:'*'}]);assert.equal(pushes,17);
+other.storageWrite([{collection:'player_profiles',key:'main',userId,value:{level:2},version:'*'}]);assert.equal(pushes,18);
 assert.equal(other.storageRead([{collection:'player_profiles',key:'main',userId}])[0].value.feature_unlocks.completed_tours.length,0);
 // Old characters: mails backfill once, historical tours baseline, no invented realm history.
 const legacyScoped=fn('characterRuntime')(base,{...scope,generation:2});
@@ -80,16 +80,16 @@ legacyScoped.storageWrite([{collection:'player_profiles',key:'main',userId,value
 const legacy=fn('featureRuntime')(legacyScoped,userId),old=legacy.storageRead([{collection:'player_profiles',key:'main',userId}])[0];
 legacy.storageWrite([{collection:'player_profiles',key:'main',userId,value:old.value,version:old.version}]);
 const migrated=legacy.storageRead([{collection:'player_profiles',key:'main',userId}])[0].value.feature_unlocks;
-assert.equal(migrated.completed_tours.length,12);assert.equal(pushes,29);
+assert.equal(migrated.completed_tours.length,13);assert.equal(pushes,31);
 // Deleting a mail preserves immutable source ledger; reconcile never recreates it.
 const mail=[...store.values()].find(r=>r.collection==='player_mail');store.delete(key(mail));
-row=read();write(row.value,row.version);assert.equal(pushes,29);
+row=read();write(row.value,row.version);assert.equal(pushes,31);
 row=read();row.value.level=50;row.value.breakthrough.history.push({level:40},{level:50});write(row.value,row.version);
-assert.equal(pushes,31,'All five successful realm milestones and newly eligible Phap Tac send congratulations');
+assert.equal(pushes,33,'All five successful realm milestones and newly eligible Phap Tac send congratulations');
 const held=copy(config.features.guild_war);
 Object.assign(config.features.guild_war,{required_user_level:40,enabled:true,release_status:'released',tour_id:'guild_war_v1'});
 row=read();write(row.value,row.version);
-assert.equal(pushes,32,'A later release opens for already eligible characters');
+assert.equal(pushes,34,'A later release opens for already eligible characters');
 assert(!read().value.feature_unlocks.completed_tours.includes('guild_war_v1'));
 config.features.guild_war=held;
 assert.equal(fn('featureAccess')(read().value,'guild_war',{features:config.features}).code,'FEATURE_UNAVAILABLE','Disabling a release blocks access without deleting rights');

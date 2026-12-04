@@ -121,9 +121,53 @@ function cpSkillDps(id: string, level: number, atk: number, crit: number, cooldo
     damage *= 1+(projectiles-1)*cpNumber(override.projectile_factor,1);
     return atk*crit*damage*0.01*cpSkillCasts(stats,cooldownMul,cfg,item)/cpNumber(cfg.horizon_seconds);
 }
-function cpEvaluate(hero: any, level: number, affinities: any, roots: any, equipped: any[], skills: any[], progression: any): any {
+function cpApplyMeridian(attributes: any, meridianStats: any, cfg: any, elementCfg: any): any {
+    const stats = cpObject(meridianStats);
+    if (!Object.keys(stats).length) return attributes;
+    const result = Object.assign({}, attributes);
+    for (const flatKey of ["hp", "atk", "def", "move_speed"]) {
+        const v = cpNumber(stats[flatKey], 0);
+        if (v !== 0) result[flatKey] = cpNumber(result[flatKey], 0) + v;
+    }
+    const spd = cpNumber(stats.spd, 0) + cpNumber(stats.attack_speed, 0);
+    if (spd !== 0) result.attack_speed = cpNumber(result.attack_speed, 0) + spd;
+    const critRate = cpNumber(stats.crit_rate, 0);
+    if (critRate !== 0) result.crit_rate = cpClamp(cpNumber(result.crit_rate, 0) + critRate, 0, 1);
+    const critDmg = cpNumber(stats.crit_damage, 0);
+    if (critDmg !== 0) result.crit_damage = cpClamp(cpNumber(result.crit_damage, 1) + critDmg, 1, cpNumber(cfg.crit_damage_cap, 10));
+    const dodge = cpNumber(stats.dodge_rate, 0);
+    if (dodge !== 0) result.dodge_rate = cpClamp(cpNumber(result.dodge_rate, 0) + dodge, 0, cpNumber(cfg.dodge_cap, 0.6));
+    const cdr = cpNumber(stats.cooldown_reduction_pct, 0);
+    if (cdr > 0) result.skill_cooldown_mul = Math.max(cpNumber(cfg.cooldown_multiplier_floor, 0.35), cpNumber(result.skill_cooldown_mul, 1) * (1 - cdr * 0.01));
+    const regen = cpNumber(stats.regen_percent_per_10s, 0);
+    if (regen > 0) result.regen_percent_per_10s = cpClamp(cpNumber(result.regen_percent_per_10s, 0) + regen, 0, cpNumber(cfg.regen_cap, 0.1));
+    const elemRes = cpNumber(stats.element_resist_pct, 0);
+    if (elemRes > 0) result.element_resist_pct = cpClamp(cpNumber(result.element_resist_pct, 0) + elemRes, 0, cpNumber(elementCfg.talisman_resistance_cap_pct, 75));
+    return result;
+}
+function cpMeridianStats(profile: any, progression: any): any {
+    const mCfg = cpObject(progression.meridian);
+    const unlockLevel = cpNumber(cpObject(mCfg.config).unlock_level, 5);
+    if (Number(profile.level || 1) < unlockLevel) return {};
+    const progress = cpObject(profile.meridian_progress);
+    const unlockedIds = Object.keys(progress).filter(id => cpObject(progress[id]).unlocked === true);
+    if (!unlockedIds.length) return {};
+    const unlockedSet: any = {};
+    for (const id of unlockedIds) unlockedSet[id] = true;
+    const totals: any = {};
+    for (const node of cpArray(mCfg.nodes)) {
+        if (!node || node.role === "root" || !unlockedSet[String(node.id || "")]) continue;
+        const ns = cpObject(node.stats);
+        for (const key of Object.keys(ns)) {
+            const val = cpNumber(ns[key], 0);
+            if (val > 0) totals[key] = (totals[key] || 0) + val;
+        }
+    }
+    return totals;
+}
+function cpEvaluate(hero: any, level: number, affinities: any, roots: any, equipped: any[], skills: any[], progression: any, meridianStats: any = null): any {
     const cfg = progression.combat_power, ec = progression.element_combat;
-    const a = cpApplyEquipment(cpHeroAttributes(hero,level,progression),equipped,cfg,ec);
+    const a = cpApplyMeridian(cpApplyEquipment(cpHeroAttributes(hero,level,progression),equipped,cfg,ec),meridianStats,cfg,ec);
     const crit = 1+cpClamp(cpNumber(a.crit_rate),0,1)*(cpClamp(cpNumber(a.crit_damage,1),1,cpNumber(cfg.crit_damage_cap))-1);
     const element = String(hero.element || ""), amp = cpAmplification(cpNumber(roots[element]),progression,element);
     const attackMultiplier = 1+Math.max(0,cpNumber(affinities[element]))*amp*0.0001;
@@ -174,6 +218,7 @@ function calculateCombatPower(profile: any, states: any[], inventory: any[], her
         || !(cfg.dodge_cap>=0 && cfg.dodge_cap<1) || !cpArray(cpObject(progression.element_combat).supported_elements).length) return result;
     result.configured = true;
     const equipped = cpEquipped(inventory,items), affinities = cpObject(profile.element_affinities), roots = cpObject(profile.elements);
+    const meridianStats = cpMeridianStats(profile, progression);
     for (const hero of heroes) {
         const state = states.find(s => s && s.hero_id === hero.id);
         // Explicit false overrides free-hero fallback. Missing legacy states may use free starter heroes.
@@ -183,8 +228,11 @@ function calculateCombatPower(profile: any, states: any[], inventory: any[], her
         const base = cpEvaluate(hero,level,{}, {},[],skills,progression);
         const innate = cpEvaluate(hero,level,affinities,{},[],skills,progression);
         const root = cpEvaluate(hero,level,affinities,roots,[],skills,progression);
-        const full = cpEvaluate(hero,level,affinities,roots,equipped,skills,progression);
-        const equippedScore=full.score;
+        const equippedEval = cpEvaluate(hero,level,affinities,roots,equipped,skills,progression);
+        const equippedScore=equippedEval.score;
+        const full = cpEvaluate(hero,level,affinities,roots,equipped,skills,progression,meridianStats);
+        const meridianDelta = full.score - equippedScore;
+        const preLawScore = full.score;
         const tlUnlock=cpNumber(cpObject(progression.than_luan).unlock_level,30);
         const auraLevel=Number(profile.level||1)>=tlUnlock?cpNumber(cpObject(profile.than_luan).level):0;
         const auraRow=cpArray(cpObject(progression.than_luan).levels).find(r=>r.level===auraLevel);
@@ -192,7 +240,7 @@ function calculateCombatPower(profile: any, states: any[], inventory: any[], her
         full.survival/=1-reduction;
         full.score=cpRound(full.offense+full.survival+full.utility);
         full.hero_id = hero.id;
-        full.breakdown = {hero:base.score,talent:innate.score-base.score,roots:root.score-innate.score,talisman:equippedScore-root.score,than_luan:full.score-equippedScore};
+        full.breakdown = {hero:base.score,talent:innate.score-base.score,roots:root.score-innate.score,talisman:equippedScore-root.score,meridian:meridianDelta,than_luan:full.score-preLawScore};
         result.heroes.push(full);
         if (!result.hero_id || full.score>result.score) {result.score=full.score;result.hero_id=hero.id;}
     }
@@ -202,7 +250,8 @@ function readCombatPowerCatalog(nk: nkruntime.Nakama): any {
     const cached = (nk as any).__c277Catalog?.combatPowerCatalog;
     if (cached) return cached;
     const config = nk.sqlQuery("SELECT value FROM game_config WHERE key='progression'",[]);
-    return {progression:srOverlayProgression(nk,config.length?cpObject(config[0].value):{}),
+    const prog = srOverlayProgression(nk,config.length?cpObject(config[0].value):{});
+    return {progression:typeof mrdOverlayProgression === "function" ? mrdOverlayProgression(nk, prog) : prog,
         heroes:nk.sqlQuery("SELECT id, element, auto_basic_attack, price, attributes, level_up_stats, starting_skills FROM game_heroes ORDER BY id",[]),
         skills:nk.sqlQuery("SELECT id, levels, cast_config, skill_class FROM game_skills ORDER BY id",[]),
         items:nk.sqlQuery("SELECT id, category, attributes FROM game_items WHERE category='talisman' ORDER BY id",[])};
@@ -210,7 +259,9 @@ function readCombatPowerCatalog(nk: nkruntime.Nakama): any {
 function readPlayerCombatPower(nk: nkruntime.Nakama, userId: string, profile: any, catalog: any): any {
     const stored = nk.storageRead([{collection:"player_heroes",key:"states",userId},{collection:"player_inventory",key:"items",userId}]);
     const hero = stored.find(s=>s.collection==="player_heroes"), inventory=stored.find(s=>s.collection==="player_inventory");
-    const result = calculateCombatPower(profile,cpArray(hero&&hero.value&&hero.value.heroes),cpArray(inventory&&inventory.value&&inventory.value.items),catalog.heroes,catalog.skills,catalog.progression,catalog.items);
+    const resolvedProfile = profile.meridian_progress === undefined && typeof mrdReadPlayerRows === "function"
+        ? {...profile, meridian_progress:mrdReadPlayerRows(nk,userId,profile)} : profile;
+    const result = calculateCombatPower(resolvedProfile,cpArray(hero&&hero.value&&hero.value.heroes),cpArray(inventory&&inventory.value&&inventory.value.items),catalog.heroes,catalog.skills,catalog.progression,catalog.items);
     if (!result.configured) throw Error("C118 combat power config missing; deploy progression.combat_power before syncing");
     return result;
 }

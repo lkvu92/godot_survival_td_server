@@ -7,6 +7,13 @@ for(const file of ['progression_rpc','player_rpc'])vm.runInContext(fs.readFileSy
 const calc=vm.runInContext('progressionHeroAttributes',ctx),canonical=vm.runInContext('canonicalHeroStates',ctx);
 const nk={sqlQuery(sql,args){return JSON.parse(JSON.stringify(sql.includes("FROM game_config")?[{value:progression}]:sql.includes('WHERE id')?heroes.filter(h=>h.id===args[0]):heroes));}};
 const near=(a,b)=>assert(Math.abs(a-b)<Math.max(1,Math.abs(b))*1e-9,`${a} != ${b}`);
+const sharedHero=JSON.parse(JSON.stringify(heroes[4]));
+const sharedNk={sqlQuery(sql){return sql.includes('FROM game_config')?[{value:progression}]:[{attributes:sharedHero.attributes,level_up_stats:sharedHero.level_up_stats}];}};
+const originalBase=JSON.stringify(sharedHero.attributes);
+const first=calc(sharedNk,'hero_5',70);
+const second=calc(sharedNk,'hero_5',70);
+near(first.atk,second.atk);
+assert.equal(JSON.stringify(sharedHero.attributes),originalBase,'growth mutated the shared catalog row');
 const expected=[
  [1.06,1.075,1.045,1.002,1.01,.004,.015,.001],
  [1.057139,1.078060,1.04,1.002,1.012,.0033,.02,.0008],

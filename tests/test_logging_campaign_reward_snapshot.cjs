@@ -8,7 +8,7 @@ const checks=[];
 vm.runInContext('Math.random=function(){throw Error("Unexpected RNG during snapshot compilation")}',context);
 function fixture(){
  const state={stage:{exp_weight:'2.00',is_boss:true,arc_id:'arc_fixture'},
-  level:{exp_multiplier:'1.5',gold_reward:100,loot_table:[],boss_loot_table:[{item_id:'rune_fixture',base_quantity:3,drop_rate:1,weight:2,group:'rune',notes:'PRIVATE_FIXTURE'}]},
+  level:{exp_multiplier:'1.5',gold_reward:100,loot_table:[],boss_loot_table:[{item_id:'rune_fixture',base_quantity:3,drop_rate:1,weight:2,group:'rune',notes:'PRIVATE_FIXTURE'},{item_id:'talisman_fragment_5',base_quantity:3,min_qty:1,group_drop_rate:.3,weight:1,group:'fragment',quantity_outcomes:[{quantity:1,probability:.7},{quantity:2,probability:.2},{quantity:3,probability:.1}]}]},
   config:clone(get('SWEEP_DEFAULTS')),tower:clone(get('TOWER_SWEEP_DEFAULTS')),queries:[]};
  context.getRemoteConfigValue=(_nk,_module,key)=>key==='stage_sweep'?state.config:key==='tower_sweep'?state.tower:assert.fail('Unexpected config');
  const nk={sqlQuery(sql,params){
@@ -16,8 +16,6 @@ function fixture(){
   assert(/^SELECT /.test(sql));
   if(sql.includes('FROM game_stages'))return [state.stage];
   if(sql.includes('FROM game_stage_levels'))return [state.level];
-  if(sql.includes('FROM game_arcs')){assert(sql.endsWith('LIMIT 2'));return [{element:'fire'}];}
-  if(sql.includes('FROM game_talismans')){assert(sql.endsWith('LIMIT 257'));return state.catalog||[{id:params[0]==='Hạ phẩm'?11:21,element:'fire'},{id:params[0]==='Hạ phẩm'?12:22,element:'water'}];}
   assert.fail('Unexpected query');
  },sqlExec(){assert.fail('Compiler wrote SQL');},storageWrite(){assert.fail('Compiler wrote Storage');}};
  return {state,nk,run:{max_stage_base_exp:10000,min_win_duration_ms:5000}};
@@ -29,12 +27,14 @@ assert.equal(rules.exp_multiplier,3);
 assert.equal(rules.loot_by_grade.S.find(row=>row.resource_id==='gold').quantity,100);
 assert.equal(rules.loot_by_grade.A.find(row=>row.resource_id==='gold').quantity,90);
 assert.equal(rules.loot_by_grade.D.find(row=>row.resource_id==='gold').quantity,60);
-assert.equal(rules.loot_by_grade.S.filter(row=>row.group==='fragment').length,4);
+assert.equal(rules.loot_by_grade.S.filter(row=>row.group==='fragment').length,1);
+assert.equal(rules.loot_by_grade.S.find(row=>row.group==='fragment').min_qty,1);
+assert.equal(rules.loot_by_grade.S.find(row=>row.group==='fragment').group_drop_rate,.3);
+assert.equal(rules.loot_by_grade.S.find(row=>row.group==='fragment').quantity_outcomes[2].probability,.1);
 assert(!saved.includes('PRIVATE_FIXTURE'));
 checks.push('all_five_grades_share_production_quantity_fragment_gold_rules_without_rng_or_writes');
-assert.equal(f.state.queries.filter(([sql])=>sql.includes('FROM game_arcs')).length,1);
-assert.equal(f.state.queries.filter(([sql])=>sql.includes('FROM game_talismans')).length,2);
-checks.push('catalog_queries_cached_across_grades_with_explicit_row_limits');
+assert.equal(f.state.queries.filter(([sql])=>sql.includes('FROM game_arcs')||sql.includes('FROM game_talismans')).length,0);
+checks.push('authored_fragment_pool_compiles_without_extra_catalog_queries');
 for(const binary of [value=>Array.from(Buffer.from(JSON.stringify(value))),value=>new Uint8Array(Buffer.from(JSON.stringify(value)))]){
  const bytes=fixture();bytes.state.level.loot_table=binary([]);bytes.state.level.boss_loot_table=binary(bytes.state.level.boss_loot_table);
  assert.deepEqual(clone(build(bytes.nk,'stage_1_10','legend',bytes.run)),clone(rules));
@@ -65,9 +65,9 @@ f=fixture();f.state.stage.exp_weight='0';assert.equal(build(f.nk,'stage_1_10','n
 f=fixture();f.state.stage.arc_id='arc_0';f.state.stage.is_boss=false;
 assert.equal(build(f.nk,'stage_0_1','normal',f.run).is_training,true);
 assert(!f.state.queries.some(([sql])=>sql.includes('game_talismans')));
-checks.push('configured_zero_exp_and_training_identity_preserved_without_legend_catalog_reads');
+checks.push('configured_zero_exp_and_training_identity_preserved');
 for(const mutate of [s=>{s.stage.exp_weight=null},s=>{s.level.exp_multiplier='invalid'},s=>{s.level.loot_table=Array(257).fill({})},
- s=>{s.catalog=Array(257).fill({id:1,element:'fire'})},s=>{s.catalog=[]},s=>{s.catalog=[{id:'broken',element:'fire'}]}]){
+ s=>{s.level.boss_loot_table[1].min_qty=4},s=>{s.level.boss_loot_table[1].quantity_outcomes[1].probability=.3},s=>{s.level.boss_loot_table[1].item_id=''}]){
  f=fixture();mutate(f.state);assert.throws(()=>build(f.nk,'stage_1_10','legend',f.run));
 }
 checks.push('missing_invalid_or_oversized_sql_rule_sources_and_catalog_fail_before_any_grant');

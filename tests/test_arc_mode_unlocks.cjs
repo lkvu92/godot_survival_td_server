@@ -27,14 +27,23 @@ const start=(id,mode)=>JSON.parse(fn('startStage')({userId:'u'},{},nk,JSON.strin
 reset();clear('a1','normal');assert(!allowed('a1','epic'));assert.equal(start('a1','epic').code,'ARC_MODE_LOCKED');assert.equal(writes.length,0);assert.equal(profile.stamina,10);
 clear('a3','normal');assert(!allowed('a1','epic'),'Boss clear alone cannot bypass missing middle stages');
 fn('progressionCompleteStage')(nk,profile,'a2','normal');
-for(const s of ['a1','a2','a3']){assert(allowed(s,'epic'));assert(!allowed(s,'legend'));assert.deepEqual(clone(profile.unlocked_stages.find(r=>r.stage_id===s).unlocked_levels),['normal','epic']);}
+assert(allowed('a1','epic'));assert(!allowed('a2','epic'));assert(!allowed('a3','epic'));
+for(const s of ['a1','a2','a3'])assert(!allowed(s,'legend'));
+assert.deepEqual(clone(profile.unlocked_stages.find(r=>r.stage_id==='a1').unlocked_levels),['normal','epic']);
+assert.deepEqual(clone(profile.unlocked_stages.find(r=>r.stage_id==='a2').unlocked_levels),['normal']);
 profile.unlocked_stages[0]='a1';assert(fn('progressionReconcileArcModes')(nk,profile));assert.deepEqual(clone(profile.unlocked_stages[0].unlocked_levels),['normal','epic'],'Legacy string stage entries migrate');
 assert(!allowed('b1','epic'),'Other arcs stay locked');assert(start('a1','epic').success);assert.equal(writes.at(-1)[0].value.stamina,9);
-clear('a1','epic');clear('a3','epic');assert(!allowed('a1','legend'));fn('progressionCompleteStage')(nk,profile,'a2','epic');
-for(const id of ['a1','a2','a3'])assert(allowed(id,'legend'));
+clear('a1','epic');assert(allowed('a2','epic'));assert(!allowed('a3','epic'));
+assert.equal(start('a3','epic').code,'ARC_MODE_LOCKED');
+fn('progressionCompleteStage')(nk,profile,'a2','epic');assert(allowed('a3','epic'));
+clear('a3','epic');assert(allowed('a1','legend'));assert(!allowed('a2','legend'));
+clear('a1','legend');assert(allowed('a2','legend'));assert(!allowed('a3','legend'));
+clear('a2','legend');assert(allowed('a3','legend'));
 assert(start('a1','legend').success);
-reset();assert(fn('progressionReconcileArcModes')(nk,profile));assert(profile.unlocked_stages.every(s=>s.unlocked_levels.join(',')==='normal'));assert(!fn('progressionReconcileArcModes')(nk,profile));
+reset();assert(fn('progressionReconcileArcModes')(nk,profile));assert.deepEqual(profile.unlocked_stages.map(s=>s.unlocked_levels),[['normal'],[],[],['normal']]);assert(!fn('progressionReconcileArcModes')(nk,profile));
+assert(allowed('a1','normal'));assert(!allowed('a2','normal'));assert.equal(start('a2','normal').code,'ARC_MODE_LOCKED');
+clear('a1','normal');assert(allowed('a2','normal'));assert(!allowed('a3','normal'));
 for(const id of ['a1','a2','a3'])clear(id,'epic');assert(!allowed('a1','legend'),'Forged/migrated epic history alone cannot bypass normal arc');
 profile.stage_grades={'a1:epic':'S'};assert.throws(()=>fn('sweepPreviewData')(nk,{profile,heroes:{heroes:[{hero_id:'h',owned:true}]}},{stage_id:'a1',level_id:'epic',hero_id:'h'}),/ARC_MODE_LOCKED/);
 rows=[];assert(!allowed('a1','epic'),'Missing catalog fails closed');
-console.log('PASS C192 arc gates: partial/middle/boss clears, final normal/epic unlock all arc stages, cross-arc isolation, stale rights repair/idempotency, real start rejection without writes/stamina, missing config');
+console.log('PASS C192 arc gates: complete prior mode and previous stage in current mode, cross-arc isolation, stale rights repair/idempotency, real start rejection without writes/stamina, missing config');
