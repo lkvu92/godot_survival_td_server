@@ -6,7 +6,7 @@ Các lệnh bên dưới chạy từ workspace chứa hai repository `client/` v
 
 ## 1. Xác định arc và phạm vi
 
-Ghi rõ ID, thứ tự hiển thị, danh sách stage, background, roster creep/boss và chính sách hệ. **Không suy thứ tự arc từ tên ID.** Ví dụ Arc 1 đang dùng `arc_2`, với `stage_flame_frontier` và `stage_2_02`–`stage_2_10`.
+Ghi rõ ID, thứ tự hiển thị, danh sách stage, background, roster creep/boss và chính sách hệ. **Không suy thứ tự arc từ tên ID.** Ví dụ Arc 1 đang dùng `arc_flame_frontier`, với `stage_flame_frontier` và `stage_2_02`–`stage_2_10`.
 
 Nếu migrate arc đang có, lưu bản trước thay đổi và đối chiếu số wave, số lượng quái, lịch spawn, formation, EXP, loot, unlock và recommended power. Chỉ đổi những trường nằm trong phạm vi migration.
 

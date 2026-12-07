@@ -398,8 +398,8 @@ function talismanUpgradeQuote(nk: nkruntime.Nakama, level: number, items: any[],
     if (currentLevel >= maxLevel) return { maxed: true, current_level: currentLevel, target_level: maxLevel };
     const targetLevel = currentLevel + 1;
     const tiers: any[] = Array.isArray(upgrade.tiers) ? upgrade.tiers : [];
-    const tier = tiers.find((entry: any) => entry && currentLevel >= Number(entry.current_level_min || 0)
-        && currentLevel <= Number(entry.current_level_max || 0));
+    const tier = tiers.find((entry: any) => entry && targetLevel >= Number(entry.current_level_min || 0)
+        && targetLevel <= Number(entry.current_level_max || 0));
     if (!tier) return { error: "Missing talisman upgrade tier", current_level: currentLevel, target_level: targetLevel };
     const quantityPerLevel = Math.floor(Number(upgrade.material_quantity_per_level || 0));
     if (!isFinite(quantityPerLevel) || quantityPerLevel <= 0) return { error: "Missing Heavenly Crystal cost config; reseed progression", success: false };

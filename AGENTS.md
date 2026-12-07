@@ -97,7 +97,7 @@ Kiểm chứng liên quan: `client/tests/run_enemy_framework.ps1`, `server/tests
 
 ## Arc 1 migration reference (C239 v1.4)
 
-- `server/data/c239_arc1_migration.json` (workspace-relative) authors the 10 order-1 stages of arc_2, including stage_flame_frontier and stage_2_02..10. Do not identify campaign order by stage ID prefix.
+- `server/data/c239_arc1_migration.json` (workspace-relative) authors the 10 order-1 stages of arc_flame_frontier, including stage_flame_frontier and stage_2_02..10. Do not identify campaign order by stage ID prefix.
 - Read docs/reports/C239_ARC1_ACCEPTANCE.md before editing these stages. Local deployment uses server/tools/install_c239_arc1_local.cjs, with backup/CAS/readback. Generic seed stages remain legacy reference inputs until the separate production rollout. Never use client JSON gameplay fallback.
 - Technical migration gates require spawn/cast/damage/seed/resume/pooling and UI evidence. Balance is a later phase per user instruction; do not block migration on hero clear rates or alter hero stats to force pass.
 - User correction v1.4.1: Arcs 1-5 are single-element and retain their existing element distribution. Only Arc 6+ may spawn multiple elements. Keep creep primary icon at its original HP-bar anchor (-19,2.5); extra icons extend LEFT on the same baseline. Boss primary stays in its HUD badge; extra elements form a row immediately below the boss HP bar. Explicit loadouts preserve fixed skill elements.

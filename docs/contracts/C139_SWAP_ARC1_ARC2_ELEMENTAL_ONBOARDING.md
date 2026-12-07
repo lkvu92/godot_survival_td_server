@@ -18,10 +18,10 @@
 
 2. **Vấn đề của thiết kế cũ**:
    - Trước đây, **Arc 1** là **Băng Giới** (`arc_frozen_realm`, nguyên tố `water`). Người chơi dùng Hero Thủy đánh quái Thủy là đồng hệ, không được trợ lực từ cơ chế ngũ hành khắc hệ.
-   - Trong khi đó, **Arc 2** mới là **Hỏa Giới** (`arc_2`, nguyên tố `fire`), nằm ở mốc cấp độ 11 – 20. Người chơi mới không được trải nghiệm ngay cảm giác "khắc hệ cực đã" ngay khi mới vào game.
+   - Trong khi đó, **Arc 2** mới là **Hỏa Giới** (`arc_flame_frontier`, nguyên tố `fire`), nằm ở mốc cấp độ 11 – 20. Người chơi mới không được trải nghiệm ngay cảm giác "khắc hệ cực đã" ngay khi mới vào game.
 
 3. **Giải pháp**:
-   - **Đảo Hỏa Giới (`arc_2`) xuống làm Arc 1 (Cấp 1 – 10)**.
+   - **Đảo Hỏa Giới (`arc_flame_frontier`) xuống làm Arc 1 (Cấp 1 – 10)**.
    - **Đảo Băng Giới (`arc_frozen_realm`) lên làm Arc 2 (Cấp 11 – 20)**.
    - Đảo toàn diện:
      - Số wave và nhịp độ wave: Arc 1 mới nhận nhịp độ tân thủ (10 wave mở đầu $\rightarrow$ 20 wave ở stage 10). Arc 2 mới nhận nhịp độ bậc 2 (15 wave $\rightarrow$ 20 wave).
@@ -37,7 +37,7 @@
 
 | Trường | **Arc Order 1 (Hỏa Giới)** | **Arc Order 2 (Băng Giới)** |
 | :--- | :--- | :--- |
-| **ID** | `arc_2` | `arc_frozen_realm` |
+| **ID** | `arc_flame_frontier` | `arc_frozen_realm` |
 | **Order** | `1` | `2` |
 | **Display Name** | Hỏa Giới | Băng Giới |
 | **Element** | `fire` | `water` |
@@ -76,10 +76,10 @@
 ## 3. Quy chuẩn Khởi tạo Tân thủ (New Profile Onboarding)
 
 1. **Nakama Server (`player_rpc.ts`)**:
-   - `unlocked_arcs`: `["arc_0", "arc_2"]`
+   - `unlocked_arcs`: `["arc_0", "arc_flame_frontier"]`
    - `unlocked_stages`: `[{ stage_id: "stage_flame_frontier", unlocked_levels: ["normal"] }]`
 2. **Godot Client (`UserContext.gd`)**:
-   - Mặc định mở khóa tương tự khi khởi tạo người chơi mới hoặc fallback: `["arc_0", "arc_2"]` và stage `stage_flame_frontier`.
+   - Mặc định mở khóa tương tự khi khởi tạo người chơi mới hoặc fallback: `["arc_0", "arc_flame_frontier"]` và stage `stage_flame_frontier`.
 
 ---
 

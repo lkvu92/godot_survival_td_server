@@ -2,7 +2,7 @@
 const TANKERS = new Set(['horn_cactus', 'frost_knight', 'frost_giant', 'lava_brute',
   'ent_protector', 'shield_sentinel', 'granite_colossus']);
 const LEADS = {tanker: 0, ranger: 2.5, fast: 1.5, boss: 2};
-const CAMPAIGN_ARCS = new Set(['arc_2', 'arc_frozen_realm', 'arc_verdant_realm',
+const CAMPAIGN_ARCS = new Set(['arc_flame_frontier', 'arc_frozen_realm', 'arc_verdant_realm',
   'arc_iron_bastion', 'arc_titan_realm', 'arc_ngu_to_quy_khu', 'arc_van_yeu_co_linh']);
 
 function applySpawnFormation(stages, enemies) {

@@ -1,0 +1,43 @@
+{
+  "contract": "C292",
+  "version": "0.3.0",
+  "scope": "N10/N11 presentation redraw only",
+  "status": "EXPORT_ALPHA_AND_CONTROLLED_RENDER_PASS",
+  "generator": "built-in imagegen",
+  "postprocess": "Python/Pillow explicitly authorized by user",
+  "sheets": 2,
+  "frames": 18,
+  "sheet_size": [
+    1200,
+    1200
+  ],
+  "cell_size": [
+    400,
+    400
+  ],
+  "fixed_pivots": [
+    [
+      200,
+      320
+    ],
+    [
+      200,
+      200
+    ]
+  ],
+  "transparent_border_px": 20,
+  "alpha_trace_1_to5_pixels": 0,
+  "rgb_under_zero_alpha": [
+    0,
+    0,
+    0
+  ],
+  "atlas_test": "PASS",
+  "twelve_effects_regression": "PASS",
+  "client_static": "PASS",
+  "rendered_preview": "output/skill-vfx/arc5/v2/godot-preview.png",
+  "comparison": "output/skill-vfx/arc5/v2/before-after-final-qa.png",
+  "manifest": "output/skill-vfx/arc5/v2/manifest.json",
+  "gameplay_changed": false,
+  "db_published": false
+}

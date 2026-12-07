@@ -1,0 +1,152 @@
+{
+  "stage_8_01|normal": {
+    "power": 140843,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  },
+  "stage_8_01|epic": {
+    "power": 161970,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  },
+  "stage_8_01|legend": {
+    "power": 176054,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  },
+  "stage_8_02|normal": {
+    "power": 140843,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  },
+  "stage_8_02|epic": {
+    "power": 161970,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  },
+  "stage_8_02|legend": {
+    "power": 176054,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  },
+  "stage_8_03|normal": {
+    "power": 140843,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  },
+  "stage_8_03|epic": {
+    "power": 161970,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  },
+  "stage_8_03|legend": {
+    "power": 176054,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  },
+  "stage_8_04|normal": {
+    "power": 140843,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  },
+  "stage_8_04|epic": {
+    "power": 161970,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  },
+  "stage_8_04|legend": {
+    "power": 176054,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  },
+  "stage_8_05|normal": {
+    "power": 140843,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  },
+  "stage_8_05|epic": {
+    "power": 161970,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  },
+  "stage_8_05|legend": {
+    "power": 176054,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  },
+  "stage_8_06|normal": {
+    "power": 140843,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  },
+  "stage_8_06|epic": {
+    "power": 161970,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  },
+  "stage_8_06|legend": {
+    "power": 176054,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  },
+  "stage_8_07|normal": {
+    "power": 140843,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  },
+  "stage_8_07|epic": {
+    "power": 161970,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  },
+  "stage_8_07|legend": {
+    "power": 176054,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  },
+  "stage_8_08|normal": {
+    "power": 140843,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  },
+  "stage_8_08|epic": {
+    "power": 161970,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  },
+  "stage_8_08|legend": {
+    "power": 176054,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  },
+  "stage_8_09|normal": {
+    "power": 140843,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  },
+  "stage_8_09|epic": {
+    "power": 161970,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  },
+  "stage_8_09|legend": {
+    "power": 176054,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  },
+  "stage_8_10|normal": {
+    "power": 140843,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  },
+  "stage_8_10|epic": {
+    "power": 161970,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  },
+  "stage_8_10|legend": {
+    "power": 176054,
+    "reference_hero_level": 65,
+    "checkpoint_wave": 20
+  }
+}

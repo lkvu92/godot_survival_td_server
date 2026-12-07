@@ -24,8 +24,338 @@ function seedPgArray(values: string[]): string {
     return "{" + values.map(value => '"' + value.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"').join(",") + "}";
 }
 
+// C288 server-driven action schema. Never admit arbitrary native executor params.
+function validArcModeSkillParams(payload: any): boolean {
+    const object = (v: any): boolean => !!v && typeof v === "object" && !Array.isArray(v);
+    const finiteTree = (v: any): boolean => typeof v === "number" ? Number.isFinite(v) && v >= 0 :
+        Array.isArray(v) ? v.every(finiteTree) : object(v) ? Object.keys(v).every(k => finiteTree(v[k])) : true;
+    const p = payload && payload.params;
+    const shapes: {[key: string]: string} = {ember:"disk",burst:"disk",dash:"capsule",trail:"capsule",
+        charge_shot:"projectile",follow_shot:"projectile",shell_window:"self",outer_ring:"annulus",
+        core_check:"disk",phase_meteor:"disk",formation:"sector_union",reverse_formation:"sequence"};
+    if (!object(p) || p.schema_version !== 1 || !finiteTree(p)) return false;
+    if (["timing","trigger","geometry","damage","limits","target","interrupt","visual","arena_limits"].some(k => !object(p[k]))) return false;
+    if (!shapes[p.behaviour] || p.geometry.shape !== shapes[p.behaviour]) return false;
+    const positive = (v: any): boolean => typeof v === "number" && Number.isFinite(v) && v > 0;
+    const triggers: {[key: string]: string[]} = {ember:["basic_completed",""],burst:["hp_threshold",""],dash:["chase",""],trail:["parent_completed","dash"],
+        charge_shot:["target_in_range",""],follow_shot:["parent_released","charge_shot"],shell_window:["parent_completed","equipped_basic"],outer_ring:["parent_completed","equipped_basic"],
+        core_check:["replace_boss_cast","fire_meteor"],phase_meteor:["hp_threshold",""],formation:["replace_boss_cast","fire_formation"],reverse_formation:["hp_threshold",""]};
+    const expected = triggers[p.behaviour];
+    if (p.trigger.event !== expected[0] || (expected[1] && p.trigger.parent !== expected[1])) return false;
+    if (p.trigger.event === "basic_completed" && (!positive(p.trigger.count) || !Number.isInteger(p.trigger.count) || p.trigger.count > 20)) return false;
+    if (p.trigger.event === "chase" && (!positive(p.trigger.seconds) || !positive(p.trigger.min_range) || !positive(p.trigger.max_range) || p.trigger.max_range <= p.trigger.min_range)) return false;
+    if (p.trigger.event === "target_in_range" && !positive(p.trigger.range)) return false;
+    if (p.trigger.event === "hp_threshold" && p.trigger.once !== true) return false;
+    if (!positive(p.interrupt.control_recovery) || p.interrupt.control_recovery > 5) return false;
+    if (["windup","recovery","cooldown","initial_delay"].some(k => typeof p.timing[k] !== "number")) return false;
+    if (p.timing.windup <= 0 || p.timing.initial_delay <= 0 || (p.timing.cooldown <= 0 && p.trigger.once !== true)) return false;
+    if (p.damage.element !== payload.element || !["fire","neutral"].includes(payload.element) || typeof p.damage.coefficient !== "number") return false;
+    if (p.limits.allow_crit !== false || p.limits.inherit_basic_effects !== false || p.target.retarget !== false || !(p.target.max_pending_seconds > 0)) return false;
+    const g = p.geometry;
+    if (["disk","annulus","projectile","sector_union"].includes(g.shape) && !(g.radius > 0)) return false;
+    if (g.shape === "annulus" && !(g.inner_radius >= 0 && g.inner_radius < g.radius)) return false;
+    if (g.shape === "capsule" && (!(g.width > 0) || !((g.length || g.max_length) > 0))) return false;
+    if (g.shape === "projectile" && (!(g.speed > 0) || !(g.range > 0) || !(g.lifetime > 0))) return false;
+    if (p.behaviour === "dash" && !(g.speed > 0)) return false;
+    if (g.shape === "sector_union" && (!positive(g.safe_sector_degrees) || g.safe_sector_degrees >= 360)) return false;
+    if (p.damage.tick_count !== undefined && (p.damage.tick_count !== 4 || p.damage.tick_interval !== .5 || p.duration !== 2)) return false;
+    if (["core_check","phase_meteor"].includes(p.behaviour)) {
+        if (!object(p.sequence) || !Array.isArray(p.sequence.sample_at) || !Array.isArray(p.sequence.release_at) || p.sequence.sample_at.length !== 3 || p.sequence.release_at.length !== 3) return false;
+        if (p.sequence.release_at.some((t: number,i: number) => t - p.sequence.sample_at[i] < .999)) return false;
+        if (p.sequence.release_at.some((t: any,i: number) => typeof t !== "number" || typeof p.sequence.sample_at[i] !== "number" || (i > 0 && (t <= p.sequence.release_at[i-1] || p.sequence.sample_at[i] < p.sequence.sample_at[i-1])))) return false;
+    }
+    if (p.behaviour === "reverse_formation") {
+        if (!object(p.sequence) || !Array.isArray(p.sequence.steps) || p.sequence.steps.length !== 2) return false;
+        if (p.sequence.steps.some((s: any) => !object(s) || !["disk","annulus"].includes(s.shape) || !(s.radius > 0) || !(s.warning >= 1))) return false;
+    }
+    if (p.behaviour === "shell_window" && (!object(p.buff) || !object(p.after_buff))) return false;
+    if (p.behaviour === "phase_meteor" && !object(p.buff)) return false;
+    if (["shell_window","phase_meteor"].includes(p.behaviour) && !positive(p.buff.duration)) return false;
+    if (p.behaviour === "shell_window" && (!positive(p.buff.increase) || !positive(p.after_buff.duration) || !positive(p.after_buff.decrease) || p.after_buff.decrease > .30)) return false;
+    if (p.behaviour === "phase_meteor" && (!positive(p.buff.decrease) || p.buff.decrease >= 1)) return false;
+    if (p.trigger.event === "hp_threshold" && !(p.trigger.threshold > 0 && p.trigger.threshold < 1)) return false;
+    return p.arena_limits.creep_hazard_tokens >= 1 && p.arena_limits.boss_major_sequences === 1 && positive(p.arena_limits.token_retry_min) && positive(p.arena_limits.token_retry_max) && p.arena_limits.token_retry_max >= p.arena_limits.token_retry_min && p.arena_limits.token_retry_max <= 1 && positive(p.arena_limits.evade_speed_min) && positive(p.arena_limits.evade_padding);
+}
+
+// C289 Arc 2 is admitted only by its own versioned shape/trigger contract.
+// Keep publication closed until the client controller and VFX gates pass.
+const ARC2_MODE_RUNTIME_READY = true;
+function validArc2ModeSkillParams(payload: any): boolean {
+    const object = (v: any): boolean => !!v && typeof v === "object" && !Array.isArray(v);
+    const finiteTree = (v: any): boolean => typeof v === "number" ? Number.isFinite(v) :
+        Array.isArray(v) ? v.every(finiteTree) : object(v) ? Object.keys(v).every(k => finiteTree(v[k])) : true;
+    const number = (v: any, min = 0, max = 1000000): boolean => typeof v === "number" && Number.isFinite(v) && v >= min && v <= max;
+    const p = payload && payload.params;
+    if (!object(p) || p.schema_version !== 2 || p.arc_id !== "arc_frozen_realm" || !finiteTree(p)) return false;
+    if (["timing","trigger","geometry","damage","target","limits","interrupt","visual","arena_limits"].some(k => !object(p[k]))) return false;
+    const shapes: {[key:string]:string} = {frost_strike:"sector",death_burst:"disk",dash:"capsule",mist:"disk",
+        charge_shot:"projectile",split_bolt:"projectile_fan",crystal_shell:"self_then_disk",spikes:"projectile_radial",
+        core_check:"disk",ice_rings:"sequence",ghost_check:"disk",false_mark:"decoy_pair"};
+    const triggers: {[key:string]:string} = {frost_strike:"basic_hit",death_burst:"death_commit",dash:"chase",mist:"parent_completed",
+        charge_shot:"target_in_range",split_bolt:"parent_endpoint",crystal_shell:"target_in_range",spikes:"parent_completed",
+        core_check:"replace_boss_cast",ice_rings:"hp_threshold",ghost_check:"replace_boss_cast",false_mark:"hp_threshold"};
+    const kind = p.behaviour, g = p.geometry;
+    if (!shapes[kind] || g.shape !== shapes[kind] || p.trigger.event !== triggers[kind]) return false;
+    if (["windup","recovery","cooldown","initial_delay"].some(k => !number(p.timing[k],0,120)) || p.timing.windup <= 0 || p.timing.initial_delay <= 0) return false;
+    if (p.timing.cooldown <= 0 && p.trigger.once !== true) return false;
+    if (["radius","range","length","width","speed","lifetime","angle_degrees","inner_radius","separation"].some(k => g[k] !== undefined && !number(g[k],0,1000))) return false;
+    if (["frost_strike","death_burst","mist","charge_shot","split_bolt","crystal_shell","spikes","core_check","ghost_check","false_mark"].includes(kind) && !number(g.radius,1)) return false;
+    if (["dash","charge_shot","split_bolt","spikes"].includes(kind) && (!number(g.speed,1) || !number(g.length === undefined ? g.range : g.length,1))) return false;
+    if (kind === "dash" && !number(g.width,1)) return false;
+    if (["charge_shot","split_bolt","spikes"].includes(kind) && !number(g.lifetime,.01)) return false;
+    if (["split_bolt","spikes"].includes(kind) && (!Array.isArray(g.angles_degrees) || g.angles_degrees.length !== (kind === "split_bolt" ? 3 : 4) || !g.angles_degrees.every((angle: any) => number(angle,-360,360)))) return false;
+    if (kind === "ice_rings" && (!Array.isArray(g.steps) || g.steps.length !== 2 || !object(g.steps[0]) || !object(g.steps[1]) || g.steps[0].shape !== "annulus" || g.steps[1].shape !== "disk" || !number(g.steps[0].inner_radius,1) || !number(g.steps[0].radius,1) || g.steps[0].inner_radius >= g.steps[0].radius || !number(g.steps[1].radius,1))) return false;
+    if (kind === "false_mark" && !number(g.separation,g.radius*1.5)) return false;
+    if (!["water","earth","wood","neutral"].includes(payload.element) || p.damage.element !== payload.element || !number(p.damage.coefficient,0,10) || p.damage.allow_crit !== false || p.damage.inherit_basic_effects !== false) return false;
+    if (p.target.retarget !== false || !number(p.target.max_pending_seconds,.01,30) || !number(p.limits.max_instances,1,8) || p.limits.consume_on_cancel !== true) return false;
+    if (p.visual.package !== "ice" || p.visual.raw_snapshot !== false || typeof p.visual.binding !== "string" || !p.visual.binding.startsWith("VFX-2-")) return false;
+    if (!number(p.arena_limits.creep_hazard_tokens,1,32) || p.arena_limits.boss_major_sequences !== 1) return false;
+    if (kind === "frost_strike" && !number(p.trigger.count,1,20)) return false;
+    if (["ice_rings","false_mark"].includes(kind) && (p.trigger.once !== true || !number(p.trigger.threshold,.01,.99))) return false;
+    if (["core_check","ghost_check"].includes(kind) && !number(g.range,1)) return false;
+    const parents: {[key:string]:string} = {mist:"dash",split_bolt:"charge_shot",spikes:"crystal_shell",core_check:"ice_trinity",ghost_check:"ice_linglong"};
+    if (parents[kind] && p.trigger.parent !== parents[kind]) return false;
+    if (["death_burst","ice_rings","false_mark"].includes(kind) && p.trigger.once !== true) return false;
+    if (kind === "dash" && (!number(p.trigger.seconds,.01,30) || !number(p.trigger.min_range,1) || !number(p.trigger.max_range,1) || p.trigger.min_range >= p.trigger.max_range)) return false;
+    if (["charge_shot","crystal_shell"].includes(kind) && !number(p.trigger.range,1)) return false;
+    if (kind === "mist" && (payload.element !== "neutral" || p.damage.coefficient !== 0 || !number(p.duration,.01,10))) return false;
+    if (kind !== "mist" && (payload.element === "neutral" || p.damage.coefficient <= 0)) return false;
+    if (["frost_strike","mist","crystal_shell"].includes(kind) && (!object(p.status) || p.status.id !== "slow" || !number(p.status.percent,.01,.9) || !number(p.status.duration,.01,10) || (kind !== "mist" && p.status.requires_hp_damage !== true))) return false;
+    if (kind === "crystal_shell" && (!object(p.buff) || !number(p.buff.defense_increase,.01,1) || !number(p.buff.duration,.01,10))) return false;
+    if (["charge_shot","ghost_check"].includes(kind) && !number(p.interrupt_damage_fraction,.001,.5)) return false;
+    if (kind === "core_check") {
+        if (!object(p.sequence) || !Array.isArray(p.sequence.sample_at) || !Array.isArray(p.sequence.release_at) || p.sequence.sample_at.length !== 3 || p.sequence.release_at.length !== 3) return false;
+        for (let i=0;i<3;i++) if (!number(p.sequence.sample_at[i],0,10) || !number(p.sequence.release_at[i],.01,10) || p.sequence.release_at[i]-p.sequence.sample_at[i] < 1 || (i>0 && (p.sequence.sample_at[i]<=p.sequence.sample_at[i-1] || p.sequence.release_at[i]<=p.sequence.release_at[i-1]))) return false;
+        if (!number(p.sequence.skip_last_on_damage_fraction,.001,.5)) return false;
+    }
+    if (["ice_rings","false_mark"].includes(kind) && (!object(p.sequence) || !number(p.sequence.transition,.01,10) || !number(p.sequence.step_recovery,.01,10))) return false;
+    if (!Array.isArray(p.interrupt.effective_cc) || JSON.stringify(p.interrupt.effective_cc) !== JSON.stringify(["stun","holy_stun","freeze","knockback"]) || p.interrupt.root_cancels !== false || p.interrupt.slow_cancels !== false || !number(p.interrupt.control_recovery,.01,5)) return false;
+    if (!number(p.arena_limits.evade_speed_min,1,1000) || !number(p.arena_limits.evade_padding,1,100)) return false;
+    return true;
+}
+
+// C290 remains closed until the Arc 3 controller, auxiliary nodes and VFX pass.
+const ARC3_MODE_RUNTIME_READY = true;
+function validArc3ModeSkillParams(payload: any): boolean {
+    const object=(v:any):boolean=>!!v&&typeof v==='object'&&!Array.isArray(v);
+    const finiteTree=(v:any):boolean=>typeof v==='number'?Number.isFinite(v):Array.isArray(v)?v.every(finiteTree):object(v)?Object.values(v).every(finiteTree):true;
+    const number=(v:any,min=0,max=1000000):boolean=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
+    const p=payload&&payload.params;
+    if(!object(p)||p.schema_version!==3||p.arc_id!=='arc_verdant_realm'||!finiteTree(p))return false;
+    if(['timing','trigger','geometry','damage','target','limits','interrupt','visual','arena_limits'].some(k=>!object(p[k])))return false;
+    const shapes:{[key:string]:string}={root_shot:'projectile',seed:'disk',spore:'tick_disk',death_burst:'disk',web:'status_disk',dash:'capsule',heal_allies:'ally_radius',self_root_heal:'self_channel',root_nodes:'aux_nodes',root_phase:'lane_sequence',three_heads:'sector_sequence',hydra_heal:'self_channel'};
+    const triggers:{[key:string]:string}={root_shot:'stationary_target',seed:'parent_endpoint',spore:'target_in_range',death_burst:'death_commit',web:'basic_completed',dash:'parent_completed',heal_allies:'injured_ally',self_root_heal:'hp_threshold',root_nodes:'replace_boss_cast',root_phase:'hp_threshold',three_heads:'replace_boss_cast',hydra_heal:'hp_threshold'};
+    const kind=p.behaviour,g=p.geometry;
+    if(!shapes[kind]||g.shape!==shapes[kind]||p.trigger.event!==triggers[kind])return false;
+    if(['windup','recovery','cooldown','initial_delay'].some(k=>!number(p.timing[k],0,120))||p.timing.windup<=0||p.timing.initial_delay<=0)return false;
+    if(p.timing.cooldown===0&&p.trigger.once!==true)return false;
+    if(payload.element!==p.damage.element||!['wood','neutral'].includes(payload.element)||!number(p.damage.coefficient,0,10)||p.damage.allow_crit!==false||p.damage.inherit_basic_effects!==false)return false;
+    if((p.damage.coefficient===0)!==(payload.element==='neutral'))return false;
+    if(p.target.retarget!==false||!number(p.target.max_pending_seconds,.01,30)||p.limits.consume_on_cancel!==true||!number(p.limits.max_instances,1,8))return false;
+    if(p.visual.package!=='wood'||p.visual.raw_snapshot!==false||!/^VFX-3-a3_[a-z_]+-(epic|legend)$/.test(p.visual.binding)||!p.visual.binding.endsWith(payload.id==='arc_mode_epic'?'-epic':'-legend'))return false;
+    if(JSON.stringify(p.interrupt.effective_cc)!==JSON.stringify(['stun','holy_stun','freeze','knockback'])||p.interrupt.root_cancels!==false||p.interrupt.slow_cancels!==false)return false;
+    if(!number(p.arena_limits.creep_hazard_tokens,1,8)||p.arena_limits.boss_major_sequences!==1||!number(p.arena_limits.max_boss_markers,1,24)||!number(p.arena_limits.evade_speed_min,1,1000)||!number(p.arena_limits.evade_padding,1,100))return false;
+    if(['root_shot','seed','spore','death_burst','web','heal_allies'].includes(kind)&&!number(g.radius,1,500))return false;
+    if(kind==='root_shot'&&(!number(g.range,1,1000)||!number(g.speed,1,1000)||!number(g.lifetime,.01,10)||!number(p.interrupt.damage_fraction,.001,.5)))return false;
+    if(kind==='seed'&&(!number(g.delay,.01,10)||!object(p.sequence)||p.sequence.only_after_parent_endpoint!==true))return false;
+    if(kind==='spore'&&(!number(g.duration,.01,10)||g.ticks!==4||!number(g.tick_interval,.01,2)||!object(p.hit_group)||!number(p.hit_group.max_damage_fraction_of_attack,.01,1)))return false;
+    if(kind==='web'&&(!object(p.status)||p.status.id!=='slow'||!number(p.status.percent,.01,.9)||!number(p.status.area_duration,.01,10)))return false;
+    if(kind==='dash'&&(!number(g.length,1,500)||!number(g.width,1,100)||!number(g.speed,1,1000)))return false;
+    if(kind==='heal_allies'&&(!object(p.heal)||!number(p.heal.fraction,.001,.1)||p.heal.max_recipients!==3||p.heal.exclude_caster!==true||p.heal.exclude_auxiliary!==true||!number(p.heal.recipient_cap_fraction,.001,.1)||!number(p.heal.recipient_window,.1,30)))return false;
+    if(kind==='self_root_heal'&&(!object(p.heal)||!number(p.heal.fraction_per_tick,.001,.1)||JSON.stringify(p.heal.ticks)!=='[1,2,3]'||!number(p.heal.break_damage_fraction,.001,.5)))return false;
+    if(kind==='root_nodes'&&(!object(p.auxiliary)||p.auxiliary.count!==2||!number(p.auxiliary.hp_fraction,.001,.2)||p.auxiliary.reward!==false||p.auxiliary.buffable!==false||p.auxiliary.element!==null||!object(p.hit_group)||!number(g.pool_radius,1,200)||!Array.isArray(g.pool_release_offsets)||g.pool_release_offsets.length!==3))return false;
+    if(kind==='root_phase'&&(!Array.isArray(g.y_offsets)||JSON.stringify(g.y_offsets)!=='[-90,90,0]'||!object(p.sequence)||p.sequence.spent_after_admission!==true||p.sequence.death_cancels!==true))return false;
+    if(kind==='three_heads'&&(!Array.isArray(g.offsets_degrees)||JSON.stringify(g.offsets_degrees)!=='[-60,60,0]'||!number(g.radius,1,500)||!number(g.angle_degrees,1,180)))return false;
+    if(kind==='hydra_heal'&&(!object(p.heal)||!number(p.heal.success_fraction,.001,.1)||!number(p.heal.break_damage_fraction,.001,.5)||!number(p.heal.break_defense_penalty,.001,.5)||!number(p.heal.penalty_duration,.1,10)))return false;
+    return true;
+}
+
+// C291 stays closed until the Arc 4 client controller, restore and VFX gates pass.
+const ARC4_MODE_RUNTIME_READY = true;
+function validArc4ModeSkillParams(payload: any): boolean {
+    const obj=(v:any):boolean=>!!v&&typeof v==='object'&&!Array.isArray(v);
+    const finite=(v:any):boolean=>typeof v==='number'?Number.isFinite(v):Array.isArray(v)?v.every(finite):obj(v)?Object.values(v).every(finite):true;
+    const number=(v:any,min=0,max=1000000):boolean=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
+    const p=payload&&payload.params;
+    if(!obj(p)||p.schema_version!==4||p.arc_id!=='arc_iron_bastion'||!finite(p))return false;
+    if(['timing','trigger','geometry','damage','target','limits','interrupt','visual','arena_limits'].some(k=>!obj(p[k])))return false;
+    const shapes:{[key:string]:string}={vent:'sector',overpressure:'disk',piercing_shot:'lane',fan_follow:'projectile_fan',dash:'capsule',anchor_burst:'disk',front_guard:'frontal_guard',shield_counter:'sector',cannon:'lane',cannon_phase:'disk_sequence',open_core:'self_vulnerability',mecha_phase:'lane_sector_sequence'};
+    const events:{[key:string]:string}={vent:'basic_completed',overpressure:'hp_threshold',piercing_shot:'basic_completed',fan_follow:'parent_release',dash:'target_in_range',anchor_burst:'parent_endpoint',front_guard:'target_in_range',shield_counter:'parent_natural_end',cannon:'replace_boss_cast',cannon_phase:'hp_threshold',open_core:'active_boss_cast_completed',mecha_phase:'hp_threshold'};
+    const kind=p.behaviour,g=p.geometry;
+    if(!shapes[kind]||g.shape!==shapes[kind]||p.trigger.event!==events[kind])return false;
+    if(['windup','recovery','cooldown','initial_delay'].some(k=>!number(p.timing[k],0,120))||p.timing.windup<=0||p.timing.initial_delay<=0)return false;
+    if(p.timing.cooldown===0&&p.trigger.once!==true)return false;
+    if(payload.element!==p.damage.element||!['metal','neutral'].includes(payload.element)||!number(p.damage.coefficient,0,10)||p.damage.allow_crit!==false||p.damage.inherit_basic_effects!==false)return false;
+    if((p.damage.coefficient===0)!==(payload.element==='neutral'))return false;
+    if(p.target.retarget!==false||!number(p.target.max_pending_seconds,.01,30)||p.limits.consume_on_cancel!==true||p.limits.max_instances!==1)return false;
+    if(p.visual.package!=='metal'||p.visual.raw_snapshot!==false||!/^VFX-4-a4_[a-z_]+-(epic|legend)$/.test(p.visual.binding)||!p.visual.binding.endsWith(payload.id==='arc_mode_epic'?'-epic':'-legend'))return false;
+    if(JSON.stringify(p.interrupt.effective_cc)!==JSON.stringify(['stun','holy_stun','freeze','knockback'])||p.interrupt.root_cancels!==false||p.interrupt.slow_cancels!==false)return false;
+    if(!number(p.arena_limits.creep_hazard_tokens,1,8)||p.arena_limits.boss_major_sequences!==1||!number(p.arena_limits.max_boss_markers,1,24))return false;
+    if(['vent','overpressure','anchor_burst','shield_counter'].includes(kind)&&!number(g.radius,1,500))return false;
+    if(['piercing_shot','cannon'].includes(kind)&&(!number(g.length,1,700)||!number(g.width,1,100)))return false;
+    if(kind==='fan_follow'&&(g.count!==2||!number(g.radius,1,20)||!number(g.speed,1,1000)||JSON.stringify(g.angles_degrees)!=='[-25,25]'||!obj(p.hit_group)||p.hit_group.max_hits_per_target!==1))return false;
+    if(kind==='dash'&&(!number(g.length,1,500)||!number(g.width,1,100)||!number(g.speed,1,1000)))return false;
+    if(kind==='front_guard'&&(!obj(p.guard)||g.angle_degrees!==120||g.duration!==3||g.turn_speed_degrees!==60||p.guard.direct_hit_multiplier!==.65||p.guard.missing_direction_no_reduction!==true))return false;
+    if(kind==='cannon_phase'&&(!Array.isArray(g.mark_offsets)||JSON.stringify(g.mark_offsets)!=='[0,0.8,1.6]'||JSON.stringify(g.release_offsets)!=='[1.8,2.6,3.4]'||!obj(p.sequence)))return false;
+    if(['open_core','mecha_phase'].includes(kind)&&(!obj(p.vulnerability)||p.vulnerability.defense_penalty!==.2||p.vulnerability.duration!==2.5))return false;
+    return true;
+}
+
+// C292 client runtime is compiled with schema5; publication is a separate local operation.
+const ARC5_MODE_RUNTIME_READY = true;
+function validArc5ModeSkillParams(payload:any):boolean {
+    const obj=(v:any):boolean=>!!v&&typeof v==='object'&&!Array.isArray(v);
+    const number=(v:any,min=0,max=1000000):boolean=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
+    const finite=(v:any):boolean=>typeof v==='number'?Number.isFinite(v):Array.isArray(v)?v.every(finite):obj(v)?Object.values(v).every(finite):true;
+    const p=payload&&payload.params;
+    if(!obj(p)||p.schema_version!==5||p.arc_id!=='arc_titan_realm'||!finite(p))return false;
+    if(['timing','trigger','geometry','damage','target','limits','interrupt','visual','arena_limits'].some(k=>!obj(p[k])))return false;
+    const shapes:{[key:string]:string}={gravity_orb:'projectile',collapse:'disk',quake:'disk',quake_line:'lane_sequence',dash:'capsule',sand_pop:'disk',stone_shell:'self_shell',shell_break:'disk_group',fault_lines:'lane_group',earth_phase:'disk_annulus_sequence',earth_nodes:'node_lanes',dragon_phase:'lane_sequence'};
+    const events:{[key:string]:string}={gravity_orb:'basic_completed',collapse:'parent_pool_last_second',quake:'target_in_range',quake_line:'parent_release',dash:'target_in_range',sand_pop:'parent_endpoint',stone_shell:'target_in_range',shell_break:'parent_damage_break',fault_lines:'replace_boss_cast',earth_phase:'hp_threshold',earth_nodes:'replace_boss_cast',dragon_phase:'hp_threshold'};
+    const fields:{[key:string]:string[]}={gravity_orb:['radius','speed','range','pool_radius','pool_duration'],collapse:['radius'],quake:['radius','range'],quake_line:['length','width','warning_duration'],dash:['length','width','speed'],sand_pop:['radius'],stone_shell:['duration','hp_fraction'],shell_break:['radius','offset'],fault_lines:['length','width','range'],earth_phase:['radius','inner_radius','outer_radius','step_delay'],earth_nodes:['length','width','node_offset','node_hp_fraction'],dragon_phase:['length','width','warning_duration']};
+    const kind=p.behaviour,g=p.geometry;
+    if(!shapes[kind]||g.shape!==shapes[kind]||p.trigger.event!==events[kind])return false;
+    const epic=['gravity_orb','quake','dash','stone_shell','fault_lines','earth_nodes'].includes(kind);
+    if(payload.id!==(epic?'arc_mode_epic':'arc_mode_legend'))return false;
+    if(['windup','recovery','cooldown','initial_delay'].some(k=>!number(p.timing[k],0,120))||p.timing.windup<=0||p.timing.initial_delay<=0||p.timing.cooldown===0&&p.trigger.once!==true)return false;
+    const element=kind==='stone_shell'?'neutral':'earth';
+    if(payload.element!==element||p.damage.element!==element||!number(p.damage.coefficient,0,10)||(p.damage.coefficient===0)!==(element==='neutral')||p.damage.allow_crit!==false||p.damage.inherit_basic_effects!==false)return false;
+    if(p.target.lock!=='cast_start'||p.target.retarget!==false||!number(p.target.max_pending_seconds,.01,30)||p.limits.max_instances!==1||p.limits.consume_on_cancel!==true)return false;
+    if(p.visual.package!=='earth'||p.visual.raw_snapshot!==false||!/^VFX-5-a5_[a-z_]+-(epic|legend)$/.test(p.visual.binding)||!p.visual.binding.endsWith(epic?'-epic':'-legend'))return false;
+    if(JSON.stringify(p.interrupt.effective_cc)!=='["stun","holy_stun","freeze","knockback"]'||p.interrupt.root_cancels!==false||p.interrupt.slow_cancels!==false||!number(p.interrupt.control_recovery,.1,3))return false;
+    if(!number(p.arena_limits.creep_hazard_tokens,1,8)||p.arena_limits.boss_major_sequences!==1||!number(p.arena_limits.max_boss_markers,1,24))return false;
+    if(fields[kind].some(k=>!number(g[k],.001,1000)))return false;
+    if(kind==='gravity_orb'&&(!obj(p.status)||p.status.id!=='slow'||!number(p.status.percent,0,.5)||!number(p.status.duration,.01,5)||!number(p.trigger.count,1,20)||p.trigger.replaces_next_basic!==true))return false;
+    if(kind==='stone_shell'&&(g.hp_fraction>.1||g.duration>5||!obj(p.shield)||p.shield.max_same_group!==true||p.shield.expiry_emits_break!==false||p.shield.root_owner!==true))return false;
+    if(['fault_lines','shell_break','earth_nodes'].includes(kind)&&(!obj(p.hit_group)||p.hit_group.max_hits_per_target!==1))return false;
+    if(kind==='quake'&&(!obj(p.charge_interrupt)||!number(p.charge_interrupt.hp_fraction,.01,.5)||p.charge_interrupt.shield_damage_counts!==false))return false;
+    if(kind==='dash'&&(!obj(p.trail)||['width','warning_duration','duration','slow_fraction'].some(k=>!number(p.trail[k],.001,100))||p.trail.slow_fraction>.5||p.trail.warning_duration>p.timing.windup||p.trail.max_instances!==1||p.trail.damage!==0))return false;
+    if(kind==='earth_nodes'&&g.node_hp_fraction>.1)return false;
+    if(kind==='shell_break'&&(!obj(p.vulnerability)||!number(p.vulnerability.defense_penalty,0,.5)||!number(p.vulnerability.duration,.01,5)))return false;
+    if(kind==='earth_phase'&&g.inner_radius>=g.outer_radius)return false;
+    if(['earth_phase','dragon_phase'].includes(kind)&&(!obj(p.sequence)||p.sequence.spent_after_admission!==true||p.sequence.death_cancels!==true||!number(p.sequence.step_recovery,.1,3)||!number(p.trigger.threshold,.01,1)||p.trigger.once!==true))return false;
+    if(['quake','stone_shell'].includes(kind)&&!number(p.trigger.range,1,1000))return false;
+    if(kind==='dash'&&(!number(p.trigger.min_range,0,500)||!number(p.trigger.max_range,1,1000)||p.trigger.min_range>=p.trigger.max_range))return false;
+    const parents:{[key:string]:string}={collapse:'gravity_orb',quake_line:'quake',sand_pop:'dash',shell_break:'stone_shell',fault_lines:'earth_stones',earth_nodes:'earth_dragon'};
+    if(parents[kind]&&p.trigger.parent!==parents[kind])return false;
+    const arrays:{[key:string]:any}={quake_line:{release_offsets:[1,1.7]},shell_break:{angles_degrees:[0,120,240]},fault_lines:{angles_degrees:[-35,35]},earth_nodes:{angles_degrees:[-35,0,35]},dragon_phase:{angles_degrees:[-40,40,0],release_offsets:[0,1,2]}};
+    if(arrays[kind]&&Object.keys(arrays[kind]).some(k=>JSON.stringify(g[k])!==JSON.stringify(arrays[kind][k])))return false;
+    return true;
+}
+
+// C293 schema6 admission. Runtime-ready is distinct from catalog publication.
+const ARC6_MODE_RUNTIME_READY = true;
+function validArc7ModeSkillParams(payload:any):boolean {
+    const obj=(v:any):boolean=>!!v&&typeof v==='object'&&!Array.isArray(v);
+    const num=(v:any,min=0,max=1000000):boolean=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
+    const finite=(v:any):boolean=>typeof v==='number'?Number.isFinite(v):Array.isArray(v)?v.every(finite):obj(v)?Object.values(v).every(finite):true;
+    const p=payload&&payload.params;
+    const recipes=["heavy_fist", "outer_ring", "flank_dash", "return_dash", "claw_charge", "claw_marks", "charge_shot", "bone_split", "hunt_roar", "blood_pounce", "poison_pool", "tail_sweep", "armored_dash", "rhino_ring", "tiger_follow", "tiger_phase", "feather_marks", "vermilion_phase"]; const kinds=recipes.concat(["dash"]);
+    if(!obj(p)||p.schema_version!==7||p.arc_id!=='arc_van_yeu_co_linh'||!finite(p)||!kinds.includes(p.behaviour))return false;
+    if(!['arc_mode_epic','arc_mode_legend'].includes(payload.id)||['timing','trigger','geometry','damage','target','limits','interrupt','visual','arena_limits'].some(k=>!obj(p[k])))return false;
+    const kind=p.behaviour,t=p.trigger;
+    const events=["native_count","native_completed","parent_endpoint","parent_release","target_in_range","bloodline","hp_threshold"];
+    if(['windup','recovery','cooldown','initial_delay'].some(k=>!num(p.timing[k],0,120))||p.timing.windup<=0||kind!=='death_burst'&&p.timing.initial_delay<=0||p.timing.cooldown===0&&t.once!==true)return false;
+    if(!events.includes(t.event)||p.target.lock!=='cast_start'||p.target.retarget!==false||!num(p.target.max_pending_seconds,.01,30)||p.limits.max_instances!==1||p.limits.consume_on_cancel!==true)return false;
+    if(!['neutral','metal','water','wood','fire','earth'].includes(payload.element)||p.damage.element!==payload.element||!num(p.damage.coefficient,0,10)||(p.damage.coefficient===0)!==(payload.element==='neutral')||p.damage.allow_crit!==false||p.damage.inherit_basic_effects!==false)return false;
+    if(JSON.stringify(p.interrupt.effective_cc)!=='["stun","holy_stun","freeze","knockback"]'||p.interrupt.root_cancels!==false||p.interrupt.slow_cancels!==false||!num(p.interrupt.control_recovery,.1,3))return false;
+    if(!['ape','leopard','bear','bone','lion','croc','rhino','tiger','vermilion'].includes(p.visual.package)||p.visual.raw_snapshot!==false||typeof p.visual.binding!=='string'||!p.visual.binding.startsWith('VFX-7-')||!p.visual.binding.endsWith(payload.id==='arc_mode_epic'?'-epic':'-legend'))return false;
+    if(!num(p.arena_limits.creep_hazard_tokens,1,8)||p.arena_limits.boss_major_sequences!==1||!num(p.arena_limits.max_boss_markers,1,24))return false;
+    if(!Array.isArray(p.timeline)||!p.timeline.length||p.timeline.length>8)return false;
+    const seen=new Set(),fields:any={disk:['radius'],annulus:['inner_radius','outer_radius'],forward_lane:['length','width'],sector:['radius','angle_degrees'],capsule:['length','width','speed'],projectile:['radius','range','speed'],self:[]};
+    for(const e of p.timeline){
+        if(!obj(e)||!obj(e.geometry)||typeof e.id!=='string'||!e.id||e.id.length>80||seen.has(e.id)||!['self','target'].includes(e.anchor))return false;seen.add(e.id);
+        if(!num(e.warning,0,120)||!num(e.release,0,120)||e.release<e.warning||!num(e.angle_degrees,-360,360)||!num(e.offset_forward,-1000,1000)||!num(e.offset_normal,-1000,1000)||!num(e.step,0,8))return false;
+        const g=e.geometry;if(!fields[g.shape]||fields[g.shape].some((k:string)=>!num(g[k],.001,1000)))return false;
+        if(g.shape==='annulus'&&g.inner_radius>=g.outer_radius||g.duration!==undefined&&!num(g.duration,0,6))return false;
+        if(['sample_target','is_dot','no_damage'].some(k=>g[k]!==undefined&&typeof g[k]!=='boolean'))return false;
+    }
+    if(!recipes.includes(p.recipe)||p.behaviour!==(['flank_dash','return_dash','blood_pounce','armored_dash','tiger_follow'].includes(p.recipe)?'dash':p.recipe))return false;
+    if(t.event==='bloodline'&&!num(t.preactivated_delay,2,2))return false;
+    if(p.hit_group!==undefined&&(!obj(p.hit_group)||p.hit_group.max_hits_per_target!==1))return false;
+    if(t.event==='native_count'&&(!['C01','C03','C04','C05','C06','C07'].includes(t.parent)||!num(t.count,1,3)||!num(t.max_range,1,500)))return false;
+    if(t.event==='target_in_range'&&!num(t.range,1,500)||t.event==='hp_threshold'&&!num(t.threshold,.01,1))return false;
+    if(['native_completed','parent_endpoint','parent_release'].includes(t.event)&&typeof t.parent!=='string')return false;
+    if(p.recipe.endsWith('_phase')&&(!obj(p.sequence)||!num(p.sequence.step_recovery,.1,3)))return false;
+    if(kind==='dash'&&['length','width','speed'].some(k=>!num(p.geometry[k],1,500)))return false;
+    if(p.timeline.some((e:any)=>e.geometry.coefficient!==undefined&&!num(e.geometry.coefficient,0,2)))return false;
+    if(p.recipe==='hunt_roar'&&(!obj(p.buff)||p.buff.move_multiplier!==1.15||p.buff.attack_multiplier!==1.1||p.buff.exhaustion_multiplier!==.85))return false;
+    if(p.recipe==='armored_dash'&&(!obj(p.guard)||p.guard.direct_hit_multiplier!==.8||p.guard.miss_duration!==1.5||p.guard.miss_defense_penalty!==.2))return false;
+    if(p.recipe==='flank_dash'&&(!obj(p.sidestep)||p.sidestep.distance!==80||p.sidestep.duration!==.4))return false;
+    if(['claw_charge','charge_shot'].includes(p.recipe)&&(!obj(p.charge_interrupt)||p.charge_interrupt.hp_fraction!==.08))return false;
+    return true;
+}
+
+function validArc6ModeSkillParams(payload:any):boolean {
+    const obj=(v:any):boolean=>!!v&&typeof v==='object'&&!Array.isArray(v);
+    const num=(v:any,min=0,max=1000000):boolean=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
+    const finite=(v:any):boolean=>typeof v==='number'?Number.isFinite(v):Array.isArray(v)?v.every(finite):obj(v)?Object.values(v).every(finite):true;
+    const p=payload&&payload.params;
+    const kinds=['charged_stack','shield_pulse','dash','afterimage','charge_shot','impact_ring','lance','lance_sides','vent','outer_ring','root_shot','seed','follow_shot','quake','quake_line','spore','death_burst','heal_allies','ally_link','front_guard','shield_counter','piercing_shot','fan_follow','stone_shell','shell_break','ember','heavy_guard','double_heavy','wraith_check','wraith_phase'];
+    if(!obj(p)||p.schema_version!==6||p.arc_id!=='arc_ngu_to_quy_khu'||!finite(p)||!kinds.includes(p.behaviour))return false;
+    if(!['arc_mode_epic','arc_mode_legend'].includes(payload.id)||['timing','trigger','geometry','damage','target','limits','interrupt','visual','arena_limits'].some(k=>!obj(p[k])))return false;
+    const kind=p.behaviour,t=p.trigger;
+    const events=['basic_hit','basic_completed','shield_damage_break','armed_parent','target_in_range','parent_endpoint','parent_release','stationary_target','shield_activated','death_commit','injured_ally','hp_threshold','parent_natural_end','parent_damage_break','replace_armed_parent','replace_boss_cast'];
+    if(['windup','recovery','cooldown','initial_delay'].some(k=>!num(p.timing[k],0,120))||p.timing.windup<=0||kind!=='death_burst'&&p.timing.initial_delay<=0||p.timing.cooldown===0&&t.once!==true)return false;
+    if(!events.includes(t.event)||p.target.lock!=='cast_start'||p.target.retarget!==false||!num(p.target.max_pending_seconds,.01,30)||p.limits.max_instances!==1||p.limits.consume_on_cancel!==true)return false;
+    if(!['neutral','metal','water','wood','fire','earth'].includes(payload.element)||p.damage.element!==payload.element||!num(p.damage.coefficient,0,10)||(p.damage.coefficient===0)!==(payload.element==='neutral')||p.damage.allow_crit!==false||p.damage.inherit_basic_effects!==false)return false;
+    if(JSON.stringify(p.interrupt.effective_cc)!=='["stun","holy_stun","freeze","knockback"]'||p.interrupt.root_cancels!==false||p.interrupt.slow_cancels!==false||!num(p.interrupt.control_recovery,.1,3))return false;
+    if(!['ice','fire','wood','metal','earth','wraith'].includes(p.visual.package)||p.visual.raw_snapshot!==false||p.visual.quy_khu!==true||typeof p.visual.binding!=='string'||!p.visual.binding.startsWith('VFX-6-')||!p.visual.binding.endsWith(payload.id==='arc_mode_epic'?'-epic':'-legend'))return false;
+    if(!num(p.arena_limits.creep_hazard_tokens,1,8)||p.arena_limits.boss_major_sequences!==1||!num(p.arena_limits.max_boss_markers,1,24))return false;
+    if(!Array.isArray(p.timeline)||!p.timeline.length||p.timeline.length>8)return false;
+    const seen=new Set(),fields:any={disk:['radius'],annulus:['inner_radius','outer_radius'],forward_lane:['length','width'],sector:['radius','angle_degrees'],capsule:['length','width','speed'],projectile:['radius','range','speed'],self:[]};
+    for(const e of p.timeline){
+        if(!obj(e)||!obj(e.geometry)||typeof e.id!=='string'||!e.id||e.id.length>80||seen.has(e.id)||!['self','target'].includes(e.anchor))return false;seen.add(e.id);
+        if(!num(e.warning,0,120)||!num(e.release,0,120)||e.release<e.warning||!num(e.angle_degrees,-360,360)||!num(e.offset_forward,-1000,1000)||!num(e.offset_normal,-1000,1000)||!num(e.step,0,8))return false;
+        const g=e.geometry;if(!fields[g.shape]||fields[g.shape].some((k:string)=>!num(g[k],.001,1000)))return false;
+        if(g.shape==='annulus'&&g.inner_radius>=g.outer_radius||g.duration!==undefined&&!num(g.duration,0,6))return false;
+        if(['sample_target','is_dot','no_damage'].some(k=>g[k]!==undefined&&typeof g[k]!=='boolean'))return false;
+    }
+    if(['wraith_check','wraith_phase'].includes(kind)&&(payload.element!=='earth'||!['mid','final'].includes(p.encounter)))return false;
+    if(kind==='dash'&&(!num(p.geometry.length,1,500)||!num(p.geometry.speed,1,1000)))return false;
+    const controls:any={front_guard:'guard',heavy_guard:'buff',stone_shell:'shield',shell_break:'vulnerability',heal_allies:'heal',ally_link:'link',wraith_phase:'sequence'};
+    if(controls[kind]&&!obj(p[controls[kind]]))return false;
+    const numericControls:any={front_guard:{guard:['direct_hit_multiplier','slow_fraction'],geometry:['angle_degrees','turn_speed_degrees','duration']},heavy_guard:{buff:['defense_increase','duration']},shell_break:{vulnerability:['defense_penalty','duration']},heal_allies:{heal:['fraction','max_recipients','radius','recipient_window','recipient_cap_fraction']},ally_link:{link:['duration','range','break_range','check_interval','normal_multiplier']},wraith_phase:{sequence:['step_recovery'],status:['percent','duration']},vent:{status:['percent','duration']}};
+    if(numericControls[kind]&&Object.keys(numericControls[kind]).some(k=>!obj(p[k])||numericControls[kind][k].some((field:string)=>!num(p[k][field],.001,1000))))return false;
+    if(p.hit_group!==undefined&&(!obj(p.hit_group)||p.hit_group.max_hits_per_target!==1))return false;
+    if(kind==='heal_allies'&&(p.heal.fraction>.02||p.heal.recipient_cap_fraction>.02||p.heal.max_recipients>3))return false;
+    if(kind==='ally_link'&&(p.link.normal_multiplier>1||p.link.break_range<p.link.range||p.link.check_interval>.2))return false;
+    if(kind==='front_guard'&&(p.guard.direct_hit_multiplier>1||p.guard.slow_fraction>1))return false;
+    if(kind==='wraith_phase'&&(p.sequence.spent_after_admission!==true||p.sequence.death_cancels!==true))return false;
+
+    if(kind==='stone_shell'&&(!num(p.geometry.hp_fraction,.001,.1)||!num(p.geometry.duration,.01,5)))return false;
+    if(['charge_shot','root_shot','quake'].includes(kind)&&(!obj(p.charge_interrupt)||!num(p.charge_interrupt.hp_fraction,.01,.5)||p.charge_interrupt.shield_damage_counts!==false))return false;
+    if(kind==='wraith_check'&&!num(p.skip_last_hp_fraction,.01,.5))return false;
+    if(t.event==='basic_hit'&&(!num(t.count,1,20)||!num(t.reset_seconds,.01,30)))return false;
+    if(['armed_parent','replace_armed_parent','replace_boss_cast','parent_endpoint','parent_release','parent_natural_end','parent_damage_break'].includes(t.event)&&(typeof t.parent!=='string'||!kinds.concat(['wraith_volley']).includes(t.parent)))return false;
+    if(t.event==='armed_parent'&&!['parent_release','parent_endpoint'].includes(t.parent_event))return false;
+    if(['basic_hit','basic_completed'].includes(t.event)&&t.count!==undefined&&!num(t.count,1,20))return false;
+    if(['armed_parent','replace_armed_parent','hp_threshold'].includes(t.event)&&!num(t.threshold,.01,1))return false;
+    if(['target_in_range','stationary_target','shield_activated'].includes(t.event)&&!num(t.range,1,1000))return false;
+    if(t.event==='stationary_target'&&!num(t.seconds,.01,10))return false;
+    if(t.event==='injured_ally'&&(!num(t.radius,1,500)||!num(t.min_missing_fraction,.001,1)))return false;
+    return true;
+}
+
 // C239 native executor admission mirrors client validation; no runtime fallback.
 function validNativeSkillPayload(skill:any, payload:any):boolean {
+    const policy=payload&&(payload.cast_policy||payload.params&&payload.params.cast_policy);
+    if(policy&&(policy.version!==1||policy.warning_seconds<2||policy.warning_seconds>120||!Number.isFinite(policy.warning_seconds)||!Number.isFinite(policy.interrupt_recovery)||policy.interrupt_recovery<=0||policy.lock_at!=='cast_start'||policy.cancel_consumes_cooldown!==true||typeof policy.silence_interrupts!=='boolean'))return false;
+
+    if(policy && skill.executor==='enemy_cast') {
+        if(['active_warning_time','hp_interrupt_fraction','projectile_hit_radius','projectile_lifetime'].some(key=>typeof policy[key]!=='number'||!Number.isFinite(policy[key])) ||
+            policy.active_warning_time!==0||policy.hp_interrupt_fraction<0||policy.hp_interrupt_fraction>1||policy.projectile_hit_radius<=0||policy.projectile_lifetime<=0||policy.projectile_lifetime>120||
+            (policy.active_duration!==undefined && (typeof policy.active_duration!=='number'||!Number.isFinite(policy.active_duration)||policy.active_duration<=0||policy.active_duration>120)))return false;
+    }
+    if (payload && ["arc_mode_epic","arc_mode_legend"].includes(payload.id)) {
+        return skill.executor === "enemy_trait" && payload.element === skill.element &&
+            (payload.params && payload.params.schema_version === 7 ? validArc7ModeSkillParams(payload) :
+            (payload.params && payload.params.schema_version === 6 ? ARC6_MODE_RUNTIME_READY && validArc6ModeSkillParams(payload) :
+                payload.params && payload.params.schema_version === 5 ? ARC5_MODE_RUNTIME_READY && validArc5ModeSkillParams(payload) :
+                payload.params && payload.params.schema_version === 4 ? ARC4_MODE_RUNTIME_READY && validArc4ModeSkillParams(payload) :
+                payload.params && payload.params.schema_version === 3 ? ARC3_MODE_RUNTIME_READY && validArc3ModeSkillParams(payload) :
+                payload.params && payload.params.schema_version === 2 ? ARC2_MODE_RUNTIME_READY && validArc2ModeSkillParams(payload) : validArcModeSkillParams(payload)));
+    }
     const castTypes=["wood_swamp", "basic_attack", "beast_melee", "beast_dash", "beast_bolt", "tiger_claw", "tiger_pounce", "tiger_roar", "tiger_bloodline", "vermilion_volley", "vermilion_sweep", "vermilion_rain", "vermilion_domain", "ice_claw", "ice_pillar", "ice_bolt", "ice_trinity", "ice_linglong", "fire_claw", "fire_ball", "fire_stomp", "fire_meteor", "fire_formation", "wood_bolt", "wood_vine", "wood_soul", "metal_slash", "metal_bolt", "metal_punch", "metal_shatter", "metal_fist", "earth_punch", "earth_orb", "earth_stones", "earth_dragon", "wraith_volley", "wraith_binding", "wraith_calamity", "wraith_ultimate", "slam_aoe", "control_resistance_over_time"], traitIds=["haste", "damage_shield", "defense_aura", "max_hp_buff", "pierce_guard", "debuff_resistance", "defense_buff", "damage_reflect", "invincible", "beast_bloodline", "regeneration", "ma_uyen_combat_trait", "ma_uyen_stealth", "ma_uyen_suppression", "ma_uyen_phase", "ma_uyen_rebirth"];
     const validNumbers=(value:any):boolean=>{
         if(typeof value==="number")return Number.isFinite(value);

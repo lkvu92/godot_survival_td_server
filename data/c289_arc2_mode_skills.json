@@ -1,0 +1,1417 @@
+{
+  "version": 1,
+  "arc_id": "arc_frozen_realm",
+  "contract": "C289_ARC2_MODE_SKILLS",
+  "runtime_schema": 2,
+  "skills": {
+    "AM2_a2_snow_skeleton_epic": {
+      "id": "AM2_a2_snow_skeleton_epic",
+      "display_name": "Hàn Cốt",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "water",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "display_name": "Hàn Cốt",
+            "element": "water",
+            "params": {
+              "schema_version": 2,
+              "arc_id": "arc_frozen_realm",
+              "behaviour": "frost_strike",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.65,
+                "cooldown": 7,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "basic_hit",
+                "count": 3
+              },
+              "geometry": {
+                "shape": "sector",
+                "radius": 70,
+                "angle_degrees": 90
+              },
+              "damage": {
+                "element": "water",
+                "coefficient": 0.7,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "ice",
+                "binding": "VFX-2-a2_snow_skeleton-epic",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "status": {
+                "id": "slow",
+                "percent": 0.2,
+                "duration": 1.5,
+                "requires_hp_damage": true
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM2_a2_snow_skeleton_legend": {
+      "id": "AM2_a2_snow_skeleton_legend",
+      "display_name": "Cốt Băng Vỡ",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "water",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "display_name": "Cốt Băng Vỡ",
+            "element": "water",
+            "params": {
+              "schema_version": 2,
+              "arc_id": "arc_frozen_realm",
+              "behaviour": "death_burst",
+              "timing": {
+                "windup": 2,
+                "recovery": 0,
+                "cooldown": 0,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "death_commit",
+                "once": true
+              },
+              "geometry": {
+                "shape": "disk",
+                "radius": 60
+              },
+              "damage": {
+                "element": "water",
+                "coefficient": 0.45,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "ice",
+                "binding": "VFX-2-a2_snow_skeleton-legend",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM2_a2_frost_wolf_epic": {
+      "id": "AM2_a2_frost_wolf_epic",
+      "display_name": "Băng Bộ",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "water",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "display_name": "Băng Bộ",
+            "element": "water",
+            "params": {
+              "schema_version": 2,
+              "arc_id": "arc_frozen_realm",
+              "behaviour": "dash",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.8,
+                "cooldown": 8,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "chase",
+                "seconds": 3,
+                "min_range": 100,
+                "max_range": 300
+              },
+              "geometry": {
+                "shape": "capsule",
+                "length": 210,
+                "width": 42,
+                "speed": 420
+              },
+              "damage": {
+                "element": "water",
+                "coefficient": 0.8,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "ice",
+                "binding": "VFX-2-a2_frost_wolf-epic",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM2_a2_frost_wolf_legend": {
+      "id": "AM2_a2_frost_wolf_legend",
+      "display_name": "Hàn Vết",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "neutral",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "display_name": "Hàn Vết",
+            "element": "neutral",
+            "params": {
+              "schema_version": 2,
+              "arc_id": "arc_frozen_realm",
+              "behaviour": "mist",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.4,
+                "cooldown": 9,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "parent_completed",
+                "parent": "dash"
+              },
+              "geometry": {
+                "shape": "disk",
+                "radius": 65
+              },
+              "damage": {
+                "element": "neutral",
+                "coefficient": 0,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "ice",
+                "binding": "VFX-2-a2_frost_wolf-legend",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "duration": 2,
+              "status": {
+                "id": "slow",
+                "percent": 0.2,
+                "duration": 0.5
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM2_a2_snow_mage_epic": {
+      "id": "AM2_a2_snow_mage_epic",
+      "display_name": "Ngưng Sương",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "water",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "display_name": "Ngưng Sương",
+            "element": "water",
+            "params": {
+              "schema_version": 2,
+              "arc_id": "arc_frozen_realm",
+              "behaviour": "charge_shot",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.65,
+                "cooldown": 9,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "target_in_range",
+                "range": 420
+              },
+              "geometry": {
+                "shape": "projectile",
+                "radius": 10,
+                "range": 420,
+                "speed": 280,
+                "lifetime": 1.5
+              },
+              "damage": {
+                "element": "water",
+                "coefficient": 1,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "ice",
+                "binding": "VFX-2-a2_snow_mage-epic",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "interrupt_damage_fraction": 0.08,
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM2_a2_snow_mage_legend": {
+      "id": "AM2_a2_snow_mage_legend",
+      "display_name": "Băng Hoa",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "water",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "display_name": "Băng Hoa",
+            "element": "water",
+            "params": {
+              "schema_version": 2,
+              "arc_id": "arc_frozen_realm",
+              "behaviour": "split_bolt",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.7,
+                "cooldown": 10,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "parent_endpoint",
+                "parent": "charge_shot"
+              },
+              "geometry": {
+                "shape": "projectile_fan",
+                "radius": 8,
+                "range": 180,
+                "speed": 240,
+                "lifetime": 0.75,
+                "angles_degrees": [
+                  -30,
+                  0,
+                  30
+                ]
+              },
+              "damage": {
+                "element": "water",
+                "coefficient": 0.25,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "ice",
+                "binding": "VFX-2-a2_snow_mage-legend",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM2_a2_horn_cactus_epic": {
+      "id": "AM2_a2_horn_cactus_epic",
+      "display_name": "Tinh Thể Kết Sương",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "water",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "display_name": "Tinh Thể Kết Sương",
+            "element": "water",
+            "params": {
+              "schema_version": 2,
+              "arc_id": "arc_frozen_realm",
+              "behaviour": "crystal_shell",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.8,
+                "cooldown": 11,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "target_in_range",
+                "range": 180
+              },
+              "geometry": {
+                "shape": "self_then_disk",
+                "radius": 75
+              },
+              "damage": {
+                "element": "water",
+                "coefficient": 0.5,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "ice",
+                "binding": "VFX-2-a2_horn_cactus-epic",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "buff": {
+                "defense_increase": 0.25,
+                "duration": 2
+              },
+              "status": {
+                "id": "slow",
+                "percent": 0.15,
+                "duration": 1,
+                "requires_hp_damage": true
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM2_a2_horn_cactus_legend": {
+      "id": "AM2_a2_horn_cactus_legend",
+      "display_name": "Băng Châm",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "water",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "display_name": "Băng Châm",
+            "element": "water",
+            "params": {
+              "schema_version": 2,
+              "arc_id": "arc_frozen_realm",
+              "behaviour": "spikes",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.7,
+                "cooldown": 12,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "parent_completed",
+                "parent": "crystal_shell"
+              },
+              "geometry": {
+                "shape": "projectile_radial",
+                "radius": 8,
+                "range": 180,
+                "speed": 240,
+                "lifetime": 0.75,
+                "angles_degrees": [
+                  0,
+                  90,
+                  180,
+                  270
+                ]
+              },
+              "damage": {
+                "element": "water",
+                "coefficient": 0.35,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "ice",
+                "binding": "VFX-2-a2_horn_cactus-legend",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM2_a2_ice_golem_epic": {
+      "id": "AM2_a2_ice_golem_epic",
+      "display_name": "Lõi Hàn",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "water",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "display_name": "Lõi Hàn",
+            "element": "water",
+            "params": {
+              "schema_version": 2,
+              "arc_id": "arc_frozen_realm",
+              "behaviour": "core_check",
+              "timing": {
+                "windup": 2,
+                "recovery": 1,
+                "cooldown": 14,
+                "initial_delay": 6
+              },
+              "trigger": {
+                "event": "replace_boss_cast",
+                "parent": "ice_trinity"
+              },
+              "geometry": {
+                "shape": "disk",
+                "radius": 65,
+                "range": 500
+              },
+              "damage": {
+                "element": "water",
+                "coefficient": 0.55,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "ice",
+                "binding": "VFX-2-a2_ice_golem-epic",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "sequence": {
+                "sample_at": [
+                  0,
+                  0.35,
+                  0.7
+                ],
+                "release_at": [
+                  1.8,
+                  2.15,
+                  2.5
+                ],
+                "skip_last_on_damage_fraction": 0.06
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM2_a2_ice_golem_legend": {
+      "id": "AM2_a2_ice_golem_legend",
+      "display_name": "Băng Hoàn",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "water",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "display_name": "Băng Hoàn",
+            "element": "water",
+            "params": {
+              "schema_version": 2,
+              "arc_id": "arc_frozen_realm",
+              "behaviour": "ice_rings",
+              "timing": {
+                "windup": 2,
+                "recovery": 1.4,
+                "cooldown": 0,
+                "initial_delay": 6
+              },
+              "trigger": {
+                "event": "hp_threshold",
+                "threshold": 0.4,
+                "once": true
+              },
+              "geometry": {
+                "shape": "sequence",
+                "steps": [
+                  {
+                    "shape": "annulus",
+                    "inner_radius": 90,
+                    "radius": 170,
+                    "warning": 2
+                  },
+                  {
+                    "shape": "disk",
+                    "radius": 75,
+                    "warning": 2
+                  }
+                ]
+              },
+              "damage": {
+                "element": "water",
+                "coefficient": 0.65,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "ice",
+                "binding": "VFX-2-a2_ice_golem-legend",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "sequence": {
+                "transition": 1.8,
+                "step_recovery": 1
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM2_a2_ghost_medium_epic": {
+      "id": "AM2_a2_ghost_medium_epic",
+      "display_name": "Hàn Hồn Tụ Khí",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "water",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "display_name": "Hàn Hồn Tụ Khí",
+            "element": "water",
+            "params": {
+              "schema_version": 2,
+              "arc_id": "arc_frozen_realm",
+              "behaviour": "ghost_check",
+              "timing": {
+                "windup": 2,
+                "recovery": 1,
+                "cooldown": 15,
+                "initial_delay": 6
+              },
+              "trigger": {
+                "event": "replace_boss_cast",
+                "parent": "ice_linglong"
+              },
+              "geometry": {
+                "shape": "disk",
+                "radius": 110,
+                "range": 500
+              },
+              "damage": {
+                "element": "water",
+                "coefficient": 0.8,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "ice",
+                "binding": "VFX-2-a2_ghost_medium-epic",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "interrupt_damage_fraction": 0.05,
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM2_a2_ghost_medium_legend": {
+      "id": "AM2_a2_ghost_medium_legend",
+      "display_name": "Tàn Ảnh Hàn Uyên",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "water",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "display_name": "Tàn Ảnh Hàn Uyên",
+            "element": "water",
+            "params": {
+              "schema_version": 2,
+              "arc_id": "arc_frozen_realm",
+              "behaviour": "false_mark",
+              "timing": {
+                "windup": 2,
+                "recovery": 1.2,
+                "cooldown": 0,
+                "initial_delay": 6
+              },
+              "trigger": {
+                "event": "hp_threshold",
+                "threshold": 0.4,
+                "once": true
+              },
+              "geometry": {
+                "shape": "decoy_pair",
+                "radius": 100,
+                "separation": 160
+              },
+              "damage": {
+                "element": "water",
+                "coefficient": 0.8,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "ice",
+                "binding": "VFX-2-a2_ghost_medium-legend",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "sequence": {
+                "transition": 1.8,
+                "step_recovery": 1
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM2_a2_snow_skeleton_epic_earth": {
+      "id": "AM2_a2_snow_skeleton_epic_earth",
+      "display_name": "Hàn Cốt",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "earth",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "display_name": "Hàn Cốt",
+            "element": "earth",
+            "params": {
+              "schema_version": 2,
+              "arc_id": "arc_frozen_realm",
+              "behaviour": "frost_strike",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.65,
+                "cooldown": 7,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "basic_hit",
+                "count": 3
+              },
+              "geometry": {
+                "shape": "sector",
+                "radius": 70,
+                "angle_degrees": 90
+              },
+              "damage": {
+                "element": "earth",
+                "coefficient": 0.7,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "ice",
+                "binding": "VFX-2-a2_snow_skeleton-epic-earth",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "status": {
+                "id": "slow",
+                "percent": 0.2,
+                "duration": 1.5,
+                "requires_hp_damage": true
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM2_a2_snow_skeleton_legend_earth": {
+      "id": "AM2_a2_snow_skeleton_legend_earth",
+      "display_name": "Cốt Băng Vỡ",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "earth",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "display_name": "Cốt Băng Vỡ",
+            "element": "earth",
+            "params": {
+              "schema_version": 2,
+              "arc_id": "arc_frozen_realm",
+              "behaviour": "death_burst",
+              "timing": {
+                "windup": 2,
+                "recovery": 0,
+                "cooldown": 0,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "death_commit",
+                "once": true
+              },
+              "geometry": {
+                "shape": "disk",
+                "radius": 60
+              },
+              "damage": {
+                "element": "earth",
+                "coefficient": 0.45,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "ice",
+                "binding": "VFX-2-a2_snow_skeleton-legend-earth",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM2_a2_horn_cactus_epic_wood": {
+      "id": "AM2_a2_horn_cactus_epic_wood",
+      "display_name": "Tinh Thể Kết Sương",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "wood",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "display_name": "Tinh Thể Kết Sương",
+            "element": "wood",
+            "params": {
+              "schema_version": 2,
+              "arc_id": "arc_frozen_realm",
+              "behaviour": "crystal_shell",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.8,
+                "cooldown": 11,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "target_in_range",
+                "range": 180
+              },
+              "geometry": {
+                "shape": "self_then_disk",
+                "radius": 75
+              },
+              "damage": {
+                "element": "wood",
+                "coefficient": 0.5,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "ice",
+                "binding": "VFX-2-a2_horn_cactus-epic-wood",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "buff": {
+                "defense_increase": 0.25,
+                "duration": 2
+              },
+              "status": {
+                "id": "slow",
+                "percent": 0.15,
+                "duration": 1,
+                "requires_hp_damage": true
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM2_a2_horn_cactus_legend_wood": {
+      "id": "AM2_a2_horn_cactus_legend_wood",
+      "display_name": "Băng Châm",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "wood",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "display_name": "Băng Châm",
+            "element": "wood",
+            "params": {
+              "schema_version": 2,
+              "arc_id": "arc_frozen_realm",
+              "behaviour": "spikes",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.7,
+                "cooldown": 12,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "parent_completed",
+                "parent": "crystal_shell"
+              },
+              "geometry": {
+                "shape": "projectile_radial",
+                "radius": 8,
+                "range": 180,
+                "speed": 240,
+                "lifetime": 0.75,
+                "angles_degrees": [
+                  0,
+                  90,
+                  180,
+                  270
+                ]
+              },
+              "damage": {
+                "element": "wood",
+                "coefficient": 0.35,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "ice",
+                "binding": "VFX-2-a2_horn_cactus-legend-wood",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

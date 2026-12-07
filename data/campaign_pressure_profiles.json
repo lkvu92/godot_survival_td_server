@@ -44,7 +44,7 @@
   },
   "profiles": [
     {
-      "arc_id": "arc_2",
+      "arc_id": "arc_flame_frontier",
       "version": 1,
       "power_start": 1,
       "power_end": 1.9,

@@ -4,7 +4,7 @@ const {ROLES, isCampaignArc} = require('./campaign_wave_roles.cjs');
 const {rebalanceWaveExp, getWaveExp} = require('./campaign_wave_exp.cjs');
 
 const RANGERS = {
-  arc_2: 'pyromancer',
+  arc_flame_frontier: 'pyromancer',
   arc_frozen_realm: 'snow_mage',
   arc_verdant_realm: 'thorn_spitter',
   arc_iron_bastion: 'iron_crossbowman',

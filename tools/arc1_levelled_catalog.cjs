@@ -16,7 +16,7 @@ function build(){
  for(const [id,role,hp,atk,def,gh,ga,gd,speed,as,range,gold]of GROWTH)species['a1_'+id]={visual_definition_id:id,role,base_attributes:{hp,atk,def,move_speed:speed,attack_speed:as,attack_range:range,projectile_speed:340,crit_rate:0,crit_damage:1.5,regen_percent_per_10s:0},growth_per_level:{hp:gh,atk:ga,def:gd,move_speed:0,attack_speed:0,attack_range:0},reward:{exp:1,gold}};
  const types={melee:{metal:'metal_punch',water:'ice_claw',wood:'wood_vine',fire:'fire_claw',earth:'earth_punch'},ranged:{metal:'metal_bolt',water:'ice_bolt',wood:'wood_bolt',fire:'fire_ball',earth:'earth_orb'}};
  function attack(element,ranged){const type=types[ranged?'ranged':'melee'][element],skill=Object.values(native.skills).find(s=>s.element===element&&s.executor==='enemy_cast'&&s.levels[0].payload.type===type);assert(skill,type);return skill.id;}
- const stages=read('stages').filter(s=>s.arc_id==='arc_2').map(source=>{
+ const stages=read('stages').filter(s=>s.arc_id==='arc_flame_frontier').map(source=>{
   const stage=structuredClone(source);stage.stage_rules={enemy_framework_version:2,migration:'c239_arc1',campaign_arc_order:1,dual_element_chance:0,element_policy:'legacy_70_percent_arc_else_authored'};stage.boss_skill_ids=[];stage.boss_skill_entry_indexes=[];delete stage.campaign_pressure_version;delete stage.campaign_opening_relief_version;
   for(const [wi,wave]of stage.waves.entries()){
    delete wave.boss_id;
@@ -31,7 +31,7 @@ function build(){
    });
   }
   return stage;
- });assert.equal(stages.length,10);return require('./c239_loadout_templates.cjs').compact(require('./c239_role_balance.cjs').apply({version:1,arc_id:'arc_2',species,stages}));
+ });assert.equal(stages.length,10);return require('./c239_loadout_templates.cjs').compact(require('./c239_role_balance.cjs').apply({version:1,arc_id:'arc_flame_frontier',species,stages}));
 }
 function load(){return JSON.parse(fs.readFileSync(file,'utf8'));}
 if(require.main===module){const value=build();if(process.argv.includes('--write'))fs.writeFileSync(file,JSON.stringify(value,null,2)+'\n');else assert.deepEqual(load(),value);console.log(`PASS Arc 1 migration: ${value.stages.length} stages, ${Object.keys(value.species).length} species`);}

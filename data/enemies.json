@@ -32,7 +32,20 @@
       "type": "ice_claw",
       "damage_multiplier": 1,
       "radius": 64,
-      "element": "water"
+      "element": "water",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     }
   },
   {
@@ -68,7 +81,20 @@
       "type": "ice_claw",
       "damage_multiplier": 1,
       "radius": 64,
-      "element": "water"
+      "element": "water",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     }
   },
   {
@@ -118,7 +144,20 @@
       "type": "ice_bolt",
       "damage_multiplier": 1,
       "radius": 0,
-      "element": "water"
+      "element": "water",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": true,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     }
   },
   {
@@ -154,7 +193,20 @@
       "type": "ice_claw",
       "damage_multiplier": 1,
       "radius": 64,
-      "element": "water"
+      "element": "water",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     }
   },
   {
@@ -190,7 +242,20 @@
       "type": "ice_claw",
       "damage_multiplier": 1,
       "radius": 64,
-      "element": "water"
+      "element": "water",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     }
   },
   {
@@ -288,10 +353,22 @@
         "radius": 120,
         "range": 700,
         "charge_duration": 2,
-        "warning_time": 0,
+        "warning_time": 2,
         "cooldown": 12,
         "initial_cooldown": 2,
-        "element": "water"
+        "element": "water",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "hp_interrupt_fraction": 0.08,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       }
     ],
     "reward": {
@@ -337,10 +414,22 @@
         "radius": 135,
         "range": 700,
         "charge_duration": 2,
-        "warning_time": 0,
+        "warning_time": 2,
         "cooldown": 12,
         "initial_cooldown": 1.8,
-        "element": "water"
+        "element": "water",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "hp_interrupt_fraction": 0.08,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "bang_linh_long",
@@ -352,10 +441,22 @@
         "radius": 145,
         "range": 550,
         "charge_duration": 2,
-        "warning_time": 0,
+        "warning_time": 2,
         "cooldown": 16,
         "initial_cooldown": 1.5,
-        "element": "water"
+        "element": "water",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "hp_interrupt_fraction": 0.08,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       }
     ],
     "reward": {
@@ -402,10 +503,22 @@
         "radius": 135,
         "range": 700,
         "charge_duration": 2,
-        "warning_time": 0,
+        "warning_time": 2,
         "cooldown": 12,
         "initial_cooldown": 1.8,
-        "element": "water"
+        "element": "water",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "hp_interrupt_fraction": 0.08,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "bang_linh_long",
@@ -417,10 +530,22 @@
         "radius": 145,
         "range": 550,
         "charge_duration": 2,
-        "warning_time": 0,
+        "warning_time": 2,
         "cooldown": 16,
         "initial_cooldown": 1.5,
-        "element": "water"
+        "element": "water",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "hp_interrupt_fraction": 0.08,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       }
     ],
     "reward": {
@@ -476,7 +601,20 @@
           "chance": 0.2
         }
       ],
-      "element": "water"
+      "element": "water",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     }
   },
   {
@@ -525,7 +663,20 @@
           "chance": 0.2
         }
       ],
-      "element": "water"
+      "element": "water",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     }
   },
   {
@@ -571,7 +722,20 @@
       "type": "fire_claw",
       "damage_multiplier": 1,
       "radius": 64,
-      "element": "fire"
+      "element": "fire",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     }
   },
   {
@@ -617,7 +781,20 @@
       "type": "fire_claw",
       "damage_multiplier": 1,
       "radius": 64,
-      "element": "fire"
+      "element": "fire",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     }
   },
   {
@@ -675,7 +852,20 @@
       "type": "fire_ball",
       "damage_multiplier": 1,
       "radius": 0,
-      "element": "fire"
+      "element": "fire",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": true,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     }
   },
   {
@@ -728,7 +918,20 @@
       "pulse_radius_multiplier": 1.5,
       "stun_chance": 0.2,
       "stun_duration": 0.3,
-      "element": "fire"
+      "element": "fire",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     }
   },
   {
@@ -785,7 +988,20 @@
       "type": "wood_bolt",
       "damage_multiplier": 1,
       "range": 250,
-      "element": "wood"
+      "element": "wood",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": true,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     }
   },
   {
@@ -843,7 +1059,20 @@
       "type": "wood_bolt",
       "damage_multiplier": 1,
       "range": 310,
-      "element": "wood"
+      "element": "wood",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": true,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     }
   },
   {
@@ -897,7 +1126,20 @@
       "type": "wood_bolt",
       "damage_multiplier": 1,
       "range": 250,
-      "element": "wood"
+      "element": "wood",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": true,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     }
   },
   {
@@ -965,7 +1207,20 @@
           "tick_interval": 0.5
         }
       ],
-      "element": "wood"
+      "element": "wood",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     }
   },
   {
@@ -1012,7 +1267,20 @@
       "radius": 65,
       "damage_multiplier": 0.5,
       "hit_interval": 0.2,
-      "element": "metal"
+      "element": "metal",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     }
   },
   {
@@ -1063,7 +1331,20 @@
       "type": "metal_bolt",
       "display_name": "Kim Mang Liên Nỗ",
       "damage_multiplier": 1,
-      "element": "metal"
+      "element": "metal",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     }
   },
   {
@@ -1123,7 +1404,20 @@
           "chance": 0.2
         }
       ],
-      "element": "metal"
+      "element": "metal",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     }
   },
   {
@@ -1178,7 +1472,20 @@
           "chance": 0.2
         }
       ],
-      "element": "metal"
+      "element": "metal",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     }
   },
   {
@@ -1237,7 +1544,20 @@
           "chance": 0.15
         }
       ],
-      "element": "earth"
+      "element": "earth",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     }
   },
   {
@@ -1289,7 +1609,20 @@
           "chance": 0.15
         }
       ],
-      "element": "earth"
+      "element": "earth",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     }
   },
   {
@@ -1348,7 +1681,20 @@
           "chance": 0.2
         }
       ],
-      "element": "earth"
+      "element": "earth",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     }
   },
   {
@@ -1411,7 +1757,20 @@
           "chance": 0.2
         }
       ],
-      "element": "earth"
+      "element": "earth",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     }
   },
   {
@@ -1464,7 +1823,7 @@
     "boss_skills": [
       {
         "range": 700,
-        "warning_time": 0,
+        "warning_time": 2,
         "id": "ngu_hanh_lien_xung",
         "display_name": "Ngũ Hành Liên Xung",
         "type": "wraith_volley",
@@ -1488,11 +1847,23 @@
           "fire",
           "earth"
         ],
-        "element": "earth"
+        "element": "earth",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": true,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 16,
+          "projectile_lifetime": 3
+        }
       },
       {
         "range": 550,
-        "warning_time": 0,
+        "warning_time": 2,
         "id": "can_khon_ngu_hoa_toa",
         "display_name": "Càn Khôn Ngũ Hóa Tỏa",
         "type": "wraith_binding",
@@ -1500,7 +1871,7 @@
         "initial_cooldown": 5,
         "radius": 155,
         "charge_duration": 0.8,
-        "duration": 2.8,
+        "duration": 4.8,
         "pull_speed": 100,
         "tick_interval": 0.5,
         "damage_multiplier": 0.12,
@@ -1514,11 +1885,24 @@
             "duration": 2
           }
         ],
-        "element": "earth"
+        "element": "earth",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": true,
+          "active_duration": 2.8,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "range": 650,
-        "warning_time": 0,
+        "warning_time": 2,
         "id": "ngu_nguyen_diet_gioi_tran",
         "display_name": "Ngũ Nguyên Diệt Giới Trận",
         "type": "wraith_calamity",
@@ -1526,7 +1910,7 @@
         "initial_cooldown": 9,
         "radius": 235,
         "charge_duration": 1.3,
-        "duration": 4,
+        "duration": 6,
         "tick_interval": 0.5,
         "damage_multiplier": 0.24,
         "pulse_multiplier": 0.45,
@@ -1548,11 +1932,24 @@
             "defense_percent": 0.2
           }
         ],
-        "element": "earth"
+        "element": "earth",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": true,
+          "active_duration": 4,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "range": 650,
-        "warning_time": 0,
+        "warning_time": 2,
         "id": "thai_so_hon_don_kich",
         "display_name": "Thái Sơ Hỗn Độn Kích",
         "type": "wraith_ultimate",
@@ -1574,7 +1971,19 @@
             "duration": 0.5
           }
         ],
-        "element": "earth"
+        "element": "earth",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": true,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       }
     ]
   },
@@ -1622,7 +2031,7 @@
         "meteor_count": 3,
         "radius": 80,
         "range": 700,
-        "warning_time": 0.8,
+        "warning_time": 2,
         "cooldown": 12,
         "scatter_radius": 85,
         "fall_duration": 0.65,
@@ -1635,7 +2044,19 @@
         "pulse_interval": 0.5,
         "pulse_multiplier": 0.1,
         "pulse_radius_multiplier": 1.5,
-        "element": "fire"
+        "element": "fire",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       }
     ],
     "reward": {
@@ -1701,7 +2122,7 @@
         "meteor_count": 3,
         "radius": 80,
         "range": 700,
-        "warning_time": 0.8,
+        "warning_time": 2,
         "cooldown": 12,
         "scatter_radius": 85,
         "fall_duration": 0.65,
@@ -1714,7 +2135,19 @@
         "pulse_interval": 0.5,
         "pulse_multiplier": 0.1,
         "pulse_radius_multiplier": 1.5,
-        "element": "fire"
+        "element": "fire",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "phan_thien_linh_tran",
@@ -1724,15 +2157,28 @@
         "radius": 100,
         "column_radius": 48,
         "range": 550,
-        "warning_time": 0.8,
+        "warning_time": 2,
         "cooldown": 20,
-        "duration": 4,
+        "duration": 6,
         "dot_multiplier": 0.02,
         "dot_interval": 1,
         "side_multiplier": 0.5,
         "side_delay": 0.8,
         "side_offset": 120,
-        "element": "fire"
+        "element": "fire",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "active_duration": 4,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       }
     ],
     "reward": {
@@ -1781,7 +2227,7 @@
         "id": "van_doc_xich_dang",
         "display_name": "Vạn Độc Xích Đằng",
         "type": "wood_swamp",
-        "duration": 4,
+        "duration": 6,
         "dot_interval": 0.5,
         "thorn_delay": 2,
         "thorn_offset": 40,
@@ -1789,7 +2235,7 @@
         "burst_multiplier": 0.1,
         "radius": 165,
         "range": 700,
-        "warning_time": 0,
+        "warning_time": 2,
         "cooldown": 12,
         "effects": [
           {
@@ -1802,7 +2248,20 @@
         "thorn_diameter": 120,
         "thorn_vertical_ratio": 0.55,
         "initial_cooldown": 3,
-        "element": "wood"
+        "element": "wood",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "active_duration": 4,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       }
     ],
     "reward": {
@@ -1860,7 +2319,7 @@
         "id": "van_doc_xich_dang",
         "display_name": "Vạn Độc Xích Đằng",
         "type": "wood_swamp",
-        "duration": 4,
+        "duration": 6,
         "dot_interval": 0.5,
         "thorn_delay": 2,
         "thorn_offset": 45,
@@ -1868,7 +2327,7 @@
         "burst_multiplier": 0.1,
         "radius": 195,
         "range": 700,
-        "warning_time": 0,
+        "warning_time": 2,
         "cooldown": 12,
         "effects": [
           {
@@ -1881,7 +2340,20 @@
         "thorn_diameter": 135,
         "thorn_vertical_ratio": 0.55,
         "initial_cooldown": 3,
-        "element": "wood"
+        "element": "wood",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "active_duration": 4,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "u_hon_phe_cot",
@@ -1896,10 +2368,22 @@
         "explosion_multiplier": 0.15,
         "radius": 150,
         "range": 550,
-        "warning_time": 0,
+        "warning_time": 2,
         "cooldown": 18,
         "initial_cooldown": 3,
-        "element": "wood"
+        "element": "wood",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "hp_interrupt_fraction": 0.08,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       }
     ],
     "reward": {
@@ -1961,7 +2445,7 @@
         "type": "metal_shatter",
         "range": 700,
         "radius": 145,
-        "warning_time": 0,
+        "warning_time": 2,
         "cooldown": 9,
         "initial_cooldown": 3,
         "lock_duration": 2,
@@ -1988,7 +2472,19 @@
             "chance": 0.5
           }
         ],
-        "element": "metal"
+        "element": "metal",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       }
     ],
     "reward": {
@@ -2062,7 +2558,7 @@
         "type": "metal_shatter",
         "range": 700,
         "radius": 145,
-        "warning_time": 0,
+        "warning_time": 2,
         "cooldown": 9,
         "initial_cooldown": 3,
         "lock_duration": 2,
@@ -2089,7 +2585,19 @@
             "chance": 0.5
           }
         ],
-        "element": "metal"
+        "element": "metal",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "bach_ho_pha_son_quyen",
@@ -2097,7 +2605,7 @@
         "type": "metal_fist",
         "range": 550,
         "radius": 160,
-        "warning_time": 0,
+        "warning_time": 2,
         "cooldown": 10,
         "initial_cooldown": 7,
         "lock_duration": 2,
@@ -2117,7 +2625,19 @@
         "impact_duration": 0.5,
         "palm_multiplier": 1.5,
         "knockback_distance": 95,
-        "element": "metal"
+        "element": "metal",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "hp_interrupt_fraction": 0.08,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       }
     ],
     "reward": {
@@ -2174,7 +2694,7 @@
       {
         "range": 700,
         "radius": 180,
-        "warning_time": 0,
+        "warning_time": 2,
         "lock_duration": 2,
         "slow_percent": 0.5,
         "attack_slow_percent": 0.3,
@@ -2202,7 +2722,19 @@
             "chance": 0.25
           }
         ],
-        "element": "earth"
+        "element": "earth",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       }
     ],
     "reward": {
@@ -2302,7 +2834,7 @@
       {
         "range": 700,
         "radius": 180,
-        "warning_time": 0,
+        "warning_time": 2,
         "lock_duration": 2,
         "slow_percent": 0.5,
         "attack_slow_percent": 0.3,
@@ -2330,12 +2862,24 @@
             "chance": 0.25
           }
         ],
-        "element": "earth"
+        "element": "earth",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "range": 550,
         "radius": 180,
-        "warning_time": 0,
+        "warning_time": 2,
         "lock_duration": 2,
         "slow_percent": 0.5,
         "attack_slow_percent": 0.3,
@@ -2359,7 +2903,19 @@
             "duration": 1
           }
         ],
-        "element": "earth"
+        "element": "earth",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": true,
+          "hp_interrupt_fraction": 0.08,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       }
     ],
     "reward": {
@@ -2400,7 +2956,20 @@
         "cooldown": 15,
         "range": 700,
         "element": "water",
-        "damage_multiplier": 1
+        "damage_multiplier": 1,
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        },
+        "warning_time": 2
       }
     ],
     "reward": {
@@ -2477,7 +3046,20 @@
           "chance": 0.2
         }
       ],
-      "element": "metal"
+      "element": "metal",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     },
     "source_enemy_id": "steam_automaton",
     "arc6_role": "normal",
@@ -2541,7 +3123,20 @@
       "type": "metal_bolt",
       "display_name": "Kim Mang Liên Nỗ",
       "damage_multiplier": 1,
-      "element": "metal"
+      "element": "metal",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     },
     "source_enemy_id": "iron_crossbowman",
     "arc6_role": "ranger",
@@ -2609,7 +3204,20 @@
           "chance": 0.2
         }
       ],
-      "element": "metal"
+      "element": "metal",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     },
     "source_enemy_id": "shield_sentinel",
     "arc6_role": "tank",
@@ -2680,7 +3288,20 @@
           "chance": 0.2
         }
       ],
-      "element": "water"
+      "element": "water",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     },
     "source_enemy_id": "frost_lancer",
     "arc6_role": "normal",
@@ -2752,7 +3373,20 @@
       "type": "ice_bolt",
       "damage_multiplier": 1,
       "radius": 0,
-      "element": "water"
+      "element": "water",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": true,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     },
     "source_enemy_id": "snow_mage",
     "arc6_role": "ranger",
@@ -2871,7 +3505,20 @@
       "type": "wood_bolt",
       "damage_multiplier": 1,
       "range": 250,
-      "element": "wood"
+      "element": "wood",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": true,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     },
     "source_enemy_id": "spore_crawler",
     "arc6_role": "normal",
@@ -2941,7 +3588,20 @@
       "type": "wood_bolt",
       "damage_multiplier": 1,
       "range": 310,
-      "element": "wood"
+      "element": "wood",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": true,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     },
     "source_enemy_id": "thorn_spitter",
     "arc6_role": "ranger",
@@ -3022,7 +3682,20 @@
           "tick_interval": 0.5
         }
       ],
-      "element": "wood"
+      "element": "wood",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     },
     "source_enemy_id": "ent_protector",
     "arc6_role": "tank",
@@ -3081,7 +3754,20 @@
       "type": "fire_claw",
       "damage_multiplier": 1,
       "radius": 64,
-      "element": "fire"
+      "element": "fire",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     },
     "source_enemy_id": "flame_imp",
     "arc6_role": "normal",
@@ -3152,7 +3838,20 @@
       "type": "fire_ball",
       "damage_multiplier": 1,
       "radius": 0,
-      "element": "fire"
+      "element": "fire",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": true,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     },
     "source_enemy_id": "pyromancer",
     "arc6_role": "ranger",
@@ -3218,7 +3917,20 @@
       "pulse_radius_multiplier": 1.5,
       "stun_chance": 0.2,
       "stun_duration": 0.3,
-      "element": "fire"
+      "element": "fire",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     },
     "source_enemy_id": "lava_brute",
     "arc6_role": "tank",
@@ -3270,7 +3982,20 @@
       "type": "ice_claw",
       "damage_multiplier": 1,
       "radius": 64,
-      "element": "water"
+      "element": "water",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     },
     "source_enemy_id": "snow_skeleton",
     "arc6_role": "normal",
@@ -3342,7 +4067,20 @@
           "chance": 0.2
         }
       ],
-      "element": "earth"
+      "element": "earth",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     },
     "source_enemy_id": "seismic_shaman",
     "arc6_role": "ranger",
@@ -3416,7 +4154,20 @@
           "chance": 0.15
         }
       ],
-      "element": "earth"
+      "element": "earth",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      },
+      "warning_time": 2
     },
     "source_enemy_id": "granite_colossus",
     "arc6_role": "tank",
@@ -3472,7 +4223,7 @@
     "boss_skills": [
       {
         "range": 700,
-        "warning_time": 0,
+        "warning_time": 2,
         "id": "ngu_hanh_lien_xung",
         "display_name": "Ngũ Hành Liên Xung",
         "type": "wraith_volley",
@@ -3496,11 +4247,23 @@
           "fire",
           "earth"
         ],
-        "element": "earth"
+        "element": "earth",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": true,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 16,
+          "projectile_lifetime": 3
+        }
       },
       {
         "range": 550,
-        "warning_time": 0,
+        "warning_time": 2,
         "id": "can_khon_ngu_hoa_toa",
         "display_name": "Càn Khôn Ngũ Hóa Tỏa",
         "type": "wraith_binding",
@@ -3508,7 +4271,7 @@
         "initial_cooldown": 5,
         "radius": 155,
         "charge_duration": 0.8,
-        "duration": 2.8,
+        "duration": 4.8,
         "pull_speed": 100,
         "tick_interval": 0.5,
         "damage_multiplier": 0.12,
@@ -3522,7 +4285,20 @@
             "duration": 2
           }
         ],
-        "element": "earth"
+        "element": "earth",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": true,
+          "active_duration": 2.8,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       }
     ],
     "source_enemy_id": "primordial_wraith",
@@ -3578,7 +4354,7 @@
     "boss_skills": [
       {
         "range": 700,
-        "warning_time": 0,
+        "warning_time": 2,
         "id": "ngu_hanh_lien_xung",
         "display_name": "Ngũ Hành Liên Xung",
         "type": "wraith_volley",
@@ -3602,11 +4378,23 @@
           "fire",
           "earth"
         ],
-        "element": "earth"
+        "element": "earth",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": true,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 16,
+          "projectile_lifetime": 3
+        }
       },
       {
         "range": 550,
-        "warning_time": 0,
+        "warning_time": 2,
         "id": "can_khon_ngu_hoa_toa",
         "display_name": "Càn Khôn Ngũ Hóa Tỏa",
         "type": "wraith_binding",
@@ -3614,7 +4402,7 @@
         "initial_cooldown": 5,
         "radius": 155,
         "charge_duration": 0.8,
-        "duration": 2.8,
+        "duration": 4.8,
         "pull_speed": 100,
         "tick_interval": 0.5,
         "damage_multiplier": 0.12,
@@ -3628,11 +4416,24 @@
             "duration": 2
           }
         ],
-        "element": "earth"
+        "element": "earth",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": true,
+          "active_duration": 2.8,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "range": 650,
-        "warning_time": 0,
+        "warning_time": 2,
         "id": "ngu_nguyen_diet_gioi_tran",
         "display_name": "Ngũ Nguyên Diệt Giới Trận",
         "type": "wraith_calamity",
@@ -3640,7 +4441,7 @@
         "initial_cooldown": 9,
         "radius": 235,
         "charge_duration": 1.3,
-        "duration": 4,
+        "duration": 6,
         "tick_interval": 0.5,
         "damage_multiplier": 0.24,
         "pulse_multiplier": 0.45,
@@ -3662,11 +4463,24 @@
             "defense_percent": 0.2
           }
         ],
-        "element": "earth"
+        "element": "earth",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": true,
+          "active_duration": 4,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "range": 650,
-        "warning_time": 0,
+        "warning_time": 2,
         "id": "thai_so_hon_don_kich",
         "display_name": "Thái Sơ Hỗn Độn Kích",
         "type": "wraith_ultimate",
@@ -3688,7 +4502,19 @@
             "duration": 0.5
           }
         ],
-        "element": "earth"
+        "element": "earth",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": true,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       }
     ],
     "source_enemy_id": "primordial_wraith",
@@ -3747,9 +4573,21 @@
       "display_name": "Phá Nham Quyền",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.35,
+      "warning_time": 2,
       "recovery": 0.3,
-      "element": "metal"
+      "element": "metal",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "reward": {
       "exp": 1,
@@ -3809,9 +4647,21 @@
       "display_name": "Xích Nha Phệ",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.35,
+      "warning_time": 2,
       "recovery": 0.3,
-      "element": "metal"
+      "element": "metal",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "reward": {
       "exp": 1,
@@ -3871,11 +4721,23 @@
       "display_name": "Thiết Giác Xung",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.65,
+      "warning_time": 2,
       "recovery": 0.3,
       "dash_distance": 160,
       "dash_duration": 0.5,
-      "element": "metal"
+      "element": "metal",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "reward": {
       "exp": 1,
@@ -3935,7 +4797,7 @@
       "display_name": "Chướng Độc Thóa",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.35,
+      "warning_time": 2,
       "recovery": 0.3,
       "projectile_speed": 260,
       "projectile_lifetime": 3.5,
@@ -3948,7 +4810,19 @@
           "tick_interval": 0.75
         }
       ],
-      "element": "metal"
+      "element": "metal",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": true,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 16,
+        "projectile_lifetime": 3.5
+      }
     },
     "reward": {
       "exp": 1,
@@ -4008,9 +4882,21 @@
       "display_name": "Lôi Liệt Trảo",
       "radius": 85,
       "damage_multiplier": 1,
-      "warning_time": 0.35,
+      "warning_time": 2,
       "recovery": 0.3,
-      "element": "metal"
+      "element": "metal",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "reward": {
       "exp": 1,
@@ -4070,11 +4956,23 @@
       "display_name": "Huyền Ảnh Tập",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.65,
+      "warning_time": 2,
       "recovery": 0.3,
       "dash_distance": 200,
       "dash_duration": 0.32,
-      "element": "metal"
+      "element": "metal",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "reward": {
       "exp": 1,
@@ -4134,12 +5032,24 @@
       "display_name": "Cốt Khí Phá",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.35,
+      "warning_time": 2,
       "recovery": 0.3,
       "projectile_speed": 320,
       "projectile_lifetime": 3.5,
       "hit_radius": 16,
-      "element": "metal"
+      "element": "metal",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": true,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 16,
+        "projectile_lifetime": 3.5
+      }
     },
     "reward": {
       "exp": 1,
@@ -4201,7 +5111,7 @@
       "display_name": "Bạch Hổ Tam Quyền",
       "radius": 100,
       "damage_multiplier": 0.35,
-      "warning_time": 0.2,
+      "warning_time": 2,
       "recovery": 0.3,
       "tiger_version": 2,
       "basic": true,
@@ -4213,7 +5123,19 @@
       "cooldown": 2,
       "initial_cooldown": 0,
       "range": 180,
-      "element": "metal"
+      "element": "metal",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "boss_skills": [
       {
@@ -4222,7 +5144,7 @@
         "display_name": "Bạch Hổ Tam Quyền",
         "radius": 100,
         "damage_multiplier": 0.35,
-        "warning_time": 0.2,
+        "warning_time": 2,
         "recovery": 0.3,
         "tiger_version": 2,
         "basic": true,
@@ -4234,7 +5156,19 @@
         "cooldown": 2,
         "initial_cooldown": 0,
         "range": 180,
-        "element": "metal"
+        "element": "metal",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "B02",
@@ -4242,7 +5176,7 @@
         "display_name": "Liên Hoàn Hổ Trảo",
         "radius": 110,
         "damage_multiplier": 1,
-        "warning_time": 0.3,
+        "warning_time": 2,
         "recovery": 0.3,
         "tiger_version": 2,
         "dash_distance": 260,
@@ -4258,7 +5192,19 @@
         "cooldown": 7,
         "initial_cooldown": 2,
         "range": 470,
-        "element": "metal"
+        "element": "metal",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "B03",
@@ -4266,7 +5212,7 @@
         "display_name": "Hổ Trận Tứ Phương",
         "radius": 210,
         "damage_multiplier": 1,
-        "warning_time": 0,
+        "warning_time": 2,
         "recovery": 0.3,
         "tiger_version": 2,
         "wave_duration": 0.55,
@@ -4285,7 +5231,19 @@
         "cooldown": 11,
         "initial_cooldown": 5,
         "range": 600,
-        "element": "metal"
+        "element": "metal",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "B04",
@@ -4293,13 +5251,13 @@
         "display_name": "Cuồng Dã",
         "radius": 320,
         "damage_multiplier": 0.05,
-        "warning_time": 0,
+        "warning_time": 2,
         "recovery": 0.3,
         "tiger_version": 2,
         "passive": true,
         "activation": "self_hp_below",
         "hp_below_pct": 0.5,
-        "duration": 6,
+        "duration": 8,
         "pulse_count": 6,
         "pulse_interval": 1,
         "wave_duration": 0.75,
@@ -4312,7 +5270,20 @@
         "cooldown": 300,
         "initial_cooldown": 0,
         "range": 1200,
-        "element": "metal"
+        "element": "metal",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "active_duration": 6,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       }
     ],
     "reward": {
@@ -4375,7 +5346,7 @@
       "display_name": "Phần Tâm Hỏa Chưởng",
       "radius": 85,
       "damage_multiplier": 1,
-      "warning_time": 0.45,
+      "warning_time": 2,
       "recovery": 0.3,
       "vermilion_version": 2,
       "basic": true,
@@ -4388,7 +5359,19 @@
       "cooldown": 2.8,
       "initial_cooldown": 0,
       "range": 600,
-      "element": "fire"
+      "element": "fire",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": true,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 3
+      }
     },
     "boss_skills": [
       {
@@ -4397,7 +5380,7 @@
         "display_name": "Phần Tâm Hỏa Chưởng",
         "radius": 85,
         "damage_multiplier": 1,
-        "warning_time": 0.45,
+        "warning_time": 2,
         "recovery": 0.3,
         "vermilion_version": 2,
         "basic": true,
@@ -4410,7 +5393,19 @@
         "cooldown": 2.8,
         "initial_cooldown": 0,
         "range": 600,
-        "element": "fire"
+        "element": "fire",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": true,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 3
+        }
       },
       {
         "id": "Z02",
@@ -4418,11 +5413,11 @@
         "display_name": "Lục Vũ Hỏa Trận",
         "radius": 150,
         "damage_multiplier": 0.2,
-        "warning_time": 0.2,
+        "warning_time": 2,
         "recovery": 0.3,
         "vermilion_version": 2,
         "half_angle": 1.15,
-        "duration": 2,
+        "duration": 4,
         "shot_count": 6,
         "shot_interval": 0.2,
         "flight_duration": 0.35,
@@ -4436,7 +5431,20 @@
         "cooldown": 7,
         "initial_cooldown": 3,
         "range": 600,
-        "element": "fire"
+        "element": "fire",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": true,
+          "active_duration": 2,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "Z03",
@@ -4444,10 +5452,10 @@
         "display_name": "Phượng Hoàng Phần Nguyên",
         "radius": 150,
         "damage_multiplier": 0.5,
-        "warning_time": 0,
+        "warning_time": 2,
         "recovery": 0.3,
         "vermilion_version": 2,
-        "duration": 2,
+        "duration": 4,
         "fall_interval": 0.5,
         "eruption_count": 4,
         "eruption_radius": 85,
@@ -4457,7 +5465,20 @@
         "cooldown": 10,
         "initial_cooldown": 6,
         "range": 750,
-        "element": "fire"
+        "element": "fire",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": true,
+          "active_duration": 2,
+          "hp_interrupt_fraction": 0.08,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "Z04",
@@ -4542,9 +5563,21 @@
       "display_name": "Phá Nham Quyền",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.35,
+      "warning_time": 2,
       "recovery": 0.3,
-      "element": "water"
+      "element": "water",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "reward": {
       "exp": 1,
@@ -4604,9 +5637,21 @@
       "display_name": "Xích Nha Phệ",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.35,
+      "warning_time": 2,
       "recovery": 0.3,
-      "element": "water"
+      "element": "water",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "reward": {
       "exp": 1,
@@ -4666,11 +5711,23 @@
       "display_name": "Thiết Giác Xung",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.65,
+      "warning_time": 2,
       "recovery": 0.3,
       "dash_distance": 160,
       "dash_duration": 0.5,
-      "element": "water"
+      "element": "water",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "reward": {
       "exp": 1,
@@ -4730,7 +5787,7 @@
       "display_name": "Chướng Độc Thóa",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.35,
+      "warning_time": 2,
       "recovery": 0.3,
       "projectile_speed": 260,
       "projectile_lifetime": 3.5,
@@ -4743,7 +5800,19 @@
           "tick_interval": 0.75
         }
       ],
-      "element": "water"
+      "element": "water",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": true,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 16,
+        "projectile_lifetime": 3.5
+      }
     },
     "reward": {
       "exp": 1,
@@ -4803,9 +5872,21 @@
       "display_name": "Lôi Liệt Trảo",
       "radius": 85,
       "damage_multiplier": 1,
-      "warning_time": 0.35,
+      "warning_time": 2,
       "recovery": 0.3,
-      "element": "water"
+      "element": "water",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "reward": {
       "exp": 1,
@@ -4865,11 +5946,23 @@
       "display_name": "Huyền Ảnh Tập",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.65,
+      "warning_time": 2,
       "recovery": 0.3,
       "dash_distance": 200,
       "dash_duration": 0.32,
-      "element": "water"
+      "element": "water",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "reward": {
       "exp": 1,
@@ -4929,12 +6022,24 @@
       "display_name": "Cốt Khí Phá",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.35,
+      "warning_time": 2,
       "recovery": 0.3,
       "projectile_speed": 320,
       "projectile_lifetime": 3.5,
       "hit_radius": 16,
-      "element": "water"
+      "element": "water",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": true,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 16,
+        "projectile_lifetime": 3.5
+      }
     },
     "reward": {
       "exp": 1,
@@ -4996,7 +6101,7 @@
       "display_name": "Bạch Hổ Tam Quyền",
       "radius": 100,
       "damage_multiplier": 0.35,
-      "warning_time": 0.2,
+      "warning_time": 2,
       "recovery": 0.3,
       "tiger_version": 2,
       "basic": true,
@@ -5008,7 +6113,19 @@
       "cooldown": 2,
       "initial_cooldown": 0,
       "range": 180,
-      "element": "metal"
+      "element": "metal",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "boss_skills": [
       {
@@ -5017,7 +6134,7 @@
         "display_name": "Bạch Hổ Tam Quyền",
         "radius": 100,
         "damage_multiplier": 0.35,
-        "warning_time": 0.2,
+        "warning_time": 2,
         "recovery": 0.3,
         "tiger_version": 2,
         "basic": true,
@@ -5029,7 +6146,19 @@
         "cooldown": 2,
         "initial_cooldown": 0,
         "range": 180,
-        "element": "metal"
+        "element": "metal",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "B02",
@@ -5037,7 +6166,7 @@
         "display_name": "Liên Hoàn Hổ Trảo",
         "radius": 110,
         "damage_multiplier": 1,
-        "warning_time": 0.3,
+        "warning_time": 2,
         "recovery": 0.3,
         "tiger_version": 2,
         "dash_distance": 260,
@@ -5053,7 +6182,19 @@
         "cooldown": 7,
         "initial_cooldown": 2,
         "range": 470,
-        "element": "metal"
+        "element": "metal",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "B03",
@@ -5061,7 +6202,7 @@
         "display_name": "Hổ Trận Tứ Phương",
         "radius": 210,
         "damage_multiplier": 1,
-        "warning_time": 0,
+        "warning_time": 2,
         "recovery": 0.3,
         "tiger_version": 2,
         "wave_duration": 0.55,
@@ -5080,7 +6221,19 @@
         "cooldown": 11,
         "initial_cooldown": 5,
         "range": 600,
-        "element": "metal"
+        "element": "metal",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "B04",
@@ -5088,13 +6241,13 @@
         "display_name": "Cuồng Dã",
         "radius": 320,
         "damage_multiplier": 0.05,
-        "warning_time": 0,
+        "warning_time": 2,
         "recovery": 0.3,
         "tiger_version": 2,
         "passive": true,
         "activation": "self_hp_below",
         "hp_below_pct": 0.5,
-        "duration": 6,
+        "duration": 8,
         "pulse_count": 6,
         "pulse_interval": 1,
         "wave_duration": 0.75,
@@ -5107,7 +6260,20 @@
         "cooldown": 300,
         "initial_cooldown": 0,
         "range": 1200,
-        "element": "metal"
+        "element": "metal",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "active_duration": 6,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       }
     ],
     "reward": {
@@ -5170,7 +6336,7 @@
       "display_name": "Phần Tâm Hỏa Chưởng",
       "radius": 85,
       "damage_multiplier": 1,
-      "warning_time": 0.45,
+      "warning_time": 2,
       "recovery": 0.3,
       "vermilion_version": 2,
       "basic": true,
@@ -5183,7 +6349,19 @@
       "cooldown": 2.8,
       "initial_cooldown": 0,
       "range": 600,
-      "element": "fire"
+      "element": "fire",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": true,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 3
+      }
     },
     "boss_skills": [
       {
@@ -5192,7 +6370,7 @@
         "display_name": "Phần Tâm Hỏa Chưởng",
         "radius": 85,
         "damage_multiplier": 1,
-        "warning_time": 0.45,
+        "warning_time": 2,
         "recovery": 0.3,
         "vermilion_version": 2,
         "basic": true,
@@ -5205,7 +6383,19 @@
         "cooldown": 2.8,
         "initial_cooldown": 0,
         "range": 600,
-        "element": "fire"
+        "element": "fire",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": true,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 3
+        }
       },
       {
         "id": "Z02",
@@ -5213,11 +6403,11 @@
         "display_name": "Lục Vũ Hỏa Trận",
         "radius": 150,
         "damage_multiplier": 0.2,
-        "warning_time": 0.2,
+        "warning_time": 2,
         "recovery": 0.3,
         "vermilion_version": 2,
         "half_angle": 1.15,
-        "duration": 2,
+        "duration": 4,
         "shot_count": 6,
         "shot_interval": 0.2,
         "flight_duration": 0.35,
@@ -5231,7 +6421,20 @@
         "cooldown": 7,
         "initial_cooldown": 3,
         "range": 600,
-        "element": "fire"
+        "element": "fire",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": true,
+          "active_duration": 2,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "Z03",
@@ -5239,10 +6442,10 @@
         "display_name": "Phượng Hoàng Phần Nguyên",
         "radius": 150,
         "damage_multiplier": 0.5,
-        "warning_time": 0,
+        "warning_time": 2,
         "recovery": 0.3,
         "vermilion_version": 2,
-        "duration": 2,
+        "duration": 4,
         "fall_interval": 0.5,
         "eruption_count": 4,
         "eruption_radius": 85,
@@ -5252,7 +6455,20 @@
         "cooldown": 10,
         "initial_cooldown": 6,
         "range": 750,
-        "element": "fire"
+        "element": "fire",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": true,
+          "active_duration": 2,
+          "hp_interrupt_fraction": 0.08,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "Z04",
@@ -5337,9 +6553,21 @@
       "display_name": "Phá Nham Quyền",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.35,
+      "warning_time": 2,
       "recovery": 0.3,
-      "element": "wood"
+      "element": "wood",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "reward": {
       "exp": 1,
@@ -5399,9 +6627,21 @@
       "display_name": "Xích Nha Phệ",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.35,
+      "warning_time": 2,
       "recovery": 0.3,
-      "element": "wood"
+      "element": "wood",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "reward": {
       "exp": 1,
@@ -5461,11 +6701,23 @@
       "display_name": "Thiết Giác Xung",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.65,
+      "warning_time": 2,
       "recovery": 0.3,
       "dash_distance": 160,
       "dash_duration": 0.5,
-      "element": "wood"
+      "element": "wood",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "reward": {
       "exp": 1,
@@ -5525,7 +6777,7 @@
       "display_name": "Chướng Độc Thóa",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.35,
+      "warning_time": 2,
       "recovery": 0.3,
       "projectile_speed": 260,
       "projectile_lifetime": 3.5,
@@ -5538,7 +6790,19 @@
           "tick_interval": 0.75
         }
       ],
-      "element": "wood"
+      "element": "wood",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": true,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 16,
+        "projectile_lifetime": 3.5
+      }
     },
     "reward": {
       "exp": 1,
@@ -5598,9 +6862,21 @@
       "display_name": "Lôi Liệt Trảo",
       "radius": 85,
       "damage_multiplier": 1,
-      "warning_time": 0.35,
+      "warning_time": 2,
       "recovery": 0.3,
-      "element": "wood"
+      "element": "wood",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "reward": {
       "exp": 1,
@@ -5660,11 +6936,23 @@
       "display_name": "Huyền Ảnh Tập",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.65,
+      "warning_time": 2,
       "recovery": 0.3,
       "dash_distance": 200,
       "dash_duration": 0.32,
-      "element": "wood"
+      "element": "wood",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "reward": {
       "exp": 1,
@@ -5724,12 +7012,24 @@
       "display_name": "Cốt Khí Phá",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.35,
+      "warning_time": 2,
       "recovery": 0.3,
       "projectile_speed": 320,
       "projectile_lifetime": 3.5,
       "hit_radius": 16,
-      "element": "wood"
+      "element": "wood",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": true,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 16,
+        "projectile_lifetime": 3.5
+      }
     },
     "reward": {
       "exp": 1,
@@ -5791,7 +7091,7 @@
       "display_name": "Bạch Hổ Tam Quyền",
       "radius": 100,
       "damage_multiplier": 0.35,
-      "warning_time": 0.2,
+      "warning_time": 2,
       "recovery": 0.3,
       "tiger_version": 2,
       "basic": true,
@@ -5803,7 +7103,19 @@
       "cooldown": 2,
       "initial_cooldown": 0,
       "range": 180,
-      "element": "metal"
+      "element": "metal",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "boss_skills": [
       {
@@ -5812,7 +7124,7 @@
         "display_name": "Bạch Hổ Tam Quyền",
         "radius": 100,
         "damage_multiplier": 0.35,
-        "warning_time": 0.2,
+        "warning_time": 2,
         "recovery": 0.3,
         "tiger_version": 2,
         "basic": true,
@@ -5824,7 +7136,19 @@
         "cooldown": 2,
         "initial_cooldown": 0,
         "range": 180,
-        "element": "metal"
+        "element": "metal",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "B02",
@@ -5832,7 +7156,7 @@
         "display_name": "Liên Hoàn Hổ Trảo",
         "radius": 110,
         "damage_multiplier": 1,
-        "warning_time": 0.3,
+        "warning_time": 2,
         "recovery": 0.3,
         "tiger_version": 2,
         "dash_distance": 260,
@@ -5848,7 +7172,19 @@
         "cooldown": 7,
         "initial_cooldown": 2,
         "range": 470,
-        "element": "metal"
+        "element": "metal",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "B03",
@@ -5856,7 +7192,7 @@
         "display_name": "Hổ Trận Tứ Phương",
         "radius": 210,
         "damage_multiplier": 1,
-        "warning_time": 0,
+        "warning_time": 2,
         "recovery": 0.3,
         "tiger_version": 2,
         "wave_duration": 0.55,
@@ -5875,7 +7211,19 @@
         "cooldown": 11,
         "initial_cooldown": 5,
         "range": 600,
-        "element": "metal"
+        "element": "metal",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "B04",
@@ -5883,13 +7231,13 @@
         "display_name": "Cuồng Dã",
         "radius": 320,
         "damage_multiplier": 0.05,
-        "warning_time": 0,
+        "warning_time": 2,
         "recovery": 0.3,
         "tiger_version": 2,
         "passive": true,
         "activation": "self_hp_below",
         "hp_below_pct": 0.5,
-        "duration": 6,
+        "duration": 8,
         "pulse_count": 6,
         "pulse_interval": 1,
         "wave_duration": 0.75,
@@ -5902,7 +7250,20 @@
         "cooldown": 300,
         "initial_cooldown": 0,
         "range": 1200,
-        "element": "metal"
+        "element": "metal",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "active_duration": 6,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       }
     ],
     "reward": {
@@ -5965,7 +7326,7 @@
       "display_name": "Phần Tâm Hỏa Chưởng",
       "radius": 85,
       "damage_multiplier": 1,
-      "warning_time": 0.45,
+      "warning_time": 2,
       "recovery": 0.3,
       "vermilion_version": 2,
       "basic": true,
@@ -5978,7 +7339,19 @@
       "cooldown": 2.8,
       "initial_cooldown": 0,
       "range": 600,
-      "element": "fire"
+      "element": "fire",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": true,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 3
+      }
     },
     "boss_skills": [
       {
@@ -5987,7 +7360,7 @@
         "display_name": "Phần Tâm Hỏa Chưởng",
         "radius": 85,
         "damage_multiplier": 1,
-        "warning_time": 0.45,
+        "warning_time": 2,
         "recovery": 0.3,
         "vermilion_version": 2,
         "basic": true,
@@ -6000,7 +7373,19 @@
         "cooldown": 2.8,
         "initial_cooldown": 0,
         "range": 600,
-        "element": "fire"
+        "element": "fire",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": true,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 3
+        }
       },
       {
         "id": "Z02",
@@ -6008,11 +7393,11 @@
         "display_name": "Lục Vũ Hỏa Trận",
         "radius": 150,
         "damage_multiplier": 0.2,
-        "warning_time": 0.2,
+        "warning_time": 2,
         "recovery": 0.3,
         "vermilion_version": 2,
         "half_angle": 1.15,
-        "duration": 2,
+        "duration": 4,
         "shot_count": 6,
         "shot_interval": 0.2,
         "flight_duration": 0.35,
@@ -6026,7 +7411,20 @@
         "cooldown": 7,
         "initial_cooldown": 3,
         "range": 600,
-        "element": "fire"
+        "element": "fire",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": true,
+          "active_duration": 2,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "Z03",
@@ -6034,10 +7432,10 @@
         "display_name": "Phượng Hoàng Phần Nguyên",
         "radius": 150,
         "damage_multiplier": 0.5,
-        "warning_time": 0,
+        "warning_time": 2,
         "recovery": 0.3,
         "vermilion_version": 2,
-        "duration": 2,
+        "duration": 4,
         "fall_interval": 0.5,
         "eruption_count": 4,
         "eruption_radius": 85,
@@ -6047,7 +7445,20 @@
         "cooldown": 10,
         "initial_cooldown": 6,
         "range": 750,
-        "element": "fire"
+        "element": "fire",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": true,
+          "active_duration": 2,
+          "hp_interrupt_fraction": 0.08,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "Z04",
@@ -6132,9 +7543,21 @@
       "display_name": "Phá Nham Quyền",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.35,
+      "warning_time": 2,
       "recovery": 0.3,
-      "element": "fire"
+      "element": "fire",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "reward": {
       "exp": 1,
@@ -6194,9 +7617,21 @@
       "display_name": "Xích Nha Phệ",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.35,
+      "warning_time": 2,
       "recovery": 0.3,
-      "element": "fire"
+      "element": "fire",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "reward": {
       "exp": 1,
@@ -6256,11 +7691,23 @@
       "display_name": "Thiết Giác Xung",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.65,
+      "warning_time": 2,
       "recovery": 0.3,
       "dash_distance": 160,
       "dash_duration": 0.5,
-      "element": "fire"
+      "element": "fire",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "reward": {
       "exp": 1,
@@ -6320,7 +7767,7 @@
       "display_name": "Chướng Độc Thóa",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.35,
+      "warning_time": 2,
       "recovery": 0.3,
       "projectile_speed": 260,
       "projectile_lifetime": 3.5,
@@ -6333,7 +7780,19 @@
           "tick_interval": 0.75
         }
       ],
-      "element": "fire"
+      "element": "fire",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": true,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 16,
+        "projectile_lifetime": 3.5
+      }
     },
     "reward": {
       "exp": 1,
@@ -6393,9 +7852,21 @@
       "display_name": "Lôi Liệt Trảo",
       "radius": 85,
       "damage_multiplier": 1,
-      "warning_time": 0.35,
+      "warning_time": 2,
       "recovery": 0.3,
-      "element": "fire"
+      "element": "fire",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "reward": {
       "exp": 1,
@@ -6455,11 +7926,23 @@
       "display_name": "Huyền Ảnh Tập",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.65,
+      "warning_time": 2,
       "recovery": 0.3,
       "dash_distance": 200,
       "dash_duration": 0.32,
-      "element": "fire"
+      "element": "fire",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "reward": {
       "exp": 1,
@@ -6519,12 +8002,24 @@
       "display_name": "Cốt Khí Phá",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.35,
+      "warning_time": 2,
       "recovery": 0.3,
       "projectile_speed": 320,
       "projectile_lifetime": 3.5,
       "hit_radius": 16,
-      "element": "fire"
+      "element": "fire",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": true,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 16,
+        "projectile_lifetime": 3.5
+      }
     },
     "reward": {
       "exp": 1,
@@ -6586,7 +8081,7 @@
       "display_name": "Bạch Hổ Tam Quyền",
       "radius": 100,
       "damage_multiplier": 0.35,
-      "warning_time": 0.2,
+      "warning_time": 2,
       "recovery": 0.3,
       "tiger_version": 2,
       "basic": true,
@@ -6598,7 +8093,19 @@
       "cooldown": 2,
       "initial_cooldown": 0,
       "range": 180,
-      "element": "metal"
+      "element": "metal",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "boss_skills": [
       {
@@ -6607,7 +8114,7 @@
         "display_name": "Bạch Hổ Tam Quyền",
         "radius": 100,
         "damage_multiplier": 0.35,
-        "warning_time": 0.2,
+        "warning_time": 2,
         "recovery": 0.3,
         "tiger_version": 2,
         "basic": true,
@@ -6619,7 +8126,19 @@
         "cooldown": 2,
         "initial_cooldown": 0,
         "range": 180,
-        "element": "metal"
+        "element": "metal",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "B02",
@@ -6627,7 +8146,7 @@
         "display_name": "Liên Hoàn Hổ Trảo",
         "radius": 110,
         "damage_multiplier": 1,
-        "warning_time": 0.3,
+        "warning_time": 2,
         "recovery": 0.3,
         "tiger_version": 2,
         "dash_distance": 260,
@@ -6643,7 +8162,19 @@
         "cooldown": 7,
         "initial_cooldown": 2,
         "range": 470,
-        "element": "metal"
+        "element": "metal",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "B03",
@@ -6651,7 +8182,7 @@
         "display_name": "Hổ Trận Tứ Phương",
         "radius": 210,
         "damage_multiplier": 1,
-        "warning_time": 0,
+        "warning_time": 2,
         "recovery": 0.3,
         "tiger_version": 2,
         "wave_duration": 0.55,
@@ -6670,7 +8201,19 @@
         "cooldown": 11,
         "initial_cooldown": 5,
         "range": 600,
-        "element": "metal"
+        "element": "metal",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "B04",
@@ -6678,13 +8221,13 @@
         "display_name": "Cuồng Dã",
         "radius": 320,
         "damage_multiplier": 0.05,
-        "warning_time": 0,
+        "warning_time": 2,
         "recovery": 0.3,
         "tiger_version": 2,
         "passive": true,
         "activation": "self_hp_below",
         "hp_below_pct": 0.5,
-        "duration": 6,
+        "duration": 8,
         "pulse_count": 6,
         "pulse_interval": 1,
         "wave_duration": 0.75,
@@ -6697,7 +8240,20 @@
         "cooldown": 300,
         "initial_cooldown": 0,
         "range": 1200,
-        "element": "metal"
+        "element": "metal",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "active_duration": 6,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       }
     ],
     "reward": {
@@ -6760,7 +8316,7 @@
       "display_name": "Phần Tâm Hỏa Chưởng",
       "radius": 85,
       "damage_multiplier": 1,
-      "warning_time": 0.45,
+      "warning_time": 2,
       "recovery": 0.3,
       "vermilion_version": 2,
       "basic": true,
@@ -6773,7 +8329,19 @@
       "cooldown": 2.8,
       "initial_cooldown": 0,
       "range": 600,
-      "element": "fire"
+      "element": "fire",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": true,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 3
+      }
     },
     "boss_skills": [
       {
@@ -6782,7 +8350,7 @@
         "display_name": "Phần Tâm Hỏa Chưởng",
         "radius": 85,
         "damage_multiplier": 1,
-        "warning_time": 0.45,
+        "warning_time": 2,
         "recovery": 0.3,
         "vermilion_version": 2,
         "basic": true,
@@ -6795,7 +8363,19 @@
         "cooldown": 2.8,
         "initial_cooldown": 0,
         "range": 600,
-        "element": "fire"
+        "element": "fire",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": true,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 3
+        }
       },
       {
         "id": "Z02",
@@ -6803,11 +8383,11 @@
         "display_name": "Lục Vũ Hỏa Trận",
         "radius": 150,
         "damage_multiplier": 0.2,
-        "warning_time": 0.2,
+        "warning_time": 2,
         "recovery": 0.3,
         "vermilion_version": 2,
         "half_angle": 1.15,
-        "duration": 2,
+        "duration": 4,
         "shot_count": 6,
         "shot_interval": 0.2,
         "flight_duration": 0.35,
@@ -6821,7 +8401,20 @@
         "cooldown": 7,
         "initial_cooldown": 3,
         "range": 600,
-        "element": "fire"
+        "element": "fire",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": true,
+          "active_duration": 2,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "Z03",
@@ -6829,10 +8422,10 @@
         "display_name": "Phượng Hoàng Phần Nguyên",
         "radius": 150,
         "damage_multiplier": 0.5,
-        "warning_time": 0,
+        "warning_time": 2,
         "recovery": 0.3,
         "vermilion_version": 2,
-        "duration": 2,
+        "duration": 4,
         "fall_interval": 0.5,
         "eruption_count": 4,
         "eruption_radius": 85,
@@ -6842,7 +8435,20 @@
         "cooldown": 10,
         "initial_cooldown": 6,
         "range": 750,
-        "element": "fire"
+        "element": "fire",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": true,
+          "active_duration": 2,
+          "hp_interrupt_fraction": 0.08,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "Z04",
@@ -6927,9 +8533,21 @@
       "display_name": "Phá Nham Quyền",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.35,
+      "warning_time": 2,
       "recovery": 0.3,
-      "element": "earth"
+      "element": "earth",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "reward": {
       "exp": 1,
@@ -6989,9 +8607,21 @@
       "display_name": "Xích Nha Phệ",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.35,
+      "warning_time": 2,
       "recovery": 0.3,
-      "element": "earth"
+      "element": "earth",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "reward": {
       "exp": 1,
@@ -7051,11 +8681,23 @@
       "display_name": "Thiết Giác Xung",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.65,
+      "warning_time": 2,
       "recovery": 0.3,
       "dash_distance": 160,
       "dash_duration": 0.5,
-      "element": "earth"
+      "element": "earth",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "reward": {
       "exp": 1,
@@ -7115,7 +8757,7 @@
       "display_name": "Chướng Độc Thóa",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.35,
+      "warning_time": 2,
       "recovery": 0.3,
       "projectile_speed": 260,
       "projectile_lifetime": 3.5,
@@ -7128,7 +8770,19 @@
           "tick_interval": 0.75
         }
       ],
-      "element": "earth"
+      "element": "earth",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": true,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 16,
+        "projectile_lifetime": 3.5
+      }
     },
     "reward": {
       "exp": 1,
@@ -7188,9 +8842,21 @@
       "display_name": "Lôi Liệt Trảo",
       "radius": 85,
       "damage_multiplier": 1,
-      "warning_time": 0.35,
+      "warning_time": 2,
       "recovery": 0.3,
-      "element": "earth"
+      "element": "earth",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "reward": {
       "exp": 1,
@@ -7250,11 +8916,23 @@
       "display_name": "Huyền Ảnh Tập",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.65,
+      "warning_time": 2,
       "recovery": 0.3,
       "dash_distance": 200,
       "dash_duration": 0.32,
-      "element": "earth"
+      "element": "earth",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "reward": {
       "exp": 1,
@@ -7314,12 +8992,24 @@
       "display_name": "Cốt Khí Phá",
       "radius": 65,
       "damage_multiplier": 1,
-      "warning_time": 0.35,
+      "warning_time": 2,
       "recovery": 0.3,
       "projectile_speed": 320,
       "projectile_lifetime": 3.5,
       "hit_radius": 16,
-      "element": "earth"
+      "element": "earth",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": true,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 16,
+        "projectile_lifetime": 3.5
+      }
     },
     "reward": {
       "exp": 1,
@@ -7381,7 +9071,7 @@
       "display_name": "Bạch Hổ Tam Quyền",
       "radius": 100,
       "damage_multiplier": 0.35,
-      "warning_time": 0.2,
+      "warning_time": 2,
       "recovery": 0.3,
       "tiger_version": 2,
       "basic": true,
@@ -7393,7 +9083,19 @@
       "cooldown": 2,
       "initial_cooldown": 0,
       "range": 180,
-      "element": "metal"
+      "element": "metal",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": false,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 5
+      }
     },
     "boss_skills": [
       {
@@ -7402,7 +9104,7 @@
         "display_name": "Bạch Hổ Tam Quyền",
         "radius": 100,
         "damage_multiplier": 0.35,
-        "warning_time": 0.2,
+        "warning_time": 2,
         "recovery": 0.3,
         "tiger_version": 2,
         "basic": true,
@@ -7414,7 +9116,19 @@
         "cooldown": 2,
         "initial_cooldown": 0,
         "range": 180,
-        "element": "metal"
+        "element": "metal",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "B02",
@@ -7422,7 +9136,7 @@
         "display_name": "Liên Hoàn Hổ Trảo",
         "radius": 110,
         "damage_multiplier": 1,
-        "warning_time": 0.3,
+        "warning_time": 2,
         "recovery": 0.3,
         "tiger_version": 2,
         "dash_distance": 260,
@@ -7438,7 +9152,19 @@
         "cooldown": 7,
         "initial_cooldown": 2,
         "range": 470,
-        "element": "metal"
+        "element": "metal",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "B03",
@@ -7446,7 +9172,7 @@
         "display_name": "Hổ Trận Tứ Phương",
         "radius": 210,
         "damage_multiplier": 1,
-        "warning_time": 0,
+        "warning_time": 2,
         "recovery": 0.3,
         "tiger_version": 2,
         "wave_duration": 0.55,
@@ -7465,7 +9191,19 @@
         "cooldown": 11,
         "initial_cooldown": 5,
         "range": 600,
-        "element": "metal"
+        "element": "metal",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "B04",
@@ -7473,13 +9211,13 @@
         "display_name": "Cuồng Dã",
         "radius": 320,
         "damage_multiplier": 0.05,
-        "warning_time": 0,
+        "warning_time": 2,
         "recovery": 0.3,
         "tiger_version": 2,
         "passive": true,
         "activation": "self_hp_below",
         "hp_below_pct": 0.5,
-        "duration": 6,
+        "duration": 8,
         "pulse_count": 6,
         "pulse_interval": 1,
         "wave_duration": 0.75,
@@ -7492,7 +9230,20 @@
         "cooldown": 300,
         "initial_cooldown": 0,
         "range": 1200,
-        "element": "metal"
+        "element": "metal",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": false,
+          "active_duration": 6,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       }
     ],
     "reward": {
@@ -7555,7 +9306,7 @@
       "display_name": "Phần Tâm Hỏa Chưởng",
       "radius": 85,
       "damage_multiplier": 1,
-      "warning_time": 0.45,
+      "warning_time": 2,
       "recovery": 0.3,
       "vermilion_version": 2,
       "basic": true,
@@ -7568,7 +9319,19 @@
       "cooldown": 2.8,
       "initial_cooldown": 0,
       "range": 600,
-      "element": "fire"
+      "element": "fire",
+      "cast_policy": {
+        "version": 1,
+        "warning_seconds": 2,
+        "interrupt_recovery": 1,
+        "lock_at": "cast_start",
+        "cancel_consumes_cooldown": true,
+        "active_warning_time": 0,
+        "silence_interrupts": true,
+        "hp_interrupt_fraction": 0,
+        "projectile_hit_radius": 18,
+        "projectile_lifetime": 3
+      }
     },
     "boss_skills": [
       {
@@ -7577,7 +9340,7 @@
         "display_name": "Phần Tâm Hỏa Chưởng",
         "radius": 85,
         "damage_multiplier": 1,
-        "warning_time": 0.45,
+        "warning_time": 2,
         "recovery": 0.3,
         "vermilion_version": 2,
         "basic": true,
@@ -7590,7 +9353,19 @@
         "cooldown": 2.8,
         "initial_cooldown": 0,
         "range": 600,
-        "element": "fire"
+        "element": "fire",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": true,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 3
+        }
       },
       {
         "id": "Z02",
@@ -7598,11 +9373,11 @@
         "display_name": "Lục Vũ Hỏa Trận",
         "radius": 150,
         "damage_multiplier": 0.2,
-        "warning_time": 0.2,
+        "warning_time": 2,
         "recovery": 0.3,
         "vermilion_version": 2,
         "half_angle": 1.15,
-        "duration": 2,
+        "duration": 4,
         "shot_count": 6,
         "shot_interval": 0.2,
         "flight_duration": 0.35,
@@ -7616,7 +9391,20 @@
         "cooldown": 7,
         "initial_cooldown": 3,
         "range": 600,
-        "element": "fire"
+        "element": "fire",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": true,
+          "active_duration": 2,
+          "hp_interrupt_fraction": 0,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "Z03",
@@ -7624,10 +9412,10 @@
         "display_name": "Phượng Hoàng Phần Nguyên",
         "radius": 150,
         "damage_multiplier": 0.5,
-        "warning_time": 0,
+        "warning_time": 2,
         "recovery": 0.3,
         "vermilion_version": 2,
-        "duration": 2,
+        "duration": 4,
         "fall_interval": 0.5,
         "eruption_count": 4,
         "eruption_radius": 85,
@@ -7637,7 +9425,20 @@
         "cooldown": 10,
         "initial_cooldown": 6,
         "range": 750,
-        "element": "fire"
+        "element": "fire",
+        "cast_policy": {
+          "version": 1,
+          "warning_seconds": 2,
+          "interrupt_recovery": 1,
+          "lock_at": "cast_start",
+          "cancel_consumes_cooldown": true,
+          "active_warning_time": 0,
+          "silence_interrupts": true,
+          "active_duration": 2,
+          "hp_interrupt_fraction": 0.08,
+          "projectile_hit_radius": 18,
+          "projectile_lifetime": 5
+        }
       },
       {
         "id": "Z04",

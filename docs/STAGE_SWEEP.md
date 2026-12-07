@@ -1,5 +1,7 @@
 # Campaign sweep operations (C144)
 
+Quy tắc mở khóa và bảng thưởng stage hiện hành: [Stage rules](STAGE_RULES.md).
+
 Player flow, grading boundaries, rewards, current dialog/widget and ticket commerce
 are documented in the [Vietnamese feature guide](../../client/docs/STAGE_SWEEP.md).
 
@@ -171,7 +173,7 @@ server combat simulation or verifiable combat evidence and is not implied by
 server-side reward calculation.
 
 ## Hi?n th? th??ng ho?n th?nh stage (1.0.4)
-Vé càn quét được cấp khi thắng trận thường: 25% không vé, 60% một vé, 15% hai vé; không có khi thua, tập luyện hoặc càn quét. Boss ở stage 5 và 10 của arc 1–8, mode Legend, có 70% rơi một loại mảnh pháp bảo đúng hệ boss, số lượng 1–3. Arc 1–5 rơi mảnh Hạ phẩm; arc 6–8 rơi mảnh Trung phẩm. Đây là thưởng khi kết toán ải, không phải vật rơi trong một đợt. Danh sách `completion_loot` do server tính để xem trước; đăng nhập lại sau khi cập nhật catalog.
+Vé càn quét được cấp khi thắng trận thường: 25% không vé, 60% một vé, 15% hai vé; không có khi thua, tập luyện hoặc càn quét. Các loại thưởng như đá hệ, Thiên Tinh, vé quét và mảnh pháp bảo được tung độc lập, nên một lần clear có thể nhận đồng thời nhiều loại. Trong loại đá hệ, mỗi lần chỉ chọn một hệ theo trọng số cấu hình. Boss ở stage 5 và 10 của arc 1–8, mode Legend, có 30% rơi mảnh pháp bảo đúng hệ boss: sau khi trúng, tung số lượng 1/2/3 mảnh với tỷ lệ 70%/20%/10%, rồi chọn một loại mảnh cho toàn bộ số lượng. Arc 1–5 rơi mảnh Hạ phẩm; arc 6–8 rơi mảnh Trung phẩm. Đây là thưởng khi kết toán ải, không phải vật rơi trong một đợt. Danh sách `completion_loot` do server tính để xem trước; đăng nhập lại sau khi cập nhật catalog.
 
 ## Instant completion (C144 v1.4.0)
 Double-click or double-tap the Home sweep minimap to request an up-to-date quote and confirm immediate completion. Cost is 5 gems per round not yet due, including the current unfinished round. Due rounds cost no gems. Normal tickets and stamina are still consumed, and every remaining round rolls standard sweep rewards/EXP. Close the dialog to continue waiting. Insufficient gems or transaction conflicts leave the paid completion uncommitted; retry refreshes status. Completed-session replay cannot charge twice. Backend RPC: finish_sweep {session_id,max_cost_gems}; quote in status response instant_finish {unit_cost_gems,remaining_rounds,cost_gems}. Deploy the rebuilt runtime before using the new client action.

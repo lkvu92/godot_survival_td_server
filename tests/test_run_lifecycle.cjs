@@ -77,7 +77,7 @@ c.parseJsonb = x => typeof x === 'string' ? JSON.parse(x) : x;
 c.progressionReconcileLevelUnlocks = () => {};
 c.eventRecord = () => {};
 c.talismanCreateStageRun = () => ({run:{run_id:'new-run',status:'active'},version:db['player_stage_runs:active'].version});
-const stageNk={...nk,sqlQuery(sql,args){if(sql.includes('FROM game_stages WHERE id'))return[{id:'stage_0_1',arc_id:'arc_0',sort_order:1}];return sql.includes('stamina_cost')?[{stamina_cost:5}]:nk.sqlQuery(sql,args);}};
+const stageNk={...nk,sqlQuery(sql,args){if(sql.includes('FROM game_stages s JOIN game_stage_levels l'))return[{stage_id:'stage_0_1',arc_id:'arc_0',level_id:'normal'}];if(sql.includes('FROM game_stages WHERE id'))return[{id:'stage_0_1',arc_id:'arc_0',sort_order:1}];return sql.includes('stamina_cost')?[{stamina_cost:5}]:nk.sqlQuery(sql,args);}};
 stage().status='settled'; // Previous regression fixture left an active run; a new start now correctly excludes it.
 const missingRules=JSON.parse(fn('startStage')({userId:'u'},{},stageNk,JSON.stringify({combat_items_protocol:1,stage_id:'stage_0_1',level_id:'normal'})));
 assert.equal(missingRules.code,'SWEEP_CONFIG_INVALID');assert.equal(profile().stamina,80,'Missing grading rules must block before charging stamina');
@@ -86,7 +86,7 @@ const gatedNk={...stageNk,sqlQuery(sql,args){if(sql.startsWith('SELECT stage_rul
 const gated=JSON.parse(fn('startStage')({userId:'u'},{},gatedNk,JSON.stringify({combat_items_protocol:1,stage_id:'stage_0_1',level_id:'normal'})));
 assert.equal(gated.code,'STAGE_LEVEL_REQUIRED');assert.equal(gated.required_level,70);assert.equal(profile().stamina,80,'level requirement blocks before stamina charge');
 const started=JSON.parse(fn('startStage')({userId:'u'},{},stageNk,JSON.stringify({combat_items_protocol:1,stage_id:'stage_0_1',level_id:'normal'})));
-assert(started.success); assert.equal(profile().stamina,75,'Starting a stage must debit from the full paid stamina balance');
+assert(started.success,JSON.stringify(started)); assert.equal(profile().stamina,75,'Starting a stage must debit from the full paid stamina balance');
 console.log('PASS run lifecycle: exit/retry/stale/terminal/expired/CAS, tribulation penalty once, fresh login vs refresh, paid stamina and daily-pack preservation');
 
 // A valid/unexpired durable match must also end on a new login, never become resumable.

@@ -1851,9 +1851,11 @@ function economyCampaignLootRows(value:unknown,strict:boolean=false):Record<stri
             result[key]=economyCampaignNumber(row[key],0,1);
         if(row.weight!==undefined)result.weight=economyCampaignNumber(row.weight,0,1000000000);
         if(row.min_qty!==undefined){
-            const minimum=economyCampaignNumber(row.min_qty,1,Number(result.quantity),true);
-            if(result.group!=='fragment')throw Error('MATCH_REWARD_RULES_INVALID');
-            result.min_qty=minimum;
+            // Catalog quantity bounds are already resolved by sweepRewardTable.
+            // Only fragment rolls need their lower bound in the frozen snapshot.
+            if(result.group==='fragment')
+                result.min_qty=economyCampaignNumber(row.min_qty,1,Number(result.quantity),true);
+            else if(strict)throw Error('MATCH_REWARD_RULES_INVALID');
         }
         if(row.quantity_outcomes!==undefined){
             if(result.group!=='fragment'||!Array.isArray(row.quantity_outcomes)||row.quantity_outcomes.length!==3||Number(result.quantity)!==3)throw Error('MATCH_REWARD_RULES_INVALID');
@@ -2580,7 +2582,8 @@ function economyCampaignResolveWave(doc:any,framework:any,difficulty:string,seed
             for(const mode of ['normal','epic','legend']){
                 const override=(entry.difficulty_overrides||{})[mode]||{};
                 if(!ecObject(override)||Object.keys(override).some(k=>!['level','skills','skills_by_element','loadout_template_id'].includes(k)))throw Error('MATCH_WAVE_INPUTS_INVALID');
-                if(ecValidateEntry(Object.assign({},entry,override),framework,doc))throw Error('MATCH_WAVE_INPUTS_INVALID');
+                if(['skills','skills_by_element','loadout_template_id'].filter(key=>Object.prototype.hasOwnProperty.call(override,key)).length>1)throw Error('MATCH_WAVE_INPUTS_INVALID');
+                if(ecValidateEntry(ecEffectiveEntry(entry,override),framework,doc))throw Error('MATCH_WAVE_INPUTS_INVALID');
             }
             if(!Number.isSafeInteger(entry.exp)||entry.exp<0)throw Error('MATCH_WAVE_INPUTS_INVALID');
             total_count+=entry.count;total_exp+=entry.count*entry.exp;
@@ -2625,7 +2628,7 @@ function economyCampaignWaveInputs(document:unknown,frameworkInput:unknown,diffi
         species.add(String(entry.species_id));
         const overrides=economyHeroObject(entry.difficulty_overrides||{});
         for(const mode of ['normal','epic','legend']){
-            const effective=Object.assign({},entry,overrides[mode]||{});
+            const effective=ecEffectiveEntry(entry,overrides[mode]||{});
             let branches:unknown[];
             if(effective.loadout_template_id){
                 const id=String(effective.loadout_template_id);templates.add(id);branches=Object.values(economyHeroObject(pool[id]));

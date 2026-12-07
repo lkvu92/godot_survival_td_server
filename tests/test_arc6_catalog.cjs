@@ -60,7 +60,8 @@ const totals = Object.fromEntries(ELEMENTS.map(e=>[e,0]));
 let waves=0,units=0;
 for (const [si,stage] of built.stages.entries()) {
   assert.equal(stage.arc_id,ARC);
-  assert.equal(stage.level,51+si);
+  assert.equal(stage.level,require('../tools/c239_role_balance.cjs').stageLevel([50,60],si+1));
+  assert.equal(stage.stage_rules.required_user_level,require('../tools/c239_role_balance.cjs').gateLevel([45,60],si+1));
   assert.equal(stage.stage_rules.balance_reference_level,51+si);
   assert.deepEqual(stage.stage_rules.stat_curve,{model:'shared_hp_atk_def_linear_v1',wave_1:ARC6_STAGE_STAT_CURVE[si][0],wave_20:ARC6_STAGE_STAT_CURVE[si][1]});
   assert.deepEqual(Object.values(stage.stage_rules.element_weights),[20,20,20,20,20]);
@@ -103,8 +104,9 @@ for (const [si,stage] of built.stages.entries()) {
     for (const table of tables) {
       const rune=table.filter(x=>x.group==='rune');
       assert(rune.length>0);
-      assert(Math.abs(rune.reduce((sum,r)=>sum+r.weight,0)-100)<1e-7);
-      for (const element of ELEMENTS) assert(Math.abs(rune.filter(r=>r.item_id.includes('_'+element+'_')).reduce((sum,r)=>sum+r.weight,0)-20)<1e-7,'20% per rune element');
+      const totalWeight=rune.reduce((sum,r)=>sum+r.weight,0);
+      assert(Number.isFinite(totalWeight)&&totalWeight>0&&rune.every(r=>Number.isFinite(r.weight)&&r.weight>0),'valid relative rune weights');
+      for (const element of ELEMENTS) assert(Math.abs(rune.filter(r=>r.item_id.includes('_'+element+'_')).reduce((sum,r)=>sum+r.weight,0)/totalWeight-.2)<1e-7,'20% per rune element independent of relative weight units');
       for (const r of rune) {
         if (mode==='normal') assert(r.item_id.endsWith('_low'));
         if (mode==='epic') assert(r.item_id.endsWith('_medium'));

@@ -1,6 +1,6 @@
 # C144 Stage grades and campaign sweep
 
-Version: 1.6.0 | Status: ACTIVE | Date: 2026-12-05
+Version: 1.6.1 | Status: ACTIVE | Date: 2026-12-05
 
 ## Authority and schema
 
@@ -8,7 +8,8 @@ Revision 1.4.4: Settlement persists non-multipliable campaign/tower ticket grant
 
 | Version | Date | Change |
 |---|---|---|
-| 1.6.0 | 2026-12-05 | Roll each stone element independently; reduce Legend boss fragment chance to 30%, then roll 1/2/3 fragments at 70%/20%/10% and select one item type. |
+| 1.6.1 | 2026-12-05 | Ignore catalog min_qty/max_qty on ordinary stone/item lines after quantity resolution; preserve min_qty only for fragment snapshots. Prevent MATCH_REWARD_RULES_INVALID at stage start. |
+| 1.6.0 | 2026-12-05 | Roll reward categories independently; select at most one element within the stone category. Reduce Legend boss fragment chance to 30%, then roll 1/2/3 fragments at 70%/20%/10% and select one item type. |
 | 1.5.0 | 2026-12-05 | Separate stone and Heavenly Crystal tiers by mode; author fixed boss-element talisman fragments for Legend stage 5/10 in arcs 1–8. |
 | 1.4.4 | 2026-10-26 | Preserve ticket grants in result summaries without applying grade/ad multipliers or granting twice. |
 
@@ -59,7 +60,7 @@ Use cards as the shared offer category and Thẻ as its player label. Remove tic
 
 Documentation: [Vietnamese feature guide](../../../client/docs/STAGE_SWEEP.md), [backend operations](../../../server/docs/STAGE_SWEEP.md). Current UI/commerce sections supersede historical layouts described in earlier changelog entries.
 
-## Completion reward visibility (1.0.4)
+## Completion reward visibility (historical 1.0.4; current rates in 1.6.0 below)
 Stage-level config includes completion_loot derived server-side from the same sweepRewardTable used by combat settlement, at S/base quantities, plus ordinary-combat-only ticket outcomes. Existing raw loot tables remain intact. Training/admin have no ticket or fragment preview. Ticket row exposes quantity_outcomes [{quantity:0,probability:.25},{quantity:1,probability:.60},{quantity:2,probability:.15}] from published sweep rules, drop_rate=.75, min_qty=0,max_qty=2. Ticket rewards remain independently rolled once only on ordinary victory, outside grade/ads and never sweep. Fragment preview exposes effective unconditional probability group_drop_rate*weight/sum(weight), preserving the 70% group roll and conditional 85/15 tier, 75/25 element distribution for final campaign boss Legend only. Client displays server completion_loot without local gameplay rules, with quantity/probability tooltip. Regression: real local catalog roll simulations and server config/settlement shared reward table, no tickets for losses/training/sweep, no fragments on normal/epic/nonfinal.
 
 ### 1.0.4 verification
@@ -85,7 +86,7 @@ Startup no longer invokes sweepMigratePublishedConfig or restores the campaign t
 
 Changelog 1.4.5: remove automatic content repair on startup under C119 v2.0.0.
 
-## Legend boss fragments (1.5.0)
+## Legend boss fragments (historical 1.5.0; superseded by 1.6.0 below)
 
 Normal stage loot uses low element stones and Thiên Tinh Hạ; Epic uses medium
 element stones and Thiên Tinh Trung; Legend uses the existing `rune_*_high`
@@ -116,13 +117,12 @@ enabling this runtime; missing or invalid rows must not be silently restored.
 
 ## Independent item rolls (1.6.0)
 
-Each configured element stone is an independent Bernoulli reward line using
-its own authored `drop_rate`; a clear can grant several stone elements. Stone,
-campaign ticket, Heavenly Crystal, talisman fragment and other item lines are
-rolled independently, so they can all appear in one successful clear. Existing
-stone `base_quantity` and grade multipliers are retained. New stone rows omit
-the legacy `group: rune` marker and weight. Old frozen reward snapshots with
-that marker retain the previous exclusive selection behavior.
+Reward categories roll independently: element stone, campaign ticket, Heavenly
+Crystal, talisman fragment and other item lines can appear in one successful
+clear. Within the element-stone category, select exactly one element using the
+authored weights; multiple stone elements cannot appear from one clear. Existing
+stone `base_quantity` and grade multipliers are retained. Stone rows keep the
+`group: rune` marker and weight in new and old frozen reward snapshots.
 
 Legend boss fragments use one independent group roll at 30%. On success,
 quantity is selected first: one at 70%, two at 20%, three at 10%. Then one
@@ -132,3 +132,13 @@ fragment rows. Old snapshots without outcomes retain the prior uniform 1–3
 quantity roll and their snapshotted group chance. The read-only completion
 preview displays each item's unconditional chance and the conditional quantity
 distribution; it does not grant loot. Defeat still grants no stage loot.
+
+## Raw catalog quantity bounds (1.6.1)
+
+Authored stone and ordinary item rows may contain `min_qty`/`max_qty` as catalog
+metadata. After `sweepRewardTable` resolves their grade-adjusted `quantity`, the
+frozen match reward snapshot retains only the resolved quantity and roll fields.
+Only fragment rows retain `min_qty`, because the fragment roll still needs a
+conditional quantity range. Snapshot readers continue to reject `min_qty` on
+non-fragment rows. Test snapshot compilation against the real campaign catalog,
+including rows with authored bounds, before publishing a runtime build.

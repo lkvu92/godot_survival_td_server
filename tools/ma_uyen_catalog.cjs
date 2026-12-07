@@ -1,12 +1,13 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { applyBossFragmentRows, applyModeCrystalTiers, applyModeStoneTiers, applyIndependentStoneRolls } = require('./stage_boss_fragments.cjs');
+const { applyBossFragmentRows, applyModeCrystalTiers, applyModeStoneTiers, applyExclusiveStoneGroup } = require('./stage_boss_fragments.cjs');
 
 function build(root = path.resolve(__dirname, '..')) {
     const read = name => JSON.parse(fs.readFileSync(path.join(root, 'data', name + '.json'), 'utf8'));
     const authored = read('c287_ma_uyen_authoring');
     const previousLevels = read('stage_levels');
+    const recommendedPower = read('c287_ma_uyen_recommended_power');
     const atlas = JSON.parse(fs.readFileSync(path.resolve(root, '../client/data/atlas_registry.json'), 'utf8'));
     const draft = { catalog: {}, visual_set: {}, visual_asset: {}, skill: {}, stage_entry: {} };
     const asset_sources = {};
@@ -22,7 +23,7 @@ function build(root = path.resolve(__dirname, '..')) {
         draft.visual_set[id] = {
             display_name: species.display_name,
             attack_type: role === 'ranger' || isBoss ? 'ranged' : 'melee',
-            visual_scale: isBoss ? 0.48 : 0.26,
+            visual_scale: isBoss ? 0.48 : id === 'ma_linh_ha' ? 0.221 : 0.26,
             is_boss: isBoss,
         };
         for (const slot of slots) {
@@ -51,9 +52,10 @@ function build(root = path.resolve(__dirname, '..')) {
             const preceding = index === 0 ? 'stage_7_10' : authored.stages[index - 1].id;
             levels.push({
                 ...structuredClone(source), id: stage.id + '_' + difficulty, stage_id: stage.id,
+                recommended_power: recommendedPower[stage.id + '|' + difficulty].power,
                 description: 'Ma Uyên',
                 enemy_modifiers: {},
-                stage_rules: { recommendation: { model: 'arc8_pending_runtime', requires_balance_reaudit: true } },
+                stage_rules: { recommendation: { model: 'godot_framework_v2_full_run_mortal_v1', reference_hero_level: recommendedPower[stage.id + '|' + difficulty].reference_hero_level, clear_rate_target: 0.8, seeds: 5, checkpoint_wave: recommendedPower[stage.id + '|' + difficulty].checkpoint_wave, mode_floor_policy: 'normal_measured_epic_115pct_legend_125pct_v1' } },
                 unlock_condition: rank === 0 ? { stage_id: preceding, level_id: 'normal' } :
                     { stage_id: stage.id, level_id: difficulties[rank - 1] },
             });
@@ -85,7 +87,7 @@ function build(root = path.resolve(__dirname, '..')) {
     applyBossFragmentRows(levels, root);
     applyModeCrystalTiers(levels);
     applyModeStoneTiers(levels);
-    applyIndependentStoneRolls(levels);
+    applyExclusiveStoneGroup(levels);
     return { arcs: [authored.arc], stages, stage_levels: levels, asset_sources, draft };
 }
 

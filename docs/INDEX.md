@@ -1,3 +1,15 @@
+- [C295 Enemy cast policy](contracts/C295_ENEMY_CAST_POLICY.md) v0.2.0 IN_PROGRESS:2s warning/lock and interruption, Z04 unchanged.
+- [Chu Tước — mô tả bộ skill](CHU_TUOC_SKILLS.md): runtime Z01–Z04 và kế hoạch báo né/ngắt đã duyệt; Niết Bàn Trọng Sinh giữ nguyên, ngoại lệ2s/ngắt.
+- [C294 Arc7 mode skills](contracts/C294_ARC7_MODE_SKILLS.md) v0.2.0 IN_PROGRESS:86 fixed-element payloads,18 behaviours, boss phases and two transparent marks; deployment/device/balance pending.
+- [C293 Arc6 Ngũ Tổ Quy Khư mode skills](contracts/C293_ARC6_MODE_SKILLS.md) v0.2.0 (IN_PROGRESS): technical implementation verified; 138 payloads, 600-wave fixture, reused atlas VFX; publication/device/balance pending.
+- [C292 Arc 5 difficulty skills](contracts/C292_ARC5_MODE_SKILLS.md) v0.3.0 (IN_PROGRESS): earth traits, gravity fields, damage-break shell and destroyable nodes.
+- [C291 Arc 4 difficulty skill behaviours](contracts/C291_ARC4_MODE_SKILLS.md) v0.1.0 (IN_PROGRESS): twelve metal trait candidates, runtime and VFX gates pending.
+- [C290 Arc 3 difficulty skill behaviours](contracts/C290_ARC3_MODE_SKILLS.md) v1.0.0 (ACTIVE_LOCAL): twelve wood additions; local release 37, authenticated readback and technical gates verified.
+- [C289 Arc 2 difficulty skill behaviours](contracts/C289_ARC2_MODE_SKILLS.md) v1.0.0 (ACTIVE): twelve water/ice additions, no raw snapshot overlays; local release 30 and technical gates verified.
+- [C288 Arc 1 difficulty skill behaviours](contracts/C288_ARC1_MODE_SKILLS.md) v1.0.1 (ACTIVE): Arc 1 local technical implementation verified; twelve additions, preserved Normal, counterplay/lifecycle/VFX; raster polish and balance deferred.
+- [C239 enemy growth and explicit difficulty loadouts](contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md) v1.7.6: Arc 1–8 creep and boss HP/ATK/DEF growth increases 15%; explicit skill lists replace inherited Normal templates across compilation, projection and frozen run inputs.
+- [C237 boss economy rebuild](contracts/C237_ARC7_VAN_YEU_CO_LINH.md) v1.8.3: preserve existing Legend boss rewards and authored-element fragments; no seed/DB reward changes.
+- [C221 reward fixture maintenance](contracts/C221_ARC6_NGU_TO_QUY_KHU.md) v1.1.2: backend tests use current explicit boss awards; no runtime or reward changes.
 - [C286 Khai Khiếu (Chu Thiên Tinh Đồ)](contracts/C286_MERIDIAN_SYSTEM.md) v1.1.0 (ACTIVE)
 - [C285 Di tich](contracts/C285_RUINS.md) v1.7.0 (IMPLEMENTING)
 - [C277 current dev runtime](reports/C277_DEV_RUNTIME_STATUS_20261124.json): cohort active on sv1/sv2, eight flags enabled, restricted runtime/export identities; one explicit legacy exclusion.
@@ -157,7 +169,7 @@ C250 operations: [runbook](ARCHIVE_RECOVERY_RUNBOOK.md), contract 1.0.0 TESTED_S
 
 - [C137 Layered talisman skills](contracts/C137_LAYERED_TALISMAN_SKILLS.md): skills 16, 26-30, phase damage, statuses and four-layer assets.
 
-- [C144 Stage sweep](contracts/C144_STAGE_SWEEP.md): v1.6.0 ACTIVE; independent stage item rolls and boss Legend fragments by arc tier and boss element.
+- [Stage campaign rules](STAGE_RULES.md): mở khóa arc/mode/stage, nhóm thưởng độc lập, một hệ đá mỗi lần clear và bảng tỷ lệ Legend boss. [C144 Stage sweep](contracts/C144_STAGE_SWEEP.md): v1.6.1 ACTIVE.
 
 - [Stage sweep operations](STAGE_SWEEP.md): worker deployment, recovery, queue diagnostics and HP authority.
 
@@ -483,4 +495,4 @@ C225 v1.1.0: DB-only persistent caps/EXP arrays; strict config, explicit one-tim
 
 - [C015 v1.20.0](contracts/C015_TALISMAN_EQUIPMENT_SYSTEM.md) retunes six low-tier effects and orbit contact.
 
-- [C287 Ma Uyen campaign](contracts/C287_MA_UYEN_CAMPAIGN.md) - ACTIVE v1.1.0
+- [C287 Ma Uyen campaign](contracts/C287_MA_UYEN_CAMPAIGN.md) - ACTIVE v1.1.1 (Arc 8 growth and Ma Linh Hạ scale balance).

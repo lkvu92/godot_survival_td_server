@@ -11,7 +11,7 @@ Applies to the fifty campaign stages whose arc order is1?5, all shared normal/ep
 
 | Arc | Grunt replacement | Rusher | Tanker |
 |---|---|---|---|
-| arc_2 | flame_imp | magma_hound | lava_brute |
+| arc_flame_frontier | flame_imp | magma_hound | lava_brute |
 | arc_frozen_realm | snow_skeleton | frost_wolf | horn_cactus |
 | arc_verdant_realm | spore_crawler | venom_spider | ent_protector |
 | arc_iron_bastion | steam_automaton | clockwork_spider | shield_sentinel |

@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from initialize_empty_local_catalog import load_env, MigrationError
 
 TARGET_ARCS = (
-    "arc_2",
+    "arc_flame_frontier",
     "arc_frozen_realm",
     "arc_verdant_realm",
     "arc_iron_bastion",

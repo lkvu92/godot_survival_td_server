@@ -160,7 +160,7 @@
   },
   {
     "id": "stage_flame_frontier",
-    "arc_id": "arc_2",
+    "arc_id": "arc_flame_frontier",
     "order": 1,
     "level": 1,
     "display_name": "Flame Frontier",
@@ -1596,11 +1596,14 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 1
+    }
   },
   {
     "id": "stage_2_02",
-    "arc_id": "arc_2",
+    "arc_id": "arc_flame_frontier",
     "order": 2,
     "level": 2,
     "display_name": "Thao Trường Nham Thạch",
@@ -2893,11 +2896,14 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 2
+    }
   },
   {
     "id": "stage_2_03",
-    "arc_id": "arc_2",
+    "arc_id": "arc_flame_frontier",
     "order": 3,
     "level": 3,
     "display_name": "Khe Nứt Lưu Huỳnh",
@@ -4272,11 +4278,14 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 3
+    }
   },
   {
     "id": "stage_2_04",
-    "arc_id": "arc_2",
+    "arc_id": "arc_flame_frontier",
     "order": 4,
     "level": 4,
     "display_name": "Vọng Lâu Rực Lửa",
@@ -5703,11 +5712,14 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 4
+    }
   },
   {
     "id": "stage_2_05",
-    "arc_id": "arc_2",
+    "arc_id": "arc_flame_frontier",
     "order": 5,
     "level": 5,
     "display_name": "Đền Lửa Cổ Tự",
@@ -7187,11 +7199,14 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 5
+    }
   },
   {
     "id": "stage_2_06",
-    "arc_id": "arc_2",
+    "arc_id": "arc_flame_frontier",
     "order": 6,
     "level": 6,
     "display_name": "Suối Khoáng Đỏ",
@@ -8767,11 +8782,14 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 6
+    }
   },
   {
     "id": "stage_2_07",
-    "arc_id": "arc_2",
+    "arc_id": "arc_flame_frontier",
     "order": 7,
     "level": 7,
     "display_name": "Lò Đúc Ma Thuật",
@@ -10347,11 +10365,14 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 7
+    }
   },
   {
     "id": "stage_2_08",
-    "arc_id": "arc_2",
+    "arc_id": "arc_flame_frontier",
     "order": 8,
     "level": 8,
     "display_name": "Cầu Treo Dung Nham",
@@ -11927,11 +11948,14 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 8
+    }
   },
   {
     "id": "stage_2_09",
-    "arc_id": "arc_2",
+    "arc_id": "arc_flame_frontier",
     "order": 9,
     "level": 9,
     "display_name": "Bậc Thềm Hỏa Ngục",
@@ -13462,11 +13486,14 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 9
+    }
   },
   {
     "id": "stage_2_10",
-    "arc_id": "arc_2",
+    "arc_id": "arc_flame_frontier",
     "order": 10,
     "level": 10,
     "display_name": "Núi Lửa Diệt Vong",
@@ -14974,13 +15001,16 @@
       "fragment_pool": []
     },
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 10
+    }
   },
   {
     "id": "stage_frozen_frontier",
     "arc_id": "arc_frozen_realm",
     "order": 1,
-    "level": 11,
+    "level": 10,
     "display_name": "Chiến Tuyến Băng Giá",
     "description": "Băng Nguyên Hoang Dã",
     "exp_weight": 1,
@@ -16558,14 +16588,15 @@
     "stage_rules": {
       "arc2_level_spread_balance_version": 2,
       "arc2_stat_correction": 0.45,
-      "target_normal_hero_level": 10
+      "target_normal_hero_level": 10,
+      "required_user_level": 10
     }
   },
   {
     "id": "stage_1_02",
     "arc_id": "arc_frozen_realm",
     "order": 2,
-    "level": 12,
+    "level": 11,
     "display_name": "Bụi Gai Băng Giá",
     "description": "Băng Nguyên Hoang Dã",
     "exp_weight": 1,
@@ -18143,14 +18174,15 @@
     "stage_rules": {
       "arc2_level_spread_balance_version": 2,
       "arc2_stat_correction": 0.494444,
-      "target_normal_hero_level": 11
+      "target_normal_hero_level": 11,
+      "required_user_level": 11
     }
   },
   {
     "id": "stage_1_03",
     "arc_id": "arc_frozen_realm",
     "order": 3,
-    "level": 13,
+    "level": 12,
     "display_name": "Hang Sói Trắng",
     "description": "Băng Nguyên Hoang Dã",
     "exp_weight": 1,
@@ -19728,14 +19760,15 @@
     "stage_rules": {
       "arc2_level_spread_balance_version": 2,
       "arc2_stat_correction": 0.538889,
-      "target_normal_hero_level": 12
+      "target_normal_hero_level": 12,
+      "required_user_level": 12
     }
   },
   {
     "id": "stage_1_04",
     "arc_id": "arc_frozen_realm",
     "order": 4,
-    "level": 14,
+    "level": 13,
     "display_name": "Hẻm Dơi Pha Lê",
     "description": "Băng Nguyên Hoang Dã",
     "exp_weight": 1,
@@ -21313,14 +21346,15 @@
     "stage_rules": {
       "arc2_level_spread_balance_version": 2,
       "arc2_stat_correction": 0.583333,
-      "target_normal_hero_level": 13
+      "target_normal_hero_level": 13,
+      "required_user_level": 13
     }
   },
   {
     "id": "stage_1_05",
     "arc_id": "arc_frozen_realm",
     "order": 5,
-    "level": 15,
+    "level": 14,
     "display_name": "Đỉnh Thạch Băng",
     "description": "Băng Nguyên Hoang Dã",
     "exp_weight": 1,
@@ -22884,14 +22918,15 @@
     "stage_rules": {
       "arc2_level_spread_balance_version": 2,
       "arc2_stat_correction": 0.627778,
-      "target_normal_hero_level": 14
+      "target_normal_hero_level": 14,
+      "required_user_level": 14
     }
   },
   {
     "id": "stage_1_06",
     "arc_id": "arc_frozen_realm",
     "order": 6,
-    "level": 16,
+    "level": 15,
     "display_name": "Doanh Trại Pháp Sư",
     "description": "Băng Nguyên Hoang Dã",
     "exp_weight": 1,
@@ -24469,14 +24504,15 @@
     "stage_rules": {
       "arc2_level_spread_balance_version": 2,
       "arc2_stat_correction": 0.672222,
-      "target_normal_hero_level": 15
+      "target_normal_hero_level": 15,
+      "required_user_level": 16
     }
   },
   {
     "id": "stage_1_07",
     "arc_id": "arc_frozen_realm",
     "order": 7,
-    "level": 17,
+    "level": 16,
     "display_name": "Lối Vào Thung Lũng",
     "description": "Băng Nguyên Hoang Dã",
     "exp_weight": 1,
@@ -26009,14 +26045,15 @@
     "stage_rules": {
       "arc2_level_spread_balance_version": 2,
       "arc2_stat_correction": 0.716667,
-      "target_normal_hero_level": 16
+      "target_normal_hero_level": 16,
+      "required_user_level": 17
     }
   },
   {
     "id": "stage_1_08",
     "arc_id": "arc_frozen_realm",
     "order": 8,
-    "level": 18,
+    "level": 17,
     "display_name": "Vực Thẳm Tiếng Hú",
     "description": "Băng Nguyên Hoang Dã",
     "exp_weight": 1,
@@ -27549,14 +27586,15 @@
     "stage_rules": {
       "arc2_level_spread_balance_version": 2,
       "arc2_stat_correction": 0.761111,
-      "target_normal_hero_level": 17
+      "target_normal_hero_level": 17,
+      "required_user_level": 18
     }
   },
   {
     "id": "stage_1_09",
     "arc_id": "arc_frozen_realm",
     "order": 9,
-    "level": 19,
+    "level": 18,
     "display_name": "Tiền Tuyến Giá Buốt",
     "description": "Băng Nguyên Hoang Dã",
     "exp_weight": 1,
@@ -29089,14 +29127,15 @@
     "stage_rules": {
       "arc2_level_spread_balance_version": 2,
       "arc2_stat_correction": 0.805556,
-      "target_normal_hero_level": 18
+      "target_normal_hero_level": 18,
+      "required_user_level": 19
     }
   },
   {
     "id": "stage_1_10",
     "arc_id": "arc_frozen_realm",
     "order": 10,
-    "level": 20,
+    "level": 19,
     "display_name": "Cung Điện Băng Đen",
     "description": "Băng Nguyên Hoang Dã",
     "exp_weight": 1,
@@ -30606,13 +30645,14 @@
     "stage_rules": {
       "arc2_level_spread_balance_version": 2,
       "arc2_stat_correction": 0.85,
-      "target_normal_hero_level": 19
+      "target_normal_hero_level": 19,
+      "required_user_level": 20
     }
   },
   {
     "id": "stage_3_01",
     "arc_id": "arc_verdant_realm",
-    "level": 21,
+    "level": 20,
     "display_name": "Verdant Frontier",
     "description": "Chiến dịch Arc 3 - Màn 1",
     "is_boss": false,
@@ -32394,12 +32434,15 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 15
+    }
   },
   {
     "id": "stage_3_02",
     "arc_id": "arc_verdant_realm",
-    "level": 22,
+    "level": 21,
     "display_name": "Đầm Lầy Chướng Khí",
     "description": "Chiến dịch Arc 3 - Màn 2",
     "is_boss": false,
@@ -34232,12 +34275,15 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 17
+    }
   },
   {
     "id": "stage_3_03",
     "arc_id": "arc_verdant_realm",
-    "level": 23,
+    "level": 22,
     "display_name": "Rừng Nấm Ma Quái",
     "description": "Chiến dịch Arc 3 - Màn 3",
     "is_boss": false,
@@ -36053,12 +36099,15 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 18
+    }
   },
   {
     "id": "stage_3_04",
     "arc_id": "arc_verdant_realm",
-    "level": 24,
+    "level": 23,
     "display_name": "Cây Cổ Thụ Ngủ Say",
     "description": "Chiến dịch Arc 3 - Màn 4",
     "is_boss": false,
@@ -37925,12 +37974,15 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 20
+    }
   },
   {
     "id": "stage_3_05",
     "arc_id": "arc_verdant_realm",
-    "level": 25,
+    "level": 24,
     "display_name": "Trái Tim Rừng Già",
     "description": "Chiến dịch Arc 3 - Màn 5",
     "is_boss": true,
@@ -39679,12 +39731,15 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 22
+    }
   },
   {
     "id": "stage_3_06",
     "arc_id": "arc_verdant_realm",
-    "level": 26,
+    "level": 25,
     "display_name": "Hang Nhện Tơ Độc",
     "description": "Chiến dịch Arc 3 - Màn 6",
     "is_boss": false,
@@ -41466,12 +41521,15 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 23
+    }
   },
   {
     "id": "stage_3_07",
     "arc_id": "arc_verdant_realm",
-    "level": 27,
+    "level": 26,
     "display_name": "Đồi Gai Rậm Rạp",
     "description": "Chiến dịch Arc 3 - Màn 7",
     "is_boss": false,
@@ -43253,12 +43311,15 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 25
+    }
   },
   {
     "id": "stage_3_08",
     "arc_id": "arc_verdant_realm",
-    "level": 28,
+    "level": 27,
     "display_name": "Vực Sương Mù Mù",
     "description": "Chiến dịch Arc 3 - Màn 8",
     "is_boss": false,
@@ -45074,12 +45135,15 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 27
+    }
   },
   {
     "id": "stage_3_09",
     "arc_id": "arc_verdant_realm",
-    "level": 29,
+    "level": 28,
     "display_name": "Rễ Cây Thần Bí",
     "description": "Chiến dịch Arc 3 - Màn 9",
     "is_boss": false,
@@ -46878,12 +46942,15 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 28
+    }
   },
   {
     "id": "stage_3_10",
     "arc_id": "arc_verdant_realm",
-    "level": 30,
+    "level": 29,
     "display_name": "Bệ Thờ Mộc Thần",
     "description": "Chiến dịch Arc 3 - Màn 10",
     "is_boss": true,
@@ -48570,12 +48637,15 @@
       "fragment_pool": []
     },
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 30
+    }
   },
   {
     "id": "stage_4_01",
     "arc_id": "arc_iron_bastion",
-    "level": 31,
+    "level": 30,
     "display_name": "Iron Frontier",
     "description": "Chiến dịch Arc 4 - Màn 1",
     "is_boss": false,
@@ -50249,12 +50319,15 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 25
+    }
   },
   {
     "id": "stage_4_02",
     "arc_id": "arc_iron_bastion",
-    "level": 32,
+    "level": 31,
     "display_name": "Doanh Trại Nỏ Thép",
     "description": "Chiến dịch Arc 4 - Màn 2",
     "is_boss": false,
@@ -51944,12 +52017,15 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 27
+    }
   },
   {
     "id": "stage_4_03",
     "arc_id": "arc_iron_bastion",
-    "level": 33,
+    "level": 32,
     "display_name": "Hầm Ngục Cơ Khí",
     "description": "Chiến dịch Arc 4 - Màn 3",
     "is_boss": false,
@@ -53623,12 +53699,15 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 28
+    }
   },
   {
     "id": "stage_4_04",
     "arc_id": "arc_iron_bastion",
-    "level": 34,
+    "level": 33,
     "display_name": "Xưởng Rèn Ma Thuật",
     "description": "Chiến dịch Arc 4 - Màn 4",
     "is_boss": false,
@@ -55222,12 +55301,15 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 30
+    }
   },
   {
     "id": "stage_4_05",
     "arc_id": "arc_iron_bastion",
-    "level": 35,
+    "level": 34,
     "display_name": "Tháp Chỉ Huy Kim Loại",
     "description": "Chiến dịch Arc 4 - Màn 5",
     "is_boss": true,
@@ -56843,12 +56925,15 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 32
+    }
   },
   {
     "id": "stage_4_06",
     "arc_id": "arc_iron_bastion",
-    "level": 36,
+    "level": 35,
     "display_name": "Lò Phản Ứng Năng Lượng",
     "description": "Chiến dịch Arc 4 - Màn 6",
     "is_boss": false,
@@ -58570,12 +58655,15 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 33
+    }
   },
   {
     "id": "stage_4_07",
     "arc_id": "arc_iron_bastion",
-    "level": 37,
+    "level": 36,
     "display_name": "Kho Vũ Khí Hoàng Gia",
     "description": "Chiến dịch Arc 4 - Màn 7",
     "is_boss": false,
@@ -60233,12 +60321,15 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 35
+    }
   },
   {
     "id": "stage_4_08",
     "arc_id": "arc_iron_bastion",
-    "level": 38,
+    "level": 37,
     "display_name": "Vòng Vây Kim Cương",
     "description": "Chiến dịch Arc 4 - Màn 8",
     "is_boss": false,
@@ -61848,12 +61939,15 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 37
+    }
   },
   {
     "id": "stage_4_09",
     "arc_id": "arc_iron_bastion",
-    "level": 39,
+    "level": 38,
     "display_name": "Tiền Đồn Diệt Thần",
     "description": "Chiến dịch Arc 4 - Màn 9",
     "is_boss": false,
@@ -63591,12 +63685,15 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 38
+    }
   },
   {
     "id": "stage_4_10",
     "arc_id": "arc_iron_bastion",
-    "level": 40,
+    "level": 39,
     "display_name": "Ngai Vàng Cơ Khí",
     "description": "Chiến dịch Arc 4 - Màn 10",
     "is_boss": true,
@@ -65325,12 +65422,15 @@
       "fragment_pool": []
     },
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 40
+    }
   },
   {
     "id": "stage_5_01",
     "arc_id": "arc_titan_realm",
-    "level": 41,
+    "level": 40,
     "display_name": "Chân Núi Hùng Vĩ",
     "description": "Chiến dịch Arc 5 - Màn 1",
     "is_boss": false,
@@ -66988,12 +67088,15 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 35
+    }
   },
   {
     "id": "stage_5_02",
     "arc_id": "arc_titan_realm",
-    "level": 42,
+    "level": 41,
     "display_name": "Bình Nguyên Sa Thạch",
     "description": "Chiến dịch Arc 5 - Màn 2",
     "is_boss": false,
@@ -68683,12 +68786,15 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 37
+    }
   },
   {
     "id": "stage_5_03",
     "arc_id": "arc_titan_realm",
-    "level": 43,
+    "level": 42,
     "display_name": "Vực Đá Trầm Tích",
     "description": "Chiến dịch Arc 5 - Màn 3",
     "is_boss": false,
@@ -70378,12 +70484,15 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 38
+    }
   },
   {
     "id": "stage_5_04",
     "arc_id": "arc_titan_realm",
-    "level": 44,
+    "level": 43,
     "display_name": "Cự Thạch Trận",
     "description": "Chiến dịch Arc 5 - Màn 4",
     "is_boss": false,
@@ -72057,12 +72166,15 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 40
+    }
   },
   {
     "id": "stage_5_05",
     "arc_id": "arc_titan_realm",
-    "level": 45,
+    "level": 44,
     "display_name": "Cự Long Sa Mạc",
     "description": "Chiến dịch Arc 5 - Màn 5",
     "is_boss": true,
@@ -73807,12 +73919,15 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 42
+    }
   },
   {
     "id": "stage_5_06",
     "arc_id": "arc_titan_realm",
-    "level": 46,
+    "level": 45,
     "display_name": "Đỉnh Bão Cát",
     "description": "Chiến dịch Arc 5 - Màn 6",
     "is_boss": false,
@@ -75518,12 +75633,15 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 43
+    }
   },
   {
     "id": "stage_5_07",
     "arc_id": "arc_titan_realm",
-    "level": 47,
+    "level": 46,
     "display_name": "Lăng Mộ Khổng Lồ",
     "description": "Chiến dịch Arc 5 - Màn 7",
     "is_boss": false,
@@ -77149,12 +77267,15 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 45
+    }
   },
   {
     "id": "stage_5_08",
     "arc_id": "arc_titan_realm",
-    "level": 48,
+    "level": 47,
     "display_name": "Vách Đá Hóa Thạch",
     "description": "Chiến dịch Arc 5 - Màn 8",
     "is_boss": false,
@@ -78828,12 +78949,15 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 47
+    }
   },
   {
     "id": "stage_5_09",
     "arc_id": "arc_titan_realm",
-    "level": 49,
+    "level": 48,
     "display_name": "Điện Thờ Thổ Thần",
     "description": "Chiến dịch Arc 5 - Màn 9",
     "is_boss": false,
@@ -80523,12 +80647,15 @@
       }
     ],
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 48
+    }
   },
   {
     "id": "stage_5_10",
     "arc_id": "arc_titan_realm",
-    "level": 50,
+    "level": 49,
     "display_name": "Tổ Thần Titan",
     "description": "Chiến dịch Arc 5 - Màn 10",
     "is_boss": true,
@@ -82258,12 +82385,15 @@
       "fragment_pool": []
     },
     "campaign_pressure_version": 1,
-    "campaign_opening_relief_version": 1
+    "campaign_opening_relief_version": 1,
+    "stage_rules": {
+      "required_user_level": 50
+    }
   },
   {
     "id": "stage_6_01",
     "arc_id": "arc_ngu_to_quy_khu",
-    "level": 51,
+    "level": 50,
     "display_name": "Hỗn Khí Ngoại Vực",
     "description": "Linh khí Ngũ Hành hỗn loạn, vạn vật quy về hư vô.",
     "is_boss": false,
@@ -82287,7 +82417,8 @@
         "wood": 20,
         "fire": 20,
         "earth": 20
-      }
+      },
+      "required_user_level": 45
     },
     "waves": [
       {
@@ -86603,7 +86734,7 @@
   {
     "id": "stage_6_02",
     "arc_id": "arc_ngu_to_quy_khu",
-    "level": 52,
+    "level": 51,
     "display_name": "Thiết Mộc Hoang Lâm",
     "description": "Linh khí Ngũ Hành hỗn loạn, vạn vật quy về hư vô.",
     "is_boss": false,
@@ -86627,7 +86758,8 @@
         "wood": 20,
         "fire": 20,
         "earth": 20
-      }
+      },
+      "required_user_level": 47
     },
     "waves": [
       {
@@ -90943,7 +91075,7 @@
   {
     "id": "stage_6_03",
     "arc_id": "arc_ngu_to_quy_khu",
-    "level": 53,
+    "level": 52,
     "display_name": "Băng Diễm Liệt Cốc",
     "description": "Linh khí Ngũ Hành hỗn loạn, vạn vật quy về hư vô.",
     "is_boss": false,
@@ -90967,7 +91099,8 @@
         "wood": 20,
         "fire": 20,
         "earth": 20
-      }
+      },
+      "required_user_level": 48
     },
     "waves": [
       {
@@ -95283,7 +95416,7 @@
   {
     "id": "stage_6_04",
     "arc_id": "arc_ngu_to_quy_khu",
-    "level": 54,
+    "level": 53,
     "display_name": "Ngũ Mạch Giao Tranh",
     "description": "Linh khí Ngũ Hành hỗn loạn, vạn vật quy về hư vô.",
     "is_boss": false,
@@ -95307,7 +95440,8 @@
         "wood": 20,
         "fire": 20,
         "earth": 20
-      }
+      },
+      "required_user_level": 50
     },
     "waves": [
       {
@@ -99623,7 +99757,7 @@
   {
     "id": "stage_6_05",
     "arc_id": "arc_ngu_to_quy_khu",
-    "level": 55,
+    "level": 54,
     "display_name": "Tàn Ảnh Quy Khư",
     "description": "Linh khí Ngũ Hành hỗn loạn, vạn vật quy về hư vô.",
     "is_boss": true,
@@ -99647,7 +99781,8 @@
         "wood": 20,
         "fire": 20,
         "earth": 20
-      }
+      },
+      "required_user_level": 52
     },
     "waves": [
       {
@@ -103692,7 +103827,7 @@
   {
     "id": "stage_6_06",
     "arc_id": "arc_ngu_to_quy_khu",
-    "level": 56,
+    "level": 55,
     "display_name": "Vạn Tượng Băng Hoại",
     "description": "Linh khí Ngũ Hành hỗn loạn, vạn vật quy về hư vô.",
     "is_boss": false,
@@ -103716,7 +103851,8 @@
         "wood": 20,
         "fire": 20,
         "earth": 20
-      }
+      },
+      "required_user_level": 53
     },
     "waves": [
       {
@@ -108032,7 +108168,7 @@
   {
     "id": "stage_6_07",
     "arc_id": "arc_ngu_to_quy_khu",
-    "level": 57,
+    "level": 56,
     "display_name": "Nghịch Lưu Linh Hải",
     "description": "Linh khí Ngũ Hành hỗn loạn, vạn vật quy về hư vô.",
     "is_boss": false,
@@ -108056,7 +108192,8 @@
         "wood": 20,
         "fire": 20,
         "earth": 20
-      }
+      },
+      "required_user_level": 55
     },
     "waves": [
       {
@@ -112372,7 +112509,7 @@
   {
     "id": "stage_6_08",
     "arc_id": "arc_ngu_to_quy_khu",
-    "level": 58,
+    "level": 57,
     "display_name": "Ngũ Tố Loạn Táng",
     "description": "Linh khí Ngũ Hành hỗn loạn, vạn vật quy về hư vô.",
     "is_boss": false,
@@ -112396,7 +112533,8 @@
         "wood": 20,
         "fire": 20,
         "earth": 20
-      }
+      },
+      "required_user_level": 57
     },
     "waves": [
       {
@@ -116712,7 +116850,7 @@
   {
     "id": "stage_6_09",
     "arc_id": "arc_ngu_to_quy_khu",
-    "level": 59,
+    "level": 58,
     "display_name": "Vô Giới Chi Môn",
     "description": "Linh khí Ngũ Hành hỗn loạn, vạn vật quy về hư vô.",
     "is_boss": false,
@@ -116736,7 +116874,8 @@
         "wood": 20,
         "fire": 20,
         "earth": 20
-      }
+      },
+      "required_user_level": 58
     },
     "waves": [
       {
@@ -121052,7 +121191,7 @@
   {
     "id": "stage_6_10",
     "arc_id": "arc_ngu_to_quy_khu",
-    "level": 60,
+    "level": 59,
     "display_name": "Thái Sơ Quy Hư",
     "description": "Linh khí Ngũ Hành hỗn loạn, vạn vật quy về hư vô.",
     "is_boss": true,
@@ -121076,7 +121215,8 @@
         "wood": 20,
         "fire": 20,
         "earth": 20
-      }
+      },
+      "required_user_level": 60
     },
     "waves": [
       {
@@ -125121,7 +125261,7 @@
   {
     "id": "stage_7_01",
     "arc_id": "arc_van_yeu_co_linh",
-    "level": 61,
+    "level": 55,
     "order": 1,
     "display_name": "Cổ Lĩnh Ngoại Vi",
     "description": "Vạn Yêu Cổ Lĩnh · Rừng Thiêng Cuồng Nộ. Đọc hướng đòn, tránh cú vồ và chế ngự cổ thú cuồng bạo.",
@@ -125145,7 +125285,8 @@
         "wood": 20,
         "fire": 20,
         "earth": 20
-      }
+      },
+      "required_user_level": 55
     },
     "waves": [
       {
@@ -129203,7 +129344,7 @@
   {
     "id": "stage_7_02",
     "arc_id": "arc_van_yeu_co_linh",
-    "level": 62,
+    "level": 56,
     "order": 2,
     "display_name": "Tử Chướng U Lâm",
     "description": "Vạn Yêu Cổ Lĩnh · Rừng Thiêng Cuồng Nộ. Đọc hướng đòn, tránh cú vồ và chế ngự cổ thú cuồng bạo.",
@@ -129227,7 +129368,8 @@
         "wood": 20,
         "fire": 20,
         "earth": 20
-      }
+      },
+      "required_user_level": 56
     },
     "waves": [
       {
@@ -133285,7 +133427,7 @@
   {
     "id": "stage_7_03",
     "arc_id": "arc_van_yeu_co_linh",
-    "level": 63,
+    "level": 57,
     "order": 3,
     "display_name": "Xích Ngân Thú Đạo",
     "description": "Vạn Yêu Cổ Lĩnh · Rừng Thiêng Cuồng Nộ. Đọc hướng đòn, tránh cú vồ và chế ngự cổ thú cuồng bạo.",
@@ -133309,7 +133451,8 @@
         "wood": 20,
         "fire": 20,
         "earth": 20
-      }
+      },
+      "required_user_level": 57
     },
     "waves": [
       {
@@ -137367,7 +137510,7 @@
   {
     "id": "stage_7_04",
     "arc_id": "arc_van_yeu_co_linh",
-    "level": 64,
+    "level": 58,
     "order": 4,
     "display_name": "Cự Cốt Sơn Khê",
     "description": "Vạn Yêu Cổ Lĩnh · Rừng Thiêng Cuồng Nộ. Đọc hướng đòn, tránh cú vồ và chế ngự cổ thú cuồng bạo.",
@@ -137391,7 +137534,8 @@
         "wood": 20,
         "fire": 20,
         "earth": 20
-      }
+      },
+      "required_user_level": 58
     },
     "waves": [
       {
@@ -141449,7 +141593,7 @@
   {
     "id": "stage_7_05",
     "arc_id": "arc_van_yeu_co_linh",
-    "level": 65,
+    "level": 59,
     "order": 5,
     "display_name": "Bạch Hổ Vương Đình",
     "description": "Vạn Yêu Cổ Lĩnh · Rừng Thiêng Cuồng Nộ. Đọc hướng đòn, tránh cú vồ và chế ngự cổ thú cuồng bạo.",
@@ -141473,7 +141617,8 @@
         "wood": 20,
         "fire": 20,
         "earth": 20
-      }
+      },
+      "required_user_level": 59
     },
     "waves": [
       {
@@ -145278,7 +145423,7 @@
   {
     "id": "stage_7_06",
     "arc_id": "arc_van_yeu_co_linh",
-    "level": 66,
+    "level": 60,
     "order": 6,
     "display_name": "Yêu Mạch Thâm Lâm",
     "description": "Vạn Yêu Cổ Lĩnh · Rừng Thiêng Cuồng Nộ. Đọc hướng đòn, tránh cú vồ và chế ngự cổ thú cuồng bạo.",
@@ -145302,7 +145447,8 @@
         "wood": 20,
         "fire": 20,
         "earth": 20
-      }
+      },
+      "required_user_level": 61
     },
     "waves": [
       {
@@ -149360,7 +149506,7 @@
   {
     "id": "stage_7_07",
     "arc_id": "arc_van_yeu_co_linh",
-    "level": 67,
+    "level": 61,
     "order": 7,
     "display_name": "Vạn Cốt Cổ Địa",
     "description": "Vạn Yêu Cổ Lĩnh · Rừng Thiêng Cuồng Nộ. Đọc hướng đòn, tránh cú vồ và chế ngự cổ thú cuồng bạo.",
@@ -149384,7 +149530,8 @@
         "wood": 20,
         "fire": 20,
         "earth": 20
-      }
+      },
+      "required_user_level": 62
     },
     "waves": [
       {
@@ -153442,7 +153589,7 @@
   {
     "id": "stage_7_08",
     "arc_id": "arc_van_yeu_co_linh",
-    "level": 68,
+    "level": 62,
     "order": 8,
     "display_name": "Liệt Vũ Cổ Thụ",
     "description": "Vạn Yêu Cổ Lĩnh · Rừng Thiêng Cuồng Nộ. Đọc hướng đòn, tránh cú vồ và chế ngự cổ thú cuồng bạo.",
@@ -153466,7 +153613,8 @@
         "wood": 20,
         "fire": 20,
         "earth": 20
-      }
+      },
+      "required_user_level": 63
     },
     "waves": [
       {
@@ -157524,7 +157672,7 @@
   {
     "id": "stage_7_09",
     "arc_id": "arc_van_yeu_co_linh",
-    "level": 69,
+    "level": 63,
     "order": 9,
     "display_name": "Xích Hà Cấm Lĩnh",
     "description": "Vạn Yêu Cổ Lĩnh · Rừng Thiêng Cuồng Nộ. Đọc hướng đòn, tránh cú vồ và chế ngự cổ thú cuồng bạo.",
@@ -157548,7 +157696,8 @@
         "wood": 20,
         "fire": 20,
         "earth": 20
-      }
+      },
+      "required_user_level": 64
     },
     "waves": [
       {
@@ -161606,7 +161755,7 @@
   {
     "id": "stage_7_10",
     "arc_id": "arc_van_yeu_co_linh",
-    "level": 70,
+    "level": 64,
     "order": 10,
     "display_name": "Chu Tước Cổ Sào",
     "description": "Vạn Yêu Cổ Lĩnh · Rừng Thiêng Cuồng Nộ. Đọc hướng đòn, tránh cú vồ và chế ngự cổ thú cuồng bạo.",
@@ -161630,7 +161779,8 @@
         "wood": 20,
         "fire": 20,
         "earth": 20
-      }
+      },
+      "required_user_level": 65
     },
     "waves": [
       {

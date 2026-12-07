@@ -10,7 +10,7 @@ async function run(){
  const created=await call('create_character',context);assert(created.success,JSON.stringify(created));
  const result=await call('get_game_config',{table:'all',...context});assert(!result.error,JSON.stringify(result.error));
  fs.writeFileSync(path.join(out,'authenticated-config.json'),JSON.stringify(result,null,2)+'\n');
- const data=result.data||result;assert(Array.isArray(data.stages),'Missing stages; response keys: '+Object.keys(result).join(','));const stages=data.stages.filter(s=>s.arc_id==='arc_2');assert.equal(stages.length,10);assert(stages.every(s=>s.stage_rules?.enemy_framework_version===2));assert(data.progression?.enemy_framework?.species?.a1_flame_imp);
+ const data=result.data||result;assert(Array.isArray(data.stages),'Missing stages; response keys: '+Object.keys(result).join(','));const stages=data.stages.filter(s=>s.arc_id==='arc_flame_frontier');assert.equal(stages.length,10);assert(stages.every(s=>s.stage_rules?.enemy_framework_version===2));assert(data.progression?.enemy_framework?.species?.a1_flame_imp);
  if(process.argv.includes('--campaign')){
   for(let n=1;n<=7;n++){
    const migration=n<=5?require('./arc'+n+'_levelled_catalog.cjs').load():require('./arc67_levelled_catalog.cjs').load(n);

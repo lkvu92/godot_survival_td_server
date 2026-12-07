@@ -76,15 +76,15 @@ function applyModeStoneTiers(levels) {
     return levels;
 }
 
-function applyIndependentStoneRolls(levels) {
+function applyExclusiveStoneGroup(levels) {
     for (const level of levels) {
         if (String(level.stage_id).startsWith('stage_0')) continue;
         for (const table of [level.loot_table, level.boss_loot_table]) {
             if (!Array.isArray(table)) continue;
             for (const row of table) {
                 if (!/^(?:stone|rune)_(?:metal|water|wood|fire|earth)_(?:low|medium|high)$/.test(String(row.item_id || ''))) continue;
-                delete row.group;
-                delete row.weight;
+                row.group = 'rune';
+                row.weight = Number(row.weight ?? row.drop_rate ?? 0);
             }
         }
     }
@@ -98,8 +98,8 @@ if (require.main === module) {
     applyBossFragmentRows(levels, root);
     applyModeCrystalTiers(levels);
     applyModeStoneTiers(levels);
-    applyIndependentStoneRolls(levels);
+    applyExclusiveStoneGroup(levels);
     fs.writeFileSync(filename, (JSON.stringify(levels, null, 2) + '\n').replace(/\n/g, '\r\n'));
 }
 
-module.exports = { bossFragmentRows, authoredBossStages, applyBossFragmentRows, applyModeCrystalTiers, applyModeStoneTiers, applyIndependentStoneRolls };
+module.exports = { bossFragmentRows, authoredBossStages, applyBossFragmentRows, applyModeCrystalTiers, applyModeStoneTiers, applyExclusiveStoneGroup };

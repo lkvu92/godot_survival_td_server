@@ -1,11 +1,19 @@
 # C221 — Arc 6 Ngũ Tố Quy Khư
 
-- Version: 1.1.1
+- Version: 1.1.2
 - Status: IN_PROGRESS
-- Updated: 2026-10-26
+- Updated: 2026-12-05
 - Owner: Gameplay / Presentation / Backend
 
 ## Contract
+
+Reward-test maintenance 1.1.2: current shared boss award authoring supersedes
+the old implicit all-element fragment fallback. Tests consume explicit Legend
+boss_loot_table rows, preserve their 30 percent fragment group chance, and assert
+that empty tables do not synthesize fragments. Ticket, settlement, level and
+difficulty-unlock assertions remain. No runtime, reward seed or DB changes.
+Rune tests compare normalized probabilities, preserving equal 20 percent per
+element without assuming relative weights must be expressed as percentages.
 
 Implementation plan: `docs/ARC6_NGU_TO_QUY_KHU_PLAN.md`. Arc 6 adds catalog content using the existing campaign engine. Seed inputs live only in server/data. Runtime requires authenticated published server config; missing/invalid config or network blocks entry and mutations. No offline gameplay/reward fallback.
 
@@ -37,6 +45,7 @@ Runtime recommendation evidence uses mortal full20-wave fixtures and a documente
 
 |Version|Date|Change|
 |---|---|---|
+|1.1.2|2026-12-05|Align backend reward fixtures with explicit shared boss award tables; retain ticket/settlement/unlock coverage.|
 |1.1.1|2026-10-27|Normalize the three Arc 6 water/ice variants to their source frozen-realm rendered scale after the Arc 6 1.6 presentation multiplier.|
 |1.1.0|2026-10-27|Replace the fixed Lv35 and split 0.55/0.15/0.70 tuning with the Arc 3–5 shared HP/ATK/DEF pipeline. Arc 6 stages now calibrate at Lv51–60 (stage 6-05 = Lv55), linearly continue the Arc 5 curve, and flag prior recommendations for runtime re-audit.|
 |1.0.1|2026-10-27|Compensate Arc 6's 1.6 presentation multiplier on copied Arc 2 roster members so their final rendered scale matches Arc 2.|

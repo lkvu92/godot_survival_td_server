@@ -1,6 +1,22 @@
 # C239 Levelled enemies and shared skill atlas
 
-Version: 1.7.4 | Status: ACTIVE | Date: 2026-11-24
+Version: 1.7.6 | Status: ACTIVE | Date: 2026-12-05
+
+## Enemy growth increase (1.7.6)
+
+Increase `growth_per_level.hp`, `.atk`, and `.def` by 15% for every creep and boss species in Arc 1–8. Apply the factor once to the current authored values, and publish the matching C259 catalog through a revision-guarded, backed-up local operation. Keep level-1 base attributes, boss element base attributes, levels, skills, rewards, movement and attack speed, wave contents, logging, and server run validation unchanged. The effective stat at level L remains `base + (L - 1) * growth`. This is a balance change; live clear rates require gameplay measurement.
+
+## Difficulty loadout replacement (1.7.5)
+
+An override may supply exactly one of skills, skills_by_element or
+loadout_template_id. That selection replaces the inherited loadout source;
+clear the other inherited loadout fields before merging. A level-only override
+inherits its original source. Conflicting explicit selections are rejected.
+Apply the same rule in client compilation/preloading, C259 projection/validation,
+C269 resolution and C277 frozen catalog collection. Otherwise a Normal template
+can silently shadow an explicitly authored Epic/Legend skill list. No base
+stats, levels, count, EXP, spawn schedules, elements, rewards or Normal loadouts
+change. This corrects resolution of the author's selected per-mode source.
 
 ## Authoring regression alignment (1.7.4)
 
@@ -16,6 +32,8 @@ The authorized rollout imports the target production catalog through C259 and en
 
 |Version|Date|Change|
 |---|---|---|
+|1.7.6|2026-12-05|Increase Arc 1–8 creep and boss HP/ATK/DEF growth by 15%; preserve base stats and non-growth systems.|
+|1.7.5|2026-12-05|Replace inherited loadout sources when a difficulty explicitly chooses skills/template/map; align compiler, projection and frozen skill collection.|
 |1.7.4|2026-11-24|Align campaign integrity regression with existing authored +5/+10 difficulty offsets; no gameplay changes.|
 |1.7.3|2026-11-20|Reduce move_speed of all current enemies (creeps, bosses, boss element baselines, and legacy definitions) by 20% (factor 0.8) across authoring seeds and local C259 catalog release.|
 |1.7.2|2026-11-12|Guarded local cluster wrapper for the existing target-derived 70-stage rollout, protected hashes, PostgreSQL rehearsal and Stage Designer admission.|
@@ -75,7 +93,7 @@ Use migrated native skill bindings in the real pilot, preserve count/timing/EXP,
 
 ## Arc 1 migration 1.4
 
-Scope: all 10 stages of order-1 arc `arc_2` (`stage_flame_frontier`, `stage_2_02`..`stage_2_10`). Canonical migration authoring input `server/data/c239_arc1_migration.json` contains explicit species and complete stage wave definitions; local installer transports these into game_config.progression and game_stages/game_stage_waves. Existing legacy seed waves remain reference inputs for count/timing/EXP parity, not runtime fallback. No new RPC. Preserve other arcs, stage IDs, unlocks, loot, EXP, recommended_power and player data. Local publication is authorized; production excluded.
+Scope: all 10 stages of order-1 arc `arc_flame_frontier` (`stage_flame_frontier`, `stage_2_02`..`stage_2_10`). Canonical migration authoring input `server/data/c239_arc1_migration.json` contains explicit species and complete stage wave definitions; local installer transports these into game_config.progression and game_stages/game_stage_waves. Existing legacy seed waves remain reference inputs for count/timing/EXP parity, not runtime fallback. No new RPC. Preserve other arcs, stage IDs, unlocks, loot, EXP, recommended_power and player data. Local publication is authorized; production excluded.
 
 Creeps choose a uniformly random primary five-element at loading; independently 10% choose one distinct secondary element. `random_elements.second_element_chance` is a per-individual probability, not a guaranteed quota per wave. `skills_by_element` explicitly selects equipped IDs/levels/slots by primary element; no automatic skill recoloring or species allowlists. Native basic is neutral and explicit. Bosses retain fixed authored fire loadouts; HP/ATK/DEF use independent base+(level-1)*growth. Difficulty changes levels and skill levels only.
 

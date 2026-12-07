@@ -1,0 +1,1123 @@
+{
+  "version": "0.1.0",
+  "status": "CANDIDATE_NOT_ADMITTED",
+  "arc_id": "arc_iron_bastion",
+  "skills": {
+    "AM4_a4_steam_automaton_epic": {
+      "id": "AM4_a4_steam_automaton_epic",
+      "display_name": "Áp Suất",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "metal",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "display_name": "Áp Suất",
+            "element": "metal",
+            "params": {
+              "schema_version": 4,
+              "arc_id": "arc_iron_bastion",
+              "behaviour": "vent",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.9,
+                "cooldown": 9,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "basic_completed",
+                "count": 3,
+                "replaces_next_basic": true
+              },
+              "geometry": {
+                "shape": "sector",
+                "radius": 110,
+                "angle_degrees": 100
+              },
+              "damage": {
+                "element": "metal",
+                "coefficient": 0.65,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "metal",
+                "binding": "VFX-4-a4_steam_automaton-epic",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "status": {
+                "id": "slow",
+                "percent": 0.2,
+                "duration": 1.5
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM4_a4_steam_automaton_legend": {
+      "id": "AM4_a4_steam_automaton_legend",
+      "display_name": "Quá Áp",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "metal",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "display_name": "Quá Áp",
+            "element": "metal",
+            "params": {
+              "schema_version": 4,
+              "arc_id": "arc_iron_bastion",
+              "behaviour": "overpressure",
+              "timing": {
+                "windup": 2,
+                "recovery": 1.5,
+                "cooldown": 0,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "hp_threshold",
+                "threshold": 0.35,
+                "once": true
+              },
+              "geometry": {
+                "shape": "disk",
+                "radius": 100
+              },
+              "damage": {
+                "element": "metal",
+                "coefficient": 0.85,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "metal",
+                "binding": "VFX-4-a4_steam_automaton-legend",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "recovery_lock": {
+                "movement": true,
+                "attack": true,
+                "duration": 1.5
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM4_a4_iron_crossbowman_epic": {
+      "id": "AM4_a4_iron_crossbowman_epic",
+      "display_name": "Lên Nỏ",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "metal",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "display_name": "Lên Nỏ",
+            "element": "metal",
+            "params": {
+              "schema_version": 4,
+              "arc_id": "arc_iron_bastion",
+              "behaviour": "piercing_shot",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.9,
+                "cooldown": 9,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "basic_completed",
+                "count": 3,
+                "replaces_next_basic": true
+              },
+              "geometry": {
+                "shape": "lane",
+                "length": 500,
+                "width": 28
+              },
+              "damage": {
+                "element": "metal",
+                "coefficient": 1,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "metal",
+                "binding": "VFX-4-a4_iron_crossbowman-epic",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM4_a4_iron_crossbowman_legend": {
+      "id": "AM4_a4_iron_crossbowman_legend",
+      "display_name": "Nỏ Liên Hoàn",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "metal",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "display_name": "Nỏ Liên Hoàn",
+            "element": "metal",
+            "params": {
+              "schema_version": 4,
+              "arc_id": "arc_iron_bastion",
+              "behaviour": "fan_follow",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.8,
+                "cooldown": 10,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "parent_release",
+                "parent": "piercing_shot",
+                "max_per_parent": 1
+              },
+              "geometry": {
+                "shape": "projectile_fan",
+                "count": 2,
+                "radius": 9,
+                "range": 300,
+                "speed": 360,
+                "angles_degrees": [
+                  -25,
+                  25
+                ],
+                "lifetime": 0.8333333333333334
+              },
+              "damage": {
+                "element": "metal",
+                "coefficient": 0.35,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "metal",
+                "binding": "VFX-4-a4_iron_crossbowman-legend",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "hit_group": {
+                "max_hits_per_target": 1,
+                "parent_ttl": 0.84
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM4_a4_clockwork_spider_epic": {
+      "id": "AM4_a4_clockwork_spider_epic",
+      "display_name": "Khóa Khớp",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "metal",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "display_name": "Khóa Khớp",
+            "element": "metal",
+            "params": {
+              "schema_version": 4,
+              "arc_id": "arc_iron_bastion",
+              "behaviour": "dash",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.8,
+                "cooldown": 8,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "target_in_range",
+                "min_range": 100,
+                "max_range": 300
+              },
+              "geometry": {
+                "shape": "capsule",
+                "length": 210,
+                "width": 42,
+                "speed": 420
+              },
+              "damage": {
+                "element": "metal",
+                "coefficient": 0.8,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "metal",
+                "binding": "VFX-4-a4_clockwork_spider-epic",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM4_a4_clockwork_spider_legend": {
+      "id": "AM4_a4_clockwork_spider_legend",
+      "display_name": "Mỏ Neo Cơ Giới",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "metal",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "display_name": "Mỏ Neo Cơ Giới",
+            "element": "metal",
+            "params": {
+              "schema_version": 4,
+              "arc_id": "arc_iron_bastion",
+              "behaviour": "anchor_burst",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.4,
+                "cooldown": 10,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "parent_endpoint",
+                "parent": "dash"
+              },
+              "geometry": {
+                "shape": "disk",
+                "radius": 65
+              },
+              "damage": {
+                "element": "metal",
+                "coefficient": 0.55,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "metal",
+                "binding": "VFX-4-a4_clockwork_spider-legend",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM4_a4_shield_sentinel_epic": {
+      "id": "AM4_a4_shield_sentinel_epic",
+      "display_name": "Thế Thủ",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "neutral",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "display_name": "Thế Thủ",
+            "element": "neutral",
+            "params": {
+              "schema_version": 4,
+              "arc_id": "arc_iron_bastion",
+              "behaviour": "front_guard",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.8,
+                "cooldown": 10,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "target_in_range",
+                "range": 200
+              },
+              "geometry": {
+                "shape": "frontal_guard",
+                "angle_degrees": 120,
+                "duration": 3,
+                "turn_speed_degrees": 60
+              },
+              "damage": {
+                "element": "neutral",
+                "coefficient": 0,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "metal",
+                "binding": "VFX-4-a4_shield_sentinel-epic",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "guard": {
+                "direct_hit_multiplier": 0.65,
+                "slow_fraction": 0.25,
+                "ignore_dot": true,
+                "ignore_reflect": true,
+                "ignore_true": true,
+                "missing_direction_no_reduction": true
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM4_a4_shield_sentinel_legend": {
+      "id": "AM4_a4_shield_sentinel_legend",
+      "display_name": "Phản Kích Khiên",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "metal",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "display_name": "Phản Kích Khiên",
+            "element": "metal",
+            "params": {
+              "schema_version": 4,
+              "arc_id": "arc_iron_bastion",
+              "behaviour": "shield_counter",
+              "timing": {
+                "windup": 2,
+                "recovery": 1,
+                "cooldown": 10,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "parent_natural_end",
+                "parent": "front_guard"
+              },
+              "geometry": {
+                "shape": "sector",
+                "radius": 110,
+                "angle_degrees": 100
+              },
+              "damage": {
+                "element": "metal",
+                "coefficient": 0.8,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "metal",
+                "binding": "VFX-4-a4_shield_sentinel-legend",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "sequence": {
+                "natural_expiry_only": true
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM4_a4_dreadnought_tank_epic": {
+      "id": "AM4_a4_dreadnought_tank_epic",
+      "display_name": "Khóa Pháo",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "metal",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "display_name": "Khóa Pháo",
+            "element": "metal",
+            "params": {
+              "schema_version": 4,
+              "arc_id": "arc_iron_bastion",
+              "behaviour": "cannon",
+              "timing": {
+                "windup": 2,
+                "recovery": 1.1,
+                "cooldown": 13,
+                "initial_delay": 6
+              },
+              "trigger": {
+                "event": "replace_boss_cast",
+                "parent": "metal_shatter"
+              },
+              "geometry": {
+                "shape": "lane",
+                "length": 600,
+                "width": 48
+              },
+              "damage": {
+                "element": "metal",
+                "coefficient": 1.1,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "metal",
+                "binding": "VFX-4-a4_dreadnought_tank-epic",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM4_a4_dreadnought_tank_legend": {
+      "id": "AM4_a4_dreadnought_tank_legend",
+      "display_name": "Loạt Pháo Truy Kích",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "metal",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "display_name": "Loạt Pháo Truy Kích",
+            "element": "metal",
+            "params": {
+              "schema_version": 4,
+              "arc_id": "arc_iron_bastion",
+              "behaviour": "cannon_phase",
+              "timing": {
+                "windup": 2,
+                "recovery": 1.5,
+                "cooldown": 0,
+                "initial_delay": 6
+              },
+              "trigger": {
+                "event": "hp_threshold",
+                "threshold": 0.4,
+                "once": true,
+                "replaces_next_boss_cast": true
+              },
+              "geometry": {
+                "shape": "disk_sequence",
+                "radius": 75,
+                "range": 550,
+                "mark_offsets": [
+                  0,
+                  0.8,
+                  1.6
+                ],
+                "release_offsets": [
+                  1.8,
+                  2.6,
+                  3.4
+                ]
+              },
+              "damage": {
+                "element": "metal",
+                "coefficient": 0.6,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "metal",
+                "binding": "VFX-4-a4_dreadnought_tank-legend",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "sequence": {
+                "spent_after_admission": true,
+                "step_recovery": 1,
+                "death_cancels": true
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM4_a4_mecha_overlord_epic": {
+      "id": "AM4_a4_mecha_overlord_epic",
+      "display_name": "Lõi Điều Áp",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "neutral",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "display_name": "Lõi Điều Áp",
+            "element": "neutral",
+            "params": {
+              "schema_version": 4,
+              "arc_id": "arc_iron_bastion",
+              "behaviour": "open_core",
+              "timing": {
+                "windup": 2,
+                "recovery": 0,
+                "cooldown": 12,
+                "initial_delay": 6
+              },
+              "trigger": {
+                "event": "active_boss_cast_completed",
+                "count": 2
+              },
+              "geometry": {
+                "shape": "self_vulnerability",
+                "duration": 2.5,
+                "still_seconds": 1
+              },
+              "damage": {
+                "element": "neutral",
+                "coefficient": 0,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "metal",
+                "binding": "VFX-4-a4_mecha_overlord-epic",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "vulnerability": {
+                "defense_penalty": 0.2,
+                "duration": 2.5,
+                "max_same_group": true
+              },
+              "shield": {
+                "remove_new_generic_mitigation_only": true,
+                "preserve_normal_shield": true
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM4_a4_mecha_overlord_legend": {
+      "id": "AM4_a4_mecha_overlord_legend",
+      "display_name": "Chế Độ Khẩn Cấp",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "metal",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "display_name": "Chế Độ Khẩn Cấp",
+            "element": "metal",
+            "params": {
+              "schema_version": 4,
+              "arc_id": "arc_iron_bastion",
+              "behaviour": "mecha_phase",
+              "timing": {
+                "windup": 2,
+                "recovery": 1.8,
+                "cooldown": 0,
+                "initial_delay": 6
+              },
+              "trigger": {
+                "event": "hp_threshold",
+                "threshold": 0.4,
+                "once": true,
+                "replaces_next_boss_cycle": true
+              },
+              "geometry": {
+                "shape": "lane_sector_sequence",
+                "line_length": 500,
+                "line_width": 40,
+                "sector_radius": 160,
+                "sector_angle_degrees": 100,
+                "warning_each": [
+                  1.4,
+                  1.2
+                ],
+                "step_rest": 0.7
+              },
+              "damage": {
+                "element": "metal",
+                "coefficient": 1,
+                "allow_crit": false,
+                "inherit_basic_effects": false,
+                "step_coefficients": [
+                  1,
+                  0.9
+                ]
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "metal",
+                "binding": "VFX-4-a4_mecha_overlord-legend",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "sequence": {
+                "spent_after_admission": true,
+                "step_recovery": 1,
+                "death_cancels": true
+              },
+              "vulnerability": {
+                "defense_penalty": 0.2,
+                "duration": 2.5,
+                "max_same_group": true
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "pairs": {
+    "a4_steam_automaton": {
+      "epic": "AM4_a4_steam_automaton_epic",
+      "legend": "AM4_a4_steam_automaton_legend"
+    },
+    "a4_iron_crossbowman": {
+      "epic": "AM4_a4_iron_crossbowman_epic",
+      "legend": "AM4_a4_iron_crossbowman_legend"
+    },
+    "a4_clockwork_spider": {
+      "epic": "AM4_a4_clockwork_spider_epic",
+      "legend": "AM4_a4_clockwork_spider_legend"
+    },
+    "a4_shield_sentinel": {
+      "epic": "AM4_a4_shield_sentinel_epic",
+      "legend": "AM4_a4_shield_sentinel_legend"
+    },
+    "a4_dreadnought_tank": {
+      "epic": "AM4_a4_dreadnought_tank_epic",
+      "legend": "AM4_a4_dreadnought_tank_legend"
+    },
+    "a4_mecha_overlord": {
+      "epic": "AM4_a4_mecha_overlord_epic",
+      "legend": "AM4_a4_mecha_overlord_legend"
+    }
+  },
+  "summary": {
+    "arc_id": "arc_iron_bastion",
+    "stages": 10,
+    "waves": 200,
+    "entries": 936,
+    "skills": 12,
+    "status": "CANDIDATE_NOT_ADMITTED"
+  }
+}

@@ -85,8 +85,11 @@ assert.equal(jsonbSize({value:'x'.repeat(262132)}),262145);
 checks.push('jsonb_storage_budget_counts_utf8_separators_exponents_and_exact_boundary');
 f=fixture();
 const entry=clone(f.state.source.waves[0].entries[0]);
+// C287 raised the transient snapshot cap to 512 KiB before packing. The old
+// 100-wave/20-entry fixture is only 412,093 jsonb bytes and is now valid.
+// Keep 100 valid waves and 9,000 enemies, but exceed the current byte cap.
 f.state.source.waves=Array.from({length:100},(_,wave)=>({wave_id:'wave_'+wave,wave_index:wave+1,display_name:'Wave',
- entries:Array.from({length:20},(_,index)=>({...clone(entry),id:'entry_'+wave+'_'+index}))}));
+ entries:Array.from({length:30},(_,index)=>({...clone(entry),id:'entry_'+wave+'_'+index}))}));
 assert.throws(()=>f.run(),/MATCH_CAMPAIGN_SOURCE_LIMIT/);
 checks.push('valid_large_wave_source_rejects_before_returning_unstorable_snapshot');
 const resume=get('economyMatchProgressionResume'),resumeResult={success:true,match_id:owner,revision:1,

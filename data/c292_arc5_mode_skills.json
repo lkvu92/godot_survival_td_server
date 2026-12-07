@@ -1,0 +1,1092 @@
+{
+  "version": 1,
+  "contract": "C292",
+  "skills": {
+    "AM5_a5_amber_spirit_epic": {
+      "id": "AM5_a5_amber_spirit_epic",
+      "display_name": "Hổ Phách Ngưng Tụ",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "earth",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "display_name": "Hổ Phách Ngưng Tụ",
+            "element": "earth",
+            "params": {
+              "schema_version": 5,
+              "arc_id": "arc_titan_realm",
+              "behaviour": "gravity_orb",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.8,
+                "cooldown": 10,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "basic_completed",
+                "count": 3,
+                "replaces_next_basic": true
+              },
+              "geometry": {
+                "shape": "projectile",
+                "radius": 12,
+                "speed": 240,
+                "range": 400,
+                "pool_radius": 70,
+                "pool_duration": 2
+              },
+              "damage": {
+                "element": "earth",
+                "coefficient": 0.65,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "earth",
+                "binding": "VFX-5-a5_amber_spirit-epic",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "status": {
+                "id": "slow",
+                "percent": 0.2,
+                "duration": 2
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM5_a5_amber_spirit_legend": {
+      "id": "AM5_a5_amber_spirit_legend",
+      "display_name": "Cộng Hưởng",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "earth",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "display_name": "Cộng Hưởng",
+            "element": "earth",
+            "params": {
+              "schema_version": 5,
+              "arc_id": "arc_titan_realm",
+              "behaviour": "collapse",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.5,
+                "cooldown": 10,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "parent_pool_last_second",
+                "parent": "gravity_orb"
+              },
+              "geometry": {
+                "shape": "disk",
+                "radius": 45
+              },
+              "damage": {
+                "element": "earth",
+                "coefficient": 0.5,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "earth",
+                "binding": "VFX-5-a5_amber_spirit-legend",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM5_a5_seismic_shaman_epic": {
+      "id": "AM5_a5_seismic_shaman_epic",
+      "display_name": "Thính Địa",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "earth",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "display_name": "Thính Địa",
+            "element": "earth",
+            "params": {
+              "schema_version": 5,
+              "arc_id": "arc_titan_realm",
+              "behaviour": "quake",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.8,
+                "cooldown": 10,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "target_in_range",
+                "range": 450,
+                "replaces_next_basic": true
+              },
+              "geometry": {
+                "shape": "disk",
+                "radius": 75,
+                "range": 450
+              },
+              "damage": {
+                "element": "earth",
+                "coefficient": 0.8,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "earth",
+                "binding": "VFX-5-a5_seismic_shaman-epic",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "charge_interrupt": {
+                "hp_fraction": 0.08,
+                "shield_damage_counts": false
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM5_a5_seismic_shaman_legend": {
+      "id": "AM5_a5_seismic_shaman_legend",
+      "display_name": "Địa Mạch Liên Chấn",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "earth",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "display_name": "Địa Mạch Liên Chấn",
+            "element": "earth",
+            "params": {
+              "schema_version": 5,
+              "arc_id": "arc_titan_realm",
+              "behaviour": "quake_line",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.6,
+                "cooldown": 10,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "parent_release",
+                "parent": "quake"
+              },
+              "geometry": {
+                "shape": "lane_sequence",
+                "length": 180,
+                "width": 40,
+                "release_offsets": [
+                  1,
+                  1.7
+                ],
+                "warning_duration": 2
+              },
+              "damage": {
+                "element": "earth",
+                "coefficient": 0.35,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "earth",
+                "binding": "VFX-5-a5_seismic_shaman-legend",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM5_a5_sand_stalker_epic": {
+      "id": "AM5_a5_sand_stalker_epic",
+      "display_name": "Trượt Cát",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "earth",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "display_name": "Trượt Cát",
+            "element": "earth",
+            "params": {
+              "schema_version": 5,
+              "arc_id": "arc_titan_realm",
+              "behaviour": "dash",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.8,
+                "cooldown": 8,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "target_in_range",
+                "min_range": 100,
+                "max_range": 300
+              },
+              "geometry": {
+                "shape": "capsule",
+                "length": 210,
+                "width": 42,
+                "speed": 420
+              },
+              "damage": {
+                "element": "earth",
+                "coefficient": 0.8,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "earth",
+                "binding": "VFX-5-a5_sand_stalker-epic",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "trail": {
+                "width": 32,
+                "warning_duration": 2,
+                "duration": 2,
+                "slow_fraction": 0.15,
+                "max_instances": 1,
+                "damage": 0
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM5_a5_sand_stalker_legend": {
+      "id": "AM5_a5_sand_stalker_legend",
+      "display_name": "Cát Bật",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "earth",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "display_name": "Cát Bật",
+            "element": "earth",
+            "params": {
+              "schema_version": 5,
+              "arc_id": "arc_titan_realm",
+              "behaviour": "sand_pop",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.5,
+                "cooldown": 10,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "parent_endpoint",
+                "parent": "dash"
+              },
+              "geometry": {
+                "shape": "disk",
+                "radius": 60
+              },
+              "damage": {
+                "element": "earth",
+                "coefficient": 0.5,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "earth",
+                "binding": "VFX-5-a5_sand_stalker-legend",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM5_a5_granite_colossus_epic": {
+      "id": "AM5_a5_granite_colossus_epic",
+      "display_name": "Thạch Tức",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "neutral",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "display_name": "Thạch Tức",
+            "element": "neutral",
+            "params": {
+              "schema_version": 5,
+              "arc_id": "arc_titan_realm",
+              "behaviour": "stone_shell",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.8,
+                "cooldown": 12,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "target_in_range",
+                "range": 200
+              },
+              "geometry": {
+                "shape": "self_shell",
+                "duration": 3,
+                "hp_fraction": 0.06
+              },
+              "damage": {
+                "element": "neutral",
+                "coefficient": 0,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "earth",
+                "binding": "VFX-5-a5_granite_colossus-epic",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "shield": {
+                "max_same_group": true,
+                "expiry_emits_break": false,
+                "root_owner": true
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM5_a5_granite_colossus_legend": {
+      "id": "AM5_a5_granite_colossus_legend",
+      "display_name": "Vỡ Giáp",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "earth",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "display_name": "Vỡ Giáp",
+            "element": "earth",
+            "params": {
+              "schema_version": 5,
+              "arc_id": "arc_titan_realm",
+              "behaviour": "shell_break",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.6,
+                "cooldown": 12,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "parent_damage_break",
+                "parent": "stone_shell"
+              },
+              "geometry": {
+                "shape": "disk_group",
+                "radius": 40,
+                "offset": 85,
+                "angles_degrees": [
+                  0,
+                  120,
+                  240
+                ]
+              },
+              "damage": {
+                "element": "earth",
+                "coefficient": 0.25,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "earth",
+                "binding": "VFX-5-a5_granite_colossus-legend",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "hit_group": {
+                "max_hits_per_target": 1
+              },
+              "vulnerability": {
+                "defense_penalty": 0.2,
+                "duration": 2,
+                "max_same_group": true
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM5_a5_earth_titan_epic": {
+      "id": "AM5_a5_earth_titan_epic",
+      "display_name": "Địa Mạch Dẫn Chấn",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "earth",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "display_name": "Địa Mạch Dẫn Chấn",
+            "element": "earth",
+            "params": {
+              "schema_version": 5,
+              "arc_id": "arc_titan_realm",
+              "behaviour": "fault_lines",
+              "timing": {
+                "windup": 2,
+                "recovery": 1,
+                "cooldown": 14,
+                "initial_delay": 6
+              },
+              "trigger": {
+                "event": "replace_boss_cast",
+                "parent": "earth_stones"
+              },
+              "geometry": {
+                "shape": "lane_group",
+                "length": 320,
+                "width": 48,
+                "range": 500,
+                "angles_degrees": [
+                  -35,
+                  35
+                ]
+              },
+              "damage": {
+                "element": "earth",
+                "coefficient": 0.65,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "earth",
+                "binding": "VFX-5-a5_earth_titan-epic",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "hit_group": {
+                "max_hits_per_target": 1
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM5_a5_earth_titan_legend": {
+      "id": "AM5_a5_earth_titan_legend",
+      "display_name": "Sơn Hà Chuyển Thế",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "earth",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "display_name": "Sơn Hà Chuyển Thế",
+            "element": "earth",
+            "params": {
+              "schema_version": 5,
+              "arc_id": "arc_titan_realm",
+              "behaviour": "earth_phase",
+              "timing": {
+                "windup": 2,
+                "recovery": 1.5,
+                "cooldown": 0,
+                "initial_delay": 6
+              },
+              "trigger": {
+                "event": "hp_threshold",
+                "threshold": 0.4,
+                "once": true,
+                "replaces_next_boss_cast": true
+              },
+              "geometry": {
+                "shape": "disk_annulus_sequence",
+                "radius": 85,
+                "inner_radius": 100,
+                "outer_radius": 180,
+                "step_delay": 1.3
+              },
+              "damage": {
+                "element": "earth",
+                "coefficient": 0.7,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "earth",
+                "binding": "VFX-5-a5_earth_titan-legend",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "sequence": {
+                "spent_after_admission": true,
+                "step_recovery": 1,
+                "death_cancels": true
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM5_a5_primordial_god_epic": {
+      "id": "AM5_a5_primordial_god_epic",
+      "display_name": "Trấn Mạch",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "earth",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "display_name": "Trấn Mạch",
+            "element": "earth",
+            "params": {
+              "schema_version": 5,
+              "arc_id": "arc_titan_realm",
+              "behaviour": "earth_nodes",
+              "timing": {
+                "windup": 2.4,
+                "recovery": 1.2,
+                "cooldown": 18,
+                "initial_delay": 6
+              },
+              "trigger": {
+                "event": "replace_boss_cast",
+                "parent": "earth_dragon"
+              },
+              "geometry": {
+                "shape": "node_lanes",
+                "length": 360,
+                "width": 45,
+                "node_offset": 110,
+                "node_hp_fraction": 0.03,
+                "angles_degrees": [
+                  -35,
+                  0,
+                  35
+                ]
+              },
+              "damage": {
+                "element": "earth",
+                "coefficient": 0.7,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "earth",
+                "binding": "VFX-5-a5_primordial_god-epic",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "hit_group": {
+                "max_hits_per_target": 1
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM5_a5_primordial_god_legend": {
+      "id": "AM5_a5_primordial_god_legend",
+      "display_name": "Long Mạch Thức Tỉnh",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "earth",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "display_name": "Long Mạch Thức Tỉnh",
+            "element": "earth",
+            "params": {
+              "schema_version": 5,
+              "arc_id": "arc_titan_realm",
+              "behaviour": "dragon_phase",
+              "timing": {
+                "windup": 2,
+                "recovery": 1.6,
+                "cooldown": 0,
+                "initial_delay": 6
+              },
+              "trigger": {
+                "event": "hp_threshold",
+                "threshold": 0.35,
+                "once": true,
+                "replaces_next_boss_cycle": true
+              },
+              "geometry": {
+                "shape": "lane_sequence",
+                "length": 420,
+                "width": 50,
+                "angles_degrees": [
+                  -40,
+                  40,
+                  0
+                ],
+                "release_offsets": [
+                  0,
+                  1,
+                  2
+                ],
+                "warning_duration": 2
+              },
+              "damage": {
+                "element": "earth",
+                "coefficient": 0.65,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "earth",
+                "binding": "VFX-5-a5_primordial_god-legend",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "sequence": {
+                "spent_after_admission": true,
+                "step_recovery": 1,
+                "death_cancels": true
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

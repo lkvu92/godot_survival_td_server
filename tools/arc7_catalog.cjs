@@ -4,6 +4,7 @@ const {getWaveExp}=require('./campaign_wave_exp.cjs');
 const progression=require('./arc7_progression.cjs');
 const {applySpawnFormation}=require('./campaign_spawn_formation.cjs');
 const {rebalanceWaveExp}=require('./campaign_wave_exp.cjs');
+const {applyBossFragmentRows}=require('./stage_boss_fragments.cjs');
 const ARC='arc_van_yeu_co_linh',VERSION=1,SEED=70261029;
 const ELEMENTS=['metal','water','wood','fire','earth'];
 const SPECIES=[
@@ -45,7 +46,7 @@ function buildEnemies(){const rows=[];for(const e of ELEMENTS){for(const [id,nam
  }for(const [i,id] of BOSSES.entries()){const skills=bossSkills(i===1);rows.push({id:variant(id,e),display_name:i===0?'Bạch Hổ Yêu Vương':'Chu Tước Nữ Vương',element:e,attack_type:i===0?'melee':'ranged',is_boss:true,boss_scale:1,boss_visual_scale:.48,visual_scale:.48,balance_reference_level:60,collision_radius:38,attributes:{hp:i===0?170000:145000,atk:i===0?550:500,def:i===0?40:35,move_speed:i===0?32:24,attack_range:i===0?110:500,attack_speed:round((i===0?.5:.35)*.7*.5),projectile_speed:320,crit_rate:0,crit_damage:1.5},skills:[],generic_skills:[{id:'debuff_resistance',params:{effect_ids:['root'],duration_multiplier:0,duration_seconds:null}},bloodline(i===0)],attack_skill:clone(skills[0]),boss_skills:skills,reward:{exp:1,gold:1000}});}}
  for(const enemy of rows) for(const attack of [enemy.attack_skill,...(enemy.boss_skills||[])]) if(attack)attack.element=enemy.element;
  return require("./creep_boss_skill_atlas.cjs").project(rows);}
-function buildStages(){const result=[];for(let i=1;i<=10;i++){const random=rng(SEED+i*1009),factor=round(1+(i-1)*.035);const stage={id:stageId(i),arc_id:ARC,level:60+i,order:i,display_name:NAMES[i-1],description:'Vạn Yêu Cổ Lĩnh · Rừng Thiêng Đẫm Máu. Đọc hướng đòn, tránh cú vồ và chế ngự cổ huyết bạo thể.',is_boss:i===5||i===10,exp_weight:1,background:'res://assets/bg/arc7_van_yeu_co_linh_bg.jpg',campaign_pressure_version:1,campaign_opening_relief_version:1,stage_rules:{arc7_version:VERSION,generation_seed:SEED+i*1009,balance_reference_level:60,stat_curve:{model:'authored_stage_with_runtime_pressure_v1',stage_factor:factor},element_weights:Object.fromEntries(ELEMENTS.map(e=>[e,20]))},waves:[]};
+function buildStages(){const result=[];for(let i=1;i<=10;i++){const random=rng(SEED+i*1009),factor=round(1+(i-1)*.035);const level=require('./c239_role_balance.cjs').stageLevel([55,65],i);const stage={id:stageId(i),arc_id:ARC,level,order:i,display_name:NAMES[i-1],description:'Vạn Yêu Cổ Lĩnh · Rừng Thiêng Đẫm Máu. Đọc hướng đòn, tránh cú vồ và chế ngự cổ huyết bạo thể.',is_boss:i===5||i===10,exp_weight:1,background:'res://assets/bg/arc7_van_yeu_co_linh_bg.jpg',campaign_pressure_version:1,campaign_opening_relief_version:1,stage_rules:{arc7_version:VERSION,generation_seed:SEED+i*1009,required_user_level:require('./c239_role_balance.cjs').gateLevel([55,65],i),balance_reference_level:60,stat_curve:{model:'authored_stage_with_runtime_pressure_v1',stage_factor:factor},element_weights:Object.fromEntries(ELEMENTS.map(e=>[e,20]))},waves:[]};
  for(let w=1;w<=20;w++){const bossWave=stage.is_boss&&w===20,entries=[],wave={id:`wave_${String(w).padStart(2,'0')}`,wave_id:`wave_${String(w).padStart(2,'0')}`,display_name:`Đợt ${w}`,wave_index:w,is_boss_wave:bossWave,entries};
  const pick=id=>variant(id,ELEMENTS[Math.floor(random()*5)]);
  if(bossWave){wave.boss_id=pick(BOSSES[i===5?0:1]);entries.push({enemy_id:wave.boss_id,count:1,interval:1,start_delay:1,boss:true,spawn_role:'boss',formation_lead_seconds:2,modifiers:{hp_mul:factor,atk_mul:factor,def_mul:factor,speed_mul:1}});}
@@ -54,7 +55,7 @@ function buildStages(){const result=[];for(let i=1;i<=10;i++){const random=rng(S
  const target=getWaveExp(w),bossShare=bossWave?Math.round(target*.75):0,regular=entries.filter(e=>!e.boss),budget=target-bossShare,base=Math.floor(budget/regular.length),remainder=budget%regular.length;
  regular.forEach((e,k)=>e.modifiers.exp=base+(k<remainder?1:0));if(bossWave)entries[0].modifiers.exp=bossShare;stage.waves.push(wave);
  }result.push(stage);}return result;}
-function equalRunes(table){const groups=new Map();for(const row of table||[]){if(row.group!=='rune')continue;const key=row.item_id.replace(/_(metal|water|wood|fire|earth)_/,'_');if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);}for(const rows of groups.values()){if(rows.length!==5)throw Error('Incomplete rune pool');const weight=rows.reduce((s,r)=>s+r.weight,0)/5;for(const row of rows){row.weight=weight;row.drop_rate=round(weight/100);}}return table;}
+function equalRunes(table){const groups=new Map();for(const row of table||[]){if(row.group!=='rune')continue;const key=row.item_id.replace(/_(metal|water|wood|fire|earth)_/,'_');if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);}for(const rows of groups.values()){if(rows.length!==5)throw Error('Incomplete rune pool');const weight=rows.reduce((s,r)=>s+r.weight,0)/5;const dropRate=rows.reduce((s,r)=>s+r.drop_rate,0)/5;for(const row of rows){row.weight=weight;row.drop_rate=round(dropRate);}}return table;}
 function preserveAuthoredText(row,existing){
  if(!existing)return row;
  for(const key of ['display_name','description','ui_description','ui_description_rows'])
@@ -66,6 +67,14 @@ function preserveAuthoredText(row,existing){
 function buildCatalog(catalog){const stage_levels=[];for(let i=1;i<=10;i++)for(const mode of ['normal','epic','legend']){const template=catalog.stage_levels.find(r=>r.stage_id===`stage_6_${String(i).padStart(2,'0')}`&&r.level_id===mode);if(!template)throw Error('Missing Arc6 economy');const row=clone(template);row.id=`${stageId(i)}_${mode}`;row.stage_id=stageId(i);row.description=`Vạn Yêu Cổ Lĩnh · ${row.display_name} · nền tảng hero Lv60`;row.unlock_condition=mode==='normal'?{stage_id:i===1?'stage_6_10':stageId(i-1),level_id:'normal'}:{stage_id:stageId(i),level_id:mode==='epic'?'normal':'epic'};row.gold_reward+=Math.round(150*(mode==='normal'?1:mode==='epic'?1.8:3));equalRunes(row.loot_table);equalRunes(row.boss_loot_table);row.stage_rules={...(row.stage_rules||{}),balance_reference_level:60,recommendation:{model:'arc7_lv60_base_pending_runtime_v1',requires_balance_reaudit:true}};stage_levels.push(row);}
  const result = {arcs:[{id:ARC,display_name:'Vạn Yêu Cổ Lĩnh',description:'Rừng Thiêng Đẫm Máu. Yêu tộc lấy nhục thân và huyết mạch thượng cổ làm gốc; kẻ yếu là mồi cho kẻ mạnh.',level_min:55,level_max:65,enabled_if:{type:'always'},element:'',order:7,enemy_visual_scale_multiplier:1,boss_skill_ids:[],stage_ids:Array.from({length:10},(_,i)=>stageId(i+1))}],enemies:buildEnemies(),stages:buildStages(),stage_levels};
  const existingArc=catalog.arcs.find(arc=>arc.id===ARC);
+ // Later shared boss-award authoring owns these economies. Never re-clone
+ // Arc 6's rune probabilities or earth fragments over the current Arc 7 rows.
+ const bossEconomies=result.stage_levels.filter(row=>row.level_id==='legend'&&['stage_7_05','stage_7_10'].includes(row.stage_id));
+ for(const row of bossEconomies){
+  const existing=catalog.stage_levels.find(old=>old.id===row.id);
+  if(existing&&Array.isArray(existing.boss_loot_table))row.boss_loot_table=clone(existing.boss_loot_table.filter(reward=>reward.group!=='fragment'));
+ }
+ applyBossFragmentRows(bossEconomies);
  if(existingArc){result.arcs[0].display_name=existingArc.display_name;result.arcs[0].description=existingArc.description;}
  progression.normalize(result.enemies,catalog);
  progression.waves(result.stages,result.enemies);

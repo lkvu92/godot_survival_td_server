@@ -26,7 +26,7 @@ const nk={
   if(sql.includes('FROM remote_config_releases'))return[{config_version:1,snapshot:{system:{...staminaRelease().snapshot.system,rewarded_ads:config,ads_enabled:true,stage_sweep:clone(fn('SWEEP_DEFAULTS'))}}}];
   if(sql.includes('FROM player_monetization_entitlements'))return[{server_time:now/1000,no_ads_expires_at:noAds?now/1000+86400:0}];
   if(sql.includes('SELECT exp_weight'))return[{exp_weight:1,is_boss:false,arc_id:'arc_1'}];
-  if(sql.includes('SELECT exp_multiplier'))return[{exp_multiplier:1,gold_reward:50,loot_table:[{item_id:'stone_fixture',weight:1,min_qty:2,max_qty:2}],boss_loot_table:[]}];
+  if(sql.includes('SELECT exp_multiplier'))return[{exp_multiplier:1,gold_reward:50,loot_table:[{item_id:'stone_fixture',drop_rate:1,min_qty:2,max_qty:2}],boss_loot_table:[]}];
   if(sql.includes('SELECT stackable'))return[{stackable:true,max_stack:9999}];
   if(sql.includes('client_request_id=$2'))return[...sessions.values()].filter(s=>s.user_id===args[0]&&s.client_request_id===args[1]).map(clone);
   if(sql.includes("status = 'verified', admob_transaction_id")){const s=sessions.get(args[0]);if(!s||s.user_id!==args[1]||s.status!=='prepared')return[];s.status='verified';return[clone(s)];}
@@ -73,7 +73,7 @@ assert.equal(db.player_inventory.value.items.find(r=>r.item_id==='campaign_sweep
 assert.equal(db.player_profiles.value.exp,before.player_profiles.value.exp+200);
 assert.equal(db.player_heroes.value.heroes[0].exp,before.player_heroes.value.heroes[0].exp+200);
 assert.equal(db.player_profiles.value.resources.gold,before.player_profiles.value.resources.gold+50);
-assert.equal(db.player_inventory.value.items[0].quantity,4);
+assert.equal(db.player_inventory.value.items.find(r=>r.item_id==='stone_fixture')?.quantity,4);
 assert(!db.player_inventory.value.items.some(i=>i.item_id==='forged'));
 const after=clone(db);assert.equal(prepare('victory','first').status,'success');assert.deepEqual(db,after);
 assert.equal(prepare('victory','another-session').code,409);

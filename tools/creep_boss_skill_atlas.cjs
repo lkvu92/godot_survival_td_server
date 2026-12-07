@@ -15,7 +15,7 @@ function bootstrap(){
  for(const s of Object.values(traits))add(s,'generic_skills');for(const s of Object.values(boss))add(s,'boss_skills');
  fs.writeFileSync(file,JSON.stringify({version:1,skills,bindings},null,2)+'\n');
 }
-function load(){return JSON.parse(fs.readFileSync(file,'utf8'));}
+function load(){const data=JSON.parse(fs.readFileSync(file,'utf8'));return require('./enemy_cast_policy.cjs').bundle(data);}
 function payload(source,ref){const skill=source.skills[ref.skill_id];assert(skill,`Missing ${ref.skill_id}`);const row=skill.levels.find(r=>r.level===ref.level);assert(row,`Missing level ${ref.skill_id}/${ref.level}`);return structuredClone(row.payload);}
 function project(enemies,source=load()){return enemies.map(enemy=>{const binding=source.bindings[enemy.id];assert(binding,`Missing binding ${enemy.id}`);const row=structuredClone(enemy);if(binding.attack_skill)row.attack_skill=payload(source,binding.attack_skill);else if(row.attack_skill)row.attack_skill={};for(const slot of ['boss_skills','generic_skills'])if(binding[slot].length||row[slot])row[slot]=binding[slot].map(ref=>payload(source,ref));return row;});}
 function apply(){const source=load(),p=read('progression');p.enemy_framework.boss_element_baselines=require('./c239_role_balance.cjs').baseline.boss_elements;for(const id of Object.keys(p.enemy_framework.skill_atlas))if(p.enemy_framework.skill_atlas[id].kind==='native')delete p.enemy_framework.skill_atlas[id];Object.assign(p.enemy_framework.skill_atlas,source.skills);Object.assign(p.enemy_framework.species,require("./arc1_levelled_catalog.cjs").load().species);

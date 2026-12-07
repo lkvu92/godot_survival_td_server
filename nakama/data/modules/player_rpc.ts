@@ -216,7 +216,7 @@ function defaultPlayerProfile(nk:nkruntime.Nakama, displayName: string): any {
         stamina: staminaMax(nk), last_stamina_update: 0,
         resources: { gold: 1000, gems: 100 },
         elements: { metal: 0, wood: 0, water: 0, fire: 0, earth: 0 },
-        unlocked_arcs: ["arc_0", "arc_2"],
+        unlocked_arcs: ["arc_0", "arc_flame_frontier"],
         unlocked_stages: [
             { stage_id: "stage_0_1", unlocked_levels: ["normal", "epic", "legend"] },
             { stage_id: "stage_flame_frontier", unlocked_levels: ["normal"] }
@@ -673,6 +673,14 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
             result.profile.avatar_url = "hero_1";
         }
         const uArcs = result.profile.unlocked_arcs || [];
+        if (Array.isArray(uArcs) && uArcs.includes("arc_2")) {
+            uArcs.splice(uArcs.indexOf("arc_2"), 1);
+            if (!uArcs.includes("arc_flame_frontier")) {
+                uArcs.push("arc_flame_frontier");
+            }
+            result.profile.unlocked_arcs = uArcs;
+            profileChanged = true;
+        }
         if (Array.isArray(uArcs) && !uArcs.includes("arc_0")) {
             uArcs.unshift("arc_0");
             result.profile.unlocked_arcs = uArcs;

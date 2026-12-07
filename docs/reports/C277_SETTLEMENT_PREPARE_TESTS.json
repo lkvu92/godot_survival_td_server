@@ -15,7 +15,7 @@
   ],
   "source_sha256": {
     "nakama/data/modules/resource_rpc.ts": "95bf7ca6ee56eb32c851bfba74d43872e80796bce146885cd3a71a7bbca24473",
-    "nakama/data/modules/build/resource_rpc.js": "47da72ac35b21c3ba5800754855770e6c7954c95bea7e502f5600b999c543a30",
+    "nakama/data/modules/build/resource_rpc.js": "e00f434e1c7c9d3760235e2a0a63b906d07196349d7baa9c3346a7540e979f98",
     "tests/test_logging_campaign_settlement_prepare.cjs": "79d3aed1632cd3c0b53ec73ef3f50175339316852f252275d804a161fda7d16e"
   }
 }

@@ -85,10 +85,17 @@ reset();let sweepResult;race=()=>{sweepResult=rpc('startSweep',request());};asse
 reset();start(10);now+=900000;process();assert.equal(profile().sweep.completed_rounds,4);assert.equal(profile().sweep.status,'running');process();assert.equal(profile().sweep.completed_rounds,8);process();assert.equal(profile().sweep.completed_rounds,10);assert.equal(profile().activity,undefined);
 // Replay spending at its original deadline before applying offline regeneration.
 reset();profile().stamina=30;profile().last_stamina_update=Math.floor(now/1000);start(10);now+=3600000;process();process();process();assert.equal(profile().stamina,30,'offline recovery must regenerate after historical debits');
-// Independent items can all be awarded in one clear.
+// Reward categories roll independently; stone elements are exclusive options.
 vm.runInContext('Math.random = () => 0.1',c);
-assert.equal(fn('sweepRoll')([{item_id:'stone_fire_low',drop_rate:.75,quantity:2},{item_id:'stone_water_low',drop_rate:.2,quantity:1},{item_id:'talisman_heavenly_crystal',drop_rate:.3,quantity:1}]).length,3);
+const stoneRows=[{item_id:'stone_fire_low',group:'rune',drop_rate:.75,weight:.75,quantity:2},{item_id:'stone_water_low',group:'rune',drop_rate:.25,weight:.25,quantity:1}];
+const stoneAndCrystal=fn('sweepRoll')([...stoneRows,{item_id:'talisman_heavenly_crystal',drop_rate:.3,quantity:1}]);
+assert.equal(stoneAndCrystal.length,2);
+assert.equal(stoneAndCrystal.filter(r=>r.group==='rune').length,1);
 const fragmentRows=[{item_id:'fragment_a',group:'fragment',group_drop_rate:.3,weight:1,min_qty:1,quantity:3,quantity_outcomes:[{quantity:1,probability:.7},{quantity:2,probability:.2},{quantity:3,probability:.1}]},{item_id:'fragment_b',group:'fragment',group_drop_rate:.3,weight:1,min_qty:1,quantity:3,quantity_outcomes:[{quantity:1,probability:.7},{quantity:2,probability:.2},{quantity:3,probability:.1}]}];
+const combined=fn('sweepRoll')([...stoneRows,{item_id:'talisman_heavenly_crystal',drop_rate:.3,quantity:1},...fragmentRows]);
+assert.equal(combined.length,3,'One stone element, crystal and one fragment type can drop together');
+assert.equal(combined.filter(r=>r.group==='rune').length,1);
+assert.equal(combined.filter(r=>r.group==='fragment').length,1);
 vm.runInContext('rolls=[.31];Math.random=()=>rolls.shift()',c);
 assert.equal(fn('sweepRoll')(fragmentRows).length,0);
 for(const [quantityRoll,expected] of [[.1,1],[.75,2],[.95,3]]){

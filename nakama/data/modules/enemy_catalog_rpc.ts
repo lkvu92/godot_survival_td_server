@@ -160,6 +160,11 @@ function ecLiveMutate(ctx:nkruntime.Context,nk:nkruntime.Nakama,operation:string
 }
 function ecObject(value:any):boolean{return !!value&&typeof value==='object'&&!Array.isArray(value);}
 function ecCopy(value:any):any{return JSON.parse(JSON.stringify(value));}
+function ecEffectiveEntry(entry:any,override:any):any {
+    const result=Object.assign({},entry),selectors=['skills','skills_by_element','loadout_template_id'];
+    if(selectors.some(key=>Object.prototype.hasOwnProperty.call(override,key)))for(const key of selectors)delete result[key];
+    return Object.assign(result,override);
+}
 function ecError(code:number,message:string,errors?:string[]):string{return JSON.stringify({success:false,code,message,errors});}
 function ecRow(row:any):any{return {id:String(row.id),data:parseJsonb(row.data),active:row.active===true,revision:String(row.revision),created_at:row.created_at,updated_at:row.updated_at};}
 function ecRead(nk:nkruntime.Nakama):any {
@@ -248,6 +253,7 @@ function ecValidData(kind:string,id:string,data:any):string[] {
             else for(const difficulty of Object.keys(data.difficulty_overrides)){
                 const override=data.difficulty_overrides[difficulty];
                 if(!['normal','epic','legend'].includes(difficulty)||!ecObject(override)||Object.keys(override).some(k=>!['level','skills','skills_by_element','loadout_template_id'].includes(k)))errors.push('Difficulty overrides accept level/loadout fields only: '+difficulty);
+                else if(['skills','skills_by_element','loadout_template_id'].filter(key=>Object.prototype.hasOwnProperty.call(override,key)).length>1)errors.push('Choose one difficulty loadout source: '+difficulty);
             }
         }
         for(const key of ['attributes','modifiers','hp_mul','atk_mul','def_mul','boss_skill_ids','species_id'])if(data[key]!==undefined)errors.push('Unsupported entry '+key);
@@ -296,7 +302,7 @@ function ecProject(draft:any):any {
         const sort=entry.entry_index;entry.species_id=entry.enemy_id;
         delete entry.enemy_id;delete entry.stage_id;delete entry.wave_index;delete entry.entry_index;
         for(const difficulty of ['normal','epic','legend']){
-            const effective=Object.assign({},entry,(entry.difficulty_overrides||{})[difficulty]||{});
+            const effective=ecEffectiveEntry(entry,(entry.difficulty_overrides||{})[difficulty]||{});
             const error=ecValidateEntry(effective,framework,stage);
             if(error)errors.push(id+'/'+difficulty+': '+error);
         }
@@ -565,7 +571,8 @@ function campaignValidate(doc:any,framework:any):string[] {
             for(const difficulty of ['normal','epic','legend']){
                 const override=(entry.difficulty_overrides||{})[difficulty]||{};
                 if(!ecObject(override)||Object.keys(override).some(k=>!['level','skills','skills_by_element','loadout_template_id'].includes(k))){fail(ep+'.difficulty_overrides','Only level/loadout fields supported');continue;}
-                const effective=Object.assign({},entry,override);effective.level+=campaignBonus(r,wi+1);
+                if(['skills','skills_by_element','loadout_template_id'].filter(key=>Object.prototype.hasOwnProperty.call(override,key)).length>1){fail(ep+'.difficulty_overrides','Choose one difficulty loadout source');continue;}
+                const effective=ecEffectiveEntry(entry,override);effective.level+=campaignBonus(r,wi+1);
                 const template=effective.loadout_template_id?(framework.loadout_templates||{})[effective.loadout_template_id]:effective.skills_by_element;
                 if(effective.loadout_template_id&&!template){fail(ep,'Unknown loadout template');continue;}
                 if(fixed){const candidate=ecCopy(effective);if(template)candidate.skills=template[elements[0]];delete candidate.loadout_template_id;delete candidate.skills_by_element;const error=ecValidateEntry(candidate,framework,doc);if(error)fail(ep+'/'+difficulty,error);}
@@ -583,8 +590,9 @@ function campaignResolve(doc:any,framework:any,difficulty:string,seed:number,ver
     stage.waves.forEach((wave:any,wi:number)=>{
         const rates=wave.element_rates||stage.stage_rules.element_rates;
         const allocated=campaignAllocate(wave.entries.filter((e:any)=>!e.boss).reduce((n:number,e:any)=>n+e.count,0),rates,random);let cursor=0;
+        wave.entries=wave.entries.map((entry:any)=>ecEffectiveEntry(entry,(entry.difficulty_overrides||{})[difficulty]||{}));
         for(const entry of wave.entries){
-            Object.assign(entry,(entry.difficulty_overrides||{})[difficulty]||{});delete entry.difficulty_overrides;
+            delete entry.difficulty_overrides;
             entry.level+=campaignBonus(stage.stage_rules,wi+1);
             entry.resolved_elements=[];
             for(let i=0;i<entry.count;i++){

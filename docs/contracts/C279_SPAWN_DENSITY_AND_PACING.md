@@ -3,7 +3,7 @@
 Version: 1.0.0 | Status: ACTIVE | Updated: 2026-11-20
 
 ## Scope / Authority
-Fixes wave burst congestion and overlapping creep spawns across both the Godot client spawn engine and Arc 1–5 campaign stage timing data (`arc_2`, `arc_frozen_realm`, `arc_verdant_realm`, `arc_iron_bastion`, `arc_titan_realm`).
+Fixes wave burst congestion and overlapping creep spawns across both the Godot client spawn engine and Arc 1–5 campaign stage timing data (`arc_flame_frontier`, `arc_frozen_realm`, `arc_verdant_realm`, `arc_iron_bastion`, `arc_titan_realm`).
 
 - Authoritative gameplay data remains in Nakama PostgreSQL (`game_stages`, `game_stage_waves`, `enemy_stage_entries`) seeded/migrated from `server/data/`. No client gameplay JSON fallback or local override is introduced (C121).
 - Preserves all enemy counts, EXP totals (C153), combat stats, species/loadout templates, role definitions (C149/C227), `arc_0`, Arc 6, Arc 7, and C269 `campaignDefaults().individual_delay` (`0.4`).
@@ -24,7 +24,7 @@ Fixes wave burst congestion and overlapping creep spawns across both the Godot c
    - `_select_clear_spawn_position()` inspects living enemies near the spawn band (`y <= world_bounds.position.y + 140.0`) without consuming any extra `position_rng` calls; if clearance `< min_spawn_clearance_px`, swaps to the clearest remaining lane in the current row and, if still `< min_spawn_clearance_px`, adds up to `minf(56.0, min_spawn_clearance_px - best_dist)` to `spawn_offset_y`.
 
 ## Stage Data Rules (Arc 1–5 Only)
-1. Scope: `TARGET_ARCS = {'arc_2', 'arc_frozen_realm', 'arc_verdant_realm', 'arc_iron_bastion', 'arc_titan_realm'}` (50 stages, 985 waves).
+1. Scope: `TARGET_ARCS = {'arc_flame_frontier', 'arc_frozen_realm', 'arc_verdant_realm', 'arc_iron_bastion', 'arc_titan_realm'}` (50 stages, 985 waves).
 2. Field invariance: only `interval` and `start_delay` are modified; `count`, `exp`, `modifiers`, `species_id`/`enemy_id`, `level`, `boss`, `spawn_role`, `formation_lead_seconds`, and entry ordering remain unchanged.
 3. Minimum `interval` floors by `spawn_role`: `tanker >= 1.15`, `ranger >= 1.00`, `fast >= 0.85`, `boss >= 1.20`.
 4. Per-role `start_delay` normalization within each wave: shift each role group by subtracting its `min_sd` so the leading entry starts at `0`, eliminating dead-wait and inverted `tanker > ranger/fast` delays; stagger intra-role entries whose shifted `start_delay` falls within `< 0.5s` by `+0.6s` increments.

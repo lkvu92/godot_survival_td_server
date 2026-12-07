@@ -17,17 +17,17 @@
     "actual_settlement_executes_cultivation_level_unlock_and_stage_completion_without_live_roadmap_queries_or_roadmap_mocks"
   ],
   "source_sha256": {
-    "nakama/data/modules/build/resource_rpc.js": "47da72ac35b21c3ba5800754855770e6c7954c95bea7e502f5600b999c543a30",
-    "nakama/data/modules/build/progression_rpc.js": "2e3180684643a21c429fb42e205b30e4bd0d49d8329ab582671152a7ba6ef2ef",
+    "nakama/data/modules/build/resource_rpc.js": "e00f434e1c7c9d3760235e2a0a63b906d07196349d7baa9c3346a7540e979f98",
+    "nakama/data/modules/build/progression_rpc.js": "7d7a1f12940ab406773a8888e8af9b839daf4d0d124f00537f7ef4a26d02faa7",
     "nakama/data/modules/build/config_rpc.js": "34e9e197e9e5b1a1a3f08a44ddcdb9c5441397345a40318c6498f1211bb3b10c",
     "nakama/data/modules/build/spirit_root_rpc.js": "31f9472dcab2e54a6c713469d3aa606271db68dc1c1696ab9e39160f39b8a1e4",
     "nakama/data/modules/build/combat_power.js": "e18b5d9be3ce98f96e3b90f4a6f00aa8da21cde71f3b98f56ff7f352152adfa0",
-    "nakama/data/modules/build/enemy_catalog_rpc.js": "efe5a1673c3d02ea312281cb492565ba84de2241fe4bbaeaac50027027b6b0e7",
-    "nakama/data/modules/build/sweep_rpc.js": "77fb0722a575ef87861de9e1460453bdccb612cb08a7e34239a9b252b9c02dc8",
-    "nakama/data/modules/progression_rpc.ts": "6244d35a5f538ba8f19e89cae0575a28f578889ab9d68a55596be1119447dc00",
+    "nakama/data/modules/build/enemy_catalog_rpc.js": "c0f8ea724c03af750d3ef62d2f1f8f3dd9f29a8b4b5e101464cf292443674a58",
+    "nakama/data/modules/build/sweep_rpc.js": "3adc36f3761c78b5d7c9d9982db66bdaf3d8bd081935525386e03efd89f99914",
+    "nakama/data/modules/progression_rpc.ts": "0d6c9b06ffd86d568a1bc35aee9c37625bd78b80f870c3a5c4875e2b5f53b821",
     "tests/test_logging_campaign_settlement_growth.cjs": "82b46f2b4a098cb0df9164f0cede864c22b2fa8805ffb697c91cb2fa49f4d898",
     "tests/fixtures/c277_campaign_snapshot.cjs": "4fe4e5342b3e626ab2be7c98ecfa014bcf79a87829a2f27fd0d92b5256428f5d",
     "tests/fixtures/c277_campaign_loadout.cjs": "89ef1eb86868d58fda1e9e4acbf5a540864116f1949e874c8f582e7b551bb85d",
-    "data/progression.json": "b909b5402f8ff15163262732851e1b76d2efc7aff6633befa3b7c225d3485506"
+    "data/progression.json": "2e20741f489cd9d414611f4a70e640b649471798593a8e0f3c77b3e3af2a7916"
   }
 }

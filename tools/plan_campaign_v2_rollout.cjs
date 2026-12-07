@@ -29,9 +29,9 @@ function plan(p,sources){
    w.entries=copy(desired.entries);
   }
   t.stage_rules={...copy(s.stage_rules)};
-  if(old.stage_rules?.required_user_level!==undefined)t.stage_rules.required_user_level=old.stage_rules.required_user_level;
+  t.level=s.level;
   t.boss_skill_ids=[];t.boss_skill_entry_indexes=[];
-  changes.push({id:t.id,arc_id:t.arc_id,stage_rules:t.stage_rules,boss_skill_ids:[],boss_skill_entry_indexes:[]});
+  changes.push({id:t.id,arc_id:t.arc_id,level:t.level,stage_rules:t.stage_rules,boss_skill_ids:[],boss_skill_entry_indexes:[]});
  }
  const nk={sqlQuery(q){if(q.includes('game_config'))return [{value:copy(p.progression)}];if(q.includes('game_enemies'))return copy(p.enemies);if(q.includes('game_stage_waves'))return copy(waves);if(q.includes('game_stages'))return copy(stages);throw Error(q);}};
  const draft=ctx.ecMigration(nk,sources),projected=ctx.ecProject(draft);
@@ -48,7 +48,7 @@ function plan(p,sources){
  let sql="BEGIN; SET LOCAL lock_timeout='10s'; SET LOCAL statement_timeout='120s'; LOCK TABLE game_stages,game_stage_waves,game_config,game_enemies,enemy_catalog_state,enemy_catalog,enemy_skill_catalog,enemy_visual_sets,enemy_visual_assets,enemy_stage_entries,remote_config_releases IN SHARE ROW EXCLUSIVE MODE;\n";
  sql+=`DO $$ BEGIN IF (SELECT to_jsonb(s) FROM enemy_catalog_state s WHERE id=1) IS DISTINCT FROM ${j(p.state)} OR (SELECT jsonb_agg(to_jsonb(t) ORDER BY id) FROM game_stages t) IS DISTINCT FROM ${j(p.stages)} OR (SELECT jsonb_agg(to_jsonb(t) ORDER BY stage_id,wave_index) FROM game_stage_waves t) IS DISTINCT FROM ${j(p.waves)} OR (SELECT value FROM game_config WHERE key='progression') IS DISTINCT FROM ${j(p.progression)} OR (SELECT jsonb_agg(to_jsonb(t) ORDER BY id) FROM game_enemies t) IS DISTINCT FROM ${j(p.enemies)} OR (SELECT to_jsonb(t) FROM remote_config_releases t ORDER BY config_version DESC LIMIT 1) IS DISTINCT FROM ${j(p.release)} THEN RAISE EXCEPTION 'ROLLOUT_TARGET_CHANGED'; END IF; END $$;\n`;
  sql+=`SELECT enemy_catalog_import(${j(bundle)},0,${literal(actor)});\n`;
- for(const c of changes)sql+=`UPDATE game_stages SET stage_rules=${j(c.stage_rules)},boss_skill_ids='[]'::jsonb,boss_skill_entry_indexes='[]'::jsonb,updated_at=NOW() WHERE id=${literal(c.id)};\n`;
+ for(const c of changes)sql+=`UPDATE game_stages SET level=${Number(c.level)},stage_rules=${j(c.stage_rules)},boss_skill_ids='[]'::jsonb,boss_skill_entry_indexes='[]'::jsonb,updated_at=NOW() WHERE id=${literal(c.id)};\n`;
  sql+=`SELECT enemy_catalog_publish(${j(projected.snapshot)},1,${literal(actor)},'C239: migrate 70 campaign stages to v2; preserve production catalog and progression');\n`;
  sql+="DO $$ BEGIN IF (SELECT count(*) FROM game_stages WHERE stage_rules->>'enemy_framework_version'='2')<>70 OR (SELECT count(*) FROM enemy_stage_entries)=0 THEN RAISE EXCEPTION 'ROLLOUT_POSTCHECK'; END IF; END $$;\nCOMMIT;\n";
  const legacy={framework:p.progression.enemy_framework,enemies:p.enemies.map(e=>{const v=copy(e);delete v.catalog_projection;return v;}),campaign_stages:[],waves:p.waves.filter(w=>changes.some(s=>s.id===w.stage_id)).map(w=>({stage_id:w.stage_id,wave_index:w.wave_index,entries:w.entries}))};

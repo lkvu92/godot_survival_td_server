@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { authoredBossStages, applyBossFragmentRows, applyModeCrystalTiers, applyModeStoneTiers, applyIndependentStoneRolls } = require('../tools/stage_boss_fragments.cjs');
+const { authoredBossStages, applyBossFragmentRows, applyModeCrystalTiers, applyModeStoneTiers, applyExclusiveStoneGroup } = require('../tools/stage_boss_fragments.cjs');
 const { build } = require('../tools/ma_uyen_catalog.cjs');
 const talismans = require('../data/talismans.json');
 const seeded = require('../data/stage_levels.json');
@@ -15,8 +15,8 @@ for (const level of all.filter(row => !String(row.stage_id).startsWith('stage_0'
         if (row.group === 'fragment') assert(level.level_id === 'legend' && /^stage_[1-8]_(05|10)$/.test(level.stage_id), `${level.stage_id}/${level.level_id}`);
         if (/^(stone_|rune_)/.test(id)) {
             assert(allowedStone[level.level_id].test(id), `${level.stage_id}/${level.level_id}: ${id}`);
-            assert.equal(row.group, undefined, `${level.stage_id}/${level.level_id}: stone must roll independently`);
-            assert.equal(row.weight, undefined, `${level.stage_id}/${level.level_id}: stone must not retain group weight`);
+            assert.equal(row.group, 'rune', `${level.stage_id}/${level.level_id}: stone options must be exclusive`);
+            assert.equal(row.weight, row.drop_rate, `${level.stage_id}/${level.level_id}: stone selection uses authored weight`);
         }
         if (id.startsWith('talisman_heavenly_crystal')) assert.equal(id, crystal[level.level_id], `${level.stage_id}/${level.level_id}`);
         assert(!id.startsWith('huyen_thiet_'), `${level.stage_id}/${level.level_id}`);
@@ -47,6 +47,6 @@ const copy = structuredClone(seeded);
 applyBossFragmentRows(copy);
 applyModeCrystalTiers(copy);
 applyModeStoneTiers(copy);
-applyIndependentStoneRolls(copy);
+applyExclusiveStoneGroup(copy);
 assert.deepEqual(copy, seeded, 'Boss reward authoring is idempotent');
-console.log('PASS stage awards: independent stone elements, 3 stone/crystal mode tiers, 16 Legend boss stages with correct element/tier, 30% fragment group chance and 70/20/10 quantity outcomes');
+console.log('PASS stage awards: one stone element per clear, 3 stone/crystal mode tiers, 16 Legend boss stages with correct element/tier, 30% fragment group chance and 70/20/10 quantity outcomes');

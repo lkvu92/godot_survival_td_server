@@ -40,7 +40,7 @@ Rừng cổ thụ che kín trời, chướng khí tím sát đất, hài cốt c
 
 Bạch Hổ có đúng 4 chiêu: B01 Bạch Kim Hổ Trảo; B02 Liệp Ảnh Vồ Sát; B03 Hổ Khiếu Chấn Lĩnh; B04 Bạo Thể·Vạn Yêu Phục. B01 là cơ bản, B04 là bạo thể, không cộng thêm đòn thứ năm. B03 là mặt sóng một lần, không tick cả hình tròn.
 
-Chu Tước có đúng 4 chiêu: Z01 Xích Vũ Liên Châu (3 đạn lệch nhịp); Z02 Liệt Dực Hoành Tảo; Z03 Thiên Vũ Lạc Hỏa (3 điểm khóa sau báo trước); Z04 Chu Tước·Phần Thiên Lĩnh (hỏa ảnh, sóng, vành lửa). Không hồi sinh/hồi đầy máu. Z04 phải có lối né, không phủ kín đấu trường.
+Mô tả Chu Tước cập nhật theo C237 rework và quyết định người dùng ngày2026-12-05: **Z01 Phần Tâm Hỏa Chưởng**, **Z02 Lục Vũ Hỏa Trận**, **Z03 Phượng Hoàng Phần Nguyên**, **Z04 Niết Bàn Trọng Sinh**. Z04 là passive lethal hồi50% maxHP sau4s,4 sóng và slow40%, cooldown300s, không bị damage/CC ngắt. Người dùng chốt giữ nguyên Z04, không hạch/cửa phá, không thêm warning2s; kế hoạch báo né2s và ngắt áp dụng cho các skill còn lại. Xem [mô tả bộ skill Chu Tước](CHU_TUOC_SKILLS.md) để phân biệt runtime hiện tại và kế hoạch chưa triển khai. Mô tả cũ “không hồi sinh” đã được thay thế bởi rework.
 
 Chi tiết layer/tái sử dụng lấy từ `../../client/assets/skill_vfx/creep/arc7/plan.md` tính từ server root; đường dẫn tương đối từ tài liệu này là `../../client/assets/skill_vfx/creep/arc7/plan.md`. Kiểm tra native dimensions, alpha, pivot, grid của từng PNG trước đăng ký; không mặc định mọi file đúng 1200×1200 và không tạo lại ảnh để sửa kích thước. Một số chiêu chưa có manifest: C05, C07; phải bổ sung metadata trình bày khi tích hợp.
 

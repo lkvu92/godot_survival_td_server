@@ -1,6 +1,6 @@
 # C287 Ma Uyen campaign
 
-Version: 1.1.0 | Status: ACTIVE | Updated: 2026-12-04
+Version: 1.1.1 | Status: ACTIVE | Updated: 2026-12-05
 
 | Version | Date | Change |
 |---|---|---|
@@ -11,6 +11,11 @@ Version: 1.1.0 | Status: ACTIVE | Updated: 2026-12-04
 | 1.0.3 | 2026-12-04 | Increase the Arc 8 enemy presentation multiplier to 1.2; the client scales Arc 8 body collision and spawn clearance proportionally on spawn and resume. |
 | 1.0.4 | 2026-12-04 | Raise all ten Arc 8 stages to 241 enemies; boss waves contain one boss and six guards, with wave EXP budgets preserved within one point. |
 | 1.1.0 | 2026-12-04 | Add role-specific Epic and Legend passive tiers to Arc 8 loadouts; Normal retains existing skills. New stealth, rebirth and boss phase states are deterministic, bounded, and saved with enemy run state. |
+| 1.1.1 | 2026-12-05 | Increase all seven Arc 8 species HP growth 20% and ATK/DEF growth 10% from current values; reduce Ma Linh Hạ visual size and collision radius 15%. Preserve waves, levels, skills and rewards. |
+
+## Arc 8 balance adjustment (1.1.1)
+
+Apply once to the current `growth_per_level` of all five creeps and both bosses: HP ×1.20, ATK ×1.10 and DEF ×1.10. Level-1 base attributes stay unchanged. Ma Linh Hạ uses visual scale 0.221 instead of 0.26; its Arc 8 collision radius receives the same 0.85 factor. Ma Tướng is the tanker and appears in stages 8-04 through 8-10. Stages 8-01 through 8-03 have no Ma Tướng. Stage entry counts and spawn schedules remain unchanged.
 
 ## Data and authority
 

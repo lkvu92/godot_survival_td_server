@@ -3,7 +3,7 @@ const path = require('node:path');
 
 // C149: explicit authored roles, independent of speed buffs or enemy HP.
 const ROLES = {
-  arc_2: {grunt: 'flame_imp', rusher: 'magma_hound', tanker: 'lava_brute'},
+  arc_flame_frontier: {grunt: 'flame_imp', rusher: 'magma_hound', tanker: 'lava_brute'},
   arc_frozen_realm: {grunt: 'snow_skeleton', rusher: 'frost_wolf', tanker: 'horn_cactus'},
   arc_verdant_realm: {grunt: 'spore_crawler', rusher: 'venom_spider', tanker: 'ent_protector'},
   arc_iron_bastion: {grunt: 'steam_automaton', rusher: 'clockwork_spider', tanker: 'shield_sentinel'},

@@ -1,0 +1,6607 @@
+{
+  "contract": "C292",
+  "version": "0.2.0",
+  "status": "TECHNICAL_PROTOTYPE_PASS_VFX_PENDING",
+  "date": "2026-12-05",
+  "skills": 12,
+  "species": 6,
+  "stages": 10,
+  "waves": 200,
+  "entries": 947,
+  "normal_preserved": true,
+  "other_arcs_preserved": true,
+  "runtime": {
+    "scope": "C292 technical prototype with native draft art; not production or balance acceptance",
+    "status": "PASS",
+    "vfx_production_accepted": false,
+    "cases": [
+      {
+        "status": "PASS",
+        "name": "core",
+        "log": "E:\\LKVU\\survival_td_godot\\tmp\\c292-core.log"
+      },
+      {
+        "status": "PASS",
+        "name": "effects",
+        "log": "E:\\LKVU\\survival_td_godot\\tmp\\c292-effects.log"
+      },
+      {
+        "status": "PASS",
+        "name": "admission",
+        "log": "E:\\LKVU\\survival_td_godot\\tmp\\c292-admission.log"
+      },
+      {
+        "status": "PASS",
+        "name": "natural",
+        "log": "E:\\LKVU\\survival_td_godot\\tmp\\c292-natural.log"
+      },
+      {
+        "status": "PASS",
+        "name": "vfx_atlas",
+        "log": "E:\\LKVU\\survival_td_godot\\tmp\\c292-vfx_atlas.log"
+      },
+      {
+        "status": "PASS",
+        "name": "arc4_effects_regression",
+        "log": "E:\\LKVU\\survival_td_godot\\tmp\\c292-arc4_effects_regression.log"
+      },
+      {
+        "status": "PASS",
+        "name": "arc4_guard_regression",
+        "log": "E:\\LKVU\\survival_td_godot\\tmp\\c292-arc4_guard_regression.log"
+      }
+    ]
+  },
+  "campaign": {
+    "status": "PASS",
+    "cases": 30,
+    "completed_waves": 600,
+    "source_sha256": "e68fe25255e5419a820632b745bbcb520545bf32545b3b21ef7305902f11ff15",
+    "source_unchanged": true,
+    "invulnerable": true,
+    "movement": "kite",
+    "fixture_only": true,
+    "balance_accepted": false,
+    "results": [
+      {
+        "stage": "stage_5_01",
+        "mode": "normal",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {},
+          "arc_mode_hp_damage": {},
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {},
+          "checkpoint_skills": [
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 4,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25576.5556351538,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 0,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 19
+            },
+            {
+              "hp": 25687.4521351538,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "normal",
+          "elapsed_game_seconds": 361.816666666655,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 379
+          },
+          "enemy_cast_counts": {},
+          "expected_skill_count": 4,
+          "framework_compile_usec": 136681,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25687.4521351538,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 412844,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 5,
+          "peak_process_usec": 108049,
+          "peak_static_memory_bytes": 485837283,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2497.78681683258,
+            "attack_range": 350,
+            "attack_speed": 184.870960253871,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 285.748861488484,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001
+          },
+          "seed": 239,
+          "stage_id": "stage_5_01",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      },
+      {
+        "stage": "stage_5_01",
+        "mode": "epic",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {},
+          "arc_mode_hp_damage": {},
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {},
+          "checkpoint_skills": [
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25576.5556351538,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": true,
+              "wave": 19
+            },
+            {
+              "hp": 25687.4521351538,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": true,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "epic",
+          "elapsed_game_seconds": 362.216666666655,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 379
+          },
+          "enemy_cast_counts": {},
+          "expected_skill_count": 4,
+          "framework_compile_usec": 143502,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25687.4521351538,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 412371,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 4,
+          "peak_process_usec": 111033,
+          "peak_static_memory_bytes": 480119583,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2270.71528802962,
+            "attack_range": 350,
+            "attack_speed": 184.870960253871,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 285.748861488484,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001
+          },
+          "seed": 239,
+          "stage_id": "stage_5_01",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      },
+      {
+        "stage": "stage_5_01",
+        "mode": "legend",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {},
+          "arc_mode_hp_damage": {},
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {},
+          "checkpoint_skills": [
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 4,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25576.5556351538,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 0,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 19
+            },
+            {
+              "hp": 25687.4521351538,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "legend",
+          "elapsed_game_seconds": 361.416666666655,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 379
+          },
+          "enemy_cast_counts": {},
+          "expected_skill_count": 4,
+          "framework_compile_usec": 158854,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25687.4521351538,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 420554,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 3,
+          "peak_process_usec": 113062,
+          "peak_static_memory_bytes": 492756755,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2497.78681683258,
+            "attack_range": 350,
+            "attack_speed": 184.870960253871,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 285.748861488484,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001
+          },
+          "seed": 239,
+          "stage_id": "stage_5_01",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      },
+      {
+        "stage": "stage_5_02",
+        "mode": "normal",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {},
+          "arc_mode_hp_damage": {},
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {},
+          "checkpoint_skills": [
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 4,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25576.5556351538,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 19
+            },
+            {
+              "hp": 25687.4521351538,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "normal",
+          "elapsed_game_seconds": 340.216666666656,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 343
+          },
+          "enemy_cast_counts": {},
+          "expected_skill_count": 4,
+          "framework_compile_usec": 130363,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25687.4521351538,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 562581,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 4,
+          "peak_process_usec": 111911,
+          "peak_static_memory_bytes": 485426879,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2611.32258123406,
+            "attack_range": 350,
+            "attack_speed": 184.870960253871,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 285.748861488484,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001
+          },
+          "seed": 239,
+          "stage_id": "stage_5_02",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      },
+      {
+        "stage": "stage_5_02",
+        "mode": "epic",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {
+            "quake": {
+              "start": 1,
+              "warning": 1
+            }
+          },
+          "arc_mode_hp_damage": {},
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {},
+          "checkpoint_skills": [
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25576.5556351538,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": true,
+              "wave": 19
+            },
+            {
+              "hp": 25687.4521351538,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": true,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "epic",
+          "elapsed_game_seconds": 342.016666666656,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 343
+          },
+          "enemy_cast_counts": {},
+          "expected_skill_count": 4,
+          "framework_compile_usec": 156594,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25687.4521351538,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 470456,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 4,
+          "peak_process_usec": 111985,
+          "peak_static_memory_bytes": 488871011,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2270.71528802962,
+            "attack_range": 350,
+            "attack_speed": 184.870960253871,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 285.748861488484,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001
+          },
+          "seed": 239,
+          "stage_id": "stage_5_02",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      },
+      {
+        "stage": "stage_5_02",
+        "mode": "legend",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {},
+          "arc_mode_hp_damage": {},
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {},
+          "checkpoint_skills": [
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 4,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 4,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25576.5556351538,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 19
+            },
+            {
+              "hp": 25687.4521351538,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "legend",
+          "elapsed_game_seconds": 342.816666666656,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 343
+          },
+          "enemy_cast_counts": {},
+          "expected_skill_count": 4,
+          "framework_compile_usec": 163947,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25687.4521351538,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 481446,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 4,
+          "peak_process_usec": 129934,
+          "peak_static_memory_bytes": 491998003,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2724.85834563554,
+            "attack_range": 350,
+            "attack_speed": 184.870960253871,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 285.748861488484,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001,
+            "skill_cooldown_mul": 0.9
+          },
+          "seed": 239,
+          "stage_id": "stage_5_02",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      },
+      {
+        "stage": "stage_5_03",
+        "mode": "normal",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {},
+          "arc_mode_hp_damage": {},
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {},
+          "checkpoint_skills": [
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 3,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25549.0482107653,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 19
+            },
+            {
+              "hp": 25687.4521351538,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "normal",
+          "elapsed_game_seconds": 303.216666666658,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 301
+          },
+          "enemy_cast_counts": {},
+          "expected_skill_count": 4,
+          "framework_compile_usec": 89119,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25687.4521351538,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 362661,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 3,
+          "peak_process_usec": 109952,
+          "peak_static_memory_bytes": 484606303,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2270.71528802962,
+            "attack_range": 350,
+            "attack_speed": 203.358056279258,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 285.748861488484,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001,
+            "skill_cooldown_mul": 0.85
+          },
+          "seed": 239,
+          "stage_id": "stage_5_03",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      },
+      {
+        "stage": "stage_5_03",
+        "mode": "epic",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {},
+          "arc_mode_hp_damage": {},
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {},
+          "checkpoint_skills": [
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 4,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 4,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25576.5556351538,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 19
+            },
+            {
+              "hp": 25687.4521351538,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "epic",
+          "elapsed_game_seconds": 303.216666666658,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 301
+          },
+          "enemy_cast_counts": {},
+          "expected_skill_count": 4,
+          "framework_compile_usec": 151124,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25687.4521351538,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 382612,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 4,
+          "peak_process_usec": 99671,
+          "peak_static_memory_bytes": 487896955,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2270.71528802962,
+            "attack_range": 350,
+            "attack_speed": 184.870960253871,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 285.748861488484,
+            "effect_accuracy": 0.2,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001,
+            "skill_cooldown_mul": 0.9
+          },
+          "seed": 239,
+          "stage_id": "stage_5_03",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      },
+      {
+        "stage": "stage_5_03",
+        "mode": "legend",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {},
+          "arc_mode_hp_damage": {},
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {},
+          "checkpoint_skills": [
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 3,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25576.5556351538,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 19
+            },
+            {
+              "hp": 25687.4521351538,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "legend",
+          "elapsed_game_seconds": 303.216666666658,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 301
+          },
+          "enemy_cast_counts": {},
+          "expected_skill_count": 4,
+          "framework_compile_usec": 139310,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25687.4521351538,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 419219,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 5,
+          "peak_process_usec": 104709,
+          "peak_static_memory_bytes": 490644239,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2838.39411003702,
+            "attack_range": 350,
+            "attack_speed": 184.870960253871,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 285.748861488484,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001
+          },
+          "seed": 239,
+          "stage_id": "stage_5_03",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      },
+      {
+        "stage": "stage_5_04",
+        "mode": "normal",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {},
+          "arc_mode_hp_damage": {},
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {},
+          "checkpoint_skills": [
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 4,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25576.5556351538,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 19
+            },
+            {
+              "hp": 25687.4521351538,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "normal",
+          "elapsed_game_seconds": 349.816666666655,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 358
+          },
+          "enemy_cast_counts": {},
+          "expected_skill_count": 4,
+          "framework_compile_usec": 99387,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25687.4521351538,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 406609,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 3,
+          "peak_process_usec": 106001,
+          "peak_static_memory_bytes": 485596695,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2270.71528802962,
+            "attack_range": 350,
+            "attack_speed": 184.870960253871,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 285.748861488484,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001,
+            "skill_cooldown_mul": 0.9
+          },
+          "seed": 239,
+          "stage_id": "stage_5_04",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      },
+      {
+        "stage": "stage_5_04",
+        "mode": "epic",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {},
+          "arc_mode_hp_damage": {},
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {},
+          "checkpoint_skills": [
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25576.5556351538,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": true,
+              "wave": 19
+            },
+            {
+              "hp": 25687.4521351538,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": true,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "epic",
+          "elapsed_game_seconds": 346.816666666656,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 358
+          },
+          "enemy_cast_counts": {},
+          "expected_skill_count": 4,
+          "framework_compile_usec": 171383,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25687.4521351538,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 401118,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 4,
+          "peak_process_usec": 107068,
+          "peak_static_memory_bytes": 489206915,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2270.71528802962,
+            "attack_range": 350,
+            "attack_speed": 184.870960253871,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 285.748861488484,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001
+          },
+          "seed": 239,
+          "stage_id": "stage_5_04",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      },
+      {
+        "stage": "stage_5_04",
+        "mode": "legend",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {},
+          "arc_mode_hp_damage": {},
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {},
+          "checkpoint_skills": [
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25576.5556351538,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": true,
+              "wave": 19
+            },
+            {
+              "hp": 25687.4521351538,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": true,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "legend",
+          "elapsed_game_seconds": 348.616666666655,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 358
+          },
+          "enemy_cast_counts": {},
+          "expected_skill_count": 4,
+          "framework_compile_usec": 184232,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25687.4521351538,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 474023,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 5,
+          "peak_process_usec": 106269,
+          "peak_static_memory_bytes": 492455835,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2270.71528802962,
+            "attack_range": 350,
+            "attack_speed": 184.870960253871,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 285.748861488484,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001
+          },
+          "seed": 239,
+          "stage_id": "stage_5_04",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      },
+      {
+        "stage": "stage_5_05",
+        "mode": "normal",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {},
+          "arc_mode_hp_damage": {},
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {
+            "earth_titan": {
+              "killed_at": 435.016666666651,
+              "lifetime": 121.799999999993,
+              "max_hp": 123904,
+              "spawn_at": 313.216666666657
+            }
+          },
+          "checkpoint_skills": [
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 4,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25576.5556351538,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 19
+            },
+            {
+              "hp": 25424.6783999095,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "normal",
+          "elapsed_game_seconds": 435.016666666651,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 313
+          },
+          "enemy_cast_counts": {
+            "sa_thach_toai_kich": 10
+          },
+          "expected_skill_count": 4,
+          "framework_compile_usec": 123810,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25424.6783999095,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 412393,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 4,
+          "peak_process_usec": 100637,
+          "peak_static_memory_bytes": 546876551,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2497.78681683258,
+            "attack_range": 350,
+            "attack_speed": 184.870960253871,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 285.748861488484,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001
+          },
+          "seed": 239,
+          "stage_id": "stage_5_05",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      },
+      {
+        "stage": "stage_5_05",
+        "mode": "epic",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {
+            "fault_lines": {
+              "end": 8,
+              "hit": 4,
+              "hit_capped": 4,
+              "release": 8,
+              "start": 5,
+              "warning": 8
+            },
+            "quake": {
+              "start": 1,
+              "warning": 1
+            }
+          },
+          "arc_mode_hp_damage": {
+            "earth_titan:fault_lines": 0
+          },
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {
+            "earth_titan": {
+              "killed_at": 445.01666666665,
+              "lifetime": 131.599999999993,
+              "max_hp": 132352,
+              "spawn_at": 313.416666666657
+            }
+          },
+          "checkpoint_skills": [
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 4,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25576.5556351538,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 19
+            },
+            {
+              "hp": 25243.2162713335,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "epic",
+          "elapsed_game_seconds": 445.01666666665,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 313
+          },
+          "enemy_cast_counts": {
+            "sa_thach_toai_kich": 6
+          },
+          "expected_skill_count": 4,
+          "framework_compile_usec": 129424,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25243.2162713335,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 433978,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 4,
+          "peak_process_usec": 104738,
+          "peak_static_memory_bytes": 549921683,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2724.85834563554,
+            "attack_range": 350,
+            "attack_speed": 184.870960253871,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 285.748861488484,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001
+          },
+          "seed": 239,
+          "stage_id": "stage_5_05",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      },
+      {
+        "stage": "stage_5_05",
+        "mode": "legend",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {
+            "earth_phase": {
+              "end": 2,
+              "hit": 1,
+              "release": 2,
+              "start": 1,
+              "warning": 2
+            },
+            "fault_lines": {
+              "end": 12,
+              "hit": 6,
+              "hit_capped": 6,
+              "release": 12,
+              "start": 8,
+              "warning": 16
+            },
+            "quake": {
+              "start": 1,
+              "warning": 1
+            }
+          },
+          "arc_mode_hp_damage": {
+            "earth_titan:earth_phase": 0,
+            "earth_titan:fault_lines": 0
+          },
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {
+            "earth_titan": {
+              "killed_at": 507.016666666646,
+              "lifetime": 193.399999999989,
+              "max_hp": 137984,
+              "spawn_at": 313.616666666657
+            }
+          },
+          "checkpoint_skills": [
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25576.5556351538,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 0,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": true,
+              "wave": 19
+            },
+            {
+              "hp": 25433.6770570169,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": true,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "legend",
+          "elapsed_game_seconds": 507.016666666646,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 313
+          },
+          "enemy_cast_counts": {
+            "sa_thach_toai_kich": 8
+          },
+          "expected_skill_count": 4,
+          "framework_compile_usec": 133744,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25433.6770570169,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 415638,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 5,
+          "peak_process_usec": 107961,
+          "peak_static_memory_bytes": 552775543,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2270.71528802962,
+            "attack_range": 350,
+            "attack_speed": 184.870960253871,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 285.748861488484,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001
+          },
+          "seed": 239,
+          "stage_id": "stage_5_05",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      },
+      {
+        "stage": "stage_5_06",
+        "mode": "normal",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {},
+          "arc_mode_hp_damage": {},
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {},
+          "checkpoint_skills": [
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25576.5556351538,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": true,
+              "wave": 19
+            },
+            {
+              "hp": 25687.4521351538,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": true,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "normal",
+          "elapsed_game_seconds": 356.816666666655,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 368
+          },
+          "enemy_cast_counts": {},
+          "expected_skill_count": 4,
+          "framework_compile_usec": 107892,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25687.4521351538,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 409846,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 4,
+          "peak_process_usec": 95632,
+          "peak_static_memory_bytes": 485772279,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2270.71528802962,
+            "attack_range": 350,
+            "attack_speed": 184.870960253871,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 285.748861488484,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001
+          },
+          "seed": 239,
+          "stage_id": "stage_5_06",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      },
+      {
+        "stage": "stage_5_06",
+        "mode": "epic",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {},
+          "arc_mode_hp_damage": {},
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {},
+          "checkpoint_skills": [
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 3,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25576.5556351538,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 19
+            },
+            {
+              "hp": 25687.4521351538,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "epic",
+          "elapsed_game_seconds": 356.416666666655,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 368
+          },
+          "enemy_cast_counts": {},
+          "expected_skill_count": 4,
+          "framework_compile_usec": 113169,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25687.4521351538,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 406472,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 4,
+          "peak_process_usec": 96382,
+          "peak_static_memory_bytes": 489420551,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2724.85834563554,
+            "attack_range": 350,
+            "attack_speed": 184.870960253871,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 285.748861488484,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001,
+            "skill_cooldown_mul": 0.9
+          },
+          "seed": 239,
+          "stage_id": "stage_5_06",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      },
+      {
+        "stage": "stage_5_06",
+        "mode": "legend",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {},
+          "arc_mode_hp_damage": {},
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {},
+          "checkpoint_skills": [
+            {
+              "actual": 4,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25576.5556351538,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 19
+            },
+            {
+              "hp": 25687.4521351538,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "legend",
+          "elapsed_game_seconds": 357.216666666655,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 368
+          },
+          "enemy_cast_counts": {},
+          "expected_skill_count": 4,
+          "framework_compile_usec": 142772,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25687.4521351538,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 405391,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 5,
+          "peak_process_usec": 96313,
+          "peak_static_memory_bytes": 492908767,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2270.71528802962,
+            "attack_range": 350,
+            "attack_speed": 203.358056279258,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 285.748861488484,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001
+          },
+          "seed": 239,
+          "stage_id": "stage_5_06",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      },
+      {
+        "stage": "stage_5_07",
+        "mode": "normal",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {},
+          "arc_mode_hp_damage": {},
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {},
+          "checkpoint_skills": [
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 4,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 4,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25576.5556351538,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 19
+            },
+            {
+              "hp": 25687.4521351538,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "normal",
+          "elapsed_game_seconds": 338.816666666656,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 343
+          },
+          "enemy_cast_counts": {},
+          "expected_skill_count": 4,
+          "framework_compile_usec": 99019,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25687.4521351538,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 371732,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 4,
+          "peak_process_usec": 93707,
+          "peak_static_memory_bytes": 485307959,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2497.78681683258,
+            "attack_range": 350,
+            "attack_speed": 184.870960253871,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 285.748861488484,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001,
+            "skill_cooldown_mul": 0.9
+          },
+          "seed": 239,
+          "stage_id": "stage_5_07",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      },
+      {
+        "stage": "stage_5_07",
+        "mode": "epic",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {},
+          "arc_mode_hp_damage": {},
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {},
+          "checkpoint_skills": [
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 3,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25576.5556351538,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 19
+            },
+            {
+              "hp": 25687.4521351538,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "epic",
+          "elapsed_game_seconds": 338.416666666656,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 343
+          },
+          "enemy_cast_counts": {},
+          "expected_skill_count": 4,
+          "framework_compile_usec": 117574,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25687.4521351538,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 381005,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 4,
+          "peak_process_usec": 93577,
+          "peak_static_memory_bytes": 488744683,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2497.78681683258,
+            "attack_range": 350,
+            "attack_speed": 184.870960253871,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 285.748861488484,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001,
+            "skill_cooldown_mul": 0.9
+          },
+          "seed": 239,
+          "stage_id": "stage_5_07",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      },
+      {
+        "stage": "stage_5_07",
+        "mode": "legend",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {},
+          "arc_mode_hp_damage": {},
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {},
+          "checkpoint_skills": [
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 4,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25576.5556351538,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 0,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 19
+            },
+            {
+              "hp": 25687.4521351538,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "legend",
+          "elapsed_game_seconds": 340.016666666656,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 343
+          },
+          "enemy_cast_counts": {},
+          "expected_skill_count": 4,
+          "framework_compile_usec": 131965,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25687.4521351538,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 432420,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 5,
+          "peak_process_usec": 93684,
+          "peak_static_memory_bytes": 482535531,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2270.71528802962,
+            "attack_range": 350,
+            "attack_speed": 184.870960253871,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 285.748861488484,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001,
+            "skill_cooldown_mul": 0.85
+          },
+          "seed": 239,
+          "stage_id": "stage_5_07",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      },
+      {
+        "stage": "stage_5_08",
+        "mode": "normal",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {},
+          "arc_mode_hp_damage": {},
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {},
+          "checkpoint_skills": [
+            {
+              "actual": 4,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25545.7928942696,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 19
+            },
+            {
+              "hp": 25687.4521351538,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "normal",
+          "elapsed_game_seconds": 321.616666666657,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 331
+          },
+          "enemy_cast_counts": {},
+          "expected_skill_count": 4,
+          "framework_compile_usec": 121712,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25687.4521351538,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 389267,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 4,
+          "peak_process_usec": 91664,
+          "peak_static_memory_bytes": 485239967,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2270.71528802962,
+            "attack_range": 350,
+            "attack_speed": 184.870960253871,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 285.748861488484,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001,
+            "skill_cooldown_mul": 0.9
+          },
+          "seed": 239,
+          "stage_id": "stage_5_08",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      },
+      {
+        "stage": "stage_5_08",
+        "mode": "epic",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {
+            "quake": {
+              "start": 2,
+              "warning": 2
+            }
+          },
+          "arc_mode_hp_damage": {},
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {},
+          "checkpoint_skills": [
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25576.5556351538,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": true,
+              "wave": 19
+            },
+            {
+              "hp": 25687.4521351538,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": true,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "epic",
+          "elapsed_game_seconds": 321.816666666657,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 331
+          },
+          "enemy_cast_counts": {},
+          "expected_skill_count": 4,
+          "framework_compile_usec": 116556,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25687.4521351538,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 376700,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 6,
+          "peak_process_usec": 107337,
+          "peak_static_memory_bytes": 488679103,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2270.71528802962,
+            "attack_range": 350,
+            "attack_speed": 184.870960253871,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 285.748861488484,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001
+          },
+          "seed": 239,
+          "stage_id": "stage_5_08",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      },
+      {
+        "stage": "stage_5_08",
+        "mode": "legend",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {
+            "quake": {
+              "start": 3,
+              "warning": 2
+            }
+          },
+          "arc_mode_hp_damage": {},
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {},
+          "checkpoint_skills": [
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25576.5556351538,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": true,
+              "wave": 19
+            },
+            {
+              "hp": 25687.4521351538,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": true,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "legend",
+          "elapsed_game_seconds": 329.616666666657,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 331
+          },
+          "enemy_cast_counts": {},
+          "expected_skill_count": 4,
+          "framework_compile_usec": 133008,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25687.4521351538,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 422542,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 4,
+          "peak_process_usec": 101441,
+          "peak_static_memory_bytes": 491620815,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2270.71528802962,
+            "attack_range": 350,
+            "attack_speed": 184.870960253871,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 285.748861488484,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001
+          },
+          "seed": 239,
+          "stage_id": "stage_5_08",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      },
+      {
+        "stage": "stage_5_09",
+        "mode": "normal",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {},
+          "arc_mode_hp_damage": {},
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {},
+          "checkpoint_skills": [
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 4,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25576.5556351538,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 19
+            },
+            {
+              "hp": 25687.4521351538,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "normal",
+          "elapsed_game_seconds": 338.616666666656,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 344
+          },
+          "enemy_cast_counts": {},
+          "expected_skill_count": 4,
+          "framework_compile_usec": 114465,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25687.4521351538,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 378903,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 6,
+          "peak_process_usec": 96497,
+          "peak_static_memory_bytes": 476027199,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2497.78681683258,
+            "attack_range": 350,
+            "attack_speed": 184.870960253871,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 285.748861488484,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001
+          },
+          "seed": 239,
+          "stage_id": "stage_5_09",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      },
+      {
+        "stage": "stage_5_09",
+        "mode": "epic",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {},
+          "arc_mode_hp_damage": {},
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {},
+          "checkpoint_skills": [
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 4,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 4,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25576.5556351538,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 19
+            },
+            {
+              "hp": 25687.4521351538,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "epic",
+          "elapsed_game_seconds": 341.816666666656,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 344
+          },
+          "enemy_cast_counts": {},
+          "expected_skill_count": 4,
+          "framework_compile_usec": 106025,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25687.4521351538,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 379251,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 4,
+          "peak_process_usec": 92047,
+          "peak_static_memory_bytes": 488885959,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2270.71528802962,
+            "attack_range": 350,
+            "attack_speed": 184.870960253871,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 285.748861488484,
+            "effect_accuracy": 0.15,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001
+          },
+          "seed": 239,
+          "stage_id": "stage_5_09",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      },
+      {
+        "stage": "stage_5_09",
+        "mode": "legend",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {
+            "quake": {
+              "start": 1,
+              "warning": 1
+            }
+          },
+          "arc_mode_hp_damage": {},
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {},
+          "checkpoint_skills": [
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 4,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25576.5556351538,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 19
+            },
+            {
+              "hp": 25687.4521351538,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "legend",
+          "elapsed_game_seconds": 339.816666666656,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 344
+          },
+          "enemy_cast_counts": {},
+          "expected_skill_count": 4,
+          "framework_compile_usec": 137652,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25687.4521351538,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 400310,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 5,
+          "peak_process_usec": 96854,
+          "peak_static_memory_bytes": 492182371,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2270.71528802962,
+            "attack_range": 350,
+            "attack_speed": 184.870960253871,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 314.323747637332,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001
+          },
+          "seed": 239,
+          "stage_id": "stage_5_09",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      },
+      {
+        "stage": "stage_5_10",
+        "mode": "normal",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {},
+          "arc_mode_hp_damage": {},
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {
+            "primordial_god": {
+              "killed_at": 772.216666666705,
+              "lifetime": 452.000000000048,
+              "max_hp": 137984,
+              "spawn_at": 320.216666666657
+            }
+          },
+          "checkpoint_skills": [
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25576.5556351538,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": true,
+              "wave": 19
+            },
+            {
+              "hp": 25634.5823272086,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": true,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "normal",
+          "elapsed_game_seconds": 772.216666666705,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 321
+          },
+          "enemy_cast_counts": {
+            "hoang_long_pha_dia": 34,
+            "sa_thach_toai_kich": 37
+          },
+          "expected_skill_count": 4,
+          "framework_compile_usec": 102946,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25634.5823272086,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 414922,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 5,
+          "peak_process_usec": 102519,
+          "peak_static_memory_bytes": 571328331,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2270.71528802962,
+            "attack_range": 350,
+            "attack_speed": 184.870960253871,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 285.748861488484,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001
+          },
+          "seed": 239,
+          "stage_id": "stage_5_10",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      },
+      {
+        "stage": "stage_5_10",
+        "mode": "epic",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {
+            "earth_nodes": {
+              "end": 27,
+              "hit": 18,
+              "release": 27,
+              "start": 21,
+              "warning": 62
+            },
+            "quake": {
+              "start": 1
+            }
+          },
+          "arc_mode_hp_damage": {
+            "primordial_god:earth_nodes": 0
+          },
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {
+            "primordial_god": {
+              "killed_at": 889.416666666732,
+              "lifetime": 562.400000000075,
+              "max_hp": 146432,
+              "spawn_at": 327.016666666657
+            }
+          },
+          "checkpoint_skills": [
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 4,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 4,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25576.5556351538,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 0,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 19
+            },
+            {
+              "hp": 25276.7825139935,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "epic",
+          "elapsed_game_seconds": 889.416666666732,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 321
+          },
+          "enemy_cast_counts": {
+            "hoang_long_pha_dia": 21,
+            "sa_thach_toai_kich": 43
+          },
+          "expected_skill_count": 4,
+          "framework_compile_usec": 117640,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25276.7825139935,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 378410,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 7,
+          "peak_process_usec": 91406,
+          "peak_static_memory_bytes": 574493987,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2270.71528802962,
+            "attack_range": 350,
+            "attack_speed": 203.358056279258,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 285.748861488484,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001,
+            "skill_cooldown_mul": 0.9
+          },
+          "seed": 239,
+          "stage_id": "stage_5_10",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      },
+      {
+        "stage": "stage_5_10",
+        "mode": "legend",
+        "waves": 20,
+        "status": "PASS",
+        "exit": 0,
+        "timed_out": false,
+        "report": {
+          "arc_mode_admission_skips": {},
+          "arc_mode_counts": {
+            "dragon_phase": {
+              "end": 3,
+              "hit": 1,
+              "release": 3,
+              "start": 1,
+              "warning": 3
+            },
+            "earth_nodes": {
+              "end": 27,
+              "hit": 11,
+              "release": 27,
+              "start": 19,
+              "warning": 45
+            }
+          },
+          "arc_mode_hp_damage": {
+            "primordial_god:dragon_phase": 0,
+            "primordial_god:earth_nodes": 0
+          },
+          "arc_mode_missing_warning": 0,
+          "base_combat_power": 119741,
+          "base_stats": {
+            "atk": 2258.83528802962,
+            "attack_range": 350,
+            "attack_speed": 179.870960253871,
+            "crit_damage": 2.535,
+            "crit_rate": 0.316,
+            "def": 281.788861488484,
+            "hp": 25485.8221351538,
+            "luck": 0,
+            "move_speed": 320.656782387258,
+            "regen_percent_per_10s": 0.079
+          },
+          "boss_timing": {
+            "primordial_god": {
+              "killed_at": 828.216666666718,
+              "lifetime": 500.400000000061,
+              "max_hp": 152064,
+              "spawn_at": 327.816666666657
+            }
+          },
+          "checkpoint_skills": [
+            {
+              "actual": 4,
+              "max": 5,
+              "skill_id": "hero_5_skill_1"
+            },
+            {
+              "actual": 3,
+              "max": 5,
+              "skill_id": "hero_5_skill_2"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_3"
+            },
+            {
+              "actual": 5,
+              "max": 5,
+              "skill_id": "hero_5_skill_4"
+            }
+          ],
+          "checkpoints": [
+            {
+              "hp": 25526.1481351538,
+              "max_hp": 25526.1481351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 1,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                }
+              ],
+              "skills_max": false,
+              "wave": 4
+            },
+            {
+              "hp": 25576.5556351538,
+              "max_hp": 25576.5556351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 0,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                }
+              ],
+              "skills_max": false,
+              "wave": 9
+            },
+            {
+              "hp": 25626.9631351538,
+              "max_hp": 25626.9631351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 2,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                }
+              ],
+              "skills_max": false,
+              "wave": 14
+            },
+            {
+              "hp": 25677.3706351538,
+              "max_hp": 25677.3706351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 19
+            },
+            {
+              "hp": 25069.3173318944,
+              "max_hp": 25687.4521351538,
+              "pass": true,
+              "skills": [
+                {
+                  "actual": 4,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_1"
+                },
+                {
+                  "actual": 3,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_2"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_3"
+                },
+                {
+                  "actual": 5,
+                  "max": 5,
+                  "skill_id": "hero_5_skill_4"
+                }
+              ],
+              "skills_max": false,
+              "wave": 20
+            }
+          ],
+          "current_wave": 20,
+          "difficulty": "legend",
+          "elapsed_game_seconds": 828.216666666718,
+          "element_matchup_hit_counts": {},
+          "element_spawn_counts": {
+            "16": 321
+          },
+          "enemy_cast_counts": {
+            "hoang_long_pha_dia": 18,
+            "sa_thach_toai_kich": 39
+          },
+          "expected_skill_count": 4,
+          "framework_compile_usec": 141841,
+          "guarantee_skills": false,
+          "hero_id": "hero_5",
+          "hp": 25069.3173318944,
+          "incoming_damage_by_skill": {},
+          "loading_usec": 424959,
+          "max_hp": 25687.4521351538,
+          "mortal": false,
+          "movement": "kite",
+          "movement_policy": "range_65_85_half_speed_strafe_seed_side_v1",
+          "native_elements": true,
+          "outgoing_damage_by_enemy": {},
+          "peak_alive": 5,
+          "peak_process_usec": 121574,
+          "peak_static_memory_bytes": 568926875,
+          "persistent_level": 60,
+          "reason": "pass",
+          "require_max_skills": false,
+          "run_level": 21,
+          "runtime_stats": {
+            "atk": 2951.9298744385,
+            "attack_range": 350,
+            "attack_speed": 184.870960253871,
+            "crit_damage": 2.835,
+            "crit_rate": 0.396,
+            "def": 285.748861488484,
+            "hp": 25687.4521351538,
+            "luck": 0,
+            "move_speed": 323.506782387257,
+            "regen_percent_per_10s": 0.0990000000000001,
+            "skill_cooldown_mul": 0.9
+          },
+          "seed": 239,
+          "stage_id": "stage_5_10",
+          "status": "PASS",
+          "target_wave": 20
+        }
+      }
+    ]
+  },
+  "shared_damage_checks": 2534,
+  "static_checks": {
+    "client": "PASS",
+    "server": "PASS"
+  },
+  "backend_build": "PASS",
+  "rehearsal": {
+    "status": "RELEASE_REHEARSAL_PASS_ROLLED_BACK",
+    "revision": "67609",
+    "active_release": "43",
+    "change_sha256": "c5c5932e4666a6f9593a111891ad3dd06f6e83747354672814ab53f22d96c231",
+    "changes": 959,
+    "stale_cas_rejected": true,
+    "projected_snapshot_valid_with_test_gate": true,
+    "deployed_gate_open": true,
+    "publication_readback": true,
+    "published_release_rollback": true,
+    "draft_inverse_verified": true,
+    "outer_transaction_rolled_back": true,
+    "production_published": false
+  },
+  "production_published": false,
+  "local_commit_applied": false,
+  "vfx": {
+    "status": "DRAFT_NATIVE_SIZE_MISMATCH",
+    "sheets": 2,
+    "frames": 18,
+    "native_size": [
+      1254,
+      1254
+    ],
+    "native_cell": [
+      418,
+      418
+    ],
+    "target_size": [
+      1200,
+      1200
+    ],
+    "target_cell": [
+      400,
+      400
+    ]
+  },
+  "pending": [
+    "production-sized VFX exports and visual polish",
+    "dense live/device rendered QA",
+    "authenticated readback after separately requested publication",
+    "balance sampling"
+  ]
+}

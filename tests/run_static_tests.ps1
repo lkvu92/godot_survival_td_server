@@ -80,6 +80,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'C249 retention assessment regression failed' }
     & node tests/test_campaign_levelled.cjs
     if ($LASTEXITCODE -ne 0) { throw 'Campaign levelled migration regression failed' }
+    & node tests/test_campaign_level_policy.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'Campaign level policy regression failed' }
     & node tests/test_arc1_levelled.cjs
     if ($LASTEXITCODE -ne 0) { throw "Arc 1 levelled migration regression failed" }
     & node tests/test_creep_boss_skill_atlas.cjs
@@ -88,6 +90,12 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'C240 shared combat damage regression failed' }
     & node tests/test_enemy_framework.cjs
     if ($LASTEXITCODE -ne 0) { throw 'C239 enemy framework regression failed' }
+    & node tests/test_arc1_mode_skills.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C288 Arc 1 mode authoring/admission regression failed' }
+    & node tests/test_arc1_mode_plan.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C288 target-derived publication plan regression failed' }
+    & node tests/test_difficulty_loadout_sources.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C239 explicit difficulty loadout source regression failed' }
     & node tests/test_combat_speed_engine.cjs
     if ($LASTEXITCODE -ne 0) { throw 'C268 canonical SPD regression failed' }
     & node tests/test_hero_growth_balance.cjs

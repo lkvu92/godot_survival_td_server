@@ -50,7 +50,7 @@ Mỗi Arc có đúng một profile versioned:
 
 ```json
 {
-  "arc_id": "arc_2",
+  "arc_id": "arc_flame_frontier",
   "version": 1,
   "stage_progression": {
     "power_start": 1.0,

@@ -45,6 +45,7 @@ const nk={
   if(sql.includes("key='progression'"))return [{value:JSON.parse(fs.readFileSync(path.join(__dirname,'../data/progression.json'),'utf8'))}];
   if(sql.includes('AS now'))return [{now:Math.floor(Date.now()/1000)}];
   if(sql.includes('SELECT stage_rules FROM game_stages'))return [{stage_rules:{}}];
+  if(sql.includes('FROM game_stages s JOIN game_stage_levels l'))return [{stage_id:'stage_0_1',arc_id:'arc_0',level_id:'normal'}];
   if(sql.includes('FROM game_stages WHERE id'))return [{id:'stage_0_1',arc_id:'arc_0',sort_order:1}];
   if(sql.includes('stamina_cost'))return [{stamina_cost:5}];
   return [];

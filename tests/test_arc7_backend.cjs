@@ -19,41 +19,37 @@ function runtime() {
 }
 const {context, fn} = runtime();
 const arc = 'arc_van_yeu_co_linh';
-const elements = ['metal', 'water', 'wood', 'fire', 'earth'];
-// Unequal catalog counts must still yield equal element probabilities in Arc 7.
-const talismans = elements.flatMap((element, i) => Array.from({length: i === 0 ? 2 : 1}, (_, j) => ({id: i * 10 + j + 1, element})));
+const levels = JSON.parse(fs.readFileSync(path.join(root,'data/stage_levels.json'),'utf8'));
+// Current shared boss awards are explicit fixed-element rows. There must be no
+// synthetic all-element/75:25 fragment fallback when a level supplies no rows.
 const rewardNk = {sqlQuery(sql) {
-  if (sql.includes('FROM game_arcs')) return [{element: 'earth'}];
-  if (sql.includes('FROM game_talismans')) return clone(talismans);
   throw Error('Unexpected SQL: ' + sql);
 }};
-const level = {level_id: 'legend', gold_reward: 100, loot_table: [], boss_loot_table: []};
+const level = clone(levels.find(row=>row.stage_id==='stage_7_10'&&row.level_id==='legend'));
 const stage = {id: 'stage_7_10', arc_id: arc, is_boss: true};
 const table = fn('sweepRewardTable')(rewardNk, stage.id, 'legend', stage, level, 'S');
 const fragments = table.filter(row => row.group === 'fragment');
-assert.equal(fragments.length, talismans.length * 2);
-assert(Math.abs(fragments.reduce((sum, row) => sum + row.weight, 0) - 1) < 1e-12);
-for (const element of elements) {
-  const ids = talismans.filter(row => row.element === element).map(row => 'talisman_fragment_' + row.id);
-  const weight = fragments.filter(row => ids.includes(row.item_id)).reduce((sum, row) => sum + row.weight, 0);
-  assert(Math.abs(weight - 0.2) < 1e-12, 'Arc 7 fragment pool gives each element 20%');
-}
-assert(fragments.every(row => row.group_drop_rate === 0.7 && row.quantity === 3));
+const expectedFragments=level.boss_loot_table.filter(row=>row.group==='fragment');
+assert.deepEqual(fragments.map(row=>row.item_id),expectedFragments.map(row=>row.item_id));
+assert(fragments.every(row => row.group_drop_rate === 0.3 && row.quantity === 3));
 const preview = fn('stageCompletionLoot')(rewardNk, stage, level);
-assert(Math.abs(preview.filter(row => row.group === 'fragment').reduce((sum, row) => sum + row.drop_rate, 0) - 0.7) < 1e-12);
+assert(Math.abs(preview.filter(row => row.group === 'fragment').reduce((sum, row) => sum + row.drop_rate, 0) - 0.3) < 1e-12);
 assert.equal(preview.find(row => row.item_id === 'tower_sweep_ticket').drop_rate, 0.1);
 for (const mode of ['normal', 'epic']) {
-  assert(!fn('sweepRewardTable')(rewardNk, stage.id, mode, stage, {...level, level_id: mode}, 'S').some(row => row.group === 'fragment'));
+  const actualLevel=clone(levels.find(row=>row.stage_id===stage.id&&row.level_id===mode));
+  assert(!fn('sweepRewardTable')(rewardNk, stage.id, mode, stage, actualLevel, 'S').some(row => row.group === 'fragment'));
 }
 for (const other of [{...stage, id: 'stage_7_05'}, {...stage, is_boss: false}, {...stage, id: 'stage_8_10'}]) {
-  assert(!fn('stageCompletionLoot')(rewardNk, other, level).some(row => row.group === 'fragment' || row.item_id === 'tower_sweep_ticket'));
+  assert(!fn('stageCompletionLoot')(rewardNk, other, {...level,loot_table:[],boss_loot_table:[]}).some(row => row.group === 'fragment' || row.item_id === 'tower_sweep_ticket'));
 }
-// All five old finals retain the original 75/25 main/other affinity distribution.
-for (let index = 1; index <= 5; index++) {
-  const oldStage = {...stage, id: `stage_${index}_10`, arc_id: 'legacy_arc'};
-  const old = fn('sweepRewardTable')(rewardNk, oldStage.id, 'legend', oldStage, level, 'S').filter(row => row.group === 'fragment');
-  const earthIds = talismans.filter(row => row.element === 'earth').map(row => 'talisman_fragment_' + row.id);
-  assert(Math.abs(old.filter(row => earthIds.includes(row.item_id)).reduce((sum, row) => sum + row.weight, 0) - 0.75) < 1e-12);
+for (let index = 1; index <= 7; index++) {
+  for(const suffix of ['05','10']){
+    const bossStage={...stage,id:`stage_${index}_${suffix}`};
+    const authored=clone(levels.find(row=>row.stage_id===bossStage.id&&row.level_id==='legend'));
+    assert(authored,bossStage.id);
+    const projected=fn('stageCompletionLoot')(rewardNk,bossStage,authored);
+    assert(Math.abs(projected.filter(row=>row.group==='fragment').reduce((sum,row)=>sum+row.drop_rate,0)-.3)<1e-12,'Explicit boss fragments retain the shared 30 percent group chance');
+  }
 }
 // Arc 7 also requires its configured minimum account level.
 const arcs = [{id: 'arc_ngu_to_quy_khu', sort_order: 6, level_min:51}, {id: arc, sort_order: 7, level_min:61}];
@@ -126,4 +122,4 @@ for (const [stageId, isBoss, expectTicket] of [['stage_7_10', true, true], ['sta
   const ticket = doubled.total_loot.find(row => row.item_id === 'tower_sweep_ticket');
   assert.equal(ticket?.quantity || 0, expectTicket ? 1 : 0, 'Ad summary must not double fixed ticket grants');
 }
-console.log('PASS C237 backend: equal-element rewards, tickets, Lv61 gate, below-level denial and difficulty reconciliation');
+console.log('PASS C237 backend: explicit shared boss awards, no fragment fallback, tickets, Lv61 gate, below-level denial and difficulty reconciliation');

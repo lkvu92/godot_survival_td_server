@@ -1,8 +1,20 @@
 # C237 ? Arc 7 Van Yeu Co Linh
 
-- Version: 1.8.2
+- Version: 1.8.3
 - Status: ACTIVE
-- Updated: 2026-11-24
+- Updated: 2026-12-05
+
+## Boss economy rebuild preservation (1.8.3)
+
+The shared boss-award authoring supersedes the original Arc 6 economy clone for
+Arc 7 Legend stages 05/10. Rebuild preserves their existing non-fragment boss
+loot rows, including rune probability/weight fields, and regenerates fragment
+rows through stage_boss_fragments.cjs using the fixed-element authored encounter.
+Missing rows still receive generated defaults. Other economy rows and generated
+combat stay unchanged. This maintenance fix changes no seed rewards, live DB,
+player data or catalog publication; check must be idempotent on current inputs.
+Rune normalization averages existing probabilities and weights independently;
+it must not divide an already fractional drop_rate by 100 a second time.
 
 ## Authoring text preservation (1.8.2)
 
@@ -108,6 +120,7 @@ Arc7 actor animation cells declare 512x512, VFX cells 400x400, all 3x3/9 frames.
 
 |Version|Date|Change|
 |---|---|---|
+|1.8.3|2026-12-05|Preserve current Legend boss economy and resolve fragments from authored boss elements during rebuild; avoid reintroducing Arc 6 reward rows.|
 |1.8.2|2026-11-24|Preserve authored presentation fields on matching catalog IDs/skill levels during rebuild; retain generated gameplay and deterministic merge checks.|
 |1.8.1|2026-10-29|Audit Phoenix lethal passive through control: Z04 is protected from action-interruption cancellation, still cleans up on death/pool. Require caster HP<=0. Restore only launched wave visuals, avoid duplicated wave0, expand all four rings outward and retain4s/50% revival/300s cooldown.|
 |1.8.0|2026-10-29|Correct Cuong Da to caster/boss HP strictly below50%: activation=self_hp_below, hp_below_pct=.5. Trigger immediately on nonlethal damage and before control/target gates in physics. All control is ignored for passive activation; cleanse occurs once; later control cannot cancel the six waves. Supersedes prior player-HP interpretation.|

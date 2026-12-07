@@ -6,7 +6,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 
 const TARGET_ARCS = new Set([
-  'arc_2',
+  'arc_flame_frontier',
   'arc_frozen_realm',
   'arc_verdant_realm',
   'arc_iron_bastion',

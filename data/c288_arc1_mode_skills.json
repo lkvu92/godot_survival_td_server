@@ -1,0 +1,1156 @@
+{
+  "version": 1,
+  "arc_id": "arc_flame_frontier",
+  "design_version": "0.1.0",
+  "contract": "C288_ARC1_MODE_SKILLS",
+  "runtime_schema": 1,
+  "limits": {
+    "creep_hazard_tokens": 8,
+    "token_retry_min": 0.25,
+    "token_retry_max": 0.75,
+    "boss_major_sequences": 1,
+    "max_boss_markers": 6,
+    "evade_speed_min": 196,
+    "evade_padding": 8
+  },
+  "species": {
+    "a1_flame_imp": {
+      "epic": "am1_a1_flame_imp_epic_fire",
+      "legend": "am1_a1_flame_imp_legend_fire"
+    },
+    "a1_magma_hound": {
+      "epic": "am1_a1_magma_hound_epic_fire",
+      "legend": "am1_a1_magma_hound_legend_fire"
+    },
+    "a1_pyromancer": {
+      "epic": "am1_a1_pyromancer_epic_fire",
+      "legend": "am1_a1_pyromancer_legend_fire"
+    },
+    "a1_lava_brute": {
+      "epic": "am1_a1_lava_brute_epic_neutral",
+      "legend": "am1_a1_lava_brute_legend_fire"
+    },
+    "a1_magma_golem": {
+      "epic": "am1_a1_magma_golem_epic_fire",
+      "legend": "am1_a1_magma_golem_legend_fire"
+    },
+    "a1_infernal_dragon": {
+      "epic": "am1_a1_infernal_dragon_epic_fire",
+      "legend": "am1_a1_infernal_dragon_legend_fire"
+    }
+  },
+  "skills": {
+    "am1_a1_flame_imp_epic_fire": {
+      "id": "am1_a1_flame_imp_epic_fire",
+      "display_name": "Dư Hỏa",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "fire",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "element": "fire",
+            "display_name": "Dư Hỏa",
+            "params": {
+              "schema_version": 1,
+              "behaviour": "ember",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.25,
+                "cooldown": 6,
+                "initial_delay": 4
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "once_per_life": false,
+                "consume_on_cancel": true,
+                "inherit_basic_effects": false,
+                "allow_crit": false
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "fire",
+                "binding": "VFX-1-a1_flame_imp-epic"
+              },
+              "trigger": {
+                "event": "basic_completed",
+                "count": 3
+              },
+              "geometry": {
+                "shape": "disk",
+                "radius": 48,
+                "anchor": "parent_endpoint"
+              },
+              "damage": {
+                "element": "fire",
+                "coefficient": 0.6,
+                "hits": 1
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "token_retry_min": 0.25,
+                "token_retry_max": 0.75,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 6,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "am1_a1_flame_imp_legend_fire": {
+      "id": "am1_a1_flame_imp_legend_fire",
+      "display_name": "Tro Tàn Bạo Liệt",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "fire",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "element": "fire",
+            "display_name": "Tro Tàn Bạo Liệt",
+            "params": {
+              "schema_version": 1,
+              "behaviour": "burst",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.65,
+                "cooldown": 0,
+                "initial_delay": 4
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "once_per_life": true,
+                "consume_on_cancel": true,
+                "inherit_basic_effects": false,
+                "allow_crit": false
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "fire",
+                "binding": "VFX-1-a1_flame_imp-legend"
+              },
+              "trigger": {
+                "event": "hp_threshold",
+                "threshold": 0.35,
+                "once": true
+              },
+              "geometry": {
+                "shape": "disk",
+                "radius": 85,
+                "anchor": "cast_origin"
+              },
+              "damage": {
+                "element": "fire",
+                "coefficient": 0.85,
+                "hits": 1
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "token_retry_min": 0.25,
+                "token_retry_max": 0.75,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 6,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "am1_a1_magma_hound_epic_fire": {
+      "id": "am1_a1_magma_hound_epic_fire",
+      "display_name": "Săn Mồi",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "fire",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "element": "fire",
+            "display_name": "Săn Mồi",
+            "params": {
+              "schema_version": 1,
+              "behaviour": "dash",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.8,
+                "cooldown": 8,
+                "initial_delay": 4
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "once_per_life": false,
+                "consume_on_cancel": true,
+                "inherit_basic_effects": false,
+                "allow_crit": false
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "fire",
+                "binding": "VFX-1-a1_magma_hound-epic"
+              },
+              "trigger": {
+                "event": "chase",
+                "seconds": 3,
+                "min_range": 100,
+                "max_range": 300
+              },
+              "geometry": {
+                "shape": "capsule",
+                "length": 210,
+                "width": 42,
+                "speed": 420,
+                "anchor": "cast_origin",
+                "stop_on_target": true,
+                "clamp_arena": true
+              },
+              "damage": {
+                "element": "fire",
+                "coefficient": 0.8,
+                "hits": 1
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "token_retry_min": 0.25,
+                "token_retry_max": 0.75,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 6,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "am1_a1_magma_hound_legend_fire": {
+      "id": "am1_a1_magma_hound_legend_fire",
+      "display_name": "Vệt Nham",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "fire",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "element": "fire",
+            "display_name": "Vệt Nham",
+            "params": {
+              "schema_version": 1,
+              "behaviour": "trail",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.4,
+                "cooldown": 9,
+                "initial_delay": 4
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "once_per_life": false,
+                "consume_on_cancel": true,
+                "inherit_basic_effects": false,
+                "allow_crit": false
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "fire",
+                "binding": "VFX-1-a1_magma_hound-legend"
+              },
+              "trigger": {
+                "event": "parent_completed",
+                "parent": "dash"
+              },
+              "geometry": {
+                "shape": "capsule",
+                "width": 32,
+                "max_length": 210,
+                "anchor": "actual_parent_path"
+              },
+              "damage": {
+                "element": "fire",
+                "coefficient": 0.1,
+                "tick_interval": 0.5,
+                "tick_count": 4,
+                "first_tick_after": 0.5,
+                "is_dot": true
+              },
+              "duration": 2,
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "token_retry_min": 0.25,
+                "token_retry_max": 0.75,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 6,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "am1_a1_pyromancer_epic_fire": {
+      "id": "am1_a1_pyromancer_epic_fire",
+      "display_name": "Tụ Hỏa",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "fire",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "element": "fire",
+            "display_name": "Tụ Hỏa",
+            "params": {
+              "schema_version": 1,
+              "behaviour": "charge_shot",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.65,
+                "cooldown": 9,
+                "initial_delay": 4
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "once_per_life": false,
+                "consume_on_cancel": true,
+                "inherit_basic_effects": false,
+                "allow_crit": false
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "fire",
+                "binding": "VFX-1-a1_pyromancer-epic"
+              },
+              "trigger": {
+                "event": "target_in_range",
+                "range": 420
+              },
+              "geometry": {
+                "shape": "projectile",
+                "radius": 10,
+                "range": 420,
+                "speed": 280,
+                "lifetime": 1.5,
+                "anchor": "cast_origin",
+                "homing": false
+              },
+              "damage": {
+                "element": "fire",
+                "coefficient": 1,
+                "hits": 1
+              },
+              "interrupt_damage_fraction": 0.08,
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "token_retry_min": 0.25,
+                "token_retry_max": 0.75,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 6,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    "am1_a1_pyromancer_legend_fire": {
+      "id": "am1_a1_pyromancer_legend_fire",
+      "display_name": "Song Tinh",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "fire",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "element": "fire",
+            "display_name": "Song Tinh",
+            "params": {
+              "schema_version": 1,
+              "behaviour": "follow_shot",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.65,
+                "cooldown": 10,
+                "initial_delay": 4
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "once_per_life": false,
+                "consume_on_cancel": true,
+                "inherit_basic_effects": false,
+                "allow_crit": false
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "fire",
+                "binding": "VFX-1-a1_pyromancer-legend"
+              },
+              "trigger": {
+                "event": "parent_released",
+                "parent": "charge_shot"
+              },
+              "geometry": {
+                "shape": "projectile",
+                "radius": 10,
+                "range": 420,
+                "speed": 300,
+                "lifetime": 1.4,
+                "anchor": "cast_origin",
+                "homing": false
+              },
+              "damage": {
+                "element": "fire",
+                "coefficient": 0.55,
+                "hits": 1
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "token_retry_min": 0.25,
+                "token_retry_max": 0.75,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 6,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "am1_a1_lava_brute_epic_neutral": {
+      "id": "am1_a1_lava_brute_epic_neutral",
+      "display_name": "Nham Tâm",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "neutral",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "element": "neutral",
+            "display_name": "Nham Tâm",
+            "params": {
+              "schema_version": 1,
+              "behaviour": "shell_window",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.6,
+                "cooldown": 12,
+                "initial_delay": 3
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "once_per_life": false,
+                "consume_on_cancel": true,
+                "inherit_basic_effects": false,
+                "allow_crit": false
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "fire",
+                "binding": "VFX-1-a1_lava_brute-epic"
+              },
+              "trigger": {
+                "event": "parent_completed",
+                "parent": "equipped_basic"
+              },
+              "geometry": {
+                "shape": "self"
+              },
+              "damage": {
+                "element": "neutral",
+                "coefficient": 0
+              },
+              "buff": {
+                "stat": "def",
+                "increase": 0.25,
+                "duration": 2.5,
+                "stacking": "strongest"
+              },
+              "after_buff": {
+                "stat": "move_speed",
+                "decrease": 0.2,
+                "duration": 1.5
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "token_retry_min": 0.25,
+                "token_retry_max": 0.75,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 6,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "am1_a1_lava_brute_legend_fire": {
+      "id": "am1_a1_lava_brute_legend_fire",
+      "display_name": "Dư Chấn Hỏa",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "fire",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "element": "fire",
+            "display_name": "Dư Chấn Hỏa",
+            "params": {
+              "schema_version": 1,
+              "behaviour": "outer_ring",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.65,
+                "cooldown": 9,
+                "initial_delay": 4
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "once_per_life": false,
+                "consume_on_cancel": true,
+                "inherit_basic_effects": false,
+                "allow_crit": false
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "fire",
+                "binding": "VFX-1-a1_lava_brute-legend"
+              },
+              "trigger": {
+                "event": "parent_completed",
+                "parent": "equipped_basic"
+              },
+              "geometry": {
+                "shape": "annulus",
+                "radius": 150,
+                "inner_radius": 90,
+                "anchor": "parent_origin"
+              },
+              "damage": {
+                "element": "fire",
+                "coefficient": 0.6,
+                "hits": 1
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "token_retry_min": 0.25,
+                "token_retry_max": 0.75,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 6,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "am1_a1_magma_golem_epic_fire": {
+      "id": "am1_a1_magma_golem_epic_fire",
+      "display_name": "Tâm Lò",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "fire",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "element": "fire",
+            "display_name": "Tâm Lò",
+            "params": {
+              "schema_version": 1,
+              "behaviour": "core_check",
+              "timing": {
+                "windup": 2,
+                "recovery": 1,
+                "cooldown": 14,
+                "initial_delay": 6
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "once_per_life": false,
+                "consume_on_cancel": true,
+                "inherit_basic_effects": false,
+                "allow_crit": false
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "fire",
+                "binding": "VFX-1-a1_magma_golem-epic"
+              },
+              "trigger": {
+                "event": "replace_boss_cast",
+                "parent": "fire_meteor"
+              },
+              "geometry": {
+                "shape": "disk",
+                "radius": 65,
+                "range": 500,
+                "anchor": "sampled_target"
+              },
+              "damage": {
+                "element": "fire",
+                "coefficient": 0.55,
+                "hits": 1
+              },
+              "sequence": {
+                "sample_at": [
+                  0,
+                  0.35,
+                  0.7
+                ],
+                "release_at": [
+                  1.8,
+                  2.15,
+                  2.5
+                ],
+                "skip_last_on_damage_fraction": 0.06
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "token_retry_min": 0.25,
+                "token_retry_max": 0.75,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 6,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "am1_a1_magma_golem_legend_fire": {
+      "id": "am1_a1_magma_golem_legend_fire",
+      "display_name": "Vỡ Vỏ",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "fire",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "element": "fire",
+            "display_name": "Vỡ Vỏ",
+            "params": {
+              "schema_version": 1,
+              "behaviour": "phase_meteor",
+              "timing": {
+                "windup": 2,
+                "recovery": 1.5,
+                "cooldown": 0,
+                "initial_delay": 6
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "once_per_life": true,
+                "consume_on_cancel": true,
+                "inherit_basic_effects": false,
+                "allow_crit": false
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "fire",
+                "binding": "VFX-1-a1_magma_golem-legend"
+              },
+              "trigger": {
+                "event": "hp_threshold",
+                "threshold": 0.4,
+                "once": true,
+                "replace": "fire_meteor"
+              },
+              "geometry": {
+                "shape": "disk",
+                "radius": 70,
+                "range": 500,
+                "anchor": "sampled_target"
+              },
+              "damage": {
+                "element": "fire",
+                "coefficient": 0.65,
+                "hits": 1
+              },
+              "sequence": {
+                "transition": 1.8,
+                "sample_at": [
+                  0,
+                  0.65,
+                  1.3
+                ],
+                "release_at": [
+                  1,
+                  1.65,
+                  2.3
+                ]
+              },
+              "buff": {
+                "stat": "def",
+                "decrease": 0.15,
+                "duration": 6,
+                "stacking": "strongest"
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "token_retry_min": 0.25,
+                "token_retry_max": 0.75,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 6,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "am1_a1_infernal_dragon_epic_fire": {
+      "id": "am1_a1_infernal_dragon_epic_fire",
+      "display_name": "Hỏa Ấn",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "fire",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "element": "fire",
+            "display_name": "Hỏa Ấn",
+            "params": {
+              "schema_version": 1,
+              "behaviour": "formation",
+              "timing": {
+                "windup": 2,
+                "recovery": 1,
+                "cooldown": 16,
+                "initial_delay": 6
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "once_per_life": false,
+                "consume_on_cancel": true,
+                "inherit_basic_effects": false,
+                "allow_crit": false
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "fire",
+                "binding": "VFX-1-a1_infernal_dragon-epic"
+              },
+              "trigger": {
+                "event": "replace_boss_cast",
+                "parent": "fire_formation"
+              },
+              "geometry": {
+                "shape": "sector_union",
+                "radius": 180,
+                "sector_degrees": 90,
+                "unsafe_sectors": 3,
+                "safe_sector_degrees": 90,
+                "safe_direction": "cast_target"
+              },
+              "damage": {
+                "element": "fire",
+                "coefficient": 0.2,
+                "tick_interval": 0.5,
+                "tick_count": 4,
+                "first_tick_after": 0.5,
+                "is_dot": true
+              },
+              "duration": 2,
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "token_retry_min": 0.25,
+                "token_retry_max": 0.75,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 6,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "am1_a1_infernal_dragon_legend_fire": {
+      "id": "am1_a1_infernal_dragon_legend_fire",
+      "display_name": "Nghịch Chuyển Linh Trận",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "fire",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "element": "fire",
+            "display_name": "Nghịch Chuyển Linh Trận",
+            "params": {
+              "schema_version": 1,
+              "behaviour": "reverse_formation",
+              "timing": {
+                "windup": 2,
+                "recovery": 1.5,
+                "cooldown": 0,
+                "initial_delay": 6
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "once_per_life": true,
+                "consume_on_cancel": true,
+                "inherit_basic_effects": false,
+                "allow_crit": false
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "fire",
+                "binding": "VFX-1-a1_infernal_dragon-legend"
+              },
+              "trigger": {
+                "event": "hp_threshold",
+                "threshold": 0.35,
+                "once": true,
+                "replace": "fire_formation"
+              },
+              "geometry": {
+                "shape": "sequence",
+                "anchor": "cast_origin"
+              },
+              "damage": {
+                "element": "fire",
+                "coefficient": 0.7,
+                "hits": 1
+              },
+              "sequence": {
+                "transition": 1.8,
+                "steps": [
+                  {
+                    "shape": "annulus",
+                    "radius": 190,
+                    "inner_radius": 100,
+                    "warning": 2,
+                    "delay": 0
+                  },
+                  {
+                    "shape": "disk",
+                    "radius": 85,
+                    "warning": 2,
+                    "delay": 1.2
+                  }
+                ]
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "token_retry_min": 0.25,
+                "token_retry_max": 0.75,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 6,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -8,7 +8,7 @@ const checks=[];
 vm.runInContext('Math.random=function(){throw Error("Unexpected RNG during snapshot compilation")}',context);
 function fixture(){
  const state={stage:{exp_weight:'2.00',is_boss:true,arc_id:'arc_fixture'},
-  level:{exp_multiplier:'1.5',gold_reward:100,loot_table:[],boss_loot_table:[{item_id:'rune_fixture',base_quantity:3,drop_rate:1,weight:2,group:'rune',notes:'PRIVATE_FIXTURE'},{item_id:'talisman_fragment_5',base_quantity:3,min_qty:1,group_drop_rate:.3,weight:1,group:'fragment',quantity_outcomes:[{quantity:1,probability:.7},{quantity:2,probability:.2},{quantity:3,probability:.1}]}]},
+  level:{exp_multiplier:'1.5',gold_reward:100,loot_table:[],boss_loot_table:[{item_id:'rune_fixture',base_quantity:3,min_qty:1,max_qty:3,drop_rate:1,weight:2,group:'rune',notes:'PRIVATE_FIXTURE'},{item_id:'talisman_fragment_5',base_quantity:3,min_qty:1,group_drop_rate:.3,weight:1,group:'fragment',quantity_outcomes:[{quantity:1,probability:.7},{quantity:2,probability:.2},{quantity:3,probability:.1}]}]},
   config:clone(get('SWEEP_DEFAULTS')),tower:clone(get('TOWER_SWEEP_DEFAULTS')),queries:[]};
  context.getRemoteConfigValue=(_nk,_module,key)=>key==='stage_sweep'?state.config:key==='tower_sweep'?state.tower:assert.fail('Unexpected config');
  const nk={sqlQuery(sql,params){
@@ -33,6 +33,20 @@ assert.equal(rules.loot_by_grade.S.find(row=>row.group==='fragment').group_drop_
 assert.equal(rules.loot_by_grade.S.find(row=>row.group==='fragment').quantity_outcomes[2].probability,.1);
 assert(!saved.includes('PRIVATE_FIXTURE'));
 checks.push('all_five_grades_share_production_quantity_fragment_gold_rules_without_rng_or_writes');
+const stages=require('../data/stages.json'),levels=require('../data/stage_levels.json');
+const byStage=new Map(stages.map(stage=>[stage.id,stage]));
+let compiled=0;
+for(const level of levels){
+ const stage=byStage.get(level.stage_id);
+ if(!stage||stage.arc_id==='arc_0')continue;
+ const current=fixture();current.state.stage=stage;current.state.level=level;
+ const actual=build(current.nk,stage.id,level.level_id,current.run);
+ assert.equal(actual.loot_by_grade.S.filter(row=>row.group==='rune').length>0,true,stage.id+':'+level.level_id);
+ assert(actual.loot_by_grade.S.filter(row=>row.group==='rune').every(row=>row.min_qty===undefined));
+ compiled++;
+}
+assert(compiled>=100);
+checks.push('real_campaign_stage_catalog_compiles_without_raw_nonfragment_quantity_bounds');
 assert.equal(f.state.queries.filter(([sql])=>sql.includes('FROM game_arcs')||sql.includes('FROM game_talismans')).length,0);
 checks.push('authored_fragment_pool_compiles_without_extra_catalog_queries');
 for(const binary of [value=>Array.from(Buffer.from(JSON.stringify(value))),value=>new Uint8Array(Buffer.from(JSON.stringify(value)))]){

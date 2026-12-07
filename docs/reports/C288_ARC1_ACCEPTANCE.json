@@ -1,0 +1,778 @@
+{
+  "status": "LOCAL_TECHNICAL_PASS",
+  "contract": "C288 v1.0.0",
+  "local_release": "27",
+  "revision": "30561",
+  "production_deployed": false,
+  "technical_gate_score": 8.5,
+  "source_fingerprint": "64ab7a4df2945c2e52c5ea8746e429aaa47411b9b1eb994c8db9d1d8aa0d8687",
+  "technical_cases": 30,
+  "technical_clears": 30,
+  "mortal": {
+    "normal": {
+      "baseline_clears": 20,
+      "new_clears": 20,
+      "cases": 20
+    },
+    "epic": {
+      "baseline_clears": 4,
+      "new_clears": 3,
+      "cases": 20
+    },
+    "legend": {
+      "baseline_clears": 0,
+      "new_clears": 0,
+      "cases": 20
+    }
+  },
+  "paired_cases": [
+    {
+      "stage": "stage_2_02",
+      "mode": "epic",
+      "seed": 239,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 13,
+      "new_wave": 14,
+      "baseline_time_s": 273.21666666666,
+      "new_time_s": 287.416666666659
+    },
+    {
+      "stage": "stage_2_02",
+      "mode": "epic",
+      "seed": 240,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 14,
+      "new_wave": 13,
+      "baseline_time_s": 298.416666666658,
+      "new_time_s": 279.216666666659
+    },
+    {
+      "stage": "stage_2_02",
+      "mode": "legend",
+      "seed": 239,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 4,
+      "new_wave": 4,
+      "baseline_time_s": 82.4166666666673,
+      "new_time_s": 80.0166666666673
+    },
+    {
+      "stage": "stage_2_02",
+      "mode": "legend",
+      "seed": 240,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 4,
+      "new_wave": 4,
+      "baseline_time_s": 81.0166666666673,
+      "new_time_s": 76.8166666666672
+    },
+    {
+      "stage": "stage_2_02",
+      "mode": "normal",
+      "seed": 239,
+      "baseline_clear": true,
+      "new_clear": true,
+      "baseline_wave": 16,
+      "new_wave": 16,
+      "baseline_time_s": 307.216666666658,
+      "new_time_s": 307.216666666658
+    },
+    {
+      "stage": "stage_2_02",
+      "mode": "normal",
+      "seed": 240,
+      "baseline_clear": true,
+      "new_clear": true,
+      "baseline_wave": 16,
+      "new_wave": 16,
+      "baseline_time_s": 307.416666666658,
+      "new_time_s": 307.416666666658
+    },
+    {
+      "stage": "stage_2_03",
+      "mode": "epic",
+      "seed": 239,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 13,
+      "new_wave": 11,
+      "baseline_time_s": 278.616666666659,
+      "new_time_s": 235.616666666662
+    },
+    {
+      "stage": "stage_2_03",
+      "mode": "epic",
+      "seed": 240,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 16,
+      "new_wave": 10,
+      "baseline_time_s": 353.816666666655,
+      "new_time_s": 222.816666666663
+    },
+    {
+      "stage": "stage_2_03",
+      "mode": "legend",
+      "seed": 239,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 4,
+      "new_wave": 5,
+      "baseline_time_s": 77.8166666666672,
+      "new_time_s": 107.816666666668
+    },
+    {
+      "stage": "stage_2_03",
+      "mode": "legend",
+      "seed": 240,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 4,
+      "new_wave": 4,
+      "baseline_time_s": 77.6166666666672,
+      "new_time_s": 74.8166666666672
+    },
+    {
+      "stage": "stage_2_03",
+      "mode": "normal",
+      "seed": 239,
+      "baseline_clear": true,
+      "new_clear": true,
+      "baseline_wave": 17,
+      "new_wave": 17,
+      "baseline_time_s": 337.216666666656,
+      "new_time_s": 337.216666666656
+    },
+    {
+      "stage": "stage_2_03",
+      "mode": "normal",
+      "seed": 240,
+      "baseline_clear": true,
+      "new_clear": true,
+      "baseline_wave": 17,
+      "new_wave": 17,
+      "baseline_time_s": 344.416666666656,
+      "new_time_s": 344.416666666656
+    },
+    {
+      "stage": "stage_2_04",
+      "mode": "epic",
+      "seed": 239,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 13,
+      "new_wave": 12,
+      "baseline_time_s": 273.61666666666,
+      "new_time_s": 249.016666666661
+    },
+    {
+      "stage": "stage_2_04",
+      "mode": "epic",
+      "seed": 240,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 13,
+      "new_wave": 14,
+      "baseline_time_s": 274.81666666666,
+      "new_time_s": 297.016666666658
+    },
+    {
+      "stage": "stage_2_04",
+      "mode": "legend",
+      "seed": 239,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 6,
+      "new_wave": 6,
+      "baseline_time_s": 109.816666666668,
+      "new_time_s": 114.016666666668
+    },
+    {
+      "stage": "stage_2_04",
+      "mode": "legend",
+      "seed": 240,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 5,
+      "new_wave": 4,
+      "baseline_time_s": 87.2166666666674,
+      "new_time_s": 71.4166666666671
+    },
+    {
+      "stage": "stage_2_04",
+      "mode": "normal",
+      "seed": 239,
+      "baseline_clear": true,
+      "new_clear": true,
+      "baseline_wave": 18,
+      "new_wave": 18,
+      "baseline_time_s": 368.416666666654,
+      "new_time_s": 368.416666666654
+    },
+    {
+      "stage": "stage_2_04",
+      "mode": "normal",
+      "seed": 240,
+      "baseline_clear": true,
+      "new_clear": true,
+      "baseline_wave": 18,
+      "new_wave": 18,
+      "baseline_time_s": 367.016666666654,
+      "new_time_s": 367.016666666654
+    },
+    {
+      "stage": "stage_2_05",
+      "mode": "epic",
+      "seed": 239,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 12,
+      "new_wave": 15,
+      "baseline_time_s": 254.816666666661,
+      "new_time_s": 329.616666666657
+    },
+    {
+      "stage": "stage_2_05",
+      "mode": "epic",
+      "seed": 240,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 13,
+      "new_wave": 11,
+      "baseline_time_s": 273.41666666666,
+      "new_time_s": 228.616666666662
+    },
+    {
+      "stage": "stage_2_05",
+      "mode": "legend",
+      "seed": 239,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 4,
+      "new_wave": 6,
+      "baseline_time_s": 74.2166666666672,
+      "new_time_s": 116.216666666668
+    },
+    {
+      "stage": "stage_2_05",
+      "mode": "legend",
+      "seed": 240,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 5,
+      "new_wave": 4,
+      "baseline_time_s": 92.6166666666674,
+      "new_time_s": 79.6166666666673
+    },
+    {
+      "stage": "stage_2_05",
+      "mode": "normal",
+      "seed": 239,
+      "baseline_clear": true,
+      "new_clear": true,
+      "baseline_wave": 19,
+      "new_wave": 19,
+      "baseline_time_s": 404.416666666652,
+      "new_time_s": 404.416666666652
+    },
+    {
+      "stage": "stage_2_05",
+      "mode": "normal",
+      "seed": 240,
+      "baseline_clear": true,
+      "new_clear": true,
+      "baseline_wave": 19,
+      "new_wave": 19,
+      "baseline_time_s": 406.616666666652,
+      "new_time_s": 406.616666666652
+    },
+    {
+      "stage": "stage_2_06",
+      "mode": "epic",
+      "seed": 239,
+      "baseline_clear": false,
+      "new_clear": true,
+      "baseline_wave": 14,
+      "new_wave": 20,
+      "baseline_time_s": 285.016666666659,
+      "new_time_s": 477.016666666648
+    },
+    {
+      "stage": "stage_2_06",
+      "mode": "epic",
+      "seed": 240,
+      "baseline_clear": false,
+      "new_clear": true,
+      "baseline_wave": 16,
+      "new_wave": 20,
+      "baseline_time_s": 333.816666666656,
+      "new_time_s": 467.216666666649
+    },
+    {
+      "stage": "stage_2_06",
+      "mode": "legend",
+      "seed": 239,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 6,
+      "new_wave": 6,
+      "baseline_time_s": 111.816666666668,
+      "new_time_s": 116.016666666668
+    },
+    {
+      "stage": "stage_2_06",
+      "mode": "legend",
+      "seed": 240,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 7,
+      "new_wave": 5,
+      "baseline_time_s": 145.416666666667,
+      "new_time_s": 97.0166666666675
+    },
+    {
+      "stage": "stage_2_06",
+      "mode": "normal",
+      "seed": 239,
+      "baseline_clear": true,
+      "new_clear": true,
+      "baseline_wave": 20,
+      "new_wave": 20,
+      "baseline_time_s": 437.81666666665,
+      "new_time_s": 437.81666666665
+    },
+    {
+      "stage": "stage_2_06",
+      "mode": "normal",
+      "seed": 240,
+      "baseline_clear": true,
+      "new_clear": true,
+      "baseline_wave": 20,
+      "new_wave": 20,
+      "baseline_time_s": 435.81666666665,
+      "new_time_s": 435.81666666665
+    },
+    {
+      "stage": "stage_2_07",
+      "mode": "epic",
+      "seed": 239,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 10,
+      "new_wave": 11,
+      "baseline_time_s": 208.016666666663,
+      "new_time_s": 228.816666666662
+    },
+    {
+      "stage": "stage_2_07",
+      "mode": "epic",
+      "seed": 240,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 11,
+      "new_wave": 12,
+      "baseline_time_s": 222.816666666663,
+      "new_time_s": 249.616666666661
+    },
+    {
+      "stage": "stage_2_07",
+      "mode": "legend",
+      "seed": 239,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 5,
+      "new_wave": 6,
+      "baseline_time_s": 94.0166666666675,
+      "new_time_s": 122.016666666668
+    },
+    {
+      "stage": "stage_2_07",
+      "mode": "legend",
+      "seed": 240,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 5,
+      "new_wave": 5,
+      "baseline_time_s": 89.8166666666674,
+      "new_time_s": 92.0166666666674
+    },
+    {
+      "stage": "stage_2_07",
+      "mode": "normal",
+      "seed": 239,
+      "baseline_clear": true,
+      "new_clear": true,
+      "baseline_wave": 20,
+      "new_wave": 20,
+      "baseline_time_s": 439.21666666665,
+      "new_time_s": 439.21666666665
+    },
+    {
+      "stage": "stage_2_07",
+      "mode": "normal",
+      "seed": 240,
+      "baseline_clear": true,
+      "new_clear": true,
+      "baseline_wave": 20,
+      "new_wave": 20,
+      "baseline_time_s": 448.81666666665,
+      "new_time_s": 448.81666666665
+    },
+    {
+      "stage": "stage_2_08",
+      "mode": "epic",
+      "seed": 239,
+      "baseline_clear": true,
+      "new_clear": false,
+      "baseline_wave": 20,
+      "new_wave": 15,
+      "baseline_time_s": 472.416666666648,
+      "new_time_s": 322.216666666657
+    },
+    {
+      "stage": "stage_2_08",
+      "mode": "epic",
+      "seed": 240,
+      "baseline_clear": true,
+      "new_clear": false,
+      "baseline_wave": 20,
+      "new_wave": 12,
+      "baseline_time_s": 456.816666666649,
+      "new_time_s": 254.616666666661
+    },
+    {
+      "stage": "stage_2_08",
+      "mode": "legend",
+      "seed": 239,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 5,
+      "new_wave": 7,
+      "baseline_time_s": 94.4166666666675,
+      "new_time_s": 135.016666666668
+    },
+    {
+      "stage": "stage_2_08",
+      "mode": "legend",
+      "seed": 240,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 6,
+      "new_wave": 7,
+      "baseline_time_s": 114.616666666668,
+      "new_time_s": 145.816666666667
+    },
+    {
+      "stage": "stage_2_08",
+      "mode": "normal",
+      "seed": 239,
+      "baseline_clear": true,
+      "new_clear": true,
+      "baseline_wave": 20,
+      "new_wave": 20,
+      "baseline_time_s": 432.616666666651,
+      "new_time_s": 432.616666666651
+    },
+    {
+      "stage": "stage_2_08",
+      "mode": "normal",
+      "seed": 240,
+      "baseline_clear": true,
+      "new_clear": true,
+      "baseline_wave": 20,
+      "new_wave": 20,
+      "baseline_time_s": 440.41666666665,
+      "new_time_s": 440.41666666665
+    },
+    {
+      "stage": "stage_2_09",
+      "mode": "epic",
+      "seed": 239,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 11,
+      "new_wave": 11,
+      "baseline_time_s": 216.416666666663,
+      "new_time_s": 217.416666666663
+    },
+    {
+      "stage": "stage_2_09",
+      "mode": "epic",
+      "seed": 240,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 12,
+      "new_wave": 13,
+      "baseline_time_s": 241.216666666662,
+      "new_time_s": 267.01666666666
+    },
+    {
+      "stage": "stage_2_09",
+      "mode": "legend",
+      "seed": 239,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 7,
+      "new_wave": 7,
+      "baseline_time_s": 135.416666666668,
+      "new_time_s": 132.216666666668
+    },
+    {
+      "stage": "stage_2_09",
+      "mode": "legend",
+      "seed": 240,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 5,
+      "new_wave": 7,
+      "baseline_time_s": 95.8166666666675,
+      "new_time_s": 138.216666666667
+    },
+    {
+      "stage": "stage_2_09",
+      "mode": "normal",
+      "seed": 239,
+      "baseline_clear": true,
+      "new_clear": true,
+      "baseline_wave": 20,
+      "new_wave": 20,
+      "baseline_time_s": 438.81666666665,
+      "new_time_s": 438.81666666665
+    },
+    {
+      "stage": "stage_2_09",
+      "mode": "normal",
+      "seed": 240,
+      "baseline_clear": true,
+      "new_clear": true,
+      "baseline_wave": 20,
+      "new_wave": 20,
+      "baseline_time_s": 440.01666666665,
+      "new_time_s": 440.01666666665
+    },
+    {
+      "stage": "stage_2_10",
+      "mode": "epic",
+      "seed": 239,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 11,
+      "new_wave": 12,
+      "baseline_time_s": 222.816666666663,
+      "new_time_s": 250.016666666661
+    },
+    {
+      "stage": "stage_2_10",
+      "mode": "epic",
+      "seed": 240,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 9,
+      "new_wave": 9,
+      "baseline_time_s": 185.616666666665,
+      "new_time_s": 186.016666666665
+    },
+    {
+      "stage": "stage_2_10",
+      "mode": "legend",
+      "seed": 239,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 5,
+      "new_wave": 5,
+      "baseline_time_s": 89.6166666666674,
+      "new_time_s": 101.816666666668
+    },
+    {
+      "stage": "stage_2_10",
+      "mode": "legend",
+      "seed": 240,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 5,
+      "new_wave": 6,
+      "baseline_time_s": 87.8166666666674,
+      "new_time_s": 116.016666666668
+    },
+    {
+      "stage": "stage_2_10",
+      "mode": "normal",
+      "seed": 239,
+      "baseline_clear": true,
+      "new_clear": true,
+      "baseline_wave": 20,
+      "new_wave": 20,
+      "baseline_time_s": 452.81666666665,
+      "new_time_s": 452.81666666665
+    },
+    {
+      "stage": "stage_2_10",
+      "mode": "normal",
+      "seed": 240,
+      "baseline_clear": true,
+      "new_clear": true,
+      "baseline_wave": 20,
+      "new_wave": 20,
+      "baseline_time_s": 456.616666666649,
+      "new_time_s": 456.616666666649
+    },
+    {
+      "stage": "stage_flame_frontier",
+      "mode": "epic",
+      "seed": 239,
+      "baseline_clear": true,
+      "new_clear": true,
+      "baseline_wave": 15,
+      "new_wave": 15,
+      "baseline_time_s": 339.016666666656,
+      "new_time_s": 337.416666666656
+    },
+    {
+      "stage": "stage_flame_frontier",
+      "mode": "epic",
+      "seed": 240,
+      "baseline_clear": true,
+      "new_clear": false,
+      "baseline_wave": 15,
+      "new_wave": 11,
+      "baseline_time_s": 344.216666666656,
+      "new_time_s": 239.816666666662
+    },
+    {
+      "stage": "stage_flame_frontier",
+      "mode": "legend",
+      "seed": 239,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 3,
+      "new_wave": 4,
+      "baseline_time_s": 58.416666666667,
+      "new_time_s": 78.4166666666672
+    },
+    {
+      "stage": "stage_flame_frontier",
+      "mode": "legend",
+      "seed": 240,
+      "baseline_clear": false,
+      "new_clear": false,
+      "baseline_wave": 3,
+      "new_wave": 4,
+      "baseline_time_s": 56.2166666666669,
+      "new_time_s": 76.6166666666672
+    },
+    {
+      "stage": "stage_flame_frontier",
+      "mode": "normal",
+      "seed": 239,
+      "baseline_clear": true,
+      "new_clear": true,
+      "baseline_wave": 15,
+      "new_wave": 15,
+      "baseline_time_s": 281.816666666659,
+      "new_time_s": 281.816666666659
+    },
+    {
+      "stage": "stage_flame_frontier",
+      "mode": "normal",
+      "seed": 240,
+      "baseline_clear": true,
+      "new_clear": true,
+      "baseline_wave": 15,
+      "new_wave": 15,
+      "baseline_time_s": 284.616666666659,
+      "new_time_s": 284.616666666659
+    }
+  ],
+  "limits": [
+    "User deferred raster art corrections; whole-sheet resize only.",
+    "Mortal AI policy hero1/stage level/no equipment/kite/two seeds; not human balance.",
+    "New actions change scheduling/RNG consumption; paired outcomes are observations, not causal estimates.",
+    "Real authenticated start gated by PHONE_VERIFICATION_REQUIRED; no bypass or debit.",
+    "No mobile FPS certification."
+  ],
+  "runtime": {
+    "scope": "test-only fixtures; controlled scheduler/recording target, not mortal balance or live publication",
+    "version": 1,
+    "finished_at": "2026-12-05T04:08:52.0082630Z",
+    "cases": [
+      {
+        "marker": "C288_TRIGGER_PASS",
+        "status": "PASS",
+        "name": "triggers",
+        "log": "E:\\LKVU\\survival_td_godot\\tmp\\c288-triggers.log"
+      },
+      {
+        "marker": "C288_ACTION_PASS",
+        "status": "PASS",
+        "name": "action",
+        "log": "E:\\LKVU\\survival_td_godot\\tmp\\c288-action.log"
+      },
+      {
+        "marker": "C288_SAFETY_PASS",
+        "status": "PASS",
+        "name": "safety",
+        "log": "E:\\LKVU\\survival_td_godot\\tmp\\c288-safety.log"
+      },
+      {
+        "marker": "C288_COMBAT_PASS",
+        "status": "PASS",
+        "name": "combat",
+        "log": "E:\\LKVU\\survival_td_godot\\tmp\\c288-combat.log"
+      },
+      {
+        "marker": "C288_LIFECYCLE_PASS",
+        "status": "PASS",
+        "name": "lifecycle",
+        "log": "E:\\LKVU\\survival_td_godot\\tmp\\c288-lifecycle.log"
+      },
+      {
+        "marker": "C288_EFFECTIVE_CC_PASS",
+        "status": "PASS",
+        "name": "effective-cc",
+        "log": "E:\\LKVU\\survival_td_godot\\tmp\\c288-effective-cc.log"
+      },
+      {
+        "marker": "C288_CROWD_PASS",
+        "status": "PASS",
+        "name": "crowd",
+        "log": "E:\\LKVU\\survival_td_godot\\tmp\\c288-crowd.log"
+      },
+      {
+        "marker": "C288_ADMISSION_PASS",
+        "status": "PASS",
+        "name": "admission",
+        "log": "E:\\LKVU\\survival_td_godot\\tmp\\c288-admission.log"
+      },
+      {
+        "marker": "C288_NATURAL_PASS",
+        "status": "PASS",
+        "name": "natural",
+        "log": "E:\\LKVU\\survival_td_godot\\tmp\\c288-natural.log"
+      }
+    ],
+    "status": "PASS",
+    "started_at": "2026-12-05T04:08:15.7072743Z"
+  },
+  "bootstrap": {
+    "authenticated": true,
+    "compiled_modes": 30,
+    "enemy_catalog_version": "27",
+    "individuals": 11481,
+    "scope": {
+      "app_version": "1.1.0",
+      "config_version": 22,
+      "generation": 1,
+      "platform": "android",
+      "server_id": "s0000",
+      "table": "all"
+    },
+    "skills": 12,
+    "stages": 10,
+    "status": "PASS",
+    "waves": 185
+  }
+}

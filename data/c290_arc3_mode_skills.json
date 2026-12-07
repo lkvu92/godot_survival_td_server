@@ -1,0 +1,1106 @@
+{
+  "version": "0.1.0",
+  "status": "ACTIVE_LOCAL_RELEASE_37",
+  "arc_id": "arc_verdant_realm",
+  "skills": {
+    "AM3_a3_thorn_spitter_epic": {
+      "id": "AM3_a3_thorn_spitter_epic",
+      "display_name": "Bén Rễ",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "wood",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "display_name": "Bén Rễ",
+            "element": "wood",
+            "params": {
+              "schema_version": 3,
+              "arc_id": "arc_verdant_realm",
+              "behaviour": "root_shot",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.75,
+                "cooldown": 10,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "stationary_target",
+                "seconds": 1.5,
+                "range": 400
+              },
+              "geometry": {
+                "shape": "projectile",
+                "radius": 10,
+                "range": 400,
+                "speed": 260,
+                "lifetime": 1.5384615384615385
+              },
+              "damage": {
+                "element": "wood",
+                "coefficient": 1,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1,
+                "damage_fraction": 0.08
+              },
+              "visual": {
+                "package": "wood",
+                "binding": "VFX-3-a3_thorn_spitter-epic",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM3_a3_thorn_spitter_legend": {
+      "id": "AM3_a3_thorn_spitter_legend",
+      "display_name": "Gai Nảy Mầm",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "wood",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "display_name": "Gai Nảy Mầm",
+            "element": "wood",
+            "params": {
+              "schema_version": 3,
+              "arc_id": "arc_verdant_realm",
+              "behaviour": "seed",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.3,
+                "cooldown": 10,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "parent_endpoint",
+                "parent": "root_shot"
+              },
+              "geometry": {
+                "shape": "disk",
+                "radius": 55,
+                "delay": 1
+              },
+              "damage": {
+                "element": "wood",
+                "coefficient": 0.45,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "wood",
+                "binding": "VFX-3-a3_thorn_spitter-legend",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "sequence": {
+                "delay": 1,
+                "only_after_parent_endpoint": true
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM3_a3_spore_crawler_epic": {
+      "id": "AM3_a3_spore_crawler_epic",
+      "display_name": "Túi Bào Tử",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "wood",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "display_name": "Túi Bào Tử",
+            "element": "wood",
+            "params": {
+              "schema_version": 3,
+              "arc_id": "arc_verdant_realm",
+              "behaviour": "spore",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.6,
+                "cooldown": 10,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "target_in_range",
+                "range": 180
+              },
+              "geometry": {
+                "shape": "tick_disk",
+                "radius": 80,
+                "duration": 2,
+                "tick_interval": 0.5,
+                "ticks": 4
+              },
+              "damage": {
+                "element": "wood",
+                "coefficient": 0.12,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "wood",
+                "binding": "VFX-3-a3_spore_crawler-epic",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "hit_group": {
+                "max_damage_fraction_of_attack": 0.48,
+                "per_target_per_cast": true
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM3_a3_spore_crawler_legend": {
+      "id": "AM3_a3_spore_crawler_legend",
+      "display_name": "Di Chủng",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "wood",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "display_name": "Di Chủng",
+            "element": "wood",
+            "params": {
+              "schema_version": 3,
+              "arc_id": "arc_verdant_realm",
+              "behaviour": "death_burst",
+              "timing": {
+                "windup": 2,
+                "recovery": 0,
+                "cooldown": 0,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "death_commit",
+                "once": true
+              },
+              "geometry": {
+                "shape": "disk",
+                "radius": 60
+              },
+              "damage": {
+                "element": "wood",
+                "coefficient": 0.45,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "wood",
+                "binding": "VFX-3-a3_spore_crawler-legend",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM3_a3_venom_spider_epic": {
+      "id": "AM3_a3_venom_spider_epic",
+      "display_name": "Tơ Săn",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "neutral",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "display_name": "Tơ Săn",
+            "element": "neutral",
+            "params": {
+              "schema_version": 3,
+              "arc_id": "arc_verdant_realm",
+              "behaviour": "web",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.4,
+                "cooldown": 9,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "basic_completed"
+              },
+              "geometry": {
+                "shape": "status_disk",
+                "radius": 60,
+                "duration": 3
+              },
+              "damage": {
+                "element": "neutral",
+                "coefficient": 0,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "wood",
+                "binding": "VFX-3-a3_venom_spider-epic",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "status": {
+                "id": "slow",
+                "percent": 0.2,
+                "duration": 0.5,
+                "area_duration": 3
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM3_a3_venom_spider_legend": {
+      "id": "AM3_a3_venom_spider_legend",
+      "display_name": "Rình Mồi",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "wood",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "display_name": "Rình Mồi",
+            "element": "wood",
+            "params": {
+              "schema_version": 3,
+              "arc_id": "arc_verdant_realm",
+              "behaviour": "dash",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.8,
+                "cooldown": 8,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "parent_completed",
+                "parent": "web",
+                "min_range": 100,
+                "max_range": 300
+              },
+              "geometry": {
+                "shape": "capsule",
+                "length": 210,
+                "width": 42,
+                "speed": 420
+              },
+              "damage": {
+                "element": "wood",
+                "coefficient": 0.8,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "wood",
+                "binding": "VFX-3-a3_venom_spider-legend",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM3_a3_ent_protector_epic": {
+      "id": "AM3_a3_ent_protector_epic",
+      "display_name": "Mạch Rễ",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "neutral",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "display_name": "Mạch Rễ",
+            "element": "neutral",
+            "params": {
+              "schema_version": 3,
+              "arc_id": "arc_verdant_realm",
+              "behaviour": "heal_allies",
+              "timing": {
+                "windup": 2,
+                "recovery": 0.7,
+                "cooldown": 12,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "injured_ally",
+                "radius": 180,
+                "min_missing_fraction": 0.02
+              },
+              "geometry": {
+                "shape": "ally_radius",
+                "radius": 180,
+                "max_recipients": 3
+              },
+              "damage": {
+                "element": "neutral",
+                "coefficient": 0,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "wood",
+                "binding": "VFX-3-a3_ent_protector-epic",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "heal": {
+                "fraction": 0.02,
+                "max_recipients": 3,
+                "recipient_window": 6,
+                "recipient_cap_fraction": 0.02,
+                "exclude_caster": true,
+                "exclude_auxiliary": true
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM3_a3_ent_protector_legend": {
+      "id": "AM3_a3_ent_protector_legend",
+      "display_name": "Dưỡng Mộc",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "neutral",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "display_name": "Dưỡng Mộc",
+            "element": "neutral",
+            "params": {
+              "schema_version": 3,
+              "arc_id": "arc_verdant_realm",
+              "behaviour": "self_root_heal",
+              "timing": {
+                "windup": 2,
+                "recovery": 1,
+                "cooldown": 0,
+                "initial_delay": 4
+              },
+              "trigger": {
+                "event": "hp_threshold",
+                "threshold": 0.35,
+                "once": true
+              },
+              "geometry": {
+                "shape": "self_channel",
+                "duration": 3,
+                "ticks": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              "damage": {
+                "element": "neutral",
+                "coefficient": 0,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "wood",
+                "binding": "VFX-3-a3_ent_protector-legend",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "heal": {
+                "fraction_per_tick": 0.01,
+                "ticks": [
+                  1,
+                  2,
+                  3
+                ],
+                "break_damage_fraction": 0.05
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM3_a3_ancient_treant_epic": {
+      "id": "AM3_a3_ancient_treant_epic",
+      "display_name": "Rễ Dẫn Sinh",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "wood",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "display_name": "Rễ Dẫn Sinh",
+            "element": "wood",
+            "params": {
+              "schema_version": 3,
+              "arc_id": "arc_verdant_realm",
+              "behaviour": "root_nodes",
+              "timing": {
+                "windup": 2.4,
+                "recovery": 1,
+                "cooldown": 16,
+                "initial_delay": 6
+              },
+              "trigger": {
+                "event": "replace_boss_cast",
+                "parent": "wood_swamp"
+              },
+              "geometry": {
+                "shape": "aux_nodes",
+                "offsets": [
+                  -100,
+                  100
+                ],
+                "node_lifetime": 2.4,
+                "node_hp_fraction": 0.03,
+                "pool_radius": 65,
+                "pool_duration": 2,
+                "pool_release_offsets": [
+                  0,
+                  0.4,
+                  0.8
+                ],
+                "pool_tick_interval": 0.5,
+                "pool_ticks": 4
+              },
+              "damage": {
+                "element": "wood",
+                "coefficient": 0.12,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "wood",
+                "binding": "VFX-3-a3_ancient_treant-epic",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "hit_group": {
+                "max_damage_fraction_of_attack": 0.48,
+                "per_target_per_cast": true
+              },
+              "auxiliary": {
+                "count": 2,
+                "hp_fraction": 0.03,
+                "defense": 0,
+                "reward": false,
+                "buffable": false,
+                "element": null
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM3_a3_ancient_treant_legend": {
+      "id": "AM3_a3_ancient_treant_legend",
+      "display_name": "Rừng Già Thức Giấc",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "wood",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "display_name": "Rừng Già Thức Giấc",
+            "element": "wood",
+            "params": {
+              "schema_version": 3,
+              "arc_id": "arc_verdant_realm",
+              "behaviour": "root_phase",
+              "timing": {
+                "windup": 2,
+                "recovery": 1.5,
+                "cooldown": 0,
+                "initial_delay": 6
+              },
+              "trigger": {
+                "event": "hp_threshold",
+                "threshold": 0.4,
+                "once": true
+              },
+              "geometry": {
+                "shape": "lane_sequence",
+                "length": 240,
+                "width": 50,
+                "y_offsets": [
+                  -90,
+                  90,
+                  0
+                ],
+                "release_offsets": [
+                  0,
+                  0.8,
+                  1.6
+                ],
+                "warning_each": 1
+              },
+              "damage": {
+                "element": "wood",
+                "coefficient": 0.55,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "wood",
+                "binding": "VFX-3-a3_ancient_treant-legend",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "sequence": {
+                "spent_after_admission": true,
+                "step_recovery": 1,
+                "death_cancels": true
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM3_a3_poison_hydra_epic": {
+      "id": "AM3_a3_poison_hydra_epic",
+      "display_name": "Tam Thủ Luân Phiên",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "wood",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_epic",
+            "display_name": "Tam Thủ Luân Phiên",
+            "element": "wood",
+            "params": {
+              "schema_version": 3,
+              "arc_id": "arc_verdant_realm",
+              "behaviour": "three_heads",
+              "timing": {
+                "windup": 2,
+                "recovery": 1,
+                "cooldown": 14,
+                "initial_delay": 6
+              },
+              "trigger": {
+                "event": "replace_boss_cast",
+                "parent": "wood_swamp"
+              },
+              "geometry": {
+                "shape": "sector_sequence",
+                "radius": 220,
+                "angle_degrees": 60,
+                "offsets_degrees": [
+                  -60,
+                  60,
+                  0
+                ],
+                "release_offsets": [
+                  0,
+                  0.8,
+                  1.6
+                ],
+                "warning_each": 1.2
+              },
+              "damage": {
+                "element": "wood",
+                "coefficient": 0.35,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "wood",
+                "binding": "VFX-3-a3_poison_hydra-epic",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AM3_a3_poison_hydra_legend": {
+      "id": "AM3_a3_poison_hydra_legend",
+      "display_name": "Đoạn Thủ Tái Sinh",
+      "kind": "native",
+      "executor": "enemy_trait",
+      "element": "neutral",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "arc_mode_legend",
+            "display_name": "Đoạn Thủ Tái Sinh",
+            "element": "neutral",
+            "params": {
+              "schema_version": 3,
+              "arc_id": "arc_verdant_realm",
+              "behaviour": "hydra_heal",
+              "timing": {
+                "windup": 2,
+                "recovery": 1,
+                "cooldown": 0,
+                "initial_delay": 6
+              },
+              "trigger": {
+                "event": "hp_threshold",
+                "threshold": 0.35,
+                "once": true
+              },
+              "geometry": {
+                "shape": "self_channel",
+                "duration": 3
+              },
+              "damage": {
+                "element": "neutral",
+                "coefficient": 0,
+                "allow_crit": false,
+                "inherit_basic_effects": false
+              },
+              "target": {
+                "lock": "cast_start",
+                "retarget": false,
+                "max_pending_seconds": 5
+              },
+              "limits": {
+                "max_instances": 1,
+                "consume_on_cancel": true
+              },
+              "interrupt": {
+                "effective_cc": [
+                  "stun",
+                  "holy_stun",
+                  "freeze",
+                  "knockback"
+                ],
+                "root_cancels": false,
+                "slow_cancels": false,
+                "control_recovery": 1
+              },
+              "visual": {
+                "package": "wood",
+                "binding": "VFX-3-a3_poison_hydra-legend",
+                "raw_snapshot": false
+              },
+              "arena_limits": {
+                "creep_hazard_tokens": 8,
+                "boss_major_sequences": 1,
+                "max_boss_markers": 20,
+                "evade_speed_min": 196,
+                "evade_padding": 8
+              },
+              "heal": {
+                "success_fraction": 0.04,
+                "break_damage_fraction": 0.05,
+                "break_defense_penalty": 0.15,
+                "penalty_duration": 2
+              },
+              "cast_policy": {
+                "version": 1,
+                "warning_seconds": 2,
+                "interrupt_recovery": 1,
+                "lock_at": "cast_start",
+                "cancel_consumes_cooldown": true,
+                "silence_interrupts": false
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -87,9 +87,13 @@ Spawn/growth v2 remains opt-in. All actors now share the C240 damage pipeline, a
 
 `server/data/creep_boss_skill_atlas.json` is canonical authoring input. Run `node server/tools/creep_boss_skill_atlas.cjs --apply` to regenerate progression atlas and enemy compatibility projections. Each stage-v2 entry equips `{skill_id, level, slot}`; slot is `attack_skill`, `boss_skills`, or `generic_skills`, and the skill element must match the actor (neutral is universal). Specialized Enemy cast/trait adapters preserve existing effects and timings. Existing stage bindings use level 1; levels 2-5 scale authored damage coefficients by 10% per level. Skill-specific level tuning remains future balance work. Ice-named attacks now use water; legacy encounters can change elemental damage and should be benchmarked. Legacy stages retain equipped historical bindings even where the actor element differs; migrate stage loadouts to enforce eligibility. Native adapters currently require Enemy; pet/hero executor adapters and learning are not implemented.
 
+## Campaign levels (C239 v1.8.2)
+
+Arc 1-8 account gates are restored to 1-10, 10-20, 15-30, 25-40, 35-50, 45-60, 55-65 and 65-70. Normal enemy starting levels are 1, 10, 20, 30, 40, 50, 55 and 65; each following stage gains exactly one level. All entries, including bosses, use the stage level. Epic adds 3 and Legend adds 5; Legend's extra authored skill remains equipped. Arc 8 stage 10 reaches Normal/Epic/Legend Lv74/77/79 even though the account gate/arc label ends at Lv70. `tools/apply_campaign_level_policy.cjs` updates the seed inputs; `tests/test_campaign_level_policy.cjs` checks all 80 stages and all authored entries. Local development deployment uses `tools/apply_campaign_level_policy_local.cjs` with a revision guard and backup. Existing run snapshots are not rewritten.
+
 ## Arc 1 local rollout (C239 v1.4)
 
-The ten order-1 stages of arc_2 are migrated on local Nakama with 6 species, per-level growth, random primary elements and independent 10% dual-element creeps. Authoring input: server/data/c239_arc1_migration.json; stage-specific per-element native loadouts preserve fixed skill elements. See [Arc 1 acceptance and evidence](reports/C239_ARC1_ACCEPTANCE.md). Balance is deferred and does not block technical migration. Existing generic seed stages are the legacy reference; local rollout uses the explicit guarded installer.
+The ten order-1 stages of arc_flame_frontier are migrated on local Nakama with 6 species, per-level growth, random primary elements and independent 10% dual-element creeps. Authoring input: server/data/c239_arc1_migration.json; stage-specific per-element native loadouts preserve fixed skill elements. See [Arc 1 acceptance and evidence](reports/C239_ARC1_ACCEPTANCE.md). Balance is deferred and does not block technical migration. Existing generic seed stages are the legacy reference; local rollout uses the explicit guarded installer.
 
 ## User correction v1.4.1
 

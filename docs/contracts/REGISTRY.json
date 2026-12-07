@@ -256,9 +256,9 @@
     },
     {
       "id": "C239_LEVELLED_ENEMY_FRAMEWORK",
-      "version": "1.7.4",
+      "version": "1.7.6",
       "status": "ACTIVE",
-      "updated_at": "2026-11-24",
+      "updated_at": "2026-12-05",
       "contract_file": "docs/contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md"
     },
     {
@@ -270,9 +270,9 @@
     },
     {
       "id": "C237_ARC7_VAN_YEU_CO_LINH",
-      "version": "1.8.2",
+      "version": "1.8.3",
       "status": "ACTIVE",
-      "updated_at": "2026-11-24",
+      "updated_at": "2026-12-05",
       "contract_file": "docs/contracts/C237_ARC7_VAN_YEU_CO_LINH.md"
     },
     {
@@ -340,9 +340,9 @@
     },
     {
       "id": "C221_ARC6_NGU_TO_QUY_KHU",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "status": "IN_PROGRESS",
-      "updated_at": "2026-10-27",
+      "updated_at": "2026-12-05",
       "contract_file": "docs/contracts/C221_ARC6_NGU_TO_QUY_KHU.md"
     },
     {
@@ -741,7 +741,7 @@
     },
     {
       "id": "C144_STAGE_SWEEP",
-      "version": "1.6.0",
+      "version": "1.6.1",
       "status": "ACTIVE",
       "updated_at": "2026-12-05",
       "contract_file": "docs/contracts/C144_STAGE_SWEEP.md"
@@ -908,10 +908,66 @@
     },
     {
       "id": "C287_MA_UYEN_CAMPAIGN",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "status": "ACTIVE",
-      "updated_at": "2026-12-04",
+      "updated_at": "2026-12-05",
       "contract_file": "docs/contracts/C287_MA_UYEN_CAMPAIGN.md"
+    },
+    {
+      "id": "C288_ARC1_MODE_SKILLS",
+      "version": "1.0.1",
+      "status": "ACTIVE",
+      "updated_at": "2026-12-05",
+      "contract_file": "docs/contracts/C288_ARC1_MODE_SKILLS.md"
+    },
+    {
+      "id": "C289_ARC2_MODE_SKILLS",
+      "version": "1.0.0",
+      "status": "ACTIVE",
+      "updated_at": "2026-12-05",
+      "contract_file": "docs/contracts/C289_ARC2_MODE_SKILLS.md"
+    },
+    {
+      "id": "C290_ARC3_MODE_SKILLS",
+      "version": "0.1.0",
+      "status": "IN_PROGRESS",
+      "updated_at": "2026-12-05",
+      "contract_file": "docs/contracts/C290_ARC3_MODE_SKILLS.md"
+    },
+    {
+      "id": "C291_ARC4_MODE_SKILLS",
+      "version": "0.1.0",
+      "status": "IN_PROGRESS",
+      "updated_at": "2026-12-05",
+      "contract_file": "docs/contracts/C291_ARC4_MODE_SKILLS.md"
+    },
+    {
+      "id": "C292_ARC5_MODE_SKILLS",
+      "version": "0.3.0",
+      "status": "IN_PROGRESS",
+      "updated_at": "2026-12-05",
+      "contract_file": "docs/contracts/C292_ARC5_MODE_SKILLS.md"
+    },
+    {
+      "id": "C293_ARC6_MODE_SKILLS",
+      "version": "0.2.0",
+      "status": "IN_PROGRESS",
+      "updated_at": "2026-12-05",
+      "contract_file": "docs/contracts/C293_ARC6_MODE_SKILLS.md"
+    },
+    {
+      "id": "C294_ARC7_MODE_SKILLS",
+      "version": "0.2.0",
+      "status": "IN_PROGRESS",
+      "updated_at": "2026-12-05",
+      "contract_file": "docs/contracts/C294_ARC7_MODE_SKILLS.md"
+    },
+    {
+      "id": "C295_ENEMY_CAST_POLICY",
+      "version": "0.2.0",
+      "status": "IN_PROGRESS",
+      "updated_at": "2026-12-05",
+      "contract_file": "docs/contracts/C295_ENEMY_CAST_POLICY.md"
     }
   ],
   "updated_at": "2026-10-24"
