@@ -558,7 +558,7 @@ function repairMultiLinkBoards(nk:nkruntime.Nakama,winner:string,server:string,g
     if(!tasks.length)return;
     withServerRequest(nk,{accountId:winner,serverId:server,generation},()=>{
         for(const task of tasks) {
-            for(const board of ['best_wave','most_kills','total_wins','cultivation_realm','campaign_stage','combat_power_v2']) {
+            for(const board of ['best_wave','most_kills','total_wins','cultivation_realm','campaign_stage','enlightenment','combat_power_v2']) {
                 const id=server+':g'+generation+':'+board;
                 let records:any;
                 try{records=nk.leaderboardRecordsList(id,[String(task.loser_id)],1,'',0);}
@@ -640,7 +640,7 @@ const confirmGoogleLink: nkruntime.RpcFunction = (ctx, logger, nk, payload) => {
         for(const archive of archives){
             const loser=String(archive.loser_id);
             nk.usersBanId([loser]); nk.sessionLogout(loser);
-            for(const board of ["cultivation_realm","campaign_stage","combat_power","combat_power_v2","best_wave","most_kills","total_wins"]){
+            for(const board of ["cultivation_realm","campaign_stage","enlightenment","combat_power","combat_power_v2","best_wave","most_kills","total_wins"]){
                 try{nk.leaderboardRecordDelete(board,loser);}catch(_e){/* Missing legacy board is harmless. */}
             }
         }

@@ -128,13 +128,13 @@ result=settle('one');assert(result.success);assert(result.hero.level>1);
 assert(result.hero.exp<=result.hero.next_level_exp);
 console.log('PASS C186 campaign EXP: legacy overflow capped; normal hero level progression preserved');
 
-reset();db.player_profiles.value.level=79;
-db.player_heroes.value.heroes[0].level=78;
+reset();db.player_profiles.value.level=99;
+db.player_heroes.value.heroes[0].level=98;
 db.player_heroes.value.heroes[0].exp=999999999;
 result=settle('one');assert(result.success);
-assert.equal(result.profile.level,79);assert.equal(result.hero.level,79);
+assert.equal(result.profile.level,99);assert.equal(result.hero.level,99);
 assert.equal(result.hero.exp,0);assert.equal(result.hero.next_level_exp,0);
-console.log('PASS C225 persistent hero reaches 79 under account cap; max hero EXP is zero');
+console.log('PASS C302 persistent hero reaches 99 under account cap; max hero EXP is zero');
 
 // Exercise the real business planner before handing its CAS bundle to an adapter.
 const prepare=vm.runInContext('prepareStageSettlement',context);

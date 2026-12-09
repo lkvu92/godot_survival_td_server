@@ -42,15 +42,17 @@
         "projectile_speed": 320,
         "crit_rate": 0,
         "crit_damage": 1.5,
-        "regen_percent_per_10s": 0
+        "regen_percent_per_10s": 0,
+        "element_resist_pct": 2
       },
       "growth_per_level": {
-        "hp": 57.96,
-        "atk": 2.156825,
-        "def": 0.436425,
+        "hp": 97.9524,
+        "atk": 2.480349,
+        "def": 0.602266,
         "move_speed": 0,
         "attack_speed": 0,
-        "attack_range": 0
+        "attack_range": 0,
+        "element_resist_pct": 0.096
       },
       "reward": {
         "exp": 1,
@@ -71,15 +73,17 @@
         "projectile_speed": 320,
         "crit_rate": 0,
         "crit_damage": 1.5,
-        "regen_percent_per_10s": 0
+        "regen_percent_per_10s": 0,
+        "element_resist_pct": 2
       },
       "growth_per_level": {
-        "hp": 85.56,
-        "atk": 2.56036,
-        "def": 0.625543,
+        "hp": 144.5964,
+        "atk": 2.944414,
+        "def": 0.86325,
         "move_speed": 0,
         "attack_speed": 0,
-        "attack_range": 0
+        "attack_range": 0,
+        "element_resist_pct": 0.096
       },
       "reward": {
         "exp": 1,
@@ -100,15 +104,17 @@
         "projectile_speed": 320,
         "crit_rate": 0,
         "crit_damage": 1.5,
-        "regen_percent_per_10s": 0
+        "regen_percent_per_10s": 0,
+        "element_resist_pct": 2
       },
       "growth_per_level": {
-        "hp": 69,
-        "atk": 2.72734,
-        "def": 0.52371,
+        "hp": 116.61,
+        "atk": 3.136441,
+        "def": 0.72272,
         "move_speed": 0,
         "attack_speed": 0,
-        "attack_range": 0
+        "attack_range": 0,
+        "element_resist_pct": 0.096
       },
       "reward": {
         "exp": 1,
@@ -129,15 +135,17 @@
         "projectile_speed": 320,
         "crit_rate": 0,
         "crit_damage": 1.5,
-        "regen_percent_per_10s": 0
+        "regen_percent_per_10s": 0,
+        "element_resist_pct": 2
       },
       "growth_per_level": {
-        "hp": 135.24,
-        "atk": 3.186535,
-        "def": 0.93104,
+        "hp": 228.5556,
+        "atk": 3.664515,
+        "def": 1.284835,
         "move_speed": 0,
         "attack_speed": 0,
-        "attack_range": 0
+        "attack_range": 0,
+        "element_resist_pct": 0.096
       },
       "reward": {
         "exp": 1,
@@ -158,15 +166,17 @@
         "projectile_speed": 320,
         "crit_rate": 0,
         "crit_damage": 1.5,
-        "regen_percent_per_10s": 0
+        "regen_percent_per_10s": 0,
+        "element_resist_pct": 2
       },
       "growth_per_level": {
-        "hp": 215.28,
-        "atk": 3.31177,
-        "def": 1.51294,
+        "hp": 363.8232,
+        "atk": 3.808535,
+        "def": 2.087857,
         "move_speed": 0,
         "attack_speed": 0,
-        "attack_range": 0
+        "attack_range": 0,
+        "element_resist_pct": 0.096
       },
       "reward": {
         "exp": 1,
@@ -181,21 +191,23 @@
         "hp": 150000,
         "atk": 510,
         "def": 60,
-        "move_speed": 48,
+        "move_speed": 55.2,
         "attack_speed": 0.27,
         "attack_range": 260,
         "projectile_speed": 320,
         "crit_rate": 0,
         "crit_damage": 1.5,
-        "regen_percent_per_10s": 0
+        "regen_percent_per_10s": 0,
+        "element_resist_pct": 2
       },
       "growth_per_level": {
-        "hp": 4140,
-        "atk": 6.386985,
-        "def": 1.04742,
+        "hp": 6996.6,
+        "atk": 7.345033,
+        "def": 1.44544,
         "move_speed": 0,
         "attack_speed": 0,
-        "attack_range": 0
+        "attack_range": 0,
+        "element_resist_pct": 0.096
       },
       "reward": {
         "exp": 1,
@@ -210,21 +222,23 @@
         "hp": 190000,
         "atk": 575,
         "def": 65,
-        "move_speed": 42,
+        "move_speed": 48.3,
         "attack_speed": 0.25,
         "attack_range": 350,
         "projectile_speed": 320,
         "crit_rate": 0,
         "crit_damage": 1.5,
-        "regen_percent_per_10s": 0
+        "regen_percent_per_10s": 0,
+        "element_resist_pct": 2
       },
       "growth_per_level": {
-        "hp": 5244,
-        "atk": 7.194055,
-        "def": 1.134705,
+        "hp": 8862.36,
+        "atk": 8.273163,
+        "def": 1.565893,
         "move_speed": 0,
         "attack_speed": 0,
-        "attack_range": 0
+        "attack_range": 0,
+        "element_resist_pct": 0.096
       },
       "reward": {
         "exp": 1,
@@ -292,7 +306,20 @@
               "mode": "combo",
               "hit_count": 2,
               "duration_seconds": 3.5,
-              "multiplier": 1.18
+              "multiplier": 1.18,
+              "resilience": {
+                "version": 1,
+                "mode": "block",
+                "charges": 0,
+                "hp_threshold": 0,
+                "duration": 3,
+                "cooldown": 9,
+                "shield_fraction": 0,
+                "blink_distance": 0,
+                "recharge_quiet": 0,
+                "break_attack_multiplier": 1,
+                "break_attack_seconds": 0
+              }
             },
             "display_name": "Huyết Chiến",
             "visual_manifest_skill_id": "arc8_ma_linh_ha_p1"
@@ -307,7 +334,20 @@
               "mode": "combo",
               "hit_count": 2,
               "duration_seconds": 3.5,
-              "multiplier": 1.205
+              "multiplier": 1.205,
+              "resilience": {
+                "version": 1,
+                "mode": "block",
+                "charges": 0,
+                "hp_threshold": 0,
+                "duration": 3,
+                "cooldown": 9,
+                "shield_fraction": 0,
+                "blink_distance": 0,
+                "recharge_quiet": 0,
+                "break_attack_multiplier": 1,
+                "break_attack_seconds": 0
+              }
             },
             "display_name": "Huyết Chiến",
             "visual_manifest_skill_id": "arc8_ma_linh_ha_p1"
@@ -322,7 +362,20 @@
               "mode": "combo",
               "hit_count": 2,
               "duration_seconds": 3.5,
-              "multiplier": 1.23
+              "multiplier": 1.23,
+              "resilience": {
+                "version": 1,
+                "mode": "block",
+                "charges": 0,
+                "hp_threshold": 0,
+                "duration": 3,
+                "cooldown": 9,
+                "shield_fraction": 0,
+                "blink_distance": 0,
+                "recharge_quiet": 0,
+                "break_attack_multiplier": 1,
+                "break_attack_seconds": 0
+              }
             },
             "display_name": "Huyết Chiến",
             "visual_manifest_skill_id": "arc8_ma_linh_ha_p1"
@@ -432,7 +485,20 @@
             "params": {
               "mode": "armor_break",
               "duration_seconds": 2.4,
-              "defense_percent": 0.16
+              "defense_percent": 0.16,
+              "resilience": {
+                "version": 1,
+                "mode": "veil",
+                "charges": 1,
+                "hp_threshold": 0.35,
+                "duration": 1.2,
+                "cooldown": 0,
+                "shield_fraction": 0,
+                "blink_distance": 0,
+                "recharge_quiet": 0,
+                "break_attack_multiplier": 1,
+                "break_attack_seconds": 0
+              }
             },
             "display_name": "Phá Giáp Chiến Ý",
             "visual_manifest_skill_id": "arc8_ma_linh_trung_p1"
@@ -446,7 +512,20 @@
             "params": {
               "mode": "armor_break",
               "duration_seconds": 2.4,
-              "defense_percent": 0.185
+              "defense_percent": 0.185,
+              "resilience": {
+                "version": 1,
+                "mode": "veil",
+                "charges": 1,
+                "hp_threshold": 0.35,
+                "duration": 1.2,
+                "cooldown": 0,
+                "shield_fraction": 0,
+                "blink_distance": 0,
+                "recharge_quiet": 0,
+                "break_attack_multiplier": 1,
+                "break_attack_seconds": 0
+              }
             },
             "display_name": "Phá Giáp Chiến Ý",
             "visual_manifest_skill_id": "arc8_ma_linh_trung_p1"
@@ -460,7 +539,20 @@
             "params": {
               "mode": "armor_break",
               "duration_seconds": 2.4,
-              "defense_percent": 0.21
+              "defense_percent": 0.21,
+              "resilience": {
+                "version": 1,
+                "mode": "veil",
+                "charges": 1,
+                "hp_threshold": 0.35,
+                "duration": 1.2,
+                "cooldown": 0,
+                "shield_fraction": 0,
+                "blink_distance": 0,
+                "recharge_quiet": 0,
+                "break_attack_multiplier": 1,
+                "break_attack_seconds": 0
+              }
             },
             "display_name": "Phá Giáp Chiến Ý",
             "visual_manifest_skill_id": "arc8_ma_linh_trung_p1"
@@ -570,7 +662,20 @@
             "params": {
               "mode": "hold",
               "hold_seconds": 1,
-              "multiplier": 1.15
+              "multiplier": 1.15,
+              "resilience": {
+                "version": 1,
+                "mode": "blink",
+                "charges": 1,
+                "hp_threshold": 0.3,
+                "duration": 0.6,
+                "cooldown": 14,
+                "shield_fraction": 0,
+                "blink_distance": 150,
+                "recharge_quiet": 0,
+                "break_attack_multiplier": 1,
+                "break_attack_seconds": 0
+              }
             },
             "display_name": "Trấn Tuyến",
             "visual_manifest_skill_id": "arc8_ma_linh_thuong_p1"
@@ -584,7 +689,20 @@
             "params": {
               "mode": "hold",
               "hold_seconds": 1,
-              "multiplier": 1.175
+              "multiplier": 1.175,
+              "resilience": {
+                "version": 1,
+                "mode": "blink",
+                "charges": 1,
+                "hp_threshold": 0.3,
+                "duration": 0.6,
+                "cooldown": 14,
+                "shield_fraction": 0,
+                "blink_distance": 150,
+                "recharge_quiet": 0,
+                "break_attack_multiplier": 1,
+                "break_attack_seconds": 0
+              }
             },
             "display_name": "Trấn Tuyến",
             "visual_manifest_skill_id": "arc8_ma_linh_thuong_p1"
@@ -598,7 +716,20 @@
             "params": {
               "mode": "hold",
               "hold_seconds": 1,
-              "multiplier": 1.2
+              "multiplier": 1.2,
+              "resilience": {
+                "version": 1,
+                "mode": "blink",
+                "charges": 1,
+                "hp_threshold": 0.3,
+                "duration": 0.6,
+                "cooldown": 14,
+                "shield_fraction": 0,
+                "blink_distance": 150,
+                "recharge_quiet": 0,
+                "break_attack_multiplier": 1,
+                "break_attack_seconds": 0
+              }
             },
             "display_name": "Trấn Tuyến",
             "visual_manifest_skill_id": "arc8_ma_linh_thuong_p1"
@@ -731,7 +862,20 @@
             "element": "neutral",
             "params": {
               "radius": 165,
-              "def_multiplier": 1.15
+              "def_multiplier": 1.15,
+              "resilience": {
+                "version": 1,
+                "mode": "ward",
+                "charges": 0,
+                "hp_threshold": 0,
+                "duration": 3,
+                "cooldown": 14,
+                "shield_fraction": 0.16,
+                "blink_distance": 0,
+                "recharge_quiet": 0,
+                "break_attack_multiplier": 1,
+                "break_attack_seconds": 0
+              }
             },
             "display_name": "Ma Kỳ Hiệu Lệnh",
             "visual_manifest_skill_id": "arc8_ma_thong_linh_p1"
@@ -744,7 +888,20 @@
             "element": "neutral",
             "params": {
               "radius": 165,
-              "def_multiplier": 1.175
+              "def_multiplier": 1.175,
+              "resilience": {
+                "version": 1,
+                "mode": "ward",
+                "charges": 0,
+                "hp_threshold": 0,
+                "duration": 3,
+                "cooldown": 14,
+                "shield_fraction": 0.16,
+                "blink_distance": 0,
+                "recharge_quiet": 0,
+                "break_attack_multiplier": 1,
+                "break_attack_seconds": 0
+              }
             },
             "display_name": "Ma Kỳ Hiệu Lệnh",
             "visual_manifest_skill_id": "arc8_ma_thong_linh_p1"
@@ -757,7 +914,20 @@
             "element": "neutral",
             "params": {
               "radius": 165,
-              "def_multiplier": 1.2
+              "def_multiplier": 1.2,
+              "resilience": {
+                "version": 1,
+                "mode": "ward",
+                "charges": 0,
+                "hp_threshold": 0,
+                "duration": 3,
+                "cooldown": 14,
+                "shield_fraction": 0.16,
+                "blink_distance": 0,
+                "recharge_quiet": 0,
+                "break_attack_multiplier": 1,
+                "break_attack_seconds": 0
+              }
             },
             "display_name": "Ma Kỳ Hiệu Lệnh",
             "visual_manifest_skill_id": "arc8_ma_thong_linh_p1"
@@ -944,7 +1114,20 @@
             "params": {
               "mode": "guard",
               "hold_seconds": 1,
-              "multiplier": 0.85
+              "multiplier": 0.85,
+              "resilience": {
+                "version": 1,
+                "mode": "last_stand",
+                "charges": 1,
+                "hp_threshold": 0.05,
+                "duration": 1.2,
+                "cooldown": 0,
+                "shield_fraction": 0,
+                "blink_distance": 0,
+                "recharge_quiet": 0,
+                "break_attack_multiplier": 1,
+                "break_attack_seconds": 0
+              }
             },
             "display_name": "Ma Giáp Bất Động",
             "visual_manifest_skill_id": "arc8_ma_tuong_p1"
@@ -958,7 +1141,20 @@
             "params": {
               "mode": "guard",
               "hold_seconds": 1,
-              "multiplier": 0.825
+              "multiplier": 0.825,
+              "resilience": {
+                "version": 1,
+                "mode": "last_stand",
+                "charges": 1,
+                "hp_threshold": 0.05,
+                "duration": 1.2,
+                "cooldown": 0,
+                "shield_fraction": 0,
+                "blink_distance": 0,
+                "recharge_quiet": 0,
+                "break_attack_multiplier": 1,
+                "break_attack_seconds": 0
+              }
             },
             "display_name": "Ma Giáp Bất Động",
             "visual_manifest_skill_id": "arc8_ma_tuong_p1"
@@ -972,7 +1168,20 @@
             "params": {
               "mode": "guard",
               "hold_seconds": 1,
-              "multiplier": 0.8
+              "multiplier": 0.8,
+              "resilience": {
+                "version": 1,
+                "mode": "last_stand",
+                "charges": 1,
+                "hp_threshold": 0.05,
+                "duration": 1.2,
+                "cooldown": 0,
+                "shield_fraction": 0,
+                "blink_distance": 0,
+                "recharge_quiet": 0,
+                "break_attack_multiplier": 1,
+                "break_attack_seconds": 0
+              }
             },
             "display_name": "Ma Giáp Bất Động",
             "visual_manifest_skill_id": "arc8_ma_tuong_p1"
@@ -1286,7 +1495,20 @@
               "hp_below_pct": 0.3,
               "duration_seconds": 3,
               "shield_percent_max_hp": 0.11,
-              "max_triggers": 1
+              "max_triggers": 1,
+              "resilience": {
+                "version": 1,
+                "mode": "ward",
+                "charges": 0,
+                "hp_threshold": 0,
+                "duration": 3,
+                "cooldown": 14,
+                "shield_fraction": 0.16,
+                "blink_distance": 0,
+                "recharge_quiet": 0,
+                "break_attack_multiplier": 1,
+                "break_attack_seconds": 0
+              }
             }
           }
         },
@@ -1301,7 +1523,20 @@
               "hp_below_pct": 0.3,
               "duration_seconds": 3,
               "shield_percent_max_hp": 0.125,
-              "max_triggers": 1
+              "max_triggers": 1,
+              "resilience": {
+                "version": 1,
+                "mode": "ward",
+                "charges": 0,
+                "hp_threshold": 0,
+                "duration": 3,
+                "cooldown": 14,
+                "shield_fraction": 0.16,
+                "blink_distance": 0,
+                "recharge_quiet": 0,
+                "break_attack_multiplier": 1,
+                "break_attack_seconds": 0
+              }
             }
           }
         },
@@ -1316,7 +1551,20 @@
               "hp_below_pct": 0.3,
               "duration_seconds": 3,
               "shield_percent_max_hp": 0.14,
-              "max_triggers": 1
+              "max_triggers": 1,
+              "resilience": {
+                "version": 1,
+                "mode": "ward",
+                "charges": 0,
+                "hp_threshold": 0,
+                "duration": 3,
+                "cooldown": 14,
+                "shield_fraction": 0.16,
+                "blink_distance": 0,
+                "recharge_quiet": 0,
+                "break_attack_multiplier": 1,
+                "break_attack_seconds": 0
+              }
             }
           }
         }
@@ -1613,7 +1861,20 @@
               "hp_below_pct": 0.25,
               "duration_seconds": 3,
               "shield_percent_max_hp": 0.13,
-              "max_triggers": 1
+              "max_triggers": 1,
+              "resilience": {
+                "version": 1,
+                "mode": "ward",
+                "charges": 0,
+                "hp_threshold": 0,
+                "duration": 3,
+                "cooldown": 14,
+                "shield_fraction": 0.16,
+                "blink_distance": 0,
+                "recharge_quiet": 0,
+                "break_attack_multiplier": 1,
+                "break_attack_seconds": 0
+              }
             }
           }
         },
@@ -1628,7 +1889,20 @@
               "hp_below_pct": 0.25,
               "duration_seconds": 3,
               "shield_percent_max_hp": 0.145,
-              "max_triggers": 1
+              "max_triggers": 1,
+              "resilience": {
+                "version": 1,
+                "mode": "ward",
+                "charges": 0,
+                "hp_threshold": 0,
+                "duration": 3,
+                "cooldown": 14,
+                "shield_fraction": 0.16,
+                "blink_distance": 0,
+                "recharge_quiet": 0,
+                "break_attack_multiplier": 1,
+                "break_attack_seconds": 0
+              }
             }
           }
         },
@@ -1643,7 +1917,20 @@
               "hp_below_pct": 0.25,
               "duration_seconds": 3,
               "shield_percent_max_hp": 0.16,
-              "max_triggers": 1
+              "max_triggers": 1,
+              "resilience": {
+                "version": 1,
+                "mode": "ward",
+                "charges": 0,
+                "hp_threshold": 0,
+                "duration": 3,
+                "cooldown": 14,
+                "shield_fraction": 0.16,
+                "blink_distance": 0,
+                "recharge_quiet": 0,
+                "break_attack_multiplier": 1,
+                "break_attack_seconds": 0
+              }
             }
           }
         }
@@ -75329,6 +75616,11 @@
                 {
                   "skill_id": "arc8_ma_quan_s4",
                   "level": 1
+                },
+                {
+                  "skill_id": "boss_elemental_resistance",
+                  "level": 1,
+                  "slot": "generic_skills"
                 }
               ],
               "difficulty_overrides": {
@@ -75358,6 +75650,11 @@
                     },
                     {
                       "skill_id": "arc8_ma_quan_ep",
+                      "level": 1,
+                      "slot": "generic_skills"
+                    },
+                    {
+                      "skill_id": "boss_elemental_resistance",
                       "level": 1,
                       "slot": "generic_skills"
                     }
@@ -75394,6 +75691,11 @@
                     },
                     {
                       "skill_id": "arc8_ma_quan_lp",
+                      "level": 1,
+                      "slot": "generic_skills"
+                    },
+                    {
+                      "skill_id": "boss_elemental_resistance",
                       "level": 1,
                       "slot": "generic_skills"
                     }
@@ -152130,6 +152432,11 @@
                 {
                   "skill_id": "arc8_ma_vuong_s4",
                   "level": 1
+                },
+                {
+                  "skill_id": "boss_elemental_resistance",
+                  "level": 1,
+                  "slot": "generic_skills"
                 }
               ],
               "difficulty_overrides": {
@@ -152159,6 +152466,11 @@
                     },
                     {
                       "skill_id": "arc8_ma_vuong_ep",
+                      "level": 1,
+                      "slot": "generic_skills"
+                    },
+                    {
+                      "skill_id": "boss_elemental_resistance",
                       "level": 1,
                       "slot": "generic_skills"
                     }
@@ -152195,6 +152507,11 @@
                     },
                     {
                       "skill_id": "arc8_ma_vuong_lp",
+                      "level": 1,
+                      "slot": "generic_skills"
+                    },
+                    {
+                      "skill_id": "boss_elemental_resistance",
                       "level": 1,
                       "slot": "generic_skills"
                     }

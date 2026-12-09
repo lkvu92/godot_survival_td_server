@@ -4,14 +4,10 @@
 function getLeaderboardRealmTitle(level: number): string {
     const safeLvl = Math.max(1, Math.floor(level));
     const tier = safeLvl < 10 ? safeLvl : (safeLvl % 10) + 1;
-    if (safeLvl >= 70) return `Chân Tiên Tầng ${tier}`;
-    if (safeLvl >= 60) return `Bán Tiên Tầng ${tier}`;
-    if (safeLvl >= 50) return `Độ Kiếp Tầng ${tier}`;
-    if (safeLvl >= 40) return `Hóa Thần Tầng ${tier}`;
-    if (safeLvl >= 30) return `Nguyên Anh Tầng ${tier}`;
-    if (safeLvl >= 20) return `Kết Đan Tầng ${tier}`;
-    if (safeLvl >= 10) return `Trúc Cơ Tầng ${tier}`;
-    return `Luyện Khí Tầng ${tier}`;
+    const realms = ["Luyện Khí", "Trúc Cơ", "Kim Đan", "Nguyên Anh", "Hóa Thần",
+        "Luyện Hư", "Hợp Thể", "Đại Thừa", "Độ Kiếp", "Chân Tiên"];
+    const realm = realms[Math.min(realms.length - 1, Math.floor(safeLvl / 10))];
+    return `${realm} Tầng ${tier}`;
 }
 
 function formatThousandsNumber(num: number): string {
@@ -35,6 +31,7 @@ function combatPowerBoard(id: string): string {
 const VALID_LEADERBOARD_IDS = [
     "cultivation_realm",
     "campaign_stage",
+    "enlightenment",
     "combat_power",
     "combat_power_v2",
     "best_wave",
@@ -64,6 +61,42 @@ function leaderboardRecordScore(rec: any, fallback: number): number {
         if (Number.isSafeInteger(parsed) && parsed >= 0) return parsed;
     }
     return fallback;
+}
+
+function readEnlightenmentScore(nk: nkruntime.Nakama, userId: string, profile: any): any {
+    const roots = srCurrentRoots(nk).filter((root) => root.active);
+    if (!roots.length) throw new Error("Spirit root configuration unavailable");
+    const owned = cpObject(profile.elements);
+    let spiritRoots = 0;
+    for (const root of roots) {
+        const level = Number(Object.prototype.hasOwnProperty.call(owned, root.id) ? owned[root.id] : 0);
+        if (!Number.isSafeInteger(level) || level < 0 || level > root.max_level) throw new Error("Invalid spirit root progress");
+        spiritRoots += level;
+    }
+    const meridianBundle = mrdReadBundle(nk);
+    if (!meridianBundle || mrdValidateBundle(meridianBundle)) throw new Error("Meridian configuration unavailable");
+    const meridianProgress = mrdReadPlayerRows(nk, userId, profile);
+    const meridianNodes = meridianBundle.nodes.filter((node) => node.role !== "root"
+        && meridianProgress[node.id] && meridianProgress[node.id].unlocked === true).length;
+    if (!Number.isSafeInteger(meridianNodes) || meridianNodes < 0) throw new Error("Invalid meridian progress");
+    const thanConfig = thanLuanConfig(nk);
+    const thanLuan = Number(cpObject(profile.than_luan).level || 0);
+    if (!Number.isSafeInteger(thanLuan) || thanLuan < 0 || thanLuan > Number(thanConfig.max_level))
+        throw new Error("Invalid Than Luan progress");
+    return {score:spiritRoots + meridianNodes + thanLuan, spirit_roots:spiritRoots, meridian_nodes:meridianNodes, than_luan:thanLuan};
+}
+
+function previousEnlightenmentScore(nk: nkruntime.Nakama, userId: string, current: number, progressDelta: number): number {
+    try {
+        const listed = nk.leaderboardRecordsList("enlightenment", [userId], 1, "", 0);
+        const prior = cpArray(listed.ownerRecords).concat(cpArray(listed.records)).find((row:any) => row.ownerId === userId);
+        return prior ? leaderboardRecordScore(prior, current) : Math.max(0, current - progressDelta);
+    } catch (error) {
+        const message = String(error).toLowerCase();
+        if (message.indexOf("not found") >= 0 || message.indexOf("does not exist") >= 0)
+            return Math.max(0, current - progressDelta);
+        throw error;
+    }
 }
 
 // Đồng bộ toàn bộ tài khoản người chơi thực tế trong DB vào Bảng Xếp Hạng
@@ -106,7 +139,49 @@ function syncAllStoredProfilesToLeaderboards(nk: nkruntime.Nakama, logger: nkrun
     }
 }
 
-function writePlayerLeaderboardRecords(nk: nkruntime.Nakama, userId: string, profile: any, displayName?: string, weeklyActive: boolean = true): any {
+// The physical combat-power board resets every Monday. Restore the current
+// score of ready characters after rollover, including players who are offline.
+// A bounded batch keeps the scheduler RPC responsive as the server grows.
+function refreshMissingServerCombatPowerRecords(nk: nkruntime.Nakama, logger: nkruntime.Logger,
+    scope: GameServerContext): { refreshed: number; failed: number } {
+    const board = scope.serverId + ":g" + scope.generation + ":combat_power_v2";
+    const missing = nk.sqlQuery(`SELECT c.account_id AS user_id FROM player_characters c
+        JOIN storage s ON s.user_id=c.account_id AND s.collection='player_profiles'
+            AND s.key=c.server_id||':g'||c.generation||':main'
+        LEFT JOIN leaderboard_record r ON r.leaderboard_id=$3 AND r.owner_id=c.account_id
+            AND r.expiry_time>clock_timestamp()
+        WHERE c.server_id=$1 AND c.generation=$2 AND c.status='ready' AND r.owner_id IS NULL
+        ORDER BY c.account_id LIMIT 100`, [scope.serverId, scope.generation, board]);
+    if (!missing.length) return {refreshed: 0, failed: 0};
+    const catalog = readCombatPowerCatalog(nk);
+    let refreshed = 0, failed = 0;
+    for (const row of missing) {
+        try {
+            const userId = String(row.user_id);
+            const runtime = characterRuntime(nk, {accountId:userId, serverId:scope.serverId, generation:scope.generation});
+            const stored = runtime.storageRead([{collection:"player_profiles", key:"main", userId}]);
+            if (!stored.length) throw new Error("Missing character profile");
+            const profile = stored[0].value || {};
+            const power = readPlayerCombatPower(runtime, userId, profile, catalog);
+            if (!power || power.configured !== true || !Number.isSafeInteger(power.score) || power.score < 0)
+                throw new Error("Combat power configuration unavailable");
+            const identity = resolveLeaderboardPlayerIdentity(runtime, userId, profile);
+            runtime.leaderboardRecordWrite("combat_power_v2", userId, identity.name, power.score, 0, {
+                display_name:identity.name, avatar_url:identity.avatarUrl, hero_id:identity.avatarUrl,
+                vip:identity.vip, level:identity.level, realm:identity.realmTitle,
+                combat_power:power.score, power_version:power.version, power_hero_id:power.hero_id
+            });
+            refreshed++;
+        } catch (_error) {
+            failed++;
+            logger.warn("Weekly combat power refresh failed for a character");
+        }
+    }
+    return {refreshed, failed};
+}
+
+function writePlayerLeaderboardRecords(nk: nkruntime.Nakama, userId: string, profile: any, displayName?: string,
+    weeklyActive: boolean = true, progressDelta: number = 0): any {
     const identity = resolveLeaderboardPlayerIdentity(nk, userId, profile, displayName);
     const { name, level, vip, avatarUrl: heroId, realmTitle } = identity;
 
@@ -121,8 +196,10 @@ function writePlayerLeaderboardRecords(nk: nkruntime.Nakama, userId: string, pro
         throw new Error("Combat power configuration unavailable");
     }
     const combatPower = Number(power.score || 0);
+    const enlightenment = readEnlightenmentScore(nk, userId, profile);
+    const previousEnlightenment = weeklyActive ? previousEnlightenmentScore(nk, userId, enlightenment.score, progressDelta) : enlightenment.score;
 
-    const metadata = {
+    const metadata: any = {
         display_name: name,
         avatar_url: heroId,
         hero_id: heroId,
@@ -134,15 +211,18 @@ function writePlayerLeaderboardRecords(nk: nkruntime.Nakama, userId: string, pro
         power_version: power.version,
         power_hero_id: power.hero_id
     };
+    metadata.enlightenment_detail = {spirit_roots:enlightenment.spirit_roots, meridian_nodes:enlightenment.meridian_nodes, than_luan:enlightenment.than_luan};
 
     nk.leaderboardRecordWrite("cultivation_realm", userId, name, level, 0, metadata);
     nk.leaderboardRecordWrite("campaign_stage", userId, name, highestStage, 0, metadata);
     nk.leaderboardRecordWrite("combat_power_v2", userId, name, combatPower, 0, metadata);
+    nk.leaderboardRecordWrite("enlightenment", userId, name, enlightenment.score, 0, metadata);
 
     if (weeklyActive && typeof recordWeeklyLeaderboardScores === "function") {
-        recordWeeklyLeaderboardScores(nk, userId, name, {cultivation_realm:level,campaign_stage:highestStage,combat_power:combatPower});
+        recordWeeklyLeaderboardScores(nk, userId, name, {cultivation_realm:level,campaign_stage:highestStage,combat_power:combatPower,
+            enlightenment:{total:enlightenment.score,previous:previousEnlightenment}});
     }
-    return { metadata, power, level, highestStage, combatPower, name };
+    return { metadata, power, level, highestStage, combatPower, enlightenment, name };
 }
 
 function writeStageRunLeaderboardRecords(
@@ -210,8 +290,10 @@ const syncPlayerLeaderboards: nkruntime.RpcFunction = (ctx, logger, nk, _payload
         scores: {
             cultivation_realm: result.level,
             campaign_stage: result.highestStage,
+            enlightenment: result.enlightenment.score,
             combat_power: result.combatPower
         },
+        enlightenment_detail: result.enlightenment,
         metadata: result.metadata,
         combat_power_detail: result.power
     });
@@ -257,6 +339,7 @@ const getLeaderboardRecords: nkruntime.RpcFunction = (ctx, logger, nk, payload) 
                 vip: Number(meta.vip || 0),
                 level: Number(meta.level || r.score),
                 score: r.score,
+                enlightenment_detail: meta.enlightenment_detail || null,
                 display_score: formatLeaderboardScore(boardId, r.score, meta)
             });
         }
@@ -303,6 +386,7 @@ const getLeaderboardRecords: nkruntime.RpcFunction = (ctx, logger, nk, payload) 
                         vip: Number(meta.vip || 0),
                         level: Number(meta.level || rawRec.score),
                         score: rawRec.score,
+                        enlightenment_detail: meta.enlightenment_detail || null,
                         display_score: formatLeaderboardScore(boardId, rawRec.score, meta)
                     };
                 }

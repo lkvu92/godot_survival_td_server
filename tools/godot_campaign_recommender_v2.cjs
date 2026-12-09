@@ -16,11 +16,11 @@ if(!godot||!fs.existsSync(godot))throw Error('Pass --godot=<Godot console execut
 if(argv.includes('--write'))throw Error('This measurement never publishes recommendations; review the report first');
 if(!(threshold>0&&threshold<=1)||!seeds.length||seeds.some(x=>!Number.isInteger(x)))throw Error('Invalid --clear-rate or --seeds');
 for(const arg of argv)if(!['--fresh'].includes(arg)&&!/^--(godot|fixture|arc|stage|difficulty|report|seeds|clear-rate|checkpoint-dir)=/.test(arg))throw Error('Unknown argument '+arg);
-const allArcs=read('arcs').filter(a=>Number(a.order)>=1&&Number(a.order)<=8),heroes=read('heroes'),levels=read('stage_levels'),stages=read('stages');
+const allArcs=read('arcs').filter(a=>Number(a.order)>=1&&Number(a.order)<=(onlyArc?10:8)),heroes=read('heroes'),levels=read('stage_levels'),stages=read('stages');
 const maxHeroLevel=Number(read('progression').persistent_leveling.max_hero_level);
 if(!Number.isInteger(maxHeroLevel)||maxHeroLevel<70)throw Error('Invalid live hero level cap');
 const selectedArcs=allArcs.filter(a=>!onlyArc||a.id===onlyArc||String(a.order)===onlyArc);
-if(allArcs.length!==8||!selectedArcs.length)throw Error('Fixture must contain Arc 1-8');
+if(!selectedArcs.length||(!onlyArc&&allArcs.length!==8))throw Error('Fixture must contain requested arc (default remains Arc 1-8)');
 fs.mkdirSync(checkpointDir,{recursive:true});
 fs.mkdirSync(godotUserDataDir,{recursive:true});
 const tempResult=path.join(os.tmpdir(),`survival_td_c218_case_${process.pid}.json`);

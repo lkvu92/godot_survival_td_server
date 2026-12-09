@@ -1,0 +1,84 @@
+/* C301: deterministic authoring; no implicit DB publication or player writes. */
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..'),workspace=path.dirname(root);
+const resilience=require('./late_arc_resilience.cjs');
+const actors=[['WK','phe_linh_ma_khuyen','Phệ Linh Ma Khuyển','fast','wood',2200,175,28,70,3,.5,145,85],['AS','liet_khong_ma_anh','Liệt Không Ma Ảnh','fast','metal',1800,190,22,60,3.5,.4,155,90],['MG','luyen_gioi_ma_su','Luyện Giới Ma Sư','ranger','water',2600,200,30,90,3.3,.6,105,280],['GT','tran_gioi_thi_ma','Trấn Giới Thi Ma','tanker','earth',8000,230,80,280,4,2,82,90],['DR','thien_khong_ma_long','Thiên Không Ma Long','boss','fire',45000,500,65,7000,7,1.5,110,340],['EM','phe_gioi_ma_hoang','Phệ Giới Ma Hoàng','boss','metal',60000,600,80,9000,8,1.8,90,340]];
+const passive=new Set(['WK-3','WK-4','AS-4','MG-4','GT-3','GT-4','DR-4','EM-4']);
+const support=new Set(['MG-3','GT-2']);
+const coefficient={'WK-B':1,'WK-1':1.9,'WK-2':.45,'AS-B':1,'AS-1':.85,'AS-2':.8,'AS-3':1.2,'MG-B':1,'MG-1':.7,'MG-2':.5,'GT-B':1.15,'GT-1':1.4,'DR-B':1.1,'DR-1':.85,'DR-2':1.8,'DR-3':.7,'EM-B':1.2,'EM-1':1.6,'EM-2':.65,'EM-3':1.7};
+const cooldowns={'WK-1':10,'WK-2':12,'AS-1':12,'AS-2':11,'AS-3':15,'MG-1':14,'MG-2':18,'MG-3':20,'GT-1':15,'GT-2':22,'DR-1':18,'DR-2':21,'DR-3':24,'EM-1':20,'EM-2':26,'EM-3':28};
+const sid=key=>'thien_ma_'+key.toLowerCase().replace('-','_');
+function params(key,tier){
+ const grand=tier>=4,rank=(tier-1)%3,release=key.endsWith('-B')?.28:2;
+ const p={schema_version:9,recipe:key,tier,grand,passive:passive.has(key),support:support.has(key),warning_seconds:release,cooldown: key.endsWith('-B')?1.65:passive.has(key)?0:12+rank,initial_delay:key.endsWith('-B')?.5:4,range:key.endsWith('-B')?85:310,coefficient:(coefficient[key]||0)*(1+.12*rank),duration:grand?4.5:3,events:[],heal_fraction:grand?.025:.02,heal_cap_fraction:.08,heal_every:grand?3:4,heal_icd:2,mark_seconds:grand?6:4,mark_move_multiplier:grand?1.2:1.12,dodge_window:grand?.6:.4,dodge_reduction: .5,defense_multiplier:grand?1.3:1.2,control_multiplier:grand?.45:.65,buff_multiplier:grand?1.22:1.15,shield_fraction:grand?.18:.12,phase_thresholds:key==='EM-4'&&grand?[.6,.3]:[grand?.6:.5],phase_atk_multiplier:grand?1.25:1.15,phase_cooldown_multiplier:grand?.8:.9};
+ if(!key.endsWith('-B')&&!passive.has(key))p.cooldown=cooldowns[key]*(1-.05*rank);
+ Object.assign(p,{recovery_seconds:.6,stagger_window:2.5,arena_limits:{creep_tokens:6,boss_sequences:1}});
+ const event=(shape,radius,time=release,extra={})=>p.events.push({id:'e'+p.events.length,shape,radius,warning_at:0,release_at:release,hit_at:time,hit_end:time,coefficient:p.coefficient,...extra});
+ const disk=(r,time=release,extra={})=>event('disk',r,time,extra),sector=(r,angle,time=release,extra={})=>event('sector',r,time,{half_angle_deg:angle,...extra});
+ const lane=(width,length,time=release,extra={})=>event('lane',width,time,{length,hit_end:time+.6,...extra});
+ switch(key){
+ case 'WK-B': case 'AS-B':case 'GT-B':sector(90,45);break;
+ case 'WK-1':p.range=260;p.motion='dash';p.travel_seconds=.36;p.travel_distance=grand?260:220;disk(grand?65:50,release+.36);break;
+ case 'WK-2':p.range=240;p.duration=grand?1.5:.9;for(let i=0;i<(grand?5:3);i++)sector(grand?250:210,30,release+i*.3,{status:'slow',status_seconds:grand?1.5:1,slow_percent:grand?.35:.25});break;
+ case 'AS-1':for(let i=0;i<(grand?4:2);i++)sector(140,55,release+i*.12);break;
+ case 'AS-2':p.range=340;for(const angle of grand?[-30,-15,0,15,30]:[-20,0,20])lane(16,340,release,{angle_deg:angle,visual_layer:'A02'});break;
+ case 'AS-3':p.range=310;p.motion='teleport';for(let i=0;i<(grand?2:1);i++)for(let j=0;j<2;j++)disk(65,release+.36+i*.9+j*.12,{lateral_offset:i*85,motion_step:i,visual_layer:'A01'});break;
+ case 'MG-B':p.range=300;lane(18,300,release,{visual_layer:'M01'});break;
+ case 'MG-1':p.range=340;for(let i=0;i<(grand?5:3);i++)disk(55,release+.45+i*.18,{lateral_offset:(i-(grand?2:1))*75,status:'root',status_seconds:grand?1.2:.8,visual_layer:'M01'});break;
+ case 'MG-2':p.range=310;p.field_radius=grand?145:110;for(let i=0;i<(grand?5:3);i++)disk(p.field_radius,release+i*(grand?.9:1),{visual_layer:'M03'});break;
+ case 'MG-3':p.ally_count=grand?3:1;p.range=300;break;
+ case 'GT-1':for(let i=0;i<(grand?3:1);i++)disk(grand?165:125,release+i*.25,{anchor_origin:true,hit_end:release+i*.25+.36,wave_front:true,status:'stun',status_seconds:grand?1.5:1,visual_layer:'G01'});break;
+ case 'GT-2':p.ally_count=grand?2:0;p.range=300;break;
+ case 'DR-B':p.range=340;lane(22,340,release,{visual_layer:'D01'});break;
+ case 'DR-1':p.range=430;p.duration=grand?1.5:.9;for(let i=0;i<(grand?5:3);i++)lane(grand?33:27,grand?430:320,release+i*.3,{hit_end:release+i*.3,visual_layer:'D02'});break;
+ case 'DR-2':p.range=430;for(let i=0;i<(grand?5:3);i++)disk(grand?75:62,release+.45+i*.3,{release_at:release+i*.3,lateral_offset:(i-(grand?2:1))*100,visual_layer:'D03'});break;
+ case 'DR-3':p.range=450;for(let i=0;i<(grand?4:2);i++)lane(34,440,release,{hit_end:release+(grand?4:3),lateral_offset:(i-(grand?1.5:.5))*90,visual_layer:'D04'});break;
+ case 'EM-B':p.range=340;lane(24,340,release,{visual_layer:'E01'});break;
+ case 'EM-1':p.range=410;for(let i=0;i<(grand?3:1);i++){lane(24,380,release,{angle_deg:(i-(grand?1:0))*20,visual_layer:'E02'});lane(24,380,release+.6,{hit_end:release+1.2,angle_deg:(i-(grand?1:0))*20,reverse:true,visual_layer:'E02'});}break;
+ case 'EM-2':p.range=390;p.field_radius=grand?165:125;for(let i=0;i<(grand?5:3);i++)disk(p.field_radius,release+.45+i*(grand?.9:1),{visual_layer:'E04'});disk(p.field_radius,release+(grand?4.5:3)+.45,{coefficient:p.coefficient*2,final_burst:true,visual_layer:'S04'});break;
+ case 'EM-3':p.range=440;for(let i=0;i<(grand?5:3);i++)lane(28,410,release+.45,{hit_end:release+.9,angle_deg:(i-(grand?2:1))*20,visual_layer:'E06'});break;
+ }
+ if(['DR','EM'].includes(key.slice(0,2))&&key.endsWith('-B'))p.range=340;
+ const index=['WK-4','AS-4','MG-4','GT-3','DR-4','EM-4'].indexOf(key);
+ if(index>=0)p.resilience=resilience.behavior(grand?10:9,index);
+ p.finish_seconds=Math.max(release+.25,...p.events.map(e=>e.hit_end+.15));
+ return p;
+}
+function build(){
+ const concept=JSON.parse(fs.readFileSync(path.join(workspace,'output/skill-vfx/thien-ma-arc9-10/production-v1/manifest.json'),'utf8'));
+ const result={version:1,contract:'C301',status:'technical_integration_balance_pending',arcs:[],species:{},skills:{},stages:[],stage_levels:[]};
+ for(const recipe of concept.recipes){const key=recipe.id,a=actors.find(a=>a[0]===key.slice(0,2)),id=sid(key),trait=passive.has(key);
+  result.skills[id]={id,display_name:recipe.name.split(' — ')[0],kind:'native',executor:trait?'enemy_trait':'enemy_cast',element:key.endsWith('-B')||trait||support.has(key)?'neutral':a[4],levels:Array.from({length:6},(_,i)=>({level:i+1,payload:{id,type:trait?undefined:'thien_ma',display_name:recipe.name.split(' — ')[0],element:key.endsWith('-B')||trait||support.has(key)?'neutral':a[4],params:params(key,i+1)}}))};
+ }
+ result.skills.boss_elemental_resistance=structuredClone(require('../data/c306_boss_resistance.json').skill);
+ const stageNames=['Ma Môn Sơ Hiện','Hư Nha Tiền Phong','Liệt Không Phục Kích','Ma Văn Thẩm Thấu','Thiên Không Ma Long','Trấn Giới Tiên Phong','Hư Không Giao Chiến','Ma Trận Vây Hãm','Vị Diện Chấn Động','Phệ Giới Ma Hoàng'];
+ const economies=JSON.parse(fs.readFileSync(path.join(root,'data/stage_levels.json'),'utf8'));
+ const {getWaveExp}=require('./campaign_wave_exp.cjs');
+ for(const arc of [9,10]){
+  const arcId=arc===9?'arc_thien_ma_xam_lan':'arc_thien_ma_do_bo',start=arc===9?71:81;
+  result.arcs.push({id:arcId,display_name:arc===9?'Thiên Ma Giá Lâm · Sơ Xâm':'Thiên Ma Giá Lâm · Đổ Bộ',description:arc===9?'Thiên ngoại ma đầu xé khe vị diện, quân tiên phong xâm lấn tiên giới.':'Đại quân vị diện chính thức đổ bộ, pháp tắc thiên địa rung chuyển.',level_min:start,level_max:start+9,order:arc,enabled_if:{type:'always'},element:'',enemy_visual_scale_multiplier:1,boss_skill_ids:[],stage_ids:Array.from({length:10},(_,i)=>`stage_${arc}_${String(i+1).padStart(2,'0')}`)});
+  for(const [code,slug,name,role,element,hp,atk,def,ghp,gatk,gdef,speed,range] of actors){const id=`arc${arc}_${slug}`,f=arc===10?1.15:1;
+   result.species[id]={display_name:name+(arc===10?' · Chinh Giới':' · Tiên Phong'),visual_definition_id:id,role,base_attributes:{hp:hp*f,atk:atk*f,def:def*f,move_speed:speed*(role==='boss'?1.15:1),attack_speed:.66,attack_range:range,projectile_speed:340,crit_rate:0,crit_damage:1.5,regen_percent_per_10s:0},growth_per_level:{hp:ghp*f*1.30,atk:gatk*f*1.15,def:gdef*f*1.15,move_speed:0,attack_speed:0,attack_range:0},reward:{exp:1,gold:100}};
+   result.species[id]=resilience.scale(result.species[id],arc);
+  }
+  for(let i=1;i<=10;i++){const id=`stage_${arc}_${String(i).padStart(2,'0')}`,level=start+i-1,bossStage=[5,10].includes(i),number=(arc===9?70:80)+i;
+   const stage={id,arc_id:arcId,level,order:i,campaign_stage_number:number,display_name:`${number}. ${stageNames[i-1]}`,description:arc===9?'Thiên Ma Sơ Xâm':'Thiên Ma Đổ Bộ',is_boss:bossStage,exp_weight:1,background:'res://assets/bg/arc9_thien_ma_xam_lan.png',stage_rules:{enemy_framework_version:2,campaign_arc_order:arc,required_user_level:level},waves:[]};
+   for(let w=1;w<=20;w++){const boss=bossStage&&w===20,entries=[],total=boss?7:Math.min(16,6+Math.floor(w/2)),budget=getWaveExp(w);
+    for(let n=0;n<total;n++){const choices=i<=3?[0,1]:i<=5?[0,1,2]:[0,1,2,3];const a=boss&&n===0?actors[i===5?4:5]:actors[choices[(w+n+i)%choices.length]],species_id=`arc${arc}_${a[1]}`,keys=['B',1,2,3,4].map(k=>`${a[0]}-${k}`);
+     const loadout=(rank)=>keys.map(key=>({skill_id:sid(key),level:(arc===9?1:4)+rank,slot:passive.has(key)?'generic_skills':key.endsWith('-B')?'attack_skill':'boss_skills'}));
+     const elements=[a[4]],second=['metal','water','wood','fire','earth'][(w+n+i)%5];if((w+n)%4===0&&!elements.includes(second))elements.push(second);
+     const bossExp=Math.round(budget*.75),guardBudget=budget-bossExp;
+     const exp=boss?(n===0?bossExp:Math.floor(guardBudget/(total-1))+(n-1<guardBudget%(total-1)?1:0)):Math.floor(budget/total)+(n<budget%total?1:0);
+     entries.push({species_id,level,elements,count:1,interval:1,start_delay:boss?(n===0?1:4+(n-1)*1.1):n*(w<=4?1.4:.9),boss:boss&&n===0,spawn_role:boss&&n===0?'boss':a[3],formation_lead_seconds:a[3]==='tanker'?0:a[3]==='ranger'?2.5:1.5,exp,skills:loadout(0),difficulty_overrides:{epic:{level:level+3,skills:loadout(1)},legend:{level:level+5,skills:loadout(2)}}});
+    }
+    for(const entry of entries)if(entry.boss)for(const loadout of [entry,...Object.values(entry.difficulty_overrides)])loadout.skills.push({skill_id:'boss_elemental_resistance',level:arc-7,slot:'generic_skills'});
+    stage.waves.push({id:`wave_${String(w).padStart(2,'0')}`,wave_id:w,display_name:`Đợt ${w}`,wave_index:w,is_boss_wave:boss,entries});
+   }
+   result.stages.push(stage);
+   for(const [rank,mode]of ['normal','epic','legend'].entries()){const template=economies.find(x=>x.stage_id===`stage_7_${String(i).padStart(2,'0')}`&&x.level_id===mode);assert(template,'Missing economy template');const row=structuredClone(template);Object.assign(row,{id:`${id}_${mode}`,stage_id:id,description:stage.description,enemy_modifiers:{},recommended_power:Math.round(Number(row.recommended_power||1)*(arc===9?1.5:1.9)),unlock_condition:{stage_id:rank?id:i>1?`stage_${arc}_${String(i-1).padStart(2,'0')}`:arc===9?'stage_8_10':'stage_9_10',level_id:rank?['normal','epic'][rank-1]:'normal'},stage_rules:{recommendation:{model:'thien_ma_authored_pending_mortal_benchmark',requires_balance_reaudit:true}}});result.stage_levels.push(row);}
+  }
+ }
+ return result;
+}
+if(require.main===module){const data=build();if(process.argv.includes('--write'))fs.writeFileSync(path.join(root,'data/c301_thien_ma_authoring.json'),JSON.stringify(data,null,2)+'\n');console.log(JSON.stringify({arcs:data.arcs.length,species:Object.keys(data.species).length,skills:Object.keys(data.skills).length,stages:data.stages.length,modes:data.stage_levels.length,waves:data.stages.reduce((s,x)=>s+x.waves.length,0)}));}
+module.exports={build,params,actors,sid,passive,support};

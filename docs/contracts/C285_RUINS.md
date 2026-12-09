@@ -1,6 +1,10 @@
 # C285 · Di tích
 
-Version 1.7.0 · IMPLEMENTING
+Version 1.8.0 · IMPLEMENTING
+
+## Bach Trach balance (1.8.0)
+
+Bach Trach keeps level-1 HP/ATK/DEF 4500/105/16. Growth is now HP 1235, ATK 5.75, DEF 1.725 per boss level. Movement speed is 299 (15% above the previous 260 default), supplied in the authoritative ruins run as `boss_attributes.move_speed`. Existing frozen runs retain their recorded attributes; new runs use the updated configuration. No attack-speed change.
 
 ## Contract
 
@@ -23,6 +27,8 @@ Rewarded placement `ruins_ticket_ad` grants one ticket through the existing veri
 `get_ruins_run` returns the current Di tích run for the signed-in character, or null. `pick_ruins_card` accepts `run_id`, zero-based `pick_index`, and `card_id`. Successful picks advance a persisted offer, update skill/support levels, and preserve the same offer across reconnects. A duplicate at an already filled index is idempotent if it matches the original choice. After 19 accepted choices, the server moves the run to countdown. The runtime logs the committed choice index and completion using the run ID.
 
 ## Changelog
+
+- 1.8.0: Increase Bach Trach HP/ATK/DEF growth to 1235/5.75/1.725 and movement speed to 299 for new runs.
 
 - 1.7.0 · Share the stage category policy (55 skill, 30 buff, 15 effect) with both Di tích modes. Snapshot weights on new runs. Existing runs retain the previous deterministic rule.
 

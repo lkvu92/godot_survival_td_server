@@ -2634,7 +2634,7 @@
     "deployment": {
       "type": "multi_target"
     },
-    "description": "Conical fire arrows (1-3 bolts, 10 deg spacing, r=13-15px, range 896px): 91-124% ATK/arrow, CD 2.4-1.8s.",
+    "description": "Sequential random-target homing fire arrows (1-4 bolts, 0.1s interval, r=13-15px, range 896px): 91-93% ATK/arrow (repeat hits on same target 50% dmg), CD 2.4-1.8s.",
     "vfx_frames": [
       "hero_2_skill1_frame_0",
       "hero_2_skill1_frame_1",
@@ -2656,104 +2656,114 @@
           "projectile_count": 1,
           "cooldown": 2.4,
           "radius": 13,
-          "vfx_scale": 0.196
+          "vfx_scale": 0.196,
+          "volley_interval": 0.1,
+          "same_target_damage_multiplier": 0.5
         },
         "description_rows": [
-          "1 arrow(s) (10 deg cone, r=13px, range 896px)",
-          "Damage 91% ATK/arrow",
+          "1 homing arrow(s) (0.1s interval, r=13px, range 896px)",
+          "Damage 91% ATK/arrow (50% on repeat hits to same target)",
           "SPD 260% Move; CD 2.4s"
         ],
         "ui_description_rows": [
-          "1 hỏa tiễn ngắm thẳng mục tiêu",
-          "Sát thương: 91% Công Kích mỗi tiễn",
+          "Liên tiếp bắn 1 hỏa tiễn tự truy kích mục tiêu trong tầm",
+          "Sát thương: 91% Công Kích mỗi tiễn (trúng cùng mục tiêu giảm còn 50%)",
           "Hồi chiêu: 2.4 giây"
         ]
       },
       {
         "level": 2,
         "stats": {
-          "damage_pct": 97,
+          "damage_pct": 48.5,
           "speed_pct": 270,
           "range": 896,
-          "projectile_count": 1,
+          "projectile_count": 2,
           "cooldown": 2.25,
           "radius": 13.5,
-          "vfx_scale": 0.203
+          "vfx_scale": 0.203,
+          "volley_interval": 0.1,
+          "same_target_damage_multiplier": 0.5
         },
         "description_rows": [
-          "1 arrow(s) (10 deg cone, r=13.5px, range 896px)",
-          "Damage 97% ATK/arrow",
+          "2 homing arrow(s) (0.1s interval, r=13.5px, range 896px)",
+          "Damage 48.5% ATK/arrow (50% on repeat hits to same target)",
           "SPD 270% Move; CD 2.25s"
         ],
         "ui_description_rows": [
-          "1 hỏa tiễn ngắm thẳng mục tiêu",
-          "Sát thương: 97% Công Kích mỗi tiễn",
+          "Liên tiếp bắn 2 hỏa tiễn tự truy kích mục tiêu trong tầm",
+          "Sát thương: 48.5% Công Kích mỗi tiễn (trúng cùng mục tiêu giảm còn 50%)",
           "Hồi chiêu: 2.25 giây"
         ]
       },
       {
         "level": 3,
         "stats": {
-          "damage_pct": 104.5,
+          "damage_pct": 70,
           "speed_pct": 280,
           "range": 896,
-          "projectile_count": 2,
+          "projectile_count": 3,
           "cooldown": 2.1,
           "radius": 14,
-          "vfx_scale": 0.21
+          "vfx_scale": 0.21,
+          "volley_interval": 0.1,
+          "same_target_damage_multiplier": 0.5
         },
         "description_rows": [
-          "2 arrow(s) (10 deg cone, r=14px, range 896px)",
-          "Damage 104.5% ATK/arrow",
+          "3 homing arrow(s) (0.1s interval, r=14px, range 896px)",
+          "Damage 70% ATK/arrow (50% on repeat hits to same target)",
           "SPD 280% Move; CD 2.1s"
         ],
         "ui_description_rows": [
-          "2 hỏa tiễn hình quạt (1 tia chính, tia phụ lệch 10°)",
-          "Sát thương: 104.5% Công Kích mỗi tiễn",
+          "Liên tiếp bắn 3 hỏa tiễn tự truy kích mục tiêu trong tầm",
+          "Sát thương: 70% Công Kích mỗi tiễn (trúng cùng mục tiêu giảm còn 50%)",
           "Hồi chiêu: 2.1 giây"
         ]
       },
       {
         "level": 4,
         "stats": {
-          "damage_pct": 113.5,
+          "damage_pct": 76,
           "speed_pct": 290,
           "range": 896,
-          "projectile_count": 2,
+          "projectile_count": 3,
           "cooldown": 1.95,
           "radius": 14.5,
-          "vfx_scale": 0.217
+          "vfx_scale": 0.217,
+          "volley_interval": 0.1,
+          "same_target_damage_multiplier": 0.5
         },
         "description_rows": [
-          "2 arrow(s) (10 deg cone, r=14.5px, range 896px)",
-          "Damage 113.5% ATK/arrow",
+          "3 homing arrow(s) (0.1s interval, r=14.5px, range 896px)",
+          "Damage 76% ATK/arrow (50% on repeat hits to same target)",
           "SPD 290% Move; CD 1.95s"
         ],
         "ui_description_rows": [
-          "2 hỏa tiễn hình quạt (1 tia chính, tia phụ lệch 10°)",
-          "Sát thương: 113.5% Công Kích mỗi tiễn",
+          "Liên tiếp bắn 3 hỏa tiễn tự truy kích mục tiêu trong tầm",
+          "Sát thương: 76% Công Kích mỗi tiễn (trúng cùng mục tiêu giảm còn 50%)",
           "Hồi chiêu: 1.95 giây"
         ]
       },
       {
         "level": 5,
         "stats": {
-          "damage_pct": 124,
+          "damage_pct": 93,
           "speed_pct": 300,
           "range": 896,
-          "projectile_count": 3,
+          "projectile_count": 4,
           "cooldown": 1.8,
           "radius": 15,
-          "vfx_scale": 0.224
+          "vfx_scale": 0.224,
+          "volley_interval": 0.1,
+          "same_target_damage_multiplier": 0.5
         },
         "description_rows": [
-          "3 arrow(s) (10 deg cone, r=15px, range 896px)",
-          "Damage 124% ATK/arrow",
+          "4 homing arrow(s) (0.1s interval, r=15px, range 896px)",
+          "Damage 93% ATK/arrow (50% on repeat hits to same target)",
           "SPD 300% Move; CD 1.8s"
         ],
         "ui_description_rows": [
-          "3 hỏa tiễn hình quạt (1 tia chính, tia phụ lệch 10°)",
-          "Sát thương: 124% Công Kích mỗi tiễn",
+          "Liên tiếp bắn 4 hỏa tiễn tự truy kích mục tiêu trong tầm",
+          "Sát thương: 93% Công Kích mỗi tiễn (trúng cùng mục tiêu giảm còn 50%)",
           "Hồi chiêu: 1.8 giây"
         ]
       }
@@ -2765,7 +2775,7 @@
       }
     ],
     "element": "fire",
-    "ui_description": "Bắn Liệt Diễm Liên Tiễn tụ hỏa thành tiễn theo hình quạt, một mũi ngắm thẳng mục tiêu, uy lực tăng dần theo tầng."
+    "ui_description": "Liên tiếp phóng Liệt Diễm Liên Tiễn truy kích ngẫu nhiên kẻ địch trong tầm (trùng mục tiêu từ tiễn thứ 2 gây 50% sát thương), kích hoạt phân tách và thiêu đốt."
   },
   {
     "id": "hero_2_skill_2",
@@ -2960,7 +2970,7 @@
     "deployment": {
       "type": "self_buff"
     },
-    "description": "Passive enhancer for hero_2_skill_1: -10-30% CD, adds burn 6.5-12.5% total ATK over 3s, splits 1-3 minor homing arrows on hit (35% main dmg each, range 360px).",
+    "description": "Passive enhancer for hero_2_skill_1: -10-30% CD, adds burn 12.5-30% total ATK over 3s, splits 1-3 minor homing arrows on hit (35% main dmg each, range 360px).",
     "vfx_frames": [
       "hero_2_skill1_frame_4"
     ],
@@ -2969,7 +2979,7 @@
         "level": 1,
         "stats": {
           "skill_1_cooldown_reduction": 0.1,
-          "burn_total_damage_pct": 6.5,
+          "burn_total_damage_pct": 12.5,
           "split_arrow_count": 1,
           "split_damage_multiplier": 0.35,
           "split_range": 360,
@@ -2977,12 +2987,12 @@
         },
         "description_rows": [
           "hero_2_skill_1 CD -10%",
-          "Adds burn total 6.5% ATK over 3s (1s tick)",
+          "Adds burn total 12.5% ATK over 3s (1s tick)",
           "Splits 1 homing arrow(s) on hit: 35% main dmg each (range 360px)"
         ],
         "ui_description_rows": [
           "Giảm 10% thời gian hồi chiêu của Liệt Diễm Liên Tiễn",
-          "Đạn trúng đích thiêu đốt tổng 6.5% Công Kích trong 3 giây",
+          "Đạn trúng đích thiêu đốt tổng 12.5% Công Kích trong 3 giây",
           "Phân tách 1 hỏa tiễn nhỏ tự truy kích (mỗi tiễn 35% sát thương)"
         ]
       },
@@ -2990,7 +3000,7 @@
         "level": 2,
         "stats": {
           "skill_1_cooldown_reduction": 0.15,
-          "burn_total_damage_pct": 8,
+          "burn_total_damage_pct": 16.5,
           "split_arrow_count": 1,
           "split_damage_multiplier": 0.35,
           "split_range": 360,
@@ -2998,12 +3008,12 @@
         },
         "description_rows": [
           "hero_2_skill_1 CD -15%",
-          "Adds burn total 8% ATK over 3s (1s tick)",
+          "Adds burn total 16.5% ATK over 3s (1s tick)",
           "Splits 1 homing arrow(s) on hit: 35% main dmg each (range 360px)"
         ],
         "ui_description_rows": [
           "Giảm 15% thời gian hồi chiêu của Liệt Diễm Liên Tiễn",
-          "Đạn trúng đích thiêu đốt tổng 8% Công Kích trong 3 giây",
+          "Đạn trúng đích thiêu đốt tổng 16.5% Công Kích trong 3 giây",
           "Phân tách 1 hỏa tiễn nhỏ tự truy kích (mỗi tiễn 35% sát thương)"
         ]
       },
@@ -3011,7 +3021,7 @@
         "level": 3,
         "stats": {
           "skill_1_cooldown_reduction": 0.2,
-          "burn_total_damage_pct": 9.5,
+          "burn_total_damage_pct": 21,
           "split_arrow_count": 2,
           "split_damage_multiplier": 0.35,
           "split_range": 360,
@@ -3019,12 +3029,12 @@
         },
         "description_rows": [
           "hero_2_skill_1 CD -20%",
-          "Adds burn total 9.5% ATK over 3s (1s tick)",
+          "Adds burn total 21% ATK over 3s (1s tick)",
           "Splits 2 homing arrow(s) on hit: 35% main dmg each (range 360px)"
         ],
         "ui_description_rows": [
           "Giảm 20% thời gian hồi chiêu của Liệt Diễm Liên Tiễn",
-          "Đạn trúng đích thiêu đốt tổng 9.5% Công Kích trong 3 giây",
+          "Đạn trúng đích thiêu đốt tổng 21% Công Kích trong 3 giây",
           "Phân tách 2 hỏa tiễn nhỏ tự truy kích (mỗi tiễn 35% sát thương)"
         ]
       },
@@ -3032,7 +3042,7 @@
         "level": 4,
         "stats": {
           "skill_1_cooldown_reduction": 0.25,
-          "burn_total_damage_pct": 11,
+          "burn_total_damage_pct": 25.5,
           "split_arrow_count": 2,
           "split_damage_multiplier": 0.35,
           "split_range": 360,
@@ -3040,12 +3050,12 @@
         },
         "description_rows": [
           "hero_2_skill_1 CD -25%",
-          "Adds burn total 11% ATK over 3s (1s tick)",
+          "Adds burn total 25.5% ATK over 3s (1s tick)",
           "Splits 2 homing arrow(s) on hit: 35% main dmg each (range 360px)"
         ],
         "ui_description_rows": [
           "Giảm 25% thời gian hồi chiêu của Liệt Diễm Liên Tiễn",
-          "Đạn trúng đích thiêu đốt tổng 11% Công Kích trong 3 giây",
+          "Đạn trúng đích thiêu đốt tổng 25.5% Công Kích trong 3 giây",
           "Phân tách 2 hỏa tiễn nhỏ tự truy kích (mỗi tiễn 35% sát thương)"
         ]
       },
@@ -3053,7 +3063,7 @@
         "level": 5,
         "stats": {
           "skill_1_cooldown_reduction": 0.3,
-          "burn_total_damage_pct": 12.5,
+          "burn_total_damage_pct": 30,
           "split_arrow_count": 3,
           "split_damage_multiplier": 0.35,
           "split_range": 360,
@@ -3061,12 +3071,12 @@
         },
         "description_rows": [
           "hero_2_skill_1 CD -30%",
-          "Adds burn total 12.5% ATK over 3s (1s tick)",
+          "Adds burn total 30% ATK over 3s (1s tick)",
           "Splits 3 homing arrow(s) on hit: 35% main dmg each (range 360px)"
         ],
         "ui_description_rows": [
           "Giảm 30% thời gian hồi chiêu của Liệt Diễm Liên Tiễn",
-          "Đạn trúng đích thiêu đốt tổng 12.5% Công Kích trong 3 giây",
+          "Đạn trúng đích thiêu đốt tổng 30% Công Kích trong 3 giây",
           "Phân tách 3 hỏa tiễn nhỏ tự truy kích (mỗi tiễn 35% sát thương)"
         ]
       }
@@ -3100,7 +3110,7 @@
     "deployment": {
       "type": "line_area"
     },
-    "description": "2s charge at locked target (telegraph r=96px: 4 ticks x 0.5% Max HP) then fires 3 piercing arrows (main 130-175% ATK + 2 side at 50% ATK, r=108-151.5px, pierce=999); hitting all 3 deals +5% Max HP; CD 17-13s.",
+    "description": "1.5s charge at locked target (telegraph r=96px: 4 ticks x 0.5% Max HP) then fires 3 full-range piercing arrows (main 130-175% ATK + 2 side at 50% ATK, r=108-151.5px, range 896px, pierce=999); hitting all 3 deals +5% Max HP; CD 17-13s.",
     "vfx_frames": [
       "hero_2_skill4_frame_0",
       "hero_2_skill4_frame_1",
@@ -3133,28 +3143,28 @@
           "cooldown": 17,
           "radius": 108,
           "pierce": 999,
-          "charge_time": 2,
+          "charge_time": 1.5,
           "side_delay": 0.12,
           "side_spacing": 95,
           "vfx_scale": 1.44,
           "vfx_alpha": 0.8,
           "telegraph_radius": 96,
           "telegraph_max_hp_pct": 0.005,
-          "telegraph_tick_interval": 0.5,
+          "telegraph_tick_interval": 0.375,
           "telegraph_tick_count": 4,
           "telegraph_vfx_scale": 0.56
         },
         "description_rows": [
-          "Charge 2s (telegraph r=96px): 4 ticks x 0.5% Max HP",
+          "Charge 1.5s (telegraph r=96px): 4 ticks x 0.5% Max HP",
           "3 piercing arrows (pierce 999, r=108px, range 896px)",
           "Main 130% ATK + 2 side 65% ATK each (0.7x scale, +0.12s delay)",
           "Hitting all 3 arrows deals +5% Max HP bonus damage",
           "SPD 190% Move; CD 17s"
         ],
         "ui_description_rows": [
-          "Khóa mục tiêu và tụ hỏa trận 2 giây, đốt 0.5% Sinh Lực tối đa mỗi 0.5 giây",
+          "Khóa mục tiêu và tụ hỏa trận 1.5 giây, đốt 0.5% Sinh Lực tối đa mỗi 0.375 giây",
           "Khai hỏa tiễn chính (130% Công Kích) cùng 2 tiễn phụ (65% Công Kích)",
-          "Cả 3 tiễn đều xuyên thấu; trúng đủ 3 đòn chịu thêm 5% Sinh Lực tối đa",
+          "Cả 3 tiễn xuyên thấu toàn tầm; trúng đủ 3 đòn chịu thêm 5% Sinh Lực tối đa",
           "Hồi chiêu: 17 giây"
         ]
       },
@@ -3167,28 +3177,28 @@
           "cooldown": 16,
           "radius": 118.5,
           "pierce": 999,
-          "charge_time": 2,
+          "charge_time": 1.5,
           "side_delay": 0.12,
           "side_spacing": 98,
           "vfx_scale": 1.584,
           "vfx_alpha": 0.8,
           "telegraph_radius": 96,
           "telegraph_max_hp_pct": 0.005,
-          "telegraph_tick_interval": 0.5,
+          "telegraph_tick_interval": 0.375,
           "telegraph_tick_count": 4,
           "telegraph_vfx_scale": 0.56
         },
         "description_rows": [
-          "Charge 2s (telegraph r=96px): 4 ticks x 0.5% Max HP",
+          "Charge 1.5s (telegraph r=96px): 4 ticks x 0.5% Max HP",
           "3 piercing arrows (pierce 999, r=118.5px, range 896px)",
           "Main 140.5% ATK + 2 side 70.25% ATK each (0.7x scale, +0.12s delay)",
           "Hitting all 3 arrows deals +5% Max HP bonus damage",
           "SPD 195% Move; CD 16s"
         ],
         "ui_description_rows": [
-          "Khóa mục tiêu và tụ hỏa trận 2 giây, đốt 0.5% Sinh Lực tối đa mỗi 0.5 giây",
-          "Khai hỏa tiễn chính (140.5% Công Kích) cùng 2 tiễn phụ (70.2% Công Kích)",
-          "Cả 3 tiễn đều xuyên thấu; trúng đủ 3 đòn chịu thêm 5% Sinh Lực tối đa",
+          "Khóa mục tiêu và tụ hỏa trận 1.5 giây, đốt 0.5% Sinh Lực tối đa mỗi 0.375 giây",
+          "Khai hỏa tiễn chính (140.5% Công Kích) cùng 2 tiễn phụ (70.3% Công Kích)",
+          "Cả 3 tiễn xuyên thấu toàn tầm; trúng đủ 3 đòn chịu thêm 5% Sinh Lực tối đa",
           "Hồi chiêu: 16 giây"
         ]
       },
@@ -3201,28 +3211,28 @@
           "cooldown": 15,
           "radius": 129,
           "pierce": 999,
-          "charge_time": 2,
+          "charge_time": 1.5,
           "side_delay": 0.11,
           "side_spacing": 101,
           "vfx_scale": 1.728,
           "vfx_alpha": 0.8,
           "telegraph_radius": 96,
           "telegraph_max_hp_pct": 0.005,
-          "telegraph_tick_interval": 0.5,
+          "telegraph_tick_interval": 0.375,
           "telegraph_tick_count": 4,
           "telegraph_vfx_scale": 0.56
         },
         "description_rows": [
-          "Charge 2s (telegraph r=96px): 4 ticks x 0.5% Max HP",
+          "Charge 1.5s (telegraph r=96px): 4 ticks x 0.5% Max HP",
           "3 piercing arrows (pierce 999, r=129px, range 896px)",
           "Main 152.5% ATK + 2 side 76.25% ATK each (0.7x scale, +0.11s delay)",
           "Hitting all 3 arrows deals +5% Max HP bonus damage",
           "SPD 200% Move; CD 15s"
         ],
         "ui_description_rows": [
-          "Khóa mục tiêu và tụ hỏa trận 2 giây, đốt 0.5% Sinh Lực tối đa mỗi 0.5 giây",
-          "Khai hỏa tiễn chính (152.5% Công Kích) cùng 2 tiễn phụ (76.2% Công Kích)",
-          "Cả 3 tiễn đều xuyên thấu; trúng đủ 3 đòn chịu thêm 5% Sinh Lực tối đa",
+          "Khóa mục tiêu và tụ hỏa trận 1.5 giây, đốt 0.5% Sinh Lực tối đa mỗi 0.375 giây",
+          "Khai hỏa tiễn chính (152.5% Công Kích) cùng 2 tiễn phụ (76.3% Công Kích)",
+          "Cả 3 tiễn xuyên thấu toàn tầm; trúng đủ 3 đòn chịu thêm 5% Sinh Lực tối đa",
           "Hồi chiêu: 15 giây"
         ]
       },
@@ -3235,28 +3245,28 @@
           "cooldown": 14,
           "radius": 141,
           "pierce": 999,
-          "charge_time": 2,
+          "charge_time": 1.5,
           "side_delay": 0.1,
           "side_spacing": 104,
           "vfx_scale": 1.872,
           "vfx_alpha": 0.8,
           "telegraph_radius": 96,
           "telegraph_max_hp_pct": 0.005,
-          "telegraph_tick_interval": 0.5,
+          "telegraph_tick_interval": 0.375,
           "telegraph_tick_count": 4,
           "telegraph_vfx_scale": 0.56
         },
         "description_rows": [
-          "Charge 2s (telegraph r=96px): 4 ticks x 0.5% Max HP",
+          "Charge 1.5s (telegraph r=96px): 4 ticks x 0.5% Max HP",
           "3 piercing arrows (pierce 999, r=141px, range 896px)",
           "Main 163% ATK + 2 side 81.5% ATK each (0.7x scale, +0.1s delay)",
           "Hitting all 3 arrows deals +5% Max HP bonus damage",
           "SPD 205% Move; CD 14s"
         ],
         "ui_description_rows": [
-          "Khóa mục tiêu và tụ hỏa trận 2 giây, đốt 0.5% Sinh Lực tối đa mỗi 0.5 giây",
+          "Khóa mục tiêu và tụ hỏa trận 1.5 giây, đốt 0.5% Sinh Lực tối đa mỗi 0.375 giây",
           "Khai hỏa tiễn chính (163% Công Kích) cùng 2 tiễn phụ (81.5% Công Kích)",
-          "Cả 3 tiễn đều xuyên thấu; trúng đủ 3 đòn chịu thêm 5% Sinh Lực tối đa",
+          "Cả 3 tiễn xuyên thấu toàn tầm; trúng đủ 3 đòn chịu thêm 5% Sinh Lực tối đa",
           "Hồi chiêu: 14 giây"
         ]
       },
@@ -3269,28 +3279,28 @@
           "cooldown": 13,
           "radius": 151.5,
           "pierce": 999,
-          "charge_time": 2,
+          "charge_time": 1.5,
           "side_delay": 0.1,
           "side_spacing": 107,
           "vfx_scale": 2.016,
           "vfx_alpha": 0.8,
           "telegraph_radius": 96,
           "telegraph_max_hp_pct": 0.005,
-          "telegraph_tick_interval": 0.5,
+          "telegraph_tick_interval": 0.375,
           "telegraph_tick_count": 4,
           "telegraph_vfx_scale": 0.56
         },
         "description_rows": [
-          "Charge 2s (telegraph r=96px): 4 ticks x 0.5% Max HP",
+          "Charge 1.5s (telegraph r=96px): 4 ticks x 0.5% Max HP",
           "3 piercing arrows (pierce 999, r=151.5px, range 896px)",
           "Main 175% ATK + 2 side 87.5% ATK each (0.7x scale, +0.1s delay)",
           "Hitting all 3 arrows deals +5% Max HP bonus damage",
           "SPD 210% Move; CD 13s"
         ],
         "ui_description_rows": [
-          "Khóa mục tiêu và tụ hỏa trận 2 giây, đốt 0.5% Sinh Lực tối đa mỗi 0.5 giây",
+          "Khóa mục tiêu và tụ hỏa trận 1.5 giây, đốt 0.5% Sinh Lực tối đa mỗi 0.375 giây",
           "Khai hỏa tiễn chính (175% Công Kích) cùng 2 tiễn phụ (87.5% Công Kích)",
-          "Cả 3 tiễn đều xuyên thấu; trúng đủ 3 đòn chịu thêm 5% Sinh Lực tối đa",
+          "Cả 3 tiễn xuyên thấu toàn tầm; trúng đủ 3 đòn chịu thêm 5% Sinh Lực tối đa",
           "Hồi chiêu: 13 giây"
         ]
       }
@@ -3306,7 +3316,7 @@
       }
     ],
     "element": "fire",
-    "ui_description": "Khóa chặt vị trí địch và tụ hỏa trận suốt 2 giây thiêu đốt sinh lực, sau đó khai hỏa Tam Tài Diệt Thế Tiễn gồm ba đạo tiễn lửa khổng lồ xuyên thấu hủy diệt."
+    "ui_description": "Khóa vị trí địch và tụ hỏa trận suốt 1.5 giây thiêu đốt sinh lực, sau đó khai hỏa Tam Tài Diệt Thế Tiễn gồm ba đạo tiễn lửa khổng lồ xuyên suốt toàn tầm đánh."
   },
   {
     "id": "hero_4_skill_1",
@@ -3328,7 +3338,7 @@
     "deployment": {
       "type": "single_target"
     },
-    "description": "Single-target volley of 1-3 poison darts (0.12-0.1s interval, range 680-760px): 40-100% ATK + Poison 12.5-22.5% ATK/s for 2s, CD 2.4-1.6s.",
+    "description": "Single-target volley of 1-3 poison darts (0.12-0.1s interval, range 680-760px): 40-100% ATK + Poison 12.5-22.5% ATK/s for 2s + Slow 15-20%; 3 hero poison hits trigger 55-100% ATK AoE burst (r=90-110px); CD 2.4-1.6s.",
     "vfx_frames": [
       "hero_4_skill_1_frame_0",
       "hero_4_skill_1_frame_1",
@@ -3351,12 +3361,16 @@
           "volley_interval": 0.12,
           "cooldown": 2.4,
           "radius": 0,
-          "vfx_scale": 0.09
+          "vfx_scale": 0.09,
+          "poison_burst_stacks": 3,
+          "poison_burst_radius": 90,
+          "poison_burst_damage_pct": 55
         },
         "description_rows": [
           "Single-target volley: 1 dart(s) (0.12s interval, range 680px)",
           "Damage 40% ATK",
-          "Poison 12.5% ATK/s for 2s",
+          "Poison 12.5% ATK/s for 2s | Slow 15% (2s)",
+          "3 poison hits detonate for 55% ATK AoE (r=90px)",
           "CD 2.4s"
         ],
         "effects": [
@@ -3364,12 +3378,17 @@
             "id": "poison",
             "duration": 2,
             "dps_pct": 12.5
+          },
+          {
+            "id": "slow",
+            "duration": 2,
+            "slow_percent": 0.15
           }
         ],
         "ui_description_rows": [
           "Phóng 1 Độc Phi Tiêu gây 40% Công Kích mỗi tiêu",
-          "Nhiễm kịch độc 12.5% Công Kích/giây trong 2 giây",
-          "Hồi chiêu: 2.4 giây"
+          "Nhiễm kịch độc 12.5% Công Kích/giây (2 giây) và làm chậm 15%",
+          "Tích 3 lần trúng độc kích nổ diện rộng 55% Công Kích · Hồi chiêu: 2.4 giây"
         ]
       },
       {
@@ -3382,12 +3401,16 @@
           "volley_interval": 0.12,
           "cooldown": 2.2,
           "radius": 0,
-          "vfx_scale": 0.095
+          "vfx_scale": 0.095,
+          "poison_burst_stacks": 3,
+          "poison_burst_radius": 95,
+          "poison_burst_damage_pct": 65
         },
         "description_rows": [
           "Single-target volley: 2 dart(s) (0.12s interval, range 700px)",
           "Damage 55% ATK",
-          "Poison 15% ATK/s for 2s",
+          "Poison 15% ATK/s for 2s | Slow 16% (2s)",
+          "3 poison hits detonate for 65% ATK AoE (r=95px)",
           "CD 2.2s"
         ],
         "effects": [
@@ -3395,12 +3418,17 @@
             "id": "poison",
             "duration": 2,
             "dps_pct": 15
+          },
+          {
+            "id": "slow",
+            "duration": 2,
+            "slow_percent": 0.16
           }
         ],
         "ui_description_rows": [
           "Phóng 2 Độc Phi Tiêu gây 55% Công Kích mỗi tiêu",
-          "Nhiễm kịch độc 15% Công Kích/giây trong 2 giây",
-          "Hồi chiêu: 2.2 giây"
+          "Nhiễm kịch độc 15% Công Kích/giây (2 giây) và làm chậm 16%",
+          "Tích 3 lần trúng độc kích nổ diện rộng 65% Công Kích · Hồi chiêu: 2.2 giây"
         ]
       },
       {
@@ -3413,12 +3441,16 @@
           "volley_interval": 0.12,
           "cooldown": 2,
           "radius": 0,
-          "vfx_scale": 0.0975
+          "vfx_scale": 0.0975,
+          "poison_burst_stacks": 3,
+          "poison_burst_radius": 100,
+          "poison_burst_damage_pct": 75
         },
         "description_rows": [
           "Single-target volley: 2 dart(s) (0.12s interval, range 720px)",
           "Damage 70% ATK",
-          "Poison 17.5% ATK/s for 2s",
+          "Poison 17.5% ATK/s for 2s | Slow 17.5% (2s)",
+          "3 poison hits detonate for 75% ATK AoE (r=100px)",
           "CD 2s"
         ],
         "effects": [
@@ -3426,12 +3458,17 @@
             "id": "poison",
             "duration": 2,
             "dps_pct": 17.5
+          },
+          {
+            "id": "slow",
+            "duration": 2,
+            "slow_percent": 0.175
           }
         ],
         "ui_description_rows": [
           "Phóng 2 Độc Phi Tiêu gây 70% Công Kích mỗi tiêu",
-          "Nhiễm kịch độc 17.5% Công Kích/giây trong 2 giây",
-          "Hồi chiêu: 2 giây"
+          "Nhiễm kịch độc 17.5% Công Kích/giây (2 giây) và làm chậm 17.5%",
+          "Tích 3 lần trúng độc kích nổ diện rộng 75% Công Kích · Hồi chiêu: 2 giây"
         ]
       },
       {
@@ -3444,12 +3481,16 @@
           "volley_interval": 0.12,
           "cooldown": 1.8,
           "radius": 0,
-          "vfx_scale": 0.1025
+          "vfx_scale": 0.1025,
+          "poison_burst_stacks": 3,
+          "poison_burst_radius": 105,
+          "poison_burst_damage_pct": 85
         },
         "description_rows": [
           "Single-target volley: 3 dart(s) (0.12s interval, range 740px)",
           "Damage 85% ATK",
-          "Poison 20% ATK/s for 2s",
+          "Poison 20% ATK/s for 2s | Slow 19% (2s)",
+          "3 poison hits detonate for 85% ATK AoE (r=105px)",
           "CD 1.8s"
         ],
         "effects": [
@@ -3457,12 +3498,17 @@
             "id": "poison",
             "duration": 2,
             "dps_pct": 20
+          },
+          {
+            "id": "slow",
+            "duration": 2,
+            "slow_percent": 0.19
           }
         ],
         "ui_description_rows": [
           "Phóng 3 Độc Phi Tiêu gây 85% Công Kích mỗi tiêu",
-          "Nhiễm kịch độc 20% Công Kích/giây trong 2 giây",
-          "Hồi chiêu: 1.8 giây"
+          "Nhiễm kịch độc 20% Công Kích/giây (2 giây) và làm chậm 19%",
+          "Tích 3 lần trúng độc kích nổ diện rộng 85% Công Kích · Hồi chiêu: 1.8 giây"
         ]
       },
       {
@@ -3475,12 +3521,16 @@
           "volley_interval": 0.1,
           "cooldown": 1.6,
           "radius": 0,
-          "vfx_scale": 0.105
+          "vfx_scale": 0.105,
+          "poison_burst_stacks": 3,
+          "poison_burst_radius": 110,
+          "poison_burst_damage_pct": 100
         },
         "description_rows": [
           "Single-target volley: 3 dart(s) (0.1s interval, range 760px)",
           "Damage 100% ATK",
-          "Poison 22.5% ATK/s for 2s",
+          "Poison 22.5% ATK/s for 2s | Slow 20% (2s)",
+          "3 poison hits detonate for 100% ATK AoE (r=110px)",
           "CD 1.6s"
         ],
         "effects": [
@@ -3488,12 +3538,17 @@
             "id": "poison",
             "duration": 2,
             "dps_pct": 22.5
+          },
+          {
+            "id": "slow",
+            "duration": 2,
+            "slow_percent": 0.2
           }
         ],
         "ui_description_rows": [
           "Phóng 3 Độc Phi Tiêu gây 100% Công Kích mỗi tiêu",
-          "Nhiễm kịch độc 22.5% Công Kích/giây trong 2 giây",
-          "Hồi chiêu: 1.6 giây"
+          "Nhiễm kịch độc 22.5% Công Kích/giây (2 giây) và làm chậm 20%",
+          "Tích 3 lần trúng độc kích nổ diện rộng 100% Công Kích · Hồi chiêu: 1.6 giây"
         ]
       }
     ],
@@ -3504,7 +3559,7 @@
       }
     ],
     "element": "wood",
-    "ui_description": "Phóng liên hoàn Độc Phi Tiêu nhắm chuẩn vào kẻ thù, gây sát thương trực tiếp kèm kịch độc ăn mòn mục tiêu."
+    "ui_description": "Phóng liên hoàn Độc Phi Tiêu nhắm chuẩn vào kẻ thù, gây sát thương trực tiếp kèm kịch độc, làm chậm và kích nổ độc diện rộng khi tích đủ 3 tầng trúng độc."
   },
   {
     "id": "hero_4_skill_2",
@@ -3526,7 +3581,7 @@
     "deployment": {
       "type": "line_area"
     },
-    "description": "Piercing boomerang glaives fan (1-5 glaives, 10 deg step, r=30-34px, range 700-780px): 42.5-62.5% ATK + Poison 21.25-31.25% ATK/s for 2s (both linear range falloff 100%->30%) + Slow 15-25% for 1.5-2.5s; CD 6.5-4.5s.",
+    "description": "Piercing boomerang glaives fan (1-5 glaives, 10 deg step, r=30-34px, range 700-780px): 55-81% ATK + Poison 21.25-31.25% ATK/s for 2s (both linear range falloff 100%->30%) + Slow 15-25% for 1.5-2.5s; grants +15-25% Dodge for 2.5s; CD 6.5-4.5s.",
     "vfx_frames": [
       "hero_4_skill_2_frame_0",
       "hero_4_skill_2_frame_1",
@@ -3542,7 +3597,7 @@
       {
         "level": 1,
         "stats": {
-          "damage_pct": 42.5,
+          "damage_pct": 55,
           "speed_pct": 248,
           "range": 700,
           "projectile_count": 1,
@@ -3552,13 +3607,15 @@
           "radius": 30,
           "pierce": 999,
           "vfx_scale": 0.117,
-          "damage_min_range_multiplier": 0.3
+          "damage_min_range_multiplier": 0.3,
+          "dodge_bonus_pct": 0.15,
+          "dodge_duration": 2.5
         },
         "description_rows": [
           "Piercing boomerang: 1 glaive(s) (10 deg step, r=30px, range 700px)",
-          "Damage 42.5% ATK (linear falloff 100% -> 30% at max range)",
+          "Damage 55% ATK (linear falloff 100% -> 30% at max range)",
           "Poison 21.25% ATK/s for 2s; same distance falloff",
-          "Slow 15% for 1.5s",
+          "Slow 15% for 1.5s | Self Dodge +15% (2.5s)",
           "CD 6.5s"
         ],
         "effects": [
@@ -3575,15 +3632,15 @@
           }
         ],
         "ui_description_rows": [
-          "Phóng 1 Độc Luân xuyên thấu đi-về (42.5% Công Kích mỗi vòng)",
-          "Gây độc 21.2% Công Kích/giây trong 2 giây (giảm dần theo cự ly)",
-          "Làm chậm kẻ địch 15% trong 1.5 giây · Hồi chiêu: 6.5 giây"
+          "Phóng 1 Độc Luân xuyên thấu đi-về (55% Công Kích mỗi vòng)",
+          "Gây độc 21.3% Công Kích/giây (2 giây) và làm chậm 15%",
+          "Tăng +15% Né Tránh trong 2.5 giây · Hồi chiêu: 6.5 giây"
         ]
       },
       {
         "level": 2,
         "stats": {
-          "damage_pct": 47.5,
+          "damage_pct": 62,
           "speed_pct": 261,
           "range": 720,
           "projectile_count": 2,
@@ -3593,13 +3650,15 @@
           "radius": 31,
           "pierce": 999,
           "vfx_scale": 0.1235,
-          "damage_min_range_multiplier": 0.3
+          "damage_min_range_multiplier": 0.3,
+          "dodge_bonus_pct": 0.175,
+          "dodge_duration": 2.5
         },
         "description_rows": [
           "Piercing boomerang: 2 glaive(s) (10 deg step, r=31px, range 720px)",
-          "Damage 47.5% ATK (linear falloff 100% -> 30% at max range)",
+          "Damage 62% ATK (linear falloff 100% -> 30% at max range)",
           "Poison 23.75% ATK/s for 2s; same distance falloff",
-          "Slow 17.5% for 1.75s",
+          "Slow 17.5% for 1.75s | Self Dodge +17.5% (2.5s)",
           "CD 6s"
         ],
         "effects": [
@@ -3616,15 +3675,15 @@
           }
         ],
         "ui_description_rows": [
-          "Phóng 2 Độc Luân xuyên thấu đi-về (47.5% Công Kích mỗi vòng)",
-          "Gây độc 23.8% Công Kích/giây trong 2 giây (giảm dần theo cự ly)",
-          "Làm chậm kẻ địch 17.5% trong 1.75 giây · Hồi chiêu: 6 giây"
+          "Phóng 2 Độc Luân xuyên thấu đi-về (62% Công Kích mỗi vòng)",
+          "Gây độc 23.8% Công Kích/giây (2 giây) và làm chậm 17.5%",
+          "Tăng +17.5% Né Tránh trong 2.5 giây · Hồi chiêu: 6 giây"
         ]
       },
       {
         "level": 3,
         "stats": {
-          "damage_pct": 52.5,
+          "damage_pct": 68,
           "speed_pct": 275,
           "range": 740,
           "projectile_count": 3,
@@ -3634,13 +3693,15 @@
           "radius": 32,
           "pierce": 999,
           "vfx_scale": 0.12675,
-          "damage_min_range_multiplier": 0.3
+          "damage_min_range_multiplier": 0.3,
+          "dodge_bonus_pct": 0.2,
+          "dodge_duration": 2.5
         },
         "description_rows": [
           "Piercing boomerang: 3 glaive(s) (10 deg step, r=32px, range 740px)",
-          "Damage 52.5% ATK (linear falloff 100% -> 30% at max range)",
+          "Damage 68% ATK (linear falloff 100% -> 30% at max range)",
           "Poison 26.25% ATK/s for 2s; same distance falloff",
-          "Slow 20% for 2s",
+          "Slow 20% for 2s | Self Dodge +20% (2.5s)",
           "CD 5.5s"
         ],
         "effects": [
@@ -3657,15 +3718,15 @@
           }
         ],
         "ui_description_rows": [
-          "Phóng 3 Độc Luân xuyên thấu đi-về (52.5% Công Kích mỗi vòng)",
-          "Gây độc 26.2% Công Kích/giây trong 2 giây (giảm dần theo cự ly)",
-          "Làm chậm kẻ địch 20% trong 2 giây · Hồi chiêu: 5.5 giây"
+          "Phóng 3 Độc Luân xuyên thấu đi-về (68% Công Kích mỗi vòng)",
+          "Gây độc 26.3% Công Kích/giây (2 giây) và làm chậm 20%",
+          "Tăng +20% Né Tránh trong 2.5 giây · Hồi chiêu: 5.5 giây"
         ]
       },
       {
         "level": 4,
         "stats": {
-          "damage_pct": 57.5,
+          "damage_pct": 75,
           "speed_pct": 291,
           "range": 760,
           "projectile_count": 4,
@@ -3675,13 +3736,15 @@
           "radius": 33,
           "pierce": 999,
           "vfx_scale": 0.13,
-          "damage_min_range_multiplier": 0.3
+          "damage_min_range_multiplier": 0.3,
+          "dodge_bonus_pct": 0.225,
+          "dodge_duration": 2.5
         },
         "description_rows": [
           "Piercing boomerang: 4 glaive(s) (10 deg step, r=33px, range 760px)",
-          "Damage 57.5% ATK (linear falloff 100% -> 30% at max range)",
+          "Damage 75% ATK (linear falloff 100% -> 30% at max range)",
           "Poison 28.75% ATK/s for 2s; same distance falloff",
-          "Slow 22.5% for 2.25s",
+          "Slow 22.5% for 2.25s | Self Dodge +22.5% (2.5s)",
           "CD 5s"
         ],
         "effects": [
@@ -3698,15 +3761,15 @@
           }
         ],
         "ui_description_rows": [
-          "Phóng 4 Độc Luân xuyên thấu đi-về (57.5% Công Kích mỗi vòng)",
-          "Gây độc 28.8% Công Kích/giây trong 2 giây (giảm dần theo cự ly)",
-          "Làm chậm kẻ địch 22.5% trong 2.25 giây · Hồi chiêu: 5 giây"
+          "Phóng 4 Độc Luân xuyên thấu đi-về (75% Công Kích mỗi vòng)",
+          "Gây độc 28.8% Công Kích/giây (2 giây) và làm chậm 22.5%",
+          "Tăng +22.5% Né Tránh trong 2.5 giây · Hồi chiêu: 5 giây"
         ]
       },
       {
         "level": 5,
         "stats": {
-          "damage_pct": 62.5,
+          "damage_pct": 81,
           "speed_pct": 310,
           "range": 780,
           "projectile_count": 5,
@@ -3716,13 +3779,15 @@
           "radius": 34,
           "pierce": 999,
           "vfx_scale": 0.1365,
-          "damage_min_range_multiplier": 0.3
+          "damage_min_range_multiplier": 0.3,
+          "dodge_bonus_pct": 0.25,
+          "dodge_duration": 2.5
         },
         "description_rows": [
           "Piercing boomerang: 5 glaive(s) (10 deg step, r=34px, range 780px)",
-          "Damage 62.5% ATK (linear falloff 100% -> 30% at max range)",
+          "Damage 81% ATK (linear falloff 100% -> 30% at max range)",
           "Poison 31.25% ATK/s for 2s; same distance falloff",
-          "Slow 25% for 2.5s",
+          "Slow 25% for 2.5s | Self Dodge +25% (2.5s)",
           "CD 4.5s"
         ],
         "effects": [
@@ -3739,9 +3804,9 @@
           }
         ],
         "ui_description_rows": [
-          "Phóng 5 Độc Luân xuyên thấu đi-về (62.5% Công Kích mỗi vòng)",
-          "Gây độc 31.2% Công Kích/giây trong 2 giây (giảm dần theo cự ly)",
-          "Làm chậm kẻ địch 25% trong 2.5 giây · Hồi chiêu: 4.5 giây"
+          "Phóng 5 Độc Luân xuyên thấu đi-về (81% Công Kích mỗi vòng)",
+          "Gây độc 31.3% Công Kích/giây (2 giây) và làm chậm 25%",
+          "Tăng +25% Né Tránh trong 2.5 giây · Hồi chiêu: 4.5 giây"
         ]
       }
     ],
@@ -3752,7 +3817,7 @@
       }
     ],
     "element": "wood",
-    "ui_description": "Ném Hồi Hoàn Độc Luân xoay vòng đi-về xuyên thấu hàng quân, vừa làm chậm vừa gây sát thương và độc tố giảm dần theo cự ly xa gần."
+    "ui_description": "Ném Hồi Hoàn Độc Luân xoay vòng đi-về xuyên thấu hàng quân, vừa làm chậm, gây sát thương và độc tố giảm dần theo cự ly, đồng thời gia tăng Né Tránh bản thân."
   },
   {
     "id": "hero_4_skill_3",
@@ -3773,7 +3838,7 @@
     "deployment": {
       "type": "area"
     },
-    "description": "Deploys up to 3-9 poison traps (lifetime 12.5-25s, trigger r=125-205px, burst r=85-125px): 50.05-70% ATK + Poison 61.683-99% ATK/s for 3-5s + Slow 10-30% for 2.5-3s; CD 8.8-6.2s.",
+    "description": "Deploys up to 3-9 poison traps (lifetime 12.5-25s, trigger r=125-205px, burst r=115-190px, delay 0.35s): 50.05-70% ATK + Poison 61.683-99% ATK/s for 3-5s + Slow 10-30% for 2.5-3s; CD 8.8-6.2s.",
     "vfx_frames": [
       "hero_4_skill_3a_frame_0",
       "hero_4_skill_3a_frame_1",
@@ -3803,9 +3868,9 @@
           "damage_pct": 50.05,
           "range": 725,
           "cooldown": 8.8,
-          "radius": 85,
+          "radius": 115,
           "trigger_radius": 125,
-          "proximity_detonation_delay": 1,
+          "proximity_detonation_delay": 0.35,
           "place_offset": 130,
           "trap_lifetime": 12.5,
           "vfx_scale": 0.051,
@@ -3815,7 +3880,7 @@
           "explosion_loop": true
         },
         "description_rows": [
-          "Trap burst (r=85px, trigger 125px, delay 1s)",
+          "Trap burst (r=115px, trigger 125px, delay 0.35s)",
           "Damage 50.05% ATK",
           "Poison 61.683% ATK/s for 3s",
           "Slow 10% for 2.5s",
@@ -3846,9 +3911,9 @@
           "damage_pct": 53.8,
           "range": 750,
           "cooldown": 8.2,
-          "radius": 95,
+          "radius": 130,
           "trigger_radius": 145,
-          "proximity_detonation_delay": 1,
+          "proximity_detonation_delay": 0.35,
           "place_offset": 135,
           "trap_lifetime": 15,
           "vfx_scale": 0.054,
@@ -3858,7 +3923,7 @@
           "explosion_loop": true
         },
         "description_rows": [
-          "Trap burst (r=95px, trigger 145px, delay 1s)",
+          "Trap burst (r=130px, trigger 145px, delay 0.35s)",
           "Damage 53.8% ATK",
           "Poison 70.371% ATK/s for 3.5s",
           "Slow 15% for 2.5s",
@@ -3889,9 +3954,9 @@
           "damage_pct": 58,
           "range": 775,
           "cooldown": 7.6,
-          "radius": 105,
+          "radius": 150,
           "trigger_radius": 165,
-          "proximity_detonation_delay": 1,
+          "proximity_detonation_delay": 0.35,
           "place_offset": 140,
           "trap_lifetime": 17.5,
           "vfx_scale": 0.057,
@@ -3901,7 +3966,7 @@
           "explosion_loop": true
         },
         "description_rows": [
-          "Trap burst (r=105px, trigger 165px, delay 1s)",
+          "Trap burst (r=150px, trigger 165px, delay 0.35s)",
           "Damage 58% ATK",
           "Poison 79.5% ATK/s for 4s",
           "Slow 20% for 2.75s",
@@ -3932,9 +3997,9 @@
           "damage_pct": 63.25,
           "range": 800,
           "cooldown": 7,
-          "radius": 115,
+          "radius": 170,
           "trigger_radius": 185,
-          "proximity_detonation_delay": 1,
+          "proximity_detonation_delay": 0.35,
           "place_offset": 145,
           "trap_lifetime": 20,
           "vfx_scale": 0.06,
@@ -3944,7 +4009,7 @@
           "explosion_loop": true
         },
         "description_rows": [
-          "Trap burst (r=115px, trigger 185px, delay 1s)",
+          "Trap burst (r=170px, trigger 185px, delay 0.35s)",
           "Damage 63.25% ATK",
           "Poison 89.056% ATK/s for 4.5s",
           "Slow 25% for 3s",
@@ -3975,9 +4040,9 @@
           "damage_pct": 70,
           "range": 825,
           "cooldown": 6.2,
-          "radius": 125,
+          "radius": 190,
           "trigger_radius": 205,
-          "proximity_detonation_delay": 1,
+          "proximity_detonation_delay": 0.35,
           "place_offset": 150,
           "trap_lifetime": 25,
           "vfx_scale": 0.063,
@@ -3987,7 +4052,7 @@
           "explosion_loop": true
         },
         "description_rows": [
-          "Trap burst (r=125px, trigger 205px, delay 1s)",
+          "Trap burst (r=190px, trigger 205px, delay 0.35s)",
           "Damage 70% ATK",
           "Poison 99% ATK/s for 5s",
           "Slow 30% for 3s",
@@ -4045,7 +4110,7 @@
     "deployment": {
       "type": "area"
     },
-    "description": "Venom vortex at target (2.5s, 5 ticks total 120-160% ATK, r=80-100px, 20% stun 0.1s/tick, Slow 10-30% 2-3s) + 4-8 needles x 25-40% ATK (+5% ATK poison DPS & +0.5s ext, max 5000 DPS); CD 13.5-9.6s.",
+    "description": "Venom vortex at target (2.5s, 5 ticks total 120-160% ATK, r=80-100px, 20% stun 0.1s/tick, Slow 10-30% 2-3s, grants +20-25% Dodge 3s) + 4-8 needles x 25-40% ATK (+8% ATK poison DPS & +0.5s ext, dynamic cap up to 10000 DPS); CD 13.5-9.6s.",
     "vfx_frames": [
       "hero_4_skill_4a_frame_0",
       "hero_4_skill_4a_frame_1",
@@ -4090,15 +4155,17 @@
           "vortex_animation_duration": 1,
           "vortex_tick_count": 5,
           "vortex_spin_speed": 400,
-          "needle_poison_atk_pct": 5,
+          "needle_poison_atk_pct": 8,
           "needle_poison_duration_extension": 0.5,
-          "needle_poison_dps_cap": 5000
+          "needle_poison_dps_cap": 10000,
+          "dodge_bonus_pct": 0.2,
+          "dodge_duration": 3
         },
         "description_rows": [
           "Venom vortex (2.5s, 5 ticks, r=80px): 120% ATK total; spin 400 deg/s",
-          "Each tick: 20% stun 0.1s | Slow 10% (2s)",
+          "Each tick: 20% stun 0.1s | Slow 10% (2s) | Self Dodge +20% (3s)",
           "Needles: 4x 25% ATK (delay 0.5s, 0.1s apart, r=26px, range 250px)",
-          "Each needle adds +5% ATK poison DPS & +0.5s (cap 5000)",
+          "Each needle adds +8% ATK poison DPS & +0.5s (cap 8000-10000)",
           "Cast range 700px | CD 13.5s"
         ],
         "effects": [
@@ -4115,8 +4182,8 @@
         ],
         "ui_description_rows": [
           "Triệu hồi bão độc 2.5 giây gây tổng 120% Công Kích, mỗi nhịp 20% choáng nhẹ",
-          "Làm chậm kẻ địch 10% trong 2 giây quanh tâm bão",
-          "Phóng 4 độc châm (25% Công Kích/châm), cộng dồn thêm +5% độc và +0.5s",
+          "Làm chậm kẻ địch 10% (2s), tăng +20% Né Tránh bản thân (3s)",
+          "Phóng 4 độc châm (25% Công Kích/châm), cộng dồn thêm +8% độc và +0.5s",
           "Hồi chiêu: 13.5 giây"
         ]
       },
@@ -4141,15 +4208,17 @@
           "vortex_animation_duration": 1,
           "vortex_tick_count": 5,
           "vortex_spin_speed": 400,
-          "needle_poison_atk_pct": 5,
+          "needle_poison_atk_pct": 8,
           "needle_poison_duration_extension": 0.5,
-          "needle_poison_dps_cap": 5000
+          "needle_poison_dps_cap": 10000,
+          "dodge_bonus_pct": 0.21,
+          "dodge_duration": 3
         },
         "description_rows": [
           "Venom vortex (2.5s, 5 ticks, r=85px): 130% ATK total; spin 400 deg/s",
-          "Each tick: 20% stun 0.1s | Slow 15% (2.2s)",
+          "Each tick: 20% stun 0.1s | Slow 15% (2.2s) | Self Dodge +21% (3s)",
           "Needles: 5x 27.5% ATK (delay 0.5s, 0.1s apart, r=27px, range 275px)",
-          "Each needle adds +5% ATK poison DPS & +0.5s (cap 5000)",
+          "Each needle adds +8% ATK poison DPS & +0.5s (cap 8000-10000)",
           "Cast range 730px | CD 12.6s"
         ],
         "effects": [
@@ -4166,8 +4235,8 @@
         ],
         "ui_description_rows": [
           "Triệu hồi bão độc 2.5 giây gây tổng 130% Công Kích, mỗi nhịp 20% choáng nhẹ",
-          "Làm chậm kẻ địch 15% trong 2.2 giây quanh tâm bão",
-          "Phóng 5 độc châm (27.5% Công Kích/châm), cộng dồn thêm +5% độc và +0.5s",
+          "Làm chậm kẻ địch 15% (2.2s), tăng +21% Né Tránh bản thân (3s)",
+          "Phóng 5 độc châm (27.5% Công Kích/châm), cộng dồn thêm +8% độc và +0.5s",
           "Hồi chiêu: 12.6 giây"
         ]
       },
@@ -4192,15 +4261,17 @@
           "vortex_animation_duration": 1,
           "vortex_tick_count": 5,
           "vortex_spin_speed": 400,
-          "needle_poison_atk_pct": 5,
+          "needle_poison_atk_pct": 8,
           "needle_poison_duration_extension": 0.5,
-          "needle_poison_dps_cap": 5000
+          "needle_poison_dps_cap": 10000,
+          "dodge_bonus_pct": 0.225,
+          "dodge_duration": 3
         },
         "description_rows": [
           "Venom vortex (2.5s, 5 ticks, r=90px): 140% ATK total; spin 400 deg/s",
-          "Each tick: 20% stun 0.1s | Slow 20% (2.4s)",
+          "Each tick: 20% stun 0.1s | Slow 20% (2.4s) | Self Dodge +22.5% (3s)",
           "Needles: 6x 30% ATK (delay 0.5s, 0.1s apart, r=28px, range 300px)",
-          "Each needle adds +5% ATK poison DPS & +0.5s (cap 5000)",
+          "Each needle adds +8% ATK poison DPS & +0.5s (cap 8000-10000)",
           "Cast range 765px | CD 11.7s"
         ],
         "effects": [
@@ -4217,8 +4288,8 @@
         ],
         "ui_description_rows": [
           "Triệu hồi bão độc 2.5 giây gây tổng 140% Công Kích, mỗi nhịp 20% choáng nhẹ",
-          "Làm chậm kẻ địch 20% trong 2.4 giây quanh tâm bão",
-          "Phóng 6 độc châm (30% Công Kích/châm), cộng dồn thêm +5% độc và +0.5s",
+          "Làm chậm kẻ địch 20% (2.4s), tăng +22.5% Né Tránh bản thân (3s)",
+          "Phóng 6 độc châm (30% Công Kích/châm), cộng dồn thêm +8% độc và +0.5s",
           "Hồi chiêu: 11.7 giây"
         ]
       },
@@ -4243,15 +4314,17 @@
           "vortex_animation_duration": 1,
           "vortex_tick_count": 5,
           "vortex_spin_speed": 400,
-          "needle_poison_atk_pct": 5,
+          "needle_poison_atk_pct": 8,
           "needle_poison_duration_extension": 0.5,
-          "needle_poison_dps_cap": 5000
+          "needle_poison_dps_cap": 10000,
+          "dodge_bonus_pct": 0.24,
+          "dodge_duration": 3
         },
         "description_rows": [
           "Venom vortex (2.5s, 5 ticks, r=95px): 150% ATK total; spin 400 deg/s",
-          "Each tick: 20% stun 0.1s | Slow 25% (2.6s)",
+          "Each tick: 20% stun 0.1s | Slow 25% (2.6s) | Self Dodge +24% (3s)",
           "Needles: 7x 35% ATK (delay 0.5s, 0.1s apart, r=29px, range 325px)",
-          "Each needle adds +5% ATK poison DPS & +0.5s (cap 5000)",
+          "Each needle adds +8% ATK poison DPS & +0.5s (cap 8000-10000)",
           "Cast range 805px | CD 10.8s"
         ],
         "effects": [
@@ -4268,8 +4341,8 @@
         ],
         "ui_description_rows": [
           "Triệu hồi bão độc 2.5 giây gây tổng 150% Công Kích, mỗi nhịp 20% choáng nhẹ",
-          "Làm chậm kẻ địch 25% trong 2.6 giây quanh tâm bão",
-          "Phóng 7 độc châm (35% Công Kích/châm), cộng dồn thêm +5% độc và +0.5s",
+          "Làm chậm kẻ địch 25% (2.6s), tăng +24% Né Tránh bản thân (3s)",
+          "Phóng 7 độc châm (35% Công Kích/châm), cộng dồn thêm +8% độc và +0.5s",
           "Hồi chiêu: 10.8 giây"
         ]
       },
@@ -4294,15 +4367,17 @@
           "vortex_animation_duration": 1,
           "vortex_tick_count": 5,
           "vortex_spin_speed": 400,
-          "needle_poison_atk_pct": 5,
+          "needle_poison_atk_pct": 8,
           "needle_poison_duration_extension": 0.5,
-          "needle_poison_dps_cap": 5000
+          "needle_poison_dps_cap": 10000,
+          "dodge_bonus_pct": 0.25,
+          "dodge_duration": 3
         },
         "description_rows": [
           "Venom vortex (2.5s, 5 ticks, r=100px): 160% ATK total; spin 400 deg/s",
-          "Each tick: 20% stun 0.1s | Slow 30% (3s)",
+          "Each tick: 20% stun 0.1s | Slow 30% (3s) | Self Dodge +25% (3s)",
           "Needles: 8x 40% ATK (delay 0.5s, 0.1s apart, r=30px, range 350px)",
-          "Each needle adds +5% ATK poison DPS & +0.5s (cap 5000)",
+          "Each needle adds +8% ATK poison DPS & +0.5s (cap 8000-10000)",
           "Cast range 860px | CD 9.6s"
         ],
         "effects": [
@@ -4319,8 +4394,8 @@
         ],
         "ui_description_rows": [
           "Triệu hồi bão độc 2.5 giây gây tổng 160% Công Kích, mỗi nhịp 20% choáng nhẹ",
-          "Làm chậm kẻ địch 30% trong 3 giây quanh tâm bão",
-          "Phóng 8 độc châm (40% Công Kích/châm), cộng dồn thêm +5% độc và +0.5s",
+          "Làm chậm kẻ địch 30% (3s), tăng +25% Né Tránh bản thân (3s)",
+          "Phóng 8 độc châm (40% Công Kích/châm), cộng dồn thêm +8% độc và +0.5s",
           "Hồi chiêu: 9.6 giây"
         ]
       }
@@ -4336,7 +4411,7 @@
       }
     ],
     "element": "wood",
-    "ui_description": "Gọi Vạn Độc Thần Phong cuộn xoáy giữ chân và rút cạn sinh lực kẻ địch, phóng hàng loạt độc châm gia tăng sức tàn phá của độc tố."
+    "ui_description": "Gọi Vạn Độc Thần Phong cuộn xoáy giữ chân và rút cạn sinh lực kẻ địch, tăng Né Tránh bản thân và phóng hàng loạt độc châm cộng dồn độc tố tối đa 10.000 DPS."
   },
   {
     "id": "heal_30_percent",
@@ -10398,7 +10473,7 @@
         }
       },
       "strike_count": 2,
-      "strike_interval": 1.0
+      "strike_interval": 1
     },
     "element": "water",
     "ui_description": "Dẫn Tử Tiêu Thần Lôi giáng thẳng xuống mục tiêu chính rồi tỏa điện trường càn quét xung quanh, kèm cơ hội làm tê liệt. Hai nhịp sét theo mục tiêu, cách nhau 1 giây.",

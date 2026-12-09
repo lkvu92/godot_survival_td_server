@@ -1,0 +1,205 @@
+{
+  "ma_linh_ha": {
+    "display_name": "Ma Linh Hạ",
+    "visual_definition_id": "ma_linh_ha",
+    "role": "fast",
+    "base_attributes": {
+      "hp": 2100,
+      "atk": 172,
+      "def": 25,
+      "move_speed": 152,
+      "attack_speed": 0.66,
+      "attack_range": 70,
+      "projectile_speed": 320,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "regen_percent_per_10s": 0
+    },
+    "growth_per_level": {
+      "hp": 57.96,
+      "atk": 2.156825,
+      "def": 0.436425,
+      "move_speed": 0,
+      "attack_speed": 0,
+      "attack_range": 0
+    },
+    "reward": {
+      "exp": 1,
+      "gold": 100
+    }
+  },
+  "ma_linh_trung": {
+    "display_name": "Ma Linh Trung",
+    "visual_definition_id": "ma_linh_trung",
+    "role": "fast",
+    "base_attributes": {
+      "hp": 3100,
+      "atk": 204,
+      "def": 36,
+      "move_speed": 124,
+      "attack_speed": 0.49,
+      "attack_range": 92,
+      "projectile_speed": 320,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "regen_percent_per_10s": 0
+    },
+    "growth_per_level": {
+      "hp": 85.56,
+      "atk": 2.56036,
+      "def": 0.625543,
+      "move_speed": 0,
+      "attack_speed": 0,
+      "attack_range": 0
+    },
+    "reward": {
+      "exp": 1,
+      "gold": 100
+    }
+  },
+  "ma_linh_thuong": {
+    "display_name": "Ma Linh Thượng",
+    "visual_definition_id": "ma_linh_thuong",
+    "role": "ranger",
+    "base_attributes": {
+      "hp": 2500,
+      "atk": 218,
+      "def": 30,
+      "move_speed": 108,
+      "attack_speed": 0.42,
+      "attack_range": 330,
+      "projectile_speed": 320,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "regen_percent_per_10s": 0
+    },
+    "growth_per_level": {
+      "hp": 69,
+      "atk": 2.72734,
+      "def": 0.52371,
+      "move_speed": 0,
+      "attack_speed": 0,
+      "attack_range": 0
+    },
+    "reward": {
+      "exp": 1,
+      "gold": 100
+    }
+  },
+  "ma_thong_linh": {
+    "display_name": "Ma Thống Lĩnh",
+    "visual_definition_id": "ma_thong_linh",
+    "role": "ranger",
+    "base_attributes": {
+      "hp": 4900,
+      "atk": 255,
+      "def": 53,
+      "move_speed": 110,
+      "attack_speed": 0.43,
+      "attack_range": 210,
+      "projectile_speed": 320,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "regen_percent_per_10s": 0
+    },
+    "growth_per_level": {
+      "hp": 135.24,
+      "atk": 3.186535,
+      "def": 0.93104,
+      "move_speed": 0,
+      "attack_speed": 0,
+      "attack_range": 0
+    },
+    "reward": {
+      "exp": 1,
+      "gold": 100
+    }
+  },
+  "ma_tuong": {
+    "display_name": "Ma Tướng",
+    "visual_definition_id": "ma_tuong",
+    "role": "tanker",
+    "base_attributes": {
+      "hp": 7800,
+      "atk": 264,
+      "def": 87,
+      "move_speed": 88,
+      "attack_speed": 0.34,
+      "attack_range": 104,
+      "projectile_speed": 320,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "regen_percent_per_10s": 0
+    },
+    "growth_per_level": {
+      "hp": 215.28,
+      "atk": 3.31177,
+      "def": 1.51294,
+      "move_speed": 0,
+      "attack_speed": 0,
+      "attack_range": 0
+    },
+    "reward": {
+      "exp": 1,
+      "gold": 100
+    }
+  },
+  "ma_quan": {
+    "display_name": "Ma Quân",
+    "visual_definition_id": "ma_quan",
+    "role": "boss",
+    "base_attributes": {
+      "hp": 150000,
+      "atk": 510,
+      "def": 60,
+      "move_speed": 48,
+      "attack_speed": 0.27,
+      "attack_range": 260,
+      "projectile_speed": 320,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "regen_percent_per_10s": 0
+    },
+    "growth_per_level": {
+      "hp": 4140,
+      "atk": 6.386985,
+      "def": 1.04742,
+      "move_speed": 0,
+      "attack_speed": 0,
+      "attack_range": 0
+    },
+    "reward": {
+      "exp": 1,
+      "gold": 1000
+    }
+  },
+  "ma_vuong": {
+    "display_name": "Ma Vương",
+    "visual_definition_id": "ma_vuong",
+    "role": "boss",
+    "base_attributes": {
+      "hp": 190000,
+      "atk": 575,
+      "def": 65,
+      "move_speed": 42,
+      "attack_speed": 0.25,
+      "attack_range": 350,
+      "projectile_speed": 320,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "regen_percent_per_10s": 0
+    },
+    "growth_per_level": {
+      "hp": 5244,
+      "atk": 7.194055,
+      "def": 1.134705,
+      "move_speed": 0,
+      "attack_speed": 0,
+      "attack_range": 0
+    },
+    "reward": {
+      "exp": 1,
+      "gold": 1000
+    }
+  }
+}

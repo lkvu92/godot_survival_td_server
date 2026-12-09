@@ -212,16 +212,24 @@ const REALM_MILESTONE_DEFAULTS:any={
       "body": "Chúc mừng đạo hữu đặt chân tới cảnh giới cao hơn! Càng gần thiên đạo, người tu hành càng nhận ra sức mạnh luôn đi cùng trách nhiệm. Phía sau những cuộc tranh đấu còn có bí mật của thế giới này đang chờ được khám phá."
     },
     "50": {
-      "title": "Chúc mừng đột phá — Lv.50",
-      "body": "Chúc mừng đạo hữu đột phá thành công! Tiên lộ tiếp tục rộng mở tới Độ Kiếp và Bán Tiên. Hãy tiếp tục tích lũy căn cơ, chuẩn bị cho những tầng thiên kiếp tiếp theo."
+      "title": "Chúc mừng đột phá — Lv.50 — Luyện Hư",
+      "body": "Chúc mừng đạo hữu vượt thiên kiếp, tiến vào Luyện Hư ở cấp 50! Hãy tiếp tục tích lũy tu vi và tôi luyện căn cơ trên con đường đạt Chân Tiên cấp 99."
     },
     "60": {
-      "title": "Chúc mừng đột phá — Lv.60 — Bán Tiên",
-      "body": "Chúc mừng đạo hữu vượt thiên kiếp, đạt cấp 60 Bán Tiên! Tiến lộ phía trước chỉ còn một bước tới Chân Tiên; hãy giữ vững đạo tâm và tiếp tục tôi luyện căn cơ."
+      "title": "Chúc mừng đột phá — Lv.60 — Hợp Thể",
+      "body": "Chúc mừng đạo hữu vượt thiên kiếp, tiến vào Hợp Thể ở cấp 60! Hãy tiếp tục tích lũy tu vi và tôi luyện căn cơ trên con đường đạt Chân Tiên cấp 99."
     },
     "70": {
-      "title": "Chúc mừng đột phá — Lv.70 — Chân Tiên",
-      "body": "Chúc mừng đạo hữu vượt thiên kiếp, đạt cấp 70 Chân Tiên! Hãy tiếp tục tôi luyện tới đỉnh phong vị diện Lv.79."
+      "title": "Chúc mừng đột phá — Lv.70 — Đại Thừa",
+      "body": "Chúc mừng đạo hữu vượt thiên kiếp, tiến vào Đại Thừa ở cấp 70! Hãy tiếp tục tích lũy tu vi và tôi luyện căn cơ trên con đường đạt Chân Tiên cấp 99."
+    },
+    "80": {
+      "title": "Chúc mừng đột phá — Lv.80 — Độ Kiếp",
+      "body": "Chúc mừng đạo hữu vượt thiên kiếp, tiến vào Độ Kiếp ở cấp 80! Hãy tiếp tục tích lũy tu vi và tôi luyện căn cơ trên con đường đạt Chân Tiên cấp 99."
+    },
+    "90": {
+      "title": "Chúc mừng đột phá — Lv.90 — Chân Tiên",
+      "body": "Chúc mừng đạo hữu vượt thiên kiếp, tiến vào Chân Tiên ở cấp 90! Hãy tiếp tục tích lũy tu vi và tôi luyện căn cơ tới cấp 99 viên mãn."
     }
   }
 };
@@ -233,7 +241,7 @@ function featureValidateConfig(config:any,realms:any):void {
         if((id==="ruins"||id==="meridian")&&!Object.prototype.hasOwnProperty.call(config.features,id))continue;
         const f=config.features[id];
         if(!f||typeof f.enabled!=='boolean'||['planned','released'].indexOf(f.release_status)<0
-            ||(f.required_user_level!==null&&(!Number.isSafeInteger(f.required_user_level)||f.required_user_level<1||f.required_user_level>79))
+            ||(f.required_user_level!==null&&(!Number.isSafeInteger(f.required_user_level)||f.required_user_level<1||f.required_user_level>99))
             ||(f.enabled&&(f.required_user_level===null||f.release_status!=='released'))
             ||typeof f.display_name!=='string'||!f.display_name.trim()||f.display_name.length>100
             ||typeof f.description!=='string'||f.description.length>2000
@@ -244,7 +252,7 @@ function featureValidateConfig(config:any,realms:any):void {
         if(f.tour_id){if(tours.indexOf(f.tour_id)>=0)throw Error('DUPLICATE_TOUR');tours.push(f.tour_id);}
     }
     if(Object.keys(config.features).some(id=>FEATURE_IDS.indexOf(id)<0))throw Error('UNKNOWN_FEATURE');
-    for(const level of ['10','20','30','40','50','60','70']){
+    for(const level of ['10','20','30','40','50','60','70','80','90']){
         const r=realms.milestones[level];
         if(!r||typeof r.title!=='string'||!r.title.trim()||r.title.length>160||typeof r.body!=='string'||!r.body.trim()||r.body.length>10000)throw Error('REALM_CONFIG_INVALID');
     }
@@ -291,7 +299,7 @@ function featurePrepareWriteBatch(base:nkruntime.Nakama,userId:string,input:any[
         });
         // History proves success; level alone must never manufacture a breakthrough.
         const history=profile.value.breakthrough&&profile.value.breakthrough.history;
-        if(Array.isArray(history))for(const level of ['10','20','30','40','50','60','70']){
+        if(Array.isArray(history))for(const level of ['10','20','30','40','50','60','70','80','90']){
             if(!history.some((h:any)=>Number(h.level)===Number(level)))continue;
             const r=c.realms[level];send({source_id:'realm_breakthrough:'+level,source_type:'realm_breakthrough',title:r.title,body:r.body});
         }

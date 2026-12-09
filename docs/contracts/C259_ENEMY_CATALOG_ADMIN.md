@@ -1,6 +1,10 @@
 # C259 Enemy catalog authoring and admin RPC
 
-Version: 1.2.0 | Status: ACTIVE | Updated: 2026-11-04
+Version: 1.2.1 | Status: ACTIVE | Updated: 2026-12-08
+
+## Arc 2 creep presentation balance (1.2.1)
+
+The shared visual sets for `snow_skeleton`, `frost_wolf`, `snow_mage`, and `horn_cactus` use `visual_scale: 0.20475`, half their previous 0.4095. The published snapshot supplies this scale wherever those visual IDs are used, including a future Arc 5 entry. Boss visual sets and collision/gameplay stats are unchanged. Current Arc 5 stages use their own species and visual IDs; none of the four Arc 2 creep IDs appears there. Apply through a revision-guarded C259 visual-set batch and release.
 
 ## Authority and scope
 
@@ -200,4 +204,5 @@ rolling back explicitly still creates a release and restores release identity.
 Clients reload runtime data through the existing authenticated loading flow.
 An already loaded match keeps its compiled snapshot.
 
+| 1.2.1 | 2026-12-08 | Halve four Arc 2 creep visual scales in the shared visual sets. |
 | 1.2.0 | 2026-11-04 | Validated atomic local live drafts without releases; strict production isolation and explicit checkpoints. |

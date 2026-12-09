@@ -31,7 +31,7 @@ function build(){
    });
   }
   return stage;
- });assert.equal(stages.length,10);return require('./c239_loadout_templates.cjs').compact(require('./c239_role_balance.cjs').apply({version:1,arc_id:'arc_iron_bastion',species,stages}));
+ });assert.equal(stages.length,10);return require('./c239_authoritative_balance.cjs').applyCatalog(require('./c239_loadout_templates.cjs').compact(require('./c239_role_balance.cjs').apply({version:1,arc_id:'arc_iron_bastion',species,stages})));
 }
 function load(){return JSON.parse(fs.readFileSync(file,'utf8'));}
 if(require.main===module){const value=build();if(process.argv.includes('--write'))fs.writeFileSync(file,JSON.stringify(value,null,2)+'\n');else assert.deepEqual(load(),value);console.log(`PASS Arc 4 migration: ${value.stages.length} stages, ${Object.keys(value.species).length} species`);}

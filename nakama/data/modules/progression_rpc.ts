@@ -507,6 +507,7 @@ function ruinsConfigArcs(config: any, now: number, ranks: any = {}): any[]|null 
                 || stage.boss_elements.some((v: string) => !["metal", "wood", "water", "fire", "earth"].includes(v))
                 || !["hp", "atk", "def"].every(key => Number.isFinite(stage.boss_base?.[key]) && stage.boss_base[key] > 0
                     && Number.isFinite(stage.boss_growth?.[key]) && stage.boss_growth[key] >= 0)
+                || (stage.boss_base?.move_speed !== undefined && (!Number.isFinite(stage.boss_base.move_speed) || stage.boss_base.move_speed <= 0))
                 || !Array.isArray(stage.grades) || stage.grades.length !== 3) return null;
             const combatLevel = stage.combat_level ?? 20;
             const preparationMode = stage.preparation_mode ?? "draft";
@@ -542,7 +543,7 @@ function ruinsConfigArcs(config: any, now: number, ranks: any = {}): any[]|null 
                     || !Number.isFinite(bonus.chance) || bonus.chance <= 0 || bonus.chance > 1)) return null;
                 if (!grade || grade.stars !== index + 1
                     || !Number.isSafeInteger(castIntervalMs) || castIntervalMs < 2500 || castIntervalMs > 30000
-                    || !Number.isSafeInteger(grade.required_user_level) || grade.required_user_level < 1 || grade.required_user_level > 79
+                    || !Number.isSafeInteger(grade.required_user_level) || grade.required_user_level < 1 || grade.required_user_level > 99
                     || !Number.isSafeInteger(grade.stone_min) || !Number.isSafeInteger(grade.stone_max)
                     || grade.stone_min < 1 || grade.stone_max < grade.stone_min
                     || !Number.isSafeInteger(grade.boss_level) || grade.boss_level < 1
@@ -820,6 +821,7 @@ function ruinsCombatSnapshot(nk: nkruntime.Nakama, profile: any, items: any[], o
         return null;
     const boss: any = {};
     for (const key of ["hp", "atk", "def"]) boss[key] = stage.boss_base[key] + (grade.boss_level - 1) * stage.boss_growth[key];
+    boss.move_speed = stage.boss_base.move_speed ?? 260;
     return {attributes, boss_attributes:boss, arena, meridian_snapshot:meridianSnap, hero_element_profile:{
         affinities:cpObject(profile.element_affinities), levels:cpObject(profile.elements),
     }};
@@ -2551,6 +2553,23 @@ function economyWaveNativeRefs(value:unknown,atlas:Record<string,unknown>,ids:Se
     }
     for(const key of Object.keys(object))economyWaveNativeRefs(object[key],atlas,ids,depth+1,budget);
 }
+function economyWaveNeededLevels(value:unknown,needed:Map<string,Set<number>|null>,depth:number=0):void {
+    if(depth>16||value===null||typeof value!=='object')return;
+    if(Array.isArray(value)){
+        for(const child of value)economyWaveNeededLevels(child,needed,depth+1);
+        return;
+    }
+    const object=value as Record<string,unknown>;
+    if(typeof object.skill_id==='string'){
+        const id=object.skill_id;
+        if(!Number.isInteger(object.level)||Number(object.level)<1)needed.set(id,null);
+        else if(needed.get(id)!==null){
+            if(!needed.has(id))needed.set(id,new Set<number>());
+            (needed.get(id) as Set<number>).add(Number(object.level));
+        }
+    }
+    for(const child of Object.values(object))economyWaveNeededLevels(child,needed,depth+1);
+}
 function economyCampaignResolveWave(doc:any,framework:any,difficulty:string,seed:number,version:string):any {
     if(doc?.stage_rules?.stage_designer_version===1)return campaignResolve(doc,framework,difficulty,seed,version);
     if(!['normal','epic','legend'].includes(difficulty)
@@ -2622,12 +2641,51 @@ function economyCampaignWaveInputs(document:unknown,frameworkInput:unknown,diffi
         return economyCampaignReadWaveInputs({version:1,run_id:runId,stage_id:doc.id,difficulty_id:difficulty,
             content_version:contentVersion,seed,document:doc,framework:compatSelected,total_count:plan.total_count,total_exp:plan.total_exp});
     }
+    // Validate the authored document in every mode above, then freeze only the
+    // effective entries for this run. The discarded branches cannot affect its
+    // spawn plan, settlement counters or immutable replay evidence.
+    const frozenDoc=ecCopy(doc);
+    const frozenTemplates:Record<string,unknown>={};
+    if(frozenDoc.stage_rules?.stage_designer_version!==1){
+        for(const wave of frozenDoc.waves){
+            wave.entries=wave.entries.map((entry:any)=>{
+                const effective=ecEffectiveEntry(entry,(entry.difficulty_overrides||{})[difficulty]||{});
+                delete effective.difficulty_overrides;
+                return effective;
+            });
+        }
+        const frozenPlan=economyCampaignResolveWave(frozenDoc,framework,difficulty,seed,contentVersion);
+        if(frozenPlan.total_count!==plan.total_count||frozenPlan.total_exp!==plan.total_exp)
+            throw Error('MATCH_WAVE_INPUTS_INVALID');
+        if(frozenDoc.stage_rules?.enemy_framework_version===2){
+            const repeated=new Map<string,number>(),references=new Map<string,string>();
+            for(const wave of frozenDoc.waves)for(const entry of wave.entries){
+                if(!Array.isArray(entry.skills)||!Array.isArray(entry.elements)||entry.elements.length!==1||entry.random_elements)continue;
+                const identity=JSON.stringify([entry.elements[0],entry.skills]);
+                repeated.set(identity,(repeated.get(identity)||0)+1);
+            }
+            for(const wave of frozenDoc.waves)for(const entry of wave.entries){
+                if(!Array.isArray(entry.skills)||!Array.isArray(entry.elements)||entry.elements.length!==1||entry.random_elements)continue;
+                const identity=JSON.stringify([entry.elements[0],entry.skills]);
+                if((repeated.get(identity)||0)<2)continue;
+                let id=references.get(identity);
+                if(!id){
+                    id='frozen_loadout_'+(references.size+1);
+                    if((framework.loadout_templates||{})[id]!==undefined||references.size>=64)continue;
+                    references.set(identity,id);
+                    frozenTemplates[id]={[entry.elements[0]]:entry.skills};
+                }
+                delete entry.skills;
+                entry.loadout_template_id=id;
+            }
+        }
+    }
     const species=new Set<string>(),skills=new Set<string>(),templates=new Set<string>();
-    const atlas=economyHeroObject(framework.skill_atlas),pool=economyHeroObject(framework.loadout_templates||{});
-    for(const wave of doc.waves as Record<string,unknown>[])for(const entry of wave.entries as Record<string,unknown>[]){
+    const atlas=economyHeroObject(framework.skill_atlas),pool=Object.assign({},economyHeroObject(framework.loadout_templates||{}),frozenTemplates);
+    for(const wave of frozenDoc.waves as Record<string,unknown>[])for(const entry of wave.entries as Record<string,unknown>[]){
         species.add(String(entry.species_id));
         const overrides=economyHeroObject(entry.difficulty_overrides||{});
-        for(const mode of ['normal','epic','legend']){
+        for(const mode of frozenDoc.stage_rules?.stage_designer_version===1?['normal','epic','legend']:[difficulty]){
             const effective=ecEffectiveEntry(entry,overrides[mode]||{});
             let branches:unknown[];
             if(effective.loadout_template_id){
@@ -2656,8 +2714,22 @@ function economyCampaignWaveInputs(document:unknown,frameworkInput:unknown,diffi
     if(species.size>64||skills.size>128||templates.size>64)throw Error('MATCH_WAVE_INPUTS_LIMIT');
     for(const id of Array.from(skills).sort())(selected.skill_atlas as Record<string,unknown>)[id]=atlas[id];
     for(const id of Array.from(templates).sort())(selected.loadout_templates as Record<string,unknown>)[id]=pool[id];
+    if(frozenDoc.stage_rules?.enemy_framework_version===2&&frozenDoc.stage_rules?.stage_designer_version!==1){
+        const needed=new Map<string,Set<number>|null>();
+        economyWaveNeededLevels(frozenDoc,needed);
+        economyWaveNeededLevels(selected.loadout_templates,needed);
+        economyWaveNeededLevels(selected.native_defaults,needed);
+        economyWaveNeededLevels(selected.enemy_skill_bindings,needed);
+        economyWaveNeededLevels(selected.species,needed);
+        for(const id of skills){
+            const required=needed.get(id),definition=economyHeroObject(atlas[id]);
+            if(required instanceof Set&&required.size>0&&Array.isArray(definition.levels))
+                (selected.skill_atlas as Record<string,unknown>)[id]=Object.assign({},definition,
+                    {levels:definition.levels.filter((row:Record<string,unknown>)=>required.has(Number(row.level)))});
+        }
+    }
     return economyCampaignReadWaveInputs({version:1,run_id:runId,stage_id:doc.id,difficulty_id:difficulty,
-        content_version:contentVersion,seed,document:doc,framework:selected,total_count:plan.total_count,total_exp:plan.total_exp});
+        content_version:contentVersion,seed,document:frozenDoc,framework:selected,total_count:plan.total_count,total_exp:plan.total_exp});
 }
 function combatLevelingValue(input:unknown):{version:number;max_level:number;exp_required:number[]} {
     const rules=economyHeroObject(input);economyHeroKeys(rules,['version','max_level','exp_required']);
@@ -2963,6 +3035,7 @@ function economyCampaignSnapshot(nk:nkruntime.Nakama,userId:string,heroId:string
             stamina_cost:sw.stamina_cost,
             settlement_inputs:{version:2,stamina:rel.rules.stamina,boosts:economyCampaignBoostInputs(profVal.gameplay_boosts),roadmap}
         };
+        if(economyCampaignJsonbSize(snapshot)>524288)throw Error('MATCH_CAMPAIGN_SOURCE_LIMIT');
         return snapshot;
     }
     let captured:Record<string,unknown>|null=null,calls=0;
@@ -3465,7 +3538,7 @@ function upgradeThanLuanPlan(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:n
     ]);result=JSON.stringify(Object.assign(thanLuanResponse(profile,inventory,config),outcome));}catch(_e){return fail('CONFLICT','Có thao tác khác. Hãy tải lại và thử lại.');}
     if(typeof writePlayerLeaderboardRecords==='function') {
         try{const committed=operation?JSON.parse(result).profile:profile;
-            writePlayerLeaderboardRecords(nk,ctx.userId,committed,committed.display_name);}
+            writePlayerLeaderboardRecords(nk,ctx.userId,committed,committed.display_name,true,upgraded?1:0);}
         catch(_e){_logger.warn('Phap Tac committed; leaderboard refresh deferred until profile sync.');}
     }
     return result;

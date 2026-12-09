@@ -9,6 +9,10 @@ const {runtime, literal} = require('./enemy_catalog_db.cjs');
 
 const root = path.resolve(__dirname, '..');
 const output = path.resolve(process.argv[2] || path.join(root, 'temp', 'campaign-recommendation-fixture'));
+const ordersArg=process.argv.find(x=>x.startsWith('--arc-orders='));
+const orders=ordersArg?ordersArg.slice(13).split(',').map(Number):[1,2,3,4,5,6,7,8];
+assert(orders.length>0&&new Set(orders).size===orders.length&&orders.every(n=>Number.isInteger(n)&&n>=1&&n<=10),'Invalid arc orders');
+const orderSql=orders.join(',');
 const docker = sql => cp.execFileSync('docker', ['exec', '-i', 'ttl-data-dev-postgres-1', 'sh', '-c', 'psql -XAtq -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'], {
   input: sql, encoding: 'utf8', maxBuffer: 160 * 1024 * 1024
 });
@@ -19,12 +23,12 @@ const draft = ctx.ecRead(nk);
 const projected = ctx.ecProject(draft);
 assert.deepEqual(Array.from(projected.errors), [], 'Published enemy catalog must validate');
 const snapshot = projected.snapshot;
-const arcs = query('SELECT * FROM game_arcs WHERE sort_order BETWEEN 1 AND 8 ORDER BY sort_order');
-const stages = query('SELECT * FROM game_stages WHERE arc_id IN (SELECT id FROM game_arcs WHERE sort_order BETWEEN 1 AND 8) ORDER BY arc_id, sort_order');
-const levels = query('SELECT * FROM game_stage_levels WHERE stage_id IN (SELECT id FROM game_stages WHERE arc_id IN (SELECT id FROM game_arcs WHERE sort_order BETWEEN 1 AND 8)) ORDER BY stage_id, sort_order');
-assert.equal(arcs.length, 8, 'Expected all eight campaign arcs');
-assert.equal(stages.length, 80, 'Expected 80 campaign stages');
-assert.equal(levels.length, 240, 'Expected three difficulties for every stage');
+const arcs = query(`SELECT * FROM game_arcs WHERE sort_order IN (${orderSql}) ORDER BY sort_order`);
+const stages = query(`SELECT * FROM game_stages WHERE arc_id IN (SELECT id FROM game_arcs WHERE sort_order IN (${orderSql})) ORDER BY arc_id, sort_order`);
+const levels = query(`SELECT * FROM game_stage_levels WHERE stage_id IN (SELECT id FROM game_stages WHERE arc_id IN (SELECT id FROM game_arcs WHERE sort_order IN (${orderSql}))) ORDER BY stage_id, sort_order`);
+assert.equal(arcs.length, orders.length, 'Expected every selected campaign arc');
+assert.equal(stages.length, orders.length*10, 'Expected ten stages per arc');
+assert.equal(levels.length, stages.length*3, 'Expected three difficulties for every stage');
 const wavesByStage = new Map();
 for (const wave of snapshot.waves) {
   const rows = wavesByStage.get(wave.stage_id) || [];

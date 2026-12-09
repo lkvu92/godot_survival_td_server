@@ -16,8 +16,8 @@
           "gameplay_mode": "default",
           "boss_elements": ["metal", "wood", "water", "fire", "earth"],
           "waves": [{"id": "guardian", "kind": "boss", "entries": []}],
-          "boss_base": {"hp": 4500, "atk": 105, "def": 16},
-          "boss_growth": {"hp": 950, "atk": 5, "def": 1.5},
+          "boss_base": {"hp": 4500, "atk": 105, "def": 16, "move_speed": 299},
+          "boss_growth": {"hp": 1235, "atk": 5.75, "def": 1.725},
           "grades": [
             {
               "id": "low", "stars": 1, "required_user_level": 5, "stone_min": 1, "stone_max": 3,

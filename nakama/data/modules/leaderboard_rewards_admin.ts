@@ -23,6 +23,13 @@ const LBR_BOARD_DEFINITIONS: LbrBoardDefinition[] = [
         display_name: "Lịch Duyệt (Vượt Ải)",
         description: "Xếp hạng theo số ải chiến dịch cao nhất đạo hữu đã thông quan.",
         nakama_board_id: "campaign_stage",
+        weekly_scoring_active: false,
+    },
+    {
+        board_id: "enlightenment",
+        display_name: "Lĩnh Ngộ",
+        description: "Điểm tuần theo mức tăng tổng cấp Linh Căn, số node Khai Khiếu và cấp Thần Luân.",
+        nakama_board_id: "enlightenment",
         weekly_scoring_active: true,
     },
     {
@@ -65,10 +72,10 @@ const LBR_DEFAULT_SEED_ROWS: { id: string; board_id: string; name: string; descr
         description: "Bảng thưởng mặc định 13 mốc (Top 1–500) cho bảng Cảnh Giới Tu Vi.",
     },
     {
-        id: "00000000-0000-4000-8000-000000000102",
-        board_id: "campaign_stage",
-        name: "Mặc định Top 500 — Lịch Duyệt",
-        description: "Bảng thưởng mặc định 13 mốc (Top 1–500) cho bảng Vượt Ải Chiến Dịch.",
+        id: "00000000-0000-4000-8000-000000000104",
+        board_id: "enlightenment",
+        name: "Mặc định Top 500 — Lĩnh Ngộ",
+        description: "Bảng thưởng mặc định 13 mốc (Top 1–500) cho điểm Lĩnh Ngộ tăng trong tuần.",
     },
     {
         id: "00000000-0000-4000-8000-000000000103",
@@ -99,7 +106,7 @@ function lbrBuildDefaultTiers(): { [boardId: string]: any[] } {
             ];
             if (boardId === "cultivation_realm" && charms[idx] > 0) {
                 rewards.push({ type: "item", id: "element_enlightenment_charm", amount: charms[idx] });
-            } else if (boardId === "campaign_stage" && fragments[idx] > 0) {
+            } else if ((boardId === "campaign_stage" || boardId === "enlightenment") && fragments[idx] > 0) {
                 rewards.push({ type: "random_item", pool: fragmentPool.slice(), amount: fragments[idx] });
             } else if (boardId === "combat_power" && charms[idx] > 0) {
                 rewards.push({ type: "item", id: "talisman_enhance_charm", amount: charms[idx] });
@@ -111,6 +118,7 @@ function lbrBuildDefaultTiers(): { [boardId: string]: any[] } {
     return {
         cultivation_realm: buildFor("cultivation_realm"),
         campaign_stage: buildFor("campaign_stage"),
+        enlightenment: buildFor("enlightenment"),
         combat_power: buildFor("combat_power"),
     };
 }
@@ -322,7 +330,7 @@ function lbrEnsureTables(nk: nkruntime.Nakama): void {
             id              UUID PRIMARY KEY,
             server_id       TEXT NOT NULL DEFAULT '__global__',
             board_id        TEXT NOT NULL CHECK (board_id IN (
-                'cultivation_realm', 'campaign_stage', 'combat_power',
+                'cultivation_realm', 'campaign_stage', 'enlightenment', 'combat_power',
                 'best_wave', 'most_kills', 'total_wins'
             )),
             name            TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 120),
@@ -337,6 +345,9 @@ function lbrEnsureTables(nk: nkruntime.Nakama): void {
             created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
             updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )`,
+        `ALTER TABLE leaderboard_reward_lists DROP CONSTRAINT IF EXISTS leaderboard_reward_lists_board_id_check`,
+        `ALTER TABLE leaderboard_reward_lists ADD CONSTRAINT leaderboard_reward_lists_board_id_check CHECK (board_id IN (
+            'cultivation_realm','campaign_stage','enlightenment','combat_power','best_wave','most_kills','total_wins'))`,
         `CREATE INDEX IF NOT EXISTS leaderboard_reward_lists_resolve_idx
             ON leaderboard_reward_lists (server_id, board_id, enabled, active_date DESC, updated_at DESC, id DESC)`,
         `CREATE TABLE IF NOT EXISTS leaderboard_reward_audit (
@@ -470,6 +481,17 @@ function seedDefaultLeaderboardRewards(nk: nkruntime.Nakama): void {
             [meta.id, meta.board_id, meta.name, meta.description, JSON.stringify(tiers)]
         );
     }
+    // A deployed legacy catalog already has seed_defaults audit; add the new
+    // board once without changing its existing reward rows or frozen periods.
+    const enlightenment = LBR_DEFAULT_SEED_ROWS.find((row) => row.board_id === "enlightenment")!;
+    nk.sqlExec(
+        `INSERT INTO leaderboard_reward_lists
+            (id, server_id, board_id, name, description, active_date, enabled, claim_days, tiers, revision, created_by, updated_by)
+         SELECT $1::UUID, '__global__', $2, $3, $4, '2025-01-01T00:00:00Z'::TIMESTAMPTZ, TRUE, 30, $5::JSONB, 1, 'system', 'system'
+         WHERE NOT EXISTS (SELECT 1 FROM leaderboard_reward_lists WHERE server_id='__global__' AND board_id=$2)`,
+        [enlightenment.id, enlightenment.board_id, enlightenment.name, enlightenment.description,
+            JSON.stringify(LBR_DEFAULT_TIERS_BY_BOARD.enlightenment)]
+    );
     nk.sqlExec(
         `INSERT INTO leaderboard_reward_audit (list_id, server_id, board_id, actor, action, details)
          SELECT NULL, '__global__', '__all__', 'system', 'seed_defaults', '{"seeded":true}'::jsonb
@@ -540,6 +562,9 @@ function resolveLeaderboardRewardsConfig(nk: nkruntime.Nakama, serverId?: string
             source_revision: String(row.revision || "1"),
         };
     }
+    // Legacy rows remain available to claims through their frozen period config.
+    // Never re-enable campaign_stage in a newly opened period if enlightenment is disabled.
+    delete boards.campaign_stage;
 
     if (!Object.keys(boards).length) return { config: null, version: 0 };
 

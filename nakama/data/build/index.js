@@ -344,6 +344,13 @@ const LBR_BOARD_DEFINITIONS = [
     display_name: "L\u1ECBch Duy\u1EC7t (V\u01B0\u1EE3t \u1EA2i)",
     description: "X\u1EBFp h\u1EA1ng theo s\u1ED1 \u1EA3i chi\u1EBFn d\u1ECBch cao nh\u1EA5t \u0111\u1EA1o h\u1EEFu \u0111\xE3 th\xF4ng quan.",
     nakama_board_id: "campaign_stage",
+    weekly_scoring_active: false
+  },
+  {
+    board_id: "enlightenment",
+    display_name: "L\u0129nh Ng\u1ED9",
+    description: "\u0110i\u1EC3m tu\u1EA7n theo m\u1EE9c t\u0103ng t\u1ED5ng c\u1EA5p Linh C\u0103n, s\u1ED1 node Khai Khi\u1EBFu v\xE0 c\u1EA5p Th\u1EA7n Lu\xE2n.",
+    nakama_board_id: "enlightenment",
     weekly_scoring_active: true
   },
   {
@@ -384,10 +391,10 @@ const LBR_DEFAULT_SEED_ROWS = [
     description: "B\u1EA3ng th\u01B0\u1EDFng m\u1EB7c \u0111\u1ECBnh 13 m\u1ED1c (Top 1\u2013500) cho b\u1EA3ng C\u1EA3nh Gi\u1EDBi Tu Vi."
   },
   {
-    id: "00000000-0000-4000-8000-000000000102",
-    board_id: "campaign_stage",
-    name: "M\u1EB7c \u0111\u1ECBnh Top 500 \u2014 L\u1ECBch Duy\u1EC7t",
-    description: "B\u1EA3ng th\u01B0\u1EDFng m\u1EB7c \u0111\u1ECBnh 13 m\u1ED1c (Top 1\u2013500) cho b\u1EA3ng V\u01B0\u1EE3t \u1EA2i Chi\u1EBFn D\u1ECBch."
+    id: "00000000-0000-4000-8000-000000000104",
+    board_id: "enlightenment",
+    name: "M\u1EB7c \u0111\u1ECBnh Top 500 \u2014 L\u0129nh Ng\u1ED9",
+    description: "B\u1EA3ng th\u01B0\u1EDFng m\u1EB7c \u0111\u1ECBnh 13 m\u1ED1c (Top 1\u2013500) cho \u0111i\u1EC3m L\u0129nh Ng\u1ED9 t\u0103ng trong tu\u1EA7n."
   },
   {
     id: "00000000-0000-4000-8000-000000000103",
@@ -426,7 +433,7 @@ function lbrBuildDefaultTiers() {
       ];
       if (boardId === "cultivation_realm" && charms[idx] > 0) {
         rewards.push({ type: "item", id: "element_enlightenment_charm", amount: charms[idx] });
-      } else if (boardId === "campaign_stage" && fragments[idx] > 0) {
+      } else if ((boardId === "campaign_stage" || boardId === "enlightenment") && fragments[idx] > 0) {
         rewards.push({ type: "random_item", pool: fragmentPool.slice(), amount: fragments[idx] });
       } else if (boardId === "combat_power" && charms[idx] > 0) {
         rewards.push({ type: "item", id: "talisman_enhance_charm", amount: charms[idx] });
@@ -437,6 +444,7 @@ function lbrBuildDefaultTiers() {
   return {
     cultivation_realm: buildFor("cultivation_realm"),
     campaign_stage: buildFor("campaign_stage"),
+    enlightenment: buildFor("enlightenment"),
     combat_power: buildFor("combat_power")
   };
 }
@@ -638,7 +646,7 @@ function lbrEnsureTables(nk) {
             id              UUID PRIMARY KEY,
             server_id       TEXT NOT NULL DEFAULT '__global__',
             board_id        TEXT NOT NULL CHECK (board_id IN (
-                'cultivation_realm', 'campaign_stage', 'combat_power',
+                'cultivation_realm', 'campaign_stage', 'enlightenment', 'combat_power',
                 'best_wave', 'most_kills', 'total_wins'
             )),
             name            TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 120),
@@ -653,6 +661,9 @@ function lbrEnsureTables(nk) {
             created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
             updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )`,
+    `ALTER TABLE leaderboard_reward_lists DROP CONSTRAINT IF EXISTS leaderboard_reward_lists_board_id_check`,
+    `ALTER TABLE leaderboard_reward_lists ADD CONSTRAINT leaderboard_reward_lists_board_id_check CHECK (board_id IN (
+            'cultivation_realm','campaign_stage','enlightenment','combat_power','best_wave','most_kills','total_wins'))`,
     `CREATE INDEX IF NOT EXISTS leaderboard_reward_lists_resolve_idx
             ON leaderboard_reward_lists (server_id, board_id, enabled, active_date DESC, updated_at DESC, id DESC)`,
     `CREATE TABLE IF NOT EXISTS leaderboard_reward_audit (
@@ -778,6 +789,20 @@ function seedDefaultLeaderboardRewards(nk) {
       [meta.id, meta.board_id, meta.name, meta.description, JSON.stringify(tiers)]
     );
   }
+  const enlightenment = LBR_DEFAULT_SEED_ROWS.find((row) => row.board_id === "enlightenment");
+  nk.sqlExec(
+    `INSERT INTO leaderboard_reward_lists
+            (id, server_id, board_id, name, description, active_date, enabled, claim_days, tiers, revision, created_by, updated_by)
+         SELECT $1::UUID, '__global__', $2, $3, $4, '2025-01-01T00:00:00Z'::TIMESTAMPTZ, TRUE, 30, $5::JSONB, 1, 'system', 'system'
+         WHERE NOT EXISTS (SELECT 1 FROM leaderboard_reward_lists WHERE server_id='__global__' AND board_id=$2)`,
+    [
+      enlightenment.id,
+      enlightenment.board_id,
+      enlightenment.name,
+      enlightenment.description,
+      JSON.stringify(LBR_DEFAULT_TIERS_BY_BOARD.enlightenment)
+    ]
+  );
   nk.sqlExec(
     `INSERT INTO leaderboard_reward_audit (list_id, server_id, board_id, actor, action, details)
          SELECT NULL, '__global__', '__all__', 'system', 'seed_defaults', '{"seeded":true}'::jsonb
@@ -844,6 +869,7 @@ function resolveLeaderboardRewardsConfig(nk, serverId) {
       source_revision: String(row.revision || "1")
     };
   }
+  delete boards.campaign_stage;
   if (!Object.keys(boards).length) return { config: null, version: 0 };
   return {
     config: {
@@ -1419,9 +1445,10 @@ function createServerWeeklyTables(nk) {
       status TEXT NOT NULL DEFAULT 'open',finalized_at TIMESTAMPTZ,PRIMARY KEY(server_id,generation,period_id));
     CREATE TABLE IF NOT EXISTS server_weekly_scores (
       server_id TEXT NOT NULL,generation INT NOT NULL,period_id BIGINT NOT NULL,board_id TEXT NOT NULL,user_id UUID NOT NULL,
-      score BIGINT NOT NULL CHECK(score>=0),achieved_at TIMESTAMPTZ NOT NULL,display_name TEXT NOT NULL,
+      score BIGINT NOT NULL CHECK(score>=0),achieved_at TIMESTAMPTZ NOT NULL,display_name TEXT NOT NULL,baseline_score BIGINT,
       PRIMARY KEY(server_id,generation,period_id,board_id,user_id),
       FOREIGN KEY(server_id,generation,period_id) REFERENCES server_weekly_periods(server_id,generation,period_id));
+    ALTER TABLE server_weekly_scores ADD COLUMN IF NOT EXISTS baseline_score BIGINT;
     CREATE INDEX IF NOT EXISTS server_weekly_rank_idx ON server_weekly_scores(server_id,generation,period_id,board_id,score DESC,achieved_at,user_id);
     CREATE TABLE IF NOT EXISTS server_weekly_awards (
       server_id TEXT NOT NULL,generation INT NOT NULL,period_id BIGINT NOT NULL,board_id TEXT NOT NULL,user_id UUID NOT NULL,
@@ -1445,6 +1472,7 @@ function createServerWeeklyTables(nk) {
         FROM (SELECT s.*,ROW_NUMBER() OVER(PARTITION BY board_id ORDER BY score DESC,achieved_at,user_id) AS position
           FROM server_weekly_scores s JOIN users u ON u.id=s.user_id
           WHERE s.server_id=sid AND s.generation=gen AND s.period_id=p.period_id
+            AND (s.board_id<>'enlightenment' OR s.score>0)
             AND COALESCE(u.disable_time,to_timestamp(0))<=to_timestamp(0)
             AND NOT EXISTS(SELECT 1 FROM account_link_state a WHERE a.user_id=s.user_id AND a.status IN('archived','deleting'))) ranked
         CROSS JOIN LATERAL jsonb_array_elements(COALESCE(p.config->'boards'->ranked.board_id->'tiers','[]'::JSONB)) tier
@@ -1460,15 +1488,26 @@ function createServerWeeklyTables(nk) {
       RETURN active_id;
     END $sw$;
     CREATE OR REPLACE FUNCTION server_weekly_record(sid TEXT,gen INT,uid UUID,points JSONB,player_name TEXT,cfg JSONB,release_version BIGINT) RETURNS BIGINT LANGUAGE plpgsql AS $sw$
-    DECLARE active_id BIGINT;entry RECORD;frozen JSONB;ts TIMESTAMPTZ;
+    DECLARE active_id BIGINT;entry RECORD;frozen JSONB;ts TIMESTAMPTZ;total BIGINT;prior BIGINT;
     BEGIN
       active_id:=server_weekly_tick(sid,gen,cfg,release_version);IF active_id IS NULL THEN RETURN NULL; END IF;
       SELECT config INTO frozen FROM server_weekly_periods WHERE server_id=sid AND generation=gen AND period_id=active_id AND status='open';
       IF frozen IS NULL THEN RETURN NULL; END IF;ts:=clock_timestamp();
-      FOR entry IN SELECT key,value FROM jsonb_each_text(points) LOOP
-        IF COALESCE((frozen->'boards'->entry.key->>'enabled')::BOOL,FALSE) AND entry.value::BIGINT>=0 THEN
+      FOR entry IN SELECT key,value FROM jsonb_each(points) LOOP
+        IF NOT COALESCE((frozen->'boards'->entry.key->>'enabled')::BOOL,FALSE) THEN CONTINUE; END IF;
+        IF entry.key='enlightenment' THEN
+          total:=(entry.value->>'total')::BIGINT;prior:=(entry.value->>'previous')::BIGINT;
+          IF total<0 OR prior<0 THEN CONTINUE; END IF;
+          INSERT INTO server_weekly_scores(server_id,generation,period_id,board_id,user_id,score,achieved_at,display_name,baseline_score)
+            VALUES(sid,gen,active_id,entry.key,uid,GREATEST(0,total-prior),ts,player_name,prior)
+          ON CONFLICT(server_id,generation,period_id,board_id,user_id) DO UPDATE SET
+            score=GREATEST(0,total-COALESCE(server_weekly_scores.baseline_score,prior)),
+            achieved_at=CASE WHEN server_weekly_scores.score=GREATEST(0,total-COALESCE(server_weekly_scores.baseline_score,prior))
+              THEN server_weekly_scores.achieved_at ELSE EXCLUDED.achieved_at END,
+            display_name=EXCLUDED.display_name,baseline_score=COALESCE(server_weekly_scores.baseline_score,prior);
+        ELSIF (entry.value #>> '{}')::BIGINT>=0 THEN
           INSERT INTO server_weekly_scores(server_id,generation,period_id,board_id,user_id,score,achieved_at,display_name)
-            VALUES(sid,gen,active_id,entry.key,uid,entry.value::BIGINT,ts,player_name)
+            VALUES(sid,gen,active_id,entry.key,uid,(entry.value #>> '{}')::BIGINT,ts,player_name)
           ON CONFLICT(server_id,generation,period_id,board_id,user_id) DO UPDATE SET score=EXCLUDED.score,
             achieved_at=CASE WHEN server_weekly_scores.score=EXCLUDED.score THEN server_weekly_scores.achieved_at ELSE EXCLUDED.achieved_at END,display_name=EXCLUDED.display_name;
         END IF;
@@ -1503,7 +1542,8 @@ const readServerWeekly = (ctx, _logger, nk, payload) => {
   const config = period && period.config.boards[board];
   const ranks = period ? nk.sqlQuery(`SELECT * FROM (SELECT s.user_id::TEXT,s.display_name,s.score,
       ROW_NUMBER() OVER(ORDER BY s.score DESC,s.achieved_at,s.user_id) AS rank FROM server_weekly_scores s JOIN users u ON u.id=s.user_id
-      WHERE s.server_id=$1 AND s.generation=$2 AND s.period_id=$3 AND s.board_id=$4 AND COALESCE(u.disable_time,to_timestamp(0))<=to_timestamp(0)
+      WHERE s.server_id=$1 AND s.generation=$2 AND s.period_id=$3 AND s.board_id=$4
+      AND (s.board_id<>'enlightenment' OR s.score>0) AND COALESCE(u.disable_time,to_timestamp(0))<=to_timestamp(0)
       AND NOT EXISTS(SELECT 1 FROM account_link_state a WHERE a.user_id=s.user_id AND a.status IN('archived','deleting'))) ranked
       WHERE rank<=50 OR user_id=$5 ORDER BY rank`, [scope.serverId, scope.generation, period.period_id, board, ctx.userId]) : [];
   const awards = nk.sqlQuery(`SELECT period_id,board_id,rank,score,rewards,EXTRACT(EPOCH FROM expires_at)*1000 AS expires_at_ms,
@@ -1959,7 +1999,7 @@ function serverLifecycleHandler(action) {
             }
             nk.sqlExec(`UPDATE server_lifecycle_jobs SET cursor=$3,heartbeat=NOW() WHERE id=$1::UUID AND lease_token=$2::UUID`, [job.id, token, end]);
             if (end === manifest.storage.length) {
-              for (const board of ["cultivation_realm", "campaign_stage", "combat_power", "combat_power_v2", "best_wave", "most_kills", "total_wins"]) {
+              for (const board of ["cultivation_realm", "campaign_stage", "enlightenment", "combat_power", "combat_power_v2", "best_wave", "most_kills", "total_wins"]) {
                 nk.leaderboardDelete(job.server_id + ":g" + job.generation + ":" + board);
               }
               nk.sqlQuery(`WITH locked AS (
@@ -2162,7 +2202,7 @@ function characterRuntime(base, context) {
     return ack;
   });
   runtime.storageDelete = (refs) => base.storageDelete(refs.map((ref) => encode(ref, true)));
-  const boards = ["best_wave", "most_kills", "total_wins", "cultivation_realm", "campaign_stage", "combat_power_v2"];
+  const boards = ["best_wave", "most_kills", "total_wins", "cultivation_realm", "campaign_stage", "enlightenment", "combat_power_v2"];
   const boardId = (id) => {
     if (boards.indexOf(id) < 0) throw new Error("Unknown character leaderboard");
     return context.serverId + ":g" + context.generation + ":" + id;
@@ -2173,7 +2213,7 @@ function characterRuntime(base, context) {
       scopedId,
       true,
       "desc",
-      id === "total_wins" ? "incr" : id === "combat_power_v2" ? "set" : "best",
+      id === "total_wins" ? "incr" : id === "combat_power_v2" || id === "enlightenment" ? "set" : "best",
       id === "combat_power_v2" ? "0 0 * * 1" : "",
       {}
     );
@@ -3530,7 +3570,23 @@ function validArc6ModeSkillParams(payload) {
   if (t.event === "injured_ally" && (!num(t.radius, 1, 500) || !num(t.min_missing_fraction, 1e-3, 1))) return false;
   return true;
 }
+function validLateArcResilience(p) {
+  if (!p || p.version !== 1 || !["block", "veil", "blink", "ward", "last_stand", "carapace"].includes(p.mode)) return false;
+  const bounds = { charges: [0, 3], hp_threshold: [0, 1], duration: [0, 5], cooldown: [0, 60], shield_fraction: [0, 0.5], blink_distance: [0, 240], recharge_quiet: [0, 30], break_attack_multiplier: [1, 2], break_attack_seconds: [0, 10] };
+  if (Object.keys(bounds).some((k) => typeof p[k] !== "number" || !Number.isFinite(p[k]) || p[k] < bounds[k][0] || p[k] > bounds[k][1]) || !Number.isInteger(p.charges)) return false;
+  if (["block", "ward"].includes(p.mode) && p.cooldown <= 0) return false;
+  if (["blink", "veil", "last_stand"].includes(p.mode) && (p.charges < 1 || p.duration <= 0 || p.hp_threshold <= 0)) return false;
+  if (["ward", "carapace"].includes(p.mode) && p.shield_fraction <= 0) return false;
+  return !(p.mode === "carapace" && p.recharge_quiet > 0 && p.cooldown <= 0);
+}
 function validNativeSkillPayload(skill, payload) {
+  if (skill.id === "boss_elemental_resistance") {
+    const bonus = payload && payload.params && payload.params.element_resist_bonus_pct;
+    return skill.executor === "enemy_trait" && skill.element === "neutral" && payload && payload.id === skill.id && payload.element === "neutral" && typeof bonus === "number" && Number.isFinite(bonus) && bonus >= 0 && bonus <= 75;
+  }
+  const survival = payload && payload.params && payload.params.resilience;
+  if (survival !== void 0 && (skill.executor !== "enemy_trait" || skill.element !== "neutral" || !validLateArcResilience(survival))) return false;
+  if (String(skill.id || "").startsWith("thien_ma_")) return validThienMaPayload(skill, payload);
   const policy = payload && (payload.cast_policy || payload.params && payload.params.cast_policy);
   if (policy && (policy.version !== 1 || policy.warning_seconds < 2 || policy.warning_seconds > 120 || !Number.isFinite(policy.warning_seconds) || !Number.isFinite(policy.interrupt_recovery) || policy.interrupt_recovery <= 0 || policy.lock_at !== "cast_start" || policy.cancel_consumes_cooldown !== true || typeof policy.silence_interrupts !== "boolean")) return false;
   if (policy && skill.executor === "enemy_cast") {
@@ -3547,6 +3603,28 @@ function validNativeSkillPayload(skill, payload) {
     return true;
   };
   return !!payload && typeof payload === "object" && !Array.isArray(payload) && !!(payload.id || payload.type) && payload.element === skill.element && validNumbers(payload) && (skill.executor === "enemy_cast" ? castTypes.indexOf(payload.type) >= 0 : skill.executor === "enemy_trait" && traitIds.indexOf(payload.id) >= 0 && !!payload.params && typeof payload.params === "object" && !Array.isArray(payload.params));
+}
+function validThienMaPayload(skill, payload) {
+  const p = payload && payload.params, passives = ["WK-3", "WK-4", "AS-4", "MG-4", "GT-3", "GT-4", "DR-4", "EM-4"];
+  const recipes = ["WK-B", "WK-1", "WK-2", "WK-3", "WK-4", "AS-B", "AS-1", "AS-2", "AS-3", "AS-4", "MG-B", "MG-1", "MG-2", "MG-3", "MG-4", "GT-B", "GT-1", "GT-2", "GT-3", "GT-4", "DR-B", "DR-1", "DR-2", "DR-3", "DR-4", "EM-B", "EM-1", "EM-2", "EM-3", "EM-4"];
+  if (!p || p.schema_version !== 9 || !recipes.includes(p.recipe) || payload.id !== skill.id || payload.element !== skill.element || p.passive !== passives.includes(p.recipe) || skill.executor === "enemy_trait" !== p.passive || !Number.isInteger(p.tier) || p.tier < 1 || p.tier > 6) return false;
+  const finiteTree = (v) => typeof v === "number" ? Number.isFinite(v) : Array.isArray(v) ? v.every(finiteTree) : v && typeof v === "object" ? Object.keys(v).every((k) => finiteTree(v[k])) : true;
+  if (!finiteTree(p) || skill.id !== "thien_ma_" + p.recipe.toLowerCase().replace("-", "_") || p.grand !== p.tier >= 4 || p.support !== ["MG-3", "GT-2"].includes(p.recipe)) return false;
+  const bounded = (k, min, max) => typeof p[k] === "number" && p[k] >= min && p[k] <= max;
+  if (!bounded("cooldown", p.passive ? 0 : 0.1, 120) || !bounded("warning_seconds", p.recipe.endsWith("-B") ? 0 : 2, 2) || !bounded("stagger_window", 0, 10) || !bounded("heal_every", 1, 20) || !Number.isInteger(p.heal_every) || !bounded("heal_icd", 0.1, 60) || !bounded("heal_cap_fraction", 0, 0.25) || !bounded("heal_fraction", 0, p.heal_cap_fraction) || !bounded("shield_fraction", 0, 0.5) || !bounded("defense_multiplier", 1, 3) || !bounded("control_multiplier", 0, 1) || !bounded("buff_multiplier", 1, 2) || !bounded("phase_atk_multiplier", 1, 3) || !bounded("phase_cooldown_multiplier", 0.2, 1)) return false;
+  if (!Array.isArray(p.phase_thresholds) || p.phase_thresholds.length < 1 || p.phase_thresholds.length > 2 || p.phase_thresholds.some((n, i) => typeof n !== "number" || n <= 0 || n >= 1 || i > 0 && n >= p.phase_thresholds[i - 1])) return false;
+  if (!p.arena_limits || !Number.isInteger(p.arena_limits.creep_tokens) || p.arena_limits.creep_tokens < 1 || p.arena_limits.creep_tokens > 12 || p.arena_limits.boss_sequences !== 1) return false;
+  for (const key of ["range", "duration", "finish_seconds"]) if (typeof p[key] !== "number" || !Number.isFinite(p[key]) || p[key] <= 0) return false;
+  if (!Array.isArray(p.events) || p.events.length > 32 || !p.passive && payload.type !== "thien_ma") return false;
+  const ids = /* @__PURE__ */ new Set();
+  for (const e of p.events) {
+    if (!e || ids.has(e.id) || !/^e\d+$/.test(e.id) || !Number.isFinite(e.coefficient) || e.coefficient < 0) return false;
+    ids.add(e.id);
+    if (!validLockedEnemyCast({ id: skill.id, kind: "area", cast_events: [e] })) return false;
+    if (e.status !== void 0 && (!["slow", "root", "stun"].includes(e.status) || typeof e.status_seconds !== "number" || e.status_seconds <= 0 || e.status_seconds > 3)) return false;
+    if (/^(DR|EM)-[123]$/.test(p.recipe) && e.release_at - (e.warning_at || 0) < 2) return false;
+  }
+  return true;
 }
 function validLockedEnemyCast(skill) {
   var _a, _b, _c, _d, _e, _f, _g;
@@ -9107,7 +9185,7 @@ function repairMultiLinkBoards(nk, winner, server, generation) {
   if (!tasks.length) return;
   withServerRequest(nk, { accountId: winner, serverId: server, generation }, () => {
     for (const task of tasks) {
-      for (const board of ["best_wave", "most_kills", "total_wins", "cultivation_realm", "campaign_stage", "combat_power_v2"]) {
+      for (const board of ["best_wave", "most_kills", "total_wins", "cultivation_realm", "campaign_stage", "enlightenment", "combat_power_v2"]) {
         const id = server + ":g" + generation + ":" + board;
         let records;
         try {
@@ -9218,7 +9296,7 @@ const confirmGoogleLink = (ctx, logger, nk, payload) => {
       const loser = String(archive.loser_id);
       nk.usersBanId([loser]);
       nk.sessionLogout(loser);
-      for (const board of ["cultivation_realm", "campaign_stage", "combat_power", "combat_power_v2", "best_wave", "most_kills", "total_wins"]) {
+      for (const board of ["cultivation_realm", "campaign_stage", "enlightenment", "combat_power", "combat_power_v2", "best_wave", "most_kills", "total_wins"]) {
         try {
           nk.leaderboardRecordDelete(board, loser);
         } catch (_e) {
@@ -10524,7 +10602,7 @@ function rpcAttemptMeridianUnlock(ctx, logger, nk, payload) {
   });
   if (unlockedNow && typeof writePlayerLeaderboardRecords === "function") {
     try {
-      writePlayerLeaderboardRecords(nk, ctx.userId, profile, String(profile.display_name || ""));
+      writePlayerLeaderboardRecords(nk, ctx.userId, profile, String(profile.display_name || ""), true, 1);
     } catch (_) {
     }
   }
@@ -12277,7 +12355,7 @@ function upgradeElementPlan(ctx, nk, payload, operation) {
   if (operation) {
     if (ctx.env && ctx.env.LOG_EVENT_PROGRESS_ENABLED === "true")
       operation.eventProgress = [{ type: "element_upgrade", amount: success ? 1 : 0, context: { element } }];
-    return economyProfileCommit(
+    const committed = economyProfileCommit(
       ctx,
       nk,
       operation,
@@ -12286,6 +12364,13 @@ function upgradeElementPlan(ctx, nk, payload, operation) {
       result,
       [{ collection: "player_inventory", expected_version: inventoryObject.version, value: inventory }]
     );
+    if (success && typeof writePlayerLeaderboardRecords === "function") {
+      try {
+        writePlayerLeaderboardRecords(nk, ctx.userId, profile, String(profile.display_name || ""), true, 1);
+      } catch (_lbErr) {
+      }
+    }
+    return committed;
   }
   const writes = [
     { collection: "player_profiles", key: "main", userId: ctx.userId, value: profile, permissionRead: 1, permissionWrite: 0, version: profileObject.version },
@@ -12298,6 +12383,12 @@ function upgradeElementPlan(ctx, nk, payload, operation) {
     return JSON.stringify({ success: false, message: "D\u1EEF li\u1EC7u \u0111\xE3 thay \u0111\u1ED5i, h\xE3y t\u1EA3i l\u1EA1i tr\u01B0\u1EDBc khi th\u1EED ti\u1EBFp", root });
   }
   if (success) eventRecord(nk, ctx.userId, "element_upgrade", 1, { element }, `${element}:${level + 1}`);
+  if (success && typeof writePlayerLeaderboardRecords === "function") {
+    try {
+      writePlayerLeaderboardRecords(nk, ctx.userId, profile, String(profile.display_name || ""), true, 1);
+    } catch (_lbErr) {
+    }
+  }
   return JSON.stringify(result);
 }
 function debitResource(profile, resourceId, amount) {
@@ -12476,6 +12567,11 @@ function economyMatchStartCommit(ctx, nk, request, snapshot, ruleVersion, ttlSec
     if (hero.profile_version !== profileVersion || hero.heroes_version !== sources.player_heroes || hero.hero_id !== request.command.hero_id || equipment.inventory_version !== sources.player_inventory || law.profile_version !== profileVersion || law.user_level !== economyMatchObject(profile).level || wave.run_id !== snapshot.run_id || wave.stage_id !== request.command.stage_id || wave.difficulty_id !== request.command.difficulty_id || wave.content_version !== request.command.enemy_catalog_version || wave.total_exp !== snapshot.max_stage_base_exp)
       throw Error("MATCH_SNAPSHOT_INVALID");
   }
+  const packRef = economyMatchObject(response).wave_pack_ref;
+  if (typeof packRef === "string") {
+    const wave = economyMatchObject(preparedSnapshot.wave_inputs);
+    preparedSnapshot = Object.assign({}, preparedSnapshot, { wave_inputs: { pack_ref: packRef, run_id: wave.run_id, seed: wave.seed } });
+  }
   const params = [
     ctx.userId,
     request.scope,
@@ -12490,8 +12586,9 @@ function economyMatchStartCommit(ctx, nk, request, snapshot, ruleVersion, ttlSec
     runVersion,
     JSON.stringify(run)
   ];
-  const statement = eventPlans === void 0 ? "SELECT log_economy.start_profile_session($1::uuid,$2,$3,$4::jsonb,'campaign',$5::jsonb,$6,$7::int,$8,$9::jsonb,$10::jsonb,$11,$12::jsonb) AS result" : "SELECT log_economy.start_profile_session_events($1::uuid,$2,$3,$4::jsonb,'campaign',$5::jsonb,$6,$7::int,$8,$9::jsonb,$10::jsonb,$11,$12::jsonb,$13::jsonb) AS result";
+  const statement = typeof packRef === "string" ? "SELECT log_economy.start_profile_session_events_ref($1::uuid,$2,$3,$4::jsonb,'campaign',$5::jsonb,$6,$7::int,$8,$9::jsonb,$10::jsonb,$11,$12::jsonb,$13::jsonb) AS result" : eventPlans === void 0 ? "SELECT log_economy.start_profile_session($1::uuid,$2,$3,$4::jsonb,'campaign',$5::jsonb,$6,$7::int,$8,$9::jsonb,$10::jsonb,$11,$12::jsonb) AS result" : "SELECT log_economy.start_profile_session_events($1::uuid,$2,$3,$4::jsonb,'campaign',$5::jsonb,$6,$7::int,$8,$9::jsonb,$10::jsonb,$11,$12::jsonb,$13::jsonb) AS result";
   if (eventPlans !== void 0) params.push(JSON.stringify(eventPlans));
+  else if (typeof packRef === "string") params.push(null);
   const rows = nk.sqlQuery(statement, params);
   if (rows.length !== 1) throw Error("MATCH_RECEIPT_INVALID");
   const result = economyMatchResponse(rows[0].result);
@@ -14130,6 +14227,22 @@ function economyCampaignJsonIdentity(input) {
   };
   return JSON.stringify(normalize(input));
 }
+function economyCampaignClientEncounter(wave) {
+  var _a;
+  const doc = economyHeroObject(wave.document), framework = economyHeroObject(wave.framework);
+  const encounter = economyCampaignResolveWave(doc, framework, String(wave.difficulty_id), Number(wave.seed), String(wave.content_version));
+  if (encounter.version !== 2) return encounter;
+  const templates = economyHeroObject(framework.loadout_templates || {});
+  for (const stageWave of encounter.stage.waves) for (const entry of stageWave.entries) {
+    const id = entry.loadout_template_id;
+    if (typeof id !== "string" || !Array.isArray(entry.elements) || entry.elements.length !== 1 || entry.random_elements) continue;
+    const list = economyHeroObject(templates[id])[String((_a = entry.elements) == null ? void 0 : _a[0])];
+    if (!Array.isArray(list)) throw Error("MATCH_WAVE_INPUTS_INVALID");
+    entry.skills = list;
+    delete entry.loadout_template_id;
+  }
+  return encounter;
+}
 function economyCampaignPrepareStart(ctx, nk, payload) {
   var _a;
   const request = economyMatchStartBegin(ctx, nk, payload);
@@ -14185,17 +14298,44 @@ function economyCampaignPrepareStart(ctx, nk, payload) {
     if (encounter.version === 1 ? economyCampaignJsonIdentity(plannedRun.encounter_plan) !== economyCampaignJsonIdentity(encounter) : plannedRun.encounter_plan != null)
       throw Error("MATCH_CAMPAIGN_CONTENT_CHANGED");
   }
+  if (encounter.version === 2) encounter = economyCampaignClientEncounter(wave);
   if (response.stamina_cost !== snapshot.stamina_cost || response.stamina_remaining !== plannedProfile.stamina || Number(economyMatchObject(original.value).stamina) - Number(snapshot.stamina_cost) !== plannedProfile.stamina || plannedRun.stage_id !== request.command.stage_id || plannedRun.difficulty_id !== request.command.difficulty_id || plannedRun.enemy_catalog_version !== snapshot.content_version || plannedRun.max_stage_base_exp !== snapshot.max_stage_base_exp || plannedRun.min_win_duration_ms !== snapshot.min_win_duration_ms)
     throw Error("MATCH_CAMPAIGN_CONTENT_CHANGED");
   const talisman = economyCampaignTalismanProjection(snapshot.equipment_inputs, hasCat);
   const law = hasCat ? economyHeroObject(snapshot.law_inputs) : economyCampaignReadLawInputs(snapshot.law_inputs), aura = law.active === null ? {} : law.active;
-  run.value = Object.assign({}, plannedRun, { encounter_plan: encounter, talisman, than_luan_snapshot: aura });
+  let wavePackRef = null;
+  if (encounter.version === 2) {
+    const pack = Object.assign({}, wave);
+    delete pack.run_id;
+    delete pack.seed;
+    const found = nk.sqlQuery(
+      "SELECT pack_sha256 FROM log_economy.campaign_wave_pack_catalog WHERE stage_id=$1 AND difficulty_id=$2 AND content_version=$3",
+      [wave.stage_id, wave.difficulty_id, wave.content_version]
+    );
+    wavePackRef = found.length ? String(found[0].pack_sha256) : String(nk.sqlQuery(
+      "SELECT log_economy.register_campaign_wave_pack($1::jsonb) AS ref",
+      [JSON.stringify(pack)]
+    )[0].ref);
+    if (!/^[0-9a-f]{64}$/.test(wavePackRef)) throw Error("CAMPAIGN_WAVE_PACK_UNAVAILABLE");
+  }
+  const runBase = Object.assign({}, plannedRun), responseBase = Object.assign({}, response);
+  if (wavePackRef) {
+    delete runBase.encounter_plan;
+    delete responseBase.encounter_plan;
+  }
+  run.value = Object.assign(
+    {},
+    runBase,
+    wavePackRef ? { wave_pack_ref: wavePackRef, wave_seed: wave.seed } : { encounter_plan: encounter },
+    { talisman, than_luan_snapshot: aura }
+  );
   const waveSkillIds = campaignWaveSkillIds(snapshot);
   return {
     response: JSON.stringify(Object.assign(
       {},
-      response,
-      { encounter_plan: encounter, talisman, than_luan_snapshot: aura },
+      responseBase,
+      wavePackRef ? { wave_pack_ref: wavePackRef } : { encounter_plan: encounter },
+      { talisman, than_luan_snapshot: aura },
       waveSkillIds === null ? {} : { wave_skill_ids: waveSkillIds }
     )),
     prepared: { request, snapshot, profile, run, observations: plan.observations, trusted: hasCat }
@@ -14872,7 +15012,7 @@ function ruinsScheduleWindow(anchor, duration, cadence, now) {
   };
 }
 function ruinsConfigArcs(config, now, ranks = {}) {
-  var _a, _b, _c, _d, _e, _f;
+  var _a, _b, _c, _d, _e, _f, _g;
   if (!config || !Array.isArray(config.arcs)) return null;
   const ids = [];
   const arcs = [];
@@ -14885,12 +15025,12 @@ function ruinsConfigArcs(config, now, ranks = {}) {
       if (!stage || typeof stage.id !== "string" || !/^[a-z][a-z0-9_]{0,79}$/.test(stage.id) || stageIds.indexOf(stage.id) >= 0 || typeof stage.display_name !== "string" || !stage.display_name.trim() || typeof stage.boss_id !== "string" || !/^[a-z][a-z0-9_]{0,79}$/.test(stage.boss_id) || !Array.isArray(stage.boss_elements) || !stage.boss_elements.length || new Set(stage.boss_elements).size !== stage.boss_elements.length || stage.boss_elements.some((v) => !["metal", "wood", "water", "fire", "earth"].includes(v)) || !["hp", "atk", "def"].every((key) => {
         var _a2, _b2;
         return Number.isFinite((_a2 = stage.boss_base) == null ? void 0 : _a2[key]) && stage.boss_base[key] > 0 && Number.isFinite((_b2 = stage.boss_growth) == null ? void 0 : _b2[key]) && stage.boss_growth[key] >= 0;
-      }) || !Array.isArray(stage.grades) || stage.grades.length !== 3) return null;
-      const combatLevel = (_a = stage.combat_level) != null ? _a : 20;
-      const preparationMode = (_b = stage.preparation_mode) != null ? _b : "draft";
+      }) || ((_a = stage.boss_base) == null ? void 0 : _a.move_speed) !== void 0 && (!Number.isFinite(stage.boss_base.move_speed) || stage.boss_base.move_speed <= 0) || !Array.isArray(stage.grades) || stage.grades.length !== 3) return null;
+      const combatLevel = (_b = stage.combat_level) != null ? _b : 20;
+      const preparationMode = (_c = stage.preparation_mode) != null ? _c : "draft";
       const gameplayMode = stage.gameplay_mode === void 0 ? "default" : stage.gameplay_mode;
       if (!Number.isSafeInteger(combatLevel) || combatLevel < 1 || combatLevel > 40 || !["draft", "direct"].includes(preparationMode) || !["default", "pk"].includes(gameplayMode) || stage.arena !== void 0 && !ruinsArenaValid(stage.arena)) return null;
-      const waves = (_c = stage.waves) != null ? _c : [{ id: "guardian", kind: "boss", entries: [] }];
+      const waves = (_d = stage.waves) != null ? _d : [{ id: "guardian", kind: "boss", entries: [] }];
       if (!Array.isArray(waves) || !waves.length || waves.length > 8) return null;
       const waveIds = /* @__PURE__ */ new Set();
       for (const [waveIndex, wave] of waves.entries()) {
@@ -14902,10 +15042,10 @@ function ruinsConfigArcs(config, now, ranks = {}) {
       const grades = [];
       for (const [index, gradeId] of ["low", "medium", "high"].entries()) {
         const grade = stage.grades.find((value) => value && value.id === gradeId);
-        const castIntervalMs = (_d = grade == null ? void 0 : grade.cast_interval_ms) != null ? _d : 3100;
+        const castIntervalMs = (_e = grade == null ? void 0 : grade.cast_interval_ms) != null ? _e : 3100;
         const bonus = grade == null ? void 0 : grade.bonus_item;
         if (bonus !== void 0 && (!bonus || typeof bonus.item_id !== "string" || !/^[a-z][a-z0-9_]{0,79}$/.test(bonus.item_id) || ["aperture_stone", "ruins_sweep_ticket"].includes(bonus.item_id) || !Number.isSafeInteger(bonus.min) || !Number.isSafeInteger(bonus.max) || bonus.min < 1 || bonus.max < bonus.min || bonus.max > 1e3 || !Number.isFinite(bonus.chance) || bonus.chance <= 0 || bonus.chance > 1)) return null;
-        if (!grade || grade.stars !== index + 1 || !Number.isSafeInteger(castIntervalMs) || castIntervalMs < 2500 || castIntervalMs > 3e4 || !Number.isSafeInteger(grade.required_user_level) || grade.required_user_level < 1 || grade.required_user_level > 79 || !Number.isSafeInteger(grade.stone_min) || !Number.isSafeInteger(grade.stone_max) || grade.stone_min < 1 || grade.stone_max < grade.stone_min || !Number.isSafeInteger(grade.boss_level) || grade.boss_level < 1 || !Number.isSafeInteger(grade.exp) || grade.exp <= (((_e = grades[index - 1]) == null ? void 0 : _e.exp) || 0) || !Number.isSafeInteger(grade.gold) || grade.gold <= (((_f = grades[index - 1]) == null ? void 0 : _f.gold) || 0) || !grade.skills || typeof grade.skills !== "object" || Array.isArray(grade.skills) || !Object.keys(grade.skills).length || Object.keys(grade.skills).some((key) => !/^[a-z][a-z0-9_]{0,79}$/.test(key) || !Number.isSafeInteger(grade.skills[key]) || grade.skills[key] < 1)) return null;
+        if (!grade || grade.stars !== index + 1 || !Number.isSafeInteger(castIntervalMs) || castIntervalMs < 2500 || castIntervalMs > 3e4 || !Number.isSafeInteger(grade.required_user_level) || grade.required_user_level < 1 || grade.required_user_level > 99 || !Number.isSafeInteger(grade.stone_min) || !Number.isSafeInteger(grade.stone_max) || grade.stone_min < 1 || grade.stone_max < grade.stone_min || !Number.isSafeInteger(grade.boss_level) || grade.boss_level < 1 || !Number.isSafeInteger(grade.exp) || grade.exp <= (((_f = grades[index - 1]) == null ? void 0 : _f.exp) || 0) || !Number.isSafeInteger(grade.gold) || grade.gold <= (((_g = grades[index - 1]) == null ? void 0 : _g.gold) || 0) || !grade.skills || typeof grade.skills !== "object" || Array.isArray(grade.skills) || !Object.keys(grade.skills).length || Object.keys(grade.skills).some((key) => !/^[a-z][a-z0-9_]{0,79}$/.test(key) || !Number.isSafeInteger(grade.skills[key]) || grade.skills[key] < 1)) return null;
         const bestGrade = ranks == null ? void 0 : ranks[[arc.id, stage.id, gradeId].join(":")];
         grades.push(__spreadProps(__spreadValues({
           id: gradeId,
@@ -15226,7 +15366,7 @@ function ruinsArenaValid(arena) {
   return Array.isArray(size) && size.length === 2 && Number.isFinite(size[0]) && size[0] >= 720 && size[0] <= 1e4 && Number.isFinite(size[1]) && size[1] >= 1280 && size[1] <= 1e4 && Number.isFinite(arena.edge_margin) && arena.edge_margin > 0 && arena.edge_margin < size[1] * 0.1 && Number.isFinite(arena.spawn_gap) && arena.spawn_gap > 0 && arena.spawn_gap < size[1];
 }
 function ruinsCombatSnapshot(nk, profile, items, owned, heroId, stage, grade, userId = "") {
-  var _a, _b;
+  var _a, _b, _c;
   const arena = (_b = stage.arena) != null ? _b : (_a = readContentConfig(nk, "trial_tower")) == null ? void 0 : _a.arena;
   if (!ruinsArenaValid(arena)) return null;
   const level = Math.max(1, Math.min(progressionMaxHeroLevel(nk), Number(owned.level) || 1));
@@ -15245,6 +15385,7 @@ function ruinsCombatSnapshot(nk, profile, items, owned, heroId, stage, grade, us
     return null;
   const boss = {};
   for (const key of ["hp", "atk", "def"]) boss[key] = stage.boss_base[key] + (grade.boss_level - 1) * stage.boss_growth[key];
+  boss.move_speed = (_c = stage.boss_base.move_speed) != null ? _c : 260;
   return { attributes, boss_attributes: boss, arena, meridian_snapshot: meridianSnap, hero_element_profile: {
     affinities: cpObject(profile.element_affinities),
     levels: cpObject(profile.elements)
@@ -17365,6 +17506,23 @@ function economyWaveNativeRefs(value, atlas, ids, depth = 0, budget = { nodes: 0
   }
   for (const key of Object.keys(object)) economyWaveNativeRefs(object[key], atlas, ids, depth + 1, budget);
 }
+function economyWaveNeededLevels(value, needed, depth = 0) {
+  if (depth > 16 || value === null || typeof value !== "object") return;
+  if (Array.isArray(value)) {
+    for (const child of value) economyWaveNeededLevels(child, needed, depth + 1);
+    return;
+  }
+  const object = value;
+  if (typeof object.skill_id === "string") {
+    const id = object.skill_id;
+    if (!Number.isInteger(object.level) || Number(object.level) < 1) needed.set(id, null);
+    else if (needed.get(id) !== null) {
+      if (!needed.has(id)) needed.set(id, /* @__PURE__ */ new Set());
+      needed.get(id).add(Number(object.level));
+    }
+  }
+  for (const child of Object.values(object)) economyWaveNeededLevels(child, needed, depth + 1);
+}
 function economyCampaignResolveWave(doc, framework, difficulty, seed, version) {
   var _a, _b, _c;
   if (((_a = doc == null ? void 0 : doc.stage_rules) == null ? void 0 : _a.stage_designer_version) === 1) return campaignResolve(doc, framework, difficulty, seed, version);
@@ -17430,6 +17588,7 @@ function economyCampaignReadWaveInputs(input) {
   }
 }
 function economyCampaignWaveInputs(document, frameworkInput, difficulty, runId, contentVersion) {
+  var _a, _b, _c, _d, _e;
   const doc = economyHeroObject(document), framework = economyHeroObject(frameworkInput);
   economyMatchUuid(runId);
   economyCampaignText(contentVersion, 128);
@@ -17450,12 +17609,48 @@ function economyCampaignWaveInputs(document, frameworkInput, difficulty, runId, 
       total_exp: plan.total_exp
     });
   }
+  const frozenDoc = ecCopy(doc);
+  const frozenTemplates = {};
+  if (((_a = frozenDoc.stage_rules) == null ? void 0 : _a.stage_designer_version) !== 1) {
+    for (const wave of frozenDoc.waves) {
+      wave.entries = wave.entries.map((entry) => {
+        const effective = ecEffectiveEntry(entry, (entry.difficulty_overrides || {})[difficulty] || {});
+        delete effective.difficulty_overrides;
+        return effective;
+      });
+    }
+    const frozenPlan = economyCampaignResolveWave(frozenDoc, framework, difficulty, seed, contentVersion);
+    if (frozenPlan.total_count !== plan.total_count || frozenPlan.total_exp !== plan.total_exp)
+      throw Error("MATCH_WAVE_INPUTS_INVALID");
+    if (((_b = frozenDoc.stage_rules) == null ? void 0 : _b.enemy_framework_version) === 2) {
+      const repeated = /* @__PURE__ */ new Map(), references = /* @__PURE__ */ new Map();
+      for (const wave of frozenDoc.waves) for (const entry of wave.entries) {
+        if (!Array.isArray(entry.skills) || !Array.isArray(entry.elements) || entry.elements.length !== 1 || entry.random_elements) continue;
+        const identity = JSON.stringify([entry.elements[0], entry.skills]);
+        repeated.set(identity, (repeated.get(identity) || 0) + 1);
+      }
+      for (const wave of frozenDoc.waves) for (const entry of wave.entries) {
+        if (!Array.isArray(entry.skills) || !Array.isArray(entry.elements) || entry.elements.length !== 1 || entry.random_elements) continue;
+        const identity = JSON.stringify([entry.elements[0], entry.skills]);
+        if ((repeated.get(identity) || 0) < 2) continue;
+        let id = references.get(identity);
+        if (!id) {
+          id = "frozen_loadout_" + (references.size + 1);
+          if ((framework.loadout_templates || {})[id] !== void 0 || references.size >= 64) continue;
+          references.set(identity, id);
+          frozenTemplates[id] = { [entry.elements[0]]: entry.skills };
+        }
+        delete entry.skills;
+        entry.loadout_template_id = id;
+      }
+    }
+  }
   const species = /* @__PURE__ */ new Set(), skills = /* @__PURE__ */ new Set(), templates = /* @__PURE__ */ new Set();
-  const atlas = economyHeroObject(framework.skill_atlas), pool = economyHeroObject(framework.loadout_templates || {});
-  for (const wave of doc.waves) for (const entry of wave.entries) {
+  const atlas = economyHeroObject(framework.skill_atlas), pool = Object.assign({}, economyHeroObject(framework.loadout_templates || {}), frozenTemplates);
+  for (const wave of frozenDoc.waves) for (const entry of wave.entries) {
     species.add(String(entry.species_id));
     const overrides = economyHeroObject(entry.difficulty_overrides || {});
-    for (const mode of ["normal", "epic", "legend"]) {
+    for (const mode of ((_c = frozenDoc.stage_rules) == null ? void 0 : _c.stage_designer_version) === 1 ? ["normal", "epic", "legend"] : [difficulty]) {
       const effective = ecEffectiveEntry(entry, overrides[mode] || {});
       let branches;
       if (effective.loadout_template_id) {
@@ -17487,6 +17682,23 @@ function economyCampaignWaveInputs(document, frameworkInput, difficulty, runId, 
   if (species.size > 64 || skills.size > 128 || templates.size > 64) throw Error("MATCH_WAVE_INPUTS_LIMIT");
   for (const id of Array.from(skills).sort()) selected.skill_atlas[id] = atlas[id];
   for (const id of Array.from(templates).sort()) selected.loadout_templates[id] = pool[id];
+  if (((_d = frozenDoc.stage_rules) == null ? void 0 : _d.enemy_framework_version) === 2 && ((_e = frozenDoc.stage_rules) == null ? void 0 : _e.stage_designer_version) !== 1) {
+    const needed = /* @__PURE__ */ new Map();
+    economyWaveNeededLevels(frozenDoc, needed);
+    economyWaveNeededLevels(selected.loadout_templates, needed);
+    economyWaveNeededLevels(selected.native_defaults, needed);
+    economyWaveNeededLevels(selected.enemy_skill_bindings, needed);
+    economyWaveNeededLevels(selected.species, needed);
+    for (const id of skills) {
+      const required = needed.get(id), definition = economyHeroObject(atlas[id]);
+      if (required instanceof Set && required.size > 0 && Array.isArray(definition.levels))
+        selected.skill_atlas[id] = Object.assign(
+          {},
+          definition,
+          { levels: definition.levels.filter((row) => required.has(Number(row.level))) }
+        );
+    }
+  }
   return economyCampaignReadWaveInputs({
     version: 1,
     run_id: runId,
@@ -17494,7 +17706,7 @@ function economyCampaignWaveInputs(document, frameworkInput, difficulty, runId, 
     difficulty_id: difficulty,
     content_version: contentVersion,
     seed,
-    document: doc,
+    document: frozenDoc,
     framework: selected,
     total_count: plan.total_count,
     total_exp: plan.total_exp
@@ -17881,6 +18093,7 @@ function economyCampaignSnapshot(nk, userId, heroId, profile, heroes, inventory,
       stamina_cost: sw.stamina_cost,
       settlement_inputs: { version: 2, stamina: rel.rules.stamina, boosts: economyCampaignBoostInputs(profVal.gameplay_boosts), roadmap }
     };
+    if (economyCampaignJsonbSize(snapshot2) > 524288) throw Error("MATCH_CAMPAIGN_SOURCE_LIMIT");
     return snapshot2;
   }
   let captured = null, calls = 0;
@@ -18476,7 +18689,7 @@ function upgradeThanLuanPlan(ctx, _logger, nk, payload, operation) {
   if (typeof writePlayerLeaderboardRecords === "function") {
     try {
       const committed = operation ? JSON.parse(result).profile : profile;
-      writePlayerLeaderboardRecords(nk, ctx.userId, committed, committed.display_name);
+      writePlayerLeaderboardRecords(nk, ctx.userId, committed, committed.display_name, true, upgraded ? 1 : 0);
     } catch (_e) {
       _logger.warn("Phap Tac committed; leaderboard refresh deferred until profile sync.");
     }
@@ -21769,14 +21982,20 @@ var __spreadValues = (a, b) => {
 function getLeaderboardRealmTitle(level) {
   const safeLvl = Math.max(1, Math.floor(level));
   const tier = safeLvl < 10 ? safeLvl : safeLvl % 10 + 1;
-  if (safeLvl >= 70) return `Ch\xE2n Ti\xEAn T\u1EA7ng ${tier}`;
-  if (safeLvl >= 60) return `B\xE1n Ti\xEAn T\u1EA7ng ${tier}`;
-  if (safeLvl >= 50) return `\u0110\u1ED9 Ki\u1EBFp T\u1EA7ng ${tier}`;
-  if (safeLvl >= 40) return `H\xF3a Th\u1EA7n T\u1EA7ng ${tier}`;
-  if (safeLvl >= 30) return `Nguy\xEAn Anh T\u1EA7ng ${tier}`;
-  if (safeLvl >= 20) return `K\u1EBFt \u0110an T\u1EA7ng ${tier}`;
-  if (safeLvl >= 10) return `Tr\xFAc C\u01A1 T\u1EA7ng ${tier}`;
-  return `Luy\u1EC7n Kh\xED T\u1EA7ng ${tier}`;
+  const realms = [
+    "Luy\u1EC7n Kh\xED",
+    "Tr\xFAc C\u01A1",
+    "Kim \u0110an",
+    "Nguy\xEAn Anh",
+    "H\xF3a Th\u1EA7n",
+    "Luy\u1EC7n H\u01B0",
+    "H\u1EE3p Th\u1EC3",
+    "\u0110\u1EA1i Th\u1EEBa",
+    "\u0110\u1ED9 Ki\u1EBFp",
+    "Ch\xE2n Ti\xEAn"
+  ];
+  const realm = realms[Math.min(realms.length - 1, Math.floor(safeLvl / 10))];
+  return `${realm} T\u1EA7ng ${tier}`;
 }
 function formatThousandsNumber(num) {
   return Math.floor(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -21796,6 +22015,7 @@ function combatPowerBoard(id) {
 const VALID_LEADERBOARD_IDS = [
   "cultivation_realm",
   "campaign_stage",
+  "enlightenment",
   "combat_power",
   "combat_power_v2",
   "best_wave",
@@ -21823,6 +22043,39 @@ function leaderboardRecordScore(rec, fallback) {
     if (Number.isSafeInteger(parsed) && parsed >= 0) return parsed;
   }
   return fallback;
+}
+function readEnlightenmentScore(nk, userId, profile) {
+  const roots = srCurrentRoots(nk).filter((root) => root.active);
+  if (!roots.length) throw new Error("Spirit root configuration unavailable");
+  const owned = cpObject(profile.elements);
+  let spiritRoots = 0;
+  for (const root of roots) {
+    const level = Number(Object.prototype.hasOwnProperty.call(owned, root.id) ? owned[root.id] : 0);
+    if (!Number.isSafeInteger(level) || level < 0 || level > root.max_level) throw new Error("Invalid spirit root progress");
+    spiritRoots += level;
+  }
+  const meridianBundle = mrdReadBundle(nk);
+  if (!meridianBundle || mrdValidateBundle(meridianBundle)) throw new Error("Meridian configuration unavailable");
+  const meridianProgress = mrdReadPlayerRows(nk, userId, profile);
+  const meridianNodes = meridianBundle.nodes.filter((node) => node.role !== "root" && meridianProgress[node.id] && meridianProgress[node.id].unlocked === true).length;
+  if (!Number.isSafeInteger(meridianNodes) || meridianNodes < 0) throw new Error("Invalid meridian progress");
+  const thanConfig = thanLuanConfig(nk);
+  const thanLuan = Number(cpObject(profile.than_luan).level || 0);
+  if (!Number.isSafeInteger(thanLuan) || thanLuan < 0 || thanLuan > Number(thanConfig.max_level))
+    throw new Error("Invalid Than Luan progress");
+  return { score: spiritRoots + meridianNodes + thanLuan, spirit_roots: spiritRoots, meridian_nodes: meridianNodes, than_luan: thanLuan };
+}
+function previousEnlightenmentScore(nk, userId, current, progressDelta) {
+  try {
+    const listed = nk.leaderboardRecordsList("enlightenment", [userId], 1, "", 0);
+    const prior = cpArray(listed.ownerRecords).concat(cpArray(listed.records)).find((row) => row.ownerId === userId);
+    return prior ? leaderboardRecordScore(prior, current) : Math.max(0, current - progressDelta);
+  } catch (error) {
+    const message = String(error).toLowerCase();
+    if (message.indexOf("not found") >= 0 || message.indexOf("does not exist") >= 0)
+      return Math.max(0, current - progressDelta);
+    throw error;
+  }
 }
 function syncAllStoredProfilesToLeaderboards(nk, logger) {
   if (nk.__characterContext) throw new Error("Use a server-scoped rebuild job instead of scanning every profile");
@@ -21856,7 +22109,49 @@ function syncAllStoredProfilesToLeaderboards(nk, logger) {
     return -1;
   }
 }
-function writePlayerLeaderboardRecords(nk, userId, profile, displayName, weeklyActive = true) {
+function refreshMissingServerCombatPowerRecords(nk, logger, scope) {
+  const board = scope.serverId + ":g" + scope.generation + ":combat_power_v2";
+  const missing = nk.sqlQuery(`SELECT c.account_id AS user_id FROM player_characters c
+        JOIN storage s ON s.user_id=c.account_id AND s.collection='player_profiles'
+            AND s.key=c.server_id||':g'||c.generation||':main'
+        LEFT JOIN leaderboard_record r ON r.leaderboard_id=$3 AND r.owner_id=c.account_id
+            AND r.expiry_time>clock_timestamp()
+        WHERE c.server_id=$1 AND c.generation=$2 AND c.status='ready' AND r.owner_id IS NULL
+        ORDER BY c.account_id LIMIT 100`, [scope.serverId, scope.generation, board]);
+  if (!missing.length) return { refreshed: 0, failed: 0 };
+  const catalog = readCombatPowerCatalog(nk);
+  let refreshed = 0, failed = 0;
+  for (const row of missing) {
+    try {
+      const userId = String(row.user_id);
+      const runtime = characterRuntime(nk, { accountId: userId, serverId: scope.serverId, generation: scope.generation });
+      const stored = runtime.storageRead([{ collection: "player_profiles", key: "main", userId }]);
+      if (!stored.length) throw new Error("Missing character profile");
+      const profile = stored[0].value || {};
+      const power = readPlayerCombatPower(runtime, userId, profile, catalog);
+      if (!power || power.configured !== true || !Number.isSafeInteger(power.score) || power.score < 0)
+        throw new Error("Combat power configuration unavailable");
+      const identity = resolveLeaderboardPlayerIdentity(runtime, userId, profile);
+      runtime.leaderboardRecordWrite("combat_power_v2", userId, identity.name, power.score, 0, {
+        display_name: identity.name,
+        avatar_url: identity.avatarUrl,
+        hero_id: identity.avatarUrl,
+        vip: identity.vip,
+        level: identity.level,
+        realm: identity.realmTitle,
+        combat_power: power.score,
+        power_version: power.version,
+        power_hero_id: power.hero_id
+      });
+      refreshed++;
+    } catch (_error) {
+      failed++;
+      logger.warn("Weekly combat power refresh failed for a character");
+    }
+  }
+  return { refreshed, failed };
+}
+function writePlayerLeaderboardRecords(nk, userId, profile, displayName, weeklyActive = true, progressDelta = 0) {
   const identity = resolveLeaderboardPlayerIdentity(nk, userId, profile, displayName);
   const { name, level, vip, avatarUrl: heroId, realmTitle } = identity;
   let highestStage = 1;
@@ -21870,6 +22165,8 @@ function writePlayerLeaderboardRecords(nk, userId, profile, displayName, weeklyA
     throw new Error("Combat power configuration unavailable");
   }
   const combatPower = Number(power.score || 0);
+  const enlightenment = readEnlightenmentScore(nk, userId, profile);
+  const previousEnlightenment = weeklyActive ? previousEnlightenmentScore(nk, userId, enlightenment.score, progressDelta) : enlightenment.score;
   const metadata = {
     display_name: name,
     avatar_url: heroId,
@@ -21882,13 +22179,20 @@ function writePlayerLeaderboardRecords(nk, userId, profile, displayName, weeklyA
     power_version: power.version,
     power_hero_id: power.hero_id
   };
+  metadata.enlightenment_detail = { spirit_roots: enlightenment.spirit_roots, meridian_nodes: enlightenment.meridian_nodes, than_luan: enlightenment.than_luan };
   nk.leaderboardRecordWrite("cultivation_realm", userId, name, level, 0, metadata);
   nk.leaderboardRecordWrite("campaign_stage", userId, name, highestStage, 0, metadata);
   nk.leaderboardRecordWrite("combat_power_v2", userId, name, combatPower, 0, metadata);
+  nk.leaderboardRecordWrite("enlightenment", userId, name, enlightenment.score, 0, metadata);
   if (weeklyActive && typeof recordWeeklyLeaderboardScores === "function") {
-    recordWeeklyLeaderboardScores(nk, userId, name, { cultivation_realm: level, campaign_stage: highestStage, combat_power: combatPower });
+    recordWeeklyLeaderboardScores(nk, userId, name, {
+      cultivation_realm: level,
+      campaign_stage: highestStage,
+      combat_power: combatPower,
+      enlightenment: { total: enlightenment.score, previous: previousEnlightenment }
+    });
   }
-  return { metadata, power, level, highestStage, combatPower, name };
+  return { metadata, power, level, highestStage, combatPower, enlightenment, name };
 }
 function writeStageRunLeaderboardRecords(nk, userId, profile, runStats, displayName, weeklyActive = true) {
   if (!runStats || runStats.is_training) return null;
@@ -21945,8 +22249,10 @@ const syncPlayerLeaderboards = (ctx, logger, nk, _payload) => {
     scores: {
       cultivation_realm: result.level,
       campaign_stage: result.highestStage,
+      enlightenment: result.enlightenment.score,
       combat_power: result.combatPower
     },
+    enlightenment_detail: result.enlightenment,
     metadata: result.metadata,
     combat_power_detail: result.power
   });
@@ -21992,6 +22298,7 @@ const getLeaderboardRecords = (ctx, logger, nk, payload) => {
         vip: Number(meta.vip || 0),
         level: Number(meta.level || r.score),
         score: r.score,
+        enlightenment_detail: meta.enlightenment_detail || null,
         display_score: formatLeaderboardScore(boardId, r.score, meta)
       });
     }
@@ -22034,6 +22341,7 @@ const getLeaderboardRecords = (ctx, logger, nk, payload) => {
             vip: Number(meta.vip || 0),
             level: Number(meta.level || rawRec.score),
             score: rawRec.score,
+            enlightenment_detail: meta.enlightenment_detail || null,
             display_score: formatLeaderboardScore(boardId, rawRec.score, meta)
           };
         }
@@ -22058,13 +22366,20 @@ const rpcSyncAllLeaderboards = (ctx, logger, nk, _payload) => {
 };
 
 function createLeaderboards(nk, logger) {
+  const createBoard = (id, authoritative, operator, reset, metadata = {}) => {
+    try {
+      nk.leaderboardCreate(id, authoritative, "desc", operator, reset, metadata);
+    } catch (_error) {
+    }
+  };
   try {
-    nk.leaderboardCreate("best_wave", true, "desc", "best", "", {});
-    nk.leaderboardCreate("most_kills", true, "desc", "best", "", {});
-    nk.leaderboardCreate("total_wins", true, "desc", "incr", "", {});
-    nk.leaderboardCreate("cultivation_realm", false, "desc", "best", "", {});
-    nk.leaderboardCreate("campaign_stage", false, "desc", "best", "", {});
-    nk.leaderboardCreate("combat_power_v2", true, "desc", "set", "0 0 * * 1", { power_version: 2 });
+    createBoard("enlightenment", true, "set", "");
+    createBoard("best_wave", true, "best", "");
+    createBoard("most_kills", true, "best", "");
+    createBoard("total_wins", true, "incr", "");
+    createBoard("cultivation_realm", false, "best", "");
+    createBoard("campaign_stage", false, "best", "");
+    createBoard("combat_power_v2", true, "set", "0 0 * * 1", { power_version: 2 });
     if (typeof syncAllStoredProfilesToLeaderboards === "function") {
       syncAllStoredProfilesToLeaderboards(nk, logger);
     }
@@ -22090,7 +22405,7 @@ var __spreadValues = (a, b) => {
     }
   return a;
 };
-const WEEKLY_BOARDS = typeof LBR_BOARD_IDS !== "undefined" ? LBR_BOARD_IDS : ["cultivation_realm", "campaign_stage", "combat_power", "best_wave", "most_kills", "total_wins"];
+const WEEKLY_BOARDS = typeof LBR_BOARD_IDS !== "undefined" ? LBR_BOARD_IDS : ["cultivation_realm", "campaign_stage", "enlightenment", "combat_power", "best_wave", "most_kills", "total_wins"];
 function validWeeklyLeaderboardConfig(cfg) {
   if (!cfg || cfg.schema_version !== 1 && cfg.schema_version !== 2 || typeof cfg.enabled !== "boolean" || !Number.isSafeInteger(cfg.claim_days) || cfg.claim_days < 1 || cfg.claim_days > 90 || !cfg.boards || typeof cfg.boards !== "object" || Array.isArray(cfg.boards)) return false;
   const boardKeys = Object.keys(cfg.boards);
@@ -22147,8 +22462,9 @@ CREATE TABLE IF NOT EXISTS weekly_leaderboard_periods (
 CREATE TABLE IF NOT EXISTS weekly_leaderboard_scores (
     period_id BIGINT NOT NULL REFERENCES weekly_leaderboard_periods(period_id), board_id TEXT NOT NULL,
     user_id UUID NOT NULL, score BIGINT NOT NULL CHECK(score >= 0), achieved_at TIMESTAMPTZ NOT NULL,
-    display_name TEXT NOT NULL, PRIMARY KEY(period_id,board_id,user_id)
+    display_name TEXT NOT NULL, baseline_score BIGINT, PRIMARY KEY(period_id,board_id,user_id)
 );
+ALTER TABLE weekly_leaderboard_scores ADD COLUMN IF NOT EXISTS baseline_score BIGINT;
 CREATE INDEX IF NOT EXISTS weekly_leaderboard_rank_idx ON weekly_leaderboard_scores(period_id,board_id,score DESC,achieved_at,user_id);
 CREATE TABLE IF NOT EXISTS weekly_leaderboard_awards (
     period_id BIGINT NOT NULL REFERENCES weekly_leaderboard_periods(period_id), board_id TEXT NOT NULL,
@@ -22175,7 +22491,8 @@ BEGIN
         FROM (
             SELECT s.*, ROW_NUMBER() OVER(PARTITION BY board_id ORDER BY score DESC,achieved_at,user_id) AS position
             FROM weekly_leaderboard_scores s JOIN users u ON u.id=s.user_id
-            WHERE s.period_id=p.period_id AND COALESCE(u.disable_time,to_timestamp(0))<=to_timestamp(0)
+            WHERE s.period_id=p.period_id AND (s.board_id<>'enlightenment' OR s.score>0)
+                AND COALESCE(u.disable_time,to_timestamp(0))<=to_timestamp(0)
                 AND NOT EXISTS(SELECT 1 FROM account_link_state a WHERE a.user_id=s.user_id AND a.status IN('archived','deleting'))
         ) ranked
         CROSS JOIN LATERAL jsonb_array_elements(COALESCE(p.config->'boards'->ranked.board_id->'tiers', '[]'::JSONB)) tier
@@ -22196,17 +22513,29 @@ BEGIN
 END $weekly$;
 CREATE OR REPLACE FUNCTION weekly_leaderboard_record(uid UUID, points JSONB, player_name TEXT, cfg JSONB, release_version BIGINT) RETURNS BIGINT
 LANGUAGE plpgsql AS $weekly$
-DECLARE active_id BIGINT; entry RECORD; frozen JSONB; ts TIMESTAMPTZ;
+DECLARE active_id BIGINT; entry RECORD; frozen JSONB; ts TIMESTAMPTZ; total BIGINT; prior BIGINT;
 BEGIN
     active_id := weekly_leaderboard_tick(cfg,release_version);
     IF active_id IS NULL THEN RETURN NULL; END IF;
     SELECT config INTO frozen FROM weekly_leaderboard_periods WHERE period_id=active_id AND status='open';
     IF frozen IS NULL THEN RETURN NULL; END IF;
     ts := clock_timestamp();
-    FOR entry IN SELECT key,value FROM jsonb_each_text(points) LOOP
-        IF COALESCE((frozen->'boards'->entry.key->>'enabled')::BOOL,FALSE) AND entry.value::BIGINT>=0 THEN
+    FOR entry IN SELECT key,value FROM jsonb_each(points) LOOP
+        IF NOT COALESCE((frozen->'boards'->entry.key->>'enabled')::BOOL,FALSE) THEN CONTINUE; END IF;
+        IF entry.key='enlightenment' THEN
+            total:=(entry.value->>'total')::BIGINT;prior:=(entry.value->>'previous')::BIGINT;
+            IF total<0 OR prior<0 THEN CONTINUE; END IF;
+            INSERT INTO weekly_leaderboard_scores(period_id,board_id,user_id,score,achieved_at,display_name,baseline_score)
+            VALUES(active_id,entry.key,uid,GREATEST(0,total-prior),ts,player_name,prior)
+            ON CONFLICT(period_id,board_id,user_id) DO UPDATE SET
+                score=GREATEST(0,total-COALESCE(weekly_leaderboard_scores.baseline_score,prior)),
+                achieved_at=CASE WHEN weekly_leaderboard_scores.score=GREATEST(0,total-COALESCE(weekly_leaderboard_scores.baseline_score,prior))
+                    THEN weekly_leaderboard_scores.achieved_at ELSE EXCLUDED.achieved_at END,
+                display_name=EXCLUDED.display_name,
+                baseline_score=COALESCE(weekly_leaderboard_scores.baseline_score,prior);
+        ELSIF (entry.value #>> '{}')::BIGINT>=0 THEN
             INSERT INTO weekly_leaderboard_scores(period_id,board_id,user_id,score,achieved_at,display_name)
-            VALUES(active_id,entry.key,uid,entry.value::BIGINT,ts,player_name)
+            VALUES(active_id,entry.key,uid,(entry.value #>> '{}')::BIGINT,ts,player_name)
             ON CONFLICT(period_id,board_id,user_id) DO UPDATE SET score=EXCLUDED.score,
                 achieved_at=CASE WHEN weekly_leaderboard_scores.score=EXCLUDED.score THEN weekly_leaderboard_scores.achieved_at ELSE EXCLUDED.achieved_at END,
                 display_name=EXCLUDED.display_name;
@@ -22227,7 +22556,9 @@ function recordWeeklyLeaderboardScores(nk, userId, name, scores) {
   const keys = scores && typeof scores === "object" && !Array.isArray(scores) ? Object.keys(scores) : [];
   if (!keys.length) throw new Error("Invalid weekly score");
   for (const board of keys) {
-    if (WEEKLY_BOARDS.indexOf(board) < 0 || !Number.isSafeInteger(scores[board]) || scores[board] < 0) {
+    const value = scores[board];
+    const valid = board === "enlightenment" ? value && Number.isSafeInteger(value.total) && value.total >= 0 && Number.isSafeInteger(value.previous) && value.previous >= 0 : Number.isSafeInteger(value) && value >= 0;
+    if (WEEKLY_BOARDS.indexOf(board) < 0 || !valid) {
       throw new Error("Invalid weekly score");
     }
   }
@@ -22269,7 +22600,8 @@ const readWeeklyLeaderboardRewards = (ctx, _logger, nk, payload) => {
   const ranks = period ? nk.sqlQuery(`SELECT * FROM (
         SELECT s.user_id::TEXT,s.display_name,s.score,ROW_NUMBER() OVER(ORDER BY s.score DESC,s.achieved_at,s.user_id) AS rank
         FROM weekly_leaderboard_scores s JOIN users u ON u.id=s.user_id
-        WHERE s.period_id=$1 AND s.board_id=$2 AND COALESCE(u.disable_time,to_timestamp(0))<=to_timestamp(0)
+        WHERE s.period_id=$1 AND s.board_id=$2 AND (s.board_id<>'enlightenment' OR s.score>0)
+            AND COALESCE(u.disable_time,to_timestamp(0))<=to_timestamp(0)
             AND NOT EXISTS(SELECT 1 FROM account_link_state a WHERE a.user_id=s.user_id AND a.status IN('archived','deleting'))
         ) ranked WHERE rank<=50 OR user_id=$3 ORDER BY rank`, [period.period_id, board, ctx.userId]) : [];
   const awards = nk.sqlQuery(`SELECT period_id,board_id,rank,score,rewards,EXTRACT(EPOCH FROM expires_at)*1000 AS expires_at_ms,
@@ -22426,7 +22758,7 @@ const claimWeeklyLeaderboardReward = (ctx, logger, nk, payload) => {
     return JSON.stringify({ success: false, code: 503, message: "Ch\u01B0a th\u1EC3 nh\u1EADn th\u01B0\u1EDFng tu\u1EA7n. Vui l\xF2ng t\u1EA3i l\u1EA1i v\xE0 th\u1EED l\u1EA1i." });
   }
 };
-const weeklyLeaderboardTickRpc = (ctx, _logger, nk, _payload) => {
+const weeklyLeaderboardTickRpc = (ctx, logger, nk, _payload) => {
   if (ctx.userId && !isConfigAdmin(ctx)) return JSON.stringify({ success: false, code: 403, message: "Forbidden" });
   if (ctx.env && ctx.env.MULTI_SERVER_ENABLED === "true") {
     const servers = nk.sqlQuery("SELECT server_id,generation FROM game_servers WHERE status='open' ORDER BY server_id", []);
@@ -22434,7 +22766,11 @@ const weeklyLeaderboardTickRpc = (ctx, _logger, nk, _payload) => {
     for (const server of servers) {
       const scope = { accountId: ctx.userId || "scheduler", serverId: server.server_id, generation: Number(server.generation) };
       try {
-        results.push(withServerRequest(nk, scope, () => Object.assign({ server_id: scope.serverId, generation: scope.generation }, tickServerWeekly(nk, scope))));
+        results.push(withServerRequest(nk, scope, () => {
+          const period = tickServerWeekly(nk, scope);
+          const power = refreshMissingServerCombatPowerRecords(nk, logger, scope);
+          return Object.assign({ server_id: scope.serverId, generation: scope.generation, combat_power_refresh: power }, period);
+        }));
       } catch (error) {
         results.push({ server_id: scope.serverId, error: String(error) });
       }
@@ -23379,16 +23715,24 @@ const REALM_MILESTONE_DEFAULTS = {
       "body": "Ch\xFAc m\u1EEBng \u0111\u1EA1o h\u1EEFu \u0111\u1EB7t ch\xE2n t\u1EDBi c\u1EA3nh gi\u1EDBi cao h\u01A1n! C\xE0ng g\u1EA7n thi\xEAn \u0111\u1EA1o, ng\u01B0\u1EDDi tu h\xE0nh c\xE0ng nh\u1EADn ra s\u1EE9c m\u1EA1nh lu\xF4n \u0111i c\xF9ng tr\xE1ch nhi\u1EC7m. Ph\xEDa sau nh\u1EEFng cu\u1ED9c tranh \u0111\u1EA5u c\xF2n c\xF3 b\xED m\u1EADt c\u1EE7a th\u1EBF gi\u1EDBi n\xE0y \u0111ang ch\u1EDD \u0111\u01B0\u1EE3c kh\xE1m ph\xE1."
     },
     "50": {
-      "title": "Ch\xFAc m\u1EEBng \u0111\u1ED9t ph\xE1 \u2014 Lv.50",
-      "body": "Ch\xFAc m\u1EEBng \u0111\u1EA1o h\u1EEFu \u0111\u1ED9t ph\xE1 th\xE0nh c\xF4ng! Ti\xEAn l\u1ED9 ti\u1EBFp t\u1EE5c r\u1ED9ng m\u1EDF t\u1EDBi \u0110\u1ED9 Ki\u1EBFp v\xE0 B\xE1n Ti\xEAn. H\xE3y ti\u1EBFp t\u1EE5c t\xEDch l\u0169y c\u0103n c\u01A1, chu\u1EA9n b\u1ECB cho nh\u1EEFng t\u1EA7ng thi\xEAn ki\u1EBFp ti\u1EBFp theo."
+      "title": "Ch\xFAc m\u1EEBng \u0111\u1ED9t ph\xE1 \u2014 Lv.50 \u2014 Luy\u1EC7n H\u01B0",
+      "body": "Ch\xFAc m\u1EEBng \u0111\u1EA1o h\u1EEFu v\u01B0\u1EE3t thi\xEAn ki\u1EBFp, ti\u1EBFn v\xE0o Luy\u1EC7n H\u01B0 \u1EDF c\u1EA5p 50! H\xE3y ti\u1EBFp t\u1EE5c t\xEDch l\u0169y tu vi v\xE0 t\xF4i luy\u1EC7n c\u0103n c\u01A1 tr\xEAn con \u0111\u01B0\u1EDDng \u0111\u1EA1t Ch\xE2n Ti\xEAn c\u1EA5p 99."
     },
     "60": {
-      "title": "Ch\xFAc m\u1EEBng \u0111\u1ED9t ph\xE1 \u2014 Lv.60 \u2014 B\xE1n Ti\xEAn",
-      "body": "Ch\xFAc m\u1EEBng \u0111\u1EA1o h\u1EEFu v\u01B0\u1EE3t thi\xEAn ki\u1EBFp, \u0111\u1EA1t c\u1EA5p 60 B\xE1n Ti\xEAn! Ti\u1EBFn l\u1ED9 ph\xEDa tr\u01B0\u1EDBc ch\u1EC9 c\xF2n m\u1ED9t b\u01B0\u1EDBc t\u1EDBi Ch\xE2n Ti\xEAn; h\xE3y gi\u1EEF v\u1EEFng \u0111\u1EA1o t\xE2m v\xE0 ti\u1EBFp t\u1EE5c t\xF4i luy\u1EC7n c\u0103n c\u01A1."
+      "title": "Ch\xFAc m\u1EEBng \u0111\u1ED9t ph\xE1 \u2014 Lv.60 \u2014 H\u1EE3p Th\u1EC3",
+      "body": "Ch\xFAc m\u1EEBng \u0111\u1EA1o h\u1EEFu v\u01B0\u1EE3t thi\xEAn ki\u1EBFp, ti\u1EBFn v\xE0o H\u1EE3p Th\u1EC3 \u1EDF c\u1EA5p 60! H\xE3y ti\u1EBFp t\u1EE5c t\xEDch l\u0169y tu vi v\xE0 t\xF4i luy\u1EC7n c\u0103n c\u01A1 tr\xEAn con \u0111\u01B0\u1EDDng \u0111\u1EA1t Ch\xE2n Ti\xEAn c\u1EA5p 99."
     },
     "70": {
-      "title": "Ch\xFAc m\u1EEBng \u0111\u1ED9t ph\xE1 \u2014 Lv.70 \u2014 Ch\xE2n Ti\xEAn",
-      "body": "Ch\xFAc m\u1EEBng \u0111\u1EA1o h\u1EEFu v\u01B0\u1EE3t thi\xEAn ki\u1EBFp, \u0111\u1EA1t c\u1EA5p 70 Ch\xE2n Ti\xEAn! H\xE3y ti\u1EBFp t\u1EE5c t\xF4i luy\u1EC7n t\u1EDBi \u0111\u1EC9nh phong v\u1ECB di\u1EC7n Lv.79."
+      "title": "Ch\xFAc m\u1EEBng \u0111\u1ED9t ph\xE1 \u2014 Lv.70 \u2014 \u0110\u1EA1i Th\u1EEBa",
+      "body": "Ch\xFAc m\u1EEBng \u0111\u1EA1o h\u1EEFu v\u01B0\u1EE3t thi\xEAn ki\u1EBFp, ti\u1EBFn v\xE0o \u0110\u1EA1i Th\u1EEBa \u1EDF c\u1EA5p 70! H\xE3y ti\u1EBFp t\u1EE5c t\xEDch l\u0169y tu vi v\xE0 t\xF4i luy\u1EC7n c\u0103n c\u01A1 tr\xEAn con \u0111\u01B0\u1EDDng \u0111\u1EA1t Ch\xE2n Ti\xEAn c\u1EA5p 99."
+    },
+    "80": {
+      "title": "Ch\xFAc m\u1EEBng \u0111\u1ED9t ph\xE1 \u2014 Lv.80 \u2014 \u0110\u1ED9 Ki\u1EBFp",
+      "body": "Ch\xFAc m\u1EEBng \u0111\u1EA1o h\u1EEFu v\u01B0\u1EE3t thi\xEAn ki\u1EBFp, ti\u1EBFn v\xE0o \u0110\u1ED9 Ki\u1EBFp \u1EDF c\u1EA5p 80! H\xE3y ti\u1EBFp t\u1EE5c t\xEDch l\u0169y tu vi v\xE0 t\xF4i luy\u1EC7n c\u0103n c\u01A1 tr\xEAn con \u0111\u01B0\u1EDDng \u0111\u1EA1t Ch\xE2n Ti\xEAn c\u1EA5p 99."
+    },
+    "90": {
+      "title": "Ch\xFAc m\u1EEBng \u0111\u1ED9t ph\xE1 \u2014 Lv.90 \u2014 Ch\xE2n Ti\xEAn",
+      "body": "Ch\xFAc m\u1EEBng \u0111\u1EA1o h\u1EEFu v\u01B0\u1EE3t thi\xEAn ki\u1EBFp, ti\u1EBFn v\xE0o Ch\xE2n Ti\xEAn \u1EDF c\u1EA5p 90! H\xE3y ti\u1EBFp t\u1EE5c t\xEDch l\u0169y tu vi v\xE0 t\xF4i luy\u1EC7n c\u0103n c\u01A1 t\u1EDBi c\u1EA5p 99 vi\xEAn m\xE3n."
     }
   }
 };
@@ -23398,14 +23742,14 @@ function featureValidateConfig(config, realms) {
   for (const id of FEATURE_IDS) {
     if ((id === "ruins" || id === "meridian") && !Object.prototype.hasOwnProperty.call(config.features, id)) continue;
     const f = config.features[id];
-    if (!f || typeof f.enabled !== "boolean" || ["planned", "released"].indexOf(f.release_status) < 0 || f.required_user_level !== null && (!Number.isSafeInteger(f.required_user_level) || f.required_user_level < 1 || f.required_user_level > 79) || f.enabled && (f.required_user_level === null || f.release_status !== "released") || typeof f.display_name !== "string" || !f.display_name.trim() || f.display_name.length > 100 || typeof f.description !== "string" || f.description.length > 2e3 || typeof f.tour_id !== "string" || f.tour_id !== "" && !/^[a-z][a-z0-9_]{0,79}$/.test(f.tour_id) || ["dismiss_any", "guided"].indexOf(f.tour_mode) < 0 || typeof f.mail_title !== "string" || !f.mail_title.trim() || f.mail_title.length > 160 || typeof f.mail_body !== "string" || !f.mail_body.trim() || f.mail_body.length > 1e4) throw Error("FEATURE_CONFIG_INVALID:" + id);
+    if (!f || typeof f.enabled !== "boolean" || ["planned", "released"].indexOf(f.release_status) < 0 || f.required_user_level !== null && (!Number.isSafeInteger(f.required_user_level) || f.required_user_level < 1 || f.required_user_level > 99) || f.enabled && (f.required_user_level === null || f.release_status !== "released") || typeof f.display_name !== "string" || !f.display_name.trim() || f.display_name.length > 100 || typeof f.description !== "string" || f.description.length > 2e3 || typeof f.tour_id !== "string" || f.tour_id !== "" && !/^[a-z][a-z0-9_]{0,79}$/.test(f.tour_id) || ["dismiss_any", "guided"].indexOf(f.tour_mode) < 0 || typeof f.mail_title !== "string" || !f.mail_title.trim() || f.mail_title.length > 160 || typeof f.mail_body !== "string" || !f.mail_body.trim() || f.mail_body.length > 1e4) throw Error("FEATURE_CONFIG_INVALID:" + id);
     if (f.tour_id) {
       if (tours.indexOf(f.tour_id) >= 0) throw Error("DUPLICATE_TOUR");
       tours.push(f.tour_id);
     }
   }
   if (Object.keys(config.features).some((id) => FEATURE_IDS.indexOf(id) < 0)) throw Error("UNKNOWN_FEATURE");
-  for (const level of ["10", "20", "30", "40", "50", "60", "70"]) {
+  for (const level of ["10", "20", "30", "40", "50", "60", "70", "80", "90"]) {
     const r = realms.milestones[level];
     if (!r || typeof r.title !== "string" || !r.title.trim() || r.title.length > 160 || typeof r.body !== "string" || !r.body.trim() || r.body.length > 1e4) throw Error("REALM_CONFIG_INVALID");
   }
@@ -23454,7 +23798,7 @@ function featurePrepareWriteBatch(base, userId, input) {
     if (migrating && f.tour_id && state.completed_tours.indexOf(f.tour_id) < 0) state.completed_tours.push(f.tour_id);
   });
   const history = profile.value.breakthrough && profile.value.breakthrough.history;
-  if (Array.isArray(history)) for (const level of ["10", "20", "30", "40", "50", "60", "70"]) {
+  if (Array.isArray(history)) for (const level of ["10", "20", "30", "40", "50", "60", "70", "80", "90"]) {
     if (!history.some((h) => Number(h.level) === Number(level))) continue;
     const r = c.realms[level];
     send({ source_id: "realm_breakthrough:" + level, source_type: "realm_breakthrough", title: r.title, body: r.body });
@@ -27090,7 +27434,7 @@ function ecValidateEntry(entry, framework, stage) {
   for (const branch of branches) {
     if (!Array.isArray(branch.refs)) return "Missing equipped skills";
     const seen = {};
-    let attacks = 0;
+    let attacks = 0, survivalCount = 0;
     for (const ref of branch.refs) {
       if (!ecObject(ref)) return "Invalid equipped skill";
       const skill = framework.skill_atlas[ref.skill_id];
@@ -27101,6 +27445,9 @@ function ecValidateEntry(entry, framework, stage) {
       seen[key] = true;
       if (skill.kind === "native" && (!["attack_skill", "boss_skills", "generic_skills"].includes(slot) || slot === "generic_skills" !== (skill.executor === "enemy_trait"))) return "Invalid skill slot";
       if (slot === "attack_skill" && ++attacks > 1) return "Multiple basic attacks";
+      if (ref.skill_id === "boss_elemental_resistance" && !entry.boss) return "Resistance passive requires a boss";
+      const equipped = skill.levels.find((l) => l.level === ref.level);
+      if (equipped && equipped.payload && equipped.payload.params && equipped.payload.params.resilience && ++survivalCount > 1) return "Multiple survival passives";
     }
   }
   for (const key of ["attributes", "modifiers", "hp_mul", "atk_mul", "def_mul", "boss_skill_ids"]) if (entry[key] !== void 0) return "Legacy override " + key;
@@ -27254,7 +27601,13 @@ function ecRpc(ctx, _logger, nk, payload, kind, action) {
         }
       }
       const result = parseJsonb(nk.sqlQuery("SELECT enemy_catalog_publish($1::JSONB,$2::BIGINT,$3,$4,$5::BIGINT) AS result", [snapshot ? JSON.stringify(snapshot) : null, req.expected_revision, ctx.userId, req.note, action === "rollback" ? req.version : null])[0].result);
-      return JSON.stringify({ success: true, data: result });
+      let wavePackWarmup = { status: "pending" };
+      try {
+        wavePackWarmup = economyCampaignPrewarmWavePacks(nk);
+      } catch (_warmError) {
+        wavePackWarmup = { status: "retry_on_first_start" };
+      }
+      return JSON.stringify({ success: true, data: Object.assign({}, result, { wave_pack_warmup: wavePackWarmup }) });
     }
     if (action === "save" || action === "delete") {
       if (!EC_ID.test(req.id || "")) return ecError(400, "Invalid ID");
@@ -27685,6 +28038,32 @@ function campaignRunPlan(nk, stageId, difficulty, runId) {
   if (cat && cat.validatedStageDocs && !skip) cat.validatedStageDocs[stageId] = true;
   return resolved;
 }
+function economyCampaignPrewarmWavePacks(nk) {
+  const config = nk.sqlQuery("SELECT value FROM game_config WHERE key='progression'", []);
+  if (config.length !== 1) throw Error("CAMPAIGN_WAVE_PACK_UNAVAILABLE");
+  const framework = parseJsonb(config[0].value).enemy_framework;
+  const version = enemyCatalogVersion(nk);
+  const stages = nk.sqlQuery("SELECT id,arc_id,display_name,stage_rules FROM game_stages WHERE (stage_rules->>'enemy_framework_version')='2' ORDER BY id", []);
+  if (stages.length > 300) throw Error("CAMPAIGN_WAVE_PACK_LIMIT");
+  const runId = "00000000-0000-4000-8000-000000000001";
+  let packed = 0;
+  for (const stage of stages) {
+    const stageRules = parseJsonb(stage.stage_rules);
+    const waves = nk.sqlQuery("SELECT wave_id,display_name,entries FROM game_stage_waves WHERE stage_id=$1 ORDER BY wave_index", [stage.id]).map((row) => ({ id: row.wave_id, display_name: row.display_name || "", entries: parseJsonb(row.entries) }));
+    const rates = stageRules.wave_element_rates || {};
+    for (const wave of waves) if (rates[wave.id]) wave.element_rates = rates[wave.id];
+    const document = { id: stage.id, arc_id: stage.arc_id, display_name: stage.display_name || "", stage_rules: stageRules, waves };
+    for (const difficulty of ["normal", "epic", "legend"]) {
+      const wave = economyCampaignWaveInputs(document, framework, difficulty, runId, version);
+      const pack = Object.assign({}, wave);
+      delete pack.run_id;
+      delete pack.seed;
+      nk.sqlQuery("SELECT log_economy.register_campaign_wave_pack($1::jsonb) AS ref", [JSON.stringify(pack)]);
+      packed++;
+    }
+  }
+  return { status: "ready", packs: packed };
+}
 const getStagePlan = (ctx, _l, nk, payload) => {
   if (!ctx.userId) return ecError(403, "Session required");
   let req;
@@ -27696,6 +28075,19 @@ const getStagePlan = (ctx, _l, nk, payload) => {
   const row = nk.storageRead([{ collection: "player_stage_runs", key: "active", userId: ctx.userId }])[0], run = row && row.value;
   if (!run || run.run_id !== req.run_id || run.status !== "active" || Date.now() >= Number(run.expires_at_ms)) return ecError(404, "Active run not found");
   if (run.enemy_catalog_version !== enemyCatalogVersion(nk)) return ecError(409, "Content changed; start a new run");
+  if (typeof run.wave_pack_ref === "string") {
+    if (!/^[0-9a-f]{64}$/.test(run.wave_pack_ref) || !Number.isSafeInteger(run.wave_seed)) return ecError(409, "Invalid wave pack reference");
+    const packs = nk.sqlQuery(
+      "SELECT pack FROM log_economy.campaign_wave_pack_catalog WHERE pack_sha256=$1",
+      [run.wave_pack_ref]
+    );
+    if (packs.length !== 1) return ecError(409, "Wave pack unavailable");
+    const pack = parseJsonb(packs[0].pack);
+    if (pack.stage_id !== run.stage_id || pack.difficulty_id !== run.difficulty_id || pack.content_version !== run.enemy_catalog_version) return ecError(409, "Wave pack mismatch");
+    const wave = Object.assign({}, pack, { run_id: run.run_id, seed: run.wave_seed });
+    const plan = economyCampaignClientEncounter(wave);
+    return JSON.stringify({ success: true, run_id: run.run_id, wave_pack_ref: run.wave_pack_ref, encounter_plan: plan });
+  }
   return JSON.stringify({ success: true, encounter_plan: run.encounter_plan || null });
 };
 

@@ -11,17 +11,17 @@
     "wave_content_change_between_admission_and_snapshot_fails_closed"
   ],
   "source_sha256": {
-    "nakama/data/modules/build/resource_rpc.js": "e00f434e1c7c9d3760235e2a0a63b906d07196349d7baa9c3346a7540e979f98",
-    "nakama/data/modules/build/progression_rpc.js": "7d7a1f12940ab406773a8888e8af9b839daf4d0d124f00537f7ef4a26d02faa7",
+    "nakama/data/modules/build/resource_rpc.js": "749f342b0bc365c9279d1fb5159385bd0732acfbb67238fab0ae6dadd824f6da",
+    "nakama/data/modules/build/progression_rpc.js": "703e2cf16feaa193498d7b9bafa8e5430b24e2618af1d94171c7d6dc29063dd0",
     "nakama/data/modules/build/config_rpc.js": "34e9e197e9e5b1a1a3f08a44ddcdb9c5441397345a40318c6498f1211bb3b10c",
     "nakama/data/modules/build/spirit_root_rpc.js": "31f9472dcab2e54a6c713469d3aa606271db68dc1c1696ab9e39160f39b8a1e4",
     "nakama/data/modules/build/combat_power.js": "e18b5d9be3ce98f96e3b90f4a6f00aa8da21cde71f3b98f56ff7f352152adfa0",
-    "nakama/data/modules/build/enemy_catalog_rpc.js": "c0f8ea724c03af750d3ef62d2f1f8f3dd9f29a8b4b5e101464cf292443674a58",
+    "nakama/data/modules/build/enemy_catalog_rpc.js": "a68161d67442b80742ca63b9fdf8d001e6daff9fe256c1829a984360d1abce89",
     "nakama/data/modules/build/sweep_rpc.js": "3adc36f3761c78b5d7c9d9982db66bdaf3d8bd081935525386e03efd89f99914",
-    "nakama/data/modules/resource_rpc.ts": "95bf7ca6ee56eb32c851bfba74d43872e80796bce146885cd3a71a7bbca24473",
+    "nakama/data/modules/resource_rpc.ts": "e1e2d120adc581a1873f17ce64222833b83bd4c46539f541a461e86c4f50c0e5",
     "tests/test_logging_campaign_start_prepare.cjs": "4e6088fd1100e43fb3bebd754ce314be6aa2b11ead77dcac5675d546b2d24e96",
     "tests/fixtures/c277_campaign_snapshot.cjs": "4fe4e5342b3e626ab2be7c98ecfa014bcf79a87829a2f27fd0d92b5256428f5d",
     "tests/fixtures/c277_campaign_loadout.cjs": "89ef1eb86868d58fda1e9e4acbf5a540864116f1949e874c8f582e7b551bb85d",
-    "data/progression.json": "2e20741f489cd9d414611f4a70e640b649471798593a8e0f3c77b3e3af2a7916"
+    "data/progression.json": "3e960d2798f746c10422dc9a38c6ab0dcaae686fe2afff122ff97bfb4ffeb151"
   }
 }

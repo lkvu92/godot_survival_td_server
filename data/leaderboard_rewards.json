@@ -276,7 +276,7 @@
         }
       ]
     },
-    "campaign_stage": {
+    "enlightenment": {
       "enabled": true,
       "tiers": [
         {

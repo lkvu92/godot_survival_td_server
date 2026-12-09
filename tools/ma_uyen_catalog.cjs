@@ -42,6 +42,7 @@ function build(root = path.resolve(__dirname, '..')) {
             draft.skill[id] = { ...common, kind: 'area', cast_events: skill.cast_events, damage_type: skill.kind === 'basic' ? 'basic' : 'normal' };
         }
     }
+    draft.skill.boss_elemental_resistance=structuredClone(require('../data/c306_boss_resistance.json').skill);
     const difficulties = ['normal', 'epic', 'legend'];
     const levels = [];
     const stages = authored.stages.map((stage, index) => {

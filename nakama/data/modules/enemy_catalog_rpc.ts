@@ -335,12 +335,15 @@ function ecValidateEntry(entry:any,framework:any,stage:any):string {
     const branches=template?pool.map((element:string)=>({elements:[element],refs:template[element]})):[{elements:pool,refs:entry.skills}];
     for(const branch of branches){
         if(!Array.isArray(branch.refs))return 'Missing equipped skills';
-        const seen:any={};let attacks=0;
+        const seen:any={};let attacks=0,survivalCount=0;
         for(const ref of branch.refs){if(!ecObject(ref))return 'Invalid equipped skill';const skill=framework.skill_atlas[ref.skill_id];if(!skill||!Number.isInteger(ref.level)||!skill.levels.some((l:any)=>l.level===ref.level)||(skill.element!=='neutral'&&!branch.elements.includes(skill.element)))return 'Missing/incompatible equipped skill';
             if(entry.random_elements&&!template&&skill.element!=='neutral'&&entry.random_elements.count<pool.length)return 'Random subsets require a per-element loadout';
             const slot=skill.kind==='native'?ref.slot:'shared',key=ref.skill_id+':'+slot;if(seen[key])return 'Duplicate equipped skill';seen[key]=true;
             if(skill.kind==='native'&&(!['attack_skill','boss_skills','generic_skills'].includes(slot)||(slot==='generic_skills')!==(skill.executor==='enemy_trait')))return 'Invalid skill slot';
             if(slot==='attack_skill'&&++attacks>1)return 'Multiple basic attacks';
+            if(ref.skill_id==='boss_elemental_resistance'&&!entry.boss)return 'Resistance passive requires a boss';
+            const equipped=skill.levels.find((l:any)=>l.level===ref.level);
+            if(equipped&&equipped.payload&&equipped.payload.params&&equipped.payload.params.resilience&&++survivalCount>1)return 'Multiple survival passives';
         }
     }
     for(const key of ['attributes','modifiers','hp_mul','atk_mul','def_mul','boss_skill_ids'])if(entry[key]!==undefined)return 'Legacy override '+key;
@@ -440,7 +443,9 @@ function ecRpc(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkruntime.Nakam
             let snapshot:any=null;if(action==='publish'){const p=ecProject(draft);if(p.errors.length)return ecError(422,'Catalog validation failed',p.errors);snapshot=p.snapshot;}
             else {if(!/^\d+$/.test(String(req.version||'')))return ecError(400,'Invalid release version');const old=nk.sqlQuery('SELECT snapshot FROM enemy_catalog_releases WHERE version=$1::BIGINT',[req.version])[0];if(old){const target=parseJsonb(old.snapshot);const current=nk.sqlQuery("SELECT id FROM game_stages WHERE (stage_rules->>'stage_designer_version')='1'",[]);if(current.some((r:any)=>!(target.campaign_stages||[]).some((d:any)=>d.id===r.id)))return ecError(422,'Target predates Stage Designer migration; use a complete content checkpoint');}}
             const result=parseJsonb(nk.sqlQuery('SELECT enemy_catalog_publish($1::JSONB,$2::BIGINT,$3,$4,$5::BIGINT) AS result',[snapshot?JSON.stringify(snapshot):null,req.expected_revision,ctx.userId,req.note,action==='rollback'?req.version:null])[0].result);
-            return JSON.stringify({success:true,data:result});
+            let wavePackWarmup:any={status:'pending'};
+            try{wavePackWarmup=economyCampaignPrewarmWavePacks(nk);}catch(_warmError){wavePackWarmup={status:'retry_on_first_start'};}
+            return JSON.stringify({success:true,data:Object.assign({},result,{wave_pack_warmup:wavePackWarmup})});
         }
         if(action==='save'||action==='delete'){
             if(!EC_ID.test(req.id||''))return ecError(400,'Invalid ID');
@@ -668,11 +673,48 @@ function campaignRunPlan(nk:nkruntime.Nakama,stageId:string,difficulty:string,ru
     if(cat&&cat.validatedStageDocs&&!skip)cat.validatedStageDocs[stageId]=true;
     return resolved;
 }
+function economyCampaignPrewarmWavePacks(nk:nkruntime.Nakama):Record<string,unknown> {
+    const config=nk.sqlQuery("SELECT value FROM game_config WHERE key='progression'",[]);
+    if(config.length!==1)throw Error('CAMPAIGN_WAVE_PACK_UNAVAILABLE');
+    const framework=parseJsonb(config[0].value).enemy_framework;
+    const version=enemyCatalogVersion(nk);
+    const stages=nk.sqlQuery("SELECT id,arc_id,display_name,stage_rules FROM game_stages WHERE (stage_rules->>'enemy_framework_version')='2' ORDER BY id",[]);
+    if(stages.length>300)throw Error('CAMPAIGN_WAVE_PACK_LIMIT');
+    const runId='00000000-0000-4000-8000-000000000001';
+    let packed=0;
+    for(const stage of stages){
+        const stageRules=parseJsonb(stage.stage_rules);
+        const waves=nk.sqlQuery('SELECT wave_id,display_name,entries FROM game_stage_waves WHERE stage_id=$1 ORDER BY wave_index',[stage.id])
+            .map((row:any)=>({id:row.wave_id,display_name:row.display_name||'',entries:parseJsonb(row.entries)}));
+        const rates=stageRules.wave_element_rates||{};
+        for(const wave of waves)if(rates[wave.id])wave.element_rates=rates[wave.id];
+        const document={id:stage.id,arc_id:stage.arc_id,display_name:stage.display_name||'',stage_rules:stageRules,waves};
+        for(const difficulty of ['normal','epic','legend']){
+            const wave=economyCampaignWaveInputs(document,framework,difficulty,runId,version);
+            const pack=Object.assign({},wave);delete pack.run_id;delete pack.seed;
+            nk.sqlQuery('SELECT log_economy.register_campaign_wave_pack($1::jsonb) AS ref',[JSON.stringify(pack)]);
+            packed++;
+        }
+    }
+    return {status:'ready',packs:packed};
+}
 const getStagePlan:nkruntime.RpcFunction=(ctx,_l,nk,payload)=>{
     if(!ctx.userId)return ecError(403,'Session required');
     let req:any;try{req=JSON.parse(payload||'{}');}catch(_){return ecError(400,'Invalid JSON');}
     const row=nk.storageRead([{collection:'player_stage_runs',key:'active',userId:ctx.userId}])[0],run=row&&row.value;
     if(!run||run.run_id!==req.run_id||run.status!=='active'||Date.now()>=Number(run.expires_at_ms))return ecError(404,'Active run not found');
     if(run.enemy_catalog_version!==enemyCatalogVersion(nk))return ecError(409,'Content changed; start a new run');
+    if(typeof run.wave_pack_ref==='string'){
+        if(!/^[0-9a-f]{64}$/.test(run.wave_pack_ref)||!Number.isSafeInteger(run.wave_seed))return ecError(409,'Invalid wave pack reference');
+        const packs=nk.sqlQuery('SELECT pack FROM log_economy.campaign_wave_pack_catalog WHERE pack_sha256=$1',
+            [run.wave_pack_ref]);
+        if(packs.length!==1)return ecError(409,'Wave pack unavailable');
+        const pack=parseJsonb(packs[0].pack);
+        if(pack.stage_id!==run.stage_id||pack.difficulty_id!==run.difficulty_id
+            ||pack.content_version!==run.enemy_catalog_version)return ecError(409,'Wave pack mismatch');
+        const wave=Object.assign({},pack,{run_id:run.run_id,seed:run.wave_seed});
+        const plan=economyCampaignClientEncounter(wave);
+        return JSON.stringify({success:true,run_id:run.run_id,wave_pack_ref:run.wave_pack_ref,encounter_plan:plan});
+    }
     return JSON.stringify({success:true,encounter_plan:run.encounter_plan||null});
 };

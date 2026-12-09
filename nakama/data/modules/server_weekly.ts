@@ -6,9 +6,10 @@ function createServerWeeklyTables(nk:nkruntime.Nakama):void {
       status TEXT NOT NULL DEFAULT 'open',finalized_at TIMESTAMPTZ,PRIMARY KEY(server_id,generation,period_id));
     CREATE TABLE IF NOT EXISTS server_weekly_scores (
       server_id TEXT NOT NULL,generation INT NOT NULL,period_id BIGINT NOT NULL,board_id TEXT NOT NULL,user_id UUID NOT NULL,
-      score BIGINT NOT NULL CHECK(score>=0),achieved_at TIMESTAMPTZ NOT NULL,display_name TEXT NOT NULL,
+      score BIGINT NOT NULL CHECK(score>=0),achieved_at TIMESTAMPTZ NOT NULL,display_name TEXT NOT NULL,baseline_score BIGINT,
       PRIMARY KEY(server_id,generation,period_id,board_id,user_id),
       FOREIGN KEY(server_id,generation,period_id) REFERENCES server_weekly_periods(server_id,generation,period_id));
+    ALTER TABLE server_weekly_scores ADD COLUMN IF NOT EXISTS baseline_score BIGINT;
     CREATE INDEX IF NOT EXISTS server_weekly_rank_idx ON server_weekly_scores(server_id,generation,period_id,board_id,score DESC,achieved_at,user_id);
     CREATE TABLE IF NOT EXISTS server_weekly_awards (
       server_id TEXT NOT NULL,generation INT NOT NULL,period_id BIGINT NOT NULL,board_id TEXT NOT NULL,user_id UUID NOT NULL,
@@ -32,6 +33,7 @@ function createServerWeeklyTables(nk:nkruntime.Nakama):void {
         FROM (SELECT s.*,ROW_NUMBER() OVER(PARTITION BY board_id ORDER BY score DESC,achieved_at,user_id) AS position
           FROM server_weekly_scores s JOIN users u ON u.id=s.user_id
           WHERE s.server_id=sid AND s.generation=gen AND s.period_id=p.period_id
+            AND (s.board_id<>'enlightenment' OR s.score>0)
             AND COALESCE(u.disable_time,to_timestamp(0))<=to_timestamp(0)
             AND NOT EXISTS(SELECT 1 FROM account_link_state a WHERE a.user_id=s.user_id AND a.status IN('archived','deleting'))) ranked
         CROSS JOIN LATERAL jsonb_array_elements(COALESCE(p.config->'boards'->ranked.board_id->'tiers','[]'::JSONB)) tier
@@ -47,15 +49,26 @@ function createServerWeeklyTables(nk:nkruntime.Nakama):void {
       RETURN active_id;
     END $sw$;
     CREATE OR REPLACE FUNCTION server_weekly_record(sid TEXT,gen INT,uid UUID,points JSONB,player_name TEXT,cfg JSONB,release_version BIGINT) RETURNS BIGINT LANGUAGE plpgsql AS $sw$
-    DECLARE active_id BIGINT;entry RECORD;frozen JSONB;ts TIMESTAMPTZ;
+    DECLARE active_id BIGINT;entry RECORD;frozen JSONB;ts TIMESTAMPTZ;total BIGINT;prior BIGINT;
     BEGIN
       active_id:=server_weekly_tick(sid,gen,cfg,release_version);IF active_id IS NULL THEN RETURN NULL; END IF;
       SELECT config INTO frozen FROM server_weekly_periods WHERE server_id=sid AND generation=gen AND period_id=active_id AND status='open';
       IF frozen IS NULL THEN RETURN NULL; END IF;ts:=clock_timestamp();
-      FOR entry IN SELECT key,value FROM jsonb_each_text(points) LOOP
-        IF COALESCE((frozen->'boards'->entry.key->>'enabled')::BOOL,FALSE) AND entry.value::BIGINT>=0 THEN
+      FOR entry IN SELECT key,value FROM jsonb_each(points) LOOP
+        IF NOT COALESCE((frozen->'boards'->entry.key->>'enabled')::BOOL,FALSE) THEN CONTINUE; END IF;
+        IF entry.key='enlightenment' THEN
+          total:=(entry.value->>'total')::BIGINT;prior:=(entry.value->>'previous')::BIGINT;
+          IF total<0 OR prior<0 THEN CONTINUE; END IF;
+          INSERT INTO server_weekly_scores(server_id,generation,period_id,board_id,user_id,score,achieved_at,display_name,baseline_score)
+            VALUES(sid,gen,active_id,entry.key,uid,GREATEST(0,total-prior),ts,player_name,prior)
+          ON CONFLICT(server_id,generation,period_id,board_id,user_id) DO UPDATE SET
+            score=GREATEST(0,total-COALESCE(server_weekly_scores.baseline_score,prior)),
+            achieved_at=CASE WHEN server_weekly_scores.score=GREATEST(0,total-COALESCE(server_weekly_scores.baseline_score,prior))
+              THEN server_weekly_scores.achieved_at ELSE EXCLUDED.achieved_at END,
+            display_name=EXCLUDED.display_name,baseline_score=COALESCE(server_weekly_scores.baseline_score,prior);
+        ELSIF (entry.value #>> '{}')::BIGINT>=0 THEN
           INSERT INTO server_weekly_scores(server_id,generation,period_id,board_id,user_id,score,achieved_at,display_name)
-            VALUES(sid,gen,active_id,entry.key,uid,entry.value::BIGINT,ts,player_name)
+            VALUES(sid,gen,active_id,entry.key,uid,(entry.value #>> '{}')::BIGINT,ts,player_name)
           ON CONFLICT(server_id,generation,period_id,board_id,user_id) DO UPDATE SET score=EXCLUDED.score,
             achieved_at=CASE WHEN server_weekly_scores.score=EXCLUDED.score THEN server_weekly_scores.achieved_at ELSE EXCLUDED.achieved_at END,display_name=EXCLUDED.display_name;
         END IF;
@@ -87,7 +100,8 @@ const readServerWeekly:nkruntime.RpcFunction=(ctx,_logger,nk,payload)=>{
     const config=period&&period.config.boards[board];
     const ranks=period?nk.sqlQuery(`SELECT * FROM (SELECT s.user_id::TEXT,s.display_name,s.score,
       ROW_NUMBER() OVER(ORDER BY s.score DESC,s.achieved_at,s.user_id) AS rank FROM server_weekly_scores s JOIN users u ON u.id=s.user_id
-      WHERE s.server_id=$1 AND s.generation=$2 AND s.period_id=$3 AND s.board_id=$4 AND COALESCE(u.disable_time,to_timestamp(0))<=to_timestamp(0)
+      WHERE s.server_id=$1 AND s.generation=$2 AND s.period_id=$3 AND s.board_id=$4
+      AND (s.board_id<>'enlightenment' OR s.score>0) AND COALESCE(u.disable_time,to_timestamp(0))<=to_timestamp(0)
       AND NOT EXISTS(SELECT 1 FROM account_link_state a WHERE a.user_id=s.user_id AND a.status IN('archived','deleting'))) ranked
       WHERE rank<=50 OR user_id=$5 ORDER BY rank`,[scope.serverId,scope.generation,period.period_id,board,ctx.userId]):[];
     const awards=nk.sqlQuery(`SELECT period_id,board_id,rank,score,rewards,EXTRACT(EPOCH FROM expires_at)*1000 AS expires_at_ms,

@@ -18,9 +18,9 @@
         "regen_percent_per_10s": 0
       },
       "growth_per_level": {
-        "hp": 20.7,
-        "atk": 4.048,
-        "def": 0.2645,
+        "hp": 26.91,
+        "atk": 4.6552,
+        "def": 0.304175,
         "move_speed": 0,
         "attack_speed": 0,
         "attack_range": 0
@@ -46,9 +46,9 @@
         "regen_percent_per_10s": 0
       },
       "growth_per_level": {
-        "hp": 55.2,
-        "atk": 2.3276,
-        "def": 1.058,
+        "hp": 71.76,
+        "atk": 2.67674,
+        "def": 1.2167,
         "move_speed": 0,
         "attack_speed": 0,
         "attack_range": 0
@@ -65,7 +65,7 @@
         "hp": 2275,
         "atk": 31.5,
         "def": 15.749999999999998,
-        "move_speed": 11.2,
+        "move_speed": 12.88,
         "attack_speed": 0.28,
         "attack_range": 85,
         "projectile_speed": 340,
@@ -74,9 +74,9 @@
         "regen_percent_per_10s": 0
       },
       "growth_per_level": {
-        "hp": 327.03125,
-        "atk": 3.1878,
-        "def": 1.66635,
+        "hp": 425.140625,
+        "atk": 3.66597,
+        "def": 1.916302,
         "move_speed": 0,
         "attack_speed": 0,
         "attack_range": 0

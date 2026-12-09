@@ -18,7 +18,7 @@ const nk = {sqlQuery(sql) {
   if (sql.includes('game_config')) return [{value: progression}];
   throw Error('Unexpected SQL: ' + sql);
 }};
-for (const level of [9, 19, 29, 39, 49, 59, 69]) {
+for (const level of [9, 19, 29, 39, 49, 59, 69, 79, 89]) {
   const threshold = fn('progressionNextUserExp')(nk, level);
   const profile = {level, exp: threshold - 1, talent_tier: 'ha_pham', main_element: 'metal',
     element_affinities: {metal: 5, water: 5, wood: 5, fire: 5, earth: 5},
@@ -45,14 +45,14 @@ fn('progressionApplyUser')(nk, profile,
 assert.equal(profile.level, 9);
 assert.equal(profile.breakthrough.milestone_level, 9);
 assert.equal(profile.breakthrough.count_rolled, true);
-console.log('PASS C110 immediate breakthrough preview: all seven milestones, crossing level, no early roll, preserved attempts/encounter on repeated EXP');
+console.log('PASS C302 immediate breakthrough preview: all nine milestones, crossing level, no early roll, preserved attempts/encounter on repeated EXP');
 
 // Existing level-50 accounts resume progression; the configured cap banks account EXP.
 const resumed = {level:50,exp:0,element_affinities:{},breakthrough:fn('cultivationDefaultBreakthrough')()};
 fn('progressionApplyUser')(nk,resumed,fn('progressionNextUserExp')(nk,50));
 assert.equal(resumed.level,51);
-const maxed = {level:79,exp:12345,element_affinities:{},breakthrough:fn('cultivationDefaultBreakthrough')()};
+const maxed = {level:99,exp:12345,element_affinities:{},breakthrough:fn('cultivationDefaultBreakthrough')()};
 fn('progressionApplyUser')(nk,maxed,999999);
-assert.equal(maxed.level,79);assert.equal(maxed.exp,12345+999999);assert.equal(maxed.next_level_exp,0);
-assert(fn('progressionNextHeroExp')(nk,78)>0);assert.equal(fn('progressionNextHeroExp')(nk,79),0);
-console.log('PASS C225: level 50 resumes, level 78 threshold and banked account EXP at the level 79 cap');
+assert.equal(maxed.level,99);assert.equal(maxed.exp,12345+999999);assert.equal(maxed.next_level_exp,0);
+assert(fn('progressionNextHeroExp')(nk,98)>0);assert.equal(fn('progressionNextHeroExp')(nk,99),0);
+console.log('PASS C302: level 50 resumes, level 98 threshold and banked account EXP at the level 99 cap');

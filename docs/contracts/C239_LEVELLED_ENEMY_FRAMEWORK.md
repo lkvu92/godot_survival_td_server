@@ -1,6 +1,10 @@
 # C239 Levelled enemies and shared skill atlas
 
-Version: 1.7.6 | Status: ACTIVE | Date: 2026-12-05
+Version: 1.8.0 | Status: ACTIVE | Date: 2026-12-08
+
+## Arc 1-10 growth and boss movement (1.8.0)
+
+For every authored campaign species in Arc 1-10, multiply the current `growth_per_level.hp` by 1.30 and `growth_per_level.atk`/`def` by 1.15 exactly once. Multiply each boss species `base_attributes.move_speed` by 1.15; speed growth remains unchanged. Preserve level-1 HP/ATK/DEF, attack speed, skills, levels, rewards, waves and elemental baselines. This is a balance change; clear rates need live measurement. Ruins Bach Trach follows C285 separately.
 
 ## Enemy growth increase (1.7.6)
 
@@ -32,6 +36,7 @@ The authorized rollout imports the target production catalog through C259 and en
 
 |Version|Date|Change|
 |---|---|---|
+|1.8.0|2026-12-08|Increase Arc 1-10 HP/ATK/DEF growth by 30%/15%/15%, and boss move speed by 15%.|
 |1.7.6|2026-12-05|Increase Arc 1–8 creep and boss HP/ATK/DEF growth by 15%; preserve base stats and non-growth systems.|
 |1.7.5|2026-12-05|Replace inherited loadout sources when a difficulty explicitly chooses skills/template/map; align compiler, projection and frozen skill collection.|
 |1.7.4|2026-11-24|Align campaign integrity regression with existing authored +5/+10 difficulty offsets; no gameplay changes.|

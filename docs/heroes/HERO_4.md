@@ -1,7 +1,7 @@
 # Hero 4 — U Ảnh Độc Tôn
 
-Version: 1.4.0
-Cập nhật: 2026-10-30
+Version: 1.5.0
+Cập nhật: 2026-12-08
 
 [Danh sách 5 hero](../HERO_SKILLS_CURRENT.md) · [Config skill nguồn](../../data/skills.json)
 
@@ -31,7 +31,7 @@ Các cột Lv1–Lv5 là **cấp skill trong trận**. Level hero mở skill và
 
 ## Skill 1 — Độc Phi Tiêu
 
-Mỗi tiêu gây 40/55/70/85/100% ATK trực tiếp và đặt độc 12,5/15/17,5/20/22,5% ATK **mỗi giây**, trong 2s. Số tiêu 1/2/2/3/3, bắn nối tiếp theo `volley_interval`; không nhân toàn bộ độc với số tiêu vì độc thường dùng max potency/refresh.
+Mỗi tiêu gây 40/55/70/85/100% ATK trực tiếp, đặt độc 12,5/15/17,5/20/22,5% ATK **mỗi giây** trong 2s (cộng thêm 50% `dps` vào độc cộng dồn `refresh_only` theo trần động 8.000–10.000 DPS) và **làm chậm 15/16/17,5/19/20% trong 2s**. Mọi đòn gây độc từ Hero 4 (Skill 1/2/3/4) đều tích vào bộ đếm trên mục tiêu; khi đủ **3 lần trúng độc**, kích nổ AoE gây **55/65/75/85/100% ATK** trong bán kính **90/95/100/105/110px**. Số tiêu 1/2/2/3/3, bắn nối tiếp theo `volley_interval`.
 
 ### Chỉ số gameplay
 
@@ -43,12 +43,15 @@ Mỗi tiêu gây 40/55/70/85/100% ATK trực tiếp và đặt độc 12,5/15/17
 | Số projectile (`projectile_count`) | 1 | 2 | 2 | 3 | 3 |
 | Khoảng cách giữa tiêu (s) (`volley_interval`) | 0.12 | 0.12 | 0.12 | 0.12 | 0.1 |
 | Hồi chiêu (s) (`cooldown`) | 2.4 | 2.2 | 2 | 1.8 | 1.6 |
+| Bán kính nổ tích 3 tầng độc (px) (`poison_burst_radius`) | 90 | 95 | 100 | 105 | 110 |
+| Sát thương nổ tích 3 tầng độc (% ATK) (`poison_burst_damage_pct`) | 55 | 65 | 75 | 85 | 100 |
 
 Thông số cố định cho cả 5 cấp:
 
 | Thông số | Giá trị |
 |---|---:|
 | Bán kính radius (px) (`radius`) | 0 |
+| Số lần trúng độc kích nổ AoE (`poison_burst_stacks`) | 3 |
 
 ### Hiệu ứng theo cấp
 
@@ -56,6 +59,8 @@ Thông số cố định cho cả 5 cấp:
 |---|---:|---:|---:|---:|---:|
 | `poison.duration` | 2 | 2 | 2 | 2 | 2 |
 | `poison.dps_pct` | 12.5 | 15 | 17.5 | 20 | 22.5 |
+| `slow.duration` | 2 | 2 | 2 | 2 | 2 |
+| `slow.slow_percent` | 0.15 | 0.16 | 0.175 | 0.19 | 0.2 |
 
 Bảng effect giữ **giá trị JSON gốc**: `chance`/`slow_percent=0.2` nghĩa là 20%; `dps_pct=25` nghĩa là 25% ATK mỗi giây. `duration` tính bằng giây.
 
@@ -75,18 +80,19 @@ Bảng effect giữ **giá trị JSON gốc**: `chance`/`slow_percent=0.2` nghĩ
 
 ## Skill 2 — Hồi Hoàn Độc Luân
 
-Độc luân xuyên, bay đi rồi quay lại; mỗi lần trúng chia 50% sát thương trực tiếp và 50% thành độc trong 2s. Cả hai phần cùng giảm tuyến tính theo khoảng cách từ 100% xuống 30% tại tầm tối đa, ở cả lượt đi/về. Tổng hệ số thô trước chia là 85/95/105/115/125% ATK mỗi lần trúng. Bước góc 10°, giới hạn ±20°; slow và tốc độ bay giữ nguyên.
+Độc luân xuyên, bay đi rồi quay lại; sát thương trực tiếp được tăng +30% lên **55/62/68/75/81% ATK**, kèm độc 21,25–31,25% ATK/s trong 2s. Cả hai phần cùng giảm tuyến tính theo khoảng cách từ 100% xuống 30% tại tầm tối đa, ở cả lượt đi/về. Khi xuất chiêu, Hero 4 nhận thêm **+15/17,5/20/22,5/25% Né Tránh** trong **2,5s** (`dodge_boost`). Bước góc 10°, giới hạn ±20°.
 
 ### Chỉ số gameplay
 
 | Thông số | Lv1 | Lv2 | Lv3 | Lv4 | Lv5 |
 |---|---:|---:|---:|---:|---:|
-| Sát thương (% ATK) (`damage_pct`) | 42.5 | 47.5 | 52.5 | 57.5 | 62.5 |
+| Sát thương (% ATK) (`damage_pct`) | 55 | 62 | 68 | 75 | 81 |
 | Tốc độ bay (% tốc độ di chuyển hero) (`speed_pct`) | 248 | 261 | 275 | 291 | 310 |
 | Range cơ sở (px) (`range`) | 700 | 720 | 740 | 760 | 780 |
 | Số projectile (`projectile_count`) | 1 | 2 | 3 | 4 | 5 |
 | Hồi chiêu (s) (`cooldown`) | 6.5 | 6 | 5.5 | 5 | 4.5 |
 | Bán kính radius (px) (`radius`) | 30 | 31 | 32 | 33 | 34 |
+| Tăng Né Tránh bản thân (`dodge_bonus_pct`) | 0.15 | 0.175 | 0.2 | 0.225 | 0.25 |
 
 Thông số cố định cho cả 5 cấp:
 
@@ -95,6 +101,7 @@ Thông số cố định cho cả 5 cấp:
 | Bước góc (độ) (`angle_step`) | 10 |
 | Giới hạn lệch mỗi bên (độ) (`fan_half_angle`) | 20 |
 | Số mục tiêu xuyên (`pierce`) | 999 |
+| Thời gian buff Né Tránh (s) (`dodge_duration`) | 2.5 |
 
 ### Hiệu ứng theo cấp
 
@@ -124,7 +131,7 @@ Bảng effect giữ **giá trị JSON gốc**: `chance`/`slow_percent=0.2` nghĩ
 
 ## Skill 3 — Hủ Cốt Độc Cạm
 
-Giới hạn 3/4/5/6/9 bẫy **riêng mỗi caster**; đặt vượt giới hạn thu hồi bẫy đang sống cũ nhất, không cho bẫy đó nổ. Bẫy hết hạn/đã nổ không chiếm slot. Creep phải ở trong vùng kích hoạt đủ 1s. Effect nổ tăng size 30% so với bản cũ, loop **1,5s**, nhưng sát thương và trạng thái chỉ áp dụng **một lần**. Phân biệt bán kính kích hoạt với bán kính nổ. Các dòng mô tả radius cũ không còn là nguồn thông số.
+Giới hạn 3/4/5/6/9 bẫy **riêng mỗi caster**; đặt vượt giới hạn thu hồi bẫy đang sống cũ nhất, không cho bẫy đó nổ. Bẫy hết hạn/đã nổ không chiếm slot và **không tự hủy khi Hero 4 dính hiệu ứng choáng/khống chế**. Creep phải ở trong vùng kích hoạt đủ **0,35s**. Bán kính nổ nâng lên **115/130/150/170/190px** sát với bán kính kích hoạt (`125–205px`). Effect nổ loop **1,5s**, nhưng sát thương và trạng thái chỉ áp dụng **một lần**.
 
 ### Chỉ số gameplay
 
@@ -133,7 +140,7 @@ Giới hạn 3/4/5/6/9 bẫy **riêng mỗi caster**; đặt vượt giới hạ
 | Sát thương (% ATK) (`damage_pct`) | 50.05 | 53.8 | 58 | 63.25 | 70 |
 | Range cơ sở (px) (`range`) | 725 | 750 | 775 | 800 | 825 |
 | Hồi chiêu (s) (`cooldown`) | 8.8 | 8.2 | 7.6 | 7 | 6.2 |
-| Bán kính radius (px) (`radius`) | 85 | 95 | 105 | 115 | 125 |
+| Bán kính radius (px) (`radius`) | 115 | 130 | 150 | 170 | 190 |
 | Bán kính kích hoạt bẫy (px) (`trigger_radius`) | 125 | 145 | 165 | 185 | 205 |
 | Khoảng đặt bẫy về phía hero (px) (`place_offset`) | 130 | 135 | 140 | 145 | 150 |
 | Tuổi thọ bẫy tối đa (s) (`trap_lifetime`) | 12.5 | 15 | 17.5 | 20 | 25 |
@@ -143,7 +150,7 @@ Thông số cố định cho cả 5 cấp:
 
 | Thông số | Giá trị |
 |---|---:|
-| Thời gian ở trong vùng để kích hoạt (s) (`proximity_detonation_delay`) | 1 |
+| Thời gian ở trong vùng để kích hoạt (s) (`proximity_detonation_delay`) | 0.35 |
 | Thời gian effect nổ (s) (`explosion_duration`) | 1.5 |
 | Loop effect nổ (`explosion_loop`) | Có |
 
@@ -179,7 +186,7 @@ C196 v1.1.0: size bẫy và hiệu ứng nổ giảm40%, phạm vi và sát thư
 
 ## Skill 4 — Vạn Độc Thần Phong
 
-Xoáy tồn tại **2,5s**, loop artwork chu kỳ 1s và quay **400°/s**. Tổng sát thương được chia 5 nhịp tại 0/0,5/1/1,5/2s; mỗi nhịp/mục tiêu độc lập có 20% choáng 0,1s. Kim bắt đầu 0,5s, cách 0,1s, hướng ngẫu nhiên độc lập. Mỗi kim cộng **5% ATK hero vào độc DPS hiện có** và cộng **0,5s thời gian độc còn lại**; chưa có độc thì bắt đầu 0,5s. Tổng độc bị giới hạn **5.000 DPS** trong thời gian hiệu ứng, tương đương tối đa 2.500 sát thương thô mỗi tick 0,5s. Độc thường nhận thêm trong thời gian này không vượt cap. Hết độc hoặc reset actor sẽ xóa cap. Đã bỏ độc cộng dồn theo % HP của bản cũ.
+Xoáy tồn tại **2,5s**, loop artwork chu kỳ 1s và quay **400°/s**, đồng thời buff **+20/21/22,5/24/25% Né Tránh** bản thân trong **3s** (`dodge_boost`). Tổng sát thương được chia 5 nhịp tại 0/0,5/1/1,5/2s; mỗi nhịp/mục tiêu độc lập có 20% choáng 0,1s. Kim bắt đầu 0,5s, cách 0,1s, hướng ngẫu nhiên độc lập. Mỗi kim cộng **8% ATK hero vào độc DPS hiện có** và cộng **0,5s thời gian độc còn lại**; chưa có độc thì bắt đầu 0,5s. Tổng độc có trần động **`clamp(ATK * 4, 8000, 10000)`** DPS (`needle_poison_dps_cap = 10000`). Độc thường nhận thêm trong thời gian này không vượt cap. Hết độc hoặc reset actor sẽ xóa cap.
 
 ### Chỉ số gameplay
 
@@ -194,6 +201,7 @@ Xoáy tồn tại **2,5s**, loop artwork chu kỳ 1s và quay **400°/s**. Tổn
 | Tầm bay kim (px) (`needle_range`) | 250 | 275 | 300 | 325 | 350 |
 | Tốc độ kim (% tốc độ hero) (`needle_speed_pct`) | 160 | 168 | 176 | 184 | 195 |
 | Bán kính va chạm kim (px) (`needle_radius`) | 26 | 27 | 28 | 29 | 30 |
+| Tăng Né Tránh bản thân (`dodge_bonus_pct`) | 0.2 | 0.21 | 0.225 | 0.24 | 0.25 |
 
 Thông số cố định cho cả 5 cấp:
 
@@ -205,9 +213,10 @@ Thông số cố định cho cả 5 cấp:
 | Khoảng cách giữa kim (s) (`needle_interval`) | 0.1 |
 | Số nhịp sát thương xoáy (`vortex_tick_count`) | 5 |
 | Tốc độ quay xoáy (độ/s) (`vortex_spin_speed`) | 400 |
-| Độc DPS cộng mỗi kim (% ATK hero) (`needle_poison_atk_pct`) | 5 |
+| Độc DPS cộng mỗi kim (% ATK hero) (`needle_poison_atk_pct`) | 8 |
 | Thời gian độc cộng mỗi kim (s) (`needle_poison_duration_extension`) | 0.5 |
-| Giới hạn tổng độc (DPS) (`needle_poison_dps_cap`) | 5000 |
+| Trần tối đa tổng độc (DPS) (`needle_poison_dps_cap`) | 10000 |
+| Thời gian buff Né Tránh (s) (`dodge_duration`) | 3 |
 
 ### Hiệu ứng theo cấp
 
@@ -255,15 +264,16 @@ Chi tiết: [C200](../contracts/C200_HERO4_ASSET_GRID.md).
 
 ## Nguồn triển khai
 
-- [SkillManager.gd](../../../client/src/managers/SkillManager.gd)
-- [SkillValueService.gd](../../../client/src/services/SkillValueService.gd)
-- [Projectile.gd](../../../client/src/combat/Projectile.gd)
-- [PoisonTrap.gd](../../../client/src/combat/PoisonTrap.gd)
+- [SkillManager.gd](../../src/managers/SkillManager.gd)
+- [SkillValueService.gd](../../src/services/SkillValueService.gd)
+- [Projectile.gd](../../src/combat/Projectile.gd)
+- [PoisonTrap.gd](../../src/combat/PoisonTrap.gd)
 
 ## Changelog
 
 | Version | Ngày | Thay đổi |
 |---|---|---|
+| 1.5.0 | 2026-12-08 | Skill 1 thêm slow 15–20% và tích 3 lần trúng độc (mọi skill độc của Hero 4) nổ AoE 55–100% ATK; Skill 2 tăng +30% damage (55–81%); Skill 3 giữ bẫy khi hero bị khống chế, delay 0,35s, radius nổ 115–190px; Skill 2/4 thêm buff Dodge 15–25%; trần độc nâng lên 8.000–10.000 DPS theo ATK. |
 | 1.1.0 | 2026-10-27 | C196 v1.4: giảm hit Skill1, chuyển damage Skill2/3 sang độc và cập nhật mốc mở Skill4 cùng scale Skill2. |
 | 1.0.2 | 2026-10-24 | Kim Skill4 đã đổi sang animation3×3/9frame400px. |
 | 1.0.1 | 2026-10-24 | Chuẩn grid400px cho năm animation sheet; giữ nguyên kim đơn và icon. |

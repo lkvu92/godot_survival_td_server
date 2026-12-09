@@ -1,7 +1,7 @@
 # Hero 2 — Liệt Diễm Tiễn Tôn
 
-Version: 1.2.0
-Cập nhật: 2026-10-30
+Version: 1.3.0
+Cập nhật: 2026-12-08
 
 [Danh sách 5 hero](../HERO_SKILLS_CURRENT.md) · [Config skill nguồn](../../data/skills.json)
 
@@ -29,15 +29,15 @@ Các cột Lv1–Lv5 là **cấp skill trong trận**. Level hero mở skill và
 
 ## Skill 1 — Liệt Diễm Liên Tiễn
 
-Bắn 1/1/2/2/3 tia. Bước lệch tia hiện tại là **10°** theo runtime; không dùng thông số góc rộng trước đây. Nội tại Skill 3 điều chỉnh hồi chiêu, thiêu đốt và tia tách.
+Bắn nối tiếp 1/2/3/3/4 hỏa tiễn homing cách nhau `0,1s` (`volley_interval`), mỗi tiễn tự chọn ngẫu nhiên một mục tiêu sống trong tầm (ưu tiên rải đều nhiều mục tiêu khác nhau trước khi lặp lại). Nếu các tiễn chính trúng cùng 1 mục tiêu trong một lần xuất chiêu, từ tiễn thứ 2 trở đi chỉ gây **50% sát thương** (`same_target_damage_multiplier: 0.5`). Nội tại Skill 3 điều chỉnh hồi chiêu, thiêu đốt và tia tách.
 
 ### Chỉ số gameplay
 
 | Thông số | Lv1 | Lv2 | Lv3 | Lv4 | Lv5 |
 |---|---:|---:|---:|---:|---:|
-| Sát thương (% ATK) (`damage_pct`) | 91 | 97 | 104.5 | 113.5 | 124 |
+| Sát thương (% ATK) (`damage_pct`) | 91 | 48.5 | 70 | 76 | 93 |
 | Tốc độ bay (% tốc độ di chuyển hero) (`speed_pct`) | 260 | 270 | 280 | 290 | 300 |
-| Số projectile (`projectile_count`) | 1 | 1 | 2 | 2 | 3 |
+| Số projectile (`projectile_count`) | 1 | 2 | 3 | 3 | 4 |
 | Hồi chiêu (s) (`cooldown`) | 2.4 | 2.25 | 2.1 | 1.95 | 1.8 |
 | Bán kính radius (px) (`radius`) | 13 | 13.5 | 14 | 14.5 | 15 |
 
@@ -46,6 +46,8 @@ Thông số cố định cho cả 5 cấp:
 | Thông số | Giá trị |
 |---|---:|
 | Range cơ sở (px) (`range`) | 896 |
+| Giãn cách giữa các tiễn (s) (`volley_interval`) | 0.1 |
+| Hệ số khi trúng lặp cùng mục tiêu (`same_target_damage_multiplier`) | 0.5 |
 
 
 ### Thông số hiển thị và đồng bộ va chạm
@@ -113,7 +115,7 @@ Yêu cầu thêm: đã học `hero_2_skill_1`.
 | Thông số | Lv1 | Lv2 | Lv3 | Lv4 | Lv5 |
 |---|---:|---:|---:|---:|---:|
 | Giảm hồi chiêu Skill 1 (%) (`skill_1_cooldown_reduction`) | 10 | 15 | 20 | 25 | 30 |
-| Tổng thiêu đốt (% ATK) (`burn_total_damage_pct`) | 6.5 | 8 | 9.5 | 11 | 12.5 |
+| Tổng thiêu đốt (% ATK) (`burn_total_damage_pct`) | 12.5 | 16.5 | 21 | 25.5 | 30 |
 | `split_arrow_count` | 1 | 1 | 2 | 2 | 3 |
 
 Thông số cố định cho cả 5 cấp:
@@ -144,7 +146,7 @@ Thông số cố định cho cả 5 cấp:
 
 ## Skill 4 — Tam Tài Diệt Thế Tiễn
 
-Khóa vị trí mục tiêu trong 2s. Telegraph bán kính 96px gây 4 nhịp cách 0,5s, mỗi nhịp 0,5% HP tối đa. Sau đó bắn tiễn chính và hai tiễn phụ; mỗi tiễn phụ có hệ số sát thương 50% tiễn chính. Đọc `side_delay`, `side_spacing` và các hệ số hiển thị theo cấp bên dưới.
+Khóa vị trí mục tiêu trong **1,5s** (không khóa `global_cast_lock` kéo dài theo thời gian tụ lực để Hero 2 vẫn cast Skill 1/2 bình thường). Telegraph bán kính 96px gây 4 nhịp cách 0,375s, mỗi nhịp 0,5% HP tối đa. Sau đó bắn tiễn chính và hai tiễn phụ xuyên thấu hết tầm **896px** (không dừng tại điểm snapshot); mỗi tiễn phụ có hệ số sát thương 50% tiễn chính, trúng đủ 3 tiễn gây thêm +5% HP tối đa. Đọc `side_delay`, `side_spacing` và các hệ số hiển thị theo cấp bên dưới.
 
 ### Chỉ số gameplay
 
@@ -163,10 +165,10 @@ Thông số cố định cho cả 5 cấp:
 |---|---:|
 | Range cơ sở (px) (`range`) | 896 |
 | Số mục tiêu xuyên (`pierce`) | 999 |
-| `charge_time` | 2 |
+| `charge_time` | 1.5 |
 | `telegraph_radius` | 96 |
 | Sát thương mỗi nhịp telegraph (% HP tối đa) (`telegraph_max_hp_pct`) | 0.5 |
-| `telegraph_tick_interval` | 0.5 |
+| `telegraph_tick_interval` | 0.375 |
 
 
 ### Thông số hiển thị và đồng bộ va chạm
@@ -195,12 +197,13 @@ Thông số cố định cho cả 5 cấp:
 
 ## Nguồn triển khai
 
-- [SkillManager.gd](../../../client/src/managers/SkillManager.gd)
-- [SkillValueService.gd](../../../client/src/services/SkillValueService.gd)
-- [Projectile.gd](../../../client/src/combat/Projectile.gd)
+- [SkillManager.gd](../../src/managers/SkillManager.gd)
+- [SkillValueService.gd](../../src/services/SkillValueService.gd)
+- [Projectile.gd](../../src/combat/Projectile.gd)
 
 ## Changelog
 
 | Version | Ngày | Thay đổi |
 |---|---|---|
+| 1.3.0 | 2026-12-08 | Skill 1 chuyển sang volley 1/2/3/3/4 tia homing chọn ngẫu nhiên mục tiêu (0,1s/tiễn, trúng lặp cùng mục tiêu còn 50% sát thương); Skill 3 tăng burn lên 12,5–30% ATK; Skill 4 giảm charge 2s→1,5s (tick 0,375s), bỏ dừng tại snapshot để bay hết tầm 896px và không khóa cast Skill 1/2. |
 | 1.0.0 | 2026-10-24 | Tổng hợp đầy đủ config và hành vi sau các thay đổi trong phiên; tách thông số hiện tại khỏi thiết kế lịch sử. |

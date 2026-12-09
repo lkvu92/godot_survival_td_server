@@ -73,7 +73,7 @@ const nk = {
         return '10000000-0000-4000-8000-' + String(uuidSeq++).padStart(12, '0');
     },
     sqlExec(query, args = []) {
-        if (query.includes('CREATE TABLE') || query.includes('CREATE INDEX')) return;
+        if (query.includes('CREATE TABLE') || query.includes('CREATE INDEX') || query.includes('ALTER TABLE')) return;
         if (query.includes('DELETE FROM remote_config_settings')) {
             state.legacySettingsDeleted = true;
             return;
@@ -98,7 +98,8 @@ const nk = {
         }
         if (query.includes('INSERT INTO leaderboard_reward_lists')) {
             if (query.includes('SELECT $1::UUID')) {
-                if (state.rows.some((r) => r.server_id === '__global__' && r.board_id === args[1]) || state.audits.some((a) => a.action === 'seed_defaults' || a.action === 'legacy_migration')) return;
+                if (state.rows.some((r) => r.server_id === '__global__' && r.board_id === args[1])
+                    || (query.includes('leaderboard_reward_audit WHERE action') && state.audits.some((a) => a.action === 'seed_defaults' || a.action === 'legacy_migration'))) return;
                 state.rows.push({
                     id: args[0],
                     server_id: '__global__',
@@ -308,7 +309,7 @@ assert.equal(equalNowGlobal.success, true);
 // List and verify status flags
 const listGlobal = callRpc('rpcAdminLeaderboardRewardList', adminCtx, { server_id: '__global__', board_id: 'best_wave' });
 assert.equal(listGlobal.success, true);
-assert.equal(listGlobal.data.boards.length, 6);
+assert.equal(listGlobal.data.boards.length, 7);
 const byName = Object.fromEntries(listGlobal.data.lists.map((l) => [l.name, l]));
 assert.equal(byName['Mùa 2 đang chạy'].status, 'active');
 assert.equal(byName['Mùa 1 cũ'].status, 'superseded');
@@ -397,9 +398,9 @@ fn('seedDefaultLeaderboardRewards')(nk);
 assert.equal(state.rows.length, 3, 'seedDefaultLeaderboardRewards must insert all 3 default boards');
 assert.deepEqual(
     state.rows.map((r) => r.board_id).sort(),
-    ['campaign_stage', 'combat_power', 'cultivation_realm']
+    ['combat_power', 'cultivation_realm', 'enlightenment']
 );
 fn('seedDefaultLeaderboardRewards')(nk);
 assert.equal(state.rows.length, 3, 'seedDefaultLeaderboardRewards must be idempotent');
 
-console.log('PASS leaderboard_rewards_admin: auth, 6 boards, active_date < now() max rule, __global__ fallback, clone, CAS 409, item check & idempotent migration/seed');
+console.log('PASS leaderboard_rewards_admin: auth, 7 boards, active_date < now() max rule, __global__ fallback, clone, CAS 409, item check & idempotent migration/seed');

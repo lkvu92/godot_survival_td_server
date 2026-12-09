@@ -14,6 +14,7 @@ DECLARE target text:=current_setting('c277.runtime_role'); r record; f record;
  'read_match_progression','record_admin_audit',
  'session_start_result','settle_profile_session','settle_profile_session_events',
  'settle_profile_session_shadow','start_profile_session','start_profile_session_events',
+ 'start_profile_session_events_ref','register_campaign_wave_pack',
  'scope_admission_state','onboard_profile_resources','transfer_account_economy',
  'create_regulatory_export_job','list_regulatory_export_jobs','download_regulatory_export_job','admin_log_health_summary'];
 BEGIN

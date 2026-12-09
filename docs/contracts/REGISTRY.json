@@ -1,6 +1,20 @@
 {
   "contracts": [
     {
+      "id": "C302_SEASON1_REALM_99",
+      "version": "1.0.1",
+      "status": "IMPLEMENTING",
+      "updated_at": "2026-12-07",
+      "contract_file": "docs/contracts/C302_SEASON1_REALM_99.md"
+    },
+    {
+      "id": "C300_ENLIGHTENMENT_LEADERBOARD",
+      "version": "1.0.0",
+      "status": "IMPLEMENTING",
+      "updated_at": "2026-12-07",
+      "contract_file": "docs/contracts/C300_ENLIGHTENMENT_LEADERBOARD.md"
+    },
+    {
       "id": "C286_MERIDIAN_SYSTEM",
       "version": "1.2.0",
       "status": "ACTIVE",
@@ -9,9 +23,9 @@
     },
     {
       "id": "C285_RUINS",
-      "version": "1.7.0",
+      "version": "1.8.0",
       "status": "IMPLEMENTING",
-      "updated_at": "2026-12-03",
+      "updated_at": "2026-12-08",
       "contract_file": "docs/contracts/C285_RUINS.md"
     },
     {
@@ -51,10 +65,10 @@
     },
     {
       "id": "C277_LOG_SANITY_QUERY",
-      "version": "1.155.1",
+      "version": "1.155.3",
       "status": "IN_PROGRESS",
       "contract_file": "docs/contracts/C277_LOG_SANITY_QUERY.md",
-      "updated_at": "2026-11-25"
+      "updated_at": "2026-12-07"
     },
     {
       "id": "C276_CONTROLLED_DB_FAILBACK",
@@ -163,9 +177,9 @@
     },
     {
       "id": "C259_ENEMY_CATALOG_ADMIN",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "status": "ACTIVE",
-      "updated_at": "2026-11-04",
+      "updated_at": "2026-12-08",
       "contract_file": "docs/contracts/C259_ENEMY_CATALOG_ADMIN.md"
     },
     {
@@ -256,9 +270,9 @@
     },
     {
       "id": "C239_LEVELLED_ENEMY_FRAMEWORK",
-      "version": "1.7.6",
+      "version": "1.8.0",
       "status": "ACTIVE",
-      "updated_at": "2026-12-05",
+      "updated_at": "2026-12-08",
       "contract_file": "docs/contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md"
     },
     {
@@ -968,6 +982,34 @@
       "status": "IN_PROGRESS",
       "updated_at": "2026-12-05",
       "contract_file": "docs/contracts/C295_ENEMY_CAST_POLICY.md"
+    },
+    {
+      "id": "C301_THIEN_MA_CAMPAIGN",
+      "version": "0.4.0",
+      "status": "IN_PROGRESS",
+      "updated_at": "2026-12-07",
+      "contract_file": "docs/contracts/C301_THIEN_MA_CAMPAIGN.md"
+    },
+    {
+      "id": "C303_LOCAL_TEST_ACCOUNTS",
+      "version": "1.0.0",
+      "status": "ACTIVE",
+      "updated_at": "2026-12-07",
+      "contract_file": "docs/contracts/C303_LOCAL_TEST_ACCOUNTS.md"
+    },
+    {
+      "id": "C304_FOUR_TRIBULATION_KITS",
+      "version": "0.2.0",
+      "status": "IN_PROGRESS",
+      "updated_at": "2026-12-07",
+      "contract_file": "docs/contracts/C304_FOUR_TRIBULATION_KITS.md"
+    },
+    {
+      "id": "C306_LATE_ARC_RESILIENCE",
+      "version": "0.3.0",
+      "status": "IN_PROGRESS",
+      "updated_at": "2026-12-08",
+      "contract_file": "docs/contracts/C306_LATE_ARC_RESILIENCE.md"
     }
   ],
   "updated_at": "2026-10-24"

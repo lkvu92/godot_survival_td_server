@@ -7,6 +7,8 @@ function sql(query){const r=spawnSync(pg,['-X','-q','-A','-t','-h','127.0.0.1','
 const literal=x=>x===null?'NULL':"'"+(Array.isArray(x)?'{'+x.map(v=>'"'+String(v).replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"').join(',')+'}':String(x)).replace(/'/g,"''")+"'";
 const bind=(query,args)=>query.replace(/\$(\d+)/g,(_,n)=>literal(args[+n-1]));
 const cfg=JSON.parse(fs.readFileSync(path.join(root,'data/leaderboard_rewards.json'),'utf8'));
+// Closed periods retain the board and rewards that were frozen before the switch.
+const legacyCfg=clone(cfg);legacyCfg.boards.campaign_stage=legacyCfg.boards.enlightenment;delete legacyCfg.boards.enlightenment;
 const context=vm.createContext({});
 for(const f of ['server_admin','config_rpc','monetization_rpc','leaderboard_rewards_admin','weekly_leaderboard'])vm.runInContext(fs.readFileSync(path.join(root,'nakama/data/modules/build',f+'.js'),'utf8'),context);
 const fn=name=>vm.runInContext(name,context),store=new Map();let conflict=false,storageWrites=0,uuidSeq=1;
@@ -43,9 +45,14 @@ async function concurrent(queries){return await Promise.all(queries.map(query=>n
  assert.equal(saveRes.success,true);
  const tick=fn('tickWeeklyLeaderboards')(nk),current=Number(tick.period_id),old=current-604800;
  assert.equal(new Date(current*1000).getUTCDay(),1);assert.equal(new Date(current*1000).getUTCHours(),0);
+ const currentConfig=JSON.parse(sql(`SELECT config FROM weekly_leaderboard_periods WHERE period_id=${current}`));
+ assert(currentConfig.boards.enlightenment);assert.equal(currentConfig.boards.campaign_stage,undefined);
  sql(`INSERT INTO users(id,disable_time) SELECT ('10000000-0000-0000-0000-'||lpad(n::TEXT,12,'0'))::UUID,NULL FROM generate_series(1,504)n;`);
  // Record only authenticated active users; freeze period config and preserve tie timestamp.
- fn('recordWeeklyLeaderboardScores')(nk,user(1),'one',{cultivation_realm:10,campaign_stage:20,combat_power:100});
+ fn('recordWeeklyLeaderboardScores')(nk,user(1),'one',{cultivation_realm:10,enlightenment:{total:20,previous:19},combat_power:100});
+ assert.equal(+sql(`SELECT score FROM weekly_leaderboard_scores WHERE user_id=${literal(user(1))} AND board_id='enlightenment'`),1);
+ fn('recordWeeklyLeaderboardScores')(nk,user(2),'idle',{enlightenment:{total:20,previous:20}});
+ assert.equal(call('getWeeklyLeaderboardRewards',2,{board_id:'enlightenment'}).my_record,null,'Zero weekly gain cannot rank');
  const achieved=sql(`SELECT achieved_at FROM weekly_leaderboard_scores WHERE user_id=${literal(user(1))} AND board_id='combat_power'`);
  // Updating an active reward list mid-week must not alter the already-open period's frozen config.
  const powerRow=nk.sqlQuery("SELECT id::TEXT AS id, revision::TEXT AS revision FROM leaderboard_reward_lists WHERE board_id='combat_power' AND active_date < clock_timestamp() LIMIT 1",[])[0];
@@ -54,7 +61,9 @@ async function concurrent(queries){return await Promise.all(queries.map(query=>n
    id:powerRow.id,expected_revision:powerRow.revision,server_id:'__global__',board_id:'combat_power',name:'Midweek edit',
    active_date:'2026-01-01T00:00:00Z',enabled:true,claim_days:30,tiers:updatedPower
  }))).success,true);
- fn('recordWeeklyLeaderboardScores')(nk,user(1),'renamed',{cultivation_realm:10,campaign_stage:20,combat_power:100});
+ fn('recordWeeklyLeaderboardScores')(nk,user(1),'renamed',{cultivation_realm:10,enlightenment:{total:24,previous:20},combat_power:100});
+ assert.equal(+sql(`SELECT score FROM weekly_leaderboard_scores WHERE user_id=${literal(user(1))} AND board_id='enlightenment'`),5);
+ assert.equal(+sql(`SELECT baseline_score FROM weekly_leaderboard_scores WHERE user_id=${literal(user(1))} AND board_id='enlightenment'`),19);
  assert.equal(sql(`SELECT achieved_at FROM weekly_leaderboard_scores WHERE user_id=${literal(user(1))} AND board_id='combat_power'`),achieved);
  assert.equal(JSON.parse(sql(`SELECT config FROM weekly_leaderboard_periods WHERE period_id=${current}`)).boards.combat_power.tiers[0].rewards[0].amount,300);
  const status=call('getWeeklyLeaderboardRewards',1,{board_id:'combat_power'});assert.equal(status.my_record.rank,1);assert.equal(status.tiers[0].rewards[0].amount,300);assert.equal(call('getWeeklyLeaderboardRewards',2,{board_id:'combat_power'}).my_record,null);
@@ -64,8 +73,8 @@ async function concurrent(queries){return await Promise.all(queries.map(query=>n
  assert.equal(JSON.parse(fn('claimWeeklyLeaderboardReward')(ctx(1),logger,failingNk,JSON.stringify({board_id:'combat_power',period_id:old}))).code,503);
  assert.equal(call('getWeeklyLeaderboardRewards',1,{board_id:'invalid'}).success,false);
  // Seed previous-period source scores, then finalize using the actual DB functions.
- sql(`INSERT INTO weekly_leaderboard_periods VALUES(${old},to_timestamp(${old}),to_timestamp(${current}),1,${literal(JSON.stringify(cfg))}::JSONB,'open',NULL);
- INSERT INTO weekly_leaderboard_scores SELECT ${old},board,id,10000-n,to_timestamp(${old}+n),n::TEXT FROM users CROSS JOIN LATERAL (SELECT right(id::TEXT,12)::INT AS n) x CROSS JOIN unnest(ARRAY['cultivation_realm','campaign_stage','combat_power'])board;
+ sql(`INSERT INTO weekly_leaderboard_periods VALUES(${old},to_timestamp(${old}),to_timestamp(${current}),1,${literal(JSON.stringify(legacyCfg))}::JSONB,'open',NULL);
+ INSERT INTO weekly_leaderboard_scores(period_id,board_id,user_id,score,achieved_at,display_name) SELECT ${old},board,id,10000-n,to_timestamp(${old}+n),n::TEXT FROM users CROSS JOIN LATERAL (SELECT right(id::TEXT,12)::INT AS n) x CROSS JOIN unnest(ARRAY['cultivation_realm','campaign_stage','combat_power'])board;
  UPDATE users SET disable_time=NOW() WHERE id=${literal(user(503))};INSERT INTO account_link_state VALUES(${literal(user(502))},'archived');
  UPDATE weekly_leaderboard_scores SET score=20000 WHERE user_id IN(${literal(user(502))},${literal(user(503))});`);
  await concurrent([`SELECT weekly_leaderboard_tick(${literal(JSON.stringify(cfg))}::JSONB,2)`,`SELECT weekly_leaderboard_tick(${literal(JSON.stringify(cfg))}::JSONB,2)`]);
@@ -73,9 +82,9 @@ async function concurrent(queries){return await Promise.all(queries.map(query=>n
  assert.equal(sql(`SELECT status FROM weekly_leaderboard_periods WHERE period_id=${old}`),'finalized');
  assert.equal(+sql(`SELECT count(*) FROM weekly_leaderboard_awards WHERE user_id IN(${literal(user(501))},${literal(user(502))},${literal(user(503))})`),0);
  // All 13 boundaries and all category-specific quantities are the approved table.
- for(const rank of [1,2,3,4,5,6,7,8,9,10,11,50,51,200,201,500])for(const board of Object.keys(cfg.boards)){
+ for(const rank of [1,2,3,4,5,6,7,8,9,10,11,50,51,200,201,500])for(const board of Object.keys(legacyCfg.boards)){
   const award=JSON.parse(sql(`SELECT rewards FROM weekly_leaderboard_awards WHERE period_id=${old} AND board_id=${literal(board)} AND rank=${rank}`));
-  const tier=cfg.boards[board].tiers.find(t=>rank>=t.from&&rank<=t.to);
+  const tier=legacyCfg.boards[board].tiers.find(t=>rank>=t.from&&rank<=t.to);
   assert.equal(award[0].amount,tier.rewards[0].amount);assert.equal(award[1].amount,tier.rewards[1].amount);
   if(tier.rewards[2]){assert.equal(award[2].amount,tier.rewards[2].amount);if(board==='campaign_stage'){assert.equal(award[2].type,'item');assert(tier.rewards[2].pool.includes(award[2].id));}}
  }
@@ -84,7 +93,7 @@ async function concurrent(queries){return await Promise.all(queries.map(query=>n
  seedStorage(1);
  conflict=true;assert.equal(call('claimWeeklyLeaderboardReward',1,{period_id:old,board_id:'combat_power'}).code,409);assert.equal(storageWrites,0);
  conflict=false;
- for(const board of Object.keys(cfg.boards))assert.equal(call('claimWeeklyLeaderboardReward',1,{period_id:old,board_id:board,rewards:[{type:'resource',id:'gems',amount:999999}],rank:1}).success,true);
+ for(const board of Object.keys(legacyCfg.boards))assert.equal(call('claimWeeklyLeaderboardReward',1,{period_id:old,board_id:board,rewards:[{type:'resource',id:'gems',amount:999999}],rank:1}).success,true);
  const replay=call('claimWeeklyLeaderboardReward',1,{period_id:old,board_id:'combat_power'});assert(replay.already_claimed);assert.equal(replay.profile.resources.gems,900);assert.equal(replay.profile.resources.gold,300000);assert.equal(storageWrites,3);
  assert.equal(replay.inventory.find(i=>i.item_id==='talisman_enhance_charm').quantity,3);assert.equal(replay.inventory.find(i=>i.item_id==='element_enlightenment_charm').quantity,3);assert.equal(replay.inventory.filter(i=>i.item_id.startsWith('talisman_fragment_')).reduce((n,i)=>n+i.quantity,0),15);
  assert.equal(call('getWeeklyLeaderboardRewards',1,{board_id:'combat_power'}).awards[0].claimed,true);
@@ -96,9 +105,9 @@ async function concurrent(queries){return await Promise.all(queries.map(query=>n
  assert.equal(call('claimWeeklyLeaderboardReward',2,{period_id:old,board_id:'combat_power'}).code,410);
  // Equal scores use achieved time, then stable account ID; a disabled category
  // creates no awards. This also recovers a missed older period out of order.
- const older=old-604800,tieConfig=clone(cfg);tieConfig.boards.combat_power.enabled=false;
+ const older=old-604800,tieConfig=clone(legacyCfg);tieConfig.boards.combat_power.enabled=false;
  sql(`INSERT INTO weekly_leaderboard_periods VALUES(${older},to_timestamp(${older}),to_timestamp(${old}),1,${literal(JSON.stringify(tieConfig))}::JSONB,'open',NULL);
- INSERT INTO weekly_leaderboard_scores SELECT ${older},board,id,100,to_timestamp(${older}+CASE WHEN id=${literal(user(3))} THEN 1 ELSE 2 END),'tie' FROM users CROSS JOIN unnest(ARRAY['cultivation_realm','campaign_stage','combat_power'])board WHERE id IN(${literal(user(1))},${literal(user(2))},${literal(user(3))});`);
+ INSERT INTO weekly_leaderboard_scores(period_id,board_id,user_id,score,achieved_at,display_name) SELECT ${older},board,id,100,to_timestamp(${older}+CASE WHEN id=${literal(user(3))} THEN 1 ELSE 2 END),'tie' FROM users CROSS JOIN unnest(ARRAY['cultivation_realm','campaign_stage','combat_power'])board WHERE id IN(${literal(user(1))},${literal(user(2))},${literal(user(3))});`);
  fn('tickWeeklyLeaderboards')(nk);
  assert.equal(+sql(`SELECT count(*) FROM weekly_leaderboard_awards WHERE period_id=${older}`),6);
  assert.equal(sql(`SELECT string_agg(user_id::TEXT,',' ORDER BY rank) FROM weekly_leaderboard_awards WHERE period_id=${older} AND board_id='cultivation_realm'`),[user(3),user(1),user(2)].join(','));

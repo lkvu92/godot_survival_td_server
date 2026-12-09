@@ -8,6 +8,14 @@ const { stripTypeScriptTypes } = require('node:module');
 
 function project(before, bundle, context) {
     const next = structuredClone(before);
+    // C306 is shared across chapter bundles; never overwrite an existing definition.
+    const sharedId='boss_elemental_resistance',shared=bundle.draft.skill[sharedId];
+    const existing=before.skill.find(row=>row.id===sharedId);
+    if(shared&&existing){
+        assert(existing.active&&context.ecCanonical(existing.data)===context.ecCanonical(shared),'Shared boss resistance differs; explicit migration required');
+        delete bundle.draft.skill[sharedId];
+    }
+
     for (const [entity, rows] of Object.entries(bundle.draft)) {
         const ids = new Set(next[entity].map(row => row.id));
         for (const [id, data] of Object.entries(rows)) {

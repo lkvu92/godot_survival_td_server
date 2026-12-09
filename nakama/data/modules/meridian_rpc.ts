@@ -927,7 +927,7 @@ function rpcAttemptMeridianUnlock(
 
 	if (unlockedNow && typeof writePlayerLeaderboardRecords === "function") {
 		try {
-			writePlayerLeaderboardRecords(nk, ctx.userId, profile, String(profile.display_name || ""));
+			writePlayerLeaderboardRecords(nk, ctx.userId, profile, String(profile.display_name || ""), true, 1);
 		} catch (_) {
 			// Best-effort leaderboard update
 		}

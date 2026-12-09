@@ -46,7 +46,7 @@ function characterRuntime(base: nkruntime.Nakama, context: GameServerContext): n
         return encode(write,true);
     })).map(decode).map((ack:any)=>{observed[identity(ack)]=ack.version;return ack;});
     runtime.storageDelete=(refs:any[])=>base.storageDelete(refs.map(ref=>encode(ref,true)));
-    const boards=['best_wave','most_kills','total_wins','cultivation_realm','campaign_stage','combat_power_v2'];
+    const boards=['best_wave','most_kills','total_wins','cultivation_realm','campaign_stage','enlightenment','combat_power_v2'];
     const boardId=(id:string)=>{
         if(boards.indexOf(id)<0)throw new Error('Unknown character leaderboard');
         return context.serverId+':g'+context.generation+':'+id;
@@ -54,7 +54,7 @@ function characterRuntime(base: nkruntime.Nakama, context: GameServerContext): n
     runtime.leaderboardRecordWrite=(id:string,...args:any[])=>{
         const scopedId=boardId(id);
         base.leaderboardCreate(scopedId,true,'desc' as any,
-            (id==='total_wins'?'incr':id==='combat_power_v2'?'set':'best') as any,
+            (id==='total_wins'?'incr':id==='combat_power_v2'||id==='enlightenment'?'set':'best') as any,
             id==='combat_power_v2'?'0 0 * * 1':'',{});
         return (base.leaderboardRecordWrite as any).apply(base,[scopedId].concat(args));
     };

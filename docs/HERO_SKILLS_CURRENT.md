@@ -1,8 +1,8 @@
 <!-- 2026-11-24: current source card gates are Lv1; persistent hero gates stay 1/10/20/30. Historical combat-level tables below are superseded. -->
 # Skill hero — thông số source hiện tại
 
-Version: 1.1.0
-Cập nhật: 2026-10-29
+Version: 1.2.0
+Cập nhật: 2026-12-08
 
 Đây là điểm vào tài liệu kỹ năng hiện hành của **cả 5 hero**. Các bảng được
 đối chiếu từ server/data/skills.json và hành vi client, thay thế thông số cũ
@@ -12,9 +12,9 @@ Tài liệu không phải gameplay config và không chứng minh bản local/VP
 | Hero | Tài liệu | Các thay đổi hiện hành |
 |---|---|---|
 | 1 — Băng Tuyết Thánh Nữ | [Hero 1](heroes/HERO_1.md) | Slot 3 băng giới hỗ trợ; slot 4 cường hóa Skill 1; tia băng phụ 40%, đóng băng 30%/0,2s, nổ phụ 25%. |
-| 2 — Liệt Diễm Tiễn Tôn | [Hero 2](heroes/HERO_2.md) | Bước góc 10°; Chu Tước radius 100–160px, cast range 700px khác tầm bay 1024px. |
+| 2 — Liệt Diễm Tiễn Tôn | [Hero 2](heroes/HERO_2.md) | Skill 1 volley 1/2/3/3/4 tia homing chọn ngẫu nhiên (trúng cùng mục tiêu từ tia 2 còn 50% dmg); Skill 3 burn 12,5–30% ATK; Skill 4 charge 1,5s và 3 tiễn bay hết tầm 896px. |
 | 3 — Vô Cực Kiếm Tôn | [Hero 3](heroes/HERO_3.md) | Kiếm Phiến 320px/s cố định; chuỗi kiếm mới cách 0,1s; Thất Tinh Trận thêm tốc độ di chuyển. |
-| 4 — U Ảnh Độc Tôn | [Hero 4](heroes/HERO_4.md) | Mốc damage/độc mới, giới hạn bẫy theo hero; xoáy 2,5s/5 nhịp, độc kim cộng ATK và cap 5.000 DPS. |
+| 4 — U Ảnh Độc Tôn | [Hero 4](heroes/HERO_4.md) | Skill 1 thêm slow 15–20% & tích 3 độc nổ AoE; Skill 2 +30% damage & buff Dodge; Skill 3 giữ bẫy khi bị choáng, delay 0,35s; Skill 4 +8% độc/kim, buff Dodge, cap động 8.000–10.000 DPS. |
 | 5 — Vạn Tượng Quán Âm | [Hero 5](heroes/HERO_5.md) | Tia/nổ riêng, cổ ngữ trễ, chưởng/đất nứt/sóng lan; kim thân đứng yên, bảo vệ 0,5s, ấn ký tính từ hit thật. |
 
 [Chỉ số hero và mô phỏng Lv1/30/50/70 — cân bằng vòng 3](HERO_STATS_CURRENT.md).
@@ -65,6 +65,7 @@ Hero5: [C199 — asset3×3/400px](contracts/C199_HERO5_ASSET_GRID.md) chuẩn h�
 
 | Version | Ngày | Thay đổi |
 |---|---|---|
+| 1.2.0 | 2026-12-08 | Đồng bộ cập nhật bộ skill Hero 2 (Skill 1/3/4) và Hero 4 (Skill 1/2/3/4, bẫy và trần độc động 8.000–10.000 DPS). |
 | 1.0.2 | 2026-10-24 | Đồng bộ chuẩn grid và asset nổ Hero5. |
 | 1.0.1 | 2026-10-24 | Hoàn tất phần % HP tầng cổ ngữ Hero5. |
 | 1.0.0 | 2026-10-24 | Hợp nhất thông số, cơ chế, asset và các mục chờ chốt của 5 hero theo source hiện tại. |

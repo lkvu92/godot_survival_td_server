@@ -338,7 +338,25 @@ function validArc6ModeSkillParams(payload:any):boolean {
 }
 
 // C239 native executor admission mirrors client validation; no runtime fallback.
+// C306 survival payload, mirrored by LateArcResilience.valid.
+function validLateArcResilience(p:any):boolean {
+    if(!p||p.version!==1||!["block","veil","blink","ward","last_stand","carapace"].includes(p.mode))return false;
+    const bounds:{[key:string]:number[]}={charges:[0,3],hp_threshold:[0,1],duration:[0,5],cooldown:[0,60],shield_fraction:[0,.5],blink_distance:[0,240],recharge_quiet:[0,30],break_attack_multiplier:[1,2],break_attack_seconds:[0,10]};
+    if(Object.keys(bounds).some(k=>typeof p[k]!=="number"||!Number.isFinite(p[k])||p[k]<bounds[k][0]||p[k]>bounds[k][1])||!Number.isInteger(p.charges))return false;
+    if(["block","ward"].includes(p.mode)&&p.cooldown<=0)return false;
+    if(["blink","veil","last_stand"].includes(p.mode)&&(p.charges<1||p.duration<=0||p.hp_threshold<=0))return false;
+    if(["ward","carapace"].includes(p.mode)&&p.shield_fraction<=0)return false;
+    return !(p.mode==="carapace"&&p.recharge_quiet>0&&p.cooldown<=0);
+}
+
 function validNativeSkillPayload(skill:any, payload:any):boolean {
+    if(skill.id==="boss_elemental_resistance") {
+        const bonus=payload&&payload.params&&payload.params.element_resist_bonus_pct;
+        return skill.executor==="enemy_trait"&&skill.element==="neutral"&&payload&&payload.id===skill.id&&payload.element==="neutral"&&typeof bonus==="number"&&Number.isFinite(bonus)&&bonus>=0&&bonus<=75;
+    }
+    const survival=payload&&payload.params&&payload.params.resilience;
+    if(survival!==undefined&&(skill.executor!=="enemy_trait"||skill.element!=="neutral"||!validLateArcResilience(survival)))return false;
+    if (String(skill.id || "").startsWith("thien_ma_")) return validThienMaPayload(skill,payload);
     const policy=payload&&(payload.cast_policy||payload.params&&payload.params.cast_policy);
     if(policy&&(policy.version!==1||policy.warning_seconds<2||policy.warning_seconds>120||!Number.isFinite(policy.warning_seconds)||!Number.isFinite(policy.interrupt_recovery)||policy.interrupt_recovery<=0||policy.lock_at!=='cast_start'||policy.cancel_consumes_cooldown!==true||typeof policy.silence_interrupts!=='boolean'))return false;
 
@@ -364,6 +382,29 @@ function validNativeSkillPayload(skill:any, payload:any):boolean {
         return true;
     };
     return !!payload&&typeof payload==="object"&&!Array.isArray(payload)&&!!(payload.id||payload.type)&&payload.element===skill.element&&validNumbers(payload)&&(skill.executor==="enemy_cast"?castTypes.indexOf(payload.type)>=0:skill.executor==="enemy_trait"&&traitIds.indexOf(payload.id)>=0&&!!payload.params&&typeof payload.params==="object"&&!Array.isArray(payload.params));
+}
+
+function validThienMaPayload(skill: any, payload: any): boolean {
+    const p=payload&&payload.params, passives=["WK-3","WK-4","AS-4","MG-4","GT-3","GT-4","DR-4","EM-4"];
+    const recipes=["WK-B","WK-1","WK-2","WK-3","WK-4","AS-B","AS-1","AS-2","AS-3","AS-4","MG-B","MG-1","MG-2","MG-3","MG-4","GT-B","GT-1","GT-2","GT-3","GT-4","DR-B","DR-1","DR-2","DR-3","DR-4","EM-B","EM-1","EM-2","EM-3","EM-4"];
+    if(!p||p.schema_version!==9||!recipes.includes(p.recipe)||payload.id!==skill.id||payload.element!==skill.element||p.passive!==passives.includes(p.recipe)||(skill.executor==="enemy_trait")!==p.passive||!Number.isInteger(p.tier)||p.tier<1||p.tier>6) return false;
+    const finiteTree=(v:any):boolean=>typeof v==="number"?Number.isFinite(v):Array.isArray(v)?v.every(finiteTree):v&&typeof v==="object"?Object.keys(v).every(k=>finiteTree(v[k])):true;
+    if(!finiteTree(p)||skill.id!=="thien_ma_"+p.recipe.toLowerCase().replace("-","_")||p.grand!==(p.tier>=4)||p.support!==["MG-3","GT-2"].includes(p.recipe))return false;
+    const bounded=(k:string,min:number,max:number):boolean=>typeof p[k]==="number"&&p[k]>=min&&p[k]<=max;
+    if(!bounded("cooldown",p.passive?0:.1,120)||!bounded("warning_seconds",p.recipe.endsWith("-B")?0:2,2)||!bounded("stagger_window",0,10)||!bounded("heal_every",1,20)||!Number.isInteger(p.heal_every)||!bounded("heal_icd",.1,60)||!bounded("heal_cap_fraction",0,.25)||!bounded("heal_fraction",0,p.heal_cap_fraction)||!bounded("shield_fraction",0,.5)||!bounded("defense_multiplier",1,3)||!bounded("control_multiplier",0,1)||!bounded("buff_multiplier",1,2)||!bounded("phase_atk_multiplier",1,3)||!bounded("phase_cooldown_multiplier",.2,1))return false;
+    if(!Array.isArray(p.phase_thresholds)||p.phase_thresholds.length<1||p.phase_thresholds.length>2||p.phase_thresholds.some((n:any,i:number)=>typeof n!=="number"||n<=0||n>=1||i>0&&n>=p.phase_thresholds[i-1]))return false;
+    if(!p.arena_limits||!Number.isInteger(p.arena_limits.creep_tokens)||p.arena_limits.creep_tokens<1||p.arena_limits.creep_tokens>12||p.arena_limits.boss_sequences!==1)return false;
+    for(const key of ["range","duration","finish_seconds"])if(typeof p[key]!=="number"||!Number.isFinite(p[key])||p[key]<=0)return false;
+    if(!Array.isArray(p.events)||p.events.length>32||!p.passive&&payload.type!=="thien_ma")return false;
+    const ids=new Set<string>();
+    for(const e of p.events){
+        if(!e||ids.has(e.id)||!/^e\d+$/.test(e.id)||!Number.isFinite(e.coefficient)||e.coefficient<0)return false;
+        ids.add(e.id);
+        if(!validLockedEnemyCast({id:skill.id,kind:"area",cast_events:[e]}))return false;
+        if(e.status!==undefined&&(!["slow","root","stun"].includes(e.status)||typeof e.status_seconds!=="number"||e.status_seconds<=0||e.status_seconds>3))return false;
+        if(/^(DR|EM)-[123]$/.test(p.recipe)&&e.release_at-(e.warning_at||0)<2)return false;
+    }
+    return true;
 }
 
 function validLockedEnemyCast(skill: any): boolean {

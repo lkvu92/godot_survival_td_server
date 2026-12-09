@@ -2,6 +2,10 @@ $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path $PSScriptRoot -Parent
 Push-Location $repoRoot
 try {
+    & node --no-warnings tests/test_boss_resistance.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C306 boss resistance regression failed' }
+    & node --no-warnings tests/test_late_arc_resilience.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C306 late arc resilience regression failed' }
     & node tests/test_c277_checkpoint_projection.cjs
     if ($LASTEXITCODE -ne 0) { throw 'C277 checkpoint projection regression failed' }
     & node tests/test_logging_resource_rpc.cjs
@@ -169,6 +173,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Layered talisman config regression failed' }
     & node tests/test_weekly_leaderboard_config.cjs
     if ($LASTEXITCODE -ne 0) { throw 'Weekly leaderboard config regression failed' }
+    & node tests/test_combat_power_weekly_refresh.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'Combat power weekly refresh regression failed' }
     & node tests/test_stage_reward_ads.cjs
     if ($LASTEXITCODE -ne 0) { throw 'Stage reward/System ad config regression failed' }
     & node tests/test_arc_visual_scale.cjs

@@ -4,7 +4,7 @@
     "display_name": "Snow Skeleton",
     "element": "earth",
     "attack_type": "melee",
-    "visual_scale": 0.4095,
+    "visual_scale": 0.20475,
     "exp": 2,
     "attributes": {
       "hp": 190,
@@ -53,7 +53,7 @@
     "display_name": "Horn Cactus",
     "element": "wood",
     "attack_type": "melee",
-    "visual_scale": 0.4095,
+    "visual_scale": 0.20475,
     "exp": 3,
     "attributes": {
       "hp": 285,
@@ -102,7 +102,7 @@
     "display_name": "Snow Mage",
     "element": "water",
     "attack_type": "ranged",
-    "visual_scale": 0.4095,
+    "visual_scale": 0.20475,
     "exp": 3,
     "attributes": {
       "hp": 140,
@@ -165,7 +165,7 @@
     "display_name": "Frost Wolf",
     "element": "water",
     "attack_type": "melee",
-    "visual_scale": 0.4095,
+    "visual_scale": 0.20475,
     "exp": 3,
     "attributes": {
       "hp": 120,

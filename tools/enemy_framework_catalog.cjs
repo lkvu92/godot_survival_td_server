@@ -14,7 +14,7 @@ const SPECIES=[
 function buildFramework(){
  const species={},skill_atlas={};
  for(const [id,visual,role,hp,atk,def,speed,range] of SPECIES){
-  species[id]={visual_definition_id:`arc7_${visual}_fire`,role,base_attributes:{hp:hp*2,atk:atk*2,def,move_speed:speed,attack_range:range,attack_speed:role==='boss'?.175:.35,crit_rate:0,crit_damage:1.5},growth_per_level:{hp:Number((hp*1.25).toFixed(6)),atk:Number((atk*1.10).toFixed(6)),def:Number((def*1.15).toFixed(6)),move_speed:0,attack_range:0,attack_speed:0},reward:{exp:1,gold:role==='boss'?1000:100}};
+  species[id]={visual_definition_id:`arc7_${visual}_fire`,role,base_attributes:{hp:hp*2,atk:atk*2,def,move_speed:role==='boss'?Number((speed*1.15).toFixed(6)):speed,attack_range:range,attack_speed:role==='boss'?.175:.35,crit_rate:0,crit_damage:1.5},growth_per_level:{hp:Number((hp*1.30).toFixed(6)),atk:Number((atk*1.15).toFixed(6)),def:Number((def*1.15).toFixed(6)),move_speed:0,attack_range:0,attack_speed:0},reward:{exp:1,gold:role==='boss'?1000:100}};
  }
  for(const element of ELEMENTS){
   for(const [suffix,kind] of [['strike','direct'],['burst','area'],['vitality','max_hp']]){

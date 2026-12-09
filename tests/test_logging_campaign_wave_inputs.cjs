@@ -53,13 +53,32 @@ for(const mode of ['normal','epic','legend']){
  const entry=native.document.waves[0].entries[0];delete entry.id;entry.elements=['metal'];
  const frozen=build(native.document,native.framework,mode,run,'catalog-v1');
  const plan=get('economyCampaignResolveWave')(frozen.document,frozen.framework,mode,frozen.seed,frozen.content_version);
- assert.equal(plan.version,2);assert.equal(plan.total_exp,6);assert.deepEqual(clone(plan.stage),native.document);
- assert.equal(plan.stage.waves[0].entries[0].level,1); // compiler applies difficulty exactly once
+ assert.equal(plan.version,2);assert.equal(plan.total_exp,6);
+ const frozenEntry=plan.stage.waves[0].entries[0];
+ assert.equal(frozenEntry.level,mode==='legend'?3:1);
+ assert.equal(frozenEntry.skills[0].skill_id,mode==='legend'?'metal_burst':'metal_strike');
+ assert.equal(frozenEntry.difficulty_overrides,undefined);
+ assert(mode==='legend'?Boolean(frozen.framework.skill_atlas.metal_burst):Boolean(frozen.framework.skill_atlas.metal_strike));
  assert.deepEqual(clone(read(frozen)),clone(frozen));
- const bad=clone(frozen);bad.document.waves[0].entries[0].difficulty_overrides.legend.level=99999;
+ const bad=clone(frozen);bad.document.waves[0].entries[0].level=99999;
  assert.throws(()=>read(bad),/MATCH_WAVE_INPUTS_INVALID/);
 }
-checks.push('canonical_c239_all_difficulties_freeze_without_designer_pacing_or_double_override');
+checks.push('canonical_c239_all_difficulties_freeze_only_selected_effective_entries_without_double_override');
+f=fixture();delete f.document.stage_rules.stage_designer_version;
+f.document.stage_rules={enemy_framework_version:2,campaign_arc_order:1};
+const first=f.document.waves[0].entries[0];delete first.id;first.elements=['metal'];
+f.document.waves[0].entries.push(clone(first));
+const compact=build(f.document,f.framework,'legend',run,'catalog-v1');
+assert.equal(Object.keys(compact.framework.loadout_templates).length,1);
+assert.equal(compact.document.waves[0].entries[0].skills,undefined);
+assert.equal(compact.document.waves[0].entries[0].loadout_template_id,compact.document.waves[0].entries[1].loadout_template_id);
+assert.deepEqual(clone(compact.framework.skill_atlas.metal_burst.levels.map(row=>row.level)),[2]);
+const clientPlan=get('economyCampaignClientEncounter')(compact);
+assert.equal(clientPlan.stage.waves[0].entries[0].skills[0].skill_id,'metal_burst');
+assert.equal(clientPlan.stage.waves[0].entries[0].loadout_template_id,undefined);
+assert.equal(clientPlan.stage.waves[0].entries[0].difficulty_overrides,undefined);
+assert.deepEqual(clone(read(compact)),clone(compact));
+checks.push('selected_mode_template_and_skill_level_closure_freeze_with_client_plan_expansion');
 const liveIndex=process.argv.indexOf('--catalog-fixture');
 if(liveIndex>=0){
  const live=JSON.parse(fs.readFileSync(process.argv[liveIndex+1],'utf8'));
@@ -80,6 +99,41 @@ for(const mutate of [x=>x.run_id='00000000-0000-0000-0000-000000006502',x=>x.max
 assert.throws(()=>commit({userId:run},nk,{...request,command:{...request.command,enemy_catalog_version:'other'}},snapshot,'fixture',3600,'p-v1',{}, {},'*',{}),/MATCH_SNAPSHOT_INVALID/);
 assert.equal(calls,1);
 checks.push('start_binds_run_route_content_and_base_exp_before_sql');
+const packRef='a'.repeat(64);
+const refNk={sqlQuery(sql,params){
+ assert(sql.includes('start_profile_session_events_ref'));
+ assert.deepEqual(JSON.parse(params[4]).wave_inputs,{pack_ref:packRef,run_id:run,seed:block.seed});
+ assert.equal(params[12],null);
+ return [{result:{success:true,match_session_id:run,wave_pack_ref:packRef}}];
+}};
+const refResult=JSON.parse(commit({userId:run},refNk,request,snapshot,'fixture',3600,'p-v1',{},
+ {success:true,wave_pack_ref:packRef},'*',{wave_pack_ref:packRef}));
+assert.equal(refResult.wave_pack_ref,packRef);
+checks.push('start_sends_reference_only_wave_inputs_to_sql_after_full_source_validation');
+const warm=fixture();warm.document.stage_rules={enemy_framework_version:2,campaign_arc_order:1};
+delete warm.document.waves[0].entries[0].id;warm.document.waves[0].entries[0].elements=['metal'];
+context.enemyCatalogVersion=()=> 'catalog-v1';
+const registered=[];
+const warmNk={sqlQuery(sql,params){
+ if(sql.includes("FROM game_config"))return [{value:{enemy_framework:warm.framework}}];
+ if(sql.includes('FROM game_stages'))return [{id:warm.document.id,arc_id:warm.document.arc_id,display_name:warm.document.display_name,stage_rules:warm.document.stage_rules}];
+ if(sql.includes('FROM game_stage_waves'))return [{wave_id:warm.document.waves[0].id,display_name:'Wave',entries:warm.document.waves[0].entries}];
+ if(sql.includes('register_campaign_wave_pack')){registered.push(JSON.parse(params[0]));return [{ref:'b'.repeat(64)}];}
+ throw Error('Unexpected SQL: '+sql);
+}};
+assert.equal(get('economyCampaignPrewarmWavePacks')(warmNk).packs,3);
+assert.deepEqual(registered.map(x=>x.difficulty_id),['normal','epic','legend']);
+assert(registered.every(x=>!('run_id' in x)&&!('seed' in x)));
+checks.push('publication_prewarms_three_immutable_mode_packs_without_run_specific_fields');
+const selected=build(warm.document,warm.framework,'legend',run,'catalog-v1');
+const selectedPack=clone(selected);delete selectedPack.run_id;delete selectedPack.seed;
+const stageNk={storageRead:()=>[{value:{run_id:run,status:'active',expires_at_ms:Date.now()+60000,
+ stage_id:'stage_fixture',difficulty_id:'legend',enemy_catalog_version:'catalog-v1',wave_pack_ref:packRef,wave_seed:selected.seed}}],
+ sqlQuery:()=>[{pack:selectedPack}]};
+const stageReply=JSON.parse(get('getStagePlan')({userId:run},null,stageNk,JSON.stringify({run_id:run})));
+assert.equal(stageReply.wave_pack_ref,packRef);
+assert.equal(stageReply.encounter_plan.stage.waves[0].entries[0].skills[0].skill_id,'metal_burst');
+checks.push('owned_active_run_fetches_selected_immutable_pack_plan');
 const report={status:'PASS',scope:'frozen C269 wave inputs; no damage verdict or coherent full-campaign DB capture',checks,
  artifact_sha256:Object.fromEntries([...modules.map(name=>'nakama/data/modules/build/'+name+'.js'),'nakama/data/modules/progression_rpc.ts',
  'nakama/data/modules/enemy_catalog_rpc.ts','tests/test_logging_campaign_wave_inputs.cjs','data/progression.json'].map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest('hex')])),

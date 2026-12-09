@@ -1,7 +1,7 @@
 // C135: weekly reward standings are independent of mutable lifetime boards.
 const WEEKLY_BOARDS = typeof LBR_BOARD_IDS !== "undefined"
     ? LBR_BOARD_IDS
-    : ["cultivation_realm", "campaign_stage", "combat_power", "best_wave", "most_kills", "total_wins"];
+    : ["cultivation_realm", "campaign_stage", "enlightenment", "combat_power", "best_wave", "most_kills", "total_wins"];
 
 function validWeeklyLeaderboardConfig(cfg: any): boolean {
     if (!cfg || (cfg.schema_version !== 1 && cfg.schema_version !== 2) || typeof cfg.enabled !== "boolean"
@@ -67,8 +67,9 @@ CREATE TABLE IF NOT EXISTS weekly_leaderboard_periods (
 CREATE TABLE IF NOT EXISTS weekly_leaderboard_scores (
     period_id BIGINT NOT NULL REFERENCES weekly_leaderboard_periods(period_id), board_id TEXT NOT NULL,
     user_id UUID NOT NULL, score BIGINT NOT NULL CHECK(score >= 0), achieved_at TIMESTAMPTZ NOT NULL,
-    display_name TEXT NOT NULL, PRIMARY KEY(period_id,board_id,user_id)
+    display_name TEXT NOT NULL, baseline_score BIGINT, PRIMARY KEY(period_id,board_id,user_id)
 );
+ALTER TABLE weekly_leaderboard_scores ADD COLUMN IF NOT EXISTS baseline_score BIGINT;
 CREATE INDEX IF NOT EXISTS weekly_leaderboard_rank_idx ON weekly_leaderboard_scores(period_id,board_id,score DESC,achieved_at,user_id);
 CREATE TABLE IF NOT EXISTS weekly_leaderboard_awards (
     period_id BIGINT NOT NULL REFERENCES weekly_leaderboard_periods(period_id), board_id TEXT NOT NULL,
@@ -95,7 +96,8 @@ BEGIN
         FROM (
             SELECT s.*, ROW_NUMBER() OVER(PARTITION BY board_id ORDER BY score DESC,achieved_at,user_id) AS position
             FROM weekly_leaderboard_scores s JOIN users u ON u.id=s.user_id
-            WHERE s.period_id=p.period_id AND COALESCE(u.disable_time,to_timestamp(0))<=to_timestamp(0)
+            WHERE s.period_id=p.period_id AND (s.board_id<>'enlightenment' OR s.score>0)
+                AND COALESCE(u.disable_time,to_timestamp(0))<=to_timestamp(0)
                 AND NOT EXISTS(SELECT 1 FROM account_link_state a WHERE a.user_id=s.user_id AND a.status IN('archived','deleting'))
         ) ranked
         CROSS JOIN LATERAL jsonb_array_elements(COALESCE(p.config->'boards'->ranked.board_id->'tiers', '[]'::JSONB)) tier
@@ -116,17 +118,29 @@ BEGIN
 END $weekly$;
 CREATE OR REPLACE FUNCTION weekly_leaderboard_record(uid UUID, points JSONB, player_name TEXT, cfg JSONB, release_version BIGINT) RETURNS BIGINT
 LANGUAGE plpgsql AS $weekly$
-DECLARE active_id BIGINT; entry RECORD; frozen JSONB; ts TIMESTAMPTZ;
+DECLARE active_id BIGINT; entry RECORD; frozen JSONB; ts TIMESTAMPTZ; total BIGINT; prior BIGINT;
 BEGIN
     active_id := weekly_leaderboard_tick(cfg,release_version);
     IF active_id IS NULL THEN RETURN NULL; END IF;
     SELECT config INTO frozen FROM weekly_leaderboard_periods WHERE period_id=active_id AND status='open';
     IF frozen IS NULL THEN RETURN NULL; END IF;
     ts := clock_timestamp();
-    FOR entry IN SELECT key,value FROM jsonb_each_text(points) LOOP
-        IF COALESCE((frozen->'boards'->entry.key->>'enabled')::BOOL,FALSE) AND entry.value::BIGINT>=0 THEN
+    FOR entry IN SELECT key,value FROM jsonb_each(points) LOOP
+        IF NOT COALESCE((frozen->'boards'->entry.key->>'enabled')::BOOL,FALSE) THEN CONTINUE; END IF;
+        IF entry.key='enlightenment' THEN
+            total:=(entry.value->>'total')::BIGINT;prior:=(entry.value->>'previous')::BIGINT;
+            IF total<0 OR prior<0 THEN CONTINUE; END IF;
+            INSERT INTO weekly_leaderboard_scores(period_id,board_id,user_id,score,achieved_at,display_name,baseline_score)
+            VALUES(active_id,entry.key,uid,GREATEST(0,total-prior),ts,player_name,prior)
+            ON CONFLICT(period_id,board_id,user_id) DO UPDATE SET
+                score=GREATEST(0,total-COALESCE(weekly_leaderboard_scores.baseline_score,prior)),
+                achieved_at=CASE WHEN weekly_leaderboard_scores.score=GREATEST(0,total-COALESCE(weekly_leaderboard_scores.baseline_score,prior))
+                    THEN weekly_leaderboard_scores.achieved_at ELSE EXCLUDED.achieved_at END,
+                display_name=EXCLUDED.display_name,
+                baseline_score=COALESCE(weekly_leaderboard_scores.baseline_score,prior);
+        ELSIF (entry.value #>> '{}')::BIGINT>=0 THEN
             INSERT INTO weekly_leaderboard_scores(period_id,board_id,user_id,score,achieved_at,display_name)
-            VALUES(active_id,entry.key,uid,entry.value::BIGINT,ts,player_name)
+            VALUES(active_id,entry.key,uid,(entry.value #>> '{}')::BIGINT,ts,player_name)
             ON CONFLICT(period_id,board_id,user_id) DO UPDATE SET score=EXCLUDED.score,
                 achieved_at=CASE WHEN weekly_leaderboard_scores.score=EXCLUDED.score THEN weekly_leaderboard_scores.achieved_at ELSE EXCLUDED.achieved_at END,
                 display_name=EXCLUDED.display_name;
@@ -149,7 +163,11 @@ function recordWeeklyLeaderboardScores(nk: nkruntime.Nakama, userId: string, nam
     const keys = scores && typeof scores === "object" && !Array.isArray(scores) ? Object.keys(scores) : [];
     if (!keys.length) throw new Error("Invalid weekly score");
     for (const board of keys) {
-        if (WEEKLY_BOARDS.indexOf(board) < 0 || !Number.isSafeInteger(scores[board]) || scores[board] < 0) {
+        const value = scores[board];
+        const valid = board === "enlightenment"
+            ? value && Number.isSafeInteger(value.total) && value.total >= 0 && Number.isSafeInteger(value.previous) && value.previous >= 0
+            : Number.isSafeInteger(value) && value >= 0;
+        if (WEEKLY_BOARDS.indexOf(board) < 0 || !valid) {
             throw new Error("Invalid weekly score");
         }
     }
@@ -181,7 +199,8 @@ const readWeeklyLeaderboardRewards: nkruntime.RpcFunction = (ctx, _logger, nk, p
     const ranks = period ? nk.sqlQuery(`SELECT * FROM (
         SELECT s.user_id::TEXT,s.display_name,s.score,ROW_NUMBER() OVER(ORDER BY s.score DESC,s.achieved_at,s.user_id) AS rank
         FROM weekly_leaderboard_scores s JOIN users u ON u.id=s.user_id
-        WHERE s.period_id=$1 AND s.board_id=$2 AND COALESCE(u.disable_time,to_timestamp(0))<=to_timestamp(0)
+        WHERE s.period_id=$1 AND s.board_id=$2 AND (s.board_id<>'enlightenment' OR s.score>0)
+            AND COALESCE(u.disable_time,to_timestamp(0))<=to_timestamp(0)
             AND NOT EXISTS(SELECT 1 FROM account_link_state a WHERE a.user_id=s.user_id AND a.status IN('archived','deleting'))
         ) ranked WHERE rank<=50 OR user_id=$3 ORDER BY rank`, [period.period_id,board,ctx.userId]) : [];
     const awards = nk.sqlQuery(`SELECT period_id,board_id,rank,score,rewards,EXTRACT(EPOCH FROM expires_at)*1000 AS expires_at_ms,
@@ -304,7 +323,7 @@ const claimWeeklyLeaderboardReward: nkruntime.RpcFunction = (ctx, logger, nk, pa
     }
 };
 
-const weeklyLeaderboardTickRpc: nkruntime.RpcFunction = (ctx, _logger, nk, _payload) => {
+const weeklyLeaderboardTickRpc: nkruntime.RpcFunction = (ctx, logger, nk, _payload) => {
     // Userless RPCs require Nakama's existing runtime HTTP key at the gateway.
     if (ctx.userId && !isConfigAdmin(ctx)) return JSON.stringify({success:false,code:403,message:"Forbidden"});
     if(ctx.env && ctx.env.MULTI_SERVER_ENABLED==='true') {
@@ -312,7 +331,11 @@ const weeklyLeaderboardTickRpc: nkruntime.RpcFunction = (ctx, _logger, nk, _payl
         const results=[];
         for(const server of servers) {
             const scope={accountId:ctx.userId||'scheduler',serverId:server.server_id,generation:Number(server.generation)};
-            try{results.push(withServerRequest(nk,scope,()=>Object.assign({server_id:scope.serverId,generation:scope.generation},tickServerWeekly(nk,scope))));}
+            try{results.push(withServerRequest(nk,scope,()=>{
+                const period=tickServerWeekly(nk,scope);
+                const power=refreshMissingServerCombatPowerRecords(nk,logger,scope);
+                return Object.assign({server_id:scope.serverId,generation:scope.generation,combat_power_refresh:power},period);
+            }));}
             catch(error){results.push({server_id:scope.serverId,error:String(error)});}
         }
         return JSON.stringify({success:!results.some((r:any)=>r.error),servers:results});

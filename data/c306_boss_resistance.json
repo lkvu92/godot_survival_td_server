@@ -1,0 +1,72 @@
+{
+  "contract": "C306",
+  "version": 1,
+  "skill": {
+    "id": "boss_elemental_resistance",
+    "display_name": "Ma Th? Kh?ng Ph?p",
+    "kind": "native",
+    "executor": "enemy_trait",
+    "element": "neutral",
+    "levels": [
+      {
+        "level": 1,
+        "payload": {
+          "id": "boss_elemental_resistance",
+          "display_name": "Ma Th? Kh?ng Ph?p",
+          "element": "neutral",
+          "params": {
+            "element_resist_bonus_pct": 25
+          }
+        }
+      },
+      {
+        "level": 2,
+        "payload": {
+          "id": "boss_elemental_resistance",
+          "display_name": "Ma Th? Kh?ng Ph?p",
+          "element": "neutral",
+          "params": {
+            "element_resist_bonus_pct": 30
+          }
+        }
+      },
+      {
+        "level": 3,
+        "payload": {
+          "id": "boss_elemental_resistance",
+          "display_name": "Ma Th? Kh?ng Ph?p",
+          "element": "neutral",
+          "params": {
+            "element_resist_bonus_pct": 40
+          }
+        }
+      }
+    ]
+  },
+  "targets": [
+    {
+      "arc": 8,
+      "level": 1,
+      "species_ids": [
+        "ma_quan",
+        "ma_vuong"
+      ]
+    },
+    {
+      "arc": 9,
+      "level": 2,
+      "species_ids": [
+        "arc9_thien_khong_ma_long",
+        "arc9_phe_gioi_ma_hoang"
+      ]
+    },
+    {
+      "arc": 10,
+      "level": 3,
+      "species_ids": [
+        "arc10_thien_khong_ma_long",
+        "arc10_phe_gioi_ma_hoang"
+      ]
+    }
+  ]
+}

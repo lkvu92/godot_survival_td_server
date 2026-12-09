@@ -1,6 +1,6 @@
 # C277 — Log, Sanity Check and Query
 
-Version: 1.155.1 | Status: IN_PROGRESS | Updated: 2026-11-25
+Version: 1.155.3 | Status: IN_PROGRESS | Updated: 2026-12-07
 
 ## User correction: no gameplay resume (2026-11-25)
 
@@ -1471,10 +1471,11 @@ open. The separate C178 implementation and live data are unchanged.
 
 economyCampaignWaveInputs(document,framework,difficulty,runId,contentVersion)
 uses the existing C269 campaign resolver and the same run-derived seed as
-campaignRunPlan. It retains the stage document, referenced species/skills and
-loadout templates plus framework-level rules. Definitions referenced by all
-difficulty branches, native defaults and selected presentation bindings are
-included; native reference closure is checked on read. Unreferenced species/skills/templates are
+campaignRunPlan. It validates all authored difficulty branches before freezing
+the chosen mode. Canonical framework-v2 sessions retain only the effective
+stage entries for that mode, shared loadout templates, referenced skill level
+rows, species and native/presentation reference closure. Designer and legacy
+stage formats retain their compatibility behavior. Unreferenced species/skills/templates are
 excluded. Limits: 64 species, 128 skills, 64 templates, 1 MiB encoded block,
 200000 JSON nodes and depth 16; C269's 100 waves/10000 individuals still apply.
 
@@ -1485,6 +1486,34 @@ no current-config, SQL, Storage, grant or RNG reads. Existing seeded C269
 allocation is reused; native skill payloads and framework defaults/bindings
 remain intact. Runtime start admits an optional wave_inputs block only when
 its run, route, content version and base EXP agree with the start plan.
+
+Repeated fixed-element skill lists use deterministic `frozen_loadout_N`
+template IDs in the frozen document. The immutable wave framework carries the
+template definitions. The authenticated `get_stage_plan` response expands
+fixed single-element templates back to ordinary skill arrays for Godot.
+Existing sessions and receipts are not rewritten. The session INSERT
+continues to register the static pack and roadmap in immutable content-addressed
+catalogs, then stores references with the run-specific state. Full input remains
+bounded before packing. A local stage_10_10 Legend snapshot measured 541851
+JSONB bytes before this change and 168466 after it with identical non-wave
+inputs.
+
+The reference protocol stores selected-mode wave inputs in an immutable
+`campaign_wave_pack_catalog`, keyed by stage, difficulty and content version.
+For a new canonical run, the start SQL argument carries only the pack hash,
+run ID and seed in `wave_inputs`; SQL verifies the pack and hydrates the frozen
+snapshot inside the start transaction. The start receipt and active run carry
+`wave_pack_ref` instead of an inline encounter. `get_stage_plan(run_id)` reads
+that active run's pack and returns its selected encounter to the same owner.
+Godot requires this authenticated fetch before combat and retries it with the
+original start request ID on failure. Legacy inline encounters stay readable.
+Catalog publish and rollback attempt to prewarm every framework-v2 stage and
+mode after release. A failed warmup is reported as `retry_on_first_start` and
+the first start registers the missing immutable pack; later starts reuse its
+hash. Warmup follows publication, so release and pack registration are not one
+transaction.
+Deploy `277_campaign_wave_pack_ref.sql` and reapply
+`277_runtime_role.sql` before loading the new Nakama runtime.
 
 This fixes wave inputs, not an authoritative damage verdict. Capturing these
 inputs in the same DB statement as loadout/reward, complete progression and
@@ -2241,6 +2270,8 @@ fences mutation. The client performs no local debit on failure.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.155.3 | 2026-12-07 | Store selected wave inputs by immutable pack reference, hydrate inside SQL start, and fetch the active encounter by reference before Godot combat. |
+| 1.155.2 | 2026-12-07 | Freeze selected canonical mode only, deduplicate repeated skill lists and unreferenced skill levels, and return a selected-mode encounter while retaining immutable pack replay. |
 | 1.155.1 | 2026-11-25 | Record Pass F pre-rollout optimization & soak verification: extend `C277StaticCatalog` into `create_character` & `load_player_profile` (`C277_LOGIN_STORM_OPTIMIZED_20261125.json`, 50/200 login storms `5.81s`/`11.69s`, `0` errors), add explicit `public.static_catalog_version` (`277_static_catalog_version.sql` triggers across 17 catalog tables) keeping `sum(xmin)+count(*)` safety net (`C277_CACHE_SECURITY_FAILOVER_20261125.json`, `config_version 2→3`), and pass clean 90-minute 100-CCU soak (`C277_SOAK_100CCU_90M_20261125.json`: `35,711` requests, `0` unrecovered errors, `0` ledger mismatches, `+5.02%`/`+13.57%` p95 drift, flat RSS, `4,758.8 B/match_session`, under-18 caps, 2 retention jobs deleting `match_checkpoint_policy` child rows first, mid-soak `nk-1` restart `2.62s`). Keeps `IN_PROGRESS` pending external network VPS test, non-resume Godot client acceptance, R1 link drill, ordered rollout, and 2–4w observation. |
 | 1.155.0 | 2026-11-25 | Apply explicit exit-ends-match policy; remove gameplay resume/checkpoint routing and retire prior R2 acceptance goals. |
 | 1.154.0 | 2026-11-25 | Review fixes: checkpoint authority and recovery context; atomic admin storage/audit; historical owner replay; locked backup/restore retention proof. |

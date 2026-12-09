@@ -329,7 +329,7 @@ function serverLifecycleHandler(action:string):nkruntime.RpcFunction {
                         }
                         nk.sqlExec(`UPDATE server_lifecycle_jobs SET cursor=$3,heartbeat=NOW() WHERE id=$1::UUID AND lease_token=$2::UUID`,[job.id,token,end]);
                         if(end===manifest.storage.length) {
-                            for(const board of ['cultivation_realm','campaign_stage','combat_power','combat_power_v2','best_wave','most_kills','total_wins']) {
+                            for(const board of ['cultivation_realm','campaign_stage','enlightenment','combat_power','combat_power_v2','best_wave','most_kills','total_wins']) {
                                 // Nakama delete is idempotent; IDs use the same encoder as the repository.
                                 nk.leaderboardDelete(job.server_id+':g'+job.generation+':'+board);
                             }

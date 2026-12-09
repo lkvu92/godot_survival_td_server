@@ -17,11 +17,11 @@ const legacyRef = JSON.parse(fs.readFileSync(path.join(root, 'data/leaderboard_r
 
 assert.deepEqual(
     Array.from(boardIds),
-    ['cultivation_realm', 'campaign_stage', 'combat_power', 'best_wave', 'most_kills', 'total_wins']
+    ['cultivation_realm', 'campaign_stage', 'enlightenment', 'combat_power', 'best_wave', 'most_kills', 'total_wins']
 );
 
 // Default tiers in leaderboard_rewards_admin must match the approved reference JSON.
-for (const board of ['cultivation_realm', 'campaign_stage', 'combat_power']) {
+for (const board of ['cultivation_realm', 'enlightenment', 'combat_power']) {
     assert.deepEqual(defaultTiersByBoard[board], legacyRef.boards[board].tiers);
 }
 
@@ -130,4 +130,4 @@ const bootResp = JSON.parse(bootstrap(admin, {}, nk, JSON.stringify({ platform: 
 assert.equal(bootResp.status, 'ok');
 assert.equal(bootResp.config.system.leaderboard_rewards, undefined, 'get_config_bootstrap must strip legacy leaderboard_rewards');
 
-console.log('PASS weekly config: 6 boards, flexible non-overlapping tiers, decoupled config publish and bootstrap strip');
+console.log('PASS weekly config: 7 boards, flexible non-overlapping tiers, decoupled config publish and bootstrap strip');
