@@ -1,6 +1,0 @@
-{
-  "existing_r1_test": "PASS",
-  "arbitrary_checkpoint_saved_and_returned": true,
-  "historical_settlement_receipt_valid_for_original_owner": true,
-  "linked_winner_settlement_replay_error": "MATCH_NOT_FOUND"
-}
