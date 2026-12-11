@@ -375,4 +375,5 @@ Gate nghiệm thu: tài sản không đổi thiếu operation/ledger hoặc cấ
 
 ## 13. Changelog
 
+- 1.2 (2026-12-10): kế hoạch tinh gọn theo từng dataset tại [C277_LOG_MINIMIZATION_PLAN.md](C277_LOG_MINIMIZATION_PLAN.md). Tách yêu cầu Điều 48/54/56 khỏi chính sách 730 ngày của dự án; không cắt bằng chứng nghiệp vụ chỉ để giảm dung lượng. Archive phiên v2 bổ sung hash/yêu cầu/kết quả trước khi xét dọn nguồn.
 - 1.1 (2026-11-13): hoàn thiện manifest Redis export, lộ trình operation/match_session, settlement nguyên tử, archive support/audit và compaction. Thiết kế mục tiêu; chưa chứng nhận code/hạ tầng đã triển khai.

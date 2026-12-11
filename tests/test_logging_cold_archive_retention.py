@@ -20,6 +20,7 @@ MIGRATIONS = [
     '277_storage_bridge.sql',
     '277_profile_commands.sql',
     '277_match_profile.sql',
+    '277_campaign_stream_sampling.sql',
     '277_match_progression.sql',
     '277_match_checkpoint.sql',
     '277_checkpoint_validation.sql',
@@ -105,6 +106,8 @@ def run_suite(dsn):
         """, ('op-old-' + uuid.uuid4().hex[:8], owner, hashlib.sha256(b'old-op').hexdigest(), old_day, f"{old_day.isoformat()}T08:00:00Z"))
 
         old_match = str(uuid.uuid4())
+        while int.from_bytes(hashlib.sha256(uuid.UUID(old_match).bytes).digest()[:2], 'big') % 100 < 5:
+            old_match = str(uuid.uuid4())
         active_match = str(uuid.uuid4())
         snap_doc = json.dumps({
             'snapshot_version': 3,
@@ -113,17 +116,22 @@ def run_suite(dsn):
             'hero_inputs': {'definition': {}, 'skills': []},
             'reward_rules': {'loot_by_grade': {}, 'grades': [], 'max_base_exp': 100, 'min_win_duration_ms': 3000},
         })
+        report = {'won': True}
+        report_hash = hashlib.sha256(json.dumps(report).encode('utf-8')).hexdigest()
         conn.execute("""
             INSERT INTO log_economy.match_session(
                 match_id, user_id, scope, request_id, request_hash, mode, snapshot, rule_version,
-                status, verdict, report_hash, decision_hash, result, started_at, expires_at, settled_at
+                status, verdict, report_hash, decision_hash, result, started_at, expires_at, settled_at,
+                submitted_report
             ) VALUES (
                 %s::uuid, %s::uuid, 'legacy', 'r-old', %s, 'campaign', %s::jsonb, 'v3',
-                'settled', 'accepted', %s, %s, '{"success":true}'::jsonb, %s::timestamptz, %s::timestamptz, %s::timestamptz
+                'settled', 'accepted', %s, %s, '{"success":true}'::jsonb, %s::timestamptz, %s::timestamptz, %s::timestamptz,
+                %s::jsonb
             )
         """, (old_match, owner, hashlib.sha256(b'r-old').hexdigest(), snap_doc,
-              hashlib.sha256(b'rep').hexdigest(), hashlib.sha256(b'dec').hexdigest(),
-              f"{old_day.isoformat()}T09:00:00Z", f"{old_day.isoformat()}T11:00:00Z", f"{old_day.isoformat()}T09:05:00Z"))
+              report_hash, hashlib.sha256(b'dec').hexdigest(),
+              f"{old_day.isoformat()}T09:00:00Z", f"{old_day.isoformat()}T11:00:00Z", f"{old_day.isoformat()}T09:05:00Z",
+              json.dumps(report)))
         conn.execute("""
             INSERT INTO log_economy.match_session(
                 match_id, user_id, scope, request_id, request_hash, mode, snapshot, rule_version,
@@ -139,7 +147,19 @@ def run_suite(dsn):
                 match_id, event_id, report_hash, rule_version, observed_verdict, enforcement_decision,
                 reason_codes, observed_at, client_build
             ) VALUES (%s::uuid, %s, %s, 'v3', 'accepted', 'accepted', '[]'::jsonb, %s::timestamptz, '1.0.0-dev')
-        """, (old_match, evt_id, hashlib.sha256(b'rep').hexdigest(), f"{old_day.isoformat()}T09:05:00Z"))
+        """, (old_match, evt_id, report_hash, f"{old_day.isoformat()}T09:05:00Z"))
+        conn.execute("""UPDATE log_economy.campaign_wave_observation
+            SET report_hash=%s, wave_sample_percent=5
+            WHERE match_id=%s::uuid""", (report_hash, old_match))
+        unsampled = conn.execute("SELECT log_economy.campaign_shadow_stream_envelope(%s::uuid) AS event",
+                                 (old_match,)).fetchone()['event']
+        assert unsampled is None, unsampled
+        conn.execute("""UPDATE log_economy.campaign_wave_observation
+            SET observed_verdict='flagged', reason_codes='[\"WAVE_COUNT_MISMATCH\"]'::jsonb
+            WHERE match_id=%s::uuid""", (old_match,))
+        flagged = conn.execute("SELECT log_economy.campaign_shadow_stream_envelope(%s::uuid) AS event",
+                               (old_match,)).fetchone()['event']
+        assert flagged is not None and flagged['payload']['verdict'] == 'flagged'
 
         # Must NOT prune terminal match before S3 cold export exists
         pre_prune = conn.execute("SELECT log_economy.prune_terminal_match_sessions(clock_timestamp() - interval '14 days', 100) AS r").fetchone()['r']
@@ -163,6 +183,11 @@ def run_suite(dsn):
         ms_key = f"logs/cold/match_session/dt={old_day.isoformat()}/part-0000.parquet"
         tbl = pq.read_table(io.BytesIO(s3.objects[('test-bucket', ms_key)]))
         assert tbl.num_rows == 1 and tbl.to_pylist()[0]['match_id'] == old_match
+        archived = tbl.to_pylist()[0]
+        assert archived['request_id'] == 'r-old'
+        assert archived['report_hash'] == report_hash
+        assert archived['decision_hash'] == hashlib.sha256(b'dec').hexdigest()
+        assert json.loads(archived['result_json']) == {'success': True}
         manifest = json.loads(s3.objects[('test-bucket', ms_key + '.manifest.json')].decode('utf-8'))
         assert manifest['file_sha256'] == hashlib.sha256(s3.objects[('test-bucket', ms_key)]).hexdigest()
 

@@ -422,6 +422,8 @@ RETURNS JSONB LANGUAGE SQL STABLE SECURITY DEFINER SET search_path=pg_catalog,lo
  WHERE s.match_id=match AND s.status='settled' AND s.mode='campaign'
   AND s.report_hash=o.report_hash AND s.rule_version=o.rule_version
   AND o.observed_verdict IN ('accepted','flagged') AND o.enforcement_decision='accepted' AND s.verdict='accepted'
+  AND (o.observed_verdict='flagged' OR log_economy.campaign_wave_sample(
+       s.match_id, COALESCE(o.wave_sample_percent, 1)))
   AND jsonb_typeof(s.submitted_report->'won')='boolean'
   AND o.rule_version ~ '^[A-Za-z0-9_:.-]{1,64}$'
   AND s.settled_at>=s.started_at AND s.settled_at-s.started_at<=interval '7 days';

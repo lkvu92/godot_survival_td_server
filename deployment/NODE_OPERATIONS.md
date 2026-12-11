@@ -4,7 +4,7 @@ Trạng thái: mã/cấu hình triển khai trong repository, chưa nghiệm thu
 
 ## Chuẩn bị mỗi host Linux
 
-Docker Engine + Compose v2, Python >=3.10 + venv, Node/npm để build runtime, Nginx/TLS và Tailscale phải được cài sẵn. Không chạy thao tác phá hủy volume production.
+Docker Engine + Compose v2, Python >=3.10 + venv, Node/npm để build runtime, Nginx (chỉ loopback), `cloudflared` (systemd service) và Tailscale phải được cài sẵn; firewall đóng toàn bộ cổng inbound public (chi tiết xem [infra/15_HYBRID_CLOUDFLARED_INGRESS.md](../../infra/15_HYBRID_CLOUDFLARED_INGRESS.md)). Không chạy thao tác phá hủy volume production.
 
 ```bash
 cd /opt/ttl/server
@@ -15,7 +15,7 @@ chmod 600 nakama/.env.node
 chmod +x deploy-node.sh
 ```
 
-Điền inventory thực tế và secret, giữ credential chung giữa hai host theo bảng trong kế hoạch. Không copy production .env vào báo cáo/chat. Cung cấp iap.secret.yml và google-play-service-account.json ở nakama/ bằng kênh riêng; file được mount với create_host_path=false. Đồng bộ retention key/keyring và purchase recovery encryption key trước bật chức năng tương ứng; không bật recovery nếu chưa có khóa bền vững.
+Điền inventory thực tế và secret, giữ credential chung giữa hai host theo bảng trong kế hoạch. Cấu hình `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASSWORD` qua dịch vụ relay (SES/Resend/Mailgun) thay vì Gmail SMTP để tránh giới hạn gửi thư và không lộ IP VPS. Không copy production .env vào báo cáo/chat. Cung cấp iap.secret.yml và google-play-service-account.json ở nakama/ bằng kênh riêng; file được mount với create_host_path=false. Đồng bộ retention key/keyring và purchase recovery encryption key trước bật chức năng tương ứng; không bật recovery nếu chưa có khóa bền vững.
 
 Build runtime từ đúng release, kiểm tra artifact rồi deploy cùng hash trên cả hai node:
 
@@ -54,18 +54,18 @@ Các lệnh mặc định dùng nakama/.env.node. Có thể chỉ rõ --env-file
 
 Nakama/identity/verifier/workers đặt restart=no để không tự vượt guard khi reboot hoặc crash. Operator chạy start qua deploy-node; crash phát cảnh báo và tạo gián đoạn cho node đó, Gateway chọn node còn khỏe. Chưa có daemon tự recovery; không tự sửa restart thành unless-stopped. Nếu thêm systemd/supervisor phải giữ cùng guard và không tự resume traffic sau lỗi dữ liệu.
 
-sv2 có thể đặt COMPOSE_PROFILES=monitoring, khởi động Uptime Kuma riêng sau kiểm tra ngân sách tài nguyên bằng lệnh dưới; port chỉ loopback, truy cập qua VPN/tunnel. Không bật Qdrant. Trước DR dừng monitoring để dành RAM/disk cho database.
+sv2 có thể đặt COMPOSE_PROFILES=monitoring, khởi động Uptime Kuma riêng sau kiểm tra ngân sách tài nguyên bằng lệnh dưới; port chỉ loopback, truy cập qua VPN/tunnel. Tuy nhiên Uptime Kuma trên sv2 chỉ đóng vai trò giám sát nội bộ phụ; cần đặt cảnh báo ngoài cụm (UptimeRobot/BetterStack hoặc VPS khác nhà cung cấp) để không mất cảnh báo khi sv2/cụm gặp sự cố. Không bật Qdrant. Trước DR dừng monitoring để dành RAM/disk cho database.
 
 ```bash
 cd nakama
 docker compose --project-name ttl-node --env-file .env.node -f docker-compose.node.yml --profile monitoring up -d --no-deps uptime-kuma
 ```
 
-## Nginx và readiness
+## Nginx loopback, cloudflared và readiness
 
-Render thủ công node.conf.template hoặc bằng quy trình quản lý cấu hình: thay __DOMAIN__, __STATE__ (đường dẫn tuyệt đối tới nakama/.node-state), __HTTP_PORT__ (7350), __IDENTITY_PORT__ (18083), __VERIFIER_PORT__ (8082). Kiểm tra nginx -t trước reload. Mỗi domain cần TLS và location tương đương; api.lkvustudio.com có origin sv1 mặc định, chuyển thủ công khi sự cố.
+Render thủ công node.conf.template (include trong block `http {}` của Nginx) hoặc bằng quy trình quản lý cấu hình: thay `__DOMAIN__`, `__STATE__` (đường dẫn tuyệt đối tới `nakama/.node-state`), `__LOOPBACK_PORT__` (`18080`), `__HTTP_PORT__` (`7350`), `__IDENTITY_PORT__` (`18083`), `__VERIFIER_PORT__` (`8082`). Kiểm tra `nginx -t` trước reload. Cấu hình `cloudflared` (systemd `cloudflared service install <token>`) trỏ `s1-api.lkvustudio.com` / `s2-api.lkvustudio.com` vào `http://127.0.0.1:18080`. Template giữ nguyên `set_real_ip_from 127.0.0.1` và `real_ip_header CF-Connecting-IP` cùng `limit_req` cho `/account/`; không dùng `fail2ban` cho HTTP/443 sau Cloudflare.
 
-Không public port 7350/7351/17350/18083/8082 hoặc DB/Redis; proxy public chỉ 80/443. Cấp quyền traverse đường dẫn state cho Nginx bằng ACL phù hợp; thư mục state/marker không chứa secret. Readiness sidecar kiểm tra PgBouncer bằng query, Nakama và identity (healthz query DB direct), trả 503 khi drained. /internal-ready chỉ loopback để operator xác nhận readiness trước resume, không expose ra Internet. Node không được ready nếu artifact/schema sai; smoke test release compatibility và node hash vẫn là bước operator bắt buộc.
+Không public bất kỳ cổng inbound Internet nào (`80`, `443`, `7350`, `7351`, `17350`, `18080`, `18083`, `8082`, DB/Redis); TLS termination và edge WAF do Cloudflare đảm nhận. Cấp quyền traverse đường dẫn state cho Nginx bằng ACL phù hợp; thư mục state/marker không chứa secret. Readiness sidecar kiểm tra PgBouncer bằng query, Nakama và identity (healthz query DB direct), trả 503 khi drained. /internal-ready chỉ loopback để operator xác nhận readiness trước resume, không expose ra Internet. Node không được ready nếu artifact/schema sai; smoke test release compatibility và node hash vẫn là bước operator bắt buộc.
 
 Không xóa header Origin để vượt qua kiểm tra identity. Chốt public URL hoặc danh sách origin theo contract rồi kiểm thử email/link/redirect trên hai host.
 

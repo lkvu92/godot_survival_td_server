@@ -1,0 +1,119 @@
+{
+  "captured_at_utc": "2026-12-10T06:12:59.651009+00:00",
+  "environment": "develop_local",
+  "pg_container": "ttl-data-dev-postgres-1",
+  "postgres_tables": {
+    "match_session": {
+      "exists": true,
+      "row_count": 142,
+      "total_bytes": 1073152,
+      "table_bytes": 262144,
+      "index_bytes": 163840,
+      "toast_bytes": 647168
+    },
+    "campaign_wave_observation": {
+      "exists": true,
+      "row_count": 94,
+      "total_bytes": 114688,
+      "table_bytes": 32768,
+      "index_bytes": 49152,
+      "toast_bytes": 32768
+    },
+    "resource_operation": {
+      "exists": true,
+      "row_count": 1569,
+      "total_bytes": 2252800,
+      "table_bytes": 1556480,
+      "index_bytes": 663552,
+      "toast_bytes": 32768
+    },
+    "resource_ledger": {
+      "exists": true,
+      "row_count": 4543,
+      "total_bytes": 3637248,
+      "table_bytes": 1531904,
+      "index_bytes": 1966080,
+      "toast_bytes": 139264
+    },
+    "profile_command_receipt": {
+      "exists": true,
+      "row_count": 1274,
+      "total_bytes": 5398528,
+      "table_bytes": 696320,
+      "index_bytes": 401408,
+      "toast_bytes": 4300800
+    },
+    "cold_archive_export": {
+      "exists": true,
+      "row_count": 32,
+      "total_bytes": 65536,
+      "table_bytes": 16384,
+      "index_bytes": 16384,
+      "toast_bytes": 32768
+    },
+    "snapshot_pack_catalog": {
+      "exists": true,
+      "row_count": 124,
+      "total_bytes": 3637248,
+      "table_bytes": 16384,
+      "index_bytes": 40960,
+      "toast_bytes": 3579904
+    }
+  },
+  "postgres_db_bytes": 295181335,
+  "wal_lsn": "2F/EF000000",
+  "match_session_age": {
+    "total_terminal": 141,
+    "eligible_14d_count": 0,
+    "oldest_terminal_at": "2026-11-26T16:10:09.119717+00:00",
+    "newest_terminal_at": "2026-12-10T05:49:07.447084+00:00"
+  },
+  "campaign_sampling": {
+    "total_observations": 94,
+    "accepted_count": 94,
+    "flagged_or_other_count": 0,
+    "stream_eligible_count": 1
+  },
+  "cold_archive_verify": {
+    "full": {
+      "status": "FAILED",
+      "checked": 32,
+      "failed": 4,
+      "failed_keys": [
+        "logs/cold/match_session/dt=2026-11-24/part-0000.parquet",
+        "logs/cold/match_session/dt=2026-11-25/part-0000.parquet",
+        "logs/cold/campaign_wave_observation/dt=2026-11-24/part-0000.parquet",
+        "logs/cold/campaign_wave_observation/dt=2026-11-25/part-0000.parquet"
+      ]
+    },
+    "prunable_14d": {
+      "status": "PASS",
+      "checked": 1,
+      "failed": 0,
+      "failed_keys": []
+    }
+  },
+  "s3_usage": {
+    "bucket": "c277-local-archive",
+    "total_objects": 56,
+    "total_bytes": 686020,
+    "by_dataset": {
+      "match_session": {
+        "object_count": 18,
+        "total_bytes": 311974
+      },
+      "campaign_wave_observation": {
+        "object_count": 14,
+        "total_bytes": 34722
+      },
+      "resource_operation": {
+        "object_count": 24,
+        "total_bytes": 339324
+      },
+      "other": {
+        "object_count": 0,
+        "total_bytes": 0
+      }
+    }
+  }
+}

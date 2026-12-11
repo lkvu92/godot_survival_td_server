@@ -1,0 +1,569 @@
+{
+  "status": "FAIL",
+  "observed_at": "2026-12-10T09:17:08.391775+00:00",
+  "scenario": "pass3-sweep",
+  "provisioned_users": 200,
+  "provision_seconds": 15.17,
+  "provision_routes": {
+    "authenticate_custom": {
+      "count": 200,
+      "ok": 200,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 23.88,
+      "p95_ms": 78.11,
+      "p99_ms": 120.94,
+      "max_ms": 132.76
+    },
+    "compliance_otp_request": {
+      "count": 232,
+      "ok": 200,
+      "business_rejected": 32,
+      "infra_errors": 0,
+      "p50_ms": 102.51,
+      "p95_ms": 458.85,
+      "p99_ms": 569.53,
+      "max_ms": 614.66,
+      "codes": {
+        "OTP_RATE_UNAVAILABLE": 32
+      }
+    },
+    "compliance_profile": {
+      "count": 200,
+      "ok": 200,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 57.97,
+      "p95_ms": 129.65,
+      "p99_ms": 186.36,
+      "max_ms": 212.02
+    },
+    "compliance_verify": {
+      "count": 200,
+      "ok": 200,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 111.71,
+      "p95_ms": 255.0,
+      "p99_ms": 397.71,
+      "max_ms": 440.67
+    },
+    "create_character": {
+      "count": 200,
+      "ok": 200,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 323.86,
+      "p95_ms": 2397.44,
+      "p99_ms": 2668.19,
+      "max_ms": 2716.64
+    },
+    "enter_server": {
+      "count": 200,
+      "ok": 200,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 34.74,
+      "p95_ms": 85.17,
+      "p99_ms": 116.4,
+      "max_ms": 145.46
+    },
+    "get_config_bootstrap": {
+      "count": 200,
+      "ok": 200,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 207.85,
+      "p95_ms": 540.92,
+      "p99_ms": 638.38,
+      "max_ms": 711.07
+    },
+    "list_servers": {
+      "count": 200,
+      "ok": 200,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 25.13,
+      "p95_ms": 99.86,
+      "p99_ms": 124.39,
+      "max_ms": 151.29
+    },
+    "load_player_profile": {
+      "count": 200,
+      "ok": 200,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 446.58,
+      "p95_ms": 756.53,
+      "p99_ms": 951.05,
+      "max_ms": 1261.76
+    },
+    "onboard_load_profile": {
+      "count": 200,
+      "ok": 200,
+      "business_rejected": 0,
+      "infra_errors": 0,
+      "p50_ms": 483.33,
+      "p95_ms": 804.06,
+      "p99_ms": 1031.74,
+      "max_ms": 1185.71
+    }
+  },
+  "post_provision_db": {
+    "db_bytes": 270564375,
+    "wal_bytes": 280480144,
+    "operations": 2414,
+    "ledger_rows": 6243,
+    "sessions": 195,
+    "checkpoints": 0,
+    "characters": 218,
+    "match_session_total_bytes": 1318912,
+    "storage_total_bytes": 5423104,
+    "stage_runs_raw_bytes": 198627,
+    "storage_dead_tuples": 1648,
+    "ledger_mismatch_count": 30
+  },
+  "tiers": [
+    {
+      "ccu": 50,
+      "match_duration_s": 30,
+      "matches_per_user": 2,
+      "target_arrival_rps_matches": 1.667,
+      "measured_completed_matches_per_s": 1.113,
+      "elapsed_seconds": 89.829,
+      "total_requests": 500,
+      "infra_errors": 0,
+      "business_rejections": 0,
+      "rejection_codes": {},
+      "routes": {
+        "award_stage_progression": {
+          "count": 100,
+          "ok": 100,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 150.83,
+          "p95_ms": 363.84,
+          "p99_ms": 374.9,
+          "max_ms": 388.21
+        },
+        "get_stage_plan": {
+          "count": 100,
+          "ok": 100,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 69.35,
+          "p95_ms": 171.48,
+          "p99_ms": 206.68,
+          "max_ms": 225.98
+        },
+        "prepare_combat_items": {
+          "count": 100,
+          "ok": 100,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 41.29,
+          "p95_ms": 148.55,
+          "p99_ms": 222.97,
+          "max_ms": 228.12
+        },
+        "settle_combat_items": {
+          "count": 100,
+          "ok": 100,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 38.48,
+          "p95_ms": 53.45,
+          "p99_ms": 57.33,
+          "max_ms": 58.42
+        },
+        "start_stage": {
+          "count": 100,
+          "ok": 100,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 298.53,
+          "p95_ms": 720.97,
+          "p99_ms": 824.39,
+          "max_ms": 891.52
+        }
+      },
+      "host_metrics": {
+        "cpu_cores": 16,
+        "cpu_pct_avg": 30.3,
+        "cpu_pct_max": 46.3,
+        "ram_total_mb": 32012.8,
+        "ram_used_mb_avg": 27244.6,
+        "ram_used_mb_max": 27661.1,
+        "docker_sample": {
+          "c277-vu-pg-900babf6": {
+            "cpu": "9.53%",
+            "mem": "709.3MiB / 15.26GiB"
+          },
+          "c277-vu-nk-900babf6-0": {
+            "cpu": "9.24%",
+            "mem": "1.099GiB / 15.26GiB"
+          },
+          "c277-vu-nk-900babf6-1": {
+            "cpu": "9.61%",
+            "mem": "952.9MiB / 15.26GiB"
+          }
+        }
+      },
+      "ledger_mismatch_count": 30,
+      "db_deltas": {
+        "db_bytes_added": 2768896,
+        "wal_bytes_generated": 6740768,
+        "sessions_added": 100,
+        "match_session_bytes_added": 475136,
+        "storage_bytes_added": 434176,
+        "stage_runs_raw_bytes_after": 252306,
+        "storage_dead_tuples_added": -824
+      }
+    },
+    {
+      "ccu": 100,
+      "match_duration_s": 30,
+      "matches_per_user": 2,
+      "target_arrival_rps_matches": 3.333,
+      "measured_completed_matches_per_s": 2.22,
+      "elapsed_seconds": 90.109,
+      "total_requests": 1000,
+      "infra_errors": 0,
+      "business_rejections": 0,
+      "rejection_codes": {},
+      "routes": {
+        "award_stage_progression": {
+          "count": 200,
+          "ok": 200,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 142.28,
+          "p95_ms": 188.44,
+          "p99_ms": 344.13,
+          "max_ms": 348.84
+        },
+        "get_stage_plan": {
+          "count": 200,
+          "ok": 200,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 68.42,
+          "p95_ms": 102.49,
+          "p99_ms": 120.77,
+          "max_ms": 130.12
+        },
+        "prepare_combat_items": {
+          "count": 200,
+          "ok": 200,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 39.23,
+          "p95_ms": 63.7,
+          "p99_ms": 72.55,
+          "max_ms": 93.14
+        },
+        "settle_combat_items": {
+          "count": 200,
+          "ok": 200,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 37.73,
+          "p95_ms": 52.65,
+          "p99_ms": 67.7,
+          "max_ms": 75.08
+        },
+        "start_stage": {
+          "count": 200,
+          "ok": 200,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 283.79,
+          "p95_ms": 342.09,
+          "p99_ms": 483.45,
+          "max_ms": 508.04
+        }
+      },
+      "host_metrics": {
+        "cpu_cores": 16,
+        "cpu_pct_avg": 30.1,
+        "cpu_pct_max": 47.1,
+        "ram_total_mb": 32012.8,
+        "ram_used_mb_avg": 26806.9,
+        "ram_used_mb_max": 26876.4,
+        "docker_sample": {
+          "c277-vu-pg-900babf6": {
+            "cpu": "16.16%",
+            "mem": "710.5MiB / 15.26GiB"
+          },
+          "c277-vu-nk-900babf6-0": {
+            "cpu": "18.45%",
+            "mem": "1.143GiB / 15.26GiB"
+          },
+          "c277-vu-nk-900babf6-1": {
+            "cpu": "19.75%",
+            "mem": "996.2MiB / 15.26GiB"
+          }
+        }
+      },
+      "ledger_mismatch_count": 30,
+      "db_deltas": {
+        "db_bytes_added": 4112384,
+        "wal_bytes_generated": 12093440,
+        "sessions_added": 200,
+        "match_session_bytes_added": 1024000,
+        "storage_bytes_added": 139264,
+        "stage_runs_raw_bytes_after": 305622,
+        "storage_dead_tuples_added": -295
+      }
+    },
+    {
+      "ccu": 200,
+      "match_duration_s": 30,
+      "matches_per_user": 2,
+      "target_arrival_rps_matches": 6.667,
+      "measured_completed_matches_per_s": 4.321,
+      "elapsed_seconds": 92.578,
+      "total_requests": 2000,
+      "infra_errors": 0,
+      "business_rejections": 0,
+      "rejection_codes": {},
+      "routes": {
+        "award_stage_progression": {
+          "count": 400,
+          "ok": 400,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 201.06,
+          "p95_ms": 3119.42,
+          "p99_ms": 4627.23,
+          "max_ms": 6399.5
+        },
+        "get_stage_plan": {
+          "count": 400,
+          "ok": 400,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 86.99,
+          "p95_ms": 1903.19,
+          "p99_ms": 3023.86,
+          "max_ms": 3998.72
+        },
+        "prepare_combat_items": {
+          "count": 400,
+          "ok": 400,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 54.7,
+          "p95_ms": 1542.88,
+          "p99_ms": 2721.8,
+          "max_ms": 3977.28
+        },
+        "settle_combat_items": {
+          "count": 400,
+          "ok": 400,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 56.95,
+          "p95_ms": 2127.16,
+          "p99_ms": 3305.23,
+          "max_ms": 4034.09
+        },
+        "start_stage": {
+          "count": 400,
+          "ok": 400,
+          "business_rejected": 0,
+          "infra_errors": 0,
+          "p50_ms": 348.67,
+          "p95_ms": 3733.46,
+          "p99_ms": 6293.17,
+          "max_ms": 7803.62
+        }
+      },
+      "host_metrics": {
+        "cpu_cores": 16,
+        "cpu_pct_avg": 53.4,
+        "cpu_pct_max": 100.0,
+        "ram_total_mb": 32012.8,
+        "ram_used_mb_avg": 27768.2,
+        "ram_used_mb_max": 29243.0,
+        "docker_sample": {
+          "c277-vu-pg-900babf6": {
+            "cpu": "23.39%",
+            "mem": "1.319GiB / 15.26GiB"
+          },
+          "c277-vu-nk-900babf6-0": {
+            "cpu": "23.31%",
+            "mem": "2.064GiB / 15.26GiB"
+          },
+          "c277-vu-nk-900babf6-1": {
+            "cpu": "53.17%",
+            "mem": "1.745GiB / 15.26GiB"
+          }
+        }
+      },
+      "ledger_mismatch_count": 30,
+      "db_deltas": {
+        "db_bytes_added": 12156928,
+        "wal_bytes_generated": 31804656,
+        "sessions_added": 400,
+        "match_session_bytes_added": 2351104,
+        "storage_bytes_added": 1089536,
+        "stage_runs_raw_bytes_after": 412458,
+        "storage_dead_tuples_added": 2774
+      }
+    }
+  ],
+  "total_infra_errors": 0,
+  "total_business_rejections": 0,
+  "isolated_clone": true,
+  "clone_nakama_nodes": 2,
+  "skip_min_duration": true,
+  "zero_virtual_users_leaked_on_dev": true,
+  "dev_fingerprint_exact_match": true,
+  "dev_fingerprint_before": {
+    "balance_rows": 2035,
+    "storage_count": 963,
+    "operation_rows": 1814,
+    "storage_digest": "1df553028108b5ecb702cf67513ac5ea",
+    "legacy_open_pouches": 1,
+    "virtual_users_leaked": 0
+  },
+  "dev_fingerprint_after": {
+    "balance_rows": 2035,
+    "storage_count": 963,
+    "operation_rows": 1814,
+    "storage_digest": "1df553028108b5ecb702cf67513ac5ea",
+    "legacy_open_pouches": 1,
+    "virtual_users_leaked": 0
+  },
+  "ledger_mismatch_count": 30,
+  "db_before": {
+    "db_bytes": 262159383,
+    "wal_bytes": 265912320,
+    "operations": 1814,
+    "ledger_rows": 5243,
+    "sessions": 195,
+    "checkpoints": 0,
+    "characters": 18,
+    "match_session_total_bytes": 1318912,
+    "storage_total_bytes": 1884160,
+    "stage_runs_raw_bytes": 198627,
+    "storage_dead_tuples": 0,
+    "ledger_mismatch_count": 30
+  },
+  "db_after": {
+    "db_bytes": 289602583,
+    "wal_bytes": 331120640,
+    "operations": 5214,
+    "ledger_rows": 10475,
+    "sessions": 895,
+    "checkpoints": 0,
+    "characters": 218,
+    "match_session_total_bytes": 5169152,
+    "storage_total_bytes": 7086080,
+    "stage_runs_raw_bytes": 412458,
+    "storage_dead_tuples": 3300,
+    "ledger_mismatch_count": 30
+  },
+  "consumption_deltas": {
+    "db_bytes_added": 27443200,
+    "wal_bytes_generated": 65208320,
+    "operations_added": 3400,
+    "ledger_rows_added": 5232,
+    "sessions_added": 700,
+    "checkpoints_added": 0,
+    "characters_added": 200,
+    "bytes_per_virtual_user": 27443200.0,
+    "wal_bytes_per_virtual_user": 65208320.0,
+    "ops_per_virtual_user": 3400.0,
+    "ledger_rows_per_virtual_user": 5232.0
+  },
+  "nakama_tail_logs": {
+    "c277-vu-nk-900babf6-0": [
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:32.973Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"f6eae754-1781-429d-b923-d21f01e640b6\",\"aab062b1-4041-40f5-8845-9ac36faad5fd\",\"528eb632-3695-446d-bbd2-4aa734f73d30\",\"account_holder\",\"Dao Huu 0168\",\"1995-01-01\",\"\",\"\",\"0910000168\",\"mock\",1796893952.953,\"2026-12-10T16:12:32+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:33.008Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"b7670756-d73c-44f4-a2ea-bbef43ef6d17\",\"b785f00a-2fb4-4a0e-a611-e165e71709a1\",\"4b6ef959-fc60-4ffb-bf25-e592499c989a\",\"account_holder\",\"Dao Huu 0166\",\"1995-01-01\",\"\",\"\",\"0910000166\",\"mock\",1796893952.988,\"2026-12-10T16:12:32+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:33.385Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"f9623c74-ecf9-4420-9cdc-80e6cef5584d\",\"16815868-841b-46eb-a88f-0f6b05140e12\",\"959030f3-20a3-4e1b-ac41-d466569205ed\",\"account_holder\",\"Dao Huu 0162\",\"1995-01-01\",\"\",\"\",\"0910000162\",\"mock\",1796893953.369,\"2026-12-10T16:12:33+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:33.455Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"2d7b8089-f267-423c-b89c-257179e0707e\",\"1a2429e5-b8a8-48f4-92bb-1090ecefe6c0\",\"4ccf18cd-e7a9-408c-af15-7c53f45deb4a\",\"account_holder\",\"Dao Huu 0164\",\"1995-01-01\",\"\",\"\",\"0910000164\",\"mock\",1796893953.423,\"2026-12-10T16:12:33+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:33.455Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"8812521f-91a9-4727-8c48-dd9d906c5955\",\"c40e5805-6d2c-465f-9ba4-f7ae754e4bb6\",\"669b6346-74ae-493e-a016-4b72cd854c0f\",\"account_holder\",\"Dao Huu 0156\",\"1995-01-01\",\"\",\"\",\"0910000156\",\"mock\",1796893953.424,\"2026-12-10T16:12:33+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:33.649Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"5bf894a3-5095-4d4d-b325-eb215d76baee\",\"1f20ba47-9457-4c82-a0ad-8bfe14a35043\",\"5438f3c9-7d5e-4b31-8fe7-6ad7c799cde6\",\"account_holder\",\"Dao Huu 0170\",\"1995-01-01\",\"\",\"\",\"0910000170\",\"mock\",1796893953.634,\"2026-12-10T16:12:33+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:33.737Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"29aa999b-0555-42cf-aa45-7e8d23eb82cc\",\"658e934e-d1f0-4ce5-ab2f-f71aadeea196\",\"46379ddc-eec9-48f7-8b17-aac4223e770e\",\"account_holder\",\"Dao Huu 0176\",\"1995-01-01\",\"\",\"\",\"0910000176\",\"mock\",1796893953.683,\"2026-12-10T16:12:33+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:33.761Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"88d1de86-a1d1-4257-b295-c206ec7bbc69\",\"e60579c1-1e4b-4b02-a9c8-c4279e133947\",\"fbfcf375-a483-417f-8117-8217b3747b9f\",\"account_holder\",\"Dao Huu 0178\",\"1995-01-01\",\"\",\"\",\"0910000178\",\"mock\",1796893953.7,\"2026-12-10T16:12:33+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:33.806Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"716aba28-264d-4c4a-a2d5-fc4893840180\",\"9d2a7b08-39c3-4976-ab21-31b80f9b4c34\",\"9bca3ee9-b2e5-444b-8326-035143769b9e\",\"account_holder\",\"Dao Huu 0172\",\"1995-01-01\",\"\",\"\",\"0910000172\",\"mock\",1796893953.783,\"2026-12-10T16:12:33+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:33.950Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"97e17c82-915f-421c-8a1f-f80f953a74ad\",\"a9cf7aeb-dbbe-40e5-8529-9ce52f27c949\",\"17e58ef4-70cb-41dc-a738-f55300917841\",\"account_holder\",\"Dao Huu 0174\",\"1995-01-01\",\"\",\"\",\"0910000174\",\"mock\",1796893953.929,\"2026-12-10T16:12:33+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:33.965Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"9f924cb7-21f7-4e20-81d9-2ac1e580f3b3\",\"22720f05-23cf-45ee-a685-3b085b92cbfe\",\"f97d7f3b-51b7-44b1-8ba8-4bbabe3a21b2\",\"account_holder\",\"Dao Huu 0184\",\"1995-01-01\",\"\",\"\",\"0910000184\",\"mock\",1796893953.95,\"2026-12-10T16:12:33+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:33.993Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"a2aef0d6-2e32-40e0-b012-12f9b93dd010\",\"f00aa707-292a-4f35-934f-9b104612d012\",\"eefaab8d-5f2c-4689-aaa4-153e790795c5\",\"account_holder\",\"Dao Huu 0182\",\"1995-01-01\",\"\",\"\",\"0910000182\",\"mock\",1796893953.973,\"2026-12-10T16:12:33+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:34.342Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"463c01e1-b79a-4b17-b76a-489b54de1e25\",\"87cc3a13-6f6e-4f1e-a5ce-df75e0ba60a6\",\"eaaeeb29-e5fb-47d4-a59c-32f71de00bdb\",\"account_holder\",\"Dao Huu 0180\",\"1995-01-01\",\"\",\"\",\"0910000180\",\"mock\",1796893954.292,\"2026-12-10T16:12:34+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:34.405Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"156f2b0c-f279-405f-86e0-3bbd889bf7a6\",\"1f836d8b-076e-4a07-8edf-24dbafa4fea8\",\"e7b83f2c-e1cc-4b52-b559-bd762cfd90fa\",\"account_holder\",\"Dao Huu 0186\",\"1995-01-01\",\"\",\"\",\"0910000186\",\"mock\",1796893954.387,\"2026-12-10T16:12:34+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:34.719Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"ebcb008d-baec-49aa-8aa0-bd571a3a01d0\",\"6511b75a-7305-44c0-b9aa-a49937b92e3f\",\"0534419e-59eb-4c96-b74b-23e4c0de91a8\",\"account_holder\",\"Dao Huu 0190\",\"1995-01-01\",\"\",\"\",\"0910000190\",\"mock\",1796893954.694,\"2026-12-10T16:12:34+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:34.890Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"f75d74c4-ebc9-4e96-87d2-c707ca79b9d1\",\"56dde407-ce31-4283-a22e-d09ddf9ca3df\",\"81dbc107-d78b-4893-9305-873e7d647200\",\"account_holder\",\"Dao Huu 0194\",\"1995-01-01\",\"\",\"\",\"0910000194\",\"mock\",1796893954.866,\"2026-12-10T16:12:34+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:34.945Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"aed84fd3-f87e-46dd-828d-ce7cb126bc94\",\"481549d5-cbb5-4fe4-8c1e-d86dbaf91a22\",\"cbc9fde4-c491-4f87-84d5-f280fadc9b60\",\"account_holder\",\"Dao Huu 0188\",\"1995-01-01\",\"\",\"\",\"0910000188\",\"mock\",1796893954.889,\"2026-12-10T16:12:34+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:35.036Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"f86f074d-cee1-451e-a978-0b023e257c29\",\"467e4b37-042d-4de4-9266-b68cf75d80e9\",\"2f901b5b-0126-49d4-aacd-89d6e22459f4\",\"account_holder\",\"Dao Huu 0196\",\"1995-01-01\",\"\",\"\",\"0910000196\",\"mock\",1796893954.982,\"2026-12-10T16:12:34+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:35.036Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"a9733d17-1c61-4a8b-b4bc-2cf005904f8e\",\"bb85289e-5f95-4999-bbdb-ff5f983e512e\",\"6287b598-7ac6-4e94-a3a9-67efa05bcb10\",\"account_holder\",\"Dao Huu 0192\",\"1995-01-01\",\"\",\"\",\"0910000192\",\"mock\",1796893954.994,\"2026-12-10T16:12:34+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:35.095Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"115f4f0c-b17d-4c77-bd52-ac8dee1bb291\",\"9bcac734-40a2-4c05-a1a5-21e08b2c072b\",\"f01d5158-135d-4fee-bb52-3ab2d6e5b891\",\"account_holder\",\"Dao Huu 0198\",\"1995-01-01\",\"\",\"\",\"0910000198\",\"mock\",1796893955.037,\"2026-12-10T16:12:35+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}"
+    ],
+    "c277-vu-nk-900babf6-1": [
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:32.807Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"1bdca9b3-1a30-4ada-8a00-bedab2ad1285\",\"d4e70184-53c4-4978-9747-932c223c01ef\",\"8ca4fbb6-0761-4366-8bc2-0fb4fb707e52\",\"account_holder\",\"Dao Huu 0153\",\"1995-01-01\",\"\",\"\",\"0910000153\",\"mock\",1796893952.78,\"2026-12-10T16:12:32+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:33.112Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"804b61bc-2046-404e-93e5-9ed3e73c2c38\",\"fd6f7c3f-ae5c-42e3-8c21-74592867d878\",\"68205831-3d30-4dbf-a44c-f096ad3ec365\",\"account_holder\",\"Dao Huu 0159\",\"1995-01-01\",\"\",\"\",\"0910000159\",\"mock\",1796893953.033,\"2026-12-10T16:12:33+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:33.326Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"3469e4c3-ebc8-40d5-93a1-ceeeae1813f2\",\"216aab9a-6dfa-4ef1-a92d-4bc0d90908c3\",\"a3a9203c-43c9-4fa3-9d99-2be5382c5724\",\"account_holder\",\"Dao Huu 0173\",\"1995-01-01\",\"\",\"\",\"0910000173\",\"mock\",1796893953.301,\"2026-12-10T16:12:33+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:33.360Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"9ca95723-8bcd-4639-9d3c-9e9dc3f31634\",\"9c7d44ae-8b15-42da-8f5a-1304d92bf582\",\"71dd3393-fe88-4f61-bfbd-ad9f305f7c5c\",\"account_holder\",\"Dao Huu 0171\",\"1995-01-01\",\"\",\"\",\"0910000171\",\"mock\",1796893953.326,\"2026-12-10T16:12:33+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:33.372Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"eed75aeb-ec3f-4dc5-9a2f-0cc685ea3b55\",\"27585b54-259a-4a8b-bbad-9a2c238da26e\",\"84b9218c-7f54-476b-bb9c-cca0b0b2d5b5\",\"account_holder\",\"Dao Huu 0175\",\"1995-01-01\",\"\",\"\",\"0910000175\",\"mock\",1796893953.355,\"2026-12-10T16:12:33+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:33.398Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"03de686f-510b-441c-aa56-35cf61b04e96\",\"fa07a73c-f087-4471-b1eb-6b61161e2480\",\"934d9487-660e-43c2-9399-f67121535c67\",\"account_holder\",\"Dao Huu 0165\",\"1995-01-01\",\"\",\"\",\"0910000165\",\"mock\",1796893953.374,\"2026-12-10T16:12:33+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:33.464Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"e4a5f036-79f4-45ce-939a-47631d4f0c72\",\"4388e78c-ca54-482e-b9ae-84fa31a38bfd\",\"68e04083-0a71-4bb9-818d-c5a8ef1229f3\",\"account_holder\",\"Dao Huu 0169\",\"1995-01-01\",\"\",\"\",\"0910000169\",\"mock\",1796893953.448,\"2026-12-10T16:12:33+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:33.542Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"7b63ef71-9b5e-4df8-a56d-5004e983f242\",\"1c2151b2-1a75-4410-9dc1-8a26adec7ede\",\"453e7fbf-1ef0-44ed-9713-6870c559cb21\",\"account_holder\",\"Dao Huu 0167\",\"1995-01-01\",\"\",\"\",\"0910000167\",\"mock\",1796893953.528,\"2026-12-10T16:12:33+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:33.602Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"3aee96d2-d958-41ef-8e23-0d1e05f6ea9a\",\"8023ab83-0af2-43e2-88f8-104dc7ac599e\",\"87bc6c31-1135-47af-ab4b-f2cfdbd58733\",\"account_holder\",\"Dao Huu 0177\",\"1995-01-01\",\"\",\"\",\"0910000177\",\"mock\",1796893953.577,\"2026-12-10T16:12:33+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:34.009Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"a86f582b-4e7e-4c12-8da5-bf37ab0d13d9\",\"0f69b2b5-d403-45dd-827a-8ce773fc32e2\",\"f5e23063-f866-41ae-8004-995f105ae09f\",\"account_holder\",\"Dao Huu 0181\",\"1995-01-01\",\"\",\"\",\"0910000181\",\"mock\",1796893953.986,\"2026-12-10T16:12:33+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:34.109Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"f0ef36b3-4eb1-4d22-aafe-2150eff30d11\",\"73b16cfe-6114-44b1-9c19-0ae204ef53c8\",\"ef547018-62eb-4391-8344-f7025b64c894\",\"account_holder\",\"Dao Huu 0179\",\"1995-01-01\",\"\",\"\",\"0910000179\",\"mock\",1796893954.093,\"2026-12-10T16:12:34+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:34.217Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"35e4a8d9-60f1-409a-9b34-b33b2ccc754d\",\"7cd08465-549d-41b0-af3b-600268abacfb\",\"46f3127a-c9dc-46f4-985b-635e22b6eba0\",\"account_holder\",\"Dao Huu 0183\",\"1995-01-01\",\"\",\"\",\"0910000183\",\"mock\",1796893954.199,\"2026-12-10T16:12:34+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:34.409Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"17e6e018-ac44-41b0-805d-ee387ee7eb20\",\"14d78668-116e-4273-86c4-02bdc911ebf1\",\"91425f61-87c3-4d8b-be2c-31e592b43050\",\"account_holder\",\"Dao Huu 0185\",\"1995-01-01\",\"\",\"\",\"0910000185\",\"mock\",1796893954.391,\"2026-12-10T16:12:34+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:34.637Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"4d9a9d7b-638c-473e-9721-372212665660\",\"4cf457f1-bbcb-4cab-84e4-fc96cfd1e867\",\"d938fd56-8550-4604-8855-0db7474b62de\",\"account_holder\",\"Dao Huu 0189\",\"1995-01-01\",\"\",\"\",\"0910000189\",\"mock\",1796893954.622,\"2026-12-10T16:12:34+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:34.783Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"d06da53f-3f19-4af8-ae71-410fd2cc69db\",\"2b530963-9fbe-42e0-b5cf-c7111690ffbf\",\"20c65f12-870b-4257-8a6f-289b5e8404e7\",\"account_holder\",\"Dao Huu 0193\",\"1995-01-01\",\"\",\"\",\"0910000193\",\"mock\",1796893954.748,\"2026-12-10T16:12:34+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:34.867Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"601bbb04-9892-4b9d-a53e-4d77940c6266\",\"92db4e02-7dad-44b3-8554-9ad6c6877a84\",\"371851cf-625b-4d1b-835c-80ef21822b2d\",\"account_holder\",\"Dao Huu 0187\",\"1995-01-01\",\"\",\"\",\"0910000187\",\"mock\",1796893954.843,\"2026-12-10T16:12:34+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:34.944Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"d0add02c-c50b-4713-aef2-1ebbabe08198\",\"f15ba2e3-ce48-4abd-9a33-d9f08377f4cd\",\"7dde25ba-059f-47ff-905d-57da6a0f234d\",\"account_holder\",\"Dao Huu 0191\",\"1995-01-01\",\"\",\"\",\"0910000191\",\"mock\",1796893954.887,\"2026-12-10T16:12:34+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:35.125Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"66fe11e7-4816-43d1-b1ad-c590cdc0e703\",\"e71560a3-602f-4fc5-82f4-66e3161fbda7\",\"b13a7338-2584-446a-aa02-2df593286fe5\",\"account_holder\",\"Dao Huu 0197\",\"1995-01-01\",\"\",\"\",\"0910000197\",\"mock\",1796893955.109,\"2026-12-10T16:12:35+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:35.172Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"828eedd2-1f61-4000-8052-d89da4c10972\",\"f6fd6c0c-19d3-4920-8dba-010751ac3c86\",\"820aa921-e852-4fd0-b080-b2a7ab59a469\",\"account_holder\",\"Dao Huu 0199\",\"1995-01-01\",\"\",\"\",\"0910000199\",\"mock\",1796893955.155,\"2026-12-10T16:12:35+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+      "{\"level\":\"error\",\"ts\":\"2026-12-10T09:12:35.181Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"3abb8a9c-0050-4a50-bb58-be40cec2ede9\",\"0f6870f6-15dd-4d8b-89a1-b586769a2450\",\"a9b0d552-9926-479c-a824-a28212fe2361\",\"account_holder\",\"Dao Huu 0195\",\"1995-01-01\",\"\",\"\",\"0910000195\",\"mock\",1796893955.167,\"2026-12-10T16:12:35+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}"
+    ]
+  },
+  "nakama_diag_lines": [
+    "c277-vu-nk-900babf6-0: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:23.150Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"9e3bf6c5-2426-4a44-8a19-8c353642a3fc\",\"0538d15c-ced3-41e3-abbb-8834ee1116f0\",\"805c41d8-07d5-466a-8735-d4d921eb1f35\",\"account_holder\",\"Dao Huu 0030\",\"1995-01-01\",\"\",\"\",\"0910000030\",\"mock\",1796893943.063,\"2026-12-10T16:12:23+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-0: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:23.515Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"713d40d7-2c93-4965-8c2f-228d402cd331\",\"4fcd9bf8-8bc7-41dd-8c64-d6e12b1404a4\",\"d48b5737-adf8-4587-8fa6-4b7ce2e39a97\",\"account_holder\",\"Dao Huu 0010\",\"1995-01-01\",\"\",\"\",\"0910000010\",\"mock\",1796893943.303,\"2026-12-10T16:12:23+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-0: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:23.857Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"852f5224-d440-441e-ad45-c7ffe75b14fd\",\"7b15b36b-589c-4e97-a6f0-1e335d2363ab\",\"aeb8356c-1a3a-4614-b0f4-830563544370\",\"account_holder\",\"Dao Huu 0014\",\"1995-01-01\",\"\",\"\",\"0910000014\",\"mock\",1796893943.607,\"2026-12-10T16:12:23+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-0: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:23.955Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"b3efc286-247e-4e16-99c7-6862b865ba70\",\"156ee452-4e7c-404d-9e18-607f6c290dd8\",\"0e96e955-12d0-44f8-8391-e0c952b509c4\",\"account_holder\",\"Dao Huu 0000\",\"1995-01-01\",\"\",\"\",\"0910000000\",\"mock\",1796893943.892,\"2026-12-10T16:12:23+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-0: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:24.028Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"b1f470c0-c3ed-42f6-aabb-4549f1119612\",\"dc85ff65-d633-4c2f-8681-6216d941cde4\",\"cb7e35ab-9d28-4ddd-926b-bba3748fc47c\",\"account_holder\",\"Dao Huu 0024\",\"1995-01-01\",\"\",\"\",\"0910000024\",\"mock\",1796893943.933,\"2026-12-10T16:12:23+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-0: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:24.059Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"c22586e8-7ee6-4f61-8165-4341b9fb24bc\",\"7a27943f-0db7-4597-b596-107c7655e363\",\"5046c804-5732-4f94-9198-c9f489a24eb9\",\"account_holder\",\"Dao Huu 0020\",\"1995-01-01\",\"\",\"\",\"0910000020\",\"mock\",1796893943.955,\"2026-12-10T16:12:23+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-0: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:24.093Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"b6175810-5679-46ca-961a-b46071c0aa28\",\"87d90b47-a270-4d6f-a900-db413468c3f0\",\"171a5e01-2ca4-408b-ad44-c163bf156cca\",\"account_holder\",\"Dao Huu 0016\",\"1995-01-01\",\"\",\"\",\"0910000016\",\"mock\",1796893943.923,\"2026-12-10T16:12:23+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-0: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:24.124Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"74d66afd-6c9c-4d22-a096-75af7e2132d9\",\"79a5ce72-abde-4463-83de-93f2bf806440\",\"76c12fe3-8ff7-4966-9be9-d165bd458441\",\"account_holder\",\"Dao Huu 0008\",\"1995-01-01\",\"\",\"\",\"0910000008\",\"mock\",1796893944.05,\"2026-12-10T16:12:24+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-0: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:24.168Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"9c6f2490-056b-4841-a8f8-d414f7c47730\",\"5d768ab4-4eb7-46f6-b3ec-b69d3b59eead\",\"d8049762-9d1d-4b38-a8de-cfe4dfc3b123\",\"account_holder\",\"Dao Huu 0012\",\"1995-01-01\",\"\",\"\",\"0910000012\",\"mock\",1796893944.136,\"2026-12-10T16:12:24+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-0: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:24.267Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"b2f71e54-f9eb-4810-86c6-4d35c61b4c05\",\"d037dc04-b5e2-40e8-b424-379c9a791321\",\"fe98966f-5ce3-4ae9-9f90-a061e153964d\",\"account_holder\",\"Dao Huu 0002\",\"1995-01-01\",\"\",\"\",\"0910000002\",\"mock\",1796893944.24,\"2026-12-10T16:12:24+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-0: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:24.267Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"40ec8af4-b88b-4aac-a588-b9415196cc46\",\"145d94fb-5140-4289-905f-b0a9cf79b568\",\"24319eeb-c32b-44b8-8e88-5ce5a9cf42de\",\"account_holder\",\"Dao Huu 0006\",\"1995-01-01\",\"\",\"\",\"0910000006\",\"mock\",1796893944.229,\"2026-12-10T16:12:24+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-0: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:24.295Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"1afd586c-f876-4dc9-9fa4-5766576b430b\",\"d26f8362-690c-40c0-a870-85ca4843c19b\",\"f7fea187-ba33-4a17-bb23-ef76a581d1e9\",\"account_holder\",\"Dao Huu 0028\",\"1995-01-01\",\"\",\"\",\"0910000028\",\"mock\",1796893944.265,\"2026-12-10T16:12:24+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-0: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:24.311Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"cc218c04-53c1-496f-95f4-16efec641542\",\"7c65b872-e945-493a-8682-60184bc82d31\",\"aba0f062-c6b8-45f5-9d5f-657296649651\",\"account_holder\",\"Dao Huu 0018\",\"1995-01-01\",\"\",\"\",\"0910000018\",\"mock\",1796893944.28,\"2026-12-10T16:12:24+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-0: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:24.362Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"34d89f2f-ca63-490e-8f75-0c870605e842\",\"f04f7c23-077a-49f8-a63c-04a9340b7c19\",\"fb39eaf3-3b41-4455-97fa-12a519ff23a7\",\"account_holder\",\"Dao Huu 0022\",\"1995-01-01\",\"\",\"\",\"0910000022\",\"mock\",1796893944.334,\"2026-12-10T16:12:24+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-0: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:24.390Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"7b834707-8c43-4675-a654-bd4735dcb579\",\"5121cc32-475e-4dd3-a644-ffb2a3cbb4d7\",\"053ff13f-4ced-4805-ba60-072c25649183\",\"account_holder\",\"Dao Huu 0004\",\"1995-01-01\",\"\",\"\",\"0910000004\",\"mock\",1796893944.362,\"2026-12-10T16:12:24+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-0: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:24.720Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"05070182-5a23-4e27-8401-b514e5ee40ab\",\"abc463c2-918e-4eda-b638-064e1192e09a\",\"882b2b9d-3659-46dd-a6b1-c090dac5d4d5\",\"account_holder\",\"Dao Huu 0026\",\"1995-01-01\",\"\",\"\",\"0910000026\",\"mock\",1796893944.685,\"2026-12-10T16:12:24+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-0: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:24.950Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"d0221c58-0056-42c0-8bb8-49f35acda8c6\",\"f0248848-fe66-4e54-9c25-adcd6164f06b\",\"e70db8b1-7579-4c67-a656-1f2d24e84839\",\"account_holder\",\"Dao Huu 0032\",\"1995-01-01\",\"\",\"\",\"0910000032\",\"mock\",1796893944.931,\"2026-12-10T16:12:24+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-0: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:25.126Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"154cd09f-2301-4b09-9582-c825a31f83b8\",\"46d81aa8-127e-42d3-a1c0-cd5435bf4888\",\"01858b4f-70e2-4674-b753-f8cd52526203\",\"account_holder\",\"Dao Huu 0034\",\"1995-01-01\",\"\",\"\",\"0910000034\",\"mock\",1796893945.098,\"2026-12-10T16:12:25+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-0: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:25.750Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"f9cf499e-3451-45dc-90ae-a8d292b94d38\",\"d8a0f04f-e4e2-4ef2-867f-38b6b24d907f\",\"d9a04263-df9b-4769-9084-cd1592a87c8f\",\"account_holder\",\"Dao Huu 0042\",\"1995-01-01\",\"\",\"\",\"0910000042\",\"mock\",1796893945.709,\"2026-12-10T16:12:25+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-0: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:25.807Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"fbb53389-d50c-432d-a7ea-75092facd0e6\",\"915db244-0e0d-4aa8-b15b-e9b339a729c4\",\"af1b7769-9032-4de3-a344-9625302bbdc0\",\"account_holder\",\"Dao Huu 0040\",\"1995-01-01\",\"\",\"\",\"0910000040\",\"mock\",1796893945.754,\"2026-12-10T16:12:25+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-1: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:23.130Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"41a27597-f257-4647-af16-2f49545881bd\",\"ad08507c-d871-4539-a8cd-0d7054573830\",\"a559061b-2b87-4869-8617-8d2dbcad5949\",\"account_holder\",\"Dao Huu 0013\",\"1995-01-01\",\"\",\"\",\"0910000013\",\"mock\",1796893943.049,\"2026-12-10T16:12:23+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-1: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:23.764Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"9e117d7b-fd4d-4340-b9ec-845c85a70f30\",\"58abc845-b47b-44b0-8a7e-80d685c2f6c1\",\"def211a6-f9be-4c80-a891-c9742916226b\",\"account_holder\",\"Dao Huu 0007\",\"1995-01-01\",\"\",\"\",\"0910000007\",\"mock\",1796893943.493,\"2026-12-10T16:12:23+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-1: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:23.866Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"dbfff852-7073-4dff-a097-4c180189b1e0\",\"5a6cbdbd-9702-4148-aa6c-500b92803d7b\",\"267a0cce-bbc7-4e53-893c-843f189876eb\",\"account_holder\",\"Dao Huu 0017\",\"1995-01-01\",\"\",\"\",\"0910000017\",\"mock\",1796893943.732,\"2026-12-10T16:12:23+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-1: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:24.184Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"db3de959-587f-42e1-868b-40a7a4298918\",\"7545ba4d-c8a2-4d38-8370-6137030cdd45\",\"8d9bc2f7-06f0-4d13-9b79-f979c7d00d4f\",\"account_holder\",\"Dao Huu 0027\",\"1995-01-01\",\"\",\"\",\"0910000027\",\"mock\",1796893944.138,\"2026-12-10T16:12:24+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-1: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:24.188Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"aa8d7cd2-280b-420c-9d55-ce40dedf3d47\",\"e190c104-f2ef-436c-b5bf-c3c6a898defd\",\"5ae2fe12-c78f-4707-8cd2-6eb1c9b96669\",\"account_holder\",\"Dao Huu 0005\",\"1995-01-01\",\"\",\"\",\"0910000005\",\"mock\",1796893944.128,\"2026-12-10T16:12:24+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-1: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:24.215Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"6c764af8-e144-4760-be17-7fd31bf7f639\",\"fc7b7536-b8fa-4d20-a7ee-4295e0cffc7e\",\"8f080e83-b8d0-462e-a1b7-a09541cc843f\",\"account_holder\",\"Dao Huu 0001\",\"1995-01-01\",\"\",\"\",\"0910000001\",\"mock\",1796893944.166,\"2026-12-10T16:12:24+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-1: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:24.231Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"ecb9e137-6118-415e-a208-300d75e1fdac\",\"aafd1d19-b631-49fb-92ad-df36c05d210b\",\"ed2abf65-2905-4c32-893c-7edf2a2beb68\",\"account_holder\",\"Dao Huu 0003\",\"1995-01-01\",\"\",\"\",\"0910000003\",\"mock\",1796893944.194,\"2026-12-10T16:12:24+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-1: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:24.265Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"452e0ed7-4c03-43ce-b786-013d5c86dd28\",\"09d2649e-3bd1-4fe5-ae69-2d43affe7327\",\"c290e493-41a8-4ef5-8080-639589e07c3a\",\"account_holder\",\"Dao Huu 0019\",\"1995-01-01\",\"\",\"\",\"0910000019\",\"mock\",1796893944.239,\"2026-12-10T16:12:24+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-1: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:24.280Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"72897adc-3f64-42cb-8c1a-b830f4c661fb\",\"e8c1bfd0-b1b7-4804-966d-ebdfed7b32c6\",\"9b506dbf-70e2-40f7-a24a-33026baa628f\",\"account_holder\",\"Dao Huu 0015\",\"1995-01-01\",\"\",\"\",\"0910000015\",\"mock\",1796893944.241,\"2026-12-10T16:12:24+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-1: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:24.337Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"74e7c085-028e-4e03-b3df-0ccb909f1cf7\",\"9d115251-7f7c-46bc-a240-46e0341f17f0\",\"08922a8d-541f-4ab3-84f2-075be2f53637\",\"account_holder\",\"Dao Huu 0021\",\"1995-01-01\",\"\",\"\",\"0910000021\",\"mock\",1796893944.313,\"2026-12-10T16:12:24+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-1: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:24.347Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"0dd31f11-cd04-45b1-83e8-87e6dbb40960\",\"1862e686-9192-4367-b8b7-741a2c808e18\",\"8b30da4c-8465-463a-bce9-25df7f0f61a8\",\"account_holder\",\"Dao Huu 0029\",\"1995-01-01\",\"\",\"\",\"0910000029\",\"mock\",1796893944.321,\"2026-12-10T16:12:24+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-1: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:24.528Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"a2052285-5d98-4c47-8c26-4d76b525b959\",\"79239b7a-bc7f-475e-8e32-8d49c44e7463\",\"c35c20b4-e04c-4fb0-bb09-1d93deb8c9c3\",\"account_holder\",\"Dao Huu 0025\",\"1995-01-01\",\"\",\"\",\"0910000025\",\"mock\",1796893944.469,\"2026-12-10T16:12:24+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-1: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:24.531Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"d04defc2-4770-4498-b95f-52e79521fea7\",\"6f6a6540-2347-47a3-ba85-1c6e003d0fc4\",\"c034047d-5f29-4e27-8397-4425709c23ca\",\"account_holder\",\"Dao Huu 0011\",\"1995-01-01\",\"\",\"\",\"0910000011\",\"mock\",1796893944.496,\"2026-12-10T16:12:24+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-1: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:24.649Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"bf962661-f959-43bb-a9d3-2d2079cd6708\",\"98bd9c54-6681-403b-ae19-8634ea7d9386\",\"97c0f135-6620-452f-bf15-2fcd2c968281\",\"account_holder\",\"Dao Huu 0009\",\"1995-01-01\",\"\",\"\",\"0910000009\",\"mock\",1796893944.561,\"2026-12-10T16:12:24+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-1: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:24.649Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"57a20b30-f65e-435d-85f4-2925b13a5364\",\"b77dd151-583e-459f-97ed-a96fe20948fd\",\"89b70e8b-699a-4ca1-aba1-c0a450785daf\",\"account_holder\",\"Dao Huu 0023\",\"1995-01-01\",\"\",\"\",\"0910000023\",\"mock\",1796893944.56,\"2026-12-10T16:12:24+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-1: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:24.684Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"08a94b20-c520-4db0-b7ef-4b074c382724\",\"ce8aec06-1277-478b-a6c1-3c8cf7133d0a\",\"3a0cc8ef-d2b6-45a9-9229-581764d1b47b\",\"account_holder\",\"Dao Huu 0031\",\"1995-01-01\",\"\",\"\",\"0910000031\",\"mock\",1796893944.609,\"2026-12-10T16:12:24+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-1: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:24.994Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"5f33d2b3-b660-4a7c-bde9-a1915b6955b0\",\"5d227a9a-3472-465f-911b-3a7547df6935\",\"fef4127a-fa46-459a-bd33-0a477854e05b\",\"account_holder\",\"Dao Huu 0033\",\"1995-01-01\",\"\",\"\",\"0910000033\",\"mock\",1796893944.965,\"2026-12-10T16:12:24+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-1: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:25.693Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"79717d22-cc53-4387-aa66-cc1b88a8d1ed\",\"f722bdb8-8347-490f-b4b1-c50ea86ae402\",\"adac2cfc-c325-4dd8-9759-2eaca403b9c4\",\"account_holder\",\"Dao Huu 0037\",\"1995-01-01\",\"\",\"\",\"0910000037\",\"mock\",1796893945.664,\"2026-12-10T16:12:25+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-1: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:25.773Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"436d9f62-0ff4-4f10-841c-da74bfad9271\",\"89983436-36f1-4547-a6f7-6199c942abaa\",\"678f04a5-70a8-45d8-bd9a-da4bb7bf5192\",\"account_holder\",\"Dao Huu 0035\",\"1995-01-01\",\"\",\"\",\"0910000035\",\"mock\",1796893945.702,\"2026-12-10T16:12:25+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}",
+    "c277-vu-nk-900babf6-1: {\"level\":\"error\",\"ts\":\"2026-12-10T09:12:25.810Z\",\"caller\":\"server/runtime_javascript_nakama.go:611\",\"msg\":\"Failed to exec db query.\",\"query\":\"INSERT INTO compliance_consent_log(id,user_id,challenge_id,actor_role,player_full_name,player_birth_date,guardian_name,guardian_birth_date,verified_phone,verification_method,verified_at,verified_at_vn,client_ip,device_id,tos_version,policy_revision,privacy_notice_hash)\\n            VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9,$10,to_timestamp($11),$12,$13,$14,$15,$16,$17) ON CONFLICT(challenge_id) DO NOTHING\",\"args\":[\"538f8b1d-ec73-4855-958b-c88d1262a80c\",\"5675c79b-f0a1-42f3-96b9-78fb5aef3359\",\"b42df66a-640b-4ff9-8cd8-eb627ee40d01\",\"account_holder\",\"Dao Huu 0045\",\"1995-01-01\",\"\",\"\",\"0910000045\",\"mock\",1796893945.753,\"2026-12-10T16:12:25+07:00\",\"172.29.0.1\",\"\",\"v1.0\",1,\"\"],\"error\":\"ERROR: relation \\\"compliance_consent_log\\\" does not exist (SQLSTATE 42P01)\"}"
+  ]
+}

@@ -52,6 +52,31 @@ def _record_heavy_maintenance(now: datetime) -> None:
     tmp.replace(state_path)
 
 
+def _prune_match_backlog(conn, retention_days: int, max_batches: int = 32,
+                         time_budget_seconds: float = 20.0) -> dict:
+    """Drain verified terminal sessions in bounded transactions on every ops pass."""
+    deadline = time.monotonic() + time_budget_seconds
+    deleted = 0
+    batches = 0
+    last_count = 0
+    while batches < max_batches and time.monotonic() < deadline:
+        result = conn.execute(
+            "SELECT log_economy.prune_terminal_match_sessions("
+            "clock_timestamp() - make_interval(days => %s), 2000) AS result",
+            (retention_days,),
+        ).fetchone()['result']
+        if result.get('status') != 'PASS':
+            return {'status': result.get('status', 'FAILED'), 'deleted_sessions': deleted,
+                    'batches': batches}
+        last_count = int(result.get('deleted_sessions', 0))
+        deleted += last_count
+        batches += 1
+        if last_count < 2000:
+            break
+    return {'status': 'PASS', 'deleted_sessions': deleted, 'batches': batches,
+            'backlog_possible': last_count == 2000}
+
+
 def run_pass(config, force_maintenance: bool = False):
     env=os.environ.copy()
     env.update(config['environment'])
@@ -159,7 +184,6 @@ def run_pass(config, force_maintenance: bool = False):
             if not heavy_due:
                 checks.append({'stage':'sql_retention_preview','status':'SKIPPED_THROTTLED','codes':[]})
                 checks.append({'stage':'receipt_prune','status':'SKIPPED_THROTTLED','deleted_count':0})
-                checks.append({'stage':'match_session_prune','status':'SKIPPED_THROTTLED','deleted_sessions':0})
                 checks.append({'stage':'export_member_prune','status':'SKIPPED_THROTTLED','deleted_rows':0})
             else:
                 from datetime import timedelta
@@ -173,20 +197,20 @@ def run_pass(config, force_maintenance: bool = False):
                     'codes':['NO_ELIGIBLE_CANDIDATES'] if not candidates else []})
                 if held:
                     checks.append({'stage':'receipt_prune','status':'HELD','deleted_count':0})
-                    checks.append({'stage':'match_session_prune','status':'HELD','deleted_sessions':0})
                     checks.append({'stage':'export_member_prune','status':'HELD','deleted_rows':0})
                 else:
                     prune_res=conn.execute("SELECT log_economy.prune_profile_command_receipts(clock_timestamp() - interval '7 days', 1000) AS result").fetchone()['result']
                     checks.append({'stage':'receipt_prune','status':prune_res.get('status','PASS'),
                         'deleted_count':int(prune_res.get('deleted_count',0))})
-                    match_res=conn.execute("SELECT log_economy.prune_terminal_match_sessions(clock_timestamp() - make_interval(days => %s), 500) AS result", (retention_days,)).fetchone()['result']
-                    checks.append({'stage':'match_session_prune','status':match_res.get('status','PASS'),
-                        'deleted_sessions':int(match_res.get('deleted_sessions',0))})
                     member_res=conn.execute("SELECT log_economy.prune_retired_export_members((clock_timestamp() AT TIME ZONE 'UTC')::date - 7, 5000) AS result").fetchone()['result']
                     checks.append({'stage':'export_member_prune','status':member_res.get('status','PASS'),
                         'deleted_rows':int(member_res.get('deleted_rows',0))})
-                    if all(c['status']=='PASS' for c in checks if c['stage'] in ('cold_archive','sql_retention_preview','receipt_prune','match_session_prune','export_member_prune')):
+                    if all(c['status']=='PASS' for c in checks if c['stage'] in ('cold_archive','sql_retention_preview','receipt_prune','export_member_prune')):
                         _record_heavy_maintenance(now_utc)
+            retention_days=max(14,int(env.get('C277_HOT_RETENTION_DAYS','14')))
+            checks.append({'stage':'match_session_prune','status':'HELD','deleted_sessions':0}
+                          if held else {'stage':'match_session_prune',
+                                        **_prune_match_backlog(conn, retention_days)})
     except Exception:
         checks.append({'stage':'compaction_health','status':'FAILED','code':'compaction_health_unavailable'})
     return {'status':'PASS' if all(c['status'] in('PASS','HELD','SKIPPED_THROTTLED') for c in checks) else 'FAILED',

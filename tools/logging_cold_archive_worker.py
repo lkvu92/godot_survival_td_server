@@ -22,8 +22,11 @@ SCHEMAS = {
         ('verdict', pa.string()), ('pack_sha256', pa.string()),
         ('started_at', pa.timestamp('us', tz='UTC')), ('settled_at', pa.timestamp('us', tz='UTC')),
         ('abandoned_at', pa.timestamp('us', tz='UTC')), ('expires_at', pa.timestamp('us', tz='UTC')),
+        ('request_id', pa.string()), ('request_hash', pa.string()),
+        ('report_hash', pa.string()), ('decision_hash', pa.string()),
+        ('result_json', pa.string()),
         ('snapshot_json', pa.string()), ('submitted_report_json', pa.string()),
-    ], metadata={b'dataset': b'match_session', b'schema_version': b'1'}),
+    ], metadata={b'dataset': b'match_session', b'schema_version': b'2'}),
     'campaign_wave_observation': pa.schema([
         ('match_id', pa.string()), ('event_id', pa.string()), ('user_id', pa.string()),
         ('scope', pa.string()), ('rule_version', pa.string()), ('observed_verdict', pa.string()),
@@ -86,6 +89,8 @@ def _fetch_rows(conn, dataset: str, op_date):
         rows = conn.execute("""
             SELECT m.match_id::text, m.user_id::text, m.scope, m.mode, m.rule_version, m.status, m.verdict,
                    m.pack_sha256, m.started_at, m.settled_at, m.abandoned_at, m.expires_at,
+                   m.request_id, m.request_hash, m.report_hash, m.decision_hash,
+                   m.result::text AS result_json,
                    m.snapshot::text AS snapshot_json, m.submitted_report::text AS submitted_report_json
             FROM log_economy.match_session m
             WHERE (m.started_at AT TIME ZONE 'UTC')::date = %s AND m.status IN ('settled', 'expired')
@@ -137,7 +142,7 @@ def export_cold_archives(conn, s3_client, bucket: str, prefix: str, max_days: in
             file_sha256 = _sha(parquet_bytes)
             object_key = f"{clean_prefix}/{dataset}/dt={day.isoformat()}/part-0000.parquet"
             manifest_obj = {
-                'schema_version': 1,
+                'schema_version': 2 if dataset == 'match_session' else 1,
                 'dataset': dataset,
                 'op_date': day.isoformat(),
                 'row_count': len(rows),

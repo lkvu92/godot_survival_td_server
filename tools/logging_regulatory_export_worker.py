@@ -72,11 +72,22 @@ def _collect_identity_kyc(conn, user_id: str, scope: str):
     return json.dumps(payload, indent=2, default=str, ensure_ascii=False).encode('utf-8'), 1 if user else 0
 
 
+def _fmt_ts(val):
+    if val is None:
+        return ''
+    if isinstance(val, datetime):
+        dt = val if val.tzinfo is not None else val.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc).isoformat()
+    return str(val)
+
+
 def _collect_playtime_sessions(conn, s3_client, bucket: str, user_id: str, scope: str, from_date, to_date):
     seen = {}
     sources = []
     hot_rows = conn.execute("""
         SELECT m.match_id::text, m.scope, m.mode, m.rule_version, m.status, m.verdict,
+               m.request_id, m.request_hash, m.report_hash, m.decision_hash,
+               m.result::text AS result_json,
                m.pack_sha256, m.started_at, m.settled_at, m.abandoned_at, m.expires_at,
                w.observed_verdict, w.enforcement_decision, w.reason_codes::text AS reason_codes_json
         FROM log_economy.match_session m
@@ -89,7 +100,10 @@ def _collect_playtime_sessions(conn, s3_client, bucket: str, user_id: str, scope
     if hot_rows:
         sources.append('postgres_hot:match_session')
     for r in hot_rows:
-        seen[r['match_id']] = dict(r, source='postgres_hot')
+        row = dict(r, source='postgres_hot')
+        for ts_col in ('started_at', 'settled_at', 'abandoned_at', 'expires_at'):
+            row[ts_col] = _fmt_ts(row.get(ts_col))
+        seen[r['match_id']] = row
 
     if s3_client and bucket and _table_exists(conn, 'log_economy.cold_archive_export'):
         cold_files = conn.execute("""
@@ -125,17 +139,22 @@ def _collect_playtime_sessions(conn, s3_client, bucket: str, user_id: str, scope
                     continue
                 if m['match_id'] not in seen:
                     w = wave_by_match.get(m['match_id'], {})
+                    # Supports both v1 (without decision/request/report hash fields) and v2 cold Parquet schemas.
                     seen[m['match_id']] = {
                         'match_id': m['match_id'], 'scope': m['scope'], 'mode': m['mode'],
                         'rule_version': m['rule_version'], 'status': m['status'], 'verdict': m.get('verdict'),
-                        'pack_sha256': m.get('pack_sha256'), 'started_at': m['started_at'],
-                        'settled_at': m.get('settled_at'), 'abandoned_at': m.get('abandoned_at'),
-                        'expires_at': m.get('expires_at'), 'observed_verdict': w.get('observed_verdict'),
+                        'request_id': m.get('request_id'), 'request_hash': m.get('request_hash'),
+                        'report_hash': m.get('report_hash'), 'decision_hash': m.get('decision_hash'),
+                        'result_json': m.get('result_json'),
+                        'pack_sha256': m.get('pack_sha256'), 'started_at': _fmt_ts(m.get('started_at')),
+                        'settled_at': _fmt_ts(m.get('settled_at')), 'abandoned_at': _fmt_ts(m.get('abandoned_at')),
+                        'expires_at': _fmt_ts(m.get('expires_at')), 'observed_verdict': w.get('observed_verdict'),
                         'enforcement_decision': w.get('enforcement_decision'),
                         'reason_codes_json': w.get('reason_codes_json'), 'source': 'verified_archive',
                     }
     headers = [
         'source', 'match_id', 'scope', 'mode', 'rule_version', 'status', 'verdict',
+        'request_id', 'request_hash', 'report_hash', 'decision_hash', 'result_json',
         'observed_verdict', 'enforcement_decision', 'reason_codes_json', 'pack_sha256',
         'started_at', 'settled_at', 'abandoned_at', 'expires_at',
     ]

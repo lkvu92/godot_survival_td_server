@@ -1,7 +1,8 @@
 """Isolated end-to-end test for Phase 4 regulatory export jobs (ND 147/2024/ND-CP), audit & health summary."""
 import argparse
 import base64
-from datetime import date, timedelta
+import csv
+from datetime import date, datetime, timedelta, timezone
 import hashlib
 import io
 import json
@@ -11,6 +12,9 @@ import sys
 import time
 import uuid
 import zipfile
+
+import pyarrow as pa
+import pyarrow.parquet as pq
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -160,25 +164,75 @@ def run_suite(dsn):
         conn.execute("INSERT INTO public.payment_financial_records(purchase_order_id,currency,original_amount,tax_amount) VALUES (%s::uuid,'VND',22000,2000)", (order_id,))
 
         s3 = MemoryS3()
+
+        # Pre-prune regulatory export (postgres_hot) to capture baseline row before PG deletion
+        pre_job = conn.execute("""
+            SELECT log_economy.create_regulatory_export_job(
+                %s::uuid, %s::uuid, 'all', %s, %s,
+                ARRAY['playtime_sessions'],
+                'regulatory_inspection', 'CV-122/PA05', 'Doi soat truoc khi don PG'
+            ) AS job
+        """, (actor, target, old_day - timedelta(days=1), today_utc)).fetchone()['job']
+        pre_res = process_pending_jobs(conn, s3, 'reg-bucket', 'logs/regulatory', limit=10)
+        assert pre_res['status'] == 'PASS' and pre_res['processed_count'] == 1, pre_res
+        pre_dl = conn.execute(
+            "SELECT log_economy.download_regulatory_export_job(%s::uuid, %s::uuid, 'Baseline pre-prune') AS dl",
+            (actor, pre_job['job_id']),
+        ).fetchone()['dl']
+        with zipfile.ZipFile(io.BytesIO(base64.b64decode(pre_dl['artifact_base64'])), 'r') as zf:
+            pre_rows = list(csv.DictReader(io.StringIO(zf.read('02_playtime_sessions.csv').decode('utf-8-sig'))))
+        assert len(pre_rows) == 1 and pre_rows[0]['match_id'] == old_match and pre_rows[0]['source'] == 'postgres_hot', pre_rows
+
         export_cold_archives(conn, s3, 'reg-bucket', 'logs/cold', max_days=7)
         conn.execute("SELECT log_economy.prune_terminal_match_sessions(clock_timestamp() - interval '14 days', 100)")
         assert conn.execute("SELECT count(*) AS c FROM log_economy.match_session WHERE match_id = %s::uuid", (old_match,)).fetchone()['c'] == 0
 
-        # Create regulatory export job covering both old_day (cold S3) and today_utc (hot PG)
+        # Add a synthetic v1 cold archive day (old_day - 1) without v2 columns to test v1/v2 backward compatibility
+        v1_day = old_day - timedelta(days=1)
+        v1_match = str(uuid.uuid4())
+        v1_schema = pa.schema([
+            ('match_id', pa.string()), ('user_id', pa.string()), ('scope', pa.string()),
+            ('mode', pa.string()), ('rule_version', pa.string()), ('status', pa.string()),
+            ('verdict', pa.string()), ('pack_sha256', pa.string()),
+            ('started_at', pa.timestamp('us', tz='UTC')), ('settled_at', pa.timestamp('us', tz='UTC')),
+            ('abandoned_at', pa.timestamp('us', tz='UTC')), ('expires_at', pa.timestamp('us', tz='UTC')),
+            ('snapshot_json', pa.string()), ('submitted_report_json', pa.string()),
+        ], metadata={b'dataset': b'match_session', b'schema_version': b'1'})
+        v1_ts = datetime(v1_day.year, v1_day.month, v1_day.day, 8, 0, 0, tzinfo=timezone.utc)
+        v1_table = pa.table({
+            'match_id': [v1_match], 'user_id': [target], 'scope': ['legacy'],
+            'mode': ['campaign'], 'rule_version': ['v2'], 'status': ['settled'],
+            'verdict': ['accepted'], 'pack_sha256': [None],
+            'started_at': [v1_ts], 'settled_at': [v1_ts + timedelta(minutes=3)],
+            'abandoned_at': [None], 'expires_at': [v1_ts + timedelta(hours=2)],
+            'snapshot_json': ['{}'], 'submitted_report_json': [None],
+        }, schema=v1_schema)
+        v1_buf = io.BytesIO()
+        pq.write_table(v1_table, v1_buf, compression='snappy')
+        v1_bytes = v1_buf.getvalue()
+        v1_key = f"logs/cold/match_session/dt={v1_day.isoformat()}/part-0000.parquet"
+        s3.put_object('reg-bucket', v1_key, v1_bytes)
+        v1_sha = hashlib.sha256(v1_bytes).hexdigest()
+        conn.execute(
+            'SELECT log_economy.record_cold_archive_export(%s,%s,%s,%s,%s,%s)',
+            ('match_session', v1_day, v1_key, v1_sha, v1_sha, 1),
+        )
+
+        # Create regulatory export job covering both v1_day, old_day (cold S3) and today_utc (hot PG)
         job = conn.execute("""
             SELECT log_economy.create_regulatory_export_job(
                 %s::uuid, %s::uuid, 'all', %s, %s,
                 ARRAY['identity_kyc','playtime_sessions','payments','asset_ledger','admin_audit'],
                 'regulatory_inspection', 'CV-123/PA05', 'Kiem tra ho so nguoi choi theo ND 147'
             ) AS job
-        """, (actor, target, old_day, today_utc)).fetchone()['job']
+        """, (actor, target, v1_day, today_utc)).fetchone()['job']
         job_id = job['job_id']
         assert job['status'] == 'pending'
 
         # Request audit must exist
         req_audits = conn.execute("SELECT count(*) AS c FROM log_economy.admin_audit_event WHERE action='regulatory_export_request' AND target_id=%s", (target,)).fetchone()['c']
         export_audits = conn.execute("SELECT count(*) AS c FROM public.player_data_export_audit WHERE subject_id=%s::uuid", (target,)).fetchone()['c']
-        assert req_audits == 1 and export_audits == 1
+        assert req_audits == 2 and export_audits == 2
 
         # Process job via worker
         res = process_pending_jobs(conn, s3, 'reg-bucket', 'logs/regulatory', limit=10)
@@ -186,12 +240,12 @@ def run_suite(dsn):
 
         # List jobs confirms ready + has_download
         listed = conn.execute("SELECT log_economy.list_regulatory_export_jobs(%s::uuid, 10) AS jobs", (target,)).fetchone()['jobs']
-        assert len(listed) == 1 and listed[0]['status'] == 'ready' and listed[0]['has_download'] is True
+        assert len(listed) == 2 and all(j['status'] == 'ready' and j['has_download'] is True for j in listed)
 
         # Download artifact & verify download audit
         dl = conn.execute("SELECT log_economy.download_regulatory_export_job(%s::uuid, %s::uuid, 'Tai nop co quan chuc nang') AS dl", (actor, job_id)).fetchone()['dl']
         dl_audits = conn.execute("SELECT count(*) AS c FROM log_economy.admin_audit_event WHERE action='regulatory_export_download' AND target_id=%s", (target,)).fetchone()['c']
-        assert dl_audits == 1
+        assert dl_audits == 2
 
         zip_raw = base64.b64decode(dl['artifact_base64'])
         with zipfile.ZipFile(io.BytesIO(zip_raw), 'r') as zf:
@@ -209,6 +263,21 @@ def run_suite(dsn):
             assert 'Nguyen Van A' in kyc_txt and 'SECRET_PW_HASH' not in kyc_txt
             sessions_csv = zf.read('02_playtime_sessions.csv').decode('utf-8')
             assert old_match in sessions_csv and 'verified_archive' in sessions_csv
+            post_rows = {r['match_id']: r for r in csv.DictReader(io.StringIO(zf.read('02_playtime_sessions.csv').decode('utf-8-sig')))}
+            assert set(post_rows.keys()) == {v1_match, old_match}, post_rows
+            assert post_rows[old_match]['source'] == 'verified_archive'
+            compare_cols = [
+                'match_id', 'scope', 'mode', 'rule_version', 'status', 'verdict',
+                'request_id', 'request_hash', 'report_hash', 'decision_hash',
+                'result_json', 'pack_sha256', 'started_at', 'settled_at',
+            ]
+            for col in compare_cols:
+                assert post_rows[old_match][col] == pre_rows[0][col], (col, post_rows[old_match][col], pre_rows[0][col])
+            assert post_rows[old_match]['request_id'] == 'r-old'
+            assert post_rows[old_match]['report_hash'] == hashlib.sha256(b'rep').hexdigest()
+            assert post_rows[old_match]['decision_hash'] == hashlib.sha256(b'dec').hexdigest()
+            assert post_rows[v1_match]['source'] == 'verified_archive'
+            assert post_rows[v1_match]['request_id'] == '' and post_rows[v1_match]['decision_hash'] == ''
             payments_csv = zf.read('03_payments.csv').decode('utf-8')
             assert order_id in payments_csv and '22000' in payments_csv
 

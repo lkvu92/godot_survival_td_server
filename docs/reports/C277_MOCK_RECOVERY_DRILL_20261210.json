@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "evidence_type": "SYNTHETIC_RESTORE_DRILL_ONLY",
+  "bucket": "c277-recovery-drill",
+  "objects": [
+    {
+      "key": "MOCK-C277-20261210/match_session/2026-11-24.parquet",
+      "sha256": "8c791b2213f09a8fd80d98abfac90ffbee0bebaddc81a98347883e0e7688d62e"
+    },
+    {
+      "key": "MOCK-C277-20261210/campaign_wave_observation/2026-11-24.parquet",
+      "sha256": "b948c519839fd4ea1afe1623a2ff2ca5eb5ad2b724c59f73615fb2c5b9c3ed25"
+    },
+    {
+      "key": "MOCK-C277-20261210/match_session/2026-11-25.parquet",
+      "sha256": "b0ead8c162cb6b5779335f705644b95ce6225b58222695b0999d518e276eaa30"
+    },
+    {
+      "key": "MOCK-C277-20261210/campaign_wave_observation/2026-11-25.parquet",
+      "sha256": "cf59004a6504d154080af479206efe3fa87f307c6e2df99e87ef58e83e76f2f8"
+    }
+  ],
+  "restored_matches": 2,
+  "real_archive_before": {
+    "status": "FAILED",
+    "checked": 29,
+    "failed": 4
+  },
+  "real_archive_after": {
+    "status": "FAILED",
+    "checked": 29,
+    "failed": 4
+  },
+  "real_missing_objects_restored": 0,
+  "real_catalog_modified": false
+}

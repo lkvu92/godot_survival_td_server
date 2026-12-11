@@ -1,18 +1,16 @@
-# C274: install per host after substituting __DOMAIN__, __STATE__, __HTTP_PORT__,
-# __IDENTITY_PORT__, __VERIFIER_PORT__. No internal credentials in this file.
-server {
-    listen 80;
-    server_name __DOMAIN__;
-    location ^~ /.well-known/acme-challenge/ { root /var/www/certbot; }
-    location / { return 301 https://$host$request_uri; }
-}
+# C274 (Hybrid Tunnel Ingress): install per host under http{} after substituting
+# __DOMAIN__, __STATE__, __LOOPBACK_PORT__ (default 18080), __HTTP_PORT__ (7350),
+# __IDENTITY_PORT__ (18083), __VERIFIER_PORT__ (8082).
+# cloudflared forwards public HTTPS/WSS to http://127.0.0.1:__LOOPBACK_PORT__; no 80/443 public bind.
+# No internal credentials in this file.
+limit_req_zone $binary_remote_addr zone=ttl_account_limit:10m rate=10r/s;
 
 server {
-    listen 443 ssl;
+    listen 127.0.0.1:__LOOPBACK_PORT__;
     server_name __DOMAIN__;
-    ssl_certificate /etc/letsencrypt/live/__DOMAIN__/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/__DOMAIN__/privkey.pem;
-    ssl_protocols TLSv1.2 TLSv1.3;
+    set_real_ip_from 127.0.0.1;
+    real_ip_header CF-Connecting-IP;
+    limit_req_status 429;
     client_max_body_size 8m;
     add_header X-Content-Type-Options nosniff always;
 
@@ -33,6 +31,7 @@ server {
     }
     location /account/ {
         if (-f "__STATE__/maintenance") { return 503; }
+        limit_req zone=ttl_account_limit burst=20 nodelay;
         proxy_pass http://127.0.0.1:__IDENTITY_PORT__;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-Proto https;

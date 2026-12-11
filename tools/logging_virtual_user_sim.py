@@ -934,13 +934,16 @@ def run_steady_ccu_tier(pool_users, nakama_urls, active_ccu, match_duration_s, m
                 continue
             run_id = str(started['run_id'])
             encounter_plan = started.get('encounter_plan') or {}
+            if not encounter_plan and started.get('wave_pack_ref'):
+                plan_resp = rpc(node_idx, 'get_stage_plan', 'get_stage_plan', {**ctx_base, 'run_id': run_id})
+                encounter_plan = (plan_resp or {}).get('encounter_plan') or {}
             wave_skill_ids = list(started.get('wave_skill_ids') or [])
             waves_list = _extract_waves(encounter_plan)
             killed = _wave_counts_sum(encounter_plan) or int(encounter_plan.get('total_count') or 0)
             base_exp = int(encounter_plan.get('total_exp') or 0)
 
             prep = rpc(node_idx, 'prepare_combat_items', 'prepare_combat_items', {
-                'server_id': server_id, 'generation': generation, 'run_id': run_id, 'mode': 'campaign',
+                **ctx_base, 'run_id': run_id, 'mode': 'campaign',
             })
             current_items = ((prep or {}).get('pouch') or {}).get('current') or {}
 
@@ -951,7 +954,7 @@ def run_steady_ccu_tier(pool_users, nakama_urls, active_ccu, match_duration_s, m
                 time.sleep(remain)
 
             rpc(node_idx, 'settle_combat_items', 'settle_combat_items', {
-                'server_id': server_id, 'generation': generation, 'run_id': run_id,
+                **ctx_base, 'run_id': run_id,
                 'mode': 'campaign', 'close': True, 'current': current_items, 'events': [],
             })
             rpc(node_idx, 'award_stage_progression', 'award_stage_progression', {
@@ -1851,7 +1854,7 @@ def run_against_clone(users, rounds, cadence_ms, server_key, ramp_ms=250, *,
                     '-p', f'127.0.0.1:{pg_port}:5432', PG_IMAGE)
             for _ in range(60):
                 probe = subprocess.run(
-                    ['docker', 'exec', pg, 'psql', '-X', '-q', '-At', '-U', 'nakama', '-d', 'nakama', '-c', 'SELECT 1'],
+                    ['docker', 'exec', pg, 'psql', '-h', '127.0.0.1', '-X', '-q', '-At', '-U', 'nakama', '-d', 'nakama', '-c', 'SELECT 1'],
                     capture_output=True, encoding='utf-8',
                 )
                 if probe.returncode == 0 and probe.stdout.strip() == '1':

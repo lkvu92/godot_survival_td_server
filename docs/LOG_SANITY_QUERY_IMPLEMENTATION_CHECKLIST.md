@@ -1,6 +1,18 @@
 # Checklist triển khai Log, Sanity Check và Truy vấn
 
-Version: 1.17.0 | 2026-12-01 | IN_PROGRESS (Develop & Production tách riêng ở mục 9.1)
+Version: 1.17.2 | 2026-12-10 | IN_PROGRESS (Develop & Production tách riêng ở mục 9.1)
+
+## Cập nhật tinh gọn log 2026-12-10
+
+Xem [kế hoạch theo dataset](C277_LOG_MINIMIZATION_PLAN.md). Đã bổ sung schema v2 cho Parquet `match_session` gồm request ID/hash, report hash, decision hash và kết quả để giữ bằng chứng trước khi dọn nguồn PG; test archive kiểm tra các trường này. Dọn nguồn SQL ledger vẫn tắt; đối soát reader v1/v2 và nghiệm thu production còn mở. Mốc 730 ngày là policy C277, không phải thời hạn chung do Điều 48 ấn định.
+
+**Rollout tiếp 2026-12-10:** Migration `277_campaign_stream_sampling.sql` đã áp vào dev sau backup; accepted Campaign chỉ phát Stream theo mẫu 1–5%, flagged vẫn phát. Tác vụ `TTL-C277-MatchPrune` đã tạo để dọn tối đa 32 lô × 2.000 phiên hoặc 20 giây mỗi 5 phút, ban đầu **DISABLED** do: kiểm tra đọc lại cho 29 object cold thấy 29 lỗi, tái tạo được 25 từ PG, còn 4 object ngày 24–25/11 thiếu nguồn PG. Script nay chặn dọn khi còn object lỗi. Test cold archive/sampling và unit backlog PASS; lượt dev đầu xóa 0 phiên. LocalOps cũ đang hỏng do thiếu venv/config, nên pipeline archive tự động phải được phục hồi và quan sát backlog trước khi nghiệm thu retention 14 ngày. Nguồn SQL ledger retirement vẫn tắt.
+
+**Mock recovery drill:** `logging_mock_recovery_drill.py` tạo 4 Parquet synthetic trong bucket `c277-recovery-drill`, xác minh manifest/SHA-256 và khôi phục 2 trận giả vào PostgreSQL cô lập PASS. [Báo cáo](reports/C277_MOCK_RECOVERY_DRILL_20261210.json). Catalog thật không đổi; 4 object thật vẫn thiếu và task dọn hiện Enabled cho phiên mới đủ điều kiện và có archive xác minh.
+
+**Bật luồng log mới trên dev:** `TTL-C277-ColdArchive` và `TTL-C277-MatchPrune` đều Enabled, chạy mỗi 5 phút và lượt kích hoạt thử trả mã 0. Archive task đầu xuất 3 lô mới. Prune task chỉ đọc lại object của phiên terminal đủ 14 ngày trước khi dọn; 4 object cũ bị thiếu không có phiên nguồn PG nên không nằm trong tập ứng viên dọn. Bài test tạo phiên mới → archive → prune PASS ở PostgreSQL cô lập; dev hiện xóa 0 phiên do chưa đủ tuổi. Mock vẫn tách khỏi catalog thật. Mốc 14 ngày và dữ liệu lịch sử cũ chưa được nghiệm thu pháp lý/production.
+
+**Hoàn thiện reader v1/v2, snapshot baseline & dự thảo chính sách (2026-12-10):** Đã nâng cấp [logging_regulatory_export_worker.py](../tools/logging_regulatory_export_worker.py) đọc song song Parquet `match_session` v1 và v2 (`request_id`, `request_hash`, `report_hash`, `decision_hash`, `result_json`); `test_logging_regulatory_export.py` và `test_logging_cold_archive_retention.py` PASS (đối soát CSV trước/sau dọn PG khớp 100%, tương thích ngược v1 PASS). Kiểm tra liveness trên dev qua [logging_verify_cold_archive.py](../tools/logging_verify_cold_archive.py): **28/32 PASS, 4 FAILED** (đúng 4 object lịch sử 24–25/11), `--only-prunable --retention-days 14` **1/1 PASS**. Đã tạo [logging_minimization_snapshot.py](../tools/logging_minimization_snapshot.py), ghi nhận [baseline Day-0](reports/C277_MINIMIZATION_BASELINE_20261210.json) và lập [dự thảo chính sách retention production](C277_PRODUCTION_RETENTION_POLICY.md) (`DRAFT — CHỜ PHÁP LÝ & OWNER PHÊ DUYỆT`). Trạng thái tổng thể vẫn là `IN_PROGRESS` do còn thiếu: bằng chứng dọn phiên thực tế 14 ngày trên dev, số đo tải/dung lượng 7–14 ngày, benchmark backlog CCU, xử lý/khôi phục 4 object lịch sử và nghiệm thu Production `P1–P6` (dọn ledger SQL vẫn tắt).
 
 ## Quyết định người dùng: thoát trận là kết thúc — KHÔNG resume
 
@@ -1122,10 +1134,83 @@ Với writer nhận quà, khóa nghiệp vụ phải bao phủ lượt nhận t�
 
 Bàn giao cuối phải trả lời bằng số đo: log gì/khi nào; sự cố nào có thể mất dữ liệu và cách phục hồi; latency và dung lượng DB/WAL, Redis/spool, archive sau 30/90/365 ngày. Dự toán chưa đo phải ghi là giả định.
 
+### 10.13 Dẫn chứng kiểm chứng 11 tài khoản (Lv 1 → Lv 99), giả lập CCU, chất lượng log & dự toán PG/S3 (2026-12-10)
+
+> **Phạm vi bằng chứng:** Số liệu đo trên cụm `develop local` (`ttl-sv1/sv2`, `ttl-data-dev-postgres-1`, `c277-local-archive`) và cụm **2 node Nakama + PostgreSQL 16 clone cô lập** (`original_dev_unchanged=true`). Không thay thế cửa sổ quan sát production 2–4 tuần và các cổng `P1–P6` ở mục `9.1.2`.
+
+#### Công cụ, kịch bản kiểm thử và báo cáo dẫn chứng
+
+| Thành phần | Công cụ / Test | Báo cáo / Tài liệu dẫn chứng |
+| --- | --- | --- |
+| Diễn tập 11 tài khoản (`Lv 1 → Lv 99`) qua các Arc liên tiếp & đối chiếu PG/Stream | [logging_arc_progression_drill.py](../tools/logging_arc_progression_drill.py) | [C277_ARC_11ACCOUNTS_DRILL_20261210.json](reports/C277_ARC_11ACCOUNTS_DRILL_20261210.json) |
+| Giả lập CCU & đối chứng tải (`50/100/200/400/600/800 CCU`) | [logging_virtual_user_sim.py](../tools/logging_virtual_user_sim.py) | [C277_CCU_SWEEP_20261210.json](reports/C277_CCU_SWEEP_20261210.json) · [Baseline 24/11](reports/C277_PASS3_BASELINE_20261124.json) · [Optimized 25/11](reports/C277_PASS3_OPTIMIZED_20261125.json) · [Breakpoint 400–800](reports/C277_BREAKPOINT_400_800_20261125.json) |
+| Chụp baseline & theo dõi PG/S3/sampling 7–14 ngày | [logging_minimization_snapshot.py](../tools/logging_minimization_snapshot.py) | [C277_MINIMIZATION_BASELINE_20261210.json](reports/C277_MINIMIZATION_BASELINE_20261210.json) |
+| Kiểm tra liveness SHA-256 kho lạnh & tập ứng viên dọn (`--only-prunable`) | [logging_verify_cold_archive.py](../tools/logging_verify_cold_archive.py) | `28/32 PASS, 4 FAILED` (4 object cũ 24–25/11); `--only-prunable --retention-days 14` **`1/1 PASS`** |
+| Reader v1/v2 xuất gói ZIP NĐ 147 trước/sau dọn PG & retention 14 ngày | [logging_regulatory_export_worker.py](../tools/logging_regulatory_export_worker.py) · [test_logging_regulatory_export.py](../tests/test_logging_regulatory_export.py) · [test_logging_cold_archive_retention.py](../tests/test_logging_cold_archive_retention.py) | Cả 2 suite PASS (đối soát CSV trước/sau dọn PG khớp 100%, tương thích ngược v1 PASS) |
+| Báo cáo tổng hợp & Dự thảo chính sách Retention Production | — | [C277_PERF_LOG_CAPACITY_REPORT_20261210.md](reports/C277_PERF_LOG_CAPACITY_REPORT_20261210.md) · [C277_PRODUCTION_RETENTION_POLICY.md](C277_PRODUCTION_RETENTION_POLICY.md) (`DRAFT`) |
+
+#### 1) Kết quả 11 tài khoản (`test.lv1` → `test.lv99`) chơi các Arc liên tiếp trên dev thật (`74.797s`, `0` lỗi)
+
+| Cấp | Tài khoản | Stage mở | 2 Stage/Arc liên tiếp đã chơi | Waves | EXP/trận | Đối chiếu `match_session` v2 | Observation & Stream 1% | Lệch ledger phát sinh |
+| ---: | --- | ---: | --- | ---: | ---: | --- | --- | --- |
+| 1 | `test.lv1@lkvustudio.com` | 10 | `stage_flame_frontier` × 2 | 15 | 4.215 | 2/2 `settled`, đủ 5 trường v2 | 2 `accepted`, 0 Stream | 0 *(4 cũ)* |
+| 10 | `test.lv10@lkvustudio.com` | 20 | `stage_frozen_frontier`, `stage_2_10` | 20 | 11.015 | 2/2 `settled`, đủ 5 trường v2 | 2 `accepted`, 0 Stream | 0 *(4 cũ)* |
+| 20 | `test.lv20@lkvustudio.com` | 30 | `stage_3_04`, `stage_3_03` | 20 | 11.015 | 2/2 `settled`, đủ 5 trường v2 | 2 `accepted`, 0 Stream | 0 *(4 cũ)* |
+| 30 | `test.lv30@lkvustudio.com` | 40 | `stage_3_10`, `stage_3_09` | 20 | 11.015 | 2/2 `settled`, đủ 5 trường v2 | 2 `accepted`, 0 Stream | 0 *(4 cũ)* |
+| 40 | `test.lv40@lkvustudio.com` | 50 | `stage_3_10`, `stage_3_09` | 20 | 11.015 | 2/2 `settled`, đủ 5 trường v2 | 2 `accepted`, 0 Stream | 0 *(4 cũ)* |
+| 50 | `test.lv50@lkvustudio.com` | 60 | `stage_3_10`, `stage_3_09` | 20 | 11.015 | 2/2 `settled`, đủ 5 trường v2 | 2 `accepted`, 0 Stream | 0 *(4 cũ)* |
+| 60 | `test.lv60@lkvustudio.com` | 70 | `stage_3_10`, `stage_3_09` | 20 | 11.015 | 2/2 `settled`, đủ 5 trường v2 | 2 `accepted`, 0 Stream | 0 *(4 cũ)* |
+| 70 | `test.lv70@lkvustudio.com` | 80 | `stage_3_10`, `stage_3_09` | 20 | 11.015 | 2/2 `settled`, đủ 5 trường v2 | 2 `accepted`, 0 Stream | 0 |
+| 80 | `test.lv80@lkvustudio.com` | 90 | `stage_9_10`, `stage_9_09` | 20 | 11.015 | 2/2 `settled`, đủ 5 trường v2 | 2 `accepted`, 0 Stream | 0 |
+| 90 | `test.lv90@lkvustudio.com` | 100 | `stage_10_10`, `stage_10_09` | 20 | 11.015 | 2/2 `settled`, đủ 5 trường v2 | 2 `accepted`, 0 Stream | 0 |
+| 99 | `test.lv99@lkvustudio.com` | 100 | `stage_10_10`, `stage_10_09` | 20 | 11.015 | 2/2 `settled`, đủ 5 trường v2 | 2 `accepted`, 0 Stream | 0 |
+
+*(22/22 trận đạt `settled` & `accepted`, `match_session` trung bình **`4,960.6 B/phiên`**; 28 dòng lệch của `test.lv1..lv60` là `hero_2..hero_5` seed trước drill, không phát sinh sai lệch mới.)*
+
+#### 2) Thống kê tải, hiệu năng & khả năng đáp ứng (Cụm 2 Node Nakama + PG 16 Clone)
+
+| Mốc CCU | Ngày đo | Tổng Req | Throughput (trận/s) | Lỗi HT / Biz | `start_stage` p50 / p95 / p99 (ms) | `award_stage_progression` p50 / p95 / p99 (ms) | Host CPU avg / max | Khả năng đáp ứng |
+| --- | --- | ---: | ---: | --- | ---: | ---: | --- | --- |
+| **50 CCU @ 30s** | 2026-12-10 | 500 | 1.113 | 0 / 0 | 298.5 / 721.0 / 824.4 | 150.8 / 363.8 / 374.9 | 30.3% / 46.3% | Tốt, dư tải |
+| **100 CCU @ 30s** | 2026-12-10 | 1.000 | 2.220 | 0 / 0 | 283.8 / 342.1 / 483.5 | 142.3 / 188.4 / 344.1 | 30.1% / 47.1% | Rất ổn định, đạt SLO |
+| **200 CCU @ 30s** | 2026-12-10 | 2.000 | 4.321 | 0 / 0 | 348.7 / 3.733.5 / 6.293.2 | 201.1 / 3.119.4 / 4.627.2 | 53.4% / 100.0% | 0 lỗi nhưng bão hòa CPU host ở 4.32 trận/s |
+| **200 CCU @ 60s** | 2026-11-25 | 1.600 | 2.221 | 0 / 0 | 187.1 / 244.1 / 355.3 | 108.4 / 142.1 / 346.1 | ~20–35% | Tốt, p95 < 250 ms |
+| **400 CCU @ 60s** | 2026-11-25 | 1.600 | 3.331 | 0 / 0 | 194.8 / 694.8 / 852.2 | 112.2 / 748.0 / 1.304.9 | 32.5% / 73.1% | Đáp ứng được |
+| **600 CCU @ 60s** | 2026-11-25 | 2.400 | 4.990 | 0 / 0 | 200.6 / 276.4 / 501.0 | 117.8 / 150.6 / 211.4 | 35.7% / 70.7% | Tốt (~5 trận/s) |
+| **800 CCU @ 60s** | 2026-11-25 | 3.200 | 6.650 | 0 / 0 | 220.9 / 462.0 / 691.6 | 123.4 / 1.068.3 / 2.851.5 | 45.6% / 94.2% | Ngưỡng tới hạn 2 node + PG local |
+
+#### 3) Thống kê Logs & Chất lượng log — So sánh Trước vs Sau triển khai
+
+| Tiêu chí | Trước triển khai (`24/11 Baseline`) | Sau triển khai (`10/12 Current`) | Mức cải thiện thực đo |
+| --- | --- | --- | --- |
+| **`start_stage` p95 @ 200 CCU (60s)** | `45,015.8 ms` (`177` timeout) | `244.1 ms` (`0` lỗi) | Nhanh hơn **`184.4×`**, xóa hoàn toàn timeout |
+| **`match_session` vật lý PG** | `~26,850 B/phiên` (inline catalog) | `4,960.6 – 5,120 B/phiên` (`wave_pack_ref`) | Giảm **`~81.0%`** dung lượng/phiên |
+| **Retention nóng trên PG** | Giữ vô thời hạn | Receipt **7d** · Session + Observation **14d** · Ledger chờ duyệt **30d** | Chặn phình vô hạn bảng nóng |
+| **Campaign Stream S3** | **100%** trận (`~1,046.8 B/event`) | Mẫu **1%** cho `accepted` + **100%** `flagged` (`~10.5–20.8 B/trận`) | Giảm **`~98–99%`** byte Stream, vẫn giữ **100%** observation PG |
+| **Độ đầy đủ bằng chứng (v2)** | Cold v1 thiếu `request_id/hash`, `report_hash`, `decision_hash`, `result` | Cold v2 đủ cả 5 trường; reader v1/v2 xuất ZIP NĐ 147 khớp 100% trước/sau dọn PG | Bảo toàn bằng chứng pháp lý sau dọn PG |
+| **Toàn vẹn archive & đối soát** | Chưa có read-back tự động đầu-cuối | Read-back SHA-256 trước catalog & trước prune; `0` lệch ledger phát sinh | 28/32 object dev PASS (4 object 24–25/11 thiếu được cô lập) |
+
+#### 4) Ước tính tiêu tốn PostgreSQL & S3 cho 200, 500, 1.000 CCU (1 ngày / 1 tháng / 1 năm)
+
+*Giả định chuẩn: `160 trận/CCU/ngày` (20 trận/giờ × 8 giờ/ngày → `32.000 / 80.000 / 160.000 trận/ngày`; với kịch bản đỉnh 24/7 `318.000 trận/ngày` tại 1.000 CCU thì nhân `× 1,9875`).*
+
+| CCU | Kỳ | PG nóng Trước *(không prune)* | PG nóng Sau *(prune 7d/14d, chưa retire ledger)* | PG nóng Sau *(retire ledger 30d + op 90d)* | PG WAL phát sinh *(lưu lượng ghi)* | S3 Stream *(Trước → Sau 1%)* | Tổng S3 Kho lạnh *(Full Archive + Stream 1%)* |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **200** | **1 ngày** | 1.73 GiB | 1.09 GiB | 1.09 GiB | 2.09 GiB | 31.95 MiB → **651 KiB** | **143.14 MiB** |
+| **200** | **1 tháng (30d)** | 52.03 GiB | 16.10 GiB | 16.10 GiB | 62.58 GiB | 958.38 MiB → **19.07 MiB** | **4.19 GiB** |
+| **200** | **1 năm (365d)** | 632.98 GiB | 120.81 GiB | **30.08 GiB** *(ổn định)* | 761.45 GiB | 11.39 GiB → **232.02 MiB** | **51.02 GiB** |
+| **500** | **1 ngày** | 4.34 GiB | 2.72 GiB | 2.72 GiB | 5.22 GiB | 79.87 MiB → **1.59 MiB** | **357.84 MiB** |
+| **500** | **1 tháng (30d)** | 130.06 GiB | 40.24 GiB | 40.24 GiB | 156.46 GiB | 2.34 GiB → **47.68 MiB** | **10.48 GiB** |
+| **500** | **1 năm (365d)** | 1,582.45 GiB | 302.02 GiB | **75.20 GiB** *(ổn định)* | 1,903.62 GiB | 28.47 GiB → **580.06 MiB** | **127.55 GiB** |
+| **1.000** | **1 ngày** | 8.67 GiB | 5.43 GiB | 5.43 GiB | 10.43 GiB | 159.73 MiB → **3.18 MiB** | **715.69 MiB** |
+| **1.000** | **1 tháng (30d)** | 260.13 GiB | 80.48 GiB | 80.48 GiB | 312.92 GiB | 4.68 GiB → **95.35 MiB** | **20.97 GiB** |
+| **1.000** | **1 năm (365d)** | 3,164.91 GiB | 604.03 GiB | **150.40 GiB** *(ổn định)* | 3,807.25 GiB | 56.94 GiB → **1.13 GiB** | **255.10 GiB** |
+
 ## 11. Changelog
 
 | Version | Ngày | Thay đổi |
 | --- | --- | --- |
+| 1.17.2 | 2026-12-10 | **Lưu dẫn chứng kiểm chứng tinh gọn log, 11 tài khoản (`Lv 1 → Lv 99`), giả lập CCU & dự toán PG/S3 (`v1.17.2`):** (1) nâng cấp reader v1/v2 ở [logging_regulatory_export_worker.py](../tools/logging_regulatory_export_worker.py) và xác nhận `test_logging_regulatory_export.py` + `test_logging_cold_archive_retention.py` PASS (khớp 100% trước/sau dọn PG); (2) bổ sung `--only-prunable` & `failed_keys` ở [logging_verify_cold_archive.py](../tools/logging_verify_cold_archive.py), tạo [logging_minimization_snapshot.py](../tools/logging_minimization_snapshot.py) (chụp [baseline Day-0](reports/C277_MINIMIZATION_BASELINE_20261210.json)) và lập dự thảo [C277_PRODUCTION_RETENTION_POLICY.md](C277_PRODUCTION_RETENTION_POLICY.md); (3) chạy [logging_arc_progression_drill.py](../tools/logging_arc_progression_drill.py) cho 11 tài khoản `Lv 1 → Lv 99` trên dev thật (`22/22` trận `settled`/`accepted`, `0/22` Stream theo mẫu 1%, `0` lệch ledger phát sinh — [báo cáo](reports/C277_ARC_11ACCOUNTS_DRILL_20261210.json)) và chạy `50/100/200 CCU @ 30s` trên 2 node clone ([báo cáo](reports/C277_CCU_SWEEP_20261210.json), `0` lỗi hệ thống); (4) đính kèm đầy đủ 4 bảng thống kê & dự toán 200/500/1.000 CCU vào mục `10.13` và [C277_PERF_LOG_CAPACITY_REPORT_20261210.md](reports/C277_PERF_LOG_CAPACITY_REPORT_20261210.md). Giữ nguyên **`55 / 68`** checkbox Develop và trạng thái `IN_PROGRESS` chờ dọn 14 ngày thực tế, quan sát 7–14 ngày và cổng Production `P1–P6`. |
 | 1.17.0 | 2026-12-01 | **Hoàn tất các bản vá & kiểm thử Develop (`v1.17.0`):** (1) Chuyển `TTL-C277-LocalOps` (`PT5M`) & `TTL-C277-LocalCompaction` (`PT15M`) sang chạy nền `pythonw.exe` qua [compact_local_runner.py](../../deployment/log-worker/compact_local_runner.py) + `CREATE_NO_WINDOW` và throttle tác vụ nặng (`cold_archive`/prune) 1 giờ/lần ở [logging_local_ops.py](../../tools/logging_local_ops.py) (loại bỏ hoàn toàn chớp nháy cửa sổ Windows); (2) Đồng bộ tương thích `owner_alias` & `OPERATION_RECEIPT_EXPIRED` giữa [277_receipt_retention.sql](../../migrations/277_receipt_retention.sql) và [277_account_link_transfer.sql](../../migrations/277_account_link_transfer.sql), cộng guard `to_regclass` trong [277_runtime_role.sql](../../migrations/277_runtime_role.sql) (`test_c277_r1_r4_r6_sql.py`, `test_logging_runtime_role.py`, `test_logging_runtime_cutover_safety.py`, `test_logging_receipt_retention.py` PASS); (3) Nâng cấp `web_client` lên `next@16.4.6` (vá lỗ hổng bảo mật), thêm auto-poll 5s & fallback S3 Key/SHA-256 cho gói `> 4 MiB` tại [RegulatoryExportPanel.tsx](../../../web_client/src/components/player-data/RegulatoryExportPanel.tsx), sửa lỗi crash chuyển đổi loại log ở [PlayerLogsExplorer.tsx](../../../web_client/src/components/player-data/PlayerLogsExplorer.tsx), và xác minh PASS Playwright Chromium headless 3 tab qua [player-data-browser.mjs](../../../web_client/tests/player-data-browser.mjs) + `lint`/`typecheck`/`build` + `run_static_tests.ps1` + `logging_dev_status.py`. Giữ nguyên **`55 / 68`** checkbox Develop (các mục còn mở thuộc cutover legacy, playtest Godot/FPS thật và cổng Production `P1–P6`). |
 | 1.16.0 | 2026-12-01 | **Hoàn tất 3 đợt tối ưu dung lượng log, kho lạnh S3 14 ngày & xuất hồ sơ NĐ 147 trên `develop local`:** (1) thu gọn receipt `storage_transition` (`resource_rpc.ts`), thêm prune receipt 7 ngày (`277_receipt_retention.sql`), cấu hình WAL `wal_compression=lz4`, `checkpoint_timeout=15min`, `max_wal_size=4GB` ([docker-compose.yml](../../../data_center/docker-compose.yml)); (2) thêm `277_cold_archive_retention.sql` + [logging_cold_archive_worker.py](../../tools/logging_cold_archive_worker.py) xuất Parquet S3 cho `match_session`/`campaign_wave_observation`/`resource_operation`, hạ retention nóng PG xuống `14 ngày` có guard S3 & retire `resource_export_member`; (3) thêm `277_regulatory_export.sql` + [logging_regulatory_export_worker.py](../../tools/logging_regulatory_export_worker.py) (ZIP NĐ 147 gộp PG+S3, BOM CSV, `manifest.json` SHA-256, audit nguyên tử), 5 Admin RPC (`portal_admin_rpc.ts`/`main.ts`) và nâng cấp `/dashboard/player-data` (`PlayerLogsExplorer`, `RegulatoryExportPanel`, `LogHealthOverview`). Toàn bộ test mới + `logging_local_ops.py --once` (`13/13`), `logging_dev_status.py`, `run_static_tests.ps1` (`144` Python tests), `web_client` `lint`/`typecheck`/`build` PASS; giữ nguyên **`55 / 68`** checkbox Develop và các cổng Production `P1–P6`. |
 | 1.15.2 | 2026-11-25 | **Sửa lỗi `create_character` trả `426` & kiểm chứng các tuyến Develop còn lại (`G2.06` `[x]`):** thêm `"create_character"` vào `isAppVersionExemptRpc` ([config_rpc.ts](../../nakama/data/modules/config_rpc.ts#L385)) khớp với `ServerService.gd`, rebuild và restart cuốn chiếu `ttl-sv1/ttl-sv2` (`logging_dev_status.py` PASS); xác minh Godot headless ([Recovery Godot](reports/C277_DEV_GODOT_RECOVERY_20261125.json), `TestTrialTowerBattle`, `TestTowerLogBudget`), census DB dev (`ledger_mismatch=0`, `bal=124, ops=77, stor=117`), và E2E HTTP clone 2 node ([Dev E2E](reports/C277_DEV_REMAINING_ROUTES_20261125.json): `fresh_login_no_resume`, `campaign_pack_and_shadow`, `talisman_cast`, `trial_tower`/`preview_sweep`, `tribulation`, `account_link` guard/clean đều PASS). Nâng tiến độ Develop lên **`55 / 68`** (`G2: 9/14`). |

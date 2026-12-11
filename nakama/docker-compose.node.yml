@@ -46,6 +46,7 @@ services:
       POSTGRES_DIRECT_PORT: ${POSTGRES_DIRECT_PORT:-5432}
       NODE_ID: ${NODE_ID:?Required}
       CONFIG_PUBLISH_TOKEN: ${CONFIG_PUBLISH_TOKEN:?Required}
+      GOMEMLIMIT: ${NAKAMA_GOMEMLIMIT:-1600MiB}
     entrypoint:
     - /nakama/nakama
     ports:
