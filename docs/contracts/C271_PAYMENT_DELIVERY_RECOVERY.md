@@ -1,6 +1,6 @@
 # C271 Durable Google Play delivery recovery
 
-Version: 1.0.0 | Status: IN_PROGRESS | Updated: 2026-11-06
+Version: 1.1.0 | Status: IN_PROGRESS | Updated: 2026-12-12
 
 Runtime, verifier recovery loop and web admin deployed to production on 2026-11-06. Technical checks passed; exact Pub/Sub Push identity/configuration and a real Google purchase/RTDN acceptance are still pending. See [operations](../PAYMENT_DELIVERY_OPERATIONS.md) and [deployment evidence](../reports/C271_DEPLOYMENT.md). IN_PROGRESS records these remaining dependencies, not an unimplemented worker.
 
@@ -43,7 +43,20 @@ Rollout: additive schema first via runtime init; backup runtime/verifier/config 
 
 Test native PostgreSQL leases/fencing/replay, real runtime fulfillment and durable restart, pre/post Storage/SQL faults, parallel client/admin/worker, disabled checkout with paid recovery, original-target fencing, mail claim replay, expired/orphan/merged/revoked/multi-quantity review, encryption/tampering/identity/package, Google PENDING/no grant, provider timeout, ack loss/retry and admin authorization. Use isolated fake Google fixtures; state live Google evidence separately. Required static/build and web lint/typecheck/browser checks must pass. No claim of full production payment acceptance from mock provider tests alone.
 
+## Original-order review
+
+The worker can recover a provider-confirmed test purchase in the sandbox when
+its original order, account, SKU and fulfillment proof match. A purchase from
+another environment remains in review. Missing original orders and ownership
+conflicts require reconciliation; clients never mint a replacement order or
+consume a non-consumable to clear store ownership. Explicit restoration can be
+retried after reconciliation.
+
 ## Changelog
+
+- 1.1.0 (2026-12-12): Support bound sandbox recovery, verify provider binding
+  before enqueueing a client receipt, and stop automatic client retries for
+  verified ownership or original-order conflicts.
 
 |Version|Date|Change|
 |---|---|---|

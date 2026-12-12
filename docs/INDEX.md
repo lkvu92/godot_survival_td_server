@@ -1,4 +1,6 @@
 - [C259 Arc 2 creep presentation balance](contracts/C259_ENEMY_CATALOG_ADMIN.md) v1.2.1: four shared creep visual sets are scaled to 50% in every encounter using those IDs.
+
+- [C018 Leaderboard](../../client/docs/contracts/C018_LEADERBOARD_SYSTEM.md) v1.5.0. Top 15, cached reads, current profile identity and bounded ingress traffic.
 - [C304 Four tribulation kits](contracts/C304_FOUR_TRIBULATION_KITS.md) v0.2.0 IN_PROGRESS: local config37; four kits, eight raster sheets, technical tests pass; campaign regression/device acceptance pending.
 - [C295 Enemy cast policy](contracts/C295_ENEMY_CAST_POLICY.md) v0.2.0 IN_PROGRESS:2s warning/lock and interruption, Z04 unchanged.
 - [Chu Tước — mô tả bộ skill](CHU_TUOC_SKILLS.md): runtime Z01–Z04 và kế hoạch báo né/ngắt đã duyệt; Niết Bàn Trọng Sinh giữ nguyên, ngoại lệ2s/ngắt.
@@ -9,12 +11,14 @@
 - [C290 Arc 3 difficulty skill behaviours](contracts/C290_ARC3_MODE_SKILLS.md) v1.0.0 (ACTIVE_LOCAL): twelve wood additions; local release 37, authenticated readback and technical gates verified.
 - [C289 Arc 2 difficulty skill behaviours](contracts/C289_ARC2_MODE_SKILLS.md) v1.0.0 (ACTIVE): twelve water/ice additions, no raw snapshot overlays; local release 30 and technical gates verified.
 - [C288 Arc 1 difficulty skill behaviours](contracts/C288_ARC1_MODE_SKILLS.md) v1.0.1 (ACTIVE): Arc 1 local technical implementation verified; twelve additions, preserved Normal, counterplay/lifecycle/VFX; raster polish and balance deferred.
+- [C239 early creep curve](contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md) v1.8.3: v2 creep HP/ATK/DEF ×0.85 through level 30, smoothly restored by level 40; bosses unchanged.
+- [C239 Arc 2 Snow Mage cadence](contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md) v1.8.1 reduces Snow Mage basic attack speed to 0.80 APS.
 - [C239 Arc 1-10 balance](contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md) v1.8.0: HP/ATK/DEF growth +30%/+15%/+15%, boss movement +15%; [C285 Ruins](contracts/C285_RUINS.md) v1.8.0 includes Bach Trach.
 - [C239 enemy growth and explicit difficulty loadouts](contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md) v1.7.6: Arc 1–8 creep and boss HP/ATK/DEF growth increases 15%; explicit skill lists replace inherited Normal templates across compilation, projection and frozen run inputs.
 - [C237 boss economy rebuild](contracts/C237_ARC7_VAN_YEU_CO_LINH.md) v1.8.3: preserve existing Legend boss rewards and authored-element fragments; no seed/DB reward changes.
 - [C221 reward fixture maintenance](contracts/C221_ARC6_NGU_TO_QUY_KHU.md) v1.1.2: backend tests use current explicit boss awards; no runtime or reward changes.
 - [C286 Khai Khiếu (Chu Thiên Tinh Đồ)](contracts/C286_MERIDIAN_SYSTEM.md) v1.1.0 (ACTIVE)
-- [C285 Di tich](contracts/C285_RUINS.md) v1.7.0 (IMPLEMENTING)
+- [C285 Di tich](contracts/C285_RUINS.md) v1.8.2 (IMPLEMENTING): No Ads nhận vé ngay; trọng số chọn thẻ kỹ năng 70%.
 - [C277 current dev runtime](reports/C277_DEV_RUNTIME_STATUS_20261124.json): cohort active on sv1/sv2, eight flags enabled, restricted runtime/export identities; one explicit legacy exclusion.
 - [C198 current combat gates](contracts/C198_HERO_SKILL_DOCS_CURRENT.md) / [C220 card eligibility](contracts/C220_TACTICAL_SUPPORT_CARDS.md): existing Lv1 source behavior; stale regressions aligned without gameplay changes.
 - [C277 cohort cutover](reports/C277_DEV_COHORT_CUTOVER_20261124.json): backup/restore rehearsal, one guarded import, zero balance mismatches; legacy pouch preserved.
@@ -25,7 +29,7 @@
 - [C162 Dual-Description System](contracts/C162_HERO_SKILL_DAMAGE_CURVES.md): v1.1.0 separated Machine (`description`/`description_rows`) and Xianxia UI (`ui_description`/`ui_description_rows`) descriptions across `skills.json`, `boss_skills.json`, and `enemy_skills.json` with zero stat/balance drift.
 - [C178 Pháp Tắc / Thần Luân](contracts/C178_THAN_LUAN.md): v2.4.0 direct PostgreSQL configuration (`game_than_luan_config`, `game_than_luan_levels`), Nakama live overlay & `/dashboard/than-luan` admin UI (1 vòng duy nhất).
 - [C277 pending-command recovery](C277_COMMAND_OUTBOX_RECOVERY.md): preserve client outbox, reconcile authenticated server receipts; no blind reset or replacement grants.
-- [C277 Log/Sanity/Query](contracts/C277_LOG_SANITY_QUERY.md): IN_PROGRESS v1.155.3; [review fixes and recovery limits](C277_REVIEW_FIXES_20261125.md); [acceptance by environment](LOG_SANITY_QUERY_IMPLEMENTATION_CHECKLIST.md#91-acceptance); [R1–R7 backlog & execution tracker](C277_REMAINING_1_7.md); [durable submitted report](C277_SUBMITTED_REPORT.md), [actual business settlement preparation](C277_BUSINESS_SETTLEMENT.md), [coherent frozen item grants](C277_GRANT_INPUTS.md), [shared roadmap storage and recovery](C277_ROADMAP_STORAGE.md), [frozen settlement inputs and integration limits](C277_FROZEN_SETTLEMENT_INPUTS.md), [atomic element upgrades](C277_ELEMENT_UPGRADES.md), [source-bound event progress](C277_EVENT_PROGRESS.md), [event claims and runtime audit](C277_EVENT_CLAIMS.md), [atomic check-in](C277_CHECKIN_CLAIMS.md), [durable progression](C277_MATCH_PROGRESSION.md), [ledger export](C277_LEDGER_EXPORT_MANIFEST.md), [archive query/compaction](C277_ARCHIVE_QUERY.md), [pipeline health](C277_PIPELINE_HEALTH.md), [stream worker CLI, durable reclaim and recovery](C277_STREAM_SPOOL.md), [Linux timer deployment](../deployment/log-worker/README.md), [static/build](reports/C277_STATIC_ACCEPTANCE.json), [optional SQL](C277_SQL_ACCEPTANCE.md); local cohort/scheduling are installed; global Redis loss/repair, account transfer, full gameplay and long-term operational acceptance remain open.
+- [C277 Log/Sanity/Query](contracts/C277_LOG_SANITY_QUERY.md): IN_PROGRESS v1.155.4; [review fixes and recovery limits](C277_REVIEW_FIXES_20261125.md); [acceptance by environment](LOG_SANITY_QUERY_IMPLEMENTATION_CHECKLIST.md#91-acceptance); [R1–R7 backlog & execution tracker](C277_REMAINING_1_7.md); [durable submitted report](C277_SUBMITTED_REPORT.md), [actual business settlement preparation](C277_BUSINESS_SETTLEMENT.md), [coherent frozen item grants](C277_GRANT_INPUTS.md), [shared roadmap storage and recovery](C277_ROADMAP_STORAGE.md), [frozen settlement inputs and integration limits](C277_FROZEN_SETTLEMENT_INPUTS.md), [atomic element upgrades](C277_ELEMENT_UPGRADES.md), [source-bound event progress](C277_EVENT_PROGRESS.md), [event claims and runtime audit](C277_EVENT_CLAIMS.md), [atomic check-in](C277_CHECKIN_CLAIMS.md), [durable progression](C277_MATCH_PROGRESSION.md), [ledger export](C277_LEDGER_EXPORT_MANIFEST.md), [archive query/compaction](C277_ARCHIVE_QUERY.md), [pipeline health](C277_PIPELINE_HEALTH.md), [stream worker CLI, durable reclaim and recovery](C277_STREAM_SPOOL.md), [Linux timer deployment](../deployment/log-worker/README.md), [static/build](reports/C277_STATIC_ACCEPTANCE.json), [optional SQL](C277_SQL_ACCEPTANCE.md); local cohort/scheduling are installed; global Redis loss/repair, account transfer, full gameplay and long-term operational acceptance remain open.
 - [Log, Sanity Check và Truy vấn — checklist triển khai](LOG_SANITY_QUERY_IMPLEMENTATION_CHECKLIST.md): IN_PROGRESS v1.15.2 (tách nghiệm thu Develop | Production; 55/68 Develop PASS); hướng dẫn bắt đầu từng đợt, phiếu triển khai từng writer/mode, 68 đầu việc G0–G5, tiêu chí nghiệm thu, inventory producer, đánh giá latency/ping và tăng trưởng 30/90/365 ngày, diễn tập sự cố và rollback. [Thiết kế v1.1](LOG_SANITY_QUERY_DESIGN.md).
 - [Fresh-cluster bootstrap coverage audit](reports/BOOTSTRAP_COVERAGE_20261112.md): confirmed privacy-setting omission, complete core counts and private gift import workflow; live repair/publication remain explicit.
 - [C239 fresh local cluster v2 readiness](reports/C239_LOCAL_CLUSTER_V2_PLAN.md): guarded 70-stage migration, rollback rehearsal and 210 encounter checks; live apply remains explicit.
@@ -74,7 +78,7 @@ C250 operations: [runbook](ARCHIVE_RECOVERY_RUNBOOK.md), contract 1.0.0 TESTED_S
 - [C237 Arc 7 Van Yeu Co Linh](contracts/C237_ARC7_VAN_YEU_CO_LINH.md) v1.4.1 ACTIVE: fixed Lv60 baseline, seven creeps, random elements, Bach Ho stage 5 and Chu Tuoc stage 10.
 - [C234 Gift codes](contracts/C234_GIFT_CODES.md): server management, atomic mail redemption, welcome/opening/tester campaigns and Profile dialog. [Operations](GIFT_CODES.md) · [Validation](reports/C234_GIFT_CODES_VALIDATION.md).
 - [C134 stamina storage cap](contracts/C134_RESULT_AD_SYSTEM_CONFIG.md) v1.0.2: storage 200, natural regeneration 30; daily-pack/current/legacy grants and regression expectations aligned.
-- [C232 Verified account identity](contracts/C232_ACCOUNT_IDENTITY.md): Gmail SMTP confirmation links, verified email registration and account deletion; v1.1.0 jade/gold production mail templates. [Validation and SMTP status](reports/C232_ACCOUNT_IDENTITY_VALIDATION.md).
+- [C232 Verified account identity](contracts/C232_ACCOUNT_IDENTITY.md): Google signup collision protection, verified email registration and account deletion; v1.1.0 jade/gold production mail templates. [Validation and SMTP status](reports/C232_ACCOUNT_IDENTITY_VALIDATION.md).
 - [Arc 6 Ngũ Tố Quy Khư plan](ARC6_NGU_TO_QUY_KHU_PLAN.md) and [C221](contracts/C221_ARC6_NGU_TO_QUY_KHU.md) v1.1.1: mixed-element campaign, per-stage Lv51–60 shared creep-stat curves, and Arc 2 ice variants rendered at their source size.
 - [C220 Tactical support cards](contracts/C220_TACTICAL_SUPPORT_CARDS.md): three-tier support, status accuracy and healing reduction.
 - [C176 local readiness](reports/C176_LOCAL_READINESS.md): local config v4 and native Nakama/PostgreSQL smoke PASS.
@@ -134,7 +138,7 @@ C250 operations: [runbook](ARCHIVE_RECOVERY_RUNBOOK.md), contract 1.0.0 TESTED_S
 
 - [C133 Run lifecycle](contracts/C133_RUN_LIFECYCLE.md): explicit abandon and login recovery; refresh never ends combat.
 
-- [C105 Progression](contracts/C105_PROGRESSION.md) v1.2.1: Diễn Võ Trường grants no permanent EXP; ordinary stages retain User EXP thresholds x5 and first-clear EXP x2.
+- [C105 Progression](contracts/C105_PROGRESSION.md) v2.1.1: Diễn Võ Trường grants no permanent EXP; campaign Epic/Legend EXP is 2.25×/3.5× Normal, with User EXP thresholds x5 and first-clear EXP x2.
 
 - [C131 Single login](contracts/C131_SINGLE_LOGIN.md) v1.1.0: signed login generations and realtime login-change push without polling.
 
@@ -448,7 +452,7 @@ C252 1.1.0: job-local admission validation cache and batched stage-wave transpor
 
 # C271 payment delivery recovery
 
-[C271](contracts/C271_PAYMENT_DELIVERY_RECOVERY.md): runtime/worker/admin deployed; exact RTDN Push identity and Google acceptance pending (IN_PROGRESS, 2026-11-06). [Operations](PAYMENT_DELIVERY_OPERATIONS.md) · [Deployment](reports/C271_DEPLOYMENT.md).
+[C271](contracts/C271_PAYMENT_DELIVERY_RECOVERY.md): runtime/worker/admin and original-order review; exact RTDN Push identity and Google acceptance pending (IN_PROGRESS, 2026-11-06). [Operations](PAYMENT_DELIVERY_OPERATIONS.md) · [Deployment](reports/C271_DEPLOYMENT.md).
 
 C252 1.1.2: production bulk-catalog timeout; remove redundant server JSON round-trip and allow 30 seconds for the client catalog request.
 
@@ -516,3 +520,4 @@ C225 v1.1.0: DB-only persistent caps/EXP arrays; strict config, explicit one-tim
 - C306 v0.3.0: shared boss elemental-resistance passive, Arc8/9/10 +25/+30/+40 percentage points.
 
 - [C306 v0.3.0 boss resistance evidence](reports/C306_BOSS_RESISTANCE.md)
+- [C308 Thiên Đạo Season 1](contracts/C308_THIEN_DAO_SEASON1.md) v0.2.10 IN_PROGRESS: boss chung theo server, lượt tuần, EXP/cap, thưởng thắng/thua trực tiếp, thư quà một lần khi boss chết và thông báo khiêu chiến; nghiệm thu end-to-end còn chờ.

@@ -44,9 +44,13 @@ function pdApply(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Naka
     if(typeof v.order_id!=='string'||typeof v.user_id!=='string'||typeof v.product_id!=='string'||typeof v.transaction_id!=='string'||!v.transaction_id||v.quantity!==1)throw Error('UNSUPPORTED_PROVIDER_BINDING');
     const rows=nk.sqlQuery('SELECT * FROM monetization_purchase_orders WHERE id=$1',[v.order_id]);
     const order=rows[0];
-    if(!order||order.user_id!==v.user_id||order.platform!=='android'||String(order.store_product_id||order.product_id)!==v.product_id
+    if(!order)throw Error('ORIGINAL_ORDER_NOT_FOUND');
+    const mode=monetizationMode(ctx);
+    if(mode==='mock'||order.vip_environment!==mode||(mode==='sandbox'&&v.test_purchase!==true))
+        throw Error('PURCHASE_ENVIRONMENT_REVIEW_REQUIRED');
+    if(order.user_id!==v.user_id||order.platform!=='android'||String(order.store_product_id||order.product_id)!==v.product_id
       ||job.product_id&&job.product_id!==v.product_id||job.expected_order_id&&job.expected_order_id!==order.id||job.expected_user_id&&job.expected_user_id!==order.user_id
-      ||job.purchase_order_id&&job.purchase_order_id!==order.id||order.vip_environment!=='production'||!['pending','fulfilled'].includes(order.status))throw Error('ORIGINAL_ORDER_REVIEW_REQUIRED');
+      ||job.purchase_order_id&&job.purchase_order_id!==order.id||!['pending','fulfilled'].includes(order.status))throw Error('ORIGINAL_ORDER_REVIEW_REQUIRED');
     if(nk.sqlQuery('SELECT 1 FROM store_purchase_voids WHERE token_hash=$1',[job.token_hash]).length){pdFinish(nk,job,'blocked','PAYMENT_REVOKED','VOIDED');return {delivered:false};}
     const workerCtx:any={userId:order.user_id,env:ctx.env};
     if(!isProductionTestPurchaseAllowed(workerCtx,nk,{environment:v.test_purchase?'sandbox':'production'} as any))throw Error('TEST_PURCHASE_NOT_ALLOWED');
@@ -66,7 +70,7 @@ function pdApply(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Naka
     if(server.error)throw Error('ORIGINAL_SERVER_UNAVAILABLE');
     if(!nk.sqlQuery("SELECT 1 FROM player_characters WHERE account_id=$1::UUID AND server_id=$2 AND generation=$3 AND status='ready'",[scope.accountId,scope.serverId,scope.generation]).length)throw Error('ORIGINAL_CHARACTER_REVIEW_REQUIRED');
     const result=JSON.parse(withActiveAccount(nk,order.user_id,()=>withServerRequest(nk,scope,()=>fulfillVerifiedStoreOrder(workerCtx,logger,characterRuntime(nk,scope),order,
-      {platform:'android',productId:order.product_id,storeProductId:v.product_id,transactionId:v.transaction_id,tokenHash:job.token_hash,seenBefore:false,receiptOwner:order.user_id,mode:'production'}))));
+      {platform:'android',productId:order.product_id,storeProductId:v.product_id,transactionId:v.transaction_id,tokenHash:job.token_hash,seenBefore:false,receiptOwner:order.user_id,mode}))));
     if(result.status!=='success')throw Error('DELIVERY_RETRY_REQUIRED');
     }
     if(!pdProof(nk,order,job.token_hash).complete)throw Error('INCONSISTENT_DELIVERY');

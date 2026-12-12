@@ -1,6 +1,13 @@
 {
   "contracts": [
     {
+      "id": "C308_THIEN_DAO_SEASON1",
+      "version": "0.2.10",
+      "status": "IN_PROGRESS",
+      "updated_at": "2026-12-12",
+      "contract_file": "docs/contracts/C308_THIEN_DAO_SEASON1.md"
+    },
+    {
       "id": "C302_SEASON1_REALM_99",
       "version": "1.0.1",
       "status": "IMPLEMENTING",
@@ -23,9 +30,9 @@
     },
     {
       "id": "C285_RUINS",
-      "version": "1.8.0",
+      "version": "1.8.2",
       "status": "IMPLEMENTING",
-      "updated_at": "2026-12-08",
+      "updated_at": "2026-12-12",
       "contract_file": "docs/contracts/C285_RUINS.md"
     },
     {
@@ -65,7 +72,7 @@
     },
     {
       "id": "C277_LOG_SANITY_QUERY",
-      "version": "1.155.3",
+      "version": "1.155.4",
       "status": "IN_PROGRESS",
       "contract_file": "docs/contracts/C277_LOG_SANITY_QUERY.md",
       "updated_at": "2026-12-07"
@@ -100,9 +107,9 @@
     },
     {
       "id": "C271_PAYMENT_DELIVERY_RECOVERY",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "IN_PROGRESS",
-      "updated_at": "2026-11-06",
+      "updated_at": "2026-12-12",
       "contract_file": "docs/contracts/C271_PAYMENT_DELIVERY_RECOVERY.md"
     },
     {
@@ -270,9 +277,9 @@
     },
     {
       "id": "C239_LEVELLED_ENEMY_FRAMEWORK",
-      "version": "1.8.0",
+      "version": "1.8.3",
       "status": "ACTIVE",
-      "updated_at": "2026-12-08",
+      "updated_at": "2026-12-12",
       "contract_file": "docs/contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md"
     },
     {
@@ -291,16 +298,16 @@
     },
     {
       "id": "C234_GIFT_CODES",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "status": "ACTIVE",
-      "updated_at": "2026-11-12",
+      "updated_at": "2026-12-12",
       "contract_file": "docs/contracts/C234_GIFT_CODES.md"
     },
     {
       "id": "C232_ACCOUNT_IDENTITY",
-      "version": "3.4.2",
+      "version": "3.5.0",
       "status": "IN_PROGRESS",
-      "updated_at": "2026-11-06",
+      "updated_at": "2026-12-12",
       "contract_file": "docs/contracts/C232_ACCOUNT_IDENTITY.md"
     },
     {
@@ -832,9 +839,9 @@
     },
     {
       "id": "C105_PROGRESSION",
-      "version": "2.0.0",
+      "version": "2.1.1",
       "status": "ACTIVE",
-      "updated_at": "2026-10-20",
+      "updated_at": "2026-12-12",
       "contract_file": "docs/contracts/C105_PROGRESSION.md"
     },
     {

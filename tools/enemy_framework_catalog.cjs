@@ -33,7 +33,7 @@ function buildFramework(){
  Object.assign(species,require("./arc4_levelled_catalog.cjs").load().species);
  Object.assign(species,require("./arc3_levelled_catalog.cjs").load().species);
  for(const [id,variants] of Object.entries(require("./arc67_levelled_catalog.cjs").load(6).presentation_variants)){if(!species[id])throw Error("Missing presentation species "+id);species[id].presentation_variants=[...new Set(variants)];}
- return {version:2,max_level:200,boss_element_baselines:require("./c239_role_balance.cjs").baseline.boss_elements,species,skill_atlas,enemy_skill_bindings:native.bindings,native_defaults:native.defaults,loadout_templates:templates};
+ return {version:2,max_level:200,creep_early_level_scale:{factor:0.85,full_through_level:30,restore_at_level:40},boss_element_baselines:require("./c239_role_balance.cjs").baseline.boss_elements,species,skill_atlas,enemy_skill_bindings:native.bindings,native_defaults:native.defaults,loadout_templates:templates};
 }
 function buildPilot(source,{levelOffset=0}={}){
  const stage=structuredClone(source);stage.id='stage_c239_pilot';stage.arc_id='arc_c239_pilot';stage.display_name='C239 Levelled Enemy Pilot';

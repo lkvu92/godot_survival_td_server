@@ -52,7 +52,7 @@ test('Google proof accepts valid Gmail OAuth even when email registration report
  assert.equal((await post('registration/request',{email:'owner@gmail.com'})).code,'ACCOUNT_EXISTS');
  queries.length=0;
  const proof=await post('internal/google-proof',{id_token:'valid-provider-proof'},true);
- assert.equal(proof.success,true);assert.equal(proof.authoritative_email,'owner@gmail.com');
+ assert.equal(proof.success,true);assert.equal(proof.authoritative_email,'owner@gmail.com');assert.equal(proof.subject,'google-owner');
  assert.equal(queries.some(q=>q.includes('account_identity_challenges')),false);
  assert.ok(queries.some(q=>q.includes('account_identity_deletions')),'provider login checks reserved identities during deletion');
 });

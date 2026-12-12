@@ -263,7 +263,8 @@ function sweepProcess(nk:nkruntime.Nakama,userId:string,logger:nkruntime.Logger,
         const heroes=s.heroes.heroes||[],hero=heroes.find((h:any)=>h.hero_id===session.hero_id&&h.owned===true);if(!hero)throw new Error('HERO_NOT_OWNED');
         progressionMigrate(nk,s.profile,heroes);
         const baseExp=towerMode?Math.ceil(progressionNextUserExp(nk,Number(s.profile.level||1))*0.005*Number(s.profile.level||1)*Number(session.floor)/100/5000)*5000:session.config_snapshot.exp;
-        const exp=Math.floor(baseExp*modifiers.exp);
+        const exp=progressionServerExp(nk,Math.floor(baseExp*modifiers.exp),
+          session.server_exp_multiplier_bps===undefined?undefined:Number(session.server_exp_multiplier_bps));
         progressionApplyUser(nk,s.profile,exp);progressionReconcileLevelUnlocks(nk,s.profile);
         let level=Number(hero.level||1),xp=Number(hero.exp||0)+exp,next=progressionNextHeroExp(nk,level);
         while(level<Math.min(progressionMaxHeroLevel(nk),s.profile.level)&&next>0&&xp>=next){xp-=next;level++;next=progressionNextHeroExp(nk,level);}
@@ -330,7 +331,7 @@ const startSweep=sweepRpc((ctx:any,_logger:any,nk:any,req:any)=>{
     if(sweepCombatInProgress(run,s.profile))throw new Error('COMBAT_ACTIVE');
     const preview=sweepPreviewData(nk,s,req),rounds=Number(req.rounds);
     if(!Number.isSafeInteger(rounds)||rounds<1||rounds>preview.max_rounds)throw new Error('INSUFFICIENT_TICKETS_OR_STAMINA');
-    const now=Date.now();s.profile.sweep={session_id:nk.uuidv4(),request_id:req.request_id,stage_id:req.stage_id,level_id:req.level_id,hero_id:req.hero_id,arc_id:preview.arc_id,is_boss:preview.is_boss,total_rounds:rounds,completed_rounds:0,started_at_ms:now,next_due_at_ms:now+preview.round_duration_ms,status:'running',reserved_tickets:rounds,reserved_stamina:rounds,config_snapshot:preview,state_version:1,receipts:[]};
+    const now=Date.now();s.profile.sweep={session_id:nk.uuidv4(),request_id:req.request_id,stage_id:req.stage_id,level_id:req.level_id,hero_id:req.hero_id,arc_id:preview.arc_id,is_boss:preview.is_boss,total_rounds:rounds,completed_rounds:0,started_at_ms:now,next_due_at_ms:now+preview.round_duration_ms,status:'running',reserved_tickets:rounds,reserved_stamina:rounds,config_snapshot:preview,server_exp_multiplier_bps:typeof progressionServerExpBps==='function'?progressionServerExpBps(nk):10000,state_version:1,receipts:[]};
     if(req.sweep_type==='tower')Object.assign(s.profile.sweep,{sweep_type:'tower',floor:req.floor,stage_id:'stage_trial_tower',level_id:'floor_'+req.floor,reserved_entries:rounds,reserved_stamina:rounds*2});
     s.profile.activity={type:'sweeping',activity_id:s.profile.sweep.session_id};s.profile.sweep_request_ids=(s.profile.sweep_request_ids||[]).concat([req.request_id]).slice(-100);
     s.extraWrites=[sweepRequestReceiptWrite(receipt,fingerprint,{session_id:s.profile.sweep.session_id,created_at:now})];

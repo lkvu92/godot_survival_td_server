@@ -1,0 +1,58 @@
+{
+  "at": "2026-12-12T02:12:55.327Z",
+  "environment": "isolated Docker Nakama 3.24.2/PostgreSQL 16",
+  "mode": "realistic_15s",
+  "retry_enabled": true,
+  "subscribers": 1000,
+  "report_bytes": 451,
+  "summary": [
+    {
+      "label": "finish_1000",
+      "count": 1000,
+      "started_at_ms": 1797041558114,
+      "elapsed_ms": 15085,
+      "p50_ms": 57,
+      "p95_ms": 78,
+      "p99_ms": 104,
+      "http_500": 0,
+      "initial_errors": 0,
+      "retry_recovered": 0,
+      "errors": 0,
+      "error_samples": [],
+      "max_lock_waiters": 2,
+      "lock_samples": 8,
+      "wal_bytes": 5591056,
+      "receipt_bytes": 1848000,
+      "applied": 41260000,
+      "db_applied": 41260000,
+      "hp_before": 100000000,
+      "hp_after": 58740000,
+      "stats_samples": [
+        "c308-match-nk-35228|435.03%|497.5MiB / 15.26GiB\nc308-match-pg-35228|49.84%|217.4MiB / 15.26GiB",
+        "c308-match-nk-35228|451.86%|503.6MiB / 15.26GiB\nc308-match-pg-35228|47.43%|220MiB / 15.26GiB",
+        "c308-match-nk-35228|456.18%|503.2MiB / 15.26GiB\nc308-match-pg-35228|49.16%|221.9MiB / 15.26GiB",
+        "c308-match-nk-35228|426.78%|501.8MiB / 15.26GiB\nc308-match-pg-35228|46.08%|222.8MiB / 15.26GiB",
+        "c308-match-nk-35228|442.94%|507.9MiB / 15.26GiB\nc308-match-pg-35228|48.13%|223.1MiB / 15.26GiB",
+        "c308-match-nk-35228|445.67%|501.3MiB / 15.26GiB\nc308-match-pg-35228|47.82%|223.7MiB / 15.26GiB",
+        "c308-match-nk-35228|439.55%|502.9MiB / 15.26GiB\nc308-match-pg-35228|48.72%|224.6MiB / 15.26GiB",
+        "c308-match-nk-35228|151.11%|507.7MiB / 15.26GiB\nc308-match-pg-35228|18.60%|224.7MiB / 15.26GiB"
+      ]
+    }
+  ],
+  "fanout": {
+    "received": 1000,
+    "received_at_ms": 1797041573737,
+    "target_version": 1005,
+    "total_packets": 34000,
+    "end_to_end_ms": 15623
+  },
+  "acceptance": {
+    "p95_budget_ms": 2000,
+    "write_timeout_ms": 10000,
+    "experimental_fast_lease": false,
+    "data_integrity_pass": true,
+    "latency_pass": true,
+    "default_transport_pass": true,
+    "overall_pass": true
+  }
+}

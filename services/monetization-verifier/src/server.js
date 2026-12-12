@@ -45,10 +45,6 @@ function authorize(request) {
 async function verifyPlayPurchase(body) {
   const expectedPackage = String(process.env.GOOGLE_PLAY_PACKAGE_NAME || "");
   if ((body.purchase_order_id || body.verification_only === true) && (!expectedPackage || String(body.package_name || "") !== expectedPackage)) return { verified: false };
-  // Persist encrypted receipt before querying Google or granting anything.
-  await enqueueReceipt({token:String(body.purchase_token||''),packageName:expectedPackage,productId:String(body.product_id||''),
-    expectedOrderId:String(body.purchase_order_id||''),expectedUserId:String(body.user_id||''),key:recoveryKey(process.env.PURCHASE_RECOVERY_ENCRYPTION_KEY),
-    bridge:payload=>callNakamaVerifierRpc('google_play_delivery',payload)});
   const auth = new google.auth.GoogleAuth({ scopes: ["https://www.googleapis.com/auth/androidpublisher"] });
   const publisher = google.androidpublisher({ version: "v3", auth });
   const result = await publisher.purchases.products.get({
@@ -68,6 +64,10 @@ async function verifyPlayPurchase(body) {
   const expectedOrderId = String(body.purchase_order_id || "");
   if (expectedOrderId && String(purchase.obfuscatedExternalProfileId || "") !== expectedOrderId) return { verified: false };
 
+  // Only the provider-verified account and order may bind the durable receipt.
+  await enqueueReceipt({token:String(body.purchase_token||''),packageName:expectedPackage,productId:String(body.product_id||''),
+    expectedOrderId:String(purchase.obfuscatedExternalProfileId || ''),expectedUserId:String(body.user_id||''),key:recoveryKey(process.env.PURCHASE_RECOVERY_ENCRYPTION_KEY),
+    bridge:payload=>callNakamaVerifierRpc('google_play_delivery',payload)});
   // The recovery worker finalizes with Google only after durable game delivery.
   return {
     verified: true,

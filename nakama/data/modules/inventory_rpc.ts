@@ -96,10 +96,10 @@ const useConsumable: nkruntime.RpcFunction = (ctx, _logger, nk, payload): string
             if (Number(profile.level || 1) >= progressionMaxUserLevel(nk) || (isBreakthroughMilestone(nk, Number(profile.level || 1)) && Number(profile.exp || 0) >= threshold)) return fail("Level or breakthrough cap reached");
             if (quantity > 1) {
                 const preview = JSON.parse(JSON.stringify(profile));
-                progressionApplyUser(nk, preview, value * (quantity - 1));
+                progressionApplyUser(nk, preview, progressionServerExp(nk,value * (quantity - 1)));
                 if (preview.level >= progressionMaxUserLevel(nk) || (isBreakthroughMilestone(nk, preview.level) && preview.exp >= progressionNextUserExp(nk, preview.level))) return fail("Reduce quantity to avoid wasting items at the breakthrough cap");
             }
-            progressionApplyUser(nk, profile, value * quantity);
+            progressionApplyUser(nk, profile, progressionServerExp(nk,value * quantity));
             cultivationEnsurePreview(nk, profile);
             progressionReconcileLevelUnlocks(nk, profile);
         } else if (kind === "stamina") {

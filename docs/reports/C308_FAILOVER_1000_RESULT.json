@@ -1,0 +1,132 @@
+{
+  "startedAt": "2026-12-11T17:31:01.032Z",
+  "phase1_warmStandby": {
+    "subscribe": {
+      "wsUrl": "ws://c308-fo-nk1-11340:7350",
+      "attempted": 1000,
+      "succeeded": 1000,
+      "failed": 0,
+      "elapsedMs": 11123.5,
+      "handshakeMs": {
+        "count": 1000,
+        "min": 1.71,
+        "p50": 3.5,
+        "p95": 254.32,
+        "p99": 302.42,
+        "max": 321.58,
+        "avg": 31.64
+      },
+      "subscribeRpcMs": {
+        "count": 1000,
+        "min": 245.69,
+        "p50": 1007.11,
+        "p95": 1441.46,
+        "p99": 1692.45,
+        "max": 2027.57,
+        "avg": 1032.78
+      },
+      "errorSamples": []
+    },
+    "stormStats": "c308-fo-nk1-11340\tCPU=618.19%\tMem=439.7MiB / 15.26GiB\tNetIO=13MB / 15.4MB\nc308-fo-nk2-11340\tCPU=1.09%\tMem=113.8MiB / 15.26GiB\tNetIO=93.7kB / 189kB\nc308-fo-pg-11340\tCPU=134.56%\tMem=141.6MiB / 15.26GiB\tNetIO=15MB / 12.9MB",
+    "waves": [
+      {
+        "version": 2,
+        "receivedCount": 1000,
+        "sqlInsertToLastMs": 741,
+        "spreadMs": 79
+      },
+      {
+        "version": 3,
+        "receivedCount": 1000,
+        "sqlInsertToLastMs": 932,
+        "spreadMs": 73
+      },
+      {
+        "version": 4,
+        "receivedCount": 1000,
+        "sqlInsertToLastMs": 416,
+        "spreadMs": 54
+      },
+      {
+        "version": 5,
+        "receivedCount": 1000,
+        "sqlInsertToLastMs": 657,
+        "spreadMs": 36
+      },
+      {
+        "version": 6,
+        "receivedCount": 1000,
+        "sqlInsertToLastMs": 423,
+        "spreadMs": 40
+      }
+    ]
+  },
+  "phase2_nk1TimeoutFailover": {
+    "totalFailoverReconnectMs": 10683,
+    "subscribe": {
+      "wsUrl": "ws://c308-fo-nk2-11340:7350",
+      "attempted": 1000,
+      "succeeded": 1000,
+      "failed": 0,
+      "elapsedMs": 10633.8,
+      "handshakeMs": {
+        "count": 1000,
+        "min": 1.49,
+        "p50": 3.08,
+        "p95": 184.09,
+        "p99": 234.66,
+        "max": 285.41,
+        "avg": 23.5
+      },
+      "subscribeRpcMs": {
+        "count": 1000,
+        "min": 438.73,
+        "p50": 956.03,
+        "p95": 1384.96,
+        "p99": 1616.23,
+        "max": 1991.26,
+        "avg": 991.88
+      },
+      "errorSamples": []
+    },
+    "nk2StormStats": "c308-fo-nk2-11340\tCPU=652.45%\tMem=337.6MiB / 15.26GiB\tNetIO=7.65MB / 848kB\nc308-fo-pg-11340\tCPU=127.80%\tMem=230.4MiB / 15.26GiB\tNetIO=18MB / 73.1MB"
+  },
+  "phase3_nk2PostFailover": {
+    "single": {
+      "sqlInsertToFirstMs": 601,
+      "sqlInsertToAll1000Ms": 654,
+      "spreadMs": 53,
+      "offsetStatsMs": {
+        "count": 1000,
+        "min": 0,
+        "p50": 31,
+        "p95": 51,
+        "p99": 52,
+        "max": 53,
+        "avg": 28.44
+      }
+    },
+    "burst1000": {
+      "outboxAckMs": 681,
+      "sqlInsertToFirstMs": 409,
+      "sqlInsertToAll1000Ms": 463,
+      "spreadMs": 54,
+      "offsetStatsMs": {
+        "count": 1000,
+        "min": 0,
+        "p50": 26,
+        "p95": 51,
+        "p99": 53,
+        "max": 54,
+        "avg": 26.74
+      },
+      "postAudit": {
+        "extraCount": 0,
+        "extraSamples": [],
+        "aliveCount": 1000,
+        "closeCount": 0
+      }
+    },
+    "nk2SteadyStats": "c308-fo-nk2-11340\tCPU=0.29%\tMem=409.2MiB / 15.26GiB\tNetIO=60.7MB / 4.8MB\nc308-fo-pg-11340\tCPU=0.13%\tMem=237.8MiB / 15.26GiB\tNetIO=20.2MB / 119MB"
+  }
+}

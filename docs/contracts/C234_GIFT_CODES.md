@@ -1,6 +1,6 @@
 # C234 Gift codes
 
-Version: 1.1.1 | Status: ACTIVE | Updated: 2026-11-12
+Version: 1.1.2 | Status: ACTIVE | Updated: 2026-12-12
 
 ## Scope and delivery plan
 
@@ -48,6 +48,7 @@ Build backend; fault-injection runtime tests for atomic rollback, last-slot cont
 
 | Version | Date | Change |
 |---|---|---|
+| 1.1.2 | 2026-12-12 | Compare locked rewards by field values so JSONB object key order cannot block edits to other gift code settings after redemption. |
 | 1.1.1 | 2026-11-12 | Prepare missing-only disabled private imports for fresh DBs, preserving tester secrets and existing counters; explicit publication remains separate. |
 | 1.1.0 | 2026-10-28 | Add separate deploy-operator giftcode management and activate the existing private campaigns on local develop. |
 | 1.0.0 | 2026-10-28 | Initial giftcode contract, campaign templates, atomic mail redemption and Profile dialog. |

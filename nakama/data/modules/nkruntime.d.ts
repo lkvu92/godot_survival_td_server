@@ -27,6 +27,8 @@ declare namespace nkruntime {
         payload: string
     ) => string;
 
+    interface Stream { mode: number; subject?: string; subcontext?: string; label?: string; }
+
     interface Logger {
         debug(format: string, ...params: any[]): void;
         info(format: string, ...params: any[]): void;
@@ -35,6 +37,13 @@ declare namespace nkruntime {
     }
 
     interface Nakama {
+        localcacheGet?(key: string): string | number | boolean | undefined;
+        localcachePut?(key: string, value: string | number | boolean, ttlSeconds?: number): void;
+
+        streamUserJoin(userId: string, sessionId: string, stream: Stream, hidden: boolean, persistence: boolean, status: string): boolean;
+        streamUserLeave(userId: string, sessionId: string, stream: Stream): void;
+        streamSend(stream: Stream, data: string, presences?: any[], reliable?: boolean): void;
+        matchCreate(moduleName: string, params?: { [key: string]: any }): string;
         sqlExec(query: string, parameters: any[]): { rowsAffected: number };
         sqlQuery(query: string, parameters: any[]): any[];
         httpRequest(

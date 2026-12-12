@@ -1,6 +1,6 @@
 # C232 — Verified email registration and account deletion
 
-Version: 3.4.2 · Status: IN_PROGRESS · Updated: 2026-11-06
+Version: 3.5.0 · Status: IN_PROGRESS · Updated: 2026-12-12
 
 ### Changelog 3.4.2 — web client base URL with /ttl
 
@@ -101,6 +101,12 @@ Confirmation web page uses corresponding jade/ivory colors with keyboard focus, 
 ## Validation
 
 Meaningful integration tests on PostgreSQL/Nakama 3.24.2 and mock SMTP: A/B email race, expiration/resend/quotas, direct endpoint bypass, scanner GET, wrong-purpose replay, orphan reconciliation, legacy credential conflicts, Google subject/freshness, multi-server deletion with late payment/ad callbacks and crash retries. Build backend; parse Godot; run repository static checks and report unrelated baseline failures. Production release requires actual Gmail App Password, allowed OAuth audiences and HTTPS reverse proxy; local implementation never claims mail delivery without credentials.
+
+### 3.5.0 (2026-12-12)
+
+Google sign-in checks verified identity before creating an account. A matching
+email requires explicit linking. Registration and Google creation share an
+email reservation. Existing characters and purchases stay with their accounts.
 
 ## Changelog
 

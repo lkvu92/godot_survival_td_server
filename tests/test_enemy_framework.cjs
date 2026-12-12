@@ -8,6 +8,11 @@ vm.runInContext(fs.readFileSync(path.join(root,'nakama/data/modules/build/progre
 const validate=vm.runInContext('validateEnemyFrameworkCatalog',ctx),seed=vm.runInContext('validateSeedRequest',ctx);
 const progressionRequest=framework=>({table:'config',config_key:'progression',config_value:{...clone(progression),enemy_framework:framework}});
 assert.equal(validate(catalog),'');assert.equal(seed(progressionRequest(catalog)),'');
+assert.deepEqual(catalog.creep_early_level_scale,{factor:0.85,full_through_level:30,restore_at_level:40});
+for(const mutate of [x=>x.creep_early_level_scale.factor=0,x=>x.creep_early_level_scale.factor=1.1,x=>x.creep_early_level_scale.restore_at_level=30,x=>x.creep_early_level_scale.extra=true]){
+ const invalid=clone(catalog);mutate(invalid);assert.notEqual(validate(invalid),'');
+}
+const oldCatalog=clone(catalog);delete oldCatalog.creep_early_level_scale;assert.equal(validate(oldCatalog),'','historical snapshots stay valid');
 for(const mutate of [x=>x.version=1,x=>x.max_level=0,x=>x.species.stone_ape.skills=[],x=>x.species.stone_ape.elements=['fire'],x=>x.species.stone_ape.growth_per_level.hp=-1,x=>x.species.stone_ape.growth_per_level.hp=NaN,x=>x.species.stone_ape.reward.exp=-1,x=>x.skill_atlas.fire_strike.element='unknown',x=>x.skill_atlas.fire_strike.levels[0].cooldown=0,x=>x.skill_atlas.fire_strike.levels[1].level=1,x=>x.skill_atlas.fire_burst.levels[0].slow_percent=1]){
  const invalid=clone(catalog);mutate(invalid);assert.notEqual(validate(invalid),'');assert.notEqual(seed(progressionRequest(invalid)),'');
 }

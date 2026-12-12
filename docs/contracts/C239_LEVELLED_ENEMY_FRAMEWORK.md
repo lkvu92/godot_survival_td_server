@@ -1,6 +1,22 @@
 # C239 Levelled enemies and shared skill atlas
 
-Version: 1.8.0 | Status: ACTIVE | Date: 2026-12-08
+Version: 1.8.3 | Status: ACTIVE | Date: 2026-12-12
+
+## Early creep stat curve (1.8.3)
+
+The authoritative `enemy_framework.creep_early_level_scale` object carries
+`factor: 0.85`, `full_through_level: 30`, and `restore_at_level: 40`.
+For non-boss species only, compile HP, ATK and DEF as the existing
+`base + (level - 1) * growth`, multiplied by 0.85 through level 30.
+From levels 31-39 the multiplier is `0.85 + 0.15 * (3t² - 2t³)`, where
+`t = (level - 30) / 10`; it is 1 at level 40 and above. Missing curve data
+preserves the old linear result for historical snapshots. Bosses, levels,
+skills, waves, rewards, other stats and account gates are unchanged.
+Validate this catalog field before publication; no client-only fallback.
+
+## Arc 2 Snow Mage attack cadence (1.8.1)
+
+Snow Mage uses 0.80 attacks per second (80 SPD, 1.25 seconds per basic attack) with zero attack-speed growth. Comparable Arc 1, 3, 5 and 7 campaign rangers use 1.05 attacks per second. This species-specific reduction gives players more time between ranged attacks in Arc 2. The catalog and authenticated progression snapshot carry the value through the existing schema.
 
 ## Arc 1-10 growth and boss movement (1.8.0)
 
@@ -36,6 +52,8 @@ The authorized rollout imports the target production catalog through C259 and en
 
 |Version|Date|Change|
 |---|---|---|
+|1.8.3|2026-12-12|Apply a server-authored 0.85 HP/ATK/DEF multiplier to v2 creeps through level 30, easing back to 1 by level 40; bosses and old snapshots unchanged.|
+|1.8.1|2026-12-12|Reduce Arc 2 Snow Mage basic attack speed from 1.05 to 0.80 APS.|
 |1.8.0|2026-12-08|Increase Arc 1-10 HP/ATK/DEF growth by 30%/15%/15%, and boss move speed by 15%.|
 |1.7.6|2026-12-05|Increase Arc 1–8 creep and boss HP/ATK/DEF growth by 15%; preserve base stats and non-growth systems.|
 |1.7.5|2026-12-05|Replace inherited loadout sources when a difficulty explicitly chooses skills/template/map; align compiler, projection and frozen skill collection.|

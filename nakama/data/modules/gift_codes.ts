@@ -40,6 +40,15 @@ function giftDefinition(nk:nkruntime.Nakama,input:any):any {
         allowed_servers:servers.slice(),max_uses:input.max_uses,rewards,mail_title:input.mail_title.trim(),mail_body:input.mail_body,
         mail_claim_days:input.mail_claim_days};
 }
+function giftRewardsEqual(left:any[],right:any[]):boolean {
+    return left.length===right.length&&left.every((reward:any,index:number)=>{
+        const other=right[index];
+        if(!other||reward.type!==other.type||reward.amount!==other.amount)return false;
+        if(reward.type==='random_item')return Array.isArray(other.pool)&&reward.pool.length===other.pool.length
+            &&reward.pool.every((id:string,poolIndex:number)=>id===other.pool[poolIndex]);
+        return reward.id===other.id;
+    });
+}
 function giftResolve(nk:nkruntime.Nakama,rewards:any[]):any[] {
     const totals:any={};
     function add(r:any):void {
@@ -189,7 +198,7 @@ function giftCodeManagement(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkr
         const prior=requestId?parseJsonb(replay[0]?.result):null;
         if(prior!==null&&prior!==undefined)return JSON.stringify(prior);
         if(!Number.isSafeInteger(req.expected_revision)||req.expected_revision!==(old?old.value.revision:0))return JSON.stringify({success:false,code:'REVISION_CONFLICT'});
-        if(old&&old.value.used_count>0&&(JSON.stringify(old.value.rewards)!==JSON.stringify(definition.rewards)||old.value.mail_claim_days!==definition.mail_claim_days))throw new Error('REWARDS_LOCKED');
+        if(old&&old.value.used_count>0&&(!giftRewardsEqual(old.value.rewards,definition.rewards)||old.value.mail_claim_days!==definition.mail_claim_days))throw new Error('REWARDS_LOCKED');
         if(old&&definition.max_uses!==null&&definition.max_uses<old.value.used_count)throw new Error('QUOTA_BELOW_USED');
         const value=Object.assign({},definition,{used_count:old?old.value.used_count:0,revision:req.expected_revision+1});
         const audit={actor_id:actorId,reason:req.reason.trim(),request_id:auditKey,at_ms:Date.now(),code:value.code,revision:value.revision,before:old?old.value:null,after:value};

@@ -1018,7 +1018,8 @@ const resolvePurchaseOrder:nkruntime.RpcFunction=(ctx,_logger,nk,payload)=>{
     try{validation=nk.purchaseValidateGoogle(ctx.userId,receipt,true);const wire=JSON.parse(receipt);token=String(wire.purchaseToken||wire.purchase_token||'');}
     catch(_e){return monetizationError(409,'Purchase is not valid');}
     const purchase=(validation.validatedPurchases||[]).find((p:any)=>p&&isLinkedReceiptOwner(nk,p.userId,ctx.userId)&&isProductionTestPurchaseAllowed(ctx,nk,p)&&Number(p.refundTime||0)<=0);
-    if(!purchase||!token)return monetizationError(409,'Validated purchase does not belong to this account');
+    if(!purchase||!token)return JSON.stringify({status:'error',code:409,reason:'PURCHASE_OWNERSHIP_REVIEW_REQUIRED',
+        message:'This Google Play purchase requires review before it can be restored.'});
     const hashes=nk.sqlQuery("SELECT encode(sha256(convert_to($1,'UTF8')),'hex') AS token_hash",[token]);
     if(!hashes.length||!hashes[0].token_hash)return monetizationError(500,'Could not fingerprint purchase');
     const orders=nk.sqlQuery(`SELECT o.id AS purchase_order_id,o.product_id,o.platform,o.store_product_id,o.fulfillment_type,
@@ -1039,7 +1040,9 @@ const resolvePurchaseOrder:nkruntime.RpcFunction=(ctx,_logger,nk,payload)=>{
             if(response.code!==200||verified.verified!==true||verified.token_hash!==String(hashes[0].token_hash)||!verified.purchase_order_id)throw new Error('Original order not verified');
             const pending=nk.sqlQuery(`SELECT id AS purchase_order_id,product_id,platform,store_product_id,fulfillment_type,target_server_id,target_generation
               FROM monetization_purchase_orders WHERE id=$1 AND user_id=$2 AND platform='android' AND status IN ('pending','fulfilled')`,[String(verified.purchase_order_id),ctx.userId]);
-            if(!pending.length||String(pending[0].store_product_id||pending[0].product_id)!==String(purchase.productId))throw new Error('Original order not found');
+            if(!pending.length||String(pending[0].store_product_id||pending[0].product_id)!==String(purchase.productId))
+                return JSON.stringify({status:'error',code:409,reason:'ORIGINAL_ORDER_REVIEW_REQUIRED',
+                    message:'The original order must be reconciled before restoring this Google Play purchase.'});
             return JSON.stringify({status:'success',data:pending[0]});
         } catch(_e){return monetizationError(409,'Original purchase destination requires reconciliation; no new order was created');}
     }
@@ -1087,7 +1090,7 @@ const prepareRewardedAd: nkruntime.RpcFunction = (ctx, logger, nk, payload) => {
             return monetizationError(409, "Đã hết lượt nhận vé quảng cáo trong tuần.");
     }
     const entitlement = readEntitlementRow(nk, ctx.userId);
-    const noAds = placementId !== "ruins_ticket_ad" && Number(entitlement.no_ads_expires_at || 0) > Number(entitlement.server_time || 0);
+    const noAds = Number(entitlement.no_ads_expires_at || 0) > Number(entitlement.server_time || 0);
     if (!noAds && !isRemoteFlagEnabled(nk, "ads_enabled") && monetizationMode(ctx) === "production") return monetizationError(403, "Ads are disabled");
     const dailyLimit = Math.max(0, Number(reward.daily_limit || 0));
     if (dailyLimit > 0 && !sessions.length) {
@@ -1257,7 +1260,7 @@ function grantRuinsAdTicket(nk: nkruntime.Nakama, userId: string, adSessionId: s
     const rows = nk.sqlQuery(`SELECT delivery_source, EXTRACT(EPOCH FROM verified_at)*1000 AS verified_ms
         FROM monetization_ad_rewards WHERE ad_session_id=$1 AND user_id=$2`, [adSessionId, userId]);
     const verifiedMs = Number(rows[0]?.verified_ms || 0);
-    if (rows[0]?.delivery_source !== "ad" || !Number.isFinite(verifiedMs) || verifiedMs <= 0)
+    if (!['ad', 'no_ads'].includes(String(rows[0]?.delivery_source || '')) || !Number.isFinite(verifiedMs) || verifiedMs <= 0)
         return {granted:false, message:"Quảng cáo chưa được xác minh."};
     const weekStart = ruinsWeekStart(verifiedMs);
     const receipt = {collection:"player_item_requests", key:"ruins_ad:"+adSessionId, userId};

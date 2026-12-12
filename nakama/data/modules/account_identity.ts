@@ -10,6 +10,8 @@ function createAccountIdentityTables(nk: nkruntime.Nakama): void {
     nk.sqlExec(`CREATE TABLE IF NOT EXISTS account_identity_verifications(
       user_id UUID PRIMARY KEY,email TEXT NOT NULL,verified_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),source TEXT NOT NULL,creation_intent UUID UNIQUE);
       ALTER TABLE account_identity_verifications ADD COLUMN IF NOT EXISTS creation_intent UUID UNIQUE;
+      CREATE TABLE IF NOT EXISTS account_identity_signup_reservations(
+      email TEXT PRIMARY KEY, owner TEXT NOT NULL, expires_at TIMESTAMPTZ NOT NULL);
       CREATE TABLE IF NOT EXISTS account_identity_deletions(
       id UUID PRIMARY KEY,user_id UUID NOT NULL UNIQUE,status TEXT NOT NULL DEFAULT 'queued',receipt_hash TEXT NOT NULL UNIQUE,
       attempts INT NOT NULL DEFAULT 0,confirmation_hash TEXT UNIQUE,updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
@@ -73,6 +75,15 @@ function identityBeforeCustom(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:n
     if(String((req.account||{}).id||'').indexOf('c232:')===0)throw Error('Internal identity');
     return beforeSingleLogin(ctx,logger,nk,req);
 }
+function identityReserveSignup(nk: nkruntime.Nakama, email: string, owner: string): boolean {
+    return nk.sqlQuery(`INSERT INTO account_identity_signup_reservations AS r(email,owner,expires_at)
+        VALUES($1,$2,NOW()+INTERVAL '5 minutes')
+        ON CONFLICT(email) DO UPDATE SET owner=EXCLUDED.owner,expires_at=EXCLUDED.expires_at
+        WHERE r.expires_at<=NOW() RETURNING email`,[email,owner]).length>0;
+}
+function identityReleaseSignup(nk: nkruntime.Nakama, email: string, owner: string): void {
+    nk.sqlExec('DELETE FROM account_identity_signup_reservations WHERE email=$1 AND owner=$2',[email,owner]);
+}
 function identityBeforeGoogle(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,req:any):any {
     if(identityEnabled(ctx)) {
         const proof=nk.httpRequest('http://account-identity:8080/account/internal/google-proof','POST',
@@ -80,8 +91,32 @@ function identityBeforeGoogle(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:n
           JSON.stringify({id_token:(req.account||{}).token}),10000);
         if(proof.code!==200)throw Error('Không thể xác nhận Google. Vui lòng thử lại.');
         const verified=JSON.parse(proof.body);
-        if(!verified.success)throw Error('Invalid Google proof');
-        req.account.vars=Object.assign({},req.account.vars||{},{c232_google_email:verified.authoritative_email||''});
+        if(!verified.success || typeof verified.subject !== 'string' || !verified.subject)throw Error('Invalid Google proof');
+        const email=String(verified.authoritative_email||'').trim().toLowerCase();
+        req.account.vars=Object.assign({},req.account.vars||{},{c232_google_email:email,c232_signup_owner:''});
+        if(!nk.sqlQuery('SELECT 1 FROM users WHERE google_id=$1',[verified.subject]).length) {
+            if(!email)throw {code:9,message:'GOOGLE_VERIFIED_EMAIL_REQUIRED'};
+            const emailConflict=()=>{
+                const [account]=nk.sqlQuery(`SELECT COALESCE(google_id,'')<>'' AS linked,
+                    COALESCE(EXTRACT(EPOCH FROM disable_time),0)<>0 OR
+                    EXISTS(SELECT 1 FROM account_identity_deletions d WHERE d.user_id=u.id AND d.status<>'cancelled') AS unavailable
+                    FROM users u WHERE lower(email)=$1 LIMIT 1`,[email]);
+                if(!account)return '';
+                if(account.unavailable)return 'GOOGLE_ACCOUNT_UNAVAILABLE';
+                return account.linked?'GOOGLE_LINK_CONFLICT':'GOOGLE_LINK_REQUIRED';
+            };
+            let conflict=emailConflict();
+            if(conflict)throw {code:9,message:conflict};
+            if(req.create===false)throw {code:5,message:'GOOGLE_SIGNUP_REQUIRED'};
+            const owner=nk.uuidv4();
+            if(!identityReserveSignup(nk,email,owner))throw {code:9,message:'IDENTITY_SIGNUP_IN_PROGRESS'};
+            conflict=emailConflict();
+            if(conflict) {
+                identityReleaseSignup(nk,email,owner);
+                throw {code:9,message:conflict};
+            }
+            req.account.vars.c232_signup_owner=owner;
+        }
     }
     return beforeSingleLogin(ctx,logger,nk,req);
 }
@@ -92,6 +127,9 @@ function identityAfterGoogle(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nk
     if(email)nk.sqlExec(`INSERT INTO account_identity_verifications(user_id,email,source)
       SELECT id,email,'google_authoritative_email' FROM users WHERE id=$1::UUID AND email=$2 AND google_id IS NOT NULL
       ON CONFLICT(user_id) DO UPDATE SET email=EXCLUDED.email,verified_at=NOW(),source=EXCLUDED.source`,[ctx.userId,email]);
+    const owner=String(((req.account||{}).vars||{}).c232_signup_owner||'');
+    if(owner && email && nk.sqlQuery('SELECT 1 FROM users WHERE id=$1::UUID AND lower(email)=$2',[ctx.userId,email]).length)
+        identityReleaseSignup(nk,email,owner);
 }
 const accountIdentityStatus:nkruntime.RpcFunction=(ctx,_l,nk)=>{
     if(!ctx.userId)throw Error('Authentication required');
@@ -125,17 +163,23 @@ const accountIdentityBridge:nkruntime.RpcFunction=(ctx,logger,nk,payload)=>{
     if(p.action==='create') {
         if(!/^[a-f0-9-]{36}$/.test(String(p.intent||'')))throw Error('Invalid intent');
         const email=String(p.email||'').trim().toLowerCase(), custom='c232:'+p.intent;
-        const existing=nk.sqlQuery('SELECT u.id,u.custom_id,v.creation_intent FROM users u LEFT JOIN account_identity_verifications v ON v.user_id=u.id WHERE u.email=$1',[email]);
-        if(existing.length&&existing[0].custom_id!==custom&&existing[0].creation_intent!==p.intent) return JSON.stringify({success:false,reason:'ACCOUNT_EXISTS'});
-        const auth=existing.length?{userId:String(existing[0].id)}:nk.authenticateCustom(custom,String(p.username||''),true);
-        const current=identityAccount(nk,auth.userId);
-        if(current.email&&current.email!==email)throw Error('Identity conflict');
-        if(!current.email)nk.linkEmail(auth.userId,email,String(p.password||''));
-        // Never overwrite the password of an account found on retry.
-        nk.sqlExec(`INSERT INTO account_identity_verifications(user_id,email,source,creation_intent) VALUES($1::UUID,$2,'email_link',$3::UUID)
-          ON CONFLICT(user_id) DO UPDATE SET email=EXCLUDED.email,verified_at=NOW(),source=EXCLUDED.source,creation_intent=EXCLUDED.creation_intent`,[auth.userId,email,p.intent]);
-        if(current.custom_id===custom)nk.unlinkCustom(auth.userId,custom);
-        return JSON.stringify({success:true});
+        const owner=nk.uuidv4();
+        if(!identityReserveSignup(nk,email,owner))return JSON.stringify({success:false,reason:'IDENTITY_SIGNUP_IN_PROGRESS'});
+        try {
+            const existing=nk.sqlQuery('SELECT u.id,u.custom_id,v.creation_intent FROM users u LEFT JOIN account_identity_verifications v ON v.user_id=u.id WHERE lower(u.email)=$1',[email]);
+            if(existing.length&&existing[0].custom_id!==custom&&existing[0].creation_intent!==p.intent) return JSON.stringify({success:false,reason:'ACCOUNT_EXISTS'});
+            const auth=existing.length?{userId:String(existing[0].id)}:nk.authenticateCustom(custom,String(p.username||''),true);
+            const current=identityAccount(nk,auth.userId);
+            if(current.email&&current.email!==email)throw Error('Identity conflict');
+            if(!current.email)nk.linkEmail(auth.userId,email,String(p.password||''));
+            // Never overwrite the password of an account found on retry.
+            nk.sqlExec(`INSERT INTO account_identity_verifications(user_id,email,source,creation_intent) VALUES($1::UUID,$2,'email_link',$3::UUID)
+              ON CONFLICT(user_id) DO UPDATE SET email=EXCLUDED.email,verified_at=NOW(),source=EXCLUDED.source,creation_intent=EXCLUDED.creation_intent`,[auth.userId,email,p.intent]);
+            if(current.custom_id===custom)nk.unlinkCustom(auth.userId,custom);
+            return JSON.stringify({success:true});
+        } finally {
+            identityReleaseSignup(nk,email,owner);
+        }
     }
     if(p.action==='password_proof'||p.action==='restore_password_proof') {
         const a=identityAccount(nk,String(p.user_id||''));
@@ -147,6 +191,7 @@ const accountIdentityBridge:nkruntime.RpcFunction=(ctx,logger,nk,payload)=>{
     }
     if(p.action==='delete_tick')return identityDeleteTick(nk,logger,String(p.job_id||''));
     if(p.action==='reconcile') {
+        nk.sqlExec('DELETE FROM account_identity_signup_reservations WHERE expires_at<=NOW()',[]);
         const pending=nk.sqlQuery("SELECT id,custom_id,email FROM users WHERE custom_id LIKE 'c232:%' AND create_time<NOW()-INTERVAL '1 hour' LIMIT 20",[]);
         for(const a of pending) {
             if(a.email) {

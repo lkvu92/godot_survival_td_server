@@ -108,6 +108,10 @@ archivedClaim=true;assert.equal(redeem('KHAIMOSERVER','merged_account').code,'AL
 const locked=newDraft('WELCOME');locked.expected_revision=1;locked.definition.rewards[0].amount++;
 assert.equal(admin(locked).code,'INVALID_DEFINITION');
 const update=newDraft('WELCOME');update.expected_revision=1;update.definition.enabled=false;
+const storedWelcome=read('gift_codes','WELCOME');
+storedWelcome.value.rewards=storedWelcome.value.rewards.map(reward=>reward.type==='random_item'
+ ? {amount:reward.amount,pool:reward.pool,type:reward.type}
+ : {amount:reward.amount,id:reward.id,type:reward.type});
 assert.equal(admin(update).success,true);assert.equal(read('gift_codes','WELCOME').value.used_count,1);
 assert.equal(admin(update).code,'REVISION_CONFLICT');
 clearRate();assert.equal(redeem('WELCOME').replayed,true,'replay succeeds even after disable');

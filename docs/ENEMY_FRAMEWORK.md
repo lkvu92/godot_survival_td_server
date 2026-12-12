@@ -17,6 +17,14 @@ Stat = base + (level − 1) × growth
 Skill damage cơ sở = ATK hiện tại × damage_multiplier(level skill)
 ```
 
+Catalog v2 có thể khai báo `creep_early_level_scale` ở cấp framework. Khi có
+`{factor:0.85, full_through_level:30, restore_at_level:40}`, HP/ATK/DEF của
+creep nhận `Stat × 0.85` đến level 30. Level 31–39 dùng smoothstep
+`0.85 + 0.15(3t²−2t³)` với `t=(level−30)/10`; từ level 40 là `Stat × 1`.
+Boss và snapshot cũ thiếu trường này giữ nguyên công thức trước đó. Catalog
+đã được C259 quản lý phải publish trường này trong metadata framework; thay
+seed file riêng lẻ không cập nhật catalog đang chạy.
+
 Skill `direct` đánh một mục tiêu trong range; `area` chọn tâm ở mục tiêu đầu và gây damage các mục tiêu trong radius/range; `max_hp` là passive áp khi dựng actor. Burst có slow qua EffectService hiện có. VFX dùng CreepFireVisual/AtlasRegistry hiện có. Đòn direct hiện gây damage tức thì; chưa có projectile/windup mới. Mọi skill trang bị đều phải có hệ thuộc tập hệ của chủ thể.
 
 ## Ví dụ stage entry

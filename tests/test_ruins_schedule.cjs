@@ -23,11 +23,11 @@ const script = fs.readFileSync(path.join(server, "nakama/data/modules/build/prog
 vm.runInNewContext(script, scope);
 vm.runInNewContext(fs.readFileSync(path.join(server, "nakama/data/modules/build/sweep_rpc.js"), "utf8"), scope);
 
-const weights = {skill:55,buff:30,effect:15};
+const weights = {skill:70,buff:20,effect:10};
 const skillCard = {id:"skill",skill_id:"skill"};
 const buffCard = {id:"buff",effect:{type:"stat_percent"}};
 const effects = ["rare","common"].map(id => ({id,support_family:"wound",effect:{type:"tactical_stat"}}));
-for (const [roll, expected] of [[0.54,"skill"],[0.55,"buff"],[0.84,"buff"],[0.85,"rare"]]) {
+for (const [roll, expected] of [[0.69,"skill"],[0.70,"buff"],[0.89,"buff"],[0.90,"rare"]]) {
   const offer = scope.rollWeightedCardOffer([skillCard,buffCard,...effects],weights,() => roll);
   assert.equal(offer[0].id, expected === "rare" ? "common" : expected);
   assert.equal(offer.filter(card => card.support_family === "wound").length, 1);

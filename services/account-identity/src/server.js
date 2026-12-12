@@ -289,10 +289,10 @@ export async function createService(env=process.env,overrides={}) {
        const audience=String(env.GOOGLE_WEB_CLIENT_IDS||'').split(',').map(s=>s.trim()).filter(Boolean);if(!audience.length)throw fail('GOOGLE_NOT_CONFIGURED',503);
        const ticket=await google.verifyIdToken({idToken:body.id_token,audience}),claims=ticket.getPayload();
        if(path==='/account/internal/google-proof') {
-         const reserved=await pool.query(`SELECT 1 FROM users u JOIN account_identity_deletions d ON d.user_id=u.id WHERE (u.google_id=$1 OR (LOWER(u.email)=LOWER($2) AND $2<>'')) AND d.status<>'cancelled'`,[claims.sub,googleEmailAuthority(claims)?claims.email:'']);
+         const reserved=await pool.query(`SELECT 1 FROM users u JOIN account_identity_deletions d ON d.user_id=u.id WHERE u.google_id=$1 AND d.status<>'cancelled'`,[claims.sub]);
          if(reserved.rowCount)throw fail('RESTORE_UNAVAILABLE',409);
        }
-       if(path==='/account/internal/google-proof')return json(res,200,{success:true,authoritative_email:googleEmailAuthority(claims)?claims.email:''});
+       if(path==='/account/internal/google-proof')return json(res,200,{success:true,subject:claims.sub,authoritative_email:googleEmailAuthority(claims)?claims.email:''});
        const {rows}=await pool.query('SELECT email,google_id FROM users WHERE id=$1',[body.user_id]);
        if(!rows.length||rows[0].google_id!==claims.sub||rows[0].email!==claims.email||!googleEmailAuthority(claims))throw fail('VERIFY_EMAIL_FIRST',403);
        result={success:true,email:claims.email};
@@ -367,7 +367,7 @@ export async function createService(env=process.env,overrides={}) {
  });
  server.requestTimeout=15000;server.headersTimeout=10000;
  let timer;
- return {server,pool,tick,async start(){timer=setInterval(()=>tick().catch(()=>console.warn('account-identity: worker unavailable')),5000);await new Promise(resolve=>server.listen(Number(env.PORT||8080),'0.0.0.0',resolve));},async close(){clearInterval(timer);await new Promise(resolve=>server.close(resolve));await pool.end();}};
+ return {server,pool,tick,async start(){timer=setInterval(()=>tick().catch(()=>console.warn('account-identity: worker unavailable')),5000);await new Promise(resolve=>server.listen(Number(env.PORT||8080),'0.0.0.0',resolve));console.info('C232_GOOGLE_SUBJECT_PROOF_ACTIVE');},async close(){clearInterval(timer);await new Promise(resolve=>server.close(resolve));await pool.end();}};
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)) {
  try{const app=await createService();await app.start();for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>app.close().finally(()=>process.exit(0)));}

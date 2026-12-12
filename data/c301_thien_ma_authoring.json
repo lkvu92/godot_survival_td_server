@@ -468596,7 +468596,7 @@
       "description": "Thiên Ma Sơ Xâm",
       "order": 2,
       "recommended_power": 101342,
-      "exp_multiplier": 1.5,
+      "exp_multiplier": 2.25,
       "stamina_cost": 2,
       "enemy_modifiers": {},
       "loot_table": [
@@ -468681,7 +468681,7 @@
       "description": "Thiên Ma Sơ Xâm",
       "order": 3,
       "recommended_power": 110153,
-      "exp_multiplier": 2.25,
+      "exp_multiplier": 3.5,
       "stamina_cost": 3,
       "enemy_modifiers": {},
       "loot_table": [
@@ -468844,7 +468844,7 @@
       "description": "Thiên Ma Sơ Xâm",
       "order": 2,
       "recommended_power": 101342,
-      "exp_multiplier": 1.5,
+      "exp_multiplier": 2.25,
       "stamina_cost": 2,
       "enemy_modifiers": {},
       "loot_table": [
@@ -468929,7 +468929,7 @@
       "description": "Thiên Ma Sơ Xâm",
       "order": 3,
       "recommended_power": 110153,
-      "exp_multiplier": 2.25,
+      "exp_multiplier": 3.5,
       "stamina_cost": 3,
       "enemy_modifiers": {},
       "loot_table": [
@@ -469092,7 +469092,7 @@
       "description": "Thiên Ma Sơ Xâm",
       "order": 2,
       "recommended_power": 101342,
-      "exp_multiplier": 1.5,
+      "exp_multiplier": 2.25,
       "stamina_cost": 2,
       "enemy_modifiers": {},
       "loot_table": [
@@ -469177,7 +469177,7 @@
       "description": "Thiên Ma Sơ Xâm",
       "order": 3,
       "recommended_power": 110153,
-      "exp_multiplier": 2.25,
+      "exp_multiplier": 3.5,
       "stamina_cost": 3,
       "enemy_modifiers": {},
       "loot_table": [
@@ -469340,7 +469340,7 @@
       "description": "Thiên Ma Sơ Xâm",
       "order": 2,
       "recommended_power": 101342,
-      "exp_multiplier": 1.5,
+      "exp_multiplier": 2.25,
       "stamina_cost": 2,
       "enemy_modifiers": {},
       "loot_table": [
@@ -469425,7 +469425,7 @@
       "description": "Thiên Ma Sơ Xâm",
       "order": 3,
       "recommended_power": 110153,
-      "exp_multiplier": 2.25,
+      "exp_multiplier": 3.5,
       "stamina_cost": 3,
       "enemy_modifiers": {},
       "loot_table": [
@@ -469648,7 +469648,7 @@
       "description": "Thiên Ma Sơ Xâm",
       "order": 2,
       "recommended_power": 101342,
-      "exp_multiplier": 1.5,
+      "exp_multiplier": 2.25,
       "stamina_cost": 2,
       "enemy_modifiers": {},
       "loot_table": [
@@ -469793,7 +469793,7 @@
       "description": "Thiên Ma Sơ Xâm",
       "order": 3,
       "recommended_power": 110153,
-      "exp_multiplier": 2.25,
+      "exp_multiplier": 3.5,
       "stamina_cost": 3,
       "enemy_modifiers": {},
       "loot_table": [
@@ -470040,7 +470040,7 @@
       "description": "Thiên Ma Sơ Xâm",
       "order": 2,
       "recommended_power": 101342,
-      "exp_multiplier": 1.5,
+      "exp_multiplier": 2.25,
       "stamina_cost": 2,
       "enemy_modifiers": {},
       "loot_table": [
@@ -470125,7 +470125,7 @@
       "description": "Thiên Ma Sơ Xâm",
       "order": 3,
       "recommended_power": 110153,
-      "exp_multiplier": 2.25,
+      "exp_multiplier": 3.5,
       "stamina_cost": 3,
       "enemy_modifiers": {},
       "loot_table": [
@@ -470288,7 +470288,7 @@
       "description": "Thiên Ma Sơ Xâm",
       "order": 2,
       "recommended_power": 101342,
-      "exp_multiplier": 1.5,
+      "exp_multiplier": 2.25,
       "stamina_cost": 2,
       "enemy_modifiers": {},
       "loot_table": [
@@ -470373,7 +470373,7 @@
       "description": "Thiên Ma Sơ Xâm",
       "order": 3,
       "recommended_power": 110153,
-      "exp_multiplier": 2.25,
+      "exp_multiplier": 3.5,
       "stamina_cost": 3,
       "enemy_modifiers": {},
       "loot_table": [
@@ -470536,7 +470536,7 @@
       "description": "Thiên Ma Sơ Xâm",
       "order": 2,
       "recommended_power": 101342,
-      "exp_multiplier": 1.5,
+      "exp_multiplier": 2.25,
       "stamina_cost": 2,
       "enemy_modifiers": {},
       "loot_table": [
@@ -470621,7 +470621,7 @@
       "description": "Thiên Ma Sơ Xâm",
       "order": 3,
       "recommended_power": 110153,
-      "exp_multiplier": 2.25,
+      "exp_multiplier": 3.5,
       "stamina_cost": 3,
       "enemy_modifiers": {},
       "loot_table": [
@@ -470784,7 +470784,7 @@
       "description": "Thiên Ma Sơ Xâm",
       "order": 2,
       "recommended_power": 101342,
-      "exp_multiplier": 1.5,
+      "exp_multiplier": 2.25,
       "stamina_cost": 2,
       "enemy_modifiers": {},
       "loot_table": [
@@ -470869,7 +470869,7 @@
       "description": "Thiên Ma Sơ Xâm",
       "order": 3,
       "recommended_power": 110153,
-      "exp_multiplier": 2.25,
+      "exp_multiplier": 3.5,
       "stamina_cost": 3,
       "enemy_modifiers": {},
       "loot_table": [
@@ -471092,7 +471092,7 @@
       "description": "Thiên Ma Sơ Xâm",
       "order": 2,
       "recommended_power": 101342,
-      "exp_multiplier": 1.5,
+      "exp_multiplier": 2.25,
       "stamina_cost": 2,
       "enemy_modifiers": {},
       "loot_table": [
@@ -471237,7 +471237,7 @@
       "description": "Thiên Ma Sơ Xâm",
       "order": 3,
       "recommended_power": 136091,
-      "exp_multiplier": 2.25,
+      "exp_multiplier": 3.5,
       "stamina_cost": 3,
       "enemy_modifiers": {},
       "loot_table": [
@@ -471515,7 +471515,7 @@
       "description": "Thiên Ma Đổ Bộ",
       "order": 2,
       "recommended_power": 128366,
-      "exp_multiplier": 1.5,
+      "exp_multiplier": 2.25,
       "stamina_cost": 2,
       "enemy_modifiers": {},
       "loot_table": [
@@ -471600,7 +471600,7 @@
       "description": "Thiên Ma Đổ Bộ",
       "order": 3,
       "recommended_power": 139527,
-      "exp_multiplier": 2.25,
+      "exp_multiplier": 3.5,
       "stamina_cost": 3,
       "enemy_modifiers": {},
       "loot_table": [
@@ -471763,7 +471763,7 @@
       "description": "Thiên Ma Đổ Bộ",
       "order": 2,
       "recommended_power": 128366,
-      "exp_multiplier": 1.5,
+      "exp_multiplier": 2.25,
       "stamina_cost": 2,
       "enemy_modifiers": {},
       "loot_table": [
@@ -471848,7 +471848,7 @@
       "description": "Thiên Ma Đổ Bộ",
       "order": 3,
       "recommended_power": 139527,
-      "exp_multiplier": 2.25,
+      "exp_multiplier": 3.5,
       "stamina_cost": 3,
       "enemy_modifiers": {},
       "loot_table": [
@@ -472011,7 +472011,7 @@
       "description": "Thiên Ma Đổ Bộ",
       "order": 2,
       "recommended_power": 128366,
-      "exp_multiplier": 1.5,
+      "exp_multiplier": 2.25,
       "stamina_cost": 2,
       "enemy_modifiers": {},
       "loot_table": [
@@ -472096,7 +472096,7 @@
       "description": "Thiên Ma Đổ Bộ",
       "order": 3,
       "recommended_power": 139527,
-      "exp_multiplier": 2.25,
+      "exp_multiplier": 3.5,
       "stamina_cost": 3,
       "enemy_modifiers": {},
       "loot_table": [
@@ -472259,7 +472259,7 @@
       "description": "Thiên Ma Đổ Bộ",
       "order": 2,
       "recommended_power": 128366,
-      "exp_multiplier": 1.5,
+      "exp_multiplier": 2.25,
       "stamina_cost": 2,
       "enemy_modifiers": {},
       "loot_table": [
@@ -472344,7 +472344,7 @@
       "description": "Thiên Ma Đổ Bộ",
       "order": 3,
       "recommended_power": 139527,
-      "exp_multiplier": 2.25,
+      "exp_multiplier": 3.5,
       "stamina_cost": 3,
       "enemy_modifiers": {},
       "loot_table": [
@@ -472567,7 +472567,7 @@
       "description": "Thiên Ma Đổ Bộ",
       "order": 2,
       "recommended_power": 128366,
-      "exp_multiplier": 1.5,
+      "exp_multiplier": 2.25,
       "stamina_cost": 2,
       "enemy_modifiers": {},
       "loot_table": [
@@ -472712,7 +472712,7 @@
       "description": "Thiên Ma Đổ Bộ",
       "order": 3,
       "recommended_power": 139527,
-      "exp_multiplier": 2.25,
+      "exp_multiplier": 3.5,
       "stamina_cost": 3,
       "enemy_modifiers": {},
       "loot_table": [
@@ -472959,7 +472959,7 @@
       "description": "Thiên Ma Đổ Bộ",
       "order": 2,
       "recommended_power": 128366,
-      "exp_multiplier": 1.5,
+      "exp_multiplier": 2.25,
       "stamina_cost": 2,
       "enemy_modifiers": {},
       "loot_table": [
@@ -473044,7 +473044,7 @@
       "description": "Thiên Ma Đổ Bộ",
       "order": 3,
       "recommended_power": 139527,
-      "exp_multiplier": 2.25,
+      "exp_multiplier": 3.5,
       "stamina_cost": 3,
       "enemy_modifiers": {},
       "loot_table": [
@@ -473207,7 +473207,7 @@
       "description": "Thiên Ma Đổ Bộ",
       "order": 2,
       "recommended_power": 128366,
-      "exp_multiplier": 1.5,
+      "exp_multiplier": 2.25,
       "stamina_cost": 2,
       "enemy_modifiers": {},
       "loot_table": [
@@ -473292,7 +473292,7 @@
       "description": "Thiên Ma Đổ Bộ",
       "order": 3,
       "recommended_power": 139527,
-      "exp_multiplier": 2.25,
+      "exp_multiplier": 3.5,
       "stamina_cost": 3,
       "enemy_modifiers": {},
       "loot_table": [
@@ -473455,7 +473455,7 @@
       "description": "Thiên Ma Đổ Bộ",
       "order": 2,
       "recommended_power": 128366,
-      "exp_multiplier": 1.5,
+      "exp_multiplier": 2.25,
       "stamina_cost": 2,
       "enemy_modifiers": {},
       "loot_table": [
@@ -473540,7 +473540,7 @@
       "description": "Thiên Ma Đổ Bộ",
       "order": 3,
       "recommended_power": 139527,
-      "exp_multiplier": 2.25,
+      "exp_multiplier": 3.5,
       "stamina_cost": 3,
       "enemy_modifiers": {},
       "loot_table": [
@@ -473703,7 +473703,7 @@
       "description": "Thiên Ma Đổ Bộ",
       "order": 2,
       "recommended_power": 128366,
-      "exp_multiplier": 1.5,
+      "exp_multiplier": 2.25,
       "stamina_cost": 2,
       "enemy_modifiers": {},
       "loot_table": [
@@ -473788,7 +473788,7 @@
       "description": "Thiên Ma Đổ Bộ",
       "order": 3,
       "recommended_power": 139527,
-      "exp_multiplier": 2.25,
+      "exp_multiplier": 3.5,
       "stamina_cost": 3,
       "enemy_modifiers": {},
       "loot_table": [
@@ -474011,7 +474011,7 @@
       "description": "Thiên Ma Đổ Bộ",
       "order": 2,
       "recommended_power": 128366,
-      "exp_multiplier": 1.5,
+      "exp_multiplier": 2.25,
       "stamina_cost": 2,
       "enemy_modifiers": {},
       "loot_table": [
@@ -474156,7 +474156,7 @@
       "description": "Thiên Ma Đổ Bộ",
       "order": 3,
       "recommended_power": 172381,
-      "exp_multiplier": 2.25,
+      "exp_multiplier": 3.5,
       "stamina_cost": 3,
       "enemy_modifiers": {},
       "loot_table": [

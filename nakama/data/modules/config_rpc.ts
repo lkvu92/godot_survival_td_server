@@ -296,7 +296,10 @@ const getGameConfigTables: nkruntime.RpcFunction = (
             return JSON.stringify(stageLevelsWithCompletionLoot(nk));
         case "progression": {
             const rows = nk.sqlQuery("SELECT value FROM game_config WHERE key = 'progression'", []);
-            return rows.length > 0 ? JSON.stringify(mrdOverlayProgression(nk, tlOverlayProgression(nk, srOverlayProgression(nk, parseJsonb(rows[0].value))))) : "{}";
+            if(!rows.length)return "{}";
+            const progression=mrdOverlayProgression(nk,tlOverlayProgression(nk,srOverlayProgression(nk,parseJsonb(rows[0].value))));
+            progression.persistent_leveling=thienDaoLevelingOverlay(nk,persistentLevelingValue(progression.persistent_leveling));
+            return JSON.stringify(progression);
         }
         case "packs": return JSON.stringify(buildStoreConfigs(nk).packs);
         case "first_topup": return JSON.stringify(buildStoreConfigs(nk).first_topup);
@@ -318,6 +321,8 @@ const getGameConfigTables: nkruntime.RpcFunction = (
 
             const progRows = nk.sqlQuery("SELECT value FROM game_config WHERE key = 'progression'", []);
             result.progression = mrdOverlayProgression(nk, tlOverlayProgression(nk, srOverlayProgression(nk, progRows.length > 0 ? parseJsonb(progRows[0].value) : {})));
+            if(progRows.length)result.progression.persistent_leveling=thienDaoLevelingOverlay(nk,
+              persistentLevelingValue(result.progression.persistent_leveling));
 
             const store = buildStoreConfigs(nk);
             result.packs = store.packs;
@@ -456,15 +461,22 @@ function invokeWithVersionGate(ctx: nkruntime.Context, logger: nkruntime.Logger,
         try { request = JSON.parse(payload || "{}"); } catch (_e) {
             return JSON.stringify({ status: "error", code: 400, message: "Invalid JSON" });
         }
+        const bossFinish = typeof thienDaoFinish === 'function' && handler === thienDaoFinish;
         const active = getActiveRemoteConfig(nk);
-        const versionRejected = requireCurrentAppVersion(nk, payload);
-        if (versionRejected) return versionRejected;
+        // The registered boss finish route already passed accountGuardedRpc's
+        // app-version check. Its receipt does not read or write player storage.
+        if (!bossFinish) {
+            const versionRejected = requireCurrentAppVersion(nk, payload);
+            if (versionRejected) return versionRejected;
+        }
         if (typeof startStage==='function' && handler===startStage && typeof enemyCatalogVersion==='function'
             && enemyCatalogVersion(nk)!=='0' && Number(request.config_version)!==active.version) {
             return JSON.stringify({success:false,code:409,reason:'CONFIG_UPDATED',config_version:active.version,
                 message:'Cấu hình đã thay đổi. Vui lòng đồng bộ trước khi bắt đầu trận.'});
         }
-        const raw = handler(ctx, logger, sweepResourceRuntime(nk,ctx.userId), payload);
+        const raw = handler(ctx, logger, bossFinish?nk:sweepResourceRuntime(nk,ctx.userId), payload);
+        if (bossFinish && raw.length > 2 && raw[0] === '{' && raw[raw.length - 1] === '}')
+            return raw.slice(0,-1)+',"config_version":'+active.version+'}';
         if (handler === getGameConfig && getActiveRemoteConfig(nk).version !== active.version) {
             return JSON.stringify({success:false,code:409,reason:'ENEMY_CATALOG_CHANGED',message:'Config changed during bootstrap; retry'});
         }

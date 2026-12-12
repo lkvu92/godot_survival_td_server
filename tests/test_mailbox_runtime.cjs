@@ -24,6 +24,7 @@ c.parseJsonObject=v=>typeof v==='string'?JSON.parse(v):v;
 c.talismanItemQuantity=(items,id)=>items.filter(i=>i.item_id===id).reduce((sum,i)=>sum+Number(i.quantity||0),0);
 c.weeklyClaimKey=(p,b)=>p+'_'+b;
 c.progressionApplyUser=(_nk,p,amount)=>{p.exp=(p.exp||0)+amount;};c.progressionReconcileLevelUnlocks=()=>{};
+c.progressionServerExp=(_nk,amount)=>amount; // Legacy-rate fixture; server rate is tested by C308.
 const scope={accountId:'buyer',serverId:'s001',generation:1},nk=fn('characterRuntime')(base,scope),userId='buyer';
 const seed=(collection,key,value)=>nk.storageWrite([{collection,key,userId,value,version:'*'}]);
 seed('player_profiles','main',{resources:{gold:0,gems:0},exp:0});seed('player_inventory','items',{items:[]});seed('player_heroes','states',{heroes:[{hero_id:'hero_5',owned:false,level:1,exp:0,next_level_exp:1000,current_attribute:{}}]});
@@ -123,3 +124,11 @@ const legacyItems=read('player_mail',legacy.data.mail_id).value.attachments;
 assert(legacyItems.some(a=>a.id==='energy_elixir'&&a.amount===1));
 assert(legacyItems.some(a=>a.id==='energy_elixir_low'&&a.amount===1));
 console.log('PASS daily pack mail: atomic conflict, replay, 15/30 and legacy 20 conversion');
+c.progressionServerExp=(_nk,amount)=>amount*2;
+const passBefore=read('player_profiles','main').value.exp;
+const passMail=deliver({source_id:'thien_dao_pass:s001:g1:season_1',source_type:'thien_dao_pass',
+  attachments:[{type:'exp',id:'user',amount:100},{type:'resource',id:'gold',amount:10000},{type:'resource',id:'gems',amount:10}]}).id;
+assert.equal(claim(passMail).success,true);
+assert.equal(read('player_profiles','main').value.exp,passBefore+100,'fixed boss pass EXP must bypass the server multiplier');
+assert.equal(claim(passMail).already_claimed,true);
+console.log('PASS C308 boss pass mail: fixed EXP and one-time claim');

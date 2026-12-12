@@ -792,6 +792,25 @@ function diagnosticRpc_admin_server_inspect(ctx: nkruntime.Context, logger: nkru
     return withRpcDiagnostics('admin_server_inspect', rpcAdminServerInspect)(ctx, logger, nk, payload);
 }
 
+function diagnosticRpc_admin_thien_dao_inspect(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_thien_dao_inspect', adminThienDaoInspect)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_thien_dao_reports(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_thien_dao_reports', adminThienDaoReports)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_thien_dao_reject_report(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
+    return withRpcDiagnostics('admin_thien_dao_reject_report',adminThienDaoRejectReport)(ctx,logger,nk,payload);
+}
+function diagnosticRpc_admin_thien_dao_provision(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_thien_dao_provision', adminThienDaoProvision)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_thien_dao_transition(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_thien_dao_transition', adminThienDaoTransition)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_thien_dao_set_exp_benefit(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
+    return withRpcDiagnostics('admin_thien_dao_set_exp_benefit',adminThienDaoSetExpBenefit)(ctx,logger,nk,payload);
+}
+
 function diagnosticRpc_admin_server_create(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return withRpcDiagnostics('admin_server_create', rpcAdminServerCreate)(ctx, logger, nk, payload);
 }
@@ -1089,6 +1108,30 @@ function linkedRpc_get_trial_tower_status(ctx: nkruntime.Context, logger: nkrunt
 function linkedRpc_get_ruins_status(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return accountGuardedRpc("get_ruins_status", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,ruinsStatus))(ctx,logger,nk,payload);
 }
+function linkedRpc_thien_dao_status(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
+    return accountGuardedRpc('thien_dao_status',(c,l,n,p)=>invokeWithVersionGate(c,l,n,p,thienDaoStatus))(ctx,logger,nk,payload);
+}
+function linkedRpc_thien_dao_start(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
+    return accountGuardedRpc('thien_dao_start',(c,l,n,p)=>invokeWithVersionGate(c,l,n,p,thienDaoStart))(ctx,logger,nk,payload);
+}
+function linkedRpc_thien_dao_finish(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
+    return accountGuardedRpc('thien_dao_finish',(c,l,n,p)=>invokeWithVersionGate(c,l,n,p,thienDaoFinish))(ctx,logger,nk,payload);
+}
+function linkedRpc_thien_dao_talisman_cast(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
+    return accountGuardedRpc('thien_dao_talisman_cast',(c,l,n,p)=>invokeWithVersionGate(c,l,n,p,thienDaoTalismanCast))(ctx,logger,nk,payload);
+}
+function linkedRpc_thien_dao_subscribe(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
+    return accountGuardedRpc('thien_dao_subscribe',(c,l,n,p)=>invokeWithVersionGate(c,l,n,p,thienDaoSubscribe))(ctx,logger,nk,payload);
+}
+function linkedRpc_thien_dao_unsubscribe(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
+    return accountGuardedRpc('thien_dao_unsubscribe',thienDaoUnsubscribe)(ctx,logger,nk,payload);
+}
+function linkedRpc_thien_dao_announcement_subscribe(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
+    return accountGuardedRpc('thien_dao_announcement_subscribe',thienDaoAnnouncementSubscribe)(ctx,logger,nk,payload);
+}
+function linkedRpc_thien_dao_announcement_unsubscribe(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
+    return accountGuardedRpc('thien_dao_announcement_unsubscribe',thienDaoAnnouncementUnsubscribe)(ctx,logger,nk,payload);
+}
 function linkedRpc_start_ruins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return accountGuardedRpc("start_ruins", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,startRuins))(ctx,logger,nk,payload);
 }
@@ -1382,6 +1425,12 @@ function InitModule(
     initializer.registerRpc('admin_pack_delete', diagnosticRpc_admin_pack_delete);
     initializer.registerRpc('admin_server_list',diagnosticRpc_admin_server_list);
     initializer.registerRpc('admin_server_inspect',diagnosticRpc_admin_server_inspect);
+    initializer.registerRpc('admin_thien_dao_inspect',diagnosticRpc_admin_thien_dao_inspect);
+    initializer.registerRpc('admin_thien_dao_reports',diagnosticRpc_admin_thien_dao_reports);
+    initializer.registerRpc('admin_thien_dao_reject_report',diagnosticRpc_admin_thien_dao_reject_report);
+    initializer.registerRpc('admin_thien_dao_provision',diagnosticRpc_admin_thien_dao_provision);
+    initializer.registerRpc('admin_thien_dao_transition',diagnosticRpc_admin_thien_dao_transition);
+    initializer.registerRpc('admin_thien_dao_set_exp_benefit',diagnosticRpc_admin_thien_dao_set_exp_benefit);
     initializer.registerRpc('admin_server_create',diagnosticRpc_admin_server_create);
     initializer.registerRpc('admin_server_disable',diagnosticRpc_admin_server_disable);
     initializer.registerRpc('admin_server_enable',diagnosticRpc_admin_server_enable);
@@ -1443,6 +1492,10 @@ function InitModule(
     initializer.registerAfterAuthenticateEmail(afterSingleLogin);
     initializer.registerBeforeAuthenticateGoogle(identityBeforeGoogle);
     initializer.registerAfterAuthenticateGoogle(identityAfterGoogle);
+    if (identityEnabled(ctx)) {
+        nk.sqlQuery('SELECT email FROM account_identity_signup_reservations LIMIT 0', []);
+        logger.info('C232_GOOGLE_SIGNUP_GUARD_ACTIVE');
+    }
     initializer.registerBeforeAuthenticateDevice(beforeSingleLogin);
     initializer.registerAfterAuthenticateDevice(afterSingleLogin);
     initializer.registerBeforeAuthenticateCustom(identityBeforeCustom);
@@ -1505,6 +1558,23 @@ function InitModule(
     initializer.registerRpc("attempt_meridian_unlock", linkedRpc_attempt_meridian_unlock);
     initializer.registerRpc("get_trial_tower_status", linkedRpc_get_trial_tower_status);
     initializer.registerRpc("get_ruins_status", linkedRpc_get_ruins_status);
+    initializer.registerRpc("thien_dao_status", linkedRpc_thien_dao_status);
+    initializer.registerRpc("thien_dao_start", linkedRpc_thien_dao_start);
+    initializer.registerRpc("thien_dao_finish", linkedRpc_thien_dao_finish);
+    initializer.registerRpc("thien_dao_talisman_cast", linkedRpc_thien_dao_talisman_cast);
+    initializer.registerRpc("thien_dao_subscribe", linkedRpc_thien_dao_subscribe);
+    initializer.registerRpc("thien_dao_unsubscribe", linkedRpc_thien_dao_unsubscribe);
+    initializer.registerRpc("thien_dao_announcement_subscribe", linkedRpc_thien_dao_announcement_subscribe);
+    initializer.registerRpc("thien_dao_announcement_unsubscribe", linkedRpc_thien_dao_announcement_unsubscribe);
+    initializer.registerMatch('thien_dao_stream_worker',{
+        matchInit:thienDaoWorkerInit,matchJoinAttempt:thienDaoWorkerJoinAttempt,
+        matchJoin:thienDaoWorkerJoin,matchLeave:thienDaoWorkerLeave,matchLoop:thienDaoWorkerLoop,
+        matchTerminate:thienDaoWorkerTerminate,matchSignal:thienDaoWorkerSignal
+    });
+    if(ctx.env?.THIEN_DAO_REALTIME_ENABLED==='true'){
+        try{nk.matchCreate('thien_dao_stream_worker',{});}
+        catch(e){logger.warn('C308 boss stream worker startup failed: %s',String(e));}
+    }
     initializer.registerRpc("admin_ruins_get", rpcAdminRuinsGet);
     initializer.registerRpc("admin_ruins_publish", rpcAdminRuinsPublish);
     initializer.registerRpc("start_ruins", linkedRpc_start_ruins);

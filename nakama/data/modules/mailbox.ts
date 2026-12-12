@@ -150,7 +150,8 @@ function mailClaimOne(nk:nkruntime.Nakama,userId:string,id:string,ctx?:nkruntime
             }else if(reward.type==='item'){addStoreInventoryItem(nk,i.value.items,reward.id,reward.amount);if(i.value.items.length>2000)return mailError('INVENTORY_FULL','Túi đồ đầy. Hãy dọn túi rồi nhận lại.');assetChanges.push({type:'item',id:reward.id,delta:reward.amount,balance_after:(typeof talismanItemQuantity==='function'?talismanItemQuantity(i.value.items,reward.id):Number((i.value.items.find((entry:any)=>entry&&entry.item_id===reward.id)||{}).quantity||0))});}
             else if(reward.type==='exp'){
                 const beforeExp=Number(p.value.exp||0),beforeLevel=Number(p.value.level||1);
-                progressionApplyUser(nk,p.value,reward.amount);progressionReconcileLevelUnlocks(nk,p.value);
+                // The community pass award is frozen at boss death; do not apply the newly unlocked EXP rate again.
+                progressionApplyUser(nk,p.value,mail.source_type==='thien_dao_pass'?reward.amount:progressionServerExp(nk,reward.amount));progressionReconcileLevelUnlocks(nk,p.value);
                 const afterExp=Number(p.value.exp||0),afterLevel=Number(p.value.level||1);
                 if(afterExp!==beforeExp)assetChanges.push({type:'resource',id:'exp',delta:afterExp-beforeExp,balance_after:afterExp});
                 if(afterLevel!==beforeLevel)assetChanges.push({type:'progression',id:'level',delta:afterLevel-beforeLevel,balance_after:afterLevel});
@@ -248,12 +249,36 @@ function mailRecoverWeekly(nk:nkruntime.Nakama,userId:string):void {
         }else {try{deliverMail(nk,userId,input);}catch(error){if(String(error).indexOf('version')<0)throw error;}}
     }
 }
+function mailRecoverThienDaoPass(nk:nkruntime.Nakama,userId:string):void {
+    const scope=characterContext(nk);if(!scope)return;
+    if(!nk.sqlQuery("SELECT to_regclass('log_economy.thien_dao_pass_mail_awards')::text AS name",[])[0]?.name)return;
+    const rows=nk.sqlQuery(`SELECT season_id,user_level,reward_exp,reward_gold,reward_gems
+      FROM log_economy.thien_dao_pass_mail_awards
+      WHERE user_id=$1::uuid AND server_id=$2 AND generation=$3
+        AND NOT EXISTS(SELECT 1 FROM storage s WHERE s.collection='player_mail_deliveries' AND s.user_id=$1::uuid
+          AND s.key=$2||':g'||$3||':m_'||substring(encode(sha256(convert_to(
+            'thien_dao_pass:'||$2||':g'||$3||':'||season_id,'UTF8')),'hex'),1,48))
+      ORDER BY created_at LIMIT 10`,[userId,scope.serverId,scope.generation]);
+    for(const award of rows){
+        const source=`thien_dao_pass:${scope.serverId}:g${scope.generation}:${award.season_id}`;
+        const level=Number(award.user_level);
+        deliverMail(nk,userId,{source_id:source,source_type:'thien_dao_pass',category:'system',
+          title:'Thiên Đạo đã bị đánh bại',
+          body:`Thiên Đạo của server đã bị đánh bại. Thiên địa nguyên khí tăng, hệ số EXP server được mở khóa, giới hạn cấp tăng lên 200 và Thiên Giới khai mở. Quà được tính theo cấp ${level} của bạn tại thời điểm boss bị hạ; mỗi nhân vật chỉ nhận một lần.`,
+          attachments:[{type:'exp',id:'user',amount:Number(award.reward_exp)},
+            {type:'resource',id:'gold',amount:Number(award.reward_gold)},
+            {type:'resource',id:'gems',amount:Number(award.reward_gems)}]});
+    }
+}
 function mailPlayerHandler(action:string):nkruntime.RpcFunction {
     return (ctx,_logger,nk,payload)=>{
         if(!ctx.userId)return JSON.stringify(mailError('AUTH_REQUIRED','Cần đăng nhập.'));
         try {
             const req=serverRequest(payload);let result:any={};
-            if(action==='summary'||action==='list')mailRecoverWeekly(nk,ctx.userId);
+            if(action==='summary'||action==='list'){
+                mailRecoverWeekly(nk,ctx.userId);
+                mailRecoverThienDaoPass(nk,ctx.userId);
+            }
             if(action==='list')result=mailList(nk,ctx.userId,req);
             else if(action==='claim_all'||action==='delete_read')result=mailBulk(nk,ctx.userId,req,action==='claim_all'?'claim':'delete',ctx);
             else if(action!=='summary')result=mailMutateOne(nk,ctx.userId,req.id,action,ctx);
@@ -346,6 +371,23 @@ const rpcMailTick:nkruntime.RpcFunction=(ctx,logger,nk,_payload)=>{
         AND NOT EXISTS(SELECT 1 FROM storage s WHERE s.collection='player_mail_deliveries' AND s.user_id=a.user_id
         AND s.key=${multi?"a.server_id||':g'||a.generation||':'||":""}'m_'||substring(encode(sha256(convert_to('weekly:'||a.period_id||':'||a.board_id,'UTF8')),'hex'),1,48)) LIMIT 25`,[]);
     for(const target of targets){if(Date.now()>=deadline)break;try{withActiveAccount(nk,target.user_id,()=>mailRecoverWeekly(mailAdminRuntime(nk,target.user_id,target),target.user_id));}catch(error){logger.error('Mail weekly recovery failed');failures.push({user:target.user_id});}}
+    if(Date.now()<deadline){
+        const awards=nk.sqlQuery(`SELECT a.user_id::text AS user_id,a.server_id,a.generation
+          FROM log_economy.thien_dao_pass_mail_awards a
+          JOIN public.game_servers g ON g.server_id=a.server_id AND g.generation=a.generation AND g.status='open'
+          JOIN public.player_characters c ON c.account_id=a.user_id AND c.server_id=a.server_id AND c.generation=a.generation AND c.status='ready'
+          JOIN public.users u ON u.id=a.user_id
+          WHERE COALESCE(u.disable_time,to_timestamp(0))<=to_timestamp(0)
+            AND NOT EXISTS(SELECT 1 FROM account_link_state l WHERE l.user_id=a.user_id AND l.status IN('archived','deleting'))
+            AND NOT EXISTS(SELECT 1 FROM storage s WHERE s.collection='player_mail_deliveries' AND s.user_id=a.user_id
+              AND s.key=a.server_id||':g'||a.generation||':m_'||substring(encode(sha256(convert_to(
+                'thien_dao_pass:'||a.server_id||':g'||a.generation||':'||a.season_id,'UTF8')),'hex'),1,48))
+          ORDER BY a.created_at,a.user_id LIMIT 25`,[]);
+        for(const award of awards){if(Date.now()>=deadline)break;
+            try{withActiveAccount(nk,award.user_id,()=>mailRecoverThienDaoPass(mailAdminRuntime(nk,award.user_id,award),award.user_id));delivered++;}
+            catch(error){logger.error('Thiên Đạo pass mail delivery failed: %s',String(error));failures.push({user:award.user_id});}
+        }
+    }
     return JSON.stringify({success:failures.length===0,purged,delivered,failures});
 };
 

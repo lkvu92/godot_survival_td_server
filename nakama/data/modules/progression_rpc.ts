@@ -747,6 +747,7 @@ function startRuins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
     const upgradeCount = stage.preparation_mode === "draft" ? stage.combat_level - 1 : 0;
     const run = Object.assign(issued.run, combat, {
         mode: "ruins", phase: upgradeCount ? "preparing" : "countdown",
+        server_exp_multiplier_bps:progressionServerExpBps(nk),
         arc_id: arc.id, stage_key: stage.id, grade_id: grade.id,
         hero_id: req.hero_id, request_id: req.request_id, combat_level:stage.combat_level, upgrade_count:upgradeCount,
         gameplay_mode:stage.gameplay_mode, wave_count:stage.waves.length, waves:stage.waves,
@@ -839,7 +840,7 @@ function ruinsHeroDraft(nk: nkruntime.Nakama, heroId: string, owned: any, combat
     return starting ? {catalog, levels: {[starting]:1}, weights:cardOfferWeights(combatCatalog.progression)} : null;
 }
 
-const CARD_OFFER_WEIGHTS = {skill:55, buff:30, effect:15};
+const CARD_OFFER_WEIGHTS = {skill:70, buff:20, effect:10};
 type CardOfferCategory = keyof typeof CARD_OFFER_WEIGHTS;
 
 function cardOfferWeights(progression: any): typeof CARD_OFFER_WEIGHTS {
@@ -985,7 +986,8 @@ function ruinsAward(nk: nkruntime.Nakama, profile: any, inventory: any, hero: an
     const stoneSpan = rewards.stone_max - rewards.stone_min + 1;
     const seed = parseInt(run.run_id.replace(/-/g, "").slice(-8), 16);
     const stones = rewards.stone_min + seed % stoneSpan;
-    const exp = Math.floor(rewards.exp * rule.multiplier);
+    const exp = progressionServerExp(nk,Math.floor(rewards.exp * rule.multiplier),
+      run.server_exp_multiplier_bps===undefined?undefined:Number(run.server_exp_multiplier_bps));
     const gold = Math.floor(rewards.gold * rule.multiplier);
     const resources = cpObject(profile.resources);
     const goldBalance = Number(resources.gold || 0) + gold;
@@ -1375,6 +1377,7 @@ function startTrialTower(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: n
     demonElementProfile.affinities[demonElement]=originalAffinity;
     const issued=talismanCreateStageRun(nk,ctx.userId,'stage_trial_tower','floor_'+req.floor);
     const run:any=Object.assign(issued.run,{request_id:req.request_id,floor:req.floor,hero_id:req.hero_id,skill_levels:skills,
+        server_exp_multiplier_bps:progressionServerExpBps(nk),
         attributes:attrs,than_luan:Object.assign({},profile.than_luan),meridian_snapshot:meridianSnap,stat_multiplier:status.snapshot.floors[req.floor-1].stat_multiplier,speed_multiplier:status.snapshot.floors[req.floor-1].speed_multiplier,combat_rules:rules,
         demon_attributes:demonAttributes,hero_element_profile:heroElementProfile,demon_element_profile:demonElementProfile,
         demon_element:demonElement,demon_skill_levels:demonSkills,demon_draft_catalog:demonDraftCatalog,phase:'preparing',combat_level:20,upgrade_count:19,countdown_sec:5,draft_catalog:draftCatalog,skill_unlock_version:5,card_category_weights:cardOfferWeights(readCombatPowerCatalog(nk).progression),arena});
@@ -1482,7 +1485,8 @@ function finishTrialTower(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkru
         catch(_e){return fail('REWARD_CONFIG_INVALID','Cấu hình thưởng không hợp lệ.');}
         let exp=0;inventory.items=cpArray(inventory.items);profile.resources=cpObject(profile.resources);
         for(const reward of rewards){
-            if(reward.kind==='exp'){reward.amount=Math.floor(reward.amount*progressionGameplayBoostMultiplier(profile,'exp'));exp+=reward.amount;}
+            if(reward.kind==='exp'){reward.amount=progressionServerExp(nk,Math.floor(reward.amount*progressionGameplayBoostMultiplier(profile,'exp')),
+              run.server_exp_multiplier_bps===undefined?undefined:Number(run.server_exp_multiplier_bps));exp+=reward.amount;}
             else if(reward.kind==='item'){if(!serverGrantInventoryItem(nk,inventory.items,reward.item_id,reward.amount))return fail('REWARD_ITEM_INVALID','Vật phẩm thưởng không hợp lệ.');}
             else{if(reward.kind==='gold')reward.amount=Math.floor(reward.amount*progressionGameplayBoostMultiplier(profile,'gold'));const balance=Number(profile.resources[reward.kind]||0)+reward.amount;if(!Number.isSafeInteger(balance))return fail('RESOURCE_OVERFLOW','Số dư vượt giới hạn.');profile.resources[reward.kind]=balance;}
         }
@@ -1777,11 +1781,50 @@ function readPersistentLeveling(nk:nkruntime.Nakama):PersistentLeveling {
     if(!row)throw Error('CONFIG_UNAVAILABLE: progression');
     return persistentLevelingValue(parseJsonb(row.value).persistent_leveling);
 }
+function thienDaoLevelingOverlay(nk:nkruntime.Nakama,base:PersistentLeveling):PersistentLeveling {
+    const scope=typeof characterContext==='function'?characterContext(nk):null;
+    if(!scope)return base;
+    let cap=(nk as any).__c308LevelCap;
+    if(cap===undefined) {
+        const rows=nk.sqlQuery('SELECT level_cap FROM game_servers WHERE server_id=$1 AND generation=$2',
+          [scope.serverId,scope.generation]);
+        if(!rows.length)throw Error('SERVER_SCOPE_FENCED');
+        cap=Number(rows[0].level_cap);
+        (nk as any).__c308LevelCap=cap;
+    }
+    if(!Number.isSafeInteger(cap)||cap<99||cap>200)throw Error('SERVER_LEVEL_CAP_INVALID');
+    if(cap===99)return base;
+    const cached=(nk as any).__c308Leveling as PersistentLeveling|undefined;
+    if(cached)return cached;
+    if(base.max_user_level!==99||base.max_hero_level!==99)throw Error('THIEN_DAO_BASE_CURVE_INVALID');
+    const rules=thienDaoRules(nk),extension=rules.post_pass_leveling||{};
+    if(extension.version!==1||extension.from_level!==99||extension.max_level!==200)
+        throw Error('THIEN_DAO_LEVEL_CURVE_INVALID');
+    const result:any=Object.assign({},base,{max_user_level:cap,max_hero_level:cap,
+      user_exp_required:[],hero_exp_required:[]});
+    for(const kind of ['user','hero']) {
+        const values=extension[kind]&&extension[kind].exp_required_99_to_200;
+        const prior=(base as any)[kind+'_exp_required'];
+        const second=prior[97]-2*prior[96]+prior[95];
+        const next=prior[97]+(prior[97]-prior[96])+second;
+        if(!Array.isArray(values)||values.length!==102||values[101]!==0
+          ||extension[kind].second_difference!==second||values[0]!==next
+          ||values.slice(0,101).some((v:any,i:number)=>!Number.isSafeInteger(v)||v<=0||(i>0&&v<=values[i-1])))
+            throw Error('THIEN_DAO_LEVEL_CURVE_INVALID');
+        const merged=prior.slice(0,98).concat(values);
+        const active=merged.slice(0,cap);
+        active[cap-1]=0;
+        result[kind+'_exp_required']=active;
+    }
+    const effective=persistentLevelingValue(result);
+    (nk as any).__c308Leveling=effective;
+    return effective;
+}
 function persistentLeveling(nk:nkruntime.Nakama):PersistentLeveling {
     const cat = (nk as any).__c277Catalog as C277StaticCatalog | undefined;
-    if (cat) return cat.persistentLevelingRules;
+    if (cat) return thienDaoLevelingOverlay(nk,cat.persistentLevelingRules);
     const reader=(nk as any).__readPersistentLeveling;
-    return typeof reader==='function'?reader():readPersistentLeveling(nk);
+    return thienDaoLevelingOverlay(nk,typeof reader==='function'?reader():readPersistentLeveling(nk));
 }
 interface EconomyCampaignRewardRules {
     version: number; stage_id: string; difficulty_id: string; arc_id: string;
@@ -3192,6 +3235,30 @@ function progressionGameplayBoostMultiplier(profile: any, resource: string, now:
     return multiplier;
 }
 
+function progressionServerExpBps(nk:nkruntime.Nakama):number {
+    const scope=typeof characterContext==='function'?characterContext(nk):null;
+    if(!scope)return 10000;
+    let bps=(nk as any).__c308ExpBps;
+    if(bps===undefined) {
+        const rows=nk.sqlQuery('SELECT exp_multiplier_bps FROM game_servers WHERE server_id=$1 AND generation=$2',
+          [scope.serverId,scope.generation]);
+        if(!rows.length)throw Error('SERVER_SCOPE_FENCED');
+        bps=Number(rows[0].exp_multiplier_bps);
+        if(!Number.isSafeInteger(bps)||bps<10000||bps>100000)throw Error('SERVER_EXP_RATE_INVALID');
+        (nk as any).__c308ExpBps=bps;
+    }
+    return bps;
+}
+function progressionServerExp(nk:nkruntime.Nakama,amount:number,frozenBps?:number):number {
+    if(!Number.isSafeInteger(amount)||amount<0)throw Error('SERVER_EXP_INPUT_INVALID');
+    if(amount===0)return amount;
+    const bps=frozenBps===undefined?progressionServerExpBps(nk):frozenBps;
+    if(!Number.isSafeInteger(bps)||bps<10000||bps>100000)throw Error('SERVER_EXP_RATE_INVALID');
+    const awarded=Math.floor(amount/10000)*bps+Math.floor((amount%10000)*bps/10000);
+    if(!Number.isSafeInteger(awarded))throw Error('SERVER_EXP_OVERFLOW');
+    return awarded;
+}
+
 function progressionApplyUser(nk: nkruntime.Nakama, profile: any, awarded: number): any {
     cultivationEnsureSources(profile);
     let level = Math.max(1, Math.min(progressionMaxUserLevel(nk), Number(profile.level || 1)));
@@ -3873,8 +3940,9 @@ function prepareStageSettlement(ctx:nkruntime.Context,nk:nkruntime.Nakama,payloa
     const ordinaryExp = isTrainingStage ? 0 : Math.max(0, Math.round(requestedBaseExp * multiplier));
     const firstClearBonusExp = firstClear ? ordinaryExp : 0;
     const expBoostMultiplier = progressionGameplayBoostMultiplier(settlementPolicy?{gameplay_boosts:settlementPolicy.boosts}:profile, "exp",settlementNow);
-    const awardedExp = Math.max(0, Math.round((ordinaryExp + firstClearBonusExp) * expBoostMultiplier));
-    const boostedFirstClearBonusExp = Math.max(0, Math.round(firstClearBonusExp * expBoostMultiplier));
+    const frozenServerRate=run.server_exp_multiplier_bps===undefined?undefined:Number(run.server_exp_multiplier_bps);
+    const awardedExp = progressionServerExp(nk,Math.max(0, Math.round((ordinaryExp + firstClearBonusExp) * expBoostMultiplier)),frozenServerRate);
+    const boostedFirstClearBonusExp = progressionServerExp(nk,Math.max(0, Math.round(firstClearBonusExp * expBoostMultiplier)),frozenServerRate);
     const userResult = progressionApplyUser(nk, profile, awardedExp);
 	cultivationEnsurePreview(nk, profile);
 	["talent_tier", "talent_score", "main_element", "element_affinities", "affinity_flags",

@@ -1694,6 +1694,245 @@ function isConfigAdmin(ctx) {
 function requireServerAdmin(ctx) {
   return isConfigAdmin(ctx) ? null : serverFailure("FORBIDDEN", 403, "Forbidden");
 }
+const adminThienDaoInspect = (ctx, _logger, nk, payload) => {
+  var _a, _b;
+  const denied = requireServerAdmin(ctx);
+  if (denied) return denied;
+  let req;
+  try {
+    req = serverRequest(payload);
+  } catch (_e) {
+    return serverFailure("INVALID_REQUEST", 400, "Invalid JSON");
+  }
+  if (typeof req.server_id !== "string" || !/^[a-z][a-z0-9_]{0,31}$/.test(req.server_id) || !Number.isSafeInteger(req.generation) || req.generation < 1)
+    return serverFailure("INVALID_SCOPE", 400, "Server and generation are required");
+  const servers = nk.sqlQuery(`SELECT server_id,display_name,status,generation,revision,
+        exp_multiplier_bps,level_cap,season_unlocks,config_version
+        FROM game_servers WHERE server_id=$1`, [req.server_id]);
+  if (!servers.length) return serverFailure("SERVER_NOT_FOUND", 404, "Server not found");
+  const server = servers[0];
+  if (Number(server.generation) !== req.generation)
+    return serverFailure("GENERATION_MISMATCH", 409, "Server generation changed");
+  const installed = nk.sqlQuery("SELECT to_regclass('public.thien_dao_boss_instances')::TEXT AS table_name", []);
+  if (!installed.length || !installed[0].table_name)
+    return serverFailure("BOSS_SCHEMA_UNAVAILABLE", 503, "Boss schema is not installed");
+  const bosses = nk.sqlQuery(`SELECT season_id,boss_id,status,hp::TEXT AS hp,max_hp::TEXT AS max_hp,
+        regen_hp_per_second::TEXT AS regen_hp_per_second,hp_version::TEXT AS hp_version,
+        config_version::TEXT AS config_version,last_regen_at,passed_at,finisher_id,updated_at
+        FROM thien_dao_boss_instances WHERE server_id=$1 AND generation=$2
+        ORDER BY season_id DESC LIMIT 20`, [req.server_id, req.generation]);
+  const streamInstalled = nk.sqlQuery("SELECT to_regclass('log_economy.thien_dao_stream_delivery')::TEXT AS table_name", []);
+  let realtime = null;
+  if (streamInstalled.length && streamInstalled[0].table_name) {
+    const rows = nk.sqlQuery(
+      `SELECT d.season_id,d.has_pending,d.last_sent_version::TEXT AS last_sent_version,
+          d.last_sent_at,d.lease_until,
+          (SELECT count(*)::INT FROM log_economy.thien_dao_outbox o
+            WHERE o.server_id=d.server_id AND o.generation=d.generation
+              AND o.season_id=d.season_id AND o.dispatched_at IS NULL) AS pending_events,
+          (SELECT GREATEST(0,EXTRACT(EPOCH FROM (clock_timestamp()-min(o.created_at)))::INT)
+            FROM log_economy.thien_dao_outbox o WHERE o.server_id=d.server_id
+              AND o.generation=d.generation AND o.season_id=d.season_id
+              AND o.dispatched_at IS NULL) AS oldest_pending_seconds
+          FROM log_economy.thien_dao_stream_delivery d
+          WHERE d.server_id=$1 AND d.generation=$2 ORDER BY d.season_id DESC LIMIT 20`,
+      [req.server_id, req.generation]
+    );
+    realtime = { enabled: ((_a = ctx.env) == null ? void 0 : _a.THIEN_DAO_REALTIME_ENABLED) === "true", scopes: rows };
+  }
+  const sanity = nk.sqlQuery(`SELECT f.season_id,
+      count(*) FILTER (WHERE f.status='started')::INT AS active_fights,
+      count(*) FILTER (WHERE f.status='settled')::INT AS settled_fights,
+      count(*) FILTER (WHERE f.verdict='accepted')::INT AS accepted_reports,
+      count(*) FILTER (WHERE f.verdict='flagged')::INT AS flagged_reports,
+      count(*) FILTER (WHERE f.verdict='flagged' AND q.fight_id IS NULL)::INT AS pending_reviews,
+      count(*) FILTER (WHERE q.decision='rejected')::INT AS rejected_reviews,
+      count(*) FILTER (WHERE f.verdict='rejected')::INT AS rejected_reports,
+      count(*) FILTER (WHERE f.status='started' AND f.expires_at<clock_timestamp())::INT AS overdue_fights,
+      max(f.settled_at) AS last_report_at
+      FROM log_economy.thien_dao_fight f
+      LEFT JOIN log_economy.thien_dao_report_review q ON q.fight_id=f.fight_id
+      WHERE f.server_id=$1 AND f.generation=$2 AND f.started_at>=clock_timestamp()-interval '7 days'
+      GROUP BY f.season_id ORDER BY f.season_id DESC LIMIT 20`, [req.server_id, req.generation]);
+  return JSON.stringify({
+    success: true,
+    combat_ready: ((_b = ctx.env) == null ? void 0 : _b.THIEN_DAO_COMBAT_READY) === "true",
+    server: {
+      server_id: server.server_id,
+      display_name: server.display_name,
+      status: server.status,
+      generation: Number(server.generation),
+      revision: String(server.revision),
+      exp_multiplier_bps: Number(server.exp_multiplier_bps),
+      level_cap: Number(server.level_cap),
+      season_unlocks: server.season_unlocks,
+      config_version: server.config_version === null ? null : String(server.config_version)
+    },
+    bosses: bosses.map((boss) => Object.assign({}, boss, { finisher_id: boss.finisher_id || null })),
+    realtime,
+    sanity
+  });
+};
+const adminThienDaoReports = (ctx, _logger, nk, payload) => {
+  const denied = requireServerAdmin(ctx);
+  if (denied) return denied;
+  let req;
+  try {
+    req = serverRequest(payload);
+  } catch (_e) {
+    return serverFailure("INVALID_REQUEST", 400, "Invalid JSON");
+  }
+  if (typeof req.server_id !== "string" || !/^[a-z][a-z0-9_]{0,31}$/.test(req.server_id) || !Number.isSafeInteger(req.generation) || req.generation < 1 || typeof req.season_id !== "string" || !/^[a-z][a-z0-9_]{0,63}$/.test(req.season_id) || req.review_state !== void 0 && req.review_state !== "open" && req.review_state !== "rejected" || req.fight_id !== void 0 && (typeof req.fight_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(req.fight_id)))
+    return serverFailure("INVALID_SCOPE", 400, "Boss report scope invalid");
+  const servers = nk.sqlQuery("SELECT generation FROM game_servers WHERE server_id=$1", [req.server_id]);
+  if (!servers.length) return serverFailure("SERVER_NOT_FOUND", 404, "Server not found");
+  if (Number(servers[0].generation) !== req.generation)
+    return serverFailure("GENERATION_MISMATCH", 409, "Server generation changed");
+  if (req.fight_id !== void 0) {
+    const rows2 = nk.sqlQuery(
+      `SELECT f.fight_id::text AS fight_id,f.character_id::text AS character_id,
+          f.season_id,f.started_at,f.settled_at,r.report_hash,r.claimed_damage::text AS claimed_damage,
+          r.validated_damage::text AS validated_damage,r.applied_global_damage::text AS applied_global_damage,
+          array_to_json(r.reason_codes)::text AS reason_codes,r.report,
+          q.decision AS review_decision,q.reason AS review_reason,q.decided_at AS reviewed_at,
+          q.actor_id::text AS review_actor_id
+          FROM log_economy.thien_dao_fight f JOIN log_economy.thien_dao_damage_receipt r
+            ON r.fight_id=f.fight_id AND r.sequence=1
+          LEFT JOIN log_economy.thien_dao_report_review q ON q.fight_id=f.fight_id
+          WHERE f.server_id=$1 AND f.generation=$2 AND f.season_id=$3
+            AND f.verdict='flagged' AND f.fight_id=$4::uuid AND r.report IS NOT NULL`,
+      [req.server_id, req.generation, req.season_id, req.fight_id]
+    );
+    if (!rows2.length) return serverFailure("REPORT_NOT_FOUND", 404, "Flagged report not found");
+    return JSON.stringify({ success: true, report: Object.assign({}, rows2[0], {
+      report: parseJsonb(rows2[0].report),
+      reason_codes: parseJsonb(rows2[0].reason_codes)
+    }) });
+  }
+  const rows = nk.sqlQuery(
+    `SELECT f.fight_id::text AS fight_id,f.character_id::text AS character_id,
+      f.season_id,f.started_at,f.settled_at,r.report_hash,
+      r.claimed_damage::text AS claimed_damage,array_to_json(r.reason_codes)::text AS reason_codes,
+      octet_length(r.report::text) AS report_bytes,
+      q.decision AS review_decision,q.reason AS review_reason,q.decided_at AS reviewed_at
+      FROM log_economy.thien_dao_fight f JOIN log_economy.thien_dao_damage_receipt r
+        ON r.fight_id=f.fight_id AND r.sequence=1
+      LEFT JOIN log_economy.thien_dao_report_review q ON q.fight_id=f.fight_id
+      WHERE f.server_id=$1 AND f.generation=$2 AND f.season_id=$3
+        AND f.verdict='flagged' AND r.report IS NOT NULL
+        AND (($4='open' AND q.fight_id IS NULL) OR ($4='rejected' AND q.decision='rejected'))
+      ORDER BY f.settled_at DESC,f.fight_id DESC LIMIT 20`,
+    [req.server_id, req.generation, req.season_id, req.review_state || "open"]
+  );
+  return JSON.stringify({ success: true, reports: rows.map((row) => Object.assign(
+    {},
+    row,
+    { reason_codes: parseJsonb(row.reason_codes) }
+  )) });
+};
+const adminThienDaoRejectReport = (ctx, _logger, nk, payload) => {
+  const denied = requireServerAdmin(ctx);
+  if (denied) return denied;
+  let req;
+  try {
+    req = serverRequest(payload);
+  } catch (_e) {
+    return serverFailure("INVALID_REQUEST", 400, "Invalid JSON");
+  }
+  if (typeof req.server_id !== "string" || !/^[a-z][a-z0-9_]{0,31}$/.test(req.server_id) || !Number.isSafeInteger(req.generation) || req.generation < 1 || req.season_id !== "season_1" || typeof req.fight_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(req.fight_id) || typeof req.expected_revision !== "string" || !/^[1-9][0-9]{0,18}$/.test(req.expected_revision) || typeof req.request_id !== "string" || !/^[A-Za-z0-9_-]{8,100}$/.test(req.request_id) || typeof req.reason !== "string" || !req.reason.trim() || req.reason.length > 500)
+    return serverFailure("INVALID_REQUEST", 400, "Invalid report review");
+  const rows = nk.sqlQuery(
+    `SELECT public.thien_dao_admin_reject_report($1::uuid,$2,$3,$4,$5::uuid,$6::bigint,$7,$8)::text AS result`,
+    [
+      ctx.userId,
+      req.server_id,
+      req.generation,
+      req.season_id,
+      req.fight_id,
+      req.expected_revision,
+      req.request_id,
+      req.reason.trim()
+    ]
+  );
+  if (!rows.length || typeof rows[0].result !== "string") return serverFailure("REVIEW_FAILED", 503, "Review receipt unavailable");
+  return rows[0].result;
+};
+const adminThienDaoProvision = (ctx, _logger, nk, payload) => {
+  const denied = requireServerAdmin(ctx);
+  if (denied) return denied;
+  let req;
+  try {
+    req = serverRequest(payload);
+  } catch (_e) {
+    return serverFailure("INVALID_REQUEST", 400, "Invalid JSON");
+  }
+  if (typeof req.server_id !== "string" || !/^[a-z][a-z0-9_]{0,31}$/.test(req.server_id) || !Number.isSafeInteger(req.generation) || req.generation < 1 || typeof req.expected_revision !== "string" || !/^[1-9][0-9]{0,18}$/.test(req.expected_revision) || typeof req.request_id !== "string" || !/^[A-Za-z0-9_-]{8,100}$/.test(req.request_id) || typeof req.reason !== "string" || !req.reason.trim() || req.reason.length > 500)
+    return serverFailure("INVALID_REQUEST", 400, "Invalid provision request");
+  const rows = nk.sqlQuery(
+    `SELECT public.thien_dao_admin_provision($1::uuid,$2,$3,$4::bigint,$5,$6)::text AS result`,
+    [ctx.userId, req.server_id, req.generation, req.expected_revision, req.request_id, req.reason.trim()]
+  );
+  if (!rows.length || typeof rows[0].result !== "string") return serverFailure("PROVISION_FAILED", 503, "Provision receipt unavailable");
+  return rows[0].result;
+};
+const adminThienDaoTransition = (ctx, _logger, nk, payload) => {
+  const denied = requireServerAdmin(ctx);
+  if (denied) return denied;
+  let req;
+  try {
+    req = serverRequest(payload);
+  } catch (_e) {
+    return serverFailure("INVALID_REQUEST", 400, "Invalid JSON");
+  }
+  if (typeof req.server_id !== "string" || !/^[a-z][a-z0-9_]{0,31}$/.test(req.server_id) || !Number.isSafeInteger(req.generation) || req.generation < 1 || typeof req.season_id !== "string" || !/^[a-z][a-z0-9_]{0,63}$/.test(req.season_id) || typeof req.expected_revision !== "string" || !/^[1-9][0-9]{0,18}$/.test(req.expected_revision) || typeof req.request_id !== "string" || !/^[A-Za-z0-9_-]{8,100}$/.test(req.request_id) || typeof req.reason !== "string" || !req.reason.trim() || req.reason.length > 500 || ["activate", "pause", "resume"].indexOf(req.action) < 0)
+    return serverFailure("INVALID_REQUEST", 400, "Invalid boss transition");
+  const combatReady = ctx.env && ctx.env.THIEN_DAO_COMBAT_READY === "true";
+  if ((req.action === "activate" || req.action === "resume") && !combatReady)
+    return serverFailure("COMBAT_NOT_READY", 409, "Boss combat settlement is not enabled");
+  const rows = nk.sqlQuery(
+    `SELECT public.thien_dao_admin_transition($1::uuid,$2,$3,$4,$5::bigint,$6,$7,$8,$9)::text AS result`,
+    [
+      ctx.userId,
+      req.server_id,
+      req.generation,
+      req.season_id,
+      req.expected_revision,
+      req.request_id,
+      req.reason.trim(),
+      req.action,
+      combatReady
+    ]
+  );
+  if (!rows.length || typeof rows[0].result !== "string") return serverFailure("TRANSITION_FAILED", 503, "Boss transition receipt unavailable");
+  return rows[0].result;
+};
+const adminThienDaoSetExpBenefit = (ctx, _logger, nk, payload) => {
+  const denied = requireServerAdmin(ctx);
+  if (denied) return denied;
+  let req;
+  try {
+    req = serverRequest(payload);
+  } catch (_e) {
+    return serverFailure("INVALID_REQUEST", 400, "Invalid JSON");
+  }
+  if (typeof req.server_id !== "string" || !/^[a-z][a-z0-9_]{0,31}$/.test(req.server_id) || !Number.isSafeInteger(req.generation) || req.generation < 1 || req.season_id !== "season_1" || typeof req.expected_revision !== "string" || !/^[1-9][0-9]{0,18}$/.test(req.expected_revision) || typeof req.request_id !== "string" || !/^[A-Za-z0-9_-]{8,100}$/.test(req.request_id) || typeof req.reason !== "string" || !req.reason.trim() || req.reason.length > 500 || !Number.isSafeInteger(req.exp_multiplier_bps) || req.exp_multiplier_bps < 10001 || req.exp_multiplier_bps > 1e5)
+    return serverFailure("INVALID_REQUEST", 400, "Invalid EXP benefit request");
+  const rows = nk.sqlQuery(
+    `SELECT public.thien_dao_admin_set_exp_benefit($1::uuid,$2,$3,$4,$5::bigint,$6,$7,$8)::text AS result`,
+    [
+      ctx.userId,
+      req.server_id,
+      req.generation,
+      req.season_id,
+      req.expected_revision,
+      req.request_id,
+      req.reason.trim(),
+      req.exp_multiplier_bps
+    ]
+  );
+  if (!rows.length || typeof rows[0].result !== "string") return serverFailure("BENEFIT_UPDATE_FAILED", 503, "Benefit receipt unavailable");
+  return rows[0].result;
+};
 function rpcAdminWhoami(ctx, _l, _n, _p) {
   if (!ctx.userId) throw { message: "Authentication required", code: 16 };
   if (!isConfigAdmin(ctx)) throw { message: "Forbidden", code: 7 };
@@ -1928,7 +2167,9 @@ function createServerLifecycleTables(nk) {
       INSERT INTO server_generation_snapshots(server_id,generation,plan_id) VALUES(p.server_id,p.generation,pid) ON CONFLICT DO NOTHING;
       IF p.action='reset' THEN
         UPDATE player_characters SET status='retired' WHERE server_id=p.server_id AND generation=p.generation;
-        UPDATE game_servers SET generation=generation+1,revision=revision+1,updated_at=NOW() WHERE server_id=p.server_id;
+        UPDATE game_servers SET generation=generation+1,revision=revision+1,
+          exp_multiplier_bps=10000,level_cap=99,season_unlocks='{}'::jsonb,updated_at=NOW()
+          WHERE server_id=p.server_id;
         UPDATE server_lifecycle_jobs SET status='succeeded',phase='complete',finished_at=NOW() WHERE id=jid;
       ELSE
         IF p.action='delete' THEN UPDATE game_servers SET status='deleting',revision=revision+1,updated_at=NOW() WHERE server_id=p.server_id; END IF;
@@ -2322,6 +2563,25 @@ const createServerCharacter = (ctx, logger, nk, payload) => {
   return JSON.stringify({ success: true, server_id: req.server_id, generation: req.generation, created: reserved.length > 0 });
 };
 
+var __defProp = Object.defineProperty;
+var __defProps = Object.defineProperties;
+var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
+var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __propIsEnum = Object.prototype.propertyIsEnumerable;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __spreadValues = (a, b) => {
+  for (var prop in b || (b = {}))
+    if (__hasOwnProp.call(b, prop))
+      __defNormalProp(a, prop, b[prop]);
+  if (__getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(b)) {
+      if (__propIsEnum.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    }
+  return a;
+};
+var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 function createServerRegistryTables(nk) {
   nk.sqlExec(`CREATE TABLE IF NOT EXISTS game_servers (
         server_id TEXT PRIMARY KEY CHECK(server_id ~ '^[a-z][a-z0-9_]{0,31}$'),
@@ -2350,6 +2610,10 @@ function createServerRegistryTables(nk) {
         before_revision BIGINT, after_revision BIGINT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
     ALTER TABLE game_servers ADD COLUMN IF NOT EXISTS active_requests INT NOT NULL DEFAULT 0 CHECK(active_requests>=0);`, []);
+  nk.sqlExec(`ALTER TABLE game_servers
+      ADD COLUMN IF NOT EXISTS exp_multiplier_bps INT NOT NULL DEFAULT 10000 CHECK(exp_multiplier_bps BETWEEN 10000 AND 100000),
+      ADD COLUMN IF NOT EXISTS level_cap INT NOT NULL DEFAULT 99 CHECK(level_cap BETWEEN 99 AND 200),
+      ADD COLUMN IF NOT EXISTS season_unlocks JSONB NOT NULL DEFAULT '{}'::jsonb CHECK(jsonb_typeof(season_unlocks)='object')`, []);
   createServerLifecycleTables(nk);
 }
 function withServerRequest(nk, context, action) {
@@ -2369,6 +2633,1396 @@ function serverRequest(payload) {
   const req = JSON.parse(payload || "{}");
   if (!req || typeof req !== "object" || Array.isArray(req)) throw new Error("Invalid request");
   return req;
+}
+function thienDaoRules(nk) {
+  var _a;
+  const cached = nk.__c308Rules;
+  if (cached) return cached;
+  const rules = readContentConfig(nk, "thien_dao");
+  const gate = rules.eligibility || {}, quota = rules.weekly_attempts || {}, bonuses = quota.vip_bonus_by_level;
+  const combat = rules.boss_combat || {}, enrage = combat.enrage || {}, reference = rules.boss_stats_reference || {};
+  const benefits = rules.pass_benefits || {};
+  const elements = ["metal", "wood", "water", "fire", "earth"];
+  const lawStats = ((_a = combat.than_luan) == null ? void 0 : _a.stats) || {};
+  const lawValid = !combat.than_luan || Number.isSafeInteger(combat.than_luan.level) && combat.than_luan.level >= 1 && combat.than_luan.level <= 100 && typeof combat.than_luan.aura_id === "string" && combat.than_luan.aura_id.length > 0 && ["persistent_damage_reduction", "dot_damage_reduction", "control_duration_reduction"].every((k) => typeof lawStats[k] === "number" && Number.isFinite(lawStats[k]) && lawStats[k] >= 0 && lawStats[k] <= 0.95);
+  const skillLevelValid = combat.skill_level === void 0 || Number.isSafeInteger(combat.skill_level) && combat.skill_level >= 1 && combat.skill_level <= 5;
+  const skillLevelsValid = Array.isArray(combat.skills) && combat.skills.every((s) => s.levels === void 0 || Array.isArray(s.levels) && s.levels.length === 5 && s.levels.every((row, idx) => row && row.level === idx + 1));
+  if (rules.version !== 1 || rules.season_id !== "season_1" || rules.boss_id !== "thien_dao_ha_gioi" || rules.boss_level !== 100 || gate.user_level !== 99 || !Number.isSafeInteger(gate.ascension_exp_required) || gate.ascension_exp_required < 1 || gate.ascension_progress_bps !== 9999 || quota.base !== 3 || quota.timezone !== "Asia/Ho_Chi_Minh" || !Array.isArray(bonuses) || bonuses.length !== 13 || bonuses[0] !== 0 || bonuses.some((v, i) => !Number.isSafeInteger(v) || v < 0 || v > 97 || i > 0 && v < bonuses[i - 1]) || !Number.isSafeInteger(combat.arena_duration_seconds) || combat.arena_duration_seconds < 60 || combat.arena_duration_seconds > 600 || !Number.isSafeInteger(combat.shared_max_hp) || combat.shared_max_hp < 1 || combat.shared_max_hp > Number.MAX_SAFE_INTEGER || !Number.isSafeInteger(combat.regen_hp_per_second) || combat.regen_hp_per_second < 0 || combat.regen_hp_per_second > combat.shared_max_hp / 3600 || !Array.isArray(combat.defensive_elements) || combat.defensive_elements.length !== 5 || combat.defensive_elements.some((v, i) => v !== elements[i]) || !Array.isArray(combat.skills) || combat.skills.length !== 6 || combat.skills.some((v, i) => !v || v.slot !== "s" + i || !elements.includes(v.element) && v.element !== "neutral") || !lawValid || !skillLevelValid || !skillLevelsValid || enrage.starts_after_seconds !== 90 || !Number.isSafeInteger(enrage.ramp_interval_seconds) || enrage.ramp_interval_seconds < 5 || enrage.ramp_interval_seconds > 60 || !Number.isSafeInteger(enrage.resistance_per_step_bps) || enrage.resistance_per_step_bps < 0 || !Number.isSafeInteger(enrage.max_resistance_bps) || enrage.max_resistance_bps < 0 || enrage.max_resistance_bps > 9e3 || enrage.resistance_per_step_bps > enrage.max_resistance_bps || !Number.isSafeInteger(benefits.exp_multiplier_bps) || benefits.exp_multiplier_bps <= 1e4 || benefits.exp_multiplier_bps > 1e5 || benefits.level_cap !== 200 || benefits.heavenly_map !== true || typeof benefits.heavenly_heroes !== "boolean" || !reference.level_100_attributes || !["hp", "atk", "def"].every((k) => Number.isSafeInteger(reference.level_100_attributes[k]) && reference.level_100_attributes[k] > 0) || !Number.isFinite(reference.level_100_attributes.crit_rate) || reference.level_100_attributes.crit_rate < 0 || reference.level_100_attributes.crit_rate > 1 || !Number.isFinite(reference.level_100_attributes.crit_damage) || reference.level_100_attributes.crit_damage < 1 || reference.level_100_attributes.crit_damage > 10 || !Number.isFinite(reference.level_100_attributes.dodge_rate) || reference.level_100_attributes.dodge_rate < 0 || reference.level_100_attributes.dodge_rate > 0.6 || reference.level_100_attributes.regen_percent_per_10s !== 0 || !Number.isFinite(reference.level_100_attributes.move_speed) || reference.level_100_attributes.move_speed < 0 || reference.level_100_attributes.move_speed > 1e3)
+    throw Error("THIEN_DAO_CONFIG_INVALID");
+  nk.__c308Rules = rules;
+  return rules;
+}
+function thienDaoWeek(now) {
+  const day = 864e5, offset = 7 * 36e5;
+  const localDay = Math.floor((now + offset) / day);
+  const monday = localDay - (localDay + 3) % 7;
+  return { start: monday * day - offset, next: (monday + 7) * day - offset };
+}
+function thienDaoChallengeRewardsValid(value) {
+  var _a, _b, _c, _d;
+  const fragment = [
+    "talisman_fragment_26",
+    "talisman_fragment_27",
+    "talisman_fragment_28",
+    "talisman_fragment_29",
+    "talisman_fragment_30"
+  ];
+  const stone = ["rune_metal_high", "rune_wood_high", "rune_water_high", "rune_fire_high", "rune_earth_high"];
+  const exactPool = (actual, expected) => Array.isArray(actual) && actual.length === expected.length && expected.every((id) => actual.includes(id));
+  const loss = value == null ? void 0 : value.loss, win = value == null ? void 0 : value.win;
+  return (value == null ? void 0 : value.exp_basis) === "ascension_exp_required" && exactPool(value.talisman_fragment_pool, fragment) && exactPool(value.element_stone_pool, stone) && value.heavenly_crystal_item_id === "talisman_heavenly_crystal_high" && value.law_fragment_item_id === "law_fragment_high" && (loss == null ? void 0 : loss.exp_bps) === 150 && ((_a = loss == null ? void 0 : loss.talisman_fragment_quantity) == null ? void 0 : _a.min) === 1 && ((_b = loss == null ? void 0 : loss.talisman_fragment_quantity) == null ? void 0 : _b.max) === 5 && (loss == null ? void 0 : loss.element_stone_quantity) === 50 && (loss == null ? void 0 : loss.heavenly_crystal_quantity) === 50 && (loss == null ? void 0 : loss.law_fragment_quantity) === 50 && (win == null ? void 0 : win.exp_bps) === 1e4 && ((_c = win == null ? void 0 : win.talisman_fragment_quantity) == null ? void 0 : _c.min) === 100 && ((_d = win == null ? void 0 : win.talisman_fragment_quantity) == null ? void 0 : _d.max) === 100 && (win == null ? void 0 : win.element_stone_quantity) === 200 && (win == null ? void 0 : win.heavenly_crystal_quantity) === 200 && (win == null ? void 0 : win.law_fragment_quantity) === 200;
+}
+const thienDaoStatus = (ctx, logger, nk, payload) => {
+  var _a;
+  let req;
+  try {
+    req = serverRequest(payload);
+  } catch (_e) {
+    return serverFailure("INVALID_REQUEST", 400, "Invalid JSON");
+  }
+  const scope = characterContext(nk);
+  if (!scope || req.server_id !== scope.serverId || req.generation !== scope.generation)
+    return serverFailure("SERVER_SCOPE_REQUIRED", 409, "Select an active server character");
+  let rules;
+  try {
+    rules = thienDaoRules(nk);
+  } catch (_e) {
+    return serverFailure("BOSS_CONFIG_UNAVAILABLE", 503, "Boss configuration unavailable");
+  }
+  try {
+    if (rules.challenge_rewards) thienDaoRecoverChallengeRewards(ctx, nk, scope.serverId, scope.generation, rules.season_id);
+  } catch (error) {
+    logger.warn(JSON.stringify({ event: "thien_dao.reward_recovery_pending", reason: String(error) }));
+    return serverFailure("BOSS_REWARD_PENDING", 503, "Challenge reward recovery pending");
+  }
+  const profile = nk.storageRead([{ collection: "player_profiles", key: "main", userId: ctx.userId }])[0];
+  if (!profile) return serverFailure("CHARACTER_NOT_READY", 409, "Character profile unavailable");
+  const level = Number(profile.value.level || 1), exp = Number(profile.value.exp || 0);
+  const target = rules.eligibility.ascension_exp_required;
+  const progress = Math.max(0, Math.min(1e4, Math.floor(exp * 1e4 / target)));
+  const eligible = level >= 99 && progress >= 9999;
+  const vip = readVipProgress(nk, ctx.userId, monetizationMode(ctx));
+  if (!vip.configured || !Number.isSafeInteger(vip.level) || vip.level < 0 || vip.level > 12)
+    return serverFailure("VIP_CONFIG_UNAVAILABLE", 503, "VIP configuration unavailable");
+  const week = thienDaoWeek(Date.now());
+  try {
+    const benefits = nk.sqlQuery(
+      `SELECT exp_multiplier_bps,level_cap,season_unlocks,revision::text AS revision
+          FROM game_servers WHERE server_id=$1 AND generation=$2 AND status='open'`,
+      [scope.serverId, scope.generation]
+    );
+    if (!benefits.length) return serverFailure("SERVER_UNAVAILABLE", 409, "Server unavailable");
+    const boss = nk.sqlQuery(
+      `SELECT boss_id,status,hp::text AS hp,
+          (CASE WHEN status='active' THEN LEAST(max_hp::numeric,
+            hp::numeric+regen_hp_per_second::numeric*GREATEST(0,FLOOR(EXTRACT(EPOCH FROM (clock_timestamp()-last_regen_at)))))
+            ELSE hp::numeric END)::bigint::text AS effective_hp,
+          max_hp::text AS max_hp,
+          regen_hp_per_second::text AS regen_hp_per_second,hp_version::text AS hp_version,
+          config_version::text AS config_version,last_regen_at,passed_at
+          FROM thien_dao_boss_instances WHERE server_id=$1 AND generation=$2 AND season_id=$3`,
+      [scope.serverId, scope.generation, rules.season_id]
+    );
+    const quota = nk.sqlQuery(
+      `SELECT max_attempts,used_attempts,revision::text AS revision
+          FROM thien_dao_weekly_attempts WHERE server_id=$1 AND generation=$2 AND season_id=$3
+          AND week_start_ms=$4 AND character_id=$5::uuid`,
+      [scope.serverId, scope.generation, rules.season_id, week.start, ctx.userId]
+    );
+    const max = Math.max(
+      rules.weekly_attempts.base + rules.weekly_attempts.vip_bonus_by_level[vip.level],
+      quota.length ? Number(quota[0].max_attempts) : 0
+    );
+    const used = quota.length ? Number(quota[0].used_attempts) : 0;
+    return JSON.stringify({
+      success: true,
+      server_id: scope.serverId,
+      generation: scope.generation,
+      season_id: rules.season_id,
+      boss: boss.length ? boss[0] : null,
+      benefits: benefits[0],
+      combat_ready: ((_a = ctx.env) == null ? void 0 : _a.THIEN_DAO_COMBAT_READY) === "true",
+      eligibility: { level, exp, ascension_exp_required: target, progress_bps: progress, required_bps: 9999, eligible },
+      attempts: {
+        week_start_ms: week.start,
+        next_reset_ms: week.next,
+        vip_level: vip.level,
+        max,
+        used,
+        remaining: Math.max(0, max - used),
+        revision: quota.length ? quota[0].revision : null
+      }
+    });
+  } catch (_e) {
+    return serverFailure("BOSS_SCHEMA_UNAVAILABLE", 503, "Boss schema unavailable");
+  }
+};
+function thienDaoBuildCombat(nk, userId, heroId) {
+  var _a, _b, _c, _d, _e;
+  const rows = nk.storageRead([
+    { collection: "player_profiles", key: "main", userId },
+    { collection: "player_heroes", key: "states", userId },
+    { collection: "player_inventory", key: "items", userId }
+  ]);
+  const profile = (_a = rows.find((row) => row.collection === "player_profiles")) == null ? void 0 : _a.value;
+  const heroes = (_b = rows.find((row) => row.collection === "player_heroes")) == null ? void 0 : _b.value;
+  const inventory = (_c = rows.find((row) => row.collection === "player_inventory")) == null ? void 0 : _c.value;
+  const state = cpArray(heroes == null ? void 0 : heroes.heroes).find((hero2) => hero2.hero_id === heroId && hero2.owned === true);
+  if (!profile || !inventory || !Array.isArray(inventory.items) || !state || !state.current_attribute || typeof state.current_attribute !== "object") throw Error("COMBAT_PROFILE_INCOMPLETE");
+  const catalog = readCombatPowerCatalog(nk);
+  const hero = catalog.heroes.find((entry) => entry.id === heroId);
+  const skillPoolRows = nk.sqlQuery("SELECT skill_pool FROM game_heroes WHERE id=$1", [heroId]);
+  const startingSkills = cpArray(hero == null ? void 0 : hero.starting_skills), skillPool = cpArray((_d = skillPoolRows[0]) == null ? void 0 : _d.skill_pool);
+  if (!hero || !startingSkills.length || !skillPool.length)
+    throw Error("COMBAT_HERO_CATALOG_INCOMPLETE:" + catalog.heroes.length + ":" + Boolean(hero) + ":" + startingSkills.length + ":" + skillPool.length);
+  const rawEquipped = inventory.items.filter((item) => {
+    var _a2;
+    return item && item.is_equipped === true && Number((_a2 = item.quantity) != null ? _a2 : 1) > 0;
+  });
+  const equipped = cpEquipped(inventory.items, catalog.items);
+  if (rawEquipped.length !== equipped.length || rawEquipped.length > 1) throw Error("COMBAT_EQUIPMENT_INCOMPLETE");
+  const elementProfile = { affinities: cpObject(profile.element_affinities), levels: cpObject(profile.elements) };
+  const base = cpApplyEquipment(
+    cpObject(state.current_attribute),
+    equipped,
+    catalog.progression.combat_power,
+    catalog.progression.element_combat
+  );
+  const meridian = typeof mrdBattleSnapshot === "function" ? mrdBattleSnapshot(nk, userId, profile) : {};
+  const attributes = typeof mrdApplyStatsToAttributes === "function" && Object.keys(cpObject(meridian.stats)).length ? mrdApplyStatsToAttributes(
+    base,
+    cpObject(meridian.stats),
+    catalog.progression.element_combat,
+    catalog.progression.combat_power
+  ) : base;
+  const lawConfig = thanLuanConfig(nk);
+  Object.assign(attributes, thanLuanStats(profile, lawConfig));
+  if (!(Number(attributes.hp) > 0) || !(Number(attributes.atk) > 0) || Object.values(attributes).some((value) => typeof value === "number" && !Number.isFinite(value))) throw Error("COMBAT_ATTRIBUTES_INVALID");
+  const starting = startingSkills.map((entry) => typeof entry === "string" ? entry : (entry == null ? void 0 : entry.skill_id) || (entry == null ? void 0 : entry.id)).find((id) => typeof id === "string" && skillPool.includes(id));
+  if (!starting) throw Error("COMBAT_STARTING_SKILL_MISSING");
+  const definition = {
+    id: hero.id,
+    element: hero.element,
+    auto_basic_attack: hero.auto_basic_attack,
+    attributes: cpObject(hero.attributes),
+    level_up_stats: cpObject(hero.level_up_stats),
+    starting_skills: startingSkills,
+    skill_pool: skillPool
+  };
+  const heroLevel = Math.max(1, typeof progressionMaxHeroLevel === "function" ? Math.min(progressionMaxHeroLevel(nk), Number(state.level) || 1) : Number(state.level) || 1);
+  let prep = {};
+  try {
+    prep = ((_e = readContentConfig(nk, "trial_tower")) == null ? void 0 : _e.preparation) || {};
+  } catch (_e2) {
+    prep = {};
+  }
+  const combatLevel = Number(prep.combat_level) || 20;
+  const upgradeCount = Number(prep.upgrade_count) || 19;
+  const countdownSec = Number(prep.countdown_sec) || 5;
+  const supports = Array.isArray(prep.supports) ? prep.supports : [];
+  const draftCatalog = typeof towerHeroDraftCatalog === "function" ? towerHeroDraftCatalog(nk, heroId, heroLevel, supports, combatLevel) : [];
+  const weights = typeof cardOfferWeights === "function" ? cardOfferWeights(catalog.progression) : { skill: 70, buff: 20, effect: 10 };
+  return {
+    hero_state: state,
+    hero_definition: definition,
+    equipped_items: rawEquipped,
+    element_profile: elementProfile,
+    law_state: cpObject(profile.than_luan),
+    meridian_progress: cpObject(profile.meridian_progress),
+    attributes,
+    skill_levels: { [starting]: 1 },
+    meridian_snapshot: meridian,
+    than_luan_snapshot: thanLuanBattleSnapshot(profile, lawConfig),
+    hero_level: heroLevel,
+    combat_level: combatLevel,
+    upgrade_count: upgradeCount,
+    countdown_sec: countdownSec,
+    draft_catalog: draftCatalog,
+    card_category_weights: weights,
+    combat_power_rules: cpObject(catalog.progression.combat_power),
+    element_combat_rules: cpObject(catalog.progression.element_combat),
+    combat_speed_rules: cpObject(catalog.progression.combat_speed)
+  };
+}
+const thienDaoStart = (ctx, logger, nk, payload) => {
+  var _a;
+  let req;
+  try {
+    req = serverRequest(payload);
+  } catch (_e) {
+    return serverFailure("INVALID_REQUEST", 400, "Invalid JSON");
+  }
+  const scope = characterContext(nk);
+  if (!scope || req.server_id !== scope.serverId || req.generation !== scope.generation)
+    return serverFailure("SERVER_SCOPE_REQUIRED", 409, "Select an active server character");
+  if (typeof req.hero_id !== "string" || !/^[a-z][a-z0-9_]{0,79}$/.test(req.hero_id) || typeof req.request_id !== "string" || !/^[A-Za-z0-9_-]{8,100}$/.test(req.request_id))
+    return serverFailure("INVALID_REQUEST", 400, "Hero and request ID required");
+  if (((_a = ctx.env) == null ? void 0 : _a.THIEN_DAO_COMBAT_READY) !== "true")
+    return serverFailure("COMBAT_NOT_READY", 503, "Boss combat is not available yet");
+  let rules;
+  try {
+    rules = thienDaoRules(nk);
+  } catch (_e) {
+    return serverFailure("BOSS_CONFIG_UNAVAILABLE", 503, "Boss configuration unavailable");
+  }
+  if (!thienDaoChallengeRewardsValid(rules.challenge_rewards))
+    return serverFailure("BOSS_REWARD_CONFIG_UNAVAILABLE", 503, "Challenge rewards unavailable");
+  const vip = readVipProgress(nk, ctx.userId, monetizationMode(ctx));
+  if (!vip.configured || !Number.isSafeInteger(vip.level) || vip.level < 0 || vip.level > 12)
+    return serverFailure("VIP_CONFIG_UNAVAILABLE", 503, "VIP configuration unavailable");
+  const granted = rules.weekly_attempts.base + rules.weekly_attempts.vip_bonus_by_level[vip.level];
+  try {
+    let build = null;
+    try {
+      build = thienDaoBuildCombat(nk, ctx.userId, req.hero_id);
+    } catch (error) {
+      logger.warn(JSON.stringify({ event: "thien_dao.build_unavailable", reason: String(error) }));
+      build = null;
+    }
+    const rows = nk.sqlQuery(
+      `SELECT public.thien_dao_admit_fight_built($1::uuid,$2,$3,$4,$5,$6,$7,$8,$9::jsonb) AS result`,
+      [
+        ctx.userId,
+        scope.serverId,
+        scope.generation,
+        rules.season_id,
+        req.hero_id,
+        req.request_id,
+        granted,
+        rules.eligibility.ascension_exp_required,
+        build ? JSON.stringify(build) : null
+      ]
+    );
+    const result = rows.length ? parseJsonb(rows[0].result) : null;
+    if (!result || typeof result !== "object") throw Error("ADMISSION_RESULT_INVALID");
+    return JSON.stringify(result);
+  } catch (_e) {
+    return serverFailure("BOSS_ADMISSION_UNAVAILABLE", 503, "Boss admission unavailable");
+  }
+};
+const thienDaoTalismanCast = (ctx, _logger, nk, payload) => {
+  let req;
+  try {
+    req = serverRequest(payload);
+  } catch (_e) {
+    return serverFailure("INVALID_REQUEST", 400, "Invalid JSON");
+  }
+  const scope = characterContext(nk);
+  if (!scope || req.server_id !== scope.serverId || req.generation !== scope.generation)
+    return serverFailure("SERVER_SCOPE_REQUIRED", 409, "Select an active server character");
+  if (typeof req.fight_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(req.fight_id) || !Number.isSafeInteger(req.cast_seq) || req.cast_seq < 1 || req.cast_seq > 100 || typeof req.skill_id !== "string" || !/^[a-zA-Z0-9_]{1,80}$/.test(req.skill_id))
+    return serverFailure("INVALID_REQUEST", 400, "Invalid talisman cast");
+  try {
+    const rows = nk.sqlQuery(
+      "SELECT public.thien_dao_cast_talisman($1::uuid,$2::uuid,$3,$4,$5,$6) AS result",
+      [req.fight_id, ctx.userId, scope.serverId, scope.generation, req.cast_seq, req.skill_id]
+    );
+    return JSON.stringify(rows.length ? parseJsonb(rows[0].result) : { success: false, reason: "CAST_UNAVAILABLE" });
+  } catch (_e) {
+    return serverFailure("CAST_UNAVAILABLE", 503, "Talisman cast unavailable");
+  }
+};
+function thienDaoRngInitial(seed, salt = 0) {
+  const low = seed % 4294967296;
+  const high = Math.floor(seed / 4294967296);
+  return (low ^ high ^ salt) >>> 0 || 1831565813;
+}
+function thienDaoRngNext(state) {
+  state = (state ^ state << 13) >>> 0;
+  state = (state ^ state >>> 17) >>> 0;
+  return (state ^ state << 5) >>> 0;
+}
+function thienDaoDamageCore(request, attacker, defender, attackProfile, defenseProfile, config, defenderMask, critRoll = 1) {
+  var _a, _b, _c;
+  const finite = (value, fallback = 0) => typeof value === "number" && Number.isFinite(value) ? value : fallback;
+  const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+  const element = String((_a = request == null ? void 0 : request.attack_element) != null ? _a : "neutral").trim().toLowerCase() || "neutral";
+  const raw = finite(request == null ? void 0 : request.raw_damage);
+  if (raw <= 0) return { damage: 0, critical: false };
+  if (!["neutral", "metal", "water", "wood", "fire", "earth", "thunder"].includes(element))
+    return { damage: 0, critical: false, error: "INVALID_ELEMENT" };
+  if ((request == null ? void 0 : request.damage_type) === "true") return { damage: raw, critical: false };
+  const elements = ["metal", "water", "wood", "fire", "earth"];
+  const matrix = config == null ? void 0 : config.matchup_modifier_pct;
+  if (elements.includes(element)) {
+    if (!matrix || typeof matrix !== "object" || elements.some((a) => elements.some((d) => {
+      var _a2;
+      return !Number.isFinite((_a2 = matrix == null ? void 0 : matrix[a]) == null ? void 0 : _a2[d]);
+    })))
+      return { damage: 0, critical: false, error: "INVALID_MATRIX" };
+  }
+  const outgoing = Math.max(1 + finite(request == null ? void 0 : request.outgoing_bonus), 0);
+  const rawAfter = raw * outgoing;
+  if (!Number.isFinite(rawAfter) || rawAfter <= 0) return { damage: 0, critical: false };
+  const rate = clamp(finite(attacker == null ? void 0 : attacker.crit_rate), 0, 1);
+  const critical = (request == null ? void 0 : request.allow_crit) !== false && rate > 0 && critRoll < rate;
+  const crit = critical ? Math.max(finite(attacker == null ? void 0 : attacker.crit_damage, 1), 1) + Math.max(finite(request == null ? void 0 : request.crit_damage_bonus), 0) : 1;
+  let counter = 0;
+  if (elements.includes(element)) {
+    const mask = defenderMask & 31;
+    let matchup = 1;
+    if (mask === 31) matchup = 1;
+    else if (mask === 0) matchup = 1.3;
+    else {
+      let safest = 1.3;
+      for (let d = 0; d < 5; d++) if (mask & 1 << d)
+        safest = Math.min(safest, 1 + matrix[element][elements[d]] * 0.01);
+      matchup = safest;
+    }
+    counter = (matchup - 1) * 100;
+  }
+  const amplify = (profile) => {
+    var _a2, _b2, _c2, _d;
+    const level = Math.max(Math.trunc(Number(((_a2 = profile == null ? void 0 : profile.levels) == null ? void 0 : _a2[element]) || 0)), 0);
+    if (config == null ? void 0 : config.root_levels) {
+      return finite((_c2 = (_b2 = config.root_levels) == null ? void 0 : _b2[element]) == null ? void 0 : _c2[String(level)]);
+    }
+    for (const tier of Array.isArray(config == null ? void 0 : config.level_amplification_tiers) ? config.level_amplification_tiers : [])
+      if (level >= Number(tier.level_min || 0) && level <= Number((_d = tier.level_max) != null ? _d : -1))
+        return finite(tier.base_pct) + (level - Number(tier.base_level || 0)) * finite(tier.per_level_pct);
+    return 0;
+  };
+  let elementMultiplier = 1;
+  if (element !== "neutral") {
+    const attackBonus = Math.max(finite((_b = attackProfile == null ? void 0 : attackProfile.affinities) == null ? void 0 : _b[element]), 0) * amplify(attackProfile) * 0.01;
+    const baseResistance = finite(config == null ? void 0 : config.affinity_resistance_ratio, 0.5) * Math.max(finite((_c = defenseProfile == null ? void 0 : defenseProfile.affinities) == null ? void 0 : _c[element]), 0) * (1 + amplify(defenseProfile) * 0.01);
+    const equipmentResistance = clamp(finite(defender == null ? void 0 : defender.element_resist_pct), 0, finite(config == null ? void 0 : config.talisman_resistance_cap_pct, 75));
+    const modifier = Math.max(finite(config == null ? void 0 : config.modifier_floor_pct, -80), attackBonus + counter - baseResistance - equipmentResistance);
+    elementMultiplier = Math.max(0, 1 + modifier * 0.01);
+  }
+  const ignore = clamp(finite(request == null ? void 0 : request.defense_ignore_pct), 0, 1);
+  const defense = Math.max(finite(defender == null ? void 0 : defender.def), 0) * (1 - ignore);
+  const beforeMinimum = rawAfter * crit * elementMultiplier * 100 / (100 + defense);
+  let damage = Math.max(beforeMinimum, 1);
+  damage *= 1 - clamp(finite(defender == null ? void 0 : defender.persistent_damage_reduction), 0, 0.95);
+  if ((request == null ? void 0 : request.is_dot) === true) damage *= 1 - clamp(finite(defender == null ? void 0 : defender.dot_damage_reduction), 0, 0.95);
+  if (element !== "neutral") damage *= 1 - clamp(finite(request == null ? void 0 : request.temporary_element_resistance), 0, 1);
+  return Number.isFinite(damage) ? { damage, critical } : { damage: 0, critical, error: "DAMAGE_OVERFLOW" };
+}
+function thienDaoDraftLegal(c, levels) {
+  if ((c == null ? void 0 : c.effect) && c.effect.type === "tactical_stat")
+    return Number(c.effect.value) > Number(levels["support:" + c.effect.stat] || 0);
+  return !(c == null ? void 0 : c.skill_id) || Number(levels[c.skill_id] || 0) < Number(c.max_level || 1) && (!c.required_skill || Number(levels[c.required_skill] || 0) > 0);
+}
+function thienDaoDraftApply(c, levels, attrs, baseAttrs, stateObj) {
+  if (c == null ? void 0 : c.skill_id) {
+    levels[c.skill_id] = Number(levels[c.skill_id] || 0) + 1;
+    return;
+  }
+  const eff = c == null ? void 0 : c.effect;
+  if (!eff) return;
+  if (eff.type === "tactical_stat") {
+    levels["support:" + eff.stat] = Number(eff.value);
+  } else if (eff.type === "cooldown_reduction") {
+    stateObj.cooldownScale = Math.max(0.2, stateObj.cooldownScale * (1 - Number(eff.value) / 100));
+  } else if (eff.type === "stat_percent" && typeof eff.stat === "string") {
+    const pct = Number(eff.value) / 100;
+    const base = Number((baseAttrs == null ? void 0 : baseAttrs[eff.stat]) || 0);
+    attrs[eff.stat] = Number(attrs[eff.stat] || 0) + base * pct;
+  }
+}
+function verifyThienDaoEnvelopeReport(fightRow, report) {
+  var _a, _b, _c, _d, _e, _f, _g;
+  const reject = (reason) => ({ verdict: "rejected", validatedDamage: 0, reasonCodes: [reason] });
+  const flag = (reason) => ({ verdict: "flagged", validatedDamage: 0, reasonCodes: [reason] });
+  if (!report || report.schema_version !== 4 || !["win", "loss", "timeout", "abandon"].includes(report.result) || !Number.isSafeInteger(report.elapsed_ms) || report.elapsed_ms < 0 || !Number.isSafeInteger(report.claimed_damage) || report.claimed_damage < 0)
+    return reject("INVALID_ENVELOPE_SCHEMA");
+  if (report.result === "abandon") return report.claimed_damage === 0 ? reject("ABANDONED") : reject("INVALID_ENVELOPE_SCHEMA");
+  const snapshot = (fightRow == null ? void 0 : fightRow.snapshot) ? parseJsonb(fightRow.snapshot) : null;
+  const build = snapshot == null ? void 0 : snapshot.arena_build;
+  const baseAttrs = build == null ? void 0 : build.attributes;
+  const boss = snapshot == null ? void 0 : snapshot.boss_attributes;
+  const combat = snapshot == null ? void 0 : snapshot.boss_combat;
+  const sharedMax = Number(snapshot == null ? void 0 : snapshot.shared_max_hp);
+  const wallElapsed = Number(fightRow == null ? void 0 : fightRow.server_elapsed_ms);
+  const duration = Math.min(18e4, Number(combat == null ? void 0 : combat.arena_duration_seconds) * 1e3);
+  if (!baseAttrs || !boss || !combat || !Number.isSafeInteger(sharedMax) || sharedMax < 1 || !Number.isSafeInteger(wallElapsed) || wallElapsed < 0 || !Number.isFinite(duration) || duration < 1e3)
+    return reject("ENVELOPE_SNAPSHOT_UNAVAILABLE");
+  const attrs = Object.assign({}, baseAttrs);
+  const levels = Object.assign({}, build.skill_levels || {});
+  const draftState = { cooldownScale: 1 };
+  if (Array.isArray(report.player_picks) && report.player_picks.length > 0) {
+    const draftCatalog = Array.isArray(build.draft_catalog) ? build.draft_catalog : null;
+    const maxPicks = Number(build.upgrade_count) || 19;
+    if (!draftCatalog || report.player_picks.length > maxPicks || report.player_picks.some((p) => typeof p !== "string"))
+      return reject("INVALID_ENVELOPE_SCHEMA");
+    const combatLevel = Math.max(1, Number(build.combat_level) || 20);
+    const levelUpStats = ((_a = snapshot == null ? void 0 : snapshot.hero_definition) == null ? void 0 : _a.level_up_stats) || {};
+    const multKeys = ["hp", "atk", "def", "move_speed", "attack_speed", "attack_range"];
+    for (const statName of Object.keys(levelUpStats)) {
+      const val = Number(levelUpStats[statName]);
+      if (!Number.isFinite(val)) continue;
+      const steps = combatLevel - 1;
+      if (multKeys.indexOf(statName) >= 0) {
+        attrs[statName] = Number(attrs[statName] || 0) + Number(baseAttrs[statName] || 0) * (val - 1) * 0.25 * steps;
+      } else {
+        attrs[statName] = Number(attrs[statName] || 0) + val * steps;
+      }
+    }
+    const scaledBase = Object.assign({}, attrs);
+    for (const id of report.player_picks) {
+      const card = draftCatalog.find((entry) => entry && entry.id === id);
+      if (!card || !thienDaoDraftLegal(card, levels)) return reject("INVALID_ENVELOPE_BUILD");
+      thienDaoDraftApply(card, levels, attrs, scaledBase, draftState);
+    }
+  }
+  if (report.elapsed_ms > duration + 15e3 || report.elapsed_ms > wallElapsed * 3 + 5e3)
+    return reject("ENVELOPE_TIME_EXCEEDED");
+  if (!Number.isSafeInteger(report.boss_hp_end) || report.boss_hp_end < 0 || !Number.isSafeInteger(report.player_hp_end) || report.player_hp_end < 0 || report.player_hp_end > Math.ceil(Number(attrs.hp) * 3) || report.boss_hp_end !== Math.max(0, Math.round(Number(boss.hp)) - report.claimed_damage) || report.result === "win" && report.boss_hp_end !== 0 || report.result === "loss" && report.player_hp_end !== 0 || report.result === "timeout" && report.elapsed_ms < duration - 1e3)
+    return reject("ENVELOPE_HP_MISMATCH");
+  const buckets = report.damage_buckets, casts = report.hero_casts, talismans = report.talisman_casts;
+  if (!Array.isArray(buckets) || buckets.length > 19 || !Array.isArray(casts) || casts.length > 32 || !Array.isArray(talismans) || talismans.length > 100 || !Number.isSafeInteger(report.basic_attacks) || report.basic_attacks < 0 || report.basic_attacks > 4096)
+    return reject("INVALID_ENVELOPE_SCHEMA");
+  let total = 0, basicHits = 0, otherHits = 0, previousBucket = -1;
+  for (const row of buckets) {
+    if (!Array.isArray(row) || row.length !== 4 || row.some((value) => !Number.isSafeInteger(value)) || row[0] <= previousBucket || row[0] < 0 || row[0] > Math.floor(report.elapsed_ms / 1e4) || row[1] < 0 || row[2] < 0 || row[3] < 1 || row[1] + row[2] < 1 || row[1] > 100 || row[2] > 1024) return reject("INVALID_ENVELOPE_BUCKET");
+    previousBucket = row[0];
+    basicHits += row[1];
+    otherHits += row[2];
+    total += row[3];
+    if (!Number.isSafeInteger(total)) return reject("INVALID_ENVELOPE_BUCKET");
+  }
+  if (total !== report.claimed_damage || basicHits > report.basic_attacks)
+    return reject("ENVELOPE_TOTAL_MISMATCH");
+  if (total === 0 && report.result !== "loss") return reject("ZERO_DAMAGE");
+  const attackSpeed = Math.max(1, Number(attrs.attack_speed) || 100);
+  const maximumBasicAttacks = Math.ceil(report.elapsed_ms * attackSpeed * 2 / 1e5) + 2;
+  if (report.basic_attacks > maximumBasicAttacks) return reject("ENVELOPE_ATTACK_RATE");
+  const definitions = Array.isArray(snapshot.hero_skills) ? snapshot.hero_skills : [];
+  let castCount = 0, skillBudget = 0, previousSkill = "";
+  const enrage = combat.enrage || {};
+  const s5 = (Array.isArray(combat.skills) ? combat.skills : []).find((skill) => (skill == null ? void 0 : skill.slot) === "s5") || {};
+  const basePdr = Math.min(0.95, Math.max(0, Number((_c = (_b = combat.than_luan) == null ? void 0 : _b.stats) == null ? void 0 : _c.persistent_damage_reduction) || 0) + Math.max(0, Number(s5.base_damage_resistance_bps) || 0) / 1e4);
+  const defender = __spreadProps(__spreadValues({}, boss), { persistent_damage_reduction: basePdr });
+  const attacker = __spreadProps(__spreadValues({}, attrs), { crit_rate: 1 });
+  const profile = build.element_profile || {};
+  const matrix = snapshot.element_combat_rules || {};
+  const basic = thienDaoDamageCore(
+    {
+      raw_damage: Number(attrs.atk) * 0.75,
+      attack_element: "neutral",
+      outgoing_bonus: 1,
+      defense_ignore_pct: 0.5,
+      crit_damage_bonus: 1
+    },
+    attacker,
+    defender,
+    profile,
+    {},
+    matrix,
+    31,
+    0
+  );
+  if (basic.error || !Number.isFinite(basic.damage) || basic.damage <= 0) return reject("ENVELOPE_SNAPSHOT_UNAVAILABLE");
+  for (const row of casts) {
+    if (!Array.isArray(row) || row.length !== 2 || typeof row[0] !== "string" || !/^[a-zA-Z0-9_]{1,80}$/.test(row[0]) || row[0] <= previousSkill || !Number.isSafeInteger(row[1]) || row[1] < 1 || row[1] > 1e3)
+      return reject("INVALID_ENVELOPE_CAST");
+    previousSkill = row[0];
+    const level = Number(levels[row[0]]);
+    const definition = definitions.find((entry) => (entry == null ? void 0 : entry.id) === row[0]);
+    const levelData = (_d = definition == null ? void 0 : definition.levels) == null ? void 0 : _d[level - 1];
+    const stats = (levelData == null ? void 0 : levelData.stats) || {};
+    if (!Number.isSafeInteger(level) || level < 1 || !definition || !levelData)
+      return reject("INVALID_ENVELOPE_CAST");
+    const rawCooldown = Number((_f = stats.cooldown) != null ? _f : (_e = definition.cast_config) == null ? void 0 : _e.cooldown);
+    const cooldown = rawCooldown * draftState.cooldownScale;
+    if (!Number.isFinite(rawCooldown) || rawCooldown <= 0 || !Number.isFinite(cooldown) || cooldown <= 0)
+      return reject("ENVELOPE_SNAPSHOT_UNAVAILABLE");
+    if (row[1] > Math.ceil(report.elapsed_ms / (cooldown * 350)) + 2)
+      return reject("ENVELOPE_CAST_RATE");
+    const pct = Math.max(0, Number(stats.damage_pct) || 0, Number(stats.damage_multiplier || 0) * 100);
+    const raw = Number(attrs.atk) * Math.max(0.75, Math.min(35, pct / 100));
+    const hitMultiplier = Math.min(32, Math.max(1, Number(stats.projectile_count) || 1) * Math.max(1, Number(stats.strike_count) || 1));
+    const hit = thienDaoDamageCore(
+      {
+        raw_damage: raw,
+        attack_element: definition.element || "neutral",
+        outgoing_bonus: 1,
+        defense_ignore_pct: 0.5,
+        crit_damage_bonus: 1
+      },
+      attacker,
+      defender,
+      profile,
+      {},
+      matrix,
+      31,
+      0
+    );
+    if (hit.error || !Number.isFinite(hit.damage)) return reject("ENVELOPE_SNAPSHOT_UNAVAILABLE");
+    castCount += row[1];
+    skillBudget += hit.damage * hitMultiplier * row[1];
+  }
+  const equipped = Array.isArray(snapshot.equipped_items) ? snapshot.equipped_items : [];
+  const talismanId = (_g = snapshot.talisman_skill) == null ? void 0 : _g.id;
+  for (let index = 0; index < talismans.length; index++) {
+    const row = talismans[index];
+    if (!Array.isArray(row) || row.length !== 2 || row[0] !== index + 1 || row[1] !== talismanId || equipped.length !== 1) return reject("INVALID_TALISMAN_CAST_TRACE");
+  }
+  if (otherHits > Math.max(32, (castCount + talismans.length) * 32))
+    return reject("ENVELOPE_HIT_RATE");
+  const talismanBudget = talismanId ? talismans.length * basic.damage * 32 : 0;
+  const plausible = Math.ceil((basic.damage * basicHits + skillBudget + talismanBudget) * 2);
+  const releaseCap = Math.max(1, Math.ceil(sharedMax * 0.02));
+  const acceptedCap = Math.min(plausible, releaseCap);
+  if (total > acceptedCap * 2) return reject("ENVELOPE_HARD_LIMIT");
+  if (total > acceptedCap) return flag("ENVELOPE_REVIEW_REQUIRED");
+  return { verdict: "accepted", validatedDamage: total, reasonCodes: [] };
+}
+function verifyThienDaoFinishReport(fightRow, report) {
+  var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r;
+  if ((report == null ? void 0 : report.schema_version) === 4) return verifyThienDaoEnvelopeReport(fightRow, report);
+  if (!report || typeof report !== "object" || Array.isArray(report) || ![1, 2, 3].includes(report.schema_version) || !["win", "loss", "timeout", "abandon"].includes(report.result) || !Number.isSafeInteger(report.claimed_damage) || report.claimed_damage < 0 || !Number.isSafeInteger(report.elapsed_ms) || report.elapsed_ms < 0 || report.player_hp_end !== void 0 && (!Number.isSafeInteger(report.player_hp_end) || report.player_hp_end < 0) || report.boss_hp_end !== void 0 && (!Number.isSafeInteger(report.boss_hp_end) || report.boss_hp_end < 0) || !Array.isArray(report.events) || report.events.length > 3e3) {
+    return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_REPORT_SCHEMA"] };
+  }
+  if (report.schema_version >= 2) {
+    const fightId = String((fightRow == null ? void 0 : fightRow.fight_id) || "");
+    const seed = parseInt(fightId.replace(/-/g, "").slice(0, 13), 16);
+    if (!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(fightId) || !Number.isSafeInteger(seed) || !Number.isSafeInteger(report.boss_rng_seed) || report.boss_rng_seed !== seed)
+      return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_BOSS_SEED"] };
+    if (report.schema_version === 3 && report.boss_rng_version !== "xorshift32_v1")
+      return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_BOSS_RNG_STATE"] };
+  }
+  if (report.result === "abandon") {
+    return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["ABANDONED"] };
+  }
+  const snapshot = (fightRow == null ? void 0 : fightRow.snapshot) ? parseJsonb(fightRow.snapshot) : null;
+  const combat = (snapshot == null ? void 0 : snapshot.boss_combat) || {};
+  const maxDurationMs = (Number(combat.arena_duration_seconds || 180) + 15) * 1e3;
+  if (report.elapsed_ms > maxDurationMs) {
+    return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["ELAPSED_OUT_OF_BOUNDS"] };
+  }
+  const heroPool = Array.isArray((_a = snapshot == null ? void 0 : snapshot.hero_definition) == null ? void 0 : _a.skill_pool) ? snapshot.hero_definition.skill_pool : [];
+  const equippedItems = Array.isArray(snapshot == null ? void 0 : snapshot.equipped_items) ? snapshot.equipped_items : [];
+  const itemDefinitions = Array.isArray(snapshot == null ? void 0 : snapshot.item_definitions) ? snapshot.item_definitions : [];
+  const frozenTalismanSkills = equippedItems.flatMap((item) => {
+    var _a2;
+    const definition = itemDefinitions.find((entry) => (entry == null ? void 0 : entry.id) === (item == null ? void 0 : item.item_id) && (entry == null ? void 0 : entry.category) === "talisman");
+    const skillId = (_a2 = definition == null ? void 0 : definition.attributes) == null ? void 0 : _a2.skill_id;
+    return typeof skillId === "string" && /^[a-zA-Z0-9_]{1,80}$/.test(skillId) ? [skillId] : [];
+  });
+  const attemptByActor = { hero: {}, boss: {} };
+  let inputTrace = [];
+  if (report.schema_version >= 2) {
+    const rawTrace = report.input_trace;
+    const worldSize = (_b = combat.arena) == null ? void 0 : _b.world_size;
+    const maxX = Array.isArray(worldSize) ? Number(worldSize[0]) : 0;
+    const maxY = Array.isArray(worldSize) ? Number(worldSize[1]) : 0;
+    if (!Array.isArray(rawTrace) || rawTrace.length < 1 || rawTrace.length > 2048 || !Number.isFinite(maxX) || maxX < 720 || !Number.isFinite(maxY) || maxY < 1280)
+      return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_INPUT_TRACE"] };
+    const trace = rawTrace.map((raw) => {
+      if (!Array.isArray(raw)) return raw;
+      if (raw[0] === 0 && raw.length === 4) return { kind: "position", t_ms: raw[1], x: raw[2], y: raw[3] };
+      if (raw[0] === 1 && raw.length === 8) return {
+        kind: "cast",
+        t_ms: raw[1],
+        x: raw[2],
+        y: raw[3],
+        action_id: raw[4],
+        cast_index: raw[5],
+        target_x: raw[6],
+        target_y: raw[7]
+      };
+      if (raw[0] === 2 && raw.length === 7) return {
+        kind: "basic",
+        t_ms: raw[1],
+        x: raw[2],
+        y: raw[3],
+        basic_index: raw[4],
+        target_x: raw[5],
+        target_y: raw[6]
+      };
+      return null;
+    });
+    inputTrace = trace;
+    let previousTime = -1, previousCast = 0, previousBasic = 0, positions = 0;
+    for (const input of trace) {
+      if (!input || typeof input !== "object" || Array.isArray(input) || !["position", "cast", "basic"].includes(input.kind) || !Number.isSafeInteger(input.t_ms) || input.t_ms < previousTime || input.t_ms > report.elapsed_ms || !Number.isSafeInteger(input.x) || input.x < 0 || input.x > maxX || !Number.isSafeInteger(input.y) || input.y < 0 || input.y > maxY)
+        return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_INPUT_TRACE"] };
+      if (input.kind === "position") positions++;
+      else if (input.kind === "basic") {
+        if (!Number.isSafeInteger(input.basic_index) || input.basic_index !== previousBasic + 1 || !Number.isSafeInteger(input.target_x) || input.target_x < 0 || input.target_x > maxX || !Number.isSafeInteger(input.target_y) || input.target_y < 0 || input.target_y > maxY)
+          return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_INPUT_TRACE"] };
+        previousBasic = input.basic_index;
+      } else {
+        if (typeof input.action_id !== "string" || !/^[a-zA-Z0-9_]{1,80}$/.test(input.action_id) || heroPool.length > 0 && !heroPool.includes(input.action_id) && !frozenTalismanSkills.includes(input.action_id) || !Number.isSafeInteger(input.cast_index) || input.cast_index !== previousCast + 1 || !Number.isSafeInteger(input.target_x) || Math.abs(input.target_x) > maxX * 2 || !Number.isSafeInteger(input.target_y) || Math.abs(input.target_y) > maxY * 2)
+          return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_INPUT_TRACE"] };
+        previousCast = input.cast_index;
+      }
+      previousTime = input.t_ms;
+    }
+    if (positions < 1 || trace[0].kind !== "position" || trace[0].t_ms !== 0)
+      return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_INPUT_TRACE"] };
+    for (const item of equippedItems) {
+      const definition = itemDefinitions.find((entry) => (entry == null ? void 0 : entry.id) === (item == null ? void 0 : item.item_id) && (entry == null ? void 0 : entry.category) === "talisman");
+      const skillId = (_c = definition == null ? void 0 : definition.attributes) == null ? void 0 : _c.skill_id;
+      if (typeof skillId !== "string" || !skillId)
+        return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_TALISMAN_CAST_TRACE"] };
+      const casts = trace.filter((entry) => entry.kind === "cast" && entry.action_id === skillId).length;
+      const maxUses = Number((_e = (_d = item.max_battle_uses) != null ? _d : item.max_uses) != null ? _e : 3);
+      if (!Number.isSafeInteger(maxUses) || maxUses < 1 || maxUses > 100 || casts > maxUses)
+        return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_TALISMAN_CAST_TRACE"] };
+    }
+    const bossTrace = report.boss_cast_trace;
+    if (!Array.isArray(bossTrace) || bossTrace.length > 256)
+      return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_BOSS_CAST_TRACE"] };
+    const bossSkills = Array.isArray(combat.skills) ? combat.skills : [];
+    const skillLevel = Number(combat.skill_level || 5);
+    const readyBySlot = {};
+    let globalReady = 450;
+    let rngState = report.schema_version === 3 ? thienDaoRngInitial(report.boss_rng_seed) : 0;
+    let rngDrawCount = 0;
+    for (const cast of bossTrace) {
+      const skill = bossSkills.find((entry) => entry && entry.slot === (cast == null ? void 0 : cast.slot));
+      const levelRow = Array.isArray(skill == null ? void 0 : skill.levels) ? skill.levels[skillLevel - 1] : null;
+      const cooldown = Number((_g = (_f = levelRow == null ? void 0 : levelRow.cooldown_ms) != null ? _f : skill == null ? void 0 : skill.cooldown_ms) != null ? _g : 1500);
+      if (!skill || !["s0", "s1", "s2", "s3", "s4"].includes(cast.slot) || !Number.isFinite(cooldown) || cooldown < 100 || !Number.isSafeInteger(cast.t_ms) || cast.t_ms < globalReady || cast.t_ms > report.elapsed_ms || cast.t_ms < (readyBySlot[cast.slot] || 0) || !Number.isSafeInteger(cast.x) || cast.x < 0 || cast.x > maxX || !Number.isSafeInteger(cast.y) || cast.y < 0 || cast.y > maxY || !Number.isSafeInteger(cast.target_x) || cast.target_x < 0 || cast.target_x > maxX || !Number.isSafeInteger(cast.target_y) || cast.target_y < 0 || cast.target_y > maxY || typeof cast.rng_state !== "string" || !/^[-]?[0-9]{1,20}$/.test(cast.rng_state) || report.schema_version === 3 && (!/^[0-9]{1,10}$/.test(cast.rng_state) || Number(cast.rng_state) > 4294967295 || !Number.isSafeInteger(cast.rng_draw_count) || cast.rng_draw_count < rngDrawCount || cast.rng_draw_count > 1e4))
+        return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_BOSS_CAST_TRACE"] };
+      if (report.schema_version === 3) {
+        while (rngDrawCount < cast.rng_draw_count) {
+          rngState = thienDaoRngNext(rngState);
+          rngDrawCount++;
+        }
+        if (cast.rng_state !== String(rngState))
+          return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_BOSS_RNG_STATE"] };
+      }
+      readyBySlot[cast.slot] = cast.t_ms + Math.ceil(cooldown) - 1;
+      globalReady = cast.t_ms + (cast.slot === "s0" ? 649 : 1149);
+    }
+    if (report.schema_version === 3) {
+      const attempts = report.damage_attempt_trace;
+      if (!Array.isArray(attempts) || attempts.length > 1024)
+        return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_DAMAGE_ATTEMPT_TRACE"] };
+      const attemptCounts = { hero: 0, boss: 0 };
+      let previousAttemptTime = -1;
+      for (const rawAttempt of attempts) {
+        const attempt = Array.isArray(rawAttempt) && rawAttempt.length === 14 ? {
+          t_ms: rawAttempt[0],
+          defender: ["hero", "boss"][rawAttempt[1]],
+          attacker: ["hero", "boss", "other"][rawAttempt[2]],
+          attempt_index: rawAttempt[3],
+          raw_damage: rawAttempt[4],
+          damage_type: rawAttempt[5],
+          crit_damage_bonus: rawAttempt[6],
+          defense_ignore_pct: rawAttempt[7],
+          attack_element: rawAttempt[8],
+          is_dot: rawAttempt[9],
+          pre_hp: rawAttempt[10],
+          post_hp: rawAttempt[11],
+          outcome: ["resolved", "dodge", "already_dead", "admin_invulnerable", "revive_invulnerable", "golden_body"][rawAttempt[12]],
+          critical: rawAttempt[13]
+        } : rawAttempt;
+        if (!attempt || typeof attempt !== "object" || Array.isArray(attempt) || !["hero", "boss"].includes(attempt.defender) || !["hero", "boss", "other"].includes(attempt.attacker) || !Number.isSafeInteger(attempt.t_ms) || attempt.t_ms < previousAttemptTime || attempt.t_ms > report.elapsed_ms || !Number.isSafeInteger(attempt.attempt_index) || attempt.attempt_index < 1 || attempt.attempt_index > 1024 || attemptByActor[attempt.defender][attempt.attempt_index] || typeof attempt.raw_damage !== "number" || !Number.isFinite(attempt.raw_damage) || attempt.raw_damage < 0 || attempt.raw_damage > 1e15 || typeof attempt.damage_type !== "string" || !/^[-a-zA-Z0-9_]{1,80}$/.test(attempt.damage_type) || typeof attempt.attack_element !== "string" || !/^[a-zA-Z0-9_]{1,40}$/.test(attempt.attack_element) || typeof attempt.crit_damage_bonus !== "number" || !Number.isFinite(attempt.crit_damage_bonus) || typeof attempt.defense_ignore_pct !== "number" || !Number.isFinite(attempt.defense_ignore_pct) || typeof attempt.is_dot !== "boolean" || typeof attempt.critical !== "boolean" || !Number.isSafeInteger(attempt.pre_hp) || attempt.pre_hp < 0 || !Number.isSafeInteger(attempt.post_hp) || attempt.post_hp < 0 || !["resolved", "dodge", "already_dead", "admin_invulnerable", "revive_invulnerable", "golden_body"].includes(attempt.outcome) || attempt.outcome !== "resolved" && (attempt.post_hp !== attempt.pre_hp || attempt.critical))
+          return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_DAMAGE_ATTEMPT_TRACE"] };
+        attemptByActor[attempt.defender][attempt.attempt_index] = attempt;
+        attemptCounts[attempt.defender]++;
+        previousAttemptTime = attempt.t_ms;
+      }
+      for (const actor of ["hero", "boss"]) for (let index = 1; index <= attemptCounts[actor]; index++)
+        if (!attemptByActor[actor][index])
+          return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_DAMAGE_ATTEMPT_TRACE"] };
+      const basicInputs2 = inputTrace.filter((entry) => entry.kind === "basic");
+      const bossAttempts = Object.values(attemptByActor.boss);
+      const usedBasicAttemptIndices = {};
+      const firstHeroCast = inputTrace.find((entry) => entry.kind === "cast");
+      const frozenAtk = Number((_i = (_h = snapshot == null ? void 0 : snapshot.arena_build) == null ? void 0 : _h.attributes) == null ? void 0 : _i.atk);
+      for (const input of basicInputs2) {
+        const attempt = bossAttempts.find((entry) => entry.attacker === "hero" && entry.damage_type === "basic" && Math.abs(entry.t_ms - input.t_ms) <= 50 && !usedBasicAttemptIndices[entry.attempt_index]);
+        if (!attempt)
+          return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_BASIC_ATTACK_TRACE"] };
+        usedBasicAttemptIndices[attempt.attempt_index] = true;
+        if (input.basic_index === 1 && (!firstHeroCast || firstHeroCast.t_ms > input.t_ms) && Number.isFinite(frozenAtk) && frozenAtk > 0) {
+          const expectedRaw = frozenAtk * 0.75;
+          if (Math.abs(attempt.raw_damage - expectedRaw) > Math.max(0.01, expectedRaw * 1e-6) || attempt.attack_element !== "neutral" || attempt.crit_damage_bonus !== 0 || attempt.defense_ignore_pct !== 0 || attempt.is_dot !== false)
+            return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_BASIC_RAW_DAMAGE"] };
+        }
+      }
+      for (const [prefix, salt] of [["hero_dodge", 3266489909], ["boss_dodge", 668265263]]) {
+        const count = report[prefix + "_rng_draw_count"];
+        const stated = report[prefix + "_rng_state"];
+        const trace2 = report[prefix + "_trace"];
+        if (!Number.isSafeInteger(count) || count < 0 || count > 1024 || !Array.isArray(trace2) || trace2.length !== count || typeof stated !== "string" || !/^[0-9]{1,10}$/.test(stated) || Number(stated) > 4294967295)
+          return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_DODGE_RNG_TRACE"] };
+        let state = thienDaoRngInitial(report.boss_rng_seed, salt);
+        let lastDodgeTime = -1;
+        for (let draw = 0; draw < count; draw++) {
+          const entry = trace2[draw];
+          state = thienDaoRngNext(state);
+          if (!entry || typeof entry !== "object" || Array.isArray(entry) || !Number.isSafeInteger(entry.t_ms) || entry.t_ms < lastDodgeTime || entry.t_ms > report.elapsed_ms || typeof entry.rate !== "number" || !Number.isFinite(entry.rate) || entry.rate <= 0 || entry.rate > 0.6 || typeof entry.dodged !== "boolean" || !Number.isSafeInteger(entry.attempt_index) || entry.attempt_index < 1 || !attemptByActor[prefix === "hero_dodge" ? "hero" : "boss"][entry.attempt_index] || Math.abs(attemptByActor[prefix === "hero_dodge" ? "hero" : "boss"][entry.attempt_index].t_ms - entry.t_ms) > 50 || attemptByActor[prefix === "hero_dodge" ? "hero" : "boss"][entry.attempt_index].outcome === "dodge" !== entry.dodged || entry.rng_draw_count !== draw + 1 || entry.rng_state !== String(state) || entry.dodged !== state / 4294967296 < entry.rate)
+            return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_DODGE_RNG_TRACE"] };
+          lastDodgeTime = entry.t_ms;
+        }
+        if (stated !== String(state))
+          return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_DODGE_RNG_TRACE"] };
+      }
+      const hpTrace = report.hero_hp_trace;
+      if (!Number.isSafeInteger(report.player_hp_end) || !Array.isArray(hpTrace) || hpTrace.length < 1 || hpTrace.length > 1024)
+        return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_HERO_HP_TRACE"] };
+      let hpTime = -1;
+      for (const point of hpTrace) {
+        if (!point || typeof point !== "object" || Array.isArray(point) || !Number.isSafeInteger(point.t_ms) || point.t_ms < hpTime || point.t_ms > report.elapsed_ms || !Number.isSafeInteger(point.hp) || point.hp < 0 || !Number.isSafeInteger(point.max_hp) || point.max_hp < 1 || point.hp > point.max_hp)
+          return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_HERO_HP_TRACE"] };
+        hpTime = point.t_ms;
+      }
+      const initialHeroHp = Math.round(Number((_k = (_j = snapshot == null ? void 0 : snapshot.arena_build) == null ? void 0 : _j.attributes) == null ? void 0 : _k.hp));
+      if (Number.isSafeInteger(initialHeroHp) && initialHeroHp > 0 && (hpTrace[0].hp !== initialHeroHp || hpTrace[0].max_hp !== initialHeroHp) || hpTrace[0].t_ms !== 0 || hpTrace[0].hp < 1 || hpTrace[hpTrace.length - 1].hp !== report.player_hp_end || report.result === "loss" && report.player_hp_end !== 0)
+        return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_HERO_HP_TRACE"] };
+      const bossHits = report.boss_hit_trace;
+      if (!Array.isArray(bossHits) || bossHits.length > 1024)
+        return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_BOSS_HIT_TRACE"] };
+      let hitTime = -1, critCount = 0, critState = thienDaoRngInitial(report.boss_rng_seed, 2246822507);
+      const usedHeroAttemptIndices = {};
+      for (const hit of bossHits) {
+        if (!hit || typeof hit !== "object" || Array.isArray(hit) || !Number.isSafeInteger(hit.t_ms) || hit.t_ms < hitTime || hit.t_ms > report.elapsed_ms || typeof hit.damage_kind !== "string" || !/^[-a-zA-Z0-9_]{1,80}$/.test(hit.damage_kind) || !Number.isSafeInteger(hit.pre_local_hp) || hit.pre_local_hp < 0 || !Number.isSafeInteger(hit.post_local_hp) || hit.post_local_hp < 0 || typeof hit.critical !== "boolean" || !Number.isSafeInteger(hit.crit_rng_draw_count) || hit.crit_rng_draw_count < critCount || hit.crit_rng_draw_count > 1e4 || typeof hit.crit_rng_state !== "string" || !/^[0-9]{1,10}$/.test(hit.crit_rng_state) || Number(hit.crit_rng_state) > 4294967295)
+          return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_BOSS_HIT_TRACE"] };
+        while (critCount < hit.crit_rng_draw_count) {
+          critState = thienDaoRngNext(critState);
+          critCount++;
+        }
+        if (hit.crit_rng_state !== String(critState))
+          return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_BOSS_CRIT_TRACE"] };
+        if (hit.post_local_hp !== hit.pre_local_hp && !hpTrace.some((point) => point.hp === hit.post_local_hp && Math.abs(point.t_ms - hit.t_ms) <= 50))
+          return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_BOSS_HIT_TRACE"] };
+        const matchingAttempt = Object.values(attemptByActor.hero).find((attempt) => attempt.attacker === "boss" && attempt.outcome === "resolved" && attempt.pre_hp === hit.pre_local_hp && attempt.post_hp === hit.post_local_hp && Math.abs(attempt.t_ms - hit.t_ms) <= 50 && !usedHeroAttemptIndices[attempt.attempt_index]);
+        if (!matchingAttempt)
+          return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_DAMAGE_ATTEMPT_TRACE"] };
+        usedHeroAttemptIndices[matchingAttempt.attempt_index] = true;
+        hitTime = hit.t_ms;
+      }
+    }
+  }
+  const buildAttrs = ((_l = snapshot == null ? void 0 : snapshot.arena_build) == null ? void 0 : _l.attributes) || null;
+  const bossAttrs = (snapshot == null ? void 0 : snapshot.boss_attributes) || null;
+  const hasEnvelope = Boolean(snapshot && buildAttrs && bossAttrs);
+  const enrage = combat.enrage || {};
+  const enrageStartMs = Number((_m = enrage.starts_after_seconds) != null ? _m : 90) * 1e3;
+  const rampMs = Math.max(1e3, Number((_n = enrage.ramp_interval_seconds) != null ? _n : 15) * 1e3);
+  const stepBps = Math.max(0, Number((_o = enrage.resistance_per_step_bps) != null ? _o : 500));
+  const maxEnrageBps = Math.max(0, Number((_p = enrage.max_resistance_bps) != null ? _p : 5e3));
+  const s5 = (Array.isArray(combat.skills) ? combat.skills : []).find((s) => s && s.slot === "s5") || {};
+  const s5BasePdr = Math.max(0, Number(s5.base_damage_resistance_bps || 0)) / 1e4;
+  const thanLuanPdr = Math.max(0, Number(((_r = (_q = combat.than_luan) == null ? void 0 : _q.stats) == null ? void 0 : _r.persistent_damage_reduction) || 0));
+  const heroAtk = hasEnvelope ? Math.max(1, Number(buildAttrs.atk || 1)) : 0;
+  const critMult = hasEnvelope ? Math.max(2, 1 + Number(buildAttrs.crit_damage || 1.5)) : 2;
+  const bossDef = hasEnvelope ? Math.max(0, Number(bossAttrs.def || 0)) : 0;
+  const defMit = 100 / (100 + bossDef * 0.25);
+  let total = 0, lastTime = -1;
+  let openingReplayMismatch = false;
+  let heroRngState = report.schema_version === 3 ? thienDaoRngInitial(report.boss_rng_seed, 2654435769) : 0;
+  let heroRngDrawCount = 0;
+  const basicInputs = report.schema_version >= 2 ? inputTrace.filter((entry) => entry.kind === "basic") : [];
+  const usedBasicIndices = {};
+  const usedBossAttemptIndices = {};
+  let expectedBossHp = hasEnvelope ? Math.round(Number(bossAttrs.hp)) : null;
+  if (expectedBossHp !== null && (!Number.isSafeInteger(expectedBossHp) || expectedBossHp <= 0))
+    return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_REPORT_SCHEMA"] };
+  let totalCeiling = 0;
+  for (const event of report.events) {
+    if (!event || typeof event !== "object" || Array.isArray(event) || event.actor !== "hero" || event.target !== "boss" || !Number.isSafeInteger(event.t_ms) || event.t_ms < lastTime || event.t_ms > report.elapsed_ms || !Number.isSafeInteger(event.damage) || event.damage <= 0 || !Number.isSafeInteger(event.pre_local_hp) || !Number.isSafeInteger(event.post_local_hp) || event.pre_local_hp <= 0 || event.post_local_hp < 0 || event.pre_local_hp - event.post_local_hp !== event.damage || expectedBossHp !== null && event.pre_local_hp !== expectedBossHp || typeof event.action_id !== "string" || !/^[a-zA-Z0-9_]{1,80}$/.test(event.action_id) || heroPool.length > 0 && event.action_id !== "basic" && !heroPool.includes(event.action_id) && !frozenTalismanSkills.includes(event.action_id)) {
+      return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_REPORT_SCHEMA"] };
+    }
+    if (report.schema_version >= 2 && event.action_id === "basic") {
+      const input = basicInputs[event.basic_index - 1];
+      if (!Number.isSafeInteger(event.basic_index) || event.basic_index < 1 || !input || input.basic_index !== event.basic_index || Math.abs(input.t_ms - event.t_ms) > 50 || usedBasicIndices[event.basic_index])
+        return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_BASIC_ATTACK_TRACE"] };
+      usedBasicIndices[event.basic_index] = true;
+    }
+    if (report.schema_version === 3) {
+      const matchingAttempt = Object.values(attemptByActor.boss).find((attempt) => attempt.attacker === "hero" && attempt.outcome === "resolved" && attempt.pre_hp === event.pre_local_hp && attempt.post_hp === event.post_local_hp && Math.abs(attempt.t_ms - event.t_ms) <= 50 && !usedBossAttemptIndices[attempt.attempt_index]);
+      if (!matchingAttempt)
+        return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_DAMAGE_ATTEMPT_TRACE"] };
+      usedBossAttemptIndices[matchingAttempt.attempt_index] = true;
+      if (typeof event.critical !== "boolean" || !Number.isSafeInteger(event.crit_rng_draw_count) || event.crit_rng_draw_count <= heroRngDrawCount || event.crit_rng_draw_count > 1e4 || typeof event.crit_rng_state !== "string" || !/^[0-9]{1,10}$/.test(event.crit_rng_state) || Number(event.crit_rng_state) > 4294967295)
+        return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_HERO_CRIT_TRACE"] };
+      while (heroRngDrawCount < event.crit_rng_draw_count) {
+        heroRngState = thienDaoRngNext(heroRngState);
+        heroRngDrawCount++;
+      }
+      if (event.crit_rng_state !== String(heroRngState))
+        return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_HERO_CRIT_TRACE"] };
+      if (hasEnvelope && event.action_id === "basic" && event.basic_index === 1 && event.crit_rng_draw_count === 1 && event.t_ms < 450 && !inputTrace.some((entry) => entry.kind === "cast" && entry.t_ms <= event.t_ms)) {
+        const openingPdr = Math.min(0.95, thanLuanPdr + s5BasePdr);
+        const opening = thienDaoDamageCore(
+          {
+            raw_damage: Number(buildAttrs.atk) * 0.75,
+            attack_element: "neutral"
+          },
+          buildAttrs,
+          __spreadProps(__spreadValues({}, bossAttrs), { persistent_damage_reduction: openingPdr }),
+          {},
+          {},
+          (snapshot == null ? void 0 : snapshot.element_combat_rules) || {},
+          31,
+          heroRngState / 4294967296
+        );
+        if (opening.error || event.critical !== opening.critical || event.post_local_hp !== Math.round(event.pre_local_hp - opening.damage))
+          openingReplayMismatch = true;
+      }
+    }
+    expectedBossHp = event.post_local_hp;
+    if (hasEnvelope) {
+      const steps = event.t_ms > enrageStartMs ? Math.floor((event.t_ms - enrageStartMs) / rampMs) : 0;
+      const enragePdr = Math.min(maxEnrageBps, steps * stepBps) / 1e4;
+      const totalPdr = Math.min(0.95, thanLuanPdr + s5BasePdr + enragePdr);
+      const singleHitCeiling = Math.ceil(heroAtk * 35 * critMult * 2.5 * defMit * (1 - totalPdr)) + 100;
+      if (event.damage > singleHitCeiling) {
+        return { verdict: "flagged", validatedDamage: 0, reasonCodes: ["DAMAGE_ENVELOPE_EXCEEDED"] };
+      }
+      totalCeiling += singleHitCeiling;
+    }
+    total += event.damage;
+    lastTime = event.t_ms;
+    if (!Number.isSafeInteger(total)) return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["CLAIMED_DAMAGE_MISMATCH"] };
+  }
+  if (total !== report.claimed_damage) {
+    return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["CLAIMED_DAMAGE_MISMATCH"] };
+  }
+  if (report.boss_hp_end !== void 0 && expectedBossHp !== null && report.boss_hp_end !== expectedBossHp)
+    return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["BOSS_HP_MISMATCH"] };
+  if (report.result === "win" && report.boss_hp_end !== 0)
+    return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["BOSS_HP_MISMATCH"] };
+  if (report.claimed_damage === 0) {
+    return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["ZERO_DAMAGE"] };
+  }
+  if (hasEnvelope) {
+    const elapsedSec = Math.max(1, report.elapsed_ms / 1e3);
+    const dpsCeiling = Math.ceil(heroAtk * 22 * critMult * 2.5 * defMit * (1 - Math.min(0.95, thanLuanPdr + s5BasePdr)) * elapsedSec) + 5e3;
+    if (report.claimed_damage > Math.max(totalCeiling, dpsCeiling)) {
+      return { verdict: "flagged", validatedDamage: 0, reasonCodes: ["DAMAGE_ENVELOPE_EXCEEDED"] };
+    }
+  }
+  return {
+    verdict: "flagged",
+    validatedDamage: 0,
+    reasonCodes: [openingReplayMismatch ? "OPENING_REPLAY_MISMATCH" : "REPLAY_PENDING"]
+  };
+}
+const thienDaoFinish = (ctx, logger, nk, payload) => {
+  var _a;
+  let req;
+  try {
+    req = serverRequest(payload);
+  } catch (_e) {
+    return serverFailure("INVALID_REQUEST", 400, "Invalid JSON");
+  }
+  const scope = characterContext(nk);
+  if (!scope || req.server_id !== scope.serverId || req.generation !== scope.generation)
+    return serverFailure("SERVER_SCOPE_REQUIRED", 409, "Select an active server character");
+  if (typeof req.fight_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(req.fight_id) || req.sequence !== 1 || typeof req.request_id !== "string" || req.request_id.length < 8 || req.request_id.length > 128)
+    return serverFailure("INVALID_REQUEST", 400, "Invalid fight receipt");
+  const report = req.report;
+  if (!report || typeof report !== "object" || Array.isArray(report))
+    return serverFailure("INVALID_REPORT", 400, "Invalid combat report");
+  const reportJson = JSON.stringify(report);
+  if (unescape(encodeURIComponent(reportJson)).length > (report.schema_version === 4 ? 16384 : 24e4) || reportJson.length === 0)
+    return serverFailure("INVALID_REPORT", 400, "Combat report too large");
+  try {
+    const fights = nk.sqlQuery(
+      `SELECT fight_id,snapshot,
+          GREATEST(0,FLOOR(EXTRACT(EPOCH FROM clock_timestamp()-started_at)*1000))::bigint AS server_elapsed_ms
+          FROM log_economy.thien_dao_fight
+          WHERE fight_id=$1::uuid AND character_id=$2::uuid AND server_id=$3 AND generation=$4`,
+      [req.fight_id, ctx.userId, scope.serverId, scope.generation]
+    );
+    if (!fights.length) return serverFailure("FIGHT_NOT_FOUND", 404, "Fight unavailable");
+    const check = verifyThienDaoFinishReport(fights[0], report);
+    if (check.reasonCodes.includes("INVALID_REPORT_SCHEMA") || check.reasonCodes.includes("CLAIMED_DAMAGE_MISMATCH") || check.reasonCodes.includes("BOSS_HP_MISMATCH") || check.reasonCodes.includes("INVALID_BOSS_SEED") || check.reasonCodes.includes("INVALID_INPUT_TRACE") || check.reasonCodes.includes("INVALID_BOSS_CAST_TRACE") || check.reasonCodes.includes("INVALID_BASIC_ATTACK_TRACE") || check.reasonCodes.includes("INVALID_BOSS_RNG_STATE") || check.reasonCodes.includes("INVALID_HERO_CRIT_TRACE") || check.reasonCodes.includes("INVALID_HERO_HP_TRACE") || check.reasonCodes.includes("INVALID_BOSS_HIT_TRACE") || check.reasonCodes.includes("INVALID_BOSS_CRIT_TRACE") || check.reasonCodes.includes("INVALID_DODGE_RNG_TRACE") || check.reasonCodes.includes("INVALID_DAMAGE_ATTEMPT_TRACE") || check.reasonCodes.includes("INVALID_BASIC_RAW_DAMAGE") || check.reasonCodes.includes("INVALID_TALISMAN_CAST_TRACE") || report.schema_version === 4 && check.verdict === "rejected" && check.reasonCodes[0] !== "ZERO_DAMAGE" && check.reasonCodes[0] !== "ABANDONED")
+      return serverFailure("INVALID_REPORT", 400, "Invalid combat report: " + check.reasonCodes[0]);
+    const frozenSnapshot = report.schema_version === 4 ? null : parseJsonb(fights[0].snapshot);
+    if (report.schema_version !== 4 && report.result !== "abandon" && Array.isArray(frozenSnapshot == null ? void 0 : frozenSnapshot.equipped_items) && frozenSnapshot.equipped_items.length) {
+      const castRows = nk.sqlQuery(`SELECT cast_seq,skill_id FROM log_economy.thien_dao_talisman_cast
+              WHERE fight_id=$1::uuid ORDER BY cast_seq`, [req.fight_id]);
+      const talismanIds = (Array.isArray(frozenSnapshot.item_definitions) ? frozenSnapshot.item_definitions : []).map((entry) => {
+        var _a2;
+        return (_a2 = entry == null ? void 0 : entry.attributes) == null ? void 0 : _a2.skill_id;
+      }).filter((id) => typeof id === "string");
+      const reportedCasts = (Array.isArray(report.input_trace) ? report.input_trace : []).filter((entry) => Array.isArray(entry) && entry[0] === 1 && talismanIds.includes(entry[4]));
+      if (castRows.length !== reportedCasts.length || castRows.some((row, index) => Number(row.cast_seq) !== index + 1 || row.skill_id !== reportedCasts[index][4]))
+        return serverFailure("INVALID_TALISMAN_CAST_TRACE", 400, "Talisman cast ledger differs from report");
+    }
+    const reason = report.result === "abandon" ? "ABANDONED" : check.verdict === "flagged" ? check.reasonCodes[0] : check.verdict === "rejected" ? check.reasonCodes[0] : report.schema_version === 4 ? "ENVELOPE_ACCEPTED" : "REPLAY_PENDING";
+    const verdict = report.result === "abandon" ? "rejected" : report.schema_version === 4 ? check.verdict : "flagged";
+    const rows = nk.sqlQuery(
+      `SELECT public.thien_dao_commit_with_evidence($1::uuid,$2::uuid,$3::jsonb,$4,$5::bigint,ARRAY[$6]::text[]) AS result`,
+      [req.fight_id, ctx.userId, reportJson, verdict, verdict === "accepted" ? check.validatedDamage : 0, reason]
+    );
+    if (!rows.length) throw Error("COMMIT_RESULT_MISSING");
+    const result = parseJsonb(rows[0].result);
+    if ((result == null ? void 0 : result.success) === true && result.verdict === "accepted" && (report.result === "win" || report.result === "loss")) {
+      const frozen = parseJsonb(fights[0].snapshot);
+      if ((_a = frozen == null ? void 0 : frozen.rules) == null ? void 0 : _a.challenge_rewards) {
+        try {
+          const grant = thienDaoGrantChallengeReward(ctx, nk, req.fight_id, report.result, frozen);
+          result.challenge_reward = grant;
+        } catch (error) {
+          logger.warn(JSON.stringify({ event: "thien_dao.reward_pending", fight_id: req.fight_id, reason: String(error) }));
+          return serverFailure("BOSS_REWARD_PENDING", 503, "Fight settled; retry to receive reward");
+        }
+      }
+    }
+    return JSON.stringify(result);
+  } catch (error) {
+    if (String(error).indexOf("BOSS_TALISMAN_LEDGER_CONFLICT") >= 0)
+      return serverFailure("INVALID_TALISMAN_CAST_TRACE", 400, "Talisman cast ledger differs from report");
+    if (String(error).indexOf("BOSS_REPORT_CONFLICT") >= 0)
+      return serverFailure("REPORT_CONFLICT", 409, "Fight already has a different report");
+    logger.warn(JSON.stringify({ event: "thien_dao.finish_unavailable", reason: String(error) }));
+    return serverFailure("BOSS_FINISH_UNAVAILABLE", 503, "Boss receipt unavailable");
+  }
+};
+function thienDaoGrantChallengeReward(ctx, nk, fightId, outcome, snapshot) {
+  var _a, _b, _c, _d, _e, _f;
+  const config = (_a = snapshot == null ? void 0 : snapshot.rules) == null ? void 0 : _a.challenge_rewards, rule = config == null ? void 0 : config[outcome];
+  const basis = Number((_c = (_b = snapshot == null ? void 0 : snapshot.rules) == null ? void 0 : _b.eligibility) == null ? void 0 : _c.ascension_exp_required);
+  const fragments = config == null ? void 0 : config.talisman_fragment_pool, stones = config == null ? void 0 : config.element_stone_pool;
+  if ((config == null ? void 0 : config.exp_basis) !== "ascension_exp_required" || !Number.isSafeInteger(basis) || basis < 1 || !rule || !Number.isSafeInteger(rule.exp_bps) || rule.exp_bps < 1 || rule.exp_bps > 1e4 || !Array.isArray(fragments) || fragments.length !== 5 || !Array.isArray(stones) || stones.length !== 5 || !Number.isSafeInteger((_d = rule.talisman_fragment_quantity) == null ? void 0 : _d.min) || !Number.isSafeInteger((_e = rule.talisman_fragment_quantity) == null ? void 0 : _e.max) || rule.talisman_fragment_quantity.min < 1 || rule.talisman_fragment_quantity.max < rule.talisman_fragment_quantity.min || rule.talisman_fragment_quantity.max > 100 || !Number.isSafeInteger(rule.element_stone_quantity) || !Number.isSafeInteger(rule.heavenly_crystal_quantity) || !Number.isSafeInteger(rule.law_fragment_quantity))
+    throw Error("BOSS_REWARD_CONFIG_INVALID");
+  const hashRows = nk.sqlQuery("SELECT encode(sha256(convert_to($1,'UTF8')),'hex') AS hash", [fightId + ":challenge_reward"]);
+  const hash = String(((_f = hashRows[0]) == null ? void 0 : _f.hash) || "");
+  if (!/^[0-9a-f]{64}$/.test(hash)) throw Error("BOSS_REWARD_RANDOM_UNAVAILABLE");
+  const pick = (start, length) => parseInt(hash.slice(start, start + 12), 16) % length;
+  const fragmentId = fragments[pick(0, fragments.length)];
+  const stoneId = stones[pick(12, stones.length)];
+  const quantity = rule.talisman_fragment_quantity.min + pick(24, rule.talisman_fragment_quantity.max - rule.talisman_fragment_quantity.min + 1);
+  const exp = Math.round(basis * rule.exp_bps / 1e4);
+  const items = [
+    { item_id: fragmentId, quantity },
+    { item_id: stoneId, quantity: rule.element_stone_quantity },
+    { item_id: config.heavenly_crystal_item_id, quantity: rule.heavenly_crystal_quantity },
+    { item_id: config.law_fragment_item_id, quantity: rule.law_fragment_quantity }
+  ];
+  const command = { fight_id: fightId, outcome, exp, items };
+  const requestId = "tdr_" + fightId.replace(/-/g, "");
+  const operation = economyProfileBegin(ctx, nk, "thien_dao_reward", JSON.stringify({ request_id: requestId }), command);
+  if (!operation) throw Error("BOSS_REWARD_LEDGER_REQUIRED");
+  if (operation.prior !== null) return JSON.parse(operation.prior).reward;
+  const rows = nk.storageRead([
+    { collection: "player_profiles", key: "main", userId: ctx.userId },
+    { collection: "player_inventory", key: "items", userId: ctx.userId }
+  ]);
+  const profile = rows.find((entry) => entry.collection === "player_profiles");
+  const inventory = rows.find((entry) => entry.collection === "player_inventory");
+  if (!profile || !inventory || !Array.isArray(inventory.value.items)) throw Error("BOSS_REWARD_PROFILE_UNAVAILABLE");
+  for (const item of items) if (!serverGrantInventoryItem(nk, inventory.value.items, item.item_id, item.quantity))
+    throw Error("BOSS_REWARD_ITEM_INVALID");
+  progressionApplyUser(nk, profile.value, exp);
+  progressionReconcileLevelUnlocks(nk, profile.value);
+  const reward = { exp, items, outcome, fight_id: fightId };
+  const committed = economyProfileCommit(
+    ctx,
+    nk,
+    operation,
+    profile.version,
+    profile.value,
+    { success: true, reward },
+    [{ collection: "player_inventory", key: "items", expected_version: inventory.version, value: inventory.value }]
+  );
+  const receipt = JSON.parse(committed);
+  if ((receipt == null ? void 0 : receipt.success) !== true || !receipt.reward) throw Error("BOSS_REWARD_COMMIT_FAILED");
+  return receipt.reward;
+}
+function thienDaoRecoverChallengeRewards(ctx, nk, serverId, generation, seasonId) {
+  var _a;
+  if (((_a = ctx.env) == null ? void 0 : _a.LOG_ECONOMY_ENABLED) !== "true") return;
+  const scope = serverId + ":g" + generation;
+  const rows = nk.sqlQuery(`SELECT f.fight_id::text AS fight_id,f.snapshot,
+      r.report->>'result' AS outcome
+      FROM log_economy.thien_dao_fight f
+      JOIN log_economy.thien_dao_damage_receipt r ON r.fight_id=f.fight_id AND r.sequence=1
+      WHERE f.character_id=$1::uuid AND f.server_id=$2 AND f.generation=$3 AND f.season_id=$4
+        AND f.status='settled' AND r.verdict='accepted'
+        AND r.report->>'result' IN ('win','loss')
+        AND f.snapshot->'rules' ? 'challenge_rewards'
+        AND NOT EXISTS (SELECT 1 FROM log_economy.resource_operation o
+          WHERE o.operation_id='profile:'||encode(sha256(convert_to(
+            jsonb_build_array($1::uuid,$5::text,'thien_dao_reward','tdr_'||replace(f.fight_id::text,'-',''))::text,
+            'UTF8')),'hex'))
+      ORDER BY f.settled_at ASC LIMIT 16`, [ctx.userId, serverId, generation, seasonId, scope]);
+  for (const row of rows) thienDaoGrantChallengeReward(ctx, nk, row.fight_id, row.outcome, parseJsonb(row.snapshot));
+  if (rows.length === 16) throw Error("BOSS_REWARD_MORE_PENDING");
+}
+const THIEN_DAO_STREAM_MODE = 123;
+const THIEN_DAO_ANNOUNCEMENT_MODE = 124;
+let c308RulesCache = null;
+const c308BossCache = {};
+function c308CompareVersion(a, b) {
+  const na = String(a || "0").replace(/^0+/, "") || "0";
+  const nb = String(b || "0").replace(/^0+/, "") || "0";
+  if (na.length !== nb.length) return na.length > nb.length ? 1 : -1;
+  return na === nb ? 0 : na > nb ? 1 : -1;
+}
+function thienDaoRulesCached(nk) {
+  const now = Date.now();
+  if (c308RulesCache && now < c308RulesCache.expiresAt) return c308RulesCache.rules;
+  const rules = thienDaoRules(nk);
+  c308RulesCache = { rules, expiresAt: now + 1500 };
+  return rules;
+}
+function thienDaoBossSnapshotCached(nk, serverId, generation, seasonId) {
+  const now = Date.now(), key = serverId + ":" + generation + ":" + seasonId;
+  const hit = c308BossCache[key];
+  if (hit && now < hit.expiresAt) return hit.boss;
+  const rows = nk.sqlQuery(
+    `SELECT boss_id,status,hp::text AS hp,
+      (CASE WHEN status='active' THEN LEAST(max_hp::numeric,
+        hp::numeric+regen_hp_per_second::numeric*GREATEST(0,FLOOR(EXTRACT(EPOCH FROM (clock_timestamp()-last_regen_at)))))
+        ELSE hp::numeric END)::bigint::text AS effective_hp,
+      max_hp::text AS max_hp,
+      regen_hp_per_second::text AS regen_hp_per_second,hp_version::text AS hp_version,
+      config_version::text AS config_version,last_regen_at,passed_at
+      FROM thien_dao_boss_instances WHERE server_id=$1 AND generation=$2 AND season_id=$3`,
+    [serverId, generation, seasonId]
+  );
+  const boss = rows.length ? rows[0] : null;
+  c308BossCache[key] = { boss, expiresAt: now + 500 };
+  return boss;
+}
+function thienDaoStream(serverId, generation, seasonId) {
+  return { mode: THIEN_DAO_STREAM_MODE, label: "c308:" + serverId + ":g" + generation + ":" + seasonId };
+}
+function thienDaoAnnouncementStream(serverId, generation) {
+  return { mode: THIEN_DAO_ANNOUNCEMENT_MODE, label: "c308_announce:" + serverId + ":g" + generation };
+}
+const thienDaoAnnouncementSubscribe = (ctx, _logger, nk, payload) => {
+  if (!ctx.sessionId) return serverFailure("SOCKET_REQUIRED", 409, "Connect the realtime socket first");
+  let req;
+  try {
+    req = serverRequest(payload);
+  } catch (_e) {
+    return serverFailure("INVALID_REQUEST", 400, "Invalid JSON");
+  }
+  const scope = characterContext(nk);
+  if (!scope || req.server_id !== scope.serverId || req.generation !== scope.generation)
+    return serverFailure("SERVER_SCOPE_REQUIRED", 409, "Select an active server character");
+  try {
+    nk.streamUserJoin(
+      ctx.userId,
+      ctx.sessionId,
+      thienDaoAnnouncementStream(scope.serverId, scope.generation),
+      true,
+      false,
+      String((ctx.vars || {}).login_generation || "")
+    );
+    return JSON.stringify({ success: true, server_id: scope.serverId, generation: scope.generation });
+  } catch (_e) {
+    return serverFailure("STREAM_UNAVAILABLE", 503, "Announcements unavailable");
+  }
+};
+const thienDaoAnnouncementUnsubscribe = (ctx, _logger, nk, payload) => {
+  if (!ctx.userId || !ctx.sessionId) return serverFailure("SOCKET_REQUIRED", 409, "Connect the realtime socket first");
+  let req;
+  try {
+    req = serverRequest(payload);
+  } catch (_e) {
+    return serverFailure("INVALID_REQUEST", 400, "Invalid JSON");
+  }
+  if (typeof req.server_id !== "string" || !/^[a-z][a-z0-9_]{0,31}$/.test(req.server_id) || !Number.isSafeInteger(req.generation) || req.generation < 1)
+    return serverFailure("INVALID_REQUEST", 400, "Invalid announcement scope");
+  try {
+    nk.streamUserLeave(
+      ctx.userId,
+      ctx.sessionId,
+      thienDaoAnnouncementStream(req.server_id, req.generation)
+    );
+    return JSON.stringify({ success: true });
+  } catch (_e) {
+    return serverFailure("STREAM_UNAVAILABLE", 503, "Announcements unavailable");
+  }
+};
+const thienDaoSubscribe = (ctx, _logger, nk, payload) => {
+  var _a;
+  if (!ctx.sessionId) return serverFailure("SOCKET_REQUIRED", 409, "Connect the realtime socket first");
+  let req;
+  try {
+    req = serverRequest(payload);
+  } catch (_e) {
+    return serverFailure("INVALID_REQUEST", 400, "Invalid JSON");
+  }
+  const scope = characterContext(nk);
+  if (!scope || req.server_id !== scope.serverId || req.generation !== scope.generation)
+    return serverFailure("SERVER_SCOPE_REQUIRED", 409, "Select an active server character");
+  let rules;
+  try {
+    rules = thienDaoRulesCached(nk);
+  } catch (_e) {
+    return serverFailure("BOSS_CONFIG_UNAVAILABLE", 503, "Boss configuration unavailable");
+  }
+  let boss;
+  try {
+    boss = thienDaoBossSnapshotCached(nk, scope.serverId, scope.generation, rules.season_id);
+  } catch (_e) {
+    return serverFailure("BOSS_SCHEMA_UNAVAILABLE", 503, "Boss schema unavailable");
+  }
+  const stream = thienDaoStream(scope.serverId, scope.generation, rules.season_id);
+  try {
+    const loginGen = String((ctx.vars || {}).login_generation || "");
+    nk.streamUserJoin(ctx.userId, ctx.sessionId, stream, true, false, loginGen);
+    return JSON.stringify({
+      success: true,
+      stream,
+      snapshot: {
+        success: true,
+        server_id: scope.serverId,
+        generation: scope.generation,
+        season_id: rules.season_id,
+        boss,
+        combat_ready: ((_a = ctx.env) == null ? void 0 : _a.THIEN_DAO_COMBAT_READY) === "true"
+      }
+    });
+  } catch (_e) {
+    return serverFailure("STREAM_UNAVAILABLE", 503, "Boss updates unavailable");
+  }
+};
+const thienDaoUnsubscribe = (ctx, _logger, nk, payload) => {
+  if (!ctx.userId || !ctx.sessionId) return serverFailure("SOCKET_REQUIRED", 409, "Connect the realtime socket first");
+  let req;
+  try {
+    req = serverRequest(payload);
+  } catch (_e) {
+    return serverFailure("INVALID_REQUEST", 400, "Invalid JSON");
+  }
+  if (typeof req.server_id !== "string" || !/^[a-z][a-z0-9_]{0,31}$/.test(req.server_id) || !Number.isSafeInteger(req.generation) || req.generation < 1 || typeof req.season_id !== "string" || !/^[a-z][a-z0-9_]{0,63}$/.test(req.season_id))
+    return serverFailure("INVALID_REQUEST", 400, "Invalid boss stream scope");
+  try {
+    nk.streamUserLeave(ctx.userId, ctx.sessionId, thienDaoStream(req.server_id, req.generation, req.season_id));
+    return JSON.stringify({ success: true });
+  } catch (_e) {
+    return serverFailure("STREAM_UNAVAILABLE", 503, "Boss stream unavailable");
+  }
+};
+function evictStaleThienDaoStreamSessions(nk, logger, stream) {
+  if (typeof nk.streamUserList !== "function") return;
+  let presences = [];
+  try {
+    presences = nk.streamUserList(stream, true, true) || [];
+  } catch (_e) {
+    return;
+  }
+  if (!Array.isArray(presences) || !presences.length) return;
+  const candidates = [];
+  const seenUsers = {};
+  const userIds = [];
+  for (const p of presences) {
+    const userId = String((p == null ? void 0 : p.userId) || "");
+    const sessionId = String((p == null ? void 0 : p.sessionId) || "");
+    const status = String((p == null ? void 0 : p.status) || "");
+    if (!status || !sessionId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)) continue;
+    candidates.push({ userId, sessionId, status });
+    if (!seenUsers[userId]) {
+      seenUsers[userId] = true;
+      userIds.push(userId);
+    }
+  }
+  if (!candidates.length) return;
+  const genByUser = {};
+  try {
+    for (let offset = 0; offset < userIds.length; offset += 200) {
+      const chunk = userIds.slice(offset, offset + 200);
+      const rows = nk.sqlQuery("SELECT user_id::text AS user_id,generation::text AS generation FROM player_login_sessions WHERE user_id = ANY($1::uuid[])", [chunk]);
+      for (const row of rows) {
+        if (row && row.user_id) genByUser[String(row.user_id)] = String(row.generation || "");
+      }
+    }
+  } catch (_e) {
+    return;
+  }
+  for (const candidate of candidates) {
+    const dbGen = genByUser[candidate.userId];
+    if (dbGen && candidate.status !== dbGen) {
+      try {
+        nk.streamUserLeave(candidate.userId, candidate.sessionId, stream);
+      } catch (e) {
+        logger.warn("C308 stale stream leave failed: %s", String(e));
+      }
+      if (typeof nk.sessionDisconnect === "function") {
+        try {
+          nk.sessionDisconnect(candidate.sessionId);
+        } catch (e) {
+          logger.warn("C308 stale session disconnect failed: %s", String(e));
+        }
+      }
+    }
+  }
+}
+function thienDaoStreamDispatch(nk, logger, state) {
+  var _a, _b;
+  const base = `SELECT d.server_id,d.generation,d.season_id,d.has_pending,
+      e.hp_version::TEXT AS hp_version,e.event_type,e.payload
+      FROM log_economy.thien_dao_stream_delivery d
+      JOIN LATERAL (
+        SELECT o.hp_version,o.event_type,o.payload
+        FROM log_economy.thien_dao_outbox o
+        WHERE o.server_id=d.server_id AND o.generation=d.generation AND o.season_id=d.season_id
+        ORDER BY o.hp_version DESC,o.created_at DESC
+        LIMIT 1
+      ) e ON TRUE`;
+  const activeRows = nk.sqlQuery(base + ` WHERE d.has_pending OR d.last_sent_at >= clock_timestamp()-interval '5 seconds'`, []);
+  let sweepRows = [];
+  let sweepRan = false;
+  const now = Date.now();
+  if (!state.nextReconcileAt || now >= state.nextReconcileAt) {
+    sweepRan = true;
+    const cursor = state.reconcileCursor;
+    sweepRows = nk.sqlQuery(
+      base + ` WHERE ($1::text IS NULL OR
+          (d.server_id,d.generation,d.season_id)>($1::text,$2::integer,$3::text))
+          ORDER BY d.server_id,d.generation,d.season_id LIMIT 100`,
+      [(cursor == null ? void 0 : cursor.serverId) || null, (cursor == null ? void 0 : cursor.generation) || null, (cursor == null ? void 0 : cursor.seasonId) || null]
+    );
+    state.reconcileCursor = sweepRows.length === 100 ? {
+      serverId: sweepRows[99].server_id,
+      generation: Number(sweepRows[99].generation),
+      seasonId: sweepRows[99].season_id
+    } : null;
+    state.nextReconcileAt = now + 3e3;
+  }
+  const seen = {};
+  const rows = [];
+  for (const row of activeRows.concat(sweepRows)) {
+    const key = row.server_id + ":" + row.generation + ":" + row.season_id;
+    if (!seen[key]) {
+      seen[key] = true;
+      rows.push(row);
+    }
+  }
+  if (!state.lastSentByScope) state.lastSentByScope = {};
+  let anyPending = false;
+  const shouldEvict = !state.nextEvictAt || now >= state.nextEvictAt;
+  if (shouldEvict) state.nextEvictAt = now + 3e3;
+  for (const row of rows) {
+    const key = row.server_id + ":" + row.generation + ":" + row.season_id;
+    const hasPending = row.has_pending === true || row.has_pending === "t";
+    if (hasPending) anyPending = true;
+    const versionStr = String(row.hp_version || "0");
+    const stream = thienDaoStream(row.server_id, Number(row.generation), row.season_id);
+    const hasLocalSubs = typeof nk.streamCount !== "function" || nk.streamCount(stream) > 0;
+    if (shouldEvict && hasLocalSubs) evictStaleThienDaoStreamSessions(nk, logger, stream);
+    if (!state.bootstrapped && !hasPending && !(key in state.lastSentByScope)) {
+      state.lastSentByScope[key] = versionStr;
+      continue;
+    }
+    const prev = state.lastSentByScope[key] || "0";
+    if (c308CompareVersion(versionStr, prev) > 0) {
+      const parsedPayload = parseJsonb(row.payload);
+      if (!parsedPayload || typeof parsedPayload !== "object") {
+        state.lastSentByScope[key] = versionStr;
+        continue;
+      }
+      const payload = Object.assign({}, parsedPayload, {
+        server_id: row.server_id,
+        generation: Number(row.generation),
+        season_id: row.season_id,
+        hp_version: versionStr,
+        event_type: row.event_type
+      });
+      try {
+        if (hasLocalSubs) nk.streamSend(stream, JSON.stringify(payload), void 0, true);
+        state.lastSentByScope[key] = versionStr;
+      } catch (e) {
+        logger.warn("C308 boss stream send failed: %s", String(e));
+      }
+    }
+  }
+  if (!state.bootstrapped && sweepRan && state.reconcileCursor === null) state.bootstrapped = true;
+  if (!anyPending) return;
+  const token = nk.uuidv4();
+  const claimed = nk.sqlQuery("SELECT event FROM log_economy.thien_dao_stream_claim($1::uuid,20) AS event", [token]);
+  const ack = [];
+  for (const row of claimed) {
+    const event = parseJsonb(row.event);
+    if (!event || !event.payload) continue;
+    ack.push({
+      server_id: event.server_id,
+      generation: event.generation,
+      season_id: event.season_id,
+      hp_version: event.hp_version
+    });
+  }
+  if (ack.length) {
+    const result = nk.sqlQuery(
+      "SELECT log_economy.thien_dao_stream_ack($1::uuid,$2::jsonb) AS count",
+      [token, JSON.stringify(ack)]
+    );
+    if (Number((_a = result[0]) == null ? void 0 : _a.count) !== ack.length)
+      logger.warn("C308 boss stream ack mismatch: sent=%s acked=%s", ack.length, (_b = result[0]) == null ? void 0 : _b.count);
+  }
+}
+function thienDaoWorkerInit(_ctx, _logger, _nk, _params) {
+  return { state: { errors: 0, reconcileCursor: null, nextReconcileAt: 0, nextEvictAt: 0, bootstrapped: false, lastSentByScope: {} }, tickRate: 2, label: "c308_outbox" };
+}
+function thienDaoWorkerJoinAttempt(_ctx, _logger, _nk, _dispatcher, _tick, state) {
+  return { state, accept: false, rejectMessage: "Internal worker" };
+}
+function thienDaoWorkerJoin(_ctx, _logger, _nk, _dispatcher, _tick, state) {
+  return { state };
+}
+function thienDaoWorkerLeave(_ctx, _logger, _nk, _dispatcher, _tick, state) {
+  return { state };
+}
+function thienDaoWorkerLoop(_ctx, logger, nk, _dispatcher, tick, state) {
+  try {
+    thienDaoStreamDispatch(nk, logger, state);
+    state.errors = 0;
+  } catch (e) {
+    state.errors++;
+    if (state.errors === 1 || tick % 120 === 0)
+      logger.warn("C308 boss stream dispatch unavailable: %s", String(e));
+  }
+  try {
+    thienDaoAnnouncementDispatch(nk, logger);
+  } catch (e) {
+    if (tick % 120 === 0)
+      logger.warn("C308 announcement dispatch unavailable: %s", String(e));
+  }
+  return { state };
+}
+function thienDaoAnnouncementDispatch(nk, logger) {
+  var _a, _b;
+  const present = nk.sqlQuery("SELECT to_regclass('log_economy.thien_dao_announcement_outbox')::text AS name", []);
+  if (!((_a = present[0]) == null ? void 0 : _a.name)) return;
+  const lease = nk.uuidv4();
+  const claimed = nk.sqlQuery("SELECT event FROM log_economy.thien_dao_announcement_claim($1::uuid,20) AS event", [lease]);
+  for (const row of claimed) {
+    const event = parseJsonb(row.event);
+    if (!event || !event.event_id) continue;
+    try {
+      const age = Date.now() - Number(event.created_at_ms || 0);
+      if (age >= 0 && age <= 3e5) {
+        const nameRows = nk.sqlQuery(
+          `SELECT left(COALESCE(p.value->>'display_name','\u0110\u1EA1o h\u1EEFu'),80) AS display_name
+                  FROM player_characters c LEFT JOIN storage p ON p.user_id=c.account_id
+                    AND p.collection='player_profiles'
+                    AND p.key=c.server_id||':g'||c.generation::text||':main'
+                  WHERE c.account_id=$1::uuid AND c.server_id=$2 AND c.generation=$3 AND c.status='ready'`,
+          [event.character_id, event.server_id, event.generation]
+        );
+        const displayName = String(((_b = nameRows[0]) == null ? void 0 : _b.display_name) || "\u0110\u1EA1o h\u1EEFu").trim().slice(0, 80);
+        const stream = thienDaoAnnouncementStream(event.server_id, Number(event.generation));
+        if (typeof nk.streamCount !== "function" || nk.streamCount(stream) > 0) {
+          evictStaleThienDaoStreamSessions(nk, logger, stream);
+          nk.streamSend(stream, JSON.stringify({
+            type: event.event_type,
+            event_id: event.event_id,
+            fight_id: event.fight_id,
+            server_id: event.server_id,
+            generation: Number(event.generation),
+            season_id: event.season_id,
+            boss_id: "thien_dao_ha_gioi",
+            display_name: displayName
+          }), void 0, true);
+        }
+      }
+      nk.sqlQuery("SELECT log_economy.thien_dao_announcement_ack($1::uuid,$2::uuid) AS ack", [lease, event.event_id]);
+    } catch (error) {
+      logger.warn("C308 announcement retry: %s", String(error));
+    }
+  }
+}
+function thienDaoWorkerTerminate(_ctx, _logger, _nk, _dispatcher, _tick, state) {
+  return { state };
+}
+function thienDaoWorkerSignal(_ctx, _logger, _nk, _dispatcher, _tick, state) {
+  return { state, data: "" };
 }
 function validatedServer(nk, req) {
   if (typeof req.server_id !== "string" || !/^[a-z][a-z0-9_]{0,31}$/.test(req.server_id))
@@ -2441,7 +4095,7 @@ function serverAdmissionRpc(id, handler) {
     "publish_config_release",
     "resolve_purchase_order"
   ];
-  if (id === "gift_code_admin" || accountOnly.indexOf(id) >= 0 || (id.indexOf("admin_server_") === 0 || id.indexOf("mail_admin_") === 0) || id === "list_servers" || id === "list_my_characters" || id === "enter_server") return handler;
+  if (id === "gift_code_admin" || accountOnly.indexOf(id) >= 0 || (id.indexOf("admin_server_") === 0 || id.indexOf("admin_thien_dao_") === 0 || id.indexOf("mail_admin_") === 0) || id === "list_servers" || id === "list_my_characters" || id === "enter_server" || id === "thien_dao_unsubscribe" || id === "thien_dao_announcement_unsubscribe") return handler;
   const bootstrapHandler = handler;
   if (typeof economyAdmittedRpc === "function") handler = economyAdmittedRpc(id, handler);
   return (ctx, logger, nk, payload) => {
@@ -3653,6 +5307,10 @@ function validateEnemyFrameworkCatalog(value) {
   const nonnegative = (v) => typeof v === "number" && Number.isFinite(v) && v >= 0;
   const elements = ["neutral", "metal", "water", "wood", "fire", "earth"];
   if (!object(value) || value.version !== 2 || !Number.isInteger(value.max_level) || value.max_level < 1 || value.max_level > 1e4) return "Invalid enemy framework version/level";
+  if (value.creep_early_level_scale !== void 0) {
+    const curve = value.creep_early_level_scale;
+    if (!object(curve) || Object.keys(curve).length !== 3 || !nonnegative(curve.factor) || curve.factor <= 0 || curve.factor > 1 || !Number.isInteger(curve.full_through_level) || curve.full_through_level < 1 || !Number.isInteger(curve.restore_at_level) || curve.restore_at_level <= curve.full_through_level || curve.restore_at_level > value.max_level) return "Invalid early creep stat curve";
+  }
   if (!object(value.species) || !Object.keys(value.species).length || !object(value.skill_atlas) || !Object.keys(value.skill_atlas).length) return "Missing species/skill atlas";
   if (value.boss_element_baselines !== void 0) {
     if (!object(value.boss_element_baselines)) return "Invalid boss element baselines";
@@ -4504,6 +6162,7 @@ function seedInitialBundleError(data) {
   for (const id of SPIRIT_ROOT_IDS) if (!data.requests.some((r) => r && r.table === "spirit_roots" && r.rows.some((v) => v && v.id === id))) return "Incomplete initial spirit root: " + id;
   const configs = ["trial_tower", "daily_checkin", "events", "stamina", "vip", "rewarded_ads", "enemy_skills", "boss_skills", "tribulation", "ruins"];
   for (const id of configs) if (!data.requests.some((r) => r && r.table === "content_configs" && r.rows.some((v) => v && v.id === id))) return "Incomplete initial content config: " + id;
+  if (!data.requests.some((r) => r && r.table === "content_configs" && r.rows.some((v) => v && v.id === "thien_dao"))) return "Incomplete initial content config: thien_dao";
   for (const key of ["feature_unlocks", "realm_milestones", "campaign_wave_pressure"])
     if (!data.requests.some((r) => r && r.table === "remote_settings" && r.rows.some((v) => v && v.module === "system" && v.key === key))) return "Incomplete initial setting: " + key;
   return "";
@@ -6864,7 +8523,10 @@ const getGameConfigTables = (ctx, logger, nk, payload) => {
       return JSON.stringify(stageLevelsWithCompletionLoot(nk));
     case "progression": {
       const rows = nk.sqlQuery("SELECT value FROM game_config WHERE key = 'progression'", []);
-      return rows.length > 0 ? JSON.stringify(mrdOverlayProgression(nk, tlOverlayProgression(nk, srOverlayProgression(nk, parseJsonb(rows[0].value))))) : "{}";
+      if (!rows.length) return "{}";
+      const progression = mrdOverlayProgression(nk, tlOverlayProgression(nk, srOverlayProgression(nk, parseJsonb(rows[0].value))));
+      progression.persistent_leveling = thienDaoLevelingOverlay(nk, persistentLevelingValue(progression.persistent_leveling));
+      return JSON.stringify(progression);
     }
     case "packs":
       return JSON.stringify(buildStoreConfigs(nk).packs);
@@ -6889,6 +8551,10 @@ const getGameConfigTables = (ctx, logger, nk, payload) => {
       result.stage_levels = stageLevelsWithCompletionLoot(nk);
       const progRows = nk.sqlQuery("SELECT value FROM game_config WHERE key = 'progression'", []);
       result.progression = mrdOverlayProgression(nk, tlOverlayProgression(nk, srOverlayProgression(nk, progRows.length > 0 ? parseJsonb(progRows[0].value) : {})));
+      if (progRows.length) result.progression.persistent_leveling = thienDaoLevelingOverlay(
+        nk,
+        persistentLevelingValue(result.progression.persistent_leveling)
+      );
       const store = buildStoreConfigs(nk);
       result.packs = store.packs;
       result.first_topup = store.first_topup;
@@ -7054,9 +8720,12 @@ function invokeWithVersionGate(ctx, logger, nk, payload, handler) {
   } catch (_e) {
     return JSON.stringify({ status: "error", code: 400, message: "Invalid JSON" });
   }
+  const bossFinish = typeof thienDaoFinish === "function" && handler === thienDaoFinish;
   const active = getActiveRemoteConfig(nk);
-  const versionRejected = requireCurrentAppVersion(nk, payload);
-  if (versionRejected) return versionRejected;
+  if (!bossFinish) {
+    const versionRejected = requireCurrentAppVersion(nk, payload);
+    if (versionRejected) return versionRejected;
+  }
   if (typeof startStage === "function" && handler === startStage && typeof enemyCatalogVersion === "function" && enemyCatalogVersion(nk) !== "0" && Number(request.config_version) !== active.version) {
     return JSON.stringify({
       success: false,
@@ -7066,7 +8735,9 @@ function invokeWithVersionGate(ctx, logger, nk, payload, handler) {
       message: "C\u1EA5u h\xECnh \u0111\xE3 thay \u0111\u1ED5i. Vui l\xF2ng \u0111\u1ED3ng b\u1ED9 tr\u01B0\u1EDBc khi b\u1EAFt \u0111\u1EA7u tr\u1EADn."
     });
   }
-  const raw = handler(ctx, logger, sweepResourceRuntime(nk, ctx.userId), payload);
+  const raw = handler(ctx, logger, bossFinish ? nk : sweepResourceRuntime(nk, ctx.userId), payload);
+  if (bossFinish && raw.length > 2 && raw[0] === "{" && raw[raw.length - 1] === "}")
+    return raw.slice(0, -1) + ',"config_version":' + active.version + "}";
   if (handler === getGameConfig && getActiveRemoteConfig(nk).version !== active.version) {
     return JSON.stringify({ success: false, code: 409, reason: "ENEMY_CATALOG_CHANGED", message: "Config changed during bootstrap; retry" });
   }
@@ -8435,6 +10106,8 @@ function createAccountIdentityTables(nk) {
   nk.sqlExec(`CREATE TABLE IF NOT EXISTS account_identity_verifications(
       user_id UUID PRIMARY KEY,email TEXT NOT NULL,verified_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),source TEXT NOT NULL,creation_intent UUID UNIQUE);
       ALTER TABLE account_identity_verifications ADD COLUMN IF NOT EXISTS creation_intent UUID UNIQUE;
+      CREATE TABLE IF NOT EXISTS account_identity_signup_reservations(
+      email TEXT PRIMARY KEY, owner TEXT NOT NULL, expires_at TIMESTAMPTZ NOT NULL);
       CREATE TABLE IF NOT EXISTS account_identity_deletions(
       id UUID PRIMARY KEY,user_id UUID NOT NULL UNIQUE,status TEXT NOT NULL DEFAULT 'queued',receipt_hash TEXT NOT NULL UNIQUE,
       attempts INT NOT NULL DEFAULT 0,confirmation_hash TEXT UNIQUE,updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
@@ -8496,6 +10169,15 @@ function identityBeforeCustom(ctx, logger, nk, req) {
   if (String((req.account || {}).id || "").indexOf("c232:") === 0) throw Error("Internal identity");
   return beforeSingleLogin(ctx, logger, nk, req);
 }
+function identityReserveSignup(nk, email, owner) {
+  return nk.sqlQuery(`INSERT INTO account_identity_signup_reservations AS r(email,owner,expires_at)
+        VALUES($1,$2,NOW()+INTERVAL '5 minutes')
+        ON CONFLICT(email) DO UPDATE SET owner=EXCLUDED.owner,expires_at=EXCLUDED.expires_at
+        WHERE r.expires_at<=NOW() RETURNING email`, [email, owner]).length > 0;
+}
+function identityReleaseSignup(nk, email, owner) {
+  nk.sqlExec("DELETE FROM account_identity_signup_reservations WHERE email=$1 AND owner=$2", [email, owner]);
+}
 function identityBeforeGoogle(ctx, logger, nk, req) {
   if (identityEnabled(ctx)) {
     const proof = nk.httpRequest(
@@ -8507,8 +10189,32 @@ function identityBeforeGoogle(ctx, logger, nk, req) {
     );
     if (proof.code !== 200) throw Error("Kh\xF4ng th\u1EC3 x\xE1c nh\u1EADn Google. Vui l\xF2ng th\u1EED l\u1EA1i.");
     const verified = JSON.parse(proof.body);
-    if (!verified.success) throw Error("Invalid Google proof");
-    req.account.vars = Object.assign({}, req.account.vars || {}, { c232_google_email: verified.authoritative_email || "" });
+    if (!verified.success || typeof verified.subject !== "string" || !verified.subject) throw Error("Invalid Google proof");
+    const email = String(verified.authoritative_email || "").trim().toLowerCase();
+    req.account.vars = Object.assign({}, req.account.vars || {}, { c232_google_email: email, c232_signup_owner: "" });
+    if (!nk.sqlQuery("SELECT 1 FROM users WHERE google_id=$1", [verified.subject]).length) {
+      if (!email) throw { code: 9, message: "GOOGLE_VERIFIED_EMAIL_REQUIRED" };
+      const emailConflict = () => {
+        const [account] = nk.sqlQuery(`SELECT COALESCE(google_id,'')<>'' AS linked,
+                    COALESCE(EXTRACT(EPOCH FROM disable_time),0)<>0 OR
+                    EXISTS(SELECT 1 FROM account_identity_deletions d WHERE d.user_id=u.id AND d.status<>'cancelled') AS unavailable
+                    FROM users u WHERE lower(email)=$1 LIMIT 1`, [email]);
+        if (!account) return "";
+        if (account.unavailable) return "GOOGLE_ACCOUNT_UNAVAILABLE";
+        return account.linked ? "GOOGLE_LINK_CONFLICT" : "GOOGLE_LINK_REQUIRED";
+      };
+      let conflict = emailConflict();
+      if (conflict) throw { code: 9, message: conflict };
+      if (req.create === false) throw { code: 5, message: "GOOGLE_SIGNUP_REQUIRED" };
+      const owner = nk.uuidv4();
+      if (!identityReserveSignup(nk, email, owner)) throw { code: 9, message: "IDENTITY_SIGNUP_IN_PROGRESS" };
+      conflict = emailConflict();
+      if (conflict) {
+        identityReleaseSignup(nk, email, owner);
+        throw { code: 9, message: conflict };
+      }
+      req.account.vars.c232_signup_owner = owner;
+    }
   }
   return beforeSingleLogin(ctx, logger, nk, req);
 }
@@ -8519,6 +10225,9 @@ function identityAfterGoogle(ctx, logger, nk, s, req) {
   if (email) nk.sqlExec(`INSERT INTO account_identity_verifications(user_id,email,source)
       SELECT id,email,'google_authoritative_email' FROM users WHERE id=$1::UUID AND email=$2 AND google_id IS NOT NULL
       ON CONFLICT(user_id) DO UPDATE SET email=EXCLUDED.email,verified_at=NOW(),source=EXCLUDED.source`, [ctx.userId, email]);
+  const owner = String(((req.account || {}).vars || {}).c232_signup_owner || "");
+  if (owner && email && nk.sqlQuery("SELECT 1 FROM users WHERE id=$1::UUID AND lower(email)=$2", [ctx.userId, email]).length)
+    identityReleaseSignup(nk, email, owner);
 }
 const accountIdentityStatus = (ctx, _l, nk) => {
   if (!ctx.userId) throw Error("Authentication required");
@@ -8569,16 +10278,22 @@ const accountIdentityBridge = (ctx, logger, nk, payload) => {
   if (p.action === "create") {
     if (!/^[a-f0-9-]{36}$/.test(String(p.intent || ""))) throw Error("Invalid intent");
     const email = String(p.email || "").trim().toLowerCase(), custom = "c232:" + p.intent;
-    const existing = nk.sqlQuery("SELECT u.id,u.custom_id,v.creation_intent FROM users u LEFT JOIN account_identity_verifications v ON v.user_id=u.id WHERE u.email=$1", [email]);
-    if (existing.length && existing[0].custom_id !== custom && existing[0].creation_intent !== p.intent) return JSON.stringify({ success: false, reason: "ACCOUNT_EXISTS" });
-    const auth = existing.length ? { userId: String(existing[0].id) } : nk.authenticateCustom(custom, String(p.username || ""), true);
-    const current = identityAccount(nk, auth.userId);
-    if (current.email && current.email !== email) throw Error("Identity conflict");
-    if (!current.email) nk.linkEmail(auth.userId, email, String(p.password || ""));
-    nk.sqlExec(`INSERT INTO account_identity_verifications(user_id,email,source,creation_intent) VALUES($1::UUID,$2,'email_link',$3::UUID)
-          ON CONFLICT(user_id) DO UPDATE SET email=EXCLUDED.email,verified_at=NOW(),source=EXCLUDED.source,creation_intent=EXCLUDED.creation_intent`, [auth.userId, email, p.intent]);
-    if (current.custom_id === custom) nk.unlinkCustom(auth.userId, custom);
-    return JSON.stringify({ success: true });
+    const owner = nk.uuidv4();
+    if (!identityReserveSignup(nk, email, owner)) return JSON.stringify({ success: false, reason: "IDENTITY_SIGNUP_IN_PROGRESS" });
+    try {
+      const existing = nk.sqlQuery("SELECT u.id,u.custom_id,v.creation_intent FROM users u LEFT JOIN account_identity_verifications v ON v.user_id=u.id WHERE lower(u.email)=$1", [email]);
+      if (existing.length && existing[0].custom_id !== custom && existing[0].creation_intent !== p.intent) return JSON.stringify({ success: false, reason: "ACCOUNT_EXISTS" });
+      const auth = existing.length ? { userId: String(existing[0].id) } : nk.authenticateCustom(custom, String(p.username || ""), true);
+      const current = identityAccount(nk, auth.userId);
+      if (current.email && current.email !== email) throw Error("Identity conflict");
+      if (!current.email) nk.linkEmail(auth.userId, email, String(p.password || ""));
+      nk.sqlExec(`INSERT INTO account_identity_verifications(user_id,email,source,creation_intent) VALUES($1::UUID,$2,'email_link',$3::UUID)
+              ON CONFLICT(user_id) DO UPDATE SET email=EXCLUDED.email,verified_at=NOW(),source=EXCLUDED.source,creation_intent=EXCLUDED.creation_intent`, [auth.userId, email, p.intent]);
+      if (current.custom_id === custom) nk.unlinkCustom(auth.userId, custom);
+      return JSON.stringify({ success: true });
+    } finally {
+      identityReleaseSignup(nk, email, owner);
+    }
   }
   if (p.action === "password_proof" || p.action === "restore_password_proof") {
     const a = identityAccount(nk, String(p.user_id || ""));
@@ -8590,6 +10305,7 @@ const accountIdentityBridge = (ctx, logger, nk, payload) => {
   }
   if (p.action === "delete_tick") return identityDeleteTick(nk, logger, String(p.job_id || ""));
   if (p.action === "reconcile") {
+    nk.sqlExec("DELETE FROM account_identity_signup_reservations WHERE expires_at<=NOW()", []);
     const pending = nk.sqlQuery("SELECT id,custom_id,email FROM users WHERE custom_id LIKE 'c232:%' AND create_time<NOW()-INTERVAL '1 hour' LIMIT 20", []);
     for (const a of pending) {
       if (a.email) {
@@ -10887,10 +12603,10 @@ const useConsumable = (ctx, _logger, nk, payload) => {
       if (Number(profile.level || 1) >= progressionMaxUserLevel(nk) || isBreakthroughMilestone(nk, Number(profile.level || 1)) && Number(profile.exp || 0) >= threshold) return fail("Level or breakthrough cap reached");
       if (quantity > 1) {
         const preview = JSON.parse(JSON.stringify(profile));
-        progressionApplyUser(nk, preview, value * (quantity - 1));
+        progressionApplyUser(nk, preview, progressionServerExp(nk, value * (quantity - 1)));
         if (preview.level >= progressionMaxUserLevel(nk) || isBreakthroughMilestone(nk, preview.level) && preview.exp >= progressionNextUserExp(nk, preview.level)) return fail("Reduce quantity to avoid wasting items at the breakthrough cap");
       }
-      progressionApplyUser(nk, profile, value * quantity);
+      progressionApplyUser(nk, profile, progressionServerExp(nk, value * quantity));
       cultivationEnsurePreview(nk, profile);
       progressionReconcileLevelUnlocks(nk, profile);
     } else if (kind === "stamina") {
@@ -13741,6 +15457,7 @@ function economyStorageRuntime(base, ctx, sourceRpc) {
   return runtime;
 }
 function economyAdmittedRpc(id, handler) {
+  if (id === "get_config_bootstrap" || id === "get_game_config") return handler;
   return (ctx, logger, nk, payload) => {
     let admission;
     try {
@@ -14139,6 +15856,7 @@ function prepareStageStart(ctx, nk, payload) {
     if (!allowed.length) return stageStartReply({ success: false, code: "FORBIDDEN" });
     const state = talismanCreateStageRun(nk, ctx.userId, stageId, levelId);
     state.run.combat_items_protocol = 1;
+    state.run.server_exp_multiplier_bps = typeof progressionServerExpBps === "function" ? progressionServerExpBps(nk) : 1e4;
     profile.activity = { type: "combat", activity_id: state.run.run_id };
     return stageStartReply(
       { success: true, run_id: state.run.run_id, than_luan_snapshot: state.run.than_luan_snapshot, meridian_snapshot: state.run.meridian_snapshot, stamina_cost: 0, stamina_remaining: profile.stamina },
@@ -14168,6 +15886,7 @@ function prepareStageStart(ctx, nk, payload) {
   profile.stamina = stamina - cost;
   const runState = talismanCreateStageRun(nk, ctx.userId, stageId, levelId);
   runState.run.combat_items_protocol = 1;
+  runState.run.server_exp_multiplier_bps = typeof progressionServerExpBps === "function" ? progressionServerExpBps(nk) : 1e4;
   try {
     const plan = stageRequirement.length && Number(parseJsonObject(stageRequirement[0].stage_rules).stage_designer_version) === 1 ? campaignRunPlan(nk, stageId, levelId, runState.run.run_id) : null;
     if (plan) {
@@ -14547,6 +16266,17 @@ const campaignStartRoute = (ctx, logger, nk, payload) => {
     const coded = /^Error: ([A-Z][A-Z0-9_]{3,79})$/.exec(String(error));
     const stack = String((error == null ? void 0 : error.stack) || "");
     const frame = /index\.js:[0-9]+:[0-9]+/.exec(stack);
+    if ((coded == null ? void 0 : coded[1]) === "MATCH_CAMPAIGN_CONTENT_CHANGED" && logger && typeof logger.warn === "function") {
+      const command = JSON.parse(payload || "{}");
+      logger.warn(
+        "campaign_content_changed frame=%s client_catalog=%s server_catalog=%s stage=%s mode=%s",
+        frame ? frame[0] : "NONE",
+        String(command.enemy_catalog_version || "0"),
+        enemyCatalogVersion(nk),
+        String(command.stage_id || ""),
+        String(command.level_id || "")
+      );
+    }
     if (typeof guardedRpcDiagnostic === "function") guardedRpcDiagnostic("campaign_start_detail", logger, nk, 400, false, coded ? coded[1] : "UNCLASSIFIED");
     else if (logger && typeof logger.warn === "function") logger.warn("campaign_start_diagnostic code=%s frame=%s", coded ? coded[1] : "UNCLASSIFIED", frame ? frame[0] : "NONE");
     return economyMatchError(error);
@@ -15279,6 +17009,7 @@ function startRuins(ctx, logger, nk, payload) {
   const run = Object.assign(issued.run, combat, {
     mode: "ruins",
     phase: upgradeCount ? "preparing" : "countdown",
+    server_exp_multiplier_bps: progressionServerExpBps(nk),
     arc_id: arc.id,
     stage_key: stage.id,
     grade_id: grade.id,
@@ -15401,7 +17132,7 @@ function ruinsHeroDraft(nk, heroId, owned, combatLevel) {
   const starting = cpArray(hero.starting_skills).map((s) => typeof s === "string" ? s : s.skill_id || s.id).find((entry) => catalog.some((card) => card.skill_id === entry));
   return starting ? { catalog, levels: { [starting]: 1 }, weights: cardOfferWeights(combatCatalog.progression) } : null;
 }
-const CARD_OFFER_WEIGHTS = { skill: 55, buff: 30, effect: 15 };
+const CARD_OFFER_WEIGHTS = { skill: 70, buff: 20, effect: 10 };
 function cardOfferWeights(progression) {
   const configured = progression == null ? void 0 : progression.card_category_weights;
   return configured && Object.keys(CARD_OFFER_WEIGHTS).every((key) => Number.isFinite(configured[key]) && configured[key] > 0) ? { skill: configured.skill, buff: configured.buff, effect: configured.effect } : CARD_OFFER_WEIGHTS;
@@ -15529,7 +17260,11 @@ function ruinsAward(nk, profile, inventory, hero, run, grade) {
   const stoneSpan = rewards.stone_max - rewards.stone_min + 1;
   const seed = parseInt(run.run_id.replace(/-/g, "").slice(-8), 16);
   const stones = rewards.stone_min + seed % stoneSpan;
-  const exp = Math.floor(rewards.exp * rule.multiplier);
+  const exp = progressionServerExp(
+    nk,
+    Math.floor(rewards.exp * rule.multiplier),
+    run.server_exp_multiplier_bps === void 0 ? void 0 : Number(run.server_exp_multiplier_bps)
+  );
   const gold = Math.floor(rewards.gold * rule.multiplier);
   const resources = cpObject(profile.resources);
   const goldBalance = Number(resources.gold || 0) + gold;
@@ -16038,6 +17773,7 @@ function startTrialTower(ctx, logger, nk, payload) {
     floor: req.floor,
     hero_id: req.hero_id,
     skill_levels: skills,
+    server_exp_multiplier_bps: progressionServerExpBps(nk),
     attributes: attrs,
     than_luan: Object.assign({}, profile.than_luan),
     meridian_snapshot: meridianSnap,
@@ -16201,7 +17937,11 @@ function finishTrialTower(ctx, _logger, nk, payload) {
     profile.resources = cpObject(profile.resources);
     for (const reward of rewards) {
       if (reward.kind === "exp") {
-        reward.amount = Math.floor(reward.amount * progressionGameplayBoostMultiplier(profile, "exp"));
+        reward.amount = progressionServerExp(
+          nk,
+          Math.floor(reward.amount * progressionGameplayBoostMultiplier(profile, "exp")),
+          run.server_exp_multiplier_bps === void 0 ? void 0 : Number(run.server_exp_multiplier_bps)
+        );
         exp += reward.amount;
       } else if (reward.kind === "item") {
         if (!serverGrantInventoryItem(nk, inventory.items, reward.item_id, reward.amount)) return fail("REWARD_ITEM_INVALID", "V\u1EADt ph\u1EA9m th\u01B0\u1EDFng kh\xF4ng h\u1EE3p l\u1EC7.");
@@ -16560,11 +18300,54 @@ function readPersistentLeveling(nk) {
   if (!row) throw Error("CONFIG_UNAVAILABLE: progression");
   return persistentLevelingValue(parseJsonb(row.value).persistent_leveling);
 }
+function thienDaoLevelingOverlay(nk, base) {
+  const scope = typeof characterContext === "function" ? characterContext(nk) : null;
+  if (!scope) return base;
+  let cap = nk.__c308LevelCap;
+  if (cap === void 0) {
+    const rows = nk.sqlQuery(
+      "SELECT level_cap FROM game_servers WHERE server_id=$1 AND generation=$2",
+      [scope.serverId, scope.generation]
+    );
+    if (!rows.length) throw Error("SERVER_SCOPE_FENCED");
+    cap = Number(rows[0].level_cap);
+    nk.__c308LevelCap = cap;
+  }
+  if (!Number.isSafeInteger(cap) || cap < 99 || cap > 200) throw Error("SERVER_LEVEL_CAP_INVALID");
+  if (cap === 99) return base;
+  const cached = nk.__c308Leveling;
+  if (cached) return cached;
+  if (base.max_user_level !== 99 || base.max_hero_level !== 99) throw Error("THIEN_DAO_BASE_CURVE_INVALID");
+  const rules = thienDaoRules(nk), extension = rules.post_pass_leveling || {};
+  if (extension.version !== 1 || extension.from_level !== 99 || extension.max_level !== 200)
+    throw Error("THIEN_DAO_LEVEL_CURVE_INVALID");
+  const result = Object.assign({}, base, {
+    max_user_level: cap,
+    max_hero_level: cap,
+    user_exp_required: [],
+    hero_exp_required: []
+  });
+  for (const kind of ["user", "hero"]) {
+    const values = extension[kind] && extension[kind].exp_required_99_to_200;
+    const prior = base[kind + "_exp_required"];
+    const second = prior[97] - 2 * prior[96] + prior[95];
+    const next = prior[97] + (prior[97] - prior[96]) + second;
+    if (!Array.isArray(values) || values.length !== 102 || values[101] !== 0 || extension[kind].second_difference !== second || values[0] !== next || values.slice(0, 101).some((v, i) => !Number.isSafeInteger(v) || v <= 0 || i > 0 && v <= values[i - 1]))
+      throw Error("THIEN_DAO_LEVEL_CURVE_INVALID");
+    const merged = prior.slice(0, 98).concat(values);
+    const active = merged.slice(0, cap);
+    active[cap - 1] = 0;
+    result[kind + "_exp_required"] = active;
+  }
+  const effective = persistentLevelingValue(result);
+  nk.__c308Leveling = effective;
+  return effective;
+}
 function persistentLeveling(nk) {
   const cat = nk.__c277Catalog;
-  if (cat) return cat.persistentLevelingRules;
+  if (cat) return thienDaoLevelingOverlay(nk, cat.persistentLevelingRules);
   const reader = nk.__readPersistentLeveling;
-  return typeof reader === "function" ? reader() : readPersistentLeveling(nk);
+  return thienDaoLevelingOverlay(nk, typeof reader === "function" ? reader() : readPersistentLeveling(nk));
 }
 function economyCampaignNumber(value, min, max, integral = false, code = "MATCH_REWARD_RULES_INVALID") {
   if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max || integral && !Number.isSafeInteger(value))
@@ -18290,6 +20073,31 @@ function progressionGameplayBoostMultiplier(profile, resource, now = Date.now())
   if (expiry <= now || !Number.isFinite(multiplier) || multiplier < 1 || multiplier > 5) return 1;
   return multiplier;
 }
+function progressionServerExpBps(nk) {
+  const scope = typeof characterContext === "function" ? characterContext(nk) : null;
+  if (!scope) return 1e4;
+  let bps = nk.__c308ExpBps;
+  if (bps === void 0) {
+    const rows = nk.sqlQuery(
+      "SELECT exp_multiplier_bps FROM game_servers WHERE server_id=$1 AND generation=$2",
+      [scope.serverId, scope.generation]
+    );
+    if (!rows.length) throw Error("SERVER_SCOPE_FENCED");
+    bps = Number(rows[0].exp_multiplier_bps);
+    if (!Number.isSafeInteger(bps) || bps < 1e4 || bps > 1e5) throw Error("SERVER_EXP_RATE_INVALID");
+    nk.__c308ExpBps = bps;
+  }
+  return bps;
+}
+function progressionServerExp(nk, amount, frozenBps) {
+  if (!Number.isSafeInteger(amount) || amount < 0) throw Error("SERVER_EXP_INPUT_INVALID");
+  if (amount === 0) return amount;
+  const bps = frozenBps === void 0 ? progressionServerExpBps(nk) : frozenBps;
+  if (!Number.isSafeInteger(bps) || bps < 1e4 || bps > 1e5) throw Error("SERVER_EXP_RATE_INVALID");
+  const awarded = Math.floor(amount / 1e4) * bps + Math.floor(amount % 1e4 * bps / 1e4);
+  if (!Number.isSafeInteger(awarded)) throw Error("SERVER_EXP_OVERFLOW");
+  return awarded;
+}
 function progressionApplyUser(nk, profile, awarded) {
   cultivationEnsureSources(profile);
   let level = Math.max(1, Math.min(progressionMaxUserLevel(nk), Number(profile.level || 1)));
@@ -18973,8 +20781,9 @@ function prepareStageSettlement(ctx, nk, payload, frozenRewardInput, frozenEquip
   const ordinaryExp = isTrainingStage ? 0 : Math.max(0, Math.round(requestedBaseExp * multiplier));
   const firstClearBonusExp = firstClear ? ordinaryExp : 0;
   const expBoostMultiplier = progressionGameplayBoostMultiplier(settlementPolicy ? { gameplay_boosts: settlementPolicy.boosts } : profile, "exp", settlementNow);
-  const awardedExp = Math.max(0, Math.round((ordinaryExp + firstClearBonusExp) * expBoostMultiplier));
-  const boostedFirstClearBonusExp = Math.max(0, Math.round(firstClearBonusExp * expBoostMultiplier));
+  const frozenServerRate = run.server_exp_multiplier_bps === void 0 ? void 0 : Number(run.server_exp_multiplier_bps);
+  const awardedExp = progressionServerExp(nk, Math.max(0, Math.round((ordinaryExp + firstClearBonusExp) * expBoostMultiplier)), frozenServerRate);
+  const boostedFirstClearBonusExp = progressionServerExp(nk, Math.max(0, Math.round(firstClearBonusExp * expBoostMultiplier)), frozenServerRate);
   const userResult = progressionApplyUser(nk, profile, awardedExp);
   cultivationEnsurePreview(nk, profile);
   [
@@ -20681,7 +22490,12 @@ const resolvePurchaseOrder = (ctx, _logger, nk, payload) => {
     return monetizationError(409, "Purchase is not valid");
   }
   const purchase = (validation.validatedPurchases || []).find((p) => p && isLinkedReceiptOwner(nk, p.userId, ctx.userId) && isProductionTestPurchaseAllowed(ctx, nk, p) && Number(p.refundTime || 0) <= 0);
-  if (!purchase || !token) return monetizationError(409, "Validated purchase does not belong to this account");
+  if (!purchase || !token) return JSON.stringify({
+    status: "error",
+    code: 409,
+    reason: "PURCHASE_OWNERSHIP_REVIEW_REQUIRED",
+    message: "This Google Play purchase requires review before it can be restored."
+  });
   const hashes = nk.sqlQuery("SELECT encode(sha256(convert_to($1,'UTF8')),'hex') AS token_hash", [token]);
   if (!hashes.length || !hashes[0].token_hash) return monetizationError(500, "Could not fingerprint purchase");
   const orders = nk.sqlQuery(`SELECT o.id AS purchase_order_id,o.product_id,o.platform,o.store_product_id,o.fulfillment_type,
@@ -20710,7 +22524,13 @@ const resolvePurchaseOrder = (ctx, _logger, nk, payload) => {
       if (response.code !== 200 || verified.verified !== true || verified.token_hash !== String(hashes[0].token_hash) || !verified.purchase_order_id) throw new Error("Original order not verified");
       const pending = nk.sqlQuery(`SELECT id AS purchase_order_id,product_id,platform,store_product_id,fulfillment_type,target_server_id,target_generation
               FROM monetization_purchase_orders WHERE id=$1 AND user_id=$2 AND platform='android' AND status IN ('pending','fulfilled')`, [String(verified.purchase_order_id), ctx.userId]);
-      if (!pending.length || String(pending[0].store_product_id || pending[0].product_id) !== String(purchase.productId)) throw new Error("Original order not found");
+      if (!pending.length || String(pending[0].store_product_id || pending[0].product_id) !== String(purchase.productId))
+        return JSON.stringify({
+          status: "error",
+          code: 409,
+          reason: "ORIGINAL_ORDER_REVIEW_REQUIRED",
+          message: "The original order must be reconciled before restoring this Google Play purchase."
+        });
       return JSON.stringify({ status: "success", data: pending[0] });
     } catch (_e) {
       return monetizationError(409, "Original purchase destination requires reconciliation; no new order was created");
@@ -20764,7 +22584,7 @@ const prepareRewardedAd = (ctx, logger, nk, payload) => {
       return monetizationError(409, "\u0110\xE3 h\u1EBFt l\u01B0\u1EE3t nh\u1EADn v\xE9 qu\u1EA3ng c\xE1o trong tu\u1EA7n.");
   }
   const entitlement = readEntitlementRow(nk, ctx.userId);
-  const noAds = placementId !== "ruins_ticket_ad" && Number(entitlement.no_ads_expires_at || 0) > Number(entitlement.server_time || 0);
+  const noAds = Number(entitlement.no_ads_expires_at || 0) > Number(entitlement.server_time || 0);
   if (!noAds && !isRemoteFlagEnabled(nk, "ads_enabled") && monetizationMode(ctx) === "production") return monetizationError(403, "Ads are disabled");
   const dailyLimit = Math.max(0, Number(reward.daily_limit || 0));
   if (dailyLimit > 0 && !sessions.length) {
@@ -20945,7 +22765,7 @@ function grantRuinsAdTicket(nk, userId, adSessionId, logger) {
   const rows = nk.sqlQuery(`SELECT delivery_source, EXTRACT(EPOCH FROM verified_at)*1000 AS verified_ms
         FROM monetization_ad_rewards WHERE ad_session_id=$1 AND user_id=$2`, [adSessionId, userId]);
   const verifiedMs = Number(((_a = rows[0]) == null ? void 0 : _a.verified_ms) || 0);
-  if (((_b = rows[0]) == null ? void 0 : _b.delivery_source) !== "ad" || !Number.isFinite(verifiedMs) || verifiedMs <= 0)
+  if (!["ad", "no_ads"].includes(String(((_b = rows[0]) == null ? void 0 : _b.delivery_source) || "")) || !Number.isFinite(verifiedMs) || verifiedMs <= 0)
     return { granted: false, message: "Qu\u1EA3ng c\xE1o ch\u01B0a \u0111\u01B0\u1EE3c x\xE1c minh." };
   const weekStart = ruinsWeekStart(verifiedMs);
   const receipt = { collection: "player_item_requests", key: "ruins_ad:" + adSessionId, userId };
@@ -21963,22 +23783,6 @@ function readPlayerCombatPower(nk, userId, profile, catalog) {
   return result;
 }
 
-var __defProp = Object.defineProperty;
-var __getOwnPropSymbols = Object.getOwnPropertySymbols;
-var __hasOwnProp = Object.prototype.hasOwnProperty;
-var __propIsEnum = Object.prototype.propertyIsEnumerable;
-var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __spreadValues = (a, b) => {
-  for (var prop in b || (b = {}))
-    if (__hasOwnProp.call(b, prop))
-      __defNormalProp(a, prop, b[prop]);
-  if (__getOwnPropSymbols)
-    for (var prop of __getOwnPropSymbols(b)) {
-      if (__propIsEnum.call(b, prop))
-        __defNormalProp(a, prop, b[prop]);
-    }
-  return a;
-};
 function getLeaderboardRealmTitle(level) {
   const safeLvl = Math.max(1, Math.floor(level));
   const tier = safeLvl < 10 ? safeLvl : safeLvl % 10 + 1;
@@ -22257,103 +24061,101 @@ const syncPlayerLeaderboards = (ctx, logger, nk, _payload) => {
     combat_power_detail: result.power
   });
 };
+const LEADERBOARD_TOP_LIMIT = 15;
+const LEADERBOARD_TOP_TTL = 30;
+const LEADERBOARD_OWNER_TTL = 15;
+function leaderboardDisplayRow(boardId, record, profile) {
+  const meta = record.metadata || {};
+  return {
+    rank: record.rank,
+    user_id: record.ownerId,
+    username: String((profile == null ? void 0 : profile.display_name) || meta.display_name || record.username || "\u0110\u1EA1o H\u1EEFu"),
+    hero_id: meta.hero_id || meta.avatar_url || "hero_1",
+    avatar_url: String((profile == null ? void 0 : profile.avatar_url) || meta.avatar_url || meta.hero_id || "hero_1"),
+    vip: Number(meta.vip || 0),
+    level: Number(meta.level || record.score),
+    score: record.score,
+    enlightenment_detail: meta.enlightenment_detail || null,
+    display_score: formatLeaderboardScore(boardId, record.score, meta)
+  };
+}
+function leaderboardDisplayRows(nk, boardId, rows) {
+  const profiles = /* @__PURE__ */ new Map();
+  if (rows.length) {
+    const stored = nk.storageRead(rows.map((row) => ({ collection: "player_profiles", key: "main", userId: row.ownerId })));
+    for (const profile of stored) profiles.set(profile.userId, profile.value);
+  }
+  return rows.map((row) => leaderboardDisplayRow(boardId, row, profiles.get(row.ownerId)));
+}
+function leaderboardNotFound(error) {
+  const message = String(error).toLowerCase();
+  return message.includes("not found") || message.includes("does not exist");
+}
 const getLeaderboardRecords = (ctx, logger, nk, payload) => {
-  let req = {};
+  var _a, _b, _c, _d;
+  if (!ctx.userId) return JSON.stringify({ success: false, code: 401, message: "Unauthorized" });
+  let req;
   try {
     req = JSON.parse(payload || "{}");
-  } catch (_e) {
+  } catch (_error) {
+    return JSON.stringify({ success: false, code: 400, message: "Invalid leaderboard request" });
   }
-  const boardId = String(req.board_id || "cultivation_realm");
+  if (!req || typeof req !== "object" || Array.isArray(req)) {
+    return JSON.stringify({ success: false, code: 400, message: "Invalid leaderboard request" });
+  }
+  const boardId = req.board_id || "cultivation_realm";
   if (VALID_LEADERBOARD_IDS.indexOf(boardId) < 0) {
     return JSON.stringify({ success: false, code: 400, message: "Unknown leaderboard" });
   }
-  const limit = Math.min(50, Math.max(1, Number(req.limit || 20)));
-  let topList;
+  const limit = Number.isFinite(req.limit) ? Math.min(LEADERBOARD_TOP_LIMIT, Math.max(1, Math.floor(req.limit))) : LEADERBOARD_TOP_LIMIT;
+  const physicalBoard = combatPowerBoard(boardId);
+  const scope = characterContext(nk);
+  const cacheKey = "leaderboard:v2:" + (scope ? scope.serverId + ":g" + scope.generation : "legacy") + ":" + physicalBoard;
+  let records;
   try {
-    topList = nk.leaderboardRecordsList(combatPowerBoard(boardId), [], limit, "", 0);
-  } catch (e) {
-    if (String(e).toLowerCase().indexOf("not found") >= 0) {
-      return JSON.stringify({
-        success: true,
-        board_id: boardId,
-        power_version: combatPowerBoard(boardId) === "combat_power_v2" ? 2 : void 0,
-        records: [],
-        my_record: null
-      });
+    const cached = (_a = nk.localcacheGet) == null ? void 0 : _a.call(nk, cacheKey);
+    if (typeof cached === "string") {
+      records = JSON.parse(cached);
+    } else {
+      let listed = [];
+      try {
+        listed = nk.leaderboardRecordsList(physicalBoard, [], LEADERBOARD_TOP_LIMIT, "", 0).records || [];
+      } catch (error) {
+        if (!leaderboardNotFound(error)) throw error;
+      }
+      records = leaderboardDisplayRows(nk, physicalBoard, listed);
+      (_b = nk.localcachePut) == null ? void 0 : _b.call(nk, cacheKey, JSON.stringify(records), LEADERBOARD_TOP_TTL);
     }
+  } catch (_error) {
     logger.warn("Failed to list leaderboard");
     return JSON.stringify({ success: false, code: 500, message: "Cannot load leaderboard" });
   }
-  const records = [];
-  if (topList && Array.isArray(topList.records)) {
-    for (const r of topList.records) {
-      const meta = r.metadata || {};
-      const displayName = meta && meta.display_name ? String(meta.display_name) : r.username || "\u0110\u1EA1o H\u1EEFu";
-      records.push({
-        rank: r.rank,
-        user_id: r.ownerId,
-        username: displayName,
-        hero_id: meta.hero_id || meta.avatar_url || "hero_1",
-        avatar_url: meta.avatar_url || meta.hero_id || "hero_1",
-        vip: Number(meta.vip || 0),
-        level: Number(meta.level || r.score),
-        score: r.score,
-        enlightenment_detail: meta.enlightenment_detail || null,
-        display_score: formatLeaderboardScore(boardId, r.score, meta)
-      });
-    }
-  }
-  let myRecord = null;
-  if (ctx.userId) {
+  let myRecord = records.find((record) => record.user_id === ctx.userId) || null;
+  if (!myRecord) {
+    const ownerKey = cacheKey + ":owner:" + ctx.userId;
     try {
-      const topMatch = records.find((r) => r.user_id === ctx.userId);
-      if (topMatch && Number(topMatch.rank || 0) > 0) {
-        myRecord = __spreadValues({}, topMatch);
+      const cached = (_c = nk.localcacheGet) == null ? void 0 : _c.call(nk, ownerKey);
+      if (typeof cached === "string") {
+        myRecord = JSON.parse(cached);
       } else {
-        let rawRec = null;
+        let owners = [];
         try {
-          const haystack = nk.leaderboardRecordsHaystack ? nk.leaderboardRecordsHaystack(combatPowerBoard(boardId), ctx.userId, 1, 0) : null;
-          if (haystack && haystack.length > 0) {
-            rawRec = haystack.find((h) => h.ownerId === ctx.userId) || null;
-          }
-        } catch (_hErr) {
+          owners = nk.leaderboardRecordsList(physicalBoard, [ctx.userId], 0, "", 0).ownerRecords || [];
+        } catch (error) {
+          if (!leaderboardNotFound(error)) throw error;
         }
-        if (!rawRec) {
-          const userList = nk.leaderboardRecordsList(combatPowerBoard(boardId), [ctx.userId], 1, "", 0);
-          rawRec = cpArray(userList.ownerRecords).concat(cpArray(userList.records)).find((r) => r.ownerId === ctx.userId) || null;
-        }
-        if (rawRec) {
-          const meta = rawRec.metadata || {};
-          const myDisplayName = meta && meta.display_name ? String(meta.display_name) : rawRec.username || "\u0110\u1EA1o H\u1EEFu";
-          let computedRank = Number(rawRec.rank || 0);
-          if (computedRank <= 0) {
-            const nameMatch = records.find((r) => r.user_id === ctx.userId);
-            if (nameMatch && Number(nameMatch.rank || 0) > 0) {
-              computedRank = nameMatch.rank;
-            }
-          }
-          myRecord = {
-            rank: computedRank,
-            user_id: rawRec.ownerId,
-            username: myDisplayName,
-            hero_id: meta.hero_id || meta.avatar_url || "hero_1",
-            avatar_url: meta.avatar_url || meta.hero_id || "hero_1",
-            vip: Number(meta.vip || 0),
-            level: Number(meta.level || rawRec.score),
-            score: rawRec.score,
-            enlightenment_detail: meta.enlightenment_detail || null,
-            display_score: formatLeaderboardScore(boardId, rawRec.score, meta)
-          };
-        }
+        myRecord = leaderboardDisplayRows(nk, physicalBoard, owners)[0] || null;
+        (_d = nk.localcachePut) == null ? void 0 : _d.call(nk, ownerKey, JSON.stringify(myRecord), LEADERBOARD_OWNER_TTL);
       }
-    } catch (_err) {
+    } catch (_error) {
+      logger.warn("Failed to load personal leaderboard record");
     }
   }
   return JSON.stringify({
     success: true,
     board_id: boardId,
-    power_version: combatPowerBoard(boardId) === "combat_power_v2" ? 2 : void 0,
-    records,
+    power_version: physicalBoard === "combat_power_v2" ? 2 : void 0,
+    records: records.slice(0, limit),
     my_record: myRecord
   });
 };
@@ -23160,7 +24962,11 @@ function sweepProcess(nk, userId, logger, nowMs = Date.now(), limit = 4, atomicS
     if (!hero) throw new Error("HERO_NOT_OWNED");
     progressionMigrate(nk, s.profile, heroes);
     const baseExp = towerMode ? Math.ceil(progressionNextUserExp(nk, Number(s.profile.level || 1)) * 5e-3 * Number(s.profile.level || 1) * Number(session.floor) / 100 / 5e3) * 5e3 : session.config_snapshot.exp;
-    const exp = Math.floor(baseExp * modifiers.exp);
+    const exp = progressionServerExp(
+      nk,
+      Math.floor(baseExp * modifiers.exp),
+      session.server_exp_multiplier_bps === void 0 ? void 0 : Number(session.server_exp_multiplier_bps)
+    );
     progressionApplyUser(nk, s.profile, exp);
     progressionReconcileLevelUnlocks(nk, s.profile);
     let level = Number(hero.level || 1), xp = Number(hero.exp || 0) + exp, next = progressionNextHeroExp(nk, level);
@@ -23272,7 +25078,7 @@ const startSweep = sweepRpc((ctx, _logger, nk, req) => {
   const preview = sweepPreviewData(nk, s, req), rounds = Number(req.rounds);
   if (!Number.isSafeInteger(rounds) || rounds < 1 || rounds > preview.max_rounds) throw new Error("INSUFFICIENT_TICKETS_OR_STAMINA");
   const now = Date.now();
-  s.profile.sweep = { session_id: nk.uuidv4(), request_id: req.request_id, stage_id: req.stage_id, level_id: req.level_id, hero_id: req.hero_id, arc_id: preview.arc_id, is_boss: preview.is_boss, total_rounds: rounds, completed_rounds: 0, started_at_ms: now, next_due_at_ms: now + preview.round_duration_ms, status: "running", reserved_tickets: rounds, reserved_stamina: rounds, config_snapshot: preview, state_version: 1, receipts: [] };
+  s.profile.sweep = { session_id: nk.uuidv4(), request_id: req.request_id, stage_id: req.stage_id, level_id: req.level_id, hero_id: req.hero_id, arc_id: preview.arc_id, is_boss: preview.is_boss, total_rounds: rounds, completed_rounds: 0, started_at_ms: now, next_due_at_ms: now + preview.round_duration_ms, status: "running", reserved_tickets: rounds, reserved_stamina: rounds, config_snapshot: preview, server_exp_multiplier_bps: typeof progressionServerExpBps === "function" ? progressionServerExpBps(nk) : 1e4, state_version: 1, receipts: [] };
   if (req.sweep_type === "tower") Object.assign(s.profile.sweep, { sweep_type: "tower", floor: req.floor, stage_id: "stage_trial_tower", level_id: "floor_" + req.floor, reserved_entries: rounds, reserved_stamina: rounds * 2 });
   s.profile.activity = { type: "sweeping", activity_id: s.profile.sweep.session_id };
   s.profile.sweep_request_ids = (s.profile.sweep_request_ids || []).concat([req.request_id]).slice(-100);
@@ -24328,7 +26134,7 @@ function mailClaimOne(nk, userId, id, ctx) {
         assetChanges.push({ type: "item", id: reward.id, delta: reward.amount, balance_after: typeof talismanItemQuantity === "function" ? talismanItemQuantity(i.value.items, reward.id) : Number((i.value.items.find((entry) => entry && entry.item_id === reward.id) || {}).quantity || 0) });
       } else if (reward.type === "exp") {
         const beforeExp = Number(p.value.exp || 0), beforeLevel = Number(p.value.level || 1);
-        progressionApplyUser(nk, p.value, reward.amount);
+        progressionApplyUser(nk, p.value, mail.source_type === "thien_dao_pass" ? reward.amount : progressionServerExp(nk, reward.amount));
         progressionReconcileLevelUnlocks(nk, p.value);
         const afterExp = Number(p.value.exp || 0), afterLevel = Number(p.value.level || 1);
         if (afterExp !== beforeExp) assetChanges.push({ type: "resource", id: "exp", delta: afterExp - beforeExp, balance_after: afterExp });
@@ -24498,13 +26304,45 @@ function mailRecoverWeekly(nk, userId) {
     }
   }
 }
+function mailRecoverThienDaoPass(nk, userId) {
+  var _a;
+  const scope = characterContext(nk);
+  if (!scope) return;
+  if (!((_a = nk.sqlQuery("SELECT to_regclass('log_economy.thien_dao_pass_mail_awards')::text AS name", [])[0]) == null ? void 0 : _a.name)) return;
+  const rows = nk.sqlQuery(`SELECT season_id,user_level,reward_exp,reward_gold,reward_gems
+      FROM log_economy.thien_dao_pass_mail_awards
+      WHERE user_id=$1::uuid AND server_id=$2 AND generation=$3
+        AND NOT EXISTS(SELECT 1 FROM storage s WHERE s.collection='player_mail_deliveries' AND s.user_id=$1::uuid
+          AND s.key=$2||':g'||$3||':m_'||substring(encode(sha256(convert_to(
+            'thien_dao_pass:'||$2||':g'||$3||':'||season_id,'UTF8')),'hex'),1,48))
+      ORDER BY created_at LIMIT 10`, [userId, scope.serverId, scope.generation]);
+  for (const award of rows) {
+    const source = `thien_dao_pass:${scope.serverId}:g${scope.generation}:${award.season_id}`;
+    const level = Number(award.user_level);
+    deliverMail(nk, userId, {
+      source_id: source,
+      source_type: "thien_dao_pass",
+      category: "system",
+      title: "Thi\xEAn \u0110\u1EA1o \u0111\xE3 b\u1ECB \u0111\xE1nh b\u1EA1i",
+      body: `Thi\xEAn \u0110\u1EA1o c\u1EE7a server \u0111\xE3 b\u1ECB \u0111\xE1nh b\u1EA1i. Thi\xEAn \u0111\u1ECBa nguy\xEAn kh\xED t\u0103ng, h\u1EC7 s\u1ED1 EXP server \u0111\u01B0\u1EE3c m\u1EDF kh\xF3a, gi\u1EDBi h\u1EA1n c\u1EA5p t\u0103ng l\xEAn 200 v\xE0 Thi\xEAn Gi\u1EDBi khai m\u1EDF. Qu\xE0 \u0111\u01B0\u1EE3c t\xEDnh theo c\u1EA5p ${level} c\u1EE7a b\u1EA1n t\u1EA1i th\u1EDDi \u0111i\u1EC3m boss b\u1ECB h\u1EA1; m\u1ED7i nh\xE2n v\u1EADt ch\u1EC9 nh\u1EADn m\u1ED9t l\u1EA7n.`,
+      attachments: [
+        { type: "exp", id: "user", amount: Number(award.reward_exp) },
+        { type: "resource", id: "gold", amount: Number(award.reward_gold) },
+        { type: "resource", id: "gems", amount: Number(award.reward_gems) }
+      ]
+    });
+  }
+}
 function mailPlayerHandler(action) {
   return (ctx, _logger, nk, payload) => {
     if (!ctx.userId) return JSON.stringify(mailError("AUTH_REQUIRED", "C\u1EA7n \u0111\u0103ng nh\u1EADp."));
     try {
       const req = serverRequest(payload);
       let result = {};
-      if (action === "summary" || action === "list") mailRecoverWeekly(nk, ctx.userId);
+      if (action === "summary" || action === "list") {
+        mailRecoverWeekly(nk, ctx.userId);
+        mailRecoverThienDaoPass(nk, ctx.userId);
+      }
       if (action === "list") result = mailList(nk, ctx.userId, req);
       else if (action === "claim_all" || action === "delete_read") result = mailBulk(nk, ctx.userId, req, action === "claim_all" ? "claim" : "delete", ctx);
       else if (action !== "summary") result = mailMutateOne(nk, ctx.userId, req.id, action, ctx);
@@ -24645,6 +26483,29 @@ const rpcMailTick = (ctx, logger, nk, _payload) => {
       failures.push({ user: target.user_id });
     }
   }
+  if (Date.now() < deadline) {
+    const awards = nk.sqlQuery(`SELECT a.user_id::text AS user_id,a.server_id,a.generation
+          FROM log_economy.thien_dao_pass_mail_awards a
+          JOIN public.game_servers g ON g.server_id=a.server_id AND g.generation=a.generation AND g.status='open'
+          JOIN public.player_characters c ON c.account_id=a.user_id AND c.server_id=a.server_id AND c.generation=a.generation AND c.status='ready'
+          JOIN public.users u ON u.id=a.user_id
+          WHERE COALESCE(u.disable_time,to_timestamp(0))<=to_timestamp(0)
+            AND NOT EXISTS(SELECT 1 FROM account_link_state l WHERE l.user_id=a.user_id AND l.status IN('archived','deleting'))
+            AND NOT EXISTS(SELECT 1 FROM storage s WHERE s.collection='player_mail_deliveries' AND s.user_id=a.user_id
+              AND s.key=a.server_id||':g'||a.generation||':m_'||substring(encode(sha256(convert_to(
+                'thien_dao_pass:'||a.server_id||':g'||a.generation||':'||a.season_id,'UTF8')),'hex'),1,48))
+          ORDER BY a.created_at,a.user_id LIMIT 25`, []);
+    for (const award of awards) {
+      if (Date.now() >= deadline) break;
+      try {
+        withActiveAccount(nk, award.user_id, () => mailRecoverThienDaoPass(mailAdminRuntime(nk, award.user_id, award), award.user_id));
+        delivered++;
+      } catch (error) {
+        logger.error("Thi\xEAn \u0110\u1EA1o pass mail delivery failed: %s", String(error));
+        failures.push({ user: award.user_id });
+      }
+    }
+  }
   return JSON.stringify({ success: failures.length === 0, purged, delivered, failures });
 };
 function applyPurchaseMailRewards(nk, userId, grantId, productId, fulfillmentType, rewards) {
@@ -24781,6 +26642,14 @@ function giftDefinition(nk, input) {
     mail_body: input.mail_body,
     mail_claim_days: input.mail_claim_days
   };
+}
+function giftRewardsEqual(left, right) {
+  return left.length === right.length && left.every((reward, index) => {
+    const other = right[index];
+    if (!other || reward.type !== other.type || reward.amount !== other.amount) return false;
+    if (reward.type === "random_item") return Array.isArray(other.pool) && reward.pool.length === other.pool.length && reward.pool.every((id, poolIndex) => id === other.pool[poolIndex]);
+    return reward.id === other.id;
+  });
 }
 function giftResolve(nk, rewards) {
   const totals = {};
@@ -24960,7 +26829,7 @@ function giftCodeManagement(ctx, logger, nk, payload, actorId) {
     const prior = requestId ? parseJsonb((_a = replay[0]) == null ? void 0 : _a.result) : null;
     if (prior !== null && prior !== void 0) return JSON.stringify(prior);
     if (!Number.isSafeInteger(req.expected_revision) || req.expected_revision !== (old ? old.value.revision : 0)) return JSON.stringify({ success: false, code: "REVISION_CONFLICT" });
-    if (old && old.value.used_count > 0 && (JSON.stringify(old.value.rewards) !== JSON.stringify(definition.rewards) || old.value.mail_claim_days !== definition.mail_claim_days)) throw new Error("REWARDS_LOCKED");
+    if (old && old.value.used_count > 0 && (!giftRewardsEqual(old.value.rewards, definition.rewards) || old.value.mail_claim_days !== definition.mail_claim_days)) throw new Error("REWARDS_LOCKED");
     if (old && definition.max_uses !== null && definition.max_uses < old.value.used_count) throw new Error("QUOTA_BELOW_USED");
     const value = Object.assign({}, definition, { used_count: old ? old.value.used_count : 0, revision: req.expected_revision + 1 });
     const audit = { actor_id: actorId, reason: req.reason.trim(), request_id: auditKey, at_ms: Date.now(), code: value.code, revision: value.revision, before: old ? old.value : null, after: value };
@@ -29033,7 +30902,11 @@ function pdApply(ctx, logger, nk, job, v) {
   if (typeof v.order_id !== "string" || typeof v.user_id !== "string" || typeof v.product_id !== "string" || typeof v.transaction_id !== "string" || !v.transaction_id || v.quantity !== 1) throw Error("UNSUPPORTED_PROVIDER_BINDING");
   const rows = nk.sqlQuery("SELECT * FROM monetization_purchase_orders WHERE id=$1", [v.order_id]);
   const order = rows[0];
-  if (!order || order.user_id !== v.user_id || order.platform !== "android" || String(order.store_product_id || order.product_id) !== v.product_id || job.product_id && job.product_id !== v.product_id || job.expected_order_id && job.expected_order_id !== order.id || job.expected_user_id && job.expected_user_id !== order.user_id || job.purchase_order_id && job.purchase_order_id !== order.id || order.vip_environment !== "production" || !["pending", "fulfilled"].includes(order.status)) throw Error("ORIGINAL_ORDER_REVIEW_REQUIRED");
+  if (!order) throw Error("ORIGINAL_ORDER_NOT_FOUND");
+  const mode = monetizationMode(ctx);
+  if (mode === "mock" || order.vip_environment !== mode || mode === "sandbox" && v.test_purchase !== true)
+    throw Error("PURCHASE_ENVIRONMENT_REVIEW_REQUIRED");
+  if (order.user_id !== v.user_id || order.platform !== "android" || String(order.store_product_id || order.product_id) !== v.product_id || job.product_id && job.product_id !== v.product_id || job.expected_order_id && job.expected_order_id !== order.id || job.expected_user_id && job.expected_user_id !== order.user_id || job.purchase_order_id && job.purchase_order_id !== order.id || !["pending", "fulfilled"].includes(order.status)) throw Error("ORIGINAL_ORDER_REVIEW_REQUIRED");
   if (nk.sqlQuery("SELECT 1 FROM store_purchase_voids WHERE token_hash=$1", [job.token_hash]).length) {
     pdFinish(nk, job, "blocked", "PAYMENT_REVOKED", "VOIDED");
     return { delivered: false };
@@ -29061,7 +30934,7 @@ function pdApply(ctx, logger, nk, job, v) {
       logger,
       characterRuntime(nk, scope),
       order,
-      { platform: "android", productId: order.product_id, storeProductId: v.product_id, transactionId: v.transaction_id, tokenHash: job.token_hash, seenBefore: false, receiptOwner: order.user_id, mode: "production" }
+      { platform: "android", productId: order.product_id, storeProductId: v.product_id, transactionId: v.transaction_id, tokenHash: job.token_hash, seenBefore: false, receiptOwner: order.user_id, mode }
     ))));
     if (result.status !== "success") throw Error("DELIVERY_RETRY_REQUIRED");
   }
@@ -29970,6 +31843,24 @@ function diagnosticRpc_admin_server_list(ctx, logger, nk, payload) {
 function diagnosticRpc_admin_server_inspect(ctx, logger, nk, payload) {
   return withRpcDiagnostics("admin_server_inspect", rpcAdminServerInspect)(ctx, logger, nk, payload);
 }
+function diagnosticRpc_admin_thien_dao_inspect(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_thien_dao_inspect", adminThienDaoInspect)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_thien_dao_reports(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_thien_dao_reports", adminThienDaoReports)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_thien_dao_reject_report(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_thien_dao_reject_report", adminThienDaoRejectReport)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_thien_dao_provision(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_thien_dao_provision", adminThienDaoProvision)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_thien_dao_transition(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_thien_dao_transition", adminThienDaoTransition)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_thien_dao_set_exp_benefit(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_thien_dao_set_exp_benefit", adminThienDaoSetExpBenefit)(ctx, logger, nk, payload);
+}
 function diagnosticRpc_admin_server_create(ctx, logger, nk, payload) {
   return withRpcDiagnostics("admin_server_create", rpcAdminServerCreate)(ctx, logger, nk, payload);
 }
@@ -30228,6 +32119,30 @@ function linkedRpc_get_trial_tower_status(ctx, logger, nk, payload) {
 function linkedRpc_get_ruins_status(ctx, logger, nk, payload) {
   return accountGuardedRpc("get_ruins_status", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, ruinsStatus))(ctx, logger, nk, payload);
 }
+function linkedRpc_thien_dao_status(ctx, logger, nk, payload) {
+  return accountGuardedRpc("thien_dao_status", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, thienDaoStatus))(ctx, logger, nk, payload);
+}
+function linkedRpc_thien_dao_start(ctx, logger, nk, payload) {
+  return accountGuardedRpc("thien_dao_start", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, thienDaoStart))(ctx, logger, nk, payload);
+}
+function linkedRpc_thien_dao_finish(ctx, logger, nk, payload) {
+  return accountGuardedRpc("thien_dao_finish", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, thienDaoFinish))(ctx, logger, nk, payload);
+}
+function linkedRpc_thien_dao_talisman_cast(ctx, logger, nk, payload) {
+  return accountGuardedRpc("thien_dao_talisman_cast", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, thienDaoTalismanCast))(ctx, logger, nk, payload);
+}
+function linkedRpc_thien_dao_subscribe(ctx, logger, nk, payload) {
+  return accountGuardedRpc("thien_dao_subscribe", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, thienDaoSubscribe))(ctx, logger, nk, payload);
+}
+function linkedRpc_thien_dao_unsubscribe(ctx, logger, nk, payload) {
+  return accountGuardedRpc("thien_dao_unsubscribe", thienDaoUnsubscribe)(ctx, logger, nk, payload);
+}
+function linkedRpc_thien_dao_announcement_subscribe(ctx, logger, nk, payload) {
+  return accountGuardedRpc("thien_dao_announcement_subscribe", thienDaoAnnouncementSubscribe)(ctx, logger, nk, payload);
+}
+function linkedRpc_thien_dao_announcement_unsubscribe(ctx, logger, nk, payload) {
+  return accountGuardedRpc("thien_dao_announcement_unsubscribe", thienDaoAnnouncementUnsubscribe)(ctx, logger, nk, payload);
+}
 function linkedRpc_start_ruins(ctx, logger, nk, payload) {
   return accountGuardedRpc("start_ruins", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, startRuins))(ctx, logger, nk, payload);
 }
@@ -30332,7 +32247,7 @@ function linkedRpc_resolve_purchase_order(c, l, n, p) {
   return accountGuardedRpc("resolve_purchase_order", resolvePurchaseOrder)(c, l, n, p);
 }
 function InitModule(ctx, logger, nk, initializer) {
-  var _a;
+  var _a, _b;
   const schemaBootstrap = ((_a = ctx.env) == null ? void 0 : _a.DB_SCHEMA_BOOTSTRAP_ENABLED) !== "false";
   if (schemaBootstrap) createSupportTables(nk);
   initializer.registerRpc("support_create", diagnosticRpc_support_create);
@@ -30525,6 +32440,12 @@ function InitModule(ctx, logger, nk, initializer) {
   initializer.registerRpc("admin_pack_delete", diagnosticRpc_admin_pack_delete);
   initializer.registerRpc("admin_server_list", diagnosticRpc_admin_server_list);
   initializer.registerRpc("admin_server_inspect", diagnosticRpc_admin_server_inspect);
+  initializer.registerRpc("admin_thien_dao_inspect", diagnosticRpc_admin_thien_dao_inspect);
+  initializer.registerRpc("admin_thien_dao_reports", diagnosticRpc_admin_thien_dao_reports);
+  initializer.registerRpc("admin_thien_dao_reject_report", diagnosticRpc_admin_thien_dao_reject_report);
+  initializer.registerRpc("admin_thien_dao_provision", diagnosticRpc_admin_thien_dao_provision);
+  initializer.registerRpc("admin_thien_dao_transition", diagnosticRpc_admin_thien_dao_transition);
+  initializer.registerRpc("admin_thien_dao_set_exp_benefit", diagnosticRpc_admin_thien_dao_set_exp_benefit);
   initializer.registerRpc("admin_server_create", diagnosticRpc_admin_server_create);
   initializer.registerRpc("admin_server_disable", diagnosticRpc_admin_server_disable);
   initializer.registerRpc("admin_server_enable", diagnosticRpc_admin_server_enable);
@@ -30584,6 +32505,10 @@ function InitModule(ctx, logger, nk, initializer) {
   initializer.registerAfterAuthenticateEmail(afterSingleLogin);
   initializer.registerBeforeAuthenticateGoogle(identityBeforeGoogle);
   initializer.registerAfterAuthenticateGoogle(identityAfterGoogle);
+  if (identityEnabled(ctx)) {
+    nk.sqlQuery("SELECT email FROM account_identity_signup_reservations LIMIT 0", []);
+    logger.info("C232_GOOGLE_SIGNUP_GUARD_ACTIVE");
+  }
   initializer.registerBeforeAuthenticateDevice(beforeSingleLogin);
   initializer.registerAfterAuthenticateDevice(afterSingleLogin);
   initializer.registerBeforeAuthenticateCustom(identityBeforeCustom);
@@ -30640,6 +32565,30 @@ function InitModule(ctx, logger, nk, initializer) {
   initializer.registerRpc("attempt_meridian_unlock", linkedRpc_attempt_meridian_unlock);
   initializer.registerRpc("get_trial_tower_status", linkedRpc_get_trial_tower_status);
   initializer.registerRpc("get_ruins_status", linkedRpc_get_ruins_status);
+  initializer.registerRpc("thien_dao_status", linkedRpc_thien_dao_status);
+  initializer.registerRpc("thien_dao_start", linkedRpc_thien_dao_start);
+  initializer.registerRpc("thien_dao_finish", linkedRpc_thien_dao_finish);
+  initializer.registerRpc("thien_dao_talisman_cast", linkedRpc_thien_dao_talisman_cast);
+  initializer.registerRpc("thien_dao_subscribe", linkedRpc_thien_dao_subscribe);
+  initializer.registerRpc("thien_dao_unsubscribe", linkedRpc_thien_dao_unsubscribe);
+  initializer.registerRpc("thien_dao_announcement_subscribe", linkedRpc_thien_dao_announcement_subscribe);
+  initializer.registerRpc("thien_dao_announcement_unsubscribe", linkedRpc_thien_dao_announcement_unsubscribe);
+  initializer.registerMatch("thien_dao_stream_worker", {
+    matchInit: thienDaoWorkerInit,
+    matchJoinAttempt: thienDaoWorkerJoinAttempt,
+    matchJoin: thienDaoWorkerJoin,
+    matchLeave: thienDaoWorkerLeave,
+    matchLoop: thienDaoWorkerLoop,
+    matchTerminate: thienDaoWorkerTerminate,
+    matchSignal: thienDaoWorkerSignal
+  });
+  if (((_b = ctx.env) == null ? void 0 : _b.THIEN_DAO_REALTIME_ENABLED) === "true") {
+    try {
+      nk.matchCreate("thien_dao_stream_worker", {});
+    } catch (e) {
+      logger.warn("C308 boss stream worker startup failed: %s", String(e));
+    }
+  }
   initializer.registerRpc("admin_ruins_get", rpcAdminRuinsGet);
   initializer.registerRpc("admin_ruins_publish", rpcAdminRuinsPublish);
   initializer.registerRpc("start_ruins", linkedRpc_start_ruins);

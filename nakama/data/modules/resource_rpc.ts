@@ -1551,6 +1551,8 @@ function economyStorageRuntime(base:nkruntime.Nakama,ctx:nkruntime.Context,sourc
     return runtime;
 }
 function economyAdmittedRpc(id:string,handler:nkruntime.RpcFunction):nkruntime.RpcFunction {
+    // Loading reads global configuration before load_player_profile can onboard the character.
+    if (id === "get_config_bootstrap" || id === "get_game_config") return handler;
     return (ctx,logger,nk,payload)=>{
         let admission:ReturnType<typeof economyScopeAdmission>;
         try{admission=economyScopeAdmission(ctx,nk);}catch(error){return economyProfileError(error);}
@@ -1884,6 +1886,7 @@ function prepareStageStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:str
         if(!allowed.length)return stageStartReply({success:false,code:'FORBIDDEN'});
         const state=talismanCreateStageRun(nk,ctx.userId,stageId,levelId);
         state.run.combat_items_protocol=1;
+        state.run.server_exp_multiplier_bps=typeof progressionServerExpBps==='function'?progressionServerExpBps(nk):10000;
         profile.activity={type:'combat',activity_id:state.run.run_id};
         return stageStartReply({success:true,run_id:state.run.run_id,than_luan_snapshot:state.run.than_luan_snapshot,meridian_snapshot:state.run.meridian_snapshot,stamina_cost:0,stamina_remaining:profile.stamina},
             [{collection:'player_profiles',key:'main',userId:ctx.userId,value:profile,version:stored[0].version,permissionRead:1,permissionWrite:0},
@@ -1911,6 +1914,7 @@ function prepareStageStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:str
     profile.stamina = stamina - cost;
 	const runState = talismanCreateStageRun(nk, ctx.userId, stageId, levelId);
     runState.run.combat_items_protocol=1;
+    runState.run.server_exp_multiplier_bps=typeof progressionServerExpBps==='function'?progressionServerExpBps(nk):10000;
     try {
         const plan=stageRequirement.length&&Number(parseJsonObject(stageRequirement[0].stage_rules).stage_designer_version)===1?campaignRunPlan(nk,stageId,levelId,runState.run.run_id):null;
         if(plan){if(plan.content_version!==runState.run.enemy_catalog_version||plan.content_version!==enemyCatalogVersion(nk))return stageStartReply({success:false,code:'CONFIG_CHANGED',message:'Reload configuration'});runState.run.encounter_plan=plan;runState.run.max_stage_base_exp=plan.total_exp;}
@@ -2178,6 +2182,12 @@ const campaignStartRoute:nkruntime.RpcFunction=(ctx,logger,nk,payload)=>{
         const coded=/^Error: ([A-Z][A-Z0-9_]{3,79})$/.exec(String(error));
         const stack=String((error as any)?.stack||'');
         const frame=/index\.js:[0-9]+:[0-9]+/.exec(stack);
+        if(coded?.[1]==='MATCH_CAMPAIGN_CONTENT_CHANGED'&&logger&&typeof logger.warn==='function'){
+            const command=JSON.parse(payload||'{}');
+            logger.warn('campaign_content_changed frame=%s client_catalog=%s server_catalog=%s stage=%s mode=%s',
+                frame?frame[0]:'NONE',String(command.enemy_catalog_version||'0'),enemyCatalogVersion(nk),
+                String(command.stage_id||''),String(command.level_id||''));
+        }
         if(typeof guardedRpcDiagnostic==='function')guardedRpcDiagnostic('campaign_start_detail',logger,nk,400,false,coded?coded[1]:'UNCLASSIFIED');
         else if(logger&&typeof logger.warn==='function')logger.warn('campaign_start_diagnostic code=%s frame=%s',coded?coded[1]:'UNCLASSIFIED',frame?frame[0]:'NONE');
         return economyMatchError(error);

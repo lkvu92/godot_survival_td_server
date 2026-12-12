@@ -1,9 +1,9 @@
 {
   "progression_version": 2,
   "card_category_weights": {
-    "skill": 55,
-    "buff": 30,
-    "effect": 15
+    "skill": 70,
+    "buff": 20,
+    "effect": 10
   },
   "combat_leveling": {
     "version": 1,
@@ -1729,6 +1729,11 @@
   "enemy_framework": {
     "version": 2,
     "max_level": 200,
+    "creep_early_level_scale": {
+      "factor": 0.85,
+      "full_through_level": 30,
+      "restore_at_level": 40
+    },
     "boss_element_baselines": {
       "earth": {
         "hp": 2816,
@@ -2570,7 +2575,7 @@
           "atk": 2.4,
           "def": 1.2,
           "move_speed": 91.2,
-          "attack_speed": 1.05,
+          "attack_speed": 0.8,
           "attack_range": 290,
           "projectile_speed": 340,
           "crit_rate": 0,

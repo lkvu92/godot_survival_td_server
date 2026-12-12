@@ -299,106 +299,105 @@ const syncPlayerLeaderboards: nkruntime.RpcFunction = (ctx, logger, nk, _payload
     });
 };
 
+const LEADERBOARD_TOP_LIMIT = 15;
+const LEADERBOARD_TOP_TTL = 30;
+const LEADERBOARD_OWNER_TTL = 15;
+
+function leaderboardDisplayRow(boardId: string, record: nkruntime.LeaderboardRecord, profile?: any) {
+    const meta = record.metadata || {};
+    return {
+        rank: record.rank,
+        user_id: record.ownerId,
+        username: String(profile?.display_name || meta.display_name || record.username || "Đạo Hữu"),
+        hero_id: meta.hero_id || meta.avatar_url || "hero_1",
+        avatar_url: String(profile?.avatar_url || meta.avatar_url || meta.hero_id || "hero_1"),
+        vip: Number(meta.vip || 0),
+        level: Number(meta.level || record.score),
+        score: record.score,
+        enlightenment_detail: meta.enlightenment_detail || null,
+        display_score: formatLeaderboardScore(boardId, record.score, meta)
+    };
+}
+
+function leaderboardDisplayRows(nk: nkruntime.Nakama, boardId: string, rows: nkruntime.LeaderboardRecord[]) {
+    const profiles = new Map<string, any>();
+    if (rows.length) {
+        const stored = nk.storageRead(rows.map(row => ({collection: "player_profiles", key: "main", userId: row.ownerId})));
+        for (const profile of stored) profiles.set(profile.userId, profile.value);
+    }
+    return rows.map(row => leaderboardDisplayRow(boardId, row, profiles.get(row.ownerId)));
+}
+
+function leaderboardNotFound(error: unknown): boolean {
+    const message = String(error).toLowerCase();
+    return message.includes("not found") || message.includes("does not exist");
+}
+
 const getLeaderboardRecords: nkruntime.RpcFunction = (ctx, logger, nk, payload) => {
-    let req: any = {};
-    try { req = JSON.parse(payload || "{}"); } catch (_e) { }
-    const boardId = String(req.board_id || "cultivation_realm");
+    if (!ctx.userId) return JSON.stringify({success: false, code: 401, message: "Unauthorized"});
+    let req: {board_id?: string; limit?: number};
+    try { req = JSON.parse(payload || "{}"); } catch (_error) {
+        return JSON.stringify({success: false, code: 400, message: "Invalid leaderboard request"});
+    }
+    if (!req || typeof req !== "object" || Array.isArray(req)) {
+        return JSON.stringify({success: false, code: 400, message: "Invalid leaderboard request"});
+    }
+    const boardId = req.board_id || "cultivation_realm";
     if (VALID_LEADERBOARD_IDS.indexOf(boardId) < 0) {
-        return JSON.stringify({ success: false, code: 400, message: "Unknown leaderboard" });
+        return JSON.stringify({success: false, code: 400, message: "Unknown leaderboard"});
     }
-    const limit = Math.min(50, Math.max(1, Number(req.limit || 20)));
+    const limit = Number.isFinite(req.limit) ? Math.min(LEADERBOARD_TOP_LIMIT, Math.max(1, Math.floor(req.limit!))) : LEADERBOARD_TOP_LIMIT;
+    const physicalBoard = combatPowerBoard(boardId);
+    const scope = characterContext(nk);
+    const cacheKey = "leaderboard:v2:" + (scope ? scope.serverId + ":g" + scope.generation : "legacy") + ":" + physicalBoard;
 
-    let topList: any;
+    let records: ReturnType<typeof leaderboardDisplayRows>;
     try {
-        topList = nk.leaderboardRecordsList(combatPowerBoard(boardId), [], limit, "", 0);
-    } catch (e: any) {
-        if (String(e).toLowerCase().indexOf("not found") >= 0) {
-            return JSON.stringify({
-                success: true,
-                board_id: boardId,
-                power_version: combatPowerBoard(boardId) === "combat_power_v2" ? 2 : undefined,
-                records: [],
-                my_record: null
-            });
-        }
-        logger.warn("Failed to list leaderboard");
-        return JSON.stringify({ success: false, code: 500, message: "Cannot load leaderboard" });
-    }
-
-    const records: any[] = [];
-    if (topList && Array.isArray(topList.records)) {
-        for (const r of topList.records) {
-            const meta = r.metadata || {};
-            const displayName = (meta && meta.display_name) ? String(meta.display_name) : (r.username || "Đạo Hữu");
-            records.push({
-                rank: r.rank,
-                user_id: r.ownerId,
-                username: displayName,
-                hero_id: meta.hero_id || meta.avatar_url || "hero_1",
-                avatar_url: meta.avatar_url || meta.hero_id || "hero_1",
-                vip: Number(meta.vip || 0),
-                level: Number(meta.level || r.score),
-                score: r.score,
-                enlightenment_detail: meta.enlightenment_detail || null,
-                display_score: formatLeaderboardScore(boardId, r.score, meta)
-            });
-        }
-    }
-
-    let myRecord: any = null;
-    if (ctx.userId) {
-        try {
-            // Check if current user is already present in loaded top records
-            const topMatch = records.find(r => r.user_id === ctx.userId);
-            if (topMatch && Number(topMatch.rank || 0) > 0) {
-                myRecord = { ...topMatch };
-            } else {
-                // If not in top list or rank is 0, query owner's haystack or records list
-                let rawRec: any = null;
-                try {
-                    const haystack = (nk as any).leaderboardRecordsHaystack ? (nk as any).leaderboardRecordsHaystack(combatPowerBoard(boardId), ctx.userId, 1, 0) : null;
-                    if (haystack && haystack.length > 0) {
-                        rawRec = haystack.find((h: any) => h.ownerId === ctx.userId) || null;
-                    }
-                } catch (_hErr) { }
-
-                if (!rawRec) {
-                    const userList = nk.leaderboardRecordsList(combatPowerBoard(boardId), [ctx.userId], 1, "", 0);
-                    rawRec = cpArray(userList.ownerRecords).concat(cpArray(userList.records)).find((r:any)=>r.ownerId===ctx.userId) || null;
-                }
-
-                if (rawRec) {
-                    const meta = rawRec.metadata || {};
-                    const myDisplayName = (meta && meta.display_name) ? String(meta.display_name) : (rawRec.username || "Đạo Hữu");
-                    let computedRank = Number(rawRec.rank || 0);
-                    if (computedRank <= 0) {
-                        const nameMatch = records.find(r => r.user_id === ctx.userId);
-                        if (nameMatch && Number(nameMatch.rank || 0) > 0) {
-                            computedRank = nameMatch.rank;
-                        }
-                    }
-                    myRecord = {
-                        rank: computedRank,
-                        user_id: rawRec.ownerId,
-                        username: myDisplayName,
-                        hero_id: meta.hero_id || meta.avatar_url || "hero_1",
-                        avatar_url: meta.avatar_url || meta.hero_id || "hero_1",
-                        vip: Number(meta.vip || 0),
-                        level: Number(meta.level || rawRec.score),
-                        score: rawRec.score,
-                        enlightenment_detail: meta.enlightenment_detail || null,
-                        display_score: formatLeaderboardScore(boardId, rawRec.score, meta)
-                    };
-                }
+        const cached = nk.localcacheGet?.(cacheKey);
+        if (typeof cached === "string") {
+            records = JSON.parse(cached);
+        } else {
+            let listed: nkruntime.LeaderboardRecord[] = [];
+            try {
+                listed = nk.leaderboardRecordsList(physicalBoard, [], LEADERBOARD_TOP_LIMIT, "", 0).records || [];
+            } catch (error) {
+                if (!leaderboardNotFound(error)) throw error;
             }
-        } catch (_err) { }
+            records = leaderboardDisplayRows(nk, physicalBoard, listed);
+            nk.localcachePut?.(cacheKey, JSON.stringify(records), LEADERBOARD_TOP_TTL);
+        }
+    } catch (_error) {
+        logger.warn("Failed to list leaderboard");
+        return JSON.stringify({success: false, code: 500, message: "Cannot load leaderboard"});
+    }
+
+    let myRecord = records.find(record => record.user_id === ctx.userId) || null;
+    if (!myRecord) {
+        const ownerKey = cacheKey + ":owner:" + ctx.userId;
+        try {
+            const cached = nk.localcacheGet?.(ownerKey);
+            if (typeof cached === "string") {
+                myRecord = JSON.parse(cached);
+            } else {
+                let owners: nkruntime.LeaderboardRecord[] = [];
+                try {
+                    owners = nk.leaderboardRecordsList(physicalBoard, [ctx.userId], 0, "", 0).ownerRecords || [];
+                } catch (error) {
+                    if (!leaderboardNotFound(error)) throw error;
+                }
+                myRecord = leaderboardDisplayRows(nk, physicalBoard, owners)[0] || null;
+                nk.localcachePut?.(ownerKey, JSON.stringify(myRecord), LEADERBOARD_OWNER_TTL);
+            }
+        } catch (_error) {
+            logger.warn("Failed to load personal leaderboard record");
+        }
     }
 
     return JSON.stringify({
         success: true,
         board_id: boardId,
-        power_version: combatPowerBoard(boardId)==="combat_power_v2" ? 2 : undefined,
-        records: records,
+        power_version: physicalBoard === "combat_power_v2" ? 2 : undefined,
+        records: records.slice(0, limit),
         my_record: myRecord
     });
 };

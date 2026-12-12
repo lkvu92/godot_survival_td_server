@@ -435,6 +435,14 @@ function validateEnemyFrameworkCatalog(value: any): string {
     const nonnegative = (v:any):boolean => typeof v === "number" && Number.isFinite(v) && v >= 0;
     const elements = ["neutral","metal","water","wood","fire","earth"];
     if (!object(value) || value.version !== 2 || !Number.isInteger(value.max_level) || value.max_level < 1 || value.max_level > 10000) return "Invalid enemy framework version/level";
+    if (value.creep_early_level_scale !== undefined) {
+        const curve = value.creep_early_level_scale;
+        if (!object(curve) || Object.keys(curve).length !== 3
+            || !nonnegative(curve.factor) || curve.factor <= 0 || curve.factor > 1
+            || !Number.isInteger(curve.full_through_level) || curve.full_through_level < 1
+            || !Number.isInteger(curve.restore_at_level) || curve.restore_at_level <= curve.full_through_level
+            || curve.restore_at_level > value.max_level) return "Invalid early creep stat curve";
+    }
     if (!object(value.species) || !Object.keys(value.species).length || !object(value.skill_atlas) || !Object.keys(value.skill_atlas).length) return "Missing species/skill atlas";
     if (value.boss_element_baselines !== undefined) {
         if (!object(value.boss_element_baselines)) return "Invalid boss element baselines";
@@ -1205,6 +1213,7 @@ function seedInitialBundleError(data:any):string {
     for(const id of SPIRIT_ROOT_IDS)if(!data.requests.some((r:any)=>r&&r.table==='spirit_roots'&&r.rows.some((v:any)=>v&&v.id===id)))return 'Incomplete initial spirit root: '+id;
     const configs=['trial_tower','daily_checkin','events','stamina','vip','rewarded_ads','enemy_skills','boss_skills','tribulation','ruins'];
     for(const id of configs)if(!data.requests.some((r:any)=>r&&r.table==='content_configs'&&r.rows.some((v:any)=>v&&v.id===id)))return 'Incomplete initial content config: '+id;
+    if(!data.requests.some((r:any)=>r&&r.table==='content_configs'&&r.rows.some((v:any)=>v&&v.id==='thien_dao')))return 'Incomplete initial content config: thien_dao';
     for(const key of ['feature_unlocks','realm_milestones','campaign_wave_pressure'])
         if(!data.requests.some((r:any)=>r&&r.table==='remote_settings'&&r.rows.some((v:any)=>v&&v.module==='system'&&v.key===key)))return 'Incomplete initial setting: '+key;
     return '';

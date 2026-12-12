@@ -58,6 +58,182 @@ function isConfigAdmin(ctx: nkruntime.Context): boolean {
 function requireServerAdmin(ctx: nkruntime.Context): string|null {
     return isConfigAdmin(ctx) ? null : serverFailure('FORBIDDEN',403,'Forbidden');
 }
+
+// C308: read-only, generation-fenced boss and effective benefit inspection.
+const adminThienDaoInspect: nkruntime.RpcFunction = (ctx,_logger,nk,payload) => {
+    const denied=requireServerAdmin(ctx);if(denied)return denied;
+    let req:any;try{req=serverRequest(payload);}catch(_e){return serverFailure('INVALID_REQUEST',400,'Invalid JSON');}
+    if(typeof req.server_id!=='string'||!/^[a-z][a-z0-9_]{0,31}$/.test(req.server_id)
+        ||!Number.isSafeInteger(req.generation)||req.generation<1)
+        return serverFailure('INVALID_SCOPE',400,'Server and generation are required');
+    const servers=nk.sqlQuery(`SELECT server_id,display_name,status,generation,revision,
+        exp_multiplier_bps,level_cap,season_unlocks,config_version
+        FROM game_servers WHERE server_id=$1`,[req.server_id]);
+    if(!servers.length)return serverFailure('SERVER_NOT_FOUND',404,'Server not found');
+    const server=servers[0];
+    if(Number(server.generation)!==req.generation)
+        return serverFailure('GENERATION_MISMATCH',409,'Server generation changed');
+    const installed=nk.sqlQuery("SELECT to_regclass('public.thien_dao_boss_instances')::TEXT AS table_name",[]);
+    if(!installed.length||!installed[0].table_name)
+        return serverFailure('BOSS_SCHEMA_UNAVAILABLE',503,'Boss schema is not installed');
+    const bosses=nk.sqlQuery(`SELECT season_id,boss_id,status,hp::TEXT AS hp,max_hp::TEXT AS max_hp,
+        regen_hp_per_second::TEXT AS regen_hp_per_second,hp_version::TEXT AS hp_version,
+        config_version::TEXT AS config_version,last_regen_at,passed_at,finisher_id,updated_at
+        FROM thien_dao_boss_instances WHERE server_id=$1 AND generation=$2
+        ORDER BY season_id DESC LIMIT 20`,[req.server_id,req.generation]);
+    const streamInstalled=nk.sqlQuery("SELECT to_regclass('log_economy.thien_dao_stream_delivery')::TEXT AS table_name",[]);
+    let realtime:any=null;
+    if(streamInstalled.length&&streamInstalled[0].table_name){
+        const rows=nk.sqlQuery(`SELECT d.season_id,d.has_pending,d.last_sent_version::TEXT AS last_sent_version,
+          d.last_sent_at,d.lease_until,
+          (SELECT count(*)::INT FROM log_economy.thien_dao_outbox o
+            WHERE o.server_id=d.server_id AND o.generation=d.generation
+              AND o.season_id=d.season_id AND o.dispatched_at IS NULL) AS pending_events,
+          (SELECT GREATEST(0,EXTRACT(EPOCH FROM (clock_timestamp()-min(o.created_at)))::INT)
+            FROM log_economy.thien_dao_outbox o WHERE o.server_id=d.server_id
+              AND o.generation=d.generation AND o.season_id=d.season_id
+              AND o.dispatched_at IS NULL) AS oldest_pending_seconds
+          FROM log_economy.thien_dao_stream_delivery d
+          WHERE d.server_id=$1 AND d.generation=$2 ORDER BY d.season_id DESC LIMIT 20`,
+          [req.server_id,req.generation]);
+        realtime={enabled:ctx.env?.THIEN_DAO_REALTIME_ENABLED==='true',scopes:rows};
+    }
+    const sanity=nk.sqlQuery(`SELECT f.season_id,
+      count(*) FILTER (WHERE f.status='started')::INT AS active_fights,
+      count(*) FILTER (WHERE f.status='settled')::INT AS settled_fights,
+      count(*) FILTER (WHERE f.verdict='accepted')::INT AS accepted_reports,
+      count(*) FILTER (WHERE f.verdict='flagged')::INT AS flagged_reports,
+      count(*) FILTER (WHERE f.verdict='flagged' AND q.fight_id IS NULL)::INT AS pending_reviews,
+      count(*) FILTER (WHERE q.decision='rejected')::INT AS rejected_reviews,
+      count(*) FILTER (WHERE f.verdict='rejected')::INT AS rejected_reports,
+      count(*) FILTER (WHERE f.status='started' AND f.expires_at<clock_timestamp())::INT AS overdue_fights,
+      max(f.settled_at) AS last_report_at
+      FROM log_economy.thien_dao_fight f
+      LEFT JOIN log_economy.thien_dao_report_review q ON q.fight_id=f.fight_id
+      WHERE f.server_id=$1 AND f.generation=$2 AND f.started_at>=clock_timestamp()-interval '7 days'
+      GROUP BY f.season_id ORDER BY f.season_id DESC LIMIT 20`,[req.server_id,req.generation]);
+    return JSON.stringify({success:true,combat_ready:ctx.env?.THIEN_DAO_COMBAT_READY==='true',server:{server_id:server.server_id,display_name:server.display_name,
+        status:server.status,generation:Number(server.generation),revision:String(server.revision),
+        exp_multiplier_bps:Number(server.exp_multiplier_bps),level_cap:Number(server.level_cap),
+        season_unlocks:server.season_unlocks,config_version:server.config_version===null?null:String(server.config_version)},
+        bosses:bosses.map((boss:any)=>Object.assign({},boss,{finisher_id:boss.finisher_id||null})),realtime,sanity});
+};
+// Read-only review evidence. No admin endpoint may turn a client report into
+// accepted global damage without an independent verifier.
+const adminThienDaoReports:nkruntime.RpcFunction=(ctx,_logger,nk,payload)=>{
+    const denied=requireServerAdmin(ctx);if(denied)return denied;
+    let req:any;try{req=serverRequest(payload);}catch(_e){return serverFailure('INVALID_REQUEST',400,'Invalid JSON');}
+    if(typeof req.server_id!=='string'||!/^[a-z][a-z0-9_]{0,31}$/.test(req.server_id)
+      ||!Number.isSafeInteger(req.generation)||req.generation<1
+      ||typeof req.season_id!=='string'||!/^[a-z][a-z0-9_]{0,63}$/.test(req.season_id)
+      ||(req.review_state!==undefined&&req.review_state!=='open'&&req.review_state!=='rejected')
+      ||(req.fight_id!==undefined&&(typeof req.fight_id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(req.fight_id))))
+        return serverFailure('INVALID_SCOPE',400,'Boss report scope invalid');
+    const servers=nk.sqlQuery('SELECT generation FROM game_servers WHERE server_id=$1',[req.server_id]);
+    if(!servers.length)return serverFailure('SERVER_NOT_FOUND',404,'Server not found');
+    if(Number(servers[0].generation)!==req.generation)
+        return serverFailure('GENERATION_MISMATCH',409,'Server generation changed');
+    if(req.fight_id!==undefined){
+        const rows=nk.sqlQuery(`SELECT f.fight_id::text AS fight_id,f.character_id::text AS character_id,
+          f.season_id,f.started_at,f.settled_at,r.report_hash,r.claimed_damage::text AS claimed_damage,
+          r.validated_damage::text AS validated_damage,r.applied_global_damage::text AS applied_global_damage,
+          array_to_json(r.reason_codes)::text AS reason_codes,r.report,
+          q.decision AS review_decision,q.reason AS review_reason,q.decided_at AS reviewed_at,
+          q.actor_id::text AS review_actor_id
+          FROM log_economy.thien_dao_fight f JOIN log_economy.thien_dao_damage_receipt r
+            ON r.fight_id=f.fight_id AND r.sequence=1
+          LEFT JOIN log_economy.thien_dao_report_review q ON q.fight_id=f.fight_id
+          WHERE f.server_id=$1 AND f.generation=$2 AND f.season_id=$3
+            AND f.verdict='flagged' AND f.fight_id=$4::uuid AND r.report IS NOT NULL`,
+          [req.server_id,req.generation,req.season_id,req.fight_id]);
+        if(!rows.length)return serverFailure('REPORT_NOT_FOUND',404,'Flagged report not found');
+        return JSON.stringify({success:true,report:Object.assign({},rows[0],{
+          report:parseJsonb(rows[0].report),reason_codes:parseJsonb(rows[0].reason_codes)})});
+    }
+    const rows=nk.sqlQuery(`SELECT f.fight_id::text AS fight_id,f.character_id::text AS character_id,
+      f.season_id,f.started_at,f.settled_at,r.report_hash,
+      r.claimed_damage::text AS claimed_damage,array_to_json(r.reason_codes)::text AS reason_codes,
+      octet_length(r.report::text) AS report_bytes,
+      q.decision AS review_decision,q.reason AS review_reason,q.decided_at AS reviewed_at
+      FROM log_economy.thien_dao_fight f JOIN log_economy.thien_dao_damage_receipt r
+        ON r.fight_id=f.fight_id AND r.sequence=1
+      LEFT JOIN log_economy.thien_dao_report_review q ON q.fight_id=f.fight_id
+      WHERE f.server_id=$1 AND f.generation=$2 AND f.season_id=$3
+        AND f.verdict='flagged' AND r.report IS NOT NULL
+        AND (($4='open' AND q.fight_id IS NULL) OR ($4='rejected' AND q.decision='rejected'))
+      ORDER BY f.settled_at DESC,f.fight_id DESC LIMIT 20`,
+      [req.server_id,req.generation,req.season_id,req.review_state||'open']);
+    return JSON.stringify({success:true,reports:rows.map((row:any)=>Object.assign({},row,
+      {reason_codes:parseJsonb(row.reason_codes)}))});
+};
+const adminThienDaoRejectReport:nkruntime.RpcFunction=(ctx,_logger,nk,payload)=>{
+    const denied=requireServerAdmin(ctx);if(denied)return denied;
+    let req:any;try{req=serverRequest(payload);}catch(_e){return serverFailure('INVALID_REQUEST',400,'Invalid JSON');}
+    if(typeof req.server_id!=='string'||!/^[a-z][a-z0-9_]{0,31}$/.test(req.server_id)
+      ||!Number.isSafeInteger(req.generation)||req.generation<1||req.season_id!=='season_1'
+      ||typeof req.fight_id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(req.fight_id)
+      ||typeof req.expected_revision!=='string'||!/^[1-9][0-9]{0,18}$/.test(req.expected_revision)
+      ||typeof req.request_id!=='string'||!/^[A-Za-z0-9_-]{8,100}$/.test(req.request_id)
+      ||typeof req.reason!=='string'||!req.reason.trim()||req.reason.length>500)
+      return serverFailure('INVALID_REQUEST',400,'Invalid report review');
+    const rows=nk.sqlQuery(`SELECT public.thien_dao_admin_reject_report($1::uuid,$2,$3,$4,$5::uuid,$6::bigint,$7,$8)::text AS result`,
+      [ctx.userId,req.server_id,req.generation,req.season_id,req.fight_id,
+        req.expected_revision,req.request_id,req.reason.trim()]);
+    if(!rows.length||typeof rows[0].result!=='string')return serverFailure('REVIEW_FAILED',503,'Review receipt unavailable');
+    return rows[0].result;
+};
+// C308: create a server-scoped locked instance. Activation is a separate release gate.
+const adminThienDaoProvision: nkruntime.RpcFunction = (ctx,_logger,nk,payload) => {
+    const denied=requireServerAdmin(ctx);if(denied)return denied;
+    let req:any;try{req=serverRequest(payload);}catch(_e){return serverFailure('INVALID_REQUEST',400,'Invalid JSON');}
+    if(typeof req.server_id!=='string'||!/^[a-z][a-z0-9_]{0,31}$/.test(req.server_id)
+      ||!Number.isSafeInteger(req.generation)||req.generation<1
+      ||typeof req.expected_revision!=='string'||!/^[1-9][0-9]{0,18}$/.test(req.expected_revision)
+      ||typeof req.request_id!=='string'||!/^[A-Za-z0-9_-]{8,100}$/.test(req.request_id)
+      ||typeof req.reason!=='string'||!req.reason.trim()||req.reason.length>500)
+      return serverFailure('INVALID_REQUEST',400,'Invalid provision request');
+    const rows=nk.sqlQuery(`SELECT public.thien_dao_admin_provision($1::uuid,$2,$3,$4::bigint,$5,$6)::text AS result`,
+      [ctx.userId,req.server_id,req.generation,req.expected_revision,req.request_id,req.reason.trim()]);
+    if(!rows.length||typeof rows[0].result!=='string')return serverFailure('PROVISION_FAILED',503,'Provision receipt unavailable');
+    return rows[0].result;
+};
+const adminThienDaoTransition: nkruntime.RpcFunction = (ctx,_logger,nk,payload) => {
+    const denied=requireServerAdmin(ctx);if(denied)return denied;
+    let req:any;try{req=serverRequest(payload);}catch(_e){return serverFailure('INVALID_REQUEST',400,'Invalid JSON');}
+    if(typeof req.server_id!=='string'||!/^[a-z][a-z0-9_]{0,31}$/.test(req.server_id)
+      ||!Number.isSafeInteger(req.generation)||req.generation<1
+      ||typeof req.season_id!=='string'||!/^[a-z][a-z0-9_]{0,63}$/.test(req.season_id)
+      ||typeof req.expected_revision!=='string'||!/^[1-9][0-9]{0,18}$/.test(req.expected_revision)
+      ||typeof req.request_id!=='string'||!/^[A-Za-z0-9_-]{8,100}$/.test(req.request_id)
+      ||typeof req.reason!=='string'||!req.reason.trim()||req.reason.length>500
+      ||['activate','pause','resume'].indexOf(req.action)<0)
+      return serverFailure('INVALID_REQUEST',400,'Invalid boss transition');
+    const combatReady=ctx.env && ctx.env.THIEN_DAO_COMBAT_READY==='true';
+    if((req.action==='activate'||req.action==='resume')&&!combatReady)
+      return serverFailure('COMBAT_NOT_READY',409,'Boss combat settlement is not enabled');
+    const rows=nk.sqlQuery(`SELECT public.thien_dao_admin_transition($1::uuid,$2,$3,$4,$5::bigint,$6,$7,$8,$9)::text AS result`,
+      [ctx.userId,req.server_id,req.generation,req.season_id,req.expected_revision,
+        req.request_id,req.reason.trim(),req.action,combatReady]);
+    if(!rows.length||typeof rows[0].result!=='string')return serverFailure('TRANSITION_FAILED',503,'Boss transition receipt unavailable');
+    return rows[0].result;
+};
+const adminThienDaoSetExpBenefit:nkruntime.RpcFunction=(ctx,_logger,nk,payload)=>{
+    const denied=requireServerAdmin(ctx);if(denied)return denied;
+    let req:any;try{req=serverRequest(payload);}catch(_e){return serverFailure('INVALID_REQUEST',400,'Invalid JSON');}
+    if(typeof req.server_id!=='string'||!/^[a-z][a-z0-9_]{0,31}$/.test(req.server_id)
+      ||!Number.isSafeInteger(req.generation)||req.generation<1
+      ||req.season_id!=='season_1'
+      ||typeof req.expected_revision!=='string'||!/^[1-9][0-9]{0,18}$/.test(req.expected_revision)
+      ||typeof req.request_id!=='string'||!/^[A-Za-z0-9_-]{8,100}$/.test(req.request_id)
+      ||typeof req.reason!=='string'||!req.reason.trim()||req.reason.length>500
+      ||!Number.isSafeInteger(req.exp_multiplier_bps)||req.exp_multiplier_bps<10001||req.exp_multiplier_bps>100000)
+      return serverFailure('INVALID_REQUEST',400,'Invalid EXP benefit request');
+    const rows=nk.sqlQuery(`SELECT public.thien_dao_admin_set_exp_benefit($1::uuid,$2,$3,$4,$5::bigint,$6,$7,$8)::text AS result`,
+      [ctx.userId,req.server_id,req.generation,req.season_id,req.expected_revision,
+        req.request_id,req.reason.trim(),req.exp_multiplier_bps]);
+    if(!rows.length||typeof rows[0].result!=='string')return serverFailure('BENEFIT_UPDATE_FAILED',503,'Benefit receipt unavailable');
+    return rows[0].result;
+};
 // Role probe for the admin web. Non-admins get a real HTTP 403 (PERMISSION_DENIED), never a 200 body.
 function rpcAdminWhoami(ctx: nkruntime.Context, _l: nkruntime.Logger, _n: nkruntime.Nakama, _p: string): string {
     if(!ctx.userId)throw {message:'Authentication required',code:16};
@@ -262,7 +438,9 @@ function createServerLifecycleTables(nk:nkruntime.Nakama):void {
       INSERT INTO server_generation_snapshots(server_id,generation,plan_id) VALUES(p.server_id,p.generation,pid) ON CONFLICT DO NOTHING;
       IF p.action='reset' THEN
         UPDATE player_characters SET status='retired' WHERE server_id=p.server_id AND generation=p.generation;
-        UPDATE game_servers SET generation=generation+1,revision=revision+1,updated_at=NOW() WHERE server_id=p.server_id;
+        UPDATE game_servers SET generation=generation+1,revision=revision+1,
+          exp_multiplier_bps=10000,level_cap=99,season_unlocks='{}'::jsonb,updated_at=NOW()
+          WHERE server_id=p.server_id;
         UPDATE server_lifecycle_jobs SET status='succeeded',phase='complete',finished_at=NOW() WHERE id=jid;
       ELSE
         IF p.action='delete' THEN UPDATE game_servers SET status='deleting',revision=revision+1,updated_at=NOW() WHERE server_id=p.server_id; END IF;

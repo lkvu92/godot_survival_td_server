@@ -1,6 +1,6 @@
 # C285 · Di tích
 
-Version 1.8.0 · IMPLEMENTING
+Version 1.8.2 · IMPLEMENTING
 
 ## Bach Trach balance (1.8.0)
 
@@ -18,7 +18,7 @@ Structured runtime logs use event `ruins.status.config_invalid` for rejected con
 
 The Shop uses the existing `store_purchase` protocol and the `ruins` product category. `ruins_sweep_ticket` costs 50,000 gold or 200 gems per unit. Eligibility uses the `ruins` feature gate. The existing purchase receipt and economy write record the debit and the granted ticket under the original request ID. Replaying a request preserves its recorded outcome.
 
-Rewarded placement `ruins_ticket_ad` grants one ticket through the existing verification callback. The claim slot uses the verified video's Vietnam week and shares three slots across all characters on the account. Preparing, dismissing before completion and No Ads entitlements do not claim a slot. The inventory write and `ruins_ad:<session>` receipt commit together. Retrying verified delivery resumes the same slot, while repeated delivery after commit does not grant or log another ticket. Runtime event `ruins.ad_reward.committed` records the session, week and quantity. Existing deployments need the rewarded-placement config patch and a published config revision to expose the placement.
+Rewarded placement `ruins_ticket_ad` grants one ticket after a verified video or immediately with an active No Ads entitlement. Both delivery sources consume one of three Vietnam-week slots shared across all characters on the account. Preparing or dismissing a video before completion does not claim a slot. The inventory write and `ruins_ad:<session>` receipt commit together. Retrying delivery resumes the same slot, while repeated delivery after commit does not grant or log another ticket. Runtime event `ruins.ad_reward.committed` records the session, week and quantity. Existing deployments need the rewarded-placement config patch and a published config revision to expose the placement.
 
 ## Chọn thẻ và nối lại
 
@@ -27,6 +27,10 @@ Rewarded placement `ruins_ticket_ad` grants one ticket through the existing veri
 `get_ruins_run` returns the current Di tích run for the signed-in character, or null. `pick_ruins_card` accepts `run_id`, zero-based `pick_index`, and `card_id`. Successful picks advance a persisted offer, update skill/support levels, and preserve the same offer across reconnects. A duplicate at an already filled index is idempotent if it matches the original choice. After 19 accepted choices, the server moves the run to countdown. The runtime logs the committed choice index and completion using the run ID.
 
 ## Changelog
+
+- 1.8.2: Increase the shared card category weight for eligible skills from 55 to 70; buff becomes 20 and tactical effect 10. New runs snapshot these weights; existing runs retain their snapshot.
+
+- 1.8.1: Apply No Ads to Di tích ticket claims; instant claims share the same weekly quota and receipt protection as verified ads.
 
 - 1.8.0: Increase Bach Trach HP/ATK/DEF growth to 1235/5.75/1.725 and movement speed to 299 for new runs.
 

@@ -1,6 +1,6 @@
 # C277 — Log, Sanity Check and Query
 
-Version: 1.155.3 | Status: IN_PROGRESS | Updated: 2026-12-07
+Version: 1.155.4 | Status: IN_PROGRESS | Updated: 2026-12-12
 
 ## User correction: no gameplay resume (2026-11-25)
 
@@ -2270,6 +2270,7 @@ fences mutation. The client performs no local debit on failure.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.155.4 | 2026-12-12 | Allow authenticated configuration reads before economy onboarding. Profile loading still owns onboarding and economy writes require admission. |
 | 1.155.3 | 2026-12-07 | Store selected wave inputs by immutable pack reference, hydrate inside SQL start, and fetch the active encounter by reference before Godot combat. |
 | 1.155.2 | 2026-12-07 | Freeze selected canonical mode only, deduplicate repeated skill lists and unreferenced skill levels, and return a selected-mode encounter while retaining immutable pack replay. |
 | 1.155.1 | 2026-11-25 | Record Pass F pre-rollout optimization & soak verification: extend `C277StaticCatalog` into `create_character` & `load_player_profile` (`C277_LOGIN_STORM_OPTIMIZED_20261125.json`, 50/200 login storms `5.81s`/`11.69s`, `0` errors), add explicit `public.static_catalog_version` (`277_static_catalog_version.sql` triggers across 17 catalog tables) keeping `sum(xmin)+count(*)` safety net (`C277_CACHE_SECURITY_FAILOVER_20261125.json`, `config_version 2→3`), and pass clean 90-minute 100-CCU soak (`C277_SOAK_100CCU_90M_20261125.json`: `35,711` requests, `0` unrecovered errors, `0` ledger mismatches, `+5.02%`/`+13.57%` p95 drift, flat RSS, `4,758.8 B/match_session`, under-18 caps, 2 retention jobs deleting `match_checkpoint_policy` child rows first, mid-soak `nk-1` restart `2.62s`). Keeps `IN_PROGRESS` pending external network VPS test, non-resume Godot client acceptance, R1 link drill, ordered rollout, and 2–4w observation. |

@@ -12,6 +12,20 @@ const ctx = {userId,env:{LOG_ECONOMY_ENABLED:'true'}};
 const nk = {sqlQuery(query,args) {calls.push({query,args});return [{result:{success:true,remaining:90}}];},
  storageRead(){throw Error('No fallback permitted when economy flag is enabled');}};
 const logger = {warn(){}};
+const admit = vm.runInContext('economyAdmittedRpc', context);
+const onboardCtx = {...ctx, env:{...ctx.env, LOG_SCOPE_ADMISSION_ENABLED:'true'}};
+const onboardNk = {...nk, sqlQuery(query) {
+ assert.match(query, /scope_admission_state/);
+ return [{state:'onboard'}];
+}};
+const configHandler = (_ctx, _logger, _nk, payload) => payload;
+for (const id of ['get_config_bootstrap', 'get_game_config']) {
+ assert.equal(admit(id, configHandler)(onboardCtx, logger, {
+  sqlQuery() { throw Error('Configuration reads must not query economy admission'); },
+ }, '{"status":"ok"}'), '{"status":"ok"}');
+}
+assert.equal(JSON.parse(admit('purchase_stamina', configHandler)(onboardCtx, logger, onboardNk, '{}')).code,
+ 'ECONOMY_SCOPE_NOT_IMPORTED');
 const request = {request_id:'request-1',resource_id:'gold',amount:10,user_id:'forged',scope:'forged'};
 assert.deepEqual(JSON.parse(rpc(ctx,logger,nk,JSON.stringify(request))),{success:true,remaining:90});
 assert.equal(calls.length,1);
