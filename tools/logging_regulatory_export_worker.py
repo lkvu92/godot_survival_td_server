@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import zipfile
 
 import boto3
@@ -79,6 +80,78 @@ def _fmt_ts(val):
         dt = val if val.tzinfo is not None else val.replace(tzinfo=timezone.utc)
         return dt.astimezone(timezone.utc).isoformat()
     return str(val)
+
+
+def _within_period(value, from_at, to_at):
+    if not value:
+        return False
+    instant = datetime.fromisoformat(str(value).replace('Z', '+00:00'))
+    if instant.tzinfo is None:
+        instant = instant.replace(tzinfo=timezone.utc)
+    return from_at <= instant.astimezone(timezone.utc) < to_at
+
+
+def _filter_csv_period(data, field, from_at, to_at):
+    rows = list(csv.DictReader(io.StringIO(data.decode('utf-8-sig'))))
+    headers = list(rows[0]) if rows else next(csv.reader(io.StringIO(data.decode('utf-8-sig'))))
+    kept = [r for r in rows if _within_period(r.get(field), from_at, to_at)]
+    return _csv_bom_bytes(headers, kept), len(kept)
+
+
+def _vn_time(value):
+    if not value:
+        return 'không ghi nhận thời điểm'
+    instant = datetime.fromisoformat(str(value).replace('Z', '+00:00'))
+    if instant.tzinfo is None:
+        instant = instant.replace(tzinfo=timezone.utc)
+    return instant.astimezone(timezone(timedelta(hours=7))).strftime('%d/%m/%Y %H:%M:%S (UTC+7)')
+
+
+def _md_cell(value):
+    raw=str(value if value is not None and value != '' else 'không ghi nhận').replace('\n',' ').replace('\r',' ')
+    return re.sub(r'([\\`*_{}\[\]()#+!|<>])',r'\\\1',raw)
+
+
+def _render_md(name, data, account_name, user_id, from_at, to_at):
+    rows = list(csv.DictReader(io.StringIO(data.decode('utf-8-sig'))))
+    title = {
+        'playtime_sessions': 'Lịch sử trận đấu', 'payments': 'Thanh toán',
+        'asset_ledger': 'Biến động tài sản', 'admin_audit': 'Thao tác quản trị',
+        'resource_operations': 'Yêu cầu tài nguyên và trạng thái',
+        'combat_pouch': 'Túi đồ chiến đấu',
+        'command_receipts': 'Biên nhận lệnh',
+    }[name]
+    lines = [f'# {title}', '', f'Tài khoản: **{_md_cell(account_name)}** (`{user_id}`)',
+             f'Khoảng thời gian: {_vn_time(from_at)} đến trước {_vn_time(to_at)}',
+             'Mốc thời gian gốc và các mã đối chiếu nằm trong tệp CSV cùng tên.', '']
+    for n, row in enumerate(rows, 1):
+        v = lambda key: _md_cell(row.get(key))
+        if name == 'playtime_sessions':
+            sentence = f"Tài khoản {_md_cell(account_name)} đã bắt đầu trận `{v('match_id')}` lúc {_vn_time(row.get('started_at'))}; chế độ {v('mode')}, trạng thái {v('status')}, quyết định {v('verdict')}. Mã yêu cầu: `{v('request_id')}`; hash báo cáo: `{v('report_hash')}`; nguồn: {v('source')}."
+        elif name == 'payments':
+            sentence = f"Tài khoản {_md_cell(account_name)} có đơn thanh toán `{v('order_id')}` lúc {_vn_time(row.get('created_at'))}; sản phẩm {v('product_id')}, trạng thái {v('status')}, số tiền gốc {v('original_amount')} {v('currency')}, nguồn {v('payment_source')}."
+        elif name == 'asset_ledger':
+            sentence = f"Lúc {_vn_time(row.get('created_at'))}, tài sản {v('asset_type')}/{v('asset_id')} thay đổi {v('delta')}; số dư sau giao dịch {v('balance_after')}. Thao tác `{v('operation_id')}`, dòng {v('entry_no')}; nguồn {v('source')}."
+        elif name == 'admin_audit':
+            sentence = f"Lúc {_vn_time(row.get('created_at'))}, quản trị viên `{v('actor_id')}` thực hiện {v('action')} với tài khoản này; lý do: {v('reason')}. Mã kiểm toán `{v('audit_id')}`; hash payload `{v('payload_sha256')}`."
+        elif name == 'combat_pouch':
+            try:
+                result=json.loads(row.get('result_json') or '{}')
+            except (TypeError,ValueError):
+                result={}
+            action = ('đóng túi chiến đấu' if result.get('closed') is True else
+                      'lưu checkpoint túi chiến đấu' if result.get('closed') is False else
+                      'mở hoặc dự trữ túi chiến đấu')
+            sentence = f"Lúc {_vn_time(row.get('created_at'))}, tài khoản {_md_cell(account_name)} {action}; mã thao tác `{v('operation_id')}`, tham chiếu `{v('ref_id')}`. Phát sinh {v('ledger_entry_count')} dòng sổ; hash lệnh `{v('command_hash')}`."
+        elif name == 'resource_operations':
+            sentence = f"Lúc {_vn_time(row.get('created_at'))}, hệ thống ghi thao tác `{v('operation_id')}` từ {v('source')}, tham chiếu `{v('ref_id')}`; phát sinh {v('ledger_entry_count')} dòng sổ. Hash yêu cầu: `{v('request_hash')}`; hash lệnh: `{v('command_hash')}`."
+        else:
+            sentence = f"Lúc {_vn_time(row.get('created_at'))}, hệ thống ghi dấu lệnh `{v('operation_id')}`; hash lệnh `{v('command_hash')}`. Nguồn chứng cứ: {v('evidence_source')}. Kết quả gốc nằm trong CSV."
+        lines.append(f'{n}. {sentence}')
+        lines.append('')
+    if not rows:
+        lines.extend(['Không có sự kiện trong khoảng thời gian này.', ''])
+    return '\n'.join(lines).encode('utf-8')
 
 
 def _collect_playtime_sessions(conn, s3_client, bucket: str, user_id: str, scope: str, from_date, to_date):
@@ -243,6 +316,57 @@ def _collect_admin_audit(conn, user_id: str, from_date, to_date):
     return _csv_bom_bytes(headers, rows), len(rows)
 
 
+def _collect_resource_operations(conn, s3_client, bucket, user_id, scope, from_at, to_at):
+    rows = {}
+    hot = conn.execute("""
+        SELECT operation_id, scope, source, ref_id, request_hash, command_hash,
+               ledger_entry_count, created_at, result::text AS result_json
+        FROM log_economy.resource_operation
+        WHERE user_id=%s::uuid AND (%s='all' OR scope=%s)
+          AND created_at >= %s AND created_at < %s
+    """, (user_id, scope, scope, from_at, to_at)).fetchall()
+    for r in hot:
+        rows[r['operation_id']] = dict(r, source_archive='postgres_hot')
+    if s3_client and bucket and _table_exists(conn, 'log_economy.cold_archive_export'):
+        cold = conn.execute("""
+            SELECT object_key,file_sha256 FROM log_economy.cold_archive_export
+            WHERE dataset='resource_operation' AND op_date BETWEEN %s AND %s
+        """, (from_at.date(), (to_at-timedelta(microseconds=1)).date())).fetchall()
+        for obj in cold:
+            archived, digest = _read_s3_parquet_rows(s3_client,bucket,obj['object_key'])
+            if digest != obj['file_sha256']:
+                raise RuntimeError('COLD_OPERATION_CHECKSUM_MISMATCH')
+            for r in archived:
+                if r['user_id'] == user_id and (scope=='all' or r['scope']==scope) and _within_period(r['created_at'],from_at,to_at):
+                    rows.setdefault(r['operation_id'], dict(r, source_archive='verified_archive', request_hash=''))
+    headers=['source_archive','operation_id','scope','source','ref_id','request_hash','command_hash','ledger_entry_count','created_at','result_json']
+    return _csv_bom_bytes(headers, sorted(rows.values(),key=lambda r:str(r['created_at']))),len(rows)
+
+
+def _collect_command_receipts(conn, s3_client, bucket, user_id, scope, from_at, to_at):
+    rows=conn.execute("""
+        SELECT r.operation_id, r.command_hash, r.result::text AS result_json, r.created_at,
+               o.scope,o.source
+        FROM log_economy.profile_command_receipt r
+        JOIN log_economy.resource_operation o ON o.operation_id=r.operation_id
+        WHERE o.user_id=%s::uuid AND (%s='all' OR o.scope=%s)
+          AND r.created_at >= %s AND r.created_at < %s
+        ORDER BY r.created_at,r.operation_id
+    """,(user_id,scope,scope,from_at,to_at)).fetchall()
+    by_operation={r['operation_id']:dict(r,evidence_source='receipt_hot') for r in rows}
+    operation_data,_=_collect_resource_operations(conn,s3_client,bucket,user_id,scope,from_at,to_at)
+    for op in csv.DictReader(io.StringIO(operation_data.decode('utf-8-sig'))):
+        if op.get('command_hash') and op['operation_id'] not in by_operation:
+            by_operation[op['operation_id']]={
+                'operation_id':op['operation_id'],'command_hash':op['command_hash'],
+                'result_json':op['result_json'],'created_at':op['created_at'],
+                'scope':op['scope'],'source':op['source'],
+                'evidence_source':'operation_durable_or_cold_not_receipt',
+            }
+    headers=['operation_id','command_hash','result_json','created_at','scope','source','evidence_source']
+    return _csv_bom_bytes(headers,sorted(by_operation.values(),key=lambda r:str(r['created_at']))),len(by_operation)
+
+
 def _check_balance_reconciled(conn, user_id: str) -> bool:
     row = conn.execute("""
         WITH ledger_sum AS (
@@ -272,34 +396,94 @@ def process_pending_jobs(conn, s3_client, bucket: str, prefix: str, limit: int =
         target_uid = str(job['target_user_id'])
         scope = job['scope']
         from_date, to_date = job['from_date'], job['to_date']
+        from_at = job['from_at'] or datetime.combine(from_date, datetime.min.time(), timezone.utc)
+        to_at = job['to_at'] or datetime.combine(to_date + timedelta(days=1), datetime.min.time(), timezone.utc)
+        export_format = job['export_format']
         datasets = list(job['datasets'])
         try:
+            required_cold = []
+            if 'playtime_sessions' in datasets:
+                required_cold.extend(['match_session','campaign_wave_observation'])
+            if any(d in datasets for d in ('resource_operations','command_receipts','combat_pouch')):
+                required_cold.append('resource_operation')
+            if required_cold and _table_exists(conn,'log_economy.cold_archive_unavailable'):
+                gap=conn.execute("""
+                    SELECT dataset,op_date FROM log_economy.cold_archive_unavailable
+                    WHERE dataset=ANY(%s::text[]) AND op_date BETWEEN %s AND %s
+                    ORDER BY op_date,dataset LIMIT 1
+                """,(required_cold,from_date,to_date)).fetchone()
+                if gap:
+                    raise RuntimeError(f"COLD_EVIDENCE_UNAVAILABLE:{gap['dataset']}:{gap['op_date']}")
             files = []
             zip_buf = io.BytesIO()
             sources_used = []
+            account = conn.execute('SELECT username,display_name FROM public.users WHERE id=%s::uuid',(target_uid,)).fetchone()
+            account_name = (account or {}).get('display_name') or (account or {}).get('username') or target_uid
+            md_inputs = {}
             with zipfile.ZipFile(zip_buf, 'w', compression=zipfile.ZIP_DEFLATED) as zf:
                 if 'identity_kyc' in datasets:
                     data, cnt = _collect_identity_kyc(conn, target_uid, scope)
                     zf.writestr('01_identity_kyc.json', data)
                     files.append({'name': '01_identity_kyc.json', 'rows': cnt, 'bytes': len(data), 'sha256': _sha(data)})
+                    if export_format == 'md':
+                        doc=json.loads(data.decode('utf-8'))
+                        identity=doc.get('account') or {}
+                        md=(f"# Định danh tài khoản\n\nĐây là ảnh chụp trạng thái định danh hiện tại, không phải nhật ký sự kiện trong khoảng lọc.\n\nTài khoản **{_md_cell(account_name)}** (`{target_uid}`) "
+                            f"được tạo lúc {_vn_time(identity.get('create_time'))}. "
+                            f"Email: {_md_cell(identity.get('email'))}; trạng thái xác minh: "
+                            f"{_vn_time(identity.get('verify_time'))}.\n\nChi tiết định danh và KYC nằm trong tệp JSON gốc.\n").encode('utf-8')
+                        zf.writestr('01_identity_kyc.md',md)
+                        files.append({'name':'01_identity_kyc.md','rows':cnt,'bytes':len(md),'sha256':_sha(md)})
                 if 'playtime_sessions' in datasets:
                     data, cnt, src = _collect_playtime_sessions(conn, s3_client, bucket, target_uid, scope, from_date, to_date)
+                    data,cnt=_filter_csv_period(data,'started_at',from_at,to_at)
                     zf.writestr('02_playtime_sessions.csv', data)
                     files.append({'name': '02_playtime_sessions.csv', 'rows': cnt, 'bytes': len(data), 'sha256': _sha(data)})
                     sources_used.extend(src)
+                    md_inputs['playtime_sessions']=data
                 if 'payments' in datasets:
                     data, cnt = _collect_payments(conn, target_uid, from_date, to_date)
+                    data,cnt=_filter_csv_period(data,'created_at',from_at,to_at)
                     zf.writestr('03_payments.csv', data)
                     files.append({'name': '03_payments.csv', 'rows': cnt, 'bytes': len(data), 'sha256': _sha(data)})
+                    md_inputs['payments']=data
                 if 'asset_ledger' in datasets:
                     data, cnt, src = _collect_asset_ledger(conn, s3_client, bucket, target_uid, scope, from_date, to_date)
+                    data,cnt=_filter_csv_period(data,'created_at',from_at,to_at)
                     zf.writestr('04_asset_ledger.csv', data)
                     files.append({'name': '04_asset_ledger.csv', 'rows': cnt, 'bytes': len(data), 'sha256': _sha(data)})
                     sources_used.extend(src)
+                    md_inputs['asset_ledger']=data
                 if 'admin_audit' in datasets:
                     data, cnt = _collect_admin_audit(conn, target_uid, from_date, to_date)
+                    data,cnt=_filter_csv_period(data,'created_at',from_at,to_at)
                     zf.writestr('05_admin_audit.csv', data)
                     files.append({'name': '05_admin_audit.csv', 'rows': cnt, 'bytes': len(data), 'sha256': _sha(data)})
+                    md_inputs['admin_audit']=data
+                if 'resource_operations' in datasets:
+                    data,cnt=_collect_resource_operations(conn,s3_client,bucket,target_uid,scope,from_at,to_at)
+                    zf.writestr('06_resource_operations.csv',data)
+                    files.append({'name':'06_resource_operations.csv','rows':cnt,'bytes':len(data),'sha256':_sha(data)})
+                    md_inputs['resource_operations']=data
+                if 'combat_pouch' in datasets:
+                    all_ops,_=_collect_resource_operations(conn,s3_client,bucket,target_uid,scope,from_at,to_at)
+                    source_rows=list(csv.DictReader(io.StringIO(all_ops.decode('utf-8-sig'))))
+                    pouch_rows=[r for r in source_rows if r.get('source')=='combat_pouch']
+                    data=_csv_bom_bytes(list(source_rows[0]) if source_rows else next(csv.reader(io.StringIO(all_ops.decode('utf-8-sig')))),pouch_rows)
+                    zf.writestr('08_combat_pouch.csv',data)
+                    files.append({'name':'08_combat_pouch.csv','rows':len(pouch_rows),'bytes':len(data),'sha256':_sha(data)})
+                    md_inputs['combat_pouch']=data
+                if 'command_receipts' in datasets:
+                    data,cnt=_collect_command_receipts(conn,s3_client,bucket,target_uid,scope,from_at,to_at)
+                    zf.writestr('07_command_receipts.csv',data)
+                    files.append({'name':'07_command_receipts.csv','rows':cnt,'bytes':len(data),'sha256':_sha(data)})
+                    md_inputs['command_receipts']=data
+                if export_format == 'md':
+                    for name,data in md_inputs.items():
+                        md=_render_md(name,data,account_name,target_uid,from_at,to_at)
+                        filename={'playtime_sessions':'02_playtime_sessions.md','payments':'03_payments.md','asset_ledger':'04_asset_ledger.md','admin_audit':'05_admin_audit.md','resource_operations':'06_resource_operations.md','command_receipts':'07_command_receipts.md','combat_pouch':'08_combat_pouch.md'}[name]
+                        zf.writestr(filename,md)
+                        files.append({'name':filename,'rows':len(list(csv.DictReader(io.StringIO(data.decode('utf-8-sig'))))),'bytes':len(md),'sha256':_sha(md)})
 
                 now_utc = datetime.now(timezone.utc)
                 now_vn = now_utc.astimezone(timezone(timedelta(hours=7)))
@@ -311,6 +495,9 @@ def process_pending_jobs(conn, s3_client, bucket: str, prefix: str, limit: int =
                     'scope': scope,
                     'from_date': from_date.isoformat(),
                     'to_date': to_date.isoformat(),
+                    'from_at': _fmt_ts(from_at),
+                    'to_at_exclusive': _fmt_ts(to_at),
+                    'export_format': export_format,
                     'legal_basis': job['legal_basis'],
                     'reference_doc_no': job['reference_doc_no'],
                     'reason': job['reason'],

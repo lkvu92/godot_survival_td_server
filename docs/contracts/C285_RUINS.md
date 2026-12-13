@@ -1,6 +1,20 @@
 # C285 · Di tích
 
-Version 1.8.2 · IMPLEMENTING
+Version 1.9.0 · IMPLEMENTING
+
+## 1.9.0 · Hạn mức quảng cáo và cẩm nang
+
+`ruins.ads_weekly_limit` nhận số nguyên từ 0 đến 10, mặc định 4 khi đọc bản cấu hình cũ. Màn hình Bạch Trạch lưu giá trị qua `admin_ruins_publish`. Giá trị có hiệu lực ngay khi publish; các lần nhận trong tuần đã ghi vẫn được tính. `get_ruins_status` trả `ads_weekly_limit` và `ads_remaining`. Server dùng hạn mức này khi chuẩn bị và giao vé. Nút cẩm nang Di tích giải thích lịch mở, điều kiện càn quét, Cửa Tiệm và cách nhận vé qua quảng cáo.
+
+## Kế hoạch cấp lượt theo tuần
+
+Thay đổi dự kiến. Các đoạn contract bên dưới mô tả giao thức hiện hành cho tới khi triển khai xong migration và RPC.
+
+- Một tuần mặc định bắt đầu lúc 00:00 thứ Hai theo giờ Việt Nam. Mỗi tài khoản được cấp 2 lượt miễn phí, nhận thêm tối đa 4 lượt qua quảng cáo hoặc quyền Bỏ Quảng Cáo và sử dụng tối đa 10 lượt tính chung đánh tay và càn quét. Lượt tích trữ có trần riêng là 10. Vé Cửa Tiệm được giữ trong túi và dùng khi hết lượt tích trữ. Tài khoản bắt đầu với số dư bằng 0 cần thêm 4 vé Cửa Tiệm để sử dụng đủ 10 lượt.
+- Màn hình Bạch Trạch quản lý mốc reset, lượt miễn phí, trần tích trữ, hạn mức sử dụng và hạn mức quảng cáo. Publish dùng revision và audit hiện có. Áp dụng thay đổi mốc reset từ kỳ kế tiếp.
+- Lịch mở của từng phụ bản quyết định thời điểm được vào trận và càn quét. Lịch cấp lượt và lịch nhiệm vụ Huyền Thưởng Bảng độc lập với lịch mở phụ bản.
+- Ghi nhận lượt cấp và lượt tiêu theo tài khoản, duy trì biên nhận chống phát hoặc tiêu lặp qua retry và giữ nguyên vé Cửa Tiệm đã có. RPC trạng thái trả thời gian server, số dư lượt, số vé, hạn mức sử dụng, hạn mức quảng cáo và mốc cấp kế tiếp.
+- Nội dung gói tài nguyên thứ Hai đang chờ xác định.
 
 ## Bach Trach balance (1.8.0)
 

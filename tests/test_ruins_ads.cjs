@@ -5,6 +5,7 @@ const vm = require("node:vm");
 
 const server = path.resolve(__dirname,"..");
 const context = vm.createContext({
+  readContentConfig: () => ({}),
   cpArray: value => Array.isArray(value) ? value : [],
   serverGrantInventoryItem: (_nk, items, id, amount) => {
     const item = items.find(entry => entry.item_id === id);
@@ -41,9 +42,9 @@ const runtime = {
     }
     if (query.startsWith("SELECT 1")) return claims.has(args[0]+":"+args[1])?[{exists:1}]:[];
     if (query.startsWith("INSERT")) {
-      const [user, day, session] = args;
+      const [user, day, session, limit] = args;
       const used = [...claims.values()].filter(entry=>entry.user===user&&entry.day===day).length;
-      if (used>=3) return [];
+      if (used>=limit) return [];
       claims.set(user+":"+session,{user,day});
       return [{claim_slot:used+1}];
     }
@@ -77,21 +78,23 @@ assert.equal(balance(),2);
 scope="sv2";
 assert.equal(grant("ad2").granted,true);
 assert.equal(grant("ad3").granted,true);
-assert.equal(grant("ad4").status,"rejected");
-assert.equal(balance(),2);
+assert.equal(grant("ad4").granted,true);
+assert.equal(grant("extra").status,"rejected");
+assert.equal(balance(),3);
 assert.equal(context.ruinsAdClaimsUsed(runtime,"account",monday),1);
-assert.equal(context.ruinsAdClaimsUsed(runtime,"account",verifiedMs),3);
-assert.deepEqual(logs.map(entry=>entry.ad_session_id),["no-ads-1","ad1","ad2","ad3"]);
+assert.equal(context.ruinsAdClaimsUsed(runtime,"account",verifiedMs),4);
+assert.deepEqual(logs.map(entry=>entry.ad_session_id),["no-ads-1","ad1","ad2","ad3","ad4"]);
 verifiedMs += 604800000;
 assert.equal(grant("ad5").granted,true);
 assert.equal(context.ruinsAdClaimsUsed(runtime,"account",verifiedMs),1);
-assert.equal(balance(),3);
+assert.equal(balance(),4);
 verifiedMs += 604800000;
 delivery = "no_ads";
 assert.equal(grant("no-ads-2").granted,true);
 assert.equal(grant("no-ads-3").granted,true);
 assert.equal(grant("no-ads-4").granted,true);
-assert.equal(grant("no-ads-5").status,"rejected");
-assert.equal(context.ruinsAdClaimsUsed(runtime,"account",verifiedMs),3);
-assert.equal(balance(),6);
+assert.equal(grant("no-ads-5").granted,true);
+assert.equal(grant("no-ads-6").status,"rejected");
+assert.equal(context.ruinsAdClaimsUsed(runtime,"account",verifiedMs),4);
+assert.equal(balance(),8);
 console.log("PASS Di tích ads: verified callback, cross-character weekly cap, retry, receipt and log");

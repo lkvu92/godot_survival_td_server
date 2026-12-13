@@ -30,7 +30,7 @@
     },
     {
       "id": "C285_RUINS",
-      "version": "1.8.2",
+      "version": "1.9.0",
       "status": "IMPLEMENTING",
       "updated_at": "2026-12-12",
       "contract_file": "docs/contracts/C285_RUINS.md"
@@ -72,10 +72,10 @@
     },
     {
       "id": "C277_LOG_SANITY_QUERY",
-      "version": "1.155.4",
+      "version": "1.156.1",
       "status": "IN_PROGRESS",
       "contract_file": "docs/contracts/C277_LOG_SANITY_QUERY.md",
-      "updated_at": "2026-12-07"
+      "updated_at": "2026-12-13"
     },
     {
       "id": "C276_CONTROLLED_DB_FAILBACK",
@@ -170,9 +170,9 @@
     },
     {
       "id": "C104_MONETIZATION",
-      "version": "1.13.2",
+      "version": "1.13.3",
       "status": "IN_PROGRESS",
-      "updated_at": "2026-11-07",
+      "updated_at": "2026-12-13",
       "contract_file": "docs/contracts/C104_MONETIZATION.md"
     },
     {
@@ -340,9 +340,9 @@
     },
     {
       "id": "C224_VIP_BENEFITS_MILESTONES",
-      "version": "1.3.0",
+      "version": "1.3.2",
       "status": "IN_PROGRESS",
-      "updated_at": "2026-10-30",
+      "updated_at": "2026-12-13",
       "contract_file": "docs/contracts/C224_VIP_BENEFITS_MILESTONES.md"
     },
     {

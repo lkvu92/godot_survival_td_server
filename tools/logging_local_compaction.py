@@ -35,7 +35,7 @@ def main():
         report={'status':'PASS' if code==0 else 'FAIL','observed_at':now.isoformat(),
             'mode':'explicit_current_day' if args.now else 'scheduled_aged_backlog',
             'result_status':raw.get('status'),'selected_days':raw.get('selected_days'),
-            'code':raw.get('code'),'sql_source_cleanup_enabled':False,
+            'code':raw.get('code'),'error_type':raw.get('error_type'),'sql_source_cleanup_enabled':False,
             'principal':'ttl_log_compactor','lease_fencing':True}
         report['results']=[{'day':r.get('day'),'status':r.get('status'),'code':r.get('code')} for r in raw.get('results',[])]
         temporary=PRIVATE/'compaction-status.pending'

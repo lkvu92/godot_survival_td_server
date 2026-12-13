@@ -1,6 +1,32 @@
 # Checklist triển khai Log, Sanity Check và Truy vấn
 
-Version: 1.17.2 | 2026-12-10 | IN_PROGRESS (Develop & Production tách riêng ở mục 9.1)
+Version: 1.17.3 | 2026-12-13 | IN_PROGRESS (Develop & Production tách riêng ở mục 9.1)
+
+## Kiểm tra receipt và checkpoint trên dev 2026-12-13
+
+`TTL-C277-LocalOps` và `TTL-C277-LocalCompaction` có executable không còn tồn tại;
+`tmp/c277-local-ops/config.private.json` cũng thiếu. Đã dựng lại venv,
+phục hồi config riêng từ service đang chạy, đồng bộ credential role, chạy thử
+và bật lại cả hai task; LocalOps/Compaction đều trả mã `0` qua Task Scheduler.
+Task độc lập `TTL-C277-ReceiptPrune` dùng `logging_receipt_prune_task.py --apply`
+được cài mỗi 5 phút, tối đa 1.000 receipt/lượt, với preview mặc định và
+guard SQL retention hold. Preview: 2.189 tổng, 958 quá 7 ngày, cả 958 có
+operation hash, 0 hold. Đã lưu dump riêng trước khi prune, xóa đúng 958;
+audit lại dump xác nhận 958/958 có operation và hash trùng;
+preview sau: 1.231 tổng, 0 quá hạn. Test SQL và probe replay rollback trên
+DB dev đều xác nhận expired/conflict, không chạy lại thao tác.
+
+Số đo trước/sau và kịch bản 200/500/1.000 CCU trong 1 tháng/1 năm ở
+[báo cáo dev](reports/C277_RECEIPT_CHECKPOINT_OPTIMIZATION_20261213.md).
+
+`settle_combat_items` checkpoint (`close=false`) đã bỏ `inventory` khỏi
+phản hồi mới và receipt lưu lại; reserve/close vẫn giữ inventory. Hai node
+dev đã restart cuốn chiếu và healthy. Build, test checkpoint cô lập và probe
+HTTP/DB hai node PASS; bốn receipt checkpoint mới đo **34 B/receipt** và không
+chứa inventory. Test tích hợp Nakama cô lập còn dừng do fixture SQL thiếu
+`log_economy.resource_export_member`; không dùng bài đó làm bằng chứng PASS.
+Verify kho lạnh trên dev: 31/35 object PASS, bốn object 24–25/11 vẫn thiếu;
+hiện 0 object đủ điều kiện dọn, source cleanup SQL vẫn tắt.
 
 ## Cập nhật tinh gọn log 2026-12-10
 
@@ -1210,6 +1236,7 @@ Bàn giao cuối phải trả lời bằng số đo: log gì/khi nào; sự cố
 
 | Version | Ngày | Thay đổi |
 | --- | --- | --- |
+| 1.17.3 | 2026-12-13 | Preview rồi dọn 958 receipt trên dev; khôi phục venv/config và bật lại LocalOps/Compaction; task prune độc lập mỗi 5 phút; checkpoint response gọn, HTTP/DB hai node đo 34 B/receipt; ghi nhận giới hạn test tích hợp. |
 | 1.17.2 | 2026-12-10 | **Lưu dẫn chứng kiểm chứng tinh gọn log, 11 tài khoản (`Lv 1 → Lv 99`), giả lập CCU & dự toán PG/S3 (`v1.17.2`):** (1) nâng cấp reader v1/v2 ở [logging_regulatory_export_worker.py](../tools/logging_regulatory_export_worker.py) và xác nhận `test_logging_regulatory_export.py` + `test_logging_cold_archive_retention.py` PASS (khớp 100% trước/sau dọn PG); (2) bổ sung `--only-prunable` & `failed_keys` ở [logging_verify_cold_archive.py](../tools/logging_verify_cold_archive.py), tạo [logging_minimization_snapshot.py](../tools/logging_minimization_snapshot.py) (chụp [baseline Day-0](reports/C277_MINIMIZATION_BASELINE_20261210.json)) và lập dự thảo [C277_PRODUCTION_RETENTION_POLICY.md](C277_PRODUCTION_RETENTION_POLICY.md); (3) chạy [logging_arc_progression_drill.py](../tools/logging_arc_progression_drill.py) cho 11 tài khoản `Lv 1 → Lv 99` trên dev thật (`22/22` trận `settled`/`accepted`, `0/22` Stream theo mẫu 1%, `0` lệch ledger phát sinh — [báo cáo](reports/C277_ARC_11ACCOUNTS_DRILL_20261210.json)) và chạy `50/100/200 CCU @ 30s` trên 2 node clone ([báo cáo](reports/C277_CCU_SWEEP_20261210.json), `0` lỗi hệ thống); (4) đính kèm đầy đủ 4 bảng thống kê & dự toán 200/500/1.000 CCU vào mục `10.13` và [C277_PERF_LOG_CAPACITY_REPORT_20261210.md](reports/C277_PERF_LOG_CAPACITY_REPORT_20261210.md). Giữ nguyên **`55 / 68`** checkbox Develop và trạng thái `IN_PROGRESS` chờ dọn 14 ngày thực tế, quan sát 7–14 ngày và cổng Production `P1–P6`. |
 | 1.17.0 | 2026-12-01 | **Hoàn tất các bản vá & kiểm thử Develop (`v1.17.0`):** (1) Chuyển `TTL-C277-LocalOps` (`PT5M`) & `TTL-C277-LocalCompaction` (`PT15M`) sang chạy nền `pythonw.exe` qua [compact_local_runner.py](../../deployment/log-worker/compact_local_runner.py) + `CREATE_NO_WINDOW` và throttle tác vụ nặng (`cold_archive`/prune) 1 giờ/lần ở [logging_local_ops.py](../../tools/logging_local_ops.py) (loại bỏ hoàn toàn chớp nháy cửa sổ Windows); (2) Đồng bộ tương thích `owner_alias` & `OPERATION_RECEIPT_EXPIRED` giữa [277_receipt_retention.sql](../../migrations/277_receipt_retention.sql) và [277_account_link_transfer.sql](../../migrations/277_account_link_transfer.sql), cộng guard `to_regclass` trong [277_runtime_role.sql](../../migrations/277_runtime_role.sql) (`test_c277_r1_r4_r6_sql.py`, `test_logging_runtime_role.py`, `test_logging_runtime_cutover_safety.py`, `test_logging_receipt_retention.py` PASS); (3) Nâng cấp `web_client` lên `next@16.4.6` (vá lỗ hổng bảo mật), thêm auto-poll 5s & fallback S3 Key/SHA-256 cho gói `> 4 MiB` tại [RegulatoryExportPanel.tsx](../../../web_client/src/components/player-data/RegulatoryExportPanel.tsx), sửa lỗi crash chuyển đổi loại log ở [PlayerLogsExplorer.tsx](../../../web_client/src/components/player-data/PlayerLogsExplorer.tsx), và xác minh PASS Playwright Chromium headless 3 tab qua [player-data-browser.mjs](../../../web_client/tests/player-data-browser.mjs) + `lint`/`typecheck`/`build` + `run_static_tests.ps1` + `logging_dev_status.py`. Giữ nguyên **`55 / 68`** checkbox Develop (các mục còn mở thuộc cutover legacy, playtest Godot/FPS thật và cổng Production `P1–P6`). |
 | 1.16.0 | 2026-12-01 | **Hoàn tất 3 đợt tối ưu dung lượng log, kho lạnh S3 14 ngày & xuất hồ sơ NĐ 147 trên `develop local`:** (1) thu gọn receipt `storage_transition` (`resource_rpc.ts`), thêm prune receipt 7 ngày (`277_receipt_retention.sql`), cấu hình WAL `wal_compression=lz4`, `checkpoint_timeout=15min`, `max_wal_size=4GB` ([docker-compose.yml](../../../data_center/docker-compose.yml)); (2) thêm `277_cold_archive_retention.sql` + [logging_cold_archive_worker.py](../../tools/logging_cold_archive_worker.py) xuất Parquet S3 cho `match_session`/`campaign_wave_observation`/`resource_operation`, hạ retention nóng PG xuống `14 ngày` có guard S3 & retire `resource_export_member`; (3) thêm `277_regulatory_export.sql` + [logging_regulatory_export_worker.py](../../tools/logging_regulatory_export_worker.py) (ZIP NĐ 147 gộp PG+S3, BOM CSV, `manifest.json` SHA-256, audit nguyên tử), 5 Admin RPC (`portal_admin_rpc.ts`/`main.ts`) và nâng cấp `/dashboard/player-data` (`PlayerLogsExplorer`, `RegulatoryExportPanel`, `LogHealthOverview`). Toàn bộ test mới + `logging_local_ops.py --once` (`13/13`), `logging_dev_status.py`, `run_static_tests.ps1` (`144` Python tests), `web_client` `lint`/`typecheck`/`build` PASS; giữ nguyên **`55 / 68`** checkbox Develop và các cổng Production `P1–P6`. |

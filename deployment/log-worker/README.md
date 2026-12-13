@@ -1,15 +1,33 @@
 # Scheduled match archive worker
 
+## Dev receipt prune after local worker configuration loss (2026-12-13)
+
+Run `python server/tools/logging_receipt_prune_task.py` from the repository root
+to preview the seven-day candidates and active holds. The local scheduled task
+`TTL-C277-ReceiptPrune` invokes `--apply` every 5 minutes and prunes at most
+1,000 eligible receipts per pass through the guarded SQL function. Install with
+`server/deployment/log-worker/install-local-receipt-prune-task.ps1`. Status is
+written to ignored `server/tmp/c277-local-ops/receipt-prune-status.json`.
+This task uses the named local dev PostgreSQL container and the restricted
+`ttl_log_exporter` database role. It does not replace
+the archive or compaction workers.
+
 ## Installed local dev service (2026-11-24)
 
 The shared Windows dev cluster now uses `docker-compose.local.yml`: pinned
 SeaweedFS S3 on loopback port 18333, persistent data under ignored
 `tmp/c277-local-ops/archive`. Its private credentials and exporter DSN live in
 `config.private.json` / `compose.private.env`; never copy them into reports.
-`TTL-C277-LocalOps` invokes `run-local.ps1` every minute with overlapping runs
-disabled. `TTL-C277-LocalPartitions` invokes `prepare-partitions-local.ps1` daily
+After config loss, recreate the venv with
+`python -m venv server/tmp/c277-export-venv` and install
+`server/tools/logging_local_ops_requirements.txt`. Run
+`logging_local_ops_recover.py` in preview, then with `--apply`; run
+`logging_local_compactor_setup.py` and run the recovery script with
+`--restore-compose-env` before enabling the tasks. No credentials belong in Git.
+`TTL-C277-LocalOps` invokes `logging_local_ops.py --once` every 5 minutes with
+overlapping runs disabled. `TTL-C277-LocalPartitions` invokes `prepare-partitions-local.ps1` daily
 at 03:10, using the separate migration identity to prepare five UTC weeks.
-`TTL-C277-LocalCompaction` invokes `compact-local.ps1` every 15 minutes (no overlap)
+`TTL-C277-LocalCompaction` invokes `compact_local_runner.py` every 15 minutes (no overlap)
 using the restricted `ttl_log_compactor` identity with bounded jobs/disk/file limits
 (`--max-jobs 5 --min-age-seconds 3600 --lease-seconds 300 --disk-bytes 268435456 --file-bytes 67108864`).
 Install via `powershell -ExecutionPolicy Bypass -File server/deployment/log-worker/install-local-compaction-task.ps1`.
@@ -19,8 +37,9 @@ private directory. The current pass clears ALERT after recovery. This is a local
 signal, not proof of an external on-call notification. Create `HOLD` in the
 directory to preserve spool; active SQL retention holds also prevent cleanup.
 Remove only the drill-owned HOLD after a drill; never remove an existing hold.
-Cleanup applies only to verified/ACKed spool after seven days. SQL ledger,
-operations and receipts are retained. Archive health/hold lookup failure holds
+Cleanup applies only to verified/ACKed spool after seven days. SQL ledger and
+operations remain; eligible receipt results are pruned after seven days while
+durable operation hashes remain. Archive health/hold lookup failure holds
 cleanup. Observe quota before adding workload; Redis DB 15 shares the datacenter
 instance's 256 MiB/noeviction memory budget.
 

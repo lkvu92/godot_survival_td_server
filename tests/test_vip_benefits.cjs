@@ -17,7 +17,7 @@ const base={sqlQuery(sql,args=[]){
   if(sql.includes('sha256'))return[{hash:crypto.createHash('sha256').update(args[0]).digest('hex')}];
   if(sql.includes('game_content_configs'))return[{payload:copy(config)}];
   if(sql.includes('FROM player_vip_credits'))return[{exp:vipExp,revision:2}];
-  if(sql.includes('game_items'))return items.filter(i=>i.id===args[0]).map(copy);
+  if(sql.includes('game_items'))return (args.length ? items.filter(i=>i.id===args[0]) : items).map(copy);
   if(sql.includes('player_characters')&&sql.includes('created_at_ms'))return[{created_at_ms:characterCreatedAt}];
   throw Error('Unexpected SQL: '+sql);
 },sqlExec(){},notificationSend(){},storageRead(refs){return refs.map(r=>db.get(key(r))).filter(Boolean).map(copy);},storageWrite(writes){
@@ -90,6 +90,10 @@ const ctx={userId,env:{APP_ENVIRONMENT:'develop'}},logger={};
 const list=JSON.parse(fn('eventList')(ctx,logger,nk,'{}'));
 assert(list.success,JSON.stringify(list));
 const event=list.active_events[0];assert.equal(event.quests[0].rewards.normal[0].amount,120);assert.equal(event.quests[0].rewards.vip.grants[0].amount,240);
+campaign.quests.push({quest_id:'item_preview',type:'user_level_reached',target:1,rewards:{normal:[{type:'item',id:'energy_elixir',amount:1}],vip:{required_vip:1,grants:[{type:'item',id:'energy_elixir',amount:2}]}}});
+const itemView=JSON.parse(fn('eventList')(ctx,logger,nk,'{}')).active_events[0].quests.find(q=>q.quest_id==='item_preview');
+assert.equal(itemView.rewards.normal[0].item_display_name,items.find(i=>i.id==='energy_elixir').display_name);
+assert.equal(itemView.rewards.vip.grants[0].item_display_name,items.find(i=>i.id==='energy_elixir').display_name);
 const claim=JSON.parse(fn('eventClaim')(ctx,logger,nk,JSON.stringify({event_id:campaign.event_id,occurrence_id:event.occurrence_id,quest_id:'level',track:'normal',vip:12})));
 assert(claim.success,JSON.stringify(claim));assert.equal(claim.grants[0].amount,240);assert.equal(claim.track,"vip");
 assert(!JSON.parse(fn('eventClaim')(ctx,logger,nk,JSON.stringify({event_id:campaign.event_id,occurrence_id:event.occurrence_id,quest_id:'level',track:'normal'}))).success);
@@ -114,8 +118,8 @@ for(const legacyTrack of ['normal','vip']){
   assert(questView(id).claimed.normal && questView(id).claimed.vip);
 }
 addQuest('free');vipExp=0;
-assert(!settle('free','vip').success,'Non-VIP cannot force VIP payout');
-const free=settle('free');assert(free.success);assert.equal(free.track,'normal');assert.equal(free.grants[0].amount,100);
+const free=settle('free','vip');assert(free.success);assert.equal(free.track,'normal');assert.equal(free.grants[0].amount,100,'VIP hint cannot force VIP payout');
+assert(!settle('free','normal').success,'Client track cannot unlock a second payout');
 vipExp=1000;
 assert(!settle('free','vip').success,'VIP upgrade never unlocks a second grant');
 addQuest('vip_first');const vipFirst=settle('vip_first','vip');assert(vipFirst.success);assert.equal(vipFirst.grants[0].amount,240);

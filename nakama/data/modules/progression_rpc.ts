@@ -484,6 +484,12 @@ function ruinsScheduleWindow(anchor: number, duration: number, cadence: string, 
     };
 }
 
+function ruinsAdWeeklyLimit(config: any): number {
+    const limit = config?.ads_weekly_limit ?? 4;
+    if (!Number.isSafeInteger(limit) || limit < 0 || limit > 10) throw Error("RUINS_AD_LIMIT_INVALID");
+    return limit;
+}
+
 function ruinsConfigArcs(config: any, now: number, ranks: any = {}): any[]|null {
     if (!config || !Array.isArray(config.arcs)) return null;
     const ids: string[] = [];
@@ -613,6 +619,8 @@ function ruinsStatus(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrun
     if (!arcs) return invalid();
     const inventory = rows.find(row => row.collection === "player_inventory");
     let used: number;
+    let adLimit: number;
+    try { adLimit = ruinsAdWeeklyLimit(config); } catch (_) { return invalid(); }
     try { used = ruinsWeeklyAttempts(nk, ctx.userId, weekStart); }
     catch (_) {
         logger.warn(JSON.stringify({event: "ruins.status.weekly_invalid", week_start_ms: weekStart}));
@@ -620,7 +628,8 @@ function ruinsStatus(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrun
     }
     return JSON.stringify({success: true, server_time_ms: now, week_start_ms: weekStart,
         week_end_ms: weekStart + RUINS_WEEK_MS, tickets: sweepCount(cpArray(inventory && inventory.value.items), "ruins_sweep_ticket"),
-        attempts_remaining: 10 - used, ads_remaining: 3 - ruinsAdClaimsUsed(nk, ctx.userId, weekStart),
+        attempts_remaining: 10 - used, ads_weekly_limit: adLimit,
+        ads_remaining: Math.max(0, adLimit - ruinsAdClaimsUsed(nk, ctx.userId, weekStart)),
         config_revision:config.revision || "seed", arcs:arcs.filter(arc => arc.enabled)});
 }
 
@@ -651,7 +660,11 @@ function rpcAdminRuinsPublish(ctx: nkruntime.Context, logger: nkruntime.Logger, 
     if (!input || typeof input.expected_revision !== "string" || !/^(|[0-9a-f]{32})$/.test(input.expected_revision))
         return fail(400,"Phiên bản cấu hình không hợp lệ.");
     const now = Date.now();
-    const arcs = ruinsConfigArcs(input.config, now);
+    let arcs: any[] | null;
+    try {
+        ruinsAdWeeklyLimit(input.config);
+        arcs = ruinsConfigArcs(input.config, now);
+    } catch (_) { arcs = null; }
     if (!arcs || arcs.length > 50) return fail(422,"Lịch, cấp, kỹ năng hoặc bảng thưởng Di tích không hợp lệ.");
     const knownSkills = ["thien_mon_kim_trao", "thien_nhan_lam_quang", "van_vu_thien_tru", "cuu_thien_bach_trach_an"];
     if (arcs.some(arc => arc.stages.some((stage: any) => stage.boss_id !== "bach_trach"
@@ -670,7 +683,7 @@ function rpcAdminRuinsPublish(ctx: nkruntime.Context, logger: nkruntime.Logger, 
             return fail(422,"Không tìm thấy vật phẩm thưởng " + id + " trong catalog.");
     }
     const publishId = nk.uuidv4();
-    const document = {arcs:input.config.arcs, revision:publishId};
+    const document = {arcs:input.config.arcs, ads_weekly_limit:ruinsAdWeeklyLimit(input.config), revision:publishId};
     const rows = nk.sqlQuery(`WITH prior AS (
         SELECT payload FROM game_content_configs WHERE id='ruins' AND active AND md5(payload::text)=$1 FOR UPDATE
     ), saved AS (
@@ -1075,6 +1088,8 @@ function finishRuins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrun
         if (!rankOrder.includes(best[key]) || rankOrder.indexOf(grade) < rankOrder.indexOf(best[key])) best[key] = grade;
         profile.ruins_grades = best;
         writes.push(write(inventory), write(heroes));
+        const bounty = ruinsWeeklyBountyWrite(nk, userId, now, 1);
+        if (bounty) writes.push(bounty);
         changes.push({type:"resource", id:"gold", delta:rewards.gold, balance_after:profile.resources.gold},
             {type:"item", id:"aperture_stone", delta:rewards.aperture_stone,
                 balance_after:talismanItemQuantity(inventory.value.items,"aperture_stone")});
@@ -1171,6 +1186,8 @@ function sweepRuins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
     const writes = [p, inventory, heroes].map(row => ({...ref(row.collection,row.key), value:row.value, version:row.version, permissionRead:1, permissionWrite:0}));
     writes.push(sweepRequestReceiptWrite(receipt, fingerprint, {response:result,
         ruins_usage:{week_start_ms:status.week_start_ms, quantity:req.quantity}, asset_changes:changes}));
+    const bounty = ruinsWeeklyBountyWrite(nk, userId, Date.now(), req.quantity);
+    if (bounty) writes.push(bounty);
     try { nk.storageWrite(writes); }
     catch (_) {
         const persisted = replay(nk.storageRead([receipt])[0]);
@@ -4064,6 +4081,12 @@ const awardStageProgression:nkruntime.RpcFunction=(ctx,_logger,nk,payload):strin
     const plan=prepareStageSettlement(ctx,nk,payload);
     if(plan.writes.some(row=>row.collection==='player_stage_runs'&&row.value.match_session_id))
         return economyMatchError('MATCH_FEATURE_UNAVAILABLE');
+    const clear = plan.observations.find(observation => observation.type === "specific_stage_clear");
+    if (clear && plan.writes.length && typeof dailyStageBountyWrite === "function") {
+        const bounty = dailyStageBountyWrite(nk, ctx.userId, plan.leaderboardProfile, Date.now(),
+            String(clear.context.stage_id || ""), String(clear.context.difficulty_id || ""), clear.amount);
+        if (bounty) plan.writes.push(bounty);
+    }
     if(plan.writes.length)nk.storageWrite(plan.writes);
     for(const observation of plan.observations)eventRecord(nk,ctx.userId,observation.type,observation.amount,observation.context,observation.ref_id);
     if(plan.leaderboardProfile&&typeof writePlayerLeaderboardRecords==='function'){

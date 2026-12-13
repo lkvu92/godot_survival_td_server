@@ -1377,6 +1377,12 @@ function portalOptionalDate(value:any):string|null {
  if(!/^\d{4}-\d{2}-\d{2}$/.test(v))throw Error('Invalid date format');
  return v;
 }
+function portalOptionalInstant(value:any):string|null {
+ if(value===undefined||value===null||String(value).trim()==='')return null;
+ const v=String(value).trim();
+ if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/.test(v)||!Number.isFinite(Date.parse(v)))throw Error('Invalid timestamp format');
+ return new Date(v).toISOString();
+}
 function rpcPortalUserLogsQuery(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
  if(!ctx.userId||!isConfigAdmin(ctx))return portalError(403,'Forbidden');
  let req:any;try{if(payload.length>8192)throw Error();req=JSON.parse(payload||'{}');}catch(_){return portalError(400,'Invalid JSON request');}
@@ -1436,14 +1442,17 @@ function rpcPortalRegulatoryExportCreate(ctx:nkruntime.Context,logger:nkruntime.
  try {
   const targetUserId=portalValidUuid(req.user_id);
   const fromDate=portalOptionalDate(req.from_date);const toDate=portalOptionalDate(req.to_date);
-  if(!fromDate||!toDate)return portalError(400,'from_date and to_date are required');
+  const fromAt=portalOptionalInstant(req.from_at)|| (fromDate?fromDate+'T00:00:00.000Z':null);
+  const toAt=portalOptionalInstant(req.to_at)|| (toDate?new Date(Date.parse(toDate+'T00:00:00.000Z')+86400000).toISOString():null);
+  if(!fromAt||!toAt)return portalError(400,'from_at/to_at or from_date/to_date are required');
   const scope=String(req.scope||'all').trim()||'all';
   const datasets=Array.isArray(req.datasets)?req.datasets.map((d:any)=>String(d)):[];
   const legalBasis=String(req.legal_basis||'');
   const refDocNo=String(req.reference_doc_no||'').trim();
   const reason=String(req.reason||'').trim();
-  const res=nk.sqlQuery('SELECT log_economy.create_regulatory_export_job($1::uuid,$2::uuid,$3,$4::date,$5::date,$6::text[],$7,$8,$9) AS job',
-   [ctx.userId,targetUserId,scope,fromDate,toDate,datasets,legalBasis,refDocNo,reason]);
+  const format=String(req.export_format||'json');
+  const res=nk.sqlQuery('SELECT log_economy.create_regulatory_export_job_v2($1::uuid,$2::uuid,$3,$4::timestamptz,$5::timestamptz,$6::text[],$7,$8,$9,$10) AS job',
+   [ctx.userId,targetUserId,scope,fromAt,toAt,datasets,format,legalBasis,refDocNo,reason]);
   return JSON.stringify({success:true,data:parseJsonb(res[0]?.job)});
  }catch(error){
   const message=String(error&&error.message||error);

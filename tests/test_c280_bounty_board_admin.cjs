@@ -505,4 +505,29 @@ assert.equal(dailyAdRes.data.daily_ad_mission.completion_count, 4);
 assert.equal(dailyAdRes.data.daily_ad_mission.fragment_quality, 'medium');
 assert.equal(dailyAdRes.data.daily_ad_mission.active_config_version, 8);
 
+const dailyProgress = new Map();
+const dailyRuntime = {
+    sqlQuery: () => [{stage_id: 'stage_2_02', level_id: 'epic'}],
+    storageRead: refs => refs.map(ref => dailyProgress.get(ref.key)).filter(Boolean),
+    storageWrite: writes => writes.forEach(write => {
+        const old = dailyProgress.get(write.key);
+        assert.equal(write.version, old?.version ?? '*');
+        dailyProgress.set(write.key, {...write, version: String(dailyProgress.size + 1)});
+    }),
+};
+const dailyProfile = {completed_stage_levels: [{stage_id: 'stage_2_02', level_id: 'epic'}]};
+const sunday = Date.parse('2026-12-13T23:59:59+07:00');
+assert.equal(context.dailyStageBountyWrite(dailyRuntime, 'user', {}, sunday, 'stage_2_02', 'epic', 1), null);
+assert.equal(context.dailyStageBountyWrite(dailyRuntime, 'user', dailyProfile, sunday, 'stage_2_02', 'normal', 1), null);
+const firstClear = context.dailyStageBountyWrite(dailyRuntime, 'user', dailyProfile, sunday, 'stage_2_02', 'epic', 1);
+assert.equal(firstClear.value.progress.assigned_stage_three, 1);
+dailyRuntime.storageWrite([firstClear]);
+const batch = context.dailyStageBountyWrite(dailyRuntime, 'user', dailyProfile, sunday, 'stage_2_02', 'epic', 4);
+assert.equal(batch.value.progress.assigned_stage_three, 3);
+dailyRuntime.storageWrite([batch]);
+assert.equal(context.dailyStageBountyWrite(dailyRuntime, 'user', dailyProfile, sunday, 'stage_2_02', 'epic', 1), null);
+const nextDay = context.dailyStageBountyWrite(dailyRuntime, 'user', dailyProfile, sunday + 1000, 'stage_2_02', 'epic', 1);
+assert.notEqual(nextDay.key, firstClear.key);
+assert.equal(nextDay.value.progress.assigned_stage_three, 1);
+
 console.log('PASS C280 Huyền Thưởng Bảng relational DB, migration, projection sync, and 6 admin RPCs');

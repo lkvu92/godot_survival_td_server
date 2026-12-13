@@ -25,6 +25,8 @@ def main():
     with psycopg.connect(dsn,autocommit=True,connect_timeout=5) as conn:
         if not conn.execute('SELECT 1 FROM pg_roles WHERE rolname=%s',(role,)).fetchone():
             conn.execute(sql.SQL('CREATE ROLE {} LOGIN PASSWORD {}').format(sql.Identifier(role),sql.Literal(config['compactor_password'])))
+        else:
+            conn.execute(sql.SQL('ALTER ROLE {} PASSWORD {}').format(sql.Identifier(role),sql.Literal(config['compactor_password'])))
         migration=(ROOT/'migrations/277_compactor_role.sql').read_text()
         migration='\n'.join(line for line in migration.splitlines() if not line.startswith('\\'))
         migration=migration.replace(":'compactor_role'","'ttl_log_compactor'")

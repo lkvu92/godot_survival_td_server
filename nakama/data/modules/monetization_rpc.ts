@@ -200,6 +200,7 @@ function readEntitlementRow(nk: nkruntime.Nakama, userId: string): any {
         `SELECT user_id,
                 COALESCE(EXTRACT(EPOCH FROM no_ads_expires_at)::BIGINT, 0) AS no_ads_expires_at,
                 source, last_product_id,
+                EXISTS (SELECT 1 FROM monetization_purchases p WHERE p.user_id = $1 AND p.product_id = 'remove_ads_permanent' AND p.status <> 'voided') AS no_ads_permanent,
                 (EXTRACT(EPOCH FROM updated_at) * 1000000)::BIGINT AS revision,
                 EXTRACT(EPOCH FROM NOW())::BIGINT AS server_time
          FROM player_monetization_entitlements
@@ -211,6 +212,7 @@ function readEntitlementRow(nk: nkruntime.Nakama, userId: string): any {
     return {
         user_id: userId,
         no_ads_expires_at: 0,
+        no_ads_permanent: false,
         revision: 0,
         source: "",
         last_product_id: "",
@@ -394,6 +396,7 @@ function buildMonetizationResponse(nk: nkruntime.Nakama, userId: string, mode: s
     const row = readEntitlementRow(nk, userId);
     const serverTime = Number(row.server_time || Math.floor(Date.now() / 1000));
     const expiresAt = Number(row.no_ads_expires_at || 0);
+    const permanent = row.no_ads_permanent === true;
     const vip=readVipProgress(nk,userId,mode);
     if(typeof vipEnsureMilestoneMails==='function')vip.milestone_mail_levels=vipEnsureMilestoneMails(nk,userId,vip);
     return {
@@ -402,9 +405,10 @@ function buildMonetizationResponse(nk: nkruntime.Nakama, userId: string, mode: s
         vip,
         server_time: serverTime,
         no_ads: {
-            active: expiresAt > serverTime,
+            active: permanent || expiresAt > serverTime,
+            permanent,
             expires_at: expiresAt,
-            remaining_seconds: Math.max(0, expiresAt - serverTime),
+            remaining_seconds: permanent ? 0 : Math.max(0, expiresAt - serverTime),
             source: String(row.source || ""),
             last_product_id: String(row.last_product_id || ""),
             revision: Number(row.revision || 0),
@@ -732,6 +736,10 @@ const createPurchaseOrder: nkruntime.RpcFunction = (ctx, _logger, nk, payload) =
     const products = nk.sqlQuery("SELECT * FROM game_store_products WHERE product_id = $1 AND active = TRUE", [productId]);
     if (products.length === 0) return monetizationError(404, "Product is unavailable");
     const product = products[0];
+    if (productId.startsWith('remove_ads_') && productId !== 'remove_ads_permanent') {
+        const ownedPermanent = nk.sqlQuery("SELECT 1 FROM monetization_purchases WHERE user_id=$1 AND product_id='remove_ads_permanent' AND status <> 'voided' LIMIT 1", [ctx.userId]);
+        if (ownedPermanent.length > 0) return monetizationError(409, "No-ads is already permanent");
+    }
     const platformProducts=nk.sqlQuery("SELECT store_product_id,active FROM game_store_platform_products WHERE platform=$1 AND product_id=$2",[orderPlatform,productId]);
     if(platformProducts.length && platformProducts[0].active!==true)return monetizationError(404,"Product is unavailable on this platform");
     const storeProductId=platformProducts.length?String(platformProducts[0].store_product_id):productId;
@@ -1086,7 +1094,7 @@ const prepareRewardedAd: nkruntime.RpcFunction = (ctx, logger, nk, payload) => {
         const profile = nk.storageRead([{collection:"player_profiles",key:"main",userId:ctx.userId}])[0];
         if (!profile || !featureAccess(profile.value, "ruins", featureConfig(nk)).success)
             return monetizationError(403, "Di tích chưa mở khóa.");
-        if (ruinsAdClaimsUsed(nk, ctx.userId, ruinsWeekStart(Date.now())) >= 3)
+        if (ruinsAdClaimsUsed(nk, ctx.userId, ruinsWeekStart(Date.now())) >= ruinsAdWeeklyLimit(readContentConfig(nk, "ruins")))
             return monetizationError(409, "Đã hết lượt nhận vé quảng cáo trong tuần.");
     }
     const entitlement = readEntitlementRow(nk, ctx.userId);
@@ -1231,24 +1239,25 @@ function ruinsAdClaimsUsed(nk: nkruntime.Nakama, userId: string, weekStartMs: nu
     const rows = nk.sqlQuery(
         "SELECT COUNT(*) AS used FROM monetization_daily_reward_claims WHERE user_id=$1 AND placement_id='ruins_ticket_ad' AND reward_date=$2::date AND target_server_id='' AND target_generation=0",
         [userId, ruinsAdWeekDate(weekStartMs)]);
-    return Math.min(3, Math.max(0, Number(rows[0]?.used || 0)));
+    return Math.max(0, Number(rows[0]?.used || 0));
 }
 
 function reserveRuinsAdClaim(nk: nkruntime.Nakama, userId: string, adSessionId: string, weekStartMs: number): boolean {
     const day = ruinsAdWeekDate(weekStartMs);
-    for (let attempt = 0; attempt < 3; attempt++) {
+    const weeklyLimit = ruinsAdWeeklyLimit(readContentConfig(nk, "ruins"));
+    for (let attempt = 0; attempt <= weeklyLimit; attempt++) {
         const own = nk.sqlQuery(
             "SELECT 1 FROM monetization_daily_reward_claims WHERE user_id=$1 AND placement_id='ruins_ticket_ad' AND ad_session_id=$2",
             [userId, adSessionId]);
         if (own.length) return true;
         const reserved = nk.sqlQuery(`INSERT INTO monetization_daily_reward_claims
             (user_id,placement_id,reward_date,claim_slot,ad_session_id,target_server_id,target_generation)
-            SELECT $1,'ruins_ticket_ad',$2::date,slot,$3,'',0 FROM generate_series(1,3) AS slots(slot)
+            SELECT $1,'ruins_ticket_ad',$2::date,slot,$3,'',0 FROM generate_series(1,$4::integer) AS slots(slot)
             WHERE NOT EXISTS (SELECT 1 FROM monetization_daily_reward_claims c
                 WHERE c.user_id=$1 AND c.placement_id='ruins_ticket_ad' AND c.reward_date=$2::date
                 AND c.target_server_id='' AND c.target_generation=0 AND c.claim_slot=slot)
             ORDER BY slot LIMIT 1 ON CONFLICT DO NOTHING RETURNING claim_slot`,
-            [userId, day, adSessionId]);
+            [userId, day, adSessionId, weeklyLimit]);
         if (reserved.length) return true;
     }
     // The same session may have won the final slot during the last insert.

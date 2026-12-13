@@ -1,8 +1,10 @@
 # C104 — Monetization recovery and SSV bridge
 
-Version: 1.13.2 | Status: IN_PROGRESS | Updated: 2026-11-07
+Version: 1.13.3 | Status: IN_PROGRESS | Updated: 2026-12-13
 
 Canonical feature contract: [client C104](../../../client/docs/contracts/C104_MONETIZATION.md).
+
+2026-12-13: No Ads status now includes `no_ads.permanent`, derived from an unvoided permanent purchase. Direct timed No Ads checkout is rejected after permanent ownership; bundled No Ads duration remains deliverable and ledger-backed. The existing additive expiry and refund arithmetic remain unchanged.
 
 2026-11-06: [C271](C271_PAYMENT_DELIVERY_RECOVERY.md) adds durable backend recovery/finalization and supersedes client-only recovery guarantees. Existing client claim and consume remain compatible; no new client reward authority.
 
@@ -51,6 +53,7 @@ docs/reports/ADMOB_SSV_MISSING_CALLBACK_20261106.md.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.13.3 | 2026-12-13 | Expose durable permanent No Ads ownership and reject direct timed checkout after ownership. |
 | 1.13.2 | 2026-11-07 | Match Google URI.getQuery percent-decoding before signature verification; real Android callback regression. |
 | 1.13.1 | 2026-11-06 | Signed empty Console probes may use a different ad unit; no-grant probe branch precedes reward unit allowlist. Real rewards retain strict unit validation. |
 | 1.13.0 | 2026-11-06 | C271 adds encrypted receipt intake, durable worker recovery and delivery-before-finalization; live RTDN acceptance remains pending. |

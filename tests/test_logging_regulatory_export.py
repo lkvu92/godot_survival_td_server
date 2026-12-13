@@ -35,6 +35,8 @@ MIGRATIONS = [
     '277_admin_audit_atomic.sql',
     '277_cold_archive_retention.sql',
     '277_regulatory_export.sql',
+    '278_log_evidence_export.sql',
+    '279_cold_archive_unavailable.sql',
 ]
 
 
@@ -289,6 +291,39 @@ def run_suite(dsn):
         # Health summary check
         health = conn.execute("SELECT log_economy.admin_log_health_summary() AS h").fetchone()['h']
         assert health['balance_mismatches'] == 0 and health['hot_retention_days'] == 14 and isinstance(health['tables'], list), health
+
+        # Precise UTC window and readable Markdown are derived from the same evidence rows.
+        md_job = conn.execute("""
+            SELECT log_economy.create_regulatory_export_job_v2(
+                %s::uuid,%s::uuid,'all',%s::timestamptz,%s::timestamptz,
+                ARRAY['playtime_sessions','payments','resource_operations','command_receipts','combat_pouch'],
+                'md','internal_audit','CV-MD-01','Kiem tra gio va ban dien giai') AS job
+        """, (actor,target,f'{old_day.isoformat()}T08:00:00Z',f'{old_day.isoformat()}T10:00:00Z')).fetchone()['job']
+        md_result=process_pending_jobs(conn,s3,'reg-bucket','logs/regulatory',limit=10)
+        assert md_result['processed'][0]['status']=='ready',md_result
+        md_dl=conn.execute("SELECT log_economy.download_regulatory_export_job(%s::uuid,%s::uuid,'Kiem tra MD') AS dl",
+                           (actor,md_job['job_id'])).fetchone()['dl']
+        with zipfile.ZipFile(io.BytesIO(base64.b64decode(md_dl['artifact_base64']))) as zf:
+            md=zf.read('02_playtime_sessions.md').decode('utf-8')
+            assert 'Dao Huu Test' in md and old_match in md and '16:00:00' in md
+            assert '03_payments.md' in zf.namelist() and '06_resource_operations.md' in zf.namelist()
+            assert '07_command_receipts.md' in zf.namelist() and '08_combat_pouch.md' in zf.namelist()
+            manifest=json.loads(zf.read('manifest.json'))
+            assert manifest['export_format']=='md' and manifest['to_at_exclusive'].startswith(old_day.isoformat())
+
+        # Known missing archive is not advertised as complete, and export fails explicitly.
+        del s3.objects[('reg-bucket',v1_key)]
+        quarantined=conn.execute("SELECT log_economy.quarantine_missing_cold_archive(%s,%s,%s,%s) AS q",
+                                 ('match_session',v1_day,v1_key,v1_sha)).fetchone()['q']
+        assert quarantined['status']=='QUARANTINED'
+        gap_job=conn.execute("""
+            SELECT log_economy.create_regulatory_export_job_v2(
+                %s::uuid,%s::uuid,'all',%s::timestamptz,%s::timestamptz,
+                ARRAY['playtime_sessions'],'json','internal_audit','CV-GAP-01','Kiem tra kho lanh thieu') AS job
+        """,(actor,target,f'{v1_day.isoformat()}T00:00:00Z',f'{old_day.isoformat()}T00:00:00Z')).fetchone()['job']
+        gap_result=process_pending_jobs(conn,s3,'reg-bucket','logs/regulatory',limit=10)
+        assert gap_result['processed'][0]['status']=='failed'
+        assert 'COLD_EVIDENCE_UNAVAILABLE' in gap_result['processed'][0]['error']
 
     print('PASS Phase 4 regulatory export: ND 147 package (PG hot + S3 verified_archive), SHA-256 manifest, BOM CSV, atomic audits & health summary')
 

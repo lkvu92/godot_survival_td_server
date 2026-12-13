@@ -2,6 +2,12 @@
 
 Version: 1.0.0 | Status: ACTIVE | Updated: 2026-11-22
 
+## Nhiệm vụ định kỳ
+
+- **Đánh Di tích 2 lần** mở từ 00:00 thứ Hai đến trước 00:00 thứ Hai kế tiếp theo giờ Việt Nam. Server ghi tiến độ cùng giao dịch chốt trận thắng hoặc càn quét Di tích. Người chơi vẫn xem tiến độ và nhận thưởng sau khi phụ bản đóng nếu kỳ nhiệm vụ còn hiệu lực. Lượt vào Di tích tuân theo lịch từng phụ bản. Phần thưởng cơ bản là 1 `aperture_stone`, áp dụng quy tắc VIP hiện hành. Đây là nhiệm vụ hệ thống `weekly_ruins_clear`, định nghĩa trong runtime.
+- **Đánh ải chỉ định 3 lần** reset lúc 00:00 hằng ngày theo giờ Việt Nam. Server bốc ngẫu nhiên một cặp ải Campaign và độ khó từng vượt, rồi cố định cho nhân vật trong ngày. Kết quả thắng và mỗi lượt càn quét thành công của đúng cặp được tính, kể cả khi dùng hoàn tất ngay. Người chưa có ải đủ điều kiện thấy hướng dẫn mở nhiệm vụ. Nút Tham gia chọn đúng ải và độ khó được giao. Phần thưởng cố định là 5 `campaign_sweep_ticket`.
+- Hai nhiệm vụ dùng lịch hệ thống của runtime. Nhiệm vụ ngày trả `assigned_stage_id` và `assigned_difficulty_id` qua `event_list` để Godot điều hướng.
+
 ## 1. Authority & Scope
 
 1. **Relational Authority**:

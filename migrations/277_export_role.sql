@@ -7,7 +7,7 @@ DECLARE target text:=current_setting('c277.export_role'); r record; f record;
  names text[]:=ARRAY['claim_resource_export','renew_resource_export','record_resource_upload',
   'verify_resource_export','mark_resource_export','campaign_shadow_stream_envelope',
   'pending_campaign_shadow_stream','record_campaign_shadow_stream','resource_pipeline_health',
-  'prune_profile_command_receipts','record_cold_archive_export',
+  'prune_profile_command_receipts','record_cold_archive_export','record_cold_match_archive_export',
   'prune_terminal_match_sessions','prune_retired_export_members',
   'complete_regulatory_export_job','fail_regulatory_export_job','expire_regulatory_export_jobs'];
 BEGIN

@@ -37,8 +37,8 @@ SCHEMAS = {
         ('operation_id', pa.string()), ('user_id', pa.string()), ('scope', pa.string()),
         ('source', pa.string()), ('ref_id', pa.string()), ('op_date', pa.date32()),
         ('created_at', pa.timestamp('us', tz='UTC')), ('ledger_entry_count', pa.int32()),
-        ('command_hash', pa.string()), ('result_json', pa.string()),
-    ], metadata={b'dataset': b'resource_operation', b'schema_version': b'1'}),
+        ('request_hash', pa.string()), ('command_hash', pa.string()), ('result_json', pa.string()),
+    ], metadata={b'dataset': b'resource_operation', b'schema_version': b'2'}),
 }
 
 
@@ -53,10 +53,13 @@ def _pending_days(conn, dataset: str, today_utc, max_days: int):
             FROM log_economy.match_session m
             WHERE (m.started_at AT TIME ZONE 'UTC')::date < %s
               AND m.status IN ('settled', 'expired')
-              AND NOT EXISTS (
+              AND (NOT EXISTS (
                   SELECT 1 FROM log_economy.cold_archive_export e
                   WHERE e.dataset = 'match_session' AND e.op_date = (m.started_at AT TIME ZONE 'UTC')::date
-              )
+              ) OR NOT EXISTS (
+                  SELECT 1 FROM log_economy.cold_match_archive_member a
+                  WHERE a.match_id = m.match_id
+              ))
             ORDER BY 1 LIMIT %s
         """
     elif dataset == 'campaign_wave_observation':
@@ -109,7 +112,7 @@ def _fetch_rows(conn, dataset: str, op_date):
     else:
         rows = conn.execute("""
             SELECT o.operation_id, o.user_id::text, o.scope, o.source, o.ref_id, o.op_date,
-                   o.created_at, o.ledger_entry_count, o.command_hash, o.result::text AS result_json
+                   o.created_at, o.ledger_entry_count, o.request_hash, o.command_hash, o.result::text AS result_json
             FROM log_economy.resource_operation o
             WHERE o.op_date = %s
             ORDER BY o.created_at, o.operation_id
@@ -138,11 +141,25 @@ def export_cold_archives(conn, s3_client, bucket: str, prefix: str, max_days: in
         days = _pending_days(conn, dataset, today_utc, max_days)
         for day in days:
             rows = _fetch_rows(conn, dataset, day)
+            if dataset == 'match_session':
+                prior = conn.execute("""
+                    SELECT object_key,file_sha256 FROM log_economy.cold_archive_export
+                    WHERE dataset='match_session' AND op_date=%s
+                """, (day,)).fetchone()
+                if prior:
+                    previous_bytes = s3_client.get_object(Bucket=bucket, Key=prior['object_key'])['Body'].read()
+                    if _sha(previous_bytes) != prior['file_sha256']:
+                        raise RuntimeError('COLD_MATCH_PREVIOUS_CHECKSUM_MISMATCH')
+                    old_rows = pq.read_table(io.BytesIO(previous_bytes)).to_pylist()
+                    merged = {r['match_id']: r for r in old_rows}
+                    merged.update({r['match_id']: r for r in rows})
+                    rows = list(merged.values())
             parquet_bytes = _encode_parquet(dataset, rows)
             file_sha256 = _sha(parquet_bytes)
-            object_key = f"{clean_prefix}/{dataset}/dt={day.isoformat()}/part-0000.parquet"
+            # Immutable content address keeps the previous catalog object intact until readback succeeds.
+            object_key = f"{clean_prefix}/{dataset}/dt={day.isoformat()}/part-{file_sha256[:16]}.parquet"
             manifest_obj = {
-                'schema_version': 2 if dataset == 'match_session' else 1,
+                'schema_version': 2 if dataset in ('match_session','resource_operation') else 1,
                 'dataset': dataset,
                 'op_date': day.isoformat(),
                 'row_count': len(rows),
@@ -157,10 +174,17 @@ def export_cold_archives(conn, s3_client, bucket: str, prefix: str, max_days: in
             read_back = s3_client.get_object(Bucket=bucket, Key=object_key)['Body'].read()
             if _sha(read_back) != file_sha256:
                 raise RuntimeError(f'COLD_ARCHIVE_READBACK_MISMATCH:{object_key}')
-            conn.execute(
-                'SELECT log_economy.record_cold_archive_export(%s,%s,%s,%s,%s,%s)',
-                (dataset, day, object_key, file_sha256, manifest_sha256, len(rows)),
-            )
+            if dataset == 'match_session':
+                conn.execute(
+                    'SELECT log_economy.record_cold_match_archive_export(%s,%s,%s,%s,%s,%s::uuid[])',
+                    (day, object_key, file_sha256, manifest_sha256, len(rows),
+                     [row['match_id'] for row in rows]),
+                )
+            else:
+                conn.execute(
+                    'SELECT log_economy.record_cold_archive_export(%s,%s,%s,%s,%s,%s)',
+                    (dataset, day, object_key, file_sha256, manifest_sha256, len(rows)),
+                )
             exported.append({
                 'dataset': dataset,
                 'op_date': day.isoformat(),

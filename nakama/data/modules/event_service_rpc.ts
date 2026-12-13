@@ -132,10 +132,106 @@ function eventConfig(nk: nkruntime.Nakama): any {
     return eventObject(readContentConfig(nk, "events"));
 }
 
+const RUINS_WEEKLY_BOUNTY = {
+    event_id: "weekly_ruins_clear", version: 1, route_id: "ruins",
+    title: "Thăm dò Di tích", description: "Đạo hữu hãy thắng hoặc càn quét Di tích hai lần khi phụ bản mở.",
+    starts_at: "2026-01-05T00:00:00+07:00", ends_at: "2026-01-12T00:00:00+07:00",
+    recurrence: { interval: "week" },
+    quests: [{ quest_id: "ruins_clear_twice", name: "Hoàn thành Di tích 2 lần", type: "ruins_clear", target: 2,
+        rewards: { normal: [{ type: "item", id: "aperture_stone", amount: 1 }] } }],
+};
+
+const DAILY_STAGE_BOUNTY = {
+    event_id: "daily_assigned_stage", version: 1, route_id: "assigned_stage",
+    title: "Đánh ải chỉ định", description: "Thắng hoặc càn quét ải được giao 3 lần để nhận 5 vé càn quét trận.",
+    starts_at: "2026-01-05T00:00:00+07:00", ends_at: "2026-01-06T00:00:00+07:00",
+    recurrence: { interval: "day" },
+    quests: [{ quest_id: "assigned_stage_three", name: "Hoàn thành ải chỉ định 3 lần",
+        type: "specific_stage_clear", target: 3, fixed_reward: true,
+        rewards: { normal: [{ type: "item", id: "campaign_sweep_ticket", amount: 5 }] } }],
+};
+
+const DAILY_STAGE_ASSIGNMENT_PREFIX = "assigned_stage:";
+const DAILY_STAGE_MODES: Record<string, string> = {normal: "Thường", epic: "Tinh Anh", legend: "Huyền Thoại"};
+
+function dailyStageAssignment(nk: nkruntime.Nakama, userId: string, profile: any, occurrence: any): string {
+    const readAssignment = (stored: any): string => {
+        const marker = stored.state.processed_receipts.find((id: string) => id.startsWith(DAILY_STAGE_ASSIGNMENT_PREFIX));
+        return marker ? marker.slice(DAILY_STAGE_ASSIGNMENT_PREFIX.length) : "";
+    };
+    const stored = eventReadState(nk, userId, DAILY_STAGE_BOUNTY, occurrence);
+    const existing = readAssignment(stored);
+    if (existing) return existing;
+    const pairs = new Set<string>();
+    for (const entry of Array.isArray(profile.completed_stage_levels) ? profile.completed_stage_levels : []) {
+        const stage = String(entry?.stage_id || "");
+        const mode = String(entry?.level_id || "");
+        if (/^[a-zA-Z0-9_-]{1,128}$/.test(stage) && !stage.startsWith("stage_0_")
+            && Object.prototype.hasOwnProperty.call(DAILY_STAGE_MODES, mode)) pairs.add(stage + ":" + mode);
+    }
+    if (!pairs.size) return "";
+    const stages = [...new Set([...pairs].map(pair => pair.split(":")[0]))];
+    const available = new Set(nk.sqlQuery(
+        "SELECT l.stage_id, l.level_id FROM game_stage_levels l JOIN game_stages s ON s.id=l.stage_id WHERE l.stage_id=ANY($1::text[]) AND s.arc_id<>'arc_0'",
+        [stages]).map(row => String(row.stage_id) + ":" + String(row.level_id)));
+    const eligible = [...pairs].filter(pair => available.has(pair));
+    if (!eligible.length) return "";
+    const chosen = eligible[Math.floor(Math.random() * eligible.length)];
+    stored.state.processed_receipts.push(DAILY_STAGE_ASSIGNMENT_PREFIX + chosen);
+    try {
+        nk.storageWrite([{collection: "player_event_progress", key: stored.key, userId, value: stored.state,
+            permissionRead: 1, permissionWrite: 0, version: stored.object ? stored.object.version : "*"}]);
+        return chosen;
+    } catch (error) {
+        const winner = readAssignment(eventReadState(nk, userId, DAILY_STAGE_BOUNTY, occurrence));
+        if (winner) return winner;
+        throw error;
+    }
+}
+
+function dailyStageBountyPlan(nk: nkruntime.Nakama, userId: string, profile: any, now: number,
+    stage: string, mode: string, amount: number): any | null {
+    if (!amount || !stage || !Object.prototype.hasOwnProperty.call(DAILY_STAGE_MODES, mode)) return null;
+    const occurrence = eventOccurrence(DAILY_STAGE_BOUNTY, now);
+    if (occurrence?.phase !== "active" || dailyStageAssignment(nk, userId, profile, occurrence) !== stage + ":" + mode) return null;
+    const quest = DAILY_STAGE_BOUNTY.quests[0];
+    return {event_id: DAILY_STAGE_BOUNTY.event_id, version: DAILY_STAGE_BOUNTY.version,
+        occurrence_id: occurrence.occurrence_id, key: eventStorageKey(DAILY_STAGE_BOUNTY.event_id, DAILY_STAGE_BOUNTY.version, occurrence.occurrence_id),
+        starts_at_ms: occurrence.starts_at_ms, ends_at_ms: occurrence.ends_at_ms,
+        changes: [{quest_id: quest.quest_id, mode: "add", amount, cap: quest.target}]};
+}
+
+function dailyStageBountyWrite(nk: nkruntime.Nakama, userId: string, profile: any, now: number,
+    stage: string, mode: string, amount: number): nkruntime.StorageWriteRequest | null {
+    const plan = dailyStageBountyPlan(nk, userId, profile, now, stage, mode, amount);
+    if (!plan) return null;
+    const stored = eventReadState(nk, userId, DAILY_STAGE_BOUNTY, plan);
+    const change = plan.changes[0];
+    const previous = Number(stored.state.progress[change.quest_id] || 0);
+    if (previous >= change.cap) return null;
+    stored.state.progress[change.quest_id] = Math.min(change.cap, previous + amount);
+    return {collection: "player_event_progress", key: stored.key, userId, value: stored.state,
+        permissionRead: 1, permissionWrite: 0, version: stored.object ? stored.object.version : "*"};
+}
+
+function ruinsWeeklyBountyWrite(nk: nkruntime.Nakama, userId: string, now: number, amount: number): nkruntime.StorageWriteRequest | null {
+    const occurrence = eventOccurrence(RUINS_WEEKLY_BOUNTY, now);
+    if (occurrence?.phase !== "active") return null;
+    const stored = eventReadState(nk, userId, RUINS_WEEKLY_BOUNTY, occurrence);
+    const quest = RUINS_WEEKLY_BOUNTY.quests[0];
+    const previous = Number(stored.state.progress[quest.quest_id] || 0);
+    if (previous >= quest.target) return null;
+    stored.state.progress[quest.quest_id] = Math.min(quest.target, previous + amount);
+    return { collection: "player_event_progress", key: stored.key, userId, value: stored.state,
+        permissionRead: 1, permissionWrite: 0, version: stored.object ? stored.object.version : "*" };
+}
+
 function eventDefinitions(nk: nkruntime.Nakama): any[] {
     const raw = eventConfig(nk);
-    return (Array.isArray(raw.events) ? raw.events : []).filter((entry: any) => entry && entry.active !== false
-        && String(entry.event_id || "").length > 0 && Array.isArray(entry.quests));
+    const configured = (Array.isArray(raw.events) ? raw.events : []).filter((entry: any) => entry && entry.active !== false
+        && String(entry.event_id || "").length > 0 && entry.event_id !== RUINS_WEEKLY_BOUNTY.event_id
+        && entry.event_id !== DAILY_STAGE_BOUNTY.event_id && Array.isArray(entry.quests));
+    return [...configured, RUINS_WEEKLY_BOUNTY, DAILY_STAGE_BOUNTY];
 }
 
 function eventValidateConfig(config: any): string {
@@ -212,8 +308,8 @@ function eventOccurrence(campaign: any, now: number): any | null {
     const interval = String(eventObject(campaign.recurrence).interval || "none").toLowerCase();
     let currentStart = anchorStart;
     let nextStart = anchorStart;
-    if (interval === "week") {
-        const step = 7 * 86400000;
+    if (interval === "day" || interval === "week") {
+        const step = (interval === "day" ? 1 : 7) * 86400000;
         const index = Math.max(0, Math.floor((now - anchorStart) / step));
         currentStart = anchorStart + index * step;
         nextStart = now < anchorStart ? anchorStart : currentStart + step;
@@ -319,13 +415,21 @@ function eventRewardTracks(quest: any): any {
 function eventView(nk:nkruntime.Nakama,campaign: any, occurrence: any, state: any, profile: any, compliance: any): any {
     const requirements = eventRequirements(campaign, profile);
     const claimed = eventObject(state.claimed);
+    let itemMap: { [itemId: string]: any } | null = null;
     const quests = campaign.quests.map((quest: any) => {
         const id = String(quest.quest_id || "");
         const target = Math.max(1, Number(quest.target || 1));
         const progress = eventQuestProgress(quest, state, profile, compliance);
         const tracks = eventRewardTracks(quest);
-        tracks.normal=vipScaleRewardGrants(nk,tracks.normal,Number(profile.vip||0));
-        tracks.vip.grants=vipScaleRewardGrants(nk,tracks.vip.grants,Number(profile.vip||0));
+        if (quest.fixed_reward !== true) {
+            tracks.normal=vipScaleRewardGrants(nk,tracks.normal,Number(profile.vip||0));
+            tracks.vip.grants=vipScaleRewardGrants(nk,tracks.vip.grants,Number(profile.vip||0));
+        }
+        if (tracks.normal.concat(tracks.vip.grants).some((grant: any) => grant.type === "item" || grant.type === "random_item")) {
+            if (itemMap === null) itemMap = eventLoadItemCatalogMap(nk);
+            tracks.normal = eventEnrichGrants(tracks.normal, itemMap);
+            tracks.vip.grants = eventEnrichGrants(tracks.vip.grants, itemMap);
+        }
         const questClaims = eventObject(claimed[id]);
         const alreadyClaimed = questClaims.normal === true || questClaims.vip === true;
         const rewardTrack = tracks.vip.grants.length > 0 && Number(profile.vip || 0) >= Number(tracks.vip.required_vip || 1) ? "vip" : "normal";
@@ -343,7 +447,8 @@ function eventView(nk:nkruntime.Nakama,campaign: any, occurrence: any, state: an
         banner_title: String(campaign.banner_title || campaign.title || ""), route_id: String(campaign.route_id || ""),
         starts_at_ms: occurrence.starts_at_ms, ends_at_ms: occurrence.ends_at_ms, status,
         requirements: { level: requirements.required_level, vip: requirements.required_vip },
-        missing_requirements: requirements.missing_requirements, quests };
+        missing_requirements: requirements.missing_requirements, quests,
+        assigned_stage_id: "", assigned_difficulty_id: "" };
 }
 
 function eventQuestMatches(quest: any, triggerType: string, context: any): boolean {
@@ -384,6 +489,16 @@ function eventPrepareProgressPlans(ctx:nkruntime.Context,nk:nkruntime.Nakama,pro
     if(!Array.isArray(config.events)||(config.events.length&&eventValidateConfig(config)))throw Error('EVENT_PROGRESS_INVALID');
     const eligible=Object.assign({},eventObject(profile),{vip:readVipProgress(nk,ctx.userId,monetizationMode(ctx)).level});
     const now=Date.now(),plans:any[]=[];
+    for (const trigger of triggers) {
+        if (trigger.type !== "specific_stage_clear") continue;
+        const daily = dailyStageBountyPlan(nk, ctx.userId, eligible, now, String(trigger.context.stage_id || ""),
+            String(trigger.context.difficulty_id || ""), trigger.amount);
+        if (daily) {
+            const existing = plans.find(plan => plan.key === daily.key);
+            if (existing) existing.changes[0].amount += daily.changes[0].amount;
+            else plans.push(daily);
+        }
+    }
     for(const campaign of config.events){
         if(campaign.active===false)continue;
         const occurrence=eventOccurrence(campaign,now);
@@ -428,6 +543,7 @@ function eventRecord(nk: nkruntime.Nakama, userId: string, triggerType: string, 
         const profile = eventObject(profileObjects[0].value);
         profile.vip = readVipProgress(nk, userId, vipRuntimeMode).level;
         for (const campaign of eventDefinitions(nk)) {
+            if (campaign === DAILY_STAGE_BOUNTY) continue;
             const occurrence = eventOccurrence(campaign, now);
             if (!occurrence || occurrence.phase !== "active" || !eventRequirements(campaign, profile).eligible) continue;
             const matching = campaign.quests.filter((quest: any) => eventQuestMatches(quest, triggerType, context));
@@ -508,6 +624,18 @@ const eventList: nkruntime.RpcFunction = (ctx, _logger, nk, _payload): string =>
         if (!occurrence) continue;
         const stored = eventReadState(nk, ctx.userId, campaign, occurrence);
         const view = eventView(nk,campaign, occurrence, stored.state, profile, compliance);
+        if (campaign === DAILY_STAGE_BOUNTY && occurrence.phase === "active") {
+            const assignment = dailyStageAssignment(nk, ctx.userId, profile, occurrence);
+            if (assignment) {
+                const [stage, mode] = assignment.split(":");
+                const row = nk.sqlQuery("SELECT display_name FROM game_stages WHERE id=$1", [stage])[0];
+                view.assigned_stage_id = stage;
+                view.assigned_difficulty_id = mode;
+                view.quests[0].name = `${row?.display_name || stage} · ${DAILY_STAGE_MODES[mode]} (3 lượt)`;
+            } else {
+                view.quests[0].name = "Hãy vượt một ải Chiến Dịch để nhận ải chỉ định";
+            }
+        }
         if (occurrence.phase === "upcoming") upcomingEvents.push(view); else activeEvents.push(view);
     }
     const newestFirst = (a: any, b: any) => Number(b.starts_at_ms) - Number(a.starts_at_ms);
@@ -619,10 +747,8 @@ function eventClaimPlan(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:string
     const track = vipEligible ? "vip" : "normal";
     const grants = track === "normal" ? tracks.normal : tracks.vip.grants;
     if (!Array.isArray(grants) || grants.length === 0) return JSON.stringify({ success: false, message: "Reward track is unavailable" });
-    if (requestedTrack === "vip" && !vipEligible) {
-        return JSON.stringify({ success: false, message: "VIP requirement is not met" });
-    }
-    const issued = eventApplyGrants(nk, profile, items, vipScaleRewardGrants(nk,grants,Number(profile.vip||0)));
+    const issued = eventApplyGrants(nk, profile, items,
+        quest.fixed_reward === true ? grants : vipScaleRewardGrants(nk,grants,Number(profile.vip||0)));
     if (!issued) return JSON.stringify({ success: false, message: "Invalid event reward configuration" });
     questClaims[track] = true;
     Object.defineProperty(stored.state.claimed,questId,{value:questClaims,writable:true,enumerable:true,configurable:true});

@@ -1008,7 +1008,10 @@ function combatPouchCommit(ctx:nkruntime.Context,nk:nkruntime.Nakama,objects:any
     const rows=nk.sqlQuery("SELECT log_economy.commit_profile_operation($1::uuid,$2,'combat_pouch',encode(sha256(convert_to($3::text,'UTF8')),'hex'),$4::jsonb,$5,$6::jsonb,$7::jsonb,$8::jsonb) AS result",
         [ctx.userId,scope,request,JSON.stringify(command),profile.version,JSON.stringify(profile.value),response,JSON.stringify(extras)]);
     const receipt=rows.length===1?parseJsonb(rows[0].result):null;
-    if(!receipt||receipt.success!==true||!Array.isArray(receipt.inventory))
+    if(!receipt||receipt.success!==true
+        ||(phase.startsWith("checkpoint-")
+            ? receipt.closed!==false
+            : !Array.isArray(receipt.inventory)))
         throw Error("POUCH_RECEIPT_INVALID");
     if(phase==="reserve"&&(receipt.pouch?.run_id!==pouch.run_id||receipt.pouch?.mode!==pouch.mode))
         throw Error("POUCH_RECEIPT_INVALID");
@@ -1169,10 +1172,14 @@ const settleCombatItems: nkruntime.RpcFunction = (ctx,_logger,nk,payload): strin
         if(pouch.ledger_backed===true){
             const phase=req.close?"close":"checkpoint-"+req.events.length;
             return combatPouchCommit(ctx,nk,objects,pouch,phase,writes,
-                JSON.stringify({success:true,inventory:objects.inventory.value.items,closed:pouch.closed}));
+                req.close
+                    ? JSON.stringify({success:true,inventory:objects.inventory.value.items,closed:true})
+                    : JSON.stringify({success:true,closed:false}));
         }
         nk.storageWrite(writes);
-        return JSON.stringify({success:true,inventory:objects.inventory.value.items,closed:pouch.closed});
+        return req.close
+            ? JSON.stringify({success:true,inventory:objects.inventory.value.items,closed:true})
+            : JSON.stringify({success:true,closed:false});
     } catch(error) {
         const code=String(error.message||error);
         const invalidate=Boolean(pouch && !pouch.closed && code.startsWith("ITEM_") && code!=="ITEM_REFUND_FAILED" && objects && objects.pouch);

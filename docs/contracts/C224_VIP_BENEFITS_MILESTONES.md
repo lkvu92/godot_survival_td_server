@@ -1,8 +1,8 @@
 # C224 — VIP reward bonuses and milestone mail
 
-Version: 1.3.0
+Version: 1.3.2
 Status: IN_PROGRESS
-Updated: 2026-10-30
+Updated: 2026-12-13
 
 ## Authority and data
 
@@ -57,3 +57,19 @@ RPC event_claim retains the track request for compatibility, but a normal reques
 | 1.3.0 | 2026-10-30 | One bounty claim per quest; server selects normal or VIP value and legacy claims block both paths. |
 
 Validation v1.3.0: backend build/runtime packaging and test_vip_benefits PASS, including server-selected value with existing bonus, normal/VIP request orders, legacy single-track markers, later VIP upgrade, absent VIP variant, injected atomic write failure and interleaved CAS race (exactly one grant). Godot TestEventSingleClaim and client static suite PASS. Full server static suite is blocked by the unrelated existing Arc6 test mock rejecting progression query SELECT id, level_min, sort_order FROM game_arcs ORDER BY sort_order (tests/test_arc6_backend.cjs:67). Contract remains IN_PROGRESS for that full-suite gate. No server deployment or account-data mutation performed.
+
+## 1.3.1 — Single visible bounty reward (2026-12-13)
+
+The quest UI shows only the server-selected normal or VIP reward and one corresponding claim button. The server continues to read VIP from its scoped ledger at settlement, grants exactly one selected track, and closes both claim paths. A valid legacy `track` hint cannot change or reject the server-selected reward; invalid track values still fail validation. Client response validation accepts either actual server track while preserving event/quest identity and durable request checks. No additional reward or local fallback.
+
+| Version | Date | Change |
+|---|---|---|
+| 1.3.1 | 2026-12-13 | Show one selected reward; ignore the client track hint when choosing or granting the bounty. |
+
+## 1.3.2 — Bounty item names (2026-12-13)
+
+The event quest view includes catalog display names for item grants in both reward tracks. Huyền Thưởng Bảng renders the server name, then the loaded item catalog name, and never exposes a raw item ID as player-facing text. Reward IDs, amounts, and claim authority are unchanged.
+
+| Version | Date | Change |
+|---|---|---|
+| 1.3.2 | 2026-12-13 | Resolve item reward names from the server catalog with a client catalog fallback. |

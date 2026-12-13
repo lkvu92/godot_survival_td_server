@@ -60,8 +60,15 @@ def verify(container='ttl-data-dev-postgres-1', bucket='c277-local-archive',
                 failed.append(record['key'])
         except Exception:
             failed.append(record['key'])
+    unavailable = subprocess.run(
+        ['docker','exec',container,'psql','-X','-q','-At','-v','ON_ERROR_STOP=1',
+         '-U','nakama','-d','nakama','-c',
+         "SELECT CASE WHEN to_regclass('log_economy.cold_archive_unavailable') IS NULL THEN 0 ELSE (SELECT count(*) FROM log_economy.cold_archive_unavailable) END"],
+        capture_output=True,text=True,timeout=30,check=True,creationflags=_CREATION_FLAGS,
+    )
     return {'status': 'PASS' if not failed else 'FAILED', 'checked': len(records),
-            'failed': len(failed), 'failed_keys': failed}
+            'failed': len(failed), 'failed_keys': failed,
+            'known_unavailable': int(unavailable.stdout.strip())}
 
 
 if __name__ == '__main__':

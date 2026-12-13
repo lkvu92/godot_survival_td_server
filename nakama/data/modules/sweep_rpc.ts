@@ -152,6 +152,12 @@ function sweepWrite(nk:nkruntime.Nakama,userId:string,s:any,full:boolean,ctx?:nk
     const writes:any[]=[{collection:'player_profiles',key:'main',userId,value:s.profile,version:s.p.version,permissionRead:1,permissionWrite:0}];
     if(full)writes.push({collection:'player_inventory',key:'items',userId,value:s.inventory,version:s.i.version,permissionRead:1,permissionWrite:0},{collection:'player_heroes',key:'states',userId,value:s.heroes,version:s.h.version,permissionRead:1,permissionWrite:0});
     if(s.extraWrites)writes.push.apply(writes,s.extraWrites);
+    if (s.bountyRounds > 0 && typeof dailyStageBountyWrite === "function") {
+        const session = s.profile.sweep;
+        const bounty = dailyStageBountyWrite(nk, userId, s.profile, s.bountyTime,
+            session.stage_id, session.level_id, s.bountyRounds);
+        if (bounty) writes.push(bounty);
+    }
     if(s.towerDirty&&s.t)writes.push({collection:'player_trial_tower',key:'main',userId,value:s.tower,version:s.t.version,permissionRead:0,permissionWrite:0});
     if(ctx?.env?.LOG_ECONOMY_ENABLED==='true'){
         const session=s.profile.sweep;
@@ -270,6 +276,10 @@ function sweepProcess(nk:nkruntime.Nakama,userId:string,logger:nkruntime.Logger,
         while(level<Math.min(progressionMaxHeroLevel(nk),s.profile.level)&&next>0&&xp>=next){xp-=next;level++;next=progressionNextHeroExp(nk,level);}
         hero.level=level;hero.exp=level>=progressionMaxHeroLevel(nk)?0:Math.min(xp,next);hero.next_level_exp=level>=progressionMaxHeroLevel(nk)?0:next;hero.current_attribute=progressionHeroAttributes(nk,session.hero_id,level);
         session.completed_rounds++;session.reserved_tickets--;session.reserved_stamina-=staminaCost;session.state_version++;
+        if (!towerMode) {
+            s.bountyRounds = (s.bountyRounds || 0) + 1;
+            s.bountyTime = nowMs;
+        }
         session.receipts.push({round_index:session.completed_rounds,receipt_id:session.session_id+':'+session.completed_rounds,completed_at_ms:atomicState?nowMs:session.next_due_at_ms,loot:rewards,exp});
         session.next_due_at_ms=session.started_at_ms+(session.completed_rounds+1)*session.config_snapshot.round_duration_ms;
         if(session.completed_rounds===session.total_rounds||(session.cancel_at_ms!==undefined&&session.next_due_at_ms>session.cancel_at_ms)){session.status=session.cancel_at_ms!==undefined?'cancelled':'completed';session.reserved_tickets=0;session.reserved_stamina=0;session.reserved_entries=0;delete s.profile.activity;}

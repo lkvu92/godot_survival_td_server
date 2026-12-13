@@ -27,6 +27,10 @@ MIGRATIONS = [
     '277_resource_export.sql',
     '277_archive_query.sql',
     '277_cold_archive_retention.sql',
+    '277_audit_export.sql',
+    '277_admin_audit_atomic.sql',
+    '277_regulatory_export.sql',
+    '278_log_evidence_export.sql',
 ]
 
 
@@ -180,7 +184,7 @@ def run_suite(dsn):
         res2 = export_cold_archives(conn, s3, 'test-bucket', 'logs/cold', max_days=7)
         assert res2['exported_count'] == 0, res2
 
-        ms_key = f"logs/cold/match_session/dt={old_day.isoformat()}/part-0000.parquet"
+        ms_key = next(key for bucket,key in s3.objects if bucket=='test-bucket' and key.startswith(f"logs/cold/match_session/dt={old_day.isoformat()}/part-") and key.endswith('.parquet'))
         tbl = pq.read_table(io.BytesIO(s3.objects[('test-bucket', ms_key)]))
         assert tbl.num_rows == 1 and tbl.to_pylist()[0]['match_id'] == old_match
         archived = tbl.to_pylist()[0]
@@ -191,12 +195,51 @@ def run_suite(dsn):
         manifest = json.loads(s3.objects[('test-bucket', ms_key + '.manifest.json')].decode('utf-8'))
         assert manifest['file_sha256'] == hashlib.sha256(s3.objects[('test-bucket', ms_key)]).hexdigest()
 
-        # Now pruning > 14d deletes old_match + wave observation, keeps active_match & snapshot_pack_catalog
+        # A match may expire after its started UTC day was archived. Re-export that day.
+        late_match = str(uuid.uuid4())
+        conn.execute("""
+            INSERT INTO log_economy.match_session(
+                match_id,user_id,scope,request_id,request_hash,mode,snapshot,rule_version,
+                status,started_at,expires_at,abandoned_at
+            ) VALUES (%s::uuid,%s::uuid,'legacy','r-late',%s,'campaign',%s::jsonb,'v3',
+                      'expired',%s::timestamptz,%s::timestamptz,%s::timestamptz)
+        """, (late_match, owner, hashlib.sha256(b'r-late').hexdigest(),snap_doc,
+              f"{old_day.isoformat()}T10:00:00Z",f"{old_day.isoformat()}T12:00:00Z",
+              f"{old_day.isoformat()}T12:00:00Z"))
+        blocked = False
+        try:
+            conn.execute("SELECT log_economy.prune_terminal_match_sessions(clock_timestamp()-interval '14 days',100)")
+        except psycopg.errors.RaiseException as exc:
+            blocked = 'COLD_MATCH_MEMBERSHIP_MISSING' in str(exc)
+        assert blocked, 'Unarchived late match must block prune transaction'
+        refreshed = export_cold_archives(conn,s3,'test-bucket','logs/cold',max_days=7)
+        assert refreshed['exported_count']==1, refreshed
+        new_key=refreshed['exported'][0]['object_key']
+        assert {r['match_id'] for r in pq.read_table(io.BytesIO(s3.objects[('test-bucket',new_key)])).to_pylist()} == {old_match,late_match}
+
+        # Now pruning > 14d deletes both archived terminal matches.
         pruned_m = conn.execute("SELECT log_economy.prune_terminal_match_sessions(clock_timestamp() - interval '14 days', 100) AS r").fetchone()['r']
-        assert pruned_m['deleted_sessions'] == 1, pruned_m
+        assert pruned_m['deleted_sessions'] == 2, pruned_m
         assert conn.execute("SELECT count(*) AS c FROM log_economy.match_session").fetchone()['c'] == 1
         assert conn.execute("SELECT count(*) AS c FROM log_economy.campaign_wave_observation").fetchone()['c'] == 0
         assert conn.execute("SELECT count(*) AS c FROM log_economy.snapshot_pack_catalog").fetchone()['c'] == 1
+
+        # A still later terminal row must merge with archived rows already pruned from PostgreSQL.
+        post_prune_late = str(uuid.uuid4())
+        conn.execute("""
+            INSERT INTO log_economy.match_session(
+                match_id,user_id,scope,request_id,request_hash,mode,snapshot,rule_version,
+                status,started_at,expires_at,abandoned_at
+            ) VALUES (%s::uuid,%s::uuid,'legacy','r-post-prune',%s,'campaign',%s::jsonb,'v3',
+                      'expired',%s::timestamptz,%s::timestamptz,%s::timestamptz)
+        """, (post_prune_late, owner, hashlib.sha256(b'r-post-prune').hexdigest(),snap_doc,
+              f"{old_day.isoformat()}T13:00:00Z",f"{old_day.isoformat()}T15:00:00Z",
+              f"{old_day.isoformat()}T15:00:00Z"))
+        merged_result=export_cold_archives(conn,s3,'test-bucket','logs/cold',max_days=7)
+        assert merged_result['exported_count']==1,merged_result
+        merged_key=merged_result['exported'][0]['object_key']
+        assert {r['match_id'] for r in pq.read_table(io.BytesIO(s3.objects[('test-bucket',merged_key)])).to_pylist()} == {old_match,late_match,post_prune_late}
+        assert conn.execute("SELECT log_economy.prune_terminal_match_sessions(clock_timestamp()-interval '14 days',100) AS r").fetchone()['r']['deleted_sessions']==1
 
         # resource_export_member retirement guards
         batch_id = str(uuid.uuid4())

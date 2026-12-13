@@ -6347,9 +6347,139 @@ function eventConfig(nk) {
   }
   return eventObject(readContentConfig(nk, "events"));
 }
+const RUINS_WEEKLY_BOUNTY = {
+  event_id: "weekly_ruins_clear",
+  version: 1,
+  route_id: "ruins",
+  title: "Th\u0103m d\xF2 Di t\xEDch",
+  description: "\u0110\u1EA1o h\u1EEFu h\xE3y th\u1EAFng ho\u1EB7c c\xE0n qu\xE9t Di t\xEDch hai l\u1EA7n khi ph\u1EE5 b\u1EA3n m\u1EDF.",
+  starts_at: "2026-01-05T00:00:00+07:00",
+  ends_at: "2026-01-12T00:00:00+07:00",
+  recurrence: { interval: "week" },
+  quests: [{
+    quest_id: "ruins_clear_twice",
+    name: "Ho\xE0n th\xE0nh Di t\xEDch 2 l\u1EA7n",
+    type: "ruins_clear",
+    target: 2,
+    rewards: { normal: [{ type: "item", id: "aperture_stone", amount: 1 }] }
+  }]
+};
+const DAILY_STAGE_BOUNTY = {
+  event_id: "daily_assigned_stage",
+  version: 1,
+  route_id: "assigned_stage",
+  title: "\u0110\xE1nh \u1EA3i ch\u1EC9 \u0111\u1ECBnh",
+  description: "Th\u1EAFng ho\u1EB7c c\xE0n qu\xE9t \u1EA3i \u0111\u01B0\u1EE3c giao 3 l\u1EA7n \u0111\u1EC3 nh\u1EADn 5 v\xE9 c\xE0n qu\xE9t tr\u1EADn.",
+  starts_at: "2026-01-05T00:00:00+07:00",
+  ends_at: "2026-01-06T00:00:00+07:00",
+  recurrence: { interval: "day" },
+  quests: [{
+    quest_id: "assigned_stage_three",
+    name: "Ho\xE0n th\xE0nh \u1EA3i ch\u1EC9 \u0111\u1ECBnh 3 l\u1EA7n",
+    type: "specific_stage_clear",
+    target: 3,
+    fixed_reward: true,
+    rewards: { normal: [{ type: "item", id: "campaign_sweep_ticket", amount: 5 }] }
+  }]
+};
+const DAILY_STAGE_ASSIGNMENT_PREFIX = "assigned_stage:";
+const DAILY_STAGE_MODES = { normal: "Th\u01B0\u1EDDng", epic: "Tinh Anh", legend: "Huy\u1EC1n Tho\u1EA1i" };
+function dailyStageAssignment(nk, userId, profile, occurrence) {
+  const readAssignment = (stored2) => {
+    const marker = stored2.state.processed_receipts.find((id) => id.startsWith(DAILY_STAGE_ASSIGNMENT_PREFIX));
+    return marker ? marker.slice(DAILY_STAGE_ASSIGNMENT_PREFIX.length) : "";
+  };
+  const stored = eventReadState(nk, userId, DAILY_STAGE_BOUNTY, occurrence);
+  const existing = readAssignment(stored);
+  if (existing) return existing;
+  const pairs = /* @__PURE__ */ new Set();
+  for (const entry of Array.isArray(profile.completed_stage_levels) ? profile.completed_stage_levels : []) {
+    const stage = String((entry == null ? void 0 : entry.stage_id) || "");
+    const mode = String((entry == null ? void 0 : entry.level_id) || "");
+    if (/^[a-zA-Z0-9_-]{1,128}$/.test(stage) && !stage.startsWith("stage_0_") && Object.prototype.hasOwnProperty.call(DAILY_STAGE_MODES, mode)) pairs.add(stage + ":" + mode);
+  }
+  if (!pairs.size) return "";
+  const stages = [...new Set([...pairs].map((pair) => pair.split(":")[0]))];
+  const available = new Set(nk.sqlQuery(
+    "SELECT l.stage_id, l.level_id FROM game_stage_levels l JOIN game_stages s ON s.id=l.stage_id WHERE l.stage_id=ANY($1::text[]) AND s.arc_id<>'arc_0'",
+    [stages]
+  ).map((row) => String(row.stage_id) + ":" + String(row.level_id)));
+  const eligible = [...pairs].filter((pair) => available.has(pair));
+  if (!eligible.length) return "";
+  const chosen = eligible[Math.floor(Math.random() * eligible.length)];
+  stored.state.processed_receipts.push(DAILY_STAGE_ASSIGNMENT_PREFIX + chosen);
+  try {
+    nk.storageWrite([{
+      collection: "player_event_progress",
+      key: stored.key,
+      userId,
+      value: stored.state,
+      permissionRead: 1,
+      permissionWrite: 0,
+      version: stored.object ? stored.object.version : "*"
+    }]);
+    return chosen;
+  } catch (error) {
+    const winner = readAssignment(eventReadState(nk, userId, DAILY_STAGE_BOUNTY, occurrence));
+    if (winner) return winner;
+    throw error;
+  }
+}
+function dailyStageBountyPlan(nk, userId, profile, now, stage, mode, amount) {
+  if (!amount || !stage || !Object.prototype.hasOwnProperty.call(DAILY_STAGE_MODES, mode)) return null;
+  const occurrence = eventOccurrence(DAILY_STAGE_BOUNTY, now);
+  if ((occurrence == null ? void 0 : occurrence.phase) !== "active" || dailyStageAssignment(nk, userId, profile, occurrence) !== stage + ":" + mode) return null;
+  const quest = DAILY_STAGE_BOUNTY.quests[0];
+  return {
+    event_id: DAILY_STAGE_BOUNTY.event_id,
+    version: DAILY_STAGE_BOUNTY.version,
+    occurrence_id: occurrence.occurrence_id,
+    key: eventStorageKey(DAILY_STAGE_BOUNTY.event_id, DAILY_STAGE_BOUNTY.version, occurrence.occurrence_id),
+    starts_at_ms: occurrence.starts_at_ms,
+    ends_at_ms: occurrence.ends_at_ms,
+    changes: [{ quest_id: quest.quest_id, mode: "add", amount, cap: quest.target }]
+  };
+}
+function dailyStageBountyWrite(nk, userId, profile, now, stage, mode, amount) {
+  const plan = dailyStageBountyPlan(nk, userId, profile, now, stage, mode, amount);
+  if (!plan) return null;
+  const stored = eventReadState(nk, userId, DAILY_STAGE_BOUNTY, plan);
+  const change = plan.changes[0];
+  const previous = Number(stored.state.progress[change.quest_id] || 0);
+  if (previous >= change.cap) return null;
+  stored.state.progress[change.quest_id] = Math.min(change.cap, previous + amount);
+  return {
+    collection: "player_event_progress",
+    key: stored.key,
+    userId,
+    value: stored.state,
+    permissionRead: 1,
+    permissionWrite: 0,
+    version: stored.object ? stored.object.version : "*"
+  };
+}
+function ruinsWeeklyBountyWrite(nk, userId, now, amount) {
+  const occurrence = eventOccurrence(RUINS_WEEKLY_BOUNTY, now);
+  if ((occurrence == null ? void 0 : occurrence.phase) !== "active") return null;
+  const stored = eventReadState(nk, userId, RUINS_WEEKLY_BOUNTY, occurrence);
+  const quest = RUINS_WEEKLY_BOUNTY.quests[0];
+  const previous = Number(stored.state.progress[quest.quest_id] || 0);
+  if (previous >= quest.target) return null;
+  stored.state.progress[quest.quest_id] = Math.min(quest.target, previous + amount);
+  return {
+    collection: "player_event_progress",
+    key: stored.key,
+    userId,
+    value: stored.state,
+    permissionRead: 1,
+    permissionWrite: 0,
+    version: stored.object ? stored.object.version : "*"
+  };
+}
 function eventDefinitions(nk) {
   const raw = eventConfig(nk);
-  return (Array.isArray(raw.events) ? raw.events : []).filter((entry) => entry && entry.active !== false && String(entry.event_id || "").length > 0 && Array.isArray(entry.quests));
+  const configured = (Array.isArray(raw.events) ? raw.events : []).filter((entry) => entry && entry.active !== false && String(entry.event_id || "").length > 0 && entry.event_id !== RUINS_WEEKLY_BOUNTY.event_id && entry.event_id !== DAILY_STAGE_BOUNTY.event_id && Array.isArray(entry.quests));
+  return [...configured, RUINS_WEEKLY_BOUNTY, DAILY_STAGE_BOUNTY];
 }
 function eventValidateConfig(config) {
   const events = config && Array.isArray(config.events) ? config.events : [];
@@ -6432,8 +6562,8 @@ function eventOccurrence(campaign, now) {
   const interval = String(eventObject(campaign.recurrence).interval || "none").toLowerCase();
   let currentStart = anchorStart;
   let nextStart = anchorStart;
-  if (interval === "week") {
-    const step = 7 * 864e5;
+  if (interval === "day" || interval === "week") {
+    const step = (interval === "day" ? 1 : 7) * 864e5;
     const index = Math.max(0, Math.floor((now - anchorStart) / step));
     currentStart = anchorStart + index * step;
     nextStart = now < anchorStart ? anchorStart : currentStart + step;
@@ -6555,13 +6685,21 @@ function eventRewardTracks(quest) {
 function eventView(nk, campaign, occurrence, state, profile, compliance) {
   const requirements = eventRequirements(campaign, profile);
   const claimed = eventObject(state.claimed);
+  let itemMap = null;
   const quests = campaign.quests.map((quest) => {
     const id = String(quest.quest_id || "");
     const target = Math.max(1, Number(quest.target || 1));
     const progress = eventQuestProgress(quest, state, profile, compliance);
     const tracks = eventRewardTracks(quest);
-    tracks.normal = vipScaleRewardGrants(nk, tracks.normal, Number(profile.vip || 0));
-    tracks.vip.grants = vipScaleRewardGrants(nk, tracks.vip.grants, Number(profile.vip || 0));
+    if (quest.fixed_reward !== true) {
+      tracks.normal = vipScaleRewardGrants(nk, tracks.normal, Number(profile.vip || 0));
+      tracks.vip.grants = vipScaleRewardGrants(nk, tracks.vip.grants, Number(profile.vip || 0));
+    }
+    if (tracks.normal.concat(tracks.vip.grants).some((grant) => grant.type === "item" || grant.type === "random_item")) {
+      if (itemMap === null) itemMap = eventLoadItemCatalogMap(nk);
+      tracks.normal = eventEnrichGrants(tracks.normal, itemMap);
+      tracks.vip.grants = eventEnrichGrants(tracks.vip.grants, itemMap);
+    }
     const questClaims = eventObject(claimed[id]);
     const alreadyClaimed = questClaims.normal === true || questClaims.vip === true;
     const rewardTrack = tracks.vip.grants.length > 0 && Number(profile.vip || 0) >= Number(tracks.vip.required_vip || 1) ? "vip" : "normal";
@@ -6596,7 +6734,9 @@ function eventView(nk, campaign, occurrence, state, profile, compliance) {
     status,
     requirements: { level: requirements.required_level, vip: requirements.required_vip },
     missing_requirements: requirements.missing_requirements,
-    quests
+    quests,
+    assigned_stage_id: "",
+    assigned_difficulty_id: ""
   };
 }
 function eventQuestMatches(quest, triggerType, context) {
@@ -6632,6 +6772,23 @@ function eventPrepareProgressPlans(ctx, nk, profile, triggers) {
   if (!Array.isArray(config.events) || config.events.length && eventValidateConfig(config)) throw Error("EVENT_PROGRESS_INVALID");
   const eligible = Object.assign({}, eventObject(profile), { vip: readVipProgress(nk, ctx.userId, monetizationMode(ctx)).level });
   const now = Date.now(), plans = [];
+  for (const trigger of triggers) {
+    if (trigger.type !== "specific_stage_clear") continue;
+    const daily = dailyStageBountyPlan(
+      nk,
+      ctx.userId,
+      eligible,
+      now,
+      String(trigger.context.stage_id || ""),
+      String(trigger.context.difficulty_id || ""),
+      trigger.amount
+    );
+    if (daily) {
+      const existing = plans.find((plan) => plan.key === daily.key);
+      if (existing) existing.changes[0].amount += daily.changes[0].amount;
+      else plans.push(daily);
+    }
+  }
   for (const campaign of config.events) {
     if (campaign.active === false) continue;
     const occurrence = eventOccurrence(campaign, now);
@@ -6678,6 +6835,7 @@ function eventRecord(nk, userId, triggerType, amount, context, idempotencyKey) {
     const profile = eventObject(profileObjects[0].value);
     profile.vip = readVipProgress(nk, userId, vipRuntimeMode).level;
     for (const campaign of eventDefinitions(nk)) {
+      if (campaign === DAILY_STAGE_BOUNTY) continue;
       const occurrence = eventOccurrence(campaign, now);
       if (!occurrence || occurrence.phase !== "active" || !eventRequirements(campaign, profile).eligible) continue;
       const matching = campaign.quests.filter((quest) => eventQuestMatches(quest, triggerType, context));
@@ -6760,6 +6918,18 @@ const eventList = (ctx, _logger, nk, _payload) => {
     if (!occurrence) continue;
     const stored = eventReadState(nk, ctx.userId, campaign, occurrence);
     const view = eventView(nk, campaign, occurrence, stored.state, profile, compliance);
+    if (campaign === DAILY_STAGE_BOUNTY && occurrence.phase === "active") {
+      const assignment = dailyStageAssignment(nk, ctx.userId, profile, occurrence);
+      if (assignment) {
+        const [stage, mode] = assignment.split(":");
+        const row = nk.sqlQuery("SELECT display_name FROM game_stages WHERE id=$1", [stage])[0];
+        view.assigned_stage_id = stage;
+        view.assigned_difficulty_id = mode;
+        view.quests[0].name = `${(row == null ? void 0 : row.display_name) || stage} \xB7 ${DAILY_STAGE_MODES[mode]} (3 l\u01B0\u1EE3t)`;
+      } else {
+        view.quests[0].name = "H\xE3y v\u01B0\u1EE3t m\u1ED9t \u1EA3i Chi\u1EBFn D\u1ECBch \u0111\u1EC3 nh\u1EADn \u1EA3i ch\u1EC9 \u0111\u1ECBnh";
+      }
+    }
     if (occurrence.phase === "upcoming") upcomingEvents.push(view);
     else activeEvents.push(view);
   }
@@ -6873,10 +7043,12 @@ function eventClaimPlan(ctx, nk, payload, operation) {
   const track = vipEligible ? "vip" : "normal";
   const grants = track === "normal" ? tracks.normal : tracks.vip.grants;
   if (!Array.isArray(grants) || grants.length === 0) return JSON.stringify({ success: false, message: "Reward track is unavailable" });
-  if (requestedTrack === "vip" && !vipEligible) {
-    return JSON.stringify({ success: false, message: "VIP requirement is not met" });
-  }
-  const issued = eventApplyGrants(nk, profile, items, vipScaleRewardGrants(nk, grants, Number(profile.vip || 0)));
+  const issued = eventApplyGrants(
+    nk,
+    profile,
+    items,
+    quest.fixed_reward === true ? grants : vipScaleRewardGrants(nk, grants, Number(profile.vip || 0))
+  );
   if (!issued) return JSON.stringify({ success: false, message: "Invalid event reward configuration" });
   questClaims[track] = true;
   Object.defineProperty(stored.state.claimed, questId, { value: questClaims, writable: true, enumerable: true, configurable: true });
@@ -13644,7 +13816,7 @@ function combatPouchCommit(ctx, nk, objects, pouch, phase, writes, response) {
     [ctx.userId, scope, request, JSON.stringify(command), profile.version, JSON.stringify(profile.value), response, JSON.stringify(extras)]
   );
   const receipt = rows.length === 1 ? parseJsonb(rows[0].result) : null;
-  if (!receipt || receipt.success !== true || !Array.isArray(receipt.inventory))
+  if (!receipt || receipt.success !== true || (phase.startsWith("checkpoint-") ? receipt.closed !== false : !Array.isArray(receipt.inventory)))
     throw Error("POUCH_RECEIPT_INVALID");
   if (phase === "reserve" && (((_b = receipt.pouch) == null ? void 0 : _b.run_id) !== pouch.run_id || ((_c = receipt.pouch) == null ? void 0 : _c.mode) !== pouch.mode))
     throw Error("POUCH_RECEIPT_INVALID");
@@ -13832,11 +14004,11 @@ const settleCombatItems = (ctx, _logger, nk, payload) => {
         pouch,
         phase,
         writes,
-        JSON.stringify({ success: true, inventory: objects.inventory.value.items, closed: pouch.closed })
+        req.close ? JSON.stringify({ success: true, inventory: objects.inventory.value.items, closed: true }) : JSON.stringify({ success: true, closed: false })
       );
     }
     nk.storageWrite(writes);
-    return JSON.stringify({ success: true, inventory: objects.inventory.value.items, closed: pouch.closed });
+    return req.close ? JSON.stringify({ success: true, inventory: objects.inventory.value.items, closed: true }) : JSON.stringify({ success: true, closed: false });
   } catch (error) {
     const code = String(error.message || error);
     const invalidate = Boolean(pouch && !pouch.closed && code.startsWith("ITEM_") && code !== "ITEM_REFUND_FAILED" && objects && objects.pouch);
@@ -16741,6 +16913,12 @@ function ruinsScheduleWindow(anchor, duration, cadence, now) {
     next_open_at_ms: cadence === "weekly" ? start + RUINS_WEEK_MS : null
   };
 }
+function ruinsAdWeeklyLimit(config) {
+  var _a;
+  const limit = (_a = config == null ? void 0 : config.ads_weekly_limit) != null ? _a : 4;
+  if (!Number.isSafeInteger(limit) || limit < 0 || limit > 10) throw Error("RUINS_AD_LIMIT_INVALID");
+  return limit;
+}
 function ruinsConfigArcs(config, now, ranks = {}) {
   var _a, _b, _c, _d, _e, _f, _g;
   if (!config || !Array.isArray(config.arcs)) return null;
@@ -16850,6 +17028,12 @@ function ruinsStatus(ctx, logger, nk, _payload) {
   if (!arcs) return invalid();
   const inventory = rows.find((row) => row.collection === "player_inventory");
   let used;
+  let adLimit;
+  try {
+    adLimit = ruinsAdWeeklyLimit(config);
+  } catch (_) {
+    return invalid();
+  }
   try {
     used = ruinsWeeklyAttempts(nk, ctx.userId, weekStart);
   } catch (_) {
@@ -16863,7 +17047,8 @@ function ruinsStatus(ctx, logger, nk, _payload) {
     week_end_ms: weekStart + RUINS_WEEK_MS,
     tickets: sweepCount(cpArray(inventory && inventory.value.items), "ruins_sweep_ticket"),
     attempts_remaining: 10 - used,
-    ads_remaining: 3 - ruinsAdClaimsUsed(nk, ctx.userId, weekStart),
+    ads_weekly_limit: adLimit,
+    ads_remaining: Math.max(0, adLimit - ruinsAdClaimsUsed(nk, ctx.userId, weekStart)),
     config_revision: config.revision || "seed",
     arcs: arcs.filter((arc) => arc.enabled)
   });
@@ -16906,7 +17091,13 @@ function rpcAdminRuinsPublish(ctx, logger, nk, payload) {
   if (!input || typeof input.expected_revision !== "string" || !/^(|[0-9a-f]{32})$/.test(input.expected_revision))
     return fail(400, "Phi\xEAn b\u1EA3n c\u1EA5u h\xECnh kh\xF4ng h\u1EE3p l\u1EC7.");
   const now = Date.now();
-  const arcs = ruinsConfigArcs(input.config, now);
+  let arcs;
+  try {
+    ruinsAdWeeklyLimit(input.config);
+    arcs = ruinsConfigArcs(input.config, now);
+  } catch (_) {
+    arcs = null;
+  }
   if (!arcs || arcs.length > 50) return fail(422, "L\u1ECBch, c\u1EA5p, k\u1EF9 n\u0103ng ho\u1EB7c b\u1EA3ng th\u01B0\u1EDFng Di t\xEDch kh\xF4ng h\u1EE3p l\u1EC7.");
   const knownSkills = ["thien_mon_kim_trao", "thien_nhan_lam_quang", "van_vu_thien_tru", "cuu_thien_bach_trach_an"];
   if (arcs.some((arc) => arc.stages.some((stage) => stage.boss_id !== "bach_trach" || stage.grades.some((grade) => Object.keys(grade.skills).some((skill) => !knownSkills.includes(skill))))))
@@ -16924,7 +17115,7 @@ function rpcAdminRuinsPublish(ctx, logger, nk, payload) {
       return fail(422, "Kh\xF4ng t\xECm th\u1EA5y v\u1EADt ph\u1EA9m th\u01B0\u1EDFng " + id + " trong catalog.");
   }
   const publishId = nk.uuidv4();
-  const document = { arcs: input.config.arcs, revision: publishId };
+  const document = { arcs: input.config.arcs, ads_weekly_limit: ruinsAdWeeklyLimit(input.config), revision: publishId };
   const rows = nk.sqlQuery(
     `WITH prior AS (
         SELECT payload FROM game_content_configs WHERE id='ruins' AND active AND md5(payload::text)=$1 FOR UPDATE
@@ -17363,6 +17554,8 @@ function finishRuins(ctx, logger, nk, payload) {
     if (!rankOrder.includes(best[key]) || rankOrder.indexOf(grade) < rankOrder.indexOf(best[key])) best[key] = grade;
     profile.ruins_grades = best;
     writes.push(write(inventory), write(heroes));
+    const bounty = ruinsWeeklyBountyWrite(nk, userId, now, 1);
+    if (bounty) writes.push(bounty);
     changes.push(
       { type: "resource", id: "gold", delta: rewards.gold, balance_after: profile.resources.gold },
       {
@@ -17523,6 +17716,8 @@ function sweepRuins(ctx, logger, nk, payload) {
     ruins_usage: { week_start_ms: status.week_start_ms, quantity: req.quantity },
     asset_changes: changes
   }));
+  const bounty = ruinsWeeklyBountyWrite(nk, userId, Date.now(), req.quantity);
+  if (bounty) writes.push(bounty);
   try {
     nk.storageWrite(writes);
   } catch (_) {
@@ -20931,6 +21126,19 @@ const awardStageProgression = (ctx, _logger, nk, payload) => {
   const plan = prepareStageSettlement(ctx, nk, payload);
   if (plan.writes.some((row) => row.collection === "player_stage_runs" && row.value.match_session_id))
     return economyMatchError("MATCH_FEATURE_UNAVAILABLE");
+  const clear = plan.observations.find((observation) => observation.type === "specific_stage_clear");
+  if (clear && plan.writes.length && typeof dailyStageBountyWrite === "function") {
+    const bounty = dailyStageBountyWrite(
+      nk,
+      ctx.userId,
+      plan.leaderboardProfile,
+      Date.now(),
+      String(clear.context.stage_id || ""),
+      String(clear.context.difficulty_id || ""),
+      clear.amount
+    );
+    if (bounty) plan.writes.push(bounty);
+  }
   if (plan.writes.length) nk.storageWrite(plan.writes);
   for (const observation of plan.observations) eventRecord(nk, ctx.userId, observation.type, observation.amount, observation.context, observation.ref_id);
   if (plan.leaderboardProfile && typeof writePlayerLeaderboardRecords === "function") {
@@ -21582,6 +21790,7 @@ function readEntitlementRow(nk, userId) {
     `SELECT user_id,
                 COALESCE(EXTRACT(EPOCH FROM no_ads_expires_at)::BIGINT, 0) AS no_ads_expires_at,
                 source, last_product_id,
+                EXISTS (SELECT 1 FROM monetization_purchases p WHERE p.user_id = $1 AND p.product_id = 'remove_ads_permanent' AND p.status <> 'voided') AS no_ads_permanent,
                 (EXTRACT(EPOCH FROM updated_at) * 1000000)::BIGINT AS revision,
                 EXTRACT(EPOCH FROM NOW())::BIGINT AS server_time
          FROM player_monetization_entitlements
@@ -21593,6 +21802,7 @@ function readEntitlementRow(nk, userId) {
   return {
     user_id: userId,
     no_ads_expires_at: 0,
+    no_ads_permanent: false,
     revision: 0,
     source: "",
     last_product_id: "",
@@ -21792,6 +22002,7 @@ function buildMonetizationResponse(nk, userId, mode) {
   const row = readEntitlementRow(nk, userId);
   const serverTime = Number(row.server_time || Math.floor(Date.now() / 1e3));
   const expiresAt = Number(row.no_ads_expires_at || 0);
+  const permanent = row.no_ads_permanent === true;
   const vip = readVipProgress(nk, userId, mode);
   if (typeof vipEnsureMilestoneMails === "function") vip.milestone_mail_levels = vipEnsureMilestoneMails(nk, userId, vip);
   return {
@@ -21800,9 +22011,10 @@ function buildMonetizationResponse(nk, userId, mode) {
     vip,
     server_time: serverTime,
     no_ads: {
-      active: expiresAt > serverTime,
+      active: permanent || expiresAt > serverTime,
+      permanent,
       expires_at: expiresAt,
-      remaining_seconds: Math.max(0, expiresAt - serverTime),
+      remaining_seconds: permanent ? 0 : Math.max(0, expiresAt - serverTime),
       source: String(row.source || ""),
       last_product_id: String(row.last_product_id || ""),
       revision: Number(row.revision || 0)
@@ -22148,6 +22360,10 @@ const createPurchaseOrder = (ctx, _logger, nk, payload) => {
   const products = nk.sqlQuery("SELECT * FROM game_store_products WHERE product_id = $1 AND active = TRUE", [productId]);
   if (products.length === 0) return monetizationError(404, "Product is unavailable");
   const product = products[0];
+  if (productId.startsWith("remove_ads_") && productId !== "remove_ads_permanent") {
+    const ownedPermanent = nk.sqlQuery("SELECT 1 FROM monetization_purchases WHERE user_id=$1 AND product_id='remove_ads_permanent' AND status <> 'voided' LIMIT 1", [ctx.userId]);
+    if (ownedPermanent.length > 0) return monetizationError(409, "No-ads is already permanent");
+  }
   const platformProducts = nk.sqlQuery("SELECT store_product_id,active FROM game_store_platform_products WHERE platform=$1 AND product_id=$2", [orderPlatform, productId]);
   if (platformProducts.length && platformProducts[0].active !== true) return monetizationError(404, "Product is unavailable on this platform");
   const storeProductId = platformProducts.length ? String(platformProducts[0].store_product_id) : productId;
@@ -22580,7 +22796,7 @@ const prepareRewardedAd = (ctx, logger, nk, payload) => {
     const profile = nk.storageRead([{ collection: "player_profiles", key: "main", userId: ctx.userId }])[0];
     if (!profile || !featureAccess(profile.value, "ruins", featureConfig(nk)).success)
       return monetizationError(403, "Di t\xEDch ch\u01B0a m\u1EDF kh\xF3a.");
-    if (ruinsAdClaimsUsed(nk, ctx.userId, ruinsWeekStart(Date.now())) >= 3)
+    if (ruinsAdClaimsUsed(nk, ctx.userId, ruinsWeekStart(Date.now())) >= ruinsAdWeeklyLimit(readContentConfig(nk, "ruins")))
       return monetizationError(409, "\u0110\xE3 h\u1EBFt l\u01B0\u1EE3t nh\u1EADn v\xE9 qu\u1EA3ng c\xE1o trong tu\u1EA7n.");
   }
   const entitlement = readEntitlementRow(nk, ctx.userId);
@@ -22733,11 +22949,12 @@ function ruinsAdClaimsUsed(nk, userId, weekStartMs) {
     "SELECT COUNT(*) AS used FROM monetization_daily_reward_claims WHERE user_id=$1 AND placement_id='ruins_ticket_ad' AND reward_date=$2::date AND target_server_id='' AND target_generation=0",
     [userId, ruinsAdWeekDate(weekStartMs)]
   );
-  return Math.min(3, Math.max(0, Number(((_a = rows[0]) == null ? void 0 : _a.used) || 0)));
+  return Math.max(0, Number(((_a = rows[0]) == null ? void 0 : _a.used) || 0));
 }
 function reserveRuinsAdClaim(nk, userId, adSessionId, weekStartMs) {
   const day = ruinsAdWeekDate(weekStartMs);
-  for (let attempt = 0; attempt < 3; attempt++) {
+  const weeklyLimit = ruinsAdWeeklyLimit(readContentConfig(nk, "ruins"));
+  for (let attempt = 0; attempt <= weeklyLimit; attempt++) {
     const own = nk.sqlQuery(
       "SELECT 1 FROM monetization_daily_reward_claims WHERE user_id=$1 AND placement_id='ruins_ticket_ad' AND ad_session_id=$2",
       [userId, adSessionId]
@@ -22746,12 +22963,12 @@ function reserveRuinsAdClaim(nk, userId, adSessionId, weekStartMs) {
     const reserved = nk.sqlQuery(
       `INSERT INTO monetization_daily_reward_claims
             (user_id,placement_id,reward_date,claim_slot,ad_session_id,target_server_id,target_generation)
-            SELECT $1,'ruins_ticket_ad',$2::date,slot,$3,'',0 FROM generate_series(1,3) AS slots(slot)
+            SELECT $1,'ruins_ticket_ad',$2::date,slot,$3,'',0 FROM generate_series(1,$4::integer) AS slots(slot)
             WHERE NOT EXISTS (SELECT 1 FROM monetization_daily_reward_claims c
                 WHERE c.user_id=$1 AND c.placement_id='ruins_ticket_ad' AND c.reward_date=$2::date
                 AND c.target_server_id='' AND c.target_generation=0 AND c.claim_slot=slot)
             ORDER BY slot LIMIT 1 ON CONFLICT DO NOTHING RETURNING claim_slot`,
-      [userId, day, adSessionId]
+      [userId, day, adSessionId, weeklyLimit]
     );
     if (reserved.length) return true;
   }
@@ -24791,6 +25008,19 @@ function sweepWrite(nk, userId, s, full, ctx) {
   const writes = [{ collection: "player_profiles", key: "main", userId, value: s.profile, version: s.p.version, permissionRead: 1, permissionWrite: 0 }];
   if (full) writes.push({ collection: "player_inventory", key: "items", userId, value: s.inventory, version: s.i.version, permissionRead: 1, permissionWrite: 0 }, { collection: "player_heroes", key: "states", userId, value: s.heroes, version: s.h.version, permissionRead: 1, permissionWrite: 0 });
   if (s.extraWrites) writes.push.apply(writes, s.extraWrites);
+  if (s.bountyRounds > 0 && typeof dailyStageBountyWrite === "function") {
+    const session = s.profile.sweep;
+    const bounty = dailyStageBountyWrite(
+      nk,
+      userId,
+      s.profile,
+      s.bountyTime,
+      session.stage_id,
+      session.level_id,
+      s.bountyRounds
+    );
+    if (bounty) writes.push(bounty);
+  }
   if (s.towerDirty && s.t) writes.push({ collection: "player_trial_tower", key: "main", userId, value: s.tower, version: s.t.version, permissionRead: 0, permissionWrite: 0 });
   if (((_a = ctx == null ? void 0 : ctx.env) == null ? void 0 : _a.LOG_ECONOMY_ENABLED) === "true") {
     const session = s.profile.sweep;
@@ -24983,6 +25213,10 @@ function sweepProcess(nk, userId, logger, nowMs = Date.now(), limit = 4, atomicS
     session.reserved_tickets--;
     session.reserved_stamina -= staminaCost;
     session.state_version++;
+    if (!towerMode) {
+      s.bountyRounds = (s.bountyRounds || 0) + 1;
+      s.bountyTime = nowMs;
+    }
     session.receipts.push({ round_index: session.completed_rounds, receipt_id: session.session_id + ":" + session.completed_rounds, completed_at_ms: atomicState ? nowMs : session.next_due_at_ms, loot: rewards, exp });
     session.next_due_at_ms = session.started_at_ms + (session.completed_rounds + 1) * session.config_snapshot.round_duration_ms;
     if (session.completed_rounds === session.total_rounds || session.cancel_at_ms !== void 0 && session.next_due_at_ms > session.cancel_at_ms) {
@@ -28296,6 +28530,12 @@ function portalOptionalDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) throw Error("Invalid date format");
   return v;
 }
+function portalOptionalInstant(value) {
+  if (value === void 0 || value === null || String(value).trim() === "") return null;
+  const v = String(value).trim();
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/.test(v) || !Number.isFinite(Date.parse(v))) throw Error("Invalid timestamp format");
+  return new Date(v).toISOString();
+}
 function rpcPortalUserLogsQuery(ctx, logger, nk, payload) {
   var _a, _b, _c, _d;
   if (!ctx.userId || !isConfigAdmin(ctx)) return portalError(403, "Forbidden");
@@ -28406,15 +28646,18 @@ function rpcPortalRegulatoryExportCreate(ctx, logger, nk, payload) {
     const targetUserId = portalValidUuid(req.user_id);
     const fromDate = portalOptionalDate(req.from_date);
     const toDate = portalOptionalDate(req.to_date);
-    if (!fromDate || !toDate) return portalError(400, "from_date and to_date are required");
+    const fromAt = portalOptionalInstant(req.from_at) || (fromDate ? fromDate + "T00:00:00.000Z" : null);
+    const toAt = portalOptionalInstant(req.to_at) || (toDate ? new Date(Date.parse(toDate + "T00:00:00.000Z") + 864e5).toISOString() : null);
+    if (!fromAt || !toAt) return portalError(400, "from_at/to_at or from_date/to_date are required");
     const scope = String(req.scope || "all").trim() || "all";
     const datasets = Array.isArray(req.datasets) ? req.datasets.map((d) => String(d)) : [];
     const legalBasis = String(req.legal_basis || "");
     const refDocNo = String(req.reference_doc_no || "").trim();
     const reason = String(req.reason || "").trim();
+    const format = String(req.export_format || "json");
     const res = nk.sqlQuery(
-      "SELECT log_economy.create_regulatory_export_job($1::uuid,$2::uuid,$3,$4::date,$5::date,$6::text[],$7,$8,$9) AS job",
-      [ctx.userId, targetUserId, scope, fromDate, toDate, datasets, legalBasis, refDocNo, reason]
+      "SELECT log_economy.create_regulatory_export_job_v2($1::uuid,$2::uuid,$3,$4::timestamptz,$5::timestamptz,$6::text[],$7,$8,$9,$10) AS job",
+      [ctx.userId, targetUserId, scope, fromAt, toAt, datasets, format, legalBasis, refDocNo, reason]
     );
     return JSON.stringify({ success: true, data: parseJsonb((_a = res[0]) == null ? void 0 : _a.job) });
   } catch (error) {

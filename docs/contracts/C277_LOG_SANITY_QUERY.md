@@ -1,6 +1,44 @@
 # C277 — Log, Sanity Check and Query
 
-Version: 1.155.4 | Status: IN_PROGRESS | Updated: 2026-12-12
+Version: 1.156.1 | Status: IN_PROGRESS | Updated: 2026-12-13
+
+## Late terminal matches and user evidence export (2026-12-13)
+
+Missing S3 objects are moved from the active verified catalog to
+`cold_archive_unavailable` only after exact key/SHA and absence of hot match/wave
+rows are checked. Their original catalog metadata remains queryable. Active
+verification reports the known unavailable count separately; affected user
+exports fail explicitly. This is a provenance quarantine, not evidence recovery.
+
+Cold match exports are content addressed and record the exact `match_id` set after
+S3 readback. A later terminal transition on an already exported UTC day triggers
+re-export, merging verified prior Parquet rows with hot rows. Database deletion of
+a match requires membership in the currently catalogued file. Existing days must
+be re-exported to populate membership before pruning resumes.
+
+Regulatory export accepts an inclusive `from_at` and exclusive `to_at` in UTC,
+plus `export_format=json|md`. Date-only callers retain whole UTC day semantics.
+The ZIP preserves machine-readable JSON/CSV and per-file SHA-256 in `manifest.json`.
+Markdown mode adds Vietnamese narratives by dataset, named account, Vietnam time,
+stable IDs and provenance. The narrative is a view of source evidence, not a new
+event. No login sentence is inferred from account creation or match start because
+there is no authoritative login-event source in C277. Selectable datasets now
+include resource operations, command receipts and combat pouch operations. Where
+a receipt has expired, the export labels its durable operation evidence as derived
+instead of claiming an original receipt. Historical coverage still depends on the
+archive being available and complete.
+
+## Dev receipt maintenance and combat pouch checkpoint (2026-12-13)
+
+The local receipt task previews eligible rows, then calls the bounded SQL prune
+function only when explicitly run with `--apply`; the SQL hold and durable
+operation hash remain authoritative. A `settle_combat_items` checkpoint
+(`close=false`) returns `{success:true,closed:false}` and stores that compact
+receipt. Reserve and final close still return inventory. Historical checkpoint
+receipts with inventory remain replayable. Dev recovery rebuilds the worker
+venv and private configuration from live services, then verifies exporter and
+compactor roles before reenabling their schedules. The independent receipt
+task is limited to 1,000 rows per five-minute run.
 
 ## User correction: no gameplay resume (2026-11-25)
 
@@ -2270,6 +2308,9 @@ fences mutation. The client performs no local debit on failure.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.156.1 | 2026-12-13 | Quarantine four missing local-dev cold objects with original metadata; report active verification and known unavailable separately; fail affected exports explicitly. |
+| 1.156.0 | 2026-12-13 | Guard match pruning by verified cold-file membership; re-export late terminal matches with prior rows; add precise UTC user export, extra evidence datasets and Vietnamese Markdown presentation with provenance. |
+| 1.155.5 | 2026-12-13 | Restore local worker venv/private config and both scheduled tasks; add bounded receipt pruning with preview and hold checks; omit repeated inventory from new combat pouch checkpoint receipts while preserving replay and full reserve/close responses. |
 | 1.155.4 | 2026-12-12 | Allow authenticated configuration reads before economy onboarding. Profile loading still owns onboarding and economy writes require admission. |
 | 1.155.3 | 2026-12-07 | Store selected wave inputs by immutable pack reference, hydrate inside SQL start, and fetch the active encounter by reference before Godot combat. |
 | 1.155.2 | 2026-12-07 | Freeze selected canonical mode only, deduplicate repeated skill lists and unreferenced skill levels, and return a selected-mode encounter while retaining immutable pack replay. |
