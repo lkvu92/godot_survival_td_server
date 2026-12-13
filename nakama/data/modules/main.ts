@@ -312,6 +312,10 @@ function complianceCombatGate(id:string,ctx:nkruntime.Context,nk:nkruntime.Nakam
 function linkedRpc_health_heartbeat(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return accountGuardedRpc('health_heartbeat', healthHeartbeat)(ctx, logger, nk, payload);
 }
+function diagnosticRpc_admin_hero_balance_x_save(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
+    return withRpcDiagnostics("admin_hero_balance_x_save", rpcAdminHeroBalanceSave)(ctx,logger,nk,payload);
+}
+
 function linkedRpc_admin_asset_trace(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
     return accountGuardedRpc('admin_asset_trace',adminAssetTrace)(ctx,logger,nk,payload);
 }
@@ -1382,6 +1386,7 @@ function InitModule(
     initializer.registerRpc("admin_regulatory_export_download", diagnosticRpc_admin_regulatory_export_download);
     initializer.registerRpc("admin_log_health_summary", diagnosticRpc_admin_log_health_summary);
     initializer.registerRpc("admin_portal_catalog_get", diagnosticRpc_admin_portal_catalog_get);
+    initializer.registerRpc("admin_hero_balance_x_save", diagnosticRpc_admin_hero_balance_x_save);
     initializer.registerRpc("admin_order_list", diagnosticRpc_admin_order_list);
     initializer.registerRpc("admin_order_get", diagnosticRpc_admin_order_get);
     initializer.registerRpc("admin_order_recovery_get", diagnosticRpc_admin_order_recovery_get);

@@ -3,6 +3,11 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const root=path.resolve(__dirname,'..'),workspace=path.dirname(root);
 const resilience=require('./late_arc_resilience.cjs');
 const actors=[['WK','phe_linh_ma_khuyen','Phệ Linh Ma Khuyển','fast','wood',2200,175,28,70,3,.5,145,85],['AS','liet_khong_ma_anh','Liệt Không Ma Ảnh','fast','metal',1800,190,22,60,3.5,.4,155,90],['MG','luyen_gioi_ma_su','Luyện Giới Ma Sư','ranger','water',2600,200,30,90,3.3,.6,105,280],['GT','tran_gioi_thi_ma','Trấn Giới Thi Ma','tanker','earth',8000,230,80,280,4,2,82,90],['DR','thien_khong_ma_long','Thiên Không Ma Long','boss','fire',45000,500,65,7000,7,1.5,110,340],['EM','phe_gioi_ma_hoang','Phệ Giới Ma Hoàng','boss','metal',60000,600,80,9000,8,1.8,90,340]];
+const balanceX = [
+ {from_level:1,to_level:30,factor:0.85},
+ {from_level:31,to_level:50,factor:1},
+ {from_level:51,to_level:10000,factor:1.15},
+];
 const passive=new Set(['WK-3','WK-4','AS-4','MG-4','GT-3','GT-4','DR-4','EM-4']);
 const support=new Set(['MG-3','GT-2']);
 const coefficient={'WK-B':1,'WK-1':1.9,'WK-2':.45,'AS-B':1,'AS-1':.85,'AS-2':.8,'AS-3':1.2,'MG-B':1,'MG-1':.7,'MG-2':.5,'GT-B':1.15,'GT-1':1.4,'DR-B':1.1,'DR-1':.85,'DR-2':1.8,'DR-3':.7,'EM-B':1.2,'EM-1':1.6,'EM-2':.65,'EM-3':1.7};
@@ -58,7 +63,7 @@ function build(){
   const arcId=arc===9?'arc_thien_ma_xam_lan':'arc_thien_ma_do_bo',start=arc===9?71:81;
   result.arcs.push({id:arcId,display_name:arc===9?'Thiên Ma Giá Lâm · Sơ Xâm':'Thiên Ma Giá Lâm · Đổ Bộ',description:arc===9?'Thiên ngoại ma đầu xé khe vị diện, quân tiên phong xâm lấn tiên giới.':'Đại quân vị diện chính thức đổ bộ, pháp tắc thiên địa rung chuyển.',level_min:start,level_max:start+9,order:arc,enabled_if:{type:'always'},element:'',enemy_visual_scale_multiplier:1,boss_skill_ids:[],stage_ids:Array.from({length:10},(_,i)=>`stage_${arc}_${String(i+1).padStart(2,'0')}`)});
   for(const [code,slug,name,role,element,hp,atk,def,ghp,gatk,gdef,speed,range] of actors){const id=`arc${arc}_${slug}`,f=arc===10?1.15:1;
-   result.species[id]={display_name:name+(arc===10?' · Chinh Giới':' · Tiên Phong'),visual_definition_id:id,role,base_attributes:{hp:hp*f,atk:atk*f,def:def*f,move_speed:speed*(role==='boss'?1.15:1),attack_speed:.66,attack_range:range,projectile_speed:340,crit_rate:0,crit_damage:1.5,regen_percent_per_10s:0},growth_per_level:{hp:ghp*f*1.30,atk:gatk*f*1.15,def:gdef*f*1.15,move_speed:0,attack_speed:0,attack_range:0},reward:{exp:1,gold:100}};
+   result.species[id]={display_name:name+(arc===10?' · Chinh Giới':' · Tiên Phong'),visual_definition_id:id,role,base_attributes:{hp:hp*f,atk:atk*f,def:def*f,move_speed:speed*(role==='boss'?1.15:1),attack_speed:.66,attack_range:range,projectile_speed:340,crit_rate:0,crit_damage:1.5,regen_percent_per_10s:0},balance_x:balanceX,growth_per_level:{hp:ghp*f*1.30,atk:gatk*f*1.15,def:gdef*f*1.15,move_speed:0,attack_speed:0,attack_range:0},reward:{exp:1,gold:100}};
    result.species[id]=resilience.scale(result.species[id],arc);
   }
   for(let i=1;i<=10;i++){const id=`stage_${arc}_${String(i).padStart(2,'0')}`,level=start+i-1,bossStage=[5,10].includes(i),number=(arc===9?70:80)+i;

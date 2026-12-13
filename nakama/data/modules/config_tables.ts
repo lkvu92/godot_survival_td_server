@@ -70,6 +70,8 @@ function createGameConfigTables(nk: nkruntime.Nakama, logger: nkruntime.Logger) 
     } catch (e) {
     }
 
+    nk.sqlExec("ALTER TABLE game_heroes ADD COLUMN IF NOT EXISTS balance_x JSONB NOT NULL DEFAULT '[]'", []);
+
     // ── enemies ──
     nk.sqlExec(`
         CREATE TABLE IF NOT EXISTS game_enemies (

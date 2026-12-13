@@ -23,6 +23,7 @@ function fixture(){
  const document=()=>({id:source.stage[0].id,arc_id:source.stage[0].arc_id,display_name:source.stage[0].display_name,
   stage_rules:source.stage[0].stage_rules,waves:source.waves.map(w=>({id:w.wave_id,display_name:w.display_name,entries:clone(w.entries)}))});
  context.campaignRunPlan=()=>{if(state.broken)throw Error('fixture plan error');return get('campaignResolve')(document(),source.framework[0].value,'normal',get('campaignPlanSeed')(run),'catalog-v1');};
+ f.nk.__readStaminaLimits=()=>({stamina_max:30});
  const sql=f.nk.sqlQuery;
  f.nk.storageRead=requests=>{state.reads++;return requests.flatMap(r=>{
   if(state.active&&r.collection==='player_stage_runs')return [{collection:r.collection,key:r.key,userId:owner,version:'run-v1',value:{run_id:run,status:'active',expires_at_ms:Date.now()+60000,stage_id:'stage_fixture',difficulty_id:'normal',start_request_id:request.request_id}}];
@@ -45,6 +46,16 @@ assert.equal(JSON.parse(result.response).talisman.item_id,'talisman_1');assert.e
 assert.equal(result.prepared.run.value.talisman.max_uses,3);assert.deepEqual(clone(result.prepared.run.value.than_luan_snapshot),{});
 assert(!JSON.stringify(result).includes('old lookup'));
 checks.push('actual_admission_and_coherent_snapshot_form_read_only_cas_bundle_with_frozen_projections');
+f=fixture();
+f.f.base.profile.value.stamina=30;
+f.f.base.profile.value.last_stamina_update=1;
+const debitStartedAt=Math.floor(Date.now()/1000);
+result=f.call();
+assert.equal(result.prepared.profile.value.stamina,25);
+assert(result.prepared.profile.value.last_stamina_update>=debitStartedAt);
+assert.equal(f.f.base.profile.value.last_stamina_update,1,'Debit clock is only staged in the prepared profile');
+checks.push('spending_from_full_sets_regen_clock_in_the_atomic_start_plan');
+
 f=fixture();f.state.prior='{"success":true,"match_session_id":"stored"}';assert.equal(f.call().response,f.state.prior);
 assert.equal(f.state.prepares,0);assert.equal(f.state.reads,0);assert.equal(f.f.state.calls,0);
 checks.push('committed_receipt_precedes_all_admission_source_and_snapshot_reads');

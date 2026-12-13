@@ -430,6 +430,31 @@ function validLockedEnemyCast(skill: any): boolean {
 }
 
 // C239: validate the opt-in catalog before accepting authoritative progression seed.
+interface StatBalanceBand { from_level: number; to_level: number; factor: number; }
+function validStatBalance(ranges: unknown): ranges is StatBalanceBand[] {
+    if (!Array.isArray(ranges)) return false;
+    let previousEnd = 0;
+    for (const band of ranges) {
+        if (!band || typeof band !== "object" || Object.keys(band).length !== 3 ||
+            !Number.isSafeInteger(band.from_level) || !Number.isSafeInteger(band.to_level) ||
+            band.from_level <= previousEnd || band.to_level < band.from_level || band.to_level > 10000 ||
+            !Number.isFinite(band.factor) || band.factor < 0 || band.factor > 1e6) return false;
+        previousEnd = band.to_level;
+    }
+    return true;
+}
+function statBalanceLevelFactor(ranges: StatBalanceBand[], level: number): number {
+    const band = ranges.find(row => level >= row.from_level && level <= row.to_level);
+    return level * (band?.factor ?? 1);
+}
+function applyHeroStatBalance(result: Record<string, number>, growth: Record<string, number>, ranges: StatBalanceBand[], level: number): void {
+    const factor = statBalanceLevelFactor(ranges, level);
+    for (const key of Object.keys(growth)) result[key] = Number(result[key] || 0) + growth[key] * factor;
+    const caps: Record<string, [number, number]> = {crit_rate:[0,1],crit_damage:[1,10],regen_percent_per_10s:[0,0.1],luck:[0,70]};
+    for (const key of Object.keys(caps)) {
+        if (key in result) result[key] = Math.max(caps[key][0], Math.min(caps[key][1], result[key]));
+    }
+}
 function validateEnemyFrameworkCatalog(value: any): string {
     const object = (v:any):boolean => !!v && typeof v === "object" && !Array.isArray(v);
     const nonnegative = (v:any):boolean => typeof v === "number" && Number.isFinite(v) && v >= 0;
@@ -460,6 +485,7 @@ function validateEnemyFrameworkCatalog(value: any): string {
         for (const stat of ["hp","atk","def","move_speed","attack_speed","attack_range"]) {
             if (!nonnegative(row.base_attributes[stat]) || (stat !== "def" && row.base_attributes[stat] <= 0) || !nonnegative(row.growth_per_level[stat])) return "Invalid species growth";
         }
+        if (row.balance_x !== undefined && !validStatBalance(row.balance_x)) return "Invalid species Balance X";
         for (const stat of Object.keys(row.growth_per_level)) if (!nonnegative(row.growth_per_level[stat]) || !nonnegative(row.base_attributes[stat])) return "Invalid extra growth";
         for (const stat of Object.keys(row.base_attributes)) if (!nonnegative(row.base_attributes[stat])) return "Invalid base attribute";
         for (const key of ["exp","gold"]) if (!Number.isInteger(row.reward[key]) || row.reward[key] < 0) return "Invalid species reward";
@@ -553,6 +579,7 @@ function validateSeedRequest(data: any): string {
         if ((typeof id !== "string" && typeof id !== "number") || !String(id) || ids[String(id)]) return "Missing or duplicate id";
         ids[String(id)] = true;
         if (data.table === "skills" && ["neutral","metal","water","wood","fire","earth","thunder"].indexOf(row.element) < 0) return "Missing or invalid fixed skill element";
+        if (data.table === "heroes" && row.balance_x !== undefined && !validStatBalance(row.balance_x)) return "Invalid hero Balance X";
         if (data.table === "skills" && row.id === "hero_basic_attack" && row.element !== "neutral") return "Basic attack must be neutral";
         if (data.table === "store_catalog") {
             if (typeof row.product_id !== "string" || !row.product_id || ids["product:" + row.product_id]) return "Missing or duplicate product_id";
@@ -685,6 +712,9 @@ const seedCompileRequest: nkruntime.RpcFunction = (
                     JSON.stringify(row.starting_skills || []),
                     JSON.stringify(row.skill_pool || [])
                 ]);
+                if (row.balance_x !== undefined) {
+                    write("UPDATE game_heroes SET balance_x=$2::jsonb WHERE id=$1", [row.id, JSON.stringify(row.balance_x)]);
+                }
                 inserted++;
             }
             break;

@@ -1873,7 +1873,7 @@ function prepareStageStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:str
     if(existingRuns.length&&existingRuns[0].value.status==='active'&&Number(existingRuns[0].value.expires_at_ms)>Date.now()){
         const run=existingRuns[0].value;
         if(run.match_session_id)return stageStartReply({success:false,code:'COMBAT_ACTIVE'});
-        if(typeof req.request_id==='string'&&req.request_id===run.start_request_id&&run.stage_id===stageId&&run.difficulty_id===levelId)return stageStartReply({success:true,run_id:run.run_id,encounter_plan:run.encounter_plan||null,talisman:run.talisman,than_luan_snapshot:run.than_luan_snapshot,stamina_cost:0,stamina_remaining:profile.stamina});
+        if(typeof req.request_id==='string'&&req.request_id===run.start_request_id&&run.stage_id===stageId&&run.difficulty_id===levelId)return stageStartReply({success:true,run_id:run.run_id,encounter_plan:run.encounter_plan||null,hero_growth_input:run.hero_growth_input,talisman:run.talisman,than_luan_snapshot:run.than_luan_snapshot,stamina_cost:0,stamina_remaining:profile.stamina});
         return stageStartReply({success:false,code:'COMBAT_ACTIVE',message:'Combat is active'});
     }
     const pendingPouches=nk.storageRead([{collection:"player_combat_items",key:"active",userId:ctx.userId}]);
@@ -1912,6 +1912,12 @@ function prepareStageStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:str
     const stamina = Math.max(0, Number(profile.stamina || 0));
     if (stamina < cost) return stageStartReply({ success: false, message: "Not enough stamina", stamina_cost: cost, stamina });
     profile.stamina = stamina - cost;
+    if (cost > 0) {
+        const regenCap = staminaMax(nk);
+        if (stamina >= regenCap && profile.stamina < regenCap) {
+            profile.last_stamina_update = Math.floor(Date.now() / 1000);
+        }
+    }
 	const runState = talismanCreateStageRun(nk, ctx.userId, stageId, levelId);
     runState.run.combat_items_protocol=1;
     runState.run.server_exp_multiplier_bps=typeof progressionServerExpBps==='function'?progressionServerExpBps(nk):10000;
@@ -2028,6 +2034,14 @@ function economyCampaignPrepareStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,p
         if(!/^[0-9a-f]{64}$/.test(wavePackRef))throw Error('CAMPAIGN_WAVE_PACK_UNAVAILABLE');
     }
     const runBase=Object.assign({},plannedRun),responseBase=Object.assign({},response);
+    const heroInputs=cpObject(snapshot.hero_inputs);
+    const definition=cpObject(heroInputs.definition);
+    if (Array.isArray(definition.balance_x)) {
+        const growthInput={hero_id:heroInputs.hero_id,level:heroInputs.hero_level,
+            attributes:definition.attributes,level_up_stats:definition.level_up_stats,balance_x:definition.balance_x};
+        Object.assign(runBase,{hero_growth_input:growthInput});
+        Object.assign(responseBase,{hero_growth_input:growthInput});
+    }
     if(wavePackRef){delete runBase.encounter_plan;delete responseBase.encounter_plan;}
     run.value=Object.assign({},runBase,wavePackRef?{wave_pack_ref:wavePackRef,wave_seed:wave.seed}:{encounter_plan:encounter},
         {talisman,than_luan_snapshot:aura});

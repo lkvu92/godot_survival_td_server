@@ -1504,3 +1504,20 @@ function rpcPortalLogHealthSummary(ctx:nkruntime.Context,logger:nkruntime.Logger
   return portalError(503,'Log health summary unavailable');
  }
 }
+
+function rpcAdminHeroBalanceSave(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    if (!ctx.userId || !isConfigAdmin(ctx)) return portalError(403, "Forbidden");
+    let req;
+    try { req = JSON.parse(payload); } catch (_) { return portalError(400, "Invalid JSON request"); }
+    if (!req || typeof req.hero_id !== "string" || !/^[a-zA-Z0-9_.:-]{1,160}$/.test(req.hero_id) ||
+        !validStatBalance(req.balance_x) || !validStatBalance(req.expected_balance_x)) return portalError(400, "Invalid Balance X ranges");
+    try {
+        const rows = nk.sqlQuery("SELECT public.save_hero_balance_x($1,$2::jsonb,$3::jsonb,$4) AS balance_x",
+            [req.hero_id, JSON.stringify(req.balance_x), JSON.stringify(req.expected_balance_x), ctx.userId]);
+        if (!rows.length || rows[0].balance_x == null) return portalError(409, "Hero balance changed. Reload before saving.");
+        return JSON.stringify({success:true,data:{balance_x:parseJsonb(rows[0].balance_x)}});
+    } catch (_) {
+        logger.error("Hero Balance X update failed");
+        return portalError(503, "Hero balance unavailable");
+    }
+}

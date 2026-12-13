@@ -1,6 +1,6 @@
 # C238 Hero growth balance round 2
 
-Version: 1.1.3 | Status: ACTIVE | Updated: 2026-12-04
+Version: 1.2.0 | Status: ACTIVE | Updated: 2026-12-13
 
 ## Contract
 
@@ -83,3 +83,16 @@ The user explicitly requested deployment after accepting the round-3 local rollo
 ## Production verification (2026-10-30)
 
 VERIFIED: six approved growth fields updated in production DB and remote seed; guarded before/after full-table checks preserved all other fields. Loopback and public HTTPS get_game_config return the new values; local health HTTP200. Active published settings version17 and snapshot hash unchanged; no runtime restart or player writes. Backup and public health-route observation: [production rollout report](../reports/C238_PRODUCTION_ROLLOUT.md). Fresh login/bootstrap and a new battle are required.
+
+
+## Balance X (1.2.0)
+
+Optional per-character balance_x is an ordered array of objects with from_level, to_level, and factor. Endpoints are inclusive integers 1–10000. Bands may have gaps but cannot overlap. Factor is finite and in 0–1000000. An omitted or empty array uses legacy growth. For a configured character, a gap uses factor 1. Core stats with a growth value use base + level × growth × factor, including at level 1. Hero caps still apply. Configured creeps use Balance X in place of the legacy early-level multiplier.
+
+Hero combat levels add the difference between curve values at the adjacent combat levels to the run's starting build. Persistent attributes are projected from the hero catalog. Enemy changes follow the existing draft and publish workflow. Admin hero balance writes use admin_hero_balance_x_save with hero_id, balance_x, and expected_balance_x and return the saved balance_x. Existing server bootstrap delivers the values. Missing server configuration continues to follow the existing online-only behavior.
+
+Hero seed: 1.00 at levels 1–30, 31–50 and 51–10000.
+
+| Version | Change |
+| --- | --- |
+| 1.2.0 | Add per-character growth bands, runtime and preview calculation, and admin editing. |

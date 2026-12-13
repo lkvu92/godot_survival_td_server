@@ -53,8 +53,11 @@ function mailPush(nk:nkruntime.Nakama,userId:string,id:string):void {
     try{nk.notificationSend(userId,'Hộp thư',{type:'mail_changed',mail_id:id,server_id:scope?scope.serverId:'',generation:scope?scope.generation:0},147,undefined,false);}catch(_e){/* Recovery RPC is authoritative. */}
 }
 // Ledger is immutable and retained after mail purge. Callers may batch these writes with purchase markers.
+function mailDeliveryRef(userId:string,id:string) {
+    return {collection:'player_mail_deliveries',key:id,userId};
+}
 function deliverMail(nk:nkruntime.Nakama,userId:string,input:any):any {
-    const row=mailDefinition(nk,input),marker={collection:'player_mail_deliveries',key:row.id,userId};
+    const row=mailDefinition(nk,input),marker=mailDeliveryRef(userId,row.id);
     if(nk.storageRead([marker]).length)return {id:row.id,idempotent:true};
     nk.storageWrite([Object.assign(mailWrite(row,userId),{version:'*'}),Object.assign({},marker,{value:{source_id:row.source_id,created_at_ms:row.created_at_ms},version:'*',permissionRead:0,permissionWrite:0})]);
     if(!(nk as any).__mailBatch)mailPush(nk,userId,row.id);

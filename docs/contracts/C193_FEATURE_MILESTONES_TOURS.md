@@ -1,6 +1,6 @@
 # C193 Feature milestones and matching tours
 
-Version: 1.0.3
+Version: 1.0.4
 Status: ACTIVE
 
 ## Config and authority
@@ -38,6 +38,7 @@ No new bitmap assets; AtlasRegistry/UiSkin used. Existing signal interfaces rema
 
 | Version | Date | Change |
 |---|---|---|
+| 1.0.4 | 2026-12-13 | Read-only profile reconciliation detects legacy state and missing breakthrough delivery markers. The same rules drive atomic entitlement, mailbox and tour writes. |
 | 1.0.3 | 2026-10-24 | During sweep tour select and center first campaign stage after layout; latest-unlocked focus must not override tour targets. No RPC/schema/offline changes. |
 | 1.0.2 | 2026-10-24 | VPS deploy/up/start automatically publish seeded config before active compatibility verification; explicit seed remains draft-only. Publication failure aborts deployment success. |
 | 1.0.1 | 2026-10-24 | Forward explicit local seed publication flags to seed_all; seed feature_unlocks and realm_milestones atomically from versioned JSON; reject unsupported arguments instead of silently retaining an old snapshot. |

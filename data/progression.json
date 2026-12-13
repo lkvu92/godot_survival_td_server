@@ -1785,6 +1785,11 @@
           "crit_rate": 0,
           "crit_damage": 1.5
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 78.0,
           "atk": 5.75,
@@ -1811,6 +1816,11 @@
           "crit_rate": 0,
           "crit_damage": 1.5
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 71.5,
           "atk": 6.325,
@@ -1837,6 +1847,11 @@
           "crit_rate": 0,
           "crit_damage": 1.5
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 123.5,
           "atk": 5.175,
@@ -1863,6 +1878,11 @@
           "crit_rate": 0,
           "crit_damage": 1.5
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 41.6,
           "atk": 8.05,
@@ -1889,6 +1909,11 @@
           "crit_rate": 0,
           "crit_damage": 1.5
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 84.5,
           "atk": 6.325,
@@ -1915,6 +1940,11 @@
           "crit_rate": 0,
           "crit_damage": 1.5
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 62.4,
           "atk": 6.9,
@@ -1941,6 +1971,11 @@
           "crit_rate": 0,
           "crit_damage": 1.5
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 45.5,
           "atk": 8.625,
@@ -1967,6 +2002,11 @@
           "crit_rate": 0,
           "crit_damage": 1.5
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 2340.0,
           "atk": 12.65,
@@ -1995,6 +2035,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 26.91,
           "atk": 4.6552,
@@ -2026,6 +2071,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 55.315,
           "atk": 1.45475,
@@ -2054,6 +2104,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 35.1325,
           "atk": 2.79312,
@@ -2085,6 +2140,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 131.56,
           "atk": 3.02588,
@@ -2116,6 +2176,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 560.625,
           "atk": 8.7285,
@@ -2145,6 +2210,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 784.875,
           "atk": 11.638,
@@ -2174,6 +2244,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 26.91,
           "atk": 4.6552,
@@ -2205,6 +2280,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 71.76,
           "atk": 2.67674,
@@ -2236,6 +2316,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 425.140625,
           "atk": 3.66597,
@@ -2269,6 +2354,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 71.76,
           "atk": 2.67674,
@@ -2297,6 +2387,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 26.91,
           "atk": 4.6552,
@@ -2325,6 +2420,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 71.76,
           "atk": 2.67674,
@@ -2353,6 +2453,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 35.1325,
           "atk": 2.79312,
@@ -2381,6 +2486,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 26.91,
           "atk": 4.6552,
@@ -2409,6 +2519,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 35.1325,
           "atk": 2.79312,
@@ -2437,6 +2552,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 131.56,
           "atk": 3.02588,
@@ -2465,6 +2585,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 614.087556,
           "atk": 2.481117,
@@ -2494,6 +2619,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 523.780562,
           "atk": 3.38334,
@@ -2523,6 +2653,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 26.91,
           "atk": 4.6552,
@@ -2554,6 +2689,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 55.315,
           "atk": 1.45475,
@@ -2582,6 +2722,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 35.1325,
           "atk": 2.79312,
@@ -2613,6 +2758,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 131.56,
           "atk": 3.02588,
@@ -2641,6 +2791,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 560.625,
           "atk": 8.7285,
@@ -2670,6 +2825,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 710.125,
           "atk": 11.638,
@@ -2699,6 +2859,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 35.1325,
           "atk": 2.79312,
@@ -2727,6 +2892,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 55.315,
           "atk": 1.45475,
@@ -2755,6 +2925,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 35.1325,
           "atk": 2.79312,
@@ -2786,6 +2961,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 131.56,
           "atk": 3.02588,
@@ -2817,6 +2997,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 598.0,
           "atk": 10.18325,
@@ -2846,6 +3031,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 598.0,
           "atk": 10.18325,
@@ -2875,6 +3065,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 26.91,
           "atk": 4.6552,
@@ -2906,6 +3101,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 55.315,
           "atk": 1.45475,
@@ -2934,6 +3134,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 35.1325,
           "atk": 2.79312,
@@ -2965,6 +3170,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 131.56,
           "atk": 3.02588,
@@ -2996,6 +3206,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 598.0,
           "atk": 10.18325,
@@ -3025,6 +3240,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 598.0,
           "atk": 10.18325,
@@ -3054,6 +3274,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 26.91,
           "atk": 4.6552,
@@ -3085,6 +3310,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 55.315,
           "atk": 1.45475,
@@ -3113,6 +3343,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 35.1325,
           "atk": 2.79312,
@@ -3144,6 +3379,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 131.56,
           "atk": 3.02588,
@@ -3175,6 +3415,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 598.0,
           "atk": 10.18325,
@@ -3204,6 +3449,11 @@
           "crit_damage": 1.5,
           "regen_percent_per_10s": 0
         },
+        "balance_x": [
+          {"from_level": 1, "to_level": 30, "factor": 0.85},
+          {"from_level": 31, "to_level": 50, "factor": 1},
+          {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        ],
         "growth_per_level": {
           "hp": 598.0,
           "atk": 10.18325,

@@ -26,6 +26,11 @@ function cpHeroAttributes(hero: any, level: number, progression: any): any {
     const result = Object.assign({}, cpObject(hero.attributes));
     const growth = cpObject(hero.level_up_stats);
     const cap = cpNumber(cpObject(progression.persistent_leveling).max_hero_level, 1);
+    const ranges = cpArray(hero.balance_x);
+    if (ranges.length) {
+        applyHeroStatBalance(result, growth, ranges, cpClamp(Math.floor(level), 1, cap));
+        return result;
+    }
     const multiplicative = ["hp", "atk", "def", "move_speed", "attack_speed", "attack_range"];
     for (let i = 1; i < cpClamp(Math.floor(level), 1, cap); i++) {
         for (const key of Object.keys(growth)) result[key] = multiplicative.indexOf(key) >= 0
@@ -252,7 +257,7 @@ function readCombatPowerCatalog(nk: nkruntime.Nakama): any {
     const config = nk.sqlQuery("SELECT value FROM game_config WHERE key='progression'",[]);
     const prog = srOverlayProgression(nk,config.length?cpObject(config[0].value):{});
     return {progression:typeof mrdOverlayProgression === "function" ? mrdOverlayProgression(nk, prog) : prog,
-        heroes:nk.sqlQuery("SELECT id, element, auto_basic_attack, price, attributes, level_up_stats, starting_skills FROM game_heroes ORDER BY id",[]),
+        heroes:nk.sqlQuery("SELECT id, element, auto_basic_attack, price, attributes, level_up_stats, balance_x, starting_skills FROM game_heroes ORDER BY id",[]),
         skills:nk.sqlQuery("SELECT id, levels, cast_config, skill_class FROM game_skills ORDER BY id",[]),
         items:nk.sqlQuery("SELECT id, category, attributes FROM game_items WHERE category='talisman' ORDER BY id",[])};
 }

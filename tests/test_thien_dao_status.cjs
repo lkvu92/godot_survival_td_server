@@ -46,8 +46,9 @@ result = JSON.parse(status({ userId }, null, nk, request));
 assert.equal(result.eligibility.eligible, true);
 assert.equal(result.boss.hp, '90000000');
 assert.equal(result.benefits.level_cap, 99);
-assert.equal(result.combat_ready,false);
+assert.equal(result.combat_ready,true);
 assert.equal(JSON.parse(status({userId,env:{THIEN_DAO_COMBAT_READY:'true'}},null,nk,request)).combat_ready,true);
+assert.equal(JSON.parse(status({userId,env:{THIEN_DAO_COMBAT_READY:'false'}},null,nk,request)).combat_ready,false);
 let joined = null, left = null;
 nk.streamUserJoin = (user, session, stream, hidden, persistent) => {joined = {user,session,stream,hidden,persistent};return true;};
 nk.streamUserLeave = (user, session, stream) => {left = {user,session,stream};};
@@ -70,7 +71,7 @@ nk.sqlQuery = (sql, args) => {
 vm.runInContext('thienDaoBuildCombat=()=>({attributes:{hp:1,atk:1}})', context);
 const startRequest = JSON.stringify({ server_id: 's001', generation: 2,
   hero_id: 'hero_1', request_id: 'request_0001', max_attempts: 99 });
-assert.equal(JSON.parse(start({ userId, env: {} }, null, nk, startRequest)).reason, 'COMBAT_NOT_READY');
+assert.equal(JSON.parse(start({ userId, env: { THIEN_DAO_COMBAT_READY: 'false' } }, null, nk, startRequest)).reason, 'COMBAT_NOT_READY');
 assert.equal(admissionArgs, undefined); // Readiness failure cannot debit weekly attempts.
 assert.equal(JSON.parse(start({ userId, env: { THIEN_DAO_COMBAT_READY: 'true' } }, null, nk, JSON.stringify({ server_id: 's001', generation: 2,
   hero_id: 'hero_1', request_id: 'request_0001', max_attempts: 99 }))).success, true);

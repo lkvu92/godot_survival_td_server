@@ -1,6 +1,7 @@
 // C144 acceptance exercises compiled production functions with atomic versioned Storage.
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert');
 const clone=x=>JSON.parse(JSON.stringify(x));let now=1800000000000,db,revision=0,crash='',race=null,sequence=0;
+const notifications=[];
 class Clock extends Date{static now(){return now;}}
 const c=vm.createContext({Date:Clock});
 for(const file of ['progression_rpc','resource_rpc','sweep_rpc'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../nakama/data/modules/build',file+'.js'),'utf8'),c);
@@ -19,12 +20,12 @@ const nk={
   if(race){const hook=race;race=null;hook();}
   if(crash==='before'){crash='';throw Error('worker crash before commit');}
   // Validate all before mutating any; same transaction semantics as Nakama Storage.
-  for(const w of writes){const old=db[id(w)];if(w.version==='*'?!!old:!old||old.version!==w.version)throw Error('CAS_CONFLICT');}
+  for(const w of writes){const old=db[id(w)];if(w.version==='*'?!!old:!old||old.version!==w.version)throw Error('Storage write rejected - version check failed.');}
   for(const w of writes)row(w.collection,w.key,w.value);
   if(crash==='after'){crash='';throw Error('worker crash after commit');}
   return writes.map(w=>({collection:w.collection,key:w.key,userId:'u',version:db[id(w)].version}));
  },
- notificationSend(){throw Error('disconnected socket');},
+ notificationSend(_user,_subject,content){notifications.push({...clone(content),committedVersion:profile().sweep.state_version});throw Error('disconnected socket');},
  sqlQuery(sql,args){
   if(sql.includes('FROM game_config') && sql.includes("'progression'"))return[{value:clone(require('../data/progression.json'))}];
   if(sql==='SELECT id, level_min, sort_order FROM game_arcs ORDER BY sort_order')return[{id:'arc_1',level_min:1,sort_order:1}];
@@ -80,7 +81,7 @@ reset();let req=request();assert(rpc('startSweep',req).success);const once=clone
 for(const stage_id of ['stage_1_1','stage_boss_fixture','stage_ruins_fixture','stage_tower_fixture','stage_0_admin_test'])for(const level_id of ['normal','epic','legend'])assert.equal(rpc('startStage',{combat_items_protocol:1,stage_id,level_id}).code,'SWEEP_ACTIVE',stage_id+':'+level_id);
 assert.equal(rpc('tribulationAction',{combat_items_protocol:1,action:'start',hp_ratio:1}).code,'SWEEP_ACTIVE');
 reset();let combatResult;race=()=>{combatResult=rpc('startStage',{combat_items_protocol:1,stage_id:'stage_1_1',level_id:'normal'});};assert.equal(rpc('startSweep',request()).success,false);assert(combatResult.success);assert.equal(profile().sweep,undefined);
-reset();let sweepResult;race=()=>{sweepResult=rpc('startSweep',request());};assert.throws(()=>rpc('startStage',{combat_items_protocol:1,stage_id:'stage_1_1',level_id:'normal'}),/CAS/);assert(sweepResult.success);assert.equal(db['player_stage_runs:active'].value.status,'settled');
+reset();let sweepResult;race=()=>{sweepResult=rpc('startSweep',request());};assert.throws(()=>rpc('startStage',{combat_items_protocol:1,stage_id:'stage_1_1',level_id:'normal'}),/version check failed/);assert(sweepResult.success);assert.equal(db['player_stage_runs:active'].value.status,'settled');
 // Worker catch-up is bounded even after a long outage.
 reset();start(10);now+=900000;process();assert.equal(profile().sweep.completed_rounds,4);assert.equal(profile().sweep.status,'running');process();assert.equal(profile().sweep.completed_rounds,8);process();assert.equal(profile().sweep.completed_rounds,10);assert.equal(profile().activity,undefined);
 // Replay spending at its original deadline before applying offline regeneration.
@@ -151,12 +152,99 @@ crash='before';assert(!rpc('finishSweep',{session_id:instant.session_id,max_cost
 crash='after';assert(!rpc('finishSweep',{session_id:instant.session_id,max_cost_gems:15}).success);assert.equal(profile().resources.gems,5);
 saved=clone(db);assert(rpc('finishSweep',{session_id:instant.session_id,max_cost_gems:15}).success);assert.deepEqual(db,saved);
 reset();instant=start(3);profile().resources.gems=20;
-race=()=>{process();}; // Worker may commit first; entire finish transaction must fail CAS.
-now+=90000;saved=clone(db);
-assert(!rpc('finishSweep',{session_id:instant.session_id,max_cost_gems:15}).success);
-assert.equal(profile().resources.gems,20);assert.equal(profile().sweep.completed_rounds,1);
-assert(rpc('finishSweep',{session_id:instant.session_id,max_cost_gems:10}).success);assert.equal(profile().resources.gems,10);
-console.log('PASS instant finish: quote, due-round exclusion, all rewards, insufficient funds, consent limit, atomic pre/post crash, replay and worker CAS race');
+race=()=>{process();};
+now+=90000;
+const noticeCount=notifications.length;
+finished=rpc('finishSweep',{session_id:instant.session_id,max_cost_gems:10});
+assert(finished.success,JSON.stringify(finished));
+assert.equal(profile().resources.gems,10);
+assert.deepEqual(profile().sweep.receipts.map(r=>r.round_index),[1,2,3]);
+assert.deepEqual(notifications.slice(noticeCount).map(n=>n.state_version),[2,4]);
+
+reset();
+profile().resources.gems=20;
+instant=start(3);
+race=()=>row('player_profiles','main',{...profile(),resources:{...profile().resources,gems:5}});
+const beforeInsufficient=notifications.length;
+assert.equal(rpc('finishSweep',{session_id:instant.session_id,max_cost_gems:15}).code,'INSUFFICIENT_GEMS');
+assert.equal(profile().resources.gems,5,'Only the competing transaction changed the balance');
+assert.equal(profile().sweep.receipts.length,0);
+assert.equal(notifications.length,beforeInsufficient);
+
+
+reset();
+profile().stamina=100;
+profile().resources.gems=500;
+items()[0].quantity=100;
+instant=start(100);
+let writesAttempted=0;
+const interfere=()=>{
+    writesAttempted++;
+    row('player_profiles','main',profile());
+    if(writesAttempted<2)race=interfere;
+};
+race=interfere;
+saved=clone(db);
+const beforeConflict=notifications.length;
+assert.match(rpc('finishSweep',{session_id:instant.session_id,max_cost_gems:500}).code,/version check failed/);
+assert.equal(writesAttempted,2);
+assert.equal(notifications.length,beforeConflict);
+assert.deepEqual(Object.values(db).map(r=>r.value),Object.values(saved).map(r=>r.value));
+finished=rpc('finishSweep',{session_id:instant.session_id,max_cost_gems:500});
+assert(finished.success,JSON.stringify(finished));
+assert.equal(profile().resources.gems,0);
+assert.equal(profile().sweep.state_version,101);
+assert.equal(new Set(profile().sweep.receipts.map(r=>r.receipt_id)).size,100);
+assert.equal(notifications.length,beforeConflict+1);
+assert.equal(notifications.at(-1).state_version,101);
+assert.equal(notifications.at(-1).committedVersion,101);
+
+reset();
+profile().stamina=30;
+profile().last_stamina_update=1;
+start(2);
+now+=90000;
+process();
+assert.equal(profile().stamina,29);
+assert.equal(profile().last_stamina_update,Math.floor(now/1000));
+console.log('PASS instant finish: bounded CAS retry, 100-round receipts, no notification before commit, stamina debit clock');
+
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../nakama/data/modules/build/player_rpc.js'),'utf8'),c);
+vm.runInContext(`
+    canonicalHeroStates=(_nk,source)=>source.heroes;
+    progressionReconcileArcModes=()=>false;
+`,c);
+c.buildMonetizationResponse=()=>({vip:{}});
+c.monetizationMode=()=>'mock';
+const queries=nk.sqlQuery;
+nk.sqlQuery=(sql,args)=>sql.includes('EXTRACT(EPOCH FROM NOW())')?[{now:Math.floor(now/1000)}]:queries(sql,args);
+reset();
+Object.assign(profile(),{display_name:'Sweep fixture',name_changes_used:0,avatar_url:'hero_1',unlocked_arcs:['arc_0'],stamina:100});
+profile().unlocked_stages.unshift({stage_id:'stage_0_1',unlocked_levels:['normal','epic','legend']});
+profile().resources.gems=500;
+items()[0].quantity=100;
+db['player_heroes:states'].value.heroes[0].next_level_exp=100000;
+row('player_identity','name',{display_name:profile().display_name,name_changes_used:0});
+row('player_settings','prefs',{ready:true});
+instant=start(100);
+const beforeInterleave=db['player_profiles:main'].version;
+let loads=0;
+race=()=>{
+    for(let index=0;index<8;index++){
+        now+=1000;
+        assert.equal(rpc('loadPlayerProfile').profile.stamina,100);
+        loads++;
+    }
+    assert.equal(db['player_profiles:main'].version,beforeInterleave);
+};
+finished=rpc('finishSweep',{session_id:instant.session_id,max_cost_gems:500});
+assert(finished.success,JSON.stringify(finished));
+assert.equal(loads,8);
+assert.equal(profile().sweep.receipts.length,100);
+assert.equal(profile().resources.gems,0);
+nk.sqlQuery=queries;
+console.log('PASS one 100-round commit with eight real profile loads interleaved before CAS');
+
 
 // Catalog projection must not re-read/re-decode published rules for every loot line.
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../nakama/data/modules/build/config_rpc.js'),'utf8'),c);

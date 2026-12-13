@@ -54,7 +54,7 @@ const transitionNk = { sqlQuery: (_sql, args) => { transitions++; return [{resul
 const command = JSON.stringify({server_id:'s001',generation:2,season_id:'season_1',expected_revision:'8',request_id:'pause_req_001',reason:'Review',action:'pause'});
 assert.equal(JSON.parse(transition(guest,null,transitionNk,command)).reason,'FORBIDDEN');
 assert.equal(transitions,0);
-assert.equal(JSON.parse(transition(admin,null,transitionNk,JSON.stringify({...JSON.parse(command),action:'activate'}))).reason,'COMBAT_NOT_READY');
+assert.equal(JSON.parse(transition({...admin,env:{...admin.env,THIEN_DAO_COMBAT_READY:'false'}},null,transitionNk,JSON.stringify({...JSON.parse(command),action:'activate'}))).reason,'COMBAT_NOT_READY');
 assert.equal(transitions,0);
 assert.equal(JSON.parse(transition(admin,null,transitionNk,command)).status,'paused');
 assert.equal(transitions,1);

@@ -1,5 +1,5 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert'),crypto=require('crypto');
-const root=path.resolve(__dirname,'..'),context=vm.createContext({}),modules=['resource_rpc','progression_rpc','config_rpc'];
+const root=path.resolve(__dirname,'..'),context=vm.createContext({}),modules=['resource_rpc','progression_rpc','config_rpc','seed','combat_power'];
 for(const name of modules)vm.runInContext(fs.readFileSync(path.join(root,'nakama/data/modules/build',name+'.js'),'utf8'),context);
 const get=name=>vm.runInContext(name,context),clone=value=>JSON.parse(JSON.stringify(value));
 const build=get('economyCampaignHeroInputs'),read=get('economyCampaignReadHeroInputs'),checks=[];
@@ -79,3 +79,17 @@ const report={status:'PASS',scope:'owned hero and skill input compiler; no comba
  not_covered:['equipment/combat-rule assembly','catalog revision consistency and native planner integration','handler/client routing and validated in-match skill progression','SQL wire bound before driver decode','production capacity/rollout']};
 const position=process.argv.indexOf('--output');if(position>=0)fs.writeFileSync(path.resolve(process.argv[position+1]),JSON.stringify(report,null,2)+'\n');
 console.log('PASS campaign hero inputs: '+checks.length+' groups');
+
+{
+ const {state, profile, heroes, nk} = fixture();
+ state.hero.balance_x = [{from_level:1,to_level:2,factor:0.9},{from_level:3,to_level:4,factor:1.1}];
+ const snapshot = build(nk,owner,'hero_fixture',profile,heroes);
+ assert.deepEqual(clone(snapshot.definition.balance_x),state.hero.balance_x);
+ const progression = {persistent_leveling:{max_hero_level:5}};
+ const heroStats = get('cpHeroAttributes');
+ for (const [level,factor] of [[1,0.9],[2,0.9],[3,1.1],[5,1]]) {
+  assert.equal(heroStats(state.hero,level,progression).hp,100+level*factor*1.05);
+ }
+ state.hero.balance_x[1].from_level = 2;
+ assert.throws(() => build(nk,owner,'hero_fixture',profile,heroes), /MATCH_HERO_INPUTS_INVALID/);
+}

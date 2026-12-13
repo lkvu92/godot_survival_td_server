@@ -1,3 +1,5 @@
+- [C239 Balance X](contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md) v1.9.0
+- [C238 Balance X](contracts/C238_HERO_GROWTH_BALANCE.md) v1.2.0
 - [C259 Arc 2 creep presentation balance](contracts/C259_ENEMY_CATALOG_ADMIN.md) v1.2.1: four shared creep visual sets are scaled to 50% in every encounter using those IDs.
 
 - [C018 Leaderboard](../../client/docs/contracts/C018_LEADERBOARD_SYSTEM.md) v1.5.0. Top 15, cached reads, current profile identity and bounded ingress traffic.
@@ -86,7 +88,7 @@ C250 operations: [runbook](ARCHIVE_RECOVERY_RUNBOOK.md), contract 1.0.0 TESTED_S
 - [Skill hero — thông số hiện hành 2026-10-24](HERO_SKILLS_CURRENT.md): đủ 5 hero, 20 skill; bảng level, cơ chế/asset và phần % HP Hero 5 đã chốt đủ 5 cấp.
 - [C198 Current hero documentation](contracts/C198_HERO_SKILL_DOCS_CURRENT.md) v1.0.1: đối chiếu source và thay đường dẫn ưu tiên khỏi snapshot cũ.
 - [Feature unlock operations](FEATURE_UNLOCKS.md): published settings, migration, system mail and tour ACK.
-- [C176 Feature unlocks](contracts/C176_FEATURE_UNLOCKS.md): published level gates, atomic mail and generic tours.
+- [C176 Feature unlocks](contracts/C176_FEATURE_UNLOCKS.md): v1.0.1 ACTIVE. Profile loads check eligibility and delivery markers before scheduling reconciliation. A stable load does not write player storage. Actual changes use the existing versioned write and audit paths.
 
 # Server documentation
 
@@ -176,7 +178,7 @@ C250 operations: [runbook](ARCHIVE_RECOVERY_RUNBOOK.md), contract 1.0.0 TESTED_S
 
 - [C137 Layered talisman skills](contracts/C137_LAYERED_TALISMAN_SKILLS.md): skills 16, 26-30, phase damage, statuses and four-layer assets.
 
-- [Stage campaign rules](STAGE_RULES.md): mở khóa arc/mode/stage, nhóm thưởng độc lập, một hệ đá mỗi lần clear và bảng tỷ lệ Legend boss. [C144 Stage sweep](contracts/C144_STAGE_SWEEP.md): v1.6.1 ACTIVE.
+- [Stage campaign rules](STAGE_RULES.md): mở khóa arc/mode/stage, nhóm thưởng độc lập, một hệ đá mỗi lần clear và bảng tỷ lệ Legend boss. [C144 Stage sweep](contracts/C144_STAGE_SWEEP.md): v1.6.2 ACTIVE. Instant finish can retry one confirmed version conflict using fresh state and the original max_cost_gems. When a debit leaves full stamina, regeneration starts at the debit time. Instant-finish notifications report committed state.
 
 - [Stage sweep operations](STAGE_SWEEP.md): worker deployment, recovery, queue diagnostics and HP authority.
 
@@ -257,7 +259,7 @@ C250 operations: [runbook](ARCHIVE_RECOVERY_RUNBOOK.md), contract 1.0.0 TESTED_S
 
 - [C192 Arc difficulty unlocks](contracts/C192_ARC_DIFFICULTY_UNLOCKS.md): clear all Normal in an arc for Epic and all Epic for Legend; each mode requires the previous stage in that mode.
 
-- [C193 Feature milestones/tours](contracts/C193_FEATURE_MILESTONES_TOURS.md): revised levels, matching tours and local/VPS seed/publication repair (1.0.2).
+- [C193 Feature milestones/tours](contracts/C193_FEATURE_MILESTONES_TOURS.md): v1.0.4 ACTIVE. Read-only profile reconciliation detects legacy state and missing breakthrough delivery markers. The same rules drive atomic entitlement, mailbox and tour writes.
 
 C193 1.0.3: sweep tour stage focus takes precedence over latest-unlocked scroll.
 
@@ -521,4 +523,4 @@ C225 v1.1.0: DB-only persistent caps/EXP arrays; strict config, explicit one-tim
 - C306 v0.3.0: shared boss elemental-resistance passive, Arc8/9/10 +25/+30/+40 percentage points.
 
 - [C306 v0.3.0 boss resistance evidence](reports/C306_BOSS_RESISTANCE.md)
-- [C308 Thiên Đạo Season 1](contracts/C308_THIEN_DAO_SEASON1.md) v0.2.10 IN_PROGRESS: boss chung theo server, lượt tuần, EXP/cap, thưởng thắng/thua trực tiếp, thư quà một lần khi boss chết và thông báo khiêu chiến; nghiệm thu end-to-end còn chờ.
+- [C308 Thiên Đạo Season 1](contracts/C308_THIEN_DAO_SEASON1.md) v0.2.11 IN_PROGRESS: boss chung theo server, lượt tuần, EXP/cap, thưởng thắng/thua trực tiếp, thư quà một lần khi boss chết và thông báo khiêu chiến; nghiệm thu end-to-end còn chờ.

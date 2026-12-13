@@ -1,6 +1,6 @@
 # C176 Feature unlock management
 
-Version: 1.0.0 | Status: ACTIVE | Updated: 2026-10-23
+Version: 1.0.1 | Status: ACTIVE | Date: 2026-12-13
 
 System config owns feature_unlocks and realm_milestones. Server module owns
 eligibility, RPC admission, durable profile state and atomic mailbox delivery.
@@ -36,3 +36,9 @@ bootstrap/profile, under-level RPC guard, nine feature grants/mails, three prove
 realm mails, tour ACK/retry and no duplicate mail on reload. Dedicated smoke
 character only; existing user levels untouched. Physical mobile checks remain.
 See server/docs/reports/C176_LOCAL_READINESS.md. No production changes.
+
+## Changelog
+
+| Version | Date | Change |
+| --- | --- | --- |
+| 1.0.1 | 2026-12-13 | Profile loads check eligibility and delivery markers before scheduling reconciliation. A stable load does not write player storage. Actual changes use the existing versioned write and audit paths. |

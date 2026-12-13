@@ -102,3 +102,92 @@ row=read();row.value.breakthrough.history.push({level:60},{level:70});write(row.
 assert.equal(pushes,beforeNewRealms+2,'Two new committed realms send mail');
 row=read();write(row.value,row.version);assert.equal(pushes,beforeNewRealms+2,'New realm mails remain idempotent');
 console.log('PASS C225 realm 60/70: proven history required, exactly-once mail');
+
+// Run load_player_profile with the real feature and mailbox write wrappers.
+// Isolate unrelated catalog, leaderboard and monetization work.
+let serverTime=1800000000;
+const loadBase=Object.create(base);
+loadBase.sqlQuery=(sql,args)=>{
+    if(sql.includes('EXTRACT(EPOCH FROM NOW())'))return [{now:serverTime}];
+    if(sql.includes('resource_profile_scope'))return [{}];
+    return base.sqlQuery(sql,args);
+};
+const loadScope=fn('characterRuntime')(loadBase,scope);
+const loadRuntime=fn('featureRuntime')(loadScope,userId);
+vm.runInContext(`
+    canonicalHeroStates=(_nk,source)=>source.heroes.map(hero=>({
+        next_level_exp:hero.next_level_exp, exp:hero.exp, level:hero.level, owned:hero.owned, hero_id:hero.hero_id,
+    }));
+    progressionMaxHeroLevel=()=>100;
+    progressionNextHeroExp=()=>100;
+    progressionReconcileArcModes=()=>false;
+    cultivationEnsureProfile=()=>false;
+    cultivationEnsurePreview=()=>false;
+    staminaConfig=()=>({stamina_regen_interval_sec:300,stamina_regen_amount:1});
+    staminaMax=()=>30;
+    staminaClamp=(_nk,value)=>Number(value);
+`,c);
+c.sweepStaminaTime=(_profile,now)=>now;
+c.monetizationMode=()=>'mock';
+c.buildMonetizationResponse=()=>({vip:{}});
+const seedLoadRow=(collection,key,value)=>{
+    const ref={collection,key,userId};
+    const prior=loadScope.storageRead([ref])[0];
+    loadScope.storageWrite([{...ref,value,version:prior?.version||'*'}]);
+};
+const loadCtx={userId,env:{}};
+const load=()=>JSON.parse(fn('loadPlayerProfile')(loadCtx,{},loadRuntime,'{}'));
+seedLoadRow('player_identity','name',{display_name:'Test profile',name_changes_used:0});
+seedLoadRow('player_heroes','states',{heroes:[{hero_id:'hero_1',owned:true,level:1,exp:0,next_level_exp:100}]});
+seedLoadRow('player_inventory','items',{items:[]});
+seedLoadRow('player_settings','prefs',{ready:true});
+row=read();
+write({...row.value,display_name:'Test profile',name_changes_used:0,stamina:30,last_stamina_update:1,
+    unlocked_arcs:['arc_0'],unlocked_stages:[{stage_id:'stage_0_1'}],avatar_url:'hero_1'},row.version);
+const storedProfile=read().value;
+const stableFeatureState=storedProfile.feature_unlocks;
+Object.defineProperty(storedProfile,'feature_unlocks',{get:()=>copy(stableFeatureState)});
+assert.equal(fn('featureNeedsReconcile')(loadScope,userId,storedProfile),false,
+    'Reconciliation compares the state shape even if Storage returns a new object wrapper per access');
+const stableVersion=read().version;
+const stableSerial=serial;
+for(let index=0;index<5;index++){
+    serverTime+=301;
+    assert.equal(load().profile.stamina,30);
+    assert.equal(read().version,stableVersion);
+    assert.equal(serial,stableSerial,'Steady-state profile loads emit no storage writes');
+}
+const marker=fn('mailDeliveryRef')(userId,fn('mailId')(loadScope,'realm_breakthrough:70'));
+const physicalMailKey=c.characterStorageKey(scope,marker.key);
+assert(store.delete(key({...marker,key:physicalMailKey})));
+assert(store.delete(key({collection:'player_mail',key:physicalMailKey,userId})));
+const beforeBackfill=pushes;
+load();
+assert.equal(pushes,beforeBackfill+1,'Missing proven realm delivery is backfilled on load');
+assert(loadScope.storageRead([marker]).length);
+const afterBackfill=serial;
+load();
+assert.equal(serial,afterBackfill,'A committed delivery marker makes the next load read-only');
+
+row=read();
+seedLoadRow('player_profiles','main',{...row.value,stamina:27,last_stamina_update:serverTime-300,avatar_url:''});
+seedLoadRow('player_settings','prefs',{});
+const commits=[];
+c.economyProfileCommit=(_ctx,nk,command,version,profile,_reply,extras)=>{
+    commits.push(copy({command,profile,extras}));
+    nk.storageWrite([{collection:'player_profiles',key:'main',userId,version,value:profile},
+        ...extras.map(extra=>({collection:extra.collection,key:extra.key,userId,version:extra.expected_version,value:extra.value}))]);
+};
+loadRuntime.uuidv4=()=>'profile-load-test';
+loadCtx.env.LOG_ECONOMY_ENABLED='true';
+const repaired=load();
+assert.equal(repaired.profile.stamina,28);
+assert.equal(repaired.profile.avatar_url,'hero_1');
+assert.equal(commits.length,1);
+assert.equal(commits[0].command.source,'profile_load');
+assert.equal(commits[0].extras[0].collection,'player_settings');
+assert.equal(read().value.stamina,28);
+const afterRepair=serial;
+load();
+assert.equal(serial,afterRepair);
+console.log('PASS profile load: stable full stamina, realm marker backfill, and one audited stamina/repair batch');

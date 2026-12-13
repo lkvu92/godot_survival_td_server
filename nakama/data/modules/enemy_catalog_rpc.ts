@@ -230,6 +230,7 @@ function ecValidData(kind:string,id:string,data:any):string[] {
             for(const stat of EC_STATS){const value=data[group][stat];if(typeof value!=='number'||!Number.isFinite(value)||value<0||value>1e12||(group==='base_attributes'&&stat!=='def'&&value<0.001))errors.push('Invalid '+group+'.'+stat);}
             for(const stat of Object.keys(data[group]))if(typeof data[group][stat]!=='number'||!Number.isFinite(data[group][stat])||data[group][stat]<0||data[group][stat]>1e12)errors.push('Invalid stat '+stat);
         }
+        if(data.balance_x!==undefined&&!validStatBalance(data.balance_x))errors.push('Invalid Balance X ranges');
         if(!ecObject(data.reward)||['exp','gold'].some(k=>!Number.isSafeInteger(data.reward[k])||data.reward[k]<0))errors.push('Invalid reward');
         if(data.balance_profile!==undefined&&data.balance_profile!=='element_boss')errors.push('Unknown balance profile');
         if(data.presentation_variants!==undefined&&(!Array.isArray(data.presentation_variants)||data.presentation_variants.some((v:any)=>typeof v!=='string'||!EC_ID.test(v))))errors.push('Invalid presentation variants');
@@ -415,8 +416,11 @@ function ecRpc(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkruntime.Nakam
         if(action==='validate'){const projected=ecProject(draft);return JSON.stringify({success:true,data:{valid:!projected.errors.length,errors:projected.errors,counts:projected.counts,draft_revision:draft.revision}});}
         if(action==='preview'){
             const record=draft.catalog.find((r:any)=>r.id===req.enemy_id),row=record&&record.data;if(!row||!Number.isInteger(req.level)||req.level<1||req.level>Number((draft.metadata.framework||{}).max_level||200)||!Array.isArray(req.elements)||req.elements.some((e:any)=>!EC_ELEMENTS.includes(e)))return ecError(400,'Invalid preview');
-            const stats:any={};for(const stat of Object.keys(row.base_attributes))stats[stat]=row.base_attributes[stat]+(req.level-1)*(row.growth_per_level[stat]||0);
-            if(row.balance_profile==='element_boss'){if(!req.elements.length)return ecError(400,'Boss preview requires element');for(const stat of ['hp','atk','def','attack_speed','move_speed'])stats[stat]=Math.max(...req.elements.map((e:string)=>row.element_baselines[e][stat]))*(['hp','atk','def'].includes(stat)?req.level:1);}
+            const ranges = row.balance_x || [];
+            const growthFactor = ranges.length ? statBalanceLevelFactor(ranges, req.level) : req.level - 1;
+            const stats: Record<string, number> = {};
+            for (const stat of Object.keys(row.base_attributes)) stats[stat] = row.base_attributes[stat] + growthFactor * (row.growth_per_level[stat] || 0);
+            if(row.balance_profile==='element_boss'){if(!req.elements.length)return ecError(400,'Boss preview requires element');for(const stat of ['hp','atk','def','attack_speed','move_speed'])stats[stat]=Math.max(...req.elements.map((e:string)=>row.element_baselines[e][stat]))*(['hp','atk','def'].includes(stat)?statBalanceLevelFactor(ranges, req.level):1);}
             return JSON.stringify({success:true,data:{stats,stage_ids:Array.from(new Set([...draft.stage_entry.filter((r:any)=>r.active&&r.data.enemy_id===req.enemy_id).map((r:any)=>r.data.stage_id),...Object.keys(draft.metadata.campaign_stages||{}).filter(id=>draft.metadata.campaign_stages[id].document.waves.some((w:any)=>w.entries.some((e:any)=>e.species_id===req.enemy_id)))]))}});
         }
         if(typeof req.expected_revision!=='string'||!/^\d{1,18}$/.test(req.expected_revision))return ecError(400,'expected_revision decimal string required');

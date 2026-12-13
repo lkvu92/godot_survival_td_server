@@ -1756,7 +1756,7 @@ const adminThienDaoInspect = (ctx, _logger, nk, payload) => {
       GROUP BY f.season_id ORDER BY f.season_id DESC LIMIT 20`, [req.server_id, req.generation]);
   return JSON.stringify({
     success: true,
-    combat_ready: ((_b = ctx.env) == null ? void 0 : _b.THIEN_DAO_COMBAT_READY) === "true",
+    combat_ready: ((_b = ctx.env) == null ? void 0 : _b.THIEN_DAO_COMBAT_READY) !== "false",
     server: {
       server_id: server.server_id,
       display_name: server.display_name,
@@ -1876,6 +1876,7 @@ const adminThienDaoProvision = (ctx, _logger, nk, payload) => {
   return rows[0].result;
 };
 const adminThienDaoTransition = (ctx, _logger, nk, payload) => {
+  var _a;
   const denied = requireServerAdmin(ctx);
   if (denied) return denied;
   let req;
@@ -1886,7 +1887,7 @@ const adminThienDaoTransition = (ctx, _logger, nk, payload) => {
   }
   if (typeof req.server_id !== "string" || !/^[a-z][a-z0-9_]{0,31}$/.test(req.server_id) || !Number.isSafeInteger(req.generation) || req.generation < 1 || typeof req.season_id !== "string" || !/^[a-z][a-z0-9_]{0,63}$/.test(req.season_id) || typeof req.expected_revision !== "string" || !/^[1-9][0-9]{0,18}$/.test(req.expected_revision) || typeof req.request_id !== "string" || !/^[A-Za-z0-9_-]{8,100}$/.test(req.request_id) || typeof req.reason !== "string" || !req.reason.trim() || req.reason.length > 500 || ["activate", "pause", "resume"].indexOf(req.action) < 0)
     return serverFailure("INVALID_REQUEST", 400, "Invalid boss transition");
-  const combatReady = ctx.env && ctx.env.THIEN_DAO_COMBAT_READY === "true";
+  const combatReady = ((_a = ctx.env) == null ? void 0 : _a.THIEN_DAO_COMBAT_READY) !== "false";
   if ((req.action === "activate" || req.action === "resume") && !combatReady)
     return serverFailure("COMBAT_NOT_READY", 409, "Boss combat settlement is not enabled");
   const rows = nk.sqlQuery(
@@ -2741,7 +2742,7 @@ const thienDaoStatus = (ctx, logger, nk, payload) => {
       season_id: rules.season_id,
       boss: boss.length ? boss[0] : null,
       benefits: benefits[0],
-      combat_ready: ((_a = ctx.env) == null ? void 0 : _a.THIEN_DAO_COMBAT_READY) === "true",
+      combat_ready: ((_a = ctx.env) == null ? void 0 : _a.THIEN_DAO_COMBAT_READY) !== "false",
       eligibility: { level, exp, ascension_exp_required: target, progress_bps: progress, required_bps: 9999, eligible },
       attempts: {
         week_start_ms: week.start,
@@ -2782,8 +2783,9 @@ function thienDaoBuildCombat(nk, userId, heroId) {
   const equipped = cpEquipped(inventory.items, catalog.items);
   if (rawEquipped.length !== equipped.length || rawEquipped.length > 1) throw Error("COMBAT_EQUIPMENT_INCOMPLETE");
   const elementProfile = { affinities: cpObject(profile.element_affinities), levels: cpObject(profile.elements) };
+  const heroBase = hero.balance_x !== void 0 ? progressionHeroAttributes(nk, heroId, Number(state.level) || 1) : cpObject(state.current_attribute);
   const base = cpApplyEquipment(
-    cpObject(state.current_attribute),
+    heroBase,
     equipped,
     catalog.progression.combat_power,
     catalog.progression.element_combat
@@ -2800,15 +2802,16 @@ function thienDaoBuildCombat(nk, userId, heroId) {
   if (!(Number(attributes.hp) > 0) || !(Number(attributes.atk) > 0) || Object.values(attributes).some((value) => typeof value === "number" && !Number.isFinite(value))) throw Error("COMBAT_ATTRIBUTES_INVALID");
   const starting = startingSkills.map((entry) => typeof entry === "string" ? entry : (entry == null ? void 0 : entry.skill_id) || (entry == null ? void 0 : entry.id)).find((id) => typeof id === "string" && skillPool.includes(id));
   if (!starting) throw Error("COMBAT_STARTING_SKILL_MISSING");
-  const definition = {
+  const definition = __spreadProps(__spreadValues({
     id: hero.id,
     element: hero.element,
     auto_basic_attack: hero.auto_basic_attack,
     attributes: cpObject(hero.attributes),
-    level_up_stats: cpObject(hero.level_up_stats),
+    level_up_stats: cpObject(hero.level_up_stats)
+  }, cpArray(hero.balance_x).length ? { balance_x: cpArray(hero.balance_x) } : {}), {
     starting_skills: startingSkills,
     skill_pool: skillPool
-  };
+  });
   const heroLevel = Math.max(1, typeof progressionMaxHeroLevel === "function" ? Math.min(progressionMaxHeroLevel(nk), Number(state.level) || 1) : Number(state.level) || 1);
   let prep = {};
   try {
@@ -2857,7 +2860,7 @@ const thienDaoStart = (ctx, logger, nk, payload) => {
     return serverFailure("SERVER_SCOPE_REQUIRED", 409, "Select an active server character");
   if (typeof req.hero_id !== "string" || !/^[a-z][a-z0-9_]{0,79}$/.test(req.hero_id) || typeof req.request_id !== "string" || !/^[A-Za-z0-9_-]{8,100}$/.test(req.request_id))
     return serverFailure("INVALID_REQUEST", 400, "Hero and request ID required");
-  if (((_a = ctx.env) == null ? void 0 : _a.THIEN_DAO_COMBAT_READY) !== "true")
+  if (((_a = ctx.env) == null ? void 0 : _a.THIEN_DAO_COMBAT_READY) === "false")
     return serverFailure("COMBAT_NOT_READY", 503, "Boss combat is not available yet");
   let rules;
   try {
@@ -3022,7 +3025,7 @@ function thienDaoDraftApply(c, levels, attrs, baseAttrs, stateObj) {
   }
 }
 function verifyThienDaoEnvelopeReport(fightRow, report) {
-  var _a, _b, _c, _d, _e, _f, _g;
+  var _a, _b, _c, _d, _e, _f, _g, _h;
   const reject = (reason) => ({ verdict: "rejected", validatedDamage: 0, reasonCodes: [reason] });
   const flag = (reason) => ({ verdict: "flagged", validatedDamage: 0, reasonCodes: [reason] });
   if (!report || report.schema_version !== 4 || !["win", "loss", "timeout", "abandon"].includes(report.result) || !Number.isSafeInteger(report.elapsed_ms) || report.elapsed_ms < 0 || !Number.isSafeInteger(report.claimed_damage) || report.claimed_damage < 0)
@@ -3048,12 +3051,16 @@ function verifyThienDaoEnvelopeReport(fightRow, report) {
       return reject("INVALID_ENVELOPE_SCHEMA");
     const combatLevel = Math.max(1, Number(build.combat_level) || 20);
     const levelUpStats = ((_a = snapshot == null ? void 0 : snapshot.hero_definition) == null ? void 0 : _a.level_up_stats) || {};
+    const ranges = cpArray((_b = snapshot == null ? void 0 : snapshot.hero_definition) == null ? void 0 : _b.balance_x);
+    const factorDelta = ranges.length ? statBalanceLevelFactor(ranges, combatLevel) - statBalanceLevelFactor(ranges, 1) : 0;
     const multKeys = ["hp", "atk", "def", "move_speed", "attack_speed", "attack_range"];
     for (const statName of Object.keys(levelUpStats)) {
       const val = Number(levelUpStats[statName]);
       if (!Number.isFinite(val)) continue;
       const steps = combatLevel - 1;
-      if (multKeys.indexOf(statName) >= 0) {
+      if (ranges.length) {
+        attrs[statName] = Number(attrs[statName] || 0) + val * factorDelta;
+      } else if (multKeys.indexOf(statName) >= 0) {
         attrs[statName] = Number(attrs[statName] || 0) + Number(baseAttrs[statName] || 0) * (val - 1) * 0.25 * steps;
       } else {
         attrs[statName] = Number(attrs[statName] || 0) + val * steps;
@@ -3092,7 +3099,7 @@ function verifyThienDaoEnvelopeReport(fightRow, report) {
   let castCount = 0, skillBudget = 0, previousSkill = "";
   const enrage = combat.enrage || {};
   const s5 = (Array.isArray(combat.skills) ? combat.skills : []).find((skill) => (skill == null ? void 0 : skill.slot) === "s5") || {};
-  const basePdr = Math.min(0.95, Math.max(0, Number((_c = (_b = combat.than_luan) == null ? void 0 : _b.stats) == null ? void 0 : _c.persistent_damage_reduction) || 0) + Math.max(0, Number(s5.base_damage_resistance_bps) || 0) / 1e4);
+  const basePdr = Math.min(0.95, Math.max(0, Number((_d = (_c = combat.than_luan) == null ? void 0 : _c.stats) == null ? void 0 : _d.persistent_damage_reduction) || 0) + Math.max(0, Number(s5.base_damage_resistance_bps) || 0) / 1e4);
   const defender = __spreadProps(__spreadValues({}, boss), { persistent_damage_reduction: basePdr });
   const attacker = __spreadProps(__spreadValues({}, attrs), { crit_rate: 1 });
   const profile = build.element_profile || {};
@@ -3120,11 +3127,11 @@ function verifyThienDaoEnvelopeReport(fightRow, report) {
     previousSkill = row[0];
     const level = Number(levels[row[0]]);
     const definition = definitions.find((entry) => (entry == null ? void 0 : entry.id) === row[0]);
-    const levelData = (_d = definition == null ? void 0 : definition.levels) == null ? void 0 : _d[level - 1];
+    const levelData = (_e = definition == null ? void 0 : definition.levels) == null ? void 0 : _e[level - 1];
     const stats = (levelData == null ? void 0 : levelData.stats) || {};
     if (!Number.isSafeInteger(level) || level < 1 || !definition || !levelData)
       return reject("INVALID_ENVELOPE_CAST");
-    const rawCooldown = Number((_f = stats.cooldown) != null ? _f : (_e = definition.cast_config) == null ? void 0 : _e.cooldown);
+    const rawCooldown = Number((_g = stats.cooldown) != null ? _g : (_f = definition.cast_config) == null ? void 0 : _f.cooldown);
     const cooldown = rawCooldown * draftState.cooldownScale;
     if (!Number.isFinite(rawCooldown) || rawCooldown <= 0 || !Number.isFinite(cooldown) || cooldown <= 0)
       return reject("ENVELOPE_SNAPSHOT_UNAVAILABLE");
@@ -3154,7 +3161,7 @@ function verifyThienDaoEnvelopeReport(fightRow, report) {
     skillBudget += hit.damage * hitMultiplier * row[1];
   }
   const equipped = Array.isArray(snapshot.equipped_items) ? snapshot.equipped_items : [];
-  const talismanId = (_g = snapshot.talisman_skill) == null ? void 0 : _g.id;
+  const talismanId = (_h = snapshot.talisman_skill) == null ? void 0 : _h.id;
   for (let index = 0; index < talismans.length; index++) {
     const row = talismans[index];
     if (!Array.isArray(row) || row.length !== 2 || row[0] !== index + 1 || row[1] !== talismanId || equipped.length !== 1) return reject("INVALID_TALISMAN_CAST_TRACE");
@@ -3766,7 +3773,7 @@ const thienDaoSubscribe = (ctx, _logger, nk, payload) => {
         generation: scope.generation,
         season_id: rules.season_id,
         boss,
-        combat_ready: ((_a = ctx.env) == null ? void 0 : _a.THIEN_DAO_COMBAT_READY) === "true"
+        combat_ready: ((_a = ctx.env) == null ? void 0 : _a.THIEN_DAO_COMBAT_READY) !== "false"
       }
     });
   } catch (_e) {
@@ -4204,6 +4211,7 @@ function createGameConfigTables(nk, logger) {
     nk.sqlExec("ALTER TABLE game_heroes ADD COLUMN IF NOT EXISTS visual_scale REAL DEFAULT 1.0", []);
   } catch (e) {
   }
+  nk.sqlExec("ALTER TABLE game_heroes ADD COLUMN IF NOT EXISTS balance_x JSONB NOT NULL DEFAULT '[]'", []);
   nk.sqlExec(`
         CREATE TABLE IF NOT EXISTS game_enemies (
             id              TEXT PRIMARY KEY,
@@ -5302,6 +5310,28 @@ function validLockedEnemyCast(skill) {
   }
   return true;
 }
+function validStatBalance(ranges) {
+  if (!Array.isArray(ranges)) return false;
+  let previousEnd = 0;
+  for (const band of ranges) {
+    if (!band || typeof band !== "object" || Object.keys(band).length !== 3 || !Number.isSafeInteger(band.from_level) || !Number.isSafeInteger(band.to_level) || band.from_level <= previousEnd || band.to_level < band.from_level || band.to_level > 1e4 || !Number.isFinite(band.factor) || band.factor < 0 || band.factor > 1e6) return false;
+    previousEnd = band.to_level;
+  }
+  return true;
+}
+function statBalanceLevelFactor(ranges, level) {
+  var _a;
+  const band = ranges.find((row) => level >= row.from_level && level <= row.to_level);
+  return level * ((_a = band == null ? void 0 : band.factor) != null ? _a : 1);
+}
+function applyHeroStatBalance(result, growth, ranges, level) {
+  const factor = statBalanceLevelFactor(ranges, level);
+  for (const key of Object.keys(growth)) result[key] = Number(result[key] || 0) + growth[key] * factor;
+  const caps = { crit_rate: [0, 1], crit_damage: [1, 10], regen_percent_per_10s: [0, 0.1], luck: [0, 70] };
+  for (const key of Object.keys(caps)) {
+    if (key in result) result[key] = Math.max(caps[key][0], Math.min(caps[key][1], result[key]));
+  }
+}
 function validateEnemyFrameworkCatalog(value) {
   const object = (v) => !!v && typeof v === "object" && !Array.isArray(v);
   const nonnegative = (v) => typeof v === "number" && Number.isFinite(v) && v >= 0;
@@ -5328,6 +5358,7 @@ function validateEnemyFrameworkCatalog(value) {
     for (const stat of ["hp", "atk", "def", "move_speed", "attack_speed", "attack_range"]) {
       if (!nonnegative(row.base_attributes[stat]) || stat !== "def" && row.base_attributes[stat] <= 0 || !nonnegative(row.growth_per_level[stat])) return "Invalid species growth";
     }
+    if (row.balance_x !== void 0 && !validStatBalance(row.balance_x)) return "Invalid species Balance X";
     for (const stat of Object.keys(row.growth_per_level)) if (!nonnegative(row.growth_per_level[stat]) || !nonnegative(row.base_attributes[stat])) return "Invalid extra growth";
     for (const stat of Object.keys(row.base_attributes)) if (!nonnegative(row.base_attributes[stat])) return "Invalid base attribute";
     for (const key of ["exp", "gold"]) if (!Number.isInteger(row.reward[key]) || row.reward[key] < 0) return "Invalid species reward";
@@ -5427,6 +5458,7 @@ function validateSeedRequest(data) {
     if (typeof id !== "string" && typeof id !== "number" || !String(id) || ids[String(id)]) return "Missing or duplicate id";
     ids[String(id)] = true;
     if (data.table === "skills" && ["neutral", "metal", "water", "wood", "fire", "earth", "thunder"].indexOf(row.element) < 0) return "Missing or invalid fixed skill element";
+    if (data.table === "heroes" && row.balance_x !== void 0 && !validStatBalance(row.balance_x)) return "Invalid hero Balance X";
     if (data.table === "skills" && row.id === "hero_basic_attack" && row.element !== "neutral") return "Basic attack must be neutral";
     if (data.table === "store_catalog") {
       if (typeof row.product_id !== "string" || !row.product_id || ids["product:" + row.product_id]) return "Missing or duplicate product_id";
@@ -5555,6 +5587,9 @@ const seedCompileRequest = (ctx, logger, nk, payload) => {
             JSON.stringify(row.starting_skills || []),
             JSON.stringify(row.skill_pool || [])
           ]);
+          if (row.balance_x !== void 0) {
+            write("UPDATE game_heroes SET balance_x=$2::jsonb WHERE id=$1", [row.id, JSON.stringify(row.balance_x)]);
+          }
           inserted++;
         }
         break;
@@ -8497,6 +8532,7 @@ function processHero(row) {
   processSeedExtensions(row, "heroes");
   row.attributes = parseJsonb(row.attributes);
   row.level_up_stats = parseJsonb(row.level_up_stats);
+  row.balance_x = parseJsonb(row.balance_x) || [];
   row.price = parseJsonb(row.price);
   row.require = parseJsonb(row.require);
   row.skill_pool = parseJsonb(row.skill_pool);
@@ -9902,7 +9938,7 @@ const abandonRun = (ctx, _logger, nk, payload) => {
   return JSON.stringify({ success: true, profile: storedProfile ? storedProfile.value : {} });
 };
 const loadPlayerProfile = (ctx, logger, nk, payload) => {
-  var _a, _b, _c, _d, _e, _f, _g;
+  var _a, _b, _c, _d, _e, _f, _g, _h;
   const prof = ((_a = ctx.env) == null ? void 0 : _a.C277_PROFILE_TIMINGS) === "true";
   const t0 = prof ? Date.now() : 0;
   let request = {};
@@ -9962,6 +9998,7 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
         break;
     }
   }
+  const previousProfile = JSON.stringify(result.profile);
   const repairWrites = [];
   const ledgerWrites = [];
   let importedScope = "";
@@ -9991,33 +10028,10 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
       });
     }
   }
-  if (!profileObject) {
-    result.profile = defaultPlayerProfile(nk, "");
-    ensurePlayerName(nk, ctx.userId, result.profile);
-    cultivationEnsureProfile(nk, result.profile, false);
-    repairWrites.push({
-      collection: "player_profiles",
-      key: "main",
-      userId: ctx.userId,
-      value: result.profile,
-      permissionRead: 1,
-      permissionWrite: 0,
-      version: "*"
-    });
-  } else if (ensurePlayerName(nk, ctx.userId, result.profile)) {
-    repairWrites.push({
-      collection: "player_profiles",
-      key: "main",
-      userId: ctx.userId,
-      value: result.profile,
-      permissionRead: 1,
-      permissionWrite: 0,
-      version: profileObject.version
-    });
-  }
-  if (freshLogin && !(durableRun && ((_f = activeRunObject == null ? void 0 : activeRunObject.value) == null ? void 0 : _f.status) === "active") && profileObject && (result.profile.activity || {}).type === "combat") {
+  if (!profileObject) result.profile = defaultPlayerProfile(nk, "");
+  ensurePlayerName(nk, ctx.userId, result.profile);
+  if (freshLogin && !(durableRun && ((_f = activeRunObject == null ? void 0 : activeRunObject.value) == null ? void 0 : _f.status) === "active") && profileObject && ((_g = result.profile.activity) == null ? void 0 : _g.type) === "combat") {
     delete result.profile.activity;
-    if (!repairWrites.some((w) => w.collection === "player_profiles")) repairWrites.push({ collection: "player_profiles", key: "main", userId: ctx.userId, value: result.profile, version: profileObject.version, permissionRead: 1, permissionWrite: 0 });
   }
   const tPreHeroes = prof ? Date.now() : 0;
   const canonicalHeroes = canonicalHeroStates(nk, result.heroes);
@@ -10027,9 +10041,9 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
     hero.next_level_exp = next;
   }
   const tPostHeroes = prof ? Date.now() : 0;
-  const heroesChanged = !result.heroes || JSON.stringify(result.heroes.heroes || []) !== JSON.stringify(canonicalHeroes);
+  const heroesChanged = !result.heroes || economyCampaignJsonIdentity(result.heroes.heroes || []) !== economyCampaignJsonIdentity(canonicalHeroes);
   if (heroesChanged) {
-    const previousOwned = (Array.isArray((_g = result.heroes) == null ? void 0 : _g.heroes) ? result.heroes.heroes : []).filter((hero) => (hero == null ? void 0 : hero.owned) === true).map((hero) => hero.hero_id).sort();
+    const previousOwned = (Array.isArray((_h = result.heroes) == null ? void 0 : _h.heroes) ? result.heroes.heroes : []).filter((hero) => (hero == null ? void 0 : hero.owned) === true).map((hero) => hero.hero_id).sort();
     const nextOwned = canonicalHeroes.filter((hero) => hero.owned).map((hero) => hero.hero_id).sort();
     result.heroes = { heroes: canonicalHeroes, _iap_reward_ids: result.heroes && result.heroes._iap_reward_ids ? result.heroes._iap_reward_ids : [] };
     const previousHero = objects.find((obj) => obj.collection === "player_heroes");
@@ -10065,6 +10079,7 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
   }
   if (!result.settings || Object.keys(result.settings).length === 0) {
     result.settings = defaultPlayerSettings();
+    const previousSettings = objects.find((obj) => obj.collection === "player_settings");
     repairWrites.push({
       collection: "player_settings",
       key: "prefs",
@@ -10072,26 +10087,14 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
       value: result.settings,
       permissionRead: 1,
       permissionWrite: 0,
-      version: "*"
+      version: (previousSettings == null ? void 0 : previousSettings.version) || "*"
     });
   }
-  if ((progressionReconcileArcModes(nk, result.profile) || typeof sweepReconcileStageGrades === "function" && sweepReconcileStageGrades(result.profile)) && !repairWrites.some((w) => w.collection === "player_profiles")) {
-    repairWrites.push({ collection: "player_profiles", key: "main", userId: ctx.userId, value: result.profile, version: profileObject ? profileObject.version : "*", permissionRead: 1, permissionWrite: 0 });
-  }
-  if (repairWrites.length > 0) {
-    const repaired = nk.storageWrite(repairWrites);
-    if (profileObject) {
-      const profileAck = repaired.find((ack) => ack.collection === "player_profiles" && ack.key === "main");
-      if (profileAck) profileObject.version = profileAck.version;
-    }
-  }
-  const tPreMon = prof ? Date.now() : 0;
-  result.monetization = buildMonetizationResponse(nk, ctx.userId, monetizationMode(ctx));
-  const tPostMon = prof ? Date.now() : 0;
+  progressionReconcileArcModes(nk, result.profile);
+  if (typeof sweepReconcileStageGrades === "function") sweepReconcileStageGrades(result.profile);
   if (result.profile && typeof result.profile === "object" && Object.keys(result.profile).length > 0) {
-    let profileChanged = cultivationEnsureProfile(nk, result.profile, freshLogin);
-    if (typeof featureRuntime === "function") profileChanged = true;
-    if (cultivationEnsurePreview(nk, result.profile)) profileChanged = true;
+    cultivationEnsureProfile(nk, result.profile, freshLogin && !!profileObject);
+    cultivationEnsurePreview(nk, result.profile);
     const nowRows = nk.sqlQuery("SELECT EXTRACT(EPOCH FROM NOW())::BIGINT AS now", []);
     const realNow = Number(nowRows.length > 0 ? nowRows[0].now : 0);
     const now = Math.floor(sweepStaminaTime(result.profile, realNow * 1e3) / 1e3);
@@ -10099,20 +10102,16 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
     const interval = staminaRules.stamina_regen_interval_sec, amount = staminaRules.stamina_regen_amount;
     const hasLastStaminaUpdate = Number(result.profile.last_stamina_update || 0) > 0;
     const last = hasLastStaminaUpdate ? Math.max(0, Number(result.profile.last_stamina_update)) : now;
-    const currentStamina = staminaClamp(nk, result.profile.stamina);
+    const storedStamina = result.profile.stamina;
+    const currentStamina = staminaClamp(nk, storedStamina);
+    result.profile.stamina = currentStamina;
     const staminaMaxValue = staminaMax(nk);
     const ticks = currentStamina < staminaMaxValue && now > last ? Math.floor((now - last) / interval) : 0;
     if (ticks > 0 && amount > 0) {
       result.profile.stamina = Math.min(staminaMaxValue, currentStamina + ticks * amount);
       result.profile.last_stamina_update = result.profile.stamina >= staminaMaxValue ? now : last + ticks * interval;
-      profileChanged = true;
-    } else if (currentStamina >= staminaMaxValue && last !== now) {
-      result.profile.stamina = currentStamina;
-      result.profile.last_stamina_update = now;
-      profileChanged = true;
     } else if (!hasLastStaminaUpdate) {
       result.profile.last_stamina_update = now;
-      profileChanged = true;
     }
     const appliedLast = Math.max(0, Number(result.profile.last_stamina_update || now));
     const elapsedInTick = Math.max(0, now - appliedLast) % interval;
@@ -10133,12 +10132,10 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
         uArcs.push("arc_flame_frontier");
       }
       result.profile.unlocked_arcs = uArcs;
-      profileChanged = true;
     }
     if (Array.isArray(uArcs) && !uArcs.includes("arc_0")) {
       uArcs.unshift("arc_0");
       result.profile.unlocked_arcs = uArcs;
-      profileChanged = true;
     }
     const uStages = result.profile.unlocked_stages || [];
     if (Array.isArray(uStages) && !uStages.some((s) => s && s.stage_id === "stage_0_1")) {
@@ -10147,10 +10144,15 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
         unlocked_levels: ["normal", "epic", "legend"]
       });
       result.profile.unlocked_stages = uStages;
-      profileChanged = true;
     }
-    if (importedScope && (ledgerWrites.length || result.profile.stamina !== currentStamina)) {
+    if (importedScope && (ledgerWrites.length || result.profile.stamina !== storedStamina)) {
       if (!profileObject) return economyProfileError(Error("PROFILE_VERSION_CONFLICT"));
+      const extras = ledgerWrites.concat(repairWrites.map((write) => ({
+        collection: write.collection,
+        key: write.key,
+        expected_version: write.version,
+        value: write.value
+      })));
       try {
         const request2 = {
           scope: importedScope,
@@ -10159,22 +10161,30 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
           command: { profile_version: profileObject.version },
           prior: null
         };
-        economyProfileCommit(ctx, nk, request2, profileObject.version, result.profile, { success: true }, ledgerWrites);
+        economyProfileCommit(ctx, nk, request2, profileObject.version, result.profile, { success: true }, extras);
       } catch (error) {
         return economyProfileError(error);
       }
-    } else if (profileChanged && profileObject) {
-      nk.storageWrite([{
-        collection: "player_profiles",
-        key: "main",
-        userId: ctx.userId,
-        value: result.profile,
-        permissionRead: 1,
-        permissionWrite: 0,
-        version: profileObject.version
-      }]);
+      repairWrites.length = 0;
+    } else {
+      const profileChanged = previousProfile !== JSON.stringify(result.profile) && economyCampaignJsonIdentity(JSON.parse(previousProfile)) !== economyCampaignJsonIdentity(result.profile);
+      if (!profileObject || profileChanged || typeof featureNeedsReconcile === "function" && featureNeedsReconcile(nk, ctx.userId, result.profile)) {
+        repairWrites.push({
+          collection: "player_profiles",
+          key: "main",
+          userId: ctx.userId,
+          value: result.profile,
+          permissionRead: 1,
+          permissionWrite: 0,
+          version: (profileObject == null ? void 0 : profileObject.version) || "*"
+        });
+      }
     }
   }
+  if (repairWrites.length) nk.storageWrite(repairWrites);
+  const tPreMon = prof ? Date.now() : 0;
+  result.monetization = buildMonetizationResponse(nk, ctx.userId, monetizationMode(ctx));
+  const tPostMon = prof ? Date.now() : 0;
   if (result.profile && typeof writePlayerLeaderboardRecords === "function") {
     try {
       writePlayerLeaderboardRecords(nk, ctx.userId, result.profile, result.profile.display_name);
@@ -16015,7 +16025,7 @@ function prepareStageStart(ctx, nk, payload) {
   if (existingRuns.length && existingRuns[0].value.status === "active" && Number(existingRuns[0].value.expires_at_ms) > Date.now()) {
     const run = existingRuns[0].value;
     if (run.match_session_id) return stageStartReply({ success: false, code: "COMBAT_ACTIVE" });
-    if (typeof req.request_id === "string" && req.request_id === run.start_request_id && run.stage_id === stageId && run.difficulty_id === levelId) return stageStartReply({ success: true, run_id: run.run_id, encounter_plan: run.encounter_plan || null, talisman: run.talisman, than_luan_snapshot: run.than_luan_snapshot, stamina_cost: 0, stamina_remaining: profile.stamina });
+    if (typeof req.request_id === "string" && req.request_id === run.start_request_id && run.stage_id === stageId && run.difficulty_id === levelId) return stageStartReply({ success: true, run_id: run.run_id, encounter_plan: run.encounter_plan || null, hero_growth_input: run.hero_growth_input, talisman: run.talisman, than_luan_snapshot: run.than_luan_snapshot, stamina_cost: 0, stamina_remaining: profile.stamina });
     return stageStartReply({ success: false, code: "COMBAT_ACTIVE", message: "Combat is active" });
   }
   const pendingPouches = nk.storageRead([{ collection: "player_combat_items", key: "active", userId: ctx.userId }]);
@@ -16056,6 +16066,12 @@ function prepareStageStart(ctx, nk, payload) {
   const stamina = Math.max(0, Number(profile.stamina || 0));
   if (stamina < cost) return stageStartReply({ success: false, message: "Not enough stamina", stamina_cost: cost, stamina });
   profile.stamina = stamina - cost;
+  if (cost > 0) {
+    const regenCap = staminaMax(nk);
+    if (stamina >= regenCap && profile.stamina < regenCap) {
+      profile.last_stamina_update = Math.floor(Date.now() / 1e3);
+    }
+  }
   const runState = talismanCreateStageRun(nk, ctx.userId, stageId, levelId);
   runState.run.combat_items_protocol = 1;
   runState.run.server_exp_multiplier_bps = typeof progressionServerExpBps === "function" ? progressionServerExpBps(nk) : 1e4;
@@ -16210,6 +16226,19 @@ function economyCampaignPrepareStart(ctx, nk, payload) {
     if (!/^[0-9a-f]{64}$/.test(wavePackRef)) throw Error("CAMPAIGN_WAVE_PACK_UNAVAILABLE");
   }
   const runBase = Object.assign({}, plannedRun), responseBase = Object.assign({}, response);
+  const heroInputs = cpObject(snapshot.hero_inputs);
+  const definition = cpObject(heroInputs.definition);
+  if (Array.isArray(definition.balance_x)) {
+    const growthInput = {
+      hero_id: heroInputs.hero_id,
+      level: heroInputs.hero_level,
+      attributes: definition.attributes,
+      level_up_stats: definition.level_up_stats,
+      balance_x: definition.balance_x
+    };
+    Object.assign(runBase, { hero_growth_input: growthInput });
+    Object.assign(responseBase, { hero_growth_input: growthInput });
+  }
   if (wavePackRef) {
     delete runBase.encounter_plan;
     delete responseBase.encounter_plan;
@@ -16537,7 +16566,7 @@ SELECT st.stamp,
     'game_config', COALESCE((SELECT jsonb_agg(c) FROM (SELECT key, value FROM game_config) c), '[]'::jsonb),
     'remote_config_releases', COALESCE((SELECT jsonb_agg(r) FROM (SELECT config_version, snapshot, min_app_version, latest_app_version, store_url FROM remote_config_releases ORDER BY config_version DESC LIMIT 1) r), '[]'::jsonb),
     'enemy_catalog_state', COALESCE((SELECT jsonb_agg(e) FROM (SELECT revision, active_release, metadata, COALESCE(metadata->>'runtime_version', active_release::TEXT) AS version FROM enemy_catalog_state WHERE id=1 LIMIT 2) e), '[]'::jsonb),
-    'game_heroes', COALESCE((SELECT jsonb_agg(h) FROM (SELECT id, element, auto_basic_attack, basic_attack_range, price, attributes, level_up_stats, starting_skills, skill_pool FROM game_heroes ORDER BY id) h), '[]'::jsonb),
+    'game_heroes', COALESCE((SELECT jsonb_agg(h) FROM (SELECT id, element, auto_basic_attack, basic_attack_range, price, attributes, level_up_stats, balance_x, starting_skills, skill_pool FROM game_heroes ORDER BY id) h), '[]'::jsonb),
     'game_skills', COALESCE((SELECT jsonb_agg(k) FROM (SELECT id, element, skill_class, activation, skill_type, hero_level_unlock, criteria_unlock, cast_config, levels FROM game_skills ORDER BY id) k), '[]'::jsonb),
     'game_items', COALESCE((SELECT jsonb_agg(i) FROM (SELECT id, category, stackable, max_stack, attributes FROM game_items ORDER BY id) i), '[]'::jsonb),
     'game_spirit_roots', COALESCE((SELECT jsonb_agg(r) FROM (SELECT r.id, r.display_name, r.description, r.icon_id, r.max_level, r.active, r.sort_order, r.material_prefix, r.amplification_multiplier, r.use_template, COALESCE(jsonb_agg(jsonb_build_object('level',l.level,'gold_cost',l.gold_cost::TEXT,'success_rate_bps',l.success_rate_bps,'materials',l.materials,'attributes',l.attributes) ORDER BY l.level) FILTER(WHERE l.level IS NOT NULL), '[]'::jsonb) AS levels FROM game_spirit_roots r LEFT JOIN game_spirit_root_levels l ON l.root_id=r.id GROUP BY r.id ORDER BY r.sort_order, r.id) r), '[]'::jsonb),
@@ -16658,7 +16687,7 @@ function c277BuildCatalog(nk, stamp, rawBundle) {
   }
   const combatPowerCatalog = {
     progression: overlaidProgression,
-    heroes: heroesList.map((h) => ({ id: h.id, element: h.element, auto_basic_attack: h.auto_basic_attack, price: h.price, attributes: h.attributes, level_up_stats: h.level_up_stats, starting_skills: h.starting_skills })),
+    heroes: heroesList.map((h) => ({ id: h.id, element: h.element, auto_basic_attack: h.auto_basic_attack, price: h.price, attributes: h.attributes, level_up_stats: h.level_up_stats, balance_x: h.balance_x, starting_skills: h.starting_skills })),
     skills: skillsList.map((s) => ({ id: s.id, levels: s.levels, cast_config: s.cast_config, skill_class: s.skill_class })),
     items: talismanItemsList
   };
@@ -16691,6 +16720,8 @@ function c277BuildCatalog(nk, stamp, rawBundle) {
     const price = economyHeroObject(h.price);
     const freeHero = Number(price.gold || 0) <= 0 && Number(price.gems || 0) <= 0;
     const attrs = Object.assign({}, economyHeroObject(h.attributes));
+    const ranges = cpArray(h.balance_x);
+    if (ranges.length) applyHeroStatBalance(attrs, cpObject(h.level_up_stats), ranges, 1);
     attrs.luck = Math.min(70, Math.max(0, Number(attrs.luck || 0)));
     return {
       hero_id: String(h.id),
@@ -16827,7 +16858,7 @@ function c277WithStaticCatalog(nk, logger) {
       return catalog.thanLuanCfgRows;
     if (q === "SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials, persistent_damage_reduction, dot_damage_reduction, control_duration_reduction FROM game_than_luan_levels ORDER BY level ASC")
       return catalog.thanLuanLevelRows;
-    if (q === "SELECT attributes, level_up_stats FROM game_heroes WHERE id = $1" || q === "SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,starting_skills,skill_pool FROM game_heroes WHERE id=$1 LIMIT 2") {
+    if (q === "SELECT attributes, level_up_stats, balance_x FROM game_heroes WHERE id = $1" || q === "SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,balance_x,starting_skills,skill_pool FROM game_heroes WHERE id=$1 LIMIT 2") {
       const h = catalog.heroesById[String(params[0])];
       return h ? [h] : [];
     }
@@ -17294,8 +17325,9 @@ function ruinsCombatSnapshot(nk, profile, items, owned, heroId, stage, grade, us
   const level = Math.max(1, Math.min(progressionMaxHeroLevel(nk), Number(owned.level) || 1));
   const stored = cpObject(owned.current_attribute);
   const catalog = readCombatPowerCatalog(nk);
+  const hero = catalog.heroes.find((row) => row.id === heroId);
   const attributesBase = cpApplyEquipment(
-    Object.keys(stored).length ? stored : progressionHeroAttributes(nk, heroId, level),
+    (hero == null ? void 0 : hero.balance_x) === void 0 && Object.keys(stored).length ? stored : progressionHeroAttributes(nk, heroId, level),
     cpEquipped(items, catalog.items),
     catalog.progression.combat_power,
     catalog.progression.element_combat
@@ -17308,10 +17340,17 @@ function ruinsCombatSnapshot(nk, profile, items, owned, heroId, stage, grade, us
   const boss = {};
   for (const key of ["hp", "atk", "def"]) boss[key] = stage.boss_base[key] + (grade.boss_level - 1) * stage.boss_growth[key];
   boss.move_speed = (_c = stage.boss_base.move_speed) != null ? _c : 260;
-  return { attributes, boss_attributes: boss, arena, meridian_snapshot: meridianSnap, hero_element_profile: {
-    affinities: cpObject(profile.element_affinities),
-    levels: cpObject(profile.elements)
-  } };
+  return __spreadProps(__spreadValues({
+    attributes,
+    boss_attributes: boss,
+    arena,
+    meridian_snapshot: meridianSnap
+  }, (hero == null ? void 0 : hero.balance_x) !== void 0 ? { hero_growth_input: { balance_x: cpArray(hero.balance_x), level_up_stats: cpObject(hero.level_up_stats) } } : {}), {
+    hero_element_profile: {
+      affinities: cpObject(profile.element_affinities),
+      levels: cpObject(profile.elements)
+    }
+  });
 }
 function ruinsHeroDraft(nk, heroId, owned, combatLevel) {
   const combatCatalog = readCombatPowerCatalog(nk);
@@ -17928,7 +17967,7 @@ function startTrialTower(ctx, logger, nk, payload) {
   if (!hero || !state || state.owned !== true) return fail("HERO_NOT_OWNED", "B\u1EA1n ch\u01B0a s\u1EDF h\u1EEFu nh\xE2n v\u1EADt n\xE0y.");
   const level = Math.max(1, Math.min(progressionMaxHeroLevel(nk), Number(state.level) || 1));
   const storedAttributes = cpObject(state.current_attribute);
-  const demonAttributes = Object.assign({}, Object.keys(storedAttributes).length ? storedAttributes : progressionHeroAttributes(nk, req.hero_id, level));
+  const demonAttributes = Object.assign({}, hero.balance_x === void 0 && Object.keys(storedAttributes).length ? storedAttributes : progressionHeroAttributes(nk, req.hero_id, level));
   const heroElementProfile = { affinities: Object.assign({}, cpObject(profile.element_affinities)), levels: Object.assign({}, cpObject(profile.elements)) };
   const zeroRoots = {};
   for (const key of Object.keys(heroElementProfile.affinities).concat(Object.keys(heroElementProfile.levels))) zeroRoots[key] = 0;
@@ -17963,7 +18002,7 @@ function startTrialTower(ctx, logger, nk, payload) {
   demonElementProfile.affinities[hero.element] = demonElementProfile.affinities[demonElement] || 0;
   demonElementProfile.affinities[demonElement] = originalAffinity;
   const issued = talismanCreateStageRun(nk, ctx.userId, "stage_trial_tower", "floor_" + req.floor);
-  const run = Object.assign(issued.run, {
+  const run = Object.assign(issued.run, __spreadProps(__spreadValues({
     request_id: req.request_id,
     floor: req.floor,
     hero_id: req.hero_id,
@@ -17974,7 +18013,8 @@ function startTrialTower(ctx, logger, nk, payload) {
     meridian_snapshot: meridianSnap,
     stat_multiplier: status.snapshot.floors[req.floor - 1].stat_multiplier,
     speed_multiplier: status.snapshot.floors[req.floor - 1].speed_multiplier,
-    combat_rules: rules,
+    combat_rules: rules
+  }, hero.balance_x !== void 0 ? { hero_growth_input: { balance_x: cpArray(hero.balance_x), level_up_stats: cpObject(hero.level_up_stats) } } : {}), {
     demon_attributes: demonAttributes,
     hero_element_profile: heroElementProfile,
     demon_element_profile: demonElementProfile,
@@ -17989,7 +18029,7 @@ function startTrialTower(ctx, logger, nk, payload) {
     skill_unlock_version: 5,
     card_category_weights: cardOfferWeights(readCombatPowerCatalog(nk).progression),
     arena
-  });
+  }));
   profile.activity = { type: "combat", activity_id: run.run_id };
   try {
     return towerWrite(ctx, nk, operation, [
@@ -18973,12 +19013,15 @@ function economyCampaignReadHeroInputs(input) {
   economyHeroNumericMap(data.element_affinities, true);
   if (data.root_levels !== null) economyHeroNumericMap(data.root_levels, true, true);
   const definition = economyHeroObject(data.definition);
-  economyHeroKeys(definition, ["element", "auto_basic_attack", "basic_attack_range", "attributes", "level_up_stats", "starting_skills", "skill_pool"]);
+  const definitionKeys = ["element", "auto_basic_attack", "basic_attack_range", "attributes", "level_up_stats", "starting_skills", "skill_pool"];
+  if (definition.balance_x !== void 0) definitionKeys.push("balance_x");
+  economyHeroKeys(definition, definitionKeys);
   if (["", "neutral", "metal", "wood", "water", "fire", "earth", "thunder"].indexOf(String(definition.element)) < 0 || typeof definition.element !== "string" || typeof definition.auto_basic_attack !== "boolean") throw Error("MATCH_HERO_INPUTS_INVALID");
   if (definition.basic_attack_range !== null) economyCampaignNumber(definition.basic_attack_range, 0, Number.MAX_SAFE_INTEGER);
   const attrs = economyHeroNumericMap(definition.attributes);
   for (const key of ["hp", "atk", "def", "move_speed", "attack_speed", "attack_range"]) economyCampaignNumber(attrs[key], key === "hp" ? Number.MIN_VALUE : 0, Number.MAX_SAFE_INTEGER);
   economyHeroNumericMap(definition.level_up_stats);
+  if (definition.balance_x !== void 0 && !validStatBalance(definition.balance_x)) throw Error("MATCH_HERO_INPUTS_INVALID");
   const starting = economyHeroIds(definition.starting_skills), pool = economyHeroIds(definition.skill_pool);
   if (starting.some((id) => pool.indexOf(id) < 0)) throw Error("MATCH_HERO_INPUTS_INVALID");
   const expected = pool.slice();
@@ -18992,9 +19035,9 @@ function economyCampaignGrowthScope(nk, input, preValidated = false) {
   const leveling = persistentLevelingValue(hero.leveling), scoped = Object.create(nk);
   scoped.__readPersistentLeveling = () => leveling;
   scoped.sqlQuery = (sql, params) => {
-    if (sql === "SELECT attributes, level_up_stats FROM game_heroes WHERE id = $1") {
+    if (sql === "SELECT attributes, level_up_stats, balance_x FROM game_heroes WHERE id = $1") {
       if (params.length !== 1 || params[0] !== hero.hero_id) throw Error("MATCH_REPORT_CONFLICT");
-      return [{ attributes: Object.assign({}, definition.attributes), level_up_stats: Object.assign({}, definition.level_up_stats) }];
+      return [__spreadValues({ attributes: Object.assign({}, definition.attributes), level_up_stats: Object.assign({}, definition.level_up_stats) }, definition.balance_x === void 0 ? {} : { balance_x: definition.balance_x })];
     }
     return nk.sqlQuery(sql, params);
   };
@@ -19035,6 +19078,12 @@ function economyCampaignSkillInputs(nk, ids) {
     };
   });
 }
+function economyHeroBalanceFields(input) {
+  if (input === void 0 || input === null) return {};
+  const ranges = economyHeroDecode(input);
+  if (!validStatBalance(ranges)) throw Error("MATCH_HERO_INPUTS_INVALID");
+  return { balance_x: ranges };
+}
 function economyCampaignHeroInputs(nk, userId, heroId, profileObject, heroesObject) {
   economyMatchUuid(userId);
   economyCampaignText(heroId, 160);
@@ -19047,7 +19096,7 @@ function economyCampaignHeroInputs(nk, userId, heroId, profileObject, heroesObje
   const selected = states.filter((value) => economyHeroObject(value).hero_id === heroId);
   if (selected.length !== 1 || selected[0].owned !== true) throw Error("MATCH_HERO_NOT_OWNED");
   const levels = persistentLeveling(nk);
-  const rows = nk.sqlQuery("SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,starting_skills,skill_pool FROM game_heroes WHERE id=$1 LIMIT 2", [heroId]);
+  const rows = nk.sqlQuery("SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,balance_x,starting_skills,skill_pool FROM game_heroes WHERE id=$1 LIMIT 2", [heroId]);
   if (rows.length !== 1) throw Error("MATCH_HERO_INPUTS_INVALID");
   const hero = rows[0], starting = economyHeroIds(hero.starting_skills), pool = economyHeroIds(hero.skill_pool);
   const ids = pool.slice();
@@ -19071,15 +19120,16 @@ function economyCampaignHeroInputs(nk, userId, heroId, profileObject, heroesObje
       user_exp_required: levels.user_exp_required,
       hero_exp_required: levels.hero_exp_required
     },
-    definition: {
+    definition: __spreadProps(__spreadValues({
       element: hero.element,
       auto_basic_attack: hero.auto_basic_attack,
       basic_attack_range: hero.basic_attack_range,
       attributes: economyHeroDecode(hero.attributes),
-      level_up_stats: economyHeroDecode(hero.level_up_stats),
+      level_up_stats: economyHeroDecode(hero.level_up_stats)
+    }, economyHeroBalanceFields(hero.balance_x)), {
       starting_skills: starting,
       skill_pool: pool
-    },
+    }),
     skills: normalized
   });
 }
@@ -19360,7 +19410,7 @@ function economyCampaignLoadoutInputs(nk, userId, heroId, profile, heroes, inven
   const selected = economyCampaignEquipmentSelection(userId, inventory);
   const itemId = selected.length ? economyCampaignText(selected[0].item_id, 160) : null;
   const rows = nk.sqlQuery(`WITH hero AS MATERIALIZED (
-        SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,starting_skills,skill_pool
+        SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,balance_x,starting_skills,skill_pool
         FROM game_heroes WHERE id=$1 LIMIT 2
     ), item AS MATERIALIZED (
         SELECT id,attributes FROM game_items WHERE id=$2 AND category='talisman' LIMIT 2
@@ -19440,7 +19490,7 @@ function economyCampaignLoadoutInputs(nk, userId, heroId, profile, heroes, inven
     if (query === PERSISTENT_LEVELING_SQL && params.length === 0) return catalog.config;
     if (query === "SELECT value->'talisman_system' AS value FROM game_config WHERE key = 'progression' LIMIT 2" && params.length === 0)
       return catalog.config.map((row) => ({ value: economyHeroObject(row.value).talisman_system }));
-    if (query === "SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,starting_skills,skill_pool FROM game_heroes WHERE id=$1 LIMIT 2" && params.length === 1 && params[0] === heroId) return catalog.heroes;
+    if (query === "SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,balance_x,starting_skills,skill_pool FROM game_heroes WHERE id=$1 LIMIT 2" && params.length === 1 && params[0] === heroId) return catalog.heroes;
     if (query === "SELECT id,attributes FROM game_items WHERE id=$1 AND category='talisman' LIMIT 2" && params.length === 1 && params[0] === itemId) return catalog.items;
     if (query === "SELECT id,element,skill_class,activation,skill_type,hero_level_unlock,criteria_unlock,cast_config,levels FROM game_skills WHERE id IN(SELECT jsonb_array_elements_text($1::jsonb)) ORDER BY id LIMIT 65" && params.length === 1) {
       const ids = economyHeroIds(params[0]);
@@ -19946,15 +19996,16 @@ function economyCampaignSnapshot(nk, userId, heroId, profile, heroes, inventory,
       hSkillIds.sort();
       const hSkills = economyCampaignSkillInputs(nk, hSkillIds);
       economyCampaignValidateSkills(hSkills, hSkillIds);
-      const defObj = {
+      const defObj = __spreadProps(__spreadValues({
         element: heroRow.element,
         auto_basic_attack: heroRow.auto_basic_attack,
         basic_attack_range: heroRow.basic_attack_range,
         attributes: economyHeroDecode(heroRow.attributes),
-        level_up_stats: economyHeroDecode(heroRow.level_up_stats),
+        level_up_stats: economyHeroDecode(heroRow.level_up_stats)
+      }, economyHeroBalanceFields(heroRow.balance_x)), {
         starting_skills: starting,
         skill_pool: pool
-      };
+      });
       const tsCfg = economyHeroObject(cachedCat.rawProgression.talisman_system);
       const eqRules = {
         max_equipped_talismans: tsCfg.max_equipped_talismans,
@@ -20824,10 +20875,15 @@ function progressionMaxStageBaseExp(nk, stageId) {
   return Math.floor(total);
 }
 function progressionHeroAttributes(nk, heroId, level) {
-  const rows = nk.sqlQuery("SELECT attributes, level_up_stats FROM game_heroes WHERE id = $1", [heroId]);
+  const rows = nk.sqlQuery("SELECT attributes, level_up_stats, balance_x FROM game_heroes WHERE id = $1", [heroId]);
   if (rows.length === 0) return {};
   const attributes = Object.assign({}, progressionObject(rows[0].attributes));
   const levelUp = progressionObject(rows[0].level_up_stats);
+  const ranges = rows[0].balance_x === void 0 ? void 0 : parseJsonb(rows[0].balance_x);
+  if (Array.isArray(ranges) && ranges.length) {
+    applyHeroStatBalance(attributes, levelUp, ranges, level);
+    return attributes;
+  }
   const multiplicative = { hp: true, atk: true, def: true, move_speed: true, attack_speed: true, attack_range: true };
   for (let i = 1; i < level; i++) {
     Object.keys(levelUp).forEach((key) => {
@@ -23760,6 +23816,11 @@ function cpHeroAttributes(hero, level, progression) {
   const result = Object.assign({}, cpObject(hero.attributes));
   const growth = cpObject(hero.level_up_stats);
   const cap = cpNumber(cpObject(progression.persistent_leveling).max_hero_level, 1);
+  const ranges = cpArray(hero.balance_x);
+  if (ranges.length) {
+    applyHeroStatBalance(result, growth, ranges, cpClamp(Math.floor(level), 1, cap));
+    return result;
+  }
   const multiplicative = ["hp", "atk", "def", "move_speed", "attack_speed", "attack_range"];
   for (let i = 1; i < cpClamp(Math.floor(level), 1, cap); i++) {
     for (const key of Object.keys(growth)) result[key] = multiplicative.indexOf(key) >= 0 ? cpNumber(result[key]) * cpNumber(growth[key]) : cpNumber(result[key]) + cpNumber(growth[key]);
@@ -23986,7 +24047,7 @@ function readCombatPowerCatalog(nk) {
   const prog = srOverlayProgression(nk, config.length ? cpObject(config[0].value) : {});
   return {
     progression: typeof mrdOverlayProgression === "function" ? mrdOverlayProgression(nk, prog) : prog,
-    heroes: nk.sqlQuery("SELECT id, element, auto_basic_attack, price, attributes, level_up_stats, starting_skills FROM game_heroes ORDER BY id", []),
+    heroes: nk.sqlQuery("SELECT id, element, auto_basic_attack, price, attributes, level_up_stats, balance_x, starting_skills FROM game_heroes ORDER BY id", []),
     skills: nk.sqlQuery("SELECT id, levels, cast_config, skill_class FROM game_skills ORDER BY id", []),
     items: nk.sqlQuery("SELECT id, category, attributes FROM game_items WHERE category='talisman' ORDER BY id", [])
   };
@@ -25143,7 +25204,15 @@ function sweepRoll(items) {
   }
   return out;
 }
+function sweepNotify(nk, userId, session, logger) {
+  try {
+    nk.notificationSend(userId, "C\xE0n qu\xE9t", { session_id: session.session_id, state_version: session.state_version, status: session.status }, 144, null, false);
+  } catch (_error) {
+    if (logger) logger.warn("Sweep notification deferred");
+  }
+}
 function sweepProcess(nk, userId, logger, nowMs = Date.now(), limit = 4, atomicState = null, ctx) {
+  let regenCap;
   for (let index = 0; index < (atomicState ? 100 : Math.min(8, Math.max(1, limit))); index++) {
     const s = atomicState || sweepRead(nk, userId, nowMs), session = s.profile.sweep;
     if (!sweepActive(s.profile) || session.status === "blocked") return session || null;
@@ -25157,7 +25226,7 @@ function sweepProcess(nk, userId, logger, nowMs = Date.now(), limit = 4, atomicS
         session.state_version++;
         delete s.profile.activity;
         sweepRefreshStamina(nk, s.profile, nowMs);
-        sweepWrite(nk, userId, s, false, ctx);
+        if (!atomicState) sweepWrite(nk, userId, s, false, ctx);
       }
       return session;
     }
@@ -25172,7 +25241,13 @@ function sweepProcess(nk, userId, logger, nowMs = Date.now(), limit = 4, atomicS
       debit -= n;
       if (items[k].quantity <= 0) items.splice(k, 1);
     }
+    const beforeStamina = Number(s.profile.stamina);
     s.profile.stamina -= staminaCost;
+    if (regenCap === void 0) regenCap = staminaMax(nk);
+    if (beforeStamina >= regenCap && s.profile.stamina < regenCap) {
+      const debitTime = Math.min(nowMs, session.next_due_at_ms);
+      s.profile.last_stamina_update = Math.floor(debitTime / 1e3);
+    }
     if (towerMode) {
       s.tower.tickets--;
       s.towerDirty = true;
@@ -25228,11 +25303,9 @@ function sweepProcess(nk, userId, logger, nowMs = Date.now(), limit = 4, atomicS
     }
     if (!sweepActive(s.profile)) sweepRefreshStamina(nk, s.profile, nowMs);
     s.inventory.items = items;
-    if (!atomicState) sweepWrite(nk, userId, s, true, ctx);
-    try {
-      nk.notificationSend(userId, "C\xE0n qu\xE9t", { session_id: session.session_id, state_version: session.state_version, status: session.status }, 144, null, false);
-    } catch (e) {
-      if (logger) logger.warn("Sweep notification deferred");
+    if (!atomicState) {
+      sweepWrite(nk, userId, s, true, ctx);
+      sweepNotify(nk, userId, s.profile.sweep, logger);
     }
     if (!sweepActive(s.profile)) return session;
   }
@@ -25347,22 +25420,34 @@ const cancelSweep = sweepRpc((ctx, logger, nk, req) => {
   sweepProcess(nk, ctx.userId, logger, Date.now(), 4, null, ctx);
   return sweepResponse(sweepRead(nk, ctx.userId));
 });
+function sweepFinishVersionConflict(error) {
+  const message = String(error);
+  return /\b(?:FEATURE_PROFILE_CONFLICT|PROFILE_VERSION_CONFLICT)\b/.test(message) || /storage write rejected[^\r\n]*version check failed/i.test(message);
+}
 const finishSweep = sweepRpc((ctx, logger, nk, req) => {
-  const now = Date.now(), s = sweepRead(nk, ctx.userId, now), session = s.profile.sweep;
-  if (!session || session.session_id !== req.session_id) throw new Error("SESSION_NOT_FOUND");
-  if (session.status === "completed") return sweepResponse(s, { duplicate: true });
-  if (session.status !== "running" || session.cancel_at_ms !== void 0) throw new Error("SWEEP_NOT_RUNNING");
-  const quote = sweepInstantQuote(session, now);
-  if (!Number.isSafeInteger(req.max_cost_gems) || req.max_cost_gems < quote.cost_gems) throw new Error("PRICE_CHANGED");
-  const gems = Number((s.profile.resources || {}).gems || 0);
-  if (gems < quote.cost_gems) throw new Error("INSUFFICIENT_GEMS");
-  s.profile.resources = s.profile.resources || {};
-  s.profile.resources.gems = gems - quote.cost_gems;
-  sweepProcess(nk, ctx.userId, logger, now, 100, s, ctx);
-  if (session.status !== "completed") throw new Error("SWEEP_FINISH_FAILED");
-  session.instant_finish = { cost_gems: quote.cost_gems, paid_rounds: quote.remaining_rounds, finished_at_ms: now };
-  sweepWrite(nk, ctx.userId, s, true, ctx);
-  return sweepResponse(s);
+  for (let attempt = 0; ; attempt++) {
+    const now = Date.now(), s = sweepRead(nk, ctx.userId, now), session = s.profile.sweep;
+    if (!session || session.session_id !== req.session_id) throw new Error("SESSION_NOT_FOUND");
+    if (session.status === "completed") return sweepResponse(s, { duplicate: true });
+    if (session.status !== "running" || session.cancel_at_ms !== void 0) throw new Error("SWEEP_NOT_RUNNING");
+    const quote = sweepInstantQuote(session, now);
+    if (!Number.isSafeInteger(req.max_cost_gems) || req.max_cost_gems < quote.cost_gems) throw new Error("PRICE_CHANGED");
+    const gems = Number((s.profile.resources || {}).gems || 0);
+    if (gems < quote.cost_gems) throw new Error("INSUFFICIENT_GEMS");
+    s.profile.resources = s.profile.resources || {};
+    s.profile.resources.gems = gems - quote.cost_gems;
+    sweepProcess(nk, ctx.userId, logger, now, 100, s, ctx);
+    if (session.status !== "completed") throw new Error("SWEEP_FINISH_FAILED");
+    session.instant_finish = { cost_gems: quote.cost_gems, paid_rounds: quote.remaining_rounds, finished_at_ms: now };
+    try {
+      sweepWrite(nk, ctx.userId, s, true, ctx);
+    } catch (error) {
+      if (attempt === 0 && sweepFinishVersionConflict(error)) continue;
+      throw error;
+    }
+    sweepNotify(nk, ctx.userId, s.profile.sweep, logger);
+    return sweepResponse(s);
+  }
 });
 
 function sweepCreateWorkerIndex(nk) {
@@ -25799,9 +25884,12 @@ function featureConfig(nk) {
   featureValidateConfig(c, r);
   return { features: c.features, realms: r.milestones };
 }
+function featureStateValid(state) {
+  return !!state && state.schema_version === 1 && !!state.unlocked && typeof state.unlocked === "object" && !Array.isArray(state.unlocked) && Array.isArray(state.completed_tours);
+}
 function featureState(profile) {
-  const s = profile.feature_unlocks;
-  return s && s.schema_version === 1 && s.unlocked && typeof s.unlocked === "object" && !Array.isArray(s.unlocked) && Array.isArray(s.completed_tours) ? s : { schema_version: 1, unlocked: {}, completed_tours: [] };
+  const state = profile.feature_unlocks;
+  return featureStateValid(state) ? state : { schema_version: 1, unlocked: {}, completed_tours: [] };
 }
 function featureAccess(profile, id, config) {
   const f = config.features[id], level = Number(profile.level || 1);
@@ -25809,13 +25897,31 @@ function featureAccess(profile, id, config) {
   if (!featureState(profile).unlocked[id] && level < f.required_user_level) return { success: false, code: "FEATURE_LOCKED", feature_id: id, required_user_level: f.required_user_level, current_user_level: level, message: "M\u1EDF \u1EDF Lv." + f.required_user_level };
   return { success: true };
 }
+function featureEligibleIds(profile, config) {
+  const level = Number(profile.level || 1);
+  return Object.keys(config.features).filter((id) => {
+    const feature = config.features[id];
+    return feature.enabled && feature.release_status === "released" && level >= feature.required_user_level;
+  });
+}
+function featureBreakthroughLevels(profile) {
+  var _a;
+  const history = (_a = profile.breakthrough) == null ? void 0 : _a.history;
+  if (!Array.isArray(history)) return [];
+  return ["10", "20", "30", "40", "50", "60", "70", "80", "90"].filter((level) => history.some((entry) => Number(entry == null ? void 0 : entry.level) === Number(level)));
+}
+function featureNeedsReconcile(nk, userId, profile) {
+  const config = featureConfig(nk), state = profile.feature_unlocks;
+  if (!featureStateValid(state) || featureEligibleIds(profile, config).some((id) => !state.unlocked[id])) return true;
+  const markers = featureBreakthroughLevels(profile).map((level) => mailDeliveryRef(userId, mailId(nk, "realm_breakthrough:" + level)));
+  return markers.length > 0 && nk.storageRead(markers).length < markers.length;
+}
 function featurePrepareWriteBatch(base, userId, input) {
   const writes = input.slice(), profile = writes.find((w) => w.collection === "player_profiles" && w.key === "main" && w.userId === userId);
   if (!profile) return { writes, reports: [] };
   const c = featureConfig(base), old = base.storageRead([{ collection: "player_profiles", key: "main", userId }])[0];
   if (old && profile.version && profile.version !== old.version) throw Error("FEATURE_PROFILE_CONFLICT");
   const previous = old ? old.value : {}, state = featureState(profile.value), migrating = !!old && !previous.feature_unlocks;
-  profile.value.feature_unlocks = state;
   const priorState = featureState(previous);
   Object.keys(priorState.unlocked).forEach((id) => state.unlocked[id] = priorState.unlocked[id]);
   priorState.completed_tours.forEach((id) => {
@@ -25828,18 +25934,16 @@ function featurePrepareWriteBatch(base, userId, input) {
     return [];
   };
   const send = (definition) => reports.push(deliverMail(batch, userId, Object.assign({ category: "system", sender_name: "Thi\xEAn \u0110\u1EA1o Truy\u1EC1n Th\u01B0", attachments: [], expires_at_ms: null }, definition)));
-  Object.keys(c.features).forEach((id) => {
+  featureEligibleIds(profile.value, c).forEach((id) => {
     const f = c.features[id];
-    if (!f.enabled || f.release_status !== "released" || Number(profile.value.level || 1) < f.required_user_level) return;
     if (!state.unlocked[id]) {
       state.unlocked[id] = Date.now();
       send({ source_id: "feature_unlocked:" + id, source_type: "feature_unlocked", title: f.mail_title, body: f.mail_body.split("{level}").join(String(f.required_user_level)) });
     }
     if (migrating && f.tour_id && state.completed_tours.indexOf(f.tour_id) < 0) state.completed_tours.push(f.tour_id);
   });
-  const history = profile.value.breakthrough && profile.value.breakthrough.history;
-  if (Array.isArray(history)) for (const level of ["10", "20", "30", "40", "50", "60", "70", "80", "90"]) {
-    if (!history.some((h) => Number(h.level) === Number(level))) continue;
+  profile.value.feature_unlocks = state;
+  for (const level of featureBreakthroughLevels(profile.value)) {
     const r = c.realms[level];
     send({ source_id: "realm_breakthrough:" + level, source_type: "realm_breakthrough", title: r.title, body: r.body });
   }
@@ -26254,8 +26358,11 @@ function mailPush(nk, userId, id) {
   } catch (_e) {
   }
 }
+function mailDeliveryRef(userId, id) {
+  return { collection: "player_mail_deliveries", key: id, userId };
+}
 function deliverMail(nk, userId, input) {
-  const row = mailDefinition(nk, input), marker = { collection: "player_mail_deliveries", key: row.id, userId };
+  const row = mailDefinition(nk, input), marker = mailDeliveryRef(userId, row.id);
   if (nk.storageRead([marker]).length) return { id: row.id, idempotent: true };
   nk.storageWrite([Object.assign(mailWrite(row, userId), { version: "*" }), Object.assign({}, marker, { value: { source_id: row.source_id, created_at_ms: row.created_at_ms }, version: "*", permissionRead: 0, permissionWrite: 0 })]);
   if (!nk.__mailBatch) mailPush(nk, userId, row.id);
@@ -28723,6 +28830,27 @@ function rpcPortalLogHealthSummary(ctx, logger, nk, _payload) {
     return portalError(503, "Log health summary unavailable");
   }
 }
+function rpcAdminHeroBalanceSave(ctx, logger, nk, payload) {
+  if (!ctx.userId || !isConfigAdmin(ctx)) return portalError(403, "Forbidden");
+  let req;
+  try {
+    req = JSON.parse(payload);
+  } catch (_) {
+    return portalError(400, "Invalid JSON request");
+  }
+  if (!req || typeof req.hero_id !== "string" || !/^[a-zA-Z0-9_.:-]{1,160}$/.test(req.hero_id) || !validStatBalance(req.balance_x) || !validStatBalance(req.expected_balance_x)) return portalError(400, "Invalid Balance X ranges");
+  try {
+    const rows = nk.sqlQuery(
+      "SELECT public.save_hero_balance_x($1,$2::jsonb,$3::jsonb,$4) AS balance_x",
+      [req.hero_id, JSON.stringify(req.balance_x), JSON.stringify(req.expected_balance_x), ctx.userId]
+    );
+    if (!rows.length || rows[0].balance_x == null) return portalError(409, "Hero balance changed. Reload before saving.");
+    return JSON.stringify({ success: true, data: { balance_x: parseJsonb(rows[0].balance_x) } });
+  } catch (_) {
+    logger.error("Hero Balance X update failed");
+    return portalError(503, "Hero balance unavailable");
+  }
+}
 
 function parseJsonbSafe(val, fallback = {}) {
   if (!val) return fallback;
@@ -29405,6 +29533,7 @@ function ecValidData(kind, id, data) {
       }
       for (const stat of Object.keys(data[group])) if (typeof data[group][stat] !== "number" || !Number.isFinite(data[group][stat]) || data[group][stat] < 0 || data[group][stat] > 1e12) errors.push("Invalid stat " + stat);
     }
+    if (data.balance_x !== void 0 && !validStatBalance(data.balance_x)) errors.push("Invalid Balance X ranges");
     if (!ecObject(data.reward) || ["exp", "gold"].some((k) => !Number.isSafeInteger(data.reward[k]) || data.reward[k] < 0)) errors.push("Invalid reward");
     if (data.balance_profile !== void 0 && data.balance_profile !== "element_boss") errors.push("Unknown balance profile");
     if (data.presentation_variants !== void 0 && (!Array.isArray(data.presentation_variants) || data.presentation_variants.some((v) => typeof v !== "string" || !EC_ID.test(v)))) errors.push("Invalid presentation variants");
@@ -29668,11 +29797,13 @@ function ecRpc(ctx, _logger, nk, payload, kind, action) {
     if (action === "preview") {
       const record = draft.catalog.find((r) => r.id === req.enemy_id), row = record && record.data;
       if (!row || !Number.isInteger(req.level) || req.level < 1 || req.level > Number((draft.metadata.framework || {}).max_level || 200) || !Array.isArray(req.elements) || req.elements.some((e) => !EC_ELEMENTS.includes(e))) return ecError(400, "Invalid preview");
+      const ranges = row.balance_x || [];
+      const growthFactor = ranges.length ? statBalanceLevelFactor(ranges, req.level) : req.level - 1;
       const stats = {};
-      for (const stat of Object.keys(row.base_attributes)) stats[stat] = row.base_attributes[stat] + (req.level - 1) * (row.growth_per_level[stat] || 0);
+      for (const stat of Object.keys(row.base_attributes)) stats[stat] = row.base_attributes[stat] + growthFactor * (row.growth_per_level[stat] || 0);
       if (row.balance_profile === "element_boss") {
         if (!req.elements.length) return ecError(400, "Boss preview requires element");
-        for (const stat of ["hp", "atk", "def", "attack_speed", "move_speed"]) stats[stat] = Math.max(...req.elements.map((e) => row.element_baselines[e][stat])) * (["hp", "atk", "def"].includes(stat) ? req.level : 1);
+        for (const stat of ["hp", "atk", "def", "attack_speed", "move_speed"]) stats[stat] = Math.max(...req.elements.map((e) => row.element_baselines[e][stat])) * (["hp", "atk", "def"].includes(stat) ? statBalanceLevelFactor(ranges, req.level) : 1);
       }
       return JSON.stringify({ success: true, data: { stats, stage_ids: Array.from(/* @__PURE__ */ new Set([...draft.stage_entry.filter((r) => r.active && r.data.enemy_id === req.enemy_id).map((r) => r.data.stage_id), ...Object.keys(draft.metadata.campaign_stages || {}).filter((id) => draft.metadata.campaign_stages[id].document.waves.some((w) => w.entries.some((e) => e.species_id === req.enemy_id)))])) } });
     }
@@ -31688,6 +31819,9 @@ function complianceCombatGate(id, ctx, nk) {
 function linkedRpc_health_heartbeat(ctx, logger, nk, payload) {
   return accountGuardedRpc("health_heartbeat", healthHeartbeat)(ctx, logger, nk, payload);
 }
+function diagnosticRpc_admin_hero_balance_x_save(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_hero_balance_x_save", rpcAdminHeroBalanceSave)(ctx, logger, nk, payload);
+}
 function linkedRpc_admin_asset_trace(ctx, logger, nk, payload) {
   return accountGuardedRpc("admin_asset_trace", adminAssetTrace)(ctx, logger, nk, payload);
 }
@@ -32640,6 +32774,7 @@ function InitModule(ctx, logger, nk, initializer) {
   initializer.registerRpc("admin_regulatory_export_download", diagnosticRpc_admin_regulatory_export_download);
   initializer.registerRpc("admin_log_health_summary", diagnosticRpc_admin_log_health_summary);
   initializer.registerRpc("admin_portal_catalog_get", diagnosticRpc_admin_portal_catalog_get);
+  initializer.registerRpc("admin_hero_balance_x_save", diagnosticRpc_admin_hero_balance_x_save);
   initializer.registerRpc("admin_order_list", diagnosticRpc_admin_order_list);
   initializer.registerRpc("admin_order_get", diagnosticRpc_admin_order_get);
   initializer.registerRpc("admin_order_recovery_get", diagnosticRpc_admin_order_recovery_get);

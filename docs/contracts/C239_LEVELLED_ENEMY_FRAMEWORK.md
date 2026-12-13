@@ -1,6 +1,6 @@
 # C239 Levelled enemies and shared skill atlas
 
-Version: 1.8.3 | Status: ACTIVE | Date: 2026-12-12
+Version: 1.9.0 | Status: ACTIVE | Date: 2026-12-13
 
 ## Early creep stat curve (1.8.3)
 
@@ -200,3 +200,16 @@ C259 neutral presentation IDs receive empty legacy binding records and retain ex
   - Scope: all 50 `enemy_catalog` / `progression.enemy_framework.species` entries (`base_attributes.move_speed`, `growth_per_level.move_speed`, and per-species `element_baselines.*.move_speed`) and all 99 legacy definitions (`enemies.json` / `metadata.legacy_enemies` projected into `game_enemies.catalog_projection`).
 - Invariants: HP, ATK, DEF, attack_speed, attack_range, skill multipliers, rewards, waves/stages, heroes, and player/run storage remain unchanged; schema bounds (`>= 0.001`) preserved.
 - Local DB rollout uses guarded C259 `enemy_catalog_batch` + `enemy_catalog_publish` (with full backup, CAS revision check, and idempotency marker); production rollout is excluded unless separately requested.
+
+
+## Balance X (1.9.0)
+
+Optional per-character balance_x is an ordered array of objects with from_level, to_level, and factor. Endpoints are inclusive integers 1–10000. Bands may have gaps but cannot overlap. Factor is finite and in 0–1000000. An omitted or empty array uses legacy growth. For a configured character, a gap uses factor 1. Core stats with a growth value use base + level × growth × factor, including at level 1. Hero caps still apply. Configured creeps use Balance X in place of the legacy early-level multiplier.
+
+Hero combat levels add the difference between curve values at the adjacent combat levels to the run's starting build. Persistent attributes are projected from the hero catalog. Enemy changes follow the existing draft and publish workflow. Admin hero balance writes use admin_hero_balance_x_save with hero_id, balance_x, and expected_balance_x and return the saved balance_x. Existing server bootstrap delivers the values. Missing server configuration continues to follow the existing online-only behavior.
+
+Campaign creep and boss seed: 0.85 at levels 1–30, 1.00 at levels 31–50 and 1.15 at levels 51–10000. Elemental boss HP, ATK and DEF use the elemental baseline × level × Balance X. Their elemental movement and attack-speed baselines are fixed.
+
+| Version | Change |
+| --- | --- |
+| 1.9.0 | Add per-character growth bands, runtime and preview calculation, and admin editing. |

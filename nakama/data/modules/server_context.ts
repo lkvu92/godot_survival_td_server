@@ -181,7 +181,7 @@ const thienDaoStatus:nkruntime.RpcFunction=(ctx,logger,nk,payload)=>{
         const used=quota.length?Number(quota[0].used_attempts):0;
         return JSON.stringify({success:true,server_id:scope.serverId,generation:scope.generation,
           season_id:rules.season_id,boss:boss.length?boss[0]:null,benefits:benefits[0],
-          combat_ready:ctx.env?.THIEN_DAO_COMBAT_READY==='true',
+          combat_ready:ctx.env?.THIEN_DAO_COMBAT_READY!=='false',
           eligibility:{level,exp,ascension_exp_required:target,progress_bps:progress,required_bps:9999,eligible},
           attempts:{week_start_ms:week.start,next_reset_ms:week.next,vip_level:vip.level,
             max,used,remaining:Math.max(0,max-used),revision:quota.length?quota[0].revision:null}});
@@ -207,7 +207,10 @@ function thienDaoBuildCombat(nk:nkruntime.Nakama,userId:string,heroId:string):an
     const equipped=cpEquipped(inventory.items,catalog.items);
     if(rawEquipped.length!==equipped.length||rawEquipped.length>1)throw Error('COMBAT_EQUIPMENT_INCOMPLETE');
     const elementProfile={affinities:cpObject(profile.element_affinities),levels:cpObject(profile.elements)};
-    const base=cpApplyEquipment(cpObject(state.current_attribute),equipped,
+    const heroBase = hero.balance_x !== undefined
+        ? progressionHeroAttributes(nk, heroId, Number(state.level) || 1)
+        : cpObject(state.current_attribute);
+    const base=cpApplyEquipment(heroBase,equipped,
         catalog.progression.combat_power,catalog.progression.element_combat);
     const meridian=typeof mrdBattleSnapshot==='function'?mrdBattleSnapshot(nk,userId,profile):{};
     const attributes=typeof mrdApplyStatsToAttributes==='function'&&Object.keys(cpObject(meridian.stats)).length
@@ -222,6 +225,7 @@ function thienDaoBuildCombat(nk:nkruntime.Nakama,userId:string,heroId:string):an
     if(!starting)throw Error('COMBAT_STARTING_SKILL_MISSING');
     const definition={id:hero.id,element:hero.element,auto_basic_attack:hero.auto_basic_attack,
         attributes:cpObject(hero.attributes),level_up_stats:cpObject(hero.level_up_stats),
+        ...(cpArray(hero.balance_x).length ? {balance_x:cpArray(hero.balance_x)} : {}),
         starting_skills:startingSkills,skill_pool:skillPool};
     const heroLevel=Math.max(1,typeof progressionMaxHeroLevel==='function'
         ?Math.min(progressionMaxHeroLevel(nk),Number(state.level)||1)
@@ -257,7 +261,7 @@ const thienDaoStart:nkruntime.RpcFunction=(ctx,logger,nk,payload)=>{
     if(typeof req.hero_id!=='string'||!/^[a-z][a-z0-9_]{0,79}$/.test(req.hero_id)
       ||typeof req.request_id!=='string'||!/^[A-Za-z0-9_-]{8,100}$/.test(req.request_id))
         return serverFailure('INVALID_REQUEST',400,'Hero and request ID required');
-    if(ctx.env?.THIEN_DAO_COMBAT_READY!=='true')
+    if(ctx.env?.THIEN_DAO_COMBAT_READY==='false')
         return serverFailure('COMBAT_NOT_READY',503,'Boss combat is not available yet');
     let rules:any;try{rules=thienDaoRules(nk);}catch(_e){return serverFailure('BOSS_CONFIG_UNAVAILABLE',503,'Boss configuration unavailable');}
     if(!thienDaoChallengeRewardsValid(rules.challenge_rewards))
@@ -422,12 +426,16 @@ function verifyThienDaoEnvelopeReport(fightRow:any,report:any):{verdict:'accepte
             return reject('INVALID_ENVELOPE_SCHEMA');
         const combatLevel=Math.max(1,Number(build.combat_level)||20);
         const levelUpStats=snapshot?.hero_definition?.level_up_stats||{};
+        const ranges = cpArray(snapshot?.hero_definition?.balance_x);
+        const factorDelta = ranges.length ? statBalanceLevelFactor(ranges, combatLevel) - statBalanceLevelFactor(ranges, 1) : 0;
         const multKeys=['hp','atk','def','move_speed','attack_speed','attack_range'];
         for(const statName of Object.keys(levelUpStats)){
             const val=Number(levelUpStats[statName]);
             if(!Number.isFinite(val))continue;
             const steps=combatLevel-1;
-            if(multKeys.indexOf(statName)>=0){
+            if (ranges.length) {
+                attrs[statName] = Number(attrs[statName] || 0) + val * factorDelta;
+            } else if(multKeys.indexOf(statName)>=0){
                 attrs[statName]=Number(attrs[statName]||0)+Number(baseAttrs[statName]||0)*(val-1)*0.25*steps;
             }else{
                 attrs[statName]=Number(attrs[statName]||0)+val*steps;
@@ -1162,7 +1170,7 @@ const thienDaoSubscribe:nkruntime.RpcFunction=(ctx,_logger,nk,payload)=>{
                 generation:scope.generation,
                 season_id:rules.season_id,
                 boss,
-                combat_ready:ctx.env?.THIEN_DAO_COMBAT_READY==='true'
+                combat_ready:ctx.env?.THIEN_DAO_COMBAT_READY!=='false'
             }
         });
     } catch(_e) {return serverFailure('STREAM_UNAVAILABLE',503,'Boss updates unavailable');}

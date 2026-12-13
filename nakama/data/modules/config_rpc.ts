@@ -81,6 +81,7 @@ function processHero(row: any): any {
     processSeedExtensions(row, "heroes");
     row.attributes = parseJsonb(row.attributes);
     row.level_up_stats = parseJsonb(row.level_up_stats);
+    row.balance_x = parseJsonb(row.balance_x) || [];
     row.price = parseJsonb(row.price);
     row.require = parseJsonb(row.require);
     row.skill_pool = parseJsonb(row.skill_pool);

@@ -90,7 +90,7 @@ SELECT st.stamp,
     'game_config', COALESCE((SELECT jsonb_agg(c) FROM (SELECT key, value FROM game_config) c), '[]'::jsonb),
     'remote_config_releases', COALESCE((SELECT jsonb_agg(r) FROM (SELECT config_version, snapshot, min_app_version, latest_app_version, store_url FROM remote_config_releases ORDER BY config_version DESC LIMIT 1) r), '[]'::jsonb),
     'enemy_catalog_state', COALESCE((SELECT jsonb_agg(e) FROM (SELECT revision, active_release, metadata, COALESCE(metadata->>'runtime_version', active_release::TEXT) AS version FROM enemy_catalog_state WHERE id=1 LIMIT 2) e), '[]'::jsonb),
-    'game_heroes', COALESCE((SELECT jsonb_agg(h) FROM (SELECT id, element, auto_basic_attack, basic_attack_range, price, attributes, level_up_stats, starting_skills, skill_pool FROM game_heroes ORDER BY id) h), '[]'::jsonb),
+    'game_heroes', COALESCE((SELECT jsonb_agg(h) FROM (SELECT id, element, auto_basic_attack, basic_attack_range, price, attributes, level_up_stats, balance_x, starting_skills, skill_pool FROM game_heroes ORDER BY id) h), '[]'::jsonb),
     'game_skills', COALESCE((SELECT jsonb_agg(k) FROM (SELECT id, element, skill_class, activation, skill_type, hero_level_unlock, criteria_unlock, cast_config, levels FROM game_skills ORDER BY id) k), '[]'::jsonb),
     'game_items', COALESCE((SELECT jsonb_agg(i) FROM (SELECT id, category, stackable, max_stack, attributes FROM game_items ORDER BY id) i), '[]'::jsonb),
     'game_spirit_roots', COALESCE((SELECT jsonb_agg(r) FROM (SELECT r.id, r.display_name, r.description, r.icon_id, r.max_level, r.active, r.sort_order, r.material_prefix, r.amplification_multiplier, r.use_template, COALESCE(jsonb_agg(jsonb_build_object('level',l.level,'gold_cost',l.gold_cost::TEXT,'success_rate_bps',l.success_rate_bps,'materials',l.materials,'attributes',l.attributes) ORDER BY l.level) FILTER(WHERE l.level IS NOT NULL), '[]'::jsonb) AS levels FROM game_spirit_roots r LEFT JOIN game_spirit_root_levels l ON l.root_id=r.id GROUP BY r.id ORDER BY r.sort_order, r.id) r), '[]'::jsonb),
@@ -225,7 +225,7 @@ function c277BuildCatalog(nk: nkruntime.Nakama, stamp: string, rawBundle: Record
 
     const combatPowerCatalog = {
         progression: overlaidProgression,
-        heroes: heroesList.map(h => ({ id: h.id, element: h.element, auto_basic_attack: h.auto_basic_attack, price: h.price, attributes: h.attributes, level_up_stats: h.level_up_stats, starting_skills: h.starting_skills })),
+        heroes: heroesList.map(h => ({ id: h.id, element: h.element, auto_basic_attack: h.auto_basic_attack, price: h.price, attributes: h.attributes, level_up_stats: h.level_up_stats, balance_x: h.balance_x, starting_skills: h.starting_skills })),
         skills: skillsList.map(s => ({ id: s.id, levels: s.levels, cast_config: s.cast_config, skill_class: s.skill_class })),
         items: talismanItemsList,
     };
@@ -257,6 +257,8 @@ function c277BuildCatalog(nk: nkruntime.Nakama, stamp: string, rawBundle: Record
         const price = economyHeroObject(h.price);
         const freeHero = Number(price.gold || 0) <= 0 && Number(price.gems || 0) <= 0;
         const attrs = Object.assign({}, economyHeroObject(h.attributes));
+        const ranges = cpArray(h.balance_x);
+        if (ranges.length) applyHeroStatBalance(attrs, cpObject(h.level_up_stats), ranges, 1);
         attrs.luck = Math.min(70, Math.max(0, Number(attrs.luck || 0)));
         return {
             hero_id: String(h.id),
@@ -399,8 +401,8 @@ function c277WithStaticCatalog(nk: nkruntime.Nakama, logger?: nkruntime.Logger):
             return catalog.thanLuanCfgRows;
         if (q === "SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials, persistent_damage_reduction, dot_damage_reduction, control_duration_reduction FROM game_than_luan_levels ORDER BY level ASC")
             return catalog.thanLuanLevelRows;
-        if (q === "SELECT attributes, level_up_stats FROM game_heroes WHERE id = $1"
-            || q === "SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,starting_skills,skill_pool FROM game_heroes WHERE id=$1 LIMIT 2") {
+        if (q === "SELECT attributes, level_up_stats, balance_x FROM game_heroes WHERE id = $1"
+            || q === "SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,balance_x,starting_skills,skill_pool FROM game_heroes WHERE id=$1 LIMIT 2") {
             const h = catalog.heroesById[String(params[0])];
             return h ? [h] : [];
         }
@@ -824,7 +826,8 @@ function ruinsCombatSnapshot(nk: nkruntime.Nakama, profile: any, items: any[], o
     const level = Math.max(1, Math.min(progressionMaxHeroLevel(nk), Number(owned.level) || 1));
     const stored = cpObject(owned.current_attribute);
     const catalog = readCombatPowerCatalog(nk);
-    const attributesBase = cpApplyEquipment(Object.keys(stored).length ? stored : progressionHeroAttributes(nk, heroId, level),
+    const hero = catalog.heroes.find((row: any) => row.id === heroId);
+    const attributesBase = cpApplyEquipment(hero?.balance_x === undefined && Object.keys(stored).length ? stored : progressionHeroAttributes(nk, heroId, level),
         cpEquipped(items, catalog.items), catalog.progression.combat_power, catalog.progression.element_combat);
     const meridianSnap = typeof mrdBattleSnapshot === "function" ? mrdBattleSnapshot(nk, userId || String(profile.user_id || profile.id || ""), profile) : {};
     const attributes = typeof mrdApplyStatsToAttributes === "function" && Object.keys(cpObject(meridianSnap.stats)).length
@@ -836,7 +839,9 @@ function ruinsCombatSnapshot(nk: nkruntime.Nakama, profile: any, items: any[], o
     const boss: any = {};
     for (const key of ["hp", "atk", "def"]) boss[key] = stage.boss_base[key] + (grade.boss_level - 1) * stage.boss_growth[key];
     boss.move_speed = stage.boss_base.move_speed ?? 260;
-    return {attributes, boss_attributes:boss, arena, meridian_snapshot:meridianSnap, hero_element_profile:{
+    return {attributes, boss_attributes:boss, arena, meridian_snapshot:meridianSnap,
+        ...(hero?.balance_x !== undefined ? { hero_growth_input: { balance_x:cpArray(hero.balance_x), level_up_stats:cpObject(hero.level_up_stats) } } : {}),
+        hero_element_profile:{
         affinities:cpObject(profile.element_affinities), levels:cpObject(profile.elements),
     }};
 }
@@ -1359,7 +1364,7 @@ function startTrialTower(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: n
     if(!hero||!state||state.owned!==true)return fail('HERO_NOT_OWNED','Bạn chưa sở hữu nhân vật này.');
     const level=Math.max(1,Math.min(progressionMaxHeroLevel(nk),Number(state.level)||1));
     const storedAttributes=cpObject(state.current_attribute);
-    const demonAttributes=Object.assign({},Object.keys(storedAttributes).length?storedAttributes:progressionHeroAttributes(nk,req.hero_id,level));
+    const demonAttributes=Object.assign({},hero.balance_x === undefined && Object.keys(storedAttributes).length?storedAttributes:progressionHeroAttributes(nk,req.hero_id,level));
     const heroElementProfile={affinities:Object.assign({},cpObject(profile.element_affinities)),levels:Object.assign({},cpObject(profile.elements))};
     const zeroRoots:any={};
     for(const key of Object.keys(heroElementProfile.affinities).concat(Object.keys(heroElementProfile.levels)))zeroRoots[key]=0;
@@ -1396,6 +1401,7 @@ function startTrialTower(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: n
     const run:any=Object.assign(issued.run,{request_id:req.request_id,floor:req.floor,hero_id:req.hero_id,skill_levels:skills,
         server_exp_multiplier_bps:progressionServerExpBps(nk),
         attributes:attrs,than_luan:Object.assign({},profile.than_luan),meridian_snapshot:meridianSnap,stat_multiplier:status.snapshot.floors[req.floor-1].stat_multiplier,speed_multiplier:status.snapshot.floors[req.floor-1].speed_multiplier,combat_rules:rules,
+        ...(hero.balance_x !== undefined ? { hero_growth_input: { balance_x:cpArray(hero.balance_x), level_up_stats:cpObject(hero.level_up_stats) } } : {}),
         demon_attributes:demonAttributes,hero_element_profile:heroElementProfile,demon_element_profile:demonElementProfile,
         demon_element:demonElement,demon_skill_levels:demonSkills,demon_draft_catalog:demonDraftCatalog,phase:'preparing',combat_level:20,upgrade_count:19,countdown_sec:5,draft_catalog:draftCatalog,skill_unlock_version:5,card_category_weights:cardOfferWeights(readCombatPowerCatalog(nk).progression),arena});
     profile.activity={type:'combat',activity_id:run.run_id};
@@ -2207,13 +2213,16 @@ function economyCampaignReadHeroInputs(input:unknown):Record<string,unknown> {
     economyHeroNumericMap(data.element_affinities,true);
     if(data.root_levels!==null)economyHeroNumericMap(data.root_levels,true,true);
     const definition=economyHeroObject(data.definition);
-    economyHeroKeys(definition,['element','auto_basic_attack','basic_attack_range','attributes','level_up_stats','starting_skills','skill_pool']);
+    const definitionKeys=['element','auto_basic_attack','basic_attack_range','attributes','level_up_stats','starting_skills','skill_pool'];
+    if (definition.balance_x !== undefined) definitionKeys.push('balance_x');
+    economyHeroKeys(definition,definitionKeys);
     if(['','neutral','metal','wood','water','fire','earth','thunder'].indexOf(String(definition.element))<0
         ||typeof definition.element!=='string'||typeof definition.auto_basic_attack!=='boolean')throw Error('MATCH_HERO_INPUTS_INVALID');
     if(definition.basic_attack_range!==null)economyCampaignNumber(definition.basic_attack_range,0,Number.MAX_SAFE_INTEGER);
     const attrs=economyHeroNumericMap(definition.attributes);
     for(const key of ['hp','atk','def','move_speed','attack_speed','attack_range'])economyCampaignNumber(attrs[key],key==='hp'?Number.MIN_VALUE:0,Number.MAX_SAFE_INTEGER);
     economyHeroNumericMap(definition.level_up_stats);
+    if (definition.balance_x !== undefined && !validStatBalance(definition.balance_x)) throw Error("MATCH_HERO_INPUTS_INVALID");
     const starting=economyHeroIds(definition.starting_skills),pool=economyHeroIds(definition.skill_pool);
     if(starting.some(id=>pool.indexOf(id)<0))throw Error('MATCH_HERO_INPUTS_INVALID');
     const expected=pool.slice();if(definition.auto_basic_attack&&expected.indexOf('hero_basic_attack')<0)expected.push('hero_basic_attack');
@@ -2226,9 +2235,9 @@ function economyCampaignGrowthScope(nk:nkruntime.Nakama,input:unknown,preValidat
     const leveling=persistentLevelingValue(hero.leveling),scoped=Object.create(nk) as nkruntime.Nakama;
     (scoped as unknown as {__readPersistentLeveling:()=>PersistentLeveling}).__readPersistentLeveling=()=>leveling;
     scoped.sqlQuery=(sql:string,params:unknown[])=>{
-        if(sql==='SELECT attributes, level_up_stats FROM game_heroes WHERE id = $1'){
+        if(sql==='SELECT attributes, level_up_stats, balance_x FROM game_heroes WHERE id = $1'){
             if(params.length!==1||params[0]!==hero.hero_id)throw Error('MATCH_REPORT_CONFLICT');
-            return [{attributes:Object.assign({},definition.attributes as Record<string,unknown>),level_up_stats:Object.assign({},definition.level_up_stats as Record<string,unknown>)}];
+            return [{attributes:Object.assign({},definition.attributes as Record<string,unknown>),level_up_stats:Object.assign({},definition.level_up_stats as Record<string,unknown>),...(definition.balance_x === undefined ? {} : {balance_x:definition.balance_x})}];
         }
         return nk.sqlQuery(sql,params);
     };
@@ -2258,6 +2267,12 @@ function economyCampaignSkillInputs(nk:nkruntime.Nakama,ids:string[]):Record<str
             })};
     });
 }
+function economyHeroBalanceFields(input: unknown): Record<string, unknown> {
+    if (input === undefined || input === null) return {};
+    const ranges = economyHeroDecode(input);
+    if (!validStatBalance(ranges)) throw Error('MATCH_HERO_INPUTS_INVALID');
+    return {balance_x:ranges};
+}
 function economyCampaignHeroInputs(nk:nkruntime.Nakama,userId:string,heroId:string,
     profileObject:nkruntime.StorageObject,heroesObject:nkruntime.StorageObject):Record<string,unknown> {
     economyMatchUuid(userId);economyCampaignText(heroId,160);
@@ -2271,7 +2286,7 @@ function economyCampaignHeroInputs(nk:nkruntime.Nakama,userId:string,heroId:stri
     const selected=states.filter(value=>economyHeroObject(value).hero_id===heroId);
     if(selected.length!==1||selected[0].owned!==true)throw Error('MATCH_HERO_NOT_OWNED');
     const levels=persistentLeveling(nk);
-    const rows=nk.sqlQuery('SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,starting_skills,skill_pool FROM game_heroes WHERE id=$1 LIMIT 2',[heroId]);
+    const rows=nk.sqlQuery('SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,balance_x,starting_skills,skill_pool FROM game_heroes WHERE id=$1 LIMIT 2',[heroId]);
     if(rows.length!==1)throw Error('MATCH_HERO_INPUTS_INVALID');
     const hero=rows[0],starting=economyHeroIds(hero.starting_skills),pool=economyHeroIds(hero.skill_pool);
     const ids=pool.slice();if(hero.auto_basic_attack&&ids.indexOf('hero_basic_attack')<0)ids.push('hero_basic_attack');
@@ -2283,7 +2298,7 @@ function economyCampaignHeroInputs(nk:nkruntime.Nakama,userId:string,heroId:stri
         leveling:{max_user_level:levels.max_user_level,max_hero_level:levels.max_hero_level,
             user_exp_required:levels.user_exp_required,hero_exp_required:levels.hero_exp_required},
         definition:{element:hero.element,auto_basic_attack:hero.auto_basic_attack,basic_attack_range:hero.basic_attack_range,
-            attributes:economyHeroDecode(hero.attributes),level_up_stats:economyHeroDecode(hero.level_up_stats),starting_skills:starting,skill_pool:pool},skills:normalized});
+            attributes:economyHeroDecode(hero.attributes),level_up_stats:economyHeroDecode(hero.level_up_stats),...economyHeroBalanceFields(hero.balance_x),starting_skills:starting,skill_pool:pool},skills:normalized});
 }
 function economyCampaignReadEquipmentInputs(input:unknown):Record<string,unknown> {
     const data=economyHeroObject(economyHeroBoundedCopy(economyHeroDecode(input)));
@@ -2492,7 +2507,7 @@ function economyCampaignLoadoutInputs(nk:nkruntime.Nakama,userId:string,heroId:s
     const selected=economyCampaignEquipmentSelection(userId,inventory);
     const itemId=selected.length?economyCampaignText(selected[0].item_id,160):null;
     const rows=nk.sqlQuery(`WITH hero AS MATERIALIZED (
-        SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,starting_skills,skill_pool
+        SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,balance_x,starting_skills,skill_pool
         FROM game_heroes WHERE id=$1 LIMIT 2
     ), item AS MATERIALIZED (
         SELECT id,attributes FROM game_items WHERE id=$2 AND category='talisman' LIMIT 2
@@ -2575,7 +2590,7 @@ function economyCampaignLoadoutInputs(nk:nkruntime.Nakama,userId:string,heroId:s
         if(query===PERSISTENT_LEVELING_SQL&&params.length===0)return catalog.config as Record<string,unknown>[];
         if(query==="SELECT value->'talisman_system' AS value FROM game_config WHERE key = 'progression' LIMIT 2"&&params.length===0)
             return (catalog.config as Record<string,unknown>[]).map(row=>({value:economyHeroObject(row.value).talisman_system}));
-        if(query==='SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,starting_skills,skill_pool FROM game_heroes WHERE id=$1 LIMIT 2'
+        if(query==='SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,balance_x,starting_skills,skill_pool FROM game_heroes WHERE id=$1 LIMIT 2'
             &&params.length===1&&params[0]===heroId)return catalog.heroes as Record<string,unknown>[];
         if(query==="SELECT id,attributes FROM game_items WHERE id=$1 AND category='talisman' LIMIT 2"
             &&params.length===1&&params[0]===itemId)return catalog.items as Record<string,unknown>[];
@@ -3000,7 +3015,7 @@ function economyCampaignSnapshot(nk:nkruntime.Nakama,userId:string,heroId:string
             const hSkills=economyCampaignSkillInputs(nk,hSkillIds);
             economyCampaignValidateSkills(hSkills,hSkillIds);
             const defObj={element:heroRow.element,auto_basic_attack:heroRow.auto_basic_attack,basic_attack_range:heroRow.basic_attack_range,
-                attributes:economyHeroDecode(heroRow.attributes),level_up_stats:economyHeroDecode(heroRow.level_up_stats),starting_skills:starting,skill_pool:pool};
+                attributes:economyHeroDecode(heroRow.attributes),level_up_stats:economyHeroDecode(heroRow.level_up_stats),...economyHeroBalanceFields(heroRow.balance_x),starting_skills:starting,skill_pool:pool};
             const tsCfg=economyHeroObject(cachedCat.rawProgression.talisman_system);
             const eqRules:Record<string,unknown>={max_equipped_talismans:tsCfg.max_equipped_talismans,
                 durability_tiers:tsCfg.durability_tiers===undefined?null:tsCfg.durability_tiers,
@@ -3762,12 +3777,17 @@ function progressionMaxStageBaseExp(nk: nkruntime.Nakama, stageId: string): numb
 }
 
 function progressionHeroAttributes(nk: nkruntime.Nakama, heroId: string, level: number): any {
-    const rows = nk.sqlQuery("SELECT attributes, level_up_stats FROM game_heroes WHERE id = $1", [heroId]);
+    const rows = nk.sqlQuery("SELECT attributes, level_up_stats, balance_x FROM game_heroes WHERE id = $1", [heroId]);
     if (rows.length === 0) return {};
     // Cached catalog rows are shared across requests. Growth must work on a
     // detached copy or each calculation inflates the next battle's Lv1 base.
     const attributes = Object.assign({}, progressionObject(rows[0].attributes));
     const levelUp = progressionObject(rows[0].level_up_stats);
+    const ranges = rows[0].balance_x === undefined ? undefined : parseJsonb(rows[0].balance_x);
+    if (Array.isArray(ranges) && ranges.length) {
+        applyHeroStatBalance(attributes, levelUp, ranges, level);
+        return attributes;
+    }
     const multiplicative: any = { hp: true, atk: true, def: true, move_speed: true, attack_speed: true, attack_range: true };
     for (let i = 1; i < level; i++) {
         Object.keys(levelUp).forEach((key: string) => {

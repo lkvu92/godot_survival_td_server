@@ -1,6 +1,6 @@
 # C144 Stage grades and campaign sweep
 
-Version: 1.6.1 | Status: ACTIVE | Date: 2026-12-05
+Version: 1.6.2 | Status: ACTIVE | Date: 2026-12-13
 
 ## Authority and schema
 
@@ -37,6 +37,7 @@ Old S/new A preserves best S and grants A quantities; exact-mode eligibility; st
 
 | Version | Date | Change |
 |---|---|---|
+| 1.6.2 | 2026-12-13 | Instant finish can retry one confirmed version conflict using fresh state and the original max_cost_gems. When a debit leaves full stamina, regeneration starts at the debit time. Instant-finish notifications report committed state. |
 | 1.0.2 | 2026-10-20 | Daily packs grant 5/15 sweep tickets; gem-only shop offer 20 per ticket and dedicated ticket filter. |
 | 1.0.0 | 2026-10-20 | Initial grade, sweep, atomic activity exclusion, scheduler and UI contract. |
 

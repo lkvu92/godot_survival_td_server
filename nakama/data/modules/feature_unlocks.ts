@@ -261,16 +261,41 @@ function featureConfig(nk:nkruntime.Nakama):any {
     const c=getRemoteConfigValue(nk,'system','feature_unlocks'),r=getRemoteConfigValue(nk,'system','realm_milestones');
     featureValidateConfig(c,r);return {features:c.features,realms:r.milestones};
 }
+function featureStateValid(state:any):boolean {
+    return !!state&&state.schema_version===1&&!!state.unlocked&&typeof state.unlocked==='object'
+        &&!Array.isArray(state.unlocked)&&Array.isArray(state.completed_tours);
+}
 function featureState(profile:any):any {
-    const s=profile.feature_unlocks;
-    return s&&s.schema_version===1&&s.unlocked&&typeof s.unlocked==='object'&&!Array.isArray(s.unlocked)&&Array.isArray(s.completed_tours)
-        ?s:{schema_version:1,unlocked:{},completed_tours:[]};
+    const state=profile.feature_unlocks;
+    return featureStateValid(state)?state:{schema_version:1,unlocked:{},completed_tours:[]};
 }
 function featureAccess(profile:any,id:string,config:any):any {
     const f=config.features[id],level=Number(profile.level||1);
     if(!f||!f.enabled||f.release_status!=='released')return {success:false,code:'FEATURE_UNAVAILABLE',feature_id:id,message:'Chức năng chưa phát hành.'};
     if(!featureState(profile).unlocked[id]&&level<f.required_user_level)return {success:false,code:'FEATURE_LOCKED',feature_id:id,required_user_level:f.required_user_level,current_user_level:level,message:'Mở ở Lv.'+f.required_user_level};
     return {success:true};
+}
+function featureEligibleIds(profile:any,config:any):string[] {
+    const level=Number(profile.level||1);
+    return Object.keys(config.features).filter(id=>{
+        const feature=config.features[id];
+        return feature.enabled&&feature.release_status==='released'&&level>=feature.required_user_level;
+    });
+}
+function featureBreakthroughLevels(profile:any):string[] {
+    const history=profile.breakthrough?.history;
+    if(!Array.isArray(history))return [];
+    // History proves success. Account level alone is insufficient.
+    return ['10','20','30','40','50','60','70','80','90']
+        .filter(level=>history.some((entry:any)=>Number(entry?.level)===Number(level)));
+}
+function featureNeedsReconcile(nk:nkruntime.Nakama,userId:string,profile:any):boolean {
+    const config=featureConfig(nk),state=profile.feature_unlocks;
+    if(!featureStateValid(state)||featureEligibleIds(profile,config).some(id=>!state.unlocked[id]))return true;
+
+    const markers=featureBreakthroughLevels(profile)
+        .map(level=>mailDeliveryRef(userId,mailId(nk,'realm_breakthrough:'+level)));
+    return markers.length>0&&nk.storageRead(markers).length<markers.length;
 }
 // Shared planner: no persistent write or notification before the caller commits.
 function featurePrepareWriteBatch(base:nkruntime.Nakama,userId:string,input:any[]):{writes:any[];reports:any[]} {
@@ -280,7 +305,6 @@ function featurePrepareWriteBatch(base:nkruntime.Nakama,userId:string,input:any[
         // Honor the caller's version fence; fail before constructing any notification.
         if(old&&profile.version&&profile.version!==old.version)throw Error('FEATURE_PROFILE_CONFLICT');
         const previous=old?old.value:{},state=featureState(profile.value),migrating=!!old&&!previous.feature_unlocks;
-        profile.value.feature_unlocks=state;
         // Never let a stale/generic profile write erase committed entitlements or tour ACKs.
         const priorState=featureState(previous);
         Object.keys(priorState.unlocked).forEach(id=>state.unlocked[id]=priorState.unlocked[id]);
@@ -288,19 +312,18 @@ function featurePrepareWriteBatch(base:nkruntime.Nakama,userId:string,input:any[
         const reports:any[]=[],batch:any=Object.create(base);batch.__mailBatch=true;
         batch.storageWrite=(extra:any[])=>{writes.push(...extra);return [];};
         const send=(definition:any)=>reports.push(deliverMail(batch,userId,Object.assign({category:'system',sender_name:'Thiên Đạo Truyền Thư',attachments:[],expires_at_ms:null},definition)));
-        Object.keys(c.features).forEach(id=>{
+        featureEligibleIds(profile.value,c).forEach(id=>{
             const f=c.features[id];
-            if(!f.enabled||f.release_status!=='released'||Number(profile.value.level||1)<f.required_user_level)return;
             if(!state.unlocked[id]){
                 state.unlocked[id]=Date.now();
                 send({source_id:'feature_unlocked:'+id,source_type:'feature_unlocked',title:f.mail_title,body:f.mail_body.split('{level}').join(String(f.required_user_level))});
             }
             if(migrating&&f.tour_id&&state.completed_tours.indexOf(f.tour_id)<0)state.completed_tours.push(f.tour_id);
         });
-        // History proves success; level alone must never manufacture a breakthrough.
-        const history=profile.value.breakthrough&&profile.value.breakthrough.history;
-        if(Array.isArray(history))for(const level of ['10','20','30','40','50','60','70','80','90']){
-            if(!history.some((h:any)=>Number(h.level)===Number(level)))continue;
+        // Assign the finalized state after mutating it. A Nakama Storage value can
+        // copy a JavaScript object when it is assigned to its Go-backed map.
+        profile.value.feature_unlocks=state;
+        for(const level of featureBreakthroughLevels(profile.value)){
             const r=c.realms[level];send({source_id:'realm_breakthrough:'+level,source_type:'realm_breakthrough',title:r.title,body:r.body});
         }
         return {writes,reports};

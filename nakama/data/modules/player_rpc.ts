@@ -536,6 +536,7 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
 
     // Repair incomplete accounts and migrate legacy hero IDs during load. This
     // makes a failed first bootstrap recoverable on the next login.
+    const previousProfile = JSON.stringify(result.profile);
     const repairWrites: nkruntime.StorageWriteRequest[] = [];
     const ledgerWrites: unknown[] = [];
     let importedScope = "";
@@ -562,19 +563,11 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
 				value: activeRun, permissionRead: 1, permissionWrite: 0, version: activeRunObject.version });
 		}
 	}
-    if (!profileObject) {
-        result.profile = defaultPlayerProfile(nk, "");
-        ensurePlayerName(nk, ctx.userId, result.profile);
-        cultivationEnsureProfile(nk, result.profile, false);
-        repairWrites.push({ collection: "player_profiles", key: "main", userId: ctx.userId,
-            value: result.profile, permissionRead: 1, permissionWrite: 0, version: "*" });
-    } else if (ensurePlayerName(nk, ctx.userId, result.profile)) {
-        repairWrites.push({collection:"player_profiles",key:"main",userId:ctx.userId,value:result.profile,
-            permissionRead:1,permissionWrite:0,version:profileObject.version});
-    }
-    if(freshLogin&&!(durableRun&&activeRunObject?.value?.status==="active")&&profileObject&&(result.profile.activity||{}).type==='combat'){
+    if (!profileObject) result.profile = defaultPlayerProfile(nk, "");
+    ensurePlayerName(nk, ctx.userId, result.profile);
+    if (freshLogin && !(durableRun && activeRunObject?.value?.status === "active")
+        && profileObject && result.profile.activity?.type === "combat") {
         delete result.profile.activity;
-        if(!repairWrites.some(w=>w.collection==='player_profiles'))repairWrites.push({collection:'player_profiles',key:'main',userId:ctx.userId,value:result.profile,version:profileObject.version,permissionRead:1,permissionWrite:0});
     }
     const tPreHeroes=prof?Date.now():0;
     const canonicalHeroes = canonicalHeroStates(nk, result.heroes);
@@ -584,7 +577,9 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
         hero.next_level_exp=next;
     }
     const tPostHeroes=prof?Date.now():0;
-    const heroesChanged = !result.heroes || JSON.stringify(result.heroes.heroes || []) !== JSON.stringify(canonicalHeroes);
+    // Storage can reorder JSON object keys when it returns a saved hero.
+    const heroesChanged = !result.heroes
+        || economyCampaignJsonIdentity(result.heroes.heroes || []) !== economyCampaignJsonIdentity(canonicalHeroes);
     if (heroesChanged) {
         const previousOwned = (Array.isArray(result.heroes?.heroes) ? result.heroes.heroes : [])
             .filter((hero: any) => hero?.owned === true).map((hero: any) => hero.hero_id).sort();
@@ -609,29 +604,16 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
     }
     if (!result.settings || Object.keys(result.settings).length === 0) {
         result.settings = defaultPlayerSettings();
+        const previousSettings = objects.find(obj=>obj.collection==="player_settings");
         repairWrites.push({ collection: "player_settings", key: "prefs", userId: ctx.userId,
-            value: result.settings, permissionRead: 1, permissionWrite: 0, version: "*" });
+            value: result.settings, permissionRead: 1, permissionWrite: 0, version: previousSettings?.version || "*" });
     }
-    if ((progressionReconcileArcModes(nk,result.profile) || (typeof sweepReconcileStageGrades === "function" && sweepReconcileStageGrades(result.profile))) && !repairWrites.some(w=>w.collection==='player_profiles')) {
-        repairWrites.push({collection:'player_profiles',key:'main',userId:ctx.userId,value:result.profile,version:profileObject?profileObject.version:'*',permissionRead:1,permissionWrite:0});
-    }
-    if (repairWrites.length > 0) {
-        const repaired=nk.storageWrite(repairWrites);
-        if (profileObject) {
-            const profileAck=repaired.find(ack=>ack.collection==="player_profiles" && ack.key==="main");
-            if (profileAck) profileObject.version=profileAck.version;
-        }
-    }
-
-    const tPreMon=prof?Date.now():0;
-    result.monetization = buildMonetizationResponse(nk, ctx.userId, monetizationMode(ctx));
-    const tPostMon=prof?Date.now():0;
+    progressionReconcileArcModes(nk, result.profile);
+    if (typeof sweepReconcileStageGrades === "function") sweepReconcileStageGrades(result.profile);
 
     if (result.profile && typeof result.profile === "object" && Object.keys(result.profile).length > 0) {
-        let profileChanged = cultivationEnsureProfile(nk, result.profile, freshLogin);
-        // Reconcile published feature definitions on every authenticated profile load.
-        if(typeof featureRuntime === "function")profileChanged=true;
-        if (cultivationEnsurePreview(nk, result.profile)) profileChanged = true;
+        cultivationEnsureProfile(nk, result.profile, freshLogin && !!profileObject);
+        cultivationEnsurePreview(nk, result.profile);
         // Stamina regeneration uses server UTC and the currently published
         // interval/amount; device time is never trusted.
         const nowRows = nk.sqlQuery("SELECT EXTRACT(EPOCH FROM NOW())::BIGINT AS now", []);
@@ -645,20 +627,16 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
         const last = hasLastStaminaUpdate
             ? Math.max(0, Number(result.profile.last_stamina_update))
             : now;
-        const currentStamina = staminaClamp(nk, result.profile.stamina);
+        const storedStamina = result.profile.stamina;
+        const currentStamina = staminaClamp(nk, storedStamina);
+        result.profile.stamina = currentStamina;
         const staminaMaxValue = staminaMax(nk);
         const ticks = currentStamina < staminaMaxValue && now > last ? Math.floor((now - last) / interval) : 0;
         if (ticks > 0 && amount > 0) {
             result.profile.stamina = Math.min(staminaMaxValue, currentStamina + ticks * amount);
             result.profile.last_stamina_update = result.profile.stamina >= staminaMaxValue ? now : last + ticks * interval;
-			profileChanged = true;
-        } else if (currentStamina >= staminaMaxValue && last !== now) {
-			result.profile.stamina = currentStamina;
-			result.profile.last_stamina_update = now;
-			profileChanged = true;
         } else if (!hasLastStaminaUpdate) {
             result.profile.last_stamina_update = now;
-            profileChanged = true;
         }
         const appliedLast = Math.max(0, Number(result.profile.last_stamina_update || now));
         const elapsedInTick = Math.max(0, now - appliedLast) % interval;
@@ -679,12 +657,10 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
                 uArcs.push("arc_flame_frontier");
             }
             result.profile.unlocked_arcs = uArcs;
-            profileChanged = true;
         }
         if (Array.isArray(uArcs) && !uArcs.includes("arc_0")) {
             uArcs.unshift("arc_0");
             result.profile.unlocked_arcs = uArcs;
-            profileChanged = true;
         }
         const uStages = result.profile.unlocked_stages || [];
         if (Array.isArray(uStages) && !uStages.some((s: any) => s && s.stage_id === "stage_0_1")) {
@@ -693,24 +669,38 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
                 unlocked_levels: ["normal", "epic", "legend"]
             });
             result.profile.unlocked_stages = uStages;
-            profileChanged = true;
         }
-        if (importedScope && (ledgerWrites.length || result.profile.stamina !== currentStamina)) {
+        if (importedScope && (ledgerWrites.length || result.profile.stamina !== storedStamina)) {
             if (!profileObject) return economyProfileError(Error("PROFILE_VERSION_CONFLICT"));
+            const extras = ledgerWrites.concat(repairWrites.map(write=>({
+                collection: write.collection, key: write.key,
+                expected_version: write.version, value: write.value,
+            })));
             try {
                 const request: EconomyProfileCommand = {
                     scope: importedScope, requestId: nk.uuidv4(), source: "profile_load",
                     command: {profile_version: profileObject.version}, prior: null
                 };
-                economyProfileCommit(ctx,nk,request,profileObject.version,result.profile,{success:true},ledgerWrites);
+                economyProfileCommit(ctx,nk,request,profileObject.version,result.profile,{success:true},extras);
             } catch (error) {
                 return economyProfileError(error);
             }
-        } else if (profileChanged && profileObject) {
-            nk.storageWrite([{ collection: "player_profiles", key: "main", userId: ctx.userId,
-                value: result.profile, permissionRead: 1, permissionWrite: 0, version: profileObject.version }]);
+            repairWrites.length = 0;
+        } else {
+            const profileChanged = previousProfile !== JSON.stringify(result.profile)
+                && economyCampaignJsonIdentity(JSON.parse(previousProfile)) !== economyCampaignJsonIdentity(result.profile);
+            if (!profileObject || profileChanged
+                || (typeof featureNeedsReconcile === "function" && featureNeedsReconcile(nk, ctx.userId, result.profile))) {
+                repairWrites.push({ collection: "player_profiles", key: "main", userId: ctx.userId,
+                    value: result.profile, permissionRead: 1, permissionWrite: 0, version: profileObject?.version || "*" });
+            }
         }
     }
+    if (repairWrites.length) nk.storageWrite(repairWrites);
+
+    const tPreMon=prof?Date.now():0;
+    result.monetization = buildMonetizationResponse(nk, ctx.userId, monetizationMode(ctx));
+    const tPostMon=prof?Date.now():0;
 
     if (result.profile && typeof writePlayerLeaderboardRecords === "function") {
         try { writePlayerLeaderboardRecords(nk,ctx.userId,result.profile,result.profile.display_name); }

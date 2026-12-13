@@ -112,7 +112,7 @@ const adminThienDaoInspect: nkruntime.RpcFunction = (ctx,_logger,nk,payload) => 
       LEFT JOIN log_economy.thien_dao_report_review q ON q.fight_id=f.fight_id
       WHERE f.server_id=$1 AND f.generation=$2 AND f.started_at>=clock_timestamp()-interval '7 days'
       GROUP BY f.season_id ORDER BY f.season_id DESC LIMIT 20`,[req.server_id,req.generation]);
-    return JSON.stringify({success:true,combat_ready:ctx.env?.THIEN_DAO_COMBAT_READY==='true',server:{server_id:server.server_id,display_name:server.display_name,
+    return JSON.stringify({success:true,combat_ready:ctx.env?.THIEN_DAO_COMBAT_READY!=='false',server:{server_id:server.server_id,display_name:server.display_name,
         status:server.status,generation:Number(server.generation),revision:String(server.revision),
         exp_multiplier_bps:Number(server.exp_multiplier_bps),level_cap:Number(server.level_cap),
         season_unlocks:server.season_unlocks,config_version:server.config_version===null?null:String(server.config_version)},
@@ -208,7 +208,7 @@ const adminThienDaoTransition: nkruntime.RpcFunction = (ctx,_logger,nk,payload) 
       ||typeof req.reason!=='string'||!req.reason.trim()||req.reason.length>500
       ||['activate','pause','resume'].indexOf(req.action)<0)
       return serverFailure('INVALID_REQUEST',400,'Invalid boss transition');
-    const combatReady=ctx.env && ctx.env.THIEN_DAO_COMBAT_READY==='true';
+    const combatReady=ctx.env?.THIEN_DAO_COMBAT_READY!=='false';
     if((req.action==='activate'||req.action==='resume')&&!combatReady)
       return serverFailure('COMBAT_NOT_READY',409,'Boss combat settlement is not enabled');
     const rows=nk.sqlQuery(`SELECT public.thien_dao_admin_transition($1::uuid,$2,$3,$4,$5::bigint,$6,$7,$8,$9)::text AS result`,
