@@ -34,10 +34,10 @@
     "client/addons/com.heroiclabs.nakama/client/NakamaClient.gd": "e38ed4e2ba9da480c7713a5fba6fa24cfc1b8c120b1669ae576524d4f7dc26a4",
     "client/addons/com.heroiclabs.nakama/client/NakamaHTTPAdapter.gd": "f928ed363ef802ada7bcbd00cf95cb8416b7b79e36214b6d8978847328262a96",
     "server/tests/logging_godot_http.py": "55767b100aa70bd600cb4c694e2634b4b8b68dd9a4d46fab37bbef30a2ce7424",
-    "server/tests/test_logging_nakama_bridge.py": "faf6bd67d1865589f51209eebd74d3ea3cdd61e127a7e01b2781062f6e67ea4e",
+    "server/tests/test_logging_nakama_bridge.py": "28c3a79b6d9fbf1a9ed95e7f6e4758a2eb76675449aaa08a03e26b2bd835c415",
     "server/tmp/C277_GODOT_HTTP_TEST.log": "3fe6b8e12ae3de32c2daa63e24ec7c28af5998c83c8a0aec7e88ec9fdf40421a",
-    "server/docs/contracts/REGISTRY.json": "93131e6413371c3d8eb8ede96d2b18064a8a01b86dee21a0554379d442ae219c",
-    "client/docs/contracts/REGISTRY.json": "d75340dd768c934c90940967bdb87d0c1b0ad576aa613feaebb1520b02a00450"
+    "server/docs/contracts/REGISTRY.json": "70cf9a5a59a64a2616f022d39613dd6339bb27199230e2610636fbc8deee3c32",
+    "client/docs/contracts/REGISTRY.json": "8c360a1544561d67a2768e2de3215f99ee38b565a23bd2be49a3f901376afe72"
   },
   "not_covered": [
     "full config/catalog bootstrap and login UI",

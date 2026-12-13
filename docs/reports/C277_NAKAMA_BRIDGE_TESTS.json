@@ -174,39 +174,39 @@
   "combat_fixture_http": {
     "latency_ms": {
       "campaign_start": [
-        149.773
+        168.176
       ],
       "campaign_pouch_reserve": [
-        20.849
+        21.72
       ],
       "campaign_pouch_close": [
-        19.85
+        43.406
       ],
       "campaign_settle_same_match_contention": [
-        15.374,
-        16.876,
-        17.312,
-        17.453,
-        31.947,
-        39.258,
-        112.102,
-        118.343,
-        127.286,
-        133.84,
-        139.882,
-        148.131
+        11.958,
+        12.098,
+        12.158,
+        12.553,
+        12.635,
+        12.897,
+        77.259,
+        84.676,
+        90.08,
+        96.443,
+        101.539,
+        107.182
       ],
       "tribulation_legacy_pouch_reserve": [
-        17.835
+        23.352
       ],
       "tribulation_legacy_pouch_close": [
-        11.375
+        12.782
       ],
       "tribulation_character_pouch_reserve": [
-        25.359
+        29.659
       ],
       "tribulation_character_pouch_close": [
-        21.939
+        23.054
       ]
     },
     "limitations": [
@@ -280,7 +280,8 @@
     "277_resource_export.sql": "50dc5586396ae494bc1e1cf99654dc94016fe9178d810954490182ee7705900b",
     "277_archive_query.sql": "132808419b11d35ce93c44032c6ba7083b362863e244919c5ecc80841af4eb08",
     "277_account_link_transfer.sql": "163264656e1c2ed23f550a70f7991057689a74b0ae84c58303d906b745782b14",
-    "339_profile_receipt_consistent_replay.sql": "8e27618b25519529ad007934ab6b87fd3f43fe164586e2bf9c9c5486ec408787",
+    "339_profile_receipt_consistent_replay.sql": "59fe981aa03604677035e33d589880ce98102a43eaa6054bc7b44f95733d9701",
+    "341_profile_receipt_compression.sql": "f13cfa72ad7e123ef351f4af94db2f09fdfd171056e0dee340b062f05bd568a4",
     "277_review_session_replay.sql": "8845eff5b5ca7583ad01600ebff0a4a6064967a562edad444b406de88f552429",
     "277_admin_storage_atomic.sql": "0d4036ff1e6adcde13fb2bcefb7b7327d1371c4ee6c3a0619e46b5da1661b407",
     "277_checkpoint_validation.sql": "e5b7543eb0b3074905be318428052e9d5b64d781e8c5c5c7f2c06e9fff7979a6",
@@ -288,7 +289,7 @@
     "286_meridian_character_history.sql": "dc51493b5977a48df8383570c388aff78985f33ce5fe5ca7168ae1db95e03ca9",
     "277_campaign_wave_pack_ref.sql": "b97f9cc53e864e1f55cddc1197424f8c66c0885a1d7c48a8f3dab9a4a98d829d"
   },
-  "runner_sha256": "faf6bd67d1865589f51209eebd74d3ea3cdd61e127a7e01b2781062f6e67ea4e",
+  "runner_sha256": "28c3a79b6d9fbf1a9ed95e7f6e4758a2eb76675449aaa08a03e26b2bd835c415",
   "fixture_source_sha256": "d42491b57a583ed0a4af40d998c17a7f7114c34d31f9b1a468744be8e5b22f34",
   "fixture_bootstrap_transform": {
     "module": "main.js",
@@ -486,10 +487,10 @@
     "production cutover",
     "API load/SLO"
   ],
-  "client_resume_fixture_sha256": "8c2aec48e42e3d83c7b9ced3fbca4362745f00efe948b2b23f4c322d8f8dda4a",
+  "client_resume_fixture_sha256": "d55c644b755983db21bc1e1a3fccdd10cc96f683922a5d64c6eaef1fd41a034b",
   "godot_http": {
     "status": "PASS",
     "checks": 67,
-    "report_sha256": "46af0c2f9d9bd01ab5b7e5f933c3fbe2f8dd6ca1c70bffb36d1c32ff1ce0e68c"
+    "report_sha256": "9635444e2ccef8ae9e8c114e91ef195bda8d913790f8bb1463868100142e362a"
   }
 }

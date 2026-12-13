@@ -344,10 +344,12 @@ def _collect_resource_operations(conn, s3_client, bucket, user_id, scope, from_a
 
 
 def _collect_command_receipts(conn, s3_client, bucket, user_id, scope, from_at, to_at):
-    rows=conn.execute("""
+    decoded = conn.execute("SELECT to_regclass('log_economy.profile_receipt_decoded') IS NOT NULL AS available").fetchone()['available']
+    relation = "profile_receipt_decoded" if decoded else "profile_command_receipt"
+    rows=conn.execute(f"""
         SELECT r.operation_id, r.command_hash, r.result::text AS result_json, r.created_at,
                o.scope,o.source
-        FROM log_economy.profile_command_receipt r
+        FROM log_economy.{relation} r
         JOIN log_economy.resource_operation o ON o.operation_id=r.operation_id
         WHERE o.user_id=%s::uuid AND (%s='all' OR o.scope=%s)
           AND r.created_at >= %s AND r.created_at < %s

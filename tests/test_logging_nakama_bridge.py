@@ -1401,7 +1401,7 @@ var InitModule = function(ctx, logger, nk, initializer) {
                 raise RuntimeError('Disposable PostgreSQL not ready')
             docker('run', '--rm', '--network', network, 'heroiclabs/nakama:3.24.2',
                    'migrate', 'up', '--database.address', 'postgres@' + pg + ':5432/nakama')
-            for name in ('277_economy.sql','277_match_sessions.sql','277_roadmap_catalog.sql','277_roadmap_sessions.sql','277_snapshot_pack_catalog.sql','277_snapshot_pack_sessions.sql','277_storage_bridge.sql','277_profile_commands.sql','277_checkin_claims.sql','277_event_claims.sql','277_event_progress.sql','340_c277_atomic_daily_assignment.sql','277_match_profile.sql','277_match_progression.sql','277_runtime_admission.sql','277_admin_profile_audit.sql','277_match_checkpoint.sql','277_admin_audit_atomic.sql','277_resource_export.sql','277_archive_query.sql','277_account_link_transfer.sql','339_profile_receipt_consistent_replay.sql','277_review_session_replay.sql','277_admin_storage_atomic.sql','277_checkpoint_validation.sql'):
+            for name in ('277_economy.sql','277_match_sessions.sql','277_roadmap_catalog.sql','277_roadmap_sessions.sql','277_snapshot_pack_catalog.sql','277_snapshot_pack_sessions.sql','277_storage_bridge.sql','277_profile_commands.sql','277_checkin_claims.sql','277_event_claims.sql','277_event_progress.sql','340_c277_atomic_daily_assignment.sql','277_match_profile.sql','277_match_progression.sql','277_runtime_admission.sql','277_admin_profile_audit.sql','277_match_checkpoint.sql','277_admin_audit_atomic.sql','277_resource_export.sql','277_archive_query.sql','277_account_link_transfer.sql','339_profile_receipt_consistent_replay.sql','341_profile_receipt_compression.sql','277_review_session_replay.sql','277_admin_storage_atomic.sql','277_checkpoint_validation.sql'):
                 migration_source = (ROOT / 'migrations' / name).read_bytes()
                 migration_hashes[name] = hashlib.sha256(migration_source).hexdigest()
                 docker('exec', '-i', pg, 'psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'nakama',
@@ -1867,7 +1867,7 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
                 claim_pages()
                 assert docker('exec', pg, 'psql', '-X', '-q', '-t', '-A', '-U', 'postgres', '-d', 'nakama', '-c', bulk_query).stdout.strip() == '29:29'
             compact = docker('exec', pg, 'psql', '-X', '-q', '-t', '-A', '-U', 'postgres', '-d', 'nakama', '-c',
-                "SELECT bool_and(NOT(o.result ? 'profile') AND NOT(o.result ? 'inventory') AND o.result->>'result_sha256'=encode(sha256(convert_to(r.result::text,'UTF8')),'hex')) FROM log_economy.resource_operation o JOIN log_economy.profile_command_receipt r USING(operation_id)").stdout.strip()
+                "SELECT bool_and(NOT(o.result ? 'profile') AND NOT(o.result ? 'inventory') AND o.result->>'result_sha256'=encode(sha256(convert_to(r.result::text,'UTF8')),'hex')) FROM log_economy.resource_operation o JOIN log_economy.profile_receipt_decoded r USING(operation_id)").stdout.strip()
             assert compact == 't'
             rpc('fixture_native_write', {'gold': 91})
             assert rpc('fixture_spend', {**command, 'request_id': 'drift'})['code'] == 'ECONOMY_PROJECTION_DRIFT'
@@ -2819,7 +2819,7 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
             assert rpc('fixture_admin_exp_character',scoped_admin)['hero']['level']==2
             admin_receipts = f"""SELECT string_agg(o.scope,',' ORDER BY o.scope)
                 FROM log_economy.resource_operation o
-                JOIN log_economy.profile_command_receipt r USING(operation_id)
+                JOIN log_economy.profile_receipt_decoded r USING(operation_id)
                 WHERE o.source='admin_exp_test' AND o.user_id='{admin_owner}' AND o.ref_id='admin-hero-exp'"""
             assert resume_sql(admin_receipts)=='legacy,s001:g1'
             audit_rows=json.loads(resume_sql(f"""SELECT jsonb_agg(jsonb_build_object('scope',a.scope,'payload',a.payload,

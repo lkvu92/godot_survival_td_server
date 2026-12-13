@@ -16,6 +16,7 @@ MIGRATIONS = [
     '277_resource_export.sql',
     '277_receipt_retention.sql',
     '339_profile_receipt_consistent_replay.sql',
+    '341_profile_receipt_compression.sql',
 ]
 
 
@@ -86,6 +87,23 @@ def run_suite(dsn):
             (owner, fresh_cmd, v2, json.dumps({'resources': {'gold': 80}})),
         ).fetchone()['r']
         assert res_fresh['success'] is True
+
+        # A duplicate reward must return its historical inventory and award only once.
+        payload = {'success': True, 'inventory': [{'item_id': 'item_' + str(i), 'quantity': i} for i in range(180)]}
+        version = conn.execute("SELECT version FROM public.storage WHERE user_id=%s AND collection='player_profiles'", (owner,)).fetchone()['version']
+        args = (owner, fresh_cmd, version, json.dumps({'resources': {'gold': 70}}), json.dumps(payload))
+        statement = "SELECT log_economy.commit_profile_operation(%s::uuid,'legacy','mail_claim','packed-mail',%s::jsonb,%s,%s::jsonb,%s::jsonb,'[]'::jsonb) AS r"
+        for _ in range(2):
+            assert conn.execute(statement, args).fetchone()['r'] == payload
+        check = conn.execute("""
+            SELECT r.packed_result IS NOT NULL AS packed, d.result AS decoded,
+                   o.ledger_entry_count AS entries
+            FROM log_economy.profile_command_receipt r
+            JOIN log_economy.profile_receipt_decoded d USING(operation_id)
+            JOIN log_economy.resource_operation o USING(operation_id)
+            WHERE o.user_id=%s AND o.ref_id='packed-mail'
+        """, (owner,)).fetchall()
+        assert check == [{'packed': True, 'decoded': payload, 'entries': 1}], check
 
         # Age req-old receipt to 10 days ago
         old_op = conn.execute("SELECT log_economy.profile_command_key(%s::uuid,'legacy','use_consumable','req-old') AS k", (owner,)).fetchone()['k']

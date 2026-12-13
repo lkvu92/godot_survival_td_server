@@ -1,6 +1,6 @@
 # Checklist triển khai Log, Sanity Check và Truy vấn
 
-Version: 1.17.3 | 2026-12-13 | IN_PROGRESS (Develop & Production tách riêng ở mục 9.1)
+Version: 1.17.4 | 2026-12-14 | IN_PROGRESS (Develop & Production tách riêng ở mục 9.1)
 
 ## Kiểm tra receipt và checkpoint trên dev 2026-12-13
 
@@ -1264,3 +1264,16 @@ Bàn giao cuối phải trả lời bằng số đo: log gì/khi nào; sự cố
 | 1.1.0 | 2026-11-13 | Cập nhật tiến độ nền SQL, hai RPC, quota và client retry; gate tổng thể vẫn mở. |
 | 1.2.0 | 2026-11-13 | Bổ sung 8 đợt triển khai, mẫu bàn giao, phép đo hiệu suất/tăng trưởng và điều kiện bật từng flag; giữ nguyên 68 mục và trạng thái gate. |
 | 1.3.0 | 2026-11-16 | Đối chiếu hai bổ sung manifest Redis và operation/match_session với thiết kế mới; thêm hàng đợi công việc theo bằng chứng hiện tại, bao gồm vòng đời payload bản sao và tiêu chí bàn giao. Giữ nguyên 68 checkbox và các gate còn mở. |
+
+
+## Nén receipt trên develop ngày 14/12/2026
+
+Nghiệm thu develop gồm replay SQL đúng 12/12 kết quả nhận thư lịch sử trong giao dịch rollback, role exporter đọc đủ 24 receipt nén và 3.384 receipt có hash đối soát đều khớp. Bộ C277 cô lập chạy migration 341 và qua 67 kiểm tra Godot SDK. Test retention xác minh gửi lặp cùng lệnh nhận thư trả đúng inventory và chỉ ghi một dòng ledger. Bộ export qua kiểm tra gói hồ sơ và manifest. Bộ static toàn repo còn dừng ở assertion `Arc8 growth reproducible`. Probe Godot tài khoản thật trên develop chưa đăng nhập được bằng session lưu sẵn.
+
+Mẫu đối chứng của `test.lv50@lkvustudio.com` từ 02:30 đến 02:48:03 giờ Việt Nam gồm 3 trận Campaign, 12 lượt nhận thư và 182 dòng log. Tổng dung lượng dòng là 229.422 B, trong đó 26 receipt chiếm 164.408 B.
+
+Thử lại bằng cách tái tạo JSONB từ text và kiểm tra `pg_column_compression` cho thấy 21 giá trị thực sự được nén ở mỗi bảng. Phần nén bằng pglz chiếm 155.435 B và bằng LZ4 chiếm 185.111 B. Năm giá trị nhỏ chiếm thêm 4.336 B ở mỗi bảng.
+
+Migration [341](../migrations/341_profile_receipt_compression.sql) đã áp dụng trên PostgreSQL develop. Trigger nén độc lập kết quả lớn của `mail_claim`, `combat_pouch`, `match_settle` và `match_start` bằng zlib trong gói pgcrypto. Đối soát và xuất JSON qua `log_economy.profile_receipt_decoded`. Bảng `profile_command_receipt` giữ dữ liệu vật lý ở một trong hai cột `result` và `packed_result`. Hàm replay đọc cùng view cho receipt cũ và mới. Có thể dừng ghi định dạng mới bằng cách tắt trigger `pack_receipt_insert`, đồng thời duy trì view và hàm replay để đọc lịch sử.
+
+Trên hai bảng tạm cùng cấu trúc, ghi lại cùng 26 receipt cho kết quả 24 receipt nén và 26/26 JSON khớp gốc. Tổng dung lượng dòng receipt giảm từ 164.408 B xuống khoảng 98.100 B. Tính cả các dòng log khác của mẫu, tổng giảm từ 229.422 B xuống khoảng 163.100 B (**28,9%**). Dung lượng hai bảng receipt tạm gồm TOAST lần lượt là 253.952 B và 180.224 B, chưa tính index nghiệp vụ của bảng thật. Kết quả áp dụng cho cơ cấu hoạt động của mẫu. Số đo S3, WAL và độ trễ dưới tải còn mở.
