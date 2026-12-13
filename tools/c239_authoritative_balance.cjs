@@ -9,6 +9,7 @@ function applyCatalog(catalog) {
   for (const [id, row] of Object.entries(catalog.species)) {
     const canonical = source[id];
     assert(canonical, `Missing canonical species ${id}`);
+    if (canonical.balance_x) row.balance_x = canonical.balance_x;
     for (const stat of ['hp', 'atk', 'def']) row.growth_per_level[stat] = canonical.growth_per_level[stat];
     if (row.role === 'boss') row.base_attributes.move_speed = canonical.base_attributes.move_speed;
   }

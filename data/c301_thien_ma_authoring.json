@@ -75,9 +75,10 @@
         "element_resist_pct": 2
       },
       "balance_x": [
-        {"from_level": 1, "to_level": 30, "factor": 0.85},
-        {"from_level": 31, "to_level": 50, "factor": 1},
-        {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        {"from_level": 1, "to_level": 20, "factor": 0.85},
+        {"from_level": 21, "to_level": 40, "factor": 1},
+        {"from_level": 41, "to_level": 70, "factor": 1.25},
+        {"from_level": 71, "to_level": 100, "factor": 1.5}
       ],
       "growth_per_level": {
         "hp": 127.4,
@@ -111,9 +112,10 @@
         "element_resist_pct": 2
       },
       "balance_x": [
-        {"from_level": 1, "to_level": 30, "factor": 0.85},
-        {"from_level": 31, "to_level": 50, "factor": 1},
-        {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        {"from_level": 1, "to_level": 20, "factor": 0.85},
+        {"from_level": 21, "to_level": 40, "factor": 1},
+        {"from_level": 41, "to_level": 70, "factor": 1.25},
+        {"from_level": 71, "to_level": 100, "factor": 1.5}
       ],
       "growth_per_level": {
         "hp": 109.2,
@@ -147,9 +149,10 @@
         "element_resist_pct": 2
       },
       "balance_x": [
-        {"from_level": 1, "to_level": 30, "factor": 0.85},
-        {"from_level": 31, "to_level": 50, "factor": 1},
-        {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        {"from_level": 1, "to_level": 20, "factor": 0.85},
+        {"from_level": 21, "to_level": 40, "factor": 1},
+        {"from_level": 41, "to_level": 70, "factor": 1.25},
+        {"from_level": 71, "to_level": 100, "factor": 1.5}
       ],
       "growth_per_level": {
         "hp": 163.8,
@@ -183,9 +186,10 @@
         "element_resist_pct": 2
       },
       "balance_x": [
-        {"from_level": 1, "to_level": 30, "factor": 0.85},
-        {"from_level": 31, "to_level": 50, "factor": 1},
-        {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        {"from_level": 1, "to_level": 20, "factor": 0.85},
+        {"from_level": 21, "to_level": 40, "factor": 1},
+        {"from_level": 41, "to_level": 70, "factor": 1.25},
+        {"from_level": 71, "to_level": 100, "factor": 1.5}
       ],
       "growth_per_level": {
         "hp": 509.6,
@@ -219,9 +223,10 @@
         "element_resist_pct": 2
       },
       "balance_x": [
-        {"from_level": 1, "to_level": 30, "factor": 0.85},
-        {"from_level": 31, "to_level": 50, "factor": 1},
-        {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        {"from_level": 1, "to_level": 20, "factor": 0.85},
+        {"from_level": 21, "to_level": 40, "factor": 1},
+        {"from_level": 41, "to_level": 70, "factor": 1.25},
+        {"from_level": 71, "to_level": 100, "factor": 1.5}
       ],
       "growth_per_level": {
         "hp": 12740.0,
@@ -255,9 +260,10 @@
         "element_resist_pct": 2
       },
       "balance_x": [
-        {"from_level": 1, "to_level": 30, "factor": 0.85},
-        {"from_level": 31, "to_level": 50, "factor": 1},
-        {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        {"from_level": 1, "to_level": 20, "factor": 0.85},
+        {"from_level": 21, "to_level": 40, "factor": 1},
+        {"from_level": 41, "to_level": 70, "factor": 1.25},
+        {"from_level": 71, "to_level": 100, "factor": 1.5}
       ],
       "growth_per_level": {
         "hp": 16380.0,
@@ -291,9 +297,10 @@
         "element_resist_pct": 2
       },
       "balance_x": [
-        {"from_level": 1, "to_level": 30, "factor": 0.85},
-        {"from_level": 31, "to_level": 50, "factor": 1},
-        {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        {"from_level": 1, "to_level": 20, "factor": 0.85},
+        {"from_level": 21, "to_level": 40, "factor": 1},
+        {"from_level": 41, "to_level": 70, "factor": 1.25},
+        {"from_level": 71, "to_level": 100, "factor": 1.5}
       ],
       "growth_per_level": {
         "hp": 156.975,
@@ -327,9 +334,10 @@
         "element_resist_pct": 2
       },
       "balance_x": [
-        {"from_level": 1, "to_level": 30, "factor": 0.85},
-        {"from_level": 31, "to_level": 50, "factor": 1},
-        {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        {"from_level": 1, "to_level": 20, "factor": 0.85},
+        {"from_level": 21, "to_level": 40, "factor": 1},
+        {"from_level": 41, "to_level": 70, "factor": 1.25},
+        {"from_level": 71, "to_level": 100, "factor": 1.5}
       ],
       "growth_per_level": {
         "hp": 134.55,
@@ -363,9 +371,10 @@
         "element_resist_pct": 2
       },
       "balance_x": [
-        {"from_level": 1, "to_level": 30, "factor": 0.85},
-        {"from_level": 31, "to_level": 50, "factor": 1},
-        {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        {"from_level": 1, "to_level": 20, "factor": 0.85},
+        {"from_level": 21, "to_level": 40, "factor": 1},
+        {"from_level": 41, "to_level": 70, "factor": 1.25},
+        {"from_level": 71, "to_level": 100, "factor": 1.5}
       ],
       "growth_per_level": {
         "hp": 201.825,
@@ -399,9 +408,10 @@
         "element_resist_pct": 2
       },
       "balance_x": [
-        {"from_level": 1, "to_level": 30, "factor": 0.85},
-        {"from_level": 31, "to_level": 50, "factor": 1},
-        {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        {"from_level": 1, "to_level": 20, "factor": 0.85},
+        {"from_level": 21, "to_level": 40, "factor": 1},
+        {"from_level": 41, "to_level": 70, "factor": 1.25},
+        {"from_level": 71, "to_level": 100, "factor": 1.5}
       ],
       "growth_per_level": {
         "hp": 627.9,
@@ -435,9 +445,10 @@
         "element_resist_pct": 2
       },
       "balance_x": [
-        {"from_level": 1, "to_level": 30, "factor": 0.85},
-        {"from_level": 31, "to_level": 50, "factor": 1},
-        {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        {"from_level": 1, "to_level": 20, "factor": 0.85},
+        {"from_level": 21, "to_level": 40, "factor": 1},
+        {"from_level": 41, "to_level": 70, "factor": 1.25},
+        {"from_level": 71, "to_level": 100, "factor": 1.5}
       ],
       "growth_per_level": {
         "hp": 15697.5,
@@ -471,9 +482,10 @@
         "element_resist_pct": 2
       },
       "balance_x": [
-        {"from_level": 1, "to_level": 30, "factor": 0.85},
-        {"from_level": 31, "to_level": 50, "factor": 1},
-        {"from_level": 51, "to_level": 10000, "factor": 1.15}
+        {"from_level": 1, "to_level": 20, "factor": 0.85},
+        {"from_level": 21, "to_level": 40, "factor": 1},
+        {"from_level": 41, "to_level": 70, "factor": 1.25},
+        {"from_level": 71, "to_level": 100, "factor": 1.5}
       ],
       "growth_per_level": {
         "hp": 20182.5,

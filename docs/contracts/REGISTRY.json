@@ -277,9 +277,9 @@
     },
     {
       "id": "C239_LEVELLED_ENEMY_FRAMEWORK",
-      "version": "1.9.0",
+      "version": "1.9.1",
       "status": "ACTIVE",
-      "updated_at": "2026-12-13",
+      "updated_at": "2026-12-14",
       "contract_file": "docs/contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md"
     },
     {

@@ -419,7 +419,10 @@ function ecRpc(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkruntime.Nakam
             const ranges = row.balance_x || [];
             const growthFactor = ranges.length ? statBalanceLevelFactor(ranges, req.level) : req.level - 1;
             const stats: Record<string, number> = {};
-            for (const stat of Object.keys(row.base_attributes)) stats[stat] = row.base_attributes[stat] + growthFactor * (row.growth_per_level[stat] || 0);
+            for (const stat of Object.keys(row.base_attributes)) {
+                const factor = ['attack_speed', 'move_speed', 'crit_rate', 'crit_damage'].includes(stat) ? req.level - 1 : growthFactor;
+                stats[stat] = row.base_attributes[stat] + factor * (row.growth_per_level[stat] || 0);
+            }
             if(row.balance_profile==='element_boss'){if(!req.elements.length)return ecError(400,'Boss preview requires element');for(const stat of ['hp','atk','def','attack_speed','move_speed'])stats[stat]=Math.max(...req.elements.map((e:string)=>row.element_baselines[e][stat]))*(['hp','atk','def'].includes(stat)?statBalanceLevelFactor(ranges, req.level):1);}
             return JSON.stringify({success:true,data:{stats,stage_ids:Array.from(new Set([...draft.stage_entry.filter((r:any)=>r.active&&r.data.enemy_id===req.enemy_id).map((r:any)=>r.data.stage_id),...Object.keys(draft.metadata.campaign_stages||{}).filter(id=>draft.metadata.campaign_stages[id].document.waves.some((w:any)=>w.entries.some((e:any)=>e.species_id===req.enemy_id)))]))}});
         }

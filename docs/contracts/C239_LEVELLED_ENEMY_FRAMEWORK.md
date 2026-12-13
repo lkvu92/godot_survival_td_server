@@ -1,6 +1,6 @@
 # C239 Levelled enemies and shared skill atlas
 
-Version: 1.9.0 | Status: ACTIVE | Date: 2026-12-13
+Version: 1.9.1 | Status: ACTIVE | Date: 2026-12-14
 
 ## Early creep stat curve (1.8.3)
 
@@ -201,6 +201,10 @@ C259 neutral presentation IDs receive empty legacy binding records and retain ex
 - Invariants: HP, ATK, DEF, attack_speed, attack_range, skill multipliers, rewards, waves/stages, heroes, and player/run storage remain unchanged; schema bounds (`>= 0.001`) preserved.
 - Local DB rollout uses guarded C259 `enemy_catalog_batch` + `enemy_catalog_publish` (with full backup, CAS revision check, and idempotency marker); production rollout is excluded unless separately requested.
 
+
+## Campaign enemy Balance X (1.9.1)
+
+Creep and boss species use inclusive level bands 1?20 ?0.85, 21?40 ?1, 41?70 ?1.25, and 71?100 ?1.5. Outside these bands the factor is 1. Attack speed, movement speed, critical rate and critical damage use ordinary level growth. Skill cooldowns retain their authored values. Elemental bosses apply the bands to HP, ATK and DEF through their existing baseline calculation.
 
 ## Balance X (1.9.0)
 

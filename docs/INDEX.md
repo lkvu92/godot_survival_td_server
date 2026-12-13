@@ -1,4 +1,4 @@
-- [C239 Balance X](contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md) v1.9.0
+- [C239 Balance X](contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md) v1.9.1
 - [C238 Balance X](contracts/C238_HERO_GROWTH_BALANCE.md) v1.2.0
 - [C259 Arc 2 creep presentation balance](contracts/C259_ENEMY_CATALOG_ADMIN.md) v1.2.1: four shared creep visual sets are scaled to 50% in every encounter using those IDs.
 
