@@ -58,6 +58,7 @@ const commitSql = (fightId, user, claimed, validated, verdict = 'accepted') =>
       ['migrations/333_thien_dao_finish_grace.sql', '/tmp/333.sql'],
       ['migrations/335_thien_dao_challenge_announcements.sql', '/tmp/335.sql'],
       ['migrations/336_thien_dao_pass_mail_awards.sql', '/tmp/336.sql'],
+      ['migrations/338_stat_balance_x.sql', '/tmp/338.sql'],
       ['tests/fixtures/c308_pg_seed.sql', '/tmp/seed.sql'],
     ]) {
       run(['cp', path.join(root, source), `${container}:${target}`]);

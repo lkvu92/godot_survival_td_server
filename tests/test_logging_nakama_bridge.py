@@ -708,7 +708,7 @@ def main():
         module_names = ('combat_power.js','feature_unlocks.js','mailbox.js','config_rpc.js',
                         'progression_rpc.js','resource_rpc.js','inventory_rpc.js','sweep_rpc.js',
                         'monetization_rpc.js','monetization_tables.js','weekly_leaderboard.js','character_repository.js','server_weekly.js','server_context.js','spirit_root_rpc.js','enemy_catalog_rpc.js',
-                        'account_identity.js','account_link.js','daily_checkin_rpc.js','event_service_rpc.js','sweep_worker.js',
+                        'account_identity.js','account_link.js','daily_checkin_rpc.js','event_service_rpc.js','sweep_worker.js','seed.js',
                         'gift_codes.js','player_rpc.js','main.js')
         module_sources = {name:(ROOT / 'nakama/data/modules/build' / name).read_bytes() for name in module_names}
         execution_sources={name:value.decode('utf-8') for name,value in module_sources.items()}
@@ -736,6 +736,7 @@ function fixtureSeed(ctx, logger, nk, payload) {
   var ack = nk.storageWrite([{collection:'player_profiles',key:'main',userId:ctx.userId,
    value:Object.assign({resources:{gold:100,gems:5},stamina:50,level:seedOptions.level===35?35:seedOptions.level===20?20:seedOptions.level===2?2:1,exp:0,talent_tier:'ha_pham',talent_score:25,
     main_element:'metal',element_affinities:{metal:5,wood:5,water:5,fire:5,earth:5},breakthrough:{history:[]},than_luan:{level:1,revision:0}},seedOptions.rename?{display_name:'Fixture Name',name_changes_used:0}:{}),version:'*',permissionRead:0,permissionWrite:0},
+   {collection:'player_settings',key:'prefs',userId:ctx.userId,value:defaultPlayerSettings(),version:'*',permissionRead:1,permissionWrite:0},
    {collection:'player_heroes',key:'states',userId:ctx.userId,value:{heroes:[{hero_id:'hero_1',owned:true,level:1},
     {hero_id:'hero_2',owned:false},{hero_id:'hero_3',owned:false}]},version:'*',permissionRead:0,permissionWrite:0},
    {collection:'player_inventory',key:'items',userId:ctx.userId,value:{items:[
@@ -756,6 +757,7 @@ function fixtureSeed(ctx, logger, nk, payload) {
     inventory.value.items=inventory.value.items.filter(function(row){return row.item_id!=='fixture_heal'&&row.item_id!=='fixture_shield';});
     nk.storageWrite([{collection:inventory.collection,key:inventory.key,userId:ctx.userId,value:inventory.value,version:inventory.version,permissionRead:0,permissionWrite:0}]);}
    profile.value.unlocked_stages=[{stage_id:'stage_fixture',unlocked_levels:['normal']}];
+   progressionCompleteStage(nk,profile.value,'fixture_reward_stage','normal');
    version=nk.storageWrite([{collection:profile.collection,key:profile.key,userId:ctx.userId,value:profile.value,
     version:profile.version,permissionRead:0,permissionWrite:0}])[0].version;
   }
@@ -1117,13 +1119,7 @@ function fixtureResumeProgression(ctx,logger,nk,payload) {
  try {return economyMatchProgressionResume(ctx,nk,JSON.parse(payload).match_id);}
  catch(error){return economyMatchError(error);}
 }
-function fixtureResumeRouteGate(ctx,logger,nk,payload) {
- var request=JSON.parse(payload),kind=request.fixture_kind;delete request.fixture_kind;
- var local=Object.assign({},ctx,{env:Object.assign({},ctx.env)});
- if(kind==='disabled')local.env.LOG_MATCH_SESSIONS_ENABLED='false';
- if(kind==='scope')local.env.MULTI_SERVER_ENABLED='true';
- return linkedRpc_resume_match_session(local,logger,nk,JSON.stringify(request));
-}
+
 function fixtureDurableProgression(ctx,logger,nk,payload) {
  try {
   var request=JSON.parse(payload);
@@ -1158,6 +1154,7 @@ function fixtureCampaignSettlement(ctx,logger,nk,payload) {
    if(req.fixture_disable_pouch_flag)env.LOG_COMBAT_POUCH_LEDGER_ENABLED='false';
    var context=Object.assign({},ctx,{env:env});
    var request=JSON.stringify({server_id:req.server_id,generation:req.generation,mode:'tribulation',run_id:req.run_id,
+    app_version:req.app_version,config_version:req.config_version,
     current:req.current,events:req.events,close:req.fixture_pouch==='close'});
    if(req.fixture_pouch==='prepare')return linkedRpc_prepare_combat_items(context,logger,nk,request);
    return linkedRpc_settle_combat_items(context,logger,nk,request);
@@ -1310,6 +1307,7 @@ var InitModule = function(ctx, logger, nk, initializer) {
  initializer.registerBeforeAuthenticateCustom(beforeSingleLogin);
  initializer.registerAfterAuthenticateCustom(afterSingleLogin);
  initializer.registerRpc('resume_match_session',linkedRpc_resume_match_session);
+ initializer.registerRpc('save_match_checkpoint',linkedRpc_save_match_checkpoint);
  initializer.registerRpc('prepare_combat_items',linkedRpc_prepare_combat_items);
  initializer.registerRpc('settle_combat_items',linkedRpc_settle_combat_items);
  initializer.registerRpc('daily_checkin_claim',linkedRpc_daily_checkin_claim);
@@ -1320,7 +1318,6 @@ var InitModule = function(ctx, logger, nk, initializer) {
  initializer.registerRpc('upgrade_element',linkedRpc_upgrade_element);
  initializer.registerRpc('fixture_element',fixtureElement);
  initializer.registerRpc('fixture_event',fixtureEvent);
- initializer.registerRpc('fixture_resume_route_gate',fixtureResumeRouteGate);
  initializer.registerRpc('fixture_hero_inputs',fixtureHeroInputs);
  initializer.registerRpc('fixture_equipment_inputs',fixtureEquipmentInputs);
  initializer.registerRpc('fixture_roadmap',fixtureRoadmap);
@@ -1404,7 +1401,7 @@ var InitModule = function(ctx, logger, nk, initializer) {
                 raise RuntimeError('Disposable PostgreSQL not ready')
             docker('run', '--rm', '--network', network, 'heroiclabs/nakama:3.24.2',
                    'migrate', 'up', '--database.address', 'postgres@' + pg + ':5432/nakama')
-            for name in ('277_economy.sql','277_match_sessions.sql','277_roadmap_catalog.sql','277_roadmap_sessions.sql','277_snapshot_pack_catalog.sql','277_snapshot_pack_sessions.sql','277_storage_bridge.sql','277_profile_commands.sql','277_checkin_claims.sql','277_event_claims.sql','277_event_progress.sql','277_match_profile.sql','277_match_progression.sql','277_runtime_admission.sql','277_admin_profile_audit.sql','277_match_checkpoint.sql','277_admin_audit_atomic.sql','277_account_link_transfer.sql','277_review_session_replay.sql','277_admin_storage_atomic.sql','277_checkpoint_validation.sql'):
+            for name in ('277_economy.sql','277_match_sessions.sql','277_roadmap_catalog.sql','277_roadmap_sessions.sql','277_snapshot_pack_catalog.sql','277_snapshot_pack_sessions.sql','277_storage_bridge.sql','277_profile_commands.sql','277_checkin_claims.sql','277_event_claims.sql','277_event_progress.sql','340_c277_atomic_daily_assignment.sql','277_match_profile.sql','277_match_progression.sql','277_runtime_admission.sql','277_admin_profile_audit.sql','277_match_checkpoint.sql','277_admin_audit_atomic.sql','277_resource_export.sql','277_archive_query.sql','277_account_link_transfer.sql','339_profile_receipt_consistent_replay.sql','277_review_session_replay.sql','277_admin_storage_atomic.sql','277_checkpoint_validation.sql'):
                 migration_source = (ROOT / 'migrations' / name).read_bytes()
                 migration_hashes[name] = hashlib.sha256(migration_source).hexdigest()
                 docker('exec', '-i', pg, 'psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'nakama',
@@ -1412,7 +1409,8 @@ var InitModule = function(ctx, logger, nk, initializer) {
             docker('exec', '-i', pg, 'psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'nakama',
                    input='''CREATE TABLE public.account_link_state(user_id UUID PRIMARY KEY,status TEXT NOT NULL DEFAULT 'active',
                      active_requests INT NOT NULL DEFAULT 0 CHECK(active_requests>=0),merged_into UUID);
-                   CREATE TABLE public.game_servers(server_id TEXT PRIMARY KEY,display_name TEXT,status TEXT,generation INT,
+                   CREATE TABLE public.game_servers(server_id TEXT PRIMARY KEY,display_name TEXT,status TEXT,generation INT,level_cap INT NOT NULL DEFAULT 99,
+                     exp_multiplier_bps INT NOT NULL DEFAULT 10000,season_unlocks JSONB NOT NULL DEFAULT '{}',
                      opens_at TIMESTAMPTZ DEFAULT NOW(),created_at TIMESTAMPTZ DEFAULT NOW(),active_requests INT NOT NULL DEFAULT 0);
                    CREATE TABLE public.player_characters(account_id UUID,server_id TEXT,generation INT,status TEXT,created_at TIMESTAMPTZ DEFAULT NOW());
                    CREATE TABLE public.server_operation_audit(server_id TEXT,created_at TIMESTAMPTZ,action TEXT);
@@ -1432,6 +1430,11 @@ var InitModule = function(ctx, logger, nk, initializer) {
                     hero_level_unlock INT,criteria_unlock JSONB,cast_config JSONB,levels JSONB);
                    INSERT INTO game_skills VALUES('hero_basic_attack','neutral','active','auto','basic_instant',1,'{}','{}','[{"level":1,"stats":{"damage_pct":75}}]'),
                     ('hero_1_skill_1','water','active','auto','projectile',1,'{}','{}','[{"level":1,"stats":{"damage_pct":100,"cooldown":2},"description_rows":["Fixture only"]}]');''')
+            balance_migration = ROOT / 'migrations' / '338_stat_balance_x.sql'
+            migration_source = balance_migration.read_bytes()
+            migration_hashes[balance_migration.name] = hashlib.sha256(migration_source).hexdigest()
+            docker('exec', '-i', pg, 'psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'nakama',
+                   input=migration_source.decode('utf-8'))
             docker('exec', '-i', pg, 'psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'nakama',
                    input='''CREATE TABLE public.game_items(id TEXT PRIMARY KEY,attributes JSONB);
 INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_ticket');
@@ -1458,7 +1461,8 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
                 'qualities': {'low': {'craft_fragments': 2, 'craft_gold': 3}},
                 'store': {'materials': [{'item_id': 'fixture_crystal', 'currency': 'gold', 'price': 1, 'quantity': 1}]},
                 'upgrade': {'max_level': 3, 'material_quantity_per_level': 1,
-                            'tiers': [{'current_level_min': 1, 'current_level_max': 2, 'material_id': 'fixture_crystal'}],
+                            # The fallback quote selects a tier by target level.
+                            'tiers': [{'current_level_min': 1, 'current_level_max': 3, 'material_id': 'fixture_crystal'}],
                             'gold': {'low_base': 1, 'low_growth': 1}, 'success_rates_by_current_level': [0, 0, 100]}}
             progression = json.dumps(progression_fixture).replace("'", "''")
             docker('exec', '-i', pg, 'psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'nakama',
@@ -1875,7 +1879,10 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
                              stage_plan_version=1,enemy_catalog_version='fixture-catalog-v1')
             with ThreadPoolExecutor(max_workers=6) as pool:
                 started=list(pool.map(lambda _:rpc('fixture_match_start',match_start),range(12)))
-            assert all(result==started[0] for result in started) and started[0]['success'] is True
+            assert all(result==started[0] for result in started) and started[0]['success'] is True, [
+                (result.get('success'), result.get('code'), result.get('reason'), result == started[0])
+                for result in started
+            ]
             run_id=started[0]['run_id']; match_id=started[0]['match_session_id']
             stored_loadout=json.loads(docker('exec',pg,'psql','-X','-q','-t','-A','-U','postgres','-d','nakama','-c',
                 "SELECT jsonb_build_object('root',snapshot#>'{combat_rules,element_combat,root_levels,metal,1}',"
@@ -2193,14 +2200,14 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
             assert rpc('fixture_talisman',source_command)==source_result
             source_committed=rpc('fixture_read',{})
             missing_source=rpc('fixture_talisman',dict(source_command,request_id='source-missing-config'))
-            assert missing_source['success'] is False and missing_source['code'] in ('EVENT_PROGRESS_INVALID','ECONOMY_UNAVAILABLE'),missing_source
+            assert missing_source['success'] is False and missing_source.get('code') in ('EVENT_PROGRESS_INVALID','ECONOMY_UNAVAILABLE'),missing_source
             assert rpc('fixture_read',{})==source_committed
             docker('exec',pg,'psql','-X','-q','-v','ON_ERROR_STOP=1','-U','postgres','-d','nakama','-c',
                 "UPDATE game_config SET value=jsonb_set(value,'{talisman_system,upgrade,success_rates_by_current_level,2}','0') WHERE key='progression'")
             zero_quote=rpc('fixture_talisman',dict(action='quote_upgrade',talisman_id=1))
             assert zero_quote['success'] is True and zero_quote['quote']['success_rate']==0,zero_quote
             missing_failed=rpc('fixture_talisman',dict(source_command,request_id='source-missing-config-failed'))
-            assert missing_failed['success'] is False and missing_failed['code'] in ('EVENT_PROGRESS_INVALID','ECONOMY_UNAVAILABLE'),missing_failed
+            assert missing_failed['success'] is False and missing_failed.get('code') in ('EVENT_PROGRESS_INVALID','ECONOMY_UNAVAILABLE'),missing_failed
             assert rpc('fixture_read',{})==source_committed
             docker('exec',pg,'psql','-X','-q','-v','ON_ERROR_STOP=1','-U','postgres','-d','nakama','-c',
                 "UPDATE game_config SET value=jsonb_set(value,'{talisman_system,upgrade,success_rates_by_current_level,2}','100') WHERE key='progression'")
@@ -2599,8 +2606,9 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
             assert persisted_resume['snapshot']==full_stored and persisted_resume['expires_at_ms']==initial_resume['expires_at_ms']
             route_request=dict(match_session_id=full_started['match_session_id'],app_version='1.0.0',config_version=2)
             route_resume=rpc('resume_match_session',route_request)
-            assert route_resume['success'] is True and route_resume['revision']==1,route_resume
-            assert route_resume['snapshot']==full_stored and route_resume['state']==durable['state'] and route_resume['config_version']==2
+            resume_disabled = dict(success=False, code='MATCH_RESUME_DISABLED')
+            assert route_resume == resume_disabled, route_resume
+            assert rpc('save_match_checkpoint', route_request) == resume_disabled
             docker('restart',game)
             address = nakama_address()
             base = 'http://' + address
@@ -2609,7 +2617,7 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
             assert rpc('fixture_durable_progression',durable_command)==durable
             missing_id = str(uuid.uuid4())
             missing_resume = rpc('resume_match_session',dict(route_request,match_session_id=missing_id))
-            assert missing_resume['code']=='MATCH_NOT_FOUND', missing_resume
+            assert missing_resume == resume_disabled, missing_resume
             missing_settlement = rpc('fixture_campaign_settlement',dict(
                 run_id=missing_id,stage_id='stage_fixture',difficulty_id='normal',
                 hero_id='hero_1',won=True,base_exp=8,killed_enemies=4,objective_hp_ratio=1))
@@ -2618,42 +2626,18 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
             with ThreadPoolExecutor(max_workers=6) as pool:
                 route_retries=list(pool.map(lambda _: rpc('resume_match_session',route_request),range(12)))
             assert all(value==route_resume for value in route_retries)
-            assert rpc('resume_match_session',dict(route_request,app_version='0.0.0'))['code']==426
-            for extra in [dict(user_id='forged'),dict(exp=999),dict(snapshot={})]:
-                assert rpc('resume_match_session',dict(route_request,**extra))['code']=='INVALID_MATCH_REQUEST'
-            assert rpc('fixture_resume_route_gate',dict(route_request,fixture_kind='disabled'))['code']=='MATCH_FEATURE_UNAVAILABLE'
+            with ThreadPoolExecutor(max_workers=6) as pool:
+                checkpoint_retries = list(pool.map(lambda _: rpc('save_match_checkpoint', route_request), range(12)))
+            assert all(value == resume_disabled for value in checkpoint_retries)
+            assert rpc('fixture_read', {}) == progression_profile
             def resume_sql(statement):
                 return docker('exec','-i',pg,'psql','-X','-q','-t','-A','-v','ON_ERROR_STOP=1',
                               '-U','postgres','-d','nakama',input=statement).stdout.strip()
             match_owner_sql="(SELECT user_id FROM log_economy.match_session WHERE match_id='"+full_started['match_session_id']+"')"
-            resume_sql("UPDATE account_archive_restore_gate SET state='blocked'")
-            assert rpc('resume_match_session',route_request)['reason']=='ARCHIVE_RESTORE_BLOCKED'
-            resume_sql("UPDATE account_archive_restore_gate SET state='ready'")
-            resume_sql("UPDATE account_link_state SET status='archived' WHERE user_id="+match_owner_sql)
-            assert rpc('resume_match_session',route_request)['code']==401
-            resume_sql("UPDATE account_link_state SET status='active' WHERE user_id="+match_owner_sql)
-            old_login=resume_sql('SELECT generation FROM player_login_sessions WHERE user_id='+match_owner_sql)
-            uuid.UUID(old_login)
-            resume_sql("UPDATE player_login_sessions SET generation='fixture-replaced' WHERE user_id="+match_owner_sql)
-            assert rpc('resume_match_session',route_request)['reason']=='SESSION_REPLACED'
-            resume_sql("UPDATE player_login_sessions SET generation='"+old_login+"' WHERE user_id="+match_owner_sql)
-            assert rpc('resume_match_session',route_request)==route_resume
-            scoped_request=dict(route_request,fixture_kind='scope')
-            assert rpc('fixture_resume_route_gate',scoped_request)['reason']=='SERVER_REQUIRED'
-            scoped_request.update(server_id='s001',generation=1)
-            assert rpc('fixture_resume_route_gate',scoped_request)['reason']=='SERVER_NOT_FOUND'
+            assert resume_sql("SELECT m.status||':'||p.revision FROM log_economy.match_session m "
+                              "JOIN log_economy.match_progression p USING (match_id) WHERE m.match_id='"
+                              + full_started['match_session_id'] + "'") == 'started:1'
             resume_sql("INSERT INTO game_servers(server_id,display_name,status,generation) VALUES('s001','Fixture','open',1)")
-            assert rpc('fixture_resume_route_gate',scoped_request)['reason']=='CHARACTER_NOT_READY'
-            resume_sql("INSERT INTO player_characters(account_id,server_id,generation,status) SELECT "+match_owner_sql+",'s001',1,'ready'")
-            assert rpc('fixture_resume_route_gate',scoped_request)['code']=='MATCH_NOT_FOUND'
-            scoped_match=resume_sql("INSERT INTO log_economy.match_session(user_id,scope,request_id,request_hash,mode,snapshot,rule_version,expires_at,profile_backed) "
-                "SELECT user_id,'s001:g1','scoped-resume-fixture','fixture',mode,log_economy.hydrate_match_snapshot(snapshot),rule_version,expires_at,true FROM log_economy.match_session WHERE match_id='"+
-                full_started['match_session_id']+"' RETURNING match_id")
-            uuid.UUID(scoped_match)
-            scoped_request['match_session_id']=scoped_match
-            scoped_resume=rpc('fixture_resume_route_gate',scoped_request)
-            assert scoped_resume['success'] is True and scoped_resume['match_id']==scoped_match and scoped_resume['revision']==0,scoped_resume
-            assert scoped_resume['snapshot']==full_stored
             resume_token = token
             character_owner = http('/v2/account/authenticate/custom?create=true',
                                    {'id':'c277_inventory_character_'+suffix},auth)
@@ -2678,7 +2662,7 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
             assert resume_sql(profile_load_ops)=='0' and resume_sql(scoped_balances)=='legacy:50,s001:g1:50'
             resume_sql('ALTER TABLE storage DROP CONSTRAINT fixture_scoped_profile_load_fault')
             loaded=rpc('fixture_load_profile_character',scoped_load)
-            assert loaded['profile']['stamina']==51,loaded
+            assert loaded.get('profile', {}).get('stamina')==51,loaded
             assert any(hero['hero_id']=='hero_4' and hero['owned'] for hero in loaded['heroes']['heroes'])
             assert rpc('fixture_load_profile_character',scoped_load)['profile']['stamina']==51
             assert resume_sql(profile_load_ops)=='1' and resume_sql(scoped_balances)=='legacy:50,s001:g1:51'
@@ -2704,9 +2688,7 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
             assert rpc('fixture_inventory_remove_character',scoped_removal)==removals[0]
             token = resume_token
             resume_sql("UPDATE game_servers SET status='maintenance' WHERE server_id='s001'")
-            assert rpc('fixture_resume_route_gate',scoped_request)['reason']=='SERVER_UNAVAILABLE'
             resume_sql("UPDATE game_servers SET status='open',generation=2 WHERE server_id='s001'")
-            assert rpc('fixture_resume_route_gate',scoped_request)['reason']=='GENERATION_MISMATCH'
             token = 'Bearer '+character_owner['token']
             assert rpc('fixture_inventory_remove_character',scoped_removal)['reason']=='GENERATION_MISMATCH'
             assert rpc('fixture_inventory_remove_character',
@@ -2715,7 +2697,7 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
                 JOIN log_economy.resource_operation o USING(operation_id)
                 WHERE o.source='inventory_remove' AND o.user_id='"""+character_id+"'")=='s001:g1:-1'
             token = resume_token
-            assert resume_sql('SELECT active_requests FROM account_link_state WHERE user_id='+match_owner_sql)=='0'
+            assert resume_sql('SELECT COALESCE(sum(active_requests),0) FROM account_link_state WHERE user_id='+match_owner_sql)=='0'
             assert resume_sql("SELECT active_requests FROM game_servers WHERE server_id='s001'")=='0'
             assert rpc('fixture_read',{})==progression_profile
             gift_account = http('/v2/account/authenticate/custom?create=true',
@@ -2862,7 +2844,7 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
                 sdk_source_id=rpc('fixture_talisman',dict(fixture_identity=True))['owner_id'];uuid.UUID(sdk_source_id)
                 token='Bearer '+full_owner['token']
                 godot_http=run_godot_resume_http(ROOT,args.godot_executable,int(address.rsplit(':',1)[1]),
-                    full_owner['token'],full_started['match_session_id'],route_resume,
+                    full_owner['token'],full_started['match_session_id'],dict(route_resume,config_version=2),
                     checkin=dict(campaign_id='fixture_checkin',day=1,gold_before=progression_profile['value']['resources']['gold'],
                         gems_before=progression_profile['value']['resources']['gems'],stamina_before=progression_profile['value']['stamina']),
                     event=dict(event_id='fixture_event',version=2,occurrence_id=str(event_start),quest_id='level',
@@ -2890,7 +2872,7 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
             assert rpc('fixture_durable_progression',durable_command)==durable
             assert rpc('fixture_durable_progression',dict(durable_command,request_id='late',ref_id='wave_2'))['code']=='MATCH_EXPIRED'
             assert rpc('fixture_resume_progression',resume_request)['code']=='MATCH_EXPIRED'
-            assert rpc('resume_match_session',route_request)['code']=='MATCH_EXPIRED'
+            assert rpc('resume_match_session',route_request) == resume_disabled
             settle_owner=http('/v2/account/authenticate/custom?create=true',{'id':'c277_actual_settlement_'+suffix},auth)
             token='Bearer '+settle_owner['token']
             settle_event_config=json.loads(json.dumps(event_config))
@@ -2966,7 +2948,7 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
             assert abandoned['success'] is True and 'activity' not in abandoned['profile'],abandoned
             assert rpc('abandon_run',abandon)==abandoned
             assert resume_sql("SELECT status||':'||(abandoned_at IS NOT NULL) FROM log_economy.match_session WHERE match_id='"+abandoned_match+"'")=='expired:true'
-            assert rpc('fixture_resume_route_gate',dict(route_request,match_session_id=abandoned_match))['code']=='MATCH_EXPIRED'
+            assert rpc('resume_match_session',dict(route_request,match_session_id=abandoned_match)) == resume_disabled
             settle_start=timed_combat_rpc('campaign_start','fixture_campaign_session',routed_start)
             assert settle_start['success'] is True,settle_start
             retried_abandon=rpc('fixture_abandon_campaign',abandon)
@@ -3047,7 +3029,7 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
             assert resume_sql(pouch_ops_sql)=='3'
             pouch_deltas=json.loads(resume_sql("SELECT jsonb_object_agg(asset_id,deltas) FROM (SELECT l.asset_id,array_agg(l.delta ORDER BY l.delta) AS deltas FROM log_economy.resource_ledger l JOIN log_economy.resource_operation o USING(operation_id) WHERE o.source='combat_pouch' AND o.user_id="+settled_owner_sql+" GROUP BY l.asset_id) q"))
             assert pouch_deltas==dict(fixture_heal=[-1],fixture_shield=[-1,1]),pouch_deltas
-            business_state_sql="SELECT jsonb_object_agg(collection,jsonb_build_object('value',value,'version',version)) FROM storage WHERE user_id="+settled_owner_sql+" AND collection IN('player_profiles','player_heroes','player_inventory','player_stage_runs','player_event_progress')"
+            business_state_sql="SELECT jsonb_object_agg(collection||':'||key,jsonb_build_object('value',value,'version',version)) FROM storage WHERE user_id="+settled_owner_sql+" AND collection IN('player_profiles','player_heroes','player_inventory','player_stage_runs','player_event_progress')"
             before_business=resume_sql(business_state_sql)
             resume_sql("UPDATE game_heroes SET skill_pool='[]' WHERE id='hero_1'")
             preview=rpc('fixture_campaign_settlement',dict(settle_report,fixture_preview=True))
@@ -3072,7 +3054,7 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
             resume_sql("UPDATE game_content_configs SET payload='"+settle_event_sql+"'::jsonb WHERE id='events'")
             resume_sql("UPDATE game_stage_levels SET gold_reward=9999 WHERE stage_id='stage_fixture';UPDATE game_items SET max_stack=1 WHERE id='campaign_sweep_ticket';UPDATE remote_config_releases SET snapshot=jsonb_set(snapshot,'{system,stage_sweep,ticket_probabilities}','[1,0,0]') WHERE config_version=2")
             settle_report['wave_counters'] = more_waves
-            tagged_settle_report = dict(settle_report,app_version='1.2.3-shadow')
+            tagged_settle_report = dict(settle_report,app_version='1.2.3')
             routed_settle_report = dict(tagged_settle_report,fixture_public_route=True,config_version=2)
             shadow_where = " WHERE match_id='"+settle_id+"'"
             shadow_count = 'SELECT count(*) FROM log_economy.campaign_wave_observation'+shadow_where
@@ -3093,6 +3075,12 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
             actual_settled=rpc('fixture_campaign_settlement',settle_report)
             assert business_retries[0]['match_session_id']==actual_settled['match_session_id']
             assert actual_settled['success'] is True and actual_settled['verdict']=='accepted',actual_settled
+            daily_state = json.loads(resume_sql("SELECT value FROM storage WHERE user_id="+settled_owner_sql+
+                " AND collection='player_event_progress' AND value->>'event_id'='daily_assigned_stage'"))
+            assert len(daily_state['processed_receipts']) == 1,daily_state
+            assignment = daily_state['processed_receipts'][0]
+            assert assignment in ('assigned_stage:stage_fixture:normal','assigned_stage:fixture_reward_stage:normal'),daily_state
+            assert daily_state['progress'].get('assigned_stage_three',0) == int(assignment=='assigned_stage:stage_fixture:normal'),daily_state
             shadow_row = json.loads(resume_sql("""SELECT to_jsonb(o) FROM
                 log_economy.campaign_wave_observation o"""+shadow_where))
             assert shadow_row['observed_verdict']=='flagged' and shadow_row['enforcement_decision']=='accepted'
@@ -3102,7 +3090,7 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
                 'SELECT report_hash FROM log_economy.match_session'+shadow_where)
             assert shadow_row['rule_version']==resume_sql(
                 'SELECT rule_version FROM log_economy.match_session'+shadow_where)
-            assert shadow_row['client_build']=='1.2.3-shadow'
+            assert shadow_row['client_build']=='1.2.3'
             assert shadow_row['wave_sample_percent']==5 and shadow_row['wave_detail_selected'] is True
             event_lookup = "SELECT log_economy.campaign_wave_shadow_event('campaign-wave-v1:"+settle_id+"')"
             shadow_event = json.loads(resume_sql(event_lookup))
@@ -3218,7 +3206,7 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
             assert rpc('fixture_campaign_settlement',dict(settle_report,app_version='1.2.4'))==actual_settled
             assert resume_sql("""SELECT matches FROM log_economy.campaign_wave_shadow_counts(
                 now()-interval '1 day',now()+interval '1 second')
-                WHERE client_build='1.2.3-shadow' AND observed_verdict='flagged'
+                WHERE client_build='1.2.3' AND observed_verdict='flagged'
                   AND enforcement_decision='accepted'""")=='1'
             resume_sql("CREATE ROLE fixture_shadow_reviewer; GRANT USAGE ON SCHEMA log_economy TO fixture_shadow_reviewer; "
                        "GRANT EXECUTE ON FUNCTION log_economy.campaign_wave_shadow_reason_counts(timestamptz,timestamptz) "
@@ -3226,7 +3214,7 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
             assert resume_sql("""SET ROLE fixture_shadow_reviewer;
                 SELECT reason_code||':'||matches FROM log_economy.campaign_wave_shadow_reason_counts(
                   now()-interval '1 day',now()+interval '1 second')
-                WHERE client_build='1.2.3-shadow' ORDER BY reason_code;""").splitlines()==[
+                WHERE client_build='1.2.3' ORDER BY reason_code;""").splitlines()==[
                     f'{code}:1' for code in sorted(shadow_row['reason_codes'])]
             assert resume_sql("SELECT has_table_privilege('fixture_shadow_reviewer',"
                               "'log_economy.campaign_wave_observation','SELECT')")=='f'
@@ -3297,11 +3285,12 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
             settle_op_sql="(SELECT operation_id FROM log_economy.resource_operation WHERE source='match_settle' AND user_id="+settled_owner_sql+")"
             assert resume_sql("SELECT sum(delta) FROM log_economy.resource_ledger WHERE operation_id="+settle_op_sql+" AND asset_type='currency' AND asset_id='gold'")=='180'
             assert resume_sql("SELECT sum(delta) FROM log_economy.resource_ledger WHERE operation_id="+settle_op_sql+" AND asset_type='item' AND asset_id='campaign_sweep_ticket'")=='2'
-            event_marker=json.loads(resume_sql("SELECT value FROM storage WHERE user_id="+settled_owner_sql+" AND collection='player_event_progress'"))
+            event_marker=json.loads(resume_sql("SELECT value FROM storage WHERE user_id="+settled_owner_sql
+                +" AND collection='player_event_progress' AND value->>'event_id'='fixture_event'"))
             assert event_marker['progress']==dict(level=2,clears=1,kills=4,tickets=2,spent=10),event_marker
             assert event_marker['claimed']=={} and event_marker['processed_receipts']==[]
             event_summary=json.loads(resume_sql("SELECT result->'event_progress' FROM log_economy.resource_operation WHERE operation_id="+settle_op_sql))
-            assert event_summary['markers']==1 and event_summary['quests']==4 and len(event_summary['plan_sha256'])==64,event_summary
+            assert event_summary['markers']==2 and event_summary['quests']==4+int(assignment=='assigned_stage:stage_fixture:normal') and len(event_summary['plan_sha256'])==64,event_summary
             guarded_inspection=json.loads(resume_sql("SELECT log_economy.inspect_pouch_cutover("+settled_owner_sql+",'legacy')"))
             assert guarded_inspection['profile_ready'] is True and guarded_inspection['inventory_ready'] is True
             enforcement_progression=resume_sql("SELECT value FROM game_config WHERE key='progression'")
@@ -3322,7 +3311,8 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
                 if scoped:
                     owner_id=str(uuid.UUID(trib_run_info['owner_id']))
                     resume_sql("UPDATE game_servers SET status='open',generation=1 WHERE server_id='s001'")
-                    trib_prepare.update(fixture_public_scope=True,server_id='s001',generation=1)
+                    trib_prepare.update(fixture_public_scope=True,server_id='s001',generation=1,
+                                        app_version='1.0.0',config_version=2)
                     denied=rpc('fixture_campaign_settlement',trib_prepare)
                     assert denied.get('reason')=='CHARACTER_NOT_READY',denied
                     resume_sql("INSERT INTO player_characters(account_id,server_id,generation,status) VALUES ('"+owner_id+"','s001',1,'ready')")
@@ -3469,6 +3459,10 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
                 floor['repeat_rewards']=[dict(kind='gold',amount=3,label='Fixture gold')]
             resume_sql("INSERT INTO game_content_configs(id,payload) VALUES('trial_tower','"+json.dumps(tower_config).replace("'","''")+"') ON CONFLICT(id) DO UPDATE SET payload=excluded.payload;ALTER TABLE game_skills ADD COLUMN IF NOT EXISTS display_name TEXT DEFAULT 'Fixture skill';")
             resume_sql('CREATE ROLE ttl_sweep_runtime LOGIN;')
+            for name in ('286_meridian_character_history.sql', '277_campaign_wave_pack_ref.sql'):
+                dependency = (ROOT / 'migrations' / name).read_bytes()
+                migration_hashes[name] = hashlib.sha256(dependency).hexdigest()
+                resume_sql(dependency.decode('utf-8'))
             role_source=(ROOT/'migrations/277_runtime_role.sql').read_text(encoding='utf-8')
             resume_sql('\\set runtime_role ttl_sweep_runtime\n'+role_source)
             assert resume_sql("SELECT rolsuper FROM pg_roles WHERE rolname='ttl_sweep_runtime'")=='f'
@@ -3872,9 +3866,7 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
                                  'resume_native_frozen_snapshot_and_persisted_revision_after_config_drift',
                                  'resume_and_progression_receipt_survive_nakama_restart_missing_match_fails_closed',
                                  'resume_native_expiry_rejects_read_without_changing_award_receipt_replay',
-                                 'registered_resume_rpc_real_login_account_version_guards_and_concurrent_read',
-                                 'registered_resume_rpc_restore_archived_replaced_login_and_disabled_flags_reject',
-                                 'registered_resume_rpc_server_character_generation_scope_fencing_and_leases_release',
+                                 'public_resume_and_checkpoint_disabled_after_restart_and_concurrent_retries',
                                  'checkin_legacy_and_character_12_concurrent_claims_one_grant_receipt_and_marker',
                                  'checkin_committed_receipt_survives_missing_campaign_vip_config_without_bypassing_app_version',
                                  'checkin_late_inventory_projection_failure_rolls_back_marker_profile_and_ledger_then_retries',
@@ -3904,7 +3896,7 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
             report['godot_http']={'status':'NOT_RUN'} if godot_http is None else {
                 'status':'PASS','checks':godot_http['checks'],
                 'report_sha256':hashlib.sha256((ROOT/'docs/reports/C277_GODOT_HTTP_TESTS.json').read_bytes()).hexdigest()}
-            if godot_http is not None:report['checks'].append('actual_godot_sdk_http_resume_checkin_event_and_scripted_response_faults_with_durable_ack_and_no_local_grant_or_token_persistence')
+            if godot_http is not None:report['checks'].append('actual_godot_sdk_http_resume_disabled_checkin_event_and_scripted_response_faults_with_durable_ack_and_no_local_grant_or_token_persistence')
             if godot_http is not None:report['checks'].append('actual_godot_public_talisman_feature_gate_and_reply_loss_after_commit_one_debit_source_progress_and_durable_id_retry')
             if godot_http is not None:report['checks'].append('actual_godot_public_element_feature_gate_reply_loss_charm_debit_progress_and_consumed_failure_identity_before_ack')
             if args.campaign_stream_http:

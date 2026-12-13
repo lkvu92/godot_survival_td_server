@@ -154,7 +154,7 @@ const DAILY_STAGE_BOUNTY = {
 const DAILY_STAGE_ASSIGNMENT_PREFIX = "assigned_stage:";
 const DAILY_STAGE_MODES: Record<string, string> = {normal: "Thường", epic: "Tinh Anh", legend: "Huyền Thoại"};
 
-function dailyStageAssignment(nk: nkruntime.Nakama, userId: string, profile: any, occurrence: any): string {
+function dailyStageAssignment(nk: nkruntime.Nakama, userId: string, profile: any, occurrence: any, persist = true): string {
     const readAssignment = (stored: any): string => {
         const marker = stored.state.processed_receipts.find((id: string) => id.startsWith(DAILY_STAGE_ASSIGNMENT_PREFIX));
         return marker ? marker.slice(DAILY_STAGE_ASSIGNMENT_PREFIX.length) : "";
@@ -177,6 +177,7 @@ function dailyStageAssignment(nk: nkruntime.Nakama, userId: string, profile: any
     const eligible = [...pairs].filter(pair => available.has(pair));
     if (!eligible.length) return "";
     const chosen = eligible[Math.floor(Math.random() * eligible.length)];
+    if (!persist) return chosen;
     stored.state.processed_receipts.push(DAILY_STAGE_ASSIGNMENT_PREFIX + chosen);
     try {
         nk.storageWrite([{collection: "player_event_progress", key: stored.key, userId, value: stored.state,
@@ -194,11 +195,15 @@ function dailyStageBountyPlan(nk: nkruntime.Nakama, userId: string, profile: any
     if (!amount || !stage || !Object.prototype.hasOwnProperty.call(DAILY_STAGE_MODES, mode)) return null;
     const occurrence = eventOccurrence(DAILY_STAGE_BOUNTY, now);
     if (occurrence?.phase !== "active" || dailyStageAssignment(nk, userId, profile, occurrence) !== stage + ":" + mode) return null;
+    return dailyStageProgressPlan(occurrence, amount);
+}
+
+function dailyStageProgressPlan(occurrence: any, amount: number) {
     const quest = DAILY_STAGE_BOUNTY.quests[0];
     return {event_id: DAILY_STAGE_BOUNTY.event_id, version: DAILY_STAGE_BOUNTY.version,
         occurrence_id: occurrence.occurrence_id, key: eventStorageKey(DAILY_STAGE_BOUNTY.event_id, DAILY_STAGE_BOUNTY.version, occurrence.occurrence_id),
         starts_at_ms: occurrence.starts_at_ms, ends_at_ms: occurrence.ends_at_ms,
-        changes: [{quest_id: quest.quest_id, mode: "add", amount, cap: quest.target}]};
+        changes: amount > 0 ? [{quest_id: quest.quest_id, mode: "add", amount, cap: quest.target}] : []};
 }
 
 function dailyStageBountyWrite(nk: nkruntime.Nakama, userId: string, profile: any, now: number,
@@ -489,14 +494,17 @@ function eventPrepareProgressPlans(ctx:nkruntime.Context,nk:nkruntime.Nakama,pro
     if(!Array.isArray(config.events)||(config.events.length&&eventValidateConfig(config)))throw Error('EVENT_PROGRESS_INVALID');
     const eligible=Object.assign({},eventObject(profile),{vip:readVipProgress(nk,ctx.userId,monetizationMode(ctx)).level});
     const now=Date.now(),plans:any[]=[];
-    for (const trigger of triggers) {
-        if (trigger.type !== "specific_stage_clear") continue;
-        const daily = dailyStageBountyPlan(nk, ctx.userId, eligible, now, String(trigger.context.stage_id || ""),
-            String(trigger.context.difficulty_id || ""), trigger.amount);
-        if (daily) {
-            const existing = plans.find(plan => plan.key === daily.key);
-            if (existing) existing.changes[0].amount += daily.changes[0].amount;
-            else plans.push(daily);
+    const dailyTriggers = triggers.filter(trigger => trigger.type === "specific_stage_clear" && trigger.amount > 0
+        && typeof trigger.context.stage_id === "string" && trigger.context.stage_id.length > 0
+        && Object.prototype.hasOwnProperty.call(DAILY_STAGE_MODES, String(trigger.context.difficulty_id)));
+    const dailyOccurrence = dailyTriggers.length ? eventOccurrence(DAILY_STAGE_BOUNTY, now) : null;
+    if (dailyOccurrence?.phase === "active") {
+        const assignment = dailyStageAssignment(nk, ctx.userId, eligible, dailyOccurrence, false);
+        if (assignment) {
+            const amount = dailyTriggers.reduce((total, trigger) =>
+                total + (trigger.context.stage_id + ":" + trigger.context.difficulty_id === assignment ? trigger.amount : 0), 0);
+            if (!Number.isSafeInteger(amount)) throw Error("EVENT_PROGRESS_LIMIT");
+            plans.push({...dailyStageProgressPlan(dailyOccurrence, amount), daily_assignment: assignment});
         }
     }
     for(const campaign of config.events){

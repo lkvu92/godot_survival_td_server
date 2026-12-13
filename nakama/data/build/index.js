@@ -6419,7 +6419,7 @@ const DAILY_STAGE_BOUNTY = {
 };
 const DAILY_STAGE_ASSIGNMENT_PREFIX = "assigned_stage:";
 const DAILY_STAGE_MODES = { normal: "Th\u01B0\u1EDDng", epic: "Tinh Anh", legend: "Huy\u1EC1n Tho\u1EA1i" };
-function dailyStageAssignment(nk, userId, profile, occurrence) {
+function dailyStageAssignment(nk, userId, profile, occurrence, persist = true) {
   const readAssignment = (stored2) => {
     const marker = stored2.state.processed_receipts.find((id) => id.startsWith(DAILY_STAGE_ASSIGNMENT_PREFIX));
     return marker ? marker.slice(DAILY_STAGE_ASSIGNMENT_PREFIX.length) : "";
@@ -6442,6 +6442,7 @@ function dailyStageAssignment(nk, userId, profile, occurrence) {
   const eligible = [...pairs].filter((pair) => available.has(pair));
   if (!eligible.length) return "";
   const chosen = eligible[Math.floor(Math.random() * eligible.length)];
+  if (!persist) return chosen;
   stored.state.processed_receipts.push(DAILY_STAGE_ASSIGNMENT_PREFIX + chosen);
   try {
     nk.storageWrite([{
@@ -6464,6 +6465,9 @@ function dailyStageBountyPlan(nk, userId, profile, now, stage, mode, amount) {
   if (!amount || !stage || !Object.prototype.hasOwnProperty.call(DAILY_STAGE_MODES, mode)) return null;
   const occurrence = eventOccurrence(DAILY_STAGE_BOUNTY, now);
   if ((occurrence == null ? void 0 : occurrence.phase) !== "active" || dailyStageAssignment(nk, userId, profile, occurrence) !== stage + ":" + mode) return null;
+  return dailyStageProgressPlan(occurrence, amount);
+}
+function dailyStageProgressPlan(occurrence, amount) {
   const quest = DAILY_STAGE_BOUNTY.quests[0];
   return {
     event_id: DAILY_STAGE_BOUNTY.event_id,
@@ -6472,7 +6476,7 @@ function dailyStageBountyPlan(nk, userId, profile, now, stage, mode, amount) {
     key: eventStorageKey(DAILY_STAGE_BOUNTY.event_id, DAILY_STAGE_BOUNTY.version, occurrence.occurrence_id),
     starts_at_ms: occurrence.starts_at_ms,
     ends_at_ms: occurrence.ends_at_ms,
-    changes: [{ quest_id: quest.quest_id, mode: "add", amount, cap: quest.target }]
+    changes: amount > 0 ? [{ quest_id: quest.quest_id, mode: "add", amount, cap: quest.target }] : []
   };
 }
 function dailyStageBountyWrite(nk, userId, profile, now, stage, mode, amount) {
@@ -6807,21 +6811,14 @@ function eventPrepareProgressPlans(ctx, nk, profile, triggers) {
   if (!Array.isArray(config.events) || config.events.length && eventValidateConfig(config)) throw Error("EVENT_PROGRESS_INVALID");
   const eligible = Object.assign({}, eventObject(profile), { vip: readVipProgress(nk, ctx.userId, monetizationMode(ctx)).level });
   const now = Date.now(), plans = [];
-  for (const trigger of triggers) {
-    if (trigger.type !== "specific_stage_clear") continue;
-    const daily = dailyStageBountyPlan(
-      nk,
-      ctx.userId,
-      eligible,
-      now,
-      String(trigger.context.stage_id || ""),
-      String(trigger.context.difficulty_id || ""),
-      trigger.amount
-    );
-    if (daily) {
-      const existing = plans.find((plan) => plan.key === daily.key);
-      if (existing) existing.changes[0].amount += daily.changes[0].amount;
-      else plans.push(daily);
+  const dailyTriggers = triggers.filter((trigger) => trigger.type === "specific_stage_clear" && trigger.amount > 0 && typeof trigger.context.stage_id === "string" && trigger.context.stage_id.length > 0 && Object.prototype.hasOwnProperty.call(DAILY_STAGE_MODES, String(trigger.context.difficulty_id)));
+  const dailyOccurrence = dailyTriggers.length ? eventOccurrence(DAILY_STAGE_BOUNTY, now) : null;
+  if ((dailyOccurrence == null ? void 0 : dailyOccurrence.phase) === "active") {
+    const assignment = dailyStageAssignment(nk, ctx.userId, eligible, dailyOccurrence, false);
+    if (assignment) {
+      const amount = dailyTriggers.reduce((total, trigger) => total + (trigger.context.stage_id + ":" + trigger.context.difficulty_id === assignment ? trigger.amount : 0), 0);
+      if (!Number.isSafeInteger(amount)) throw Error("EVENT_PROGRESS_LIMIT");
+      plans.push(__spreadProps(__spreadValues({}, dailyStageProgressPlan(dailyOccurrence, amount)), { daily_assignment: assignment }));
     }
   }
   for (const campaign of config.events) {
@@ -15586,6 +15583,26 @@ function economyStorageRuntime(base, ctx, sourceRpc) {
     const context = characterContext(base);
     if (ctx.env.MULTI_SERVER_ENABLED === "true" && !context || context && context.accountId !== ctx.userId) throw Error("ECONOMY_SCOPE_REQUIRED");
     const scope = context ? context.serverId + ":g" + context.generation : "legacy";
+    if (sourceRpc === "load_player_profile" && writes.every(
+      (w) => (w.collection === "player_profiles" || w.collection === "player_heroes") && w.version !== "*"
+    ) && new Set(writes.map((w) => w.collection)).size === writes.length) {
+      const current = base.storageRead(writes.map((w) => ({
+        collection: w.collection,
+        key: w.key,
+        userId: ctx.userId
+      })));
+      const matched = writes.map((w) => current.find(
+        (row) => row.collection === w.collection && row.key === w.key && row.userId === ctx.userId && row.version === w.version && row.permissionRead === w.permissionRead && row.permissionWrite === w.permissionWrite && economyCampaignJsonIdentity(row.value) === economyCampaignJsonIdentity(w.value)
+      ));
+      if (matched.every((row) => row !== void 0)) {
+        return matched.map((row) => ({
+          collection: row.collection,
+          key: row.key,
+          userId: row.userId,
+          version: row.version
+        }));
+      }
+    }
     const targets = writes.map((w) => ({ collection: w.collection, key: w.key, expected_version: w.version, value: w.value })).sort((a, b) => (a.collection + "/" + a.key).localeCompare(b.collection + "/" + b.key));
     const digestRows = base.sqlQuery("SELECT encode(sha256(convert_to($1::jsonb::text,'UTF8')),'hex') AS hash", [JSON.stringify(targets)]);
     const digest = String(((_a2 = digestRows[0]) == null ? void 0 : _a2.hash) || "");
@@ -16344,7 +16361,17 @@ function economyCampaignPrepareSettlement(ctx, nk, payload) {
   if (request.prior !== null) return { response: request.prior };
   if (((_a = ctx.env) == null ? void 0 : _a.LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED) === "true") {
     if (request.waveObservation.verdict === "not_observed") throw Error("MATCH_REPORT_REQUIRED");
-    if (request.waveObservation.verdict === "flagged") return economyCampaignRejectedPlan(ctx, nk, request);
+    if (request.waveObservation.verdict === "flagged") {
+      try {
+        return economyCampaignRejectedPlan(ctx, nk, request);
+      } catch (error) {
+        if (error instanceof Error && error.message === "RUN_MISMATCH") {
+          const prior = economyMatchSettlementReplay(ctx, nk, request.matchId, request.scope, request.report);
+          if (prior !== null) return { response: prior };
+        }
+        throw error;
+      }
+    }
   }
   const snapshot = request.snapshot;
   if (snapshot.snapshot_version !== 3 || economyHeroObject(snapshot.reward_rules).version !== 2 || economyHeroObject(snapshot.settlement_inputs).version !== 2) throw Error("MATCH_SNAPSHOT_VERSION_CONFLICT");

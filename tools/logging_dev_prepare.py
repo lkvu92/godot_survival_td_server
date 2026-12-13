@@ -20,12 +20,12 @@ MIGRATIONS = ('277_economy.sql', '277_match_sessions.sql', '277_roadmap_catalog.
               '277_roadmap_sessions.sql', '277_snapshot_pack_catalog.sql',
               '277_snapshot_pack_sessions.sql', '277_transient_match_snapshot_cap.sql', '277_storage_bridge.sql',
               '277_profile_commands.sql', '277_receipt_retention.sql', '277_cold_archive_retention.sql', '277_regulatory_export.sql', '278_log_evidence_export.sql', '279_cold_archive_unavailable.sql', '277_checkin_claims.sql',
-              '277_event_claims.sql', '277_event_progress.sql',
+              '277_event_claims.sql', '277_event_progress.sql','340_c277_atomic_daily_assignment.sql',
               '277_match_profile.sql', '277_match_progression.sql',
               '277_match_checkpoint.sql', '277_resource_export.sql', '277_archive_query.sql',
               '277_compaction_jobs.sql', '277_pipeline_health.sql',
               '277_audit_export.sql', '277_financial_support_export.sql','277_runtime_admission.sql','277_admin_profile_audit.sql',
-              '277_admin_audit_atomic.sql', '277_account_link_transfer.sql','277_review_session_replay.sql','277_admin_storage_atomic.sql','277_disable_gameplay_resume.sql')
+              '277_admin_audit_atomic.sql', '277_account_link_transfer.sql','339_profile_receipt_consistent_replay.sql','277_review_session_replay.sql','277_admin_storage_atomic.sql','277_disable_gameplay_resume.sql')
 
 # Only digests/counts leave the database. No player rows appear in reports.
 CAPTURE = """

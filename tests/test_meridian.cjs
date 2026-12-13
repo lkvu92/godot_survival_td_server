@@ -37,7 +37,7 @@ rng.random = () => {
 };
 
 const ctx = vm.createContext({ Math: rng, console, Date, JSON, Object, Array, Number, String, Boolean, Error, Math_orig: Math });
-for (const mod of ["server_admin", "config_rpc", "combat_power", "inventory_rpc", "meridian_rpc", "progression_rpc"]) {
+for (const mod of ["server_admin", "config_rpc", "seed", "combat_power", "inventory_rpc", "meridian_rpc", "progression_rpc"]) {
   vm.runInContext(
     fs.readFileSync(path.join(root, "nakama/data/modules/build", mod + ".js"), "utf8"),
     ctx

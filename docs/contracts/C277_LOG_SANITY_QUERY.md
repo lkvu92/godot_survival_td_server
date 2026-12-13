@@ -1,6 +1,6 @@
 # C277 — Log, Sanity Check and Query
 
-Version: 1.156.1 | Status: IN_PROGRESS | Updated: 2026-12-13
+Version: 1.156.4 | Status: IN_PROGRESS | Updated: 2026-12-14
 
 ## Late terminal matches and user evidence export (2026-12-13)
 
@@ -2308,6 +2308,9 @@ fences mutation. The client performs no local debit on failure.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.156.4 | 2026-12-14 | Persist daily stage assignment in the same transaction as source event progress and settlement, with a conflict fence for concurrent assignments. Replay a concurrent rejection after the active run changes. |
+| 1.156.3 | 2026-12-14 | Read operation and receipt in one PostgreSQL snapshot to preserve replay during concurrent commits. |
+| 1.156.2 | 2026-12-14 | Skip identical final profile and hero repair batches on profile load when storage versions and permissions match. Preserve writes containing other collections. |
 | 1.156.1 | 2026-12-13 | Quarantine four missing local-dev cold objects with original metadata; report active verification and known unavailable separately; fail affected exports explicitly. |
 | 1.156.0 | 2026-12-13 | Guard match pruning by verified cold-file membership; re-export late terminal matches with prior rows; add precise UTC user export, extra evidence datasets and Vietnamese Markdown presentation with provenance. |
 | 1.155.5 | 2026-12-13 | Restore local worker venv/private config and both scheduled tasks; add bounded receipt pruning with preview and hold checks; omit repeated inventory from new combat pouch checkpoint receipts while preserving replay and full reserve/close responses. |

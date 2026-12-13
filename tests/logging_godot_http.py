@@ -71,7 +71,7 @@ def run_godot_resume_http(root: Path, executable: Path, port: int, token: str,
         return versions[0]
     paths += ['server/docs/contracts/REGISTRY.json', 'client/docs/contracts/REGISTRY.json']
     report = dict(status='PASS', contract_version=contract_version('server'), client_contract_version=contract_version('client'),
-                  scope='actual PlayerService -> NK -> vendored Godot SDK -> isolated registered resume/check-in/event RPCs',
+                  scope='actual Godot SDK against isolated resume/checkpoint rejection, check-in and event RPCs',
                   checkin_claim_http=checkin is not None,
                   event_claim_http=event is not None,
                   source_talisman_http=source_talisman is not None, source_reply_loss_after_commit=source_talisman is not None,

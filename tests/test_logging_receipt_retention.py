@@ -15,6 +15,7 @@ MIGRATIONS = [
     '277_profile_commands.sql',
     '277_resource_export.sql',
     '277_receipt_retention.sql',
+    '339_profile_receipt_consistent_replay.sql',
 ]
 
 

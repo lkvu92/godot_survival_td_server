@@ -1516,6 +1516,25 @@ function economyStorageRuntime(base:nkruntime.Nakama,ctx:nkruntime.Context,sourc
         const context=characterContext(base);
         if((ctx.env.MULTI_SERVER_ENABLED==='true'&&!context)||(context&&context.accountId!==ctx.userId))throw Error('ECONOMY_SCOPE_REQUIRED');
         const scope=context?context.serverId+':g'+context.generation:'legacy';
+        // The feature planner has already added any missing mail and delivery markers.
+        if (sourceRpc === 'load_player_profile' && writes.every(w =>
+            (w.collection === 'player_profiles' || w.collection === 'player_heroes') && w.version !== '*'
+        ) && new Set(writes.map(w => w.collection)).size === writes.length) {
+            const current = base.storageRead(writes.map(w => ({
+                collection: w.collection, key: w.key, userId: ctx.userId,
+            })));
+            const matched = writes.map(w => current.find(row =>
+                row.collection === w.collection && row.key === w.key && row.userId === ctx.userId
+                && row.version === w.version && row.permissionRead === w.permissionRead
+                && row.permissionWrite === w.permissionWrite
+                && economyCampaignJsonIdentity(row.value) === economyCampaignJsonIdentity(w.value)
+            ));
+            if (matched.every(row => row !== undefined)) {
+                return matched.map(row => ({
+                    collection: row!.collection, key: row!.key, userId: row!.userId, version: row!.version,
+                }));
+            }
+        }
         const targets=writes.map(w=>({collection:w.collection,key:w.key,expected_version:w.version,value:w.value}))
             .sort((a,b)=>(a.collection+'/'+a.key).localeCompare(b.collection+'/'+b.key));
         const digestRows=base.sqlQuery("SELECT encode(sha256(convert_to($1::jsonb::text,'UTF8')),'hex') AS hash",[JSON.stringify(targets)]);
@@ -2112,7 +2131,17 @@ function economyCampaignPrepareSettlement(ctx:nkruntime.Context,nk:nkruntime.Nak
     if(request.prior!==null)return {response:request.prior};
     if(ctx.env?.LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED==='true'){
         if(request.waveObservation.verdict==='not_observed')throw Error('MATCH_REPORT_REQUIRED');
-        if(request.waveObservation.verdict==='flagged')return economyCampaignRejectedPlan(ctx,nk,request);
+        if (request.waveObservation.verdict === 'flagged') {
+            try {
+                return economyCampaignRejectedPlan(ctx, nk, request);
+            } catch (error) {
+                if (error instanceof Error && error.message === 'RUN_MISMATCH') {
+                    const prior = economyMatchSettlementReplay(ctx, nk, request.matchId, request.scope, request.report);
+                    if (prior !== null) return {response: prior};
+                }
+                throw error;
+            }
+        }
     }
     const snapshot=request.snapshot;
     if(snapshot.snapshot_version!==3||economyHeroObject(snapshot.reward_rules).version!==2

@@ -1,8 +1,8 @@
 # C221 — Arc 6 Ngũ Tố Quy Khư
 
-- Version: 1.1.2
+- Version: 1.1.3
 - Status: IN_PROGRESS
-- Updated: 2026-12-05
+- Updated: 2026-12-14
 - Owner: Gameplay / Presentation / Backend
 
 ## Contract
@@ -29,6 +29,8 @@ Implementation plan: `docs/ARC6_NGU_TO_QUY_KHU_PLAN.md`. Arc 6 adds catalog cont
 
 Arc 6 continues the established Arc 3–5 creep-stat pipeline. Each stage has a level-specific reference `51..60` and an authored Normal curve `{wave_1,wave_20}`. A regular entry linearly interpolates one shared multiplier and applies it equally to base `hp`, `atk`, and `def`; `speed_mul=0.75`. Runtime applies Epic/Legend exactly once. The curve continues Arc 5 from `6.75→8.40` at stage 6-01 through `9.00→11.50` at stage 6-10. Boss HP/DEF use the stage W20 multiplier; Wraith ATK alone uses the documented `0.45` multi-hit role coefficient. Recommendation rows are retained but marked for balance re-audit after this combat change.
 
+Arc 6 Snow Skeleton and Snow Mage use their Arc 2 source rendered size (half of their prior Arc 6 seed size).
+
 Presentation assets are accessed through AtlasRegistry; reuse source animation manifests for variant IDs. Background/sweep/boss use the user-provided Arc 6 assets.
 
 ## Interfaces and RPC payloads
@@ -45,6 +47,7 @@ Runtime recommendation evidence uses mortal full20-wave fixtures and a documente
 
 |Version|Date|Change|
 |---|---|---|
+|1.1.3|2026-12-14|Halve the Arc 6 visual scale of Snow Skeleton and Snow Mage.|
 |1.1.2|2026-12-05|Align backend reward fixtures with explicit shared boss award tables; retain ticket/settlement/unlock coverage.|
 |1.1.1|2026-10-27|Normalize the three Arc 6 water/ice variants to their source frozen-realm rendered scale after the Arc 6 1.6 presentation multiplier.|
 |1.1.0|2026-10-27|Replace the fixed Lv35 and split 0.55/0.15/0.70 tuning with the Arc 3–5 shared HP/ATK/DEF pipeline. Arc 6 stages now calibrate at Lv51–60 (stage 6-05 = Lv55), linearly continue the Arc 5 curve, and flag prior recommendations for runtime re-audit.|

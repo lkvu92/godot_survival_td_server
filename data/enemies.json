@@ -3312,7 +3312,7 @@
     "display_name": "Snow Mage · Quy Khư",
     "element": "water",
     "attack_type": "ranged",
-    "visual_scale": 0.255937,
+    "visual_scale": 0.127969,
     "exp": 3,
     "attributes": {
       "hp": 140,
@@ -3941,7 +3941,7 @@
     "display_name": "Snow Skeleton · Quy Khư",
     "element": "earth",
     "attack_type": "melee",
-    "visual_scale": 0.255937,
+    "visual_scale": 0.127969,
     "exp": 2,
     "attributes": {
       "hp": 190,
