@@ -1,7 +1,15 @@
 # C273 — Quản lý Linh Căn trực tiếp
-Version: 2.0.0
+Version: 2.0.2
 Status: ACTIVE
-Updated: 2026-11-13
+Updated: 2026-12-14
+
+## Shared Pháp Bảo stone rule 2.0.2
+
+The first Linh Căn target level (0→1) uses zero stones and retains its configured Gold cost. Each later target level T=2..30 requires `4 × (T−1)` stones. Target levels 2..10 use low stones, 11..20 medium, and 21..30 high. No fragments are added. The server's shared level template is authoritative; seed and legacy rows mirror it. Success rates, Gold, attributes and item IDs remain unchanged.
+
+## Stone cost correction 2.0.1
+
+For each tier (target levels 1–10 low, 11–20 medium, 21–30 high), stone quantities restart at 3, 6, then each subsequent target level uses the sum of the previous two quantities: 3, 6, 9, 15, 24, 39, 63, 102, 165, 267. All five foundational roots use the shared template. Only material quantities change; material IDs, Gold, success rates, effects and RPC shape remain unchanged. The current DB template is authoritative; seed JSON mirrors it for new databases. No remote config release is required for this direct-DB feature.
 
 ## Scope / authority
 One current database configuration, edited directly. No draft, release, publish or config version workflow. Unlimited element IDs matching `^[a-z0-9_]{2,50}$` (`!== "all"`), while preserving the five foundational elements (`metal`, `wood`, `water`, `fire`, `earth`) required by runtime/progression bootstrap. Three domain tables: `game_spirit_roots`, `game_spirit_root_level_templates` (shared progression template), and `game_spirit_root_levels` (legacy per-root overrides for `use_template = FALSE` backward compatibility); plus append-only `spirit_root_admin_audit`. No local gameplay fallback. Missing/invalid tables/config blocks upgrade/bootstrap.
@@ -46,6 +54,8 @@ Godot: `SpiritRootRules.valid_id()` accepts any slug `^[a-z0-9_]{2,50}$` (`!= "a
 ## Changelog
 | Version | Date | Change |
 |---|---|---|
+| 2.0.2 | 2026-12-14 | Apply Pháp Bảo's four-times-current-level material cost to Linh Căn; level 0→1 uses zero stones. |
+| 2.0.1 | 2026-12-14 | Set per-tier stone quantities to 3, 6, 9, 15, 24, 39, 63, 102, 165, 267 and align seed/current templates. |
 | 2.0.0 | 2026-11-13 | Master Data + Shared Level Templates (`game_spirit_root_level_templates`), unlimited element slugs, Godot dynamic list, Web 2-Tab dashboard & safe Formula Batch Generator (`x = level`). |
 | 1.0.1 | 2026-11-07 | Remove implicit migration from runtime; DB-only reads fail closed on missing data. |
 | 1.0.0 | 2026-11-07 | Direct DB management, level cost/rate/material/amplification editor and authoritative gameplay integration. |

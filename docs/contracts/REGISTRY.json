@@ -550,9 +550,9 @@
     },
     {
       "id": "C178_THAN_LUAN",
-      "version": "2.3.1",
+      "version": "2.3.2",
       "status": "ACTIVE",
-      "updated_at": "2026-10-27",
+      "updated_at": "2026-12-14",
       "contract_file": "docs/contracts/C178_THAN_LUAN.md"
     },
     {
@@ -924,7 +924,7 @@
       "id": "C273_SPIRIT_ROOT_MANAGEMENT",
       "version": "1.0.1",
       "status": "ACTIVE",
-      "updated_at": "2026-11-07",
+      "updated_at": "2026-12-14",
       "contract_file": "docs/contracts/C273_SPIRIT_ROOT_MANAGEMENT.md"
     },
     {
@@ -936,7 +936,7 @@
     },
     {
       "id": "C288_ARC1_MODE_SKILLS",
-      "version": "1.0.1",
+      "version": "2.0.2",
       "status": "ACTIVE",
       "updated_at": "2026-12-05",
       "contract_file": "docs/contracts/C288_ARC1_MODE_SKILLS.md"

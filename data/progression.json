@@ -321,22 +321,19 @@
         "target_level_min": 1,
         "target_level_max": 10,
         "stone_tier": "low",
-        "base_stones": 2,
-        "stone_growth_multiplier": 2
+        "stone_quantities": [0, 4, 8, 12, 16, 20, 24, 28, 32, 36]
       },
       {
         "target_level_min": 11,
         "target_level_max": 20,
         "stone_tier": "medium",
-        "base_stones": 2,
-        "stone_growth_multiplier": 2
+        "stone_quantities": [40, 44, 48, 52, 56, 60, 64, 68, 72, 76]
       },
       {
         "target_level_min": 21,
         "target_level_max": 30,
         "stone_tier": "high",
-        "base_stones": 2,
-        "stone_growth_multiplier": 2
+        "stone_quantities": [80, 84, 88, 92, 96, 100, 104, 108, 112, 116]
       }
     ],
     "gold_cost": "Talisman and element upgrade gold formulas multiplied by 1000 (C015 v1.18.0).",
@@ -1025,7 +1022,7 @@
         },
         "cost": {
           "item_id": "law_fragment_low",
-          "quantity": 30,
+          "quantity": 4,
           "gold": 14
         },
         "success_rate": 100
@@ -1040,7 +1037,7 @@
         },
         "cost": {
           "item_id": "law_fragment_low",
-          "quantity": 38,
+          "quantity": 8,
           "gold": 18
         },
         "success_rate": 100
@@ -1055,7 +1052,7 @@
         },
         "cost": {
           "item_id": "law_fragment_low",
-          "quantity": 46,
+          "quantity": 12,
           "gold": 22
         },
         "success_rate": 100
@@ -1070,7 +1067,7 @@
         },
         "cost": {
           "item_id": "law_fragment_low",
-          "quantity": 54,
+          "quantity": 16,
           "gold": 26
         },
         "success_rate": 100
@@ -1085,7 +1082,7 @@
         },
         "cost": {
           "item_id": "law_fragment_low",
-          "quantity": 62,
+          "quantity": 20,
           "gold": 30
         },
         "success_rate": 100
@@ -1100,7 +1097,7 @@
         },
         "cost": {
           "item_id": "law_fragment_low",
-          "quantity": 70,
+          "quantity": 24,
           "gold": 34
         },
         "success_rate": 100
@@ -1115,7 +1112,7 @@
         },
         "cost": {
           "item_id": "law_fragment_low",
-          "quantity": 78,
+          "quantity": 28,
           "gold": 38
         },
         "success_rate": 100
@@ -1130,7 +1127,7 @@
         },
         "cost": {
           "item_id": "law_fragment_low",
-          "quantity": 86,
+          "quantity": 32,
           "gold": 42
         },
         "success_rate": 100
@@ -1145,7 +1142,7 @@
         },
         "cost": {
           "item_id": "law_fragment_low",
-          "quantity": 94,
+          "quantity": 36,
           "gold": 46
         },
         "success_rate": 100
@@ -1160,7 +1157,7 @@
         },
         "cost": {
           "item_id": "law_fragment_medium",
-          "quantity": 50,
+          "quantity": 40,
           "gold": 50
         },
         "success_rate": 80
@@ -1175,7 +1172,7 @@
         },
         "cost": {
           "item_id": "law_fragment_medium",
-          "quantity": 60,
+          "quantity": 44,
           "gold": 60
         },
         "success_rate": 75
@@ -1190,7 +1187,7 @@
         },
         "cost": {
           "item_id": "law_fragment_medium",
-          "quantity": 70,
+          "quantity": 48,
           "gold": 70
         },
         "success_rate": 75
@@ -1205,7 +1202,7 @@
         },
         "cost": {
           "item_id": "law_fragment_medium",
-          "quantity": 80,
+          "quantity": 52,
           "gold": 80
         },
         "success_rate": 70
@@ -1220,7 +1217,7 @@
         },
         "cost": {
           "item_id": "law_fragment_medium",
-          "quantity": 90,
+          "quantity": 56,
           "gold": 90
         },
         "success_rate": 70
@@ -1235,7 +1232,7 @@
         },
         "cost": {
           "item_id": "law_fragment_medium",
-          "quantity": 100,
+          "quantity": 60,
           "gold": 100
         },
         "success_rate": 65
@@ -1250,7 +1247,7 @@
         },
         "cost": {
           "item_id": "law_fragment_medium",
-          "quantity": 110,
+          "quantity": 64,
           "gold": 110
         },
         "success_rate": 60
@@ -1265,7 +1262,7 @@
         },
         "cost": {
           "item_id": "law_fragment_medium",
-          "quantity": 120,
+          "quantity": 68,
           "gold": 120
         },
         "success_rate": 60
@@ -1280,7 +1277,7 @@
         },
         "cost": {
           "item_id": "law_fragment_medium",
-          "quantity": 130,
+          "quantity": 72,
           "gold": 130
         },
         "success_rate": 50
@@ -1295,7 +1292,7 @@
         },
         "cost": {
           "item_id": "law_fragment_medium",
-          "quantity": 140,
+          "quantity": 76,
           "gold": 140
         },
         "success_rate": 50
@@ -1310,7 +1307,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 20,
+          "quantity": 80,
           "gold": 200
         },
         "success_rate": 48
@@ -1325,7 +1322,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 24,
+          "quantity": 84,
           "gold": 220
         },
         "success_rate": 46
@@ -1340,7 +1337,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 28,
+          "quantity": 88,
           "gold": 240
         },
         "success_rate": 46
@@ -1355,7 +1352,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 32,
+          "quantity": 92,
           "gold": 260
         },
         "success_rate": 44
@@ -1370,7 +1367,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 36,
+          "quantity": 96,
           "gold": 280
         },
         "success_rate": 44
@@ -1385,7 +1382,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 40,
+          "quantity": 100,
           "gold": 300
         },
         "success_rate": 42
@@ -1400,7 +1397,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 44,
+          "quantity": 104,
           "gold": 320
         },
         "success_rate": 40
@@ -1415,7 +1412,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 48,
+          "quantity": 108,
           "gold": 340
         },
         "success_rate": 40
@@ -1430,7 +1427,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 52,
+          "quantity": 112,
           "gold": 360
         },
         "success_rate": 38
@@ -1445,7 +1442,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 56,
+          "quantity": 116,
           "gold": 380
         },
         "success_rate": 38
@@ -1460,7 +1457,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 45,
+          "quantity": 120,
           "gold": 400
         },
         "success_rate": 36
@@ -1475,7 +1472,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 50,
+          "quantity": 124,
           "gold": 420
         },
         "success_rate": 34
@@ -1490,7 +1487,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 55,
+          "quantity": 128,
           "gold": 440
         },
         "success_rate": 34
@@ -1505,7 +1502,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 60,
+          "quantity": 132,
           "gold": 460
         },
         "success_rate": 32
@@ -1520,7 +1517,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 65,
+          "quantity": 136,
           "gold": 480
         },
         "success_rate": 32
@@ -1535,7 +1532,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 70,
+          "quantity": 140,
           "gold": 500
         },
         "success_rate": 25
@@ -1550,7 +1547,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 75,
+          "quantity": 144,
           "gold": 520
         },
         "success_rate": 23
@@ -1565,7 +1562,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 80,
+          "quantity": 148,
           "gold": 540
         },
         "success_rate": 23
@@ -1580,7 +1577,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 85,
+          "quantity": 152,
           "gold": 560
         },
         "success_rate": 21
@@ -1595,7 +1592,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 90,
+          "quantity": 156,
           "gold": 580
         },
         "success_rate": 21
@@ -1610,7 +1607,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 80,
+          "quantity": 160,
           "gold": 600
         },
         "success_rate": 19
@@ -1625,7 +1622,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 88,
+          "quantity": 164,
           "gold": 620
         },
         "success_rate": 17
@@ -1640,7 +1637,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 96,
+          "quantity": 168,
           "gold": 640
         },
         "success_rate": 17
@@ -1655,7 +1652,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 104,
+          "quantity": 172,
           "gold": 660
         },
         "success_rate": 15
@@ -1670,7 +1667,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 112,
+          "quantity": 176,
           "gold": 680
         },
         "success_rate": 15
@@ -1685,7 +1682,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 120,
+          "quantity": 180,
           "gold": 700
         },
         "success_rate": 12
@@ -1700,7 +1697,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 128,
+          "quantity": 184,
           "gold": 720
         },
         "success_rate": 9
@@ -1715,7 +1712,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 136,
+          "quantity": 188,
           "gold": 740
         },
         "success_rate": 9
@@ -1730,7 +1727,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 144,
+          "quantity": 192,
           "gold": 760
         },
         "success_rate": 6
@@ -1745,7 +1742,7 @@
         },
         "cost": {
           "item_id": "law_fragment_high",
-          "quantity": 152,
+          "quantity": 196,
           "gold": 780
         },
         "success_rate": 3

@@ -474,7 +474,7 @@ C252 1.1.2: production bulk-catalog timeout; remove redundant server JSON round-
 
 - [C272 Admin creep performance](contracts/C272_ADMIN_CREEP_PERFORMANCE.md) - status presentation optimization and admin-only Arc 0 benchmark.
 
-- [C273 — Quản lý Linh Căn trực tiếp](contracts/C273_SPIRIT_ROOT_MANAGEMENT.md) — v2.0.0: Master Data + Bảng Lộ Trình Chung (`{element}`), không giới hạn số hệ, DB, API, Godot động & Công cụ nhập công thức `x = level` ([Hướng dẫn vận hành](SPIRIT_ROOT_MANAGEMENT.md)).
+- [C273 — Quản lý Linh Căn trực tiếp](contracts/C273_SPIRIT_ROOT_MANAGEMENT.md) — v2.0.2: Đá Linh Căn theo 4 × cấp hiện tại, 0→1 không tốn Đá; Master Data + Bảng Lộ Trình Chung (`{element}`), không giới hạn số hệ, DB, API, Godot động & Công cụ nhập công thức `x = level` ([Hướng dẫn vận hành](SPIRIT_ROOT_MANAGEMENT.md)).
 - [Quản lý Pháp Bảo v2](TALISMAN_MANAGEMENT.md) — Kiến trúc Master Data + Bảng Cấp Độ Chung (`{fragment}`), độ bền/tiêu hao chiến đấu & Công cụ nhập công thức `x = level`.
 
 - C143 v1.6.0: tên server chỉ lấy từ DB, bỏ đồng bộ catalog JSON; mutation trả bản ghi DB và trạng thái job xóa thực tế.
