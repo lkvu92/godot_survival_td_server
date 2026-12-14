@@ -19,7 +19,7 @@
   "token_persistence_disabled": true,
   "log_relative_path": "tmp/C277_GODOT_HTTP_TEST.log",
   "workspace_artifact_sha256": {
-    "client/src/services/PlayerService.gd": "064baf1f49fbc31a0de713c2d8c07cab19aec882c135f9fa3f2ef0d4e4425a88",
+    "client/src/services/PlayerService.gd": "6547177e24e2a0a9b38196a50749fd634ebf69a292a4019555246b338bb1c984",
     "client/src/services/MatchSessionClient.gd": "673d193e3a231aedfea23574f244f39b91ffb24a2202983566d6934f99ce0bdc",
     "client/src/core/NakamaClient.gd": "e3d4cd8d42dafc17a01d39721c4d1a598d74153806d1d1fb2b99f339d1c447fa",
     "client/src/core/ResponsiveNakamaHTTPAdapter.gd": "cbdcf818305b8ffc3813802ab95f818bc4bc6257285a8e3fadc0a688cec73ec7",
@@ -34,7 +34,7 @@
     "client/addons/com.heroiclabs.nakama/client/NakamaClient.gd": "e38ed4e2ba9da480c7713a5fba6fa24cfc1b8c120b1669ae576524d4f7dc26a4",
     "client/addons/com.heroiclabs.nakama/client/NakamaHTTPAdapter.gd": "f928ed363ef802ada7bcbd00cf95cb8416b7b79e36214b6d8978847328262a96",
     "server/tests/logging_godot_http.py": "55767b100aa70bd600cb4c694e2634b4b8b68dd9a4d46fab37bbef30a2ce7424",
-    "server/tests/test_logging_nakama_bridge.py": "28c3a79b6d9fbf1a9ed95e7f6e4758a2eb76675449aaa08a03e26b2bd835c415",
+    "server/tests/test_logging_nakama_bridge.py": "516576494594e40fcbbe294f41c002f28c397da59168ae50fa0c5f9b5df18568",
     "server/tmp/C277_GODOT_HTTP_TEST.log": "3fe6b8e12ae3de32c2daa63e24ec7c28af5998c83c8a0aec7e88ec9fdf40421a",
     "server/docs/contracts/REGISTRY.json": "70cf9a5a59a64a2616f022d39613dd6339bb27199230e2610636fbc8deee3c32",
     "client/docs/contracts/REGISTRY.json": "8c360a1544561d67a2768e2de3215f99ee38b565a23bd2be49a3f901376afe72"

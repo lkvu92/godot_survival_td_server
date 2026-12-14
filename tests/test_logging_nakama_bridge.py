@@ -1401,7 +1401,7 @@ var InitModule = function(ctx, logger, nk, initializer) {
                 raise RuntimeError('Disposable PostgreSQL not ready')
             docker('run', '--rm', '--network', network, 'heroiclabs/nakama:3.24.2',
                    'migrate', 'up', '--database.address', 'postgres@' + pg + ':5432/nakama')
-            for name in ('277_economy.sql','277_match_sessions.sql','277_roadmap_catalog.sql','277_roadmap_sessions.sql','277_snapshot_pack_catalog.sql','277_snapshot_pack_sessions.sql','277_storage_bridge.sql','277_profile_commands.sql','277_checkin_claims.sql','277_event_claims.sql','277_event_progress.sql','340_c277_atomic_daily_assignment.sql','277_match_profile.sql','277_match_progression.sql','277_runtime_admission.sql','277_admin_profile_audit.sql','277_match_checkpoint.sql','277_admin_audit_atomic.sql','277_resource_export.sql','277_archive_query.sql','277_account_link_transfer.sql','339_profile_receipt_consistent_replay.sql','341_profile_receipt_compression.sql','277_review_session_replay.sql','277_admin_storage_atomic.sql','277_checkpoint_validation.sql'):
+            for name in ('277_economy.sql','277_match_sessions.sql','277_roadmap_catalog.sql','277_roadmap_sessions.sql','277_snapshot_pack_catalog.sql','277_snapshot_pack_sessions.sql','277_storage_bridge.sql','277_profile_commands.sql','277_checkin_claims.sql','277_event_claims.sql','277_event_progress.sql','340_c277_atomic_daily_assignment.sql','277_match_profile.sql','277_match_progression.sql','277_runtime_admission.sql','277_admin_profile_audit.sql','277_match_checkpoint.sql','277_admin_audit_atomic.sql','277_resource_export.sql','277_archive_query.sql','277_account_link_transfer.sql','339_profile_receipt_consistent_replay.sql','341_profile_receipt_compression.sql','342_shared_mail_receipt.sql','277_review_session_replay.sql','277_admin_storage_atomic.sql','277_checkpoint_validation.sql'):
                 migration_source = (ROOT / 'migrations' / name).read_bytes()
                 migration_hashes[name] = hashlib.sha256(migration_source).hexdigest()
                 docker('exec', '-i', pg, 'psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'nakama',
@@ -3054,6 +3054,8 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
             resume_sql("UPDATE game_content_configs SET payload='"+settle_event_sql+"'::jsonb WHERE id='events'")
             resume_sql("UPDATE game_stage_levels SET gold_reward=9999 WHERE stage_id='stage_fixture';UPDATE game_items SET max_stack=1 WHERE id='campaign_sweep_ticket';UPDATE remote_config_releases SET snapshot=jsonb_set(snapshot,'{system,stage_sweep,ticket_probabilities}','[1,0,0]') WHERE config_version=2")
             settle_report['wave_counters'] = more_waves
+            assert 'inventory' in preview['response']  # Existing clients request the original response.
+            settle_report['settlement_response_version'] = 2
             tagged_settle_report = dict(settle_report,app_version='1.2.3')
             routed_settle_report = dict(tagged_settle_report,fixture_public_route=True,config_version=2)
             shadow_where = " WHERE match_id='"+settle_id+"'"
@@ -3269,8 +3271,11 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
                         evaluated_fraction=1.0 if expected_count else None)
             assert resume_sql(shadow_count)=='1'
             assert json.loads(resume_sql("SELECT to_jsonb(o) FROM log_economy.campaign_wave_observation o"+shadow_where))==shadow_row
-            assert actual_settled['resources']['gold']==280
-            assert [row['quantity'] for row in actual_settled['inventory']['items'] if row['item_id']=='campaign_sweep_ticket']==[2]
+            assert actual_settled['settlement_response_version']==2
+            assert not {'resources','inventory','profile','hero'}.intersection(actual_settled)
+            inventory_sql="SELECT version FROM storage WHERE collection='player_inventory' AND key='items' AND user_id="+settled_owner_sql
+            assert actual_settled['inventory_version']==resume_sql(inventory_sql)
+            assert actual_settled['stage_reward']['total_loot'] and actual_settled['loot']
             assert actual_settled['exp_awarded']==48 and actual_settled['first_clear'] is True
             assert actual_settled['run_id']==settle_start['run_id'] and actual_settled['match_session_id']==settle_id
             after_business=resume_sql(business_state_sql)
@@ -3295,6 +3300,19 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
             assert guarded_inspection['profile_ready'] is True and guarded_inspection['inventory_ready'] is True
             enforcement_progression=resume_sql("SELECT value FROM game_config WHERE key='progression'")
             enforcement_events=resume_sql("SELECT payload FROM game_content_configs WHERE id='events'")
+            # A later mail grant must survive replay of the historical victory.
+            resume_sql("""INSERT INTO storage(collection,key,user_id,value,version,read,write)
+                SELECT collection,'C277-AFTER-WIN',user_id,value||'{"used_count":0,"rewards":[{"type":"item","id":"campaign_sweep_ticket","amount":1}]}'::jsonb,version,read,write
+                FROM storage WHERE collection='gift_codes' AND key='C277-FIXTURE'""")
+            delivered=rpc('gift_code_redeem',dict(gift_request,code='C277-AFTER-WIN',request_id='after-win-mail-fixture'))
+            assert delivered['success'],delivered
+            claimed=rpc('mail_claim',dict(gift_claim,id=delivered['mail_ids'][0]))
+            assert claimed['success'],claimed
+            mailed_version=resume_sql(inventory_sql)
+            assert mailed_version!=actual_settled['inventory_version']
+            assert rpc('fixture_campaign_settlement',settle_report)==actual_settled
+            assert resume_sql(inventory_sql)==mailed_version
+            assert resume_sql("SELECT count(*) FROM log_economy.resource_operation WHERE source='match_settle' AND user_id="+settled_owner_sql)=='1'
             enforcement_inventory=resume_sql("SELECT value FROM storage WHERE collection='player_inventory' AND key='items' AND user_id="+settled_owner_sql)
             resume_sql("UPDATE game_config SET value='{}' WHERE key='progression';UPDATE game_content_configs SET payload='{}' WHERE id='events';DELETE FROM storage WHERE user_id="+settled_owner_sql+" AND collection IN('player_stage_runs','player_combat_items')")
             receipt_only_state=resume_sql(business_state_sql)

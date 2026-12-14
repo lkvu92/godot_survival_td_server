@@ -1,6 +1,22 @@
 # Checklist triển khai Log, Sanity Check và Truy vấn
 
-Version: 1.17.4 | 2026-12-14 | IN_PROGRESS (Develop & Production tách riêng ở mục 9.1)
+Version: 1.17.5 | 2026-12-14 | IN_PROGRESS (Develop & Production tách riêng ở mục 9.1)
+
+## Dùng chung dữ liệu receipt nhận thư trên develop ngày 14/12/2026
+
+### Receipt kết trận Campaign v2
+
+Client Godot mới gửi `settlement_response_version=2`. Victory đọc loot và EXP từ receipt. Client tải trạng thái tài khoản hiện tại sau khi hiển thị thưởng. Client cũ tiếp tục nhận phản hồi v1. Runtime đã triển khai trên hai node develop.
+
+Đối chứng 145 receipt kết trận trong 7 ngày bằng hai bảng tạm PostgreSQL cùng cấu trúc và trigger nén. Tổng dung lượng dòng giảm từ 533.307 B xuống 112.197 B (79,0%). Dung lượng gồm bảng, TOAST và index giảm từ 770.048 B xuống 245.760 B (68,1%). Phạm vi đo là receipt kết trận. Chi phí RPC đồng bộ profile sau trận và dung lượng toàn bộ log của phiên cần đo riêng.
+
+Bộ C277 cô lập qua ca thắng trận, nhận thêm vé từ thư rồi gửi lại báo cáo kết trận. Kết quả trả lại đúng receipt ban đầu, phiên bản túi sau nhận thư được giữ và chỉ có một operation kết trận. Bộ SDK Godot qua 67 kiểm tra. Scene Main đã mở bằng Godot headless. Phần hiển thị Victory trên thiết bị thật chưa được xác nhận.
+
+Migration [342](../migrations/342_shared_mail_receipt.sql) lưu một bản nén cho cặp `heroes` và `profile` trùng nội dung, khi cả hai trường xuất hiện và tổng kích thước text đạt 2.048 B. Receipt liên kết bằng khóa ngoại SHA-256. Mỗi giao dịch tăng hoặc giảm số tham chiếu trong cùng transaction. Khi xóa receipt cuối cùng, trigger dọn bản dùng chung. View `profile_receipt_decoded` phục hồi kết quả xuất và replay. Muốn dừng áp dụng cho lượt nhận mới, tắt riêng trigger `mail_receipt_share` và duy trì trigger giải phóng tham chiếu cùng view đọc.
+
+Đối chứng PostgreSQL với 12 lần nhận thư của tài khoản Lv50 cho khoảng 69,0 KB dữ liệu dòng trên 341 và 44,5 KB trên 342, đã cộng phần dùng chung. Tổng mẫu 182 dòng của đợt đo gốc từ 229,4 KB còn khoảng 138,6 KB, giảm khoảng 39,6%. Test [replay develop](../tests/342_develop_mail_replay.sql) chạy trong transaction rollback, kiểm 12 kết quả, xóa một receipt, kiểm mã hết hạn và 11 kết quả còn lại qua cả replay và role exporter.
+
+Với 92 receipt thư thật trong 7 ngày của 6 tài khoản develop, có 49 cặp dữ liệu dùng chung. Dung lượng dòng giảm từ 524.118 B xuống 392.808 B. Bảng thử gồm TOAST và index giảm từ 720.896 B xuống 696.320 B (3,4%). Phép thử tăng quy mô từ mẫu Lv50 lên 1.200 receipt, thay mã chủ thể giữa 100 nhóm, cho 7.831.552 B xuống 5.652.480 B (27,8%). Đây là số đo bảng thử, không dùng để dự báo trực tiếp dung lượng toàn datacenter hay S3. Dữ liệu lịch sử phát sinh trước 342 được đọc theo định dạng cũ.
 
 ## Kiểm tra receipt và checkpoint trên dev 2026-12-13
 

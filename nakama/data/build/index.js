@@ -15291,6 +15291,10 @@ function economyMatchSettlementBegin(ctx, nk, payload) {
     killed_enemies: request.killed_enemies,
     objective_hp_ratio: ratio === void 0 ? null : ratio
   };
+  if (request.settlement_response_version !== void 0) {
+    if (request.settlement_response_version !== 2) throw Error("INVALID_MATCH_REQUEST");
+    report.settlement_response_version = 2;
+  }
   if (request.wave_reached !== void 0) {
     if (typeof request.wave_reached !== "number" || !Number.isSafeInteger(request.wave_reached) || request.wave_reached < 0 || request.wave_reached > 1e3) throw Error("INVALID_MATCH_REQUEST");
     report.wave_reached = request.wave_reached;
@@ -16402,6 +16406,17 @@ function economyCampaignPrepareSettlement(ctx, nk, payload) {
   const profile = plan.writes.find((row) => row.collection === "player_profiles");
   const run = economyMatchObject(plan.writes.find((row) => row.collection === "player_stage_runs").value);
   if (run.run_id !== request.report.run_id || run.match_session_id !== request.matchId || run.stage_id !== request.report.stage_id || run.difficulty_id !== request.report.difficulty_id || run.status !== "settled") throw Error("INVALID_SETTLEMENT_BUNDLE");
+  if (request.report.settlement_response_version === 2) {
+    const inventory = plan.writes.find((row) => row.collection === "player_inventory");
+    const versions = nk.sqlQuery("SELECT md5(($1::jsonb)::text) AS version", [JSON.stringify(inventory.value)]);
+    if (versions.length !== 1 || typeof versions[0].version !== "string") throw Error("INVALID_SETTLEMENT_BUNDLE");
+    response.inventory_version = versions[0].version;
+    response.settlement_response_version = 2;
+    delete response.inventory;
+    delete response.resources;
+    delete response.profile;
+    delete response.hero;
+  }
   return {
     response: JSON.stringify(Object.assign({}, response, { run_id: request.report.run_id, match_session_id: request.matchId })),
     prepared: { request, profile, extraWrites: plan.writes.filter((row) => row !== profile).map((row) => ({
@@ -29827,7 +29842,10 @@ function ecRpc(ctx, _logger, nk, payload, kind, action) {
       const ranges = row.balance_x || [];
       const growthFactor = ranges.length ? statBalanceLevelFactor(ranges, req.level) : req.level - 1;
       const stats = {};
-      for (const stat of Object.keys(row.base_attributes)) stats[stat] = row.base_attributes[stat] + growthFactor * (row.growth_per_level[stat] || 0);
+      for (const stat of Object.keys(row.base_attributes)) {
+        const factor = ["attack_speed", "move_speed", "crit_rate", "crit_damage"].includes(stat) ? req.level - 1 : growthFactor;
+        stats[stat] = row.base_attributes[stat] + factor * (row.growth_per_level[stat] || 0);
+      }
       if (row.balance_profile === "element_boss") {
         if (!req.elements.length) return ecError(400, "Boss preview requires element");
         for (const stat of ["hp", "atk", "def", "attack_speed", "move_speed"]) stats[stat] = Math.max(...req.elements.map((e) => row.element_baselines[e][stat])) * (["hp", "atk", "def"].includes(stat) ? statBalanceLevelFactor(ranges, req.level) : 1);

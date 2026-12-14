@@ -1316,6 +1316,10 @@ function economyMatchSettlementBegin(ctx:nkruntime.Context,nk:nkruntime.Nakama,p
     const report:Record<string,unknown>={run_id:runId,stage_id:request.stage_id,difficulty_id:request.difficulty_id,
         hero_id:request.hero_id,won:request.won,base_exp:request.base_exp,killed_enemies:request.killed_enemies,
         objective_hp_ratio:ratio===undefined?null:ratio};
+    if (request.settlement_response_version !== undefined) {
+        if (request.settlement_response_version !== 2) throw Error('INVALID_MATCH_REQUEST');
+        report.settlement_response_version = 2;
+    }
     if (request.wave_reached !== undefined) {
         if (typeof request.wave_reached !== 'number' || !Number.isSafeInteger(request.wave_reached)
             || request.wave_reached < 0 || request.wave_reached > 1000) throw Error('INVALID_MATCH_REQUEST');
@@ -2167,6 +2171,18 @@ function economyCampaignPrepareSettlement(ctx:nkruntime.Context,nk:nkruntime.Nak
     const run=economyMatchObject((plan.writes.find(row=>row.collection==='player_stage_runs') as nkruntime.StorageWriteRequest).value);
     if(run.run_id!==request.report.run_id||run.match_session_id!==request.matchId||run.stage_id!==request.report.stage_id
         ||run.difficulty_id!==request.report.difficulty_id||run.status!=='settled')throw Error('INVALID_SETTLEMENT_BUNDLE');
+    if (request.report.settlement_response_version === 2) {
+        // The client reads current state separately. Replay only the historical reward.
+        const inventory = plan.writes.find(row => row.collection === 'player_inventory')!;
+        const versions = nk.sqlQuery('SELECT md5(($1::jsonb)::text) AS version', [JSON.stringify(inventory.value)]);
+        if (versions.length !== 1 || typeof versions[0].version !== 'string') throw Error('INVALID_SETTLEMENT_BUNDLE');
+        response.inventory_version = versions[0].version;
+        response.settlement_response_version = 2;
+        delete response.inventory;
+        delete response.resources;
+        delete response.profile;
+        delete response.hero;
+    }
     return {response:JSON.stringify(Object.assign({},response,{run_id:request.report.run_id,match_session_id:request.matchId})),
         prepared:{request,profile,extraWrites:plan.writes.filter(row=>row!==profile).map(row=>({collection:row.collection,
             expected_version:row.version as string,value:row.value})),observations:plan.observations,leaderboardProfile:plan.leaderboardProfile,runLeaderboard:plan.runLeaderboard}};

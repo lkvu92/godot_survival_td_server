@@ -174,39 +174,39 @@
   "combat_fixture_http": {
     "latency_ms": {
       "campaign_start": [
-        168.176
+        185.099
       ],
       "campaign_pouch_reserve": [
-        21.72
+        30.112
       ],
       "campaign_pouch_close": [
-        43.406
+        21.357
       ],
       "campaign_settle_same_match_contention": [
-        11.958,
-        12.098,
-        12.158,
-        12.553,
-        12.635,
-        12.897,
-        77.259,
-        84.676,
-        90.08,
-        96.443,
-        101.539,
-        107.182
+        10.265,
+        10.477,
+        10.658,
+        11.304,
+        11.668,
+        12.348,
+        77.657,
+        82.828,
+        85.976,
+        93.711,
+        98.954,
+        105.742
       ],
       "tribulation_legacy_pouch_reserve": [
-        23.352
+        16.162
       ],
       "tribulation_legacy_pouch_close": [
-        12.782
+        11.48
       ],
       "tribulation_character_pouch_reserve": [
-        29.659
+        27.766
       ],
       "tribulation_character_pouch_close": [
-        23.054
+        22.148
       ]
     },
     "limitations": [
@@ -237,7 +237,7 @@
     "mailbox.js": "407800f785fa55c837e05f3eb2809b8aa30b65b9e44d5a335fb65015da2a7509",
     "config_rpc.js": "9a4053dd98afdd296ca96c20de1bbb140090f250f241bef6077642b7deec47dc",
     "progression_rpc.js": "8e2844eb3d9f891d90508c240c1d13ca5b6acff96085ec862677e2d3cf1f9a44",
-    "resource_rpc.js": "e92bdbf5fab7c48d392d92da4f3f4bca7c3e57c20ff10a23f753a78b5917f2b0",
+    "resource_rpc.js": "0455fef0570f7f46df1e6795b160c42c6c6e978084774d8cb30c7c1b28fd6386",
     "inventory_rpc.js": "6978b8e9ac93bf6389fcacf93a75c5e6ec7230e2f15876b8979e11333f6feb27",
     "sweep_rpc.js": "58264e44d5ed919f074a18f983489843e5b868a2b6d623ba3b844adc32a798c6",
     "monetization_rpc.js": "ce370dcd497521ab0495ed3cdd3ec8735765e2ee1226c2d0e4625dfdd3cf825a",
@@ -247,7 +247,7 @@
     "server_weekly.js": "a7f26fba4f4e5d6fbad874ca38d09a355b52a82f029af84f09f825b0714a8370",
     "server_context.js": "9976c7780b75c2fcc207bf8d48fdaca0bd9023082bc8423ffeeab572b782d96c",
     "spirit_root_rpc.js": "31f9472dcab2e54a6c713469d3aa606271db68dc1c1696ab9e39160f39b8a1e4",
-    "enemy_catalog_rpc.js": "ec771d5e196353a7784554d0f6ccd2d926e3b0d0864c40ccd0d128c6590e9966",
+    "enemy_catalog_rpc.js": "0f391275c80372fb92949002897775fd7a087fae80fb5998fe389cd821a69adc",
     "account_identity.js": "54898061a101aa7dd01cbdc6bbd5cf32155e9ddfe781d008d3eeca71a71e94f1",
     "account_link.js": "1b1a5afe8fd56a52f0912a30433a2dbe60d1c3d9566df1c2ab88e6eaf98f06b2",
     "daily_checkin_rpc.js": "5401434e69071b2a639f5b821e6ae6ad1be7ef85f6d9af865f1e3444f2fcf455",
@@ -282,6 +282,7 @@
     "277_account_link_transfer.sql": "163264656e1c2ed23f550a70f7991057689a74b0ae84c58303d906b745782b14",
     "339_profile_receipt_consistent_replay.sql": "59fe981aa03604677035e33d589880ce98102a43eaa6054bc7b44f95733d9701",
     "341_profile_receipt_compression.sql": "f13cfa72ad7e123ef351f4af94db2f09fdfd171056e0dee340b062f05bd568a4",
+    "342_shared_mail_receipt.sql": "f7f1e2b0ab637a46f63e33ddbf73f2905440f27a499752beb30402581bdfd5e8",
     "277_review_session_replay.sql": "8845eff5b5ca7583ad01600ebff0a4a6064967a562edad444b406de88f552429",
     "277_admin_storage_atomic.sql": "0d4036ff1e6adcde13fb2bcefb7b7327d1371c4ee6c3a0619e46b5da1661b407",
     "277_checkpoint_validation.sql": "e5b7543eb0b3074905be318428052e9d5b64d781e8c5c5c7f2c06e9fff7979a6",
@@ -289,7 +290,7 @@
     "286_meridian_character_history.sql": "dc51493b5977a48df8383570c388aff78985f33ce5fe5ca7168ae1db95e03ca9",
     "277_campaign_wave_pack_ref.sql": "b97f9cc53e864e1f55cddc1197424f8c66c0885a1d7c48a8f3dab9a4a98d829d"
   },
-  "runner_sha256": "28c3a79b6d9fbf1a9ed95e7f6e4758a2eb76675449aaa08a03e26b2bd835c415",
+  "runner_sha256": "516576494594e40fcbbe294f41c002f28c397da59168ae50fa0c5f9b5df18568",
   "fixture_source_sha256": "d42491b57a583ed0a4af40d998c17a7f7114c34d31f9b1a468744be8e5b22f34",
   "fixture_bootstrap_transform": {
     "module": "main.js",
@@ -487,10 +488,10 @@
     "production cutover",
     "API load/SLO"
   ],
-  "client_resume_fixture_sha256": "d55c644b755983db21bc1e1a3fccdd10cc96f683922a5d64c6eaef1fd41a034b",
+  "client_resume_fixture_sha256": "f369a10dfb33110b19be7807849a50c2b40ea3daa940eb513a1a0097be5e1840",
   "godot_http": {
     "status": "PASS",
     "checks": 67,
-    "report_sha256": "9635444e2ccef8ae9e8c114e91ef195bda8d913790f8bb1463868100142e362a"
+    "report_sha256": "4e79716ab5e40e799705ee99b05db84c4f73159fdd73ccb44a60fa4e3de396a2"
   }
 }

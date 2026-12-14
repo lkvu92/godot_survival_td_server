@@ -839,9 +839,9 @@
     },
     {
       "id": "C105_PROGRESSION",
-      "version": "2.1.1",
+      "version": "2.2.0",
       "status": "ACTIVE",
-      "updated_at": "2026-12-12",
+      "updated_at": "2026-12-14",
       "contract_file": "docs/contracts/C105_PROGRESSION.md"
     },
     {

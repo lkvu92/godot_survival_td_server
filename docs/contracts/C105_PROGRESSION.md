@@ -1,6 +1,16 @@
 # C105 User, Hero & Run Experience Progression
 
-Version: 2.1.1 | Status: ACTIVE | Updated: 2026-12-12
+### Durable Campaign settlement response v2 (2026-12-14)
+
+Clients opt in with integer `settlement_response_version: 2` in the settlement report.
+Retry the same report including its version. The saved response contains the run/session
+identity, grade, historical loot and stage reward, EXP and the committed inventory version.
+The client renders Victory from this receipt and reads the current profile and inventory
+from the server. The historical receipt can therefore be replayed after a mail claim.
+Reports without the version use the existing full response. Legacy non-durable runs use
+their original response format.
+
+Version: 2.2.0 | Status: ACTIVE | Updated: 2026-12-14
 
 ## Schema and behavior
 

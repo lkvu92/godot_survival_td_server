@@ -37,6 +37,8 @@ MIGRATIONS = [
     '277_regulatory_export.sql',
     '278_log_evidence_export.sql',
     '279_cold_archive_unavailable.sql',
+    '341_profile_receipt_compression.sql',
+    '342_shared_mail_receipt.sql',
 ]
 
 
