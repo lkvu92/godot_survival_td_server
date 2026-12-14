@@ -1,6 +1,6 @@
 # C240 Shared combat damage pipeline
 
-Version: 1.0.1 | Status: ACTIVE | Updated: 2026-10-30
+Version: 1.0.2 | Status: ACTIVE | Updated: 2026-12-14
 
 ## Scope and authority
 One reusable deterministic calculation kernel and one actor adapter for campaign, trial tower/Tam Ma Thap, arena/admin, tribulation/dot pha, enemy and boss casts, talismans, projectiles, area attacks and damage-over-time. Source-specific ATK coefficients, hit geometry, targeting, stage scaling and actor HP/shield/death lifecycle remain owned by their existing systems. No production deployment or player mutation is part of implementation. Gameplay coefficients/config come from the validated authenticated server snapshot; test fixtures are explicitly isolated. No client gameplay JSON fallback.
@@ -32,3 +32,5 @@ Acceptance evidence and known balance limitations: `docs/reports/C240_ACCEPTANCE
 | 1.0.0 | 2026-10-30 | Shared deterministic damage pipeline, neutral basics, explicit fixed-element propagation and adapters across combat modes. |
 
 Changelog 1.0.1 (2026-11-03): C252 moves client bulk parse/validation to worker, pure element-matrix validation and opt-out of live matchup prepare for admission only. Gameplay/default compilation and authority rules unchanged; desktop regressions PASS.
+
+Changelog 1.0.2 (2026-12-14): Hero Skill 0 deals 52.5% of current ATK per hit (30% lower than 75%). Player and combat power read the authenticated progression multiplier. Thiên Đạo uses the multiplier frozen in the arena build for combat and replay. Skill catalog metadata and campaign models reflect the same coefficient. Cadence, targeting and damage processing retain their existing rules.

@@ -68,7 +68,7 @@
     "survival_weight": 0.5,
     "movement_weight": 0.1,
     "range_weight": 0.05,
-    "basic_damage_multiplier": 0.75,
+    "basic_damage_multiplier": 0.525,
     "min_defense_multiplier": 0.1,
     "crit_damage_cap": 10,
     "regen_cap": 0.1,
@@ -879,14 +879,42 @@
           "item_id": "talisman_enhance_charm",
           "category": "charms",
           "currency": "gold",
-          "price": 20000,
+          "price": 75000,
+          "quantity": 1
+        },
+        {
+          "item_id": "talisman_enhance_charm",
+          "category": "charms",
+          "currency": "gems",
+          "price": 300,
           "quantity": 1
         },
         {
           "item_id": "element_enlightenment_charm",
           "category": "charms",
           "currency": "gold",
-          "price": 20000,
+          "price": 75000,
+          "quantity": 1
+        },
+        {
+          "item_id": "element_enlightenment_charm",
+          "category": "charms",
+          "currency": "gems",
+          "price": 300,
+          "quantity": 1
+        },
+        {
+          "item_id": "than_luan_boost_charm",
+          "category": "charms",
+          "currency": "gold",
+          "price": 75000,
+          "quantity": 1
+        },
+        {
+          "item_id": "than_luan_boost_charm",
+          "category": "charms",
+          "currency": "gems",
+          "price": 300,
           "quantity": 1
         }
       ]

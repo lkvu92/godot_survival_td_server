@@ -22,6 +22,8 @@ Neutral damage receives no elemental affinity, amplification, resistance or coun
 
 ## Data and verification
 
+Hero Skill 0 uses `progression.combat_power.basic_damage_multiplier` (0.525), mirrored by `hero_basic_attack` level 1 for skill descriptions. Thiên Đạo retains the issued arena-build multiplier through settlement. For an existing database, apply `server/migrations/346_hero_basic_attack_balance.sql` with the compatible server and client release.
+
 Every `game_skills` row declares a fixed `element`; basic is neutral. Inline legacy enemy/boss casts declare element too; Wraith's authored component elements remain distinct. Changing boss element does not recolor skills automatically. Neutral skills are universally eligible; elemental skills filter by owned elements.
 
 `server/tools/sync_damage_elements_local.cjs` supports check/apply/verify for the guarded local stack only, with before/after backups and field-level compare-and-swap. It updates element metadata, never coefficients or player state. Production publication requires its existing release workflow.

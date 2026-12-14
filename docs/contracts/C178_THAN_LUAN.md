@@ -1,6 +1,10 @@
 # C178 — Pháp Tắc
 
-Version: 2.3.0 | Status: ACTIVE | Date: 2026-10-27
+Version: 2.3.1 | Status: ACTIVE | Date: 2026-12-14
+
+## Presentation item icon 2.3.1
+
+The Pháp Tắc Phù catalog item now advertises `than_luan_charm`, a dedicated client-registered icon. No item effect, inventory, upgrade, purchase or RPC rule changes.
 
 ## Gate 1: agreed contract
 Feature `laws` is Pháp Tắc. Character/server scoped, shared by owned heroes. Free level 1, maximum 50. Profile/config/RPC retain the legacy compatibility key `than_luan`; it is an internal identifier and must not be shown as a second feature name. Profile `than_luan={level:int,revision:int}`; immutable balances/stats are never accepted from clients. Missing state is reconciled on server only. Config `progression.than_luan={schema_version:2,unlock_level:35,max_level:50,charm_item_id:than_luan_boost_charm,charm_multiplier:1.5,levels:[{level,aura_id,stats,success_rate,cost:{item_id,quantity,gold}}]}`. Runtime stats are fractions: persistent_damage_reduction=.003L, dot_damage_reduction=.006L, control_duration_reduction=.008L. Level 0 grants zero.
@@ -8,7 +12,7 @@ Feature `laws` is Pháp Tắc. Character/server scoped, shared by owned heroes. 
 ## RPC and service interfaces
 `get_than_luan_state {}` and `upgrade_than_luan {request_id,expected_level,expected_revision,use_charm}` use account/character/version/feature guards. Response `{success,state:{level,revision,stats,aura_id,next,materials,gold_owned,charm_item_id,charm_multiplier},profile,inventory,attempted,consumed,upgraded,charm_consumed,success_rate,previous_level,new_level}`. `success=true` means the attempt was committed; only `upgraded=true` increases the level. Every paid attempt increments revision, including failures. A replay returns the stored original outcome with the latest authoritative state, without RNG or another debit. Upgrade checks authentic level and release, consumes configured fragments, gold and optionally one selected charm, and atomically commits profile, inventory and durable request receipt. Request identity binds level, revision and charm selection. Replays are free, conflicting expected level fails. Client retries an uncertain upgrade with the same request ID. No local profile, reward or gameplay config fallback; malformed/missing config blocks actions. `ThanLuanService.changed` refreshes UI from confirmed responses and profile updates.
 
-Dedicated consumable `than_luan_boost_charm` (Pháp Tắc Phù), rare, stackable 999999, context `than_luan`, multiplier 1.5, icon `divine_wheel_boost`. Ngộ Đạo Phù remains exclusive to Linh Căn; it cannot substitute or be consumed here. The shared picker only offers ads for explicitly registered item placements.
+Dedicated consumable `than_luan_boost_charm` (Pháp Tắc Phù), rare, stackable 999999, context `than_luan`, multiplier 1.5, icon `than_luan_charm`. Ngộ Đạo Phù remains exclusive to Linh Căn; it cannot substitute or be consumed here. The shared picker only offers ads for explicitly registered item placements.
 
 ## Economy
 Target 2..10 low costs 30+8(T-2); 11..20 medium 50+10(T-11); 21..30 high 20+4(T-21); 31..40 high 45+5(T-31); 41..50 high 80+8(T-41). Totals 558 low,950 medium,2215 high. Gold per target T: 2..10 = 10+4(T-1); 11..20 = 50+10(T-11); 21..50 = 200+20(T-21). Failure consumes all selected costs, leaves level/stats unchanged, and never downgrades. No conversion or separate breakthrough. Base chance at target T is talisman success_rates_by_current_level[floor((T-2)*29/48)] for T=2..50, snapshotted into authoritative per-level rows. Selected dedicated Pháp Tắc Phù multiplies base by 1.5, rounded half-up and capped at 100. Original fragment totals are the all-success minimum, not a guaranteed farm duration after introducing failures. Existing tower rewards remain unchanged.
@@ -28,6 +32,7 @@ Test all level/tier boundaries, authoritative unlock/reconcile, every cost, dupl
 ## Changelog
 | Version | Date | Change |
 |---|---|---|
+|2.3.1|2026-12-14|Point Pháp Tắc Phù to its dedicated client icon `than_luan_charm`; gameplay unchanged.|
 |2.3.0|2026-10-27|Standardize the player-facing and documentation name as Pháp Tắc. Preserve `than_luan` in storage, config, RPC, service/class/file names and snapshots for compatibility; no progression or combat formula changes.|
 |2.2.0|2026-10-23|Complete shared gameplay HUD aura status, encounter-frozen breakthrough snapshot, and head-relative actor aura placement across campaign, breakthrough and tower.|
 |2.1.0|2026-10-23|Use separate Pháp Tắc Phù with provided divine_wheel_boost icon; preserve Ngộ Đạo Phù exclusively for Linh Căn. No shared ad reward placement.|

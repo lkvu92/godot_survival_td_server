@@ -36,6 +36,11 @@ for (const [id, slot, rarity] of [['law_fragment_low',10,'common'], ['law_fragme
  assert(item, id+' exists'); assert.equal(item.attributes.atlas_slot,slot,id+' atlas slot'); assert.equal(item.rarity,rarity,id+' rarity');
 }
 const offers = progression.talisman_system.store.materials;
+for (const item_id of ['talisman_enhance_charm', 'element_enlightenment_charm', 'than_luan_boost_charm']) {
+ assert(catalog.some(item => item.id === item_id), item_id + ' must exist in the item catalog');
+ assert.deepEqual(offers.filter(offer => offer.item_id === item_id), [{item_id, category:'charms', currency:'gold', price:75000, quantity:1}, {item_id, category:'charms', currency:'gems', price:300, quantity:1}], item_id + ' shop offers');
+}
+assert.equal(catalog.find(item => item.id === 'than_luan_boost_charm').icon_id, 'than_luan_charm');
 assert.deepEqual(offers.filter(p=>p.item_id==='campaign_sweep_ticket'),[{item_id:'campaign_sweep_ticket',category:'cards',currency:'gems',price:20,quantity:1,enabled:true}]);
 assert.deepEqual(offers.filter(p=>p.item_id==='ruins_sweep_ticket'),[
  {item_id:'ruins_sweep_ticket',category:'ruins',currency:'gold',price:50000,quantity:1,enabled:true},

@@ -2758,6 +2758,10 @@ const thienDaoStatus = (ctx, logger, nk, payload) => {
     return serverFailure("BOSS_SCHEMA_UNAVAILABLE", 503, "Boss schema unavailable");
   }
 };
+function thienDaoFrozenBasicDamageMultiplier(build) {
+  var _a, _b;
+  return Number((_b = (_a = build == null ? void 0 : build.combat_power_rules) == null ? void 0 : _a.basic_damage_multiplier) != null ? _b : 0.75);
+}
 function thienDaoBuildCombat(nk, userId, heroId) {
   var _a, _b, _c, _d, _e;
   const rows = nk.storageRead([
@@ -3106,7 +3110,7 @@ function verifyThienDaoEnvelopeReport(fightRow, report) {
   const matrix = snapshot.element_combat_rules || {};
   const basic = thienDaoDamageCore(
     {
-      raw_damage: Number(attrs.atk) * 0.75,
+      raw_damage: Number(attrs.atk) * thienDaoFrozenBasicDamageMultiplier(build),
       attack_element: "neutral",
       outgoing_bonus: 1,
       defense_ignore_pct: 0.5,
@@ -3339,7 +3343,7 @@ function verifyThienDaoFinishReport(fightRow, report) {
           return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_BASIC_ATTACK_TRACE"] };
         usedBasicAttemptIndices[attempt.attempt_index] = true;
         if (input.basic_index === 1 && (!firstHeroCast || firstHeroCast.t_ms > input.t_ms) && Number.isFinite(frozenAtk) && frozenAtk > 0) {
-          const expectedRaw = frozenAtk * 0.75;
+          const expectedRaw = frozenAtk * thienDaoFrozenBasicDamageMultiplier(snapshot.arena_build);
           if (Math.abs(attempt.raw_damage - expectedRaw) > Math.max(0.01, expectedRaw * 1e-6) || attempt.attack_element !== "neutral" || attempt.crit_damage_bonus !== 0 || attempt.defense_ignore_pct !== 0 || attempt.is_dot !== false)
             return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["INVALID_BASIC_RAW_DAMAGE"] };
         }
@@ -3451,7 +3455,7 @@ function verifyThienDaoFinishReport(fightRow, report) {
         const openingPdr = Math.min(0.95, thanLuanPdr + s5BasePdr);
         const opening = thienDaoDamageCore(
           {
-            raw_damage: Number(buildAttrs.atk) * 0.75,
+            raw_damage: Number(buildAttrs.atk) * thienDaoFrozenBasicDamageMultiplier(snapshot.arena_build),
             attack_element: "neutral"
           },
           buildAttrs,
@@ -18176,7 +18180,7 @@ function prepareTrialTower(ctx, _logger, nk, payload) {
   }
   return JSON.stringify({ success: true, run });
 }
-function finishTrialTower(ctx, _logger, nk, payload) {
+function finishTrialTower(ctx, logger, nk, payload, refreshDaily = true) {
   var _a, _b;
   const fail = (code, message) => JSON.stringify({ success: false, code, message });
   if (!ctx.userId) return fail("AUTH_REQUIRED", "Authentication required");
@@ -18218,6 +18222,11 @@ function finishTrialTower(ctx, _logger, nk, payload) {
     if (req.result === "win" && Date.now() - run.combat_started_at_ms < run.min_win_duration_ms) return fail("TOO_EARLY", "Ch\u01B0a th\u1EC3 x\xE1c nh\u1EADn k\u1EBFt qu\u1EA3. H\xE3y th\u1EED l\u1EA1i.");
   }
   const chargeEntry = req.result === "win" && run.charge_entry_on_win === true;
+  if (chargeEntry && refreshDaily && Math.floor((Date.now() + 7 * 36e5) / 864e5) > tower.last_ticket_day) {
+    const status = JSON.parse(trialTowerStatus(ctx, logger, nk, "{}"));
+    if (!status.success) return JSON.stringify(status);
+    return finishTrialTower(ctx, logger, nk, payload, false);
+  }
   if (chargeEntry && (!Number.isSafeInteger(tower.tickets) || tower.tickets < 1))
     return fail("NO_TOWER_ENTRIES", "Kh\xF4ng c\xF2n l\u01B0\u1EE3t v\xE0o th\xE1p.");
   if (!Number.isInteger(tower.highest_cleared) || run.floor > tower.highest_cleared + 1) return fail("PROGRESS_CONFLICT", "Ti\u1EBFn \u0111\u1ED9 kh\xF4ng h\u1EE3p l\u1EC7.");

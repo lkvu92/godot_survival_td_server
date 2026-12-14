@@ -76,7 +76,7 @@ C250 operations: [runbook](ARCHIVE_RECOVERY_RUNBOOK.md), contract 1.0.0 TESTED_S
 - [C239 v1.4.1 correction](reports/C239_UI_ELEMENT_CORRECTION.md): restored creep HP/icon anchor, leftward secondary icons, boss elements below HP bar and single-element Arc 1.
 - C239 v1.4 Arc 1 local migration: all ten stages, random/dual elements and native skills; ACTIVE. [Acceptance and UI proof](reports/C239_ARC1_ACCEPTANCE.md).
 - C239 v1.2: creep/boss canonical atlas migration and native executor bindings; ACTIVE.
-- [C240 Shared combat damage](contracts/C240_SHARED_COMBAT_DAMAGE.md): deterministic kernel, neutral basics and explicit skill elements across gameplay/tower/tribulation; ACTIVE. [Usage](COMBAT_DAMAGE.md), [acceptance](reports/C240_ACCEPTANCE.md).
+- [C240 Shared combat damage](contracts/C240_SHARED_COMBAT_DAMAGE.md): v1.0.2 · Hero Skill 0 deals 52.5% ATK through the shared neutral damage pipeline. [Usage](COMBAT_DAMAGE.md), [acceptance](reports/C240_ACCEPTANCE.md).
 - [C239 Levelled enemies and shared skill atlas](contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md): v1.7.1 explicit target-derived production rollout for 70 stages, C259 import/publication and protected rollback; ACTIVE. [Acceptance](reports/C239_ACCEPTANCE.md).
 - [C239 production stage migration](reports/C239_PRODUCTION_STAGE_MIGRATION.md): 70 stages / 1,385 waves, enemy release 2 / config 21, backup and tested rollback (2026-11-06).
 - [C237 Chu Tước rework](contracts/C237_ARC7_VAN_YEU_CO_LINH.md) v1.6.1: six-angle feather shots converge on the locked snapshot center; retains Lv60 campaign progression.
@@ -153,7 +153,7 @@ C250 operations: [runbook](ARCHIVE_RECOVERY_RUNBOOK.md), contract 1.0.0 TESTED_S
 
 - [C132 Docker runtime build](contracts/C132_DOCKER_RUNTIME_BUILD.md) v1.0.0: build and verify Nakama runtime in Docker before deploy/start/restart.
 
-- C129 v1.2.0: store_purchase atomically settles 1â€“99 catalog bundles and binds replay to quantity; C130 v1.3.0: authoritative 24-hour EXP/Gold gameplay reward boosts with replacement confirmation.
+- C129 v1.2.2: three upgrade charms published locally at 75,000 Gold or 300 Gems; store_purchase atomically settles 1â€“99 catalog bundles and binds replay to quantity; C130 v1.3.0: authoritative 24-hour EXP/Gold gameplay reward boosts with replacement confirmation.
 
 - [C130 Consumable use](contracts/C130_CONSUMABLE_USE.md) v1.3.0 — transactional use, permanent cultivation sources, reward boosts and left vertical item rail. [Item guide](items/CONSUMABLES.md).
 
@@ -183,7 +183,7 @@ C250 operations: [runbook](ARCHIVE_RECOVERY_RUNBOOK.md), contract 1.0.0 TESTED_S
 
 - [C137 Layered talisman skills](contracts/C137_LAYERED_TALISMAN_SKILLS.md): skills 16, 26-30, phase damage, statuses and four-layer assets.
 
-- [Stage campaign rules](STAGE_RULES.md): mở khóa arc/mode/stage, nhóm thưởng độc lập, một hệ đá mỗi lần clear và bảng tỷ lệ Legend boss. [C144 Stage sweep](contracts/C144_STAGE_SWEEP.md): v1.6.2 ACTIVE. Instant finish can retry one confirmed version conflict using fresh state and the original max_cost_gems. When a debit leaves full stamina, regeneration starts at the debit time. Instant-finish notifications report committed state.
+- [Stage campaign rules](STAGE_RULES.md): mở khóa arc/mode/stage, nhóm thưởng độc lập, một hệ đá mỗi lần clear và bảng tỷ lệ Legend boss. [C144 Stage sweep](contracts/C144_STAGE_SWEEP.md): v1.6.3 ACTIVE. Instant finish can retry one confirmed version conflict using fresh state and the original max_cost_gems. When a debit leaves full stamina, regeneration starts at the debit time. Instant-finish notifications report committed state.
 
 - [Stage sweep operations](STAGE_SWEEP.md): worker deployment, recovery, queue diagnostics and HP authority.
 
@@ -246,7 +246,7 @@ C250 operations: [runbook](ARCHIVE_RECOVERY_RUNBOOK.md), contract 1.0.0 TESTED_S
 
 - [C158 wood skills v1.1.0](contracts/C158_CREEP_WOOD_SKILLS.md): compact target-centered thorn ellipse and authoritative presentation dimensions.
 
-- [C178 — Pháp Tắc](contracts/C178_THAN_LUAN.md): shared survival progression, five-tier aura, shared combat HUD and dedicated Pháp Tắc Phù; legacy internal key remains `than_luan`.
+- [C178 — Pháp Tắc](contracts/C178_THAN_LUAN.md): shared survival progression, five-tier aura, shared combat HUD and dedicated Pháp Tắc Phù icon; legacy internal key remains `than_luan`.
 - [C183 Hero 3 falling seal](contracts/C183_HERO_3_FALLING_SEAL.md) v1.0.2: same three-wave mechanics, current skill2 cooldown8/7.5/7/6.5/6s under C195.
 - C183 v1.0.1: halve Hero 3 Skill 2 sword-burst duration at all five levels.
 - [C184 Hero 4 Venom Vortex](contracts/C184_HERO_4_VENOM_VORTEX.md) v1.0.1: C196 vortex2.5s/five ticks,20% stun and additive ATK poison capped5000 DPS.

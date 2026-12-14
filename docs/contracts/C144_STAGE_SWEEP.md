@@ -1,6 +1,10 @@
 # C144 Stage grades and campaign sweep
 
-Version: 1.6.2 | Status: ACTIVE | Date: 2026-12-13
+Version: 1.6.3 | Status: ACTIVE | Date: 2026-12-14
+
+## Vàng thưởng Campaign (1.6.3)
+
+100 ải thuộc Arc 1–10 dùng vàng thưởng gốc `game_stage_levels.gold_reward`: Normal gấp 2 mức Normal trước bản này, Epic bằng 2,25 lần Normal mới và Legend bằng 3,5 lần Normal mới. Làm tròn đến vàng nguyên, nửa đơn vị làm tròn lên. Áp dụng cho thưởng hoàn thành, xem trước và càn quét theo cơ chế hạng hiện có. Các trận đã chốt snapshot thưởng giữ giá trị tại thời điểm vào trận. Loot, EXP và thể lực giữ quy tắc hiện hành. Dữ liệu và kết toán vẫn online-only.
 
 ## Authority and schema
 

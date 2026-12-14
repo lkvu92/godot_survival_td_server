@@ -292,7 +292,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 120,
+    "gold_reward": 240,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -381,7 +381,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 215,
+    "gold_reward": 540,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -470,7 +470,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 360,
+    "gold_reward": 840,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -552,7 +552,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 130,
+    "gold_reward": 260,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -641,7 +641,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 235,
+    "gold_reward": 585,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -730,7 +730,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 390,
+    "gold_reward": 910,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -812,7 +812,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 135,
+    "gold_reward": 270,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -901,7 +901,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 245,
+    "gold_reward": 608,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -990,7 +990,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 400,
+    "gold_reward": 945,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -1072,7 +1072,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 145,
+    "gold_reward": 290,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -1161,7 +1161,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 260,
+    "gold_reward": 653,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -1250,7 +1250,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 440,
+    "gold_reward": 1015,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -1392,7 +1392,7 @@
         "base_quantity": 1
       }
     ],
-    "gold_reward": 160,
+    "gold_reward": 320,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -1541,7 +1541,7 @@
         "base_quantity": 5
       }
     ],
-    "gold_reward": 290,
+    "gold_reward": 720,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -1762,7 +1762,7 @@
         ]
       }
     ],
-    "gold_reward": 480,
+    "gold_reward": 1120,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -1844,7 +1844,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 160,
+    "gold_reward": 320,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -1933,7 +1933,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 290,
+    "gold_reward": 720,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -2022,7 +2022,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 480,
+    "gold_reward": 1120,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -2104,7 +2104,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 170,
+    "gold_reward": 340,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -2193,7 +2193,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 305,
+    "gold_reward": 765,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -2282,7 +2282,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 510,
+    "gold_reward": 1190,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -2364,7 +2364,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 175,
+    "gold_reward": 350,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -2453,7 +2453,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 315,
+    "gold_reward": 788,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -2542,7 +2542,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 520,
+    "gold_reward": 1225,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -2624,7 +2624,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 185,
+    "gold_reward": 370,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -2713,7 +2713,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 335,
+    "gold_reward": 833,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -2802,7 +2802,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 560,
+    "gold_reward": 1295,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -2944,7 +2944,7 @@
         "base_quantity": 3
       }
     ],
-    "gold_reward": 205,
+    "gold_reward": 410,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -3093,7 +3093,7 @@
         "base_quantity": 8
       }
     ],
-    "gold_reward": 370,
+    "gold_reward": 923,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -3321,7 +3321,7 @@
         ]
       }
     ],
-    "gold_reward": 620,
+    "gold_reward": 1435,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -3403,7 +3403,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 50,
+    "gold_reward": 100,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -3492,7 +3492,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 90,
+    "gold_reward": 225,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -3581,7 +3581,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 150,
+    "gold_reward": 350,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -3663,7 +3663,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 55,
+    "gold_reward": 110,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -3752,7 +3752,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 100,
+    "gold_reward": 248,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -3841,7 +3841,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 160,
+    "gold_reward": 385,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -3923,7 +3923,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 60,
+    "gold_reward": 120,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -4012,7 +4012,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 110,
+    "gold_reward": 270,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -4101,7 +4101,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 180,
+    "gold_reward": 420,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -4183,7 +4183,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 70,
+    "gold_reward": 140,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -4272,7 +4272,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 125,
+    "gold_reward": 315,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -4361,7 +4361,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 210,
+    "gold_reward": 490,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -4503,7 +4503,7 @@
         "base_quantity": 1
       }
     ],
-    "gold_reward": 80,
+    "gold_reward": 160,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -4652,7 +4652,7 @@
         "base_quantity": 3
       }
     ],
-    "gold_reward": 145,
+    "gold_reward": 360,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -4873,7 +4873,7 @@
         ]
       }
     ],
-    "gold_reward": 240,
+    "gold_reward": 560,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -4955,7 +4955,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 80,
+    "gold_reward": 160,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -5044,7 +5044,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 145,
+    "gold_reward": 360,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -5133,7 +5133,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 240,
+    "gold_reward": 560,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -5215,7 +5215,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 85,
+    "gold_reward": 170,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -5304,7 +5304,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 155,
+    "gold_reward": 383,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -5393,7 +5393,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 260,
+    "gold_reward": 595,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -5475,7 +5475,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 90,
+    "gold_reward": 180,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -5564,7 +5564,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 160,
+    "gold_reward": 405,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -5653,7 +5653,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 270,
+    "gold_reward": 630,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -5735,7 +5735,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 100,
+    "gold_reward": 200,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -5824,7 +5824,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 180,
+    "gold_reward": 450,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -5913,7 +5913,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 300,
+    "gold_reward": 700,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -6055,7 +6055,7 @@
         "base_quantity": 2
       }
     ],
-    "gold_reward": 115,
+    "gold_reward": 230,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -6204,7 +6204,7 @@
         "base_quantity": 5
       }
     ],
-    "gold_reward": 205,
+    "gold_reward": 518,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -6432,7 +6432,7 @@
         ]
       }
     ],
-    "gold_reward": 340,
+    "gold_reward": 805,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -6514,7 +6514,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 210,
+    "gold_reward": 420,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -6603,7 +6603,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 380,
+    "gold_reward": 945,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -6692,7 +6692,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 630,
+    "gold_reward": 1470,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -6774,7 +6774,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 220,
+    "gold_reward": 440,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -6863,7 +6863,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 395,
+    "gold_reward": 990,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -6952,7 +6952,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 660,
+    "gold_reward": 1540,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -7034,7 +7034,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 230,
+    "gold_reward": 460,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -7123,7 +7123,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 415,
+    "gold_reward": 1035,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -7212,7 +7212,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 690,
+    "gold_reward": 1610,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -7294,7 +7294,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 240,
+    "gold_reward": 480,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -7383,7 +7383,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 430,
+    "gold_reward": 1080,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -7472,7 +7472,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 720,
+    "gold_reward": 1680,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -7614,7 +7614,7 @@
         "base_quantity": 1
       }
     ],
-    "gold_reward": 260,
+    "gold_reward": 520,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -7763,7 +7763,7 @@
         "base_quantity": 7
       }
     ],
-    "gold_reward": 470,
+    "gold_reward": 1170,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -7984,7 +7984,7 @@
         ]
       }
     ],
-    "gold_reward": 780,
+    "gold_reward": 1820,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -8066,7 +8066,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 260,
+    "gold_reward": 520,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -8155,7 +8155,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 470,
+    "gold_reward": 1170,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -8244,7 +8244,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 780,
+    "gold_reward": 1820,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -8326,7 +8326,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 270,
+    "gold_reward": 540,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -8415,7 +8415,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 485,
+    "gold_reward": 1215,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -8504,7 +8504,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 810,
+    "gold_reward": 1890,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -8586,7 +8586,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 280,
+    "gold_reward": 560,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -8675,7 +8675,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 505,
+    "gold_reward": 1260,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -8764,7 +8764,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 840,
+    "gold_reward": 1960,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -8846,7 +8846,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 290,
+    "gold_reward": 580,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -8935,7 +8935,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 520,
+    "gold_reward": 1305,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -9024,7 +9024,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 870,
+    "gold_reward": 2030,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -9166,7 +9166,7 @@
         "base_quantity": 5
       }
     ],
-    "gold_reward": 315,
+    "gold_reward": 630,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -9315,7 +9315,7 @@
         "base_quantity": 12
       }
     ],
-    "gold_reward": 565,
+    "gold_reward": 1418,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -9543,7 +9543,7 @@
         ]
       }
     ],
-    "gold_reward": 940,
+    "gold_reward": 2205,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -9625,7 +9625,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 320,
+    "gold_reward": 640,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -9714,7 +9714,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 575,
+    "gold_reward": 1440,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -9803,7 +9803,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 960,
+    "gold_reward": 2240,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -9885,7 +9885,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 335,
+    "gold_reward": 670,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -9974,7 +9974,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 605,
+    "gold_reward": 1508,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -10063,7 +10063,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1000,
+    "gold_reward": 2345,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -10145,7 +10145,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 345,
+    "gold_reward": 690,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -10234,7 +10234,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 620,
+    "gold_reward": 1553,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -10323,7 +10323,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1040,
+    "gold_reward": 2415,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -10405,7 +10405,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 360,
+    "gold_reward": 720,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -10494,7 +10494,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 650,
+    "gold_reward": 1620,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -10583,7 +10583,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1080,
+    "gold_reward": 2520,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -10725,7 +10725,7 @@
         "base_quantity": 1
       }
     ],
-    "gold_reward": 385,
+    "gold_reward": 770,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -10874,7 +10874,7 @@
         "base_quantity": 10
       }
     ],
-    "gold_reward": 695,
+    "gold_reward": 1733,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -11095,7 +11095,7 @@
         ]
       }
     ],
-    "gold_reward": 1160,
+    "gold_reward": 2695,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -11177,7 +11177,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 385,
+    "gold_reward": 770,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -11266,7 +11266,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 695,
+    "gold_reward": 1733,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -11355,7 +11355,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1160,
+    "gold_reward": 2695,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -11437,7 +11437,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 400,
+    "gold_reward": 800,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -11526,7 +11526,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 720,
+    "gold_reward": 1800,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -11615,7 +11615,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1200,
+    "gold_reward": 2800,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -11697,7 +11697,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 410,
+    "gold_reward": 820,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -11786,7 +11786,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 740,
+    "gold_reward": 1845,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -11875,7 +11875,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1230,
+    "gold_reward": 2870,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -11957,7 +11957,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 425,
+    "gold_reward": 850,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -12046,7 +12046,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 765,
+    "gold_reward": 1913,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -12135,7 +12135,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1280,
+    "gold_reward": 2975,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -12277,7 +12277,7 @@
         "base_quantity": 7
       }
     ],
-    "gold_reward": 455,
+    "gold_reward": 910,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -12426,7 +12426,7 @@
         "base_quantity": 18
       }
     ],
-    "gold_reward": 820,
+    "gold_reward": 2048,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -12654,7 +12654,7 @@
         ]
       }
     ],
-    "gold_reward": 1360,
+    "gold_reward": 3185,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -12736,7 +12736,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 460,
+    "gold_reward": 920,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -12825,7 +12825,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 830,
+    "gold_reward": 2070,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -12914,7 +12914,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1380,
+    "gold_reward": 3220,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -12996,7 +12996,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 475,
+    "gold_reward": 950,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -13085,7 +13085,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 855,
+    "gold_reward": 2138,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -13174,7 +13174,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1420,
+    "gold_reward": 3325,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -13256,7 +13256,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 490,
+    "gold_reward": 980,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -13345,7 +13345,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 880,
+    "gold_reward": 2205,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -13434,7 +13434,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1470,
+    "gold_reward": 3430,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -13516,7 +13516,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 510,
+    "gold_reward": 1020,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -13605,7 +13605,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 920,
+    "gold_reward": 2295,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -13694,7 +13694,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1530,
+    "gold_reward": 3570,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -13836,7 +13836,7 @@
         "base_quantity": 1
       }
     ],
-    "gold_reward": 540,
+    "gold_reward": 1080,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -13985,7 +13985,7 @@
         "base_quantity": 15
       }
     ],
-    "gold_reward": 970,
+    "gold_reward": 2430,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -14206,7 +14206,7 @@
         ]
       }
     ],
-    "gold_reward": 1620,
+    "gold_reward": 3780,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -14288,7 +14288,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 540,
+    "gold_reward": 1080,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -14377,7 +14377,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 970,
+    "gold_reward": 2430,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -14466,7 +14466,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1620,
+    "gold_reward": 3780,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -14548,7 +14548,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 555,
+    "gold_reward": 1110,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -14637,7 +14637,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1000,
+    "gold_reward": 2498,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -14726,7 +14726,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1660,
+    "gold_reward": 3885,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -14808,7 +14808,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 570,
+    "gold_reward": 1140,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -14897,7 +14897,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1025,
+    "gold_reward": 2565,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -14986,7 +14986,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1710,
+    "gold_reward": 3990,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -15068,7 +15068,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 590,
+    "gold_reward": 1180,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -15157,7 +15157,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1060,
+    "gold_reward": 2655,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -15246,7 +15246,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1770,
+    "gold_reward": 4130,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -15388,7 +15388,7 @@
         "base_quantity": 10
       }
     ],
-    "gold_reward": 645,
+    "gold_reward": 1290,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -15537,7 +15537,7 @@
         "base_quantity": 25
       }
     ],
-    "gold_reward": 1160,
+    "gold_reward": 2903,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -15765,7 +15765,7 @@
         ]
       }
     ],
-    "gold_reward": 1940,
+    "gold_reward": 4515,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -15847,7 +15847,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 655,
+    "gold_reward": 1310,
     "stage_rules": {
       "balance_reference_level": 51,
       "recommendation": {
@@ -15937,7 +15937,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1180,
+    "gold_reward": 2948,
     "stage_rules": {
       "balance_reference_level": 51,
       "recommendation": {
@@ -16027,7 +16027,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1965,
+    "gold_reward": 4585,
     "stage_rules": {
       "balance_reference_level": 51,
       "recommendation": {
@@ -16110,7 +16110,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 670,
+    "gold_reward": 1340,
     "stage_rules": {
       "balance_reference_level": 52,
       "recommendation": {
@@ -16200,7 +16200,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1205,
+    "gold_reward": 3015,
     "stage_rules": {
       "balance_reference_level": 52,
       "recommendation": {
@@ -16290,7 +16290,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2005,
+    "gold_reward": 4690,
     "stage_rules": {
       "balance_reference_level": 52,
       "recommendation": {
@@ -16373,7 +16373,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 685,
+    "gold_reward": 1370,
     "stage_rules": {
       "balance_reference_level": 53,
       "recommendation": {
@@ -16463,7 +16463,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1230,
+    "gold_reward": 3083,
     "stage_rules": {
       "balance_reference_level": 53,
       "recommendation": {
@@ -16553,7 +16553,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2055,
+    "gold_reward": 4795,
     "stage_rules": {
       "balance_reference_level": 53,
       "recommendation": {
@@ -16636,7 +16636,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 705,
+    "gold_reward": 1410,
     "stage_rules": {
       "balance_reference_level": 54,
       "recommendation": {
@@ -16726,7 +16726,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1270,
+    "gold_reward": 3173,
     "stage_rules": {
       "balance_reference_level": 54,
       "recommendation": {
@@ -16816,7 +16816,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2115,
+    "gold_reward": 4935,
     "stage_rules": {
       "balance_reference_level": 54,
       "recommendation": {
@@ -16959,7 +16959,7 @@
         "base_quantity": 1
       }
     ],
-    "gold_reward": 735,
+    "gold_reward": 1470,
     "stage_rules": {
       "balance_reference_level": 55,
       "recommendation": {
@@ -17109,7 +17109,7 @@
         "base_quantity": 15
       }
     ],
-    "gold_reward": 1320,
+    "gold_reward": 3308,
     "stage_rules": {
       "balance_reference_level": 55,
       "recommendation": {
@@ -17307,7 +17307,7 @@
         ]
       }
     ],
-    "gold_reward": 2205,
+    "gold_reward": 5145,
     "stage_rules": {
       "balance_reference_level": 55,
       "recommendation": {
@@ -17390,7 +17390,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 735,
+    "gold_reward": 1470,
     "stage_rules": {
       "balance_reference_level": 56,
       "recommendation": {
@@ -17480,7 +17480,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1320,
+    "gold_reward": 3308,
     "stage_rules": {
       "balance_reference_level": 56,
       "recommendation": {
@@ -17570,7 +17570,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2205,
+    "gold_reward": 5145,
     "stage_rules": {
       "balance_reference_level": 56,
       "recommendation": {
@@ -17653,7 +17653,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 750,
+    "gold_reward": 1500,
     "stage_rules": {
       "balance_reference_level": 57,
       "recommendation": {
@@ -17743,7 +17743,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1350,
+    "gold_reward": 3375,
     "stage_rules": {
       "balance_reference_level": 57,
       "recommendation": {
@@ -17833,7 +17833,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2245,
+    "gold_reward": 5250,
     "stage_rules": {
       "balance_reference_level": 57,
       "recommendation": {
@@ -17916,7 +17916,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 765,
+    "gold_reward": 1530,
     "stage_rules": {
       "balance_reference_level": 58,
       "recommendation": {
@@ -18006,7 +18006,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1375,
+    "gold_reward": 3443,
     "stage_rules": {
       "balance_reference_level": 58,
       "recommendation": {
@@ -18096,7 +18096,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2295,
+    "gold_reward": 5355,
     "stage_rules": {
       "balance_reference_level": 58,
       "recommendation": {
@@ -18179,7 +18179,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 785,
+    "gold_reward": 1570,
     "stage_rules": {
       "balance_reference_level": 59,
       "recommendation": {
@@ -18269,7 +18269,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1410,
+    "gold_reward": 3533,
     "stage_rules": {
       "balance_reference_level": 59,
       "recommendation": {
@@ -18359,7 +18359,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2355,
+    "gold_reward": 5495,
     "stage_rules": {
       "balance_reference_level": 59,
       "recommendation": {
@@ -18502,7 +18502,7 @@
         "base_quantity": 10
       }
     ],
-    "gold_reward": 840,
+    "gold_reward": 1680,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -18652,7 +18652,7 @@
         "base_quantity": 25
       }
     ],
-    "gold_reward": 1510,
+    "gold_reward": 3780,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -18857,7 +18857,7 @@
         ]
       }
     ],
-    "gold_reward": 2525,
+    "gold_reward": 5880,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -18940,7 +18940,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 805,
+    "gold_reward": 1610,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -19034,7 +19034,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1450,
+    "gold_reward": 3623,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -19128,7 +19128,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2415,
+    "gold_reward": 5635,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -19215,7 +19215,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 820,
+    "gold_reward": 1640,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -19309,7 +19309,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1475,
+    "gold_reward": 3690,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -19403,7 +19403,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2455,
+    "gold_reward": 5740,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -19490,7 +19490,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 835,
+    "gold_reward": 1670,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -19584,7 +19584,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1500,
+    "gold_reward": 3758,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -19678,7 +19678,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2505,
+    "gold_reward": 5845,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -19765,7 +19765,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 855,
+    "gold_reward": 1710,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -19859,7 +19859,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1540,
+    "gold_reward": 3848,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -19953,7 +19953,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2565,
+    "gold_reward": 5985,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -20100,7 +20100,7 @@
         "base_quantity": 1
       }
     ],
-    "gold_reward": 885,
+    "gold_reward": 1770,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -20254,7 +20254,7 @@
         "base_quantity": 15
       }
     ],
-    "gold_reward": 1590,
+    "gold_reward": 3983,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -20432,7 +20432,7 @@
         ]
       }
     ],
-    "gold_reward": 2655,
+    "gold_reward": 6195,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -20519,7 +20519,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 885,
+    "gold_reward": 1770,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -20613,7 +20613,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1590,
+    "gold_reward": 3983,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -20707,7 +20707,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2655,
+    "gold_reward": 6195,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -20794,7 +20794,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 900,
+    "gold_reward": 1800,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -20888,7 +20888,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1620,
+    "gold_reward": 4050,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -20982,7 +20982,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2695,
+    "gold_reward": 6300,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -21069,7 +21069,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 915,
+    "gold_reward": 1830,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -21163,7 +21163,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1645,
+    "gold_reward": 4118,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -21257,7 +21257,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2745,
+    "gold_reward": 6405,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -21344,7 +21344,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 935,
+    "gold_reward": 1870,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -21438,7 +21438,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1680,
+    "gold_reward": 4208,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -21532,7 +21532,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2805,
+    "gold_reward": 6545,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -21679,7 +21679,7 @@
         "base_quantity": 10
       }
     ],
-    "gold_reward": 990,
+    "gold_reward": 1980,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -21833,7 +21833,7 @@
         "base_quantity": 25
       }
     ],
-    "gold_reward": 1780,
+    "gold_reward": 4455,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -22042,7 +22042,7 @@
         ]
       }
     ],
-    "gold_reward": 2975,
+    "gold_reward": 6930,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {

@@ -125,7 +125,8 @@ function simulateWave({wave, waveIndex, totalWaves, hero, persistentLevel, runLe
   attrs.atk *= (1 + cardMultiplier) * powerScale;
   attrs.def *= Math.sqrt(powerScale);
   const basicCooldown = Math.max(.2, 2 - number(attrs.attack_speed) * .005);
-  const basicRaw = number(attrs.atk) * .75;
+  const basicSkill = skills.find(skill => skill.id === "hero_basic_attack");
+  const basicRaw = number(attrs.atk) * number(basicSkill?.levels?.[0]?.stats?.damage_pct) / 100;
   const skill = levelOneSkillDamage(firstSkill(hero, skills), attrs.atk);
   const enemyById = new Map(enemies.map(enemy => [enemy.id, enemy]));
   const units = [];

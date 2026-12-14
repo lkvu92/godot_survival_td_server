@@ -32,16 +32,16 @@
       {
         "level": 1,
         "stats": {
-          "damage_pct": 75,
+          "damage_pct": 52.5,
           "impact_vfx_scale": 0.45
         },
         "description_rows": [
           "Single-target hit-scan to nearest enemy in Hero basic range",
-          "Damage 75% ATK; cadence max(0.2, 2.0 - ATK_SPD * 0.005)s"
+          "Damage 52.5% ATK; cadence max(0.2, 2.0 - ATK_SPD * 0.005)s"
         ],
         "ui_description_rows": [
           "Tự động xuất kích kẻ địch gần nhất trong tầm đánh",
-          "Sát thương: 75% Công Kích"
+          "Sát thương: 52,5% Công Kích"
         ]
       }
     ],
@@ -52,7 +52,7 @@
       }
     ],
     "element": "neutral",
-    "description": "Hit-scan basic attack to nearest enemy in Hero range: 75% ATK damage; cooldown max(0.2, 2.0 - attack_speed * 0.005)s.",
+    "description": "Hit-scan basic attack to nearest enemy in Hero range: 52.5% ATK damage; cooldown max(0.2, 2.0 - attack_speed * 0.005)s.",
     "ui_description": "Vung binh khí xuất kích tức thời vào kẻ địch ở cự ly gần nhất, gây sát thương theo Công Kích bản thân."
   },
   {

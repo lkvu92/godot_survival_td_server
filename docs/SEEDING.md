@@ -119,3 +119,7 @@ an actionable error instead of reporting success. It does not roll back a runnin
 container. Publish a reviewed complete draft to resolve the error; drafts are
 never implicitly published by deploy. A missing/invalid `tower_sweep` or
 `stage_sweep` rejects publication without changing the active release.
+
+## Campaign gold publication on Develop
+
+For the C144 v1.6.3 gold update, use `node tools/publish_campaign_gold_dev.cjs --check`, then `--apply` and `--verify`. This guarded Develop transaction backs up the 300 stage-mode gold values, changes only their completion gold and publishes the next config revision from the active snapshot. Arc 8–10 inherit the corresponding Arc 7 gold in their generators.

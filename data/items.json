@@ -4055,7 +4055,7 @@
     "display_name": "Pháp Tắc Phù",
     "description": "Tăng thêm 50% tỷ lệ thành công hiện có cho một lần nâng cấp Pháp Tắc, tối đa 100%. Phù bị tiêu hao dù nâng cấp thất bại.",
     "rarity": "rare",
-    "icon_id": "divine_wheel_boost",
+    "icon_id": "than_luan_charm",
     "order": 66,
     "category": "consumable",
     "stackable": true,

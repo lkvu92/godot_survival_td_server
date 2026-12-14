@@ -1485,7 +1485,7 @@ function prepareTrialTower(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkr
     return JSON.stringify({success:true,run});
 }
 
-function finishTrialTower(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
+function finishTrialTower(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string,refreshDaily=true):string {
     const fail=(code:string,message:string)=>JSON.stringify({success:false,code,message});
     if(!ctx.userId)return fail('AUTH_REQUIRED','Authentication required');
     let req:any;try{req=JSON.parse(payload||'{}');}catch(_e){return fail('INVALID_REQUEST','Invalid JSON');}
@@ -1511,6 +1511,11 @@ function finishTrialTower(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkru
         if(req.result==='win'&&Date.now()-run.combat_started_at_ms<run.min_win_duration_ms)return fail('TOO_EARLY','Chưa thể xác nhận kết quả. Hãy thử lại.');
     }
     const chargeEntry=req.result==='win'&&run.charge_entry_on_win===true;
+    if(chargeEntry&&refreshDaily&&Math.floor((Date.now()+7*3600000)/86400000)>tower.last_ticket_day){
+        const status=JSON.parse(trialTowerStatus(ctx,logger,nk,'{}'));
+        if(!status.success)return JSON.stringify(status);
+        return finishTrialTower(ctx,logger,nk,payload,false);
+    }
     if(chargeEntry&&(!Number.isSafeInteger(tower.tickets)||tower.tickets<1))
         return fail('NO_TOWER_ENTRIES','Không còn lượt vào tháp.');
     if(!Number.isInteger(tower.highest_cleared)||run.floor>tower.highest_cleared+1)return fail('PROGRESS_CONFLICT','Tiến độ không hợp lệ.');

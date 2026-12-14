@@ -270,9 +270,9 @@
     },
     {
       "id": "C240_SHARED_COMBAT_DAMAGE",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "status": "ACTIVE",
-      "updated_at": "2026-10-30",
+      "updated_at": "2026-12-14",
       "contract_file": "docs/contracts/C240_SHARED_COMBAT_DAMAGE.md"
     },
     {
@@ -550,7 +550,7 @@
     },
     {
       "id": "C178_THAN_LUAN",
-      "version": "2.3.0",
+      "version": "2.3.1",
       "status": "ACTIVE",
       "updated_at": "2026-10-27",
       "contract_file": "docs/contracts/C178_THAN_LUAN.md"
@@ -762,9 +762,9 @@
     },
     {
       "id": "C144_STAGE_SWEEP",
-      "version": "1.6.2",
+      "version": "1.6.3",
       "status": "ACTIVE",
-      "updated_at": "2026-12-13",
+      "updated_at": "2026-12-14",
       "contract_file": "docs/contracts/C144_STAGE_SWEEP.md"
     },
     {
@@ -867,9 +867,9 @@
     },
     {
       "id": "C129_CONSUMABLE_STORE",
-      "version": "1.2.0",
+      "version": "1.2.2",
       "status": "IN_PROGRESS",
-      "updated_at": "2026-10-21",
+      "updated_at": "2026-12-14",
       "contract_file": "docs/contracts/C129_CONSUMABLE_STORE.md"
     },
     {

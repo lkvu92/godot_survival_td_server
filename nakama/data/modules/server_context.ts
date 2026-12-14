@@ -188,6 +188,11 @@ const thienDaoStatus:nkruntime.RpcFunction=(ctx,logger,nk,payload)=>{
     } catch(_e) {return serverFailure('BOSS_SCHEMA_UNAVAILABLE',503,'Boss schema unavailable');}
 };
 
+function thienDaoFrozenBasicDamageMultiplier(build:any):number {
+    // Older stored fights were issued under the 75% rule.
+    return Number(build?.combat_power_rules?.basic_damage_multiplier ?? 0.75);
+}
+
 function thienDaoBuildCombat(nk:nkruntime.Nakama,userId:string,heroId:string):any|null {
     const rows=nk.storageRead([{collection:'player_profiles',key:'main',userId},
         {collection:'player_heroes',key:'states',userId},{collection:'player_inventory',key:'items',userId}]);
@@ -488,7 +493,7 @@ function verifyThienDaoEnvelopeReport(fightRow:any,report:any):{verdict:'accepte
     const attacker={...attrs,crit_rate:1};
     const profile=build.element_profile||{};
     const matrix=snapshot.element_combat_rules||{};
-    const basic=thienDaoDamageCore({raw_damage:Number(attrs.atk)*0.75,attack_element:'neutral',
+    const basic=thienDaoDamageCore({raw_damage:Number(attrs.atk)*thienDaoFrozenBasicDamageMultiplier(build),attack_element:'neutral',
       outgoing_bonus:1,defense_ignore_pct:0.5,crit_damage_bonus:1},attacker,defender,
       profile,{},matrix,31,0);
     if(basic.error||!Number.isFinite(basic.damage)||basic.damage<=0)return reject('ENVELOPE_SNAPSHOT_UNAVAILABLE');
@@ -725,7 +730,7 @@ function verifyThienDaoFinishReport(fightRow:any,report:any):{verdict:'accepted'
                 usedBasicAttemptIndices[(attempt as any).attempt_index]=true;
                 if(input.basic_index===1&&(!firstHeroCast||firstHeroCast.t_ms>input.t_ms)
                   &&Number.isFinite(frozenAtk)&&frozenAtk>0){
-                    const expectedRaw=frozenAtk*0.75;
+                    const expectedRaw=frozenAtk*thienDaoFrozenBasicDamageMultiplier(snapshot.arena_build);
                     if(Math.abs((attempt as any).raw_damage-expectedRaw)>Math.max(0.01,expectedRaw*0.000001)
                       ||attempt.attack_element!=='neutral'||attempt.crit_damage_bonus!==0
                       ||attempt.defense_ignore_pct!==0||attempt.is_dot!==false)
@@ -892,7 +897,7 @@ function verifyThienDaoFinishReport(fightRow:any,report:any):{verdict:'accepted'
               &&event.crit_rng_draw_count===1&&event.t_ms<450
               &&!inputTrace.some((entry:any)=>entry.kind==='cast'&&entry.t_ms<=event.t_ms)){
                 const openingPdr=Math.min(0.95,thanLuanPdr+s5BasePdr);
-                const opening=thienDaoDamageCore({raw_damage:Number(buildAttrs.atk)*0.75,
+                const opening=thienDaoDamageCore({raw_damage:Number(buildAttrs.atk)*thienDaoFrozenBasicDamageMultiplier(snapshot.arena_build),
                     attack_element:'neutral'},buildAttrs,
                     {...bossAttrs,persistent_damage_reduction:openingPdr},
                     {},{},snapshot?.element_combat_rules||{},31,heroRngState/4294967296);

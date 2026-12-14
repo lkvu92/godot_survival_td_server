@@ -301,7 +301,7 @@ async function main() { try {
           const heroDodgeState=(((bossRngSeed%4294967296)^Math.floor(bossRngSeed/4294967296)^0xc2b2ae35)>>>0)||0x6d2b79f5;
           const bossDodgeState=(((bossRngSeed%4294967296)^Math.floor(bossRngSeed/4294967296)^0x27d4eb2f)>>>0)||0x6d2b79f5;
           const firstBasicRaw=process.argv.includes('--combat-ready')
-            ?startPayload.snapshot.arena_build.attributes.atk*0.75:100;
+            ?startPayload.snapshot.arena_build.attributes.atk*(startPayload.snapshot.arena_build.combat_power_rules?.basic_damage_multiplier ?? 0.75):100;
           const localBossHp=Number(startPayload.snapshot.boss_attributes.hp);
           const finishReport={schema_version:3,boss_rng_version:'xorshift32_v1',boss_rng_seed:bossRngSeed,
             result:'loss',claimed_damage:42,elapsed_ms:1000,

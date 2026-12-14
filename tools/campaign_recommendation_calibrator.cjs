@@ -24,6 +24,7 @@ function choose(state,catalog){ // exact documented deterministic auto policy: s
 function heroSkills(hero){return hero.skill_pool||[];}
 function simulate(stage,mode,persistent,catalog){
  const hero=catalog.heroes.find(x=>x.id===catalog.reference_hero), matrix=catalog.progression.element_combat.matchup_modifier_pct||{};
+ const basicMultiplier=n(catalog.progression.combat_power.basic_damage_multiplier);
  const state={hero,persistent,run:1,attrs:initial(hero,persistent),skills:{},cdr:0,hp:0,maxHp:0,exp:0,picks:[]};
  state.skills[hero.starting_skills[0]]=1;state.maxHp=n(state.attrs.hp);state.hp=state.maxHp;let now=0,regenAt=10;
  const enemyMap=new Map(catalog.enemies.map(x=>[x.id,x])), diff=mode.enemy_modifiers||{};
@@ -35,7 +36,7 @@ function simulate(stage,mode,persistent,catalog){
    const due=events.filter(x=>x.t<=now+1e-7);for(const u of due){events.splice(events.indexOf(u),1);u.next=now+1/Math.max(.05,u.x.attack_speed);alive.push(u);} if(due.length)continue;
    const target=alive[0];if(!target)return {pass:false,reason:'empty_event',wave:wi+1};
    const hit=(raw,u)=>{u.hp-=raw*crit(state.attrs)*element(hero.element,u.e.element,matrix)*defMul(u.x.def);if(u.hp<=0){state.exp+=u.x.exp;alive.splice(alive.indexOf(u),1);}};
-   if(basic<=now+1e-7){hit(n(state.attrs.atk)*.75,target);basic=now+Math.max(.2,2-n(state.attrs.attack_speed)*.005);continue;}
+   if(basic<=now+1e-7){hit(n(state.attrs.atk)*basicMultiplier,target);basic=now+Math.max(.2,2-n(state.attrs.attack_speed)*.005);continue;}
    const sid=Object.keys(skillAt).find(id=>skillAt[id]<=now+1e-7);if(sid){const s=catalog.skills.find(x=>x.id===sid),row=levelSkill(s,state.skills[sid]),z=row.stats||{},raw=n(state.attrs.atk)*n(z.damage_pct)*.01*Math.max(1,n(z.strike_count,n(z.projectile_count,1)));hit(raw,target);skillAt[sid]=now+Math.max(.1,n(z.cooldown,1)*(1-state.cdr));continue;}
    const attacker=alive.find(u=>u.next<=now+1e-7);if(attacker){state.hp-=n(attacker.x.atk)*crit(attacker.e.attributes)*element(attacker.e.element,hero.element,matrix)*defMul(n(state.attrs.def));attacker.next=now+1/Math.max(.05,attacker.x.attack_speed);if(state.hp<=0)return {pass:false,reason:'death',wave:wi+1};}
   }
