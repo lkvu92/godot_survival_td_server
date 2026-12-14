@@ -38,7 +38,7 @@ MIGRATIONS = [
     '278_log_evidence_export.sql',
     '279_cold_archive_unavailable.sql',
     '341_profile_receipt_compression.sql',
-    '342_shared_mail_receipt.sql','343_mail_receipt_resources.sql',
+    '342_shared_mail_receipt.sql','343_mail_receipt_resources.sql','344_retired_operation_key.sql',
 ]
 
 

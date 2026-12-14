@@ -25,7 +25,7 @@ MIGRATIONS = ('277_economy.sql', '277_match_sessions.sql', '277_roadmap_catalog.
               '277_match_checkpoint.sql', '277_resource_export.sql', '277_archive_query.sql',
               '277_compaction_jobs.sql', '277_pipeline_health.sql',
               '277_audit_export.sql', '277_financial_support_export.sql','277_runtime_admission.sql','277_admin_profile_audit.sql',
-              '277_admin_audit_atomic.sql', '277_account_link_transfer.sql','339_profile_receipt_consistent_replay.sql','341_profile_receipt_compression.sql','342_shared_mail_receipt.sql','343_mail_receipt_resources.sql','277_review_session_replay.sql','277_admin_storage_atomic.sql','277_disable_gameplay_resume.sql')
+              '277_admin_audit_atomic.sql', '277_account_link_transfer.sql','339_profile_receipt_consistent_replay.sql','341_profile_receipt_compression.sql','342_shared_mail_receipt.sql','343_mail_receipt_resources.sql','344_retired_operation_key.sql','277_review_session_replay.sql','277_admin_storage_atomic.sql','277_disable_gameplay_resume.sql')
 
 # Only digests/counts leave the database. No player rows appear in reports.
 CAPTURE = """

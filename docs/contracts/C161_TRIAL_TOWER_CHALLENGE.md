@@ -1,7 +1,11 @@
 # C161 Trial Tower Challenge
 
-Version: 1.3.0
+Version: 1.4.0
 Status: ACTIVE
+
+## 1.4.0 · Trừ vé khi thắng
+
+Đánh tay cần ít nhất một lượt vào tháp. Trận mới lưu `charge_entry_on_win: true` và chỉ trừ một lượt khi `finish_trial_tower` xác nhận thắng, cùng giao dịch cấp thưởng và cập nhật tiến độ. Thua hoặc bỏ trận giữ nguyên số lượt. Trận cũ giữ nguyên khoản đã trừ lúc vào. Càn quét vẫn dùng vé càn quét, thể lực và lượt vào tháp theo quy tắc hiện có. Payload RPC và quy tắc online-only giữ nguyên.
 
 ## RPC and storage
 
@@ -42,7 +46,7 @@ valid during preparation. Client freezes all combat until countdown completes.
 
 Authenticated/version/context gated `start_trial_tower` accepts integer floor
 1..20, owned hero_id, request_id. Read status first for daily ticket migration.
-Allow only floor<=highest_cleared+1. No ticket/stamina charge. Reuse ordinary
+Allow only floor<=highest_cleared+1. Admission requires one available entry and does not debit it or stamina. Reuse ordinary
 player_stage_runs/active so campaign/sweep/tribulation mutual exclusion and
 talisman cast authorization remain in force. Snapshot hero attributes/eligible
 hero skill levels and config rules; never accept client combat stats. Start is

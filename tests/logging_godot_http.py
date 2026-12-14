@@ -42,6 +42,10 @@ def run_godot_resume_http(root: Path, executable: Path, port: int, token: str,
                                 capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=45)
         output = (result.stdout + '\n' + result.stderr).replace(token, '[REDACTED]')
         output = re.sub(r'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+', '[REDACTED]', output)
+        if 'retired_mail' in expected:
+            if result.returncode or 'PASS C277 actual Godot SDK HTTP: 1 checks' not in output:
+                raise AssertionError('Retired mail SDK probe failed: '+output[-1200:])
+            return dict(status='PASS')
         log = root / 'tmp/C277_GODOT_HTTP_TEST.log'
         log.write_text(output, encoding='utf-8')
         match = re.search(r'PASS C277 actual Godot SDK HTTP: (\d+) checks', output)

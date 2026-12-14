@@ -16,7 +16,7 @@ MIGRATIONS = [
     '277_resource_export.sql',
     '277_receipt_retention.sql',
     '339_profile_receipt_consistent_replay.sql',
-    '341_profile_receipt_compression.sql','342_shared_mail_receipt.sql','343_mail_receipt_resources.sql',
+    '341_profile_receipt_compression.sql','342_shared_mail_receipt.sql','343_mail_receipt_resources.sql','344_retired_operation_key.sql',
 ]
 
 
@@ -159,6 +159,10 @@ def run_suite(dsn):
             (owner, fresh_cmd),
         ).fetchone()['r']
         assert fresh_replay == {'success': True}
+
+        # Model a retired ledger partition and operation on this disposable database.
+        conn.execute("DELETE FROM log_economy.resource_ledger WHERE operation_id=%s",(old_op,))
+        conn.execute("DELETE FROM log_economy.resource_operation WHERE operation_id=%s",(old_op,))
 
         # Pruned same-command replay raises OPERATION_RECEIPT_EXPIRED (never NULL)
         expired_err = ''

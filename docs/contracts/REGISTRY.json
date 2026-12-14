@@ -30,9 +30,9 @@
     },
     {
       "id": "C285_RUINS",
-      "version": "1.9.0",
+      "version": "1.10.0",
       "status": "IMPLEMENTING",
-      "updated_at": "2026-12-12",
+      "updated_at": "2026-12-14",
       "contract_file": "docs/contracts/C285_RUINS.md"
     },
     {
@@ -648,9 +648,9 @@
     },
     {
       "id": "C161_TRIAL_TOWER_CHALLENGE",
-      "version": "1.2.0",
+      "version": "1.4.0",
       "status": "ACTIVE",
-      "updated_at": "2026-10-22",
+      "updated_at": "2026-12-14",
       "contract_file": "docs/contracts/C161_TRIAL_TOWER_CHALLENGE.md"
     },
     {

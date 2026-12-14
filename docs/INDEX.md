@@ -18,6 +18,7 @@
 - [C288 Arc 1 difficulty skill behaviours](contracts/C288_ARC1_MODE_SKILLS.md) v1.0.1 (ACTIVE): Arc 1 local technical implementation verified; twelve additions, preserved Normal, counterplay/lifecycle/VFX; raster polish and balance deferred.
 - [C239 early creep curve](contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md) v1.8.3: v2 creep HP/ATK/DEF ×0.85 through level 30, smoothly restored by level 40; bosses unchanged.
 - [C239 Arc 2 Snow Mage cadence](contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md) v1.8.1 reduces Snow Mage basic attack speed to 0.80 APS.
+- [C285_RUINS](contracts/C285_RUINS.md) v1.10.0 · Trừ vé đánh tay khi thắng.
 - [C239 Arc 1-10 balance](contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md) v1.8.0: HP/ATK/DEF growth +30%/+15%/+15%, boss movement +15%; [C285 Ruins](contracts/C285_RUINS.md) v1.8.0 includes Bach Trach.
 - [C239 enemy growth and explicit difficulty loadouts](contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md) v1.7.6: Arc 1–8 creep and boss HP/ATK/DEF growth increases 15%; explicit skill lists replace inherited Normal templates across compilation, projection and frozen run inputs.
 - [C237 boss economy rebuild](contracts/C237_ARC7_VAN_YEU_CO_LINH.md) v1.8.3: preserve existing Legend boss rewards and authored-element fragments; no seed/DB reward changes.
@@ -223,6 +224,7 @@ C250 operations: [runbook](ARCHIVE_RECOVERY_RUNBOOK.md), contract 1.0.0 TESTED_S
 - [C153: Exact campaign wave EXP](contracts/C153_EXACT_CAMPAIGN_WAVE_EXP.md): v1.1: unchanged exact wave EXP; in-run thresholds now come from server combat_leveling rules.
 - [C167 Tower sweep](contracts/C167_TOWER_SWEEP.md): campaign/tower mutual exclusion, dynamic EXP, entry reservations and boss ticket drops.
 - [C160 Trial Tower Status](contracts/C160_TRIAL_TOWER_STATUS.md) v1.1.0: scoped progress, 20 floors, reward-display curve and server daily tickets.
+- [C161_TRIAL_TOWER_CHALLENGE](contracts/C161_TRIAL_TOWER_CHALLENGE.md) v1.4.0 · Trừ vé đánh tay khi thắng.
 - [C161 Trial Tower Challenge](contracts/C161_TRIAL_TOWER_CHALLENGE.md): authenticated tower runs and atomic progress settlement.
 - C161 v1.1.0: validated 19-pick builds, independent priority AI, five-second pre-combat countdown.
 - C161 v1.2.0: validated large-world arena geometry included in issued tower runs.

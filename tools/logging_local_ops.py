@@ -195,6 +195,29 @@ def run_pass(config, force_maintenance: bool = False):
                 checks.append({'stage':'sql_retention_preview','status':'PASS','retention_days':retention_days,'cutoff':cutoff.isoformat(),
                     'candidate_count':len(candidates),'total_partitions':len(ret['partitions']),
                     'codes':['NO_ELIGIBLE_CANDIDATES'] if not candidates else []})
+                if not held and all(item['status'] == 'PASS' for item in checks if item['stage'] in
+                                    ('compaction_health','cold_archive','archive_health')):
+                    from logging_export_worker import ObjectStore
+                    from logging_ledger_retire import retire_eligible
+                    from logging_operation_retire import retire_operation_day
+                    from logging_local_retention import migration_environment, load_env
+                    config_path=ROOT/'nakama/.env.sv1.develop'
+                    maintenance=migration_environment(load_env(config_path),config_path)
+                    with psycopg.connect(host='127.0.0.1',port=maintenance['POSTGRES_DIRECT_PORT'],
+                            dbname=maintenance['POSTGRES_DB'],user=maintenance['POSTGRES_USER'],
+                            password=maintenance['POSTGRES_PASSWORD'],autocommit=True,row_factory=dict_row) as retention_conn:
+                        retired=retire_eligible(retention_conn,cutoff,ObjectStore(client,bucket),'logs/ledger',
+                            apply=True,backup_directory=PRIVATE/'ledger-retirement-backups',
+                            min_retention_days=retention_days)
+                        days=retention_conn.execute('''
+                            SELECT DISTINCT o.op_date FROM log_economy.resource_operation o
+                            JOIN log_economy.resource_retired_week w
+                              ON w.week_start=date_trunc('week',o.op_date)::date
+                            WHERE o.op_date < %s ORDER BY o.op_date LIMIT 7
+                        ''',(cutoff,)).fetchall()
+                        removed=sum(retire_operation_day(retention_conn,client,bucket,row['op_date']) for row in days)
+                    checks.append({'stage':'sql_source_cleanup','status':'PASS',
+                        'retired_partitions':len(retired['retired_partitions']),'removed_operations':removed,'blocked_partitions':retired.get('blocked_partitions',[])})
                 if held:
                     checks.append({'stage':'receipt_prune','status':'HELD','deleted_count':0})
                     checks.append({'stage':'export_member_prune','status':'HELD','deleted_rows':0})
@@ -216,7 +239,7 @@ def run_pass(config, force_maintenance: bool = False):
     return {'status':'PASS' if all(c['status'] in('PASS','HELD','SKIPPED_THROTTLED') for c in checks) else 'FAILED',
             'observed_at':datetime.now(timezone.utc).isoformat(),'checks':checks,'heavy_maintenance_due':heavy_due,
             'archive_bytes':size,'elapsed_seconds':round(time.monotonic()-started,2),
-            'cleanup_enabled':True,'cleanup_held':held,'cleanup_grace_seconds':604800,'sql_source_cleanup_enabled':False}
+            'cleanup_enabled':True,'cleanup_held':held,'cleanup_grace_seconds':604800,'sql_source_cleanup_enabled':True}
 
 
 def main():

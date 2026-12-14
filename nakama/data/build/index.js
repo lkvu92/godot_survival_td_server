@@ -17262,7 +17262,8 @@ function startRuins(ctx, logger, nk, payload) {
   const items = cpArray(inv.value.items);
   const combat = ruinsCombatSnapshot(nk, profile, items, owned, req.hero_id, stage, grade, userId);
   if (!combat) return fail("RUINS_COMBAT_INVALID", "C\u1EA5u h\xECnh \u0111\u1EA5u tr\u01B0\u1EDDng Di t\xEDch ch\u01B0a s\u1EB5n s\xE0ng.");
-  if (!talismanRemoveItems(items, "ruins_sweep_ticket", 1)) return fail("NO_RUINS_TICKET", "Kh\xF4ng c\xF2n v\xE9 Di t\xEDch.");
+  const ticketBalance = talismanItemQuantity(items, "ruins_sweep_ticket");
+  if (ticketBalance < 1) return fail("NO_RUINS_TICKET", "Kh\xF4ng c\xF2n v\xE9 Di t\xEDch.");
   const issued = talismanCreateStageRun(nk, userId, "stage_ruins_" + stage.id, grade.id);
   const seeds = stage.boss_elements;
   const random = parseInt(issued.run.run_id.slice(0, 8), 16);
@@ -17272,6 +17273,7 @@ function startRuins(ctx, logger, nk, payload) {
   const upgradeCount = stage.preparation_mode === "draft" ? stage.combat_level - 1 : 0;
   const run = Object.assign(issued.run, combat, {
     mode: "ruins",
+    charge_entry_on_win: true,
     phase: upgradeCount ? "preparing" : "countdown",
     server_exp_multiplier_bps: progressionServerExpBps(nk),
     arc_id: arc.id,
@@ -17309,19 +17311,12 @@ function startRuins(ctx, logger, nk, payload) {
   if (upgradeCount && !run.draft_offer.length) return fail("RUINS_DRAFT_INVALID", "C\u1EA5u h\xECnh ch\u1ECDn th\u1EBB Di t\xEDch ch\u01B0a s\u1EB5n s\xE0ng.");
   if (!upgradeCount) run.combat_started_at_ms = Date.now() + 5e3;
   profile.activity = { type: "combat", activity_id: run.run_id };
-  const ticketBalance = talismanItemQuantity(items, "ruins_sweep_ticket");
-  const response = { success: true, run, tickets: ticketBalance, attempts_remaining: status.attempts_remaining - 1 };
+  const response = { success: true, run, tickets: ticketBalance, attempts_remaining: status.attempts_remaining };
   const writes = [
     { collection: "player_profiles", key: "main", userId, value: profile, version: p.version, permissionRead: 1, permissionWrite: 0 },
-    { collection: "player_inventory", key: "items", userId, value: Object.assign({}, inv.value, { items }), version: inv.version, permissionRead: 1, permissionWrite: 0 },
     { collection: "player_stage_runs", key: "active", userId, value: run, version: (active == null ? void 0 : active.version) || "*", permissionRead: 1, permissionWrite: 0 },
     __spreadProps(__spreadValues({}, receiptRef), {
-      value: {
-        fingerprint,
-        response,
-        ruins_usage: { week_start_ms: status.week_start_ms, quantity: 1 },
-        asset_changes: [{ type: "item", id: "ruins_sweep_ticket", delta: -1, balance_after: ticketBalance }]
-      },
+      value: { fingerprint, response },
       version: "*",
       permissionRead: 0,
       permissionWrite: 0
@@ -17332,8 +17327,6 @@ function startRuins(ctx, logger, nk, payload) {
   } catch (_) {
     const persisted = replay(nk.storageRead([receiptRef])[0]);
     if (persisted) return persisted;
-    if (ruinsQuotaIsExhausted(nk, userId, status.week_start_ms, 1))
-      return fail("RUINS_WEEKLY_LIMIT", "\u0110\xE3 h\u1EBFt l\u01B0\u1EE3t Di t\xEDch trong tu\u1EA7n.");
     return fail("RUINS_RETRY", "D\u1EEF li\u1EC7u \u0111\xE3 thay \u0111\u1ED5i. H\xE3y th\u1EED l\u1EA1i c\xF9ng y\xEAu c\u1EA7u.");
   }
   logger.info(JSON.stringify({
@@ -17625,10 +17618,26 @@ function finishRuins(ctx, logger, nk, payload) {
   const best = cpObject(profile.ruins_grades);
   let rewards = null;
   const changes = [];
+  const chargeEntry = outcome === "win" && run.charge_entry_on_win === true;
+  const weekStart = ruinsWeekStart(now);
   if (outcome === "win") {
     const inventory = get("player_inventory"), heroes = get("player_heroes");
     const hero = cpArray((_c = heroes == null ? void 0 : heroes.value) == null ? void 0 : _c.heroes).find((entry) => entry.hero_id === run.hero_id && entry.owned === true);
     if (!inventory || !hero) return fail("PROFILE_INCOMPLETE", "Thi\u1EBFu h\u1ED3 s\u01A1 nh\u1EADn th\u01B0\u1EDFng.");
+    if (chargeEntry) {
+      if (ruinsQuotaIsExhausted(nk, userId, weekStart, 1))
+        return fail("RUINS_WEEKLY_LIMIT", "\u0110\xE3 h\u1EBFt l\u01B0\u1EE3t Di t\xEDch trong tu\u1EA7n.");
+      const items = cpArray(inventory.value.items);
+      if (!talismanRemoveItems(items, "ruins_sweep_ticket", 1))
+        return fail("NO_RUINS_TICKET", "Kh\xF4ng c\xF2n v\xE9 Di t\xEDch.");
+      inventory.value.items = items;
+      changes.push({
+        type: "item",
+        id: "ruins_sweep_ticket",
+        delta: -1,
+        balance_after: talismanItemQuantity(items, "ruins_sweep_ticket")
+      });
+    }
     const oldExp = Number(profile.exp || 0), oldLevel = Number(profile.level || 1);
     rewards = ruinsAward(nk, profile, inventory.value, hero, run, grade);
     if (!rewards) return fail("REWARD_CONFIG_INVALID", "Kh\xF4ng th\u1EC3 c\u1EA5p ph\u1EA7n th\u01B0\u1EDFng Di t\xEDch.");
@@ -17673,11 +17682,24 @@ function finishRuins(ctx, logger, nk, payload) {
     best_grade: best[key] || null,
     rewards
   };
-  writes.push(__spreadProps(__spreadValues({}, receipt), { value: { fingerprint, response: result, asset_changes: changes }, version: "*", permissionRead: 0, permissionWrite: 0 }));
+  writes.push(__spreadProps(__spreadValues({}, receipt), {
+    value: __spreadValues({
+      fingerprint,
+      response: result,
+      asset_changes: changes
+    }, chargeEntry ? { ruins_usage: { week_start_ms: weekStart, quantity: 1 } } : {}),
+    version: "*",
+    permissionRead: 0,
+    permissionWrite: 0
+  }));
   try {
     nk.storageWrite(writes);
   } catch (_) {
-    return replay(nk.storageRead([receipt])[0]) || fail("RUINS_RETRY", "Ch\u01B0a l\u01B0u \u0111\u01B0\u1EE3c k\u1EBFt qu\u1EA3. H\xE3y th\u1EED l\u1EA1i.");
+    const persisted = replay(nk.storageRead([receipt])[0]);
+    if (persisted) return persisted;
+    if (chargeEntry && ruinsQuotaIsExhausted(nk, userId, weekStart, 1))
+      return fail("RUINS_WEEKLY_LIMIT", "\u0110\xE3 h\u1EBFt l\u01B0\u1EE3t Di t\xEDch trong tu\u1EA7n.");
+    return fail("RUINS_RETRY", "Ch\u01B0a l\u01B0u \u0111\u01B0\u1EE3c k\u1EBFt qu\u1EA3. H\xE3y th\u1EED l\u1EA1i.");
   }
   logger.info(JSON.stringify({
     event: "ruins.settlement.committed",
@@ -17686,7 +17708,7 @@ function finishRuins(ctx, logger, nk, payload) {
     stage_id: run.stage_key,
     grade_id: run.grade_id,
     gameplay_mode: (_e = run.gameplay_mode) != null ? _e : "pk",
-    week_start_ms: run.week_start_ms,
+    week_start_ms: chargeEntry ? weekStart : run.week_start_ms,
     result: outcome,
     grade
   }));
@@ -18045,6 +18067,7 @@ function startTrialTower(ctx, logger, nk, payload) {
   demonElementProfile.affinities[demonElement] = originalAffinity;
   const issued = talismanCreateStageRun(nk, ctx.userId, "stage_trial_tower", "floor_" + req.floor);
   const run = Object.assign(issued.run, __spreadProps(__spreadValues({
+    charge_entry_on_win: true,
     request_id: req.request_id,
     floor: req.floor,
     hero_id: req.hero_id,
@@ -18076,7 +18099,7 @@ function startTrialTower(ctx, logger, nk, payload) {
   try {
     return towerWrite(ctx, nk, operation, [
       __spreadProps(__spreadValues({}, refs[0]), { value: profile, version: p.version, permissionRead: 0, permissionWrite: 0 }),
-      __spreadProps(__spreadValues({}, refs[4]), { value: Object.assign({}, towerRow.value, { tickets: towerRow.value.tickets - 1 }), version: towerRow.version, permissionRead: 0, permissionWrite: 0 }),
+      __spreadProps(__spreadValues({}, refs[4]), { value: towerRow.value, version: towerRow.version, permissionRead: 0, permissionWrite: 0 }),
       __spreadProps(__spreadValues({}, refs[2]), { value: run, version: issued.version, permissionRead: 0, permissionWrite: 0 })
     ], { success: true, run });
   } catch (_e) {
@@ -18194,6 +18217,9 @@ function finishTrialTower(ctx, _logger, nk, payload) {
     if (!Number.isFinite(req.player_hp) || !Number.isFinite(req.demon_hp) || req.player_hp < 0 || req.demon_hp < 0 || (req.result === "win" ? req.player_hp <= 0 || req.demon_hp !== 0 : req.player_hp !== 0)) return fail("INVALID_RESULT", "Sinh l\u1EF1c k\u1EBFt th\xFAc kh\xF4ng h\u1EE3p l\u1EC7.");
     if (req.result === "win" && Date.now() - run.combat_started_at_ms < run.min_win_duration_ms) return fail("TOO_EARLY", "Ch\u01B0a th\u1EC3 x\xE1c nh\u1EADn k\u1EBFt qu\u1EA3. H\xE3y th\u1EED l\u1EA1i.");
   }
+  const chargeEntry = req.result === "win" && run.charge_entry_on_win === true;
+  if (chargeEntry && (!Number.isSafeInteger(tower.tickets) || tower.tickets < 1))
+    return fail("NO_TOWER_ENTRIES", "Kh\xF4ng c\xF2n l\u01B0\u1EE3t v\xE0o th\xE1p.");
   if (!Number.isInteger(tower.highest_cleared) || run.floor > tower.highest_cleared + 1) return fail("PROGRESS_CONFLICT", "Ti\u1EBFn \u0111\u1ED9 kh\xF4ng h\u1EE3p l\u1EC7.");
   const rewardWrites = [], rewardState = {};
   if (req.result === "win") {
@@ -18245,6 +18271,7 @@ function finishTrialTower(ctx, _logger, nk, payload) {
     rewardState.inventory = inventory;
     rewardState.heroes = heroes.heroes;
     rewardWrites.push({ collection: "player_inventory", key: "items", userId: ctx.userId, value: inventory, version: inv.version, permissionRead: 1, permissionWrite: 0 }, { collection: "player_heroes", key: "states", userId: ctx.userId, value: heroes, version: heroRow.version, permissionRead: 1, permissionWrite: 0 });
+    if (chargeEntry) tower.tickets--;
     tower.highest_cleared = Math.max(tower.highest_cleared, run.floor);
   }
   run.status = "settled";

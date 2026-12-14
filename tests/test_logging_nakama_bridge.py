@@ -1401,7 +1401,7 @@ var InitModule = function(ctx, logger, nk, initializer) {
                 raise RuntimeError('Disposable PostgreSQL not ready')
             docker('run', '--rm', '--network', network, 'heroiclabs/nakama:3.24.2',
                    'migrate', 'up', '--database.address', 'postgres@' + pg + ':5432/nakama')
-            for name in ('277_economy.sql','277_match_sessions.sql','277_roadmap_catalog.sql','277_roadmap_sessions.sql','277_snapshot_pack_catalog.sql','277_snapshot_pack_sessions.sql','277_storage_bridge.sql','277_profile_commands.sql','277_checkin_claims.sql','277_event_claims.sql','277_event_progress.sql','340_c277_atomic_daily_assignment.sql','277_match_profile.sql','277_match_progression.sql','277_runtime_admission.sql','277_admin_profile_audit.sql','277_match_checkpoint.sql','277_admin_audit_atomic.sql','277_resource_export.sql','277_archive_query.sql','277_account_link_transfer.sql','339_profile_receipt_consistent_replay.sql','341_profile_receipt_compression.sql','342_shared_mail_receipt.sql','343_mail_receipt_resources.sql','277_review_session_replay.sql','277_admin_storage_atomic.sql','277_checkpoint_validation.sql'):
+            for name in ('277_economy.sql','277_match_sessions.sql','277_roadmap_catalog.sql','277_roadmap_sessions.sql','277_snapshot_pack_catalog.sql','277_snapshot_pack_sessions.sql','277_storage_bridge.sql','277_profile_commands.sql','277_checkin_claims.sql','277_event_claims.sql','277_event_progress.sql','340_c277_atomic_daily_assignment.sql','277_match_profile.sql','277_match_progression.sql','277_runtime_admission.sql','277_admin_profile_audit.sql','277_match_checkpoint.sql','277_admin_audit_atomic.sql','277_resource_export.sql','277_archive_query.sql','277_account_link_transfer.sql','339_profile_receipt_consistent_replay.sql','341_profile_receipt_compression.sql','342_shared_mail_receipt.sql','343_mail_receipt_resources.sql','344_retired_operation_key.sql','277_review_session_replay.sql','277_admin_storage_atomic.sql','277_checkpoint_validation.sql'):
                 migration_source = (ROOT / 'migrations' / name).read_bytes()
                 migration_hashes[name] = hashlib.sha256(migration_source).hexdigest()
                 docker('exec', '-i', pg, 'psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'nakama',
@@ -2732,6 +2732,17 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
             assert all(result['success'] is True and result['profile']['resources']['gold']==111
                        and result['mail']['id']==gift_claim['id'] for result in gift_receipts), gift_receipts
             assert resume_sql(ledger_gift)=='1:11'
+            if args.godot_executable is not None:
+                before_profile = rpc('fixture_read',{})
+                target = f"SELECT operation_id FROM log_economy.resource_operation WHERE user_id='{gift_owner}' AND source='mail_claim' AND scope='legacy'"
+                resume_sql(f"BEGIN; DELETE FROM log_economy.profile_command_receipt WHERE operation_id IN ({target}); DELETE FROM log_economy.resource_ledger WHERE operation_id IN ({target}); DELETE FROM log_economy.resource_operation WHERE operation_id IN ({target}); COMMIT;")
+                def retired_mail_probe(_):
+                    return run_godot_resume_http(ROOT,args.godot_executable,int(address.rsplit(':',1)[1]),
+                        token.removeprefix('Bearer '),'',dict(retired_mail=gift_claim))
+                with ThreadPoolExecutor(max_workers=2) as probes:
+                    list(probes.map(retired_mail_probe,range(2)))
+                assert rpc('fixture_read',{})==before_profile and resume_sql(ledger_gift)=='0:0'
+                assert resume_sql(f"SELECT count(*) FROM ({target}) candidates")=='0'
             resume_sql("""
                 UPDATE game_servers SET generation=1 WHERE server_id='s001';
                 INSERT INTO storage(collection,key,user_id,value,version,read,write)

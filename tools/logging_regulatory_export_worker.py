@@ -296,7 +296,7 @@ def _collect_asset_ledger(conn, s3_client, bucket: str, user_id: str, scope: str
                             'operation_id': a['operation_id'], 'entry_no': a['entry_no'], 'op_date': a['op_date'],
                             'scope': a['scope'], 'asset_type': a['asset_type'], 'asset_id': a['asset_id'],
                             'delta': a['delta'], 'balance_after': a['balance_after'],
-                            'created_at': a['created_at'], 'rule_version': '', 'source': 'verified_archive',
+                            'created_at': a['created_at'], 'rule_version': json.loads(a.get('payload_text') or '{}').get('rule_version',''), 'source': 'verified_archive',
                         }
     headers = ['source', 'op_date', 'operation_id', 'entry_no', 'scope', 'asset_type', 'asset_id', 'delta', 'balance_after', 'created_at', 'rule_version']
     rows = [seen[k] for k in sorted(seen.keys())]
@@ -338,7 +338,7 @@ def _collect_resource_operations(conn, s3_client, bucket, user_id, scope, from_a
                 raise RuntimeError('COLD_OPERATION_CHECKSUM_MISMATCH')
             for r in archived:
                 if r['user_id'] == user_id and (scope=='all' or r['scope']==scope) and _within_period(r['created_at'],from_at,to_at):
-                    rows.setdefault(r['operation_id'], dict(r, source_archive='verified_archive', request_hash=''))
+                    rows.setdefault(r['operation_id'], dict(r, source_archive='verified_archive', request_hash=r.get('request_hash') or ''))
     headers=['source_archive','operation_id','scope','source','ref_id','request_hash','command_hash','ledger_entry_count','created_at','result_json']
     return _csv_bom_bytes(headers, sorted(rows.values(),key=lambda r:str(r['created_at']))),len(rows)
 

@@ -45,7 +45,7 @@ def main():
         conn.execute(sql.SQL('CREATE DATABASE {}').format(sql.Identifier(name)));created=True
     try:
         with psycopg.connect(dsn,autocommit=True,row_factory=dict_row,connect_timeout=5) as conn:
-            for filename in ['277_economy.sql','277_resource_export.sql','277_archive_query.sql','277_compaction_jobs.sql']:
+            for filename in ['277_economy.sql','277_resource_export.sql','277_archive_query.sql','277_compaction_jobs.sql','277_cold_archive_retention.sql','344_retired_operation_key.sql']:
                 conn.execute((ROOT/'migrations'/filename).read_text(encoding='utf-8'))
             migration=(ROOT/'migrations/277_compactor_role.sql').read_text(encoding='utf-8')
             conn.execute('\n'.join(l for l in migration.splitlines() if not l.startswith('\\')).replace(":'compactor_role'","'ttl_log_compactor'"))
@@ -55,6 +55,18 @@ def main():
             conn.execute("INSERT INTO log_economy.resource_operation(operation_id,user_id,scope,source,ref_id,request_hash,op_date,result,ledger_entry_count) VALUES(%s,%s,%s,'opening','fixture','fixture',%s,'{}',1)",(op,owner,scope,day))
             conn.execute("INSERT INTO log_economy.resource_balance VALUES(%s,%s,'currency','gold',10)",(owner,scope))
             conn.execute("INSERT INTO log_economy.resource_ledger(operation_id,entry_no,op_date,user_id,scope,asset_type,asset_id,delta,balance_after) VALUES(%s,1,%s,%s,%s,'currency','gold',10,10)",(op,day,owner,scope))
+            from logging_cold_archive_worker import _fetch_rows, _encode_parquet, _sha
+            from logging_operation_retire import retire_operation_day
+            from logging_regulatory_export_worker import _collect_resource_operations
+            conn.execute("UPDATE log_economy.resource_operation SET created_at=op_date::timestamp AT TIME ZONE 'UTC'")
+            payload=_encode_parquet('resource_operation',_fetch_rows(conn,'resource_operation',day))
+            key=prefix+'/operations.parquet'
+            client.put_object(Bucket='c277-local-archive',Key=key,Body=payload)
+            conn.execute("INSERT INTO log_economy.cold_archive_export(dataset,op_date,object_key,file_sha256,manifest_sha256,row_count) VALUES('resource_operation',%s,%s,%s,%s,1)",(day,key,_sha(payload),_sha(payload)))
+            start=datetime.combine(day,datetime.min.time(),tzinfo=timezone.utc)
+            export_args=(client,'c277-local-archive',str(owner),scope,start,start+timedelta(days=1))
+            before,count=_collect_resource_operations(conn,*export_args)
+            assert count==1
             try:retire_week(conn,store,week,cutoff,prefix,directory/'backups')
             except RetentionBlocked:report['checks'].append({'stage':'unexported_source_blocks_retirement','status':'PASS'})
             else:raise RuntimeError('UNEXPORTED_RETIREMENT_ALLOWED')
@@ -95,6 +107,17 @@ def main():
         finally:query.close()
         if result['reconciliation']!='full_history_matches_balance' or result['coverage']['hot_rows']!=0:raise RuntimeError('ARCHIVE_ONLY_RECONCILIATION_FAILED')
         report['checks'].append({'stage':'archive_only_query_after_retirement_operations_preserved','status':'PASS','source_rows':result['coverage']['source_rows']})
+        with psycopg.connect(dsn,autocommit=True,row_factory=dict_row) as conn:
+            assert retire_operation_day(conn,client,'c277-local-archive',day)==1
+            after,count=_collect_resource_operations(conn,*export_args)
+            assert count==1 and after.replace(b'verified_archive',b'postgres_hot')==before
+            try:
+                conn.execute("INSERT INTO log_economy.resource_operation(operation_id,user_id,scope,source,ref_id,request_hash,op_date,result) VALUES(%s,%s,%s,'opening','fixture','fixture',current_date,'{}')",(op,owner,scope))
+            except psycopg.Error as error:
+                if 'OPERATION_RECEIPT_EXPIRED' not in str(error):raise
+            else:raise RuntimeError('RETIRED_OPERATION_REPLAY_ALLOWED')
+            assert conn.execute('SELECT balance FROM log_economy.resource_balance').fetchone()['balance']==10
+            report['checks'].append({'stage':'cold_operation_export_and_duplicate_insert_blocked','status':'PASS'})
         report['status']='PASS'
     finally:
         if created:

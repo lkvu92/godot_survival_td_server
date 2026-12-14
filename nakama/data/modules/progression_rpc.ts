@@ -752,7 +752,8 @@ function startRuins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
     const items = cpArray(inv.value.items);
     const combat = ruinsCombatSnapshot(nk, profile, items, owned, req.hero_id, stage, grade, userId);
     if (!combat) return fail("RUINS_COMBAT_INVALID", "Cấu hình đấu trường Di tích chưa sẵn sàng.");
-    if (!talismanRemoveItems(items, "ruins_sweep_ticket", 1)) return fail("NO_RUINS_TICKET", "Không còn vé Di tích.");
+    const ticketBalance = talismanItemQuantity(items, "ruins_sweep_ticket");
+    if (ticketBalance < 1) return fail("NO_RUINS_TICKET", "Không còn vé Di tích.");
     const issued = talismanCreateStageRun(nk, userId, "stage_ruins_" + stage.id, grade.id);
     const seeds = stage.boss_elements;
     const random = parseInt(issued.run.run_id.slice(0, 8), 16);
@@ -761,7 +762,7 @@ function startRuins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
         bossSkillMultipliers[skillId] = 0.8 + 0.2 * grade.skills[skillId];
     const upgradeCount = stage.preparation_mode === "draft" ? stage.combat_level - 1 : 0;
     const run = Object.assign(issued.run, combat, {
-        mode: "ruins", phase: upgradeCount ? "preparing" : "countdown",
+        mode: "ruins", charge_entry_on_win: true, phase: upgradeCount ? "preparing" : "countdown",
         server_exp_multiplier_bps:progressionServerExpBps(nk),
         arc_id: arc.id, stage_key: stage.id, grade_id: grade.id,
         hero_id: req.hero_id, request_id: req.request_id, combat_level:stage.combat_level, upgrade_count:upgradeCount,
@@ -780,14 +781,11 @@ function startRuins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
     if (upgradeCount && !run.draft_offer.length) return fail("RUINS_DRAFT_INVALID", "Cấu hình chọn thẻ Di tích chưa sẵn sàng.");
     if (!upgradeCount) run.combat_started_at_ms = Date.now() + 5000;
     profile.activity = {type:"combat", activity_id:run.run_id};
-    const ticketBalance = talismanItemQuantity(items, "ruins_sweep_ticket");
-    const response = {success:true, run, tickets:ticketBalance, attempts_remaining:status.attempts_remaining - 1};
+    const response = {success:true, run, tickets:ticketBalance, attempts_remaining:status.attempts_remaining};
     const writes = [
         {collection:"player_profiles", key:"main", userId, value:profile, version:p.version, permissionRead:1, permissionWrite:0},
-        {collection:"player_inventory", key:"items", userId, value:Object.assign({}, inv.value, {items}), version:inv.version, permissionRead:1, permissionWrite:0},
         {collection:"player_stage_runs", key:"active", userId, value:run, version:active?.version || "*", permissionRead:1, permissionWrite:0},
-        {...receiptRef, value:{fingerprint, response, ruins_usage:{week_start_ms:status.week_start_ms, quantity:1},
-            asset_changes:[{type:"item", id:"ruins_sweep_ticket", delta:-1, balance_after:ticketBalance}]},
+        {...receiptRef, value:{fingerprint, response},
             version:"*", permissionRead:0, permissionWrite:0},
     ];
     try {
@@ -795,8 +793,6 @@ function startRuins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
     } catch (_) {
         const persisted = replay(nk.storageRead([receiptRef])[0]);
         if (persisted) return persisted;
-        if (ruinsQuotaIsExhausted(nk, userId, status.week_start_ms, 1))
-            return fail("RUINS_WEEKLY_LIMIT", "Đã hết lượt Di tích trong tuần.");
         return fail("RUINS_RETRY", "Dữ liệu đã thay đổi. Hãy thử lại cùng yêu cầu.");
     }
     logger.info(JSON.stringify({event:"ruins.admission.committed", run_id:run.run_id, request_id:req.request_id,
@@ -1083,10 +1079,22 @@ function finishRuins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrun
     const best = cpObject(profile.ruins_grades);
     let rewards = null;
     const changes: any[] = [];
+    const chargeEntry = outcome === "win" && run.charge_entry_on_win === true;
+    const weekStart = ruinsWeekStart(now);
     if (outcome === "win") {
         const inventory = get("player_inventory"), heroes = get("player_heroes");
         const hero = cpArray(heroes?.value?.heroes).find((entry: any) => entry.hero_id === run.hero_id && entry.owned === true);
         if (!inventory || !hero) return fail("PROFILE_INCOMPLETE", "Thiếu hồ sơ nhận thưởng.");
+        if (chargeEntry) {
+            if (ruinsQuotaIsExhausted(nk, userId, weekStart, 1))
+                return fail("RUINS_WEEKLY_LIMIT", "Đã hết lượt Di tích trong tuần.");
+            const items = cpArray(inventory.value.items);
+            if (!talismanRemoveItems(items, "ruins_sweep_ticket", 1))
+                return fail("NO_RUINS_TICKET", "Không còn vé Di tích.");
+            inventory.value.items = items;
+            changes.push({type:"item", id:"ruins_sweep_ticket", delta:-1,
+                balance_after:talismanItemQuantity(items, "ruins_sweep_ticket")});
+        }
         const oldExp = Number(profile.exp || 0), oldLevel = Number(profile.level || 1);
         rewards = ruinsAward(nk, profile, inventory.value, hero, run, grade);
         if (!rewards) return fail("REWARD_CONFIG_INVALID", "Không thể cấp phần thưởng Di tích.");
@@ -1110,11 +1118,19 @@ function finishRuins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrun
     if (profile.activity?.activity_id === run.run_id) delete profile.activity;
     const result = {success:true, run_id:run.run_id, arc_id:run.arc_id, stage_id:run.stage_key, grade_id:run.grade_id,
         result:outcome, grade, best_grade:best[key] || null, rewards};
-    writes.push({...receipt, value:{fingerprint, response:result, asset_changes:changes}, version:"*", permissionRead:0, permissionWrite:0});
+    writes.push({...receipt, value:{fingerprint, response:result, asset_changes:changes,
+        ...(chargeEntry ? {ruins_usage:{week_start_ms:weekStart, quantity:1}} : {})},
+        version:"*", permissionRead:0, permissionWrite:0});
     try { nk.storageWrite(writes); }
-    catch (_) { return replay(nk.storageRead([receipt])[0]) || fail("RUINS_RETRY", "Chưa lưu được kết quả. Hãy thử lại."); }
+    catch (_) {
+        const persisted = replay(nk.storageRead([receipt])[0]);
+        if (persisted) return persisted;
+        if (chargeEntry && ruinsQuotaIsExhausted(nk, userId, weekStart, 1))
+            return fail("RUINS_WEEKLY_LIMIT", "Đã hết lượt Di tích trong tuần.");
+        return fail("RUINS_RETRY", "Chưa lưu được kết quả. Hãy thử lại.");
+    }
     logger.info(JSON.stringify({event:"ruins.settlement.committed", run_id:run.run_id, arc_id:run.arc_id,
-        stage_id:run.stage_key, grade_id:run.grade_id, gameplay_mode:run.gameplay_mode ?? "pk", week_start_ms:run.week_start_ms, result:outcome, grade}));
+        stage_id:run.stage_key, grade_id:run.grade_id, gameplay_mode:run.gameplay_mode ?? "pk", week_start_ms:chargeEntry ? weekStart : run.week_start_ms, result:outcome, grade}));
     return JSON.stringify(result);
 }
 
@@ -1398,7 +1414,7 @@ function startTrialTower(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: n
     demonElementProfile.affinities[hero.element]=demonElementProfile.affinities[demonElement]||0;
     demonElementProfile.affinities[demonElement]=originalAffinity;
     const issued=talismanCreateStageRun(nk,ctx.userId,'stage_trial_tower','floor_'+req.floor);
-    const run:any=Object.assign(issued.run,{request_id:req.request_id,floor:req.floor,hero_id:req.hero_id,skill_levels:skills,
+    const run:any=Object.assign(issued.run,{charge_entry_on_win:true,request_id:req.request_id,floor:req.floor,hero_id:req.hero_id,skill_levels:skills,
         server_exp_multiplier_bps:progressionServerExpBps(nk),
         attributes:attrs,than_luan:Object.assign({},profile.than_luan),meridian_snapshot:meridianSnap,stat_multiplier:status.snapshot.floors[req.floor-1].stat_multiplier,speed_multiplier:status.snapshot.floors[req.floor-1].speed_multiplier,combat_rules:rules,
         ...(hero.balance_x !== undefined ? { hero_growth_input: { balance_x:cpArray(hero.balance_x), level_up_stats:cpObject(hero.level_up_stats) } } : {}),
@@ -1406,7 +1422,7 @@ function startTrialTower(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: n
         demon_element:demonElement,demon_skill_levels:demonSkills,demon_draft_catalog:demonDraftCatalog,phase:'preparing',combat_level:20,upgrade_count:19,countdown_sec:5,draft_catalog:draftCatalog,skill_unlock_version:5,card_category_weights:cardOfferWeights(readCombatPowerCatalog(nk).progression),arena});
     profile.activity={type:'combat',activity_id:run.run_id};
     try{return towerWrite(ctx,nk,operation,[{...refs[0],value:profile,version:p.version,permissionRead:0,permissionWrite:0},
-        {...refs[4],value:Object.assign({},towerRow.value,{tickets:towerRow.value.tickets-1}),version:towerRow.version,permissionRead:0,permissionWrite:0},
+        {...refs[4],value:towerRow.value,version:towerRow.version,permissionRead:0,permissionWrite:0},
         {...refs[2],value:run,version:issued.version,permissionRead:0,permissionWrite:0}],{success:true,run});}
     catch(_e){return fail('CONFLICT','Có thao tác khác. Hãy thử lại.');}
     return JSON.stringify({success:true,run});
@@ -1494,6 +1510,9 @@ function finishTrialTower(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkru
             ||(req.result==='win'?(req.player_hp<=0||req.demon_hp!==0):(req.player_hp!==0)))return fail('INVALID_RESULT','Sinh lực kết thúc không hợp lệ.');
         if(req.result==='win'&&Date.now()-run.combat_started_at_ms<run.min_win_duration_ms)return fail('TOO_EARLY','Chưa thể xác nhận kết quả. Hãy thử lại.');
     }
+    const chargeEntry=req.result==='win'&&run.charge_entry_on_win===true;
+    if(chargeEntry&&(!Number.isSafeInteger(tower.tickets)||tower.tickets<1))
+        return fail('NO_TOWER_ENTRIES','Không còn lượt vào tháp.');
     if(!Number.isInteger(tower.highest_cleared)||run.floor>tower.highest_cleared+1)return fail('PROGRESS_CONFLICT','Tiến độ không hợp lệ.');
     const rewardWrites:any[]=[],rewardState:any={};
     if(req.result==='win'){
@@ -1520,6 +1539,7 @@ function finishTrialTower(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkru
         run.tower_rewards=rewards;
         rewardState.inventory=inventory;rewardState.heroes=heroes.heroes;
         rewardWrites.push({collection:'player_inventory',key:'items',userId:ctx.userId,value:inventory,version:inv.version,permissionRead:1,permissionWrite:0},{collection:'player_heroes',key:'states',userId:ctx.userId,value:heroes,version:heroRow.version,permissionRead:1,permissionWrite:0});
+        if(chargeEntry)tower.tickets--;
         tower.highest_cleared=Math.max(tower.highest_cleared,run.floor);
     }
     run.status='settled';run.result=req.result;run.settled_at_ms=Date.now();

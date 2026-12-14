@@ -1,6 +1,10 @@
 # C285 · Di tích
 
-Version 1.9.0 · IMPLEMENTING
+Version 1.10.0 · IMPLEMENTING
+
+## 1.10.0 · Trừ vé khi thắng
+
+Đánh tay cần còn ít nhất một vé và một lượt tuần khi bắt đầu. Trận mới lưu `charge_entry_on_win: true`. Khi `finish_ruins` xác nhận thắng, một vé và một lượt tuần của thời điểm kết toán được trừ cùng giao dịch cấp thưởng, xếp hạng và ghi biên nhận. Thua hoặc bỏ trận giữ nguyên vé và lượt tuần. Nếu hết vé hoặc lượt tuần khi kết toán, server từ chối lưu chiến thắng và cấp thưởng. Trận cũ giữ nguyên khoản đã trừ lúc vào. Càn quét tiếp tục trừ vé và lượt tuần khi giao thưởng. Payload RPC và quy tắc online-only giữ nguyên.
 
 ## 1.9.0 · Hạn mức quảng cáo và cẩm nang
 
@@ -58,11 +62,11 @@ Rewarded placement `ruins_ticket_ad` grants one ticket after a verified video or
 
 - 1.4.0 · Add stage gameplay_mode (default or pk), validate at publish, and freeze it on admission. Configs without a mode use default. Active runs from older versions resume as PK. Default anchors the hero below the boss, which advances from the top. Best grade and sweep eligibility continue to use the existing arc, stage and difficulty key.
 
-`finish_ruins` accepts `run_id`, `result` (`win`, `loss`, `abandon`), and for combat results `player_hp_ratio` and `boss_hp_ratio` in [0,1]. Like the current tower protocol, this checks the server-issued phase and elapsed window along with reported final health. Victory rewards use the stored reward snapshot. Stamina is excluded and admission cost is retained. The response reports the grade, current best grade and actual grants. The receipt is keyed by run ID and retains the outcome, grade and asset deltas across retries. Runtime events contain the run ID, stage, grade and result without publishing player profile contents.
+`finish_ruins` accepts `run_id`, `result` (`win`, `loss`, `abandon`), and for combat results `player_hp_ratio` and `boss_hp_ratio` in [0,1]. Like the current tower protocol, this checks the server-issued phase and elapsed window along with reported final health. Victory rewards use the stored reward snapshot. Stamina is excluded. The response reports the grade, current best grade and actual grants. The receipt is keyed by run ID and retains the outcome, grade and asset deltas across retries. Runtime events contain the run ID, stage, grade and result without publishing player profile contents.
 
-`sweep_ruins` takes the same selection and request ID as `start_ruins` plus an integer `quantity` of 1–10. It requires an open schedule, sufficient level, the selected owned hero, and an S grade for the exact arc, stage and grade. It consumes the same weekly counter and ticket as manual admission. A successful batch immediately applies all rewards and records one receipt and one `ruins.sweep.committed` log. The existing sweep quantity dialog shows the result in Di tích and refreshes available tickets and attempts.
+`sweep_ruins` takes the same selection and request ID as `start_ruins` plus an integer `quantity` of 1–10. It requires an open schedule, sufficient level, the selected owned hero, and an S grade for the exact arc, stage and grade. It consumes the same weekly counter and ticket as a manual victory. A successful batch immediately applies all rewards and records one receipt and one `ruins.sweep.committed` log. The existing sweep quantity dialog shows the result in Di tích and refreshes available tickets and attempts.
 
-Admission RPC `start_ruins` accepts `arc_id`, `stage_id`, `grade_id`, `hero_id`, and `request_id`. It creates a server run with a frozen combat level, arena and elemental/boss selection. A seeded run starts in `preparing` at level 20. Direct runs begin in `countdown`. The status read and admission use the same week boundary. The active run, one inventory debit, weekly counter, and receipt commit together. The receipt has a stable run ID and asset deltas, and a repeat request with a different intent fails. Nakama logs the committed storage transition via the existing economy admission wrapper. It also emits `ruins.admission.committed` with run ID, request ID and grade metadata. Character-owned inventory and combat state remain scoped to the selected server. The shared account quota commits in the same PostgreSQL transaction.
+Admission RPC `start_ruins` accepts `arc_id`, `stage_id`, `grade_id`, `hero_id`, and `request_id`. It creates a server run with a frozen combat level, arena and elemental/boss selection. A seeded run starts in `preparing` at level 20. Direct runs begin in `countdown`. The active run and admission receipt commit together. The receipt has a stable run ID, and a repeat request with a different intent fails. It also emits `ruins.admission.committed` with run ID, request ID and grade metadata. Character-owned inventory and combat state remain scoped to the selected server. The shared account quota commits in the same PostgreSQL transaction.
 
 - 1.3.0 · Set and freeze the boss cast interval per grade.
 - 1.2.0 · Allow a catalog bonus item with quantity bounds and per-clear probability.
@@ -79,7 +83,7 @@ Stage configuration can supply an `arena` with `world_size`, `edge_margin` and `
 
 ## Tri?n khai h?n m?c t?i kho?n
 
-Apply `server/migrations/285_ruins_account_quota.sql` to the shared PostgreSQL database before enabling the feature. A receipt trigger charges the account bucket in the same transaction as the ticket debit, run or sweep rewards, and receipt. It rejects an eleventh entry or a week change mid-operation, rolling back all associated writes. The ledger recognizes account + physical Storage receipt key when an archived receipt is restored. The status RPC is authoritative for the latest count after concurrent operations.
+Apply `server/migrations/285_ruins_account_quota.sql` and `server/migrations/345_ruins_victory_quota.sql` to the shared PostgreSQL database before deploying the victory settlement runtime. A receipt trigger charges the account bucket in the same transaction as the ticket debit, run or sweep rewards, and receipt. It rejects an eleventh entry or a week change mid-operation, rolling back all associated writes. The ledger recognizes account + physical Storage receipt key when an archived receipt is restored. The status RPC is authoritative for the latest count after concurrent operations.
 
 For an already seeded database, generate SQL with `node server/nakama/build_ruins_patch.cjs` from the workspace root and apply it with the deployment role. The patch adds missing item records, Shop offers, Bạch Trạch config, the feature definition and the ad placement while preserving existing definitions and player state. The target must have a progression store, feature config and rewarded ads schema v2. The patch leaves the new feature in its seed release state. Review the schedule and publish a remote config release through the normal operator workflow when enabling it.
 
