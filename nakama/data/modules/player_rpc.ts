@@ -2,10 +2,7 @@ const HERO_ID_MIGRATIONS: any = { ice_demoness: "hero_1", flame_archer: "hero_2"
 
 // C142: read-only identity gate for the disposable admin combat sandbox.
 const adminTestAccess: nkruntime.RpcFunction = (ctx, _logger, nk) => {
-    if (!ctx.userId) return JSON.stringify({success: true, allowed: false});
-    const rows = nk.sqlQuery("SELECT 1 FROM users WHERE id=$1::UUID AND LOWER(email) IN (LOWER($2),LOWER($3)) AND COALESCE(EXTRACT(EPOCH FROM disable_time),0)=0 LIMIT 1",
-        [ctx.userId, "lkvu92@gmail.com", "lkvu921@gmail.com"]);
-    return JSON.stringify({success: true, allowed: rows.length > 0});
+    return JSON.stringify({success: true, allowed: isConfigAdmin(ctx)});
 };
 
 function ensurePlayerName(nk: nkruntime.Nakama, userId: string, profile: any): boolean {

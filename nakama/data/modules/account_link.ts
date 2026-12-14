@@ -304,6 +304,20 @@ function accountGuardedRpc(id: string, handler: nkruntime.RpcFunction): nkruntim
 
 function withRpcDiagnostics(id: string, handler: nkruntime.RpcFunction): nkruntime.RpcFunction {
     return (ctx, logger, nk, payload) => {
+        // Access probes return allowed=false so ordinary clients can hide test controls.
+        const probe = id === "admin_test_access" || id === "admin_exp_test_access";
+        const serviceOnly = id === "account_identity_bridge" || id === "google_play_delivery" ||
+            id === "google_play_financial_sync" || id === "admob_ssv_confirm" || id === "google_play_rtdn_confirm" ||
+            id === "operator_gift_codes" || id === "operator_config_release";
+        const maintenance = id === "seed_game_data" || id === "sync_all_leaderboards" ||
+            id === "mail_tick" || id === "sweep_tick" || id === "weekly_leaderboard_tick";
+        if (ctx.userId && (serviceOnly || (maintenance && !isConfigAdmin(ctx)))) {
+            throw {message: "Forbidden", code: 7};
+        }
+        const admin = id === "publish_config_release" || id.indexOf("admin_") === 0 || id.indexOf("mail_admin_") === 0 || id === "gift_code_admin";
+        if (admin && !probe && !isConfigAdmin(ctx)) {
+            throw {message: ctx.userId ? "Forbidden" : "Authentication required", code: ctx.userId ? 7 : 16};
+        }
         let response: string;
         try {
             response = handler(ctx, logger, nk, payload);

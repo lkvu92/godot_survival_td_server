@@ -9342,12 +9342,7 @@ function rpcAdminConfigRollback(ctx, _l, nk, payload) {
 
 const HERO_ID_MIGRATIONS = { ice_demoness: "hero_1", flame_archer: "hero_2" };
 const adminTestAccess = (ctx, _logger, nk) => {
-  if (!ctx.userId) return JSON.stringify({ success: true, allowed: false });
-  const rows = nk.sqlQuery(
-    "SELECT 1 FROM users WHERE id=$1::UUID AND LOWER(email) IN (LOWER($2),LOWER($3)) AND COALESCE(EXTRACT(EPOCH FROM disable_time),0)=0 LIMIT 1",
-    [ctx.userId, "lkvu92@gmail.com", "lkvu921@gmail.com"]
-  );
-  return JSON.stringify({ success: true, allowed: rows.length > 0 });
+  return JSON.stringify({ success: true, allowed: isConfigAdmin(ctx) });
 };
 function ensurePlayerName(nk, userId, profile) {
   if (!Number.isSafeInteger(Number(profile.name_changes_used || 0)) || Number(profile.name_changes_used || 0) < 0) throw new Error("Invalid rename counter");
@@ -10803,6 +10798,16 @@ function accountGuardedRpc(id, handler) {
 }
 function withRpcDiagnostics(id, handler) {
   return (ctx, logger, nk, payload) => {
+    const probe = id === "admin_test_access" || id === "admin_exp_test_access";
+    const serviceOnly = id === "account_identity_bridge" || id === "google_play_delivery" || id === "google_play_financial_sync" || id === "admob_ssv_confirm" || id === "google_play_rtdn_confirm" || id === "operator_gift_codes" || id === "operator_config_release";
+    const maintenance = id === "seed_game_data" || id === "sync_all_leaderboards" || id === "mail_tick" || id === "sweep_tick" || id === "weekly_leaderboard_tick";
+    if (ctx.userId && (serviceOnly || maintenance && !isConfigAdmin(ctx))) {
+      throw { message: "Forbidden", code: 7 };
+    }
+    const admin = id === "publish_config_release" || id.indexOf("admin_") === 0 || id.indexOf("mail_admin_") === 0 || id === "gift_code_admin";
+    if (admin && !probe && !isConfigAdmin(ctx)) {
+      throw { message: ctx.userId ? "Forbidden" : "Authentication required", code: ctx.userId ? 7 : 16 };
+    }
     let response;
     try {
       response = handler(ctx, logger, nk, payload);
@@ -16059,8 +16064,7 @@ function prepareStageStart(ctx, nk, payload) {
   if (stageRequirement.length && Number(parseJsonObject(stageRequirement[0].stage_rules).stage_designer_version) === 1 && req.enemy_catalog_version !== enemyCatalogVersion(nk)) return stageStartReply({ success: false, code: 409, reason: "CONFIG_UPDATED", message: "Content changed; reload before entering stage" });
   if (stageId === "stage_0_admin_test" || stageId === "stage_0_admin_performance") {
     if (levelId !== "normal") return stageStartReply({ success: false, code: "INVALID_STAGE_LEVEL" });
-    const allowed = nk.sqlQuery("SELECT 1 FROM users WHERE id=$1::UUID AND LOWER(email) IN (LOWER($2),LOWER($3)) AND COALESCE(EXTRACT(EPOCH FROM disable_time),0)=0 LIMIT 1", [ctx.userId, "lkvu92@gmail.com", "lkvu921@gmail.com"]);
-    if (!allowed.length) return stageStartReply({ success: false, code: "FORBIDDEN" });
+    if (!isConfigAdmin(ctx)) return stageStartReply({ success: false, code: "FORBIDDEN" });
     const state = talismanCreateStageRun(nk, ctx.userId, stageId, levelId);
     state.run.combat_items_protocol = 1;
     state.run.server_exp_multiplier_bps = typeof progressionServerExpBps === "function" ? progressionServerExpBps(nk) : 1e4;
@@ -21605,10 +21609,7 @@ const tribulationAction = (ctx, _logger, nk, payload) => {
   });
 };
 function adminExpTestAllowed(ctx, nk) {
-  return !!ctx.userId && nk.sqlQuery(
-    "SELECT 1 FROM users WHERE id=$1::UUID AND LOWER(email) IN ($2,$3) AND COALESCE(EXTRACT(EPOCH FROM disable_time),0)=0 LIMIT 1",
-    [ctx.userId, "lkvu92@gmail.com", "lkvu921@gmail.com"]
-  ).length > 0;
+  return isConfigAdmin(ctx);
 }
 const adminExpTestAccess = (ctx, _logger, nk) => JSON.stringify({ success: true, allowed: adminExpTestAllowed(ctx, nk) });
 const adminExpTest = (ctx, _logger, nk, payload) => {

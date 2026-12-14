@@ -4348,8 +4348,7 @@ const tribulationAction: nkruntime.RpcFunction = (
 
 // C186: separate from the disposable combat sandbox's identity gate.
 function adminExpTestAllowed(ctx: nkruntime.Context, nk: nkruntime.Nakama): boolean {
-    return !!ctx.userId && nk.sqlQuery("SELECT 1 FROM users WHERE id=$1::UUID AND LOWER(email) IN ($2,$3) AND COALESCE(EXTRACT(EPOCH FROM disable_time),0)=0 LIMIT 1",
-        [ctx.userId,"lkvu92@gmail.com","lkvu921@gmail.com"]).length > 0;
+    return isConfigAdmin(ctx);
 }
 const adminExpTestAccess: nkruntime.RpcFunction = (ctx,_logger,nk) =>
     JSON.stringify({success:true,allowed:adminExpTestAllowed(ctx,nk)});

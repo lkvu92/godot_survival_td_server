@@ -1905,8 +1905,7 @@ function prepareStageStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:str
     if(stageRequirement.length&&Number(parseJsonObject(stageRequirement[0].stage_rules).stage_designer_version)===1&&req.enemy_catalog_version!==enemyCatalogVersion(nk))return stageStartReply({success:false,code:409,reason:'CONFIG_UPDATED',message:'Content changed; reload before entering stage'});
     if(stageId==='stage_0_admin_test'||stageId==='stage_0_admin_performance') {
         if(levelId!=='normal')return stageStartReply({success:false,code:'INVALID_STAGE_LEVEL'});
-        const allowed=nk.sqlQuery("SELECT 1 FROM users WHERE id=$1::UUID AND LOWER(email) IN (LOWER($2),LOWER($3)) AND COALESCE(EXTRACT(EPOCH FROM disable_time),0)=0 LIMIT 1",[ctx.userId,'lkvu92@gmail.com','lkvu921@gmail.com']);
-        if(!allowed.length)return stageStartReply({success:false,code:'FORBIDDEN'});
+        if(!isConfigAdmin(ctx))return stageStartReply({success:false,code:'FORBIDDEN'});
         const state=talismanCreateStageRun(nk,ctx.userId,stageId,levelId);
         state.run.combat_items_protocol=1;
         state.run.server_exp_multiplier_bps=typeof progressionServerExpBps==='function'?progressionServerExpBps(nk):10000;
