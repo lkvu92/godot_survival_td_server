@@ -4,7 +4,11 @@ Trạng thái: IN_PROGRESS / sampling, cold archive và dọn phiên mới đã 
 
 ## Kế hoạch sau migration 342 và receipt Campaign v2 — 14/12/2026
 
-**Trạng thái đề xuất.** Mẫu Lv50 lúc 10:12–10:35 giờ Việt Nam có 4 trận Legend, 3 thư và 95.867 B dữ liệu dòng. Mục tiêu 25–70% của toàn dự án dùng mốc trước tối ưu. Ba đợt dưới đây đo phần giảm thêm so với phiên bản đang chạy.
+**Trạng thái triển khai.** Mẫu Lv50 lúc 10:12–10:35 giờ Việt Nam có 4 trận Legend, 3 thư và 95.867 B dữ liệu dòng. Đợt 1 đã áp dụng migration 343 trên develop. Đợt 2–3 đang chờ triển khai và nghiệm thu riêng.
+
+Migration 343 giữ `profile.resources` theo từng receipt và dùng chung phần còn lại của `profile` cùng `heroes`. Ba receipt thư Lv50 được ghi lại trong giao dịch rollback, phục hồi JSON khớp 3/3 và chỉ tạo một snapshot chung. Test retention với hai số dư khác nhau xác nhận replay và dọn tham chiếu sau mỗi lần prune. Test regulatory export PASS. Các phép đo 6.527 B/3 thư là mô phỏng zlib trước migration, còn kích thước hàng thực của ba receipt sau migration là 7.856 B và một snapshot chung khoảng 3.512 B. Cần đo đủ bảng, TOAST và index trên cohort lớn trước khi công bố mức giảm disk.
+
+Đối chiếu develop sau migration 343 có 3.403 receipt khớp hash và không có snapshot sai số tham chiếu. Bộ C277 cô lập cùng 67 kiểm tra Godot SDK PASS. Đợt 2 được kiểm tra thêm trên 190 cặp reserve/close thật trong 7 ngày. Nén zlib độc lập hai receipt chiếm 519.386 B. Một bản inventory gốc, phần receipt còn lại và thay đổi theo vị trí chiếm 316.176 B trước chi phí khóa, tham chiếu, TOAST và index. Khoảng tiết kiệm 203.210 B có ý nghĩa để tiếp tục thử schema, nhưng chưa phải số nghiệm thu disk.
 
 | Đợt | Thay đổi dự kiến | Bằng chứng bắt buộc trước khi bật writer trên develop |
 |---|---|---|

@@ -174,39 +174,39 @@
   "combat_fixture_http": {
     "latency_ms": {
       "campaign_start": [
-        185.099
+        174.305
       ],
       "campaign_pouch_reserve": [
-        30.112
+        29.955
       ],
       "campaign_pouch_close": [
-        21.357
+        42.312
       ],
       "campaign_settle_same_match_contention": [
-        10.265,
-        10.477,
-        10.658,
-        11.304,
-        11.668,
-        12.348,
-        77.657,
-        82.828,
-        85.976,
-        93.711,
-        98.954,
-        105.742
+        9.747,
+        9.75,
+        10.662,
+        11.112,
+        11.559,
+        11.9,
+        82.699,
+        88.841,
+        95.315,
+        100.197,
+        110.623,
+        112.805
       ],
       "tribulation_legacy_pouch_reserve": [
-        16.162
+        15.966
       ],
       "tribulation_legacy_pouch_close": [
-        11.48
+        10.967
       ],
       "tribulation_character_pouch_reserve": [
-        27.766
+        36.199
       ],
       "tribulation_character_pouch_close": [
-        22.148
+        21.267
       ]
     },
     "limitations": [
@@ -283,6 +283,7 @@
     "339_profile_receipt_consistent_replay.sql": "59fe981aa03604677035e33d589880ce98102a43eaa6054bc7b44f95733d9701",
     "341_profile_receipt_compression.sql": "f13cfa72ad7e123ef351f4af94db2f09fdfd171056e0dee340b062f05bd568a4",
     "342_shared_mail_receipt.sql": "f7f1e2b0ab637a46f63e33ddbf73f2905440f27a499752beb30402581bdfd5e8",
+    "343_mail_receipt_resources.sql": "8e0f50055c20c9be46109b8cc0d3b8ea629c6782ee7f107a68232bf6083fda6d",
     "277_review_session_replay.sql": "8845eff5b5ca7583ad01600ebff0a4a6064967a562edad444b406de88f552429",
     "277_admin_storage_atomic.sql": "0d4036ff1e6adcde13fb2bcefb7b7327d1371c4ee6c3a0619e46b5da1661b407",
     "277_checkpoint_validation.sql": "e5b7543eb0b3074905be318428052e9d5b64d781e8c5c5c7f2c06e9fff7979a6",
@@ -290,7 +291,7 @@
     "286_meridian_character_history.sql": "dc51493b5977a48df8383570c388aff78985f33ce5fe5ca7168ae1db95e03ca9",
     "277_campaign_wave_pack_ref.sql": "b97f9cc53e864e1f55cddc1197424f8c66c0885a1d7c48a8f3dab9a4a98d829d"
   },
-  "runner_sha256": "516576494594e40fcbbe294f41c002f28c397da59168ae50fa0c5f9b5df18568",
+  "runner_sha256": "40b7342f94367e66691d4bca8ab3b20ea10ec9117b94af198664abc68a8997bb",
   "fixture_source_sha256": "d42491b57a583ed0a4af40d998c17a7f7114c34d31f9b1a468744be8e5b22f34",
   "fixture_bootstrap_transform": {
     "module": "main.js",
@@ -488,10 +489,10 @@
     "production cutover",
     "API load/SLO"
   ],
-  "client_resume_fixture_sha256": "f369a10dfb33110b19be7807849a50c2b40ea3daa940eb513a1a0097be5e1840",
+  "client_resume_fixture_sha256": "3fa2147b7314398264810b9a1f8bd730634006647d3e6aaf1cc661394389953f",
   "godot_http": {
     "status": "PASS",
     "checks": 67,
-    "report_sha256": "4e79716ab5e40e799705ee99b05db84c4f73159fdd73ccb44a60fa4e3de396a2"
+    "report_sha256": "19cee0c693940c29c3cf60902b09b151fbb7ac6eaa9dc50c7c19e699a4e8eab2"
   }
 }

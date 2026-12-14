@@ -16,7 +16,7 @@ MIGRATIONS = [
     '277_resource_export.sql',
     '277_receipt_retention.sql',
     '339_profile_receipt_consistent_replay.sql',
-    '341_profile_receipt_compression.sql','342_shared_mail_receipt.sql',
+    '341_profile_receipt_compression.sql','342_shared_mail_receipt.sql','343_mail_receipt_resources.sql',
 ]
 
 
@@ -90,7 +90,7 @@ def run_suite(dsn):
 
         # A duplicate reward must return its historical inventory and award only once.
         payload = {'success': True, 'inventory': [{'item_id': 'item_' + str(i), 'quantity': i} for i in range(180)]}
-        payload.update(profile={'history': list(range(800))}, heroes=['hero_1'])
+        payload.update(profile={'history': list(range(800)), 'resources': {'gold': 70}}, heroes=['hero_1'])
         version = conn.execute("SELECT version FROM public.storage WHERE user_id=%s AND collection='player_profiles'", (owner,)).fetchone()['version']
         args = (owner, fresh_cmd, version, json.dumps({'resources': {'gold': 70}}), json.dumps(payload))
         statement = "SELECT log_economy.commit_profile_operation(%s::uuid,'legacy','mail_claim','packed-mail',%s::jsonb,%s,%s::jsonb,%s::jsonb,'[]'::jsonb) AS r"
@@ -109,10 +109,13 @@ def run_suite(dsn):
         # Two independent claims reference one snapshot. Pruning the earlier
         # receipt must preserve the later reward and then release the last copy.
         version = conn.execute("SELECT version FROM public.storage WHERE user_id=%s AND collection='player_profiles'", (owner,)).fetchone()['version']
-        second = dict(payload, inventory=payload['inventory'][1:])
+        second = dict(payload, inventory=payload['inventory'][1:],
+                      profile=dict(payload['profile'], resources={'gold': 60}))
         second_args = (owner, fresh_cmd, version, json.dumps({'resources': {'gold': 60}}), json.dumps(second))
         second_statement = statement.replace("'packed-mail'", "'packed-mail-2'")
         assert conn.execute(second_statement, second_args).fetchone()['r'] == second
+        snapshots = conn.execute("""SELECT count(*) AS n FROM log_economy.mail_receipt_snapshot""").fetchone()['n']
+        assert snapshots == 1, snapshots
         for request, remaining in [('packed-mail', 1), ('packed-mail-2', 0)]:
             conn.execute("""UPDATE log_economy.profile_command_receipt SET created_at=now()-interval '10 days'
                 WHERE operation_id=log_economy.profile_command_key(%s,'legacy','mail_claim',%s)""", (owner, request))

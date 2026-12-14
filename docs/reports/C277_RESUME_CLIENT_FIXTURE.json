@@ -2,7 +2,7 @@
   "version": 1,
   "provenance": "isolated Nakama registered resume_match_session response; no credentials or real player data",
   "request": {
-    "match_session_id": "ca197b7d-f837-436c-9a6e-5f3d5bb734fc",
+    "match_session_id": "060eefd7-89f3-48e6-a2ad-e63fb823d530",
     "app_version": "1.0.0",
     "config_version": 2
   },

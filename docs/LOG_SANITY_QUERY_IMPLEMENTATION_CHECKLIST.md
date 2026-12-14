@@ -1,6 +1,10 @@
 # Checklist triển khai Log, Sanity Check và Truy vấn
 
-Version: 1.17.5 | 2026-12-14 | IN_PROGRESS (Develop & Production tách riêng ở mục 9.1)
+Version: 1.17.6 | 2026-12-14 | IN_PROGRESS (Develop & Production tách riêng ở mục 9.1)
+
+## Tách số dư khỏi snapshot thư trên develop
+
+Migration 343 giữ số dư `profile.resources` theo từng receipt và dùng chung nội dung `heroes` cùng phần profile còn lại. View đọc được cả receipt 342 và 343. Đã áp migration trên PostgreSQL develop. Trong transaction rollback, ghi lại 3 thư Lv50 với 3 số dư khác nhau cho một snapshot chung, JSON khớp 3/3. Test retention tạo hai thư có số dư khác nhau, retry và prune từng thư PASS. Test regulatory export PASS. Đợt tối ưu `combat_pouch` và `match_session` trong kế hoạch còn mở.
 
 ## Dùng chung dữ liệu receipt nhận thư trên develop ngày 14/12/2026
 
