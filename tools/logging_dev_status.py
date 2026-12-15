@@ -7,6 +7,11 @@ import subprocess
 import sys
 import urllib.request
 import urllib.parse
+import urllib.error
+import psycopg
+from psycopg.rows import dict_row
+from logging_dev_balance_audit import audit as balance_audit, PRIVATE
+from logging_cold_archive_task import _develop_db_config
 import yaml
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -14,6 +19,17 @@ sys.path.insert(0,str(ROOT/'nakama'))
 import node_operator as operator
 from logging_dev_prepare import sql,TARGET,FLAGS
 from logging_replay_role_audit import audit
+
+
+def probe(url):
+    try:
+        with urllib.request.urlopen(url,timeout=5) as response:
+            return response.status
+    except urllib.error.HTTPError as error:
+        error.close()
+        return error.code
+    except (urllib.error.URLError, TimeoutError):
+        return None
 
 
 def main():
@@ -26,8 +42,8 @@ def main():
         raw=subprocess.run(['docker','exec',container,'cat','/run/secrets/nakama-runtime.yml'],capture_output=True,encoding='utf-8',check=True)
         runtime=yaml.safe_load(raw.stdout)
         pairs=dict(item.split('=',1) for item in runtime.get('runtime',{}).get('env',[]))
-        health=urllib.request.urlopen('http://127.0.0.1:'+str(port)+'/healthcheck',timeout=5).status
-        ready=urllib.request.urlopen(operator.readiness_url(doc),timeout=5).status
+        health=probe('http://127.0.0.1:'+str(port)+'/healthcheck')
+        ready=probe(operator.readiness_url(doc))
         state=ROOT/'nakama'/('.node-state-'+node)
         report['nodes'].append({'node':node,'health_http':health,'readiness_http':ready,
             'flags':{flag:pairs.get(flag,'MISSING') for flag in FLAGS},
@@ -36,8 +52,14 @@ def main():
             'discovery_drained':(state/'maintenance').exists(),'global_hold':(state/'global-maintenance').exists()})
         if node=='sv1':
             with operator.connect_db(env) as conn:report['replay_role_audit']=audit(conn,['ttl_game_runtime','ttl_log_exporter','ttl_log_query','ttl_log_compactor'])['status']
-    from logging_dev_cohort_cutover import SUMMARY
-    report['database']=json.loads(sql(TARGET,SUMMARY))
+    with psycopg.connect(**_develop_db_config(),row_factory=dict_row) as conn:
+        review=balance_audit(conn,PRIVATE/'ledger-retirement-backups')
+        report['link_owner_transfer']=conn.execute("""
+            SELECT position('PERFORM log_economy.transfer_account_economy(' IN prosrc)>0 AS enabled
+              FROM pg_proc WHERE oid='public.commit_multi_google_account_link(uuid,uuid,uuid)'::regprocedure
+        """).fetchone()['enabled']
+    report['database']=dict(review['combined'],hot_only_mismatches=review['hot_only']['balance_mismatches'],
+        retired_rows=review['retired_rows'], guards=review['guards'], running_balance_gaps=review['running_balance_gaps'])
     for name,query in {
         'sessions':"SELECT coalesce(jsonb_object_agg(status,n),'{}'::jsonb) FROM (SELECT status,count(*) n FROM log_economy.match_session GROUP BY status) q",
         'legacy_open_pouches':"SELECT count(*) FROM storage WHERE collection='player_combat_items' AND coalesce((value->>'closed')::boolean,false)=false",
@@ -45,13 +67,14 @@ def main():
     }.items():report['database'][name]=json.loads(sql(TARGET,query))
     report['runtime_sha256']=hashlib.sha256((ROOT/'nakama/data/build/index.js').read_bytes()).hexdigest()
     report['local_ops']=json.loads((ROOT/'tmp/c277-local-ops/status.json').read_text())
-    report['scope_import']='PASS_COHORT_1_WITH_1_EXPLICIT_LEGACY_EXCLUSION'
-    report['sql_source_cleanup_enabled']=False
-    report['status']='PASS' if report['replay_role_audit']=='PASS' and report['database']['balance_mismatches']==0 and all(
+    report['scope_import']=review['status']
+    report['sql_source_cleanup_enabled']=report['local_ops'].get('sql_source_cleanup_enabled')
+    report['status']='PASS' if report['replay_role_audit']=='PASS' and review['status']=='PASS' and report['link_owner_transfer'] and all(
         row['health_http']==200 and row['readiness_http']==200 and row['schema_bootstrap']=='false' and row['runtime_user']=='ttl_game_runtime'
         and not row['discovery_drained'] and not row['global_hold']
         and all(v=='true' for v in row['flags'].values()) for row in report['nodes']) else 'FAIL'
-    (ROOT/'docs/reports/C277_DEV_RUNTIME_STATUS_20261124.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
+    day=report['observed_at'][:10].replace('-','')
+    (ROOT/f'docs/reports/C277_DEV_RUNTIME_STATUS_{day}.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
     print(json.dumps({'status':report['status'],'nodes':report['nodes'],'database':report['database']}))
     return 0 if report['status']=='PASS' else 1
 

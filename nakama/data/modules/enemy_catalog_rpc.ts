@@ -427,6 +427,25 @@ function ecRpc(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkruntime.Nakam
             return JSON.stringify({success:true,data:{stats,stage_ids:Array.from(new Set([...draft.stage_entry.filter((r:any)=>r.active&&r.data.enemy_id===req.enemy_id).map((r:any)=>r.data.stage_id),...Object.keys(draft.metadata.campaign_stages||{}).filter(id=>draft.metadata.campaign_stages[id].document.waves.some((w:any)=>w.entries.some((e:any)=>e.species_id===req.enemy_id)))]))}});
         }
         if(typeof req.expected_revision!=='string'||!/^\d{1,18}$/.test(req.expected_revision))return ecError(400,'expected_revision decimal string required');
+        if(action==='batch'){
+            if(req.expected_revision!==draft.revision)return ecError(409,'Draft changed; reload before saving');
+            if(!Array.isArray(req.changes)||req.changes.length<1||req.changes.length>200)return ecError(400,'Batch requires 1-200 changes');
+            const seen:any={},changes:any[]=[];
+            for(const change of req.changes){
+                if(!ecObject(change)||!EC_ID.test(change.id||'')||seen[change.id]||typeof change.active!=='boolean'||typeof change.expected_revision!=='string'||!/^\d{1,18}$/.test(change.expected_revision))return ecError(400,'Invalid or duplicate batch entry');
+                seen[change.id]=true;
+                const old=draft.catalog.find((row:any)=>row.id===change.id);
+                if(!old||old.revision!==change.expected_revision)return ecError(409,'Catalog row changed; reload before saving');
+                const errors=ecValidData('catalog',change.id,change.data);
+                if(errors.length)return ecError(422,'Invalid entity '+change.id,errors);
+                draft.catalog=draft.catalog.map((row:any)=>row.id===change.id?{...row,data:change.data,active:change.active}:row);
+                changes.push({table:EC_TABLES.catalog,id:change.id,operation:'save',data:change.data,active:change.active,expected_revision:change.expected_revision});
+            }
+            const projected=ecProject(draft);
+            if(projected.errors.length)return ecError(422,'Reference/compatibility validation failed',projected.errors);
+            const result=ecLiveEnabled(ctx)?ecLiveMutate(ctx,nk,'batch',changes,projected,req.expected_revision):parseJsonb(nk.sqlQuery('SELECT enemy_catalog_batch($1::JSONB,$2::BIGINT,$3) AS result',[JSON.stringify(changes),req.expected_revision,ctx.userId])[0].result);
+            return JSON.stringify({success:true,data:{draft_revision:String(result.draft_revision),saved:changes.length}});
+        }
         if(action==='normalize'){
             if(typeof req.dry_run!=='boolean')return ecError(400,'dry_run boolean required');
             if(req.expected_revision!==draft.revision)return ecError(409,'Draft changed; reload before normalizing');
@@ -498,6 +517,7 @@ function enemyCatalogVersion(nk:nkruntime.Nakama):string {
 function rpc_admin_enemy_catalog_list(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return ecRpc(c,l,n,p,"catalog","list");}
 function rpc_admin_enemy_catalog_get(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return ecRpc(c,l,n,p,"catalog","get");}
 function rpc_admin_enemy_catalog_save(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return ecRpc(c,l,n,p,"catalog","save");}
+function rpc_admin_enemy_catalog_batch(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return ecRpc(c,l,n,p,"catalog","batch");}
 function rpc_admin_enemy_catalog_delete(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return ecRpc(c,l,n,p,"catalog","delete");}
 function rpc_admin_enemy_visual_set_list(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return ecRpc(c,l,n,p,"visual_set","list");}
 function rpc_admin_enemy_visual_set_get(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return ecRpc(c,l,n,p,"visual_set","get");}

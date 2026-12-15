@@ -197,7 +197,10 @@ const updateInventory: nkruntime.RpcFunction = (ctx, _logger, nk, payload): stri
             total + (entry.item_id === itemId ? entry.quantity : 0), 0) < quantity) {
             return begin()?.prior || fail('Not enough items');
         }
-        if (!nk.sqlQuery('SELECT 1 FROM game_items WHERE id=$1',[itemId]).length) return fail('Unknown item');
+        const itemRows = nk.sqlQuery('SELECT attributes FROM game_items WHERE id=$1',[itemId]);
+        if (!itemRows.length) return fail('Unknown item');
+        const itemAttrs = talismanJsonObject(itemRows[0].attributes);
+        if (itemAttrs.can_sell !== true) return fail('Item cannot be deleted');
 
         let remaining = quantity;
         for (let i = items.length - 1; i >= 0 && remaining > 0; i--) {
@@ -971,7 +974,7 @@ function combatPouchObjects(nk: nkruntime.Nakama, userId: string): any {
     return {pouch:rows.find(r=>r.collection==="player_combat_items"),inventory:rows.find(r=>r.collection==="player_inventory"),
         stage:rows.find(r=>r.collection==="player_stage_runs"),profile:rows.find(r=>r.collection==="player_profiles")};
 }
-function combatPouchRun(objects: any, mode: string, runId: string, active: boolean): any {
+function combatPouchRun(objects: any, mode: string, runId: string, active: boolean, nk: nkruntime.Nakama | null = null, userId: string = ""): any {
     if (mode === "campaign" || mode === "ruins") {
         const run=objects.stage && objects.stage.value;
         const expiresAt=run && run.expires_at_ms;
@@ -979,6 +982,26 @@ function combatPouchRun(objects: any, mode: string, runId: string, active: boole
             || (active && (run.status!=="active"
             || !Number.isFinite(expiresAt) || expiresAt<=0 || Date.now()>=expiresAt))) throw Error("RUN_INVALID");
         return run;
+    }
+    if (mode === "trial_tower") {
+        const run = objects.stage && objects.stage.value;
+        const expiresAt = run && run.expires_at_ms;
+        if (!run || run.run_id !== runId || run.stage_id !== "stage_trial_tower"
+            || (active && (run.status !== "active"
+            || !Number.isFinite(expiresAt) || expiresAt <= 0 || Date.now() >= expiresAt))) throw Error("RUN_INVALID");
+        return run;
+    }
+    if (mode === "thien_dao") {
+        if (!nk || !userId || !/^[0-9a-f-]{36}$/i.test(runId)) throw Error("RUN_INVALID");
+        const fightRows = nk.sqlQuery(
+            "SELECT fight_id, status, EXTRACT(EPOCH FROM expires_at)*1000 AS expires_at_ms FROM log_economy.thien_dao_fight WHERE fight_id = $1::uuid AND character_id = $2::uuid",
+            [runId, userId]
+        );
+        const fight = fightRows.length ? fightRows[0] : null;
+        const expiresAt = Number(fight && fight.expires_at_ms);
+        if (!fight || (active && (String(fight.status) !== "started"
+            || !Number.isFinite(expiresAt) || expiresAt <= 0 || Date.now() >= expiresAt))) throw Error("RUN_INVALID");
+        return { fight_id: String(fight.fight_id), status: String(fight.status), expires_at_ms: expiresAt };
     }
     if (mode !== "tribulation") throw Error("MODE_INVALID");
     const run=objects.profile && objects.profile.value.breakthrough;
@@ -1028,8 +1051,8 @@ const prepareCombatItems: nkruntime.RpcFunction = (ctx,_logger,nk,payload): stri
         const req=JSON.parse(payload||"{}"); runId=req.run_id; mode=req.mode;
         if (typeof runId!=="string" || !runId || runId.length>128) throw Error("RUN_INVALID");
         const objects=combatPouchObjects(nk,ctx.userId);
-        const run=combatPouchRun(objects,mode,runId,true);
-        if (mode==="ruins" && run.phase!=="countdown") throw Error("RUN_INVALID");
+        const run=combatPouchRun(objects,mode,runId,true,nk,ctx.userId);
+        if ((mode==="ruins" || mode==="trial_tower") && run.phase!=="countdown") throw Error("RUN_INVALID");
         if (!objects.inventory) throw Error("INVENTORY_MISSING");
         if (objects.pouch && objects.pouch.value.run_id===runId) {
             const pouch=objects.pouch.value;
@@ -1046,7 +1069,7 @@ const prepareCombatItems: nkruntime.RpcFunction = (ctx,_logger,nk,payload): stri
             if (!rows.length) continue;
             const attrs=talismanJsonObject(rows[0].attributes), effect=talismanJsonObject(attrs.effect);
             if (attrs.enabled===false || attrs.use_action!=="use_consumable" || effect.context!=="combat" || COMBAT_POUCH_KINDS.indexOf(effect.kind)<0) continue;
-            if (mode==="ruins" && effect.kind==="revive") continue;
+            if (["ruins", "trial_tower", "thien_dao"].indexOf(mode)>=0 && effect.kind==="revive") continue;
             if (Array.isArray(effect.modes) && effect.modes.indexOf(mode)<0) continue;
             if (!Number.isSafeInteger(entry.quantity) || entry.quantity<0) throw Error("INVENTORY_INVALID");
             if (!Number.isFinite(effect.value) || effect.value<=0 || !Number.isFinite(effect.cooldown) || effect.cooldown<0
@@ -1062,7 +1085,7 @@ const prepareCombatItems: nkruntime.RpcFunction = (ctx,_logger,nk,payload): stri
             started_at_ms:Date.now(),closed:false,valid:true,inventory_revives:0};
         const writes=[combatPouchWrite(objects.inventory,"player_inventory",ctx.userId,inventory),
             combatPouchWrite(objects.pouch,"player_combat_items",ctx.userId,pouch)];
-        if (mode==="ruins") {
+        if (mode==="ruins" || mode==="trial_tower") {
             run.combat_items_protocol=1;
             writes.push(combatPouchWrite(objects.stage,"player_stage_runs",ctx.userId,run));
         }
@@ -1143,7 +1166,7 @@ const settleCombatItems: nkruntime.RpcFunction = (ctx,_logger,nk,payload): strin
         // guard; return a terminal domain code before mutating or refunding it.
         // The caller may then forfeit that exact pouch without granting items.
         if (pouch.mode==="tribulation" || (pouch.mode==="campaign" && pouch.ledger_backed===true)) {
-            try { combatPouchRun(objects,pouch.mode,pouch.run_id,true); }
+            try { combatPouchRun(objects,pouch.mode,pouch.run_id,true,nk,ctx.userId); }
             catch(error) {
                 if (String(error.message||error)!=="RUN_INVALID") throw error;
                 return JSON.stringify({success:false,code:"ITEM_RUN_INVALID",
@@ -1152,14 +1175,14 @@ const settleCombatItems: nkruntime.RpcFunction = (ctx,_logger,nk,payload): strin
         }
         combatPouchValidate(pouch,req);
         const addedRevives=req.events.filter((e:any)=>pouch.items[e.item_id].effect.kind==="revive").length-pouch.inventory_revives;
-        const run=combatPouchRun(objects,pouch.mode,pouch.run_id,false);
+        const run=combatPouchRun(objects,pouch.mode,pouch.run_id,false,nk,ctx.userId);
         if (addedRevives>0 && Number(run.item_revives||0)+addedRevives>1) throw Error("ITEM_REVIVE_LIMIT");
         run.item_revives=Number(run.item_revives||0)+addedRevives;
         pouch.inventory_revives+=addedRevives;
         pouch.events=req.events; pouch.current=req.current;
         const writes=[combatPouchWrite(objects.pouch,"player_combat_items",ctx.userId,pouch)];
-        if (pouch.mode==="campaign" || pouch.mode==="ruins") writes.push(combatPouchWrite(objects.stage,"player_stage_runs",ctx.userId,run));
-        else writes.push(combatPouchWrite(objects.profile,"player_profiles",ctx.userId,objects.profile.value));
+        if (pouch.mode==="campaign" || pouch.mode==="ruins" || pouch.mode==="trial_tower") writes.push(combatPouchWrite(objects.stage,"player_stage_runs",ctx.userId,run));
+        else if (pouch.mode==="tribulation") writes.push(combatPouchWrite(objects.profile,"player_profiles",ctx.userId,objects.profile.value));
         if (req.close) {
             const inventory=objects.inventory.value;
             for (const id of Object.keys(pouch.items)) {

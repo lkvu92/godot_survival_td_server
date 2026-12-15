@@ -1,0 +1,12 @@
+{
+  "command": "node tests/test_multiserver_runtime.cjs --account-link-only",
+  "status": "PASS",
+  "scope": "disposable database, native Nakama, SQL commit functions",
+  "output": [
+    "Native smoke: provisioning isolated PostgreSQL and Nakama 3.24.2",
+    "Native smoke: runtime initialized; verifying authenticated scoped RPCs",
+    "PASS full CLI seed twice on migrated S1: legacy/scoped Storage, character, preference, registry and migration checkpoint unchanged",
+    "PASS post-link legacy writer blocked at deferred guard; opening balance retained",
+    "PASS legacy guard, conflicting scope rollback, multi-server atomic transfer, historical ledger and ticket replay"
+  ]
+}

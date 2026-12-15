@@ -333,6 +333,11 @@ function createGameConfigTables(nk: nkruntime.Nakama, logger: nkruntime.Logger) 
         )
     `, []);
 
+    nk.sqlExec(`CREATE TABLE IF NOT EXISTS admin_tribulation_profile_audit (
+        id TEXT PRIMARY KEY, actor TEXT NOT NULL, previous_config JSONB NOT NULL,
+        published_config JSONB NOT NULL, published_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`, []);
+
     // Published settings are immutable snapshots. Draft values can be edited in
     // remote_config_settings then published as the next release by backend ops.
     nk.sqlExec(`

@@ -1,0 +1,47 @@
+{
+  "TestTrialTowerBattle": {
+    "exit_code": 0,
+    "status": "PASS",
+    "markers": [
+      "PASS tower world: fixed 1800x3200 arena, separated spawn, following/clamped camera, fixed HUD/joystick, stable skill frame and kiting AI",
+      "PASS tower presentation: default-off debug, control-only pose, status clocks and VFX reuse/reset/budgets",
+      "PASS tower preparation: shared gameplay cards, 19 three-card rounds, duplicate rejection, immutable retry, separate builds and 5-to-1 countdown",
+      "PASS tower resize: phone, tall phone and tablet keep fixed geometry, positions, skill range and screen-space controls",
+      "PASS tower floor balance: configured HP/ATK/DEF and speed factors through the final floor, inverse CD, native growth and unchanged movement",
+      "PASS tower battle/HUD/controls: WASD/arrows, normalized 2D motion, shared bounds, AI/control/slow, dash/knockback, attached VFX, two-finger joystick/skills, pause and settlement UI"
+    ]
+  },
+  "TestTowerLogBudget": {
+    "exit_code": 0,
+    "markers": [
+      "C277 tower log budget: PASS"
+    ],
+    "status": "PASS"
+  },
+  "test_tribulation_four_kits": {
+    "exit_code": 0,
+    "input": "server/data/tribulation_config.json",
+    "checks": 351,
+    "failures": [],
+    "status": "PASS"
+  },
+  "test_tribulation_item_recovery": {
+    "exit_code": 0,
+    "markers": [
+      "C283_RECOVERY PASS: 224 checks, 0 failures"
+    ],
+    "status": "PASS"
+  },
+  "TestTowerCombatParity": {
+    "exit_code": 0,
+    "status": "PASS",
+    "markers": [
+      "PASS tower diagnostic trace: valid JSONL, raw/formula/HP fields, cast/projectile provenance, minimum floor, no false warnings and unchanged RNG/damage",
+      "PASS tower combat parity: actual skill-1 damage both ways, passive-3 freeze/lotus, faction-safe projectiles, bilateral domain and single-application passive stats"
+    ]
+  },
+  "test_match_wave_counters": {
+    "status": "PASS",
+    "marker": "C277 packed match wave counters: PASS"
+  }
+}

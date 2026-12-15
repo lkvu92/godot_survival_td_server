@@ -159,11 +159,27 @@ def collect_s3_usage(s3_client, bucket: str):
     }
 
 
-def capture_snapshot(pg_container: str, bucket: str, s3_endpoint: str):
+def capture_snapshot(pg_container: str, bucket: str, s3_endpoint: str, *, verify_receipts=False):
     load_local_s3_credentials()
     s3_client = boto3.client('s3', endpoint_url=s3_endpoint, region_name='us-east-1')
     with psycopg.connect(**_develop_db_config(), autocommit=True, row_factory=dict_row) as conn:
         pg_data = collect_pg_metrics(conn)
+        if verify_receipts:
+            # Full scan for migration 341. Only aggregate sizes leave PostgreSQL.
+            pg_data['packed_receipts'] = conn.execute("""
+                WITH decoded AS MATERIALIZED (
+                    SELECT coalesce(o.source, 'unknown') AS source,
+                           pg_column_size(r.packed_result) AS packed_bytes,
+                           public.pgp_sym_decrypt(r.packed_result, 'c277-receipt-v1') AS payload
+                      FROM log_economy.profile_command_receipt r
+                      LEFT JOIN log_economy.resource_operation o USING (operation_id)
+                     WHERE r.packed_result IS NOT NULL
+                )
+                SELECT source, count(*) AS receipts, count(payload::jsonb) AS valid_json,
+                       sum(packed_bytes) AS packed_bytes,
+                       sum(octet_length(payload)) AS json_text_bytes
+                  FROM decoded GROUP BY source ORDER BY source
+            """).fetchall()
     s3_data = collect_s3_usage(s3_client, bucket)
     cold_full = verify(container=pg_container, bucket=bucket, only_prunable=False)
     cold_prunable = verify(container=pg_container, bucket=bucket, only_prunable=True, retention_days=14)
@@ -186,9 +202,12 @@ def main():
     parser.add_argument('--bucket', default='c277-local-archive')
     parser.add_argument('--s3-endpoint', default='http://127.0.0.1:18333')
     parser.add_argument('--out', default='')
+    parser.add_argument('--verify-receipts', action='store_true',
+                        help='Decode every packed receipt and validate JSON (requires migration 341)')
     args = parser.parse_args()
 
-    snapshot = capture_snapshot(args.pg_container, args.bucket, args.s3_endpoint)
+    snapshot = capture_snapshot(args.pg_container, args.bucket, args.s3_endpoint,
+                                verify_receipts=args.verify_receipts)
     payload = json.dumps(snapshot, indent=2, ensure_ascii=False)
     if args.out:
         out_path = Path(args.out)

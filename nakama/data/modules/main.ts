@@ -460,6 +460,9 @@ function diagnosticRpc_admin_enemy_catalog_get(ctx: nkruntime.Context, logger: n
 function diagnosticRpc_admin_enemy_catalog_save(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return withRpcDiagnostics("admin_enemy_catalog_save", rpc_admin_enemy_catalog_save)(ctx, logger, nk, payload);
 }
+function diagnosticRpc_admin_enemy_catalog_batch(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_enemy_catalog_batch", rpc_admin_enemy_catalog_batch)(ctx, logger, nk, payload);
+}
 
 function diagnosticRpc_admin_enemy_catalog_delete(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return withRpcDiagnostics("admin_enemy_catalog_delete", rpc_admin_enemy_catalog_delete)(ctx, logger, nk, payload);
@@ -1343,6 +1346,7 @@ function InitModule(
     initializer.registerRpc("admin_enemy_catalog_list", diagnosticRpc_admin_enemy_catalog_list);
     initializer.registerRpc("admin_enemy_catalog_get", diagnosticRpc_admin_enemy_catalog_get);
     initializer.registerRpc("admin_enemy_catalog_save", diagnosticRpc_admin_enemy_catalog_save);
+    initializer.registerRpc("admin_enemy_catalog_batch", diagnosticRpc_admin_enemy_catalog_batch);
     initializer.registerRpc("admin_enemy_catalog_delete", diagnosticRpc_admin_enemy_catalog_delete);
     initializer.registerRpc("admin_enemy_visual_set_list", diagnosticRpc_admin_enemy_visual_set_list);
     initializer.registerRpc("admin_enemy_visual_set_get", diagnosticRpc_admin_enemy_visual_set_get);
@@ -1583,6 +1587,8 @@ function InitModule(
         catch(e){logger.warn('C308 boss stream worker startup failed: %s',String(e));}
     }
     initializer.registerRpc("admin_ruins_get", diagnosticRpc_admin_ruins_get);
+    initializer.registerRpc("admin_tribulation_get", rpcAdminTribulationGet);
+    initializer.registerRpc("admin_tribulation_publish", rpcAdminTribulationPublish);
     initializer.registerRpc("admin_ruins_publish", diagnosticRpc_admin_ruins_publish);
     initializer.registerRpc("start_ruins", linkedRpc_start_ruins);
     initializer.registerRpc("get_ruins_run", linkedRpc_get_ruins_run);

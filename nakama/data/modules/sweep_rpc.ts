@@ -159,6 +159,10 @@ function sweepWrite(nk:nkruntime.Nakama,userId:string,s:any,full:boolean,ctx?:nk
         if (bounty) writes.push(bounty);
     }
     if(s.towerDirty&&s.t)writes.push({collection:'player_trial_tower',key:'main',userId,value:s.tower,version:s.t.version,permissionRead:0,permissionWrite:0});
+    const staminaSpent=Math.max(0,Math.floor(Number(s.sweepStaminaSpent||0)));
+    s.sweepStaminaSpent=0;
+    const sweepSession=s.profile?.sweep;
+    const eventTriggers=staminaSpent>0&&sweepSession?[{type:'stamina_spent',amount:staminaSpent,context:{stage_id:String(sweepSession.stage_id||''),difficulty_id:String(sweepSession.level_id||'')}}]:undefined;
     if(ctx?.env?.LOG_ECONOMY_ENABLED==='true'){
         const session=s.profile.sweep;
         if(!session)throw Error('INVALID_SWEEP_TRANSITION');
@@ -167,13 +171,25 @@ function sweepWrite(nk:nkruntime.Nakama,userId:string,s:any,full:boolean,ctx?:nk
             completed_rounds:session.completed_rounds,status:session.status,start_request_id:session.request_id};
         const operation=economyProfileBegin(ctx,nk,'sweep_transition',JSON.stringify({request_id:requestId}),command);
         if(!operation)throw Error('ECONOMY_UNAVAILABLE');
-        if(operation.prior===null)economyProfileCommit(ctx,nk,operation,s.p.version,s.profile,
-            {success:true,session_id:session.session_id,state_version:session.state_version},
-            writes.slice(1).map(w=>({collection:w.collection,key:w.key,expected_version:w.version,value:w.value})));
+        if(eventTriggers&&ctx.env?.LOG_EVENT_PROGRESS_ENABLED==='true')operation.eventProgress=eventTriggers;
+        if(operation.prior===null){
+            economyProfileCommit(ctx,nk,operation,s.p.version,s.profile,
+                {success:true,session_id:session.session_id,state_version:session.state_version},
+                writes.slice(1).map(w=>({collection:w.collection,key:w.key,expected_version:w.version,value:w.value})));
+            if(eventTriggers&&ctx.env?.LOG_EVENT_PROGRESS_ENABLED!=='true'&&typeof eventRecord==='function'){
+                eventRecord(nk,userId,'stamina_spent',staminaSpent,eventTriggers[0].context,requestId);
+            }
+        }
         // A replay must return committed rewards and timestamps, not a speculative RNG plan.
         const committed=sweepRead(nk,userId);
         Object.assign(s,committed);
-    }else nk.storageWrite(writes);
+    }else{
+        nk.storageWrite(writes);
+        if(eventTriggers&&typeof eventRecord==='function'){
+            const refKey=sweepSession.session_id&&sweepSession.state_version?`sweep:${sweepSession.session_id}:${sweepSession.state_version}`:`sweep:${Date.now()}`;
+            eventRecord(nk,userId,'stamina_spent',staminaSpent,eventTriggers[0].context,refKey);
+        }
+    }
 }
 // C221: display levels 51–60 do not change the account/hero level cap.
 // The sixth campaign final shares the existing final-boss reward rules.
@@ -217,14 +233,17 @@ function sweepPreviewData(nk:nkruntime.Nakama,s:any,req:any):any {
     if(!s.profile.stage_grades||s.profile.stage_grades[stage+':'+mode]!=='S')throw new Error('STAGE_S_REQUIRED');
     const heroes=s.heroes.heroes||[];if(!heroes.some((h:any)=>h.hero_id===req.hero_id&&h.owned===true))throw new Error('HERO_NOT_OWNED');
     const stages=nk.sqlQuery('SELECT exp_weight, is_boss, arc_id FROM game_stages WHERE id = $1',[stage]);
-    const levels=nk.sqlQuery('SELECT exp_multiplier, gold_reward, loot_table, boss_loot_table FROM game_stage_levels WHERE stage_id = $1 AND level_id = $2',[stage,mode]);
+    const levels=nk.sqlQuery('SELECT stamina_cost, exp_multiplier, gold_reward, loot_table, boss_loot_table FROM game_stage_levels WHERE stage_id = $1 AND level_id = $2',[stage,mode]);
     if(!stages.length||!levels.length||stages[0].arc_id==='arc_0'||stage==='stage_0_admin_test'||['normal','epic','legend'].indexOf(mode)<0)throw new Error('INVALID_STAGE');
     if(!progressionArcModeAllowed(nk,s.profile,stage,mode))throw new Error('ARC_MODE_LOCKED');
     const level=levels[0],items=sweepRewardTable(nk,stage,mode,stages[0],level,'S');
+    const defaultCost=mode==='legend'?3:(mode==='epic'?2:1);
+    const staminaCost=Math.max(1,Number(level.stamina_cost??defaultCost)||defaultCost);
     const exp=Math.max(0,Math.round(progressionMaxStageBaseExp(nk,stage)*Number(stages[0].exp_weight||1)*Number(level.exp_multiplier||1)));
     const held=sweepActive(s.profile)?Number(s.profile.sweep.reserved_tickets||0):0;
     const staminaHeld=sweepActive(s.profile)?Number(s.profile.sweep.reserved_stamina||0):0;
-    return {items,exp,modifiers:{exp:progressionGameplayBoostMultiplier(s.profile,'exp'),gold:progressionGameplayBoostMultiplier(s.profile,'gold')},round_duration_ms:c.round_duration_ms,max_rounds:Math.max(0,Math.min(c.max_rounds,sweepCount(s.inventory.items||[])-held,Math.floor(Number(s.profile.stamina||0))-staminaHeld)),arc_id:stages[0].arc_id,is_boss:stages[0].is_boss,config:c};
+    const maxByStamina=Math.floor(Math.max(0,Number(s.profile.stamina||0)-staminaHeld)/staminaCost);
+    return {items,exp,stamina_cost:staminaCost,modifiers:{exp:progressionGameplayBoostMultiplier(s.profile,'exp'),gold:progressionGameplayBoostMultiplier(s.profile,'gold')},round_duration_ms:c.round_duration_ms,max_rounds:Math.max(0,Math.min(c.max_rounds,sweepCount(s.inventory.items||[])-held,maxByStamina)),arc_id:stages[0].arc_id,is_boss:stages[0].is_boss,config:c};
 }
 function sweepRoll(items:any[]):any[] {
     const out=items.filter(r=>r.group!=='rune'&&r.group!=='fragment'&&Math.random()<Math.max(0,Math.min(1,Number(r.drop_rate||0)))).map(r=>Object.assign({},r));
@@ -266,7 +285,9 @@ function sweepProcess(nk:nkruntime.Nakama,userId:string,logger:nkruntime.Logger,
             if(session.cancel_at_ms!==undefined||session.completed_rounds>=session.total_rounds){session.status=session.cancel_at_ms!==undefined?'cancelled':'completed';session.reserved_tickets=0;session.reserved_stamina=0;session.reserved_entries=0;session.state_version++;delete s.profile.activity;sweepRefreshStamina(nk,s.profile,nowMs);if(!atomicState)sweepWrite(nk,userId,s,false,ctx);}
             return session;
         }
-        const towerMode=session.sweep_type==='tower',ticket=towerMode?TOWER_SWEEP_TICKET:SWEEP_TICKET,staminaCost=towerMode?2:1;
+        const towerMode=session.sweep_type==='tower',ticket=towerMode?TOWER_SWEEP_TICKET:SWEEP_TICKET;
+        const defaultCampaignCost=session.level_id==='legend'?3:(session.level_id==='epic'?2:1);
+        const staminaCost=towerMode?2:Math.max(1,Number(session.config_snapshot?.stamina_cost??defaultCampaignCost)||defaultCampaignCost);
         const items=s.inventory.items||[],held=sweepCount(items,ticket);
         if(held<1||Number(s.profile.stamina||0)<staminaCost||(towerMode&&(!s.t||Number(s.tower.tickets||0)<1)))throw new Error('RESERVATION_CORRUPTED');
         let debit=1;for(let k=items.length-1;k>=0&&debit;k--){if(items[k].item_id!==ticket)continue;const n=Math.min(debit,Number(items[k].quantity));items[k].quantity-=n;debit-=n;if(items[k].quantity<=0)items.splice(k,1);}
@@ -290,7 +311,8 @@ function sweepProcess(nk:nkruntime.Nakama,userId:string,logger:nkruntime.Logger,
         let level=Number(hero.level||1),xp=Number(hero.exp||0)+exp,next=progressionNextHeroExp(nk,level);
         while(level<Math.min(progressionMaxHeroLevel(nk),s.profile.level)&&next>0&&xp>=next){xp-=next;level++;next=progressionNextHeroExp(nk,level);}
         hero.level=level;hero.exp=level>=progressionMaxHeroLevel(nk)?0:Math.min(xp,next);hero.next_level_exp=level>=progressionMaxHeroLevel(nk)?0:next;hero.current_attribute=progressionHeroAttributes(nk,session.hero_id,level);
-        session.completed_rounds++;session.reserved_tickets--;session.reserved_stamina-=staminaCost;session.state_version++;
+        session.completed_rounds++;session.reserved_tickets--;session.reserved_stamina=Math.max(0,Number(session.reserved_stamina||0)-staminaCost);session.state_version++;
+        s.sweepStaminaSpent=(s.sweepStaminaSpent||0)+staminaCost;
         if (!towerMode) {
             s.bountyRounds = (s.bountyRounds || 0) + 1;
             s.bountyTime = nowMs;
@@ -359,7 +381,8 @@ const startSweep=sweepRpc((ctx:any,_logger:any,nk:any,req:any)=>{
     if(sweepCombatInProgress(run,s.profile))throw new Error('COMBAT_ACTIVE');
     const preview=sweepPreviewData(nk,s,req),rounds=Number(req.rounds);
     if(!Number.isSafeInteger(rounds)||rounds<1||rounds>preview.max_rounds)throw new Error('INSUFFICIENT_TICKETS_OR_STAMINA');
-    const now=Date.now();s.profile.sweep={session_id:nk.uuidv4(),request_id:req.request_id,stage_id:req.stage_id,level_id:req.level_id,hero_id:req.hero_id,arc_id:preview.arc_id,is_boss:preview.is_boss,total_rounds:rounds,completed_rounds:0,started_at_ms:now,next_due_at_ms:now+preview.round_duration_ms,status:'running',reserved_tickets:rounds,reserved_stamina:rounds,config_snapshot:preview,server_exp_multiplier_bps:typeof progressionServerExpBps==='function'?progressionServerExpBps(nk):10000,state_version:1,receipts:[]};
+    const unitStamina=Math.max(1,Number(preview.stamina_cost||(req.sweep_type==='tower'?2:1)));
+    const now=Date.now();s.profile.sweep={session_id:nk.uuidv4(),request_id:req.request_id,stage_id:req.stage_id,level_id:req.level_id,hero_id:req.hero_id,arc_id:preview.arc_id,is_boss:preview.is_boss,total_rounds:rounds,completed_rounds:0,started_at_ms:now,next_due_at_ms:now+preview.round_duration_ms,status:'running',reserved_tickets:rounds,reserved_stamina:rounds*unitStamina,config_snapshot:preview,server_exp_multiplier_bps:typeof progressionServerExpBps==='function'?progressionServerExpBps(nk):10000,state_version:1,receipts:[]};
     if(req.sweep_type==='tower')Object.assign(s.profile.sweep,{sweep_type:'tower',floor:req.floor,stage_id:'stage_trial_tower',level_id:'floor_'+req.floor,reserved_entries:rounds,reserved_stamina:rounds*2});
     s.profile.activity={type:'sweeping',activity_id:s.profile.sweep.session_id};s.profile.sweep_request_ids=(s.profile.sweep_request_ids||[]).concat([req.request_id]).slice(-100);
     s.extraWrites=[sweepRequestReceiptWrite(receipt,fingerprint,{session_id:s.profile.sweep.session_id,created_at:now})];

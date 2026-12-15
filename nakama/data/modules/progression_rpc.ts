@@ -527,6 +527,7 @@ function ruinsConfigArcs(config: any, now: number, ranks: any = {}): any[]|null 
                 || stage.boss_elements.some((v: string) => !["metal", "wood", "water", "fire", "earth"].includes(v))
                 || !["hp", "atk", "def"].every(key => Number.isFinite(stage.boss_base?.[key]) && stage.boss_base[key] > 0
                     && Number.isFinite(stage.boss_growth?.[key]) && stage.boss_growth[key] >= 0)
+                || (stage.balance_x !== undefined && !validStatBalance(stage.balance_x))
                 || (stage.boss_base?.move_speed !== undefined && (!Number.isFinite(stage.boss_base.move_speed) || stage.boss_base.move_speed <= 0))
                 || !Array.isArray(stage.grades) || stage.grades.length !== 3) return null;
             const combatLevel = stage.combat_level ?? 20;
@@ -582,7 +583,7 @@ function ruinsConfigArcs(config: any, now: number, ranks: any = {}): any[]|null 
             }
             stageIds.push(stage.id);
             stages.push({id: stage.id, display_name: stage.display_name, boss_id:stage.boss_id,
-                boss_elements:stage.boss_elements, boss_base:stage.boss_base, boss_growth:stage.boss_growth,
+                boss_elements:stage.boss_elements, boss_base:stage.boss_base, boss_growth:stage.boss_growth, balance_x:stage.balance_x,
                 arena:stage.arena, combat_level:combatLevel, preparation_mode:preparationMode, gameplay_mode:gameplayMode, waves, grades});
         }
         ids.push(arc.id);
@@ -661,6 +662,55 @@ function ruinsAdminDocument(config: any, revision: string): any {
         id:arc.id, display_name:arc.display_name, enabled:arc.enabled, is_open:arc.is_open, opens_at_ms:arc.opens_at_ms,
         closes_at_ms:arc.closes_at_ms, next_open_at_ms:arc.next_open_at_ms,
     }))};
+}
+
+function rpcAdminTribulationGet(ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkruntime.Nakama, _payload: string): string {
+    if (!isConfigAdmin(ctx)) throw {message:"Forbidden",code:7};
+    const row = nk.sqlQuery("SELECT payload,md5(payload::text) AS revision FROM game_content_configs WHERE id='tribulation' AND active",[])[0];
+    return row ? JSON.stringify({success:true,data:{config:parseJsonb(row.payload),revision:String(row.revision)}})
+        : JSON.stringify({success:false,code:404,message:"Chưa có cấu hình Thiên Kiếp."});
+}
+
+function rpcAdminTribulationPublish(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    if (!isConfigAdmin(ctx)) throw {message:"Forbidden",code:7};
+    const fail=(code:number,message:string)=>JSON.stringify({success:false,code,message});
+    let request:any;
+    try { if(payload.length>20000)throw Error();request=JSON.parse(payload); } catch(_e){return fail(400,"Yêu cầu không hợp lệ.");}
+    if(!request||typeof request.expected_revision!=="string"||!/^[0-9a-f]{32}$/.test(request.expected_revision)
+        ||!Array.isArray(request.boss_profiles)||request.boss_profiles.length!==9
+        ||!Array.isArray(request.forms)||request.forms.length!==4)return fail(400,"Danh sách boss không hợp lệ.");
+    for(let index=0;index<9;index++){
+        const profile=request.boss_profiles[index];
+        if(!profile||typeof profile!=="object"||Array.isArray(profile)||profile.user_level!==9+index*10)return fail(422,"Mốc cấp boss không hợp lệ.");
+        for(const key of ["base_hp","base_atk","base_def","hp_step","atk_step","def_step"]){
+            const value=profile[key];
+            if(typeof value!=="number"||!Number.isFinite(value)||value<(["base_hp","base_atk"].includes(key)?1:0)
+                ||value>(key.endsWith("_step")?1:1e12))return fail(422,"Chỉ số boss không hợp lệ: "+key);
+        }
+    }
+    for(let index=0;index<4;index++){
+        const form=request.forms[index];
+        if(!form||form.id!=="tribulation_loi_linh_"+(index+1)||typeof form.display_name!=="string"
+            ||!form.display_name.trim()||!validStatBalance(form.balance_x||[]))return fail(422,"Balance X Lôi Linh không hợp lệ.");
+    }
+    const prior=nk.sqlQuery("SELECT payload FROM game_content_configs WHERE id='tribulation' AND active AND md5(payload::text)=$1",[request.expected_revision])[0];
+    if(!prior)return fail(409,"Cấu hình đã thay đổi. Hãy tải lại trước khi publish.");
+    const old=parseJsonb(prior.payload);
+    const forms=request.forms.map((form:any,index:number)=>({...old.forms[index],balance_x:form.balance_x||[]}));
+    const replacement=JSON.stringify({boss_profiles:request.boss_profiles,forms});
+    const result=nk.sqlQuery(`WITH prior AS (
+        SELECT payload FROM game_content_configs WHERE id='tribulation' AND active AND md5(payload::text)=$1 FOR UPDATE
+    ), updated AS (
+        UPDATE game_content_configs SET payload=(SELECT payload FROM prior)||$2::jsonb,updated_at=NOW()
+        WHERE id='tribulation' AND active AND EXISTS(SELECT 1 FROM prior) RETURNING payload
+    ), audited AS (
+        INSERT INTO admin_tribulation_profile_audit(id,actor,previous_config,published_config)
+        SELECT $3,$4,(SELECT payload FROM prior),payload FROM updated RETURNING published_config
+    ) SELECT published_config AS payload,md5(published_config::text) AS revision FROM audited`,
+        [request.expected_revision,replacement,nk.uuidv4(),ctx.userId||"admin"])[0];
+    if(!result)return fail(409,"Cấu hình đã thay đổi. Hãy tải lại trước khi publish.");
+    logger.info(JSON.stringify({event:"tribulation.admin.profiles_published",actor:ctx.userId,revision:String(result.revision)}));
+    return JSON.stringify({success:true,data:{config:parseJsonb(result.payload),revision:String(result.revision)}});
 }
 
 function rpcAdminRuinsGet(ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkruntime.Nakama, _payload: string): string {
@@ -851,7 +901,9 @@ function ruinsCombatSnapshot(nk: nkruntime.Nakama, profile: any, items: any[], o
     if (!(attributes.hp > 0) || !(attributes.atk > 0) || Object.keys(attributes).some(key => !Number.isFinite(attributes[key])))
         return null;
     const boss: any = {};
-    for (const key of ["hp", "atk", "def"]) boss[key] = stage.boss_base[key] + (grade.boss_level - 1) * stage.boss_growth[key];
+    const growthLevel = Array.isArray(stage.balance_x) && stage.balance_x.length
+        ? statBalanceLevelFactor(stage.balance_x,grade.boss_level) : grade.boss_level-1;
+    for (const key of ["hp", "atk", "def"]) boss[key] = stage.boss_base[key] + growthLevel * stage.boss_growth[key];
     boss.move_speed = stage.boss_base.move_speed ?? 260;
     return {attributes, boss_attributes:boss, arena, meridian_snapshot:meridianSnap,
         ...(hero?.balance_x !== undefined ? { hero_growth_input: { balance_x:cpArray(hero.balance_x), level_up_stats:cpObject(hero.level_up_stats) } } : {}),
@@ -1545,6 +1597,7 @@ function finishTrialTower(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkrun
     if(run.run_id!==req.run_id||run.stage_id!=='stage_trial_tower')return fail('RUN_MISMATCH','Trận không hợp lệ.');
     if(run.status==='settled')return run.result===req.result?JSON.stringify({success:true,duplicate:true,result:run.result,highest_cleared:tower.highest_cleared,rewards:run.tower_rewards||[],rewards_granted:run.tower_rewards!==undefined}):fail('RESULT_CONFLICT','Trận đã kết thúc.');
     if(run.status!=='active')return fail('RUN_CLOSED','Trận đã kết thúc.');
+    if(!combatSettlementItemsReady(nk,ctx.userId,run,req.result==='abandon'))return fail('ITEM_RESULT_REJECTED','Cần đối soát túi vật phẩm trước khi kết toán.');
     if(req.result!=='abandon') {
         if(run.phase!=='countdown'||!Number.isFinite(run.combat_started_at_ms)||Date.now()<run.combat_started_at_ms)return fail('NOT_STARTED','Trận chưa bắt đầu.');
         if(Date.now()>run.expires_at_ms)return fail('RUN_EXPIRED','Trận đã hết hạn.');

@@ -45,14 +45,26 @@ def main():
         conn.execute(sql.SQL('CREATE DATABASE {}').format(sql.Identifier(name)));created=True
     try:
         with psycopg.connect(dsn,autocommit=True,row_factory=dict_row,connect_timeout=5) as conn:
-            for filename in ['277_economy.sql','277_resource_export.sql','277_archive_query.sql','277_compaction_jobs.sql','277_cold_archive_retention.sql','344_retired_operation_key.sql']:
+            sys.path.insert(0, str(ROOT / 'tests'))
+            from test_c277_r1_r4_r6_sql import BASE_MIGRATIONS, setup_minimal_public_tables
+            setup_minimal_public_tables(conn)
+            for filename in [*BASE_MIGRATIONS,'277_cold_archive_retention.sql','341_profile_receipt_compression.sql','344_retired_operation_key.sql']:
                 conn.execute((ROOT/'migrations'/filename).read_text(encoding='utf-8'))
             migration=(ROOT/'migrations/277_compactor_role.sql').read_text(encoding='utf-8')
             conn.execute('\n'.join(l for l in migration.splitlines() if not l.startswith('\\')).replace(":'compactor_role'","'ttl_log_compactor'"))
             today=datetime.now(timezone.utc).date();day=today-timedelta(days=90);week=day-timedelta(days=day.weekday());cutoff=today-timedelta(days=60)
-            owner=uuid.uuid4();scope='fixture:g1';op='r5-r6-'+suffix
+            owner=uuid.uuid4();scope='s002:g1'
+            winner=uuid.uuid4()
+            conn.execute("INSERT INTO public.users(id,username) VALUES(%s,'original'),(%s,'winner')",(owner,winner))
+            conn.execute("INSERT INTO public.game_servers(server_id) VALUES('s002')")
+            conn.execute("""INSERT INTO log_economy.resource_profile_scope(user_id,scope,storage_key,imported_version)
+                            VALUES(%s,%s,'s002:g1:main','v1')""",(owner,scope))
+            op=conn.execute("SELECT log_economy.profile_command_key(%s,%s,'opening','fixture') AS id",
+                            (owner,scope)).fetchone()['id']
             conn.execute('SELECT log_economy.ensure_week(%s)',(day,))
-            conn.execute("INSERT INTO log_economy.resource_operation(operation_id,user_id,scope,source,ref_id,request_hash,op_date,result,ledger_entry_count) VALUES(%s,%s,%s,'opening','fixture','fixture',%s,'{}',1)",(op,owner,scope,day))
+            conn.execute("""INSERT INTO log_economy.resource_operation(operation_id,user_id,scope,source,ref_id,request_hash,op_date,result,ledger_entry_count,command_hash)
+                         VALUES(%s,%s,%s,'opening','fixture','fixture',%s,'{}',1,
+                         encode(sha256(convert_to('{"gold":10}'::jsonb::text,'UTF8')),'hex'))""",(op,owner,scope,day))
             conn.execute("INSERT INTO log_economy.resource_balance VALUES(%s,%s,'currency','gold',10)",(owner,scope))
             conn.execute("INSERT INTO log_economy.resource_ledger(operation_id,entry_no,op_date,user_id,scope,asset_type,asset_id,delta,balance_after) VALUES(%s,1,%s,%s,%s,'currency','gold',10,10)",(op,day,owner,scope))
             from logging_cold_archive_worker import _fetch_rows, _encode_parquet, _sha
@@ -118,6 +130,22 @@ def main():
             else:raise RuntimeError('RETIRED_OPERATION_REPLAY_ALLOWED')
             assert conn.execute('SELECT balance FROM log_economy.resource_balance').fetchone()['balance']==10
             report['checks'].append({'stage':'cold_operation_export_and_duplicate_insert_blocked','status':'PASS'})
+            linked=conn.execute('SELECT log_economy.transfer_account_economy(%s,%s,%s) AS result',
+                                (uuid.uuid4(),winner,owner)).fetchone()['result']
+            assert linked['transferred'] and linked['scopes']==1
+            lookup="SELECT log_economy.profile_command_result(%s,%s,'opening','fixture',%s::jsonb) AS result"
+            for value,expected in [(10,'OPERATION_RECEIPT_EXPIRED'),(11,'OPERATION_CONFLICT')]:
+                try:
+                    conn.execute(lookup,(winner,scope,json.dumps({'gold':value})))
+                except psycopg.Error as error:
+                    if error.diag.message_primary!=expected:raise
+                else:raise RuntimeError('RETIRED_ALIAS_REPLAY_ALLOWED')
+            conn.execute("UPDATE public.game_servers SET generation=2 WHERE server_id='s002'")
+            assert conn.execute(lookup,(winner,'s002:g2','{"gold":10}')).fetchone()['result'] is None
+            assert conn.execute("SELECT count(*) AS n FROM log_economy.resource_operation").fetchone()['n']==0
+            assert conn.execute("SELECT user_id,scope,balance FROM log_economy.resource_balance").fetchall()==[
+                dict(user_id=winner,scope=scope,balance=10)]
+            report['checks'].append({'stage':'retired_key_alias_expiry_conflict_and_generation_isolation','status':'PASS'})
         report['status']='PASS'
     finally:
         if created:

@@ -191,13 +191,21 @@ const keepAlive=setInterval(()=>{},1000);
   sql(`INSERT INTO users(id,username,google_id) VALUES('${loser}','google_fixture','verified_google_fixture');
     INSERT INTO game_servers(server_id,display_name,status,config_version) VALUES('s004','S4','open',1);
     INSERT INTO player_characters(account_id,server_id,generation,status) VALUES('${loser}','s004',1,'ready');
-    INSERT INTO storage(collection,key,user_id,value,version,read,write) VALUES('player_profiles','s004:g1:main','${loser}','{"display_name":"Google S4","level":4}','google-v1',0,0);
+    INSERT INTO storage(collection,key,user_id,value,version,read,write) VALUES('player_profiles','s004:g1:main','${loser}','{"display_name":"Google S4","level":4,"resources":{"gold":500}}','google-v1',0,0);
+    INSERT INTO storage(collection,key,user_id,value,version,read,write) VALUES('player_inventory','s004:g1:items','${loser}','{"items":[]}','google-inv-v1',0,0);
     INSERT INTO account_link_intents(id,initiator,other_id,google_id,identity_snapshot,versions,finance_snapshot,multi_snapshot)
     SELECT '${ticket}','${uid}','${loser}','verified_google_fixture',
       (SELECT jsonb_object_agg(id::TEXT,jsonb_build_object('email',email,'google',google_id,'password',password,'custom',custom_id,'disabled',disable_time)) FROM users WHERE id IN('${uid}','${loser}')),
       (SELECT jsonb_object_agg(user_id::TEXT||'/'||collection||'/'||key,version) FROM storage WHERE user_id IN('${uid}','${loser}')),
       account_link_finance_snapshot('${uid}','${loser}'),multi_account_link_snapshot('${uid}','${loser}');`);
-  sql(fs.readFileSync(path.join(root,'migrations/277_economy.sql'),'utf8'));
+  for(const file of ['277_economy','277_match_sessions','277_roadmap_catalog','277_roadmap_sessions',
+    '277_snapshot_pack_catalog','277_snapshot_pack_sessions','277_storage_bridge','277_profile_commands',
+    '277_resource_export','277_archive_query','277_admin_profile_audit','277_admin_audit_atomic',
+    '277_account_link_transfer','341_profile_receipt_compression','344_retired_operation_key'])
+    sql(fs.readFileSync(path.join(root,'migrations',file+'.sql'),'utf8'));
+  sql(`SELECT log_economy.ensure_week(current_date);
+    SELECT log_economy.import_profile_resources('${loser}','s004:g1','s004:g1:main','google-v1');
+    SELECT log_economy.enable_projection_guard('${loser}','s004:g1');`);
   sql(`BEGIN;
     INSERT INTO log_economy.resource_operation(operation_id,user_id,scope,source,ref_id,request_hash,op_date,result)
     VALUES('link-guard-fixture','${loser}','s004:g1','test','fixture','fixture',current_date,'{}');
@@ -209,11 +217,13 @@ const keepAlive=setInterval(()=>{},1000);
       EXCEPTION WHEN raise_exception THEN
         IF SQLERRM <> 'ACCOUNT_LINK_ECONOMY_TRANSFER_REQUIRED' THEN RAISE; END IF;
       END;
+      INSERT INTO log_economy.resource_profile_scope(user_id,scope,storage_key,imported_version)
+        VALUES('${uid}','s004:g1','s004:g1:main','conflicting');
       BEGIN
         PERFORM commit_multi_google_account_link('${ticket}','${uid}','${uid}');
-        RAISE EXCEPTION 'Multi-server link accepted a C277 account';
+        RAISE EXCEPTION 'Multi-server link accepted overlapping scopes';
       EXCEPTION WHEN raise_exception THEN
-        IF SQLERRM <> 'ACCOUNT_LINK_ECONOMY_TRANSFER_REQUIRED' THEN RAISE; END IF;
+        IF SQLERRM <> 'CHARACTER_SERVER_CONFLICT_REJECTED' THEN RAISE; END IF;
       END;
       IF EXISTS(SELECT 1 FROM storage WHERE user_id='${uid}' AND key='s004:g1:main')
         OR NOT EXISTS(SELECT 1 FROM log_economy.resource_operation WHERE operation_id='link-guard-fixture' AND user_id='${loser}')
@@ -228,7 +238,24 @@ const keepAlive=setInterval(()=>{},1000);
   assert.equal(sql(`SELECT status FROM player_characters WHERE account_id='${uid}' AND server_id='s004'`),'ready');
   assert.equal(sql(`SELECT google_id FROM users WHERE id='${uid}'`),'verified_google_fixture');
   assert.equal(sql(`SELECT status FROM account_link_state WHERE user_id='${loser}'`),'archived');
-  console.log('PASS legacy and multi-server link reject C277 ownership changes atomically');
+  assert.equal(sql(`SELECT balance FROM log_economy.resource_balance WHERE user_id='${uid}' AND scope='s004:g1' AND asset_id='gold'`),'500');
+  assert.equal(sql(`SELECT projection_guard_enabled FROM log_economy.resource_profile_scope WHERE user_id='${uid}' AND scope='s004:g1'`),'t');
+  assert.equal(sql(`SELECT sum(delta) FROM log_economy.resource_ledger WHERE user_id='${loser}' AND scope='s004:g1' AND asset_id='gold'`),'500');
+  assert.equal(sql(`SELECT log_economy.resolve_canonical_owner('${loser}')`),uid);
+  sql(`DO $guard$
+    BEGIN
+      BEGIN
+        UPDATE storage SET value=jsonb_set(value,'{resources,gold}','501')
+          WHERE collection='player_profiles' AND user_id='${uid}' AND key='s004:g1:main';
+        SET CONSTRAINTS ALL IMMEDIATE;
+        RAISE EXCEPTION 'Legacy writer changed a transferred balance';
+      EXCEPTION WHEN raise_exception THEN
+        IF SQLERRM <> 'ECONOMY_PROJECTION_GUARD_DRIFT' THEN RAISE; END IF;
+      END;
+    END $guard$;`);
+  assert.equal(sql(`SELECT value#>>'{resources,gold}' FROM storage WHERE collection='player_profiles' AND user_id='${uid}' AND key='s004:g1:main'`),'500');
+  console.log('PASS post-link legacy writer blocked at deferred guard; opening balance retained');
+  console.log('PASS legacy guard, conflicting scope rollback, multi-server atomic transfer, historical ledger and ticket replay');
   if(accountLinkOnly)return;
   assert.equal(sql("SELECT value->>'display_name' FROM storage WHERE collection='player_profiles' AND key='s002:g1:main'"),'S2 sentinel');
   assert.equal(sql("SELECT value->>'display_name' FROM storage WHERE collection='player_profiles' AND key='main'"),'Legacy sentinel');

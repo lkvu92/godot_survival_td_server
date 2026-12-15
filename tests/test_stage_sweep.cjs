@@ -245,6 +245,76 @@ assert.equal(profile().resources.gems,0);
 nk.sqlQuery=queries;
 console.log('PASS one 100-round commit with eight real profile loads interleaved before CAS');
 
+// Difficulty-scaled sweep stamina cost (normal=1, epic=2, legend=3) & Huyền Thưởng stamina_spent tracking.
+const baseSql=nk.sqlQuery;
+const recordedEvents=[];
+c.eventRecord=(_nk,_userId,type,amount,context)=>{recordedEvents.push({type,amount,context});};
+nk.sqlQuery=(sql,args)=>{
+ if(sql.includes('FROM game_stage_levels')){
+  const levelId=Array.isArray(args)?args[1]:'normal';
+  const cost=levelId==='legend'?3:(levelId==='epic'?2:1);
+  return[{stamina_cost:cost,exp_multiplier:1,gold_reward:10,loot_table:[{item_id:'material',base_quantity:10,min_qty:1,max_qty:20,drop_rate:1}],boss_loot_table:[]}];
+ }
+ return baseSql(sql,args);
+};
+reset();
+profile().stage_grades={'stage_1_1:normal':'S','stage_1_1:epic':'S','stage_1_1:legend':'S'};
+profile().stamina=10;
+const epicPreview=rpc('previewSweep',{stage_id:'stage_1_1',level_id:'epic',hero_id:'hero'});
+assert(epicPreview.success,JSON.stringify(epicPreview));
+assert.equal(epicPreview.preview.stamina_cost,2);
+assert.equal(epicPreview.preview.max_rounds,5,'10 stamina / 2 per epic round = 5 max rounds');
+const legendPreview=rpc('previewSweep',{stage_id:'stage_1_1',level_id:'legend',hero_id:'hero'});
+assert(legendPreview.success,JSON.stringify(legendPreview));
+assert.equal(legendPreview.preview.stamina_cost,3);
+assert.equal(legendPreview.preview.max_rounds,3,'10 stamina / 3 per legend round = 3 max rounds');
+
+recordedEvents.length=0;
+const epicSession=rpc('startSweep',{stage_id:'stage_1_1',level_id:'epic',hero_id:'hero',rounds:3,request_id:'epic_req_'+(++sequence)});
+assert(epicSession.success,JSON.stringify(epicSession));
+assert.equal(epicSession.session.reserved_stamina,6,'epic 3 rounds reserves 6 stamina');
+now+=90000;process();
+assert.equal(profile().stamina,8,'1 epic sweep round deducts 2 stamina');
+assert.equal(profile().sweep.reserved_stamina,4);
+assert.deepEqual(recordedEvents.map(e=>({type:e.type,amount:e.amount})),[{type:'stamina_spent',amount:2}]);
+profile().resources.gems=20;
+const epicFinish=rpc('finishSweep',{session_id:epicSession.session.session_id,max_cost_gems:10});
+assert(epicFinish.success,JSON.stringify(epicFinish));
+assert.equal(profile().stamina,4,'3 epic rounds total deduct 6 stamina');
+assert.equal(recordedEvents.reduce((sum,e)=>sum+e.amount,0),6,'Huyền Thưởng stamina_spent totals 6 for 3 epic rounds');
+
+reset();
+profile().stage_grades={'stage_1_1:normal':'S','stage_1_1:epic':'S','stage_1_1:legend':'S'};
+profile().stamina=10;profile().resources.gems=30;
+recordedEvents.length=0;
+const legendSession=rpc('startSweep',{stage_id:'stage_1_1',level_id:'legend',hero_id:'hero',rounds:3,request_id:'legend_req_'+(++sequence)});
+assert(legendSession.success,JSON.stringify(legendSession));
+assert.equal(legendSession.session.reserved_stamina,9,'legend 3 rounds reserves 9 stamina');
+const legendFinish=rpc('finishSweep',{session_id:legendSession.session.session_id,max_cost_gems:15});
+assert(legendFinish.success,JSON.stringify(legendFinish));
+assert.equal(profile().stamina,1,'3 legend rounds total deduct 9 stamina');
+assert.deepEqual(recordedEvents.map(e=>({type:e.type,amount:e.amount})),[{type:'stamina_spent',amount:9}]);
+
+// Atomic economy + eventProgress path (LOG_ECONOMY_ENABLED=true & LOG_EVENT_PROGRESS_ENABLED=true)
+reset();
+profile().stage_grades={'stage_1_1:legend':'S'};
+profile().stamina=10;profile().resources.gems=30;
+const committedEventTriggers=[];
+c.economyProfileBegin=(_ctx,_nk,_source,_payload,_command)=>({scope:'legacy',requestId:'r',source:'sweep_transition',command:{},prior:null});
+c.economyProfileCommit=(_ctx,_nk,op,_v,nextProfile,_resp,_extras)=>{
+ if(op.eventProgress)committedEventTriggers.push(...op.eventProgress);
+ row('player_profiles','main',nextProfile);
+ return JSON.stringify({success:true});
+};
+const logCtx={userId:'u',env:{LOG_ECONOMY_ENABLED:'true',LOG_EVENT_PROGRESS_ENABLED:'true'}};
+const startLog=JSON.parse(fn('startSweep')(logCtx,logger,nk,JSON.stringify({stage_id:'stage_1_1',level_id:'legend',hero_id:'hero',rounds:2,request_id:'log_legend_'+(++sequence)})));
+assert(startLog.success,JSON.stringify(startLog));
+assert.equal(committedEventTriggers.length,0,'startSweep must not emit stamina_spent before rounds complete');
+const finishLog=JSON.parse(fn('finishSweep')(logCtx,logger,nk,JSON.stringify({session_id:startLog.session.session_id,max_cost_gems:10})));
+assert(finishLog.success,JSON.stringify(finishLog));
+assert.deepEqual(committedEventTriggers,[{type:'stamina_spent',amount:6,context:{stage_id:'stage_1_1',difficulty_id:'legend'}}]);
+nk.sqlQuery=baseSql;
+console.log('PASS difficulty sweep stamina & Huyền Thưởng stamina_spent tracking: normal=1, epic=2, legend=3, atomic eventProgress');
 
 // Catalog projection must not re-read/re-decode published rules for every loot line.
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../nakama/data/modules/build/config_rpc.js'),'utf8'),c);

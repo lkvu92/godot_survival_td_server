@@ -11,8 +11,8 @@ import {policy} from './archive-policy.fixture.js';
 
 test('C232 on real Nakama 3.24.2 / PostgreSQL: registration races, scanners, legacy proof and multi-server deletion',
  {skip:process.env.C232_INTEGRATION!=='true',timeout:120000},async t=>{
- const mails=[], env={...process.env,PGHOST:'127.0.0.1',PGPORT:'25433',PGDATABASE:'nakama',PGUSER:'postgres',PGPASSWORD:'c232-isolated-test-only',ACCOUNT_RETENTION_KEY:'c'.repeat(64),ACCOUNT_RETENTION_KEY_ID:policy.retention_key_id,
-   ACCOUNT_IDENTITY_SECRET:'a'.repeat(64),ACCOUNT_IDENTITY_OUTBOX_KEY:'b'.repeat(64),NAKAMA_HTTP_KEY:'c232-test-http',NAKAMA_URL:'http://127.0.0.1:27350',
+ const mails=[], env={...process.env,PGHOST:process.env.C232_PGHOST||'127.0.0.1',PGPORT:process.env.C232_PGPORT||'25433',PGDATABASE:'nakama',PGUSER:'postgres',PGPASSWORD:'c232-isolated-test-only',ACCOUNT_RETENTION_KEY:'c'.repeat(64),ACCOUNT_RETENTION_KEY_ID:policy.retention_key_id,
+   ACCOUNT_IDENTITY_SECRET:'a'.repeat(64),ACCOUNT_IDENTITY_OUTBOX_KEY:'b'.repeat(64),NAKAMA_HTTP_KEY:'c232-test-http',NAKAMA_URL:process.env.C232_NAKAMA_URL||'http://127.0.0.1:27350',
    SMTP_USER:'test@example.com',SMTP_PASSWORD:'test-app-password',SMTP_FROM:'test@example.com',ACCOUNT_IDENTITY_PUBLIC_URL:'https://identity.example',APP_ENVIRONMENT:'develop',PORT:'0',GOOGLE_WEB_CLIENT_IDS:'test-client'};
  const app=await createService(env,{transport:{async sendMail(mail){mails.push(mail);}},google:{async verifyIdToken({idToken}){if(idToken!=='test-proof')throw Error();return {getPayload:()=>({sub:'test-google-'+unique,iat:Math.floor(Date.now()/1000)})};}}});
  await app.start();t.after(()=>app.close());const url='http://127.0.0.1:'+app.server.address().port;
@@ -212,8 +212,7 @@ test('C232 on real Nakama 3.24.2 / PostgreSQL: registration races, scanners, leg
  const archive=(await q('SELECT payload,retain_until,key_id FROM account_retention_archives WHERE deletion_id=$1',[jobId])).rows[0];assert.ok(!archive.payload.includes(email));
  const subjects=unseal(archive.payload,key).subjects;assert.equal(subjects.length,2);assert.equal(subjects.find(s=>s.id===user).activation_profile.phone,'0900000001');
  const calendar=(await q(`SELECT (('2024-01-31T16:00:00Z'::timestamptz AT TIME ZONE 'Asia/Ho_Chi_Minh')+INTERVAL '1 month') AT TIME ZONE 'Asia/Ho_Chi_Minh' AS leap`)).rows[0];assert.equal(calendar.leap.toISOString(),'2024-02-29T16:00:00.000Z');
- const expected=(await q("SELECT ((archived_at AT TIME ZONE 'Asia/Ho_Chi_Minh')+INTERVAL '3 months') AT TIME ZONE 'Asia/Ho_Chi_Minh' AS until FROM account_identity_deletions WHERE id=$1",[jobId])).rows[0].until;
- assert.equal(new Date(archived.gameplay_purge_at).getTime(),expected.getTime(),'three calendar months from exact archive commit instant');
+ assert.equal(archived.gameplay_purge_at,null,'C232 v3.4: archived gameplay is not scheduled for automatic purge');
  await scanNow();await app.tick();assert.equal((await statusOf()).status,'archived','no early gameplay cleanup');
  // Identity reuse happens at archive, while gameplay and financial ownership remain old user.
  const reused=await requestMail(email);assert.equal((await post('/registration/complete',{token:reused.token,username:'reused'+unique,password:'new-owner-password123'})).success,true);
@@ -229,15 +228,14 @@ test('C232 on real Nakama 3.24.2 / PostgreSQL: registration races, scanners, leg
  const holdId=operate(['--action=hold','--scope=gameplay_purge']).hold_id;
  await scanNow();await app.tick();assert.equal((await statusOf()).status,'archived');assert.equal((await statusOf()).identity_released,true,'hold never re-reserves identity');
  assert.equal(operate(['--action=release','--hold='+holdId]).success,true);
- const purgeDb=await app.pool.connect();try{await purgeDb.query('BEGIN');assert.equal(await purgeGameplay(purgeDb,jobId),true);await purgeDb.query('ROLLBACK');}finally{purgeDb.release();}
- assert.equal((await q("SELECT 1 FROM storage WHERE user_id=$1 AND collection='player_profiles'",[user])).rowCount,2,'purge rollback restores entire checkpoint');
- await q(`CREATE OR REPLACE FUNCTION c232_fixture_fail_cleanup() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF OLD.user_id='${user}'::uuid THEN RAISE EXCEPTION 'fixture cleanup failure'; END IF; RETURN OLD; END $$;
- DROP TRIGGER IF EXISTS c232_fixture_cleanup ON storage; CREATE TRIGGER c232_fixture_cleanup BEFORE DELETE ON storage FOR EACH ROW EXECUTE FUNCTION c232_fixture_fail_cleanup()`);
- await scanNow();await app.tick();assert.equal((await statusOf()).status,'archived');assert.equal((await q("SELECT 1 FROM storage WHERE user_id=$1 AND collection='player_profiles'",[user])).rowCount,2,'worker cleanup failure preserves checkpoint');
- await q('DROP TRIGGER c232_fixture_cleanup ON storage; DROP FUNCTION c232_fixture_fail_cleanup()');await q('UPDATE account_identity_deletions SET next_attempt_at=NOW() WHERE id=$1',[jobId]);
- await scanNow();await app.tick();const purged=await statusOf();assert.equal(purged.status,'gameplay_purged');
- for(const id of [user,alias]){assert.equal((await q('SELECT 1 FROM users WHERE id=$1',[id])).rowCount,1,'minimal user retained');assert.equal((await q('SELECT 1 FROM storage WHERE user_id=$1',[id])).rowCount,0);}
- assert.equal((await q('SELECT 1 FROM player_characters WHERE account_id=$1',[user])).rowCount,0);
+ const purgeDb=await app.pool.connect();try{await purgeDb.query('BEGIN');assert.equal(await purgeGameplay(purgeDb,jobId),false,'C232 v3.4: automatic gameplay purge is disabled');await purgeDb.query('ROLLBACK');}finally{purgeDb.release();}
+ assert.equal((await q("SELECT 1 FROM storage WHERE user_id=$1 AND collection='player_profiles'",[user])).rowCount,2,'archived gameplay remains preserved');
+ await scanNow();await app.tick();const afterPurgeAttempt=await statusOf();assert.equal(afterPurgeAttempt.status,'archived','C232 v3.4: status remains archived');
+ assert.equal((await q('SELECT 1 FROM users WHERE id=$1',[user])).rowCount,1,'minimal user retained');
+ assert.equal((await q('SELECT 1 FROM users WHERE id=$1',[alias])).rowCount,1,'minimal alias retained');
+ assert.equal((await q("SELECT 1 FROM storage WHERE user_id=$1 AND collection='player_profiles'",[user])).rowCount,2,'archived user gameplay retained');
+ assert.equal((await q("SELECT 1 FROM storage WHERE user_id=$1 AND collection='player_profiles'",[alias])).rowCount,1,'archived alias gameplay retained');
+ assert.equal((await q('SELECT 1 FROM player_characters WHERE account_id=$1',[user])).rowCount,2,'archived player_characters preserved');
  for(const id of [peer,reusedId])assert.equal((await q('SELECT 1 FROM storage WHERE user_id=$1',[id])).rowCount,1,'peer/new account untouched');
  assert.equal((await q('SELECT user_id FROM store_receipt_reservations WHERE token_hash=$1',[tokenHash])).rows[0].user_id,user);
  assert.equal((await q('SELECT user_id FROM monetization_purchases WHERE purchase_token_hash=$1',[tokenHash])).rows[0].user_id,user);
@@ -245,14 +243,14 @@ test('C232 on real Nakama 3.24.2 / PostgreSQL: registration races, scanners, leg
  const financial=(await q('SELECT currency,original_amount,tax_amount FROM payment_financial_records WHERE purchase_order_id=$1',[order])).rows[0];assert.equal(financial.currency,'VND');assert.equal(Number(financial.original_amount),21000);assert.equal(Number(financial.tax_amount),1909.09);
  assert.deepEqual((await q('SELECT snapshot FROM payment_financial_snapshots WHERE purchase_order_id=$1',[order])).rows[0].snapshot,{currency:'VND',paid_amount:'21000',fixture:true});
  assert.equal((await q('SELECT failures FROM payment_financial_attempts WHERE purchase_order_id=$1',[order])).rows[0].failures,0);
- assert.deepEqual((await q('SELECT manifest FROM server_operation_plans WHERE id=$1',[plan])).rows[0].manifest.storage,[]);
- await scanNow();await app.tick();assert.equal((await q("SELECT 1 FROM account_archive_audit WHERE deletion_id=$1 AND action='gameplay_purged'",[jobId])).rowCount,1,'cleanup exactly once');
+ assert.deepEqual((await q('SELECT manifest FROM server_operation_plans WHERE id=$1',[plan])).rows[0].manifest.storage,[{user_id:user,key:'first:g1:main',value:{private:true}}],'C232 v3.4: server operation plan manifest preserved without automatic purge');
+ await scanNow();await app.tick();assert.equal((await q("SELECT 1 FROM account_archive_audit WHERE deletion_id=$1 AND action='gameplay_purged'",[jobId])).rowCount,0,'C232 v3.4: no automatic gameplay_purged audit');
  const late=await fetch(env.NAKAMA_URL+'/v2/rpc/admob_ssv_confirm?http_key='+env.NAKAMA_HTTP_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(JSON.stringify({verifier_secret:'c232-test-verifier',user_id:user,ad_session_id:'late-'+unique,transaction_id:'late-tx-'+unique}))});assert.equal(JSON.parse((await late.json()).payload).success,false);
  // Actual OTP/mock HTTP flow: personal uniqueness and guardian sharing survive archive release.
  const phone='09'+String(Math.floor(Math.random()*100000000)).padStart(8,'0');
  async function phoneUser(){const r=await native('/v2/account/authenticate/custom?create=true',{id:'archive-phone-'+randomUUID()});return {uid:decode(r.token).uid,token:r.token};}
  async function activate(a,guardian){
-  const request=await native('/v2/rpc/compliance_access',JSON.stringify({action:'request',full_name:'Fixture',birth_date:guardian?'2015-01-01':'1990-01-01',phone_number:phone,guardian_phone:phone,guardian_name:'Guardian Fixture',guardian_consent:true}),a.token);
+  const request=await native('/v2/rpc/compliance_access',JSON.stringify({action:'request',full_name:'Fixture',birth_date:guardian?'2012-01-01':'1990-01-01',phone_number:guardian?'':phone,guardian_phone:phone,guardian_name:'Guardian Fixture',guardian_birth_date:guardian?'1985-01-01':'',guardian_consent:true}),a.token);
   assert.equal(JSON.parse(request.payload).success,true,request.payload);
   const verify=await native('/v2/rpc/compliance_access',JSON.stringify({action:'verify',otp:'12345'}),a.token);return JSON.parse(verify.payload);
  }
@@ -291,6 +289,6 @@ test('C232 on real Nakama 3.24.2 / PostgreSQL: registration races, scanners, leg
  if(process.env.C232_EVIDENCE==='true'){
   const dir=new URL('../../../../client/docs/standards/g2-registration/evidence/retention/B6/phase-v3/ARCH-03/',import.meta.url);await mkdir(dir,{recursive:true});
   const counts=(await q('SELECT (SELECT count(*) FROM users WHERE id=$1) AS minimal_users,(SELECT count(*) FROM storage WHERE user_id=$1) AS old_storage,(SELECT count(*) FROM monetization_purchases WHERE user_id=$2) AS preserved_transactions',[user,user])).rows[0];
-  await writeFile(new URL('integration-results.json',dir),JSON.stringify({generated_at:new Date().toISOString(),environment:'isolated PostgreSQL16 / Nakama3.24.2, ports25433/27350',smtp:'mock',google_verifier:'mock; subject/freshness rules executed',policy,states:{accepted:acceptedState,restored:restoredState,archived,gameplay_purged:purged},counts,financial_fixture_preserved:financial,soft_deleted_native_write_http:softNativeWrite.status,archived_subjects:subjects.length,checks:['registration race/scanner/password proof','concurrent recovery single-use','14-day deadline and revoked generation','leases/hold/missing key/archive switch','rollback after archive writes retains identity','credentials and activation detached atomically','email reused before gameplay cleanup; new user ID','no restore over new owner','3 calendar months; leap-year arithmetic','no early cleanup','purge switch and scoped hold','rollback after cleanup restores checkpoint','minimal users and financial ownership retained','peer and new account untouched','duplicate cleanup exactly once','late reward callback denied','Google subject mismatch and fresh restore','legacy job manual_review','native storage/read/update/custom-link denied for old token; active account write allowed','archive detach failure and cleanup failure rollback/retry','host-only scoped hold/release CLI audited','real-paid fixture VND21000 and tax/snapshot retained','personal number release after parent archive','actual mock OTP personal uniqueness and three-child guardian limit','archiving one child releases exactly one slot without affecting parent/siblings']},null,2)+'\n');
+  await writeFile(new URL('integration-results.json',dir),JSON.stringify({generated_at:new Date().toISOString(),environment:'isolated PostgreSQL16 / Nakama3.24.2',smtp:'mock',google_verifier:'mock; subject/freshness rules executed',policy,states:{accepted:acceptedState,restored:restoredState,archived,after_purge_attempt:afterPurgeAttempt},counts,financial_fixture_preserved:financial,soft_deleted_native_write_http:softNativeWrite.status,archived_subjects:subjects.length,checks:['registration race/scanner/password proof','concurrent recovery single-use','14-day deadline and revoked generation','leases/hold/missing key/archive switch','rollback after archive writes retains identity','credentials and activation detached atomically','email reused before gameplay cleanup; new user ID','no restore over new owner','leap-year arithmetic and C232 v3.4 gameplay_purge_at=NULL','no automatic gameplay cleanup; archived gameplay preserved','purge switch and scoped hold','minimal users, characters and financial ownership retained','peer and new account untouched','late reward callback denied','Google subject mismatch and fresh restore','legacy job manual_review','native storage/read/update/custom-link denied for old token; active account write allowed','archive detach rollback/retry','host-only scoped hold/release CLI audited','real-paid fixture VND21000 and tax/snapshot retained','personal number release after parent archive','actual mock OTP personal uniqueness and three-child guardian limit','archiving one child releases exactly one slot without affecting parent/siblings']},null,2)+'\n');
  }
 });

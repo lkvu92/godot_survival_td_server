@@ -1,6 +1,10 @@
 # C277 — Log, Sanity Check and Query
 
-Version: 1.156.7 | Status: IN_PROGRESS | Updated: 2026-12-15
+Version: 1.157.0 | Status: IN_PROGRESS | Updated: 2026-12-15
+
+## Tower and Tribulation wave observations (2026-12-15)
+
+Authenticated finish_trial_tower and tribulation_action finish requests may add mode_wave with counters (packed v1), skill_ids (up to 32 unique IDs in first-cast order, remaining slots zero). One Tower window or up to nine Tribulation windows. Use active physics milliseconds and rounded effective HP loss. Invalid local capture omits this optional field. No new RPC or offline reward path. Server validates the wire format before committing. A mismatched window count or kill count is a shadow flag only. The first committed resource_operation.result carries mode_event with stable operation-derived identity, client_submitted provenance, rule, build, report hash and enforcement decision. Full detail is retained for flags and a deterministic 1-5 percent sample of accepted reports. Existing clients without mode_wave keep their command identity and response. Install the updated 277_profile_commands definition before runtime activation. Private detail stays out of public responses.
 
 ## Late terminal matches and user evidence export (2026-12-13)
 
@@ -2308,6 +2312,8 @@ fences mutation. The client performs no local debit on failure.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.157.0 | 2026-12-15 | Add optional bounded Tower and Tribulation wave reports to the existing settlement RPC. Keep observations separate from rewards. |
+| 1.156.8 | 2026-12-15 | Verify compressed receipt JSON and aggregate sizes on demand. Measure match receipt coverage and align the isolated server fixture with admission queries. |
 | 1.156.7 | 2026-12-15 | Reject an ineligible explicit VIP event claim before planning grants for a ledger operation, matching 277_event_claims.sql. Existing receipts still replay first. Flag-off track selection is unchanged. |
 | 1.156.6 | 2026-12-15 | Migration 348 admits only the existing assigned daily stage progress change in a sweep_transition. Match current occurrence, assignment and previous sweep, cap at three and require CAS. No RPC, offline or reward schema change. |
 | 1.156.5 | 2026-12-15 | Local setup and recovery use C277_LOCAL_STREAM_PASSWORD and optional C277_LOCAL_STREAM_USERNAME for loopback DB 15. Named schedulers require separate credentials. Legacy unnamed local configuration remains supported. Existing private config, RPCs and offline rules unchanged. |

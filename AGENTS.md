@@ -53,6 +53,7 @@ Mọi tính năng/nhiệm vụ đều phải vượt qua **GATE** trước khi c
 3. **"Asset Access via AtlasRegistry Only"**: Không dùng `load("res://assets/...")` trực tiếp rải rác trong gameplay code. 100% texture, icon, frame phải qua `AtlasRegistry`.
 4. **"UI via UiSkin Only"**: Không tạo stylebox cục bộ rời rạc trong Scene. Mọi Button, LineEdit, Dialog phải áp dụng qua `UiSkin` hoặc Theme tập trung.
 5. **"Online-Only Resilience (C121)"**: Authenticated server bootstrap and a complete validated config snapshot are mandatory. Disconnects block actions and return to retry/login; no local rewards, profiles or gameplay fallback. This supersedes every older offline-first rule per the user instruction.
+6. **"RPC Transport & Static Catalog Discipline"**: Request nhẹ (`< 64 KB` UTF-8) mặc định đi qua **WebSocket**, còn request lớn (`>= 64 KB`), payload/response lớn, bootstrap, public/auth, admin và kết toán nặng (`get_game_config`, `get_config_bootstrap`, `session_status`, `confirm_google_link`, `award_stage_progression`, `get_stage_plan`, `admin_*`) đi qua **HTTP**. Mọi RPC gameplay/UI trong `nakama/data/modules/main.ts` phải bọc `c277WithStaticCatalog`; mutation cần trả kèm state/quote mới nhất để client đồng bộ trong 1 RPC, và tránh gọi `writePlayerLeaderboardRecords` khi chỉ số xếp hạng không đổi.
 
 ---
 

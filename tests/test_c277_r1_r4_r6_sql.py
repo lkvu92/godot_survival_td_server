@@ -29,6 +29,7 @@ BASE_MIGRATIONS = [
     '277_admin_profile_audit.sql',
     '277_match_checkpoint.sql', '277_admin_audit_atomic.sql', '277_account_link_transfer.sql',
     '277_review_session_replay.sql', '277_admin_storage_atomic.sql', '277_checkpoint_validation.sql',
+    '277_campaign_wave_pack_ref.sql', '286_meridian_character_history.sql',
 ]
 
 
@@ -357,7 +358,7 @@ def main():
                             '-p', f'127.0.0.1:{port}:5432', 'postgres:16-alpine'], check=True)
             dsn = f'postgresql://nakama:nakama_test@127.0.0.1:{port}/nakama'
             for _ in range(40):
-                if subprocess.run(['docker', 'exec', container, 'pg_isready', '-U', 'nakama'], capture_output=True).returncode == 0:
+                if subprocess.run(['docker', 'exec', container, 'pg_isready', '-h', '127.0.0.1', '-U', 'nakama'], capture_output=True).returncode == 0:
                     break
                 time.sleep(0.5)
 

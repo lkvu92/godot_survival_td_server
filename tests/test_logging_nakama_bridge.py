@@ -232,7 +232,7 @@ def measure_spend_workload(http, sql, suffix, auth, mixed=False, compare_guard=F
 
 
 def measure_match_workload(http, sql, suffix, auth, clients, round_seconds, workers,
-                           on_start=lambda: None, on_finish=lambda _: None, shadow=False):
+                           on_start=lambda: None, on_finish=lambda _: None, shadow=False, large_receipts=False):
     """Drive the real durable match transaction bridge over authenticated HTTP."""
     def call(token, route, request):
         reply = http('/v2/rpc/' + route, json.dumps(request), token)
@@ -301,8 +301,12 @@ def measure_match_workload(http, sql, suffix, auth, clients, round_seconds, work
                          hero_id='hero_1',won=True,base_exp=0,killed_enemies=1,objective_hp_ratio=1)
                     for result in started]
         if shadow:
-            for request in requests:
+            for index, request in enumerate(requests):
                 request['fixture_shadow'] = True
+                request['fixture_flagged'] = index % 2 == 0
+        if large_receipts:
+            for request in requests:
+                request['fixture_large_receipt'] = True
         settled, settle_metrics = phase(pool,'fixture_match_settle',requests)
         settle_end = int(sql(position))
         assert all(result['gold']==110 for result in settled)
@@ -324,7 +328,20 @@ def measure_match_workload(http, sql, suffix, auth, clients, round_seconds, work
           AND l.asset_type='currency' AND l.asset_id='gold'
     """))
     assert rewards == {'entries':clients,'sessions':clients,'gold':10*clients}, rewards
+    receipts = json.loads(sql(f"""
+        SELECT jsonb_build_object('rows',count(*),'packed',count(r.packed_result),
+                                  'row_bytes',coalesce(sum(pg_column_size(r)),0))
+          FROM log_economy.match_session m
+          JOIN log_economy.resource_operation o
+            ON o.user_id=m.user_id AND o.scope=m.scope AND o.ref_id=m.match_id::text
+          JOIN log_economy.profile_command_receipt r USING (operation_id)
+         WHERE m.match_id IN ({match_ids}) AND o.source IN ('match_start','match_settle')
+    """))
+    if large_receipts:
+        assert receipts['packed'] == clients, receipts
     return {
+        'match_receipts': receipts,
+        'synthetic_large_receipts': large_receipts,
         'status':'PASS', 'clients':clients, 'round_seconds':round_seconds,
         'client_workers':min(clients,workers), 'offered_requests_per_second':clients/round_seconds,
         'start':start_metrics, 'settle':settle_metrics, 'settlement_replay':replay_metrics,
@@ -556,7 +573,12 @@ def measure_match_with_export(measure, sql, pg_port, spool_dir, redis_url=None):
             ]
             if redis_url:
                 stream_rows = sum(receipt['row_count'] for receipt,_ in stream_batches)
-                assert stream_rows==summary['clients'] and any(during for _,during in stream_batches)
+                eligible = json.loads(sql("""
+                    SELECT jsonb_agg(match_id) FROM log_economy.campaign_wave_observation
+                     WHERE observed_verdict='flagged' OR log_economy.campaign_wave_sample(
+                         match_id, coalesce(wave_sample_percent,1))
+                """))
+                assert stream_rows == len(eligible) and any(during for _,during in stream_batches)
                 expected_members = json.loads(sql("""
                     SELECT jsonb_object_agg(match_id::text,stream_id)
                     FROM log_economy.campaign_shadow_stream_receipt
@@ -589,6 +611,7 @@ def measure_match_with_export(measure, sql, pg_port, spool_dir, redis_url=None):
                         ack_seconds.append(receipt['acked_at_ms'] / 1000)
                 assert len(actual_members) == len(archived_event_ids) == stream_rows
                 assert actual_members == expected_members
+                assert set(actual_members) == set(eligible)
                 enqueue_to_ack_ms.sort()
                 assert enqueue_to_ack_ms[0] >= 0
                 ack_latency = {f'p{p}':enqueue_to_ack_ms[math.ceil(stream_rows*p/100)-1]
@@ -621,6 +644,8 @@ def measure_match_with_export(measure, sql, pg_port, spool_dir, redis_url=None):
                 assert stream_entries == stream_rows and pending_entries == 0
                 assert all(size is not None and size > 0 for size in dedup_sizes)
                 summary['concurrent_stream_export'] = {
+                    'fixture_flagged': (summary['clients'] + 1) // 2,
+                    'eligible': len(eligible),
                     'archived_rows':stream_rows,'batches':len(stream_batches),
                     'rows_archived_during_workload':sum(receipt['row_count'] for receipt,during in stream_batches if during),
                     'verified_match_stream_id_pairs':len(actual_members),
@@ -670,6 +695,8 @@ def main():
     parser.add_argument('--paced-round-seconds', type=int, default=30)
     parser.add_argument('--paced-match-workers', type=int, choices=range(1,129), default=32,
                         metavar='1..128')
+    parser.add_argument('--large-receipts', action='store_true',
+                        help='Add 48 synthetic response entries to exercise packed settlement replay')
     parser.add_argument('--paced-match-export', action='store_true',
                         help='Run the ledger export worker during the paced match workload')
     parser.add_argument('--paced-match-stream', action='store_true',
@@ -682,6 +709,8 @@ def main():
             parser.error('Use assertions and the standalone bridge for isolated reports')
         reports_dir=args.evidence_dir.resolve()
         reports_dir.mkdir(exist_ok=False)
+    if args.large_receipts and not args.paced_match_workload_output:
+        parser.error('--large-receipts requires --paced-match-workload-output')
     if args.paced_match_export and not args.paced_match_workload_output:
         parser.error('--paced-match-export requires --paced-match-workload-output')
     if args.paced_match_stream and not args.paced_match_export:
@@ -1075,16 +1104,25 @@ function fixtureMatchStart(ctx,logger,nk,payload) {
 function fixtureMatchSettle(ctx,logger,nk,payload) {
  try {
   var request=JSON.parse(payload), shadow=request.fixture_shadow===true;
-  if(shadow){delete request.fixture_shadow;payload=JSON.stringify(request);}
+  var flagged=request.fixture_flagged===true;
+  var large=request.fixture_large_receipt===true;
+  if(large){delete request.fixture_large_receipt;payload=JSON.stringify(request);}
+  if(shadow){delete request.fixture_shadow;delete request.fixture_flagged;payload=JSON.stringify(request);}
   var command=economyMatchSettlementBegin(ctx,nk,payload);
   if(!command)throw Error('MATCH_FEATURE_UNAVAILABLE');
   if(command.prior)return command.prior;
   var p=nk.storageRead([{collection:'player_profiles',key:'main',userId:ctx.userId}])[0];
   var r=nk.storageRead([{collection:'player_stage_runs',key:'active',userId:ctx.userId}])[0];
   p.value.resources.gold+=10;delete p.value.activity;r.value.status='settled';
-  return economyMatchSettlementCommit(ctx,nk,command,'accepted',p.version,p.value,{success:true,gold:p.value.resources.gold},
+  var response={success:true,gold:p.value.resources.gold};
+  if(large){
+   response.fixture_rewards=[];
+   for(var i=0;i<48;i++)response.fixture_rewards.push({asset_id:'fixture_item_'+i,quantity:i+1});
+  }
+  return economyMatchSettlementCommit(ctx,nk,command,'accepted',p.version,p.value,response,
    [{collection:'player_stage_runs',expected_version:r.version,value:r.value}],
-   shadow?[]:undefined,shadow?{version:1,verdict:'accepted',reason_codes:[]}:undefined);
+   shadow?[]:undefined,shadow?{version:1,verdict:flagged?'flagged':'accepted',
+    reason_codes:flagged?['WAVE_COUNT_MISMATCH']:[]}:undefined);
  } catch(error){return economyMatchError(error);}
 }
 function fixtureMatchDropRun(ctx,logger,nk,payload) {
@@ -1419,6 +1457,7 @@ var InitModule = function(ctx, logger, nk, initializer) {
                    input='''CREATE TABLE public.account_link_state(user_id UUID PRIMARY KEY,status TEXT NOT NULL DEFAULT 'active',
                      active_requests INT NOT NULL DEFAULT 0 CHECK(active_requests>=0),merged_into UUID);
                    CREATE TABLE public.game_servers(server_id TEXT PRIMARY KEY,display_name TEXT,status TEXT,generation INT,level_cap INT NOT NULL DEFAULT 99,
+                     revision BIGINT NOT NULL DEFAULT 1,allow_new_characters BOOLEAN NOT NULL DEFAULT true,
                      exp_multiplier_bps INT NOT NULL DEFAULT 10000,season_unlocks JSONB NOT NULL DEFAULT '{}',
                      opens_at TIMESTAMPTZ DEFAULT NOW(),created_at TIMESTAMPTZ DEFAULT NOW(),active_requests INT NOT NULL DEFAULT 0);
                    CREATE TABLE public.player_characters(account_id UUID,server_id TEXT,generation INT,status TEXT,created_at TIMESTAMPTZ DEFAULT NOW());
@@ -1571,7 +1610,7 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
                     def measure(*callbacks):
                         return measure_match_workload(http,workload_sql,suffix,auth,args.paced_clients,
                                                       args.paced_round_seconds,args.paced_match_workers,
-                                                      *callbacks,shadow=args.paced_match_stream)
+                                                      *callbacks,shadow=args.paced_match_stream,large_receipts=args.large_receipts)
                     if args.paced_match_export:
                         pg_port = docker('port',pg,'5432/tcp').stdout.strip().split(':')[-1]
                         redis_url = None
@@ -3520,8 +3559,18 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
             assert resume_sql("SELECT count(*) FROM log_economy.resource_operation WHERE user_id="+settled_owner_sql+" AND source='match_settle' AND ref_id='"+reject_match+"'")=='1'
             assert resume_sql("SELECT count(*) FROM log_economy.resource_ledger l JOIN log_economy.resource_operation o USING(operation_id) WHERE o.source='match_settle' AND o.ref_id='"+reject_match+"'")=='0'
             assert resume_sql("SELECT enforcement_decision FROM log_economy.campaign_wave_observation WHERE match_id='"+reject_match+"'")=='rejected'
+            rejected_lookup = "SELECT log_economy.campaign_wave_shadow_event('campaign-wave-v1:"+reject_match+"')"
+            rejected_event = json.loads(resume_sql(rejected_lookup))
+            assert rejected_event['event_id'] == 'campaign-wave-v1:' + reject_match
+            assert rejected_event['enforcement_decision'] == 'rejected'
+            assert rejected_event['report_origin'] == 'client_submitted'
+            assert rejected_event['wave_counters'] == more_waves
+            assert rejected_event['wave_skill_ids'] == enforcement_start['wave_skill_ids']
+            assert rejected_event['rule_version'] == resume_sql(
+                "SELECT rule_version FROM log_economy.match_session WHERE match_id='"+reject_match+"'")
             assert rpc('fixture_campaign_settlement',dict(reject_payload,fixture_enforce=False))==rejected_reply
             assert rpc('fixture_campaign_settlement',dict(reject_payload,killed_enemies=3))['code']=='MATCH_REPORT_CONFLICT'
+            assert json.loads(resume_sql(rejected_lookup)) == rejected_event
             # Real HTTP calls on two Nakama processes sharing the same PostgreSQL.
             tower_config=json.loads((ROOT/'data/trial_tower.json').read_text(encoding='utf-8-sig'))
             for floor in tower_config['floors']:
@@ -3923,6 +3972,7 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
                                  'campaign_shadow_receipt_is_atomic_deduplicated_and_separate_from_enforcement',
                                  'campaign_shadow_rollup_aggregates_first_client_build_and_frozen_rule',
                                  'campaign_shadow_event_discloses_client_provenance_and_sampled_wave_detail',
+                                 'campaign_private_rejection_retains_exact_wave_rows_skill_order_rule_and_identity_after_replay',
                                  'campaign_version_gated_start_and_settlement_route_together_without_legacy_mutation',
                                  'stored_wave_catalog_stays_original_after_native_source_mutation',
                                  'single_statement_full_campaign_snapshot_native_loadout_wave_and_released_rewards',

@@ -14,7 +14,9 @@
       "reset",
       "consumable"
     ],
-    "attributes": {}
+    "attributes": {
+      "can_sell": false
+    }
   },
   {
     "id": "stone_earth_low",
@@ -32,7 +34,9 @@
       "material",
       "rune_material"
     ],
-    "attributes": {}
+    "attributes": {
+      "can_sell": false
+    }
   },
   {
     "id": "stone_fire_low",
@@ -50,7 +54,9 @@
       "material",
       "rune_material"
     ],
-    "attributes": {}
+    "attributes": {
+      "can_sell": false
+    }
   },
   {
     "id": "stone_metal_low",
@@ -68,7 +74,9 @@
       "material",
       "rune_material"
     ],
-    "attributes": {}
+    "attributes": {
+      "can_sell": false
+    }
   },
   {
     "id": "stone_water_low",
@@ -86,7 +94,9 @@
       "material",
       "rune_material"
     ],
-    "attributes": {}
+    "attributes": {
+      "can_sell": false
+    }
   },
   {
     "id": "stone_wood_low",
@@ -104,7 +114,9 @@
       "material",
       "rune_material"
     ],
-    "attributes": {}
+    "attributes": {
+      "can_sell": false
+    }
   },
   {
     "id": "stone_earth_medium",
@@ -122,7 +134,9 @@
       "material",
       "rune_material"
     ],
-    "attributes": {}
+    "attributes": {
+      "can_sell": false
+    }
   },
   {
     "id": "stone_fire_medium",
@@ -140,7 +154,9 @@
       "material",
       "rune_material"
     ],
-    "attributes": {}
+    "attributes": {
+      "can_sell": false
+    }
   },
   {
     "id": "stone_metal_medium",
@@ -158,7 +174,9 @@
       "material",
       "rune_material"
     ],
-    "attributes": {}
+    "attributes": {
+      "can_sell": false
+    }
   },
   {
     "id": "stone_water_medium",
@@ -176,7 +194,9 @@
       "material",
       "rune_material"
     ],
-    "attributes": {}
+    "attributes": {
+      "can_sell": false
+    }
   },
   {
     "id": "stone_wood_medium",
@@ -194,7 +214,9 @@
       "material",
       "rune_material"
     ],
-    "attributes": {}
+    "attributes": {
+      "can_sell": false
+    }
   },
   {
     "id": "rune_earth_high",
@@ -212,7 +234,8 @@
       "earth"
     ],
     "attributes": {
-      "def": 12
+      "def": 12,
+      "can_sell": false
     }
   },
   {
@@ -231,7 +254,8 @@
       "fire"
     ],
     "attributes": {
-      "atk": 18
+      "atk": 18,
+      "can_sell": false
     }
   },
   {
@@ -250,7 +274,8 @@
       "metal"
     ],
     "attributes": {
-      "crit_rate": 0.05
+      "crit_rate": 0.05,
+      "can_sell": false
     }
   },
   {
@@ -269,7 +294,8 @@
       "water"
     ],
     "attributes": {
-      "hp": 120
+      "hp": 120,
+      "can_sell": false
     }
   },
   {
@@ -288,7 +314,8 @@
       "wood"
     ],
     "attributes": {
-      "regen_percent_per_10s": 0.02
+      "regen_percent_per_10s": 0.02,
+      "can_sell": false
     }
   },
   {
@@ -309,7 +336,8 @@
       "material"
     ],
     "attributes": {
-      "quality": "low"
+      "quality": "low",
+      "can_sell": false
     }
   },
   {
@@ -329,7 +357,8 @@
       "material"
     ],
     "attributes": {
-      "quality": "mid"
+      "quality": "mid",
+      "can_sell": false
     }
   },
   {
@@ -349,7 +378,8 @@
       "material"
     ],
     "attributes": {
-      "quality": "high"
+      "quality": "high",
+      "can_sell": false
     }
   },
   {
@@ -372,7 +402,8 @@
     ],
     "attributes": {
       "upgrade_context": "element",
-      "success_rate_multiplier": 1.5
+      "success_rate_multiplier": 1.5,
+      "can_sell": false
     }
   },
   {
@@ -395,7 +426,8 @@
     ],
     "attributes": {
       "upgrade_context": "talisman",
-      "success_rate_multiplier": 1.5
+      "success_rate_multiplier": 1.5,
+      "can_sell": false
     }
   },
   {
@@ -448,7 +480,8 @@
       "element": "metal",
       "price": 10000,
       "sell_price": 2000,
-      "quality": "low"
+      "quality": "low",
+      "can_sell": false
     }
   },
   {
@@ -501,7 +534,8 @@
       "element": "fire",
       "price": 10000,
       "sell_price": 2000,
-      "quality": "low"
+      "quality": "low",
+      "can_sell": false
     }
   },
   {
@@ -554,7 +588,8 @@
       "element": "metal",
       "price": 10000,
       "sell_price": 2000,
-      "quality": "low"
+      "quality": "low",
+      "can_sell": false
     }
   },
   {
@@ -607,7 +642,8 @@
       "element": "metal",
       "price": 10000,
       "sell_price": 2000,
-      "quality": "low"
+      "quality": "low",
+      "can_sell": false
     }
   },
   {
@@ -660,7 +696,8 @@
       "element": "water",
       "price": 10000,
       "sell_price": 2000,
-      "quality": "low"
+      "quality": "low",
+      "can_sell": false
     }
   },
   {
@@ -705,7 +742,7 @@
         "def": 6
       },
       "stat_growth": {
-        "spirit": 2.0,
+        "spirit": 2,
         "hp": 18,
         "def": 0.35
       },
@@ -713,7 +750,8 @@
       "element": "wood",
       "price": 10000,
       "sell_price": 2000,
-      "quality": "low"
+      "quality": "low",
+      "can_sell": false
     }
   },
   {
@@ -766,7 +804,8 @@
       "element": "earth",
       "price": 10000,
       "sell_price": 2000,
-      "quality": "low"
+      "quality": "low",
+      "can_sell": false
     }
   },
   {
@@ -819,7 +858,8 @@
       "element": "water",
       "price": 10000,
       "sell_price": 2000,
-      "quality": "low"
+      "quality": "low",
+      "can_sell": false
     }
   },
   {
@@ -872,7 +912,8 @@
       "element": "fire",
       "price": 10000,
       "sell_price": 2000,
-      "quality": "low"
+      "quality": "low",
+      "can_sell": false
     }
   },
   {
@@ -925,7 +966,8 @@
       "element": "earth",
       "price": 10000,
       "sell_price": 2000,
-      "quality": "low"
+      "quality": "low",
+      "can_sell": false
     }
   },
   {
@@ -978,7 +1020,8 @@
       "element": "wood",
       "price": 10000,
       "sell_price": 2000,
-      "quality": "low"
+      "quality": "low",
+      "can_sell": false
     }
   },
   {
@@ -1031,7 +1074,8 @@
       "element": "earth",
       "price": 10000,
       "sell_price": 2000,
-      "quality": "low"
+      "quality": "low",
+      "can_sell": false
     }
   },
   {
@@ -1084,7 +1128,8 @@
       "element": "fire",
       "price": 10000,
       "sell_price": 2000,
-      "quality": "low"
+      "quality": "low",
+      "can_sell": false
     }
   },
   {
@@ -1137,7 +1182,8 @@
       "element": "wood",
       "price": 10000,
       "sell_price": 2000,
-      "quality": "low"
+      "quality": "low",
+      "can_sell": false
     }
   },
   {
@@ -1183,14 +1229,15 @@
       },
       "stat_growth": {
         "dodge_rate": 0.001,
-        "spirit": 2.0,
+        "spirit": 2,
         "speed_pct": 0.35
       },
       "upgrade_materials": [],
       "element": "water",
       "price": 10000,
       "sell_price": 2000,
-      "quality": "low"
+      "quality": "low",
+      "can_sell": false
     }
   },
   {
@@ -1242,7 +1289,8 @@
       },
       "upgrade_materials": [],
       "quality": "mid",
-      "element": "water"
+      "element": "water",
+      "can_sell": false
     }
   },
   {
@@ -1290,11 +1338,12 @@
         "atk": 2.4,
         "hp": 22,
         "def": 0.5,
-        "spirit": 2.0
+        "spirit": 2
       },
       "upgrade_materials": [],
       "quality": "mid",
-      "element": "wood"
+      "element": "wood",
+      "can_sell": false
     }
   },
   {
@@ -1340,13 +1389,14 @@
       },
       "stat_growth": {
         "atk": 2.2,
-        "spirit": 3.0,
+        "spirit": 3,
         "skill_range_bonus_pct": 0.45,
         "cooldown_reduction_pct": 0.22
       },
       "upgrade_materials": [],
       "quality": "mid",
-      "element": "water"
+      "element": "water",
+      "can_sell": false
     }
   },
   {
@@ -1398,7 +1448,8 @@
       },
       "upgrade_materials": [],
       "quality": "mid",
-      "element": "fire"
+      "element": "fire",
+      "can_sell": false
     }
   },
   {
@@ -1446,11 +1497,12 @@
         "hp": 32,
         "def": 0.8,
         "element_resist_pct": 0.2,
-        "spirit": 2.0
+        "spirit": 2
       },
       "upgrade_materials": [],
       "quality": "mid",
-      "element": "earth"
+      "element": "earth",
+      "can_sell": false
     }
   },
   {
@@ -1495,14 +1547,15 @@
         "hp": 360
       },
       "stat_growth": {
-        "spirit": 3.0,
+        "spirit": 3,
         "atk": 1.8,
         "speed_pct": 0.4,
         "hp": 22
       },
       "upgrade_materials": [],
       "quality": "mid",
-      "element": "metal"
+      "element": "metal",
+      "can_sell": false
     }
   },
   {
@@ -1554,7 +1607,8 @@
       },
       "upgrade_materials": [],
       "quality": "mid",
-      "element": "wood"
+      "element": "wood",
+      "can_sell": false
     }
   },
   {
@@ -1606,7 +1660,8 @@
       },
       "upgrade_materials": [],
       "quality": "mid",
-      "element": "water"
+      "element": "water",
+      "can_sell": false
     }
   },
   {
@@ -1658,7 +1713,8 @@
       },
       "upgrade_materials": [],
       "quality": "mid",
-      "element": "fire"
+      "element": "fire",
+      "can_sell": false
     }
   },
   {
@@ -1710,7 +1766,8 @@
       },
       "upgrade_materials": [],
       "quality": "mid",
-      "element": "earth"
+      "element": "earth",
+      "can_sell": false
     }
   },
   {
@@ -1764,7 +1821,8 @@
       },
       "upgrade_materials": [],
       "quality": "high",
-      "element": "metal"
+      "element": "metal",
+      "can_sell": false
     }
   },
   {
@@ -1813,12 +1871,13 @@
         "hp": 48,
         "def": 1.15,
         "element_resist_pct": 0.28,
-        "spirit": 4.0,
+        "spirit": 4,
         "cooldown_reduction_pct": 0.3
       },
       "upgrade_materials": [],
       "quality": "high",
-      "element": "earth"
+      "element": "earth",
+      "can_sell": false
     }
   },
   {
@@ -1872,7 +1931,8 @@
       },
       "upgrade_materials": [],
       "quality": "high",
-      "element": "water"
+      "element": "water",
+      "can_sell": false
     }
   },
   {
@@ -1926,7 +1986,8 @@
       },
       "upgrade_materials": [],
       "quality": "high",
-      "element": "wood"
+      "element": "wood",
+      "can_sell": false
     }
   },
   {
@@ -1980,7 +2041,8 @@
       },
       "upgrade_materials": [],
       "quality": "high",
-      "element": "fire"
+      "element": "fire",
+      "can_sell": false
     }
   },
   {
@@ -2005,7 +2067,8 @@
       "quality": "low",
       "element": "metal",
       "atlas_index": 0,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2030,7 +2093,8 @@
       "quality": "low",
       "element": "fire",
       "atlas_index": 1,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2055,7 +2119,8 @@
       "quality": "low",
       "element": "metal",
       "atlas_index": 2,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2080,7 +2145,8 @@
       "quality": "low",
       "element": "metal",
       "atlas_index": 3,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2105,7 +2171,8 @@
       "quality": "low",
       "element": "water",
       "atlas_index": 4,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2130,7 +2197,8 @@
       "quality": "low",
       "element": "wood",
       "atlas_index": 5,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2155,7 +2223,8 @@
       "quality": "low",
       "element": "earth",
       "atlas_index": 6,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2180,7 +2249,8 @@
       "quality": "low",
       "element": "water",
       "atlas_index": 7,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2205,7 +2275,8 @@
       "quality": "low",
       "element": "fire",
       "atlas_index": 8,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2230,7 +2301,8 @@
       "quality": "low",
       "element": "earth",
       "atlas_index": 9,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2255,7 +2327,8 @@
       "quality": "low",
       "element": "wood",
       "atlas_index": 10,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2280,7 +2353,8 @@
       "quality": "low",
       "element": "earth",
       "atlas_index": 11,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2305,7 +2379,8 @@
       "quality": "low",
       "element": "fire",
       "atlas_index": 12,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2330,7 +2405,8 @@
       "quality": "low",
       "element": "wood",
       "atlas_index": 13,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2355,7 +2431,8 @@
       "quality": "low",
       "element": "water",
       "atlas_index": 14,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2380,7 +2457,8 @@
       "quality": "mid",
       "element": "metal",
       "atlas_index": 15,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2405,7 +2483,8 @@
       "quality": "mid",
       "element": "wood",
       "atlas_index": 16,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2430,7 +2509,8 @@
       "quality": "mid",
       "element": "water",
       "atlas_index": 17,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2455,7 +2535,8 @@
       "quality": "mid",
       "element": "fire",
       "atlas_index": 18,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2480,7 +2561,8 @@
       "quality": "mid",
       "element": "earth",
       "atlas_index": 19,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2505,7 +2587,8 @@
       "quality": "mid",
       "element": "metal",
       "atlas_index": 20,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2530,7 +2613,8 @@
       "quality": "mid",
       "element": "wood",
       "atlas_index": 21,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2555,7 +2639,8 @@
       "quality": "mid",
       "element": "water",
       "atlas_index": 22,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2580,7 +2665,8 @@
       "quality": "mid",
       "element": "fire",
       "atlas_index": 23,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2605,7 +2691,8 @@
       "quality": "mid",
       "element": "earth",
       "atlas_index": 24,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2630,7 +2717,8 @@
       "quality": "high",
       "element": "metal",
       "atlas_index": 25,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2655,7 +2743,8 @@
       "quality": "high",
       "element": "wood",
       "atlas_index": 26,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2680,7 +2769,8 @@
       "quality": "high",
       "element": "water",
       "atlas_index": 27,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2705,7 +2795,8 @@
       "quality": "high",
       "element": "fire",
       "atlas_index": 28,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2730,7 +2821,8 @@
       "quality": "high",
       "element": "earth",
       "atlas_index": 29,
-      "use_action": "open_talisman_screen"
+      "use_action": "open_talisman_screen",
+      "can_sell": false
     }
   },
   {
@@ -2749,7 +2841,9 @@
       "refine",
       "metal"
     ],
-    "attributes": {}
+    "attributes": {
+      "can_sell": false
+    }
   },
   {
     "id": "huyen_thiet_trung",
@@ -2767,7 +2861,9 @@
       "refine",
       "metal"
     ],
-    "attributes": {}
+    "attributes": {
+      "can_sell": false
+    }
   },
   {
     "id": "huyen_thiet_thuong",
@@ -2785,7 +2881,9 @@
       "refine",
       "metal"
     ],
-    "attributes": {}
+    "attributes": {
+      "can_sell": false
+    }
   },
   {
     "id": "rename_talisman",
@@ -2807,7 +2905,8 @@
       "atlas_slot": 0,
       "consumable_family": "charms",
       "use_action": "rename_player",
-      "enabled": true
+      "enabled": true,
+      "can_sell": false
     }
   },
   {
@@ -2830,7 +2929,8 @@
       "atlas_slot": 1,
       "consumable_family": "fruits",
       "use_action": "reroll_talent",
-      "enabled": true
+      "enabled": true,
+      "can_sell": false
     }
   },
   {
@@ -2860,7 +2960,8 @@
         "value": 5,
         "element": "metal",
         "cap": 400
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -2890,7 +2991,8 @@
         "value": 5,
         "element": "wood",
         "cap": 400
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -2920,7 +3022,8 @@
         "value": 5,
         "element": "water",
         "cap": 400
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -2950,7 +3053,8 @@
         "value": 5,
         "element": "fire",
         "cap": 400
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -2980,7 +3084,8 @@
         "value": 5,
         "element": "earth",
         "cap": 400
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -3003,7 +3108,8 @@
       "atlas_slot": 7,
       "consumable_family": "fruits",
       "use_action": "pending_consumable",
-      "enabled": false
+      "enabled": false,
+      "can_sell": false
     }
   },
   {
@@ -3026,7 +3132,8 @@
       "atlas_slot": 8,
       "consumable_family": "fruits",
       "use_action": "pending_consumable",
-      "enabled": false
+      "enabled": false,
+      "can_sell": false
     }
   },
   {
@@ -3049,7 +3156,8 @@
       "atlas_slot": 9,
       "consumable_family": "fruits",
       "use_action": "pending_consumable",
-      "enabled": false
+      "enabled": false,
+      "can_sell": false
     }
   },
   {
@@ -3077,7 +3185,8 @@
         "context": "inventory",
         "kind": "exp",
         "value": 10000
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -3105,7 +3214,8 @@
         "context": "inventory",
         "kind": "gold",
         "value": 75000
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -3136,7 +3246,8 @@
         "value": 0.3,
         "duration": 30,
         "cooldown": 15
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -3167,7 +3278,8 @@
         "value": 0.3,
         "duration": 30,
         "cooldown": 15
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -3198,7 +3310,8 @@
         "value": 0.2,
         "duration": 30,
         "cooldown": 15
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -3229,7 +3342,8 @@
         "value": 0.2,
         "duration": 30,
         "cooldown": 15
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -3260,7 +3374,8 @@
         "value": 0.1,
         "duration": 30,
         "cooldown": 15
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -3291,7 +3406,8 @@
         "value": 0.25,
         "duration": 30,
         "cooldown": 15
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -3322,7 +3438,8 @@
         "value": 0.5,
         "duration": 3,
         "cooldown": 15
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -3352,7 +3469,8 @@
         "value": 0.3,
         "duration": 0,
         "cooldown": 5
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -3383,7 +3501,8 @@
         "value": 0.3,
         "duration": 15,
         "cooldown": 15
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -3411,7 +3530,8 @@
         "context": "inventory",
         "kind": "stamina",
         "value": 15
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -3439,7 +3559,8 @@
         "context": "inventory",
         "kind": "stamina",
         "value": 5
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -3470,7 +3591,8 @@
         "duration": 8,
         "cooldown": 15,
         "radius": 400
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -3491,7 +3613,8 @@
     ],
     "attributes": {
       "sweep_type": "campaign",
-      "atlas_index": 0
+      "atlas_index": 0,
+      "can_sell": false
     }
   },
   {
@@ -3505,8 +3628,16 @@
     "max_stack": 999999,
     "order": 48,
     "expires_after_hours": 0,
-    "tags": ["sweep", "ticket", "consumable"],
-    "attributes": {"sweep_type": "ruins", "atlas_index": 1}
+    "tags": [
+      "sweep",
+      "ticket",
+      "consumable"
+    ],
+    "attributes": {
+      "sweep_type": "ruins",
+      "atlas_index": 1,
+      "can_sell": false
+    }
   },
   {
     "id": "aperture_stone",
@@ -3519,8 +3650,13 @@
     "max_stack": 999999,
     "order": 48,
     "expires_after_hours": 0,
-    "tags": ["ruins", "material"],
-    "attributes": {}
+    "tags": [
+      "ruins",
+      "material"
+    ],
+    "attributes": {
+      "can_sell": false
+    }
   },
   {
     "id": "tower_sweep_ticket",
@@ -3540,7 +3676,8 @@
     ],
     "attributes": {
       "sweep_type": "tower",
-      "atlas_index": 2
+      "atlas_index": 2,
+      "can_sell": false
     }
   },
   {
@@ -3563,7 +3700,8 @@
     "attributes": {
       "atlas_slot": 10,
       "material_family": "law_fragment",
-      "tier": "low"
+      "tier": "low",
+      "can_sell": false
     }
   },
   {
@@ -3586,7 +3724,8 @@
     "attributes": {
       "atlas_slot": 11,
       "material_family": "law_fragment",
-      "tier": "medium"
+      "tier": "medium",
+      "can_sell": false
     }
   },
   {
@@ -3609,7 +3748,8 @@
     "attributes": {
       "atlas_slot": 12,
       "material_family": "law_fragment",
-      "tier": "high"
+      "tier": "high",
+      "can_sell": false
     }
   },
   {
@@ -3640,7 +3780,8 @@
         "resource": "exp",
         "multiplier": 1.1,
         "duration": 86400
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -3671,7 +3812,8 @@
         "resource": "exp",
         "multiplier": 1.25,
         "duration": 86400
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -3702,7 +3844,8 @@
         "resource": "exp",
         "multiplier": 1.5,
         "duration": 86400
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -3731,9 +3874,10 @@
         "context": "inventory",
         "kind": "gameplay_boost",
         "resource": "exp",
-        "multiplier": 2.0,
+        "multiplier": 2,
         "duration": 86400
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -3762,9 +3906,10 @@
         "context": "inventory",
         "kind": "gameplay_boost",
         "resource": "exp",
-        "multiplier": 5.0,
+        "multiplier": 5,
         "duration": 86400
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -3795,7 +3940,8 @@
         "resource": "gold",
         "multiplier": 1.1,
         "duration": 86400
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -3826,7 +3972,8 @@
         "resource": "gold",
         "multiplier": 1.25,
         "duration": 86400
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -3857,7 +4004,8 @@
         "resource": "gold",
         "multiplier": 1.5,
         "duration": 86400
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -3886,9 +4034,10 @@
         "context": "inventory",
         "kind": "gameplay_boost",
         "resource": "gold",
-        "multiplier": 2.0,
+        "multiplier": 2,
         "duration": 86400
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -3917,9 +4066,10 @@
         "context": "inventory",
         "kind": "gameplay_boost",
         "resource": "gold",
-        "multiplier": 5.0,
+        "multiplier": 5,
         "duration": 86400
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -3951,7 +4101,8 @@
         "resource": "exp",
         "multiplier": 1.1,
         "duration": 3600
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -3983,7 +4134,8 @@
         "resource": "exp",
         "multiplier": 1.25,
         "duration": 3600
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -4015,7 +4167,8 @@
         "resource": "gold",
         "multiplier": 1.1,
         "duration": 3600
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -4047,7 +4200,8 @@
         "resource": "gold",
         "multiplier": 1.25,
         "duration": 3600
-      }
+      },
+      "can_sell": false
     }
   },
   {
@@ -4070,7 +4224,8 @@
     ],
     "attributes": {
       "upgrade_context": "than_luan",
-      "success_rate_multiplier": 1.5
+      "success_rate_multiplier": 1.5,
+      "can_sell": false
     }
   }
 ]

@@ -1,0 +1,23 @@
+{
+  "scope": "network-isolated restored Develop with original grants",
+  "shared_player_mutations": false,
+  "dump_sha256": "74b5e74e00077c820a1308a788bf62ed6310a087b2d59c6f177e998d005c2da2",
+  "definition_sha256": "80c9cd01548ca5eba6c7a57d96d876ff9da763c4efc5e09ba4e765b1c397b82a",
+  "before_md5": "8151b5b7cabcd78b913b7b17d3687ab0",
+  "after_md5": "334cd0ce0f0f59efef6c3fff73470ae3",
+  "checks": {
+    "transferred": true,
+    "historical_owner": true,
+    "canonical_owner": true,
+    "projection": true,
+    "archived": true,
+    "storage": true,
+    "drain_blocks_link": true,
+    "retired_alias_expired": true,
+    "changed_command_conflict": true,
+    "new_generation_without_character_blocked": true
+  },
+  "status": "PASS",
+  "role": "ttl_game_runtime",
+  "ticket_replay": true
+}

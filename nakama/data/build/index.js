@@ -4458,6 +4458,10 @@ function createGameConfigTables(nk, logger) {
             published_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
     `, []);
+  nk.sqlExec(`CREATE TABLE IF NOT EXISTS admin_tribulation_profile_audit (
+        id TEXT PRIMARY KEY, actor TEXT NOT NULL, previous_config JSONB NOT NULL,
+        published_config JSONB NOT NULL, published_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`, []);
   nk.sqlExec(`
         CREATE TABLE IF NOT EXISTS remote_config_settings (
             module TEXT NOT NULL CHECK (module IN ('system', 'game_play')),
@@ -13043,7 +13047,10 @@ const updateInventory = (ctx, _logger, nk, payload) => {
     if (!Array.isArray(items) || items.reduce((total, entry) => total + (entry.item_id === itemId ? entry.quantity : 0), 0) < quantity) {
       return ((_b = begin()) == null ? void 0 : _b.prior) || fail("Not enough items");
     }
-    if (!nk.sqlQuery("SELECT 1 FROM game_items WHERE id=$1", [itemId]).length) return fail("Unknown item");
+    const itemRows = nk.sqlQuery("SELECT attributes FROM game_items WHERE id=$1", [itemId]);
+    if (!itemRows.length) return fail("Unknown item");
+    const itemAttrs = talismanJsonObject(itemRows[0].attributes);
+    if (itemAttrs.can_sell !== true) return fail("Item cannot be deleted");
     let remaining = quantity;
     for (let i = items.length - 1; i >= 0 && remaining > 0; i--) {
       if (items[i].item_id !== itemId) continue;
@@ -13919,12 +13926,29 @@ function combatPouchObjects(nk, userId) {
     profile: rows.find((r) => r.collection === "player_profiles")
   };
 }
-function combatPouchRun(objects, mode, runId, active) {
+function combatPouchRun(objects, mode, runId, active, nk = null, userId = "") {
   if (mode === "campaign" || mode === "ruins") {
     const run2 = objects.stage && objects.stage.value;
     const expiresAt = run2 && run2.expires_at_ms;
     if (!run2 || run2.run_id !== runId || (mode === "ruins" ? run2.mode !== "ruins" : run2.mode === "ruins") || active && (run2.status !== "active" || !Number.isFinite(expiresAt) || expiresAt <= 0 || Date.now() >= expiresAt)) throw Error("RUN_INVALID");
     return run2;
+  }
+  if (mode === "trial_tower") {
+    const run2 = objects.stage && objects.stage.value;
+    const expiresAt = run2 && run2.expires_at_ms;
+    if (!run2 || run2.run_id !== runId || run2.stage_id !== "stage_trial_tower" || active && (run2.status !== "active" || !Number.isFinite(expiresAt) || expiresAt <= 0 || Date.now() >= expiresAt)) throw Error("RUN_INVALID");
+    return run2;
+  }
+  if (mode === "thien_dao") {
+    if (!nk || !userId || !/^[0-9a-f-]{36}$/i.test(runId)) throw Error("RUN_INVALID");
+    const fightRows = nk.sqlQuery(
+      "SELECT fight_id, status, EXTRACT(EPOCH FROM expires_at)*1000 AS expires_at_ms FROM log_economy.thien_dao_fight WHERE fight_id = $1::uuid AND character_id = $2::uuid",
+      [runId, userId]
+    );
+    const fight = fightRows.length ? fightRows[0] : null;
+    const expiresAt = Number(fight && fight.expires_at_ms);
+    if (!fight || active && (String(fight.status) !== "started" || !Number.isFinite(expiresAt) || expiresAt <= 0 || Date.now() >= expiresAt)) throw Error("RUN_INVALID");
+    return { fight_id: String(fight.fight_id), status: String(fight.status), expires_at_ms: expiresAt };
   }
   if (mode !== "tribulation") throw Error("MODE_INVALID");
   const run = objects.profile && objects.profile.value.breakthrough;
@@ -13988,8 +14012,8 @@ const prepareCombatItems = (ctx, _logger, nk, payload) => {
     mode = req.mode;
     if (typeof runId !== "string" || !runId || runId.length > 128) throw Error("RUN_INVALID");
     const objects = combatPouchObjects(nk, ctx.userId);
-    const run = combatPouchRun(objects, mode, runId, true);
-    if (mode === "ruins" && run.phase !== "countdown") throw Error("RUN_INVALID");
+    const run = combatPouchRun(objects, mode, runId, true, nk, ctx.userId);
+    if ((mode === "ruins" || mode === "trial_tower") && run.phase !== "countdown") throw Error("RUN_INVALID");
     if (!objects.inventory) throw Error("INVENTORY_MISSING");
     if (objects.pouch && objects.pouch.value.run_id === runId) {
       const pouch2 = objects.pouch.value;
@@ -14006,7 +14030,7 @@ const prepareCombatItems = (ctx, _logger, nk, payload) => {
       if (!rows.length) continue;
       const attrs = talismanJsonObject(rows[0].attributes), effect = talismanJsonObject(attrs.effect);
       if (attrs.enabled === false || attrs.use_action !== "use_consumable" || effect.context !== "combat" || COMBAT_POUCH_KINDS.indexOf(effect.kind) < 0) continue;
-      if (mode === "ruins" && effect.kind === "revive") continue;
+      if (["ruins", "trial_tower", "thien_dao"].indexOf(mode) >= 0 && effect.kind === "revive") continue;
       if (Array.isArray(effect.modes) && effect.modes.indexOf(mode) < 0) continue;
       if (!Number.isSafeInteger(entry.quantity) || entry.quantity < 0) throw Error("INVENTORY_INVALID");
       if (!Number.isFinite(effect.value) || effect.value <= 0 || !Number.isFinite(effect.cooldown) || effect.cooldown < 0 || !Number.isFinite(Number(effect.duration || 0)) || Number(effect.duration || 0) < 0) throw Error("ITEM_CONFIG_INVALID");
@@ -14036,7 +14060,7 @@ const prepareCombatItems = (ctx, _logger, nk, payload) => {
       combatPouchWrite(objects.inventory, "player_inventory", ctx.userId, inventory),
       combatPouchWrite(objects.pouch, "player_combat_items", ctx.userId, pouch)
     ];
-    if (mode === "ruins") {
+    if (mode === "ruins" || mode === "trial_tower") {
       run.combat_items_protocol = 1;
       writes.push(combatPouchWrite(objects.stage, "player_stage_runs", ctx.userId, run));
     }
@@ -14117,7 +14141,7 @@ const settleCombatItems = (ctx, _logger, nk, payload) => {
     if (!pouch.valid) throw Error("ITEM_RESULT_REJECTED");
     if (pouch.mode === "tribulation" || pouch.mode === "campaign" && pouch.ledger_backed === true) {
       try {
-        combatPouchRun(objects, pouch.mode, pouch.run_id, true);
+        combatPouchRun(objects, pouch.mode, pouch.run_id, true, nk, ctx.userId);
       } catch (error) {
         if (String(error.message || error) !== "RUN_INVALID") throw error;
         return JSON.stringify({
@@ -14129,15 +14153,15 @@ const settleCombatItems = (ctx, _logger, nk, payload) => {
     }
     combatPouchValidate(pouch, req);
     const addedRevives = req.events.filter((e) => pouch.items[e.item_id].effect.kind === "revive").length - pouch.inventory_revives;
-    const run = combatPouchRun(objects, pouch.mode, pouch.run_id, false);
+    const run = combatPouchRun(objects, pouch.mode, pouch.run_id, false, nk, ctx.userId);
     if (addedRevives > 0 && Number(run.item_revives || 0) + addedRevives > 1) throw Error("ITEM_REVIVE_LIMIT");
     run.item_revives = Number(run.item_revives || 0) + addedRevives;
     pouch.inventory_revives += addedRevives;
     pouch.events = req.events;
     pouch.current = req.current;
     const writes = [combatPouchWrite(objects.pouch, "player_combat_items", ctx.userId, pouch)];
-    if (pouch.mode === "campaign" || pouch.mode === "ruins") writes.push(combatPouchWrite(objects.stage, "player_stage_runs", ctx.userId, run));
-    else writes.push(combatPouchWrite(objects.profile, "player_profiles", ctx.userId, objects.profile.value));
+    if (pouch.mode === "campaign" || pouch.mode === "ruins" || pouch.mode === "trial_tower") writes.push(combatPouchWrite(objects.stage, "player_stage_runs", ctx.userId, run));
+    else if (pouch.mode === "tribulation") writes.push(combatPouchWrite(objects.profile, "player_profiles", ctx.userId, objects.profile.value));
     if (req.close) {
       const inventory = objects.inventory.value;
       for (const id of Object.keys(pouch.items)) {
@@ -17221,7 +17245,7 @@ function ruinsConfigArcs(config, now, ranks = {}) {
       if (!stage || typeof stage.id !== "string" || !/^[a-z][a-z0-9_]{0,79}$/.test(stage.id) || stageIds.indexOf(stage.id) >= 0 || typeof stage.display_name !== "string" || !stage.display_name.trim() || typeof stage.boss_id !== "string" || !/^[a-z][a-z0-9_]{0,79}$/.test(stage.boss_id) || !Array.isArray(stage.boss_elements) || !stage.boss_elements.length || new Set(stage.boss_elements).size !== stage.boss_elements.length || stage.boss_elements.some((v) => !["metal", "wood", "water", "fire", "earth"].includes(v)) || !["hp", "atk", "def"].every((key) => {
         var _a2, _b2;
         return Number.isFinite((_a2 = stage.boss_base) == null ? void 0 : _a2[key]) && stage.boss_base[key] > 0 && Number.isFinite((_b2 = stage.boss_growth) == null ? void 0 : _b2[key]) && stage.boss_growth[key] >= 0;
-      }) || ((_a = stage.boss_base) == null ? void 0 : _a.move_speed) !== void 0 && (!Number.isFinite(stage.boss_base.move_speed) || stage.boss_base.move_speed <= 0) || !Array.isArray(stage.grades) || stage.grades.length !== 3) return null;
+      }) || stage.balance_x !== void 0 && !validStatBalance(stage.balance_x) || ((_a = stage.boss_base) == null ? void 0 : _a.move_speed) !== void 0 && (!Number.isFinite(stage.boss_base.move_speed) || stage.boss_base.move_speed <= 0) || !Array.isArray(stage.grades) || stage.grades.length !== 3) return null;
       const combatLevel = (_b = stage.combat_level) != null ? _b : 20;
       const preparationMode = (_c = stage.preparation_mode) != null ? _c : "draft";
       const gameplayMode = stage.gameplay_mode === void 0 ? "default" : stage.gameplay_mode;
@@ -17266,6 +17290,7 @@ function ruinsConfigArcs(config, now, ranks = {}) {
         boss_elements: stage.boss_elements,
         boss_base: stage.boss_base,
         boss_growth: stage.boss_growth,
+        balance_x: stage.balance_x,
         arena: stage.arena,
         combat_level: combatLevel,
         preparation_mode: preparationMode,
@@ -17359,6 +17384,55 @@ function ruinsAdminDocument(config, revision) {
     closes_at_ms: arc.closes_at_ms,
     next_open_at_ms: arc.next_open_at_ms
   })) };
+}
+function rpcAdminTribulationGet(ctx, _logger, nk, _payload) {
+  if (!isConfigAdmin(ctx)) throw { message: "Forbidden", code: 7 };
+  const row = nk.sqlQuery("SELECT payload,md5(payload::text) AS revision FROM game_content_configs WHERE id='tribulation' AND active", [])[0];
+  return row ? JSON.stringify({ success: true, data: { config: parseJsonb(row.payload), revision: String(row.revision) } }) : JSON.stringify({ success: false, code: 404, message: "Ch\u01B0a c\xF3 c\u1EA5u h\xECnh Thi\xEAn Ki\u1EBFp." });
+}
+function rpcAdminTribulationPublish(ctx, logger, nk, payload) {
+  if (!isConfigAdmin(ctx)) throw { message: "Forbidden", code: 7 };
+  const fail = (code, message) => JSON.stringify({ success: false, code, message });
+  let request;
+  try {
+    if (payload.length > 2e4) throw Error();
+    request = JSON.parse(payload);
+  } catch (_e) {
+    return fail(400, "Y\xEAu c\u1EA7u kh\xF4ng h\u1EE3p l\u1EC7.");
+  }
+  if (!request || typeof request.expected_revision !== "string" || !/^[0-9a-f]{32}$/.test(request.expected_revision) || !Array.isArray(request.boss_profiles) || request.boss_profiles.length !== 9 || !Array.isArray(request.forms) || request.forms.length !== 4) return fail(400, "Danh s\xE1ch boss kh\xF4ng h\u1EE3p l\u1EC7.");
+  for (let index = 0; index < 9; index++) {
+    const profile = request.boss_profiles[index];
+    if (!profile || typeof profile !== "object" || Array.isArray(profile) || profile.user_level !== 9 + index * 10) return fail(422, "M\u1ED1c c\u1EA5p boss kh\xF4ng h\u1EE3p l\u1EC7.");
+    for (const key of ["base_hp", "base_atk", "base_def", "hp_step", "atk_step", "def_step"]) {
+      const value = profile[key];
+      if (typeof value !== "number" || !Number.isFinite(value) || value < (["base_hp", "base_atk"].includes(key) ? 1 : 0) || value > (key.endsWith("_step") ? 1 : 1e12)) return fail(422, "Ch\u1EC9 s\u1ED1 boss kh\xF4ng h\u1EE3p l\u1EC7: " + key);
+    }
+  }
+  for (let index = 0; index < 4; index++) {
+    const form = request.forms[index];
+    if (!form || form.id !== "tribulation_loi_linh_" + (index + 1) || typeof form.display_name !== "string" || !form.display_name.trim() || !validStatBalance(form.balance_x || [])) return fail(422, "Balance X L\xF4i Linh kh\xF4ng h\u1EE3p l\u1EC7.");
+  }
+  const prior = nk.sqlQuery("SELECT payload FROM game_content_configs WHERE id='tribulation' AND active AND md5(payload::text)=$1", [request.expected_revision])[0];
+  if (!prior) return fail(409, "C\u1EA5u h\xECnh \u0111\xE3 thay \u0111\u1ED5i. H\xE3y t\u1EA3i l\u1EA1i tr\u01B0\u1EDBc khi publish.");
+  const old = parseJsonb(prior.payload);
+  const forms = request.forms.map((form, index) => __spreadProps(__spreadValues({}, old.forms[index]), { balance_x: form.balance_x || [] }));
+  const replacement = JSON.stringify({ boss_profiles: request.boss_profiles, forms });
+  const result = nk.sqlQuery(
+    `WITH prior AS (
+        SELECT payload FROM game_content_configs WHERE id='tribulation' AND active AND md5(payload::text)=$1 FOR UPDATE
+    ), updated AS (
+        UPDATE game_content_configs SET payload=(SELECT payload FROM prior)||$2::jsonb,updated_at=NOW()
+        WHERE id='tribulation' AND active AND EXISTS(SELECT 1 FROM prior) RETURNING payload
+    ), audited AS (
+        INSERT INTO admin_tribulation_profile_audit(id,actor,previous_config,published_config)
+        SELECT $3,$4,(SELECT payload FROM prior),payload FROM updated RETURNING published_config
+    ) SELECT published_config AS payload,md5(published_config::text) AS revision FROM audited`,
+    [request.expected_revision, replacement, nk.uuidv4(), ctx.userId || "admin"]
+  )[0];
+  if (!result) return fail(409, "C\u1EA5u h\xECnh \u0111\xE3 thay \u0111\u1ED5i. H\xE3y t\u1EA3i l\u1EA1i tr\u01B0\u1EDBc khi publish.");
+  logger.info(JSON.stringify({ event: "tribulation.admin.profiles_published", actor: ctx.userId, revision: String(result.revision) }));
+  return JSON.stringify({ success: true, data: { config: parseJsonb(result.payload), revision: String(result.revision) } });
 }
 function rpcAdminRuinsGet(ctx, _logger, nk, _payload) {
   if (!isConfigAdmin(ctx)) throw { message: "Forbidden", code: 7 };
@@ -17593,7 +17667,8 @@ function ruinsCombatSnapshot(nk, profile, items, owned, heroId, stage, grade, us
   if (!(attributes.hp > 0) || !(attributes.atk > 0) || Object.keys(attributes).some((key) => !Number.isFinite(attributes[key])))
     return null;
   const boss = {};
-  for (const key of ["hp", "atk", "def"]) boss[key] = stage.boss_base[key] + (grade.boss_level - 1) * stage.boss_growth[key];
+  const growthLevel = Array.isArray(stage.balance_x) && stage.balance_x.length ? statBalanceLevelFactor(stage.balance_x, grade.boss_level) : grade.boss_level - 1;
+  for (const key of ["hp", "atk", "def"]) boss[key] = stage.boss_base[key] + growthLevel * stage.boss_growth[key];
   boss.move_speed = (_c = stage.boss_base.move_speed) != null ? _c : 260;
   return __spreadProps(__spreadValues({
     attributes,
@@ -18450,6 +18525,7 @@ function finishTrialTower(ctx, logger, nk, payload, refreshDaily = true) {
   if (run.run_id !== req.run_id || run.stage_id !== "stage_trial_tower") return fail("RUN_MISMATCH", "Tr\u1EADn kh\xF4ng h\u1EE3p l\u1EC7.");
   if (run.status === "settled") return run.result === req.result ? JSON.stringify({ success: true, duplicate: true, result: run.result, highest_cleared: tower.highest_cleared, rewards: run.tower_rewards || [], rewards_granted: run.tower_rewards !== void 0 }) : fail("RESULT_CONFLICT", "Tr\u1EADn \u0111\xE3 k\u1EBFt th\xFAc.");
   if (run.status !== "active") return fail("RUN_CLOSED", "Tr\u1EADn \u0111\xE3 k\u1EBFt th\xFAc.");
+  if (!combatSettlementItemsReady(nk, ctx.userId, run, req.result === "abandon")) return fail("ITEM_RESULT_REJECTED", "C\u1EA7n \u0111\u1ED1i so\xE1t t\xFAi v\u1EADt ph\u1EA9m tr\u01B0\u1EDBc khi k\u1EBFt to\xE1n.");
   if (req.result !== "abandon") {
     if (run.phase !== "countdown" || !Number.isFinite(run.combat_started_at_ms) || Date.now() < run.combat_started_at_ms) return fail("NOT_STARTED", "Tr\u1EADn ch\u01B0a b\u1EAFt \u0111\u1EA7u.");
     if (Date.now() > run.expires_at_ms) return fail("RUN_EXPIRED", "Tr\u1EADn \u0111\xE3 h\u1EBFt h\u1EA1n.");
@@ -25427,7 +25503,7 @@ function sweepRead(nk, userId, nowMs = Date.now()) {
   return { p, i, h, r, t, tower: t ? parseJsonObject(t.value) : {}, profile, inventory: parseJsonObject(i.value), heroes: parseJsonObject(h.value) };
 }
 function sweepWrite(nk, userId, s, full, ctx) {
-  var _a;
+  var _a, _b, _c, _d;
   const writes = [{ collection: "player_profiles", key: "main", userId, value: s.profile, version: s.p.version, permissionRead: 1, permissionWrite: 0 }];
   if (full) writes.push({ collection: "player_inventory", key: "items", userId, value: s.inventory, version: s.i.version, permissionRead: 1, permissionWrite: 0 }, { collection: "player_heroes", key: "states", userId, value: s.heroes, version: s.h.version, permissionRead: 1, permissionWrite: 0 });
   if (s.extraWrites) writes.push.apply(writes, s.extraWrites);
@@ -25445,7 +25521,11 @@ function sweepWrite(nk, userId, s, full, ctx) {
     if (bounty) writes.push(bounty);
   }
   if (s.towerDirty && s.t) writes.push({ collection: "player_trial_tower", key: "main", userId, value: s.tower, version: s.t.version, permissionRead: 0, permissionWrite: 0 });
-  if (((_a = ctx == null ? void 0 : ctx.env) == null ? void 0 : _a.LOG_ECONOMY_ENABLED) === "true") {
+  const staminaSpent = Math.max(0, Math.floor(Number(s.sweepStaminaSpent || 0)));
+  s.sweepStaminaSpent = 0;
+  const sweepSession = (_a = s.profile) == null ? void 0 : _a.sweep;
+  const eventTriggers = staminaSpent > 0 && sweepSession ? [{ type: "stamina_spent", amount: staminaSpent, context: { stage_id: String(sweepSession.stage_id || ""), difficulty_id: String(sweepSession.level_id || "") } }] : void 0;
+  if (((_b = ctx == null ? void 0 : ctx.env) == null ? void 0 : _b.LOG_ECONOMY_ENABLED) === "true") {
     const session = s.profile.sweep;
     if (!session) throw Error("INVALID_SWEEP_TRANSITION");
     const requestId = "sw_" + session.session_id + "_" + session.state_version;
@@ -25458,18 +25538,30 @@ function sweepWrite(nk, userId, s, full, ctx) {
     };
     const operation = economyProfileBegin(ctx, nk, "sweep_transition", JSON.stringify({ request_id: requestId }), command);
     if (!operation) throw Error("ECONOMY_UNAVAILABLE");
-    if (operation.prior === null) economyProfileCommit(
-      ctx,
-      nk,
-      operation,
-      s.p.version,
-      s.profile,
-      { success: true, session_id: session.session_id, state_version: session.state_version },
-      writes.slice(1).map((w) => ({ collection: w.collection, key: w.key, expected_version: w.version, value: w.value }))
-    );
+    if (eventTriggers && ((_c = ctx.env) == null ? void 0 : _c.LOG_EVENT_PROGRESS_ENABLED) === "true") operation.eventProgress = eventTriggers;
+    if (operation.prior === null) {
+      economyProfileCommit(
+        ctx,
+        nk,
+        operation,
+        s.p.version,
+        s.profile,
+        { success: true, session_id: session.session_id, state_version: session.state_version },
+        writes.slice(1).map((w) => ({ collection: w.collection, key: w.key, expected_version: w.version, value: w.value }))
+      );
+      if (eventTriggers && ((_d = ctx.env) == null ? void 0 : _d.LOG_EVENT_PROGRESS_ENABLED) !== "true" && typeof eventRecord === "function") {
+        eventRecord(nk, userId, "stamina_spent", staminaSpent, eventTriggers[0].context, requestId);
+      }
+    }
     const committed = sweepRead(nk, userId);
     Object.assign(s, committed);
-  } else nk.storageWrite(writes);
+  } else {
+    nk.storageWrite(writes);
+    if (eventTriggers && typeof eventRecord === "function") {
+      const refKey = sweepSession.session_id && sweepSession.state_version ? `sweep:${sweepSession.session_id}:${sweepSession.state_version}` : `sweep:${Date.now()}`;
+      eventRecord(nk, userId, "stamina_spent", staminaSpent, eventTriggers[0].context, refKey);
+    }
+  }
 }
 function campaignFinalBossStage(stage, isBoss) {
   return isBoss === true && /^stage_[1-7]_10$/.test(stage);
@@ -25514,6 +25606,7 @@ function stageTicketQuantity(nk, roll = Math.random()) {
   return roll < probabilities[0] ? 0 : roll < probabilities[0] + probabilities[1] ? 1 : 2;
 }
 function sweepPreviewData(nk, s, req) {
+  var _a;
   if (req.sweep_type === "tower") return towerSweepPreview(nk, s, req);
   const c = sweepConfig(nk), stage = String(req.stage_id || ""), mode = String(req.level_id || "");
   if (!c.enabled) throw new Error("SWEEP_DISABLED");
@@ -25521,14 +25614,17 @@ function sweepPreviewData(nk, s, req) {
   const heroes = s.heroes.heroes || [];
   if (!heroes.some((h) => h.hero_id === req.hero_id && h.owned === true)) throw new Error("HERO_NOT_OWNED");
   const stages = nk.sqlQuery("SELECT exp_weight, is_boss, arc_id FROM game_stages WHERE id = $1", [stage]);
-  const levels = nk.sqlQuery("SELECT exp_multiplier, gold_reward, loot_table, boss_loot_table FROM game_stage_levels WHERE stage_id = $1 AND level_id = $2", [stage, mode]);
+  const levels = nk.sqlQuery("SELECT stamina_cost, exp_multiplier, gold_reward, loot_table, boss_loot_table FROM game_stage_levels WHERE stage_id = $1 AND level_id = $2", [stage, mode]);
   if (!stages.length || !levels.length || stages[0].arc_id === "arc_0" || stage === "stage_0_admin_test" || ["normal", "epic", "legend"].indexOf(mode) < 0) throw new Error("INVALID_STAGE");
   if (!progressionArcModeAllowed(nk, s.profile, stage, mode)) throw new Error("ARC_MODE_LOCKED");
   const level = levels[0], items = sweepRewardTable(nk, stage, mode, stages[0], level, "S");
+  const defaultCost = mode === "legend" ? 3 : mode === "epic" ? 2 : 1;
+  const staminaCost = Math.max(1, Number((_a = level.stamina_cost) != null ? _a : defaultCost) || defaultCost);
   const exp = Math.max(0, Math.round(progressionMaxStageBaseExp(nk, stage) * Number(stages[0].exp_weight || 1) * Number(level.exp_multiplier || 1)));
   const held = sweepActive(s.profile) ? Number(s.profile.sweep.reserved_tickets || 0) : 0;
   const staminaHeld = sweepActive(s.profile) ? Number(s.profile.sweep.reserved_stamina || 0) : 0;
-  return { items, exp, modifiers: { exp: progressionGameplayBoostMultiplier(s.profile, "exp"), gold: progressionGameplayBoostMultiplier(s.profile, "gold") }, round_duration_ms: c.round_duration_ms, max_rounds: Math.max(0, Math.min(c.max_rounds, sweepCount(s.inventory.items || []) - held, Math.floor(Number(s.profile.stamina || 0)) - staminaHeld)), arc_id: stages[0].arc_id, is_boss: stages[0].is_boss, config: c };
+  const maxByStamina = Math.floor(Math.max(0, Number(s.profile.stamina || 0) - staminaHeld) / staminaCost);
+  return { items, exp, stamina_cost: staminaCost, modifiers: { exp: progressionGameplayBoostMultiplier(s.profile, "exp"), gold: progressionGameplayBoostMultiplier(s.profile, "gold") }, round_duration_ms: c.round_duration_ms, max_rounds: Math.max(0, Math.min(c.max_rounds, sweepCount(s.inventory.items || []) - held, maxByStamina)), arc_id: stages[0].arc_id, is_boss: stages[0].is_boss, config: c };
 }
 function sweepRoll(items) {
   const out = items.filter((r) => r.group !== "rune" && r.group !== "fragment" && Math.random() < Math.max(0, Math.min(1, Number(r.drop_rate || 0)))).map((r) => Object.assign({}, r));
@@ -25574,6 +25670,7 @@ function sweepNotify(nk, userId, session, logger) {
   }
 }
 function sweepProcess(nk, userId, logger, nowMs = Date.now(), limit = 4, atomicState = null, ctx) {
+  var _a, _b;
   let regenCap;
   for (let index = 0; index < (atomicState ? 100 : Math.min(8, Math.max(1, limit))); index++) {
     const s = atomicState || sweepRead(nk, userId, nowMs), session = s.profile.sweep;
@@ -25592,7 +25689,9 @@ function sweepProcess(nk, userId, logger, nowMs = Date.now(), limit = 4, atomicS
       }
       return session;
     }
-    const towerMode = session.sweep_type === "tower", ticket = towerMode ? TOWER_SWEEP_TICKET : SWEEP_TICKET, staminaCost = towerMode ? 2 : 1;
+    const towerMode = session.sweep_type === "tower", ticket = towerMode ? TOWER_SWEEP_TICKET : SWEEP_TICKET;
+    const defaultCampaignCost = session.level_id === "legend" ? 3 : session.level_id === "epic" ? 2 : 1;
+    const staminaCost = towerMode ? 2 : Math.max(1, Number((_b = (_a = session.config_snapshot) == null ? void 0 : _a.stamina_cost) != null ? _b : defaultCampaignCost) || defaultCampaignCost);
     const items = s.inventory.items || [], held = sweepCount(items, ticket);
     if (held < 1 || Number(s.profile.stamina || 0) < staminaCost || towerMode && (!s.t || Number(s.tower.tickets || 0) < 1)) throw new Error("RESERVATION_CORRUPTED");
     let debit = 1;
@@ -25648,8 +25747,9 @@ function sweepProcess(nk, userId, logger, nowMs = Date.now(), limit = 4, atomicS
     hero.current_attribute = progressionHeroAttributes(nk, session.hero_id, level);
     session.completed_rounds++;
     session.reserved_tickets--;
-    session.reserved_stamina -= staminaCost;
+    session.reserved_stamina = Math.max(0, Number(session.reserved_stamina || 0) - staminaCost);
     session.state_version++;
+    s.sweepStaminaSpent = (s.sweepStaminaSpent || 0) + staminaCost;
     if (!towerMode) {
       s.bountyRounds = (s.bountyRounds || 0) + 1;
       s.bountyTime = nowMs;
@@ -25746,8 +25846,9 @@ const startSweep = sweepRpc((ctx, _logger, nk, req) => {
   if (sweepCombatInProgress(run, s.profile)) throw new Error("COMBAT_ACTIVE");
   const preview = sweepPreviewData(nk, s, req), rounds = Number(req.rounds);
   if (!Number.isSafeInteger(rounds) || rounds < 1 || rounds > preview.max_rounds) throw new Error("INSUFFICIENT_TICKETS_OR_STAMINA");
+  const unitStamina = Math.max(1, Number(preview.stamina_cost || (req.sweep_type === "tower" ? 2 : 1)));
   const now = Date.now();
-  s.profile.sweep = { session_id: nk.uuidv4(), request_id: req.request_id, stage_id: req.stage_id, level_id: req.level_id, hero_id: req.hero_id, arc_id: preview.arc_id, is_boss: preview.is_boss, total_rounds: rounds, completed_rounds: 0, started_at_ms: now, next_due_at_ms: now + preview.round_duration_ms, status: "running", reserved_tickets: rounds, reserved_stamina: rounds, config_snapshot: preview, server_exp_multiplier_bps: typeof progressionServerExpBps === "function" ? progressionServerExpBps(nk) : 1e4, state_version: 1, receipts: [] };
+  s.profile.sweep = { session_id: nk.uuidv4(), request_id: req.request_id, stage_id: req.stage_id, level_id: req.level_id, hero_id: req.hero_id, arc_id: preview.arc_id, is_boss: preview.is_boss, total_rounds: rounds, completed_rounds: 0, started_at_ms: now, next_due_at_ms: now + preview.round_duration_ms, status: "running", reserved_tickets: rounds, reserved_stamina: rounds * unitStamina, config_snapshot: preview, server_exp_multiplier_bps: typeof progressionServerExpBps === "function" ? progressionServerExpBps(nk) : 1e4, state_version: 1, receipts: [] };
   if (req.sweep_type === "tower") Object.assign(s.profile.sweep, { sweep_type: "tower", floor: req.floor, stage_id: "stage_trial_tower", level_id: "floor_" + req.floor, reserved_entries: rounds, reserved_stamina: rounds * 2 });
   s.profile.activity = { type: "sweeping", activity_id: s.profile.sweep.session_id };
   s.profile.sweep_request_ids = (s.profile.sweep_request_ids || []).concat([req.request_id]).slice(-100);
@@ -30173,6 +30274,25 @@ function ecRpc(ctx, _logger, nk, payload, kind, action) {
       return JSON.stringify({ success: true, data: { stats, stage_ids: Array.from(/* @__PURE__ */ new Set([...draft.stage_entry.filter((r) => r.active && r.data.enemy_id === req.enemy_id).map((r) => r.data.stage_id), ...Object.keys(draft.metadata.campaign_stages || {}).filter((id) => draft.metadata.campaign_stages[id].document.waves.some((w) => w.entries.some((e) => e.species_id === req.enemy_id)))])) } });
     }
     if (typeof req.expected_revision !== "string" || !/^\d{1,18}$/.test(req.expected_revision)) return ecError(400, "expected_revision decimal string required");
+    if (action === "batch") {
+      if (req.expected_revision !== draft.revision) return ecError(409, "Draft changed; reload before saving");
+      if (!Array.isArray(req.changes) || req.changes.length < 1 || req.changes.length > 200) return ecError(400, "Batch requires 1-200 changes");
+      const seen = {}, changes = [];
+      for (const change of req.changes) {
+        if (!ecObject(change) || !EC_ID.test(change.id || "") || seen[change.id] || typeof change.active !== "boolean" || typeof change.expected_revision !== "string" || !/^\d{1,18}$/.test(change.expected_revision)) return ecError(400, "Invalid or duplicate batch entry");
+        seen[change.id] = true;
+        const old = draft.catalog.find((row) => row.id === change.id);
+        if (!old || old.revision !== change.expected_revision) return ecError(409, "Catalog row changed; reload before saving");
+        const errors = ecValidData("catalog", change.id, change.data);
+        if (errors.length) return ecError(422, "Invalid entity " + change.id, errors);
+        draft.catalog = draft.catalog.map((row) => row.id === change.id ? __spreadProps(__spreadValues({}, row), { data: change.data, active: change.active }) : row);
+        changes.push({ table: EC_TABLES.catalog, id: change.id, operation: "save", data: change.data, active: change.active, expected_revision: change.expected_revision });
+      }
+      const projected = ecProject(draft);
+      if (projected.errors.length) return ecError(422, "Reference/compatibility validation failed", projected.errors);
+      const result = ecLiveEnabled(ctx) ? ecLiveMutate(ctx, nk, "batch", changes, projected, req.expected_revision) : parseJsonb(nk.sqlQuery("SELECT enemy_catalog_batch($1::JSONB,$2::BIGINT,$3) AS result", [JSON.stringify(changes), req.expected_revision, ctx.userId])[0].result);
+      return JSON.stringify({ success: true, data: { draft_revision: String(result.draft_revision), saved: changes.length } });
+    }
     if (action === "normalize") {
       if (typeof req.dry_run !== "boolean") return ecError(400, "dry_run boolean required");
       if (req.expected_revision !== draft.revision) return ecError(409, "Draft changed; reload before normalizing");
@@ -30281,6 +30401,9 @@ function rpc_admin_enemy_catalog_get(c, l, n, p) {
 }
 function rpc_admin_enemy_catalog_save(c, l, n, p) {
   return ecRpc(c, l, n, p, "catalog", "save");
+}
+function rpc_admin_enemy_catalog_batch(c, l, n, p) {
+  return ecRpc(c, l, n, p, "catalog", "batch");
 }
 function rpc_admin_enemy_catalog_delete(c, l, n, p) {
   return ecRpc(c, l, n, p, "catalog", "delete");
@@ -32350,6 +32473,9 @@ function diagnosticRpc_admin_enemy_catalog_get(ctx, logger, nk, payload) {
 function diagnosticRpc_admin_enemy_catalog_save(ctx, logger, nk, payload) {
   return withRpcDiagnostics("admin_enemy_catalog_save", rpc_admin_enemy_catalog_save)(ctx, logger, nk, payload);
 }
+function diagnosticRpc_admin_enemy_catalog_batch(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_enemy_catalog_batch", rpc_admin_enemy_catalog_batch)(ctx, logger, nk, payload);
+}
 function diagnosticRpc_admin_enemy_catalog_delete(ctx, logger, nk, payload) {
   return withRpcDiagnostics("admin_enemy_catalog_delete", rpc_admin_enemy_catalog_delete)(ctx, logger, nk, payload);
 }
@@ -33117,6 +33243,7 @@ function InitModule(ctx, logger, nk, initializer) {
   initializer.registerRpc("admin_enemy_catalog_list", diagnosticRpc_admin_enemy_catalog_list);
   initializer.registerRpc("admin_enemy_catalog_get", diagnosticRpc_admin_enemy_catalog_get);
   initializer.registerRpc("admin_enemy_catalog_save", diagnosticRpc_admin_enemy_catalog_save);
+  initializer.registerRpc("admin_enemy_catalog_batch", diagnosticRpc_admin_enemy_catalog_batch);
   initializer.registerRpc("admin_enemy_catalog_delete", diagnosticRpc_admin_enemy_catalog_delete);
   initializer.registerRpc("admin_enemy_visual_set_list", diagnosticRpc_admin_enemy_visual_set_list);
   initializer.registerRpc("admin_enemy_visual_set_get", diagnosticRpc_admin_enemy_visual_set_get);
@@ -33356,6 +33483,8 @@ function InitModule(ctx, logger, nk, initializer) {
     }
   }
   initializer.registerRpc("admin_ruins_get", diagnosticRpc_admin_ruins_get);
+  initializer.registerRpc("admin_tribulation_get", rpcAdminTribulationGet);
+  initializer.registerRpc("admin_tribulation_publish", rpcAdminTribulationPublish);
   initializer.registerRpc("admin_ruins_publish", diagnosticRpc_admin_ruins_publish);
   initializer.registerRpc("start_ruins", linkedRpc_start_ruins);
   initializer.registerRpc("get_ruins_run", linkedRpc_get_ruins_run);

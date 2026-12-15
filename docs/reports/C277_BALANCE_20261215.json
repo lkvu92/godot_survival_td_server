@@ -1,0 +1,106 @@
+{
+  "observed_at": "2026-12-15T13:15:10.000225+00:00",
+  "retired_rows": 447,
+  "guards": {
+    "checked": 332,
+    "consistent": 332,
+    "storage_guard": true,
+    "direct_write_tables": [],
+    "open_legacy_pouches": 1
+  },
+  "retired_weeks": [
+    "2026-11-23"
+  ],
+  "hot_only": {
+    "guarded_scopes": 332,
+    "imported_scopes": 332,
+    "legacy_exclusions": 1,
+    "balance_mismatches": 153
+  },
+  "combined": {
+    "guarded_scopes": 332,
+    "imported_scopes": 332,
+    "legacy_exclusions": 1,
+    "balance_mismatches": 30
+  },
+  "differences": [
+    {
+      "scope": "s0000:g1",
+      "asset_type": "hero",
+      "asset_id": "hero_2",
+      "mismatches": 7,
+      "missing_ledger": 7,
+      "level_fixture_rows": 7,
+      "rows_with_fixture_history": 0,
+      "ledger_total": "0",
+      "balance_total": "7"
+    },
+    {
+      "scope": "s0000:g1",
+      "asset_type": "hero",
+      "asset_id": "hero_3",
+      "mismatches": 7,
+      "missing_ledger": 7,
+      "level_fixture_rows": 7,
+      "rows_with_fixture_history": 0,
+      "ledger_total": "0",
+      "balance_total": "7"
+    },
+    {
+      "scope": "s0000:g1",
+      "asset_type": "hero",
+      "asset_id": "hero_4",
+      "mismatches": 7,
+      "missing_ledger": 7,
+      "level_fixture_rows": 7,
+      "rows_with_fixture_history": 0,
+      "ledger_total": "0",
+      "balance_total": "7"
+    },
+    {
+      "scope": "s0000:g1",
+      "asset_type": "hero",
+      "asset_id": "hero_5",
+      "mismatches": 7,
+      "missing_ledger": 7,
+      "level_fixture_rows": 7,
+      "rows_with_fixture_history": 0,
+      "ledger_total": "0",
+      "balance_total": "7"
+    },
+    {
+      "scope": "s0000:g1",
+      "asset_type": "progression",
+      "asset_id": "exp",
+      "mismatches": 1,
+      "missing_ledger": 0,
+      "level_fixture_rows": 0,
+      "rows_with_fixture_history": 1,
+      "ledger_total": "209409",
+      "balance_total": "55075"
+    },
+    {
+      "scope": "s0000:g1",
+      "asset_type": "progression",
+      "asset_id": "level",
+      "mismatches": 1,
+      "missing_ledger": 0,
+      "level_fixture_rows": 0,
+      "rows_with_fixture_history": 1,
+      "ledger_total": "66",
+      "balance_total": "70"
+    }
+  ],
+  "running_balance_gaps": [
+    {
+      "scope": "s0000:g1",
+      "asset_type": "progression",
+      "asset_id": "exp",
+      "day": "2026-12-04",
+      "discontinuities": 4,
+      "unexplained_delta": "-154334",
+      "resets_to_zero": 4
+    }
+  ],
+  "status": "FAIL"
+}

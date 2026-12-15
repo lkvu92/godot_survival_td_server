@@ -1,6 +1,10 @@
 # C232 — Verified email registration and account deletion
 
-Version: 3.5.0 · Status: IN_PROGRESS · Updated: 2026-12-12
+Version: 3.5.1 · Status: IN_PROGRESS · Updated: 2026-12-15
+
+### Changelog 3.5.1 — chốt chính sách giữ gameplay cho Production (2026-12-15)
+
+Xác nhận ở Bước 0 kế hoạch mở Production: giữ hành vi v3.4.0 (`gameplay_purge_at = NULL`, tắt cleanup tự động gameplay sau archive), đồng bộ `services/account-identity/test/integration.test.js` kiểm tra bảo toàn dữ liệu gameplay và tài chính sau archive. Các điều kiện kiểm thử OTP/SMTP thật và diễn tập vận hành Production vẫn giữ nguyên trạng thái mở.
 
 ### Changelog 3.4.2 — web client base URL with /ttl
 
