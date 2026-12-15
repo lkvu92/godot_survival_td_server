@@ -968,7 +968,7 @@ function diagnosticRpc_google_play_financial_sync(ctx: nkruntime.Context, logger
 }
 
 function linkedRpc_rename_player(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("rename_player", renamePlayer)(ctx, logger, nk, payload);
+    return accountGuardedRpc("rename_player", renamePlayer)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_admin_test_access(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return accountGuardedRpc("admin_test_access", adminTestAccess)(ctx, logger, nk, payload);
@@ -1001,19 +1001,19 @@ function linkedRpc_publish_config_release(ctx: nkruntime.Context, logger: nkrunt
     return accountGuardedRpc("publish_config_release", publishConfigRelease)(ctx, logger, nk, payload);
 }
 function linkedRpc_save_player_profile(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("save_player_profile", gatedSavePlayerProfile)(ctx, logger, nk, payload);
+    return accountGuardedRpc("save_player_profile", gatedSavePlayerProfile)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_load_player_profile(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return accountGuardedRpc("load_player_profile", gatedLoadPlayerProfile)(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
 function linkedRpc_abandon_run(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("abandon_run", gatedAbandonRun)(ctx, logger, nk, payload);
+    return accountGuardedRpc("abandon_run", gatedAbandonRun)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_set_player_avatar(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("set_player_avatar", setPlayerAvatar)(ctx, logger, nk, payload);
+    return accountGuardedRpc("set_player_avatar", setPlayerAvatar)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_get_player_avatars(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("get_player_avatars", getPlayerAvatars)(ctx, logger, nk, payload);
+    return accountGuardedRpc("get_player_avatars", getPlayerAvatars, c277WithStaticCatalog)(ctx, logger, nk, payload);
 }
 function linkedRpc_save_compliance_profile(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return accountGuardedRpc("save_compliance_profile", saveComplianceProfile)(ctx, logger, nk, payload);
@@ -1022,49 +1022,49 @@ function linkedRpc_get_compliance_profile(ctx: nkruntime.Context, logger: nkrunt
     return accountGuardedRpc("get_compliance_profile", getComplianceProfile)(ctx, logger, nk, payload);
 }
 function linkedRpc_update_inventory(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("update_inventory", gatedUpdateInventory)(ctx, logger, nk, payload);
+    return accountGuardedRpc("update_inventory", gatedUpdateInventory)(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
 function linkedRpc_talisman_action(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("talisman_action", gatedTalismanAction)(ctx, logger, nk, payload);
+    return accountGuardedRpc("talisman_action", gatedTalismanAction)(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
 function linkedRpc_store_purchase(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("store_purchase", gatedStorePurchase)(ctx, logger, nk, payload);
+    return accountGuardedRpc("store_purchase", gatedStorePurchase)(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
 function linkedRpc_prepare_combat_items(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {
-    return accountGuardedRpc("prepare_combat_items",prepareCombatItems)(c,l,n,p);
+    return accountGuardedRpc("prepare_combat_items",prepareCombatItems)(c,l,c277WithStaticCatalog(n,l),p);
 }
 function linkedRpc_settle_combat_items(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {
-    return accountGuardedRpc("settle_combat_items",settleCombatItems)(c,l,n,p);
+    return accountGuardedRpc("settle_combat_items",settleCombatItems)(c,l,c277WithStaticCatalog(n,l),p);
 }
 function linkedRpc_forfeit_combat_items(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {
-    return accountGuardedRpc("forfeit_combat_items",forfeitCombatItems)(c,l,n,p);
+    return accountGuardedRpc("forfeit_combat_items",forfeitCombatItems)(c,l,c277WithStaticCatalog(n,l),p);
 }
 function linkedRpc_use_consumable(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("use_consumable", gatedUseConsumable)(ctx, logger, nk, payload);
+    return accountGuardedRpc("use_consumable", gatedUseConsumable)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_talisman_cast(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("talisman_cast", gatedTalismanCast)(ctx, logger, nk, payload);
+    return accountGuardedRpc("talisman_cast", gatedTalismanCast)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_spend_resource(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("spend_resource", gatedSpendResource)(ctx, logger, nk, payload);
+    return accountGuardedRpc("spend_resource", gatedSpendResource)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_purchase_stamina(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("purchase_stamina", gatedPurchaseStamina)(ctx, logger, nk, payload);
+    return accountGuardedRpc("purchase_stamina", gatedPurchaseStamina)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_purchase_hero(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("purchase_hero", gatedPurchaseHero)(ctx, logger, nk, payload);
+    return accountGuardedRpc("purchase_hero", gatedPurchaseHero)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_daily_checkin_status(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("daily_checkin_status", gatedDailyCheckinStatus)(ctx, logger, nk, payload);
+    return accountGuardedRpc("daily_checkin_status", gatedDailyCheckinStatus)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_daily_checkin_claim(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("daily_checkin_claim", gatedDailyCheckinClaim)(ctx, logger, nk, payload);
+    return accountGuardedRpc("daily_checkin_claim", gatedDailyCheckinClaim)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_event_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("event_list", gatedEventList)(ctx, logger, nk, payload);
+    return accountGuardedRpc("event_list", gatedEventList)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_event_claim(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("event_claim", gatedEventClaim)(ctx, logger, nk, payload);
+    return accountGuardedRpc("event_claim", gatedEventClaim)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_start_stage(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return accountGuardedRpc("start_stage", gatedStartStage)(ctx, logger, c277WithStaticCatalog(nk), payload);
@@ -1076,53 +1076,55 @@ function linkedRpc_save_match_checkpoint(_ctx:nkruntime.Context,_logger:nkruntim
  return JSON.stringify({success:false,code:'MATCH_RESUME_DISABLED'});
 }
 function linkedRpc_get_stage_plan(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("get_stage_plan", getStagePlan)(ctx, logger, nk, payload);
+    return accountGuardedRpc("get_stage_plan", getStagePlan)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_get_element_upgrade_state(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("get_element_upgrade_state", getElementUpgradeState)(ctx, logger, nk, payload);
+    return accountGuardedRpc("get_element_upgrade_state", getElementUpgradeState)(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
 function linkedRpc_get_talisman_upgrade_state(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("get_talisman_upgrade_state", getTalismanUpgradeState)(ctx, logger, nk, payload);
+    return accountGuardedRpc("get_talisman_upgrade_state", getTalismanUpgradeState)(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
 
 function linkedRpc_upgrade_element(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("upgrade_element", gatedUpgradeElement)(ctx, logger, nk, payload);
+    return accountGuardedRpc("upgrade_element", gatedUpgradeElement)(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
 function linkedRpc_award_stage_progression(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    if (ctx.env?.C309_SETTLEMENT_PREFLIGHT === "true")
+        return accountGuardedRpc("award_stage_progression", (c,l,n,p)=>gatedAwardStageProgression(c,l,mailCombatRuntime(n,c.userId),p), true)(ctx, logger, nk, payload);
     return accountGuardedRpc("award_stage_progression", (c,l,n,p)=>gatedAwardStageProgression(c,l,mailCombatRuntime(n,c.userId),p))(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
 function linkedRpc_tribulation_action(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("tribulation_action", (c,l,n,p)=>gatedTribulationAction(c,l,mailCombatRuntime(n,c.userId),p))(ctx, logger, nk, payload);
+    return accountGuardedRpc("tribulation_action", (c,l,n,p)=>gatedTribulationAction(c,l,mailCombatRuntime(n,c.userId),p))(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
 function linkedRpc_get_than_luan_state(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {
-    return accountGuardedRpc('get_than_luan_state',(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,getThanLuanState))(c,l,n,p);
+    return accountGuardedRpc('get_than_luan_state',(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,getThanLuanState))(c,l,c277WithStaticCatalog(n,l),p);
 }
 function linkedRpc_upgrade_than_luan(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {
-    return accountGuardedRpc('upgrade_than_luan',(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,upgradeThanLuan))(c,l,n,p);
+    return accountGuardedRpc('upgrade_than_luan',(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,upgradeThanLuan))(c,l,c277WithStaticCatalog(n,l),p);
 }
 function linkedRpc_get_meridian_state(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {
-    return accountGuardedRpc('get_meridian_state',(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,rpcGetMeridianState))(c,l,n,p);
+    return accountGuardedRpc('get_meridian_state',(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,rpcGetMeridianState))(c,l,c277WithStaticCatalog(n,l),p);
 }
 function linkedRpc_attempt_meridian_unlock(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {
-    return accountGuardedRpc('attempt_meridian_unlock',(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,rpcAttemptMeridianUnlock))(c,l,n,p);
+    return accountGuardedRpc('attempt_meridian_unlock',(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,rpcAttemptMeridianUnlock))(c,l,c277WithStaticCatalog(n,l),p);
 }
 function linkedRpc_get_trial_tower_status(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("get_trial_tower_status", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,trialTowerStatus))(ctx,logger,nk,payload);
+    return accountGuardedRpc("get_trial_tower_status", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,trialTowerStatus))(ctx,logger,c277WithStaticCatalog(nk,logger),payload);
 }
 function linkedRpc_get_ruins_status(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("get_ruins_status", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,ruinsStatus))(ctx,logger,nk,payload);
+    return accountGuardedRpc("get_ruins_status", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,ruinsStatus))(ctx,logger,c277WithStaticCatalog(nk,logger),payload);
 }
 function linkedRpc_thien_dao_status(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
-    return accountGuardedRpc('thien_dao_status',(c,l,n,p)=>invokeWithVersionGate(c,l,n,p,thienDaoStatus))(ctx,logger,nk,payload);
+    return accountGuardedRpc('thien_dao_status',(c,l,n,p)=>invokeWithVersionGate(c,l,n,p,thienDaoStatus))(ctx,logger,c277WithStaticCatalog(nk,logger),payload);
 }
 function linkedRpc_thien_dao_start(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
-    return accountGuardedRpc('thien_dao_start',(c,l,n,p)=>invokeWithVersionGate(c,l,n,p,thienDaoStart))(ctx,logger,nk,payload);
+    return accountGuardedRpc('thien_dao_start',(c,l,n,p)=>invokeWithVersionGate(c,l,n,p,thienDaoStart))(ctx,logger,c277WithStaticCatalog(nk,logger),payload);
 }
 function linkedRpc_thien_dao_finish(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
-    return accountGuardedRpc('thien_dao_finish',(c,l,n,p)=>invokeWithVersionGate(c,l,n,p,thienDaoFinish))(ctx,logger,nk,payload);
+    return accountGuardedRpc('thien_dao_finish',(c,l,n,p)=>invokeWithVersionGate(c,l,n,p,thienDaoFinish))(ctx,logger,c277WithStaticCatalog(nk,logger),payload);
 }
 function linkedRpc_thien_dao_talisman_cast(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
-    return accountGuardedRpc('thien_dao_talisman_cast',(c,l,n,p)=>invokeWithVersionGate(c,l,n,p,thienDaoTalismanCast))(ctx,logger,nk,payload);
+    return accountGuardedRpc('thien_dao_talisman_cast',(c,l,n,p)=>invokeWithVersionGate(c,l,n,p,thienDaoTalismanCast))(ctx,logger,c277WithStaticCatalog(nk,logger),payload);
 }
 function linkedRpc_thien_dao_subscribe(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
     return accountGuardedRpc('thien_dao_subscribe',(c,l,n,p)=>invokeWithVersionGate(c,l,n,p,thienDaoSubscribe))(ctx,logger,nk,payload);
@@ -1137,58 +1139,58 @@ function linkedRpc_thien_dao_announcement_unsubscribe(ctx:nkruntime.Context,logg
     return accountGuardedRpc('thien_dao_announcement_unsubscribe',thienDaoAnnouncementUnsubscribe)(ctx,logger,nk,payload);
 }
 function linkedRpc_start_ruins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("start_ruins", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,startRuins))(ctx,logger,nk,payload);
+    return accountGuardedRpc("start_ruins", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,startRuins))(ctx,logger,c277WithStaticCatalog(nk,logger),payload);
 }
 function linkedRpc_get_ruins_run(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("get_ruins_run", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,getRuinsRun))(ctx,logger,nk,payload);
+    return accountGuardedRpc("get_ruins_run", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,getRuinsRun))(ctx,logger,c277WithStaticCatalog(nk,logger),payload);
 }
 function linkedRpc_checkpoint_ruins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("checkpoint_ruins", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,checkpointRuins))(ctx,logger,nk,payload);
+    return accountGuardedRpc("checkpoint_ruins", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,checkpointRuins))(ctx,logger,c277WithStaticCatalog(nk,logger),payload);
 }
 function linkedRpc_pick_ruins_card(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("pick_ruins_card", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,pickRuinsCard))(ctx,logger,nk,payload);
+    return accountGuardedRpc("pick_ruins_card", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,pickRuinsCard))(ctx,logger,c277WithStaticCatalog(nk,logger),payload);
 }
 function linkedRpc_finish_ruins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("finish_ruins", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,finishRuins))(ctx,logger,nk,payload);
+    return accountGuardedRpc("finish_ruins", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,finishRuins))(ctx,logger,c277WithStaticCatalog(nk,logger),payload);
 }
 function linkedRpc_sweep_ruins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("sweep_ruins", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,sweepRuins))(ctx,logger,nk,payload);
+    return accountGuardedRpc("sweep_ruins", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,sweepRuins))(ctx,logger,c277WithStaticCatalog(nk,logger),payload);
 }
 function linkedRpc_start_trial_tower(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {
-    return accountGuardedRpc('start_trial_tower',(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,startTrialTower))(c,l,n,p);
+    return accountGuardedRpc('start_trial_tower',(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,startTrialTower))(c,l,c277WithStaticCatalog(n),p);
 }
 function linkedRpc_finish_trial_tower(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {
-    return accountGuardedRpc('finish_trial_tower',(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,finishTrialTower))(c,l,n,p);
+    return accountGuardedRpc('finish_trial_tower',(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,finishTrialTower))(c,l,c277WithStaticCatalog(n,l),p);
 }
 function linkedRpc_prepare_trial_tower(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {
-    return accountGuardedRpc('prepare_trial_tower',(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,prepareTrialTower))(c,l,n,p);
+    return accountGuardedRpc('prepare_trial_tower',(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,prepareTrialTower))(c,l,c277WithStaticCatalog(n),p);
 }
 function linkedRpc_get_monetization_status(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("get_monetization_status", gatedGetMonetizationStatus)(ctx, logger, nk, payload);
+    return accountGuardedRpc("get_monetization_status", gatedGetMonetizationStatus)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_get_daily_pack_status(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("get_daily_pack_status", gatedGetDailyPackStatus)(ctx, logger, nk, payload);
+    return accountGuardedRpc("get_daily_pack_status", gatedGetDailyPackStatus)(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
 function linkedRpc_claim_daily_pack(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("claim_daily_pack", gatedClaimDailyPack)(ctx, logger, nk, payload);
+    return accountGuardedRpc("claim_daily_pack", gatedClaimDailyPack)(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
 function linkedRpc_create_purchase_order(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("create_purchase_order", gatedCreatePurchaseOrder)(ctx, logger, nk, payload);
+    return accountGuardedRpc("create_purchase_order", gatedCreatePurchaseOrder)(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
 function linkedRpc_sync_play_purchase(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("sync_play_purchase", gatedSyncPlayPurchase)(ctx, logger, nk, payload);
+    return accountGuardedRpc("sync_play_purchase", gatedSyncPlayPurchase)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_iap_google_claim(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("iap_google_claim", gatedIapGoogleClaim)(ctx, logger, nk, payload);
+    return accountGuardedRpc("iap_google_claim", gatedIapGoogleClaim)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_prepare_rewarded_ad(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("prepare_rewarded_ad", gatedPrepareRewardedAd)(ctx, logger, nk, payload);
+    return accountGuardedRpc("prepare_rewarded_ad", gatedPrepareRewardedAd)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_confirm_rewarded_ad(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("confirm_rewarded_ad", gatedConfirmRewardedAd)(ctx, logger, nk, payload);
+    return accountGuardedRpc("confirm_rewarded_ad", gatedConfirmRewardedAd)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_consume_ad_gameplay_reward(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("consume_ad_gameplay_reward", gatedConsumeAdGameplayReward)(ctx, logger, nk, payload);
+    return accountGuardedRpc("consume_ad_gameplay_reward", gatedConsumeAdGameplayReward)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_admob_ssv_confirm(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return accountGuardedRpc("admob_ssv_confirm", admobSsvConfirm)(ctx, logger, nk, payload);
@@ -1200,20 +1202,20 @@ function linkedRpc_weekly_leaderboard_tick(ctx: nkruntime.Context, logger: nkrun
     return weeklyLeaderboardTickRpc(ctx,logger,nk,payload);
 }
 function linkedRpc_get_weekly_leaderboard_rewards(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("get_weekly_leaderboard_rewards", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,getWeeklyLeaderboardRewards))(ctx,logger,nk,payload);
+    return accountGuardedRpc("get_weekly_leaderboard_rewards", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,getWeeklyLeaderboardRewards))(ctx,logger,c277WithStaticCatalog(nk,logger),payload);
 }
 function linkedRpc_claim_weekly_leaderboard_reward(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return accountGuardedRpc("claim_weekly_leaderboard_reward", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,(cc,ll,nn,pp)=>{
         const result=claimWeeklyLeaderboardReward(cc,ll,nn,pp);
         if(JSON.parse(result).success)mailSyncWeeklyClaim(nn,cc.userId,pp);
         return result;
-    }))(ctx,logger,nk,payload);
+    }))(ctx,logger,c277WithStaticCatalog(nk,logger),payload);
 }
 function linkedRpc_sync_player_leaderboards(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("sync_player_leaderboards", gatedSyncPlayerLeaderboards)(ctx, logger, nk, payload);
+    return accountGuardedRpc("sync_player_leaderboards", gatedSyncPlayerLeaderboards)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_get_leaderboard_records(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("get_leaderboard_records", gatedGetLeaderboardRecords)(ctx, logger, nk, payload);
+    return accountGuardedRpc("get_leaderboard_records", gatedGetLeaderboardRecords, c277WithStaticCatalog)(ctx, logger, nk, payload);
 }
 function linkedRpc_sync_all_leaderboards(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return accountGuardedRpc("sync_all_leaderboards", rpcSyncAllLeaderboards)(ctx, logger, nk, payload);
@@ -1227,7 +1229,7 @@ function linkedRpc_list_servers(c:nkruntime.Context,l:nkruntime.Logger,n:nkrunti
 function linkedRpc_list_my_characters(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc('list_my_characters',listMyCharacters)(c,l,n,p);}
 function linkedRpc_enter_server(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc('enter_server',enterGameServer)(c,l,n,p);}
 function linkedRpc_create_character(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc('create_character',createServerCharacter)(c,l,c277WithStaticCatalog(n),p);}
-function linkedRpc_iap_claim(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc('iap_claim',(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,iapClaim))(c,l,n,p);}
+function linkedRpc_iap_claim(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc('iap_claim',(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,iapClaim))(c,l,c277WithStaticCatalog(n,l),p);}
 function linkedRpc_resolve_purchase_order(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc('resolve_purchase_order',resolvePurchaseOrder)(c,l,n,p);}
 
 function InitModule(
@@ -1580,8 +1582,8 @@ function InitModule(
         try{nk.matchCreate('thien_dao_stream_worker',{});}
         catch(e){logger.warn('C308 boss stream worker startup failed: %s',String(e));}
     }
-    initializer.registerRpc("admin_ruins_get", rpcAdminRuinsGet);
-    initializer.registerRpc("admin_ruins_publish", rpcAdminRuinsPublish);
+    initializer.registerRpc("admin_ruins_get", diagnosticRpc_admin_ruins_get);
+    initializer.registerRpc("admin_ruins_publish", diagnosticRpc_admin_ruins_publish);
     initializer.registerRpc("start_ruins", linkedRpc_start_ruins);
     initializer.registerRpc("get_ruins_run", linkedRpc_get_ruins_run);
     initializer.registerRpc("checkpoint_ruins", linkedRpc_checkpoint_ruins);
@@ -1632,44 +1634,54 @@ function InitModule(
     initializer.registerRpc("get_leaderboard_records", linkedRpc_get_leaderboard_records);
     initializer.registerRpc("sync_all_leaderboards", linkedRpc_sync_all_leaderboards);
 
+    try { if (typeof c277EnsureCatalog === 'function') c277EnsureCatalog(nk, true); } catch (_warmErr) {}
+
     logger.info("Survival TD — Server modules initialized.");
 }
 
-function linkedRpc_get_sweep_options(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc("get_sweep_options",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,getSweepOptions))(c,l,n,p);}
+function linkedRpc_get_sweep_options(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc("get_sweep_options",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,getSweepOptions))(c,l,c277WithStaticCatalog(n,l),p);}
 
-function linkedRpc_preview_sweep(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc("preview_sweep",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,previewSweep))(c,l,n,p);}
+function linkedRpc_preview_sweep(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc("preview_sweep",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,previewSweep))(c,l,c277WithStaticCatalog(n,l),p);}
 
-function linkedRpc_start_sweep(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc("start_sweep",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,startSweep))(c,l,n,p);}
+function linkedRpc_start_sweep(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc("start_sweep",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,startSweep))(c,l,c277WithStaticCatalog(n,l),p);}
 
-function linkedRpc_get_sweep_status(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc("get_sweep_status",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,getSweepStatus))(c,l,n,p);}
+function linkedRpc_get_sweep_status(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc("get_sweep_status",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,getSweepStatus))(c,l,c277WithStaticCatalog(n),p);}
 
-function linkedRpc_cancel_sweep(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc("cancel_sweep",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,cancelSweep))(c,l,n,p);}
+function linkedRpc_cancel_sweep(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc("cancel_sweep",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,cancelSweep))(c,l,c277WithStaticCatalog(n,l),p);}
 
-function linkedRpc_mail_summary(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {return accountGuardedRpc("mail_summary",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,mailPlayerHandler("summary")))(c,l,n,p);}
+function linkedRpc_mail_summary(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {return accountGuardedRpc("mail_summary",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,mailPlayerHandler("summary")))(c,l,c277WithStaticCatalog(n,l),p);}
 
-function linkedRpc_mail_list(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {return accountGuardedRpc("mail_list",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,mailPlayerHandler("list")))(c,l,n,p);}
+function linkedRpc_mail_list(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {return accountGuardedRpc("mail_list",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,mailPlayerHandler("list")))(c,l,c277WithStaticCatalog(n,l),p);}
 
-function linkedRpc_mail_open(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {return accountGuardedRpc("mail_open",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,mailPlayerHandler("open")))(c,l,n,p);}
+function linkedRpc_mail_open(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {return accountGuardedRpc("mail_open",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,mailPlayerHandler("open")))(c,l,c277WithStaticCatalog(n,l),p);}
 
-function linkedRpc_mail_claim(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {return accountGuardedRpc("mail_claim",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,mailPlayerHandler("claim")))(c,l,n,p);}
+function linkedRpc_mail_claim(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {return accountGuardedRpc("mail_claim",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,mailPlayerHandler("claim")))(c,l,c277WithStaticCatalog(n,l),p);}
 
-function linkedRpc_mail_claim_all(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {return accountGuardedRpc("mail_claim_all",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,mailPlayerHandler("claim_all")))(c,l,n,p);}
+function linkedRpc_mail_claim_all(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {return accountGuardedRpc("mail_claim_all",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,mailPlayerHandler("claim_all")))(c,l,c277WithStaticCatalog(n,l),p);}
 
-function linkedRpc_mail_delete(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {return accountGuardedRpc("mail_delete",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,mailPlayerHandler("delete")))(c,l,n,p);}
+function linkedRpc_mail_delete(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {return accountGuardedRpc("mail_delete",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,mailPlayerHandler("delete")))(c,l,c277WithStaticCatalog(n,l),p);}
 
-function linkedRpc_mail_delete_read(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {return accountGuardedRpc("mail_delete_read",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,mailPlayerHandler("delete_read")))(c,l,n,p);}
+function linkedRpc_mail_delete_read(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {return accountGuardedRpc("mail_delete_read",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,mailPlayerHandler("delete_read")))(c,l,c277WithStaticCatalog(n,l),p);}
 
 function linkedRpc_mail_admin_send(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc("mail_admin_send",rpcMailAdminSend)(c,l,n,p);}
 
 function linkedRpc_mail_admin_campaign(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc("mail_admin_campaign",rpcMailAdminCampaign)(c,l,n,p);}
 
-function linkedRpc_finish_sweep(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc("finish_sweep",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,mailCombatRuntime(nn,cc.userId),pp,finishSweep))(c,l,n,p);}
+function linkedRpc_finish_sweep(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc("finish_sweep",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,mailCombatRuntime(nn,cc.userId),pp,finishSweep))(c,l,c277WithStaticCatalog(n,l),p);}
 
-function linkedRpc_complete_feature_tour(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {return accountGuardedRpc("complete_feature_tour",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,completeFeatureTour))(c,l,n,p);}
+function linkedRpc_complete_feature_tour(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {return accountGuardedRpc("complete_feature_tour",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,completeFeatureTour))(c,l,c277WithStaticCatalog(n,l),p);}
 
 function linkedRpc_admin_exp_test_access(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
     return accountGuardedRpc("admin_exp_test_access",adminExpTestAccess)(ctx,logger,nk,payload);
 }
 function linkedRpc_admin_exp_test(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
     return accountGuardedRpc("admin_exp_test",(c,l,n,p)=>invokeWithVersionGate(c,l,n,p,adminExpTest))(ctx,logger,nk,payload);
+}
+
+function diagnosticRpc_admin_ruins_get(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama, payload:string):string {
+    return withRpcDiagnostics("admin_ruins_get", rpcAdminRuinsGet)(ctx,logger,nk,payload);
+}
+
+function diagnosticRpc_admin_ruins_publish(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama, payload:string):string {
+    return withRpcDiagnostics("admin_ruins_publish", rpcAdminRuinsPublish)(ctx,logger,nk,payload);
 }

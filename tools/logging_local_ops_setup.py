@@ -7,7 +7,7 @@ import secrets
 import subprocess
 import sys
 import time
-from urllib.parse import quote
+from logging_local_redis import stream_url
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'nakama'))
@@ -25,12 +25,12 @@ def main():
     else:
         doc,env=operator.load_config(operator.compose_args(ROOT/'nakama/.env.sv1.develop','ttl-sv1'),True)
         worker=doc['services']['sweep-worker']['environment']
-        redis_addr=worker['REDIS_ADDR'].replace('host.docker.internal','127.0.0.1')
+        redis_url = stream_url(worker)
         password=secrets.token_hex(32)
         if sql(TARGET,"SELECT count(*) FROM pg_roles WHERE rolname='ttl_log_exporter';").strip()!='0':
             raise RuntimeError('C277_EXPORT_ROLE_REQUIRES_EXISTING_PRIVATE_CONFIG')
         import redis
-        redis_url='redis://:'+quote(worker['REDIS_PASSWORD'],safe='')+'@'+redis_addr+'/15'
+
         cache=redis.Redis.from_url(redis_url,socket_connect_timeout=3,socket_timeout=3)
         if cache.dbsize()!=0:
             raise RuntimeError('C277_DEDICATED_REDIS_DATABASE_NOT_EMPTY')

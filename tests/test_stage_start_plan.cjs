@@ -15,7 +15,8 @@ c.campaignRunPlan=()=>{if(broken)throw Error('Bad plan');return c.campaignResolv
 // The resolver input is an authored document, not its resolved run projection.
 const document=structuredClone(fixture.stage);for(const wave of document.waves)for(const entry of wave.entries)delete entry.resolved_elements;
 c.campaignRunPlan=()=>{if(broken)throw Error('Bad plan');return c.campaignResolve(document,catalog,'normal',269,fixture.content_version);};
-const nk={storageRead:requests=>requests.flatMap(r=>objects[r.collection]?[{collection:r.collection,key:r.key,userId:r.userId,value:structuredClone(objects[r.collection]),version:'1'}]:[]),storageWrite:batch=>{writes++;for(const row of batch)objects[row.collection]=structuredClone(row.value);return [];},sqlQuery:sql=>sql.includes('FROM game_config')?[{value:{persistent_leveling:leveling}}]:sql.includes('SELECT stage_rules')?[{stage_rules:document.stage_rules,required_user_level:1}]:sql.includes('stamina_cost')?[{stamina_cost:5}]:[]};
+c.getActiveRemoteConfig=()=>({config:require('./fixtures/stamina_policy.cjs')().snapshot});
+const nk={storageRead:requests=>requests.flatMap(r=>objects[r.collection]?[{collection:r.collection,key:r.key,userId:r.userId,value:structuredClone(objects[r.collection]),version:'1'}]:[]),storageWrite:batch=>{writes++;for(const row of batch)objects[row.collection]=structuredClone(row.value);return [];},sqlQuery:sql=>sql.includes('FROM game_config')?[{value:{persistent_leveling:leveling}}]:sql.includes('SELECT arc_id, stage_rules')?[{arc_id:document.arc_id,stage_rules:document.stage_rules,required_user_level:1}]:sql.includes('stamina_cost')?[{stamina_cost:5}]:[]};
 const start=vm.runInContext('startStage',c),request={combat_items_protocol:1,stage_id:fixture.stage_id,level_id:'normal',stage_plan_version:1,enemy_catalog_version:fixture.content_version,request_id:'retry-key'};
 const reset=()=>{writes=0;broken=false;objects={player_profiles:{level:1,stamina:30,unlocked_stages:[{stage_id:fixture.stage_id,unlocked_levels:['normal']}]}};};
 const call=r=>JSON.parse(start({userId:'owner'},{},nk,JSON.stringify(r)));
@@ -69,8 +70,8 @@ for(const stage of maUyen.stages){
  reset();
  const required=stage.stage_rules.required_user_level;
  objects.player_profiles.level=required-1;
- const scoped={...nk,sqlQuery:(sql,args)=>sql.includes('SELECT stage_rules')&&args[0]===stage.id
-  ? [{stage_rules:stage.stage_rules}] : nk.sqlQuery(sql,args)};
+ const scoped={...nk,sqlQuery:(sql,args)=>sql.includes('SELECT arc_id, stage_rules')&&args[0]===stage.id
+  ? [{arc_id:stage.arc_id,stage_rules:stage.stage_rules}] : nk.sqlQuery(sql,args)};
  const denied=prepare({userId:'owner'},scoped,JSON.stringify({...request,stage_id:stage.id}));
  const response=JSON.parse(denied.response);
  assert.equal(response.code,'STAGE_LEVEL_REQUIRED',stage.id);

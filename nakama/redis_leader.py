@@ -12,7 +12,11 @@ import threading
 import time
 
 
-RENEW_SCRIPT = "if redis.call('get',KEYS[1])==ARGV[1] then return redis.call('pexpire',KEYS[1],ARGV[2]) else return 0 end"
+RENEW_SCRIPT = """
+if redis.call('get',KEYS[1]) ~= ARGV[1] then return 0 end
+if redis.call('pttl',KEYS[1]) < tonumber(ARGV[3]) then return 0 end
+return redis.call('pexpire',KEYS[1],ARGV[2])
+"""
 RELEASE_SCRIPT = "if redis.call('get',KEYS[1])==ARGV[1] then return redis.call('del',KEYS[1]) else return 0 end"
 
 
@@ -21,7 +25,7 @@ class LeaseError(RuntimeError):
 
 
 class RedisClient:
-    def __init__(self, address, password="", timeout=2):
+    def __init__(self, address, password="", timeout=2, *, username=""):
         try:
             if address.startswith("["):
                 host, port = address[1:].split("]:", 1)
@@ -32,6 +36,9 @@ class RedisClient:
                 raise ValueError()
         except (ValueError, AttributeError):
             raise ValueError("Invalid REDIS_ADDR; use host:port") from None
+        if username and (not password or any(c.isspace() for c in username)):
+            raise ValueError("Invalid scheduler Redis credentials")
+        self.username = username
         self.password = password
         self.timeout = timeout
 
@@ -70,7 +77,8 @@ class RedisClient:
                 connection.settimeout(self.timeout)
                 with connection.makefile("rb") as stream:
                     if self.password:
-                        connection.sendall(self._encode(("AUTH", self.password)))
+                        auth = ("AUTH", self.username, self.password) if self.username else ("AUTH", self.password)
+                        connection.sendall(self._encode(auth))
                         if self._read(stream) != "OK":
                             raise LeaseError("Redis lease authentication failed")
                     connection.sendall(self._encode(parts))
@@ -90,6 +98,11 @@ class WorkerLeader:
             raise ValueError("Invalid worker lease timing")
         self.client, self.key, self.node_id = client, key, node_id
         self.ttl_ms, self.renew_sec = int(ttl_sec * 1000), renew_sec
+        # Use Redis's own elapsed lease time. A timed-out heartbeat may still
+        # reach Redis after the scheduler has exited or abandoned ownership.
+        grace = client.timeout if client is not None else 0
+        self.provisional_ms = min(self.ttl_ms, max(1, int(grace * 1000)))
+        self.min_remaining_ms = max(1, self.ttl_ms - int((renew_sec + grace) * 1000))
         self.clock = clock
         self._token = None
         self._deadline = 0
@@ -101,7 +114,10 @@ class WorkerLeader:
     def from_env(cls, job):
         address = os.environ.get("REDIS_ADDR", "").strip()
         production = os.environ.get("APP_ENVIRONMENT", "").strip().lower() == "production"
+        username = os.environ.get("WORKER_REDIS_USERNAME", "")
         if not address:
+            if username:
+                raise ValueError("Named Redis account requires REDIS_ADDR")
             if production:
                 raise ValueError("Production scheduler requires Redis coordination")
             return cls(None, "", "local")
@@ -113,7 +129,7 @@ class WorkerLeader:
             raise ValueError("Invalid worker lock key")
         if production and not os.environ.get("REDIS_PASSWORD"):
             raise ValueError("Production scheduler requires REDIS_PASSWORD")
-        return cls(RedisClient(address, os.environ.get("REDIS_PASSWORD", "")), key, node_id)
+        return cls(RedisClient(address, os.environ.get("REDIS_PASSWORD", ""), username=username), key, node_id)
 
     def __enter__(self):
         if self.client is not None:
@@ -128,10 +144,13 @@ class WorkerLeader:
         with self._mutex:
             token, self._token = self._token, None
             if token:
-                try:
-                    self.client.command("EVAL", RELEASE_SCRIPT, 1, self.key, token)
-                except LeaseError:
-                    pass  # Expiry releases it; never delete an unowned lock.
+                self._release_owned(token)
+
+    def _release_owned(self, token):
+        try:
+            self.client.command("EVAL", RELEASE_SCRIPT, 1, self.key, token)
+        except LeaseError:
+            pass  # Expiry releases it; never delete an unowned lock.
 
     def allowed(self):
         if self.client is None:
@@ -145,8 +164,20 @@ class WorkerLeader:
             self._token = None
             token = self.node_id + ":" + secrets.token_hex(24)
             try:
-                acquired = self.client.command("SET", self.key, token, "NX", "PX", self.ttl_ms)
-                if acquired != "OK" or self.clock() >= now + self.ttl_ms / 1000:
+                # A delayed SET can execute even after this process exits. Give
+                # the full lease only to a caller that observed the first reply.
+                acquired = self.client.command("SET", self.key, token, "NX", "PX", self.provisional_ms)
+                if acquired != "OK" or self.clock() >= now + self.provisional_ms / 1000:
+                    return False
+                now = self.clock()
+                try:
+                    confirmed = self.client.command("EVAL", RENEW_SCRIPT, 1, self.key, token, self.ttl_ms, 1)
+                except LeaseError:
+                    # This token has never dispatched work. Redis may have
+                    # extended it even if the confirmation reply was lost.
+                    self._release_owned(token)
+                    raise
+                if confirmed != 1 or self.clock() >= now + self.ttl_ms / 1000:
                     return False
             except LeaseError:
                 raise LeaseError("Scheduler skipped: Redis coordination unavailable") from None
@@ -162,7 +193,8 @@ class WorkerLeader:
                 self._token = None
                 return False
             try:
-                renewed = self.client.command("EVAL", RENEW_SCRIPT, 1, self.key, self._token, self.ttl_ms)
+                renewed = self.client.command("EVAL", RENEW_SCRIPT, 1, self.key, self._token,
+                                              self.ttl_ms, self.min_remaining_ms)
             except LeaseError:
                 renewed = 0
             if renewed != 1 or self.clock() >= now + self.ttl_ms / 1000:

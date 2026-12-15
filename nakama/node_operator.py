@@ -38,6 +38,41 @@ def run(command):
     return result.stdout
 
 
+def validate_read_budget(env, identity):
+    mode = env.get("C309_READ_MODE", "off")
+    if mode not in ("off", "observe", "enforce") or identity.get("C309_READ_MODE", "off") != mode:
+        raise OperatorError("Invalid or inconsistent C309_READ_MODE")
+    if mode == "off":
+        return
+    production = env.get("APP_ENVIRONMENT") == "production"
+    scope = identity.get("C309_READ_SCOPE")
+    if scope not in ("production", "test", "develop", "sandbox") or (scope == "production") != production:
+        raise OperatorError("Invalid C309_READ_SCOPE")
+
+    def count(key, minimum, maximum):
+        raw = str(identity.get(key, "0"))
+        if not raw.isascii() or not raw.isdecimal() or len(raw)>32 or not minimum <= int(raw) <= maximum:
+            raise OperatorError("Invalid " + key)
+        return int(raw)
+
+    ceiling = count("C309_READ_PER_10S", 1, 100000)
+    count("C309_READ_MAX_USERS", 1, 1000000)
+    local = count("C309_READ_LOCAL_PER_10S", 0, ceiling-1)
+    try:
+        endpoint = urlsplit(identity.get("C309_READ_REDIS_URL") or "")
+        valid = (endpoint.scheme in ("redis", "rediss") and endpoint.hostname
+                 and endpoint.port != 0 and not endpoint.query and not endpoint.fragment
+                 and (not production or (endpoint.username and endpoint.username != "default"
+                                         and endpoint.password)))
+    except ValueError:
+        valid = False
+    if not valid:
+        raise OperatorError("Invalid C309_READ_REDIS_URL")
+    if local:
+        print("[WARN] C309_READ_LOCAL_PER_10S reserves credits per process. Switching replicas "
+              "or restarting can cause early limits. Check C309 CX before rollout.", file=sys.stderr)
+
+
 def load_config(base, develop=False):
     doc = json.loads(run(base + ["--profile", "tools", "--profile", "monitoring", "config", "--format", "json"]))
     env = doc["services"]["nakama"]["environment"]
@@ -49,7 +84,18 @@ def load_config(base, develop=False):
             raise OperatorError("Every node application service must run in production")
     if not develop and not validate_identity(doc["services"]):
         raise OperatorError("Production node requires account identity")
+    validate_read_budget(env, doc["services"]["account-identity"]["environment"])
     verifier = doc["services"]["monetization-verifier"]["environment"]
+    integrity = env.get("C309_INTEGRITY_MODE", "off")
+    if verifier.get("C309_INTEGRITY_MODE", "off") != integrity:
+        raise OperatorError("Play Integrity mode mismatch")
+    if integrity != "off":
+        import re
+        certs = str(verifier.get("C309_PLAY_CERTIFICATES") or "").split(",")
+        if develop or not all(re.fullmatch(r"[a-zA-Z0-9_-]{43}=?", value.strip()) for value in certs):
+            raise OperatorError("Missing or invalid Play signing certificate digest")
+        if verifier.get("GOOGLE_PLAY_PACKAGE_NAME") != env.get("ANDROID_PACKAGE_NAME"):
+            raise OperatorError("Play package mismatch")
     for name in ["NAKAMA_HTTP_KEY", "MONETIZATION_VERIFIER_SECRET"]:
         if env.get(name) != verifier.get(name):
             raise OperatorError("Shared service credentials differ")

@@ -2024,7 +2024,7 @@ function serverAdminHandler(action) {
     const opRequestId = typeof req.request_id === "string" && /^[a-zA-Z0-9_-]{8,100}$/.test(req.request_id) ? req.request_id : `${action}:${req.server_id}:rev${req.expected_revision}`;
     if (action === "expire_pending") {
       const rows = nk.sqlQuery(`WITH fenced AS (
-              UPDATE game_servers SET revision=revision+1,updated_at=NOW() WHERE server_id=$1 AND revision=$2 AND status='disabled' AND active_requests=0
+              UPDATE game_servers SET revision=revision+1,updated_at=NOW() WHERE server_id=$1 AND revision=$2 AND status='disabled' AND active_requests=0 AND NOW()>=drain_until
               RETURNING server_id,generation,revision
             ), orders AS (
               UPDATE monetization_purchase_orders o SET status='expired',updated_at=NOW() FROM fenced f
@@ -2047,9 +2047,9 @@ function serverAdminHandler(action) {
       const rows = nk.sqlQuery(`WITH prev AS (
                 SELECT status,revision FROM game_servers WHERE server_id=$1 AND revision=$2
             ), changed AS (
-                UPDATE game_servers SET status='disabled',revision=revision+1,updated_at=NOW()
+                UPDATE game_servers SET status='disabled',drain_until=CASE WHEN status='disabled' THEN drain_until ELSE NOW()+INTERVAL '10 seconds' END,revision=revision+1,updated_at=NOW()
                 WHERE server_id=$1 AND revision=$2 AND status IN ('open','scheduled','maintenance','disabled')
-                RETURNING ${SERVER_ADMIN_PUBLIC_FIELDS},active_requests
+                RETURNING ${SERVER_ADMIN_PUBLIC_FIELDS},active_requests,(active_requests=0 AND NOW()>=drain_until) AS is_drained
             ), audited AS (
                 INSERT INTO server_operation_audit(server_id,actor_id,action,reason,before_revision,after_revision,request_id,target_id,before_data,after_data)
                 SELECT c.server_id,$3::UUID,'disable',$4,$2,c.revision,$5,c.server_id,
@@ -2058,15 +2058,15 @@ function serverAdminHandler(action) {
                 SELECT log_economy.record_admin_audit($3::text,'server',c.server_id,c.server_id,'server_disable',$4,$5,
                   (SELECT to_jsonb(p) FROM prev p),to_jsonb(c)) FROM changed c
             ) SELECT * FROM changed`, [req.server_id, req.expected_revision, ctx.userId, req.reason.trim(), opRequestId]);
-      return rows.length ? JSON.stringify({ success: true, server: rows[0], drained: Number(rows[0].active_requests) === 0 }) : serverFailure("REVISION_OR_STATE_CONFLICT", 409, "Server revision or state changed");
+      return rows.length ? JSON.stringify({ success: true, server: rows[0], drained: rows[0].is_drained === true }) : serverFailure("REVISION_OR_STATE_CONFLICT", 409, "Server revision or state changed");
     }
     if (action === "enable") {
       if (!ctx.env || ctx.env.MULTI_SERVER_ENABLED !== "true") return serverFailure("FEATURE_DISABLED", 409, "Enable multi-server only after migration and acceptance");
       const rows = nk.sqlQuery(`WITH prev AS (
               SELECT status,revision FROM game_servers WHERE server_id=$1 AND revision=$2
             ), changed AS (
-              UPDATE game_servers s SET status='open',revision=revision+1,updated_at=NOW()
-              WHERE s.server_id=$1 AND s.revision=$2 AND s.status IN ('disabled','maintenance','scheduled') AND s.active_requests=0
+              UPDATE game_servers s SET status='open',drain_until='-infinity',revision=revision+1,updated_at=NOW()
+              WHERE s.server_id=$1 AND s.revision=$2 AND s.status IN ('disabled','maintenance','scheduled') AND s.active_requests=0 AND NOW()>=s.drain_until
                 AND NOT EXISTS(SELECT 1 FROM server_lifecycle_jobs j WHERE j.server_id=s.server_id AND j.status<>'succeeded')
                 AND EXISTS(SELECT 1 FROM remote_config_releases r WHERE r.config_version=s.config_version)
               RETURNING ${SERVER_ADMIN_PUBLIC_FIELDS}
@@ -2152,7 +2152,7 @@ function createServerLifecycleTables(nk) {
       END IF;
       IF p.expires_at<=NOW() THEN RAISE EXCEPTION 'PLAN_EXPIRED'; END IF;
       SELECT * INTO s FROM game_servers WHERE server_id=p.server_id FOR UPDATE;
-      IF s.status NOT IN ('disabled','deleted') OR s.active_requests<>0 THEN RAISE EXCEPTION 'SERVER_NOT_DRAINED'; END IF;
+      IF s.status NOT IN ('disabled','deleted') OR s.active_requests<>0 OR NOW()<s.drain_until THEN RAISE EXCEPTION 'SERVER_NOT_DRAINED'; END IF;
       IF s.revision<>p.revision OR (p.action<>'cleanup' AND s.generation<>p.generation)
         OR p.manifest_hash<>body->>'manifest_hash' OR p.server_id<>body->>'server_id'
         OR p.action<>body->>'action' OR p.generation<>(body->>'expected_generation')::INT
@@ -2246,7 +2246,7 @@ function serverLifecycleHandler(action) {
               }
               nk.sqlQuery(`WITH locked AS (
                               SELECT j.* FROM server_lifecycle_jobs j JOIN game_servers s ON s.server_id=j.server_id
-                              WHERE j.id=$1::UUID AND j.lease_token=$2::UUID AND s.active_requests=0
+                              WHERE j.id=$1::UUID AND j.lease_token=$2::UUID AND s.active_requests=0 AND NOW()>=s.drain_until
                                 AND s.status IN ('disabled','deleting','deleted') FOR UPDATE OF j,s
                             ), reward_lists AS (DELETE FROM leaderboard_reward_lists WHERE server_id=$3 AND $5='delete' AND EXISTS(SELECT 1 FROM locked)),
                             awards AS (DELETE FROM server_weekly_awards WHERE server_id=$3 AND generation=$4 AND EXISTS(SELECT 1 FROM locked)),
@@ -2291,10 +2291,10 @@ function serverLifecycleHandler(action) {
         return JSON.stringify({ success: true, job: parseJsonb(rows2[0].job) });
       }
       if (typeof req.reason !== "string" || !req.reason.trim() || req.reason.length > 500) return serverFailure("REASON_REQUIRED", 400, "Reason required");
-      const servers = nk.sqlQuery("SELECT * FROM game_servers WHERE server_id=$1", [req.server_id]);
+      const servers = nk.sqlQuery("SELECT *, (NOW()>=drain_until) AS is_drained FROM game_servers WHERE server_id=$1", [req.server_id]);
       if (!servers.length) return serverFailure("SERVER_NOT_FOUND", 404, "Server not found");
       const server = servers[0];
-      if (["disabled", "deleted"].indexOf(server.status) < 0 || Number(server.active_requests) !== 0) return serverFailure("SERVER_NOT_DRAINED", 409, "Disable and drain first");
+      if (["disabled", "deleted"].indexOf(server.status) < 0 || Number(server.active_requests) !== 0 || server.is_drained !== true) return serverFailure("SERVER_NOT_DRAINED", 409, "Disable and drain first");
       if (Number(server.revision) !== req.expected_revision || req.action !== "cleanup" && Number(server.generation) !== req.expected_generation || req.action === "cleanup" && req.expected_generation >= Number(server.generation) && server.status !== "deleted") return serverFailure("PLAN_STALE", 409, "Scope changed");
       if (server.status === "deleted" && req.action !== "cleanup") return serverFailure("SERVER_DELETED", 409, "Tombstone cannot be reused");
       const id = nk.uuidv4();
@@ -2610,7 +2610,8 @@ function createServerRegistryTables(nk) {
         actor_id UUID NOT NULL, action TEXT NOT NULL, reason TEXT NOT NULL,
         before_revision BIGINT, after_revision BIGINT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
-    ALTER TABLE game_servers ADD COLUMN IF NOT EXISTS active_requests INT NOT NULL DEFAULT 0 CHECK(active_requests>=0);`, []);
+    ALTER TABLE game_servers ADD COLUMN IF NOT EXISTS active_requests INT NOT NULL DEFAULT 0 CHECK(active_requests>=0);
+    ALTER TABLE game_servers ADD COLUMN IF NOT EXISTS drain_until TIMESTAMPTZ NOT NULL DEFAULT '-infinity';`, []);
   nk.sqlExec(`ALTER TABLE game_servers
       ADD COLUMN IF NOT EXISTS exp_multiplier_bps INT NOT NULL DEFAULT 10000 CHECK(exp_multiplier_bps BETWEEN 10000 AND 100000),
       ADD COLUMN IF NOT EXISTS level_cap INT NOT NULL DEFAULT 99 CHECK(level_cap BETWEEN 99 AND 200),
@@ -2618,14 +2619,10 @@ function createServerRegistryTables(nk) {
   createServerLifecycleTables(nk);
 }
 function withServerRequest(nk, context, action) {
-  const lease = nk.sqlQuery(`UPDATE game_servers SET active_requests=active_requests+1
-        WHERE server_id=$1 AND generation=$2 AND status='open' AND opens_at<=NOW() RETURNING server_id`, [context.serverId, context.generation]);
+  const lease = nk.sqlQuery(`SELECT server_id FROM game_servers
+        WHERE server_id=$1 AND generation=$2 AND status='open' AND opens_at<=NOW()`, [context.serverId, context.generation]);
   if (!lease.length) throw new Error("SERVER_REQUEST_FENCED");
-  try {
-    return action();
-  } finally {
-    nk.sqlExec("UPDATE game_servers SET active_requests=active_requests-1 WHERE server_id=$1 AND active_requests>0", [context.serverId]);
-  }
+  return action();
 }
 function serverFailure(reason, code, message) {
   return JSON.stringify({ success: false, status: "error", code, reason, message });
@@ -4040,7 +4037,7 @@ function validatedServer(nk, req) {
     return { error: serverFailure("SERVER_REQUIRED", 400, "Vui l\xF2ng ch\u1ECDn m\xE1y ch\u1EE7.") };
   if (!Number.isSafeInteger(req.generation) || req.generation < 1)
     return { error: serverFailure("GENERATION_MISMATCH", 409, "Vui l\xF2ng ch\u1ECDn l\u1EA1i m\xE1y ch\u1EE7.") };
-  const rows = nk.sqlQuery(`SELECT *, opens_at<=NOW() AS has_opened FROM game_servers WHERE server_id=$1`, [req.server_id]);
+  const rows = nk.sqlQuery(`SELECT server_id, display_name, status, generation, revision, allow_new_characters, opens_at<=NOW() AS has_opened FROM game_servers WHERE server_id=$1`, [req.server_id]);
   if (!rows.length || rows[0].status === "deleted") return { error: serverFailure("SERVER_NOT_FOUND", 404, "M\xE1y ch\u1EE7 kh\xF4ng t\u1ED3n t\u1EA1i.") };
   const server = rows[0];
   if (Number(server.generation) !== req.generation) return { error: serverFailure("GENERATION_MISMATCH", 409, "M\xE1y ch\u1EE7 \u0111\xE3 thay \u0111\u1ED5i. Vui l\xF2ng ch\u1ECDn l\u1EA1i.") };
@@ -4088,6 +4085,28 @@ const enterGameServer = (ctx, _logger, nk, payload) => {
       ON CONFLICT(account_id) DO UPDATE SET last_server_id=EXCLUDED.last_server_id`, [ctx.userId, req.server_id]);
   return JSON.stringify({ success: true, server_id: server.server_id, generation: Number(server.generation), display_name: server.display_name, revision: Number(server.revision) });
 };
+const SERVER_READ_ONLY_RPCS = [
+  "get_daily_pack_status",
+  "get_element_upgrade_state",
+  "get_talisman_upgrade_state",
+  "get_monetization_status",
+  "get_leaderboard_records",
+  "get_player_avatars",
+  "get_stage_plan",
+  "get_sweep_options",
+  "preview_sweep",
+  "get_than_luan_state",
+  "get_meridian_state",
+  "get_trial_tower_status",
+  "get_ruins_status",
+  "thien_dao_status",
+  "mail_summary",
+  "mail_list",
+  "daily_checkin_status",
+  "event_list",
+  "get_weekly_leaderboard_rewards",
+  "get_game_config"
+];
 function serverAdmissionRpc(id, handler) {
   const accountOnly = [
     "compliance_access",
@@ -4138,12 +4157,7 @@ function serverAdmissionRpc(id, handler) {
         return serverFailure("AD_TARGET_MISMATCH", 409, "Ad session belongs to another character");
     }
     const runtime = characterRuntime(nk, context);
-    try {
-      return withServerRequest(nk, context, () => handler(ctx, logger, runtime, payload));
-    } catch (error) {
-      if (String(error).indexOf("SERVER_REQUEST_FENCED") >= 0) return serverFailure("SERVER_UNAVAILABLE", 409, "M\xE1y ch\u1EE7 \u0111\xE3 ng\u1EEBng nh\u1EADn thao t\xE1c.");
-      throw error;
-    }
+    return handler(ctx, logger, runtime, payload);
   };
 }
 
@@ -4796,6 +4810,7 @@ function createMonetizationTables(nk, logger) {
             '{purge_at_ms}',to_jsonb((EXTRACT(EPOCH FROM clock_timestamp()+INTERVAL '7 days')*1000)::BIGINT)),
             version=md5(version||clock_timestamp()::TEXT),update_time=NOW()
           WHERE collection='player_mail' AND value->>'source_id'='purchase:'||token AND value->>'claimed_at_ms' IS NULL
+            AND (value->>'expires_at_ms' IS NULL OR (value->>'expires_at_ms')::bigint > (EXTRACT(EPOCH FROM clock_timestamp())*1000)::bigint)
         ), entitlements AS (
           UPDATE player_monetization_entitlements e SET no_ads_expires_at=GREATEST(NOW(),e.no_ads_expires_at-(r.granted_seconds*INTERVAL '1 second')),
             source='google_play_voided',updated_at=NOW() FROM revoked r WHERE e.user_id=r.user_id
@@ -6942,7 +6957,7 @@ const eventList = (ctx, _logger, nk, _payload) => {
     { collection: "player_compliance_profiles", key: "profile", userId: ctx.userId }
   ]);
   const profileObject = base.find((entry) => entry.collection === "player_profiles");
-  if (!profileObject) return JSON.stringify({ success: false, message: "Player profile is unavailable" });
+  if (!profileObject) return JSON.stringify({ success: false, message: "H\u1ED3 s\u01A1 ng\u01B0\u1EDDi ch\u01A1i ch\u01B0a kh\u1EA3 d\u1EE5ng" });
   const profile = eventObject(profileObject.value);
   profile.vip = readVipProgress(nk, ctx.userId, monetizationMode(ctx)).level;
   const complianceObject = base.find((entry) => entry.collection === "player_compliance_profiles");
@@ -7027,17 +7042,17 @@ function eventClaimPlan(ctx, nk, payload, operation) {
   try {
     req = JSON.parse(payload || "{}");
   } catch (_error) {
-    return JSON.stringify({ success: false, message: "Invalid JSON" });
+    return JSON.stringify({ success: false, message: "D\u1EEF li\u1EC7u y\xEAu c\u1EA7u kh\xF4ng h\u1EE3p l\u1EC7" });
   }
   const eventId = String(req.event_id || "");
   const occurrenceId = String(req.occurrence_id || "");
   const questId = String(req.quest_id || "");
   const requestedTrack = String(req.track || "normal");
-  if (requestedTrack !== "normal" && requestedTrack !== "vip") return JSON.stringify({ success: false, message: "Invalid reward track" });
+  if (requestedTrack !== "normal" && requestedTrack !== "vip") return JSON.stringify({ success: false, message: "Nh\xE1nh ph\u1EA7n th\u01B0\u1EDFng kh\xF4ng h\u1EE3p l\u1EC7" });
   const campaign = eventDefinitions(nk).find((entry) => String(entry.event_id) === eventId && (req.version === void 0 || Number(entry.version || 1) === req.version));
   const occurrence = campaign ? eventOccurrence(campaign, Date.now()) : null;
   if (!campaign || !occurrence || occurrence.phase !== "active" || occurrence.occurrence_id !== occurrenceId) {
-    return JSON.stringify({ success: false, message: "Event occurrence is not active" });
+    return JSON.stringify({ success: false, message: "S\u1EF1 ki\u1EC7n hi\u1EC7n kh\xF4ng ho\u1EA1t \u0111\u1ED9ng" });
   }
   if (operation) operation.eventWindow = { starts_at_ms: occurrence.starts_at_ms, ends_at_ms: occurrence.ends_at_ms };
   const objects = nk.storageRead([
@@ -7048,16 +7063,16 @@ function eventClaimPlan(ctx, nk, payload, operation) {
   const profileObject = objects.find((entry) => entry.collection === "player_profiles");
   const inventoryObject = objects.find((entry) => entry.collection === "player_inventory");
   const complianceObject = objects.find((entry) => entry.collection === "player_compliance_profiles");
-  if (!profileObject || !inventoryObject) return JSON.stringify({ success: false, message: "Player data is incomplete" });
+  if (!profileObject || !inventoryObject) return JSON.stringify({ success: false, message: "D\u1EEF li\u1EC7u ng\u01B0\u1EDDi ch\u01A1i ch\u01B0a \u0111\u1EA7y \u0111\u1EE7" });
   const profile = eventObject(profileObject.value);
   profile.vip = readVipProgress(nk, ctx.userId, monetizationMode(ctx)).level;
   const inventory = eventObject(inventoryObject.value);
   const items = Array.isArray(inventory.items) ? inventory.items : [];
   const compliance = complianceObject ? eventObject(complianceObject.value) : {};
   const requirements = eventRequirements(campaign, profile);
-  if (!requirements.eligible) return JSON.stringify({ success: false, message: "Event requirements are not met" });
+  if (!requirements.eligible) return JSON.stringify({ success: false, message: "Ch\u01B0a \u0111\u1EE7 \u0111i\u1EC1u ki\u1EC7n tham gia s\u1EF1 ki\u1EC7n" });
   const quest = campaign.quests.find((entry) => String(entry.quest_id || "") === questId);
-  if (!quest) return JSON.stringify({ success: false, message: "Unknown event quest" });
+  if (!quest) return JSON.stringify({ success: false, message: "Kh\xF4ng t\xECm th\u1EA5y nhi\u1EC7m v\u1EE5 s\u1EF1 ki\u1EC7n" });
   const stored = eventReadState(nk, ctx.userId, campaign, occurrence);
   if (operation) {
     const exactKey = eventId + "_v" + String(req.version) + "_" + occurrenceId;
@@ -7071,21 +7086,24 @@ function eventClaimPlan(ctx, nk, payload, operation) {
   }
   stored.state.claimed = Object.assign(/* @__PURE__ */ Object.create(null), eventObject(stored.state.claimed));
   const progress = eventQuestProgress(quest, stored.state, profile, compliance);
-  if (progress < Math.max(1, Number(quest.target || 1))) return JSON.stringify({ success: false, message: "Quest is not completed" });
+  if (progress < Math.max(1, Number(quest.target || 1))) return JSON.stringify({ success: false, message: "Nhi\u1EC7m v\u1EE5 ch\u01B0a ho\xE0n th\xE0nh" });
   const questClaims = Object.assign({}, eventObject(Object.prototype.hasOwnProperty.call(stored.state.claimed, questId) ? stored.state.claimed[questId] : null));
-  if (questClaims.normal === true || questClaims.vip === true) return JSON.stringify({ success: false, message: "Reward was already claimed" });
+  if (questClaims.normal === true || questClaims.vip === true) return JSON.stringify({ success: false, message: "Ph\u1EA7n th\u01B0\u1EDFng \u0111\xE3 \u0111\u01B0\u1EE3c nh\u1EADn" });
   const tracks = eventRewardTracks(quest);
   const vipEligible = tracks.vip.grants.length > 0 && Number(profile.vip || 0) >= Number(tracks.vip.required_vip || 1);
+  if (operation && requestedTrack === "vip" && !vipEligible) {
+    return JSON.stringify({ success: false, code: "VIP_REQUIRED", message: "Ch?a ?? ?i?u ki?n nh?n th??ng VIP" });
+  }
   const track = vipEligible ? "vip" : "normal";
   const grants = track === "normal" ? tracks.normal : tracks.vip.grants;
-  if (!Array.isArray(grants) || grants.length === 0) return JSON.stringify({ success: false, message: "Reward track is unavailable" });
+  if (!Array.isArray(grants) || grants.length === 0) return JSON.stringify({ success: false, message: "Nh\xE1nh ph\u1EA7n th\u01B0\u1EDFng ch\u01B0a kh\u1EA3 d\u1EE5ng" });
   const issued = eventApplyGrants(
     nk,
     profile,
     items,
     quest.fixed_reward === true ? grants : vipScaleRewardGrants(nk, grants, Number(profile.vip || 0))
   );
-  if (!issued) return JSON.stringify({ success: false, message: "Invalid event reward configuration" });
+  if (!issued) return JSON.stringify({ success: false, message: "C\u1EA5u h\xECnh ph\u1EA7n th\u01B0\u1EDFng s\u1EF1 ki\u1EC7n kh\xF4ng h\u1EE3p l\u1EC7" });
   questClaims[track] = true;
   Object.defineProperty(stored.state.claimed, questId, { value: questClaims, writable: true, enumerable: true, configurable: true });
   inventory.items = items;
@@ -7134,7 +7152,7 @@ function eventClaimPlan(ctx, nk, payload, operation) {
       version: stored.object ? stored.object.version : "*"
     }
   ]);
-  if (writes.length !== 3) return JSON.stringify({ success: false, message: "Could not persist event reward" });
+  if (writes.length !== 3) return JSON.stringify({ success: false, message: "Kh\xF4ng th\u1EC3 l\u01B0u ph\u1EA7n th\u01B0\u1EDFng s\u1EF1 ki\u1EC7n" });
   return JSON.stringify(response);
 }
 const EVENT_SUPPORTED_QUEST_TYPES = [
@@ -8903,12 +8921,16 @@ const getConfigBootstrap = (ctx, _logger, nk, payload) => {
     server_time: Number(row.server_time)
   });
 };
-function getActiveRemoteConfig(nk) {
+function getActiveRemoteConfig(nk, bypassRequestCache = false) {
   const cat = nk.__c277Catalog;
   if (cat && cat.release) return { version: cat.release.config_version, config: cat.release.snapshot };
+  if (!bypassRequestCache && nk.__requestActiveRemoteConfig) return nk.__requestActiveRemoteConfig;
   const rows = nk.sqlQuery("SELECT config_version, snapshot FROM remote_config_releases ORDER BY config_version DESC LIMIT 1", []);
-  if (rows.length === 0) return { version: 0, config: {} };
-  return { version: Number(rows[0].config_version || 0), config: parseJsonb(rows[0].snapshot) || {} };
+  const active = rows.length === 0 ? { version: 0, config: {} } : { version: Number(rows[0].config_version || 0), config: parseJsonb(rows[0].snapshot) || {} };
+  if (!bypassRequestCache && nk.__requestScopedConfigCache === true) {
+    nk.__requestActiveRemoteConfig = active;
+  }
+  return active;
 }
 function isRemoteFlagEnabled(nk, key) {
   const value = getRemoteConfigValue(nk, "system", key);
@@ -8931,7 +8953,7 @@ function invokeWithVersionGate(ctx, logger, nk, payload, handler) {
   }
   const bossFinish = typeof thienDaoFinish === "function" && handler === thienDaoFinish;
   const active = getActiveRemoteConfig(nk);
-  if (!bossFinish) {
+  if (!bossFinish && nk.__requestAppVersionChecked !== payload) {
     const versionRejected = requireCurrentAppVersion(nk, payload);
     if (versionRejected) return versionRejected;
   }
@@ -8947,7 +8969,7 @@ function invokeWithVersionGate(ctx, logger, nk, payload, handler) {
   const raw = handler(ctx, logger, bossFinish ? nk : sweepResourceRuntime(nk, ctx.userId), payload);
   if (bossFinish && raw.length > 2 && raw[0] === "{" && raw[raw.length - 1] === "}")
     return raw.slice(0, -1) + ',"config_version":' + active.version + "}";
-  if (handler === getGameConfig && getActiveRemoteConfig(nk).version !== active.version) {
+  if (handler === getGameConfig && getActiveRemoteConfig(nk, true).version !== active.version) {
     return JSON.stringify({ success: false, code: 409, reason: "ENEMY_CATALOG_CHANGED", message: "Config changed during bootstrap; retry" });
   }
   if (handler === getGameConfig && request.table === "all" && raw.length > 2 && raw[0] === "{" && raw[raw.length - 1] === "}") {
@@ -10121,6 +10143,8 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
     if (!result.profile.avatar_url) {
       result.profile.avatar_url = "hero_1";
     }
+    const isAdmin = isConfigAdmin(ctx);
+    result.is_admin = isAdmin;
     const uArcs = result.profile.unlocked_arcs || [];
     if (Array.isArray(uArcs) && uArcs.includes("arc_2")) {
       uArcs.splice(uArcs.indexOf("arc_2"), 1);
@@ -10129,12 +10153,12 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
       }
       result.profile.unlocked_arcs = uArcs;
     }
-    if (Array.isArray(uArcs) && !uArcs.includes("arc_0")) {
+    if (isAdmin && Array.isArray(uArcs) && !uArcs.includes("arc_0")) {
       uArcs.unshift("arc_0");
       result.profile.unlocked_arcs = uArcs;
     }
     const uStages = result.profile.unlocked_stages || [];
-    if (Array.isArray(uStages) && !uStages.some((s) => s && s.stage_id === "stage_0_1")) {
+    if (isAdmin && Array.isArray(uStages) && !uStages.some((s) => s && s.stage_id === "stage_0_1")) {
       uStages.unshift({
         stage_id: "stage_0_1",
         unlocked_levels: ["normal", "epic", "legend"]
@@ -10162,6 +10186,7 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
         return economyProfileError(error);
       }
       repairWrites.length = 0;
+      result.__syncLeaderboard = true;
     } else {
       const profileChanged = previousProfile !== JSON.stringify(result.profile) && economyCampaignJsonIdentity(JSON.parse(previousProfile)) !== economyCampaignJsonIdentity(result.profile);
       if (!profileObject || profileChanged || typeof featureNeedsReconcile === "function" && featureNeedsReconcile(nk, ctx.userId, result.profile)) {
@@ -10177,11 +10202,14 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
       }
     }
   }
-  if (repairWrites.length) nk.storageWrite(repairWrites);
+  const hasRepairWrites = repairWrites.length > 0;
+  if (hasRepairWrites) nk.storageWrite(repairWrites);
+  const shouldSyncLeaderboard = freshLogin || !profileObject || hasRepairWrites || Boolean(result.__syncLeaderboard);
+  delete result.__syncLeaderboard;
   const tPreMon = prof ? Date.now() : 0;
   result.monetization = buildMonetizationResponse(nk, ctx.userId, monetizationMode(ctx));
   const tPostMon = prof ? Date.now() : 0;
-  if (result.profile && typeof writePlayerLeaderboardRecords === "function") {
+  if (shouldSyncLeaderboard && result.profile && typeof writePlayerLeaderboardRecords === "function") {
     try {
       writePlayerLeaderboardRecords(nk, ctx.userId, result.profile, result.profile.display_name);
     } catch (e) {
@@ -10738,15 +10766,34 @@ function guardedRpcDiagnostic(id, logger, nk, code, exception, reason = "") {
   } catch (_diagnosticError) {
   }
 }
-function accountGuardedRpc(id, handler) {
+function settlementPoolTimeout(error) {
+  if (/\bquery_wait_timeout\b/.test(String(error)))
+    throw { code: 14, message: "Service temporarily unavailable" };
+}
+function accountGuardedRpc(id, handler, preflight = false) {
   handler = serverAdmissionRpc(id, typeof featureGuardedRpc === "function" ? featureGuardedRpc(id, handler) : handler);
   const guarded = (ctx, logger, nk, payload) => {
-    if (identityRestoreBlocked(nk)) return JSON.stringify({ success: false, code: 503, reason: "ARCHIVE_RESTORE_BLOCKED", message: "M\xE1y ch\u1EE7 \u0111ang \u0111\u1ED1i so\xE1t d\u1EEF li\u1EC7u kh\xF4i ph\u1EE5c. \u0110\u1EA1o h\u1EEFu vui l\xF2ng th\u1EED l\u1EA1i sau." });
+    let blocked;
+    try {
+      blocked = identityRestoreBlocked(nk);
+    } catch (error) {
+      if (preflight === true) settlementPoolTimeout(error);
+      throw error;
+    }
+    if (blocked) return JSON.stringify({ success: false, code: 503, reason: "ARCHIVE_RESTORE_BLOCKED", message: "M\xE1y ch\u1EE7 \u0111ang \u0111\u1ED1i so\xE1t d\u1EEF li\u1EC7u kh\xF4i ph\u1EE5c. \u0110\u1EA1o h\u1EEFu vui l\xF2ng th\u1EED l\u1EA1i sau." });
+    if (preflight === true) nk = c277WithStaticCatalog(nk, void 0, true);
+    else if (typeof preflight === "function") nk = preflight(nk, logger);
+    if (!nk.__c277Catalog && nk.__requestScopedConfigCache !== true) {
+      const reqNk = Object.create(nk);
+      reqNk.__requestScopedConfigCache = true;
+      nk = reqNk;
+    }
     const rejected = requireCurrentLogin(ctx, nk);
     if (rejected) return rejected;
     if (ctx.userId && !isAppVersionExemptRpc(id)) {
       const versionRejected = requireCurrentAppVersion(nk, payload);
       if (versionRejected) return versionRejected;
+      nk.__requestAppVersionChecked = payload;
     }
     const identityRejected = id === "session_status" ? null : identityGameplayGate(ctx, nk);
     if (identityRejected) return identityRejected;
@@ -10796,36 +10843,106 @@ function accountGuardedRpc(id, handler) {
   };
   return withRpcDiagnostics(id, guarded);
 }
+function publicReadDecision(ctx, nk) {
+  try {
+    const reply = nk.httpRequest(
+      "http://account-identity:8080/account/internal/read-budget",
+      "POST",
+      { "Content-Type": "application/json", "Authorization": "Bearer " + ctx.env.ACCOUNT_IDENTITY_SECRET },
+      JSON.stringify({ user_id: ctx.userId }),
+      100
+    );
+    if (reply.code === 200) {
+      const decision = JSON.parse(reply.body).decision;
+      if (decision === "allow" || decision === "local" || decision === "limit") return decision;
+    }
+  } catch (_unavailable) {
+  }
+  return "unavailable";
+}
+function rpcWindow(ctx, nk, id, started) {
+  const env = ctx.env, key = env.C309_WINDOW_KEY, node = env.C309_WINDOW_NODE;
+  if (!ctx.userId || !key || !/^[a-f0-9]{64}$/.test(key) || !node || !/^[A-Za-z0-9_-]{1,16}$/.test(node) || env.APP_ENVIRONMENT !== "develop" && env.APP_ENVIRONMENT !== "test") return void 0;
+  const digest = (input) => nk.base64Encode(nk.hmacSha256Hash(input, key)).slice(0, 24);
+  return {
+    node,
+    run: digest("run:" + env.APP_ENVIRONMENT),
+    bucket: digest(JSON.stringify([env.APP_ENVIRONMENT, id, Math.floor(started / 6e4), ctx.userId]))
+  };
+}
 function withRpcDiagnostics(id, handler) {
   return (ctx, logger, nk, payload) => {
-    const probe = id === "admin_test_access" || id === "admin_exp_test_access";
-    const serviceOnly = id === "account_identity_bridge" || id === "google_play_delivery" || id === "google_play_financial_sync" || id === "admob_ssv_confirm" || id === "google_play_rtdn_confirm" || id === "operator_gift_codes" || id === "operator_config_release";
-    const maintenance = id === "seed_game_data" || id === "sync_all_leaderboards" || id === "mail_tick" || id === "sweep_tick" || id === "weekly_leaderboard_tick";
-    if (ctx.userId && (serviceOnly || maintenance && !isConfigAdmin(ctx))) {
-      throw { message: "Forbidden", code: 7 };
-    }
-    const admin = id === "publish_config_release" || id.indexOf("admin_") === 0 || id.indexOf("mail_admin_") === 0 || id === "gift_code_admin";
-    if (admin && !probe && !isConfigAdmin(ctx)) {
-      throw { message: ctx.userId ? "Forbidden" : "Authentication required", code: ctx.userId ? 7 : 16 };
-    }
-    let response;
+    const observe = ctx.env && ctx.env.RPC_INGRESS_METRICS === "true";
+    const started = observe ? Date.now() : 0;
+    let outcome = 500;
+    let budget = "off";
     try {
-      response = handler(ctx, logger, nk, payload);
-    } catch (error) {
-      guardedRpcDiagnostic(id, logger, nk, 500, true);
-      throw error;
-    }
-    let result;
-    try {
-      result = JSON.parse(response);
-    } catch (_parseError) {
+      const probe = id === "admin_test_access" || id === "admin_exp_test_access";
+      const serviceOnly = id === "account_identity_bridge" || id === "google_play_delivery" || id === "google_play_financial_sync" || id === "admob_ssv_confirm" || id === "google_play_rtdn_confirm" || id === "operator_gift_codes" || id === "operator_config_release";
+      const maintenance = id === "seed_game_data" || id === "sync_all_leaderboards" || id === "mail_tick" || id === "sweep_tick" || id === "weekly_leaderboard_tick";
+      if (ctx.userId && (serviceOnly || maintenance && !isConfigAdmin(ctx))) {
+        outcome = 403;
+        throw { message: "Forbidden", code: 7 };
+      }
+      const admin = id === "publish_config_release" || id.indexOf("admin_") === 0 || id.indexOf("mail_admin_") === 0 || id === "gift_code_admin";
+      if (admin && !probe && !isConfigAdmin(ctx)) {
+        outcome = ctx.userId ? 403 : 401;
+        throw { message: ctx.userId ? "Forbidden" : "Authentication required", code: ctx.userId ? 7 : 16 };
+      }
+      const mode = ctx.env && ctx.env.C309_READ_MODE;
+      if (ctx.userId && (mode === "observe" || mode === "enforce") && (id === "get_leaderboard_records" || id === "get_player_avatars")) {
+        budget = publicReadDecision(ctx, nk);
+        if (mode === "enforce" && budget !== "allow" && budget !== "local") {
+          outcome = budget === "limit" ? 429 : 503;
+          return JSON.stringify({
+            success: false,
+            code: outcome,
+            reason: outcome === 429 ? "RATE_LIMIT" : "OVERLOADED",
+            retry_after: outcome === 429 ? 10 : 5,
+            message: "Vui l\xF2ng th\u1EED l\u1EA1i sau."
+          });
+        }
+      }
+      let response;
+      try {
+        response = handler(ctx, logger, nk, payload);
+      } catch (error) {
+        const grpc = Number(error == null ? void 0 : error.code);
+        outcome = grpc === 7 ? 403 : grpc === 16 ? 401 : grpc === 8 ? 429 : grpc === 14 ? 503 : 500;
+        guardedRpcDiagnostic(id, logger, nk, outcome, true);
+        throw error;
+      }
+      outcome = 200;
+      let result;
+      try {
+        result = JSON.parse(response);
+      } catch (_parseError) {
+        return response;
+      }
+      if (result && (result.success === false || result.status === "error" || result.success !== true && result.status !== "success" && typeof result.error === "string")) {
+        const code = result.code === "MAIL_UNAVAILABLE" ? 503 : Number.isInteger(result.code) && result.code >= 400 && result.code <= 599 ? result.code : 400;
+        outcome = code;
+        guardedRpcDiagnostic(id, logger, nk, code, false, typeof result.code === "string" ? result.code : "");
+      }
       return response;
+    } finally {
+      if (observe) {
+        try {
+          logger.info(JSON.stringify({
+            event: "rpc_ingress",
+            id: nk.uuidv4(),
+            route: id,
+            budget,
+            transport: ctx.sessionId ? "ws" : "http",
+            window: rpcWindow(ctx, nk, id, started),
+            utc: new Date(started).toISOString(),
+            status: outcome,
+            ms: Math.max(0, Date.now() - started)
+          }));
+        } catch (_ignored) {
+        }
+      }
     }
-    if (result && (result.success === false || result.status === "error" || result.success !== true && result.status !== "success" && typeof result.error === "string")) {
-      const code = result.code === "MAIL_UNAVAILABLE" ? 503 : Number.isInteger(result.code) && result.code >= 400 && result.code <= 599 ? result.code : 400;
-      guardedRpcDiagnostic(id, logger, nk, code, false, typeof result.code === "string" ? result.code : "");
-    }
-    return response;
   };
 }
 function isLinkedReceiptOwner(nk, receiptOwner, userId) {
@@ -11001,7 +11118,7 @@ function createMultiAccountLinkFunctions(nk) {
       IF EXISTS(SELECT 1 FROM account_link_state WHERE user_id IN(t.initiator,t.other_id) AND (status<>'active' OR active_requests<>0)) THEN RAISE EXCEPTION 'ACCOUNT_BUSY'; END IF;
       FOR sid IN SELECT DISTINCT c.server_id FROM player_characters c WHERE account_id IN(t.initiator,t.other_id) ORDER BY c.server_id LOOP
         PERFORM 1 FROM game_servers WHERE server_id=sid FOR UPDATE;
-        IF EXISTS(SELECT 1 FROM game_servers WHERE server_id=sid AND (active_requests<>0 OR status NOT IN('open','disabled','maintenance','scheduled')))
+        IF EXISTS(SELECT 1 FROM game_servers WHERE server_id=sid AND (active_requests<>0 OR NOW()<drain_until OR status NOT IN('open','disabled','maintenance','scheduled')))
           OR EXISTS(SELECT 1 FROM server_lifecycle_jobs WHERE server_id=sid AND status<>'succeeded') THEN RAISE EXCEPTION 'SERVER_BUSY'; END IF;
       END LOOP;
       PERFORM 1 FROM users WHERE id IN(t.initiator,t.other_id) ORDER BY id FOR UPDATE;
@@ -11378,8 +11495,20 @@ function talismanDbRead(nk, id = 0, includeLevels = false) {
   });
 }
 function talismanDbGet(nk, id) {
+  const catalog = nk.__c277Catalog;
+  if (catalog) {
+    if (!catalog.talismanDbById) catalog.talismanDbById = {};
+    if (Object.prototype.hasOwnProperty.call(catalog.talismanDbById, id)) {
+      return catalog.talismanDbById[id];
+    }
+  }
   const list = talismanDbRead(nk, id, true);
-  return list.length > 0 ? list[0] : null;
+  const result = list.length > 0 ? list[0] : null;
+  if (catalog) {
+    if (!catalog.talismanDbById) catalog.talismanDbById = {};
+    catalog.talismanDbById[id] = result;
+  }
+  return result;
 }
 function talismanAdminRpc(ctx, nk, payload, operation) {
   if (!isConfigAdmin(ctx)) throw { message: "Forbidden", code: 7 };
@@ -12061,6 +12190,14 @@ function mrdNormalizeBundle(raw) {
   };
 }
 function mrdReadBundle(nk) {
+  const catalog = nk.__c277Catalog;
+  if (catalog && catalog.meridianBundle !== void 0) {
+    return catalog.meridianBundle;
+  }
+  const cacheAndReturn = (bundle) => {
+    if (catalog) catalog.meridianBundle = bundle;
+    return bundle;
+  };
   try {
     const tbl = nk.sqlQuery(
       "SELECT to_regclass('game_meridian_config') AS cfg, to_regclass('game_meridian_nodes') AS nod",
@@ -12082,11 +12219,11 @@ function mrdReadBundle(nk) {
         []
       );
       if (cfgRows.length > 0 && conRows.length > 0 && nodeRows.length > 0) {
-        return mrdNormalizeBundle({
+        return cacheAndReturn(mrdNormalizeBundle({
           config: cfgRows[0],
           constellations: conRows,
           nodes: nodeRows
-        });
+        }));
       }
     }
   } catch (_) {
@@ -12096,12 +12233,12 @@ function mrdReadBundle(nk) {
     if (rows.length > 0) {
       const prog = mrdObj(rows[0].value);
       if (prog.meridian && typeof prog.meridian === "object") {
-        return mrdNormalizeBundle(prog.meridian);
+        return cacheAndReturn(mrdNormalizeBundle(prog.meridian));
       }
     }
   } catch (_) {
   }
-  return null;
+  return cacheAndReturn(null);
 }
 function mrdOverlayProgression(nk, progression) {
   const bundle = mrdReadBundle(nk);
@@ -12416,7 +12553,7 @@ function rpcAttemptMeridianUnlock(ctx, logger, nk, payload) {
     unlocked_node_ids: newUnlockedIds
   };
   let combatPower = mrdObj(profile.combat_power);
-  if (typeof readCombatPowerCatalog === "function" && typeof readPlayerCombatPower === "function") {
+  if ((unlockedNow || combatPower.configured !== true) && typeof readCombatPowerCatalog === "function" && typeof readPlayerCombatPower === "function") {
     try {
       const catalog = readCombatPowerCatalog(nk);
       combatPower = readPlayerCombatPower(nk, ctx.userId, profile, catalog);
@@ -12506,7 +12643,7 @@ function rpcAttemptMeridianUnlock(ctx, logger, nk, payload) {
   });
   if (unlockedNow && typeof writePlayerLeaderboardRecords === "function") {
     try {
-      writePlayerLeaderboardRecords(nk, ctx.userId, profile, String(profile.display_name || ""), true, 1);
+      writePlayerLeaderboardRecords(nk, ctx.userId, profile, String(profile.display_name || ""), true, 1, combatPower);
     } catch (_) {
     }
   }
@@ -12843,7 +12980,7 @@ const useConsumable = (ctx, _logger, nk, payload) => {
   } catch (error) {
     return operation ? economyProfileError(error) : fail("Data changed; retry the same request");
   }
-  if (!combat && typeof writePlayerLeaderboardRecords === "function") {
+  if (!combat && balancesAfter.level !== balancesBefore.level && typeof writePlayerLeaderboardRecords === "function") {
     try {
       writePlayerLeaderboardRecords(nk, ctx.userId, profile, profile.display_name);
     } catch (_) {
@@ -13384,11 +13521,11 @@ const talismanAction = (ctx, _logger, nk, payload) => {
   try {
     req = JSON.parse(payload || "{}");
   } catch (_e) {
-    return JSON.stringify({ success: false, message: "Invalid JSON" });
+    return JSON.stringify({ success: false, message: "D\u1EEF li\u1EC7u y\xEAu c\u1EA7u kh\xF4ng h\u1EE3p l\u1EC7" });
   }
   const action = String(req.action || "");
   if (["equip", "upgrade", "repair", "quote_upgrade", "quote_craft", "craft", "buy_fragment", "buy_material", "reroll_talent"].indexOf(action) < 0) {
-    return JSON.stringify({ success: false, message: "Unsupported talisman action" });
+    return JSON.stringify({ success: false, message: "Thao t\xE1c Ph\xE1p B\u1EA3o kh\xF4ng h\u1ED7 tr\u1EE3" });
   }
   let operation = null;
   if (action !== "quote_upgrade" && action !== "quote_craft" && ctx.env && ctx.env.LOG_ECONOMY_ENABLED === "true") {
@@ -13413,7 +13550,7 @@ const talismanAction = (ctx, _logger, nk, payload) => {
   const inventoryObject = stored.find((entry) => entry.collection === "player_inventory");
   const profileObject = stored.find((entry) => entry.collection === "player_profiles");
   if (!inventoryObject || !profileObject) {
-    return JSON.stringify({ success: false, message: "Player profile is incomplete" });
+    return JSON.stringify({ success: false, message: "H\u1ED3 s\u01A1 ng\u01B0\u1EDDi ch\u01A1i ch\u01B0a \u0111\u1EA7y \u0111\u1EE7" });
   }
   const inventoryValue = talismanJsonObject(inventoryObject.value);
   const profile = talismanJsonObject(profileObject.value);
@@ -13511,16 +13648,16 @@ const talismanAction = (ctx, _logger, nk, payload) => {
     if (requestId) handledRequestIds.push(requestId);
   } else if (action === "buy_fragment") {
     const quantity = Math.max(1, Math.floor(Number(req.quantity || 1)));
-    if (talismanId < 26 || talismanId > 30) return JSON.stringify({ success: false, message: "Only high-quality fragments are sold for gems" });
+    if (talismanId < 26 || talismanId > 30) return JSON.stringify({ success: false, message: "Ch\u1EC9 m\u1EA3nh Ph\xE1p B\u1EA3o cao c\u1EA5p m\u1EDBi b\xE1n b\u1EB1ng Ng\u1ECDc" });
     const cost = 100 * quantity;
-    if (Number(resources.gems || 0) < cost) return JSON.stringify({ success: false, message: "Not enough gems" });
-    if (!serverGrantInventoryItem(nk, items, `talisman_fragment_${talismanId}`, quantity)) return JSON.stringify({ success: false, message: "Fragment grant failed" });
+    if (Number(resources.gems || 0) < cost) return JSON.stringify({ success: false, message: "Kh\xF4ng \u0111\u1EE7 Ng\u1ECDc" });
+    if (!serverGrantInventoryItem(nk, items, `talisman_fragment_${talismanId}`, quantity)) return JSON.stringify({ success: false, message: "Kh\xF4ng th\u1EC3 c\u1EA5p m\u1EA3nh Ph\xE1p B\u1EA3o" });
     resources.gems = Number(resources.gems || 0) - cost;
     if (requestId) handledRequestIds.push(requestId);
   } else if (action === "quote_craft" || action === "craft") {
-    if (target) return JSON.stringify({ success: false, message: "Talisman is already owned" });
+    if (target) return JSON.stringify({ success: false, message: "B\u1EA1n \u0111\xE3 s\u1EDF h\u1EEFu Ph\xE1p B\u1EA3o n\xE0y" });
     const rows = nk.sqlQuery("SELECT attributes FROM game_items WHERE id = $1 AND category = 'talisman'", [itemId]);
-    if (rows.length === 0) return JSON.stringify({ success: false, message: "Unknown talisman catalog item" });
+    if (rows.length === 0) return JSON.stringify({ success: false, message: "Kh\xF4ng t\xECm th\u1EA5y Ph\xE1p B\u1EA3o trong danh m\u1EE5c" });
     const attrs = talismanJsonObject(rows[0].attributes);
     const quality = String(attrs.quality || (talismanId <= 15 ? "low" : talismanId <= 25 ? "mid" : "high"));
     const qualities = talismanJsonObject(talismanConfig(nk).qualities);
@@ -13536,9 +13673,9 @@ const talismanAction = (ctx, _logger, nk, payload) => {
       gold_owned: Number(resources.gold || 0)
     };
     if (action === "quote_craft") return JSON.stringify({ success: true, quote });
-    if (quote.fragment_owned < fragmentQuantity) return JSON.stringify({ success: false, message: "Not enough talisman fragments", quote });
-    if (quote.gold_owned < goldCost) return JSON.stringify({ success: false, message: "Not enough gold", quote });
-    if (!talismanRemoveItems(items, fragmentId, fragmentQuantity)) return JSON.stringify({ success: false, message: "Fragment debit failed" });
+    if (quote.fragment_owned < fragmentQuantity) return JSON.stringify({ success: false, message: "Kh\xF4ng \u0111\u1EE7 m\u1EA3nh Ph\xE1p B\u1EA3o", quote });
+    if (quote.gold_owned < goldCost) return JSON.stringify({ success: false, message: "Kh\xF4ng \u0111\u1EE7 V\xE0ng", quote });
+    if (!talismanRemoveItems(items, fragmentId, fragmentQuantity)) return JSON.stringify({ success: false, message: "Tr\u1EEB m\u1EA3nh Ph\xE1p B\u1EA3o th\u1EA5t b\u1EA1i" });
     resources.gold = quote.gold_owned - goldCost;
     const baseStats = talismanJsonObject(attrs.base_stats);
     target = {
@@ -13563,16 +13700,16 @@ const talismanAction = (ctx, _logger, nk, payload) => {
     items.push(target);
     if (requestId) handledRequestIds.push(requestId);
   } else if (action === "equip") {
-    if (talismanId > 0 && !target) return JSON.stringify({ success: false, message: "Talisman is not owned" });
+    if (talismanId > 0 && !target) return JSON.stringify({ success: false, message: "Ch\u01B0a s\u1EDF h\u1EEFu Ph\xE1p B\u1EA3o n\xE0y" });
     for (const entry of items) {
       if (entry && /^talisman_[0-9]+$/.test(String(entry.item_id || ""))) {
         entry.is_equipped = talismanId > 0 && String(entry.item_id) === itemId;
       }
     }
   } else {
-    if (!target) return JSON.stringify({ success: false, message: "Talisman is not owned" });
+    if (!target) return JSON.stringify({ success: false, message: "Ch\u01B0a s\u1EDF h\u1EEFu Ph\xE1p B\u1EA3o n\xE0y" });
     const rows = nk.sqlQuery("SELECT attributes FROM game_items WHERE id = $1 AND category = 'talisman'", [itemId]);
-    if (rows.length === 0) return JSON.stringify({ success: false, message: "Unknown talisman catalog item" });
+    if (rows.length === 0) return JSON.stringify({ success: false, message: "Kh\xF4ng t\xECm th\u1EA5y Ph\xE1p B\u1EA3o trong danh m\u1EE5c" });
     const attrs = talismanJsonObject(rows[0].attributes);
     const durability = Math.max(0, Number(target.durability === void 0 ? 100 : target.durability));
     const maxDurability = Math.max(1, Number(target.max_durability || attrs.max_durability || 100));
@@ -13583,13 +13720,13 @@ const talismanAction = (ctx, _logger, nk, payload) => {
     }
     if (action === "upgrade") {
       const useCharm = req.use_charm === true;
-      if (durability <= 0) return JSON.stringify({ success: false, message: "Repair the talisman before upgrading" });
+      if (durability <= 0) return JSON.stringify({ success: false, message: "H\xE3y s\u1EEDa ch\u1EEFa Ph\xE1p B\u1EA3o tr\u01B0\u1EDBc khi c\u01B0\u1EDDng h\xF3a" });
       let level = Math.max(1, Math.floor(Number(target.level || 1)));
       const quote = talismanUpgradeQuote(nk, level, items, resources, talismanId);
-      if (quote.maxed === true) return JSON.stringify({ success: false, message: "Talisman is already max level", quote });
+      if (quote.maxed === true) return JSON.stringify({ success: false, message: "Ph\xE1p B\u1EA3o \u0111\xE3 \u0111\u1EA1t c\u1EA5p t\u1ED1i \u0111a", quote });
       if (quote.error) return JSON.stringify({ success: false, message: String(quote.error) });
       if (Number(resources.gold || 0) < Number(quote.gold_cost || 0)) {
-        return JSON.stringify({ success: false, message: `Not enough gold (need ${quote.gold_cost})`, quote });
+        return JSON.stringify({ success: false, message: `Kh\xF4ng \u0111\u1EE7 V\xE0ng (c\u1EA7n ${quote.gold_cost})`, quote });
       }
       if (Array.isArray(quote.materials) && quote.materials.length > 0) {
         for (const mat of quote.materials) {
@@ -13599,16 +13736,16 @@ const talismanAction = (ctx, _logger, nk, payload) => {
         }
       } else {
         if (Number(quote.material_owned || 0) < Number(quote.material_quantity || 0)) {
-          return JSON.stringify({ success: false, message: `Not enough ${quote.material_id} (need ${quote.material_quantity})`, quote });
+          return JSON.stringify({ success: false, message: `Thi\u1EBFu nguy\xEAn li\u1EC7u: ${quote.material_id} (c\u1EA7n ${quote.material_quantity})`, quote });
         }
         const fragmentQuantity = Number(quote.fragment_quantity || 0);
         const fragmentId = `talisman_fragment_${talismanId}`;
         if (fragmentQuantity > 0 && talismanItemQuantity(items, fragmentId) < fragmentQuantity) {
-          return JSON.stringify({ success: false, message: `Not enough ${fragmentId} (need ${fragmentQuantity})`, quote });
+          return JSON.stringify({ success: false, message: `Thi\u1EBFu m\u1EA3nh Ph\xE1p B\u1EA3o: ${fragmentId} (c\u1EA7n ${fragmentQuantity})`, quote });
         }
       }
       if (useCharm && talismanItemQuantity(items, TALISMAN_ENHANCE_CHARM_ID) < 1) {
-        return JSON.stringify({ success: false, message: "Not enough talisman enhancement charm", quote });
+        return JSON.stringify({ success: false, message: "Kh\xF4ng \u0111\u1EE7 B\xF9a C\u01B0\u1EDDng H\xF3a Ph\xE1p B\u1EA3o", quote });
       }
       if (Array.isArray(quote.materials) && quote.materials.length > 0) {
         for (const mat of quote.materials) {
@@ -13618,16 +13755,16 @@ const talismanAction = (ctx, _logger, nk, payload) => {
         }
       } else {
         if (!talismanRemoveItems(items, String(quote.material_id), Number(quote.material_quantity))) {
-          return JSON.stringify({ success: false, message: "Material debit failed" });
+          return JSON.stringify({ success: false, message: "Tr\u1EEB nguy\xEAn li\u1EC7u th\u1EA5t b\u1EA1i" });
         }
         const fragmentQuantity = Number(quote.fragment_quantity || 0);
         const fragmentId = `talisman_fragment_${talismanId}`;
         if (fragmentQuantity > 0 && !talismanRemoveItems(items, fragmentId, fragmentQuantity)) {
-          return JSON.stringify({ success: false, message: "Fragment debit failed", quote });
+          return JSON.stringify({ success: false, message: "Tr\u1EEB m\u1EA3nh Ph\xE1p B\u1EA3o th\u1EA5t b\u1EA1i", quote });
         }
       }
       if (useCharm && !talismanRemoveItems(items, TALISMAN_ENHANCE_CHARM_ID, 1)) {
-        return JSON.stringify({ success: false, message: "Enhancement charm debit failed", quote });
+        return JSON.stringify({ success: false, message: "Tr\u1EEB B\xF9a C\u01B0\u1EDDng H\xF3a th\u1EA5t b\u1EA1i", quote });
       }
       charmConsumed = useCharm;
       resources.gold = Number(resources.gold || 0) - Number(quote.gold_cost || 0);
@@ -13653,18 +13790,18 @@ const talismanAction = (ctx, _logger, nk, payload) => {
         target.current_stats = currentStats;
       }
     } else {
-      if (target.is_repairable === false || attrs.is_repairable === false) return JSON.stringify({ success: false, message: "Talisman cannot be repaired" });
-      if (durability >= maxDurability) return JSON.stringify({ success: false, message: "Talisman does not need repair" });
+      if (target.is_repairable === false || attrs.is_repairable === false) return JSON.stringify({ success: false, message: "Ph\xE1p B\u1EA3o n\xE0y kh\xF4ng th\u1EC3 s\u1EEDa ch\u1EEFa" });
+      if (durability >= maxDurability) return JSON.stringify({ success: false, message: "Ph\xE1p B\u1EA3o kh\xF4ng c\u1EA7n s\u1EEDa ch\u1EEFa" });
       const costPerPoint = Math.max(0, Number(attrs.repair_cost_per_point || 50));
       let goldCost = (maxDurability - durability) * costPerPoint;
       if (durability <= 0) goldCost = maxDurability * costPerPoint * Math.max(1, Number(talismanConfig(nk).severe_break_gold_multiplier || 2));
-      if (Number(resources.gold || 0) < goldCost) return JSON.stringify({ success: false, message: `Not enough gold (need ${goldCost})` });
+      if (Number(resources.gold || 0) < goldCost) return JSON.stringify({ success: false, message: `Kh\xF4ng \u0111\u1EE7 V\xE0ng (c\u1EA7n ${goldCost})` });
       if (durability <= 0) {
         const repairItemId = String(attrs.severe_repair_item_id || "");
         const repairItemQuantity = Math.max(0, Math.floor(Number(attrs.severe_repair_item_quantity || 0)));
         if (!(repairItemId && repairItemQuantity > 0 && talismanRemoveItems(items, repairItemId, repairItemQuantity))) {
           const gemCost = Math.max(0, Math.floor(Number(talismanConfig(nk).severe_break_gem_cost || 10)));
-          if (Number(resources.gems || 0) < gemCost) return JSON.stringify({ success: false, message: `Not enough gems (need ${gemCost})` });
+          if (Number(resources.gems || 0) < gemCost) return JSON.stringify({ success: false, message: `Kh\xF4ng \u0111\u1EE7 Ng\u1ECDc (c\u1EA7n ${gemCost})` });
           resources.gems = Number(resources.gems || 0) - gemCost;
         }
       }
@@ -13712,7 +13849,7 @@ const talismanAction = (ctx, _logger, nk, payload) => {
     consumed: upgradeAttempted,
     charm_consumed: charmConsumed,
     success_rate: upgradeSuccessRate,
-    message: action === "upgrade" && !upgradeSucceeded ? "Talisman enhancement failed" : "",
+    message: action === "upgrade" && !upgradeSucceeded ? "C\u01B0\u1EDDng h\xF3a Ph\xE1p B\u1EA3o th\u1EA5t b\u1EA1i!" : "",
     inventory: items,
     resources,
     profile: rerolledTalent ? profile : void 0,
@@ -14180,11 +14317,11 @@ function upgradeElementPlan(ctx, nk, payload, operation) {
   try {
     req = srObject(JSON.parse(payload || "{}"));
   } catch (_) {
-    return JSON.stringify({ success: false, message: "Invalid JSON" });
+    return JSON.stringify({ success: false, message: "D\u1EEF li\u1EC7u y\xEAu c\u1EA7u kh\xF4ng h\u1EE3p l\u1EC7" });
   }
   const element = String(req.element || ""), useCharm = req.use_charm === true;
   const requestId = String(req.request_id || "");
-  if (!operation && requestId && !/^[a-zA-Z0-9_-]{1,64}$/.test(requestId)) return JSON.stringify({ success: false, message: "Invalid request_id" });
+  if (!operation && requestId && !/^[a-zA-Z0-9_-]{1,64}$/.test(requestId)) return JSON.stringify({ success: false, message: "M\xE3 y\xEAu c\u1EA7u kh\xF4ng h\u1EE3p l\u1EC7" });
   const receiptRef = { collection: "player_item_requests", key: "element:" + requestId, userId: ctx.userId };
   if (!operation && requestId) {
     const receipts = nk.storageRead([receiptRef]);
@@ -14207,18 +14344,18 @@ function upgradeElementPlan(ctx, nk, payload, operation) {
   ]);
   const profileObject = stored.find((entry) => entry.collection === "player_profiles");
   const inventoryObject = stored.find((entry) => entry.collection === "player_inventory");
-  if (!profileObject || !inventoryObject) return JSON.stringify({ success: false, message: "Player profile is incomplete", root });
+  if (!profileObject || !inventoryObject) return JSON.stringify({ success: false, message: "H\u1ED3 s\u01A1 ng\u01B0\u1EDDi ch\u01A1i ch\u01B0a \u0111\u1EA7y \u0111\u1EE7", root });
   const profile = parseJsonObject(profileObject.value), inventory = parseJsonObject(inventoryObject.value);
   const elements = Object.assign(/* @__PURE__ */ Object.create(null), parseJsonObject(profile.elements)), resources = parseJsonObject(profile.resources);
   const level = Number(Object.prototype.hasOwnProperty.call(elements, element) ? elements[element] : 0);
   if (!Number.isInteger(level) || level < 0) return JSON.stringify({ success: false, message: "C\u1EA5p linh c\u0103n kh\xF4ng h\u1EE3p l\u1EC7", root });
-  if (level >= root.max_level) return JSON.stringify({ success: false, message: "Element is already max level", root });
+  if (level >= root.max_level) return JSON.stringify({ success: false, message: "Linh c\u0103n \u0111\xE3 \u0111\u1EA1t c\u1EA5p t\u1ED1i \u0111a", root });
   const target = root.levels[level];
   const materials = target.materials.slice();
   if (useCharm) materials.push({ item_id: ELEMENT_ENLIGHTENMENT_CHARM_ID, quantity: "1" });
   const items = Array.isArray(inventory.items) ? inventory.items : [];
   const goldCost = Number(target.gold_cost), gold = Number(resources.gold || 0);
-  if (!Number.isSafeInteger(gold) || gold < goldCost) return JSON.stringify({ success: false, message: "Not enough gold", root });
+  if (!Number.isSafeInteger(gold) || gold < goldCost) return JSON.stringify({ success: false, message: "Kh\xF4ng \u0111\u1EE7 V\xE0ng", root });
   for (const material of materials) {
     const owned = items.filter((item) => item && item.item_id === material.item_id).reduce((sum, item) => sum + Math.max(0, Number(item.quantity || 0)), 0);
     if (!Number.isSafeInteger(owned) || owned < Number(material.quantity)) return JSON.stringify({ success: false, message: "Thi\u1EBFu nguy\xEAn li\u1EC7u: " + material.item_id, root });
@@ -14254,7 +14391,7 @@ function upgradeElementPlan(ctx, nk, payload, operation) {
     profile,
     inventory,
     root,
-    message: success ? "Element upgraded" : "Element upgrade failed"
+    message: success ? "N\xE2ng c\u1EA5p Linh C\u0103n th\xE0nh c\xF4ng!" : "N\xE2ng c\u1EA5p Linh C\u0103n th\u1EA5t b\u1EA1i!"
   };
   if (operation) {
     if (ctx.env && ctx.env.LOG_EVENT_PROGRESS_ENABLED === "true")
@@ -14297,17 +14434,17 @@ function upgradeElementPlan(ctx, nk, payload, operation) {
 }
 function debitResource(profile, resourceId, amount) {
   if (resourceId !== "gold" && resourceId !== "gems") {
-    return { success: false, message: "Unsupported currency" };
+    return { success: false, message: "Lo\u1EA1i ti\u1EC1n t\u1EC7 kh\xF4ng h\u1ED7 tr\u1EE3" };
   }
   if (!Number.isSafeInteger(amount) || amount <= 0) {
-    return { success: false, message: "Invalid amount" };
+    return { success: false, message: "S\u1ED1 l\u01B0\u1EE3ng kh\xF4ng h\u1EE3p l\u1EC7" };
   }
   const resources = parseJsonObject(profile.resources);
   const current = Number(resources[resourceId] || 0);
   if (!Number.isSafeInteger(current) || current < amount) {
     return {
       success: false,
-      message: `Not enough ${resourceId} (have ${current}, need ${amount})`
+      message: `Kh\xF4ng \u0111\u1EE7 ${resourceId === "gold" ? "V\xE0ng" : "Ng\u1ECDc"} (hi\u1EC7n c\xF3 ${current}, c\u1EA7n ${amount})`
     };
   }
   resources[resourceId] = current - amount;
@@ -14333,7 +14470,7 @@ const spendResource = (ctx, logger, nk, payload) => {
     { collection: "player_profiles", key: "main", userId: ctx.userId }
   ]);
   if (stored.length === 0) {
-    return JSON.stringify({ success: false, message: "No profile found" });
+    return JSON.stringify({ success: false, message: "Kh\xF4ng t\xECm th\u1EA5y h\u1ED3 s\u01A1 ng\u01B0\u1EDDi ch\u01A1i" });
   }
   const profile = stored[0].value;
   const debit = debitResource(profile, resourceId, amount);
@@ -15845,7 +15982,7 @@ const purchaseStamina = (ctx, _logger, nk, _payload) => {
     { collection: "player_profiles", key: "main", userId: ctx.userId }
   ]);
   if (stored.length === 0) {
-    return JSON.stringify({ success: false, message: "No profile found" });
+    return JSON.stringify({ success: false, message: "Kh\xF4ng t\xECm th\u1EA5y h\u1ED3 s\u01A1 ng\u01B0\u1EDDi ch\u01A1i" });
   }
   const profileObject = stored[0];
   const profile = parseJsonObject(profileObject.value);
@@ -15854,11 +15991,11 @@ const purchaseStamina = (ctx, _logger, nk, _payload) => {
   if (purchasesToday >= prices.length) {
     return JSON.stringify({
       success: false,
-      message: "Daily stamina purchase limit reached",
+      message: "\u0110\xE3 \u0111\u1EA1t gi\u1EDBi h\u1EA1n mua th\u1EC3 l\u1EF1c trong ng\xE0y",
       purchases_today: purchasesToday
     });
   }
-  if (staminaClamp(nk, profile.stamina) >= staminaStorageMax(nk)) return JSON.stringify({ success: false, message: "Stamina storage is already full" });
+  if (staminaClamp(nk, profile.stamina) >= staminaStorageMax(nk)) return JSON.stringify({ success: false, message: "Th\u1EC3 l\u1EF1c \u0111\xE3 \u0111\u1EA7y" });
   const gemCost = prices[purchasesToday];
   const debit = debitResource(profile, "gems", gemCost);
   if (!debit.success) {
@@ -15908,7 +16045,7 @@ const purchaseHero = (ctx, logger, nk, payload) => {
   const heroId = String(req.hero_id || "");
   const currencyId = String(req.currency_id || "");
   if (!heroId || currencyId !== "gold" && currencyId !== "gems") {
-    return JSON.stringify({ success: false, message: "Invalid purchase request" });
+    return JSON.stringify({ success: false, message: "Y\xEAu c\u1EA7u mua t\u01B0\u1EDBng kh\xF4ng h\u1EE3p l\u1EC7" });
   }
   let operation;
   try {
@@ -15922,7 +16059,7 @@ const purchaseHero = (ctx, logger, nk, payload) => {
     [heroId]
   );
   if (rows.length === 0) {
-    return JSON.stringify({ success: false, message: "Hero does not exist" });
+    return JSON.stringify({ success: false, message: "T\u01B0\u1EDBng kh\xF4ng t\u1ED3n t\u1EA1i" });
   }
   const hero = rows[0];
   const price = parseJsonObject(hero.price);
@@ -15930,7 +16067,7 @@ const purchaseHero = (ctx, logger, nk, payload) => {
   const cost = Number(price[currencyId] || 0);
   const isFree = Number(price.gold || 0) <= 0 && Number(price.gems || 0) <= 0;
   if (!isFree && (!Number.isSafeInteger(cost) || cost <= 0)) {
-    return JSON.stringify({ success: false, message: "Hero is not sold for this currency" });
+    return JSON.stringify({ success: false, message: "T\u01B0\u1EDBng kh\xF4ng b\xE1n b\u1EB1ng lo\u1EA1i ti\u1EC1n n\xE0y" });
   }
   const stored = nk.storageRead([
     { collection: "player_profiles", key: "main", userId: ctx.userId },
@@ -15943,17 +16080,17 @@ const purchaseHero = (ctx, logger, nk, payload) => {
     if (object.collection === "player_heroes") heroesObject = object;
   }
   if (!profileObject || !heroesObject) {
-    return JSON.stringify({ success: false, message: "Player profile is incomplete" });
+    return JSON.stringify({ success: false, message: "H\u1ED3 s\u01A1 ng\u01B0\u1EDDi ch\u01A1i ch\u01B0a \u0111\u1EA7y \u0111\u1EE7" });
   }
   const profile = parseJsonObject(profileObject.value);
   const heroesData = parseJsonObject(heroesObject.value);
   const heroes = Array.isArray(heroesData.heroes) ? heroesData.heroes : [];
   const state = heroes.find((entry) => entry && String(entry.hero_id || "") === heroId);
   if (!state) {
-    return JSON.stringify({ success: false, message: "Hero state is missing" });
+    return JSON.stringify({ success: false, message: "Thi\u1EBFu d\u1EEF li\u1EC7u t\u01B0\u1EDBng" });
   }
   if (state.owned === true) {
-    return JSON.stringify({ success: false, message: "Hero is already owned" });
+    return JSON.stringify({ success: false, message: "B\u1EA1n \u0111\xE3 s\u1EDF h\u1EEFu t\u01B0\u1EDBng n\xE0y" });
   }
   const requiredLevel = Math.max(1, Number(requirement.level || 1));
   const requiredVip = Math.max(0, Number(requirement.vip || 0));
@@ -15963,7 +16100,7 @@ const purchaseHero = (ctx, logger, nk, payload) => {
   if (!requirementMet) {
     return JSON.stringify({
       success: false,
-      message: `Requires level ${requiredLevel}` + (requiredVip > 0 ? ` or VIP ${requiredVip}` : "")
+      message: `Y\xEAu c\u1EA7u c\u1EA5p ${requiredLevel}` + (requiredVip > 0 ? ` ho\u1EB7c VIP ${requiredVip}` : "")
     });
   }
   let debit = {
@@ -15977,7 +16114,7 @@ const purchaseHero = (ctx, logger, nk, payload) => {
   state.owned = true;
   const response = {
     success: true,
-    message: `Unlocked ${String(hero.display_name || heroId)}`,
+    message: `\u0110\xE3 m\u1EDF kh\xF3a ${String(hero.display_name || heroId)}`,
     hero_id: heroId,
     currency_id: currencyId,
     cost: isFree ? 0 : cost,
@@ -16029,39 +16166,42 @@ function prepareStageStart(ctx, nk, payload) {
   try {
     req = JSON.parse(payload || "{}");
   } catch (_) {
-    return stageStartReply({ success: false, message: "Invalid JSON" });
+    return stageStartReply({ success: false, message: "D\u1EEF li\u1EC7u y\xEAu c\u1EA7u kh\xF4ng h\u1EE3p l\u1EC7" });
   }
   const stageId = String(req.stage_id || "");
   const levelId = String(req.level_id || "");
-  if (!stageId || !levelId) return stageStartReply({ success: false, message: "Invalid stage" });
+  if (!stageId || !levelId) return stageStartReply({ success: false, message: "\u1EA2i kh\xF4ng h\u1EE3p l\u1EC7" });
   const stored = nk.storageRead([{ collection: "player_profiles", key: "main", userId: ctx.userId }]);
-  if (stored.length === 0) return stageStartReply({ success: false, message: "Player profile is incomplete" });
+  if (stored.length === 0) return stageStartReply({ success: false, message: "H\u1ED3 s\u01A1 ng\u01B0\u1EDDi ch\u01A1i ch\u01B0a \u0111\u1EA7y \u0111\u1EE7" });
   const profile = parseJsonObject(stored[0].value);
-  const stageRequirement = nk.sqlQuery("SELECT stage_rules FROM game_stages WHERE id=$1", [stageId]);
+  const stageRequirement = nk.sqlQuery("SELECT arc_id, stage_rules FROM game_stages WHERE id=$1", [stageId]);
+  if (stageRequirement.length && String(stageRequirement[0].arc_id || "") === "arc_0" && !isConfigAdmin(ctx)) {
+    return stageStartReply({ success: false, code: "FORBIDDEN", message: "Di\u1EC5n V\xF5 Tr\u01B0\u1EDDng ch\u1EC9 d\xE0nh cho qu\u1EA3n tr\u1ECB vi\xEAn." });
+  }
   if (stageRequirement.length) {
     const rules = parseJsonObject(stageRequirement[0].stage_rules);
     if (rules.required_user_level !== void 0) {
       const required = Number(rules.required_user_level);
-      if (!Number.isSafeInteger(required) || required < 1 || required > progressionMaxUserLevel(nk)) return stageStartReply({ success: false, code: "STAGE_CONFIG_INVALID", message: "Invalid stage level requirement" });
+      if (!Number.isSafeInteger(required) || required < 1 || required > progressionMaxUserLevel(nk)) return stageStartReply({ success: false, code: "STAGE_CONFIG_INVALID", message: "C\u1EA5u h\xECnh c\u1EA5p \u0111\u1ED9 y\xEAu c\u1EA7u c\u1EE7a \u1EA3i kh\xF4ng h\u1EE3p l\u1EC7" });
       const current = Math.max(1, Number(profile.level || 1));
-      if (current < required) return stageStartReply({ success: false, code: "STAGE_LEVEL_REQUIRED", required_level: required, current_level: current, message: "Requires player level " + required });
+      if (current < required) return stageStartReply({ success: false, code: "STAGE_LEVEL_REQUIRED", required_level: required, current_level: current, message: "Y\xEAu c\u1EA7u nh\xE2n v\u1EADt \u0111\u1EA1t c\u1EA5p " + required });
     }
   }
   const sweepBlock = sweepCombatError(profile);
   if (sweepBlock) return stageStartReply(sweepBlock);
-  if (req.combat_items_protocol !== 1) return stageStartReply({ success: false, code: "CLIENT_UPDATE_REQUIRED", message: "Update client for combat item reconciliation" });
-  if ((profile.breakthrough || {}).in_tribulation === true) return stageStartReply({ success: false, code: "COMBAT_ACTIVE", message: "Tribulation is active" });
+  if (req.combat_items_protocol !== 1) return stageStartReply({ success: false, code: "CLIENT_UPDATE_REQUIRED", message: "Vui l\xF2ng c\u1EADp nh\u1EADt phi\xEAn b\u1EA3n m\u1EDBi \u0111\u1EC3 \u0111\u1ED3ng b\u1ED9 t\xFAi v\u1EADt ph\u1EA9m chi\u1EBFn \u0111\u1EA5u" });
+  if ((profile.breakthrough || {}).in_tribulation === true) return stageStartReply({ success: false, code: "COMBAT_ACTIVE", message: "\u0110ang trong tr\u1EADn Thi\xEAn Ki\u1EBFp" });
   const existingRuns = nk.storageRead([{ collection: "player_stage_runs", key: "active", userId: ctx.userId }]);
   if (existingRuns.length && existingRuns[0].value.status === "active" && Number(existingRuns[0].value.expires_at_ms) > Date.now()) {
     const run = existingRuns[0].value;
     if (run.match_session_id) return stageStartReply({ success: false, code: "COMBAT_ACTIVE" });
     if (typeof req.request_id === "string" && req.request_id === run.start_request_id && run.stage_id === stageId && run.difficulty_id === levelId) return stageStartReply({ success: true, run_id: run.run_id, encounter_plan: run.encounter_plan || null, hero_growth_input: run.hero_growth_input, talisman: run.talisman, than_luan_snapshot: run.than_luan_snapshot, stamina_cost: 0, stamina_remaining: profile.stamina });
-    return stageStartReply({ success: false, code: "COMBAT_ACTIVE", message: "Combat is active" });
+    return stageStartReply({ success: false, code: "COMBAT_ACTIVE", message: "\u0110ang c\xF3 tr\u1EADn chi\u1EBFn ch\u01B0a k\u1EBFt th\xFAc" });
   }
   const pendingPouches = nk.storageRead([{ collection: "player_combat_items", key: "active", userId: ctx.userId }]);
-  if (pendingPouches.length && !pendingPouches[0].value.closed) return stageStartReply({ success: false, code: "POUCH_RECOVERY_REQUIRED", message: "Reconcile the previous item pouch first" });
-  if (stageRequirement.length && Number(parseJsonObject(stageRequirement[0].stage_rules).stage_designer_version) === 1 && req.stage_plan_version !== 1) return stageStartReply({ success: false, code: "CLIENT_UPDATE_REQUIRED", message: "Update client for Stage Designer" });
-  if (stageRequirement.length && Number(parseJsonObject(stageRequirement[0].stage_rules).stage_designer_version) === 1 && req.enemy_catalog_version !== enemyCatalogVersion(nk)) return stageStartReply({ success: false, code: 409, reason: "CONFIG_UPDATED", message: "Content changed; reload before entering stage" });
+  if (pendingPouches.length && !pendingPouches[0].value.closed) return stageStartReply({ success: false, code: "POUCH_RECOVERY_REQUIRED", message: "Vui l\xF2ng \u0111\u1ED1i so\xE1t t\xFAi v\u1EADt ph\u1EA9m tr\u1EADn tr\u01B0\u1EDBc \u0111\xF3" });
+  if (stageRequirement.length && Number(parseJsonObject(stageRequirement[0].stage_rules).stage_designer_version) === 1 && req.stage_plan_version !== 1) return stageStartReply({ success: false, code: "CLIENT_UPDATE_REQUIRED", message: "Vui l\xF2ng c\u1EADp nh\u1EADt phi\xEAn b\u1EA3n game m\u1EDBi" });
+  if (stageRequirement.length && Number(parseJsonObject(stageRequirement[0].stage_rules).stage_designer_version) === 1 && req.enemy_catalog_version !== enemyCatalogVersion(nk)) return stageStartReply({ success: false, code: 409, reason: "CONFIG_UPDATED", message: "D\u1EEF li\u1EC7u \u1EA3i \u0111\xE3 c\u1EADp nh\u1EADt; vui l\xF2ng t\u1EA3i l\u1EA1i tr\u01B0\u1EDBc khi v\xE0o tr\u1EADn" });
   if (stageId === "stage_0_admin_test" || stageId === "stage_0_admin_performance") {
     if (levelId !== "normal") return stageStartReply({ success: false, code: "INVALID_STAGE_LEVEL" });
     if (!isConfigAdmin(ctx)) return stageStartReply({ success: false, code: "FORBIDDEN" });
@@ -16080,7 +16220,7 @@ function prepareStageStart(ctx, nk, payload) {
   try {
     sweepConfig(nk);
   } catch (_error) {
-    return stageStartReply({ success: false, code: "SWEEP_CONFIG_INVALID", message: "Stage grading configuration is unavailable" });
+    return stageStartReply({ success: false, code: "SWEEP_CONFIG_INVALID", message: "C\u1EA5u h\xECnh ch\u1EA5m \u0111i\u1EC3m \u1EA3i ch\u01B0a kh\u1EA3 d\u1EE5ng" });
   }
   progressionReconcileCampaignUnlocks(nk, profile);
   progressionReconcileArcModes(nk, profile);
@@ -16088,12 +16228,12 @@ function prepareStageStart(ctx, nk, payload) {
   const unlock = (Array.isArray(profile.unlocked_stages) ? profile.unlocked_stages : []).find((entry) => entry && String(entry.stage_id || entry) === stageId);
   const unlockedLevels = unlock && typeof unlock === "object" && Array.isArray(unlock.unlocked_levels) ? unlock.unlocked_levels : unlock ? ["normal"] : [];
   if (!progressionArcModeAllowed(nk, profile, stageId, levelId)) return stageStartReply({ success: false, code: "ARC_MODE_LOCKED", message: "Ho\xE0n th\xE0nh \u0111\u1ED9 kh\xF3 tr\u01B0\u1EDBc trong arc v\xE0 \u1EA3i tr\u01B0\u1EDBc trong \u0111\u1ED9 kh\xF3 hi\u1EC7n t\u1EA1i." });
-  if (unlockedLevels.indexOf(levelId) === -1) return stageStartReply({ success: false, message: "Stage level is locked" });
+  if (unlockedLevels.indexOf(levelId) === -1) return stageStartReply({ success: false, message: "\u0110\u1ED9 kh\xF3 n\xE0y ch\u01B0a \u0111\u01B0\u1EE3c m\u1EDF kh\xF3a" });
   const rows = nk.sqlQuery("SELECT stamina_cost FROM game_stage_levels WHERE stage_id = $1 AND level_id = $2", [stageId, levelId]);
-  if (rows.length === 0) return stageStartReply({ success: false, message: "Unknown stage level" });
+  if (rows.length === 0) return stageStartReply({ success: false, message: "Kh\xF4ng t\xECm th\u1EA5y \u0111\u1ED9 kh\xF3 c\u1EE7a \u1EA3i" });
   const cost = Math.max(0, Number(rows[0].stamina_cost || 0));
   const stamina = Math.max(0, Number(profile.stamina || 0));
-  if (stamina < cost) return stageStartReply({ success: false, message: "Not enough stamina", stamina_cost: cost, stamina });
+  if (stamina < cost) return stageStartReply({ success: false, message: "Kh\xF4ng \u0111\u1EE7 th\u1EC3 l\u1EF1c", stamina_cost: cost, stamina });
   profile.stamina = stamina - cost;
   if (cost > 0) {
     const regenCap = staminaMax(nk);
@@ -16107,13 +16247,13 @@ function prepareStageStart(ctx, nk, payload) {
   try {
     const plan = stageRequirement.length && Number(parseJsonObject(stageRequirement[0].stage_rules).stage_designer_version) === 1 ? campaignRunPlan(nk, stageId, levelId, runState.run.run_id) : null;
     if (plan) {
-      if (plan.content_version !== runState.run.enemy_catalog_version || plan.content_version !== enemyCatalogVersion(nk)) return stageStartReply({ success: false, code: "CONFIG_CHANGED", message: "Reload configuration" });
+      if (plan.content_version !== runState.run.enemy_catalog_version || plan.content_version !== enemyCatalogVersion(nk)) return stageStartReply({ success: false, code: "CONFIG_CHANGED", message: "Vui l\xF2ng t\u1EA3i l\u1EA1i c\u1EA5u h\xECnh" });
       runState.run.encounter_plan = plan;
       runState.run.max_stage_base_exp = plan.total_exp;
     }
     if (typeof req.request_id === "string" && req.request_id.length <= 128) runState.run.start_request_id = req.request_id;
   } catch (_error) {
-    return stageStartReply({ success: false, code: "STAGE_CONFIG_INVALID", message: "Cannot prepare stage plan" });
+    return stageStartReply({ success: false, code: "STAGE_CONFIG_INVALID", message: "Kh\xF4ng th\u1EC3 chu\u1EA9n b\u1ECB d\u1EEF li\u1EC7u tr\u1EADn \u0111\u1EA5u" });
   }
   profile.activity = { type: "combat", activity_id: runState.run.run_id };
   const writes = [
@@ -16498,21 +16638,77 @@ const startStage = (ctx, _logger, nk, payload) => {
   for (const observation of plan.observations) eventRecord(nk, ctx.userId, observation.type, observation.amount, observation.context, observation.ref_id);
   return plan.response;
 };
+function attachCombatStartBundle(ctx, logger, nk, payload, rawResponse, mode) {
+  var _a, _b, _c;
+  let response;
+  try {
+    response = JSON.parse(rawResponse || "{}");
+  } catch (_e) {
+    return rawResponse;
+  }
+  if (!response || typeof response !== "object" || Array.isArray(response)) return rawResponse;
+  if (response.success !== true && response.ok !== true) return rawResponse;
+  let req = {};
+  try {
+    req = JSON.parse(payload || "{}");
+  } catch (_e) {
+  }
+  if (typeof srCurrentRoots === "function") {
+    try {
+      const roots = srCurrentRoots(nk);
+      if (Array.isArray(roots) && roots.length >= 5) {
+        response.spirit_roots = roots;
+      }
+    } catch (_srErr) {
+    }
+  }
+  if (req && req.include_combat_pouch === true && typeof prepareCombatItems === "function") {
+    let runId = "";
+    if (mode === "campaign") {
+      const stageId = String(req.stage_id || "");
+      if (stageId !== "stage_0_admin_test" && stageId !== "stage_0_admin_performance") {
+        runId = String(response.run_id || "");
+      }
+    } else if (mode === "tribulation") {
+      runId = String(((_b = (_a = response.profile) == null ? void 0 : _a.breakthrough) == null ? void 0 : _b.encounter_id) || ((_c = response.encounter) == null ? void 0 : _c.id) || "");
+    }
+    if (runId) {
+      try {
+        const prepRaw = prepareCombatItems(ctx, logger, nk, JSON.stringify({ run_id: runId, mode }));
+        const prep = JSON.parse(prepRaw || "{}");
+        if (prep && prep.success === true && prep.pouch) {
+          response.combat_items_pouch = prep.pouch;
+          if (Array.isArray(prep.inventory)) {
+            response.combat_items_inventory = prep.inventory;
+          }
+        }
+      } catch (_pouchErr) {
+      }
+    }
+  }
+  return JSON.stringify(response);
+}
 const campaignStartRoute = (ctx, logger, nk, payload) => {
-  var _a, _b, _c, _d, _e;
+  var _a, _b, _c, _d;
   nk = c277WithStaticCatalog(nk);
   if (((_a = ctx.env) == null ? void 0 : _a.LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED) === "true" && ctx.env.LOG_CAMPAIGN_DURABLE_ENABLED !== "true")
     return economyMatchError("MATCH_FEATURE_UNAVAILABLE");
-  if (((_b = ctx.env) == null ? void 0 : _b.LOG_CAMPAIGN_DURABLE_ENABLED) !== "true") return startStage(ctx, logger, nk, payload);
+  if (((_b = ctx.env) == null ? void 0 : _b.LOG_CAMPAIGN_DURABLE_ENABLED) !== "true") {
+    return attachCombatStartBundle(ctx, logger, nk, payload, startStage(ctx, logger, nk, payload), "campaign");
+  }
   try {
     const request = economyMatchRequest(payload);
     if (request.stage_id === "stage_0_admin_test" || request.stage_id === "stage_0_admin_performance")
-      return startStage(ctx, logger, nk, payload);
+      return attachCombatStartBundle(ctx, logger, nk, payload, startStage(ctx, logger, nk, payload), "campaign");
     const run = (_c = nk.storageRead([{ collection: "player_stage_runs", key: "active", userId: ctx.userId }])[0]) == null ? void 0 : _c.value;
-    if (run && !run.match_session_id && run.status === "active" && Number(run.expires_at_ms) > Date.now() && run.start_request_id === request.request_id && run.stage_id === request.stage_id && run.difficulty_id === request.level_id)
-      return ((_d = ctx.env) == null ? void 0 : _d.LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED) === "true" ? economyMatchError("MATCH_PROFILE_REQUIRED") : startStage(ctx, logger, nk, payload);
+    if (run && !run.match_session_id && run.status === "active" && Number(run.expires_at_ms) > Date.now() && run.start_request_id === request.request_id && run.stage_id === request.stage_id && run.difficulty_id === request.level_id) {
+      if (((_d = ctx.env) == null ? void 0 : _d.LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED) === "true") return economyMatchError("MATCH_PROFILE_REQUIRED");
+      return attachCombatStartBundle(ctx, logger, nk, payload, startStage(ctx, logger, nk, payload), "campaign");
+    }
     talismanEnsureLegacyAdmission(nk, ctx.userId);
-    return (_e = economyCampaignCommitStart(ctx, nk, payload, 7200)) != null ? _e : economyMatchError("MATCH_FEATURE_UNAVAILABLE");
+    const committed = economyCampaignCommitStart(ctx, nk, payload, 7200);
+    if (!committed) return economyMatchError("MATCH_FEATURE_UNAVAILABLE");
+    return attachCombatStartBundle(ctx, logger, nk, payload, committed, "campaign");
   } catch (error) {
     const coded = /^Error: ([A-Z][A-Z0-9_]{3,79})$/.exec(String(error));
     const stack = String((error == null ? void 0 : error.stack) || "");
@@ -16577,6 +16773,10 @@ var __spreadValues = (a, b) => {
 };
 var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 const _C277_CATALOG_MAP = /* @__PURE__ */ new Map();
+let _C277_STAMP_CHECKED_AT = 0;
+function c277InvalidateCatalogCache() {
+  _C277_STAMP_CHECKED_AT = 0;
+}
 const _C277_ROADMAP_SCOPE_MAP = /* @__PURE__ */ new Map();
 const _C277_PACK_CACHE_MAP = /* @__PURE__ */ new Map();
 const _C277_ROADMAP_SHA_CACHE_MAP = /* @__PURE__ */ new Map();
@@ -16608,6 +16808,9 @@ const C277_CATALOG_STAMP_SQL = `WITH stamp_calc AS MATERIALIZED (
     UNION ALL SELECT 'lvl:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_stage_levels
     UNION ALL SELECT 'wav:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_stage_waves
     UNION ALL SELECT 'tal:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_talismans
+    UNION ALL SELECT 'tlt:'||(CASE WHEN to_regclass('public.game_talisman_level_templates') IS NOT NULL
+                        THEN (SELECT count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_talisman_level_templates)
+                        ELSE '0' END)
     UNION ALL SELECT 'cnt:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_content_configs
   ) s
 )
@@ -16829,12 +17032,15 @@ function c277BuildCatalog(nk, stamp, rawBundle) {
     defaultHeroStates
   };
 }
-function c277EnsureCatalog(nk) {
+function c277EnsureCatalog(nk, forceCheck = false, ttlMs = 2e3) {
   if (!c277IsNativeNakama(nk)) return null;
   const prev = _C277_CATALOG_MAP.get("current") || null;
+  const now = Date.now();
+  if (!forceCheck && prev && ttlMs > 0 && now - _C277_STAMP_CHECKED_AT < ttlMs) return prev;
   const rows = nk.sqlQuery(C277_CATALOG_STAMP_SQL, [prev ? prev.stamp : ""]);
   if (!rows || !rows.length) return null;
   const stamp = String(rows[0].stamp || "");
+  _C277_STAMP_CHECKED_AT = Date.now();
   if (prev && prev.stamp === stamp) return prev;
   const rawBundle = parseJsonb(rows[0].bundle);
   if (!rawBundle || typeof rawBundle !== "object") return null;
@@ -16851,13 +17057,14 @@ function c277StageWaves(cat, nk, stageId) {
   }
   return waves;
 }
-function c277WithStaticCatalog(nk, logger) {
+function c277WithStaticCatalog(nk, logger, settlementPreflight = false) {
   if (nk.__c277Catalog) return nk;
   if (!c277IsNativeNakama(nk)) return nk;
   let cat = null;
   try {
-    cat = c277EnsureCatalog(nk);
+    cat = c277EnsureCatalog(nk, settlementPreflight);
   } catch (err) {
+    if (settlementPreflight) settlementPoolTimeout(err);
     if (logger && typeof logger.warn === "function") logger.warn("C277_CATALOG_CACHE_BYPASS " + String(err));
     return nk;
   }
@@ -17093,7 +17300,8 @@ function ruinsStatus(ctx, logger, nk, _payload) {
   if (!ctx.userId) return JSON.stringify({ success: false, code: "AUTH_REQUIRED" });
   const rows = nk.storageRead([
     { collection: "player_profiles", key: "main", userId: ctx.userId },
-    { collection: "player_inventory", key: "items", userId: ctx.userId }
+    { collection: "player_inventory", key: "items", userId: ctx.userId },
+    { collection: "player_stage_runs", key: "active", userId: ctx.userId }
   ]);
   const profile = rows.find((row) => row.collection === "player_profiles");
   const access = featureAccess(profile ? profile.value : {}, "ruins", featureConfig(nk));
@@ -17121,6 +17329,9 @@ function ruinsStatus(ctx, logger, nk, _payload) {
     logger.warn(JSON.stringify({ event: "ruins.status.weekly_invalid", week_start_ms: weekStart }));
     return JSON.stringify({ success: false, code: "RUINS_WEEKLY_INVALID", message: "Ch\u01B0a t\u1EA3i \u0111\u01B0\u1EE3c l\u01B0\u1EE3t Di t\xEDch." });
   }
+  const activeRunRow = rows.find((row) => row.collection === "player_stage_runs");
+  const activeRun = activeRunRow == null ? void 0 : activeRunRow.value;
+  const activeRuinsRun = (activeRun == null ? void 0 : activeRun.mode) === "ruins" && activeRun.status === "active" && activeRun.expires_at_ms > now ? activeRun : null;
   return JSON.stringify({
     success: true,
     server_time_ms: now,
@@ -17131,7 +17342,8 @@ function ruinsStatus(ctx, logger, nk, _payload) {
     ads_weekly_limit: adLimit,
     ads_remaining: Math.max(0, adLimit - ruinsAdClaimsUsed(nk, ctx.userId, weekStart)),
     config_revision: config.revision || "seed",
-    arcs: arcs.filter((arc) => arc.enabled)
+    arcs: arcs.filter((arc) => arc.enabled),
+    active_run: activeRuinsRun
   });
 }
 function ruinsAdminDocument(config, revision) {
@@ -17628,8 +17840,9 @@ function finishRuins(ctx, logger, nk, payload) {
   const changes = [];
   const chargeEntry = outcome === "win" && run.charge_entry_on_win === true;
   const weekStart = ruinsWeekStart(now);
+  const inventory = get("player_inventory");
   if (outcome === "win") {
-    const inventory = get("player_inventory"), heroes = get("player_heroes");
+    const heroes = get("player_heroes");
     const hero = cpArray((_c = heroes == null ? void 0 : heroes.value) == null ? void 0 : _c.heroes).find((entry) => entry.hero_id === run.hero_id && entry.owned === true);
     if (!inventory || !hero) return fail("PROFILE_INCOMPLETE", "Thi\u1EBFu h\u1ED3 s\u01A1 nh\u1EADn th\u01B0\u1EDFng.");
     if (chargeEntry) {
@@ -17720,7 +17933,10 @@ function finishRuins(ctx, logger, nk, payload) {
     result: outcome,
     grade
   }));
-  return JSON.stringify(result);
+  return JSON.stringify(Object.assign({}, result, {
+    profile,
+    inventory: inventory ? inventory.value : void 0
+  }));
 }
 function sweepRuins(ctx, logger, nk, payload) {
   var _a, _b, _c;
@@ -18000,7 +18216,9 @@ function startTrialTower(ctx, logger, nk, payload) {
       req.request_id,
       { request_id: req.request_id, floor: req.floor, hero_id: req.hero_id }
     );
-    if (operation && operation.prior !== null) return operation.prior;
+    if (operation && operation.prior !== null) {
+      return typeof attachCombatStartBundle === "function" ? attachCombatStartBundle(ctx, logger, nk, payload, operation.prior, "trial_tower") : operation.prior;
+    }
   } catch (error) {
     return economyProfileError(error);
   }
@@ -18010,7 +18228,7 @@ function startTrialTower(ctx, logger, nk, payload) {
   const config = readContentConfig(nk, "trial_tower"), rules = config.combat_rules, arena = config.arena;
   if (!arena || !Array.isArray(arena.world_size) || arena.world_size.length !== 2 || arena.world_size.some((v) => !Number.isFinite(v) || v > 1e4) || arena.world_size[0] < 720 || arena.world_size[1] < 1280 || !Number.isFinite(arena.edge_margin) || arena.edge_margin <= 0 || arena.edge_margin >= Math.min(...arena.world_size) / 4 || !Number.isFinite(arena.spawn_gap) || arena.spawn_gap <= 0 || arena.spawn_gap >= arena.world_size[1] - 2 * arena.edge_margin)
     return fail("CONFIG_INVALID", "Ch\u01B0a c\u1EA5u h\xECnh \u0111\u1EA5u tr\u01B0\u1EDDng th\xE1p.");
-  if (!rules || !Number.isFinite(rules.frenzy_after_sec) || rules.frenzy_after_sec <= 0 || !(rules.frenzy_atk_per_sec > 0) || !(rules.frenzy_resist_per_sec > 0) || !(rules.frenzy_resist_cap >= 0 && rules.frenzy_resist_cap < 100) || !(rules.frenzy_control_resist_per_sec > 0))
+  if (!rules || !Number.isFinite(rules.frenzy_after_sec) || rules.frenzy_after_sec <= 0 || !(rules.frenzy_atk_per_sec > 0) || !(rules.frenzy_resist_per_sec > 0) || !(rules.frenzy_resist_cap >= 0 && rules.frenzy_resist_cap < 100) || !(rules.frenzy_control_resist_per_sec > 0) || rules.damage_multiplier !== void 0 && (!Number.isFinite(rules.damage_multiplier) || rules.damage_multiplier <= 0 || rules.damage_multiplier > 1))
     return fail("CONFIG_INVALID", "Ch\u01B0a c\u1EA5u h\xECnh tr\u1EADn th\xE1p.");
   const refs = [
     { collection: "player_profiles", key: "main", userId: ctx.userId },
@@ -18024,7 +18242,10 @@ function startTrialTower(ctx, logger, nk, payload) {
   const profile = cpObject(p.value), previous = old ? cpObject(old.value) : {};
   if (previous.request_id === req.request_id && previous.stage_id === "stage_trial_tower") {
     if (previous.hero_id !== req.hero_id || previous.floor !== req.floor) return fail("REQUEST_CONFLICT", "Y\xEAu c\u1EA7u \u0111\xE3 d\xF9ng.");
-    if (previous.status === "active" && previous.expires_at_ms > Date.now()) return JSON.stringify({ success: true, run: previous });
+    if (previous.status === "active" && previous.expires_at_ms > Date.now()) {
+      const out = JSON.stringify({ success: true, run: previous });
+      return typeof attachCombatStartBundle === "function" ? attachCombatStartBundle(ctx, logger, nk, payload, out, "trial_tower") : out;
+    }
     return fail("REQUEST_COMPLETED", "L\u01B0\u1EE3t th\u1EED n\xE0y \u0111\xE3 k\u1EBFt th\xFAc.");
   }
   if (previous.status === "active" && previous.expires_at_ms > Date.now()) return fail(
@@ -18086,7 +18307,7 @@ function startTrialTower(ctx, logger, nk, payload) {
     meridian_snapshot: meridianSnap,
     stat_multiplier: status.snapshot.floors[req.floor - 1].stat_multiplier,
     speed_multiplier: status.snapshot.floors[req.floor - 1].speed_multiplier,
-    combat_rules: rules
+    combat_rules: Object.assign({ damage_multiplier: 0.5 }, rules)
   }, hero.balance_x !== void 0 ? { hero_growth_input: { balance_x: cpArray(hero.balance_x), level_up_stats: cpObject(hero.level_up_stats) } } : {}), {
     demon_attributes: demonAttributes,
     hero_element_profile: heroElementProfile,
@@ -18105,11 +18326,12 @@ function startTrialTower(ctx, logger, nk, payload) {
   }));
   profile.activity = { type: "combat", activity_id: run.run_id };
   try {
-    return towerWrite(ctx, nk, operation, [
+    const out = towerWrite(ctx, nk, operation, [
       __spreadProps(__spreadValues({}, refs[0]), { value: profile, version: p.version, permissionRead: 0, permissionWrite: 0 }),
       __spreadProps(__spreadValues({}, refs[4]), { value: towerRow.value, version: towerRow.version, permissionRead: 0, permissionWrite: 0 }),
       __spreadProps(__spreadValues({}, refs[2]), { value: run, version: issued.version, permissionRead: 0, permissionWrite: 0 })
     ], { success: true, run });
+    return typeof attachCombatStartBundle === "function" ? attachCombatStartBundle(ctx, logger, nk, payload, out, "trial_tower") : out;
   } catch (_e) {
     return fail("CONFLICT", "C\xF3 thao t\xE1c kh\xE1c. H\xE3y th\u1EED l\u1EA1i.");
   }
@@ -18147,7 +18369,9 @@ function prepareTrialTower(ctx, _logger, nk, payload) {
   let operation;
   try {
     operation = towerBegin(ctx, nk, "tower_prepare", "tower_prepare_" + req.run_id, { run_id: req.run_id, picks: req.picks });
-    if (operation && operation.prior !== null) return operation.prior;
+    if (operation && operation.prior !== null) {
+      return typeof attachCombatStartBundle === "function" ? attachCombatStartBundle(ctx, _logger, nk, payload, operation.prior, "trial_tower") : operation.prior;
+    }
   } catch (error) {
     return economyProfileError(error);
   }
@@ -18156,7 +18380,13 @@ function prepareTrialTower(ctx, _logger, nk, payload) {
   if (!run || run.run_id !== req.run_id || run.stage_id !== "stage_trial_tower" || run.status !== "active") return fail("RUN_MISMATCH", "Tr\u1EADn kh\xF4ng h\u1EE3p l\u1EC7.");
   if (Date.now() > run.expires_at_ms) return fail("RUN_EXPIRED", "Tr\u1EADn \u0111\xE3 h\u1EBFt h\u1EA1n.");
   if (run.skill_unlock_version !== 5 || !run.demon_draft_catalog || !run.demon_skill_levels) return fail("RUN_RULES_CHANGED", "Lu\u1EADt k\u1EF9 n\u0103ng \u0111\xE3 thay \u0111\u1ED5i. H\xE3y v\u1EC1 th\xE1p \u0111\u1EC3 t\u1EA1o tr\u1EADn m\u1EDBi.");
-  if (run.phase === "countdown") return JSON.stringify(run.player_picks && JSON.stringify(run.player_picks) === JSON.stringify(req.picks) ? { success: true, run } : { success: false, code: "BUILD_LOCKED", message: "Build \u0111\xE3 x\xE1c nh\u1EADn." });
+  if (run.phase === "countdown") {
+    if (run.player_picks && JSON.stringify(run.player_picks) === JSON.stringify(req.picks)) {
+      const out = JSON.stringify({ success: true, run });
+      return typeof attachCombatStartBundle === "function" ? attachCombatStartBundle(ctx, _logger, nk, payload, out, "trial_tower") : out;
+    }
+    return JSON.stringify({ success: false, code: "BUILD_LOCKED", message: "Build \u0111\xE3 x\xE1c nh\u1EADn." });
+  }
   if (run.phase !== "preparing" || !Array.isArray(run.draft_catalog)) return fail("RUN_MISMATCH", "H\xE3y v\xE0o l\u1EA1i th\xE1p.");
   const levels = Object.assign({}, run.skill_levels);
   for (const id of req.picks) {
@@ -18178,7 +18408,8 @@ function prepareTrialTower(ctx, _logger, nk, payload) {
   run.phase = "countdown";
   run.combat_started_at_ms = Date.now() + 5e3;
   try {
-    return towerWrite(ctx, nk, operation, [__spreadProps(__spreadValues({}, ref), { value: run, version: row.version, permissionRead: 0, permissionWrite: 0 })], { success: true, run });
+    const out = towerWrite(ctx, nk, operation, [__spreadProps(__spreadValues({}, ref), { value: run, version: row.version, permissionRead: 0, permissionWrite: 0 })], { success: true, run });
+    return typeof attachCombatStartBundle === "function" ? attachCombatStartBundle(ctx, _logger, nk, payload, out, "trial_tower") : out;
   } catch (_e) {
     return fail("CONFLICT", "Ch\u01B0a x\xE1c nh\u1EADn \u0111\u01B0\u1EE3c build. H\xE3y th\u1EED l\u1EA1i.");
   }
@@ -20822,10 +21053,10 @@ function upgradeThanLuanPlan(ctx, _logger, nk, payload, operation) {
   } catch (_e) {
     return fail("CONFLICT", "C\xF3 thao t\xE1c kh\xE1c. H\xE3y t\u1EA3i l\u1EA1i v\xE0 th\u1EED l\u1EA1i.");
   }
-  if (typeof writePlayerLeaderboardRecords === "function") {
+  if (upgraded && typeof writePlayerLeaderboardRecords === "function") {
     try {
       const committed = operation ? JSON.parse(result).profile : profile;
-      writePlayerLeaderboardRecords(nk, ctx.userId, committed, committed.display_name, true, upgraded ? 1 : 0);
+      writePlayerLeaderboardRecords(nk, ctx.userId, committed, committed.display_name, true, 1);
     } catch (_e) {
       _logger.warn("Phap Tac committed; leaderboard refresh deferred until profile sync.");
     }
@@ -21404,7 +21635,10 @@ const tribulationAction = (ctx, _logger, nk, payload) => {
         JSON.stringify({ request_id: action === "start" ? request.request_id : "tribulation_finish_" + encounterId }),
         action === "start" ? { request_id: request.request_id, combat_items_protocol: request.combat_items_protocol } : { encounter_id: encounterId, action, hp_ratio: hpRatio, duration_ms: durationMs, waves_cleared: wavesCleared }
       );
-      if (operation && operation.prior !== null) return operation.prior;
+      if (operation && operation.prior !== null) {
+        if (action === "start" && typeof attachCombatStartBundle === "function") return attachCombatStartBundle(ctx, _logger, nk, payload, operation.prior, "tribulation");
+        return operation.prior;
+      }
     } catch (error) {
       return economyProfileError(error);
     }
@@ -21428,7 +21662,10 @@ const tribulationAction = (ctx, _logger, nk, payload) => {
     if (pendingPouches.length && !pendingPouches[0].value.closed && state.in_tribulation !== true) return JSON.stringify({ ok: false, code: "POUCH_RECOVERY_REQUIRED", message: "Reconcile the previous item pouch first" });
     if (!ready) return JSON.stringify({ ok: false, message: "Breakthrough is not ready" });
     if (state.in_tribulation === true) {
-      if (typeof request.request_id === "string" && request.request_id === state.start_request_id) return JSON.stringify({ ok: true, profile });
+      if (typeof request.request_id === "string" && request.request_id === state.start_request_id) {
+        const out2 = JSON.stringify({ ok: true, profile });
+        return typeof attachCombatStartBundle === "function" ? attachCombatStartBundle(ctx, _logger, nk, payload, out2, "tribulation") : out2;
+      }
       return JSON.stringify({ ok: false, message: "Tribulation is already in progress" });
     }
     if (Number(state.milestone_level || 0) !== level) state = cultivationDefaultBreakthrough(state.history);
@@ -21448,30 +21685,33 @@ const tribulationAction = (ctx, _logger, nk, payload) => {
     state.penalty_applied = false;
     profile.breakthrough = state;
     profile.activity = { type: "combat", activity_id: state.encounter_id };
-    if (operation) return economyProfileCommit(
-      ctx,
-      nk,
-      operation,
-      object.version,
-      profile,
-      {
-        success: true,
-        ok: true,
-        outcome_success: false,
-        attempts_left: state.attempts_left,
-        tribulation_count: state.tribulation_count,
-        than_luan_snapshot: state.than_luan_snapshot,
-        meridian_snapshot: state.meridian_snapshot,
-        encounter: {
-          id: state.encounter_id,
-          seed: state.encounter_seed,
-          ruleset_version: state.ruleset_version,
-          skill_set: state.skill_set,
-          server_started_at: state.started_at
-        },
-        profile
-      }
-    );
+    if (operation) {
+      const out2 = economyProfileCommit(
+        ctx,
+        nk,
+        operation,
+        object.version,
+        profile,
+        {
+          success: true,
+          ok: true,
+          outcome_success: false,
+          attempts_left: state.attempts_left,
+          tribulation_count: state.tribulation_count,
+          than_luan_snapshot: state.than_luan_snapshot,
+          meridian_snapshot: state.meridian_snapshot,
+          encounter: {
+            id: state.encounter_id,
+            seed: state.encounter_seed,
+            ruleset_version: state.ruleset_version,
+            skill_set: state.skill_set,
+            server_started_at: state.started_at
+          },
+          profile
+        }
+      );
+      return typeof attachCombatStartBundle === "function" ? attachCombatStartBundle(ctx, _logger, nk, payload, out2, "tribulation") : out2;
+    }
     nk.storageWrite([{
       collection: "player_profiles",
       key: "main",
@@ -21481,7 +21721,7 @@ const tribulationAction = (ctx, _logger, nk, payload) => {
       permissionWrite: 0,
       version: object.version
     }]);
-    return JSON.stringify({
+    const out = JSON.stringify({
       ok: true,
       outcome_success: false,
       attempts_left: state.attempts_left,
@@ -21491,6 +21731,7 @@ const tribulationAction = (ctx, _logger, nk, payload) => {
       encounter: { id: state.encounter_id, seed: state.encounter_seed, ruleset_version: state.ruleset_version, skill_set: state.skill_set, server_started_at: state.started_at },
       profile
     });
+    return typeof attachCombatStartBundle === "function" ? attachCombatStartBundle(ctx, _logger, nk, payload, out, "tribulation") : out;
   }
   if (state.in_tribulation !== true || Number(state.milestone_level || 0) !== level || !ready) {
     return JSON.stringify({ ok: false, message: "No active tribulation" });
@@ -22477,6 +22718,42 @@ function applyPurchaseStorageRewards(nk, userId, grantId, productId, fulfillment
   }
   return { resources: profile.resources || {}, stamina: Number(profile.stamina || 0), rewards };
 }
+function checkNewOrderIntegrity(ctx, logger, nk, req, product, target) {
+  const mode = ctx.env && ctx.env.C309_INTEGRITY_MODE;
+  if (!mode || mode === "off" || ctx.env.APP_ENVIRONMENT !== "production") return null;
+  let decision = "missing";
+  if (typeof req.integrity_token === "string" && req.integrity_token.length > 0 && req.integrity_token.length <= 32768 && typeof req.integrity_nonce === "string" && /^[a-f0-9]{32}$/.test(req.integrity_nonce)) {
+    decision = "unavailable";
+    try {
+      const reply = nk.httpRequest(
+        "http://monetization-verifier:8080/internal/order-integrity",
+        "POST",
+        { "Content-Type": "application/json", "Authorization": "Bearer " + ctx.env.MONETIZATION_VERIFIER_SECRET },
+        JSON.stringify({
+          account: ctx.userId,
+          server: target ? target.serverId : "",
+          generation: target ? target.generation : 0,
+          product,
+          nonce: req.integrity_nonce,
+          token: req.integrity_token
+        }),
+        3e3
+      );
+      if (reply.code === 200) {
+        const value = JSON.parse(reply.body).decision;
+        if (["pass", "binding", "stale", "app", "signer", "license", "device", "invalid"].indexOf(value) >= 0) decision = value;
+      }
+    } catch (_providerError) {
+    }
+  }
+  try {
+    logger.info("order_integrity mode=%s verdict=%s", mode, decision);
+  } catch (_ignored) {
+  }
+  if (mode === "observe" || decision === "pass") return null;
+  if (decision === "unavailable") return monetizationError(503, "D\u1ECBch v\u1EE5 x\xE1c minh \u0111ang b\u1EADn. Vui l\xF2ng th\u1EED l\u1EA1i sau.");
+  return monetizationError(403, "Kh\xF4ng th\u1EC3 x\xE1c minh \u1EE9ng d\u1EE5ng. Vui l\xF2ng d\xF9ng b\u1EA3n c\xE0i t\u1EEB Google Play.");
+}
 const createPurchaseOrder = (ctx, _logger, nk, payload) => {
   var _a;
   if (!ctx.userId) return monetizationError(401, "Authentication required");
@@ -22577,6 +22854,8 @@ const createPurchaseOrder = (ctx, _logger, nk, payload) => {
   const vip = vipConfig(nk);
   const vipExp = Number(vip && vip.product_exp ? vip.product_exp[productId] : NaN);
   if (!Number.isSafeInteger(vipExp) || vipExp <= 0) return monetizationError(409, "VIP product config is missing; seed vip config before selling this pack");
+  const integrityError = checkNewOrderIntegrity(ctx, _logger, nk, req, productId, target);
+  if (integrityError) return integrityError;
   const orderId = nk.uuidv4();
   for (const old of previous.filter((row) => String(row.status) === "pending" && row.catalog_retired !== true)) {
     nk.sqlExec(
@@ -23698,7 +23977,7 @@ const dailyCheckinStatus = (ctx, _logger, nk, _payload) => {
       permissionWrite: 0,
       version: "*"
     }]);
-    if (created.length !== 1) return JSON.stringify({ success: false, active: false, message: "Could not initialize check-in campaign" });
+    if (created.length !== 1) return JSON.stringify({ success: false, active: false, message: "Kh\xF4ng th\u1EC3 kh\u1EDFi t\u1EA1o d\u1EEF li\u1EC7u \u0111i\u1EC3m danh" });
   }
   const vip = readVipProgress(nk, ctx.userId, monetizationMode(ctx));
   return JSON.stringify(Object.assign({ success: true }, vipCheckinStatus(nk, checkinStatusFor(stored.state, selected.campaign, selected.window), vip.level)));
@@ -23750,16 +24029,16 @@ function dailyCheckinClaimPlan(ctx, nk, payload, operation) {
   try {
     req = JSON.parse(payload || "{}");
   } catch (_e) {
-    return JSON.stringify({ success: false, message: "Invalid request" });
+    return JSON.stringify({ success: false, message: "D\u1EEF li\u1EC7u y\xEAu c\u1EA7u kh\xF4ng h\u1EE3p l\u1EC7" });
   }
   const config = checkinConfig(nk);
   const now = Date.now();
   const accountCreatedAtMs = checkinAccountCreatedAtMs(nk, ctx.userId, now);
   const serverOpenedAtMs = checkinServerOpenedAtMs(nk, accountCreatedAtMs);
   const selected = checkinSelectCampaign(config, now, accountCreatedAtMs, serverOpenedAtMs);
-  if (!selected) return JSON.stringify({ success: false, message: "No check-in campaign is active", active: false });
+  if (!selected) return JSON.stringify({ success: false, message: "Hi\u1EC7n kh\xF4ng c\xF3 chi\u1EBFn d\u1ECBch \u0111i\u1EC3m danh n\xE0o \u0111ang m\u1EDF", active: false });
   if (req.campaign_id && String(req.campaign_id) !== selected.campaign.campaign_id) {
-    return JSON.stringify({ success: false, message: "Check-in campaign has changed; refresh and try again" });
+    return JSON.stringify({ success: false, message: "Chi\u1EBFn d\u1ECBch \u0111i\u1EC3m danh \u0111\xE3 thay \u0111\u1ED5i; vui l\xF2ng t\u1EA3i l\u1EA1i v\xE0 th\u1EED l\u1EA1i" });
   }
   if (operation) operation.checkinWindow = {
     starts_at_ms: selected.window.start_ms,
@@ -23773,29 +24052,29 @@ function dailyCheckinClaimPlan(ctx, nk, payload, operation) {
   ]);
   const profileObject = objects.find((o) => o.collection === "player_profiles");
   const inventoryObject = objects.find((o) => o.collection === "player_inventory");
-  if (!profileObject || !inventoryObject) return JSON.stringify({ success: false, message: "Player data is incomplete" });
+  if (!profileObject || !inventoryObject) return JSON.stringify({ success: false, message: "D\u1EEF li\u1EC7u ng\u01B0\u1EDDi ch\u01A1i ch\u01B0a \u0111\u1EA7y \u0111\u1EE7" });
   const stored = checkinReadState(nk, ctx.userId, selected.campaign, selected.window);
   const state = stored.state;
   const authoritativeVip = readVipProgress(nk, ctx.userId, monetizationMode(ctx));
   const status = vipCheckinStatus(nk, checkinStatusFor(state, selected.campaign, selected.window), authoritativeVip.level);
   const requestedDay = Math.floor(Number(req.day || 0));
-  if (requestedDay <= 0 || requestedDay > status.today_day) return JSON.stringify({ success: false, message: "Reward is not available yet", state: status });
-  if (status.claimed_days.indexOf(requestedDay) >= 0) return JSON.stringify({ success: false, message: "Reward was already claimed", state: status });
+  if (requestedDay <= 0 || requestedDay > status.today_day) return JSON.stringify({ success: false, message: "Ph\u1EA7n th\u01B0\u1EDFng ch\u01B0a th\u1EC3 nh\u1EADn l\xFAc n\xE0y", state: status });
+  if (status.claimed_days.indexOf(requestedDay) >= 0) return JSON.stringify({ success: false, message: "Ph\u1EA7n th\u01B0\u1EDFng \u0111\xE3 \u0111\u01B0\u1EE3c nh\u1EADn", state: status });
   let claimMode = "";
   if (requestedDay === status.today_day && status.can_claim_today) claimMode = "free";
   else if (requestedDay === status.earliest_missed_day && status.can_catchup) claimMode = "catchup";
-  else return JSON.stringify({ success: false, message: "Earlier missed rewards must be claimed first", state: status });
+  else return JSON.stringify({ success: false, message: "C\u1EA7n nh\u1EADn b\xF9 c\xE1c ng\xE0y b\u1ECF l\u1EE1 tr\u01B0\u1EDBc \u0111\xF3", state: status });
   const day = selected.campaign.days.find((entry) => Math.floor(Number(entry.day)) === requestedDay);
-  if (!day || !Array.isArray(day.grants)) return JSON.stringify({ success: false, message: "Invalid reward configuration" });
+  if (!day || !Array.isArray(day.grants)) return JSON.stringify({ success: false, message: "C\u1EA5u h\xECnh ph\u1EA7n th\u01B0\u1EDFng kh\xF4ng h\u1EE3p l\u1EC7" });
   const profile = profileObject.value || {};
   const inventoryValue = inventoryObject.value || { items: [] };
   const items = Array.isArray(inventoryValue.items) ? inventoryValue.items : [];
   const cost = claimMode === "catchup" ? status.catchup_gem_cost : 0;
   profile.resources = profile.resources || {};
-  if (Number(profile.resources.gems || 0) < cost) return JSON.stringify({ success: false, message: "Not enough gems for catch-up", gem_cost: cost, state: status });
+  if (Number(profile.resources.gems || 0) < cost) return JSON.stringify({ success: false, message: "Kh\xF4ng \u0111\u1EE7 Ng\u1ECDc \u0111\u1EC3 \u0111i\u1EC3m danh b\xF9", gem_cost: cost, state: status });
   profile.resources.gems = Math.max(0, Number(profile.resources.gems || 0) - cost);
   const grants = checkinApplyGrants(nk, profile, items, vipScaleRewardGrants(nk, day.grants, authoritativeVip.level));
-  if (!grants) return JSON.stringify({ success: false, message: "Invalid reward configuration" });
+  if (!grants) return JSON.stringify({ success: false, message: "C\u1EA5u h\xECnh ph\u1EA7n th\u01B0\u1EDFng kh\xF4ng h\u1EE3p l\u1EC7" });
   const claimDate = checkinDayText(checkinLocalDay(now));
   const nextState = {
     campaign_id: selected.campaign.campaign_id,
@@ -23825,10 +24104,10 @@ function dailyCheckinClaimPlan(ctx, nk, payload, operation) {
     { collection: "player_inventory", key: "items", userId: ctx.userId, value: inventoryValue, permissionRead: 1, permissionWrite: 0, version: inventoryObject.version },
     { collection: "player_daily_checkin", key: stored.key, userId: ctx.userId, value: nextState, permissionRead: 1, permissionWrite: 0, version: stored.object ? stored.object.version : "*" }
   ]);
-  if (writes.length !== 3) return JSON.stringify({ success: false, message: "Could not persist check-in reward" });
+  if (writes.length !== 3) return JSON.stringify({ success: false, message: "Kh\xF4ng th\u1EC3 l\u01B0u ph\u1EA7n th\u01B0\u1EDFng \u0111i\u1EC3m danh" });
   const persisted = nk.storageRead([{ collection: "player_daily_checkin", key: stored.key, userId: ctx.userId }]);
   if (persisted.length !== 1 || !Array.isArray(persisted[0].value.claimed_days) || persisted[0].value.claimed_days.indexOf(requestedDay) < 0) {
-    return JSON.stringify({ success: false, message: "Check-in reward was not persisted" });
+    return JSON.stringify({ success: false, message: "Ch\u01B0a x\xE1c nh\u1EADn \u0111\u01B0\u1EE3c l\u01B0u ph\u1EA7n th\u01B0\u1EDFng \u0111i\u1EC3m danh" });
   }
   return JSON.stringify(response);
 }
@@ -24312,7 +24591,7 @@ function refreshMissingServerCombatPowerRecords(nk, logger, scope) {
   }
   return { refreshed, failed };
 }
-function writePlayerLeaderboardRecords(nk, userId, profile, displayName, weeklyActive = true, progressDelta = 0) {
+function writePlayerLeaderboardRecords(nk, userId, profile, displayName, weeklyActive = true, progressDelta = 0, precomputedPower = null) {
   const identity = resolveLeaderboardPlayerIdentity(nk, userId, profile, displayName);
   const { name, level, vip, avatarUrl: heroId, realmTitle } = identity;
   let highestStage = 1;
@@ -24320,8 +24599,12 @@ function writePlayerLeaderboardRecords(nk, userId, profile, displayName, weeklyA
     highestStage = Math.max(1, profile.unlocked_stages.length);
   }
   let power = { score: 0, version: 2, hero_id: heroId };
-  const catalog = readCombatPowerCatalog(nk);
-  power = readPlayerCombatPower(nk, userId, profile, catalog);
+  if (precomputedPower && precomputedPower.configured === true && Number.isSafeInteger(precomputedPower.score) && precomputedPower.score >= 0) {
+    power = precomputedPower;
+  } else {
+    const catalog = readCombatPowerCatalog(nk);
+    power = readPlayerCombatPower(nk, userId, profile, catalog);
+  }
   if (!power || power.configured !== true || !Number.isSafeInteger(power.score) || power.score < 0) {
     throw new Error("Combat power configuration unavailable");
   }
@@ -31184,10 +31467,17 @@ function srRead(nk, id = "") {
   });
 }
 function srCurrentRoots(nk) {
+  const catalog = nk.__c277Catalog;
+  if (catalog && Array.isArray(catalog.validatedSpiritRoots)) {
+    return catalog.validatedSpiritRoots;
+  }
   const roots = srRead(nk);
   const hasAllBase = SPIRIT_ROOT_IDS.every((base) => roots.some((root) => root.id === base));
   if (!hasAllBase || roots.some((root) => !!srValidate(root))) {
     throw new Error("C\u1EA5u h\xECnh linh c\u0103n ch\u01B0a \u0111\u1EA7y \u0111\u1EE7 ho\u1EB7c kh\xF4ng h\u1EE3p l\u1EC7");
+  }
+  if (catalog) {
+    catalog.validatedSpiritRoots = roots;
   }
   return roots;
 }
@@ -31326,7 +31616,7 @@ function pdSummary(nk, order) {
       lease_until>NOW() AS leased FROM payment_delivery_jobs WHERE purchase_order_id=$1 OR expected_order_id=$1 ORDER BY updated_at DESC LIMIT 1`, [order.id])[0];
   if (!job) return { payment_state: "UNKNOWN", delivery_state: order.status === "fulfilled" ? "DELIVERED_LEGACY" : "NOT_STARTED", finalization_state: "UNKNOWN", can_retry: false, reason: "NO_RECOVERABLE_RECEIPT", job_status: "none", attempts: 0, last_error: "" };
   const proof = pdProof(nk, order, job.token_hash);
-  const blocked = ["blocked", "complete"].includes(job.status) || ["CANCELED", "VOIDED", "PENDING"].includes(job.payment_state) || proof.inconsistent;
+  const blocked = job.last_error === "PARTIAL_REFUND_REVIEW" || ["blocked", "complete"].includes(job.status) || ["CANCELED", "VOIDED", "PENDING"].includes(job.payment_state) || proof.inconsistent;
   return {
     payment_state: job.payment_state,
     delivery_state: proof.inconsistent ? "REVIEW_REQUIRED" : proof.complete ? proof.mail && !proof.claimed ? "DELIVERED_AWAITING_CLAIM" : "DELIVERED" : proof.marker ? "REPAIR_COMPLETION" : "NOT_STARTED",
@@ -31440,7 +31730,7 @@ const googlePlayDelivery = (ctx, logger, nk, payload) => {
     if (!job) return pdError(409, "STALE_DELIVERY_LEASE");
     if (req.action === "apply") {
       try {
-        return JSON.stringify(__spreadValues({ success: true }, pdApply(ctx, logger, nk, job, req.verified)));
+        return JSON.stringify(__spreadValues({ success: true }, pdPreparedResult(nk, job, req, pdApply(ctx, logger, nk, job, req.verified))));
       } catch (error) {
         const reason = String(error).replace(/^Error: /, "");
         const transient = ["DELIVERY_RETRY_REQUIRED", "ORIGINAL_SERVER_UNAVAILABLE", "SERVER_REQUEST_FENCED"].includes(reason);
@@ -31480,7 +31770,7 @@ function pdAdmin(ctx, nk, payload, retry) {
   if (typeof req.reason !== "string" || req.reason.trim().length < 5 || req.reason.length > 500) return pdError(400, "REASON_REQUIRED");
   if (!summary.can_retry) return pdError(409, summary.reason);
   const rows = nk.sqlQuery(`WITH queued AS (UPDATE payment_delivery_jobs SET status='queued',next_attempt_at=NOW(),last_error='',revision=revision+1,updated_at=NOW()
-      WHERE (purchase_order_id=$1 OR expected_order_id=$1) AND status IN ('queued','retry','review','delivered') AND payment_state NOT IN ('CANCELED','VOIDED','PENDING')
+      WHERE (purchase_order_id=$1 OR expected_order_id=$1) AND status IN ('queued','retry','review','delivered') AND last_error<>'PARTIAL_REFUND_REVIEW' AND payment_state NOT IN ('CANCELED','VOIDED','PENDING')
       AND (lease_until IS NULL OR lease_until<NOW()) AND NOT EXISTS(SELECT 1 FROM store_purchase_voids v WHERE v.token_hash=payment_delivery_jobs.token_hash)
       RETURNING token_hash,revision)
       INSERT INTO payment_delivery_audit(actor,action,order_id,token_hash,reason,job_revision) SELECT $2,'admin_retry',$1,token_hash,$3,revision FROM queued RETURNING id`, [order.id, ctx.userId, req.reason.trim()]);
@@ -31491,6 +31781,19 @@ function rpcAdminOrderRecovery(c, _l, n, p) {
 }
 function rpcAdminOrderFulfill(c, _l, n, p) {
   return pdAdmin(c, n, p, true);
+}
+function pdPreparedResult(nk, job, req, result) {
+  if (!result.delivered || req.include_order !== true) return result;
+  const rows = nk.sqlQuery(`SELECT row_to_json(original)::text AS snapshot FROM (
+      SELECT id,user_id,product_id,reward_snapshot,fulfillment_type,platform,store_product_id,
+             target_server_id,target_generation,vip_exp::text AS vip_exp,vip_environment,
+             created_at AT TIME ZONE 'UTC' AS created_utc,expires_at AT TIME ZONE 'UTC' AS expires_utc
+      FROM monetization_purchase_orders WHERE id=$1 AND user_id=$2 AND status='fulfilled'
+        AND purchase_token_hash=$3 AND transaction_id=$4
+    ) original`, [req.verified.order_id, req.verified.user_id, job.token_hash, req.verified.transaction_id]);
+  if (rows.length !== 1) throw Error("DELIVERY_RETRY_REQUIRED");
+  result.original_order = JSON.parse(rows[0].snapshot);
+  return result;
 }
 
 var __defProp = Object.defineProperty;
@@ -32435,7 +32738,7 @@ function diagnosticRpc_google_play_financial_sync(ctx, logger, nk, payload) {
   return withRpcDiagnostics("google_play_financial_sync", googlePlayFinancialSync)(ctx, logger, nk, payload);
 }
 function linkedRpc_rename_player(ctx, logger, nk, payload) {
-  return accountGuardedRpc("rename_player", renamePlayer)(ctx, logger, nk, payload);
+  return accountGuardedRpc("rename_player", renamePlayer)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_admin_test_access(ctx, logger, nk, payload) {
   return accountGuardedRpc("admin_test_access", adminTestAccess)(ctx, logger, nk, payload);
@@ -32468,19 +32771,19 @@ function linkedRpc_publish_config_release(ctx, logger, nk, payload) {
   return accountGuardedRpc("publish_config_release", publishConfigRelease)(ctx, logger, nk, payload);
 }
 function linkedRpc_save_player_profile(ctx, logger, nk, payload) {
-  return accountGuardedRpc("save_player_profile", gatedSavePlayerProfile)(ctx, logger, nk, payload);
+  return accountGuardedRpc("save_player_profile", gatedSavePlayerProfile)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_load_player_profile(ctx, logger, nk, payload) {
   return accountGuardedRpc("load_player_profile", gatedLoadPlayerProfile)(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
 function linkedRpc_abandon_run(ctx, logger, nk, payload) {
-  return accountGuardedRpc("abandon_run", gatedAbandonRun)(ctx, logger, nk, payload);
+  return accountGuardedRpc("abandon_run", gatedAbandonRun)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_set_player_avatar(ctx, logger, nk, payload) {
-  return accountGuardedRpc("set_player_avatar", setPlayerAvatar)(ctx, logger, nk, payload);
+  return accountGuardedRpc("set_player_avatar", setPlayerAvatar)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_get_player_avatars(ctx, logger, nk, payload) {
-  return accountGuardedRpc("get_player_avatars", getPlayerAvatars)(ctx, logger, nk, payload);
+  return accountGuardedRpc("get_player_avatars", getPlayerAvatars, c277WithStaticCatalog)(ctx, logger, nk, payload);
 }
 function linkedRpc_save_compliance_profile(ctx, logger, nk, payload) {
   return accountGuardedRpc("save_compliance_profile", saveComplianceProfile)(ctx, logger, nk, payload);
@@ -32489,49 +32792,49 @@ function linkedRpc_get_compliance_profile(ctx, logger, nk, payload) {
   return accountGuardedRpc("get_compliance_profile", getComplianceProfile)(ctx, logger, nk, payload);
 }
 function linkedRpc_update_inventory(ctx, logger, nk, payload) {
-  return accountGuardedRpc("update_inventory", gatedUpdateInventory)(ctx, logger, nk, payload);
+  return accountGuardedRpc("update_inventory", gatedUpdateInventory)(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
 function linkedRpc_talisman_action(ctx, logger, nk, payload) {
-  return accountGuardedRpc("talisman_action", gatedTalismanAction)(ctx, logger, nk, payload);
+  return accountGuardedRpc("talisman_action", gatedTalismanAction)(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
 function linkedRpc_store_purchase(ctx, logger, nk, payload) {
-  return accountGuardedRpc("store_purchase", gatedStorePurchase)(ctx, logger, nk, payload);
+  return accountGuardedRpc("store_purchase", gatedStorePurchase)(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
 function linkedRpc_prepare_combat_items(c, l, n, p) {
-  return accountGuardedRpc("prepare_combat_items", prepareCombatItems)(c, l, n, p);
+  return accountGuardedRpc("prepare_combat_items", prepareCombatItems)(c, l, c277WithStaticCatalog(n, l), p);
 }
 function linkedRpc_settle_combat_items(c, l, n, p) {
-  return accountGuardedRpc("settle_combat_items", settleCombatItems)(c, l, n, p);
+  return accountGuardedRpc("settle_combat_items", settleCombatItems)(c, l, c277WithStaticCatalog(n, l), p);
 }
 function linkedRpc_forfeit_combat_items(c, l, n, p) {
-  return accountGuardedRpc("forfeit_combat_items", forfeitCombatItems)(c, l, n, p);
+  return accountGuardedRpc("forfeit_combat_items", forfeitCombatItems)(c, l, c277WithStaticCatalog(n, l), p);
 }
 function linkedRpc_use_consumable(ctx, logger, nk, payload) {
-  return accountGuardedRpc("use_consumable", gatedUseConsumable)(ctx, logger, nk, payload);
+  return accountGuardedRpc("use_consumable", gatedUseConsumable)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_talisman_cast(ctx, logger, nk, payload) {
-  return accountGuardedRpc("talisman_cast", gatedTalismanCast)(ctx, logger, nk, payload);
+  return accountGuardedRpc("talisman_cast", gatedTalismanCast)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_spend_resource(ctx, logger, nk, payload) {
-  return accountGuardedRpc("spend_resource", gatedSpendResource)(ctx, logger, nk, payload);
+  return accountGuardedRpc("spend_resource", gatedSpendResource)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_purchase_stamina(ctx, logger, nk, payload) {
-  return accountGuardedRpc("purchase_stamina", gatedPurchaseStamina)(ctx, logger, nk, payload);
+  return accountGuardedRpc("purchase_stamina", gatedPurchaseStamina)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_purchase_hero(ctx, logger, nk, payload) {
-  return accountGuardedRpc("purchase_hero", gatedPurchaseHero)(ctx, logger, nk, payload);
+  return accountGuardedRpc("purchase_hero", gatedPurchaseHero)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_daily_checkin_status(ctx, logger, nk, payload) {
-  return accountGuardedRpc("daily_checkin_status", gatedDailyCheckinStatus)(ctx, logger, nk, payload);
+  return accountGuardedRpc("daily_checkin_status", gatedDailyCheckinStatus)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_daily_checkin_claim(ctx, logger, nk, payload) {
-  return accountGuardedRpc("daily_checkin_claim", gatedDailyCheckinClaim)(ctx, logger, nk, payload);
+  return accountGuardedRpc("daily_checkin_claim", gatedDailyCheckinClaim)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_event_list(ctx, logger, nk, payload) {
-  return accountGuardedRpc("event_list", gatedEventList)(ctx, logger, nk, payload);
+  return accountGuardedRpc("event_list", gatedEventList)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_event_claim(ctx, logger, nk, payload) {
-  return accountGuardedRpc("event_claim", gatedEventClaim)(ctx, logger, nk, payload);
+  return accountGuardedRpc("event_claim", gatedEventClaim)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_start_stage(ctx, logger, nk, payload) {
   return accountGuardedRpc("start_stage", gatedStartStage)(ctx, logger, c277WithStaticCatalog(nk), payload);
@@ -32543,52 +32846,55 @@ function linkedRpc_save_match_checkpoint(_ctx, _logger, _nk, _payload) {
   return JSON.stringify({ success: false, code: "MATCH_RESUME_DISABLED" });
 }
 function linkedRpc_get_stage_plan(ctx, logger, nk, payload) {
-  return accountGuardedRpc("get_stage_plan", getStagePlan)(ctx, logger, nk, payload);
+  return accountGuardedRpc("get_stage_plan", getStagePlan)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_get_element_upgrade_state(ctx, logger, nk, payload) {
-  return accountGuardedRpc("get_element_upgrade_state", getElementUpgradeState)(ctx, logger, nk, payload);
+  return accountGuardedRpc("get_element_upgrade_state", getElementUpgradeState)(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
 function linkedRpc_get_talisman_upgrade_state(ctx, logger, nk, payload) {
-  return accountGuardedRpc("get_talisman_upgrade_state", getTalismanUpgradeState)(ctx, logger, nk, payload);
+  return accountGuardedRpc("get_talisman_upgrade_state", getTalismanUpgradeState)(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
 function linkedRpc_upgrade_element(ctx, logger, nk, payload) {
-  return accountGuardedRpc("upgrade_element", gatedUpgradeElement)(ctx, logger, nk, payload);
+  return accountGuardedRpc("upgrade_element", gatedUpgradeElement)(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
 function linkedRpc_award_stage_progression(ctx, logger, nk, payload) {
+  var _a;
+  if (((_a = ctx.env) == null ? void 0 : _a.C309_SETTLEMENT_PREFLIGHT) === "true")
+    return accountGuardedRpc("award_stage_progression", (c, l, n, p) => gatedAwardStageProgression(c, l, mailCombatRuntime(n, c.userId), p), true)(ctx, logger, nk, payload);
   return accountGuardedRpc("award_stage_progression", (c, l, n, p) => gatedAwardStageProgression(c, l, mailCombatRuntime(n, c.userId), p))(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
 function linkedRpc_tribulation_action(ctx, logger, nk, payload) {
-  return accountGuardedRpc("tribulation_action", (c, l, n, p) => gatedTribulationAction(c, l, mailCombatRuntime(n, c.userId), p))(ctx, logger, nk, payload);
+  return accountGuardedRpc("tribulation_action", (c, l, n, p) => gatedTribulationAction(c, l, mailCombatRuntime(n, c.userId), p))(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
 function linkedRpc_get_than_luan_state(c, l, n, p) {
-  return accountGuardedRpc("get_than_luan_state", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, getThanLuanState))(c, l, n, p);
+  return accountGuardedRpc("get_than_luan_state", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, getThanLuanState))(c, l, c277WithStaticCatalog(n, l), p);
 }
 function linkedRpc_upgrade_than_luan(c, l, n, p) {
-  return accountGuardedRpc("upgrade_than_luan", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, upgradeThanLuan))(c, l, n, p);
+  return accountGuardedRpc("upgrade_than_luan", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, upgradeThanLuan))(c, l, c277WithStaticCatalog(n, l), p);
 }
 function linkedRpc_get_meridian_state(c, l, n, p) {
-  return accountGuardedRpc("get_meridian_state", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, rpcGetMeridianState))(c, l, n, p);
+  return accountGuardedRpc("get_meridian_state", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, rpcGetMeridianState))(c, l, c277WithStaticCatalog(n, l), p);
 }
 function linkedRpc_attempt_meridian_unlock(c, l, n, p) {
-  return accountGuardedRpc("attempt_meridian_unlock", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, rpcAttemptMeridianUnlock))(c, l, n, p);
+  return accountGuardedRpc("attempt_meridian_unlock", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, rpcAttemptMeridianUnlock))(c, l, c277WithStaticCatalog(n, l), p);
 }
 function linkedRpc_get_trial_tower_status(ctx, logger, nk, payload) {
-  return accountGuardedRpc("get_trial_tower_status", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, trialTowerStatus))(ctx, logger, nk, payload);
+  return accountGuardedRpc("get_trial_tower_status", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, trialTowerStatus))(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_get_ruins_status(ctx, logger, nk, payload) {
-  return accountGuardedRpc("get_ruins_status", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, ruinsStatus))(ctx, logger, nk, payload);
+  return accountGuardedRpc("get_ruins_status", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, ruinsStatus))(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_thien_dao_status(ctx, logger, nk, payload) {
-  return accountGuardedRpc("thien_dao_status", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, thienDaoStatus))(ctx, logger, nk, payload);
+  return accountGuardedRpc("thien_dao_status", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, thienDaoStatus))(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_thien_dao_start(ctx, logger, nk, payload) {
-  return accountGuardedRpc("thien_dao_start", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, thienDaoStart))(ctx, logger, nk, payload);
+  return accountGuardedRpc("thien_dao_start", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, thienDaoStart))(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_thien_dao_finish(ctx, logger, nk, payload) {
-  return accountGuardedRpc("thien_dao_finish", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, thienDaoFinish))(ctx, logger, nk, payload);
+  return accountGuardedRpc("thien_dao_finish", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, thienDaoFinish))(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_thien_dao_talisman_cast(ctx, logger, nk, payload) {
-  return accountGuardedRpc("thien_dao_talisman_cast", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, thienDaoTalismanCast))(ctx, logger, nk, payload);
+  return accountGuardedRpc("thien_dao_talisman_cast", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, thienDaoTalismanCast))(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_thien_dao_subscribe(ctx, logger, nk, payload) {
   return accountGuardedRpc("thien_dao_subscribe", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, thienDaoSubscribe))(ctx, logger, nk, payload);
@@ -32603,58 +32909,58 @@ function linkedRpc_thien_dao_announcement_unsubscribe(ctx, logger, nk, payload) 
   return accountGuardedRpc("thien_dao_announcement_unsubscribe", thienDaoAnnouncementUnsubscribe)(ctx, logger, nk, payload);
 }
 function linkedRpc_start_ruins(ctx, logger, nk, payload) {
-  return accountGuardedRpc("start_ruins", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, startRuins))(ctx, logger, nk, payload);
+  return accountGuardedRpc("start_ruins", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, startRuins))(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_get_ruins_run(ctx, logger, nk, payload) {
-  return accountGuardedRpc("get_ruins_run", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, getRuinsRun))(ctx, logger, nk, payload);
+  return accountGuardedRpc("get_ruins_run", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, getRuinsRun))(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_checkpoint_ruins(ctx, logger, nk, payload) {
-  return accountGuardedRpc("checkpoint_ruins", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, checkpointRuins))(ctx, logger, nk, payload);
+  return accountGuardedRpc("checkpoint_ruins", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, checkpointRuins))(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_pick_ruins_card(ctx, logger, nk, payload) {
-  return accountGuardedRpc("pick_ruins_card", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, pickRuinsCard))(ctx, logger, nk, payload);
+  return accountGuardedRpc("pick_ruins_card", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, pickRuinsCard))(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_finish_ruins(ctx, logger, nk, payload) {
-  return accountGuardedRpc("finish_ruins", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, finishRuins))(ctx, logger, nk, payload);
+  return accountGuardedRpc("finish_ruins", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, finishRuins))(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_sweep_ruins(ctx, logger, nk, payload) {
-  return accountGuardedRpc("sweep_ruins", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, sweepRuins))(ctx, logger, nk, payload);
+  return accountGuardedRpc("sweep_ruins", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, sweepRuins))(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_start_trial_tower(c, l, n, p) {
-  return accountGuardedRpc("start_trial_tower", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, startTrialTower))(c, l, n, p);
+  return accountGuardedRpc("start_trial_tower", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, startTrialTower))(c, l, c277WithStaticCatalog(n), p);
 }
 function linkedRpc_finish_trial_tower(c, l, n, p) {
-  return accountGuardedRpc("finish_trial_tower", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, finishTrialTower))(c, l, n, p);
+  return accountGuardedRpc("finish_trial_tower", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, finishTrialTower))(c, l, c277WithStaticCatalog(n, l), p);
 }
 function linkedRpc_prepare_trial_tower(c, l, n, p) {
-  return accountGuardedRpc("prepare_trial_tower", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, prepareTrialTower))(c, l, n, p);
+  return accountGuardedRpc("prepare_trial_tower", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, prepareTrialTower))(c, l, c277WithStaticCatalog(n), p);
 }
 function linkedRpc_get_monetization_status(ctx, logger, nk, payload) {
-  return accountGuardedRpc("get_monetization_status", gatedGetMonetizationStatus)(ctx, logger, nk, payload);
+  return accountGuardedRpc("get_monetization_status", gatedGetMonetizationStatus)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_get_daily_pack_status(ctx, logger, nk, payload) {
-  return accountGuardedRpc("get_daily_pack_status", gatedGetDailyPackStatus)(ctx, logger, nk, payload);
+  return accountGuardedRpc("get_daily_pack_status", gatedGetDailyPackStatus)(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
 function linkedRpc_claim_daily_pack(ctx, logger, nk, payload) {
-  return accountGuardedRpc("claim_daily_pack", gatedClaimDailyPack)(ctx, logger, nk, payload);
+  return accountGuardedRpc("claim_daily_pack", gatedClaimDailyPack)(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
 function linkedRpc_create_purchase_order(ctx, logger, nk, payload) {
-  return accountGuardedRpc("create_purchase_order", gatedCreatePurchaseOrder)(ctx, logger, nk, payload);
+  return accountGuardedRpc("create_purchase_order", gatedCreatePurchaseOrder)(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
 function linkedRpc_sync_play_purchase(ctx, logger, nk, payload) {
-  return accountGuardedRpc("sync_play_purchase", gatedSyncPlayPurchase)(ctx, logger, nk, payload);
+  return accountGuardedRpc("sync_play_purchase", gatedSyncPlayPurchase)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_iap_google_claim(ctx, logger, nk, payload) {
-  return accountGuardedRpc("iap_google_claim", gatedIapGoogleClaim)(ctx, logger, nk, payload);
+  return accountGuardedRpc("iap_google_claim", gatedIapGoogleClaim)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_prepare_rewarded_ad(ctx, logger, nk, payload) {
-  return accountGuardedRpc("prepare_rewarded_ad", gatedPrepareRewardedAd)(ctx, logger, nk, payload);
+  return accountGuardedRpc("prepare_rewarded_ad", gatedPrepareRewardedAd)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_confirm_rewarded_ad(ctx, logger, nk, payload) {
-  return accountGuardedRpc("confirm_rewarded_ad", gatedConfirmRewardedAd)(ctx, logger, nk, payload);
+  return accountGuardedRpc("confirm_rewarded_ad", gatedConfirmRewardedAd)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_consume_ad_gameplay_reward(ctx, logger, nk, payload) {
-  return accountGuardedRpc("consume_ad_gameplay_reward", gatedConsumeAdGameplayReward)(ctx, logger, nk, payload);
+  return accountGuardedRpc("consume_ad_gameplay_reward", gatedConsumeAdGameplayReward)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_admob_ssv_confirm(ctx, logger, nk, payload) {
   return accountGuardedRpc("admob_ssv_confirm", admobSsvConfirm)(ctx, logger, nk, payload);
@@ -32666,20 +32972,20 @@ function linkedRpc_weekly_leaderboard_tick(ctx, logger, nk, payload) {
   return weeklyLeaderboardTickRpc(ctx, logger, nk, payload);
 }
 function linkedRpc_get_weekly_leaderboard_rewards(ctx, logger, nk, payload) {
-  return accountGuardedRpc("get_weekly_leaderboard_rewards", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, getWeeklyLeaderboardRewards))(ctx, logger, nk, payload);
+  return accountGuardedRpc("get_weekly_leaderboard_rewards", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, getWeeklyLeaderboardRewards))(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_claim_weekly_leaderboard_reward(ctx, logger, nk, payload) {
   return accountGuardedRpc("claim_weekly_leaderboard_reward", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, (cc, ll, nn, pp) => {
     const result = claimWeeklyLeaderboardReward(cc, ll, nn, pp);
     if (JSON.parse(result).success) mailSyncWeeklyClaim(nn, cc.userId, pp);
     return result;
-  }))(ctx, logger, nk, payload);
+  }))(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_sync_player_leaderboards(ctx, logger, nk, payload) {
-  return accountGuardedRpc("sync_player_leaderboards", gatedSyncPlayerLeaderboards)(ctx, logger, nk, payload);
+  return accountGuardedRpc("sync_player_leaderboards", gatedSyncPlayerLeaderboards)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
 function linkedRpc_get_leaderboard_records(ctx, logger, nk, payload) {
-  return accountGuardedRpc("get_leaderboard_records", gatedGetLeaderboardRecords)(ctx, logger, nk, payload);
+  return accountGuardedRpc("get_leaderboard_records", gatedGetLeaderboardRecords, c277WithStaticCatalog)(ctx, logger, nk, payload);
 }
 function linkedRpc_sync_all_leaderboards(ctx, logger, nk, payload) {
   return accountGuardedRpc("sync_all_leaderboards", rpcSyncAllLeaderboards)(ctx, logger, nk, payload);
@@ -32700,7 +33006,7 @@ function linkedRpc_create_character(c, l, n, p) {
   return accountGuardedRpc("create_character", createServerCharacter)(c, l, c277WithStaticCatalog(n), p);
 }
 function linkedRpc_iap_claim(c, l, n, p) {
-  return accountGuardedRpc("iap_claim", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, iapClaim))(c, l, n, p);
+  return accountGuardedRpc("iap_claim", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, iapClaim))(c, l, c277WithStaticCatalog(n, l), p);
 }
 function linkedRpc_resolve_purchase_order(c, l, n, p) {
   return accountGuardedRpc("resolve_purchase_order", resolvePurchaseOrder)(c, l, n, p);
@@ -33049,8 +33355,8 @@ function InitModule(ctx, logger, nk, initializer) {
       logger.warn("C308 boss stream worker startup failed: %s", String(e));
     }
   }
-  initializer.registerRpc("admin_ruins_get", rpcAdminRuinsGet);
-  initializer.registerRpc("admin_ruins_publish", rpcAdminRuinsPublish);
+  initializer.registerRpc("admin_ruins_get", diagnosticRpc_admin_ruins_get);
+  initializer.registerRpc("admin_ruins_publish", diagnosticRpc_admin_ruins_publish);
   initializer.registerRpc("start_ruins", linkedRpc_start_ruins);
   initializer.registerRpc("get_ruins_run", linkedRpc_get_ruins_run);
   initializer.registerRpc("checkpoint_ruins", linkedRpc_checkpoint_ruins);
@@ -33097,43 +33403,47 @@ function InitModule(ctx, logger, nk, initializer) {
   initializer.registerRpc("sync_player_leaderboards", linkedRpc_sync_player_leaderboards);
   initializer.registerRpc("get_leaderboard_records", linkedRpc_get_leaderboard_records);
   initializer.registerRpc("sync_all_leaderboards", linkedRpc_sync_all_leaderboards);
+  try {
+    if (typeof c277EnsureCatalog === "function") c277EnsureCatalog(nk, true);
+  } catch (_warmErr) {
+  }
   logger.info("Survival TD \u2014 Server modules initialized.");
 }
 function linkedRpc_get_sweep_options(c, l, n, p) {
-  return accountGuardedRpc("get_sweep_options", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, getSweepOptions))(c, l, n, p);
+  return accountGuardedRpc("get_sweep_options", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, getSweepOptions))(c, l, c277WithStaticCatalog(n, l), p);
 }
 function linkedRpc_preview_sweep(c, l, n, p) {
-  return accountGuardedRpc("preview_sweep", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, previewSweep))(c, l, n, p);
+  return accountGuardedRpc("preview_sweep", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, previewSweep))(c, l, c277WithStaticCatalog(n, l), p);
 }
 function linkedRpc_start_sweep(c, l, n, p) {
-  return accountGuardedRpc("start_sweep", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, startSweep))(c, l, n, p);
+  return accountGuardedRpc("start_sweep", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, startSweep))(c, l, c277WithStaticCatalog(n, l), p);
 }
 function linkedRpc_get_sweep_status(c, l, n, p) {
-  return accountGuardedRpc("get_sweep_status", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, getSweepStatus))(c, l, n, p);
+  return accountGuardedRpc("get_sweep_status", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, getSweepStatus))(c, l, c277WithStaticCatalog(n), p);
 }
 function linkedRpc_cancel_sweep(c, l, n, p) {
-  return accountGuardedRpc("cancel_sweep", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, cancelSweep))(c, l, n, p);
+  return accountGuardedRpc("cancel_sweep", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, cancelSweep))(c, l, c277WithStaticCatalog(n, l), p);
 }
 function linkedRpc_mail_summary(c, l, n, p) {
-  return accountGuardedRpc("mail_summary", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, mailPlayerHandler("summary")))(c, l, n, p);
+  return accountGuardedRpc("mail_summary", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, mailPlayerHandler("summary")))(c, l, c277WithStaticCatalog(n, l), p);
 }
 function linkedRpc_mail_list(c, l, n, p) {
-  return accountGuardedRpc("mail_list", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, mailPlayerHandler("list")))(c, l, n, p);
+  return accountGuardedRpc("mail_list", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, mailPlayerHandler("list")))(c, l, c277WithStaticCatalog(n, l), p);
 }
 function linkedRpc_mail_open(c, l, n, p) {
-  return accountGuardedRpc("mail_open", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, mailPlayerHandler("open")))(c, l, n, p);
+  return accountGuardedRpc("mail_open", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, mailPlayerHandler("open")))(c, l, c277WithStaticCatalog(n, l), p);
 }
 function linkedRpc_mail_claim(c, l, n, p) {
-  return accountGuardedRpc("mail_claim", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, mailPlayerHandler("claim")))(c, l, n, p);
+  return accountGuardedRpc("mail_claim", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, mailPlayerHandler("claim")))(c, l, c277WithStaticCatalog(n, l), p);
 }
 function linkedRpc_mail_claim_all(c, l, n, p) {
-  return accountGuardedRpc("mail_claim_all", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, mailPlayerHandler("claim_all")))(c, l, n, p);
+  return accountGuardedRpc("mail_claim_all", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, mailPlayerHandler("claim_all")))(c, l, c277WithStaticCatalog(n, l), p);
 }
 function linkedRpc_mail_delete(c, l, n, p) {
-  return accountGuardedRpc("mail_delete", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, mailPlayerHandler("delete")))(c, l, n, p);
+  return accountGuardedRpc("mail_delete", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, mailPlayerHandler("delete")))(c, l, c277WithStaticCatalog(n, l), p);
 }
 function linkedRpc_mail_delete_read(c, l, n, p) {
-  return accountGuardedRpc("mail_delete_read", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, mailPlayerHandler("delete_read")))(c, l, n, p);
+  return accountGuardedRpc("mail_delete_read", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, mailPlayerHandler("delete_read")))(c, l, c277WithStaticCatalog(n, l), p);
 }
 function linkedRpc_mail_admin_send(c, l, n, p) {
   return accountGuardedRpc("mail_admin_send", rpcMailAdminSend)(c, l, n, p);
@@ -33142,14 +33452,20 @@ function linkedRpc_mail_admin_campaign(c, l, n, p) {
   return accountGuardedRpc("mail_admin_campaign", rpcMailAdminCampaign)(c, l, n, p);
 }
 function linkedRpc_finish_sweep(c, l, n, p) {
-  return accountGuardedRpc("finish_sweep", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, mailCombatRuntime(nn, cc.userId), pp, finishSweep))(c, l, n, p);
+  return accountGuardedRpc("finish_sweep", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, mailCombatRuntime(nn, cc.userId), pp, finishSweep))(c, l, c277WithStaticCatalog(n, l), p);
 }
 function linkedRpc_complete_feature_tour(c, l, n, p) {
-  return accountGuardedRpc("complete_feature_tour", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, completeFeatureTour))(c, l, n, p);
+  return accountGuardedRpc("complete_feature_tour", (cc, ll, nn, pp) => invokeWithVersionGate(cc, ll, nn, pp, completeFeatureTour))(c, l, c277WithStaticCatalog(n, l), p);
 }
 function linkedRpc_admin_exp_test_access(ctx, logger, nk, payload) {
   return accountGuardedRpc("admin_exp_test_access", adminExpTestAccess)(ctx, logger, nk, payload);
 }
 function linkedRpc_admin_exp_test(ctx, logger, nk, payload) {
   return accountGuardedRpc("admin_exp_test", (c, l, n, p) => invokeWithVersionGate(c, l, n, p, adminExpTest))(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_ruins_get(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_ruins_get", rpcAdminRuinsGet)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_ruins_publish(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_ruins_publish", rpcAdminRuinsPublish)(ctx, logger, nk, payload);
 }

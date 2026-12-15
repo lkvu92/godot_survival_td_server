@@ -100,10 +100,10 @@ const upgradeElement:nkruntime.RpcFunction=(ctx,_logger,nk,payload):string=>{
 };
 function upgradeElementPlan(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:string,operation:EconomyProfileCommand|null):string {
     let req: Record<string, unknown>;
-    try { req = srObject(JSON.parse(payload || "{}")); } catch (_) { return JSON.stringify({success:false,message:"Invalid JSON"}); }
+    try { req = srObject(JSON.parse(payload || "{}")); } catch (_) { return JSON.stringify({success:false,message:"Dữ liệu yêu cầu không hợp lệ"}); }
     const element = String(req.element || ""), useCharm = req.use_charm === true;
     const requestId = String(req.request_id || "");
-    if (!operation && requestId && !/^[a-zA-Z0-9_-]{1,64}$/.test(requestId)) return JSON.stringify({success:false,message:"Invalid request_id"});
+    if (!operation && requestId && !/^[a-zA-Z0-9_-]{1,64}$/.test(requestId)) return JSON.stringify({success:false,message:"Mã yêu cầu không hợp lệ"});
     const receiptRef = {collection:"player_item_requests",key:"element:"+requestId,userId:ctx.userId};
     if (!operation && requestId) {
         const receipts = nk.storageRead([receiptRef]);
@@ -123,20 +123,20 @@ function upgradeElementPlan(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:st
     ]);
     const profileObject = stored.find(entry => entry.collection === "player_profiles");
     const inventoryObject = stored.find(entry => entry.collection === "player_inventory");
-    if (!profileObject || !inventoryObject) return JSON.stringify({success:false,message:"Player profile is incomplete",root});
+    if (!profileObject || !inventoryObject) return JSON.stringify({success:false,message:"Hồ sơ người chơi chưa đầy đủ",root});
     const profile = parseJsonObject(profileObject.value), inventory = parseJsonObject(inventoryObject.value);
     // Native Storage may expose a host-backed map. Copy own keys into a plain
     // JS data map before defining literal root IDs (including __proto__).
     const elements = Object.assign(Object.create(null),parseJsonObject(profile.elements)), resources = parseJsonObject(profile.resources);
     const level = Number(Object.prototype.hasOwnProperty.call(elements,element)?elements[element]:0);
     if (!Number.isInteger(level) || level < 0) return JSON.stringify({success:false,message:"Cấp linh căn không hợp lệ",root});
-    if (level >= root.max_level) return JSON.stringify({success:false,message:"Element is already max level",root});
+    if (level >= root.max_level) return JSON.stringify({success:false,message:"Linh căn đã đạt cấp tối đa",root});
     const target = root.levels[level];
     const materials = target.materials.slice();
     if (useCharm) materials.push({item_id:ELEMENT_ENLIGHTENMENT_CHARM_ID,quantity:"1"});
     const items = Array.isArray(inventory.items) ? inventory.items : [];
     const goldCost = Number(target.gold_cost), gold = Number(resources.gold || 0);
-    if (!Number.isSafeInteger(gold) || gold < goldCost) return JSON.stringify({success:false,message:"Not enough gold",root});
+    if (!Number.isSafeInteger(gold) || gold < goldCost) return JSON.stringify({success:false,message:"Không đủ Vàng",root});
     for (const material of materials) {
         const owned = items.filter(item => item && item.item_id === material.item_id)
             .reduce((sum: number,item: {quantity: number}) => sum + Math.max(0,Number(item.quantity || 0)),0);
@@ -160,7 +160,7 @@ function upgradeElementPlan(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:st
     profile.elements = elements; profile.resources = resources; inventory.items = items;
     const result = {success,attempted:true,consumed:true,charm_consumed:useCharm,success_rate:effectiveRate*100,
         previous_level:level,new_level:success?level+1:level,element,profile,inventory,root,
-        message:success?"Element upgraded":"Element upgrade failed"};
+        message:success?"Nâng cấp Linh Căn thành công!":"Nâng cấp Linh Căn thất bại!"};
     if(operation){
         if(ctx.env&&ctx.env.LOG_EVENT_PROGRESS_ENABLED==='true')
             operation.eventProgress=[{type:'element_upgrade',amount:success?1:0,context:{element}}];
@@ -188,10 +188,10 @@ function upgradeElementPlan(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:st
 // Shared by the generic spend RPC and server-authoritative purchases.
 function debitResource(profile: any, resourceId: string, amount: number): any {
     if (resourceId !== "gold" && resourceId !== "gems") {
-        return { success: false, message: "Unsupported currency" };
+        return { success: false, message: "Loại tiền tệ không hỗ trợ" };
     }
     if (!Number.isSafeInteger(amount) || amount <= 0) {
-        return { success: false, message: "Invalid amount" };
+        return { success: false, message: "Số lượng không hợp lệ" };
     }
 
     const resources = parseJsonObject(profile.resources);
@@ -199,7 +199,7 @@ function debitResource(profile: any, resourceId: string, amount: number): any {
     if (!Number.isSafeInteger(current) || current < amount) {
         return {
             success: false,
-            message: `Not enough ${resourceId} (have ${current}, need ${amount})`
+            message: `Không đủ ${resourceId === "gold" ? "Vàng" : "Ngọc"} (hiện có ${current}, cần ${amount})`
         };
     }
 
@@ -232,7 +232,7 @@ const spendResource: nkruntime.RpcFunction = (
         { collection: "player_profiles", key: "main", userId: ctx.userId }
     ]);
     if (stored.length === 0) {
-        return JSON.stringify({ success: false, message: "No profile found" });
+        return JSON.stringify({ success: false, message: "Không tìm thấy hồ sơ người chơi" });
     }
 
     const profile = stored[0].value;
@@ -1687,7 +1687,7 @@ const purchaseStamina: nkruntime.RpcFunction = (
         { collection: "player_profiles", key: "main", userId: ctx.userId }
     ]);
     if (stored.length === 0) {
-        return JSON.stringify({ success: false, message: "No profile found" });
+        return JSON.stringify({ success: false, message: "Không tìm thấy hồ sơ người chơi" });
     }
     const profileObject = stored[0];
     const profile = parseJsonObject(profileObject.value);
@@ -1698,11 +1698,11 @@ const purchaseStamina: nkruntime.RpcFunction = (
     if (purchasesToday >= prices.length) {
         return JSON.stringify({
             success: false,
-            message: "Daily stamina purchase limit reached",
+            message: "Đã đạt giới hạn mua thể lực trong ngày",
             purchases_today: purchasesToday
         });
     }
-    if (staminaClamp(nk, profile.stamina) >= staminaStorageMax(nk)) return JSON.stringify({ success: false, message: "Stamina storage is already full" });
+    if (staminaClamp(nk, profile.stamina) >= staminaStorageMax(nk)) return JSON.stringify({ success: false, message: "Thể lực đã đầy" });
     const gemCost = prices[purchasesToday];
     const debit = debitResource(profile, "gems", gemCost);
     if (!debit.success) {
@@ -1751,7 +1751,7 @@ const purchaseHero: nkruntime.RpcFunction = (
     const heroId = String(req.hero_id || "");
     const currencyId = String(req.currency_id || "");
     if (!heroId || (currencyId !== "gold" && currencyId !== "gems")) {
-        return JSON.stringify({ success: false, message: "Invalid purchase request" });
+        return JSON.stringify({ success: false, message: "Yêu cầu mua tướng không hợp lệ" });
     }
     let operation:EconomyProfileCommand|null;
     try {
@@ -1764,7 +1764,7 @@ const purchaseHero: nkruntime.RpcFunction = (
         [heroId]
     );
     if (rows.length === 0) {
-        return JSON.stringify({ success: false, message: "Hero does not exist" });
+        return JSON.stringify({ success: false, message: "Tướng không tồn tại" });
     }
 
     const hero = rows[0];
@@ -1773,7 +1773,7 @@ const purchaseHero: nkruntime.RpcFunction = (
     const cost = Number(price[currencyId] || 0);
     const isFree = Number(price.gold || 0) <= 0 && Number(price.gems || 0) <= 0;
     if (!isFree && (!Number.isSafeInteger(cost) || cost <= 0)) {
-        return JSON.stringify({ success: false, message: "Hero is not sold for this currency" });
+        return JSON.stringify({ success: false, message: "Tướng không bán bằng loại tiền này" });
     }
 
     const stored = nk.storageRead([
@@ -1787,7 +1787,7 @@ const purchaseHero: nkruntime.RpcFunction = (
         if (object.collection === "player_heroes") heroesObject = object;
     }
     if (!profileObject || !heroesObject) {
-        return JSON.stringify({ success: false, message: "Player profile is incomplete" });
+        return JSON.stringify({ success: false, message: "Hồ sơ người chơi chưa đầy đủ" });
     }
 
     const profile = parseJsonObject(profileObject.value);
@@ -1795,10 +1795,10 @@ const purchaseHero: nkruntime.RpcFunction = (
     const heroes = Array.isArray(heroesData.heroes) ? heroesData.heroes : [];
     const state = heroes.find((entry: any) => entry && String(entry.hero_id || "") === heroId);
     if (!state) {
-        return JSON.stringify({ success: false, message: "Hero state is missing" });
+        return JSON.stringify({ success: false, message: "Thiếu dữ liệu tướng" });
     }
     if (state.owned === true) {
-        return JSON.stringify({ success: false, message: "Hero is already owned" });
+        return JSON.stringify({ success: false, message: "Bạn đã sở hữu tướng này" });
     }
 
     const requiredLevel = Math.max(1, Number(requirement.level || 1));
@@ -1811,8 +1811,8 @@ const purchaseHero: nkruntime.RpcFunction = (
     if (!requirementMet) {
         return JSON.stringify({
             success: false,
-            message: `Requires level ${requiredLevel}` +
-                (requiredVip > 0 ? ` or VIP ${requiredVip}` : "")
+            message: `Yêu cầu cấp ${requiredLevel}` +
+                (requiredVip > 0 ? ` hoặc VIP ${requiredVip}` : "")
         });
     }
 
@@ -1828,7 +1828,7 @@ const purchaseHero: nkruntime.RpcFunction = (
 
     const response = {
         success: true,
-        message: `Unlocked ${String(hero.display_name || heroId)}`,
+        message: `Đã mở khóa ${String(hero.display_name || heroId)}`,
         hero_id: heroId,
         currency_id: currencyId,
         cost: isFree ? 0 : cost,
@@ -1871,38 +1871,41 @@ function stageStartReply(value:unknown,writes:nkruntime.StorageWriteRequest[]=[]
 }
 function prepareStageStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:string):StageStartPlan {
     let req: any = {};
-    try { req = JSON.parse(payload || "{}"); } catch (_) { return stageStartReply({ success: false, message: "Invalid JSON" }); }
+    try { req = JSON.parse(payload || "{}"); } catch (_) { return stageStartReply({ success: false, message: "Dữ liệu yêu cầu không hợp lệ" }); }
     const stageId = String(req.stage_id || "");
     const levelId = String(req.level_id || "");
-    if (!stageId || !levelId) return stageStartReply({ success: false, message: "Invalid stage" });
+    if (!stageId || !levelId) return stageStartReply({ success: false, message: "Ải không hợp lệ" });
     const stored = nk.storageRead([{ collection: "player_profiles", key: "main", userId: ctx.userId }]);
-    if (stored.length === 0) return stageStartReply({ success: false, message: "Player profile is incomplete" });
+    if (stored.length === 0) return stageStartReply({ success: false, message: "Hồ sơ người chơi chưa đầy đủ" });
     const profile = parseJsonObject(stored[0].value);
-    const stageRequirement = nk.sqlQuery("SELECT stage_rules FROM game_stages WHERE id=$1", [stageId]);
+    const stageRequirement = nk.sqlQuery("SELECT arc_id, stage_rules FROM game_stages WHERE id=$1", [stageId]);
+    if (stageRequirement.length && String(stageRequirement[0].arc_id || "") === "arc_0" && !isConfigAdmin(ctx)) {
+        return stageStartReply({ success: false, code: "FORBIDDEN", message: "Diễn Võ Trường chỉ dành cho quản trị viên." });
+    }
     if (stageRequirement.length) {
         const rules = parseJsonObject(stageRequirement[0].stage_rules);
         if (rules.required_user_level !== undefined) {
             const required = Number(rules.required_user_level);
-            if (!Number.isSafeInteger(required) || required < 1 || required > progressionMaxUserLevel(nk)) return stageStartReply({success:false,code:"STAGE_CONFIG_INVALID",message:"Invalid stage level requirement"});
+            if (!Number.isSafeInteger(required) || required < 1 || required > progressionMaxUserLevel(nk)) return stageStartReply({success:false,code:"STAGE_CONFIG_INVALID",message:"Cấu hình cấp độ yêu cầu của ải không hợp lệ"});
             const current = Math.max(1,Number(profile.level || 1));
-            if (current < required) return stageStartReply({success:false,code:"STAGE_LEVEL_REQUIRED",required_level:required,current_level:current,message:"Requires player level " + required});
+            if (current < required) return stageStartReply({success:false,code:"STAGE_LEVEL_REQUIRED",required_level:required,current_level:current,message:"Yêu cầu nhân vật đạt cấp " + required});
         }
     }
     const sweepBlock = sweepCombatError(profile);
     if (sweepBlock) return stageStartReply(sweepBlock);
-    if(req.combat_items_protocol!==1)return stageStartReply({success:false,code:"CLIENT_UPDATE_REQUIRED",message:"Update client for combat item reconciliation"});
-    if ((profile.breakthrough || {}).in_tribulation === true) return stageStartReply({success:false,code:'COMBAT_ACTIVE',message:'Tribulation is active'});
+    if(req.combat_items_protocol!==1)return stageStartReply({success:false,code:"CLIENT_UPDATE_REQUIRED",message:"Vui lòng cập nhật phiên bản mới để đồng bộ túi vật phẩm chiến đấu"});
+    if ((profile.breakthrough || {}).in_tribulation === true) return stageStartReply({success:false,code:'COMBAT_ACTIVE',message:'Đang trong trận Thiên Kiếp'});
     const existingRuns=nk.storageRead([{collection:'player_stage_runs',key:'active',userId:ctx.userId}]);
     if(existingRuns.length&&existingRuns[0].value.status==='active'&&Number(existingRuns[0].value.expires_at_ms)>Date.now()){
         const run=existingRuns[0].value;
         if(run.match_session_id)return stageStartReply({success:false,code:'COMBAT_ACTIVE'});
         if(typeof req.request_id==='string'&&req.request_id===run.start_request_id&&run.stage_id===stageId&&run.difficulty_id===levelId)return stageStartReply({success:true,run_id:run.run_id,encounter_plan:run.encounter_plan||null,hero_growth_input:run.hero_growth_input,talisman:run.talisman,than_luan_snapshot:run.than_luan_snapshot,stamina_cost:0,stamina_remaining:profile.stamina});
-        return stageStartReply({success:false,code:'COMBAT_ACTIVE',message:'Combat is active'});
+        return stageStartReply({success:false,code:'COMBAT_ACTIVE',message:'Đang có trận chiến chưa kết thúc'});
     }
     const pendingPouches=nk.storageRead([{collection:"player_combat_items",key:"active",userId:ctx.userId}]);
-    if(pendingPouches.length&&!pendingPouches[0].value.closed)return stageStartReply({success:false,code:"POUCH_RECOVERY_REQUIRED",message:"Reconcile the previous item pouch first"});
-    if(stageRequirement.length&&Number(parseJsonObject(stageRequirement[0].stage_rules).stage_designer_version)===1&&req.stage_plan_version!==1)return stageStartReply({success:false,code:'CLIENT_UPDATE_REQUIRED',message:'Update client for Stage Designer'});
-    if(stageRequirement.length&&Number(parseJsonObject(stageRequirement[0].stage_rules).stage_designer_version)===1&&req.enemy_catalog_version!==enemyCatalogVersion(nk))return stageStartReply({success:false,code:409,reason:'CONFIG_UPDATED',message:'Content changed; reload before entering stage'});
+    if(pendingPouches.length&&!pendingPouches[0].value.closed)return stageStartReply({success:false,code:"POUCH_RECOVERY_REQUIRED",message:"Vui lòng đối soát túi vật phẩm trận trước đó"});
+    if(stageRequirement.length&&Number(parseJsonObject(stageRequirement[0].stage_rules).stage_designer_version)===1&&req.stage_plan_version!==1)return stageStartReply({success:false,code:'CLIENT_UPDATE_REQUIRED',message:'Vui lòng cập nhật phiên bản game mới'});
+    if(stageRequirement.length&&Number(parseJsonObject(stageRequirement[0].stage_rules).stage_designer_version)===1&&req.enemy_catalog_version!==enemyCatalogVersion(nk))return stageStartReply({success:false,code:409,reason:'CONFIG_UPDATED',message:'Dữ liệu ải đã cập nhật; vui lòng tải lại trước khi vào trận'});
     if(stageId==='stage_0_admin_test'||stageId==='stage_0_admin_performance') {
         if(levelId!=='normal')return stageStartReply({success:false,code:'INVALID_STAGE_LEVEL'});
         if(!isConfigAdmin(ctx))return stageStartReply({success:false,code:'FORBIDDEN'});
@@ -1916,7 +1919,7 @@ function prepareStageStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:str
     }
     // A run must never charge stamina if its mandatory grading/reward rules
     // cannot also be used at settlement on this release.
-    try{sweepConfig(nk);}catch(_error){return stageStartReply({success:false,code:'SWEEP_CONFIG_INVALID',message:'Stage grading configuration is unavailable'});}
+    try{sweepConfig(nk);}catch(_error){return stageStartReply({success:false,code:'SWEEP_CONFIG_INVALID',message:'Cấu hình chấm điểm ải chưa khả dụng'});}
     // Migrate campaign completions produced before final-stage cross-arc
     // unlocking existed, before validating the requested stage.
     progressionReconcileCampaignUnlocks(nk, profile);
@@ -1927,12 +1930,12 @@ function prepareStageStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:str
     const unlockedLevels = unlock && typeof unlock === "object" && Array.isArray(unlock.unlocked_levels)
         ? unlock.unlocked_levels : (unlock ? ["normal"] : []);
     if (!progressionArcModeAllowed(nk,profile,stageId,levelId)) return stageStartReply({success:false,code:"ARC_MODE_LOCKED",message:"Hoàn thành độ khó trước trong arc và ải trước trong độ khó hiện tại."});
-    if (unlockedLevels.indexOf(levelId) === -1) return stageStartReply({ success: false, message: "Stage level is locked" });
+    if (unlockedLevels.indexOf(levelId) === -1) return stageStartReply({ success: false, message: "Độ khó này chưa được mở khóa" });
     const rows = nk.sqlQuery("SELECT stamina_cost FROM game_stage_levels WHERE stage_id = $1 AND level_id = $2", [stageId, levelId]);
-    if (rows.length === 0) return stageStartReply({ success: false, message: "Unknown stage level" });
+    if (rows.length === 0) return stageStartReply({ success: false, message: "Không tìm thấy độ khó của ải" });
     const cost = Math.max(0, Number(rows[0].stamina_cost || 0));
     const stamina = Math.max(0, Number(profile.stamina || 0));
-    if (stamina < cost) return stageStartReply({ success: false, message: "Not enough stamina", stamina_cost: cost, stamina });
+    if (stamina < cost) return stageStartReply({ success: false, message: "Không đủ thể lực", stamina_cost: cost, stamina });
     profile.stamina = stamina - cost;
     if (cost > 0) {
         const regenCap = staminaMax(nk);
@@ -1945,9 +1948,9 @@ function prepareStageStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:str
     runState.run.server_exp_multiplier_bps=typeof progressionServerExpBps==='function'?progressionServerExpBps(nk):10000;
     try {
         const plan=stageRequirement.length&&Number(parseJsonObject(stageRequirement[0].stage_rules).stage_designer_version)===1?campaignRunPlan(nk,stageId,levelId,runState.run.run_id):null;
-        if(plan){if(plan.content_version!==runState.run.enemy_catalog_version||plan.content_version!==enemyCatalogVersion(nk))return stageStartReply({success:false,code:'CONFIG_CHANGED',message:'Reload configuration'});runState.run.encounter_plan=plan;runState.run.max_stage_base_exp=plan.total_exp;}
+        if(plan){if(plan.content_version!==runState.run.enemy_catalog_version||plan.content_version!==enemyCatalogVersion(nk))return stageStartReply({success:false,code:'CONFIG_CHANGED',message:'Vui lòng tải lại cấu hình'});runState.run.encounter_plan=plan;runState.run.max_stage_base_exp=plan.total_exp;}
         if(typeof req.request_id==='string'&&req.request_id.length<=128)runState.run.start_request_id=req.request_id;
-    } catch(_error){return stageStartReply({success:false,code:'STAGE_CONFIG_INVALID',message:'Cannot prepare stage plan'});}
+    } catch(_error){return stageStartReply({success:false,code:'STAGE_CONFIG_INVALID',message:'Không thể chuẩn bị dữ liệu trận đấu'});}
 	profile.activity={type:'combat',activity_id:runState.run.run_id};
 	const writes:nkruntime.StorageWriteRequest[] = [
 		{ collection: "player_profiles", key: "main", userId: ctx.userId, value: profile,
@@ -2221,21 +2224,79 @@ const startStage:nkruntime.RpcFunction=(ctx,_logger,nk,payload):string=>{
     return plan.response;
 };
 
+function attachCombatStartBundle(
+    ctx: nkruntime.Context,
+    logger: nkruntime.Logger,
+    nk: nkruntime.Nakama,
+    payload: string,
+    rawResponse: string,
+    mode: "campaign" | "trial_tower" | "tribulation"
+): string {
+    let response: any;
+    try { response = JSON.parse(rawResponse || "{}"); } catch (_e) { return rawResponse; }
+    if (!response || typeof response !== "object" || Array.isArray(response)) return rawResponse;
+    if (response.success !== true && response.ok !== true) return rawResponse;
+
+    let req: any = {};
+    try { req = JSON.parse(payload || "{}"); } catch (_e) {}
+
+    if (typeof srCurrentRoots === "function") {
+        try {
+            const roots = srCurrentRoots(nk);
+            if (Array.isArray(roots) && roots.length >= 5) {
+                response.spirit_roots = roots;
+            }
+        } catch (_srErr) {}
+    }
+
+    if (req && req.include_combat_pouch === true && typeof prepareCombatItems === "function") {
+        let runId = "";
+        if (mode === "campaign") {
+            const stageId = String(req.stage_id || "");
+            if (stageId !== "stage_0_admin_test" && stageId !== "stage_0_admin_performance") {
+                runId = String(response.run_id || "");
+            }
+        } else if (mode === "tribulation") {
+            runId = String(response.profile?.breakthrough?.encounter_id || response.encounter?.id || "");
+        }
+        if (runId) {
+            try {
+                const prepRaw = prepareCombatItems(ctx, logger, nk, JSON.stringify({ run_id: runId, mode }));
+                const prep = JSON.parse(prepRaw || "{}");
+                if (prep && prep.success === true && prep.pouch) {
+                    response.combat_items_pouch = prep.pouch;
+                    if (Array.isArray(prep.inventory)) {
+                        response.combat_items_inventory = prep.inventory;
+                    }
+                }
+            } catch (_pouchErr) {}
+        }
+    }
+
+    return JSON.stringify(response);
+}
+
 const campaignStartRoute:nkruntime.RpcFunction=(ctx,logger,nk,payload)=>{
     nk=c277WithStaticCatalog(nk);
     if(ctx.env?.LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED==='true'&&ctx.env.LOG_CAMPAIGN_DURABLE_ENABLED!=='true')
         return economyMatchError('MATCH_FEATURE_UNAVAILABLE');
-    if(ctx.env?.LOG_CAMPAIGN_DURABLE_ENABLED!=='true')return startStage(ctx,logger,nk,payload);
+    if(ctx.env?.LOG_CAMPAIGN_DURABLE_ENABLED!=='true'){
+        return attachCombatStartBundle(ctx,logger,nk,payload,startStage(ctx,logger,nk,payload),"campaign");
+    }
     try {
         const request=economyMatchRequest(payload);
         if(request.stage_id==='stage_0_admin_test'||request.stage_id==='stage_0_admin_performance')
-            return startStage(ctx,logger,nk,payload);
+            return attachCombatStartBundle(ctx,logger,nk,payload,startStage(ctx,logger,nk,payload),"campaign");
         const run=nk.storageRead([{collection:'player_stage_runs',key:'active',userId:ctx.userId}])[0]?.value;
         if(run && !run.match_session_id && run.status==='active' && Number(run.expires_at_ms)>Date.now()
-            && run.start_request_id===request.request_id && run.stage_id===request.stage_id && run.difficulty_id===request.level_id)
-            return ctx.env?.LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED==='true'?economyMatchError('MATCH_PROFILE_REQUIRED'):startStage(ctx,logger,nk,payload);
+            && run.start_request_id===request.request_id && run.stage_id===request.stage_id && run.difficulty_id===request.level_id) {
+            if(ctx.env?.LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED==='true')return economyMatchError('MATCH_PROFILE_REQUIRED');
+            return attachCombatStartBundle(ctx,logger,nk,payload,startStage(ctx,logger,nk,payload),"campaign");
+        }
         talismanEnsureLegacyAdmission(nk,ctx.userId);
-        return economyCampaignCommitStart(ctx,nk,payload,7200)??economyMatchError('MATCH_FEATURE_UNAVAILABLE');
+        const committed = economyCampaignCommitStart(ctx,nk,payload,7200);
+        if(!committed)return economyMatchError('MATCH_FEATURE_UNAVAILABLE');
+        return attachCombatStartBundle(ctx,logger,nk,payload,committed,"campaign");
     }catch(error){
         const coded=/^Error: ([A-Z][A-Z0-9_]{3,79})$/.exec(String(error));
         const stack=String((error as any)?.stack||'');

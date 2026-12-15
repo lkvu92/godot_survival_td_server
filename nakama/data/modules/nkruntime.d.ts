@@ -123,8 +123,8 @@ declare namespace nkruntime {
     interface Initializer {
         registerBeforeAuthenticateEmail(func: (ctx: Context, logger: Logger, nk: Nakama, request: any) => any): void;
         registerRpc(id: string, func: RpcFunction): void;
-        registerBeforeRt(id: string, func: any): void;
-        registerAfterRt(id: string, func: any): void;
+        registerRtBefore(id: string, func: any): void;
+        registerRtAfter(id: string, func: any): void;
         registerMatch(name: string, config: any): void;
     }
 

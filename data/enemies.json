@@ -2984,7 +2984,7 @@
     "display_name": "Người Máy Hơi Nước · Quy Khư",
     "element": "metal",
     "attack_type": "melee",
-    "visual_scale": 0.15,
+    "visual_scale": 0.138,
     "exp": 65,
     "attributes": {
       "hp": 280,
@@ -3070,7 +3070,7 @@
     "display_name": "Xạ Thủ Nỏ Sắt · Quy Khư",
     "element": "metal",
     "attack_type": "ranged",
-    "visual_scale": 0.145,
+    "visual_scale": 0.132,
     "exp": 58,
     "attributes": {
       "hp": 210,
@@ -3147,7 +3147,7 @@
     "display_name": "Hiệp Sĩ Khiên Tháp · Quy Khư",
     "element": "metal",
     "attack_type": "melee",
-    "visual_scale": 0.155,
+    "visual_scale": 0.185,
     "exp": 74,
     "attributes": {
       "hp": 420,
@@ -3228,7 +3228,7 @@
     "display_name": "Frost Lancer · Quy Khư",
     "element": "water",
     "attack_type": "melee",
-    "visual_scale": 0.255937,
+    "visual_scale": 0.275,
     "exp": 6,
     "attributes": {
       "hp": 380,
@@ -3312,7 +3312,7 @@
     "display_name": "Snow Mage · Quy Khư",
     "element": "water",
     "attack_type": "ranged",
-    "visual_scale": 0.127969,
+    "visual_scale": 0.112,
     "exp": 3,
     "attributes": {
       "hp": 140,
@@ -3397,7 +3397,7 @@
     "display_name": "Hàn Giáp Vệ · Quy Khư",
     "element": "water",
     "attack_type": "melee",
-    "visual_scale": 0.255937,
+    "visual_scale": 0.295,
     "exp": 6,
     "attributes": {
       "hp": 480,
@@ -3447,7 +3447,7 @@
     "display_name": "Bọ Bào Tử Độc · Quy Khư",
     "element": "wood",
     "attack_type": "melee",
-    "visual_scale": 0.14,
+    "visual_scale": 0.135,
     "exp": 28,
     "attributes": {
       "hp": 230,
@@ -3529,7 +3529,7 @@
     "display_name": "Cây Bắn Gai · Quy Khư",
     "element": "wood",
     "attack_type": "ranged",
-    "visual_scale": 0.145,
+    "visual_scale": 0.138,
     "exp": 31,
     "attributes": {
       "hp": 170,
@@ -3612,7 +3612,7 @@
     "display_name": "Cây Cổ Thụ Hộ Vệ · Quy Khư",
     "element": "wood",
     "attack_type": "melee",
-    "visual_scale": 0.155,
+    "visual_scale": 0.182,
     "exp": 42,
     "attributes": {
       "hp": 345,
@@ -3706,7 +3706,7 @@
     "display_name": "Quỷ Lửa Tro Tàn · Quy Khư",
     "element": "fire",
     "attack_type": "melee",
-    "visual_scale": 0.14,
+    "visual_scale": 0.142,
     "exp": 10,
     "attributes": {
       "hp": 160,
@@ -3778,7 +3778,7 @@
     "display_name": "Pháp Sư Hỏa Ngục · Quy Khư",
     "element": "fire",
     "attack_type": "ranged",
-    "visual_scale": 0.145,
+    "visual_scale": 0.13,
     "exp": 16,
     "attributes": {
       "hp": 120,
@@ -3862,7 +3862,7 @@
     "display_name": "Đao Phủ Dung Nham · Quy Khư",
     "element": "fire",
     "attack_type": "melee",
-    "visual_scale": 0.16,
+    "visual_scale": 0.18,
     "exp": 22,
     "attributes": {
       "hp": 240,
@@ -3941,7 +3941,7 @@
     "display_name": "Snow Skeleton · Quy Khư",
     "element": "earth",
     "attack_type": "melee",
-    "visual_scale": 0.127969,
+    "visual_scale": 0.125,
     "exp": 2,
     "attributes": {
       "hp": 190,
@@ -4006,7 +4006,7 @@
     "display_name": "Pháp Sư Địa Chấn · Quy Khư",
     "element": "earth",
     "attack_type": "ranged",
-    "visual_scale": 0.145,
+    "visual_scale": 0.114,
     "exp": 105,
     "attributes": {
       "hp": 300,
@@ -4091,7 +4091,7 @@
     "display_name": "Khổng Lồ Đá Hoa Cương · Quy Khư",
     "element": "earth",
     "attack_type": "melee",
-    "visual_scale": 0.155,
+    "visual_scale": 0.158,
     "exp": 95,
     "attributes": {
       "hp": 600,

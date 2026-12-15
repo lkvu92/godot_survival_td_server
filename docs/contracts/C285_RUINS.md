@@ -1,6 +1,6 @@
 # C285 · Di tích
 
-Version 1.10.0 · IMPLEMENTING
+Version 1.10.1 · IMPLEMENTING
 
 ## 1.10.0 · Trừ vé khi thắng
 
@@ -45,6 +45,8 @@ Rewarded placement `ruins_ticket_ad` grants one ticket after a verified video or
 `get_ruins_run` returns the current Di tích run for the signed-in character, or null. `pick_ruins_card` accepts `run_id`, zero-based `pick_index`, and `card_id`. Successful picks advance a persisted offer, update skill/support levels, and preserve the same offer across reconnects. A duplicate at an already filled index is idempotent if it matches the original choice. After 19 accepted choices, the server moves the run to countdown. The runtime logs the committed choice index and completion using the run ID.
 
 ## Changelog
+
+- 1.10.1 (2026-12-15) Keep the previously read inventory in scope for the live settlement response after commit. Replay returns the stored outcome without stale profile or inventory snapshots. No reward, quota or offline changes.
 
 - 1.8.2: Increase the shared card category weight for eligible skills from 55 to 70; buff becomes 20 and tactical effect 10. New runs snapshot these weights; existing runs retain their snapshot.
 
@@ -91,3 +93,7 @@ For an already seeded database, generate SQL with `node server/nakama/build_ruin
 Each grade may define `bonus_item` with `item_id`, `min`, `max` and `chance` in (0, 1]. It is rolled independently per successful clear, including each sweep entry. The result exposes the awarded item and quantity in `rewards.bonus_item`. The existing guaranteed stone ranges still apply.
 
 Grades can set `cast_interval_ms` from 2500 to 30000. Admission freezes `boss_cast_interval_ms` for the battle. Existing config and older runs default to 3100 ms.
+
+### Active-run & settlement state bundling (2026-12-15)
+- `get_ruins_status` reads `player_stage_runs/active` in its existing storage batch and returns `active_run` directly so `RuinsDialog` avoids a sequential `get_ruins_run` RPC (retaining fallback when `active_run` is omitted).
+- `finish_ruins` attaches authoritative `profile` and `inventory` snapshots on the live settlement response so `RuinsBattle` updates local state via `UserContext.apply_server_progression()` instead of triggering a secondary `load_player_profile` RPC.

@@ -102,3 +102,7 @@ Pháp Tắc (Thần Luân) giữ nguyên mô hình **1 vòng duy nhất** (`prof
 - **Godot Client**: `ThanLuanRules.gd` và `ThanLuanScreen.gd` hỗ trợ động `unlock_level`, `max_level`, `charm_item_id`, `charm_multiplier` và hiển thị đa nguyên liệu (`materials[]`); vẫn giữ `VALID_AURAS = ["tl_1".."tl_5"]` và trần giảm sát thương/khống chế `<= 0.95`.
 - **Web Admin (`/dashboard/than-luan`)**: `ThanLuanManager.tsx`, `modules/than-luan/*`, tích hợp `LevelFormulaDialog` (`supportsThanLuanStats`) để nhập công thức theo cấp `x` cho Vàng, Tỷ lệ %, 3 chỉ số kháng (%), và danh sách nguyên liệu.
 
+### 4. Addendum v2.4.1 — Static Catalog Cache & Leaderboard Guard (2026-12-15)
+- Wrap `get_than_luan_state` and `upgrade_than_luan` with `c277WithStaticCatalog` in `main.ts` so `thanLuanConfig`, `game_heroes`, `game_spirit_roots`, `game_meridian_*`, and `game_talismans` are served from the per-VM C277 static catalog cache instead of re-querying DB tables per request.
+- `upgradeThanLuanPlan` only invokes `writePlayerLeaderboardRecords` when `upgraded === true`, avoiding synchronous Combat Power recalculation and 5 leaderboard writes on failed upgrade rolls.
+

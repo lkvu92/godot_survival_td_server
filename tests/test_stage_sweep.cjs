@@ -4,7 +4,7 @@ const clone=x=>JSON.parse(JSON.stringify(x));let now=1800000000000,db,revision=0
 const notifications=[];
 class Clock extends Date{static now(){return now;}}
 const c=vm.createContext({Date:Clock});
-for(const file of ['progression_rpc','resource_rpc','sweep_rpc'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../nakama/data/modules/build',file+'.js'),'utf8'),c);
+for(const file of ['server_admin','progression_rpc','resource_rpc','sweep_rpc'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../nakama/data/modules/build',file+'.js'),'utf8'),c);
 const fn=n=>vm.runInContext(n,c),config=clone(fn('SWEEP_DEFAULTS'));
 c.parseJsonObject=v=>typeof v==='string'?JSON.parse(v):v||{};c.parseJsonb=c.parseJsonObject;
 c.getActiveRemoteConfig=()=>({config:{system:{stamina_max:30,stamina_storage_max:200,stamina_purchase_amount:15,stamina_regen_interval_sec:300,stamina_regen_amount:1,stamina_ad_reward:15,stamina_purchase_prices:[30,40,50,60,70]}}});

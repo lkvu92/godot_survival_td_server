@@ -51,15 +51,27 @@ export async function enqueueNotification({notification,packageName,key,bridge})
   if(oneTime&&[1,2].includes(Number(oneTime.notificationType)))return enqueueReceipt({token:oneTime.purchaseToken,packageName,productId:String(oneTime.sku||''),key,bridge});
   return {ignored:true};
 }
-export async function recoverJob({job,key,packageName,publisher,bridge}) {
+export async function recoverJob({job,key,packageName,publisher,bridge,prepareDelivery}) {
   const identity={token_hash:job.token_hash,lease_id:job.lease_id};
   try {
     if(job.package_name!==packageName)throw Error('RECOVERY_PACKAGE_MISMATCH');
     const token=openToken(job,key);
     const response=await publisher.purchases.productsv2.getproductpurchasev2({packageName,token},{timeout:10000});
     const verified=normalizePurchase(response.data,packageName);
-    const applied=await bridge({action:'apply',...identity,verified});
+    const applied=await bridge({action:'apply',...identity,verified,...(prepareDelivery?{include_order:true}:{})});
     if(!applied.delivered)return;
+    // A prepared record proves local delivery only. Retries may prepare the same token again.
+    if(prepareDelivery!==undefined){
+      const original=applied.original_order;
+      if(!original||original.id!==verified.order_id||original.user_id!==verified.user_id||
+         (original.store_product_id||original.product_id)!==verified.product_id||
+         original.fulfillment_type!==applied.fulfillment_type||original.platform!=='android'||
+         !original.target_server_id||!Number.isSafeInteger(original.target_generation)||original.target_generation<1||
+         !Array.isArray(original.reward_snapshot)||!original.reward_snapshot.length)
+        throw Error('DELIVERY_EVIDENCE_PENDING');
+      const stored=await prepareDelivery({token_hash:identity.token_hash,verified:{...verified},original_order:original});
+      if(stored!==true)throw Error('DELIVERY_EVIDENCE_PENDING');
+    }
     // Verify again before finalization, including already-consumed responses after a lost ACK.
     const latest=await publisher.purchases.products.get({packageName,productId:verified.product_id,token},{timeout:10000});
     const purchase=latest.data||{};

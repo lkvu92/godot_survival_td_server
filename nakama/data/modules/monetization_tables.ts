@@ -213,6 +213,7 @@ function createMonetizationTables(nk: nkruntime.Nakama, logger: nkruntime.Logger
             '{purge_at_ms}',to_jsonb((EXTRACT(EPOCH FROM clock_timestamp()+INTERVAL '7 days')*1000)::BIGINT)),
             version=md5(version||clock_timestamp()::TEXT),update_time=NOW()
           WHERE collection='player_mail' AND value->>'source_id'='purchase:'||token AND value->>'claimed_at_ms' IS NULL
+            AND (value->>'expires_at_ms' IS NULL OR (value->>'expires_at_ms')::bigint > (EXTRACT(EPOCH FROM clock_timestamp())*1000)::bigint)
         ), entitlements AS (
           UPDATE player_monetization_entitlements e SET no_ads_expires_at=GREATEST(NOW(),e.no_ads_expires_at-(r.granted_seconds*INTERVAL '1 second')),
             source='google_play_voided',updated_at=NOW() FROM revoked r WHERE e.user_id=r.user_id

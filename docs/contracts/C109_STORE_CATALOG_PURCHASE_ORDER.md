@@ -32,6 +32,7 @@ Generate the targeted SQL with `node nakama/build_daily_pack_patch.cjs` (reviewa
 
 | Version | Date | Change |
 |---|---|---|
+| 1.2.1 | 2026-12-15 | `PacksDialog` initiates `UiActionFeedback` before awaiting, reuses already-loaded daily pack state on click, and `create_purchase_order` / `get_daily_pack_status` / `claim_daily_pack` use `c277WithStaticCatalog`. |
 | 1.2.0 | 2026-11-04 | Retire incompatible pending checkout snapshots without losing receipt recovery; scoped uniqueness, concurrent conflict handling and original client errors. |
 | 1.1.2 | 2026-10-20 | Wire production verifier package and read-only Google credentials; document deployment validation. |
 | 1.1.1 | 2026-10-18 | Increase Gem Sack base/first bonus to 1000 each, Gem Chest to 5000 and Gold Vault to 1000000; synchronize descriptions. |

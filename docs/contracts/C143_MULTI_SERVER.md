@@ -86,6 +86,8 @@ Build runtime, Godot parse, repository static suites, cross-server isolation, ca
 
 | Version | Date | Change |
 |---|---|---|
+| 1.6.2 | 2026-12-15 | Replace per-RPC `game_servers.active_requests ± 1` row-lock updates in `withServerRequest` and the duplicate wrapper in `serverAdmissionRpc` with lock-free `validatedServer` admission + 10s `drain_until` grace window on `disable` (`server/migrations/347_server_drain_until.sql`); `enable` resets `drain_until = '-infinity'`; lifecycle/drain SQL checks enforce `active_requests = 0 AND NOW() >= drain_until`; `validatedServer` uses explicit column selection instead of `SELECT *` for PgBouncer prepared-plan stability. |
+| 1.6.1 | 2026-12-15 | Strictly read-only character RPCs (`SERVER_READ_ONLY_RPCS`) skip the `game_servers.active_requests` row-lock lease after `validatedServer` and character readiness checks; mutating RPCs and `get_sweep_status` / `load_player_profile` retain `withServerRequest`. |
 | 1.6.0 | 2026-11-07 | Registry DB only; remove realm JSON sync, return complete mutation rows without post-read, report lifecycle job completion accurately. |
 | 1.5.3 | 2026-10-23 | Reserve 20 realm names, name local S1 Thanh Vân Giới, and normalize blank/prefixed selection headings without duplicating server numbers. |
 | 1.5.2 | 2026-10-19 | Include player_item_requests character-scoped idempotency records in repository, S1 migration and Google transfer; preserve original markers. |

@@ -4,10 +4,11 @@ const root=path.resolve(__dirname,'..'),workspace=path.dirname(root);
 const resilience=require('./late_arc_resilience.cjs');
 const actors=[['WK','phe_linh_ma_khuyen','Phệ Linh Ma Khuyển','fast','wood',2200,175,28,70,3,.5,145,85],['AS','liet_khong_ma_anh','Liệt Không Ma Ảnh','fast','metal',1800,190,22,60,3.5,.4,155,90],['MG','luyen_gioi_ma_su','Luyện Giới Ma Sư','ranger','water',2600,200,30,90,3.3,.6,105,280],['GT','tran_gioi_thi_ma','Trấn Giới Thi Ma','tanker','earth',8000,230,80,280,4,2,82,90],['DR','thien_khong_ma_long','Thiên Không Ma Long','boss','fire',45000,500,65,7000,7,1.5,110,340],['EM','phe_gioi_ma_hoang','Phệ Giới Ma Hoàng','boss','metal',60000,600,80,9000,8,1.8,90,340]];
 const balanceX = [
- {from_level:1,to_level:20,factor:0.85},
- {from_level:21,to_level:40,factor:1},
- {from_level:41,to_level:70,factor:1.25},
- {from_level:71,to_level:100,factor:1.5},
+ {from_level:1,to_level:20,factor:0.75},
+ {from_level:21,to_level:40,factor:0.85},
+ {from_level:41,to_level:60,factor:1.15},
+ {from_level:61,to_level:80,factor:1.25},
+ {from_level:81,to_level:100,factor:1.4},
 ];
 const passive=new Set(['WK-3','WK-4','AS-4','MG-4','GT-3','GT-4','DR-4','EM-4']);
 const support=new Set(['MG-3','GT-2']);

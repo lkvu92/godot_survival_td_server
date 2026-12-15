@@ -147,3 +147,11 @@ Only fragment rows retain `min_qty`, because the fragment roll still needs a
 conditional quantity range. Snapshot readers continue to reject `min_qty` on
 non-fragment rows. Test snapshot compilation against the real campaign catalog,
 including rows with authored bounds, before publishing a runtime build.
+
+## Combat entry freshness & catalog wrapper (1.6.4, 2026-12-15)
+
+`SweepService.ensure_combat_allowed()` reuses a recent clean `recover()` snapshot within a short freshness window (3 seconds, invalidated on context change, disconnect, socket notification `144`, and any sweep mutation) so `StageSelect → CharacterSelect → UserContext.try_start_stage` does not fire redundant `get_sweep_status` RPCs. Authoritative server `start_stage` / `start_trial_tower` / `tribulation_action(start)` remains the sole atomic fence on profile `activity`. `get_sweep_status` uses `c277WithStaticCatalog` on Nakama to avoid repeated uncached `remote_config_releases` queries.
+
+## Idle polling suppression (1.6.5, 2026-12-15)
+
+Client `SweepService` stops periodic 15s idle `get_sweep_status` polling when recovered with no active sweep, keeping 5s polling while active and resyncing on init, reconnect, context change, socket notification `144`, and `ensure_combat_allowed`.

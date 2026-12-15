@@ -45,6 +45,7 @@ Test flexible tier boundaries, overlap rejection, `active_date < now()` greatest
 
 | Version | Date | Change |
 |---|---|---|
+| 2.0.2 | 2026-12-15 | Wrap `get_weekly_leaderboard_rewards`, `claim_weekly_leaderboard_reward`, `sync_player_leaderboards`, and `get_leaderboard_records` with `c277WithStaticCatalog`; guard synchronous `writePlayerLeaderboardRecords` in `use_consumable` (level-up only) and `load_player_profile` (fresh login / profile init or repair only) so routine `refresh_profile_from_server()` calls do not recompute Combat Power or rewrite leaderboards. |
 | 2.0.1 | 2026-11-20 | Make `award_stage_progression` the authoritative server producer for `best_wave`, `most_kills`, and `total_wins` (excluding training stages `arc_0`/`stage_0_1`) on both server-scoped Nakama leaderboards and weekly reward standings; harden `leaderboard_setup` (`authoritative = true`) and return empty records cleanly in `get_leaderboard_records` for valid uncreated boards. |
 | 2.0.0 | 2026-11-20 | Decouple `leaderboard_rewards` from `remote_config_settings`/`remote_config_releases` into `leaderboard_reward_lists` & `leaderboard_reward_audit`; support 6 boards, per-server overrides + `__global__` fallback, `active_date < now()` latest resolution, flexible tiers, and 5 `admin_leaderboard_reward_*` RPCs. |
 | 1.0.1 | 2026-10-18 | Qualify weekly score columns against production users schema; return retryable RPC errors within the dialog instead of transport failure. |

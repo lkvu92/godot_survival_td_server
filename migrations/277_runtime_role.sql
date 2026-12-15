@@ -16,7 +16,8 @@ DECLARE target text:=current_setting('c277.runtime_role'); r record; f record;
  'settle_profile_session_shadow','start_profile_session','start_profile_session_events',
  'start_profile_session_events_ref','register_campaign_wave_pack',
  'scope_admission_state','onboard_profile_resources','transfer_account_economy',
- 'create_regulatory_export_job','create_regulatory_export_job_v2','list_regulatory_export_jobs','download_regulatory_export_job','admin_log_health_summary'];
+ 'create_regulatory_export_job_v2','list_regulatory_export_jobs','download_regulatory_export_job','admin_log_health_summary',
+ 'thien_dao_stream_claim','thien_dao_stream_ack','thien_dao_announcement_claim','thien_dao_announcement_ack'];
 BEGIN
  SELECT * INTO r FROM pg_roles WHERE rolname=target;
  IF NOT FOUND OR NOT r.rolcanlogin OR r.rolsuper OR r.rolcreatedb OR r.rolcreaterole
@@ -27,7 +28,11 @@ BEGIN
  THEN RAISE EXCEPTION 'C277_RUNTIME_ROLE_NOT_RESTRICTED'; END IF;
  IF EXISTS(SELECT 1 FROM unnest(names) x
   WHERE (to_regclass('log_economy.regulatory_export_job') IS NOT NULL
-         OR x NOT IN ('create_regulatory_export_job','create_regulatory_export_job_v2','list_regulatory_export_jobs','download_regulatory_export_job','admin_log_health_summary'))
+         OR x NOT IN ('create_regulatory_export_job_v2','list_regulatory_export_jobs','download_regulatory_export_job','admin_log_health_summary'))
+    AND (to_regclass('log_economy.thien_dao_stream_delivery') IS NOT NULL
+         OR x NOT IN ('thien_dao_stream_claim','thien_dao_stream_ack'))
+    AND (to_regclass('log_economy.thien_dao_announcement_outbox') IS NOT NULL
+         OR x NOT IN ('thien_dao_announcement_claim','thien_dao_announcement_ack'))
     AND NOT EXISTS(
      SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
       WHERE n.nspname='log_economy' AND p.proname=x))

@@ -652,6 +652,8 @@ def main():
     parser.add_argument('--godot-executable',type=Path,help='Opt in to actual Godot SDK HTTP verification')
     parser.add_argument('--campaign-stream-http',action='store_true',
                         help='Exercise the Campaign publisher CLI against disposable PostgreSQL and Redis')
+    parser.add_argument('--evidence-dir',type=Path,
+                        help='New directory for isolated bridge reports and mail ledger checkpoint')
     parser.add_argument('--spend-workload-output', type=Path,
                         help='Run the isolated HTTP/WAL workload and write its JSON report')
     parser.add_argument('--mixed-workload-output', type=Path,
@@ -673,6 +675,13 @@ def main():
     parser.add_argument('--paced-match-stream', action='store_true',
                         help='Also dispatch committed shadow observations and archive the Redis Stream')
     args=parser.parse_args()
+    reports_dir=ROOT/'docs/reports'
+    if args.evidence_dir is not None:
+        if not __debug__ or args.godot_executable or any(k.endswith('_workload_output') and v
+                for k,v in vars(args).items()) or args.mixed_concurrency_sweep_output:
+            parser.error('Use assertions and the standalone bridge for isolated reports')
+        reports_dir=args.evidence_dir.resolve()
+        reports_dir.mkdir(exist_ok=False)
     if args.paced_match_export and not args.paced_match_workload_output:
         parser.error('--paced-match-export requires --paced-match-workload-output')
     if args.paced_match_stream and not args.paced_match_export:
@@ -709,7 +718,7 @@ def main():
                         'progression_rpc.js','resource_rpc.js','inventory_rpc.js','sweep_rpc.js',
                         'monetization_rpc.js','monetization_tables.js','weekly_leaderboard.js','character_repository.js','server_weekly.js','server_context.js','spirit_root_rpc.js','enemy_catalog_rpc.js',
                         'account_identity.js','account_link.js','daily_checkin_rpc.js','event_service_rpc.js','sweep_worker.js','seed.js',
-                        'gift_codes.js','player_rpc.js','main.js')
+                        'gift_codes.js','server_admin.js','player_rpc.js','main.js')
         module_sources = {name:(ROOT / 'nakama/data/modules/build' / name).read_bytes() for name in module_names}
         execution_sources={name:value.decode('utf-8') for name,value in module_sources.items()}
         # Nakama discovers InitModule registrations from the AST, not the final
@@ -2731,7 +2740,8 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
                 gift_receipts = list(pool.map(lambda _:rpc('mail_claim',gift_claim),range(12)))
             assert all(result['success'] is True and result['profile']['resources']['gold']==111
                        and result['mail']['id']==gift_claim['id'] for result in gift_receipts), gift_receipts
-            assert resume_sql(ledger_gift)=='1:11'
+            legacy_result=resume_sql(ledger_gift)
+            assert legacy_result=='1:11'
             if args.godot_executable is not None:
                 before_profile = rpc('fixture_read',{})
                 target = f"SELECT operation_id FROM log_economy.resource_operation WHERE user_id='{gift_owner}' AND source='mail_claim' AND scope='legacy'"
@@ -2766,14 +2776,26 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
                 user_id<>'{gift_owner}'::uuid OR collection<>'player_mail'
                 OR key<>'s001:g1:{scoped_claim['id']}' OR value->>'claimed_at_ms' IS NULL)""")
             assert rpc('fixture_mail_claim_character',scoped_claim)['success'] is False
-            assert resume_sql(scoped_ledger)=='0:0'
+            after_fault=resume_sql(scoped_ledger)
+            assert after_fault=='0:0'
             resume_sql('ALTER TABLE storage DROP CONSTRAINT fixture_gift_claim_fault')
             with ThreadPoolExecutor(max_workers=6) as pool:
                 scoped_receipts = list(pool.map(lambda _:rpc('fixture_mail_claim_character',scoped_claim),range(12)))
             assert all(result['success'] is True and result['profile']['resources']['gold']==122
                        and result['mail']['id']==scoped_claim['id'] for result in scoped_receipts), scoped_receipts
-            assert resume_sql(scoped_ledger)=='1:11'
-            assert rpc('fixture_read',{})['value']['resources']['gold']==111
+            scoped_result=resume_sql(scoped_ledger)
+            assert scoped_result=='1:11'
+            legacy_gold=rpc('fixture_read',{})['value']['resources']['gold']
+            assert legacy_gold==111
+            if args.evidence_dir is not None:
+                checkpoint=dict(scope='mail claim checkpoint only',utc=datetime.now(timezone.utc).isoformat(),
+                    legacy_calls=len(gift_receipts),character_calls=len(scoped_receipts),
+                    legacy_gold=legacy_gold,character_gold=scoped_receipts[0]['profile']['resources']['gold'],
+                    ledger_rows_and_gold_delta=dict(legacy=legacy_result,character_after_fault=after_fault,
+                                                    character=scoped_result),
+                    module_hashes={k:hashlib.sha256(v).hexdigest() for k,v in module_sources.items()})
+                with (reports_dir/'mail-ledger.json').open('x',encoding='utf8') as out:
+                    json.dump(checkpoint,out,indent=2)
             alias_session = http('/v2/account/authenticate/custom?create=true',
                                  {'id':'c277_gift_winner_'+suffix},auth)
             token = 'Bearer '+alias_session['token']
@@ -2800,8 +2822,26 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
             assert rpc('fixture_checkin',dict(seed_scoped=True))['imported'] is True
             admin_command = dict(hero_id='hero_1',request_id='admin-hero-exp',
                                  app_version='1.0.0',config_version=2)
-            assert rpc('admin_exp_test',admin_command)['code']=='FORBIDDEN'
-            resume_sql(f"UPDATE users SET email='lkvu92@gmail.com' WHERE id='{admin_owner}'")
+            def expect_forbidden(route,command):
+                try:
+                    http('/v2/rpc/'+route,json.dumps(command),token)
+                except urllib.error.HTTPError as error:
+                    assert error.code==403 and json.load(error)['code']==7
+                    return
+                raise AssertionError('Expected HTTP 403 for '+route)
+            expect_forbidden('admin_exp_test',admin_command)
+            ordinary_base=base
+            admin_node=game+'_admin'
+            docker('run','-d','--name',admin_node,'--network',network,'-p','127.0.0.1::7350',
+                   '-v',str(modules)+':/fixture:ro','heroiclabs/nakama:3.24.2',
+                   '--name','c277-admin','--database.address','postgres@'+pg+':5432/nakama',
+                   '--runtime.path','/fixture','--runtime.env','LOG_ECONOMY_ENABLED=true',
+                   '--runtime.env','CONFIG_ADMIN_USER_ID='+admin_owner,
+                   '--socket.server_key','c277-fixture-key','--logger.level','ERROR')
+            created.append(('container',admin_node))
+            admin_base='http://'+nakama_address(admin_node)
+            base=admin_base
+            wait_for_nakama()
             admin_ops = f"""SELECT count(*) FROM log_economy.resource_operation
                 WHERE source='admin_exp_test' AND user_id='{admin_owner}' AND scope='legacy'"""
             resume_sql(f"""ALTER TABLE storage ADD CONSTRAINT fixture_admin_exp_fault CHECK (
@@ -2840,12 +2880,13 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
             assert audit_rows==[dict(scope=scope,linked=True,
                 payload=dict(hero_id='hero_1',before=dict(level=1,exp=0),after=dict(level=2,exp=0)))
                 for scope in ('legacy','s001:g1')],audit_rows
-            resume_sql(f"UPDATE users SET email=NULL WHERE id='{admin_owner}'")
-            assert rpc('admin_exp_test',admin_command)['code']=='FORBIDDEN'
-            assert rpc('fixture_admin_exp_character',scoped_admin)['code']=='FORBIDDEN'
-            resume_sql(f"UPDATE users SET email='lkvu92@gmail.com' WHERE id='{admin_owner}'")
+            base=ordinary_base
+            expect_forbidden('admin_exp_test',admin_command)
+            expect_forbidden('fixture_admin_exp_character',scoped_admin)
+            base=admin_base
             resume_sql("UPDATE game_servers SET generation=2 WHERE server_id='s001'")
             assert rpc('fixture_admin_exp_character',scoped_admin)['reason']=='GENERATION_MISMATCH'
+            base=ordinary_base
             assert resume_sql(admin_receipts)=='legacy,s001:g1'
             token = resume_token
             godot_http=None
@@ -3919,7 +3960,7 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
                                       'client match protocol and shadow telemetry','remaining mutation RPCs/workers', 'production cutover', 'API load/SLO']}
             client_fixture={'version':1,'provenance':'isolated Nakama registered resume_match_session response; no credentials or real player data',
                             'request':route_request,'response':route_resume,'scope':'legacy'}
-            fixture_path=ROOT/'docs/reports/C277_RESUME_CLIENT_FIXTURE.json'
+            fixture_path=reports_dir/'C277_RESUME_CLIENT_FIXTURE.json'
             fixture_path.write_text(json.dumps(client_fixture,indent=2)+'\n',encoding='utf-8')
             report['client_resume_fixture_sha256']=hashlib.sha256(fixture_path.read_bytes()).hexdigest()
             report['godot_http']={'status':'NOT_RUN'} if godot_http is None else {
@@ -3936,7 +3977,7 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
                 report['checks'].append('campaign_publisher_cli_recent_cache_redacts_and_does_not_duplicate_on_retry')
                 report['checks'].append('campaign_shadow_review_cli_preserves_exclusive_boundary_and_reason_denominator')
                 report['checks'].append('campaign_settlement_coverage_cli_requires_grant_and_preserves_empty_window')
-            (ROOT / 'docs/reports/C277_NAKAMA_BRIDGE_TESTS.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+            (reports_dir/'C277_NAKAMA_BRIDGE_TESTS.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
             print(json.dumps(report))
         except Exception:
             if ('container', game) in created:

@@ -65,3 +65,9 @@ Overlay vào `progression.meridian` trong `get_config_bootstrap`, `get_game_conf
 ### 1.2.0
 
 Meridian progress and pity live in the character profile under its server and generation. Each unlock commits the profile, inventory and receipt together. Historical scoped economy receipts recover prior attempts on the same character only. Account-only history is never assigned across scoped characters. Apply `286_meridian_character_history.sql` before restarting the runtime.
+
+### 1.3.0 (2026-12-15)
+
+- Wrap `get_meridian_state` and `attempt_meridian_unlock` with `c277WithStaticCatalog(nk, logger)` and memoize `mrdReadBundle(nk)` inside `C277StaticCatalog.meridianBundle`.
+- On failed `attempt_meridian_unlock` rolls where `profile.combat_power.configured === true`, reuse existing `combatPower` without recomputing full catalog DPS/EHP; on unlocked commits, pass precomputed `combatPower` into `writePlayerLeaderboardRecords(..., combatPower)` to avoid computing Combat Power twice per RPC.
+- Client `MeridianService.attempt_unlock()` updates `state_data` in-place from the `attempt_meridian_unlock` response and omits the trailing `load_state()` (`get_meridian_state`) RPC on non-duplicate fresh attempts when `state_data` is already loaded.

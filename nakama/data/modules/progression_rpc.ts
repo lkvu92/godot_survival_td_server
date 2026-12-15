@@ -46,9 +46,14 @@ interface C277StaticCatalog {
     staminaCfg: Record<string, unknown> | null;
     vipCfg: Record<string, unknown> | null | undefined;
     defaultHeroStates: Record<string, unknown>[];
+    meridianBundle?: Record<string, any> | null;
+    talismanDbById?: Record<number, any>;
+    validatedSpiritRoots?: any[];
 }
 
 const _C277_CATALOG_MAP = new Map<string, C277StaticCatalog>();
+let _C277_STAMP_CHECKED_AT = 0;
+function c277InvalidateCatalogCache(): void { _C277_STAMP_CHECKED_AT = 0; }
 const _C277_ROADMAP_SCOPE_MAP = new Map<string, Record<string, unknown>>();
 const _C277_PACK_CACHE_MAP = new Map<string, Record<string, unknown>>();
 const _C277_ROADMAP_SHA_CACHE_MAP = new Map<string, Record<string, unknown>>();
@@ -82,6 +87,9 @@ const C277_CATALOG_STAMP_SQL = `WITH stamp_calc AS MATERIALIZED (
     UNION ALL SELECT 'lvl:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_stage_levels
     UNION ALL SELECT 'wav:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_stage_waves
     UNION ALL SELECT 'tal:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_talismans
+    UNION ALL SELECT 'tlt:'||(CASE WHEN to_regclass('public.game_talisman_level_templates') IS NOT NULL
+                        THEN (SELECT count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_talisman_level_templates)
+                        ELSE '0' END)
     UNION ALL SELECT 'cnt:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_content_configs
   ) s
 )
@@ -318,12 +326,15 @@ function c277BuildCatalog(nk: nkruntime.Nakama, stamp: string, rawBundle: Record
     };
 }
 
-function c277EnsureCatalog(nk: nkruntime.Nakama): C277StaticCatalog | null {
+function c277EnsureCatalog(nk: nkruntime.Nakama, forceCheck = false, ttlMs = 2000): C277StaticCatalog | null {
     if (!c277IsNativeNakama(nk)) return null;
     const prev = _C277_CATALOG_MAP.get('current') || null;
+    const now = Date.now();
+    if (!forceCheck && prev && ttlMs > 0 && (now - _C277_STAMP_CHECKED_AT) < ttlMs) return prev;
     const rows = nk.sqlQuery(C277_CATALOG_STAMP_SQL, [prev ? prev.stamp : '']);
     if (!rows || !rows.length) return null;
     const stamp = String(rows[0].stamp || '');
+    _C277_STAMP_CHECKED_AT = Date.now();
     if (prev && prev.stamp === stamp) return prev;
     const rawBundle = parseJsonb(rows[0].bundle);
     if (!rawBundle || typeof rawBundle !== 'object') return null;
@@ -342,11 +353,12 @@ function c277StageWaves(cat: C277StaticCatalog, nk: nkruntime.Nakama, stageId: s
     return waves;
 }
 
-function c277WithStaticCatalog(nk: nkruntime.Nakama, logger?: nkruntime.Logger): nkruntime.Nakama {
+function c277WithStaticCatalog(nk: nkruntime.Nakama, logger?: nkruntime.Logger, settlementPreflight = false): nkruntime.Nakama {
     if ((nk as any).__c277Catalog) return nk;
     if (!c277IsNativeNakama(nk)) return nk;
     let cat: C277StaticCatalog | null = null;
-    try { cat = c277EnsureCatalog(nk); } catch (err) {
+    try { cat = c277EnsureCatalog(nk, settlementPreflight); } catch (err) {
+        if (settlementPreflight) settlementPoolTimeout(err);
         if (logger && typeof logger.warn === 'function') logger.warn('C277_CATALOG_CACHE_BYPASS ' + String(err));
         return nk;
     }
@@ -605,6 +617,7 @@ function ruinsStatus(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrun
     const rows = nk.storageRead([
         {collection: "player_profiles", key: "main", userId: ctx.userId},
         {collection: "player_inventory", key: "items", userId: ctx.userId},
+        {collection: "player_stage_runs", key: "active", userId: ctx.userId},
     ]);
     const profile = rows.find(row => row.collection === "player_profiles");
     const access = featureAccess(profile ? profile.value : {}, "ruins", featureConfig(nk));
@@ -628,11 +641,16 @@ function ruinsStatus(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrun
         logger.warn(JSON.stringify({event: "ruins.status.weekly_invalid", week_start_ms: weekStart}));
         return JSON.stringify({success: false, code: "RUINS_WEEKLY_INVALID", message: "Chưa tải được lượt Di tích."});
     }
+    const activeRunRow = rows.find(row => row.collection === "player_stage_runs");
+    const activeRun = activeRunRow?.value;
+    const activeRuinsRun = activeRun?.mode === "ruins" && activeRun.status === "active"
+        && activeRun.expires_at_ms > now ? activeRun : null;
     return JSON.stringify({success: true, server_time_ms: now, week_start_ms: weekStart,
         week_end_ms: weekStart + RUINS_WEEK_MS, tickets: sweepCount(cpArray(inventory && inventory.value.items), "ruins_sweep_ticket"),
         attempts_remaining: 10 - used, ads_weekly_limit: adLimit,
         ads_remaining: Math.max(0, adLimit - ruinsAdClaimsUsed(nk, ctx.userId, weekStart)),
-        config_revision:config.revision || "seed", arcs:arcs.filter(arc => arc.enabled)});
+        config_revision:config.revision || "seed", arcs:arcs.filter(arc => arc.enabled),
+        active_run: activeRuinsRun});
 }
 
 function ruinsAdminDocument(config: any, revision: string): any {
@@ -1081,8 +1099,9 @@ function finishRuins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrun
     const changes: any[] = [];
     const chargeEntry = outcome === "win" && run.charge_entry_on_win === true;
     const weekStart = ruinsWeekStart(now);
+    const inventory = get("player_inventory");
     if (outcome === "win") {
-        const inventory = get("player_inventory"), heroes = get("player_heroes");
+        const heroes = get("player_heroes");
         const hero = cpArray(heroes?.value?.heroes).find((entry: any) => entry.hero_id === run.hero_id && entry.owned === true);
         if (!inventory || !hero) return fail("PROFILE_INCOMPLETE", "Thiếu hồ sơ nhận thưởng.");
         if (chargeEntry) {
@@ -1131,7 +1150,10 @@ function finishRuins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrun
     }
     logger.info(JSON.stringify({event:"ruins.settlement.committed", run_id:run.run_id, arc_id:run.arc_id,
         stage_id:run.stage_key, grade_id:run.grade_id, gameplay_mode:run.gameplay_mode ?? "pk", week_start_ms:chargeEntry ? weekStart : run.week_start_ms, result:outcome, grade}));
-    return JSON.stringify(result);
+    return JSON.stringify(Object.assign({}, result, {
+        profile,
+        inventory: inventory ? inventory.value : undefined,
+    }));
 }
 
 function sweepRuins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
@@ -1342,7 +1364,9 @@ function startTrialTower(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: n
     let operation:EconomyProfileCommand|null;
     try{operation=towerBegin(ctx,nk,'tower_start',req.request_id,
         {request_id:req.request_id,floor:req.floor,hero_id:req.hero_id});
-        if(operation&&operation.prior!==null)return operation.prior;
+        if(operation&&operation.prior!==null){
+            return typeof attachCombatStartBundle==="function"?attachCombatStartBundle(ctx,logger,nk,payload,operation.prior,"trial_tower"):operation.prior;
+        }
     }catch(error){return economyProfileError(error);}
     const status=JSON.parse(trialTowerStatus(ctx,logger,nk,'{}'));
     if(!status.success)return JSON.stringify(status);
@@ -1356,7 +1380,8 @@ function startTrialTower(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: n
         return fail('CONFIG_INVALID','Chưa cấu hình đấu trường tháp.');
     if(!rules||!Number.isFinite(rules.frenzy_after_sec)||rules.frenzy_after_sec<=0
         ||!(rules.frenzy_atk_per_sec>0)||!(rules.frenzy_resist_per_sec>0)
-        ||!(rules.frenzy_resist_cap>=0&&rules.frenzy_resist_cap<100)||!(rules.frenzy_control_resist_per_sec>0))
+        ||!(rules.frenzy_resist_cap>=0&&rules.frenzy_resist_cap<100)||!(rules.frenzy_control_resist_per_sec>0)
+        ||(rules.damage_multiplier!==undefined&&(!Number.isFinite(rules.damage_multiplier)||rules.damage_multiplier<=0||rules.damage_multiplier>1)))
         return fail('CONFIG_INVALID','Chưa cấu hình trận tháp.');
     const refs=[{collection:'player_profiles',key:'main',userId:ctx.userId},
         {collection:'player_heroes',key:'states',userId:ctx.userId},{collection:'player_stage_runs',key:'active',userId:ctx.userId},
@@ -1367,7 +1392,10 @@ function startTrialTower(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: n
     const profile=cpObject(p.value),previous=old?cpObject(old.value):{};
     if(previous.request_id===req.request_id&&previous.stage_id==='stage_trial_tower') {
         if(previous.hero_id!==req.hero_id||previous.floor!==req.floor)return fail('REQUEST_CONFLICT','Yêu cầu đã dùng.');
-        if(previous.status==='active'&&previous.expires_at_ms>Date.now())return JSON.stringify({success:true,run:previous});
+        if(previous.status==='active'&&previous.expires_at_ms>Date.now()){
+            const out=JSON.stringify({success:true,run:previous});
+            return typeof attachCombatStartBundle==="function"?attachCombatStartBundle(ctx,logger,nk,payload,out,"trial_tower"):out;
+        }
         return fail('REQUEST_COMPLETED','Lượt thử này đã kết thúc.');
     }
     if(previous.status==='active'&&previous.expires_at_ms>Date.now())return fail(previous.stage_id==='stage_trial_tower'?'TOWER_RUN_ACTIVE':'COMBAT_ACTIVE',
@@ -1416,14 +1444,17 @@ function startTrialTower(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: n
     const issued=talismanCreateStageRun(nk,ctx.userId,'stage_trial_tower','floor_'+req.floor);
     const run:any=Object.assign(issued.run,{charge_entry_on_win:true,request_id:req.request_id,floor:req.floor,hero_id:req.hero_id,skill_levels:skills,
         server_exp_multiplier_bps:progressionServerExpBps(nk),
-        attributes:attrs,than_luan:Object.assign({},profile.than_luan),meridian_snapshot:meridianSnap,stat_multiplier:status.snapshot.floors[req.floor-1].stat_multiplier,speed_multiplier:status.snapshot.floors[req.floor-1].speed_multiplier,combat_rules:rules,
+        attributes:attrs,than_luan:Object.assign({},profile.than_luan),meridian_snapshot:meridianSnap,stat_multiplier:status.snapshot.floors[req.floor-1].stat_multiplier,speed_multiplier:status.snapshot.floors[req.floor-1].speed_multiplier,combat_rules:Object.assign({damage_multiplier:0.5},rules),
         ...(hero.balance_x !== undefined ? { hero_growth_input: { balance_x:cpArray(hero.balance_x), level_up_stats:cpObject(hero.level_up_stats) } } : {}),
         demon_attributes:demonAttributes,hero_element_profile:heroElementProfile,demon_element_profile:demonElementProfile,
         demon_element:demonElement,demon_skill_levels:demonSkills,demon_draft_catalog:demonDraftCatalog,phase:'preparing',combat_level:20,upgrade_count:19,countdown_sec:5,draft_catalog:draftCatalog,skill_unlock_version:5,card_category_weights:cardOfferWeights(readCombatPowerCatalog(nk).progression),arena});
     profile.activity={type:'combat',activity_id:run.run_id};
-    try{return towerWrite(ctx,nk,operation,[{...refs[0],value:profile,version:p.version,permissionRead:0,permissionWrite:0},
-        {...refs[4],value:towerRow.value,version:towerRow.version,permissionRead:0,permissionWrite:0},
-        {...refs[2],value:run,version:issued.version,permissionRead:0,permissionWrite:0}],{success:true,run});}
+    try{
+        const out=towerWrite(ctx,nk,operation,[{...refs[0],value:profile,version:p.version,permissionRead:0,permissionWrite:0},
+            {...refs[4],value:towerRow.value,version:towerRow.version,permissionRead:0,permissionWrite:0},
+            {...refs[2],value:run,version:issued.version,permissionRead:0,permissionWrite:0}],{success:true,run});
+        return typeof attachCombatStartBundle==="function"?attachCombatStartBundle(ctx,logger,nk,payload,out,"trial_tower"):out;
+    }
     catch(_e){return fail('CONFLICT','Có thao tác khác. Hãy thử lại.');}
     return JSON.stringify({success:true,run});
 }
@@ -1457,14 +1488,22 @@ function prepareTrialTower(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkr
         return fail('INVALID_BUILD','Cần chọn đủ 19 nâng cấp.');
     let operation:EconomyProfileCommand|null;
     try{operation=towerBegin(ctx,nk,'tower_prepare','tower_prepare_'+req.run_id,{run_id:req.run_id,picks:req.picks});
-        if(operation&&operation.prior!==null)return operation.prior;
+        if(operation&&operation.prior!==null){
+            return typeof attachCombatStartBundle==="function"?attachCombatStartBundle(ctx,_logger,nk,payload,operation.prior,"trial_tower"):operation.prior;
+        }
     }catch(error){return economyProfileError(error);}
     const ref={collection:'player_stage_runs',key:'active',userId:ctx.userId},rows=nk.storageRead([ref]);
     const row=rows[0],run=row&&cpObject(row.value);
     if(!run||run.run_id!==req.run_id||run.stage_id!=='stage_trial_tower'||run.status!=='active')return fail('RUN_MISMATCH','Trận không hợp lệ.');
     if(Date.now()>run.expires_at_ms)return fail('RUN_EXPIRED','Trận đã hết hạn.');
     if(run.skill_unlock_version!==5||!run.demon_draft_catalog||!run.demon_skill_levels)return fail('RUN_RULES_CHANGED','Luật kỹ năng đã thay đổi. Hãy về tháp để tạo trận mới.');
-    if(run.phase==='countdown')return JSON.stringify(run.player_picks&&JSON.stringify(run.player_picks)===JSON.stringify(req.picks)?{success:true,run}:{success:false,code:'BUILD_LOCKED',message:'Build đã xác nhận.'});
+    if(run.phase==='countdown'){
+        if(run.player_picks&&JSON.stringify(run.player_picks)===JSON.stringify(req.picks)){
+            const out=JSON.stringify({success:true,run});
+            return typeof attachCombatStartBundle==="function"?attachCombatStartBundle(ctx,_logger,nk,payload,out,"trial_tower"):out;
+        }
+        return JSON.stringify({success:false,code:'BUILD_LOCKED',message:'Build đã xác nhận.'});
+    }
     if(run.phase!=='preparing'||!Array.isArray(run.draft_catalog))return fail('RUN_MISMATCH','Hãy vào lại tháp.');
     const levels=Object.assign({},run.skill_levels);
     for(const id of req.picks){const c=run.draft_catalog.find((v:any)=>v.id===id);
@@ -1480,7 +1519,10 @@ function prepareTrialTower(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkr
         aiPicks.push(chosen.id);towerDraftApply(chosen,aiLevels);
     }
     run.player_picks=req.picks;run.demon_picks=aiPicks;run.phase='countdown';run.combat_started_at_ms=Date.now()+5000;
-    try{return towerWrite(ctx,nk,operation,[{...ref,value:run,version:row.version,permissionRead:0,permissionWrite:0}],{success:true,run});}
+    try{
+        const out=towerWrite(ctx,nk,operation,[{...ref,value:run,version:row.version,permissionRead:0,permissionWrite:0}],{success:true,run});
+        return typeof attachCombatStartBundle==="function"?attachCombatStartBundle(ctx,_logger,nk,payload,out,"trial_tower"):out;
+    }
     catch(_e){return fail('CONFLICT','Chưa xác nhận được build. Hãy thử lại.');}
     return JSON.stringify({success:true,run});
 }
@@ -3660,9 +3702,9 @@ function upgradeThanLuanPlan(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:n
         {collection:'player_inventory',key:'items',userId:ctx.userId,value:inventory,version:inv.version,permissionRead:1,permissionWrite:0},
         {...receiptRef,value:{expected_level:req.expected_level,expected_revision:req.expected_revision,use_charm:req.use_charm,outcome},version:'*',permissionRead:0,permissionWrite:0}
     ]);result=JSON.stringify(Object.assign(thanLuanResponse(profile,inventory,config),outcome));}catch(_e){return fail('CONFLICT','Có thao tác khác. Hãy tải lại và thử lại.');}
-    if(typeof writePlayerLeaderboardRecords==='function') {
+    if(upgraded && typeof writePlayerLeaderboardRecords==='function') {
         try{const committed=operation?JSON.parse(result).profile:profile;
-            writePlayerLeaderboardRecords(nk,ctx.userId,committed,committed.display_name,true,upgraded?1:0);}
+            writePlayerLeaderboardRecords(nk,ctx.userId,committed,committed.display_name,true,1);}
         catch(_e){_logger.warn('Phap Tac committed; leaderboard refresh deferred until profile sync.');}
     }
     return result;
@@ -4243,7 +4285,10 @@ const tribulationAction: nkruntime.RpcFunction = (
                 JSON.stringify({request_id:action==='start'?request.request_id:'tribulation_finish_'+encounterId}),
                 action==='start'?{request_id:request.request_id,combat_items_protocol:request.combat_items_protocol}
                     :{encounter_id:encounterId,action,hp_ratio:hpRatio,duration_ms:durationMs,waves_cleared:wavesCleared});
-            if(operation&&operation.prior!==null)return operation.prior;
+            if(operation&&operation.prior!==null){
+                if(action==='start'&&typeof attachCombatStartBundle==='function')return attachCombatStartBundle(ctx,_logger,nk,payload,operation.prior,'tribulation');
+                return operation.prior;
+            }
         }catch(error){return economyProfileError(error);}
     }
     const objects = nk.storageRead([{ collection: "player_profiles", key: "main", userId: ctx.userId }]);
@@ -4264,7 +4309,10 @@ const tribulationAction: nkruntime.RpcFunction = (
         if(pendingPouches.length&&!pendingPouches[0].value.closed&&state.in_tribulation!==true)return JSON.stringify({ok:false,code:"POUCH_RECOVERY_REQUIRED",message:"Reconcile the previous item pouch first"});
         if (!ready) return JSON.stringify({ ok: false, message: "Breakthrough is not ready" });
         if (state.in_tribulation === true) {
-            if (typeof request.request_id==="string" && request.request_id===state.start_request_id) return JSON.stringify({ok:true,profile});
+            if (typeof request.request_id==="string" && request.request_id===state.start_request_id){
+                const out=JSON.stringify({ok:true,profile});
+                return typeof attachCombatStartBundle==='function'?attachCombatStartBundle(ctx,_logger,nk,payload,out,'tribulation'):out;
+            }
             return JSON.stringify({ ok: false, message: "Tribulation is already in progress" });
         }
         if (Number(state.milestone_level || 0) !== level) state = cultivationDefaultBreakthrough(state.history);
@@ -4279,14 +4327,18 @@ const tribulationAction: nkruntime.RpcFunction = (
         state.start_request_id=request.request_id;
         state.in_tribulation = true; state.penalty_applied = false; profile.breakthrough = state;
         profile.activity={type:'combat',activity_id:state.encounter_id};
-        if(operation)return economyProfileCommit(ctx,nk,operation,object.version,profile,
-            {success:true,ok:true,outcome_success:false,attempts_left:state.attempts_left,tribulation_count:state.tribulation_count,
-                than_luan_snapshot:state.than_luan_snapshot,meridian_snapshot:state.meridian_snapshot,encounter:{id:state.encounter_id,seed:state.encounter_seed,
-                    ruleset_version:state.ruleset_version,skill_set:state.skill_set,server_started_at:state.started_at},profile});
+        if(operation){
+            const out=economyProfileCommit(ctx,nk,operation,object.version,profile,
+                {success:true,ok:true,outcome_success:false,attempts_left:state.attempts_left,tribulation_count:state.tribulation_count,
+                    than_luan_snapshot:state.than_luan_snapshot,meridian_snapshot:state.meridian_snapshot,encounter:{id:state.encounter_id,seed:state.encounter_seed,
+                        ruleset_version:state.ruleset_version,skill_set:state.skill_set,server_started_at:state.started_at},profile});
+            return typeof attachCombatStartBundle==='function'?attachCombatStartBundle(ctx,_logger,nk,payload,out,'tribulation'):out;
+        }
         nk.storageWrite([{ collection: "player_profiles", key: "main", userId: ctx.userId, value: profile,
             permissionRead: 1, permissionWrite: 0, version: object.version }]);
-        return JSON.stringify({ ok: true, outcome_success: false, attempts_left: state.attempts_left,
+        const out=JSON.stringify({ ok: true, outcome_success: false, attempts_left: state.attempts_left,
 			tribulation_count: state.tribulation_count, than_luan_snapshot: state.than_luan_snapshot, meridian_snapshot: state.meridian_snapshot, encounter: { id: state.encounter_id, seed: state.encounter_seed, ruleset_version: state.ruleset_version, skill_set: state.skill_set, server_started_at: state.started_at }, profile });
+        return typeof attachCombatStartBundle==='function'?attachCombatStartBundle(ctx,_logger,nk,payload,out,'tribulation'):out;
     }
 
     if (state.in_tribulation !== true || Number(state.milestone_level || 0) !== level || !ready) {

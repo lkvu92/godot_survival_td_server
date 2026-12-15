@@ -3,7 +3,7 @@ const c = vm.createContext({});
 const staminaRelease = require('./fixtures/stamina_policy.cjs');
 // Profile loading now resolves stamina through resource_rpc; load the same
 // dependency before exercising login rather than only before startStage.
-for (const name of ['combat_power', 'progression_rpc', 'resource_rpc', 'player_rpc', 'sweep_rpc', 'config_rpc']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../nakama/data/modules/build', name + '.js'), 'utf8'), c);
+for (const name of ['server_admin', 'combat_power', 'progression_rpc', 'resource_rpc', 'player_rpc', 'sweep_rpc', 'config_rpc']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../nakama/data/modules/build', name + '.js'), 'utf8'), c);
 const fn = name => vm.runInContext(name, c), clone = x => JSON.parse(JSON.stringify(x));
 // Keep actual cultivation recovery/penalties; isolate unrelated name, VIP and catalog code.
 c.getRemoteConfigValue = (_nk, _section, _key, fallback) => fallback;
@@ -29,7 +29,7 @@ function reset() {
   row('player_profiles', 'main', {level: 9, exp: 10000, stamina: 30, last_stamina_update: Math.floor(Date.now()/1000),
     talent_tier: 'ha_pham', talent_score: 25, main_element: 'fire', element_affinities: {}, affinity_flags: [],
     breakthrough: {in_tribulation: false, encounter_id: 'trial', attempts_left: 3, failures: 0},
-    unlocked_arcs: ['arc_0'], unlocked_stages: [{stage_id: 'stage_0_1'}]});
+    unlocked_arcs: ['arc_flame_frontier'], unlocked_stages: [{stage_id: 'stage_flame_frontier'}]});
   row('player_stage_runs', 'active', {run_id: 'run', status: 'active', expires_at_ms: Date.now()+7200000});
   row('player_heroes', 'states', {heroes: []}); row('player_inventory', 'items', {items: []}); row('player_settings', 'prefs', {volume: 1});
 }
@@ -77,15 +77,15 @@ c.parseJsonb = x => typeof x === 'string' ? JSON.parse(x) : x;
 c.progressionReconcileLevelUnlocks = () => {};
 c.eventRecord = () => {};
 c.talismanCreateStageRun = () => ({run:{run_id:'new-run',status:'active'},version:db['player_stage_runs:active'].version});
-const stageNk={...nk,sqlQuery(sql,args){if(sql.includes('FROM game_stages s JOIN game_stage_levels l'))return[{stage_id:'stage_0_1',arc_id:'arc_0',level_id:'normal'}];if(sql.includes('FROM game_stages WHERE id'))return[{id:'stage_0_1',arc_id:'arc_0',sort_order:1}];return sql.includes('stamina_cost')?[{stamina_cost:5}]:nk.sqlQuery(sql,args);}};
+const stageNk={...nk,sqlQuery(sql,args){if(sql.includes('FROM game_arcs ORDER BY sort_order'))return [{id:'arc_flame_frontier',level_min:1,sort_order:1}];if(sql.includes('FROM game_stages s JOIN game_stage_levels l'))return[{stage_id:'stage_flame_frontier',arc_id:'arc_flame_frontier',level_id:'normal'}];if(sql.includes('FROM game_stages WHERE id'))return[{id:'stage_flame_frontier',arc_id:'arc_flame_frontier',sort_order:1}];return sql.includes('stamina_cost')?[{stamina_cost:5}]:nk.sqlQuery(sql,args);}};
 stage().status='settled'; // Previous regression fixture left an active run; a new start now correctly excludes it.
-const missingRules=JSON.parse(fn('startStage')({userId:'u'},{},stageNk,JSON.stringify({combat_items_protocol:1,stage_id:'stage_0_1',level_id:'normal'})));
+const missingRules=JSON.parse(fn('startStage')({userId:'u'},{},stageNk,JSON.stringify({combat_items_protocol:1,stage_id:'stage_flame_frontier',level_id:'normal'})));
 assert.equal(missingRules.code,'SWEEP_CONFIG_INVALID');assert.equal(profile().stamina,80,'Missing grading rules must block before charging stamina');
 c.getRemoteConfigValue=(_nk,_section,key,fallback)=>key==='stage_sweep'?clone(fn('SWEEP_DEFAULTS')):fallback;
-const gatedNk={...stageNk,sqlQuery(sql,args){if(sql.startsWith('SELECT stage_rules FROM game_stages'))return [{stage_rules:{required_user_level:70}}];return stageNk.sqlQuery(sql,args);}};
-const gated=JSON.parse(fn('startStage')({userId:'u'},{},gatedNk,JSON.stringify({combat_items_protocol:1,stage_id:'stage_0_1',level_id:'normal'})));
+const gatedNk={...stageNk,sqlQuery(sql,args){if(sql.startsWith('SELECT arc_id, stage_rules FROM game_stages'))return [{arc_id:'arc_flame_frontier',stage_rules:{required_user_level:70}}];return stageNk.sqlQuery(sql,args);}};
+const gated=JSON.parse(fn('startStage')({userId:'u'},{},gatedNk,JSON.stringify({combat_items_protocol:1,stage_id:'stage_flame_frontier',level_id:'normal'})));
 assert.equal(gated.code,'STAGE_LEVEL_REQUIRED');assert.equal(gated.required_level,70);assert.equal(profile().stamina,80,'level requirement blocks before stamina charge');
-const started=JSON.parse(fn('startStage')({userId:'u'},{},stageNk,JSON.stringify({combat_items_protocol:1,stage_id:'stage_0_1',level_id:'normal'})));
+const started=JSON.parse(fn('startStage')({userId:'u'},{},stageNk,JSON.stringify({combat_items_protocol:1,stage_id:'stage_flame_frontier',level_id:'normal'})));
 assert(started.success,JSON.stringify(started)); assert.equal(profile().stamina,75,'Starting a stage must debit from the full paid stamina balance');
 console.log('PASS run lifecycle: exit/retry/stale/terminal/expired/CAS, tribulation penalty once, fresh login vs refresh, paid stamina and daily-pack preservation');
 

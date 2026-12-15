@@ -1,5 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const context=vm.createContext({parseJsonb:x=>x});
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../nakama/data/modules/build/server_admin.js'),'utf8'),context);
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../nakama/data/modules/build/progression_rpc.js'),'utf8'),context);
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../nakama/data/modules/build/sweep_rpc.js'),'utf8'),context);
 const access=vm.runInContext('adminExpTestAccess',context),grant=vm.runInContext('adminExpTest',context);
@@ -9,15 +10,11 @@ const clone=v=>JSON.parse(JSON.stringify(v));
 const leveling={max_user_level:70,max_hero_level:70,
  user_exp_required:Array.from({length:70},(_,i)=>i===69?0:1000),
  hero_exp_required:Array.from({length:70},(_,i)=>i===69?0:1000)};
-const accounts={a:'lkvu92@gmail.com',b:'LKVU921@GMAIL.COM',other:'other@gmail.com'};
+const env={CONFIG_ADMIN_USER_ID:'a, B '};
 context.getRemoteConfigValue=()=>configValid?Array.from({length:71},(_,i)=>i*1000):[];
 const nk={
  sqlQuery(sql,args){
   if(sql.includes("key='progression'"))return [{value:{persistent_leveling:clone(leveling)}}];
-  if(sql.includes('FROM users')){
-   assert.deepEqual(args.slice(1),['lkvu92@gmail.com','lkvu921@gmail.com']);
-   return args.slice(1).includes((accounts[args[0]]||'').toLowerCase())?[{}]:[];
-  }
   if(sql.includes('FROM game_heroes'))return configValid?[{attributes:{hp:100,atk:10},level_up_stats:{hp:1.1,atk:1.1}}]:[];
   throw Error(sql);
  },
@@ -32,15 +29,15 @@ function reset(){writes=0;conflict=false;configValid=true;db={
  player_profiles:{collection:'player_profiles',version:'p1',value:{level:15,exp:123,resources:{gold:99}}},
  player_heroes:{collection:'player_heroes',version:'h1',value:{heroes:[{hero_id:'hero_1',level:1,exp:5,owned:true},{hero_id:'hero_2',level:1,exp:0,owned:false}]}},
  };}
-const call=(id,p={hero_id:'hero_1'})=>JSON.parse(grant({userId:id},{},nk,JSON.stringify(p)));
+const call=(id,p={hero_id:'hero_1'})=>JSON.parse(grant({userId:id,env},{},nk,JSON.stringify(p)));
 for(const userId of ['a','b']){
- reset();assert(JSON.parse(access({userId},{},nk)).allowed);
+ reset();assert(JSON.parse(access({userId,env},{},nk)).allowed);
  const profile=clone(db.player_profiles.value),r=call(userId,{hero_id:'hero_1',level:50,exp:1e9});
  assert(r.success);assert.equal(r.hero.level,15);assert.equal(r.hero.exp,0);assert(r.hero.current_attribute.hp>100);
  assert.deepEqual(db.player_profiles.value,profile);assert.equal(db.player_heroes.value.heroes[1].owned,false);
  assert.deepEqual(call(userId).hero,r.hero);
 }
-for(const id of ['other','']){reset();assert(!JSON.parse(access({userId:id},{},nk)).allowed);assert.equal(call(id).code,'FORBIDDEN');assert.equal(writes,0);}
+for(const id of ['other','']){reset();assert(!JSON.parse(access({userId:id,env},{},nk)).allowed);assert.equal(call(id).code,'FORBIDDEN');assert.equal(writes,0);}
 reset();assert.equal(call('a',{hero_id:'hero_2'}).code,'HERO_NOT_OWNED');assert.equal(writes,0);
 for(const activity of ['combat','sweep','tribulation']){reset();db.player_profiles.value.activity={type:activity};assert.equal(call('a').code,'ACTIVITY_ACTIVE');assert.equal(writes,0);}
 for(const status of ['running','cancelling','blocked']){reset();db.player_profiles.value.sweep={status};assert.equal(call('a').code,'ACTIVITY_ACTIVE');assert.equal(writes,0);}

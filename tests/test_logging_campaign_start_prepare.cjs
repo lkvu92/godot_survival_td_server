@@ -30,7 +30,10 @@ function fixture(){
   const row=objects.find(o=>o.collection===r.collection&&o.key===r.key);if(!row)return [];
   const result=clone(row);if(state.stale&&r.collection==='player_profiles'&&state.reads>3)result.version='changed';return [result];});};
  f.nk.sqlQuery=(query,params)=>{
-  if(query.startsWith('SELECT stage_rules'))return [{stage_rules:clone(source.stage[0].stage_rules)}];
+  if(query==='SELECT arc_id, stage_rules FROM game_stages WHERE id=$1'){
+   assert.deepEqual(clone(params),[request.stage_id]);
+   return [{arc_id:source.stage[0].arc_id,stage_rules:clone(source.stage[0].stage_rules)}];
+  }
   if(query.startsWith('SELECT stamina_cost'))return [{stamina_cost:state.cost}];
   return sql(query,params);
  };

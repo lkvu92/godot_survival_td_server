@@ -166,3 +166,7 @@ legacy already-issued runs retain their original settlement policy. Publish the
 new backend and compatible client together. Account linking blocks unresolved
 pouches and migrates the new character-scoped collection. No live deployment or
 DB configuration change is part of local implementation.
+
+## Combat-start pouch bundling & lazy forfeit (2.0.4, 2026-12-15)
+
+`CombatItems.recover()` skips firing `forfeit_combat_items` when no `expected_run_id` is given, no local unclosed run exists, no disk journal file is present, and `_needs_remote_reconcile` is false. If a server-side unresolved pouch exists (`POUCH_RECOVERY_REQUIRED`), `start_stage`, `tribulation_action(start)`, and `prepare_combat_items` trigger `CombatItems.mark_remote_reconcile_needed(true)` + `recover()` + one clean retry. When the client passes `include_combat_pouch: true` to `start_stage` (non-admin stages) or `tribulation_action(start)`, the server prepares the pouch in-process and bundles `combat_items_pouch` (and `combat_items_inventory`) directly in the start response; client hydrates via `CombatItems.apply_prepared_pouch()` and falls back to `prepare_combat_items` only if omitted.

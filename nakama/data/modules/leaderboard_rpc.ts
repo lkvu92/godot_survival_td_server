@@ -181,7 +181,7 @@ function refreshMissingServerCombatPowerRecords(nk: nkruntime.Nakama, logger: nk
 }
 
 function writePlayerLeaderboardRecords(nk: nkruntime.Nakama, userId: string, profile: any, displayName?: string,
-    weeklyActive: boolean = true, progressDelta: number = 0): any {
+    weeklyActive: boolean = true, progressDelta: number = 0, precomputedPower: any = null): any {
     const identity = resolveLeaderboardPlayerIdentity(nk, userId, profile, displayName);
     const { name, level, vip, avatarUrl: heroId, realmTitle } = identity;
 
@@ -190,8 +190,12 @@ function writePlayerLeaderboardRecords(nk: nkruntime.Nakama, userId: string, pro
         highestStage = Math.max(1, profile.unlocked_stages.length);
     }
     let power: any = { score: 0, version: 2, hero_id: heroId };
-    const catalog = readCombatPowerCatalog(nk);
-    power = readPlayerCombatPower(nk, userId, profile, catalog);
+    if (precomputedPower && precomputedPower.configured === true && Number.isSafeInteger(precomputedPower.score) && precomputedPower.score >= 0) {
+        power = precomputedPower;
+    } else {
+        const catalog = readCombatPowerCatalog(nk);
+        power = readPlayerCombatPower(nk, userId, profile, catalog);
+    }
     if (!power || power.configured !== true || !Number.isSafeInteger(power.score) || power.score < 0) {
         throw new Error("Combat power configuration unavailable");
     }

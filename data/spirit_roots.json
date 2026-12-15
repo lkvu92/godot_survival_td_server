@@ -186,7 +186,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 60
+            "value": 57.5
           }
         ]
       },
@@ -203,7 +203,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 70
+            "value": 65
           }
         ]
       },
@@ -220,7 +220,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 80
+            "value": 72.5
           }
         ]
       },
@@ -237,7 +237,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 90
+            "value": 80
           }
         ]
       },
@@ -254,7 +254,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 100
+            "value": 87.5
           }
         ]
       },
@@ -271,7 +271,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 110
+            "value": 95
           }
         ]
       },
@@ -288,7 +288,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 120
+            "value": 102.5
           }
         ]
       },
@@ -305,7 +305,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 130
+            "value": 110
           }
         ]
       },
@@ -322,7 +322,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 140
+            "value": 117.5
           }
         ]
       },
@@ -339,7 +339,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 150
+            "value": 125
           }
         ]
       },
@@ -356,7 +356,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 170
+            "value": 135
           }
         ]
       },
@@ -373,7 +373,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 190
+            "value": 145
           }
         ]
       },
@@ -390,7 +390,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 210
+            "value": 155
           }
         ]
       },
@@ -407,7 +407,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 230
+            "value": 165
           }
         ]
       },
@@ -424,7 +424,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 250
+            "value": 175
           }
         ]
       },
@@ -441,7 +441,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 270
+            "value": 185
           }
         ]
       },
@@ -458,7 +458,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 290
+            "value": 195
           }
         ]
       },
@@ -475,7 +475,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 310
+            "value": 205
           }
         ]
       },
@@ -492,7 +492,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 330
+            "value": 215
           }
         ]
       },
@@ -509,7 +509,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 350
+            "value": 225
           }
         ]
       }
@@ -702,7 +702,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 60
+            "value": 57.5
           }
         ]
       },
@@ -719,7 +719,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 70
+            "value": 65
           }
         ]
       },
@@ -736,7 +736,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 80
+            "value": 72.5
           }
         ]
       },
@@ -753,7 +753,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 90
+            "value": 80
           }
         ]
       },
@@ -770,7 +770,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 100
+            "value": 87.5
           }
         ]
       },
@@ -787,7 +787,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 110
+            "value": 95
           }
         ]
       },
@@ -804,7 +804,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 120
+            "value": 102.5
           }
         ]
       },
@@ -821,7 +821,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 130
+            "value": 110
           }
         ]
       },
@@ -838,7 +838,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 140
+            "value": 117.5
           }
         ]
       },
@@ -855,7 +855,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 150
+            "value": 125
           }
         ]
       },
@@ -872,7 +872,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 170
+            "value": 135
           }
         ]
       },
@@ -889,7 +889,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 190
+            "value": 145
           }
         ]
       },
@@ -906,7 +906,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 210
+            "value": 155
           }
         ]
       },
@@ -923,7 +923,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 230
+            "value": 165
           }
         ]
       },
@@ -940,7 +940,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 250
+            "value": 175
           }
         ]
       },
@@ -957,7 +957,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 270
+            "value": 185
           }
         ]
       },
@@ -974,7 +974,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 290
+            "value": 195
           }
         ]
       },
@@ -991,7 +991,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 310
+            "value": 205
           }
         ]
       },
@@ -1008,7 +1008,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 330
+            "value": 215
           }
         ]
       },
@@ -1025,7 +1025,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 350
+            "value": 225
           }
         ]
       }
@@ -1218,7 +1218,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 60
+            "value": 57.5
           }
         ]
       },
@@ -1235,7 +1235,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 70
+            "value": 65
           }
         ]
       },
@@ -1252,7 +1252,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 80
+            "value": 72.5
           }
         ]
       },
@@ -1269,7 +1269,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 90
+            "value": 80
           }
         ]
       },
@@ -1286,7 +1286,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 100
+            "value": 87.5
           }
         ]
       },
@@ -1303,7 +1303,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 110
+            "value": 95
           }
         ]
       },
@@ -1320,7 +1320,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 120
+            "value": 102.5
           }
         ]
       },
@@ -1337,7 +1337,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 130
+            "value": 110
           }
         ]
       },
@@ -1354,7 +1354,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 140
+            "value": 117.5
           }
         ]
       },
@@ -1371,7 +1371,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 150
+            "value": 125
           }
         ]
       },
@@ -1388,7 +1388,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 170
+            "value": 135
           }
         ]
       },
@@ -1405,7 +1405,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 190
+            "value": 145
           }
         ]
       },
@@ -1422,7 +1422,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 210
+            "value": 155
           }
         ]
       },
@@ -1439,7 +1439,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 230
+            "value": 165
           }
         ]
       },
@@ -1456,7 +1456,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 250
+            "value": 175
           }
         ]
       },
@@ -1473,7 +1473,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 270
+            "value": 185
           }
         ]
       },
@@ -1490,7 +1490,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 290
+            "value": 195
           }
         ]
       },
@@ -1507,7 +1507,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 310
+            "value": 205
           }
         ]
       },
@@ -1524,7 +1524,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 330
+            "value": 215
           }
         ]
       },
@@ -1541,7 +1541,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 350
+            "value": 225
           }
         ]
       }
@@ -1734,7 +1734,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 60
+            "value": 57.5
           }
         ]
       },
@@ -1751,7 +1751,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 70
+            "value": 65
           }
         ]
       },
@@ -1768,7 +1768,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 80
+            "value": 72.5
           }
         ]
       },
@@ -1785,7 +1785,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 90
+            "value": 80
           }
         ]
       },
@@ -1802,7 +1802,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 100
+            "value": 87.5
           }
         ]
       },
@@ -1819,7 +1819,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 110
+            "value": 95
           }
         ]
       },
@@ -1836,7 +1836,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 120
+            "value": 102.5
           }
         ]
       },
@@ -1853,7 +1853,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 130
+            "value": 110
           }
         ]
       },
@@ -1870,7 +1870,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 140
+            "value": 117.5
           }
         ]
       },
@@ -1887,7 +1887,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 150
+            "value": 125
           }
         ]
       },
@@ -1904,7 +1904,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 170
+            "value": 135
           }
         ]
       },
@@ -1921,7 +1921,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 190
+            "value": 145
           }
         ]
       },
@@ -1938,7 +1938,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 210
+            "value": 155
           }
         ]
       },
@@ -1955,7 +1955,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 230
+            "value": 165
           }
         ]
       },
@@ -1972,7 +1972,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 250
+            "value": 175
           }
         ]
       },
@@ -1989,7 +1989,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 270
+            "value": 185
           }
         ]
       },
@@ -2006,7 +2006,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 290
+            "value": 195
           }
         ]
       },
@@ -2023,7 +2023,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 310
+            "value": 205
           }
         ]
       },
@@ -2040,7 +2040,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 330
+            "value": 215
           }
         ]
       },
@@ -2057,7 +2057,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 350
+            "value": 225
           }
         ]
       }
@@ -2250,7 +2250,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 60
+            "value": 57.5
           }
         ]
       },
@@ -2267,7 +2267,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 70
+            "value": 65
           }
         ]
       },
@@ -2284,7 +2284,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 80
+            "value": 72.5
           }
         ]
       },
@@ -2301,7 +2301,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 90
+            "value": 80
           }
         ]
       },
@@ -2318,7 +2318,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 100
+            "value": 87.5
           }
         ]
       },
@@ -2335,7 +2335,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 110
+            "value": 95
           }
         ]
       },
@@ -2352,7 +2352,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 120
+            "value": 102.5
           }
         ]
       },
@@ -2369,7 +2369,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 130
+            "value": 110
           }
         ]
       },
@@ -2386,7 +2386,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 140
+            "value": 117.5
           }
         ]
       },
@@ -2403,7 +2403,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 150
+            "value": 125
           }
         ]
       },
@@ -2420,7 +2420,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 170
+            "value": 135
           }
         ]
       },
@@ -2437,7 +2437,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 190
+            "value": 145
           }
         ]
       },
@@ -2454,7 +2454,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 210
+            "value": 155
           }
         ]
       },
@@ -2471,7 +2471,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 230
+            "value": 165
           }
         ]
       },
@@ -2488,7 +2488,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 250
+            "value": 175
           }
         ]
       },
@@ -2505,7 +2505,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 270
+            "value": 185
           }
         ]
       },
@@ -2522,7 +2522,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 290
+            "value": 195
           }
         ]
       },
@@ -2539,7 +2539,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 310
+            "value": 205
           }
         ]
       },
@@ -2556,7 +2556,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 330
+            "value": 215
           }
         ]
       },
@@ -2573,7 +2573,7 @@
         "attributes": [
           {
             "code": "affinity_amplification_pct",
-            "value": 350
+            "value": 225
           }
         ]
       }

@@ -620,7 +620,7 @@ const eventList: nkruntime.RpcFunction = (ctx, _logger, nk, _payload): string =>
         { collection: "player_compliance_profiles", key: "profile", userId: ctx.userId }
     ]);
     const profileObject = base.find((entry: any) => entry.collection === "player_profiles");
-    if (!profileObject) return JSON.stringify({ success: false, message: "Player profile is unavailable" });
+    if (!profileObject) return JSON.stringify({ success: false, message: "Hồ sơ người chơi chưa khả dụng" });
     const profile = eventObject(profileObject.value);
     profile.vip = readVipProgress(nk, ctx.userId, monetizationMode(ctx)).level;
     const complianceObject = base.find((entry: any) => entry.collection === "player_compliance_profiles");
@@ -697,17 +697,17 @@ const eventClaim:nkruntime.RpcFunction=(ctx,_logger,nk,payload):string=>{
 
 function eventClaimPlan(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:string,operation:EconomyProfileCommand|null):string {
     let req: any = {};
-    try { req = JSON.parse(payload || "{}"); } catch (_error) { return JSON.stringify({ success: false, message: "Invalid JSON" }); }
+    try { req = JSON.parse(payload || "{}"); } catch (_error) { return JSON.stringify({ success: false, message: "Dữ liệu yêu cầu không hợp lệ" }); }
     const eventId = String(req.event_id || "");
     const occurrenceId = String(req.occurrence_id || "");
     const questId = String(req.quest_id || "");
     const requestedTrack = String(req.track || "normal");
-    if (requestedTrack !== "normal" && requestedTrack !== "vip") return JSON.stringify({ success: false, message: "Invalid reward track" });
+    if (requestedTrack !== "normal" && requestedTrack !== "vip") return JSON.stringify({ success: false, message: "Nhánh phần thưởng không hợp lệ" });
     const campaign = eventDefinitions(nk).find((entry: any) => String(entry.event_id) === eventId
         && (req.version===undefined||Number(entry.version||1)===req.version));
     const occurrence = campaign ? eventOccurrence(campaign, Date.now()) : null;
     if (!campaign || !occurrence || occurrence.phase !== "active" || occurrence.occurrence_id !== occurrenceId) {
-        return JSON.stringify({ success: false, message: "Event occurrence is not active" });
+        return JSON.stringify({ success: false, message: "Sự kiện hiện không hoạt động" });
     }
     if(operation)operation.eventWindow={starts_at_ms:occurrence.starts_at_ms,ends_at_ms:occurrence.ends_at_ms};
     const objects = nk.storageRead([
@@ -718,16 +718,16 @@ function eventClaimPlan(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:string
     const profileObject = objects.find((entry: any) => entry.collection === "player_profiles");
     const inventoryObject = objects.find((entry: any) => entry.collection === "player_inventory");
     const complianceObject = objects.find((entry: any) => entry.collection === "player_compliance_profiles");
-    if (!profileObject || !inventoryObject) return JSON.stringify({ success: false, message: "Player data is incomplete" });
+    if (!profileObject || !inventoryObject) return JSON.stringify({ success: false, message: "Dữ liệu người chơi chưa đầy đủ" });
     const profile = eventObject(profileObject.value);
     profile.vip = readVipProgress(nk, ctx.userId, monetizationMode(ctx)).level;
     const inventory = eventObject(inventoryObject.value);
     const items: any[] = Array.isArray(inventory.items) ? inventory.items : [];
     const compliance = complianceObject ? eventObject(complianceObject.value) : {};
     const requirements = eventRequirements(campaign, profile);
-    if (!requirements.eligible) return JSON.stringify({ success: false, message: "Event requirements are not met" });
+    if (!requirements.eligible) return JSON.stringify({ success: false, message: "Chưa đủ điều kiện tham gia sự kiện" });
     const quest = campaign.quests.find((entry: any) => String(entry.quest_id || "") === questId);
-    if (!quest) return JSON.stringify({ success: false, message: "Unknown event quest" });
+    if (!quest) return JSON.stringify({ success: false, message: "Không tìm thấy nhiệm vụ sự kiện" });
     const stored = eventReadState(nk, ctx.userId, campaign, occurrence);
     if(operation){
         const exactKey=eventId+'_v'+String(req.version)+'_'+occurrenceId;
@@ -746,18 +746,22 @@ function eventClaimPlan(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:string
     }
     stored.state.claimed = Object.assign(Object.create(null), eventObject(stored.state.claimed));
     const progress = eventQuestProgress(quest, stored.state, profile, compliance);
-    if (progress < Math.max(1, Number(quest.target || 1))) return JSON.stringify({ success: false, message: "Quest is not completed" });
+    if (progress < Math.max(1, Number(quest.target || 1))) return JSON.stringify({ success: false, message: "Nhiệm vụ chưa hoàn thành" });
     const questClaims = Object.assign({}, eventObject(Object.prototype.hasOwnProperty.call(stored.state.claimed,questId)
         ? stored.state.claimed[questId] : null));
-    if (questClaims.normal === true || questClaims.vip === true) return JSON.stringify({ success: false, message: "Reward was already claimed" });
+    if (questClaims.normal === true || questClaims.vip === true) return JSON.stringify({ success: false, message: "Phần thưởng đã được nhận" });
     const tracks = eventRewardTracks(quest);
     const vipEligible = tracks.vip.grants.length > 0 && Number(profile.vip || 0) >= Number(tracks.vip.required_vip || 1);
+    // The ledger requires an explicit VIP command to settle on the VIP track.
+    if (operation && requestedTrack === "vip" && !vipEligible) {
+        return JSON.stringify({ success: false, code: "VIP_REQUIRED", message: "Ch?a ?? ?i?u ki?n nh?n th??ng VIP" });
+    }
     const track = vipEligible ? "vip" : "normal";
     const grants = track === "normal" ? tracks.normal : tracks.vip.grants;
-    if (!Array.isArray(grants) || grants.length === 0) return JSON.stringify({ success: false, message: "Reward track is unavailable" });
+    if (!Array.isArray(grants) || grants.length === 0) return JSON.stringify({ success: false, message: "Nhánh phần thưởng chưa khả dụng" });
     const issued = eventApplyGrants(nk, profile, items,
         quest.fixed_reward === true ? grants : vipScaleRewardGrants(nk,grants,Number(profile.vip||0)));
-    if (!issued) return JSON.stringify({ success: false, message: "Invalid event reward configuration" });
+    if (!issued) return JSON.stringify({ success: false, message: "Cấu hình phần thưởng sự kiện không hợp lệ" });
     questClaims[track] = true;
     Object.defineProperty(stored.state.claimed,questId,{value:questClaims,writable:true,enumerable:true,configurable:true});
     inventory.items = items;
@@ -774,7 +778,7 @@ function eventClaimPlan(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:string
         { collection: "player_event_progress", key: stored.key, userId: ctx.userId, value: stored.state,
             permissionRead: 1, permissionWrite: 0, version: stored.object ? stored.object.version : "*" }
     ]);
-    if (writes.length !== 3) return JSON.stringify({ success: false, message: "Could not persist event reward" });
+    if (writes.length !== 3) return JSON.stringify({ success: false, message: "Không thể lưu phần thưởng sự kiện" });
     return JSON.stringify(response);
 }
 

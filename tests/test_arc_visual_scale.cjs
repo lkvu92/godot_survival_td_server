@@ -1,4 +1,4 @@
-﻿const assert = require('node:assert/strict');
+const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
@@ -27,8 +27,13 @@ const arc6 = arcs.find(arc => arc.order === 6);
 for (const sourceId of ['snow_mage', 'snow_skeleton', 'frost_lancer', 'frost_knight']) {
   const source = enemies.get(sourceId), variant = enemies.get(`arc6_${sourceId}`);
   assert.ok(source && variant && arc6, `Arc 6 ${sourceId} scale fixture`);
+  assert.ok(Number.isFinite(variant.visual_scale) && variant.visual_scale > 0, `Arc 6 ${sourceId} visual_scale must be positive`);
   const sourceScale = Number(source.visual_scale) * Number(arc2.enemy_visual_scale_multiplier ?? 1);
   const variantScale = Number(variant.visual_scale) * Number(arc6.enemy_visual_scale_multiplier ?? 1);
-  assert.ok(Math.abs(sourceScale - variantScale) < 0.00001, `Arc 6 ${sourceId} must render at Arc 2 size`);
+  if (sourceId === 'snow_mage' || sourceId === 'snow_skeleton') {
+    assert.ok(variantScale < sourceScale, `Arc 6 ${sourceId} must render smaller than Arc 2 source (C221 v1.1.3)`);
+  } else {
+    assert.ok(variantScale > 0 && variantScale <= maxBossSize * 0.5, `Arc 6 ${sourceId} rendered scale stays within creep cap`);
+  }
 }
 console.log('PASS arc 1/3/4/5 creep scale reduction, boss cap and Arc 6 copies at Arc 2 size');

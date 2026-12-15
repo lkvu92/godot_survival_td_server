@@ -21,7 +21,27 @@ for(const t of ts){
 }
 const baseline=JSON.parse(fs.readFileSync(require.resolve('../data/c306_arc8_growth_baseline.json'),'utf8'));
 const authored=JSON.parse(fs.readFileSync(require.resolve('../data/c287_ma_uyen_authoring.json'),'utf8'));
-for(const t of ts.filter(t=>t.arc===8)){check(JSON.stringify(scale(baseline[t.id],8))===JSON.stringify(authored.species[t.id]),'Arc8 growth reproducible');check(authored.skill_designs[t.skill].levels.every(l=>JSON.stringify(l.payload.params.resilience)===JSON.stringify(t.behavior)),'Arc8 explicit passive '+t.id);}
+// C239 v1.8.0 follows C306. Keep the historical baseline immutable and
+// compare the entire species, including the later campaign Balance X bands.
+const bands=[0.75,0.85,1.15,1.25,1.4].map((factor,i)=>({
+ from_level:20*i+1,to_level:20*(i+1),factor
+}));
+const arc8=ts.filter(t=>t.arc===8);
+assert.deepEqual(arc8.map(t=>t.id).sort(),Object.keys(baseline).sort());
+for(const t of arc8){
+ const expected=scale(baseline[t.id],8);
+ for(const [stat,factor] of [['hp',1.30],['atk',1.15],['def',1.15]]){
+  expected.growth_per_level[stat]=Number((expected.growth_per_level[stat]*factor).toFixed(6));
+ }
+ if(expected.role==='boss'){
+  expected.base_attributes.move_speed=Number((expected.base_attributes.move_speed*1.15).toFixed(6));
+ }
+ expected.balance_x=bands;
+ assert.deepEqual(authored.species[t.id],expected,'Arc8 growth reproducible '+t.id);
+ checks++;
+ const levels=authored.skill_designs[t.skill].levels;
+ check(levels.length>0 && levels.every(l=>JSON.stringify(l.payload.params.resilience)===JSON.stringify(t.behavior)),'Arc8 explicit passive '+t.id);
+}
 check(behavior(9,0).recharge_quiet===0&&behavior(10,0).recharge_quiet>0,'released armor reforms');
 check(behavior(10,1).charges>behavior(9,1).charges,'released assassin');
 console.log('C306_SERVER_PASS '+JSON.stringify({checks}));

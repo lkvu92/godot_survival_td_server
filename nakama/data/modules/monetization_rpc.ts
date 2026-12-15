@@ -721,6 +721,31 @@ function applyPurchaseStorageRewards(
     return { resources: profile.resources || {}, stamina: Number(profile.stamina || 0), rewards };
 }
 
+function checkNewOrderIntegrity(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama,
+    req:any, product:string, target:GameServerContext|undefined):string|null {
+    const mode=ctx.env && ctx.env.C309_INTEGRITY_MODE;
+    if (!mode || mode==="off" || ctx.env.APP_ENVIRONMENT!=="production") return null;
+    let decision="missing";
+    if (typeof req.integrity_token==="string" && req.integrity_token.length>0 && req.integrity_token.length<=32768 &&
+        typeof req.integrity_nonce==="string" && /^[a-f0-9]{32}$/.test(req.integrity_nonce)) {
+        decision="unavailable";
+        try {
+            const reply=nk.httpRequest("http://monetization-verifier:8080/internal/order-integrity","POST",
+                {"Content-Type":"application/json","Authorization":"Bearer "+ctx.env.MONETIZATION_VERIFIER_SECRET},
+                JSON.stringify({account:ctx.userId,server:target?target.serverId:"",generation:target?target.generation:0,
+                    product,nonce:req.integrity_nonce,token:req.integrity_token}),3000);
+            if(reply.code===200){
+                const value=JSON.parse(reply.body).decision;
+                if(["pass","binding","stale","app","signer","license","device","invalid"].indexOf(value)>=0) decision=value;
+            }
+        } catch (_providerError) { /* Only log the bounded verdict below. */ }
+    }
+    try { logger.info("order_integrity mode=%s verdict=%s",mode,decision); } catch (_ignored) {}
+    if(mode==="observe" || decision==="pass")return null;
+    if(decision==="unavailable")return monetizationError(503,"Dịch vụ xác minh đang bận. Vui lòng thử lại sau.");
+    return monetizationError(403,"Không thể xác minh ứng dụng. Vui lòng dùng bản cài từ Google Play.");
+}
+
 const createPurchaseOrder: nkruntime.RpcFunction = (ctx, _logger, nk, payload) => {
     if (!ctx.userId) return monetizationError(401, "Authentication required");
     if (!isRemoteFlagEnabled(nk, "payment_enabled")) return monetizationError(403, "Payments are disabled");
@@ -815,6 +840,8 @@ const createPurchaseOrder: nkruntime.RpcFunction = (ctx, _logger, nk, payload) =
     const vip = vipConfig(nk);
     const vipExp = Number(vip && vip.product_exp ? vip.product_exp[productId] : NaN);
     if (!Number.isSafeInteger(vipExp) || vipExp <= 0) return monetizationError(409, "VIP product config is missing; seed vip config before selling this pack");
+    const integrityError=checkNewOrderIntegrity(ctx,_logger,nk,req,productId,target);
+    if(integrityError)return integrityError;
     const orderId = nk.uuidv4();
     // Release only the old checkout slots observed by this request. Receipts
     // remain pending/claimable with their immutable original reward snapshots.

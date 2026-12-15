@@ -208,7 +208,7 @@ const dailyCheckinStatus: nkruntime.RpcFunction = (ctx, _logger, nk, _payload): 
     if (!stored.object) {
         const created = nk.storageWrite([{ collection: "player_daily_checkin", key: stored.key, userId: ctx.userId,
             value: stored.state, permissionRead: 1, permissionWrite: 0, version: "*" }]);
-        if (created.length !== 1) return JSON.stringify({ success: false, active: false, message: "Could not initialize check-in campaign" });
+        if (created.length !== 1) return JSON.stringify({ success: false, active: false, message: "Không thể khởi tạo dữ liệu điểm danh" });
     }
     const vip=readVipProgress(nk,ctx.userId,monetizationMode(ctx));
     return JSON.stringify(Object.assign({ success: true }, vipCheckinStatus(nk,checkinStatusFor(stored.state, selected.campaign, selected.window),vip.level)));
@@ -254,15 +254,15 @@ const dailyCheckinClaim: nkruntime.RpcFunction = (ctx, _logger, nk, payload): st
 
 function dailyCheckinClaimPlan(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:string,operation:EconomyProfileCommand|null):string {
     let req: any = {};
-    try { req = JSON.parse(payload || "{}"); } catch (_e) { return JSON.stringify({ success: false, message: "Invalid request" }); }
+    try { req = JSON.parse(payload || "{}"); } catch (_e) { return JSON.stringify({ success: false, message: "Dữ liệu yêu cầu không hợp lệ" }); }
     const config = checkinConfig(nk);
     const now = Date.now();
     const accountCreatedAtMs = checkinAccountCreatedAtMs(nk, ctx.userId, now);
     const serverOpenedAtMs = checkinServerOpenedAtMs(nk, accountCreatedAtMs);
     const selected = checkinSelectCampaign(config, now, accountCreatedAtMs, serverOpenedAtMs);
-    if (!selected) return JSON.stringify({ success: false, message: "No check-in campaign is active", active: false });
+    if (!selected) return JSON.stringify({ success: false, message: "Hiện không có chiến dịch điểm danh nào đang mở", active: false });
     if (req.campaign_id && String(req.campaign_id) !== selected.campaign.campaign_id) {
-        return JSON.stringify({ success: false, message: "Check-in campaign has changed; refresh and try again" });
+        return JSON.stringify({ success: false, message: "Chiến dịch điểm danh đã thay đổi; vui lòng tải lại và thử lại" });
     }
     if(operation)operation.checkinWindow={starts_at_ms:selected.window.start_ms,ends_at_ms:selected.window.end_ms,
         duration_days:selected.campaign.duration_days,legacy_migration:selected.campaign.start_mode==='account_created'};
@@ -272,29 +272,29 @@ function dailyCheckinClaimPlan(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload
     ]);
     const profileObject = objects.find((o: any) => o.collection === "player_profiles");
     const inventoryObject = objects.find((o: any) => o.collection === "player_inventory");
-    if (!profileObject || !inventoryObject) return JSON.stringify({ success: false, message: "Player data is incomplete" });
+    if (!profileObject || !inventoryObject) return JSON.stringify({ success: false, message: "Dữ liệu người chơi chưa đầy đủ" });
     const stored = checkinReadState(nk, ctx.userId, selected.campaign, selected.window);
     const state = stored.state;
     const authoritativeVip=readVipProgress(nk,ctx.userId,monetizationMode(ctx));
     const status = vipCheckinStatus(nk,checkinStatusFor(state, selected.campaign, selected.window),authoritativeVip.level);
     const requestedDay = Math.floor(Number(req.day || 0));
-    if (requestedDay <= 0 || requestedDay > status.today_day) return JSON.stringify({ success: false, message: "Reward is not available yet", state: status });
-    if (status.claimed_days.indexOf(requestedDay) >= 0) return JSON.stringify({ success: false, message: "Reward was already claimed", state: status });
+    if (requestedDay <= 0 || requestedDay > status.today_day) return JSON.stringify({ success: false, message: "Phần thưởng chưa thể nhận lúc này", state: status });
+    if (status.claimed_days.indexOf(requestedDay) >= 0) return JSON.stringify({ success: false, message: "Phần thưởng đã được nhận", state: status });
     let claimMode = "";
     if (requestedDay === status.today_day && status.can_claim_today) claimMode = "free";
     else if (requestedDay === status.earliest_missed_day && status.can_catchup) claimMode = "catchup";
-    else return JSON.stringify({ success: false, message: "Earlier missed rewards must be claimed first", state: status });
+    else return JSON.stringify({ success: false, message: "Cần nhận bù các ngày bỏ lỡ trước đó", state: status });
     const day = selected.campaign.days.find((entry: any) => Math.floor(Number(entry.day)) === requestedDay);
-    if (!day || !Array.isArray(day.grants)) return JSON.stringify({ success: false, message: "Invalid reward configuration" });
+    if (!day || !Array.isArray(day.grants)) return JSON.stringify({ success: false, message: "Cấu hình phần thưởng không hợp lệ" });
     const profile = profileObject.value || {};
     const inventoryValue = inventoryObject.value || { items: [] };
     const items = Array.isArray(inventoryValue.items) ? inventoryValue.items : [];
     const cost = claimMode === "catchup" ? status.catchup_gem_cost : 0;
     profile.resources = profile.resources || {};
-    if (Number(profile.resources.gems || 0) < cost) return JSON.stringify({ success: false, message: "Not enough gems for catch-up", gem_cost: cost, state: status });
+    if (Number(profile.resources.gems || 0) < cost) return JSON.stringify({ success: false, message: "Không đủ Ngọc để điểm danh bù", gem_cost: cost, state: status });
     profile.resources.gems = Math.max(0, Number(profile.resources.gems || 0) - cost);
     const grants = checkinApplyGrants(nk, profile, items, vipScaleRewardGrants(nk,day.grants,authoritativeVip.level));
-    if (!grants) return JSON.stringify({ success: false, message: "Invalid reward configuration" });
+    if (!grants) return JSON.stringify({ success: false, message: "Cấu hình phần thưởng không hợp lệ" });
     const claimDate = checkinDayText(checkinLocalDay(now));
     const nextState = { campaign_id: selected.campaign.campaign_id, started_at_ms: selected.window.start_ms,
         claimed_days: status.claimed_days.concat([requestedDay]), last_claim_date: claimDate,
@@ -312,11 +312,11 @@ function dailyCheckinClaimPlan(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload
         { collection: "player_inventory", key: "items", userId: ctx.userId, value: inventoryValue, permissionRead: 1, permissionWrite: 0, version: inventoryObject.version },
         { collection: "player_daily_checkin", key: stored.key, userId: ctx.userId, value: nextState, permissionRead: 1, permissionWrite: 0, version: stored.object ? stored.object.version : "*" }
     ]);
-    if (writes.length !== 3) return JSON.stringify({ success: false, message: "Could not persist check-in reward" });
+    if (writes.length !== 3) return JSON.stringify({ success: false, message: "Không thể lưu phần thưởng điểm danh" });
     const persisted = nk.storageRead([{ collection: "player_daily_checkin", key: stored.key, userId: ctx.userId }]);
     if (persisted.length !== 1 || !Array.isArray(persisted[0].value.claimed_days)
         || persisted[0].value.claimed_days.indexOf(requestedDay) < 0) {
-        return JSON.stringify({ success: false, message: "Check-in reward was not persisted" });
+        return JSON.stringify({ success: false, message: "Chưa xác nhận được lưu phần thưởng điểm danh" });
     }
     return JSON.stringify(response);
 }

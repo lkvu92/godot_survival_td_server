@@ -15,6 +15,7 @@ from redis_leader import LeaseError, RedisClient, WorkerLeader, RELEASE_SCRIPT, 
 
 
 class FakeRedis:
+    timeout = 2
     def __init__(self, clock=time.monotonic):
         self.clock = clock
         self.values = {}
@@ -40,6 +41,8 @@ class FakeRedis:
             if self.values.get(key, (None,))[0] != token:
                 return 0
             if script == RENEW_SCRIPT:
+                if round((self.values[key][1]-now)*1000) < args[1]:
+                    return 0
                 self.values[key] = (token, now + args[0] / 1000)
                 self.renewed.set()
             elif script == RELEASE_SCRIPT:
@@ -50,6 +53,78 @@ class FakeRedis:
 
 
 class WorkerLeaseTests(unittest.TestCase):
+    def test_expired_provisional_lock_cannot_replace_new_owner(self):
+        now = [0]
+        redis = FakeRedis(lambda: now[0])
+        leader = WorkerLeader(redis, "job", "old", clock=redis.clock)
+        original = redis.command
+        def intercept(*parts):
+            if parts[0] == "EVAL":
+                self.assertEqual(redis.values["job"][1], 2)
+                now[0] = 3
+                self.assertEqual(original("SET", "job", "new", "NX", "PX", 60000), "OK")
+            return original(*parts)
+        with patch.object(redis, "command", side_effect=intercept):
+            self.assertFalse(leader.allowed())
+        leader.__exit__()
+        self.assertEqual(redis.values["job"], ("new", 63))
+
+    def test_lost_confirmation_does_not_grant_local_permission(self):
+        redis = FakeRedis()
+        leader = WorkerLeader(redis, "job", "old")
+        original = redis.command
+        def intercept(*parts):
+            result = original(*parts)
+            if parts[:2] == ("EVAL", RENEW_SCRIPT):
+                raise LeaseError("lost confirmation")
+            return result
+        with patch.object(redis, "command", side_effect=intercept):
+            with self.assertRaises(LeaseError):
+                leader.allowed()
+        self.assertFalse(leader.renew())
+        self.assertNotIn("job", redis.values)
+        successor = WorkerLeader(redis, "job", "new")
+        self.assertTrue(successor.allowed())
+        self.assertFalse(leader.allowed())
+        leader.__exit__()
+        self.assertTrue(redis.values["job"][0].startswith("new:"))
+
+    def test_lost_confirmation_and_cleanup_failure_wait_for_expiry(self):
+        now = [0]
+        redis = FakeRedis(lambda: now[0])
+        leader = WorkerLeader(redis, "job", "old", clock=redis.clock)
+        original = redis.command
+        releases = []
+        def intercept(*parts):
+            if parts[:2] == ("EVAL", RELEASE_SCRIPT):
+                releases.append(parts[4])
+                raise LeaseError("cleanup failed")
+            result = original(*parts)
+            if parts[:2] == ("EVAL", RENEW_SCRIPT):
+                raise LeaseError("lost confirmation")
+            return result
+        with patch.object(redis, "command", side_effect=intercept):
+            with self.assertRaisesRegex(LeaseError, "^Scheduler skipped: Redis coordination unavailable$"):
+                leader.allowed()
+        self.assertEqual(releases, [redis.values["job"][0]])
+        leader.__exit__()
+        successor = WorkerLeader(redis, "job", "new", clock=redis.clock)
+        self.assertFalse(successor.allowed())
+        now[0] = 61
+        self.assertTrue(successor.allowed())
+
+    def test_renewal_boundary_and_late_delivery(self):
+        for elapsed, expected in [(17, True), (17.001, False), (28, False)]:
+            with self.subTest(elapsed=elapsed):
+                now = [0]
+                redis = FakeRedis(lambda: now[0])
+                leader = WorkerLeader(redis, "job", "sv1", clock=redis.clock)
+                self.assertTrue(leader.allowed())
+                now[0] = elapsed
+                self.assertEqual(leader.renew(), expected)
+                self.assertEqual(redis.values["job"][1], elapsed+60 if expected else 60)
+                self.assertEqual(leader.allowed(), expected)
+
     def test_contending_nodes_allow_only_one_leader(self):
         redis = FakeRedis()
         leaders = [WorkerLeader(redis, "lock:worker:mail", "sv" + str(i)) for i in range(5)]
@@ -121,6 +196,7 @@ class WorkerLeaseTests(unittest.TestCase):
         redis = FakeRedis()
         with WorkerLeader(redis, "job", "sv1", ttl_sec=1, renew_sec=0.05) as leader:
             self.assertTrue(leader.allowed())
+            redis.renewed.clear()
             # Simulates the scheduler thread blocked inside a synchronous RPC.
             self.assertTrue(redis.renewed.wait(2))
         self.assertNotIn("job", redis.values)

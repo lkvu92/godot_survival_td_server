@@ -15,6 +15,49 @@ SPEC.loader.exec_module(runtime)
 
 
 class RuntimeSecretsTests(unittest.TestCase):
+    def test_settlement_preflight(self):
+        key = "C309_SETTLEMENT_PREFLIGHT"
+        for value, expected in [(None, "false"), ("false", "false"), ("true", "true"), ("TRUE", "true")]:
+            env = self.env()
+            if value is not None:
+                env[key] = value
+            values = runtime.make_config(env)["runtime"]["env"]
+            self.assertEqual([v for v in values if v.startswith(key+"=")], [key+"="+expected])
+        for value in ("", "0", "yes", "true\n", "true "):
+            with self.assertRaises(runtime.ConfigError):
+                runtime.make_config({**self.env(), key:value})
+
+    def test_window_key_is_isolated(self):
+        base=dict(self.env(),NODE_ID="node1",APP_ENVIRONMENT="develop",RPC_INGRESS_METRICS="true")
+        self.assertFalse(any(s.startswith("C309_WINDOW_") for s in runtime.make_config(base)["runtime"]["env"]))
+        env=dict(base,C309_WINDOW_KEY="ab"*32)
+        self.assertIn("C309_WINDOW_NODE=node1",runtime.make_config(env)["runtime"]["env"])
+        for edit in [dict(APP_ENVIRONMENT="production"),dict(APP_ENVIRONMENT="sandbox"),
+                     dict(NODE_ID=""),dict(RPC_INGRESS_METRICS="false"),dict(C309_WINDOW_KEY="bad"),
+                     dict(NAKAMA_SERVER_KEY=env["C309_WINDOW_KEY"])]:
+            with self.assertRaises(runtime.ConfigError):
+                runtime.make_config({**env,**edit})
+
+    def test_c309_node_capacity(self):
+        env = dict(self.env(), NODE_ID="fixture")
+        baseline = runtime.make_config(env)
+        self.assertEqual(baseline["database"]["max_open_conns"], 20)
+        self.assertNotIn("max_message_size_bytes", baseline["socket"])
+        self.assertFalse(baseline["session"]["single_socket"])
+        self.assertTrue(runtime.make_config({**env,"NAKAMA_RT_SINGLE_SOCKET":"true"})["session"]["single_socket"])
+        with self.assertRaises(runtime.ConfigError):
+            runtime.make_config({**env,"NAKAMA_RT_SINGLE_SOCKET":"yes"})
+        env.update(NAKAMA_DB_MAX_OPEN="10", NAKAMA_DB_MAX_IDLE="2",
+                   NAKAMA_RT_MAX_BYTES="4096", NAKAMA_RT_QUEUE="16")
+        tuned = runtime.make_config(env)
+        self.assertEqual(tuned["database"]["max_idle_conns"], 2)
+        self.assertEqual(tuned["socket"]["max_message_size_bytes"], 4096)
+        self.assertEqual(tuned["socket"]["outgoing_queue_size"], 16)
+        for key, invalid in [("NAKAMA_DB_MAX_IDLE","11"),("NAKAMA_RT_QUEUE","-1"),
+                             ("NAKAMA_RT_MAX_BYTES","0"),("RPC_INGRESS_METRICS","typo")]:
+            with self.assertRaises(runtime.ConfigError):
+                runtime.make_config({**env,key:invalid})
+
     def test_bootstrap_boolean_is_strict_and_forwarded(self):
         env = self.env()
         self.assertIn('DB_SCHEMA_BOOTSTRAP_ENABLED=true', runtime.make_config(env)['runtime']['env'])

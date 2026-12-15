@@ -41,3 +41,48 @@ test('pending never finalizes, and provider errors do not invent success or eras
  await recoverJob({job,key,packageName:pkg,publisher:{purchases:{productsv2:{getproductpurchasev2:async()=>{throw Error('private URL/token');}}}},bridge});
  assert.equal(events[0].action,'retry');assert.equal(events[0].reason,'PROVIDER_RETRY');assert(!JSON.stringify(events).includes('private'));
 });
+
+test('prepared evidence gates provider calls and is not proof of settlement',async()=>{
+  const original_order={id:'order',user_id:'buyer',product_id:'sku',platform:'android',target_server_id:'s001',
+    target_generation:1,fulfillment_type:'consumable',reward_snapshot:[{quantity:1}]};
+  for(const prepare of ['throw',false,undefined,true]){
+    const events=[];
+    const job={...sealToken(token,key),package_name:pkg,lease_id:'lease'};
+    const publisher={purchases:{productsv2:{getproductpurchasev2:async()=>({data:purchased})},products:{
+      get:async()=>{events.push('recheck');return {data:{purchaseState:1}};},
+      consume:async()=>events.push('consume'),acknowledge:async()=>events.push('ack')
+    }}};
+    let evidence;
+    await recoverJob({job,key,packageName:pkg,publisher,
+      prepareDelivery:async record=>{
+        evidence=record;
+        events.push('prepare');
+        if(prepare==='throw')throw Error('write failed');
+        return prepare;
+      },
+      bridge:async body=>{
+        events.push(body.verified?.state||body.action);
+        return {delivered:true,fulfillment_type:'consumable',original_order};
+      }});
+    assert.deepEqual(evidence,{token_hash:job.token_hash,verified:normalizePurchase(purchased,pkg),original_order});
+    assert.deepEqual(events,prepare===true?['PURCHASED','prepare','recheck','CANCELED']:['PURCHASED','prepare','retry']);
+  }
+});
+test('missing or mismatched original order cannot reach storage or provider finalization',async()=>{
+  const job={...sealToken(token,key),package_name:pkg,lease_id:'lease'};
+  const valid={id:'order',user_id:'buyer',product_id:'sku',platform:'android',target_server_id:'s001',
+    target_generation:1,fulfillment_type:'consumable',reward_snapshot:[{quantity:1}]};
+  for(const original_order of [undefined,{...valid,user_id:'other'},{...valid,id:'other'},
+      {...valid,target_generation:0},{...valid,reward_snapshot:[]},{...valid,product_id:'other'}]){
+    const events=[];
+    await recoverJob({job,key,packageName:pkg,
+      publisher:{purchases:{productsv2:{getproductpurchasev2:async()=>({data:purchased})},
+        products:{get:async()=>events.push('provider')}}},
+      prepareDelivery:async()=>events.push('store'),
+      bridge:async body=>{
+        events.push([body.action,body.include_order]);
+        return {delivered:true,fulfillment_type:'consumable',original_order};
+      }});
+    assert.deepEqual(events,[['apply',true],['retry',undefined]]);
+  }
+});

@@ -3,10 +3,37 @@ const root=path.join(__dirname,'..');
 const heroes=JSON.parse(fs.readFileSync(path.join(root,'data/heroes.json'),'utf8'));
 const progression=JSON.parse(fs.readFileSync(path.join(root,'data/progression.json'),'utf8'));
 const ctx=vm.createContext({parseJsonb:x=>x,parseJsonObject:x=>typeof x==='string'?JSON.parse(x):x});
-for(const file of ['progression_rpc','player_rpc'])vm.runInContext(fs.readFileSync(path.join(root,'nakama/data/modules/build',file+'.js'),'utf8'),ctx);
+for(const file of ['seed','progression_rpc','player_rpc'])vm.runInContext(fs.readFileSync(path.join(root,'nakama/data/modules/build',file+'.js'),'utf8'),ctx);
 const calc=vm.runInContext('progressionHeroAttributes',ctx),canonical=vm.runInContext('canonicalHeroStates',ctx);
-const nk={sqlQuery(sql,args){return JSON.parse(JSON.stringify(sql.includes("FROM game_config")?[{value:progression}]:sql.includes('WHERE id')?heroes.filter(h=>h.id===args[0]):heroes));}};
+const configured={sqlQuery(sql,args){return JSON.parse(JSON.stringify(sql.includes("FROM game_config")?[{value:progression}]:sql.includes('WHERE id')?heroes.filter(h=>h.id===args[0]):heroes));}};
 const near=(a,b)=>assert(Math.abs(a-b)<Math.max(1,Math.abs(b))*1e-9,`${a} != ${b}`);
+// C239 Balance X takes precedence for configured rows. Retain the C238
+// endpoint checks below for the supported legacy path without bands.
+const nk={sqlQuery(sql,args){
+ const rows=configured.sqlQuery(sql,args);
+ if(!sql.includes('FROM game_config'))for(const row of rows)delete row.balance_x;
+ return rows;
+}};
+for(const hero of heroes){
+ assert(hero.balance_x.length>0);
+ for(const level of [1,30,31,50,51,70]){
+  const a=calc(configured,hero.id,level);
+  const band=hero.balance_x.find(b=>b.from_level<=level&&level<=b.to_level);
+  const caps={crit_rate:[0,1],crit_damage:[1,10],regen_percent_per_10s:[0,.1],luck:[0,70]};
+  for(const [key,growth] of Object.entries(hero.level_up_stats)){
+   const expected=(hero.attributes[key]||0)+level*growth*(band?.factor??1);
+   const [min,max]=caps[key]||[-Infinity,Infinity];
+   near(a[key],Math.max(min,Math.min(max,expected)));
+  }
+  const input={heroes:[{hero_id:hero.id,owned:true,level,exp:123,current_attribute:{hp:-1}}]};
+  const loaded=canonical(configured,input).find(row=>row.hero_id===hero.id);
+  near(loaded.current_attribute.hp,a.hp);
+  near(loaded.current_attribute.attack_speed,a.attack_speed);
+  assert.equal(loaded.exp,123);
+  assert.equal(loaded.level,level);
+ }
+}
+console.log('PASS C239 configured hero growth and profile refresh: five heroes at levels 1,30,31,50,51,70');
 const sharedHero=JSON.parse(JSON.stringify(heroes[4]));
 const sharedNk={sqlQuery(sql){return sql.includes('FROM game_config')?[{value:progression}]:[{attributes:sharedHero.attributes,level_up_stats:sharedHero.level_up_stats}];}};
 const originalBase=JSON.stringify(sharedHero.attributes);

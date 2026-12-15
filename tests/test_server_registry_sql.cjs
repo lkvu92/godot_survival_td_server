@@ -5,7 +5,7 @@ if(!pg||!port)throw Error('Set SEED_TEST_PSQL and SEED_TEST_PORT for a disposabl
 const schema='server_registry_test_'+Date.now();
 if(!/^server_registry_test_\d+$/.test(schema))throw Error('Invalid disposable schema');
 function execute(sql,args=[],csv=false){
-  const bound=sql.replace(/\$(\d+)\b/g,(_,n)=>{
+  const bound=sql.replaceAll('log_economy.',schema+'.').replace(/\$(\d+)\b/g,(_,n)=>{
     const v=args[Number(n)-1];if(v===undefined)throw Error('Unbound parameter '+n);
     if(v===null)return 'NULL';if(typeof v==='number')return String(v);if(typeof v==='boolean')return v?'TRUE':'FALSE';
     return "'"+String(v).replace(/'/g,"''")+"'";
@@ -40,6 +40,13 @@ try{
     CREATE TABLE account_link_state(user_id UUID PRIMARY KEY,status TEXT,merged_into UUID);
     CREATE TABLE remote_config_releases(config_version BIGINT PRIMARY KEY);INSERT INTO remote_config_releases VALUES(1);`);
   fn('createServerRegistryTables')(nk);fn('createServerRegistryTables')(nk);
+  // Keep the C277 audit tables and writer in the same disposable schema.
+  const migration=fs.readFileSync(path.join(__dirname,'../migrations/277_admin_audit_atomic.sql'),'utf8');
+  const audit=migration.match(/DO \$audit_tables\$[\s\S]+?END \$audit_tables\$;/);
+  assert(audit,'Missing C277 audit table migration');
+  const writer=migration.match(/CREATE TABLE IF NOT EXISTS log_economy\.admin_audit_event[\s\S]+?END \$\$;/);
+  assert(writer,'Missing C277 audit writer');
+  execute(audit[0].replaceAll('public.',schema+'.')+'\n'+writer[0].replaceAll('log_economy',schema));
   fn('createAccountIdentityTables')(nk);
   const req={server_id:'s002',request_id:'create_s002_test',display_name:'S2 Thanh Phong',config_version:1,opens_at:'2026-01-01T00:00:00Z',allow_new_characters:true,reason:'test fixture'};
   assert.equal(JSON.parse(fn('serverAdminHandler')('create')({userId:account,env:{}},{},nk,JSON.stringify(req))).code,403);
@@ -66,24 +73,22 @@ try{
   assert.equal(nk.sqlQuery('SELECT COUNT(*)::INT AS count FROM server_operation_audit',[])[0].count,2,'replay/conflict cannot append audit mutation');
   assert.equal(JSON.parse(fn('enterGameServer')(ctx,{},nk,JSON.stringify({server_id:'s002',generation:1}))).reason,'SERVER_UNAVAILABLE');
   assert.equal(call('update',{server_id:'s002',expected_revision:2,display_name:'S2 updated',opens_at:req.opens_at,allow_new_characters:true,reason:'update test'}).server.revision,3);
+  execute("UPDATE game_servers SET drain_until='-infinity' WHERE server_id='s002'");
   const enabled=call('enable',{server_id:'s002',expected_revision:3,reason:'enable test'});assert.equal(enabled.server.status,'open');assert.equal(enabled.server.display_name,'S2 updated');assert.equal(enabled.server.placement_id,'primary');
   const currentReplay=call('create',req);assert.equal(currentReplay.server.display_name,'S2 updated');assert.equal(currentReplay.server.status,'open');assert.equal(currentReplay.server.revision,enabled.server.revision);
-  execute("UPDATE game_servers SET active_requests=1 WHERE server_id='s002'");
   assert.equal(call('disable',{server_id:'s002',expected_revision:4,reason:'drain test'}).drained,false);
   assert.equal(call('enable',{server_id:'s002',expected_revision:5,reason:'not drained'}).reason,'REVISION_OR_STATE_CONFLICT');
-  execute("UPDATE game_servers SET active_requests=0 WHERE server_id='s002'");
+  execute("UPDATE game_servers SET drain_until='-infinity',active_requests=0 WHERE server_id='s002'");
   assert.equal(call('enable',{server_id:'s002',expected_revision:5,reason:'drained'}).server.status,'open');
   fn('createServerWeeklyTables')(nk);fn('createServerWeeklyTables')(nk);
   call('create',{...req,server_id:'s001',request_id:'create_s001_test'});
   execute("UPDATE game_servers SET status='open' WHERE server_id IN ('s001','s002')");
   const leaseScope={accountId:account,serverId:'s002',generation:1};
   fn('withServerRequest')(nk,leaseScope,()=>{
-    assert.equal(nk.sqlQuery("SELECT active_requests FROM game_servers WHERE server_id='s002'",[])[0].active_requests,1);
-    execute("UPDATE game_servers SET status='disabled' WHERE server_id='s002'");
+    execute("UPDATE game_servers SET status='disabled',drain_until=NOW()+INTERVAL '10 seconds' WHERE server_id='s002'");
     assert.throws(()=>fn('withServerRequest')(nk,leaseScope,()=>{}),/SERVER_REQUEST_FENCED/);
   });
-  assert.equal(nk.sqlQuery("SELECT active_requests FROM game_servers WHERE server_id='s002'",[])[0].active_requests,0,'existing writer drains and releases after disable');
-  execute("UPDATE game_servers SET status='open' WHERE server_id='s002'");
+  execute("UPDATE game_servers SET status='open',drain_until='-infinity' WHERE server_id='s002'");
   const cfg=JSON.parse(fs.readFileSync(path.join(__dirname,'../data/leaderboard_rewards.json'),'utf8'));
   for(const [sid,score] of [['s001',100],['s002',900]])nk.sqlQuery('SELECT server_weekly_record($1,1,$2::UUID,$3::JSONB,$4,$5::JSONB,1)',[sid,account,JSON.stringify({cultivation_realm:score}),sid,JSON.stringify(cfg)]);
   assert.equal(nk.sqlQuery("SELECT COUNT(*)::INT AS count FROM server_weekly_scores",[])[0].count,2);

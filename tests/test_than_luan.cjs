@@ -5,7 +5,7 @@ let activeConfig=copy(progression),db=new Map(),serial=0,race=null;
 let roll=0,rollCount=0;
 const rng=Object.create(Math);rng.random=()=>{rollCount++;return roll;};
 const c=vm.createContext({Math:rng});
-for(const name of ['character_repository','combat_power','progression_rpc','feature_unlocks'])vm.runInContext(fs.readFileSync(path.join(root,'nakama/data/modules/build',name+'.js'),'utf8'),c);
+for(const name of ['seed','character_repository','combat_power','progression_rpc','feature_unlocks'])vm.runInContext(fs.readFileSync(path.join(root,'nakama/data/modules/build',name+'.js'),'utf8'),c);
 const fn=name=>vm.runInContext(name,c),id=r=>[r.userId,r.collection,r.key].join('/');
 // This harness exercises the supported pre-relational configuration path.
 const base={sqlQuery(sql){if(sql.includes('to_regclass'))return [{cfg_tbl:null,lvl_tbl:null}];if(sql.includes("key='progression'"))return [{value:copy(activeConfig)}];throw Error(sql);},
@@ -38,20 +38,25 @@ battleProfile.than_luan.level=50;assert.equal(battleRow.level,20);
 battleRow.stats.persistent_damage_reduction=999;
 assert.notEqual(activeConfig.than_luan.levels[19].stats.persistent_damage_reduction,999);
 assert.equal(Object.keys(fn('thanLuanBattleSnapshot')({level:29,than_luan:{level:50}},activeConfig.than_luan)).length,0);
+const openingCost=progression.than_luan.levels[1].cost;
+assert.deepEqual(openingCost,{item_id:'law_fragment_low',quantity:4,gold:14});
 let nk=scoped();setup(nk);
 assert(invoke('getThanLuanState',nk).success);assert.equal(read(nk).value.than_luan.level,1);
 const saved=copy([...db]);invoke('getThanLuanState',nk);assert.deepEqual([...db],saved,'Reconcile is idempotent');
 let result=invoke('upgradeThanLuan',nk,{expected_level:1,expected_revision:0,use_charm:false,request_id:'upgrade_1',level:50,profile:{than_luan:{level:50}},cost:{quantity:0},stats:{persistent_damage_reduction:.99}});
-assert(result.success);assert.equal(result.state.level,2);assert.equal(result.state.materials.law_fragment_low,9970,'Forged stats, level and price cannot alter the transaction');
+assert(result.success);assert.equal(result.state.level,2);assert.equal(result.state.materials.law_fragment_low,10000-openingCost.quantity,'Forged stats, level and price cannot alter the transaction');
 const after=copy([...db]);assert(upgrade(nk,1).duplicate);assert.deepEqual([...db],after);
 assert.equal(upgrade(nk,2,'upgrade_1').code,'REQUEST_CONFLICT');assert.equal(upgrade(nk,1,'different_req').code,'LEVEL_CONFLICT');
-let totals={low:30,medium:0,high:0};
+let totals={low:openingCost.quantity,medium:0,high:0},gold=openingCost.gold;
 for(let level=2;level<50;level++){
- const cost=progression.than_luan.levels[level].cost;totals[cost.item_id.replace('law_fragment_','')]+=cost.quantity;
- result=upgrade(nk,level);assert(result.success,'Upgrade '+level);assert.equal(result.state.aura_id,'tl_'+(Math.floor(level/10)+1));
+ const cost=progression.than_luan.levels[level].cost;totals[cost.item_id.replace('law_fragment_','')]+=cost.quantity;gold+=cost.gold;
+ result=upgrade(nk,level);assert(result.success,'Upgrade '+level);
+ for(const [tier,spent] of Object.entries(totals))assert.equal(result.state.materials['law_fragment_'+tier],10000-spent);
+ assert.equal(read(nk).value.resources.gold,1000000000-gold);
+ assert.equal(result.state.aura_id,'tl_'+(Math.floor(level/10)+1));
  for(const [key,factor] of Object.entries({persistent_damage_reduction:.003,dot_damage_reduction:.006,control_duration_reduction:.008}))assert(Math.abs(result.state.stats[key]-(level+1)*factor)<1e-9);
 }
-assert.deepEqual(totals,{low:558,medium:950,high:2215});assert.equal(upgrade(nk,50).code,'MAX_LEVEL');
+assert.deepEqual(totals,{low:180,medium:580,high:4140});assert.equal(upgrade(nk,50).code,'MAX_LEVEL');
 assert.equal(result.state.next,null);assert.equal(result.state.stats.persistent_damage_reduction,.15);
 let other=scoped('s002');setup(other,29);assert.equal(invoke('getThanLuanState',other).state.level,0);assert.equal(upgrade(other,1).code,'FEATURE_LOCKED');
 let p=read(other);p.value.level=30;other.storageWrite([{...p,value:p.value}]);assert.equal(invoke('getThanLuanState',other).state.level,1);
@@ -65,7 +70,7 @@ other=scoped('s004');setup(other,35,1);
 race=()=>{assert(upgrade(other,1,'same_request').success);};
 assert.equal(upgrade(other,1,'same_request').code,'CONFLICT');
 assert(upgrade(other,1,'same_request').duplicate,'Same-request post-commit race replays safely');
-assert.equal(read(other,'player_inventory','items').value.items[0].quantity,9970,'Exactly one debit under a same-request race');
+assert.equal(read(other,'player_inventory','items').value.items[0].quantity,10000-openingCost.quantity,'Exactly one debit under a same-request race');
 // Failed attempts commit costs but preserve level/stats, and replays never reroll.
 const chanceScope=scoped('s005');setup(chanceScope,35,20,[{item_id:'law_fragment_high',quantity:1000},{item_id:'than_luan_boost_charm',quantity:3}]);
 const attempt={expected_level:20,expected_revision:0,use_charm:true,request_id:'failed_attempt'};

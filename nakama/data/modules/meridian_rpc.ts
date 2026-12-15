@@ -384,6 +384,14 @@ function mrdNormalizeBundle(raw: unknown): MeridianBundle {
 }
 
 function mrdReadBundle(nk: nkruntime.Nakama): MeridianBundle | null {
+	const catalog = (nk as any).__c277Catalog;
+	if (catalog && catalog.meridianBundle !== undefined) {
+		return catalog.meridianBundle;
+	}
+	const cacheAndReturn = (bundle: MeridianBundle | null): MeridianBundle | null => {
+		if (catalog) catalog.meridianBundle = bundle;
+		return bundle;
+	};
 	try {
 		const tbl = nk.sqlQuery(
 			"SELECT to_regclass('game_meridian_config') AS cfg, to_regclass('game_meridian_nodes') AS nod",
@@ -405,11 +413,11 @@ function mrdReadBundle(nk: nkruntime.Nakama): MeridianBundle | null {
 				[]
 			);
 			if (cfgRows.length > 0 && conRows.length > 0 && nodeRows.length > 0) {
-				return mrdNormalizeBundle({
+				return cacheAndReturn(mrdNormalizeBundle({
 					config: cfgRows[0],
 					constellations: conRows,
 					nodes: nodeRows,
-				});
+				}));
 			}
 		}
 	} catch (_) {
@@ -421,13 +429,13 @@ function mrdReadBundle(nk: nkruntime.Nakama): MeridianBundle | null {
 		if (rows.length > 0) {
 			const prog = mrdObj(rows[0].value);
 			if (prog.meridian && typeof prog.meridian === "object") {
-				return mrdNormalizeBundle(prog.meridian);
+				return cacheAndReturn(mrdNormalizeBundle(prog.meridian));
 			}
 		}
 	} catch (_) {
 		// Ignore missing progression key
 	}
-	return null;
+	return cacheAndReturn(null);
 }
 
 function mrdOverlayProgression(nk: nkruntime.Nakama, progression: Record<string, unknown>): Record<string, unknown> {
@@ -827,7 +835,7 @@ function rpcAttemptMeridianUnlock(
 	};
 
 	let combatPower: Record<string, unknown> = mrdObj(profile.combat_power);
-	if (typeof readCombatPowerCatalog === "function" && typeof readPlayerCombatPower === "function") {
+	if ((unlockedNow || combatPower.configured !== true) && typeof readCombatPowerCatalog === "function" && typeof readPlayerCombatPower === "function") {
 		try {
 			const catalog = readCombatPowerCatalog(nk);
 			combatPower = readPlayerCombatPower(nk, ctx.userId, profile, catalog);
@@ -927,7 +935,7 @@ function rpcAttemptMeridianUnlock(
 
 	if (unlockedNow && typeof writePlayerLeaderboardRecords === "function") {
 		try {
-			writePlayerLeaderboardRecords(nk, ctx.userId, profile, String(profile.display_name || ""), true, 1);
+			writePlayerLeaderboardRecords(nk, ctx.userId, profile, String(profile.display_name || ""), true, 1, combatPower);
 		} catch (_) {
 			// Best-effort leaderboard update
 		}

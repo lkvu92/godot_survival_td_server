@@ -24,7 +24,7 @@ function pdSummary(nk:nkruntime.Nakama,order:any):any {
       lease_until>NOW() AS leased FROM payment_delivery_jobs WHERE purchase_order_id=$1 OR expected_order_id=$1 ORDER BY updated_at DESC LIMIT 1`,[order.id])[0];
     if(!job)return {payment_state:'UNKNOWN',delivery_state:order.status==='fulfilled'?'DELIVERED_LEGACY':'NOT_STARTED',finalization_state:'UNKNOWN',can_retry:false,reason:'NO_RECOVERABLE_RECEIPT',job_status:'none',attempts:0,last_error:''};
     const proof=pdProof(nk,order,job.token_hash);
-    const blocked=['blocked','complete'].includes(job.status)||['CANCELED','VOIDED','PENDING'].includes(job.payment_state)||proof.inconsistent;
+    const blocked=job.last_error==='PARTIAL_REFUND_REVIEW'||['blocked','complete'].includes(job.status)||['CANCELED','VOIDED','PENDING'].includes(job.payment_state)||proof.inconsistent;
     return {payment_state:job.payment_state,delivery_state:proof.inconsistent?'REVIEW_REQUIRED':proof.complete?(proof.mail&&!proof.claimed?'DELIVERED_AWAITING_CLAIM':'DELIVERED'):proof.marker?'REPAIR_COMPLETION':'NOT_STARTED',
       finalization_state:job.finalized_at?'FINALIZED':job.delivery_completed_at?'ACK_PENDING':'NOT_STARTED',can_retry:!blocked&&!job.leased,
       reason:proof.inconsistent?'INCONSISTENT_DELIVERY':job.leased?'DELIVERY_IN_PROGRESS':blocked?'NOT_RETRYABLE':'VERIFY_AND_CONTINUE',job_status:job.status,attempts:Number(job.attempts),last_error:job.last_error};
@@ -111,7 +111,7 @@ const googlePlayDelivery:nkruntime.RpcFunction=(ctx,logger,nk,payload)=>{
         const job=nk.sqlQuery('SELECT * FROM payment_delivery_jobs WHERE token_hash=$1 AND lease_id=$2 AND lease_until>NOW()',[hash,String(req.lease_id||'')])[0];
         if(!job)return pdError(409,'STALE_DELIVERY_LEASE');
         if(req.action==='apply'){
-            try{return JSON.stringify({success:true,...pdApply(ctx,logger,nk,job,req.verified)});}
+            try{return JSON.stringify({success:true,...pdPreparedResult(nk,job,req,pdApply(ctx,logger,nk,job,req.verified))});}
             catch(error){const reason=String(error).replace(/^Error: /,'');const transient=['DELIVERY_RETRY_REQUIRED','ORIGINAL_SERVER_UNAVAILABLE','SERVER_REQUEST_FENCED'].includes(reason);
               pdFinish(nk,job,transient?'retry':'review',/^[A-Z_]{3,100}$/.test(reason)?reason:'DELIVERY_REVIEW_REQUIRED');return JSON.stringify({success:true,delivered:false,review:!transient});}
         }
@@ -136,7 +136,7 @@ function pdAdmin(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:string,retry:
     if(typeof req.reason!=='string'||req.reason.trim().length<5||req.reason.length>500)return pdError(400,'REASON_REQUIRED');
     if(!summary.can_retry)return pdError(409,summary.reason);
     const rows=nk.sqlQuery(`WITH queued AS (UPDATE payment_delivery_jobs SET status='queued',next_attempt_at=NOW(),last_error='',revision=revision+1,updated_at=NOW()
-      WHERE (purchase_order_id=$1 OR expected_order_id=$1) AND status IN ('queued','retry','review','delivered') AND payment_state NOT IN ('CANCELED','VOIDED','PENDING')
+      WHERE (purchase_order_id=$1 OR expected_order_id=$1) AND status IN ('queued','retry','review','delivered') AND last_error<>'PARTIAL_REFUND_REVIEW' AND payment_state NOT IN ('CANCELED','VOIDED','PENDING')
       AND (lease_until IS NULL OR lease_until<NOW()) AND NOT EXISTS(SELECT 1 FROM store_purchase_voids v WHERE v.token_hash=payment_delivery_jobs.token_hash)
       RETURNING token_hash,revision)
       INSERT INTO payment_delivery_audit(actor,action,order_id,token_hash,reason,job_revision) SELECT $2,'admin_retry',$1,token_hash,$3,revision FROM queued RETURNING id`,[order.id,ctx.userId,req.reason.trim()]);
@@ -144,3 +144,18 @@ function pdAdmin(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:string,retry:
 }
 function rpcAdminOrderRecovery(c:nkruntime.Context,_l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {return pdAdmin(c,n,p,false);}
 function rpcAdminOrderFulfill(c:nkruntime.Context,_l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {return pdAdmin(c,n,p,true);}
+
+// Internal delivery bridge only. Never export mutable settlement fields or token envelopes.
+function pdPreparedResult(nk:nkruntime.Nakama,job:any,req:any,result:any):any {
+    if(!result.delivered || req.include_order!==true)return result;
+    const rows=nk.sqlQuery(`SELECT row_to_json(original)::text AS snapshot FROM (
+      SELECT id,user_id,product_id,reward_snapshot,fulfillment_type,platform,store_product_id,
+             target_server_id,target_generation,vip_exp::text AS vip_exp,vip_environment,
+             created_at AT TIME ZONE 'UTC' AS created_utc,expires_at AT TIME ZONE 'UTC' AS expires_utc
+      FROM monetization_purchase_orders WHERE id=$1 AND user_id=$2 AND status='fulfilled'
+        AND purchase_token_hash=$3 AND transaction_id=$4
+    ) original`,[req.verified.order_id,req.verified.user_id,job.token_hash,req.verified.transaction_id]);
+    if(rows.length!==1)throw Error('DELIVERY_RETRY_REQUIRED');
+    result.original_order=JSON.parse(rows[0].snapshot);
+    return result;
+}

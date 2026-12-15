@@ -37,7 +37,7 @@ Retain markers while event/version/occurrence identities can be reused. Keep com
 
 Flag-off keeps the legacy Storage batch. With LOG_ECONOMY_ENABLED, request requires request_id/event_id/version/occurrence_id/quest_id/track. Receipt adds event_version and retains existing grants/profile/inventory/event view. Same ID survives catalog/VIP drift; changed intent conflicts. New claims keep current campaign requirements and server-selected reward track. Missing DB/migration never falls back to Storage. Publish migrations/runtime before flagged clients; stop affected mutations rather than re-enable an unlogged writer during rollback.
 
-Client EventsDialog passes version from its selected server event. Normal requests may receive normal or VIP; VIP requests only accept VIP. A response with wrong identity/track or uncertain transport keeps the original durable request ID for retry. The service itself grants no local assets.
+Client EventsDialog passes version from its selected server event. Normal requests may receive normal or VIP. With the ledger enabled, explicit VIP requests require VIP eligibility and return VIP_REQUIRED before a new grant if ineligible. The legacy Storage path selects the eligible track on the server. A response with wrong identity/track or uncertain transport keeps the original durable request ID for retry. The service itself grants no local assets.
 
 Deploy compatible runtime to all serving nodes and drain competing legacy writers before enabling a target scope. A mixed old/new writer fleet does not establish complete ledger coverage. No flag or live migration was changed by this work.
 

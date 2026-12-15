@@ -30,6 +30,12 @@ try:
         schema = "campaign_rehearsal_" + uuid.uuid4().hex
         fixture = json.loads(gzip.decompress((ROOT / 'tests/fixtures/campaign_preimport.json.gz').read_bytes()))
         initial = fixture['target']
+        for arc_row in initial['arcs']:
+            if arc_row.get('id') == 'arc_2':
+                arc_row['id'] = 'arc_flame_frontier'
+        for stage_row in initial['stages']:
+            if stage_row.get('arc_id') == 'arc_2':
+                stage_row['arc_id'] = 'arc_flame_frontier'
         assert initial['state']['revision'] == 0 and initial['state']['active_release'] is None
         live_before = rollout.snapshot(conn)
         try:

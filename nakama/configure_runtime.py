@@ -68,6 +68,33 @@ def make_config(env):
     if bootstrap not in ("true", "false"):
         raise ConfigError("Invalid schema bootstrap configuration")
     runtime_env.append("DB_SCHEMA_BOOTSTRAP_ENABLED=" + bootstrap)
+    metrics = str(env.get("RPC_INGRESS_METRICS", "false")).lower()
+    if metrics not in ("true", "false"):
+        raise ConfigError("Invalid RPC_INGRESS_METRICS")
+    runtime_env.append("RPC_INGRESS_METRICS=" + metrics)
+    preflight = str(env.get("C309_SETTLEMENT_PREFLIGHT", "false")).lower()
+    if preflight not in ("true", "false"):
+        raise ConfigError("Invalid C309_SETTLEMENT_PREFLIGHT")
+    runtime_env.append("C309_SETTLEMENT_PREFLIGHT=" + preflight)
+    window_key = env.get("C309_WINDOW_KEY") or ""
+    if window_key:
+        if (metrics != "true" or not env.get("NODE_ID") or env.get("APP_ENVIRONMENT") not in ("develop","test")
+                or not re.fullmatch(r"[0-9a-f]{64}",window_key)
+                or any(str(v).lower()==window_key for k,v in env.items() if k!="C309_WINDOW_KEY")):
+            raise ConfigError("Invalid C309_WINDOW_KEY or incompatible measurement environment")
+        runtime_env.extend(["C309_WINDOW_KEY="+window_key,"C309_WINDOW_NODE="+env["NODE_ID"]])
+    read_mode = str(env.get("C309_READ_MODE", "off"))
+    if read_mode not in ("off", "observe", "enforce") or (
+        read_mode != "off" and str(env.get("ACCOUNT_IDENTITY_ENABLED", "")).lower() != "true"
+    ):
+        raise ConfigError("Invalid C309_READ_MODE or missing Identity")
+    runtime_env.append("C309_READ_MODE=" + read_mode)
+    integrity = str(env.get("C309_INTEGRITY_MODE", "off"))
+    if integrity not in ("off", "observe", "enforce") or (
+        integrity != "off" and env.get("APP_ENVIRONMENT") != "production"
+    ):
+        raise ConfigError("Invalid C309_INTEGRITY_MODE or non-production environment")
+    runtime_env.append("C309_INTEGRITY_MODE=" + integrity)
     c277_names = ["LOG_ECONOMY_ENABLED", "LOG_EVENT_PROGRESS_ENABLED", "LOG_MATCH_SESSIONS_ENABLED",
                   "LOG_COMBAT_POUCH_LEDGER_ENABLED", "LOG_CAMPAIGN_DURABLE_ENABLED",
                   "LOG_CAMPAIGN_WAVE_SHADOW_ENABLED", "LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED", "LOG_SCOPE_ADMISSION_ENABLED"]
@@ -117,7 +144,24 @@ def make_config(env):
         if not re.fullmatch(r"[A-Za-z0-9_-]{1,16}", node):
             raise ConfigError("Invalid NODE_ID")
         config["name"] = node
-        config["database"].update({"max_open_conns": 20, "max_idle_conns": 5})
+        single_socket = env.get("NAKAMA_RT_SINGLE_SOCKET", "false")
+        if single_socket not in ("true", "false"):
+            raise ConfigError("Invalid NAKAMA_RT_SINGLE_SOCKET")
+        config["session"]["single_socket"] = single_socket == "true"
+        def budget(name, default, minimum, maximum):
+            value = str(env.get(name) or default)
+            if not re.fullmatch(r"[0-9]{1,9}", value) or not minimum <= int(value) <= maximum:
+                raise ConfigError("Invalid node budget: " + name)
+            return int(value)
+        opened = budget("NAKAMA_DB_MAX_OPEN", 20, 1, 150)
+        idle = budget("NAKAMA_DB_MAX_IDLE", 5, 0, opened)
+        config["database"].update({"max_open_conns": opened, "max_idle_conns": idle})
+        for name, field, ceiling in (
+            ("NAKAMA_RT_MAX_BYTES", "max_message_size_bytes", 8388608),
+            ("NAKAMA_RT_QUEUE", "outgoing_queue_size", 65535),
+        ):
+            if env.get(name) not in (None, ""):
+                config["socket"][field] = budget(name, "", 1, ceiling)
     return config
 
 

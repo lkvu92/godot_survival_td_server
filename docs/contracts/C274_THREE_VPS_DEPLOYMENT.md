@@ -1,6 +1,6 @@
 # C274 Three VPS deployment and recovery
 
-Version: 1.2.0 | Status: IN_PROGRESS | Updated: 2026-11-12
+Version: 1.3.0 | Status: IN_PROGRESS | Updated: 2026-12-15
 
 ## Scope and authority
 
@@ -40,6 +40,10 @@ Verifier-to-Nakama, identity-to-Nakama, private verification/Google-proof and sw
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.3.0 | 2026-12-15 | Optional WORKER_REDIS_USERNAME selects Redis ACL AUTH with REDIS_PASSWORD on all three schedulers. Empty username preserves legacy AUTH. Named authentication requires endpoint and password and never retries as default. No RPC, gameplay or offline changes. |
+| 1.2.3 | 2026-12-15 | On lost initial confirmation, attempt one bounded release with the provisional token. Never dispatch on an ambiguous response. Keep heartbeat failure handling separate because a job can already be in flight. |
+| 1.2.2 | 2026-12-15 | First acquire a provisional SET NX PX lease capped at one socket timeout. Require atomic token and positive TTL validation before extending to full TTL and dispatching work. |
+| 1.2.1 | 2026-12-15 | Heartbeats require Redis PTTL in the atomic token check. Reject when remaining TTL falls below the full lease minus one heartbeat interval and socket timeout, with a minimum of 1 ms. No RPC or DB schema change. |
 | 1.2.0 | 2026-11-12 | Stable callback/account gateway ingress, service-aware readiness selection, raw signed forwarding and no replay after dispatch; provider cutover pending |
 | 1.1.0 | 2026-11-11 | Add configured two-host candidates and bounded, fenced transport-only bootstrap fallback; retain legacy response compatibility, no blanket mutation/auth/identity retries |
 | 1.0.0 | 2026-11-11 | Initial implementation contract; fixed three VPS topology, node deployment, leadership, backup and client routing |

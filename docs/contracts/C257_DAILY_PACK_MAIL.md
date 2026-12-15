@@ -1,4 +1,4 @@
-﻿# C257 — Thưởng gói ngày qua hộp thư
+# C257 — Thưởng gói ngày qua hộp thư
 
 Version 0.2.1 · IMPLEMENTED / SCOPED TEST · 05/11/2026
 
@@ -19,6 +19,7 @@ Kiểm chứng 05/11/2026: `node server/tests/test_daily_pack_entitlements.cjs`,
 Phạm vi vận hành trước đây chưa được mở rộng bởi sửa regression này: chưa chứng nhận riêng luồng gói ngày qua Nakama thật/Godot; item Hạ cần có trong snapshot đã publish; API/dashboard truy vết D2 không được nghiệm thu trong thay đổi test này.
 
 ## Changelog
+- 0.2.2 — 2026-12-15: `MonetizationService.claim_daily_pack` phát hiện `mail_id` từ C257 để gọi `MailService.invalidate()` và bỏ qua `load_player_profile` thừa sau khi nhận gói ngày; `PacksDialog` bật feedback tức thì trước khi await.
 - 0.2.1 — 05/11/2026: chuyển test entitlement sang phát/nhận thư thực, kiểm tra đúng một lần và CAS; cập nhật test catalog bình 5 thể lực; suite server tổng PASS.
 - 0.2.0 — triển khai claim qua thư, quy đổi theo 15/5.
 - 0.1.0 — contract dự thảo.

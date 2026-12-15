@@ -28,7 +28,8 @@ function createServerRegistryTables(nk: nkruntime.Nakama): void {
         actor_id UUID NOT NULL, action TEXT NOT NULL, reason TEXT NOT NULL,
         before_revision BIGINT, after_revision BIGINT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
-    ALTER TABLE game_servers ADD COLUMN IF NOT EXISTS active_requests INT NOT NULL DEFAULT 0 CHECK(active_requests>=0);`, []);
+    ALTER TABLE game_servers ADD COLUMN IF NOT EXISTS active_requests INT NOT NULL DEFAULT 0 CHECK(active_requests>=0);
+    ALTER TABLE game_servers ADD COLUMN IF NOT EXISTS drain_until TIMESTAMPTZ NOT NULL DEFAULT '-infinity';`, []);
     nk.sqlExec(`ALTER TABLE game_servers
       ADD COLUMN IF NOT EXISTS exp_multiplier_bps INT NOT NULL DEFAULT 10000 CHECK(exp_multiplier_bps BETWEEN 10000 AND 100000),
       ADD COLUMN IF NOT EXISTS level_cap INT NOT NULL DEFAULT 99 CHECK(level_cap BETWEEN 99 AND 200),
@@ -37,11 +38,10 @@ function createServerRegistryTables(nk: nkruntime.Nakama): void {
 }
 
 function withServerRequest<T>(nk:nkruntime.Nakama,context:GameServerContext,action:()=>T):T {
-    const lease=nk.sqlQuery(`UPDATE game_servers SET active_requests=active_requests+1
-        WHERE server_id=$1 AND generation=$2 AND status='open' AND opens_at<=NOW() RETURNING server_id`,[context.serverId,context.generation]);
+    const lease=nk.sqlQuery(`SELECT server_id FROM game_servers
+        WHERE server_id=$1 AND generation=$2 AND status='open' AND opens_at<=NOW()`,[context.serverId,context.generation]);
     if(!lease.length)throw new Error('SERVER_REQUEST_FENCED');
-    try{return action();}
-    finally{nk.sqlExec('UPDATE game_servers SET active_requests=active_requests-1 WHERE server_id=$1 AND active_requests>0',[context.serverId]);}
+    return action();
 }
 
 function serverFailure(reason: string, code: number, message: string): string {
@@ -1372,7 +1372,7 @@ function validatedServer(nk: nkruntime.Nakama, req: any): any {
         return {error:serverFailure('SERVER_REQUIRED',400,'Vui lòng chọn máy chủ.')};
     if (!Number.isSafeInteger(req.generation) || req.generation<1)
         return {error:serverFailure('GENERATION_MISMATCH',409,'Vui lòng chọn lại máy chủ.')};
-    const rows=nk.sqlQuery(`SELECT *, opens_at<=NOW() AS has_opened FROM game_servers WHERE server_id=$1`,[req.server_id]);
+    const rows=nk.sqlQuery(`SELECT server_id, display_name, status, generation, revision, allow_new_characters, opens_at<=NOW() AS has_opened FROM game_servers WHERE server_id=$1`,[req.server_id]);
     if (!rows.length || rows[0].status==='deleted') return {error:serverFailure('SERVER_NOT_FOUND',404,'Máy chủ không tồn tại.')};
     const server=rows[0];
     if (Number(server.generation)!==req.generation) return {error:serverFailure('GENERATION_MISMATCH',409,'Máy chủ đã thay đổi. Vui lòng chọn lại.')};
@@ -1418,6 +1418,15 @@ const enterGameServer: nkruntime.RpcFunction=(ctx,_logger,nk,payload)=>{
     return JSON.stringify({success:true,server_id:server.server_id,generation:Number(server.generation),display_name:server.display_name,revision:Number(server.revision)});
 };
 
+const SERVER_READ_ONLY_RPCS = [
+    'get_daily_pack_status', 'get_element_upgrade_state', 'get_talisman_upgrade_state',
+    'get_monetization_status', 'get_leaderboard_records', 'get_player_avatars',
+    'get_stage_plan', 'get_sweep_options', 'preview_sweep', 'get_than_luan_state',
+    'get_meridian_state', 'get_trial_tower_status', 'get_ruins_status', 'thien_dao_status',
+    'mail_summary', 'mail_list', 'daily_checkin_status', 'event_list',
+    'get_weekly_leaderboard_rewards', 'get_game_config'
+];
+
 // No registry seed or legacy migration at startup. An operator must reconcile S1 first.
 // This guard is activated explicitly when migration has completed; config always validates context.
 function serverAdmissionRpc(id: string, handler: nkruntime.RpcFunction): nkruntime.RpcFunction {
@@ -1445,11 +1454,6 @@ function serverAdmissionRpc(id: string, handler: nkruntime.RpcFunction): nkrunti
                 return serverFailure('AD_TARGET_MISMATCH',409,'Ad session belongs to another character');
         }
         const runtime=characterRuntime(nk,context);
-        try {
-            return withServerRequest(nk,context,()=>handler(ctx,logger,runtime,payload));
-        } catch(error) {
-            if(String(error).indexOf('SERVER_REQUEST_FENCED')>=0)return serverFailure('SERVER_UNAVAILABLE',409,'Máy chủ đã ngừng nhận thao tác.');
-            throw error;
-        }
+        return handler(ctx,logger,runtime,payload);
     };
 }

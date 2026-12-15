@@ -17,17 +17,17 @@
     "actual_settlement_executes_cultivation_level_unlock_and_stage_completion_without_live_roadmap_queries_or_roadmap_mocks"
   ],
   "source_sha256": {
-    "nakama/data/modules/build/resource_rpc.js": "749f342b0bc365c9279d1fb5159385bd0732acfbb67238fab0ae6dadd824f6da",
-    "nakama/data/modules/build/progression_rpc.js": "9575e6bbe0c92cc3030f5d396b0f87f3490d60816a8dbe25f17f251097feb87e",
-    "nakama/data/modules/build/config_rpc.js": "a8bc982f478326a492ca94100339951bdfc6ff31d68029647e75cc4f979234d2",
-    "nakama/data/modules/build/spirit_root_rpc.js": "31f9472dcab2e54a6c713469d3aa606271db68dc1c1696ab9e39160f39b8a1e4",
-    "nakama/data/modules/build/combat_power.js": "e18b5d9be3ce98f96e3b90f4a6f00aa8da21cde71f3b98f56ff7f352152adfa0",
-    "nakama/data/modules/build/enemy_catalog_rpc.js": "a68161d67442b80742ca63b9fdf8d001e6daff9fe256c1829a984360d1abce89",
-    "nakama/data/modules/build/sweep_rpc.js": "7aef0ff7091b859e66287f6b39324916c659839f0efc096021ed6e69fc0316f2",
-    "nakama/data/modules/progression_rpc.ts": "8acb913a9d33620ab6a3e6492999a748a863625316d06439e2430c1a1103854c",
+    "nakama/data/modules/build/resource_rpc.js": "c2df7543eccfbc105d97006254e34c535b659ab602e4343313b6cddc70fc61d3",
+    "nakama/data/modules/build/progression_rpc.js": "0c91f1eaed84e73d2fca5ee027e4079a8d560a035245305a2f688fe9a323116d",
+    "nakama/data/modules/build/config_rpc.js": "afc6787739b404a264eff8b61de598da5c439ea33c1be80528468890c50edab4",
+    "nakama/data/modules/build/spirit_root_rpc.js": "2df2eb176603f2c97edb8a6a1f93cd5bf9674b4dfadcc4939b621900dad4f801",
+    "nakama/data/modules/build/combat_power.js": "fc9fbdf126295f6e2e3e43b71572b90a4b07f70c972d77d3e331803f678c3acf",
+    "nakama/data/modules/build/enemy_catalog_rpc.js": "0f391275c80372fb92949002897775fd7a087fae80fb5998fe389cd821a69adc",
+    "nakama/data/modules/build/sweep_rpc.js": "58264e44d5ed919f074a18f983489843e5b868a2b6d623ba3b844adc32a798c6",
+    "nakama/data/modules/progression_rpc.ts": "cad11e6bdaa290ca4ad5be721323ec7963b98cd7296b72a4a374a389519da39a",
     "tests/test_logging_campaign_settlement_growth.cjs": "82b46f2b4a098cb0df9164f0cede864c22b2fa8805ffb697c91cb2fa49f4d898",
     "tests/fixtures/c277_campaign_snapshot.cjs": "4fe4e5342b3e626ab2be7c98ecfa014bcf79a87829a2f27fd0d92b5256428f5d",
     "tests/fixtures/c277_campaign_loadout.cjs": "89ef1eb86868d58fda1e9e4acbf5a540864116f1949e874c8f582e7b551bb85d",
-    "data/progression.json": "a3bff4fc4ff83e33661a414f06b443c4ddd4c87b0bf7bb6dd78d1e728151d66c"
+    "data/progression.json": "a73c9681e7ab710ddee143fd65c28606804ba872cbe0fe7f1e5217e505c9a4fd"
   }
 }

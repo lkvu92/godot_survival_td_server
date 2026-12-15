@@ -1,0 +1,2 @@
+ALTER TABLE game_servers
+  ADD COLUMN IF NOT EXISTS drain_until TIMESTAMPTZ NOT NULL DEFAULT '-infinity';

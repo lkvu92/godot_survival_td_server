@@ -22,7 +22,7 @@ for (const stage of fixture) for (const wave of stage.waves) for (const entry of
 assert.deepEqual(fixture, before, 'counts, timing and combat modifiers unchanged');
 const admin = [{arc_id:'arc_0',waves:[{entries:[{enemy_id:'dummy_boss'}]}]}];
 assert.equal(applySpawnFormation(admin,enemies),0, 'admin untouched');
-assert.throws(()=>applySpawnFormation([{arc_id:'arc_2',waves:[{entries:[{enemy_id:'missing'}]}]}],enemies));
+assert.throws(()=>applySpawnFormation([{arc_id:'arc_frozen_realm',waves:[{entries:[{enemy_id:'missing'}]}]}],enemies),/Unknown formation enemy: missing/);
 const {loadCatalog, buildCatalog, mergeCatalog} = require('../tools/arc6_catalog.cjs');
 const catalog = loadCatalog(`${__dirname}/..`);
 const regenerated = mergeCatalog(catalog, buildCatalog(catalog));

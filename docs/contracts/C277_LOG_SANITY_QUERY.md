@@ -1,6 +1,6 @@
 # C277 — Log, Sanity Check and Query
 
-Version: 1.156.4 | Status: IN_PROGRESS | Updated: 2026-12-14
+Version: 1.156.7 | Status: IN_PROGRESS | Updated: 2026-12-15
 
 ## Late terminal matches and user evidence export (2026-12-13)
 
@@ -2308,6 +2308,9 @@ fences mutation. The client performs no local debit on failure.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.156.7 | 2026-12-15 | Reject an ineligible explicit VIP event claim before planning grants for a ledger operation, matching 277_event_claims.sql. Existing receipts still replay first. Flag-off track selection is unchanged. |
+| 1.156.6 | 2026-12-15 | Migration 348 admits only the existing assigned daily stage progress change in a sweep_transition. Match current occurrence, assignment and previous sweep, cap at three and require CAS. No RPC, offline or reward schema change. |
+| 1.156.5 | 2026-12-15 | Local setup and recovery use C277_LOCAL_STREAM_PASSWORD and optional C277_LOCAL_STREAM_USERNAME for loopback DB 15. Named schedulers require separate credentials. Legacy unnamed local configuration remains supported. Existing private config, RPCs and offline rules unchanged. |
 | 1.156.4 | 2026-12-14 | Persist daily stage assignment in the same transaction as source event progress and settlement, with a conflict fence for concurrent assignments. Replay a concurrent rejection after the active run changes. |
 | 1.156.3 | 2026-12-14 | Read operation and receipt in one PostgreSQL snapshot to preserve replay during concurrent commits. |
 | 1.156.2 | 2026-12-14 | Skip identical final profile and hero repair batches on profile load when storage versions and permissions match. Preserve writes containing other collections. |

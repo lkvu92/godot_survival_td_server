@@ -118,7 +118,7 @@ row("player_profiles","main",{level:30});
 row("player_inventory","items",{items:[{item_id:"ruins_sweep_ticket",quantity:2}]});
 row("player_heroes","states",{heroes:[{hero_id:"hero_1",owned:true}]});
 const commits = [];
-let conflict = false;
+let conflict = false, storageCommits = 0;
 const runtime = {
   sqlQuery: () => [{used:attemptsUsed}],
   storageRead: refs => refs.map(ref => objects.get(ref.collection+"/"+ref.key)).filter(Boolean).map(value => structuredClone(value)),
@@ -131,6 +131,7 @@ const runtime = {
     const debit = writes.find(write => write.value.ruins_usage)?.value.ruins_usage.quantity || 0;
     if (attemptsUsed + debit > 10) throw new Error("RUINS_WEEKLY_LIMIT");
     for (const write of writes) row(write.collection,write.key,structuredClone(write.value));
+    storageCommits++;
     attemptsUsed += debit;
   },
 };
@@ -258,11 +259,33 @@ assert.equal(settlementLogs.length,0);
 assert.equal(balance(),2);
 assert.equal(attemptsUsed,0);
 conflict = false;
+for (const outcome of ["loss","abandon"]) {
+  const baseline=structuredClone(objects),count=storageCommits;
+  const live=finish(outcome,0,0.5);
+  assert.equal(live.success,true);
+  assert.equal(live.result,outcome);
+  assert.equal(live.rewards,null);
+  assert.deepEqual(live.profile,objects.get("player_profiles/main").value);
+  assert.deepEqual(live.inventory,baseline.get("player_inventory/items").value);
+  assert.equal(balance(),2);
+  assert.equal(attemptsUsed,0);
+  const {profile,inventory,...receipt}=live;
+  assert.deepEqual(finish(outcome,0,0.5),receipt);
+  assert.equal(storageCommits,count+1);
+  assert.equal(settlementLogs.length,1);
+  objects.clear();
+  for(const [key,value] of baseline) objects.set(key,value);
+  settlementLogs.length=0;
+}
+console.log("PASS ruins loss and abandon: live snapshots, no debit, one commit and receipt-only replay");
 const result = finish("win",0.9,0);
 assert.equal(result.grade,"A");
 assert.equal(result.best_grade,"A");
 assert.deepEqual(result.rewards,{exp:450,gold:900,aperture_stone:1});
-assert.deepEqual(finish("win",0.9,0),result);
+const {profile:liveProfile,inventory:liveInventory,...receiptResult} = result;
+assert.deepEqual(liveProfile,objects.get("player_profiles/main").value);
+assert.deepEqual(liveInventory,objects.get("player_inventory/items").value);
+assert.deepEqual(finish("win",0.9,0),receiptResult);
 const weeklyBounty = vm.runInNewContext("RUINS_WEEKLY_BOUNTY", scope);
 const bounty = scope.eventOccurrence(weeklyBounty, now);
 const bountyKey = "player_event_progress/weekly_ruins_clear_v1_" + bounty.occurrence_id;

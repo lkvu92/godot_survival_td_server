@@ -647,6 +647,8 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
         if (!result.profile.avatar_url) {
             result.profile.avatar_url = "hero_1";
         }
+        const isAdmin = isConfigAdmin(ctx);
+        result.is_admin = isAdmin;
         const uArcs = result.profile.unlocked_arcs || [];
         if (Array.isArray(uArcs) && uArcs.includes("arc_2")) {
             uArcs.splice(uArcs.indexOf("arc_2"), 1);
@@ -655,12 +657,12 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
             }
             result.profile.unlocked_arcs = uArcs;
         }
-        if (Array.isArray(uArcs) && !uArcs.includes("arc_0")) {
+        if (isAdmin && Array.isArray(uArcs) && !uArcs.includes("arc_0")) {
             uArcs.unshift("arc_0");
             result.profile.unlocked_arcs = uArcs;
         }
         const uStages = result.profile.unlocked_stages || [];
-        if (Array.isArray(uStages) && !uStages.some((s: any) => s && s.stage_id === "stage_0_1")) {
+        if (isAdmin && Array.isArray(uStages) && !uStages.some((s: any) => s && s.stage_id === "stage_0_1")) {
             uStages.unshift({
                 stage_id: "stage_0_1",
                 unlocked_levels: ["normal", "epic", "legend"]
@@ -683,6 +685,7 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
                 return economyProfileError(error);
             }
             repairWrites.length = 0;
+            (result as any).__syncLeaderboard = true;
         } else {
             const profileChanged = previousProfile !== JSON.stringify(result.profile)
                 && economyCampaignJsonIdentity(JSON.parse(previousProfile)) !== economyCampaignJsonIdentity(result.profile);
@@ -693,13 +696,16 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
             }
         }
     }
-    if (repairWrites.length) nk.storageWrite(repairWrites);
+    const hasRepairWrites = repairWrites.length > 0;
+    if (hasRepairWrites) nk.storageWrite(repairWrites);
+    const shouldSyncLeaderboard = freshLogin || !profileObject || hasRepairWrites || Boolean((result as any).__syncLeaderboard);
+    delete (result as any).__syncLeaderboard;
 
     const tPreMon=prof?Date.now():0;
     result.monetization = buildMonetizationResponse(nk, ctx.userId, monetizationMode(ctx));
     const tPostMon=prof?Date.now():0;
 
-    if (result.profile && typeof writePlayerLeaderboardRecords === "function") {
+    if (shouldSyncLeaderboard && result.profile && typeof writePlayerLeaderboardRecords === "function") {
         try { writePlayerLeaderboardRecords(nk,ctx.userId,result.profile,result.profile.display_name); }
         catch (e) { logger.warn("Weekly/profile leaderboard sync deferred"); }
     }

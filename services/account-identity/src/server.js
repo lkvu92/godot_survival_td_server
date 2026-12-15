@@ -1,4 +1,6 @@
 import http from 'node:http';
+import {identityIngress,observeIngress} from './ingress.js';
+import {createReadBudget} from './read-budget.js';
 import {recentActivityReader,recentMatchReader} from './recent-matches.js';
 import {archivedPlayerIdentity} from './player-export.js';
 import {retentionKeys,tickArchiveExpiry} from './archive-operations.js';
@@ -19,6 +21,13 @@ const validToken=t=>typeof t==='string'&&/^[A-Za-z0-9_-]{43}$/.test(t);
 const passwordValid=p=>typeof p==='string'&&[...p].length>=8&&Buffer.byteLength(p)<=72;
 
 export async function createService(env=process.env,overrides={}) {
+ const ingress=identityIngress(env);
+ const readBudget=createReadBudget(env);
+ const maxWaiting=Number(env.IDENTITY_MAX_WAITING||0);
+ if(!Number.isSafeInteger(maxWaiting)||maxWaiting<0||maxWaiting>10000)throw new Error('Invalid IDENTITY_MAX_WAITING');
+ const preflightMs=Number(env.IDENTITY_PREFLIGHT_MS||0);
+ if(!Number.isSafeInteger(preflightMs)||(preflightMs!==0&&(preflightMs<50||preflightMs>5000)))
+   throw new Error('Invalid IDENTITY_PREFLIGHT_MS');
  const poolMax=Number(env.ACCOUNT_IDENTITY_PGPOOL_MAX||8);
  if(!Number.isInteger(poolMax)||poolMax<1||poolMax>32)throw new Error('Invalid ACCOUNT_IDENTITY_PGPOOL_MAX');
  const publicURL=validateConfig(env), pool=overrides.pool||new pg.Pool({max:poolMax,host:env.PGHOST,port:Number(env.PGPORT||5432),database:env.PGDATABASE,user:env.PGUSER,password:env.PGPASSWORD,connectionTimeoutMillis:5000,statement_timeout:30000,idle_in_transaction_session_timeout:45000});
@@ -247,12 +256,15 @@ export async function createService(env=process.env,overrides={}) {
    let text='';for await(const chunk of req){text+=chunk;if(Buffer.byteLength(text)>8192)throw fail('BODY_TOO_LARGE',413);}
    try{const body=JSON.parse(text||'{}');if(!body||typeof body!=='object'||Array.isArray(body))throw Error();return body;}catch{throw fail('INVALID_JSON');}
  }
- function json(res,status,data){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(data));}
+ function json(res,status,data){if(status===429)res.setHeader('Retry-After','60');res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(data));}
  const staticFiles={'/account/confirm':['confirm.html','text/html; charset=utf-8'],'/account/confirm.js':['confirm.js','application/javascript'],'/account/style.css':['style.css','text/css']};
  const server=http.createServer(async(req,res)=>{
    res.setHeader('Cache-Control','no-store');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Content-Type-Options','nosniff');
    res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
-   const path=new URL(req.url,'http://internal').pathname;
+   const {ip,source}=ingress(req);
+   let path;
+   try{path=new URL(req.url,'http://internal').pathname;}catch{return json(res,400,{success:false,code:'INVALID_URL'});}
+   if(env.IDENTITY_INGRESS_METRICS==='true')observeIngress(req,res,path,source);
    try{
      if(['GET','HEAD'].includes(req.method)&&webClientURL.href!==publicURL.href&&['/account/confirm','/account/confirm/','/account/privacy-policy','/account/privacy-policy/','/account/privacy-policy/index.html','/account/delete-account','/account/delete-account/','/account/delete-account/index.html'].includes(path)){
        const target=webClientLink(webClientURL,path+new URL(req.url,'http://internal').search);res.writeHead(302,{Location:target.href});return res.end();
@@ -264,16 +276,43 @@ export async function createService(env=process.env,overrides={}) {
        res.setHeader('Content-Type','text/html; charset=utf-8');res.removeHeader('Content-Security-Policy');return res.end(await readFile(new URL('../documents/'+file,import.meta.url)));
      }
      if(req.method!=='POST')throw fail('NOT_FOUND',404);
-     if(!['/account/deletion/status','/account/link/status'].includes(path)&&(await pool.query('SELECT state FROM account_archive_restore_gate WHERE singleton=TRUE')).rows[0]?.state!=='ready')throw fail('ARCHIVE_RESTORE_BLOCKED',503);
      if(req.headers.origin&&req.headers.origin!==publicURL.origin)throw fail('FORBIDDEN',403);
      if(!String(req.headers['content-type']||'').startsWith('application/json'))throw fail('JSON_REQUIRED',415);
-     const ip=req.socket.remoteAddress||'unknown';
      const internalPath=path.startsWith('/account/internal/');
      if(internalPath){
        const supplied=Buffer.from(String(req.headers.authorization||'')),expected=Buffer.from('Bearer '+env.ACCOUNT_IDENTITY_SECRET);
        if(supplied.length!==expected.length||!timingSafeEqual(supplied,expected))throw fail('FORBIDDEN',403);
-     }else{
-       const allowed=await transaction(db=>limited(db,'request-ip:'+ip,120,60));if(!allowed)throw fail('RATE_LIMIT',429);
+     }
+     const overloaded=()=>{
+       res.setHeader('Retry-After','5');
+       return json(res,503,{success:false,code:'OVERLOADED',message:'Dịch vụ đang bận. Vui lòng thử lại sau.'});
+     };
+     if(maxWaiting && pool.waitingCount>=maxWaiting && !internalPath)return overloaded();
+     if(path==='/account/internal/read-budget'){
+       if(!readBudget)throw fail('NOT_FOUND',404);
+       const request=await readBody(req);
+       const decision=await readBudget.check(request.user_id);
+       return json(res,200,{decision});
+     }
+     const checkGate=async db=>{
+       if(!['/account/deletion/status','/account/link/status'].includes(path)&&(await db.query('SELECT state FROM account_archive_restore_gate WHERE singleton=TRUE')).rows[0]?.state!=='ready')throw fail('ARCHIVE_RESTORE_BLOCKED',503);
+     };
+     try{
+       if(internalPath||!preflightMs)await checkGate(pool);
+       if(!internalPath){
+         const allowed=await transaction(async db=>{
+           if(preflightMs){
+             await db.query("SELECT set_config('statement_timeout',$1,true)",[String(preflightMs)]);
+             await checkGate(db);
+           }
+           return limited(db,'request-ip:'+ip,120,60);
+         });
+         if(!allowed)throw fail('RATE_LIMIT',429);
+       }
+     }catch(error){
+       if(['57014','55P03','53300','57P03','ECONNREFUSED','ETIMEDOUT'].includes(error.code)||
+          error.message==='timeout exceeded when trying to connect')return overloaded();
+       throw error;
      }
      const body=await readBody(req);let result;
      if(path==='/account/recent-matches'||path==='/account/recent-activity') {
@@ -367,7 +406,17 @@ export async function createService(env=process.env,overrides={}) {
  });
  server.requestTimeout=15000;server.headersTimeout=10000;
  let timer;
- return {server,pool,tick,async start(){timer=setInterval(()=>tick().catch(()=>console.warn('account-identity: worker unavailable')),5000);await new Promise(resolve=>server.listen(Number(env.PORT||8080),'0.0.0.0',resolve));console.info('C232_GOOGLE_SUBJECT_PROOF_ACTIVE');},async close(){clearInterval(timer);await new Promise(resolve=>server.close(resolve));await pool.end();}};
+ return {server,pool,tick,async start(){
+   if(readBudget)void readBudget.start().catch(()=>console.warn('read budget unavailable'));
+   timer=setInterval(()=>tick().catch(()=>console.warn('account-identity: worker unavailable')),5000);
+   await new Promise(resolve=>server.listen(Number(env.PORT||8080),'0.0.0.0',resolve));
+   console.info('C232_GOOGLE_SUBJECT_PROOF_ACTIVE');
+ },async close(){
+   clearInterval(timer);
+   readBudget?.close();
+   await new Promise(resolve=>server.close(resolve));
+   await pool.end();
+ }};
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)) {
  try{const app=await createService();await app.start();for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>app.close().finally(()=>process.exit(0)));}

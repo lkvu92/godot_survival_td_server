@@ -5,7 +5,11 @@ const first=skill(1),second=skill(2),fourth=skill(4);
 assert.deepEqual(first.levels.map(l=>l.effects.find(e=>e.id==='poison').dps_pct),[12.5,15,17.5,20,22.5]);
 assert.deepEqual(first.levels.map(l=>l.effects.find(e=>e.id==='poison').duration),[2,2,2,2,2]);
 assert.deepEqual(first.levels.map(l=>l.stats.damage_pct),[40,55,70,85,100]);
-first.levels.forEach(l=>assert(l.description_rows.includes(`Poison ${l.effects.find(e=>e.id==='poison').dps_pct}% ATK/s for 2s`)));
+first.levels.forEach(l=>{
+ const poison=l.effects.find(e=>e.id==='poison'),slow=l.effects.find(e=>e.id==='slow');
+ const percent=Number((slow.slow_percent*100).toFixed(6));
+ assert(l.description_rows.includes(`Poison ${poison.dps_pct}% ATK/s for ${poison.duration}s | Slow ${percent}% (${slow.duration}s)`));
+});
 assert.deepEqual(second.levels.map(l=>l.stats.vfx_scale),[.117,.1235,.12675,.13,.1365]);
 assert.deepEqual(second.levels.map(l=>l.stats.damage_min_range_multiplier),[.3,.3,.3,.3,.3]);
 assert.deepEqual(second.levels.map(l=>l.stats.radius),[30,31,32,33,34]);

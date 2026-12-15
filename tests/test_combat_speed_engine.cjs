@@ -10,5 +10,11 @@ for(const [spd,expected] of [[80,.8],[100,1],[120,1.2],[150,1.5],[800,8],[1.5,.0
 assert(valid(progression));assert(!valid({}));
 assert.equal(gear({attack_speed:100},[{durability:100,stats:{spd:20,speed_pct:10}}],progression.combat_power,progression.element_combat).attack_speed,132);
 const hero={id:'spd_fixture',element:'fire',auto_basic_attack:true,attributes:{hp:100,atk:100,def:0,attack_speed:120},level_up_stats:{},starting_skills:[]};
-assert.equal(evaluate(hero,1,{}, {},[],[],progression).offense,100*.75*1.2*progression.combat_power.offense_weight);
+// Migration 346 changes basic damage without changing the 120 SPD conversion.
+assert.equal(progression.combat_power.basic_damage_multiplier,0.525);
+for(const multiplier of [0.525,0.75]){
+ const config=structuredClone(progression);
+ config.combat_power.basic_damage_multiplier=multiplier;
+ assert.equal(evaluate(hero,1,{}, {},[],[],config).offense,100*multiplier*1.2*config.combat_power.offense_weight);
+}
 console.log('PASS C268 server factory: canonical seed units, growth, pure rate, equipment and basic CP');

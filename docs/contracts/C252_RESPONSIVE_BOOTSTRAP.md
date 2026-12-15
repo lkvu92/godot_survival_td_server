@@ -44,3 +44,7 @@ The all-catalog version gate appends config_version and the current character's 
 Validation: compare full RPC payload before/after, query-count regression,
 malformed schedule/reference/override/skill rejection, unchanged seeded battle
 compile, worker/context regressions and before/after local timing.
+
+## 1.1.3 - 2026-12-15 persistent WebSocket RPC & request-scoped config memoization
+
+Ordinary gameplay RPCs use the already-connected Nakama WebSocket (`_realtime_socket.rpc_async`) with a 6-second timeout and no automatic mutation replay (`C309`), avoiding per-request TCP+TLS handshakes. Bulk `get_game_config`, public reads (`PUBLIC_READS`), bootstrap/session/account-link probes, `award_stage_progression`, and `admin_*` RPCs remain on HTTP (`ResponsiveNakamaHTTPAdapter` / `HTTPRequest`). On Nakama server, `accountGuardedRpc` memoizes `getActiveRemoteConfig` and app-version validation strictly within the single RPC invocation (preserving live race checks on `get_game_config`).

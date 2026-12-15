@@ -44,4 +44,5 @@ The preview uses the same reservation/order/timing rules with zero jitter (earli
 
 |Version|Date|Change|
 |---|---|---|
+|1.1.1|2026-12-15|`GameplayLoading` reuses `GameState.server_encounter_plan` already returned by `start_stage`, calling `get_stage_plan` only when `server_encounter_plan` is empty (e.g., resume).|
 |1.1.0|2026-11-05|Opt-in serial batches, cooldown after final actual spawn, persistent reservations, pacing UI and scheduler preview.|

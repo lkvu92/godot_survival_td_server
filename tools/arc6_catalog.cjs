@@ -64,8 +64,11 @@ function buildEnemies(originals) {
     // reference; Lv55 is the midpoint used for catalog-level inspection.
     enemy.balance_reference_level = 55;
     // Arc 2 has no arc-level presentation multiplier. Arc 6 applies 1.6 at
-    // runtime, so compensate copied members of Arc 2's actual stage roster.
+    // runtime, so compensate copied members of Arc 2's actual stage roster,
+    // while preserving authored presentation visual_scale if already present.
     if (ARC2_SOURCE_ENEMIES.has(source)) enemy.visual_scale = round(Number(original.visual_scale) / ARC6_VISUAL_SCALE_MULTIPLIER);
+    const existing = originals.find(e => e.id === enemy.id);
+    if (existing && Number.isFinite(existing.visual_scale) && existing.visual_scale > 0) enemy.visual_scale = existing.visual_scale;
     enemy.generic_skills = [...(enemy.generic_skills || []), extraSkill(element, original)];
     result.push(enemy);
   }

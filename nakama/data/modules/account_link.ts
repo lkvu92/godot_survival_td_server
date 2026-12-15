@@ -249,15 +249,34 @@ function guardedRpcDiagnostic(id: string, logger: nkruntime.Logger, nk: nkruntim
     }
 }
 
-function accountGuardedRpc(id: string, handler: nkruntime.RpcFunction): nkruntime.RpcFunction {
+function settlementPoolTimeout(error: unknown): void {
+    if (/\bquery_wait_timeout\b/.test(String(error)))
+        throw {code:14, message:"Service temporarily unavailable"};
+}
+
+function accountGuardedRpc(id: string, handler: nkruntime.RpcFunction, preflight: boolean | typeof c277WithStaticCatalog = false): nkruntime.RpcFunction {
     handler = serverAdmissionRpc(id, typeof featureGuardedRpc === "function" ? featureGuardedRpc(id, handler) : handler);
     const guarded: nkruntime.RpcFunction = (ctx, logger, nk, payload) => {
-        if(identityRestoreBlocked(nk))return JSON.stringify({success:false,code:503,reason:'ARCHIVE_RESTORE_BLOCKED',message:'Máy chủ đang đối soát dữ liệu khôi phục. Đạo hữu vui lòng thử lại sau.'});
+        let blocked: boolean;
+        try { blocked = identityRestoreBlocked(nk); }
+        catch (error) {
+            if (preflight === true) settlementPoolTimeout(error);
+            throw error;
+        }
+        if(blocked)return JSON.stringify({success:false,code:503,reason:'ARCHIVE_RESTORE_BLOCKED',message:'Máy chủ đang đối soát dữ liệu khôi phục. Đạo hữu vui lòng thử lại sau.'});
+        if (preflight === true) nk = c277WithStaticCatalog(nk, undefined, true);
+        else if (typeof preflight === 'function') nk = preflight(nk, logger);
+        if (!(nk as any).__c277Catalog && (nk as any).__requestScopedConfigCache !== true) {
+            const reqNk: any = Object.create(nk);
+            reqNk.__requestScopedConfigCache = true;
+            nk = reqNk;
+        }
         const rejected = requireCurrentLogin(ctx, nk);
         if (rejected) return rejected;
         if (ctx.userId && !isAppVersionExemptRpc(id)) {
             const versionRejected = requireCurrentAppVersion(nk, payload);
             if (versionRejected) return versionRejected;
+            (nk as any).__requestAppVersionChecked = payload;
         }
         const identityRejected=id==='session_status'?null:identityGameplayGate(ctx,nk);
         if(identityRejected)return identityRejected;
@@ -302,38 +321,93 @@ function accountGuardedRpc(id: string, handler: nkruntime.RpcFunction): nkruntim
     return withRpcDiagnostics(id, guarded);
 }
 
+function publicReadDecision(ctx:nkruntime.Context, nk:nkruntime.Nakama):string {
+    try {
+        const reply = nk.httpRequest("http://account-identity:8080/account/internal/read-budget", "POST",
+            {"Content-Type":"application/json", "Authorization":"Bearer "+ctx.env.ACCOUNT_IDENTITY_SECRET},
+            JSON.stringify({user_id:ctx.userId}), 100);
+        if (reply.code === 200) {
+            const decision = JSON.parse(reply.body).decision;
+            if (decision === "allow" || decision === "local" || decision === "limit") return decision;
+        }
+    } catch (_unavailable) { /* Do not log internal authorization or response data. */ }
+    return "unavailable";
+}
+
+function rpcWindow(ctx:nkruntime.Context,nk:nkruntime.Nakama,id:string,started:number) {
+    const env=ctx.env, key=env.C309_WINDOW_KEY, node=env.C309_WINDOW_NODE;
+    if (!ctx.userId || !key || !/^[a-f0-9]{64}$/.test(key) || !node || !/^[A-Za-z0-9_-]{1,16}$/.test(node)
+        || (env.APP_ENVIRONMENT!=="develop" && env.APP_ENVIRONMENT!=="test")) return undefined;
+    const digest=(input:string)=>nk.base64Encode(nk.hmacSha256Hash(input,key)).slice(0,24);
+    return {node,run:digest("run:"+env.APP_ENVIRONMENT),
+        bucket:digest(JSON.stringify([env.APP_ENVIRONMENT,id,Math.floor(started/60000),ctx.userId]))};
+}
+
 function withRpcDiagnostics(id: string, handler: nkruntime.RpcFunction): nkruntime.RpcFunction {
     return (ctx, logger, nk, payload) => {
-        // Access probes return allowed=false so ordinary clients can hide test controls.
-        const probe = id === "admin_test_access" || id === "admin_exp_test_access";
-        const serviceOnly = id === "account_identity_bridge" || id === "google_play_delivery" ||
-            id === "google_play_financial_sync" || id === "admob_ssv_confirm" || id === "google_play_rtdn_confirm" ||
-            id === "operator_gift_codes" || id === "operator_config_release";
-        const maintenance = id === "seed_game_data" || id === "sync_all_leaderboards" ||
-            id === "mail_tick" || id === "sweep_tick" || id === "weekly_leaderboard_tick";
-        if (ctx.userId && (serviceOnly || (maintenance && !isConfigAdmin(ctx)))) {
-            throw {message: "Forbidden", code: 7};
-        }
-        const admin = id === "publish_config_release" || id.indexOf("admin_") === 0 || id.indexOf("mail_admin_") === 0 || id === "gift_code_admin";
-        if (admin && !probe && !isConfigAdmin(ctx)) {
-            throw {message: ctx.userId ? "Forbidden" : "Authentication required", code: ctx.userId ? 7 : 16};
-        }
-        let response: string;
+        const observe = ctx.env && ctx.env.RPC_INGRESS_METRICS === "true";
+        const started = observe ? Date.now() : 0;
+        let outcome = 500;
+        let budget = "off";
         try {
-            response = handler(ctx, logger, nk, payload);
-        } catch (error) {
-            guardedRpcDiagnostic(id, logger, nk, 500, true);
-            throw error;
+            // Access probes return allowed=false so ordinary clients can hide test controls.
+            const probe = id === "admin_test_access" || id === "admin_exp_test_access";
+            const serviceOnly = id === "account_identity_bridge" || id === "google_play_delivery" ||
+                id === "google_play_financial_sync" || id === "admob_ssv_confirm" || id === "google_play_rtdn_confirm" ||
+                id === "operator_gift_codes" || id === "operator_config_release";
+            const maintenance = id === "seed_game_data" || id === "sync_all_leaderboards" ||
+                id === "mail_tick" || id === "sweep_tick" || id === "weekly_leaderboard_tick";
+            if (ctx.userId && (serviceOnly || (maintenance && !isConfigAdmin(ctx)))) {
+                outcome = 403;
+                throw {message: "Forbidden", code: 7};
+            }
+            const admin = id === "publish_config_release" || id.indexOf("admin_") === 0 || id.indexOf("mail_admin_") === 0 || id === "gift_code_admin";
+            if (admin && !probe && !isConfigAdmin(ctx)) {
+                outcome = ctx.userId ? 403 : 401;
+                throw {message: ctx.userId ? "Forbidden" : "Authentication required", code: ctx.userId ? 7 : 16};
+            }
+            const mode = ctx.env && ctx.env.C309_READ_MODE;
+            if (ctx.userId && (mode === "observe" || mode === "enforce") &&
+                (id === "get_leaderboard_records" || id === "get_player_avatars")) {
+                budget = publicReadDecision(ctx,nk);
+                if (mode === "enforce" && budget !== "allow" && budget !== "local") {
+                    outcome = budget === "limit" ? 429 : 503;
+                    return JSON.stringify({success:false,code:outcome,reason:outcome===429?"RATE_LIMIT":"OVERLOADED",
+                        retry_after:outcome===429?10:5,message:"Vui lòng thử lại sau."});
+                }
+            }
+            let response: string;
+            try {
+                response = handler(ctx, logger, nk, payload);
+            } catch (error) {
+                const grpc = Number((error as any)?.code);
+                outcome = grpc === 7 ? 403 : grpc === 16 ? 401 : grpc === 8 ? 429 : grpc === 14 ? 503 : 500;
+                guardedRpcDiagnostic(id, logger, nk, outcome, true);
+                throw error;
+            }
+            outcome = 200;
+            let result: any;
+            try { result = JSON.parse(response); } catch (_parseError) { return response; }
+            if (result && (result.success === false || result.status === "error" ||
+                           (result.success !== true && result.status !== "success" && typeof result.error === "string"))) {
+                const code = result.code === "MAIL_UNAVAILABLE" ? 503 :
+                    Number.isInteger(result.code) && result.code >= 400 && result.code <= 599 ? result.code : 400;
+                outcome = code;
+                guardedRpcDiagnostic(id, logger, nk, code, false, typeof result.code==='string'?result.code:'');
+            }
+            return response;
+        } finally {
+            if (observe) {
+                try {
+                    logger.info(JSON.stringify({event:"rpc_ingress", id:nk.uuidv4(), route:id, budget,
+                        transport:ctx.sessionId ? "ws" : "http",
+                        window:rpcWindow(ctx,nk,id,started),
+                        utc:new Date(started).toISOString(), status:outcome, ms:Math.max(0, Date.now()-started)}));
+                } catch (_ignored) {
+                    // Telemetry must never change the result of a committed command.
+                }
+            }
         }
-        let result: any;
-        try { result = JSON.parse(response); } catch (_parseError) { return response; }
-        if (result && (result.success === false || result.status === "error" ||
-                       (result.success !== true && result.status !== "success" && typeof result.error === "string"))) {
-            const code = result.code === "MAIL_UNAVAILABLE" ? 503 :
-                Number.isInteger(result.code) && result.code >= 400 && result.code <= 599 ? result.code : 400;
-            guardedRpcDiagnostic(id, logger, nk, code, false, typeof result.code==='string'?result.code:'');
-        }
-        return response;
     };
 }
 
@@ -483,7 +557,7 @@ function createMultiAccountLinkFunctions(nk:nkruntime.Nakama):void {
       IF EXISTS(SELECT 1 FROM account_link_state WHERE user_id IN(t.initiator,t.other_id) AND (status<>'active' OR active_requests<>0)) THEN RAISE EXCEPTION 'ACCOUNT_BUSY'; END IF;
       FOR sid IN SELECT DISTINCT c.server_id FROM player_characters c WHERE account_id IN(t.initiator,t.other_id) ORDER BY c.server_id LOOP
         PERFORM 1 FROM game_servers WHERE server_id=sid FOR UPDATE;
-        IF EXISTS(SELECT 1 FROM game_servers WHERE server_id=sid AND (active_requests<>0 OR status NOT IN('open','disabled','maintenance','scheduled')))
+        IF EXISTS(SELECT 1 FROM game_servers WHERE server_id=sid AND (active_requests<>0 OR NOW()<drain_until OR status NOT IN('open','disabled','maintenance','scheduled')))
           OR EXISTS(SELECT 1 FROM server_lifecycle_jobs WHERE server_id=sid AND status<>'succeeded') THEN RAISE EXCEPTION 'SERVER_BUSY'; END IF;
       END LOOP;
       PERFORM 1 FROM users WHERE id IN(t.initiator,t.other_id) ORDER BY id FOR UPDATE;

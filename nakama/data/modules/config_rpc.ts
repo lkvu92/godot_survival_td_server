@@ -432,12 +432,18 @@ const getConfigBootstrap: nkruntime.RpcFunction = (
     });
 };
 
-function getActiveRemoteConfig(nk: nkruntime.Nakama): any {
+function getActiveRemoteConfig(nk: nkruntime.Nakama, bypassRequestCache: boolean = false): any {
     const cat = (nk as any).__c277Catalog;
     if (cat && cat.release) return { version: cat.release.config_version, config: cat.release.snapshot };
+    if (!bypassRequestCache && (nk as any).__requestActiveRemoteConfig) return (nk as any).__requestActiveRemoteConfig;
     const rows = nk.sqlQuery("SELECT config_version, snapshot FROM remote_config_releases ORDER BY config_version DESC LIMIT 1", []);
-    if (rows.length === 0) return { version: 0, config: {} };
-    return { version: Number(rows[0].config_version || 0), config: parseJsonb(rows[0].snapshot) || {} };
+    const active = rows.length === 0
+        ? { version: 0, config: {} }
+        : { version: Number(rows[0].config_version || 0), config: parseJsonb(rows[0].snapshot) || {} };
+    if (!bypassRequestCache && (nk as any).__requestScopedConfigCache === true) {
+        (nk as any).__requestActiveRemoteConfig = active;
+    }
+    return active;
 }
 
 function isRemoteFlagEnabled(nk: nkruntime.Nakama, key: string): boolean {
@@ -466,7 +472,7 @@ function invokeWithVersionGate(ctx: nkruntime.Context, logger: nkruntime.Logger,
         const active = getActiveRemoteConfig(nk);
         // The registered boss finish route already passed accountGuardedRpc's
         // app-version check. Its receipt does not read or write player storage.
-        if (!bossFinish) {
+        if (!bossFinish && (nk as any).__requestAppVersionChecked !== payload) {
             const versionRejected = requireCurrentAppVersion(nk, payload);
             if (versionRejected) return versionRejected;
         }
@@ -478,7 +484,7 @@ function invokeWithVersionGate(ctx: nkruntime.Context, logger: nkruntime.Logger,
         const raw = handler(ctx, logger, bossFinish?nk:sweepResourceRuntime(nk,ctx.userId), payload);
         if (bossFinish && raw.length > 2 && raw[0] === '{' && raw[raw.length - 1] === '}')
             return raw.slice(0,-1)+',"config_version":'+active.version+'}';
-        if (handler === getGameConfig && getActiveRemoteConfig(nk).version !== active.version) {
+        if (handler === getGameConfig && getActiveRemoteConfig(nk, true).version !== active.version) {
             return JSON.stringify({success:false,code:409,reason:'ENEMY_CATALOG_CHANGED',message:'Config changed during bootstrap; retry'});
         }
         // The bulk producer already serialized valid JSON. Avoid decoding and

@@ -220,8 +220,20 @@ function talismanDbRead(nk: nkruntime.Nakama, id: number = 0, includeLevels: boo
 }
 
 function talismanDbGet(nk: nkruntime.Nakama, id: number): TalismanRecord | null {
+    const catalog = (nk as any).__c277Catalog;
+    if (catalog) {
+        if (!catalog.talismanDbById) catalog.talismanDbById = {};
+        if (Object.prototype.hasOwnProperty.call(catalog.talismanDbById, id)) {
+            return catalog.talismanDbById[id];
+        }
+    }
     const list = talismanDbRead(nk, id, true);
-    return list.length > 0 ? list[0] : null;
+    const result = list.length > 0 ? list[0] : null;
+    if (catalog) {
+        if (!catalog.talismanDbById) catalog.talismanDbById = {};
+        catalog.talismanDbById[id] = result;
+    }
+    return result;
 }
 
 function talismanAdminRpc(ctx: nkruntime.Context, nk: nkruntime.Nakama, payload: string, operation: string): string {

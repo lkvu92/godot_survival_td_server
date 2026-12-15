@@ -1,6 +1,6 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert'),crypto=require('crypto');
 const root=path.join(__dirname,'..'),c=vm.createContext({});
-for(const name of ['character_repository','feature_unlocks','mailbox','player_rpc','progression_rpc','resource_rpc','config_rpc'])vm.runInContext(fs.readFileSync(path.join(root,'nakama/data/modules/build',name+'.js'),'utf8'),c);
+for(const name of ['server_admin','character_repository','feature_unlocks','mailbox','player_rpc','progression_rpc','resource_rpc','config_rpc'])vm.runInContext(fs.readFileSync(path.join(root,'nakama/data/modules/build',name+'.js'),'utf8'),c);
 const fn=name=>vm.runInContext(name,c),copy=x=>JSON.parse(JSON.stringify(x));
 const storedRepair = {collection:'player_profiles',key:'main',userId:'fixture',version:'v1',
     permissionRead:1,permissionWrite:0,value:{level:10,stamina:20}};

@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const clone=x=>JSON.parse(JSON.stringify(x));
 const policy=require('./fixtures/stamina_policy.cjs');
 const c=vm.createContext({});
-for(const module of ['combat_power','progression_rpc','resource_rpc','player_rpc','sweep_rpc','config_rpc','inventory_rpc'])
+for(const module of ['server_admin','combat_power','progression_rpc','resource_rpc','player_rpc','sweep_rpc','config_rpc','inventory_rpc'])
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../nakama/data/modules/build',module+'.js'),'utf8'),c);
 const fn=name=>vm.runInContext(name,c);
 c.getRemoteConfigValue=(_nk,_section,key,fallback)=>key==='stage_sweep'?clone(fn('SWEEP_DEFAULTS')):fallback;
@@ -44,23 +44,24 @@ const nk={
   if(sql.includes('remote_config_releases'))return [policy()];
   if(sql.includes("key='progression'"))return [{value:JSON.parse(fs.readFileSync(path.join(__dirname,'../data/progression.json'),'utf8'))}];
   if(sql.includes('AS now'))return [{now:Math.floor(Date.now()/1000)}];
-  if(sql.includes('SELECT stage_rules FROM game_stages'))return [{stage_rules:{}}];
-  if(sql.includes('FROM game_stages s JOIN game_stage_levels l'))return [{stage_id:'stage_0_1',arc_id:'arc_0',level_id:'normal'}];
-  if(sql.includes('FROM game_stages WHERE id'))return [{id:'stage_0_1',arc_id:'arc_0',sort_order:1}];
+  if(sql.includes('FROM game_arcs ORDER BY sort_order'))return [{id:'arc_flame_frontier',level_min:1,sort_order:1}];
+  if(sql.includes('SELECT arc_id, stage_rules FROM game_stages'))return [{arc_id:'arc_flame_frontier',stage_rules:{}}];
+  if(sql.includes('FROM game_stages s JOIN game_stage_levels l'))return [{stage_id:'stage_flame_frontier',arc_id:'arc_flame_frontier',level_id:'normal'}];
+  if(sql.includes('FROM game_stages WHERE id'))return [{id:'stage_flame_frontier',arc_id:'arc_flame_frontier',sort_order:1}];
   if(sql.includes('stamina_cost'))return [{stamina_cost:5}];
   return [];
  }
 };
 c.talismanCreateStageRun=(_nk,_uid,stage,difficulty)=>({run:{run_id:'campaign-'+(++starts),stage_id:stage,difficulty_id:difficulty,status:'active',expires_at_ms:Date.now()+7200000},version:db['player_stage_runs:active']?.version??'*'});
 const call=(name,payload={},ledger=false)=>JSON.parse(fn(name)({userId:'u',env:ledger?{LOG_COMBAT_POUCH_LEDGER_ENABLED:'true',LOG_ECONOMY_ENABLED:'true'}:{}},logger,nk,JSON.stringify(payload)));
-const start=()=>call('startStage',{combat_items_protocol:1,stage_id:'stage_0_1',level_id:'normal',request_id:'start-'+(starts+1)});
+const start=()=>call('startStage',{combat_items_protocol:1,stage_id:'stage_flame_frontier',level_id:'normal',request_id:'start-'+(starts+1)});
 const prepare=id=>call('prepareCombatItems',{run_id:id,mode:'campaign'},true);
 const report=(id,close=true)=>({run_id:id,mode:'campaign',close,current:{heal:4},events:[{seq:1,item_id:'heal',t_ms:0}]});
 function reset(){
  db={};starts=0;ledgerCalls=0;ledgerFailure=false;
  row('player_profiles','main',{level:9,exp:10000,stamina:30,last_stamina_update:Math.floor(Date.now()/1000),
   talent_tier:'ha_pham',talent_score:25,main_element:'fire',element_affinities:{},affinity_flags:[],resources:{gold:100},
-  breakthrough:{in_tribulation:false,encounter_id:'',attempts_left:3,failures:0},unlocked_arcs:['arc_0'],unlocked_stages:[{stage_id:'stage_0_1'}]});
+  breakthrough:{in_tribulation:false,encounter_id:'',attempts_left:3,failures:0},unlocked_arcs:['arc_flame_frontier'],unlocked_stages:[{stage_id:'stage_flame_frontier'}]});
  row('player_heroes','states',{heroes:[]});row('player_inventory','items',{items:[{item_id:'heal',quantity:5}]});row('player_settings','prefs',{volume:1});
 }
 reset();

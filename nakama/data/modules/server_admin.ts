@@ -305,7 +305,7 @@ function serverAdminHandler(action: string): nkruntime.RpcFunction {
         const opRequestId=typeof req.request_id==='string'&&/^[a-zA-Z0-9_-]{8,100}$/.test(req.request_id)?req.request_id:`${action}:${req.server_id}:rev${req.expected_revision}`;
         if(action==='expire_pending') {
             const rows=nk.sqlQuery(`WITH fenced AS (
-              UPDATE game_servers SET revision=revision+1,updated_at=NOW() WHERE server_id=$1 AND revision=$2 AND status='disabled' AND active_requests=0
+              UPDATE game_servers SET revision=revision+1,updated_at=NOW() WHERE server_id=$1 AND revision=$2 AND status='disabled' AND active_requests=0 AND NOW()>=drain_until
               RETURNING server_id,generation,revision
             ), orders AS (
               UPDATE monetization_purchase_orders o SET status='expired',updated_at=NOW() FROM fenced f
@@ -328,9 +328,9 @@ function serverAdminHandler(action: string): nkruntime.RpcFunction {
             const rows=nk.sqlQuery(`WITH prev AS (
                 SELECT status,revision FROM game_servers WHERE server_id=$1 AND revision=$2
             ), changed AS (
-                UPDATE game_servers SET status='disabled',revision=revision+1,updated_at=NOW()
+                UPDATE game_servers SET status='disabled',drain_until=CASE WHEN status='disabled' THEN drain_until ELSE NOW()+INTERVAL '10 seconds' END,revision=revision+1,updated_at=NOW()
                 WHERE server_id=$1 AND revision=$2 AND status IN ('open','scheduled','maintenance','disabled')
-                RETURNING ${SERVER_ADMIN_PUBLIC_FIELDS},active_requests
+                RETURNING ${SERVER_ADMIN_PUBLIC_FIELDS},active_requests,(active_requests=0 AND NOW()>=drain_until) AS is_drained
             ), audited AS (
                 INSERT INTO server_operation_audit(server_id,actor_id,action,reason,before_revision,after_revision,request_id,target_id,before_data,after_data)
                 SELECT c.server_id,$3::UUID,'disable',$4,$2,c.revision,$5,c.server_id,
@@ -339,15 +339,15 @@ function serverAdminHandler(action: string): nkruntime.RpcFunction {
                 SELECT log_economy.record_admin_audit($3::text,'server',c.server_id,c.server_id,'server_disable',$4,$5,
                   (SELECT to_jsonb(p) FROM prev p),to_jsonb(c)) FROM changed c
             ) SELECT * FROM changed`,[req.server_id,req.expected_revision,ctx.userId,req.reason.trim(),opRequestId]);
-            return rows.length?JSON.stringify({success:true,server:rows[0],drained:Number(rows[0].active_requests)===0}):serverFailure('REVISION_OR_STATE_CONFLICT',409,'Server revision or state changed');
+            return rows.length?JSON.stringify({success:true,server:rows[0],drained:rows[0].is_drained===true}):serverFailure('REVISION_OR_STATE_CONFLICT',409,'Server revision or state changed');
         }
         if(action==='enable') {
             if(!ctx.env || ctx.env.MULTI_SERVER_ENABLED!=='true')return serverFailure('FEATURE_DISABLED',409,'Enable multi-server only after migration and acceptance');
             const rows=nk.sqlQuery(`WITH prev AS (
               SELECT status,revision FROM game_servers WHERE server_id=$1 AND revision=$2
             ), changed AS (
-              UPDATE game_servers s SET status='open',revision=revision+1,updated_at=NOW()
-              WHERE s.server_id=$1 AND s.revision=$2 AND s.status IN ('disabled','maintenance','scheduled') AND s.active_requests=0
+              UPDATE game_servers s SET status='open',drain_until='-infinity',revision=revision+1,updated_at=NOW()
+              WHERE s.server_id=$1 AND s.revision=$2 AND s.status IN ('disabled','maintenance','scheduled') AND s.active_requests=0 AND NOW()>=s.drain_until
                 AND NOT EXISTS(SELECT 1 FROM server_lifecycle_jobs j WHERE j.server_id=s.server_id AND j.status<>'succeeded')
                 AND EXISTS(SELECT 1 FROM remote_config_releases r WHERE r.config_version=s.config_version)
               RETURNING ${SERVER_ADMIN_PUBLIC_FIELDS}
@@ -422,7 +422,7 @@ function createServerLifecycleTables(nk:nkruntime.Nakama):void {
       END IF;
       IF p.expires_at<=NOW() THEN RAISE EXCEPTION 'PLAN_EXPIRED'; END IF;
       SELECT * INTO s FROM game_servers WHERE server_id=p.server_id FOR UPDATE;
-      IF s.status NOT IN ('disabled','deleted') OR s.active_requests<>0 THEN RAISE EXCEPTION 'SERVER_NOT_DRAINED'; END IF;
+      IF s.status NOT IN ('disabled','deleted') OR s.active_requests<>0 OR NOW()<s.drain_until THEN RAISE EXCEPTION 'SERVER_NOT_DRAINED'; END IF;
       IF s.revision<>p.revision OR (p.action<>'cleanup' AND s.generation<>p.generation)
         OR p.manifest_hash<>body->>'manifest_hash' OR p.server_id<>body->>'server_id'
         OR p.action<>body->>'action' OR p.generation<>(body->>'expected_generation')::INT
@@ -513,7 +513,7 @@ function serverLifecycleHandler(action:string):nkruntime.RpcFunction {
                             }
                             nk.sqlQuery(`WITH locked AS (
                               SELECT j.* FROM server_lifecycle_jobs j JOIN game_servers s ON s.server_id=j.server_id
-                              WHERE j.id=$1::UUID AND j.lease_token=$2::UUID AND s.active_requests=0
+                              WHERE j.id=$1::UUID AND j.lease_token=$2::UUID AND s.active_requests=0 AND NOW()>=s.drain_until
                                 AND s.status IN ('disabled','deleting','deleted') FOR UPDATE OF j,s
                             ), reward_lists AS (DELETE FROM leaderboard_reward_lists WHERE server_id=$3 AND $5='delete' AND EXISTS(SELECT 1 FROM locked)),
                             awards AS (DELETE FROM server_weekly_awards WHERE server_id=$3 AND generation=$4 AND EXISTS(SELECT 1 FROM locked)),
@@ -553,10 +553,10 @@ function serverLifecycleHandler(action:string):nkruntime.RpcFunction {
                 return JSON.stringify({success:true,job:parseJsonb(rows[0].job)});
             }
             if(typeof req.reason!=='string'||!req.reason.trim()||req.reason.length>500)return serverFailure('REASON_REQUIRED',400,'Reason required');
-            const servers=nk.sqlQuery('SELECT * FROM game_servers WHERE server_id=$1',[req.server_id]);
+            const servers=nk.sqlQuery('SELECT *, (NOW()>=drain_until) AS is_drained FROM game_servers WHERE server_id=$1',[req.server_id]);
             if(!servers.length)return serverFailure('SERVER_NOT_FOUND',404,'Server not found');
             const server=servers[0];
-            if(['disabled','deleted'].indexOf(server.status)<0||Number(server.active_requests)!==0)return serverFailure('SERVER_NOT_DRAINED',409,'Disable and drain first');
+            if(['disabled','deleted'].indexOf(server.status)<0||Number(server.active_requests)!==0||server.is_drained!==true)return serverFailure('SERVER_NOT_DRAINED',409,'Disable and drain first');
             if(Number(server.revision)!==req.expected_revision||(req.action!=='cleanup'&&Number(server.generation)!==req.expected_generation)
               ||(req.action==='cleanup'&&req.expected_generation>=Number(server.generation)&&server.status!=='deleted'))return serverFailure('PLAN_STALE',409,'Scope changed');
             if(server.status==='deleted'&&req.action!=='cleanup')return serverFailure('SERVER_DELETED',409,'Tombstone cannot be reused');

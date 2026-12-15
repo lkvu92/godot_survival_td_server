@@ -1,15 +1,29 @@
 import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { google } from "googleapis";
+import { integrityVerifier } from "./integrity.js";
 import { syncFinancialBatch } from "./play_financials.js";
 import { processAdmobCallback, ssvErrorReason, ssvErrorStatus } from "./admob_ssv.js";
 import { recoveryKey, enqueueReceipt, validatePushIdentity, enqueueNotification, recoverBatch } from "./purchase_recovery.js";
 
+import { preparedStore } from './prepared_store.js';
+
+const prepareDelivery=preparedStore(process.env);
 const port = Number(process.env.PORT || 8080);
 const appEnvironment = String(process.env.APP_ENVIRONMENT || "develop").toLowerCase() === "production"
   ? "production"
   : "develop";
 const verifierSecret = process.env.MONETIZATION_VERIFIER_SECRET || "";
+let integrityAuth;
+const checkOrderIntegrity=integrityVerifier(process.env,async (packageName,token)=>{
+  integrityAuth ??= new google.auth.GoogleAuth({scopes:["https://www.googleapis.com/auth/playintegrity"]});
+  const client=await integrityAuth.getClient();
+  const response=await client.request({
+    url:"https://playintegrity.googleapis.com/v1/"+packageName+":decodeIntegrityToken",
+    method:"POST",data:{integrity_token:token},timeout:2000,retry:false,
+  });
+  return response.data.tokenPayloadExternal;
+});
 const selectedNakamaUrl = appEnvironment === "production"
   ? process.env.NAKAMA_PRODUCTION_URL
   : process.env.NAKAMA_DEVELOP_URL;
@@ -149,6 +163,11 @@ const server = createServer(async (request, response) => {
     route = url.pathname;
     if (request.method === "GET" && url.pathname === "/health") return json(response, 200, { ok: true });
 
+    if (request.method === "POST" && route === "/internal/order-integrity" && checkOrderIntegrity) {
+      if (!authorize(request)) return json(response,403,{error:"forbidden"});
+      const decision=await checkOrderIntegrity(await readJson(request));
+      return json(response,200,{decision});
+    }
     if (request.method === "POST" && url.pathname === "/google-play/verify") {
       if (!authorize(request)) return json(response, 403, { verified: false, error: "forbidden" });
       return json(response, 200, await verifyPlayPurchase(await readJson(request)));
@@ -206,7 +225,7 @@ async function runRecovery(){
     if(process.env.PURCHASE_RECOVERY_ENABLED!=='true')return;
     const key=recoveryKey(process.env.PURCHASE_RECOVERY_ENCRYPTION_KEY);
     const auth=new google.auth.GoogleAuth({scopes:['https://www.googleapis.com/auth/androidpublisher']});
-    await recoverBatch({key,packageName:String(process.env.GOOGLE_PLAY_PACKAGE_NAME||''),publisher:google.androidpublisher({version:'v3',auth}),bridge:payload=>callNakamaVerifierRpc('google_play_delivery',payload)});
+    await recoverBatch({key,prepareDelivery,packageName:String(process.env.GOOGLE_PLAY_PACKAGE_NAME||''),publisher:google.androidpublisher({version:'v3',auth}),bridge:payload=>callNakamaVerifierRpc('google_play_delivery',payload)});
   }catch(_e){console.warn('Payment recovery unavailable; durable jobs retained for retry.');}
   finally{setTimeout(runRecovery,10000).unref();}
 }

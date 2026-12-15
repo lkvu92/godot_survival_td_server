@@ -93,5 +93,6 @@ Gate 4: static client và backend; parser Godot; test mapping/5 level/budget/ass
 Talisman and element enhancement gold costs are multiplied by 1000. Current level L: below 10 = 10000+4000L; 10..19 = 50000+10000(L-10); 20..29 = 200000+20000(L-20). Talisman seed gold coefficients and element server debit/client preview agree. Material quantities, chances, charm effects, crafting and repair unchanged. RPC shapes unchanged; server validates/debits before attempt and consumes on failure as before. No offline fallback. Publish progression alongside runtime to activate talisman seed costs.
 
 | 1.18.0 | 2026-10-28 | Multiply talisman and element enhancement gold costs by 1000. |
+| 1.18.1 | 2026-12-15 | Wrap `get_talisman_upgrade_state` with `c277WithStaticCatalog`; memoize `talismanDbGet(nk, id)` per talisman ID inside `C277StaticCatalog.talismanDbById` with `game_talisman_level_templates` stamp invalidation in `C277_CATALOG_STAMP_SQL`. |
 
 Validation 1.18.0: runtime build and complete server/client static suites PASS. Cost regression verifies exact x1000 and talisman/element parity at levels 1-29 plus element Lv.0. Godot element preview assertions PASS levels 0-29 (sandbox certificate-store warning). Source/seed updated; running databases have not been published. Gate score 9/10.

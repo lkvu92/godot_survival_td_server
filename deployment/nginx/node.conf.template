@@ -16,6 +16,20 @@ map $ttl_leaderboard_ip $ttl_leaderboard_node {
 limit_req_zone $ttl_leaderboard_ip zone=ttl_leaderboard_ip:10m rate=5r/s;
 limit_req_zone $ttl_leaderboard_node zone=ttl_leaderboard_node:1m rate=150r/s;
 
+# Only the dedicated local Tunnel may reach this listener. RealIP parses
+# addresses, these maps discard chains and requests without a replacement.
+map $http_cf_connecting_ip $ttl_single_source {
+    default "";
+    ~^[0-9.]+$ $remote_addr;
+    ~^[0-9a-fA-F]*:[0-9a-fA-F:]*:[0-9a-fA-F:.]*$ $remote_addr;
+}
+map "$realip_remote_addr|$remote_addr" $ttl_client_ip {
+    default "";
+    "127.0.0.1|127.0.0.1" "";
+    ~^127[.]0[.]0[.]1[|] $ttl_single_source;
+}
+
+log_format ttl_ws_safe escape=json '{"route":"ws","status":$status,"seconds":$request_time,"id":"$request_id"}';
 server {
     listen 127.0.0.1:__LOOPBACK_PORT__;
     server_name __DOMAIN__;
@@ -30,12 +44,22 @@ server {
     location = /account/internal { return 404; }
     location = /healthcheck {
         proxy_pass http://127.0.0.1:17350/healthcheck;
+        proxy_set_header Forwarded "";
+        proxy_set_header CF-Connecting-IP "";
+        proxy_set_header True-Client-IP "";
+        proxy_set_header X-Forwarded-For "";
+        proxy_set_header X-Real-IP "";
         proxy_connect_timeout 1s;
         proxy_read_timeout 5s;
         add_header Cache-Control no-store always;
     }
     location = /callback-health/verifier {
         proxy_pass http://127.0.0.1:17350/callback-health/verifier;
+        proxy_set_header Forwarded "";
+        proxy_set_header CF-Connecting-IP "";
+        proxy_set_header True-Client-IP "";
+        proxy_set_header X-Forwarded-For "";
+        proxy_set_header X-Real-IP "";
         proxy_connect_timeout 1s;
         proxy_read_timeout 8s;
         add_header Cache-Control no-store always;
@@ -44,13 +68,22 @@ server {
         if (-f "__STATE__/maintenance") { return 503; }
         limit_req zone=ttl_account_limit burst=20 nodelay;
         proxy_pass http://127.0.0.1:__IDENTITY_PORT__;
+        proxy_set_header Forwarded "";
+        proxy_set_header CF-Connecting-IP "";
+        proxy_set_header True-Client-IP "";
+        proxy_set_header X-Forwarded-For "";
+        proxy_set_header X-Real-IP $ttl_client_ip;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-Proto https;
-        proxy_set_header X-Real-IP $remote_addr;
     }
     location = /google-play/rtdn {
         if (-f "__STATE__/maintenance") { return 503; }
         proxy_pass http://127.0.0.1:__VERIFIER_PORT__;
+        proxy_set_header Forwarded "";
+        proxy_set_header CF-Connecting-IP "";
+        proxy_set_header True-Client-IP "";
+        proxy_set_header X-Forwarded-For "";
+        proxy_set_header X-Real-IP "";
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-Proto https;
     }
@@ -58,19 +91,49 @@ server {
     location = /admob/ssv {
         if (-f "__STATE__/maintenance") { return 503; }
         proxy_pass http://127.0.0.1:__VERIFIER_PORT__;
+        proxy_set_header Forwarded "";
+        proxy_set_header CF-Connecting-IP "";
+        proxy_set_header True-Client-IP "";
+        proxy_set_header X-Forwarded-For "";
+        proxy_set_header X-Real-IP "";
         proxy_set_header Host $host;
     }
-    location / {
-        limit_req zone=ttl_leaderboard_ip burst=20 nodelay;
-        limit_req zone=ttl_leaderboard_node burst=150 nodelay;
+    # BEGIN C309 baseline WebSocket
+    location ~* ^/ws/?$ {
+        # Nginx error messages include the complete request line, including session tokens.
+        error_log /dev/null crit;
+        access_log /var/log/nginx/ttl-ws.jsonl ttl_ws_safe;
         if (-f "__STATE__/maintenance") { return 503; }
         proxy_pass http://127.0.0.1:__HTTP_PORT__;
+        proxy_set_header Forwarded "";
+        proxy_set_header CF-Connecting-IP "";
+        proxy_set_header True-Client-IP "";
+        proxy_set_header X-Forwarded-For $ttl_client_ip;
+        proxy_set_header X-Real-IP $ttl_client_ip;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-Proto https;
-        proxy_set_header X-Real-IP $remote_addr;
+        proxy_read_timeout 120s;
+        proxy_send_timeout 120s;
+    }
+    # END C309 baseline WebSocket
+    location / {
+        limit_req zone=ttl_leaderboard_ip burst=20 nodelay;
+        limit_req zone=ttl_leaderboard_node burst=150 nodelay;
+        if (-f "__STATE__/maintenance") { return 503; }
+        proxy_pass http://127.0.0.1:__HTTP_PORT__;
+        proxy_set_header Forwarded "";
+        proxy_set_header CF-Connecting-IP "";
+        proxy_set_header True-Client-IP "";
+        proxy_set_header X-Forwarded-For $ttl_client_ip;
+        proxy_set_header X-Real-IP $ttl_client_ip;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto https;
         proxy_read_timeout 120s;
         proxy_send_timeout 120s;
     }

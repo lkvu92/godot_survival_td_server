@@ -23,7 +23,7 @@ Trang `/dashboard/spirit-roots` gồm 2 Tab:
 1. Chỉnh trực tiếp Vàng đột phá, Tỷ lệ thành công (`%`), Khuếch đại gốc (`%`) và danh sách Nguyên liệu từng cấp (`1..100`).
 2. Dùng các nút chọn nhanh `+ stone_{element}_low`, `+ stone_{element}_medium`, `+ rune_{element}_high` hoặc bấm **+ Kho Vật Phẩm** (`ItemSelectDialog`) để chọn vật phẩm cố định từ catalog.
 3. Dùng **+ Thêm Cấp** / **Xóa Cấp** (ở cấp cuối) để mở rộng/thu gọn dải cấp (không được thu gọn thấp hơn `max_level` cao nhất đang gắn trên các hệ dùng template).
-4. **Nhập Nhanh Công Thức (`x`)**: mở công cụ nhập hàng loạt theo công thức biến `x = level` (ví dụ Vàng `1000x + 2000`, Tỷ lệ `max(3, 100 - 3*(x-1))`, Khuếch đại `5x` hoặc `50 + 10*(x-10)`, số lượng nguyên liệu `ceil(x/2)`). Hỗ trợ các hàm `floor`, `ceil`, `round`, `abs`, `min`, `max`, `clamp`, lũy thừa `^` và xem trước mẫu trước khi áp dụng.
+4. **Nhập Nhanh Công Thức (`x`)**: mở công cụ nhập hàng loạt theo công thức biến `x = level` (ví dụ Vàng `1000x + 2000`, Tỷ lệ `max(3, 100 - 3*(x-1))`, Khuếch đại `5x` hoặc `50 + 7.5*(x-10)`, số lượng nguyên liệu `ceil(x/2)`). Hỗ trợ các hàm `floor`, `ceil`, `round`, `abs`, `min`, `max`, `clamp`, lũy thừa `^` và xem trước mẫu trước khi áp dụng.
 5. Bấm **Lưu Toàn Bộ Cấp Độ** và xác nhận để ghi đồng bộ xuống server.
 
 ## Quy Tắc Gameplay & Runtime

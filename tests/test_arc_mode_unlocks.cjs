@@ -6,6 +6,7 @@ vm.runInContext('sweepConfig=()=>({enabled:true}); sweepCombatError=()=>null; ta
 const fn=n=>vm.runInContext(n,c);
 const stages=[{id:'a1',arc_id:'a',sort_order:1},{id:'a2',arc_id:'a',sort_order:2},{id:'a3',arc_id:'a',sort_order:3},{id:'b1',arc_id:'b',sort_order:1}];
 let rows=stages.flatMap(s=>['normal','epic','legend'].map(level_id=>({stage_id:s.id,arc_id:s.arc_id,level_id}))),profile,writes;
+c.getActiveRemoteConfig=()=>({config:require('./fixtures/stamina_policy.cjs')().snapshot});
 const nk={
  sqlQuery(sql,args=[]){
   if(sql==='SELECT id, level_min, sort_order FROM game_arcs ORDER BY sort_order')return [{id:'a',level_min:1,sort_order:1},{id:'b',level_min:1,sort_order:2}];

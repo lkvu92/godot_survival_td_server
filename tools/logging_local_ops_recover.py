@@ -6,7 +6,7 @@ from pathlib import Path
 import secrets
 import subprocess
 import sys
-from urllib.parse import quote
+from logging_local_redis import stream_url
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / 'tmp' / 'c277-local-ops' / 'config.private.json'
@@ -58,8 +58,8 @@ def main() -> int:
                           aws_secret_access_key=secret, region_name='us-east-1',
                           config=Config(connect_timeout=2, read_timeout=5, retries={'total_max_attempts':1}))
     client.head_bucket(Bucket='c277-local-archive')
-    redis_addr = worker['REDIS_ADDR'].replace('host.docker.internal', '127.0.0.1')
-    redis_url = 'redis://:' + quote(worker['REDIS_PASSWORD'], safe='') + '@' + redis_addr + '/15'
+    redis_url = stream_url(worker)
+
     cache = redis.Redis.from_url(redis_url, socket_connect_timeout=3, socket_timeout=3)
     cache.ping()
     cache.close()

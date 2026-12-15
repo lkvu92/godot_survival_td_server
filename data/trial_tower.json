@@ -306,6 +306,7 @@
     ]
   },
   "combat_rules": {
+    "damage_multiplier": 0.5,
     "frenzy_after_sec": 90,
     "frenzy_atk_per_sec": 0.05,
     "frenzy_resist_per_sec": 0.5,

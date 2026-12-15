@@ -54,6 +54,8 @@ Godot: `SpiritRootRules.valid_id()` accepts any slug `^[a-z0-9_]{2,50}$` (`!= "a
 ## Changelog
 | Version | Date | Change |
 |---|---|---|
+| 2.0.4 | 2026-12-15 | Memoize validated `srCurrentRoots(nk)` results inside `C277StaticCatalog.validatedSpiritRoots` when running under `c277WithStaticCatalog` (`get_element_upgrade_state` and `upgrade_element`). |
+| 2.0.3 | 2026-12-15 | Bundle `spirit_roots` in `start_stage`, `start_trial_tower`, `prepare_trial_tower`, and `tribulation_action(start)` responses; client applies bundled roots with fallback to `get_element_upgrade_state` and wraps `get_element_upgrade_state`/`upgrade_element` with `c277WithStaticCatalog`. |
 | 2.0.2 | 2026-12-14 | Apply Pháp Bảo's four-times-current-level material cost to Linh Căn; level 0→1 uses zero stones. |
 | 2.0.1 | 2026-12-14 | Set per-tier stone quantities to 3, 6, 9, 15, 24, 39, 63, 102, 165, 267 and align seed/current templates. |
 | 2.0.0 | 2026-11-13 | Master Data + Shared Level Templates (`game_spirit_root_level_templates`), unlimited element slugs, Godot dynamic list, Web 2-Tab dashboard & safe Formula Batch Generator (`x = level`). |

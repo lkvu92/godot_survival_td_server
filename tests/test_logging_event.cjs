@@ -68,7 +68,20 @@ stored.set('player_event_progress/fixture_event_v2_'+start,{collection:'player_e
 assert(run().success);assert.equal(stored.get('player_event_progress/fixture_event_v2_'+start).value.processed_receipts.length,201);
 checks.push('raw_marker_progress_claims_and_receipts_preserved_without_legacy_200_entry_normalization');
 reset();vip=1;const preferred=run();assert(preferred.success);assert.equal(preferred.track,'vip');
-reset();assert(!run({...request,track:'vip'}).success);
+reset();
+const priorCommits=commits,priorWrites=writes,denied=run({...request,track:'vip'});
+assert.strictEqual(denied.success,false);
+assert.equal(denied.code,'VIP_REQUIRED');
+assert.equal(commits,priorCommits);
+assert.equal(writes,priorWrites);
+assert.equal(receipts.size,0);
+assert.equal(stored.get('player_profiles/main').value.resources.gold,100);
+vip=1;
+const accepted=run({...request,track:'vip'});
+assert(accepted.success && accepted.track==='vip');
+vip=0;
+assert.deepEqual(run({...request,track:'vip'}),accepted);
+assert.equal(commits,priorCommits+1);
 checks.push('server_selects_vip_for_normal_request_and_denies_ineligible_vip_without_grant');
 reset();for(const invalid of [{...request,request_id:''},{...request,event_id:'bad/id'},{...request,quest_id:''},
  {...request,version:0},{...request,version:true},{...request,version:'2'},{...request,occurrence_id:'01'},{...request,track:'other'},'[]','{'])assert(!run(invalid).success);

@@ -9,7 +9,7 @@ const stages = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/stages.j
 const arcs = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/arcs.json'), 'utf8'));
 const campaignArcIds = new Set(arcs.filter(arc => Number(arc.order) >= 1).map(arc => arc.id));
 
-const synthetic = [{id:'synthetic',arc_id:'arc_2',waves:Array.from({length:4}, (_, index) => ({entries:[
+const synthetic = [{id:'synthetic',arc_id:'arc_frozen_realm',waves:Array.from({length:4}, (_, index) => ({entries:[
   {enemy_id:'flame_imp',count:5,interval:1,start_delay:0,modifiers:{exp:1}},
   {enemy_id:'flame_imp',count:3,interval:1,start_delay:.42,modifiers:{exp:1}},
   {enemy_id:'pyromancer',count:2,interval:1,start_delay:2.4,modifiers:{exp:1}}

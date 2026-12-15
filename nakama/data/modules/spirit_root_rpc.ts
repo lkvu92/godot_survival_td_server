@@ -327,10 +327,17 @@ function srRead(nk: nkruntime.Nakama, id: string = ""): SpiritRoot[] {
 }
 
 function srCurrentRoots(nk: nkruntime.Nakama): SpiritRoot[] {
+    const catalog = (nk as any).__c277Catalog;
+    if (catalog && Array.isArray(catalog.validatedSpiritRoots)) {
+        return catalog.validatedSpiritRoots;
+    }
     const roots = srRead(nk);
     const hasAllBase = SPIRIT_ROOT_IDS.every((base) => roots.some((root) => root.id === base));
     if (!hasAllBase || roots.some(root => !!srValidate(root))) {
         throw new Error("Cấu hình linh căn chưa đầy đủ hoặc không hợp lệ");
+    }
+    if (catalog) {
+        catalog.validatedSpiritRoots = roots;
     }
     return roots;
 }

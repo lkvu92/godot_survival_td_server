@@ -49,7 +49,7 @@ const synthetic = Object.keys(ROLES).map(arc_id => ({
 // Boss/minion 75/25 allocation and already-exact wave no-op.
 synthetic[0].waves[4].entries[0].boss = true;
 synthetic[0].waves[4].entries[0].boss_skill_ids = ['preserved-passive'];
-synthetic[0].waves[0].entries = [{enemy_id: ROLES.arc_2.grunt, count: 5, modifiers: {exp: 5}, retained: true}];
+synthetic[0].waves[0].entries = [{enemy_id: ROLES.arc_frozen_realm.grunt, count: 5, modifiers: {exp: 5}, retained: true}];
 synthetic.push({id: 'admin', arc_id: 'arc_0', waves: [{entries: [{enemy_id: 'dummy', count: 1, modifiers: {exp: 987}}]}]});
 const original = clone(synthetic);
 assert.equal(rebalanceWaveExp(synthetic), 99);

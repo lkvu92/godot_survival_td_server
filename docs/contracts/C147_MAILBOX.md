@@ -55,3 +55,6 @@ Server can_delete is true only for no attachments or confirmed claimed_at_ms. Ex
 
 ## 1.1.4 verification
 Backend build/packaging, both static runners, Godot mailbox runtime and native Nakama/PostgreSQL integration PASS. Single deletion rejects fresh and expired unclaimed rewards, delete-read batches retain the expired/read/unclaimed mail, mixed selected deletion retains protected mails, and claimed reward mail deletes normally. Local Nakama runtime updated and healthy. Automatic expiry purge policy unchanged.
+
+## Static catalog wrapper & summary sync deduplication (1.1.5, 2026-12-15)
+All player mailbox RPCs (`mail_summary`, `mail_list`, `mail_open`, `mail_claim`, `mail_claim_all`, `mail_delete`, `mail_delete_read`) are wrapped with `c277WithStaticCatalog` on Nakama. Client `MailService` clears `_dirty` whenever a response/mutation already includes an updated `summary` snapshot so `MailboxDialog` actions do not trigger a redundant trailing `mail_summary` RPC.
