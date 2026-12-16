@@ -245,3 +245,7 @@ Thông số cố định cho cả 5 cấp:
 | 1.0.0 | 2026-10-24 | Tổng hợp đầy đủ config và hành vi sau các thay đổi trong phiên; tách thông số hiện tại khỏi thiết kế lịch sử. |
 
 C195 v1.1.0: Skill1 tăng30% lên416px/s; phi kiếm thường tầng1 Skill3 giảm30%, arc_speed_pct=182|192.5|203|217|234.5% tốc độ di chuyển. Kiếm cuối giữ speed_pct=260|275|290|310|335%.
+
+## Cập nhật C312 (2026-12-16)
+- **Kiếm Ấn Giáng Lâm (`hero_3_skill_2`)**: kéo dài thời gian lưu kiếm ấn cắm đất (`0.42s`) kết hợp hố địa chấn & vòng kiếm chấn Thanh Lam.
+- **Vạn Kiếm Liên Hoàn (`hero_3_skill_3`)**: mở rộng bán kính Trọng Kiếm kết liễu **`final_radius = 85 / 95 / 105 / 115 / 125px`** và nâng lực đẩy lùi **`65 / 72 / 80 / 88 / 96px`** kèm vụ nổ kiếm ý & mảnh giáp vỡ.

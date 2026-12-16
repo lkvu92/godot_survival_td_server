@@ -204,7 +204,10 @@ assert.equal(repaired.profile.stamina,28);
 assert.equal(repaired.profile.avatar_url,'hero_1');
 assert.equal(commits.length,1);
 assert.equal(commits[0].command.source,'profile_load');
-assert.equal(commits[0].extras[0].collection,'player_settings');
+assert.equal(commits[0].extras.length,0,'Non-financial player_settings repair bypasses profile_load ledger extras');
+assert.deepEqual(loadScope.storageRead([{collection:'player_settings',key:'prefs',userId}])[0].value,{
+    master_volume:1,music:1,sfx:1,show_damage:true,show_enemy_hp:true,
+});
 assert.equal(read().value.stamina,28);
 const afterRepair=serial;
 load();

@@ -1,8 +1,8 @@
 <!-- 2026-11-24: current source card gates are Lv1; persistent hero gates stay 1/10/20/30. Historical combat-level tables below are superseded. -->
 # Skill hero — thông số source hiện tại
 
-Version: 1.2.0
-Cập nhật: 2026-12-08
+Version: 1.3.0
+Cập nhật: 2026-12-16
 
 Đây là điểm vào tài liệu kỹ năng hiện hành của **cả 5 hero**. Các bảng được
 đối chiếu từ server/data/skills.json và hành vi client, thay thế thông số cũ
@@ -58,6 +58,7 @@ Không còn mốc % HP chờ chốt. Việc seed/publish server là thao tác ri
 - [C196 — Hero 4](contracts/C196_HERO4_SKILL_REBALANCE.md).
 - [C197 — Hero 5 và mục chưa chốt](contracts/C197_HERO5_SKILL_REBALANCE.md).
 - [C198 — hợp nhất tài liệu hiện hành](contracts/C198_HERO_SKILL_DOCS_CURRENT.md).
+- [C312 — nâng cấp đa tầng Impact/Shockwave 20 kỹ năng, vẽ mới 2 sheet 3×3 Hero 1 S1/S2, mở rộng AoE & đẩy lùi nhẹ cho 7 chiêu chủ lực/Ultimate](contracts/C312_HERO_SKILL_IMPACT_SHOCKWAVE.md).
 
 Hero5: [C199 — asset3×3/400px](contracts/C199_HERO5_ASSET_GRID.md) chuẩn hóa texture animation và ràng buộc đúng PNG nổ Skill1; icon giữ ảnh đầy đủ.
 
@@ -65,6 +66,7 @@ Hero5: [C199 — asset3×3/400px](contracts/C199_HERO5_ASSET_GRID.md) chuẩn h�
 
 | Version | Ngày | Thay đổi |
 |---|---|---|
+| 1.3.0 | 2026-12-16 | Đồng bộ `C312 v1.0.0`: Hero 1 S1/S2 chuyển sang sprite sheet 3×3 9 frame (`hero_1_skill1_v2`, `hero_1_skill2_v2`); mở rộng AoE & thêm đẩy lùi nhẹ cho `hero_1_skill_2` (`r=125→205`, kb `40→60`), `hero_1_skill_3` (`r=270→385`, kb `55→75`), `hero_2_skill_4` (`r=125→178`, `telegraph_r=135`, kb `55→75`), `hero_3_skill_3` (`final_r=85→125`, kb `65→96`), `hero_4_skill_4` (`r=115→155`, `needle_range=280→380`, kb `45→65`), `hero_5_skill_3` (`r=145→185`, `wave_r=240→340`, kb `45→65`) và `hero_5_skill_4` (`nova_r=220`, kb `65→85`). |
 | 1.2.0 | 2026-12-08 | Đồng bộ cập nhật bộ skill Hero 2 (Skill 1/3/4) và Hero 4 (Skill 1/2/3/4, bẫy và trần độc động 8.000–10.000 DPS). |
 | 1.0.2 | 2026-10-24 | Đồng bộ chuẩn grid và asset nổ Hero5. |
 | 1.0.1 | 2026-10-24 | Hoàn tất phần % HP tầng cổ ngữ Hero5. |

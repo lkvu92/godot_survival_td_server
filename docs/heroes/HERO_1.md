@@ -197,3 +197,8 @@ Thông số cố định cho cả 5 cấp:
 | Version | Ngày | Thay đổi |
 |---|---|---|
 | 1.0.0 | 2026-10-24 | Tổng hợp đầy đủ config và hành vi sau các thay đổi trong phiên; tách thông số hiện tại khỏi thiết kế lịch sử. |
+
+## Cập nhật C312 (2026-12-16)
+- **Băng Luân Song Hành (`hero_1_skill_1`)**: nâng cấp lên sprite sheet `3×3` 9 frame (`hero_1_skill1_v2`), loop đỉnh `frames 2..5` khi bay, hiệu ứng tinh thể băng vỡ khi trúng đích & sóng xoáy băng ở Lv4–5.
+- **Thiên Băng Vẫn Thạch (`hero_1_skill_2`)**: nâng cấp lên sprite sheet `3×3` 9 frame (`hero_1_skill2_v2`), mở rộng bán kính nổ **`125 / 145 / 165 / 185 / 205px`** và bổ sung **đẩy lùi nhẹ `40 / 45 / 50 / 55 / 60px`** kèm hố băng & shockwave.
+- **Cực Địa Băng Giới (`hero_1_skill_3`)**: mở rộng bán kính trận **`270 / 295 / 325 / 355 / 385px`**, bổ sung **sóng hàn băng mở màn đẩy lùi nhẹ `55 / 60 / 65 / 70 / 75px`**.

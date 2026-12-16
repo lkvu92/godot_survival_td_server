@@ -287,3 +287,7 @@ thành chín ô. Chi tiết: [C199](../contracts/C199_HERO5_ASSET_GRID.md).
 | 1.0.0 | 2026-10-24 | Tổng hợp đầy đủ config và hành vi sau các thay đổi trong phiên; tách thông số hiện tại khỏi thiết kế lịch sử. |
 
 C199 v1.1.0: chưởng tầng 2 Skill 4 dùng hero_5_skill4_effect1.png, chạy 9 frame một lần rồi giữ frame cuối khi bay.
+
+## Cập nhật C312 (2026-12-16)
+- **Như Lai Thần Chưởng (`hero_5_skill_3`)**: bổ sung **Chưởng Ấn Kim Quang lưu ảnh (`0.46s`)** tại điểm chạm đất, nâng bán kính chưởng **`145 / 155 / 165 / 175 / 185px`**, bán kính sóng Phật Ba **`240 / 265 / 290 / 315 / 340px`** và **đẩy lùi nhẹ `45 / 50 / 55 / 60 / 65px`**.
+- **Vạn Trượng Kim Thân (`hero_5_skill_4`)**: bổ sung **Sóng Phật Quang hộ thể mở màn (`nova_radius = 220px`, đẩy lùi nhẹ `65 / 70 / 75 / 80 / 85px`)** khi hóa Kim Thân.

@@ -278,3 +278,7 @@ Chi tiết: [C200](../contracts/C200_HERO4_ASSET_GRID.md).
 | 1.0.2 | 2026-10-24 | Kim Skill4 đã đổi sang animation3×3/9frame400px. |
 | 1.0.1 | 2026-10-24 | Chuẩn grid400px cho năm animation sheet; giữ nguyên kim đơn và icon. |
 | 1.0.0 | 2026-10-24 | Tổng hợp đầy đủ config và hành vi sau các thay đổi trong phiên; tách thông số hiện tại khỏi thiết kế lịch sử. |
+
+## Cập nhật C312 (2026-12-16)
+- **Độc Phi Tiêu (`hero_4_skill_1`) & Hủ Cốt Độc Cạm (`hero_4_skill_3`)**: bổ sung vòng sóng Độc Bạo xung kích và hố ăn mòn khi kích nổ 3 tầng độc / nổ bẫy.
+- **Vạn Độc Thần Phong (`hero_4_skill_4`)**: mở rộng bán kính bão độc **`115 / 125 / 135 / 145 / 155px`**, tầm độc châm **`280 / 305 / 330 / 355 / 380px`**, bổ sung **chấn lùi nhẹ `45 / 50 / 55 / 60 / 65px`** và đợt shockwave thứ 2 ở `0.5s`.

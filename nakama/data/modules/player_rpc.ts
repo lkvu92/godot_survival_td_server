@@ -671,7 +671,13 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
         }
         if (importedScope && (ledgerWrites.length || result.profile.stamina !== storedStamina)) {
             if (!profileObject) return economyProfileError(Error("PROFILE_VERSION_CONFLICT"));
-            const extras = ledgerWrites.concat(repairWrites.map(write=>({
+            const ledgerBoundCollections: Record<string, boolean> = {
+                player_heroes: true, player_inventory: true, player_trial_tower: true,
+                player_mail: true, player_mail_deliveries: true,
+            };
+            const ledgerRepairs = repairWrites.filter(write => ledgerBoundCollections[write.collection] === true);
+            const storageRepairs = repairWrites.filter(write => ledgerBoundCollections[write.collection] !== true);
+            const extras = ledgerWrites.concat(ledgerRepairs.map(write=>({
                 collection: write.collection, key: write.key,
                 expected_version: write.version, value: write.value,
             })));
@@ -681,6 +687,7 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
                     command: {profile_version: profileObject.version}, prior: null
                 };
                 economyProfileCommit(ctx,nk,request,profileObject.version,result.profile,{success:true},extras);
+                if (storageRepairs.length) nk.storageWrite(storageRepairs);
             } catch (error) {
                 return economyProfileError(error);
             }

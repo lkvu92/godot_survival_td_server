@@ -1,6 +1,13 @@
 {
   "contracts": [
     {
+      "id": "C312_HERO_SKILL_IMPACT_SHOCKWAVE",
+      "version": "1.0.0",
+      "status": "ACTIVE",
+      "updated_at": "2026-12-16",
+      "contract_file": "docs/contracts/C312_HERO_SKILL_IMPACT_SHOCKWAVE.md"
+    },
+    {
       "id": "C311_TALISMAN_OVERHAUL",
       "version": "1.1.0",
       "status": "ACTIVE",
@@ -445,9 +452,9 @@
     },
     {
       "id": "C198_HERO_SKILL_DOCS_CURRENT",
-      "version": "1.0.2",
+      "version": "1.1.0",
       "status": "ACTIVE",
-      "updated_at": "2026-11-24",
+      "updated_at": "2026-12-16",
       "contract_file": "docs/contracts/C198_HERO_SKILL_DOCS_CURRENT.md"
     },
     {

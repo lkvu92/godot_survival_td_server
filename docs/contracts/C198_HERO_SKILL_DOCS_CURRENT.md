@@ -1,6 +1,6 @@
 # C198 Current hero skill documentation
 
-Version: 1.0.2
+Version: 1.1.0
 Status: ACTIVE
 
 ## Current source alignment (2026-11-24)
@@ -37,6 +37,7 @@ static suites. Source hashes before/after must prove no gameplay edits.
 ## Changelog
 | Version | Date | Change |
 |---|---|---|
+| 1.1.0 | 2026-12-16 | Synchronize `HERO_SKILLS_CURRENT.md` and `HERO_1..5.md` with `C312` Option 2 AoE/knockback upgrades and Hero 1 S1/S2 9-frame `3x3` VFX sheets. |
 | 1.0.2 | 2026-11-24 | Align documentation/regressions to existing Lv1 combat criteria, preserving persistent hero gates and gameplay data. |
 | 1.0.1 | 2026-10-24 | Synchronize the five confirmed rune HP levels, removing pending notices. |
 | 1.0.0 | 2026-10-24 | Consolidate current hero stats/behavior and distinguish historical docs and pending HP curve. |

@@ -207,3 +207,7 @@ Thông số cố định cho cả 5 cấp:
 |---|---|---|
 | 1.3.0 | 2026-12-08 | Skill 1 chuyển sang volley 1/2/3/3/4 tia homing chọn ngẫu nhiên mục tiêu (0,1s/tiễn, trúng lặp cùng mục tiêu còn 50% sát thương); Skill 3 tăng burn lên 12,5–30% ATK; Skill 4 giảm charge 2s→1,5s (tick 0,375s), bỏ dừng tại snapshot để bay hết tầm 896px và không khóa cast Skill 1/2. |
 | 1.0.0 | 2026-10-24 | Tổng hợp đầy đủ config và hành vi sau các thay đổi trong phiên; tách thông số hiện tại khỏi thiết kế lịch sử. |
+
+## Cập nhật C312 (2026-12-16)
+- **Chu Tước Hỏa Xung (`hero_2_skill_2`)**: sửa lỗi kẹt frame cuối mờ bằng vòng lặp đỉnh lửa `frames 2..5` xuyên suốt đường bay kèm vòng sóng hỏa vũ.
+- **Tam Tài Diệt Thế Tiễn (`hero_2_skill_4`)**: mở rộng hỏa trận khóa mục tiêu **`telegraph_radius = 135px`**, bề rộng tiễn **`125 / 138 / 151 / 165 / 178px`**, phát nổ hố dung nham + sóng mặt trời kép + **đẩy lùi nhẹ `55 / 60 / 65 / 70 / 75px`** tại tâm hội tụ.
