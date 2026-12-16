@@ -526,12 +526,18 @@ const talismanCast: nkruntime.RpcFunction = (ctx, _logger, nk, payload): string 
         || String(skillRows[0].activation || "").toLowerCase() === "passive") {
         return JSON.stringify({ success: false, message: "Passive talisman skills cannot be cast" });
     }
+    const slimResponse = req.response_version === 2;
     const currentSeq = Math.max(0, Math.floor(Number(run.cast_seq || 0)));
     if (castSeq === currentSeq) {
         const equippedRetry = items.find((entry: any) => entry && String(entry.instance_id || "") === String(snapshot.instance_id || ""));
+        const retryDurability = equippedRetry ? Number(equippedRetry.durability || 0) : 0;
+        const retryUsesLeft = Math.max(0, Number(snapshot.max_uses || 0) - Number(run.talisman_uses || 0));
+        if (slimResponse) {
+            return JSON.stringify({ success: true, duplicate: true, response_version: 2, cast_seq: currentSeq,
+                uses_left: retryUsesLeft, durability: retryDurability, instance_id: String(snapshot.instance_id || "") });
+        }
         return JSON.stringify({ success: true, duplicate: true, cast_seq: currentSeq,
-            uses_left: Math.max(0, Number(snapshot.max_uses || 0) - Number(run.talisman_uses || 0)),
-            durability: equippedRetry ? Number(equippedRetry.durability || 0) : 0, inventory: items });
+            uses_left: retryUsesLeft, durability: retryDurability, inventory: items });
     }
     if (castSeq !== currentSeq + 1) return JSON.stringify({ success: false, message: "Invalid cast sequence", expected_seq: currentSeq + 1 });
     const equipped = items.find((entry: any) => entry && entry.is_equipped === true
@@ -566,9 +572,12 @@ const talismanCast: nkruntime.RpcFunction = (ctx, _logger, nk, payload): string 
         { collection: "player_inventory", key: "items", userId: ctx.userId, value: inventoryValue,
             permissionRead: 1, permissionWrite: 0, version: inventoryObject.version }
     ];
-    const castResponse={ success: true, duplicate: false, cast_seq: castSeq,
-        uses_left: maxUses > 0 ? Math.max(0, maxUses - uses - 1) : -1,
-        durability: equipped.durability, inventory: items };
+    const usesLeft = maxUses > 0 ? Math.max(0, maxUses - uses - 1) : -1;
+    const castResponse = slimResponse
+        ? { success: true, duplicate: false, response_version: 2, cast_seq: castSeq,
+            uses_left: usesLeft, durability: equipped.durability, instance_id: String(snapshot.instance_id || "") }
+        : { success: true, duplicate: false, cast_seq: castSeq,
+            uses_left: usesLeft, durability: equipped.durability, inventory: items };
     if(operation)return towerWrite(ctx,nk,operation,castWrites,castResponse);
     nk.storageWrite(castWrites);
     return JSON.stringify(castResponse);

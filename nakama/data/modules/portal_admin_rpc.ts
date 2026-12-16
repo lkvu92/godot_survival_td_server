@@ -1596,6 +1596,37 @@ function rpcAdminHeroUpdate(ctx: nkruntime.Context, logger: nkruntime.Logger, nk
         nextBalance = req.balance_x;
     }
 
+    let nextBalanceStats = existing.balance_stats && typeof existing.balance_stats === "object" && !Array.isArray(existing.balance_stats)
+        ? Object.assign({}, existing.balance_stats)
+        : {};
+    if (req.balance_stats !== undefined) {
+        if (!req.balance_stats || typeof req.balance_stats !== "object" || Array.isArray(req.balance_stats)) {
+            return portalError(422, "Cấu hình balance_stats không hợp lệ.");
+        }
+        for (const k of Object.keys(req.balance_stats)) {
+            if (!validStatBalance(req.balance_stats[k])) {
+                return portalError(422, "Khoảng balance_stats không hợp lệ cho chỉ số: " + k);
+            }
+        }
+        nextBalanceStats = req.balance_stats;
+    }
+
+    let nextCombatRates = existing.combat_rates && typeof existing.combat_rates === "object" && !Array.isArray(existing.combat_rates)
+        ? Object.assign({}, existing.combat_rates)
+        : {};
+    if (req.combat_rates !== undefined) {
+        if (!req.combat_rates || typeof req.combat_rates !== "object" || Array.isArray(req.combat_rates)) {
+            return portalError(422, "Cấu hình combat_rates không hợp lệ.");
+        }
+        for (const k of ["hp", "atk", "def"]) {
+            const arr = req.combat_rates[k];
+            if (!Array.isArray(arr) || arr.length < 1 || arr.length > 1000 || arr.some((v: unknown) => typeof v !== "number" || !Number.isFinite(v) || v < 0)) {
+                return portalError(422, "Tỷ lệ tăng cấp trong trận không hợp lệ cho: " + k);
+            }
+        }
+        nextCombatRates = { hp: req.combat_rates.hp, atk: req.combat_rates.atk, def: req.combat_rates.def };
+    }
+
     let nextVisualScale = typeof existing.visual_scale === "number" && Number.isFinite(existing.visual_scale) ? existing.visual_scale : 1.0;
     if (req.visual_scale !== undefined) {
         if (typeof req.visual_scale !== "number" || !Number.isFinite(req.visual_scale) || req.visual_scale < 0.1 || req.visual_scale > 5.0) {
@@ -1641,6 +1672,8 @@ function rpcAdminHeroUpdate(ctx: nkruntime.Context, logger: nkruntime.Logger, nk
                  attributes = $7::jsonb,
                  level_up_stats = $8::jsonb,
                  balance_x = $9::jsonb,
+                 balance_stats = $10::jsonb,
+                 combat_rates = $11::jsonb,
                  updated_at = NOW()
              WHERE id = $1
              RETURNING *`,
@@ -1654,6 +1687,8 @@ function rpcAdminHeroUpdate(ctx: nkruntime.Context, logger: nkruntime.Logger, nk
                 JSON.stringify(nextAttributes),
                 JSON.stringify(nextGrowth),
                 JSON.stringify(nextBalance),
+                JSON.stringify(nextBalanceStats),
+                JSON.stringify(nextCombatRates),
             ],
         );
         if (!updatedRows.length) return portalError(404, "Không tìm thấy anh hùng.");

@@ -443,17 +443,247 @@ function validStatBalance(ranges: unknown): ranges is StatBalanceBand[] {
     }
     return true;
 }
+// C310 shadow path. Reject invalid profiles including gaps beyond the requested level.
+function cumulativeV2(ranges: StatBalanceBand[], level: number, cap: number): number {
+    if (!Number.isSafeInteger(level) || level < 1 || level > cap || !validStatBalance(ranges) || !ranges.length) return -1;
+    let previous = 0, total = 0;
+    for (const band of ranges) {
+        if (band.from_level !== previous + 1) return -1;
+        previous = band.to_level;
+        total += Math.max(0, Math.min(level, previous) - Math.max(2, band.from_level) + 1) * band.factor;
+    }
+    return previous === cap ? total : -1;
+}
+
+function combatBonusV2(persistent: number, rates: number[], combatLevel: number): number {
+    if (!Number.isFinite(persistent) || persistent < 0 || !Array.isArray(rates) ||
+        !Number.isSafeInteger(combatLevel) || combatLevel < 1 || combatLevel > rates.length + 1) return -1;
+    let total = 0;
+    for (let i = 0; i < rates.length; i++) {
+        if (!Number.isFinite(rates[i]) || rates[i] < 0) return -1;
+        if (i < combatLevel - 1) total += rates[i];
+    }
+    const bonus = persistent * total;
+    return Number.isFinite(bonus) ? bonus : -1;
+}
+
+function elementalBossStat(row: any, stat: string, base: number, level: number, cap: number): number {
+    if (!['hp','atk','def'].includes(stat)) return base;
+    if (row.formula_version === undefined || row.formula_version === 1)
+        return base * statBalanceLevelFactor(row.balance_x || [], level);
+    const growth = row.growth_per_level?.[stat];
+    if (row.formula_version !== 2 || !Number.isFinite(growth) || growth < 0) return -1;
+    const factor = cumulativeV2(row.balance_x, level, cap);
+    return factor < 0 ? -1 : base + growth * factor;
+}
+
 function statBalanceLevelFactor(ranges: StatBalanceBand[], level: number): number {
     const band = ranges.find(row => level >= row.from_level && level <= row.to_level);
     return level * (band?.factor ?? 1);
 }
+function heroAttributesV2(hero: any, level: number, cap: number): Record<string,number> {
+    if (hero.formula_version !== 2 || !hero.attributes || !hero.level_up_stats || !hero.balance_stats ||
+        cumulativeV2(hero.balance_x,level,cap) < 0) throw Error('INVALID_V2_PROFILE');
+    const result = Object.assign({},hero.attributes);
+    for (const key of Object.keys(hero.level_up_stats)) {
+        const growth = hero.level_up_stats[key];
+        const ranges = hero.balance_stats[key] === undefined ? hero.balance_x : hero.balance_stats[key];
+        const factor = cumulativeV2(ranges,level,cap);
+        if (!Number.isFinite(growth) || growth < 0 || factor < 0) throw Error('INVALID_V2_GROWTH');
+        result[key] = (result[key] ?? 0) + growth * factor;
+        if (!Number.isFinite(result[key])) throw Error('INVALID_V2_ATTRIBUTE');
+    }
+    clampHeroGrowth(result);
+    return result;
+}
+
 function applyHeroStatBalance(result: Record<string, number>, growth: Record<string, number>, ranges: StatBalanceBand[], level: number): void {
     const factor = statBalanceLevelFactor(ranges, level);
     for (const key of Object.keys(growth)) result[key] = Number(result[key] || 0) + growth[key] * factor;
+    clampHeroGrowth(result);
+}
+function clampHeroGrowth(result: Record<string, number>): void {
     const caps: Record<string, [number, number]> = {crit_rate:[0,1],crit_damage:[1,10],regen_percent_per_10s:[0,0.1],luck:[0,70]};
     for (const key of Object.keys(caps)) {
         if (key in result) result[key] = Math.max(caps[key][0], Math.min(caps[key][1], result[key]));
     }
+}
+
+const STAT_CAPS_V2: Record<string, [number, number]> = {
+    crit_rate:[0,1], crit_damage:[1,10], dodge_rate:[0,0.75], lifesteal:[0,0.5],
+    damage_reduction:[0,0.95], cooldown_reduction:[0,0.6], regen_percent_per_10s:[0,0.1],
+    luck:[0,70], attack_speed:[5,1000], move_speed:[0,800]
+};
+
+function resolveBalanceBandsV2(profile: any, stat: string, cap: number): StatBalanceBand[] {
+    if (!profile || typeof profile !== "object" || !Array.isArray(profile.ranges) || !Number.isSafeInteger(cap) || cap < 1 || cap > 10000) return [];
+    const out: StatBalanceBand[] = [];
+    let previous = 0;
+    for (const band of profile.ranges) {
+        if (!band || typeof band !== "object" || Array.isArray(band)) return [];
+        const first = band.from_level, last = band.to_level, defVal = band.default;
+        const overrides = band.stats === undefined ? {} : band.stats;
+        if (typeof first !== "number" || typeof last !== "number" || typeof defVal !== "number" || !overrides || typeof overrides !== "object" || Array.isArray(overrides)) return [];
+        const factor = overrides[stat] !== undefined ? overrides[stat] : defVal;
+        if (typeof factor !== "number" || !Number.isFinite(first) || !Number.isFinite(last) || !Number.isFinite(factor)) return [];
+        if (!Number.isSafeInteger(first) || !Number.isSafeInteger(last) || first !== previous + 1 || last < first || last > cap || factor < 0 || factor > 1e6) return [];
+        out.push({ from_level: first, to_level: last, factor });
+        previous = last;
+    }
+    return previous === cap ? out : [];
+}
+
+function evaluateCharacterV2(
+    catalog: any,
+    character: any,
+    roleId: string,
+    level: number,
+    cap: number,
+    playerGrowthBonus: Record<string, number> = {},
+    difficultyId: string = ""
+): Record<string, any> | null {
+    if (!Number.isSafeInteger(level) || !Number.isSafeInteger(cap) || level < 1 || level > cap || cap < 1 || cap > 10000) return null;
+    if (!catalog || typeof catalog !== "object" || !character || typeof character !== "object") return null;
+    const { global_base_stats, professions, stat_profiles, growth_profiles, balance_profiles, combat_roles } = catalog;
+    if (!global_base_stats || !professions || !stat_profiles || !growth_profiles || !balance_profiles || !combat_roles) return null;
+    const profId = String(character.profession_id || "");
+    const profession = professions[profId];
+    if (!profession) return null;
+    if (!Array.isArray(character.allowed_roles) || !character.allowed_roles.includes(roleId) || !combat_roles[roleId]) return null;
+    const sp = stat_profiles[String(character.stat_profile_id || profession.stat_profile_id || "")];
+    const gp = growth_profiles[String(character.growth_profile_id || profession.growth_profile_id || "")];
+    const bp = balance_profiles[String(character.balance_profile_id || profession.balance_profile_id || "")];
+    if (!sp || !gp || !bp) return null;
+    const roleCfg = combat_roles[roleId];
+    let diffMuls: Record<string, number> = {};
+    if (difficultyId && roleId !== "hero") {
+        const diffCfg = catalog.difficulty_profiles?.[difficultyId];
+        if (!diffCfg) return null;
+        diffMuls = diffCfg.multipliers || {};
+    }
+    const spBase = sp.base_bonus || {}, spFlat = sp.flat_bonus || {};
+    const chBase = character.base_bonus || {}, chFlat = character.flat_bonus || {}, chGrowth = character.growth_bonus || {};
+    const roleGrowthOv = character.role_growth_overrides?.[roleId] || {};
+    const customBands = character.balance_stats || {};
+    const gpGrowth = gp.growth || {};
+    const roleMuls = roleCfg.multipliers || {};
+    const attrs: Record<string, number> = {};
+    const appliedPg: string[] = [];
+    for (const stat of Object.keys(global_base_stats)) {
+        const gbase = Number(global_base_stats[stat]);
+        if (!Number.isFinite(gbase) || gbase < 0) return null;
+        const baseVal = gbase * (1 + Number(spBase[stat] || 0) + Number(chBase[stat] || 0)) + Number(spFlat[stat] || 0) + Number(chFlat[stat] || 0);
+        if (!Number.isFinite(baseVal) || baseVal < 0) return null;
+        const gtpl = Number(roleGrowthOv[stat] !== undefined ? roleGrowthOv[stat] : (gpGrowth[stat] || 0));
+        const pbonus = roleId === "hero" ? Number(playerGrowthBonus[stat] || 0) : 0;
+        if (!Number.isFinite(pbonus) || pbonus < -0.99) return null;
+        if (pbonus !== 0) appliedPg.push(stat);
+        const growthVal = gtpl * (1 + Number(chGrowth[stat] || 0)) * (1 + pbonus);
+        if (!Number.isFinite(growthVal) || growthVal < 0) return null;
+        const bands = customBands[stat] !== undefined ? customBands[stat] : resolveBalanceBandsV2(bp, stat, cap);
+        const factor = cumulativeV2(bands, level, cap);
+        if (factor < 0) return null;
+        const rmul = Number(roleMuls[stat] !== undefined ? roleMuls[stat] : 1);
+        const dmul = roleId !== "hero" ? Number(diffMuls[stat] !== undefined ? diffMuls[stat] : 1) : 1;
+        if (!Number.isFinite(rmul) || rmul < 0 || !Number.isFinite(dmul) || dmul < 0) return null;
+        let val = (baseVal + growthVal * factor) * rmul * dmul;
+        if (!Number.isFinite(val)) return null;
+        if (STAT_CAPS_V2[stat]) {
+            const [lo, hi] = STAT_CAPS_V2[stat];
+            val = Math.max(lo, Math.min(hi, val));
+        }
+        attrs[stat] = val;
+    }
+    return {
+        formula_version: 2,
+        character_id: String(character.id || ""),
+        profession_id: profId,
+        role_id: roleId,
+        difficulty_id: roleId !== "hero" ? difficultyId : "",
+        level,
+        attributes: attrs,
+        applied_player_growth_stats: appliedPg
+    };
+}
+
+function applyFinalModifiersV2(evalResult: any, modifiers: any[]): Record<string, any> | null {
+    if (!evalResult || !evalResult.attributes || !Array.isArray(modifiers)) return null;
+    const attrs: Record<string, number> = Object.assign({}, evalResult.attributes);
+    const appliedPg: string[] = Array.isArray(evalResult.applied_player_growth_stats) ? evalResult.applied_player_growth_stats : [];
+    const rejected: any[] = [];
+    for (const mod of modifiers) {
+        if (!mod || typeof mod !== "object") return null;
+        const source = String(mod.source || "");
+        const stat = String(mod.stat || "");
+        if ((source === "aptitude" || source === "player_growth") && appliedPg.includes(stat)) {
+            rejected.push({ stat, source, reason: "DOUBLE_COUNT_BLOCKED" });
+            continue;
+        }
+        if (!(stat in attrs)) continue;
+        const pct = Number(mod.percent || 0), flat = Number(mod.flat || 0);
+        if (!Number.isFinite(pct) || !Number.isFinite(flat)) return null;
+        let nextVal = attrs[stat] * (1 + pct) + flat;
+        if (STAT_CAPS_V2[stat]) {
+            const [lo, hi] = STAT_CAPS_V2[stat];
+            nextVal = Math.max(lo, Math.min(hi, nextVal));
+        }
+        attrs[stat] = Math.max(0, nextVal);
+    }
+    return { attributes: attrs, rejected_modifiers: rejected };
+}
+
+function captureBossV2(catalog: any, characterId: string, level: number, cap: number, aptitude: Record<string, number> = {}): Record<string, any> | null {
+    const ch = catalog?.characters?.[characterId];
+    if (!ch || !Array.isArray(ch.allowed_roles)) return null;
+    const bossCapable = ch.allowed_roles.includes("boss") || ch.allowed_roles.includes("special_boss") || ch.allowed_roles.includes("season_boss");
+    if (!bossCapable || !ch.allowed_roles.includes("hero")) return null;
+    const evaluated = evaluateCharacterV2(catalog, ch, "hero", level, cap, aptitude, "");
+    if (!evaluated) return null;
+    const bossOnly: string[] = Array.isArray(ch.exclusive_boss_skills) ? ch.exclusive_boss_skills : [];
+    const rawSkills: string[] = Array.isArray(ch.hero_skills) ? ch.hero_skills : [];
+    const cleanSkills = rawSkills.filter(s => !bossOnly.includes(s));
+    return {
+        owned_hero_id: characterId,
+        source_boss_id: characterId,
+        role_id: "hero",
+        profession_id: String(ch.profession_id || ""),
+        level,
+        aptitude: Object.assign({}, aptitude),
+        skills: cleanSkills,
+        stripped_boss_skills: bossOnly.slice(),
+        attributes: evaluated.attributes,
+        applied_player_growth_stats: evaluated.applied_player_growth_stats
+    };
+}
+
+function changeProfessionV2(catalog: any, ownedState: any, newProfessionId: string, cap: number): Record<string, any> | null {
+    const prof = catalog?.professions?.[newProfessionId];
+    if (!prof || prof.dao === "creep") return null;
+    const cid = String(ownedState?.owned_hero_id || ownedState?.character_id || "");
+    const baseChar = catalog?.characters?.[cid];
+    if (!baseChar) return null;
+    const ch = Object.assign({}, baseChar, { profession_id: newProfessionId });
+    delete ch.stat_profile_id;
+    delete ch.growth_profile_id;
+    delete ch.balance_profile_id;
+    const level = Number(ownedState.level || 1);
+    const aptitude = ownedState.aptitude || {};
+    const evaluated = evaluateCharacterV2(catalog, ch, "hero", level, cap, aptitude, "");
+    if (!evaluated) return null;
+    return Object.assign({}, ownedState, {
+        profession_id: newProfessionId,
+        attributes: evaluated.attributes,
+        applied_player_growth_stats: evaluated.applied_player_growth_stats
+    });
+}
+
+function seasonBossBudgetV2(expectedDamagePerAttempt: number, expectedPlayers: number, attemptsPerPlayer: number, difficultyFactor: number): number {
+    if (!Number.isSafeInteger(expectedDamagePerAttempt) || expectedDamagePerAttempt <= 0
+        || !Number.isSafeInteger(expectedPlayers) || expectedPlayers <= 0
+        || !Number.isSafeInteger(attemptsPerPlayer) || attemptsPerPlayer <= 0
+        || !Number.isFinite(difficultyFactor) || difficultyFactor <= 0) return -1;
+    const raw = Math.round(expectedDamagePerAttempt * expectedPlayers * attemptsPerPlayer * difficultyFactor);
+    return Number.isSafeInteger(raw) && raw >= 1 ? raw : -1;
 }
 function validateEnemyFrameworkCatalog(value: any): string {
     const object = (v:any):boolean => !!v && typeof v === "object" && !Array.isArray(v);
@@ -486,6 +716,8 @@ function validateEnemyFrameworkCatalog(value: any): string {
             if (!nonnegative(row.base_attributes[stat]) || (stat !== "def" && row.base_attributes[stat] <= 0) || !nonnegative(row.growth_per_level[stat])) return "Invalid species growth";
         }
         if (row.balance_x !== undefined && !validStatBalance(row.balance_x)) return "Invalid species Balance X";
+        if (row.formula_version !== undefined && row.formula_version !== 1 &&
+            (row.formula_version !== 2 || cumulativeV2(row.balance_x,1,value.max_level) < 0)) return "Invalid V2 species growth";
         for (const stat of Object.keys(row.growth_per_level)) if (!nonnegative(row.growth_per_level[stat]) || !nonnegative(row.base_attributes[stat])) return "Invalid extra growth";
         for (const stat of Object.keys(row.base_attributes)) if (!nonnegative(row.base_attributes[stat])) return "Invalid base attribute";
         for (const key of ["exp","gold"]) if (!Number.isInteger(row.reward[key]) || row.reward[key] < 0) return "Invalid species reward";

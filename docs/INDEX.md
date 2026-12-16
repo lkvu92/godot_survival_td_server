@@ -1,3 +1,5 @@
+- [C310 Stat Engine V2](contracts/C310_STAT_ENGINE_V2.md) v2.2.0
+
 - [C239 Balance X](contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md) v1.9.1
 
 [C105 v2.2.0](contracts/C105_PROGRESSION.md) documents compact Campaign reward receipts and replay after an inventory change.

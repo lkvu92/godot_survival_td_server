@@ -1589,6 +1589,17 @@ function InitModule(
     initializer.registerRpc("thien_dao_unsubscribe", linkedRpc_thien_dao_unsubscribe);
     initializer.registerRpc("thien_dao_announcement_subscribe", linkedRpc_thien_dao_announcement_subscribe);
     initializer.registerRpc("thien_dao_announcement_unsubscribe", linkedRpc_thien_dao_announcement_unsubscribe);
+    // C310 Stat Engine V2 P7 Gameplay RPCs
+    initializer.registerRpc("v2_capture_boss", linkedRpc_v2_capture_boss);
+    initializer.registerRpc("v2_change_profession", linkedRpc_v2_change_profession);
+    initializer.registerRpc("v2_set_aptitude", linkedRpc_v2_set_aptitude);
+    initializer.registerRpc("v2_season_boss_status", linkedRpc_v2_season_boss_status);
+    initializer.registerRpc("v2_season_boss_contribute", linkedRpc_v2_season_boss_contribute);
+    initializer.registerRpc("admin_stat_engine_v2_get", diagnosticRpc_admin_stat_engine_v2_get);
+    initializer.registerRpc("admin_stat_engine_v2_save", diagnosticRpc_admin_stat_engine_v2_save);
+    initializer.registerRpc("admin_season_boss_list", diagnosticRpc_admin_season_boss_list);
+    initializer.registerRpc("admin_season_boss_init", diagnosticRpc_admin_season_boss_init);
+    initializer.registerRpc("admin_history_audit_list", diagnosticRpc_admin_history_audit_list);
     initializer.registerMatch('thien_dao_stream_worker',{
         matchInit:thienDaoWorkerInit,matchJoinAttempt:thienDaoWorkerJoinAttempt,
         matchJoin:thienDaoWorkerJoin,matchLeave:thienDaoWorkerLeave,matchLoop:thienDaoWorkerLoop,
@@ -1658,6 +1669,16 @@ function InitModule(
 }
 
 function linkedRpc_get_sweep_options(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc("get_sweep_options",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,getSweepOptions))(c,l,c277WithStaticCatalog(n,l),p);}
+function linkedRpc_v2_capture_boss(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc("v2_capture_boss",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,v2CaptureBoss))(c,l,c277WithStaticCatalog(n,l),p);}
+function linkedRpc_v2_change_profession(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc("v2_change_profession",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,v2ChangeProfession))(c,l,c277WithStaticCatalog(n,l),p);}
+function linkedRpc_v2_set_aptitude(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc("v2_set_aptitude",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,v2SetAptitude))(c,l,c277WithStaticCatalog(n,l),p);}
+function linkedRpc_v2_season_boss_status(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc("v2_season_boss_status",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,v2SeasonBossStatus))(c,l,c277WithStaticCatalog(n,l),p);}
+function linkedRpc_v2_season_boss_contribute(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc("v2_season_boss_contribute",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,v2SeasonBossContribute))(c,l,c277WithStaticCatalog(n,l),p);}
+function diagnosticRpc_admin_stat_engine_v2_get(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return withRpcDiagnostics("admin_stat_engine_v2_get",rpcAdminStatEngineV2Get)(c,l,n,p);}
+function diagnosticRpc_admin_stat_engine_v2_save(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return withRpcDiagnostics("admin_stat_engine_v2_save",rpcAdminStatEngineV2Save)(c,l,n,p);}
+function diagnosticRpc_admin_season_boss_list(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return withRpcDiagnostics("admin_season_boss_list",rpcAdminSeasonBossList)(c,l,n,p);}
+function diagnosticRpc_admin_season_boss_init(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return withRpcDiagnostics("admin_season_boss_init",rpcAdminSeasonBossInit)(c,l,n,p);}
+function diagnosticRpc_admin_history_audit_list(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return withRpcDiagnostics("admin_history_audit_list",rpcAdminHistoryAuditList)(c,l,n,p);}
 
 function linkedRpc_preview_sweep(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc("preview_sweep",(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,previewSweep))(c,l,c277WithStaticCatalog(n,l),p);}
 

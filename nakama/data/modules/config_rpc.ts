@@ -82,6 +82,15 @@ function processHero(row: any): any {
     row.attributes = parseJsonb(row.attributes);
     row.level_up_stats = parseJsonb(row.level_up_stats);
     row.balance_x = parseJsonb(row.balance_x) || [];
+    if (row.formula_version !== undefined && row.formula_version !== null) {
+        row.formula_version = Number(row.formula_version);
+    }
+    if (row.balance_stats !== undefined && row.balance_stats !== null) {
+        row.balance_stats = parseJsonb(row.balance_stats) || {};
+    }
+    if (row.combat_rates !== undefined && row.combat_rates !== null) {
+        row.combat_rates = parseJsonb(row.combat_rates) || {};
+    }
     row.price = parseJsonb(row.price);
     row.require = parseJsonb(row.require);
     row.skill_pool = parseJsonb(row.skill_pool);

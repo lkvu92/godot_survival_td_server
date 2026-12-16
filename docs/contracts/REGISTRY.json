@@ -1,6 +1,13 @@
 {
   "contracts": [
     {
+      "id": "C310_STAT_ENGINE_V2",
+      "version": "2.2.0",
+      "status": "ACTIVE",
+      "updated_at": "2026-12-16",
+      "contract_file": "docs/contracts/C310_STAT_ENGINE_V2.md"
+    },
+    {
       "id": "C309_PRODUCTION_READINESS",
       "version": "0.30.0",
       "status": "IN_PROGRESS",

@@ -1,0 +1,190 @@
+{
+  "report_id": "C357_TOWER_TALISMAN_RECEIPT_OPTIMIZATION_20261216",
+  "verified_at": "2026-12-16T10:00:15.415Z",
+  "overall_status": "PASS",
+  "migration": "server/migrations/357_tower_talisman_receipt_compression.sql",
+  "containers_healthy": [
+    "ttl-sv1-nakama-1",
+    "ttl-sv2-nakama-1"
+  ],
+  "godot_verify": {
+    "client_scenes_8_of_8": "PASS",
+    "talisman_v2_inplace_durability": "PASS"
+  },
+  "sql_rollback_replay_verify": {
+    "v1_gzip_roundtrip_4_of_4": "PASS",
+    "v2_slim_replay_4_of_4": "PASS",
+    "measured_per_receipt": {
+      "tower_start": {
+        "before": 16424,
+        "v1_gzip": 11440,
+        "v2": 11440,
+        "before_text": 52021,
+        "v2_text": 52021
+      },
+      "tower_prepare": {
+        "before": 16584,
+        "v1_gzip": 11548,
+        "v2": 1096,
+        "before_text": 52774,
+        "v2_text": 880
+      },
+      "tower_finish": {
+        "before": 12152,
+        "v1_gzip": 7471,
+        "v2": 768,
+        "before_text": 61041,
+        "v2_text": 494
+      },
+      "talisman_cast": {
+        "before": 3696,
+        "v1_gzip": 2122,
+        "v2": 400,
+        "before_text": 25334,
+        "v2_text": 185
+      }
+    }
+  },
+  "per_match_summary": {
+    "trial_tower_pg_b": {
+      "before": 58648,
+      "after_357": 20200,
+      "saved_pct": 65.6
+    },
+    "campaign_with_2_talisman_pg_b": {
+      "before_v1": 29723,
+      "after_353_only": 21486,
+      "after_357": 14894,
+      "saved_vs_before_pct": 49.9,
+      "saved_vs_353_pct": 30.7
+    }
+  },
+  "simulation_mixed_80c_15t_5td": {
+    "ccu_500": {
+      "baseline_v1": {
+        "per_match_pg_b": 33679,
+        "rcpts_per_match_pg_b": 27491,
+        "daily_pg_write_gib": 3.64,
+        "hot_pg_steady_gib": 30.15,
+        "monthly_raw_write_gib": 109.2,
+        "yearly_raw_write_gib": 1328,
+        "s3_parquet_1y_gib": 47.1
+      },
+      "after_353_before_357": {
+        "per_match_pg_b": 27090,
+        "rcpts_per_match_pg_b": 22294,
+        "daily_pg_write_gib": 2.93,
+        "hot_pg_steady_gib": 24.11,
+        "monthly_raw_write_gib": 87.8,
+        "yearly_raw_write_gib": 1068,
+        "s3_parquet_1y_gib": 36.5
+      },
+      "after_357_now": {
+        "per_match_pg_b": 16049,
+        "rcpts_per_match_pg_b": 11253,
+        "daily_pg_write_gib": 1.73,
+        "hot_pg_steady_gib": 15.76,
+        "monthly_raw_write_gib": 52,
+        "yearly_raw_write_gib": 633,
+        "s3_parquet_1y_gib": 36.5
+      },
+      "hot_saved_vs_353_pct": 34.6,
+      "hot_saved_vs_baseline_pct": 47.7,
+      "daily_saved_vs_353_pct": 41,
+      "daily_saved_vs_baseline_pct": 52.5
+    },
+    "ccu_1000": {
+      "baseline_v1": {
+        "per_match_pg_b": 33679,
+        "rcpts_per_match_pg_b": 27491,
+        "daily_pg_write_gib": 7.28,
+        "hot_pg_steady_gib": 60.3,
+        "monthly_raw_write_gib": 218.3,
+        "yearly_raw_write_gib": 2656,
+        "s3_parquet_1y_gib": 94.2
+      },
+      "after_353_before_357": {
+        "per_match_pg_b": 27090,
+        "rcpts_per_match_pg_b": 22294,
+        "daily_pg_write_gib": 5.85,
+        "hot_pg_steady_gib": 48.23,
+        "monthly_raw_write_gib": 175.6,
+        "yearly_raw_write_gib": 2136,
+        "s3_parquet_1y_gib": 73
+      },
+      "after_357_now": {
+        "per_match_pg_b": 16049,
+        "rcpts_per_match_pg_b": 11253,
+        "daily_pg_write_gib": 3.47,
+        "hot_pg_steady_gib": 31.53,
+        "monthly_raw_write_gib": 104,
+        "yearly_raw_write_gib": 1266,
+        "s3_parquet_1y_gib": 73
+      },
+      "hot_saved_vs_353_pct": 34.6,
+      "hot_saved_vs_baseline_pct": 47.7,
+      "daily_saved_vs_353_pct": 40.7,
+      "daily_saved_vs_baseline_pct": 52.3
+    }
+  },
+  "simulation_campaign_only": {
+    "ccu_500": {
+      "baseline_v1": {
+        "per_match_pg_b": 29723,
+        "rcpts_per_match_pg_b": 23424,
+        "daily_pg_write_gib": 3.21,
+        "hot_pg_steady_gib": 27.24,
+        "monthly_raw_write_gib": 96.3,
+        "yearly_raw_write_gib": 1172,
+        "s3_parquet_1y_gib": 48
+      },
+      "after_353_before_357": {
+        "per_match_pg_b": 21486,
+        "rcpts_per_match_pg_b": 16927,
+        "daily_pg_write_gib": 2.32,
+        "hot_pg_steady_gib": 19.7,
+        "monthly_raw_write_gib": 69.6,
+        "yearly_raw_write_gib": 847,
+        "s3_parquet_1y_gib": 34.7
+      },
+      "after_357_now": {
+        "per_match_pg_b": 14894,
+        "rcpts_per_match_pg_b": 10335,
+        "daily_pg_write_gib": 1.61,
+        "hot_pg_steady_gib": 14.71,
+        "monthly_raw_write_gib": 48.3,
+        "yearly_raw_write_gib": 587,
+        "s3_parquet_1y_gib": 34.7
+      }
+    },
+    "ccu_1000": {
+      "baseline_v1": {
+        "per_match_pg_b": 29723,
+        "rcpts_per_match_pg_b": 23424,
+        "daily_pg_write_gib": 6.42,
+        "hot_pg_steady_gib": 54.48,
+        "monthly_raw_write_gib": 192.7,
+        "yearly_raw_write_gib": 2344,
+        "s3_parquet_1y_gib": 95.9
+      },
+      "after_353_before_357": {
+        "per_match_pg_b": 21486,
+        "rcpts_per_match_pg_b": 16927,
+        "daily_pg_write_gib": 4.64,
+        "hot_pg_steady_gib": 39.39,
+        "monthly_raw_write_gib": 139.3,
+        "yearly_raw_write_gib": 1694,
+        "s3_parquet_1y_gib": 69.4
+      },
+      "after_357_now": {
+        "per_match_pg_b": 14894,
+        "rcpts_per_match_pg_b": 10335,
+        "daily_pg_write_gib": 3.22,
+        "hot_pg_steady_gib": 29.42,
+        "monthly_raw_write_gib": 96.5,
+        "yearly_raw_write_gib": 1175,
+        "s3_parquet_1y_gib": 69.4
+      }
+    }
+  }
+}

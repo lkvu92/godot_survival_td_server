@@ -230,6 +230,7 @@ function thienDaoBuildCombat(nk:nkruntime.Nakama,userId:string,heroId:string):an
     if(!starting)throw Error('COMBAT_STARTING_SKILL_MISSING');
     const definition={id:hero.id,element:hero.element,auto_basic_attack:hero.auto_basic_attack,
         attributes:cpObject(hero.attributes),level_up_stats:cpObject(hero.level_up_stats),
+        ...(Number(hero.formula_version) === 2 ? {formula_version:2,combat_rates:cpObject(hero.combat_rates),balance_stats:cpObject(hero.balance_stats)} : {}),
         ...(cpArray(hero.balance_x).length ? {balance_x:cpArray(hero.balance_x)} : {}),
         starting_skills:startingSkills,skill_pool:skillPool};
     const heroLevel=Math.max(1,typeof progressionMaxHeroLevel==='function'
@@ -423,18 +424,29 @@ function verifyThienDaoEnvelopeReport(fightRow:any,report:any):{verdict:'accepte
     const attrs:any=Object.assign({},baseAttrs);
     const levels:any=Object.assign({},build.skill_levels||{});
     const draftState={cooldownScale:1.0};
-    if(Array.isArray(report.player_picks)&&report.player_picks.length>0){
+    const v2 = snapshot?.hero_definition?.formula_version === 2;
+    if(v2 || (Array.isArray(report.player_picks)&&report.player_picks.length>0)){
         const draftCatalog=Array.isArray(build.draft_catalog)?build.draft_catalog:null;
         const maxPicks=Number(build.upgrade_count)||19;
-        if(!draftCatalog||report.player_picks.length>maxPicks
+        if(!draftCatalog||!Array.isArray(report.player_picks)||report.player_picks.length>maxPicks
           ||report.player_picks.some((p:any)=>typeof p!=='string'))
             return reject('INVALID_ENVELOPE_SCHEMA');
         const combatLevel=Math.max(1,Number(build.combat_level)||20);
-        const levelUpStats=snapshot?.hero_definition?.level_up_stats||{};
+        if (v2 && (!Number.isSafeInteger(build.combat_level) || build.combat_level < 1))
+            return reject('INVALID_ENVELOPE_BUILD');
+        const levelUpStats=v2 ? snapshot.hero_definition.combat_rates : snapshot?.hero_definition?.level_up_stats||{};
+        if (v2 && (!levelUpStats || Object.keys(levelUpStats).sort().join(',') !== 'atk,def,hp'))
+            return reject('INVALID_ENVELOPE_BUILD');
         const ranges = cpArray(snapshot?.hero_definition?.balance_x);
-        const factorDelta = ranges.length ? statBalanceLevelFactor(ranges, combatLevel) - statBalanceLevelFactor(ranges, 1) : 0;
+        const factorDelta = !v2 && ranges.length ? statBalanceLevelFactor(ranges, combatLevel) - statBalanceLevelFactor(ranges, 1) : 0;
         const multKeys=['hp','atk','def','move_speed','attack_speed','attack_range'];
         for(const statName of Object.keys(levelUpStats)){
+            if (v2) {
+                const bonus = combatBonusV2(baseAttrs[statName],levelUpStats[statName],combatLevel);
+                if (bonus < 0) return reject('INVALID_ENVELOPE_BUILD');
+                attrs[statName] = baseAttrs[statName] + bonus;
+                continue;
+            }
             const val=Number(levelUpStats[statName]);
             if(!Number.isFinite(val))continue;
             const steps=combatLevel-1;
@@ -1455,5 +1467,38 @@ function serverAdmissionRpc(id: string, handler: nkruntime.RpcFunction): nkrunti
         }
         const runtime=characterRuntime(nk,context);
         return handler(ctx,logger,runtime,payload);
+    };
+}
+
+// C310 P6.1: NĐ 147 historical audit formatter — preserves original result untouched,
+// records separate comparison result, and marks missing inputs rather than substituting V2.
+function c310HistoricalAuditEntry(row: {
+    source: 'match_session' | 'thien_dao_fight';
+    record_id: string;
+    formula_version?: number | null;
+    speed_version?: number | null;
+    catalog_version?: string | null;
+    original_verdict?: string | null;
+    original_result?: unknown;
+    snapshot?: any;
+}, comparison?: unknown): Record<string, unknown> {
+    const fv = row.formula_version === 1 || row.formula_version === 2 ? row.formula_version : null;
+    const sv = row.speed_version === 1 || row.speed_version === 2 ? row.speed_version : null;
+    const snap = row.snapshot && typeof row.snapshot === 'object' ? row.snapshot : null;
+    const hasInputs = Boolean(snap && (snap.hero_inputs || snap.hero_definition));
+    const status = fv === null || !hasInputs ? 'missing_inputs' : (fv === 1 ? 'verified_v1' : 'verified_v2');
+    return {
+        export_schema: 'nd147_c310_v1',
+        source: row.source,
+        record_id: row.record_id,
+        audit_status: status,
+        formula_version: fv,
+        speed_version: sv,
+        catalog_version: row.catalog_version || null,
+        original_verdict: row.original_verdict || null,
+        original_result: row.original_result === undefined ? null : JSON.parse(JSON.stringify(row.original_result)),
+        comparison_result: status === 'missing_inputs'
+            ? { recomputable: false, reason: 'MISSING_HISTORICAL_INPUTS' }
+            : (comparison !== undefined ? JSON.parse(JSON.stringify(comparison)) : { recomputable: true, evaluated_formula_version: fv, evaluated_speed_version: sv })
     };
 }

@@ -71,10 +71,12 @@ const adminThienDaoCharacterSave:nkruntime.RpcFunction=(ctx,_logger,nk,payload)=
     let req:any;try{req=serverRequest(payload);}catch(_e){return serverFailure('INVALID_REQUEST',400,'Invalid JSON');}
     const character=req?.character,base=character?.base_attributes,growth=character?.growth_per_level;
     const balanceValid=validStatBalance(character?.balance_x);
-    const levelFactor=balanceValid&&character.balance_x.length
+    const version=character?.formula_version ?? 1;
+    const levelFactor=version===2 && balanceValid ? cumulativeV2(character.balance_x,100,character.balance_x.slice(-1)[0]?.to_level)
+      : balanceValid&&character.balance_x.length
       ? statBalanceLevelFactor(character.balance_x,100):99;
     if(!character||character.id!=='thien_dao_ha_gioi'||character.display_name!=='Thiên Đạo Hạ Giới'
-       ||!balanceValid||!base||!growth
+       ||!balanceValid||!base||!growth||levelFactor<0||(version!==1&&version!==2)
        ||!['hp','atk','def'].every(k=>Number.isFinite(base[k])&&base[k]>=0&&base[k]<=1e12
           &&Number.isFinite(growth[k])&&growth[k]>=0&&growth[k]<=1e12
           &&Number.isSafeInteger(Math.round(base[k]+levelFactor*growth[k]))
@@ -85,7 +87,7 @@ const adminThienDaoCharacterSave:nkruntime.RpcFunction=(ctx,_logger,nk,payload)=
        return serverFailure('INVALID_REQUEST',400,'Invalid boss character');
     try{
         const rows=nk.sqlQuery('SELECT public.save_thien_dao_character($1::jsonb,$2,$3,$4,$5) AS result',
-          [JSON.stringify({id:character.id,display_name:character.display_name,base_attributes:{hp:base.hp,atk:base.atk,def:base.def},growth_per_level:{hp:growth.hp,atk:growth.atk,def:growth.def},balance_x:character.balance_x}),
+          [JSON.stringify({id:character.id,display_name:character.display_name,base_attributes:{hp:base.hp,atk:base.atk,def:base.def},growth_per_level:{hp:growth.hp,atk:growth.atk,def:growth.def},balance_x:character.balance_x,...(version===2?{formula_version:2}:{})}),
            req.expected_revision,ctx.userId,req.reason.trim(),req.request_id]);
         const result=rows.length?parseJsonb(rows[0].result):null;
         if(!result)return serverFailure('CONFLICT',409,'Boss character changed; reload before saving');

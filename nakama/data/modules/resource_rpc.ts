@@ -1422,7 +1422,9 @@ function economyMatchSettlementBegin(ctx:nkruntime.Context,nk:nkruntime.Nakama,p
                 const hi=preparedSnapshot.hero_inputs as Record<string,unknown>;
                 const rw=Object.assign({},preparedSnapshot.reward_rules as Record<string,unknown>);
                 delete rw.max_base_exp;delete rw.min_win_duration_ms;
-                _C277_PACK_CACHE_MAP.set(packSha,{wave_pack:wp,combat_rules:preparedSnapshot.combat_rules,hero_static:{definition:hi.definition,skills:hi.skills},reward_static:rw});
+                const hs:Record<string,unknown>={definition:hi.definition,skills:hi.skills};
+                if(hi.leveling!==undefined)hs.leveling=hi.leveling;
+                _C277_PACK_CACHE_MAP.set(packSha,{wave_pack:wp,combat_rules:preparedSnapshot.combat_rules,hero_static:hs,reward_static:rw});
                 _C277_ROADMAP_SHA_CACHE_MAP.set(roadmapSha,(preparedSnapshot.settlement_inputs as Record<string,unknown>).roadmap as Record<string,unknown>);
             }
         }
@@ -2062,8 +2064,13 @@ function economyCampaignPrepareStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,p
     const heroInputs=cpObject(snapshot.hero_inputs);
     const definition=cpObject(heroInputs.definition);
     if (Array.isArray(definition.balance_x)) {
-        const growthInput={hero_id:heroInputs.hero_id,level:heroInputs.hero_level,
+        const growthInput: Record<string, unknown> = {hero_id:heroInputs.hero_id,level:heroInputs.hero_level,
             attributes:definition.attributes,level_up_stats:definition.level_up_stats,balance_x:definition.balance_x};
+        if (Number(definition.formula_version) === 2) {
+            growthInput.formula_version = 2;
+            growthInput.balance_stats = definition.balance_stats;
+            growthInput.combat_rates = definition.combat_rates;
+        }
         Object.assign(runBase,{hero_growth_input:growthInput});
         Object.assign(responseBase,{hero_growth_input:growthInput});
     }

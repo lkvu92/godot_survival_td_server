@@ -253,13 +253,16 @@ def measure_match_workload(http, sql, suffix, auth, clients, round_seconds, work
     def phase(pool, route, requests):
         started = time.perf_counter()
         jobs = []
+        def measured_call(token, body):
+            reply, request_bytes, response_bytes = http('/v2/rpc/' + route, json.dumps(body), token, measure_bytes=True)
+            return json.loads(reply['payload']), request_bytes, response_bytes
         def request(token, body, due, queued):
             before = time.perf_counter()
-            result = call(token,route,body)
+            result, request_bytes, response_bytes = measured_call(token, body)
             assert result['success'] is True, result
             finished = time.perf_counter()
             return result, ((finished-before)*1000, max(0,before-due)*1000,
-                            (before-queued)*1000, max(0,finished-due)*1000)
+                            (before-queued)*1000, max(0,finished-due)*1000, request_bytes, response_bytes)
         for index,(token,body) in enumerate(zip(tokens,requests)):
             due = started + index * round_seconds / clients
             time.sleep(max(0,due-time.perf_counter()))
@@ -270,12 +273,14 @@ def measure_match_workload(http, sql, suffix, auth, clients, round_seconds, work
             values = sorted(samples)
             return {f'p{p}':round(values[math.ceil(len(values)*p/100)-1],3) for p in (50,95,99)}
 
-        latency, dispatch_delay, executor_wait, scheduled_completion = zip(*timings)
+        latency, dispatch_delay, executor_wait, scheduled_completion, request_sizes, response_sizes = zip(*timings)
         elapsed = time.perf_counter()-started
         metrics = {
             'operations': len(results), 'elapsed_seconds': round(elapsed,3),
             'operations_per_second': round(len(results)/elapsed,2),
             'http_latency_ms': percentiles(latency),
+            'http_request_body_bytes': percentiles(request_sizes),
+            'http_response_body_bytes': percentiles(response_sizes),
             'dispatch_delay_ms': percentiles(dispatch_delay),
             'executor_wait_ms': percentiles(executor_wait),
             'scheduled_completion_ms': percentiles(scheduled_completion),
@@ -1575,13 +1580,16 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
 
             address = nakama_address()
             base = 'http://' + address
-            def http(path, body=None, auth=None):
+            def http(path, body=None, auth=None, measure_bytes=False):
                 headers = {'Content-Type': 'application/json'}
                 if auth:
                     headers['Authorization'] = auth
                 data = json.dumps(body).encode() if body is not None else None
                 request = urllib.request.Request(base + path, data=data, headers=headers)
                 with urllib.request.urlopen(request, timeout=5) as response:
+                    if measure_bytes:
+                        raw = response.read()
+                        return json.loads(raw), len(data), len(raw)
                     return json.load(response)
             def wait_for_nakama():
                 for _ in range(100):
@@ -1607,6 +1615,9 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
 
                 compare_guard = args.projection_guard_workload_output is not None
                 if args.paced_match_workload_output:
+                    def log_bytes():
+                        return len(subprocess.check_output(['docker','logs',game],stderr=subprocess.STDOUT))
+                    log_start = log_bytes()
                     def measure(*callbacks):
                         return measure_match_workload(http,workload_sql,suffix,auth,args.paced_clients,
                                                       args.paced_round_seconds,args.paced_match_workers,
@@ -1653,6 +1664,9 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
                     summary = measure_spend_workload(http, workload_sql, suffix, auth,
                                                      mixed=compare_guard or args.mixed_workload_output is not None,
                                                      compare_guard=compare_guard)
+                if args.paced_match_workload_output:
+                    summary['nakama_log_bytes_including_fixture_auth'] = log_bytes() - log_start
+                    summary['measured_at'] = datetime.now().astimezone().isoformat()
                 workload_output.write_text(json.dumps(summary, indent=2)+'\n', encoding='utf-8')
                 print(json.dumps(summary))
                 return

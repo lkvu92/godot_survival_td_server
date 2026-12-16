@@ -71,6 +71,9 @@ function createGameConfigTables(nk: nkruntime.Nakama, logger: nkruntime.Logger) 
     }
 
     nk.sqlExec("ALTER TABLE game_heroes ADD COLUMN IF NOT EXISTS balance_x JSONB NOT NULL DEFAULT '[]'", []);
+    nk.sqlExec("ALTER TABLE game_heroes ADD COLUMN IF NOT EXISTS formula_version SMALLINT NOT NULL DEFAULT 1", []);
+    nk.sqlExec("ALTER TABLE game_heroes ADD COLUMN IF NOT EXISTS balance_stats JSONB NOT NULL DEFAULT '{}'", []);
+    nk.sqlExec("ALTER TABLE game_heroes ADD COLUMN IF NOT EXISTS combat_rates JSONB NOT NULL DEFAULT '{}'", []);
 
     // ── enemies ──
     nk.sqlExec(`

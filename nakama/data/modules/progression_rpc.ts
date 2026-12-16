@@ -126,7 +126,7 @@ SELECT st.stamp,
     'game_config', COALESCE((SELECT jsonb_agg(c) FROM (SELECT key, value FROM game_config) c), '[]'::jsonb),
     'remote_config_releases', COALESCE((SELECT jsonb_agg(r) FROM (SELECT config_version, snapshot, min_app_version, latest_app_version, store_url FROM remote_config_releases ORDER BY config_version DESC LIMIT 1) r), '[]'::jsonb),
     'enemy_catalog_state', COALESCE((SELECT jsonb_agg(e) FROM (SELECT revision, active_release, metadata, COALESCE(metadata->>'runtime_version', active_release::TEXT) AS version FROM enemy_catalog_state WHERE id=1 LIMIT 2) e), '[]'::jsonb),
-    'game_heroes', COALESCE((SELECT jsonb_agg(h) FROM (SELECT id, element, auto_basic_attack, basic_attack_range, price, attributes, level_up_stats, balance_x, starting_skills, skill_pool FROM game_heroes ORDER BY id) h), '[]'::jsonb),
+    'game_heroes', COALESCE((SELECT jsonb_agg(h) FROM (SELECT id, element, auto_basic_attack, basic_attack_range, price, attributes, level_up_stats, balance_x, formula_version, balance_stats, combat_rates, starting_skills, skill_pool FROM game_heroes ORDER BY id) h), '[]'::jsonb),
     'game_skills', COALESCE((SELECT jsonb_agg(k) FROM (SELECT id, element, skill_class, activation, skill_type, hero_level_unlock, criteria_unlock, cast_config, levels FROM game_skills ORDER BY id) k), '[]'::jsonb),
     'game_items', COALESCE((SELECT jsonb_agg(i) FROM (SELECT id, category, stackable, max_stack, attributes FROM game_items ORDER BY id) i), '[]'::jsonb),
     'game_spirit_roots', COALESCE((SELECT jsonb_agg(r) FROM (SELECT r.id, r.display_name, r.description, r.icon_id, r.max_level, r.active, r.sort_order, r.material_prefix, r.amplification_multiplier, r.use_template, COALESCE(jsonb_agg(jsonb_build_object('level',l.level,'gold_cost',l.gold_cost::TEXT,'success_rate_bps',l.success_rate_bps,'materials',l.materials,'attributes',l.attributes) ORDER BY l.level) FILTER(WHERE l.level IS NOT NULL), '[]'::jsonb) AS levels FROM game_spirit_roots r LEFT JOIN game_spirit_root_levels l ON l.root_id=r.id GROUP BY r.id ORDER BY r.sort_order, r.id) r), '[]'::jsonb),
@@ -261,7 +261,7 @@ function c277BuildCatalog(nk: nkruntime.Nakama, stamp: string, rawBundle: Record
 
     const combatPowerCatalog = {
         progression: overlaidProgression,
-        heroes: heroesList.map(h => ({ id: h.id, element: h.element, auto_basic_attack: h.auto_basic_attack, price: h.price, attributes: h.attributes, level_up_stats: h.level_up_stats, balance_x: h.balance_x, starting_skills: h.starting_skills })),
+        heroes: heroesList.map(h => ({ id: h.id, element: h.element, auto_basic_attack: h.auto_basic_attack, price: h.price, attributes: h.attributes, level_up_stats: h.level_up_stats, balance_x: h.balance_x, formula_version: h.formula_version, balance_stats: h.balance_stats, combat_rates: h.combat_rates, starting_skills: h.starting_skills })),
         skills: skillsList.map(s => ({ id: s.id, levels: s.levels, cast_config: s.cast_config, skill_class: s.skill_class })),
         items: talismanItemsList,
     };
@@ -444,7 +444,9 @@ function c277WithStaticCatalog(nk: nkruntime.Nakama, logger?: nkruntime.Logger, 
         if (q === "SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials, persistent_damage_reduction, dot_damage_reduction, control_duration_reduction FROM game_than_luan_levels ORDER BY level ASC")
             return catalog.thanLuanLevelRows;
         if (q === "SELECT attributes, level_up_stats, balance_x FROM game_heroes WHERE id = $1"
-            || q === "SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,balance_x,starting_skills,skill_pool FROM game_heroes WHERE id=$1 LIMIT 2") {
+            || q === "SELECT attributes, level_up_stats, balance_x, formula_version, balance_stats, combat_rates FROM game_heroes WHERE id = $1"
+            || q === "SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,balance_x,starting_skills,skill_pool FROM game_heroes WHERE id=$1 LIMIT 2"
+            || q === "SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,balance_x,formula_version,balance_stats,combat_rates,starting_skills,skill_pool FROM game_heroes WHERE id=$1 LIMIT 2") {
             const h = catalog.heroesById[String(params[0])];
             return h ? [h] : [];
         }
@@ -739,6 +741,7 @@ function rpcAdminTribulationPublish(ctx: nkruntime.Context, logger: nkruntime.Lo
             visualScale = form.visual_scale;
         }
         sanitizedForms.push({
+            ...(form.formula_version===2 ? {formula_version:2} : {}),
             id: form.id,
             display_name: form.display_name.trim(),
             base_attributes: cleanBase,
@@ -961,7 +964,10 @@ function ruinsCombatSnapshot(nk: nkruntime.Nakama, profile: any, items: any[], o
     for (const key of ["hp", "atk", "def"]) boss[key] = stage.boss_base[key] + growthLevel * stage.boss_growth[key];
     boss.move_speed = stage.boss_base.move_speed ?? 260;
     return {attributes, boss_attributes:boss, arena, meridian_snapshot:meridianSnap,
-        ...(hero?.balance_x !== undefined ? { hero_growth_input: { balance_x:cpArray(hero.balance_x), level_up_stats:cpObject(hero.level_up_stats) } } : {}),
+        ...(hero?.balance_x !== undefined ? { hero_growth_input: {
+            balance_x:cpArray(hero.balance_x), level_up_stats:cpObject(hero.level_up_stats),
+            ...(Number(hero.formula_version) === 2 ? { formula_version: 2, balance_stats: cpObject(hero.balance_stats), combat_rates: cpObject(hero.combat_rates) } : {}),
+        } } : {}),
         hero_element_profile:{
         affinities:cpObject(profile.element_affinities), levels:cpObject(profile.elements),
     }};
@@ -1552,7 +1558,10 @@ function startTrialTower(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: n
     const run:any=Object.assign(issued.run,{charge_entry_on_win:true,request_id:req.request_id,floor:req.floor,hero_id:req.hero_id,skill_levels:skills,
         server_exp_multiplier_bps:progressionServerExpBps(nk),
         attributes:attrs,than_luan:Object.assign({},profile.than_luan),meridian_snapshot:meridianSnap,stat_multiplier:status.snapshot.floors[req.floor-1].stat_multiplier,speed_multiplier:status.snapshot.floors[req.floor-1].speed_multiplier,combat_rules:Object.assign({damage_multiplier:0.5},rules),
-        ...(hero.balance_x !== undefined ? { hero_growth_input: { balance_x:cpArray(hero.balance_x), level_up_stats:cpObject(hero.level_up_stats) } } : {}),
+        ...(hero.balance_x !== undefined ? { hero_growth_input: {
+            balance_x:cpArray(hero.balance_x), level_up_stats:cpObject(hero.level_up_stats),
+            ...(Number(hero.formula_version) === 2 ? { formula_version: 2, balance_stats: cpObject(hero.balance_stats), combat_rates: cpObject(hero.combat_rates) } : {}),
+        } } : {}),
         demon_attributes:demonAttributes,hero_element_profile:heroElementProfile,demon_element_profile:demonElementProfile,
         demon_element:demonElement,demon_skill_levels:demonSkills,demon_draft_catalog:demonDraftCatalog,phase:'preparing',combat_level:20,upgrade_count:19,countdown_sec:5,draft_catalog:draftCatalog,skill_unlock_version:5,card_category_weights:cardOfferWeights(readCombatPowerCatalog(nk).progression),arena});
     profile.activity={type:'combat',activity_id:run.run_id};
@@ -1604,9 +1613,13 @@ function prepareTrialTower(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkr
     if(!run||run.run_id!==req.run_id||run.stage_id!=='stage_trial_tower'||run.status!=='active')return fail('RUN_MISMATCH','Trận không hợp lệ.');
     if(Date.now()>run.expires_at_ms)return fail('RUN_EXPIRED','Trận đã hết hạn.');
     if(run.skill_unlock_version!==5||!run.demon_draft_catalog||!run.demon_skill_levels)return fail('RUN_RULES_CHANGED','Luật kỹ năng đã thay đổi. Hãy về tháp để tạo trận mới.');
+    const slimPrepare = req.response_version === 2;
+    const buildPrepareResponse = (r: any) => slimPrepare
+        ? { success: true, response_version: 2, run_patch: { run_id: r.run_id, phase: r.phase, player_picks: r.player_picks, demon_picks: r.demon_picks, combat_started_at_ms: r.combat_started_at_ms } }
+        : { success: true, run: r };
     if(run.phase==='countdown'){
         if(run.player_picks&&JSON.stringify(run.player_picks)===JSON.stringify(req.picks)){
-            const out=JSON.stringify({success:true,run});
+            const out=JSON.stringify(buildPrepareResponse(run));
             return typeof attachCombatStartBundle==="function"?attachCombatStartBundle(ctx,_logger,nk,payload,out,"trial_tower"):out;
         }
         return JSON.stringify({success:false,code:'BUILD_LOCKED',message:'Build đã xác nhận.'});
@@ -1626,12 +1639,13 @@ function prepareTrialTower(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkr
         aiPicks.push(chosen.id);towerDraftApply(chosen,aiLevels);
     }
     run.player_picks=req.picks;run.demon_picks=aiPicks;run.phase='countdown';run.combat_started_at_ms=Date.now()+5000;
+    const prepareResp=buildPrepareResponse(run);
     try{
-        const out=towerWrite(ctx,nk,operation,[{...ref,value:run,version:row.version,permissionRead:0,permissionWrite:0}],{success:true,run});
+        const out=towerWrite(ctx,nk,operation,[{...ref,value:run,version:row.version,permissionRead:0,permissionWrite:0}],prepareResp);
         return typeof attachCombatStartBundle==="function"?attachCombatStartBundle(ctx,_logger,nk,payload,out,"trial_tower"):out;
     }
     catch(_e){return fail('CONFLICT','Chưa xác nhận được build. Hãy thử lại.');}
-    return JSON.stringify({success:true,run});
+    return JSON.stringify(prepareResp);
 }
 
 function finishTrialTower(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string,refreshDaily=true):string {
@@ -1699,12 +1713,15 @@ function finishTrialTower(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkrun
     }
     run.status='settled';run.result=req.result;run.settled_at_ms=Date.now();
     if((profile.activity||{}).activity_id===run.run_id)delete profile.activity;
-    const response=Object.assign({success:true,result:req.result,highest_cleared:tower.highest_cleared,rewards:run.tower_rewards||[],rewards_granted:run.tower_rewards!==undefined,profile},rewardState);
+    const slimSettlement = req.settlement_response_version === 2;
+    const response = slimSettlement
+        ? { success: true, settlement_response_version: 2, result: req.result, highest_cleared: tower.highest_cleared, tickets: tower.tickets, rewards: run.tower_rewards || [], rewards_granted: run.tower_rewards !== undefined }
+        : Object.assign({success:true,result:req.result,highest_cleared:tower.highest_cleared,rewards:run.tower_rewards||[],rewards_granted:run.tower_rewards!==undefined,profile},rewardState);
     try{return towerWrite(ctx,nk,operation,[{...refs[0],value:run,version:r.version,permissionRead:0,permissionWrite:0},
         {...refs[1],value:tower,version:t.version,permissionRead:0,permissionWrite:0},
         {...refs[2],value:profile,version:p.version,permissionRead:0,permissionWrite:0}].concat(rewardWrites),response);}
     catch(_e){return fail('CONFLICT','Chưa lưu được kết quả. Hãy thử lại.');}
-    return JSON.stringify(Object.assign({success:true,result:req.result,highest_cleared:tower.highest_cleared,rewards:run.tower_rewards||[],rewards_granted:run.tower_rewards!==undefined,profile},rewardState));
+    return JSON.stringify(response);
 }
 
 const PROGRESSION_VERSION = 2;
@@ -2302,7 +2319,7 @@ function economyHeroKeys(value:Record<string,unknown>,keys:string[]):void {
     if(actual.length===1){if(actual[0]!==keys[0])throw Error('MATCH_HERO_INPUTS_INVALID');return;}
     if(actual.sort().join(',')!==keys.slice().sort().join(','))throw Error('MATCH_HERO_INPUTS_INVALID');
 }
-function economyHeroBoundedCopy(value:unknown,limits={bytes:65536,nodes:8192,depth:10,array:1024}):unknown {
+function economyHeroBoundedCopy(value:unknown,limits={bytes:131072,nodes:16384,depth:10,array:1024}):unknown {
     const budget={nodes:0,bytes:0};
     const add=(bytes:number)=>{budget.bytes+=bytes;if(budget.bytes>limits.bytes)throw Error('MATCH_HERO_INPUTS_LIMIT');};
     const copy=(input:unknown,depth:number):unknown=>{
@@ -2390,6 +2407,9 @@ function economyCampaignReadHeroInputs(input:unknown):Record<string,unknown> {
     const definition=economyHeroObject(data.definition);
     const definitionKeys=['element','auto_basic_attack','basic_attack_range','attributes','level_up_stats','starting_skills','skill_pool'];
     if (definition.balance_x !== undefined) definitionKeys.push('balance_x');
+    if (definition.formula_version !== undefined) definitionKeys.push('formula_version');
+    if (definition.balance_stats !== undefined) definitionKeys.push('balance_stats');
+    if (definition.combat_rates !== undefined) definitionKeys.push('combat_rates');
     economyHeroKeys(definition,definitionKeys);
     if(['','neutral','metal','wood','water','fire','earth','thunder'].indexOf(String(definition.element))<0
         ||typeof definition.element!=='string'||typeof definition.auto_basic_attack!=='boolean')throw Error('MATCH_HERO_INPUTS_INVALID');
@@ -2398,6 +2418,20 @@ function economyCampaignReadHeroInputs(input:unknown):Record<string,unknown> {
     for(const key of ['hp','atk','def','move_speed','attack_speed','attack_range'])economyCampaignNumber(attrs[key],key==='hp'?Number.MIN_VALUE:0,Number.MAX_SAFE_INTEGER);
     economyHeroNumericMap(definition.level_up_stats);
     if (definition.balance_x !== undefined && !validStatBalance(definition.balance_x)) throw Error("MATCH_HERO_INPUTS_INVALID");
+    if (definition.formula_version !== undefined && definition.formula_version !== 1 && definition.formula_version !== 2) throw Error("MATCH_HERO_INPUTS_INVALID");
+    if (definition.formula_version === 2) {
+        const bs = economyHeroObject(definition.balance_stats);
+        for (const k of Object.keys(bs)) {
+            if (!validStatBalance(bs[k])) throw Error("MATCH_HERO_INPUTS_INVALID");
+        }
+        const cr = economyHeroObject(definition.combat_rates);
+        economyHeroKeys(cr, ['hp', 'atk', 'def']);
+        for (const k of ['hp', 'atk', 'def']) {
+            const arr = cr[k];
+            if (!Array.isArray(arr) || arr.length < 1 || arr.length > 1000) throw Error("MATCH_HERO_INPUTS_INVALID");
+            for (const v of arr) economyCampaignNumber(v, 0, Number.MAX_SAFE_INTEGER);
+        }
+    }
     const starting=economyHeroIds(definition.starting_skills),pool=economyHeroIds(definition.skill_pool);
     if(starting.some(id=>pool.indexOf(id)<0))throw Error('MATCH_HERO_INPUTS_INVALID');
     const expected=pool.slice();if(definition.auto_basic_attack&&expected.indexOf('hero_basic_attack')<0)expected.push('hero_basic_attack');
@@ -2410,9 +2444,17 @@ function economyCampaignGrowthScope(nk:nkruntime.Nakama,input:unknown,preValidat
     const leveling=persistentLevelingValue(hero.leveling),scoped=Object.create(nk) as nkruntime.Nakama;
     (scoped as unknown as {__readPersistentLeveling:()=>PersistentLeveling}).__readPersistentLeveling=()=>leveling;
     scoped.sqlQuery=(sql:string,params:unknown[])=>{
-        if(sql==='SELECT attributes, level_up_stats, balance_x FROM game_heroes WHERE id = $1'){
+        if(sql==='SELECT attributes, level_up_stats, balance_x FROM game_heroes WHERE id = $1'
+            || sql==='SELECT attributes, level_up_stats, balance_x, formula_version, balance_stats, combat_rates FROM game_heroes WHERE id = $1'){
             if(params.length!==1||params[0]!==hero.hero_id)throw Error('MATCH_REPORT_CONFLICT');
-            return [{attributes:Object.assign({},definition.attributes as Record<string,unknown>),level_up_stats:Object.assign({},definition.level_up_stats as Record<string,unknown>),...(definition.balance_x === undefined ? {} : {balance_x:definition.balance_x})}];
+            return [{
+                attributes:Object.assign({},definition.attributes as Record<string,unknown>),
+                level_up_stats:Object.assign({},definition.level_up_stats as Record<string,unknown>),
+                ...(definition.balance_x === undefined ? {} : {balance_x:definition.balance_x}),
+                ...(definition.formula_version === undefined ? {} : {formula_version:definition.formula_version}),
+                ...(definition.balance_stats === undefined ? {} : {balance_stats:definition.balance_stats}),
+                ...(definition.combat_rates === undefined ? {} : {combat_rates:definition.combat_rates}),
+            }];
         }
         return nk.sqlQuery(sql,params);
     };
@@ -2461,19 +2503,22 @@ function economyCampaignHeroInputs(nk:nkruntime.Nakama,userId:string,heroId:stri
     const selected=states.filter(value=>economyHeroObject(value).hero_id===heroId);
     if(selected.length!==1||selected[0].owned!==true)throw Error('MATCH_HERO_NOT_OWNED');
     const levels=persistentLeveling(nk);
-    const rows=nk.sqlQuery('SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,balance_x,starting_skills,skill_pool FROM game_heroes WHERE id=$1 LIMIT 2',[heroId]);
+    const rows=nk.sqlQuery('SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,balance_x,formula_version,balance_stats,combat_rates,starting_skills,skill_pool FROM game_heroes WHERE id=$1 LIMIT 2',[heroId]);
     if(rows.length!==1)throw Error('MATCH_HERO_INPUTS_INVALID');
     const hero=rows[0],starting=economyHeroIds(hero.starting_skills),pool=economyHeroIds(hero.skill_pool);
     const ids=pool.slice();if(hero.auto_basic_attack&&ids.indexOf('hero_basic_attack')<0)ids.push('hero_basic_attack');
     if(ids.length>64)throw Error('MATCH_HERO_INPUTS_LIMIT');ids.sort();
     const normalized=economyCampaignSkillInputs(nk,ids);
+    const isV2 = Number(hero.formula_version) === 2;
     return economyCampaignReadHeroInputs({version:1,hero_id:heroId,profile_version:profileObject.version,heroes_version:heroesObject.version,
         user_level:profile.level,hero_level:selected[0].level,main_element:profile.main_element===undefined?null:profile.main_element,
         element_affinities:profile.element_affinities,root_levels:profile.elements===undefined?null:profile.elements,
         leveling:{max_user_level:levels.max_user_level,max_hero_level:levels.max_hero_level,
             user_exp_required:levels.user_exp_required,hero_exp_required:levels.hero_exp_required},
         definition:{element:hero.element,auto_basic_attack:hero.auto_basic_attack,basic_attack_range:hero.basic_attack_range,
-            attributes:economyHeroDecode(hero.attributes),level_up_stats:economyHeroDecode(hero.level_up_stats),...economyHeroBalanceFields(hero.balance_x),starting_skills:starting,skill_pool:pool},skills:normalized});
+            attributes:economyHeroDecode(hero.attributes),level_up_stats:economyHeroDecode(hero.level_up_stats),...economyHeroBalanceFields(hero.balance_x),
+            ...(isV2 ? {formula_version:2,balance_stats:economyHeroDecode(hero.balance_stats),combat_rates:economyHeroDecode(hero.combat_rates)} : {}),
+            starting_skills:starting,skill_pool:pool},skills:normalized});
 }
 function economyCampaignReadEquipmentInputs(input:unknown):Record<string,unknown> {
     const data=economyHeroObject(economyHeroBoundedCopy(economyHeroDecode(input)));
@@ -2609,7 +2654,7 @@ function economyCampaignReadCombatRules(input:unknown):Record<string,unknown> {
     if(data.version!==1||data.kernel!=='C240-v1')throw Error('MATCH_COMBAT_RULES_INVALID');
     const speed=economyHeroObject(data.combat_speed);
     economyHeroKeys(speed,['version','hero_unit','enemy_source_unit','reference_spd','skill_flight_enabled']);
-    if(speed.version!==1||speed.hero_unit!=='spd_points'||speed.enemy_source_unit!=='attacks_per_second'
+    if((speed.version!==1&&speed.version!==2)||speed.hero_unit!=='spd_points'||speed.enemy_source_unit!==(speed.version===2?'spd_points':'attacks_per_second')
         ||speed.reference_spd!==100||speed.skill_flight_enabled!==false)throw Error('MATCH_COMBAT_RULES_INVALID');
     const elements=['metal','wood','water','fire','earth'],element=economyHeroObject(data.element_combat);
     economyHeroKeys(element,['ruleset_version','supported_elements','affinity_resistance_ratio','modifier_floor_pct',
@@ -2682,7 +2727,7 @@ function economyCampaignLoadoutInputs(nk:nkruntime.Nakama,userId:string,heroId:s
     const selected=economyCampaignEquipmentSelection(userId,inventory);
     const itemId=selected.length?economyCampaignText(selected[0].item_id,160):null;
     const rows=nk.sqlQuery(`WITH hero AS MATERIALIZED (
-        SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,balance_x,starting_skills,skill_pool
+        SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,balance_x,formula_version,balance_stats,combat_rates,starting_skills,skill_pool
         FROM game_heroes WHERE id=$1 LIMIT 2
     ), item AS MATERIALIZED (
         SELECT id,attributes FROM game_items WHERE id=$2 AND category='talisman' LIMIT 2
@@ -2765,7 +2810,8 @@ function economyCampaignLoadoutInputs(nk:nkruntime.Nakama,userId:string,heroId:s
         if(query===PERSISTENT_LEVELING_SQL&&params.length===0)return catalog.config as Record<string,unknown>[];
         if(query==="SELECT value->'talisman_system' AS value FROM game_config WHERE key = 'progression' LIMIT 2"&&params.length===0)
             return (catalog.config as Record<string,unknown>[]).map(row=>({value:economyHeroObject(row.value).talisman_system}));
-        if(query==='SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,balance_x,starting_skills,skill_pool FROM game_heroes WHERE id=$1 LIMIT 2'
+        if((query==='SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,balance_x,starting_skills,skill_pool FROM game_heroes WHERE id=$1 LIMIT 2'
+            || query==='SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,balance_x,formula_version,balance_stats,combat_rates,starting_skills,skill_pool FROM game_heroes WHERE id=$1 LIMIT 2')
             &&params.length===1&&params[0]===heroId)return catalog.heroes as Record<string,unknown>[];
         if(query==="SELECT id,attributes FROM game_items WHERE id=$1 AND category='talisman' LIMIT 2"
             &&params.length===1&&params[0]===itemId)return catalog.items as Record<string,unknown>[];
@@ -3189,8 +3235,11 @@ function economyCampaignSnapshot(nk:nkruntime.Nakama,userId:string,heroId:string
             if(hSkillIds.length>64)throw Error('MATCH_HERO_INPUTS_LIMIT');hSkillIds.sort();
             const hSkills=economyCampaignSkillInputs(nk,hSkillIds);
             economyCampaignValidateSkills(hSkills,hSkillIds);
+            const isV2 = Number(heroRow.formula_version) === 2;
             const defObj={element:heroRow.element,auto_basic_attack:heroRow.auto_basic_attack,basic_attack_range:heroRow.basic_attack_range,
-                attributes:economyHeroDecode(heroRow.attributes),level_up_stats:economyHeroDecode(heroRow.level_up_stats),...economyHeroBalanceFields(heroRow.balance_x),starting_skills:starting,skill_pool:pool};
+                attributes:economyHeroDecode(heroRow.attributes),level_up_stats:economyHeroDecode(heroRow.level_up_stats),...economyHeroBalanceFields(heroRow.balance_x),
+                ...(isV2 ? {formula_version:2,balance_stats:economyHeroDecode(heroRow.balance_stats),combat_rates:economyHeroDecode(heroRow.combat_rates)} : {}),
+                starting_skills:starting,skill_pool:pool};
             const tsCfg=economyHeroObject(cachedCat.rawProgression.talisman_system);
             const eqRules:Record<string,unknown>={max_equipped_talismans:tsCfg.max_equipped_talismans,
                 durability_tiers:tsCfg.durability_tiers===undefined?null:tsCfg.durability_tiers,
@@ -3952,13 +4001,24 @@ function progressionMaxStageBaseExp(nk: nkruntime.Nakama, stageId: string): numb
 }
 
 function progressionHeroAttributes(nk: nkruntime.Nakama, heroId: string, level: number): any {
-    const rows = nk.sqlQuery("SELECT attributes, level_up_stats, balance_x FROM game_heroes WHERE id = $1", [heroId]);
+    const rows = nk.sqlQuery("SELECT attributes, level_up_stats, balance_x, formula_version, balance_stats, combat_rates FROM game_heroes WHERE id = $1", [heroId]);
     if (rows.length === 0) return {};
     // Cached catalog rows are shared across requests. Growth must work on a
     // detached copy or each calculation inflates the next battle's Lv1 base.
     const attributes = Object.assign({}, progressionObject(rows[0].attributes));
     const levelUp = progressionObject(rows[0].level_up_stats);
     const ranges = rows[0].balance_x === undefined ? undefined : parseJsonb(rows[0].balance_x);
+    if (Number(rows[0].formula_version) === 2) {
+        const cap = progressionMaxHeroLevel(nk);
+        const clamped = Math.max(1, Math.min(cap, Math.floor(level || 1)));
+        return heroAttributesV2({
+            formula_version: 2,
+            attributes,
+            level_up_stats: levelUp,
+            balance_x: Array.isArray(ranges) ? ranges : [],
+            balance_stats: progressionObject(rows[0].balance_stats),
+        }, clamped, cap);
+    }
     if (Array.isArray(ranges) && ranges.length) {
         applyHeroStatBalance(attributes, levelUp, ranges, level);
         return attributes;
