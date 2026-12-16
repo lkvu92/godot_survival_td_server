@@ -9761,8 +9761,42 @@ function rpcAdminConfigRollback(ctx, _l, nk, payload) {
 }
 
 const HERO_ID_MIGRATIONS = { ice_demoness: "hero_1", flame_archer: "hero_2" };
-const adminTestAccess = (ctx, _logger, nk) => {
-  return JSON.stringify({ success: true, allowed: isConfigAdmin(ctx) });
+const adminTestAccess = (ctx, logger, nk) => {
+  const allowed = isConfigAdmin(ctx);
+  if (!allowed) {
+    return JSON.stringify({ success: true, allowed: false });
+  }
+  const specialBossSandbox = {};
+  try {
+    const rows = nk.sqlQuery(
+      "SELECT id, payload::text AS payload_text FROM game_content_configs WHERE id IN ('thien_dao', 'ruins') AND active = TRUE",
+      []
+    );
+    for (const row of rows || []) {
+      const id = String(row.id || "");
+      const rawText = row.payload_text !== void 0 ? row.payload_text : row.payload;
+      const parsed = typeof parseJsonb === "function" ? parseJsonb(rawText) : typeof rawText === "string" ? JSON.parse(rawText) : rawText;
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) continue;
+      if (id === "thien_dao") {
+        specialBossSandbox.thien_dao = {
+          boss_id: parsed.boss_id,
+          boss_level: parsed.boss_level,
+          boss_combat: parsed.boss_combat,
+          boss_character: parsed.boss_character,
+          boss_stats_reference: parsed.boss_stats_reference ? { level_100_attributes: parsed.boss_stats_reference.level_100_attributes } : void 0
+        };
+      } else if (id === "ruins") {
+        specialBossSandbox.ruins = {
+          arcs: parsed.arcs
+        };
+      }
+    }
+  } catch (err) {
+    if (logger && typeof logger.warn === "function") {
+      logger.warn("admin_test_access special_boss_sandbox query failed: " + String((err == null ? void 0 : err.message) || err));
+    }
+  }
+  return JSON.stringify({ success: true, allowed: true, special_boss_sandbox: specialBossSandbox });
 };
 function ensurePlayerName(nk, userId, profile) {
   if (!Number.isSafeInteger(Number(profile.name_changes_used || 0)) || Number(profile.name_changes_used || 0) < 0) throw new Error("Invalid rename counter");

@@ -1,8 +1,47 @@
 const HERO_ID_MIGRATIONS: any = { ice_demoness: "hero_1", flame_archer: "hero_2" };
 
-// C142: read-only identity gate for the disposable admin combat sandbox.
-const adminTestAccess: nkruntime.RpcFunction = (ctx, _logger, nk) => {
-    return JSON.stringify({success: true, allowed: isConfigAdmin(ctx)});
+// C142 + C313: read-only identity gate and authoritative special-boss sandbox snapshot.
+const adminTestAccess: nkruntime.RpcFunction = (ctx, logger, nk) => {
+    const allowed = isConfigAdmin(ctx);
+    if (!allowed) {
+        return JSON.stringify({success: true, allowed: false});
+    }
+    const specialBossSandbox: Record<string, any> = {};
+    try {
+        // Cast JSONB -> TEXT explicitly because Nakama Goja returns raw JSONB columns as byte arrays.
+        const rows = nk.sqlQuery(
+            "SELECT id, payload::text AS payload_text FROM game_content_configs WHERE id IN ('thien_dao', 'ruins') AND active = TRUE",
+            []
+        );
+        for (const row of rows || []) {
+            const id = String((row as any).id || "");
+            const rawText = (row as any).payload_text !== undefined ? (row as any).payload_text : (row as any).payload;
+            const parsed = typeof parseJsonb === "function"
+                ? parseJsonb(rawText)
+                : (typeof rawText === "string" ? JSON.parse(rawText) : rawText);
+            if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) continue;
+            if (id === "thien_dao") {
+                specialBossSandbox.thien_dao = {
+                    boss_id: parsed.boss_id,
+                    boss_level: parsed.boss_level,
+                    boss_combat: parsed.boss_combat,
+                    boss_character: parsed.boss_character,
+                    boss_stats_reference: parsed.boss_stats_reference
+                        ? {level_100_attributes: parsed.boss_stats_reference.level_100_attributes}
+                        : undefined,
+                };
+            } else if (id === "ruins") {
+                specialBossSandbox.ruins = {
+                    arcs: parsed.arcs,
+                };
+            }
+        }
+    } catch (err: any) {
+        if (logger && typeof logger.warn === "function") {
+            logger.warn("admin_test_access special_boss_sandbox query failed: " + String(err?.message || err));
+        }
+    }
+    return JSON.stringify({success: true, allowed: true, special_boss_sandbox: specialBossSandbox});
 };
 
 function ensurePlayerName(nk: nkruntime.Nakama, userId: string, profile: any): boolean {

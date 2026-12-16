@@ -1,6 +1,13 @@
 {
   "contracts": [
     {
+      "id": "C313_BOSS_SKILL_IMPACT_SHOCKWAVE_AND_SANDBOX",
+      "version": "1.0.0",
+      "status": "ACTIVE",
+      "updated_at": "2026-12-17",
+      "contract_file": "docs/contracts/C313_BOSS_SKILL_IMPACT_SHOCKWAVE_AND_SANDBOX.md"
+    },
+    {
       "id": "C312_HERO_SKILL_IMPACT_SHOCKWAVE",
       "version": "1.0.0",
       "status": "ACTIVE",
@@ -1047,5 +1054,5 @@
       "contract_file": "docs/contracts/C306_LATE_ARC_RESILIENCE.md"
     }
   ],
-  "updated_at": "2026-12-16"
+  "updated_at": "2026-12-17"
 }
