@@ -1,6 +1,6 @@
 # C252 — Responsive catalog bootstrap
 
-Version 1.1.2 · ACTIVE (desktop scoped) · 2026-11-06.
+Version 1.2.0 · ACTIVE (desktop scoped) · 2026-12-16.
 
 55% LoadingScreen maps to ConfigService.load_all_config: network response, JSON parsing, full DataRegistry validation including all stages/difficulties, copies/indexes. Diagnose using the authenticated remote catalog fixture and monotonic stage timing/frame gaps, never gameplay fallback.
 
@@ -48,3 +48,32 @@ compile, worker/context regressions and before/after local timing.
 ## 1.1.3 - 2026-12-15 persistent WebSocket RPC & request-scoped config memoization
 
 Ordinary gameplay RPCs use the already-connected Nakama WebSocket (`_realtime_socket.rpc_async`) with a 6-second timeout and no automatic mutation replay (`C309`), avoiding per-request TCP+TLS handshakes. Bulk `get_game_config`, public reads (`PUBLIC_READS`), bootstrap/session/account-link probes, `award_stage_progression`, and `admin_*` RPCs remain on HTTP (`ResponsiveNakamaHTTPAdapter` / `HTTPRequest`). On Nakama server, `accountGuardedRpc` memoizes `getActiveRemoteConfig` and app-version validation strictly within the single RPC invocation (preserving live race checks on `get_game_config`).
+
+## 1.2.0 - 2026-12-16 deferred v2 stage waves, stamp-validated server catalog cache & parallel loading
+
+### Problem statement
+With Arcs 1–10 and mode skills authored into `game_stage_waves` (~19.75 MB across 1,988 waves / 15,819 entries), full `get_game_config({table:"all"})` reached ~22 MB raw JSON (~26–30 MB HTTP RPC envelope). Measured local loading reached `13.34s` (`network_ms: 7776ms`, `parse_ms: 819ms`, `validate_ms: 4264ms`, `copy_ms: 468ms`) because the server rebuilt and serialized ~22 MB uncached per login (plus N+1 store-reward queries), and the client re-validated all 100 v2 stages × 3 difficulties on login despite online runs receiving their authoritative selected-stage `encounter_plan` / `wave_pack_ref` via `start_stage` / `get_stage_plan`.
+
+### Protocol & server contract (`get_game_config`)
+- **Opt-in request flag**: `{"table":"all","defer_stage_waves":true}` (backward compatible: omitting the flag or running against an older server returns full embedded `waves` unchanged).
+- **Eligibility guard**: Server honors `defer_stage_waves: true` **only** when `ctx.env.LOG_CAMPAIGN_DURABLE_ENABLED === "true"` (guaranteeing `start_stage` + `get_stage_plan` supplies the authoritative `encounter_plan.stage.waves` for every v2 campaign run). Otherwise it returns full embedded `waves`.
+- **Deferred response schema**: Top-level `"stage_waves_deferred": true`. Each stage with `stage_rules.enemy_framework_version === 2` returns `"waves": []`, `"waves_deferred": true`, and `"wave_count": <int >= 1>`. Non-v2 stages (e.g., Arc 0 benchmark/admin stages) retain their embedded `waves` array unchanged.
+- **Stamp-validated server cache (`C277StaticCatalog`)**: `linkedRpc_get_game_config` checks `C277_CATALOG_STAMP_SQL` live (`forceCheck = true`, ~2–4 ms) covering every table read by `get_game_config` (including `game_enemies`, `game_cards`, `game_effects`, `game_store_products`, `game_store_platform_products`, `game_store_product_rewards`, `game_event_campaigns`, `game_event_quests`, `game_talisman_levels`). Serialized JSON strings (`full` and `deferred_v2`) are cached per VM keyed by the DB stamp and invalidated immediately on any table mutation, while preserving `invokeWithVersionGate` release-race checks (`ENEMY_CATALOG_CHANGED`).
+- **Store reward batching**: `buildStoreConfigs(nk)` fetches `game_store_product_rewards` in one ordered query instead of N+1 queries per product.
+
+### Client admission, battle handoff & loading pipeline
+- `ConfigService._load_catalog()` sends `{"table":"all","defer_stage_waves":true}`.
+- `DataRegistry.validate_remote_data()` validates the complete `enemy_framework` catalog (`species`, `skill_atlas`, `NativeSkillAtlas`), all non-deferred stages, and all other catalogs strictly as before. For stages marked `waves_deferred: true` under `stage_waves_deferred: true` and `enemy_framework_version == 2`, it requires `has_framework == true`, `wave_count >= 1`, and `waves is Array`, deferring per-stage `compile_stage()` until the authoritative `encounter_plan` arrives for the selected stage. Full-wave payloads (older servers and admission tests) still run the complete `compile_stage()` validation.
+- `EnemyFramework._admit_entry()` optimizes admission checks by caching `species_attributes` per `(species_id, level, boss)` and avoiding redundant `JSON.stringify` allocations in the hot loop while preserving identical acceptance/rejection semantics.
+- `AtlasRegistry.gameplay_asset_paths()` resolves waves from `GameState.server_encounter_plan.stage` whenever it matches `stage_id` (covering all v2 campaign runs, not only `stage_designer_version == 1`). `GameplayLoading.gd` also hydrates `server_encounter_plan` via `get_stage_plan` if missing on a `waves_deferred` stage. `WaveManager._load_stage()` fails closed if a v2 `waves_deferred` stage lacks authoritative waves.
+- `CatalogLoadJob.gd` and `ResponsiveNakamaHTTPAdapter.gd` run bootstrap decode/validation workers at `Thread.PRIORITY_NORMAL` instead of `Thread.PRIORITY_LOW`, and avoid the redundant full-tree `data.duplicate(true)` (`copy_ms`) because the worker creates a fresh private dictionary tree on every load.
+- `LoadingScreen.gd` executes `PlayerService.get_daily_checkin_status()` and `PlayerService.get_event_list(true)` concurrently after `load_profile(true)` while retaining identical fail-closed error handling.
+
+### Online-only & offline fallback rule
+- No offline/disk catalog cache or local gameplay fallback is introduced (`C121`). Missing `encounter_plan` or missing `wave_count` fails closed.
+
+### Local verification & measurements (2026-12-16)
+- **Payload size (live local Postgres DB, 103 stages / 100 v2 / 3 non-v2)**: `19.75 MB` (full) → `2.48 MB` (`defer_stage_waves: true`, **-87.4%**).
+- **Server build**: `C277StaticCatalog.serializedAllCatalog` warm hit `0 ms` (after live DB stamp check); `buildStoreConfigs` reduced to 3 queries (no N+1).
+- **Client worker (Godot 4.6.3 headless on real DB snapshot)**: `parse_ms` `892.0 ms` → `89.9 ms`, `validate_ms` `4263.6 ms` (baseline) / `3564.8 ms` (optimized full) → `57.4 ms`, `copy_ms` `468.0 ms` → `0.0 ms`, total `worker_ms` `5550.4 ms` (baseline) → **`147.4 ms`** (~37.6x faster).
+- **Tests**: `server/tests/test_c252_deferred_catalog.cjs`, `test_config_stage_batch.cjs`, `test_catalog_response_metadata.cjs`, `test_enemy_framework.cjs`, `server/tests/run_static_tests.ps1`, `client/tests/run_static_tests.ps1`, and Godot headless negative/integration checks (`rejects_zero_wave_count`, `rejects_unflagged_empty_waves`, `AtlasRegistry` encounter-plan asset preload `29 → 57` paths) all **PASS**. Local `ttl-sv1-nakama-1` & `ttl-sv2-nakama-1` restarted with rebuilt runtime.

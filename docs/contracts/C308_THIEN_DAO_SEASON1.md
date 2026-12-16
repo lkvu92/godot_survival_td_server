@@ -1,6 +1,12 @@
 # C308 — Thiên Đạo Season 1
 
-Version: 0.2.11 | Status: IN_PROGRESS | Updated: 2026-12-13
+Version: 0.2.12 | Status: IN_PROGRESS | Updated: 2026-12-16
+
+## Boss character and Balance X (0.2.12)
+
+`game_content_configs.thien_dao.payload.boss_character` is the authored character for `thien_dao_ha_gioi`. It contains `id`, `display_name`, `base_attributes` (HP/ATK/DEF), `growth_per_level` (HP/ATK/DEF), and ordered `balance_x` ranges. With ranges, the boss combat attribute at level 100 is `base + 100 × growth × factor`; a gap uses factor 1. With no ranges, the legacy `base + 99 × growth` calculation preserves the existing level-100 values. Other combat attributes and skills retain their current config. The admission snapshot computes these three values on the server when a new fight starts. Existing immutable fight snapshots and the shared boss HP/max HP do not change when character balance is saved.
+
+Admin `admin_thien_dao_character_get` returns `{success:true,character,revision}` with an MD5 config revision. `admin_thien_dao_character_save` takes `{character,expected_revision,reason,request_id}` and returns the saved character and new revision. Writes require config admin identity, validate Balance X, compare the revision, and record C277 audit in the same database transaction. The Character dashboard provides the editor and level preview. No client-side gameplay fallback is introduced.
 
 ## Scope and authority
 
@@ -269,3 +275,4 @@ Acceptance requires backend build, client static/parser tests, C277 mode regress
 | 0.2.9 | 2026-12-12 | Snapshot every ready character's one-time server victory mail in the atomic boss pass, and deliver/recover through the mailbox with fixed level-based rewards and no second EXP multiplier. |
 | 0.2.10 | 2026-12-12 | Clarify pass-mail recipient cutoff, per-level EXP basis, source identity, claim timing, retry behavior and release acceptance gates. |
 | 0.2.11 | 2026-12-13 | Enable combat readiness by default for the tested rollout. Explicit `THIEN_DAO_COMBAT_READY=false` closes status, admission, and admin activation gates. |
+| 0.2.12 | 2026-12-16 | Author boss Thiên Đạo as a character with Balance X, admin editing and server-side fight snapshot projection; preserve shared HP and existing fights. |

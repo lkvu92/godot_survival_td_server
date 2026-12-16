@@ -15,16 +15,16 @@ const itemsSeed = JSON.parse(fs.readFileSync(path.join(root, "data/items.json"),
 assert.equal(meridianSeed.config.unlock_level, 5, "Open feature must be account level 5");
 assert.equal(meridianSeed.config.material_item_id, "aperture_stone");
 assert.equal(meridianSeed.constellations.length, 4, "Must have 4 constellations");
-assert.equal(meridianSeed.nodes.length, 112, "Must have 4 roots + 108 unlockable = 112 nodes");
+assert.equal(meridianSeed.nodes.length, 148, "Must have 4 roots + 144 unlockable = 148 nodes");
 assert.equal(
   meridianSeed.nodes.filter((n) => n.role !== "root").length,
-  108,
-  "Must have exactly 108 unlockable nodes"
+  144,
+  "Must have exactly 144 unlockable nodes"
 );
 for (const c of meridianSeed.constellations) {
   const cNodes = meridianSeed.nodes.filter((n) => n.constellation_id === c.id);
   assert.equal(cNodes.filter((n) => n.role === "root").length, 1);
-  assert.equal(cNodes.filter((n) => n.role !== "root").length, 27);
+  assert.equal(cNodes.filter((n) => n.role !== "root").length, 36);
 }
 
 // 2. Load compiled Nakama runtime modules in VM
@@ -179,7 +179,7 @@ assert.equal(lowState.code, "FEATURE_LOCKED");
 seedUser("u1", 5, 500);
 const initState = JSON.parse(fn("rpcGetMeridianState")({ userId: "u1" }, {}, mockNk, "{}"));
 assert.equal(initState.success, true);
-assert.equal(initState.total_count, 108);
+assert.equal(initState.total_count, 144);
 assert.equal(initState.unlocked_count, 0);
 assert.equal(initState.aperture_stone_count, 500);
 
@@ -370,4 +370,4 @@ assert.equal(auditRes.success, true);
 assert.equal(auditRes.data.items.length, 1);
 assert.equal(auditRes.data.items[0].action, "save");
 
-console.log("PASS test_meridian: 108 nodes Rooted Tree, pity DB, idempotency, CP parity, Trial Tower isolation, C277 logs & audit verified");
+console.log("PASS test_meridian: 144 nodes Rooted Tree, pity DB, idempotency, CP parity, Trial Tower isolation, C277 logs & audit verified");

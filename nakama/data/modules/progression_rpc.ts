@@ -49,6 +49,7 @@ interface C277StaticCatalog {
     meridianBundle?: Record<string, any> | null;
     talismanDbById?: Record<number, any>;
     validatedSpiritRoots?: any[];
+    serializedAllCatalog?: Record<string, string>;
 }
 
 const _C277_CATALOG_MAP = new Map<string, C277StaticCatalog>();
@@ -89,6 +90,33 @@ const C277_CATALOG_STAMP_SQL = `WITH stamp_calc AS MATERIALIZED (
     UNION ALL SELECT 'tal:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_talismans
     UNION ALL SELECT 'tlt:'||(CASE WHEN to_regclass('public.game_talisman_level_templates') IS NOT NULL
                         THEN (SELECT count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_talisman_level_templates)
+                        ELSE '0' END)
+    UNION ALL SELECT 'tlvl:'||(CASE WHEN to_regclass('public.game_talisman_levels') IS NOT NULL
+                        THEN (SELECT count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_talisman_levels)
+                        ELSE '0' END)
+    UNION ALL SELECT 'enm:'||(CASE WHEN to_regclass('public.game_enemies') IS NOT NULL
+                        THEN (SELECT count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_enemies)
+                        ELSE '0' END)
+    UNION ALL SELECT 'crd:'||(CASE WHEN to_regclass('public.game_cards') IS NOT NULL
+                        THEN (SELECT count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_cards)
+                        ELSE '0' END)
+    UNION ALL SELECT 'eff:'||(CASE WHEN to_regclass('public.game_effects') IS NOT NULL
+                        THEN (SELECT count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_effects)
+                        ELSE '0' END)
+    UNION ALL SELECT 'stp:'||(CASE WHEN to_regclass('public.game_store_products') IS NOT NULL
+                        THEN (SELECT count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_store_products)
+                        ELSE '0' END)
+    UNION ALL SELECT 'stpp:'||(CASE WHEN to_regclass('public.game_store_platform_products') IS NOT NULL
+                        THEN (SELECT count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_store_platform_products)
+                        ELSE '0' END)
+    UNION ALL SELECT 'stpr:'||(CASE WHEN to_regclass('public.game_store_product_rewards') IS NOT NULL
+                        THEN (SELECT count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_store_product_rewards)
+                        ELSE '0' END)
+    UNION ALL SELECT 'evc:'||(CASE WHEN to_regclass('public.game_event_campaigns') IS NOT NULL
+                        THEN (SELECT count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_event_campaigns)
+                        ELSE '0' END)
+    UNION ALL SELECT 'evq:'||(CASE WHEN to_regclass('public.game_event_quests') IS NOT NULL
+                        THEN (SELECT count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_event_quests)
                         ELSE '0' END)
     UNION ALL SELECT 'cnt:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_content_configs
   ) s
@@ -323,6 +351,7 @@ function c277BuildCatalog(nk: nkruntime.Nakama, stamp: string, rawBundle: Record
         staminaCfg,
         vipCfg,
         defaultHeroStates,
+        serializedAllCatalog: {},
     };
 }
 
@@ -353,11 +382,11 @@ function c277StageWaves(cat: C277StaticCatalog, nk: nkruntime.Nakama, stageId: s
     return waves;
 }
 
-function c277WithStaticCatalog(nk: nkruntime.Nakama, logger?: nkruntime.Logger, settlementPreflight = false): nkruntime.Nakama {
+function c277WithStaticCatalog(nk: nkruntime.Nakama, logger?: nkruntime.Logger, settlementPreflight = false, forceStampCheck = false): nkruntime.Nakama {
     if ((nk as any).__c277Catalog) return nk;
     if (!c277IsNativeNakama(nk)) return nk;
     let cat: C277StaticCatalog | null = null;
-    try { cat = c277EnsureCatalog(nk, settlementPreflight); } catch (err) {
+    try { cat = c277EnsureCatalog(nk, settlementPreflight || forceStampCheck); } catch (err) {
         if (settlementPreflight) settlementPoolTimeout(err);
         if (logger && typeof logger.warn === 'function') logger.warn('C277_CATALOG_CACHE_BYPASS ' + String(err));
         return nk;
@@ -366,6 +395,7 @@ function c277WithStaticCatalog(nk: nkruntime.Nakama, logger?: nkruntime.Logger, 
     const catalog = cat;
     const wrapped = Object.create(nk) as nkruntime.Nakama;
     (wrapped as any).__c277Catalog = catalog;
+    (wrapped as any).__c277RawNk = nk;
     wrapped.sqlQuery = (sql: string, params: unknown[] = []) => {
         const q = sql.replace(/\s+/g, ' ').trim();
         if (q === PERSISTENT_LEVELING_SQL) return [{ value: Object.assign({}, catalog.overlaidProgression) }];
@@ -675,33 +705,58 @@ function rpcAdminTribulationPublish(ctx: nkruntime.Context, logger: nkruntime.Lo
     if (!isConfigAdmin(ctx)) throw {message:"Forbidden",code:7};
     const fail=(code:number,message:string)=>JSON.stringify({success:false,code,message});
     let request:any;
-    try { if(payload.length>20000)throw Error();request=JSON.parse(payload); } catch(_e){return fail(400,"Yêu cầu không hợp lệ.");}
+    try { if(payload.length>40000)throw Error();request=JSON.parse(payload); } catch(_e){return fail(400,"Yêu cầu không hợp lệ.");}
     if(!request||typeof request.expected_revision!=="string"||!/^[0-9a-f]{32}$/.test(request.expected_revision)
-        ||!Array.isArray(request.boss_profiles)||request.boss_profiles.length!==9
-        ||!Array.isArray(request.forms)||request.forms.length!==4)return fail(400,"Danh sách boss không hợp lệ.");
-    for(let index=0;index<9;index++){
-        const profile=request.boss_profiles[index];
-        if(!profile||typeof profile!=="object"||Array.isArray(profile)||profile.user_level!==9+index*10)return fail(422,"Mốc cấp boss không hợp lệ.");
-        for(const key of ["base_hp","base_atk","base_def","hp_step","atk_step","def_step"]){
-            const value=profile[key];
-            if(typeof value!=="number"||!Number.isFinite(value)||value<(["base_hp","base_atk"].includes(key)?1:0)
-                ||value>(key.endsWith("_step")?1:1e12))return fail(422,"Chỉ số boss không hợp lệ: "+key);
-        }
-    }
+        ||!Array.isArray(request.forms)||request.forms.length!==4)return fail(400,"Danh sách Lôi Linh không hợp lệ.");
+    const sanitizedForms: any[] = [];
     for(let index=0;index<4;index++){
         const form=request.forms[index];
-        if(!form||form.id!=="tribulation_loi_linh_"+(index+1)||typeof form.display_name!=="string"
-            ||!form.display_name.trim()||!validStatBalance(form.balance_x||[]))return fail(422,"Balance X Lôi Linh không hợp lệ.");
+        if(!form||typeof form!=="object"||Array.isArray(form)||form.id!=="tribulation_loi_linh_"+(index+1)
+            ||typeof form.display_name!=="string"||!form.display_name.trim()
+            ||!validStatBalance(form.balance_x||[]))return fail(422,"Thông tin hoặc Balance X Lôi Linh không hợp lệ.");
+        const base=form.base_attributes;
+        const growth=form.growth_per_level;
+        if(!base||typeof base!=="object"||Array.isArray(base)||!growth||typeof growth!=="object"||Array.isArray(growth))
+            return fail(422,"Thiếu chỉ số nền hoặc tăng trưởng của Lôi Linh "+(index+1)+".");
+        const cleanBase: Record<string, number> = {};
+        const cleanGrowth: Record<string, number> = {};
+        for(const key of ["hp","atk","def"]){
+            const bv=base[key];
+            const gv=growth[key];
+            const minBase=key==="def"?0:1;
+            if(typeof bv!=="number"||!Number.isFinite(bv)||bv<minBase||bv>1e12)
+                return fail(422,"Chỉ số nền không hợp lệ ("+key+") tại Lôi Linh "+(index+1)+".");
+            if(typeof gv!=="number"||!Number.isFinite(gv)||gv<0||gv>1e12)
+                return fail(422,"Chỉ số tăng trưởng không hợp lệ ("+key+") tại Lôi Linh "+(index+1)+".");
+            cleanBase[key]=bv;
+            cleanGrowth[key]=gv;
+        }
+        let visualScale: number | undefined;
+        if (form.visual_scale !== undefined) {
+            if (typeof form.visual_scale !== "number" || !Number.isFinite(form.visual_scale) || form.visual_scale < 0.1 || form.visual_scale > 5.0) {
+                return fail(422, "Tỷ lệ scale không hợp lệ tại Lôi Linh " + (index + 1) + ".");
+            }
+            visualScale = form.visual_scale;
+        }
+        sanitizedForms.push({
+            id: form.id,
+            display_name: form.display_name.trim(),
+            base_attributes: cleanBase,
+            growth_per_level: cleanGrowth,
+            balance_x: form.balance_x || [],
+            ...(visualScale !== undefined ? { visual_scale: visualScale } : {}),
+        });
     }
     const prior=nk.sqlQuery("SELECT payload FROM game_content_configs WHERE id='tribulation' AND active AND md5(payload::text)=$1",[request.expected_revision])[0];
     if(!prior)return fail(409,"Cấu hình đã thay đổi. Hãy tải lại trước khi publish.");
     const old=parseJsonb(prior.payload);
-    const forms=request.forms.map((form:any,index:number)=>({...old.forms[index],balance_x:form.balance_x||[]}));
-    const replacement=JSON.stringify({boss_profiles:request.boss_profiles,forms});
+    const oldForms=Array.isArray(old.forms)?old.forms:[];
+    const forms=sanitizedForms.map((form:any,index:number)=>({...((oldForms[index]&&typeof oldForms[index]==="object")?oldForms[index]:{}),...form}));
+    const replacement=JSON.stringify({balance_version:4,forms});
     const result=nk.sqlQuery(`WITH prior AS (
         SELECT payload FROM game_content_configs WHERE id='tribulation' AND active AND md5(payload::text)=$1 FOR UPDATE
     ), updated AS (
-        UPDATE game_content_configs SET payload=(SELECT payload FROM prior)||$2::jsonb,updated_at=NOW()
+        UPDATE game_content_configs SET payload=((SELECT payload FROM prior) - 'boss_profiles')||$2::jsonb,updated_at=NOW()
         WHERE id='tribulation' AND active AND EXISTS(SELECT 1 FROM prior) RETURNING payload
     ), audited AS (
         INSERT INTO admin_tribulation_profile_audit(id,actor,previous_config,published_config)
@@ -709,7 +764,7 @@ function rpcAdminTribulationPublish(ctx: nkruntime.Context, logger: nkruntime.Lo
     ) SELECT published_config AS payload,md5(published_config::text) AS revision FROM audited`,
         [request.expected_revision,replacement,nk.uuidv4(),ctx.userId||"admin"])[0];
     if(!result)return fail(409,"Cấu hình đã thay đổi. Hãy tải lại trước khi publish.");
-    logger.info(JSON.stringify({event:"tribulation.admin.profiles_published",actor:ctx.userId,revision:String(result.revision)}));
+    logger.info(JSON.stringify({event:"tribulation.admin.profiles_published",actor:ctx.userId,revision:String(result.revision),balance_version:4}));
     return JSON.stringify({success:true,data:{config:parseJsonb(result.payload),revision:String(result.revision)}});
 }
 

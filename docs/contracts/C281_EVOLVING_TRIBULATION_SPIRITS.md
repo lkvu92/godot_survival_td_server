@@ -1,6 +1,6 @@
 # C281 - Evolving tribulation spirits
 
-Version: 1.0.0. Status: ACTIVE. Date: 2026-11-25.
+Version: 2.0.0. Status: ACTIVE. Date: 2026-12-16.
 
 ## Scope and authority
 Supersedes C111 form, unlock and skill-level scheduling only. Four existing 3x3 character sheets are presentation assets accessed through AtlasRegistry. Existing cultivation milestones, encounter counts (maximum nine), boss stat profiles, settlement, rewards and authenticated snapshot transport remain unchanged. No client gameplay fallback, new RPC or storage table.
@@ -21,6 +21,7 @@ Validate wave boundary table, all five levels per skill, malformed remote data r
 ## Changelog
 | Version | Date | Change |
 |---|---|---|
+| 2.0.0 | 2026-12-16 | Unify the 4 Tribulation Spirits (`tribulation_loi_linh_1..4`) as first-class character entities (`balance_version = 4`) with `base_attributes` (`hp`, `atk`, `def`), `growth_per_level` (`hp`, `atk`, `def`), and `balance_x` ranges. Runtime stat formula is `stat = base + level * growth * balance_x(level)` via shared `StatBalance` (where `level = cultivation_level + wave - 1`), superseding the 9-row `boss_profiles` + wave-step table across server RPC (`admin_tribulation_get`/`publish`), client `TribulationBalance.gd`, seed JSON, DB, and Admin UI `TribulationManagementView`. |
 | 1.0.0 | 2026-11-25 | Four spirit forms and server-authored five-level skill progression by ??o. |
 
 Acceptance: [C281 report](../reports/C281_ACCEPTANCE.md).

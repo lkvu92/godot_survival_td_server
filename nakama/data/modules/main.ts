@@ -315,6 +315,9 @@ function linkedRpc_health_heartbeat(ctx: nkruntime.Context, logger: nkruntime.Lo
 function diagnosticRpc_admin_hero_balance_x_save(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
     return withRpcDiagnostics("admin_hero_balance_x_save", rpcAdminHeroBalanceSave)(ctx,logger,nk,payload);
 }
+function diagnosticRpc_admin_hero_update(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
+    return withRpcDiagnostics("admin_hero_update", rpcAdminHeroUpdate)(ctx,logger,nk,payload);
+}
 
 function linkedRpc_admin_asset_trace(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
     return accountGuardedRpc('admin_asset_trace',adminAssetTrace)(ctx,logger,nk,payload);
@@ -802,6 +805,12 @@ function diagnosticRpc_admin_server_inspect(ctx: nkruntime.Context, logger: nkru
 function diagnosticRpc_admin_thien_dao_inspect(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return withRpcDiagnostics('admin_thien_dao_inspect', adminThienDaoInspect)(ctx, logger, nk, payload);
 }
+function diagnosticRpc_admin_thien_dao_character_get(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
+    return withRpcDiagnostics('admin_thien_dao_character_get',adminThienDaoCharacterGet)(ctx,logger,nk,payload);
+}
+function diagnosticRpc_admin_thien_dao_character_save(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
+    return withRpcDiagnostics('admin_thien_dao_character_save',adminThienDaoCharacterSave)(ctx,logger,nk,payload);
+}
 function diagnosticRpc_admin_thien_dao_reports(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return withRpcDiagnostics('admin_thien_dao_reports', adminThienDaoReports)(ctx, logger, nk, payload);
 }
@@ -995,7 +1004,7 @@ function linkedRpc_seed_game_data(ctx: nkruntime.Context, logger: nkruntime.Logg
     return accountGuardedRpc("seed_game_data", seedGameData)(ctx, logger, nk, payload);
 }
 function linkedRpc_get_game_config(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
-    return accountGuardedRpc("get_game_config", gatedGetGameConfig)(ctx, logger, nk, payload);
+    return accountGuardedRpc("get_game_config", gatedGetGameConfig)(ctx, logger, c277WithStaticCatalog(nk, logger, false, true), payload);
 }
 function linkedRpc_get_config_bootstrap(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return accountGuardedRpc("get_config_bootstrap", getConfigBootstrap)(ctx, logger, nk, payload);
@@ -1393,6 +1402,7 @@ function InitModule(
     initializer.registerRpc("admin_log_health_summary", diagnosticRpc_admin_log_health_summary);
     initializer.registerRpc("admin_portal_catalog_get", diagnosticRpc_admin_portal_catalog_get);
     initializer.registerRpc("admin_hero_balance_x_save", diagnosticRpc_admin_hero_balance_x_save);
+    initializer.registerRpc("admin_hero_update", diagnosticRpc_admin_hero_update);
     initializer.registerRpc("admin_order_list", diagnosticRpc_admin_order_list);
     initializer.registerRpc("admin_order_get", diagnosticRpc_admin_order_get);
     initializer.registerRpc("admin_order_recovery_get", diagnosticRpc_admin_order_recovery_get);
@@ -1437,6 +1447,8 @@ function InitModule(
     initializer.registerRpc('admin_server_list',diagnosticRpc_admin_server_list);
     initializer.registerRpc('admin_server_inspect',diagnosticRpc_admin_server_inspect);
     initializer.registerRpc('admin_thien_dao_inspect',diagnosticRpc_admin_thien_dao_inspect);
+    initializer.registerRpc('admin_thien_dao_character_get',diagnosticRpc_admin_thien_dao_character_get);
+    initializer.registerRpc('admin_thien_dao_character_save',diagnosticRpc_admin_thien_dao_character_save);
     initializer.registerRpc('admin_thien_dao_reports',diagnosticRpc_admin_thien_dao_reports);
     initializer.registerRpc('admin_thien_dao_reject_report',diagnosticRpc_admin_thien_dao_reject_report);
     initializer.registerRpc('admin_thien_dao_provision',diagnosticRpc_admin_thien_dao_provision);

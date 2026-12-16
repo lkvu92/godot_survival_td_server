@@ -183,12 +183,55 @@ function processStage(row: any, nk: nkruntime.Nakama, prefetchedWaves?: any[]): 
     return row;
 }
 
-function loadConfigStages(nk: nkruntime.Nakama): any[] {
+function loadConfigStages(nk: nkruntime.Nakama, deferV2Waves: boolean = false): any[] {
     const stages = nk.sqlQuery("SELECT * FROM game_stages ORDER BY sort_order, level, id", []);
-    const waves = nk.sqlQuery("SELECT id,stage_id,wave_index,wave_id,display_name,entries::TEXT AS entries FROM game_stage_waves ORDER BY stage_id, wave_index", []);
-    const grouped: {[key:string]:any[]} = Object.create(null);
-    for (const wave of waves) (grouped[String(wave.stage_id)] || (grouped[String(wave.stage_id)] = [])).push(wave);
-    return stages.map(stage => processStage(stage, nk, grouped[String(stage.id)] || []));
+    if (!deferV2Waves) {
+        const waves = nk.sqlQuery("SELECT id,stage_id,wave_index,wave_id,display_name,entries::TEXT AS entries FROM game_stage_waves ORDER BY stage_id, wave_index", []);
+        const grouped: {[key:string]:any[]} = Object.create(null);
+        for (const wave of waves) (grouped[String(wave.stage_id)] || (grouped[String(wave.stage_id)] = [])).push(wave);
+        return stages.map(stage => processStage(stage, nk, grouped[String(stage.id)] || []));
+    }
+    const waveCounts: {[key:string]:number} = Object.create(null);
+    const countRows = nk.sqlQuery("SELECT stage_id, COUNT(*)::INT AS wave_count FROM game_stage_waves GROUP BY stage_id", []);
+    for (const row of countRows) waveCounts[String(row.stage_id)] = Number(row.wave_count || 0);
+    const nonV2Ids: string[] = [];
+    const processedMeta = stages.map(raw => {
+        const row = processSeedExtensions(raw, "stages");
+        row.enabled_if = parseJsonb(row.enabled_if);
+        row.difficulty_levels = parseJsonb(row.difficulty_levels);
+        row.loot_table = parseJsonb(row.loot_table);
+        const rules = row.stage_rules && typeof row.stage_rules === "object" ? row.stage_rules : {};
+        const isV2 = Number(rules.enemy_framework_version || 0) === 2;
+        if (!isV2) nonV2Ids.push(String(row.id));
+        return { row, isV2 };
+    });
+    const nonV2Waves: {[key:string]:any[]} = Object.create(null);
+    if (nonV2Ids.length > 0) {
+        const waves = nk.sqlQuery(
+            "SELECT id,stage_id,wave_index,wave_id,display_name,entries::TEXT AS entries FROM game_stage_waves WHERE stage_id IN (SELECT jsonb_array_elements_text($1::JSONB)) ORDER BY stage_id, wave_index",
+            [JSON.stringify(nonV2Ids)]
+        );
+        for (const wave of waves) (nonV2Waves[String(wave.stage_id)] || (nonV2Waves[String(wave.stage_id)] = [])).push(wave);
+    }
+    return processedMeta.map(({ row, isV2 }) => {
+        const sid = String(row.id);
+        const count = waveCounts[sid] || 0;
+        if (isV2) {
+            row.waves = [];
+            row.waves_deferred = true;
+            row.wave_count = count;
+            return row;
+        }
+        const waves = nonV2Waves[sid] || [];
+        row.waves = waves.map((w: any) => ({
+            id: w.wave_id || w.id,
+            wave_id: w.wave_id,
+            display_name: w.display_name,
+            entries: parseJsonb(w.entries)
+        }));
+        row.wave_count = row.waves.length;
+        return row;
+    });
 }
 
 function processStageLevel(row: any): any {
@@ -224,20 +267,32 @@ function stageLevelsWithCompletionLoot(nk:nkruntime.Nakama):any[] {
 function buildStoreConfigs(nk: nkruntime.Nakama): any {
     const products = nk.sqlQuery("SELECT * FROM game_store_products ORDER BY tab_id, product_id", []);
     const platformProducts=nk.sqlQuery("SELECT platform,product_id,store_product_id,active FROM game_store_platform_products ORDER BY platform,product_id",[]);
+    const allRewards = nk.sqlQuery(
+        "SELECT product_id, reward_type, reward_id, quantity, metadata FROM game_store_product_rewards ORDER BY product_id, line_no",
+        []
+    );
+    const rewardsByProduct: {[key:string]: any[]} = Object.create(null);
+    for (const reward of allRewards) {
+        const pid = String(reward.product_id);
+        (rewardsByProduct[pid] || (rewardsByProduct[pid] = [])).push({
+            reward_type: String(reward.reward_type), reward_id: String(reward.reward_id),
+            quantity: Number(reward.quantity), metadata: parseJsonb(reward.metadata) || {},
+        });
+    }
+    const platformByProduct: {[key:string]: any[]} = Object.create(null);
+    for (const mapping of platformProducts) {
+        const pid = String(mapping.product_id);
+        (platformByProduct[pid] || (platformByProduct[pid] = [])).push(mapping);
+    }
     const packsByTab: any = {};
     let firstTopup: any = {};
     products.forEach((row: any) => {
         const ui = parseJsonb(row.ui) || {};
-        const rewards = nk.sqlQuery(
-            "SELECT reward_type, reward_id, quantity, metadata FROM game_store_product_rewards WHERE product_id = $1 ORDER BY line_no",
-            [row.product_id]
-        ).map((reward: any) => ({
-            reward_type: String(reward.reward_type), reward_id: String(reward.reward_id),
-            quantity: Number(reward.quantity), metadata: parseJsonb(reward.metadata) || {},
-        }));
-        ui.product_id = String(row.product_id);
-        ui.store_product_ids={android:String(row.product_id)};
-        for(const mapping of platformProducts) if(String(mapping.product_id)===String(row.product_id)) {
+        const pid = String(row.product_id);
+        const rewards = rewardsByProduct[pid] || [];
+        ui.product_id = pid;
+        ui.store_product_ids={android:pid};
+        for(const mapping of (platformByProduct[pid] || [])) {
             if(mapping.active===true)ui.store_product_ids[String(mapping.platform)]=String(mapping.store_product_id);
             else delete ui.store_product_ids[String(mapping.platform)];
         }
@@ -308,7 +363,14 @@ const getGameConfigTables: nkruntime.RpcFunction = (
         case "events": return JSON.stringify(typeof eventConfig === "function" ? eventConfig(nk) : readContentConfig(nk, "events"));
         case "tribulation": return JSON.stringify(readContentConfig(nk, "tribulation"));
         case "all": {
+            const deferStageWaves = req.defer_stage_waves === true && ctx.env?.LOG_CAMPAIGN_DURABLE_ENABLED === "true";
+            const cat = (nk as any).__c277Catalog;
+            const cacheKey = deferStageWaves ? "deferred_v2" : "full";
+            if (cat && cat.serializedAllCatalog && typeof cat.serializedAllCatalog[cacheKey] === "string") {
+                return cat.serializedAllCatalog[cacheKey];
+            }
             const result: any = {schema_version: 2};
+            if (deferStageWaves) result.stage_waves_deferred = true;
             result.heroes = nk.sqlQuery("SELECT * FROM game_heroes ORDER BY id", []).map(processHero);
             result.enemies = nk.sqlQuery("SELECT * FROM game_enemies ORDER BY id", []).map(processEnemy);
             result.items = nk.sqlQuery("SELECT * FROM game_items ORDER BY sort_order, id", []).map(processItem);
@@ -317,7 +379,7 @@ const getGameConfigTables: nkruntime.RpcFunction = (
             result.cards = nk.sqlQuery("SELECT * FROM game_cards ORDER BY id", []).map(processCard);
             result.effects = nk.sqlQuery("SELECT * FROM game_effects ORDER BY id", []).map(processEffect);
 
-            result.stages = loadConfigStages(nk);
+            result.stages = loadConfigStages(nk, deferStageWaves);
             result.stage_levels = stageLevelsWithCompletionLoot(nk);
 
             const progRows = nk.sqlQuery("SELECT value FROM game_config WHERE key = 'progression'", []);
@@ -338,8 +400,11 @@ const getGameConfigTables: nkruntime.RpcFunction = (
             result.rewarded_ads = rewardedAdsConfig(nk);
             result.talismans = nk.sqlQuery("SELECT * FROM game_talismans ORDER BY id", []).map(processTalisman);
 
-
-            return JSON.stringify(result);
+            const serialized = JSON.stringify(result);
+            if (cat && cat.serializedAllCatalog) {
+                cat.serializedAllCatalog[cacheKey] = serialized;
+            }
+            return serialized;
         }
         default:
             throw new Error(`Unknown config table: ${table}`);
@@ -434,9 +499,10 @@ const getConfigBootstrap: nkruntime.RpcFunction = (
 
 function getActiveRemoteConfig(nk: nkruntime.Nakama, bypassRequestCache: boolean = false): any {
     const cat = (nk as any).__c277Catalog;
-    if (cat && cat.release) return { version: cat.release.config_version, config: cat.release.snapshot };
+    if (!bypassRequestCache && cat && cat.release) return { version: cat.release.config_version, config: cat.release.snapshot };
     if (!bypassRequestCache && (nk as any).__requestActiveRemoteConfig) return (nk as any).__requestActiveRemoteConfig;
-    const rows = nk.sqlQuery("SELECT config_version, snapshot FROM remote_config_releases ORDER BY config_version DESC LIMIT 1", []);
+    const queryNk: nkruntime.Nakama = (bypassRequestCache && (nk as any).__c277RawNk) ? (nk as any).__c277RawNk : nk;
+    const rows = queryNk.sqlQuery("SELECT config_version, snapshot FROM remote_config_releases ORDER BY config_version DESC LIMIT 1", []);
     const active = rows.length === 0
         ? { version: 0, config: {} }
         : { version: Number(rows[0].config_version || 0), config: parseJsonb(rows[0].snapshot) || {} };

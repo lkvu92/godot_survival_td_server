@@ -12,9 +12,9 @@
     "reward_v2_automatically_scopes_actual_planner_and_rejects_different_override_independently_of_array_order"
   ],
   "source_sha256": {
-    "nakama/data/modules/progression_rpc.ts": "ac5f7eba0db1dd394e5e0725ee2cdc6d84006ddd2a4fcc6e0b4baa83fcb1e15b",
+    "nakama/data/modules/progression_rpc.ts": "007cdd5d83c5c80826ae4e6c63c096627dccdd04e945cd80ea0beff8b161caa5",
     "nakama/data/modules/inventory_rpc.ts": "a07ec93b67247161a5d116f286962d5a9782308366f9a7e13f3ca80621e55c02",
-    "nakama/data/modules/build/progression_rpc.js": "3c7bb319981ba5a06967e2242d6a80047b5bb679ed5c7ef3efe8c40cec02e09d",
+    "nakama/data/modules/build/progression_rpc.js": "5bd01838fd563fd4a280d3d4305cbf9665ef63e4c8628ed630741057590a384a",
     "nakama/data/modules/build/inventory_rpc.js": "6a3e6ad1e15257e0447c396ca6aaeeee40e8ec0cffcdc2adc2b86e8ca63eee73",
     "tests/test_logging_campaign_grant_inputs.cjs": "3fd6be2b5fe6ae3f95ed22bc81ce68025ccf57202eea67b7a7066518f887abcb",
     "tests/fixtures/c277_campaign_snapshot.cjs": "4fe4e5342b3e626ab2be7c98ecfa014bcf79a87829a2f27fd0d92b5256428f5d"

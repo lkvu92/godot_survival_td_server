@@ -464,90 +464,7 @@
   },
   "debug_force_breakthrough_button": false,
   "debug_local_breakthrough_waves": 9,
-  "balance_version": 3,
-  "boss_profiles": [
-    {
-      "user_level": 9,
-      "base_hp": 3000,
-      "base_atk": 147,
-      "hp_step": 0.15,
-      "atk_step": 0.08,
-      "base_def": 100,
-      "def_step": 0.15
-    },
-    {
-      "user_level": 19,
-      "base_hp": 6500,
-      "base_atk": 229,
-      "hp_step": 0.15,
-      "atk_step": 0.08,
-      "base_def": 100,
-      "def_step": 0.15
-    },
-    {
-      "user_level": 29,
-      "base_hp": 20000,
-      "base_atk": 357,
-      "hp_step": 0.15,
-      "atk_step": 0.08,
-      "base_def": 100,
-      "def_step": 0.15
-    },
-    {
-      "user_level": 39,
-      "base_hp": 45000,
-      "base_atk": 556,
-      "hp_step": 0.15,
-      "atk_step": 0.08,
-      "base_def": 100,
-      "def_step": 0.15
-    },
-    {
-      "user_level": 49,
-      "base_hp": 100000,
-      "base_atk": 868,
-      "hp_step": 0.15,
-      "atk_step": 0.08,
-      "base_def": 100,
-      "def_step": 0.15
-    },
-    {
-      "user_level": 59,
-      "base_hp": 222222,
-      "base_atk": 1354,
-      "hp_step": 0.15,
-      "atk_step": 0.08,
-      "base_def": 100,
-      "def_step": 0.15
-    },
-    {
-      "user_level": 69,
-      "base_hp": 493827,
-      "base_atk": 2112,
-      "hp_step": 0.15,
-      "atk_step": 0.08,
-      "base_def": 100,
-      "def_step": 0.15
-    },
-    {
-      "user_level": 79,
-      "base_hp": 1097394,
-      "base_atk": 3295,
-      "hp_step": 0.15,
-      "atk_step": 0.08,
-      "base_def": 100,
-      "def_step": 0.15
-    },
-    {
-      "user_level": 89,
-      "base_hp": 2438653,
-      "base_atk": 5140,
-      "hp_step": 0.15,
-      "atk_step": 0.08,
-      "base_def": 100,
-      "def_step": 0.15
-    }
-  ],
+  "balance_version": 4,
   "post_boss_heal_by_wave": [
     0.2,
     0.2,
@@ -562,19 +479,103 @@
   "forms": [
     {
       "id": "tribulation_loi_linh_1",
-      "display_name": "Tử Điện Lôi Linh"
+      "display_name": "Tử Điện Lôi Linh",
+      "base_attributes": {
+        "hp": 1200,
+        "atk": 55,
+        "def": 45
+      },
+      "growth_per_level": {
+        "hp": 220,
+        "atk": 9.5,
+        "def": 0.06
+      },
+      "balance_x": [
+        { "from_level": 1, "to_level": 18, "factor": 1.0 },
+        { "from_level": 19, "to_level": 28, "factor": 1.35 },
+        { "from_level": 29, "to_level": 38, "factor": 2.05 },
+        { "from_level": 39, "to_level": 48, "factor": 3.3 },
+        { "from_level": 49, "to_level": 58, "factor": 5.5 },
+        { "from_level": 59, "to_level": 68, "factor": 9.5 },
+        { "from_level": 69, "to_level": 78, "factor": 16.5 },
+        { "from_level": 79, "to_level": 88, "factor": 29.0 },
+        { "from_level": 89, "to_level": 110, "factor": 52.0 }
+      ]
     },
     {
       "id": "tribulation_loi_linh_2",
-      "display_name": "Cửu Tiêu Lôi Kiếp"
+      "display_name": "Cửu Tiêu Lôi Kiếp",
+      "base_attributes": {
+        "hp": 1500,
+        "atk": 65,
+        "def": 60
+      },
+      "growth_per_level": {
+        "hp": 255,
+        "atk": 10.5,
+        "def": 0.075
+      },
+      "balance_x": [
+        { "from_level": 1, "to_level": 18, "factor": 1.0 },
+        { "from_level": 19, "to_level": 28, "factor": 1.35 },
+        { "from_level": 29, "to_level": 38, "factor": 2.05 },
+        { "from_level": 39, "to_level": 48, "factor": 3.3 },
+        { "from_level": 49, "to_level": 58, "factor": 5.5 },
+        { "from_level": 59, "to_level": 68, "factor": 9.5 },
+        { "from_level": 69, "to_level": 78, "factor": 16.5 },
+        { "from_level": 79, "to_level": 88, "factor": 29.0 },
+        { "from_level": 89, "to_level": 110, "factor": 52.0 }
+      ]
     },
     {
       "id": "tribulation_loi_linh_3",
-      "display_name": "Ngũ Hành Thần Lôi"
+      "display_name": "Ngũ Hành Thần Lôi",
+      "base_attributes": {
+        "hp": 1900,
+        "atk": 75,
+        "def": 75
+      },
+      "growth_per_level": {
+        "hp": 295,
+        "atk": 11.5,
+        "def": 0.09
+      },
+      "balance_x": [
+        { "from_level": 1, "to_level": 18, "factor": 1.0 },
+        { "from_level": 19, "to_level": 28, "factor": 1.35 },
+        { "from_level": 29, "to_level": 38, "factor": 2.05 },
+        { "from_level": 39, "to_level": 48, "factor": 3.3 },
+        { "from_level": 49, "to_level": 58, "factor": 5.5 },
+        { "from_level": 59, "to_level": 68, "factor": 9.5 },
+        { "from_level": 69, "to_level": 78, "factor": 16.5 },
+        { "from_level": 79, "to_level": 88, "factor": 29.0 },
+        { "from_level": 89, "to_level": 110, "factor": 52.0 }
+      ]
     },
     {
       "id": "tribulation_loi_linh_4",
-      "display_name": "Tử Tiêu Thiên Phạt"
+      "display_name": "Tử Tiêu Thiên Phạt",
+      "base_attributes": {
+        "hp": 2400,
+        "atk": 88,
+        "def": 90
+      },
+      "growth_per_level": {
+        "hp": 340,
+        "atk": 12.8,
+        "def": 0.105
+      },
+      "balance_x": [
+        { "from_level": 1, "to_level": 18, "factor": 1.0 },
+        { "from_level": 19, "to_level": 28, "factor": 1.35 },
+        { "from_level": 29, "to_level": 38, "factor": 2.05 },
+        { "from_level": 39, "to_level": 48, "factor": 3.3 },
+        { "from_level": 49, "to_level": 58, "factor": 5.5 },
+        { "from_level": 59, "to_level": 68, "factor": 9.5 },
+        { "from_level": 69, "to_level": 78, "factor": 16.5 },
+        { "from_level": 79, "to_level": 88, "factor": 29.0 },
+        { "from_level": 89, "to_level": 110, "factor": 52.0 }
+      ]
     }
   ],
   "wave_loadouts": [

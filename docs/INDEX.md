@@ -532,6 +532,8 @@ C225 v1.1.0: DB-only persistent caps/EXP arrays; strict config, explicit one-tim
 
 - C306 v0.3.2 checks the Arc 8 seed after C239 growth, movement and Balance X changes.
 - C306 v0.3.1 gives the Arc 10 assassin a forward blink toward its hero target.
-- [C308 Thiên Đạo Season 1](contracts/C308_THIEN_DAO_SEASON1.md) v0.2.11 IN_PROGRESS: boss chung theo server, lượt tuần, EXP/cap, thưởng thắng/thua trực tiếp, thư quà một lần khi boss chết và thông báo khiêu chiến; nghiệm thu end-to-end còn chờ.
+- [C308 Thiên Đạo Season 1](contracts/C308_THIEN_DAO_SEASON1.md) v0.2.12 IN_PROGRESS: boss chung theo server, nhân vật boss có Balance X, lượt tuần, EXP/cap, thưởng thắng/thua trực tiếp, thư quà một lần khi boss chết và thông báo khiêu chiến; nghiệm thu end-to-end còn chờ.
 
 - [C309 Production readiness](contracts/C309_PRODUCTION_READINESS.md) v0.30.0 IN_PROGRESS
+- [C252 Responsive catalog bootstrap](contracts/C252_RESPONSIVE_BOOTSTRAP.md) v1.2.0 ACTIVE: opt-in `defer_stage_waves` for v2 campaign stages (omits ~19.75 MB wave rows when `LOG_CAMPAIGN_DURABLE_ENABLED=true`), live stamp-validated `C277StaticCatalog` serialized catalog cache, and single-query `buildStoreConfigs` rewards batching.
+- [C281 Evolving tribulation spirits](contracts/C281_EVOLVING_TRIBULATION_SPIRITS.md) v2.0.0 ACTIVE: 4 Lôi Linh character stat model (`balance_version = 4`, `base_attributes + level * growth_per_level * balance_x` via shared `StatBalance`), replacing the 9-row `boss_profiles` table across server RPC, seed/DB, Godot client, and Admin UI.

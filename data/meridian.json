@@ -336,7 +336,7 @@
       "constellation_id": "thien_cong",
       "parent_id": "thien_cong_b2_l1",
       "display_name": "Tham Lang · Mũi Nhọn",
-      "role": "terminal",
+      "role": "branch",
       "tier": 4,
       "cost_tier": 2,
       "stone_cost": 4,
@@ -451,7 +451,7 @@
       "constellation_id": "thien_cong",
       "parent_id": "thien_cong_b4_r1",
       "display_name": "Lôi Minh · Tuyệt Đỉnh",
-      "role": "terminal",
+      "role": "branch",
       "tier": 6,
       "cost_tier": 4,
       "stone_cost": 9,
@@ -585,6 +585,183 @@
       "order_index": 28
     },
     {
+      "id": "thien_cong_b1_l2_s1",
+      "constellation_id": "thien_cong",
+      "parent_id": "thien_cong_b1_l1",
+      "display_name": "Phá Quân · Tả Chi",
+      "role": "terminal",
+      "tier": 3,
+      "cost_tier": 1,
+      "stone_cost": 3,
+      "gold_cost": 0,
+      "base_success_rate": 0.5,
+      "pity_step": 0.5,
+      "stats": {
+        "atk": 5
+      },
+      "pos_x": 0.2,
+      "pos_y": 0.85,
+      "order_index": 29
+    },
+    {
+      "id": "thien_cong_b1_r2_s1",
+      "constellation_id": "thien_cong",
+      "parent_id": "thien_cong_b1_r1",
+      "display_name": "Thất Sát · Hữu Chi",
+      "role": "terminal",
+      "tier": 3,
+      "cost_tier": 1,
+      "stone_cost": 3,
+      "gold_cost": 0,
+      "base_success_rate": 0.5,
+      "pity_step": 0.5,
+      "stats": {
+        "atk": 5
+      },
+      "pos_x": 0.76,
+      "pos_y": 0.82,
+      "order_index": 30
+    },
+    {
+      "id": "thien_cong_b2_l2_s1",
+      "constellation_id": "thien_cong",
+      "parent_id": "thien_cong_b2_l2",
+      "display_name": "Tham Lang · Phá Giáp",
+      "role": "terminal",
+      "tier": 5,
+      "cost_tier": 2,
+      "stone_cost": 4,
+      "gold_cost": 0,
+      "base_success_rate": 0.24,
+      "pity_step": 0.24,
+      "stats": {
+        "atk": 12,
+        "crit_rate": 0.01
+      },
+      "pos_x": 0.08,
+      "pos_y": 0.62,
+      "order_index": 31
+    },
+    {
+      "id": "thien_cong_b4_l1_s1",
+      "constellation_id": "thien_cong",
+      "parent_id": "thien_cong_b4_l1",
+      "display_name": "Kiếm Ý · Kiếm Phong",
+      "role": "terminal",
+      "tier": 6,
+      "cost_tier": 4,
+      "stone_cost": 9,
+      "gold_cost": 0,
+      "base_success_rate": 0.16,
+      "pity_step": 0.16,
+      "stats": {
+        "atk": 28
+      },
+      "pos_x": 0.29,
+      "pos_y": 0.34,
+      "order_index": 32
+    },
+    {
+      "id": "thien_cong_b4_l2_s1",
+      "constellation_id": "thien_cong",
+      "parent_id": "thien_cong_b4_l2",
+      "display_name": "Kiếm Ý · Phi Hồng",
+      "role": "terminal",
+      "tier": 7,
+      "cost_tier": 4,
+      "stone_cost": 9,
+      "gold_cost": 0,
+      "base_success_rate": 0.11,
+      "pity_step": 0.11,
+      "stats": {
+        "atk": 36,
+        "spd": 3
+      },
+      "pos_x": 0.09,
+      "pos_y": 0.37,
+      "order_index": 33
+    },
+    {
+      "id": "thien_cong_b4_r1_s1",
+      "constellation_id": "thien_cong",
+      "parent_id": "thien_cong_b4_r1",
+      "display_name": "Lôi Minh · Điện Quang",
+      "role": "terminal",
+      "tier": 6,
+      "cost_tier": 4,
+      "stone_cost": 9,
+      "gold_cost": 0,
+      "base_success_rate": 0.16,
+      "pity_step": 0.16,
+      "stats": {
+        "atk": 28,
+        "crit_rate": 0.015
+      },
+      "pos_x": 0.78,
+      "pos_y": 0.63,
+      "order_index": 34
+    },
+    {
+      "id": "thien_cong_b4_r2_s1",
+      "constellation_id": "thien_cong",
+      "parent_id": "thien_cong_b4_r2",
+      "display_name": "Lôi Minh · Chấn Thiên",
+      "role": "terminal",
+      "tier": 7,
+      "cost_tier": 4,
+      "stone_cost": 9,
+      "gold_cost": 0,
+      "base_success_rate": 0.11,
+      "pity_step": 0.11,
+      "stats": {
+        "atk": 42,
+        "crit_damage": 0.08
+      },
+      "pos_x": 0.91,
+      "pos_y": 0.39,
+      "order_index": 35
+    },
+    {
+      "id": "thien_cong_b6_l1_s1",
+      "constellation_id": "thien_cong",
+      "parent_id": "thien_cong_b6_l1",
+      "display_name": "Thiên Sát · Phá Không",
+      "role": "terminal",
+      "tier": 8,
+      "cost_tier": 6,
+      "stone_cost": 16,
+      "gold_cost": 0,
+      "base_success_rate": 0.08,
+      "pity_step": 0.08,
+      "stats": {
+        "atk": 72,
+        "crit_damage": 0.1
+      },
+      "pos_x": 0.24,
+      "pos_y": 0.27,
+      "order_index": 36
+    },
+    {
+      "id": "thien_cong_b6_r1_s1",
+      "constellation_id": "thien_cong",
+      "parent_id": "thien_cong_b6_r1",
+      "display_name": "Cửu Tiêu · Lăng Không",
+      "role": "terminal",
+      "tier": 8,
+      "cost_tier": 6,
+      "stone_cost": 16,
+      "gold_cost": 0,
+      "base_success_rate": 0.08,
+      "pity_step": 0.08,
+      "stats": {
+        "atk": 72,
+        "spd": 6
+      },
+      "pos_x": 0.74,
+      "pos_y": 0.25,
+      "order_index": 37
+    },
+    {
       "id": "ho_the_root",
       "constellation_id": "ho_the",
       "parent_id": null,
@@ -599,7 +776,7 @@
       "stats": {},
       "pos_x": 0.5,
       "pos_y": 0.86,
-      "order_index": 29
+      "order_index": 38
     },
     {
       "id": "ho_the_n1",
@@ -618,7 +795,7 @@
       },
       "pos_x": 0.56,
       "pos_y": 0.76,
-      "order_index": 30
+      "order_index": 39
     },
     {
       "id": "ho_the_n2",
@@ -637,7 +814,7 @@
       },
       "pos_x": 0.62,
       "pos_y": 0.66,
-      "order_index": 31
+      "order_index": 40
     },
     {
       "id": "ho_the_n3",
@@ -656,7 +833,7 @@
       },
       "pos_x": 0.6,
       "pos_y": 0.56,
-      "order_index": 32
+      "order_index": 41
     },
     {
       "id": "ho_the_n4",
@@ -675,7 +852,7 @@
       },
       "pos_x": 0.51,
       "pos_y": 0.49,
-      "order_index": 33
+      "order_index": 42
     },
     {
       "id": "ho_the_n5",
@@ -694,7 +871,7 @@
       },
       "pos_x": 0.42,
       "pos_y": 0.41,
-      "order_index": 34
+      "order_index": 43
     },
     {
       "id": "ho_the_n6",
@@ -713,7 +890,7 @@
       },
       "pos_x": 0.4,
       "pos_y": 0.31,
-      "order_index": 35
+      "order_index": 44
     },
     {
       "id": "ho_the_n7",
@@ -732,7 +909,7 @@
       },
       "pos_x": 0.44,
       "pos_y": 0.23,
-      "order_index": 36
+      "order_index": 45
     },
     {
       "id": "ho_the_n8",
@@ -751,7 +928,7 @@
       },
       "pos_x": 0.54,
       "pos_y": 0.17,
-      "order_index": 37
+      "order_index": 46
     },
     {
       "id": "ho_the_n9",
@@ -770,7 +947,7 @@
       },
       "pos_x": 0.48,
       "pos_y": 0.1,
-      "order_index": 38
+      "order_index": 47
     },
     {
       "id": "ho_the_b1_l1",
@@ -789,7 +966,7 @@
       },
       "pos_x": 0.37,
       "pos_y": 0.76,
-      "order_index": 39
+      "order_index": 48
     },
     {
       "id": "ho_the_b1_l2",
@@ -808,7 +985,7 @@
       },
       "pos_x": 0.18,
       "pos_y": 0.8,
-      "order_index": 40
+      "order_index": 49
     },
     {
       "id": "ho_the_b1_r1",
@@ -827,7 +1004,7 @@
       },
       "pos_x": 0.72,
       "pos_y": 0.78,
-      "order_index": 41
+      "order_index": 50
     },
     {
       "id": "ho_the_b1_r2",
@@ -846,7 +1023,7 @@
       },
       "pos_x": 0.86,
       "pos_y": 0.69,
-      "order_index": 42
+      "order_index": 51
     },
     {
       "id": "ho_the_b2_l1",
@@ -865,14 +1042,14 @@
       },
       "pos_x": 0.43,
       "pos_y": 0.65,
-      "order_index": 43
+      "order_index": 52
     },
     {
       "id": "ho_the_b2_l2",
       "constellation_id": "ho_the",
       "parent_id": "ho_the_b2_l1",
       "display_name": "Huyền Vũ · Tị Kiếp",
-      "role": "terminal",
+      "role": "branch",
       "tier": 4,
       "cost_tier": 2,
       "stone_cost": 4,
@@ -884,7 +1061,7 @@
       },
       "pos_x": 0.27,
       "pos_y": 0.67,
-      "order_index": 44
+      "order_index": 53
     },
     {
       "id": "ho_the_b2_l3",
@@ -903,7 +1080,7 @@
       },
       "pos_x": 0.31,
       "pos_y": 0.56,
-      "order_index": 45
+      "order_index": 54
     },
     {
       "id": "ho_the_b4_l1",
@@ -922,7 +1099,7 @@
       },
       "pos_x": 0.32,
       "pos_y": 0.47,
-      "order_index": 46
+      "order_index": 55
     },
     {
       "id": "ho_the_b4_l2",
@@ -941,7 +1118,7 @@
       },
       "pos_x": 0.17,
       "pos_y": 0.45,
-      "order_index": 47
+      "order_index": 56
     },
     {
       "id": "ho_the_b4_l3",
@@ -961,7 +1138,7 @@
       },
       "pos_x": 0.12,
       "pos_y": 0.33,
-      "order_index": 48
+      "order_index": 57
     },
     {
       "id": "ho_the_b4_r1",
@@ -980,14 +1157,14 @@
       },
       "pos_x": 0.72,
       "pos_y": 0.52,
-      "order_index": 49
+      "order_index": 58
     },
     {
       "id": "ho_the_b4_r2",
       "constellation_id": "ho_the",
       "parent_id": "ho_the_b4_r1",
       "display_name": "Lưu Quang · Cực Cảnh",
-      "role": "terminal",
+      "role": "branch",
       "tier": 6,
       "cost_tier": 4,
       "stone_cost": 9,
@@ -999,7 +1176,7 @@
       },
       "pos_x": 0.86,
       "pos_y": 0.44,
-      "order_index": 50
+      "order_index": 59
     },
     {
       "id": "ho_the_b6_l1",
@@ -1018,7 +1195,7 @@
       },
       "pos_x": 0.24,
       "pos_y": 0.26,
-      "order_index": 51
+      "order_index": 60
     },
     {
       "id": "ho_the_b6_l2",
@@ -1038,7 +1215,7 @@
       },
       "pos_x": 0.16,
       "pos_y": 0.14,
-      "order_index": 52
+      "order_index": 61
     },
     {
       "id": "ho_the_b6_r1",
@@ -1057,7 +1234,7 @@
       },
       "pos_x": 0.63,
       "pos_y": 0.33,
-      "order_index": 53
+      "order_index": 62
     },
     {
       "id": "ho_the_b6_r2",
@@ -1077,7 +1254,7 @@
       },
       "pos_x": 0.79,
       "pos_y": 0.29,
-      "order_index": 54
+      "order_index": 63
     },
     {
       "id": "ho_the_b8_r1",
@@ -1097,7 +1274,7 @@
       },
       "pos_x": 0.69,
       "pos_y": 0.19,
-      "order_index": 55
+      "order_index": 64
     },
     {
       "id": "ho_the_b8_r2",
@@ -1117,7 +1294,184 @@
       },
       "pos_x": 0.84,
       "pos_y": 0.13,
-      "order_index": 56
+      "order_index": 65
+    },
+    {
+      "id": "ho_the_b1_l2_s1",
+      "constellation_id": "ho_the",
+      "parent_id": "ho_the_b1_l1",
+      "display_name": "Bàn Thạch · Tả Chi",
+      "role": "terminal",
+      "tier": 3,
+      "cost_tier": 1,
+      "stone_cost": 3,
+      "gold_cost": 0,
+      "base_success_rate": 0.5,
+      "pity_step": 0.5,
+      "stats": {
+        "def": 2
+      },
+      "pos_x": 0.25,
+      "pos_y": 0.85,
+      "order_index": 66
+    },
+    {
+      "id": "ho_the_b1_r2_s1",
+      "constellation_id": "ho_the",
+      "parent_id": "ho_the_b1_r1",
+      "display_name": "Kim Chung · Hữu Chi",
+      "role": "terminal",
+      "tier": 3,
+      "cost_tier": 1,
+      "stone_cost": 3,
+      "gold_cost": 0,
+      "base_success_rate": 0.5,
+      "pity_step": 0.5,
+      "stats": {
+        "def": 2
+      },
+      "pos_x": 0.84,
+      "pos_y": 0.82,
+      "order_index": 67
+    },
+    {
+      "id": "ho_the_b2_l2_s1",
+      "constellation_id": "ho_the",
+      "parent_id": "ho_the_b2_l2",
+      "display_name": "Huyền Vũ · Hộ Tâm",
+      "role": "terminal",
+      "tier": 5,
+      "cost_tier": 2,
+      "stone_cost": 4,
+      "gold_cost": 0,
+      "base_success_rate": 0.24,
+      "pity_step": 0.24,
+      "stats": {
+        "def": 4,
+        "dodge_rate": 0.01
+      },
+      "pos_x": 0.12,
+      "pos_y": 0.68,
+      "order_index": 68
+    },
+    {
+      "id": "ho_the_b4_l1_s1",
+      "constellation_id": "ho_the",
+      "parent_id": "ho_the_b4_l1",
+      "display_name": "Bất Động · Sơn Nhạc",
+      "role": "terminal",
+      "tier": 6,
+      "cost_tier": 4,
+      "stone_cost": 9,
+      "gold_cost": 0,
+      "base_success_rate": 0.16,
+      "pity_step": 0.16,
+      "stats": {
+        "def": 7
+      },
+      "pos_x": 0.28,
+      "pos_y": 0.38,
+      "order_index": 69
+    },
+    {
+      "id": "ho_the_b4_l2_s1",
+      "constellation_id": "ho_the",
+      "parent_id": "ho_the_b4_l2",
+      "display_name": "Bất Động · Kim Cương",
+      "role": "terminal",
+      "tier": 7,
+      "cost_tier": 4,
+      "stone_cost": 9,
+      "gold_cost": 0,
+      "base_success_rate": 0.11,
+      "pity_step": 0.11,
+      "stats": {
+        "def": 8,
+        "element_resist_pct": 2.5
+      },
+      "pos_x": 0.08,
+      "pos_y": 0.49,
+      "order_index": 70
+    },
+    {
+      "id": "ho_the_b4_r1_s1",
+      "constellation_id": "ho_the",
+      "parent_id": "ho_the_b4_r1",
+      "display_name": "Lưu Quang · Tị Phong",
+      "role": "terminal",
+      "tier": 6,
+      "cost_tier": 4,
+      "stone_cost": 9,
+      "gold_cost": 0,
+      "base_success_rate": 0.16,
+      "pity_step": 0.16,
+      "stats": {
+        "def": 7,
+        "dodge_rate": 0.015
+      },
+      "pos_x": 0.8,
+      "pos_y": 0.59,
+      "order_index": 71
+    },
+    {
+      "id": "ho_the_b4_r2_s1",
+      "constellation_id": "ho_the",
+      "parent_id": "ho_the_b4_r2",
+      "display_name": "Lưu Quang · Huyễn Ảnh",
+      "role": "terminal",
+      "tier": 7,
+      "cost_tier": 4,
+      "stone_cost": 9,
+      "gold_cost": 0,
+      "base_success_rate": 0.11,
+      "pity_step": 0.11,
+      "stats": {
+        "def": 9,
+        "element_resist_pct": 3
+      },
+      "pos_x": 0.91,
+      "pos_y": 0.36,
+      "order_index": 72
+    },
+    {
+      "id": "ho_the_b6_l1_s1",
+      "constellation_id": "ho_the",
+      "parent_id": "ho_the_b6_l1",
+      "display_name": "Tiên Giáp · Bất Hoại",
+      "role": "terminal",
+      "tier": 8,
+      "cost_tier": 6,
+      "stone_cost": 16,
+      "gold_cost": 0,
+      "base_success_rate": 0.08,
+      "pity_step": 0.08,
+      "stats": {
+        "def": 15,
+        "element_resist_pct": 3.5
+      },
+      "pos_x": 0.12,
+      "pos_y": 0.24,
+      "order_index": 73
+    },
+    {
+      "id": "ho_the_b6_r1_s1",
+      "constellation_id": "ho_the",
+      "parent_id": "ho_the_b6_r1",
+      "display_name": "Vô Ảnh · Quy Nguyên",
+      "role": "terminal",
+      "tier": 8,
+      "cost_tier": 6,
+      "stone_cost": 16,
+      "gold_cost": 0,
+      "base_success_rate": 0.08,
+      "pity_step": 0.08,
+      "stats": {
+        "def": 15,
+        "dodge_rate": 0.02
+      },
+      "pos_x": 0.68,
+      "pos_y": 0.25,
+      "order_index": 74
     },
     {
       "id": "sinh_menh_root",
@@ -1134,7 +1488,7 @@
       "stats": {},
       "pos_x": 0.5,
       "pos_y": 0.86,
-      "order_index": 57
+      "order_index": 75
     },
     {
       "id": "sinh_menh_n1",
@@ -1153,7 +1507,7 @@
       },
       "pos_x": 0.43,
       "pos_y": 0.77,
-      "order_index": 58
+      "order_index": 76
     },
     {
       "id": "sinh_menh_n2",
@@ -1172,7 +1526,7 @@
       },
       "pos_x": 0.38,
       "pos_y": 0.68,
-      "order_index": 59
+      "order_index": 77
     },
     {
       "id": "sinh_menh_n3",
@@ -1191,7 +1545,7 @@
       },
       "pos_x": 0.43,
       "pos_y": 0.58,
-      "order_index": 60
+      "order_index": 78
     },
     {
       "id": "sinh_menh_n4",
@@ -1210,7 +1564,7 @@
       },
       "pos_x": 0.51,
       "pos_y": 0.5,
-      "order_index": 61
+      "order_index": 79
     },
     {
       "id": "sinh_menh_n5",
@@ -1229,7 +1583,7 @@
       },
       "pos_x": 0.59,
       "pos_y": 0.42,
-      "order_index": 62
+      "order_index": 80
     },
     {
       "id": "sinh_menh_n6",
@@ -1248,7 +1602,7 @@
       },
       "pos_x": 0.6,
       "pos_y": 0.32,
-      "order_index": 63
+      "order_index": 81
     },
     {
       "id": "sinh_menh_n7",
@@ -1267,7 +1621,7 @@
       },
       "pos_x": 0.52,
       "pos_y": 0.23,
-      "order_index": 64
+      "order_index": 82
     },
     {
       "id": "sinh_menh_n8",
@@ -1286,7 +1640,7 @@
       },
       "pos_x": 0.46,
       "pos_y": 0.16,
-      "order_index": 65
+      "order_index": 83
     },
     {
       "id": "sinh_menh_n9",
@@ -1305,7 +1659,7 @@
       },
       "pos_x": 0.51,
       "pos_y": 0.1,
-      "order_index": 66
+      "order_index": 84
     },
     {
       "id": "sinh_menh_b1_l1",
@@ -1324,7 +1678,7 @@
       },
       "pos_x": 0.26,
       "pos_y": 0.78,
-      "order_index": 67
+      "order_index": 85
     },
     {
       "id": "sinh_menh_b1_l2",
@@ -1343,7 +1697,7 @@
       },
       "pos_x": 0.13,
       "pos_y": 0.69,
-      "order_index": 68
+      "order_index": 86
     },
     {
       "id": "sinh_menh_b1_r1",
@@ -1362,7 +1716,7 @@
       },
       "pos_x": 0.61,
       "pos_y": 0.79,
-      "order_index": 69
+      "order_index": 87
     },
     {
       "id": "sinh_menh_b1_r2",
@@ -1381,7 +1735,7 @@
       },
       "pos_x": 0.78,
       "pos_y": 0.73,
-      "order_index": 70
+      "order_index": 88
     },
     {
       "id": "sinh_menh_b2_l1",
@@ -1400,14 +1754,14 @@
       },
       "pos_x": 0.22,
       "pos_y": 0.61,
-      "order_index": 71
+      "order_index": 89
     },
     {
       "id": "sinh_menh_b2_l2",
       "constellation_id": "sinh_menh",
       "parent_id": "sinh_menh_b2_l1",
       "display_name": "Trường Xuân · Sinh Tức",
-      "role": "terminal",
+      "role": "branch",
       "tier": 4,
       "cost_tier": 2,
       "stone_cost": 4,
@@ -1419,7 +1773,7 @@
       },
       "pos_x": 0.12,
       "pos_y": 0.5,
-      "order_index": 72
+      "order_index": 90
     },
     {
       "id": "sinh_menh_b2_l3",
@@ -1438,7 +1792,7 @@
       },
       "pos_x": 0.28,
       "pos_y": 0.46,
-      "order_index": 73
+      "order_index": 91
     },
     {
       "id": "sinh_menh_b4_l1",
@@ -1457,7 +1811,7 @@
       },
       "pos_x": 0.38,
       "pos_y": 0.41,
-      "order_index": 74
+      "order_index": 92
     },
     {
       "id": "sinh_menh_b4_l2",
@@ -1476,7 +1830,7 @@
       },
       "pos_x": 0.23,
       "pos_y": 0.35,
-      "order_index": 75
+      "order_index": 93
     },
     {
       "id": "sinh_menh_b4_l3",
@@ -1496,7 +1850,7 @@
       },
       "pos_x": 0.15,
       "pos_y": 0.22,
-      "order_index": 76
+      "order_index": 94
     },
     {
       "id": "sinh_menh_b4_r1",
@@ -1515,14 +1869,14 @@
       },
       "pos_x": 0.7,
       "pos_y": 0.56,
-      "order_index": 77
+      "order_index": 95
     },
     {
       "id": "sinh_menh_b4_r2",
       "constellation_id": "sinh_menh",
       "parent_id": "sinh_menh_b4_r1",
       "display_name": "Thọ Nguyên · Trường Thọ",
-      "role": "terminal",
+      "role": "branch",
       "tier": 6,
       "cost_tier": 4,
       "stone_cost": 9,
@@ -1534,7 +1888,7 @@
       },
       "pos_x": 0.86,
       "pos_y": 0.49,
-      "order_index": 78
+      "order_index": 96
     },
     {
       "id": "sinh_menh_b6_l1",
@@ -1553,7 +1907,7 @@
       },
       "pos_x": 0.41,
       "pos_y": 0.28,
-      "order_index": 79
+      "order_index": 97
     },
     {
       "id": "sinh_menh_b6_l2",
@@ -1573,7 +1927,7 @@
       },
       "pos_x": 0.29,
       "pos_y": 0.15,
-      "order_index": 80
+      "order_index": 98
     },
     {
       "id": "sinh_menh_b6_r1",
@@ -1592,7 +1946,7 @@
       },
       "pos_x": 0.75,
       "pos_y": 0.36,
-      "order_index": 81
+      "order_index": 99
     },
     {
       "id": "sinh_menh_b6_r2",
@@ -1612,7 +1966,7 @@
       },
       "pos_x": 0.87,
       "pos_y": 0.24,
-      "order_index": 82
+      "order_index": 100
     },
     {
       "id": "sinh_menh_b8_r1",
@@ -1632,7 +1986,7 @@
       },
       "pos_x": 0.67,
       "pos_y": 0.17,
-      "order_index": 83
+      "order_index": 101
     },
     {
       "id": "sinh_menh_b8_r2",
@@ -1652,7 +2006,184 @@
       },
       "pos_x": 0.81,
       "pos_y": 0.11,
-      "order_index": 84
+      "order_index": 102
+    },
+    {
+      "id": "sinh_menh_b1_l2_s1",
+      "constellation_id": "sinh_menh",
+      "parent_id": "sinh_menh_b1_l1",
+      "display_name": "Thanh Liên · Tả Chi",
+      "role": "terminal",
+      "tier": 3,
+      "cost_tier": 1,
+      "stone_cost": 3,
+      "gold_cost": 0,
+      "base_success_rate": 0.5,
+      "pity_step": 0.5,
+      "stats": {
+        "hp": 50
+      },
+      "pos_x": 0.18,
+      "pos_y": 0.84,
+      "order_index": 103
+    },
+    {
+      "id": "sinh_menh_b1_r2_s1",
+      "constellation_id": "sinh_menh",
+      "parent_id": "sinh_menh_b1_r1",
+      "display_name": "Bích Hải · Hữu Chi",
+      "role": "terminal",
+      "tier": 3,
+      "cost_tier": 1,
+      "stone_cost": 3,
+      "gold_cost": 0,
+      "base_success_rate": 0.5,
+      "pity_step": 0.5,
+      "stats": {
+        "hp": 50
+      },
+      "pos_x": 0.75,
+      "pos_y": 0.83,
+      "order_index": 104
+    },
+    {
+      "id": "sinh_menh_b2_l2_s1",
+      "constellation_id": "sinh_menh",
+      "parent_id": "sinh_menh_b2_l2",
+      "display_name": "Trường Xuân · Dưỡng Nguyên",
+      "role": "terminal",
+      "tier": 5,
+      "cost_tier": 2,
+      "stone_cost": 4,
+      "gold_cost": 0,
+      "base_success_rate": 0.24,
+      "pity_step": 0.24,
+      "stats": {
+        "hp": 110,
+        "regen_percent_per_10s": 0.003
+      },
+      "pos_x": 0.08,
+      "pos_y": 0.59,
+      "order_index": 105
+    },
+    {
+      "id": "sinh_menh_b4_l1_s1",
+      "constellation_id": "sinh_menh",
+      "parent_id": "sinh_menh_b4_l1",
+      "display_name": "Hồi Thiên · Linh Tuyền",
+      "role": "terminal",
+      "tier": 6,
+      "cost_tier": 4,
+      "stone_cost": 9,
+      "gold_cost": 0,
+      "base_success_rate": 0.16,
+      "pity_step": 0.16,
+      "stats": {
+        "hp": 260
+      },
+      "pos_x": 0.31,
+      "pos_y": 0.32,
+      "order_index": 106
+    },
+    {
+      "id": "sinh_menh_b4_l2_s1",
+      "constellation_id": "sinh_menh",
+      "parent_id": "sinh_menh_b4_l2",
+      "display_name": "Hồi Thiên · Sinh Cơ",
+      "role": "terminal",
+      "tier": 7,
+      "cost_tier": 4,
+      "stone_cost": 9,
+      "gold_cost": 0,
+      "base_success_rate": 0.11,
+      "pity_step": 0.11,
+      "stats": {
+        "hp": 300,
+        "regen_percent_per_10s": 0.005
+      },
+      "pos_x": 0.1,
+      "pos_y": 0.36,
+      "order_index": 107
+    },
+    {
+      "id": "sinh_menh_b4_r1_s1",
+      "constellation_id": "sinh_menh",
+      "parent_id": "sinh_menh_b4_r1",
+      "display_name": "Thọ Nguyên · Cố Bản",
+      "role": "terminal",
+      "tier": 6,
+      "cost_tier": 4,
+      "stone_cost": 9,
+      "gold_cost": 0,
+      "base_success_rate": 0.16,
+      "pity_step": 0.16,
+      "stats": {
+        "hp": 260,
+        "def": 6
+      },
+      "pos_x": 0.77,
+      "pos_y": 0.63,
+      "order_index": 108
+    },
+    {
+      "id": "sinh_menh_b4_r2_s1",
+      "constellation_id": "sinh_menh",
+      "parent_id": "sinh_menh_b4_r2",
+      "display_name": "Thọ Nguyên · Bồi Nguyên",
+      "role": "terminal",
+      "tier": 7,
+      "cost_tier": 4,
+      "stone_cost": 9,
+      "gold_cost": 0,
+      "base_success_rate": 0.11,
+      "pity_step": 0.11,
+      "stats": {
+        "hp": 360,
+        "regen_percent_per_10s": 0.005
+      },
+      "pos_x": 0.91,
+      "pos_y": 0.41,
+      "order_index": 109
+    },
+    {
+      "id": "sinh_menh_b6_l1_s1",
+      "constellation_id": "sinh_menh",
+      "parent_id": "sinh_menh_b6_l1",
+      "display_name": "Niết Bàn · Tái Sinh",
+      "role": "terminal",
+      "tier": 8,
+      "cost_tier": 6,
+      "stone_cost": 16,
+      "gold_cost": 0,
+      "base_success_rate": 0.08,
+      "pity_step": 0.08,
+      "stats": {
+        "hp": 720,
+        "regen_percent_per_10s": 0.006
+      },
+      "pos_x": 0.28,
+      "pos_y": 0.26,
+      "order_index": 110
+    },
+    {
+      "id": "sinh_menh_b6_r1_s1",
+      "constellation_id": "sinh_menh",
+      "parent_id": "sinh_menh_b6_r1",
+      "display_name": "Bất Lão · Kim Thân",
+      "role": "terminal",
+      "tier": 8,
+      "cost_tier": 6,
+      "stone_cost": 16,
+      "gold_cost": 0,
+      "base_success_rate": 0.08,
+      "pity_step": 0.08,
+      "stats": {
+        "hp": 720,
+        "def": 24
+      },
+      "pos_x": 0.76,
+      "pos_y": 0.25,
+      "order_index": 111
     },
     {
       "id": "than_hanh_root",
@@ -1669,7 +2200,7 @@
       "stats": {},
       "pos_x": 0.5,
       "pos_y": 0.86,
-      "order_index": 85
+      "order_index": 112
     },
     {
       "id": "than_hanh_n1",
@@ -1688,7 +2219,7 @@
       },
       "pos_x": 0.58,
       "pos_y": 0.77,
-      "order_index": 86
+      "order_index": 113
     },
     {
       "id": "than_hanh_n2",
@@ -1707,7 +2238,7 @@
       },
       "pos_x": 0.64,
       "pos_y": 0.67,
-      "order_index": 87
+      "order_index": 114
     },
     {
       "id": "than_hanh_n3",
@@ -1726,7 +2257,7 @@
       },
       "pos_x": 0.51,
       "pos_y": 0.59,
-      "order_index": 88
+      "order_index": 115
     },
     {
       "id": "than_hanh_n4",
@@ -1745,7 +2276,7 @@
       },
       "pos_x": 0.39,
       "pos_y": 0.51,
-      "order_index": 89
+      "order_index": 116
     },
     {
       "id": "than_hanh_n5",
@@ -1764,7 +2295,7 @@
       },
       "pos_x": 0.37,
       "pos_y": 0.41,
-      "order_index": 90
+      "order_index": 117
     },
     {
       "id": "than_hanh_n6",
@@ -1783,7 +2314,7 @@
       },
       "pos_x": 0.49,
       "pos_y": 0.33,
-      "order_index": 91
+      "order_index": 118
     },
     {
       "id": "than_hanh_n7",
@@ -1802,7 +2333,7 @@
       },
       "pos_x": 0.6,
       "pos_y": 0.26,
-      "order_index": 92
+      "order_index": 119
     },
     {
       "id": "than_hanh_n8",
@@ -1821,7 +2352,7 @@
       },
       "pos_x": 0.55,
       "pos_y": 0.17,
-      "order_index": 93
+      "order_index": 120
     },
     {
       "id": "than_hanh_n9",
@@ -1840,7 +2371,7 @@
       },
       "pos_x": 0.47,
       "pos_y": 0.1,
-      "order_index": 94
+      "order_index": 121
     },
     {
       "id": "than_hanh_b1_l1",
@@ -1859,7 +2390,7 @@
       },
       "pos_x": 0.39,
       "pos_y": 0.77,
-      "order_index": 95
+      "order_index": 122
     },
     {
       "id": "than_hanh_b1_l2",
@@ -1878,7 +2409,7 @@
       },
       "pos_x": 0.18,
       "pos_y": 0.75,
-      "order_index": 96
+      "order_index": 123
     },
     {
       "id": "than_hanh_b1_r1",
@@ -1897,7 +2428,7 @@
       },
       "pos_x": 0.74,
       "pos_y": 0.79,
-      "order_index": 97
+      "order_index": 124
     },
     {
       "id": "than_hanh_b1_r2",
@@ -1916,7 +2447,7 @@
       },
       "pos_x": 0.87,
       "pos_y": 0.68,
-      "order_index": 98
+      "order_index": 125
     },
     {
       "id": "than_hanh_b2_l1",
@@ -1933,16 +2464,16 @@
       "stats": {
         "spd": 2
       },
-      "pos_x": 0.49,
-      "pos_y": 0.69,
-      "order_index": 99
+      "pos_x": 0.30,
+      "pos_y": 0.62,
+      "order_index": 126
     },
     {
       "id": "than_hanh_b2_l2",
       "constellation_id": "than_hanh",
       "parent_id": "than_hanh_b2_l1",
       "display_name": "Đạp Tuyết · Phi Thân",
-      "role": "terminal",
+      "role": "branch",
       "tier": 4,
       "cost_tier": 2,
       "stone_cost": 4,
@@ -1952,9 +2483,9 @@
       "stats": {
         "move_speed": 6
       },
-      "pos_x": 0.29,
-      "pos_y": 0.66,
-      "order_index": 100
+      "pos_x": 0.16,
+      "pos_y": 0.59,
+      "order_index": 127
     },
     {
       "id": "than_hanh_b2_l3",
@@ -1971,9 +2502,9 @@
       "stats": {
         "cooldown_reduction_pct": 1.5
       },
-      "pos_x": 0.15,
-      "pos_y": 0.57,
-      "order_index": 101
+      "pos_x": 0.25,
+      "pos_y": 0.51,
+      "order_index": 128
     },
     {
       "id": "than_hanh_b4_l1",
@@ -1992,7 +2523,7 @@
       },
       "pos_x": 0.24,
       "pos_y": 0.49,
-      "order_index": 102
+      "order_index": 129
     },
     {
       "id": "than_hanh_b4_l2",
@@ -2011,7 +2542,7 @@
       },
       "pos_x": 0.13,
       "pos_y": 0.37,
-      "order_index": 103
+      "order_index": 130
     },
     {
       "id": "than_hanh_b4_l3",
@@ -2031,7 +2562,7 @@
       },
       "pos_x": 0.18,
       "pos_y": 0.23,
-      "order_index": 104
+      "order_index": 131
     },
     {
       "id": "than_hanh_b4_r1",
@@ -2050,14 +2581,14 @@
       },
       "pos_x": 0.61,
       "pos_y": 0.5,
-      "order_index": 105
+      "order_index": 132
     },
     {
       "id": "than_hanh_b4_r2",
       "constellation_id": "than_hanh",
       "parent_id": "than_hanh_b4_r1",
       "display_name": "Liên Hoàn · Vô Gián",
-      "role": "terminal",
+      "role": "branch",
       "tier": 6,
       "cost_tier": 4,
       "stone_cost": 9,
@@ -2069,7 +2600,7 @@
       },
       "pos_x": 0.82,
       "pos_y": 0.49,
-      "order_index": 106
+      "order_index": 133
     },
     {
       "id": "than_hanh_b6_l1",
@@ -2088,7 +2619,7 @@
       },
       "pos_x": 0.34,
       "pos_y": 0.26,
-      "order_index": 107
+      "order_index": 134
     },
     {
       "id": "than_hanh_b6_l2",
@@ -2108,7 +2639,7 @@
       },
       "pos_x": 0.25,
       "pos_y": 0.13,
-      "order_index": 108
+      "order_index": 135
     },
     {
       "id": "than_hanh_b6_r1",
@@ -2127,7 +2658,7 @@
       },
       "pos_x": 0.72,
       "pos_y": 0.37,
-      "order_index": 109
+      "order_index": 136
     },
     {
       "id": "than_hanh_b6_r2",
@@ -2147,7 +2678,7 @@
       },
       "pos_x": 0.86,
       "pos_y": 0.31,
-      "order_index": 110
+      "order_index": 137
     },
     {
       "id": "than_hanh_b8_r1",
@@ -2167,7 +2698,7 @@
       },
       "pos_x": 0.73,
       "pos_y": 0.19,
-      "order_index": 111
+      "order_index": 138
     },
     {
       "id": "than_hanh_b8_r2",
@@ -2188,7 +2719,184 @@
       },
       "pos_x": 0.86,
       "pos_y": 0.12,
-      "order_index": 112
+      "order_index": 139
+    },
+    {
+      "id": "than_hanh_b1_l2_s1",
+      "constellation_id": "than_hanh",
+      "parent_id": "than_hanh_b1_l1",
+      "display_name": "Truy Phong · Tả Chi",
+      "role": "terminal",
+      "tier": 3,
+      "cost_tier": 1,
+      "stone_cost": 3,
+      "gold_cost": 0,
+      "base_success_rate": 0.5,
+      "pity_step": 0.5,
+      "stats": {
+        "spd": 2
+      },
+      "pos_x": 0.26,
+      "pos_y": 0.84,
+      "order_index": 140
+    },
+    {
+      "id": "than_hanh_b1_r2_s1",
+      "constellation_id": "than_hanh",
+      "parent_id": "than_hanh_b1_r1",
+      "display_name": "Lăng Ba · Hữu Chi",
+      "role": "terminal",
+      "tier": 3,
+      "cost_tier": 1,
+      "stone_cost": 3,
+      "gold_cost": 0,
+      "base_success_rate": 0.5,
+      "pity_step": 0.5,
+      "stats": {
+        "spd": 2
+      },
+      "pos_x": 0.85,
+      "pos_y": 0.82,
+      "order_index": 141
+    },
+    {
+      "id": "than_hanh_b2_l2_s1",
+      "constellation_id": "than_hanh",
+      "parent_id": "than_hanh_b2_l2",
+      "display_name": "Đạp Tuyết · Khinh Thân",
+      "role": "terminal",
+      "tier": 5,
+      "cost_tier": 2,
+      "stone_cost": 4,
+      "gold_cost": 0,
+      "base_success_rate": 0.24,
+      "pity_step": 0.24,
+      "stats": {
+        "spd": 3,
+        "move_speed": 6
+      },
+      "pos_x": 0.08,
+      "pos_y": 0.65,
+      "order_index": 142
+    },
+    {
+      "id": "than_hanh_b4_l1_s1",
+      "constellation_id": "than_hanh",
+      "parent_id": "than_hanh_b4_l1",
+      "display_name": "Súc Địa · Tật Bộ",
+      "role": "terminal",
+      "tier": 6,
+      "cost_tier": 4,
+      "stone_cost": 9,
+      "gold_cost": 0,
+      "base_success_rate": 0.16,
+      "pity_step": 0.16,
+      "stats": {
+        "spd": 4
+      },
+      "pos_x": 0.29,
+      "pos_y": 0.39,
+      "order_index": 143
+    },
+    {
+      "id": "than_hanh_b4_l2_s1",
+      "constellation_id": "than_hanh",
+      "parent_id": "than_hanh_b4_l2",
+      "display_name": "Súc Địa · Ngự Hư",
+      "role": "terminal",
+      "tier": 7,
+      "cost_tier": 4,
+      "stone_cost": 9,
+      "gold_cost": 0,
+      "base_success_rate": 0.11,
+      "pity_step": 0.11,
+      "stats": {
+        "spd": 5,
+        "move_speed": 10
+      },
+      "pos_x": 0.08,
+      "pos_y": 0.44,
+      "order_index": 144
+    },
+    {
+      "id": "than_hanh_b4_r1_s1",
+      "constellation_id": "than_hanh",
+      "parent_id": "than_hanh_b4_r1",
+      "display_name": "Liên Hoàn · Tức Khắc",
+      "role": "terminal",
+      "tier": 6,
+      "cost_tier": 4,
+      "stone_cost": 9,
+      "gold_cost": 0,
+      "base_success_rate": 0.16,
+      "pity_step": 0.16,
+      "stats": {
+        "spd": 4,
+        "cooldown_reduction_pct": 1.5
+      },
+      "pos_x": 0.72,
+      "pos_y": 0.58,
+      "order_index": 145
+    },
+    {
+      "id": "than_hanh_b4_r2_s1",
+      "constellation_id": "than_hanh",
+      "parent_id": "than_hanh_b4_r2",
+      "display_name": "Liên Hoàn · Lưu Tinh",
+      "role": "terminal",
+      "tier": 7,
+      "cost_tier": 4,
+      "stone_cost": 9,
+      "gold_cost": 0,
+      "base_success_rate": 0.11,
+      "pity_step": 0.11,
+      "stats": {
+        "spd": 5,
+        "cooldown_reduction_pct": 2
+      },
+      "pos_x": 0.9,
+      "pos_y": 0.42,
+      "order_index": 146
+    },
+    {
+      "id": "than_hanh_b6_l1_s1",
+      "constellation_id": "than_hanh",
+      "parent_id": "than_hanh_b6_l1",
+      "display_name": "Ngự Phong · Phá Không",
+      "role": "terminal",
+      "tier": 8,
+      "cost_tier": 6,
+      "stone_cost": 16,
+      "gold_cost": 0,
+      "base_success_rate": 0.08,
+      "pity_step": 0.08,
+      "stats": {
+        "spd": 6,
+        "move_speed": 14
+      },
+      "pos_x": 0.22,
+      "pos_y": 0.28,
+      "order_index": 147
+    },
+    {
+      "id": "than_hanh_b6_r1_s1",
+      "constellation_id": "than_hanh",
+      "parent_id": "than_hanh_b6_r1",
+      "display_name": "Tật Ảnh · Thuấn Di",
+      "role": "terminal",
+      "tier": 8,
+      "cost_tier": 6,
+      "stone_cost": 16,
+      "gold_cost": 0,
+      "base_success_rate": 0.08,
+      "pity_step": 0.08,
+      "stats": {
+        "spd": 6,
+        "cooldown_reduction_pct": 2
+      },
+      "pos_x": 0.75,
+      "pos_y": 0.26,
+      "order_index": 148
     }
   ]
 }

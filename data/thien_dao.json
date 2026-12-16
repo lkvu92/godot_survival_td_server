@@ -189,6 +189,13 @@
     "heavenly_map": true,
     "heavenly_heroes": true
   },
+  "boss_character": {
+    "id": "thien_dao_ha_gioi",
+    "display_name": "Thiên Đạo Hạ Giới",
+    "base_attributes": { "hp": 10, "atk": 26, "def": 10 },
+    "growth_per_level": { "hp": 10101010, "atk": 450, "def": 13 },
+    "balance_x": []
+  },
   "boss_stats_reference": {
     "source": "server/data/heroes.json",
     "source_sha256": "c3aa3a68c979d95e6d3519416cd828f13e4d59eee7d34a7cfd142cc5d87b4a48",

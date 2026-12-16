@@ -9,9 +9,9 @@
     },
     {
       "id": "C308_THIEN_DAO_SEASON1",
-      "version": "0.2.11",
+      "version": "0.2.12",
       "status": "IN_PROGRESS",
-      "updated_at": "2026-12-13",
+      "updated_at": "2026-12-16",
       "contract_file": "docs/contracts/C308_THIEN_DAO_SEASON1.md"
     },
     {
@@ -58,10 +58,10 @@
     },
     {
       "id": "C281_EVOLVING_TRIBULATION_SPIRITS",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "status": "ACTIVE",
       "contract_file": "docs/contracts/C281_EVOLVING_TRIBULATION_SPIRITS.md",
-      "updated_at": "2026-11-25"
+      "updated_at": "2026-12-16"
     },
     {
       "id": "C280_BOUNTY_BOARD_ADMIN",
@@ -210,7 +210,7 @@
     },
     {
       "id": "C252_RESPONSIVE_BOOTSTRAP",
-      "version": "1.1.2",
+      "version": "1.2.0",
       "status": "ACTIVE",
       "contract_file": "docs/contracts/C252_RESPONSIVE_BOOTSTRAP.md"
     },

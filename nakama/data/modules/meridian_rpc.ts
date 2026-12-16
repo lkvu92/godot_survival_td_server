@@ -279,8 +279,8 @@ function mrdValidateBundle(input: unknown): string {
 			return `Chòm sao ${cid} phải có đúng 1 node Tâm khiếu (root)`;
 		}
 		const unlockables = cNodes.filter((n) => n.role !== "root");
-		if (unlockables.length !== 27) {
-			return `Chòm sao ${cid} phải có đúng 27 linh khiếu khai mở (hiện có ${unlockables.length})`;
+		if (unlockables.length !== 36) {
+			return `Chòm sao ${cid} phải có đúng 36 linh khiếu khai mở (hiện có ${unlockables.length})`;
 		}
 		const rootNode = roots[0];
 		if (rootNode.parent_id !== null && rootNode.parent_id !== undefined && rootNode.parent_id !== "") {

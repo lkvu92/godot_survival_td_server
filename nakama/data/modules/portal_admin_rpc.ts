@@ -1521,3 +1521,146 @@ function rpcAdminHeroBalanceSave(ctx: nkruntime.Context, logger: nkruntime.Logge
         return portalError(503, "Hero balance unavailable");
     }
 }
+
+function rpcAdminHeroUpdate(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    if (!ctx.userId || !isConfigAdmin(ctx)) return portalError(403, "Forbidden");
+    let req: any;
+    try {
+        if (!payload || payload.length > 40000) throw Error();
+        req = JSON.parse(payload);
+    } catch (_) {
+        return portalError(400, "Yêu cầu không hợp lệ.");
+    }
+    if (!req || typeof req.hero_id !== "string" || !/^[a-zA-Z0-9_.:-]{1,160}$/.test(req.hero_id)) {
+        return portalError(400, "hero_id không hợp lệ.");
+    }
+    const existingRows = nk.sqlQuery("SELECT * FROM game_heroes WHERE id = $1", [req.hero_id]);
+    if (!existingRows.length) return portalError(404, "Không tìm thấy anh hùng.");
+    const existing = processHero(existingRows[0]);
+
+    let nextAttributes = Object.assign({}, existing.attributes || {});
+    if (req.attributes !== undefined) {
+        if (!req.attributes || typeof req.attributes !== "object" || Array.isArray(req.attributes)) {
+            return portalError(422, "Thuộc tính cơ bản không hợp lệ.");
+        }
+        const cleaned: Record<string, number> = {};
+        for (const key of Object.keys(req.attributes)) {
+            const val = req.attributes[key];
+            if (typeof val !== "number" || !Number.isFinite(val) || val < 0 || val > 1e12) {
+                return portalError(422, "Giá trị thuộc tính không hợp lệ: " + key);
+            }
+            cleaned[key] = val;
+        }
+        if (typeof cleaned.hp !== "number" || cleaned.hp <= 0 || typeof cleaned.atk !== "number" || cleaned.atk <= 0) {
+            return portalError(422, "HP và ATK cơ bản phải lớn hơn 0.");
+        }
+        if (cleaned.move_speed !== undefined && cleaned.move_speed <= 0) {
+            return portalError(422, "Tốc độ di chuyển phải lớn hơn 0.");
+        }
+        if (cleaned.attack_speed !== undefined && cleaned.attack_speed <= 0) {
+            return portalError(422, "Tốc độ đánh phải lớn hơn 0.");
+        }
+        if (cleaned.crit_rate !== undefined && (cleaned.crit_rate < 0 || cleaned.crit_rate > 1)) {
+            return portalError(422, "Tỷ lệ bạo kích phải từ 0 đến 1.");
+        }
+        if (cleaned.crit_damage !== undefined && (cleaned.crit_damage < 1 || cleaned.crit_damage > 10)) {
+            return portalError(422, "Sát thương bạo kích phải từ 1 đến 10.");
+        }
+        if (cleaned.luck !== undefined && (cleaned.luck < 0 || cleaned.luck > 70)) {
+            return portalError(422, "May mắn phải từ 0 đến 70.");
+        }
+        nextAttributes = Object.assign(nextAttributes, cleaned);
+    }
+
+    let nextGrowth = Object.assign({}, existing.level_up_stats || {});
+    if (req.level_up_stats !== undefined) {
+        if (!req.level_up_stats || typeof req.level_up_stats !== "object" || Array.isArray(req.level_up_stats)) {
+            return portalError(422, "Thuộc tính tăng trưởng không hợp lệ.");
+        }
+        const cleaned: Record<string, number> = {};
+        for (const key of Object.keys(req.level_up_stats)) {
+            const val = req.level_up_stats[key];
+            if (typeof val !== "number" || !Number.isFinite(val) || val < 0 || val > 1e12) {
+                return portalError(422, "Giá trị tăng trưởng không hợp lệ: " + key);
+            }
+            cleaned[key] = val;
+        }
+        nextGrowth = Object.assign(nextGrowth, cleaned);
+    }
+
+    let nextBalance = Array.isArray(existing.balance_x) ? existing.balance_x : [];
+    if (req.balance_x !== undefined) {
+        if (!validStatBalance(req.balance_x)) {
+            return portalError(422, "Khoảng Balance X không hợp lệ.");
+        }
+        nextBalance = req.balance_x;
+    }
+
+    let nextVisualScale = typeof existing.visual_scale === "number" && Number.isFinite(existing.visual_scale) ? existing.visual_scale : 1.0;
+    if (req.visual_scale !== undefined) {
+        if (typeof req.visual_scale !== "number" || !Number.isFinite(req.visual_scale) || req.visual_scale < 0.1 || req.visual_scale > 5.0) {
+            return portalError(422, "Tỷ lệ scale phải nằm trong khoảng 0.1 đến 5.0.");
+        }
+        nextVisualScale = req.visual_scale;
+    }
+
+    let nextDisplayName = String(existing.display_name || req.hero_id);
+    if (req.display_name !== undefined) {
+        if (typeof req.display_name !== "string" || !req.display_name.trim() || req.display_name.trim().length > 120) {
+            return portalError(422, "Tên hiển thị không hợp lệ.");
+        }
+        nextDisplayName = req.display_name.trim();
+    }
+
+    let nextRole = String(existing.role || "");
+    if (req.role !== undefined) {
+        if (typeof req.role !== "string" || req.role.length > 120) return portalError(422, "Vai trò không hợp lệ.");
+        nextRole = req.role.trim();
+    }
+
+    let nextDescription = String(existing.description || "");
+    if (req.description !== undefined) {
+        if (typeof req.description !== "string" || req.description.length > 2000) return portalError(422, "Mô tả không hợp lệ.");
+        nextDescription = req.description.trim();
+    }
+
+    let nextAutoBasic = existing.auto_basic_attack !== false;
+    if (req.auto_basic_attack !== undefined) {
+        if (typeof req.auto_basic_attack !== "boolean") return portalError(422, "auto_basic_attack không hợp lệ.");
+        nextAutoBasic = req.auto_basic_attack;
+    }
+
+    try {
+        const updatedRows = nk.sqlQuery(
+            `UPDATE game_heroes
+             SET display_name = $2,
+                 role = $3,
+                 description = $4,
+                 auto_basic_attack = $5,
+                 visual_scale = $6,
+                 attributes = $7::jsonb,
+                 level_up_stats = $8::jsonb,
+                 balance_x = $9::jsonb,
+                 updated_at = NOW()
+             WHERE id = $1
+             RETURNING *`,
+            [
+                req.hero_id,
+                nextDisplayName,
+                nextRole,
+                nextDescription,
+                nextAutoBasic,
+                nextVisualScale,
+                JSON.stringify(nextAttributes),
+                JSON.stringify(nextGrowth),
+                JSON.stringify(nextBalance),
+            ],
+        );
+        if (!updatedRows.length) return portalError(404, "Không tìm thấy anh hùng.");
+        logger.info(JSON.stringify({ event: "hero.admin.draft_saved", actor: ctx.userId, hero_id: req.hero_id }));
+        return JSON.stringify({ success: true, data: processHero(updatedRows[0]) });
+    } catch (e) {
+        logger.error("admin_hero_update failed: %s", String(e));
+        return portalError(503, "Không thể lưu thông số anh hùng.");
+    }
+}

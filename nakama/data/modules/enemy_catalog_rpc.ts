@@ -167,6 +167,185 @@ function ecEffectiveEntry(entry:any,override:any):any {
 }
 function ecError(code:number,message:string,errors?:string[]):string{return JSON.stringify({success:false,code,message,errors});}
 function ecRow(row:any):any{return {id:String(row.id),data:parseJsonb(row.data),active:row.active===true,revision:String(row.revision),created_at:row.created_at,updated_at:row.updated_at};}
+const _EC_OVERVIEW_CACHE = { key: '', json: '' };
+const _EC_STATUS_CACHE = { key: '', json: '' };
+
+function ecCanCache(nk: nkruntime.Nakama): boolean {
+    return !!nk && typeof nk.sqlQuery === 'function' && !(nk as any).__c277NoCache && typeof (nk as any).leaderboardRecordWrite === 'function';
+}
+
+function ecAdminStamp(nk: nkruntime.Nakama, includeStages: boolean): string {
+    if (!includeStages) {
+        const row = nk.sqlQuery("SELECT revision::TEXT || ':' || COALESCE(active_release::TEXT, 'null') AS stamp FROM enemy_catalog_state WHERE id=1", [])[0];
+        return row ? String(row.stamp) : '';
+    }
+    const row = nk.sqlQuery(`SELECT
+        (SELECT revision::TEXT || ':' || COALESCE(active_release::TEXT, 'null') FROM enemy_catalog_state WHERE id=1)
+        || '|' ||
+        CASE WHEN to_regclass('public.static_catalog_version') IS NOT NULL
+             THEN COALESCE((SELECT config_version::TEXT FROM public.static_catalog_version WHERE id=1), '0')
+             ELSE (SELECT count(*)::TEXT || ':' || COALESCE(sum(xmin::text::bigint),0)::TEXT FROM game_arcs)
+                  || ':' || (SELECT count(*)::TEXT || ':' || COALESCE(sum(xmin::text::bigint),0)::TEXT FROM game_stages)
+        END AS stamp`, [])[0];
+    return row ? String(row.stamp) : '';
+}
+
+function ecReadStatusJson(nk: nkruntime.Nakama): string {
+    const cacheable = ecCanCache(nk);
+    const stamp = cacheable ? ecAdminStamp(nk, false) : '';
+    if (cacheable && stamp && _EC_STATUS_CACHE.key === stamp) return _EC_STATUS_CACHE.json;
+    const state = nk.sqlQuery(`SELECT
+        revision::TEXT AS revision,
+        active_release::TEXT AS active_release,
+        COALESCE(metadata->'asset_sources', '{}'::jsonb) AS asset_sources,
+        COALESCE(metadata->'stages', '[]'::jsonb) AS stages,
+        COALESCE(metadata->'waves', '[]'::jsonb) AS waves,
+        COALESCE(metadata->'framework'->'loadout_templates', '{}'::jsonb) AS loadout_templates,
+        COALESCE(metadata->'legacy_stage_ids', '[]'::jsonb) AS legacy_stage_ids
+        FROM enemy_catalog_state WHERE id=1`, [])[0];
+    const countsRow = nk.sqlQuery(`SELECT
+        (SELECT count(*)::INT FROM enemy_catalog) AS catalog,
+        (SELECT count(*)::INT FROM enemy_visual_sets) AS visual_set,
+        (SELECT count(*)::INT FROM enemy_visual_assets) AS visual_asset,
+        (SELECT count(*)::INT FROM enemy_skill_catalog) AS skill,
+        (SELECT count(*)::INT FROM enemy_stage_entries) AS stage_entry`, [])[0];
+    const counts = {
+        catalog: Number(countsRow.catalog || 0),
+        visual_set: Number(countsRow.visual_set || 0),
+        visual_asset: Number(countsRow.visual_asset || 0),
+        skill: Number(countsRow.skill || 0),
+        stage_entry: Number(countsRow.stage_entry || 0),
+    };
+    const json = JSON.stringify({
+        success: true,
+        data: {
+            draft_revision: String(state.revision),
+            active_release: state.active_release || null,
+            counts,
+            asset_sources: parseJsonb(state.asset_sources) || {},
+            stages: parseJsonb(state.stages) || [],
+            waves: parseJsonb(state.waves) || [],
+            loadout_templates: parseJsonb(state.loadout_templates) || {},
+            legacy_stage_ids: parseJsonb(state.legacy_stage_ids) || [],
+        },
+    });
+    if (cacheable && stamp) {
+        _EC_STATUS_CACHE.key = stamp;
+        _EC_STATUS_CACHE.json = json;
+    }
+    return json;
+}
+
+function ecReadOverviewJson(nk: nkruntime.Nakama): string {
+    const cacheable = ecCanCache(nk);
+    const stamp = cacheable ? ecAdminStamp(nk, true) : '';
+    if (cacheable && stamp && _EC_OVERVIEW_CACHE.key === stamp) return _EC_OVERVIEW_CACHE.json;
+    const state = nk.sqlQuery(`SELECT
+        revision::TEXT AS revision,
+        active_release::TEXT AS active_release,
+        COALESCE((SELECT jsonb_agg(k) FROM jsonb_object_keys(COALESCE(metadata->'campaign_stages', '{}'::jsonb)) AS k), '[]'::jsonb) AS managed_stage_ids,
+        COALESCE(metadata->'asset_sources', '{}'::jsonb) AS asset_sources,
+        COALESCE(metadata->'framework'->'loadout_templates', '{}'::jsonb) AS loadout_templates,
+        COALESCE(metadata->'framework'->'skill_atlas', '{}'::jsonb) AS skill_atlas
+        FROM enemy_catalog_state WHERE id=1`, [])[0];
+    const managedSet: Record<string, boolean> = {};
+    for (const id of (parseJsonb(state.managed_stage_ids) || [])) managedSet[String(id)] = true;
+    const assetSources = parseJsonb(state.asset_sources) || {};
+    const loadoutTemplatesMap = parseJsonb(state.loadout_templates) || {};
+    const skillAtlas = parseJsonb(state.skill_atlas) || {};
+    const arcs = nk.sqlQuery('SELECT id,display_name,sort_order FROM game_arcs ORDER BY sort_order,id', [])
+        .map((a: any) => ({ id: a.id, display_name: a.display_name, order: Number(a.sort_order) }));
+    const stages = nk.sqlQuery("SELECT id,arc_id,display_name FROM game_stages WHERE (stage_rules->>'enemy_framework_version')='2' ORDER BY arc_id,sort_order,id", [])
+        .map((s: any) => ({ ...s, managed: !!managedSet[s.id] }));
+    const visuals: any = {};
+    const assetRows = nk.sqlQuery("SELECT data->>'visual_set_id' AS visual_set_id, data->>'slot' AS slot, data->>'source_id' AS source_id FROM enemy_visual_assets WHERE active AND data->>'slot' IN ('run','idle') ORDER BY id", []);
+    for (const asset of assetRows) {
+        const source = assetSources[asset.source_id];
+        const sheet = source && source.sheets && source.sheets[asset.slot];
+        if (sheet && typeof sheet.path === 'string' && sheet.path.startsWith('res://assets/') && (!visuals[asset.visual_set_id] || asset.slot === 'run')) {
+            visuals[asset.visual_set_id] = {
+                path: '/api/assets/' + sheet.path.slice('res://assets/'.length).split('/').map(encodeURIComponent).join('/'),
+                columns: sheet.columns || 3,
+                rows: sheet.rows || 3,
+                frame_count: sheet.frame_count || 9,
+            };
+        }
+    }
+    const enemies = nk.sqlQuery("SELECT id, data->>'display_name' AS display_name, data->>'kind' AS kind, data->>'visual_set_id' AS visual_set_id FROM enemy_catalog WHERE active ORDER BY id", [])
+        .map((r: any) => ({ id: r.id, display_name: r.display_name, kind: r.kind, visual_set_id: r.visual_set_id }));
+    const skillNames: Record<string, string> = {};
+    for (const sk of nk.sqlQuery("SELECT id, data->>'display_name' AS display_name FROM enemy_skill_catalog ORDER BY id", [])) {
+        if (sk.display_name) skillNames[String(sk.id)] = String(sk.display_name);
+    }
+    const loadout_templates = Object.keys(loadoutTemplatesMap).map((id) => {
+        const template = loadoutTemplatesMap[id];
+        const refs = template.fire || template[Object.keys(template)[0]] || [];
+        const primary = refs.find((r: any) => (skillAtlas[r.skill_id] || {}).element !== 'neutral') || refs[0];
+        const skillDisplayName = primary && skillNames[primary.skill_id];
+        return { id, label: (skillDisplayName || (primary && primary.skill_id) || id) + ' / Lv' + ((primary && primary.level) || 1) + ' / ' + refs.length + ' skills' };
+    });
+    const json = JSON.stringify({
+        success: true,
+        data: {
+            arcs,
+            stages,
+            visuals,
+            draft_revision: String(state.revision),
+            active_release: state.active_release || null,
+            enemies,
+            loadout_templates,
+        },
+    });
+    if (cacheable && stamp) {
+        _EC_OVERVIEW_CACHE.key = stamp;
+        _EC_OVERVIEW_CACHE.json = json;
+    }
+    return json;
+}
+
+function ecReadCampaignStage(nk: nkruntime.Nakama, id: string): { value: any; revision: string } {
+    const state = nk.sqlQuery("SELECT revision::TEXT AS revision, metadata->'campaign_stages'->$1 AS saved FROM enemy_catalog_state WHERE id=1", [id])[0];
+    const revision = String(state.revision);
+    if (state.saved != null) {
+        return { value: ecCopy(parseJsonb(state.saved)), revision };
+    }
+    const header = nk.sqlQuery('SELECT id,arc_id,display_name,stage_rules FROM game_stages WHERE id=$1', [id])[0];
+    if (!header) return { value: null, revision };
+    const rules = Object.assign({}, parseJsonb(header.stage_rules) || {}, campaignDefaults());
+    const arc = nk.sqlQuery('SELECT id,element,sort_order,enemy_visual_scale_multiplier FROM game_arcs WHERE id=$1', [header.arc_id])[0];
+    rules.campaign_arc_order = Number(arc && arc.sort_order || 0);
+    rules.enemy_visual_scale_multiplier = Number(arc && arc.enemy_visual_scale_multiplier || 1);
+    rules.boss_visual_scale_multiplier = [1, 3, 4, 5, 6].includes(rules.campaign_arc_order) ? 0.6 : 1;
+    rules.element_rates = EC_ELEMENTS.reduce((o: any, e) => { o[e] = e === (arc && arc.element) ? 100 : 0; return o; }, {});
+    if (!campaignRates(rules.element_rates)) rules.element_rates = { metal: 20, water: 20, wood: 20, fire: 20, earth: 20 };
+    const stageEntries = nk.sqlQuery("SELECT id,data,active,revision::TEXT FROM enemy_stage_entries WHERE active AND data->>'stage_id'=$1 ORDER BY id", [id]).map(ecRow);
+    const waves = nk.sqlQuery('SELECT * FROM game_stage_waves WHERE stage_id=$1 ORDER BY wave_index', [id]).map((w: any) => ({
+        id: w.wave_id || 'wave_' + w.wave_index,
+        display_name: w.display_name || '',
+        entries: stageEntries
+            .filter((e: any) => e.data.wave_index === w.wave_index)
+            .sort((a: any, b: any) => a.data.entry_index - b.data.entry_index)
+            .map((row: any) => {
+                const e = ecCopy(row.data);
+                e.id = row.id;
+                e.species_id = e.enemy_id;
+                for (const key of ['enemy_id', 'stage_id', 'wave_index', 'entry_index']) delete e[key];
+                return e;
+            }),
+    }));
+    for (const wave of waves) for (const entry of wave.entries) { if (!entry.boss) delete entry.elements; delete entry.random_elements; }
+    return { value: { document: { id, arc_id: header.arc_id, display_name: header.display_name, stage_rules: rules, waves }, revision: '0' }, revision };
+}
+
+function ecReadCampaignFramework(nk: nkruntime.Nakama): { framework: any; revision: string } {
+    const state = nk.sqlQuery("SELECT revision::TEXT AS revision, COALESCE(metadata->'framework', '{}'::jsonb) AS framework FROM enemy_catalog_state WHERE id=1", [])[0];
+    const catalog = nk.sqlQuery('SELECT id,data,active,revision::TEXT FROM enemy_catalog WHERE active ORDER BY id', []).map(ecRow);
+    const skills = nk.sqlQuery('SELECT id,data,active,revision::TEXT FROM enemy_skill_catalog WHERE active ORDER BY id', []).map(ecRow);
+    const framework = Object.assign({}, parseJsonb(state.framework) || {}, { species: {}, skill_atlas: ecIndex(skills) });
+    for (const row of catalog) framework.species[row.id] = Object.assign({}, row.data, { visual_definition_id: row.data.visual_set_id });
+    return { framework, revision: String(state.revision) };
+}
+
 function ecRead(nk:nkruntime.Nakama):any {
     const state=nk.sqlQuery('SELECT revision::TEXT,active_release::TEXT,metadata FROM enemy_catalog_state WHERE id=1',[])[0];
     const draft:any={revision:String(state.revision),active_release:state.active_release||null,metadata:parseJsonb(state.metadata)};
@@ -410,9 +589,9 @@ function ecRpc(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkruntime.Nakam
             if(!EC_ID.test(req.id||''))return ecError(400,'Invalid ID');
             const row=nk.sqlQuery(`SELECT *,revision::TEXT FROM ${table} WHERE id=$1`,[req.id])[0];return row?JSON.stringify({success:true,data:ecRow(row)}):ecError(404,'Not found');
         }
+        if(action==='status')return ecReadStatusJson(nk);
         const draft=ecRead(nk);
         if(kind==='stage_entry'&&['save','delete'].includes(action)){const previous=draft.stage_entry.find((r:any)=>r.id===req.id);const sid=(req.data||{}).stage_id||(previous&&previous.data.stage_id);if((draft.metadata.campaign_stages||{})[sid])return ecError(409,'Edit this stage in Stage Designer');}
-        if(action==='status')return JSON.stringify({success:true,data:{draft_revision:draft.revision,active_release:draft.active_release,counts:Object.keys(EC_TABLES).reduce((o:any,k:string)=>{o[k]=draft[k].length;return o;},{}),asset_sources:draft.metadata.asset_sources||{},stages:draft.metadata.stages||[],waves:draft.metadata.waves||[],loadout_templates:(draft.metadata.framework||{}).loadout_templates||{},legacy_stage_ids:draft.metadata.legacy_stage_ids||[]}});
         if(action==='validate'){const projected=ecProject(draft);return JSON.stringify({success:true,data:{valid:!projected.errors.length,errors:projected.errors,counts:projected.counts,draft_revision:draft.revision}});}
         if(action==='preview'){
             const record=draft.catalog.find((r:any)=>r.id===req.enemy_id),row=record&&record.data;if(!row||!Number.isInteger(req.level)||req.level<1||req.level>Number((draft.metadata.framework||{}).max_level||200)||!Array.isArray(req.elements)||req.elements.some((e:any)=>!EC_ELEMENTS.includes(e)))return ecError(400,'Invalid preview');
@@ -469,9 +648,9 @@ function ecRpc(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkruntime.Nakam
             let snapshot:any=null;if(action==='publish'){const p=ecProject(draft);if(p.errors.length)return ecError(422,'Catalog validation failed',p.errors);snapshot=p.snapshot;}
             else {if(!/^\d+$/.test(String(req.version||'')))return ecError(400,'Invalid release version');const old=nk.sqlQuery('SELECT snapshot FROM enemy_catalog_releases WHERE version=$1::BIGINT',[req.version])[0];if(old){const target=parseJsonb(old.snapshot);const current=nk.sqlQuery("SELECT id FROM game_stages WHERE (stage_rules->>'stage_designer_version')='1'",[]);if(current.some((r:any)=>!(target.campaign_stages||[]).some((d:any)=>d.id===r.id)))return ecError(422,'Target predates Stage Designer migration; use a complete content checkpoint');}}
             const result=parseJsonb(nk.sqlQuery('SELECT enemy_catalog_publish($1::JSONB,$2::BIGINT,$3,$4,$5::BIGINT) AS result',[snapshot?JSON.stringify(snapshot):null,req.expected_revision,ctx.userId,req.note,action==='rollback'?req.version:null])[0].result);
-            let wavePackWarmup:any={status:'pending'};
-            try{wavePackWarmup=economyCampaignPrewarmWavePacks(nk);}catch(_warmError){wavePackWarmup={status:'retry_on_first_start'};}
-            return JSON.stringify({success:true,data:Object.assign({},result,{wave_pack_warmup:wavePackWarmup})});
+            // Campaign admission registers its wave pack on demand. Do not block
+            // the publish response while rebuilding every stage and difficulty.
+            return JSON.stringify({success:true,data:Object.assign({},result,{wave_pack_warmup:{status:'on_demand'}})});
         }
         if(action==='save'||action==='delete'){
             if(!EC_ID.test(req.id||''))return ecError(400,'Invalid ID');
@@ -657,21 +836,26 @@ function campaignRpc(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.
     if(!ctx.userId||!isConfigAdmin(ctx))return ecError(403,'Forbidden');
     try {
         if(payload.length>1048576)return ecError(400,'Payload exceeds 1 MiB');
-        const req=JSON.parse(payload||'{}'),draft=ecRead(nk);
-        if(action==='overview'){
-            const arcs=nk.sqlQuery('SELECT id,display_name,sort_order FROM game_arcs ORDER BY sort_order,id',[]).map((a:any)=>({id:a.id,display_name:a.display_name,order:Number(a.sort_order)}));
-            const stages=nk.sqlQuery("SELECT id,arc_id,display_name FROM game_stages WHERE (stage_rules->>'enemy_framework_version')='2' ORDER BY arc_id,sort_order,id",[]).map((s:any)=>({...s,managed:!!(draft.metadata.campaign_stages||{})[s.id]}));
-            const visuals:any={};for(const asset of draft.visual_asset)if(asset.active&&['run','idle'].includes(asset.data.slot)){const source=(draft.metadata.asset_sources||{})[asset.data.source_id];const sheet=source&&source.sheets&&source.sheets[asset.data.slot];if(sheet&&typeof sheet.path==='string'&&sheet.path.startsWith('res://assets/')&&(!visuals[asset.data.visual_set_id]||asset.data.slot==='run'))visuals[asset.data.visual_set_id]={path:'/api/assets/'+sheet.path.slice('res://assets/'.length).split('/').map(encodeURIComponent).join('/'),columns:sheet.columns||3,rows:sheet.rows||3,frame_count:sheet.frame_count||9};}
-            return JSON.stringify({success:true,data:{arcs,stages,visuals,draft_revision:draft.revision,active_release:draft.active_release,enemies:draft.catalog.filter((r:any)=>r.active).map((r:any)=>({id:r.id,display_name:r.data.display_name,kind:r.data.kind,visual_set_id:r.data.visual_set_id})),loadout_templates:Object.keys((draft.metadata.framework||{}).loadout_templates||{}).map(id=>{const template=draft.metadata.framework.loadout_templates[id],refs=template.fire||template[Object.keys(template)[0]]||[],primary=refs.find((r:any)=>((draft.metadata.framework.skill_atlas||{})[r.skill_id]||{}).element!=='neutral')||refs[0],skill=primary&&draft.skill.find((r:any)=>r.id===primary.skill_id);return {id,label:(skill&&skill.data.display_name||primary&&primary.skill_id||id)+' / Lv'+(primary&&primary.level||1)+' / '+refs.length+' skills'};})}});
+        const req=JSON.parse(payload||'{}');
+        if(action==='overview')return ecReadOverviewJson(nk);
+        if(action==='get'){
+            if(!EC_ID.test(req.id||''))return ecError(400,'Invalid ID');
+            const loaded=ecReadCampaignStage(nk,req.id);
+            return loaded.value?JSON.stringify({success:true,data:{...loaded.value,draft_revision:loaded.revision}}):ecError(404,'Stage not found');
         }
-        if(action==='get'){if(!EC_ID.test(req.id||''))return ecError(400,'Invalid ID');const value=campaignDocument(nk,draft,req.id);return value?JSON.stringify({success:true,data:{...value,draft_revision:draft.revision}}):ecError(404,'Stage not found');}
         const doc=req.document;if(!ecObject(doc))return ecError(400,'document required');
         const header=nk.sqlQuery('SELECT id,arc_id FROM game_stages WHERE id=$1',[doc.id])[0];if(!header||header.arc_id!==doc.arc_id)return ecError(422,'Stage/Arc identity cannot change');
         const arc=nk.sqlQuery('SELECT sort_order FROM game_arcs WHERE id=$1',[doc.arc_id])[0];doc.stage_rules={...doc.stage_rules,campaign_arc_order:Number(arc&&arc.sort_order||0)};
+        if(action==='resolve'){
+            const loaded=ecReadCampaignFramework(nk);
+            const errors=campaignValidate(doc,loaded.framework);
+            if(errors.length)return ecError(422,'Invalid stage',errors);
+            return JSON.stringify({success:true,data:campaignResolve(doc,loaded.framework,req.difficulty_id||'normal',req.seed===undefined?269:req.seed,loaded.revision)});
+        }
+        if(action!=='save')return ecError(400,'Unknown operation');
+        const draft=ecRead(nk);
         const framework=campaignFramework(draft),errors=campaignValidate(doc,framework);
         if(errors.length)return ecError(422,'Invalid stage',errors);
-        if(action==='resolve')return JSON.stringify({success:true,data:campaignResolve(doc,framework,req.difficulty_id||'normal',req.seed===undefined?269:req.seed,draft.revision)});
-        if(action!=='save')return ecError(400,'Unknown operation');
         if(!/^\d{1,18}$/.test(req.expected_revision||'')||!/^\d{1,18}$/.test(req.expected_draft_revision||''))return ecError(400,'Revisions required');
         const next=ecCopy(draft);next.metadata.campaign_stages=next.metadata.campaign_stages||{};next.metadata.campaign_stages[doc.id]={document:doc,revision:req.expected_revision};
         const result=ecLiveEnabled(ctx)?ecProject(next):{errors:[],snapshot:null};if(result.errors.length)return ecError(422,'Content validation failed',result.errors.slice(0,30));

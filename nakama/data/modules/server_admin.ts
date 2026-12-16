@@ -60,6 +60,40 @@ function requireServerAdmin(ctx: nkruntime.Context): string|null {
 }
 
 // C308: read-only, generation-fenced boss and effective benefit inspection.
+const adminThienDaoCharacterGet:nkruntime.RpcFunction=(ctx,_logger,nk,_payload)=>{
+    const denied=requireServerAdmin(ctx);if(denied)return denied;
+    const rows=nk.sqlQuery("SELECT payload->'boss_character' AS character,md5(payload::text) AS revision FROM game_content_configs WHERE id='thien_dao' AND active",[]);
+    if(!rows.length||!rows[0].character)return serverFailure('BOSS_CHARACTER_UNAVAILABLE',503,'Boss character is not installed');
+    return JSON.stringify({success:true,character:parseJsonb(rows[0].character),revision:rows[0].revision});
+};
+const adminThienDaoCharacterSave:nkruntime.RpcFunction=(ctx,_logger,nk,payload)=>{
+    const denied=requireServerAdmin(ctx);if(denied)return denied;
+    let req:any;try{req=serverRequest(payload);}catch(_e){return serverFailure('INVALID_REQUEST',400,'Invalid JSON');}
+    const character=req?.character,base=character?.base_attributes,growth=character?.growth_per_level;
+    const balanceValid=validStatBalance(character?.balance_x);
+    const levelFactor=balanceValid&&character.balance_x.length
+      ? statBalanceLevelFactor(character.balance_x,100):99;
+    if(!character||character.id!=='thien_dao_ha_gioi'||character.display_name!=='Thiên Đạo Hạ Giới'
+       ||!balanceValid||!base||!growth
+       ||!['hp','atk','def'].every(k=>Number.isFinite(base[k])&&base[k]>=0&&base[k]<=1e12
+          &&Number.isFinite(growth[k])&&growth[k]>=0&&growth[k]<=1e12
+          &&Number.isSafeInteger(Math.round(base[k]+levelFactor*growth[k]))
+          &&base[k]+levelFactor*growth[k]<=1e12)
+       ||base.hp<1||base.atk<1||typeof req.expected_revision!=='string'||!/^[0-9a-f]{32}$/.test(req.expected_revision)
+       ||typeof req.reason!=='string'||!req.reason.trim()||req.reason.length>500
+       ||typeof req.request_id!=='string'||!/^[A-Za-z0-9_:.-]{8,100}$/.test(req.request_id))
+       return serverFailure('INVALID_REQUEST',400,'Invalid boss character');
+    try{
+        const rows=nk.sqlQuery('SELECT public.save_thien_dao_character($1::jsonb,$2,$3,$4,$5) AS result',
+          [JSON.stringify({id:character.id,display_name:character.display_name,base_attributes:{hp:base.hp,atk:base.atk,def:base.def},growth_per_level:{hp:growth.hp,atk:growth.atk,def:growth.def},balance_x:character.balance_x}),
+           req.expected_revision,ctx.userId,req.reason.trim(),req.request_id]);
+        const result=rows.length?parseJsonb(rows[0].result):null;
+        if(!result)return serverFailure('CONFLICT',409,'Boss character changed; reload before saving');
+        (nk as any).__c308Rules=undefined;
+        c308RulesCache=null;
+        return JSON.stringify({success:true,character:result.character,revision:result.revision});
+    }catch(_e){return serverFailure('BOSS_CHARACTER_SAVE_FAILED',500,'Boss character save failed');}
+};
 const adminThienDaoInspect: nkruntime.RpcFunction = (ctx,_logger,nk,payload) => {
     const denied=requireServerAdmin(ctx);if(denied)return denied;
     let req:any;try{req=serverRequest(payload);}catch(_e){return serverFailure('INVALID_REQUEST',400,'Invalid JSON');}
