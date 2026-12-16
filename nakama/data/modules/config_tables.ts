@@ -27,9 +27,12 @@ function seedExtensionColumns(): {[table: string]: {[column: string]: string}} {
     "talismans": {
         "item_id": "TEXT",
         "skill_id": "TEXT",
+        "skill_name": "TEXT",
+        "skill_description": "TEXT",
         "category": "TEXT",
         "quality": "TEXT",
         "severe_repair_item_id": "TEXT",
+        "base_stats": "JSONB",
         "stat_growth": "JSONB",
         "max_battle_uses": "INT",
         "durability_cost_per_cast": "INT",

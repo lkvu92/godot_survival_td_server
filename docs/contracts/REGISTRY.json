@@ -1,6 +1,13 @@
 {
   "contracts": [
     {
+      "id": "C311_TALISMAN_OVERHAUL",
+      "version": "1.0.0",
+      "status": "ACTIVE",
+      "updated_at": "2026-12-16",
+      "contract_file": "docs/contracts/C311_TALISMAN_OVERHAUL.md"
+    },
+    {
       "id": "C310_STAT_ENGINE_V2",
       "version": "2.2.0",
       "status": "ACTIVE",
@@ -1033,5 +1040,5 @@
       "contract_file": "docs/contracts/C306_LATE_ARC_RESILIENCE.md"
     }
   ],
-  "updated_at": "2026-10-24"
+  "updated_at": "2026-12-16"
 }

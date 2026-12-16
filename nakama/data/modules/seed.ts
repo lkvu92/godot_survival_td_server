@@ -1201,16 +1201,20 @@ const seedCompileRequest: nkruntime.RpcFunction = (
                 const qualityTier = numericId <= 15 ? "Hạ phẩm" : (numericId <= 25 ? "Trung phẩm" : "Thượng phẩm");
                 const elementOrder = ["metal", "wood", "water", "fire", "earth"];
                 const normalizedElement = row.element || elementOrder[Math.max(0, numericId - 16) % elementOrder.length];
+                if (row.base_stats === undefined) row.base_stats = row.stats || {};
+                if (row.skill_description === undefined) row.skill_description = row.skill || "";
                 write(`
                     INSERT INTO game_talismans (id, display_name, tier, element, type, level, max_level,
-                        is_equipped, description, skill, stats, upgrade_exp, upgrade_max_exp, materials)
-                    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,$12,$13,$14::jsonb)
+                        is_equipped, description, skill, stats, upgrade_exp, upgrade_max_exp, materials,
+                        active, sort_order)
+                    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,$12,$13,$14::jsonb,$15,$16)
                     ON CONFLICT (id) DO UPDATE SET
                         display_name=EXCLUDED.display_name, tier=EXCLUDED.tier, element=EXCLUDED.element,
                         type=EXCLUDED.type, level=EXCLUDED.level, max_level=EXCLUDED.max_level,
                         is_equipped=EXCLUDED.is_equipped, description=EXCLUDED.description,
                         skill=EXCLUDED.skill, stats=EXCLUDED.stats, upgrade_exp=EXCLUDED.upgrade_exp,
                         upgrade_max_exp=EXCLUDED.upgrade_max_exp, materials=EXCLUDED.materials,
+                        active=EXCLUDED.active, sort_order=EXCLUDED.sort_order,
                         updated_at=NOW()
                 `, [
                     row.id, row.name || row.display_name || '',
@@ -1221,7 +1225,9 @@ const seedCompileRequest: nkruntime.RpcFunction = (
                     JSON.stringify(row.stats || {}),
                     row.upgrade_exp ?? 0,
                     row.upgrade_max_exp ?? 20,
-                    JSON.stringify(row.materials || [])
+                    JSON.stringify(row.materials || []),
+                    row.active !== false,
+                    row.sort_order ?? numericId
                 ]);
                 inserted++;
             }

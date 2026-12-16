@@ -1,3 +1,4 @@
+- [C311 Full Talisman Overhaul](contracts/C311_TALISMAN_OVERHAUL.md) v1.0.0 (ACTIVE): passive `%` stats, `spirit` amplification, `damage_scaling` multi-stat + Boss cap, Option A alignments, expanded range/budgets across all 30 talismans, and 8-sheet composable multi-layer VFX pack.
 - [C310 Stat Engine V2](contracts/C310_STAT_ENGINE_V2.md) v2.2.0
 
 - [C239 Balance X](contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md) v1.9.1

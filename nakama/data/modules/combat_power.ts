@@ -88,6 +88,16 @@ function cpApplyEquipment(attributes: any, equipped: any[], cfg: any, elementCfg
     for (const item of equipped) {
         const factor = cpDurability(item, cfg), s = item.stats;
         for (const stat of ["hp", "atk", "def", "spirit"]) result[stat] = cpNumber(result[stat]) + cpNumber(s[stat])*factor;
+        const hpPct = Math.max(0, cpNumber(s.hp_pct));
+        if (hpPct > 0) result.hp = cpNumber(result.hp) * (1 + hpPct * factor * 0.01);
+        const atkPct = Math.max(0, cpNumber(s.atk_pct));
+        if (atkPct > 0) result.atk = cpNumber(result.atk) * (1 + atkPct * factor * 0.01);
+        const defPct = Math.max(0, cpNumber(s.def_pct));
+        if (defPct > 0) result.def = cpNumber(result.def) * (1 + defPct * factor * 0.01);
+        const critRateBonus = Math.max(0, cpNumber(s.crit_rate));
+        if (critRateBonus > 0) result.crit_rate = cpClamp(cpNumber(result.crit_rate) + critRateBonus * factor, 0, 1);
+        const critDmgBonus = Math.max(0, cpNumber(s.crit_damage));
+        if (critDmgBonus > 0) result.crit_damage = cpClamp(cpNumber(result.crit_damage, 1.5) + critDmgBonus * factor, 1, cpNumber(cfg.crit_damage_cap, 10));
         result.attack_speed = (cpNumber(result.attack_speed) + (cpNumber(s.attack_speed)+cpNumber(s.spd))*factor)*(1+cpNumber(s.speed_pct)*factor*0.01);
         result.skill_cooldown_mul = Math.max(cpNumber(cfg.cooldown_multiplier_floor), cpNumber(result.skill_cooldown_mul,1)*(1-Math.max(0,cpNumber(s.cooldown_reduction_pct))*factor*0.01));
         result.dodge_rate = cpClamp(cpNumber(result.dodge_rate)+Math.max(0,cpNumber(s.dodge_rate))*factor,0,cpNumber(cfg.dodge_cap));
@@ -120,8 +130,20 @@ function cpSkillCasts(stats: any, cooldownMul: number, cfg: any, item: any = nul
     }
     return casts;
 }
-function cpSkillDps(id: string, level: number, atk: number, crit: number, cooldownMul: number, skills: any[], cfg: any, item: any = null): number {
+function cpSkillDps(id: string, level: number, atk: number, crit: number, cooldownMul: number, skills: any[], cfg: any, item: any = null, attrs: any = null): number {
     const stats = cpSkillData(id,level,skills); if (!Object.keys(stats).length) return 0;
+    const spiritAmp = (id.startsWith("skill_talisman_") && attrs) ? (1 + Math.min(Math.max(0, cpNumber(attrs.spirit)) * 0.0015, 0.45)) : 1;
+    if (Array.isArray(stats.damage_scaling) && stats.damage_scaling.length > 0 && attrs) {
+        let scaledBase = 0;
+        for (const entry of stats.damage_scaling) {
+            if (!entry || typeof entry !== "object") continue;
+            const sk = String(entry.stat || "atk").toLowerCase();
+            const pct = Math.max(0, cpNumber(entry.pct));
+            const val = Math.max(0, cpNumber(sk === "max_hp" ? attrs.hp : attrs[sk]));
+            scaledBase += val * pct * 0.01;
+        }
+        return scaledBase * spiritAmp * crit * cpSkillCasts(stats, cooldownMul, cfg, item) / cpNumber(cfg.horizon_seconds);
+    }
     const override = cpObject(cpObject(cfg.skill_overrides)[id]);
     let damage = 0;
     for (const key of Object.keys(cpObject(cfg.skill_hit_weights))) damage += Math.max(0,cpNumber(stats[key]))*cpNumber(cfg.skill_hit_weights[key]);
@@ -132,7 +154,7 @@ function cpSkillDps(id: string, level: number, atk: number, crit: number, cooldo
     damage *= cpNumber(override.damage_multiplier,1);
     const projectiles = override.projectile_base!==undefined ? cpNumber(override.projectile_base)+Math.floor((Math.max(1,level)-1)/Math.max(1,cpNumber(override.projectile_level_interval))) : Math.max(1,cpNumber(stats.projectile_count,1));
     damage *= 1+(projectiles-1)*cpNumber(override.projectile_factor,1);
-    return atk*crit*damage*0.01*cpSkillCasts(stats,cooldownMul,cfg,item)/cpNumber(cfg.horizon_seconds);
+    return atk*crit*damage*spiritAmp*0.01*cpSkillCasts(stats,cooldownMul,cfg,item)/cpNumber(cfg.horizon_seconds);
 }
 function cpApplyMeridian(attributes: any, meridianStats: any, cfg: any, elementCfg: any): any {
     const stats = cpObject(meridianStats);
@@ -192,7 +214,7 @@ function cpEvaluate(hero: any, level: number, affinities: any, roots: any, equip
     if (equipped.length) {
         const item = equipped[0];
         // Current runtime casts talisman damage using the hero combat element.
-        dps += cpSkillDps(item.skill_id,cpNumber(item.level,1),atk,crit,cpNumber(a.skill_cooldown_mul,1),skills,cfg,item)*attackMultiplier;
+        dps += cpSkillDps(item.skill_id,cpNumber(item.level,1),atk,crit,cpNumber(a.skill_cooldown_mul,1),skills,cfg,item,a)*attackMultiplier;
     }
     let incoming = 0;
     const elements = cpArray(ec.supported_elements);
@@ -207,7 +229,7 @@ function cpEvaluate(hero: any, level: number, affinities: any, roots: any, equip
         const item=equipped[0], stats=cpSkillData(item.skill_id,cpNumber(item.level,1),skills);
         const casts=cpSkillCasts(stats,cpNumber(a.skill_cooldown_mul,1),cfg,item);
         const uptime=Math.min(1,casts*cpNumber(stats.duration)/cpNumber(cfg.horizon_seconds));
-        healing=casts*atk*cpNumber(stats.heal_atk_pct)*0.01;
+        healing=casts*(atk*cpNumber(stats.heal_atk_pct)*0.01 + cpNumber(a.hp)*(cpNumber(stats.heal_max_hp_pct)*0.01 + cpNumber(stats.shield_max_hp_pct)*0.01 + cpNumber(stats.shield_max_hp_ratio)));
         for (const effect of cpArray(stats.effects)) {
             defenseValue+=(cpNumber(a.def)*cpNumber(effect.defense_percent)+cpNumber(effect.defense_flat))*uptime;
             healing+=cpNumber(a.hp)*cpNumber(effect.hp_percent_per_sec)*cpNumber(stats.duration)*casts;

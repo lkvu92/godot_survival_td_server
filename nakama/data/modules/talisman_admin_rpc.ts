@@ -89,7 +89,7 @@ function talismanBuildDynamicLevels(
         for (const key of statKeys) {
             const base = Number(baseStats[key] || 0);
             const inc = Number(growthStats[key] || 0);
-            const total = Number((base + (lvl - 1) * inc).toFixed(2));
+            const total = Number((base + (lvl - 1) * inc).toFixed(6));
             attributes.push({ code: key, value: total });
         }
 

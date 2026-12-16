@@ -4277,9 +4277,12 @@ function seedExtensionColumns() {
     "talismans": {
       "item_id": "TEXT",
       "skill_id": "TEXT",
+      "skill_name": "TEXT",
+      "skill_description": "TEXT",
       "category": "TEXT",
       "quality": "TEXT",
       "severe_repair_item_id": "TEXT",
+      "base_stats": "JSONB",
       "stat_growth": "JSONB",
       "max_battle_uses": "INT",
       "durability_cost_per_cast": "INT",
@@ -5829,7 +5832,7 @@ function validateSeedRequest(data) {
   return "";
 }
 const seedCompileRequest = (ctx, logger, nk, payload) => {
-  var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s, _t, _u, _v, _w, _x, _y, _z, _A, _B, _C, _D;
+  var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s, _t, _u, _v, _w, _x, _y, _z, _A, _B, _C, _D, _E;
   if (ctx.userId && !isConfigAdmin(ctx)) {
     return JSON.stringify({ error: "Forbidden", code: 403 });
   }
@@ -6206,16 +6209,20 @@ const seedCompileRequest = (ctx, logger, nk, payload) => {
           const qualityTier = numericId <= 15 ? "H\u1EA1 ph\u1EA9m" : numericId <= 25 ? "Trung ph\u1EA9m" : "Th\u01B0\u1EE3ng ph\u1EA9m";
           const elementOrder = ["metal", "wood", "water", "fire", "earth"];
           const normalizedElement = row.element || elementOrder[Math.max(0, numericId - 16) % elementOrder.length];
+          if (row.base_stats === void 0) row.base_stats = row.stats || {};
+          if (row.skill_description === void 0) row.skill_description = row.skill || "";
           write(`
                     INSERT INTO game_talismans (id, display_name, tier, element, type, level, max_level,
-                        is_equipped, description, skill, stats, upgrade_exp, upgrade_max_exp, materials)
-                    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,$12,$13,$14::jsonb)
+                        is_equipped, description, skill, stats, upgrade_exp, upgrade_max_exp, materials,
+                        active, sort_order)
+                    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,$12,$13,$14::jsonb,$15,$16)
                     ON CONFLICT (id) DO UPDATE SET
                         display_name=EXCLUDED.display_name, tier=EXCLUDED.tier, element=EXCLUDED.element,
                         type=EXCLUDED.type, level=EXCLUDED.level, max_level=EXCLUDED.max_level,
                         is_equipped=EXCLUDED.is_equipped, description=EXCLUDED.description,
                         skill=EXCLUDED.skill, stats=EXCLUDED.stats, upgrade_exp=EXCLUDED.upgrade_exp,
                         upgrade_max_exp=EXCLUDED.upgrade_max_exp, materials=EXCLUDED.materials,
+                        active=EXCLUDED.active, sort_order=EXCLUDED.sort_order,
                         updated_at=NOW()
                 `, [
             row.id,
@@ -6231,7 +6238,9 @@ const seedCompileRequest = (ctx, logger, nk, payload) => {
             JSON.stringify(row.stats || {}),
             (_A = row.upgrade_exp) != null ? _A : 0,
             (_B = row.upgrade_max_exp) != null ? _B : 20,
-            JSON.stringify(row.materials || [])
+            JSON.stringify(row.materials || []),
+            row.active !== false,
+            (_C = row.sort_order) != null ? _C : numericId
           ]);
           inserted++;
         }
@@ -6288,7 +6297,7 @@ const seedCompileRequest = (ctx, logger, nk, payload) => {
             row.fulfillment_type || "consumable",
             row.active === true,
             row.unique_purchase === true,
-            Number((_C = row.purchase_limit) != null ? _C : 0),
+            Number((_D = row.purchase_limit) != null ? _D : 0),
             row.purchase_limit_period || "",
             JSON.stringify(row)
           ]);
@@ -6341,7 +6350,7 @@ const seedCompileRequest = (ctx, logger, nk, payload) => {
                     ON CONFLICT (module,key) DO UPDATE SET value_type=EXCLUDED.value_type,
                     value=EXCLUDED.value,description=EXCLUDED.description,is_active=EXCLUDED.is_active,
                     updated_by=EXCLUDED.updated_by,updated_at=NOW()`,
-            [row.module, row.key, row.value_type, row.value, (_D = row.description) != null ? _D : "", row.is_active !== false, ctx.userId || "http-key-seed"]
+            [row.module, row.key, row.value_type, row.value, (_E = row.description) != null ? _E : "", row.is_active !== false, ctx.userId || "http-key-seed"]
           );
           inserted++;
         }
@@ -11768,7 +11777,7 @@ function talismanBuildDynamicLevels(talismanId, maxLevel, baseStats, growthStats
     for (const key of statKeys) {
       const base = Number(baseStats[key] || 0);
       const inc = Number(growthStats[key] || 0);
-      const total = Number((base + (lvl - 1) * inc).toFixed(2));
+      const total = Number((base + (lvl - 1) * inc).toFixed(6));
       attributes.push({ code: key, value: total });
     }
     const resolvedMaterials = (tmpl.materials || []).map((m) => ({
@@ -24823,6 +24832,16 @@ function cpApplyEquipment(attributes, equipped, cfg, elementCfg) {
   for (const item of equipped) {
     const factor = cpDurability(item, cfg), s = item.stats;
     for (const stat of ["hp", "atk", "def", "spirit"]) result[stat] = cpNumber(result[stat]) + cpNumber(s[stat]) * factor;
+    const hpPct = Math.max(0, cpNumber(s.hp_pct));
+    if (hpPct > 0) result.hp = cpNumber(result.hp) * (1 + hpPct * factor * 0.01);
+    const atkPct = Math.max(0, cpNumber(s.atk_pct));
+    if (atkPct > 0) result.atk = cpNumber(result.atk) * (1 + atkPct * factor * 0.01);
+    const defPct = Math.max(0, cpNumber(s.def_pct));
+    if (defPct > 0) result.def = cpNumber(result.def) * (1 + defPct * factor * 0.01);
+    const critRateBonus = Math.max(0, cpNumber(s.crit_rate));
+    if (critRateBonus > 0) result.crit_rate = cpClamp(cpNumber(result.crit_rate) + critRateBonus * factor, 0, 1);
+    const critDmgBonus = Math.max(0, cpNumber(s.crit_damage));
+    if (critDmgBonus > 0) result.crit_damage = cpClamp(cpNumber(result.crit_damage, 1.5) + critDmgBonus * factor, 1, cpNumber(cfg.crit_damage_cap, 10));
     result.attack_speed = (cpNumber(result.attack_speed) + (cpNumber(s.attack_speed) + cpNumber(s.spd)) * factor) * (1 + cpNumber(s.speed_pct) * factor * 0.01);
     result.skill_cooldown_mul = Math.max(cpNumber(cfg.cooldown_multiplier_floor), cpNumber(result.skill_cooldown_mul, 1) * (1 - Math.max(0, cpNumber(s.cooldown_reduction_pct)) * factor * 0.01));
     result.dodge_rate = cpClamp(cpNumber(result.dodge_rate) + Math.max(0, cpNumber(s.dodge_rate)) * factor, 0, cpNumber(cfg.dodge_cap));
@@ -24856,9 +24875,21 @@ function cpSkillCasts(stats, cooldownMul, cfg, item = null) {
   }
   return casts;
 }
-function cpSkillDps(id, level, atk, crit, cooldownMul, skills, cfg, item = null) {
+function cpSkillDps(id, level, atk, crit, cooldownMul, skills, cfg, item = null, attrs = null) {
   const stats = cpSkillData(id, level, skills);
   if (!Object.keys(stats).length) return 0;
+  const spiritAmp = id.startsWith("skill_talisman_") && attrs ? 1 + Math.min(Math.max(0, cpNumber(attrs.spirit)) * 15e-4, 0.45) : 1;
+  if (Array.isArray(stats.damage_scaling) && stats.damage_scaling.length > 0 && attrs) {
+    let scaledBase = 0;
+    for (const entry of stats.damage_scaling) {
+      if (!entry || typeof entry !== "object") continue;
+      const sk = String(entry.stat || "atk").toLowerCase();
+      const pct = Math.max(0, cpNumber(entry.pct));
+      const val = Math.max(0, cpNumber(sk === "max_hp" ? attrs.hp : attrs[sk]));
+      scaledBase += val * pct * 0.01;
+    }
+    return scaledBase * spiritAmp * crit * cpSkillCasts(stats, cooldownMul, cfg, item) / cpNumber(cfg.horizon_seconds);
+  }
   const override = cpObject(cpObject(cfg.skill_overrides)[id]);
   let damage = 0;
   for (const key of Object.keys(cpObject(cfg.skill_hit_weights))) damage += Math.max(0, cpNumber(stats[key])) * cpNumber(cfg.skill_hit_weights[key]);
@@ -24869,7 +24900,7 @@ function cpSkillDps(id, level, atk, crit, cooldownMul, skills, cfg, item = null)
   damage *= cpNumber(override.damage_multiplier, 1);
   const projectiles = override.projectile_base !== void 0 ? cpNumber(override.projectile_base) + Math.floor((Math.max(1, level) - 1) / Math.max(1, cpNumber(override.projectile_level_interval))) : Math.max(1, cpNumber(stats.projectile_count, 1));
   damage *= 1 + (projectiles - 1) * cpNumber(override.projectile_factor, 1);
-  return atk * crit * damage * 0.01 * cpSkillCasts(stats, cooldownMul, cfg, item) / cpNumber(cfg.horizon_seconds);
+  return atk * crit * damage * spiritAmp * 0.01 * cpSkillCasts(stats, cooldownMul, cfg, item) / cpNumber(cfg.horizon_seconds);
 }
 function cpApplyMeridian(attributes, meridianStats, cfg, elementCfg) {
   const stats = cpObject(meridianStats);
@@ -24928,7 +24959,7 @@ function cpEvaluate(hero, level, affinities, roots, equipped, skills, progressio
   dps *= attackMultiplier;
   if (equipped.length) {
     const item = equipped[0];
-    dps += cpSkillDps(item.skill_id, cpNumber(item.level, 1), atk, crit, cpNumber(a.skill_cooldown_mul, 1), skills, cfg, item) * attackMultiplier;
+    dps += cpSkillDps(item.skill_id, cpNumber(item.level, 1), atk, crit, cpNumber(a.skill_cooldown_mul, 1), skills, cfg, item, a) * attackMultiplier;
   }
   let incoming = 0;
   const elements = cpArray(ec.supported_elements);
@@ -24943,7 +24974,7 @@ function cpEvaluate(hero, level, affinities, roots, equipped, skills, progressio
     const item = equipped[0], stats = cpSkillData(item.skill_id, cpNumber(item.level, 1), skills);
     const casts = cpSkillCasts(stats, cpNumber(a.skill_cooldown_mul, 1), cfg, item);
     const uptime = Math.min(1, casts * cpNumber(stats.duration) / cpNumber(cfg.horizon_seconds));
-    healing = casts * atk * cpNumber(stats.heal_atk_pct) * 0.01;
+    healing = casts * (atk * cpNumber(stats.heal_atk_pct) * 0.01 + cpNumber(a.hp) * (cpNumber(stats.heal_max_hp_pct) * 0.01 + cpNumber(stats.shield_max_hp_pct) * 0.01 + cpNumber(stats.shield_max_hp_ratio)));
     for (const effect of cpArray(stats.effects)) {
       defenseValue += (cpNumber(a.def) * cpNumber(effect.defense_percent) + cpNumber(effect.defense_flat)) * uptime;
       healing += cpNumber(a.hp) * cpNumber(effect.hp_percent_per_sec) * cpNumber(stats.duration) * casts;

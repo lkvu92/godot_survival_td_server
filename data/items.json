@@ -464,17 +464,21 @@
       "severe_repair_item_quantity": 2,
       "max_level": 30,
       "skill_id": "skill_talisman_1",
-      "skill_name": "Phong Nhận",
-      "skill_description": "Triệu hồi Phong Nhận phóng loạt kiếm khí theo gió truy kích mục tiêu ngẫu nhiên trong chiến trường, tăng số tia và uy lực theo tầng pháp bảo.",
+      "skill_name": "Phong Nhận Bạo Vũ",
+      "skill_description": "Phóng loạt Phong Nhận xuyên thấu đội hình và phát nổ Phong Bạo khi va chạm, đồng thời tăng Tốc đánh cho Hero.",
       "base_stats": {
-        "atk": 20,
+        "atk": 24,
+        "atk_pct": 4.0,
+        "crit_rate": 0.02,
         "speed_pct": 8,
-        "skill_range_bonus_pct": 5
+        "skill_range_bonus_pct": 6
       },
       "stat_growth": {
-        "atk": 1.6,
+        "atk": 1.8,
+        "atk_pct": 0.21,
+        "crit_rate": 0.001,
         "speed_pct": 0.4,
-        "skill_range_bonus_pct": 0.25
+        "skill_range_bonus_pct": 0.28
       },
       "upgrade_materials": [],
       "element": "metal",
@@ -518,17 +522,21 @@
       "severe_repair_item_quantity": 2,
       "max_level": 30,
       "skill_id": "skill_talisman_2",
-      "skill_name": "Xích Viêm Trảm",
-      "skill_description": "Vạch ra hai đường Xích Viêm Trảm chữ X rực lửa xuyên thấu đội hình, nơi giao hội chịu uy lực tối đa.",
+      "skill_name": "Xích Viêm Song Trảm",
+      "skill_description": "Chém hai đạo đao khí chữ X khổng lồ xuyên thấu đội hình; giao điểm bùng phát Hỏa Bạo và thiêu đốt kẻ địch.",
       "base_stats": {
-        "atk": 22,
-        "hp": 180,
-        "spirit": 20
+        "atk": 25,
+        "atk_pct": 4.0,
+        "crit_rate": 0.02,
+        "hp": 220,
+        "spirit": 24
       },
       "stat_growth": {
-        "atk": 1.6,
-        "hp": 12,
-        "spirit": 1.2
+        "atk": 1.9,
+        "atk_pct": 0.21,
+        "crit_rate": 0.001,
+        "hp": 14,
+        "spirit": 1.5
       },
       "upgrade_materials": [],
       "element": "fire",
@@ -572,17 +580,21 @@
       "severe_repair_item_quantity": 2,
       "max_level": 30,
       "skill_id": "skill_talisman_3",
-      "skill_name": "Bách Luyện Phá Giáp",
-      "skill_description": "Ngưng tụ Bách Luyện Thương thế mạnh mẽ đánh thẳng yếu huyệt, xuyên phá phòng ngự hộ thể của kẻ địch.",
+      "skill_name": "Bách Luyện Xuyên Vân Thương",
+      "skill_description": "Đâm mũi thương xuyên tuyến dài 950px và kích nổ chấn động điểm cuối, xuyên giáp mạnh và Phá Giáp -30% DEF.",
       "base_stats": {
-        "atk": 22,
-        "def": 5,
-        "skill_range_bonus_pct": 6
+        "atk": 26,
+        "atk_pct": 4.5,
+        "crit_rate": 0.02,
+        "def": 6,
+        "skill_range_bonus_pct": 7
       },
       "stat_growth": {
-        "atk": 1.6,
-        "def": 0.35,
-        "skill_range_bonus_pct": 0.25
+        "atk": 2.0,
+        "atk_pct": 0.22,
+        "crit_rate": 0.001,
+        "def": 0.45,
+        "skill_range_bonus_pct": 0.28
       },
       "upgrade_materials": [],
       "element": "metal",
@@ -626,17 +638,21 @@
       "severe_repair_item_quantity": 2,
       "max_level": 30,
       "skill_id": "skill_talisman_4",
-      "skill_name": "Ô Thiết Hộ Bích",
-      "skill_description": "Dựng khiên Ô Thiết Hộ Bích kiên cố, tăng mạnh phòng ngự và hóa giải toàn bộ sát thương bạo kích trong thời gian hộ thể.",
+      "skill_name": "Ô Thiết Chấn Hải Bích",
+      "skill_description": "Kích hoạt khiên sắt bung sóng chấn động đẩy lùi quái theo DEF%, tạo Khiên %MaxHP, tăng DEF và miễn bạo kích.",
       "base_stats": {
-        "hp": 340,
-        "def": 9,
-        "atk": 8
+        "hp": 380,
+        "hp_pct": 5.0,
+        "def": 11,
+        "def_pct": 6.0,
+        "atk": 10
       },
       "stat_growth": {
-        "hp": 22,
-        "def": 0.5,
-        "atk": 0.6
+        "hp": 25,
+        "hp_pct": 0.25,
+        "def": 0.65,
+        "def_pct": 0.3,
+        "atk": 0.7
       },
       "upgrade_materials": [],
       "element": "metal",
@@ -680,17 +696,19 @@
       "severe_repair_item_quantity": 2,
       "max_level": 30,
       "skill_id": "skill_talisman_5",
-      "skill_name": "Thủy Ba Tẩy Lễ",
-      "skill_description": "Gọi làn sóng Thủy Ba Tẩy Lễ gột rửa mọi tai ương trên thân thể, miễn nhiễm khống chế bất lợi và hồi phục sinh lực theo nhịp thở.",
+      "skill_name": "Thủy Ba Tẩy Trần Hoàn",
+      "skill_description": "Thanh tẩy toàn bộ hiệu ứng xấu, hồi tức thì 12–20% MaxHP + hồi mỗi giây, đồng thời bung Thủy Ba đẩy lùi và làm chậm 40%.",
       "base_stats": {
         "speed_pct": 9,
-        "cooldown_reduction_pct": 4,
-        "hp": 200
+        "hp_pct": 4.5,
+        "cooldown_reduction_pct": 4.5,
+        "hp": 240
       },
       "stat_growth": {
-        "speed_pct": 0.45,
-        "cooldown_reduction_pct": 0.15,
-        "hp": 12
+        "speed_pct": 0.4,
+        "hp_pct": 0.22,
+        "cooldown_reduction_pct": 0.2,
+        "hp": 15
       },
       "upgrade_materials": [],
       "element": "water",
@@ -734,17 +752,21 @@
       "severe_repair_item_quantity": 2,
       "max_level": 30,
       "skill_id": "skill_talisman_6",
-      "skill_name": "Hồi Xuân Quyết",
-      "skill_description": "Dẫn linh khí thảo mộc thi triển Hồi Xuân Quyết, lập tức khôi phục lượng lớn sinh lực theo Công Kích khi bản thân bị thương.",
+      "skill_name": "Linh Mộc Hồi Xuân Trận",
+      "skill_description": "Triệu hồi Kết giới Linh Mộc hồi máu mạnh theo %MaxHP cho Hero, đồng thời dây leo làm chậm 35% và gây độc kẻ địch tiến vào.",
       "base_stats": {
-        "spirit": 32,
-        "hp": 300,
-        "def": 6
+        "spirit": 36,
+        "hp_pct": 5.0,
+        "hp": 340,
+        "def": 8,
+        "cooldown_reduction_pct": 4.0
       },
       "stat_growth": {
-        "spirit": 2,
-        "hp": 18,
-        "def": 0.35
+        "spirit": 2.3,
+        "hp_pct": 0.25,
+        "hp": 22,
+        "def": 0.5,
+        "cooldown_reduction_pct": 0.18
       },
       "upgrade_materials": [],
       "element": "wood",
@@ -788,17 +810,23 @@
       "severe_repair_item_quantity": 2,
       "max_level": 30,
       "skill_id": "skill_talisman_7",
-      "skill_name": "Liệt Địa Trọng Kích",
-      "skill_description": "Rút 10% Sinh Lực tối đa hóa thành lực chấn địa, nện Phá Nham Chùy tạo xung chấn diện rộng đánh tan kẻ địch áp sát.",
+      "skill_name": "Liệt Địa Phá Nham Kích",
+      "skill_description": "Hy sinh 10% MaxHP giáng chùy chấn động diện rộng cực lớn, gây sát thương kép theo MaxHP% + DEF%, hất tung và Choáng.",
       "base_stats": {
-        "atk": 19,
-        "hp": 260,
-        "def": 6
+        "atk": 22,
+        "atk_pct": 3.5,
+        "hp": 320,
+        "hp_pct": 4.5,
+        "def": 8,
+        "def_pct": 4.5
       },
       "stat_growth": {
-        "atk": 1.5,
-        "hp": 15,
-        "def": 0.4
+        "atk": 1.7,
+        "atk_pct": 0.18,
+        "hp": 20,
+        "hp_pct": 0.22,
+        "def": 0.5,
+        "def_pct": 0.22
       },
       "upgrade_materials": [],
       "element": "earth",
@@ -842,15 +870,17 @@
       "severe_repair_item_quantity": 2,
       "max_level": 30,
       "skill_id": "skill_talisman_8",
-      "skill_name": "Hàn Băng Thần Châm",
-      "skill_description": "Bắn ra chùm Hàn Băng Thần Châm song song sắc lạnh, vừa gây sát thương vừa có tỷ lệ đóng băng làm gián đoạn đối thủ.",
+      "skill_name": "Hàn Băng Thần Châm Trận",
+      "skill_description": "Bắn quạt 5–9 Hàn Châm xuyên 2 mục tiêu, nổ sương giá khi chạm gây Đóng Băng 45–70% hoặc Làm Chậm 45%.",
       "base_stats": {
-        "atk": 16,
-        "speed_pct": 8,
-        "skill_range_bonus_pct": 6
+        "atk": 20,
+        "atk_pct": 3.5,
+        "speed_pct": 8.5,
+        "skill_range_bonus_pct": 7
       },
       "stat_growth": {
-        "atk": 1.3,
+        "atk": 1.5,
+        "atk_pct": 0.18,
         "speed_pct": 0.4,
         "skill_range_bonus_pct": 0.25
       },
@@ -896,17 +926,21 @@
       "severe_repair_item_quantity": 2,
       "max_level": 30,
       "skill_id": "skill_talisman_9",
-      "skill_name": "Hỏa Diễm Tản",
-      "skill_description": "Phất Hỏa Vân Phiến phóng bốn tia lửa theo hình nón, xuyên qua và đẩy lùi kẻ địch.",
+      "skill_name": "Phần Phong Hỏa Diễm Phiến",
+      "skill_description": "Quạt ra 5–7 luồng bão lửa rộng 70° tầm 920px, đẩy lùi mạnh và thiêu đốt toàn bộ làn quái phía trước.",
       "base_stats": {
-        "atk": 18,
-        "spirit": 30,
-        "skill_range_bonus_pct": 5
+        "atk": 21,
+        "atk_pct": 3.5,
+        "spirit": 34,
+        "skill_range_bonus_pct": 6,
+        "cooldown_reduction_pct": 4.0
       },
       "stat_growth": {
-        "atk": 1.4,
-        "spirit": 1.8,
-        "skill_range_bonus_pct": 0.25
+        "atk": 1.6,
+        "atk_pct": 0.18,
+        "spirit": 2.2,
+        "skill_range_bonus_pct": 0.25,
+        "cooldown_reduction_pct": 0.18
       },
       "upgrade_materials": [],
       "element": "fire",
@@ -950,17 +984,21 @@
       "severe_repair_item_quantity": 2,
       "max_level": 30,
       "skill_id": "skill_talisman_10",
-      "skill_name": "Kim Cang Định Tâm",
-      "skill_description": "Triệu hồi Tỏa Hồn Linh khổng lồ giáng thẳng xuống đầu kẻ địch, gây chấn động diện rộng kèm tỷ lệ làm choáng.",
+      "skill_name": "Kim Cang Tỏa Hồn Chung",
+      "skill_description": "Chuông Tỏa Hồn giáng xuống tạo 2 đợt sóng âm lan rộng, gây sát thương theo DEF% + ATK%, Choáng và Suy Yếu kẻ địch.",
       "base_stats": {
-        "spirit": 34,
-        "def": 8,
-        "hp": 260
+        "spirit": 38,
+        "def": 10,
+        "def_pct": 4.5,
+        "hp": 300,
+        "hp_pct": 4.0
       },
       "stat_growth": {
-        "spirit": 2.2,
-        "def": 0.45,
-        "hp": 16
+        "spirit": 2.4,
+        "def": 0.6,
+        "def_pct": 0.22,
+        "hp": 19,
+        "hp_pct": 0.2
       },
       "upgrade_materials": [],
       "element": "earth",
@@ -1004,17 +1042,21 @@
       "severe_repair_item_quantity": 2,
       "max_level": 30,
       "skill_id": "skill_talisman_11",
-      "skill_name": "Tật Phong Tiễn",
-      "skill_description": "Bắn ra 3 mũi Tật Phong Tiễn liên hoàn có uy lực, kích thước và lực hất lùi tăng dần qua từng phát bắn.",
+      "skill_name": "Ngũ Liên Tật Phong Tiễn",
+      "skill_description": "Bắn 5 mũi tên tăng tiến uy lực, tăng +25% tốc chạy; mũi cuối khổng lồ xuyên 2 địch và nổ Bão Gió hất văng.",
       "base_stats": {
-        "atk": 17,
+        "atk": 21,
+        "atk_pct": 4.0,
         "speed_pct": 9,
-        "cooldown_reduction_pct": 3
+        "cooldown_reduction_pct": 4.0,
+        "skill_range_bonus_pct": 6
       },
       "stat_growth": {
-        "atk": 1.4,
-        "speed_pct": 0.45,
-        "cooldown_reduction_pct": 0.12
+        "atk": 1.6,
+        "atk_pct": 0.2,
+        "speed_pct": 0.4,
+        "cooldown_reduction_pct": 0.18,
+        "skill_range_bonus_pct": 0.25
       },
       "upgrade_materials": [],
       "element": "wood",
@@ -1058,17 +1100,21 @@
       "severe_repair_item_quantity": 2,
       "max_level": 30,
       "skill_id": "skill_talisman_12",
-      "skill_name": "Thái Sơn Hộ Thể",
-      "skill_description": "Kết tụ uy thế Hoàng Thổ Ấn thành Thái Sơn Hộ Thể, gia tăng vượt bậc Phòng Thủ theo phần trăm trong thời gian hiệu lực.",
+      "skill_name": "Hoàng Thổ Phản Giáp Trận",
+      "skill_description": "Dựng Kết giới Hoàng Thổ tăng mạnh 45–75% DEF trong 6s và phát xung chấn địa mỗi giây theo DEF% làm chậm địch áp sát.",
       "base_stats": {
-        "def": 9,
-        "hp": 350,
-        "atk": 10
+        "def": 12,
+        "def_pct": 6.5,
+        "hp": 400,
+        "hp_pct": 5.5,
+        "atk": 12
       },
       "stat_growth": {
-        "def": 0.5,
-        "hp": 24,
-        "atk": 0.8
+        "def": 0.75,
+        "def_pct": 0.32,
+        "hp": 26,
+        "hp_pct": 0.26,
+        "atk": 0.85
       },
       "upgrade_materials": [],
       "element": "earth",
@@ -1112,17 +1158,19 @@
       "severe_repair_item_quantity": 2,
       "max_level": 30,
       "skill_id": "skill_talisman_13",
-      "skill_name": "Cửu Thiên Lôi Giật",
-      "skill_description": "Dẫn thiên lôi từ chín tầng mây giáng liên tiếp nhiều tia sét xuống các kẻ địch trong tầm, gây sát thương và tỷ lệ làm choáng.",
+      "skill_name": "Xích Lôi Hỏa Kiếp",
+      "skill_description": "Dẫn Xích Lôi Hỏa Kiếp giáng 6–10 tia sét lửa nổ lan toàn tầm 950px; tia cuối giáng Cự Lôi xuống kẻ địch mạnh nhất.",
       "base_stats": {
-        "atk": 20,
-        "spirit": 28,
-        "cooldown_reduction_pct": 4
+        "atk": 23,
+        "atk_pct": 3.5,
+        "spirit": 34,
+        "cooldown_reduction_pct": 4.5
       },
       "stat_growth": {
-        "atk": 1.5,
-        "spirit": 1.6,
-        "cooldown_reduction_pct": 0.15
+        "atk": 1.7,
+        "atk_pct": 0.18,
+        "spirit": 2.2,
+        "cooldown_reduction_pct": 0.2
       },
       "upgrade_materials": [],
       "element": "fire",
@@ -1166,17 +1214,21 @@
       "severe_repair_item_quantity": 2,
       "max_level": 30,
       "skill_id": "skill_talisman_14",
-      "skill_name": "Linh Đằng Hộ Mệnh",
-      "skill_description": "Phóng dây leo gai linh sắc trói siết mục tiêu, vừa gây sát thương vừa hấp thụ linh khí chuyển hóa thành Sinh Lực hồi phục.",
+      "skill_name": "Linh Đằng Phệ Mệnh Trận",
+      "skill_description": "Bung Rừng Gai diện rộng trói chân 1.5–2.2s, gây sát thương theo ATK% + MaxHP% và hút máu cứu nguy.",
       "base_stats": {
-        "atk": 16,
-        "hp": 250,
-        "spirit": 26
+        "atk": 19,
+        "atk_pct": 3.0,
+        "hp": 300,
+        "hp_pct": 4.5,
+        "spirit": 32
       },
       "stat_growth": {
-        "atk": 1.3,
-        "hp": 15,
-        "spirit": 1.5
+        "atk": 1.5,
+        "atk_pct": 0.16,
+        "hp": 18,
+        "hp_pct": 0.22,
+        "spirit": 2.0
       },
       "upgrade_materials": [],
       "element": "wood",
@@ -1220,17 +1272,19 @@
       "severe_repair_item_quantity": 2,
       "max_level": 30,
       "skill_id": "skill_talisman_15",
-      "skill_name": "Quang Mang Hộ Thể",
-      "skill_description": "Bị động: Triệu hồi các đốm linh quang xoay quanh hộ thân liên tục, tự động va chạm và thiêu đốt mọi kẻ địch tiến lại gần.",
+      "skill_name": "Quang Mang Thủy Triều Châu",
+      "skill_description": "4–6 Linh Châu hộ thân xoay quanh Hero, làm chậm địch chạm phải và tự bung Sóng Thủy Triều đẩy lùi mỗi 5 lần chạm hoặc khi HP < 40%.",
       "base_stats": {
         "dodge_rate": 0.03,
-        "spirit": 32,
-        "speed_pct": 7
+        "spirit": 36,
+        "hp_pct": 4.0,
+        "speed_pct": 8
       },
       "stat_growth": {
-        "dodge_rate": 0.001,
-        "spirit": 2,
-        "speed_pct": 0.35
+        "dodge_rate": 0.0014,
+        "spirit": 2.3,
+        "hp_pct": 0.2,
+        "speed_pct": 0.38
       },
       "upgrade_materials": [],
       "element": "water",
@@ -1273,19 +1327,23 @@
       "severe_repair_item_quantity": 2,
       "max_level": 30,
       "skill_id": "skill_talisman_16",
-      "skill_name": "Tuyết Lạc Băng Phong",
-      "skill_description": "Gọi kiếm băng giáng thế kèm trụ băng Tuyết Lạc Băng Phong, đóng băng toàn bộ mục tiêu trong vùng kết ấn. Ba nhịp băng giáng tại cùng một điểm, cách nhau 0.3 giây.",
+      "skill_name": "Tuyết Lạc Băng Phách Trận",
+      "skill_description": "Giáng 3 nhịp Băng Kiếm mở rộng liên hoàn (tối đa tới ~390px), đóng băng sâu 2.5–3.8s và kích nổ Băng Toái lên mục tiêu bị đóng băng.",
       "base_stats": {
-        "atk": 32,
+        "atk": 36,
+        "atk_pct": 8.0,
+        "crit_rate": 0.04,
+        "crit_damage": 0.1,
         "speed_pct": 8,
-        "skill_range_bonus_pct": 8,
-        "cooldown_reduction_pct": 5
+        "skill_range_bonus_pct": 9
       },
       "stat_growth": {
-        "atk": 2.5,
+        "atk": 2.8,
+        "atk_pct": 0.35,
+        "crit_rate": 0.0015,
+        "crit_damage": 0.005,
         "speed_pct": 0.4,
-        "skill_range_bonus_pct": 0.4,
-        "cooldown_reduction_pct": 0.2
+        "skill_range_bonus_pct": 0.42
       },
       "upgrade_materials": [],
       "quality": "mid",
@@ -1326,19 +1384,23 @@
       "severe_repair_item_quantity": 2,
       "max_level": 30,
       "skill_id": "skill_talisman_17",
-      "skill_name": "Phệ Hồn Trảm",
-      "skill_description": "Chém ra trảm khí Phệ Hồn Trảm xuyên tuyến u minh, gây trọng thương cắt giảm mạnh khả năng hồi phục của địch. Ba đạo kiếm khí thẳng, trái, phải cách nhau 0.1 giây.",
+      "skill_name": "Cửu U Phệ Hồn Ngũ Trảm",
+      "skill_description": "Phóng 5 đạo Ma Đao hình quạt xuyên thấu tầm 1000px; mỗi nhát trúng nổ Ma Hồn r=95px và khắc Vết Thương Sâu 60–85%.",
       "base_stats": {
-        "atk": 30,
-        "hp": 380,
-        "def": 9,
-        "spirit": 35
+        "atk": 35,
+        "atk_pct": 8.0,
+        "crit_rate": 0.04,
+        "crit_damage": 0.1,
+        "hp": 420,
+        "spirit": 38
       },
       "stat_growth": {
-        "atk": 2.4,
-        "hp": 22,
-        "def": 0.5,
-        "spirit": 2
+        "atk": 2.7,
+        "atk_pct": 0.35,
+        "crit_rate": 0.0015,
+        "crit_damage": 0.005,
+        "hp": 26,
+        "spirit": 2.4
       },
       "upgrade_materials": [],
       "quality": "mid",
@@ -1379,19 +1441,21 @@
       "severe_repair_item_quantity": 2,
       "max_level": 30,
       "skill_id": "skill_talisman_18",
-      "skill_name": "Tử Lôi Phá Diệt",
-      "skill_description": "Dẫn Tử Tiêu Thần Lôi giáng thẳng xuống mục tiêu chính rồi tỏa điện trường càn quét xung quanh, kèm cơ hội làm tê liệt. Hai nhịp sét theo mục tiêu, cách nhau 1 giây.",
+      "skill_name": "Huyền Minh Lôi Phạt",
+      "skill_description": "Giáng 3 nhịp Cự Lôi Hàn Thủy (r=220–300px) giật dây chuyền sang 4 mục tiêu lân cận, Tê Liệt 60–90% và Làm Chậm 40%.",
       "base_stats": {
-        "atk": 28,
-        "spirit": 48,
+        "atk": 32,
+        "atk_pct": 6.5,
+        "spirit": 54,
         "skill_range_bonus_pct": 10,
-        "cooldown_reduction_pct": 6
+        "cooldown_reduction_pct": 6.0
       },
       "stat_growth": {
-        "atk": 2.2,
-        "spirit": 3,
-        "skill_range_bonus_pct": 0.45,
-        "cooldown_reduction_pct": 0.22
+        "atk": 2.5,
+        "atk_pct": 0.3,
+        "spirit": 3.5,
+        "skill_range_bonus_pct": 0.42,
+        "cooldown_reduction_pct": 0.3
       },
       "upgrade_materials": [],
       "quality": "mid",
@@ -1432,19 +1496,23 @@
       "severe_repair_item_quantity": 2,
       "max_level": 30,
       "skill_id": "skill_talisman_19",
-      "skill_name": "Phần Thiên Chướng",
-      "skill_description": "Triệu hồi vòng lửa Phần Thiên Chướng bao quanh bản thân, thiêu đốt dữ dội mọi kẻ địch bước vào vùng hỏa ngục.",
+      "skill_name": "Phần Thiên Hỏa Bạo Lô",
+      "skill_description": "Bùng phát Hỏa Bạo tức thì (35% uy lực) đẩy lùi 100px giải vây, rồi duy trì Vòng Lửa (r=260–340px) thiêu đốt 65% uy lực.",
       "base_stats": {
-        "atk": 31,
-        "spirit": 52,
-        "skill_range_bonus_pct": 9,
-        "hp": 350
+        "atk": 34,
+        "atk_pct": 6.5,
+        "spirit": 56,
+        "skill_range_bonus_pct": 10,
+        "hp": 400,
+        "cooldown_reduction_pct": 5.5
       },
       "stat_growth": {
-        "atk": 2.4,
-        "spirit": 3.2,
+        "atk": 2.6,
+        "atk_pct": 0.3,
+        "spirit": 3.6,
         "skill_range_bonus_pct": 0.4,
-        "hp": 20
+        "hp": 24,
+        "cooldown_reduction_pct": 0.28
       },
       "upgrade_materials": [],
       "quality": "mid",
@@ -1485,19 +1553,23 @@
       "severe_repair_item_quantity": 2,
       "max_level": 30,
       "skill_id": "skill_talisman_20",
-      "skill_name": "Kim Thân Bất Diệt",
-      "skill_description": "Ngưng kết chuông vàng Kim Thân hộ thể, giảm sâu sát thương nhận vào và miễn nhiễm toàn bộ hiệu ứng khống chế cứng.",
+      "skill_name": "Kim Cương Chấn Tâm Kính",
+      "skill_description": "Bung Chuông Kim Cương gây sát thương theo DEF% đẩy lùi 140px & Choáng 1.2s, giảm 55–75% sát thương nhận vào và phản đòn.",
       "base_stats": {
-        "hp": 550,
-        "def": 14,
-        "element_resist_pct": 6,
-        "spirit": 35
+        "hp": 620,
+        "hp_pct": 10.5,
+        "def": 16,
+        "def_pct": 12.5,
+        "element_resist_pct": 6.5,
+        "spirit": 40
       },
       "stat_growth": {
-        "hp": 32,
-        "def": 0.8,
-        "element_resist_pct": 0.2,
-        "spirit": 2
+        "hp": 38,
+        "hp_pct": 0.42,
+        "def": 1.0,
+        "def_pct": 0.5,
+        "element_resist_pct": 0.28,
+        "spirit": 2.4
       },
       "upgrade_materials": [],
       "quality": "mid",
@@ -1538,19 +1610,23 @@
       "severe_repair_item_quantity": 2,
       "max_level": 30,
       "skill_id": "skill_talisman_21",
-      "skill_name": "Bách Quỷ Dạ Hành",
-      "skill_description": "Phóng ra bầy oan hồn từ Thực Cốt Phệ Hồn Phiên truy đuổi tối đa 3–5 kẻ địch, gây sát thương trực tiếp kèm trúng độc ăn mòn.",
+      "skill_name": "Thực Cốt Kim Độc Trận",
+      "skill_description": "Triệu hồi 8–14 Oan Hồn Kim Độc truy đuổi toàn vùng (r=320px), nổ Độc Sương r=110px và Phá Giáp -20% DEF.",
       "base_stats": {
-        "spirit": 50,
-        "atk": 24,
+        "spirit": 56,
+        "atk": 28,
+        "atk_pct": 6.0,
         "speed_pct": 8,
-        "hp": 360
+        "hp": 420,
+        "cooldown_reduction_pct": 5.5
       },
       "stat_growth": {
-        "spirit": 3,
-        "atk": 1.8,
+        "spirit": 3.6,
+        "atk": 2.2,
+        "atk_pct": 0.28,
         "speed_pct": 0.4,
-        "hp": 22
+        "hp": 25,
+        "cooldown_reduction_pct": 0.28
       },
       "upgrade_materials": [],
       "quality": "mid",
@@ -1592,18 +1668,22 @@
       "max_level": 30,
       "skill_id": "skill_talisman_22",
       "skill_name": "Thần Mộc Long Hộ",
-      "skill_description": "Triệu hồi Thanh Mộc Long quấn quanh hộ vệ, dựng lớp khiên sinh lực và liên tục hồi phục Sinh Lực cho bản thân.",
+      "skill_description": "Thanh Mộc Long bảo hộ Hero bằng Khiên 25–40% MaxHP, hồi 4–6% MaxHP/s và quét 3 nhịp Long Quyển gây sát thương theo MaxHP% + đẩy lùi.",
       "base_stats": {
-        "spirit": 48,
-        "hp": 450,
-        "def": 10,
-        "skill_range_bonus_pct": 8
+        "spirit": 54,
+        "hp": 520,
+        "hp_pct": 9.5,
+        "def": 12,
+        "def_pct": 8.0,
+        "cooldown_reduction_pct": 6.0
       },
       "stat_growth": {
-        "spirit": 2.8,
-        "hp": 26,
-        "def": 0.6,
-        "skill_range_bonus_pct": 0.4
+        "spirit": 3.4,
+        "hp": 32,
+        "hp_pct": 0.38,
+        "def": 0.75,
+        "def_pct": 0.35,
+        "cooldown_reduction_pct": 0.3
       },
       "upgrade_materials": [],
       "quality": "mid",
@@ -1644,19 +1724,23 @@
       "severe_repair_item_quantity": 2,
       "max_level": 30,
       "skill_id": "skill_talisman_23",
-      "skill_name": "Thất Tinh Liên Châu",
-      "skill_description": "Khởi Thất Tinh Kiếm Trận phóng liên tiếp bảy đạo kiếm khí dồn lực, mũi sau càng uy mãnh gấp bội mũi trước.",
+      "skill_name": "Thất Tinh Huyền Thủy Kiếm",
+      "skill_description": "Phóng 7–10 Thất Tinh Hàn Kiếm xuyên 2 mục tiêu tầm 1050px; kiếm cuối Bắc Đẩu kích nổ Tinh Vân Thủy Bạo r=220px.",
       "base_stats": {
-        "atk": 32,
+        "atk": 36,
+        "atk_pct": 8.5,
+        "crit_rate": 0.04,
+        "crit_damage": 0.12,
         "speed_pct": 9,
-        "skill_range_bonus_pct": 8,
-        "spirit": 38
+        "skill_range_bonus_pct": 9
       },
       "stat_growth": {
-        "atk": 2.5,
+        "atk": 2.8,
+        "atk_pct": 0.35,
+        "crit_rate": 0.0015,
+        "crit_damage": 0.005,
         "speed_pct": 0.45,
-        "skill_range_bonus_pct": 0.4,
-        "spirit": 2.2
+        "skill_range_bonus_pct": 0.42
       },
       "upgrade_materials": [],
       "quality": "mid",
@@ -1697,19 +1781,23 @@
       "severe_repair_item_quantity": 2,
       "max_level": 30,
       "skill_id": "skill_talisman_24",
-      "skill_name": "Thiên La Địa Võng",
-      "skill_description": "Bủa lưới Thiên La Địa Võng vây khốn tối đa 3–5 kẻ địch, gây sát thương kèm trói chặt bước chân và phong ấn kỹ năng.",
+      "skill_name": "Xích Viêm Khốn Yêu Võng",
+      "skill_description": "Tung Đại Võng Xích Viêm r=260–340px trói tối đa 12–20 kẻ địch (ưu tiên Boss), kéo nhẹ vào tâm, Câm Lặng và Thiêu Đốt.",
       "base_stats": {
-        "spirit": 45,
+        "spirit": 52,
+        "atk_pct": 6.0,
         "speed_pct": 10,
-        "cooldown_reduction_pct": 5,
-        "def": 9
+        "cooldown_reduction_pct": 6.0,
+        "def": 11,
+        "def_pct": 6.5
       },
       "stat_growth": {
-        "spirit": 2.6,
-        "speed_pct": 0.5,
-        "cooldown_reduction_pct": 0.2,
-        "def": 0.55
+        "spirit": 3.2,
+        "atk_pct": 0.28,
+        "speed_pct": 0.48,
+        "cooldown_reduction_pct": 0.3,
+        "def": 0.7,
+        "def_pct": 0.3
       },
       "upgrade_materials": [],
       "quality": "mid",
@@ -1750,19 +1838,25 @@
       "severe_repair_item_quantity": 2,
       "max_level": 30,
       "skill_id": "skill_talisman_25",
-      "skill_name": "Thái Sơn Áp Đỉnh",
-      "skill_description": "Trấn ấn Thái Sơn khổng lồ giáng xuống chiến trường rồi bùng phát sóng chấn động quét rộng, gây choáng và hất văng kẻ địch.",
+      "skill_name": "Thái Sơn Song Chấn Ấn",
+      "skill_description": "Giáng Đại Ấn tạo 2 vòng địa chấn liên hoàn (r=280–360px), gây sát thương kép DEF% + ATK%, Choáng 1.4–2.2s, hất văng và Làm Chậm.",
       "base_stats": {
-        "hp": 520,
-        "def": 13,
-        "atk": 20,
-        "element_resist_pct": 5
+        "hp": 580,
+        "hp_pct": 9.5,
+        "def": 15,
+        "def_pct": 11.5,
+        "atk": 24,
+        "atk_pct": 5.5,
+        "element_resist_pct": 6.0
       },
       "stat_growth": {
-        "hp": 30,
-        "def": 0.75,
-        "atk": 1.5,
-        "element_resist_pct": 0.2
+        "hp": 35,
+        "hp_pct": 0.38,
+        "def": 0.95,
+        "def_pct": 0.46,
+        "atk": 1.8,
+        "atk_pct": 0.25,
+        "element_resist_pct": 0.26
       },
       "upgrade_materials": [],
       "quality": "mid",
@@ -1803,21 +1897,25 @@
       "severe_repair_item_quantity": 2,
       "max_level": 30,
       "skill_id": "skill_talisman_26",
-      "skill_name": "Tru Tiên Diệt Tuyệt Trảm",
-      "skill_description": "Vung Hiên Viên Tru Tiên Kiếm phóng 4–6 đạo kiếm khí phá tan trận hình, xuyên thấu 100% phòng ngự và đánh lui kẻ địch suy yếu.",
+      "skill_name": "Tru Tiên Khai Thiên Trảm",
+      "skill_description": "Phóng 6–9 đạo Kiếm Khí xuyên 100% DEF phủ toàn chiến trường; kết liễu creep <= 18–28% HP và tăng mạnh sát thương lên Boss < 40% HP.",
       "base_stats": {
-        "atk": 48,
+        "atk": 55,
+        "atk_pct": 14.0,
+        "crit_rate": 0.06,
+        "crit_damage": 0.18,
         "speed_pct": 11,
         "skill_range_bonus_pct": 12,
-        "spirit": 55,
-        "def": 12
+        "spirit": 60
       },
       "stat_growth": {
-        "atk": 3.6,
-        "speed_pct": 0.55,
+        "atk": 4.2,
+        "atk_pct": 0.55,
+        "crit_rate": 0.002,
+        "crit_damage": 0.0075,
+        "speed_pct": 0.5,
         "skill_range_bonus_pct": 0.6,
-        "spirit": 3.5,
-        "def": 0.8
+        "spirit": 4.0
       },
       "upgrade_materials": [],
       "quality": "high",
@@ -1858,20 +1956,24 @@
       "severe_repair_item_quantity": 2,
       "max_level": 30,
       "skill_id": "skill_talisman_27",
-      "skill_name": "Hỗn Độn Định Thế Giới",
-      "skill_description": "Thả Hỗn Độn Chung giáng trần tạo 3 đợt gợn sóng định trụ thời gian, giam giữ kẻ địch bất động trên chiến trường.",
+      "skill_name": "Hỗn Độn Trấn Thiên Chung",
+      "skill_description": "Đông Hoàng Chung rơi xuống tạo Khiên Hỗn Độn 20–32% MaxHP và 3 đợt sóng định trụ gần trọn màn hình (r=560–720px), scale theo DEF% + ATK%.",
       "base_stats": {
-        "hp": 780,
-        "def": 19,
-        "element_resist_pct": 9,
-        "spirit": 65,
-        "cooldown_reduction_pct": 7
+        "hp": 850,
+        "hp_pct": 16.0,
+        "def": 22,
+        "def_pct": 18.0,
+        "element_resist_pct": 10.0,
+        "spirit": 70,
+        "cooldown_reduction_pct": 7.0
       },
       "stat_growth": {
-        "hp": 48,
-        "def": 1.15,
-        "element_resist_pct": 0.28,
-        "spirit": 4,
+        "hp": 55,
+        "hp_pct": 0.65,
+        "def": 1.4,
+        "def_pct": 0.7,
+        "element_resist_pct": 0.4,
+        "spirit": 4.5,
         "cooldown_reduction_pct": 0.3
       },
       "upgrade_materials": [],
@@ -1913,21 +2015,25 @@
       "severe_repair_item_quantity": 2,
       "max_level": 30,
       "skill_id": "skill_talisman_28",
-      "skill_name": "Âm Dương Nghịch Chuyển",
-      "skill_description": "Triển khai Thái Cực Bát Quái nghịch chuyển âm dương trong 6–10 giây: hóa giải phần lớn sát thương thành hồi phục và phóng kình lực phản đòn 8 hướng.",
+      "skill_name": "Âm Dương Bát Quái Nghịch Chuyển",
+      "skill_description": "Chuyển hóa 65–85% sát thương nhận vào thành Hồi Máu và phóng 8–12 tia Bát Quái True Damage; mỗi 1.5s chủ động phát Vòng Thái Cực đẩy lùi theo MaxHP%.",
       "base_stats": {
-        "spirit": 72,
-        "dodge_rate": 0.04,
-        "hp": 650,
-        "element_resist_pct": 8,
-        "def": 14
+        "spirit": 80,
+        "dodge_rate": 0.05,
+        "hp": 700,
+        "hp_pct": 12.0,
+        "def": 16,
+        "def_pct": 12.0,
+        "element_resist_pct": 10.0
       },
       "stat_growth": {
-        "spirit": 4.5,
-        "dodge_rate": 0.0015,
-        "hp": 40,
-        "element_resist_pct": 0.25,
-        "def": 0.9
+        "spirit": 5.2,
+        "dodge_rate": 0.002,
+        "hp": 44,
+        "hp_pct": 0.45,
+        "def": 1.0,
+        "def_pct": 0.45,
+        "element_resist_pct": 0.35
       },
       "upgrade_materials": [],
       "quality": "high",
@@ -1968,21 +2074,25 @@
       "severe_repair_item_quantity": 2,
       "max_level": 30,
       "skill_id": "skill_talisman_29",
-      "skill_name": "Họa Trung Càn Khôn",
-      "skill_description": "Trải cuộn Sơn Hà Xã Tắc hút gom bầy quái vào tâm bức họa rồi giáng sơn nhạc nghiền nát, suy yếu vĩnh viễn Công Kích và tốc độ của địch.",
+      "skill_name": "Sơn Hà Họa Quyển Trấn Thế",
+      "skill_description": "Trải Họa Quyển nuốt trọn trung tâm chiến trường (r=380–500px), hút 4 nhịp, giáng 3 đỉnh Sơn Nhạc, trói rễ và suy yếu vĩnh viễn 25–40%.",
       "base_stats": {
-        "atk": 42,
-        "spirit": 70,
+        "atk": 48,
+        "atk_pct": 12.0,
+        "spirit": 78,
+        "hp": 640,
+        "hp_pct": 10.0,
         "skill_range_bonus_pct": 14,
-        "cooldown_reduction_pct": 7,
-        "hp": 580
+        "cooldown_reduction_pct": 8.0
       },
       "stat_growth": {
-        "atk": 3.2,
-        "spirit": 4.2,
-        "skill_range_bonus_pct": 0.65,
-        "cooldown_reduction_pct": 0.3,
-        "hp": 36
+        "atk": 3.6,
+        "atk_pct": 0.48,
+        "spirit": 5.0,
+        "hp": 40,
+        "hp_pct": 0.42,
+        "skill_range_bonus_pct": 0.55,
+        "cooldown_reduction_pct": 0.35
       },
       "upgrade_materials": [],
       "quality": "high",
@@ -2023,20 +2133,26 @@
       "severe_repair_item_quantity": 2,
       "max_level": 30,
       "skill_id": "skill_talisman_30",
-      "skill_name": "Khai Thiên Phách Địa",
-      "skill_description": "Vung Bàn Cổ Khai Thiên Phủ bổ nứt hư không, kéo theo 3 cột lửa liên hoàn đẩy dồn và gây Sát Thương Chuẩn xuyên thấu mọi phòng ngự.",
+      "skill_name": "Hồng Hoang Khai Thiên Phủ",
+      "skill_description": "Bổ Khai Thiên Phủ (r=230–300px) rung chuyển màn hình và kích nổ 5 cột lửa Hồng Hoang (r=240–320px), gây True Damage + Thiêu Đốt 60–100% ATK/s.",
       "base_stats": {
-        "atk": 50,
-        "hp": 680,
-        "def": 15,
-        "skill_range_bonus_pct": 12,
+        "atk": 58,
+        "atk_pct": 15.0,
+        "crit_rate": 0.05,
+        "crit_damage": 0.2,
+        "hp": 720,
+        "hp_pct": 10.0,
+        "def": 16,
         "speed_pct": 10
       },
       "stat_growth": {
-        "atk": 3.8,
-        "hp": 42,
-        "def": 0.95,
-        "skill_range_bonus_pct": 0.55,
+        "atk": 4.5,
+        "atk_pct": 0.52,
+        "crit_rate": 0.002,
+        "crit_damage": 0.007,
+        "hp": 46,
+        "hp_pct": 0.35,
+        "def": 1.0,
         "speed_pct": 0.5
       },
       "upgrade_materials": [],
