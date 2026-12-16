@@ -465,7 +465,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_1",
       "skill_name": "Phong Nhận Bạo Vũ",
-      "skill_description": "Phóng loạt Phong Nhận xuyên thấu đội hình và phát nổ Phong Bạo khi va chạm, đồng thời tăng Tốc đánh cho Hero.",
+      "skill_description": "Phóng 2 đợt (18–26 đạo) Phong Nhận xuyên thấu đội hình và phát nổ Phong Bạo khi va chạm, đồng thời tăng Tốc đánh cho Hero.",
       "base_stats": {
         "atk": 24,
         "atk_pct": 4.0,
@@ -523,7 +523,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_2",
       "skill_name": "Xích Viêm Song Trảm",
-      "skill_description": "Chém hai đạo đao khí chữ X khổng lồ xuyên thấu đội hình; giao điểm bùng phát Hỏa Bạo và thiêu đốt kẻ địch.",
+      "skill_description": "Chém hai đạo đao khí chữ X khổng lồ xuyên thấu đội hình; giao điểm bùng phát Hỏa Bạo (r=200–288px) và thiêu đốt kẻ địch.",
       "base_stats": {
         "atk": 25,
         "atk_pct": 4.0,
@@ -581,7 +581,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_3",
       "skill_name": "Bách Luyện Xuyên Vân Thương",
-      "skill_description": "Đâm mũi thương xuyên tuyến dài 950px và kích nổ chấn động điểm cuối, xuyên giáp mạnh và Phá Giáp -30% DEF.",
+      "skill_description": "Đâm đại thương xuyên tuyến dài 950px làm vỡ tung hộ giáp địch, nổ chấn động điểm cuối, xuyên 40–60% DEF và Phá Giáp -30% DEF.",
       "base_stats": {
         "atk": 26,
         "atk_pct": 4.5,
@@ -811,7 +811,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_7",
       "skill_name": "Liệt Địa Phá Nham Kích",
-      "skill_description": "Hy sinh 10% MaxHP giáng chùy chấn động diện rộng cực lớn, gây sát thương kép theo MaxHP% + DEF%, hất tung và Choáng.",
+      "skill_description": "Hy sinh 10% MaxHP giáng chùy chấn động diện rộng (r=280–360px), gây sát thương kép theo MaxHP% + DEF%, đẩy lùi mạnh 175–231px và Choáng.",
       "base_stats": {
         "atk": 22,
         "atk_pct": 3.5,
@@ -871,7 +871,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_8",
       "skill_name": "Hàn Băng Thần Châm Trận",
-      "skill_description": "Bắn quạt 5–9 Hàn Châm xuyên 2 mục tiêu, nổ sương giá khi chạm gây Đóng Băng 45–70% hoặc Làm Chậm 45%.",
+      "skill_description": "Bắn 3 đợt quạt (18–30 Hàn Châm) xuyên 2 mục tiêu, nổ mảnh băng khi chạm gây Đóng Băng 45–70% và Làm Chậm 45–65%.",
       "base_stats": {
         "atk": 20,
         "atk_pct": 3.5,
@@ -927,7 +927,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_9",
       "skill_name": "Phần Phong Hỏa Diễm Phiến",
-      "skill_description": "Quạt ra 5–7 luồng bão lửa rộng 70° tầm 920px, đẩy lùi mạnh và thiêu đốt toàn bộ làn quái phía trước.",
+      "skill_description": "Quạt 2 đợt (7–9 luồng sóng lửa Phượng Hoàng mỗi đợt) rộng tới 100° tầm 920px, nổ va chạm, đẩy lùi mạnh 130–190px và thiêu đốt.",
       "base_stats": {
         "atk": 21,
         "atk_pct": 3.5,
@@ -985,7 +985,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_10",
       "skill_name": "Kim Cang Tỏa Hồn Chung",
-      "skill_description": "Chuông Tỏa Hồn giáng xuống tạo 2 đợt sóng âm lan rộng, gây sát thương theo DEF% + ATK%, Choáng và Suy Yếu kẻ địch.",
+      "skill_description": "Chuông Tỏa Hồn giáng xuống tạo 2 đợt sóng âm xung kích (r=260–380px), gây sát thương theo DEF% + ATK%, Choáng và Suy Yếu kẻ địch.",
       "base_stats": {
         "spirit": 38,
         "def": 10,
@@ -1043,7 +1043,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_11",
       "skill_name": "Ngũ Liên Tật Phong Tiễn",
-      "skill_description": "Bắn 5 mũi tên tăng tiến uy lực, tăng +25% tốc chạy; mũi cuối khổng lồ xuyên 2 địch và nổ Bão Gió hất văng.",
+      "skill_description": "Liên xạ 5 loạt Tật Phong Tiễn hộ phong tăng tiến uy lực, tăng +25% tốc chạy; loạt cuối xuyên 2 địch và nổ Bão Gió hất văng.",
       "base_stats": {
         "atk": 21,
         "atk_pct": 4.0,
@@ -1159,7 +1159,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_13",
       "skill_name": "Xích Lôi Hỏa Kiếp",
-      "skill_description": "Dẫn Xích Lôi Hỏa Kiếp giáng 6–10 tia sét lửa nổ lan toàn tầm 950px; tia cuối giáng Cự Lôi xuống kẻ địch mạnh nhất.",
+      "skill_description": "Dẫn Xích Lôi Hỏa Kiếp giáng 8–12 tia sét lửa nổ xung kích toàn tầm 950px; tia cuối giáng Cự Lôi xuống kẻ địch mạnh nhất.",
       "base_stats": {
         "atk": 23,
         "atk_pct": 3.5,
@@ -1215,7 +1215,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_14",
       "skill_name": "Linh Đằng Phệ Mệnh Trận",
-      "skill_description": "Bung Rừng Gai diện rộng trói chân 1.5–2.2s, gây sát thương theo ATK% + MaxHP% và hút máu cứu nguy.",
+      "skill_description": "Bung lồng Rừng Gai Huyết Mộc (r=250–330px) trói chân 1.5–2.2s, gây sát thương theo ATK% + MaxHP% và hút máu cứu nguy.",
       "base_stats": {
         "atk": 19,
         "atk_pct": 3.0,
@@ -1328,7 +1328,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_16",
       "skill_name": "Tuyết Lạc Băng Phách Trận",
-      "skill_description": "Giáng 3 nhịp Băng Kiếm mở rộng liên hoàn (tối đa tới ~390px), đóng băng sâu 2.5–3.8s và kích nổ Băng Toái lên mục tiêu bị đóng băng.",
+      "skill_description": "Giáng 4 đợt Đại Băng Kiếm đa điểm mở rộng liên hoàn (tới 400–560px), đẩy lùi, đóng băng sâu 2.5–3.8s và kích nổ Băng Toái.",
       "base_stats": {
         "atk": 36,
         "atk_pct": 8.0,
@@ -1385,7 +1385,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_17",
       "skill_name": "Cửu U Phệ Hồn Ngũ Trảm",
-      "skill_description": "Phóng 5 đạo Ma Đao hình quạt xuyên thấu tầm 1000px; mỗi nhát trúng nổ Ma Hồn r=95px và khắc Vết Thương Sâu 60–85%.",
+      "skill_description": "Quét 2 đợt × 5 đạo Ma Đao hình quạt (10 trảm khí) xuyên thấu tầm 1000px; mỗi nhát trúng nổ Ma Hồn r=95px và khắc Vết Thương Sâu 60–85%.",
       "base_stats": {
         "atk": 35,
         "atk_pct": 8.0,
@@ -1442,7 +1442,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_18",
       "skill_name": "Huyền Minh Lôi Phạt",
-      "skill_description": "Giáng 3 nhịp Cự Lôi Hàn Thủy (r=220–300px) giật dây chuyền sang 4 mục tiêu lân cận, Tê Liệt 60–90% và Làm Chậm 40%.",
+      "skill_description": "Giáng 5–6 đợt Cự Lôi Hàn Thủy đa điểm (r=250–330px) giật dây chuyền sang 4 mục tiêu lân cận, Tê Liệt 60–90% và Làm Chậm 40%.",
       "base_stats": {
         "atk": 32,
         "atk_pct": 6.5,
@@ -1497,7 +1497,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_19",
       "skill_name": "Phần Thiên Hỏa Bạo Lô",
-      "skill_description": "Bùng phát Hỏa Bạo tức thì (35% uy lực) đẩy lùi 100px giải vây, rồi duy trì Vòng Lửa (r=260–340px) thiêu đốt 65% uy lực.",
+      "skill_description": "Bùng phát Hỏa Bạo (35% uy lực) và duy trì Lò Lửa lớn (r=310–406px) thiêu đốt 65% uy lực, mỗi 0.65s tỏa sóng lửa xung kích đẩy lùi 125–173px.",
       "base_stats": {
         "atk": 34,
         "atk_pct": 6.5,
@@ -1611,7 +1611,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_21",
       "skill_name": "Thực Cốt Kim Độc Trận",
-      "skill_description": "Triệu hồi 8–14 Oan Hồn Kim Độc truy đuổi toàn vùng (r=320px), nổ Độc Sương r=110px và Phá Giáp -20% DEF.",
+      "skill_description": "Triệu hồi 8–14 Oan Hồn Kim Độc truy đuổi diện rộng (r=360–448px), cắn mục tiêu kích nổ Độc Sương r=110px và Phá Giáp -20% DEF.",
       "base_stats": {
         "spirit": 56,
         "atk": 28,
@@ -1782,7 +1782,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_24",
       "skill_name": "Xích Viêm Khốn Yêu Võng",
-      "skill_description": "Tung Đại Võng Xích Viêm r=260–340px trói tối đa 12–20 kẻ địch (ưu tiên Boss), kéo nhẹ vào tâm, Câm Lặng và Thiêu Đốt.",
+      "skill_description": "Tung Đại Võng Xích Viêm r=300–388px khóa 12–20 kẻ địch (ưu tiên Boss), nổ xích lửa kéo vào tâm 70–110px, quấn dây Trói Chân, Phong Ấn và Thiêu Đốt.",
       "base_stats": {
         "spirit": 52,
         "atk_pct": 6.0,
@@ -1839,7 +1839,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_25",
       "skill_name": "Thái Sơn Song Chấn Ấn",
-      "skill_description": "Giáng Đại Ấn tạo 2 vòng địa chấn liên hoàn (r=280–360px), gây sát thương kép DEF% + ATK%, Choáng 1.4–2.2s, hất văng và Làm Chậm.",
+      "skill_description": "Giáng Đại Ấn khổng lồ tạo 2 đợt sóng địa chấn liên hoàn (r=330–426px), gây sát thương kép DEF% + ATK%, Choáng 1.4–2.2s, hất văng 160–216px và Làm Chậm.",
       "base_stats": {
         "hp": 580,
         "hp_pct": 9.5,
@@ -2075,7 +2075,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_29",
       "skill_name": "Sơn Hà Họa Quyển Trấn Thế",
-      "skill_description": "Trải Họa Quyển nuốt trọn trung tâm chiến trường (r=380–500px), hút 4 nhịp, giáng 3 đỉnh Sơn Nhạc, trói rễ và suy yếu vĩnh viễn 25–40%.",
+      "skill_description": "Trải Họa Quyển khổng lồ bao trùm chiến trường (r=480–620px), hút xoáy 4 nhịp, giáng 5 đỉnh Sơn Nhạc, trói rễ và suy yếu vĩnh viễn 25–40%.",
       "base_stats": {
         "atk": 48,
         "atk_pct": 12.0,
@@ -2134,7 +2134,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_30",
       "skill_name": "Hồng Hoang Khai Thiên Phủ",
-      "skill_description": "Bổ Khai Thiên Phủ (r=230–300px) rung chuyển màn hình và kích nổ 5 cột lửa Hồng Hoang (r=240–320px), gây True Damage + Thiêu Đốt 60–100% ATK/s.",
+      "skill_description": "Bổ Khai Thiên Phủ (r=260–340px) phát 2 đợt sóng xung kích chấn thiên và kích nổ 5 cột lửa Hồng Hoang (r=260–340px), gây True Damage + Thiêu Đốt 60–100% ATK/s.",
       "base_stats": {
         "atk": 58,
         "atk_pct": 15.0,

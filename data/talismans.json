@@ -8,7 +8,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Thanh kiếm rèn từ thép gió thông thường, nhẹ bén và dễ ngự khí.",
-    "skill": "Phóng loạt Phong Nhận xuyên thấu đội hình và phát nổ Phong Bạo khi va chạm, đồng thời tăng Tốc đánh cho Hero.",
+    "skill": "Phóng 2 đợt (18–26 đạo) Phong Nhận xuyên thấu đội hình và phát nổ Phong Bạo khi va chạm, đồng thời tăng Tốc đánh cho Hero.",
     "stats": {
       "atk": 24,
       "atk_pct": 4.0,
@@ -43,7 +43,9 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "element": "metal",
-    "quality": "low"
+    "quality": "low",
+    "skill_description": "Phóng 2 đợt (18–26 đạo) Phong Nhận xuyên thấu đội hình và phát nổ Phong Bạo khi va chạm, đồng thời tăng Tốc đánh cho Hero.",
+    "skill_name": "Phong Nhận Bạo Vũ"
   },
   {
     "id": 2,
@@ -54,7 +56,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Đao rèn bằng đồng đỏ vùng núi lửa, thân đao luôn ấm nóng tích tụ hỏa kình.",
-    "skill": "Chém hai đạo đao khí chữ X khổng lồ xuyên thấu đội hình; giao điểm bùng phát Hỏa Bạo và thiêu đốt kẻ địch.",
+    "skill": "Chém hai đạo đao khí chữ X khổng lồ xuyên thấu đội hình; giao điểm bùng phát Hỏa Bạo (r=200–288px) và thiêu đốt kẻ địch.",
     "stats": {
       "atk": 25,
       "atk_pct": 4.0,
@@ -89,7 +91,9 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "element": "fire",
-    "quality": "low"
+    "quality": "low",
+    "skill_description": "Chém hai đạo đao khí chữ X khổng lồ xuyên thấu đội hình; giao điểm bùng phát Hỏa Bạo (r=200–288px) và thiêu đốt kẻ địch.",
+    "skill_name": "Xích Viêm Song Trảm"
   },
   {
     "id": 3,
@@ -100,7 +104,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Thương thép luyện qua trăm trận chiến, mũi thương sắc bén phá giáp hộ thân.",
-    "skill": "Đâm mũi thương xuyên tuyến dài 950px và kích nổ chấn động điểm cuối, xuyên giáp mạnh và Phá Giáp -30% DEF.",
+    "skill": "Đâm đại thương xuyên tuyến dài 950px làm vỡ tung hộ giáp địch, nổ chấn động điểm cuối, xuyên 40–60% DEF và Phá Giáp -30% DEF.",
     "stats": {
       "atk": 26,
       "atk_pct": 4.5,
@@ -135,7 +139,9 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "element": "metal",
-    "quality": "low"
+    "quality": "low",
+    "skill_description": "Đâm đại thương xuyên tuyến dài 950px làm vỡ tung hộ giáp địch, nổ chấn động điểm cuối, xuyên 40–60% DEF và Phá Giáp -30% DEF.",
+    "skill_name": "Bách Luyện Xuyên Vân Thương"
   },
   {
     "id": 4,
@@ -181,7 +187,9 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "element": "metal",
-    "quality": "low"
+    "quality": "low",
+    "skill_description": "Kích hoạt khiên sắt bung sóng chấn động đẩy lùi quái theo DEF%, tạo Khiên %MaxHP, tăng DEF và miễn bạo kích.",
+    "skill_name": "Ô Thiết Chấn Hải Bích"
   },
   {
     "id": 5,
@@ -225,7 +233,9 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "element": "water",
-    "quality": "low"
+    "quality": "low",
+    "skill_description": "Thanh tẩy toàn bộ hiệu ứng xấu, hồi tức thì 12–20% MaxHP + hồi mỗi giây, đồng thời bung Thủy Ba đẩy lùi và làm chậm 40%.",
+    "skill_name": "Thủy Ba Tẩy Trần Hoàn"
   },
   {
     "id": 6,
@@ -271,7 +281,9 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "element": "wood",
-    "quality": "low"
+    "quality": "low",
+    "skill_description": "Triệu hồi Kết giới Linh Mộc hồi máu mạnh theo %MaxHP cho Hero, đồng thời dây leo làm chậm 35% và gây độc kẻ địch tiến vào.",
+    "skill_name": "Linh Mộc Hồi Xuân Trận"
   },
   {
     "id": 7,
@@ -282,7 +294,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Chùy nặng nghìn cân phá đá khai sơn, nện đất chấn động uy lực kinh người.",
-    "skill": "Hy sinh 10% MaxHP giáng chùy chấn động diện rộng cực lớn, gây sát thương kép theo MaxHP% + DEF%, hất tung và Choáng.",
+    "skill": "Hy sinh 10% MaxHP giáng chùy chấn động diện rộng (r=280–360px), gây sát thương kép theo MaxHP% + DEF%, đẩy lùi mạnh 175–231px và Choáng.",
     "stats": {
       "atk": 22,
       "atk_pct": 3.5,
@@ -319,7 +331,9 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "element": "earth",
-    "quality": "low"
+    "quality": "low",
+    "skill_description": "Hy sinh 10% MaxHP giáng chùy chấn động diện rộng (r=280–360px), gây sát thương kép theo MaxHP% + DEF%, đẩy lùi mạnh 175–231px và Choáng.",
+    "skill_name": "Liệt Địa Phá Nham Kích"
   },
   {
     "id": 8,
@@ -330,7 +344,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Chùm kim băng tinh xảo ngưng tụ từ sương giá cửu hàn, xuyên thấu cản bước tà ma.",
-    "skill": "Bắn quạt 5–9 Hàn Châm xuyên 2 mục tiêu, nổ sương giá khi chạm gây Đóng Băng 45–70% hoặc Làm Chậm 45%.",
+    "skill": "Bắn 3 đợt quạt (18–30 Hàn Châm) xuyên 2 mục tiêu, nổ mảnh băng khi chạm gây Đóng Băng 45–70% và Làm Chậm 45–65%.",
     "stats": {
       "atk": 20,
       "atk_pct": 3.5,
@@ -363,7 +377,9 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "element": "water",
-    "quality": "low"
+    "quality": "low",
+    "skill_description": "Bắn 3 đợt quạt (18–30 Hàn Châm) xuyên 2 mục tiêu, nổ mảnh băng khi chạm gây Đóng Băng 45–70% và Làm Chậm 45–65%.",
+    "skill_name": "Hàn Băng Thần Châm Trận"
   },
   {
     "id": 9,
@@ -374,7 +390,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Quạt lông dệt bằng tơ mây hỏa diệm, phẩy nhẹ sinh bão lửa thiêu rụi bầy yêu.",
-    "skill": "Quạt ra 5–7 luồng bão lửa rộng 70° tầm 920px, đẩy lùi mạnh và thiêu đốt toàn bộ làn quái phía trước.",
+    "skill": "Quạt 2 đợt (7–9 luồng sóng lửa Phượng Hoàng mỗi đợt) rộng tới 100° tầm 920px, nổ va chạm, đẩy lùi mạnh 130–190px và thiêu đốt.",
     "stats": {
       "atk": 21,
       "atk_pct": 3.5,
@@ -409,7 +425,9 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "element": "fire",
-    "quality": "low"
+    "quality": "low",
+    "skill_description": "Quạt 2 đợt (7–9 luồng sóng lửa Phượng Hoàng mỗi đợt) rộng tới 100° tầm 920px, nổ va chạm, đẩy lùi mạnh 130–190px và thiêu đốt.",
+    "skill_name": "Phần Phong Hỏa Diễm Phiến"
   },
   {
     "id": 10,
@@ -420,7 +438,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Chuông đồng trầm tích từ địa mạch hoàng tuyền, tiếng chuông tịnh hóa tâm thần trừ tà niệm.",
-    "skill": "Chuông Tỏa Hồn giáng xuống tạo 2 đợt sóng âm lan rộng, gây sát thương theo DEF% + ATK%, Choáng và Suy Yếu kẻ địch.",
+    "skill": "Chuông Tỏa Hồn giáng xuống tạo 2 đợt sóng âm xung kích (r=260–380px), gây sát thương theo DEF% + ATK%, Choáng và Suy Yếu kẻ địch.",
     "stats": {
       "spirit": 38,
       "def": 10,
@@ -455,7 +473,9 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "element": "earth",
-    "quality": "low"
+    "quality": "low",
+    "skill_description": "Chuông Tỏa Hồn giáng xuống tạo 2 đợt sóng âm xung kích (r=260–380px), gây sát thương theo DEF% + ATK%, Choáng và Suy Yếu kẻ địch.",
+    "skill_name": "Kim Cang Tỏa Hồn Chung"
   },
   {
     "id": 11,
@@ -466,7 +486,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Ống tên gió thần tốc, xuất tiễn tựa sao băng xé toạc tầng không săn đuổi đầu lĩnh quái.",
-    "skill": "Bắn 5 mũi tên tăng tiến uy lực, tăng +25% tốc chạy; mũi cuối khổng lồ xuyên 2 địch và nổ Bão Gió hất văng.",
+    "skill": "Liên xạ 5 loạt Tật Phong Tiễn hộ phong tăng tiến uy lực, tăng +25% tốc chạy; loạt cuối xuyên 2 địch và nổ Bão Gió hất văng.",
     "stats": {
       "atk": 21,
       "atk_pct": 4.0,
@@ -501,7 +521,9 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "element": "wood",
-    "quality": "low"
+    "quality": "low",
+    "skill_description": "Liên xạ 5 loạt Tật Phong Tiễn hộ phong tăng tiến uy lực, tăng +25% tốc chạy; loạt cuối xuyên 2 địch và nổ Bão Gió hất văng.",
+    "skill_name": "Ngũ Liên Tật Phong Tiễn"
   },
   {
     "id": 12,
@@ -547,7 +569,9 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "element": "earth",
-    "quality": "low"
+    "quality": "low",
+    "skill_description": "Dựng Kết giới Hoàng Thổ tăng mạnh 45–75% DEF trong 6s và phát xung chấn địa mỗi giây theo DEF% làm chậm địch áp sát.",
+    "skill_name": "Hoàng Thổ Phản Giáp Trận"
   },
   {
     "id": 13,
@@ -558,7 +582,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Lôi châm dẫn lôi hỏa cửu thiên, kích phát điện quang bộc liệt truyền sát bầy yêu.",
-    "skill": "Dẫn Xích Lôi Hỏa Kiếp giáng 6–10 tia sét lửa nổ lan toàn tầm 950px; tia cuối giáng Cự Lôi xuống kẻ địch mạnh nhất.",
+    "skill": "Dẫn Xích Lôi Hỏa Kiếp giáng 8–12 tia sét lửa nổ xung kích toàn tầm 950px; tia cuối giáng Cự Lôi xuống kẻ địch mạnh nhất.",
     "stats": {
       "atk": 23,
       "atk_pct": 3.5,
@@ -591,7 +615,9 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "element": "fire",
-    "quality": "low"
+    "quality": "low",
+    "skill_description": "Dẫn Xích Lôi Hỏa Kiếp giáng 8–12 tia sét lửa nổ xung kích toàn tầm 950px; tia cuối giáng Cự Lôi xuống kẻ địch mạnh nhất.",
+    "skill_name": "Xích Lôi Hỏa Kiếp"
   },
   {
     "id": 14,
@@ -602,7 +628,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Cành gai đằng mộc quỷ dị hấp thụ linh khí bồi dưỡng chủ nhân khi gặp hiểm cảnh.",
-    "skill": "Bung Rừng Gai diện rộng trói chân 1.5–2.2s, gây sát thương theo ATK% + MaxHP% và hút máu cứu nguy.",
+    "skill": "Bung lồng Rừng Gai Huyết Mộc (r=250–330px) trói chân 1.5–2.2s, gây sát thương theo ATK% + MaxHP% và hút máu cứu nguy.",
     "stats": {
       "atk": 19,
       "atk_pct": 3.0,
@@ -637,7 +663,9 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "element": "wood",
-    "quality": "low"
+    "quality": "low",
+    "skill_description": "Bung lồng Rừng Gai Huyết Mộc (r=250–330px) trói chân 1.5–2.2s, gây sát thương theo ATK% + MaxHP% và hút máu cứu nguy.",
+    "skill_name": "Linh Đằng Phệ Mệnh Trận"
   },
   {
     "id": 15,
@@ -681,7 +709,9 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "element": "water",
-    "quality": "low"
+    "quality": "low",
+    "skill_description": "4–6 Linh Châu hộ thân xoay quanh Hero, làm chậm địch chạm phải và tự bung Sóng Thủy Triều đẩy lùi mỗi 5 lần chạm hoặc khi HP < 40%.",
+    "skill_name": "Quang Mang Thủy Triều Châu"
   },
   {
     "id": 16,
@@ -692,7 +722,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Thần kiếm đúc từ hàn ngọc ngàn năm nơi vực sâu Bắc Cực cực kỳ buốt giá.",
-    "skill": "Giáng 3 nhịp Băng Kiếm mở rộng liên hoàn (tối đa tới ~390px), đóng băng sâu 2.5–3.8s và kích nổ Băng Toái lên mục tiêu bị đóng băng.",
+    "skill": "Giáng 4 đợt Đại Băng Kiếm đa điểm mở rộng liên hoàn (tới 400–560px), đẩy lùi, đóng băng sâu 2.5–3.8s và kích nổ Băng Toái.",
     "stats": {
       "atk": 36,
       "atk_pct": 8.0,
@@ -729,7 +759,9 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "quality": "mid",
-    "element": "water"
+    "element": "water",
+    "skill_description": "Giáng 4 đợt Đại Băng Kiếm đa điểm mở rộng liên hoàn (tới 400–560px), đẩy lùi, đóng băng sâu 2.5–3.8s và kích nổ Băng Toái.",
+    "skill_name": "Tuyết Lạc Băng Phách Trận"
   },
   {
     "id": 17,
@@ -740,7 +772,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Đao chứa oán niệm và ma khí u ám thu thập từ chiến trường cổ xưa.",
-    "skill": "Phóng 5 đạo Ma Đao hình quạt xuyên thấu tầm 1000px; mỗi nhát trúng nổ Ma Hồn r=95px và khắc Vết Thương Sâu 60–85%.",
+    "skill": "Quét 2 đợt × 5 đạo Ma Đao hình quạt (10 trảm khí) xuyên thấu tầm 1000px; mỗi nhát trúng nổ Ma Hồn r=95px và khắc Vết Thương Sâu 60–85%.",
     "stats": {
       "atk": 35,
       "atk_pct": 8.0,
@@ -777,7 +809,9 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "quality": "mid",
-    "element": "wood"
+    "element": "wood",
+    "skill_description": "Quét 2 đợt × 5 đạo Ma Đao hình quạt (10 trảm khí) xuyên thấu tầm 1000px; mỗi nhát trúng nổ Ma Hồn r=95px và khắc Vết Thương Sâu 60–85%.",
+    "skill_name": "Cửu U Phệ Hồn Ngũ Trảm"
   },
   {
     "id": 18,
@@ -788,7 +822,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Gương bát quái bằng đồng tím hấp thụ linh lôi tầng trời thứ chín.",
-    "skill": "Giáng 3 nhịp Cự Lôi Hàn Thủy (r=220–300px) giật dây chuyền sang 4 mục tiêu lân cận, Tê Liệt 60–90% và Làm Chậm 40%.",
+    "skill": "Giáng 5–6 đợt Cự Lôi Hàn Thủy đa điểm (r=250–330px) giật dây chuyền sang 4 mục tiêu lân cận, Tê Liệt 60–90% và Làm Chậm 40%.",
     "stats": {
       "atk": 32,
       "atk_pct": 6.5,
@@ -823,7 +857,9 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "quality": "mid",
-    "element": "water"
+    "element": "water",
+    "skill_description": "Giáng 5–6 đợt Cự Lôi Hàn Thủy đa điểm (r=250–330px) giật dây chuyền sang 4 mục tiêu lân cận, Tê Liệt 60–90% và Làm Chậm 40%.",
+    "skill_name": "Huyền Minh Lôi Phạt"
   },
   {
     "id": 19,
@@ -834,7 +870,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Lò luyện thu nhỏ chứa địa hỏa hung hãn thiêu đốt vạn vật.",
-    "skill": "Bùng phát Hỏa Bạo tức thì (35% uy lực) đẩy lùi 100px giải vây, rồi duy trì Vòng Lửa (r=260–340px) thiêu đốt 65% uy lực.",
+    "skill": "Bùng phát Hỏa Bạo (35% uy lực) và duy trì Lò Lửa lớn (r=310–406px) thiêu đốt 65% uy lực, mỗi 0.65s tỏa sóng lửa xung kích đẩy lùi 125–173px.",
     "stats": {
       "atk": 34,
       "atk_pct": 6.5,
@@ -871,7 +907,9 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "quality": "mid",
-    "element": "fire"
+    "element": "fire",
+    "skill_description": "Bùng phát Hỏa Bạo (35% uy lực) và duy trì Lò Lửa lớn (r=310–406px) thiêu đốt 65% uy lực, mỗi 0.65s tỏa sóng lửa xung kích đẩy lùi 125–173px.",
+    "skill_name": "Phần Thiên Hỏa Bạo Lô"
   },
   {
     "id": 20,
@@ -919,7 +957,9 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "quality": "mid",
-    "element": "earth"
+    "element": "earth",
+    "skill_description": "Bung Chuông Kim Cương gây sát thương theo DEF% đẩy lùi 140px & Choáng 1.2s, giảm 55–75% sát thương nhận vào và phản đòn.",
+    "skill_name": "Kim Cương Chấn Tâm Kính"
   },
   {
     "id": 21,
@@ -930,7 +970,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Cờ hiệu quấn vải liệm tà phái vương vấn nghìn vạn oan hồn gào thét.",
-    "skill": "Triệu hồi 8–14 Oan Hồn Kim Độc truy đuổi toàn vùng (r=320px), nổ Độc Sương r=110px và Phá Giáp -20% DEF.",
+    "skill": "Triệu hồi 8–14 Oan Hồn Kim Độc truy đuổi diện rộng (r=360–448px), cắn mục tiêu kích nổ Độc Sương r=110px và Phá Giáp -20% DEF.",
     "stats": {
       "spirit": 56,
       "atk": 28,
@@ -967,7 +1007,9 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "quality": "mid",
-    "element": "metal"
+    "element": "metal",
+    "skill_description": "Triệu hồi 8–14 Oan Hồn Kim Độc truy đuổi diện rộng (r=360–448px), cắn mục tiêu kích nổ Độc Sương r=110px và Phá Giáp -20% DEF.",
+    "skill_name": "Thực Cốt Kim Độc Trận"
   },
   {
     "id": 22,
@@ -1015,7 +1057,9 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "quality": "mid",
-    "element": "wood"
+    "element": "wood",
+    "skill_description": "Thanh Mộc Long bảo hộ Hero bằng Khiên 25–40% MaxHP, hồi 4–6% MaxHP/s và quét 3 nhịp Long Quyển gây sát thương theo MaxHP% + đẩy lùi.",
+    "skill_name": "Thần Mộc Long Hộ"
   },
   {
     "id": 23,
@@ -1063,7 +1107,9 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "quality": "mid",
-    "element": "water"
+    "element": "water",
+    "skill_description": "Phóng 7–10 Thất Tinh Hàn Kiếm xuyên 2 mục tiêu tầm 1050px; kiếm cuối Bắc Đẩu kích nổ Tinh Vân Thủy Bạo r=220px.",
+    "skill_name": "Thất Tinh Huyền Thủy Kiếm"
   },
   {
     "id": 24,
@@ -1074,7 +1120,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Sợi dây thừng dệt bằng gân yêu vương và tơ thiên tằm chắc chắn.",
-    "skill": "Tung Đại Võng Xích Viêm r=260–340px trói tối đa 12–20 kẻ địch (ưu tiên Boss), kéo nhẹ vào tâm, Câm Lặng và Thiêu Đốt.",
+    "skill": "Tung Đại Võng Xích Viêm r=300–388px khóa 12–20 kẻ địch (ưu tiên Boss), nổ xích lửa kéo vào tâm 70–110px, quấn dây Trói Chân, Phong Ấn và Thiêu Đốt.",
     "stats": {
       "spirit": 52,
       "atk_pct": 6.0,
@@ -1111,7 +1157,9 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "quality": "mid",
-    "element": "fire"
+    "element": "fire",
+    "skill_description": "Tung Đại Võng Xích Viêm r=300–388px khóa 12–20 kẻ địch (ưu tiên Boss), nổ xích lửa kéo vào tâm 70–110px, quấn dây Trói Chân, Phong Ấn và Thiêu Đốt.",
+    "skill_name": "Xích Viêm Khốn Yêu Võng"
   },
   {
     "id": 25,
@@ -1122,7 +1170,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Đại ấn ngưng tụ trọng lượng của cả một ngọn núi linh thiêng hùng vĩ.",
-    "skill": "Giáng Đại Ấn tạo 2 vòng địa chấn liên hoàn (r=280–360px), gây sát thương kép DEF% + ATK%, Choáng 1.4–2.2s, hất văng và Làm Chậm.",
+    "skill": "Giáng Đại Ấn khổng lồ tạo 2 đợt sóng địa chấn liên hoàn (r=330–426px), gây sát thương kép DEF% + ATK%, Choáng 1.4–2.2s, hất văng 160–216px và Làm Chậm.",
     "stats": {
       "hp": 580,
       "hp_pct": 9.5,
@@ -1161,7 +1209,9 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "quality": "mid",
-    "element": "earth"
+    "element": "earth",
+    "skill_description": "Giáng Đại Ấn khổng lồ tạo 2 đợt sóng địa chấn liên hoàn (r=330–426px), gây sát thương kép DEF% + ATK%, Choáng 1.4–2.2s, hất văng 160–216px và Làm Chậm.",
+    "skill_name": "Thái Sơn Song Chấn Ấn"
   },
   {
     "id": 26,
@@ -1211,7 +1261,9 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "quality": "high",
-    "element": "metal"
+    "element": "metal",
+    "skill_description": "Phóng 6–9 đạo Kiếm Khí xuyên 100% DEF phủ toàn chiến trường; kết liễu creep <= 18–28% HP và tăng mạnh sát thương lên Boss < 40% HP.",
+    "skill_name": "Tru Tiên Khai Thiên Trảm"
   },
   {
     "id": 27,
@@ -1261,7 +1313,9 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "quality": "high",
-    "element": "earth"
+    "element": "earth",
+    "skill_description": "Đông Hoàng Chung rơi xuống tạo Khiên Hỗn Độn 20–32% MaxHP và 3 đợt sóng định trụ gần trọn màn hình (r=560–720px), scale theo DEF% + ATK%.",
+    "skill_name": "Hỗn Độn Trấn Thiên Chung"
   },
   {
     "id": 28,
@@ -1311,7 +1365,9 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "quality": "high",
-    "element": "water"
+    "element": "water",
+    "skill_description": "Chuyển hóa 65–85% sát thương nhận vào thành Hồi Máu và phóng 8–12 tia Bát Quái True Damage; mỗi 1.5s chủ động phát Vòng Thái Cực đẩy lùi theo MaxHP%.",
+    "skill_name": "Âm Dương Bát Quái Nghịch Chuyển"
   },
   {
     "id": 29,
@@ -1322,7 +1378,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Bức họa tiên giới vô tận chứa đựng non sông cẩm tú tự thành một tiểu thế giới.",
-    "skill": "Trải Họa Quyển nuốt trọn trung tâm chiến trường (r=380–500px), hút 4 nhịp, giáng 3 đỉnh Sơn Nhạc, trói rễ và suy yếu vĩnh viễn 25–40%.",
+    "skill": "Trải Họa Quyển khổng lồ bao trùm chiến trường (r=480–620px), hút xoáy 4 nhịp, giáng 5 đỉnh Sơn Nhạc, trói rễ và suy yếu vĩnh viễn 25–40%.",
     "stats": {
       "atk": 48,
       "atk_pct": 12.0,
@@ -1361,7 +1417,9 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "quality": "high",
-    "element": "wood"
+    "element": "wood",
+    "skill_description": "Trải Họa Quyển khổng lồ bao trùm chiến trường (r=480–620px), hút xoáy 4 nhịp, giáng 5 đỉnh Sơn Nhạc, trói rễ và suy yếu vĩnh viễn 25–40%.",
+    "skill_name": "Sơn Hà Họa Quyển Trấn Thế"
   },
   {
     "id": 30,
@@ -1372,7 +1430,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Cây rìu khai thiên lập địa khai mở hồng hoang, sở hữu sức mạnh phá vỡ mọi quy tắc giới hạn.",
-    "skill": "Bổ Khai Thiên Phủ (r=230–300px) rung chuyển màn hình và kích nổ 5 cột lửa Hồng Hoang (r=240–320px), gây True Damage + Thiêu Đốt 60–100% ATK/s.",
+    "skill": "Bổ Khai Thiên Phủ (r=260–340px) phát 2 đợt sóng xung kích chấn thiên và kích nổ 5 cột lửa Hồng Hoang (r=260–340px), gây True Damage + Thiêu Đốt 60–100% ATK/s.",
     "stats": {
       "atk": 58,
       "atk_pct": 15.0,
@@ -1413,6 +1471,8 @@
     "severe_repair_item_id": "talisman_heavenly_crystal",
     "severe_repair_item_quantity": 2,
     "quality": "high",
-    "element": "fire"
+    "element": "fire",
+    "skill_description": "Bổ Khai Thiên Phủ (r=260–340px) phát 2 đợt sóng xung kích chấn thiên và kích nổ 5 cột lửa Hồng Hoang (r=260–340px), gây True Damage + Thiêu Đốt 60–100% ATK/s.",
+    "skill_name": "Hồng Hoang Khai Thiên Phủ"
   }
 ]

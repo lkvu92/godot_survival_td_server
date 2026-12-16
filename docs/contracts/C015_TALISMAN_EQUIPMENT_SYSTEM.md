@@ -1,5 +1,9 @@
 # C015 — Talisman low-tier balance
 
+## Addendum 1.21.1 (2026-12-16) — C311 v1.1.0 Full Talisman & VFX Overhaul Cross-Reference
+
+Superseded baseline low/mid/high talisman stats, scaling, ranges, and Option A element alignments (`#13, #18, #21, #23, #24`) per [C311_TALISMAN_OVERHAUL.md](C311_TALISMAN_OVERHAUL.md) v1.1.0. Adds `%` passive equipment stats (`atk_pct`, `hp_pct`, `def_pct`, `crit_rate`, `crit_damage`), `spirit` amplification (`+0.15%/pt`, cap `+45%`), `damage_scaling` multi-stat scaling with Boss caps, 9-sheet shared composable VFX pack (`shared/` including `talisman_shared_armor_shatter`), 7 redesigned low-tier sheets (`c311_v2/*_v2.png` replacing removed legacy PNGs), multi-wave volleys (`#1, #8, #9`), and `Projectile` peak-frame looping (`2..5`).
+
 ## Addendum 1.20.0 (2026-12-02)
 
 | Version | Date | Change |

@@ -1,6 +1,6 @@
 # C230 — Pháp Bảo Trung phẩm: 31 tầng và effect gameplay
 
-Version: 1.2.0 | Status: ACTIVE | Updated: 2026-12-02
+Version: 1.3.1 | Status: ACTIVE | Updated: 2026-12-16
 
 ## Scope và nguồn chuẩn
 
@@ -10,20 +10,20 @@ Triển khai ID 16–25 theo hình thực tế và kế hoạch `client/docs/rep
 
 Contract và `description`, `description_rows` top-level/từng level trong seed phải cập nhật trước runtime. Mô tả trang bị `talismans.skill` và `items.attributes.skill_description` đồng bộ. Tham số/nội dung dưới đây thay các mô tả cũ của Trung phẩm trong C015; C137 giữ nhận diện ID 16 và các skill phẩm cao.
 
-| ID | Damage L1–L5 | Effect và timing |
-|---|---|---|
-| 16 | 120/150/180/210/240% | Giữ runtime ice: kiếm 30%, cụm băng 70%, freeze 3s; sửa frame/pivot theo kích thước thực. |
-| 17 | 150/165/180/195/210% | Trảm xuyên, một hit/target; deep_wound 50%/4s ở hit. Hai vết nứt và hồn chỉ cosmetic. |
-| 18 | 180/195/210/225/240% | Cột 2/3 đơn mục tiêu tại 0.25s; flash 1/6 AOE; điện lan 1/6 chia 3 tick. Cột roll paralyze 35%/0.5s một lần. |
-| 19 | 240/255/270/285/300% | Vòng lửa 4s theo hero, áp burn 4s một lần/target/cast; toàn budget là burn 8 tick 0.5s, không direct AOE. |
-| 20 | 0 | Chuông hình thành 0.12s: damage_reduction 50% + control_immune 4s. Sen và phù chỉ cosmetic. |
-| 21 | 110/125/140/155/170% | Tối đa 3 target; direct 50/110 budget, poison 60/110 trong 4 tick 1s. Pool cosmetic; dấu độc theo status. |
-| 22 | 0 | Tại 0.3s: shield 15% Max HP/3s, regen 2% Max HP/s ×3. Không damage, root hoặc hút mana. |
-| 23 | 180/195/210/225/240% | 7 kiếm, cách 0.12s, trọng số 1..7 chia 28; mỗi kiếm một hit, burst cosmetic. |
-| 24 | 80/90/100/110/120% | Tối đa 3 target, hit tại 0.33s; root 1.2s + silence 2s. Không biến root/silence thành stun. |
-| 25 | 180/195/210/225/240% | Ấn 60% tại 0.38s; vòng quét 40%, một hit/target; stun 0.6s + knockback 60 tại vòng chạm. |
+| ID  | Damage L1–L5         | Effect và timing                                                                                                |
+| --- | -------------------- | --------------------------------------------------------------------------------------------------------------- |
+| 16  | 140/170/200/230/260% | Ice: kiếm 30%, băng trồi 70% (`r=100–140px`), đóng băng 2.5–3.8s; CD 30–26s.                                    |
+| 17  | 160/190/220/250/280% | Trảm xuyên (`width 44–60px`), một hit/target; deep_wound 50–70% trong 4–6s.                                     |
+| 18  | 190/225/260/295/330% | Cột `phase_ratios[0]` (2/3) + flash (1/6) + điện trường 3 tick (`r=110–150px`); paralyze 35–55% trong 0.5–0.9s. |
+| 19  | 240/270/300/330/360% | Vòng lửa `r=140–180px` theo hero, áp burn 4–6s (8–12 tick 0.5s); toàn budget là burn, không direct AOE.         |
+| 20  | 0                    | Chuông hình thành 0.12s: damage_reduction 45–65% + control_immune 4–5.6s.                                       |
+| 21  | 130/155/180/205/230% | Tối đa 3–5 target (`r=160–220px`); `direct_ratio` 45% + `poison_ratio` 55% trong 4 tick 1s.                     |
+| 22  | 0                    | Tại 0.3s: shield 15–27% Max HP, regen 2–3.6% Max HP/s trong 3–5s.                                               |
+| 23  | 190/225/260/295/330% | 7 kiếm, cách 0.12s, trọng số `shot_weights` (`1..7`); `speed` 900–1060px/s, `width` 20–28px.                    |
+| 24  | 100/120/140/160/180% | Tối đa 3–5 target (`r=100–140px`); root 1.2–2.0s + silence 2.0–3.2s.                                            |
+| 25  | 190/225/260/295/330% | Ấn 60% tại 0.38s + vòng quét 40% (`r=140–180px`); stun 0.6–1.0s + knockback 60–92px.                            |
 
-Cooldown mới ID 17–25: 30/29/28/27/26s; ID 16 giữ curve hiện tại để hồi quy. Mọi phần damage tính theo ATK chiến đấu cuối, qua DEF/crit/resistance và element chuẩn; không nhân độ bền lần hai. Chance effect qua EffectService đúng một lần, kháng/immunity/boss duration giữ luật chung.
+Cooldown ID 16–25 đồng bộ 30/29/28/27/26s (kích hoạt Tầng 1–5 theo cấp trang bị 1/6/11/16/21). `SkillManager.try_cast()` validate qua `MidTierTalismanCast.valid_config()` cho 9 behavior Trung phẩm và `MidTierTalismanCast` đọc `phase_ratios`, `direct_ratio`, `shot_weights` trực tiếp từ `cast_config`. Mọi phần damage tính theo chỉ số chiến đấu cuối (qua `SkillValueService.get_talisman_stat_amount`). Chance effect qua EffectService đúng một lần, kháng/immunity/boss duration giữ luật chung.
 
 ## Schema và API
 
@@ -52,10 +52,13 @@ Không đổi RPC hoặc payload C015. Snapshot server đầu trận quyết đ�
 
 ## Changelog
 
-| Version | Date | Change |
-|---|---|---|
+| Version | Date       | Change                                                                                                                                                                                                                         |
+| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1.3.1   | 2026-12-16 | C311.1 Visual Polish: `#17` 2 waves × 5 nether slashes; `#18` redesigned `main_violet_lightning_pillar_effect.png` (`cycle: 0.48s, hold: false`) + 5–6 multi-point strikes & chain; `#19` `r=310–406px` + outward fire shockwaves; `#21` 8–14 wraiths + venom detonations; `#24` 3 redesigned fiery rope/chain/coil sheets (`r=300–388px`); `#25` 2 seismic shockwave rings + stamped golden seal. |
+| 1.3.0   | 2026-12-16 | C311 Full Talisman Overhaul: allow optional shared `bonus_layers` alongside 3 base layers, `shot_count >= 7` on `#23`, `damage_scaling` (`DEF%`/`MaxHP%` + Boss cap), Option A element alignments (`#18, #21, #23, #24`), expanded radii/targets, and shockwave/impact VFX. See [C311_TALISMAN_OVERHAUL.md](C311_TALISMAN_OVERHAUL.md). |
 | 1.2.0 | 2026-12-02 | Tuned #16-19 and #22 across all five tiers. |
-| 1.0.0 | 2026-10-27 | Docs và mô tả trước runtime; 31 tầng Trung phẩm, effect thật và scope DOT/shield. |
+| 1.1.0   | 2026-11-19 | Tăng tiến 5 tầng cho toàn bộ Trung phẩm (#16–#25 gồm cả #20/#22); `try_cast` hỗ trợ validation 9 behavior Trung phẩm; đọc `phase_ratios`/`direct_ratio`/`shot_weights` từ config; Dual-Description & `Lv.1/6/11/16/21` unlock. |
+| 1.0.0   | 2026-10-27 | Docs và mô tả trước runtime; 31 tầng Trung phẩm, effect thật và scope DOT/shield.                                                                                                                                              |
 
 ## Kết quả triển khai
 
