@@ -272,8 +272,8 @@
         "icon_type": "pack",
         "icon_key": "daily_deal",
         "badge": "30 NGÀY",
-        "desc": "Mỗi ngày: 5 Vé Càn Quét + 50 Gem + 25.000 Vàng + 15 Thể Lực trong 30 ngày; không cộng dồn ngày bỏ lỡ.",
-        "reward_summary": "Mỗi ngày: 5 Vé Càn Quét + 50 Gem + 25.000 Vàng + 15 Thể Lực (30 ngày)"
+        "desc": "Mỗi ngày: 5 Vé Càn Quét + 50 Đá Quý + 25.000 Vàng + 15 Thể Lực trong 30 ngày; không cộng dồn ngày bỏ lỡ.",
+        "reward_summary": "Mỗi ngày: 5 Vé Càn Quét + 50 Đá Quý + 25.000 Vàng + 15 Thể Lực (30 ngày)"
       },
       {
         "id": "flash_sale",
@@ -352,8 +352,8 @@
         "icon_type": "pack",
         "icon_key": "flash_sale",
         "badge": "SỰ KIỆN",
-        "desc": "Mỗi ngày: 1 Cường Hóa Phù + 1 Ngộ Đạo Phù + 1 Thẻ EXP +10% + 100 Gem + 50.000 Vàng + 30 Thể Lực + 10 Vé Càn Quét trong 30 ngày; không cộng dồn ngày bỏ lỡ.",
-        "reward_summary": "Mỗi ngày: 1 Cường Hóa Phù + 1 Ngộ Đạo Phù + 1 Thẻ EXP +10% + 100 Gem + 50.000 Vàng + 30 Thể Lực + 10 Vé Càn Quét (30 ngày)"
+        "desc": "Mỗi ngày: 1 Cường Hóa Phù + 1 Ngộ Đạo Phù + 1 Thẻ EXP +10% + 100 Đá Quý + 50.000 Vàng + 30 Thể Lực + 10 Vé Càn Quét trong 30 ngày; không cộng dồn ngày bỏ lỡ.",
+        "reward_summary": "Mỗi ngày: 1 Cường Hóa Phù + 1 Ngộ Đạo Phù + 1 Thẻ EXP +10% + 100 Đá Quý + 50.000 Vàng + 30 Thể Lực + 10 Vé Càn Quét (30 ngày)"
       }
     ],
     "resources": [

@@ -7,10 +7,16 @@ for(const file of ['character_repository','monetization_rpc','mailbox'])vm.runIn
 const fn=n=>vm.runInContext(n,c),copy=v=>JSON.parse(JSON.stringify(v)),store=new Map();
 const key=r=>r.userId+'/'+r.collection+'/'+r.key;
 let serial=0;
+let craftCost=100;
+c.parseJsonb=v=>v;
 const base={sqlQuery(sql,args){
+ if(sql.includes("SELECT value FROM game_config WHERE key = 'progression'"))return [{value:{talisman_system:{qualities:{mid:{craft_fragments:craftCost}}}}}];
+ if(sql.includes("SELECT attributes FROM game_items"))return [{attributes:{quality:'mid'}}];
+ if(sql.includes('FROM game_items')&&/^talisman_fragment_(23|24)$/.test(args[0]))return [{id:args[0],stackable:true,max_stack:999999}];
+ if(sql.includes('FROM game_items')&&args[0]==='talisman_24')return [{id:args[0],stackable:false,max_stack:1}];
  if(sql.includes('sha256'))return[{hash:crypto.createHash('sha256').update(args[0]).digest('hex')}];
  if(sql.includes('FROM game_arcs'))return[{display_name:'Arc Test'}];
- if(sql.includes('FROM game_items'))return args[0]==='ticket'?[{id:'ticket',stackable:true,max_stack:999}]:[];
+ if(sql.includes('FROM game_items'))return args[0]==='ticket'?[{id:'ticket',stackable:true,max_stack:999}]:args[0]==='talisman_23'?[{id:args[0],stackable:false,max_stack:1}]:[];
  if(sql.includes('FROM game_heroes'))return args[0]==='hero_5'?[{id:'hero_5'}]:[];if(sql.includes("FROM storage WHERE collection='player_mail'")&&sql.includes('ORDER BY key LIMIT 26'))return[...store.values()].filter(r=>r.collection==='player_mail'&&r.userId===args[0]&&r.key.startsWith(args[1])&&r.key>args[3]&&!r.value.deleted_at_ms&&(r.value.purge_at_ms===null||r.value.purge_at_ms>args[2])).sort((a,b)=>a.key.localeCompare(b.key)).slice(0,26).map(r=>({key:r.key.slice(args[1].length),value:copy(r.value)}));
  throw Error('Unexpected SQL '+sql);
 },storageRead(refs){return refs.map(r=>store.get(key(r))).filter(Boolean).map(copy);},
@@ -132,3 +138,63 @@ assert.equal(claim(passMail).success,true);
 assert.equal(read('player_profiles','main').value.exp,passBefore+100,'fixed boss pass EXP must bypass the server multiplier');
 assert.equal(claim(passMail).already_claimed,true);
 console.log('PASS C308 boss pass mail: fixed EXP and one-time claim');
+for(const file of ['inventory_rpc','daily_checkin_rpc','event_service_rpc'])
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'../nakama/data/modules/build',file+'.js'),'utf8'),c);
+const tal={type:'item',id:'talisman_23',amount:1};
+const firstTal=deliver({source_id:'gift:tal1',attachments:[tal]}).id;
+assert.equal(claim(firstTal).success,true);
+assert.equal(claim(firstTal).already_claimed,true);
+const secondTal=deliver({source_id:'gift:tal2',attachments:[input.attachments[0],tal]}).id;
+const beforeTal=JSON.stringify([...store]);
+craftCost=0;
+assert.equal(claim(secondTal).code,'TALISMAN_CONFIG_INVALID');
+assert.equal(JSON.stringify([...store]),beforeTal);
+craftCost=100;
+const goldBefore=read('player_profiles','main').value.resources.gold;
+const resultTal=claim(secondTal);
+assert.equal(resultTal.success,true);
+assert.equal(read('player_profiles','main').value.resources.gold,goldBefore+7);
+const countTal=id=>fn('talismanItemQuantity')(read('player_inventory','items').value.items,id);
+assert.equal(countTal(tal.id),1);
+assert.equal(countTal('talisman_fragment_23'),100);
+assert.deepEqual(copy(resultTal.mail.attachments[1]),{type:'item',id:'talisman_fragment_23',amount:100});
+assert.deepEqual(copy(read('player_mail_deliveries',secondTal).value.asset_changes[1]),
+ {type:'item',id:'talisman_fragment_23',delta:100,balance_after:100});
+craftCost=75;
+assert.equal(claim(secondTal).already_claimed,true);
+assert.equal(countTal('talisman_fragment_23'),100);
+const tal24={...tal,id:'talisman_24'};
+const batch=deliver({source_id:'gift:batch',attachments:[tal24,{...tal24,amount:2}]}).id;
+assert.equal(claim(batch).success,true);
+assert.equal(countTal('talisman_24'),1);
+assert.equal(countTal('talisman_fragment_24'),150);
+const purchaseTal=()=>fn('applyPurchaseStorageRewards')(nk,userId,'purchase-tal','product-tal','consumable',
+ [{reward_type:'item',reward_id:tal.id,quantity:1}]);
+assert.equal(purchaseTal().rewards[0].reward_id,'talisman_fragment_23');
+purchaseTal();
+assert.equal(countTal('talisman_fragment_23'),175);
+for(const name of ['checkinApplyGrants','eventApplyGrants']){
+ const items=[{item_id:tal.id,quantity:1,is_equipped:true}];
+ const issued=fn(name)(nk,{},items,[{...tal,amount:2}]);
+ assert.deepEqual(copy(issued),[{type:'item',id:'talisman_fragment_23',amount:150}]);
+ assert.equal(items[1].quantity,150);
+}
+for(const grant of [
+ (items,id,n)=>fn('serverGrantInventoryItem')(nk,items,id,n),
+ (items,id,n)=>fn('checkinGrantItem')(items,id,n),
+ (items,id,n)=>fn('eventGrantItem')(nk,items,id,n),
+ (items,id,n)=>{try{fn('addStoreInventoryItem')(nk,items,id,n);return true;}catch(e){assert.match(e.message,/TALISMAN_/);return false;}}
+]){
+ const rows=[];
+ assert.equal(grant(rows,tal.id,2),false);
+ assert.equal(rows.length,0);
+ assert.equal(grant(rows,tal.id,1),true);
+ for(const equipped of [true,false]){
+  rows[0].is_equipped=equipped;
+  const saved=JSON.stringify(rows);
+  assert.equal(grant(rows,tal.id,1),false);
+  assert.equal(JSON.stringify(rows),saved);
+ }
+}
+assert.equal(fn('talismanGrantError')([],'talisman_fragment_23',100),'');
+console.log('PASS C284 unique grants, craft-cost conversion, atomic mixed mail and replay');

@@ -7326,6 +7326,7 @@ function eventRecord(nk, userId, triggerType, amount, context, idempotencyKey) {
   }
 }
 function eventGrantItem(nk, items, itemId, amount) {
+  if (/^talisman_[1-9][0-9]*$/.test(itemId) && talismanGrantError(items, itemId, amount)) return false;
   if (!itemId || amount <= 0 || nk.sqlQuery("SELECT id FROM game_items WHERE id = $1", [itemId]).length === 0) return false;
   const existing = items.find((entry) => entry && String(entry.item_id || "") === itemId && entry.unique !== true);
   if (existing) existing.quantity = Math.max(0, Number(existing.quantity || 0)) + amount;
@@ -7355,8 +7356,13 @@ function eventApplyGrants(nk, profile, items, grants) {
         if (pool.length === 0) return null;
         id = String(pool[Math.floor(Math.random() * pool.length)] || "");
       }
-      if (!eventGrantItem(nk, items, id, amount)) return null;
-      issued.push({ type: "item", id, amount });
+      const reward = { type: "item", id, amount };
+      const grants2 = /^talisman_[1-9][0-9]*$/.test(id) ? talismanRewardPlan(nk, items, [reward]) : [reward];
+      if (!grants2) return null;
+      for (const line of grants2) {
+        if (!eventGrantItem(nk, items, line.id, line.amount)) return null;
+        issued.push(line);
+      }
     } else return null;
   }
   return issued;
@@ -7503,7 +7509,7 @@ function eventClaimPlan(ctx, nk, payload, operation) {
   const tracks = eventRewardTracks(quest);
   const vipEligible = tracks.vip.grants.length > 0 && Number(profile.vip || 0) >= Number(tracks.vip.required_vip || 1);
   if (operation && requestedTrack === "vip" && !vipEligible) {
-    return JSON.stringify({ success: false, code: "VIP_REQUIRED", message: "Ch?a ?? ?i?u ki?n nh?n th??ng VIP" });
+    return JSON.stringify({ success: false, code: "VIP_REQUIRED", message: "Ch\u01B0a \u0111\u1EE7 \u0111i\u1EC1u ki\u1EC7n nh\u1EADn th\u01B0\u1EDFng VIP" });
   }
   const track = vipEligible ? "vip" : "normal";
   const grants = track === "normal" ? tracks.normal : tracks.vip.grants;
@@ -8059,7 +8065,7 @@ function eventEnrichGrants(grants, itemMap) {
         type: "resource",
         id,
         amount,
-        item_display_name: id === "gems" ? "Ng\u1ECDc Ti\xEAn (Gems)" : "Linh Th\u1EA1ch (Gold)",
+        item_display_name: id === "gems" ? "\u0110\xE1 Qu\xFD" : "V\xE0ng",
         item_rarity: id === "gems" ? "epic" : "rare"
       };
     }
@@ -8067,7 +8073,7 @@ function eventEnrichGrants(grants, itemMap) {
       return {
         type: "stamina",
         amount,
-        item_display_name: "Th\u1EC3 L\u1EF1c (Stamina)",
+        item_display_name: "Th\u1EC3 L\u1EF1c",
         item_rarity: "uncommon"
       };
     }
@@ -13662,7 +13668,46 @@ function talismanCharmMultiplier(nk) {
   if (String(attrs.upgrade_context || "") !== "talisman") return 1;
   return Math.max(1, Number(attrs.success_rate_multiplier || 1));
 }
+function talismanCraftRecipe(nk, talismanId, attrs) {
+  const quality = String(attrs.quality || (talismanId <= 15 ? "low" : talismanId <= 25 ? "mid" : "high"));
+  const qualityCfg = talismanJsonObject(talismanJsonObject(talismanConfig(nk).qualities)[quality]);
+  const fragmentQuantity = qualityCfg.craft_fragments;
+  if (!Number.isSafeInteger(fragmentQuantity) || fragmentQuantity < 1) return null;
+  return { qualityCfg, fragmentId: "talisman_fragment_" + talismanId, fragmentQuantity };
+}
+function talismanRewardPlan(nk, items, rewards) {
+  const owned = new Set(items.map((row) => row && row.item_id));
+  const result = [];
+  for (const reward of rewards) {
+    if (reward.type !== "item" || !/^talisman_[1-9][0-9]*$/.test(reward.id)) {
+      result.push(reward);
+      continue;
+    }
+    let copies = reward.amount;
+    if (!Number.isSafeInteger(copies) || copies < 1) return null;
+    if (!owned.has(reward.id)) {
+      owned.add(reward.id);
+      result.push({ type: "item", id: reward.id, amount: 1 });
+      copies--;
+    }
+    if (!copies) continue;
+    const rows = nk.sqlQuery("SELECT attributes FROM game_items WHERE id = $1 AND category = 'talisman'", [reward.id]);
+    if (rows.length !== 1) return null;
+    const recipe = talismanCraftRecipe(nk, Number(reward.id.slice(9)), talismanJsonObject(rows[0].attributes));
+    if (!recipe) return null;
+    const amount = copies * recipe.fragmentQuantity;
+    if (!Number.isSafeInteger(amount) || amount > 999999999) return null;
+    result.push({ type: "item", id: recipe.fragmentId, amount });
+  }
+  return result;
+}
+function talismanGrantError(items, itemId, quantity) {
+  if (!/^talisman_[1-9][0-9]*$/.test(itemId)) return "";
+  if (quantity !== 1) return "TALISMAN_QUANTITY_INVALID";
+  return items.some((entry) => entry && entry.item_id === itemId) ? "TALISMAN_ALREADY_OWNED" : "";
+}
 function serverGrantInventoryItem(nk, items, itemId, quantity) {
+  if (talismanGrantError(items, itemId, quantity)) return false;
   if (!itemId || quantity <= 0) return false;
   const rows = nk.sqlQuery("SELECT stackable, max_stack FROM game_items WHERE id = $1", [itemId]);
   const isFragment = /^talisman_fragment_([1-9]|[12][0-9]|30)$/.test(itemId);
@@ -14194,7 +14239,7 @@ const talismanAction = (ctx, _logger, nk, payload) => {
     if (!Number.isSafeInteger(totalPrice) || totalPrice <= 0 || !Number.isSafeInteger(totalGrantQuantity) || totalGrantQuantity <= 0) return JSON.stringify({ success: false, message: "S\u1ED1 l\u01B0\u1EE3ng mua v\u01B0\u1EE3t gi\u1EDBi h\u1EA1n an to\xE0n" });
     const balance = Number(resources[currency] || 0);
     if (!Number.isSafeInteger(balance) || balance < 0) return JSON.stringify({ success: false, message: "S\u1ED1 d\u01B0 kh\xF4ng h\u1EE3p l\u1EC7; vui l\xF2ng \u0111\u1ED3ng b\u1ED9 l\u1EA1i h\u1ED3 s\u01A1" });
-    if (balance < totalPrice) return JSON.stringify({ success: false, message: currency === "gold" ? "Kh\xF4ng \u0111\u1EE7 V\xE0ng" : "Kh\xF4ng \u0111\u1EE7 Gem" });
+    if (balance < totalPrice) return JSON.stringify({ success: false, message: currency === "gold" ? "Kh\xF4ng \u0111\u1EE7 V\xE0ng" : "Kh\xF4ng \u0111\u1EE7 \u0110\xE1 Qu\xFD" });
     if (!serverGrantInventoryItem(nk, items, requestedItemId, totalGrantQuantity)) {
       return JSON.stringify({ success: false, message: "Kh\xF4ng th\u1EC3 c\u1EA5p v\u1EADt ph\u1EA9m" });
     }
@@ -14219,11 +14264,9 @@ const talismanAction = (ctx, _logger, nk, payload) => {
     const rows = nk.sqlQuery("SELECT attributes FROM game_items WHERE id = $1 AND category = 'talisman'", [itemId]);
     if (rows.length === 0) return JSON.stringify({ success: false, message: "Kh\xF4ng t\xECm th\u1EA5y Ph\xE1p B\u1EA3o trong danh m\u1EE5c" });
     const attrs = talismanJsonObject(rows[0].attributes);
-    const quality = String(attrs.quality || (talismanId <= 15 ? "low" : talismanId <= 25 ? "mid" : "high"));
-    const qualities = talismanJsonObject(talismanConfig(nk).qualities);
-    const qualityCfg = talismanJsonObject(qualities[quality]);
-    const fragmentId = `talisman_fragment_${talismanId}`;
-    const fragmentQuantity = Math.max(1, Number(qualityCfg.craft_fragments || 100));
+    const recipe = talismanCraftRecipe(nk, talismanId, attrs);
+    if (!recipe) return JSON.stringify({ success: false, code: "TALISMAN_CONFIG_INVALID", message: "C?u h?nh gh?p Ph?p B?o kh?ng h?p l?." });
+    const { qualityCfg, fragmentId, fragmentQuantity } = recipe;
     const goldCost = Math.max(0, Number(qualityCfg.craft_gold || 0));
     const quote = {
       fragment_id: fragmentId,
@@ -14262,8 +14305,45 @@ const talismanAction = (ctx, _logger, nk, payload) => {
   } else if (action === "equip") {
     if (talismanId > 0 && !target) return JSON.stringify({ success: false, message: "Ch\u01B0a s\u1EDF h\u1EEFu Ph\xE1p B\u1EA3o n\xE0y" });
     for (const entry of items) {
-      if (entry && /^talisman_[0-9]+$/.test(String(entry.item_id || ""))) {
+      if (!entry || typeof entry !== "object") continue;
+      if (/^talisman_[0-9]+$/.test(String(entry.item_id || ""))) {
         entry.is_equipped = talismanId > 0 && entry === target;
+      } else if (Object.prototype.hasOwnProperty.call(entry, "is_equipped")) {
+        delete entry.is_equipped;
+      }
+    }
+    if (talismanId > 0 && target && Number(target.quantity) === 1) {
+      const needId = typeof target.instance_id !== "string" || !target.instance_id.length;
+      const needDur = !Object.prototype.hasOwnProperty.call(target, "durability") || target.durability === void 0;
+      const needLvl = !Object.prototype.hasOwnProperty.call(target, "level") || target.level === void 0;
+      if (needId || needDur || needLvl) {
+        const catRows = nk.sqlQuery("SELECT attributes FROM game_items WHERE id = $1 AND category = 'talisman'", [itemId]);
+        if (catRows.length === 0) return JSON.stringify({ success: false, message: "Kh\xF4ng t\xECm th\u1EA5y Ph\xE1p B\u1EA3o trong danh m\u1EE5c" });
+        const catAttrs = talismanJsonObject(catRows[0].attributes);
+        if (needId) {
+          const existingIds = /* @__PURE__ */ new Set();
+          for (const entry of items) {
+            if (entry && entry !== target && typeof entry.instance_id === "string" && entry.instance_id.length > 0) {
+              existingIds.add(entry.instance_id);
+            }
+          }
+          const scope = typeof characterContext === "function" ? characterContext(nk) : null;
+          const prefix = scope ? `${scope.serverId}:g${scope.generation}:` : "";
+          let candidate = `legacy:${prefix}${ctx.userId}:${itemId}`;
+          if (candidate.length > 160 || existingIds.has(candidate)) {
+            let seq = Math.max(0, items.indexOf(target));
+            do {
+              candidate = `talisman_${ctx.userId}_${Date.now()}_${seq++}`;
+            } while (existingIds.has(candidate));
+          }
+          target.instance_id = candidate;
+        }
+        if (needDur) {
+          const maxDur = Math.max(1, Math.min(100, Math.floor(Number(catAttrs.max_durability || 100))));
+          target.durability = maxDur;
+          if (!Object.prototype.hasOwnProperty.call(target, "max_durability")) target.max_durability = maxDur;
+        }
+        if (needLvl) target.level = 1;
       }
     }
   } else {
@@ -16741,6 +16821,7 @@ function stageStartReply(value, writes = [], observations = []) {
   return { response: JSON.stringify(value), writes, observations };
 }
 function prepareStageStart(ctx, nk, payload) {
+  var _a;
   let req = {};
   try {
     req = JSON.parse(payload || "{}");
@@ -16773,14 +16854,23 @@ function prepareStageStart(ctx, nk, payload) {
   const existingRuns = nk.storageRead([{ collection: "player_stage_runs", key: "active", userId: ctx.userId }]);
   if (existingRuns.length && existingRuns[0].value.status === "active" && Number(existingRuns[0].value.expires_at_ms) > Date.now()) {
     const run = existingRuns[0].value;
-    if (run.match_session_id) return stageStartReply({ success: false, code: "COMBAT_ACTIVE" });
+    if (run.match_session_id) return stageStartReply({ success: false, code: "COMBAT_ACTIVE", message: "\u0110ang c\xF3 tr\u1EADn chi\u1EBFn ch\u01B0a k\u1EBFt th\xFAc" });
     if (typeof req.request_id === "string" && req.request_id === run.start_request_id && run.stage_id === stageId && run.difficulty_id === levelId) return stageStartReply({ success: true, run_id: run.run_id, encounter_plan: run.encounter_plan || null, hero_growth_input: run.hero_growth_input, talisman: run.talisman, than_luan_snapshot: run.than_luan_snapshot, stamina_cost: 0, stamina_remaining: profile.stamina });
     return stageStartReply({ success: false, code: "COMBAT_ACTIVE", message: "\u0110ang c\xF3 tr\u1EADn chi\u1EBFn ch\u01B0a k\u1EBFt th\xFAc" });
   }
   const pendingPouches = nk.storageRead([{ collection: "player_combat_items", key: "active", userId: ctx.userId }]);
   if (pendingPouches.length && !pendingPouches[0].value.closed) return stageStartReply({ success: false, code: "POUCH_RECOVERY_REQUIRED", message: "Vui l\xF2ng \u0111\u1ED1i so\xE1t t\xFAi v\u1EADt ph\u1EA9m tr\u1EADn tr\u01B0\u1EDBc \u0111\xF3" });
-  if (stageRequirement.length && Number(parseJsonObject(stageRequirement[0].stage_rules).stage_designer_version) === 1 && req.stage_plan_version !== 1) return stageStartReply({ success: false, code: "CLIENT_UPDATE_REQUIRED", message: "Vui l\xF2ng c\u1EADp nh\u1EADt phi\xEAn b\u1EA3n game m\u1EDBi" });
-  if (stageRequirement.length && Number(parseJsonObject(stageRequirement[0].stage_rules).stage_designer_version) === 1 && req.enemy_catalog_version !== enemyCatalogVersion(nk)) return stageStartReply({ success: false, code: 409, reason: "CONFIG_UPDATED", message: "D\u1EEF li\u1EC7u \u1EA3i \u0111\xE3 c\u1EADp nh\u1EADt; vui l\xF2ng t\u1EA3i l\u1EA1i tr\u01B0\u1EDBc khi v\xE0o tr\u1EADn" });
+  if (req.config_version !== void 0 && typeof getActiveRemoteConfig === "function" && typeof enemyCatalogVersion === "function" && enemyCatalogVersion(nk) !== "0") {
+    const activeCfgVer = (_a = getActiveRemoteConfig(nk)) == null ? void 0 : _a.version;
+    if (Number.isSafeInteger(activeCfgVer) && Number(req.config_version) !== activeCfgVer)
+      return stageStartReply({ success: false, code: 409, reason: "CONFIG_UPDATED", config_version: activeCfgVer, message: "C\u1EA5u h\xECnh \u0111\xE3 thay \u0111\u1ED5i. Vui l\xF2ng \u0111\u1ED3ng b\u1ED9 tr\u01B0\u1EDBc khi b\u1EAFt \u0111\u1EA7u tr\u1EADn." });
+  }
+  if (stageRequirement.length) {
+    const stageRules = parseJsonObject(stageRequirement[0].stage_rules);
+    if (Number(stageRules.stage_designer_version) === 1 && req.stage_plan_version !== 1) return stageStartReply({ success: false, code: "CLIENT_UPDATE_REQUIRED", message: "Vui l\xF2ng c\u1EADp nh\u1EADt phi\xEAn b\u1EA3n game m\u1EDBi" });
+    if ((Number(stageRules.stage_designer_version) === 1 || Number(stageRules.enemy_framework_version) === 2) && req.enemy_catalog_version !== enemyCatalogVersion(nk))
+      return stageStartReply({ success: false, code: 409, reason: "CONFIG_UPDATED", message: "D\u1EEF li\u1EC7u \u1EA3i \u0111\xE3 c\u1EADp nh\u1EADt; vui l\xF2ng t\u1EA3i l\u1EA1i tr\u01B0\u1EDBc khi v\xE0o tr\u1EADn" });
+  }
   if (stageId === "stage_0_admin_test" || stageId === "stage_0_admin_performance") {
     if (levelId !== "normal") return stageStartReply({ success: false, code: "INVALID_STAGE_LEVEL" });
     if (!isConfigAdmin(ctx)) return stageStartReply({ success: false, code: "FORBIDDEN" });
@@ -20141,8 +20231,8 @@ function economyCampaignReadHeroInputs(input) {
   const leveling = economyHeroObject(data.leveling);
   economyHeroKeys(leveling, ["max_user_level", "max_hero_level", "user_exp_required", "hero_exp_required"]);
   const caps = persistentLevelingValue(leveling);
-  const user = economyCampaignNumber(data.user_level, 1, caps.max_user_level, true);
-  economyCampaignNumber(data.hero_level, 1, Math.min(user, caps.max_hero_level), true);
+  const user = economyCampaignNumber(data.user_level, 1, caps.max_user_level, true, "MATCH_HERO_INPUTS_INVALID");
+  economyCampaignNumber(data.hero_level, 1, Math.min(user, caps.max_hero_level), true, "MATCH_HERO_INPUTS_INVALID");
   if (data.main_element !== null) economyCampaignText(data.main_element, 64);
   economyHeroNumericMap(data.element_affinities, true);
   if (data.root_levels !== null) economyHeroNumericMap(data.root_levels, true, true);
@@ -21152,13 +21242,27 @@ function economyCampaignSnapshot(nk, userId, heroId, profile, heroes, inventory,
       const hSkills = economyCampaignSkillInputs(nk, hSkillIds);
       economyCampaignValidateSkills(hSkills, hSkillIds);
       const isV2 = Number(heroRow.formula_version) === 2;
+      let v2BalanceStats = void 0, v2CombatRates = void 0;
+      if (isV2) {
+        v2BalanceStats = economyHeroObject(heroRow.balance_stats);
+        for (const k of Object.keys(v2BalanceStats)) {
+          if (!validStatBalance(v2BalanceStats[k])) throw Error("MATCH_HERO_INPUTS_INVALID");
+        }
+        v2CombatRates = economyHeroObject(heroRow.combat_rates);
+        economyHeroKeys(v2CombatRates, ["hp", "atk", "def"]);
+        for (const k of ["hp", "atk", "def"]) {
+          const arr = v2CombatRates[k];
+          if (!Array.isArray(arr) || arr.length < 1 || arr.length > 1e3) throw Error("MATCH_HERO_INPUTS_INVALID");
+          for (const v of arr) economyCampaignNumber(v, 0, Number.MAX_SAFE_INTEGER, false, "MATCH_HERO_INPUTS_INVALID");
+        }
+      }
       const defObj = __spreadProps(__spreadValues(__spreadValues({
         element: heroRow.element,
         auto_basic_attack: heroRow.auto_basic_attack,
         basic_attack_range: heroRow.basic_attack_range,
         attributes: economyHeroDecode(heroRow.attributes),
         level_up_stats: economyHeroDecode(heroRow.level_up_stats)
-      }, economyHeroBalanceFields(heroRow.balance_x)), isV2 ? { formula_version: 2, balance_stats: economyHeroDecode(heroRow.balance_stats), combat_rates: economyHeroDecode(heroRow.combat_rates) } : {}), {
+      }, economyHeroBalanceFields(heroRow.balance_x)), isV2 ? { formula_version: 2, balance_stats: v2BalanceStats, combat_rates: v2CombatRates } : {}), {
         starting_skills: starting,
         skill_pool: pool
       });
@@ -21192,8 +21296,8 @@ function economyCampaignSnapshot(nk, userId, heroId, profile, heroes, inventory,
     const hSel = states.filter((v) => economyHeroObject(v).hero_id === heroId);
     if (hSel.length !== 1 || hSel[0].owned !== true) throw Error("MATCH_HERO_NOT_OWNED");
     const caps = cachedCat.persistentLevelingRules;
-    const userLevel = economyCampaignNumber(profVal.level, 1, caps.max_user_level, true);
-    const heroLevel = economyCampaignNumber(hSel[0].level, 1, Math.min(userLevel, caps.max_hero_level), true);
+    const userLevel = economyCampaignNumber(profVal.level, 1, caps.max_user_level, true, "MATCH_HERO_INPUTS_INVALID");
+    const heroLevel = economyCampaignNumber(hSel[0].level, 1, Math.min(userLevel, caps.max_hero_level), true, "MATCH_HERO_INPUTS_INVALID");
     const mainEl = profVal.main_element === void 0 ? null : profVal.main_element;
     if (mainEl !== null) economyCampaignText(mainEl, 64);
     economyHeroNumericMap(profVal.element_affinities, true);
@@ -23322,6 +23426,10 @@ const getMonetizationStatus = (ctx, _logger, nk, _payload) => {
   return JSON.stringify({ status: "success", data: buildMonetizationResponse(nk, ctx.userId, monetizationMode(ctx)) });
 };
 function addStoreInventoryItem(nk, inventory, itemId, quantity) {
+  if (/^talisman_[1-9][0-9]*$/.test(itemId)) {
+    const error = talismanGrantError(inventory, itemId, quantity);
+    if (error) throw Error(error);
+  }
   const definitions = nk.sqlQuery("SELECT stackable, max_stack FROM game_items WHERE id = $1", [itemId]);
   if (definitions.length === 0) throw new Error(`Unknown catalog item: ${itemId}`);
   const definition = definitions[0];
@@ -23555,7 +23663,17 @@ function applyPurchaseStorageRewards(nk, userId, grantId, productId, fulfillment
     const grants = Array.isArray(value._iap_reward_ids) ? value._iap_reward_ids.map((v) => String(v)) : [];
     if (grants.indexOf(grantId) < 0) {
       const inventory = Array.isArray(value.items) ? value.items : [];
-      itemRewards.forEach((line) => addStoreInventoryItem(nk, inventory, line.reward_id, Number(line.quantity)));
+      const issuedItems = [];
+      for (const line of itemRewards) {
+        const reward = { type: "item", id: line.reward_id, amount: Number(line.quantity) };
+        const plan = /^talisman_[1-9][0-9]*$/.test(reward.id) ? talismanRewardPlan(nk, inventory, [reward]) : [reward];
+        if (!plan) throw Error("TALISMAN_CONFIG_INVALID");
+        for (const grant of plan) {
+          addStoreInventoryItem(nk, inventory, grant.id, grant.amount);
+          issuedItems.push(__spreadProps(__spreadValues({}, line), { reward_id: grant.id, quantity: grant.amount }));
+        }
+      }
+      rewards = rewards.filter((line) => line.reward_type !== "item").concat(issuedItems);
       value.items = inventory;
       grants.push(grantId);
       value._iap_reward_ids = grants.slice(-200);
@@ -24767,6 +24885,7 @@ function vipCheckinStatus(nk, status, level) {
   });
 }
 function checkinGrantItem(items, itemId, amount) {
+  if (/^talisman_[1-9][0-9]*$/.test(itemId) && talismanGrantError(items, itemId, amount)) return false;
   if (!itemId || amount <= 0) return false;
   const existing = items.find((entry) => entry && String(entry.item_id || "") === itemId && entry.unique !== true);
   if (existing) existing.quantity = Math.max(0, Number(existing.quantity || 0)) + amount;
@@ -24796,9 +24915,14 @@ function checkinApplyGrants(nk, profile, items, grants) {
         if (pool.length === 0) return null;
         itemId = String(pool[Math.floor(Math.random() * pool.length)] || "");
       }
-      if (!itemId || nk.sqlQuery("SELECT id FROM game_items WHERE id = $1", [itemId]).length === 0) return null;
-      if (!checkinGrantItem(items, itemId, amount)) return null;
-      issued.push({ type: "item", id: itemId, amount });
+      const reward = { type: "item", id: itemId, amount };
+      const grants2 = /^talisman_[1-9][0-9]*$/.test(itemId) ? talismanRewardPlan(nk, items, [reward]) : [reward];
+      if (!grants2) return null;
+      for (const line of grants2) {
+        if (!line.id || nk.sqlQuery("SELECT id FROM game_items WHERE id = $1", [line.id]).length === 0) return null;
+        if (!checkinGrantItem(items, line.id, line.amount)) return null;
+        issued.push(line);
+      }
     } else return null;
   }
   return issued;
@@ -26961,12 +27085,12 @@ const FEATURE_DEFAULTS = {
       "required_user_level": 10,
       "enabled": true,
       "release_status": "released",
-      "display_name": "Stage Epic",
+      "display_name": "\u1EA2i Tinh Anh",
       "description": "Th\u1EED s\u1EE9c v\u1EDBi \u0111\u1ED9 kh\xF3 Tinh Anh t\u1EA1i nh\u1EEFng \u1EA3i \u0111\xE3 \u0111\u1EE7 \u0111i\u1EC1u ki\u1EC7n.",
       "tour_id": "stage_epic_v1",
       "tour_mode": "dismiss_any",
-      "mail_title": "\u0110\xE3 khai m\u1EDF: Stage Epic",
-      "mail_body": "Ch\xFAc m\u1EEBng \u0111\u1EA1o h\u1EEFu \u0111\u1EA1t c\u1EA5p {level}! Stage Epic \u0111\xE3 khai m\u1EDF.\n\nTh\u1EED s\u1EE9c v\u1EDBi \u0111\u1ED9 kh\xF3 Tinh Anh t\u1EA1i nh\u1EEFng \u1EA3i \u0111\xE3 \u0111\u1EE7 \u0111i\u1EC1u ki\u1EC7n.\n\nTr\u1EDF v\u1EC1 Trang ch\u1EE7 \u0111\u1EC3 kh\xE1m ph\xE1 ch\u1EE9c n\u0103ng m\u1EDBi."
+      "mail_title": "\u0110\xE3 khai m\u1EDF: \u1EA2i Tinh Anh",
+      "mail_body": "Ch\xFAc m\u1EEBng \u0111\u1EA1o h\u1EEFu \u0111\u1EA1t c\u1EA5p {level}! \u1EA2i Tinh Anh \u0111\xE3 khai m\u1EDF.\n\nTh\u1EED s\u1EE9c v\u1EDBi \u0111\u1ED9 kh\xF3 Tinh Anh t\u1EA1i nh\u1EEFng \u1EA3i \u0111\xE3 \u0111\u1EE7 \u0111i\u1EC1u ki\u1EC7n.\n\nTr\u1EDF v\u1EC1 Trang ch\u1EE7 \u0111\u1EC3 kh\xE1m ph\xE1 ch\u1EE9c n\u0103ng m\u1EDBi."
     },
     "sweep": {
       "required_user_level": 5,
@@ -26994,12 +27118,12 @@ const FEATURE_DEFAULTS = {
       "required_user_level": 22,
       "enabled": true,
       "release_status": "released",
-      "display_name": "Stage Legend",
+      "display_name": "\u1EA2i Huy\u1EC1n Tho\u1EA1i",
       "description": "Chinh ph\u1EE5c \u0111\u1ED9 kh\xF3 Huy\u1EC1n Tho\u1EA1i t\u1EA1i nh\u1EEFng \u1EA3i \u0111\xE3 \u0111\u1EE7 \u0111i\u1EC1u ki\u1EC7n.",
       "tour_id": "stage_legend_v1",
       "tour_mode": "dismiss_any",
-      "mail_title": "\u0110\xE3 khai m\u1EDF: Stage Legend",
-      "mail_body": "Ch\xFAc m\u1EEBng \u0111\u1EA1o h\u1EEFu \u0111\u1EA1t c\u1EA5p {level}! Stage Legend \u0111\xE3 khai m\u1EDF.\n\nChinh ph\u1EE5c \u0111\u1ED9 kh\xF3 Huy\u1EC1n Tho\u1EA1i t\u1EA1i nh\u1EEFng \u1EA3i \u0111\xE3 \u0111\u1EE7 \u0111i\u1EC1u ki\u1EC7n.\n\nTr\u1EDF v\u1EC1 Trang ch\u1EE7 \u0111\u1EC3 kh\xE1m ph\xE1 ch\u1EE9c n\u0103ng m\u1EDBi."
+      "mail_title": "\u0110\xE3 khai m\u1EDF: \u1EA2i Huy\u1EC1n Tho\u1EA1i",
+      "mail_body": "Ch\xFAc m\u1EEBng \u0111\u1EA1o h\u1EEFu \u0111\u1EA1t c\u1EA5p {level}! \u1EA2i Huy\u1EC1n Tho\u1EA1i \u0111\xE3 khai m\u1EDF.\n\nChinh ph\u1EE5c \u0111\u1ED9 kh\xF3 Huy\u1EC1n Tho\u1EA1i t\u1EA1i nh\u1EEFng \u1EA3i \u0111\xE3 \u0111\u1EE7 \u0111i\u1EC1u ki\u1EC7n.\n\nTr\u1EDF v\u1EC1 Trang ch\u1EE7 \u0111\u1EC3 kh\xE1m ph\xE1 ch\u1EE9c n\u0103ng m\u1EDBi."
     },
     "talisman": {
       "required_user_level": 20,
@@ -27083,11 +27207,11 @@ const FEATURE_DEFAULTS = {
       "enabled": false,
       "release_status": "planned",
       "display_name": "V\u1EA1n gi\u1EDBi ch\u01B0 thi\xEAn",
-      "description": "Ph\xE1 b\u1ECF thi\xEAn \u0111\u1EA1o g\xF4ng c\xF9m, m\u1EDF ra map m\u1EDBi, c\u1EA5p \u0111\u1ED9 m\u1EDBi v\xE0 ch\u1EE9c n\u0103ng m\u1EDBi \u2014 s\u1EAFp ra m\u1EAFt.",
+      "description": "Ph\xE1 b\u1ECF thi\xEAn \u0111\u1EA1o g\xF4ng c\xF9m, m\u1EDF ra b\u1EA3n \u0111\u1ED3 m\u1EDBi, c\u1EA5p \u0111\u1ED9 m\u1EDBi v\xE0 ch\u1EE9c n\u0103ng m\u1EDBi \u2014 s\u1EAFp ra m\u1EAFt.",
       "tour_id": "",
       "tour_mode": "dismiss_any",
       "mail_title": "\u0110\xE3 khai m\u1EDF: V\u1EA1n gi\u1EDBi ch\u01B0 thi\xEAn",
-      "mail_body": "Ch\xFAc m\u1EEBng \u0111\u1EA1o h\u1EEFu \u0111\u1EA1t c\u1EA5p {level}! V\u1EA1n gi\u1EDBi ch\u01B0 thi\xEAn \u0111\xE3 khai m\u1EDF.\n\nPh\xE1 b\u1ECF thi\xEAn \u0111\u1EA1o g\xF4ng c\xF9m, m\u1EDF ra map m\u1EDBi, c\u1EA5p \u0111\u1ED9 m\u1EDBi v\xE0 ch\u1EE9c n\u0103ng m\u1EDBi \u2014 s\u1EAFp ra m\u1EAFt.\n\nTr\u1EDF v\u1EC1 Trang ch\u1EE7 \u0111\u1EC3 kh\xE1m ph\xE1 ch\u1EE9c n\u0103ng m\u1EDBi."
+      "mail_body": "Ch\xFAc m\u1EEBng \u0111\u1EA1o h\u1EEFu \u0111\u1EA1t c\u1EA5p {level}! V\u1EA1n gi\u1EDBi ch\u01B0 thi\xEAn \u0111\xE3 khai m\u1EDF.\n\nPh\xE1 b\u1ECF thi\xEAn \u0111\u1EA1o g\xF4ng c\xF9m, m\u1EDF ra b\u1EA3n \u0111\u1ED3 m\u1EDBi, c\u1EA5p \u0111\u1ED9 m\u1EDBi v\xE0 ch\u1EE9c n\u0103ng m\u1EDBi \u2014 s\u1EAFp ra m\u1EAFt.\n\nTr\u1EDF v\u1EC1 Trang ch\u1EE7 \u0111\u1EC3 kh\xE1m ph\xE1 ch\u1EE9c n\u0103ng m\u1EDBi."
     }
   }
 };
@@ -27731,6 +27855,11 @@ function mailClaimOne(nk, userId, id, ctx) {
   const oldWeekly = reads.find((r) => r.collection === "weekly_leaderboard_claims");
   const writes = [], assetChanges = [];
   if (!oldWeekly) {
+    if (mail.attachments.some((r) => r.type === "item" && /^talisman_[1-9][0-9]*$/.test(r.id))) {
+      const grants = talismanRewardPlan(nk, i.value.items, mail.attachments);
+      if (!grants) return mailError("TALISMAN_CONFIG_INVALID", "Kh?ng th? x?c ??nh s? m?nh gh?p. Th? v?n ch?a ???c nh?n.");
+      mail.attachments = grants;
+    }
     p.value.resources = p.value.resources || {};
     h.value.heroes = Array.isArray(h.value.heroes) ? h.value.heroes : [];
     let heroesChanged = false;

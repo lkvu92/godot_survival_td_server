@@ -148,7 +148,7 @@
             "stone_earth_low"
           ],
           "amount": 50,
-          "label": "Rune hạ phẩm ngẫu nhiên"
+          "label": "Phù Thạch hạ phẩm ngẫu nhiên"
         },
         {
           "type": "item",
@@ -185,7 +185,7 @@
             "stone_earth_low"
           ],
           "amount": 100,
-          "label": "Rune hạ phẩm ngẫu nhiên"
+          "label": "Phù Thạch hạ phẩm ngẫu nhiên"
         },
         {
           "type": "item",
@@ -222,7 +222,7 @@
             "stone_earth_low"
           ],
           "amount": 150,
-          "label": "Rune hạ phẩm ngẫu nhiên"
+          "label": "Phù Thạch hạ phẩm ngẫu nhiên"
         },
         {
           "type": "item",
@@ -264,7 +264,7 @@
             "stone_earth_medium"
           ],
           "amount": 50,
-          "label": "Rune trung phẩm ngẫu nhiên"
+          "label": "Phù Thạch trung phẩm ngẫu nhiên"
         },
         {
           "type": "item",
@@ -311,7 +311,7 @@
             "stone_earth_medium"
           ],
           "amount": 100,
-          "label": "Rune trung phẩm ngẫu nhiên"
+          "label": "Phù Thạch trung phẩm ngẫu nhiên"
         },
         {
           "type": "item",
@@ -370,7 +370,7 @@
             "rune_earth_high"
           ],
           "amount": 50,
-          "label": "Rune thượng phẩm ngẫu nhiên"
+          "label": "Phù Văn thượng phẩm ngẫu nhiên"
         },
         {
           "type": "item",
@@ -429,7 +429,7 @@
             "rune_earth_high"
           ],
           "amount": 100,
-          "label": "Rune thượng phẩm ngẫu nhiên"
+          "label": "Phù Văn thượng phẩm ngẫu nhiên"
         },
         {
           "type": "item",
@@ -493,7 +493,7 @@
             "rune_earth_high"
           ],
           "amount": 100,
-          "label": "Rune thượng phẩm ngẫu nhiên"
+          "label": "Phù Văn thượng phẩm ngẫu nhiên"
         },
         {
           "type": "item",
@@ -574,7 +574,7 @@
             "rune_earth_high"
           ],
           "amount": 100,
-          "label": "Rune thượng phẩm ngẫu nhiên"
+          "label": "Phù Văn thượng phẩm ngẫu nhiên"
         },
         {
           "type": "item",
@@ -655,7 +655,7 @@
             "rune_earth_high"
           ],
           "amount": 100,
-          "label": "Rune thượng phẩm ngẫu nhiên"
+          "label": "Phù Văn thượng phẩm ngẫu nhiên"
         },
         {
           "type": "item",

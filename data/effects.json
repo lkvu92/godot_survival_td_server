@@ -307,7 +307,7 @@
   },
   {
     "id": "burn_percent",
-    "display_name": "Holy Burn",
+    "display_name": "Thánh Hỏa Thiêu Đốt",
     "icon_effect_id": "burn",
     "default_props": {
       "duration": 3.0,
@@ -318,7 +318,7 @@
   },
   {
     "id": "poison_stack",
-    "display_name": "Venom Stack",
+    "display_name": "Độc Tố Tích Tụ",
     "icon_effect_id": "poison",
     "default_props": {
       "hp_percent_per_stack": 0.02,
@@ -329,7 +329,7 @@
   },
   {
     "id": "knockback",
-    "display_name": "Knockback",
+    "display_name": "Đẩy Lùi",
     "category": "instant",
     "is_harmful": true,
     "default_props": {
@@ -340,7 +340,7 @@
   },
   {
     "id": "knockback_light",
-    "display_name": "Knockback Light",
+    "display_name": "Đẩy Lùi Nhẹ",
     "icon_effect_id": "knockback",
     "default_props": {
       "distance": 50,
@@ -350,7 +350,7 @@
   },
   {
     "id": "holy_stun",
-    "display_name": "Holy Stun",
+    "display_name": "Thánh Quang Choáng",
     "icon_effect_id": "stun",
     "default_props": {
       "duration": 0.3
@@ -359,7 +359,7 @@
   },
   {
     "id": "sleep",
-    "display_name": "Sleep",
+    "display_name": "Ngủ Say",
     "icon_effect_id": "stun",
     "default_props": {
       "duration": 0.8
@@ -368,7 +368,7 @@
   },
   {
     "id": "paralyze",
-    "display_name": "Paralyze",
+    "display_name": "Tê Liệt",
     "icon_effect_id": "stun",
     "default_props": {
       "duration": 0.8
@@ -377,7 +377,7 @@
   },
   {
     "id": "paralysis",
-    "display_name": "Paralysis",
+    "display_name": "Tê Liệt",
     "icon_effect_id": "stun",
     "default_props": {
       "duration": 0.8
@@ -386,7 +386,7 @@
   },
   {
     "id": "coma",
-    "display_name": "Coma",
+    "display_name": "Hôn Mê",
     "icon_effect_id": "stun",
     "default_props": {
       "duration": 0.8
@@ -395,7 +395,7 @@
   },
   {
     "id": "cleanse_all",
-    "display_name": "Cleanse",
+    "display_name": "Thanh Tẩy",
     "category": "instant",
     "is_harmful": false,
     "default_props": {},
@@ -403,7 +403,7 @@
   },
   {
     "id": "heal_instant_pct",
-    "display_name": "Instant Heal",
+    "display_name": "Hồi Máu Tức Thì",
     "category": "instant",
     "is_harmful": false,
     "default_props": {},
@@ -411,7 +411,7 @@
   },
   {
     "id": "control_immune",
-    "display_name": "Control Immunity",
+    "display_name": "Miễn Khống Chế",
     "category": "buff",
     "is_harmful": false,
     "priority": 40,
@@ -424,7 +424,7 @@
   },
   {
     "id": "damage_reduction",
-    "display_name": "Damage Reduction",
+    "display_name": "Giảm Sát Thương",
     "category": "buff",
     "is_harmful": false,
     "priority": 30,
@@ -439,7 +439,7 @@
   },
   {
     "id": "dodge_boost",
-    "display_name": "Dodge Boost",
+    "display_name": "Tăng Né Tránh",
     "category": "buff",
     "is_harmful": false,
     "priority": 30,
@@ -481,7 +481,7 @@
   },
   {
     "id": "buddha_stack",
-    "display_name": "Buddha Stack",
+    "display_name": "Phật Ấn",
     "icon_effect_id": "curse",
     "default_props": {
       "duration": 2.0,

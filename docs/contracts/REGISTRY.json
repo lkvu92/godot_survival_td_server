@@ -86,9 +86,9 @@
     },
     {
       "id": "C284_LEGACY_TALISMAN_ADMISSION",
-      "version": "1.0.0",
+      "version": "1.3.0",
       "status": "IMPLEMENTING",
-      "updated_at": "2026-11-26",
+      "updated_at": "2026-12-18",
       "contract_file": "docs/contracts/C284_LEGACY_TALISMAN_ADMISSION.md"
     },
     {

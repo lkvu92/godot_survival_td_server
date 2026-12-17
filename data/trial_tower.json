@@ -20,7 +20,7 @@
     "supports": [
       {
         "id": "tower_atk",
-        "title": "ATK +10%",
+        "title": "Công Kích +10%",
         "icon_id": "atk_up",
         "priority": 1,
         "effect": {
@@ -41,7 +41,7 @@
       },
       {
         "id": "tower_def",
-        "title": "DEF +10%",
+        "title": "Phòng Thủ +10%",
         "icon_id": "hp_up",
         "priority": 3,
         "effect": {
@@ -700,7 +700,7 @@
           "kind": "item",
           "item_id": "gold_boost_card_10",
           "amount": 1,
-          "label": "Thẻ Gold +10%"
+          "label": "Thẻ Vàng +10%"
         },
         {
           "kind": "item",
@@ -1108,7 +1108,7 @@
           "kind": "item",
           "item_id": "gold_boost_card_25",
           "amount": 1,
-          "label": "Thẻ Gold +25%"
+          "label": "Thẻ Vàng +25%"
         },
         {
           "kind": "item",
@@ -1516,7 +1516,7 @@
           "kind": "item",
           "item_id": "gold_boost_card_25",
           "amount": 1,
-          "label": "Thẻ Gold +25%"
+          "label": "Thẻ Vàng +25%"
         },
         {
           "kind": "item",

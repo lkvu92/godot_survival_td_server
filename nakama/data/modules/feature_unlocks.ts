@@ -62,12 +62,12 @@ const FEATURE_DEFAULTS: any = {
       "required_user_level": 10,
       "enabled": true,
       "release_status": "released",
-      "display_name": "Stage Epic",
+      "display_name": "Ải Tinh Anh",
       "description": "Thử sức với độ khó Tinh Anh tại những ải đã đủ điều kiện.",
       "tour_id": "stage_epic_v1",
       "tour_mode": "dismiss_any",
-      "mail_title": "Đã khai mở: Stage Epic",
-      "mail_body": "Chúc mừng đạo hữu đạt cấp {level}! Stage Epic đã khai mở.\n\nThử sức với độ khó Tinh Anh tại những ải đã đủ điều kiện.\n\nTrở về Trang chủ để khám phá chức năng mới."
+      "mail_title": "Đã khai mở: Ải Tinh Anh",
+      "mail_body": "Chúc mừng đạo hữu đạt cấp {level}! Ải Tinh Anh đã khai mở.\n\nThử sức với độ khó Tinh Anh tại những ải đã đủ điều kiện.\n\nTrở về Trang chủ để khám phá chức năng mới."
     },
     "sweep": {
       "required_user_level": 5,
@@ -95,12 +95,12 @@ const FEATURE_DEFAULTS: any = {
       "required_user_level": 22,
       "enabled": true,
       "release_status": "released",
-      "display_name": "Stage Legend",
+      "display_name": "Ải Huyền Thoại",
       "description": "Chinh phục độ khó Huyền Thoại tại những ải đã đủ điều kiện.",
       "tour_id": "stage_legend_v1",
       "tour_mode": "dismiss_any",
-      "mail_title": "Đã khai mở: Stage Legend",
-      "mail_body": "Chúc mừng đạo hữu đạt cấp {level}! Stage Legend đã khai mở.\n\nChinh phục độ khó Huyền Thoại tại những ải đã đủ điều kiện.\n\nTrở về Trang chủ để khám phá chức năng mới."
+      "mail_title": "Đã khai mở: Ải Huyền Thoại",
+      "mail_body": "Chúc mừng đạo hữu đạt cấp {level}! Ải Huyền Thoại đã khai mở.\n\nChinh phục độ khó Huyền Thoại tại những ải đã đủ điều kiện.\n\nTrở về Trang chủ để khám phá chức năng mới."
     },
     "talisman": {
       "required_user_level": 20,
@@ -184,11 +184,11 @@ const FEATURE_DEFAULTS: any = {
       "enabled": false,
       "release_status": "planned",
       "display_name": "Vạn giới chư thiên",
-      "description": "Phá bỏ thiên đạo gông cùm, mở ra map mới, cấp độ mới và chức năng mới — sắp ra mắt.",
+      "description": "Phá bỏ thiên đạo gông cùm, mở ra bản đồ mới, cấp độ mới và chức năng mới — sắp ra mắt.",
       "tour_id": "",
       "tour_mode": "dismiss_any",
       "mail_title": "Đã khai mở: Vạn giới chư thiên",
-      "mail_body": "Chúc mừng đạo hữu đạt cấp {level}! Vạn giới chư thiên đã khai mở.\n\nPhá bỏ thiên đạo gông cùm, mở ra map mới, cấp độ mới và chức năng mới — sắp ra mắt.\n\nTrở về Trang chủ để khám phá chức năng mới."
+      "mail_body": "Chúc mừng đạo hữu đạt cấp {level}! Vạn giới chư thiên đã khai mở.\n\nPhá bỏ thiên đạo gông cùm, mở ra bản đồ mới, cấp độ mới và chức năng mới — sắp ra mắt.\n\nTrở về Trang chủ để khám phá chức năng mới."
     }
   }
 };

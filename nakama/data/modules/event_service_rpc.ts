@@ -576,6 +576,7 @@ function eventRecord(nk: nkruntime.Nakama, userId: string, triggerType: string, 
 }
 
 function eventGrantItem(nk: nkruntime.Nakama, items: any[], itemId: string, amount: number): boolean {
+    if (/^talisman_[1-9][0-9]*$/.test(itemId) && talismanGrantError(items,itemId,amount)) return false;
     if (!itemId || amount <= 0 || nk.sqlQuery("SELECT id FROM game_items WHERE id = $1", [itemId]).length === 0) return false;
     const existing = items.find((entry: any) => entry && String(entry.item_id || "") === itemId && entry.unique !== true);
     if (existing) existing.quantity = Math.max(0, Number(existing.quantity || 0)) + amount;
@@ -606,8 +607,13 @@ function eventApplyGrants(nk: nkruntime.Nakama, profile: any, items: any[], gran
                 if (pool.length === 0) return null;
                 id = String(pool[Math.floor(Math.random() * pool.length)] || "");
             }
-            if (!eventGrantItem(nk, items, id, amount)) return null;
-            issued.push({ type: "item", id, amount });
+            const reward = {type:"item",id:id,amount};
+            const grants = /^talisman_[1-9][0-9]*$/.test(id) ? talismanRewardPlan(nk,items,[reward]) : [reward];
+            if (!grants) return null;
+            for (const line of grants) {
+                if (!eventGrantItem(nk, items, line.id, line.amount)) return null;
+                issued.push(line);
+            }
         } else return null;
     }
     return issued;
@@ -754,7 +760,7 @@ function eventClaimPlan(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:string
     const vipEligible = tracks.vip.grants.length > 0 && Number(profile.vip || 0) >= Number(tracks.vip.required_vip || 1);
     // The ledger requires an explicit VIP command to settle on the VIP track.
     if (operation && requestedTrack === "vip" && !vipEligible) {
-        return JSON.stringify({ success: false, code: "VIP_REQUIRED", message: "Ch?a ?? ?i?u ki?n nh?n th??ng VIP" });
+        return JSON.stringify({ success: false, code: "VIP_REQUIRED", message: "Chưa đủ điều kiện nhận thưởng VIP" });
     }
     const track = vipEligible ? "vip" : "normal";
     const grants = track === "normal" ? tracks.normal : tracks.vip.grants;
@@ -1313,7 +1319,7 @@ function eventEnrichGrants(grants: any[], itemMap: { [itemId: string]: any }): a
                 type: "resource",
                 id,
                 amount,
-                item_display_name: id === "gems" ? "Ngọc Tiên (Gems)" : "Linh Thạch (Gold)",
+                item_display_name: id === "gems" ? "Đá Quý" : "Vàng",
                 item_rarity: id === "gems" ? "epic" : "rare",
             };
         }
@@ -1321,7 +1327,7 @@ function eventEnrichGrants(grants: any[], itemMap: { [itemId: string]: any }): a
             return {
                 type: "stamina",
                 amount,
-                item_display_name: "Thể Lực (Stamina)",
+                item_display_name: "Thể Lực",
                 item_rarity: "uncommon",
             };
         }

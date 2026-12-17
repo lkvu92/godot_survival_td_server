@@ -2533,8 +2533,8 @@ function economyCampaignReadHeroInputs(input:unknown):Record<string,unknown> {
     const leveling=economyHeroObject(data.leveling);
     economyHeroKeys(leveling,['max_user_level','max_hero_level','user_exp_required','hero_exp_required']);
     const caps=persistentLevelingValue(leveling);
-    const user=economyCampaignNumber(data.user_level,1,caps.max_user_level,true);
-    economyCampaignNumber(data.hero_level,1,Math.min(user,caps.max_hero_level),true);
+    const user=economyCampaignNumber(data.user_level,1,caps.max_user_level,true,'MATCH_HERO_INPUTS_INVALID');
+    economyCampaignNumber(data.hero_level,1,Math.min(user,caps.max_hero_level),true,'MATCH_HERO_INPUTS_INVALID');
     if(data.main_element!==null)economyCampaignText(data.main_element,64);
     economyHeroNumericMap(data.element_affinities,true);
     if(data.root_levels!==null)economyHeroNumericMap(data.root_levels,true,true);
@@ -3370,9 +3370,23 @@ function economyCampaignSnapshot(nk:nkruntime.Nakama,userId:string,heroId:string
             const hSkills=economyCampaignSkillInputs(nk,hSkillIds);
             economyCampaignValidateSkills(hSkills,hSkillIds);
             const isV2 = Number(heroRow.formula_version) === 2;
+            let v2BalanceStats:Record<string,unknown>|undefined=undefined,v2CombatRates:Record<string,unknown>|undefined=undefined;
+            if (isV2) {
+                v2BalanceStats=economyHeroObject(heroRow.balance_stats);
+                for (const k of Object.keys(v2BalanceStats)) {
+                    if (!validStatBalance(v2BalanceStats[k])) throw Error('MATCH_HERO_INPUTS_INVALID');
+                }
+                v2CombatRates=economyHeroObject(heroRow.combat_rates);
+                economyHeroKeys(v2CombatRates,['hp','atk','def']);
+                for (const k of ['hp','atk','def']) {
+                    const arr=v2CombatRates[k];
+                    if (!Array.isArray(arr)||arr.length<1||arr.length>1000) throw Error('MATCH_HERO_INPUTS_INVALID');
+                    for (const v of arr) economyCampaignNumber(v,0,Number.MAX_SAFE_INTEGER,false,'MATCH_HERO_INPUTS_INVALID');
+                }
+            }
             const defObj={element:heroRow.element,auto_basic_attack:heroRow.auto_basic_attack,basic_attack_range:heroRow.basic_attack_range,
                 attributes:economyHeroDecode(heroRow.attributes),level_up_stats:economyHeroDecode(heroRow.level_up_stats),...economyHeroBalanceFields(heroRow.balance_x),
-                ...(isV2 ? {formula_version:2,balance_stats:economyHeroDecode(heroRow.balance_stats),combat_rates:economyHeroDecode(heroRow.combat_rates)} : {}),
+                ...(isV2 ? {formula_version:2,balance_stats:v2BalanceStats,combat_rates:v2CombatRates} : {}),
                 starting_skills:starting,skill_pool:pool};
             const tsCfg=economyHeroObject(cachedCat.rawProgression.talisman_system);
             const eqRules:Record<string,unknown>={max_equipped_talismans:tsCfg.max_equipped_talismans,
@@ -3402,8 +3416,8 @@ function economyCampaignSnapshot(nk:nkruntime.Nakama,userId:string,heroId:string
         const hSel=states.filter(v=>economyHeroObject(v).hero_id===heroId);
         if(hSel.length!==1||hSel[0].owned!==true)throw Error('MATCH_HERO_NOT_OWNED');
         const caps=cachedCat.persistentLevelingRules;
-        const userLevel=economyCampaignNumber(profVal.level,1,caps.max_user_level,true);
-        const heroLevel=economyCampaignNumber(hSel[0].level,1,Math.min(userLevel,caps.max_hero_level),true);
+        const userLevel=economyCampaignNumber(profVal.level,1,caps.max_user_level,true,'MATCH_HERO_INPUTS_INVALID');
+        const heroLevel=economyCampaignNumber(hSel[0].level,1,Math.min(userLevel,caps.max_hero_level),true,'MATCH_HERO_INPUTS_INVALID');
         const mainEl=profVal.main_element===undefined?null:profVal.main_element;
         if(mainEl!==null)economyCampaignText(mainEl,64);
         economyHeroNumericMap(profVal.element_affinities,true);

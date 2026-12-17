@@ -2,9 +2,19 @@
 
 ## Kết luận và phạm vi
 
-Tái hiện lỗi trong hàm kiểm tra kho của bản Git 4c8fe0f. Chưa có mã lỗi của lượt chơi được báo. Docker CLI không trả log Nakama trong thời gian kiểm tra. Không thay đổi DB, phiên đang chơi hay kho thật.
+Ngày 18/12 đã đọc được log Docker. SV1 ghi 9 lần start_stage trả MATCH_EQUIPMENT_INPUTS_INVALID ngày 17/12 từ 15:05:32 tới 16:40:33 giờ Việt Nam. Không đếm thêm dòng campaign_start_detail. Chưa có mã tương quan để gắn từng lỗi với người chơi. SV1 và SV2 cùng mount bản index.js có SHA-256 b22c010b3abcba67be79327f2491a19aac4ea255b17c89e4107bf8c275a21713, khởi động sau khi file được ghi. Chỉ đọc DB.
+
+Kho có hai talisman_23 gồm một món cấp 1 độ bền 85 có mã và một món dự phòng thiếu mã, cấp và độ bền. Ca legacy_spare_23 mô phỏng cấu trúc này. Hàm từ Git 4c8fe0f trả đúng mã lỗi trên, bản hiện tại chọn đúng món và không ghi kho. Bộ trang bị đạt 27 nhóm sau khi thêm ca này.
+
+Lịch sử cùng tài khoản có ba phiên chứa talisman_23 từ 16:47 tới 16:49, hai phiên settled. Phiên cuối hết hạn lúc 18:49:18 ngày 17/12 nhưng vẫn started, bản ghi lượt active và túi chưa đóng khi kiểm tra. Đây là rủi ro sau sự cố ban đầu. Kiểm tra lịch chạy logging_match_expiry.py và đối soát túi theo đúng lượt trước khi cho vào trận tiếp theo. Không tự xoá kho hoặc hoàn vật phẩm. Chưa chạy đăng nhập mới trên tài khoản này.
 
 Trong nhánh chiến dịch dùng sổ giao dịch, `resource_rpc.ts` gọi `talismanEnsureLegacyAdmission` trước `economyMatchStartCommit`. Bản cũ yêu cầu cả kho chỉ có một dòng cùng `item_id` với món đang đeo. Hai bản sao hợp lệ gây `MATCH_EQUIPMENT_INPUTS_INVALID` trước commit. `economyMatchError` dùng chung thông báo cho nhiều mã. Thử lại với kho không đổi vẫn lỗi. Không suy ra đã trừ tài nguyên từ thông báo này.
+
+## Nguồn cấp trùng và biện pháp chặn ngày 18/12
+
+Kho ghi nhận món đầu ngày 07/12. Ngày 13/12 lúc 18:44:11 giờ Việt Nam, resource_ledger ghi mail_claim tăng talisman_23 thêm 1 lên 2. Trong cùng cửa sổ hai giây, duy nhất biên nhận player_mail_deliveries có talisman_23 thuộc gift_code. Chế tạo kiểm tra quyền sở hữu nhưng hàm cấp vật phẩm không cộng dồn của thư trước đây thêm dòng mới mỗi lần.
+
+C284 v1.2.0 chặn cấp trùng theo item_id trong cùng kho nhân vật. Thư có món trùng giữ nguyên toàn bộ phần thưởng chưa nhận và vẫn chịu hạn nhận. Không tự chuyển đổi hay xoá bản cũ. Kiểm thử test_mailbox_runtime.cjs đạt, gồm nhận lại thư, hai thư cùng món, thư kèm vàng, nhiều bản trong một thư và các hàm cấp chung. Build thành công. Bộ static dừng tại test_campaign_levelled.cjs vì tên màn stage_3_01 khác bản migration. Chưa khởi động lại Nakama để nạp bản mới.
 
 ## Kiểm thử
 
@@ -21,7 +31,7 @@ Chạy `node tests/test_logging_campaign_equipment_inputs.cjs` từ server. Mỗ
 | Món đeo có số lượng 2 | Từ chối, không ghi |
 | Độ bền 101 | Từ chối, không ghi |
 
-Đạt 26 nhóm kiểm tra trang bị, 8 kiểm tra chuẩn bị trận, 16 nhóm snapshot, 7 nhóm enforcement. Các bộ combat_item_pouch, combat_pouch_checkpoint_receipt và legacy_campaign_ledger_recovery đều đạt. Stage Designer đạt 70 tài liệu và 210 kế hoạch trên bản sao c239-local-v2/20261112T060826194201Z.
+Đợt đầu đạt 26 nhóm kiểm tra trang bị, 8 kiểm tra chuẩn bị trận, 16 nhóm snapshot, 7 nhóm enforcement. Các bộ combat_item_pouch, combat_pouch_checkpoint_receipt và legacy_campaign_ledger_recovery đều đạt. Stage Designer đạt 70 tài liệu và 210 kế hoạch trên bản sao c239-local-v2/20261112T060826194201Z.
 
 ## Xử lý và kiểm tra tiếp trên môi trường chạy
 

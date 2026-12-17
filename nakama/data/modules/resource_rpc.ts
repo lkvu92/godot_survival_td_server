@@ -1900,14 +1900,23 @@ function prepareStageStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:str
     const existingRuns=nk.storageRead([{collection:'player_stage_runs',key:'active',userId:ctx.userId}]);
     if(existingRuns.length&&existingRuns[0].value.status==='active'&&Number(existingRuns[0].value.expires_at_ms)>Date.now()){
         const run=existingRuns[0].value;
-        if(run.match_session_id)return stageStartReply({success:false,code:'COMBAT_ACTIVE'});
+        if(run.match_session_id)return stageStartReply({success:false,code:'COMBAT_ACTIVE',message:'Đang có trận chiến chưa kết thúc'});
         if(typeof req.request_id==='string'&&req.request_id===run.start_request_id&&run.stage_id===stageId&&run.difficulty_id===levelId)return stageStartReply({success:true,run_id:run.run_id,encounter_plan:run.encounter_plan||null,hero_growth_input:run.hero_growth_input,talisman:run.talisman,than_luan_snapshot:run.than_luan_snapshot,stamina_cost:0,stamina_remaining:profile.stamina});
         return stageStartReply({success:false,code:'COMBAT_ACTIVE',message:'Đang có trận chiến chưa kết thúc'});
     }
     const pendingPouches=nk.storageRead([{collection:"player_combat_items",key:"active",userId:ctx.userId}]);
     if(pendingPouches.length&&!pendingPouches[0].value.closed)return stageStartReply({success:false,code:"POUCH_RECOVERY_REQUIRED",message:"Vui lòng đối soát túi vật phẩm trận trước đó"});
-    if(stageRequirement.length&&Number(parseJsonObject(stageRequirement[0].stage_rules).stage_designer_version)===1&&req.stage_plan_version!==1)return stageStartReply({success:false,code:'CLIENT_UPDATE_REQUIRED',message:'Vui lòng cập nhật phiên bản game mới'});
-    if(stageRequirement.length&&Number(parseJsonObject(stageRequirement[0].stage_rules).stage_designer_version)===1&&req.enemy_catalog_version!==enemyCatalogVersion(nk))return stageStartReply({success:false,code:409,reason:'CONFIG_UPDATED',message:'Dữ liệu ải đã cập nhật; vui lòng tải lại trước khi vào trận'});
+    if(req.config_version!==undefined&&typeof getActiveRemoteConfig==='function'&&typeof enemyCatalogVersion==='function'&&enemyCatalogVersion(nk)!=='0'){
+        const activeCfgVer=getActiveRemoteConfig(nk)?.version;
+        if(Number.isSafeInteger(activeCfgVer)&&Number(req.config_version)!==activeCfgVer)
+            return stageStartReply({success:false,code:409,reason:'CONFIG_UPDATED',config_version:activeCfgVer,message:'Cấu hình đã thay đổi. Vui lòng đồng bộ trước khi bắt đầu trận.'});
+    }
+    if(stageRequirement.length){
+        const stageRules=parseJsonObject(stageRequirement[0].stage_rules);
+        if(Number(stageRules.stage_designer_version)===1&&req.stage_plan_version!==1)return stageStartReply({success:false,code:'CLIENT_UPDATE_REQUIRED',message:'Vui lòng cập nhật phiên bản game mới'});
+        if((Number(stageRules.stage_designer_version)===1||Number(stageRules.enemy_framework_version)===2)&&req.enemy_catalog_version!==enemyCatalogVersion(nk))
+            return stageStartReply({success:false,code:409,reason:'CONFIG_UPDATED',message:'Dữ liệu ải đã cập nhật; vui lòng tải lại trước khi vào trận'});
+    }
     if(stageId==='stage_0_admin_test'||stageId==='stage_0_admin_performance') {
         if(levelId!=='normal')return stageStartReply({success:false,code:'INVALID_STAGE_LEVEL'});
         if(!isConfigAdmin(ctx))return stageStartReply({success:false,code:'FORBIDDEN'});

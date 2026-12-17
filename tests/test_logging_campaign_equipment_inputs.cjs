@@ -4,7 +4,7 @@ for(const name of modules)vm.runInContext(fs.readFileSync(path.join(root,'nakama
 const get=name=>vm.runInContext(name,context),clone=value=>JSON.parse(JSON.stringify(value));
 const build=get('economyCampaignEquipmentInputs'),read=get('economyCampaignReadEquipmentInputs'),checks=[];
 const owner='00000000-0000-0000-0000-000000006501';
-const fixture=()=>require('./fixtures/c277_campaign_equipment.cjs').fixture();
+const fixture=require('./fixtures/c277_campaign_equipment.cjs').fixture;
 let f=fixture(),block=build(f.nk,owner,f.inventory),saved=JSON.stringify(block);
 assert.equal(block.equipped.length,1);assert.equal(block.equipped[0].current_stats.atk,25);assert.equal(block.rules.durability_tiers,null);
 assert(!saved.includes('PRIVATE')&&!saved.includes('skill_description')&&!saved.includes('store'));
@@ -124,7 +124,11 @@ assert.equal(patched.instance_id,'legacy:'+owner+':talisman_1');assert.equal(pat
 assert.equal(patched.quantity,1);assert.equal(patched.level,2);assert.deepEqual(patched.current_stats,{hp:690,def:14.9});
 assert.equal(ensureLegacy(legacyNk,owner),false);
 checks.push('legacy_admission_backfills_identity_and_durability_without_altering_stats_and_error_maps_to_equipment');
-for(const [name,edit,expected] of [
+for(const [name,edit,expected,itemId] of [
+ ['legacy_spare_23',items=>{
+  Object.assign(items[0],{level:1,durability:85});
+  items[1]={item_id:'talisman_23',quantity:1,is_equipped:false};
+ },false,'talisman_23'],
  ['distinct_instances',()=>{},false],
  ['spare_first',items=>items.reverse(),false],
  ['missing_durability',items=>delete items[0].durability,true],
@@ -134,7 +138,7 @@ for(const [name,edit,expected] of [
  ['stacked_equipped',items=>items[0].quantity=2,'reject'],
  ['invalid_durability',items=>items[0].durability=101,'reject']
 ]){
- const sample=fixture(),equipped=sample.inventory.value.items[1];
+ const sample=fixture(itemId),equipped=sample.inventory.value.items[1];
  const items=[equipped,{...clone(equipped),instance_id:'spare',is_equipped:false}];
  edit(items);
  legacyWrites=[];

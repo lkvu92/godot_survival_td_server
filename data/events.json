@@ -43,16 +43,16 @@
       "version": 1,
       "active": true,
       "title": "SỰ KIỆN ĐẶC BIỆT",
-      "subtitle": "TRUY TÌM LINH RUNE",
-      "banner_title": "RUNE TỨ TƯỢNG",
-      "description": "Thu thập Rune từ Thứ 5 đến hết Chủ nhật.",
+      "subtitle": "TRUY TÌM PHÙ THẠCH",
+      "banner_title": "PHÙ THẠCH TỨ TƯỢNG",
+      "description": "Thu thập Phù Thạch từ Thứ 5 đến hết Chủ nhật.",
       "starts_at": "2026-10-15T00:00:00+07:00",
       "ends_at": "2026-10-18T23:59:00+07:00",
       "recurrence": {"interval": "week"},
       "requirements": {"level": 1, "vip": 0},
       "route_id": "inventory",
       "quests": [
-        {"quest_id":"earn_runes_20","type":"item_earned","name":"Kiếm được 20 Rune","target":20,"icon_type":"extra","icon_key":"dismantle","filters":{"item_prefixes":["stone_"]},"rewards":{"normal":[{"type":"random_item","pool":["stone_metal_low","stone_wood_low","stone_water_low","stone_fire_low","stone_earth_low"],"amount":10}],"vip":{"required_vip":1,"grants":[{"type":"random_item","pool":["stone_metal_low","stone_wood_low","stone_water_low","stone_fire_low","stone_earth_low"],"amount":15}]}}}
+        {"quest_id":"earn_runes_20","type":"item_earned","name":"Kiếm được 20 Phù Thạch","target":20,"icon_type":"extra","icon_key":"dismantle","filters":{"item_prefixes":["stone_"]},"rewards":{"normal":[{"type":"random_item","pool":["stone_metal_low","stone_wood_low","stone_water_low","stone_fire_low","stone_earth_low"],"amount":10}],"vip":{"required_vip":1,"grants":[{"type":"random_item","pool":["stone_metal_low","stone_wood_low","stone_water_low","stone_fire_low","stone_earth_low"],"amount":15}]}}}
       ]
     },
     {

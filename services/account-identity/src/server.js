@@ -30,7 +30,8 @@ export async function createService(env=process.env,overrides={}) {
    throw new Error('Invalid IDENTITY_PREFLIGHT_MS');
  const poolMax=Number(env.ACCOUNT_IDENTITY_PGPOOL_MAX||8);
  if(!Number.isInteger(poolMax)||poolMax<1||poolMax>32)throw new Error('Invalid ACCOUNT_IDENTITY_PGPOOL_MAX');
- const publicURL=validateConfig(env), pool=overrides.pool||new pg.Pool({max:poolMax,host:env.PGHOST,port:Number(env.PGPORT||5432),database:env.PGDATABASE,user:env.PGUSER,password:env.PGPASSWORD,connectionTimeoutMillis:5000,statement_timeout:30000,idle_in_transaction_session_timeout:45000});
+ const publicURL=validateConfig(env), pool=overrides.pool||new pg.Pool({max:poolMax,host:env.PGHOST,port:Number(env.PGPORT||5432),database:env.PGDATABASE,user:env.PGUSER,password:env.PGPASSWORD,connectionTimeoutMillis:5000,statement_timeout:30000,idle_in_transaction_session_timeout:45000,keepAlive:true,keepAliveInitialDelayMillis:10000});
+ if(typeof pool?.on==='function'&&(!pool.listenerCount||pool.listenerCount('error')===0))pool.on('error',()=>console.warn('account-identity: idle database client disconnected'));
  const webClientURL=validateWebClientURL(env);
  const nkURL=new URL(env.NAKAMA_URL||'http://nakama:7350');
  const readRecentMatches=recentMatchReader(env.C277_RECENT_MATCH_REDIS_URL);

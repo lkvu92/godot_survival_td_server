@@ -1,9 +1,9 @@
 const fs=require('fs'),path=require('path'),assert=require('assert');
 const root=path.resolve(__dirname,'../..'),clone=value=>JSON.parse(JSON.stringify(value)),owner='00000000-0000-0000-0000-000000006501';
-function fixture(){
+function fixture(itemId){
  const catalog=JSON.parse(fs.readFileSync(path.join(root,'data/items.json'),'utf8').replace(/^\uFEFF/,''));
  const progression=JSON.parse(fs.readFileSync(path.join(root,'data/progression.json'),'utf8').replace(/^\uFEFF/,''));
- const definition=clone(catalog.find(item=>item.category==='talisman'));
+ const definition=clone(catalog.find(item=>item.category==='talisman'&&(!itemId||item.id===itemId)));
  const skillCatalog=JSON.parse(fs.readFileSync(path.join(root,'data/skills.json'),'utf8').replace(/^\uFEFF/,''));
  const skill=clone(skillCatalog.find(row=>row.id===definition.attributes.skill_id));
  skill.hero_level_unlock=skill.hero_level_unlock===undefined?1:skill.hero_level_unlock;

@@ -1,7 +1,7 @@
 [
   {
     "id": "snow_skeleton",
-    "display_name": "Snow Skeleton",
+    "display_name": "Khô Lâu Tuyết",
     "element": "earth",
     "attack_type": "melee",
     "visual_scale": 0.20475,
@@ -50,7 +50,7 @@
   },
   {
     "id": "horn_cactus",
-    "display_name": "Horn Cactus",
+    "display_name": "Xương Rồng Gai",
     "element": "wood",
     "attack_type": "melee",
     "visual_scale": 0.20475,
@@ -99,7 +99,7 @@
   },
   {
     "id": "snow_mage",
-    "display_name": "Snow Mage",
+    "display_name": "Pháp Sư Tuyết",
     "element": "water",
     "attack_type": "ranged",
     "visual_scale": 0.20475,
@@ -162,7 +162,7 @@
   },
   {
     "id": "frost_wolf",
-    "display_name": "Frost Wolf",
+    "display_name": "Sói Băng Tuyết",
     "element": "water",
     "attack_type": "melee",
     "visual_scale": 0.20475,
@@ -211,7 +211,7 @@
   },
   {
     "id": "crystal_bat",
-    "display_name": "Crystal Bat",
+    "display_name": "Dơi Pha Lê",
     "element": "metal",
     "attack_type": "melee",
     "visual_scale": 0.4095,
@@ -260,7 +260,7 @@
   },
   {
     "id": "frost_knight",
-    "display_name": "Frost Knight",
+    "display_name": "Kỵ Sĩ Băng Giá",
     "element": "metal",
     "attack_type": "melee",
     "visual_scale": 0.4095,
@@ -288,7 +288,7 @@
   },
   {
     "id": "ice_golem",
-    "display_name": "Ice Golem",
+    "display_name": "Khôi Lỗi Băng",
     "element": "earth",
     "attack_type": "melee",
     "exp": 35,
@@ -312,7 +312,7 @@
     "generic_skills": [
       {
         "id": "damage_shield",
-        "display_name": "Permafrost Core",
+        "display_name": "Hạt Nhân Vĩnh Băng",
         "params": {
           "shield_percent_max_hp": 0.2,
           "shield_flat_hp": 0,
@@ -324,7 +324,7 @@
       },
       {
         "id": "debuff_resistance",
-        "display_name": "Frozen Will",
+        "display_name": "Ý Chí Băng Giá",
         "params": {
           "duration_multiplier": 0.4,
           "effect_ids": [
@@ -380,7 +380,7 @@
   },
   {
     "id": "ghost_low",
-    "display_name": "Ghost Low",
+    "display_name": "U Hồn Hạ Cấp",
     "element": "fire",
     "attack_type": "melee",
     "exp": 60,
@@ -468,7 +468,7 @@
   },
   {
     "id": "ghost_medium",
-    "display_name": "Ghost Medium",
+    "display_name": "U Hồn Trung Cấp",
     "element": "metal",
     "attack_type": "melee",
     "exp": 100,
@@ -557,7 +557,7 @@
   },
   {
     "id": "frost_giant",
-    "display_name": "Frost Giant",
+    "display_name": "Người Khổng Lồ Băng",
     "element": "earth",
     "attack_type": "melee",
     "visual_scale": 0.4095,
@@ -619,7 +619,7 @@
   },
   {
     "id": "frost_lancer",
-    "display_name": "Frost Lancer",
+    "display_name": "Thương Thủ Băng Giá",
     "element": "water",
     "attack_type": "melee",
     "visual_scale": 0.4095,

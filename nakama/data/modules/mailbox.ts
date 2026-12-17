@@ -141,6 +141,11 @@ function mailClaimOne(nk:nkruntime.Nakama,userId:string,id:string,ctx?:nkruntime
     const oldWeekly=reads.find((r:any)=>r.collection==='weekly_leaderboard_claims');
     const writes:any[]=[],assetChanges:any[]=[];
     if(!oldWeekly) {
+        if (mail.attachments.some((r:any)=>r.type==='item' && /^talisman_[1-9][0-9]*$/.test(r.id))) {
+            const grants = talismanRewardPlan(nk,i.value.items,mail.attachments);
+            if (!grants) return mailError('TALISMAN_CONFIG_INVALID','Kh?ng th? x?c ??nh s? m?nh gh?p. Th? v?n ch?a ???c nh?n.');
+            mail.attachments = grants;
+        }
         p.value.resources=p.value.resources||{};
         h.value.heroes=Array.isArray(h.value.heroes)?h.value.heroes:[];
         let heroesChanged=false;

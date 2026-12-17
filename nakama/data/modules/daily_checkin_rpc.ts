@@ -147,6 +147,7 @@ function vipCheckinStatus(nk:nkruntime.Nakama,status:any,level:number):any {
 }
 
 function checkinGrantItem(items: any[], itemId: string, amount: number): boolean {
+    if (/^talisman_[1-9][0-9]*$/.test(itemId) && talismanGrantError(items,itemId,amount)) return false;
     if (!itemId || amount <= 0) return false;
     const existing = items.find((entry: any) => entry && String(entry.item_id || "") === itemId && entry.unique !== true);
     if (existing) existing.quantity = Math.max(0, Number(existing.quantity || 0)) + amount;
@@ -177,9 +178,14 @@ function checkinApplyGrants(nk: nkruntime.Nakama, profile: any, items: any[], gr
                 if (pool.length === 0) return null;
                 itemId = String(pool[Math.floor(Math.random() * pool.length)] || "");
             }
-            if (!itemId || nk.sqlQuery("SELECT id FROM game_items WHERE id = $1", [itemId]).length === 0) return null;
-            if (!checkinGrantItem(items, itemId, amount)) return null;
-            issued.push({ type: "item", id: itemId, amount });
+            const reward = {type:"item",id:itemId,amount};
+            const grants = /^talisman_[1-9][0-9]*$/.test(itemId) ? talismanRewardPlan(nk,items,[reward]) : [reward];
+            if (!grants) return null;
+            for (const line of grants) {
+                if (!line.id || nk.sqlQuery("SELECT id FROM game_items WHERE id = $1", [line.id]).length === 0) return null;
+                if (!checkinGrantItem(items, line.id, line.amount)) return null;
+                issued.push(line);
+            }
         } else return null;
     }
     return issued;

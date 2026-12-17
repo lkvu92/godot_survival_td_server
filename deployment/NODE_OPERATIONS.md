@@ -28,7 +28,7 @@ cd ..
 ./deploy-node.sh preflight
 ```
 
-preflight/render xác thực Compose/identity và ghi hai config private (runtime PgBouncer, migration direct), không khởi động container. Output/node config không chứa lệnh seed tự động. Đặt release id bất biến để nhận diện verifier image; trước production cần ghi lại cả digest image nền và hash runtime vào báo cáo release.
+preflight/render xác thực Compose/identity và ghi hai config private (runtime PgBouncer, migration direct), không khởi động container. Nếu chuyển runtime sang role ít đặc quyền (`POSTGRES_USER=ttl_game_runtime`), phải chạy `./deploy-node.sh preflight` với owner ban đầu (`DB_SCHEMA_BOOTSTRAP_ENABLED=true`) trước để tạo `runtime.migration.secret.yml`, sau đó đổi đồng thời `POSTGRES_USER=ttl_game_runtime`, `POSTGRES_PASSWORD` và `DB_SCHEMA_BOOTSTRAP_ENABLED=false` trên cả `sv1`/`sv2` rồi chạy lại `./deploy-node.sh preflight` trước `start`. Output/node config không chứa lệnh seed tự động. Đặt release id bất biến để nhận diện verifier image; trước production cần ghi lại cả digest image nền và hash runtime vào báo cáo release.
 
 ## Deploy với cửa sổ bảo trì
 

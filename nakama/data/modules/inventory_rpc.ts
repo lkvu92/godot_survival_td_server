@@ -275,7 +275,50 @@ function talismanCharmMultiplier(nk: nkruntime.Nakama): number {
     return Math.max(1.0, Number(attrs.success_rate_multiplier || 1.0));
 }
 
+function talismanCraftRecipe(nk:nkruntime.Nakama, talismanId:number, attrs:any) {
+    const quality = String(attrs.quality || (talismanId <= 15 ? "low" : (talismanId <= 25 ? "mid" : "high")));
+    const qualityCfg = talismanJsonObject(talismanJsonObject(talismanConfig(nk).qualities)[quality]);
+    const fragmentQuantity = qualityCfg.craft_fragments;
+    if (!Number.isSafeInteger(fragmentQuantity) || fragmentQuantity < 1) return null;
+    return {qualityCfg,fragmentId:"talisman_fragment_"+talismanId,fragmentQuantity};
+}
+
+// Plan before writing so a mixed mail or random reward has one atomic receipt.
+function talismanRewardPlan(nk:nkruntime.Nakama, items:any[], rewards:any[]):any[] | null {
+    const owned = new Set(items.map(row=>row && row.item_id));
+    const result:any[] = [];
+    for (const reward of rewards) {
+        if (reward.type !== "item" || !/^talisman_[1-9][0-9]*$/.test(reward.id)) {
+            result.push(reward);
+            continue;
+        }
+        let copies = reward.amount;
+        if (!Number.isSafeInteger(copies) || copies < 1) return null;
+        if (!owned.has(reward.id)) {
+            owned.add(reward.id);
+            result.push({type:"item",id:reward.id,amount:1});
+            copies--;
+        }
+        if (!copies) continue;
+        const rows = nk.sqlQuery("SELECT attributes FROM game_items WHERE id = $1 AND category = 'talisman'",[reward.id]);
+        if (rows.length !== 1) return null;
+        const recipe = talismanCraftRecipe(nk,Number(reward.id.slice(9)),talismanJsonObject(rows[0].attributes));
+        if (!recipe) return null;
+        const amount = copies * recipe.fragmentQuantity;
+        if (!Number.isSafeInteger(amount) || amount > 999999999) return null;
+        result.push({type:"item",id:recipe.fragmentId,amount});
+    }
+    return result;
+}
+
+function talismanGrantError(items:any[], itemId:string, quantity:number):string {
+    if (!/^talisman_[1-9][0-9]*$/.test(itemId)) return "";
+    if (quantity !== 1) return "TALISMAN_QUANTITY_INVALID";
+    return items.some(entry => entry && entry.item_id === itemId) ? "TALISMAN_ALREADY_OWNED" : "";
+}
+
 function serverGrantInventoryItem(nk: nkruntime.Nakama, items: any[], itemId: string, quantity: number): boolean {
+    if (talismanGrantError(items,itemId,quantity)) return false;
     if (!itemId || quantity <= 0) return false;
     const rows = nk.sqlQuery("SELECT stackable, max_stack FROM game_items WHERE id = $1", [itemId]);
     const isFragment = /^talisman_fragment_([1-9]|[12][0-9]|30)$/.test(itemId);
@@ -768,7 +811,7 @@ const talismanAction: nkruntime.RpcFunction = (ctx, _logger, nk, payload): strin
 		if (!Number.isSafeInteger(totalPrice) || totalPrice <= 0 || !Number.isSafeInteger(totalGrantQuantity) || totalGrantQuantity <= 0) return JSON.stringify({ success: false, message: "Số lượng mua vượt giới hạn an toàn" });
 		const balance = Number(resources[currency] || 0);
 		if (!Number.isSafeInteger(balance) || balance < 0) return JSON.stringify({success:false,message:"Số dư không hợp lệ; vui lòng đồng bộ lại hồ sơ"});
-		if (balance < totalPrice) return JSON.stringify({ success: false, message: currency === "gold" ? "Không đủ Vàng" : "Không đủ Gem" });
+		if (balance < totalPrice) return JSON.stringify({ success: false, message: currency === "gold" ? "Không đủ Vàng" : "Không đủ Đá Quý" });
 		if (!serverGrantInventoryItem(nk, items, requestedItemId, totalGrantQuantity)) {
 			return JSON.stringify({ success: false, message: "Không thể cấp vật phẩm" });
 		}
@@ -791,11 +834,9 @@ const talismanAction: nkruntime.RpcFunction = (ctx, _logger, nk, payload): strin
         const rows = nk.sqlQuery("SELECT attributes FROM game_items WHERE id = $1 AND category = 'talisman'", [itemId]);
         if (rows.length === 0) return JSON.stringify({ success: false, message: "Không tìm thấy Pháp Bảo trong danh mục" });
         const attrs = talismanJsonObject(rows[0].attributes);
-        const quality = String(attrs.quality || (talismanId <= 15 ? "low" : (talismanId <= 25 ? "mid" : "high")));
-        const qualities = talismanJsonObject(talismanConfig(nk).qualities);
-        const qualityCfg = talismanJsonObject(qualities[quality]);
-        const fragmentId = `talisman_fragment_${talismanId}`;
-        const fragmentQuantity = Math.max(1, Number(qualityCfg.craft_fragments || 100));
+        const recipe = talismanCraftRecipe(nk,talismanId,attrs);
+        if (!recipe) return JSON.stringify({success:false,code:"TALISMAN_CONFIG_INVALID",message:"C?u h?nh gh?p Ph?p B?o kh?ng h?p l?."});
+        const {qualityCfg,fragmentId,fragmentQuantity} = recipe;
         const goldCost = Math.max(0, Number(qualityCfg.craft_gold || 0));
         const quote = { fragment_id: fragmentId, fragment_quantity: fragmentQuantity,
             fragment_owned: talismanItemQuantity(items, fragmentId), gold_cost: goldCost,
@@ -816,8 +857,45 @@ const talismanAction: nkruntime.RpcFunction = (ctx, _logger, nk, payload): strin
     } else if (action === "equip") {
         if (talismanId > 0 && !target) return JSON.stringify({ success: false, message: "Chưa sở hữu Pháp Bảo này" });
         for (const entry of items) {
-            if (entry && /^talisman_[0-9]+$/.test(String(entry.item_id || ""))) {
+            if (!entry || typeof entry !== "object") continue;
+            if (/^talisman_[0-9]+$/.test(String(entry.item_id || ""))) {
                 entry.is_equipped = talismanId > 0 && entry === target;
+            } else if (Object.prototype.hasOwnProperty.call(entry, "is_equipped")) {
+                delete entry.is_equipped;
+            }
+        }
+        if (talismanId > 0 && target && Number(target.quantity) === 1) {
+            const needId = typeof target.instance_id !== "string" || !target.instance_id.length;
+            const needDur = !Object.prototype.hasOwnProperty.call(target, "durability") || target.durability === undefined;
+            const needLvl = !Object.prototype.hasOwnProperty.call(target, "level") || target.level === undefined;
+            if (needId || needDur || needLvl) {
+                const catRows = nk.sqlQuery("SELECT attributes FROM game_items WHERE id = $1 AND category = 'talisman'", [itemId]);
+                if (catRows.length === 0) return JSON.stringify({ success: false, message: "Không tìm thấy Pháp Bảo trong danh mục" });
+                const catAttrs = talismanJsonObject(catRows[0].attributes);
+                if (needId) {
+                    const existingIds = new Set<string>();
+                    for (const entry of items) {
+                        if (entry && entry !== target && typeof entry.instance_id === "string" && entry.instance_id.length > 0) {
+                            existingIds.add(entry.instance_id);
+                        }
+                    }
+                    const scope = typeof characterContext === "function" ? characterContext(nk) : null;
+                    const prefix = scope ? `${scope.serverId}:g${scope.generation}:` : "";
+                    let candidate = `legacy:${prefix}${ctx.userId}:${itemId}`;
+                    if (candidate.length > 160 || existingIds.has(candidate)) {
+                        let seq = Math.max(0, items.indexOf(target));
+                        do {
+                            candidate = `talisman_${ctx.userId}_${Date.now()}_${seq++}`;
+                        } while (existingIds.has(candidate));
+                    }
+                    target.instance_id = candidate;
+                }
+                if (needDur) {
+                    const maxDur = Math.max(1, Math.min(100, Math.floor(Number(catAttrs.max_durability || 100))));
+                    target.durability = maxDur;
+                    if (!Object.prototype.hasOwnProperty.call(target, "max_durability")) target.max_durability = maxDur;
+                }
+                if (needLvl) target.level = 1;
             }
         }
     } else {

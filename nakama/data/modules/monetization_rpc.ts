@@ -502,6 +502,10 @@ const getMonetizationStatus: nkruntime.RpcFunction = (ctx, _logger, nk, _payload
 };
 
 function addStoreInventoryItem(nk: nkruntime.Nakama, inventory: any[], itemId: string, quantity: number): void {
+    if (/^talisman_[1-9][0-9]*$/.test(itemId)) {
+        const error = talismanGrantError(inventory,itemId,quantity);
+        if (error) throw Error(error);
+    }
     const definitions = nk.sqlQuery("SELECT stackable, max_stack FROM game_items WHERE id = $1", [itemId]);
     if (definitions.length === 0) throw new Error(`Unknown catalog item: ${itemId}`);
     const definition = definitions[0];
@@ -710,7 +714,18 @@ function applyPurchaseStorageRewards(
         const grants: string[] = Array.isArray(value._iap_reward_ids) ? value._iap_reward_ids.map((v: any) => String(v)) : [];
         if (grants.indexOf(grantId) < 0) {
             const inventory: any[] = Array.isArray(value.items) ? value.items : [];
-            itemRewards.forEach(line => addStoreInventoryItem(nk, inventory, line.reward_id, Number(line.quantity)));
+            const issuedItems: StoreRewardLine[] = [];
+            for (const line of itemRewards) {
+                const reward = {type:"item",id:line.reward_id,amount:Number(line.quantity)};
+                const plan = /^talisman_[1-9][0-9]*$/.test(reward.id)
+                    ? talismanRewardPlan(nk,inventory,[reward]) : [reward];
+                if (!plan) throw Error("TALISMAN_CONFIG_INVALID");
+                for (const grant of plan) {
+                    addStoreInventoryItem(nk,inventory,grant.id,grant.amount);
+                    issuedItems.push({...line,reward_id:grant.id,quantity:grant.amount});
+                }
+            }
+            rewards = rewards.filter(line=>line.reward_type!=="item").concat(issuedItems);
             value.items = inventory;
             grants.push(grantId);
             value._iap_reward_ids = grants.slice(-200);
