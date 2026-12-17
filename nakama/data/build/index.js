@@ -5399,6 +5399,7 @@ function validThienMaPayload(skill, payload) {
     if (!e || ids.has(e.id) || !/^e\d+$/.test(e.id) || !Number.isFinite(e.coefficient) || e.coefficient < 0) return false;
     ids.add(e.id);
     if (!validLockedEnemyCast({ id: skill.id, kind: "area", cast_events: [e] })) return false;
+    if (e.pull_px !== void 0 && (typeof e.pull_px !== "number" || !Number.isFinite(e.pull_px) || e.pull_px < -240 || e.pull_px > 240)) return false;
     if (e.status !== void 0 && (!["slow", "root", "stun"].includes(e.status) || typeof e.status_seconds !== "number" || e.status_seconds <= 0 || e.status_seconds > 3)) return false;
     if (/^(DR|EM)-[123]$/.test(p.recipe) && e.release_at - (e.warning_at || 0) < 2) return false;
   }
@@ -5765,6 +5766,15 @@ function validateEnemyFrameworkCatalog(value) {
         }
       }
     }
+  }
+  if (value.boss_interactive_passives !== void 0) {
+    const bip = value.boss_interactive_passives;
+    if (!object(bip) || bip.version !== 1 || !object(bip.poise) || !object(bip.burst_aegis) || !object(bip.bloodline_phases)) return "Invalid boss_interactive_passives";
+    for (const k of ["stacks_to_break", "stack_decay_seconds", "per_stack_cc_reduction", "unstoppable_seconds", "cleanse_pulse_radius", "cleanse_pushback_px"])
+      if (!nonnegative(bip.poise[k]) || bip.poise[k] <= 0) return "Invalid boss poise parameter";
+    for (const k of ["damage_window_seconds", "hp_fraction_trigger", "cooldown_seconds", "shield_fraction_normal", "shield_fraction_epic", "shield_fraction_legend", "shield_duration_seconds", "break_stagger_seconds", "break_vulnerability_bonus", "break_vulnerability_seconds", "expire_nova_radius", "expire_nova_atk_multiplier", "expire_pushback_px", "expire_next_skill_bonus", "expire_next_skill_seconds"])
+      if (!nonnegative(bip.burst_aegis[k]) || bip.burst_aegis[k] <= 0) return "Invalid boss burst_aegis parameter";
+    if (!Array.isArray(bip.bloodline_phases.thresholds) || bip.bloodline_phases.thresholds.length !== 2 || bip.bloodline_phases.thresholds[0] <= bip.bloodline_phases.thresholds[1] || bip.bloodline_phases.thresholds[1] <= 0 || bip.bloodline_phases.thresholds[0] >= 1) return "Invalid boss bloodline thresholds";
   }
   return "";
 }

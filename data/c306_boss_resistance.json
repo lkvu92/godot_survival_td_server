@@ -3,7 +3,7 @@
   "version": 1,
   "skill": {
     "id": "boss_elemental_resistance",
-    "display_name": "Ma Th? Kh?ng Ph?p",
+    "display_name": "Ma Thể Kháng Pháp",
     "kind": "native",
     "executor": "enemy_trait",
     "element": "neutral",
@@ -12,7 +12,7 @@
         "level": 1,
         "payload": {
           "id": "boss_elemental_resistance",
-          "display_name": "Ma Th? Kh?ng Ph?p",
+          "display_name": "Ma Thể Kháng Pháp",
           "element": "neutral",
           "params": {
             "element_resist_bonus_pct": 25
@@ -23,7 +23,7 @@
         "level": 2,
         "payload": {
           "id": "boss_elemental_resistance",
-          "display_name": "Ma Th? Kh?ng Ph?p",
+          "display_name": "Ma Thể Kháng Pháp",
           "element": "neutral",
           "params": {
             "element_resist_bonus_pct": 30
@@ -34,7 +34,7 @@
         "level": 3,
         "payload": {
           "id": "boss_elemental_resistance",
-          "display_name": "Ma Th? Kh?ng Ph?p",
+          "display_name": "Ma Thể Kháng Pháp",
           "element": "neutral",
           "params": {
             "element_resist_bonus_pct": 40

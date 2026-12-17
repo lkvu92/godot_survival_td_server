@@ -5100,7 +5100,7 @@
           "move_speed_multiplier": 1.15,
           "max_triggers": 1,
           "duration_seconds": null,
-          "manual_activation": true
+          "manual_activation": false
         },
         "element": "neutral"
       }
@@ -6090,7 +6090,7 @@
           "move_speed_multiplier": 1.15,
           "max_triggers": 1,
           "duration_seconds": null,
-          "manual_activation": true
+          "manual_activation": false
         },
         "element": "neutral"
       }
@@ -7080,7 +7080,7 @@
           "move_speed_multiplier": 1.15,
           "max_triggers": 1,
           "duration_seconds": null,
-          "manual_activation": true
+          "manual_activation": false
         },
         "element": "neutral"
       }
@@ -8070,7 +8070,7 @@
           "move_speed_multiplier": 1.15,
           "max_triggers": 1,
           "duration_seconds": null,
-          "manual_activation": true
+          "manual_activation": false
         },
         "element": "neutral"
       }
@@ -9060,7 +9060,7 @@
           "move_speed_multiplier": 1.15,
           "max_triggers": 1,
           "duration_seconds": null,
-          "manual_activation": true
+          "manual_activation": false
         },
         "element": "neutral"
       }

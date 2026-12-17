@@ -6,7 +6,8 @@ const recipes=['wk_4','as_4','mg_4','gt_3','dr_4','em_4'];
 const modes8=['block','veil','blink','ward','last_stand','ward','ward'];
 function behavior(arc,index){
  const grand=arc===10,mode=arc===8?modes8[index]:index===1?'blink':index>=4?'ward':'carapace';
- const p={version:1,mode,charges:mode==='blink'?(grand?2:1):['veil','last_stand'].includes(mode)?1:0,hp_threshold:mode==='veil'?.35:mode==='blink'?.3:mode==='last_stand'?.05:0,duration:mode==='veil'?1.2:mode==='blink'?.6:mode==='last_stand'?1.2:3,cooldown:mode==='block'?9:mode==='ward'?14:mode==='carapace'&&grand?16:mode==='blink'?14:0,shield_fraction:mode==='ward'?.16:mode==='carapace'?(grand?.28:.20):0,blink_distance:mode==='blink'?150:0,recharge_quiet:grand&&mode==='carapace'?7:0,break_attack_multiplier:grand&&['blink','carapace'].includes(mode)?1.3:1,break_attack_seconds:grand&&['blink','carapace'].includes(mode)?3:0};
+ const isBoss9_10=arc>=9&&index>=4;
+ const p={version:1,mode,charges:mode==='blink'?(grand?2:1):['veil','last_stand'].includes(mode)?1:0,hp_threshold:mode==='veil'?.35:mode==='blink'?.3:mode==='last_stand'?.05:0,duration:mode==='veil'?1.2:mode==='blink'?.6:mode==='last_stand'?1.2:isBoss9_10?3.6:3,cooldown:mode==='block'?9:mode==='ward'?(isBoss9_10?15:14):mode==='carapace'&&grand?16:mode==='blink'?14:0,shield_fraction:mode==='ward'?(isBoss9_10?(grand?.22:.18):.16):mode==='carapace'?(grand?.28:.20):0,blink_distance:mode==='blink'?150:isBoss9_10&&index===4?165:0,recharge_quiet:grand&&mode==='carapace'?7:0,break_attack_multiplier:isBoss9_10?(index===5?1.30:1.25):(grand&&['blink','carapace'].includes(mode)?1.3:1),break_attack_seconds:isBoss9_10?4.5:(grand&&['blink','carapace'].includes(mode)?3:0)};
  return p;
 }
 function targets(){return [8,9,10].flatMap(arc=>(arc===8?arc8:thien).map((slug,index)=>({arc,index,id:arc===8?slug:`arc${arc}_${slug}`,skill:arc===8?`arc8_${slug}_${index>=5?'s3':'p1'}`:`thien_ma_${recipes[index]}`,behavior:behavior(arc,index)})));}

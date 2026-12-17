@@ -1,0 +1,37 @@
+{
+  "contract": "C315",
+  "version": 1,
+  "version_id": 1,
+  "display_name": "Định Lực Vương Giả",
+  "poise": {
+    "stacks_to_break": 3,
+    "stack_decay_seconds": 8.0,
+    "per_stack_cc_reduction": 0.18,
+    "unstoppable_seconds": 3.5,
+    "cleanse_pulse_radius": 155.0,
+    "cleanse_pushback_px": 75.0
+  },
+  "burst_aegis": {
+    "damage_window_seconds": 3.5,
+    "hp_fraction_trigger": 0.22,
+    "cooldown_seconds": 14.0,
+    "shield_fraction_normal": 0.14,
+    "shield_fraction_epic": 0.17,
+    "shield_fraction_legend": 0.20,
+    "shield_duration_seconds": 3.2,
+    "break_stagger_seconds": 1.1,
+    "break_vulnerability_bonus": 0.25,
+    "break_vulnerability_seconds": 4.5,
+    "expire_nova_radius": 220.0,
+    "expire_nova_atk_multiplier": 1.20,
+    "expire_pushback_px": 110.0,
+    "expire_next_skill_bonus": 0.22,
+    "expire_next_skill_seconds": 5.0
+  },
+  "bloodline_phases": {
+    "thresholds": [0.65, 0.30],
+    "cooldown_rate_p2": 1.18,
+    "cooldown_rate_p3": 1.32,
+    "trigger_aegis_on_phase": true
+  }
+}

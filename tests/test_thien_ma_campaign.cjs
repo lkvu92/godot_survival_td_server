@@ -34,7 +34,7 @@ for(const stage of a.stages){
   if(e.boss){check(e.skills.filter(r=>r.slot==='generic_skills').length===2,'boss self passive and resistance');check(e.skills.filter(r=>r.slot==='boss_skills').length===3,'boss offense');}
  }
 }
-for(const [key,count]of [['as_2',5],['mg_1',5],['dr_2',5],['dr_3',4],['em_3',5]]){
+for(const [key,count]of [['as_2',5],['mg_1',5],['dr_2',7],['dr_3',6],['em_3',11]]){
  check(a.skills['thien_ma_'+key].levels[3].payload.params.events.length===count,'grand instance count '+key);
 }
 check(support.has('MG-3')&&support.has('GT-2'),'role supports');
