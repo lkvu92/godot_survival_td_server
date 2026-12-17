@@ -1604,6 +1604,8 @@ const claimServerWeekly = (ctx, _logger, nk, payload) => {
 };
 
 var __defProp = Object.defineProperty;
+var __defProps = Object.defineProperties;
+var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
 var __getOwnPropSymbols = Object.getOwnPropertySymbols;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __propIsEnum = Object.prototype.propertyIsEnumerable;
@@ -1619,6 +1621,7 @@ var __spreadValues = (a, b) => {
     }
   return a;
 };
+var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 var __objRest = (source, exclude) => {
   var target = {};
   for (var prop in source)
@@ -1707,12 +1710,29 @@ function isConfigAdmin(ctx) {
 function requireServerAdmin(ctx) {
   return isConfigAdmin(ctx) ? null : serverFailure("FORBIDDEN", 403, "Forbidden");
 }
+const THIEN_DAO_EXTENDED_DEFAULTS = {
+  move_speed: { defVal: 370.44, min: 0, max: 1e6 },
+  attack_speed: { defVal: 326.79, min: 0, max: 1e6 },
+  attack_range: { defVal: 380, min: 0, max: 1e6 },
+  crit_rate: { defVal: 0.05, min: 0, max: 1 },
+  crit_damage: { defVal: 1.5, min: 1, max: 10 },
+  regen_percent_per_10s: { defVal: 0, min: 0, max: 1 },
+  element_resist_pct: { defVal: 0, min: 0, max: 100 }
+};
+function roundTd4(v) {
+  return Math.round(v * 1e4) / 1e4;
+}
 const adminThienDaoCharacterGet = (ctx, _logger, nk, _payload) => {
   const denied = requireServerAdmin(ctx);
   if (denied) return denied;
-  const rows = nk.sqlQuery("SELECT payload->'boss_character' AS character,md5(payload::text) AS revision FROM game_content_configs WHERE id='thien_dao' AND active", []);
+  const rows = nk.sqlQuery("SELECT payload->'boss_character' AS character, payload->'boss_combat' AS boss_combat, payload->'boss_level' AS boss_level, md5(payload::text) AS revision FROM game_content_configs WHERE id='thien_dao' AND active", []);
   if (!rows.length || !rows[0].character) return serverFailure("BOSS_CHARACTER_UNAVAILABLE", 503, "Boss character is not installed");
-  return JSON.stringify({ success: true, character: parseJsonb(rows[0].character), revision: rows[0].revision });
+  return JSON.stringify(__spreadProps(__spreadValues(__spreadValues({
+    success: true,
+    character: parseJsonb(rows[0].character)
+  }, rows[0].boss_combat ? { boss_combat: parseJsonb(rows[0].boss_combat) } : {}), rows[0].boss_level !== void 0 && rows[0].boss_level !== null ? { boss_level: Number(parseJsonb(rows[0].boss_level)) } : { boss_level: 100 }), {
+    revision: rows[0].revision
+  }));
 };
 const adminThienDaoCharacterSave = (ctx, _logger, nk, payload) => {
   var _a, _b;
@@ -1754,16 +1774,38 @@ const adminThienDaoCharacterSave = (ctx, _logger, nk, payload) => {
     return balanceValid && character.balance_x.length ? statBalanceLevelFactor(character.balance_x, 100) : 99;
   };
   const levelFactor = levelFactorFor("hp");
-  if (!character || character.id !== "thien_dao_ha_gioi" || character.display_name !== "Thi\xEAn \u0110\u1EA1o H\u1EA1 Gi\u1EDBi" || !balanceValid || !perStatValid || !base || !growth || levelFactor < 0 || version !== 1 && version !== 2 || !["hp", "atk", "def"].every((k) => {
+  const cleanBase = {};
+  const cleanGrowth = {};
+  let statsValid = !!character && character.id === "thien_dao_ha_gioi" && character.display_name === "Thi\xEAn \u0110\u1EA1o H\u1EA1 Gi\u1EDBi" && balanceValid && perStatValid && !!base && !!growth && levelFactor >= 0 && (version === 1 || version === 2) && ["hp", "atk", "def"].every((k) => {
     const lf = levelFactorFor(k);
-    return lf >= 0 && Number.isFinite(base[k]) && base[k] >= 0 && base[k] <= 1e12 && Number.isFinite(growth[k]) && growth[k] >= 0 && growth[k] <= 1e12 && Number.isSafeInteger(Math.round(base[k] + lf * growth[k])) && base[k] + lf * growth[k] <= 1e12;
-  }) || base.hp < 1 || base.atk < 1 || typeof req.expected_revision !== "string" || !/^[0-9a-f]{32}$/.test(req.expected_revision) || typeof req.reason !== "string" || !req.reason.trim() || req.reason.length > 500 || typeof req.request_id !== "string" || !/^[A-Za-z0-9_:.-]{8,100}$/.test(req.request_id))
+    const ok = lf >= 0 && Number.isFinite(base[k]) && base[k] >= 0 && base[k] <= 1e12 && Number.isFinite(growth[k]) && growth[k] >= 0 && growth[k] <= 1e12 && Number.isSafeInteger(Math.round(base[k] + lf * growth[k])) && base[k] + lf * growth[k] <= 1e12;
+    if (ok) {
+      cleanBase[k] = roundTd4(base[k]);
+      cleanGrowth[k] = roundTd4(growth[k]);
+    }
+    return ok;
+  }) && (base == null ? void 0 : base.hp) >= 1 && (base == null ? void 0 : base.atk) >= 1;
+  if (statsValid) {
+    for (const k of Object.keys(THIEN_DAO_EXTENDED_DEFAULTS)) {
+      const spec = THIEN_DAO_EXTENDED_DEFAULTS[k];
+      const bv = base[k] !== void 0 ? base[k] : spec.defVal;
+      const gv = growth[k] !== void 0 ? growth[k] : 0;
+      const lf = levelFactorFor(k);
+      if (lf < 0 || typeof bv !== "number" || !Number.isFinite(bv) || bv < spec.min || bv > spec.max || typeof gv !== "number" || !Number.isFinite(gv) || gv < 0 || gv > 1e12 || bv + lf * gv < 0 || bv + lf * gv > 1e12) {
+        statsValid = false;
+        break;
+      }
+      cleanBase[k] = roundTd4(bv);
+      cleanGrowth[k] = roundTd4(gv);
+    }
+  }
+  if (!statsValid || typeof req.expected_revision !== "string" || !/^[0-9a-f]{32}$/.test(req.expected_revision) || typeof req.reason !== "string" || !req.reason.trim() || req.reason.length > 500 || typeof req.request_id !== "string" || !/^[A-Za-z0-9_:.-]{8,100}$/.test(req.request_id))
     return serverFailure("INVALID_REQUEST", 400, "Invalid boss character");
   try {
     const rows = nk.sqlQuery(
       "SELECT public.save_thien_dao_character($1::jsonb,$2,$3,$4,$5) AS result",
       [
-        JSON.stringify(__spreadValues(__spreadValues({ id: character.id, display_name: character.display_name, base_attributes: { hp: base.hp, atk: base.atk, def: base.def }, growth_per_level: { hp: growth.hp, atk: growth.atk, def: growth.def }, balance_x: character.balance_x }, Object.keys(cleanPerStat).length ? { balance_stats: cleanPerStat } : {}), version === 2 ? { formula_version: 2 } : {})),
+        JSON.stringify(__spreadValues(__spreadValues({ id: character.id, display_name: character.display_name, base_attributes: cleanBase, growth_per_level: cleanGrowth, balance_x: character.balance_x }, Object.keys(cleanPerStat).length ? { balance_stats: cleanPerStat } : {}), version === 2 ? { formula_version: 2 } : {})),
         req.expected_revision,
         ctx.userId,
         req.reason.trim(),
@@ -13983,7 +14025,7 @@ function talismanEnsureLegacyAdmission(nk, userId) {
   if (selected.length > 1) throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
   if (!selected.length) return false;
   const target = selected[0];
-  if (typeof target.item_id !== "string" || !/^talisman_[1-9][0-9]*$/.test(target.item_id) || target.quantity !== 1 || items.filter((item) => item && item.item_id === target.item_id).length !== 1)
+  if (typeof target.item_id !== "string" || !/^talisman_[1-9][0-9]*$/.test(target.item_id) || target.quantity !== 1)
     throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
   const has = (key) => Object.prototype.hasOwnProperty.call(target, key);
   const ids = /* @__PURE__ */ new Set();
@@ -14009,6 +14051,8 @@ function talismanEnsureLegacyAdmission(nk, userId) {
   const value = JSON.parse(JSON.stringify(inventory.value));
   const normalized = value.items.find((item) => item && item.is_equipped === true);
   if (!has("instance_id")) {
+    if (items.filter((item) => item && item.item_id === target.item_id).length !== 1)
+      throw Error("MATCH_EQUIPMENT_INPUTS_INVALID");
     const scope = typeof characterContext === "function" ? characterContext(nk) : null;
     const prefix = scope ? scope.serverId + ":g" + scope.generation + ":" : "";
     const id = "legacy:" + prefix + userId + ":" + target.item_id;
@@ -14080,7 +14124,7 @@ const talismanAction = (ctx, _logger, nk, payload) => {
   let charmConsumed = false;
   const talismanId = Math.max(0, Math.floor(Number(req.talisman_id || 0)));
   const itemId = `talisman_${talismanId}`;
-  let target = items.find((entry) => entry && String(entry.item_id || "") === itemId);
+  let target = items.find((entry) => entry && String(entry.item_id || "") === itemId && typeof entry.instance_id === "string" && entry.instance_id.length > 0) || items.find((entry) => entry && String(entry.item_id || "") === itemId);
   const requestId = String(req.request_id || "");
   const isItemRequest = action === "buy_material" || action === "reroll_talent";
   const requestedQuantity = req.quantity === void 0 ? 1 : Number(req.quantity);
@@ -14219,7 +14263,7 @@ const talismanAction = (ctx, _logger, nk, payload) => {
     if (talismanId > 0 && !target) return JSON.stringify({ success: false, message: "Ch\u01B0a s\u1EDF h\u1EEFu Ph\xE1p B\u1EA3o n\xE0y" });
     for (const entry of items) {
       if (entry && /^talisman_[0-9]+$/.test(String(entry.item_id || ""))) {
-        entry.is_equipped = talismanId > 0 && String(entry.item_id) === itemId;
+        entry.is_equipped = talismanId > 0 && entry === target;
       }
     }
   } else {
@@ -17776,8 +17820,57 @@ function ruinsAdWeeklyLimit(config) {
   if (!Number.isSafeInteger(limit) || limit < 0 || limit > 10) throw Error("RUINS_AD_LIMIT_INVALID");
   return limit;
 }
+const BOSS_EXTENDED_BASE_LIMITS = {
+  move_speed: [0, 1e6],
+  attack_speed: [0, 1e6],
+  attack_range: [0, 1e6],
+  crit_rate: [0, 1],
+  crit_damage: [1, 10],
+  regen_percent_per_10s: [0, 1],
+  element_resist_pct: [0, 100]
+};
+const TRIBULATION_EXT_DEFAULTS = {
+  move_speed: 0,
+  attack_speed: 100,
+  attack_range: 600,
+  crit_rate: 0.05,
+  crit_damage: 1.5,
+  regen_percent_per_10s: 0,
+  element_resist_pct: 0
+};
+const RUINS_EXT_DEFAULTS = {
+  move_speed: 260,
+  attack_speed: 100,
+  attack_range: 360,
+  crit_rate: 0.05,
+  crit_damage: 1.5,
+  regen_percent_per_10s: 0,
+  element_resist_pct: 0
+};
+function roundBossStat4(value) {
+  return Math.round(value * 1e4) / 1e4;
+}
+function bossExtendedStatsValid(base, growth) {
+  for (const key of Object.keys(BOSS_EXTENDED_BASE_LIMITS)) {
+    const [min, max] = BOSS_EXTENDED_BASE_LIMITS[key];
+    if ((base == null ? void 0 : base[key]) !== void 0 && (typeof base[key] !== "number" || !Number.isFinite(base[key]) || base[key] < min || base[key] > max)) {
+      return false;
+    }
+    if ((growth == null ? void 0 : growth[key]) !== void 0 && (typeof growth[key] !== "number" || !Number.isFinite(growth[key]) || growth[key] < 0 || growth[key] > 1e12)) {
+      return false;
+    }
+  }
+  return true;
+}
+function clampBossExtendedStat(key, value) {
+  if (key === "crit_rate") return roundBossStat4(Math.min(1, Math.max(0, value)));
+  if (key === "crit_damage") return roundBossStat4(Math.min(10, Math.max(1, value)));
+  if (key === "regen_percent_per_10s") return roundBossStat4(Math.min(1, Math.max(0, value)));
+  if (key === "element_resist_pct") return roundBossStat4(Math.min(100, Math.max(0, value)));
+  return roundBossStat4(Math.max(0, value));
+}
 function ruinsConfigArcs(config, now, ranks = {}) {
-  var _a, _b, _c, _d, _e, _f, _g, _h, _i;
+  var _a, _b, _c, _d, _e, _f, _g, _h;
   if (!config || !Array.isArray(config.arcs)) return null;
   const ids = [];
   const arcs = [];
@@ -17789,13 +17882,13 @@ function ruinsConfigArcs(config, now, ranks = {}) {
     for (const stage of arc.stages) {
       if (!stage || typeof stage.id !== "string" || !/^[a-z][a-z0-9_]{0,79}$/.test(stage.id) || stageIds.indexOf(stage.id) >= 0 || typeof stage.display_name !== "string" || !stage.display_name.trim() || typeof stage.boss_id !== "string" || !/^[a-z][a-z0-9_]{0,79}$/.test(stage.boss_id) || !Array.isArray(stage.boss_elements) || !stage.boss_elements.length || new Set(stage.boss_elements).size !== stage.boss_elements.length || stage.boss_elements.some((v) => !["metal", "wood", "water", "fire", "earth"].includes(v)) || !["hp", "atk", "def"].every((key) => {
         var _a2, _b2;
-        return Number.isFinite((_a2 = stage.boss_base) == null ? void 0 : _a2[key]) && stage.boss_base[key] > 0 && Number.isFinite((_b2 = stage.boss_growth) == null ? void 0 : _b2[key]) && stage.boss_growth[key] >= 0;
-      }) || stage.formula_version !== void 0 && stage.formula_version !== 1 && stage.formula_version !== 2 || stage.balance_x !== void 0 && !validStatBalance(stage.balance_x) || stage.balance_stats !== void 0 && (!stage.balance_stats || typeof stage.balance_stats !== "object" || Array.isArray(stage.balance_stats) || Object.keys(stage.balance_stats).some((k) => !validStatBalance(stage.balance_stats[k]))) || stage.formula_version === 2 && (!Array.isArray(stage.balance_x) || !stage.balance_x.length || cumulativeV2(stage.balance_x, 1, Number((_a = stage.balance_x[stage.balance_x.length - 1]) == null ? void 0 : _a.to_level)) < 0) || ((_b = stage.boss_base) == null ? void 0 : _b.move_speed) !== void 0 && (!Number.isFinite(stage.boss_base.move_speed) || stage.boss_base.move_speed <= 0) || !Array.isArray(stage.grades) || stage.grades.length !== 3) return null;
-      const combatLevel = (_c = stage.combat_level) != null ? _c : 20;
-      const preparationMode = (_d = stage.preparation_mode) != null ? _d : "draft";
+        return Number.isFinite((_a2 = stage.boss_base) == null ? void 0 : _a2[key]) && (key === "def" ? stage.boss_base[key] >= 0 : stage.boss_base[key] > 0) && Number.isFinite((_b2 = stage.boss_growth) == null ? void 0 : _b2[key]) && stage.boss_growth[key] >= 0;
+      }) || stage.formula_version !== void 0 && stage.formula_version !== 1 && stage.formula_version !== 2 || stage.balance_x !== void 0 && !validStatBalance(stage.balance_x) || stage.balance_stats !== void 0 && (!stage.balance_stats || typeof stage.balance_stats !== "object" || Array.isArray(stage.balance_stats) || Object.keys(stage.balance_stats).some((k) => !validStatBalance(stage.balance_stats[k]))) || stage.formula_version === 2 && (!Array.isArray(stage.balance_x) || !stage.balance_x.length || cumulativeV2(stage.balance_x, 1, Number((_a = stage.balance_x[stage.balance_x.length - 1]) == null ? void 0 : _a.to_level)) < 0) || !bossExtendedStatsValid(stage.boss_base, stage.boss_growth) || !Array.isArray(stage.grades) || stage.grades.length !== 3) return null;
+      const combatLevel = (_b = stage.combat_level) != null ? _b : 20;
+      const preparationMode = (_c = stage.preparation_mode) != null ? _c : "draft";
       const gameplayMode = stage.gameplay_mode === void 0 ? "default" : stage.gameplay_mode;
       if (!Number.isSafeInteger(combatLevel) || combatLevel < 1 || combatLevel > 40 || !["draft", "direct"].includes(preparationMode) || !["default", "pk"].includes(gameplayMode) || stage.arena !== void 0 && !ruinsArenaValid(stage.arena)) return null;
-      const waves = (_e = stage.waves) != null ? _e : [{ id: "guardian", kind: "boss", entries: [] }];
+      const waves = (_d = stage.waves) != null ? _d : [{ id: "guardian", kind: "boss", entries: [] }];
       if (!Array.isArray(waves) || !waves.length || waves.length > 8) return null;
       const waveIds = /* @__PURE__ */ new Set();
       for (const [waveIndex, wave] of waves.entries()) {
@@ -17807,10 +17900,10 @@ function ruinsConfigArcs(config, now, ranks = {}) {
       const grades = [];
       for (const [index, gradeId] of ["low", "medium", "high"].entries()) {
         const grade = stage.grades.find((value) => value && value.id === gradeId);
-        const castIntervalMs = (_f = grade == null ? void 0 : grade.cast_interval_ms) != null ? _f : 3100;
+        const castIntervalMs = (_e = grade == null ? void 0 : grade.cast_interval_ms) != null ? _e : 3100;
         const bonus = grade == null ? void 0 : grade.bonus_item;
         if (bonus !== void 0 && (!bonus || typeof bonus.item_id !== "string" || !/^[a-z][a-z0-9_]{0,79}$/.test(bonus.item_id) || ["aperture_stone", "ruins_sweep_ticket"].includes(bonus.item_id) || !Number.isSafeInteger(bonus.min) || !Number.isSafeInteger(bonus.max) || bonus.min < 1 || bonus.max < bonus.min || bonus.max > 1e3 || !Number.isFinite(bonus.chance) || bonus.chance <= 0 || bonus.chance > 1)) return null;
-        if (!grade || grade.stars !== index + 1 || !Number.isSafeInteger(castIntervalMs) || castIntervalMs < 2500 || castIntervalMs > 3e4 || !Number.isSafeInteger(grade.required_user_level) || grade.required_user_level < 1 || grade.required_user_level > 99 || !Number.isSafeInteger(grade.stone_min) || !Number.isSafeInteger(grade.stone_max) || grade.stone_min < 1 || grade.stone_max < grade.stone_min || !Number.isSafeInteger(grade.boss_level) || grade.boss_level < 1 || !Number.isSafeInteger(grade.exp) || grade.exp <= (((_g = grades[index - 1]) == null ? void 0 : _g.exp) || 0) || !Number.isSafeInteger(grade.gold) || grade.gold <= (((_h = grades[index - 1]) == null ? void 0 : _h.gold) || 0) || !grade.skills || typeof grade.skills !== "object" || Array.isArray(grade.skills) || !Object.keys(grade.skills).length || Object.keys(grade.skills).some((key) => !/^[a-z][a-z0-9_]{0,79}$/.test(key) || !Number.isSafeInteger(grade.skills[key]) || grade.skills[key] < 1)) return null;
+        if (!grade || grade.stars !== index + 1 || !Number.isSafeInteger(castIntervalMs) || castIntervalMs < 2500 || castIntervalMs > 3e4 || !Number.isSafeInteger(grade.required_user_level) || grade.required_user_level < 1 || grade.required_user_level > 99 || !Number.isSafeInteger(grade.stone_min) || !Number.isSafeInteger(grade.stone_max) || grade.stone_min < 1 || grade.stone_max < grade.stone_min || !Number.isSafeInteger(grade.boss_level) || grade.boss_level < 1 || !Number.isSafeInteger(grade.exp) || grade.exp <= (((_f = grades[index - 1]) == null ? void 0 : _f.exp) || 0) || !Number.isSafeInteger(grade.gold) || grade.gold <= (((_g = grades[index - 1]) == null ? void 0 : _g.gold) || 0) || !grade.skills || typeof grade.skills !== "object" || Array.isArray(grade.skills) || !Object.keys(grade.skills).length || Object.keys(grade.skills).some((key) => !/^[a-z][a-z0-9_]{0,79}$/.test(key) || !Number.isSafeInteger(grade.skills[key]) || grade.skills[key] < 1)) return null;
         const bestGrade = ranks == null ? void 0 : ranks[[arc.id, stage.id, gradeId].join(":")];
         grades.push(__spreadProps(__spreadValues({
           id: gradeId,
@@ -17828,7 +17921,7 @@ function ruinsConfigArcs(config, now, ranks = {}) {
         }));
       }
       if (stage.formula_version === 2) {
-        const cap = Number((_i = stage.balance_x[stage.balance_x.length - 1]) == null ? void 0 : _i.to_level);
+        const cap = Number((_h = stage.balance_x[stage.balance_x.length - 1]) == null ? void 0 : _h.to_level);
         if (grades.some((g) => g.boss_level > cap)) return null;
         if (stage.balance_stats) {
           for (const k of Object.keys(stage.balance_stats)) {
@@ -17983,8 +18076,19 @@ function rpcAdminTribulationPublish(ctx, logger, nk, payload) {
         return fail(422, "Ch\u1EC9 s\u1ED1 n\u1EC1n kh\xF4ng h\u1EE3p l\u1EC7 (" + key + ") t\u1EA1i L\xF4i Linh " + (index + 1) + ".");
       if (typeof gv !== "number" || !Number.isFinite(gv) || gv < 0 || gv > 1e12)
         return fail(422, "Ch\u1EC9 s\u1ED1 t\u0103ng tr\u01B0\u1EDFng kh\xF4ng h\u1EE3p l\u1EC7 (" + key + ") t\u1EA1i L\xF4i Linh " + (index + 1) + ".");
-      cleanBase[key] = bv;
-      cleanGrowth[key] = gv;
+      cleanBase[key] = roundBossStat4(bv);
+      cleanGrowth[key] = roundBossStat4(gv);
+    }
+    for (const key of Object.keys(BOSS_EXTENDED_BASE_LIMITS)) {
+      const [minBase, maxBase] = BOSS_EXTENDED_BASE_LIMITS[key];
+      const bv = base[key] !== void 0 ? base[key] : TRIBULATION_EXT_DEFAULTS[key];
+      const gv = growth[key] !== void 0 ? growth[key] : 0;
+      if (typeof bv !== "number" || !Number.isFinite(bv) || bv < minBase || bv > maxBase)
+        return fail(422, "Ch\u1EC9 s\u1ED1 n\u1EC1n kh\xF4ng h\u1EE3p l\u1EC7 (" + key + ") t\u1EA1i L\xF4i Linh " + (index + 1) + ".");
+      if (typeof gv !== "number" || !Number.isFinite(gv) || gv < 0 || gv > 1e12)
+        return fail(422, "Ch\u1EC9 s\u1ED1 t\u0103ng tr\u01B0\u1EDFng kh\xF4ng h\u1EE3p l\u1EC7 (" + key + ") t\u1EA1i L\xF4i Linh " + (index + 1) + ".");
+      cleanBase[key] = roundBossStat4(bv);
+      cleanGrowth[key] = roundBossStat4(gv);
     }
     let visualScale;
     if (form.visual_scale !== void 0) {
@@ -18253,7 +18357,7 @@ function ruinsArenaValid(arena) {
   return Array.isArray(size) && size.length === 2 && Number.isFinite(size[0]) && size[0] >= 720 && size[0] <= 1e4 && Number.isFinite(size[1]) && size[1] >= 1280 && size[1] <= 1e4 && Number.isFinite(arena.edge_margin) && arena.edge_margin > 0 && arena.edge_margin < size[1] * 0.1 && Number.isFinite(arena.spawn_gap) && arena.spawn_gap > 0 && arena.spawn_gap < size[1];
 }
 function ruinsCombatSnapshot(nk, profile, items, owned, heroId, stage, grade, userId = "") {
-  var _a, _b, _c, _d, _e;
+  var _a, _b, _c, _d, _e, _f, _g, _h, _i;
   const arena = (_b = stage.arena) != null ? _b : (_a = readContentConfig(nk, "trial_tower")) == null ? void 0 : _a.arena;
   if (!ruinsArenaValid(arena)) return null;
   const level = Math.max(1, Math.min(progressionMaxHeroLevel(nk), Number(owned.level) || 1));
@@ -18281,13 +18385,26 @@ function ruinsCombatSnapshot(nk, profile, items, owned, heroId, stage, grade, us
       const scap = sb.length ? Number((_d = sb[sb.length - 1]) == null ? void 0 : _d.to_level) : cap;
       const growthLevel = cumulativeV2(sb, grade.boss_level, scap);
       if (growthLevel < 0) return null;
-      boss[key] = stage.boss_base[key] + growthLevel * stage.boss_growth[key];
+      boss[key] = roundBossStat4(stage.boss_base[key] + growthLevel * stage.boss_growth[key]);
+    }
+    for (const key of Object.keys(RUINS_EXT_DEFAULTS)) {
+      const sb = Array.isArray(perStat[key]) ? perStat[key] : bx;
+      const scap = sb.length ? Number((_e = sb[sb.length - 1]) == null ? void 0 : _e.to_level) : cap;
+      const growthLevel = cumulativeV2(sb, grade.boss_level, scap);
+      if (growthLevel < 0) return null;
+      const baseVal = Number.isFinite((_f = stage.boss_base) == null ? void 0 : _f[key]) ? stage.boss_base[key] : RUINS_EXT_DEFAULTS[key];
+      const growVal = Number.isFinite((_g = stage.boss_growth) == null ? void 0 : _g[key]) ? stage.boss_growth[key] : 0;
+      boss[key] = clampBossExtendedStat(key, baseVal + growthLevel * growVal);
     }
   } else {
     const growthLevel = Array.isArray(stage.balance_x) && stage.balance_x.length ? statBalanceLevelFactor(stage.balance_x, grade.boss_level) : grade.boss_level - 1;
-    for (const key of ["hp", "atk", "def"]) boss[key] = stage.boss_base[key] + growthLevel * stage.boss_growth[key];
+    for (const key of ["hp", "atk", "def"]) boss[key] = roundBossStat4(stage.boss_base[key] + growthLevel * stage.boss_growth[key]);
+    for (const key of Object.keys(RUINS_EXT_DEFAULTS)) {
+      const baseVal = Number.isFinite((_h = stage.boss_base) == null ? void 0 : _h[key]) ? stage.boss_base[key] : RUINS_EXT_DEFAULTS[key];
+      const growVal = Number.isFinite((_i = stage.boss_growth) == null ? void 0 : _i[key]) ? stage.boss_growth[key] : 0;
+      boss[key] = clampBossExtendedStat(key, baseVal + growthLevel * growVal);
+    }
   }
-  boss.move_speed = (_e = stage.boss_base.move_speed) != null ? _e : 260;
   return __spreadProps(__spreadValues({
     attributes,
     boss_attributes: boss,

@@ -124,6 +124,37 @@ assert.equal(patched.instance_id,'legacy:'+owner+':talisman_1');assert.equal(pat
 assert.equal(patched.quantity,1);assert.equal(patched.level,2);assert.deepEqual(patched.current_stats,{hp:690,def:14.9});
 assert.equal(ensureLegacy(legacyNk,owner),false);
 checks.push('legacy_admission_backfills_identity_and_durability_without_altering_stats_and_error_maps_to_equipment');
+for(const [name,edit,expected] of [
+ ['distinct_instances',()=>{},false],
+ ['spare_first',items=>items.reverse(),false],
+ ['missing_durability',items=>delete items[0].durability,true],
+ ['duplicate_identity',items=>items[1].instance_id=items[0].instance_id,'reject'],
+ ['ambiguous_legacy',items=>delete items[0].instance_id,'reject'],
+ ['two_equipped',items=>items[1].is_equipped=true,'reject'],
+ ['stacked_equipped',items=>items[0].quantity=2,'reject'],
+ ['invalid_durability',items=>items[0].durability=101,'reject']
+]){
+ const sample=fixture(),equipped=sample.inventory.value.items[1];
+ const items=[equipped,{...clone(equipped),instance_id:'spare',is_equipped:false}];
+ edit(items);
+ legacyWrites=[];
+ legacyInv={version:'inv-1',permissionRead:1,value:{items}};
+ const before=clone(legacyInv);
+ if(expected==='reject'){
+  assert.throws(()=>ensureLegacy(legacyNk,owner),/MATCH_EQUIPMENT_INPUTS_INVALID/,name);
+ }else{
+  assert.equal(ensureLegacy(legacyNk,owner),expected,name);
+  assert.equal(ensureLegacy(legacyNk,owner),false,name);
+  sample.inventory.value=clone(legacyInv.value);
+  const selected=build(sample.nk,owner,sample.inventory).equipped;
+  assert.equal(selected.length,1,name);
+  assert.equal(selected[0].instance_id,equipped.instance_id,name);
+ }
+ assert.equal(legacyWrites.length,expected===true?1:0,name);
+ if(expected===true)before.value.items[0].durability=100;
+ assert.deepStrictEqual(legacyInv.value,before.value,name);
+ checks.push('same_talisman_'+name);
+}
 const report={status:'PASS',scope:'owned equipment raw input compiler; no combat assembly or handler cutover',checks,
  artifact_sha256:Object.fromEntries([...modules.map(name=>'nakama/data/modules/build/'+name+'.js'),'nakama/data/modules/progression_rpc.ts',
  'tests/test_logging_campaign_equipment_inputs.cjs','tests/fixtures/c277_campaign_equipment.cjs','data/items.json','data/skills.json','data/progression.json'].map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest('hex')])),

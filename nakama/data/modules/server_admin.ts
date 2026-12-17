@@ -60,11 +60,28 @@ function requireServerAdmin(ctx: nkruntime.Context): string|null {
 }
 
 // C308: read-only, generation-fenced boss and effective benefit inspection.
+const THIEN_DAO_EXTENDED_DEFAULTS: Record<string, { defVal: number; min: number; max: number }> = {
+    move_speed: { defVal: 370.44, min: 0, max: 1e6 },
+    attack_speed: { defVal: 326.79, min: 0, max: 1e6 },
+    attack_range: { defVal: 380, min: 0, max: 1e6 },
+    crit_rate: { defVal: 0.05, min: 0, max: 1 },
+    crit_damage: { defVal: 1.5, min: 1, max: 10 },
+    regen_percent_per_10s: { defVal: 0, min: 0, max: 1 },
+    element_resist_pct: { defVal: 0, min: 0, max: 100 },
+};
+function roundTd4(v: number): number { return Math.round(v * 10000) / 10000; }
+
 const adminThienDaoCharacterGet:nkruntime.RpcFunction=(ctx,_logger,nk,_payload)=>{
     const denied=requireServerAdmin(ctx);if(denied)return denied;
-    const rows=nk.sqlQuery("SELECT payload->'boss_character' AS character,md5(payload::text) AS revision FROM game_content_configs WHERE id='thien_dao' AND active",[]);
+    const rows=nk.sqlQuery("SELECT payload->'boss_character' AS character, payload->'boss_combat' AS boss_combat, payload->'boss_level' AS boss_level, md5(payload::text) AS revision FROM game_content_configs WHERE id='thien_dao' AND active",[]);
     if(!rows.length||!rows[0].character)return serverFailure('BOSS_CHARACTER_UNAVAILABLE',503,'Boss character is not installed');
-    return JSON.stringify({success:true,character:parseJsonb(rows[0].character),revision:rows[0].revision});
+    return JSON.stringify({
+        success:true,
+        character:parseJsonb(rows[0].character),
+        ...(rows[0].boss_combat ? { boss_combat: parseJsonb(rows[0].boss_combat) } : {}),
+        ...(rows[0].boss_level !== undefined && rows[0].boss_level !== null ? { boss_level: Number(parseJsonb(rows[0].boss_level)) } : { boss_level: 100 }),
+        revision:rows[0].revision,
+    });
 };
 const adminThienDaoCharacterSave:nkruntime.RpcFunction=(ctx,_logger,nk,payload)=>{
     const denied=requireServerAdmin(ctx);if(denied)return denied;
@@ -92,22 +109,43 @@ const adminThienDaoCharacterSave:nkruntime.RpcFunction=(ctx,_logger,nk,payload)=
         return balanceValid&&character.balance_x.length ? statBalanceLevelFactor(character.balance_x,100) : 99;
     };
     const levelFactor=levelFactorFor('hp');
-    if(!character||character.id!=='thien_dao_ha_gioi'||character.display_name!=='Thiên Đạo Hạ Giới'
-       ||!balanceValid||!perStatValid||!base||!growth||levelFactor<0||(version!==1&&version!==2)
-       ||!['hp','atk','def'].every(k=>{
-          const lf=levelFactorFor(k);
-          return lf>=0&&Number.isFinite(base[k])&&base[k]>=0&&base[k]<=1e12
-            &&Number.isFinite(growth[k])&&growth[k]>=0&&growth[k]<=1e12
-            &&Number.isSafeInteger(Math.round(base[k]+lf*growth[k]))
-            &&base[k]+lf*growth[k]<=1e12;
-       })
-       ||base.hp<1||base.atk<1||typeof req.expected_revision!=='string'||!/^[0-9a-f]{32}$/.test(req.expected_revision)
+    const cleanBase: Record<string, number> = {};
+    const cleanGrowth: Record<string, number> = {};
+    let statsValid = !!character && character.id==='thien_dao_ha_gioi' && character.display_name==='Thiên Đạo Hạ Giới'
+        && balanceValid && perStatValid && !!base && !!growth && levelFactor>=0 && (version===1||version===2)
+        && ['hp','atk','def'].every(k=>{
+            const lf=levelFactorFor(k);
+            const ok = lf>=0&&Number.isFinite(base[k])&&base[k]>=0&&base[k]<=1e12
+                &&Number.isFinite(growth[k])&&growth[k]>=0&&growth[k]<=1e12
+                &&Number.isSafeInteger(Math.round(base[k]+lf*growth[k]))
+                &&base[k]+lf*growth[k]<=1e12;
+            if(ok){ cleanBase[k]=roundTd4(base[k]); cleanGrowth[k]=roundTd4(growth[k]); }
+            return ok;
+        }) && base?.hp>=1 && base?.atk>=1;
+    if(statsValid){
+        for(const k of Object.keys(THIEN_DAO_EXTENDED_DEFAULTS)){
+            const spec=THIEN_DAO_EXTENDED_DEFAULTS[k];
+            const bv=base[k]!==undefined?base[k]:spec.defVal;
+            const gv=growth[k]!==undefined?growth[k]:0;
+            const lf=levelFactorFor(k);
+            if(lf<0||typeof bv!=='number'||!Number.isFinite(bv)||bv<spec.min||bv>spec.max
+               ||typeof gv!=='number'||!Number.isFinite(gv)||gv<0||gv>1e12
+               ||bv+lf*gv<0||bv+lf*gv>1e12){
+                statsValid=false;
+                break;
+            }
+            cleanBase[k]=roundTd4(bv);
+            cleanGrowth[k]=roundTd4(gv);
+        }
+    }
+    if(!statsValid
+       ||typeof req.expected_revision!=='string'||!/^[0-9a-f]{32}$/.test(req.expected_revision)
        ||typeof req.reason!=='string'||!req.reason.trim()||req.reason.length>500
        ||typeof req.request_id!=='string'||!/^[A-Za-z0-9_:.-]{8,100}$/.test(req.request_id))
        return serverFailure('INVALID_REQUEST',400,'Invalid boss character');
     try{
         const rows=nk.sqlQuery('SELECT public.save_thien_dao_character($1::jsonb,$2,$3,$4,$5) AS result',
-          [JSON.stringify({id:character.id,display_name:character.display_name,base_attributes:{hp:base.hp,atk:base.atk,def:base.def},growth_per_level:{hp:growth.hp,atk:growth.atk,def:growth.def},balance_x:character.balance_x,...(Object.keys(cleanPerStat).length?{balance_stats:cleanPerStat}:{}),...(version===2?{formula_version:2}:{})}),
+          [JSON.stringify({id:character.id,display_name:character.display_name,base_attributes:cleanBase,growth_per_level:cleanGrowth,balance_x:character.balance_x,...(Object.keys(cleanPerStat).length?{balance_stats:cleanPerStat}:{}),...(version===2?{formula_version:2}:{})}),
            req.expected_revision,ctx.userId,req.reason.trim(),req.request_id]);
         const result=rows.length?parseJsonb(rows[0].result):null;
         if(!result)return serverFailure('CONFLICT',409,'Boss character changed; reload before saving');

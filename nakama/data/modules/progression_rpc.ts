@@ -536,6 +536,61 @@ function ruinsAdWeeklyLimit(config: any): number {
     return limit;
 }
 
+const BOSS_EXTENDED_BASE_LIMITS: Record<string, [number, number]> = {
+    move_speed: [0, 1e6],
+    attack_speed: [0, 1e6],
+    attack_range: [0, 1e6],
+    crit_rate: [0, 1],
+    crit_damage: [1, 10],
+    regen_percent_per_10s: [0, 1],
+    element_resist_pct: [0, 100],
+};
+
+const TRIBULATION_EXT_DEFAULTS: Record<string, number> = {
+    move_speed: 0,
+    attack_speed: 100,
+    attack_range: 600,
+    crit_rate: 0.05,
+    crit_damage: 1.5,
+    regen_percent_per_10s: 0,
+    element_resist_pct: 0,
+};
+
+const RUINS_EXT_DEFAULTS: Record<string, number> = {
+    move_speed: 260,
+    attack_speed: 100,
+    attack_range: 360,
+    crit_rate: 0.05,
+    crit_damage: 1.5,
+    regen_percent_per_10s: 0,
+    element_resist_pct: 0,
+};
+
+function roundBossStat4(value: number): number {
+    return Math.round(value * 10000) / 10000;
+}
+
+function bossExtendedStatsValid(base: any, growth: any): boolean {
+    for (const key of Object.keys(BOSS_EXTENDED_BASE_LIMITS)) {
+        const [min, max] = BOSS_EXTENDED_BASE_LIMITS[key];
+        if (base?.[key] !== undefined && (typeof base[key] !== "number" || !Number.isFinite(base[key]) || base[key] < min || base[key] > max)) {
+            return false;
+        }
+        if (growth?.[key] !== undefined && (typeof growth[key] !== "number" || !Number.isFinite(growth[key]) || growth[key] < 0 || growth[key] > 1e12)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+function clampBossExtendedStat(key: string, value: number): number {
+    if (key === "crit_rate") return roundBossStat4(Math.min(1, Math.max(0, value)));
+    if (key === "crit_damage") return roundBossStat4(Math.min(10, Math.max(1, value)));
+    if (key === "regen_percent_per_10s") return roundBossStat4(Math.min(1, Math.max(0, value)));
+    if (key === "element_resist_pct") return roundBossStat4(Math.min(100, Math.max(0, value)));
+    return roundBossStat4(Math.max(0, value));
+}
+
 function ruinsConfigArcs(config: any, now: number, ranks: any = {}): any[]|null {
     if (!config || !Array.isArray(config.arcs)) return null;
     const ids: string[] = [];
@@ -557,7 +612,8 @@ function ruinsConfigArcs(config: any, now: number, ranks: any = {}): any[]|null 
                 || !Array.isArray(stage.boss_elements) || !stage.boss_elements.length
                 || new Set(stage.boss_elements).size !== stage.boss_elements.length
                 || stage.boss_elements.some((v: string) => !["metal", "wood", "water", "fire", "earth"].includes(v))
-                || !["hp", "atk", "def"].every(key => Number.isFinite(stage.boss_base?.[key]) && stage.boss_base[key] > 0
+                || !["hp", "atk", "def"].every(key => Number.isFinite(stage.boss_base?.[key])
+                    && (key === "def" ? stage.boss_base[key] >= 0 : stage.boss_base[key] > 0)
                     && Number.isFinite(stage.boss_growth?.[key]) && stage.boss_growth[key] >= 0)
                 || (stage.formula_version !== undefined && stage.formula_version !== 1 && stage.formula_version !== 2)
                 || (stage.balance_x !== undefined && !validStatBalance(stage.balance_x))
@@ -565,7 +621,7 @@ function ruinsConfigArcs(config: any, now: number, ranks: any = {}): any[]|null 
                     || Object.keys(stage.balance_stats).some(k => !validStatBalance(stage.balance_stats[k]))))
                 || (stage.formula_version === 2 && (!Array.isArray(stage.balance_x) || !stage.balance_x.length
                     || cumulativeV2(stage.balance_x, 1, Number(stage.balance_x[stage.balance_x.length - 1]?.to_level)) < 0))
-                || (stage.boss_base?.move_speed !== undefined && (!Number.isFinite(stage.boss_base.move_speed) || stage.boss_base.move_speed <= 0))
+                || !bossExtendedStatsValid(stage.boss_base, stage.boss_growth)
                 || !Array.isArray(stage.grades) || stage.grades.length !== 3) return null;
             const combatLevel = stage.combat_level ?? 20;
             const preparationMode = stage.preparation_mode ?? "draft";
@@ -754,8 +810,19 @@ function rpcAdminTribulationPublish(ctx: nkruntime.Context, logger: nkruntime.Lo
                 return fail(422,"Chỉ số nền không hợp lệ ("+key+") tại Lôi Linh "+(index+1)+".");
             if(typeof gv!=="number"||!Number.isFinite(gv)||gv<0||gv>1e12)
                 return fail(422,"Chỉ số tăng trưởng không hợp lệ ("+key+") tại Lôi Linh "+(index+1)+".");
-            cleanBase[key]=bv;
-            cleanGrowth[key]=gv;
+            cleanBase[key]=roundBossStat4(bv);
+            cleanGrowth[key]=roundBossStat4(gv);
+        }
+        for(const key of Object.keys(BOSS_EXTENDED_BASE_LIMITS)){
+            const [minBase,maxBase]=BOSS_EXTENDED_BASE_LIMITS[key];
+            const bv=base[key]!==undefined?base[key]:TRIBULATION_EXT_DEFAULTS[key];
+            const gv=growth[key]!==undefined?growth[key]:0;
+            if(typeof bv!=="number"||!Number.isFinite(bv)||bv<minBase||bv>maxBase)
+                return fail(422,"Chỉ số nền không hợp lệ ("+key+") tại Lôi Linh "+(index+1)+".");
+            if(typeof gv!=="number"||!Number.isFinite(gv)||gv<0||gv>1e12)
+                return fail(422,"Chỉ số tăng trưởng không hợp lệ ("+key+") tại Lôi Linh "+(index+1)+".");
+            cleanBase[key]=roundBossStat4(bv);
+            cleanGrowth[key]=roundBossStat4(gv);
         }
         let visualScale: number | undefined;
         if (form.visual_scale !== undefined) {
@@ -1009,14 +1076,27 @@ function ruinsCombatSnapshot(nk: nkruntime.Nakama, profile: any, items: any[], o
             const scap = sb.length ? Number(sb[sb.length - 1]?.to_level) : cap;
             const growthLevel = cumulativeV2(sb, grade.boss_level, scap);
             if (growthLevel < 0) return null;
-            boss[key] = stage.boss_base[key] + growthLevel * stage.boss_growth[key];
+            boss[key] = roundBossStat4(stage.boss_base[key] + growthLevel * stage.boss_growth[key]);
+        }
+        for (const key of Object.keys(RUINS_EXT_DEFAULTS)) {
+            const sb = Array.isArray(perStat[key]) ? perStat[key] : bx;
+            const scap = sb.length ? Number(sb[sb.length - 1]?.to_level) : cap;
+            const growthLevel = cumulativeV2(sb, grade.boss_level, scap);
+            if (growthLevel < 0) return null;
+            const baseVal = Number.isFinite(stage.boss_base?.[key]) ? stage.boss_base[key] : RUINS_EXT_DEFAULTS[key];
+            const growVal = Number.isFinite(stage.boss_growth?.[key]) ? stage.boss_growth[key] : 0;
+            boss[key] = clampBossExtendedStat(key, baseVal + growthLevel * growVal);
         }
     } else {
         const growthLevel = Array.isArray(stage.balance_x) && stage.balance_x.length
             ? statBalanceLevelFactor(stage.balance_x, grade.boss_level) : grade.boss_level - 1;
-        for (const key of ["hp", "atk", "def"]) boss[key] = stage.boss_base[key] + growthLevel * stage.boss_growth[key];
+        for (const key of ["hp", "atk", "def"]) boss[key] = roundBossStat4(stage.boss_base[key] + growthLevel * stage.boss_growth[key]);
+        for (const key of Object.keys(RUINS_EXT_DEFAULTS)) {
+            const baseVal = Number.isFinite(stage.boss_base?.[key]) ? stage.boss_base[key] : RUINS_EXT_DEFAULTS[key];
+            const growVal = Number.isFinite(stage.boss_growth?.[key]) ? stage.boss_growth[key] : 0;
+            boss[key] = clampBossExtendedStat(key, baseVal + growthLevel * growVal);
+        }
     }
-    boss.move_speed = stage.boss_base.move_speed ?? 260;
     return {attributes, boss_attributes:boss, arena, meridian_snapshot:meridianSnap,
         ...(hero?.balance_x !== undefined ? { hero_growth_input: {
             balance_x:cpArray(hero.balance_x), level_up_stats:cpObject(hero.level_up_stats),

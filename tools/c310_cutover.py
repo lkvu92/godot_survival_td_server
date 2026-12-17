@@ -113,13 +113,61 @@ assert all(
     for h in heroes_v2 for k in ('hp', 'atk', 'def')
 )
 
+_EXT_DEFAULTS = {
+    'thien_dao_base_defaults': {
+        'move_speed': 370.44,
+        'attack_speed': 326.79,
+        'attack_range': 380,
+        'crit_rate': 0.05,
+        'crit_damage': 1.5,
+        'regen_percent_per_10s': 0,
+        'element_resist_pct': 0,
+    },
+    'tribulation_base_defaults': {
+        'move_speed': 0,
+        'attack_speed': 100,
+        'attack_range': 600,
+        'crit_rate': 0.05,
+        'crit_damage': 1.5,
+        'regen_percent_per_10s': 0,
+        'element_resist_pct': 0,
+    },
+    'ruins_base_defaults': {
+        'move_speed': 260,
+        'attack_speed': 100,
+        'attack_range': 360,
+        'crit_rate': 0.05,
+        'crit_damage': 1.5,
+        'regen_percent_per_10s': 0,
+        'element_resist_pct': 0,
+    },
+}
+
+
+def ensure_extended_boss_stats(base_dict: dict, growth_dict: dict, defaults: dict) -> tuple[dict, dict]:
+    next_base = c310_catalog.round4_dict(base_dict or {})
+    next_growth = c310_catalog.round4_dict(growth_dict or {})
+    for k, dv in defaults.items():
+        if k not in next_base:
+            next_base[k] = round(float(dv), 4)
+        if k not in next_growth:
+            next_growth[k] = 0
+    return next_base, next_growth
+
+
 # 5. Prepare thien_dao (Boss Season +0.3, 500M HP), tribulation (Boss Special +0.2) & ruins (Boss Special +0.2)
 thien_dao_v2 = deepcopy(pre['thien_dao'])
 if isinstance(thien_dao_v2, dict) and isinstance(thien_dao_v2.get('boss_character'), dict):
-    td_bx, td_bs = c310_catalog.build_group_balance('season_boss', 100, ('hp', 'atk', 'def'))
+    td_bx, td_bs = c310_catalog.build_group_balance('season_boss', 100, ('hp', 'atk', 'def', 'move_speed', 'attack_speed'))
     bc = thien_dao_v2['boss_character']
-    bc['base_attributes'] = c310_catalog.round4_dict(bc.get('base_attributes', {}))
-    bc['growth_per_level'] = c310_catalog.round4_dict(bc.get('growth_per_level', {}))
+    ref_attrs = ((thien_dao_v2.get('boss_stats_reference') or {}).get('level_100_attributes') or {})
+    td_defaults = {
+        k: ref_attrs.get(k, v)
+        for k, v in _EXT_DEFAULTS['thien_dao_base_defaults'].items()
+    }
+    bc['base_attributes'], bc['growth_per_level'] = ensure_extended_boss_stats(
+        bc.get('base_attributes', {}), bc.get('growth_per_level', {}), td_defaults
+    )
     bc['base_attributes']['hp'] = 4347500
     bc['growth_per_level']['hp'] = 3150000
     bc['balance_x'] = td_bx
@@ -132,13 +180,12 @@ if isinstance(thien_dao_v2, dict) and isinstance(thien_dao_v2.get('boss_characte
 
 tribulation_v2 = deepcopy(pre['tribulation'])
 if isinstance(tribulation_v2, dict) and isinstance(tribulation_v2.get('forms'), list):
-    trib_bx, trib_bs = c310_catalog.build_group_balance('special_boss', 110, ('hp', 'atk', 'def'))
+    trib_bx, trib_bs = c310_catalog.build_group_balance('special_boss', 110, ('hp', 'atk', 'def', 'move_speed', 'attack_speed'))
     for f in tribulation_v2['forms']:
         if isinstance(f, dict):
-            if isinstance(f.get('base_attributes'), dict):
-                f['base_attributes'] = c310_catalog.round4_dict(f['base_attributes'])
-            if isinstance(f.get('growth_per_level'), dict):
-                f['growth_per_level'] = c310_catalog.round4_dict(f['growth_per_level'])
+            f['base_attributes'], f['growth_per_level'] = ensure_extended_boss_stats(
+                f.get('base_attributes', {}), f.get('growth_per_level', {}), _EXT_DEFAULTS['tribulation_base_defaults']
+            )
             f['balance_x'] = deepcopy(trib_bx)
             f['balance_stats'] = deepcopy(trib_bs)
             f['formula_version'] = 2
@@ -155,11 +202,10 @@ if isinstance(ruins_v2, dict) and isinstance(ruins_v2.get('arcs'), list):
                     bx = stg.get('balance_x') or []
                     last_to = max((int(b.get('to_level', 0)) for b in bx if isinstance(b, dict)), default=0)
                     ruins_cap = max(100, max_boss_lv, last_to)
-                    r_bx, r_bs = c310_catalog.build_group_balance('special_boss', ruins_cap, ('hp', 'atk', 'def'))
-                    if isinstance(stg.get('boss_base'), dict):
-                        stg['boss_base'] = c310_catalog.round4_dict(stg['boss_base'])
-                    if isinstance(stg.get('boss_growth'), dict):
-                        stg['boss_growth'] = c310_catalog.round4_dict(stg['boss_growth'])
+                    r_bx, r_bs = c310_catalog.build_group_balance('special_boss', ruins_cap, ('hp', 'atk', 'def', 'move_speed', 'attack_speed'))
+                    stg['boss_base'], stg['boss_growth'] = ensure_extended_boss_stats(
+                        stg.get('boss_base', {}), stg.get('boss_growth', {}), _EXT_DEFAULTS['ruins_base_defaults']
+                    )
                     stg['balance_x'] = r_bx
                     stg['balance_stats'] = r_bs
                     stg['formula_version'] = 2
@@ -175,6 +221,7 @@ m353 = load_mig('353_stat_engine_v2_history_and_slim_snapshot.sql')
 m354 = load_mig('354_stat_engine_v2_gameplay_p7.sql')
 m355 = load_mig('355_stat_engine_v2_heroes_columns.sql')
 m359 = load_mig('359_thien_dao_balance_stats.sql')
+m360 = load_mig('360_thien_dao_full_character_stats.sql')
 
 hero_updates = []
 for h in heroes_v2:
@@ -225,6 +272,7 @@ SET LOCAL lock_timeout = '5s';
 {m354}
 {m355}
 {m359}
+{m360}
 
 -- Step A: Stamp historical versions BEFORE mutating catalog to V2 (STAT_ENGINE_V2 §6 & §9.5)
 CREATE TEMP TABLE _c310_cut_bf(res jsonb) ON COMMIT DROP;

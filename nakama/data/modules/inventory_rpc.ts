@@ -606,8 +606,7 @@ function talismanEnsureLegacyAdmission(nk:nkruntime.Nakama,userId:string):boolea
     if(selected.length>1)throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
     if(!selected.length)return false;
     const target=selected[0];
-    if(typeof target.item_id!=='string'||!/^talisman_[1-9][0-9]*$/.test(target.item_id)||target.quantity!==1
-        ||items.filter((item:any)=>item&&item.item_id===target.item_id).length!==1)
+    if(typeof target.item_id!=='string'||!/^talisman_[1-9][0-9]*$/.test(target.item_id)||target.quantity!==1)
         throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
     const has=(key:string)=>Object.prototype.hasOwnProperty.call(target,key);
     const ids=new Set<string>();
@@ -633,6 +632,8 @@ function talismanEnsureLegacyAdmission(nk:nkruntime.Nakama,userId:string):boolea
     const value=JSON.parse(JSON.stringify(inventory.value));
     const normalized=value.items.find((item:any)=>item&&item.is_equipped===true);
     if(!has('instance_id')){
+        if(items.filter((item:any)=>item&&item.item_id===target.item_id).length!==1)
+            throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
         const scope=typeof characterContext==='function'?characterContext(nk):null;
         const prefix=scope?scope.serverId+':g'+scope.generation+':':'';
         const id='legacy:'+prefix+userId+':'+target.item_id;
@@ -692,7 +693,8 @@ const talismanAction: nkruntime.RpcFunction = (ctx, _logger, nk, payload): strin
 	let charmConsumed = false;
     const talismanId = Math.max(0, Math.floor(Number(req.talisman_id || 0)));
     const itemId = `talisman_${talismanId}`;
-    let target = items.find((entry: any) => entry && String(entry.item_id || "") === itemId);
+    let target = items.find((entry: any) => entry && String(entry.item_id || "") === itemId && typeof entry.instance_id === "string" && entry.instance_id.length > 0)
+        || items.find((entry: any) => entry && String(entry.item_id || "") === itemId);
 	const requestId = String(req.request_id || "");
 	const isItemRequest = action === "buy_material" || action === "reroll_talent";
 	const requestedQuantity = req.quantity === undefined ? 1 : Number(req.quantity);
@@ -815,7 +817,7 @@ const talismanAction: nkruntime.RpcFunction = (ctx, _logger, nk, payload): strin
         if (talismanId > 0 && !target) return JSON.stringify({ success: false, message: "Chưa sở hữu Pháp Bảo này" });
         for (const entry of items) {
             if (entry && /^talisman_[0-9]+$/.test(String(entry.item_id || ""))) {
-                entry.is_equipped = talismanId > 0 && String(entry.item_id) === itemId;
+                entry.is_equipped = talismanId > 0 && entry === target;
             }
         }
     } else {

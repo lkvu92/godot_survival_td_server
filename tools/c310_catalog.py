@@ -115,7 +115,23 @@ def build_group_balance(group, cap, stat_keys=('hp', 'atk', 'def')):
     cap = max(1, min(10000, int(cap)))
     default_bands = [dict(from_level=1, to_level=cap, factor=1.0)]
     if group == 'hero':
-        return default_bands, {k: [dict(from_level=1, to_level=cap, factor=1.0)] for k in stat_keys}
+        hero_default_bands = [
+            dict(from_level=frm, to_level=min(cap, frm + 9), factor=1.0)
+            for frm in range(1, cap + 1, 10)
+        ]
+        early_factors = [0.85, 0.9, 0.95, 1.0]
+        hero_primary_bands = []
+        idx = 0
+        for frm in range(1, cap + 1, 10):
+            to = min(cap, frm + 9)
+            base = early_factors[idx] if idx < len(early_factors) else 1.0 + (idx - len(early_factors) + 1) * 0.15
+            hero_primary_bands.append(dict(from_level=frm, to_level=to, factor=round(base + 0.2, 4)))
+            idx += 1
+        balance_stats = {
+            k: (deepcopy(hero_primary_bands) if k in ('hp', 'atk', 'def') else deepcopy(hero_default_bands))
+            for k in stat_keys
+        }
+        return deepcopy(hero_default_bands), balance_stats
     delta_map = {'creep': 0.0, 'boss': 0.1, 'special_boss': 0.2, 'season_boss': 0.3}
     if group not in delta_map:
         raise ValueError(f'Unknown balance group: {group}')

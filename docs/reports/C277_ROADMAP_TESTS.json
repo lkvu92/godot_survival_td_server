@@ -10,17 +10,17 @@
     "full_70_stage_210_mode_roadmap_uses_its_own_bound_and_small_header_remains_bounded"
   ],
   "source_sha256": {
-    "nakama/data/modules/build/resource_rpc.js": "c2df7543eccfbc105d97006254e34c535b659ab602e4343313b6cddc70fc61d3",
-    "nakama/data/modules/build/progression_rpc.js": "5bd01838fd563fd4a280d3d4305cbf9665ef63e4c8628ed630741057590a384a",
-    "nakama/data/modules/build/config_rpc.js": "a0999670725f4406b372cf7353981d1805b8449e2baefdfa467e4b23211e2125",
+    "nakama/data/modules/build/resource_rpc.js": "409d356afe2a90061eafd417fbb14bc42f30626cab3b41a84ff1705de900ea1e",
+    "nakama/data/modules/build/progression_rpc.js": "f2a165462cd81758831218bb40810df697e1a72bee1b42d83f38947b43c26bfe",
+    "nakama/data/modules/build/config_rpc.js": "c53869a1e38391ef44f5965b6d22035f213f767b978d01edebe498ea41e1502d",
     "nakama/data/modules/build/spirit_root_rpc.js": "2df2eb176603f2c97edb8a6a1f93cd5bf9674b4dfadcc4939b621900dad4f801",
-    "nakama/data/modules/build/combat_power.js": "fc9fbdf126295f6e2e3e43b71572b90a4b07f70c972d77d3e331803f678c3acf",
-    "nakama/data/modules/build/enemy_catalog_rpc.js": "50fb757031e3eab7369f9713678de68c4e88048e5b6b36208f1db5afbf2b88c4",
+    "nakama/data/modules/build/combat_power.js": "31a8cc88a69dd9405c248461d9ebbc5f3062265e802428f7ce4dfe117b8dfb55",
+    "nakama/data/modules/build/enemy_catalog_rpc.js": "1124f439eff30dcfaf68fd4cd6fc220ec5bfc1ccaf623cc035a3d3b090969559",
     "nakama/data/modules/build/sweep_rpc.js": "2c96a78ec418123392eeda903b1e0ec0309b5752d10b62fe0557f45208149584",
-    "nakama/data/modules/progression_rpc.ts": "007cdd5d83c5c80826ae4e6c63c096627dccdd04e945cd80ea0beff8b161caa5",
+    "nakama/data/modules/progression_rpc.ts": "07312f5d99e5347f4ea59ef7fc9d275099bc0f9a3eca914343f610f0c9894f67",
     "tests/test_logging_campaign_roadmap.cjs": "f5949a14f4e219b7c3a9c43005427b6cc8d9aab9bf0e7f6a6b2aef5f510aca1d",
     "tests/fixtures/c277_campaign_snapshot.cjs": "4fe4e5342b3e626ab2be7c98ecfa014bcf79a87829a2f27fd0d92b5256428f5d",
     "tests/fixtures/c277_campaign_loadout.cjs": "89ef1eb86868d58fda1e9e4acbf5a540864116f1949e874c8f582e7b551bb85d",
-    "data/progression.json": "a73c9681e7ab710ddee143fd65c28606804ba872cbe0fe7f1e5217e505c9a4fd"
+    "data/progression.json": "c79dc3f390c2b87e0132e2db9d491137adebfacfdbdc2c699d1c048f782fe55c"
   }
 }
