@@ -1727,14 +1727,43 @@ const adminThienDaoCharacterSave = (ctx, _logger, nk, payload) => {
   const character = req == null ? void 0 : req.character, base = character == null ? void 0 : character.base_attributes, growth = character == null ? void 0 : character.growth_per_level;
   const balanceValid = validStatBalance(character == null ? void 0 : character.balance_x);
   const version = (_a = character == null ? void 0 : character.formula_version) != null ? _a : 1;
-  const levelFactor = version === 2 && balanceValid ? cumulativeV2(character.balance_x, 100, (_b = character.balance_x.slice(-1)[0]) == null ? void 0 : _b.to_level) : balanceValid && character.balance_x.length ? statBalanceLevelFactor(character.balance_x, 100) : 99;
-  if (!character || character.id !== "thien_dao_ha_gioi" || character.display_name !== "Thi\xEAn \u0110\u1EA1o H\u1EA1 Gi\u1EDBi" || !balanceValid || !base || !growth || levelFactor < 0 || version !== 1 && version !== 2 || !["hp", "atk", "def"].every((k) => Number.isFinite(base[k]) && base[k] >= 0 && base[k] <= 1e12 && Number.isFinite(growth[k]) && growth[k] >= 0 && growth[k] <= 1e12 && Number.isSafeInteger(Math.round(base[k] + levelFactor * growth[k])) && base[k] + levelFactor * growth[k] <= 1e12) || base.hp < 1 || base.atk < 1 || typeof req.expected_revision !== "string" || !/^[0-9a-f]{32}$/.test(req.expected_revision) || typeof req.reason !== "string" || !req.reason.trim() || req.reason.length > 500 || typeof req.request_id !== "string" || !/^[A-Za-z0-9_:.-]{8,100}$/.test(req.request_id))
+  const rawPerStat = character == null ? void 0 : character.balance_stats;
+  let perStatValid = true;
+  const cleanPerStat = {};
+  if (rawPerStat !== void 0) {
+    if (!rawPerStat || typeof rawPerStat !== "object" || Array.isArray(rawPerStat)) perStatValid = false;
+    else for (const k of Object.keys(rawPerStat)) {
+      const sb = rawPerStat[k];
+      if (!validStatBalance(sb)) {
+        perStatValid = false;
+        break;
+      }
+      if (version === 2 && cumulativeV2(sb, 100, (_b = sb.slice(-1)[0]) == null ? void 0 : _b.to_level) < 0) {
+        perStatValid = false;
+        break;
+      }
+      cleanPerStat[k] = sb;
+    }
+  }
+  const levelFactorFor = (k) => {
+    var _a2, _b2;
+    if (version === 2 && balanceValid) {
+      const sb = (_a2 = cleanPerStat[k]) != null ? _a2 : character.balance_x;
+      return cumulativeV2(sb, 100, (_b2 = sb.slice(-1)[0]) == null ? void 0 : _b2.to_level);
+    }
+    return balanceValid && character.balance_x.length ? statBalanceLevelFactor(character.balance_x, 100) : 99;
+  };
+  const levelFactor = levelFactorFor("hp");
+  if (!character || character.id !== "thien_dao_ha_gioi" || character.display_name !== "Thi\xEAn \u0110\u1EA1o H\u1EA1 Gi\u1EDBi" || !balanceValid || !perStatValid || !base || !growth || levelFactor < 0 || version !== 1 && version !== 2 || !["hp", "atk", "def"].every((k) => {
+    const lf = levelFactorFor(k);
+    return lf >= 0 && Number.isFinite(base[k]) && base[k] >= 0 && base[k] <= 1e12 && Number.isFinite(growth[k]) && growth[k] >= 0 && growth[k] <= 1e12 && Number.isSafeInteger(Math.round(base[k] + lf * growth[k])) && base[k] + lf * growth[k] <= 1e12;
+  }) || base.hp < 1 || base.atk < 1 || typeof req.expected_revision !== "string" || !/^[0-9a-f]{32}$/.test(req.expected_revision) || typeof req.reason !== "string" || !req.reason.trim() || req.reason.length > 500 || typeof req.request_id !== "string" || !/^[A-Za-z0-9_:.-]{8,100}$/.test(req.request_id))
     return serverFailure("INVALID_REQUEST", 400, "Invalid boss character");
   try {
     const rows = nk.sqlQuery(
       "SELECT public.save_thien_dao_character($1::jsonb,$2,$3,$4,$5) AS result",
       [
-        JSON.stringify(__spreadValues({ id: character.id, display_name: character.display_name, base_attributes: { hp: base.hp, atk: base.atk, def: base.def }, growth_per_level: { hp: growth.hp, atk: growth.atk, def: growth.def }, balance_x: character.balance_x }, version === 2 ? { formula_version: 2 } : {})),
+        JSON.stringify(__spreadValues(__spreadValues({ id: character.id, display_name: character.display_name, base_attributes: { hp: base.hp, atk: base.atk, def: base.def }, growth_per_level: { hp: growth.hp, atk: growth.atk, def: growth.def }, balance_x: character.balance_x }, Object.keys(cleanPerStat).length ? { balance_stats: cleanPerStat } : {}), version === 2 ? { formula_version: 2 } : {})),
         req.expected_revision,
         ctx.userId,
         req.reason.trim(),
@@ -5463,7 +5492,8 @@ function elementalBossStat(row, stat, base, level, cap) {
     return base * statBalanceLevelFactor(row.balance_x || [], level);
   const growth = (_a = row.growth_per_level) == null ? void 0 : _a[stat];
   if (row.formula_version !== 2 || !Number.isFinite(growth) || growth < 0) return -1;
-  const factor = cumulativeV2(row.balance_x, level, cap);
+  const perStat = row.balance_stats && typeof row.balance_stats === "object" ? row.balance_stats[stat] : void 0;
+  const factor = cumulativeV2(perStat !== void 0 ? perStat : row.balance_x, level, cap);
   return factor < 0 ? -1 : base + growth * factor;
 }
 function statBalanceLevelFactor(ranges, level) {
@@ -5693,6 +5723,14 @@ function validateEnemyFrameworkCatalog(value) {
       if (!nonnegative(row.base_attributes[stat]) || stat !== "def" && row.base_attributes[stat] <= 0 || !nonnegative(row.growth_per_level[stat])) return "Invalid species growth";
     }
     if (row.balance_x !== void 0 && !validStatBalance(row.balance_x)) return "Invalid species Balance X";
+    if (row.balance_stats !== void 0) {
+      if (!object(row.balance_stats)) return "Invalid species balance_stats";
+      for (const statKey of Object.keys(row.balance_stats)) {
+        const bands = row.balance_stats[statKey];
+        if (!validStatBalance(bands)) return "Invalid species balance_stats: " + statKey;
+        if (row.formula_version === 2 && cumulativeV2(bands, 1, value.max_level) < 0) return "Invalid V2 species balance_stats: " + statKey;
+      }
+    }
     if (row.formula_version !== void 0 && row.formula_version !== 1 && (row.formula_version !== 2 || cumulativeV2(row.balance_x, 1, value.max_level) < 0)) return "Invalid V2 species growth";
     for (const stat of Object.keys(row.growth_per_level)) if (!nonnegative(row.growth_per_level[stat]) || !nonnegative(row.base_attributes[stat])) return "Invalid extra growth";
     for (const stat of Object.keys(row.base_attributes)) if (!nonnegative(row.base_attributes[stat])) return "Invalid base attribute";
@@ -17739,7 +17777,7 @@ function ruinsAdWeeklyLimit(config) {
   return limit;
 }
 function ruinsConfigArcs(config, now, ranks = {}) {
-  var _a, _b, _c, _d, _e, _f, _g;
+  var _a, _b, _c, _d, _e, _f, _g, _h, _i;
   if (!config || !Array.isArray(config.arcs)) return null;
   const ids = [];
   const arcs = [];
@@ -17752,12 +17790,12 @@ function ruinsConfigArcs(config, now, ranks = {}) {
       if (!stage || typeof stage.id !== "string" || !/^[a-z][a-z0-9_]{0,79}$/.test(stage.id) || stageIds.indexOf(stage.id) >= 0 || typeof stage.display_name !== "string" || !stage.display_name.trim() || typeof stage.boss_id !== "string" || !/^[a-z][a-z0-9_]{0,79}$/.test(stage.boss_id) || !Array.isArray(stage.boss_elements) || !stage.boss_elements.length || new Set(stage.boss_elements).size !== stage.boss_elements.length || stage.boss_elements.some((v) => !["metal", "wood", "water", "fire", "earth"].includes(v)) || !["hp", "atk", "def"].every((key) => {
         var _a2, _b2;
         return Number.isFinite((_a2 = stage.boss_base) == null ? void 0 : _a2[key]) && stage.boss_base[key] > 0 && Number.isFinite((_b2 = stage.boss_growth) == null ? void 0 : _b2[key]) && stage.boss_growth[key] >= 0;
-      }) || stage.balance_x !== void 0 && !validStatBalance(stage.balance_x) || ((_a = stage.boss_base) == null ? void 0 : _a.move_speed) !== void 0 && (!Number.isFinite(stage.boss_base.move_speed) || stage.boss_base.move_speed <= 0) || !Array.isArray(stage.grades) || stage.grades.length !== 3) return null;
-      const combatLevel = (_b = stage.combat_level) != null ? _b : 20;
-      const preparationMode = (_c = stage.preparation_mode) != null ? _c : "draft";
+      }) || stage.formula_version !== void 0 && stage.formula_version !== 1 && stage.formula_version !== 2 || stage.balance_x !== void 0 && !validStatBalance(stage.balance_x) || stage.balance_stats !== void 0 && (!stage.balance_stats || typeof stage.balance_stats !== "object" || Array.isArray(stage.balance_stats) || Object.keys(stage.balance_stats).some((k) => !validStatBalance(stage.balance_stats[k]))) || stage.formula_version === 2 && (!Array.isArray(stage.balance_x) || !stage.balance_x.length || cumulativeV2(stage.balance_x, 1, Number((_a = stage.balance_x[stage.balance_x.length - 1]) == null ? void 0 : _a.to_level)) < 0) || ((_b = stage.boss_base) == null ? void 0 : _b.move_speed) !== void 0 && (!Number.isFinite(stage.boss_base.move_speed) || stage.boss_base.move_speed <= 0) || !Array.isArray(stage.grades) || stage.grades.length !== 3) return null;
+      const combatLevel = (_c = stage.combat_level) != null ? _c : 20;
+      const preparationMode = (_d = stage.preparation_mode) != null ? _d : "draft";
       const gameplayMode = stage.gameplay_mode === void 0 ? "default" : stage.gameplay_mode;
       if (!Number.isSafeInteger(combatLevel) || combatLevel < 1 || combatLevel > 40 || !["draft", "direct"].includes(preparationMode) || !["default", "pk"].includes(gameplayMode) || stage.arena !== void 0 && !ruinsArenaValid(stage.arena)) return null;
-      const waves = (_d = stage.waves) != null ? _d : [{ id: "guardian", kind: "boss", entries: [] }];
+      const waves = (_e = stage.waves) != null ? _e : [{ id: "guardian", kind: "boss", entries: [] }];
       if (!Array.isArray(waves) || !waves.length || waves.length > 8) return null;
       const waveIds = /* @__PURE__ */ new Set();
       for (const [waveIndex, wave] of waves.entries()) {
@@ -17769,10 +17807,10 @@ function ruinsConfigArcs(config, now, ranks = {}) {
       const grades = [];
       for (const [index, gradeId] of ["low", "medium", "high"].entries()) {
         const grade = stage.grades.find((value) => value && value.id === gradeId);
-        const castIntervalMs = (_e = grade == null ? void 0 : grade.cast_interval_ms) != null ? _e : 3100;
+        const castIntervalMs = (_f = grade == null ? void 0 : grade.cast_interval_ms) != null ? _f : 3100;
         const bonus = grade == null ? void 0 : grade.bonus_item;
         if (bonus !== void 0 && (!bonus || typeof bonus.item_id !== "string" || !/^[a-z][a-z0-9_]{0,79}$/.test(bonus.item_id) || ["aperture_stone", "ruins_sweep_ticket"].includes(bonus.item_id) || !Number.isSafeInteger(bonus.min) || !Number.isSafeInteger(bonus.max) || bonus.min < 1 || bonus.max < bonus.min || bonus.max > 1e3 || !Number.isFinite(bonus.chance) || bonus.chance <= 0 || bonus.chance > 1)) return null;
-        if (!grade || grade.stars !== index + 1 || !Number.isSafeInteger(castIntervalMs) || castIntervalMs < 2500 || castIntervalMs > 3e4 || !Number.isSafeInteger(grade.required_user_level) || grade.required_user_level < 1 || grade.required_user_level > 99 || !Number.isSafeInteger(grade.stone_min) || !Number.isSafeInteger(grade.stone_max) || grade.stone_min < 1 || grade.stone_max < grade.stone_min || !Number.isSafeInteger(grade.boss_level) || grade.boss_level < 1 || !Number.isSafeInteger(grade.exp) || grade.exp <= (((_f = grades[index - 1]) == null ? void 0 : _f.exp) || 0) || !Number.isSafeInteger(grade.gold) || grade.gold <= (((_g = grades[index - 1]) == null ? void 0 : _g.gold) || 0) || !grade.skills || typeof grade.skills !== "object" || Array.isArray(grade.skills) || !Object.keys(grade.skills).length || Object.keys(grade.skills).some((key) => !/^[a-z][a-z0-9_]{0,79}$/.test(key) || !Number.isSafeInteger(grade.skills[key]) || grade.skills[key] < 1)) return null;
+        if (!grade || grade.stars !== index + 1 || !Number.isSafeInteger(castIntervalMs) || castIntervalMs < 2500 || castIntervalMs > 3e4 || !Number.isSafeInteger(grade.required_user_level) || grade.required_user_level < 1 || grade.required_user_level > 99 || !Number.isSafeInteger(grade.stone_min) || !Number.isSafeInteger(grade.stone_max) || grade.stone_min < 1 || grade.stone_max < grade.stone_min || !Number.isSafeInteger(grade.boss_level) || grade.boss_level < 1 || !Number.isSafeInteger(grade.exp) || grade.exp <= (((_g = grades[index - 1]) == null ? void 0 : _g.exp) || 0) || !Number.isSafeInteger(grade.gold) || grade.gold <= (((_h = grades[index - 1]) == null ? void 0 : _h.gold) || 0) || !grade.skills || typeof grade.skills !== "object" || Array.isArray(grade.skills) || !Object.keys(grade.skills).length || Object.keys(grade.skills).some((key) => !/^[a-z][a-z0-9_]{0,79}$/.test(key) || !Number.isSafeInteger(grade.skills[key]) || grade.skills[key] < 1)) return null;
         const bestGrade = ranks == null ? void 0 : ranks[[arc.id, stage.id, gradeId].join(":")];
         grades.push(__spreadProps(__spreadValues({
           id: gradeId,
@@ -17789,22 +17827,34 @@ function ruinsConfigArcs(config, now, ranks = {}) {
           best_grade: ["S", "A", "B", "C", "D"].includes(bestGrade) ? bestGrade : null
         }));
       }
+      if (stage.formula_version === 2) {
+        const cap = Number((_i = stage.balance_x[stage.balance_x.length - 1]) == null ? void 0 : _i.to_level);
+        if (grades.some((g) => g.boss_level > cap)) return null;
+        if (stage.balance_stats) {
+          for (const k of Object.keys(stage.balance_stats)) {
+            const sb = stage.balance_stats[k];
+            if (!Array.isArray(sb) || !sb.length || cumulativeV2(sb, 1, cap) < 0) return null;
+          }
+        }
+      }
       stageIds.push(stage.id);
-      stages.push({
+      stages.push(__spreadProps(__spreadValues(__spreadProps(__spreadValues({
         id: stage.id,
         display_name: stage.display_name,
-        boss_id: stage.boss_id,
+        boss_id: stage.boss_id
+      }, stage.formula_version === 2 ? { formula_version: 2 } : {}), {
         boss_elements: stage.boss_elements,
         boss_base: stage.boss_base,
         boss_growth: stage.boss_growth,
-        balance_x: stage.balance_x,
+        balance_x: stage.balance_x
+      }), stage.balance_stats ? { balance_stats: stage.balance_stats } : {}), {
         arena: stage.arena,
         combat_level: combatLevel,
         preparation_mode: preparationMode,
         gameplay_mode: gameplayMode,
         waves,
         grades
-      });
+      }));
     }
     ids.push(arc.id);
     arcs.push(Object.assign(
@@ -17898,6 +17948,7 @@ function rpcAdminTribulationGet(ctx, _logger, nk, _payload) {
   return row ? JSON.stringify({ success: true, data: { config: parseJsonb(row.payload), revision: String(row.revision) } }) : JSON.stringify({ success: false, code: 404, message: "Ch\u01B0a c\xF3 c\u1EA5u h\xECnh Thi\xEAn Ki\u1EBFp." });
 }
 function rpcAdminTribulationPublish(ctx, logger, nk, payload) {
+  var _a, _b;
   if (!isConfigAdmin(ctx)) throw { message: "Forbidden", code: 7 };
   const fail = (code, message) => JSON.stringify({ success: false, code, message });
   let request;
@@ -17911,7 +17962,13 @@ function rpcAdminTribulationPublish(ctx, logger, nk, payload) {
   const sanitizedForms = [];
   for (let index = 0; index < 4; index++) {
     const form = request.forms[index];
-    if (!form || typeof form !== "object" || Array.isArray(form) || form.id !== "tribulation_loi_linh_" + (index + 1) || typeof form.display_name !== "string" || !form.display_name.trim() || !validStatBalance(form.balance_x || [])) return fail(422, "Th\xF4ng tin ho\u1EB7c Balance X L\xF4i Linh kh\xF4ng h\u1EE3p l\u1EC7.");
+    if (!form || typeof form !== "object" || Array.isArray(form) || form.id !== "tribulation_loi_linh_" + (index + 1) || typeof form.display_name !== "string" || !form.display_name.trim() || form.formula_version !== void 0 && form.formula_version !== 1 && form.formula_version !== 2 || !validStatBalance(form.balance_x || [])) return fail(422, "Th\xF4ng tin ho\u1EB7c Balance X L\xF4i Linh kh\xF4ng h\u1EE3p l\u1EC7.");
+    if (form.formula_version === 2) {
+      const bx = Array.isArray(form.balance_x) ? form.balance_x : [];
+      const cap = bx.length ? Number((_a = bx[bx.length - 1]) == null ? void 0 : _a.to_level) : 0;
+      if (!bx.length || cap < 100 || cumulativeV2(bx, 1, cap) < 0)
+        return fail(422, "Balance X V2 c\u1EE7a L\xF4i Linh " + (index + 1) + " ph\u1EA3i ph\u1EE7 k\xEDn li\xEAn t\u1EE5c t\u1EEB c\u1EA5p 1 \u0111\u1EBFn t\u1ED1i thi\u1EC3u c\u1EA5p 100.");
+    }
     const base = form.base_attributes;
     const growth = form.growth_per_level;
     if (!base || typeof base !== "object" || Array.isArray(base) || !growth || typeof growth !== "object" || Array.isArray(growth))
@@ -17936,13 +17993,29 @@ function rpcAdminTribulationPublish(ctx, logger, nk, payload) {
       }
       visualScale = form.visual_scale;
     }
-    sanitizedForms.push(__spreadValues(__spreadProps(__spreadValues({}, form.formula_version === 2 ? { formula_version: 2 } : {}), {
+    let cleanBalanceStats;
+    if (form.balance_stats !== void 0) {
+      if (!form.balance_stats || typeof form.balance_stats !== "object" || Array.isArray(form.balance_stats))
+        return fail(422, "C\u1EA5u h\xECnh balance_stats c\u1EE7a L\xF4i Linh " + (index + 1) + " kh\xF4ng h\u1EE3p l\u1EC7.");
+      cleanBalanceStats = {};
+      for (const k of Object.keys(form.balance_stats)) {
+        const sb = form.balance_stats[k];
+        if (!validStatBalance(sb)) return fail(422, "balance_stats." + k + " c\u1EE7a L\xF4i Linh " + (index + 1) + " kh\xF4ng h\u1EE3p l\u1EC7.");
+        if (form.formula_version === 2) {
+          const scap = sb.length ? Number((_b = sb[sb.length - 1]) == null ? void 0 : _b.to_level) : 0;
+          if (!sb.length || scap < 100 || cumulativeV2(sb, 1, scap) < 0)
+            return fail(422, "balance_stats." + k + " c\u1EE7a L\xF4i Linh " + (index + 1) + " ph\u1EA3i ph\u1EE7 k\xEDn li\xEAn t\u1EE5c t\u1EEB c\u1EA5p 1.");
+        }
+        cleanBalanceStats[k] = sb;
+      }
+    }
+    sanitizedForms.push(__spreadValues(__spreadValues(__spreadProps(__spreadValues({}, form.formula_version === 2 ? { formula_version: 2 } : {}), {
       id: form.id,
       display_name: form.display_name.trim(),
       base_attributes: cleanBase,
       growth_per_level: cleanGrowth,
       balance_x: form.balance_x || []
-    }), visualScale !== void 0 ? { visual_scale: visualScale } : {}));
+    }), cleanBalanceStats !== void 0 ? { balance_stats: cleanBalanceStats } : {}), visualScale !== void 0 ? { visual_scale: visualScale } : {}));
   }
   const prior = nk.sqlQuery("SELECT payload FROM game_content_configs WHERE id='tribulation' AND active AND md5(payload::text)=$1", [request.expected_revision])[0];
   if (!prior) return fail(409, "C\u1EA5u h\xECnh \u0111\xE3 thay \u0111\u1ED5i. H\xE3y t\u1EA3i l\u1EA1i tr\u01B0\u1EDBc khi publish.");
@@ -18180,7 +18253,7 @@ function ruinsArenaValid(arena) {
   return Array.isArray(size) && size.length === 2 && Number.isFinite(size[0]) && size[0] >= 720 && size[0] <= 1e4 && Number.isFinite(size[1]) && size[1] >= 1280 && size[1] <= 1e4 && Number.isFinite(arena.edge_margin) && arena.edge_margin > 0 && arena.edge_margin < size[1] * 0.1 && Number.isFinite(arena.spawn_gap) && arena.spawn_gap > 0 && arena.spawn_gap < size[1];
 }
 function ruinsCombatSnapshot(nk, profile, items, owned, heroId, stage, grade, userId = "") {
-  var _a, _b, _c;
+  var _a, _b, _c, _d, _e;
   const arena = (_b = stage.arena) != null ? _b : (_a = readContentConfig(nk, "trial_tower")) == null ? void 0 : _a.arena;
   if (!ruinsArenaValid(arena)) return null;
   const level = Math.max(1, Math.min(progressionMaxHeroLevel(nk), Number(owned.level) || 1));
@@ -18199,9 +18272,22 @@ function ruinsCombatSnapshot(nk, profile, items, owned, heroId, stage, grade, us
   if (!(attributes.hp > 0) || !(attributes.atk > 0) || Object.keys(attributes).some((key) => !Number.isFinite(attributes[key])))
     return null;
   const boss = {};
-  const growthLevel = Array.isArray(stage.balance_x) && stage.balance_x.length ? statBalanceLevelFactor(stage.balance_x, grade.boss_level) : grade.boss_level - 1;
-  for (const key of ["hp", "atk", "def"]) boss[key] = stage.boss_base[key] + growthLevel * stage.boss_growth[key];
-  boss.move_speed = (_c = stage.boss_base.move_speed) != null ? _c : 260;
+  if (stage.formula_version === 2) {
+    const bx = Array.isArray(stage.balance_x) ? stage.balance_x : [];
+    const cap = bx.length ? Number((_c = bx[bx.length - 1]) == null ? void 0 : _c.to_level) : 0;
+    const perStat = stage.balance_stats && typeof stage.balance_stats === "object" ? stage.balance_stats : {};
+    for (const key of ["hp", "atk", "def"]) {
+      const sb = Array.isArray(perStat[key]) ? perStat[key] : bx;
+      const scap = sb.length ? Number((_d = sb[sb.length - 1]) == null ? void 0 : _d.to_level) : cap;
+      const growthLevel = cumulativeV2(sb, grade.boss_level, scap);
+      if (growthLevel < 0) return null;
+      boss[key] = stage.boss_base[key] + growthLevel * stage.boss_growth[key];
+    }
+  } else {
+    const growthLevel = Array.isArray(stage.balance_x) && stage.balance_x.length ? statBalanceLevelFactor(stage.balance_x, grade.boss_level) : grade.boss_level - 1;
+    for (const key of ["hp", "atk", "def"]) boss[key] = stage.boss_base[key] + growthLevel * stage.boss_growth[key];
+  }
+  boss.move_speed = (_e = stage.boss_base.move_speed) != null ? _e : 260;
   return __spreadProps(__spreadValues({
     attributes,
     boss_attributes: boss,
@@ -30918,6 +31004,7 @@ function ecNormalize(draft) {
   return { draft: next, changes };
 }
 function ecValidData(kind, id, data) {
+  var _a, _b;
   const errors = [];
   if (!EC_ID.test(id) || !ecObject(data)) return ["Invalid ID or object"];
   if (JSON.stringify(data).length > 25e4) return ["Record exceeds 250KB"];
@@ -30935,7 +31022,24 @@ function ecValidData(kind, id, data) {
       }
       for (const stat of Object.keys(data[group])) if (typeof data[group][stat] !== "number" || !Number.isFinite(data[group][stat]) || data[group][stat] < 0 || data[group][stat] > 1e12) errors.push("Invalid stat " + stat);
     }
+    if (data.formula_version !== void 0 && data.formula_version !== 1 && data.formula_version !== 2) errors.push("Invalid formula_version");
     if (data.balance_x !== void 0 && !validStatBalance(data.balance_x)) errors.push("Invalid Balance X ranges");
+    if (data.balance_stats !== void 0) {
+      if (!ecObject(data.balance_stats)) errors.push("Invalid balance_stats");
+      else for (const sk of Object.keys(data.balance_stats)) {
+        const sb = data.balance_stats[sk];
+        if (!validStatBalance(sb)) errors.push("Invalid balance_stats." + sk);
+        else if (data.formula_version === 2) {
+          const scap = sb.length ? Number((_a = sb[sb.length - 1]) == null ? void 0 : _a.to_level) : 0;
+          if (!sb.length || cumulativeV2(sb, 1, scap) < 0) errors.push("V2 balance_stats." + sk + " must cover contiguous 1..cap");
+        }
+      }
+    }
+    if (data.formula_version === 2) {
+      const bx = Array.isArray(data.balance_x) ? data.balance_x : [];
+      const cap = bx.length ? Number((_b = bx[bx.length - 1]) == null ? void 0 : _b.to_level) : 0;
+      if (!bx.length || cumulativeV2(bx, 1, cap) < 0) errors.push("V2 Balance X must cover contiguous 1..cap");
+    }
     if (!ecObject(data.reward) || ["exp", "gold"].some((k) => !Number.isSafeInteger(data.reward[k]) || data.reward[k] < 0)) errors.push("Invalid reward");
     if (data.balance_profile !== void 0 && data.balance_profile !== "element_boss") errors.push("Unknown balance profile");
     if (data.presentation_variants !== void 0 && (!Array.isArray(data.presentation_variants) || data.presentation_variants.some((v) => typeof v !== "string" || !EC_ID.test(v)))) errors.push("Invalid presentation variants");
@@ -31196,19 +31300,28 @@ function ecRpc(ctx, _logger, nk, payload, kind, action) {
     if (action === "preview") {
       const record = draft.catalog.find((r) => r.id === req.enemy_id), row = record && record.data;
       if (!row || !Number.isInteger(req.level) || req.level < 1 || req.level > Number((draft.metadata.framework || {}).max_level || 200) || !Array.isArray(req.elements) || req.elements.some((e) => !EC_ELEMENTS.includes(e))) return ecError(400, "Invalid preview");
+      const maxCap = Number((draft.metadata.framework || {}).max_level || 200);
       const ranges = row.balance_x || [];
-      const growthFactor = row.formula_version === 2 ? cumulativeV2(ranges, req.level, Number((draft.metadata.framework || {}).max_level || 200)) : ranges.length ? statBalanceLevelFactor(ranges, req.level) : req.level - 1;
+      const perStat = row.balance_stats && typeof row.balance_stats === "object" ? row.balance_stats : {};
+      const growthFactor = row.formula_version === 2 ? cumulativeV2(ranges, req.level, maxCap) : ranges.length ? statBalanceLevelFactor(ranges, req.level) : req.level - 1;
       if (growthFactor < 0) return ecError(400, "Invalid V2 growth");
       const stats = {};
       for (const stat of Object.keys(row.base_attributes)) {
-        const factor = ["attack_speed", "move_speed", "crit_rate", "crit_damage"].includes(stat) ? req.level - 1 : growthFactor;
+        let factor;
+        if (row.formula_version === 2) {
+          const sb = perStat[stat];
+          factor = sb !== void 0 ? cumulativeV2(sb, req.level, maxCap) : ["attack_speed", "move_speed", "crit_rate", "crit_damage"].includes(stat) ? req.level - 1 : growthFactor;
+          if (factor < 0) return ecError(400, "Invalid V2 stat growth: " + stat);
+        } else {
+          factor = ["attack_speed", "move_speed", "crit_rate", "crit_damage"].includes(stat) ? req.level - 1 : growthFactor;
+        }
         stats[stat] = row.base_attributes[stat] + factor * (row.growth_per_level[stat] || 0);
       }
       if (row.balance_profile === "element_boss") {
         if (!req.elements.length) return ecError(400, "Boss preview requires element");
         for (const stat of ["hp", "atk", "def", "attack_speed", "move_speed"]) {
           const base = Math.max(...req.elements.map((e) => row.element_baselines[e][stat]));
-          stats[stat] = elementalBossStat(row, stat, base, req.level, Number((draft.metadata.framework || {}).max_level || 200));
+          stats[stat] = elementalBossStat(row, stat, base, req.level, maxCap);
           if (!Number.isFinite(stats[stat]) || stats[stat] < 0) return ecError(400, "Invalid boss growth");
         }
       }

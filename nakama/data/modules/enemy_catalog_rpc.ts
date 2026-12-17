@@ -409,7 +409,24 @@ function ecValidData(kind:string,id:string,data:any):string[] {
             for(const stat of EC_STATS){const value=data[group][stat];if(typeof value!=='number'||!Number.isFinite(value)||value<0||value>1e12||(group==='base_attributes'&&stat!=='def'&&value<0.001))errors.push('Invalid '+group+'.'+stat);}
             for(const stat of Object.keys(data[group]))if(typeof data[group][stat]!=='number'||!Number.isFinite(data[group][stat])||data[group][stat]<0||data[group][stat]>1e12)errors.push('Invalid stat '+stat);
         }
+        if(data.formula_version!==undefined&&data.formula_version!==1&&data.formula_version!==2)errors.push('Invalid formula_version');
         if(data.balance_x!==undefined&&!validStatBalance(data.balance_x))errors.push('Invalid Balance X ranges');
+        if(data.balance_stats!==undefined){
+            if(!ecObject(data.balance_stats))errors.push('Invalid balance_stats');
+            else for(const sk of Object.keys(data.balance_stats)){
+                const sb=data.balance_stats[sk];
+                if(!validStatBalance(sb))errors.push('Invalid balance_stats.'+sk);
+                else if(data.formula_version===2){
+                    const scap=sb.length?Number(sb[sb.length-1]?.to_level):0;
+                    if(!sb.length||cumulativeV2(sb,1,scap)<0)errors.push('V2 balance_stats.'+sk+' must cover contiguous 1..cap');
+                }
+            }
+        }
+        if(data.formula_version===2){
+            const bx=Array.isArray(data.balance_x)?data.balance_x:[];
+            const cap=bx.length?Number(bx[bx.length-1]?.to_level):0;
+            if(!bx.length||cumulativeV2(bx,1,cap)<0)errors.push('V2 Balance X must cover contiguous 1..cap');
+        }
         if(!ecObject(data.reward)||['exp','gold'].some(k=>!Number.isSafeInteger(data.reward[k])||data.reward[k]<0))errors.push('Invalid reward');
         if(data.balance_profile!==undefined&&data.balance_profile!=='element_boss')errors.push('Unknown balance profile');
         if(data.presentation_variants!==undefined&&(!Array.isArray(data.presentation_variants)||data.presentation_variants.some((v:any)=>typeof v!=='string'||!EC_ID.test(v))))errors.push('Invalid presentation variants');
@@ -595,21 +612,30 @@ function ecRpc(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkruntime.Nakam
         if(action==='validate'){const projected=ecProject(draft);return JSON.stringify({success:true,data:{valid:!projected.errors.length,errors:projected.errors,counts:projected.counts,draft_revision:draft.revision}});}
         if(action==='preview'){
             const record=draft.catalog.find((r:any)=>r.id===req.enemy_id),row=record&&record.data;if(!row||!Number.isInteger(req.level)||req.level<1||req.level>Number((draft.metadata.framework||{}).max_level||200)||!Array.isArray(req.elements)||req.elements.some((e:any)=>!EC_ELEMENTS.includes(e)))return ecError(400,'Invalid preview');
+            const maxCap = Number((draft.metadata.framework||{}).max_level||200);
             const ranges = row.balance_x || [];
+            const perStat = row.balance_stats && typeof row.balance_stats === 'object' ? row.balance_stats : {};
             const growthFactor = row.formula_version === 2
-                ? cumulativeV2(ranges,req.level,Number((draft.metadata.framework||{}).max_level||200))
+                ? cumulativeV2(ranges,req.level,maxCap)
                 : ranges.length ? statBalanceLevelFactor(ranges, req.level) : req.level - 1;
             if (growthFactor < 0) return ecError(400,'Invalid V2 growth');
             const stats: Record<string, number> = {};
             for (const stat of Object.keys(row.base_attributes)) {
-                const factor = ['attack_speed', 'move_speed', 'crit_rate', 'crit_damage'].includes(stat) ? req.level - 1 : growthFactor;
+                let factor: number;
+                if (row.formula_version === 2) {
+                    const sb = perStat[stat];
+                    factor = sb !== undefined ? cumulativeV2(sb, req.level, maxCap) : (['attack_speed', 'move_speed', 'crit_rate', 'crit_damage'].includes(stat) ? req.level - 1 : growthFactor);
+                    if (factor < 0) return ecError(400,'Invalid V2 stat growth: ' + stat);
+                } else {
+                    factor = ['attack_speed', 'move_speed', 'crit_rate', 'crit_damage'].includes(stat) ? req.level - 1 : growthFactor;
+                }
                 stats[stat] = row.base_attributes[stat] + factor * (row.growth_per_level[stat] || 0);
             }
             if (row.balance_profile === 'element_boss') {
                 if (!req.elements.length) return ecError(400,'Boss preview requires element');
                 for (const stat of ['hp','atk','def','attack_speed','move_speed']) {
                     const base = Math.max(...req.elements.map((e:string)=>row.element_baselines[e][stat]));
-                    stats[stat] = elementalBossStat(row,stat,base,req.level,Number((draft.metadata.framework||{}).max_level||200));
+                    stats[stat] = elementalBossStat(row,stat,base,req.level,maxCap);
                     if (!Number.isFinite(stats[stat]) || stats[stat] < 0) return ecError(400,'Invalid boss growth');
                 }
             }

@@ -474,7 +474,8 @@ function elementalBossStat(row: any, stat: string, base: number, level: number, 
         return base * statBalanceLevelFactor(row.balance_x || [], level);
     const growth = row.growth_per_level?.[stat];
     if (row.formula_version !== 2 || !Number.isFinite(growth) || growth < 0) return -1;
-    const factor = cumulativeV2(row.balance_x, level, cap);
+    const perStat = row.balance_stats && typeof row.balance_stats === 'object' ? row.balance_stats[stat] : undefined;
+    const factor = cumulativeV2(perStat !== undefined ? perStat : row.balance_x, level, cap);
     return factor < 0 ? -1 : base + growth * factor;
 }
 
@@ -717,6 +718,14 @@ function validateEnemyFrameworkCatalog(value: any): string {
             if (!nonnegative(row.base_attributes[stat]) || (stat !== "def" && row.base_attributes[stat] <= 0) || !nonnegative(row.growth_per_level[stat])) return "Invalid species growth";
         }
         if (row.balance_x !== undefined && !validStatBalance(row.balance_x)) return "Invalid species Balance X";
+        if (row.balance_stats !== undefined) {
+            if (!object(row.balance_stats)) return "Invalid species balance_stats";
+            for (const statKey of Object.keys(row.balance_stats)) {
+                const bands = row.balance_stats[statKey];
+                if (!validStatBalance(bands)) return "Invalid species balance_stats: " + statKey;
+                if (row.formula_version === 2 && cumulativeV2(bands, 1, value.max_level) < 0) return "Invalid V2 species balance_stats: " + statKey;
+            }
+        }
         if (row.formula_version !== undefined && row.formula_version !== 1 &&
             (row.formula_version !== 2 || cumulativeV2(row.balance_x,1,value.max_level) < 0)) return "Invalid V2 species growth";
         for (const stat of Object.keys(row.growth_per_level)) if (!nonnegative(row.growth_per_level[stat]) || !nonnegative(row.base_attributes[stat])) return "Invalid extra growth";

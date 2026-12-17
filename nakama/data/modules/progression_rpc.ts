@@ -559,7 +559,12 @@ function ruinsConfigArcs(config: any, now: number, ranks: any = {}): any[]|null 
                 || stage.boss_elements.some((v: string) => !["metal", "wood", "water", "fire", "earth"].includes(v))
                 || !["hp", "atk", "def"].every(key => Number.isFinite(stage.boss_base?.[key]) && stage.boss_base[key] > 0
                     && Number.isFinite(stage.boss_growth?.[key]) && stage.boss_growth[key] >= 0)
+                || (stage.formula_version !== undefined && stage.formula_version !== 1 && stage.formula_version !== 2)
                 || (stage.balance_x !== undefined && !validStatBalance(stage.balance_x))
+                || (stage.balance_stats !== undefined && (!stage.balance_stats || typeof stage.balance_stats !== "object" || Array.isArray(stage.balance_stats)
+                    || Object.keys(stage.balance_stats).some(k => !validStatBalance(stage.balance_stats[k]))))
+                || (stage.formula_version === 2 && (!Array.isArray(stage.balance_x) || !stage.balance_x.length
+                    || cumulativeV2(stage.balance_x, 1, Number(stage.balance_x[stage.balance_x.length - 1]?.to_level)) < 0))
                 || (stage.boss_base?.move_speed !== undefined && (!Number.isFinite(stage.boss_base.move_speed) || stage.boss_base.move_speed <= 0))
                 || !Array.isArray(stage.grades) || stage.grades.length !== 3) return null;
             const combatLevel = stage.combat_level ?? 20;
@@ -613,9 +618,21 @@ function ruinsConfigArcs(config: any, now: number, ranks: any = {}): any[]|null 
                     ...(bonus ? {bonus_item:bonus} : {}),
                     best_grade: ["S", "A", "B", "C", "D"].includes(bestGrade) ? bestGrade : null});
             }
+            if (stage.formula_version === 2) {
+                const cap = Number(stage.balance_x[stage.balance_x.length - 1]?.to_level);
+                if (grades.some((g: any) => g.boss_level > cap)) return null;
+                if (stage.balance_stats) {
+                    for (const k of Object.keys(stage.balance_stats)) {
+                        const sb = stage.balance_stats[k];
+                        if (!Array.isArray(sb) || !sb.length || cumulativeV2(sb, 1, cap) < 0) return null;
+                    }
+                }
+            }
             stageIds.push(stage.id);
             stages.push({id: stage.id, display_name: stage.display_name, boss_id:stage.boss_id,
+                ...(stage.formula_version === 2 ? {formula_version: 2} : {}),
                 boss_elements:stage.boss_elements, boss_base:stage.boss_base, boss_growth:stage.boss_growth, balance_x:stage.balance_x,
+                ...(stage.balance_stats ? {balance_stats: stage.balance_stats} : {}),
                 arena:stage.arena, combat_level:combatLevel, preparation_mode:preparationMode, gameplay_mode:gameplayMode, waves, grades});
         }
         ids.push(arc.id);
@@ -715,7 +732,14 @@ function rpcAdminTribulationPublish(ctx: nkruntime.Context, logger: nkruntime.Lo
         const form=request.forms[index];
         if(!form||typeof form!=="object"||Array.isArray(form)||form.id!=="tribulation_loi_linh_"+(index+1)
             ||typeof form.display_name!=="string"||!form.display_name.trim()
+            ||(form.formula_version!==undefined&&form.formula_version!==1&&form.formula_version!==2)
             ||!validStatBalance(form.balance_x||[]))return fail(422,"Thông tin hoặc Balance X Lôi Linh không hợp lệ.");
+        if(form.formula_version===2){
+            const bx=Array.isArray(form.balance_x)?form.balance_x:[];
+            const cap=bx.length?Number(bx[bx.length-1]?.to_level):0;
+            if(!bx.length||cap<100||cumulativeV2(bx,1,cap)<0)
+                return fail(422,"Balance X V2 của Lôi Linh "+(index+1)+" phải phủ kín liên tục từ cấp 1 đến tối thiểu cấp 100.");
+        }
         const base=form.base_attributes;
         const growth=form.growth_per_level;
         if(!base||typeof base!=="object"||Array.isArray(base)||!growth||typeof growth!=="object"||Array.isArray(growth))
@@ -740,6 +764,22 @@ function rpcAdminTribulationPublish(ctx: nkruntime.Context, logger: nkruntime.Lo
             }
             visualScale = form.visual_scale;
         }
+        let cleanBalanceStats: Record<string, StatBalanceBand[]> | undefined;
+        if(form.balance_stats!==undefined){
+            if(!form.balance_stats||typeof form.balance_stats!=="object"||Array.isArray(form.balance_stats))
+                return fail(422,"Cấu hình balance_stats của Lôi Linh "+(index+1)+" không hợp lệ.");
+            cleanBalanceStats={};
+            for(const k of Object.keys(form.balance_stats)){
+                const sb=form.balance_stats[k];
+                if(!validStatBalance(sb))return fail(422,"balance_stats."+k+" của Lôi Linh "+(index+1)+" không hợp lệ.");
+                if(form.formula_version===2){
+                    const scap=sb.length?Number(sb[sb.length-1]?.to_level):0;
+                    if(!sb.length||scap<100||cumulativeV2(sb,1,scap)<0)
+                        return fail(422,"balance_stats."+k+" của Lôi Linh "+(index+1)+" phải phủ kín liên tục từ cấp 1.");
+                }
+                cleanBalanceStats[k]=sb;
+            }
+        }
         sanitizedForms.push({
             ...(form.formula_version===2 ? {formula_version:2} : {}),
             id: form.id,
@@ -747,6 +787,7 @@ function rpcAdminTribulationPublish(ctx: nkruntime.Context, logger: nkruntime.Lo
             base_attributes: cleanBase,
             growth_per_level: cleanGrowth,
             balance_x: form.balance_x || [],
+            ...(cleanBalanceStats !== undefined ? { balance_stats: cleanBalanceStats } : {}),
             ...(visualScale !== undefined ? { visual_scale: visualScale } : {}),
         });
     }
@@ -959,9 +1000,22 @@ function ruinsCombatSnapshot(nk: nkruntime.Nakama, profile: any, items: any[], o
     if (!(attributes.hp > 0) || !(attributes.atk > 0) || Object.keys(attributes).some(key => !Number.isFinite(attributes[key])))
         return null;
     const boss: any = {};
-    const growthLevel = Array.isArray(stage.balance_x) && stage.balance_x.length
-        ? statBalanceLevelFactor(stage.balance_x,grade.boss_level) : grade.boss_level-1;
-    for (const key of ["hp", "atk", "def"]) boss[key] = stage.boss_base[key] + growthLevel * stage.boss_growth[key];
+    if (stage.formula_version === 2) {
+        const bx = Array.isArray(stage.balance_x) ? stage.balance_x : [];
+        const cap = bx.length ? Number(bx[bx.length - 1]?.to_level) : 0;
+        const perStat = stage.balance_stats && typeof stage.balance_stats === "object" ? stage.balance_stats : {};
+        for (const key of ["hp", "atk", "def"]) {
+            const sb = Array.isArray(perStat[key]) ? perStat[key] : bx;
+            const scap = sb.length ? Number(sb[sb.length - 1]?.to_level) : cap;
+            const growthLevel = cumulativeV2(sb, grade.boss_level, scap);
+            if (growthLevel < 0) return null;
+            boss[key] = stage.boss_base[key] + growthLevel * stage.boss_growth[key];
+        }
+    } else {
+        const growthLevel = Array.isArray(stage.balance_x) && stage.balance_x.length
+            ? statBalanceLevelFactor(stage.balance_x, grade.boss_level) : grade.boss_level - 1;
+        for (const key of ["hp", "atk", "def"]) boss[key] = stage.boss_base[key] + growthLevel * stage.boss_growth[key];
+    }
     boss.move_speed = stage.boss_base.move_speed ?? 260;
     return {attributes, boss_attributes:boss, arena, meridian_snapshot:meridianSnap,
         ...(hero?.balance_x !== undefined ? { hero_growth_input: {

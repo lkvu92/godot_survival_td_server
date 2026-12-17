@@ -36,6 +36,7 @@ SELECT jsonb_build_object(
   'heroes', (SELECT jsonb_agg(to_jsonb(h) ORDER BY id) FROM game_heroes h),
   'thien_dao', (SELECT payload FROM game_content_configs WHERE id='thien_dao'),
   'tribulation', (SELECT payload FROM game_content_configs WHERE id='tribulation'),
+  'ruins', (SELECT payload FROM game_content_configs WHERE id='ruins' AND active),
   'match_count', (SELECT count(*) FROM log_economy.match_session),
   'v1_match_count', (
     CASE WHEN EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='log_economy' AND table_name='match_session' AND column_name='formula_version')
@@ -43,7 +44,8 @@ SELECT jsonb_build_object(
          ELSE (SELECT count(*) FROM log_economy.match_session) END
   ),
   'td_count', (SELECT count(*) FROM log_economy.thien_dao_fight),
-  'has_enemy_catalog', (to_regclass('public.enemy_catalog') IS NOT NULL)
+  'has_enemy_catalog', (to_regclass('public.enemy_catalog') IS NOT NULL),
+  'enemy_kinds', (SELECT COALESCE(jsonb_object_agg(id, data->>'kind'), '{}'::jsonb) FROM public.enemy_catalog)
 );
 ROLLBACK;
 """
@@ -88,36 +90,80 @@ prog_v2['stat_engine_v2'] = {
     'difficulty_profiles': profiles_v2['difficulty_profiles'],
     'characters': profiles_v2['characters'],
 }
-prog_v2, species_upgraded = c310_catalog.species_v2_candidate(prog_v2)
+prog_v2, species_upgraded = c310_catalog.species_v2_candidate(prog_v2, pre.get('enemy_kinds'))
 
-# 4. Compile all 5 game_heroes to V2 (idempotent if already formula_version=2)
+# 4. Compile all 5 game_heroes to V2 with clean 4-decimal growth & uniform factor=1 per-stat matrix
 persistent_cap = int(prog_v2['persistent_leveling']['max_hero_level'])
 combat_cap = int(prog_v2['combat_leveling']['max_level'])
+hero_bx, hero_bs = c310_catalog.build_group_balance('hero', persistent_cap, ('hp', 'atk', 'def', 'move_speed', 'attack_speed'))
 heroes_v2 = []
 for h in pre['heroes']:
-    if h.get('formula_version') == 2 and h.get('balance_stats') and h.get('combat_rates'):
-        heroes_v2.append(deepcopy(h))
+    if h.get('formula_version') == 2 and h.get('combat_rates'):
+        item = deepcopy(h)
     else:
-        heroes_v2.append(c310_catalog.hero_candidate(h, persistent_cap, source='C238', combat_max_level=combat_cap))
+        item = c310_catalog.hero_candidate(h, persistent_cap, source='C238', combat_max_level=combat_cap)
+    item['attributes'] = c310_catalog.round4_dict(item['attributes'])
+    item['level_up_stats'] = c310_catalog.round4_dict(item['level_up_stats'])
+    item['balance_x'] = deepcopy(hero_bx)
+    item['balance_stats'] = deepcopy(hero_bs)
+    heroes_v2.append(item)
 assert len(heroes_v2) == 5 and all(h['formula_version'] == 2 for h in heroes_v2)
 assert all(
     len(h['combat_rates'].get(k, [])) == combat_cap - 1
     for h in heroes_v2 for k in ('hp', 'atk', 'def')
 )
 
-# 5. Prepare thien_dao & tribulation V2 payloads
+# 5. Prepare thien_dao (Boss Season +0.3, 500M HP), tribulation (Boss Special +0.2) & ruins (Boss Special +0.2)
 thien_dao_v2 = deepcopy(pre['thien_dao'])
 if isinstance(thien_dao_v2, dict) and isinstance(thien_dao_v2.get('boss_character'), dict):
+    td_bx, td_bs = c310_catalog.build_group_balance('season_boss', 100, ('hp', 'atk', 'def'))
     bc = thien_dao_v2['boss_character']
-    bc['balance_x'] = c310_catalog.extend_balance_x(bc.get('balance_x', []), 100)
+    bc['base_attributes'] = c310_catalog.round4_dict(bc.get('base_attributes', {}))
+    bc['growth_per_level'] = c310_catalog.round4_dict(bc.get('growth_per_level', {}))
+    bc['base_attributes']['hp'] = 4347500
+    bc['growth_per_level']['hp'] = 3150000
+    bc['balance_x'] = td_bx
+    bc['balance_stats'] = td_bs
     bc['formula_version'] = 2
+    if isinstance(thien_dao_v2.get('boss_combat'), dict):
+        thien_dao_v2['boss_combat']['shared_max_hp'] = 500000000
+    if isinstance(thien_dao_v2.get('boss_stats_reference'), dict) and isinstance(thien_dao_v2['boss_stats_reference'].get('level_100_attributes'), dict):
+        thien_dao_v2['boss_stats_reference']['level_100_attributes']['hp'] = 500000000
 
 tribulation_v2 = deepcopy(pre['tribulation'])
 if isinstance(tribulation_v2, dict) and isinstance(tribulation_v2.get('forms'), list):
+    trib_bx, trib_bs = c310_catalog.build_group_balance('special_boss', 110, ('hp', 'atk', 'def'))
     for f in tribulation_v2['forms']:
         if isinstance(f, dict):
-            f['balance_x'] = c310_catalog.extend_balance_x(f.get('balance_x', []), 110)
+            if isinstance(f.get('base_attributes'), dict):
+                f['base_attributes'] = c310_catalog.round4_dict(f['base_attributes'])
+            if isinstance(f.get('growth_per_level'), dict):
+                f['growth_per_level'] = c310_catalog.round4_dict(f['growth_per_level'])
+            f['balance_x'] = deepcopy(trib_bx)
+            f['balance_stats'] = deepcopy(trib_bs)
             f['formula_version'] = 2
+
+ruins_v2 = deepcopy(pre.get('ruins'))
+ruins_stage_total = 0
+if isinstance(ruins_v2, dict) and isinstance(ruins_v2.get('arcs'), list):
+    for arc in ruins_v2['arcs']:
+        if isinstance(arc, dict) and isinstance(arc.get('stages'), list):
+            for stg in arc['stages']:
+                if isinstance(stg, dict):
+                    grades = stg.get('grades') or []
+                    max_boss_lv = max((int(g.get('boss_level', 1)) for g in grades if isinstance(g, dict)), default=100)
+                    bx = stg.get('balance_x') or []
+                    last_to = max((int(b.get('to_level', 0)) for b in bx if isinstance(b, dict)), default=0)
+                    ruins_cap = max(100, max_boss_lv, last_to)
+                    r_bx, r_bs = c310_catalog.build_group_balance('special_boss', ruins_cap, ('hp', 'atk', 'def'))
+                    if isinstance(stg.get('boss_base'), dict):
+                        stg['boss_base'] = c310_catalog.round4_dict(stg['boss_base'])
+                    if isinstance(stg.get('boss_growth'), dict):
+                        stg['boss_growth'] = c310_catalog.round4_dict(stg['boss_growth'])
+                    stg['balance_x'] = r_bx
+                    stg['balance_stats'] = r_bs
+                    stg['formula_version'] = 2
+                    ruins_stage_total += 1
 
 # 6. Execute coordinated cutover in ONE atomic SQL transaction
 def load_mig(name: str) -> str:
@@ -128,12 +174,14 @@ m352 = load_mig('352_stat_engine_v2_profiles_roles.sql')
 m353 = load_mig('353_stat_engine_v2_history_and_slim_snapshot.sql')
 m354 = load_mig('354_stat_engine_v2_gameplay_p7.sql')
 m355 = load_mig('355_stat_engine_v2_heroes_columns.sql')
+m359 = load_mig('359_thien_dao_balance_stats.sql')
 
 hero_updates = []
 for h in heroes_v2:
     hero_updates.append(f"""
 UPDATE public.game_heroes
 SET formula_version = 2,
+    attributes = $attr_{h['id']}${json.dumps(h['attributes'])}$attr_{h['id']}$::jsonb,
     level_up_stats = $lus_{h['id']}${json.dumps(h['level_up_stats'])}$lus_{h['id']}$::jsonb,
     balance_x = $bx_{h['id']}${json.dumps(h['balance_x'])}$bx_{h['id']}$::jsonb,
     balance_stats = $bs_{h['id']}${json.dumps(h['balance_stats'])}$bs_{h['id']}$::jsonb,
@@ -146,7 +194,7 @@ enemy_catalog_sync_sql = ""
 if pre.get('has_enemy_catalog'):
     species_map_json = json.dumps(prog_v2['enemy_framework']['species'])
     enemy_catalog_sync_sql = f"""
--- Sync admin enemy_catalog draft rows with V2 species formula_version/balance_x/SPD/growth
+-- Sync admin enemy_catalog draft rows with V2 species formula_version/balance_x/balance_stats/SPD/growth
 WITH sp AS (
   SELECT key AS id, value AS sp_data
   FROM jsonb_each($spmap${species_map_json}$spmap$::jsonb)
@@ -156,6 +204,7 @@ SET data = ec.data
   || jsonb_build_object(
        'formula_version', 2,
        'balance_x', sp.sp_data->'balance_x',
+       'balance_stats', sp.sp_data->'balance_stats',
        'base_attributes', sp.sp_data->'base_attributes',
        'growth_per_level', sp.sp_data->'growth_per_level'
      )
@@ -175,6 +224,7 @@ SET LOCAL lock_timeout = '5s';
 {m353}
 {m354}
 {m355}
+{m359}
 
 -- Step A: Stamp historical versions BEFORE mutating catalog to V2 (STAT_ENGINE_V2 §6 & §9.5)
 CREATE TEMP TABLE _c310_cut_bf(res jsonb) ON COMMIT DROP;
@@ -186,9 +236,10 @@ UPDATE game_config SET value = $prog${json.dumps(prog_v2)}$prog$::jsonb WHERE ke
 -- Step C: Upgrade all 5 game_heroes rows to V2
 {''.join(hero_updates)}
 
--- Step D: Upgrade thien_dao & tribulation to V2
+-- Step D: Upgrade thien_dao, tribulation & ruins to V2
 UPDATE game_content_configs SET payload = $td${json.dumps(thien_dao_v2)}$td$::jsonb, updated_at = NOW() WHERE id = 'thien_dao';
 UPDATE game_content_configs SET payload = $trib${json.dumps(tribulation_v2)}$trib$::jsonb, updated_at = NOW() WHERE id = 'tribulation';
+{f"UPDATE game_content_configs SET payload = $ruins${json.dumps(ruins_v2)}$ruins$::jsonb, updated_at = NOW() WHERE id = 'ruins' AND active;" if ruins_v2 else ""}
 
 -- Step E: Keep admin enemy_catalog table aligned with live V2 species
 {enemy_catalog_sync_sql}
@@ -205,9 +256,15 @@ SELECT jsonb_build_object(
     WHERE gc.key='progression' AND (v->>'formula_version')::int = 2
   ),
   'thien_dao_v2', (SELECT (payload->'boss_character'->>'formula_version')::int FROM game_content_configs WHERE id='thien_dao'),
+  'thien_dao_lv100_hp', (SELECT (public.thien_dao_character_attributes(payload)->>'hp')::bigint FROM game_content_configs WHERE id='thien_dao'),
+  'thien_dao_shared_hp', (SELECT (payload->'boss_combat'->>'shared_max_hp')::bigint FROM game_content_configs WHERE id='thien_dao'),
   'tribulation_v2_count', (
     SELECT count(*) FROM game_content_configs, jsonb_array_elements(payload->'forms') f
     WHERE id='tribulation' AND (f->>'formula_version')::int = 2
+  ),
+  'ruins_v2_count', (
+    SELECT count(*) FROM game_content_configs, jsonb_array_elements(payload->'arcs') a, jsonb_array_elements(a->'stages') s
+    WHERE id='ruins' AND active AND (s->>'formula_version')::int = 2
   ),
   'has_354_season_boss_table', (to_regclass('public.c310_season_boss_state') IS NOT NULL),
   'stone_ape_v2_spd', (SELECT (value#>'{{enemy_framework,species,stone_ape,base_attributes}}'->>'attack_speed')::numeric FROM game_config WHERE key='progression'),
@@ -233,7 +290,10 @@ assert readback['has_stat_engine_v2'] is True
 assert readback['heroes_v2_count'] == 5
 assert readback['species_v2_count'] == len(species_upgraded)
 assert readback['thien_dao_v2'] == 2
+assert readback['thien_dao_lv100_hp'] == 500000000
+assert readback['thien_dao_shared_hp'] == 500000000
 assert readback['tribulation_v2_count'] == 4
+assert readback['ruins_v2_count'] == ruins_stage_total
 assert readback['has_354_season_boss_table'] is True
 assert readback['stone_ape_v2_spd'] > 10
 assert readback['v2_eval_huyen_minh_boss_hp'] > 0

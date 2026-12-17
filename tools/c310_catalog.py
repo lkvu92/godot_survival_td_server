@@ -98,20 +98,61 @@ def extend_balance_x(ranges, cap):
     return out
 
 
-def species_v2_candidate(progression):
-    """Upgrade enemy_framework species to formula_version=2 with contiguous 1..max_level balance_x.
+def round4(val):
+    if isinstance(val, bool) or not isinstance(val, (int, float)):
+        return val
+    return round(float(val), 4)
 
-    For element_boss species transitioning from V1 (where element_baselines acted as per-level
-    multipliers), calibrate growth_per_level hp/atk/def to the mean of element_baselines so V2
-    cumulative_v2 growth remains smooth without a 4x cliff drop.
-    """
+
+def round4_dict(d):
+    if not isinstance(d, dict):
+        return d
+    return {k: round4(v) for k, v in d.items()}
+
+
+def build_group_balance(group, cap, stat_keys=('hp', 'atk', 'def')):
+    """Build unified V2 per-stat balance_stats and default balance_x=1 for the 5 standard groups."""
+    cap = max(1, min(10000, int(cap)))
+    default_bands = [dict(from_level=1, to_level=cap, factor=1.0)]
+    if group == 'hero':
+        return default_bands, {k: [dict(from_level=1, to_level=cap, factor=1.0)] for k in stat_keys}
+    delta_map = {'creep': 0.0, 'boss': 0.1, 'special_boss': 0.2, 'season_boss': 0.3}
+    if group not in delta_map:
+        raise ValueError(f'Unknown balance group: {group}')
+    delta = delta_map[group]
+    early_factors = [0.85, 0.9, 0.95, 1.0]
+    bands = []
+    idx = 0
+    for frm in range(1, cap + 1, 10):
+        to = min(cap, frm + 9)
+        base = early_factors[idx] if idx < len(early_factors) else 1.0 + (idx - len(early_factors) + 1) * 0.15
+        bands.append(dict(from_level=frm, to_level=to, factor=round(base + delta, 4)))
+        idx += 1
+    balance_stats = {}
+    for k in stat_keys:
+        if k in ('hp', 'atk', 'def'):
+            balance_stats[k] = deepcopy(bands)
+        else:
+            balance_stats[k] = [dict(from_level=1, to_level=cap, factor=1.0)]
+    return default_bands, balance_stats
+
+
+def species_v2_candidate(progression, enemy_kinds=None):
+    """Upgrade enemy_framework species to formula_version=2 with per-stat balance_stats and rounded stats."""
     result = deepcopy(progression)
     ef = result['enemy_framework']
     cap = int(ef['max_level'])
+    enemy_kinds = enemy_kinds or {}
     upgraded = []
     for key, sp in ef['species'].items():
         already_v2 = sp.get('formula_version') == 2
-        sp['balance_x'] = extend_balance_x(sp.get('balance_x', []), cap)
+        if not already_v2 and result.get('combat_speed', {}).get('version') == 2:
+            ba = sp.get('base_attributes') or {}
+            if isinstance(ba.get('attack_speed'), (int, float)) and 0 < float(ba['attack_speed']) < 10:
+                ba['attack_speed'] = round(float(ba['attack_speed']) * 100, 4)
+            gp = sp.get('growth_per_level') or {}
+            if isinstance(gp.get('attack_speed'), (int, float)) and 0 < float(gp['attack_speed']) < 10:
+                gp['attack_speed'] = round(float(gp['attack_speed']) * 100, 4)
         if not already_v2 and sp.get('balance_profile') == 'element_boss':
             baselines = sp.get('element_baselines') or ef.get('boss_element_baselines') or {}
             if baselines:
@@ -119,7 +160,16 @@ def species_v2_candidate(progression):
                 for stat in ('hp', 'atk', 'def'):
                     vals = [float(row[stat]) for row in baselines.values() if isinstance(row, dict) and stat in row]
                     if vals:
-                        growth[stat] = round(sum(vals) / len(vals), 6)
+                        growth[stat] = round(sum(vals) / len(vals), 4)
+        if isinstance(sp.get('base_attributes'), dict):
+            sp['base_attributes'] = round4_dict(sp['base_attributes'])
+        if isinstance(sp.get('growth_per_level'), dict):
+            sp['growth_per_level'] = round4_dict(sp['growth_per_level'])
+        kind = enemy_kinds.get(key) or ('boss' if sp.get('role') == 'boss' or sp.get('balance_profile') == 'element_boss' else 'creep')
+        group = 'boss' if kind == 'boss' else 'creep'
+        bx, bs = build_group_balance(group, cap, ('hp', 'atk', 'def', 'move_speed', 'attack_speed'))
+        sp['balance_x'] = bx
+        sp['balance_stats'] = bs
         sp['formula_version'] = 2
         upgraded.append(key)
     return result, upgraded
