@@ -1,8 +1,8 @@
 <!-- 2026-11-24: current source card gates are Lv1; persistent hero gates stay 1/10/20/30. Historical combat-level tables below are superseded. -->
 # Skill hero — thông số source hiện tại
 
-Version: 1.3.0
-Cập nhật: 2026-12-16
+Version: 1.5.0
+Cập nhật: 2026-12-18
 
 Đây là điểm vào tài liệu kỹ năng hiện hành của **cả 5 hero**. Các bảng được
 đối chiếu từ server/data/skills.json và hành vi client, thay thế thông số cũ
@@ -11,11 +11,11 @@ Tài liệu không phải gameplay config và không chứng minh bản local/VP
 
 | Hero | Tài liệu | Các thay đổi hiện hành |
 |---|---|---|
-| 1 — Băng Tuyết Thánh Nữ | [Hero 1](heroes/HERO_1.md) | Slot 3 băng giới hỗ trợ; slot 4 cường hóa Skill 1; tia băng phụ 40%, đóng băng 30%/0,2s, nổ phụ 25%. |
-| 2 — Liệt Diễm Tiễn Tôn | [Hero 2](heroes/HERO_2.md) | Skill 1 volley 1/2/3/3/4 tia homing chọn ngẫu nhiên (trúng cùng mục tiêu từ tia 2 còn 50% dmg); Skill 3 burn 12,5–30% ATK; Skill 4 charge 1,5s và 3 tiễn bay hết tầm 896px. |
-| 3 — Vô Cực Kiếm Tôn | [Hero 3](heroes/HERO_3.md) | Kiếm Phiến 320px/s cố định; chuỗi kiếm mới cách 0,1s; Thất Tinh Trận thêm tốc độ di chuyển. |
-| 4 — U Ảnh Độc Tôn | [Hero 4](heroes/HERO_4.md) | Skill 1 thêm slow 15–20% & tích 3 độc nổ AoE; Skill 2 +30% damage & buff Dodge; Skill 3 giữ bẫy khi bị choáng, delay 0,35s; Skill 4 +8% độc/kim, buff Dodge, cap động 8.000–10.000 DPS. |
-| 5 — Vạn Tượng Quán Âm | [Hero 5](heroes/HERO_5.md) | Tia/nổ riêng, cổ ngữ trễ, chưởng/đất nứt/sóng lan; kim thân đứng yên, bảo vệ 0,5s, ấn ký tính từ hit thật. |
+| 1 — Băng Tuyết Thánh Nữ | [Hero 1](heroes/HERO_1.md) | Slot 1 kiếm khí băng tinh (`hero_1_skill1_v2`, RGBA sạch nền); Slot 3 **Hàn Kính Tỏa Phách** (C316 — Băng Lăng Kính + Xiềng Xích chia sẻ sát thương + Toái Kính đóng băng, bỏ vùng Lĩnh Vực cũ); slot 4 cường hóa Skill 1; tia băng phụ 40%, đóng băng 30%/0,2s, nổ phụ 25%. |
+| 2 — Liệt Diễm Tiễn Tôn | [Hero 2](heroes/HERO_2.md) | Skill 1 volley 1/2/3/3/4 tia homing; Skill 3 burn 12,5–30% ATK; Skill 4 **Phệ Nhật Lưu Tinh Tiễn** (C316 — tụ cung 0,6s bắn Thần Tiễn xuyên tuyến khắc Nhật Viêm Ấn + 5–9 đợt Mưa Lưu Tinh kích nổ Thiêu Đốt +3,5–6% Max HP). |
+| 3 — Vô Cực Kiếm Tôn | [Hero 3](heroes/HERO_3.md) | Kiếm Phiến 416px/s cố định; chuỗi kiếm mới cách 0,1s; Skill 4 **Vạn Kiếm Quy Tông** (C316 — bỏ vòng tròn dưới chân; S1/S2/S3 găm tối đa 6–12 Tàn Ảnh Kiếm rồi giật ngược toàn sân tạo Giáp Kiếm Khí + Né + Tốc chạy, giữ CDR S2 & Crit DMG S3). |
+| 4 — U Ảnh Độc Tôn | [Hero 4](heroes/HERO_4.md) | Skill 1 Độc Phi Tiêu thuần direct + poison + slow; Skill 2 **Kính Ảnh Liên Nỏ** (C316 — hư ảnh nỏ + vòng ma pháp độc vỡ xả 10–20 mũi tên khí độc song song diện rộng đẩy lùi nhẹ + buff Dodge); Skill 3 **U Độc Thu Tiêu** (C316 — nội tại Cấm Hồi Máu 100% mọi skill, tích 3 điểm độc nổ AoE nhỏ + ghim 1 phi tiêu, mỗi 30s thu hồi cho +1% Max HP Lá Chắn/phi tiêu); Skill 4 bão độc +8% độc/kim, buff Dodge, cap động 8.000–10.000 DPS. |
+| 5 — Vạn Tượng Quán Âm | [Hero 5](heroes/HERO_5.md) | Skill 1 tia/nổ riêng; Skill 2 **Cửu Phẩm Kim Liên** (C317 — đài sen chín tầng hút gom `220→300px`, choáng 100% mở màn, 3 đợt sóng Hoa Sen `190→280px` gây `% ATK + 0,4→1,2% Max HP` + Suy Yếu + Lá Chắn `4→8% Max HP` khi trúng `>= 3` mục tiêu); chưởng/đất nứt/sóng lan; kim thân đứng yên, bảo vệ 0,5s. |
 
 [Chỉ số hero và mô phỏng Lv1/30/50/70 — cân bằng vòng 3](HERO_STATS_CURRENT.md).
 
@@ -44,7 +44,7 @@ Không còn mốc % HP chờ chốt. Việc seed/publish server là thao tác ri
 | Skill | Timeline hiện tại |
 |---|---|
 | Hero 4 Skill 4 | Xoáy 0–2,5s; damage tại 0/0,5/1/1,5/2s; kim từ 0,5s, cách 0,1s. |
-| Hero 5 Skill 2 | Trận 0–2s; cổ ngữ 1–2,5s; damage cổ ngữ tại 1,5/2/2,5s. |
+| Hero 5 Skill 2 | Đài sen chín tầng `0–1,65s` hút gom & choáng mở màn; 3 đợt Sóng Hoa Sen tại `0,55 / 0,95 / 1,35s`; kết chiêu `1,50s` đẩy lùi nhẹ & cấp Lá Chắn nếu trúng `>= 3` địch. |
 | Hero 5 Skill 3 | Impact 0,35s; crack tới 1,35s; sóng bắt đầu từ impact, cách 0,2s và lan theo vành khuyên. |
 | Hero 5 Skill 4 | Ảnh kim thân 0–2s cố định; bảo vệ 0–0,5s; quyền xuất mỗi 0,2s, quyền cuối ở 2,2–3,8s tùy cấp. |
 
@@ -59,6 +59,8 @@ Không còn mốc % HP chờ chốt. Việc seed/publish server là thao tác ri
 - [C197 — Hero 5 và mục chưa chốt](contracts/C197_HERO5_SKILL_REBALANCE.md).
 - [C198 — hợp nhất tài liệu hiện hành](contracts/C198_HERO_SKILL_DOCS_CURRENT.md).
 - [C312 — nâng cấp đa tầng Impact/Shockwave 20 kỹ năng, vẽ mới 2 sheet 3×3 Hero 1 S1/S2, mở rộng AoE & đẩy lùi nhẹ cho 7 chiêu chủ lực/Ultimate](contracts/C312_HERO_SKILL_IMPACT_SHOCKWAVE.md).
+- [C316 — thiết kế lại 5 kỹ năng Hero 1–4 thoát mô-típ VLTK1 & tách biệt Lĩnh Vực](contracts/C316_HERO_SKILLS_ORIGINAL_REWORK.md).
+- [C317 — thiết kế lại Hero 5 Skill 2 thành Cửu Phẩm Kim Liên](contracts/C317_HERO5_SKILL2_GOLDEN_LOTUS.md).
 
 Hero5: [C199 — asset3×3/400px](contracts/C199_HERO5_ASSET_GRID.md) chuẩn hóa texture animation và ràng buộc đúng PNG nổ Skill1; icon giữ ảnh đầy đủ.
 
@@ -66,6 +68,8 @@ Hero5: [C199 — asset3×3/400px](contracts/C199_HERO5_ASSET_GRID.md) chuẩn h�
 
 | Version | Ngày | Thay đổi |
 |---|---|---|
+| 1.5.0 | 2026-12-18 | Đồng bộ `C317 v1.0.0`: Thiết kế lại Hero 5 Skill 2 thành **Cửu Phẩm Kim Liên** (hút gom `220→300px`, đài sen chín tầng + 3 đợt Sóng Hoa Sen `190→280px`, Suy Yếu `-15→25%` ATK, Lá Chắn Kim Liên `4→8% Max HP` khi trúng `>= 3` mục tiêu). |
+| 1.4.0 | 2026-12-18 | Đồng bộ `C316 v1.0.0`: Thiết kế lại 5 kỹ năng thoát mô-típ VLTK1 & không trùng Lĩnh Vực (`hero_1_skill_3` Hàn Kính Tỏa Phách, `hero_2_skill_4` Phệ Nhật Lưu Tinh Tiễn, `hero_3_skill_4` Vạn Kiếm Quy Tông, `hero_4_skill_2` Kính Ảnh Liên Nỏ, `hero_4_skill_3` Nội Tại U Độc Thu Tiêu) và chuyển tích 3 điểm độc nổ AoE từ `hero_4_skill_1` sang `hero_4_skill_3`. |
 | 1.3.0 | 2026-12-16 | Đồng bộ `C312 v1.0.0`: Hero 1 S1/S2 chuyển sang sprite sheet 3×3 9 frame (`hero_1_skill1_v2`, `hero_1_skill2_v2`); mở rộng AoE & thêm đẩy lùi nhẹ cho `hero_1_skill_2` (`r=125→205`, kb `40→60`), `hero_1_skill_3` (`r=270→385`, kb `55→75`), `hero_2_skill_4` (`r=125→178`, `telegraph_r=135`, kb `55→75`), `hero_3_skill_3` (`final_r=85→125`, kb `65→96`), `hero_4_skill_4` (`r=115→155`, `needle_range=280→380`, kb `45→65`), `hero_5_skill_3` (`r=145→185`, `wave_r=240→340`, kb `45→65`) và `hero_5_skill_4` (`nova_r=220`, kb `65→85`). |
 | 1.2.0 | 2026-12-08 | Đồng bộ cập nhật bộ skill Hero 2 (Skill 1/3/4) và Hero 4 (Skill 1/2/3/4, bẫy và trần độc động 8.000–10.000 DPS). |
 | 1.0.2 | 2026-10-24 | Đồng bộ chuẩn grid và asset nổ Hero5. |

@@ -1,7 +1,7 @@
 # Hero 4 — U Ảnh Độc Tôn
 
-Version: 1.5.0
-Cập nhật: 2026-12-08
+Version: 1.6.0
+Cập nhật: 2026-12-18
 
 [Danh sách 5 hero](../HERO_SKILLS_CURRENT.md) · [Config skill nguồn](../../data/skills.json)
 
@@ -12,8 +12,8 @@ Các cột Lv1–Lv5 là **cấp skill trong trận**. Level hero mở skill và
 | Slot | Skill | Level hero mở | Level trong trận | Loại |
 |---|---|---:|---:|---|
 | 1 | Độc Phi Tiêu | 1 | 1 | `volley_projectile` / `active` |
-| 2 | Hồi Hoàn Độc Luân | 10 | 5 | `boomerang_fan` / `active` |
-| 3 | Hủ Cốt Độc Cạm | 20 | 10 | `trap` / `active` |
+| 2 | Kính Ảnh Liên Nỏ | 10 | 5 | `hero_4_phantom_crossbow` / `active` |
+| 3 | U Độc Thu Tiêu | 20 | 10 | `hero_4_poison_dart_mastery` / `passive` |
 | 4 | Vạn Độc Thần Phong | 30 | 15 | `poison_vortex` / `active` |
 
 **C196 v1.5:** Skill 1 tăng sát thương trực tiếp lên 40/55/70/85/100% ATK sau C238; Skill 2–3 chuyển 50% sát thương trực tiếp sang độc, giữ tổng hệ số thô khi trúng một lần và độc chạy đủ thời gian. Độc vẫn dùng strongest/refresh, nên không coi đây là tổng damage bảo đảm khi trúng nhiều lần hoặc chồng với độc khác.
@@ -31,7 +31,7 @@ Các cột Lv1–Lv5 là **cấp skill trong trận**. Level hero mở skill và
 
 ## Skill 1 — Độc Phi Tiêu
 
-Mỗi tiêu gây 40/55/70/85/100% ATK trực tiếp, đặt độc 12,5/15/17,5/20/22,5% ATK **mỗi giây** trong 2s (cộng thêm 50% `dps` vào độc cộng dồn `refresh_only` theo trần động 8.000–10.000 DPS) và **làm chậm 15/16/17,5/19/20% trong 2s**. Mọi đòn gây độc từ Hero 4 (Skill 1/2/3/4) đều tích vào bộ đếm trên mục tiêu; khi đủ **3 lần trúng độc**, kích nổ AoE gây **55/65/75/85/100% ATK** trong bán kính **90/95/100/105/110px**. Số tiêu 1/2/2/3/3, bắn nối tiếp theo `volley_interval`.
+Mỗi tiêu gây 40/55/70/85/100% ATK trực tiếp, đặt độc 12,5/15/17,5/20/22,5% ATK **mỗi giây** trong 2s (cộng thêm 50% `dps` vào độc cộng dồn `refresh_only` theo trần động 8.000–10.000 DPS) và **làm chậm 15/16/17,5/19/20% trong 2s**. Số tiêu 1/2/2/3/3, bắn nối tiếp theo `volley_interval`. *(Từ C316, cơ chế tích 3 điểm độc kích nổ AoE nhỏ đã được chuyển sang Nội Tại Skill 3 **U Độc Thu Tiêu** và áp dụng cho mọi kỹ năng của Hero 4.)*
 
 ### Chỉ số gameplay
 
@@ -43,15 +43,12 @@ Mỗi tiêu gây 40/55/70/85/100% ATK trực tiếp, đặt độc 12,5/15/17,5/
 | Số projectile (`projectile_count`) | 1 | 2 | 2 | 3 | 3 |
 | Khoảng cách giữa tiêu (s) (`volley_interval`) | 0.12 | 0.12 | 0.12 | 0.12 | 0.1 |
 | Hồi chiêu (s) (`cooldown`) | 2.4 | 2.2 | 2 | 1.8 | 1.6 |
-| Bán kính nổ tích 3 tầng độc (px) (`poison_burst_radius`) | 90 | 95 | 100 | 105 | 110 |
-| Sát thương nổ tích 3 tầng độc (% ATK) (`poison_burst_damage_pct`) | 55 | 65 | 75 | 85 | 100 |
 
 Thông số cố định cho cả 5 cấp:
 
 | Thông số | Giá trị |
 |---|---:|
 | Bán kính radius (px) (`radius`) | 0 |
-| Số lần trúng độc kích nổ AoE (`poison_burst_stacks`) | 3 |
 
 ### Hiệu ứng theo cấp
 
@@ -78,111 +75,93 @@ Bảng effect giữ **giá trị JSON gốc**: `chance`/`slow_percent=0.2` nghĩ
 | `vfx_frames` | 9 | `hero_4_skill_1_frame_0` | `res://assets/hero/hero_4/hero_4_skill_1_animation.png` |
 
 
-## Skill 2 — Hồi Hoàn Độc Luân
+## Skill 2 — Kính Ảnh Liên Nỏ
 
-Độc luân xuyên, bay đi rồi quay lại; sát thương trực tiếp được tăng +30% lên **55/62/68/75/81% ATK**, kèm độc 21,25–31,25% ATK/s trong 2s. Cả hai phần cùng giảm tuyến tính theo khoảng cách từ 100% xuống 30% tại tầm tối đa, ở cả lượt đi/về. Khi xuất chiêu, Hero 4 nhận thêm **+15/17,5/20/22,5/25% Né Tránh** trong **2,5s** (`dodge_boost`). Bước góc 10°, giới hạn ±20°.
+Thay thế hoàn toàn *Hồi Hoàn Độc Luân* từ **C316** (loại bỏ boomerang Đường Môn VLTK1). Khi xuất chiêu (`hero_4_phantom_crossbow`), Hero 4 nhận ngay buff **+15/17,5/20/22,5/25% Né Tránh** trong **2,5s** (`dodge_boost`), đồng thời triệu hồi **1 Hư Ảnh Nỏ** trước mặt hướng về mục tiêu → **1 Vòng Ma Pháp Độc** dựng đứng xuất hiện trước đầu nỏ rồi **tan vỡ tung tóe** → tuôn ra **`10/12/14/16/20` mũi tên khí độc** (dạng năng lượng thuần, không vẽ đường ống) bay thẳng song song nhau trên bề rộng **`110/120/130/145/160px`** tạo cảm giác hành lang mưa tên diện rộng.
+
+Mỗi mũi tên khí trúng địch gây **9/10,5/12/13,5/15% ATK** (`×0,4` từ mũi thứ 3 trúng cùng mục tiêu trong 1 lần cast), **đẩy lùi nhẹ `18/20/22/24/26px`** (throttle `0,12s`/mục tiêu), đặt **Độc `22→35% ATK/s` (2s)** và **Slow `15→25%` (2s)**.
 
 ### Chỉ số gameplay
 
 | Thông số | Lv1 | Lv2 | Lv3 | Lv4 | Lv5 |
 |---|---:|---:|---:|---:|---:|
-| Sát thương (% ATK) (`damage_pct`) | 55 | 62 | 68 | 75 | 81 |
-| Tốc độ bay (% tốc độ di chuyển hero) (`speed_pct`) | 248 | 261 | 275 | 291 | 310 |
-| Range cơ sở (px) (`range`) | 700 | 720 | 740 | 760 | 780 |
-| Số projectile (`projectile_count`) | 1 | 2 | 3 | 4 | 5 |
+| Sát thương mỗi mũi tên khí (% ATK) (`damage_pct`) | 9 | 10.5 | 12 | 13.5 | 15 |
+| Số mũi tên khí song song (`arrow_count`) | 10 | 12 | 14 | 16 | 20 |
+| Bề rộng dải bắn song song (px) (`corridor_width`) | 110 | 120 | 130 | 145 | 160 |
+| Range cơ sở (px) (`range`) | 720 | 745 | 770 | 795 | 820 |
+| Đẩy lùi nhẹ mỗi mũi (px) (`knockback_distance`) | 18 | 20 | 22 | 24 | 26 |
 | Hồi chiêu (s) (`cooldown`) | 6.5 | 6 | 5.5 | 5 | 4.5 |
-| Bán kính radius (px) (`radius`) | 30 | 31 | 32 | 33 | 34 |
 | Tăng Né Tránh bản thân (`dodge_bonus_pct`) | 0.15 | 0.175 | 0.2 | 0.225 | 0.25 |
 
 Thông số cố định cho cả 5 cấp:
 
 | Thông số | Giá trị |
 |---|---:|
-| Bước góc (độ) (`angle_step`) | 10 |
-| Giới hạn lệch mỗi bên (độ) (`fan_half_angle`) | 20 |
-| Số mục tiêu xuyên (`pierce`) | 999 |
+| Tốc độ bay (% tốc độ di chuyển hero) (`speed_pct`) | 330 |
+| Bán kính va chạm mỗi mũi (px) (`radius`) | 24 |
+| Số mục tiêu xuyên (`pierce`) | 1 |
+| Giãn cách giữa các mũi (s) (`arrow_interval`) | 0.04 |
+| Hệ số từ mũi thứ 3 trúng cùng mục tiêu (`repeat_hit_multiplier`) | 0.4 |
 | Thời gian buff Né Tránh (s) (`dodge_duration`) | 2.5 |
 
 ### Hiệu ứng theo cấp
 
 | Effect / thuộc tính | Lv1 | Lv2 | Lv3 | Lv4 | Lv5 |
 |---|---:|---:|---:|---:|---:|
-| `slow.duration` | 1.5 | 1.75 | 2 | 2.25 | 2.5 |
-| `slow.slow_percent` | 0.15 | 0.175 | 0.2 | 0.225 | 0.25 |
 | `poison.duration` | 2 | 2 | 2 | 2 | 2 |
-| `poison.dps_pct` | 21.25 | 23.75 | 26.25 | 28.75 | 31.25 |
-| `poison.scale_dps_with_range` | true | true | true | true | true |
-
-Bảng effect giữ **giá trị JSON gốc**: `chance`/`slow_percent=0.2` nghĩa là 20%; `dps_pct=25` nghĩa là 25% ATK mỗi giây. `duration` tính bằng giây.
-
-### Thông số hiển thị và đồng bộ va chạm
-
-| Thông số | Lv1 | Lv2 | Lv3 | Lv4 | Lv5 |
-|---|---:|---:|---:|---:|---:|
-| `vfx_scale` | 0.117 | 0.1235 | 0.12675 | 0.13 | 0.1365 |
-
+| `poison.dps_pct` | 22 | 25 | 28 | 31 | 35 |
+| `slow.duration` | 2 | 2 | 2 | 2 | 2 |
+| `slow.slow_percent` | 0.15 | 0.175 | 0.2 | 0.225 | 0.25 |
 
 ### Frame/asset qua AtlasRegistry
 
-| Vai trò | Số ID | ID đầu | PNG đã đăng ký (nếu ánh xạ trực tiếp) |
+| Vai trò | Số ID | ID đầu | PNG đã đăng ký |
 |---|---:|---|---|
-| `vfx_frames` | 9 | `hero_4_skill_2_frame_0` | `res://assets/hero/hero_4/hero_4_skill_2_animation.png` |
+| `crossbow_vfx_frames` (Hư Ảnh Nỏ) | 9 | `hero_4_skill_2_crossbow_frame_0` | `res://assets/hero/hero_4/hero_4_skill_2_crossbow.png` |
+| `ring_vfx_frames` (Vòng Ma Pháp Độc vỡ) | 9 | `hero_4_skill_2_ring_shatter_frame_0` | `res://assets/hero/hero_4/hero_4_skill_2_ring_shatter.png` |
+| `vfx_frames` (Mũi tên khí độc) | 9 | `hero_4_skill_2_energy_arrow_frame_0` | `res://assets/hero/hero_4/hero_4_skill_2_energy_arrow.png` |
+| `icon_id` (`hero_4_skill_2`) | 1 | `hero_4_skill_2` | `res://assets/hero/hero_4/hero_4_skill_2_icon_v2.png` |
 
+## Skill 3 — U Độc Thu Tiêu (Nội Tại)
 
-## Skill 3 — Hủ Cốt Độc Cạm
-
-Giới hạn 3/4/5/6/9 bẫy **riêng mỗi caster**; đặt vượt giới hạn thu hồi bẫy đang sống cũ nhất, không cho bẫy đó nổ. Bẫy hết hạn/đã nổ không chiếm slot và **không tự hủy khi Hero 4 dính hiệu ứng choáng/khống chế**. Creep phải ở trong vùng kích hoạt đủ **0,35s**. Bán kính nổ nâng lên **115/130/150/170/190px** sát với bán kính kích hoạt (`125–205px`). Effect nổ loop **1,5s**, nhưng sát thương và trạng thái chỉ áp dụng **một lần**.
+Thay thế hoàn toàn *Hủ Cốt Độc Cạm* từ **C316** và chuyển sang **Nội Tại (`passive` / `hero_4_poison_dart_mastery`)**:
+- **Cấm Hồi Máu 100% toàn bộ kỹ năng:** Mọi kỹ năng của Hero 4 áp đặt `deep_wound` (`healing_reduction = 1.0`, thời lượng `2,5→4,5s`).
+- **Tích Điểm Độc → Nổ AoE nhỏ (chuyển từ Skill 1 sang Skill 3):** Mọi kỹ năng Hero 4 tích điểm độc trên mục tiêu (micro-ICD `0,15s`/mục tiêu); đủ **3 điểm** kích nổ AoE độc nhỏ (`r = 90→122px`, `55→105% ATK`) và **ghim lại `1` Phi Tiêu Độc** ngay tại điểm phát nổ.
+- **Thu Hồi Phi Tiêu mỗi `30s` → Lá Chắn:** Cứ mỗi **`30s`**, toàn bộ Phi Tiêu Độc đang ghim trên chiến trường bay hút ngược về Hero 4, mỗi thanh mang lại **`+1% HP tối đa` Lá Chắn** (`scope_key = "hero_4_skill_3"`, trần `25/30/35/40/50% Max HP`, kéo dài `8/9/10/11/12s`).
 
 ### Chỉ số gameplay
 
 | Thông số | Lv1 | Lv2 | Lv3 | Lv4 | Lv5 |
 |---|---:|---:|---:|---:|---:|
-| Sát thương (% ATK) (`damage_pct`) | 50.05 | 53.8 | 58 | 63.25 | 70 |
-| Range cơ sở (px) (`range`) | 725 | 750 | 775 | 800 | 825 |
-| Hồi chiêu (s) (`cooldown`) | 8.8 | 8.2 | 7.6 | 7 | 6.2 |
-| Bán kính radius (px) (`radius`) | 115 | 130 | 150 | 170 | 190 |
-| Bán kính kích hoạt bẫy (px) (`trigger_radius`) | 125 | 145 | 165 | 185 | 205 |
-| Khoảng đặt bẫy về phía hero (px) (`place_offset`) | 130 | 135 | 140 | 145 | 150 |
-| Tuổi thọ bẫy tối đa (s) (`trap_lifetime`) | 12.5 | 15 | 17.5 | 20 | 25 |
-| Số bẫy tối đa / hero (`max_traps`) | 3 | 4 | 5 | 6 | 9 |
+| Bán kính nổ AoE nhỏ (px) (`poison_burst_radius`) | 90 | 98 | 106 | 114 | 122 |
+| Sát thương nổ AoE nhỏ (% ATK) (`poison_burst_damage_pct`) | 55 | 65 | 75 | 90 | 105 |
+| Thời gian Cấm Hồi Máu 100% (s) (`anti_heal_duration`) | 2.5 | 3 | 3.5 | 4 | 4.5 |
+| Trần Lá Chắn tối đa (% Max HP) (`max_shield_pct`) | 25 | 30 | 35 | 40 | 50 |
+| Thời gian tồn tại Lá Chắn (s) (`shield_duration`) | 8 | 9 | 10 | 11 | 12 |
 
 Thông số cố định cho cả 5 cấp:
 
 | Thông số | Giá trị |
 |---|---:|
-| Thời gian ở trong vùng để kích hoạt (s) (`proximity_detonation_delay`) | 0.35 |
-| Thời gian effect nổ (s) (`explosion_duration`) | 1.5 |
-| Loop effect nổ (`explosion_loop`) | Có |
+| Số điểm độc kích nổ (`poison_burst_stacks`) | 3 |
+| Micro-ICD tích điểm / mục tiêu (s) (`stack_icd`) | 0.15 |
+| Chu kỳ thu hồi Phi Tiêu (s) (`dart_recall_interval`) | 30 |
+| Lá Chắn nhận mỗi Phi Tiêu (% Max HP) (`shield_pct_per_dart`) | 1 |
+| Giới hạn visual phi tiêu hiển thị cùng lúc (`max_visual_darts`) | 40 |
 
-### Hiệu ứng theo cấp
+### Passive effect khi nhận từng cấp
 
-| Effect / thuộc tính | Lv1 | Lv2 | Lv3 | Lv4 | Lv5 |
+| Type / stat | Lv1 | Lv2 | Lv3 | Lv4 | Lv5 |
 |---|---:|---:|---:|---:|---:|
-| `poison.duration` | 3 | 3.5 | 4 | 4.5 | 5 |
-| `poison.dps_pct` | 61.683333333 | 70.371428571 | 79.5 | 89.055555556 | 99 |
-| `slow.duration` | 2.5 | 2.5 | 2.75 | 3 | 3 |
-| `slow.slow_percent` | 0.1 | 0.15 | 0.2 | 0.25 | 0.3 |
-
-Bảng effect giữ **giá trị JSON gốc**: `chance`/`slow_percent=0.2` nghĩa là 20%; `dps_pct=25` nghĩa là 25% ATK mỗi giây. `duration` tính bằng giây.
-
-### Thông số hiển thị và đồng bộ va chạm
-
-| Thông số | Lv1 | Lv2 | Lv3 | Lv4 | Lv5 |
-|---|---:|---:|---:|---:|---:|
-| `vfx_scale` | 0.051 | 0.054 | 0.057 | 0.06 | 0.063 |
-| `explosion_vfx_scale` | 0.897 | 1.014 | 1.131 | 1.248 | 1.404 |
-
+| `stat_flat/deep_wound_reduction` | 1.0 (2.5s) | 1.0 (3s) | 1.0 (3.5s) | 1.0 (4s) | 1.0 (4.5s) |
 
 ### Frame/asset qua AtlasRegistry
 
-| Vai trò | Số ID | ID đầu | PNG đã đăng ký (nếu ánh xạ trực tiếp) |
+| Vai trò | Số ID | ID đầu | PNG đã đăng ký |
 |---|---:|---|---|
-| `vfx_frames` | 9 | `hero_4_skill_3a_frame_0` | `res://assets/hero/hero_4/hero_4_skill_3_animation.png` |
-| `explosion_vfx_frames` | 9 | `hero_4_skill_3b_frame_0` | `res://assets/hero/hero_4/hero_4_skill_3_2_animation.png` |
-
-
-
-C196 v1.1.0: size bẫy và hiệu ứng nổ giảm40%, phạm vi và sát thương giữ nguyên.
+| `vfx_frames` (Phi Tiêu Độc ghim) | 9 | `hero_4_skill_3_embedded_dart_frame_0` | `res://assets/hero/hero_4/hero_4_skill_3_embedded_dart.png` |
+| `burst_vfx_frames` (Nổ AoE Độc nhỏ) | 9 | `hero_4_skill_3_poison_burst_frame_0` | `res://assets/hero/hero_4/hero_4_skill_3_poison_burst.png` |
+| `icon_id` (`hero_4_skill_3`) | 1 | `hero_4_skill_3` | `res://assets/hero/hero_4/hero_4_skill_3_icon_v2.png` |
 
 ## Skill 4 — Vạn Độc Thần Phong
 
@@ -273,6 +252,7 @@ Chi tiết: [C200](../contracts/C200_HERO4_ASSET_GRID.md).
 
 | Version | Ngày | Thay đổi |
 |---|---|---|
+| 1.6.0 | 2026-12-18 | C316: Chuyển tích 3 điểm độc nổ AoE từ Skill 1 sang Nội Tại Skill 3 **U Độc Thu Tiêu** (`hero_4_poison_dart_mastery` — Cấm Hồi Máu 100%, ghim phi tiêu & thu hồi mỗi 30s nhận +1% Max HP lá chắn/phi tiêu); thay Skill 2 thành **Kính Ảnh Liên Nỏ** (`hero_4_phantom_crossbow`). |
 | 1.5.0 | 2026-12-08 | Skill 1 thêm slow 15–20% và tích 3 lần trúng độc (mọi skill độc của Hero 4) nổ AoE 55–100% ATK; Skill 2 tăng +30% damage (55–81%); Skill 3 giữ bẫy khi hero bị khống chế, delay 0,35s, radius nổ 115–190px; Skill 2/4 thêm buff Dodge 15–25%; trần độc nâng lên 8.000–10.000 DPS theo ATK. |
 | 1.1.0 | 2026-10-27 | C196 v1.4: giảm hit Skill1, chuyển damage Skill2/3 sang độc và cập nhật mốc mở Skill4 cùng scale Skill2. |
 | 1.0.2 | 2026-10-24 | Kim Skill4 đã đổi sang animation3×3/9frame400px. |
@@ -282,3 +262,9 @@ Chi tiết: [C200](../contracts/C200_HERO4_ASSET_GRID.md).
 ## Cập nhật C312 (2026-12-16)
 - **Độc Phi Tiêu (`hero_4_skill_1`) & Hủ Cốt Độc Cạm (`hero_4_skill_3`)**: bổ sung vòng sóng Độc Bạo xung kích và hố ăn mòn khi kích nổ 3 tầng độc / nổ bẫy.
 - **Vạn Độc Thần Phong (`hero_4_skill_4`)**: mở rộng bán kính bão độc **`115 / 125 / 135 / 145 / 155px`**, tầm độc châm **`280 / 305 / 330 / 355 / 380px`**, bổ sung **chấn lùi nhẹ `45 / 50 / 55 / 60 / 65px`** và đợt shockwave thứ 2 ở `0.5s`.
+
+## Cập nhật C316 (2026-12-18) — Rework Skill 2 (**Kính Ảnh Liên Nỏ**) & Skill 3 (**U Độc Thu Tiêu** — Nội Tại)
+- **Skill 1 (`hero_4_skill_1` — Độc Phi Tiêu)**: gỡ cơ chế tích 3 điểm độc nổ AoE chuyển sang nội tại Skill 3.
+- **Skill 2 (`hero_4_skill_2` — Kính Ảnh Liên Nỏ / `hero_4_phantom_crossbow`)**: triệu hồi **Hư Ảnh Nỏ** trước mặt Hero 4 → **Vòng Ma Pháp Độc** dựng đứng tan vỡ → bắn **`10/12/14/16/20` mũi tên khí độc** bay song song nhau trên phạm vi bề rộng `110→160px` (tạo cảm giác đường ống hoàn toàn bằng mật độ tia song song, không vẽ ống), `9→15% ATK`/mũi (`pierce = 1`, `0,4×` từ mũi thứ 3 trúng cùng mục tiêu), đẩy lùi nhẹ `18→26px`, Độc `22→35% ATK/s`, Slow `15→25%`, buff Né Tránh bản thân `+15→25%` (`2,5s`). CD `6,5→4,5s`.
+- **Skill 3 (`hero_4_skill_3` — U Độc Thu Tiêu / `hero_4_poison_dart_mastery`, Nội tại)**: mọi kỹ năng của Hero 4 áp đặt **Cấm Hồi Máu 100%** (`2,5→4,5s`) và tích điểm độc; đủ **3 điểm** kích nổ AoE độc nhỏ (`r = 90→122px`, `55→105% ATK`) đồng thời **ghim 1 Phi Tiêu Độc** tại điểm nổ; cứ mỗi **`30s`** thu hồi toàn bộ Phi Tiêu về Hero 4, mỗi thanh cộng **`+1% Max HP` Lá Chắn** (trần `25→50% Max HP`, kéo dài `8→12s`).
+- Asset mới tại `client/assets/hero/hero_4/`: `hero_4_skill_2_crossbow.png`, `hero_4_skill_2_ring_shatter.png`, `hero_4_skill_2_energy_arrow.png`, `hero_4_skill_2_icon_v2.png`, `hero_4_skill_3_embedded_dart.png`, `hero_4_skill_3_poison_burst.png`, `hero_4_skill_3_icon_v2.png`.

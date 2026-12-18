@@ -1,7 +1,7 @@
 # Hero 5 — Vạn Tượng Quán Âm
 
-Version: 1.1.0
-Cập nhật: 2026-10-29
+Version: 1.2.0
+Cập nhật: 2026-12-18
 
 [Danh sách 5 hero](../HERO_SKILLS_CURRENT.md) · [Config skill nguồn](../../data/skills.json)
 
@@ -12,7 +12,7 @@ Các cột Lv1–Lv5 là **cấp skill trong trận**. Level hero mở skill và
 | Slot | Skill | Level hero mở | Level trong trận | Loại |
 |---|---|---:|---:|---|
 | 1 | Hoàng Kim Chỉ | 1 | 1 | `buddha_gold_finger` / `active` |
-| 2 | Lục Tự Đại Minh Ấn | 10 | 5 | `buddha_six_syllable` / `active` |
+| 2 | Cửu Phẩm Kim Liên | 10 | 5 | `buddha_six_syllable` / `active` |
 | 3 | Như Lai Thần Chưởng | 20 | 10 | `buddha_palm` / `active` |
 | 4 | Vạn Trượng Kim Thân | 30 | 15 | `buddha_golden_body` / `active` |
 
@@ -79,62 +79,50 @@ Bảng effect giữ **giá trị JSON gốc**: `chance`/`slow_percent=0.2` nghĩ
 
 <!-- skill-stats-source hero_5_skill_1 94dd91981c4141d390738b594b8193226fbd559f684a958aeb0def8b76b653a8 -->
 
-## Skill 2 — Lục Tự Đại Minh Ấn
+## Skill 2 — Cửu Phẩm Kim Liên
 
-Đã chốt đủ 5 mốc: mỗi đợt cổ ngữ gây **25/30/35/40/45% ATK cộng 0,2/0,3/0,6/0,8/1% HP tối đa của mục tiêu**. `rune_hp_percent` lưu dạng tỷ lệ 0,002/0,003/0,006/0,008/0,01.
-
-Tầng 1: trận xuất hiện tại tâm mục tiêu đã khóa, gây AOE ban đầu, phát animation một lượt trong 1s rồi giữ frame cuối tới đủ 2s, không loop/không fade frame giữ. Tầng 2: cổ ngữ xuất hiện tại **t=1s**, loop 1,5s; 3 nhịp sát thương tại **t=1,5/2/2,5s**. Cộng cả % ATK và % HP ở từng nhịp, không phải tổng của ba nhịp. Mỗi hit gây sát thương có 35% cơ hội choáng theo cấp. Không còn đặt burn 3s như phiên bản cũ.
+Thay thế *Lục Tự Đại Minh Ấn* từ **C317** để nâng tầm độ đồ sộ và hiệu quả thực chiến (không còn tình trạng đặt vòng nhỏ `80px` chờ `1–2,5s` khiến quái chạy thoát):
+- **Pha 1 — Kim Liên Khai Nở & Hút Gom (`t = 0s`):** Triệu hồi đóa **Cửu Phẩm Kim Liên chín tầng nổi khối khổng lồ** tại mục tiêu ưu tiên (ưu tiên Boss/Elite trong `760→840px`), **hút gom quái trong `220→300px`** vào tâm đài sen, gây `85→150% ATK` (`r = 150→220px`) + **100% định thân `0,40→0,60s`** + **Suy Yếu (`weaken -15→25% ATK địch`, `3s`)**.
+- **Pha 2 — 3 Đợt Sóng Hoa Sen (`t = 0,55 / 0,95 / 1,35s`):** Phát 3 đợt sóng hoa sen lan rộng **`190→280px`**, mỗi đợt gây **`30→55% ATK` + `0,4→1,2% HP tối đa`** + Suy Yếu `-15→25%` ATK + `35%` định thân `0,15s`.
+- **Pha 3 — Liên Hoa Độ Thế (`t = 1,50s`):** Đẩy lùi nhẹ `40→60px`; nếu toàn bộ lần xuất chiêu đánh trúng **từ 3 mục tiêu trở lên (`shield_min_targets = 3`)**, Vạn Tượng Quán Âm nhận **Lá Chắn Kim Liên `+4 / 5 / 6 / 7 / 8% HP tối đa`** trong `4s`.
 
 ### Chỉ số gameplay
 
 | Thông số | Lv1 | Lv2 | Lv3 | Lv4 | Lv5 |
 |---|---:|---:|---:|---:|---:|
-| Sát thương (% ATK) (`damage_pct`) | 70 | 85 | 100 | 115 | 130 |
-| Hồi chiêu (s) (`cooldown`) | 6.5 | 6 | 5.5 | 5 | 4.5 |
-| Range cơ sở (px) (`range`) | 720 | 740 | 760 | 780 | 800 |
-| Bán kính radius (px) (`radius`) | 80 | 90 | 100 | 120 | 140 |
-| Thời gian choáng (s) (`stun_duration`) | 0.1 | 0.125 | 0.15 | 0.175 | 0.2 |
-| Mỗi nhịp cổ ngữ (% ATK) (`rune_damage_pct`) | 25 | 30 | 35 | 40 | 45 |
-| Mỗi nhịp cổ ngữ (% HP tối đa) (`rune_hp_percent`) | 0.2 | 0.3 | 0.6 | 0.8 | 1 |
+| Sát thương bừng nở (% ATK) (`damage_pct`) | 85 | 100 | 115 | 130 | 150 |
+| Hồi chiêu (s) (`cooldown`) | 7 | 6.5 | 6 | 5.5 | 5 |
+| Range cơ sở (px) (`range`) | 760 | 780 | 800 | 820 | 840 |
+| Bán kính đài sen (px) (`radius`) | 150 | 165 | 180 | 200 | 220 |
+| Bán kính hút gom (px) (`pull_radius`) | 220 | 240 | 260 | 280 | 300 |
+| Định thân mở màn 100% (s) (`impact_stun_duration`) | 0.4 | 0.45 | 0.5 | 0.55 | 0.6 |
+| Bán kính 3 đợt Sóng Hoa Sen (px) (`wave_radius`) | 190 | 210 | 230 | 255 | 280 |
+| Mỗi đợt sóng (% ATK) (`rune_damage_pct`) | 30 | 36 | 42 | 48 | 55 |
+| Mỗi đợt sóng (% HP tối đa) (`rune_hp_percent`) | 0.4 | 0.6 | 0.8 | 1 | 1.2 |
+| Giảm ATK địch — Suy Yếu (%) (`weaken_pct`) | 15 | 17.5 | 20 | 22.5 | 25 |
+| Đẩy lùi kết chiêu (px) (`knockback_distance`) | 40 | 45 | 50 | 55 | 60 |
+| Lá Chắn Kim Liên khi trúng `>= 3` địch (% Max HP) (`shield_max_hp_pct`) | 4 | 5 | 6 | 7 | 8 |
 
 Thông số cố định cho cả 5 cấp:
 
 | Thông số | Giá trị |
 |---|---:|
-| Tỷ lệ choáng (%) (`stun_chance`) | 35 |
-| Thời gian tầng trận (s) (`formation_duration`) | 2 |
-| Trễ xuất hiện cổ ngữ (s) (`rune_delay`) | 1 |
-| Thời gian cổ ngữ (s) (`rune_duration`) | 1.5 |
-| Khoảng cách nhịp cổ ngữ (s) (`rune_tick_interval`) | 0.5 |
-
-### Hiệu ứng theo cấp
-
-| Effect / thuộc tính | Lv1 | Lv2 | Lv3 | Lv4 | Lv5 |
-|---|---:|---:|---:|---:|---:|
-| `holy_stun.chance` | 0.35 | 0.35 | 0.35 | 0.35 | 0.35 |
-| `holy_stun.duration` | 0.1 | 0.125 | 0.15 | 0.175 | 0.2 |
-
-Bảng effect giữ **giá trị JSON gốc**: `chance`/`slow_percent=0.2` nghĩa là 20%; `dps_pct=25` nghĩa là 25% ATK mỗi giây. `duration` tính bằng giây.
-
-### Thông số hiển thị và đồng bộ va chạm
-
-| Thông số | Lv1 | Lv2 | Lv3 | Lv4 | Lv5 |
-|---|---:|---:|---:|---:|---:|
-| `vfx_scale` | 0.51429 | 0.57857 | 0.64286 | 0.77143 | 0.9 |
-
-Thông số cố định cho cả 5 cấp:
-
-| Thông số | Giá trị |
-|---|---:|
-| Thời gian chạy một lượt frame trận (s) (`formation_animation_duration`) | 1 |
-
+| Thời gian hiển thị đài sen (s) (`formation_duration`) | 1.65 |
+| Số đợt Sóng Hoa Sen (`wave_count`) | 3 |
+| Các mốc Sóng Hoa Sen (s) (`rune_delay` + `rune_tick_interval`) | 0.55 / 0.95 / 1.35 |
+| Tỷ lệ định thân mỗi sóng (%) (`stun_chance`) | 35 |
+| Thời gian định thân mỗi sóng (s) (`stun_duration`) | 0.15 |
+| Thời gian Suy Yếu (s) (`weaken_duration`) | 3 |
+| Số mục tiêu tối thiểu để nhận Lá Chắn (`shield_min_targets`) | 3 |
+| Thời gian Lá Chắn Kim Liên (s) (`shield_duration`) | 4 |
 
 ### Frame/asset qua AtlasRegistry
 
-| Vai trò | Số ID | ID đầu | PNG đã đăng ký (nếu ánh xạ trực tiếp) |
+| Vai trò | Số ID | ID đầu | PNG đã đăng ký |
 |---|---:|---|---|
-| `vfx_frames` | 9 | `hero_5_skill2_sprite_0` | `res://assets/hero/hero_5/hero_5_skill2_sprite.png` |
-| `rune_vfx_frames` | 9 | `hero_5_skill2_effect1_0` | `res://assets/hero/hero_5/hero_5_skill2_effect1.png` |
+| `vfx_frames` (Cửu Phẩm Kim Liên) | 9 | `hero_5_skill2_golden_lotus_frame_0` | `res://assets/hero/hero_5/hero_5_skill2_golden_lotus.png` |
+| `rune_vfx_frames` (Sóng Hoa Sen Lục Tự) | 9 | `hero_5_skill2_lotus_wave_frame_0` | `res://assets/hero/hero_5/hero_5_skill2_lotus_wave.png` |
+| `icon_id` (`hero_5_skill_2`) | 1 | `hero_5_skill_2` | `res://assets/hero/hero_5/hero_5_skill2_icon_v2.png` |
 
 <!-- skill-stats-source hero_5_skill_2 1f9e357ed24b528494612f27d52ad77c5eb88fd90ad985628312eaf77032c195 -->
 
@@ -279,6 +267,7 @@ thành chín ô. Chi tiết: [C199](../contracts/C199_HERO5_ASSET_GRID.md).
 
 | Version | Ngày | Thay đổi |
 |---|---|---|
+| 1.2.0 | 2026-12-18 | C317: Thay thế Skill 2 thành **Cửu Phẩm Kim Liên** (đài sen chín tầng hút gom + choáng 100% + 3 đợt Sóng Hoa Sen `% ATK + % Max HP` + Suy Yếu + Lá Chắn Kim Liên khi trúng `>= 3` mục tiêu). |
 | 1.0.5 | 2026-10-24 | C203: Skill 3 tăng gấp đôi scale và phạm vi hiện tại. |
 | 1.0.4 | 2026-10-24 | Chưởng tầng1 tăng100%, ấn ký ban đầu giảm30% theo C202. |
 | 1.0.3 | 2026-10-24 | Bù scale hiển thị tia Skill1 sau chuẩn hóa400px. |

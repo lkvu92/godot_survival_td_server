@@ -1,7 +1,7 @@
 # Hero 3 — Vô Cực Kiếm Tôn
 
-Version: 1.1.0
-Cập nhật: 2026-10-29
+Version: 1.2.0
+Cập nhật: 2026-12-18
 
 [Danh sách 5 hero](../HERO_SKILLS_CURRENT.md) · [Config skill nguồn](../../data/skills.json)
 
@@ -14,7 +14,7 @@ Các cột Lv1–Lv5 là **cấp skill trong trận**. Level hero mở skill và
 | 1 | Kiếm Phiến | 1 | 1 | `fan_projectile` / `active` |
 | 2 | Kiếm Ấn Giáng Lâm | 10 | 5 | `two_phase_aoe` / `active` |
 | 3 | Vạn Kiếm Liên Hoàn | 20 | 10 | `arc_sequence` / `active` |
-| 4 | Thất Tinh Trận | 30 | 15 | `hero_aura` / `passive` |
+| 4 | Vạn Kiếm Quy Tông | 30 | 15 | `hero_3_blade_recall` / `passive` |
 
 ## Chỉ số hero và tăng cấp — C238
 
@@ -184,51 +184,51 @@ Bảng effect giữ **giá trị JSON gốc**: `chance`/`slow_percent=0.2` nghĩ
 
 <!-- skill-stats-source hero_3_skill_3 c6a9152b99912d4646c0d13809de411cddf2236a9bd36f53b6ed3e9fda2ae1e3 -->
 
-## Skill 4 — Thất Tinh Trận
+## Skill 4 — Vạn Kiếm Quy Tông
 
-Nội tại: giảm hồi chiêu Skill 2 là 15/20/25/30/35%; cộng **0,10/0,15/0,20/0,25/0,30 vào hệ số chí mạng** của Skill 3. Tốc độ di chuyển tổng thêm 0/5/10/15/20%; bonus phần trăm cấp mới thay cấp cũ, không cộng dồn 5+10+15+20. Né tránh tổng thêm 10/15/20/25/30%; `stat_flat` bên dưới là phần tăng ở từng lần nhận cấp (10% rồi +5% mỗi cấp).
+Thay thế hoàn toàn *Thất Tinh Trận* từ **C316** (gỡ bỏ vòng trận `GroundFormation2D` dưới chân Hero 3 để không chồng chéo với Thần Luân & Lĩnh Vực). Nội tại 2 tầng:
+- **Kiếm Ý Thường Trực:** Tăng nền Né Tránh `+8/12/16/20/24%`, giảm hồi chiêu Skill 2 `-15/20/25/30/35%`, cộng `+0,10/0,15/0,20/0,25/0,30` vào hệ số sát thương chí mạng Skill 3.
+- **Găm Tàn Ảnh Kiếm & Giật Ngược:** Mọi đòn trúng từ **Skill 1 (Kiếm Phiến), Skill 2 (Kiếm Ấn), Skill 3 (Vạn Kiếm)** găm lại `1` thanh **Tàn Ảnh Kiếm** thanh lam lên thân địch (tối đa `6/8/9/10/12` thanh; nếu địch chết sớm vẫn cắm giữ tại chỗ `6s`). Khi đạt trần hoặc theo chu kỳ `9,0/8,5/8,0/7,5/7,0s` (tối thiểu `2` thanh), toàn bộ kiếm lóe sáng `0,15s` rồi **rút ngược bay xuyên thẳng về Hero 3** (`920px/s`, `pierce = 999`, `28→48% ATK`/thanh; từ thanh thứ 3 trúng cùng mục tiêu còn `45%` sát thương). Mỗi thanh thu về chuyển hóa **`+1,2% Max HP` Lá Chắn** (`scope_key = "hero_3_skill_4"`, trần `12%`) kèm **`+6%` Né Tránh** và **`+8→20%` Tốc Chạy** trong `4s`.
 
 ### Chỉ số gameplay
 
 | Thông số | Lv1 | Lv2 | Lv3 | Lv4 | Lv5 |
 |---|---:|---:|---:|---:|---:|
-| Tổng né tránh cộng thêm (%) (`dodge_pct`) | 10 | 15 | 20 | 25 | 30 |
+| Né tránh nền cộng thêm (%) (`dodge_pct`) | 8 | 12 | 16 | 20 | 24 |
 | Giảm hồi chiêu Skill 2 (%) (`skill_2_cooldown_reduction`) | 15 | 20 | 25 | 30 | 35 |
-| Cộng vào hệ số sát thương chí mạng Skill 3 (`skill_3_crit_damage_bonus`) | 0.1 | 0.15 | 0.2 | 0.25 | 0.3 |
-| Tăng tốc độ di chuyển (%) (`move_speed_pct`) | 0 | 5 | 10 | 15 | 20 |
+| Cộng hệ số sát thương chí mạng Skill 3 (`skill_3_crit_damage_bonus`) | 0.1 | 0.15 | 0.2 | 0.25 | 0.3 |
+| Trần Tàn Ảnh Kiếm cắm đồng thời (`max_embedded_blades`) | 6 | 8 | 9 | 10 | 12 |
+| Chu kỳ tự động thu hồi (s) (`recall_interval`) | 9 | 8.5 | 8 | 7.5 | 7 |
+| Sát thương mỗi kiếm giật ngược (% ATK) (`recall_damage_pct`) | 28 | 32 | 36 | 42 | 48 |
+| Tốc chạy cộng thêm sau thu hồi (%) (`recall_move_speed_pct`) | 8 | 11 | 14 | 17 | 20 |
 
 Thông số cố định cho cả 5 cấp:
 
 | Thông số | Giá trị |
 |---|---:|
-| Hồi chiêu (s) (`cooldown`) | 1 |
-
+| Tối thiểu số kiếm để tự kích hoạt (`min_recall_blades`) | 2 |
+| Thời gian tồn tại Tàn Ảnh Kiếm (s) (`blade_lifetime`) | 6 |
+| Tốc độ bay giật ngược (px/s) (`recall_speed`) | 920 |
+| Bán kính va chạm kiếm giật ngược (px) (`recall_radius`) | 36 |
+| Hệ số sát thương từ thanh thứ 3 trúng cùng mục tiêu (`repeat_hit_multiplier`) | 0.45 |
+| Lá chắn mỗi kiếm thu về (% Max HP) (`shield_pct_per_blade`) | 1.2 |
+| Trần Lá Chắn (% Max HP) (`max_shield_pct`) | 12 |
+| Né tránh cộng thêm sau thu hồi (%) (`recall_dodge_bonus`) | 6 |
+| Thời gian buff & lá chắn sau thu hồi (s) (`recall_buff_duration`) | 4 |
 
 ### Passive effect khi nhận từng cấp
 
 | Type / stat | Lv1 | Lv2 | Lv3 | Lv4 | Lv5 |
 |---|---:|---:|---:|---:|---:|
-| `stat_flat/dodge_rate` | 0.1 | 0.05 | 0.05 | 0.05 | 0.05 |
-| `stat_percent/move_speed` | 0 | 0.05 | 0.1 | 0.15 | 0.2 |
-
-`stat_percent` dùng giá trị của **cấp hiện tại thay cấp cũ**; `stat_flat` trong bảng này là phần tăng khi nhận từng cấp.
-
-### Thông số hiển thị và đồng bộ va chạm
-
-
-Thông số cố định cho cả 5 cấp:
-
-| Thông số | Giá trị |
-|---|---:|
-| `vfx_scale` | 0.93 |
-| `vfx_alpha` | 0.6 |
-
+| `stat_flat/dodge_rate` | 0.08 | 0.04 | 0.04 | 0.04 | 0.04 |
 
 ### Frame/asset qua AtlasRegistry
 
-| Vai trò | Số ID | ID đầu | PNG đã đăng ký (nếu ánh xạ trực tiếp) |
+| Vai trò | Số ID | ID đầu | PNG đã đăng ký |
 |---|---:|---|---|
-| `vfx_frames` | 9 | `hero_3_skill_4_frame_0` | `res://assets/hero/hero_3/hero_3_skill_4_animation.png` |
+| `vfx_frames` (Tàn Ảnh Kiếm găm) | 9 | `hero_3_skill_4_impaler_frame_0` | `res://assets/hero/hero_3/hero_3_skill_4_impaler.png` |
+| `recall_vfx_frames` (Kiếm Quang giật ngược) | 9 | `hero_3_skill_4_recall_frame_0` | `res://assets/hero/hero_3/hero_3_skill_4_recall.png` |
+| `icon_id` (`hero_3_skill_4`) | 1 | `hero_3_skill_4` | `res://assets/hero/hero_3/hero_3_skill_4_icon_v2.png` |
 
 <!-- skill-stats-source hero_3_skill_4 cfa5f416a37931d3bd179e90f53731d77b245f2e4de608f85ad51842da6cfe10 -->
 
@@ -242,6 +242,7 @@ Thông số cố định cho cả 5 cấp:
 
 | Version | Ngày | Thay đổi |
 |---|---|---|
+| 1.2.0 | 2026-12-18 | C316: Thay thế Skill 4 thành **Vạn Kiếm Quy Tông** (`hero_3_blade_recall`), gỡ vòng `GroundFormation2D` dưới chân và bổ sung VFX + icon RGBA mới. |
 | 1.0.0 | 2026-10-24 | Tổng hợp đầy đủ config và hành vi sau các thay đổi trong phiên; tách thông số hiện tại khỏi thiết kế lịch sử. |
 
 C195 v1.1.0: Skill1 tăng30% lên416px/s; phi kiếm thường tầng1 Skill3 giảm30%, arc_speed_pct=182|192.5|203|217|234.5% tốc độ di chuyển. Kiếm cuối giữ speed_pct=260|275|290|310|335%.
@@ -249,3 +250,9 @@ C195 v1.1.0: Skill1 tăng30% lên416px/s; phi kiếm thường tầng1 Skill3 gi
 ## Cập nhật C312 (2026-12-16)
 - **Kiếm Ấn Giáng Lâm (`hero_3_skill_2`)**: kéo dài thời gian lưu kiếm ấn cắm đất (`0.42s`) kết hợp hố địa chấn & vòng kiếm chấn Thanh Lam.
 - **Vạn Kiếm Liên Hoàn (`hero_3_skill_3`)**: mở rộng bán kính Trọng Kiếm kết liễu **`final_radius = 85 / 95 / 105 / 115 / 125px`** và nâng lực đẩy lùi **`65 / 72 / 80 / 88 / 96px`** kèm vụ nổ kiếm ý & mảnh giáp vỡ.
+
+## Cập nhật C316 (2026-12-18) — Thay thế Skill 4 thành **Vạn Kiếm Quy Tông** (`hero_3_blade_recall`)
+- Gỡ hoàn toàn vòng tròn trận pháp `GroundFormation2D` dưới chân Hero 3.
+- Nội tại nền: **Né Tránh `+8→24%`**, giảm hồi chiêu S2 **`-15→35%`**, tăng hệ số chí mạng S3 **`+0,10→0,30`**.
+- Mọi đòn S1/S2/S3 găm **Tàn Ảnh Kiếm** thanh lam lên địch (tối đa `6/8/9/10/12` thanh, giữ `6s` nếu địch chết); đạt trần hoặc theo chu kỳ `9,0→7,0s` (tối thiểu `2` thanh) sẽ **giật ngược toàn bộ kiếm xuyên ngang chiến trường về Hero 3** (`920px/s`, `pierce = 999`, `28→48% ATK`/thanh, `0,45×` từ thanh thứ 3 trúng cùng mục tiêu), chuyển hóa mỗi thanh thành **`+1,2% Max HP` Lá Chắn** (trần `12%`) + **`+6%` Né Tránh** & **`+8→20%` Tốc Chạy** trong `4s`.
+- Asset mới tại `client/assets/hero/hero_3/`: `hero_3_skill_4_impaler.png`, `hero_3_skill_4_recall.png`, `hero_3_skill_4_icon_v2.png`.

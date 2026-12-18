@@ -1,7 +1,7 @@
 # Hero 2 — Liệt Diễm Tiễn Tôn
 
-Version: 1.3.0
-Cập nhật: 2026-12-08
+Version: 1.4.0
+Cập nhật: 2026-12-18
 
 [Danh sách 5 hero](../HERO_SKILLS_CURRENT.md) · [Config skill nguồn](../../data/skills.json)
 
@@ -14,7 +14,7 @@ Các cột Lv1–Lv5 là **cấp skill trong trận**. Level hero mở skill và
 | 1 | Liệt Diễm Liên Tiễn | 1 | 1 | `hero_2_flame_arrow` / `active` |
 | 2 | Chu Tước Hỏa Xung | 10 | 5 | `hero_2_phoenix` / `active` |
 | 3 | Phần Thiên Tiễn Ý | 20 | 10 | `hero_2_flame_arrow_mastery` / `passive` |
-| 4 | Tam Tài Diệt Thế Tiễn | 30 | 15 | `hero_2_triangle_volley` / `active` |
+| 4 | Phệ Nhật Lưu Tinh Tiễn | 30 | 15 | `hero_2_solar_barrage` / `active` |
 
 ## Chỉ số hero và tăng cấp — C238
 
@@ -144,54 +144,44 @@ Thông số cố định cho cả 5 cấp:
 
 <!-- skill-stats-source hero_2_skill_3 f54752a434178d6a029e302269aa1a80c273c4aa5dafd16425a76f8d01690928 -->
 
-## Skill 4 — Tam Tài Diệt Thế Tiễn
+## Skill 4 — Phệ Nhật Lưu Tinh Tiễn
 
-Khóa vị trí mục tiêu trong **1,5s** (không khóa `global_cast_lock` kéo dài theo thời gian tụ lực để Hero 2 vẫn cast Skill 1/2 bình thường). Telegraph bán kính 96px gây 4 nhịp cách 0,375s, mỗi nhịp 0,5% HP tối đa. Sau đó bắn tiễn chính và hai tiễn phụ xuyên thấu hết tầm **896px** (không dừng tại điểm snapshot); mỗi tiễn phụ có hệ số sát thương 50% tiễn chính, trúng đủ 3 tiễn gây thêm +5% HP tối đa. Đọc `side_delay`, `side_spacing` và các hệ số hiển thị theo cấp bên dưới.
+Thay thế hoàn toàn *Tam Tài Diệt Thế Tiễn* từ **C316** (loại bỏ vòng hỏa trận tĩnh trên đất 1,5s và mô-típ Tam Tài). Tiễn Tôn tụ **Vầng Nhật Luân** sau lưng trong **0,6s** (không khóa cast Skill 1/2), sau đó khai hỏa **1 Mũi Thần Tiễn Xích Nhật** xuyên suốt toàn tầm `960px` (`pierce = 999`), gây `140→200% ATK`, đẩy lùi nhẹ `45→65px` và khắc **«Nhật Viêm Ấn» (`3s`)** lên mọi kẻ địch trúng dọc đường bay.
+
+Sau `0,3s`, từ trên không trung giáng xuống **`5/6/7/8/9` đợt Mưa Lưu Tinh Hỏa Tiễn** (cách `0,12s`/đợt, lao chéo góc `65°`, tự động nhắm vào các mục tiêu mang Ấn), mỗi đợt nổ `28→45% ATK` trong bán kính `110→140px`. Nếu mục tiêu mang «Nhật Viêm Ấn» đồng thời đang bị **Thiêu Đốt** (từ Skill 3 *Phần Thiên Tiễn Ý*), kích nổ **Nhật Thực Viêm Bạo** (1 lần/cast/mục tiêu) gây thêm **`+3,5 / 4,0 / 4,5 / 5,0 / 6,0% HP tối đa`**.
 
 ### Chỉ số gameplay
 
 | Thông số | Lv1 | Lv2 | Lv3 | Lv4 | Lv5 |
 |---|---:|---:|---:|---:|---:|
-| Sát thương (% ATK) (`damage_pct`) | 130 | 140.5 | 152.5 | 163 | 175 |
-| Tốc độ bay (% tốc độ di chuyển hero) (`speed_pct`) | 190 | 195 | 200 | 205 | 210 |
-| Hồi chiêu (s) (`cooldown`) | 17 | 16 | 15 | 14 | 13 |
-| Bán kính radius (px) (`radius`) | 108 | 118.5 | 129 | 141 | 151.5 |
-| `side_delay` | 0.12 | 0.12 | 0.11 | 0.1 | 0.1 |
-| `side_spacing` | 95 | 98 | 101 | 104 | 107 |
+| Sát thương Thần Tiễn (% ATK) (`damage_pct`) | 140 | 155 | 170 | 185 | 200 |
+| Tốc độ bay (% tốc độ di chuyển hero) (`speed_pct`) | 320 | 330 | 340 | 350 | 360 |
+| Hồi chiêu (s) (`cooldown`) | 16 | 15 | 14 | 13 | 12 |
+| Bán kính va chạm Thần Tiễn (px) (`radius`) | 75 | 80 | 85 | 90 | 95 |
+| Số đợt Mưa Lưu Tinh (`meteor_count`) | 5 | 6 | 7 | 8 | 9 |
+| Sát thương mỗi đợt Lưu Tinh (% ATK) (`meteor_damage_pct`) | 28 | 32 | 36 | 40 | 45 |
+| Bán kính nổ Lưu Tinh (px) (`meteor_radius`) | 110 | 118 | 125 | 132 | 140 |
+| Kích nổ Thiêu Đốt (% HP tối đa) (`burn_detonate_max_hp_pct`) | 3.5 | 4 | 4.5 | 5 | 6 |
+| Đẩy lùi Thần Tiễn (px) (`knockback_distance`) | 45 | 50 | 55 | 60 | 65 |
 
 Thông số cố định cho cả 5 cấp:
 
 | Thông số | Giá trị |
 |---|---:|
-| Range cơ sở (px) (`range`) | 896 |
+| Range cơ sở (px) (`range`) | 960 |
 | Số mục tiêu xuyên (`pierce`) | 999 |
-| `charge_time` | 1.5 |
-| `telegraph_radius` | 96 |
-| Sát thương mỗi nhịp telegraph (% HP tối đa) (`telegraph_max_hp_pct`) | 0.5 |
-| `telegraph_tick_interval` | 0.375 |
-
-
-### Thông số hiển thị và đồng bộ va chạm
-
-| Thông số | Lv1 | Lv2 | Lv3 | Lv4 | Lv5 |
-|---|---:|---:|---:|---:|---:|
-| `vfx_scale` | 1.44 | 1.584 | 1.728 | 1.872 | 2.016 |
-
-Thông số cố định cho cả 5 cấp:
-
-| Thông số | Giá trị |
-|---|---:|
-| `vfx_alpha` | 0.8 |
-| `telegraph_tick_count` | 4 |
-| `telegraph_vfx_scale` | 0.56 |
-
+| Thời gian tụ Nhật Luân (s) (`charge_time`) | 0.6 |
+| Thời gian Nhật Viêm Ấn (s) (`brand_duration`) | 3 |
+| Độ trễ đợt Lưu Tinh đầu (s) (`meteor_delay`) | 0.3 |
+| Giãn cách giữa các đợt Lưu Tinh (s) (`meteor_interval`) | 0.12 |
 
 ### Frame/asset qua AtlasRegistry
 
-| Vai trò | Số ID | ID đầu | PNG đã đăng ký (nếu ánh xạ trực tiếp) |
+| Vai trò | Số ID | ID đầu | PNG đã đăng ký |
 |---|---:|---|---|
-| `vfx_frames` | 9 | `hero_2_skill4_frame_0` | `res://assets/hero/hero_2/hero_2_skill4_animation.png` |
-| `telegraph_vfx_frames` | 9 | `creep_fire_rune_0` | Tra theo ID trong AtlasRegistry |
+| `vfx_frames` (Thần Tiễn Xích Nhật) | 9 | `hero_2_skill4_solar_arrow_frame_0` | `res://assets/hero/hero_2/hero_2_skill4_solar_arrow.png` |
+| `meteor_vfx_frames` (Mưa Lưu Tinh) | 9 | `hero_2_skill4_meteor_rain_frame_0` | `res://assets/hero/hero_2/hero_2_skill4_meteor_rain.png` |
+| `icon_id` (`hero_2_skill_4`) | 1 | `hero_2_skill_4` | `res://assets/hero/hero_2/hero_2_skill4_icon_v2.png` |
 
 <!-- skill-stats-source hero_2_skill_4 3a552681e1fe4d697d05a42fb3a043c887a13e2dcc8b0cfd8288676c9a9ac78c -->
 
@@ -205,9 +195,15 @@ Thông số cố định cho cả 5 cấp:
 
 | Version | Ngày | Thay đổi |
 |---|---|---|
+| 1.4.0 | 2026-12-18 | C316: Thay thế Skill 4 thành **Phệ Nhật Lưu Tinh Tiễn** (`hero_2_solar_barrage`) cùng bộ VFX 3×3 & icon RGBA mới. |
 | 1.3.0 | 2026-12-08 | Skill 1 chuyển sang volley 1/2/3/3/4 tia homing chọn ngẫu nhiên mục tiêu (0,1s/tiễn, trúng lặp cùng mục tiêu còn 50% sát thương); Skill 3 tăng burn lên 12,5–30% ATK; Skill 4 giảm charge 2s→1,5s (tick 0,375s), bỏ dừng tại snapshot để bay hết tầm 896px và không khóa cast Skill 1/2. |
 | 1.0.0 | 2026-10-24 | Tổng hợp đầy đủ config và hành vi sau các thay đổi trong phiên; tách thông số hiện tại khỏi thiết kế lịch sử. |
 
 ## Cập nhật C312 (2026-12-16)
 - **Chu Tước Hỏa Xung (`hero_2_skill_2`)**: sửa lỗi kẹt frame cuối mờ bằng vòng lặp đỉnh lửa `frames 2..5` xuyên suốt đường bay kèm vòng sóng hỏa vũ.
 - **Tam Tài Diệt Thế Tiễn (`hero_2_skill_4`)**: mở rộng hỏa trận khóa mục tiêu **`telegraph_radius = 135px`**, bề rộng tiễn **`125 / 138 / 151 / 165 / 178px`**, phát nổ hố dung nham + sóng mặt trời kép + **đẩy lùi nhẹ `55 / 60 / 65 / 70 / 75px`** tại tâm hội tụ.
+
+## Cập nhật C316 (2026-12-18) — Thay thế Skill 4 thành **Phệ Nhật Lưu Tinh Tiễn** (`hero_2_solar_barrage`)
+- Bỏ hỏa trận tĩnh trên đất và mô-típ Tam Tài; tụ **Vầng Nhật Luân** `0,6s` (không khóa S1/S2) rồi bắn **1 Thần Tiễn Xích Nhật xuyên tuyến** (`range = 960px`, `pierce = 999`, `140→200% ATK`, đẩy lùi `45→65px`) khắc **«Nhật Viêm Ấn»** (`3s`).
+- Giáng **`5/6/7/8/9` đợt Mưa Lưu Tinh Hỏa Tiễn** chéo trời (`0,12s`/đợt, `28→45% ATK`, `r = 110→140px`); mục tiêu mang Ấn đang bị **Thiêu Đốt (S3)** chịu kích nổ **Nhật Thực Viêm Bạo** `+3,5→6,0% Max HP` (1 lần/cast). CD `16→12s`.
+- Asset mới tại `client/assets/hero/hero_2/`: `hero_2_skill4_solar_arrow.png`, `hero_2_skill4_meteor_rain.png`, `hero_2_skill4_icon_v2.png`.

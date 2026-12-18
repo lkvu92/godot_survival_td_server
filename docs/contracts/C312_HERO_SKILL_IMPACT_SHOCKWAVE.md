@@ -1,6 +1,6 @@
 # C312 — Hero Skill Impact, Shockwave & Ultimate AoE Polish (5 Heroes / 20 Skills)
 
-Version: 1.0.0 | Status: ACTIVE | Updated: 2026-12-16
+Version: 1.1.0 | Status: ACTIVE | Updated: 2026-12-18
 
 ## 1. Scope & Authority
 
@@ -41,4 +41,5 @@ Because Hero skills auto-cast every `1.6s–17s`, `HeroVfxDirector` (`client/src
 
 | Version | Date | Change |
 |---|---|---|
+| 1.1.0 | 2026-12-18 | Upgraded `hero_1_skill1_v2.png` to sleek halo-free RGBA ice-crystal sword qi (`v3`) matching `hero_1_skill1_projectile.png`; noted that `hero_1_skill_3` and `hero_2_skill_4` have been superseded by `C316`. |
 | 1.0.0 | 2026-12-16 | Initial C312 contract: 3-tier Hero impact/shockwave VFX architecture, 2 new 3×3 sheets for Hero 1 S1/S2, runtime loop/linger fixes for Hero 2 S2 & Hero 5 S3, and modest AoE + light knockback upgrades on 7 heavy/ultimate skills. |
