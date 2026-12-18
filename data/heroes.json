@@ -80,7 +80,7 @@
     "display_name": "Liệt Diễm Tiễn Tôn",
     "role": "Viễn Kích Viêm Sát",
     "element": "fire",
-    "description": "Thần tiễn thủ Liệt Hỏa Tông, dung hợp Chu Tước Chân Hỏa vào Tiễn Đạo Chí Cao. Xuất Liệt Diễm Liên Tiễn truy kích liên hoàn, thúc Chu Tước Hỏa Xung đẩy lùi yêu tà, lĩnh ngộ Phần Thiên Tiễn Ý thiêu đốt không ngừng và khai hỏa Phệ Nhật Lưu Tinh Tiễn xuyên phá hư không dẫn động mưa sao băng kết liễu đầu lĩnh từ cự ly siêu xa.",
+    "description": "Thần tiễn thủ Liệt Hỏa Tông, dung hợp Chu Tước Chân Hỏa vào Tiễn Đạo Chí Cao. Xuất Liệt Diễm Liên Tiễn truy kích liên hoàn, thúc Chu Tước Hỏa Xung đẩy lùi yêu tà, lĩnh ngộ Phần Thiên Tiễn Ý thiêu đốt không ngừng và khai hỏa Phệ Nhật Lưu Tinh Tiễn khóa hồn khắc Nhật Viêm Ấn, dẫn động mưa sao băng cùng Phệ Nhật Trụy Lạc kết liễu đầu lĩnh từ cự ly siêu xa.",
     "attributes": {
       "hp": 475.2,
       "atk": 39.6,
@@ -215,7 +215,7 @@
     "display_name": "U Ảnh Độc Tôn",
     "role": "Thần Tốc Du Đấu",
     "element": "wood",
-    "description": "Quỷ tài Độc Vương Cốc đắc chân truyền Cửu U Độc Cơ Quan, thân pháp xuất quỷ nhập thần. Phóng Độc Phi Tiêu liên hoàn, triệu hồi Kính Ảnh Liên Nỏ phá vỡ vòng ma pháp độc tuôn trào vô số mũi tên khí độc đẩy lùi tuyến địch, vận nội tại U Độc Thu Tiêu cấm hồi máu, kích nổ tích độc ghim phi tiêu thu hồi tạo lá chắn và ngưng tụ Vạn Độc Thần Phong bào mòn cạn kiệt sinh cơ kẻ thù.",
+    "description": "Quỷ tài Độc Vương Cốc đắc chân truyền Cửu U Độc Cơ Quan, thân pháp xuất quỷ nhập thần. Phóng Độc Phi Tiêu liên hoàn, triệu hồi Kính Ảnh Liên Nỏ phá vỡ vòng ma pháp độc tuôn trào vô số mũi tên khí độc đẩy lùi tuyến địch, vận nội tại U Độc Thu Tiêu cấm hồi máu, kích nổ tích độc ghim phi tiêu thu hồi tạo lá chắn và ngưng tụ Vạn Độc Thần Phong cuốn gom kẻ thù, phóng vạn độc châm rồi bùng nổ Độc Bạo Thần Phong quét sạch chiến trường.",
     "attributes": {
       "hp": 488.4,
       "atk": 33,

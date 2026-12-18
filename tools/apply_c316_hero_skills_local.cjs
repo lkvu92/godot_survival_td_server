@@ -15,6 +15,7 @@ const TARGET_SKILL_IDS = [
   'hero_4_skill_1',
   'hero_4_skill_2',
   'hero_4_skill_3',
+  'hero_4_skill_4',
   'hero_5_skill_2',
 ];
 const TARGET_HERO_IDS = ['hero_1', 'hero_2', 'hero_3', 'hero_4', 'hero_5'];

@@ -3195,8 +3195,8 @@
       }
     ],
     "element": "fire",
-    "description": "0.6s Solar Halo charge (non-blocking) fires 1 ultra-fast piercing Solar Arrow (range 960px, pierce=999, 140-200% ATK, kb 45-65px) marking targets with Solar Brand (3s); followed by 5-9 angled Meteor Arrow Rain volleys (28-45% ATK, r=110-140px); detonates Burn on marked enemies once per cast for +3.5-6.0% Max HP; CD 16-12s.",
-    "ui_description": "Tụ Nhật Luân trong 0.6 giây khai hỏa Thần Tiễn Xích Nhật xuyên tuyến khắc Nhật Viêm Ấn, kế tiếp gọi Mưa Lưu Tinh Hỏa Tiễn từ không trung giáng xuống kích nổ Thiêu Đốt gây sát thương theo % Sinh Lực tối đa.",
+    "description": "3-phase Boss finisher: 0.6s Solar Lock-On fires piercing Solar Arrow (range 960px, pierce=999, 140-200% ATK, kb 45-65px) applying 3s Solar Brand (+12-20% Fire dmg taken, primes Burn if unburned); 5-9 Meteor Rain volleys (28-45% ATK, r=110-140px + ground scorch Burn, detonates & spreads Burn +3.5-6.0% Max HP once/cast); concludes with Phệ Nhật Trụy Lạc Finale Meteor (90-150% ATK, r=150-190px, +25%/+40% vs 2/3 Domain Fire Marks); CD 16-12s.",
+    "ui_description": "Khóa mục tiêu 0.6 giây rồi phóng Thần Tiễn Xích Nhật xuyên tuyến khắc Nhật Viêm Ấn (tăng sát thương Hỏa nhận vào trong 3 giây và tự mồi Thiêu Đốt), gọi Mưa Lưu Tinh rải dư hỏa, kích nổ lan Thiêu Đốt theo % Sinh Lực tối đa, rồi giáng Phệ Nhật Trụy Lạc dứt điểm (cộng hưởng mạnh với Hỏa Ấn Lĩnh Vực).",
     "levels": [
       {
         "level": 1,
@@ -3209,27 +3209,37 @@
           "pierce": 999,
           "charge_time": 0.6,
           "brand_duration": 3.0,
+          "brand_fire_amp_pct": 0.12,
+          "prime_burn_dps_pct": 15,
+          "prime_burn_duration": 2.5,
           "meteor_delay": 0.3,
           "meteor_count": 5,
           "meteor_interval": 0.12,
           "meteor_damage_pct": 28,
           "meteor_radius": 110,
+          "scorch_burn_dps_pct": 12,
+          "scorch_burn_duration": 1.5,
           "burn_detonate_max_hp_pct": 0.035,
+          "finale_damage_pct": 90,
+          "finale_radius": 150,
+          "finale_vfx_scale": 0.86,
+          "finale_domain_bonus_2": 0.25,
+          "finale_domain_bonus_3": 0.4,
           "knockback_distance": 45,
           "knockback_duration": 0.16,
           "vfx_scale": 0.64,
           "meteor_vfx_scale": 0.42
         },
         "description_rows": [
-          "0.6s charge -> Solar Arrow 140% ATK (range 960px, pierce=999, kb 45px) + Solar Brand (3s)",
-          "Meteor Rain: 5 volleys x 28% ATK (r=110px, 0.12s interval)",
-          "Burn Detonate on branded target: +3.5% Max HP (once/cast)",
+          "0.6s Solar Lock -> Solar Arrow 140% ATK (range 960px, pierce=999, kb 45px) + Solar Brand 3s (+12% Fire dmg taken, primes Burn 15% ATK/s)",
+          "Meteor Rain: 5 volleys x 28% ATK (r=110px) + Scorch Burn 12% ATK/s (1.5s)",
+          "Burn Detonate & Spread: +3.5% Max HP (once/cast) + Phệ Nhật Finale 90% ATK (r=150px, +25%/+40% vs 2/3 Domain Marks)",
           "CD 16s"
         ],
         "ui_description_rows": [
-          "Tụ cung 0.6 giây bắn Thần Tiễn xuyên thấu gây 140% Công Kích, đẩy lùi 45 đơn vị và khắc Nhật Viêm Ấn",
-          "Giáng 5 đợt Mưa Lưu Tinh Tiễn mỗi đợt gây 28% Công Kích (bán kính 110 đơn vị)",
-          "Kích nổ Thiêu Đốt trên mục tiêu mang Ấn gây thêm +3.5% HP tối đa · Hồi chiêu: 16 giây"
+          "Khóa mục tiêu 0.6 giây, phóng Thần Tiễn xuyên thấu gây 140% Công Kích, đẩy lùi, khắc Nhật Viêm Ấn (+12% sát thương Hỏa nhận vào trong 3 giây) và tự mồi Thiêu Đốt",
+          "Giáng 5 đợt Mưa Lưu Tinh (28% Công Kích/đợt) lưu dư hỏa đốt cháy; kích nổ lan Thiêu Đốt trên địch mang Ấn gây thêm +3.5% Sinh Lực tối đa",
+          "Kết màn Phệ Nhật Trụy Lạc giáng xuống gây 90% Công Kích diện rộng (+25%/+40% khi địch mang 2/3 Hỏa Ấn Lĩnh Vực) · Hồi chiêu: 16 giây"
         ]
       },
       {
@@ -3243,27 +3253,37 @@
           "pierce": 999,
           "charge_time": 0.6,
           "brand_duration": 3.0,
+          "brand_fire_amp_pct": 0.14,
+          "prime_burn_dps_pct": 17,
+          "prime_burn_duration": 2.5,
           "meteor_delay": 0.3,
           "meteor_count": 6,
           "meteor_interval": 0.12,
           "meteor_damage_pct": 32,
           "meteor_radius": 118,
+          "scorch_burn_dps_pct": 14,
+          "scorch_burn_duration": 1.5,
           "burn_detonate_max_hp_pct": 0.04,
+          "finale_damage_pct": 105,
+          "finale_radius": 160,
+          "finale_vfx_scale": 0.89,
+          "finale_domain_bonus_2": 0.25,
+          "finale_domain_bonus_3": 0.4,
           "knockback_distance": 50,
           "knockback_duration": 0.16,
           "vfx_scale": 0.68,
           "meteor_vfx_scale": 0.42
         },
         "description_rows": [
-          "0.6s charge -> Solar Arrow 155% ATK (range 960px, pierce=999, kb 50px) + Solar Brand (3s)",
-          "Meteor Rain: 6 volleys x 32% ATK (r=118px, 0.12s interval)",
-          "Burn Detonate on branded target: +4% Max HP (once/cast)",
+          "0.6s Solar Lock -> Solar Arrow 155% ATK (range 960px, pierce=999, kb 50px) + Solar Brand 3s (+14% Fire dmg taken, primes Burn 17% ATK/s)",
+          "Meteor Rain: 6 volleys x 32% ATK (r=118px) + Scorch Burn 14% ATK/s (1.5s)",
+          "Burn Detonate & Spread: +4% Max HP (once/cast) + Phệ Nhật Finale 105% ATK (r=160px, +25%/+40% vs 2/3 Domain Marks)",
           "CD 15s"
         ],
         "ui_description_rows": [
-          "Tụ cung 0.6 giây bắn Thần Tiễn xuyên thấu gây 155% Công Kích, đẩy lùi 50 đơn vị và khắc Nhật Viêm Ấn",
-          "Giáng 6 đợt Mưa Lưu Tinh Tiễn mỗi đợt gây 32% Công Kích (bán kính 118 đơn vị)",
-          "Kích nổ Thiêu Đốt trên mục tiêu mang Ấn gây thêm +4% HP tối đa · Hồi chiêu: 15 giây"
+          "Khóa mục tiêu 0.6 giây, phóng Thần Tiễn xuyên thấu gây 155% Công Kích, đẩy lùi, khắc Nhật Viêm Ấn (+14% sát thương Hỏa nhận vào trong 3 giây) và tự mồi Thiêu Đốt",
+          "Giáng 6 đợt Mưa Lưu Tinh (32% Công Kích/đợt) lưu dư hỏa đốt cháy; kích nổ lan Thiêu Đốt trên địch mang Ấn gây thêm +4% Sinh Lực tối đa",
+          "Kết màn Phệ Nhật Trụy Lạc giáng xuống gây 105% Công Kích diện rộng (+25%/+40% khi địch mang 2/3 Hỏa Ấn Lĩnh Vực) · Hồi chiêu: 15 giây"
         ]
       },
       {
@@ -3277,27 +3297,37 @@
           "pierce": 999,
           "charge_time": 0.6,
           "brand_duration": 3.0,
+          "brand_fire_amp_pct": 0.16,
+          "prime_burn_dps_pct": 19,
+          "prime_burn_duration": 2.5,
           "meteor_delay": 0.3,
           "meteor_count": 7,
           "meteor_interval": 0.12,
           "meteor_damage_pct": 36,
           "meteor_radius": 125,
+          "scorch_burn_dps_pct": 16,
+          "scorch_burn_duration": 1.5,
           "burn_detonate_max_hp_pct": 0.045,
+          "finale_damage_pct": 120,
+          "finale_radius": 170,
+          "finale_vfx_scale": 0.92,
+          "finale_domain_bonus_2": 0.25,
+          "finale_domain_bonus_3": 0.4,
           "knockback_distance": 55,
           "knockback_duration": 0.16,
           "vfx_scale": 0.72,
           "meteor_vfx_scale": 0.42
         },
         "description_rows": [
-          "0.6s charge -> Solar Arrow 170% ATK (range 960px, pierce=999, kb 55px) + Solar Brand (3s)",
-          "Meteor Rain: 7 volleys x 36% ATK (r=125px, 0.12s interval)",
-          "Burn Detonate on branded target: +4.5% Max HP (once/cast)",
+          "0.6s Solar Lock -> Solar Arrow 170% ATK (range 960px, pierce=999, kb 55px) + Solar Brand 3s (+16% Fire dmg taken, primes Burn 19% ATK/s)",
+          "Meteor Rain: 7 volleys x 36% ATK (r=125px) + Scorch Burn 16% ATK/s (1.5s)",
+          "Burn Detonate & Spread: +4.5% Max HP (once/cast) + Phệ Nhật Finale 120% ATK (r=170px, +25%/+40% vs 2/3 Domain Marks)",
           "CD 14s"
         ],
         "ui_description_rows": [
-          "Tụ cung 0.6 giây bắn Thần Tiễn xuyên thấu gây 170% Công Kích, đẩy lùi 55 đơn vị và khắc Nhật Viêm Ấn",
-          "Giáng 7 đợt Mưa Lưu Tinh Tiễn mỗi đợt gây 36% Công Kích (bán kính 125 đơn vị)",
-          "Kích nổ Thiêu Đốt trên mục tiêu mang Ấn gây thêm +4.5% HP tối đa · Hồi chiêu: 14 giây"
+          "Khóa mục tiêu 0.6 giây, phóng Thần Tiễn xuyên thấu gây 170% Công Kích, đẩy lùi, khắc Nhật Viêm Ấn (+16% sát thương Hỏa nhận vào trong 3 giây) và tự mồi Thiêu Đốt",
+          "Giáng 7 đợt Mưa Lưu Tinh (36% Công Kích/đợt) lưu dư hỏa đốt cháy; kích nổ lan Thiêu Đốt trên địch mang Ấn gây thêm +4.5% Sinh Lực tối đa",
+          "Kết màn Phệ Nhật Trụy Lạc giáng xuống gây 120% Công Kích diện rộng (+25%/+40% khi địch mang 2/3 Hỏa Ấn Lĩnh Vực) · Hồi chiêu: 14 giây"
         ]
       },
       {
@@ -3311,27 +3341,37 @@
           "pierce": 999,
           "charge_time": 0.6,
           "brand_duration": 3.0,
+          "brand_fire_amp_pct": 0.18,
+          "prime_burn_dps_pct": 21,
+          "prime_burn_duration": 2.5,
           "meteor_delay": 0.3,
           "meteor_count": 8,
           "meteor_interval": 0.12,
           "meteor_damage_pct": 40,
           "meteor_radius": 132,
+          "scorch_burn_dps_pct": 18,
+          "scorch_burn_duration": 1.5,
           "burn_detonate_max_hp_pct": 0.05,
+          "finale_damage_pct": 135,
+          "finale_radius": 180,
+          "finale_vfx_scale": 0.95,
+          "finale_domain_bonus_2": 0.25,
+          "finale_domain_bonus_3": 0.4,
           "knockback_distance": 60,
           "knockback_duration": 0.16,
           "vfx_scale": 0.76,
           "meteor_vfx_scale": 0.42
         },
         "description_rows": [
-          "0.6s charge -> Solar Arrow 185% ATK (range 960px, pierce=999, kb 60px) + Solar Brand (3s)",
-          "Meteor Rain: 8 volleys x 40% ATK (r=132px, 0.12s interval)",
-          "Burn Detonate on branded target: +5% Max HP (once/cast)",
+          "0.6s Solar Lock -> Solar Arrow 185% ATK (range 960px, pierce=999, kb 60px) + Solar Brand 3s (+18% Fire dmg taken, primes Burn 21% ATK/s)",
+          "Meteor Rain: 8 volleys x 40% ATK (r=132px) + Scorch Burn 18% ATK/s (1.5s)",
+          "Burn Detonate & Spread: +5% Max HP (once/cast) + Phệ Nhật Finale 135% ATK (r=180px, +25%/+40% vs 2/3 Domain Marks)",
           "CD 13s"
         ],
         "ui_description_rows": [
-          "Tụ cung 0.6 giây bắn Thần Tiễn xuyên thấu gây 185% Công Kích, đẩy lùi 60 đơn vị và khắc Nhật Viêm Ấn",
-          "Giáng 8 đợt Mưa Lưu Tinh Tiễn mỗi đợt gây 40% Công Kích (bán kính 132 đơn vị)",
-          "Kích nổ Thiêu Đốt trên mục tiêu mang Ấn gây thêm +5% HP tối đa · Hồi chiêu: 13 giây"
+          "Khóa mục tiêu 0.6 giây, phóng Thần Tiễn xuyên thấu gây 185% Công Kích, đẩy lùi, khắc Nhật Viêm Ấn (+18% sát thương Hỏa nhận vào trong 3 giây) và tự mồi Thiêu Đốt",
+          "Giáng 8 đợt Mưa Lưu Tinh (40% Công Kích/đợt) lưu dư hỏa đốt cháy; kích nổ lan Thiêu Đốt trên địch mang Ấn gây thêm +5% Sinh Lực tối đa",
+          "Kết màn Phệ Nhật Trụy Lạc giáng xuống gây 135% Công Kích diện rộng (+25%/+40% khi địch mang 2/3 Hỏa Ấn Lĩnh Vực) · Hồi chiêu: 13 giây"
         ]
       },
       {
@@ -3345,27 +3385,37 @@
           "pierce": 999,
           "charge_time": 0.6,
           "brand_duration": 3.0,
+          "brand_fire_amp_pct": 0.2,
+          "prime_burn_dps_pct": 24,
+          "prime_burn_duration": 2.5,
           "meteor_delay": 0.3,
           "meteor_count": 9,
           "meteor_interval": 0.12,
           "meteor_damage_pct": 45,
           "meteor_radius": 140,
+          "scorch_burn_dps_pct": 20,
+          "scorch_burn_duration": 1.5,
           "burn_detonate_max_hp_pct": 0.06,
+          "finale_damage_pct": 150,
+          "finale_radius": 190,
+          "finale_vfx_scale": 0.98,
+          "finale_domain_bonus_2": 0.25,
+          "finale_domain_bonus_3": 0.4,
           "knockback_distance": 65,
           "knockback_duration": 0.16,
           "vfx_scale": 0.8,
           "meteor_vfx_scale": 0.42
         },
         "description_rows": [
-          "0.6s charge -> Solar Arrow 200% ATK (range 960px, pierce=999, kb 65px) + Solar Brand (3s)",
-          "Meteor Rain: 9 volleys x 45% ATK (r=140px, 0.12s interval)",
-          "Burn Detonate on branded target: +6% Max HP (once/cast)",
+          "0.6s Solar Lock -> Solar Arrow 200% ATK (range 960px, pierce=999, kb 65px) + Solar Brand 3s (+20% Fire dmg taken, primes Burn 24% ATK/s)",
+          "Meteor Rain: 9 volleys x 45% ATK (r=140px) + Scorch Burn 20% ATK/s (1.5s)",
+          "Burn Detonate & Spread: +6% Max HP (once/cast) + Phệ Nhật Finale 150% ATK (r=190px, +25%/+40% vs 2/3 Domain Marks)",
           "CD 12s"
         ],
         "ui_description_rows": [
-          "Tụ cung 0.6 giây bắn Thần Tiễn xuyên thấu gây 200% Công Kích, đẩy lùi 65 đơn vị và khắc Nhật Viêm Ấn",
-          "Giáng 9 đợt Mưa Lưu Tinh Tiễn mỗi đợt gây 45% Công Kích (bán kính 140 đơn vị)",
-          "Kích nổ Thiêu Đốt trên mục tiêu mang Ấn gây thêm +6% HP tối đa · Hồi chiêu: 12 giây"
+          "Khóa mục tiêu 0.6 giây, phóng Thần Tiễn xuyên thấu gây 200% Công Kích, đẩy lùi, khắc Nhật Viêm Ấn (+20% sát thương Hỏa nhận vào trong 3 giây) và tự mồi Thiêu Đốt",
+          "Giáng 9 đợt Mưa Lưu Tinh (45% Công Kích/đợt) lưu dư hỏa đốt cháy; kích nổ lan Thiêu Đốt trên địch mang Ấn gây thêm +6% Sinh Lực tối đa",
+          "Kết màn Phệ Nhật Trụy Lạc giáng xuống gây 150% Công Kích diện rộng (+25%/+40% khi địch mang 2/3 Hỏa Ấn Lĩnh Vực) · Hồi chiêu: 12 giây"
         ]
       }
     ]
@@ -4166,7 +4216,7 @@
     "deployment": {
       "type": "area"
     },
-    "description": "Venom vortex at target (2.5s, 5 ticks total 120-160% ATK, r=115-155px, eruption knockback 45-65px, 20% stun 0.1s/tick, Slow 10-30% 2-3s, grants +20-25% Dodge 3s) + 4-8 needles x 25-40% ATK (range 280-380px, +8% ATK poison DPS & +0.5s ext, dynamic cap up to 10000 DPS); CD 13.5-9.6s.",
+    "description": "2.5D multi-layer venom cyclone at target (2.5s, 5 ticks total 120-160% ATK, r=115-155px, inward pull 22-34px/tick, 20% stun 0.1s/tick, Slow 10-30% 2-3s, grants +20-25% Dodge 3s) + 4-8 golden-spiral needles x 25-40% ATK (range 280-380px, +8% ATK poison DPS & +0.5s ext, dynamic cap up to 10000 DPS) + collapse Độc Bạo Thần Phong finale (45-75% ATK, +35% vs poisoned, +15% inside Hero 4 Domain, radial knockback 45-65px); CD 13.5-9.6s.",
     "vfx_frames": [
       "hero_4_skill_4a_frame_0",
       "hero_4_skill_4a_frame_1",
@@ -4203,8 +4253,12 @@
           "needle_speed_pct": 160,
           "needle_radius": 26,
           "needle_delay": 0.5,
-          "vfx_scale": 0.36,
-          "needle_vfx_scale": 0.105,
+          "vfx_scale": 0.72,
+          "needle_vfx_scale": 0.28,
+          "pull_distance": 22,
+          "finale_damage_pct": 45,
+          "finale_poisoned_bonus_pct": 0.35,
+          "finale_domain_bonus_pct": 0.15,
           "vortex_duration": 2.5,
           "vortex_tick_interval": 0.5,
           "needle_interval": 0.1,
@@ -4220,11 +4274,10 @@
           "knockback_duration": 0.16
         },
         "description_rows": [
-          "Venom vortex (2.5s, 5 ticks, r=115px): 120% ATK total + knockback 45px; spin 400 deg/s",
+          "Venom cyclone (2.5s, 5 ticks, r=115px): 120% ATK total + inward pull 22px/tick; spin 400 deg/s",
           "Each tick: 20% stun 0.1s | Slow 10% (2s) | Self Dodge +20% (3s)",
-          "Needles: 4x 25% ATK (delay 0.5s, 0.1s apart, r=26px, range 280px)",
-          "Each needle adds +8% ATK poison DPS & +0.5s (cap 8000-10000)",
-          "Cast range 700px | CD 13.5s"
+          "Spiral needles: 4x 25% ATK (delay 0.5s, 0.1s apart, r=26px, range 280px, +8% ATK poison DPS & +0.5s)",
+          "Finale Độc Bạo at 2.5s: 45% ATK (+35% poisoned, +15% in Domain) + knockback 45px | CD 13.5s"
         ],
         "effects": [
           {
@@ -4239,10 +4292,9 @@
           }
         ],
         "ui_description_rows": [
-          "Triệu hồi bão độc 2.5 giây (bán kính 115 đơn vị) gây tổng 120% Công Kích, chấn lùi nhẹ 45 đơn vị",
-          "Mỗi nhịp 20% choáng nhẹ, làm chậm 10% (2s) và tăng +20% Né Tránh bản thân (3s)",
-          "Phóng 4 độc châm (25% Công Kích/châm), cộng dồn thêm +8% độc và +0.5s",
-          "Hồi chiêu: 13.5 giây"
+          "Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 120% Công Kích, tăng +20% Né Tránh trong 3 giây",
+          "Mỗi nhịp làm chậm 10% (2 giây), có 20% làm choáng nhẹ; phóng xoáy 4 độc châm (25% Công Kích/châm) cộng dồn độc tố",
+          "Kết màn bùng nổ Độc Bạo Thần Phong gây 45% Công Kích (+35% với địch trúng độc, +15% trong Lĩnh Vực) và hất tung địch · Hồi chiêu: 13.5 giây"
         ]
       },
       {
@@ -4258,8 +4310,12 @@
           "needle_speed_pct": 168,
           "needle_radius": 27,
           "needle_delay": 0.5,
-          "vfx_scale": 0.395,
-          "needle_vfx_scale": 0.11,
+          "vfx_scale": 0.78,
+          "needle_vfx_scale": 0.295,
+          "pull_distance": 25,
+          "finale_damage_pct": 52,
+          "finale_poisoned_bonus_pct": 0.35,
+          "finale_domain_bonus_pct": 0.15,
           "vortex_duration": 2.5,
           "vortex_tick_interval": 0.5,
           "needle_interval": 0.1,
@@ -4275,11 +4331,10 @@
           "knockback_duration": 0.16
         },
         "description_rows": [
-          "Venom vortex (2.5s, 5 ticks, r=125px): 130% ATK total + knockback 50px; spin 400 deg/s",
+          "Venom cyclone (2.5s, 5 ticks, r=125px): 130% ATK total + inward pull 25px/tick; spin 400 deg/s",
           "Each tick: 20% stun 0.1s | Slow 15% (2.2s) | Self Dodge +21% (3s)",
-          "Needles: 5x 27.5% ATK (delay 0.5s, 0.1s apart, r=27px, range 305px)",
-          "Each needle adds +8% ATK poison DPS & +0.5s (cap 8000-10000)",
-          "Cast range 730px | CD 12.6s"
+          "Spiral needles: 5x 27.5% ATK (delay 0.5s, 0.1s apart, r=27px, range 305px, +8% ATK poison DPS & +0.5s)",
+          "Finale Độc Bạo at 2.5s: 52% ATK (+35% poisoned, +15% in Domain) + knockback 50px | CD 12.6s"
         ],
         "effects": [
           {
@@ -4294,10 +4349,9 @@
           }
         ],
         "ui_description_rows": [
-          "Triệu hồi bão độc 2.5 giây (bán kính 125 đơn vị) gây tổng 130% Công Kích, chấn lùi nhẹ 50 đơn vị",
-          "Mỗi nhịp 20% choáng nhẹ, làm chậm 15% (2.2s) và tăng +21% Né Tránh bản thân (3s)",
-          "Phóng 5 độc châm (27.5% Công Kích/châm), cộng dồn thêm +8% độc và +0.5s",
-          "Hồi chiêu: 12.6 giây"
+          "Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 130% Công Kích, tăng +21% Né Tránh trong 3 giây",
+          "Mỗi nhịp làm chậm 15% (2.2 giây), có 20% làm choáng nhẹ; phóng xoáy 5 độc châm (27.5% Công Kích/châm) cộng dồn độc tố",
+          "Kết màn bùng nổ Độc Bạo Thần Phong gây 52% Công Kích (+35% với địch trúng độc, +15% trong Lĩnh Vực) và hất tung địch · Hồi chiêu: 12.6 giây"
         ]
       },
       {
@@ -4313,8 +4367,12 @@
           "needle_speed_pct": 176,
           "needle_radius": 28,
           "needle_delay": 0.5,
-          "vfx_scale": 0.43,
-          "needle_vfx_scale": 0.11,
+          "vfx_scale": 0.84,
+          "needle_vfx_scale": 0.31,
+          "pull_distance": 28,
+          "finale_damage_pct": 60,
+          "finale_poisoned_bonus_pct": 0.35,
+          "finale_domain_bonus_pct": 0.15,
           "vortex_duration": 2.5,
           "vortex_tick_interval": 0.5,
           "needle_interval": 0.1,
@@ -4330,11 +4388,10 @@
           "knockback_duration": 0.16
         },
         "description_rows": [
-          "Venom vortex (2.5s, 5 ticks, r=135px): 140% ATK total + knockback 55px; spin 400 deg/s",
+          "Venom cyclone (2.5s, 5 ticks, r=135px): 140% ATK total + inward pull 28px/tick; spin 400 deg/s",
           "Each tick: 20% stun 0.1s | Slow 20% (2.4s) | Self Dodge +22.5% (3s)",
-          "Needles: 6x 30% ATK (delay 0.5s, 0.1s apart, r=28px, range 330px)",
-          "Each needle adds +8% ATK poison DPS & +0.5s (cap 8000-10000)",
-          "Cast range 765px | CD 11.7s"
+          "Spiral needles: 6x 30% ATK (delay 0.5s, 0.1s apart, r=28px, range 330px, +8% ATK poison DPS & +0.5s)",
+          "Finale Độc Bạo at 2.5s: 60% ATK (+35% poisoned, +15% in Domain) + knockback 55px | CD 11.7s"
         ],
         "effects": [
           {
@@ -4349,10 +4406,9 @@
           }
         ],
         "ui_description_rows": [
-          "Triệu hồi bão độc 2.5 giây (bán kính 135 đơn vị) gây tổng 140% Công Kích, chấn lùi nhẹ 55 đơn vị",
-          "Mỗi nhịp 20% choáng nhẹ, làm chậm 20% (2.4s) và tăng +22.5% Né Tránh bản thân (3s)",
-          "Phóng 6 độc châm (30% Công Kích/châm), cộng dồn thêm +8% độc và +0.5s",
-          "Hồi chiêu: 11.7 giây"
+          "Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 140% Công Kích, tăng +22.5% Né Tránh trong 3 giây",
+          "Mỗi nhịp làm chậm 20% (2.4 giây), có 20% làm choáng nhẹ; phóng xoáy 6 độc châm (30% Công Kích/châm) cộng dồn độc tố",
+          "Kết màn bùng nổ Độc Bạo Thần Phong gây 60% Công Kích (+35% với địch trúng độc, +15% trong Lĩnh Vực) và hất tung địch · Hồi chiêu: 11.7 giây"
         ]
       },
       {
@@ -4368,8 +4424,12 @@
           "needle_speed_pct": 184,
           "needle_radius": 29,
           "needle_delay": 0.5,
-          "vfx_scale": 0.465,
-          "needle_vfx_scale": 0.115,
+          "vfx_scale": 0.9,
+          "needle_vfx_scale": 0.325,
+          "pull_distance": 31,
+          "finale_damage_pct": 67,
+          "finale_poisoned_bonus_pct": 0.35,
+          "finale_domain_bonus_pct": 0.15,
           "vortex_duration": 2.5,
           "vortex_tick_interval": 0.5,
           "needle_interval": 0.1,
@@ -4385,11 +4445,10 @@
           "knockback_duration": 0.16
         },
         "description_rows": [
-          "Venom vortex (2.5s, 5 ticks, r=145px): 150% ATK total + knockback 60px; spin 400 deg/s",
+          "Venom cyclone (2.5s, 5 ticks, r=145px): 150% ATK total + inward pull 31px/tick; spin 400 deg/s",
           "Each tick: 20% stun 0.1s | Slow 25% (2.6s) | Self Dodge +24% (3s)",
-          "Needles: 7x 35% ATK (delay 0.5s, 0.1s apart, r=29px, range 355px)",
-          "Each needle adds +8% ATK poison DPS & +0.5s (cap 8000-10000)",
-          "Cast range 805px | CD 10.8s"
+          "Spiral needles: 7x 35% ATK (delay 0.5s, 0.1s apart, r=29px, range 355px, +8% ATK poison DPS & +0.5s)",
+          "Finale Độc Bạo at 2.5s: 67% ATK (+35% poisoned, +15% in Domain) + knockback 60px | CD 10.8s"
         ],
         "effects": [
           {
@@ -4404,10 +4463,9 @@
           }
         ],
         "ui_description_rows": [
-          "Triệu hồi bão độc 2.5 giây (bán kính 145 đơn vị) gây tổng 150% Công Kích, chấn lùi nhẹ 60 đơn vị",
-          "Mỗi nhịp 20% choáng nhẹ, làm chậm 25% (2.6s) và tăng +24% Né Tránh bản thân (3s)",
-          "Phóng 7 độc châm (35% Công Kích/châm), cộng dồn thêm +8% độc và +0.5s",
-          "Hồi chiêu: 10.8 giây"
+          "Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 150% Công Kích, tăng +24% Né Tránh trong 3 giây",
+          "Mỗi nhịp làm chậm 25% (2.6 giây), có 20% làm choáng nhẹ; phóng xoáy 7 độc châm (35% Công Kích/châm) cộng dồn độc tố",
+          "Kết màn bùng nổ Độc Bạo Thần Phong gây 67% Công Kích (+35% với địch trúng độc, +15% trong Lĩnh Vực) và hất tung địch · Hồi chiêu: 10.8 giây"
         ]
       },
       {
@@ -4423,8 +4481,12 @@
           "needle_speed_pct": 195,
           "needle_radius": 30,
           "needle_delay": 0.5,
-          "vfx_scale": 0.5,
-          "needle_vfx_scale": 0.12,
+          "vfx_scale": 0.96,
+          "needle_vfx_scale": 0.34,
+          "pull_distance": 34,
+          "finale_damage_pct": 75,
+          "finale_poisoned_bonus_pct": 0.35,
+          "finale_domain_bonus_pct": 0.15,
           "vortex_duration": 2.5,
           "vortex_tick_interval": 0.5,
           "needle_interval": 0.1,
@@ -4440,11 +4502,10 @@
           "knockback_duration": 0.16
         },
         "description_rows": [
-          "Venom vortex (2.5s, 5 ticks, r=155px): 160% ATK total + knockback 65px; spin 400 deg/s",
+          "Venom cyclone (2.5s, 5 ticks, r=155px): 160% ATK total + inward pull 34px/tick; spin 400 deg/s",
           "Each tick: 20% stun 0.1s | Slow 30% (3s) | Self Dodge +25% (3s)",
-          "Needles: 8x 40% ATK (delay 0.5s, 0.1s apart, r=30px, range 380px)",
-          "Each needle adds +8% ATK poison DPS & +0.5s (cap 8000-10000)",
-          "Cast range 860px | CD 9.6s"
+          "Spiral needles: 8x 40% ATK (delay 0.5s, 0.1s apart, r=30px, range 380px, +8% ATK poison DPS & +0.5s)",
+          "Finale Độc Bạo at 2.5s: 75% ATK (+35% poisoned, +15% in Domain) + knockback 65px | CD 9.6s"
         ],
         "effects": [
           {
@@ -4459,10 +4520,9 @@
           }
         ],
         "ui_description_rows": [
-          "Triệu hồi bão độc 2.5 giây (bán kính 155 đơn vị) gây tổng 160% Công Kích, chấn lùi nhẹ 65 đơn vị",
-          "Mỗi nhịp 20% choáng nhẹ, làm chậm 30% (3s) và tăng +25% Né Tránh bản thân (3s)",
-          "Phóng 8 độc châm (40% Công Kích/châm), cộng dồn thêm +8% độc và +0.5s",
-          "Hồi chiêu: 9.6 giây"
+          "Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 160% Công Kích, tăng +25% Né Tránh trong 3 giây",
+          "Mỗi nhịp làm chậm 30% (3 giây), có 20% làm choáng nhẹ; phóng xoáy 8 độc châm (40% Công Kích/châm) cộng dồn độc tố",
+          "Kết màn bùng nổ Độc Bạo Thần Phong gây 75% Công Kích (+35% với địch trúng độc, +15% trong Lĩnh Vực) và hất tung địch · Hồi chiêu: 9.6 giây"
         ]
       }
     ],
@@ -4477,7 +4537,7 @@
       }
     ],
     "element": "wood",
-    "ui_description": "Gọi Vạn Độc Thần Phong cuộn xoáy rộng lớn chấn lùi và rút cạn sinh lực kẻ địch, tăng Né Tránh bản thân và phóng hàng loạt độc châm cộng dồn độc tố tối đa 10.000 DPS."
+    "ui_description": "Triệu hồi Vạn Độc Thần Phong cuộn hút địch vào tâm bão, tăng Né Tránh bản thân, phóng xoáy hàng loạt độc châm cộng dồn kịch độc trước khi kích nổ Độc Bạo Thần Phong hất tung mục tiêu (gây thêm sát thương lên kẻ trúng độc và địch trong Lĩnh Vực)."
   },
   {
     "id": "heal_30_percent",

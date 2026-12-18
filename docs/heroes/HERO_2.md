@@ -1,7 +1,7 @@
 # Hero 2 — Liệt Diễm Tiễn Tôn
 
-Version: 1.4.0
-Cập nhật: 2026-12-18
+Version: 1.5.0
+Cập nhật: 2026-12-19
 
 [Danh sách 5 hero](../HERO_SKILLS_CURRENT.md) · [Config skill nguồn](../../data/skills.json)
 
@@ -146,9 +146,11 @@ Thông số cố định cho cả 5 cấp:
 
 ## Skill 4 — Phệ Nhật Lưu Tinh Tiễn
 
-Thay thế hoàn toàn *Tam Tài Diệt Thế Tiễn* từ **C316** (loại bỏ vòng hỏa trận tĩnh trên đất 1,5s và mô-típ Tam Tài). Tiễn Tôn tụ **Vầng Nhật Luân** sau lưng trong **0,6s** (không khóa cast Skill 1/2), sau đó khai hỏa **1 Mũi Thần Tiễn Xích Nhật** xuyên suốt toàn tầm `960px` (`pierce = 999`), gây `140→200% ATK`, đẩy lùi nhẹ `45→65px` và khắc **«Nhật Viêm Ấn» (`3s`)** lên mọi kẻ địch trúng dọc đường bay.
+Thay thế hoàn toàn *Tam Tài Diệt Thế Tiễn* từ **C316** và nâng cấp thành tuyệt kỹ **3 pha** có liên kết toàn bộ bộ kỹ năng & Lĩnh Vực:
 
-Sau `0,3s`, từ trên không trung giáng xuống **`5/6/7/8/9` đợt Mưa Lưu Tinh Hỏa Tiễn** (cách `0,12s`/đợt, lao chéo góc `65°`, tự động nhắm vào các mục tiêu mang Ấn), mỗi đợt nổ `28→45% ATK` trong bán kính `110→140px`. Nếu mục tiêu mang «Nhật Viêm Ấn» đồng thời đang bị **Thiêu Đốt** (từ Skill 3 *Phần Thiên Tiễn Ý*), kích nổ **Nhật Thực Viêm Bạo** (1 lần/cast/mục tiêu) gây thêm **`+3,5 / 4,0 / 4,5 / 5,0 / 6,0% HP tối đa`**.
+1. **Pha 1 — Khóa Mục Tiêu (`0,6s`)**: Tụ **Vầng Nhật Luân** sau lưng (không khóa cast Skill 1/2) đồng thời vẽ tia ngắm & vòng khóa xoay hội tụ (`SolarAimLockEffect`) lên Boss hoặc mục tiêu HP cao nhất trong tầm `960px`.
+2. **Pha 2 — Thần Tiễn Xích Nhật & Mưa Lưu Tinh**: Khai hỏa **1 Mũi Thần Tiễn Xích Nhật** xuyên suốt toàn tầm `960px` (`pierce = 999`), gây `140→200% ATK`, đẩy lùi nhẹ `45→65px`, khắc **«Nhật Viêm Ấn» (`3s`)** làm mục tiêu **chịu thêm `+12→20%` sát thương hệ Hỏa** từ mọi nguồn của Hero 2 (`CombatFormulaService`), đồng thời tự mồi `Burn` (`15→24% ATK/s`, `2,5s`) nếu mục tiêu chưa bị thiêu đốt. Sau `0,3s`, từ không trung giáng xuống **`5/6/7/8/9` đợt Mưa Lưu Tinh Hỏa Tiễn** (cách `0,12s`/đợt, kèm vòng cảnh báo điểm rơi và vệt lưu tinh phụ), mỗi đợt nổ `28→45% ATK` (`r = 110→140px`) và lưu **dư hỏa đốt cháy** (`12→20% ATK/s`, `1,5s`). Nếu mục tiêu mang Ấn đang bị Thiêu Đốt, kích nổ **Nhật Thực Viêm Bạo** (1 lần/cast/mục tiêu) gây thêm **`+3,5 / 4,0 / 4,5 / 5,0 / 6,0% HP tối đa`** và **lan Thiêu Đốt** (`20% ATK/s`, `2s`) nếu mục tiêu vốn đã bị đốt trước đó từ S1+S3 / S2 / Lĩnh Vực.
+3. **Pha 3 — Kết Màn *Phệ Nhật Trụy Lạc***: Sau đợt Lưu Tinh cuối `+0,14s`, giáng **1 Đại Lưu Tinh** xuống mục tiêu ưu tiên mang Ấn/Boss (vòng cảnh báo nhật thực + `r = 150→190px`), gây `90→150% ATK`, đẩy lùi nhẹ `35px`, và **cộng hưởng Lĩnh Vực Hero 2**: tăng thêm **`+25%`** (nếu địch mang `2` Hỏa Ấn) hoặc **`+40%` sát thương** (nếu mang `3` Hỏa Ấn).
 
 ### Chỉ số gameplay
 
@@ -158,10 +160,16 @@ Sau `0,3s`, từ trên không trung giáng xuống **`5/6/7/8/9` đợt Mưa Lư
 | Tốc độ bay (% tốc độ di chuyển hero) (`speed_pct`) | 320 | 330 | 340 | 350 | 360 |
 | Hồi chiêu (s) (`cooldown`) | 16 | 15 | 14 | 13 | 12 |
 | Bán kính va chạm Thần Tiễn (px) (`radius`) | 75 | 80 | 85 | 90 | 95 |
+| Nhật Viêm Ấn — tăng ST Hỏa nhận vào (%) (`brand_fire_amp_pct`) | 12 | 14 | 16 | 18 | 20 |
+| Tự mồi Thiêu Đốt khi chưa cháy (% ATK/s) (`prime_burn_dps_pct`) | 15 | 17 | 19 | 21 | 24 |
 | Số đợt Mưa Lưu Tinh (`meteor_count`) | 5 | 6 | 7 | 8 | 9 |
 | Sát thương mỗi đợt Lưu Tinh (% ATK) (`meteor_damage_pct`) | 28 | 32 | 36 | 40 | 45 |
 | Bán kính nổ Lưu Tinh (px) (`meteor_radius`) | 110 | 118 | 125 | 132 | 140 |
+| Dư hỏa mặt đất sau Lưu Tinh (% ATK/s) (`scorch_burn_dps_pct`) | 12 | 14 | 16 | 18 | 20 |
 | Kích nổ Thiêu Đốt (% HP tối đa) (`burn_detonate_max_hp_pct`) | 3.5 | 4 | 4.5 | 5 | 6 |
+| Kết màn *Phệ Nhật Trụy Lạc* (% ATK) (`finale_damage_pct`) | 90 | 105 | 120 | 135 | 150 |
+| Bán kính kết màn (px) (`finale_radius`) | 150 | 160 | 170 | 180 | 190 |
+| Scale VFX kết màn (`finale_vfx_scale`) | 0.86 | 0.89 | 0.92 | 0.95 | 0.98 |
 | Đẩy lùi Thần Tiễn (px) (`knockback_distance`) | 45 | 50 | 55 | 60 | 65 |
 
 Thông số cố định cho cả 5 cấp:
@@ -170,31 +178,39 @@ Thông số cố định cho cả 5 cấp:
 |---|---:|
 | Range cơ sở (px) (`range`) | 960 |
 | Số mục tiêu xuyên (`pierce`) | 999 |
-| Thời gian tụ Nhật Luân (s) (`charge_time`) | 0.6 |
+| Thời gian khóa mục tiêu / tụ Nhật Luân (s) (`charge_time`) | 0.6 |
 | Thời gian Nhật Viêm Ấn (s) (`brand_duration`) | 3 |
+| Thời gian mồi Thiêu Đốt (s) (`prime_burn_duration`) | 2.5 |
 | Độ trễ đợt Lưu Tinh đầu (s) (`meteor_delay`) | 0.3 |
 | Giãn cách giữa các đợt Lưu Tinh (s) (`meteor_interval`) | 0.12 |
+| Thời gian dư hỏa mặt đất (s) (`scorch_burn_duration`) | 1.5 |
+| Cộng hưởng kết màn với 2 Hỏa Ấn Lĩnh Vực (`finale_domain_bonus_2`) | +25% |
+| Cộng hưởng kết màn với 3 Hỏa Ấn Lĩnh Vực (`finale_domain_bonus_3`) | +40% |
 
 ### Frame/asset qua AtlasRegistry
 
 | Vai trò | Số ID | ID đầu | PNG đã đăng ký |
 |---|---:|---|---|
-| `vfx_frames` (Thần Tiễn Xích Nhật) | 9 | `hero_2_skill4_solar_arrow_frame_0` | `res://assets/hero/hero_2/hero_2_skill4_solar_arrow.png` |
+| `vfx_frames` (Thần Tiễn Xích Nhật & Kết Màn) | 9 | `hero_2_skill4_solar_arrow_frame_0` | `res://assets/hero/hero_2/hero_2_skill4_solar_arrow.png` |
 | `meteor_vfx_frames` (Mưa Lưu Tinh) | 9 | `hero_2_skill4_meteor_rain_frame_0` | `res://assets/hero/hero_2/hero_2_skill4_meteor_rain.png` |
 | `icon_id` (`hero_2_skill_4`) | 1 | `hero_2_skill_4` | `res://assets/hero/hero_2/hero_2_skill4_icon_v2.png` |
+| Khóa mục tiêu & vòng cảnh báo rơi | Procedural | `SolarAimLockEffect` | Vẽ `_draw()` tại [SolarAimLockEffect.gd](../../src/effects/SolarAimLockEffect.gd) |
 
-<!-- skill-stats-source hero_2_skill_4 3a552681e1fe4d697d05a42fb3a043c887a13e2dcc8b0cfd8288676c9a9ac78c -->
+<!-- skill-stats-source hero_2_skill_4 1c23ace23c76d3c17aec8f8da7bc355636b0cc1842e44f674143884b59c6edfe -->
 
 ## Nguồn triển khai
 
 - [SkillManager.gd](../../src/managers/SkillManager.gd)
 - [SkillValueService.gd](../../src/services/SkillValueService.gd)
+- [CombatFormulaService.gd](../../src/services/CombatFormulaService.gd)
+- [SolarAimLockEffect.gd](../../src/effects/SolarAimLockEffect.gd)
 - [Projectile.gd](../../src/combat/Projectile.gd)
 
 ## Changelog
 
 | Version | Ngày | Thay đổi |
 |---|---|---|
+| 1.5.0 | 2026-12-19 | Nâng cấp **Phệ Nhật Lưu Tinh Tiễn** lên cấu trúc 3 pha: khóa mục tiêu `SolarAimLockEffect`, Nhật Viêm Ấn tăng `+12→20%` ST Hỏa + tự mồi `Burn`, Mưa Lưu Tinh lưu dư hỏa & lan `Burn`, đòn kết màn *Phệ Nhật Trụy Lạc* cộng hưởng `+25%/+40%` theo `2/3` Hỏa Ấn Lĩnh Vực; đồng thời gỡ rung màn hình chiến đấu. |
 | 1.4.0 | 2026-12-18 | C316: Thay thế Skill 4 thành **Phệ Nhật Lưu Tinh Tiễn** (`hero_2_solar_barrage`) cùng bộ VFX 3×3 & icon RGBA mới. |
 | 1.3.0 | 2026-12-08 | Skill 1 chuyển sang volley 1/2/3/3/4 tia homing chọn ngẫu nhiên mục tiêu (0,1s/tiễn, trúng lặp cùng mục tiêu còn 50% sát thương); Skill 3 tăng burn lên 12,5–30% ATK; Skill 4 giảm charge 2s→1,5s (tick 0,375s), bỏ dừng tại snapshot để bay hết tầm 896px và không khóa cast Skill 1/2. |
 | 1.0.0 | 2026-10-24 | Tổng hợp đầy đủ config và hành vi sau các thay đổi trong phiên; tách thông số hiện tại khỏi thiết kế lịch sử. |
@@ -203,7 +219,8 @@ Thông số cố định cho cả 5 cấp:
 - **Chu Tước Hỏa Xung (`hero_2_skill_2`)**: sửa lỗi kẹt frame cuối mờ bằng vòng lặp đỉnh lửa `frames 2..5` xuyên suốt đường bay kèm vòng sóng hỏa vũ.
 - **Tam Tài Diệt Thế Tiễn (`hero_2_skill_4`)**: mở rộng hỏa trận khóa mục tiêu **`telegraph_radius = 135px`**, bề rộng tiễn **`125 / 138 / 151 / 165 / 178px`**, phát nổ hố dung nham + sóng mặt trời kép + **đẩy lùi nhẹ `55 / 60 / 65 / 70 / 75px`** tại tâm hội tụ.
 
-## Cập nhật C316 (2026-12-18) — Thay thế Skill 4 thành **Phệ Nhật Lưu Tinh Tiễn** (`hero_2_solar_barrage`)
-- Bỏ hỏa trận tĩnh trên đất và mô-típ Tam Tài; tụ **Vầng Nhật Luân** `0,6s` (không khóa S1/S2) rồi bắn **1 Thần Tiễn Xích Nhật xuyên tuyến** (`range = 960px`, `pierce = 999`, `140→200% ATK`, đẩy lùi `45→65px`) khắc **«Nhật Viêm Ấn»** (`3s`).
-- Giáng **`5/6/7/8/9` đợt Mưa Lưu Tinh Hỏa Tiễn** chéo trời (`0,12s`/đợt, `28→45% ATK`, `r = 110→140px`); mục tiêu mang Ấn đang bị **Thiêu Đốt (S3)** chịu kích nổ **Nhật Thực Viêm Bạo** `+3,5→6,0% Max HP` (1 lần/cast). CD `16→12s`.
-- Asset mới tại `client/assets/hero/hero_2/`: `hero_2_skill4_solar_arrow.png`, `hero_2_skill4_meteor_rain.png`, `hero_2_skill4_icon_v2.png`.
+## Cập nhật C316 v1.2.0 (2026-12-19) — Nâng cấp 3 Pha **Phệ Nhật Lưu Tinh Tiễn**
+- **Pha 1**: Thêm khóa mục tiêu trực quan (`SolarAimLockEffect`) ưu tiên Boss / HP cao nhất trong `0,6s`.
+- **Pha 2**: Nhật Viêm Ấn (`3s`) trở thành debuff thực (`curse` scoped) cộng `+12→20%` sát thương Hỏa nhận vào; tự mồi `Burn` (`15→24% ATK/s`, `2,5s`) nếu mục tiêu chưa cháy; Mưa Lưu Tinh kèm vòng cảnh báo rơi, vệt lưu tinh phụ, dư hỏa đốt đất (`12→20% ATK/s`, `1,5s`) và lan `Burn` (`20% ATK/s`, `2s`) nếu mục tiêu đã cháy sẵn trước khi trúng S4.
+- **Pha 3**: Đòn kết màn **Phệ Nhật Trụy Lạc** (`90→150% ATK`, `r = 150→190px`) nhận thưởng `+25%` (2 Hỏa Ấn) hoặc `+40%` (3 Hỏa Ấn) từ Lĩnh Vực Hero 2.
+- Bỏ hoàn toàn rung màn hình chiến đấu (`Main.gd`, `HeroVfxDirector`, `BossVfxDirector`).
