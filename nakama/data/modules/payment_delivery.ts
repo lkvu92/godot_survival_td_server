@@ -154,7 +154,8 @@ const googlePlayDelivery:nkruntime.RpcFunction=(ctx,logger,nk,payload)=>{
               VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,CASE WHEN $8='PENDING' THEN NOW() ELSE NULL END) ON CONFLICT DO NOTHING RETURNING token_hash`,args);
             const old=nk.sqlQuery('SELECT package_name,product_id,expected_order_id,expected_user_id,purchase_order_id,status,payment_state,last_error,review_code,review_case_id FROM payment_delivery_jobs WHERE token_hash=$1',[hash])[0];
             if(!old)return pdError(409,'DELIVERY_OPERATION_RETRY');
-            if(old.package_name!==args[2]||old.product_id&&args[3]&&old.product_id!==args[3]||old.expected_order_id&&args[4]&&old.expected_order_id!==args[4]||old.expected_user_id&&args[5]&&old.expected_user_id!==args[5])return pdError(409,'RECEIPT_BINDING_CONFLICT');
+            const bindingMismatch=old.package_name!==args[2]||old.product_id&&args[3]&&old.product_id!==args[3]||old.expected_order_id&&args[4]&&old.expected_order_id!==args[4]||old.expected_user_id&&args[5]&&old.expected_user_id!==args[5];
+            if(bindingMismatch&&req.review!==true)return pdError(409,'RECEIPT_BINDING_CONFLICT');
             if(boundOrderId&&!old.purchase_order_id&&['queued','retry'].includes(old.status)){
                 nk.sqlExec(`UPDATE payment_delivery_jobs SET purchase_order_id=$2,payment_state=CASE WHEN payment_state='UNKNOWN' AND $3='PENDING' THEN 'PENDING' ELSE payment_state END,updated_at=NOW() WHERE token_hash=$1 AND purchase_order_id IS NULL`,[hash,boundOrderId,initialState]);
             }
@@ -163,7 +164,9 @@ const googlePlayDelivery:nkruntime.RpcFunction=(ctx,logger,nk,payload)=>{
                 nk.sqlExec("UPDATE payment_delivery_jobs SET status='blocked',payment_state='VOIDED',last_error='PAYMENT_REVOKED',lease_id='',lease_until=NULL,revision=revision+1,updated_at=NOW() WHERE token_hash=$1",[hash]);
             }else if(req.review===true){
                 const caseId=pdNewReviewCaseId(nk);
-                nk.sqlExec("UPDATE payment_delivery_jobs SET status='review',last_error='PARTIAL_REFUND_REVIEW',review_code='PARTIAL_REFUND_REVIEW',review_case_id=CASE WHEN review_case_id='' THEN $2 ELSE review_case_id END,lease_id='',lease_until=NULL,revision=revision+1,updated_at=NOW() WHERE token_hash=$1 AND status<>'blocked'",[hash,caseId]);
+                const rawReviewCode=String(req.review_code||'');
+                const reviewCode=/^[A-Z_]{3,100}$/.test(rawReviewCode)?rawReviewCode:'PARTIAL_REFUND_REVIEW';
+                nk.sqlExec("UPDATE payment_delivery_jobs SET status='review',last_error=$2,review_code=CASE WHEN review_code='' THEN $2 ELSE review_code END,review_case_id=CASE WHEN review_case_id='' THEN $3 ELSE review_case_id END,lease_id='',lease_until=NULL,revision=revision+1,updated_at=NOW() WHERE token_hash=$1 AND status NOT IN ('blocked','complete')",[hash,reviewCode,caseId]);
             }
             const cur=nk.sqlQuery('SELECT status,payment_state,last_error,review_code,review_case_id FROM payment_delivery_jobs WHERE token_hash=$1',[hash])[0];
             const isQueued=['queued','retry','processing','delivered'].includes(cur.status);
@@ -373,4 +376,64 @@ function pdPreparedResult(nk:nkruntime.Nakama,job:any,req:any,result:any):any {
     if(rows.length!==1)throw Error('DELIVERY_RETRY_REQUIRED');
     result.original_order=JSON.parse(rows[0].snapshot);
     return result;
+}
+
+function pdTryFallbackRecoverOrder(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,orderId:string):{attempted:boolean;delivered?:boolean;revoked?:boolean;review?:boolean;reason?:string;review_case_id?:string;payment_state?:string} {
+    const job=nk.sqlQuery(`SELECT *,(lease_until IS NOT NULL AND lease_until>NOW()) AS leased FROM payment_delivery_jobs
+      WHERE purchase_order_id=$1 OR expected_order_id=$1 ORDER BY updated_at DESC LIMIT 1`,[orderId])[0];
+    if(!job||['complete','blocked'].includes(String(job.status))||job.leased===true||!job.encrypted_token)return {attempted:false};
+    const secret=String(ctx.env&&ctx.env.MONETIZATION_VERIFIER_SECRET||'');
+    if(!secret)return {attempted:false};
+    const inspectUrl=String(ctx.env.MONETIZATION_VERIFIER_INSPECT_URL||String(ctx.env.MONETIZATION_VERIFIER_URL||'http://monetization-verifier:8080/google-play/verify').replace(/\/google-play\/verify$/,'/google-play/inspect'));
+    let inspection:any;
+    try{
+        const res=nk.httpRequest(inspectUrl,'post',{'Authorization':'Bearer '+secret,'Content-Type':'application/json'},JSON.stringify({
+            token_hash:String(job.token_hash),encrypted_token:String(job.encrypted_token),
+            package_name:String(job.package_name),product_id:String(job.product_id||''),
+        }),6000);
+        if(res.code!==200)return {attempted:false};
+        inspection=JSON.parse(res.body||'{}');
+        if(!inspection||inspection.ok!==true)return {attempted:false};
+    }catch(_e){return {attempted:false};}
+    if(inspection.state==='PENDING'){
+        nk.sqlExec("UPDATE payment_delivery_jobs SET payment_state='PENDING',last_verified_at=NOW(),updated_at=NOW() WHERE token_hash=$1",[job.token_hash]);
+        return {attempted:true,delivered:false,payment_state:'PENDING'};
+    }
+    if(inspection.state==='CANCELED'||inspection.state==='VOIDED'){
+        nk.sqlQuery('SELECT void_store_purchase($1)',[job.token_hash]);
+        nk.sqlExec("UPDATE payment_delivery_jobs SET status='blocked',payment_state=$2,last_error='PAYMENT_REVOKED',lease_id='',lease_until=NULL,revision=revision+1,updated_at=NOW() WHERE token_hash=$1",[job.token_hash,String(inspection.state)]);
+        return {attempted:true,delivered:false,revoked:true,payment_state:String(inspection.state)};
+    }
+    if(inspection.state!=='PURCHASED')return {attempted:false};
+    const lease=nk.uuidv4();
+    const leased=nk.sqlQuery(`UPDATE payment_delivery_jobs SET status='processing',lease_id=$2,lease_until=NOW()+INTERVAL '60 seconds',attempts=attempts+1,revision=revision+1,updated_at=NOW()
+      WHERE token_hash=$1 AND (lease_until IS NULL OR lease_until<NOW()) AND status IN ('queued','retry','review','delivered') RETURNING *`,[job.token_hash,lease]);
+    if(!leased.length)return {attempted:false};
+    try{
+        const applied=pdApply(ctx,logger,nk,leased[0],inspection);
+        return {attempted:true,delivered:Boolean(applied&&applied.delivered)};
+    }catch(error){
+        const reason=String(error).replace(/^Error: /,'');
+        const transient=['DELIVERY_RETRY_REQUIRED','ORIGINAL_SERVER_UNAVAILABLE','SERVER_REQUEST_FENCED'].includes(reason);
+        const bounded=/^[A-Z_]{3,100}$/.test(reason)?reason:'DELIVERY_REVIEW_REQUIRED';
+        pdFinish(nk,leased[0],transient?'retry':'review',bounded,undefined,transient?'':bounded);
+        const after=nk.sqlQuery('SELECT review_case_id FROM payment_delivery_jobs WHERE token_hash=$1',[job.token_hash])[0];
+        return {attempted:true,delivered:false,review:!transient,reason:bounded,review_case_id:after?String(after.review_case_id||''):''};
+    }
+}
+
+function pdRecordReviewFromReceipt(ctx:nkruntime.Context,nk:nkruntime.Nakama,args:{token:string;packageName:string;productId:string;expectedOrderId?:string;expectedUserId:string;reviewCode:string}):void {
+    const secret=String(ctx.env&&ctx.env.MONETIZATION_VERIFIER_SECRET||'');
+    if(!secret||!args.token)return;
+    const url=String(ctx.env.MONETIZATION_VERIFIER_REVIEW_URL||String(ctx.env.MONETIZATION_VERIFIER_URL||'http://monetization-verifier:8080/google-play/verify').replace(/\/google-play\/verify$/,'/google-play/record-review'));
+    try{
+        nk.httpRequest(url,'post',{'Authorization':'Bearer '+secret,'Content-Type':'application/json'},JSON.stringify({
+            purchase_token:args.token,
+            package_name:args.packageName,
+            product_id:args.productId,
+            expected_order_id:args.expectedOrderId||'',
+            expected_user_id:args.expectedUserId,
+            review_code:args.reviewCode,
+        }),4000);
+    }catch(_e){/* Best-effort audit enqueue; preserve 409 response. */}
 }

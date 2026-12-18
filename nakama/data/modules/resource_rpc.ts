@@ -1901,7 +1901,7 @@ function prepareStageStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:str
     if(existingRuns.length&&existingRuns[0].value.status==='active'&&Number(existingRuns[0].value.expires_at_ms)>Date.now()){
         const run=existingRuns[0].value;
         if(run.match_session_id)return stageStartReply({success:false,code:'COMBAT_ACTIVE',message:'Đang có trận chiến chưa kết thúc'});
-        if(typeof req.request_id==='string'&&req.request_id===run.start_request_id&&run.stage_id===stageId&&run.difficulty_id===levelId)return stageStartReply({success:true,run_id:run.run_id,encounter_plan:run.encounter_plan||null,hero_growth_input:run.hero_growth_input,talisman:run.talisman,than_luan_snapshot:run.than_luan_snapshot,stamina_cost:0,stamina_remaining:profile.stamina});
+        if(typeof req.request_id==='string'&&req.request_id===run.start_request_id&&run.stage_id===stageId&&run.difficulty_id===levelId)return stageStartReply({success:true,run_id:run.run_id,encounter_plan:run.encounter_plan||null,hero_growth_input:run.hero_growth_input,talisman:run.talisman,than_luan_snapshot:run.than_luan_snapshot,domain_snapshot:run.domain_snapshot||{},stamina_cost:0,stamina_remaining:profile.stamina});
         return stageStartReply({success:false,code:'COMBAT_ACTIVE',message:'Đang có trận chiến chưa kết thúc'});
     }
     const pendingPouches=nk.storageRead([{collection:"player_combat_items",key:"active",userId:ctx.userId}]);
@@ -1920,11 +1920,11 @@ function prepareStageStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:str
     if(stageId==='stage_0_admin_test'||stageId==='stage_0_admin_performance') {
         if(levelId!=='normal')return stageStartReply({success:false,code:'INVALID_STAGE_LEVEL'});
         if(!isConfigAdmin(ctx))return stageStartReply({success:false,code:'FORBIDDEN'});
-        const state=talismanCreateStageRun(nk,ctx.userId,stageId,levelId);
+        const state=talismanCreateStageRun(nk,ctx.userId,stageId,levelId,typeof req.hero_id==='string'?req.hero_id:undefined);
         state.run.combat_items_protocol=1;
         state.run.server_exp_multiplier_bps=typeof progressionServerExpBps==='function'?progressionServerExpBps(nk):10000;
         profile.activity={type:'combat',activity_id:state.run.run_id};
-        return stageStartReply({success:true,run_id:state.run.run_id,than_luan_snapshot:state.run.than_luan_snapshot,meridian_snapshot:state.run.meridian_snapshot,stamina_cost:0,stamina_remaining:profile.stamina},
+        return stageStartReply({success:true,run_id:state.run.run_id,than_luan_snapshot:state.run.than_luan_snapshot,meridian_snapshot:state.run.meridian_snapshot,domain_snapshot:state.run.domain_snapshot||{},stamina_cost:0,stamina_remaining:profile.stamina},
             [{collection:'player_profiles',key:'main',userId:ctx.userId,value:profile,version:stored[0].version,permissionRead:1,permissionWrite:0},
              {collection:'player_stage_runs',key:'active',userId:ctx.userId,value:state.run,version:state.version,permissionRead:1,permissionWrite:0}]);
     }
@@ -1954,7 +1954,7 @@ function prepareStageStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:str
             profile.last_stamina_update = Math.floor(Date.now() / 1000);
         }
     }
-	const runState = talismanCreateStageRun(nk, ctx.userId, stageId, levelId);
+	const runState = talismanCreateStageRun(nk, ctx.userId, stageId, levelId, typeof req.hero_id === "string" ? req.hero_id : undefined);
     runState.run.combat_items_protocol=1;
     runState.run.server_exp_multiplier_bps=typeof progressionServerExpBps==='function'?progressionServerExpBps(nk):10000;
     try {
@@ -1970,7 +1970,7 @@ function prepareStageStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:str
 			permissionRead: 1, permissionWrite: 0, version: runState.version }
 	];
 	return stageStartReply({ success: true, stamina_cost: cost, stamina_remaining: profile.stamina,
-		run_id: runState.run.run_id, encounter_plan:runState.run.encounter_plan||null, than_luan_snapshot:runState.run.than_luan_snapshot, meridian_snapshot:runState.run.meridian_snapshot, talisman: runState.run.talisman }, writes,
+		run_id: runState.run.run_id, encounter_plan:runState.run.encounter_plan||null, than_luan_snapshot:runState.run.than_luan_snapshot, meridian_snapshot:runState.run.meridian_snapshot, domain_snapshot:runState.run.domain_snapshot||{}, talisman: runState.run.talisman }, writes,
         cost > 0 ? [{type:'stamina_spent',amount:cost,context:{stage_id:stageId,difficulty_id:levelId},ref_id:String(runState.run.run_id)}] : []);
 }
 interface EconomyCampaignStartPlan {
@@ -2084,11 +2084,14 @@ function economyCampaignPrepareStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,p
         Object.assign(responseBase,{hero_growth_input:growthInput});
     }
     if(wavePackRef){delete runBase.encounter_plan;delete responseBase.encounter_plan;}
+    const domainSnap=typeof hdBattleSnapshot==='function'
+        ?hdBattleSnapshot(nk,ctx.userId,economyMatchObject(original.value),String(request.command.hero_id),Number(heroInputs.hero_level)||1)
+        :{};
     run.value=Object.assign({},runBase,wavePackRef?{wave_pack_ref:wavePackRef,wave_seed:wave.seed}:{encounter_plan:encounter},
-        {talisman,than_luan_snapshot:aura});
+        {talisman,than_luan_snapshot:aura,domain_snapshot:domainSnap});
     const waveSkillIds=campaignWaveSkillIds(snapshot);
     return {response:JSON.stringify(Object.assign({},responseBase,wavePackRef?{wave_pack_ref:wavePackRef}:{encounter_plan:encounter},
-        {talisman,than_luan_snapshot:aura},
+        {talisman,than_luan_snapshot:aura,domain_snapshot:domainSnap},
         waveSkillIds===null?{}:{wave_skill_ids:waveSkillIds})),
         prepared:{request,snapshot,profile,run,observations:plan.observations,trusted:hasCat}};
 }

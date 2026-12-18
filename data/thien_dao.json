@@ -34,14 +34,16 @@
       "talisman_fragment_quantity": { "min": 1, "max": 5 },
       "element_stone_quantity": 50,
       "heavenly_crystal_quantity": 50,
-      "law_fragment_quantity": 50
+      "law_fragment_quantity": 50,
+      "domain_stone_quantity": 50
     },
     "win": {
       "exp_bps": 10000,
       "talisman_fragment_quantity": { "min": 100, "max": 100 },
       "element_stone_quantity": 200,
       "heavenly_crystal_quantity": 200,
-      "law_fragment_quantity": 200
+      "law_fragment_quantity": 200,
+      "domain_stone_quantity": 200
     },
     "talisman_fragment_pool": [
       "talisman_fragment_26", "talisman_fragment_27", "talisman_fragment_28",
@@ -52,7 +54,8 @@
       "rune_fire_high", "rune_earth_high"
     ],
     "heavenly_crystal_item_id": "talisman_heavenly_crystal_high",
-    "law_fragment_item_id": "law_fragment_high"
+    "law_fragment_item_id": "law_fragment_high",
+    "domain_stone_item_id": "domain_stone"
   },
   "boss_combat": {
     "arena_duration_seconds": 180,
@@ -166,6 +169,7 @@
         "id": "thien_luat_linh_vuc",
         "element": "earth",
         "kind": "passive_domain",
+        "domain_amp_pct": 60,
         "base_damage_resistance_bps": 1000,
         "levels": [
           { "level": 1, "radius_px": 240, "move_slow_bps": 1500, "resistance_shred": 15, "mark_detonate_interval_ms": 2000, "detonate_damage_pct_bps": 8000, "detonate_stun_chance_bps": 2500, "detonate_stun_duration_ms": 1000, "guaranteed_stun_on_second_detonate": false, "synergy_bonus_bps": 800, "synergy_slots": ["s0", "s3", "s4"] },

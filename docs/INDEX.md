@@ -1,3 +1,4 @@
+- [C318 Hero Domain System (Lĩnh Vực)](contracts/C318_HERO_DOMAIN_SYSTEM.md) v1.0.2 (IN_PROGRESS): mở khóa User/Hero Lv.70, 30 cấp / 3 tầng, vật phẩm `domain_stone` & `domain_enhance_charm`, Pity `7.5%` cấp 30; **M1 Backend & M2 Client Core hoàn tất** (`DomainCombatController`, Clash Áp chế, `C308` verifier & Godot compile PASS).
 - [C311 Full Talisman Overhaul](contracts/C311_TALISMAN_OVERHAUL.md) v1.1.0 (ACTIVE): passive `%` stats, `spirit` amplification, `damage_scaling` multi-stat + Boss cap, Option A alignments, 9-sheet shared VFX pack, redesigned `c311_v2/` + `#18/#24/#27` (`1200×1200`) sheets, and multi-wave/shockwave upgrades across all 30 talismans.
 - [C310 Stat Engine V2](contracts/C310_STAT_ENGINE_V2.md) v2.2.0
 

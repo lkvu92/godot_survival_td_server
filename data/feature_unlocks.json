@@ -187,6 +187,17 @@
       "tour_mode": "guided",
       "mail_title": "Đã khai mở: Khai Khiếu",
       "mail_body": "Chúc mừng đạo hữu đạt cấp {level}! Khai Khiếu đã khai mở.\n\nDùng Đá Khai Khiếu từ Di tích để khai thông Chu Thiên Tinh Đồ.\n\nTrở về Trang chủ để khám phá chức năng mới."
+    },
+    "domain": {
+      "required_user_level": 70,
+      "enabled": true,
+      "release_status": "released",
+      "display_name": "Lĩnh Vực",
+      "description": "Cô đọng pháp tắc thành Lĩnh Vực riêng cho Tướng từ cấp 70 để khuếch đại chỉ số, công kích diện rộng và áp chế đối thủ.",
+      "tour_id": "domain_v1",
+      "tour_mode": "guided",
+      "mail_title": "Đã khai mở: Lĩnh Vực",
+      "mail_body": "Chúc mừng đạo hữu đạt cấp {level} — cảnh giới Đại Thừa! Hệ thống Lĩnh Vực đã khai mở.\n\nDùng Ý Cảnh Chi Thạch từ Ải Thiên Ma (Lv.70+) hoặc Boss Thiên Đạo để nâng cấp Lĩnh Vực cho Tướng đạt cấp 70.\n\nTrở về Trang chủ để khám phá chức năng mới."
     }
   }
 }

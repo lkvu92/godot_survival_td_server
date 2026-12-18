@@ -200,9 +200,41 @@ function cpMeridianStats(profile: any, progression: any): any {
     }
     return totals;
 }
-function cpEvaluate(hero: any, level: number, affinities: any, roots: any, equipped: any[], skills: any[], progression: any, meridianStats: any = null): any {
+function cpDomainStats(profile: any, progression: any, heroId: string, heroLevel: number): any {
+    const hdCfg = cpObject(progression.hero_domains);
+    const cfg = cpObject(hdCfg.config);
+    const unlockUser = cpNumber(cfg.unlock_user_level, 70);
+    const unlockHero = cpNumber(cfg.unlock_hero_level, 70);
+    if (Number(profile.level || 1) < unlockUser || heroLevel < unlockHero) return {};
+    const entry = cpObject(cpObject(cpObject(profile.hero_domains).heroes)[heroId]);
+    const level = Math.floor(cpNumber(entry.level, 0));
+    if (level <= 0) return {};
+    const kit = cpArray(hdCfg.kits).find((k: any) => k && k.hero_id === heroId);
+    if (!kit) return {};
+    const maxLvl = Math.max(2, cpNumber(cfg.max_level, 30));
+    const clamped = Math.max(1, Math.min(maxLvl, level));
+    const t = (clamped - 1) / (maxLvl - 1);
+    const selfStats = cpObject(kit.self_stats);
+    const minMap = cpObject(selfStats.min_lv1);
+    const maxMap = cpObject(selfStats.max_lv30);
+    const out: any = {};
+    for (const k of Array.from(new Set(Object.keys(minMap).concat(Object.keys(maxMap))))) {
+        const lo = cpNumber(minMap[k], 0), hi = cpNumber(maxMap[k], lo);
+        const val = Math.round((lo + (hi - lo) * t) * 10000) / 10000;
+        if (val !== 0) out[k] = val;
+    }
+    return out;
+}
+function cpApplyDomain(attributes: any, domainStats: any, cfg: any, elementCfg: any): any {
+    const stats = cpObject(domainStats);
+    if (!Object.keys(stats).length) return attributes;
+    if (typeof hdApplyStatsToAttributes === "function") return hdApplyStatsToAttributes(attributes, stats, elementCfg, cfg);
+    return attributes;
+}
+function cpEvaluate(hero: any, level: number, affinities: any, roots: any, equipped: any[], skills: any[], progression: any, meridianStats: any = null, domainStats: any = null): any {
     const cfg = progression.combat_power, ec = progression.element_combat;
-    const a = cpApplyMeridian(cpApplyEquipment(cpHeroAttributes(hero,level,progression),equipped,cfg,ec),meridianStats,cfg,ec);
+    const baseAttrs = cpApplyMeridian(cpApplyEquipment(cpHeroAttributes(hero,level,progression),equipped,cfg,ec),meridianStats,cfg,ec);
+    const a = cpApplyDomain(baseAttrs, domainStats, cfg, ec);
     const crit = 1+cpClamp(cpNumber(a.crit_rate),0,1)*(cpClamp(cpNumber(a.crit_damage,1),1,cpNumber(cfg.crit_damage_cap))-1);
     const element = String(hero.element || ""), amp = cpAmplification(cpNumber(roots[element]),progression,element);
     const attackMultiplier = 1+Math.max(0,cpNumber(affinities[element]))*amp*0.0001;
@@ -267,17 +299,20 @@ function calculateCombatPower(profile: any, states: any[], inventory: any[], her
         const equippedScore=equippedEval.score;
         const full = cpEvaluate(hero,level,affinities,roots,equipped,skills,progression,meridianStats);
         const meridianDelta = full.score - equippedScore;
-        const preLawScore = full.score;
+        const domainStats = cpDomainStats(profile, progression, String(hero.id || ""), level);
+        const domainEval = Object.keys(domainStats).length ? cpEvaluate(hero,level,affinities,roots,equipped,skills,progression,meridianStats,domainStats) : full;
+        const domainDelta = domainEval.score - full.score;
+        const preLawScore = domainEval.score;
         const tlUnlock=cpNumber(cpObject(progression.than_luan).unlock_level,30);
         const auraLevel=Number(profile.level||1)>=tlUnlock?cpNumber(cpObject(profile.than_luan).level):0;
         const auraRow=cpArray(cpObject(progression.than_luan).levels).find(r=>r.level===auraLevel);
         const reduction=cpClamp(cpNumber(cpObject(auraRow&&auraRow.stats).persistent_damage_reduction),0,.95);
-        full.survival/=1-reduction;
-        full.score=cpRound(full.offense+full.survival+full.utility);
-        full.hero_id = hero.id;
-        full.breakdown = {hero:base.score,talent:innate.score-base.score,roots:root.score-innate.score,talisman:equippedScore-root.score,meridian:meridianDelta,than_luan:full.score-preLawScore};
-        result.heroes.push(full);
-        if (!result.hero_id || full.score>result.score) {result.score=full.score;result.hero_id=hero.id;}
+        domainEval.survival/=1-reduction;
+        domainEval.score=cpRound(domainEval.offense+domainEval.survival+domainEval.utility);
+        domainEval.hero_id = hero.id;
+        domainEval.breakdown = {hero:base.score,talent:innate.score-base.score,roots:root.score-innate.score,talisman:equippedScore-root.score,meridian:meridianDelta,domain:domainDelta,than_luan:domainEval.score-preLawScore};
+        result.heroes.push(domainEval);
+        if (!result.hero_id || domainEval.score>result.score) {result.score=domainEval.score;result.hero_id=hero.id;}
     }
     return result;
 }
@@ -286,7 +321,8 @@ function readCombatPowerCatalog(nk: nkruntime.Nakama): any {
     if (cached) return cached;
     const config = nk.sqlQuery("SELECT value FROM game_config WHERE key='progression'",[]);
     const prog = srOverlayProgression(nk,config.length?cpObject(config[0].value):{});
-    return {progression:typeof mrdOverlayProgression === "function" ? mrdOverlayProgression(nk, prog) : prog,
+    const progWithMrd = typeof mrdOverlayProgression === "function" ? mrdOverlayProgression(nk, prog) : prog;
+    return {progression:typeof hdOverlayProgression === "function" ? hdOverlayProgression(nk, progWithMrd) : progWithMrd,
         heroes:nk.sqlQuery("SELECT id, element, auto_basic_attack, price, attributes, level_up_stats, balance_x, formula_version, balance_stats, combat_rates, starting_skills FROM game_heroes ORDER BY id",[]),
         skills:nk.sqlQuery("SELECT id, levels, cast_config, skill_class FROM game_skills ORDER BY id",[]),
         items:nk.sqlQuery("SELECT id, category, attributes FROM game_items WHERE category='talisman' ORDER BY id",[])};

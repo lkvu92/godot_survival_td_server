@@ -94,22 +94,38 @@ function createEnemyCatalogTables(nk:nkruntime.Nakama):void {
       BEGIN
        UPDATE game_config SET value=jsonb_set(value,'{enemy_framework}',body->'framework',TRUE),updated_at=NOW() WHERE key='progression';
        IF NOT FOUND THEN RAISE EXCEPTION 'EC_MISSING_PROGRESSION'; END IF;
-       DELETE FROM game_enemies WHERE catalog_projection IS NOT NULL AND id NOT IN (SELECT value->>'id' FROM jsonb_array_elements(body->'enemies'));
-       FOR row IN SELECT value FROM jsonb_array_elements(body->'enemies') LOOP
-        INSERT INTO game_enemies(id,display_name,catalog_projection) VALUES(row->>'id',row->>'display_name',row)
-        ON CONFLICT(id) DO UPDATE SET display_name=EXCLUDED.display_name,catalog_projection=EXCLUDED.catalog_projection,updated_at=NOW();
-       END LOOP;
-       FOR row IN SELECT value FROM jsonb_array_elements(COALESCE(body->'campaign_stages','[]'::JSONB)) LOOP
-        UPDATE game_stages SET display_name=row->>'display_name',stage_rules=row->'stage_rules',updated_at=NOW() WHERE id=row->>'id' AND arc_id=row->>'arc_id';
-        IF NOT FOUND THEN RAISE EXCEPTION 'EC_STAGE_CHANGED'; END IF;
-        DELETE FROM game_stage_waves WHERE stage_id=row->>'id';
-        INSERT INTO game_stage_waves(stage_id,wave_index,wave_id,display_name,entries)
-         SELECT row->>'id',(w.ordinality-1)::INT,w.value->>'id',w.value->>'display_name',w.value->'entries' FROM jsonb_array_elements(row->'waves') WITH ORDINALITY AS w(value,ordinality);
-       END LOOP;
-       FOR row IN SELECT value FROM jsonb_array_elements(body->'waves') LOOP
-        UPDATE game_stage_waves SET entries=row->'entries' WHERE stage_id=row->>'stage_id' AND wave_index=(row->>'wave_index')::INT;
-        IF NOT FOUND THEN RAISE EXCEPTION 'EC_STAGE_CHANGED'; END IF;
-       END LOOP;
+       IF body ? 'enemies' THEN
+        DELETE FROM game_enemies WHERE catalog_projection IS NOT NULL AND id NOT IN (SELECT value->>'id' FROM jsonb_array_elements(body->'enemies'));
+        FOR row IN SELECT value FROM jsonb_array_elements(body->'enemies') LOOP
+         INSERT INTO game_enemies(id,display_name,catalog_projection) VALUES(row->>'id',row->>'display_name',row)
+         ON CONFLICT(id) DO UPDATE SET display_name=EXCLUDED.display_name,catalog_projection=EXCLUDED.catalog_projection,updated_at=NOW()
+          WHERE game_enemies.display_name IS DISTINCT FROM EXCLUDED.display_name OR game_enemies.catalog_projection IS DISTINCT FROM EXCLUDED.catalog_projection;
+        END LOOP;
+       END IF;
+       IF body ? 'campaign_stages' THEN
+        FOR row IN SELECT value FROM jsonb_array_elements(COALESCE(body->'campaign_stages','[]'::JSONB)) LOOP
+         UPDATE game_stages SET display_name=row->>'display_name',stage_rules=row->'stage_rules',updated_at=NOW() WHERE id=row->>'id' AND arc_id=row->>'arc_id';
+         IF NOT FOUND THEN RAISE EXCEPTION 'EC_STAGE_CHANGED'; END IF;
+         DELETE FROM game_stage_waves WHERE stage_id=row->>'id';
+         INSERT INTO game_stage_waves(stage_id,wave_index,wave_id,display_name,entries)
+          SELECT row->>'id',(w.ordinality-1)::INT,w.value->>'id',w.value->>'display_name',w.value->'entries' FROM jsonb_array_elements(row->'waves') WITH ORDINALITY AS w(value,ordinality);
+        END LOOP;
+       END IF;
+       IF body ? 'waves' THEN
+        IF EXISTS (
+          SELECT 1 FROM jsonb_array_elements(body->'waves') w
+          WHERE NOT EXISTS (
+            SELECT 1 FROM game_stage_waves g
+            WHERE g.stage_id = w->>'stage_id' AND g.wave_index = (w->>'wave_index')::INT
+          )
+        ) THEN RAISE EXCEPTION 'EC_STAGE_CHANGED'; END IF;
+        UPDATE game_stage_waves g
+        SET entries = w->'entries'
+        FROM jsonb_array_elements(body->'waves') w
+        WHERE g.stage_id = w->>'stage_id'
+          AND g.wave_index = (w->>'wave_index')::INT
+          AND g.entries IS DISTINCT FROM (w->'entries');
+       END IF;
       END $ec$;`,[]);
     nk.sqlExec(`CREATE OR REPLACE FUNCTION enemy_catalog_live_mutate(operation TEXT,args JSONB,body JSONB,draft_rev BIGINT,who TEXT)
       RETURNS JSONB LANGUAGE plpgsql AS $ec$
@@ -137,9 +153,9 @@ function createEnemyCatalogTables(nk:nkruntime.Nakama):void {
        IF (SELECT metadata ? 'campaign_stages' FROM enemy_catalog_state WHERE id=1) THEN
         IF EXISTS(SELECT 1 FROM game_stages s WHERE s.stage_rules->>'stage_designer_version'='1' AND NOT EXISTS(SELECT 1 FROM jsonb_array_elements(COALESCE(body->'campaign_stages','[]'::JSONB)) d WHERE d->>'id'=s.id)) THEN RAISE EXCEPTION 'EC_INCOMPLETE_CAMPAIGN_RELEASE'; END IF;
        END IF;
-       INSERT INTO enemy_catalog_releases(snapshot,created_by,note) VALUES(body,who,release_note) RETURNING version INTO ver;
-       body=jsonb_set(body,'{framework,catalog_version}',to_jsonb(ver::TEXT),TRUE);
-       UPDATE enemy_catalog_releases SET snapshot=body WHERE version=ver;
+       ver := nextval(pg_get_serial_sequence('enemy_catalog_releases','version'));
+       body := jsonb_set(body,'{framework,catalog_version}',to_jsonb(ver::TEXT),TRUE);
+       INSERT INTO enemy_catalog_releases(version,snapshot,created_by,note) VALUES(ver,body,who,release_note);
        PERFORM enemy_catalog_apply_projection(body);
        LOCK TABLE remote_config_releases IN SHARE ROW EXCLUSIVE MODE;
        SELECT COALESCE(MAX(config_version),0)+1 INTO remote_ver FROM remote_config_releases;
@@ -397,10 +413,10 @@ function ecNormalize(draft:any):any {
     }
     return {draft:next,changes};
 }
-function ecValidData(kind:string,id:string,data:any):string[] {
+function ecValidData(kind:string,id:string,data:any,checkSize=true):string[] {
     const errors:string[]=[];
     if(!EC_ID.test(id)||!ecObject(data))return ['Invalid ID or object'];
-    if(JSON.stringify(data).length>250000)return ['Record exceeds 250KB'];
+    if(checkSize&&JSON.stringify(data).length>250000)return ['Record exceeds 250KB'];
     if(kind==='catalog'){
         if(!['creep','boss'].includes(data.kind)||typeof data.display_name!=='string'||!data.display_name.trim()||data.display_name.length>240||!EC_ID.test(data.visual_set_id||''))errors.push('Missing name/kind/visual_set_id');
         for(const key of ['element','elements','skills','learnable_skills'])if(data[key]!==undefined)errors.push('Enemy cannot own '+key);
@@ -458,9 +474,18 @@ function ecValidData(kind:string,id:string,data:any):string[] {
     return errors;
 }
 
+function ecBuildSkillLevelMap(skills:Record<string,any>):Record<string,Record<number,any>> {
+    const map:Record<string,Record<number,any>>={};
+    for(const id of Object.keys(skills)){
+        const sk=skills[id],levels:Record<number,any>={};
+        if(sk&&Array.isArray(sk.levels))for(const l of sk.levels)levels[l.level]=l;
+        map[id]=levels;
+    }
+    return map;
+}
 function ecProject(draft:any):any {
     const errors:string[]=[],species=ecIndex(draft.catalog),sets=ecIndex(draft.visual_set),assets=ecIndex(draft.visual_asset),skills=ecIndex(draft.skill),entries=ecIndex(draft.stage_entry);
-    for(const kind of Object.keys(EC_TABLES))for(const row of draft[kind])errors.push(...ecValidData(kind,row.id,row.data).map(e=>kind+'/'+row.id+': '+e));
+    for(const kind of Object.keys(EC_TABLES))for(const row of draft[kind])errors.push(...ecValidData(kind,row.id,row.data,false).map(e=>kind+'/'+row.id+': '+e));
     if(!ecObject(draft.metadata.framework)||Object.keys(species).length===0)errors.push('Migration has not populated the catalog');
     const framework:any=ecCopy(draft.metadata.framework||{});framework.species={};framework.skill_atlas=skills;
     const enemies:any=ecCopy(draft.metadata.legacy_enemies||{}),sources=draft.metadata.asset_sources||{},assigned:any={};
@@ -474,10 +499,10 @@ function ecProject(draft:any):any {
         if(!sets[asset.visual_set_id])errors.push('Asset references missing/inactive set: '+id);
         if(!sources[asset.source_id])errors.push('Asset source not registered in supported client manifest: '+id);
         if(assigned[key])errors.push('Duplicate visual slot: '+key);assigned[key]=true;
-        if(enemies[asset.visual_set_id])enemies[asset.visual_set_id].presentation_assets[asset.slot]=ecCopy(asset);
+        if(enemies[asset.visual_set_id])enemies[asset.visual_set_id].presentation_assets[asset.slot]=Object.assign({},asset);
     }
     for(const id of Object.keys(species)){
-        const row=ecCopy(species[id]);
+        const row=Object.assign({},species[id]);
         if(!sets[row.visual_set_id])errors.push('Enemy references missing/inactive visual set: '+id);
         for(const variant of row.presentation_variants||[])if(!sets[variant])errors.push('Missing presentation variant: '+variant);
         row.visual_definition_id=row.visual_set_id;delete row.visual_set_id;delete row.display_name;delete row.kind;
@@ -488,19 +513,28 @@ function ecProject(draft:any):any {
     const waves:any=ecCopy(draft.metadata.waves||[]).filter((w:any)=>!managed[w.stage_id]),waveMap:any={},stageMap:any={};
     for(const wave of waves){waveMap[wave.stage_id+':'+wave.wave_index]=wave;wave.entries=[];}
     for(const stage of draft.metadata.stages||[])stageMap[stage.id]=stage;
+    const skillLevelMap=ecBuildSkillLevelMap(skills);
     const positions:any={};
     for(const id of Object.keys(entries)){
         if(managed[entries[id].stage_id])continue;
-        const entry=ecCopy(entries[id]),wave=waveMap[entry.stage_id+':'+entry.wave_index],stage=stageMap[entry.stage_id];
+        const entry=Object.assign({},entries[id]),wave=waveMap[entry.stage_id+':'+entry.wave_index],stage=stageMap[entry.stage_id];
         if(!species[entry.enemy_id])errors.push('Entry references missing/inactive enemy: '+id);
         if(!wave||!stage){errors.push('Entry references missing stage/wave: '+id);continue;}
         const position=entry.stage_id+':'+entry.wave_index+':'+entry.entry_index;
         if(positions[position])errors.push('Duplicate stage entry position: '+position);positions[position]=true;
         const sort=entry.entry_index;entry.species_id=entry.enemy_id;
         delete entry.enemy_id;delete entry.stage_id;delete entry.wave_index;delete entry.entry_index;
+        const overrides=entry.difficulty_overrides;
+        let baseChecked=false,baseError='';
         for(const difficulty of ['normal','epic','legend']){
-            const effective=ecEffectiveEntry(entry,(entry.difficulty_overrides||{})[difficulty]||{});
-            const error=ecValidateEntry(effective,framework,stage);
+            const override=overrides&&overrides[difficulty];
+            let error:string;
+            if(!override||!Object.keys(override).length){
+                if(!baseChecked){baseError=ecValidateEntry(entry,framework,stage,skillLevelMap);baseChecked=true;}
+                error=baseError;
+            }else{
+                error=ecValidateEntry(ecEffectiveEntry(entry,override),framework,stage,skillLevelMap);
+            }
             if(error)errors.push(id+'/'+difficulty+': '+error);
         }
         wave.entries.push({sort,entry});
@@ -513,7 +547,11 @@ function ecProject(draft:any):any {
     return {errors,snapshot:{framework,enemies:Object.keys(enemies).sort().map(id=>enemies[id]),waves,campaign_stages},counts:{catalog:Object.keys(species).length,visual_sets:Object.keys(sets).length,assets:Object.keys(assets).length,skills:Object.keys(skills).length,stage_entries:Object.keys(entries).length,waves:waves.length}};
 }
 
-function ecValidateEntry(entry:any,framework:any,stage:any):string {
+function ecHasDuplicateStrings(arr:any[]):boolean {
+    for(let i=0;i<arr.length;i++)for(let j=i+1;j<arr.length;j++)if(arr[i]===arr[j])return true;
+    return false;
+}
+function ecValidateEntry(entry:any,framework:any,stage:any,skillLevelMap?:Record<string,Record<number,any>>):string {
     if(!framework.species[entry.species_id]||!Number.isInteger(entry.level)||entry.level<1||entry.level>framework.max_level)return 'Unknown enemy/invalid level';
     if(!Number.isInteger(entry.count)||entry.count<1||entry.count>1000||typeof entry.interval!=='number'||!Number.isFinite(entry.interval)||entry.interval<=0||typeof entry.start_delay!=='number'||!Number.isFinite(entry.start_delay)||entry.start_delay<0)return 'Invalid effective spawn schedule';
     if(entry.exp!==undefined&&(!Number.isSafeInteger(entry.exp)||entry.exp<0))return 'Invalid EXP';
@@ -521,7 +559,7 @@ function ecValidateEntry(entry:any,framework:any,stage:any):string {
     if(entry.presentation_id&&entry.presentation_id!==framework.species[entry.species_id].visual_definition_id&&!(framework.species[entry.species_id].presentation_variants||[]).includes(entry.presentation_id))return 'Invalid presentation';
     let pool:any=entry.elements;
     if(entry.random_elements){const r=entry.random_elements;if(entry.elements||!Array.isArray(r.pool)||!Number.isInteger(r.count)||r.count<1||r.count>r.pool.length)return 'Invalid random elements';pool=r.pool;for(const e of pool)if(r.weights&&r.weights[e]!==undefined&&(!(r.weights[e]>0)||!Number.isFinite(r.weights[e])))return 'Invalid element weight';if(r.second_element_chance!==undefined&&(!(r.second_element_chance>=0)||r.second_element_chance>1))return 'Invalid element chance';}
-    if(!Array.isArray(pool)||pool.length>5||new Set(pool).size!==pool.length||pool.some((e:any)=>!EC_ELEMENTS.includes(e)))return 'Invalid elements';
+    if(!Array.isArray(pool)||pool.length>5||(pool.length>1&&ecHasDuplicateStrings(pool))||pool.some((e:any)=>!EC_ELEMENTS.includes(e)))return 'Invalid elements';
     const order=Number((stage.stage_rules||{}).campaign_arc_order||0);
     if(order>0&&order<6&&(entry.random_elements?(entry.random_elements.count>1||entry.random_elements.second_element_chance>0):pool.length>1))return 'Multiple elements require Arc 6+';
     if(framework.species[entry.species_id].balance_profile==='element_boss'&&(!entry.boss||!pool.length))return 'Boss requires boss flag and element';
@@ -533,13 +571,12 @@ function ecValidateEntry(entry:any,framework:any,stage:any):string {
     for(const branch of branches){
         if(!Array.isArray(branch.refs))return 'Missing equipped skills';
         const seen:any={};let attacks=0,survivalCount=0;
-        for(const ref of branch.refs){if(!ecObject(ref))return 'Invalid equipped skill';const skill=framework.skill_atlas[ref.skill_id];if(!skill||!Number.isInteger(ref.level)||!skill.levels.some((l:any)=>l.level===ref.level)||(skill.element!=='neutral'&&!branch.elements.includes(skill.element)))return 'Missing/incompatible equipped skill';
+        for(const ref of branch.refs){if(!ecObject(ref))return 'Invalid equipped skill';const skill=framework.skill_atlas[ref.skill_id];const levelsByNum=skillLevelMap&&skillLevelMap[ref.skill_id];const equipped=levelsByNum?levelsByNum[ref.level]:(skill&&skill.levels.find((l:any)=>l.level===ref.level));if(!skill||!Number.isInteger(ref.level)||!equipped||(skill.element!=='neutral'&&!branch.elements.includes(skill.element)))return 'Missing/incompatible equipped skill';
             if(entry.random_elements&&!template&&skill.element!=='neutral'&&entry.random_elements.count<pool.length)return 'Random subsets require a per-element loadout';
             const slot=skill.kind==='native'?ref.slot:'shared',key=ref.skill_id+':'+slot;if(seen[key])return 'Duplicate equipped skill';seen[key]=true;
             if(skill.kind==='native'&&(!['attack_skill','boss_skills','generic_skills'].includes(slot)||(slot==='generic_skills')!==(skill.executor==='enemy_trait')))return 'Invalid skill slot';
             if(slot==='attack_skill'&&++attacks>1)return 'Multiple basic attacks';
             if(ref.skill_id==='boss_elemental_resistance'&&!entry.boss)return 'Resistance passive requires a boss';
-            const equipped=skill.levels.find((l:any)=>l.level===ref.level);
             if(equipped&&equipped.payload&&equipped.payload.params&&equipped.payload.params.resilience&&++survivalCount>1)return 'Multiple survival passives';
         }
     }
@@ -584,6 +621,56 @@ function ecMigration(nk:nkruntime.Nakama,assetSources:any):any {
     return draft;
 }
 
+function ecReadCatalogLight(nk:nkruntime.Nakama):any {
+    const state=nk.sqlQuery("SELECT revision::TEXT,active_release::TEXT,COALESCE(metadata->'framework','{}'::JSONB) AS framework,COALESCE(metadata->'asset_sources','{}'::JSONB) AS asset_sources FROM enemy_catalog_state WHERE id=1",[])[0];
+    return {
+        revision:String(state.revision),
+        active_release:state.active_release||null,
+        framework:parseJsonb(state.framework),
+        asset_sources:parseJsonb(state.asset_sources),
+        catalog:nk.sqlQuery('SELECT id,data,active,revision::TEXT FROM enemy_catalog ORDER BY id',[]).map(ecRow),
+        visual_set:nk.sqlQuery('SELECT id,data,active,revision::TEXT FROM enemy_visual_sets ORDER BY id',[]).map(ecRow),
+        visual_asset:nk.sqlQuery('SELECT id,data,active,revision::TEXT FROM enemy_visual_assets ORDER BY id',[]).map(ecRow),
+        skill:nk.sqlQuery('SELECT id,data,active,revision::TEXT FROM enemy_skill_catalog ORDER BY id',[]).map(ecRow),
+    };
+}
+function ecProjectCatalogLight(light:any):any {
+    const errors:string[]=[],species=ecIndex(light.catalog),sets=ecIndex(light.visual_set),assets=ecIndex(light.visual_asset),skills=ecIndex(light.skill);
+    for(const kind of ['catalog','visual_set','visual_asset','skill'])for(const row of light[kind])errors.push(...ecValidData(kind,row.id,row.data,false).map(e=>kind+'/'+row.id+': '+e));
+    if(!ecObject(light.framework)||Object.keys(species).length===0)errors.push('Migration has not populated the catalog');
+    const framework:any=ecCopy(light.framework||{});framework.species={};framework.skill_atlas=skills;
+    const sources=light.asset_sources||{},assigned:any={};
+    for(const id of Object.keys(sets)){
+        if(ecObject(framework.enemy_skill_bindings)&&!framework.enemy_skill_bindings[id])framework.enemy_skill_bindings[id]={attack_skill:null,boss_skills:[],generic_skills:[]};
+    }
+    for(const id of Object.keys(assets)){
+        const asset=assets[id],key=asset.visual_set_id+':'+asset.slot;
+        if(!sets[asset.visual_set_id])errors.push('Asset references missing/inactive set: '+id);
+        if(!sources[asset.source_id])errors.push('Asset source not registered in supported client manifest: '+id);
+        if(assigned[key])errors.push('Duplicate visual slot: '+key);assigned[key]=true;
+    }
+    for(const id of Object.keys(species)){
+        const row=Object.assign({},species[id]);
+        if(!sets[row.visual_set_id])errors.push('Enemy references missing/inactive visual set: '+id);
+        for(const variant of row.presentation_variants||[])if(!sets[variant])errors.push('Missing presentation variant: '+variant);
+        row.visual_definition_id=row.visual_set_id;delete row.visual_set_id;delete row.display_name;delete row.kind;
+        framework.species[id]=row;
+        for(const setId of [row.visual_definition_id,...(row.presentation_variants||[])])for(const slot of ['avatar','idle','run','attack','hit','die'])if(!assigned[setId+':'+slot])errors.push('Missing required visual slot: '+setId+':'+slot);
+    }
+    if(!errors.length){const error=validateEnemyFrameworkCatalog(framework);if(error)errors.push(error);}
+    return {errors,snapshot:{framework}};
+}
+function ecNeedsFullProjection(oldRow:any,nextActive:boolean,nextData:any):boolean {
+    if(!oldRow)return false;
+    if(oldRow.active&&!nextActive)return true;
+    if(oldRow.data.balance_profile!==nextData.balance_profile)return true;
+    if(oldRow.data.visual_set_id!==nextData.visual_set_id)return true;
+    const oldVariants=Array.isArray(oldRow.data.presentation_variants)?oldRow.data.presentation_variants:[];
+    const nextVariants=Array.isArray(nextData.presentation_variants)?nextData.presentation_variants:[];
+    if(oldVariants.length!==nextVariants.length)return true;
+    for(let i=0;i<oldVariants.length;i++)if(oldVariants[i]!==nextVariants[i])return true;
+    return false;
+}
 function ecRpc(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string,kind:string,action:string):string {
     if(!isConfigAdmin(ctx))return ecError(403,'Forbidden');
     let req:any;try{if((payload||'').length>12000000)throw Error();req=JSON.parse(payload||'{}');if(!ecObject(req))throw Error();}catch(_e){return ecError(400,'Invalid request');}
@@ -607,40 +694,105 @@ function ecRpc(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkruntime.Nakam
             const row=nk.sqlQuery(`SELECT *,revision::TEXT FROM ${table} WHERE id=$1`,[req.id])[0];return row?JSON.stringify({success:true,data:ecRow(row)}):ecError(404,'Not found');
         }
         if(action==='status')return ecReadStatusJson(nk);
+        if(action==='preview'){
+            if(typeof req.enemy_id!=='string'||!EC_ID.test(req.enemy_id)||!Number.isInteger(req.level)||!Array.isArray(req.elements)||req.elements.some((e:any)=>!EC_ELEMENTS.includes(e)))return ecError(400,'Invalid preview');
+            const catalogRow=nk.sqlQuery('SELECT data FROM enemy_catalog WHERE id=$1',[req.enemy_id])[0];
+            const row=catalogRow&&parseJsonb(catalogRow.data);
+            const stateRow=nk.sqlQuery("SELECT COALESCE((metadata->'framework'->>'max_level')::INT,200) AS max_level, COALESCE(metadata->'campaign_stages','{}'::JSONB) AS campaign_stages FROM enemy_catalog_state WHERE id=1",[])[0];
+            const maxCap=Number(stateRow&&stateRow.max_level||200);
+            if(!row||req.level<1||req.level>maxCap)return ecError(400,'Invalid preview');
+            const ranges=row.balance_x||[];
+            const perStat=row.balance_stats&&typeof row.balance_stats==='object'?row.balance_stats:{};
+            const growthFactor=row.formula_version===2
+                ?cumulativeV2(ranges,req.level,maxCap)
+                :ranges.length?statBalanceLevelFactor(ranges,req.level):req.level-1;
+            if(growthFactor<0)return ecError(400,'Invalid V2 growth');
+            const stats:Record<string,number>={};
+            for(const stat of Object.keys(row.base_attributes)){
+                let factor:number;
+                if(row.formula_version===2){
+                    const sb=perStat[stat];
+                    factor=sb!==undefined?cumulativeV2(sb,req.level,maxCap):(['attack_speed','move_speed','crit_rate','crit_damage'].includes(stat)?req.level-1:growthFactor);
+                    if(factor<0)return ecError(400,'Invalid V2 stat growth: '+stat);
+                }else{
+                    factor=['attack_speed','move_speed','crit_rate','crit_damage'].includes(stat)?req.level-1:growthFactor;
+                }
+                stats[stat]=row.base_attributes[stat]+factor*(row.growth_per_level[stat]||0);
+            }
+            if(row.balance_profile==='element_boss'){
+                if(!req.elements.length)return ecError(400,'Boss preview requires element');
+                for(const stat of ['hp','atk','def','attack_speed','move_speed']){
+                    const base=Math.max(...req.elements.map((e:string)=>row.element_baselines[e][stat]));
+                    stats[stat]=elementalBossStat(row,stat,base,req.level,maxCap);
+                    if(!Number.isFinite(stats[stat])||stats[stat]<0)return ecError(400,'Invalid boss growth');
+                }
+            }
+            const entryStageIds=nk.sqlQuery("SELECT DISTINCT data->>'stage_id' AS stage_id FROM enemy_stage_entries WHERE active AND data->>'enemy_id'=$1",[req.enemy_id]).map((r:any)=>String(r.stage_id));
+            const campaignStages=parseJsonb(stateRow&&stateRow.campaign_stages)||{};
+            const campaignStageIds=Object.keys(campaignStages).filter(id=>campaignStages[id]&&campaignStages[id].document&&Array.isArray(campaignStages[id].document.waves)&&campaignStages[id].document.waves.some((w:any)=>Array.isArray(w.entries)&&w.entries.some((e:any)=>e.species_id===req.enemy_id)));
+            return JSON.stringify({success:true,data:{stats,stage_ids:Array.from(new Set([...entryStageIds,...campaignStageIds]))}});
+        }
+        if(action==='rollback'){
+            if(typeof req.expected_revision!=='string'||!/^\d{1,18}$/.test(req.expected_revision))return ecError(400,'expected_revision decimal string required');
+            if(typeof req.note!=='string'||!req.note.trim()||req.note.length>1000)return ecError(400,'Release note required');
+            if(!/^\d+$/.test(String(req.version||'')))return ecError(400,'Invalid release version');
+            const old=nk.sqlQuery("SELECT COALESCE((SELECT jsonb_agg(d->>'id') FROM jsonb_array_elements(COALESCE(snapshot->'campaign_stages','[]'::JSONB)) d),'[]'::JSONB) AS stage_ids FROM enemy_catalog_releases WHERE version=$1::BIGINT",[req.version])[0];
+            if(old){
+                const targetIds:Record<string,boolean>={};
+                for(const id of (parseJsonb(old.stage_ids)||[]))targetIds[String(id)]=true;
+                const current=nk.sqlQuery("SELECT id FROM game_stages WHERE (stage_rules->>'stage_designer_version')='1'",[]);
+                if(current.some((r:any)=>!targetIds[r.id]))return ecError(422,'Target predates Stage Designer migration; use a complete content checkpoint');
+            }
+            const result=parseJsonb(nk.sqlQuery('SELECT enemy_catalog_publish($1::JSONB,$2::BIGINT,$3,$4,$5::BIGINT) AS result',[null,req.expected_revision,ctx.userId,req.note,req.version])[0].result);
+            return JSON.stringify({success:true,data:Object.assign({},result,{wave_pack_warmup:{status:'on_demand'}})});
+        }
+        if(kind==='catalog'&&(action==='batch'||action==='save')){
+            if(typeof req.expected_revision!=='string'||!/^\d{1,18}$/.test(req.expected_revision))return ecError(400,'expected_revision decimal string required');
+            const light=ecReadCatalogLight(nk);
+            const catalogById:Record<string,any>={};
+            for(const row of light.catalog)catalogById[row.id]=row;
+            if(action==='batch'){
+                if(req.expected_revision!==light.revision)return ecError(409,'Draft changed; reload before saving');
+                if(!Array.isArray(req.changes)||req.changes.length<1||req.changes.length>200)return ecError(400,'Batch requires 1-200 changes');
+                const seen:any={},changes:any[]=[];
+                let needsFull=false;
+                for(const change of req.changes){
+                    if(!ecObject(change)||!EC_ID.test(change.id||'')||seen[change.id]||typeof change.active!=='boolean'||typeof change.expected_revision!=='string'||!/^\d{1,18}$/.test(change.expected_revision))return ecError(400,'Invalid or duplicate batch entry');
+                    seen[change.id]=true;
+                    const old=catalogById[change.id];
+                    if(!old||old.revision!==change.expected_revision)return ecError(409,'Catalog row changed; reload before saving');
+                    const errors=ecValidData('catalog',change.id,change.data);
+                    if(errors.length)return ecError(422,'Invalid entity '+change.id,errors);
+                    if(!needsFull&&ecNeedsFullProjection(old,change.active,change.data))needsFull=true;
+                    catalogById[change.id]={...old,data:change.data,active:change.active};
+                    changes.push({table:EC_TABLES.catalog,id:change.id,operation:'save',data:change.data,active:change.active,expected_revision:change.expected_revision});
+                }
+                if(!needsFull){
+                    light.catalog=light.catalog.map((row:any)=>catalogById[row.id]);
+                    const projected=ecProjectCatalogLight(light);
+                    if(projected.errors.length)return ecError(422,'Reference/compatibility validation failed',projected.errors);
+                    const result=ecLiveEnabled(ctx)?ecLiveMutate(ctx,nk,'batch',changes,projected,req.expected_revision):parseJsonb(nk.sqlQuery('SELECT enemy_catalog_batch($1::JSONB,$2::BIGINT,$3) AS result',[JSON.stringify(changes),req.expected_revision,ctx.userId])[0].result);
+                    return JSON.stringify({success:true,data:{draft_revision:String(result.draft_revision),saved:changes.length}});
+                }
+            }else{
+                if(!EC_ID.test(req.id||''))return ecError(400,'Invalid ID');
+                if(typeof req.active!=='boolean')return ecError(400,'active boolean required');
+                const errors=ecValidData('catalog',req.id,req.data);
+                if(errors.length)return ecError(422,'Invalid entity',errors);
+                const old=catalogById[req.id];
+                if(!ecNeedsFullProjection(old,req.active,req.data)){
+                    light.catalog=light.catalog.filter((r:any)=>r.id!==req.id);
+                    light.catalog.push({id:req.id,data:req.data,active:req.active,revision:'1'});
+                    const projected=ecProjectCatalogLight(light);
+                    if(projected.errors.length)return ecError(422,'Reference/compatibility validation failed',projected.errors);
+                    const result=ecLiveEnabled(ctx)?ecLiveMutate(ctx,nk,'write',{table,id:req.id,data:req.data,active:req.active===true,row_revision:req.expected_revision,operation:'save'},projected,light.revision):parseJsonb(nk.sqlQuery('SELECT enemy_catalog_write($1,$2,$3::JSONB,$4,$5::BIGINT,$6::BIGINT,$7,$8) AS result',[table,req.id,JSON.stringify(req.data),req.active===true,req.expected_revision,light.revision,ctx.userId,'save'])[0].result);
+                    return JSON.stringify({success:true,data:result.row?ecRow(result.row):null,draft_revision:result.draft_revision});
+                }
+            }
+        }
         const draft=ecRead(nk);
         if(kind==='stage_entry'&&['save','delete'].includes(action)){const previous=draft.stage_entry.find((r:any)=>r.id===req.id);const sid=(req.data||{}).stage_id||(previous&&previous.data.stage_id);if((draft.metadata.campaign_stages||{})[sid])return ecError(409,'Edit this stage in Stage Designer');}
         if(action==='validate'){const projected=ecProject(draft);return JSON.stringify({success:true,data:{valid:!projected.errors.length,errors:projected.errors,counts:projected.counts,draft_revision:draft.revision}});}
-        if(action==='preview'){
-            const record=draft.catalog.find((r:any)=>r.id===req.enemy_id),row=record&&record.data;if(!row||!Number.isInteger(req.level)||req.level<1||req.level>Number((draft.metadata.framework||{}).max_level||200)||!Array.isArray(req.elements)||req.elements.some((e:any)=>!EC_ELEMENTS.includes(e)))return ecError(400,'Invalid preview');
-            const maxCap = Number((draft.metadata.framework||{}).max_level||200);
-            const ranges = row.balance_x || [];
-            const perStat = row.balance_stats && typeof row.balance_stats === 'object' ? row.balance_stats : {};
-            const growthFactor = row.formula_version === 2
-                ? cumulativeV2(ranges,req.level,maxCap)
-                : ranges.length ? statBalanceLevelFactor(ranges, req.level) : req.level - 1;
-            if (growthFactor < 0) return ecError(400,'Invalid V2 growth');
-            const stats: Record<string, number> = {};
-            for (const stat of Object.keys(row.base_attributes)) {
-                let factor: number;
-                if (row.formula_version === 2) {
-                    const sb = perStat[stat];
-                    factor = sb !== undefined ? cumulativeV2(sb, req.level, maxCap) : (['attack_speed', 'move_speed', 'crit_rate', 'crit_damage'].includes(stat) ? req.level - 1 : growthFactor);
-                    if (factor < 0) return ecError(400,'Invalid V2 stat growth: ' + stat);
-                } else {
-                    factor = ['attack_speed', 'move_speed', 'crit_rate', 'crit_damage'].includes(stat) ? req.level - 1 : growthFactor;
-                }
-                stats[stat] = row.base_attributes[stat] + factor * (row.growth_per_level[stat] || 0);
-            }
-            if (row.balance_profile === 'element_boss') {
-                if (!req.elements.length) return ecError(400,'Boss preview requires element');
-                for (const stat of ['hp','atk','def','attack_speed','move_speed']) {
-                    const base = Math.max(...req.elements.map((e:string)=>row.element_baselines[e][stat]));
-                    stats[stat] = elementalBossStat(row,stat,base,req.level,maxCap);
-                    if (!Number.isFinite(stats[stat]) || stats[stat] < 0) return ecError(400,'Invalid boss growth');
-                }
-            }
-            return JSON.stringify({success:true,data:{stats,stage_ids:Array.from(new Set([...draft.stage_entry.filter((r:any)=>r.active&&r.data.enemy_id===req.enemy_id).map((r:any)=>r.data.stage_id),...Object.keys(draft.metadata.campaign_stages||{}).filter(id=>draft.metadata.campaign_stages[id].document.waves.some((w:any)=>w.entries.some((e:any)=>e.species_id===req.enemy_id)))]))}});
-        }
         if(typeof req.expected_revision!=='string'||!/^\d{1,18}$/.test(req.expected_revision))return ecError(400,'expected_revision decimal string required');
         if(action==='batch'){
             if(req.expected_revision!==draft.revision)return ecError(409,'Draft changed; reload before saving');
@@ -679,11 +831,10 @@ function ecRpc(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkruntime.Nakam
             const result=ecLiveEnabled(ctx)?ecLiveMutate(ctx,nk,'import',bundle,projected,req.expected_revision):parseJsonb(nk.sqlQuery('SELECT enemy_catalog_import($1::JSONB,$2::BIGINT,$3) AS result',[JSON.stringify(bundle),req.expected_revision,ctx.userId])[0].result);
             return JSON.stringify({success:true,data:Object.assign(result,{counts:projected.counts})});
         }
-        if(action==='publish'||action==='rollback'){
+        if(action==='publish'){
             if(typeof req.note!=='string'||!req.note.trim()||req.note.length>1000)return ecError(400,'Release note required');
-            let snapshot:any=null;if(action==='publish'){const p=ecProject(draft);if(p.errors.length)return ecError(422,'Catalog validation failed',p.errors);snapshot=p.snapshot;}
-            else {if(!/^\d+$/.test(String(req.version||'')))return ecError(400,'Invalid release version');const old=nk.sqlQuery('SELECT snapshot FROM enemy_catalog_releases WHERE version=$1::BIGINT',[req.version])[0];if(old){const target=parseJsonb(old.snapshot);const current=nk.sqlQuery("SELECT id FROM game_stages WHERE (stage_rules->>'stage_designer_version')='1'",[]);if(current.some((r:any)=>!(target.campaign_stages||[]).some((d:any)=>d.id===r.id)))return ecError(422,'Target predates Stage Designer migration; use a complete content checkpoint');}}
-            const result=parseJsonb(nk.sqlQuery('SELECT enemy_catalog_publish($1::JSONB,$2::BIGINT,$3,$4,$5::BIGINT) AS result',[snapshot?JSON.stringify(snapshot):null,req.expected_revision,ctx.userId,req.note,action==='rollback'?req.version:null])[0].result);
+            const p=ecProject(draft);if(p.errors.length)return ecError(422,'Catalog validation failed',p.errors);
+            const result=parseJsonb(nk.sqlQuery('SELECT enemy_catalog_publish($1::JSONB,$2::BIGINT,$3,$4,$5::BIGINT) AS result',[JSON.stringify(p.snapshot),req.expected_revision,ctx.userId,req.note,null])[0].result);
             // Campaign admission registers its wave pack on demand. Do not block
             // the publish response while rebuilding every stage and difficulty.
             return JSON.stringify({success:true,data:Object.assign({},result,{wave_pack_warmup:{status:'on_demand'}})});
@@ -889,13 +1040,23 @@ function campaignRpc(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.
             return JSON.stringify({success:true,data:campaignResolve(doc,loaded.framework,req.difficulty_id||'normal',req.seed===undefined?269:req.seed,loaded.revision)});
         }
         if(action!=='save')return ecError(400,'Unknown operation');
-        const draft=ecRead(nk);
-        const framework=campaignFramework(draft),errors=campaignValidate(doc,framework);
-        if(errors.length)return ecError(422,'Invalid stage',errors);
         if(!/^\d{1,18}$/.test(req.expected_revision||'')||!/^\d{1,18}$/.test(req.expected_draft_revision||''))return ecError(400,'Revisions required');
-        const next=ecCopy(draft);next.metadata.campaign_stages=next.metadata.campaign_stages||{};next.metadata.campaign_stages[doc.id]={document:doc,revision:req.expected_revision};
-        const result=ecLiveEnabled(ctx)?ecProject(next):{errors:[],snapshot:null};if(result.errors.length)return ecError(422,'Content validation failed',result.errors.slice(0,30));
-        const saved=parseJsonb(nk.sqlQuery('SELECT campaign_stage_write($1::JSONB,$2,$3::BIGINT,$4,$5::JSONB,$6) AS result',[JSON.stringify(doc),req.expected_revision,req.expected_draft_revision,ctx.userId,JSON.stringify(result.snapshot),ecLiveEnabled(ctx)])[0].result);
+        const live=ecLiveEnabled(ctx);
+        let liveSnapshot:any=null;
+        if(live){
+            const light=ecReadCatalogLight(nk),projected=ecProjectCatalogLight(light);
+            if(projected.errors.length)return ecError(422,'Content validation failed',projected.errors.slice(0,30));
+            const errors=campaignValidate(doc,projected.snapshot.framework);
+            if(errors.length)return ecError(422,'Invalid stage',errors);
+            const stageDoc=ecCopy(doc);
+            stageDoc.stage_rules.wave_element_rates={};
+            for(const wave of stageDoc.waves)if(wave.element_rates)stageDoc.stage_rules.wave_element_rates[wave.id]=wave.element_rates;
+            liveSnapshot={framework:projected.snapshot.framework,campaign_stages:[stageDoc]};
+        }else{
+            const loaded=ecReadCampaignFramework(nk),errors=campaignValidate(doc,loaded.framework);
+            if(errors.length)return ecError(422,'Invalid stage',errors);
+        }
+        const saved=parseJsonb(nk.sqlQuery('SELECT campaign_stage_write($1::JSONB,$2,$3::BIGINT,$4,$5::JSONB,$6) AS result',[JSON.stringify(doc),req.expected_revision,req.expected_draft_revision,ctx.userId,live?JSON.stringify(liveSnapshot):null,live])[0].result);
         return JSON.stringify({success:true,data:saved});
     } catch(error){const message=String(error);if(message.includes('EC_CONFLICT'))return ecError(409,'Configuration changed; reload before saving');return ecError(422,'Stage operation failed; check configuration');}
 }

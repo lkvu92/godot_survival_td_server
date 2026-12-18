@@ -47,6 +47,7 @@ interface C277StaticCatalog {
     vipCfg: Record<string, unknown> | null | undefined;
     defaultHeroStates: Record<string, unknown>[];
     meridianBundle?: Record<string, any> | null;
+    heroDomainBundle?: Record<string, any> | null;
     talismanDbById?: Record<number, any>;
     validatedSpiritRoots?: any[];
     serializedAllCatalog?: Record<string, string>;
@@ -83,6 +84,15 @@ const C277_CATALOG_STAMP_SQL = `WITH stamp_calc AS MATERIALIZED (
     UNION ALL SELECT 'mrdc:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_meridian_config
     UNION ALL SELECT 'mrdl:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_meridian_constellations
     UNION ALL SELECT 'mrdn:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_meridian_nodes
+    UNION ALL SELECT 'hdc:'||(CASE WHEN to_regclass('public.game_hero_domain_config') IS NOT NULL
+                        THEN (SELECT count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_hero_domain_config)
+                        ELSE '0' END)
+    UNION ALL SELECT 'hdl:'||(CASE WHEN to_regclass('public.game_hero_domain_levels') IS NOT NULL
+                        THEN (SELECT count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_hero_domain_levels)
+                        ELSE '0' END)
+    UNION ALL SELECT 'hdk:'||(CASE WHEN to_regclass('public.game_hero_domain_kits') IS NOT NULL
+                        THEN (SELECT count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_hero_domain_kits)
+                        ELSE '0' END)
     UNION ALL SELECT 'arc:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_arcs
     UNION ALL SELECT 'stg:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_stages
     UNION ALL SELECT 'lvl:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_stage_levels
@@ -175,6 +185,7 @@ function c277BuildCatalog(nk: nkruntime.Nakama, stamp: string, rawBundle: Record
     const thanLuanCfg = thanLuanConfig(sqlReadShim);
     overlaidProgression.than_luan = thanLuanCfg;
     if (typeof mrdOverlayProgression === 'function') mrdOverlayProgression(nk, overlaidProgression);
+    if (typeof hdOverlayProgression === 'function') hdOverlayProgression(nk, overlaidProgression);
     const combatRules = economyCampaignCombatRules(overlaidProgression);
     const persistentLevelingRules = persistentLevelingValue(rawProgression.persistent_leveling);
     const combatLeveling = combatLevelingValue(rawProgression.combat_leveling);
@@ -988,7 +999,7 @@ function startRuins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
     if (!combat) return fail("RUINS_COMBAT_INVALID", "Cấu hình đấu trường Di tích chưa sẵn sàng.");
     const ticketBalance = talismanItemQuantity(items, "ruins_sweep_ticket");
     if (ticketBalance < 1) return fail("NO_RUINS_TICKET", "Không còn vé Di tích.");
-    const issued = talismanCreateStageRun(nk, userId, "stage_ruins_" + stage.id, grade.id);
+    const issued = talismanCreateStageRun(nk, userId, "stage_ruins_" + stage.id, grade.id, req.hero_id);
     const seeds = stage.boss_elements;
     const random = parseInt(issued.run.run_id.slice(0, 8), 16);
     const bossSkillMultipliers: Record<string, number> = {};
@@ -1060,9 +1071,13 @@ function ruinsCombatSnapshot(nk: nkruntime.Nakama, profile: any, items: any[], o
     const attributesBase = cpApplyEquipment(hero?.balance_x === undefined && Object.keys(stored).length ? stored : progressionHeroAttributes(nk, heroId, level),
         cpEquipped(items, catalog.items), catalog.progression.combat_power, catalog.progression.element_combat);
     const meridianSnap = typeof mrdBattleSnapshot === "function" ? mrdBattleSnapshot(nk, userId || String(profile.user_id || profile.id || ""), profile) : {};
-    const attributes = typeof mrdApplyStatsToAttributes === "function" && Object.keys(cpObject(meridianSnap.stats)).length
+    const domainSnap = typeof hdBattleSnapshot === "function" ? hdBattleSnapshot(nk, userId || String(profile.user_id || profile.id || ""), profile, heroId, level) : {};
+    const attributesMrd = typeof mrdApplyStatsToAttributes === "function" && Object.keys(cpObject(meridianSnap.stats)).length
         ? mrdApplyStatsToAttributes(attributesBase, cpObject(meridianSnap.stats), catalog.progression.element_combat, catalog.progression.combat_power)
         : attributesBase;
+    const attributes = typeof hdApplyStatsToAttributes === "function" && Object.keys(cpObject(domainSnap.self_stats)).length
+        ? hdApplyStatsToAttributes(attributesMrd, cpObject(domainSnap.self_stats), catalog.progression.element_combat, catalog.progression.combat_power)
+        : attributesMrd;
     Object.assign(attributes, thanLuanStats(profile, thanLuanConfig(nk)));
     if (!(attributes.hp > 0) || !(attributes.atk > 0) || Object.keys(attributes).some(key => !Number.isFinite(attributes[key])))
         return null;
@@ -1097,7 +1112,7 @@ function ruinsCombatSnapshot(nk: nkruntime.Nakama, profile: any, items: any[], o
             boss[key] = clampBossExtendedStat(key, baseVal + growthLevel * growVal);
         }
     }
-    return {attributes, boss_attributes:boss, arena, meridian_snapshot:meridianSnap,
+    return {attributes, boss_attributes:boss, arena, meridian_snapshot:meridianSnap, domain_snapshot:domainSnap,
         ...(hero?.balance_x !== undefined ? { hero_growth_input: {
             balance_x:cpArray(hero.balance_x), level_up_stats:cpObject(hero.level_up_stats),
             ...(Number(hero.formula_version) === 2 ? { formula_version: 2, balance_stats: cpObject(hero.balance_stats), combat_rates: cpObject(hero.combat_rates) } : {}),
@@ -1663,10 +1678,14 @@ function startTrialTower(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: n
     const attrsBase=cpApplyEquipment(demonAttributes,cpEquipped(cpArray(inv&&inv.value.items),catalog.items),
         catalog.progression.combat_power,catalog.progression.element_combat);
     const meridianSnap=typeof mrdBattleSnapshot==='function'?mrdBattleSnapshot(nk,ctx.userId,profile):{};
-    // Tâm Ma giữ nguyên base tách biệt (demonAttributes), chỉ Hero nhận chỉ số Khai Khiếu.
-    const attrs=typeof mrdApplyStatsToAttributes==='function'&&Object.keys(cpObject(meridianSnap.stats)).length
+    const domainSnap=typeof hdBattleSnapshot==='function'?hdBattleSnapshot(nk,ctx.userId,profile,req.hero_id,level):{};
+    // Tâm Ma giữ nguyên base tách biệt (demonAttributes), chỉ Hero nhận chỉ số Khai Khiếu & Lĩnh Vực.
+    const attrsMrd=typeof mrdApplyStatsToAttributes==='function'&&Object.keys(cpObject(meridianSnap.stats)).length
         ?mrdApplyStatsToAttributes(attrsBase,cpObject(meridianSnap.stats),catalog.progression.element_combat,catalog.progression.combat_power)
         :attrsBase;
+    const attrs=typeof hdApplyStatsToAttributes==='function'&&Object.keys(cpObject(domainSnap.self_stats)).length
+        ?hdApplyStatsToAttributes(attrsMrd,cpObject(domainSnap.self_stats),catalog.progression.element_combat,catalog.progression.combat_power)
+        :attrsMrd;
     Object.assign(attrs,thanLuanStats(profile,thanLuanConfig(nk)));
     if(!(attrs.hp>0)||!(attrs.atk>0)||Object.keys(attrs).some(k=>!Number.isFinite(attrs[k])))return fail('CONFIG_INVALID','Chỉ số nhân vật không hợp lệ.');
     const prep=config.preparation;
@@ -1688,10 +1707,15 @@ function startTrialTower(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: n
     const originalAffinity=demonElementProfile.affinities[hero.element]||0;
     demonElementProfile.affinities[hero.element]=demonElementProfile.affinities[demonElement]||0;
     demonElementProfile.affinities[demonElement]=originalAffinity;
-    const issued=talismanCreateStageRun(nk,ctx.userId,'stage_trial_tower','floor_'+req.floor);
+    const issued=talismanCreateStageRun(nk,ctx.userId,'stage_trial_tower','floor_'+req.floor,req.hero_id);
+    const demonBaseDomainAmpPct = req.floor >= 21 ? Math.min(90, 30 + (req.floor - 21) * 6) : 0;
+    const demonElementAffinity = Math.max(0, Math.min(400, Number(demonElementProfile.affinities[demonElement] || 0)));
+    const demonDomainAmpPct = typeof hdComputeEffectiveDomainAmp === "function"
+        ? hdComputeEffectiveDomainAmp(demonBaseDomainAmpPct, demonElementAffinity)
+        : (demonBaseDomainAmpPct > 0 ? Math.round(demonBaseDomainAmpPct * (1 + demonElementAffinity / 500) * 10000) / 10000 : 0);
     const run:any=Object.assign(issued.run,{charge_entry_on_win:true,request_id:req.request_id,floor:req.floor,hero_id:req.hero_id,skill_levels:skills,
         server_exp_multiplier_bps:progressionServerExpBps(nk),
-        attributes:attrs,than_luan:Object.assign({},profile.than_luan),meridian_snapshot:meridianSnap,stat_multiplier:status.snapshot.floors[req.floor-1].stat_multiplier,speed_multiplier:status.snapshot.floors[req.floor-1].speed_multiplier,combat_rules:Object.assign({damage_multiplier:0.5},rules),
+        attributes:attrs,than_luan:Object.assign({},profile.than_luan),meridian_snapshot:meridianSnap,domain_snapshot:domainSnap,demon_domain_amp_pct:demonDomainAmpPct,demon_base_domain_amp_pct:demonBaseDomainAmpPct,stat_multiplier:status.snapshot.floors[req.floor-1].stat_multiplier,speed_multiplier:status.snapshot.floors[req.floor-1].speed_multiplier,combat_rules:Object.assign({damage_multiplier:0.5},rules),
         ...(hero.balance_x !== undefined ? { hero_growth_input: {
             balance_x:cpArray(hero.balance_x), level_up_stats:cpObject(hero.level_up_stats),
             ...(Number(hero.formula_version) === 2 ? { formula_version: 2, balance_stats: cpObject(hero.balance_stats), combat_rates: cpObject(hero.combat_rates) } : {}),
@@ -4639,6 +4663,11 @@ const tribulationAction: nkruntime.RpcFunction = (
         const auraConfig=thanLuanConfig(nk);
         state.than_luan_snapshot=thanLuanBattleSnapshot(profile,auraConfig);
         state.meridian_snapshot=typeof mrdBattleSnapshot==='function'?mrdBattleSnapshot(nk,ctx.userId,profile):{};
+        const tribHeroRows=nk.storageRead([{collection:'player_heroes',key:'states',userId:ctx.userId}]);
+        const tribHeroId=String(profile.selected_hero_id||'hero_1');
+        const tribHeroEntry=cpArray(tribHeroRows[0]?.value?.heroes).find((h:any)=>h&&String(h.hero_id||'')===tribHeroId);
+        const tribHeroLvl=Math.max(1,Math.floor(Number(tribHeroEntry?.level||1)));
+        state.domain_snapshot=typeof hdBattleSnapshot==='function'?hdBattleSnapshot(nk,ctx.userId,profile,tribHeroId,tribHeroLvl):{};
         state.combat_items_protocol=1;
         state.start_request_id=request.request_id;
         state.in_tribulation = true; state.penalty_applied = false; profile.breakthrough = state;
@@ -4646,14 +4675,14 @@ const tribulationAction: nkruntime.RpcFunction = (
         if(operation){
             const out=economyProfileCommit(ctx,nk,operation,object.version,profile,
                 {success:true,ok:true,outcome_success:false,attempts_left:state.attempts_left,tribulation_count:state.tribulation_count,
-                    than_luan_snapshot:state.than_luan_snapshot,meridian_snapshot:state.meridian_snapshot,encounter:{id:state.encounter_id,seed:state.encounter_seed,
+                    than_luan_snapshot:state.than_luan_snapshot,meridian_snapshot:state.meridian_snapshot,domain_snapshot:state.domain_snapshot,encounter:{id:state.encounter_id,seed:state.encounter_seed,
                         ruleset_version:state.ruleset_version,skill_set:state.skill_set,server_started_at:state.started_at},profile});
             return typeof attachCombatStartBundle==='function'?attachCombatStartBundle(ctx,_logger,nk,payload,out,'tribulation'):out;
         }
         nk.storageWrite([{ collection: "player_profiles", key: "main", userId: ctx.userId, value: profile,
             permissionRead: 1, permissionWrite: 0, version: object.version }]);
         const out=JSON.stringify({ ok: true, outcome_success: false, attempts_left: state.attempts_left,
-			tribulation_count: state.tribulation_count, than_luan_snapshot: state.than_luan_snapshot, meridian_snapshot: state.meridian_snapshot, encounter: { id: state.encounter_id, seed: state.encounter_seed, ruleset_version: state.ruleset_version, skill_set: state.skill_set, server_started_at: state.started_at }, profile });
+			tribulation_count: state.tribulation_count, than_luan_snapshot: state.than_luan_snapshot, meridian_snapshot: state.meridian_snapshot, domain_snapshot: state.domain_snapshot, encounter: { id: state.encounter_id, seed: state.encounter_seed, ruleset_version: state.ruleset_version, skill_set: state.skill_set, server_started_at: state.started_at }, profile });
         return typeof attachCombatStartBundle==='function'?attachCombatStartBundle(ctx,_logger,nk,payload,out,'tribulation'):out;
     }
 

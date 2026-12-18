@@ -1,6 +1,13 @@
 {
   "contracts": [
     {
+      "id": "C318_HERO_DOMAIN_SYSTEM",
+      "version": "1.2.1",
+      "status": "ACTIVE",
+      "updated_at": "2026-12-18",
+      "contract_file": "docs/contracts/C318_HERO_DOMAIN_SYSTEM.md"
+    },
+    {
       "id": "C315_BOSS_INTERACTIVE_PASSIVES_AND_THIEN_MA_PK",
       "version": "1.0.0",
       "status": "ACTIVE",
@@ -1068,5 +1075,5 @@
       "contract_file": "docs/contracts/C306_LATE_ARC_RESILIENCE.md"
     }
   ],
-  "updated_at": "2026-12-17"
+  "updated_at": "2026-12-18"
 }

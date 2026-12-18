@@ -198,6 +198,26 @@ const server = createServer(async (request, response) => {
       return json(response, 200, result);
     }
 
+    if (request.method === "POST" && url.pathname === "/google-play/record-review") {
+      if (!authorize(request)) return json(response, 403, { ok: false, error: "forbidden" });
+      const body = await readJson(request);
+      const token = String(body.purchase_token || "");
+      const packageName = String(body.package_name || process.env.GOOGLE_PLAY_PACKAGE_NAME || "");
+      if (!token || !packageName) return json(response, 400, { ok: false, error: "invalid_request" });
+      const result = await enqueueReceipt({
+        token,
+        packageName,
+        productId: String(body.product_id || ""),
+        expectedOrderId: String(body.expected_order_id || ""),
+        expectedUserId: String(body.expected_user_id || ""),
+        key: recoveryKey(process.env.PURCHASE_RECOVERY_ENCRYPTION_KEY),
+        bridge: payload => callNakamaVerifierRpc("google_play_delivery", payload),
+        review: true,
+        reviewCode: String(body.review_code || ""),
+      });
+      return json(response, 200, { ok: true, ...result });
+    }
+
     if (request.method === "GET" && url.pathname === "/admob/ssv") {
       const result = await processAdmobCallback(request.url || "", {
         getKeys: getAdmobKeys,
@@ -252,7 +272,7 @@ async function runRecovery(){
     const key=recoveryKey(process.env.PURCHASE_RECOVERY_ENCRYPTION_KEY);
     const auth=new google.auth.GoogleAuth({scopes:['https://www.googleapis.com/auth/androidpublisher']});
     await recoverBatch({key,prepareDelivery,packageName:String(process.env.GOOGLE_PLAY_PACKAGE_NAME||''),publisher:google.androidpublisher({version:'v3',auth}),bridge:payload=>callNakamaVerifierRpc('google_play_delivery',payload)});
-  }catch(_e){console.warn('Payment recovery unavailable; durable jobs retained for retry.');}
+  }catch(err){console.warn('Payment recovery unavailable; durable jobs retained for retry:', err?.message || 'unknown');}
   finally{setTimeout(runRecovery,10000).unref();}
 }
 

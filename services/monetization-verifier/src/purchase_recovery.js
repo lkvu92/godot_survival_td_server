@@ -41,10 +41,11 @@ export function normalizePurchase(data,packageName) {
   return {state,package_name:packageName,product_id:line.productId,order_id:data.obfuscatedExternalProfileId,user_id:data.obfuscatedExternalAccountId,
     transaction_id:data.orderId,quantity,test_purchase:!!data.testPurchaseContext};
 }
-export async function enqueueReceipt({token,packageName,productId='',expectedOrderId='',expectedUserId='',purchaseOrderId='',initialPaymentState='',key,bridge,revoked=false,review=false}) {
+export async function enqueueReceipt({token,packageName,productId='',expectedOrderId='',expectedUserId='',purchaseOrderId='',initialPaymentState='',key,bridge,revoked=false,review=false,reviewCode=''}) {
   const extra={};
   if(purchaseOrderId)extra.purchase_order_id=purchaseOrderId;
   if(initialPaymentState)extra.initial_payment_state=initialPaymentState;
+  if(reviewCode)extra.review_code=reviewCode;
   return bridge({action:'enqueue',...sealToken(token,key),package_name:packageName,product_id:productId,expected_order_id:expectedOrderId,expected_user_id:expectedUserId,revoked,review,...extra});
 }
 export async function trackPendingPurchase({body,key,packageName,publisher,bridge}) {

@@ -758,6 +758,18 @@ function diagnosticRpc_admin_meridian_audit_list(ctx: nkruntime.Context, logger:
     return withRpcDiagnostics('admin_meridian_audit_list', rpcAdminMeridianAuditList)(ctx, logger, nk, payload);
 }
 
+function diagnosticRpc_admin_hero_domain_get(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_hero_domain_get', rpcAdminHeroDomainGet)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_hero_domain_save(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_hero_domain_save', rpcAdminHeroDomainSave)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_hero_domain_audit_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics('admin_hero_domain_audit_list', rpcAdminHeroDomainAuditList)(ctx, logger, nk, payload);
+}
+
 function diagnosticRpc_admin_item_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return withRpcDiagnostics('admin_item_list', rpcAdminItemList)(ctx, logger, nk, payload);
 }
@@ -1128,6 +1140,12 @@ function linkedRpc_get_meridian_state(c:nkruntime.Context,l:nkruntime.Logger,n:n
 function linkedRpc_attempt_meridian_unlock(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {
     return accountGuardedRpc('attempt_meridian_unlock',(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,rpcAttemptMeridianUnlock))(c,l,c277WithStaticCatalog(n,l),p);
 }
+function linkedRpc_get_hero_domain_state(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {
+    return accountGuardedRpc('get_hero_domain_state',(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,rpcGetHeroDomainState))(c,l,c277WithStaticCatalog(n,l),p);
+}
+function linkedRpc_attempt_hero_domain_upgrade(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string {
+    return accountGuardedRpc('attempt_hero_domain_upgrade',(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,rpcAttemptHeroDomainUpgrade))(c,l,c277WithStaticCatalog(n,l),p);
+}
 function linkedRpc_get_trial_tower_status(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return accountGuardedRpc("get_trial_tower_status", (c,l,n,p) => invokeWithVersionGate(c,l,n,p,trialTowerStatus))(ctx,logger,c277WithStaticCatalog(nk,logger),payload);
 }
@@ -1444,6 +1462,9 @@ function InitModule(
     initializer.registerRpc('admin_meridian_get', diagnosticRpc_admin_meridian_get);
     initializer.registerRpc('admin_meridian_save', diagnosticRpc_admin_meridian_save);
     initializer.registerRpc('admin_meridian_audit_list', diagnosticRpc_admin_meridian_audit_list);
+    initializer.registerRpc('admin_hero_domain_get', diagnosticRpc_admin_hero_domain_get);
+    initializer.registerRpc('admin_hero_domain_save', diagnosticRpc_admin_hero_domain_save);
+    initializer.registerRpc('admin_hero_domain_audit_list', diagnosticRpc_admin_hero_domain_audit_list);
     initializer.registerRpc('admin_item_list', diagnosticRpc_admin_item_list);
     initializer.registerRpc('admin_item_get', diagnosticRpc_admin_item_get);
     initializer.registerRpc('admin_item_update', diagnosticRpc_admin_item_update);
@@ -1485,6 +1506,7 @@ function InitModule(
     if (schemaBootstrap) createSpiritRootTables(nk);
     if (schemaBootstrap) createThanLuanTables(nk);
     if (schemaBootstrap) createMeridianTables(nk);
+    if (schemaBootstrap) createHeroDomainTables(nk);
     if (schemaBootstrap) createEnemyCatalogTables(nk);
     // C119: content migrations are explicit operator actions, never startup repair.
     if (schemaBootstrap) createMonetizationTables(nk, logger);
@@ -1591,6 +1613,8 @@ function InitModule(
     initializer.registerRpc("upgrade_than_luan", linkedRpc_upgrade_than_luan);
     initializer.registerRpc("get_meridian_state", linkedRpc_get_meridian_state);
     initializer.registerRpc("attempt_meridian_unlock", linkedRpc_attempt_meridian_unlock);
+    initializer.registerRpc("get_hero_domain_state", linkedRpc_get_hero_domain_state);
+    initializer.registerRpc("attempt_hero_domain_upgrade", linkedRpc_attempt_hero_domain_upgrade);
     initializer.registerRpc("get_trial_tower_status", linkedRpc_get_trial_tower_status);
     initializer.registerRpc("get_ruins_status", linkedRpc_get_ruins_status);
     initializer.registerRpc("thien_dao_status", linkedRpc_thien_dao_status);

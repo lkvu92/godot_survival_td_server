@@ -136,7 +136,10 @@ function thienDaoChallengeRewardsValid(value:any):boolean {
       &&loss?.heavenly_crystal_quantity===50&&loss?.law_fragment_quantity===50
       &&win?.exp_bps===10000&&win?.talisman_fragment_quantity?.min===100
       &&win?.talisman_fragment_quantity?.max===100&&win?.element_stone_quantity===200
-      &&win?.heavenly_crystal_quantity===200&&win?.law_fragment_quantity===200;
+      &&win?.heavenly_crystal_quantity===200&&win?.law_fragment_quantity===200
+      &&(value.domain_stone_item_id===undefined
+        ||(value.domain_stone_item_id==='domain_stone'
+          &&loss?.domain_stone_quantity===50&&win?.domain_stone_quantity===200));
 }
 
 const thienDaoStatus:nkruntime.RpcFunction=(ctx,logger,nk,payload)=>{
@@ -217,10 +220,17 @@ function thienDaoBuildCombat(nk:nkruntime.Nakama,userId:string,heroId:string):an
         : cpObject(state.current_attribute);
     const base=cpApplyEquipment(heroBase,equipped,
         catalog.progression.combat_power,catalog.progression.element_combat);
+    const heroLevel=Math.max(1,typeof progressionMaxHeroLevel==='function'
+        ?Math.min(progressionMaxHeroLevel(nk),Number(state.level)||1)
+        :Number(state.level)||1);
+    const domain=typeof hdBattleSnapshot==='function'?hdBattleSnapshot(nk,userId,profile,heroId,heroLevel):{};
     const meridian=typeof mrdBattleSnapshot==='function'?mrdBattleSnapshot(nk,userId,profile):{};
-    const attributes=typeof mrdApplyStatsToAttributes==='function'&&Object.keys(cpObject(meridian.stats)).length
+    const attributesMrd=typeof mrdApplyStatsToAttributes==='function'&&Object.keys(cpObject(meridian.stats)).length
         ?mrdApplyStatsToAttributes(base,cpObject(meridian.stats),
             catalog.progression.element_combat,catalog.progression.combat_power):base;
+    const attributes=typeof hdApplyStatsToAttributes==='function'&&Object.keys(cpObject(domain.self_stats)).length
+        ?hdApplyStatsToAttributes(attributesMrd,cpObject(domain.self_stats),
+            catalog.progression.element_combat,catalog.progression.combat_power):attributesMrd;
     const lawConfig=thanLuanConfig(nk);
     Object.assign(attributes,thanLuanStats(profile,lawConfig));
     if(!(Number(attributes.hp)>0)||!(Number(attributes.atk)>0)
@@ -233,9 +243,6 @@ function thienDaoBuildCombat(nk:nkruntime.Nakama,userId:string,heroId:string):an
         ...(Number(hero.formula_version) === 2 ? {formula_version:2,combat_rates:cpObject(hero.combat_rates),balance_stats:cpObject(hero.balance_stats)} : {}),
         ...(cpArray(hero.balance_x).length ? {balance_x:cpArray(hero.balance_x)} : {}),
         starting_skills:startingSkills,skill_pool:skillPool};
-    const heroLevel=Math.max(1,typeof progressionMaxHeroLevel==='function'
-        ?Math.min(progressionMaxHeroLevel(nk),Number(state.level)||1)
-        :Number(state.level)||1);
     let prep:any={};
     try{prep=readContentConfig(nk,'trial_tower')?.preparation||{};}catch(_e){prep={};}
     const combatLevel=Number(prep.combat_level)||20;
@@ -249,7 +256,7 @@ function thienDaoBuildCombat(nk:nkruntime.Nakama,userId:string,heroId:string):an
     return {hero_state:state,hero_definition:definition,equipped_items:rawEquipped,
         element_profile:elementProfile,law_state:cpObject(profile.than_luan),
         meridian_progress:cpObject(profile.meridian_progress),
-        attributes,skill_levels:{[starting]:1},meridian_snapshot:meridian,
+        attributes,skill_levels:{[starting]:1},meridian_snapshot:meridian,domain_snapshot:domain,
         than_luan_snapshot:thanLuanBattleSnapshot(profile,lawConfig),
         hero_level:heroLevel,combat_level:combatLevel,upgrade_count:upgradeCount,
         countdown_sec:countdownSec,draft_catalog:draftCatalog,
@@ -544,10 +551,15 @@ function verifyThienDaoEnvelopeReport(fightRow:any,report:any):{verdict:'accepte
         if(!Array.isArray(row)||row.length!==2||row[0]!==index+1||row[1]!==talismanId
           ||equipped.length!==1)return reject('INVALID_TALISMAN_CAST_TRACE');
     }
-    if(otherHits>Math.max(32,(castCount+talismans.length)*32))
+    const domainSnap=build?.domain_snapshot&&Number(build.domain_snapshot.level)>=1?build.domain_snapshot:null;
+    const domainPulses=domainSnap?Math.ceil(report.elapsed_ms/(Math.max(0.5,Number(domainSnap.pulse_interval_sec)||1.5)*1000))+2:0;
+    const domainHit=domainSnap?thienDaoDamageCore({raw_damage:Number(attrs.atk)*1.25,attack_element:String(domainSnap.element||'neutral'),
+      outgoing_bonus:1,defense_ignore_pct:0.5,crit_damage_bonus:1},attacker,defender,profile,{},matrix,31,0):null;
+    const domainBudget=domainSnap&&domainHit&&!domainHit.error&&Number.isFinite(domainHit.damage)?domainPulses*domainHit.damage*3:0;
+    if(otherHits>Math.max(32,(castCount+talismans.length)*32)+domainPulses*4)
         return reject('ENVELOPE_HIT_RATE');
     const talismanBudget=talismanId?talismans.length*basic.damage*32:0;
-    const plausible=Math.ceil((basic.damage*basicHits+skillBudget+talismanBudget)*2);
+    const plausible=Math.ceil((basic.damage*basicHits+skillBudget+talismanBudget+domainBudget)*2);
     const releaseCap=Math.max(1,Math.ceil(sharedMax*0.02));
     const acceptedCap=Math.min(plausible,releaseCap);
     if(total>acceptedCap*2)return reject('ENVELOPE_HARD_LIMIT');
@@ -863,6 +875,7 @@ function verifyThienDaoFinishReport(fightRow:any,report:any):{verdict:'accepted'
     if(expectedBossHp!==null&&(!Number.isSafeInteger(expectedBossHp)||expectedBossHp<=0))
         return {verdict:'rejected',validatedDamage:0,reasonCodes:['INVALID_REPORT_SCHEMA']};
     let totalCeiling=0;
+    const domainId=typeof build?.domain_snapshot?.domain_id==='string'?build.domain_snapshot.domain_id:'';
     for(const event of report.events){
         if(!event||typeof event!=='object'||Array.isArray(event)||event.actor!=='hero'||event.target!=='boss'
           ||!Number.isSafeInteger(event.t_ms)||event.t_ms<lastTime||event.t_ms>report.elapsed_ms
@@ -872,7 +885,7 @@ function verifyThienDaoFinishReport(fightRow:any,report:any):{verdict:'accepted'
           ||event.pre_local_hp-event.post_local_hp!==event.damage
           ||(expectedBossHp!==null&&event.pre_local_hp!==expectedBossHp)
           ||typeof event.action_id!=='string'||!/^[a-zA-Z0-9_]{1,80}$/.test(event.action_id)
-          ||(heroPool.length>0&&event.action_id!=='basic'&&!heroPool.includes(event.action_id)
+          ||(heroPool.length>0&&event.action_id!=='basic'&&event.action_id!==domainId&&!heroPool.includes(event.action_id)
             &&!frozenTalismanSkills.includes(event.action_id))) {
             return {verdict:'rejected',validatedDamage:0,reasonCodes:['INVALID_REPORT_SCHEMA']};
         }
@@ -1058,6 +1071,8 @@ function thienDaoGrantChallengeReward(ctx:nkruntime.Context,nk:nkruntime.Nakama,
     const items=[{item_id:fragmentId,quantity},{item_id:stoneId,quantity:rule.element_stone_quantity},
       {item_id:config.heavenly_crystal_item_id,quantity:rule.heavenly_crystal_quantity},
       {item_id:config.law_fragment_item_id,quantity:rule.law_fragment_quantity}];
+    if(typeof config.domain_stone_item_id==='string'&&config.domain_stone_item_id&&Number.isSafeInteger(rule.domain_stone_quantity)&&rule.domain_stone_quantity>0)
+      items.push({item_id:config.domain_stone_item_id,quantity:rule.domain_stone_quantity});
     const command={fight_id:fightId,outcome,exp,items};
     const requestId='tdr_'+fightId.replace(/-/g,'');
     const operation=economyProfileBegin(ctx,nk,'thien_dao_reward',JSON.stringify({request_id:requestId}),command);
@@ -1434,7 +1449,7 @@ const SERVER_READ_ONLY_RPCS = [
     'get_daily_pack_status', 'get_element_upgrade_state', 'get_talisman_upgrade_state',
     'get_monetization_status', 'get_leaderboard_records', 'get_player_avatars',
     'get_stage_plan', 'get_sweep_options', 'preview_sweep', 'get_than_luan_state',
-    'get_meridian_state', 'get_trial_tower_status', 'get_ruins_status', 'thien_dao_status',
+    'get_meridian_state', 'get_hero_domain_state', 'get_trial_tower_status', 'get_ruins_status', 'thien_dao_status',
     'mail_summary', 'mail_list', 'daily_checkin_status', 'event_list',
     'get_weekly_leaderboard_rewards', 'get_game_config'
 ];

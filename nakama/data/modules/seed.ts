@@ -1368,6 +1368,14 @@ const seedCompileRequest: nkruntime.RpcFunction = (
             return JSON.stringify({ success: true, table: "meridian", inserted: mBundle.nodes.length });
         }
 
+        case "hero_domains": {
+            const hdErr = hdValidateBundle(data.hero_domains_bundle || data);
+            if (hdErr) return JSON.stringify({ error: hdErr, code: 422 });
+            const hdBundle = hdNormalizeBundle(data.hero_domains_bundle || data);
+            hdSaveBundleToDb(nk, hdBundle, ctx.userId || "http-key-seed");
+            return JSON.stringify({ success: true, table: "hero_domains", inserted: hdBundle.levels.length });
+        }
+
         default:
             return JSON.stringify({ error: `Unknown table: ${table}` });
     }

@@ -472,17 +472,27 @@ function talismanUpgradeQuote(nk: nkruntime.Nakama, level: number, items: any[],
 
 function talismanServerNowMs(): number { return Date.now(); }
 
-function talismanCreateStageRun(nk: nkruntime.Nakama, userId: string, stageId: string, difficultyId: string): any {
+function talismanCreateStageRun(nk: nkruntime.Nakama, userId: string, stageId: string, difficultyId: string, heroId?: string): any {
     const auraProfile=nk.storageRead([{collection:'player_profiles',key:'main',userId}])[0];
     const auraConfig=thanLuanConfig(nk);
     const thanLuanSnapshot=auraProfile?thanLuanBattleSnapshot(auraProfile.value,auraConfig):{};
     const meridianSnapshot=auraProfile&&typeof mrdBattleSnapshot==='function'?mrdBattleSnapshot(nk,userId,cpObject(auraProfile.value)):{};
     const objects = nk.storageRead([
         { collection: "player_inventory", key: "items", userId },
-        { collection: "player_stage_runs", key: "active", userId }
+        { collection: "player_stage_runs", key: "active", userId },
+        { collection: "player_heroes", key: "states", userId }
     ]);
     const inventoryObject = objects.find((entry: any) => entry.collection === "player_inventory");
     const previousRun = objects.find((entry: any) => entry.collection === "player_stage_runs");
+    const heroesObject = objects.find((entry: any) => entry.collection === "player_heroes");
+    const profileObj = auraProfile ? cpObject(auraProfile.value) : {};
+    const selectedHeroId = heroId || String(profileObj.selected_hero_id || "hero_1");
+    const heroStates: any[] = heroesObject && Array.isArray(heroesObject.value?.heroes) ? heroesObject.value.heroes : [];
+    const matchedHero = heroStates.find((h: any) => h && String(h.hero_id || "") === selectedHeroId);
+    const heroLevel = Math.max(1, Math.floor(Number(matchedHero?.level || 1)));
+    const domainSnapshot = auraProfile && typeof hdBattleSnapshot === "function"
+        ? hdBattleSnapshot(nk, userId, profileObj, selectedHeroId, heroLevel)
+        : {};
     const inventoryValue = inventoryObject ? talismanJsonObject(inventoryObject.value) : { items: [] };
     const items: any[] = Array.isArray(inventoryValue.items) ? inventoryValue.items : [];
     const equipped = items.find((entry: any) => entry && entry.is_equipped === true
@@ -516,7 +526,7 @@ function talismanCreateStageRun(nk: nkruntime.Nakama, userId: string, stageId: s
         // rejects impossible instant-win reports using server-owned stage data.
         min_win_duration_ms: Math.min(120000, Math.max(3000, waveCount * 1500)),
         cast_seq: 0, talisman_uses: 0, last_talisman_cast_at_ms: 0,
-        ad_card_rerolls_used: 0, than_luan_snapshot:thanLuanSnapshot, meridian_snapshot:meridianSnapshot, talisman
+        ad_card_rerolls_used: 0, than_luan_snapshot:thanLuanSnapshot, meridian_snapshot:meridianSnapshot, domain_snapshot:domainSnapshot, talisman
     };
 	return { run, version: previousRun ? previousRun.version : "*" };
 }
@@ -736,8 +746,26 @@ const talismanAction: nkruntime.RpcFunction = (ctx, _logger, nk, payload): strin
 	let charmConsumed = false;
     const talismanId = Math.max(0, Math.floor(Number(req.talisman_id || 0)));
     const itemId = `talisman_${talismanId}`;
-    let target = items.find((entry: any) => entry && String(entry.item_id || "") === itemId && typeof entry.instance_id === "string" && entry.instance_id.length > 0)
-        || items.find((entry: any) => entry && String(entry.item_id || "") === itemId);
+    let targetIndex = -1;
+    if (talismanId > 0) {
+        for (let i = 0; i < items.length; i++) {
+            const entry = items[i];
+            if (entry && String(entry.item_id || "") === itemId && typeof entry.instance_id === "string" && entry.instance_id.length > 0) {
+                targetIndex = i;
+                break;
+            }
+        }
+        if (targetIndex < 0) {
+            for (let i = 0; i < items.length; i++) {
+                const entry = items[i];
+                if (entry && String(entry.item_id || "") === itemId) {
+                    targetIndex = i;
+                    break;
+                }
+            }
+        }
+    }
+    let target = targetIndex >= 0 ? items[targetIndex] : undefined;
 	const requestId = String(req.request_id || "");
 	const isItemRequest = action === "buy_material" || action === "reroll_talent";
 	const requestedQuantity = req.quantity === undefined ? 1 : Number(req.quantity);
@@ -855,27 +883,30 @@ const talismanAction: nkruntime.RpcFunction = (ctx, _logger, nk, payload): strin
         items.push(target);
 		if (requestId) handledRequestIds.push(requestId);
     } else if (action === "equip") {
-        if (talismanId > 0 && !target) return JSON.stringify({ success: false, message: "Chưa sở hữu Pháp Bảo này" });
-        for (const entry of items) {
+        if (talismanId > 0 && (targetIndex < 0 || !target)) return JSON.stringify({ success: false, message: "Chưa sở hữu Pháp Bảo này" });
+        if (talismanId > 0 && Number(target.quantity) !== 1) return JSON.stringify({ success: false, message: "Dữ liệu Pháp Bảo không hợp lệ" });
+        for (let i = 0; i < items.length; i++) {
+            const entry = items[i];
             if (!entry || typeof entry !== "object") continue;
-            if (/^talisman_[0-9]+$/.test(String(entry.item_id || ""))) {
-                entry.is_equipped = talismanId > 0 && entry === target;
+            if (/^talisman_[1-9][0-9]*$/.test(String(entry.item_id || ""))) {
+                entry.is_equipped = talismanId > 0 && i === targetIndex;
             } else if (Object.prototype.hasOwnProperty.call(entry, "is_equipped")) {
                 delete entry.is_equipped;
             }
         }
         if (talismanId > 0 && target && Number(target.quantity) === 1) {
-            const needId = typeof target.instance_id !== "string" || !target.instance_id.length;
-            const needDur = !Object.prototype.hasOwnProperty.call(target, "durability") || target.durability === undefined;
-            const needLvl = !Object.prototype.hasOwnProperty.call(target, "level") || target.level === undefined;
+            const needId = typeof target.instance_id !== "string" || !target.instance_id.length || target.instance_id.length > 160;
+            const needDur = !Object.prototype.hasOwnProperty.call(target, "durability") || !Number.isSafeInteger(target.durability) || target.durability < 0 || target.durability > 100;
+            const needLvl = !Object.prototype.hasOwnProperty.call(target, "level") || !Number.isSafeInteger(target.level) || target.level < 1;
             if (needId || needDur || needLvl) {
                 const catRows = nk.sqlQuery("SELECT attributes FROM game_items WHERE id = $1 AND category = 'talisman'", [itemId]);
                 if (catRows.length === 0) return JSON.stringify({ success: false, message: "Không tìm thấy Pháp Bảo trong danh mục" });
                 const catAttrs = talismanJsonObject(catRows[0].attributes);
                 if (needId) {
                     const existingIds = new Set<string>();
-                    for (const entry of items) {
-                        if (entry && entry !== target && typeof entry.instance_id === "string" && entry.instance_id.length > 0) {
+                    for (let i = 0; i < items.length; i++) {
+                        const entry = items[i];
+                        if (entry && i !== targetIndex && typeof entry.instance_id === "string" && entry.instance_id.length > 0) {
                             existingIds.add(entry.instance_id);
                         }
                     }
@@ -883,7 +914,7 @@ const talismanAction: nkruntime.RpcFunction = (ctx, _logger, nk, payload): strin
                     const prefix = scope ? `${scope.serverId}:g${scope.generation}:` : "";
                     let candidate = `legacy:${prefix}${ctx.userId}:${itemId}`;
                     if (candidate.length > 160 || existingIds.has(candidate)) {
-                        let seq = Math.max(0, items.indexOf(target));
+                        let seq = Math.max(0, targetIndex);
                         do {
                             candidate = `talisman_${ctx.userId}_${Date.now()}_${seq++}`;
                         } while (existingIds.has(candidate));
@@ -897,6 +928,13 @@ const talismanAction: nkruntime.RpcFunction = (ctx, _logger, nk, payload): strin
                 }
                 if (needLvl) target.level = 1;
             }
+        }
+        let equippedCount = 0;
+        for (let i = 0; i < items.length; i++) {
+            if (items[i] && items[i].is_equipped === true) equippedCount++;
+        }
+        if (equippedCount !== (talismanId > 0 ? 1 : 0)) {
+            return JSON.stringify({ success: false, message: "Không thể đồng bộ trạng thái trang bị Pháp Bảo" });
         }
     } else {
         if (!target) return JSON.stringify({ success: false, message: "Chưa sở hữu Pháp Bảo này" });

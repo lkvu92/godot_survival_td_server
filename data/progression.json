@@ -946,6 +946,20 @@
           "currency": "gems",
           "price": 300,
           "quantity": 1
+        },
+        {
+          "item_id": "domain_enhance_charm",
+          "category": "charms",
+          "currency": "gold",
+          "price": 75000,
+          "quantity": 1
+        },
+        {
+          "item_id": "domain_enhance_charm",
+          "category": "charms",
+          "currency": "gems",
+          "price": 300,
+          "quantity": 1
         }
       ]
     },

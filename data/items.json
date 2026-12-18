@@ -4343,5 +4343,50 @@
       "success_rate_multiplier": 1.5,
       "can_sell": false
     }
+  },
+  {
+    "id": "domain_stone",
+    "display_name": "Ý Cảnh Chi Thạch",
+    "description": "Tinh thạch ngưng tụ từ pháp tắc thiên địa ở cảnh giới Đại Thừa, dùng để khai mở và nâng cấp Lĩnh Vực của Tướng từ cấp 70.",
+    "rarity": "epic",
+    "icon_id": "domain_stone",
+    "order": 67,
+    "category": "material",
+    "stackable": true,
+    "max_stack": 999999,
+    "expires_after_hours": 0,
+    "tags": [
+      "domain",
+      "upgrade",
+      "material"
+    ],
+    "attributes": {
+      "upgrade_context": "domain",
+      "can_sell": false
+    }
+  },
+  {
+    "id": "domain_enhance_charm",
+    "display_name": "Ý Cảnh Phù",
+    "description": "Tăng thêm 50% tỷ lệ thành công hiện có cho một lần nâng cấp Lĩnh Vực, tối đa 100%. Phù bị tiêu hao dù nâng cấp thất bại.",
+    "rarity": "rare",
+    "icon_id": "domain_enhance_charm",
+    "order": 68,
+    "category": "consumable",
+    "stackable": true,
+    "max_stack": 999999,
+    "expires_after_hours": 0,
+    "tags": [
+      "domain",
+      "upgrade",
+      "success_charm",
+      "consumable",
+      "charm"
+    ],
+    "attributes": {
+      "upgrade_context": "domain",
+      "success_rate_multiplier": 1.5,
+      "can_sell": false
+    }
   }
 ]

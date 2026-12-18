@@ -470712,6 +470712,13 @@
           "base_quantity": 15,
           "group": "rune",
           "weight": 0.2
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 2,
+          "max_qty": 5,
+          "drop_rate": 0.3,
+          "base_quantity": 5
         }
       ],
       "boss_loot_table": [],
@@ -470797,6 +470804,13 @@
           "max_qty": 8,
           "drop_rate": 0.3,
           "base_quantity": 8
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 4,
+          "max_qty": 9,
+          "drop_rate": 0.45,
+          "base_quantity": 9
         }
       ],
       "boss_loot_table": [],
@@ -470882,6 +470896,13 @@
           "max_qty": 12,
           "drop_rate": 0.45,
           "base_quantity": 12
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 6,
+          "max_qty": 15,
+          "drop_rate": 0.65,
+          "base_quantity": 15
         }
       ],
       "boss_loot_table": [],
@@ -470960,6 +470981,13 @@
           "base_quantity": 15,
           "group": "rune",
           "weight": 0.2
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 2,
+          "max_qty": 5,
+          "drop_rate": 0.3,
+          "base_quantity": 5
         }
       ],
       "boss_loot_table": [],
@@ -471045,6 +471073,13 @@
           "max_qty": 8,
           "drop_rate": 0.3,
           "base_quantity": 8
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 4,
+          "max_qty": 9,
+          "drop_rate": 0.45,
+          "base_quantity": 9
         }
       ],
       "boss_loot_table": [],
@@ -471130,6 +471165,13 @@
           "max_qty": 12,
           "drop_rate": 0.45,
           "base_quantity": 12
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 6,
+          "max_qty": 15,
+          "drop_rate": 0.65,
+          "base_quantity": 15
         }
       ],
       "boss_loot_table": [],
@@ -471208,6 +471250,13 @@
           "base_quantity": 15,
           "group": "rune",
           "weight": 0.2
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 2,
+          "max_qty": 5,
+          "drop_rate": 0.3,
+          "base_quantity": 5
         }
       ],
       "boss_loot_table": [],
@@ -471293,6 +471342,13 @@
           "max_qty": 8,
           "drop_rate": 0.3,
           "base_quantity": 8
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 4,
+          "max_qty": 9,
+          "drop_rate": 0.45,
+          "base_quantity": 9
         }
       ],
       "boss_loot_table": [],
@@ -471378,6 +471434,13 @@
           "max_qty": 12,
           "drop_rate": 0.45,
           "base_quantity": 12
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 6,
+          "max_qty": 15,
+          "drop_rate": 0.65,
+          "base_quantity": 15
         }
       ],
       "boss_loot_table": [],
@@ -471456,6 +471519,13 @@
           "base_quantity": 15,
           "group": "rune",
           "weight": 0.2
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 2,
+          "max_qty": 5,
+          "drop_rate": 0.3,
+          "base_quantity": 5
         }
       ],
       "boss_loot_table": [],
@@ -471541,6 +471611,13 @@
           "max_qty": 8,
           "drop_rate": 0.3,
           "base_quantity": 8
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 4,
+          "max_qty": 9,
+          "drop_rate": 0.45,
+          "base_quantity": 9
         }
       ],
       "boss_loot_table": [],
@@ -471626,6 +471703,13 @@
           "max_qty": 12,
           "drop_rate": 0.45,
           "base_quantity": 12
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 6,
+          "max_qty": 15,
+          "drop_rate": 0.65,
+          "base_quantity": 15
         }
       ],
       "boss_loot_table": [],
@@ -471704,6 +471788,13 @@
           "base_quantity": 15,
           "group": "rune",
           "weight": 0.2
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 2,
+          "max_qty": 5,
+          "drop_rate": 0.3,
+          "base_quantity": 5
         }
       ],
       "boss_loot_table": [
@@ -471765,6 +471856,13 @@
           "max_qty": 1,
           "drop_rate": 0.5,
           "base_quantity": 1
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 2,
+          "max_qty": 5,
+          "drop_rate": 0.3,
+          "base_quantity": 5
         }
       ],
       "gold_reward": 1770,
@@ -471849,6 +471947,13 @@
           "max_qty": 8,
           "drop_rate": 0.3,
           "base_quantity": 8
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 4,
+          "max_qty": 9,
+          "drop_rate": 0.45,
+          "base_quantity": 9
         }
       ],
       "boss_loot_table": [
@@ -471910,6 +472015,13 @@
           "max_qty": 15,
           "drop_rate": 1,
           "base_quantity": 15
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 4,
+          "max_qty": 9,
+          "drop_rate": 0.45,
+          "base_quantity": 9
         }
       ],
       "gold_reward": 3983,
@@ -471994,6 +472106,13 @@
           "max_qty": 12,
           "drop_rate": 0.45,
           "base_quantity": 12
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 6,
+          "max_qty": 15,
+          "drop_rate": 0.65,
+          "base_quantity": 15
         }
       ],
       "boss_loot_table": [
@@ -472079,6 +472198,13 @@
               "probability": 0.1
             }
           ]
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 6,
+          "max_qty": 15,
+          "drop_rate": 0.65,
+          "base_quantity": 15
         }
       ],
       "gold_reward": 6195,
@@ -472156,6 +472282,13 @@
           "base_quantity": 15,
           "group": "rune",
           "weight": 0.2
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 2,
+          "max_qty": 5,
+          "drop_rate": 0.3,
+          "base_quantity": 5
         }
       ],
       "boss_loot_table": [],
@@ -472241,6 +472374,13 @@
           "max_qty": 8,
           "drop_rate": 0.3,
           "base_quantity": 8
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 4,
+          "max_qty": 9,
+          "drop_rate": 0.45,
+          "base_quantity": 9
         }
       ],
       "boss_loot_table": [],
@@ -472326,6 +472466,13 @@
           "max_qty": 12,
           "drop_rate": 0.45,
           "base_quantity": 12
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 6,
+          "max_qty": 15,
+          "drop_rate": 0.65,
+          "base_quantity": 15
         }
       ],
       "boss_loot_table": [],
@@ -472404,6 +472551,13 @@
           "base_quantity": 15,
           "group": "rune",
           "weight": 0.2
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 2,
+          "max_qty": 5,
+          "drop_rate": 0.3,
+          "base_quantity": 5
         }
       ],
       "boss_loot_table": [],
@@ -472489,6 +472643,13 @@
           "max_qty": 8,
           "drop_rate": 0.3,
           "base_quantity": 8
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 4,
+          "max_qty": 9,
+          "drop_rate": 0.45,
+          "base_quantity": 9
         }
       ],
       "boss_loot_table": [],
@@ -472574,6 +472735,13 @@
           "max_qty": 12,
           "drop_rate": 0.45,
           "base_quantity": 12
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 6,
+          "max_qty": 15,
+          "drop_rate": 0.65,
+          "base_quantity": 15
         }
       ],
       "boss_loot_table": [],
@@ -472652,6 +472820,13 @@
           "base_quantity": 15,
           "group": "rune",
           "weight": 0.2
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 2,
+          "max_qty": 5,
+          "drop_rate": 0.3,
+          "base_quantity": 5
         }
       ],
       "boss_loot_table": [],
@@ -472737,6 +472912,13 @@
           "max_qty": 8,
           "drop_rate": 0.3,
           "base_quantity": 8
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 4,
+          "max_qty": 9,
+          "drop_rate": 0.45,
+          "base_quantity": 9
         }
       ],
       "boss_loot_table": [],
@@ -472822,6 +473004,13 @@
           "max_qty": 12,
           "drop_rate": 0.45,
           "base_quantity": 12
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 6,
+          "max_qty": 15,
+          "drop_rate": 0.65,
+          "base_quantity": 15
         }
       ],
       "boss_loot_table": [],
@@ -472900,6 +473089,13 @@
           "base_quantity": 15,
           "group": "rune",
           "weight": 0.2
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 2,
+          "max_qty": 5,
+          "drop_rate": 0.3,
+          "base_quantity": 5
         }
       ],
       "boss_loot_table": [],
@@ -472985,6 +473181,13 @@
           "max_qty": 8,
           "drop_rate": 0.3,
           "base_quantity": 8
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 4,
+          "max_qty": 9,
+          "drop_rate": 0.45,
+          "base_quantity": 9
         }
       ],
       "boss_loot_table": [],
@@ -473070,6 +473273,13 @@
           "max_qty": 12,
           "drop_rate": 0.45,
           "base_quantity": 12
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 6,
+          "max_qty": 15,
+          "drop_rate": 0.65,
+          "base_quantity": 15
         }
       ],
       "boss_loot_table": [],
@@ -473148,6 +473358,13 @@
           "base_quantity": 15,
           "group": "rune",
           "weight": 0.2
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 2,
+          "max_qty": 5,
+          "drop_rate": 0.3,
+          "base_quantity": 5
         }
       ],
       "boss_loot_table": [
@@ -473209,6 +473426,13 @@
           "max_qty": 10,
           "drop_rate": 1,
           "base_quantity": 10
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 8,
+          "max_qty": 25,
+          "drop_rate": 1.0,
+          "base_quantity": 25
         }
       ],
       "gold_reward": 1980,
@@ -473293,6 +473517,13 @@
           "max_qty": 8,
           "drop_rate": 0.3,
           "base_quantity": 8
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 4,
+          "max_qty": 9,
+          "drop_rate": 0.45,
+          "base_quantity": 9
         }
       ],
       "boss_loot_table": [
@@ -473353,6 +473584,13 @@
           "min_qty": 3,
           "max_qty": 25,
           "drop_rate": 1,
+          "base_quantity": 25
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 8,
+          "max_qty": 25,
+          "drop_rate": 1.0,
           "base_quantity": 25
         }
       ],
@@ -473438,6 +473676,13 @@
           "max_qty": 12,
           "drop_rate": 0.45,
           "base_quantity": 12
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 6,
+          "max_qty": 15,
+          "drop_rate": 0.65,
+          "base_quantity": 15
         }
       ],
       "boss_loot_table": [
@@ -473554,6 +473799,13 @@
               "probability": 0.1
             }
           ]
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 8,
+          "max_qty": 25,
+          "drop_rate": 1.0,
+          "base_quantity": 25
         }
       ],
       "gold_reward": 6930,
@@ -473631,6 +473883,13 @@
           "base_quantity": 15,
           "group": "rune",
           "weight": 0.2
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 2,
+          "max_qty": 5,
+          "drop_rate": 0.3,
+          "base_quantity": 5
         }
       ],
       "boss_loot_table": [],
@@ -473716,6 +473975,13 @@
           "max_qty": 8,
           "drop_rate": 0.3,
           "base_quantity": 8
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 4,
+          "max_qty": 9,
+          "drop_rate": 0.45,
+          "base_quantity": 9
         }
       ],
       "boss_loot_table": [],
@@ -473801,6 +474067,13 @@
           "max_qty": 12,
           "drop_rate": 0.45,
           "base_quantity": 12
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 6,
+          "max_qty": 15,
+          "drop_rate": 0.65,
+          "base_quantity": 15
         }
       ],
       "boss_loot_table": [],
@@ -473879,6 +474152,13 @@
           "base_quantity": 15,
           "group": "rune",
           "weight": 0.2
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 2,
+          "max_qty": 5,
+          "drop_rate": 0.3,
+          "base_quantity": 5
         }
       ],
       "boss_loot_table": [],
@@ -473964,6 +474244,13 @@
           "max_qty": 8,
           "drop_rate": 0.3,
           "base_quantity": 8
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 4,
+          "max_qty": 9,
+          "drop_rate": 0.45,
+          "base_quantity": 9
         }
       ],
       "boss_loot_table": [],
@@ -474049,6 +474336,13 @@
           "max_qty": 12,
           "drop_rate": 0.45,
           "base_quantity": 12
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 6,
+          "max_qty": 15,
+          "drop_rate": 0.65,
+          "base_quantity": 15
         }
       ],
       "boss_loot_table": [],
@@ -474127,6 +474421,13 @@
           "base_quantity": 15,
           "group": "rune",
           "weight": 0.2
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 2,
+          "max_qty": 5,
+          "drop_rate": 0.3,
+          "base_quantity": 5
         }
       ],
       "boss_loot_table": [],
@@ -474212,6 +474513,13 @@
           "max_qty": 8,
           "drop_rate": 0.3,
           "base_quantity": 8
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 4,
+          "max_qty": 9,
+          "drop_rate": 0.45,
+          "base_quantity": 9
         }
       ],
       "boss_loot_table": [],
@@ -474297,6 +474605,13 @@
           "max_qty": 12,
           "drop_rate": 0.45,
           "base_quantity": 12
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 6,
+          "max_qty": 15,
+          "drop_rate": 0.65,
+          "base_quantity": 15
         }
       ],
       "boss_loot_table": [],
@@ -474375,6 +474690,13 @@
           "base_quantity": 15,
           "group": "rune",
           "weight": 0.2
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 2,
+          "max_qty": 5,
+          "drop_rate": 0.3,
+          "base_quantity": 5
         }
       ],
       "boss_loot_table": [],
@@ -474460,6 +474782,13 @@
           "max_qty": 8,
           "drop_rate": 0.3,
           "base_quantity": 8
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 4,
+          "max_qty": 9,
+          "drop_rate": 0.45,
+          "base_quantity": 9
         }
       ],
       "boss_loot_table": [],
@@ -474545,6 +474874,13 @@
           "max_qty": 12,
           "drop_rate": 0.45,
           "base_quantity": 12
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 6,
+          "max_qty": 15,
+          "drop_rate": 0.65,
+          "base_quantity": 15
         }
       ],
       "boss_loot_table": [],
@@ -474623,6 +474959,13 @@
           "base_quantity": 15,
           "group": "rune",
           "weight": 0.2
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 2,
+          "max_qty": 5,
+          "drop_rate": 0.3,
+          "base_quantity": 5
         }
       ],
       "boss_loot_table": [
@@ -474684,6 +475027,13 @@
           "max_qty": 1,
           "drop_rate": 0.5,
           "base_quantity": 1
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 2,
+          "max_qty": 5,
+          "drop_rate": 0.3,
+          "base_quantity": 5
         }
       ],
       "gold_reward": 1770,
@@ -474768,6 +475118,13 @@
           "max_qty": 8,
           "drop_rate": 0.3,
           "base_quantity": 8
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 4,
+          "max_qty": 9,
+          "drop_rate": 0.45,
+          "base_quantity": 9
         }
       ],
       "boss_loot_table": [
@@ -474829,6 +475186,13 @@
           "max_qty": 15,
           "drop_rate": 1,
           "base_quantity": 15
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 4,
+          "max_qty": 9,
+          "drop_rate": 0.45,
+          "base_quantity": 9
         }
       ],
       "gold_reward": 3983,
@@ -474913,6 +475277,13 @@
           "max_qty": 12,
           "drop_rate": 0.45,
           "base_quantity": 12
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 6,
+          "max_qty": 15,
+          "drop_rate": 0.65,
+          "base_quantity": 15
         }
       ],
       "boss_loot_table": [
@@ -474998,6 +475369,13 @@
               "probability": 0.1
             }
           ]
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 6,
+          "max_qty": 15,
+          "drop_rate": 0.65,
+          "base_quantity": 15
         }
       ],
       "gold_reward": 6195,
@@ -475075,6 +475453,13 @@
           "base_quantity": 15,
           "group": "rune",
           "weight": 0.2
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 2,
+          "max_qty": 5,
+          "drop_rate": 0.3,
+          "base_quantity": 5
         }
       ],
       "boss_loot_table": [],
@@ -475160,6 +475545,13 @@
           "max_qty": 8,
           "drop_rate": 0.3,
           "base_quantity": 8
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 4,
+          "max_qty": 9,
+          "drop_rate": 0.45,
+          "base_quantity": 9
         }
       ],
       "boss_loot_table": [],
@@ -475245,6 +475637,13 @@
           "max_qty": 12,
           "drop_rate": 0.45,
           "base_quantity": 12
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 6,
+          "max_qty": 15,
+          "drop_rate": 0.65,
+          "base_quantity": 15
         }
       ],
       "boss_loot_table": [],
@@ -475323,6 +475722,13 @@
           "base_quantity": 15,
           "group": "rune",
           "weight": 0.2
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 2,
+          "max_qty": 5,
+          "drop_rate": 0.3,
+          "base_quantity": 5
         }
       ],
       "boss_loot_table": [],
@@ -475408,6 +475814,13 @@
           "max_qty": 8,
           "drop_rate": 0.3,
           "base_quantity": 8
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 4,
+          "max_qty": 9,
+          "drop_rate": 0.45,
+          "base_quantity": 9
         }
       ],
       "boss_loot_table": [],
@@ -475493,6 +475906,13 @@
           "max_qty": 12,
           "drop_rate": 0.45,
           "base_quantity": 12
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 6,
+          "max_qty": 15,
+          "drop_rate": 0.65,
+          "base_quantity": 15
         }
       ],
       "boss_loot_table": [],
@@ -475571,6 +475991,13 @@
           "base_quantity": 15,
           "group": "rune",
           "weight": 0.2
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 2,
+          "max_qty": 5,
+          "drop_rate": 0.3,
+          "base_quantity": 5
         }
       ],
       "boss_loot_table": [],
@@ -475656,6 +476083,13 @@
           "max_qty": 8,
           "drop_rate": 0.3,
           "base_quantity": 8
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 4,
+          "max_qty": 9,
+          "drop_rate": 0.45,
+          "base_quantity": 9
         }
       ],
       "boss_loot_table": [],
@@ -475741,6 +476175,13 @@
           "max_qty": 12,
           "drop_rate": 0.45,
           "base_quantity": 12
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 6,
+          "max_qty": 15,
+          "drop_rate": 0.65,
+          "base_quantity": 15
         }
       ],
       "boss_loot_table": [],
@@ -475819,6 +476260,13 @@
           "base_quantity": 15,
           "group": "rune",
           "weight": 0.2
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 2,
+          "max_qty": 5,
+          "drop_rate": 0.3,
+          "base_quantity": 5
         }
       ],
       "boss_loot_table": [],
@@ -475904,6 +476352,13 @@
           "max_qty": 8,
           "drop_rate": 0.3,
           "base_quantity": 8
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 4,
+          "max_qty": 9,
+          "drop_rate": 0.45,
+          "base_quantity": 9
         }
       ],
       "boss_loot_table": [],
@@ -475989,6 +476444,13 @@
           "max_qty": 12,
           "drop_rate": 0.45,
           "base_quantity": 12
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 6,
+          "max_qty": 15,
+          "drop_rate": 0.65,
+          "base_quantity": 15
         }
       ],
       "boss_loot_table": [],
@@ -476067,6 +476529,13 @@
           "base_quantity": 15,
           "group": "rune",
           "weight": 0.2
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 2,
+          "max_qty": 5,
+          "drop_rate": 0.3,
+          "base_quantity": 5
         }
       ],
       "boss_loot_table": [
@@ -476128,6 +476597,13 @@
           "max_qty": 10,
           "drop_rate": 1,
           "base_quantity": 10
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 8,
+          "max_qty": 25,
+          "drop_rate": 1.0,
+          "base_quantity": 25
         }
       ],
       "gold_reward": 1980,
@@ -476212,6 +476688,13 @@
           "max_qty": 8,
           "drop_rate": 0.3,
           "base_quantity": 8
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 4,
+          "max_qty": 9,
+          "drop_rate": 0.45,
+          "base_quantity": 9
         }
       ],
       "boss_loot_table": [
@@ -476272,6 +476755,13 @@
           "min_qty": 3,
           "max_qty": 25,
           "drop_rate": 1,
+          "base_quantity": 25
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 8,
+          "max_qty": 25,
+          "drop_rate": 1.0,
           "base_quantity": 25
         }
       ],
@@ -476357,6 +476847,13 @@
           "max_qty": 12,
           "drop_rate": 0.45,
           "base_quantity": 12
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 6,
+          "max_qty": 15,
+          "drop_rate": 0.65,
+          "base_quantity": 15
         }
       ],
       "boss_loot_table": [
@@ -476473,6 +476970,13 @@
               "probability": 0.1
             }
           ]
+        },
+        {
+          "item_id": "domain_stone",
+          "min_qty": 8,
+          "max_qty": 25,
+          "drop_rate": 1.0,
+          "base_quantity": 25
         }
       ],
       "gold_reward": 6930,
