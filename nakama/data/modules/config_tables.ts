@@ -307,7 +307,25 @@ function createGameConfigTables(nk: nkruntime.Nakama, logger: nkruntime.Logger) 
         )
     `, []);
     try {
-        nk.sqlExec("ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS element TEXT DEFAULT 'metal'", []);
+        nk.sqlExec(`
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS element TEXT DEFAULT 'metal';
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS item_id TEXT;
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS skill_id TEXT;
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS category TEXT;
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS quality TEXT;
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS severe_repair_item_id TEXT;
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS stat_growth JSONB;
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS max_battle_uses INT;
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS durability_cost_per_cast INT;
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS durability_cost_per_battle INT;
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS repair_cost_per_point INT;
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS severe_repair_item_quantity INT;
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS active BOOLEAN NOT NULL DEFAULT TRUE;
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS sort_order INT NOT NULL DEFAULT 0;
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS skill_name TEXT NOT NULL DEFAULT '';
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS skill_description TEXT NOT NULL DEFAULT '';
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS base_stats JSONB NOT NULL DEFAULT '{}';
+        `, []);
     } catch (e) {
     }
 

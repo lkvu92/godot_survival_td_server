@@ -654,6 +654,14 @@ function diagnosticRpc_admin_order_fulfill(ctx: nkruntime.Context, logger: nkrun
     return withRpcDiagnostics("admin_order_fulfill", rpcAdminOrderFulfill)(ctx, logger, nk, payload);
 }
 
+function diagnosticRpc_admin_recovery_jobs_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_recovery_jobs_list", rpcAdminRecoveryJobsList)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_recovery_job_reverify(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_recovery_job_reverify", rpcAdminRecoveryJobReverify)(ctx, logger, nk, payload);
+}
+
 function diagnosticRpc_google_play_delivery(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return withRpcDiagnostics("google_play_delivery", googlePlayDelivery)(ctx, logger, nk, payload);
 }
@@ -1243,6 +1251,7 @@ function linkedRpc_enter_server(c:nkruntime.Context,l:nkruntime.Logger,n:nkrunti
 function linkedRpc_create_character(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc('create_character',createServerCharacter)(c,l,c277WithStaticCatalog(n),p);}
 function linkedRpc_iap_claim(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc('iap_claim',(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,iapClaim))(c,l,c277WithStaticCatalog(n,l),p);}
 function linkedRpc_resolve_purchase_order(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc('resolve_purchase_order',resolvePurchaseOrder)(c,l,n,p);}
+function linkedRpc_iap_track_pending_purchase(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc('iap_track_pending_purchase',iapTrackPendingPurchase)(c,l,n,p);}
 
 function InitModule(
     ctx: nkruntime.Context,
@@ -1407,6 +1416,8 @@ function InitModule(
     initializer.registerRpc("admin_order_get", diagnosticRpc_admin_order_get);
     initializer.registerRpc("admin_order_recovery_get", diagnosticRpc_admin_order_recovery_get);
     initializer.registerRpc("admin_order_fulfill", diagnosticRpc_admin_order_fulfill);
+    initializer.registerRpc("admin_recovery_jobs_list", diagnosticRpc_admin_recovery_jobs_list);
+    initializer.registerRpc("admin_recovery_job_reverify", diagnosticRpc_admin_recovery_job_reverify);
     initializer.registerRpc("google_play_delivery", diagnosticRpc_google_play_delivery);
     initializer.registerRpc("admin_ad_reward_list", diagnosticRpc_admin_ad_reward_list);
     initializer.registerRpc("admin_reconciliation_report", diagnosticRpc_admin_reconciliation_report);
@@ -1480,6 +1491,7 @@ function InitModule(
     if (schemaBootstrap) createSeedInitializationTables(nk);
     initializer.registerRpc("iap_claim", linkedRpc_iap_claim);
     initializer.registerRpc("resolve_purchase_order", linkedRpc_resolve_purchase_order);
+    initializer.registerRpc("iap_track_pending_purchase", linkedRpc_iap_track_pending_purchase);
     if (schemaBootstrap) createAccountLinkTables(nk);
     if (schemaBootstrap) createSingleLoginTable(nk);
     if (schemaBootstrap) createAccountIdentityTables(nk);

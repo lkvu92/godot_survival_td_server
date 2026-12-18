@@ -1443,7 +1443,7 @@ const SERVER_READ_ONLY_RPCS = [
 // This guard is activated explicitly when migration has completed; config always validates context.
 function serverAdmissionRpc(id: string, handler: nkruntime.RpcFunction): nkruntime.RpcFunction {
     const accountOnly=['compliance_access','health_heartbeat','session_status','admin_exp_test_access','admin_test_access','account_password_status','setup_account_password','google_link_status',
-      'prepare_google_link','confirm_google_link','save_compliance_profile','get_compliance_profile','seed_game_data','publish_config_release','resolve_purchase_order'];
+      'prepare_google_link','confirm_google_link','save_compliance_profile','get_compliance_profile','seed_game_data','publish_config_release','resolve_purchase_order','iap_track_pending_purchase'];
     if (id==='gift_code_admin' || accountOnly.indexOf(id)>=0 || (id.indexOf('admin_server_')===0 || id.indexOf('admin_thien_dao_')===0 || id.indexOf('mail_admin_')===0) || id==='list_servers'||id==='list_my_characters'||id==='enter_server'||id==='thien_dao_unsubscribe'||id==='thien_dao_announcement_unsubscribe') return handler;
     const bootstrapHandler=handler;
     if(typeof economyAdmittedRpc==='function')handler=economyAdmittedRpc(id,handler);

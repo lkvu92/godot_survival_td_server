@@ -466,7 +466,7 @@ function isAppVersionExemptRpc(id: string): boolean {
         "account_identity_status", "account_password_status", "setup_account_password", "google_link_status",
         "prepare_google_link", "confirm_google_link", "compliance_access", "save_compliance_profile",
         "get_compliance_profile", "account_history", "request_account_deletion", "cancel_account_deletion",
-        "resolve_purchase_order", "admob_ssv_confirm", "google_play_rtdn_confirm"
+        "resolve_purchase_order", "iap_track_pending_purchase", "admob_ssv_confirm", "google_play_rtdn_confirm"
     ].indexOf(id) >= 0;
 }
 

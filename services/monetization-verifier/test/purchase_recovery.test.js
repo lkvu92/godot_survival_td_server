@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {recoveryKey,sealToken,openToken,normalizePurchase,validatePushIdentity,enqueueNotification,recoverJob} from '../src/purchase_recovery.js';
+import {recoveryKey,sealToken,openToken,normalizePurchase,validatePushIdentity,enqueueNotification,recoverJob,trackPendingPurchase,inspectJob,expireCheckouts} from '../src/purchase_recovery.js';
 const key=Buffer.alloc(32,9),token='synthetic-purchase-token',pkg='fixture.game';
 const purchased={purchaseStateContext:{purchaseState:'PURCHASED'},productLineItem:[{productId:'sku',productOfferDetails:{quantity:1}}],orderId:'GPA.fixture',obfuscatedExternalAccountId:'buyer',obfuscatedExternalProfileId:'order'};
 test('AES-GCM survives restart; tampering, swapped identity and missing key fail closed',()=>{
@@ -85,4 +85,72 @@ test('missing or mismatched original order cannot reach storage or provider fina
       }});
     assert.deepEqual(events,[['apply',true],['retry',undefined]]);
   }
+});
+
+test('PENDING purchase preserves authoritative bindings and trackPendingPurchase verifies owner before enqueueing',async()=>{
+  const pendingPayload={
+    purchaseStateContext:{purchaseState:'PENDING'},
+    productLineItem:[{productId:'remove_ads_30d'}],
+    obfuscatedExternalAccountId:'buyer-1',
+    obfuscatedExternalProfileId:'order-pending-1',
+  };
+  const normalized=normalizePurchase(pendingPayload,pkg);
+  assert.deepEqual(normalized,{state:'PENDING',package_name:pkg,product_id:'remove_ads_30d',order_id:'order-pending-1',user_id:'buyer-1'});
+
+  const bridgeCalls=[];
+  const publisher={purchases:{productsv2:{getproductpurchasev2:async()=>({data:pendingPayload})}}};
+  const bridge=async body=>{bridgeCalls.push(body);return {success:true,queued:true,job_status:'retry',payment_state:'PENDING'};};
+
+  // Ownership mismatch must fail closed and never enqueue.
+  const wrongOwner=await trackPendingPurchase({body:{user_id:'other-user',package_name:pkg,purchase_token:token,product_id:'remove_ads_30d'},key,packageName:pkg,publisher,bridge});
+  assert.equal(wrongOwner.verified,false);
+  assert.equal(wrongOwner.reason,'OWNERSHIP_MISMATCH');
+  assert.equal(bridgeCalls.length,0);
+
+  // Order mismatch must fail closed and never enqueue.
+  const wrongOrder=await trackPendingPurchase({body:{user_id:'buyer-1',package_name:pkg,purchase_token:token,purchase_order_id:'other-order'},key,packageName:pkg,publisher,bridge});
+  assert.equal(wrongOrder.verified,false);
+  assert.equal(wrongOrder.reason,'ORDER_MISMATCH');
+  assert.equal(bridgeCalls.length,0);
+
+  // Valid PENDING receipt seals token and enqueues with initial_payment_state='PENDING' and bound purchase_order_id.
+  const tracked=await trackPendingPurchase({body:{user_id:'buyer-1',package_name:pkg,purchase_token:token,purchase_order_id:'order-pending-1'},key,packageName:pkg,publisher,bridge});
+  assert.equal(tracked.verified,true);
+  assert.equal(tracked.state,'PENDING');
+  assert.equal(tracked.purchase_order_id,'order-pending-1');
+  assert.equal(bridgeCalls.length,1);
+  assert.equal(bridgeCalls[0].action,'enqueue');
+  assert.equal(bridgeCalls[0].initial_payment_state,'PENDING');
+  assert.equal(bridgeCalls[0].purchase_order_id,'order-pending-1');
+  assert.equal(openToken(bridgeCalls[0],key),token);
+
+  // CANCELLED receipt must not enqueue a delivery job.
+  bridgeCalls.length=0;
+  const canceledPub={purchases:{productsv2:{getproductpurchasev2:async()=>({data:{...pendingPayload,purchaseStateContext:{purchaseState:'CANCELLED'}}})}}};
+  const canceled=await trackPendingPurchase({body:{user_id:'buyer-1',package_name:pkg,purchase_token:token},key,packageName:pkg,publisher:canceledPub,bridge});
+  assert.equal(canceled.verified,true);
+  assert.equal(canceled.state,'CANCELED');
+  assert.equal(bridgeCalls.length,0);
+});
+
+test('inspectJob returns redacted Google state without leaking plaintext token and expireCheckouts delegates to bridge',async()=>{
+  const sealed=sealToken(token,key);
+  const publisher={purchases:{
+    productsv2:{getproductpurchasev2:async()=>({data:{...purchased,testPurchaseContext:{},productLineItem:[{productId:'sku',productOfferDetails:{quantity:1,refundableQuantity:1}}]}})},
+    products:{get:async()=>({data:{purchaseState:0,acknowledgementState:1,consumptionState:0}})},
+  }};
+  const info=await inspectJob({job:{...sealed,package_name:pkg,product_id:'sku'},key,packageName:pkg,publisher});
+  assert.equal(info.ok,true);
+  assert.equal(info.state,'PURCHASED');
+  assert.equal(info.order_id,'order');
+  assert.equal(info.user_id,'buyer');
+  assert.equal(info.acknowledgement_state,1);
+  assert.equal(info.consumption_state,0);
+  assert.equal(info.test_purchase,true);
+  assert(!JSON.stringify(info).includes(token),'inspectJob must never leak raw token');
+
+  let sweepReq=null;
+  const res=await expireCheckouts({limit:50,bridge:async b=>{sweepReq=b;return {success:true,expired_count:2};}});
+  assert.deepEqual(sweepReq,{action:'expire_checkouts',limit:50});
+  assert.equal(res.expired_count,2);
 });

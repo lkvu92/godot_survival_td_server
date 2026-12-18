@@ -14,7 +14,7 @@ Trong nhánh chiến dịch dùng sổ giao dịch, `resource_rpc.ts` gọi `tal
 
 Kho ghi nhận món đầu ngày 07/12. Ngày 13/12 lúc 18:44:11 giờ Việt Nam, resource_ledger ghi mail_claim tăng talisman_23 thêm 1 lên 2. Trong cùng cửa sổ hai giây, duy nhất biên nhận player_mail_deliveries có talisman_23 thuộc gift_code. Chế tạo kiểm tra quyền sở hữu nhưng hàm cấp vật phẩm không cộng dồn của thư trước đây thêm dòng mới mỗi lần.
 
-C284 v1.2.0 chặn cấp trùng theo item_id trong cùng kho nhân vật. Thư có món trùng giữ nguyên toàn bộ phần thưởng chưa nhận và vẫn chịu hạn nhận. Không tự chuyển đổi hay xoá bản cũ. Kiểm thử test_mailbox_runtime.cjs đạt, gồm nhận lại thư, hai thư cùng món, thư kèm vàng, nhiều bản trong một thư và các hàm cấp chung. Build thành công. Bộ static dừng tại test_campaign_levelled.cjs vì tên màn stage_3_01 khác bản migration. Chưa khởi động lại Nakama để nạp bản mới.
+C284 v1.2.0 chặn cấp trùng theo item_id trong cùng kho nhân vật. C284 v1.3.0 thay thế việc từ chối thư bằng quy đổi từng bản trùng thành số mảnh cần ghép cùng loại tại thời điểm nhận. Tỷ lệ local là 100 mảnh, thử nghiệm mức 75 cũng đạt. Thư, mua trực tiếp, sự kiện và điểm danh trả về phần thưởng thực nhận. Nếu cấu hình ghép không hợp lệ, thư vẫn chưa nhận. Không tự chuyển đổi hay xoá bản cũ. Kiểm thử test_mailbox_runtime.cjs đạt, gồm nhận lại thư, hai thư cùng món, thư kèm vàng, nhiều bản trong một thư và các hàm cấp chung. Build thành công. Bộ static dừng tại test_campaign_levelled.cjs vì tên màn stage_3_01 khác bản migration. Chưa khởi động lại Nakama để nạp bản mới.
 
 ## Kiểm thử
 

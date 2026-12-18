@@ -4,7 +4,7 @@ import { google } from "googleapis";
 import { integrityVerifier } from "./integrity.js";
 import { syncFinancialBatch } from "./play_financials.js";
 import { processAdmobCallback, ssvErrorReason, ssvErrorStatus } from "./admob_ssv.js";
-import { recoveryKey, enqueueReceipt, validatePushIdentity, enqueueNotification, recoverBatch } from "./purchase_recovery.js";
+import { recoveryKey, enqueueReceipt, validatePushIdentity, enqueueNotification, recoverBatch, trackPendingPurchase, inspectJob, expireCheckouts } from "./purchase_recovery.js";
 
 import { preparedStore } from './prepared_store.js';
 
@@ -173,6 +173,31 @@ const server = createServer(async (request, response) => {
       return json(response, 200, await verifyPlayPurchase(await readJson(request)));
     }
 
+    if (request.method === "POST" && url.pathname === "/google-play/track-pending") {
+      if (!authorize(request)) return json(response, 403, { verified: false, error: "forbidden" });
+      const auth = new google.auth.GoogleAuth({ scopes: ["https://www.googleapis.com/auth/androidpublisher"] });
+      const result = await trackPendingPurchase({
+        body: await readJson(request),
+        key: recoveryKey(process.env.PURCHASE_RECOVERY_ENCRYPTION_KEY),
+        packageName: String(process.env.GOOGLE_PLAY_PACKAGE_NAME || ""),
+        publisher: google.androidpublisher({ version: "v3", auth }),
+        bridge: payload => callNakamaVerifierRpc("google_play_delivery", payload),
+      });
+      return json(response, 200, result);
+    }
+
+    if (request.method === "POST" && url.pathname === "/google-play/inspect") {
+      if (!authorize(request)) return json(response, 403, { ok: false, error: "forbidden" });
+      const auth = new google.auth.GoogleAuth({ scopes: ["https://www.googleapis.com/auth/androidpublisher"] });
+      const result = await inspectJob({
+        job: await readJson(request),
+        key: recoveryKey(process.env.PURCHASE_RECOVERY_ENCRYPTION_KEY),
+        packageName: String(process.env.GOOGLE_PLAY_PACKAGE_NAME || ""),
+        publisher: google.androidpublisher({ version: "v3", auth }),
+      });
+      return json(response, 200, result);
+    }
+
     if (request.method === "GET" && url.pathname === "/admob/ssv") {
       const result = await processAdmobCallback(request.url || "", {
         getKeys: getAdmobKeys,
@@ -218,6 +243,7 @@ server.listen(port, () => {
   console.log(`Monetization verifier listening on :${port}`);
   setTimeout(runFinancialSync, 5000).unref();
   setTimeout(runRecovery, 1000).unref();
+  setTimeout(runCheckoutExpirySweep, 15000).unref();
 });
 
 async function runRecovery(){
@@ -228,4 +254,12 @@ async function runRecovery(){
     await recoverBatch({key,prepareDelivery,packageName:String(process.env.GOOGLE_PLAY_PACKAGE_NAME||''),publisher:google.androidpublisher({version:'v3',auth}),bridge:payload=>callNakamaVerifierRpc('google_play_delivery',payload)});
   }catch(_e){console.warn('Payment recovery unavailable; durable jobs retained for retry.');}
   finally{setTimeout(runRecovery,10000).unref();}
+}
+
+async function runCheckoutExpirySweep(){
+  try{
+    if(process.env.CHECKOUT_EXPIRY_SWEEP_ENABLED!=='true')return;
+    await expireCheckouts({limit:100,bridge:payload=>callNakamaVerifierRpc('google_play_delivery',payload)});
+  }catch(_e){console.warn('Checkout expiry sweep unavailable; retry scheduled.');}
+  finally{setTimeout(runCheckoutExpirySweep,300000).unref();}
 }

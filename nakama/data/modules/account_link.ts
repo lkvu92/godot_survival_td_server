@@ -188,7 +188,7 @@ function createAccountLinkTables(nk: nkruntime.Nakama): void {
                 ON CONFLICT(user_id) DO UPDATE SET no_ads_expires_at=GREATEST(NOW(),COALESCE(player_monetization_entitlements.no_ads_expires_at,NOW()))+make_interval(secs=>remaining_seconds),source='account_link',updated_at=NOW();
             UPDATE player_monetization_entitlements SET no_ads_expires_at=NOW(),updated_at=NOW() WHERE user_id=l.id::TEXT;
         END IF;
-        UPDATE monetization_purchase_orders SET status='expired',updated_at=NOW() WHERE user_id IN(a.id::TEXT,b.id::TEXT) AND status='pending' AND expires_at<=NOW();
+        UPDATE monetization_purchase_orders SET status='expired',checkout_state='EXPIRED',checkout_closed_at=COALESCE(checkout_closed_at,NOW()),checkout_close_reason=CASE WHEN checkout_close_reason='' THEN 'account_link_expired' ELSE checkout_close_reason END,updated_at=NOW() WHERE user_id IN(a.id::TEXT,b.id::TEXT) AND status='pending' AND expires_at<=NOW();
         UPDATE monetization_purchase_orders SET user_id=w.id::TEXT WHERE user_id=l.id::TEXT;
         UPDATE monetization_purchases SET user_id=w.id::TEXT WHERE user_id=l.id::TEXT;
         UPDATE player_vip_credits SET user_id=w.id::TEXT WHERE user_id=l.id::TEXT;
@@ -572,7 +572,10 @@ function createMultiAccountLinkFunctions(nk:nkruntime.Nakama):void {
       IF COALESCE(a.google_id,'')<>'' AND COALESCE(b.google_id,'')<>'' AND a.google_id<>b.google_id THEN RAISE EXCEPTION 'GOOGLE_CONFLICT'; END IF;
       IF EXISTS(SELECT 1 FROM unnest(ARRAY['custom_id','apple_id','facebook_id','facebook_instant_game_id','gamecenter_id','steam_id']) k
         WHERE COALESCE(to_jsonb(l)->>k,'')<>'') THEN RAISE EXCEPTION 'OTHER_PROVIDER_REQUIRES_SUPPORT'; END IF;
-      IF EXISTS(SELECT 1 FROM monetization_purchase_orders WHERE user_id IN(a.id::TEXT,b.id::TEXT) AND status='pending')
+      IF EXISTS(SELECT 1 FROM monetization_purchase_orders o WHERE o.user_id IN(a.id::TEXT,b.id::TEXT) AND o.status='pending'
+          AND ((COALESCE(o.checkout_state,'OPEN')='OPEN' AND o.expires_at>NOW()) OR o.validated_at IS NOT NULL
+            OR EXISTS(SELECT 1 FROM payment_delivery_jobs j WHERE (j.purchase_order_id=o.id OR j.expected_order_id=o.id) AND j.status IN ('queued','processing','retry','delivered'))))
+        OR EXISTS(SELECT 1 FROM payment_delivery_jobs j WHERE j.expected_user_id IN(a.id::TEXT,b.id::TEXT) AND j.status IN ('queued','processing','retry','delivered'))
         OR EXISTS(SELECT 1 FROM monetization_ad_rewards WHERE user_id IN(a.id::TEXT,b.id::TEXT) AND status IN('prepared','verified'))
         OR EXISTS(SELECT 1 FROM storage WHERE user_id IN(a.id,b.id) AND collection='player_profiles' AND value->'sweep'->>'status' IN ('running','cancelling','blocked'))
         OR EXISTS(SELECT 1 FROM storage WHERE user_id IN(a.id,b.id) AND collection='player_combat_items' AND COALESCE((value->>'closed')::BOOLEAN,FALSE)=FALSE)

@@ -52,7 +52,12 @@ const keepAlive=setInterval(()=>{},1000);
 
   const runSeed=()=>execFileSync('python',['-B',path.join(root,'nakama/seed_all.py')],{encoding:'utf8',timeout:120000,
     env:{...process.env,NAKAMA_URL:base,NAKAMA_SEED_URL:'',NAKAMA_HTTP_KEY:'c271-test-key',NAKAMA_SEED_TIMEOUT:'90'}});
-  assert(runSeed().includes('committed atomically'));
+  try {
+    assert(runSeed().includes('committed atomically'));
+  } catch (seedErr) {
+    console.error('Nakama logs on seed failure:\n' + docker(['logs', '--tail', '40', app]));
+    throw seedErr;
+  }
   sql(`UPDATE remote_config_releases SET snapshot=jsonb_set(snapshot,'{system,payment_enabled}','false');
     INSERT INTO game_servers(server_id,display_name,status,allow_new_characters,config_version) SELECT 's001','C271 fixture','open',TRUE,MAX(config_version) FROM remote_config_releases;
     INSERT INTO player_characters(account_id,server_id,generation,status) VALUES('${uid}','s001',1,'ready');
@@ -442,6 +447,161 @@ const keepAlive=setInterval(()=>{},1000);
       console.log('PASS C309 concurrent refund and claim, first waiter:',claimFirst?'claim':'refund');
     }
 
+  }
+
+  // === C271 v1.2.0: Checkout Lifecycle, Truthful Enqueue, Granular Review, Sweep & TC01-TC13 ===
+  if(!archive){
+    // Enable payments in remote_config_releases so create_purchase_order can be tested natively.
+    sql(`UPDATE remote_config_releases SET snapshot=jsonb_set(snapshot,'{system,payment_enabled}','true');`);
+    // Ensure remove_ads_30d and remove_ads_permanent exist and are active in fixture DB.
+    sql(`UPDATE game_store_products SET active=TRUE WHERE product_id IN ('remove_ads_30d','remove_ads_permanent');`);
+
+    // TC01 + TC07: Concurrent create_purchase_order converges on 1 OPEN order, and retry <24h reuses it.
+    const cpo=(product_id)=>call('create_purchase_order',{server_id:'s001',generation:1,product_id,platform:'android'});
+    const concurrent=await Promise.all([cpo('remove_ads_30d'),cpo('remove_ads_30d'),cpo('remove_ads_30d'),cpo('remove_ads_30d')]);
+    assert(concurrent.every(r=>r.status==='success'),JSON.stringify(concurrent));
+    const openIds=new Set(concurrent.map(r=>r.data.purchase_order_id));
+    assert.equal(openIds.size,1,'TC07: concurrent create_purchase_order must converge on one order');
+    const firstOpenId=[...openIds][0];
+    const reused=await cpo('remove_ads_30d');
+    assert.equal(reused.status,'success');
+    assert.equal(reused.data.purchase_order_id,firstOpenId,'TC01: valid <24h open checkout reused');
+    assert.equal(reused.data.checkout_state,'OPEN');
+    console.log('PASS TC01 & TC07: concurrent checkout convergence and valid <24h checkout reuse');
+
+    // TC02: Expired checkout >24h with NO payment evidence is closed (EXPIRED) and replaced by 1 new OPEN order.
+    sql(`UPDATE monetization_purchase_orders SET expires_at=NOW()-INTERVAL '2 hours' WHERE id='${firstOpenId}'`);
+    const replacement=await cpo('remove_ads_30d');
+    assert.equal(replacement.status,'success',JSON.stringify(replacement));
+    const secondOpenId=replacement.data.purchase_order_id;
+    assert.notEqual(secondOpenId,firstOpenId,'TC02: expired unpaid checkout must not be reused');
+    assert.equal(sql(`SELECT status||'|'||checkout_state||'|'||checkout_close_reason FROM monetization_purchase_orders WHERE id='${firstOpenId}'`),
+      'pending|EXPIRED|checkout_timeout','TC02: old order keeps status=pending and transitions checkout_state=EXPIRED');
+    console.log('PASS TC02: expired unpaid checkout closed to EXPIRED and 1 fresh order opened');
+
+    // TC03 (part A): Checkout >24h WITH active Google PENDING job must NOT expire or create a 2nd order.
+    const pendingTokHash=hash('tc03-pending');
+    const enqPend=await bridge({action:'enqueue',token_hash:pendingTokHash,encrypted_token:'v1.aXY=.dGFn.Y2lwaGVydGV4dA==',
+      package_name:'vn.fixture.test',product_id:'remove_ads_30d',expected_order_id:secondOpenId,expected_user_id:uid,
+      purchase_order_id:secondOpenId,initial_payment_state:'PENDING'});
+    assert.equal(enqPend.success,true);assert.equal(enqPend.queued,true);assert.equal(enqPend.payment_state,'PENDING');
+    sql(`UPDATE monetization_purchase_orders SET expires_at=NOW()-INTERVAL '3 hours' WHERE id='${secondOpenId}'`);
+    const sweepProtected=await bridge({action:'expire_checkouts',limit:100});
+    assert.equal(sweepProtected.success,true);
+    assert.equal(sql(`SELECT checkout_state FROM monetization_purchase_orders WHERE id='${secondOpenId}'`),'OPEN','TC03: sweep must not expire checkout with active PENDING job');
+    const retryWhilePending=await cpo('remove_ads_30d');
+    assert.equal(retryWhilePending.status,'success');
+    assert.equal(retryWhilePending.data.purchase_order_id,secondOpenId,'TC03: must not create second order during Google PENDING');
+    assert.equal(retryWhilePending.data.payment_pending,true);
+    assert.equal(retryWhilePending.data.payment_state,'PENDING');
+
+    // TC03 (part B) + TC13: Late Google PURCHASED on EXPIRED checkout (firstOpenId) still delivers & adds 30d,
+    // and then secondOpenId settling PURCHASED adds another exact 30d!
+    const noAdsBeforeTc13=Number(sql(`SELECT COALESCE(EXTRACT(EPOCH FROM no_ads_expires_at)::BIGINT,0) FROM player_monetization_entitlements WHERE user_id='${uid}'`));
+    const lateTokHash=hash('tc03-late');
+    const enqLate=await bridge({action:'enqueue',token_hash:lateTokHash,encrypted_token:'v1.aXY=.dGFn.Y2lwaGVydGV4dA==',
+      package_name:'vn.fixture.test',product_id:'remove_ads_30d',expected_order_id:firstOpenId,expected_user_id:uid});
+    assert.equal(enqLate.success,true);assert.equal(enqLate.queued,true);
+    const tc03Batch=await lease();
+    const lateJob=tc03Batch.find(x=>x.token_hash===lateTokHash);assert(lateJob);
+    const firstPendPoll=tc03Batch.find(x=>x.token_hash===pendingTokHash);assert(firstPendPoll);
+    // Simulate worker polling Google while secondOpenId is still PENDING -> keeps retry without granting.
+    assert.equal((await apply(firstPendPoll,{state:'PENDING',package_name:'vn.fixture.test',order_id:secondOpenId,user_id:uid,product_id:'remove_ads_30d'})).delivered,false);
+    const lateApplied=await apply(lateJob,{state:'PURCHASED',package_name:'vn.fixture.test',product_id:'remove_ads_30d',
+      order_id:firstOpenId,user_id:uid,transaction_id:'GPA.tc03.late',quantity:1,test_purchase:false});
+    assert.equal(lateApplied.delivered,true,'TC03: late PURCHASED on checkout_state=EXPIRED must still deliver original order');
+    assert.equal(sql(`SELECT status||'|'||checkout_state FROM monetization_purchase_orders WHERE id='${firstOpenId}'`),'fulfilled|CLOSED');
+    assert.equal((await bridge({action:'finalized',token_hash:lateTokHash,lease_id:lateJob.lease_id})).success,true);
+    const noAdsAfterFirst30d=Number(sql(`SELECT EXTRACT(EPOCH FROM no_ads_expires_at)::BIGINT FROM player_monetization_entitlements WHERE user_id='${uid}'`));
+    assert(noAdsAfterFirst30d-noAdsBeforeTc13>=30*86400-5,'TC13: first 30d pack adds 30 days');
+
+    // Settle secondOpenId from PENDING -> PURCHASED
+    sql(`UPDATE payment_delivery_jobs SET next_attempt_at=NOW() WHERE token_hash='${pendingTokHash}'`);
+    const pendJob=(await lease()).find(x=>x.token_hash===pendingTokHash);assert(pendJob);
+    const pendApplied=await apply(pendJob,{state:'PURCHASED',package_name:'vn.fixture.test',product_id:'remove_ads_30d',
+      order_id:secondOpenId,user_id:uid,transaction_id:'GPA.tc13.second',quantity:1,test_purchase:false});
+    assert.equal(pendApplied.delivered,true);
+    assert.equal((await bridge({action:'finalized',token_hash:pendingTokHash,lease_id:pendJob.lease_id})).success,true);
+    const noAdsAfterSecond30d=Number(sql(`SELECT EXTRACT(EPOCH FROM no_ads_expires_at)::BIGINT FROM player_monetization_entitlements WHERE user_id='${uid}'`));
+    assert.equal(noAdsAfterSecond30d-noAdsAfterFirst30d,30*86400,'TC13: consecutive 30d pack adds exact 30 days');
+    console.log('PASS TC03 & TC13: PENDING >24h protected from double-charge, late PURCHASED on EXPIRED checkout delivered, consecutive 30d stacked cleanly');
+
+    // TC06: Unique purchase (remove_ads_permanent) — 1st paid succeeds, create_purchase_order returns already_fulfilled,
+    // 2nd distinct paid token goes to review DUPLICATE_UNIQUE_PURCHASE_PAID without double-granting.
+    const permOrder1=(await cpo('remove_ads_permanent')).data.purchase_order_id;assert(permOrder1);
+    const permTok1=hash('tc06-perm1');
+    await bridge({action:'enqueue',token_hash:permTok1,encrypted_token:'v1.aXY=.dGFn.Y2lwaGVydGV4dA==',
+      package_name:'vn.fixture.test',product_id:'remove_ads_permanent',expected_order_id:permOrder1,expected_user_id:uid});
+    const permJob1=(await lease()).find(x=>x.token_hash===permTok1);assert(permJob1);
+    assert.equal((await apply(permJob1,{state:'PURCHASED',package_name:'vn.fixture.test',product_id:'remove_ads_permanent',
+      order_id:permOrder1,user_id:uid,transaction_id:'GPA.tc06.1',quantity:1,test_purchase:false})).delivered,true);
+    assert.equal((await bridge({action:'finalized',token_hash:permTok1,lease_id:permJob1.lease_id})).success,true);
+    const permRetryOrder=await cpo('remove_ads_permanent');
+    assert.equal(permRetryOrder.data.already_fulfilled,true,'TC06: unique_purchase already owned returns already_fulfilled');
+    // Simulate a 2nd paid order with a different token (e.g. race/legacy open order).
+    const permOrder2='native-tc06-dup-order';
+    sql(`INSERT INTO monetization_purchase_orders(id,user_id,product_id,status,checkout_state,reward_snapshot,fulfillment_type,vip_exp,vip_environment,platform,store_product_id,target_server_id,target_generation)
+      VALUES('${permOrder2}','${uid}','remove_ads_permanent','pending','EXPIRED','[{"reward_type":"entitlement","reward_id":"no_ads_seconds","quantity":3153600000}]','non_consumable',1000,'production','android','remove_ads_permanent','s001',1)`);
+    const permTok2=hash('tc06-perm2');
+    await bridge({action:'enqueue',token_hash:permTok2,encrypted_token:'v1.aXY=.dGFn.Y2lwaGVydGV4dA==',
+      package_name:'vn.fixture.test',product_id:'remove_ads_permanent',expected_order_id:permOrder2,expected_user_id:uid});
+    const permJob2=(await lease()).find(x=>x.token_hash===permTok2);assert(permJob2);
+    const dupRes=await apply(permJob2,{state:'PURCHASED',package_name:'vn.fixture.test',product_id:'remove_ads_permanent',
+      order_id:permOrder2,user_id:uid,transaction_id:'GPA.tc06.2',quantity:1,test_purchase:false});
+    assert.equal(dupRes.delivered,false);
+    assert.equal(dupRes.review,true);
+    assert.equal(dupRes.review_code,'DUPLICATE_UNIQUE_PURCHASE_PAID','TC06: 2nd paid unique purchase routed to review');
+    assert.match(dupRes.review_case_id,/^REV-[A-F0-9]{10}$/);
+    assert.equal(sql(`SELECT COUNT(*) FROM monetization_purchases WHERE user_id='${uid}' AND product_id='remove_ads_permanent'`),'1','TC06: only 1 permanent grant committed');
+    console.log('PASS TC06: unique_purchase already_fulfilled & duplicate paid token routed to DUPLICATE_UNIQUE_PURCHASE_PAID');
+
+    // TC10 + TC11: Truthful enqueue for review/complete/blocked + granular review_code + admin_recovery_jobs_list!
+    const badState=sql(`SELECT status||'|'||review_code||'|'||(review_case_id ~ '^REV-[A-F0-9]{10}$') FROM payment_delivery_jobs WHERE token_hash='${hash(4)}'`);
+    assert.equal(badState,'review|ORDER_USER_MISMATCH|true','TC11: wrong owner gets granular ORDER_USER_MISMATCH & review_case_id');
+    const reEnqReview=await bridge({action:'enqueue',token_hash:hash(4),encrypted_token:'v1.aXY=.dGFn.Y2lwaGVydGV4dA==',
+      package_name:'vn.fixture.test',product_id:'play.c271pack',expected_order_id:order(4),expected_user_id:uid});
+    assert.equal(reEnqReview.success,true);
+    assert.equal(reEnqReview.queued,false,'TC10: re-enqueuing review job must NEVER return queued=true');
+    assert.equal(reEnqReview.review,true);
+    assert.equal(reEnqReview.job_status,'review');
+    assert.equal(reEnqReview.review_code,'ORDER_USER_MISMATCH');
+    assert.match(reEnqReview.review_case_id,/^REV-[A-F0-9]{10}$/);
+    const reEnqComplete=await bridge({action:'enqueue',token_hash:permTok1,encrypted_token:'v1.aXY=.dGFn.Y2lwaGVydGV4dA==',
+      package_name:'vn.fixture.test',product_id:'remove_ads_permanent',expected_order_id:permOrder1,expected_user_id:uid});
+    assert.equal(reEnqComplete.queued,false,'TC10: complete job must return queued=false');
+    assert.equal(reEnqComplete.already_complete,true);
+    const reEnqBlocked=await bridge({action:'enqueue',token_hash:hash(8),encrypted_token:'v1.aXY=.dGFn.Y2lwaGVydGV4dA==',
+      package_name:'vn.fixture.test',product_id:'play.c271pack',expected_order_id:order(8),expected_user_id:uid});
+    assert.equal(reEnqBlocked.queued,false,'TC12: blocked/voided job must return queued=false');
+    assert.equal(reEnqBlocked.blocked,true);
+
+    // Admin recovery queue lists orphan & review jobs independently of order_id without leaking encrypted_token.
+    const orphanHash=hash('orphan-oct');
+    await bridge({action:'enqueue',token_hash:orphanHash,encrypted_token:'v1.aXY=.dGFn.Y2lwaGVydGV4dA==',
+      package_name:'vn.fixture.test',product_id:'first_topup_pack',expected_order_id:'',expected_user_id:uid});
+    const orphanJob=(await lease()).find(x=>x.token_hash===orphanHash);assert(orphanJob);
+    const orphanRes=await apply(orphanJob,{state:'PURCHASED',package_name:'vn.fixture.test',product_id:'first_topup_pack',
+      order_id:'missing-oct-order',user_id:uid,transaction_id:'GPA.orphan.1',quantity:1,test_purchase:false});
+    assert.equal(orphanRes.review,true);
+    assert.equal(orphanRes.review_code,'ORIGINAL_ORDER_NOT_FOUND');
+    const queueList=await call('admin_recovery_jobs_list',{status:'review',limit:50});
+    assert.equal(queueList.success,true,JSON.stringify(queueList));
+    const foundOrphan=queueList.data.jobs.find(x=>x.token_hash===orphanHash);
+    assert(foundOrphan,'orphan missing-order review job must be visible in admin_recovery_jobs_list');
+    assert.equal(foundOrphan.has_original_order,false);
+    assert.equal(foundOrphan.review_code,'ORIGINAL_ORDER_NOT_FOUND');
+    assert.equal(foundOrphan.encrypted_token,undefined,'encrypted_token must never be returned to admin');
+    assert.equal((await call('admin_recovery_job_reverify',{review_case_id:foundOrphan.review_case_id,reason:'bad'})).code,400,'reverify requires >=5 char reason');
+
+    // Sweep closes an expired unpaid checkout cleanly.
+    const sweepOrderId=(await cpo('gem_chest')).data.purchase_order_id;assert(sweepOrderId);
+    sql(`UPDATE monetization_purchase_orders SET expires_at=NOW()-INTERVAL '2 hours' WHERE id='${sweepOrderId}'`);
+    const sweepRes=await bridge({action:'expire_checkouts',limit:100});
+    assert.equal(sweepRes.success,true);
+    assert(sweepRes.expired_count>=1,'sweep must close expired unpaid checkout');
+    assert.equal(sql(`SELECT status||'|'||checkout_state||'|'||checkout_close_reason FROM monetization_purchase_orders WHERE id='${sweepOrderId}'`),
+      'pending|EXPIRED|sweep_timeout');
+    console.log('PASS TC10, TC11, TC12, orphan admin_recovery_jobs_list & expire_checkouts sweep');
   }
   if(archive){
     assert.equal(sql(snapshot),'3|3|3|2|200|1500');

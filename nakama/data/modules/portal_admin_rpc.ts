@@ -375,7 +375,12 @@ function portalReportSql(policy){
  LEFT JOIN LATERAL (SELECT refunded_amount FROM payment_financial_snapshots WHERE purchase_order_id=o.id ORDER BY provider_event_at DESC,synced_at DESC LIMIT 1) s ON TRUE
  GROUP BY f.currency ORDER BY f.currency) t),
  'anomalies',json_build_object(
- 'pending_overdue',(SELECT COUNT(*) FROM orders WHERE status='pending' AND created_at<NOW()-INTERVAL '${p.pending_grace_seconds} seconds'),
+ 'pending_overdue',(SELECT COUNT(*) FROM orders WHERE status='pending' AND COALESCE(checkout_state,'OPEN')='OPEN' AND created_at<NOW()-INTERVAL '${p.pending_grace_seconds} seconds'),
+ 'checkout_expired_unclosed',(SELECT COUNT(*) FROM orders WHERE status='pending' AND COALESCE(checkout_state,'OPEN')='OPEN' AND expires_at<=NOW()),
+ 'google_pending_jobs',(SELECT COUNT(*) FROM payment_delivery_jobs WHERE payment_state='PENDING' AND status IN ('queued','retry','processing')),
+ 'purchased_undelivered_jobs',(SELECT COUNT(*) FROM payment_delivery_jobs WHERE payment_state='PURCHASED' AND status IN ('queued','retry','processing') AND delivery_completed_at IS NULL),
+ 'delivered_unfinalized_jobs',(SELECT COUNT(*) FROM payment_delivery_jobs WHERE status='delivered' AND delivery_completed_at IS NOT NULL AND finalized_at IS NULL),
+ 'review_jobs',(SELECT COUNT(*) FROM payment_delivery_jobs WHERE status='review'),
  'validated_delivery_overdue',(SELECT COUNT(*) FROM orders WHERE status='validated' AND COALESCE(validated_at,updated_at)<NOW()-INTERVAL '${p.delivery_grace_seconds} seconds'),
  'fulfilled_without_purchase',(SELECT COUNT(*) FROM orders o WHERE o.status='fulfilled' AND NOT EXISTS(SELECT 1 FROM monetization_purchases p WHERE COALESCE(NULLIF(p.purchase_order_id,''),p.request_id)=o.id)),
  'purchase_without_order',(SELECT COUNT(*) FROM purchases p WHERE NOT EXISTS(SELECT 1 FROM monetization_purchase_orders o WHERE o.id=COALESCE(NULLIF(p.purchase_order_id,''),p.request_id))),
@@ -389,7 +394,7 @@ function portalMakeReport(data,policy,configVersion){
  return {schema_version:1,generated_at:new Date().toISOString(),scope:'local PostgreSQL ledger; not external provider settlement',config_version:configVersion,policy_revision:policy.revision,status:Object.values(data.anomalies).some(n=>Number(n)>0)?'REVIEW_REQUIRED':'CLEAN',counts:data.counts,anomalies:data.anomalies,financial_totals_by_currency:data.financial_totals_by_currency||[]};
 }
 
-const PORTAL_ORDER_SELECT = `SELECT o.id,o.user_id,o.product_id,o.status,o.platform,o.store_product_id,o.transaction_id,
+const PORTAL_ORDER_SELECT = `SELECT o.id,o.user_id,o.product_id,o.status,COALESCE(o.checkout_state,'OPEN') AS checkout_state,o.checkout_closed_at::text,o.checkout_close_reason,o.expires_at::text,o.platform,o.store_product_id,o.transaction_id,
  o.purchase_token_hash,o.failure_reason,o.target_server_id,o.target_generation,o.reward_snapshot,o.vip_exp,o.vip_environment,
  COALESCE(o.is_test_purchase, COALESCE(o.vip_environment,'')='mock') AS is_test_purchase,
  CASE WHEN COALESCE(o.is_test_purchase, FALSE) OR COALESCE(o.vip_environment,'')='mock' OR o.transaction_id LIKE 'mock%' OR o.transaction_id LIKE 'test%' THEN 'sandbox_test' ELSE COALESCE(NULLIF(o.accounting_class,''),'commercial') END AS accounting_class,
@@ -408,6 +413,7 @@ function portalOrder(row:any):any {
  const isTest=Boolean(row.is_test_purchase);
  const accountingClass=String(row.accounting_class||(isTest?'sandbox_test':'commercial'));
  return {id:String(row.id),user_id:String(row.user_id),product_id:String(row.product_id),product_name:row.product_name,status:row.status,
+ checkout_state:String(row.checkout_state||'OPEN'),checkout_closed_at:row.checkout_closed_at||null,checkout_close_reason:String(row.checkout_close_reason||''),expires_at:row.expires_at||null,
  platform:row.platform,store_product_id:row.store_product_id,transaction_id:row.transaction_id,purchase_token_hash:row.purchase_token_hash,
  failure_reason:row.failure_reason,target_server_id:row.target_server_id,target_generation:Number(row.target_generation),
  is_test_purchase:isTest,accounting_class:accountingClass,

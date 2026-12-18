@@ -788,10 +788,20 @@ const createPurchaseOrder: nkruntime.RpcFunction = (ctx, _logger, nk, payload) =
         const profiles = nk.storageRead([{ collection: "player_profiles", key: "main", userId: ctx.userId }]);
         if (profiles.length && dailyPackState(profiles[0].value, Date.now())[productId].active) return monetizationError(409, "Daily pack already active; claim its daily reward instead");
     }
-    const previous = nk.sqlQuery(
-        "SELECT id, status, catalog_retired, fulfillment_type, reward_snapshot, platform, store_product_id FROM monetization_purchase_orders WHERE user_id = $1 AND product_id = $2 AND target_server_id=$3 AND target_generation=$4 AND status IN ('pending','fulfilled') ORDER BY created_at DESC",
-        [ctx.userId, productId,target?target.serverId:'',target?target.generation:0]
-    );
+    const previousQuery = `SELECT id, status, catalog_retired, fulfillment_type, reward_snapshot, platform, store_product_id,
+        COALESCE(checkout_state, 'OPEN') AS checkout_state,
+        (expires_at <= NOW()) AS is_expired,
+        (validated_at IS NOT NULL
+            OR EXISTS(SELECT 1 FROM store_receipt_reservations r WHERE r.order_id = monetization_purchase_orders.id)
+            OR EXISTS(SELECT 1 FROM monetization_purchases mp WHERE COALESCE(NULLIF(mp.purchase_order_id,''), mp.request_id) = monetization_purchase_orders.id)
+            OR EXISTS(SELECT 1 FROM payment_delivery_jobs j WHERE (j.purchase_order_id = monetization_purchase_orders.id OR j.expected_order_id = monetization_purchase_orders.id) AND j.status IN ('queued','processing','retry','delivered'))
+        ) AS has_payment_evidence,
+        (SELECT j.payment_state FROM payment_delivery_jobs j WHERE (j.purchase_order_id = monetization_purchase_orders.id OR j.expected_order_id = monetization_purchase_orders.id) ORDER BY j.updated_at DESC LIMIT 1) AS job_payment_state
+        FROM monetization_purchase_orders
+        WHERE user_id = $1 AND product_id = $2 AND target_server_id=$3 AND target_generation=$4 AND status IN ('pending','fulfilled')
+        ORDER BY created_at DESC`;
+    const previousArgs = [ctx.userId, productId, target ? target.serverId : "", target ? target.generation : 0];
+    const previous = nk.sqlQuery(previousQuery, previousArgs);
     const fulfilled = previous.filter((row: any) => String(row.status) === "fulfilled");
     if (product.unique_purchase === true && fulfilled.length > 0) {
         return JSON.stringify({ status: "success", data: { purchase_order_id: String(fulfilled[0].id),
@@ -808,16 +818,42 @@ const createPurchaseOrder: nkruntime.RpcFunction = (ctx, _logger, nk, payload) =
     }
     const monthlyCatalog = DAILY_PACK_IDS.indexOf(productId) >= 0 && Number((parseJsonb(product.ui) || {}).duration_days) === 30;
     // Keep old snapshots claimable, but do not launch a new advertised purchase
-    // against an older catalog version or a legacy one-time monthly order.
+    // against an older catalog version, a legacy one-time monthly order, or an expired checkout.
     const catalogPricingVersion = Number((parseJsonb(product.ui) || {}).pricing_version || 0);
-    const pending = previous.find((row: any) => String(row.status) === "pending" && row.catalog_retired !== true && (!monthlyCatalog || (
-        Array.isArray(parseJsonb(row.reward_snapshot)) && parseJsonb(row.reward_snapshot).length > 0
-        && parseJsonb(row.reward_snapshot).some((line: any) => Number((line.metadata || {}).daily_pack_days) === 30)))
+    const isOpenCheckout = (row: any): boolean =>
+        String(row.status) === "pending" && row.catalog_retired !== true && String(row.checkout_state || "OPEN") === "OPEN";
+    const isCompatibleOpenCheckout = (row: any): boolean =>
+        isOpenCheckout(row)
+        && row.is_expired !== true
+        && String(row.platform || "android") === orderPlatform
+        && String(row.store_product_id || productId) === storeProductId
+        && (!monthlyCatalog || (
+            Array.isArray(parseJsonb(row.reward_snapshot)) && parseJsonb(row.reward_snapshot).length > 0
+            && parseJsonb(row.reward_snapshot).some((line: any) => Number((line.metadata || {}).daily_pack_days) === 30)))
         && (!catalogPricingVersion || (Array.isArray(parseJsonb(row.reward_snapshot)) && parseJsonb(row.reward_snapshot).length > 0
-        && parseJsonb(row.reward_snapshot).every((line: any) => Number((line.metadata || {}).pricing_version || 0) === catalogPricingVersion))));
+            && parseJsonb(row.reward_snapshot).every((line: any) => Number((line.metadata || {}).pricing_version || 0) === catalogPricingVersion)));
+
+    const activePaid = previous.find((row: any) => isOpenCheckout(row) && row.has_payment_evidence === true);
+    if (activePaid) {
+        return JSON.stringify({
+            status: "success",
+            data: {
+                purchase_order_id: String(activePaid.id),
+                product_id: productId,
+                platform: String(activePaid.platform || "android"),
+                store_product_id: String(activePaid.store_product_id || productId),
+                fulfillment_type: String(product.fulfillment_type),
+                checkout_state: "OPEN",
+                payment_state: String(activePaid.job_payment_state || "PENDING"),
+                payment_pending: true,
+            },
+            idempotent: true,
+        });
+    }
+    const pending = previous.find(isCompatibleOpenCheckout);
     if (pending) {
         return JSON.stringify({ status: "success", data: { purchase_order_id: String(pending.id),
-            product_id: productId, platform:String(pending.platform||'android'), store_product_id:String(pending.store_product_id||productId), fulfillment_type: String(product.fulfillment_type) }, idempotent: true });
+            product_id: productId, platform:String(pending.platform||'android'), store_product_id:String(pending.store_product_id||productId), fulfillment_type: String(product.fulfillment_type), checkout_state: "OPEN" }, idempotent: true });
     }
     if (Number(product.purchase_limit || 0) > 0) {
         const period = String(product.purchase_limit_period || "").trim().toLowerCase();
@@ -858,23 +894,56 @@ const createPurchaseOrder: nkruntime.RpcFunction = (ctx, _logger, nk, payload) =
     const integrityError=checkNewOrderIntegrity(ctx,_logger,nk,req,productId,target);
     if(integrityError)return integrityError;
     const orderId = nk.uuidv4();
-    // Release only the old checkout slots observed by this request. Receipts
-    // remain pending/claimable with their immutable original reward snapshots.
-    for (const old of previous.filter((row: any) => String(row.status) === 'pending' && row.catalog_retired !== true)) {
-        nk.sqlExec(`UPDATE monetization_purchase_orders SET catalog_retired=TRUE,updated_at=NOW()
-            WHERE id=$1 AND user_id=$2 AND product_id=$3 AND target_server_id=$4 AND target_generation=$5 AND status='pending' AND catalog_retired=FALSE`,
-            [String(old.id),ctx.userId,productId,target?target.serverId:'',target?target.generation:0]);
+    // Release only expired or incompatible open checkout slots observed by this request.
+    // Original status='pending' and reward_snapshot remain immutable so late Google
+    // PURCHASED receipts can still recover against the original order.
+    for (const old of previous.filter((row: any) => isOpenCheckout(row) && row.has_payment_evidence !== true)) {
+        if (old.is_expired === true) {
+            nk.sqlExec(`UPDATE monetization_purchase_orders SET checkout_state='EXPIRED',checkout_closed_at=NOW(),checkout_close_reason='checkout_timeout',updated_at=NOW()
+                WHERE id=$1 AND user_id=$2 AND product_id=$3 AND target_server_id=$4 AND target_generation=$5
+                  AND status='pending' AND catalog_retired=FALSE AND checkout_state='OPEN'
+                  AND validated_at IS NULL
+                  AND NOT EXISTS(SELECT 1 FROM store_receipt_reservations r WHERE r.order_id=monetization_purchase_orders.id)
+                  AND NOT EXISTS(SELECT 1 FROM monetization_purchases mp WHERE COALESCE(NULLIF(mp.purchase_order_id,''),mp.request_id)=monetization_purchase_orders.id)
+                  AND NOT EXISTS(SELECT 1 FROM payment_delivery_jobs j WHERE (j.purchase_order_id=monetization_purchase_orders.id OR j.expected_order_id=monetization_purchase_orders.id) AND j.status IN ('queued','processing','retry','delivered'))`,
+                [String(old.id),ctx.userId,productId,target?target.serverId:'',target?target.generation:0]);
+        } else {
+            nk.sqlExec(`UPDATE monetization_purchase_orders SET catalog_retired=TRUE,checkout_state='CLOSED',checkout_closed_at=NOW(),checkout_close_reason='catalog_retired',updated_at=NOW()
+                WHERE id=$1 AND user_id=$2 AND product_id=$3 AND target_server_id=$4 AND target_generation=$5 AND status='pending' AND catalog_retired=FALSE`,
+                [String(old.id),ctx.userId,productId,target?target.serverId:'',target?target.generation:0]);
+        }
     }
     try {nk.sqlExec(`INSERT INTO monetization_purchase_orders
-        (id, user_id, product_id, status, reward_snapshot, fulfillment_type, vip_exp, vip_environment,
+        (id, user_id, product_id, status, checkout_state, reward_snapshot, fulfillment_type, vip_exp, vip_environment,
          platform,store_product_id,target_server_id,target_generation)
-        VALUES ($1,$2,$3,'pending',$4::jsonb,$5,$6,$7,$8,$9,$10,$11)`,
+        VALUES ($1,$2,$3,'pending','OPEN',$4::jsonb,$5,$6,$7,$8,$9,$10,$11)`,
         [orderId, ctx.userId, productId, JSON.stringify(rewards), String(product.fulfillment_type), vipExp, monetizationMode(ctx),
             orderPlatform,storeProductId,target?target.serverId:"",target?target.generation:0]);}
-    catch(error){if(String(error).indexOf('purchase_orders_one_pending_scope_uq')>=0)return monetizationError(409,'Đạo hữu vừa tạo đơn hàng khác. Hãy tải lại cửa hàng rồi thử lại.');throw error;}
+    catch(error){
+        const errText = String(error);
+        if (errText.indexOf('purchase_orders_one_open_checkout_uq') >= 0 || errText.indexOf('purchase_orders_one_pending_scope_uq') >= 0) {
+            // Concurrent requests converge on the single winning open checkout.
+            const raced = nk.sqlQuery(previousQuery, previousArgs);
+            const winnerPaid = raced.find((row: any) => isOpenCheckout(row) && row.has_payment_evidence === true);
+            if (winnerPaid) {
+                return JSON.stringify({ status: "success", data: { purchase_order_id: String(winnerPaid.id), product_id: productId,
+                    platform: String(winnerPaid.platform || 'android'), store_product_id: String(winnerPaid.store_product_id || productId),
+                    fulfillment_type: String(product.fulfillment_type), checkout_state: "OPEN",
+                    payment_state: String(winnerPaid.job_payment_state || 'PENDING'), payment_pending: true }, idempotent: true });
+            }
+            const winner = raced.find(isCompatibleOpenCheckout);
+            if (winner) {
+                return JSON.stringify({ status: "success", data: { purchase_order_id: String(winner.id), product_id: productId,
+                    platform: String(winner.platform || 'android'), store_product_id: String(winner.store_product_id || productId),
+                    fulfillment_type: String(product.fulfillment_type), checkout_state: "OPEN" }, idempotent: true });
+            }
+            return monetizationError(409,'Đạo hữu vừa tạo đơn hàng khác. Hãy tải lại cửa hàng rồi thử lại.');
+        }
+        throw error;
+    }
     return JSON.stringify({ status: "success", data: { purchase_order_id: orderId, product_id: productId,
         platform:orderPlatform,store_product_id:storeProductId,
-        fulfillment_type: String(product.fulfillment_type), rewards } });
+        fulfillment_type: String(product.fulfillment_type), checkout_state: "OPEN", rewards } });
 };
 
 const iapGoogleClaim: nkruntime.RpcFunction = (ctx, logger, nk, payload) => {
@@ -1006,12 +1075,15 @@ function fulfillVerifiedStoreOrder(ctx:nkruntime.Context,logger:nkruntime.Logger
             if (originalOrderId!==purchaseOrderId) {
                 // A restored token is already attached to its original order.
                 // Do not collide with purchase_orders_token_uq or mint a second order credit.
-                nk.sqlExec("UPDATE monetization_purchase_orders SET status='superseded',updated_at=NOW() WHERE id=$1 AND user_id=$2 AND status='pending'",[purchaseOrderId,ctx.userId]);
+                nk.sqlExec("UPDATE monetization_purchase_orders SET status='superseded',checkout_state='CLOSED',checkout_closed_at=COALESCE(checkout_closed_at,NOW()),checkout_close_reason='superseded',updated_at=NOW() WHERE id=$1 AND user_id=$2 AND status='pending'",[purchaseOrderId,ctx.userId]);
                 const data=buildMonetizationResponse(nk,ctx.userId,mode);
                 data.reward={product_id:productId,purchase_order_id:originalOrderId,fulfillment_type:fulfillmentType};
                 return JSON.stringify({status:"success",data,idempotent:true});
             }
-            nk.sqlExec(`UPDATE monetization_purchase_orders SET status='fulfilled', transaction_id=$2,
+            nk.sqlExec(`UPDATE monetization_purchase_orders SET status='fulfilled', checkout_state='CLOSED',
+                checkout_closed_at=COALESCE(checkout_closed_at, NOW()),
+                checkout_close_reason=CASE WHEN checkout_close_reason='' THEN 'fulfilled' ELSE checkout_close_reason END,
+                transaction_id=$2,
                 purchase_token_hash=$3, validated_at=COALESCE(validated_at, NOW()),
                 fulfilled_at=COALESCE(fulfilled_at, NOW()), updated_at=NOW() WHERE id=$1`,
                 [purchaseOrderId, transactionId, grantId]);
@@ -1023,6 +1095,32 @@ function fulfillVerifiedStoreOrder(ctx:nkruntime.Context,logger:nkruntime.Logger
             return JSON.stringify({ status: "success", data, idempotent: true });
         }
         if (receiptOwner !== ctx.userId) return monetizationError(409, "Historical linked-account receipt requires support audit; rewards were not replayed");
+        const prodMeta = nk.sqlQuery("SELECT unique_purchase FROM game_store_products WHERE product_id = $1", [productId]);
+        if (prodMeta.length > 0 && prodMeta[0].unique_purchase === true) {
+            const otherOwned = productId === "remove_ads_permanent"
+                ? nk.sqlQuery(
+                    `SELECT id FROM monetization_purchases
+                     WHERE user_id = $1 AND product_id = 'remove_ads_permanent'
+                       AND status <> 'voided' AND purchase_token_hash <> $2
+                     LIMIT 1`,
+                    [ctx.userId, grantId]
+                )
+                : nk.sqlQuery(
+                    `SELECT id FROM monetization_purchases
+                     WHERE user_id = $1 AND product_id = $2 AND target_server_id = $3 AND target_generation = $4
+                       AND status <> 'voided' AND purchase_token_hash <> $5
+                     LIMIT 1`,
+                    [ctx.userId, productId, target ? target.serverId : "", target ? target.generation : 0, grantId]
+                );
+            if (otherOwned.length > 0) {
+                return JSON.stringify({
+                    status: "error",
+                    code: 409,
+                    reason: "DUPLICATE_UNIQUE_PURCHASE_PAID",
+                    message: "Gói mua một lần đã được cấp ở giao dịch khác; giao dịch mới cần đối soát.",
+                });
+            }
+        }
         const granted = applyPurchaseMailRewards(nk, ctx.userId, grantId, productId, fulfillmentType, rewardSnapshot);
         const noAdsSeconds = rewardSnapshot.filter(line => line.reward_type === "entitlement" && line.reward_id === "no_ads_seconds")
             .reduce((total, line) => total + Number(line.quantity), 0);
@@ -1041,7 +1139,10 @@ function fulfillVerifiedStoreOrder(ctx:nkruntime.Context,logger:nkruntime.Logger
         }
         if(target&&nk.sqlQuery(`SELECT void_store_purchase($1) AS revoked WHERE EXISTS(SELECT 1 FROM store_purchase_voids WHERE token_hash=$1)`,[grantId]).length)
             return monetizationError(409,'Purchase refund arrived during delivery; reconciliation queued');
-        nk.sqlExec(`UPDATE monetization_purchase_orders SET status='fulfilled', transaction_id=$2,
+        nk.sqlExec(`UPDATE monetization_purchase_orders SET status='fulfilled', checkout_state='CLOSED',
+            checkout_closed_at=COALESCE(checkout_closed_at, NOW()),
+            checkout_close_reason=CASE WHEN checkout_close_reason='' THEN 'fulfilled' ELSE checkout_close_reason END,
+            transaction_id=$2,
             purchase_token_hash=$3, validated_at=NOW(), fulfilled_at=NOW(), updated_at=NOW()
             WHERE id=$1 AND status='pending'`, [purchaseOrderId, transactionId, grantId]);
         if(target)nk.sqlExec(`UPDATE monetization_purchases SET target_server_id=$2,target_generation=$3
@@ -1067,15 +1168,26 @@ const resolvePurchaseOrder:nkruntime.RpcFunction=(ctx,_logger,nk,payload)=>{
     let validation:any,token:string;
     try{validation=nk.purchaseValidateGoogle(ctx.userId,receipt,true);const wire=JSON.parse(receipt);token=String(wire.purchaseToken||wire.purchase_token||'');}
     catch(_e){return monetizationError(409,'Purchase is not valid');}
+    let tokenHash='';
+    if(token){
+        const h=nk.sqlQuery("SELECT encode(sha256(convert_to($1,'UTF8')),'hex') AS token_hash",[token]);
+        if(h.length&&h[0].token_hash)tokenHash=String(h[0].token_hash);
+    }
+    const reviewHint=():any=>{
+        if(!tokenHash)return {};
+        const j=nk.sqlQuery("SELECT status,review_code,review_case_id,last_error FROM payment_delivery_jobs WHERE token_hash=$1",[tokenHash])[0];
+        if(!j)return {};
+        return {job_status:String(j.status||''),review_code:String(j.review_code||j.last_error||''),review_case_id:String(j.review_case_id||'')};
+    };
     const purchase=(validation.validatedPurchases||[]).find((p:any)=>p&&isLinkedReceiptOwner(nk,p.userId,ctx.userId)&&isProductionTestPurchaseAllowed(ctx,nk,p)&&Number(p.refundTime||0)<=0);
     if(!purchase||!token)return JSON.stringify({status:'error',code:409,reason:'PURCHASE_OWNERSHIP_REVIEW_REQUIRED',
+        data:reviewHint(),
         message:'This Google Play purchase requires review before it can be restored.'});
-    const hashes=nk.sqlQuery("SELECT encode(sha256(convert_to($1,'UTF8')),'hex') AS token_hash",[token]);
-    if(!hashes.length||!hashes[0].token_hash)return monetizationError(500,'Could not fingerprint purchase');
+    if(!tokenHash)return monetizationError(500,'Could not fingerprint purchase');
     const orders=nk.sqlQuery(`SELECT o.id AS purchase_order_id,o.product_id,o.platform,o.store_product_id,o.fulfillment_type,
       o.target_server_id,o.target_generation FROM monetization_purchases p JOIN monetization_purchase_orders o
       ON o.id=COALESCE(NULLIF(p.purchase_order_id,''),p.request_id)
-      WHERE p.purchase_token_hash=$1 AND p.user_id=$2 AND o.user_id=$2 AND o.platform='android'`,[String(hashes[0].token_hash),ctx.userId]);
+      WHERE p.purchase_token_hash=$1 AND p.user_id=$2 AND o.user_id=$2 AND o.platform='android'`,[tokenHash,ctx.userId]);
     if(!orders.length && ctx.env && ctx.env.MULTI_SERVER_ENABLED==='true') {
         // A crash after store charge but before fulfillment has no purchase ledger yet.
         // Recover the original order from Google's trusted profile binding, not client JSON.
@@ -1087,19 +1199,103 @@ const resolvePurchaseOrder:nkruntime.RpcFunction=(ctx,_logger,nk,payload)=>{
               'post',{'Authorization':'Bearer '+secret,'Content-Type':'application/json'},JSON.stringify({user_id:String(purchase.userId),
                 product_id:String(purchase.productId),purchase_token:token,package_name:String(wire.packageName||''),verification_only:true}),10000);
             const verified=JSON.parse(response.body);
-            if(response.code!==200||verified.verified!==true||verified.token_hash!==String(hashes[0].token_hash)||!verified.purchase_order_id)throw new Error('Original order not verified');
+            if(response.code!==200||verified.verified!==true||verified.token_hash!==tokenHash||!verified.purchase_order_id)throw new Error('Original order not verified');
             const pending=nk.sqlQuery(`SELECT id AS purchase_order_id,product_id,platform,store_product_id,fulfillment_type,target_server_id,target_generation
               FROM monetization_purchase_orders WHERE id=$1 AND user_id=$2 AND platform='android' AND status IN ('pending','fulfilled')`,[String(verified.purchase_order_id),ctx.userId]);
             if(!pending.length||String(pending[0].store_product_id||pending[0].product_id)!==String(purchase.productId))
                 return JSON.stringify({status:'error',code:409,reason:'ORIGINAL_ORDER_REVIEW_REQUIRED',
+                    data:reviewHint(),
                     message:'The original order must be reconciled before restoring this Google Play purchase.'});
             return JSON.stringify({status:'success',data:pending[0]});
-        } catch(_e){return monetizationError(409,'Original purchase destination requires reconciliation; no new order was created');}
+        } catch(_e){return JSON.stringify({status:'error',code:409,reason:'ORIGINAL_ORDER_REVIEW_REQUIRED',data:reviewHint(),message:'Original purchase destination requires reconciliation; no new order was created'});}
     }
-    if(!orders.length)return monetizationError(409,'Original purchase destination requires reconciliation; no new order was created');
+    if(!orders.length)return JSON.stringify({status:'error',code:409,reason:'ORIGINAL_ORDER_REVIEW_REQUIRED',data:reviewHint(),message:'Original purchase destination requires reconciliation; no new order was created'});
     const order=orders[0];
     if(String(order.store_product_id||order.product_id)!==String(purchase.productId))return monetizationError(409,'Product does not match original order');
     return JSON.stringify({status:'success',data:order});
+};
+
+const iapTrackPendingPurchase: nkruntime.RpcFunction = (ctx, _logger, nk, payload) => {
+    if (!ctx.userId) return monetizationError(401, "Authentication required");
+    let req: any;
+    try { req = JSON.parse(payload || "{}"); } catch (_e) { return monetizationError(400, "Invalid JSON"); }
+    if (!req || req.platform !== "android") return monetizationError(501, "Pending tracking is only configured for Android");
+    if (monetizationMode(ctx) === "mock") return monetizationError(409, "Mock purchases do not require pending tracking");
+    const receipt = String(req.receipt || "");
+    if (!receipt || receipt.length > 65536) return monetizationError(400, "Invalid receipt");
+    let wire: any;
+    try { wire = JSON.parse(receipt); } catch (_e) { return monetizationError(400, "Invalid Google receipt JSON"); }
+    const token = String(wire.purchaseToken || wire.purchase_token || "");
+    const pkg = String(wire.packageName || wire.package_name || "");
+    const productId = String(wire.productId || wire.product_id || "");
+    const requestedOrderId = String(req.purchase_order_id || "").slice(0, 180);
+    if (!token || token.length < 8 || token.length > 8000 || !pkg) return monetizationError(400, "Receipt missing token or packageName");
+    const secret = String(ctx.env && ctx.env.MONETIZATION_VERIFIER_SECRET || "");
+    if (!secret) return monetizationError(503, "Verifier is not configured");
+    const trackUrl = String(
+        ctx.env.MONETIZATION_VERIFIER_TRACK_PENDING_URL
+        || String(ctx.env.MONETIZATION_VERIFIER_URL || "http://monetization-verifier:8080/google-play/verify")
+            .replace(/\/google-play\/verify$/, "/google-play/track-pending")
+    );
+    let reply: any;
+    try {
+        const res = nk.httpRequest(
+            trackUrl,
+            "post",
+            { "Authorization": "Bearer " + secret, "Content-Type": "application/json" },
+            JSON.stringify({
+                user_id: ctx.userId,
+                product_id: productId,
+                purchase_token: token,
+                package_name: pkg,
+                purchase_order_id: requestedOrderId,
+            }),
+            10000
+        );
+        if (res.code !== 200) return monetizationError(502, "Could not verify pending purchase with Google Play");
+        reply = JSON.parse(res.body || "{}");
+    } catch (_e) {
+        return monetizationError(502, "Could not verify pending purchase with Google Play");
+    }
+    if (!reply || reply.verified !== true) {
+        return JSON.stringify({
+            status: "error",
+            code: 409,
+            reason: String(reply && reply.reason || "PENDING_OWNERSHIP_MISMATCH"),
+            message: "Không thể gắn giao dịch đang chờ với tài khoản hoặc đơn gốc này.",
+        });
+    }
+    const orderId = String(reply.purchase_order_id || "");
+    if (orderId) {
+        const orders = nk.sqlQuery(
+            "SELECT id, product_id, status, checkout_state, target_server_id, target_generation FROM monetization_purchase_orders WHERE id=$1 AND user_id=$2 AND platform='android'",
+            [orderId, ctx.userId]
+        );
+        if (!orders.length) {
+            return JSON.stringify({
+                status: "error",
+                code: 409,
+                reason: "ORIGINAL_ORDER_NOT_FOUND",
+                message: "Không tìm thấy đơn gốc tương ứng với giao dịch đang chờ.",
+            });
+        }
+    }
+    const enqueue = reply.enqueue || {};
+    return JSON.stringify({
+        status: "success",
+        data: {
+            payment_state: String(reply.state || "UNKNOWN"),
+            purchase_order_id: orderId,
+            product_id: String(reply.product_id || productId),
+            tracked: Boolean(reply.state === "PENDING" || reply.state === "PURCHASED"),
+            ready_to_claim: reply.state === "PURCHASED",
+            queued: enqueue.queued === true,
+            job_status: String(enqueue.job_status || ""),
+            review: enqueue.review === true,
+            review_code: String(enqueue.review_code || ""),
+            review_case_id: String(enqueue.review_case_id || ""),
+        },
+    });
 };
 
 // Platform-neutral boundary. Verifier selection is separate from gameplay fulfillment.

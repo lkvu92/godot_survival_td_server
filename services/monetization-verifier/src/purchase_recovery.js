@@ -24,7 +24,14 @@ export function openToken(job,key) {
 }
 export function normalizePurchase(data,packageName) {
   const state=data?.purchaseStateContext?.purchaseState;
-  if(state==='PENDING')return {state,package_name:packageName};
+  if(state==='PENDING'){
+    const out={state,package_name:packageName};
+    const pid=data?.productLineItem?.[0]?.productId;
+    if(pid)out.product_id=String(pid);
+    if(data?.obfuscatedExternalProfileId)out.order_id=String(data.obfuscatedExternalProfileId);
+    if(data?.obfuscatedExternalAccountId)out.user_id=String(data.obfuscatedExternalAccountId);
+    return out;
+  }
   if(state==='CANCELLED')return {state:'CANCELED',package_name:packageName};
   const lines=data?.productLineItem;
   if(state!=='PURCHASED'||!Array.isArray(lines)||lines.length!==1)throw Error('UNSUPPORTED_PURCHASE');
@@ -34,8 +41,74 @@ export function normalizePurchase(data,packageName) {
   return {state,package_name:packageName,product_id:line.productId,order_id:data.obfuscatedExternalProfileId,user_id:data.obfuscatedExternalAccountId,
     transaction_id:data.orderId,quantity,test_purchase:!!data.testPurchaseContext};
 }
-export async function enqueueReceipt({token,packageName,productId='',expectedOrderId='',expectedUserId='',key,bridge,revoked=false,review=false}) {
-  return bridge({action:'enqueue',...sealToken(token,key),package_name:packageName,product_id:productId,expected_order_id:expectedOrderId,expected_user_id:expectedUserId,revoked,review});
+export async function enqueueReceipt({token,packageName,productId='',expectedOrderId='',expectedUserId='',purchaseOrderId='',initialPaymentState='',key,bridge,revoked=false,review=false}) {
+  const extra={};
+  if(purchaseOrderId)extra.purchase_order_id=purchaseOrderId;
+  if(initialPaymentState)extra.initial_payment_state=initialPaymentState;
+  return bridge({action:'enqueue',...sealToken(token,key),package_name:packageName,product_id:productId,expected_order_id:expectedOrderId,expected_user_id:expectedUserId,revoked,review,...extra});
+}
+export async function trackPendingPurchase({body,key,packageName,publisher,bridge}) {
+  if(!packageName||String(body?.package_name||'')!==packageName)return {verified:false,reason:'PACKAGE_MISMATCH'};
+  const expectedUserId=String(body?.user_id||'');
+  const token=String(body?.purchase_token||'');
+  if(!expectedUserId||!token)return {verified:false,reason:'INVALID_REQUEST'};
+  const response=await publisher.purchases.productsv2.getproductpurchasev2({packageName,token},{timeout:10000});
+  const data=response?.data||{};
+  const stateRaw=data?.purchaseStateContext?.purchaseState;
+  if(!['PENDING','PURCHASED','CANCELLED'].includes(stateRaw))return {verified:false,reason:'UNSUPPORTED_PURCHASE_STATE'};
+  const providerUserId=String(data.obfuscatedExternalAccountId||'');
+  if(!providerUserId||providerUserId!==expectedUserId)return {verified:false,reason:'OWNERSHIP_MISMATCH'};
+  const providerOrderId=String(data.obfuscatedExternalProfileId||'');
+  const requestedOrderId=String(body?.purchase_order_id||'');
+  if(requestedOrderId&&providerOrderId&&providerOrderId!==requestedOrderId)return {verified:false,reason:'ORDER_MISMATCH'};
+  const productId=String(data?.productLineItem?.[0]?.productId||body?.product_id||'');
+  const hash=tokenHash(token);
+  if(stateRaw==='CANCELLED'){
+    return {verified:true,state:'CANCELED',purchase_order_id:providerOrderId,product_id:productId,token_hash:hash,enqueue:null};
+  }
+  const enqueue=await enqueueReceipt({
+    token,packageName,productId,expectedOrderId:providerOrderId,expectedUserId,
+    purchaseOrderId:providerOrderId,initialPaymentState:stateRaw==='PENDING'?'PENDING':'',
+    key,bridge,
+  });
+  return {verified:true,state:stateRaw,purchase_order_id:providerOrderId,product_id:productId,token_hash:hash,enqueue};
+}
+export async function inspectJob({job,key,packageName,publisher}) {
+  if(!packageName||job?.package_name!==packageName)throw Error('RECOVERY_PACKAGE_MISMATCH');
+  const token=openToken(job,key);
+  const response=await publisher.purchases.productsv2.getproductpurchasev2({packageName,token},{timeout:10000});
+  const data=response?.data||{};
+  const stateRaw=data?.purchaseStateContext?.purchaseState;
+  const state=stateRaw==='CANCELLED'?'CANCELED':['PENDING','PURCHASED'].includes(stateRaw)?stateRaw:'UNKNOWN';
+  const line=Array.isArray(data.productLineItem)&&data.productLineItem.length?data.productLineItem[0]:{};
+  const details=line.productOfferDetails||{};
+  const productId=String(line.productId||job.product_id||'');
+  let acknowledgementState=null,consumptionState=null;
+  if(productId&&publisher?.purchases?.products?.get){
+    try{
+      const v1=await publisher.purchases.products.get({packageName,productId,token},{timeout:10000});
+      if(v1?.data){
+        if(v1.data.acknowledgementState!==undefined)acknowledgementState=Number(v1.data.acknowledgementState);
+        if(v1.data.consumptionState!==undefined)consumptionState=Number(v1.data.consumptionState);
+      }
+    }catch(_e){/* Optional v1 detail; v2 result remains authoritative. */}
+  }
+  return {
+    ok:true,
+    state,
+    product_id:productId,
+    order_id:String(data.obfuscatedExternalProfileId||''),
+    user_id:String(data.obfuscatedExternalAccountId||''),
+    transaction_id:String(data.orderId||''),
+    quantity:details.quantity===undefined?1:Number(details.quantity),
+    refundable_quantity:details.refundableQuantity===undefined?null:Number(details.refundableQuantity),
+    test_purchase:Boolean(data.testPurchaseContext),
+    acknowledgement_state:acknowledgementState,
+    consumption_state:consumptionState,
+  };
+}
+export async function expireCheckouts({bridge,limit=100}) {
+  return bridge({action:'expire_checkouts',limit});
 }
 export function validatePushIdentity(payload,email) {
   if(!email||payload?.email!==email||payload?.email_verified!==true)throw Error('PUBSUB_IDENTITY_REJECTED');

@@ -2154,9 +2154,10 @@ function serverAdminHandler(action) {
               UPDATE game_servers SET revision=revision+1,updated_at=NOW() WHERE server_id=$1 AND revision=$2 AND status='disabled' AND active_requests=0 AND NOW()>=drain_until
               RETURNING server_id,generation,revision
             ), orders AS (
-              UPDATE monetization_purchase_orders o SET status='expired',updated_at=NOW() FROM fenced f
+              UPDATE monetization_purchase_orders o SET status='expired',checkout_state='EXPIRED',checkout_closed_at=COALESCE(o.checkout_closed_at,NOW()),checkout_close_reason=CASE WHEN o.checkout_close_reason='' THEN 'server_expire_pending' ELSE o.checkout_close_reason END,updated_at=NOW() FROM fenced f
               WHERE o.target_server_id=f.server_id AND o.target_generation=f.generation AND o.status='pending' AND o.expires_at<=NOW()
-                AND o.validated_at IS NULL AND NOT EXISTS(SELECT 1 FROM store_receipt_reservations r WHERE r.order_id=o.id) RETURNING o.id
+                AND o.validated_at IS NULL AND NOT EXISTS(SELECT 1 FROM store_receipt_reservations r WHERE r.order_id=o.id)
+                AND NOT EXISTS(SELECT 1 FROM payment_delivery_jobs j WHERE (j.purchase_order_id=o.id OR j.expected_order_id=o.id) AND j.status IN ('queued','processing','retry','delivered')) RETURNING o.id
             ), ads AS (
               UPDATE monetization_ad_rewards a SET status='expired' FROM fenced f WHERE a.target_server_id=f.server_id AND a.target_generation=f.generation
                 AND a.status='prepared' AND a.expires_at<=NOW() RETURNING a.ad_session_id
@@ -2326,7 +2327,9 @@ function createServerLifecycleTables(nk) {
           AND NOT account_identity_erasure_pending(user_id)
           AND NOT(collection=ANY($1$COLLECTIONS$1$::TEXT[]))),'[]'::JSONB),
         'characters',COALESCE((SELECT jsonb_agg(to_jsonb(c) ORDER BY account_id) FROM player_characters c WHERE server_id=sid AND generation=gen AND NOT account_identity_erasure_pending(account_id)),'[]'::JSONB),
-        'pending_financial',(SELECT COUNT(*) FROM monetization_purchase_orders WHERE target_server_id=sid AND target_generation=gen AND status='pending')+
+        'pending_financial',(SELECT COUNT(*) FROM monetization_purchase_orders o WHERE o.target_server_id=sid AND o.target_generation=gen AND o.status='pending'
+            AND (COALESCE(o.checkout_state,'OPEN')='OPEN' OR o.validated_at IS NOT NULL
+              OR EXISTS(SELECT 1 FROM payment_delivery_jobs j WHERE (j.purchase_order_id=o.id OR j.expected_order_id=o.id) AND j.status IN ('queued','processing','retry','delivered'))))+
           (SELECT COUNT(*) FROM monetization_ad_rewards WHERE target_server_id=sid AND target_generation=gen AND status IN ('prepared','verified')),
         'real_purchases',(SELECT COUNT(*) FROM monetization_purchases WHERE target_server_id=sid AND target_generation=gen AND purchase_token_hash NOT LIKE 'mock:%'),
         'weekly_periods',COALESCE((SELECT jsonb_agg(to_jsonb(p) ORDER BY period_id) FROM server_weekly_periods p WHERE server_id=sid AND generation=gen),'[]'::JSONB),
@@ -4262,7 +4265,8 @@ function serverAdmissionRpc(id, handler) {
     "get_compliance_profile",
     "seed_game_data",
     "publish_config_release",
-    "resolve_purchase_order"
+    "resolve_purchase_order",
+    "iap_track_pending_purchase"
   ];
   if (id === "gift_code_admin" || accountOnly.indexOf(id) >= 0 || (id.indexOf("admin_server_") === 0 || id.indexOf("admin_thien_dao_") === 0 || id.indexOf("mail_admin_") === 0) || id === "list_servers" || id === "list_my_characters" || id === "enter_server" || id === "thien_dao_unsubscribe" || id === "thien_dao_announcement_unsubscribe") return handler;
   const bootstrapHandler = handler;
@@ -4594,7 +4598,25 @@ function createGameConfigTables(nk, logger) {
         )
     `, []);
   try {
-    nk.sqlExec("ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS element TEXT DEFAULT 'metal'", []);
+    nk.sqlExec(`
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS element TEXT DEFAULT 'metal';
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS item_id TEXT;
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS skill_id TEXT;
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS category TEXT;
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS quality TEXT;
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS severe_repair_item_id TEXT;
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS stat_growth JSONB;
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS max_battle_uses INT;
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS durability_cost_per_cast INT;
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS durability_cost_per_battle INT;
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS repair_cost_per_point INT;
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS severe_repair_item_quantity INT;
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS active BOOLEAN NOT NULL DEFAULT TRUE;
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS sort_order INT NOT NULL DEFAULT 0;
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS skill_name TEXT NOT NULL DEFAULT '';
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS skill_description TEXT NOT NULL DEFAULT '';
+            ALTER TABLE game_talismans ADD COLUMN IF NOT EXISTS base_stats JSONB NOT NULL DEFAULT '{}';
+        `, []);
   } catch (e) {
   }
   nk.sqlExec(`
@@ -4944,9 +4966,26 @@ function createMonetizationTables(nk, logger) {
     nk.sqlExec("ALTER TABLE " + table + " ADD COLUMN IF NOT EXISTS target_server_id TEXT NOT NULL DEFAULT ''; ALTER TABLE " + table + " ADD COLUMN IF NOT EXISTS target_generation INT NOT NULL DEFAULT 0", []);
   }
   nk.sqlExec(`ALTER TABLE monetization_purchase_orders ADD COLUMN IF NOT EXISTS catalog_retired BOOLEAN NOT NULL DEFAULT FALSE;
+      ALTER TABLE monetization_purchase_orders ADD COLUMN IF NOT EXISTS checkout_state TEXT NOT NULL DEFAULT 'OPEN';
+      ALTER TABLE monetization_purchase_orders ADD COLUMN IF NOT EXISTS checkout_closed_at TIMESTAMPTZ;
+      ALTER TABLE monetization_purchase_orders ADD COLUMN IF NOT EXISTS checkout_close_reason TEXT NOT NULL DEFAULT '';
+      DO $chk_checkout$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='monetization_purchase_orders'::regclass AND conname='monetization_purchase_orders_checkout_state_chk') THEN
+          ALTER TABLE monetization_purchase_orders ADD CONSTRAINT monetization_purchase_orders_checkout_state_chk CHECK (checkout_state IN ('OPEN','EXPIRED','CLOSED'));
+        END IF;
+      END $chk_checkout$;
+      UPDATE monetization_purchase_orders SET checkout_state='CLOSED',checkout_closed_at=COALESCE(fulfilled_at,updated_at),checkout_close_reason=status
+        WHERE checkout_state='OPEN' AND status IN ('fulfilled','superseded');
+      UPDATE monetization_purchase_orders SET checkout_state='EXPIRED',checkout_closed_at=COALESCE(updated_at,expires_at),checkout_close_reason='legacy_expired'
+        WHERE checkout_state='OPEN' AND status='expired';
       DROP INDEX IF EXISTS purchase_orders_one_pending_uq;
       DROP INDEX IF EXISTS purchase_orders_one_pending_scope_uq;
-      CREATE UNIQUE INDEX purchase_orders_one_pending_scope_uq ON monetization_purchase_orders(user_id,product_id,target_server_id,target_generation) WHERE status='pending' AND catalog_retired=FALSE;
+      CREATE UNIQUE INDEX IF NOT EXISTS purchase_orders_one_open_checkout_uq
+        ON monetization_purchase_orders(user_id,product_id,target_server_id,target_generation)
+        WHERE status='pending' AND catalog_retired=FALSE AND checkout_state='OPEN';
+      CREATE INDEX IF NOT EXISTS purchase_orders_open_expiry_idx
+        ON monetization_purchase_orders(expires_at)
+        WHERE status='pending' AND checkout_state='OPEN';
       CREATE TABLE IF NOT EXISTS store_receipt_reservations (
         token_hash TEXT PRIMARY KEY,order_id TEXT NOT NULL UNIQUE REFERENCES monetization_purchase_orders(id),
         user_id TEXT NOT NULL,target_server_id TEXT NOT NULL,target_generation INT NOT NULL,
@@ -5016,7 +5055,11 @@ function createMonetizationTables(nk, logger) {
       CREATE INDEX IF NOT EXISTS payment_delivery_order_idx ON payment_delivery_jobs(purchase_order_id);
       CREATE TABLE IF NOT EXISTS payment_delivery_audit (
         id BIGSERIAL PRIMARY KEY,actor TEXT NOT NULL,action TEXT NOT NULL,order_id TEXT NOT NULL DEFAULT '',token_hash TEXT NOT NULL,
-        reason TEXT NOT NULL,job_revision BIGINT NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());`, []);
+        reason TEXT NOT NULL,job_revision BIGINT NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+      ALTER TABLE payment_delivery_jobs ADD COLUMN IF NOT EXISTS review_code TEXT NOT NULL DEFAULT '';
+      ALTER TABLE payment_delivery_jobs ADD COLUMN IF NOT EXISTS review_case_id TEXT NOT NULL DEFAULT '';
+      ALTER TABLE payment_delivery_jobs ADD COLUMN IF NOT EXISTS last_verified_at TIMESTAMPTZ;
+      CREATE UNIQUE INDEX IF NOT EXISTS payment_delivery_review_case_uq ON payment_delivery_jobs(review_case_id) WHERE review_case_id <> '';`, []);
   nk.sqlExec(`ALTER TABLE monetization_purchase_orders ADD COLUMN IF NOT EXISTS is_test_purchase BOOLEAN NOT NULL DEFAULT FALSE;
       ALTER TABLE monetization_purchase_orders ADD COLUMN IF NOT EXISTS accounting_class TEXT NOT NULL DEFAULT 'commercial';
       UPDATE monetization_purchase_orders SET is_test_purchase = TRUE, accounting_class = 'sandbox_test'
@@ -6538,6 +6581,7 @@ function seedCompileBundle(ctx, logger, nk, data) {
     nk.sqlExec("DO " + seedSqlLiteral("BEGIN\nPERFORM pg_advisory_xact_lock(143,2);\n" + compiled.map((sql) => "EXECUTE " + seedSqlLiteral(sql) + ";").join("\n") + "\nEND"), []);
     return JSON.stringify({ success: true, table: "bundle", atomic: true, results });
   } catch (error) {
+    logger.error("seedCompileBundle failed: %s", String(error));
     return JSON.stringify({ error: "Atomic seed bundle rolled back", code: 409 });
   }
 }
@@ -6658,6 +6702,7 @@ const seedGameData = (ctx, logger, nk, payload) => {
     if (applied !== "applied") return JSON.stringify({ success: true, table: "bundle", atomic: true, skipped: true, seed_state: applied, inserted: 0, results: [] });
     return JSON.stringify(Object.assign({}, result, { skipped: false, seed_state: "initialized" }));
   } catch (error) {
+    logger.error("seedGameData failed: %s", String(error));
     return JSON.stringify({ error: "Initial seed failed; no changes committed", code: 409 });
   }
 };
@@ -9364,6 +9409,7 @@ function isAppVersionExemptRpc(id) {
     "request_account_deletion",
     "cancel_account_deletion",
     "resolve_purchase_order",
+    "iap_track_pending_purchase",
     "admob_ssv_confirm",
     "google_play_rtdn_confirm"
   ].indexOf(id) >= 0;
@@ -11245,7 +11291,7 @@ function createAccountLinkTables(nk) {
                 ON CONFLICT(user_id) DO UPDATE SET no_ads_expires_at=GREATEST(NOW(),COALESCE(player_monetization_entitlements.no_ads_expires_at,NOW()))+make_interval(secs=>remaining_seconds),source='account_link',updated_at=NOW();
             UPDATE player_monetization_entitlements SET no_ads_expires_at=NOW(),updated_at=NOW() WHERE user_id=l.id::TEXT;
         END IF;
-        UPDATE monetization_purchase_orders SET status='expired',updated_at=NOW() WHERE user_id IN(a.id::TEXT,b.id::TEXT) AND status='pending' AND expires_at<=NOW();
+        UPDATE monetization_purchase_orders SET status='expired',checkout_state='EXPIRED',checkout_closed_at=COALESCE(checkout_closed_at,NOW()),checkout_close_reason=CASE WHEN checkout_close_reason='' THEN 'account_link_expired' ELSE checkout_close_reason END,updated_at=NOW() WHERE user_id IN(a.id::TEXT,b.id::TEXT) AND status='pending' AND expires_at<=NOW();
         UPDATE monetization_purchase_orders SET user_id=w.id::TEXT WHERE user_id=l.id::TEXT;
         UPDATE monetization_purchases SET user_id=w.id::TEXT WHERE user_id=l.id::TEXT;
         UPDATE player_vip_credits SET user_id=w.id::TEXT WHERE user_id=l.id::TEXT;
@@ -11671,7 +11717,10 @@ function createMultiAccountLinkFunctions(nk) {
       IF COALESCE(a.google_id,'')<>'' AND COALESCE(b.google_id,'')<>'' AND a.google_id<>b.google_id THEN RAISE EXCEPTION 'GOOGLE_CONFLICT'; END IF;
       IF EXISTS(SELECT 1 FROM unnest(ARRAY['custom_id','apple_id','facebook_id','facebook_instant_game_id','gamecenter_id','steam_id']) k
         WHERE COALESCE(to_jsonb(l)->>k,'')<>'') THEN RAISE EXCEPTION 'OTHER_PROVIDER_REQUIRES_SUPPORT'; END IF;
-      IF EXISTS(SELECT 1 FROM monetization_purchase_orders WHERE user_id IN(a.id::TEXT,b.id::TEXT) AND status='pending')
+      IF EXISTS(SELECT 1 FROM monetization_purchase_orders o WHERE o.user_id IN(a.id::TEXT,b.id::TEXT) AND o.status='pending'
+          AND ((COALESCE(o.checkout_state,'OPEN')='OPEN' AND o.expires_at>NOW()) OR o.validated_at IS NOT NULL
+            OR EXISTS(SELECT 1 FROM payment_delivery_jobs j WHERE (j.purchase_order_id=o.id OR j.expected_order_id=o.id) AND j.status IN ('queued','processing','retry','delivered'))))
+        OR EXISTS(SELECT 1 FROM payment_delivery_jobs j WHERE j.expected_user_id IN(a.id::TEXT,b.id::TEXT) AND j.status IN ('queued','processing','retry','delivered'))
         OR EXISTS(SELECT 1 FROM monetization_ad_rewards WHERE user_id IN(a.id::TEXT,b.id::TEXT) AND status IN('prepared','verified'))
         OR EXISTS(SELECT 1 FROM storage WHERE user_id IN(a.id,b.id) AND collection='player_profiles' AND value->'sweep'->>'status' IN ('running','cancelling','blocked'))
         OR EXISTS(SELECT 1 FROM storage WHERE user_id IN(a.id,b.id) AND collection='player_combat_items' AND COALESCE((value->>'closed')::BOOLEAN,FALSE)=FALSE)
@@ -23755,10 +23804,20 @@ const createPurchaseOrder = (ctx, _logger, nk, payload) => {
     const profiles = nk.storageRead([{ collection: "player_profiles", key: "main", userId: ctx.userId }]);
     if (profiles.length && dailyPackState(profiles[0].value, Date.now())[productId].active) return monetizationError(409, "Daily pack already active; claim its daily reward instead");
   }
-  const previous = nk.sqlQuery(
-    "SELECT id, status, catalog_retired, fulfillment_type, reward_snapshot, platform, store_product_id FROM monetization_purchase_orders WHERE user_id = $1 AND product_id = $2 AND target_server_id=$3 AND target_generation=$4 AND status IN ('pending','fulfilled') ORDER BY created_at DESC",
-    [ctx.userId, productId, target ? target.serverId : "", target ? target.generation : 0]
-  );
+  const previousQuery = `SELECT id, status, catalog_retired, fulfillment_type, reward_snapshot, platform, store_product_id,
+        COALESCE(checkout_state, 'OPEN') AS checkout_state,
+        (expires_at <= NOW()) AS is_expired,
+        (validated_at IS NOT NULL
+            OR EXISTS(SELECT 1 FROM store_receipt_reservations r WHERE r.order_id = monetization_purchase_orders.id)
+            OR EXISTS(SELECT 1 FROM monetization_purchases mp WHERE COALESCE(NULLIF(mp.purchase_order_id,''), mp.request_id) = monetization_purchase_orders.id)
+            OR EXISTS(SELECT 1 FROM payment_delivery_jobs j WHERE (j.purchase_order_id = monetization_purchase_orders.id OR j.expected_order_id = monetization_purchase_orders.id) AND j.status IN ('queued','processing','retry','delivered'))
+        ) AS has_payment_evidence,
+        (SELECT j.payment_state FROM payment_delivery_jobs j WHERE (j.purchase_order_id = monetization_purchase_orders.id OR j.expected_order_id = monetization_purchase_orders.id) ORDER BY j.updated_at DESC LIMIT 1) AS job_payment_state
+        FROM monetization_purchase_orders
+        WHERE user_id = $1 AND product_id = $2 AND target_server_id=$3 AND target_generation=$4 AND status IN ('pending','fulfilled')
+        ORDER BY created_at DESC`;
+  const previousArgs = [ctx.userId, productId, target ? target.serverId : "", target ? target.generation : 0];
+  const previous = nk.sqlQuery(previousQuery, previousArgs);
   const fulfilled = previous.filter((row) => String(row.status) === "fulfilled");
   if (product.unique_purchase === true && fulfilled.length > 0) {
     return JSON.stringify({ status: "success", data: {
@@ -23782,14 +23841,34 @@ const createPurchaseOrder = (ctx, _logger, nk, payload) => {
   }
   const monthlyCatalog = DAILY_PACK_IDS.indexOf(productId) >= 0 && Number((parseJsonb(product.ui) || {}).duration_days) === 30;
   const catalogPricingVersion = Number((parseJsonb(product.ui) || {}).pricing_version || 0);
-  const pending = previous.find((row) => String(row.status) === "pending" && row.catalog_retired !== true && (!monthlyCatalog || Array.isArray(parseJsonb(row.reward_snapshot)) && parseJsonb(row.reward_snapshot).length > 0 && parseJsonb(row.reward_snapshot).some((line) => Number((line.metadata || {}).daily_pack_days) === 30)) && (!catalogPricingVersion || Array.isArray(parseJsonb(row.reward_snapshot)) && parseJsonb(row.reward_snapshot).length > 0 && parseJsonb(row.reward_snapshot).every((line) => Number((line.metadata || {}).pricing_version || 0) === catalogPricingVersion)));
+  const isOpenCheckout = (row) => String(row.status) === "pending" && row.catalog_retired !== true && String(row.checkout_state || "OPEN") === "OPEN";
+  const isCompatibleOpenCheckout = (row) => isOpenCheckout(row) && row.is_expired !== true && String(row.platform || "android") === orderPlatform && String(row.store_product_id || productId) === storeProductId && (!monthlyCatalog || Array.isArray(parseJsonb(row.reward_snapshot)) && parseJsonb(row.reward_snapshot).length > 0 && parseJsonb(row.reward_snapshot).some((line) => Number((line.metadata || {}).daily_pack_days) === 30)) && (!catalogPricingVersion || Array.isArray(parseJsonb(row.reward_snapshot)) && parseJsonb(row.reward_snapshot).length > 0 && parseJsonb(row.reward_snapshot).every((line) => Number((line.metadata || {}).pricing_version || 0) === catalogPricingVersion));
+  const activePaid = previous.find((row) => isOpenCheckout(row) && row.has_payment_evidence === true);
+  if (activePaid) {
+    return JSON.stringify({
+      status: "success",
+      data: {
+        purchase_order_id: String(activePaid.id),
+        product_id: productId,
+        platform: String(activePaid.platform || "android"),
+        store_product_id: String(activePaid.store_product_id || productId),
+        fulfillment_type: String(product.fulfillment_type),
+        checkout_state: "OPEN",
+        payment_state: String(activePaid.job_payment_state || "PENDING"),
+        payment_pending: true
+      },
+      idempotent: true
+    });
+  }
+  const pending = previous.find(isCompatibleOpenCheckout);
   if (pending) {
     return JSON.stringify({ status: "success", data: {
       purchase_order_id: String(pending.id),
       product_id: productId,
       platform: String(pending.platform || "android"),
       store_product_id: String(pending.store_product_id || productId),
-      fulfillment_type: String(product.fulfillment_type)
+      fulfillment_type: String(product.fulfillment_type),
+      checkout_state: "OPEN"
     }, idempotent: true });
   }
   if (Number(product.purchase_limit || 0) > 0) {
@@ -23829,19 +23908,32 @@ const createPurchaseOrder = (ctx, _logger, nk, payload) => {
   const integrityError = checkNewOrderIntegrity(ctx, _logger, nk, req, productId, target);
   if (integrityError) return integrityError;
   const orderId = nk.uuidv4();
-  for (const old of previous.filter((row) => String(row.status) === "pending" && row.catalog_retired !== true)) {
-    nk.sqlExec(
-      `UPDATE monetization_purchase_orders SET catalog_retired=TRUE,updated_at=NOW()
-            WHERE id=$1 AND user_id=$2 AND product_id=$3 AND target_server_id=$4 AND target_generation=$5 AND status='pending' AND catalog_retired=FALSE`,
-      [String(old.id), ctx.userId, productId, target ? target.serverId : "", target ? target.generation : 0]
-    );
+  for (const old of previous.filter((row) => isOpenCheckout(row) && row.has_payment_evidence !== true)) {
+    if (old.is_expired === true) {
+      nk.sqlExec(
+        `UPDATE monetization_purchase_orders SET checkout_state='EXPIRED',checkout_closed_at=NOW(),checkout_close_reason='checkout_timeout',updated_at=NOW()
+                WHERE id=$1 AND user_id=$2 AND product_id=$3 AND target_server_id=$4 AND target_generation=$5
+                  AND status='pending' AND catalog_retired=FALSE AND checkout_state='OPEN'
+                  AND validated_at IS NULL
+                  AND NOT EXISTS(SELECT 1 FROM store_receipt_reservations r WHERE r.order_id=monetization_purchase_orders.id)
+                  AND NOT EXISTS(SELECT 1 FROM monetization_purchases mp WHERE COALESCE(NULLIF(mp.purchase_order_id,''),mp.request_id)=monetization_purchase_orders.id)
+                  AND NOT EXISTS(SELECT 1 FROM payment_delivery_jobs j WHERE (j.purchase_order_id=monetization_purchase_orders.id OR j.expected_order_id=monetization_purchase_orders.id) AND j.status IN ('queued','processing','retry','delivered'))`,
+        [String(old.id), ctx.userId, productId, target ? target.serverId : "", target ? target.generation : 0]
+      );
+    } else {
+      nk.sqlExec(
+        `UPDATE monetization_purchase_orders SET catalog_retired=TRUE,checkout_state='CLOSED',checkout_closed_at=NOW(),checkout_close_reason='catalog_retired',updated_at=NOW()
+                WHERE id=$1 AND user_id=$2 AND product_id=$3 AND target_server_id=$4 AND target_generation=$5 AND status='pending' AND catalog_retired=FALSE`,
+        [String(old.id), ctx.userId, productId, target ? target.serverId : "", target ? target.generation : 0]
+      );
+    }
   }
   try {
     nk.sqlExec(
       `INSERT INTO monetization_purchase_orders
-        (id, user_id, product_id, status, reward_snapshot, fulfillment_type, vip_exp, vip_environment,
+        (id, user_id, product_id, status, checkout_state, reward_snapshot, fulfillment_type, vip_exp, vip_environment,
          platform,store_product_id,target_server_id,target_generation)
-        VALUES ($1,$2,$3,'pending',$4::jsonb,$5,$6,$7,$8,$9,$10,$11)`,
+        VALUES ($1,$2,$3,'pending','OPEN',$4::jsonb,$5,$6,$7,$8,$9,$10,$11)`,
       [
         orderId,
         ctx.userId,
@@ -23857,7 +23949,35 @@ const createPurchaseOrder = (ctx, _logger, nk, payload) => {
       ]
     );
   } catch (error) {
-    if (String(error).indexOf("purchase_orders_one_pending_scope_uq") >= 0) return monetizationError(409, "\u0110\u1EA1o h\u1EEFu v\u1EEBa t\u1EA1o \u0111\u01A1n h\xE0ng kh\xE1c. H\xE3y t\u1EA3i l\u1EA1i c\u1EEDa h\xE0ng r\u1ED3i th\u1EED l\u1EA1i.");
+    const errText = String(error);
+    if (errText.indexOf("purchase_orders_one_open_checkout_uq") >= 0 || errText.indexOf("purchase_orders_one_pending_scope_uq") >= 0) {
+      const raced = nk.sqlQuery(previousQuery, previousArgs);
+      const winnerPaid = raced.find((row) => isOpenCheckout(row) && row.has_payment_evidence === true);
+      if (winnerPaid) {
+        return JSON.stringify({ status: "success", data: {
+          purchase_order_id: String(winnerPaid.id),
+          product_id: productId,
+          platform: String(winnerPaid.platform || "android"),
+          store_product_id: String(winnerPaid.store_product_id || productId),
+          fulfillment_type: String(product.fulfillment_type),
+          checkout_state: "OPEN",
+          payment_state: String(winnerPaid.job_payment_state || "PENDING"),
+          payment_pending: true
+        }, idempotent: true });
+      }
+      const winner = raced.find(isCompatibleOpenCheckout);
+      if (winner) {
+        return JSON.stringify({ status: "success", data: {
+          purchase_order_id: String(winner.id),
+          product_id: productId,
+          platform: String(winner.platform || "android"),
+          store_product_id: String(winner.store_product_id || productId),
+          fulfillment_type: String(product.fulfillment_type),
+          checkout_state: "OPEN"
+        }, idempotent: true });
+      }
+      return monetizationError(409, "\u0110\u1EA1o h\u1EEFu v\u1EEBa t\u1EA1o \u0111\u01A1n h\xE0ng kh\xE1c. H\xE3y t\u1EA3i l\u1EA1i c\u1EEDa h\xE0ng r\u1ED3i th\u1EED l\u1EA1i.");
+    }
     throw error;
   }
   return JSON.stringify({ status: "success", data: {
@@ -23866,6 +23986,7 @@ const createPurchaseOrder = (ctx, _logger, nk, payload) => {
     platform: orderPlatform,
     store_product_id: storeProductId,
     fulfillment_type: String(product.fulfillment_type),
+    checkout_state: "OPEN",
     rewards
   } });
 };
@@ -24001,13 +24122,16 @@ function fulfillVerifiedStoreOrder(ctx, logger, nk, order, verified) {
       }
       const originalOrderId = String(existing[0].original_order_id || purchaseOrderId);
       if (originalOrderId !== purchaseOrderId) {
-        nk.sqlExec("UPDATE monetization_purchase_orders SET status='superseded',updated_at=NOW() WHERE id=$1 AND user_id=$2 AND status='pending'", [purchaseOrderId, ctx.userId]);
+        nk.sqlExec("UPDATE monetization_purchase_orders SET status='superseded',checkout_state='CLOSED',checkout_closed_at=COALESCE(checkout_closed_at,NOW()),checkout_close_reason='superseded',updated_at=NOW() WHERE id=$1 AND user_id=$2 AND status='pending'", [purchaseOrderId, ctx.userId]);
         const data3 = buildMonetizationResponse(nk, ctx.userId, mode);
         data3.reward = { product_id: productId, purchase_order_id: originalOrderId, fulfillment_type: fulfillmentType };
         return JSON.stringify({ status: "success", data: data3, idempotent: true });
       }
       nk.sqlExec(
-        `UPDATE monetization_purchase_orders SET status='fulfilled', transaction_id=$2,
+        `UPDATE monetization_purchase_orders SET status='fulfilled', checkout_state='CLOSED',
+                checkout_closed_at=COALESCE(checkout_closed_at, NOW()),
+                checkout_close_reason=CASE WHEN checkout_close_reason='' THEN 'fulfilled' ELSE checkout_close_reason END,
+                transaction_id=$2,
                 purchase_token_hash=$3, validated_at=COALESCE(validated_at, NOW()),
                 fulfilled_at=COALESCE(fulfilled_at, NOW()), updated_at=NOW() WHERE id=$1`,
         [purchaseOrderId, transactionId, grantId]
@@ -24024,6 +24148,30 @@ function fulfillVerifiedStoreOrder(ctx, logger, nk, order, verified) {
       return JSON.stringify({ status: "success", data: data2, idempotent: true });
     }
     if (receiptOwner !== ctx.userId) return monetizationError(409, "Historical linked-account receipt requires support audit; rewards were not replayed");
+    const prodMeta = nk.sqlQuery("SELECT unique_purchase FROM game_store_products WHERE product_id = $1", [productId]);
+    if (prodMeta.length > 0 && prodMeta[0].unique_purchase === true) {
+      const otherOwned = productId === "remove_ads_permanent" ? nk.sqlQuery(
+        `SELECT id FROM monetization_purchases
+                     WHERE user_id = $1 AND product_id = 'remove_ads_permanent'
+                       AND status <> 'voided' AND purchase_token_hash <> $2
+                     LIMIT 1`,
+        [ctx.userId, grantId]
+      ) : nk.sqlQuery(
+        `SELECT id FROM monetization_purchases
+                     WHERE user_id = $1 AND product_id = $2 AND target_server_id = $3 AND target_generation = $4
+                       AND status <> 'voided' AND purchase_token_hash <> $5
+                     LIMIT 1`,
+        [ctx.userId, productId, target ? target.serverId : "", target ? target.generation : 0, grantId]
+      );
+      if (otherOwned.length > 0) {
+        return JSON.stringify({
+          status: "error",
+          code: 409,
+          reason: "DUPLICATE_UNIQUE_PURCHASE_PAID",
+          message: "G\xF3i mua m\u1ED9t l\u1EA7n \u0111\xE3 \u0111\u01B0\u1EE3c c\u1EA5p \u1EDF giao d\u1ECBch kh\xE1c; giao d\u1ECBch m\u1EDBi c\u1EA7n \u0111\u1ED1i so\xE1t."
+        });
+      }
+    }
     const granted = applyPurchaseMailRewards(nk, ctx.userId, grantId, productId, fulfillmentType, rewardSnapshot);
     const noAdsSeconds = rewardSnapshot.filter((line) => line.reward_type === "entitlement" && line.reward_id === "no_ads_seconds").reduce((total, line) => total + Number(line.quantity), 0);
     if (noAdsSeconds > 0) {
@@ -24051,7 +24199,10 @@ function fulfillVerifiedStoreOrder(ctx, logger, nk, order, verified) {
     }
     if (target && nk.sqlQuery(`SELECT void_store_purchase($1) AS revoked WHERE EXISTS(SELECT 1 FROM store_purchase_voids WHERE token_hash=$1)`, [grantId]).length)
       return monetizationError(409, "Purchase refund arrived during delivery; reconciliation queued");
-    nk.sqlExec(`UPDATE monetization_purchase_orders SET status='fulfilled', transaction_id=$2,
+    nk.sqlExec(`UPDATE monetization_purchase_orders SET status='fulfilled', checkout_state='CLOSED',
+            checkout_closed_at=COALESCE(checkout_closed_at, NOW()),
+            checkout_close_reason=CASE WHEN checkout_close_reason='' THEN 'fulfilled' ELSE checkout_close_reason END,
+            transaction_id=$2,
             purchase_token_hash=$3, validated_at=NOW(), fulfilled_at=NOW(), updated_at=NOW()
             WHERE id=$1 AND status='pending'`, [purchaseOrderId, transactionId, grantId]);
     if (target) nk.sqlExec(`UPDATE monetization_purchases SET target_server_id=$2,target_generation=$3
@@ -24091,19 +24242,30 @@ const resolvePurchaseOrder = (ctx, _logger, nk, payload) => {
   } catch (_e) {
     return monetizationError(409, "Purchase is not valid");
   }
+  let tokenHash = "";
+  if (token) {
+    const h = nk.sqlQuery("SELECT encode(sha256(convert_to($1,'UTF8')),'hex') AS token_hash", [token]);
+    if (h.length && h[0].token_hash) tokenHash = String(h[0].token_hash);
+  }
+  const reviewHint = () => {
+    if (!tokenHash) return {};
+    const j = nk.sqlQuery("SELECT status,review_code,review_case_id,last_error FROM payment_delivery_jobs WHERE token_hash=$1", [tokenHash])[0];
+    if (!j) return {};
+    return { job_status: String(j.status || ""), review_code: String(j.review_code || j.last_error || ""), review_case_id: String(j.review_case_id || "") };
+  };
   const purchase = (validation.validatedPurchases || []).find((p) => p && isLinkedReceiptOwner(nk, p.userId, ctx.userId) && isProductionTestPurchaseAllowed(ctx, nk, p) && Number(p.refundTime || 0) <= 0);
   if (!purchase || !token) return JSON.stringify({
     status: "error",
     code: 409,
     reason: "PURCHASE_OWNERSHIP_REVIEW_REQUIRED",
+    data: reviewHint(),
     message: "This Google Play purchase requires review before it can be restored."
   });
-  const hashes = nk.sqlQuery("SELECT encode(sha256(convert_to($1,'UTF8')),'hex') AS token_hash", [token]);
-  if (!hashes.length || !hashes[0].token_hash) return monetizationError(500, "Could not fingerprint purchase");
+  if (!tokenHash) return monetizationError(500, "Could not fingerprint purchase");
   const orders = nk.sqlQuery(`SELECT o.id AS purchase_order_id,o.product_id,o.platform,o.store_product_id,o.fulfillment_type,
       o.target_server_id,o.target_generation FROM monetization_purchases p JOIN monetization_purchase_orders o
       ON o.id=COALESCE(NULLIF(p.purchase_order_id,''),p.request_id)
-      WHERE p.purchase_token_hash=$1 AND p.user_id=$2 AND o.user_id=$2 AND o.platform='android'`, [String(hashes[0].token_hash), ctx.userId]);
+      WHERE p.purchase_token_hash=$1 AND p.user_id=$2 AND o.user_id=$2 AND o.platform='android'`, [tokenHash, ctx.userId]);
   if (!orders.length && ctx.env && ctx.env.MULTI_SERVER_ENABLED === "true") {
     try {
       const secret = String(ctx.env.MONETIZATION_VERIFIER_SECRET || "");
@@ -24123,7 +24285,7 @@ const resolvePurchaseOrder = (ctx, _logger, nk, payload) => {
         1e4
       );
       const verified = JSON.parse(response.body);
-      if (response.code !== 200 || verified.verified !== true || verified.token_hash !== String(hashes[0].token_hash) || !verified.purchase_order_id) throw new Error("Original order not verified");
+      if (response.code !== 200 || verified.verified !== true || verified.token_hash !== tokenHash || !verified.purchase_order_id) throw new Error("Original order not verified");
       const pending = nk.sqlQuery(`SELECT id AS purchase_order_id,product_id,platform,store_product_id,fulfillment_type,target_server_id,target_generation
               FROM monetization_purchase_orders WHERE id=$1 AND user_id=$2 AND platform='android' AND status IN ('pending','fulfilled')`, [String(verified.purchase_order_id), ctx.userId]);
       if (!pending.length || String(pending[0].store_product_id || pending[0].product_id) !== String(purchase.productId))
@@ -24131,17 +24293,106 @@ const resolvePurchaseOrder = (ctx, _logger, nk, payload) => {
           status: "error",
           code: 409,
           reason: "ORIGINAL_ORDER_REVIEW_REQUIRED",
+          data: reviewHint(),
           message: "The original order must be reconciled before restoring this Google Play purchase."
         });
       return JSON.stringify({ status: "success", data: pending[0] });
     } catch (_e) {
-      return monetizationError(409, "Original purchase destination requires reconciliation; no new order was created");
+      return JSON.stringify({ status: "error", code: 409, reason: "ORIGINAL_ORDER_REVIEW_REQUIRED", data: reviewHint(), message: "Original purchase destination requires reconciliation; no new order was created" });
     }
   }
-  if (!orders.length) return monetizationError(409, "Original purchase destination requires reconciliation; no new order was created");
+  if (!orders.length) return JSON.stringify({ status: "error", code: 409, reason: "ORIGINAL_ORDER_REVIEW_REQUIRED", data: reviewHint(), message: "Original purchase destination requires reconciliation; no new order was created" });
   const order = orders[0];
   if (String(order.store_product_id || order.product_id) !== String(purchase.productId)) return monetizationError(409, "Product does not match original order");
   return JSON.stringify({ status: "success", data: order });
+};
+const iapTrackPendingPurchase = (ctx, _logger, nk, payload) => {
+  if (!ctx.userId) return monetizationError(401, "Authentication required");
+  let req;
+  try {
+    req = JSON.parse(payload || "{}");
+  } catch (_e) {
+    return monetizationError(400, "Invalid JSON");
+  }
+  if (!req || req.platform !== "android") return monetizationError(501, "Pending tracking is only configured for Android");
+  if (monetizationMode(ctx) === "mock") return monetizationError(409, "Mock purchases do not require pending tracking");
+  const receipt = String(req.receipt || "");
+  if (!receipt || receipt.length > 65536) return monetizationError(400, "Invalid receipt");
+  let wire;
+  try {
+    wire = JSON.parse(receipt);
+  } catch (_e) {
+    return monetizationError(400, "Invalid Google receipt JSON");
+  }
+  const token = String(wire.purchaseToken || wire.purchase_token || "");
+  const pkg = String(wire.packageName || wire.package_name || "");
+  const productId = String(wire.productId || wire.product_id || "");
+  const requestedOrderId = String(req.purchase_order_id || "").slice(0, 180);
+  if (!token || token.length < 8 || token.length > 8e3 || !pkg) return monetizationError(400, "Receipt missing token or packageName");
+  const secret = String(ctx.env && ctx.env.MONETIZATION_VERIFIER_SECRET || "");
+  if (!secret) return monetizationError(503, "Verifier is not configured");
+  const trackUrl = String(
+    ctx.env.MONETIZATION_VERIFIER_TRACK_PENDING_URL || String(ctx.env.MONETIZATION_VERIFIER_URL || "http://monetization-verifier:8080/google-play/verify").replace(/\/google-play\/verify$/, "/google-play/track-pending")
+  );
+  let reply;
+  try {
+    const res = nk.httpRequest(
+      trackUrl,
+      "post",
+      { "Authorization": "Bearer " + secret, "Content-Type": "application/json" },
+      JSON.stringify({
+        user_id: ctx.userId,
+        product_id: productId,
+        purchase_token: token,
+        package_name: pkg,
+        purchase_order_id: requestedOrderId
+      }),
+      1e4
+    );
+    if (res.code !== 200) return monetizationError(502, "Could not verify pending purchase with Google Play");
+    reply = JSON.parse(res.body || "{}");
+  } catch (_e) {
+    return monetizationError(502, "Could not verify pending purchase with Google Play");
+  }
+  if (!reply || reply.verified !== true) {
+    return JSON.stringify({
+      status: "error",
+      code: 409,
+      reason: String(reply && reply.reason || "PENDING_OWNERSHIP_MISMATCH"),
+      message: "Kh\xF4ng th\u1EC3 g\u1EAFn giao d\u1ECBch \u0111ang ch\u1EDD v\u1EDBi t\xE0i kho\u1EA3n ho\u1EB7c \u0111\u01A1n g\u1ED1c n\xE0y."
+    });
+  }
+  const orderId = String(reply.purchase_order_id || "");
+  if (orderId) {
+    const orders = nk.sqlQuery(
+      "SELECT id, product_id, status, checkout_state, target_server_id, target_generation FROM monetization_purchase_orders WHERE id=$1 AND user_id=$2 AND platform='android'",
+      [orderId, ctx.userId]
+    );
+    if (!orders.length) {
+      return JSON.stringify({
+        status: "error",
+        code: 409,
+        reason: "ORIGINAL_ORDER_NOT_FOUND",
+        message: "Kh\xF4ng t\xECm th\u1EA5y \u0111\u01A1n g\u1ED1c t\u01B0\u01A1ng \u1EE9ng v\u1EDBi giao d\u1ECBch \u0111ang ch\u1EDD."
+      });
+    }
+  }
+  const enqueue = reply.enqueue || {};
+  return JSON.stringify({
+    status: "success",
+    data: {
+      payment_state: String(reply.state || "UNKNOWN"),
+      purchase_order_id: orderId,
+      product_id: String(reply.product_id || productId),
+      tracked: Boolean(reply.state === "PENDING" || reply.state === "PURCHASED"),
+      ready_to_claim: reply.state === "PURCHASED",
+      queued: enqueue.queued === true,
+      job_status: String(enqueue.job_status || ""),
+      review: enqueue.review === true,
+      review_code: String(enqueue.review_code || ""),
+      review_case_id: String(enqueue.review_case_id || "")
+    }
+  });
 };
 const iapClaim = (ctx, logger, nk, payload) => {
   if (!ctx.userId) return monetizationError(401, "Authentication required");
@@ -28959,7 +29210,12 @@ function portalReportSql(policy) {
  LEFT JOIN LATERAL (SELECT refunded_amount FROM payment_financial_snapshots WHERE purchase_order_id=o.id ORDER BY provider_event_at DESC,synced_at DESC LIMIT 1) s ON TRUE
  GROUP BY f.currency ORDER BY f.currency) t),
  'anomalies',json_build_object(
- 'pending_overdue',(SELECT COUNT(*) FROM orders WHERE status='pending' AND created_at<NOW()-INTERVAL '${p.pending_grace_seconds} seconds'),
+ 'pending_overdue',(SELECT COUNT(*) FROM orders WHERE status='pending' AND COALESCE(checkout_state,'OPEN')='OPEN' AND created_at<NOW()-INTERVAL '${p.pending_grace_seconds} seconds'),
+ 'checkout_expired_unclosed',(SELECT COUNT(*) FROM orders WHERE status='pending' AND COALESCE(checkout_state,'OPEN')='OPEN' AND expires_at<=NOW()),
+ 'google_pending_jobs',(SELECT COUNT(*) FROM payment_delivery_jobs WHERE payment_state='PENDING' AND status IN ('queued','retry','processing')),
+ 'purchased_undelivered_jobs',(SELECT COUNT(*) FROM payment_delivery_jobs WHERE payment_state='PURCHASED' AND status IN ('queued','retry','processing') AND delivery_completed_at IS NULL),
+ 'delivered_unfinalized_jobs',(SELECT COUNT(*) FROM payment_delivery_jobs WHERE status='delivered' AND delivery_completed_at IS NOT NULL AND finalized_at IS NULL),
+ 'review_jobs',(SELECT COUNT(*) FROM payment_delivery_jobs WHERE status='review'),
  'validated_delivery_overdue',(SELECT COUNT(*) FROM orders WHERE status='validated' AND COALESCE(validated_at,updated_at)<NOW()-INTERVAL '${p.delivery_grace_seconds} seconds'),
  'fulfilled_without_purchase',(SELECT COUNT(*) FROM orders o WHERE o.status='fulfilled' AND NOT EXISTS(SELECT 1 FROM monetization_purchases p WHERE COALESCE(NULLIF(p.purchase_order_id,''),p.request_id)=o.id)),
  'purchase_without_order',(SELECT COUNT(*) FROM purchases p WHERE NOT EXISTS(SELECT 1 FROM monetization_purchase_orders o WHERE o.id=COALESCE(NULLIF(p.purchase_order_id,''),p.request_id))),
@@ -28972,7 +29228,7 @@ function portalMakeReport(data, policy, configVersion) {
   if (!data || data.config_version !== configVersion) throw Error("CONFIG_CHANGED_RETRY");
   return { schema_version: 1, generated_at: (/* @__PURE__ */ new Date()).toISOString(), scope: "local PostgreSQL ledger; not external provider settlement", config_version: configVersion, policy_revision: policy.revision, status: Object.values(data.anomalies).some((n) => Number(n) > 0) ? "REVIEW_REQUIRED" : "CLEAN", counts: data.counts, anomalies: data.anomalies, financial_totals_by_currency: data.financial_totals_by_currency || [] };
 }
-const PORTAL_ORDER_SELECT = `SELECT o.id,o.user_id,o.product_id,o.status,o.platform,o.store_product_id,o.transaction_id,
+const PORTAL_ORDER_SELECT = `SELECT o.id,o.user_id,o.product_id,o.status,COALESCE(o.checkout_state,'OPEN') AS checkout_state,o.checkout_closed_at::text,o.checkout_close_reason,o.expires_at::text,o.platform,o.store_product_id,o.transaction_id,
  o.purchase_token_hash,o.failure_reason,o.target_server_id,o.target_generation,o.reward_snapshot,o.vip_exp,o.vip_environment,
  COALESCE(o.is_test_purchase, COALESCE(o.vip_environment,'')='mock') AS is_test_purchase,
  CASE WHEN COALESCE(o.is_test_purchase, FALSE) OR COALESCE(o.vip_environment,'')='mock' OR o.transaction_id LIKE 'mock%' OR o.transaction_id LIKE 'test%' THEN 'sandbox_test' ELSE COALESCE(NULLIF(o.accounting_class,''),'commercial') END AS accounting_class,
@@ -28996,6 +29252,10 @@ function portalOrder(row) {
     product_id: String(row.product_id),
     product_name: row.product_name,
     status: row.status,
+    checkout_state: String(row.checkout_state || "OPEN"),
+    checkout_closed_at: row.checkout_closed_at || null,
+    checkout_close_reason: String(row.checkout_close_reason || ""),
+    expires_at: row.expires_at || null,
     platform: row.platform,
     store_product_id: row.store_product_id,
     transaction_id: row.transaction_id,
@@ -33005,9 +33265,14 @@ function pdError(code, reason) {
     NO_RECOVERABLE_RECEIPT: "Ch\u01B0a c\xF3 receipt c\xF3 th\u1EC3 ph\u1EE5c h\u1ED3i. Ng\u01B0\u1EDDi ch\u01A1i c\u1EA7n \u0111\u1ED3ng b\u1ED9 giao d\u1ECBch t\u1EEB Google Play.",
     DELIVERY_IN_PROGRESS: "\u0110\u01A1n \u0111ang \u0111\u01B0\u1EE3c worker x\u1EED l\xFD.",
     INCONSISTENT_DELIVERY: "D\u1EA5u giao v\xE0 ledger ch\u01B0a kh\u1EDBp; c\u1EA7n \u0111\u1ED1i so\xE1t.",
-    NOT_RETRYABLE: "\u0110\u01A1n ch\u01B0a \u0111\u1EE7 \u0111i\u1EC1u ki\u1EC7n ch\u1EA1y l\u1EA1i."
+    NOT_RETRYABLE: "\u0110\u01A1n ch\u01B0a \u0111\u1EE7 \u0111i\u1EC1u ki\u1EC7n ch\u1EA1y l\u1EA1i.",
+    JOB_NOT_FOUND: "Kh\xF4ng t\xECm th\u1EA5y h\u1ED3 s\u01A1 \u0111\u1ED1i so\xE1t.",
+    VERIFIER_UNAVAILABLE: "Kh\xF4ng th\u1EC3 k\u1EBFt n\u1ED1i d\u1ECBch v\u1EE5 x\xE1c minh Google Play."
   };
   return JSON.stringify({ success: false, code, reason, message: messages[reason] || "Tr\u1EA1ng th\xE1i x\u1EED l\xFD \u0111\xE3 thay \u0111\u1ED5i ho\u1EB7c c\u1EA7n \u0111\u1ED1i so\xE1t. Vui l\xF2ng t\u1EA3i l\u1EA1i \u0111\u01A1n." });
+}
+function pdNewReviewCaseId(nk) {
+  return "REV-" + nk.uuidv4().replace(/-/g, "").slice(0, 10).toUpperCase();
 }
 function pdProof(nk, order, hash) {
   const scope = { accountId: String(order.user_id), serverId: String(order.target_server_id), generation: Number(order.target_generation) };
@@ -33022,12 +33287,14 @@ function pdProof(nk, order, hash) {
   return { complete: !!marker && !!ledger && ledger.status !== "voided" && !inconsistent && (!(Number(order.vip_exp) > 0) || !!vip), inconsistent, marker: !!marker, claimed: !!(mail && mail.value.claimed_at_ms), mail: !!mail };
 }
 function pdSummary(nk, order) {
-  const job = nk.sqlQuery(`SELECT token_hash,payment_state,status,attempts,last_error,delivery_completed_at,finalized_at,
+  const checkoutState = String(order.checkout_state || (order.status === "fulfilled" || order.status === "superseded" ? "CLOSED" : order.status === "expired" ? "EXPIRED" : "OPEN"));
+  const job = nk.sqlQuery(`SELECT token_hash,payment_state,status,attempts,last_error,review_code,review_case_id,delivery_completed_at,finalized_at,last_verified_at::text,
       lease_until>NOW() AS leased FROM payment_delivery_jobs WHERE purchase_order_id=$1 OR expected_order_id=$1 ORDER BY updated_at DESC LIMIT 1`, [order.id])[0];
-  if (!job) return { payment_state: "UNKNOWN", delivery_state: order.status === "fulfilled" ? "DELIVERED_LEGACY" : "NOT_STARTED", finalization_state: "UNKNOWN", can_retry: false, reason: "NO_RECOVERABLE_RECEIPT", job_status: "none", attempts: 0, last_error: "" };
+  if (!job) return { checkout_state: checkoutState, payment_state: "UNKNOWN", delivery_state: order.status === "fulfilled" ? "DELIVERED_LEGACY" : "NOT_STARTED", finalization_state: "UNKNOWN", can_retry: false, reason: "NO_RECOVERABLE_RECEIPT", job_status: "none", attempts: 0, last_error: "", review_code: "", review_case_id: "", last_verified_at: null };
   const proof = pdProof(nk, order, job.token_hash);
   const blocked = job.last_error === "PARTIAL_REFUND_REVIEW" || ["blocked", "complete"].includes(job.status) || ["CANCELED", "VOIDED", "PENDING"].includes(job.payment_state) || proof.inconsistent;
   return {
+    checkout_state: checkoutState,
     payment_state: job.payment_state,
     delivery_state: proof.inconsistent ? "REVIEW_REQUIRED" : proof.complete ? proof.mail && !proof.claimed ? "DELIVERED_AWAITING_CLAIM" : "DELIVERED" : proof.marker ? "REPAIR_COMPLETION" : "NOT_STARTED",
     finalization_state: job.finalized_at ? "FINALIZED" : job.delivery_completed_at ? "ACK_PENDING" : "NOT_STARTED",
@@ -33035,18 +33302,33 @@ function pdSummary(nk, order) {
     reason: proof.inconsistent ? "INCONSISTENT_DELIVERY" : job.leased ? "DELIVERY_IN_PROGRESS" : blocked ? "NOT_RETRYABLE" : "VERIFY_AND_CONTINUE",
     job_status: job.status,
     attempts: Number(job.attempts),
-    last_error: job.last_error
+    last_error: job.last_error,
+    review_code: String(job.review_code || ""),
+    review_case_id: String(job.review_case_id || ""),
+    last_verified_at: job.last_verified_at || null
   };
 }
-function pdFinish(nk, job, status, reason, state) {
+function pdFinish(nk, job, status, reason, state, reviewCode) {
+  const caseId = status === "review" ? pdNewReviewCaseId(nk) : "";
+  const nextReviewCode = status === "review" ? reviewCode || reason : "";
   const rows = nk.sqlQuery(`UPDATE payment_delivery_jobs SET status=$3,last_error=$4,payment_state=COALESCE($5,payment_state),
+      review_code=CASE WHEN $3='review' THEN $6 ELSE review_code END,
+      review_case_id=CASE WHEN $3='review' AND review_case_id='' THEN $7 ELSE review_case_id END,
+      last_verified_at=CASE WHEN $5 IS NOT NULL THEN NOW() ELSE last_verified_at END,
       lease_until=NULL,lease_id='',next_attempt_at=NOW()+make_interval(secs=>LEAST(3600,30*(1+attempts))),revision=revision+1,updated_at=NOW()
-      WHERE token_hash=$1 AND lease_id=$2 AND lease_until>NOW() RETURNING token_hash`, [job.token_hash, job.lease_id, status, reason, state || null]);
+      WHERE token_hash=$1 AND lease_id=$2 AND lease_until>NOW() RETURNING token_hash`, [job.token_hash, job.lease_id, status, reason, state || null, nextReviewCode, caseId]);
   if (!rows.length) throw Error("STALE_DELIVERY_LEASE");
 }
 function pdApply(ctx, logger, nk, job, v) {
   if (!v || !["PENDING", "PURCHASED", "CANCELED", "VOIDED"].includes(v.state) || v.package_name !== job.package_name) throw Error("INVALID_PROVIDER_STATE");
   if (v.state === "PENDING") {
+    if (typeof v.order_id === "string" && v.order_id && typeof v.user_id === "string" && v.user_id) {
+      const matched = nk.sqlQuery(`SELECT id FROM monetization_purchase_orders WHERE id=$1 AND user_id=$2 AND platform='android' AND status='pending'`, [v.order_id, v.user_id]);
+      if (matched.length) {
+        nk.sqlExec(`UPDATE payment_delivery_jobs SET purchase_order_id=COALESCE(purchase_order_id,$3),updated_at=NOW()
+                  WHERE token_hash=$1 AND lease_id=$2 AND lease_until>NOW()`, [job.token_hash, job.lease_id, matched[0].id]);
+      }
+    }
     pdFinish(nk, job, "retry", "WAITING_PAYMENT", "PENDING");
     return { delivered: false };
   }
@@ -33062,7 +33344,14 @@ function pdApply(ctx, logger, nk, job, v) {
   const mode = monetizationMode(ctx);
   if (mode === "mock" || order.vip_environment !== mode || mode === "sandbox" && v.test_purchase !== true)
     throw Error("PURCHASE_ENVIRONMENT_REVIEW_REQUIRED");
-  if (order.user_id !== v.user_id || order.platform !== "android" || String(order.store_product_id || order.product_id) !== v.product_id || job.product_id && job.product_id !== v.product_id || job.expected_order_id && job.expected_order_id !== order.id || job.expected_user_id && job.expected_user_id !== order.user_id || job.purchase_order_id && job.purchase_order_id !== order.id || !["pending", "fulfilled"].includes(order.status)) throw Error("ORIGINAL_ORDER_REVIEW_REQUIRED");
+  if (order.user_id !== v.user_id) throw Error("ORDER_USER_MISMATCH");
+  if (order.platform !== "android") throw Error("ORDER_PLATFORM_MISMATCH");
+  if (String(order.store_product_id || order.product_id) !== v.product_id) throw Error("ORDER_PRODUCT_MISMATCH");
+  if (job.product_id && job.product_id !== v.product_id) throw Error("JOB_PRODUCT_MISMATCH");
+  if (job.expected_order_id && job.expected_order_id !== order.id) throw Error("JOB_EXPECTED_ORDER_MISMATCH");
+  if (job.expected_user_id && job.expected_user_id !== order.user_id) throw Error("JOB_EXPECTED_USER_MISMATCH");
+  if (job.purchase_order_id && job.purchase_order_id !== order.id) throw Error("JOB_BOUND_ORDER_MISMATCH");
+  if (!["pending", "fulfilled"].includes(order.status)) throw Error("ORDER_STATUS_NOT_DELIVERABLE");
   if (nk.sqlQuery("SELECT 1 FROM store_purchase_voids WHERE token_hash=$1", [job.token_hash]).length) {
     pdFinish(nk, job, "blocked", "PAYMENT_REVOKED", "VOIDED");
     return { delivered: false };
@@ -33070,7 +33359,7 @@ function pdApply(ctx, logger, nk, job, v) {
   const workerCtx = { userId: order.user_id, env: ctx.env };
   if (!isProductionTestPurchaseAllowed(workerCtx, nk, { environment: v.test_purchase ? "sandbox" : "production" })) throw Error("TEST_PURCHASE_NOT_ALLOWED");
   const scope = { accountId: order.user_id, serverId: order.target_server_id, generation: Number(order.target_generation) };
-  const bound = nk.sqlQuery(`UPDATE payment_delivery_jobs SET purchase_order_id=$3,payment_state='PURCHASED',updated_at=NOW()
+  const bound = nk.sqlQuery(`UPDATE payment_delivery_jobs SET purchase_order_id=$3,payment_state='PURCHASED',last_verified_at=NOW(),updated_at=NOW()
       WHERE token_hash=$1 AND lease_id=$2 AND lease_until>NOW() RETURNING token_hash`, [job.token_hash, job.lease_id, order.id]);
   if (!bound.length) throw Error("STALE_DELIVERY_LEASE");
   const isTestPurchase = Boolean(v.test_purchase);
@@ -33092,14 +33381,17 @@ function pdApply(ctx, logger, nk, job, v) {
       order,
       { platform: "android", productId: order.product_id, storeProductId: v.product_id, transactionId: v.transaction_id, tokenHash: job.token_hash, seenBefore: false, receiptOwner: order.user_id, mode }
     ))));
-    if (result.status !== "success") throw Error("DELIVERY_RETRY_REQUIRED");
+    if (result.status !== "success") {
+      if (result.reason === "DUPLICATE_UNIQUE_PURCHASE_PAID") throw Error("DUPLICATE_UNIQUE_PURCHASE_PAID");
+      throw Error("DELIVERY_RETRY_REQUIRED");
+    }
   }
   if (!pdProof(nk, order, job.token_hash).complete) throw Error("INCONSISTENT_DELIVERY");
   if (nk.sqlQuery("SELECT 1 FROM store_purchase_voids WHERE token_hash=$1", [job.token_hash]).length) {
     pdFinish(nk, job, "blocked", "PAYMENT_REVOKED", "VOIDED");
     return { delivered: false };
   }
-  const saved = nk.sqlQuery(`UPDATE payment_delivery_jobs SET status='delivered',delivery_completed_at=COALESCE(delivery_completed_at,NOW()),last_error='',revision=revision+1,updated_at=NOW()
+  const saved = nk.sqlQuery(`UPDATE payment_delivery_jobs SET status='delivered',delivery_completed_at=COALESCE(delivery_completed_at,NOW()),last_error='',review_code='',last_verified_at=NOW(),revision=revision+1,updated_at=NOW()
       WHERE token_hash=$1 AND lease_id=$2 AND lease_until>NOW() RETURNING token_hash`, [job.token_hash, job.lease_id]);
   if (!saved.length) throw Error("STALE_DELIVERY_LEASE");
   return { delivered: true, fulfillment_type: order.fulfillment_type };
@@ -33123,18 +33415,60 @@ const googlePlayDelivery = (ctx, logger, nk, payload) => {
               FROM due WHERE j.token_hash=due.token_hash RETURNING j.token_hash,j.encrypted_token,j.package_name,j.product_id,j.expected_order_id,j.expected_user_id,j.lease_id`, [Math.floor(limit), lease]);
       return JSON.stringify({ success: true, jobs });
     }
+    if (req.action === "expire_checkouts") {
+      const limit = Math.min(200, Math.max(1, Number(req.limit) || 100));
+      const expired = nk.sqlQuery(`WITH stale AS (
+              SELECT o.id FROM monetization_purchase_orders o
+              WHERE o.status='pending' AND o.checkout_state='OPEN' AND o.expires_at<=NOW() AND o.validated_at IS NULL
+                AND NOT EXISTS(SELECT 1 FROM store_receipt_reservations r WHERE r.order_id=o.id)
+                AND NOT EXISTS(SELECT 1 FROM monetization_purchases mp WHERE COALESCE(NULLIF(mp.purchase_order_id,''),mp.request_id)=o.id)
+                AND NOT EXISTS(SELECT 1 FROM payment_delivery_jobs j WHERE (j.purchase_order_id=o.id OR j.expected_order_id=o.id) AND j.status IN ('queued','processing','retry','delivered'))
+              ORDER BY o.expires_at ASC LIMIT $1 FOR UPDATE SKIP LOCKED
+            ) UPDATE monetization_purchase_orders o SET checkout_state='EXPIRED',checkout_closed_at=NOW(),checkout_close_reason='sweep_timeout',updated_at=NOW()
+              FROM stale WHERE o.id=stale.id RETURNING o.id`, [Math.floor(limit)]);
+      return JSON.stringify({ success: true, expired_count: expired.length });
+    }
     if (!/^[a-f0-9]{64}$/.test(hash)) return pdError(400, "INVALID_TOKEN_HASH");
     if (req.action === "enqueue") {
       if (typeof req.encrypted_token !== "string" || !/^v1\.[A-Za-z0-9+/=]+\.[A-Za-z0-9+/=]+\.[A-Za-z0-9+/=]+$/.test(req.encrypted_token) || req.encrypted_token.length > 16e3 || typeof req.package_name !== "string" || !/^[a-zA-Z0-9_.]{3,200}$/.test(req.package_name)) return pdError(400, "INVALID_ENCRYPTED_RECEIPT");
-      const args = [hash, req.encrypted_token, req.package_name, String(req.product_id || "").slice(0, 200), String(req.expected_order_id || "").slice(0, 180), String(req.expected_user_id || "").slice(0, 80)];
-      nk.sqlExec(`INSERT INTO payment_delivery_jobs(token_hash,encrypted_token,package_name,product_id,expected_order_id,expected_user_id) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING`, args);
-      const old = nk.sqlQuery("SELECT package_name,product_id,expected_order_id,expected_user_id FROM payment_delivery_jobs WHERE token_hash=$1", [hash])[0];
+      const initialState = req.initial_payment_state === "PENDING" ? "PENDING" : "UNKNOWN";
+      const initialStatus = initialState === "PENDING" ? "retry" : "queued";
+      let boundOrderId = null;
+      if (typeof req.purchase_order_id === "string" && req.purchase_order_id.length > 0 && req.purchase_order_id.length <= 180) {
+        const found = nk.sqlQuery("SELECT id FROM monetization_purchase_orders WHERE id=$1", [req.purchase_order_id]);
+        if (found.length) boundOrderId = String(found[0].id);
+      }
+      const args = [hash, req.encrypted_token, req.package_name, String(req.product_id || "").slice(0, 200), String(req.expected_order_id || "").slice(0, 180), String(req.expected_user_id || "").slice(0, 80), boundOrderId, initialState, initialStatus];
+      const inserted = nk.sqlQuery(`INSERT INTO payment_delivery_jobs(token_hash,encrypted_token,package_name,product_id,expected_order_id,expected_user_id,purchase_order_id,payment_state,status,last_verified_at)
+              VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,CASE WHEN $8='PENDING' THEN NOW() ELSE NULL END) ON CONFLICT DO NOTHING RETURNING token_hash`, args);
+      const old = nk.sqlQuery("SELECT package_name,product_id,expected_order_id,expected_user_id,purchase_order_id,status,payment_state,last_error,review_code,review_case_id FROM payment_delivery_jobs WHERE token_hash=$1", [hash])[0];
+      if (!old) return pdError(409, "DELIVERY_OPERATION_RETRY");
       if (old.package_name !== args[2] || old.product_id && args[3] && old.product_id !== args[3] || old.expected_order_id && args[4] && old.expected_order_id !== args[4] || old.expected_user_id && args[5] && old.expected_user_id !== args[5]) return pdError(409, "RECEIPT_BINDING_CONFLICT");
+      if (boundOrderId && !old.purchase_order_id && ["queued", "retry"].includes(old.status)) {
+        nk.sqlExec(`UPDATE payment_delivery_jobs SET purchase_order_id=$2,payment_state=CASE WHEN payment_state='UNKNOWN' AND $3='PENDING' THEN 'PENDING' ELSE payment_state END,updated_at=NOW() WHERE token_hash=$1 AND purchase_order_id IS NULL`, [hash, boundOrderId, initialState]);
+      }
       if (req.revoked === true) {
         nk.sqlQuery("SELECT void_store_purchase($1)", [hash]);
         nk.sqlExec("UPDATE payment_delivery_jobs SET status='blocked',payment_state='VOIDED',last_error='PAYMENT_REVOKED',lease_id='',lease_until=NULL,revision=revision+1,updated_at=NOW() WHERE token_hash=$1", [hash]);
-      } else if (req.review === true) nk.sqlExec("UPDATE payment_delivery_jobs SET status='review',last_error='PARTIAL_REFUND_REVIEW',lease_id='',lease_until=NULL,revision=revision+1,updated_at=NOW() WHERE token_hash=$1 AND status<>'blocked'", [hash]);
-      return JSON.stringify({ success: true, queued: true });
+      } else if (req.review === true) {
+        const caseId = pdNewReviewCaseId(nk);
+        nk.sqlExec("UPDATE payment_delivery_jobs SET status='review',last_error='PARTIAL_REFUND_REVIEW',review_code='PARTIAL_REFUND_REVIEW',review_case_id=CASE WHEN review_case_id='' THEN $2 ELSE review_case_id END,lease_id='',lease_until=NULL,revision=revision+1,updated_at=NOW() WHERE token_hash=$1 AND status<>'blocked'", [hash, caseId]);
+      }
+      const cur = nk.sqlQuery("SELECT status,payment_state,last_error,review_code,review_case_id FROM payment_delivery_jobs WHERE token_hash=$1", [hash])[0];
+      const isQueued = ["queued", "retry", "processing", "delivered"].includes(cur.status);
+      return JSON.stringify({
+        success: true,
+        queued: isQueued,
+        created: inserted.length > 0,
+        job_status: cur.status,
+        payment_state: cur.payment_state,
+        already_complete: cur.status === "complete",
+        review: cur.status === "review",
+        blocked: cur.status === "blocked",
+        reason: String(cur.last_error || ""),
+        review_code: String(cur.review_code || ""),
+        review_case_id: String(cur.review_case_id || "")
+      });
     }
     const job = nk.sqlQuery("SELECT * FROM payment_delivery_jobs WHERE token_hash=$1 AND lease_id=$2 AND lease_until>NOW()", [hash, String(req.lease_id || "")])[0];
     if (!job) return pdError(409, "STALE_DELIVERY_LEASE");
@@ -33144,19 +33478,22 @@ const googlePlayDelivery = (ctx, logger, nk, payload) => {
       } catch (error) {
         const reason = String(error).replace(/^Error: /, "");
         const transient = ["DELIVERY_RETRY_REQUIRED", "ORIGINAL_SERVER_UNAVAILABLE", "SERVER_REQUEST_FENCED"].includes(reason);
-        pdFinish(nk, job, transient ? "retry" : "review", /^[A-Z_]{3,100}$/.test(reason) ? reason : "DELIVERY_REVIEW_REQUIRED");
-        return JSON.stringify({ success: true, delivered: false, review: !transient });
+        const bounded = /^[A-Z_]{3,100}$/.test(reason) ? reason : "DELIVERY_REVIEW_REQUIRED";
+        pdFinish(nk, job, transient ? "retry" : "review", bounded, void 0, transient ? "" : bounded);
+        const after = nk.sqlQuery("SELECT review_code,review_case_id FROM payment_delivery_jobs WHERE token_hash=$1", [hash])[0];
+        return JSON.stringify({ success: true, delivered: false, review: !transient, reason: bounded, review_code: after ? String(after.review_code || "") : "", review_case_id: after ? String(after.review_case_id || "") : "" });
       }
     }
     if (req.action === "finalized") {
       if (!job.delivery_completed_at || job.status !== "delivered") return pdError(409, "DELIVERY_NOT_COMPLETE");
-      const done = nk.sqlQuery(`UPDATE payment_delivery_jobs SET status='complete',finalized_at=NOW(),lease_id='',lease_until=NULL,last_error='',revision=revision+1,updated_at=NOW()
+      const done = nk.sqlQuery(`UPDATE payment_delivery_jobs SET status='complete',finalized_at=NOW(),lease_id='',lease_until=NULL,last_error='',review_code='',revision=revision+1,updated_at=NOW()
               WHERE token_hash=$1 AND lease_id=$2 AND lease_until>NOW() AND NOT EXISTS(SELECT 1 FROM store_purchase_voids WHERE token_hash=$1) RETURNING token_hash`, [hash, job.lease_id]);
       return done.length ? JSON.stringify({ success: true }) : pdError(409, "STALE_OR_REVOKED_DELIVERY");
     }
     if (req.action === "retry") {
       const reason = String(req.reason || "PROVIDER_RETRY");
-      pdFinish(nk, job, req.review === true ? "review" : "retry", /^[A-Z_]{3,100}$/.test(reason) ? reason : "PROVIDER_RETRY");
+      const bounded = /^[A-Z_]{3,100}$/.test(reason) ? reason : "PROVIDER_RETRY";
+      pdFinish(nk, job, req.review === true ? "review" : "retry", bounded, void 0, req.review === true ? bounded : "");
       return JSON.stringify({ success: true });
     }
     return pdError(400, "INVALID_ACTION");
@@ -33179,7 +33516,7 @@ function pdAdmin(ctx, nk, payload, retry) {
   if (!retry) return JSON.stringify({ success: true, data: summary });
   if (typeof req.reason !== "string" || req.reason.trim().length < 5 || req.reason.length > 500) return pdError(400, "REASON_REQUIRED");
   if (!summary.can_retry) return pdError(409, summary.reason);
-  const rows = nk.sqlQuery(`WITH queued AS (UPDATE payment_delivery_jobs SET status='queued',next_attempt_at=NOW(),last_error='',revision=revision+1,updated_at=NOW()
+  const rows = nk.sqlQuery(`WITH queued AS (UPDATE payment_delivery_jobs SET status='queued',next_attempt_at=NOW(),last_error='',review_code='',revision=revision+1,updated_at=NOW()
       WHERE (purchase_order_id=$1 OR expected_order_id=$1) AND status IN ('queued','retry','review','delivered') AND last_error<>'PARTIAL_REFUND_REVIEW' AND payment_state NOT IN ('CANCELED','VOIDED','PENDING')
       AND (lease_until IS NULL OR lease_until<NOW()) AND NOT EXISTS(SELECT 1 FROM store_purchase_voids v WHERE v.token_hash=payment_delivery_jobs.token_hash)
       RETURNING token_hash,revision)
@@ -33191,6 +33528,180 @@ function rpcAdminOrderRecovery(c, _l, n, p) {
 }
 function rpcAdminOrderFulfill(c, _l, n, p) {
   return pdAdmin(c, n, p, true);
+}
+function rpcAdminRecoveryJobsList(ctx, _logger, nk, payload) {
+  var _a;
+  if (!ctx.userId || !isConfigAdmin(ctx)) return pdError(403, "FORBIDDEN");
+  let req;
+  try {
+    req = JSON.parse(payload || "{}");
+  } catch (_e) {
+    return pdError(400, "INVALID_REQUEST");
+  }
+  const limit = Math.min(100, Math.max(1, Number(req.limit) || 30));
+  const offset = Math.max(0, Math.floor(Number(req.offset) || 0));
+  const where = ["TRUE"];
+  const params = [];
+  const add = (sql, val) => {
+    params.push(val);
+    where.push(sql.replace(/\?/g, "$" + params.length));
+  };
+  const status = String(req.status || "all").trim();
+  if (status && status !== "all") {
+    if (!["queued", "processing", "retry", "delivered", "complete", "blocked", "review"].includes(status)) return pdError(400, "INVALID_REQUEST");
+    add("j.status=?", status);
+  }
+  const pstate = String(req.payment_state || "all").trim();
+  if (pstate && pstate !== "all") {
+    if (!["UNKNOWN", "PENDING", "PURCHASED", "CANCELED", "VOIDED"].includes(pstate)) return pdError(400, "INVALID_REQUEST");
+    add("j.payment_state=?", pstate);
+  }
+  const reviewCode = String(req.review_code || "").trim();
+  if (reviewCode) add("(j.review_code=? OR j.last_error=?)", reviewCode);
+  const productId = String(req.product_id || "").trim();
+  if (productId) add("j.product_id=?", productId);
+  const search = String(req.search || "").trim();
+  if (search) {
+    const like = "%" + search + "%";
+    params.push(like);
+    const idx = "$" + params.length;
+    where.push(`(j.review_case_id ILIKE ${idx} OR COALESCE(j.purchase_order_id,'') ILIKE ${idx} OR j.expected_order_id ILIKE ${idx} OR j.expected_user_id ILIKE ${idx} OR j.product_id ILIKE ${idx} OR j.token_hash ILIKE ${idx})`);
+  }
+  const filter = where.join(" AND ");
+  const countRows = nk.sqlQuery(`SELECT COUNT(*)::INT AS total FROM payment_delivery_jobs j WHERE ${filter}`, params);
+  const summaryRows = nk.sqlQuery(`SELECT status,COUNT(*)::INT AS count FROM payment_delivery_jobs GROUP BY status`, []);
+  const reviewBreakdown = nk.sqlQuery(`SELECT COALESCE(NULLIF(review_code,''),NULLIF(last_error,''),'UNKNOWN') AS code,COUNT(*)::INT AS count FROM payment_delivery_jobs WHERE status='review' GROUP BY 1 ORDER BY 2 DESC`, []);
+  params.push(limit, offset);
+  const rows = nk.sqlQuery(`SELECT j.token_hash,j.package_name,j.product_id,j.expected_order_id,j.expected_user_id,j.purchase_order_id,
+      j.payment_state,j.status,j.attempts,j.revision,j.last_error,j.review_code,j.review_case_id,
+      (j.lease_until>NOW()) AS leased,j.delivery_completed_at::text,j.finalized_at::text,j.last_verified_at::text,
+      j.next_attempt_at::text,j.created_at::text,j.updated_at::text,
+      (o.id IS NOT NULL) AS has_original_order,COALESCE(o.status,'') AS original_order_status,
+      COALESCE(o.checkout_state,'') AS original_checkout_state,
+      (mp.id IS NOT NULL) AS has_ledger,COALESCE(mp.status,'') AS ledger_status,
+      EXISTS(SELECT 1 FROM store_purchase_voids v WHERE v.token_hash=j.token_hash) AS is_voided
+      FROM payment_delivery_jobs j
+      LEFT JOIN monetization_purchase_orders o ON o.id=COALESCE(NULLIF(j.purchase_order_id,''),NULLIF(j.expected_order_id,''))
+      LEFT JOIN monetization_purchases mp ON mp.purchase_token_hash=j.token_hash
+      WHERE ${filter}
+      ORDER BY CASE WHEN j.status='review' THEN 0 WHEN j.status IN ('delivered','retry','queued','processing') THEN 1 ELSE 2 END, j.updated_at DESC
+      LIMIT $${params.length - 1} OFFSET $${params.length}`, params);
+  const statusCounts = {};
+  for (const r of summaryRows) statusCounts[String(r.status)] = Number(r.count || 0);
+  return JSON.stringify({
+    success: true,
+    data: {
+      jobs: rows.map((r) => ({
+        token_hash: String(r.token_hash),
+        package_name: String(r.package_name),
+        product_id: String(r.product_id || ""),
+        expected_order_id: String(r.expected_order_id || ""),
+        expected_user_id: String(r.expected_user_id || ""),
+        purchase_order_id: r.purchase_order_id ? String(r.purchase_order_id) : null,
+        payment_state: String(r.payment_state || "UNKNOWN"),
+        status: String(r.status),
+        attempts: Number(r.attempts || 0),
+        revision: Number(r.revision || 1),
+        last_error: String(r.last_error || ""),
+        review_code: String(r.review_code || ""),
+        review_case_id: String(r.review_case_id || ""),
+        leased: r.leased === true,
+        delivery_completed_at: r.delivery_completed_at || null,
+        finalized_at: r.finalized_at || null,
+        last_verified_at: r.last_verified_at || null,
+        next_attempt_at: r.next_attempt_at || null,
+        created_at: r.created_at,
+        updated_at: r.updated_at,
+        has_original_order: r.has_original_order === true,
+        original_order_status: String(r.original_order_status || ""),
+        original_checkout_state: String(r.original_checkout_state || ""),
+        has_ledger: r.has_ledger === true,
+        ledger_status: String(r.ledger_status || ""),
+        is_voided: r.is_voided === true
+      })),
+      total: Number(((_a = countRows[0]) == null ? void 0 : _a.total) || 0),
+      status_counts: statusCounts,
+      review_breakdown: reviewBreakdown.map((r) => ({ code: String(r.code), count: Number(r.count || 0) }))
+    }
+  });
+}
+function rpcAdminRecoveryJobReverify(ctx, _logger, nk, payload) {
+  var _a, _b, _c;
+  if (!ctx.userId || !isConfigAdmin(ctx)) return pdError(403, "FORBIDDEN");
+  let req;
+  try {
+    req = JSON.parse(payload || "{}");
+  } catch (_e) {
+    return pdError(400, "INVALID_REQUEST");
+  }
+  if (typeof req.reason !== "string" || req.reason.trim().length < 5 || req.reason.length > 500) return pdError(400, "REASON_REQUIRED");
+  const caseId = String(req.review_case_id || "").trim();
+  const tokenHash = String(req.token_hash || "").trim();
+  if (!caseId && !/^[a-f0-9]{64}$/.test(tokenHash)) return pdError(400, "INVALID_REQUEST");
+  const jobs = caseId ? nk.sqlQuery("SELECT * FROM payment_delivery_jobs WHERE review_case_id=$1", [caseId]) : nk.sqlQuery("SELECT * FROM payment_delivery_jobs WHERE token_hash=$1", [tokenHash]);
+  if (!jobs.length) return pdError(404, "JOB_NOT_FOUND");
+  const job = jobs[0];
+  const secret = String(ctx.env && ctx.env.MONETIZATION_VERIFIER_SECRET || "");
+  if (!secret) return pdError(503, "VERIFIER_UNAVAILABLE");
+  const inspectUrl = String(ctx.env.MONETIZATION_VERIFIER_INSPECT_URL || String(ctx.env.MONETIZATION_VERIFIER_URL || "http://monetization-verifier:8080/google-play/verify").replace(/\/google-play\/verify$/, "/google-play/inspect"));
+  let inspection;
+  try {
+    const res = nk.httpRequest(inspectUrl, "post", { "Authorization": "Bearer " + secret, "Content-Type": "application/json" }, JSON.stringify({
+      token_hash: String(job.token_hash),
+      encrypted_token: String(job.encrypted_token),
+      package_name: String(job.package_name),
+      product_id: String(job.product_id || "")
+    }), 1e4);
+    if (res.code !== 200) return pdError(502, "VERIFIER_UNAVAILABLE");
+    inspection = JSON.parse(res.body || "{}");
+    if (!inspection || inspection.ok !== true) return pdError(502, "VERIFIER_UNAVAILABLE");
+  } catch (_e) {
+    return pdError(502, "VERIFIER_UNAVAILABLE");
+  }
+  const pstate = ["UNKNOWN", "PENDING", "PURCHASED", "CANCELED", "VOIDED"].includes(String(inspection.state || "")) ? String(inspection.state) : null;
+  const updated = nk.sqlQuery(`UPDATE payment_delivery_jobs SET payment_state=COALESCE($2,payment_state),last_verified_at=NOW(),revision=revision+1,updated_at=NOW()
+      WHERE token_hash=$1 RETURNING revision`, [job.token_hash, pstate]);
+  const rev = updated.length ? Number(updated[0].revision) : Number(job.revision);
+  nk.sqlExec(
+    `INSERT INTO payment_delivery_audit(actor,action,order_id,token_hash,reason,job_revision) VALUES($1,'admin_reverify',$2,$3,$4,$5)`,
+    [ctx.userId, String(inspection.order_id || job.purchase_order_id || job.expected_order_id || ""), String(job.token_hash), req.reason.trim(), rev]
+  );
+  const originalOrder = inspection.order_id ? nk.sqlQuery("SELECT id,user_id,product_id,store_product_id,status,checkout_state,vip_environment,target_server_id,target_generation FROM monetization_purchase_orders WHERE id=$1", [String(inspection.order_id)])[0] : null;
+  const ledger = nk.sqlQuery("SELECT id,user_id,product_id,status,purchase_order_id FROM monetization_purchases WHERE purchase_token_hash=$1", [job.token_hash])[0];
+  return JSON.stringify({
+    success: true,
+    data: {
+      token_hash: String(job.token_hash),
+      review_case_id: String(job.review_case_id || ""),
+      job_status: String(job.status),
+      provider: {
+        state: String(inspection.state || "UNKNOWN"),
+        product_id: String(inspection.product_id || ""),
+        order_id: String(inspection.order_id || ""),
+        user_id: String(inspection.user_id || ""),
+        transaction_id: String(inspection.transaction_id || ""),
+        quantity: Number(inspection.quantity || 0),
+        test_purchase: Boolean(inspection.test_purchase),
+        acknowledgement_state: (_a = inspection.acknowledgement_state) != null ? _a : null,
+        consumption_state: (_b = inspection.consumption_state) != null ? _b : null,
+        refundable_quantity: (_c = inspection.refundable_quantity) != null ? _c : null
+      },
+      original_order: originalOrder ? {
+        id: String(originalOrder.id),
+        user_id: String(originalOrder.user_id),
+        product_id: String(originalOrder.product_id),
+        status: String(originalOrder.status),
+        checkout_state: String(originalOrder.checkout_state || "OPEN"),
+        vip_environment: String(originalOrder.vip_environment || ""),
+        target_server_id: String(originalOrder.target_server_id || ""),
+        target_generation: Number(originalOrder.target_generation || 0)
+      } : null,
+      ledger: ledger ? { id: Number(ledger.id), user_id: String(ledger.user_id), product_id: String(ledger.product_id), status: String(ledger.status), purchase_order_id: String(ledger.purchase_order_id || "") } : null,
+      owner_matches_expected: Boolean(inspection.user_id && job.expected_user_id && String(inspection.user_id) === String(job.expected_user_id)),
+      owner_matches_order: Boolean(originalOrder && inspection.user_id && String(originalOrder.user_id) === String(inspection.user_id)),
+      proof: originalOrder ? pdProof(nk, originalOrder, String(job.token_hash)) : null
+    }
+  });
 }
 function pdPreparedResult(nk, job, req, result) {
   if (!result.delivered || req.include_order !== true) return result;
@@ -34622,6 +35133,12 @@ function diagnosticRpc_admin_order_recovery_get(ctx, logger, nk, payload) {
 function diagnosticRpc_admin_order_fulfill(ctx, logger, nk, payload) {
   return withRpcDiagnostics("admin_order_fulfill", rpcAdminOrderFulfill)(ctx, logger, nk, payload);
 }
+function diagnosticRpc_admin_recovery_jobs_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_recovery_jobs_list", rpcAdminRecoveryJobsList)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_recovery_job_reverify(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_recovery_job_reverify", rpcAdminRecoveryJobReverify)(ctx, logger, nk, payload);
+}
 function diagnosticRpc_google_play_delivery(ctx, logger, nk, payload) {
   return withRpcDiagnostics("google_play_delivery", googlePlayDelivery)(ctx, logger, nk, payload);
 }
@@ -35145,6 +35662,9 @@ function linkedRpc_iap_claim(c, l, n, p) {
 function linkedRpc_resolve_purchase_order(c, l, n, p) {
   return accountGuardedRpc("resolve_purchase_order", resolvePurchaseOrder)(c, l, n, p);
 }
+function linkedRpc_iap_track_pending_purchase(c, l, n, p) {
+  return accountGuardedRpc("iap_track_pending_purchase", iapTrackPendingPurchase)(c, l, n, p);
+}
 function InitModule(ctx, logger, nk, initializer) {
   var _a, _b;
   const schemaBootstrap = ((_a = ctx.env) == null ? void 0 : _a.DB_SCHEMA_BOOTSTRAP_ENABLED) !== "false";
@@ -35303,6 +35823,8 @@ function InitModule(ctx, logger, nk, initializer) {
   initializer.registerRpc("admin_order_get", diagnosticRpc_admin_order_get);
   initializer.registerRpc("admin_order_recovery_get", diagnosticRpc_admin_order_recovery_get);
   initializer.registerRpc("admin_order_fulfill", diagnosticRpc_admin_order_fulfill);
+  initializer.registerRpc("admin_recovery_jobs_list", diagnosticRpc_admin_recovery_jobs_list);
+  initializer.registerRpc("admin_recovery_job_reverify", diagnosticRpc_admin_recovery_job_reverify);
   initializer.registerRpc("google_play_delivery", diagnosticRpc_google_play_delivery);
   initializer.registerRpc("admin_ad_reward_list", diagnosticRpc_admin_ad_reward_list);
   initializer.registerRpc("admin_reconciliation_report", diagnosticRpc_admin_reconciliation_report);
@@ -35375,6 +35897,7 @@ function InitModule(ctx, logger, nk, initializer) {
   if (schemaBootstrap) createSeedInitializationTables(nk);
   initializer.registerRpc("iap_claim", linkedRpc_iap_claim);
   initializer.registerRpc("resolve_purchase_order", linkedRpc_resolve_purchase_order);
+  initializer.registerRpc("iap_track_pending_purchase", linkedRpc_iap_track_pending_purchase);
   if (schemaBootstrap) createAccountLinkTables(nk);
   if (schemaBootstrap) createSingleLoginTable(nk);
   if (schemaBootstrap) createAccountIdentityTables(nk);

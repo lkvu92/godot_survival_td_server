@@ -1430,7 +1430,7 @@ function seedCompileBundle(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkru
         // One SQL statement/transaction: no pooled connection BEGIN/COMMIT assumptions.
         nk.sqlExec('DO '+seedSqlLiteral('BEGIN\nPERFORM pg_advisory_xact_lock(143,2);\n'+compiled.map(sql=>'EXECUTE '+seedSqlLiteral(sql)+';').join('\n')+'\nEND'),[]);
         return JSON.stringify({success:true,table:'bundle',atomic:true,results});
-    }catch(error){return JSON.stringify({error:'Atomic seed bundle rolled back',code:409});}
+    }catch(error){logger.error('seedCompileBundle failed: %s', String(error));return JSON.stringify({error:'Atomic seed bundle rolled back',code:409});}
 }
 
 // Operational bootstrap marker, not a gameplay version or content release.
@@ -1527,5 +1527,5 @@ const seedGameData:nkruntime.RpcFunction=(ctx,logger,nk,payload):string=>{
         const applied=nk.sqlQuery('SELECT game_seed_apply($1::jsonb,$2) AS state',[JSON.stringify(commands),actor])[0].state;
         if(applied!=='applied')return JSON.stringify({success:true,table:'bundle',atomic:true,skipped:true,seed_state:applied,inserted:0,results:[]});
         return JSON.stringify(Object.assign({},result,{skipped:false,seed_state:'initialized'}));
-    }catch(error){return JSON.stringify({error:'Initial seed failed; no changes committed',code:409});}
+    }catch(error){logger.error('seedGameData failed: %s', String(error));return JSON.stringify({error:'Initial seed failed; no changes committed',code:409});}
 };

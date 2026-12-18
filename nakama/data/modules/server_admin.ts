@@ -402,9 +402,10 @@ function serverAdminHandler(action: string): nkruntime.RpcFunction {
               UPDATE game_servers SET revision=revision+1,updated_at=NOW() WHERE server_id=$1 AND revision=$2 AND status='disabled' AND active_requests=0 AND NOW()>=drain_until
               RETURNING server_id,generation,revision
             ), orders AS (
-              UPDATE monetization_purchase_orders o SET status='expired',updated_at=NOW() FROM fenced f
+              UPDATE monetization_purchase_orders o SET status='expired',checkout_state='EXPIRED',checkout_closed_at=COALESCE(o.checkout_closed_at,NOW()),checkout_close_reason=CASE WHEN o.checkout_close_reason='' THEN 'server_expire_pending' ELSE o.checkout_close_reason END,updated_at=NOW() FROM fenced f
               WHERE o.target_server_id=f.server_id AND o.target_generation=f.generation AND o.status='pending' AND o.expires_at<=NOW()
-                AND o.validated_at IS NULL AND NOT EXISTS(SELECT 1 FROM store_receipt_reservations r WHERE r.order_id=o.id) RETURNING o.id
+                AND o.validated_at IS NULL AND NOT EXISTS(SELECT 1 FROM store_receipt_reservations r WHERE r.order_id=o.id)
+                AND NOT EXISTS(SELECT 1 FROM payment_delivery_jobs j WHERE (j.purchase_order_id=o.id OR j.expected_order_id=o.id) AND j.status IN ('queued','processing','retry','delivered')) RETURNING o.id
             ), ads AS (
               UPDATE monetization_ad_rewards a SET status='expired' FROM fenced f WHERE a.target_server_id=f.server_id AND a.target_generation=f.generation
                 AND a.status='prepared' AND a.expires_at<=NOW() RETURNING a.ad_session_id
@@ -564,7 +565,9 @@ function createServerLifecycleTables(nk:nkruntime.Nakama):void {
           AND NOT account_identity_erasure_pending(user_id)
           AND NOT(collection=ANY($1$COLLECTIONS$1$::TEXT[]))),'[]'::JSONB),
         'characters',COALESCE((SELECT jsonb_agg(to_jsonb(c) ORDER BY account_id) FROM player_characters c WHERE server_id=sid AND generation=gen AND NOT account_identity_erasure_pending(account_id)),'[]'::JSONB),
-        'pending_financial',(SELECT COUNT(*) FROM monetization_purchase_orders WHERE target_server_id=sid AND target_generation=gen AND status='pending')+
+        'pending_financial',(SELECT COUNT(*) FROM monetization_purchase_orders o WHERE o.target_server_id=sid AND o.target_generation=gen AND o.status='pending'
+            AND (COALESCE(o.checkout_state,'OPEN')='OPEN' OR o.validated_at IS NOT NULL
+              OR EXISTS(SELECT 1 FROM payment_delivery_jobs j WHERE (j.purchase_order_id=o.id OR j.expected_order_id=o.id) AND j.status IN ('queued','processing','retry','delivered'))))+
           (SELECT COUNT(*) FROM monetization_ad_rewards WHERE target_server_id=sid AND target_generation=gen AND status IN ('prepared','verified')),
         'real_purchases',(SELECT COUNT(*) FROM monetization_purchases WHERE target_server_id=sid AND target_generation=gen AND purchase_token_hash NOT LIKE 'mock:%'),
         'weekly_periods',COALESCE((SELECT jsonb_agg(to_jsonb(p) ORDER BY period_id) FROM server_weekly_periods p WHERE server_id=sid AND generation=gen),'[]'::JSONB),
