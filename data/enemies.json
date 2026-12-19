@@ -3225,7 +3225,7 @@
   },
   {
     "id": "arc6_frost_lancer",
-    "display_name": "Frost Lancer · Quy Khư",
+    "display_name": "Thương Thủ Băng Giá · Quy Khư",
     "element": "water",
     "attack_type": "melee",
     "visual_scale": 0.275,
@@ -3309,7 +3309,7 @@
   },
   {
     "id": "arc6_snow_mage",
-    "display_name": "Snow Mage · Quy Khư",
+    "display_name": "Pháp Sư Tuyết · Quy Khư",
     "element": "water",
     "attack_type": "ranged",
     "visual_scale": 0.112,
@@ -3938,7 +3938,7 @@
   },
   {
     "id": "arc6_snow_skeleton",
-    "display_name": "Snow Skeleton · Quy Khư",
+    "display_name": "Khô Lâu Tuyết · Quy Khư",
     "element": "earth",
     "attack_type": "melee",
     "visual_scale": 0.125,

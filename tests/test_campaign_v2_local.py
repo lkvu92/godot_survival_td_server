@@ -49,6 +49,10 @@ try:
                     sequence = "fixture_seq_" + str(index)
                     conn.execute(sql.SQL("CREATE SEQUENCE {}.{}").format(sql.Identifier(schema), sql.Identifier(sequence)))
                     conn.execute(sql.SQL("ALTER TABLE {}.{} ALTER COLUMN {} SET DEFAULT nextval({}::regclass)").format(sql.Identifier(schema), sql.Identifier(table), sql.Identifier(column), sql.Literal(schema + "." + sequence)))
+                    # pg_get_serial_sequence follows ownership, not the nextval default.
+                    conn.execute(sql.SQL("ALTER SEQUENCE {}.{} OWNED BY {}.{}.{}").format(
+                        sql.Identifier(schema), sql.Identifier(sequence), sql.Identifier(schema),
+                        sql.Identifier(table), sql.Identifier(column)))
                 for name in ["enemy_catalog_import", "enemy_catalog_apply_projection", "enemy_catalog_publish"]:
                     definition = conn.execute("SELECT pg_get_functiondef(p.oid) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname=%s", (name,)).fetchone()[0]
                     conn.execute(definition.replace("FUNCTION public." + name, "FUNCTION " + schema + "." + name, 1))

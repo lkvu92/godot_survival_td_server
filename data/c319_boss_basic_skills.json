@@ -1,0 +1,1048 @@
+{
+  "schema_version": 1,
+  "id": "c319_boss_basic_range_cadence",
+  "domain_lv1_radius_px": 250,
+  "max_boss_stop_range_px": 220,
+  "max_boss_basic_skill_range_px": 225,
+  "min_boss_basic_interval_sec": 2.2,
+  "boss_element_baselines_attack_speed": {
+    "fire": 42,
+    "water": 40,
+    "wood": 45,
+    "metal": 40,
+    "earth": 42
+  },
+  "boss_species_updates": {
+    "a1_magma_golem": { "attack_range": 115, "attack_speed": 28.5714 },
+    "a1_infernal_dragon": { "attack_range": 205, "attack_speed": 33.3333 },
+    "a2_ice_golem": { "attack_range": 120, "attack_speed": 28.5714 },
+    "a2_ghost_medium": { "attack_range": 160, "attack_speed": 33.3333 },
+    "a3_ancient_treant": { "attack_range": 150, "attack_speed": 28.5714 },
+    "a3_poison_hydra": { "attack_range": 205, "attack_speed": 35.7143 },
+    "a4_dreadnought_tank": { "attack_range": 115, "attack_speed": 27.7778 },
+    "a4_mecha_overlord": { "attack_range": 210, "attack_speed": 31.25 },
+    "a5_earth_titan": { "attack_range": 120, "attack_speed": 27.7778 },
+    "a5_primordial_god": { "attack_range": 210, "attack_speed": 31.25 },
+    "a6_primordial_wraith": { "attack_range": 130, "attack_speed": 33.3333 },
+    "a7_arc7_bach_ho_yeu_vuong": { "attack_range": 110, "attack_speed": 35 },
+    "a7_arc7_chu_tuoc_nu_vuong": { "attack_range": 210, "attack_speed": 35 },
+    "ma_quan": { "attack_range": 145, "attack_speed": 27 },
+    "ma_vuong": { "attack_range": 170, "attack_speed": 25 },
+    "arc9_thien_khong_ma_long": { "attack_range": 205, "attack_speed": 34.4828 },
+    "arc9_phe_gioi_ma_hoang": { "attack_range": 215, "attack_speed": 31.25 },
+    "arc10_thien_khong_ma_long": { "attack_range": 205, "attack_speed": 34.4828 },
+    "arc10_phe_gioi_ma_hoang": { "attack_range": 215, "attack_speed": 31.25 },
+    "tiger_king": { "attack_range": 180, "attack_speed": 35 }
+  },
+  "legacy_enemy_range_updates": {
+    "dummy_boss": 180,
+    "magma_golem": 115,
+    "infernal_dragon": 205,
+    "ice_golem": 120,
+    "ghost_medium": 160,
+    "ancient_treant": 150,
+    "poison_hydra": 205,
+    "dreadnought_tank": 115,
+    "mecha_overlord": 210,
+    "earth_titan": 120,
+    "primordial_god": 210,
+    "arc6_wraith_mid": 130,
+    "arc6_wraith_final": 130,
+    "arc7_chu_tuoc_nu_vuong_metal": 210,
+    "arc7_chu_tuoc_nu_vuong_water": 210,
+    "arc7_chu_tuoc_nu_vuong_wood": 210,
+    "arc7_chu_tuoc_nu_vuong_fire": 210,
+    "arc7_chu_tuoc_nu_vuong_earth": 210
+  },
+  "existing_skill_updates": {
+    "native_vermilion_volley_fire_71092c85eb3e9115": {
+      "range": 220,
+      "cooldown": 2.2
+    },
+    "thien_ma_dr_b": {
+      "range": 205,
+      "cooldown": 2.9,
+      "event_length": 215
+    },
+    "thien_ma_em_b": {
+      "range": 215,
+      "cooldown": 3.2,
+      "event_length": 225
+    }
+  },
+  "stage_entry_basic_map": {
+    "stage_2_05:18:0": "boss_basic_a1_magma_golem",
+    "stage_2_10:19:0": "boss_basic_a1_infernal_dragon",
+    "stage_1_05:19:0": "boss_basic_a2_ice_golem",
+    "stage_1_10:19:0": "boss_basic_a2_ghost_medium",
+    "stage_3_05:19:0": "boss_basic_a3_ancient_treant",
+    "stage_3_10:19:0": "boss_basic_a3_poison_hydra",
+    "stage_4_05:19:0": "boss_basic_a4_dreadnought_tank",
+    "stage_4_10:19:0": "boss_basic_a4_mecha_overlord",
+    "stage_5_05:19:0": "boss_basic_a5_earth_titan",
+    "stage_5_10:19:0": "boss_basic_a5_primordial_god",
+    "stage_6_05:19:0": "boss_basic_a6_primordial_wraith",
+    "stage_6_10:19:0": "boss_basic_a6_primordial_wraith"
+  },
+  "new_skills": [
+    {
+      "id": "boss_basic_a1_magma_golem",
+      "kind": "native",
+      "element": "fire",
+      "executor": "enemy_cast",
+      "display_name": "Nham Thạch Trầm Đạp",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "boss_basic_a1_magma_golem",
+            "type": "fire_stomp",
+            "basic": true,
+            "element": "fire",
+            "display_name": "Nham Thạch Trầm Đạp",
+            "range": 135,
+            "radius": 135,
+            "cooldown": 3.5,
+            "damage_multiplier": 1.2,
+            "pulse_count": 1,
+            "pulse_interval": 0.45,
+            "pulse_radius_multiplier": 1.25,
+            "pulse_multiplier": 0.25,
+            "stun_chance": 0,
+            "stun_duration": 0
+          }
+        },
+        {
+          "level": 2,
+          "payload": {
+            "id": "boss_basic_a1_magma_golem",
+            "type": "fire_stomp",
+            "basic": true,
+            "element": "fire",
+            "display_name": "Nham Thạch Trầm Đạp",
+            "range": 135,
+            "radius": 135,
+            "cooldown": 3.5,
+            "damage_multiplier": 1.32,
+            "pulse_count": 1,
+            "pulse_interval": 0.45,
+            "pulse_radius_multiplier": 1.25,
+            "pulse_multiplier": 0.25,
+            "stun_chance": 0,
+            "stun_duration": 0
+          }
+        },
+        {
+          "level": 3,
+          "payload": {
+            "id": "boss_basic_a1_magma_golem",
+            "type": "fire_stomp",
+            "basic": true,
+            "element": "fire",
+            "display_name": "Nham Thạch Trầm Đạp",
+            "range": 135,
+            "radius": 135,
+            "cooldown": 3.5,
+            "damage_multiplier": 1.44,
+            "pulse_count": 1,
+            "pulse_interval": 0.45,
+            "pulse_radius_multiplier": 1.25,
+            "pulse_multiplier": 0.25,
+            "stun_chance": 0,
+            "stun_duration": 0
+          }
+        },
+        {
+          "level": 4,
+          "payload": {
+            "id": "boss_basic_a1_magma_golem",
+            "type": "fire_stomp",
+            "basic": true,
+            "element": "fire",
+            "display_name": "Nham Thạch Trầm Đạp",
+            "range": 135,
+            "radius": 135,
+            "cooldown": 3.5,
+            "damage_multiplier": 1.56,
+            "pulse_count": 1,
+            "pulse_interval": 0.45,
+            "pulse_radius_multiplier": 1.25,
+            "pulse_multiplier": 0.25,
+            "stun_chance": 0,
+            "stun_duration": 0
+          }
+        },
+        {
+          "level": 5,
+          "payload": {
+            "id": "boss_basic_a1_magma_golem",
+            "type": "fire_stomp",
+            "basic": true,
+            "element": "fire",
+            "display_name": "Nham Thạch Trầm Đạp",
+            "range": 135,
+            "radius": 135,
+            "cooldown": 3.5,
+            "damage_multiplier": 1.68,
+            "pulse_count": 1,
+            "pulse_interval": 0.45,
+            "pulse_radius_multiplier": 1.25,
+            "pulse_multiplier": 0.25,
+            "stun_chance": 0,
+            "stun_duration": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "boss_basic_a1_infernal_dragon",
+      "kind": "native",
+      "element": "fire",
+      "executor": "enemy_cast",
+      "display_name": "Long Diễm Hỏa Cầu",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "boss_basic_a1_infernal_dragon",
+            "type": "fire_ball",
+            "basic": true,
+            "element": "fire",
+            "display_name": "Long Diễm Hỏa Cầu",
+            "range": 215,
+            "radius": 0,
+            "cooldown": 3.0,
+            "damage_multiplier": 1.25
+          }
+        },
+        {
+          "level": 2,
+          "payload": {
+            "id": "boss_basic_a1_infernal_dragon",
+            "type": "fire_ball",
+            "basic": true,
+            "element": "fire",
+            "display_name": "Long Diễm Hỏa Cầu",
+            "range": 215,
+            "radius": 0,
+            "cooldown": 3.0,
+            "damage_multiplier": 1.375
+          }
+        },
+        {
+          "level": 3,
+          "payload": {
+            "id": "boss_basic_a1_infernal_dragon",
+            "type": "fire_ball",
+            "basic": true,
+            "element": "fire",
+            "display_name": "Long Diễm Hỏa Cầu",
+            "range": 215,
+            "radius": 0,
+            "cooldown": 3.0,
+            "damage_multiplier": 1.5
+          }
+        },
+        {
+          "level": 4,
+          "payload": {
+            "id": "boss_basic_a1_infernal_dragon",
+            "type": "fire_ball",
+            "basic": true,
+            "element": "fire",
+            "display_name": "Long Diễm Hỏa Cầu",
+            "range": 215,
+            "radius": 0,
+            "cooldown": 3.0,
+            "damage_multiplier": 1.625
+          }
+        },
+        {
+          "level": 5,
+          "payload": {
+            "id": "boss_basic_a1_infernal_dragon",
+            "type": "fire_ball",
+            "basic": true,
+            "element": "fire",
+            "display_name": "Long Diễm Hỏa Cầu",
+            "range": 215,
+            "radius": 0,
+            "cooldown": 3.0,
+            "damage_multiplier": 1.75
+          }
+        }
+      ]
+    },
+    {
+      "id": "boss_basic_a2_ice_golem",
+      "kind": "native",
+      "element": "water",
+      "executor": "enemy_cast",
+      "display_name": "Hàn Băng Trọng Trụ",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "boss_basic_a2_ice_golem",
+            "type": "ice_pillar",
+            "basic": true,
+            "element": "water",
+            "display_name": "Hàn Băng Trọng Trụ",
+            "range": 140,
+            "radius": 88,
+            "cooldown": 3.5,
+            "damage_multiplier": 1.25,
+            "effects": [
+              { "id": "slow", "chance": 0.35, "duration": 1.2, "slow_percent": 0.2 }
+            ]
+          }
+        },
+        {
+          "level": 2,
+          "payload": {
+            "id": "boss_basic_a2_ice_golem",
+            "type": "ice_pillar",
+            "basic": true,
+            "element": "water",
+            "display_name": "Hàn Băng Trọng Trụ",
+            "range": 140,
+            "radius": 88,
+            "cooldown": 3.5,
+            "damage_multiplier": 1.375,
+            "effects": [
+              { "id": "slow", "chance": 0.35, "duration": 1.2, "slow_percent": 0.2 }
+            ]
+          }
+        },
+        {
+          "level": 3,
+          "payload": {
+            "id": "boss_basic_a2_ice_golem",
+            "type": "ice_pillar",
+            "basic": true,
+            "element": "water",
+            "display_name": "Hàn Băng Trọng Trụ",
+            "range": 140,
+            "radius": 88,
+            "cooldown": 3.5,
+            "damage_multiplier": 1.5,
+            "effects": [
+              { "id": "slow", "chance": 0.35, "duration": 1.2, "slow_percent": 0.2 }
+            ]
+          }
+        },
+        {
+          "level": 4,
+          "payload": {
+            "id": "boss_basic_a2_ice_golem",
+            "type": "ice_pillar",
+            "basic": true,
+            "element": "water",
+            "display_name": "Hàn Băng Trọng Trụ",
+            "range": 140,
+            "radius": 88,
+            "cooldown": 3.5,
+            "damage_multiplier": 1.625,
+            "effects": [
+              { "id": "slow", "chance": 0.35, "duration": 1.2, "slow_percent": 0.2 }
+            ]
+          }
+        },
+        {
+          "level": 5,
+          "payload": {
+            "id": "boss_basic_a2_ice_golem",
+            "type": "ice_pillar",
+            "basic": true,
+            "element": "water",
+            "display_name": "Hàn Băng Trọng Trụ",
+            "range": 140,
+            "radius": 88,
+            "cooldown": 3.5,
+            "damage_multiplier": 1.75,
+            "effects": [
+              { "id": "slow", "chance": 0.35, "duration": 1.2, "slow_percent": 0.2 }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "boss_basic_a2_ghost_medium",
+      "kind": "native",
+      "element": "water",
+      "executor": "enemy_cast",
+      "display_name": "U Hàn Quỷ Trảo",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "boss_basic_a2_ghost_medium",
+            "type": "ice_claw",
+            "basic": true,
+            "element": "water",
+            "display_name": "U Hàn Quỷ Trảo",
+            "range": 175,
+            "radius": 76,
+            "cooldown": 3.0,
+            "damage_multiplier": 1.25
+          }
+        },
+        {
+          "level": 2,
+          "payload": {
+            "id": "boss_basic_a2_ghost_medium",
+            "type": "ice_claw",
+            "basic": true,
+            "element": "water",
+            "display_name": "U Hàn Quỷ Trảo",
+            "range": 175,
+            "radius": 76,
+            "cooldown": 3.0,
+            "damage_multiplier": 1.375
+          }
+        },
+        {
+          "level": 3,
+          "payload": {
+            "id": "boss_basic_a2_ghost_medium",
+            "type": "ice_claw",
+            "basic": true,
+            "element": "water",
+            "display_name": "U Hàn Quỷ Trảo",
+            "range": 175,
+            "radius": 76,
+            "cooldown": 3.0,
+            "damage_multiplier": 1.5
+          }
+        },
+        {
+          "level": 4,
+          "payload": {
+            "id": "boss_basic_a2_ghost_medium",
+            "type": "ice_claw",
+            "basic": true,
+            "element": "water",
+            "display_name": "U Hàn Quỷ Trảo",
+            "range": 175,
+            "radius": 76,
+            "cooldown": 3.0,
+            "damage_multiplier": 1.625
+          }
+        },
+        {
+          "level": 5,
+          "payload": {
+            "id": "boss_basic_a2_ghost_medium",
+            "type": "ice_claw",
+            "basic": true,
+            "element": "water",
+            "display_name": "U Hàn Quỷ Trảo",
+            "range": 175,
+            "radius": 76,
+            "cooldown": 3.0,
+            "damage_multiplier": 1.75
+          }
+        }
+      ]
+    },
+    {
+      "id": "boss_basic_a3_ancient_treant",
+      "kind": "native",
+      "element": "wood",
+      "executor": "enemy_cast",
+      "display_name": "Cổ Mộc Triền Đằng",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "boss_basic_a3_ancient_treant",
+            "type": "wood_vine",
+            "basic": true,
+            "element": "wood",
+            "display_name": "Cổ Mộc Triền Đằng",
+            "range": 165,
+            "radius": 78,
+            "cooldown": 3.5,
+            "damage_multiplier": 1.25,
+            "lifesteal_percent": 0.08,
+            "effects": [
+              { "id": "poison", "duration": 2.0, "tick_interval": 0.5, "dps_multiplier": 0.1 }
+            ]
+          }
+        },
+        {
+          "level": 2,
+          "payload": {
+            "id": "boss_basic_a3_ancient_treant",
+            "type": "wood_vine",
+            "basic": true,
+            "element": "wood",
+            "display_name": "Cổ Mộc Triền Đằng",
+            "range": 165,
+            "radius": 78,
+            "cooldown": 3.5,
+            "damage_multiplier": 1.375,
+            "lifesteal_percent": 0.08,
+            "effects": [
+              { "id": "poison", "duration": 2.0, "tick_interval": 0.5, "dps_multiplier": 0.1 }
+            ]
+          }
+        },
+        {
+          "level": 3,
+          "payload": {
+            "id": "boss_basic_a3_ancient_treant",
+            "type": "wood_vine",
+            "basic": true,
+            "element": "wood",
+            "display_name": "Cổ Mộc Triền Đằng",
+            "range": 165,
+            "radius": 78,
+            "cooldown": 3.5,
+            "damage_multiplier": 1.5,
+            "lifesteal_percent": 0.08,
+            "effects": [
+              { "id": "poison", "duration": 2.0, "tick_interval": 0.5, "dps_multiplier": 0.1 }
+            ]
+          }
+        },
+        {
+          "level": 4,
+          "payload": {
+            "id": "boss_basic_a3_ancient_treant",
+            "type": "wood_vine",
+            "basic": true,
+            "element": "wood",
+            "display_name": "Cổ Mộc Triền Đằng",
+            "range": 165,
+            "radius": 78,
+            "cooldown": 3.5,
+            "damage_multiplier": 1.625,
+            "lifesteal_percent": 0.08,
+            "effects": [
+              { "id": "poison", "duration": 2.0, "tick_interval": 0.5, "dps_multiplier": 0.1 }
+            ]
+          }
+        },
+        {
+          "level": 5,
+          "payload": {
+            "id": "boss_basic_a3_ancient_treant",
+            "type": "wood_vine",
+            "basic": true,
+            "element": "wood",
+            "display_name": "Cổ Mộc Triền Đằng",
+            "range": 165,
+            "radius": 78,
+            "cooldown": 3.5,
+            "damage_multiplier": 1.75,
+            "lifesteal_percent": 0.08,
+            "effects": [
+              { "id": "poison", "duration": 2.0, "tick_interval": 0.5, "dps_multiplier": 0.1 }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "boss_basic_a3_poison_hydra",
+      "kind": "native",
+      "element": "wood",
+      "executor": "enemy_cast",
+      "display_name": "Độc Nha Liên Tiễn",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "boss_basic_a3_poison_hydra",
+            "type": "wood_bolt",
+            "basic": true,
+            "element": "wood",
+            "display_name": "Độc Nha Liên Tiễn",
+            "range": 215,
+            "cooldown": 2.8,
+            "damage_multiplier": 1.2
+          }
+        },
+        {
+          "level": 2,
+          "payload": {
+            "id": "boss_basic_a3_poison_hydra",
+            "type": "wood_bolt",
+            "basic": true,
+            "element": "wood",
+            "display_name": "Độc Nha Liên Tiễn",
+            "range": 215,
+            "cooldown": 2.8,
+            "damage_multiplier": 1.32
+          }
+        },
+        {
+          "level": 3,
+          "payload": {
+            "id": "boss_basic_a3_poison_hydra",
+            "type": "wood_bolt",
+            "basic": true,
+            "element": "wood",
+            "display_name": "Độc Nha Liên Tiễn",
+            "range": 215,
+            "cooldown": 2.8,
+            "damage_multiplier": 1.44
+          }
+        },
+        {
+          "level": 4,
+          "payload": {
+            "id": "boss_basic_a3_poison_hydra",
+            "type": "wood_bolt",
+            "basic": true,
+            "element": "wood",
+            "display_name": "Độc Nha Liên Tiễn",
+            "range": 215,
+            "cooldown": 2.8,
+            "damage_multiplier": 1.56
+          }
+        },
+        {
+          "level": 5,
+          "payload": {
+            "id": "boss_basic_a3_poison_hydra",
+            "type": "wood_bolt",
+            "basic": true,
+            "element": "wood",
+            "display_name": "Độc Nha Liên Tiễn",
+            "range": 215,
+            "cooldown": 2.8,
+            "damage_multiplier": 1.68
+          }
+        }
+      ]
+    },
+    {
+      "id": "boss_basic_a4_dreadnought_tank",
+      "kind": "native",
+      "element": "metal",
+      "executor": "enemy_cast",
+      "display_name": "Thiết Giáp Trọng Chùy",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "boss_basic_a4_dreadnought_tank",
+            "type": "metal_punch",
+            "basic": true,
+            "element": "metal",
+            "display_name": "Thiết Giáp Trọng Chùy",
+            "range": 135,
+            "radius": 88,
+            "cooldown": 3.6,
+            "damage_multiplier": 1.3,
+            "effects": []
+          }
+        },
+        {
+          "level": 2,
+          "payload": {
+            "id": "boss_basic_a4_dreadnought_tank",
+            "type": "metal_punch",
+            "basic": true,
+            "element": "metal",
+            "display_name": "Thiết Giáp Trọng Chùy",
+            "range": 135,
+            "radius": 88,
+            "cooldown": 3.6,
+            "damage_multiplier": 1.43,
+            "effects": []
+          }
+        },
+        {
+          "level": 3,
+          "payload": {
+            "id": "boss_basic_a4_dreadnought_tank",
+            "type": "metal_punch",
+            "basic": true,
+            "element": "metal",
+            "display_name": "Thiết Giáp Trọng Chùy",
+            "range": 135,
+            "radius": 88,
+            "cooldown": 3.6,
+            "damage_multiplier": 1.56,
+            "effects": []
+          }
+        },
+        {
+          "level": 4,
+          "payload": {
+            "id": "boss_basic_a4_dreadnought_tank",
+            "type": "metal_punch",
+            "basic": true,
+            "element": "metal",
+            "display_name": "Thiết Giáp Trọng Chùy",
+            "range": 135,
+            "radius": 88,
+            "cooldown": 3.6,
+            "damage_multiplier": 1.69,
+            "effects": []
+          }
+        },
+        {
+          "level": 5,
+          "payload": {
+            "id": "boss_basic_a4_dreadnought_tank",
+            "type": "metal_punch",
+            "basic": true,
+            "element": "metal",
+            "display_name": "Thiết Giáp Trọng Chùy",
+            "range": 135,
+            "radius": 88,
+            "cooldown": 3.6,
+            "damage_multiplier": 1.82,
+            "effects": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "boss_basic_a4_mecha_overlord",
+      "kind": "native",
+      "element": "metal",
+      "executor": "enemy_cast",
+      "display_name": "Kim Mang Pháp Đạn",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "boss_basic_a4_mecha_overlord",
+            "type": "metal_bolt",
+            "basic": true,
+            "element": "metal",
+            "display_name": "Kim Mang Pháp Đạn",
+            "range": 220,
+            "cooldown": 3.2,
+            "damage_multiplier": 1.25
+          }
+        },
+        {
+          "level": 2,
+          "payload": {
+            "id": "boss_basic_a4_mecha_overlord",
+            "type": "metal_bolt",
+            "basic": true,
+            "element": "metal",
+            "display_name": "Kim Mang Pháp Đạn",
+            "range": 220,
+            "cooldown": 3.2,
+            "damage_multiplier": 1.375
+          }
+        },
+        {
+          "level": 3,
+          "payload": {
+            "id": "boss_basic_a4_mecha_overlord",
+            "type": "metal_bolt",
+            "basic": true,
+            "element": "metal",
+            "display_name": "Kim Mang Pháp Đạn",
+            "range": 220,
+            "cooldown": 3.2,
+            "damage_multiplier": 1.5
+          }
+        },
+        {
+          "level": 4,
+          "payload": {
+            "id": "boss_basic_a4_mecha_overlord",
+            "type": "metal_bolt",
+            "basic": true,
+            "element": "metal",
+            "display_name": "Kim Mang Pháp Đạn",
+            "range": 220,
+            "cooldown": 3.2,
+            "damage_multiplier": 1.625
+          }
+        },
+        {
+          "level": 5,
+          "payload": {
+            "id": "boss_basic_a4_mecha_overlord",
+            "type": "metal_bolt",
+            "basic": true,
+            "element": "metal",
+            "display_name": "Kim Mang Pháp Đạn",
+            "range": 220,
+            "cooldown": 3.2,
+            "damage_multiplier": 1.75
+          }
+        }
+      ]
+    },
+    {
+      "id": "boss_basic_a5_earth_titan",
+      "kind": "native",
+      "element": "earth",
+      "executor": "enemy_cast",
+      "display_name": "Hám Địa Bạo Quyền",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "boss_basic_a5_earth_titan",
+            "type": "earth_punch",
+            "basic": true,
+            "element": "earth",
+            "display_name": "Hám Địa Bạo Quyền",
+            "range": 140,
+            "radius": 90,
+            "cooldown": 3.6,
+            "damage_multiplier": 1.3,
+            "effects": []
+          }
+        },
+        {
+          "level": 2,
+          "payload": {
+            "id": "boss_basic_a5_earth_titan",
+            "type": "earth_punch",
+            "basic": true,
+            "element": "earth",
+            "display_name": "Hám Địa Bạo Quyền",
+            "range": 140,
+            "radius": 90,
+            "cooldown": 3.6,
+            "damage_multiplier": 1.43,
+            "effects": []
+          }
+        },
+        {
+          "level": 3,
+          "payload": {
+            "id": "boss_basic_a5_earth_titan",
+            "type": "earth_punch",
+            "basic": true,
+            "element": "earth",
+            "display_name": "Hám Địa Bạo Quyền",
+            "range": 140,
+            "radius": 90,
+            "cooldown": 3.6,
+            "damage_multiplier": 1.56,
+            "effects": []
+          }
+        },
+        {
+          "level": 4,
+          "payload": {
+            "id": "boss_basic_a5_earth_titan",
+            "type": "earth_punch",
+            "basic": true,
+            "element": "earth",
+            "display_name": "Hám Địa Bạo Quyền",
+            "range": 140,
+            "radius": 90,
+            "cooldown": 3.6,
+            "damage_multiplier": 1.69,
+            "effects": []
+          }
+        },
+        {
+          "level": 5,
+          "payload": {
+            "id": "boss_basic_a5_earth_titan",
+            "type": "earth_punch",
+            "basic": true,
+            "element": "earth",
+            "display_name": "Hám Địa Bạo Quyền",
+            "range": 140,
+            "radius": 90,
+            "cooldown": 3.6,
+            "damage_multiplier": 1.82,
+            "effects": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "boss_basic_a5_primordial_god",
+      "kind": "native",
+      "element": "earth",
+      "executor": "enemy_cast",
+      "display_name": "Hỗn Nguyên Thạch Châu",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "boss_basic_a5_primordial_god",
+            "type": "earth_orb",
+            "basic": true,
+            "element": "earth",
+            "display_name": "Hỗn Nguyên Thạch Châu",
+            "range": 220,
+            "radius": 85,
+            "detonation_delay": 0.5,
+            "cooldown": 3.2,
+            "damage_multiplier": 1.25,
+            "effects": [
+              { "id": "slow", "chance": 0.3, "duration": 1.2, "slow_percent": 0.2 }
+            ]
+          }
+        },
+        {
+          "level": 2,
+          "payload": {
+            "id": "boss_basic_a5_primordial_god",
+            "type": "earth_orb",
+            "basic": true,
+            "element": "earth",
+            "display_name": "Hỗn Nguyên Thạch Châu",
+            "range": 220,
+            "radius": 85,
+            "detonation_delay": 0.5,
+            "cooldown": 3.2,
+            "damage_multiplier": 1.375,
+            "effects": [
+              { "id": "slow", "chance": 0.3, "duration": 1.2, "slow_percent": 0.2 }
+            ]
+          }
+        },
+        {
+          "level": 3,
+          "payload": {
+            "id": "boss_basic_a5_primordial_god",
+            "type": "earth_orb",
+            "basic": true,
+            "element": "earth",
+            "display_name": "Hỗn Nguyên Thạch Châu",
+            "range": 220,
+            "radius": 85,
+            "detonation_delay": 0.5,
+            "cooldown": 3.2,
+            "damage_multiplier": 1.5,
+            "effects": [
+              { "id": "slow", "chance": 0.3, "duration": 1.2, "slow_percent": 0.2 }
+            ]
+          }
+        },
+        {
+          "level": 4,
+          "payload": {
+            "id": "boss_basic_a5_primordial_god",
+            "type": "earth_orb",
+            "basic": true,
+            "element": "earth",
+            "display_name": "Hỗn Nguyên Thạch Châu",
+            "range": 220,
+            "radius": 85,
+            "detonation_delay": 0.5,
+            "cooldown": 3.2,
+            "damage_multiplier": 1.625,
+            "effects": [
+              { "id": "slow", "chance": 0.3, "duration": 1.2, "slow_percent": 0.2 }
+            ]
+          }
+        },
+        {
+          "level": 5,
+          "payload": {
+            "id": "boss_basic_a5_primordial_god",
+            "type": "earth_orb",
+            "basic": true,
+            "element": "earth",
+            "display_name": "Hỗn Nguyên Thạch Châu",
+            "range": 220,
+            "radius": 85,
+            "detonation_delay": 0.5,
+            "cooldown": 3.2,
+            "damage_multiplier": 1.75,
+            "effects": [
+              { "id": "slow", "chance": 0.3, "duration": 1.2, "slow_percent": 0.2 }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "boss_basic_a6_primordial_wraith",
+      "kind": "native",
+      "element": "earth",
+      "executor": "enemy_cast",
+      "display_name": "Quy Khư Chấn Quyền",
+      "levels": [
+        {
+          "level": 1,
+          "payload": {
+            "id": "boss_basic_a6_primordial_wraith",
+            "type": "earth_punch",
+            "basic": true,
+            "element": "earth",
+            "display_name": "Quy Khư Chấn Quyền",
+            "range": 150,
+            "radius": 88,
+            "cooldown": 3.0,
+            "damage_multiplier": 1.25,
+            "effects": []
+          }
+        },
+        {
+          "level": 2,
+          "payload": {
+            "id": "boss_basic_a6_primordial_wraith",
+            "type": "earth_punch",
+            "basic": true,
+            "element": "earth",
+            "display_name": "Quy Khư Chấn Quyền",
+            "range": 150,
+            "radius": 88,
+            "cooldown": 3.0,
+            "damage_multiplier": 1.375,
+            "effects": []
+          }
+        },
+        {
+          "level": 3,
+          "payload": {
+            "id": "boss_basic_a6_primordial_wraith",
+            "type": "earth_punch",
+            "basic": true,
+            "element": "earth",
+            "display_name": "Quy Khư Chấn Quyền",
+            "range": 150,
+            "radius": 88,
+            "cooldown": 3.0,
+            "damage_multiplier": 1.5,
+            "effects": []
+          }
+        },
+        {
+          "level": 4,
+          "payload": {
+            "id": "boss_basic_a6_primordial_wraith",
+            "type": "earth_punch",
+            "basic": true,
+            "element": "earth",
+            "display_name": "Quy Khư Chấn Quyền",
+            "range": 150,
+            "radius": 88,
+            "cooldown": 3.0,
+            "damage_multiplier": 1.625,
+            "effects": []
+          }
+        },
+        {
+          "level": 5,
+          "payload": {
+            "id": "boss_basic_a6_primordial_wraith",
+            "type": "earth_punch",
+            "basic": true,
+            "element": "earth",
+            "display_name": "Quy Khư Chấn Quyền",
+            "range": 150,
+            "radius": 88,
+            "cooldown": 3.0,
+            "damage_multiplier": 1.75,
+            "effects": []
+          }
+        }
+      ]
+    }
+  ]
+}

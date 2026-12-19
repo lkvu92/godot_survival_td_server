@@ -1,6 +1,13 @@
 {
   "contracts": [
     {
+      "id": "C319_BOSS_COMBAT_RUNTIME",
+      "version": "1.1.0",
+      "status": "ACTIVE",
+      "updated_at": "2026-12-19",
+      "contract_file": "docs/contracts/C319_BOSS_COMBAT_RUNTIME.md"
+    },
+    {
       "id": "C318_HERO_DOMAIN_SYSTEM",
       "version": "1.2.1",
       "status": "ACTIVE",

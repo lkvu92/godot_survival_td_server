@@ -1,6 +1,6 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert');
 const context=vm.createContext({});
-for(const name of ['monetization_rpc','config_rpc'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../nakama/data/modules/build',name+'.js'),'utf8'),context);
+for(const name of ['payment_delivery','monetization_rpc','config_rpc'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../nakama/data/modules/build',name+'.js'),'utf8'),context);
 const fn=name=>vm.runInContext(name,context);
 context.isRemoteFlagEnabled=()=>true;context.parseJsonb=v=>typeof v==='string'?JSON.parse(v):v;
 context.monetizationMode=()=> 'production';context.isLinkedReceiptOwner=(_nk,a,b)=>a===b;
@@ -49,7 +49,13 @@ const newOrder=JSON.parse(fn('createPurchaseOrder')(ctx,logger,createNk,'{"produ
 assert.equal(newOrder.status,'success');assert.equal(inserted[9],'s001');assert.equal(inserted[10],2,'order target comes from validated runtime, not payload');
 prior=[{id:'old-order',status:'pending',platform:'android',store_product_id:'old.play.sku'}];
 const replay=JSON.parse(fn('createPurchaseOrder')(ctx,logger,createNk,'{"product_id":"canonical_pack","platform":"android"}'));
-assert.equal(replay.data.store_product_id,'old.play.sku','catalog edits cannot change pending order SKU');
+assert.equal(replay.data.store_product_id,'new.play.sku','incompatible unpaid SKU requires a fresh checkout');
+assert.notEqual(replay.data.purchase_order_id,'old-order');
+assert.equal(prior[0].store_product_id,'old.play.sku','the original order retains its SKU');
+prior=[{...prior[0],store_product_id:'new.play.sku'}];
+const compatible=JSON.parse(fn('createPurchaseOrder')(ctx,logger,createNk,'{"product_id":"canonical_pack","platform":"android"}'));
+assert.equal(compatible.data.purchase_order_id,'old-order');
+assert.equal(compatible.idempotent,true);
 console.log('PASS store platform boundary: canonical SKU, order-platform binding, iOS fail-closed, refund rejection, restore destination and platform update URL');
 
 // Multi-server production claims must use a server-to-server order binding.

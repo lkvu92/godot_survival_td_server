@@ -37,7 +37,7 @@ function buildFramework(){
  for (const [id, row] of Object.entries(species)) {
   if (canonicalSpecies[id]?.balance_x) row.balance_x = structuredClone(canonicalSpecies[id].balance_x);
  }
- return {version:2,max_level:200,creep_early_level_scale:{factor:0.85,full_through_level:30,restore_at_level:40},boss_element_baselines:require("./c239_role_balance.cjs").baseline.boss_elements,species,skill_atlas,enemy_skill_bindings:native.bindings,native_defaults:native.defaults,loadout_templates:templates};
+ return {version:2,max_level:200,boss_interactive_passives:require("../data/c315_boss_interactive_passives.json"),creep_early_level_scale:{factor:0.85,full_through_level:30,restore_at_level:40},boss_element_baselines:require("./c239_role_balance.cjs").baseline.boss_elements,species,skill_atlas,enemy_skill_bindings:native.bindings,native_defaults:native.defaults,loadout_templates:templates};
 }
 function buildPilot(source,{levelOffset=0}={}){
  const stage=structuredClone(source);stage.id='stage_c239_pilot';stage.arc_id='arc_c239_pilot';stage.display_name='C239 Levelled Enemy Pilot';

@@ -4,6 +4,7 @@ Usage: python tests/test_empty_local_catalog.py
 Uses the local develop env; never copies private account data into fixtures.
 """
 import importlib.util
+import json
 from pathlib import Path
 import re
 import sys
@@ -70,7 +71,9 @@ try:
                 conn.execute("DROP TRIGGER late_catalog_failure ON game_content_configs")
                 repair.migrate(conn, plan, uid, "fixture_account")
                 assert repair.protected_snapshot(conn) == before
-                assert repair.count(conn, "game_items") == 130
+                expected_items = [row["id"] for row in json.loads((ROOT / "data/items.json").read_text(encoding="utf-8"))]
+                assert {"domain_stone", "domain_enhance_charm"}.issubset(expected_items)
+                assert sorted(row[0] for row in conn.execute("SELECT id FROM game_items")) == sorted(expected_items)
                 assert conn.execute("SELECT id FROM game_items WHERE id IN ('ruins_sweep_ticket','aperture_stone') ORDER BY id").fetchall() == [
                     ("aperture_stone",), ("ruins_sweep_ticket",),
                 ]
@@ -100,7 +103,7 @@ try:
                 assert audit_bootstrap_local.repair_settings(conn) == []
                 assert repair.protected_snapshot(conn) == before
                 print("PASS: missing-only privacy repair, existing admin edits preserved, invalid policy rollback and replay no-op")
-                print("PASS: full PostgreSQL migration, 130 items, 5 roots/150 levels, exact protected hashes, late rollback and replay rejection")
+                print("PASS: full PostgreSQL migration, complete item catalog, 5 roots/150 levels, exact protected hashes, late rollback and replay rejection")
                 raise RehearsalComplete()
         except RehearsalComplete:
             pass

@@ -5761,7 +5761,7 @@
       },
       "native_damage_shield_neutral_994adb691260d35a": {
         "id": "native_damage_shield_neutral_994adb691260d35a",
-        "display_name": "Permafrost Core",
+        "display_name": "Hạt Nhân Vĩnh Băng",
         "element": "neutral",
         "kind": "native",
         "executor": "enemy_trait",
@@ -5770,7 +5770,7 @@
             "level": 1,
             "payload": {
               "id": "damage_shield",
-              "display_name": "Permafrost Core",
+              "display_name": "Hạt Nhân Vĩnh Băng",
               "params": {
                 "shield_percent_max_hp": 0.2,
                 "shield_flat_hp": 0,
@@ -5785,7 +5785,7 @@
             "level": 2,
             "payload": {
               "id": "damage_shield",
-              "display_name": "Permafrost Core",
+              "display_name": "Hạt Nhân Vĩnh Băng",
               "params": {
                 "shield_percent_max_hp": 0.2,
                 "shield_flat_hp": 0,
@@ -5800,7 +5800,7 @@
             "level": 3,
             "payload": {
               "id": "damage_shield",
-              "display_name": "Permafrost Core",
+              "display_name": "Hạt Nhân Vĩnh Băng",
               "params": {
                 "shield_percent_max_hp": 0.2,
                 "shield_flat_hp": 0,
@@ -5815,7 +5815,7 @@
             "level": 4,
             "payload": {
               "id": "damage_shield",
-              "display_name": "Permafrost Core",
+              "display_name": "Hạt Nhân Vĩnh Băng",
               "params": {
                 "shield_percent_max_hp": 0.2,
                 "shield_flat_hp": 0,
@@ -5830,7 +5830,7 @@
             "level": 5,
             "payload": {
               "id": "damage_shield",
-              "display_name": "Permafrost Core",
+              "display_name": "Hạt Nhân Vĩnh Băng",
               "params": {
                 "shield_percent_max_hp": 0.2,
                 "shield_flat_hp": 0,
@@ -5845,7 +5845,7 @@
       },
       "native_debuff_resistance_neutral_758605f793e3c72a": {
         "id": "native_debuff_resistance_neutral_758605f793e3c72a",
-        "display_name": "Frozen Will",
+        "display_name": "Ý Chí Băng Giá",
         "element": "neutral",
         "kind": "native",
         "executor": "enemy_trait",
@@ -5854,7 +5854,7 @@
             "level": 1,
             "payload": {
               "id": "debuff_resistance",
-              "display_name": "Frozen Will",
+              "display_name": "Ý Chí Băng Giá",
               "params": {
                 "duration_multiplier": 0.4,
                 "effect_ids": [
@@ -5873,7 +5873,7 @@
             "level": 2,
             "payload": {
               "id": "debuff_resistance",
-              "display_name": "Frozen Will",
+              "display_name": "Ý Chí Băng Giá",
               "params": {
                 "duration_multiplier": 0.4,
                 "effect_ids": [
@@ -5892,7 +5892,7 @@
             "level": 3,
             "payload": {
               "id": "debuff_resistance",
-              "display_name": "Frozen Will",
+              "display_name": "Ý Chí Băng Giá",
               "params": {
                 "duration_multiplier": 0.4,
                 "effect_ids": [
@@ -5911,7 +5911,7 @@
             "level": 4,
             "payload": {
               "id": "debuff_resistance",
-              "display_name": "Frozen Will",
+              "display_name": "Ý Chí Băng Giá",
               "params": {
                 "duration_multiplier": 0.4,
                 "effect_ids": [
@@ -5930,7 +5930,7 @@
             "level": 5,
             "payload": {
               "id": "debuff_resistance",
-              "display_name": "Frozen Will",
+              "display_name": "Ý Chí Băng Giá",
               "params": {
                 "duration_multiplier": 0.4,
                 "effect_ids": [
@@ -23639,7 +23639,7 @@
             "level": 1
           },
           {
-            "skill_id": "native_beast_bloodline_neutral_5cecf445f7f5a405",
+            "skill_id": "native_beast_bloodline_neutral_af0852ab25e68091",
             "level": 1
           }
         ]
@@ -23826,7 +23826,7 @@
             "level": 1
           },
           {
-            "skill_id": "native_beast_bloodline_neutral_5cecf445f7f5a405",
+            "skill_id": "native_beast_bloodline_neutral_af0852ab25e68091",
             "level": 1
           }
         ]
@@ -24013,7 +24013,7 @@
             "level": 1
           },
           {
-            "skill_id": "native_beast_bloodline_neutral_5cecf445f7f5a405",
+            "skill_id": "native_beast_bloodline_neutral_af0852ab25e68091",
             "level": 1
           }
         ]
@@ -24200,7 +24200,7 @@
             "level": 1
           },
           {
-            "skill_id": "native_beast_bloodline_neutral_5cecf445f7f5a405",
+            "skill_id": "native_beast_bloodline_neutral_af0852ab25e68091",
             "level": 1
           }
         ]
@@ -24387,7 +24387,7 @@
             "level": 1
           },
           {
-            "skill_id": "native_beast_bloodline_neutral_5cecf445f7f5a405",
+            "skill_id": "native_beast_bloodline_neutral_af0852ab25e68091",
             "level": 1
           }
         ]

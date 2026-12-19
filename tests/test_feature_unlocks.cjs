@@ -116,10 +116,12 @@ console.log('PASS C176: config parity/validation, thresholds, jump, CAS/rollback
 
 const beforeNewRealms=pushes;
 row=read();row.value.level=70;write(row.value,row.version);
-assert.equal(pushes,beforeNewRealms,'Level alone cannot invent breakthrough mail');
+assert.equal(pushes,beforeNewRealms+1,'Level 70 unlocks Domain only, without breakthrough mail');
+assert.equal([...store.values()].filter(r=>r.collection==='player_mail' && r.value.source_id==='feature_unlocked:domain').length,1);
+const afterDomain=pushes;
 row=read();row.value.breakthrough.history.push({level:60},{level:70});write(row.value,row.version);
-assert.equal(pushes,beforeNewRealms+2,'Two new committed realms send mail');
-row=read();write(row.value,row.version);assert.equal(pushes,beforeNewRealms+2,'New realm mails remain idempotent');
+assert.equal(pushes,afterDomain+2,'Two new committed realms send mail');
+row=read();write(row.value,row.version);assert.equal(pushes,afterDomain+2,'New realm mails remain idempotent');
 console.log('PASS C225 realm 60/70: proven history required, exactly-once mail');
 
 // Run load_player_profile with the real feature and mailbox write wrappers.

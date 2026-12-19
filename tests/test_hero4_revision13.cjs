@@ -10,9 +10,12 @@ first.levels.forEach(l=>{
  const percent=Number((slow.slow_percent*100).toFixed(6));
  assert(l.description_rows.includes(`Poison ${poison.dps_pct}% ATK/s for ${poison.duration}s | Slow ${percent}% (${slow.duration}s)`));
 });
-assert.deepEqual(second.levels.map(l=>l.stats.vfx_scale),[.117,.1235,.12675,.13,.1365]);
-assert.deepEqual(second.levels.map(l=>l.stats.damage_min_range_multiplier),[.3,.3,.3,.3,.3]);
-assert.deepEqual(second.levels.map(l=>l.stats.radius),[30,31,32,33,34]);
+// C316 replaced the boomerang with Phantom Crossbow.
+assert.equal(second.skill_type,'hero_4_phantom_crossbow');
+assert.deepEqual(second.levels.map(l=>l.stats.vfx_scale),[.28,.28,.28,.28,.28]);
+assert.deepEqual(second.levels.map(l=>l.stats.arrow_count),[10,12,14,16,20]);
+assert.deepEqual(second.levels.map(l=>l.stats.radius),[24,24,24,24,24]);
+assert(second.levels.every(l=>l.stats.pierce===1 && l.stats.repeat_hit_multiplier===.4));
 assert.equal(fourth.createria_unlock.level,1);
 assert.equal(fourth.hero_level_unlock,30);
-console.log('PASS C196 v1.3/v1.4: preserved poison/description curves, +30% art, C196 v1.5 recovered Skill1 direct damage, unchanged hitboxes/piercing and distinct unlocks');
+console.log('PASS C196 v1.3/v1.4: preserved poison/description curves, C196 Skill1 direct damage, C316 crossbow hitboxes/piercing and distinct unlocks');
