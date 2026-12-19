@@ -4716,7 +4716,7 @@
           }
         ],
         "ui_description_rows": [
-          "Phóng 1 luồng kiếm khí băng tinh gây 97.5% Công Kích",
+          "Phóng 1 luồng kiếm khí băng tinh, mỗi luồng gây 97.5% Công Kích",
           "Làm chậm mục tiêu 10% trong 2 giây",
           "Hồi chiêu: 2 giây"
         ]
@@ -4747,7 +4747,7 @@
           }
         ],
         "ui_description_rows": [
-          "Phóng 1 luồng kiếm khí băng tinh gây 103.5% Công Kích",
+          "Phóng 1 luồng kiếm khí băng tinh, mỗi luồng gây 103.5% Công Kích",
           "Làm chậm mục tiêu 15% trong 2 giây",
           "Hồi chiêu: 1.9 giây"
         ]
@@ -4778,7 +4778,7 @@
           }
         ],
         "ui_description_rows": [
-          "Phóng 2 luồng kiếm khí băng tinh gây 111% Công Kích",
+          "Phóng 2 luồng kiếm khí băng tinh, mỗi luồng gây 111% Công Kích",
           "Làm chậm mục tiêu 20% trong 2 giây",
           "Hồi chiêu: 1.8 giây"
         ]
@@ -4810,7 +4810,7 @@
           }
         ],
         "ui_description_rows": [
-          "Phóng 2 luồng kiếm khí băng tinh gây 120% Công Kích",
+          "Phóng 2 luồng kiếm khí băng tinh, mỗi luồng gây 120% Công Kích",
           "Làm chậm mục tiêu 25% trong 2 giây",
           "Trúng đích tạo xoáy băng (bán kính 65 đơn vị, làm chậm 20% trong 2 giây)",
           "Hồi chiêu: 1.7 giây"
@@ -4843,7 +4843,7 @@
           }
         ],
         "ui_description_rows": [
-          "Phóng 3 luồng kiếm khí băng tinh gây 130.5% Công Kích",
+          "Phóng 3 luồng kiếm khí băng tinh, mỗi luồng gây 130.5% Công Kích",
           "Làm chậm mục tiêu 30% trong 2 giây",
           "Trúng đích tạo xoáy băng (bán kính 65 đơn vị, làm chậm 20% trong 2 giây)",
           "Hồi chiêu: 1.6 giây"
@@ -4858,7 +4858,7 @@
     ],
     "element": "water",
     "description": "Ice-crystal sword qi line: fires 1-3 parallel blades (97.5-130.5% ATK, r=22px, range 768px) + slow 10-30% 2s; Lv4-5 spawns 65px ice vortex (slow 20% 2s); CD 2-1.6s.",
-    "ui_description": "Phóng ra kiếm khí băng tinh sắc bén lao thẳng tới trước gây sát thương và làm chậm kẻ địch; đạt cấp cao còn lưu lại xoáy băng đóng lạnh chiến trường."
+    "ui_description": "Phóng kiếm khí băng tinh theo đường thẳng, gây sát thương và làm chậm. Từ cấp 4, kiếm khí tạo xoáy băng khi trúng địch."
   },
   {
     "id": "hero_1_skill_2",
@@ -4894,38 +4894,6 @@
       "hero_1_skill2_v2_frame_7",
       "hero_1_skill2_v2_frame_8"
     ],
-    "flank_bolt_config": {
-      "damage_multiplier": 0.4,
-      "speed": 540,
-      "vfx_scale": 0.32,
-      "slow_percent": 0.3,
-      "slow_duration": 2,
-      "spawn_offsets": [
-        {
-          "x": -180,
-          "y": 24
-        },
-        {
-          "x": 180,
-          "y": 24
-        },
-        {
-          "x": 0,
-          "y": -105
-        }
-      ],
-      "vfx_frames": [
-        "hero_1_skill2_effect_frame_0",
-        "hero_1_skill2_effect_frame_1",
-        "hero_1_skill2_effect_frame_2",
-        "hero_1_skill2_effect_frame_3",
-        "hero_1_skill2_effect_frame_4",
-        "hero_1_skill2_effect_frame_5",
-        "hero_1_skill2_effect_frame_6",
-        "hero_1_skill2_effect_frame_7",
-        "hero_1_skill2_effect_frame_8"
-      ]
-    },
     "levels": [
       {
         "level": 1,
@@ -4939,18 +4907,19 @@
           "impact_delay": 0.35,
           "above_height": 360,
           "second_damage_pct": 0,
-          "flank_bolts": 0,
           "knockback_distance": 40,
           "knockback_duration": 0.16,
           "phase_b_vfx_scale": 0.5428
         },
         "description_rows": [
-          "Falling AoE meteor (delay 0.35s, r=125px, range 600px)",
-          "Damage 65% ATK | Light knockback 40px (0.16s)",
+          "1 ice meteor strike(s), range 600px, delay 0.35s",
+          "Each hit: 65% ATK, r=125px, knockback 40px over 0.16s",
           "CD 6s"
         ],
         "ui_description_rows": [
-          "Thiên Băng rơi xuống nổ 65% Công Kích (bán kính 125 đơn vị), đẩy lùi nhẹ 40 đơn vị",
+          "Gọi 1 lượt băng thạch giáng xuống mục tiêu",
+          "Mỗi lượt gây 65% Công Kích trong bán kính 125 đơn vị",
+          "Đẩy lùi 40 đơn vị mỗi lần trúng",
           "Hồi chiêu: 6 giây"
         ]
       },
@@ -4966,20 +4935,19 @@
           "impact_delay": 0.35,
           "above_height": 360,
           "second_damage_pct": 0,
-          "flank_bolts": 1,
           "knockback_distance": 45,
           "knockback_duration": 0.16,
           "phase_b_vfx_scale": 0.6608
         },
         "description_rows": [
-          "Falling AoE meteor (delay 0.35s, r=145px, range 600px)",
-          "Damage 75% ATK | Light knockback 45px (0.16s)",
-          "+1 flank ice bolt(s) at 40% main dmg + slow 30% 2s",
+          "1 ice meteor strike(s), range 600px, delay 0.35s",
+          "Each hit: 75% ATK, r=145px, knockback 45px over 0.16s",
           "CD 5.6s"
         ],
         "ui_description_rows": [
-          "Thiên Băng rơi xuống nổ 75% Công Kích (bán kính 145 đơn vị), đẩy lùi nhẹ 45 đơn vị",
-          "Gọi thêm 1 luồng băng phụ (40% sát thương chính, làm chậm 30%)",
+          "Gọi 1 lượt băng thạch giáng xuống mục tiêu",
+          "Mỗi lượt gây 75% Công Kích trong bán kính 145 đơn vị",
+          "Đẩy lùi 45 đơn vị mỗi lần trúng",
           "Hồi chiêu: 5.6 giây"
         ]
       },
@@ -4995,20 +4963,19 @@
           "impact_delay": 0.35,
           "above_height": 360,
           "second_damage_pct": 0,
-          "flank_bolts": 2,
           "knockback_distance": 50,
           "knockback_duration": 0.16,
           "phase_b_vfx_scale": 0.8024
         },
         "description_rows": [
-          "Falling AoE meteor (delay 0.35s, r=165px, range 600px)",
-          "Damage 85% ATK | Light knockback 50px (0.16s)",
-          "+2 flank ice bolt(s) at 40% main dmg + slow 30% 2s",
+          "2 ice meteor strike(s), range 600px, delay 0.35s, 0.22s apart near first impact",
+          "Each hit: 85% ATK, r=165px, knockback 50px over 0.16s",
           "CD 5.2s"
         ],
         "ui_description_rows": [
-          "Thiên Băng rơi xuống nổ 85% Công Kích (bán kính 165 đơn vị), đẩy lùi nhẹ 50 đơn vị",
-          "Gọi thêm 2 luồng băng phụ (40% sát thương chính, làm chậm 30%)",
+          "Gọi 2 lượt băng thạch, các lượt sau rơi gần điểm đầu",
+          "Mỗi lượt gây 85% Công Kích trong bán kính 165 đơn vị",
+          "Đẩy lùi 50 đơn vị mỗi lần trúng",
           "Hồi chiêu: 5.2 giây"
         ]
       },
@@ -5024,20 +4991,19 @@
           "impact_delay": 0.35,
           "above_height": 360,
           "second_damage_pct": 0,
-          "flank_bolts": 3,
           "knockback_distance": 55,
           "knockback_duration": 0.16,
           "phase_b_vfx_scale": 1.003
         },
         "description_rows": [
-          "Falling AoE meteor (delay 0.35s, r=185px, range 600px)",
-          "Damage 95% ATK | Light knockback 55px (0.16s)",
-          "+3 flank ice bolt(s) at 40% main dmg + slow 30% 2s",
+          "2 ice meteor strike(s), range 600px, delay 0.35s, 0.22s apart near first impact",
+          "Each hit: 95% ATK, r=185px, knockback 55px over 0.16s",
           "CD 4.8s"
         ],
         "ui_description_rows": [
-          "Thiên Băng rơi xuống nổ 95% Công Kích (bán kính 185 đơn vị), đẩy lùi nhẹ 55 đơn vị",
-          "Gọi thêm 3 luồng băng phụ (40% sát thương chính, làm chậm 30%)",
+          "Gọi 2 lượt băng thạch, các lượt sau rơi gần điểm đầu",
+          "Mỗi lượt gây 95% Công Kích trong bán kính 185 đơn vị",
+          "Đẩy lùi 55 đơn vị mỗi lần trúng",
           "Hồi chiêu: 4.8 giây"
         ]
       },
@@ -5053,21 +5019,19 @@
           "impact_delay": 0.35,
           "above_height": 360,
           "second_damage_pct": 0,
-          "flank_bolts": 4,
-          "flank_slow": 0.3,
           "knockback_distance": 60,
           "knockback_duration": 0.16,
           "phase_b_vfx_scale": 1.2808
         },
         "description_rows": [
-          "Falling AoE meteor (delay 0.35s, r=205px, range 600px)",
-          "Damage 105% ATK | Light knockback 60px (0.16s)",
-          "+4 flank ice bolt(s) at 40% main dmg + slow 30% 2s",
+          "3 ice meteor strike(s), range 600px, delay 0.35s, 0.22s apart near first impact",
+          "Each hit: 105% ATK, r=205px, knockback 60px over 0.16s",
           "CD 4.2s"
         ],
         "ui_description_rows": [
-          "Thiên Băng rơi xuống nổ 105% Công Kích (bán kính 205 đơn vị), đẩy lùi nhẹ 60 đơn vị",
-          "Gọi thêm 4 luồng băng phụ (40% sát thương chính, làm chậm 30%)",
+          "Gọi 3 lượt băng thạch, các lượt sau rơi gần điểm đầu",
+          "Mỗi lượt gây 105% Công Kích trong bán kính 205 đơn vị",
+          "Đẩy lùi 60 đơn vị mỗi lần trúng",
           "Hồi chiêu: 4.2 giây"
         ]
       }
@@ -5083,8 +5047,8 @@
       }
     ],
     "element": "water",
-    "description": "Two-phase falling ice meteor (65-105% ATK AoE, r=125-205px, delay 0.35s, light knockback 40-60px) + Lv2-5 spawns 1-4 flank ice bolts (40% main dmg, slow 30% 2s); CD 6-4.2s.",
-    "ui_description": "Triệu hoán Thiên Băng Vẫn Thạch từ thiên khung giáng xuống đập nát và chấn lùi đội hình địch, từ tầng 2 gọi thêm luồng băng tiễn hỗ trợ xung quanh."
+    "description": "1/1/2/2/3 ice meteors at 0.22s intervals, first at the locked point and others nearby. Each hits after 0.35s for 65-105% ATK in a 125-205px radius with 40-60px knockback.",
+    "ui_description": "Gọi băng thạch giáng xuống mục tiêu, gây sát thương và đẩy lùi địch trong vùng. Từ cấp 3 có 2 lượt, cấp 5 có 3 lượt. Các lượt sau rơi ngẫu nhiên gần điểm đầu."
   },
   {
     "id": "hero_1_skill_3",
@@ -5139,8 +5103,8 @@
       }
     ],
     "element": "water",
-    "description": "Floating Glacial Prism above priority enemy (range 768px): opening frost knockback 45-65px + 50% stun 0.1s; tethers 3-7 nearby enemies (chain_radius 260-340px) for 3.5-5.5s applying DEF -15-25%, ATK_SPD -20-30%, Move_SPD -20-36%, and 12-20% damage share; shatters on end/anchor death/freeze for 65-125% ATK (1.5x single-target Boss) + freeze 0.35-0.55s; CD 14-12s.",
-    "ui_description": "Triệu hồi Băng Lăng Kính lơ lửng phóng Xiềng Xích Hàn Băng liên kết cụm địch, chia sẻ sát thương và suy giảm mạnh giáp, tốc đánh, tốc chạy trước khi vỡ tan đóng băng diện rộng.",
+    "description": "Floating Glacial Prism above priority enemy (range 768px): opening frost knockback on surrounding enemies only 45-65px + 50% stun 0.1s; tethers 3-7 nearby enemies (chain_radius 260-340px) for 3.5-5.5s applying DEF -15-25%, ATK_SPD -20-30%, Move_SPD -20-36%, and 12-20% damage share; shatters on end/anchor death/freeze for 65-125% ATK (1.5x with one surviving link) + freeze 0.35-0.55s; CD 14-12s.",
+    "ui_description": "Dựng Băng Lăng Kính liên kết kẻ địch, giảm phòng thủ, tốc đánh và tốc chạy. Kẻ địch bị xích chia sẻ sát thương. Khi kính vỡ, hàn khí gây sát thương và đóng băng.",
     "levels": [
       {
         "level": 1,
@@ -5167,15 +5131,16 @@
           "vfx_scale": 0.36
         },
         "description_rows": [
-          "Glacial Prism + 3 frost chains (r=260px, 3.5s) | Opening knockback 45px + 50% stun 0.1s",
+          "Glacial Prism + 3 frost chains (r=260px, 3.5s) | Knockback on surrounding enemies only 45px + 50% stun 0.1s",
           "DEF -15% | ATK_SPD -20% | Slow 20% | Damage Share 12%",
-          "Shatter: 65% ATK (1.5x solo Boss, r=90px) + Freeze 0.35s",
+          "Shatter: 65% ATK (1.5x one surviving link, r=90px) + Freeze 0.35s",
           "CD 14s"
         ],
         "ui_description_rows": [
-          "Dựng Băng Lăng Kính khóa xích tối đa 3 mục tiêu trong 3.5 giây (đẩy lùi nhẹ 45 đơn vị lúc giáng thế)",
+          "Liên kết tối đa 3 mục tiêu trong 3.5 giây",
+          "Đẩy lùi địch xung quanh 45 đơn vị. Mục tiêu bị xích có 50% cơ hội bị choáng 0,1 giây",
           "Phá 15% Phòng Thủ, giảm 20% Tốc Đánh, làm chậm 20% và chia sẻ 12% sát thương qua xích",
-          "Vỡ kính gây 65% Công Kích (x1.5 lên mục tiêu đơn) và đóng băng 0.35 giây · Hồi chiêu: 14 giây"
+          "Vỡ kính gây 65% Công Kích (×1,5 khi chỉ còn 1 mục tiêu bị xích) và đóng băng 0.35 giây · Hồi chiêu: 14 giây"
         ]
       },
       {
@@ -5203,15 +5168,16 @@
           "vfx_scale": 0.36
         },
         "description_rows": [
-          "Glacial Prism + 4 frost chains (r=280px, 4s) | Opening knockback 50px + 50% stun 0.1s",
+          "Glacial Prism + 4 frost chains (r=280px, 4s) | Knockback on surrounding enemies only 50px + 50% stun 0.1s",
           "DEF -17.5% | ATK_SPD -22.5% | Slow 24% | Damage Share 14%",
-          "Shatter: 78% ATK (1.5x solo Boss, r=90px) + Freeze 0.4s",
+          "Shatter: 78% ATK (1.5x one surviving link, r=90px) + Freeze 0.4s",
           "CD 13.5s"
         ],
         "ui_description_rows": [
-          "Dựng Băng Lăng Kính khóa xích tối đa 4 mục tiêu trong 4 giây (đẩy lùi nhẹ 50 đơn vị lúc giáng thế)",
+          "Liên kết tối đa 4 mục tiêu trong 4.0 giây",
+          "Đẩy lùi địch xung quanh 50 đơn vị. Mục tiêu bị xích có 50% cơ hội bị choáng 0,1 giây",
           "Phá 17.5% Phòng Thủ, giảm 22.5% Tốc Đánh, làm chậm 24% và chia sẻ 14% sát thương qua xích",
-          "Vỡ kính gây 78% Công Kích (x1.5 lên mục tiêu đơn) và đóng băng 0.4 giây · Hồi chiêu: 13.5 giây"
+          "Vỡ kính gây 78% Công Kích (×1,5 khi chỉ còn 1 mục tiêu bị xích) và đóng băng 0.4 giây · Hồi chiêu: 13.5 giây"
         ]
       },
       {
@@ -5239,15 +5205,16 @@
           "vfx_scale": 0.36
         },
         "description_rows": [
-          "Glacial Prism + 5 frost chains (r=300px, 4.5s) | Opening knockback 55px + 50% stun 0.1s",
+          "Glacial Prism + 5 frost chains (r=300px, 4.5s) | Knockback on surrounding enemies only 55px + 50% stun 0.1s",
           "DEF -20% | ATK_SPD -25% | Slow 28% | Damage Share 16%",
-          "Shatter: 92% ATK (1.5x solo Boss, r=90px) + Freeze 0.45s",
+          "Shatter: 92% ATK (1.5x one surviving link, r=90px) + Freeze 0.45s",
           "CD 13s"
         ],
         "ui_description_rows": [
-          "Dựng Băng Lăng Kính khóa xích tối đa 5 mục tiêu trong 4.5 giây (đẩy lùi nhẹ 55 đơn vị lúc giáng thế)",
+          "Liên kết tối đa 5 mục tiêu trong 4.5 giây",
+          "Đẩy lùi địch xung quanh 55 đơn vị. Mục tiêu bị xích có 50% cơ hội bị choáng 0,1 giây",
           "Phá 20% Phòng Thủ, giảm 25% Tốc Đánh, làm chậm 28% và chia sẻ 16% sát thương qua xích",
-          "Vỡ kính gây 92% Công Kích (x1.5 lên mục tiêu đơn) và đóng băng 0.45 giây · Hồi chiêu: 13 giây"
+          "Vỡ kính gây 92% Công Kích (×1,5 khi chỉ còn 1 mục tiêu bị xích) và đóng băng 0.45 giây · Hồi chiêu: 13 giây"
         ]
       },
       {
@@ -5275,15 +5242,16 @@
           "vfx_scale": 0.36
         },
         "description_rows": [
-          "Glacial Prism + 6 frost chains (r=320px, 5s) | Opening knockback 60px + 50% stun 0.1s",
+          "Glacial Prism + 6 frost chains (r=320px, 5s) | Knockback on surrounding enemies only 60px + 50% stun 0.1s",
           "DEF -22.5% | ATK_SPD -27.5% | Slow 32% | Damage Share 18%",
-          "Shatter: 108% ATK (1.5x solo Boss, r=90px) + Freeze 0.5s",
+          "Shatter: 108% ATK (1.5x one surviving link, r=90px) + Freeze 0.5s",
           "CD 12.5s"
         ],
         "ui_description_rows": [
-          "Dựng Băng Lăng Kính khóa xích tối đa 6 mục tiêu trong 5 giây (đẩy lùi nhẹ 60 đơn vị lúc giáng thế)",
+          "Liên kết tối đa 6 mục tiêu trong 5.0 giây",
+          "Đẩy lùi địch xung quanh 60 đơn vị. Mục tiêu bị xích có 50% cơ hội bị choáng 0,1 giây",
           "Phá 22.5% Phòng Thủ, giảm 27.5% Tốc Đánh, làm chậm 32% và chia sẻ 18% sát thương qua xích",
-          "Vỡ kính gây 108% Công Kích (x1.5 lên mục tiêu đơn) và đóng băng 0.5 giây · Hồi chiêu: 12.5 giây"
+          "Vỡ kính gây 108% Công Kích (×1,5 khi chỉ còn 1 mục tiêu bị xích) và đóng băng 0.5 giây · Hồi chiêu: 12.5 giây"
         ]
       },
       {
@@ -5311,15 +5279,16 @@
           "vfx_scale": 0.36
         },
         "description_rows": [
-          "Glacial Prism + 7 frost chains (r=340px, 5.5s) | Opening knockback 65px + 50% stun 0.1s",
+          "Glacial Prism + 7 frost chains (r=340px, 5.5s) | Knockback on surrounding enemies only 65px + 50% stun 0.1s",
           "DEF -25% | ATK_SPD -30% | Slow 36% | Damage Share 20%",
-          "Shatter: 125% ATK (1.5x solo Boss, r=90px) + Freeze 0.55s",
+          "Shatter: 125% ATK (1.5x one surviving link, r=90px) + Freeze 0.55s",
           "CD 12s"
         ],
         "ui_description_rows": [
-          "Dựng Băng Lăng Kính khóa xích tối đa 7 mục tiêu trong 5.5 giây (đẩy lùi nhẹ 65 đơn vị lúc giáng thế)",
+          "Liên kết tối đa 7 mục tiêu trong 5.5 giây",
+          "Đẩy lùi địch xung quanh 65 đơn vị. Mục tiêu bị xích có 50% cơ hội bị choáng 0,1 giây",
           "Phá 25% Phòng Thủ, giảm 30% Tốc Đánh, làm chậm 36% và chia sẻ 20% sát thương qua xích",
-          "Vỡ kính gây 125% Công Kích (x1.5 lên mục tiêu đơn) và đóng băng 0.55 giây · Hồi chiêu: 12 giây"
+          "Vỡ kính gây 125% Công Kích (×1,5 khi chỉ còn 1 mục tiêu bị xích) và đóng băng 0.55 giây · Hồi chiêu: 12 giây"
         ]
       }
     ]
@@ -5372,12 +5341,13 @@
         "description_rows": [
           "Enhances hero_1_skill_1: +12.5% dmg, +15% flight SPD",
           "Grants pierce=999; falloff -20% per 20% distance (floor 100)",
-          "30% freeze 0.2s + 48px AoE burst 25% main dmg on freeze"
+          "30% freeze 0.2s + 48px AoE burst 25% main dmg independently of freeze"
         ],
         "ui_description_rows": [
-          "Cường hóa Băng Luân: +12.5% Sát Thương và +15% tốc độ bay",
-          "Xuyên thấu toàn bộ mục tiêu (giảm 20% mỗi đoạn bay xa, tối thiểu 100)",
-          "30% đóng băng 0.2 giây kèm nổ hàn khí gây 25% sát thương tia chính"
+          "Băng Luân Song Hành tăng 12.5% sát thương và 15% tốc độ bay",
+          "Xuyên địch, giảm 20% sát thương mỗi 20% quãng bay, tối thiểu 100",
+          "Mỗi lần trúng gây nổ trong bán kính 48 đơn vị, gây 25% sát thương kiếm khí",
+          "Có thêm 30% cơ hội đóng băng trong 0,2 giây"
         ]
       },
       {
@@ -5396,12 +5366,13 @@
         "description_rows": [
           "Enhances hero_1_skill_1: +15% dmg, +20% flight SPD",
           "Grants pierce=999; falloff -17.5% per 20% distance (floor 100)",
-          "30% freeze 0.2s + 48px AoE burst 25% main dmg on freeze"
+          "30% freeze 0.2s + 48px AoE burst 25% main dmg independently of freeze"
         ],
         "ui_description_rows": [
-          "Cường hóa Băng Luân: +15% Sát Thương và +20% tốc độ bay",
-          "Xuyên thấu toàn bộ mục tiêu (giảm 17.5% mỗi đoạn bay xa, tối thiểu 100)",
-          "30% đóng băng 0.2 giây kèm nổ hàn khí gây 25% sát thương tia chính"
+          "Băng Luân Song Hành tăng 15% sát thương và 20% tốc độ bay",
+          "Xuyên địch, giảm 18% sát thương mỗi 20% quãng bay, tối thiểu 100",
+          "Mỗi lần trúng gây nổ trong bán kính 48 đơn vị, gây 25% sát thương kiếm khí",
+          "Có thêm 30% cơ hội đóng băng trong 0,2 giây"
         ]
       },
       {
@@ -5421,14 +5392,14 @@
         "description_rows": [
           "Enhances hero_1_skill_1: +17.5% dmg, +25% flight SPD",
           "Grants pierce=999; falloff -15% per 20% distance (floor 100)",
-          "Extra bolts +1",
-          "30% freeze 0.2s + 48px AoE burst 25% main dmg on freeze"
+          "Extra sword qi blades +1",
+          "30% freeze 0.2s + 48px AoE burst 25% main dmg independently of freeze"
         ],
         "ui_description_rows": [
-          "Cường hóa Băng Luân: +17.5% Sát Thương và +25% tốc độ bay",
-          "Bổ sung thêm +1 luân băng cho Băng Luân Song Hành",
-          "Xuyên thấu toàn bộ mục tiêu (giảm 15% mỗi đoạn bay xa, tối thiểu 100)",
-          "30% đóng băng 0.2 giây kèm nổ hàn khí gây 25% sát thương tia chính"
+          "Băng Luân Song Hành tăng 17.5% sát thương và 25% tốc độ bay, thêm 1 luồng kiếm khí",
+          "Xuyên địch, giảm 15% sát thương mỗi 20% quãng bay, tối thiểu 100",
+          "Mỗi lần trúng gây nổ trong bán kính 48 đơn vị, gây 25% sát thương kiếm khí",
+          "Có thêm 30% cơ hội đóng băng trong 0,2 giây"
         ]
       },
       {
@@ -5448,14 +5419,14 @@
         "description_rows": [
           "Enhances hero_1_skill_1: +20% dmg, +30% flight SPD",
           "Grants pierce=999; falloff -12.5% per 20% distance (floor 100)",
-          "Extra bolts +1",
-          "30% freeze 0.2s + 48px AoE burst 25% main dmg on freeze"
+          "Extra sword qi blades +1",
+          "30% freeze 0.2s + 48px AoE burst 25% main dmg independently of freeze"
         ],
         "ui_description_rows": [
-          "Cường hóa Băng Luân: +20% Sát Thương và +30% tốc độ bay",
-          "Bổ sung thêm +1 luân băng cho Băng Luân Song Hành",
-          "Xuyên thấu toàn bộ mục tiêu (giảm 12.5% mỗi đoạn bay xa, tối thiểu 100)",
-          "30% đóng băng 0.2 giây kèm nổ hàn khí gây 25% sát thương tia chính"
+          "Băng Luân Song Hành tăng 20% sát thương và 30% tốc độ bay, thêm 1 luồng kiếm khí",
+          "Xuyên địch, giảm 12% sát thương mỗi 20% quãng bay, tối thiểu 100",
+          "Mỗi lần trúng gây nổ trong bán kính 48 đơn vị, gây 25% sát thương kiếm khí",
+          "Có thêm 30% cơ hội đóng băng trong 0,2 giây"
         ]
       },
       {
@@ -5475,14 +5446,14 @@
         "description_rows": [
           "Enhances hero_1_skill_1: +22.5% dmg, +35% flight SPD",
           "Grants pierce=999; falloff -10% per 20% distance (floor 100)",
-          "Extra bolts +2",
-          "30% freeze 0.2s + 48px AoE burst 25% main dmg on freeze"
+          "Extra sword qi blades +2",
+          "30% freeze 0.2s + 48px AoE burst 25% main dmg independently of freeze"
         ],
         "ui_description_rows": [
-          "Cường hóa Băng Luân: +22.5% Sát Thương và +35% tốc độ bay",
-          "Bổ sung thêm +2 luân băng cho Băng Luân Song Hành",
-          "Xuyên thấu toàn bộ mục tiêu (giảm 10% mỗi đoạn bay xa, tối thiểu 100)",
-          "30% đóng băng 0.2 giây kèm nổ hàn khí gây 25% sát thương tia chính"
+          "Băng Luân Song Hành tăng 22.5% sát thương và 35% tốc độ bay, thêm 2 luồng kiếm khí",
+          "Xuyên địch, giảm 10% sát thương mỗi 20% quãng bay, tối thiểu 100",
+          "Mỗi lần trúng gây nổ trong bán kính 48 đơn vị, gây 25% sát thương kiếm khí",
+          "Có thêm 30% cơ hội đóng băng trong 0,2 giây"
         ]
       }
     ],
@@ -5493,8 +5464,8 @@
       }
     ],
     "element": "water",
-    "description": "Passive buff for hero_1_skill_1: +12.5-22.5% ATK dmg, +15-35% speed, pierce=999 (falloff -20%..-10% per 20% distance, floor 100), Lv3-4 +1 bolt, Lv5 +2 bolts; 30% freeze 0.2s + 48px AoE burst 25% main dmg.",
-    "ui_description": "Tu luyện Hàn Băng Thấu Thể cường hóa uy lực Băng Luân Song Hành: luân băng xuyên thấu toàn bộ kẻ địch, gia tăng sát thương, số tia và có tỷ lệ đóng băng kèm bạo phá."
+    "description": "Passive buff for hero_1_skill_1: +12.5-22.5% ATK dmg, +15-35% speed, pierce=999 (falloff -20%..-10% per 20% distance, floor 100), Lv3-4 +1 blade, Lv5 +2 blades; 30% freeze 0.2s and independent 48px AoE burst 25% main dmg.",
+    "ui_description": "Cường hóa Băng Luân Song Hành. Kiếm khí bay nhanh hơn, tăng sát thương, xuyên địch và gây nổ hàn khí. Mỗi lần trúng có 30% cơ hội đóng băng trong 0,2 giây."
   },
   {
     "id": "hero_5_skill_1",

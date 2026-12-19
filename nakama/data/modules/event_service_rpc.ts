@@ -20,7 +20,6 @@ function eventLoadRelationalCampaigns(nk: nkruntime.Nakama, includeInactive: boo
     try {
         const reg = nk.sqlQuery("SELECT to_regclass('game_event_campaigns')::TEXT AS reg", []);
         if (!reg.length || !reg[0].reg) return null;
-        migrateLegacyEventCampaigns(nk);
         const whereSql = includeInactive ? "" : "WHERE active = TRUE";
         const campaignRows = nk.sqlQuery(
             `SELECT event_id, server_id, version, active, sort_order, title, subtitle, banner_title,
@@ -807,199 +806,6 @@ const EVENT_SUPPORTED_ROUTES = ["", "arc_select", "element_upgrade", "talisman",
 const EVENT_SUPPORTED_ICON_TYPES = ["ui", "pack", "extra"];
 const EVENT_SUPPORTED_ELEMENTS = ["metal", "water", "wood", "fire", "earth"];
 
-function createEventCampaignTables(nk: nkruntime.Nakama, logger?: nkruntime.Logger): void {
-    const statements = [
-        `CREATE TABLE IF NOT EXISTS game_event_campaigns (
-            event_id            TEXT PRIMARY KEY CHECK (event_id ~ '^[A-Za-z0-9_.-]{1,64}$'),
-            server_id           TEXT NOT NULL DEFAULT '__global__',
-            version             INT NOT NULL DEFAULT 1 CHECK (version >= 1),
-            active              BOOLEAN NOT NULL DEFAULT TRUE,
-            sort_order          INT NOT NULL DEFAULT 0,
-            title               TEXT NOT NULL CHECK (length(trim(title)) BETWEEN 1 AND 160),
-            subtitle            TEXT NOT NULL DEFAULT '',
-            banner_title        TEXT NOT NULL DEFAULT '',
-            description         TEXT NOT NULL DEFAULT '',
-            route_id            TEXT NOT NULL DEFAULT '',
-            required_level      INT NOT NULL DEFAULT 1 CHECK (required_level >= 1),
-            required_vip        INT NOT NULL DEFAULT 0 CHECK (required_vip >= 0),
-            timezone            TEXT NOT NULL DEFAULT 'Asia/Ho_Chi_Minh',
-            starts_at           TIMESTAMPTZ NOT NULL,
-            ends_at             TIMESTAMPTZ NOT NULL CHECK (ends_at > starts_at),
-            recurrence_interval TEXT NOT NULL DEFAULT 'none' CHECK (recurrence_interval IN ('none', 'week', 'month', 'year')),
-            revision            BIGINT NOT NULL DEFAULT 1 CHECK (revision >= 1),
-            created_by          TEXT NOT NULL DEFAULT 'system',
-            updated_by          TEXT NOT NULL DEFAULT 'system',
-            created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-            updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
-        )`,
-        `CREATE INDEX IF NOT EXISTS game_event_campaigns_active_sort_idx
-            ON game_event_campaigns (active, sort_order ASC, starts_at DESC, event_id ASC)`,
-        `CREATE TABLE IF NOT EXISTS game_event_quests (
-            id                  BIGSERIAL PRIMARY KEY,
-            event_id            TEXT NOT NULL REFERENCES game_event_campaigns(event_id) ON DELETE CASCADE,
-            quest_id            TEXT NOT NULL CHECK (quest_id ~ '^[A-Za-z0-9_.-]{1,96}$'),
-            sort_order          INT NOT NULL DEFAULT 0,
-            name                TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 200),
-            quest_type          TEXT NOT NULL CHECK (quest_type IN (
-                'stage_clear', 'enemy_kill', 'specific_stage_clear', 'element_upgrade',
-                'talisman_enhance', 'profile_complete', 'user_level_reached', 'stamina_spent', 'item_earned'
-            )),
-            target              INT NOT NULL CHECK (target >= 1),
-            icon_type           TEXT NOT NULL DEFAULT 'pack' CHECK (icon_type IN ('ui', 'pack', 'extra')),
-            icon_key            TEXT NOT NULL DEFAULT 'gem_pouch',
-            filters             JSONB NOT NULL DEFAULT '{}'::jsonb,
-            normal_rewards      JSONB NOT NULL DEFAULT '[]'::jsonb,
-            vip_required_level  INT NOT NULL DEFAULT 1 CHECK (vip_required_level >= 0),
-            vip_rewards         JSONB NOT NULL DEFAULT '[]'::jsonb,
-            UNIQUE (event_id, quest_id)
-        )`,
-        `CREATE INDEX IF NOT EXISTS game_event_quests_event_sort_idx
-            ON game_event_quests (event_id, sort_order ASC, id ASC)`,
-        `CREATE TABLE IF NOT EXISTS admin_event_campaign_audit (
-            id                  BIGSERIAL PRIMARY KEY,
-            event_id            TEXT NOT NULL,
-            actor               TEXT NOT NULL,
-            action              TEXT NOT NULL,
-            reason              TEXT NOT NULL DEFAULT '',
-            details             JSONB NOT NULL DEFAULT '{}'::jsonb,
-            created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
-        )`,
-        `CREATE INDEX IF NOT EXISTS admin_event_campaign_audit_lookup_idx
-            ON admin_event_campaign_audit (event_id, created_at DESC)`,
-    ];
-    for (let i = 0; i < statements.length; i++) {
-        nk.sqlExec(statements[i], []);
-    }
-    migrateLegacyEventCampaigns(nk, logger);
-}
-
-function migrateLegacyEventCampaigns(nk: nkruntime.Nakama, logger?: nkruntime.Logger): void {
-    try {
-        const done = nk.sqlQuery(
-            "SELECT 1 FROM admin_event_campaign_audit WHERE action = 'legacy_migration' LIMIT 1",
-            []
-        );
-        if (done.length > 0) return;
-
-        const existingCount = nk.sqlQuery("SELECT COUNT(*)::INT AS c FROM game_event_campaigns", []);
-        if (existingCount.length > 0 && Number(existingCount[0].c || 0) > 0) {
-            nk.sqlExec(
-                `INSERT INTO admin_event_campaign_audit (event_id, actor, action, reason, details)
-                 VALUES ('__all__', 'system', 'legacy_migration', 'Table already populated', $1::jsonb)`,
-                [JSON.stringify({ skipped: true, reason: "table_already_populated" })]
-            );
-            return;
-        }
-
-        const rawRows = nk.sqlQuery("SELECT payload FROM game_content_configs WHERE id = 'events' LIMIT 1", []);
-        if (!rawRows.length || !rawRows[0].payload) return;
-
-        const rawConfig = eventObject(eventParseJsonb(rawRows[0].payload));
-        const rawEvents = Array.isArray(rawConfig.events) ? rawConfig.events : [];
-        if (!rawEvents.length) return;
-
-        const migratedIds: string[] = [];
-        for (let idx = 0; idx < rawEvents.length; idx++) {
-            const c = eventObject(rawEvents[idx]);
-            const eventId = String(c.event_id || "").trim();
-            if (!eventId || !/^[A-Za-z0-9_.-]{1,64}$/.test(eventId)) continue;
-            const version = Math.max(1, Math.floor(Number(c.version || 1)));
-            const active = c.active !== false;
-            const title = String(c.title || eventId).trim().slice(0, 160);
-            const subtitle = String(c.subtitle || "").trim();
-            const bannerTitle = String(c.banner_title || title).trim();
-            const description = String(c.description || "").trim();
-            const routeId = String(c.route_id || "").trim();
-            const reqObj = eventObject(c.requirements);
-            const requiredLevel = Math.max(1, Math.floor(Number(reqObj.level || 1)));
-            const requiredVip = Math.max(0, Math.floor(Number(reqObj.vip || 0)));
-            const startsAtMs = eventParseTime(c.starts_at);
-            const endsAtMs = eventParseTime(c.ends_at);
-            if (startsAtMs <= 0 || endsAtMs <= startsAtMs) continue;
-            const startsAtIso = new Date(startsAtMs).toISOString();
-            const endsAtIso = new Date(endsAtMs).toISOString();
-            const recInterval = String(eventObject(c.recurrence).interval || "none").toLowerCase();
-            const validInterval = EVENT_SUPPORTED_RECURRENCES.indexOf(recInterval) >= 0 ? recInterval : "none";
-
-            nk.sqlExec(
-                `INSERT INTO game_event_campaigns
-                    (event_id, server_id, version, active, sort_order, title, subtitle, banner_title,
-                     description, route_id, required_level, required_vip, timezone, starts_at, ends_at,
-                     recurrence_interval, revision, created_by, updated_by)
-                 VALUES ($1, '__global__', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'Asia/Ho_Chi_Minh',
-                         $12::TIMESTAMPTZ, $13::TIMESTAMPTZ, $14, 1, 'migration', 'migration')
-                 ON CONFLICT (event_id) DO NOTHING`,
-                [
-                    eventId,
-                    version,
-                    active,
-                    idx + 1,
-                    title,
-                    subtitle,
-                    bannerTitle,
-                    description,
-                    routeId,
-                    requiredLevel,
-                    requiredVip,
-                    startsAtIso,
-                    endsAtIso,
-                    validInterval,
-                ]
-            );
-
-            const quests = Array.isArray(c.quests) ? c.quests : [];
-            for (let qIdx = 0; qIdx < quests.length; qIdx++) {
-                const q = eventObject(quests[qIdx]);
-                const questId = String(q.quest_id || "").trim();
-                const questType = String(q.type || "").trim();
-                if (!questId || !/^[A-Za-z0-9_.-]{1,96}$/.test(questId)) continue;
-                if (EVENT_SUPPORTED_QUEST_TYPES.indexOf(questType) < 0) continue;
-                const name = String(q.name || questId).trim().slice(0, 200);
-                const target = Math.max(1, Math.floor(Number(q.target || 1)));
-                const iconTypeRaw = String(q.icon_type || "pack").trim();
-                const iconType = EVENT_SUPPORTED_ICON_TYPES.indexOf(iconTypeRaw) >= 0 ? iconTypeRaw : "pack";
-                const iconKey = String(q.icon_key || "gem_pouch").trim() || "gem_pouch";
-                const filters = eventObject(q.filters);
-                const tracks = eventRewardTracks(q);
-
-                nk.sqlExec(
-                    `INSERT INTO game_event_quests
-                        (event_id, quest_id, sort_order, name, quest_type, target, icon_type, icon_key,
-                         filters, normal_rewards, vip_required_level, vip_rewards)
-                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::JSONB, $10::JSONB, $11, $12::JSONB)
-                     ON CONFLICT (event_id, quest_id) DO NOTHING`,
-                    [
-                        eventId,
-                        questId,
-                        qIdx + 1,
-                        name,
-                        questType,
-                        target,
-                        iconType,
-                        iconKey,
-                        JSON.stringify(filters),
-                        JSON.stringify(tracks.normal),
-                        Math.max(0, Math.floor(Number(tracks.vip.required_vip ?? 1))),
-                        JSON.stringify(tracks.vip.grants),
-                    ]
-                );
-            }
-            migratedIds.push(eventId);
-        }
-
-        nk.sqlExec(
-            `INSERT INTO admin_event_campaign_audit (event_id, actor, action, reason, details)
-             VALUES ('__all__', 'system', 'legacy_migration', 'Auto-migrated from game_content_configs.events', $1::jsonb)`,
-            [JSON.stringify({ migrated_events: migratedIds })]
-        );
-        if (logger && logger.info) {
-            logger.info("Migrated legacy game_content_configs.events to game_event_campaigns: " + migratedIds.join(", "));
-        }
-    } catch (_e) {
-        // Ignore if game_content_configs is not yet initialized
-    }
-}
-
 function syncEventCampaignsProjection(nk: nkruntime.Nakama): void {
     const relational = eventLoadRelationalCampaigns(nk, true);
     if (relational === null) return;
@@ -1492,7 +1298,6 @@ function rpcAdminEventCampaignList(
     payload: string
 ): string {
     eventRequireAdmin(ctx);
-    createEventCampaignTables(nk, logger);
 
     let req: any = {};
     try { req = JSON.parse(payload || "{}"); } catch (_e) { return eventAdminError(400, "JSON không hợp lệ."); }
@@ -1587,7 +1392,6 @@ function rpcAdminEventCampaignGet(
     payload: string
 ): string {
     eventRequireAdmin(ctx);
-    createEventCampaignTables(nk, logger);
 
     let req: any = {};
     try { req = JSON.parse(payload || "{}"); } catch (_e) { return eventAdminError(400, "JSON không hợp lệ."); }
@@ -1622,7 +1426,6 @@ function rpcAdminEventCampaignSave(
     payload: string
 ): string {
     eventRequireAdmin(ctx);
-    createEventCampaignTables(nk, logger);
 
     let req: any;
     try { req = JSON.parse(payload || "{}"); } catch (_e) { return eventAdminError(400, "JSON không hợp lệ."); }
@@ -2001,7 +1804,6 @@ function rpcAdminEventCampaignToggle(
     payload: string
 ): string {
     eventRequireAdmin(ctx);
-    createEventCampaignTables(nk, logger);
 
     let req: any;
     try { req = JSON.parse(payload || "{}"); } catch (_e) { return eventAdminError(400, "JSON không hợp lệ."); }
@@ -2053,7 +1855,6 @@ function rpcAdminEventCampaignDelete(
     payload: string
 ): string {
     eventRequireAdmin(ctx);
-    createEventCampaignTables(nk, logger);
 
     let req: any;
     try { req = JSON.parse(payload || "{}"); } catch (_e) { return eventAdminError(400, "JSON không hợp lệ."); }
@@ -2112,7 +1913,6 @@ function rpcAdminEventDailyAdSave(
     payload: string
 ): string {
     eventRequireAdmin(ctx);
-    createEventCampaignTables(nk, logger);
 
     let req: any;
     try { req = JSON.parse(payload || "{}"); } catch (_e) { return eventAdminError(400, "JSON không hợp lệ."); }

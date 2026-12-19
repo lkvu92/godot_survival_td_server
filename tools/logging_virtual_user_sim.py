@@ -646,9 +646,9 @@ def run_grind_user(user_index, nakama_urls, server_key, target_level, cadence_ms
                 enc = trib_start.get('encounter') or {}
                 enc_id = str(enc.get('id') or '')
                 trib_count = int(trib_start.get('tribulation_count') or 2)
-                prep = rpc(node_idx, 'prepare_combat_items', 'prepare_combat_items', {'server_id': server_id, 'generation': generation, 'run_id': enc_id, 'mode': 'tribulation'})
+                prep = rpc(node_idx, 'prepare_combat_items', 'prepare_combat_items', {**ctx_base, 'run_id': enc_id, 'mode': 'tribulation'})
                 current_items = ((prep or {}).get('pouch') or {}).get('current') or {}
-                rpc(node_idx, 'settle_combat_items', 'settle_combat_items', {'server_id': server_id, 'generation': generation, 'run_id': enc_id, 'mode': 'tribulation', 'close': True, 'current': current_items, 'events': []})
+                rpc(node_idx, 'settle_combat_items', 'settle_combat_items', {**ctx_base, 'run_id': enc_id, 'mode': 'tribulation', 'close': True, 'current': current_items, 'events': []})
                 trib_fin = rpc(
                     node_idx, 'tribulation_success', 'tribulation_action',
                     {**ctx_base, 'action': 'success', 'encounter_id': enc_id, 'hp_ratio': 1.0, 'duration_ms': 10000, 'waves_cleared': trib_count, 'request_id': f'vu{user_index}_tf_{step_idx}_{uuid.uuid4().hex[:6]}'},
@@ -682,7 +682,7 @@ def run_grind_user(user_index, nakama_urls, server_key, target_level, cadence_ms
                 **ctx_base,
                 'stage_id': sid,
                 'level_id': 'normal',
-                'combat_items_protocol': 1,
+                'combat_items_protocol': 1, 'include_combat_pouch': True,
                 'stage_plan_version': 1,
                 'hero_id': hero_id,
                 'request_id': f'vu{user_index}_st_{step_idx}_{uuid.uuid4().hex[:6]}',
@@ -702,14 +702,26 @@ def run_grind_user(user_index, nakama_urls, server_key, target_level, cadence_ms
 
         run_id = str(started['run_id'])
         encounter_plan = started.get('encounter_plan') or {}
+        if started.get('wave_pack_ref'):
+            plan = rpc(node_idx, 'get_stage_plan', 'get_stage_plan', {**ctx_base, 'run_id': run_id}) or {}
+            if plan.get('run_id') != run_id or plan.get('wave_pack_ref') != started['wave_pack_ref']:
+                return {'user_index': user_index, 'status': 'PLAN_FAILED', 'final_level': level, 'matches_won': matches_won}
+            encounter_plan = plan['encounter_plan']
         wave_skill_ids = list(started.get('wave_skill_ids') or [])
         waves_list = _extract_waves(encounter_plan)
         killed_enemies = _wave_counts_sum(encounter_plan) or int(encounter_plan.get('total_count') or 0)
         base_exp = int(encounter_plan.get('total_exp') or 0)
 
-        prep = rpc(node_idx, 'prepare_combat_items', 'prepare_combat_items', {'server_id': server_id, 'generation': generation, 'run_id': run_id, 'mode': 'campaign'})
-        current_items = ((prep or {}).get('pouch') or {}).get('current') or {}
-        rpc(node_idx, 'settle_combat_items', 'settle_combat_items', {'server_id': server_id, 'generation': generation, 'run_id': run_id, 'mode': 'campaign', 'close': True, 'current': current_items, 'events': []})
+        pouch = started.get('combat_items_pouch')
+        if not pouch:
+            prep = rpc(node_idx, 'prepare_combat_items', 'prepare_combat_items', {**ctx_base, 'run_id': run_id, 'mode': 'campaign'})
+            pouch = (prep or {}).get('pouch')
+        if not pouch or pouch.get('run_id') != run_id:
+            return {'user_index': user_index, 'status': 'POUCH_FAILED', 'final_level': level, 'matches_won': matches_won}
+        report = {**ctx_base, 'run_id': run_id, 'mode': 'campaign', 'close': True, 'current': pouch['current'], 'events': []}
+        closed = rpc(node_idx, 'settle_combat_items', 'settle_combat_items', report)
+        if not closed or not closed.get('success'):
+            return {'user_index': user_index, 'status': 'CLOSE_FAILED', 'final_level': level, 'matches_won': matches_won}
 
         settle_payload = {
             **ctx_base,

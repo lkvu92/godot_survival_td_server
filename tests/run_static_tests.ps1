@@ -226,6 +226,8 @@ try {
     Write-Output 'PASS server static checks and seed CLI regressions'
     & node tests/test_first_clear_exp.cjs
     if ($LASTEXITCODE -ne 0) { throw 'First-clear EXP regression failed' }
+    & node tests/test_c362_arc_exp.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C362 Arc EXP progression regression failed' }
     & node tests/test_campaign_wave_exp.cjs
     if ($LASTEXITCODE -ne 0) { throw 'Campaign wave EXP regression failed' }
     & node tests/test_campaign_wave_pressure.cjs

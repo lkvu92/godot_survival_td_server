@@ -1207,11 +1207,9 @@ const prepareCombatItems: nkruntime.RpcFunction = (ctx,_logger,nk,payload): stri
                 snapshot[entry.item_id]={initial,effect:JSON.parse(JSON.stringify(effect))};
             }
         }
-        for (const id of Object.keys(snapshot)) if (!talismanRemoveItems(items,id,snapshot[id].initial)) throw Error("INVENTORY_CHANGED");
-        const pouch={version:1,run_id:runId,mode,items:snapshot,events:[],current:Object.keys(snapshot).reduce((out:any,id)=>{out[id]=snapshot[id].initial;return out;},{}),
+        const pouch={version:2,run_id:runId,mode,items:snapshot,events:[],current:Object.keys(snapshot).reduce((out:any,id)=>{out[id]=snapshot[id].initial;return out;},{}),
             started_at_ms:Date.now(),closed:false,valid:true,inventory_revives:0};
-        const writes=[combatPouchWrite(objects.inventory,"player_inventory",ctx.userId,inventory),
-            combatPouchWrite(objects.pouch,"player_combat_items",ctx.userId,pouch)];
+        const writes=[combatPouchWrite(objects.pouch,"player_combat_items",ctx.userId,pouch)];
         if (mode==="ruins" || mode==="trial_tower") {
             run.combat_items_protocol=1;
             writes.push(combatPouchWrite(objects.stage,"player_stage_runs",ctx.userId,run));
@@ -1306,11 +1304,28 @@ const settleCombatItems: nkruntime.RpcFunction = (ctx,_logger,nk,payload): strin
         if (addedRevives>0 && Number(run.item_revives||0)+addedRevives>1) throw Error("ITEM_REVIVE_LIMIT");
         run.item_revives=Number(run.item_revives||0)+addedRevives;
         pouch.inventory_revives+=addedRevives;
+        // Validate the entire immutable prefix first. Only charge its new suffix.
+        const incremental=pouch.version===2;
+        const changed=req.events.length>pouch.events.length;
+        if (incremental && !changed && !req.close)
+            return JSON.stringify({success:true,closed:false});
+        if (incremental && changed) {
+            for (const id of Object.keys(pouch.items)) {
+                const delta=pouch.current[id]-req.current[id];
+                if (delta>0 && !talismanRemoveItems(objects.inventory.value.items,id,delta))
+                    throw Error("ITEM_INVENTORY_CHANGED");
+            }
+        }
         pouch.events=req.events; pouch.current=req.current;
         const writes=[combatPouchWrite(objects.pouch,"player_combat_items",ctx.userId,pouch)];
         if (pouch.mode==="campaign" || pouch.mode==="ruins" || pouch.mode==="trial_tower") writes.push(combatPouchWrite(objects.stage,"player_stage_runs",ctx.userId,run));
         else if (pouch.mode==="tribulation") writes.push(combatPouchWrite(objects.profile,"player_profiles",ctx.userId,objects.profile.value));
-        if (req.close) {
+        if (incremental && (changed || req.close))
+            writes.push(combatPouchWrite(objects.inventory,"player_inventory",ctx.userId,objects.inventory.value));
+        if (incremental && req.close) {
+            pouch.closed=true;
+            pouch.final_report=report;
+        } else if (req.close) {
             const inventory=objects.inventory.value;
             for (const id of Object.keys(pouch.items)) {
                 const amount=pouch.items[id].initial-req.events.filter((e:any)=>e.item_id===id).length;
@@ -1332,7 +1347,7 @@ const settleCombatItems: nkruntime.RpcFunction = (ctx,_logger,nk,payload): strin
             : JSON.stringify({success:true,closed:false});
     } catch(error) {
         const code=String(error.message||error);
-        const invalidate=Boolean(pouch && !pouch.closed && code.startsWith("ITEM_") && code!=="ITEM_REFUND_FAILED" && objects && objects.pouch);
+        const invalidate=Boolean(pouch && !pouch.closed && code.startsWith("ITEM_") && code!=="ITEM_REFUND_FAILED" && code!=="ITEM_INVENTORY_CHANGED" && objects && objects.pouch);
         // A malformed report can never be corrected later to obtain a valid result.
         if (invalidate) {
             pouch.valid=false;
@@ -1348,7 +1363,22 @@ const forfeitCombatItems: nkruntime.RpcFunction = (ctx,_logger,nk,payload): stri
         if (req.run_id && req.run_id!==pouch.run_id) throw Error("POUCH_IDENTITY_MISMATCH");
         if (!pouch.closed) {
             pouch.closed=true;pouch.valid=false;
-            nk.storageWrite([combatPouchWrite(objects.pouch,"player_combat_items",ctx.userId,pouch)]);
+            const writes=[combatPouchWrite(objects.pouch,"player_combat_items",ctx.userId,pouch)];
+            // Pre-cutover escrow only. Never trust client counts on abandonment.
+            if (pouch.version===1) {
+                const inventory=objects.inventory.value;
+                for (const id of Object.keys(pouch.items)) {
+                    const amount=pouch.current[id];
+                    if (!Number.isSafeInteger(amount) || amount<0 || amount>pouch.items[id].initial ||
+                        (amount>0 && !serverGrantInventoryItem(nk,inventory.items,id,amount)))
+                        throw Error("POUCH_REFUND_FAILED");
+                }
+                writes.push(combatPouchWrite(objects.inventory,"player_inventory",ctx.userId,inventory));
+                if (pouch.ledger_backed===true)
+                    return combatPouchCommit(ctx,nk,objects,pouch,"forfeit",writes,
+                        JSON.stringify({success:true,closed:true,inventory:inventory.items}));
+            }
+            nk.storageWrite(writes);
         }
         return JSON.stringify({success:true});
     } catch(error){

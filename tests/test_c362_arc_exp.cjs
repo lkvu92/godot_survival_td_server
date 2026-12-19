@@ -1,0 +1,8 @@
+﻿const fs=require('node:fs'),assert=require('node:assert/strict'),cp=require('node:child_process'),path=require('node:path');
+const root=path.resolve(__dirname,'..');
+const read=n=>JSON.parse(fs.readFileSync(path.join(root,'data',n),'utf8'));
+const stages=[...read('stages.json'),...read('c287_ma_uyen_authoring.json').stages,...read('c301_thien_ma_authoring.json').stages].filter(s=>s.arc_id!=='arc_0');
+assert.equal(stages.length,100);assert.equal(new Set(stages.map(s=>s.id)).size,100);
+const orders=new Map([['arc_flame_frontier',1],['arc_frozen_realm',2],['arc_verdant_realm',3],['arc_iron_bastion',4],['arc_titan_realm',5],['arc_ngu_to_quy_khu',6],['arc_van_yeu_co_linh',7],['arc_ma_uyen',8],['arc_thien_ma_xam_lan',9],['arc_thien_ma_do_bo',10]]);const byArc=new Map();for(const s of stages){const n=Number(s.stage_rules?.campaign_arc_order||orders.get(s.arc_id));assert(n>=1&&n<=10,s.id);assert(Math.abs(s.exp_weight-Number((1+(n-1)*1.7/9).toFixed(4)))<.00001,s.id);byArc.set(n,(byArc.get(n)||0)+1);}for(let n=1;n<=10;n++)assert.equal(byArc.get(n),10);
+const levels=read('stage_levels.json').filter(x=>stages.some(s=>s.id===x.stage_id));assert.equal(levels.length,210);for(const row of levels)assert.equal(row.exp_multiplier,{normal:1,epic:1.5,legend:2.25}[row.level_id]);
+const sim=JSON.parse(cp.execFileSync('python',['tools/c362_exp_progression_sim.py','--seed'],{cwd:root,encoding:'utf8'}));assert(sim['99'].day>=350&&sim['99'].day<=380,sim['99'].day);assert(sim['30'].day<sim['50'].day&&sim['50'].day<sim['70'].day&&sim['70'].day<sim['90'].day);console.log('PASS C362 ten arcs, difficulty factors, 100 stages and Lv99 simulation',sim['99']);

@@ -10,7 +10,7 @@ from the server. The historical receipt can therefore be replayed after a mail c
 Reports without the version use the existing full response. Legacy non-durable runs use
 their original response format.
 
-Version: 2.2.0 | Status: ACTIVE | Updated: 2026-12-14
+Version: 2.3.0 | Status: ACTIVE | Updated: 2026-12-19
 
 ## Schema and behavior
 
@@ -40,3 +40,15 @@ C144 requires numeric objective_hp_ratio on victorious award_stage_progression. 
 | 2.0.0 | 2026-10-20 | C144 stage grading, sweep and activity/reservation integration. |
 | 1.2.1 | 2026-10-18 | Diễn Võ Trường grants no permanent User/Hero EXP; temporary in-run skill progression is unchanged. |
 | 1.2.0 | 2026-10-17 | User ratio x5; first winning stage/difficulty clear grants x2 EXP and UI bonus breakdown. |
+
+### Changelog
+
+| Version | Change |
+|---|---|
+| 2.3.0 | Remove both energy_elixir shop offers. Keep event rewards and inventory use. |
+
+Online only. UserContext.try_buy_stamina calls purchase_stamina with {request_id: string}.
+Each UTC+7 day costs [22,30,40,50,75] gems in order. Reject insufficient capacity,
+funds or quota before charging. Success returns stamina, stamina_added, gems, gem_cost,
+purchases_today, purchases_remaining (integers) and purchase_day (YYYY-MM-DD).
+Replay uses the original receipt. Network errors grant nothing locally.

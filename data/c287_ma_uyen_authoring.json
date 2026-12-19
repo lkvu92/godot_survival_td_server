@@ -2859,7 +2859,7 @@
       "display_name": "Ngoại Môn Ma Uyên",
       "description": "Ma Uyên",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.3222,
       "background": "res://assets/bg/arc8_ma_uyen_bg.jpg",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -16997,7 +16997,7 @@
       "display_name": "Huyết Nham Cổ Đạo",
       "description": "Ma Uyên",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.3222,
       "background": "res://assets/bg/arc8_ma_uyen_bg.jpg",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -31135,7 +31135,7 @@
       "display_name": "Hắc Phong Tuyệt Cốc",
       "description": "Ma Uyên",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.3222,
       "background": "res://assets/bg/arc8_ma_uyen_bg.jpg",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -45828,7 +45828,7 @@
       "display_name": "Ma Kỳ Tiền Tuyến",
       "description": "Ma Uyên",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.3222,
       "background": "res://assets/bg/arc8_ma_uyen_bg.jpg",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -61241,7 +61241,7 @@
       "display_name": "Ngân Kích Ma Điện",
       "description": "Ma Uyên",
       "is_boss": true,
-      "exp_weight": 1,
+      "exp_weight": 2.3222,
       "background": "res://assets/bg/arc8_ma_uyen_bg.jpg",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -76180,7 +76180,7 @@
       "display_name": "Vực Tro Bất Tận",
       "description": "Ma Uyên",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.3222,
       "background": "res://assets/bg/arc8_ma_uyen_bg.jpg",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -91593,7 +91593,7 @@
       "display_name": "Ma Giáp Trấn Quan",
       "description": "Ma Uyên",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.3222,
       "background": "res://assets/bg/arc8_ma_uyen_bg.jpg",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -107021,7 +107021,7 @@
       "display_name": "U Minh Hồn Trì",
       "description": "Ma Uyên",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.3222,
       "background": "res://assets/bg/arc8_ma_uyen_bg.jpg",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -122434,7 +122434,7 @@
       "display_name": "Thiên Ma Cấm Địa",
       "description": "Ma Uyên",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.3222,
       "background": "res://assets/bg/arc8_ma_uyen_bg.jpg",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -138012,7 +138012,7 @@
       "display_name": "Vương Tọa Ma Uyên",
       "description": "Ma Uyên",
       "is_boss": true,
-      "exp_weight": 1,
+      "exp_weight": 2.3222,
       "background": "res://assets/bg/arc8_ma_uyen_bg.jpg",
       "stage_rules": {
         "enemy_framework_version": 2,

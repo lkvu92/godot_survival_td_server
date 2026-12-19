@@ -66,7 +66,7 @@ function reset(){
 }
 reset();
 const first=start();assert.equal(first.success,true,JSON.stringify(first));assert.equal(profile().stamina,25);
-assert.equal(prepare(first.run_id).success,true);assert.equal(pouch().ledger_backed,true);assert.equal(quantity(),0);
+assert.equal(prepare(first.run_id).success,true);assert.equal(pouch().ledger_backed,true);assert.equal(quantity(),5);
 // App is killed now: no close/finish handler is called, only the journal survives.
 const journal=report(first.run_id);
 const login=call('loadPlayerProfile',{fresh_login:true});assert(login.profile);assert.equal(run().status,'abandoned');
@@ -77,7 +77,7 @@ const recovered=call('settleCombatItems',journal,true);
 assert.equal(recovered.code,'ITEM_RUN_INVALID',JSON.stringify(recovered));assert.deepEqual(db,snapshot,'terminal journal must not write/refund');
 assert.equal(ledgerCalls,callsBefore,'inactive run rejected before SQL ledger commit');
 assert.equal(call('forfeitCombatItems',{run_id:first.run_id}).success,true);assert.equal(pouch().closed,true);assert.equal(pouch().valid,false);
-assert.equal(quantity(),0,'forfeit must not mint unused items');assert.equal(profile().exp,10000);assert.equal(profile().resources.gold,100);
+assert.equal(quantity(),5,'v2 forfeit preserves unused inventory');assert.equal(profile().exp,10000);assert.equal(profile().resources.gold,100);
 const next=start();assert.equal(next.success,true,JSON.stringify(next));assert.notEqual(next.run_id,first.run_id);assert.equal(profile().stamina,20);
 assert.equal(prepare(next.run_id).success,true);assert.equal(pouch().run_id,next.run_id);assert.equal(pouch().closed,false);
 const newSnapshot=clone(db);

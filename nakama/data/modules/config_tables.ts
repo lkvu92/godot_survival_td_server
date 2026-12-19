@@ -428,7 +428,7 @@ const BOOTSTRAP_SETTING_DESCRIPTIONS: { [fullKey: string]: string } = {
     "system.stamina_ad_reward": "Số thể lực cộng thêm khi xem quảng cáo hồi thể lực trong hộp thoại mua thể lực (server cộng trực tiếp, giới hạn bởi stamina_storage_max)",
     "system.stamina_max": "Ngưỡng thể lực tối đa có thể hồi phục tự nhiên theo thời gian (vẫn có thể nhận vượt ngưỡng từ mua/quảng cáo/đan dược đến stamina_storage_max)",
     "system.stamina_purchase_amount": "Số thể lực nhận được cho mỗi lần mua bằng Ngọc Tiên (Gems) qua RPC purchase_stamina",
-    "system.stamina_purchase_prices": "Bảng giá Ngọc Tiên theo từng lượt mua thể lực trong ngày; độ dài mảng đồng thời là số lượt mua tối đa mỗi ngày (hiện 5 lượt: 30→70 Ngọc)",
+    "system.stamina_purchase_prices": "Bảng giá Ngọc Tiên theo từng lượt mua thể lực trong ngày; độ dài mảng đồng thời là số lượt mua tối đa mỗi ngày (hiện 5 lượt: 22→75 Ngọc)",
     "system.stamina_regen_amount": "Lượng thể lực hồi phục tự nhiên sau mỗi chu kỳ stamina_regen_interval_sec (khi thể lực hiện tại thấp hơn stamina_max)",
     "system.stamina_regen_interval_sec": "Chu kỳ thời gian (giây) để tự động hồi 1 lần thể lực (stamina_regen_amount) theo đồng hồ server UTC (300 giây = 5 phút)",
     "system.stamina_storage_max": "Trần tích trữ thể lực tối đa tuyệt đối khi nhận thêm từ mua bằng Ngọc, xem quảng cáo hoặc dùng đan dược",
@@ -458,7 +458,7 @@ function seedBootstrapDefaults(nk: nkruntime.Nakama): void {
             // Stamina economy.  Keep every stamina grant server-authoritative.
             stamina_max: 30, stamina_storage_max: 200,
             stamina_ad_reward: 15, stamina_purchase_amount: 15,
-            stamina_purchase_prices: [30, 40, 50, 60, 70],
+            stamina_purchase_prices: [22, 30, 40, 50, 75],
             ads_enabled: false, ads_interval_sec: 120, payment_enabled: false,
             gameplay_vip: {speed_3x: 3, auto_card_pick: 4},
             rewarded_ads: {

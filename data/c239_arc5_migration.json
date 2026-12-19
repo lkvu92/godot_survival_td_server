@@ -343,7 +343,7 @@
       "display_name": "Chân Núi Hùng Vĩ",
       "description": "Chiến dịch Arc 5 - Màn 1",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.7556,
       "background": "res://assets/bg/arc5_bg.jpg",
       "order": 1,
       "waves": [
@@ -3967,7 +3967,7 @@
       "display_name": "Bình Nguyên Sa Thạch",
       "description": "Chiến dịch Arc 5 - Màn 2",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.7556,
       "background": "res://assets/bg/arc5_bg.jpg",
       "order": 2,
       "waves": [
@@ -7665,7 +7665,7 @@
       "display_name": "Vực Đá Trầm Tích",
       "description": "Chiến dịch Arc 5 - Màn 3",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.7556,
       "background": "res://assets/bg/arc5_bg.jpg",
       "order": 3,
       "waves": [
@@ -11363,7 +11363,7 @@
       "display_name": "Cự Thạch Trận",
       "description": "Chiến dịch Arc 5 - Màn 4",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.7556,
       "background": "res://assets/bg/arc5_bg.jpg",
       "order": 4,
       "waves": [
@@ -15024,7 +15024,7 @@
       "display_name": "Cự Long Sa Mạc",
       "description": "Chiến dịch Arc 5 - Màn 5",
       "is_boss": true,
-      "exp_weight": 1,
+      "exp_weight": 1.7556,
       "background": "res://assets/bg/arc5_bg.jpg",
       "order": 5,
       "waves": [
@@ -18882,7 +18882,7 @@
       "display_name": "Đỉnh Bão Cát",
       "description": "Chiến dịch Arc 5 - Màn 6",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.7556,
       "background": "res://assets/bg/arc5_bg.jpg",
       "order": 6,
       "waves": [
@@ -22617,7 +22617,7 @@
       "display_name": "Lăng Mộ Khổng Lồ",
       "description": "Chiến dịch Arc 5 - Màn 7",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.7556,
       "background": "res://assets/bg/arc5_bg.jpg",
       "order": 7,
       "waves": [
@@ -26167,7 +26167,7 @@
       "display_name": "Vách Đá Hóa Thạch",
       "description": "Chiến dịch Arc 5 - Màn 8",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.7556,
       "background": "res://assets/bg/arc5_bg.jpg",
       "order": 8,
       "waves": [
@@ -29828,7 +29828,7 @@
       "display_name": "Điện Thờ Thổ Thần",
       "description": "Chiến dịch Arc 5 - Màn 9",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.7556,
       "background": "res://assets/bg/arc5_bg.jpg",
       "order": 9,
       "waves": [
@@ -33526,7 +33526,7 @@
       "display_name": "Tổ Thần Titan",
       "description": "Chiến dịch Arc 5 - Màn 10",
       "is_boss": true,
-      "exp_weight": 1,
+      "exp_weight": 1.7556,
       "background": "res://assets/bg/arc5_bg.jpg",
       "order": 10,
       "waves": [

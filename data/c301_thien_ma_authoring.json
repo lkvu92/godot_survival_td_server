@@ -16240,7 +16240,7 @@
       "display_name": "71. Ma Môn Sơ Hiện",
       "description": "Thiên Ma Sơ Xâm",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.5111,
       "background": "res://assets/bg/arc9_thien_ma_xam_lan.png",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -39142,7 +39142,7 @@
       "display_name": "72. Hư Nha Tiền Phong",
       "description": "Thiên Ma Sơ Xâm",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.5111,
       "background": "res://assets/bg/arc9_thien_ma_xam_lan.png",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -62045,7 +62045,7 @@
       "display_name": "73. Liệt Không Phục Kích",
       "description": "Thiên Ma Sơ Xâm",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.5111,
       "background": "res://assets/bg/arc9_thien_ma_xam_lan.png",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -84948,7 +84948,7 @@
       "display_name": "74. Ma Văn Thẩm Thấu",
       "description": "Thiên Ma Sơ Xâm",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.5111,
       "background": "res://assets/bg/arc9_thien_ma_xam_lan.png",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -107855,7 +107855,7 @@
       "display_name": "75. Thiên Không Ma Long",
       "description": "Thiên Ma Sơ Xâm",
       "is_boss": true,
-      "exp_weight": 1,
+      "exp_weight": 2.5111,
       "background": "res://assets/bg/arc9_thien_ma_xam_lan.png",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -129845,7 +129845,7 @@
       "display_name": "76. Trấn Giới Tiên Phong",
       "description": "Thiên Ma Sơ Xâm",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.5111,
       "background": "res://assets/bg/arc9_thien_ma_xam_lan.png",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -152748,7 +152748,7 @@
       "display_name": "77. Hư Không Giao Chiến",
       "description": "Thiên Ma Sơ Xâm",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.5111,
       "background": "res://assets/bg/arc9_thien_ma_xam_lan.png",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -175651,7 +175651,7 @@
       "display_name": "78. Ma Trận Vây Hãm",
       "description": "Thiên Ma Sơ Xâm",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.5111,
       "background": "res://assets/bg/arc9_thien_ma_xam_lan.png",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -198553,7 +198553,7 @@
       "display_name": "79. Vị Diện Chấn Động",
       "description": "Thiên Ma Sơ Xâm",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.5111,
       "background": "res://assets/bg/arc9_thien_ma_xam_lan.png",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -221458,7 +221458,7 @@
       "display_name": "80. Phệ Giới Ma Hoàng",
       "description": "Thiên Ma Sơ Xâm",
       "is_boss": true,
-      "exp_weight": 1,
+      "exp_weight": 2.5111,
       "background": "res://assets/bg/arc9_thien_ma_xam_lan.png",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -243448,7 +243448,7 @@
       "display_name": "81. Ma Môn Sơ Hiện",
       "description": "Thiên Ma Đổ Bộ",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.7,
       "background": "res://assets/bg/arc9_thien_ma_xam_lan.png",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -266350,7 +266350,7 @@
       "display_name": "82. Hư Nha Tiền Phong",
       "description": "Thiên Ma Đổ Bộ",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.7,
       "background": "res://assets/bg/arc9_thien_ma_xam_lan.png",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -289253,7 +289253,7 @@
       "display_name": "83. Liệt Không Phục Kích",
       "description": "Thiên Ma Đổ Bộ",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.7,
       "background": "res://assets/bg/arc9_thien_ma_xam_lan.png",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -312156,7 +312156,7 @@
       "display_name": "84. Ma Văn Thẩm Thấu",
       "description": "Thiên Ma Đổ Bộ",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.7,
       "background": "res://assets/bg/arc9_thien_ma_xam_lan.png",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -335063,7 +335063,7 @@
       "display_name": "85. Thiên Không Ma Long",
       "description": "Thiên Ma Đổ Bộ",
       "is_boss": true,
-      "exp_weight": 1,
+      "exp_weight": 2.7,
       "background": "res://assets/bg/arc9_thien_ma_xam_lan.png",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -357053,7 +357053,7 @@
       "display_name": "86. Trấn Giới Tiên Phong",
       "description": "Thiên Ma Đổ Bộ",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.7,
       "background": "res://assets/bg/arc9_thien_ma_xam_lan.png",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -379956,7 +379956,7 @@
       "display_name": "87. Hư Không Giao Chiến",
       "description": "Thiên Ma Đổ Bộ",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.7,
       "background": "res://assets/bg/arc9_thien_ma_xam_lan.png",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -402859,7 +402859,7 @@
       "display_name": "88. Ma Trận Vây Hãm",
       "description": "Thiên Ma Đổ Bộ",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.7,
       "background": "res://assets/bg/arc9_thien_ma_xam_lan.png",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -425761,7 +425761,7 @@
       "display_name": "89. Vị Diện Chấn Động",
       "description": "Thiên Ma Đổ Bộ",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.7,
       "background": "res://assets/bg/arc9_thien_ma_xam_lan.png",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -448666,7 +448666,7 @@
       "display_name": "90. Phệ Giới Ma Hoàng",
       "description": "Thiên Ma Đổ Bộ",
       "is_boss": true,
-      "exp_weight": 1,
+      "exp_weight": 2.7,
       "background": "res://assets/bg/arc9_thien_ma_xam_lan.png",
       "stage_rules": {
         "enemy_framework_version": 2,

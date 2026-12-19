@@ -23,10 +23,8 @@ baselineSkills.find(s=>s.id==='hero_1_skill_3').levels.forEach((l,i)=>{
   l.stats.domain_radius=[240,250,260,270,280][i];
   l.stats.damage_pct=20;l.stats.attack_speed_slow=0.3;l.stats.def_reduction=0.2;
 });
-baselineIce.flank_bolt_config.damage_multiplier=0.6;
 baselineIce.levels.forEach((l,i)=>{
   l.stats.radius=[80,104,135.2,175.8,228.5][i];
-  if(i<2)delete l.stats.flank_bolts;else l.stats.flank_bolts=[0,0,2,2,3][i];
 });
 assert.equal(typeof maskedHash(baselineSkills),'string');
 let components=0;
@@ -117,7 +115,6 @@ for(const level of triangle.levels){
   assert.equal(stats.telegraph_tick_interval,0.375,'Rune ticks every 0.375 seconds');
   assert.equal(stats.telegraph_tick_count,4,'Rune has exactly four damage ticks');
 }
-assert.equal(index.hero_1_skill_2.flank_bolt_config.speed,540,'Hero 1 Skill 2 flank bolts fly at 540');
 const ice=index.hero_1_skill_2;
 const mastery=index.hero_1_skill_4;
 assert.deepEqual(mastery.levels.map(l=>l.stats.speed_pct),[15,20,25,30,35]);
@@ -126,22 +123,20 @@ mastery.levels.forEach(l=>{
   assert.equal(l.stats.freeze_duration,0.2);
   assert.equal(l.stats.freeze_damage_multiplier,0.25);
 });
-assert.equal(ice.flank_bolt_config.damage_multiplier,0.4);
 assert.deepEqual(ice.levels.map(l=>l.stats.radius),[125,145,165,185,205]);
-assert.deepEqual(ice.levels.map(l=>l.stats.flank_bolts),[0,1,2,3,4]);
+assert.equal(index.hero_1_skill_2.flank_bolt_config,undefined);
 ice.levels.forEach(l=>assert(l.description_rows.some(row=>row.includes(l.stats.radius+'px'))));
-const iceDomain=index.hero_1_skill_3;
-assert.deepEqual(iceDomain.vfx_frames,['hero_1_skill4_beam','hero_1_skill4_trail','hero_1_skill4_seal','hero_1_skill4_domain'],'Hero 1 Skill 4 declares its four visual layers');
-for(const [i,level] of iceDomain.levels.entries()){
+const prism=index.hero_1_skill_3;
+for(const [i,level] of prism.levels.entries()){
   const stats=level.stats;
-  assert.equal(stats.cooldown,[15,14.5,14,13.5,13][i]);
-  assert.equal(stats.domain_duration,[6,7,8,9,10][i]);
-  assert.equal(stats.domain_radius,[270,295,325,355,385][i]);
+  assert.equal(stats.cooldown,[14,13.5,13,12.5,12][i]);
+  assert.equal(stats.tether_duration,[3.5,4,4.5,5,5.5][i]);
+  assert.equal(stats.max_links,3+i);
   assert.equal(stats.attack_speed_slow,[0.2,0.225,0.25,0.275,0.3][i]);
   assert.equal(stats.def_reduction,[0.15,0.175,0.2,0.225,0.25][i]);
-  assert.equal(stats.damage_pct,0,'Support domain does not deal direct damage');
-  assert.equal(stats.domain_slow_edge,0.1,'Ice domain slow at edge');
-  assert.equal(stats.domain_slow_center,0.5,'Ice domain slow at seal');
+  assert.equal(stats.damage_share_pct,[0.12,0.14,0.16,0.18,0.2][i]);
+  assert.equal(stats.shatter_damage_pct,[65,78,92,108,125][i]);
+  assert.equal(stats.shatter_freeze_duration,[0.35,0.4,0.45,0.5,0.55][i]);
 }
 const seal=index.hero_3_skill_2;
 const fan=index.hero_3_skill_1,sequence=index.hero_3_skill_3,formation=index.hero_3_skill_4;

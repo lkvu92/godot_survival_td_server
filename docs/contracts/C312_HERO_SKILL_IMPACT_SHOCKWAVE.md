@@ -1,6 +1,6 @@
 # C312 — Hero Skill Impact, Shockwave & Ultimate AoE Polish (5 Heroes / 20 Skills)
 
-Version: 1.1.0 | Status: ACTIVE | Updated: 2026-12-18
+Version: 1.2.0 | Status: ACTIVE | Updated: 2026-12-19
 
 ## 1. Scope & Authority
 
@@ -8,7 +8,15 @@ Applies the composable multi-layer Impact, Shockwave, Crater, and Peak-Frame Loo
 
 - **Server Data Authority & C119 DB Migration**: All gameplay radii, knockback distances, descriptions, and `description_rows` / `ui_description_rows` live in `server/data/skills.json` and PostgreSQL `game_skills` (synchronized via explicit atomic SQL migration + Nakama restart).
 - **Online-Only (C121) & Shared Damage Pipeline (C240)**: Unchanged; all damage/status calls forward explicit fixed skill `element` and route through `CombatFormulaService` -> `CombatDamageService`.
-- **AtlasRegistry Only**: Two new `1200×1200` RGBA `3×3` (`400×400`/cell) sheets replace Hero 1's legacy single-frame placeholders (`hero_1_skill1_v2`, `hero_1_skill2_v2`), composed alongside the 9-sheet `talisman_shared_*` pack with element-specific tints.
+- **AtlasRegistry Only**. Hero 1 uses 1200×1200 RGBA sheets with nine 400×400 cells in `res://assets/hero/hero_1/`.
+
+### Hero 1 runtime rules (override the generic tiers below)
+
+- S1 loops all frames 0–8 of `hero_1_skill1_v2.png` at 50 ms per frame. Base parallel blade counts are 1/1/2/2/3. Only S1 receives S4 bonuses (+0/0/1/1/2 blades). The 48px burst deals 25% of main damage independently of the 30% freeze roll (0.2s).
+- S2 uses `GlacialMeteor.strike_points` for player and admin opponent. Launch one meteor per strike, 1/1/2/2/3 by skill level, 0.22s apart. Lock the first point on cast. Randomize later centers at 0.35–0.65 of the configured radius from that point. Offset the third direction by 0.65π–1.35π from the second.
+- Each strike lands after 0.35s and independently deals 65/75/85/95/105% ATK in 125/145/165/185/205px with 40/45/50/55/60px knockback over 0.16s. No flank projectiles, slow or secondary damage ring. Overlapping strikes can hit the same enemy.
+- Keep `hero_1_skill2_v2_frame_*` mapped to `hero_1_skill2_fall.png` (pivot 200,368). Attach `hero_1_skill2_trail.png` (200,390) to the vertical fall. Apply `phase_a_vfx_scale × 0.70` once to both, never to gameplay radius. At contact play `hero_1_skill2_burst.png` (200,260) at `phase_b_vfx_scale × 1.25` with shared shatter and shockwave. Visual layers never add hits.
+- S3 follows C316. Use the prism and tether sheets, with a 1.5× shatter multiplier when only one linked target survives.
 
 ## 2. Three-Tier Visual Hierarchy & Mobile FPS Rate-Limiting
 
@@ -30,7 +38,7 @@ Because Hero skills auto-cast every `1.6s–17s`, `HeroVfxDirector` (`client/src
 | Skill ID | Skill Name | Previous AoE / Knockback | C312 Upgraded AoE / Light Knockback (L1 → L5) |
 |---|---|---|---|
 | `hero_1_skill_2` | Thiên Băng Vẫn Thạch | `r = 100→180px`, no knockback | `r = 125→205px`, light knockback `40→60px` (`0.16s`) |
-| `hero_1_skill_3` | Cực Địa Băng Giới | `domain_radius = 240→351.384px` | `domain_radius = 270→385px`, opening frost wave knockback `55→75px` |
+| `hero_1_skill_3` | Hàn Kính Tỏa Phách (C316) | Former ice domain | Chain radius 260–340px, shatter radius 90px, opening knockback 45–65px |
 | `hero_2_skill_4` | Tam Tài Diệt Thế Tiễn | `r = 108→151.5px`, `telegraph_r = 96px` | `r = 125→178px`, `telegraph_r = 135px`, release knockback `55→75px` |
 | `hero_3_skill_3` | Vạn Kiếm Liên Hoàn | `final_radius = 55→81px`, kb `40→60px` | `final_radius = 85→125px`, finisher knockback `65→96px` |
 | `hero_4_skill_4` | Vạn Độc Thần Phong | `r = 80→100px`, `needle_range = 250→350px` | `r = 115→155px`, `needle_range = 280→380px`, eruption knockback `45→65px` |
@@ -41,5 +49,6 @@ Because Hero skills auto-cast every `1.6s–17s`, `HeroVfxDirector` (`client/src
 
 | Version | Date | Change |
 |---|---|---|
+| 1.2.0 | 2026-12-19 | Define the Hero 1 sword loop, staggered meteor strikes and separate visual layers. Align S3 with C316 and scope S4 to S1. |
 | 1.1.0 | 2026-12-18 | Upgraded `hero_1_skill1_v2.png` to sleek halo-free RGBA ice-crystal sword qi (`v3`) matching `hero_1_skill1_projectile.png`; noted that `hero_1_skill_3` and `hero_2_skill_4` have been superseded by `C316`. |
 | 1.0.0 | 2026-12-16 | Initial C312 contract: 3-tier Hero impact/shockwave VFX architecture, 2 new 3×3 sheets for Hero 1 S1/S2, runtime loop/linger fixes for Hero 2 S2 & Hero 5 S3, and modest AoE + light knockback upgrades on 7 heavy/ultimate skills. |

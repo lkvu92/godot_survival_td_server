@@ -343,7 +343,7 @@
       "display_name": "Mộc Linh Biên Giới",
       "description": "Chiến dịch Arc 3 - Màn 1",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.3778,
       "background": "res://assets/bg/arc3_bg.jpg",
       "order": 1,
       "waves": [
@@ -4058,7 +4058,7 @@
       "display_name": "Đầm Lầy Chướng Khí",
       "description": "Chiến dịch Arc 3 - Màn 2",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.3778,
       "background": "res://assets/bg/arc3_bg.jpg",
       "order": 2,
       "waves": [
@@ -7884,7 +7884,7 @@
       "display_name": "Rừng Nấm Ma Quái",
       "description": "Chiến dịch Arc 3 - Màn 3",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.3778,
       "background": "res://assets/bg/arc3_bg.jpg",
       "order": 3,
       "waves": [
@@ -11673,7 +11673,7 @@
       "display_name": "Cây Cổ Thụ Ngủ Say",
       "description": "Chiến dịch Arc 3 - Màn 4",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.3778,
       "background": "res://assets/bg/arc3_bg.jpg",
       "order": 4,
       "waves": [
@@ -15573,7 +15573,7 @@
       "display_name": "Trái Tim Rừng Già",
       "description": "Chiến dịch Arc 3 - Màn 5",
       "is_boss": true,
-      "exp_weight": 1,
+      "exp_weight": 1.3778,
       "background": "res://assets/bg/arc3_bg.jpg",
       "order": 5,
       "waves": [
@@ -19265,7 +19265,7 @@
       "display_name": "Hang Nhện Tơ Độc",
       "description": "Chiến dịch Arc 3 - Màn 6",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.3778,
       "background": "res://assets/bg/arc3_bg.jpg",
       "order": 6,
       "waves": [
@@ -22980,7 +22980,7 @@
       "display_name": "Đồi Gai Rậm Rạp",
       "description": "Chiến dịch Arc 3 - Màn 7",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.3778,
       "background": "res://assets/bg/arc3_bg.jpg",
       "order": 7,
       "waves": [
@@ -26695,7 +26695,7 @@
       "display_name": "Vực Sương Mù Mù",
       "description": "Chiến dịch Arc 3 - Màn 8",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.3778,
       "background": "res://assets/bg/arc3_bg.jpg",
       "order": 8,
       "waves": [
@@ -30484,7 +30484,7 @@
       "display_name": "Rễ Cây Thần Bí",
       "description": "Chiến dịch Arc 3 - Màn 9",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.3778,
       "background": "res://assets/bg/arc3_bg.jpg",
       "order": 9,
       "waves": [
@@ -34236,7 +34236,7 @@
       "display_name": "Bệ Thờ Mộc Thần",
       "description": "Chiến dịch Arc 3 - Màn 10",
       "is_boss": true,
-      "exp_weight": 1,
+      "exp_weight": 1.3778,
       "background": "res://assets/bg/arc3_bg.jpg",
       "order": 10,
       "waves": [

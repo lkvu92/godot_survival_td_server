@@ -1684,7 +1684,7 @@ const purchaseStamina: nkruntime.RpcFunction = (
     } catch (error) { return economyProfileError(error); }
     const config=staminaConfig(nk);
     const staminaAmount=config.stamina_purchase_amount, prices=config.stamina_purchase_prices;
-    const today = new Date().toISOString().slice(0, 10);
+    const today = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
     const stored = nk.storageRead([
         { collection: "player_profiles", key: "main", userId: ctx.userId }
     ]);
@@ -1704,7 +1704,9 @@ const purchaseStamina: nkruntime.RpcFunction = (
             purchases_today: purchasesToday
         });
     }
-    if (staminaClamp(nk, profile.stamina) >= staminaStorageMax(nk)) return JSON.stringify({ success: false, message: "Thể lực đã đầy" });
+    const currentStamina = staminaClamp(nk, profile.stamina);
+    if (currentStamina + staminaAmount > staminaStorageMax(nk))
+        return JSON.stringify({ success: false, message: "Không đủ chỗ chứa thêm " + staminaAmount + " thể lực." });
     const gemCost = prices[purchasesToday];
     const debit = debitResource(profile, "gems", gemCost);
     if (!debit.success) {
@@ -1716,8 +1718,7 @@ const purchaseStamina: nkruntime.RpcFunction = (
             gems: Number(parseJsonObject(profile.resources).gems || 0)
         });
     }
-    const currentStamina = staminaClamp(nk, profile.stamina);
-    const staminaAdded = Math.max(0, Math.min(staminaAmount, staminaStorageMax(nk) - currentStamina));
+    const staminaAdded = staminaAmount;
     profile.stamina = currentStamina + staminaAdded;
     profile.stamina_purchase_day = today;
     profile.stamina_purchases_today = purchasesToday + 1;

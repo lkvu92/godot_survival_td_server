@@ -30,20 +30,33 @@ assert.deepEqual(
 assert.deepEqual(
   index.hero_1_skill_2.vfx_frames,
   Array.from({ length: 9 }, (_, i) => `hero_1_skill2_v2_frame_${i}`),
-  'Hero 1 Skill 2 uses 9-frame hero_1_skill2_v2 sheet'
+  'Hero 1 Skill 2 maps stable frame IDs to the meteor fall sheet'
 );
 assert.deepEqual(index.hero_1_skill_2.levels.map(l => l.stats.radius), [125, 145, 165, 185, 205]);
 assert.deepEqual(index.hero_1_skill_2.levels.map(l => l.stats.knockback_distance), [40, 45, 50, 55, 60]);
-assert.deepEqual(index.hero_1_skill_2.levels.map(l => l.stats.flank_bolts), [0, 1, 2, 3, 4]);
+assert.equal(index.hero_1_skill_2.flank_bolt_config,undefined);
 
-// 3. Hero 1 S3 Ice Domain Option 2 radius + opening frost wave knockback
-assert.deepEqual(
-  index.hero_1_skill_3.vfx_frames,
-  ['hero_1_skill4_beam', 'hero_1_skill4_trail', 'hero_1_skill4_seal', 'hero_1_skill4_domain'],
-  'Hero 1 Skill 3 preserves its 4 domain visual layer keys'
-);
-assert.deepEqual(index.hero_1_skill_3.levels.map(l => l.stats.domain_radius), [270, 295, 325, 355, 385]);
-assert.deepEqual(index.hero_1_skill_3.levels.map(l => l.stats.knockback_distance), [55, 60, 65, 70, 75]);
+index.hero_1_skill_2.levels.forEach((level, i) => {
+  const count = [1, 1, 2, 2, 3][i];
+  const { stats, description_rows, ui_description_rows } = level;
+  assert.equal(stats.flank_bolts, undefined);
+  assert.equal(stats.flank_slow, undefined);
+  assert.equal(stats.second_damage_pct, 0);
+  assert.equal(stats.damage_pct, [65, 75, 85, 95, 105][i]);
+  assert(description_rows.join(' ').includes(count + ' ice meteor'));
+  assert(description_rows.join(' ').includes(stats.damage_pct + '% ATK'));
+  assert(ui_description_rows.join(' ').includes(count + ' lượt băng thạch'));
+  assert(ui_description_rows.join(' ').includes('Mỗi lượt gây ' + stats.damage_pct + '%'));
+  assert(ui_description_rows.join(' ').includes(stats.radius + ' đơn vị'));
+});
+
+// 3. C316 replaces the old Hero 1 domain with a prism and tethers.
+const prism = index.hero_1_skill_3;
+for (const [key, sheet] of [['vfx_frames', 'prism'], ['tether_vfx_frames', 'tether']]) {
+  assert.deepEqual(prism[key], Array.from({ length: 9 }, (_, i) => 'hero_1_skill3_' + sheet + '_frame_' + i));
+}
+assert.deepEqual(prism.levels.map(l => l.stats.chain_radius), [260, 280, 300, 320, 340]);
+assert.deepEqual(prism.levels.map(l => l.stats.knockback_distance), [45, 50, 55, 60, 65]);
 
 // 4. Hero 2 S4 Triangle Volley Option 2 radius, telegraph_radius & convergence knockback
 assert.equal(index.hero_2_skill_4.telegraph_vfx_frames.length, 9);

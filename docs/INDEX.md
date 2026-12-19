@@ -4,6 +4,8 @@
 
 - [C239 Balance X](contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md) v1.9.1
 
+[C105 v2.3.0](contracts/C105_PROGRESSION.md) covers daily stamina purchases.
+
 [C105 v2.2.0](contracts/C105_PROGRESSION.md) documents compact Campaign reward receipts and replay after an inventory change.
 
 - [C238 Balance X](contracts/C238_HERO_GROWTH_BALANCE.md) v1.2.0
@@ -35,9 +37,8 @@
 - [C277 cohort cutover](reports/C277_DEV_COHORT_CUTOVER_20261124.json): backup/restore rehearsal, one guarded import, zero balance mismatches; legacy pouch preserved.
 - [C239 regression difficulty](contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md) v1.7.4 và [C237 bảo toàn nội dung authored](contracts/C237_ARC7_VAN_YEU_CO_LINH.md) v1.8.2: kiểm đúng offset +5/+10 hiện có, giữ tên/mô tả đã chỉnh khi build Arc 7; không sửa gameplay hay publish catalog.
 - [C277 local dev acceptance](C277_DEV_ACCEPTANCE.md) v1.151.0 (IN_PROGRESS): persistent local archive/spool cleanup and drills installed; gameplay, account transfer and long-term SLO acceptance tracked separately.
-- [C280 Huyền Thưởng Bảng DB & Admin](contracts/C280_BOUNTY_BOARD_ADMIN.md) v1.0.0 (ACTIVE): relational DB tables (`game_event_campaigns`, `game_event_quests`, `admin_event_campaign_audit`), idempotent migration from `game_content_configs (id='events')`, C277/C224 preservation, Daily Ad Mission integration, and `/dashboard/events` management UI.
+- [C280 Huyền Thưởng Bảng DB & Admin](contracts/C280_BOUNTY_BOARD_ADMIN.md) v1.0.1 (ACTIVE): relational DB tables (`game_event_campaigns`, `game_event_quests`, `admin_event_campaign_audit`), migration 364 from `game_content_configs (id='events')` outside RPCs, C277/C224 preservation, Daily Ad Mission integration, and `/dashboard/events` management UI.
 - [C279 Campaign Spawn Density and Pacing](contracts/C279_SPAWN_DENSITY_AND_PACING.md) v1.0.0 (ACTIVE): formation-gated spawn timers, non-designer serial batching, spatial lane clearance, and Arc 1–5 wave interval/start_delay normalization (`campaign_spawn_pacing.cjs`, C259 publish).
-- [C162 Dual-Description System](contracts/C162_HERO_SKILL_DAMAGE_CURVES.md): v1.1.0 separated Machine (`description`/`description_rows`) and Xianxia UI (`ui_description`/`ui_description_rows`) descriptions across `skills.json`, `boss_skills.json`, and `enemy_skills.json` with zero stat/balance drift.
 - [C178 Pháp Tắc / Thần Luân](contracts/C178_THAN_LUAN.md): v2.4.0 direct PostgreSQL configuration (`game_than_luan_config`, `game_than_luan_levels`), Nakama live overlay & `/dashboard/than-luan` admin UI (1 vòng duy nhất).
 - [C277 pending-command recovery](C277_COMMAND_OUTBOX_RECOVERY.md): preserve client outbox, reconcile authenticated server receipts; no blind reset or replacement grants.
 - [C277 Log/Sanity/Query](contracts/C277_LOG_SANITY_QUERY.md): IN_PROGRESS v1.157.0; [review fixes and recovery limits](C277_REVIEW_FIXES_20261125.md); [acceptance by environment](LOG_SANITY_QUERY_IMPLEMENTATION_CHECKLIST.md#91-acceptance); [R1–R7 backlog & execution tracker](C277_REMAINING_1_7.md); [durable submitted report](C277_SUBMITTED_REPORT.md), [actual business settlement preparation](C277_BUSINESS_SETTLEMENT.md), [coherent frozen item grants](C277_GRANT_INPUTS.md), [shared roadmap storage and recovery](C277_ROADMAP_STORAGE.md), [frozen settlement inputs and integration limits](C277_FROZEN_SETTLEMENT_INPUTS.md), [atomic element upgrades](C277_ELEMENT_UPGRADES.md), [source-bound event progress](C277_EVENT_PROGRESS.md), [event claims and runtime audit](C277_EVENT_CLAIMS.md), [atomic check-in](C277_CHECKIN_CLAIMS.md), [durable progression](C277_MATCH_PROGRESSION.md), [ledger export](C277_LEDGER_EXPORT_MANIFEST.md), [archive query/compaction](C277_ARCHIVE_QUERY.md), [pipeline health](C277_PIPELINE_HEALTH.md), [stream worker CLI, durable reclaim and recovery](C277_STREAM_SPOOL.md), [Linux timer deployment](../deployment/log-worker/README.md), [static/build](reports/C277_STATIC_ACCEPTANCE.json), [optional SQL](C277_SQL_ACCEPTANCE.md); local cohort/scheduling are installed; global Redis loss/repair, account transfer, full gameplay and long-term operational acceptance remain open.
@@ -94,7 +95,7 @@ C250 operations: [runbook](ARCHIVE_RECOVERY_RUNBOOK.md), contract 1.0.0 TESTED_S
 - [C220 Tactical support cards](contracts/C220_TACTICAL_SUPPORT_CARDS.md): three-tier support, status accuracy and healing reduction.
 - [C176 local readiness](reports/C176_LOCAL_READINESS.md): local config v4 and native Nakama/PostgreSQL smoke PASS.
 
-- [Skill hero — thông số hiện hành 2026-10-24](HERO_SKILLS_CURRENT.md): đủ 5 hero, 20 skill; bảng level, cơ chế/asset và phần % HP Hero 5 đã chốt đủ 5 cấp.
+- [Skill hero — thông số hiện hành 2026-12-19](HERO_SKILLS_CURRENT.md): đủ 5 hero, 20 skill; bảng level, cơ chế/asset và phần % HP Hero 5 đã chốt đủ 5 cấp.
 - [C198 Current hero documentation](contracts/C198_HERO_SKILL_DOCS_CURRENT.md) v1.0.1: đối chiếu source và thay đường dẫn ưu tiên khỏi snapshot cũ.
 - [Feature unlock operations](FEATURE_UNLOCKS.md): published settings, migration, system mail and tour ACK.
 - [C176 Feature unlocks](contracts/C176_FEATURE_UNLOCKS.md): v1.0.1 ACTIVE. Profile loads check eligibility and delivery markers before scheduling reconciliation. A stable load does not write player storage. Actual changes use the existing versioned write and audit paths.
@@ -104,7 +105,7 @@ C250 operations: [runbook](ARCHIVE_RECOVERY_RUNBOOK.md), contract 1.0.0 TESTED_S
 - [C181 Trial Tower 30 floors](contracts/C181_TRIAL_TOWER_30_FLOORS.md): three ten-floor fragment bands, 3.60× final scaling and server-authoritative 1–30 challenge/sweep.
 - [C182 Reward boost-card shop](contracts/C182_REWARD_BOOST_CARD_SHOP.md): 1-hour 10%/25% EXP and Gold cards, Gem-to-Gold ratio 1:500, direct-shop whitelist and event-pack-only high cards.
 
-- [C180 Hero 1 Ice Domain layers](contracts/C180_HERO_1_ICE_DOMAIN_LAYERS.md): slot 3 support field, level-scaled duration/cooldown/radius/debuffs and owner-specific replacement (C189).
+- [C180 Hero 1 Ice Domain layers (historical, superseded by C316)](contracts/C180_HERO_1_ICE_DOMAIN_LAYERS.md): slot 3 support field, level-scaled duration/cooldown/radius/debuffs and owner-specific replacement (C189).
 
 - [C177 Tower test entries](contracts/C177_TOWER_TEST_ENTRIES.md): protected admin grant capacity, standard daily recovery unchanged.
 - [C179 Campaign tank HP](contracts/C179_CAMPAIGN_TANK_HP.md): tank base HP is 1.5x its arc grunt, including a 1.75x effective cap after spawn buffs.
@@ -115,7 +116,7 @@ C250 operations: [runbook](ARCHIVE_RECOVERY_RUNBOOK.md), contract 1.0.0 TESTED_S
 
 - C158 v1.1.1: U Hồn Phệ Cốt uses eight skulls, 35% direct ATK and flight speed 540.
 
-- [C162 Hero skill damage curves](contracts/C162_HERO_SKILL_DAMAGE_CURVES.md) v1.0.2: historical flattening recipe with explicit current overrides; use the five current hero pages.
+- [C162 Hero skill damage curves and dual descriptions](contracts/C162_HERO_SKILL_DAMAGE_CURVES.md) v1.2.0
 
 - [C159 Inventory stack consolidation](contracts/C159_INVENTORY_STACK_CONSOLIDATION.md) v1.0.0: stack fungible items, consolidate scoped inventory and preserve instance equipment.
 
@@ -265,7 +266,7 @@ C250 operations: [runbook](ARCHIVE_RECOVERY_RUNBOOK.md), contract 1.0.0 TESTED_S
 
 - [C188 Hero 2 Phoenix](contracts/C188_HERO_2_PHOENIX_RANGE.md): radius 100/115/130/145/160; cast range 700, travel 1024.
 
-- [C189 Hero 1 skill order](contracts/C189_HERO_1_SKILL_ORDER.md): domain slot 3 at hero 20/combat 10; mastery slot 4 at hero 30/combat 15. Supersedes C185 skill 3/4 levels.
+- [C189 Hero 1 skill order](contracts/C189_HERO_1_SKILL_ORDER.md) — permanent gates 1/10/20/30. See C316 for slot 3 and the [current skill tables](heroes/HERO_1.md).
 
 - [C192 Arc difficulty unlocks](contracts/C192_ARC_DIFFICULTY_UNLOCKS.md): clear all Normal in an arc for Epic and all Epic for Legend; each mode requires the previous stage in that mode.
 
@@ -541,7 +542,11 @@ C225 v1.1.0: DB-only persistent caps/EXP arrays; strict config, explicit one-tim
 - [C309 Production readiness](contracts/C309_PRODUCTION_READINESS.md) v0.30.0 IN_PROGRESS
 - [C252 Responsive catalog bootstrap](contracts/C252_RESPONSIVE_BOOTSTRAP.md) v1.2.0 ACTIVE: opt-in `defer_stage_waves` for v2 campaign stages (omits ~19.75 MB wave rows when `LOG_CAMPAIGN_DURABLE_ENABLED=true`), live stamp-validated `C277StaticCatalog` serialized catalog cache, and single-query `buildStoreConfigs` rewards batching.
 - [C281 Evolving tribulation spirits](contracts/C281_EVOLVING_TRIBULATION_SPIRITS.md) v2.0.0 ACTIVE: 4 Lôi Linh character stat model (`balance_version = 4`, `base_attributes + level * growth_per_level * balance_x` via shared `StatBalance`), replacing the 9-row `boss_profiles` table across server RPC, seed/DB, Godot client, and Admin UI.
-- [C312 Hero Skill Impact, Shockwave & Ultimate AoE Polish](contracts/C312_HERO_SKILL_IMPACT_SHOCKWAVE.md) v1.0.0 ACTIVE: 3-tier multi-layer impact/shockwave/crater/peak-loop VFX across all 20 skills of the 5 Heroes (`HeroVfxDirector`), 2 new `1200x1200` RGBA `3x3` sheets for Hero 1 S1/S2, runtime loop/linger fixes for Hero 2 S2 & Hero 5 S3, and Option 2 AoE + light knockback upgrades on 7 signature/ultimate skills.
+- [C312 Hero skill impact and shockwave — Hero 1 layered meteors](contracts/C312_HERO_SKILL_IMPACT_SHOCKWAVE.md) v1.2.0
 - [C313 Special Bosses Skill Impact, Shockwave & Arc 0 Stage 2 Sandbox Integration](contracts/C313_BOSS_SKILL_IMPACT_SHOCKWAVE_AND_SANDBOX.md) v1.0.0 ACTIVE: read-only `special_boss_sandbox` (`thien_dao` + `ruins` authoritative snapshots) attached to `admin_test_access` for admins, powering Arc 0 Stage 2 (`stage_0_admin_test`) 6-Boss testing alongside `BossVfxDirector` multi-layer impact/shockwave VFX upgrades.
 
 - [C319.1 Boss Combat Runtime](contracts/C319_BOSS_COMBAT_RUNTIME.md)
+
+- [C130 v3.0.0](contracts/C130_CONSUMABLE_USE.md) ? Combat inventory snapshots and incremental consumption.
+
+- [C362 EXP 10 Arc](contracts/C362_ARC_EXP_PROGRESSION.md) v1.0.0. C?n b?ng EXP Chi?n d?ch ??n User Lv.99.

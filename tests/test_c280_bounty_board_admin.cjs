@@ -1,4 +1,4 @@
-// C280: Self-contained unit & integration test for Huyền Thưởng Bảng relational DB, migration, projection sync, and 6 admin RPCs.
+// C280: Self-contained unit & integration test for Huyền Thưởng Bảng relational DB, projection sync, and 6 admin RPCs.
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -65,9 +65,27 @@ function createMockNakama() {
         contentConfigs: {
             events: JSON.parse(JSON.stringify(seedEventsPayload)),
         },
-        campaigns: [],
-        quests: [],
-        audits: [],
+        campaigns: seedEventsPayload.events.map((c, index) => ({
+            event_id: c.event_id, server_id: '__global__', version: c.version,
+            active: c.active !== false, sort_order: index + 1, title: c.title,
+            subtitle: c.subtitle || '', banner_title: c.banner_title || c.title,
+            description: c.description || '', route_id: c.route_id || '',
+            required_level: c.requirements?.level || 1, required_vip: c.requirements?.vip || 0,
+            timezone: 'Asia/Ho_Chi_Minh', starts_at: c.starts_at, ends_at: c.ends_at,
+            recurrence_interval: c.recurrence?.interval || 'none', revision: '1',
+            created_by: 'migration', updated_by: 'migration',
+            created_at: new Date(NOW_MS).toISOString(), updated_at: new Date(NOW_MS).toISOString(),
+        })),
+        quests: seedEventsPayload.events.flatMap((c) => (c.quests || []).map((q, index) => ({
+            id: index + 1, event_id: c.event_id, quest_id: q.quest_id, sort_order: index + 1,
+            name: q.name, quest_type: q.type, target: q.target,
+            icon_type: q.icon_type || 'pack', icon_key: q.icon_key || 'gem_pouch',
+            filters: q.filters || {}, normal_rewards: q.rewards?.normal || [],
+            vip_required_level: q.rewards?.vip?.required_vip || 1,
+            vip_rewards: q.rewards?.vip?.grants || [],
+        }))),
+        audits: [{ id: '0', event_id: '__all__', actor: 'system', action: 'legacy_migration',
+            reason: 'Migration 364', details: {}, created_at: new Date(NOW_MS).toISOString() }],
         items: [
             { id: 'element_enlightenment_charm', display_name: 'Ngộ Đạo Phù', rarity: 'rare', category: 'consumable', icon_id: 'charm_1', attributes: {} },
             { id: 'talisman_enhance_charm', display_name: 'Luyện Bảo Phù', rarity: 'epic', category: 'consumable', icon_id: 'charm_2', attributes: {} },
@@ -110,7 +128,8 @@ function createMockNakama() {
     const nk = {
         __state: state,
         sqlExec(query, args = []) {
-            if (query.includes('CREATE TABLE') || query.includes('CREATE INDEX')) return;
+            assert.doesNotMatch(query, /\b(?:CREATE|ALTER|DROP)\s+(?:TABLE|INDEX|FUNCTION)\b/i,
+                'RPC must not run schema DDL');
             if (query.includes('INSERT INTO admin_event_campaign_audit')) {
                 const isMigration = query.includes("'legacy_migration'");
                 const isDailyAd = query.includes("'daily_ad_save'");
@@ -360,10 +379,10 @@ const logger = { info() {}, warn() {}, error() {} };
 const expectedSeedCount = seedEventsPayload.events.length;
 const expectedQuestCount = seedEventsPayload.events.reduce((acc, c) => acc + (c.quests ? c.quests.length : 0), 0);
 
-// 1. Test auto-migration & admin_event_campaign_list
+// 1. Test list against schema and rows prepared by migration 364
 const listRes1 = JSON.parse(fn('rpcAdminEventCampaignList')(adminCtx, logger, nk, '{}'));
 assert.equal(listRes1.success, true);
-assert.equal(listRes1.data.campaigns.length, expectedSeedCount, 'Should auto-migrate all seed campaigns from events.json');
+assert.equal(listRes1.data.campaigns.length, expectedSeedCount, 'Should read migrated campaigns');
 assert.equal(listRes1.data.stats.total, expectedSeedCount);
 assert.equal(listRes1.data.stats.total_quests, expectedQuestCount);
 assert.equal(listRes1.data.daily_ad_mission.completion_count, 3);
@@ -530,4 +549,4 @@ const nextDay = context.dailyStageBountyWrite(dailyRuntime, 'user', dailyProfile
 assert.notEqual(nextDay.key, firstClear.key);
 assert.equal(nextDay.value.progress.assigned_stage_three, 1);
 
-console.log('PASS C280 Huyền Thưởng Bảng relational DB, migration, projection sync, and 6 admin RPCs');
+console.log('PASS C280 Huyền Thưởng Bảng relational DB, projection sync, and 6 admin RPCs');

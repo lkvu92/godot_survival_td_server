@@ -741,7 +741,7 @@
           "item_id": "attack_talisman",
           "category": "charms",
           "currency": "gold",
-          "price": 50000,
+          "price": 20000,
           "quantity": 1,
           "enabled": true
         },
@@ -757,7 +757,7 @@
           "item_id": "defense_talisman",
           "category": "charms",
           "currency": "gold",
-          "price": 50000,
+          "price": 20000,
           "quantity": 1,
           "enabled": true
         },
@@ -773,7 +773,7 @@
           "item_id": "cooldown_talisman",
           "category": "charms",
           "currency": "gold",
-          "price": 50000,
+          "price": 20000,
           "quantity": 1,
           "enabled": true
         },
@@ -789,7 +789,7 @@
           "item_id": "resistance_talisman",
           "category": "charms",
           "currency": "gold",
-          "price": 75000,
+          "price": 30000,
           "quantity": 1,
           "enabled": true
         },
@@ -805,7 +805,7 @@
           "item_id": "critical_talisman",
           "category": "charms",
           "currency": "gold",
-          "price": 25000,
+          "price": 10000,
           "quantity": 1,
           "enabled": true
         },
@@ -821,7 +821,7 @@
           "item_id": "attack_speed_talisman",
           "category": "charms",
           "currency": "gold",
-          "price": 50000,
+          "price": 20000,
           "quantity": 1,
           "enabled": true
         },
@@ -837,7 +837,7 @@
           "item_id": "revive_talisman",
           "category": "charms",
           "currency": "gold",
-          "price": 125000,
+          "price": 60000,
           "quantity": 1,
           "enabled": true
         },
@@ -853,7 +853,7 @@
           "item_id": "healing_elixir",
           "category": "elixirs",
           "currency": "gold",
-          "price": 50000,
+          "price": 20000,
           "quantity": 1,
           "enabled": true
         },
@@ -867,22 +867,6 @@
         },
         {
           "item_id": "shield_elixir",
-          "category": "elixirs",
-          "currency": "gold",
-          "price": 25000,
-          "quantity": 1,
-          "enabled": true
-        },
-        {
-          "item_id": "energy_elixir",
-          "category": "elixirs",
-          "currency": "gems",
-          "price": 40,
-          "quantity": 1,
-          "enabled": true
-        },
-        {
-          "item_id": "energy_elixir",
           "category": "elixirs",
           "currency": "gold",
           "price": 10000,
@@ -901,7 +885,7 @@
           "item_id": "slow_talisman",
           "category": "charms",
           "currency": "gold",
-          "price": 50000,
+          "price": 20000,
           "quantity": 1,
           "enabled": true
         },

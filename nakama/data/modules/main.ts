@@ -1673,7 +1673,6 @@ function InitModule(
 
     // Phase 5: Leaderboards
     if (schemaBootstrap) createLeaderboardRewardTables(nk, logger);
-    if (schemaBootstrap) createEventCampaignTables(nk, logger);
     if (schemaBootstrap) createWeeklyLeaderboardTables(nk);
     if (schemaBootstrap) createServerWeeklyTables(nk);
     if (schemaBootstrap) createMultiAccountLinkFunctions(nk);

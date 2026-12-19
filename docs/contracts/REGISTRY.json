@@ -1,6 +1,13 @@
 {
   "contracts": [
     {
+      "id": "C362_ARC_EXP_PROGRESSION",
+      "version": "1.0.0",
+      "status": "ACTIVE",
+      "updated_at": "2026-12-19",
+      "contract_file": "docs/contracts/C362_ARC_EXP_PROGRESSION.md"
+    },
+    {
       "id": "C319_BOSS_COMBAT_RUNTIME",
       "version": "1.1.0",
       "status": "ACTIVE",
@@ -37,9 +44,9 @@
     },
     {
       "id": "C312_HERO_SKILL_IMPACT_SHOCKWAVE",
-      "version": "1.0.0",
+      "version": "1.2.0",
       "status": "ACTIVE",
-      "updated_at": "2026-12-16",
+      "updated_at": "2026-12-19",
       "contract_file": "docs/contracts/C312_HERO_SKILL_IMPACT_SHOCKWAVE.md"
     },
     {
@@ -121,10 +128,10 @@
     },
     {
       "id": "C280_BOUNTY_BOARD_ADMIN",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "ACTIVE",
       "contract_file": "docs/contracts/C280_BOUNTY_BOARD_ADMIN.md",
-      "updated_at": "2026-11-22"
+      "updated_at": "2026-12-19"
     },
     {
       "id": "C279_SPAWN_DENSITY_AND_PACING",
@@ -704,9 +711,9 @@
     },
     {
       "id": "C162_HERO_SKILL_DAMAGE_CURVES",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "status": "ACTIVE",
-      "updated_at": "2026-11-19",
+      "updated_at": "2026-12-19",
       "contract_file": "docs/contracts/C162_HERO_SKILL_DAMAGE_CURVES.md"
     },
     {
@@ -902,9 +909,9 @@
     },
     {
       "id": "C105_PROGRESSION",
-      "version": "2.2.0",
+      "version": "2.3.0",
       "status": "ACTIVE",
-      "updated_at": "2026-12-14",
+      "updated_at": "2026-12-19",
       "contract_file": "docs/contracts/C105_PROGRESSION.md"
     },
     {
@@ -923,9 +930,9 @@
     },
     {
       "id": "C130_CONSUMABLE_USE",
-      "version": "2.0.1",
+      "version": "3.0.0",
       "status": "ACTIVE",
-      "updated_at": "2026-11-19",
+      "updated_at": "2026-12-19",
       "contract_file": "docs/contracts/C130_CONSUMABLE_USE.md"
     },
     {

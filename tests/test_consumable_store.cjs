@@ -61,10 +61,10 @@ assert(!JSON.stringify(tower).match(/(?:exp|gold)_boost_card_(?:50|x2|x5)/),'Tri
 const prices = {
  rename_talisman:[1000,0,'epic'], spirit_root_reset:[5000,0,'mythic'],
  exp_talisman:[500,125000,'epic'],gold_talisman:[300,0,'rare'],
- attack_talisman:[200,50000,'rare'], defense_talisman:[200,50000,'rare'],cooldown_talisman:[200,50000,'rare'],
- resistance_talisman:[300,75000,'rare'],critical_talisman:[100,25000,'rare'],attack_speed_talisman:[200,50000,'rare'],
- revive_talisman:[500,125000,'epic'],healing_elixir:[200,50000,'rare'],shield_elixir:[100,25000,'rare'],
- energy_elixir:[40,10000,'rare'],slow_talisman:[200,50000,'rare']
+ attack_talisman:[200,20000,'rare'], defense_talisman:[200,20000,'rare'],cooldown_talisman:[200,20000,'rare'],
+ resistance_talisman:[300,30000,'rare'],critical_talisman:[100,10000,'rare'],attack_speed_talisman:[200,20000,'rare'],
+ revive_talisman:[500,60000,'epic'],healing_elixir:[200,20000,'rare'],shield_elixir:[100,10000,'rare'],
+ energy_elixir:[0,0,'rare'],slow_talisman:[200,20000,'rare']
 };
 for (const element of ['metal','wood','water','fire','earth','wind','thunder','space']) prices[element+'_aptitude_fruit']=[2000,0,'legendary'];
 for (const item of items.filter(item => prices[item.id])) {
@@ -106,6 +106,11 @@ const reroll=id=>JSON.parse(action({userId:'u'}, {}, nk,JSON.stringify({action:'
 const ruinsFeature=read('data/feature_unlocks.json').features.ruins;
 c.featureConfig=()=>({features:{ruins:ruinsFeature}});
 reset();
+for (const currency of ['gold','gems']) {
+ const before=clone(db);
+ assert.equal(buy('energy_elixir',currency,'removed_'+currency).success,false);
+ assert.deepEqual(db,before);
+}
 assert.equal(buy('ruins_sweep_ticket','gold','ruins_buy_locked').code,'FEATURE_UNAVAILABLE');
 assert.equal(profile().resources.gold,1000000);
 Object.assign(ruinsFeature,{enabled:true,release_status:'released'});
@@ -144,7 +149,7 @@ reset();assert(buy('attack_talisman','gems','buy-limit',99).success);assert.equa
 reset();assert(!buy('attack_talisman','gems','buy-over-limit',100).success);assert.equal(quantity('attack_talisman'),0);
 reset();assert(buy('attack_talisman','gems','buy-binding').success);
 assert(!buy('shield_elixir','gems','buy-binding').success);assert(!buy('attack_talisman','gold','buy-binding').success);
-assert(buy('attack_talisman','gold','buy-b').success);assert.equal(profile().resources.gold,950000);
+assert(buy('attack_talisman','gold','buy-b').success);assert.equal(profile().resources.gold,980000);
 assert(!buy('rename_talisman','gold','bad-currency').success);assert(!buy('wind_aptitude_fruit','gems','disabled').success);
 assert(!buy('loot_magnet_talisman','gems','excluded').success);assert(!buy('attack_talisman','gems','').success);
 profile().resources.gems='invalid';assert(!buy('attack_talisman','gems','bad-balance').success);profile().resources.gems=19800;
@@ -180,6 +185,6 @@ for(let i=0;i<2;i++){
 assert.equal(profile().resources.gems,16000);assert.equal(profile().resources.gold,1000000);assert.equal(quantity('fire_aptitude_fruit'),2);
 assert(purchase('fire_aptitude_fruit','gems','gem-fruit-0').duplicate);assert.equal(quantity('fire_aptitude_fruit'),2);
 assert(!purchase('fire_aptitude_fruit','gold','gem-fruit-0').success);
-assert(purchase('attack_talisman','gold','gold-charm').success);assert.equal(profile().resources.gold,950000);
+assert(purchase('attack_talisman','gold','gold-charm').success);assert.equal(profile().resources.gold,980000);
 assert(purchase('attack_talisman','gems','gem-charm').success);assert.equal(profile().resources.gems,15800);
 console.log('PASS store_purchase v2: explicit currency, Gem-only fruit, both charm currencies, repeat/replay and no cross-currency debit');

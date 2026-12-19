@@ -1,6 +1,6 @@
 # C280 — Huyền Thưởng Bảng (Bounty Board) Relational DB & Admin Management
 
-Version: 1.0.0 | Status: ACTIVE | Updated: 2026-11-22
+Version: 1.0.1 | Status: ACTIVE | Updated: 2026-12-19
 
 ## Nhiệm vụ định kỳ
 
@@ -16,6 +16,7 @@ Version: 1.0.0 | Status: ACTIVE | Updated: 2026-11-22
      - `game_event_quests`
      - `admin_event_campaign_audit`
    - Scope is cluster-global (`server_id = '__global__'`), with the column reserved for future per-server overrides.
+   - Schema and legacy JSONB migration run only through `migrations/364_event_campaign_schema.sql` using the migration identity before runtime deployment. Admin and player RPCs never issue schema DDL or migrate legacy rows.
    - **Backward-Compatible Projection**: Every admin mutation (`save`, `toggle`, `delete`) atomically updates the relational tables and refreshes the JSONB projection in `game_content_configs (id = 'events')`. `eventConfig(nk)` reads directly from `game_event_campaigns` + `game_event_quests` (falling back to `game_content_configs` only if the relational table is empty).
 2. **Daily Ad Mission Integration**:
    - The top card of Huyền Thưởng Bảng (`daily_mission_talisman_fragment_ad`) is backed by `system.rewarded_ads` (`placements.daily_mission_talisman_fragment_ad` and `daily_mission`).
@@ -143,4 +144,5 @@ All 64-bit integers (`revision`, `server_time_ms`, `starts_at_ms`, `ends_at_ms`,
 
 | Version | Date | Description |
 | :--- | :--- | :--- |
+| 1.0.1 | 2026-12-19 | Move schema setup and legacy row migration out of request handling into migration 364; grant table and sequence DML to the restricted runtime role. |
 | 1.0.0 | 2026-11-22 | Initial relational DB schema (`game_event_campaigns`, `game_event_quests`, `admin_event_campaign_audit`), idempotent migration from `game_content_configs (id='events')`, dual-projection sync, 6 admin RPCs (`admin_event_campaign_*` & `admin_event_daily_ad_save`), and `/dashboard/events` web_client workspace. |

@@ -510,7 +510,7 @@
       "display_name": "Cổ Lĩnh Ngoại Vi",
       "description": "Vạn Yêu Cổ Lĩnh · Rừng Thiêng Cuồng Nộ. Đọc hướng đòn, tránh cú vồ và chế ngự cổ thú cuồng bạo.",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.1333,
       "background": "res://assets/bg/arc7_van_yeu_co_linh_bg.jpg",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -9484,7 +9484,7 @@
       "display_name": "Tử Chướng U Lâm",
       "description": "Vạn Yêu Cổ Lĩnh · Rừng Thiêng Cuồng Nộ. Đọc hướng đòn, tránh cú vồ và chế ngự cổ thú cuồng bạo.",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.1333,
       "background": "res://assets/bg/arc7_van_yeu_co_linh_bg.jpg",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -18458,7 +18458,7 @@
       "display_name": "Xích Ngân Thú Đạo",
       "description": "Vạn Yêu Cổ Lĩnh · Rừng Thiêng Cuồng Nộ. Đọc hướng đòn, tránh cú vồ và chế ngự cổ thú cuồng bạo.",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.1333,
       "background": "res://assets/bg/arc7_van_yeu_co_linh_bg.jpg",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -27432,7 +27432,7 @@
       "display_name": "Cự Cốt Sơn Khê",
       "description": "Vạn Yêu Cổ Lĩnh · Rừng Thiêng Cuồng Nộ. Đọc hướng đòn, tránh cú vồ và chế ngự cổ thú cuồng bạo.",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.1333,
       "background": "res://assets/bg/arc7_van_yeu_co_linh_bg.jpg",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -36406,7 +36406,7 @@
       "display_name": "Bạch Hổ Vương Đình",
       "description": "Vạn Yêu Cổ Lĩnh · Rừng Thiêng Cuồng Nộ. Đọc hướng đòn, tránh cú vồ và chế ngự cổ thú cuồng bạo.",
       "is_boss": true,
-      "exp_weight": 1,
+      "exp_weight": 2.1333,
       "background": "res://assets/bg/arc7_van_yeu_co_linh_bg.jpg",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -44901,7 +44901,7 @@
       "display_name": "Yêu Mạch Thâm Lâm",
       "description": "Vạn Yêu Cổ Lĩnh · Rừng Thiêng Cuồng Nộ. Đọc hướng đòn, tránh cú vồ và chế ngự cổ thú cuồng bạo.",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.1333,
       "background": "res://assets/bg/arc7_van_yeu_co_linh_bg.jpg",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -53875,7 +53875,7 @@
       "display_name": "Vạn Cốt Cổ Địa",
       "description": "Vạn Yêu Cổ Lĩnh · Rừng Thiêng Cuồng Nộ. Đọc hướng đòn, tránh cú vồ và chế ngự cổ thú cuồng bạo.",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.1333,
       "background": "res://assets/bg/arc7_van_yeu_co_linh_bg.jpg",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -62849,7 +62849,7 @@
       "display_name": "Liệt Vũ Cổ Thụ",
       "description": "Vạn Yêu Cổ Lĩnh · Rừng Thiêng Cuồng Nộ. Đọc hướng đòn, tránh cú vồ và chế ngự cổ thú cuồng bạo.",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.1333,
       "background": "res://assets/bg/arc7_van_yeu_co_linh_bg.jpg",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -71823,7 +71823,7 @@
       "display_name": "Xích Hà Cấm Lĩnh",
       "description": "Vạn Yêu Cổ Lĩnh · Rừng Thiêng Cuồng Nộ. Đọc hướng đòn, tránh cú vồ và chế ngự cổ thú cuồng bạo.",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 2.1333,
       "background": "res://assets/bg/arc7_van_yeu_co_linh_bg.jpg",
       "stage_rules": {
         "enemy_framework_version": 2,
@@ -80797,7 +80797,7 @@
       "display_name": "Chu Tước Cổ Sào",
       "description": "Vạn Yêu Cổ Lĩnh · Rừng Thiêng Cuồng Nộ. Đọc hướng đòn, tránh cú vồ và chế ngự cổ thú cuồng bạo.",
       "is_boss": true,
-      "exp_weight": 1,
+      "exp_weight": 2.1333,
       "background": "res://assets/bg/arc7_van_yeu_co_linh_bg.jpg",
       "stage_rules": {
         "enemy_framework_version": 2,

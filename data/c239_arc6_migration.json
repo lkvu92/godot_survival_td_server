@@ -228,7 +228,7 @@
       "display_name": "Hỗn Khí Ngoại Vực",
       "description": "Linh khí Ngũ Hành hỗn loạn, vạn vật quy về hư vô.",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.9444,
       "background": "res://assets/bg/arc6_bg.jpg",
       "order": 1,
       "stage_rules": {
@@ -9460,7 +9460,7 @@
       "display_name": "Thiết Mộc Hoang Lâm",
       "description": "Linh khí Ngũ Hành hỗn loạn, vạn vật quy về hư vô.",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.9444,
       "background": "res://assets/bg/arc6_bg.jpg",
       "order": 2,
       "stage_rules": {
@@ -18692,7 +18692,7 @@
       "display_name": "Băng Diễm Liệt Cốc",
       "description": "Linh khí Ngũ Hành hỗn loạn, vạn vật quy về hư vô.",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.9444,
       "background": "res://assets/bg/arc6_bg.jpg",
       "order": 3,
       "stage_rules": {
@@ -27924,7 +27924,7 @@
       "display_name": "Ngũ Mạch Giao Tranh",
       "description": "Linh khí Ngũ Hành hỗn loạn, vạn vật quy về hư vô.",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.9444,
       "background": "res://assets/bg/arc6_bg.jpg",
       "order": 4,
       "stage_rules": {
@@ -37156,7 +37156,7 @@
       "display_name": "Tàn Ảnh Quy Khư",
       "description": "Linh khí Ngũ Hành hỗn loạn, vạn vật quy về hư vô.",
       "is_boss": true,
-      "exp_weight": 1,
+      "exp_weight": 1.9444,
       "background": "res://assets/bg/arc6_bg.jpg",
       "order": 5,
       "stage_rules": {
@@ -45847,7 +45847,7 @@
       "display_name": "Vạn Tượng Băng Hoại",
       "description": "Linh khí Ngũ Hành hỗn loạn, vạn vật quy về hư vô.",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.9444,
       "background": "res://assets/bg/arc6_bg.jpg",
       "order": 6,
       "stage_rules": {
@@ -55079,7 +55079,7 @@
       "display_name": "Nghịch Lưu Linh Hải",
       "description": "Linh khí Ngũ Hành hỗn loạn, vạn vật quy về hư vô.",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.9444,
       "background": "res://assets/bg/arc6_bg.jpg",
       "order": 7,
       "stage_rules": {
@@ -64311,7 +64311,7 @@
       "display_name": "Ngũ Tố Loạn Táng",
       "description": "Linh khí Ngũ Hành hỗn loạn, vạn vật quy về hư vô.",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.9444,
       "background": "res://assets/bg/arc6_bg.jpg",
       "order": 8,
       "stage_rules": {
@@ -73543,7 +73543,7 @@
       "display_name": "Vô Giới Chi Môn",
       "description": "Linh khí Ngũ Hành hỗn loạn, vạn vật quy về hư vô.",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.9444,
       "background": "res://assets/bg/arc6_bg.jpg",
       "order": 9,
       "stage_rules": {
@@ -82775,7 +82775,7 @@
       "display_name": "Thái Sơ Quy Hư",
       "description": "Linh khí Ngũ Hành hỗn loạn, vạn vật quy về hư vô.",
       "is_boss": true,
-      "exp_weight": 1,
+      "exp_weight": 1.9444,
       "background": "res://assets/bg/arc6_bg.jpg",
       "order": 10,
       "stage_rules": {

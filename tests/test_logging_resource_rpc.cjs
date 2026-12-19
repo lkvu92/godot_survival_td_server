@@ -52,6 +52,41 @@ assert.deepEqual(JSON.parse(stamina(ctx,logger,priorNk,'{"request_id":"stamina-o
 assert.equal(JSON.parse(stamina(ctx,logger,priorNk,'{}')).code,'INVALID_PROFILE_COMMAND');
 assert.equal(JSON.parse(stamina(ctx,logger,{...priorNk,sqlQuery(){return [{result:[]}];}},'{"request_id":"stamina-old"}')).code,'ECONOMY_UNAVAILABLE');
 console.log('PASS C277 stamina RPC: replay precedes config/limits and malformed receipts fail closed');
+{
+ const prices = [22,30,40,50,75];
+ const cfg = {...require('./fixtures/stamina_policy.cjs')().snapshot.system,stamina_purchase_prices:prices};
+ let profile = {resources:{gems:217},stamina:110};
+ const mock = {__c277Catalog:{staminaCfg:cfg},
+   storageRead:()=>[{value:structuredClone(profile),version:'1'}],
+   storageWrite:([write])=>{profile=write.value;}};
+ const buy = ()=>JSON.parse(stamina({userId,env:{}},logger,mock,'{}'));
+ context.Date = class extends Date {static now(){return Date.parse('2026-12-19T16:59:59Z');}};
+ for(const [index,price] of prices.entries()){
+   const result=buy();
+   assert.equal(result.purchase_day,'2026-12-19');
+   assert.equal(result.gem_cost,price);
+   assert.equal(result.purchases_today,index+1);
+   assert.equal(result.stamina_added,15);
+ }
+ assert.equal(profile.resources.gems,0);
+ profile.resources.gems=44;
+ assert.equal(buy().success,false);
+ context.Date.now=()=>Date.parse('2026-12-19T17:00:00Z');
+ profile.stamina=186;
+ assert.equal(buy().success,false);
+ assert.equal(profile.resources.gems,44);
+ assert.equal(profile.stamina_purchases_today,5);
+ profile.stamina=185;
+ const reset=buy();
+ assert.equal(reset.purchase_day,'2026-12-20');
+ assert.equal(reset.purchases_today,1);
+ assert.equal(reset.gems,22);
+ assert.equal(reset.stamina,200);
+ delete context.Date;
+ const materials=require('../data/progression.json').talisman_system.store.materials;
+ assert(!materials.some(item=>item.item_id==='energy_elixir'));
+ console.log('PASS stamina shop, prices, daily limit, UTC+7 reset and full grant');
+}
 const hero = vm.runInContext('purchaseHero',context);
 const heroReceiptNk = {...nk,sqlQuery(query){
  assert(query.includes('profile_command_result'),'hero retry must not query catalog before receipt');

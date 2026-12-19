@@ -1,7 +1,7 @@
 # Hero 1 — Băng Tuyết Thánh Nữ
 
-Version: 1.2.0
-Cập nhật: 2026-12-18
+Version: 1.3.0
+Cập nhật: 2026-12-19
 
 [Danh sách 5 hero](../HERO_SKILLS_CURRENT.md) · [Config skill nguồn](../../data/skills.json)
 
@@ -12,9 +12,9 @@ Các cột Lv1–Lv5 là **cấp skill trong trận**. Level hero mở skill và
 | Slot | Skill | Level hero mở | Level trong trận | Loại |
 |---|---|---:|---:|---|
 | 1 | Băng Luân Song Hành | 1 | 1 | `projectile` / `active` |
-| 2 | Thiên Băng Vẫn Thạch | 10 | 5 | `two_phase_aoe` / `active` |
-| 3 | Hàn Kính Tỏa Phách | 20 | 10 | `glacial_prism_tether` / `active` |
-| 4 | Hàn Băng Thấu Thể | 30 | 15 | `support_heal` / `passive` |
+| 2 | Thiên Băng Vẫn Thạch | 10 | 1 | `two_phase_aoe` / `active` |
+| 3 | Hàn Kính Tỏa Phách | 20 | 1 | `glacial_prism_tether` / `active` |
+| 4 | Hàn Băng Thấu Thể | 30 | 1 | `support_heal` / `passive` |
 
 ## Chỉ số hero và tăng cấp — C238
 
@@ -28,7 +28,7 @@ Các cột Lv1–Lv5 là **cấp skill trong trận**. Level hero mở skill và
 
 ## Skill 1 — Băng Luân Song Hành
 
-Băng Luân Song Hành phóng **1 / 1 / 2 / 2 / 3 luồng kiếm khí băng tinh** bay thẳng song song (`hero_1_skill1_v2`, 3×3 9 frame chuẩn RGBA sạch nền, vòng lặp đỉnh `frames 2..5`). Nội tại **Hàn Băng Thấu Thể** ở slot 4 cường hóa tia (xuyên 999, đóng băng, nổ phụ). Ở Lv4–Lv5 tạo thêm xoáy băng bán kính 65px làm chậm 20% trong 2s.
+Băng Luân Song Hành phóng **1 / 1 / 2 / 2 / 3 luồng kiếm khí băng tinh** bay thẳng song song (`hero_1_skill1_v2`, 3×3 9 frame chuẩn RGBA sạch nền, lặp đủ khung 0–8, mỗi khung 0,05 giây). Nội tại **Hàn Băng Thấu Thể** ở slot 4 cường hóa tia (xuyên 999, đóng băng, nổ phụ). Ở Lv4–Lv5 tạo thêm xoáy băng bán kính 65px làm chậm 20% trong 2s.
 
 ### Chỉ số gameplay
 
@@ -72,23 +72,25 @@ Thông số cố định cho cả 5 cấp:
 
 | Vai trò | Số ID | ID đầu | PNG đã đăng ký (nếu ánh xạ trực tiếp) |
 |---|---:|---|---|
-| `vfx_frames` | 9 | `hero_1_skill1_v2_frame_0` | `res://assets/skill_vfx/skills/c312_hero_1/hero_1_skill1_v2.png` |
+| `vfx_frames` | 9 | `hero_1_skill1_v2_frame_0` | `res://assets/hero/hero_1/hero_1_skill1_v2.png` |
 
 <!-- skill-stats-source hero_1_skill_1 3a54929aa2de404880bed1d914e26269b20cec8a3edaf00e81cb4760d793257a -->
 
 ## Skill 2 — Thiên Băng Vẫn Thạch
 
-Băng thạch rơi trong 0,35s, tầm chọn mục tiêu 600px. Tia phụ gây **40% sát thương chính**, tốc độ 540px/s; mỗi tia làm chậm 30% trong 2s, áp dụng từ cấp có tia phụ (Lv2). Bốn tia ở Lv5 hiện dùng xoay vòng ba spawn offset cấu hình, nên tia thứ tư dùng lại offset đầu. Không có sát thương pha hai (`second_damage_pct=0`).
+Mỗi lượt gọi **một băng thạch** rơi thẳng xuống. Lượt đầu khóa điểm khi thi triển. Các lượt sau chọn vị trí ngẫu nhiên cách điểm đầu 35–65% bán kính nổ. Hướng lượt ba lệch 0,65π–1,35π so với lượt hai.
+
+Các lượt bắt đầu cách nhau 0,22 giây và chạm đất ở mốc **0,35 / 0,57 / 0,79 giây** tùy cấp. Mỗi lần trúng tính đủ sát thương và đẩy lùi riêng. Một địch nằm trong nhiều vùng nổ có thể trúng nhiều lần. Không phát tia, kiếm khí hay hiệu ứng làm chậm phụ. `second_damage_pct = 0` chỉ loại bỏ sát thương pha phụ trong cùng một lượt.
 
 ### Chỉ số gameplay
 
 | Thông số | Lv1 | Lv2 | Lv3 | Lv4 | Lv5 |
 |---|---:|---:|---:|---:|---:|
-| Sát thương (% ATK) (`damage_pct`) | 65 | 75 | 85 | 95 | 105 |
-| Bán kính radius (px) (`radius`) | 100 | 120 | 140 | 160 | 180 |
+| Sát thương mỗi lượt (% ATK) (`damage_pct`) | 65 | 75 | 85 | 95 | 105 |
+| Bán kính radius (px) (`radius`) | 125 | 145 | 165 | 185 | 205 |
+| Đẩy lùi trong 0,16 giây (px) (`knockback_distance`) | 40 | 45 | 50 | 55 | 60 |
 | Hồi chiêu (s) (`cooldown`) | 6 | 5.6 | 5.2 | 4.8 | 4.2 |
-| Số tia băng phụ (`flank_bolts`) | 0 | 1 | 2 | 3 | 4 |
-| `flank_slow` | — | — | — | — | 0.3 |
+| Số lượt băng thạch | 1 | 1 | 2 | 2 | 3 |
 
 Thông số cố định cho cả 5 cấp:
 
@@ -104,24 +106,30 @@ Thông số cố định cho cả 5 cấp:
 
 | Thông số | Lv1 | Lv2 | Lv3 | Lv4 | Lv5 |
 |---|---:|---:|---:|---:|---:|
-| `vfx_scale` | 0.38 | 0.494 | 0.6422 | 0.8349 | 1.0854 |
-| `phase_a_vfx_scale` | 0.38 | 0.494 | 0.6422 | 0.8349 | 1.0854 |
+| `vfx_scale` | 0.46 | 0.56 | 0.68 | 0.85 | 1.0854 |
+| `phase_a_vfx_scale` | 0.46 | 0.56 | 0.68 | 0.85 | 1.0854 |
+| `phase_b_vfx_scale` | 0.5428 | 0.6608 | 0.8024 | 1.003 | 1.2808 |
+
+Thân băng và vệt rơi dùng chung tỉ lệ pha A × 0,70. Mức giảm 30% chỉ áp dụng cho hình ảnh. Khi chạm đất, pha B dùng tỉ lệ riêng × 1,25, kết hợp kính vỡ và sóng xung kích dùng chung. Các lớp này không gây thêm sát thương.
 
 
 ### Frame/asset qua AtlasRegistry
 
 | Vai trò | Số ID | ID đầu | PNG đã đăng ký (nếu ánh xạ trực tiếp) |
 |---|---:|---|---|
-| `vfx_frames` | 1 | `hero_1_skill2_frame_0` | `res://assets/hero/hero_1/hero_1_skill2_sprite.png` |
-| `flank_bolt_config.vfx_frames` | 9 | `hero_1_skill2_effect_frame_0` | `res://assets/hero/hero_1/hero_1_skill2_effect_sprite.png` |
+| `vfx_frames` | 9 | `hero_1_skill2_v2_frame_0` | `res://assets/hero/hero_1/hero_1_skill2_fall.png` |
+| Vệt rơi | 9 | `hero_1_skill2_trail_frame_0` | `res://assets/hero/hero_1/hero_1_skill2_trail.png` |
+| `impact` | 9 | `hero_1_skill2_burst_frame_0` | `res://assets/hero/hero_1/hero_1_skill2_burst.png` |
 
-<!-- skill-stats-source hero_1_skill_2 1992e2a48394532d1096fba2d3076a878df5383c996bf9cf386be31a630bbdac -->
+<!-- skill-stats-source hero_1_skill_2 a39a0b579b57dbef6a20adb97fa85957a13e5b65778882864853d7b6e84a32b6 -->
 
 ## Skill 3 — Hàn Kính Tỏa Phách
 
-Thay thế hoàn toàn *Cực Địa Băng Giới* từ **C316** (loại bỏ vùng Lĩnh Vực cố định dưới đất). Khi kích hoạt (`active` / `glacial_prism_tether`), Thánh Nữ dựng **1 Băng Lăng Kính** lơ lửng phía trên mục tiêu ưu tiên (Boss/Elite hoặc gần nhất trong 768px), tỏa sóng hàn băng mở màn đẩy lùi nhẹ `45→65px` + `50%` choáng `0,1s`, đồng thời phóng **Xiềng Xích Hàn Băng** liên kết tối đa `3/4/5/6/7` kẻ địch trong `260→340px`.
+Thay thế hoàn toàn *Cực Địa Băng Giới* từ **C316** (loại bỏ vùng Lĩnh Vực cố định dưới đất). Khi kích hoạt (`active` / `glacial_prism_tether`), Thánh Nữ dựng **1 Băng Lăng Kính** lơ lửng phía trên mục tiêu ưu tiên (Boss/Elite hoặc gần nhất trong 768px), tỏa sóng hàn băng mở màn chỉ đẩy lùi địch xung quanh trong bán kính 260px một khoảng `45→65px` + `50%` choáng `0,1s`, đồng thời phóng **Xiềng Xích Hàn Băng** liên kết tối đa `3/4/5/6/7` kẻ địch trong `260→340px`.
 
-Trong thời gian liên kết (`3,5→5,5s`), mục tiêu bị xích chịu phá giáp, giảm tốc đánh, làm chậm và **chia sẻ sát thương `12→20%`** qua dây xích (không đệ quy). Khi hết thời gian, mục tiêu chính chết hoặc bị đóng băng bởi **S4 Hàn Băng Thấu Thể** (sau tối thiểu `1,2s`), Lăng Kính vỡ tan gây sát thương AoE `65→125% ATK` (`×1,5` lên mục tiêu đơn/Boss) + **đóng băng `0,35→0,55s`**.
+Mục tiêu chính được miễn đẩy lùi từ sóng mở màn, vẫn chịu hiệu ứng liên kết và có thể bị choáng.
+
+Trong thời gian liên kết (`3,5→5,5s`), mục tiêu bị xích chịu phá giáp, giảm tốc đánh, làm chậm và **chia sẻ sát thương `12→20%`** qua dây xích (không đệ quy). Khi hết thời gian, mục tiêu chính chết hoặc bị đóng băng bởi **S4 Hàn Băng Thấu Thể** (sau tối thiểu `1,2s`), Lăng Kính vỡ tan gây sát thương AoE `65→125% ATK` (`×1,5` lên mục tiêu bị xích cuối cùng) + **đóng băng `0,35→0,55s`**.
 
 ### Chỉ số gameplay
 
@@ -137,7 +145,7 @@ Trong thời gian liên kết (`3,5→5,5s`), mục tiêu bị xích chịu phá
 | Chia sẻ sát thương qua xích (%) (`damage_share_pct`) | 12 | 14 | 16 | 18 | 20 |
 | Sát thương vỡ kính (% ATK) (`shatter_damage_pct`) | 65 | 78 | 92 | 108 | 125 |
 | Thời gian đóng băng khi vỡ kính (s) (`shatter_freeze_duration`) | 0.35 | 0.4 | 0.45 | 0.5 | 0.55 |
-| Đẩy lùi mở màn (px) (`knockback_distance`) | 45 | 50 | 55 | 60 | 65 |
+| Đẩy lùi địch xung quanh (px) (`knockback_distance`) | 45 | 50 | 55 | 60 | 65 |
 
 Thông số cố định cho cả 5 cấp:
 
@@ -145,7 +153,7 @@ Thông số cố định cho cả 5 cấp:
 |---|---:|
 | Tầm chọn mục tiêu (px) (`range`) | 768 |
 | Bán kính nổ vỡ kính quanh từng mục tiêu (px) (`shatter_radius`) | 90 |
-| Hệ số nổ vỡ kính lên mục tiêu đơn/Boss (`single_target_shatter_mult`) | 1.5 |
+| Hệ số nổ vỡ kính lên mục tiêu bị xích cuối cùng (`single_target_shatter_mult`) | 1.5 |
 | Thời gian giữ xích tối thiểu trước khi kích nổ sớm bằng đóng băng (s) (`min_early_shatter_time`) | 1.2 |
 | Tỷ lệ choáng mở màn (%) (`impact_stun_chance`) | 50 |
 | Thời gian choáng mở màn (s) (`impact_stun_duration`) | 0.1 |
@@ -197,6 +205,9 @@ Thông số cố định cho cả 5 cấp:
 
 ## Nguồn triển khai
 
+- [C312](../contracts/C312_HERO_SKILL_IMPACT_SHOCKWAVE.md) · [C316](../contracts/C316_HERO_SKILLS_ORIGINAL_REWORK.md)
+- [GlacialMeteor.gd](../../../client/src/effects/GlacialMeteor.gd)
+
 - [SkillManager.gd](../../../client/src/managers/SkillManager.gd)
 - [SkillValueService.gd](../../../client/src/services/SkillValueService.gd)
 - [Projectile.gd](../../../client/src/combat/Projectile.gd)
@@ -205,16 +216,6 @@ Thông số cố định cho cả 5 cấp:
 
 | Version | Ngày | Thay đổi |
 |---|---|---|
+| 1.3.0 | 2026-12-19 | Đồng bộ kiếm khí, các lượt băng thạch, điều kiện vỡ kính và nội tại chỉ tăng Skill 1. |
 | 1.2.0 | 2026-12-18 | C316: Thay thế Skill 3 thành **Hàn Kính Tỏa Phách** (`glacial_prism_tether`), cập nhật icon RGBA `hero_1_skill3_icon_v2.png` và vẽ lại `hero_1_skill1_v2.png` theo dáng kiếm khí băng tinh sạch nền RGBA. |
 | 1.0.0 | 2026-10-24 | Tổng hợp đầy đủ config và hành vi sau các thay đổi trong phiên; tách thông số hiện tại khỏi thiết kế lịch sử. |
-
-## Cập nhật C312 (2026-12-16)
-- **Băng Luân Song Hành (`hero_1_skill_1`)**: nâng cấp lên sprite sheet `3×3` 9 frame (`hero_1_skill1_v2`), loop đỉnh `frames 2..5` khi bay, hiệu ứng tinh thể băng vỡ khi trúng đích & sóng xoáy băng ở Lv4–5.
-- **Thiên Băng Vẫn Thạch (`hero_1_skill_2`)**: nâng cấp lên sprite sheet `3×3` 9 frame (`hero_1_skill2_v2`), mở rộng bán kính nổ **`125 / 145 / 165 / 185 / 205px`** và bổ sung **đẩy lùi nhẹ `40 / 45 / 50 / 55 / 60px`** kèm hố băng & shockwave.
-- **Cực Địa Băng Giới (`hero_1_skill_3`)**: mở rộng bán kính trận **`270 / 295 / 325 / 355 / 385px`**, bổ sung **sóng hàn băng mở màn đẩy lùi nhẹ `55 / 60 / 65 / 70 / 75px`**.
-
-## Cập nhật C316 (2026-12-18) — Thay thế Skill 3 thành **Hàn Kính Tỏa Phách** (`glacial_prism_tether`)
-- Bỏ hoàn toàn vùng Lĩnh Vực tĩnh dưới đất (`Cực Địa Băng Giới`), chuyển sang `active` (`auto`) dựng **Băng Lăng Kính** lơ lửng trên mục tiêu ưu tiên (đẩy lùi nhẹ `45→65px` + `50%` choáng `0,1s` lúc mở màn).
-- Phóng **Xiềng Xích Hàn Băng** liên kết `3/4/5/6/7` kẻ địch trong `260→340px` suốt `3,5→5,5s`, áp đặt **DEF `-15→25%`**, **ATK SPD `-20→30%`**, **Slow `20→36%`** và **chia sẻ sát thương `12→20%`** qua chuỗi xích.
-- Khi hết thời gian, mục tiêu chính chết hoặc bị đóng băng (sau `1,2s`), Lăng Kính vỡ tan gây **`65/78/92/108/125% ATK`** (`×1,5` khi đánh mục tiêu đơn/Boss, `r=90px`) + **đóng băng `0,35→0,55s`**. CD `14→12s`.
-- Asset mới tại `client/assets/hero/hero_1/`: `hero_1_skill3_prism.png`, `hero_1_skill3_tether.png`, `hero_1_skill3_icon_v2.png`.

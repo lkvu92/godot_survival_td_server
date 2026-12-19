@@ -4731,7 +4731,7 @@ const BOOTSTRAP_SETTING_DESCRIPTIONS = {
   "system.stamina_ad_reward": "S\u1ED1 th\u1EC3 l\u1EF1c c\u1ED9ng th\xEAm khi xem qu\u1EA3ng c\xE1o h\u1ED3i th\u1EC3 l\u1EF1c trong h\u1ED9p tho\u1EA1i mua th\u1EC3 l\u1EF1c (server c\u1ED9ng tr\u1EF1c ti\u1EBFp, gi\u1EDBi h\u1EA1n b\u1EDFi stamina_storage_max)",
   "system.stamina_max": "Ng\u01B0\u1EE1ng th\u1EC3 l\u1EF1c t\u1ED1i \u0111a c\xF3 th\u1EC3 h\u1ED3i ph\u1EE5c t\u1EF1 nhi\xEAn theo th\u1EDDi gian (v\u1EABn c\xF3 th\u1EC3 nh\u1EADn v\u01B0\u1EE3t ng\u01B0\u1EE1ng t\u1EEB mua/qu\u1EA3ng c\xE1o/\u0111an d\u01B0\u1EE3c \u0111\u1EBFn stamina_storage_max)",
   "system.stamina_purchase_amount": "S\u1ED1 th\u1EC3 l\u1EF1c nh\u1EADn \u0111\u01B0\u1EE3c cho m\u1ED7i l\u1EA7n mua b\u1EB1ng Ng\u1ECDc Ti\xEAn (Gems) qua RPC purchase_stamina",
-  "system.stamina_purchase_prices": "B\u1EA3ng gi\xE1 Ng\u1ECDc Ti\xEAn theo t\u1EEBng l\u01B0\u1EE3t mua th\u1EC3 l\u1EF1c trong ng\xE0y; \u0111\u1ED9 d\xE0i m\u1EA3ng \u0111\u1ED3ng th\u1EDDi l\xE0 s\u1ED1 l\u01B0\u1EE3t mua t\u1ED1i \u0111a m\u1ED7i ng\xE0y (hi\u1EC7n 5 l\u01B0\u1EE3t: 30\u219270 Ng\u1ECDc)",
+  "system.stamina_purchase_prices": "B\u1EA3ng gi\xE1 Ng\u1ECDc Ti\xEAn theo t\u1EEBng l\u01B0\u1EE3t mua th\u1EC3 l\u1EF1c trong ng\xE0y; \u0111\u1ED9 d\xE0i m\u1EA3ng \u0111\u1ED3ng th\u1EDDi l\xE0 s\u1ED1 l\u01B0\u1EE3t mua t\u1ED1i \u0111a m\u1ED7i ng\xE0y (hi\u1EC7n 5 l\u01B0\u1EE3t: 22\u219275 Ng\u1ECDc)",
   "system.stamina_regen_amount": "L\u01B0\u1EE3ng th\u1EC3 l\u1EF1c h\u1ED3i ph\u1EE5c t\u1EF1 nhi\xEAn sau m\u1ED7i chu k\u1EF3 stamina_regen_interval_sec (khi th\u1EC3 l\u1EF1c hi\u1EC7n t\u1EA1i th\u1EA5p h\u01A1n stamina_max)",
   "system.stamina_regen_interval_sec": "Chu k\u1EF3 th\u1EDDi gian (gi\xE2y) \u0111\u1EC3 t\u1EF1 \u0111\u1ED9ng h\u1ED3i 1 l\u1EA7n th\u1EC3 l\u1EF1c (stamina_regen_amount) theo \u0111\u1ED3ng h\u1ED3 server UTC (300 gi\xE2y = 5 ph\xFAt)",
   "system.stamina_storage_max": "Tr\u1EA7n t\xEDch tr\u1EEF th\u1EC3 l\u1EF1c t\u1ED1i \u0111a tuy\u1EC7t \u0111\u1ED1i khi nh\u1EADn th\xEAm t\u1EEB mua b\u1EB1ng Ng\u1ECDc, xem qu\u1EA3ng c\xE1o ho\u1EB7c d\xF9ng \u0111an d\u01B0\u1EE3c",
@@ -4764,7 +4764,7 @@ function seedBootstrapDefaults(nk) {
       stamina_storage_max: 200,
       stamina_ad_reward: 15,
       stamina_purchase_amount: 15,
-      stamina_purchase_prices: [30, 40, 50, 60, 70],
+      stamina_purchase_prices: [22, 30, 40, 50, 75],
       ads_enabled: false,
       ads_interval_sec: 120,
       payment_enabled: false,
@@ -6777,7 +6777,6 @@ function eventLoadRelationalCampaigns(nk, includeInactive) {
   try {
     const reg = nk.sqlQuery("SELECT to_regclass('game_event_campaigns')::TEXT AS reg", []);
     if (!reg.length || !reg[0].reg) return null;
-    migrateLegacyEventCampaigns(nk);
     const whereSql = includeInactive ? "" : "WHERE active = TRUE";
     const campaignRows = nk.sqlQuery(
       `SELECT event_id, server_id, version, active, sort_order, title, subtitle, banner_title,
@@ -7661,189 +7660,6 @@ const EVENT_SUPPORTED_RECURRENCES = ["none", "week", "month", "year"];
 const EVENT_SUPPORTED_ROUTES = ["", "arc_select", "element_upgrade", "talisman", "inventory", "profile_update"];
 const EVENT_SUPPORTED_ICON_TYPES = ["ui", "pack", "extra"];
 const EVENT_SUPPORTED_ELEMENTS = ["metal", "water", "wood", "fire", "earth"];
-function createEventCampaignTables(nk, logger) {
-  const statements = [
-    `CREATE TABLE IF NOT EXISTS game_event_campaigns (
-            event_id            TEXT PRIMARY KEY CHECK (event_id ~ '^[A-Za-z0-9_.-]{1,64}$'),
-            server_id           TEXT NOT NULL DEFAULT '__global__',
-            version             INT NOT NULL DEFAULT 1 CHECK (version >= 1),
-            active              BOOLEAN NOT NULL DEFAULT TRUE,
-            sort_order          INT NOT NULL DEFAULT 0,
-            title               TEXT NOT NULL CHECK (length(trim(title)) BETWEEN 1 AND 160),
-            subtitle            TEXT NOT NULL DEFAULT '',
-            banner_title        TEXT NOT NULL DEFAULT '',
-            description         TEXT NOT NULL DEFAULT '',
-            route_id            TEXT NOT NULL DEFAULT '',
-            required_level      INT NOT NULL DEFAULT 1 CHECK (required_level >= 1),
-            required_vip        INT NOT NULL DEFAULT 0 CHECK (required_vip >= 0),
-            timezone            TEXT NOT NULL DEFAULT 'Asia/Ho_Chi_Minh',
-            starts_at           TIMESTAMPTZ NOT NULL,
-            ends_at             TIMESTAMPTZ NOT NULL CHECK (ends_at > starts_at),
-            recurrence_interval TEXT NOT NULL DEFAULT 'none' CHECK (recurrence_interval IN ('none', 'week', 'month', 'year')),
-            revision            BIGINT NOT NULL DEFAULT 1 CHECK (revision >= 1),
-            created_by          TEXT NOT NULL DEFAULT 'system',
-            updated_by          TEXT NOT NULL DEFAULT 'system',
-            created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-            updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
-        )`,
-    `CREATE INDEX IF NOT EXISTS game_event_campaigns_active_sort_idx
-            ON game_event_campaigns (active, sort_order ASC, starts_at DESC, event_id ASC)`,
-    `CREATE TABLE IF NOT EXISTS game_event_quests (
-            id                  BIGSERIAL PRIMARY KEY,
-            event_id            TEXT NOT NULL REFERENCES game_event_campaigns(event_id) ON DELETE CASCADE,
-            quest_id            TEXT NOT NULL CHECK (quest_id ~ '^[A-Za-z0-9_.-]{1,96}$'),
-            sort_order          INT NOT NULL DEFAULT 0,
-            name                TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 200),
-            quest_type          TEXT NOT NULL CHECK (quest_type IN (
-                'stage_clear', 'enemy_kill', 'specific_stage_clear', 'element_upgrade',
-                'talisman_enhance', 'profile_complete', 'user_level_reached', 'stamina_spent', 'item_earned'
-            )),
-            target              INT NOT NULL CHECK (target >= 1),
-            icon_type           TEXT NOT NULL DEFAULT 'pack' CHECK (icon_type IN ('ui', 'pack', 'extra')),
-            icon_key            TEXT NOT NULL DEFAULT 'gem_pouch',
-            filters             JSONB NOT NULL DEFAULT '{}'::jsonb,
-            normal_rewards      JSONB NOT NULL DEFAULT '[]'::jsonb,
-            vip_required_level  INT NOT NULL DEFAULT 1 CHECK (vip_required_level >= 0),
-            vip_rewards         JSONB NOT NULL DEFAULT '[]'::jsonb,
-            UNIQUE (event_id, quest_id)
-        )`,
-    `CREATE INDEX IF NOT EXISTS game_event_quests_event_sort_idx
-            ON game_event_quests (event_id, sort_order ASC, id ASC)`,
-    `CREATE TABLE IF NOT EXISTS admin_event_campaign_audit (
-            id                  BIGSERIAL PRIMARY KEY,
-            event_id            TEXT NOT NULL,
-            actor               TEXT NOT NULL,
-            action              TEXT NOT NULL,
-            reason              TEXT NOT NULL DEFAULT '',
-            details             JSONB NOT NULL DEFAULT '{}'::jsonb,
-            created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
-        )`,
-    `CREATE INDEX IF NOT EXISTS admin_event_campaign_audit_lookup_idx
-            ON admin_event_campaign_audit (event_id, created_at DESC)`
-  ];
-  for (let i = 0; i < statements.length; i++) {
-    nk.sqlExec(statements[i], []);
-  }
-  migrateLegacyEventCampaigns(nk, logger);
-}
-function migrateLegacyEventCampaigns(nk, logger) {
-  var _a;
-  try {
-    const done = nk.sqlQuery(
-      "SELECT 1 FROM admin_event_campaign_audit WHERE action = 'legacy_migration' LIMIT 1",
-      []
-    );
-    if (done.length > 0) return;
-    const existingCount = nk.sqlQuery("SELECT COUNT(*)::INT AS c FROM game_event_campaigns", []);
-    if (existingCount.length > 0 && Number(existingCount[0].c || 0) > 0) {
-      nk.sqlExec(
-        `INSERT INTO admin_event_campaign_audit (event_id, actor, action, reason, details)
-                 VALUES ('__all__', 'system', 'legacy_migration', 'Table already populated', $1::jsonb)`,
-        [JSON.stringify({ skipped: true, reason: "table_already_populated" })]
-      );
-      return;
-    }
-    const rawRows = nk.sqlQuery("SELECT payload FROM game_content_configs WHERE id = 'events' LIMIT 1", []);
-    if (!rawRows.length || !rawRows[0].payload) return;
-    const rawConfig = eventObject(eventParseJsonb(rawRows[0].payload));
-    const rawEvents = Array.isArray(rawConfig.events) ? rawConfig.events : [];
-    if (!rawEvents.length) return;
-    const migratedIds = [];
-    for (let idx = 0; idx < rawEvents.length; idx++) {
-      const c = eventObject(rawEvents[idx]);
-      const eventId = String(c.event_id || "").trim();
-      if (!eventId || !/^[A-Za-z0-9_.-]{1,64}$/.test(eventId)) continue;
-      const version = Math.max(1, Math.floor(Number(c.version || 1)));
-      const active = c.active !== false;
-      const title = String(c.title || eventId).trim().slice(0, 160);
-      const subtitle = String(c.subtitle || "").trim();
-      const bannerTitle = String(c.banner_title || title).trim();
-      const description = String(c.description || "").trim();
-      const routeId = String(c.route_id || "").trim();
-      const reqObj = eventObject(c.requirements);
-      const requiredLevel = Math.max(1, Math.floor(Number(reqObj.level || 1)));
-      const requiredVip = Math.max(0, Math.floor(Number(reqObj.vip || 0)));
-      const startsAtMs = eventParseTime(c.starts_at);
-      const endsAtMs = eventParseTime(c.ends_at);
-      if (startsAtMs <= 0 || endsAtMs <= startsAtMs) continue;
-      const startsAtIso = new Date(startsAtMs).toISOString();
-      const endsAtIso = new Date(endsAtMs).toISOString();
-      const recInterval = String(eventObject(c.recurrence).interval || "none").toLowerCase();
-      const validInterval = EVENT_SUPPORTED_RECURRENCES.indexOf(recInterval) >= 0 ? recInterval : "none";
-      nk.sqlExec(
-        `INSERT INTO game_event_campaigns
-                    (event_id, server_id, version, active, sort_order, title, subtitle, banner_title,
-                     description, route_id, required_level, required_vip, timezone, starts_at, ends_at,
-                     recurrence_interval, revision, created_by, updated_by)
-                 VALUES ($1, '__global__', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'Asia/Ho_Chi_Minh',
-                         $12::TIMESTAMPTZ, $13::TIMESTAMPTZ, $14, 1, 'migration', 'migration')
-                 ON CONFLICT (event_id) DO NOTHING`,
-        [
-          eventId,
-          version,
-          active,
-          idx + 1,
-          title,
-          subtitle,
-          bannerTitle,
-          description,
-          routeId,
-          requiredLevel,
-          requiredVip,
-          startsAtIso,
-          endsAtIso,
-          validInterval
-        ]
-      );
-      const quests = Array.isArray(c.quests) ? c.quests : [];
-      for (let qIdx = 0; qIdx < quests.length; qIdx++) {
-        const q = eventObject(quests[qIdx]);
-        const questId = String(q.quest_id || "").trim();
-        const questType = String(q.type || "").trim();
-        if (!questId || !/^[A-Za-z0-9_.-]{1,96}$/.test(questId)) continue;
-        if (EVENT_SUPPORTED_QUEST_TYPES.indexOf(questType) < 0) continue;
-        const name = String(q.name || questId).trim().slice(0, 200);
-        const target = Math.max(1, Math.floor(Number(q.target || 1)));
-        const iconTypeRaw = String(q.icon_type || "pack").trim();
-        const iconType = EVENT_SUPPORTED_ICON_TYPES.indexOf(iconTypeRaw) >= 0 ? iconTypeRaw : "pack";
-        const iconKey = String(q.icon_key || "gem_pouch").trim() || "gem_pouch";
-        const filters = eventObject(q.filters);
-        const tracks = eventRewardTracks(q);
-        nk.sqlExec(
-          `INSERT INTO game_event_quests
-                        (event_id, quest_id, sort_order, name, quest_type, target, icon_type, icon_key,
-                         filters, normal_rewards, vip_required_level, vip_rewards)
-                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::JSONB, $10::JSONB, $11, $12::JSONB)
-                     ON CONFLICT (event_id, quest_id) DO NOTHING`,
-          [
-            eventId,
-            questId,
-            qIdx + 1,
-            name,
-            questType,
-            target,
-            iconType,
-            iconKey,
-            JSON.stringify(filters),
-            JSON.stringify(tracks.normal),
-            Math.max(0, Math.floor(Number((_a = tracks.vip.required_vip) != null ? _a : 1))),
-            JSON.stringify(tracks.vip.grants)
-          ]
-        );
-      }
-      migratedIds.push(eventId);
-    }
-    nk.sqlExec(
-      `INSERT INTO admin_event_campaign_audit (event_id, actor, action, reason, details)
-             VALUES ('__all__', 'system', 'legacy_migration', 'Auto-migrated from game_content_configs.events', $1::jsonb)`,
-      [JSON.stringify({ migrated_events: migratedIds })]
-    );
-    if (logger && logger.info) {
-      logger.info("Migrated legacy game_content_configs.events to game_event_campaigns: " + migratedIds.join(", "));
-    }
-  } catch (_e) {
-  }
-}
 function syncEventCampaignsProjection(nk) {
   const relational = eventLoadRelationalCampaigns(nk, true);
   if (relational === null) return;
@@ -8293,7 +8109,6 @@ function eventNormalizeAndValidateGrants(nk, rawGrants, label, allowEmpty) {
 }
 function rpcAdminEventCampaignList(ctx, logger, nk, payload) {
   eventRequireAdmin(ctx);
-  createEventCampaignTables(nk, logger);
   let req = {};
   try {
     req = JSON.parse(payload || "{}");
@@ -8375,7 +8190,6 @@ function rpcAdminEventCampaignList(ctx, logger, nk, payload) {
 }
 function rpcAdminEventCampaignGet(ctx, logger, nk, payload) {
   eventRequireAdmin(ctx);
-  createEventCampaignTables(nk, logger);
   let req = {};
   try {
     req = JSON.parse(payload || "{}");
@@ -8405,7 +8219,6 @@ function rpcAdminEventCampaignGet(ctx, logger, nk, payload) {
 function rpcAdminEventCampaignSave(ctx, logger, nk, payload) {
   var _a, _b, _c, _d;
   eventRequireAdmin(ctx);
-  createEventCampaignTables(nk, logger);
   let req;
   try {
     req = JSON.parse(payload || "{}");
@@ -8735,7 +8548,6 @@ function rpcAdminEventCampaignSave(ctx, logger, nk, payload) {
 }
 function rpcAdminEventCampaignToggle(ctx, logger, nk, payload) {
   eventRequireAdmin(ctx);
-  createEventCampaignTables(nk, logger);
   let req;
   try {
     req = JSON.parse(payload || "{}");
@@ -8779,7 +8591,6 @@ function rpcAdminEventCampaignToggle(ctx, logger, nk, payload) {
 }
 function rpcAdminEventCampaignDelete(ctx, logger, nk, payload) {
   eventRequireAdmin(ctx);
-  createEventCampaignTables(nk, logger);
   let req;
   try {
     req = JSON.parse(payload || "{}");
@@ -8830,7 +8641,6 @@ function rpcAdminEventCampaignDelete(ctx, logger, nk, payload) {
 }
 function rpcAdminEventDailyAdSave(ctx, logger, nk, payload) {
   eventRequireAdmin(ctx);
-  createEventCampaignTables(nk, logger);
   let req;
   try {
     req = JSON.parse(payload || "{}");
@@ -15831,9 +15641,8 @@ const prepareCombatItems = (ctx, _logger, nk, payload) => {
         snapshot[entry.item_id] = { initial, effect: JSON.parse(JSON.stringify(effect)) };
       }
     }
-    for (const id of Object.keys(snapshot)) if (!talismanRemoveItems(items, id, snapshot[id].initial)) throw Error("INVENTORY_CHANGED");
     const pouch = {
-      version: 1,
+      version: 2,
       run_id: runId,
       mode,
       items: snapshot,
@@ -15847,10 +15656,7 @@ const prepareCombatItems = (ctx, _logger, nk, payload) => {
       valid: true,
       inventory_revives: 0
     };
-    const writes = [
-      combatPouchWrite(objects.inventory, "player_inventory", ctx.userId, inventory),
-      combatPouchWrite(objects.pouch, "player_combat_items", ctx.userId, pouch)
-    ];
+    const writes = [combatPouchWrite(objects.pouch, "player_combat_items", ctx.userId, pouch)];
     if (mode === "ruins" || mode === "trial_tower") {
       run.combat_items_protocol = 1;
       writes.push(combatPouchWrite(objects.stage, "player_stage_runs", ctx.userId, run));
@@ -15948,12 +15754,28 @@ const settleCombatItems = (ctx, _logger, nk, payload) => {
     if (addedRevives > 0 && Number(run.item_revives || 0) + addedRevives > 1) throw Error("ITEM_REVIVE_LIMIT");
     run.item_revives = Number(run.item_revives || 0) + addedRevives;
     pouch.inventory_revives += addedRevives;
+    const incremental = pouch.version === 2;
+    const changed = req.events.length > pouch.events.length;
+    if (incremental && !changed && !req.close)
+      return JSON.stringify({ success: true, closed: false });
+    if (incremental && changed) {
+      for (const id of Object.keys(pouch.items)) {
+        const delta = pouch.current[id] - req.current[id];
+        if (delta > 0 && !talismanRemoveItems(objects.inventory.value.items, id, delta))
+          throw Error("ITEM_INVENTORY_CHANGED");
+      }
+    }
     pouch.events = req.events;
     pouch.current = req.current;
     const writes = [combatPouchWrite(objects.pouch, "player_combat_items", ctx.userId, pouch)];
     if (pouch.mode === "campaign" || pouch.mode === "ruins" || pouch.mode === "trial_tower") writes.push(combatPouchWrite(objects.stage, "player_stage_runs", ctx.userId, run));
     else if (pouch.mode === "tribulation") writes.push(combatPouchWrite(objects.profile, "player_profiles", ctx.userId, objects.profile.value));
-    if (req.close) {
+    if (incremental && (changed || req.close))
+      writes.push(combatPouchWrite(objects.inventory, "player_inventory", ctx.userId, objects.inventory.value));
+    if (incremental && req.close) {
+      pouch.closed = true;
+      pouch.final_report = report;
+    } else if (req.close) {
       const inventory = objects.inventory.value;
       for (const id of Object.keys(pouch.items)) {
         const amount = pouch.items[id].initial - req.events.filter((e) => e.item_id === id).length;
@@ -15979,7 +15801,7 @@ const settleCombatItems = (ctx, _logger, nk, payload) => {
     return req.close ? JSON.stringify({ success: true, inventory: objects.inventory.value.items, closed: true }) : JSON.stringify({ success: true, closed: false });
   } catch (error) {
     const code = String(error.message || error);
-    const invalidate = Boolean(pouch && !pouch.closed && code.startsWith("ITEM_") && code !== "ITEM_REFUND_FAILED" && objects && objects.pouch);
+    const invalidate = Boolean(pouch && !pouch.closed && code.startsWith("ITEM_") && code !== "ITEM_REFUND_FAILED" && code !== "ITEM_INVENTORY_CHANGED" && objects && objects.pouch);
     if (invalidate) {
       pouch.valid = false;
       try {
@@ -15998,7 +15820,27 @@ const forfeitCombatItems = (ctx, _logger, nk, payload) => {
     if (!pouch.closed) {
       pouch.closed = true;
       pouch.valid = false;
-      nk.storageWrite([combatPouchWrite(objects.pouch, "player_combat_items", ctx.userId, pouch)]);
+      const writes = [combatPouchWrite(objects.pouch, "player_combat_items", ctx.userId, pouch)];
+      if (pouch.version === 1) {
+        const inventory = objects.inventory.value;
+        for (const id of Object.keys(pouch.items)) {
+          const amount = pouch.current[id];
+          if (!Number.isSafeInteger(amount) || amount < 0 || amount > pouch.items[id].initial || amount > 0 && !serverGrantInventoryItem(nk, inventory.items, id, amount))
+            throw Error("POUCH_REFUND_FAILED");
+        }
+        writes.push(combatPouchWrite(objects.inventory, "player_inventory", ctx.userId, inventory));
+        if (pouch.ledger_backed === true)
+          return combatPouchCommit(
+            ctx,
+            nk,
+            objects,
+            pouch,
+            "forfeit",
+            writes,
+            JSON.stringify({ success: true, closed: true, inventory: inventory.items })
+          );
+      }
+      nk.storageWrite(writes);
     }
     return JSON.stringify({ success: true });
   } catch (error) {
@@ -17794,7 +17636,7 @@ const purchaseStamina = (ctx, _logger, nk, _payload) => {
   }
   const config = staminaConfig(nk);
   const staminaAmount = config.stamina_purchase_amount, prices = config.stamina_purchase_prices;
-  const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  const today = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
   const stored = nk.storageRead([
     { collection: "player_profiles", key: "main", userId: ctx.userId }
   ]);
@@ -17812,7 +17654,9 @@ const purchaseStamina = (ctx, _logger, nk, _payload) => {
       purchases_today: purchasesToday
     });
   }
-  if (staminaClamp(nk, profile.stamina) >= staminaStorageMax(nk)) return JSON.stringify({ success: false, message: "Th\u1EC3 l\u1EF1c \u0111\xE3 \u0111\u1EA7y" });
+  const currentStamina = staminaClamp(nk, profile.stamina);
+  if (currentStamina + staminaAmount > staminaStorageMax(nk))
+    return JSON.stringify({ success: false, message: "Kh\xF4ng \u0111\u1EE7 ch\u1ED7 ch\u1EE9a th\xEAm " + staminaAmount + " th\u1EC3 l\u1EF1c." });
   const gemCost = prices[purchasesToday];
   const debit = debitResource(profile, "gems", gemCost);
   if (!debit.success) {
@@ -17824,8 +17668,7 @@ const purchaseStamina = (ctx, _logger, nk, _payload) => {
       gems: Number(parseJsonObject(profile.resources).gems || 0)
     });
   }
-  const currentStamina = staminaClamp(nk, profile.stamina);
-  const staminaAdded = Math.max(0, Math.min(staminaAmount, staminaStorageMax(nk) - currentStamina));
+  const staminaAdded = staminaAmount;
   profile.stamina = currentStamina + staminaAdded;
   profile.stamina_purchase_day = today;
   profile.stamina_purchases_today = purchasesToday + 1;
@@ -37540,7 +37383,6 @@ function InitModule(ctx, logger, nk, initializer) {
   initializer.registerRpc("admob_ssv_confirm", linkedRpc_admob_ssv_confirm);
   initializer.registerRpc("google_play_rtdn_confirm", linkedRpc_google_play_rtdn_confirm);
   if (schemaBootstrap) createLeaderboardRewardTables(nk, logger);
-  if (schemaBootstrap) createEventCampaignTables(nk, logger);
   if (schemaBootstrap) createWeeklyLeaderboardTables(nk);
   if (schemaBootstrap) createServerWeeklyTables(nk);
   if (schemaBootstrap) createMultiAccountLinkFunctions(nk);

@@ -98,7 +98,7 @@ function buildStages() {
     const [wave1Stat,wave20Stat] = ARC6_STAGE_STAT_CURVE[i-1];
     const random = rng(SEED + i * 1009);
     const level = require('./c239_role_balance.cjs').stageLevel([50,60],i);
-    const stage = {id,arc_id:ARC,level,display_name:NAMES[i-1],description:'Linh khí Ngũ Hành hỗn loạn, vạn vật quy về hư vô.',is_boss:bossStage,exp_weight:1,background:'res://assets/bg/arc6_bg.jpg',order:i,campaign_pressure_version:1,campaign_opening_relief_version:1,
+    const stage = {id,arc_id:ARC,level,display_name:NAMES[i-1],description:'Linh khí Ngũ Hành hỗn loạn, vạn vật quy về hư vô.',is_boss:bossStage,exp_weight:1.9444,background:'res://assets/bg/arc6_bg.jpg',order:i,campaign_pressure_version:1,campaign_opening_relief_version:1,
       stage_rules:{arc6_version:VERSION,generation_seed:SEED+i*1009,required_user_level:require('./c239_role_balance.cjs').gateLevel([45,60],i),balance_reference_level:50+i,stat_curve:{model:'shared_hp_atk_def_linear_v1',wave_1:wave1Stat,wave_20:wave20Stat},element_weights:{metal:20,water:20,wood:20,fire:20,earth:20}},waves:[]};
     for (let w = 1; w <= 20; w++) {
       const bossWave = bossStage && w === 20;

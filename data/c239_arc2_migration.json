@@ -343,7 +343,7 @@
       "level": 10,
       "display_name": "Chiến Tuyến Băng Giá",
       "description": "Băng Nguyên Hoang Dã",
-      "exp_weight": 1,
+      "exp_weight": 1.1889,
       "background": "arc_background_2",
       "is_boss": false,
       "waves": [
@@ -4077,7 +4077,7 @@
       "level": 11,
       "display_name": "Bụi Gai Băng Giá",
       "description": "Băng Nguyên Hoang Dã",
-      "exp_weight": 1,
+      "exp_weight": 1.1889,
       "background": "arc_background_2",
       "is_boss": false,
       "waves": [
@@ -7811,7 +7811,7 @@
       "level": 12,
       "display_name": "Hang Sói Trắng",
       "description": "Băng Nguyên Hoang Dã",
-      "exp_weight": 1,
+      "exp_weight": 1.1889,
       "background": "arc_background_2",
       "is_boss": false,
       "waves": [
@@ -11545,7 +11545,7 @@
       "level": 13,
       "display_name": "Hẻm Dơi Pha Lê",
       "description": "Băng Nguyên Hoang Dã",
-      "exp_weight": 1,
+      "exp_weight": 1.1889,
       "background": "arc_background_2",
       "is_boss": false,
       "waves": [
@@ -15279,7 +15279,7 @@
       "level": 14,
       "display_name": "Đỉnh Thạch Băng",
       "description": "Băng Nguyên Hoang Dã",
-      "exp_weight": 1,
+      "exp_weight": 1.1889,
       "background": "arc_background_2",
       "is_boss": true,
       "waves": [
@@ -19042,7 +19042,7 @@
       "level": 15,
       "display_name": "Doanh Trại Pháp Sư",
       "description": "Băng Nguyên Hoang Dã",
-      "exp_weight": 1,
+      "exp_weight": 1.1889,
       "background": "arc_background_2",
       "is_boss": false,
       "waves": [
@@ -22776,7 +22776,7 @@
       "level": 16,
       "display_name": "Lối Vào Thung Lũng",
       "description": "Băng Nguyên Hoang Dã",
-      "exp_weight": 1,
+      "exp_weight": 1.1889,
       "background": "arc_background_2",
       "is_boss": false,
       "waves": [
@@ -26396,7 +26396,7 @@
       "level": 17,
       "display_name": "Vực Thẳm Tiếng Hú",
       "description": "Băng Nguyên Hoang Dã",
-      "exp_weight": 1,
+      "exp_weight": 1.1889,
       "background": "arc_background_2",
       "is_boss": false,
       "waves": [
@@ -30016,7 +30016,7 @@
       "level": 18,
       "display_name": "Tiền Tuyến Giá Buốt",
       "description": "Băng Nguyên Hoang Dã",
-      "exp_weight": 1,
+      "exp_weight": 1.1889,
       "background": "arc_background_2",
       "is_boss": false,
       "waves": [
@@ -33636,7 +33636,7 @@
       "level": 19,
       "display_name": "Cung Điện Băng Đen",
       "description": "Băng Nguyên Hoang Dã",
-      "exp_weight": 1,
+      "exp_weight": 1.1889,
       "background": "arc_background_2",
       "is_boss": true,
       "waves": [

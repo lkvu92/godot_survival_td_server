@@ -343,7 +343,7 @@
       "display_name": "Thiết Giáp Biên Giới",
       "description": "Chiến dịch Arc 4 - Màn 1",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.5667,
       "background": "res://assets/bg/arc4_bg.jpg",
       "order": 1,
       "waves": [
@@ -4004,7 +4004,7 @@
       "display_name": "Doanh Trại Nỏ Thép",
       "description": "Chiến dịch Arc 4 - Màn 2",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.5667,
       "background": "res://assets/bg/arc4_bg.jpg",
       "order": 2,
       "waves": [
@@ -7702,7 +7702,7 @@
       "display_name": "Hầm Ngục Cơ Khí",
       "description": "Chiến dịch Arc 4 - Màn 3",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.5667,
       "background": "res://assets/bg/arc4_bg.jpg",
       "order": 3,
       "waves": [
@@ -11363,7 +11363,7 @@
       "display_name": "Xưởng Rèn Ma Thuật",
       "description": "Chiến dịch Arc 4 - Màn 4",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.5667,
       "background": "res://assets/bg/arc4_bg.jpg",
       "order": 4,
       "waves": [
@@ -14839,7 +14839,7 @@
       "display_name": "Tháp Chỉ Huy Kim Loại",
       "description": "Chiến dịch Arc 4 - Màn 5",
       "is_boss": true,
-      "exp_weight": 1,
+      "exp_weight": 1.5667,
       "background": "res://assets/bg/arc4_bg.jpg",
       "order": 5,
       "waves": [
@@ -18401,7 +18401,7 @@
       "display_name": "Lò Phản Ứng Năng Lượng",
       "description": "Chiến dịch Arc 4 - Màn 6",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.5667,
       "background": "res://assets/bg/arc4_bg.jpg",
       "order": 6,
       "waves": [
@@ -22173,7 +22173,7 @@
       "display_name": "Kho Vũ Khí Hoàng Gia",
       "description": "Chiến dịch Arc 4 - Màn 7",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.5667,
       "background": "res://assets/bg/arc4_bg.jpg",
       "order": 7,
       "waves": [
@@ -25797,7 +25797,7 @@
       "display_name": "Vòng Vây Kim Cương",
       "description": "Chiến dịch Arc 4 - Màn 8",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.5667,
       "background": "res://assets/bg/arc4_bg.jpg",
       "order": 8,
       "waves": [
@@ -29310,7 +29310,7 @@
       "display_name": "Tiền Đồn Diệt Thần",
       "description": "Chiến dịch Arc 4 - Màn 9",
       "is_boss": false,
-      "exp_weight": 1,
+      "exp_weight": 1.5667,
       "background": "res://assets/bg/arc4_bg.jpg",
       "order": 9,
       "waves": [
@@ -33119,7 +33119,7 @@
       "display_name": "Ngai Vàng Cơ Khí",
       "description": "Chiến dịch Arc 4 - Màn 10",
       "is_boss": true,
-      "exp_weight": 1,
+      "exp_weight": 1.5667,
       "background": "res://assets/bg/arc4_bg.jpg",
       "order": 10,
       "waves": [

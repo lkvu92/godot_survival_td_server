@@ -35,7 +35,7 @@
     "order": 1,
     "recommended_power": 1,
     "exp_multiplier": 1,
-    "gold_reward": 50,
+    "gold_reward": 100,
     "enemy_modifiers": {
       "hp_mul": 1,
       "atk_mul": 1,
@@ -99,8 +99,8 @@
     "display_name": "Sử Thi",
     "order": 2,
     "recommended_power": 2,
-    "exp_multiplier": 2.25,
-    "gold_reward": 100,
+    "exp_multiplier": 1.5,
+    "gold_reward": 200,
     "enemy_modifiers": {
       "hp_mul": 1.5,
       "atk_mul": 1.5,
@@ -164,8 +164,8 @@
     "display_name": "Huyền Thoại",
     "order": 3,
     "recommended_power": 3,
-    "exp_multiplier": 3.5,
-    "gold_reward": 200,
+    "exp_multiplier": 2.25,
+    "gold_reward": 400,
     "enemy_modifiers": {
       "hp_mul": 2.25,
       "atk_mul": 2.25,
@@ -292,7 +292,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 240,
+    "gold_reward": 480,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -312,7 +312,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 5318,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -381,7 +381,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 540,
+    "gold_reward": 1080,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -401,7 +401,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 6231,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -470,7 +470,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 840,
+    "gold_reward": 1680,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -552,7 +552,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 260,
+    "gold_reward": 520,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -572,7 +572,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 5756,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -641,7 +641,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 585,
+    "gold_reward": 1170,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -661,7 +661,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 6748,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -730,7 +730,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 910,
+    "gold_reward": 1820,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -812,7 +812,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 270,
+    "gold_reward": 540,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -832,7 +832,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 6748,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -901,7 +901,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 608,
+    "gold_reward": 1216,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -921,7 +921,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 7309,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -990,7 +990,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 945,
+    "gold_reward": 1890,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -1072,7 +1072,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 290,
+    "gold_reward": 580,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -1092,7 +1092,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 6748,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -1161,7 +1161,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 653,
+    "gold_reward": 1306,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -1181,7 +1181,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 7309,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -1250,7 +1250,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1015,
+    "gold_reward": 2030,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -1392,7 +1392,7 @@
         "base_quantity": 1
       }
     ],
-    "gold_reward": 320,
+    "gold_reward": 640,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -1412,7 +1412,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 7309,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -1541,7 +1541,7 @@
         "base_quantity": 5
       }
     ],
-    "gold_reward": 720,
+    "gold_reward": 1440,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -1561,7 +1561,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 7894,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -1762,7 +1762,7 @@
         ]
       }
     ],
-    "gold_reward": 1120,
+    "gold_reward": 2240,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -1844,7 +1844,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 320,
+    "gold_reward": 640,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -1864,7 +1864,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 7309,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -1933,7 +1933,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 720,
+    "gold_reward": 1440,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -1953,7 +1953,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 7894,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -2022,7 +2022,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1120,
+    "gold_reward": 2240,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -2104,7 +2104,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 340,
+    "gold_reward": 680,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -2124,7 +2124,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 8406,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -2193,7 +2193,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 765,
+    "gold_reward": 1530,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -2213,7 +2213,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 9137,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -2282,7 +2282,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1190,
+    "gold_reward": 2380,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -2364,7 +2364,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 350,
+    "gold_reward": 700,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -2384,7 +2384,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 8406,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -2453,7 +2453,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 788,
+    "gold_reward": 1576,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -2473,7 +2473,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 9137,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -2542,7 +2542,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1225,
+    "gold_reward": 2450,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -2624,7 +2624,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 370,
+    "gold_reward": 740,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -2644,7 +2644,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 8406,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -2713,7 +2713,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 833,
+    "gold_reward": 1666,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -2733,7 +2733,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 9137,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -2802,7 +2802,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1295,
+    "gold_reward": 2590,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -2944,7 +2944,7 @@
         "base_quantity": 3
       }
     ],
-    "gold_reward": 410,
+    "gold_reward": 820,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -2964,7 +2964,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 8406,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -3093,7 +3093,7 @@
         "base_quantity": 8
       }
     ],
-    "gold_reward": 923,
+    "gold_reward": 1846,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -3113,7 +3113,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 9137,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -3321,7 +3321,7 @@
         ]
       }
     ],
-    "gold_reward": 1435,
+    "gold_reward": 2870,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -3403,7 +3403,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 100,
+    "gold_reward": 200,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -3423,7 +3423,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 1254,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -3492,7 +3492,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 225,
+    "gold_reward": 450,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -3512,7 +3512,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 2167,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -3581,7 +3581,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 350,
+    "gold_reward": 700,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -3663,7 +3663,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 110,
+    "gold_reward": 220,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -3683,7 +3683,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 1709,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -3752,7 +3752,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 248,
+    "gold_reward": 496,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -3772,7 +3772,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 2543,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -3841,7 +3841,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 385,
+    "gold_reward": 770,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -3923,7 +3923,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 120,
+    "gold_reward": 240,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -3943,7 +3943,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 2167,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -4012,7 +4012,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 270,
+    "gold_reward": 540,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -4032,7 +4032,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 2990,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -4101,7 +4101,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 420,
+    "gold_reward": 840,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -4183,7 +4183,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 140,
+    "gold_reward": 280,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -4203,7 +4203,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 2543,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -4272,7 +4272,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 315,
+    "gold_reward": 630,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -4292,7 +4292,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 3520,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -4361,7 +4361,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 490,
+    "gold_reward": 980,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -4503,7 +4503,7 @@
         "base_quantity": 1
       }
     ],
-    "gold_reward": 160,
+    "gold_reward": 320,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -4523,7 +4523,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 2990,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -4652,7 +4652,7 @@
         "base_quantity": 3
       }
     ],
-    "gold_reward": 360,
+    "gold_reward": 720,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -4672,7 +4672,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 3520,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -4873,7 +4873,7 @@
         ]
       }
     ],
-    "gold_reward": 560,
+    "gold_reward": 1120,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -4955,7 +4955,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 160,
+    "gold_reward": 320,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -4975,7 +4975,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 3520,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -5044,7 +5044,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 360,
+    "gold_reward": 720,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -5064,7 +5064,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 3821,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -5133,7 +5133,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 560,
+    "gold_reward": 1120,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -5215,7 +5215,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 170,
+    "gold_reward": 340,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -5235,7 +5235,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 3520,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -5304,7 +5304,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 383,
+    "gold_reward": 766,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -5324,7 +5324,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 4508,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -5393,7 +5393,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 595,
+    "gold_reward": 1190,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -5475,7 +5475,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 180,
+    "gold_reward": 360,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -5495,7 +5495,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 4150,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -5564,7 +5564,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 405,
+    "gold_reward": 810,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -5584,7 +5584,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 5325,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -5653,7 +5653,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 630,
+    "gold_reward": 1260,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -5735,7 +5735,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 200,
+    "gold_reward": 400,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -5755,7 +5755,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 4508,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -5824,7 +5824,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 450,
+    "gold_reward": 900,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -5844,7 +5844,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 5325,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -5913,7 +5913,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 700,
+    "gold_reward": 1400,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -6055,7 +6055,7 @@
         "base_quantity": 2
       }
     ],
-    "gold_reward": 230,
+    "gold_reward": 460,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -6075,7 +6075,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 6298,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -6204,7 +6204,7 @@
         "base_quantity": 5
       }
     ],
-    "gold_reward": 518,
+    "gold_reward": 1036,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -6224,7 +6224,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 8840,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -6432,7 +6432,7 @@
         ]
       }
     ],
-    "gold_reward": 805,
+    "gold_reward": 1610,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -6514,7 +6514,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 420,
+    "gold_reward": 840,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -6534,7 +6534,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 13123,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -6603,7 +6603,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 945,
+    "gold_reward": 1890,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -6623,7 +6623,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 14173,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -6692,7 +6692,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1470,
+    "gold_reward": 2940,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -6774,7 +6774,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 440,
+    "gold_reward": 880,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -6794,7 +6794,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 13123,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -6863,7 +6863,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 990,
+    "gold_reward": 1980,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -6883,7 +6883,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 15410,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -6952,7 +6952,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1540,
+    "gold_reward": 3080,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -7034,7 +7034,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 460,
+    "gold_reward": 920,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -7054,7 +7054,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 14219,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -7123,7 +7123,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1035,
+    "gold_reward": 2070,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -7143,7 +7143,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 15410,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -7212,7 +7212,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1610,
+    "gold_reward": 3220,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -7294,7 +7294,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 480,
+    "gold_reward": 960,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -7314,7 +7314,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 15092,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -7383,7 +7383,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1080,
+    "gold_reward": 2160,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -7403,7 +7403,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 16404,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -7472,7 +7472,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1680,
+    "gold_reward": 3360,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -7614,7 +7614,7 @@
         "base_quantity": 1
       }
     ],
-    "gold_reward": 520,
+    "gold_reward": 1040,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -7634,7 +7634,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 16703,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -7763,7 +7763,7 @@
         "base_quantity": 7
       }
     ],
-    "gold_reward": 1170,
+    "gold_reward": 2340,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -7783,7 +7783,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 18040,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -7984,7 +7984,7 @@
         ]
       }
     ],
-    "gold_reward": 1820,
+    "gold_reward": 3640,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -8066,7 +8066,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 520,
+    "gold_reward": 1040,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -8086,7 +8086,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 16703,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -8155,7 +8155,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1170,
+    "gold_reward": 2340,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -8175,7 +8175,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 18040,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -8244,7 +8244,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1820,
+    "gold_reward": 3640,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -8326,7 +8326,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 540,
+    "gold_reward": 1080,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -8346,7 +8346,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 16703,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -8415,7 +8415,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1215,
+    "gold_reward": 2430,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -8435,7 +8435,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 18109,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -8504,7 +8504,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1890,
+    "gold_reward": 3780,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -8586,7 +8586,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 560,
+    "gold_reward": 1120,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -8606,7 +8606,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 19209,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -8675,7 +8675,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1260,
+    "gold_reward": 2520,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -8695,7 +8695,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 20879,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -8764,7 +8764,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1960,
+    "gold_reward": 3920,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -8846,7 +8846,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 580,
+    "gold_reward": 1160,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -8866,7 +8866,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 19209,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -8935,7 +8935,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1305,
+    "gold_reward": 2610,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -8955,7 +8955,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 20879,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -9024,7 +9024,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2030,
+    "gold_reward": 4060,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -9166,7 +9166,7 @@
         "base_quantity": 5
       }
     ],
-    "gold_reward": 630,
+    "gold_reward": 1260,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -9186,7 +9186,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 21297,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -9315,7 +9315,7 @@
         "base_quantity": 12
       }
     ],
-    "gold_reward": 1418,
+    "gold_reward": 2836,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -9335,7 +9335,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 23001,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -9543,7 +9543,7 @@
         ]
       }
     ],
-    "gold_reward": 2205,
+    "gold_reward": 4410,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -9625,7 +9625,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 640,
+    "gold_reward": 1280,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -9645,7 +9645,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 17107,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -9714,7 +9714,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1440,
+    "gold_reward": 2880,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -9734,7 +9734,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 18594,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -9803,7 +9803,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2240,
+    "gold_reward": 4480,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -9885,7 +9885,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 670,
+    "gold_reward": 1340,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -9905,7 +9905,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 17107,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -9974,7 +9974,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1508,
+    "gold_reward": 3016,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -9994,7 +9994,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 18594,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -10063,7 +10063,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2345,
+    "gold_reward": 4690,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -10145,7 +10145,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 690,
+    "gold_reward": 1380,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -10165,7 +10165,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 18664,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -10234,7 +10234,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1553,
+    "gold_reward": 3106,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -10254,7 +10254,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 20287,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -10323,7 +10323,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2415,
+    "gold_reward": 4830,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -10405,7 +10405,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 720,
+    "gold_reward": 1440,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -10425,7 +10425,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 18664,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -10494,7 +10494,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1620,
+    "gold_reward": 3240,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -10514,7 +10514,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 20287,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -10583,7 +10583,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2520,
+    "gold_reward": 5040,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -10725,7 +10725,7 @@
         "base_quantity": 1
       }
     ],
-    "gold_reward": 770,
+    "gold_reward": 1540,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -10745,7 +10745,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 20369,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -10874,7 +10874,7 @@
         "base_quantity": 10
       }
     ],
-    "gold_reward": 1733,
+    "gold_reward": 3466,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -10894,7 +10894,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 22140,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -11095,7 +11095,7 @@
         ]
       }
     ],
-    "gold_reward": 2695,
+    "gold_reward": 5390,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -11177,7 +11177,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 770,
+    "gold_reward": 1540,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -11197,7 +11197,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 21118,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -11266,7 +11266,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1733,
+    "gold_reward": 3466,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -11286,7 +11286,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 22808,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -11355,7 +11355,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2695,
+    "gold_reward": 5390,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -11437,7 +11437,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 800,
+    "gold_reward": 1600,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -11457,7 +11457,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 22238,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -11526,7 +11526,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1800,
+    "gold_reward": 3600,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -11546,7 +11546,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 24172,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -11615,7 +11615,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2800,
+    "gold_reward": 5600,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -11697,7 +11697,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 820,
+    "gold_reward": 1640,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -11717,7 +11717,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 22238,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -11786,7 +11786,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1845,
+    "gold_reward": 3690,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -11806,7 +11806,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 24172,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -11875,7 +11875,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2870,
+    "gold_reward": 5740,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -11957,7 +11957,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 850,
+    "gold_reward": 1700,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -11977,7 +11977,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 22238,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -12046,7 +12046,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1913,
+    "gold_reward": 3826,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -12066,7 +12066,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 24172,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -12135,7 +12135,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2975,
+    "gold_reward": 5950,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -12277,7 +12277,7 @@
         "base_quantity": 7
       }
     ],
-    "gold_reward": 910,
+    "gold_reward": 1820,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -12297,7 +12297,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 24286,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -12426,7 +12426,7 @@
         "base_quantity": 18
       }
     ],
-    "gold_reward": 2048,
+    "gold_reward": 4096,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -12446,7 +12446,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 26398,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -12654,7 +12654,7 @@
         ]
       }
     ],
-    "gold_reward": 3185,
+    "gold_reward": 6370,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -12736,7 +12736,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 920,
+    "gold_reward": 1840,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -12756,7 +12756,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 26854,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -12825,7 +12825,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2070,
+    "gold_reward": 4140,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -12845,7 +12845,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 29003,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -12914,7 +12914,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 3220,
+    "gold_reward": 6440,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -12996,7 +12996,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 950,
+    "gold_reward": 1900,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -13016,7 +13016,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 26854,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -13085,7 +13085,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2138,
+    "gold_reward": 4276,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -13105,7 +13105,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 29324,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -13174,7 +13174,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 3325,
+    "gold_reward": 6650,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -13256,7 +13256,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 980,
+    "gold_reward": 1960,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -13276,7 +13276,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 26854,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -13345,7 +13345,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2205,
+    "gold_reward": 4410,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -13365,7 +13365,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 29324,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -13434,7 +13434,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 3430,
+    "gold_reward": 6860,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -13516,7 +13516,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1020,
+    "gold_reward": 2040,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -13536,7 +13536,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 26854,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -13605,7 +13605,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2295,
+    "gold_reward": 4590,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -13625,7 +13625,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 32031,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -13694,7 +13694,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 3570,
+    "gold_reward": 7140,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -13836,7 +13836,7 @@
         "base_quantity": 1
       }
     ],
-    "gold_reward": 1080,
+    "gold_reward": 2160,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -13856,7 +13856,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 45730,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -13985,7 +13985,7 @@
         "base_quantity": 15
       }
     ],
-    "gold_reward": 2430,
+    "gold_reward": 4860,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -14005,7 +14005,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 49389,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -14206,7 +14206,7 @@
         ]
       }
     ],
-    "gold_reward": 3780,
+    "gold_reward": 7560,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -14288,7 +14288,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1080,
+    "gold_reward": 2160,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -14308,7 +14308,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 45730,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -14377,7 +14377,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2430,
+    "gold_reward": 4860,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -14397,7 +14397,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 49389,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -14466,7 +14466,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 3780,
+    "gold_reward": 7560,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -14548,7 +14548,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1110,
+    "gold_reward": 2220,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -14568,7 +14568,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 45730,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -14637,7 +14637,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2498,
+    "gold_reward": 4996,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -14657,7 +14657,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 49389,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -14726,7 +14726,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 3885,
+    "gold_reward": 7770,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -14808,7 +14808,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1140,
+    "gold_reward": 2280,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -14828,7 +14828,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 45730,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -14897,7 +14897,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2565,
+    "gold_reward": 5130,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -14917,7 +14917,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 49389,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -14986,7 +14986,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 3990,
+    "gold_reward": 7980,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -15068,7 +15068,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1180,
+    "gold_reward": 2360,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -15088,7 +15088,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 45730,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -15157,7 +15157,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2655,
+    "gold_reward": 5310,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -15177,7 +15177,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 49389,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -15246,7 +15246,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 4130,
+    "gold_reward": 8260,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -15388,7 +15388,7 @@
         "base_quantity": 10
       }
     ],
-    "gold_reward": 1290,
+    "gold_reward": 2580,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -15408,7 +15408,7 @@
     "description": "Harder enemies with increased HP and ATK. Yields refined stones.",
     "order": 2,
     "recommended_power": 136652,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -15537,7 +15537,7 @@
         "base_quantity": 25
       }
     ],
-    "gold_reward": 2903,
+    "gold_reward": 5806,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -15557,7 +15557,7 @@
     "description": "Maximum challenge with high-tier runes and prestige rewards.",
     "order": 3,
     "recommended_power": 149956,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -15765,7 +15765,7 @@
         ]
       }
     ],
-    "gold_reward": 4515,
+    "gold_reward": 9030,
     "stage_rules": {
       "recommendation": {
         "model": "godot_framework_v2_full_run_mortal_v1",
@@ -15847,7 +15847,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1310,
+    "gold_reward": 2620,
     "stage_rules": {
       "balance_reference_level": 51,
       "recommendation": {
@@ -15868,7 +15868,7 @@
     "description": "Ngũ Tố Quy Khư · Epic. Đội hình năm hệ, cân bằng theo mốc Lv.51.",
     "order": 2,
     "recommended_power": 36836,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -15937,7 +15937,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 2948,
+    "gold_reward": 5896,
     "stage_rules": {
       "balance_reference_level": 51,
       "recommendation": {
@@ -15958,7 +15958,7 @@
     "description": "Ngũ Tố Quy Khư · Legend. Đội hình năm hệ, cân bằng theo mốc Lv.51.",
     "order": 3,
     "recommended_power": 40039,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -16027,7 +16027,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 4585,
+    "gold_reward": 9170,
     "stage_rules": {
       "balance_reference_level": 51,
       "recommendation": {
@@ -16110,7 +16110,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1340,
+    "gold_reward": 2680,
     "stage_rules": {
       "balance_reference_level": 52,
       "recommendation": {
@@ -16131,7 +16131,7 @@
     "description": "Ngũ Tố Quy Khư · Epic. Đội hình năm hệ, cân bằng theo mốc Lv.52.",
     "order": 2,
     "recommended_power": 36836,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -16200,7 +16200,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 3015,
+    "gold_reward": 6030,
     "stage_rules": {
       "balance_reference_level": 52,
       "recommendation": {
@@ -16221,7 +16221,7 @@
     "description": "Ngũ Tố Quy Khư · Legend. Đội hình năm hệ, cân bằng theo mốc Lv.52.",
     "order": 3,
     "recommended_power": 40039,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -16290,7 +16290,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 4690,
+    "gold_reward": 9380,
     "stage_rules": {
       "balance_reference_level": 52,
       "recommendation": {
@@ -16373,7 +16373,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1370,
+    "gold_reward": 2740,
     "stage_rules": {
       "balance_reference_level": 53,
       "recommendation": {
@@ -16394,7 +16394,7 @@
     "description": "Ngũ Tố Quy Khư · Epic. Đội hình năm hệ, cân bằng theo mốc Lv.53.",
     "order": 2,
     "recommended_power": 36836,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -16463,7 +16463,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 3083,
+    "gold_reward": 6166,
     "stage_rules": {
       "balance_reference_level": 53,
       "recommendation": {
@@ -16484,7 +16484,7 @@
     "description": "Ngũ Tố Quy Khư · Legend. Đội hình năm hệ, cân bằng theo mốc Lv.53.",
     "order": 3,
     "recommended_power": 40039,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -16553,7 +16553,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 4795,
+    "gold_reward": 9590,
     "stage_rules": {
       "balance_reference_level": 53,
       "recommendation": {
@@ -16636,7 +16636,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1410,
+    "gold_reward": 2820,
     "stage_rules": {
       "balance_reference_level": 54,
       "recommendation": {
@@ -16657,7 +16657,7 @@
     "description": "Ngũ Tố Quy Khư · Epic. Đội hình năm hệ, cân bằng theo mốc Lv.54.",
     "order": 2,
     "recommended_power": 36836,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -16726,7 +16726,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 3173,
+    "gold_reward": 6346,
     "stage_rules": {
       "balance_reference_level": 54,
       "recommendation": {
@@ -16747,7 +16747,7 @@
     "description": "Ngũ Tố Quy Khư · Legend. Đội hình năm hệ, cân bằng theo mốc Lv.54.",
     "order": 3,
     "recommended_power": 40039,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -16816,7 +16816,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 4935,
+    "gold_reward": 9870,
     "stage_rules": {
       "balance_reference_level": 54,
       "recommendation": {
@@ -16959,7 +16959,7 @@
         "base_quantity": 1
       }
     ],
-    "gold_reward": 1470,
+    "gold_reward": 2940,
     "stage_rules": {
       "balance_reference_level": 55,
       "recommendation": {
@@ -16980,7 +16980,7 @@
     "description": "Ngũ Tố Quy Khư · Epic. Đội hình năm hệ, cân bằng theo mốc Lv.55.",
     "order": 2,
     "recommended_power": 36836,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -17109,7 +17109,7 @@
         "base_quantity": 15
       }
     ],
-    "gold_reward": 3308,
+    "gold_reward": 6616,
     "stage_rules": {
       "balance_reference_level": 55,
       "recommendation": {
@@ -17130,7 +17130,7 @@
     "description": "Ngũ Tố Quy Khư · Legend. Đội hình năm hệ, cân bằng theo mốc Lv.55.",
     "order": 3,
     "recommended_power": 40039,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -17307,7 +17307,7 @@
         ]
       }
     ],
-    "gold_reward": 5145,
+    "gold_reward": 10290,
     "stage_rules": {
       "balance_reference_level": 55,
       "recommendation": {
@@ -17390,7 +17390,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1470,
+    "gold_reward": 2940,
     "stage_rules": {
       "balance_reference_level": 56,
       "recommendation": {
@@ -17411,7 +17411,7 @@
     "description": "Ngũ Tố Quy Khư · Epic. Đội hình năm hệ, cân bằng theo mốc Lv.56.",
     "order": 2,
     "recommended_power": 36836,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -17480,7 +17480,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 3308,
+    "gold_reward": 6616,
     "stage_rules": {
       "balance_reference_level": 56,
       "recommendation": {
@@ -17501,7 +17501,7 @@
     "description": "Ngũ Tố Quy Khư · Legend. Đội hình năm hệ, cân bằng theo mốc Lv.56.",
     "order": 3,
     "recommended_power": 40039,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -17570,7 +17570,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 5145,
+    "gold_reward": 10290,
     "stage_rules": {
       "balance_reference_level": 56,
       "recommendation": {
@@ -17653,7 +17653,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1500,
+    "gold_reward": 3000,
     "stage_rules": {
       "balance_reference_level": 57,
       "recommendation": {
@@ -17674,7 +17674,7 @@
     "description": "Ngũ Tố Quy Khư · Epic. Đội hình năm hệ, cân bằng theo mốc Lv.57.",
     "order": 2,
     "recommended_power": 36836,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -17743,7 +17743,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 3375,
+    "gold_reward": 6750,
     "stage_rules": {
       "balance_reference_level": 57,
       "recommendation": {
@@ -17764,7 +17764,7 @@
     "description": "Ngũ Tố Quy Khư · Legend. Đội hình năm hệ, cân bằng theo mốc Lv.57.",
     "order": 3,
     "recommended_power": 40039,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -17833,7 +17833,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 5250,
+    "gold_reward": 10500,
     "stage_rules": {
       "balance_reference_level": 57,
       "recommendation": {
@@ -17916,7 +17916,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1530,
+    "gold_reward": 3060,
     "stage_rules": {
       "balance_reference_level": 58,
       "recommendation": {
@@ -17937,7 +17937,7 @@
     "description": "Ngũ Tố Quy Khư · Epic. Đội hình năm hệ, cân bằng theo mốc Lv.58.",
     "order": 2,
     "recommended_power": 36836,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -18006,7 +18006,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 3443,
+    "gold_reward": 6886,
     "stage_rules": {
       "balance_reference_level": 58,
       "recommendation": {
@@ -18027,7 +18027,7 @@
     "description": "Ngũ Tố Quy Khư · Legend. Đội hình năm hệ, cân bằng theo mốc Lv.58.",
     "order": 3,
     "recommended_power": 40039,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -18096,7 +18096,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 5355,
+    "gold_reward": 10710,
     "stage_rules": {
       "balance_reference_level": 58,
       "recommendation": {
@@ -18179,7 +18179,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1570,
+    "gold_reward": 3140,
     "stage_rules": {
       "balance_reference_level": 59,
       "recommendation": {
@@ -18200,7 +18200,7 @@
     "description": "Ngũ Tố Quy Khư · Epic. Đội hình năm hệ, cân bằng theo mốc Lv.59.",
     "order": 2,
     "recommended_power": 36836,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -18269,7 +18269,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 3533,
+    "gold_reward": 7066,
     "stage_rules": {
       "balance_reference_level": 59,
       "recommendation": {
@@ -18290,7 +18290,7 @@
     "description": "Ngũ Tố Quy Khư · Legend. Đội hình năm hệ, cân bằng theo mốc Lv.59.",
     "order": 3,
     "recommended_power": 40039,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -18359,7 +18359,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 5495,
+    "gold_reward": 10990,
     "stage_rules": {
       "balance_reference_level": 59,
       "recommendation": {
@@ -18502,7 +18502,7 @@
         "base_quantity": 10
       }
     ],
-    "gold_reward": 1680,
+    "gold_reward": 3360,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -18523,7 +18523,7 @@
     "description": "Ngũ Tố Quy Khư · Epic. Đội hình năm hệ, cân bằng theo mốc Lv.60.",
     "order": 2,
     "recommended_power": 36836,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -18652,7 +18652,7 @@
         "base_quantity": 25
       }
     ],
-    "gold_reward": 3780,
+    "gold_reward": 7560,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -18673,7 +18673,7 @@
     "description": "Ngũ Tố Quy Khư · Legend. Đội hình năm hệ, cân bằng theo mốc Lv.60.",
     "order": 3,
     "recommended_power": 40039,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -18857,7 +18857,7 @@
         ]
       }
     ],
-    "gold_reward": 5880,
+    "gold_reward": 11760,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -18940,7 +18940,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1610,
+    "gold_reward": 3220,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -18965,7 +18965,7 @@
     "description": "Vạn Yêu Cổ Lĩnh · Epic · nền tảng hero Lv60",
     "order": 2,
     "recommended_power": 67561,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -19034,7 +19034,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 3623,
+    "gold_reward": 7246,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -19059,7 +19059,7 @@
     "description": "Vạn Yêu Cổ Lĩnh · Legend · nền tảng hero Lv60",
     "order": 3,
     "recommended_power": 73435,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -19128,7 +19128,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 5635,
+    "gold_reward": 11270,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -19215,7 +19215,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1640,
+    "gold_reward": 3280,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -19240,7 +19240,7 @@
     "description": "Vạn Yêu Cổ Lĩnh · Epic · nền tảng hero Lv60",
     "order": 2,
     "recommended_power": 67561,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -19309,7 +19309,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 3690,
+    "gold_reward": 7380,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -19334,7 +19334,7 @@
     "description": "Vạn Yêu Cổ Lĩnh · Legend · nền tảng hero Lv60",
     "order": 3,
     "recommended_power": 73435,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -19403,7 +19403,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 5740,
+    "gold_reward": 11480,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -19490,7 +19490,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1670,
+    "gold_reward": 3340,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -19515,7 +19515,7 @@
     "description": "Vạn Yêu Cổ Lĩnh · Epic · nền tảng hero Lv60",
     "order": 2,
     "recommended_power": 67561,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -19584,7 +19584,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 3758,
+    "gold_reward": 7516,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -19609,7 +19609,7 @@
     "description": "Vạn Yêu Cổ Lĩnh · Legend · nền tảng hero Lv60",
     "order": 3,
     "recommended_power": 73435,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -19678,7 +19678,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 5845,
+    "gold_reward": 11690,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -19765,7 +19765,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1710,
+    "gold_reward": 3420,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -19790,7 +19790,7 @@
     "description": "Vạn Yêu Cổ Lĩnh · Epic · nền tảng hero Lv60",
     "order": 2,
     "recommended_power": 67561,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -19859,7 +19859,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 3848,
+    "gold_reward": 7696,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -19884,7 +19884,7 @@
     "description": "Vạn Yêu Cổ Lĩnh · Legend · nền tảng hero Lv60",
     "order": 3,
     "recommended_power": 73435,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -19953,7 +19953,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 5985,
+    "gold_reward": 11970,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -20100,7 +20100,7 @@
         "base_quantity": 1
       }
     ],
-    "gold_reward": 1770,
+    "gold_reward": 3540,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -20125,7 +20125,7 @@
     "description": "Vạn Yêu Cổ Lĩnh · Epic · nền tảng hero Lv60",
     "order": 2,
     "recommended_power": 67561,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -20254,7 +20254,7 @@
         "base_quantity": 15
       }
     ],
-    "gold_reward": 3983,
+    "gold_reward": 7966,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -20279,7 +20279,7 @@
     "description": "Vạn Yêu Cổ Lĩnh · Legend · nền tảng hero Lv60",
     "order": 3,
     "recommended_power": 73435,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -20432,7 +20432,7 @@
         ]
       }
     ],
-    "gold_reward": 6195,
+    "gold_reward": 12390,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -20519,7 +20519,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1770,
+    "gold_reward": 3540,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -20544,7 +20544,7 @@
     "description": "Vạn Yêu Cổ Lĩnh · Epic · nền tảng hero Lv60",
     "order": 2,
     "recommended_power": 67561,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -20613,7 +20613,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 3983,
+    "gold_reward": 7966,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -20638,7 +20638,7 @@
     "description": "Vạn Yêu Cổ Lĩnh · Legend · nền tảng hero Lv60",
     "order": 3,
     "recommended_power": 73435,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -20707,7 +20707,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 6195,
+    "gold_reward": 12390,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -20794,7 +20794,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1800,
+    "gold_reward": 3600,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -20819,7 +20819,7 @@
     "description": "Vạn Yêu Cổ Lĩnh · Epic · nền tảng hero Lv60",
     "order": 2,
     "recommended_power": 67561,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -20888,7 +20888,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 4050,
+    "gold_reward": 8100,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -20913,7 +20913,7 @@
     "description": "Vạn Yêu Cổ Lĩnh · Legend · nền tảng hero Lv60",
     "order": 3,
     "recommended_power": 73435,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -20982,7 +20982,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 6300,
+    "gold_reward": 12600,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -21069,7 +21069,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1830,
+    "gold_reward": 3660,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -21094,7 +21094,7 @@
     "description": "Vạn Yêu Cổ Lĩnh · Epic · nền tảng hero Lv60",
     "order": 2,
     "recommended_power": 67561,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -21163,7 +21163,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 4118,
+    "gold_reward": 8236,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -21188,7 +21188,7 @@
     "description": "Vạn Yêu Cổ Lĩnh · Legend · nền tảng hero Lv60",
     "order": 3,
     "recommended_power": 73435,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -21257,7 +21257,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 6405,
+    "gold_reward": 12810,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -21344,7 +21344,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 1870,
+    "gold_reward": 3740,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -21369,7 +21369,7 @@
     "description": "Vạn Yêu Cổ Lĩnh · Epic · nền tảng hero Lv60",
     "order": 2,
     "recommended_power": 67561,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -21438,7 +21438,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 4208,
+    "gold_reward": 8416,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -21463,7 +21463,7 @@
     "description": "Vạn Yêu Cổ Lĩnh · Legend · nền tảng hero Lv60",
     "order": 3,
     "recommended_power": 73435,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -21532,7 +21532,7 @@
       }
     ],
     "boss_loot_table": [],
-    "gold_reward": 6545,
+    "gold_reward": 13090,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -21679,7 +21679,7 @@
         "base_quantity": 10
       }
     ],
-    "gold_reward": 1980,
+    "gold_reward": 3960,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -21704,7 +21704,7 @@
     "description": "Vạn Yêu Cổ Lĩnh · Epic · nền tảng hero Lv60",
     "order": 2,
     "recommended_power": 67561,
-    "exp_multiplier": 2.25,
+    "exp_multiplier": 1.5,
     "stamina_cost": 2,
     "enemy_modifiers": {
       "hp_mul": 1.5,
@@ -21833,7 +21833,7 @@
         "base_quantity": 25
       }
     ],
-    "gold_reward": 4455,
+    "gold_reward": 8910,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {
@@ -21858,7 +21858,7 @@
     "description": "Vạn Yêu Cổ Lĩnh · Legend · nền tảng hero Lv60",
     "order": 3,
     "recommended_power": 90727,
-    "exp_multiplier": 3.5,
+    "exp_multiplier": 2.25,
     "stamina_cost": 3,
     "enemy_modifiers": {
       "hp_mul": 2.25,
@@ -22042,7 +22042,7 @@
         ]
       }
     ],
-    "gold_reward": 6930,
+    "gold_reward": 13860,
     "stage_rules": {
       "balance_reference_level": 60,
       "recommendation": {

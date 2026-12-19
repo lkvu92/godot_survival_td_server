@@ -1,6 +1,6 @@
 # C130 — Consumable use and permanent cultivation sources
 
-- Version: `2.0.1`
+- Version: `3.0.0`
 - Status: `ACTIVE`
 - Date: `2026-11-19`
 
@@ -170,3 +170,8 @@ DB configuration change is part of local implementation.
 ## Combat-start pouch bundling & lazy forfeit (2.0.4, 2026-12-15)
 
 `CombatItems.recover()` skips firing `forfeit_combat_items` when no `expected_run_id` is given, no local unclosed run exists, no disk journal file is present, and `_needs_remote_reconcile` is false. If a server-side unresolved pouch exists (`POUCH_RECOVERY_REQUIRED`), `start_stage`, `tribulation_action(start)`, and `prepare_combat_items` trigger `CombatItems.mark_remote_reconcile_needed(true)` + `recover()` + one clean retry. When the client passes `include_combat_pouch: true` to `start_stage` (non-admin stages) or `tribulation_action(start)`, the server prepares the pouch in-process and bundles `combat_items_pouch` (and `combat_items_inventory`) directly in the start response; client hydrates via `CombatItems.apply_prepared_pouch()` and falls back to `prepare_combat_items` only if omitted.
+
+## Changelog 3.0.0 (2026-12-19)
+
+This section supersedes escrow rules for new runs. prepare_combat_items returns pouch.version=2 with a quantity snapshot and leaves inventory unchanged. settle_combat_items retains {run_id,mode,current,events:[{seq,item_id,t_ms}],close}. CAS commits only new validated events together with the acknowledged prefix. Retry the same prefix after timeout. A checkpoint returns {success,closed:false}, close returns inventory too. Forfeit invalidates rewards without inventory changes for v2. Legacy v1 retains escrow and refunds server-recorded remaining counts on abandonment.
+CombatItems.use_item persists before prediction, flush batches dirty events after one real second (minimum three seconds between successful periodic sends under sustained use, close and revive bypass the timer), blocks additional use after five seconds without acknowledgement and waits for revive acknowledgement. Offline use is disabled. Keep journal for recovery. Deploy dual-reader clients before activating v2 on all servers. Never roll back to an escrow-only reader with v2 runs.

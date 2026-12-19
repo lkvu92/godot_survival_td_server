@@ -2,19 +2,18 @@
 
 > **Hiện hành:** [Bảng của đủ 5 hero](../HERO_SKILLS_CURRENT.md). Công thức làm phẳng đường cong bên dưới là lịch sử; các override C189/C195/C196/C197 và bảng source hiện tại thay thế khi có mâu thuẫn. Không áp lại planner cũ như thông số hiện hành.
 
-Version: 1.1.0
+Version: 1.2.0
 Status: ACTIVE
+
+## Hero 1 override (C312 v1.2.0 and C316)
+
+S2 deals 65/75/85/95/105% ATK **per meteor**, with 1/1/2/2/3 strikes and 125/145/165/185/205px radii. Each level must state the count and per-hit damage in both description formats. No projectile or secondary slow is attached. S4 enhances S1 only. S3 uses prism links and shatter. See the [level tables](../heroes/HERO_1.md).
 
 ## Balance and authority
 
 1.1.0 addendum (Dual-Description Architecture, 2026-11-19): Whole-catalog separation of Machine-Readable Technical Descriptions (`description`, `levels[].description_rows`, 1..6 rows/level) and User UI Xianxia Descriptions (`ui_description`, `levels[].ui_description_rows`, 1..4 rows/level) across `server/data/skills.json`, `server/data/boss_skills.json`, and `server/data/enemy_skills.json`. Combat coefficients (`stats`, `effects`, `cast_config`, `payload`) and C239/C277 snapshot projections (`progression.json`, `creep_boss_skill_atlas.json`, `enemies.json`) remain untouched.
 
-1.0.1 override: Hero 1 skill 2 damage_pct is [65,75,85,95,105], radius
-[100,120,140,160,180], flank_bolts [0,1,2,3,4]. Each flank projectile deals
-0.40 times the main damage (26/30/34/38/42 percent ATK). Descriptions match
-the seed values. Existing offsets cycle for four projectiles; cooldown, range,
-slow and visual scales remain unchanged. Existing JSON/RPC interfaces and
-C121 online-only authority remain. Publishing is a separate operator action.
+
 
 Change the authoritative game_skills seed source server/data/skills.json for all
 five heroes. For each selected ATK-based damage curve with old level-1 base B,
@@ -57,6 +56,7 @@ Gate score: 9/10; live gameplay balance still requires player feedback.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.2.0 | 2026-12-19 | Replace the legacy Hero 1 secondary projectile coefficient with per-strike meteor damage. |
 | 1.1.0 | 2026-11-19 | Dual-Description schema (`description`/`description_rows` machine-readable vs `ui_description`/`ui_description_rows` Tiên Hiệp UI) across `skills.json`, `boss_skills.json`, and `enemy_skills.json`; fixed per-level drift without mutating gameplay stats or C239/C277 snapshots. |
 | 1.0.2 | 2026-10-24 | Đồng bộ đường dẫn thông số hiện hành và phạm vi override; không thay config/gameplay. |
 | 1.0.1 | 2026-10-24 | Explicit Hero 1 skill 2 damage/radius/flank-count curves and 40% secondary coefficient; matching descriptions. |
