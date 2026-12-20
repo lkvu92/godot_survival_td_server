@@ -64,5 +64,35 @@
     "EM-2": 250,
     "EM-3": 310,
     "EM-4": 220
+  },
+  "ruins": {
+    "thien_mon_kim_trao": 110,
+    "thien_nhan_lam_quang": 150,
+    "van_vu_thien_tru": 190,
+    "cuu_thien_bach_trach_an": 260
+  },
+  "tribulation": {
+    "lightning_strike": 70,
+    "loi_vong": 0,
+    "loi_vuc": 45,
+    "field_interval": 0.5,
+    "thien_phat": 200,
+    "cuong_loi": 250,
+    "lt_loi_trao": 70,
+    "lt_chan_dia": 110,
+    "lt_tam_chan": 160,
+    "lt_khai_thien": 220,
+    "tg_loi_tac": 0,
+    "tg_tu_tru": 45,
+    "tg_hoanh_khong": 120,
+    "tg_thien_lao": 180,
+    "gt_phan_loi": 70,
+    "gt_tam_an": 130,
+    "gt_thien_nhan": 160,
+    "gt_thien_thu": 200,
+    "ct_kiep_quang": 70,
+    "ct_song_long": 150,
+    "ct_loi_trieu": 180,
+    "ct_quy_nhat": 250
   }
 }
