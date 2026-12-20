@@ -1,0 +1,38 @@
+{
+  "enemy_catalog": {
+    "rows": 69,
+    "sha256": "6923f9f8312514d65daeb2bc11d6f88a72afa7895aa5ae096605f54840f78066"
+  },
+  "enemy_skill_catalog": {
+    "rows": 284,
+    "sha256": "1c69bd0951a35bac907f21bbd16cdc9b79cdf9a86af2f92856de7e0d9210d6ae"
+  },
+  "enemy_visual_sets": {
+    "rows": 118,
+    "sha256": "282a4a692b95aa301e17507cb7c4e0444ba1889526cc5b36502173a4d6672915"
+  },
+  "enemy_visual_assets": {
+    "rows": 708,
+    "sha256": "5db61b26d1b35f6ce4a2cfea4fa01e753521ee55a69ceb50a4cd4b2a43d62c8d"
+  },
+  "enemy_stage_entries": {
+    "rows": 15812,
+    "sha256": "6730becc760370234d1e3ba2dd8bc56a34589161af22aa7051b9c0b7b513a21f"
+  },
+  "enemy_catalog_releases": {
+    "rows": 1,
+    "sha256": "370b10ad6960d22249f04b39edc5625137e589021e561521241c30e246dde7ae"
+  },
+  "enemy_catalog_state": {
+    "rows": 1,
+    "sha256": "8f96ee18164d68598d73feb8684677d93b22e60391ff6eb204a5caa96278c24a"
+  },
+  "game_config": {
+    "rows": 1,
+    "sha256": "a15b07a184a978a5af3db31ac3e190a4d4258219bc9d89cc4adbf9007993fbbe"
+  },
+  "game_heroes": {
+    "rows": 5,
+    "sha256": "72d71b5d17330699366c886989c64a3325f64623269e6bd5b46a6aa1ed0a312e"
+  }
+}

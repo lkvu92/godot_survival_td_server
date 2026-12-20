@@ -19,7 +19,7 @@ def migration_sequence():
     extra_277 = sorted(p.name for p in MIGRATION_DIR.glob("277_*.sql")
                        if p.name not in MIGRATIONS and p.name not in SEPARATE_ROLE_SQL)
     numbered = sorted(p.name for p in MIGRATION_DIR.glob("[23][0-9][0-9]_*.sql")
-                      if p.name not in MIGRATIONS and p.name not in SEPARATE_ROLE_SQL)
+                      if p.name not in MIGRATIONS and p.name not in SEPARATE_ROLE_SQL and p.name not in extra_277)
     return [*MIGRATIONS, *extra_277, *numbered]
 
 
