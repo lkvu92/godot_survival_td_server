@@ -47,8 +47,8 @@ def invoke_rpc(name, payload, bearer=None):
         url = urllib.parse.urlunsplit(parsed._replace(query=""))
         headers["Authorization"] = "Bearer " + bearer
     encoded = json.dumps(json.dumps(payload)).encode("utf-8")
-    if len(encoded) > 8 * 1024 * 1024:
-        raise SeedError("Seed bundle exceeds configured 8 MiB request limit; no request sent")
+    if len(encoded) > 32 * 1024 * 1024:
+        raise SeedError("Seed bundle exceeds configured 32 MiB request limit; no request sent")
     request = urllib.request.Request(url, data=encoded, headers=headers)
     try:
         with urllib.request.urlopen(request, timeout=float(os.environ.get("NAKAMA_SEED_TIMEOUT", str(DEFAULT_TIMEOUT)))) as response:

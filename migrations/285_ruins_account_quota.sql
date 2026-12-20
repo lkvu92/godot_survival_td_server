@@ -7,10 +7,11 @@ DECLARE
     definition text;
     old_clause text := $old$COALESCE(command->>'mode','') NOT IN ('campaign','tribulation')$old$;
     new_clause text := $new$COALESCE(command->>'mode','') NOT IN ('campaign','tribulation','ruins')$new$;
+    extended_clause text := $extended$COALESCE(command->>'mode','') NOT IN ('campaign','tribulation','ruins','trial_tower','thien_dao')$extended$;
 BEGIN
     IF guard IS NULL THEN RETURN; END IF;
     definition := pg_get_functiondef(guard);
-    IF strpos(definition, new_clause) > 0 THEN RETURN; END IF;
+    IF strpos(definition, new_clause) > 0 OR strpos(definition, extended_clause) > 0 THEN RETURN; END IF;
     IF strpos(definition, old_clause) = 0 THEN
         RAISE EXCEPTION 'Unrecognized C277 combat pouch guard';
     END IF;

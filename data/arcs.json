@@ -203,5 +203,62 @@
       "stage_7_09",
       "stage_7_10"
     ]
+  },
+  {
+    "id": "arc_ma_uyen",
+    "order": 8,
+    "display_name": "Ma Uyên",
+    "element": "",
+    "description": "Vượt Hắc Môn, phá ma trận và tiến vào vương tọa dưới đáy vực.",
+    "stage_ids": [
+      "stage_8_01",
+      "stage_8_02",
+      "stage_8_03",
+      "stage_8_04",
+      "stage_8_05",
+      "stage_8_06",
+      "stage_8_07",
+      "stage_8_08",
+      "stage_8_09",
+      "stage_8_10"
+    ]
+  },
+  {
+    "id": "arc_thien_ma_do_bo",
+    "order": 10,
+    "display_name": "Thiên Ma Giá Lâm · Đổ Bộ",
+    "element": "",
+    "description": "Đại quân vị diện chính thức đổ bộ, pháp tắc thiên địa rung chuyển.",
+    "stage_ids": [
+      "stage_10_01",
+      "stage_10_02",
+      "stage_10_03",
+      "stage_10_04",
+      "stage_10_05",
+      "stage_10_06",
+      "stage_10_07",
+      "stage_10_08",
+      "stage_10_09",
+      "stage_10_10"
+    ]
+  },
+  {
+    "id": "arc_thien_ma_xam_lan",
+    "order": 9,
+    "display_name": "Thiên Ma Giá Lâm · Sơ Xâm",
+    "element": "",
+    "description": "Thiên ngoại ma đầu xé khe vị diện, quân tiên phong xâm lấn tiên giới.",
+    "stage_ids": [
+      "stage_9_01",
+      "stage_9_02",
+      "stage_9_03",
+      "stage_9_04",
+      "stage_9_05",
+      "stage_9_06",
+      "stage_9_07",
+      "stage_9_08",
+      "stage_9_09",
+      "stage_9_10"
+    ]
   }
 ]
