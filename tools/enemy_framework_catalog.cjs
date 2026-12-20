@@ -37,7 +37,7 @@ function buildFramework(){
  for (const [id, row] of Object.entries(species)) {
   if (canonicalSpecies[id]?.balance_x) row.balance_x = structuredClone(canonicalSpecies[id].balance_x);
  }
- return {version:2,max_level:200,skill_knockback:{earth_punch:{creep_px:48,boss_px:115},fire_stomp:{creep_px:55,boss_px:130},metal_aftershock_scale:1.8,tiger_setup_scale:0.7,tiger_finisher_scale:3.6,tiger_wave_scale:2.6},boss_interactive_passives:require("../data/c315_boss_interactive_passives.json"),creep_early_level_scale:{factor:0.85,full_through_level:30,restore_at_level:40},boss_element_baselines:require("./c239_role_balance.cjs").baseline.boss_elements,species,skill_atlas,enemy_skill_bindings:native.bindings,native_defaults:native.defaults,loadout_templates:templates};
+ return {version:2,max_level:200,skill_knockback:require("../data/enemy_skill_knockback.json"),boss_interactive_passives:require("../data/c315_boss_interactive_passives.json"),creep_early_level_scale:{factor:0.85,full_through_level:30,restore_at_level:40},boss_element_baselines:require("./c239_role_balance.cjs").baseline.boss_elements,species,skill_atlas,enemy_skill_bindings:native.bindings,native_defaults:native.defaults,loadout_templates:templates};
 }
 function buildPilot(source,{levelOffset=0}={}){
  const {sourceId}=require('./c239_source_id.cjs');

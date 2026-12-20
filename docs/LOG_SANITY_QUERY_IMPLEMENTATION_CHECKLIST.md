@@ -1050,6 +1050,14 @@ Bản thiết kế trong repo khớp byte với bản Downloads khi kiểm tra n
 
 ### 10.5 Hàng đợi công việc tiếp theo
 
+**Đợt tối ưu dung lượng C277 ngày 21/12/2026 — TODO.** [Kế hoạch chi tiết, mẫu đo và điều kiện dừng](C277_LOG_MINIMIZATION_PLAN.md#c277-20261221). Theo dõi tiến độ tại kế hoạch này. Dùng phiếu 10.10 cho từng phép đo và quy tắc rollback 10.8.
+
+| Ưu tiên | Công việc tiếp theo | Bằng chứng cần bàn giao |
+| --- | --- | --- |
+| P0 | Đo phiên bản hiện hành trên DB cô lập, sau đó thử mở rộng nén receipt theo migration 357 | Byte/giao dịch, WAL, CPU, p95, đối chiếu replay trước và sau |
+| P1 | Thử riêng túi chiến đấu, export member và snapshot profile | So sánh tổng disk từng phương án, thử khôi phục sau dọn và khi S3 lỗi |
+| P2 | Đánh giá snapshot trận, index và lưu trữ cho 500/1.000 CCU | Báo cáo SSD 120 GB và S3 200 GB trong 24 tháng, ghi rõ phần chưa đủ dữ liệu |
+
 Nhánh campaign tại v1.85 đã giữ canonical submitted report; ưu tiên tiếp lịch sử policy/eligibility và progress attribution (hash không đủ tái tạo), start progress trước asset locks, writer pouch/consumable có tiêu hao trong ledger, native theo scope/mode/loadout, rồi phối hợp public routing/client restore/sanity. Thứ tự này không thay các yêu cầu baseline/chính sách/retention của G0–G5 bên dưới.
 
 Đây là thứ tự giao việc từ trạng thái bằng chứng hiện tại, không thay thế phụ thuộc giữa các gate. Mỗi gói phải dùng mẫu bàn giao 10.1 và giữ các mục chưa bao phủ ở trạng thái mở.

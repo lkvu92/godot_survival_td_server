@@ -1,0 +1,68 @@
+{
+  "earth_punch": {
+    "creep_px": 48,
+    "boss_px": 115
+  },
+  "fire_stomp": {
+    "creep_px": 55,
+    "boss_px": 130
+  },
+  "metal_aftershock_scale": 1.8,
+  "tiger_setup_scale": 0.7,
+  "tiger_finisher_scale": 3.6,
+  "tiger_wave_scale": 2.6,
+  "late_boss_cap_px": 380,
+  "arc8": {
+    "arc8_ma_quan_a0": {
+      "arc-1": 65
+    },
+    "arc8_ma_quan_s1": {
+      "lane-1": 35,
+      "lane-2": 55,
+      "lane-3": 150
+    },
+    "arc8_ma_quan_s4": {
+      "ring-1": 220
+    },
+    "arc8_ma_vuong_a0": {
+      "arc-1": 45,
+      "arc-2": 95
+    },
+    "arc8_ma_vuong_s1": {
+      "lane-3": 150
+    },
+    "arc8_ma_vuong_s4": {
+      "ring-3": 260
+    },
+    "arc8_ma_quan_s3": {
+      "shield": 160
+    },
+    "arc8_ma_vuong_s3": {
+      "shield": 180
+    }
+  },
+  "arc9": {
+    "DR-B": 75,
+    "DR-1": 140,
+    "DR-2": 160,
+    "DR-3": 220,
+    "DR-4": 180,
+    "EM-B": 85,
+    "EM-1": 145,
+    "EM-2": 200,
+    "EM-3": 250,
+    "EM-4": 180
+  },
+  "arc10": {
+    "DR-B": 95,
+    "DR-1": 175,
+    "DR-2": 200,
+    "DR-3": 270,
+    "DR-4": 220,
+    "EM-B": 105,
+    "EM-1": 180,
+    "EM-2": 250,
+    "EM-3": 310,
+    "EM-4": 220
+  }
+}

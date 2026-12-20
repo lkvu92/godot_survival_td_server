@@ -97,11 +97,11 @@
         "cooldown_ms": 1500,
         "damage_multiplier_bps": 13000,
         "levels": [
-          { "level": 1, "damage_pct_bps": 8000, "max_pierce": 2, "knockback_px": 28, "end_knockback_px": 45, "s5_synergy_bonus_bps": 800 },
-          { "level": 2, "damage_pct_bps": 9000, "max_pierce": 2, "knockback_px": 32, "end_knockback_px": 52, "s5_synergy_bonus_bps": 1000 },
-          { "level": 3, "damage_pct_bps": 10200, "max_pierce": 3, "knockback_px": 36, "end_knockback_px": 60, "s5_synergy_bonus_bps": 1200 },
-          { "level": 4, "damage_pct_bps": 11500, "max_pierce": 3, "knockback_px": 40, "end_knockback_px": 68, "s5_synergy_bonus_bps": 1600 },
-          { "level": 5, "damage_pct_bps": 13000, "max_pierce": 4, "knockback_px": 45, "end_knockback_px": 78, "s5_synergy_bonus_bps": 2000 }
+          { "level": 1, "damage_pct_bps": 8000, "max_pierce": 2, "knockback_px": 45, "end_knockback_px": 45, "s5_synergy_bonus_bps": 800 },
+          { "level": 2, "damage_pct_bps": 9000, "max_pierce": 2, "knockback_px": 55, "end_knockback_px": 52, "s5_synergy_bonus_bps": 1000 },
+          { "level": 3, "damage_pct_bps": 10200, "max_pierce": 3, "knockback_px": 65, "end_knockback_px": 60, "s5_synergy_bonus_bps": 1200 },
+          { "level": 4, "damage_pct_bps": 11500, "max_pierce": 3, "knockback_px": 75, "end_knockback_px": 68, "s5_synergy_bonus_bps": 1600 },
+          { "level": 5, "damage_pct_bps": 13000, "max_pierce": 4, "knockback_px": 85, "end_knockback_px": 78, "s5_synergy_bonus_bps": 2000 }
         ]
       },
       {
@@ -112,11 +112,11 @@
         "cooldown_ms": 8000,
         "damage_multiplier_bps": 21500,
         "levels": [
-          { "level": 1, "buildup_stacks": 3, "radius_px": 190, "knockback_px": 120, "damage_pct_bps": 11000, "stun_chance_bps": 3000, "stun_duration_ms": 1000, "cooldown_ms": 10000 },
-          { "level": 2, "buildup_stacks": 3, "radius_px": 210, "knockback_px": 135, "damage_pct_bps": 13500, "stun_chance_bps": 3000, "stun_duration_ms": 1000, "cooldown_ms": 9500 },
-          { "level": 3, "buildup_stacks": 3, "radius_px": 230, "knockback_px": 150, "damage_pct_bps": 16000, "stun_chance_bps": 3000, "stun_duration_ms": 1000, "cooldown_ms": 9000 },
-          { "level": 4, "buildup_stacks": 3, "radius_px": 250, "knockback_px": 168, "damage_pct_bps": 18500, "stun_chance_bps": 3000, "stun_duration_ms": 1000, "cooldown_ms": 8500 },
-          { "level": 5, "buildup_stacks": 3, "radius_px": 275, "knockback_px": 185, "damage_pct_bps": 21500, "stun_chance_bps": 3000, "stun_duration_ms": 1000, "cooldown_ms": 8000, "priority_interrupt": true }
+          { "level": 1, "buildup_stacks": 3, "radius_px": 190, "knockback_px": 150, "damage_pct_bps": 11000, "stun_chance_bps": 3000, "stun_duration_ms": 1000, "cooldown_ms": 10000 },
+          { "level": 2, "buildup_stacks": 3, "radius_px": 210, "knockback_px": 175, "damage_pct_bps": 13500, "stun_chance_bps": 3000, "stun_duration_ms": 1000, "cooldown_ms": 9500 },
+          { "level": 3, "buildup_stacks": 3, "radius_px": 230, "knockback_px": 200, "damage_pct_bps": 16000, "stun_chance_bps": 3000, "stun_duration_ms": 1000, "cooldown_ms": 9000 },
+          { "level": 4, "buildup_stacks": 3, "radius_px": 250, "knockback_px": 225, "damage_pct_bps": 18500, "stun_chance_bps": 3000, "stun_duration_ms": 1000, "cooldown_ms": 8500 },
+          { "level": 5, "buildup_stacks": 3, "radius_px": 275, "knockback_px": 250, "damage_pct_bps": 21500, "stun_chance_bps": 3000, "stun_duration_ms": 1000, "cooldown_ms": 8000, "priority_interrupt": true }
         ]
       },
       {
@@ -142,11 +142,11 @@
         "cooldown_ms": 20000,
         "damage_multiplier_bps": 18000,
         "levels": [
-          { "level": 1, "radius_px": 220, "slow_bps": 2500, "drop_count": 18, "drop_damage_pct_bps": 2400, "burn_damage_pct_bps": 1400, "burn_duration_ms": 2500, "stun_chance_bps": 2000, "stun_duration_ms": 500 },
-          { "level": 2, "radius_px": 240, "slow_bps": 2500, "drop_count": 18, "drop_damage_pct_bps": 2900, "burn_damage_pct_bps": 1800, "burn_duration_ms": 2500, "stun_chance_bps": 2000, "stun_duration_ms": 500 },
-          { "level": 3, "radius_px": 260, "slow_bps": 2500, "drop_count": 18, "drop_damage_pct_bps": 3400, "burn_damage_pct_bps": 2200, "burn_duration_ms": 3000, "stun_chance_bps": 2000, "stun_duration_ms": 500 },
-          { "level": 4, "radius_px": 280, "slow_bps": 2500, "drop_count": 18, "drop_damage_pct_bps": 4000, "burn_damage_pct_bps": 2700, "burn_duration_ms": 3000, "stun_chance_bps": 2000, "stun_duration_ms": 500 },
-          { "level": 5, "radius_px": 300, "slow_bps": 2500, "drop_count": 18, "drop_damage_pct_bps": 4800, "burn_damage_pct_bps": 3400, "burn_duration_ms": 3000, "stun_chance_bps": 2000, "stun_duration_ms": 500 }
+          { "level": 1, "radius_px": 220, "slow_bps": 2500, "drop_count": 18, "drop_damage_pct_bps": 2400, "burn_damage_pct_bps": 1400, "burn_duration_ms": 2500, "stun_chance_bps": 2000, "stun_duration_ms": 500, "end_knockback_px": 70 },
+          { "level": 2, "radius_px": 240, "slow_bps": 2500, "drop_count": 18, "drop_damage_pct_bps": 2900, "burn_damage_pct_bps": 1800, "burn_duration_ms": 2500, "stun_chance_bps": 2000, "stun_duration_ms": 500, "end_knockback_px": 90 },
+          { "level": 3, "radius_px": 260, "slow_bps": 2500, "drop_count": 18, "drop_damage_pct_bps": 3400, "burn_damage_pct_bps": 2200, "burn_duration_ms": 3000, "stun_chance_bps": 2000, "stun_duration_ms": 500, "end_knockback_px": 110 },
+          { "level": 4, "radius_px": 280, "slow_bps": 2500, "drop_count": 18, "drop_damage_pct_bps": 4000, "burn_damage_pct_bps": 2700, "burn_duration_ms": 3000, "stun_chance_bps": 2000, "stun_duration_ms": 500, "end_knockback_px": 130 },
+          { "level": 5, "radius_px": 300, "slow_bps": 2500, "drop_count": 18, "drop_damage_pct_bps": 4800, "burn_damage_pct_bps": 3400, "burn_duration_ms": 3000, "stun_chance_bps": 2000, "stun_duration_ms": 500, "end_knockback_px": 150 }
         ]
       },
       {
@@ -157,11 +157,11 @@
         "cooldown_ms": 25000,
         "damage_multiplier_bps": 34500,
         "levels": [
-          { "level": 1, "ring_count": 3, "lane_width_px": 115, "tick_interval_ms": 200, "tick_count": 6, "tick_damage_pct_bps": 3400, "pull_to_axis_bps": 10000, "heavy_pull_reduction_bps": 5000, "end_explode_damage_pct_bps": 16500, "end_knockback_px": 70, "end_stun_chance_bps": 5000, "end_stun_duration_ms": 1000 },
-          { "level": 2, "ring_count": 3, "lane_width_px": 125, "tick_interval_ms": 200, "tick_count": 6, "tick_damage_pct_bps": 4000, "pull_to_axis_bps": 10000, "heavy_pull_reduction_bps": 5000, "end_explode_damage_pct_bps": 20000, "end_knockback_px": 78, "end_stun_chance_bps": 6200, "end_stun_duration_ms": 1000 },
-          { "level": 3, "ring_count": 4, "lane_width_px": 135, "tick_interval_ms": 200, "tick_count": 6, "tick_damage_pct_bps": 4800, "pull_to_axis_bps": 10000, "heavy_pull_reduction_bps": 5000, "end_explode_damage_pct_bps": 24000, "end_knockback_px": 86, "end_stun_chance_bps": 7500, "end_stun_duration_ms": 1000 },
-          { "level": 4, "ring_count": 4, "lane_width_px": 148, "tick_interval_ms": 200, "tick_count": 6, "tick_damage_pct_bps": 5600, "pull_to_axis_bps": 10000, "heavy_pull_reduction_bps": 5000, "end_explode_damage_pct_bps": 28500, "end_knockback_px": 95, "end_stun_chance_bps": 8800, "end_stun_duration_ms": 1000 },
-          { "level": 5, "ring_count": 5, "lane_width_px": 160, "tick_interval_ms": 200, "tick_count": 6, "tick_damage_pct_bps": 6600, "pull_to_axis_bps": 10000, "heavy_pull_reduction_bps": 5000, "end_explode_damage_pct_bps": 34500, "end_knockback_px": 105, "end_stun_chance_bps": 10000, "end_stun_duration_ms": 1000 }
+          { "level": 1, "ring_count": 3, "lane_width_px": 115, "tick_interval_ms": 200, "tick_count": 6, "tick_damage_pct_bps": 3400, "pull_to_axis_bps": 10000, "heavy_pull_reduction_bps": 5000, "end_explode_damage_pct_bps": 16500, "end_knockback_px": 160, "end_stun_chance_bps": 5000, "end_stun_duration_ms": 1000 },
+          { "level": 2, "ring_count": 3, "lane_width_px": 125, "tick_interval_ms": 200, "tick_count": 6, "tick_damage_pct_bps": 4000, "pull_to_axis_bps": 10000, "heavy_pull_reduction_bps": 5000, "end_explode_damage_pct_bps": 20000, "end_knockback_px": 200, "end_stun_chance_bps": 6200, "end_stun_duration_ms": 1000 },
+          { "level": 3, "ring_count": 4, "lane_width_px": 135, "tick_interval_ms": 200, "tick_count": 6, "tick_damage_pct_bps": 4800, "pull_to_axis_bps": 10000, "heavy_pull_reduction_bps": 5000, "end_explode_damage_pct_bps": 24000, "end_knockback_px": 240, "end_stun_chance_bps": 7500, "end_stun_duration_ms": 1000 },
+          { "level": 4, "ring_count": 4, "lane_width_px": 148, "tick_interval_ms": 200, "tick_count": 6, "tick_damage_pct_bps": 5600, "pull_to_axis_bps": 10000, "heavy_pull_reduction_bps": 5000, "end_explode_damage_pct_bps": 28500, "end_knockback_px": 280, "end_stun_chance_bps": 8800, "end_stun_duration_ms": 1000 },
+          { "level": 5, "ring_count": 5, "lane_width_px": 160, "tick_interval_ms": 200, "tick_count": 6, "tick_damage_pct_bps": 6600, "pull_to_axis_bps": 10000, "heavy_pull_reduction_bps": 5000, "end_explode_damage_pct_bps": 34500, "end_knockback_px": 320, "end_stun_chance_bps": 10000, "end_stun_duration_ms": 1000 }
         ]
       },
       {
@@ -172,11 +172,11 @@
         "domain_amp_pct": 60,
         "base_damage_resistance_bps": 1000,
         "levels": [
-          { "level": 1, "radius_px": 240, "move_slow_bps": 1500, "resistance_shred": 15, "mark_detonate_interval_ms": 2000, "detonate_damage_pct_bps": 8000, "detonate_stun_chance_bps": 2500, "detonate_stun_duration_ms": 1000, "guaranteed_stun_on_second_detonate": false, "synergy_bonus_bps": 800, "synergy_slots": ["s0", "s3", "s4"] },
-          { "level": 2, "radius_px": 260, "move_slow_bps": 1800, "resistance_shred": 18, "mark_detonate_interval_ms": 2000, "detonate_damage_pct_bps": 10000, "detonate_stun_chance_bps": 3000, "detonate_stun_duration_ms": 1000, "guaranteed_stun_on_second_detonate": false, "synergy_bonus_bps": 1000, "synergy_slots": ["s0", "s3", "s4"] },
-          { "level": 3, "radius_px": 280, "move_slow_bps": 2000, "resistance_shred": 20, "mark_detonate_interval_ms": 2000, "detonate_damage_pct_bps": 12500, "detonate_stun_chance_bps": 3500, "detonate_stun_duration_ms": 1000, "guaranteed_stun_on_second_detonate": true, "synergy_bonus_bps": 1200, "synergy_slots": ["s0", "s3", "s4"] },
-          { "level": 4, "radius_px": 305, "move_slow_bps": 2200, "resistance_shred": 22, "mark_detonate_interval_ms": 2000, "detonate_damage_pct_bps": 15500, "detonate_stun_chance_bps": 4500, "detonate_stun_duration_ms": 1000, "guaranteed_stun_on_second_detonate": true, "synergy_bonus_bps": 1600, "synergy_slots": ["s0", "s3", "s4"] },
-          { "level": 5, "radius_px": 330, "move_slow_bps": 2500, "resistance_shred": 25, "mark_detonate_interval_ms": 2000, "detonate_damage_pct_bps": 19000, "detonate_stun_chance_bps": 5000, "detonate_stun_duration_ms": 1000, "guaranteed_stun_on_second_detonate": true, "synergy_bonus_bps": 2000, "synergy_slots": ["s0", "s3", "s4"] }
+          { "level": 1, "radius_px": 240, "move_slow_bps": 1500, "resistance_shred": 15, "mark_detonate_interval_ms": 2000, "detonate_damage_pct_bps": 8000, "detonate_stun_chance_bps": 2500, "detonate_stun_duration_ms": 1000, "guaranteed_stun_on_second_detonate": false, "synergy_bonus_bps": 800, "synergy_slots": ["s0", "s3", "s4"], "detonate_knockback_px": 40 },
+          { "level": 2, "radius_px": 260, "move_slow_bps": 1800, "resistance_shred": 18, "mark_detonate_interval_ms": 2000, "detonate_damage_pct_bps": 10000, "detonate_stun_chance_bps": 3000, "detonate_stun_duration_ms": 1000, "guaranteed_stun_on_second_detonate": false, "synergy_bonus_bps": 1000, "synergy_slots": ["s0", "s3", "s4"], "detonate_knockback_px": 60 },
+          { "level": 3, "radius_px": 280, "move_slow_bps": 2000, "resistance_shred": 20, "mark_detonate_interval_ms": 2000, "detonate_damage_pct_bps": 12500, "detonate_stun_chance_bps": 3500, "detonate_stun_duration_ms": 1000, "guaranteed_stun_on_second_detonate": true, "synergy_bonus_bps": 1200, "synergy_slots": ["s0", "s3", "s4"], "detonate_knockback_px": 80 },
+          { "level": 4, "radius_px": 305, "move_slow_bps": 2200, "resistance_shred": 22, "mark_detonate_interval_ms": 2000, "detonate_damage_pct_bps": 15500, "detonate_stun_chance_bps": 4500, "detonate_stun_duration_ms": 1000, "guaranteed_stun_on_second_detonate": true, "synergy_bonus_bps": 1600, "synergy_slots": ["s0", "s3", "s4"], "detonate_knockback_px": 100 },
+          { "level": 5, "radius_px": 330, "move_slow_bps": 2500, "resistance_shred": 25, "mark_detonate_interval_ms": 2000, "detonate_damage_pct_bps": 19000, "detonate_stun_chance_bps": 5000, "detonate_stun_duration_ms": 1000, "guaranteed_stun_on_second_detonate": true, "synergy_bonus_bps": 2000, "synergy_slots": ["s0", "s3", "s4"], "detonate_knockback_px": 120 }
         ]
       }
     ],

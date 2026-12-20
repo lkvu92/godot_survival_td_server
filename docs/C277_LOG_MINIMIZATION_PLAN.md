@@ -2,6 +2,40 @@
 
 Trạng thái: IN_PROGRESS / sampling, cold archive và dọn phiên mới đã bật trên develop local ngày 2026-12-10; bốn object lịch sử cũ vẫn thiếu; chưa nghiệm thu production. Căn cứ áp dụng và phân loại G2 phải được người phụ trách pháp lý duyệt trước khi thay đổi thời hạn xóa. Tài liệu này bổ sung [checklist triển khai](LOG_SANITY_QUERY_IMPLEMENTATION_CHECKLIST.md), không thay thế các gate P1–P6.
 
+<a id="c277-20261221"></a>
+## Việc tiếp theo — Đo và tối ưu dung lượng C277 (21/12/2026)
+
+**TODO · Chưa nghiệm thu.** Tiếp nối [hàng đợi 10.5](LOG_SANITY_QUERY_IMPLEMENTATION_CHECKLIST.md#105-hàng-đợi-công-việc-tiếp-theo). Mục tiêu thử nghiệm là giảm 20–35% byte dữ liệu dòng trên cùng workload. Đánh giá riêng dung lượng SSD, WAL phát sinh và S3 lưu giữ. Không cộng tỷ lệ tiết kiệm giữa các thử nghiệm có chung payload. Giữ nguyên bằng chứng tài sản, hash quyết định, audit, chi tiết bất thường và chính sách sampling.
+
+### Mẫu tham chiếu và giới hạn
+
+Đo chỉ đọc trên develop, một tài khoản ngày 20/12/2026 theo giờ Việt Nam. Tổng khoảng 2,22 MB dữ liệu dòng, trong đó observation khoảng 11,5 KB (0,52%). Có 72 phiên Campaign nhiều độ khó và 719 lượt quét. Đây là ngày hoạt động cao. Dùng mẫu này để chọn việc ưu tiên. Khi đo lại phải chốt cùng thời điểm cho mọi bảng, ghi phiên bản runtime, migration, codec và tuổi receipt. Không đưa email, token hay JSON người chơi vào báo cáo.
+
+| Quan sát | Ý nghĩa khi lập phép thử |
+| --- | --- |
+| 5 trận Legend cuối, khoảng 19,27 KB/trận gồm túi và giao dịch liên quan | Mẫu nhỏ. Ghép theo ID phiên, operation và scope khi đo lại. Báo riêng bản ghi chỉ ghép được theo thời gian. |
+| 4 lô quét nhanh 66 lượt Legend, khoảng 13 KB/lô | Đếm lượt bằng vé bị trừ. Đo riêng quét theo thời gian, hủy và kết thúc ngay. |
+| 36 payload chưa nén, 558.517 B xuống 341.312 B khi thử codec 357 | Tiết kiệm thử 217.205 B trước chi phí ghi thật. Chưa xác nhận mức giảm disk hay WAL. |
+| 579 dòng ledger khoảng 134 KB, export member 359 KB gồm 234 KB payload_text | Kiểm tra thời gian hai bản cùng tồn tại và phụ thuộc của reader trước khi đổi schema. |
+
+### Trình tự thực hiện
+
+- [ ] **P0.1 · DBA và QA — Chốt đường cơ sở trước khi thay writer.** Dựng hai DB cô lập cùng phiên bản, cấu hình, dữ liệu đầu vào và trạng thái đầu kỳ. Dùng dữ liệu ẩn danh. Chạy tối thiểu ba lượt mỗi kịch bản, cùng số giao dịch và retry. Tách tải nền, migration, seed và bảo trì. Ghi số mẫu, trung vị và khoảng dao động. Chốt ngưỡng CPU, p95 ghi và replay theo SLO trước khi đánh giá.
+  - Mẫu ngày gồm 249 thể lực theo C362 và 420 thể lực theo giả định vận hành. Với 420, thử 140 trận, 20 trận + 120 lượt quét và 140 lượt quét. Tách nhóm cấp thấp, Lv50, Lv99, inventory lớn, dùng vật phẩm liên tục, bỏ trận, nhận thư lô và ngày nâng cấp nhiều.
+  - Đo từng RPC bằng chênh lệch trước/sau của pg_stat_wal.wal_bytes trên cụm cô lập, trừ lượt chạy nền cùng thời lượng. Ghi checkpoint, WAL nén thực lưu, CPU và p95. Đo pg_table_size gồm TOAST, pg_indexes_size và pg_total_relation_size theo partition, tính catalog dùng chung một lần. Tách byte dòng, trang đã cấp phát và không gian tái sử dụng sau vacuum.
+- [ ] **P0.2 · Backend và DBA — Mở rộng thử nghiệm nén receipt.** Rà trigger thực chạy của [migration 357](../migrations/357_tower_talisman_receipt_compression.sql). Thử use_consumable trước, sau đó talisman_action, checkin_claim, tribulation_start và tribulation_finish. Giữ điều kiện payload từ 1.024 B và chỉ nén nếu tiết kiệm trên 100 B. Dùng migration mới, đọc được cả hai định dạng. Kiểm tra JSON, hash và replay sau giao dịch khác, retry đồng thời qua hai node, retry khác nội dung, export và prune. Đổi CPU nén/giải nén lấy mức giảm disk đo được.
+- [ ] **P1.1 · Backend và QA — Túi chiến đấu.** Lặp lại mẫu reserve/close ở đợt 2 bên dưới trên schema thật. So nén độc lập với inventory gốc + delta có thứ tự. Fallback khi thiếu base hoặc delta lớn hơn. Thử item trùng ID, đổi vị trí, instance, mất mạng, bỏ trận và prune lệch thứ tự. Kiểm số lượng hoàn, ledger, replay và giải phóng tham chiếu cuối. Tính cả chi phí đọc lại snapshot.
+- [ ] **P1.2 · Data và vận hành — Export member.** Đo backlog theo ngày, hold, quarantine, tuần đã retire và lý do chưa dọn. Ưu tiên khắc phục backlog hợp lệ trước khi đổi cấu trúc. Thử metadata + checksum trên bản sao sau khi archive verified. Cập nhật thử [reader](../tools/logging_archive_query.py) và compaction để đối chiếu tập khóa, payload và checksum. Giả lập S3 mất kết nối, thiếu object, sai hash và batch trùng. Phải chặn dọn khi thiếu bằng chứng. Đo thêm số GET, byte tải và p95 tra cứu sau khi bỏ nguồn nóng.
+- [ ] **P1.3 · Backend — Snapshot profile dùng chung.** So với P0.2 đã nén. Trên 20 receipt use_consumable, tách sweep chỉ giảm thêm khoảng 17 KB trước index. Thử nhóm trường ít đổi, giữ số dư lịch sử riêng và kiểm thử cạnh tranh tạo/xóa tham chiếu như migration 343. Bỏ phương án nếu catalog, khóa và index triệt tiêu lợi ích. Thay đổi response retry cần contract riêng.
+- [ ] **P2.1 · DBA và Backend — Snapshot trận và index.** Kiểm tra pack hiện có trước khi tách leveling. Dựng lại trận trước và sau publish sau khi phục hồi từ kho lạnh. Rà index theo truy vấn thực tế, kế hoạch thực thi và thời điểm reset thống kê. Đo p95 truy vấn CS, replay và export. Giữ ràng buộc unique chống trùng, độ bền giao dịch và khả năng khôi phục WAL.
+- [ ] **P2.2 · Vận hành và QA — Nghiệm thu dung lượng.** Thử dữ liệu trải qua ít nhất 21 ngày trên DB cô lập, theo dõi qua biên tuần và một lượt dọn đủ điều kiện. Kiểm receipt 7 ngày, phiên terminal 14 ngày, ledger theo tuần đủ tuổi, operation sau retire và export member theo guard. Đo tuổi bản ghi lâu nhất, backlog, tốc độ dọn, đỉnh disk trước dọn và mức ổn định sau dọn. Không mặc định mọi bảng biến mất sau 14 ngày.
+  - Lập kịch bản 500 và 1.000 CCU đỉnh. Dùng CCU trung bình × 24 / giờ online trung bình mỗi DAU để suy DAU. Ghi rõ giả định và kiểm tra số trận có phù hợp thời gian online. Đo tải đồng thời riêng với mô phỏng lưu trữ.
+  - SSD cần tính DB nền, log nóng gồm index/TOAST, pg_wal tại chỗ, spool, bảo trì và dự phòng. S3 tính Parquet, manifest, bản chồng khi compaction, version cũ, backup và WAL nén theo thời hạn giữ riêng. Tránh cộng lại WAL thô đã phát sinh vào disk lưu giữ. Báo cáo tháng 1, 12, 24 và kịch bản worker dừng 24 giờ. Kết luận riêng cho SSD 120 GB và S3 200 GB, nêu phần dư hoặc thiếu và độ nhạy theo tỷ lệ quét.
+
+### Điều kiện bàn giao và rollback
+
+Mỗi bước lưu báo cáo ẩn danh tại `docs/reports/C277_<buoc>_<YYYYMMDD>.md` theo phiếu 10.10, gồm lệnh tái lập, số liệu trước/sau, giới hạn mẫu và quyết định triển khai hoặc dừng. Chỉ mở writer từng nhóm sau khi xác nhận 0 sai lệch JSON/hash/số dư, 0 cấp hoặc hoàn trùng, 0 mất tham chiếu, export/restore đạt và p95, CPU trong ngưỡng đã chốt. Nếu thất bại, dừng writer mới, giữ decoder cho dữ liệu đã ghi, ngừng dọn nguồn liên quan và đối soát lại. Chưa bật thay đổi production dựa trên số đo thử nén.
+
 ## Kế hoạch sau migration 342 và receipt Campaign v2 — 14/12/2026
 
 **Trạng thái triển khai.** Mẫu Lv50 lúc 10:12–10:35 giờ Việt Nam có 4 trận Legend, 3 thư và 95.867 B dữ liệu dòng. Đợt 1 đã áp dụng migration 343 trên develop. Đợt 2–3 đang chờ triển khai và nghiệm thu riêng.

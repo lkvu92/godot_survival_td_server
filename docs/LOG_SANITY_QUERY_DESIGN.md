@@ -351,6 +351,8 @@ Sau khi bỏ sanity log riêng và không ghi trận dở dang:
 
 ## 11. Thứ tự triển khai
 
+**Việc tiếp theo (21/12/2026)** — [Hàng đợi 10.5](LOG_SANITY_QUERY_IMPLEMENTATION_CHECKLIST.md#105-hàng-đợi-công-việc-tiếp-theo) · [Kế hoạch đo và tối ưu receipt, WAL, index và S3](C277_LOG_MINIMIZATION_PLAN.md#c277-20261221).
+
 1. Đo bảng/index/WAL, tốc độ tăng dữ liệu, p95/p99 API và event rate tải đỉnh. Lập danh sách mọi RPC/worker đổi tài sản, phân loại A/B/C, chốt retention và phạm vi retry.
 2. Chốt transaction adapter theo runtime/phiên bản Nakama thực tế. Tạo resource_operation không partition (request_hash, kết quả, trạng thái, scope user/server/generation), resource_ledger partition theo op_date và index. Kiểm thử rollback, retry đồng thời, cùng ID khác payload và retry sau archive. Metadata operation_id trong wallet không tự tạo unique constraint; phải chứng minh chống replay của adapter.
 3. Gắn operation/ledger vào tất cả đường đổi tài sản: tiền, shop, mail, thưởng trận, gift code, refund, admin. Thiết lập opening balance/cutover và đối soát trước khi tuyên bố truy vết đầy đủ. Đường Storage/outbox rời rạc chưa đạt tầng A.
