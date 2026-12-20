@@ -1,7 +1,7 @@
-/* Catalog integrity against pre-migration seed; no player data or DB writes. */
+/* Catalog integrity against current stage seed; no player data or DB writes. */
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),vm=require('node:vm');
 const data=path.resolve(__dirname,'../data'),read=n=>JSON.parse(fs.readFileSync(path.join(data,n+'.json'),'utf8'));
-const original=read('stages'),enemies=Object.fromEntries(read('enemies').map(x=>[x.id,x])),catalog=read('progression').enemy_framework;
+const original=read('stages'),catalog=read('progression').enemy_framework;
 const ranges={2:[[10,20],[10,20]],3:[[20,30],[15,30]],4:[[30,40],[25,40]],5:[[40,50],[35,50]],6:[[50,60],[45,60]],7:[[55,65],[55,65]]};
 const roleValues=require('../data/c239_role_baselines.json').roles;
 let stages=0,waves=0,entries=0;
@@ -10,7 +10,9 @@ for(let order=2;order<=7;order++){
  assert.deepEqual(order<=5?module.build():module.build(order),migration,'authored migration reproducible');assert.equal(migration.stages.length,10);
  for(const [id,species]of Object.entries(migration.species)){const actual={...catalog.species[id]};delete actual.presentation_variants;assert.deepEqual(actual,species);assert(!species.elements&&!species.skills&&!species.element);for(const stat of ['hp','atk','def','move_speed','attack_speed','attack_range'])assert(Number.isFinite(species.base_attributes[stat])&&Number.isFinite(species.growth_per_level[stat]));}
  for(const [stageIndex,stage] of migration.stages.entries()){stages++;const policy=require('../tools/c239_role_balance.cjs');const expected=policy.stageLevel(ranges[order][0],stageIndex+1);assert.equal(stage.level,expected);assert.equal(stage.stage_rules.required_user_level,policy.gateLevel(ranges[order][1],stageIndex+1));const old=original.find(s=>s.id===stage.id);assert(old&&old.arc_id===migration.arc_id);assert.equal(stage.waves.length,old.waves.length);assert.equal(stage.stage_rules.campaign_arc_order,order);
-  for(const [i,w]of stage.waves.entries()){waves++;assert.equal(w.entries.length,old.waves[i].entries.length);for(const [j,e]of w.entries.entries()){entries++;const prior=old.waves[i].entries[j];assert.equal(e.count,prior.count);assert.equal(e.interval,prior.interval);assert.equal(e.start_delay,prior.start_delay||0);assert.equal(e.exp,prior.modifiers?.exp??enemies[prior.enemy_id].reward.exp);assert(!e.modifiers);assert(catalog.species[e.species_id]);
+  for(const [i,w]of stage.waves.entries()){waves++;assert.equal(w.entries.length,old.waves[i].entries.length);for(const [j,e]of w.entries.entries()){entries++;const prior=old.waves[i].entries[j];assert.equal(e.count,prior.count);assert.equal(e.interval,prior.interval);assert.equal(e.start_delay,prior.start_delay||0);assert.equal(e.species_id,prior.species_id,stage.id);
+   assert.equal(e.presentation_id,prior.presentation_id,stage.id);
+   assert.equal(e.exp,prior.exp,stage.id);assert(!e.modifiers);assert(catalog.species[e.species_id]);
    const expectedLevel=stage.level;assert.equal(e.level,expectedLevel);assert.equal(e.difficulty_overrides.epic.level,expectedLevel+3);assert.equal(e.difficulty_overrides.legend.level,expectedLevel+5);const role=catalog.species[e.species_id].role;if(!e.boss){
     const species=catalog.species[e.species_id],snowMage=e.species_id==='a2_snow_mage';
     if(snowMage)assert.equal(species.growth_per_level.attack_speed,0);
@@ -33,3 +35,45 @@ for(const skill of Object.values(catalog.skill_atlas)){
 const box=vm.createContext({});vm.runInContext(fs.readFileSync(path.join(data,'../nakama/data/modules/build/seed.js'),'utf8'),box);const validate=vm.runInContext('validateEnemyFrameworkCatalog',box);assert.equal(validate(catalog),'');
 const invalid=structuredClone(catalog),template=Object.values(invalid.loadout_templates)[0],element=Object.keys(template)[0];template[element].push({skill_id:'missing_skill',level:1,slot:'attack_skill'});assert.notEqual(validate(invalid),'','server rejects missing template skills');
 console.log(`PASS C239 campaign: ${stages} stages, ${waves} waves, ${entries} entries; independent species, preserved schedule/EXP, fixed-element atlas and early/late arc policies`);
+
+// Later arcs publish their own species catalogs outside progression.enemy_framework.
+const resistance = read('c306_boss_resistance').skill;
+const visuals = new Set(read('enemies').map(enemy => enemy.id));
+for (const order of [8, 9, 10]) {
+    const authored = read(order === 8 ? 'c287_ma_uyen_authoring' : 'c301_thien_ma_authoring');
+    const campaign = original.filter(stage => stage.stage_rules?.campaign_arc_order === order);
+    assert.equal(new Set(campaign.map(stage => stage.id)).size, 10);
+    assert.equal(campaign.length, 10);
+    for (const stage of campaign) {
+        const source = authored.stages.find(row => row.id === stage.id);
+        assert(source && source.arc_id === stage.arc_id, stage.id);
+        assert.equal(stage.waves.length, source.waves.length);
+        for (const [i, wave] of stage.waves.entries()) {
+            const expected = source.waves[i].entries;
+            assert.equal(wave.entries.length, expected.length);
+            for (const [j, entry] of wave.entries.entries()) {
+                const at = stage.id + '/wave ' + (i+1) + '/entry ' + (j+1);
+                assert(Object.hasOwn(authored.species, entry.species_id), at + ': ' + entry.species_id);
+                assert(visuals.has(authored.species[entry.species_id].visual_definition_id), at);
+                const atlas = authored.skills ?? authored.skill_designs;
+                for (const mode of [entry, ...Object.values(entry.difficulty_overrides)]) {
+                    for (const ref of mode.skills) {
+                        assert(Object.hasOwn(atlas, ref.skill_id) ||
+                            (entry.boss && ref.skill_id === resistance.id), at + ': ' + ref.skill_id);
+                    }
+                }
+                for (const key of ['species_id', 'boss', 'level', 'count', 'interval', 'start_delay', 'exp']) {
+                    assert.equal(entry[key], expected[j][key], at + ': ' + key);
+                }
+                entries++;
+            }
+            waves++;
+        }
+        stages++;
+    }
+}
+const {sourceId} = require('../tools/c239_source_id.cjs');
+assert.equal(sourceId({enemy_id:'legacy'}, {}, 'fixture'), 'legacy');
+assert.throws(() => sourceId({species_id:'missing',enemy_id:'legacy'}, {}, 'fixture'), /unknown species_id/);
+assert.throws(() => sourceId({species_id:'a2_snow_mage',presentation_id:'unknown'}, catalog.species, 'fixture'), /invalid presentation_id/);
+console.log('PASS Arc 2-10: ' + stages + ' stages, ' + waves + ' waves, ' + entries + ' entries');

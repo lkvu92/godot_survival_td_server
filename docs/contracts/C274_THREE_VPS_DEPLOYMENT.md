@@ -1,6 +1,8 @@
 # C274 Three VPS deployment and recovery
 
-Version: 1.3.0 | Status: IN_PROGRESS | Updated: 2026-12-15
+Version: 1.3.1 | Status: IN_PROGRESS | Updated: 2026-12-20
+
+See [sandbox ingress](../../deployment/nginx/sandbox/README.md) for start, observation, checks and rollback.
 
 ## Scope and authority
 
@@ -40,6 +42,7 @@ Verifier-to-Nakama, identity-to-Nakama, private verification/Google-proof and sw
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.3.1 | 2026-12-20 | Sandbox Docker Nginx on loopback. Preserve game 7350/8350, gateway 8787 and identity 18083/28083. Only trusted Tunnel IP forwarded on HTTP and WS handshake. Observe traffic with bounded local retention. No new public RPC or offline fallback. |
 | 1.3.0 | 2026-12-15 | Optional WORKER_REDIS_USERNAME selects Redis ACL AUTH with REDIS_PASSWORD on all three schedulers. Empty username preserves legacy AUTH. Named authentication requires endpoint and password and never retries as default. No RPC, gameplay or offline changes. |
 | 1.2.3 | 2026-12-15 | On lost initial confirmation, attempt one bounded release with the provisional token. Never dispatch on an ambiguous response. Keep heartbeat failure handling separate because a job can already be in flight. |
 | 1.2.2 | 2026-12-15 | First acquire a provisional SET NX PX lease capped at one socket timeout. Require atomic token and positive TTL validation before extending to full TTL and dispatching work. |

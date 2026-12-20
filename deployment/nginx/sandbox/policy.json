@@ -1,0 +1,7 @@
+{
+  "node_rps": 500, "node_burst": 200, "node_connections": 2000,
+  "auth": {"ip_rps": 3, "node_rps": 60, "burst": 12, "connections": 12, "body_bytes": 65536},
+  "ws": {"ip_rps": 5, "node_rps": 100, "burst": 20, "connections": 100, "body_bytes": 65536},
+  "rpc": {"ip_rps": 60, "node_rps": 400, "burst": 120, "connections": 80, "body_bytes": 8388608},
+  "other": {"ip_rps": 30, "node_rps": 200, "burst": 60, "connections": 40, "body_bytes": 8388608}
+}

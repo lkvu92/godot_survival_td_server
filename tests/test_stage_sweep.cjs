@@ -131,7 +131,8 @@ const fragmentStages = campaignLevels.filter(level => {
 });
 assert.deepEqual(
     fragmentStages.map(level => level.stage_id + '/' + level.level_id).sort(),
-    Array.from({length: 7}, (_, index) => ['05','10'].map(suffix=>'stage_' + (index + 1) + '_' + suffix + '/legend')).flat()
+    [1,2,3,4,5,6,7,9,10].flatMap(order => ['05','10'].map(suffix =>
+        'stage_' + order + '_' + suffix + '/legend')).sort()
 );
 for(const [roll,expected]of [[0,0],[.249999,0],[.25,1],[.849999,1],[.85,2],[.999999,2]])assert.equal(fn('stageTicketQuantity')(previewNk,roll),expected);
 console.log('PASS completion loot: authored fragment preview probabilities, difficulty exclusions, exact ticket boundaries');

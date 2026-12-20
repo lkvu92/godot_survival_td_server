@@ -5,6 +5,8 @@ const root = path.resolve(__dirname, '..');
 const read = name => JSON.parse(fs.readFileSync(path.join(root, 'data', `${name}.json`), 'utf8'));
 const arcs = read('arcs');
 const stages = read('stages');
+const {sourceId: resolveVisual} = require('../tools/c239_source_id.cjs');
+const species = read('progression').enemy_framework.species;
 const enemies = new Map(read('enemies').map(enemy => [enemy.id, enemy]));
 const arc2 = arcs.find(arc => arc.order === 2);
 const iceGolem = enemies.get('ice_golem');
@@ -16,7 +18,7 @@ for (const order of [1, 3, 4, 5]) {
   assert.ok(arc, `Missing Arc order ${order}`);
   assert.equal(arc.enemy_visual_scale_multiplier, 1.6, `Arc ${order} creeps must render 20% smaller`);
   const enemyIds = new Set();
-  for (const stage of stages.filter(stage => stage.arc_id === arc.id)) for (const wave of stage.waves) for (const entry of wave.entries) enemyIds.add(entry.enemy_id);
+  for (const stage of stages.filter(stage => stage.arc_id === arc.id)) for (const wave of stage.waves) for (const entry of wave.entries) enemyIds.add(resolveVisual(entry,species,stage.id));
   for (const enemyId of enemyIds) {
     const enemy = enemies.get(enemyId);
     assert.ok(enemy, `Arc ${order} references ${enemyId}`);

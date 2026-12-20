@@ -5,8 +5,18 @@ const vm = require('node:vm');
 
 const context = vm.createContext({ beforeSingleLogin: (_ctx, _logger, _nk, req) => req });
 vm.runInContext(fs.readFileSync(path.join(__dirname, '../nakama/data/modules/build/account_identity.js'), 'utf8'), context);
+const hooks = fs.readFileSync(path.join(__dirname, '../nakama/data/modules/build/account_link.js'), 'utf8');
+vm.runInContext(hooks.slice(hooks.indexOf('function gameRate('), hooks.indexOf('function beforeDeviceRate(')), context);
 const before = vm.runInContext('identityBeforeGoogle', context);
 const ctx = { env: { ACCOUNT_IDENTITY_ENABLED: 'true' } };
+
+for (const [decision,code] of [['limit',8],['unavailable',14]]) {
+    const nk={httpRequest(url){
+        assert.ok(url.endsWith('/game-rate'));
+        return {code:200,body:JSON.stringify({decision,retry_after:3})};
+    }};
+    assert.throws(()=>before({env:{...ctx.env,GAME_RATE_MODE:'enforce'}},{},nk,{account:{}}),e=>e.code===code);
+}
 
 function signIn({ linked = false, email = 'Owner@Gmail.com', owners = [false], reserve = true, create = false }) {
     const calls = [];

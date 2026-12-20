@@ -2541,7 +2541,8 @@ function characterRuntime(base, context) {
   const observed = {};
   const identity = (ref) => (ref.userId || context.accountId) + "/" + ref.collection + "/" + ref.key;
   const encode = (ref, write) => {
-    if (!allowed(ref.collection)) throw new Error("Unregistered Storage collection: " + ref.collection);
+    const accountProfile = !write && ref.collection === "compliance_activation" && ref.key === "profile" && ref.userId === context.accountId;
+    if (!accountProfile && !allowed(ref.collection)) throw new Error("Unregistered Storage collection: " + ref.collection);
     const userId = ref.userId || context.accountId;
     if (write && userId !== context.accountId) throw new Error("Cross-account character write");
     return Object.assign(
@@ -7204,14 +7205,14 @@ function eventRequirements(campaign, profile) {
   };
 }
 function eventProfileComplete(compliance) {
-  return compliance.is_verified === true && String(compliance.full_name || "").length >= 2 && String(compliance.birth_date || "").length > 0 && String(compliance.id_number || "").length > 0 && String(compliance.phone_number || "").length >= 8 && String(compliance.email || "").indexOf("@") > 0;
+  return compliance.is_phone_verified === true;
 }
 function eventQuestProgress(quest, state, profile, compliance) {
   const id = String(quest.quest_id || "");
   const type = String(quest.type || "");
   let value = Math.max(0, Number(eventObject(state.progress)[id] || 0));
   if (type === "user_level_reached") value = Math.max(value, Number(profile.level || 1));
-  if (type === "profile_complete") value = Math.max(value, eventProfileComplete(compliance) ? 1 : 0);
+  if (type === "profile_complete") value = eventProfileComplete(compliance) ? 1 : 0;
   return value;
 }
 function eventRewardTracks(quest) {
@@ -7444,14 +7445,14 @@ const eventList = (ctx, _logger, nk, _payload) => {
   const now = Date.now();
   const base = nk.storageRead([
     { collection: "player_profiles", key: "main", userId: ctx.userId },
-    { collection: "player_compliance_profiles", key: "profile", userId: ctx.userId }
+    { collection: "compliance_activation", key: "profile", userId: ctx.userId }
   ]);
   const profileObject = base.find((entry) => entry.collection === "player_profiles");
   if (!profileObject) return JSON.stringify({ success: false, message: "H\u1ED3 s\u01A1 ng\u01B0\u1EDDi ch\u01A1i ch\u01B0a kh\u1EA3 d\u1EE5ng" });
   const profile = eventObject(profileObject.value);
   profile.vip = readVipProgress(nk, ctx.userId, monetizationMode(ctx)).level;
-  const complianceObject = base.find((entry) => entry.collection === "player_compliance_profiles");
-  const compliance = complianceObject ? eventObject(complianceObject.value) : {};
+  const complianceObject = base.find((entry) => entry.collection === "compliance_activation");
+  const compliance = complianceObject && complianceVerifiedForAccount(ctx, complianceObject.value) ? eventObject(complianceObject.value) : {};
   const activeEvents = [];
   const upcomingEvents = [];
   for (const campaign of eventDefinitions(nk)) {
@@ -7548,17 +7549,17 @@ function eventClaimPlan(ctx, nk, payload, operation) {
   const objects = nk.storageRead([
     { collection: "player_profiles", key: "main", userId: ctx.userId },
     { collection: "player_inventory", key: "items", userId: ctx.userId },
-    { collection: "player_compliance_profiles", key: "profile", userId: ctx.userId }
+    { collection: "compliance_activation", key: "profile", userId: ctx.userId }
   ]);
   const profileObject = objects.find((entry) => entry.collection === "player_profiles");
   const inventoryObject = objects.find((entry) => entry.collection === "player_inventory");
-  const complianceObject = objects.find((entry) => entry.collection === "player_compliance_profiles");
+  const complianceObject = objects.find((entry) => entry.collection === "compliance_activation");
   if (!profileObject || !inventoryObject) return JSON.stringify({ success: false, message: "D\u1EEF li\u1EC7u ng\u01B0\u1EDDi ch\u01A1i ch\u01B0a \u0111\u1EA7y \u0111\u1EE7" });
   const profile = eventObject(profileObject.value);
   profile.vip = readVipProgress(nk, ctx.userId, monetizationMode(ctx)).level;
   const inventory = eventObject(inventoryObject.value);
   const items = Array.isArray(inventory.items) ? inventory.items : [];
-  const compliance = complianceObject ? eventObject(complianceObject.value) : {};
+  const compliance = complianceObject && complianceVerifiedForAccount(ctx, complianceObject.value) ? eventObject(complianceObject.value) : {};
   const requirements = eventRequirements(campaign, profile);
   if (!requirements.eligible) return JSON.stringify({ success: false, message: "Ch\u01B0a \u0111\u1EE7 \u0111i\u1EC1u ki\u1EC7n tham gia s\u1EF1 ki\u1EC7n" });
   const quest = campaign.quests.find((entry) => String(entry.quest_id || "") === questId);
@@ -10385,7 +10386,7 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
     { collection: "player_heroes", key: "states", userId: ctx.userId },
     { collection: "player_inventory", key: "items", userId: ctx.userId },
     { collection: "player_settings", key: "prefs", userId: ctx.userId },
-    { collection: "player_compliance_profiles", key: "profile", userId: ctx.userId },
+    { collection: "compliance_activation", key: "profile", userId: ctx.userId },
     { collection: "player_stage_runs", key: "active", userId: ctx.userId }
   ];
   let objects = nk.storageRead(reads);
@@ -10421,8 +10422,8 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
       case "player_settings":
         result.settings = obj.value;
         break;
-      case "player_compliance_profiles":
-        result.compliance_profile = obj.value;
+      case "compliance_activation":
+        result.compliance_profile = compliancePublicProfile(obj.value);
         break;
       case "player_stage_runs":
         activeRunObject = obj;
@@ -10661,59 +10662,19 @@ const saveComplianceProfile = (ctx, logger, nk, payload) => {
   if (!ctx.userId) {
     return JSON.stringify({ success: false, message: "Unauthorized" });
   }
-  let data = {};
-  try {
-    data = JSON.parse(payload || "{}");
-  } catch (e) {
-    return JSON.stringify({ success: false, message: "Invalid payload JSON" });
-  }
-  const fullName = String(data.full_name || "").trim().slice(0, 100);
-  const birthDate = String(data.birth_date || "").trim().slice(0, 30);
-  const idNumber = String(data.id_number || "").trim().slice(0, 30);
-  const phoneNumber = String(data.phone_number || "").replace(/[\s.-]/g, "").replace(/^\+84/, "0");
-  if (phoneNumber && !/^0[35789]\d{8}$/.test(phoneNumber)) {
-    return JSON.stringify({ success: false, message: "Ch\u1EC9 h\u1ED7 tr\u1EE3 s\u1ED1 di \u0111\u1ED9ng Vi\u1EC7t Nam h\u1EE3p l\u1EC7." });
-  }
-  const email = String(data.email || "").trim().slice(0, 120);
-  const complianceData = {
-    user_id: ctx.userId,
-    full_name: fullName,
-    birth_date: birthDate,
-    id_number: idNumber,
-    phone_number: phoneNumber,
-    email,
-    is_verified: fullName.length >= 2 && phoneNumber.length >= 8,
-    updated_at: Math.floor(Date.now() / 1e3)
-  };
-  nk.storageWrite([
-    {
-      collection: "player_compliance_profiles",
-      key: "profile",
-      userId: ctx.userId,
-      value: complianceData,
-      permissionRead: 1,
-      permissionWrite: 0
-    }
-  ]);
-  if (eventProfileComplete(complianceData)) {
-    eventRecord(nk, ctx.userId, "profile_complete", 1, {}, `profile:${complianceData.updated_at}`);
-  }
-  return JSON.stringify({
-    success: true,
-    profile: complianceData
-  });
+  return JSON.stringify({ success: false, reason: "OTP_REQUIRED", message: "Vui l\xF2ng c\u1EADp nh\u1EADt h\u1ED3 s\u01A1 qua x\xE1c th\u1EF1c s\u1ED1 \u0111i\u1EC7n tho\u1EA1i." });
 };
 const getComplianceProfile = (ctx, logger, nk, _payload) => {
   if (!ctx.userId) {
     return JSON.stringify({ success: false, message: "Unauthorized" });
   }
   const objects = nk.storageRead([
-    { collection: "player_compliance_profiles", key: "profile", userId: ctx.userId }
+    { collection: "compliance_activation", key: "profile", userId: ctx.userId }
   ]);
   if (objects.length > 0 && objects[0].value) {
     return JSON.stringify({
       success: true,
-      profile: objects[0].value
+      profile: compliancePublicProfile(objects[0].value)
     });
   }
   return JSON.stringify({
@@ -10808,6 +10769,7 @@ function identityReleaseSignup(nk, email, owner) {
   nk.sqlExec("DELETE FROM account_identity_signup_reservations WHERE email=$1 AND owner=$2", [email, owner]);
 }
 function identityBeforeGoogle(ctx, logger, nk, req) {
+  loginRate(ctx, nk, "google", req);
   if (identityEnabled(ctx)) {
     const proof = nk.httpRequest(
       "http://account-identity:8080/account/internal/google-proof",
@@ -10881,6 +10843,7 @@ const accountIdentityStatus = (ctx, _l, nk) => {
     generation: a.generation,
     character_server_count: Number(characters[0].count),
     no_ads_active: !!entitlement.length && !!entitlement[0].active,
+    profile_prompt_due: compliancePromptDue(ctx, nk),
     deletion_policy: deletionPresentation,
     verification_required: identityEnabled(ctx) && !!a.has_password && !a.google_id && !a.verified
   });
@@ -10958,6 +10921,46 @@ function createSingleLoginTable(nk) {
         generation TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )`, []);
 }
+function gameRate(ctx, nk, kind, id, request) {
+  const mode = ctx.env && ctx.env.GAME_RATE_MODE;
+  if (mode !== "observe" && mode !== "enforce") return 0;
+  const account = request && request.account || {};
+  const vars = kind === "rpc" ? ctx.vars : account.vars;
+  let wait = -1;
+  try {
+    const reply = nk.httpRequest(
+      "http://account-identity:8080/account/internal/game-rate",
+      "POST",
+      { "Content-Type": "application/json", "Authorization": "Bearer " + ctx.env.ACCOUNT_IDENTITY_SECRET },
+      JSON.stringify({
+        kind,
+        id,
+        transport: ctx.sessionId ? "ws" : "http",
+        user: ctx.userId,
+        ip: ctx.clientIp,
+        device: vars && vars.installation_id,
+        email: account.email
+      }),
+      250
+    );
+    if (reply.code === 200) {
+      const result = JSON.parse(reply.body);
+      if (result.decision === "allow" || result.decision === "local") wait = 0;
+      if (result.decision === "limit") wait = Math.max(1, Number(result.retry_after) || 1);
+    }
+  } catch (_error) {
+  }
+  return mode === "enforce" ? wait : 0;
+}
+function loginRate(ctx, nk, kind, request) {
+  const wait = gameRate(ctx, nk, kind, "", request);
+  if (wait > 0) throw { code: 8, message: "RATE_LIMIT " + wait };
+  if (wait < 0) throw { code: 14, message: "OVERLOADED" };
+}
+function beforeDeviceRate(ctx, logger, nk, request) {
+  loginRate(ctx, nk, "device", request);
+  return beforeSingleLogin(ctx, logger, nk, request);
+}
 function beforeSingleLogin(_ctx, _logger, nk, request) {
   if (identityRestoreBlocked(nk)) throw Error("M\xE1y ch\u1EE7 \u0111ang \u0111\u1ED1i so\xE1t d\u1EEF li\u1EC7u kh\xF4i ph\u1EE5c. \u0110\u1EA1o h\u1EEFu vui l\xF2ng th\u1EED l\u1EA1i sau.");
   if (request && request.account) {
@@ -10966,9 +10969,11 @@ function beforeSingleLogin(_ctx, _logger, nk, request) {
   return request;
 }
 function beforeSingleLoginEmail(ctx, logger, nk, request) {
+  loginRate(ctx, nk, "email", request);
   return beforeSingleLogin(ctx, logger, nk, beforeEmailPasswordSetup(ctx, logger, nk, identityBeforeEmail(ctx, logger, nk, request)));
 }
 function afterSingleLogin(ctx, logger, nk, _session, request) {
+  if (request && request.account && request.account.email) gameRate(ctx, nk, "success", "", request);
   const generation = String((ctx.vars || {}).login_generation || ((request.account || {}).vars || {}).login_generation || "");
   if (!ctx.userId || !generation) throw Error("Missing server login generation");
   nk.sqlExec(`INSERT INTO player_login_sessions(user_id,generation) VALUES($1::UUID,$2)
@@ -11311,6 +11316,20 @@ function withRpcDiagnostics(id, handler) {
       if (admin && !probe && !isConfigAdmin(ctx)) {
         outcome = ctx.userId ? 403 : 401;
         throw { message: ctx.userId ? "Forbidden" : "Authentication required", code: ctx.userId ? 7 : 16 };
+      }
+      if (ctx.userId) {
+        const wait = gameRate(ctx, nk, "rpc", id);
+        if (wait !== 0) {
+          outcome = wait > 0 ? 429 : 503;
+          budget = wait > 0 ? "limit" : "unavailable";
+          return JSON.stringify({
+            success: false,
+            code: outcome,
+            reason: wait > 0 ? "RATE_LIMIT" : "OVERLOADED",
+            retry_after: wait > 0 ? wait : 5,
+            message: "Vui l\xF2ng th\u1EED l\u1EA1i sau " + (wait > 0 ? wait : 5) + " gi\xE2y."
+          });
+        }
       }
       const mode = ctx.env && ctx.env.C309_READ_MODE;
       if (ctx.userId && (mode === "observe" || mode === "enforce") && (id === "get_leaderboard_records" || id === "get_player_avatars")) {
@@ -35954,6 +35973,18 @@ function privacyWithdraw(ctx, nk, req) {
     return complianceFailure("PRIVACY_CHANGED", "L\u1EF1a ch\u1ECDn \u0111\xE3 thay \u0111\u1ED5i ho\u1EB7c ch\u01B0a s\u1EB5n s\xE0ng. \u0110\u1EA1o h\u1EEFu h\xE3y t\u1EA3i l\u1EA1i h\u1ED3 s\u01A1.");
   }
 }
+function complianceVerifiedForAccount(ctx, value) {
+  const env = ctx.env || {};
+  return !!value && value.is_phone_verified === true && (value.verification_method !== "mock" || env.APP_ENVIRONMENT === "develop" && String(env.COMPLIANCE_ALLOW_MOCK) === "true");
+}
+function compliancePromptDue(ctx, nk) {
+  const refs = ["profile", "reminder"].map((key) => ({ collection: "compliance_activation", key, userId: ctx.userId }));
+  for (const row of nk.storageRead(refs)) {
+    if (row.key === "profile" && complianceVerifiedForAccount(ctx, row.value)) return false;
+    if (row.key === "reminder" && Number(row.value.remind_at) > Date.now() / 1e3) return false;
+  }
+  return true;
+}
 function complianceAccess(ctx, _logger, nk, payload) {
   if (!ctx.userId) return JSON.stringify(complianceFailure("AUTH_REQUIRED", "\u0110\u1EA1o h\u1EEFu h\xE3y \u0111\u0103ng nh\u1EADp l\u1EA1i."));
   let req, p;
@@ -35965,6 +35996,11 @@ function complianceAccess(ctx, _logger, nk, payload) {
     return JSON.stringify(complianceFailure("POLICY_UNAVAILABLE", "Thi\u1EBFt l\u1EADp x\xE1c th\u1EF1c ch\u01B0a s\u1EB5n s\xE0ng. \u0110\u1EA1o h\u1EEFu h\xE3y th\u1EED l\u1EA1i sau."));
   }
   const action = String(req.action || "status");
+  if (action === "defer_profile") {
+    const remind_at = Math.floor(Date.now() / 1e3) + 86400;
+    nk.storageWrite([{ collection: "compliance_activation", key: "reminder", userId: ctx.userId, value: { remind_at }, permissionRead: 0, permissionWrite: 0 }]);
+    return JSON.stringify({ success: true, remind_at });
+  }
   if (action === "privacy_withdraw") return JSON.stringify(privacyWithdraw(ctx, nk, req));
   if (action === "profile") {
     const saved = nk.storageRead([{ collection: "compliance_activation", key: "profile", userId: ctx.userId }])[0];
@@ -36136,7 +36172,7 @@ function complianceAccess(ctx, _logger, nk, payload) {
   return JSON.stringify(complianceFailure("INVALID_ACTION", "Thao t\xE1c ch\u01B0a h\u1EE3p l\u1EC7."));
 }
 function complianceCombatGate(id, ctx, nk) {
-  const combat = ["start_stage", "start_trial_tower", "prepare_trial_tower", "start_ruins", "pick_ruins_card", "sweep_ruins", "tribulation_action", "start_sweep", "award_stage_progression", "finish_trial_tower"];
+  const combat = ["thien_dao_start", "start_stage", "start_trial_tower", "prepare_trial_tower", "start_ruins", "pick_ruins_card", "sweep_ruins", "tribulation_action", "start_sweep", "award_stage_progression", "finish_trial_tower"];
   if (combat.indexOf(id) < 0 || !ctx.userId) return null;
   try {
     const result = complianceStatus(ctx, nk, compliancePolicy(nk, ctx), true);
@@ -36548,6 +36584,12 @@ function diagnosticRpc_admin_item_group_update(ctx, logger, nk, payload) {
 }
 function diagnosticRpc_item_batch_get(ctx, logger, nk, payload) {
   return withRpcDiagnostics("item_batch_get", rpcItemBatchGet)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_tribulation_get(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_tribulation_get", rpcAdminTribulationGet)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_tribulation_publish(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_tribulation_publish", rpcAdminTribulationPublish)(ctx, logger, nk, payload);
 }
 function diagnosticRpc_admin_pack_list(ctx, logger, nk, payload) {
   return withRpcDiagnostics("admin_pack_list", rpcAdminPackList)(ctx, logger, nk, payload);
@@ -37266,7 +37308,7 @@ function InitModule(ctx, logger, nk, initializer) {
     nk.sqlQuery("SELECT email FROM account_identity_signup_reservations LIMIT 0", []);
     logger.info("C232_GOOGLE_SIGNUP_GUARD_ACTIVE");
   }
-  initializer.registerBeforeAuthenticateDevice(beforeSingleLogin);
+  initializer.registerBeforeAuthenticateDevice(beforeDeviceRate);
   initializer.registerAfterAuthenticateDevice(afterSingleLogin);
   initializer.registerBeforeAuthenticateCustom(identityBeforeCustom);
   initializer.registerAfterAuthenticateCustom(afterSingleLogin);
@@ -37359,8 +37401,8 @@ function InitModule(ctx, logger, nk, initializer) {
     }
   }
   initializer.registerRpc("admin_ruins_get", diagnosticRpc_admin_ruins_get);
-  initializer.registerRpc("admin_tribulation_get", rpcAdminTribulationGet);
-  initializer.registerRpc("admin_tribulation_publish", rpcAdminTribulationPublish);
+  initializer.registerRpc("admin_tribulation_get", diagnosticRpc_admin_tribulation_get);
+  initializer.registerRpc("admin_tribulation_publish", diagnosticRpc_admin_tribulation_publish);
   initializer.registerRpc("admin_ruins_publish", diagnosticRpc_admin_ruins_publish);
   initializer.registerRpc("start_ruins", linkedRpc_start_ruins);
   initializer.registerRpc("get_ruins_run", linkedRpc_get_ruins_run);

@@ -1,6 +1,11 @@
 # C239 Levelled enemies and shared skill atlas
 
-Version: 1.9.1 | Status: ACTIVE | Date: 2026-12-14
+Version: 1.9.2 | Status: ACTIVE | Date: 2026-12-20
+
+## Changelog
+| Version | Change |
+| --- | --- |
+| 1.9.2 | Offline C239 build/load for Arcs 1-7 resolves species_id and authorized presentation_id, preserving explicit exp. Validate Arcs 8-10 against C287/C301. Unknown references fail locally. No runtime RPC, DB or C310 changes. |
 
 ## Early creep stat curve (1.8.3)
 

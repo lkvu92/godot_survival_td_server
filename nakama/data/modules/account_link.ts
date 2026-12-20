@@ -8,6 +8,37 @@ function createSingleLoginTable(nk: nkruntime.Nakama): void {
     )`, []);
 }
 
+function gameRate(ctx:nkruntime.Context,nk:nkruntime.Nakama,kind:string,id:string,request?:any):number {
+    const mode=ctx.env && ctx.env.GAME_RATE_MODE;
+    if(mode!=="observe" && mode!=="enforce")return 0;
+    const account=request && request.account || {};
+    const vars=kind==="rpc"?ctx.vars:account.vars;
+    let wait=-1;
+    try {
+        const reply=nk.httpRequest("http://account-identity:8080/account/internal/game-rate","POST",
+            {"Content-Type":"application/json","Authorization":"Bearer "+ctx.env.ACCOUNT_IDENTITY_SECRET},
+            JSON.stringify({kind,id,transport:ctx.sessionId?"ws":"http",user:ctx.userId,ip:ctx.clientIp,device:vars && vars.installation_id,
+                email:account.email}),250);
+        if(reply.code===200){
+            const result=JSON.parse(reply.body);
+            if(result.decision==="allow"||result.decision==="local")wait=0;
+            if(result.decision==="limit")wait=Math.max(1,Number(result.retry_after)||1);
+        }
+    } catch(_error) { /* Never log authorization or identifiers. */ }
+    return mode==="enforce"?wait:0;
+}
+
+function loginRate(ctx:nkruntime.Context,nk:nkruntime.Nakama,kind:string,request:any):void {
+    const wait=gameRate(ctx,nk,kind,"",request);
+    if(wait>0)throw {code:8,message:"RATE_LIMIT "+wait};
+    if(wait<0)throw {code:14,message:"OVERLOADED"};
+}
+
+function beforeDeviceRate(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,request:any):any {
+    loginRate(ctx,nk,"device",request);
+    return beforeSingleLogin(ctx,logger,nk,request);
+}
+
 function beforeSingleLogin(_ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkruntime.Nakama, request: any): any {
     if(identityRestoreBlocked(nk))throw Error('Máy chủ đang đối soát dữ liệu khôi phục. Đạo hữu vui lòng thử lại sau.');
     if (request && request.account) {
@@ -17,10 +48,12 @@ function beforeSingleLogin(_ctx: nkruntime.Context, _logger: nkruntime.Logger, n
 }
 
 function beforeSingleLoginEmail(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, request: any): any {
+    loginRate(ctx,nk,"email",request);
     return beforeSingleLogin(ctx, logger, nk, beforeEmailPasswordSetup(ctx, logger, nk, identityBeforeEmail(ctx,logger,nk,request)));
 }
 
 function afterSingleLogin(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, _session: any, request: any): void {
+    if(request && request.account && request.account.email)gameRate(ctx,nk,"success","",request);
     const generation = String((ctx.vars || {}).login_generation || ((request.account || {}).vars || {}).login_generation || "");
     if (!ctx.userId || !generation) throw Error("Missing server login generation");
     nk.sqlExec(`INSERT INTO player_login_sessions(user_id,generation) VALUES($1::UUID,$2)
@@ -365,6 +398,15 @@ function withRpcDiagnostics(id: string, handler: nkruntime.RpcFunction): nkrunti
             if (admin && !probe && !isConfigAdmin(ctx)) {
                 outcome = ctx.userId ? 403 : 401;
                 throw {message: ctx.userId ? "Forbidden" : "Authentication required", code: ctx.userId ? 7 : 16};
+            }
+            if(ctx.userId){
+                const wait=gameRate(ctx,nk,"rpc",id);
+                if(wait!==0){
+                    outcome=wait>0?429:503;
+                    budget=wait>0?"limit":"unavailable";
+                    return JSON.stringify({success:false,code:outcome,reason:wait>0?"RATE_LIMIT":"OVERLOADED",
+                        retry_after:wait>0?wait:5,message:"Vui lòng thử lại sau "+(wait>0?wait:5)+" giây."});
+                }
             }
             const mode = ctx.env && ctx.env.C309_READ_MODE;
             if (ctx.userId && (mode === "observe" || mode === "enforce") &&

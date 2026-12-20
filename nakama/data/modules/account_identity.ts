@@ -85,6 +85,7 @@ function identityReleaseSignup(nk: nkruntime.Nakama, email: string, owner: strin
     nk.sqlExec('DELETE FROM account_identity_signup_reservations WHERE email=$1 AND owner=$2',[email,owner]);
 }
 function identityBeforeGoogle(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,req:any):any {
+    loginRate(ctx,nk,"google",req);
     if(identityEnabled(ctx)) {
         const proof=nk.httpRequest('http://account-identity:8080/account/internal/google-proof','POST',
           {'Content-Type':'application/json','Authorization':'Bearer '+ctx.env.ACCOUNT_IDENTITY_SECRET},
@@ -144,7 +145,7 @@ const accountIdentityStatus:nkruntime.RpcFunction=(ctx,_l,nk)=>{
     return JSON.stringify({success:true,user_id:ctx.userId,email:a.email||'',google_linked:!!a.google_id,
       google_id:a.google_id||'',has_password:!!a.has_password,verified:!!a.verified,generation:a.generation,
       character_server_count:Number(characters[0].count),no_ads_active:!!entitlement.length&&!!entitlement[0].active,
-      deletion_policy:deletionPresentation,verification_required:identityEnabled(ctx)&&!!a.has_password&&!a.google_id&&!a.verified});
+      profile_prompt_due:compliancePromptDue(ctx,nk),deletion_policy:deletionPresentation,verification_required:identityEnabled(ctx)&&!!a.has_password&&!a.google_id&&!a.verified});
 };
 const accountIdentityBridge:nkruntime.RpcFunction=(ctx,logger,nk,payload)=>{
     const p=JSON.parse(payload||'{}');

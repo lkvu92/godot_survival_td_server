@@ -24,7 +24,8 @@ function allocate(entries, target, parts) {
       if (!amount) continue;
       const clone = JSON.parse(JSON.stringify(entry));
       clone.count = amount;
-      clone.modifiers = {...clone.modifiers, exp};
+      if (clone.species_id) clone.exp = exp;
+      else clone.modifiers = {...clone.modifiers, exp};
       values.push(clone);
     }
     parts.set(entry, values);
@@ -37,7 +38,7 @@ function rebalanceWaveExp(stages) {
     if (!isCampaignArc(stage.arc_id)) continue;
     for (const [index, wave] of stage.waves.entries()) {
       const target = getWaveExp(index + 1);
-      const current = wave.entries.reduce((sum, e) => sum + e.count * Number(e.modifiers?.exp || 0), 0);
+      const current = wave.entries.reduce((sum, e) => sum + e.count * Number(e.exp ?? e.modifiers?.exp ?? 0), 0);
       if (current === target) continue;
       const parts = new Map();
       const bosses = wave.entries.filter(e => e.boss);

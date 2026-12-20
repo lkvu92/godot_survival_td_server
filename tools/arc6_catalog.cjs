@@ -238,12 +238,13 @@ function loadRecommendations(root, built) {
   }
   return report.summary.map(row=>requiresRangeReaudit ? {...row,requires_range_reaudit:true} : row);
 }
+const {mergeStageRow} = require('./c239_source_id.cjs');
 function mergeCatalog(catalog, built) {
   const output = clone(catalog);
   for (const [key,rows] of Object.entries(built)) {
     const ids = new Set(rows.map(row=>row.id));
     const replacements = new Map(rows.map(row=>[row.id,row]));
-    output[key] = output[key].map(row=>replacements.get(row.id) || row).concat(rows.filter(row=>!catalog[key].some(old=>old.id===row.id)));
+    output[key] = output[key].map(row=>mergeStageRow(key,row,replacements.get(row.id))).concat(rows.filter(row=>!catalog[key].some(old=>old.id===row.id)));
   }
   const eligible = output.progression.talisman_system.fragment_drop.eligible_stages;
   if (!eligible.includes('stage_6_10')) eligible.push('stage_6_10');

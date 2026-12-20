@@ -1,0 +1,68 @@
+# Overlay on server/nakama/docker-compose.node.yml, sandbox only.
+services:
+  nakama:
+    command: ["--config", "/nakama/data/local.yml", "--config", "/run/secrets/nakama-iap.yml", "--config", "/run/secrets/nakama-runtime.yml", "--runtime.env", "GAME_RATE_MODE=${GAME_RATE_MODE:-observe}"]
+    ports: !override
+      - "127.0.0.1:${CONSOLE_PORT}:7351"
+  account-identity:
+    volumes:
+      - ../services/account-identity/src/server.js:/app/src/server.js:ro
+      - ../services/account-identity/src/game-rate.js:/app/src/game-rate.js:ro
+    ports: !reset []
+    networks:
+      default:
+        gw_priority: 1
+      ingress:
+        ipv4_address: ${EDGE_PREFIX}.3
+        aliases: [identity-edge]
+    environment:
+      GAME_RATE_REDIS_ADDR: ${REDIS_ADDR:?Required}
+      GAME_RATE_PASSWORD: ${REDIS_PASSWORD:?Required}
+      WORKER_REDIS_USERNAME: ${WORKER_REDIS_USERNAME:-}
+      IDENTITY_IP_MODE: trusted
+      IDENTITY_PROXY_PEERS: ${EDGE_PREFIX}.2
+      IDENTITY_INGRESS_METRICS: 'true'
+  nginx:
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${NAKAMA_HTTP_PORT}:8080"
+      - "127.0.0.1:${EDGE_PORT}:8080"
+      - "127.0.0.1:${ACCOUNT_IDENTITY_PORT}:8081"
+    volumes:
+      - ./.node-state-sandbox/${EDGE_ID}.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      default:
+        gw_priority: 1
+      ingress:
+        ipv4_address: ${EDGE_PREFIX}.2
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/healthcheck"]
+      interval: 5s
+      timeout: 4s
+      retries: 6
+  meter-cache:
+    image: redis:7-alpine
+    networks:
+      ingress:
+        ipv4_address: ${EDGE_PREFIX}.5
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "16mb", "--maxmemory-policy", "allkeys-lru"]
+    tmpfs: [/data]
+    restart: unless-stopped
+  ingress-meter:
+    image: survival-td-account-identity:${RELEASE_ID}
+    entrypoint: ["node", "/app/meter.cjs"]
+    environment:
+      NGINX_IP: ${EDGE_PREFIX}.2
+    volumes:
+      - ../deployment/nginx/sandbox/meter.cjs:/app/meter.cjs:ro
+    networks:
+      ingress:
+        ipv4_address: ${EDGE_PREFIX}.4
+    restart: unless-stopped
+networks:
+  ingress:
+    internal: true
+    ipam:
+      config:
+        - subnet: ${EDGE_PREFIX}.0/28

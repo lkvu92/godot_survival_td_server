@@ -23,7 +23,7 @@ const stage=JSON.parse(fs.readFileSync(path.join(root,'data/stages.json'))).find
 assert.equal(JSON.stringify(stage),before,'fixture never mutates source');assert.equal(pilot.waves.length,20);
 for(const [i,wave]of pilot.waves.entries()){
  assert.equal(wave.entries.reduce((sum,e)=>sum+e.count,0),stage.waves[i].entries.reduce((sum,e)=>sum+e.count,0));
- assert.equal(wave.entries.reduce((sum,e)=>sum+e.exp*e.count,0),stage.waves[i].entries.reduce((sum,e)=>sum+e.modifiers.exp*e.count,0));
+ assert.equal(wave.entries.reduce((sum,e)=>sum+e.exp*e.count,0),stage.waves[i].entries.reduce((sum,e)=>sum+e.exp*e.count,0));
  for(const entry of wave.entries){assert(!entry.modifiers);assert(catalog.species[entry.species_id]);assert(entry.difficulty_overrides.epic.level>entry.level);for(const spec of entry.skills){assert(catalog.skill_atlas[spec.skill_id]);assert(catalog.skill_atlas[spec.skill_id].element === "neutral" || (entry.elements||entry.random_elements.pool).includes(catalog.skill_atlas[spec.skill_id].element));}}
 }
 for(const delta of [-5,5]){const lane=buildPilot(stage,{levelOffset:delta});assert.equal(lane.waves[0].entries[0].level,pilot.waves[0].entries[0].level+delta);}

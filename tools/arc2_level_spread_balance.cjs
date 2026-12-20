@@ -15,6 +15,8 @@ function applyArc2LevelSpread(arcs, stages, stageLevels = []) {
     const stage = stages.find(row => row.id === stageId);
     if (!stage) throw Error(`Missing Arc 2 stage ${stageId}`);
     const rules = stage.stage_rules || {};
+    // C218 only applies to legacy per-wave multipliers.
+    if (rules.enemy_framework_version === 2) continue;
     if (Number(rules.arc2_level_spread_balance_version) >= VERSION) continue;
     const factor = factorForStage(index);
     const priorFactor = Number(rules.arc2_stat_correction || 1);

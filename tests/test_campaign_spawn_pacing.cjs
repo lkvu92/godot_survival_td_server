@@ -33,7 +33,7 @@ function stripPacingFields(stages) {
 const synthetic = [
   {
     id: 'syn_arc2',
-    arc_id: 'arc_2',
+    arc_id: 'arc_flame_frontier',
     waves: [
       {
         id: 'w1',

@@ -17,14 +17,14 @@ for(const counts of [[1,5],[4,3],[1,1,6],[1,1,1],[30,40,30]]) {
 }
 const stages = read('stages'), arcs = read('arcs');
 let total = 0, legacyTotal = 0, arc6Total = 0;
-for(const arc of arcs.filter(a=>a.order>=1)) {
+for(const arc of arcs.filter(a=>a.order>=1 && a.order<=7)) {
   for(const [index,id] of arc.stage_ids.entries()) {
     const stage = stages.find(s=>s.id===id);
     assert.equal(stage.waves.length,arc.order===1?Math.min(15+index,20):20);
     assert.equal(stage.campaign_pressure_version,1);
     stage.waves.forEach((wave,i)=>{
-      assert.equal(wave.entries.reduce((n,e)=>n+e.count*e.modifiers.exp,0),getWaveExp(i+1));
-      for(const e of wave.entries) assert(e.count>0&&e.modifiers.exp>0);
+      assert.equal(wave.entries.reduce((n,e)=>n+e.count*e.exp,0),getWaveExp(i+1));
+      for(const e of wave.entries) assert(e.count>0&&e.exp>0);
     });
     total += stage.waves.length;
     if (arc.order <= 5) legacyTotal += stage.waves.length;

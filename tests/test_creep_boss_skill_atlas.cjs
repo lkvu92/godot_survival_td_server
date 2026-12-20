@@ -2,6 +2,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const root=path.resolve(__dirname,'..'),read=n=>JSON.parse(fs.readFileSync(path.join(root,'data',n+'.json'),'utf8'));
 const {load,project,payload,signature}=require('../tools/creep_boss_skill_atlas.cjs'),source=load(),framework=read('progression').enemy_framework,enemies=read('enemies');
 assert.deepEqual(project(enemies),enemies,'legacy fields are generated projections');
+assert.throws(()=>project([{id:'unregistered_enemy'}]), /Missing binding/);
+assert.throws(()=>project([{id:'snow_skeleton'}], {bindings:{}}), /Missing binding/);
 assert.deepEqual(framework.enemy_skill_bindings,source.bindings);assert.deepEqual(framework.native_defaults,source.defaults);
 const behavior=new Set();let references=0;
 for(const [id,skill]of Object.entries(source.skills)){

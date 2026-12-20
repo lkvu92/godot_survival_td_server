@@ -25,7 +25,8 @@ function migrateCampaignWaves(stages, arcs, rules) {
       const stage = stages.find(s => s.id === stageId);
       if (!stage) throw Error('Missing campaign stage '+stageId);
       const target = arc.order === 1 ? Math.min(15 + index, 20) : 20;
-      if (stage.campaign_pressure_version === rules.version) {
+      // Authored species waves already define their own pressure, including C287/C301.
+      if (stage.stage_rules?.enemy_framework_version === 2 || stage.campaign_pressure_version === rules.version) {
         if (stage.waves.length !== target) throw Error('Versioned stage length mismatch '+stageId);
         continue;
       }

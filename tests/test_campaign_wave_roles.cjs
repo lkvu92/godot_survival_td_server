@@ -1,3 +1,5 @@
+const {sourceId} = require('../tools/c239_source_id.cjs');
+const visualId = entry => sourceId(entry, require('../data/progression.json').enemy_framework.species, 'campaign');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -6,7 +8,7 @@ const {ROLES, applyWaveRoleRules} = require('../tools/campaign_wave_roles.cjs');
 const clone = value => JSON.parse(JSON.stringify(value));
 const read = name => JSON.parse(fs.readFileSync(path.join(__dirname, '../data', `${name}.json`), 'utf8'));
 const expectedRoles = {
-  arc_2: {grunt: 'flame_imp', rusher: 'magma_hound', tanker: 'lava_brute'},
+  arc_flame_frontier: {grunt: 'flame_imp', rusher: 'magma_hound', tanker: 'lava_brute'},
   arc_frozen_realm: {grunt: 'snow_skeleton', rusher: 'frost_wolf', tanker: 'horn_cactus'},
   arc_verdant_realm: {grunt: 'spore_crawler', rusher: 'venom_spider', tanker: 'ent_protector'},
   arc_iron_bastion: {grunt: 'steam_automaton', rusher: 'clockwork_spider', tanker: 'shield_sentinel'},
@@ -19,7 +21,10 @@ assert.deepEqual(ROLES, expectedRoles, 'authored role mapping for all five arcs'
 const enemyById = new Map(read('enemies').map(enemy => [enemy.id, enemy]));
 const amber=enemyById.get('amber_spirit'),wraith=enemyById.get('primordial_wraith');
 assert(amber && wraith,'Amber is spawnable while wraith remains available for separate content');
-for(const key of ['hp','atk','def','move_speed','attack_speed','crit_rate','crit_damage'])
+// Boss speed tuning is independent from the C194 grunt budget.
+assert.equal(amber.attributes.move_speed,46.4);
+assert.equal(amber.attributes.attack_speed,0.56);
+for(const key of ['hp','atk','def','crit_rate','crit_damage'])
   assert.equal(amber.attributes[key],wraith.attributes[key],`Amber preserves grunt ${key} budget`);
 assert.deepEqual(amber.reward,wraith.reward);
 assert.deepEqual(amber.generic_skills.map(s=>s.params),wraith.generic_skills.map(s=>s.params));
@@ -31,8 +36,8 @@ const arc5Roster=new Set(['granite_colossus','sand_stalker','seismic_shaman','am
 const actualArc5Ids=new Set();
 for(const stage of read('stages').filter(s=>s.arc_id==='arc_titan_realm'))
   for(const wave of stage.waves)for(const entry of wave.entries){
-    assert.notEqual(entry.enemy_id,'primordial_wraith','No wraith in any Arc 5 stage');
-    if(!entry.boss){assert(arc5Roster.has(entry.enemy_id));actualArc5Ids.add(entry.enemy_id);}
+    assert.notEqual(visualId(entry),'primordial_wraith','No wraith in any Arc 5 stage');
+    if(!entry.boss){assert(arc5Roster.has(visualId(entry)));actualArc5Ids.add(visualId(entry));}
   }
 assert.deepEqual(actualArc5Ids,arc5Roster,'Exactly four authored Arc 5 creeps');
 for (const [arcId, roles] of Object.entries(expectedRoles)) {
@@ -71,7 +76,7 @@ for (let stageIndex = 0; stageIndex < before.length; stageIndex++) {
   if (roles) {
     for (const [index, wave] of expected.waves.entries()) {
       for (const entry of wave.entries) {
-        if (!entry.boss && ((index < 3 && entry.enemy_id === roles.rusher) || (index < 6 && entry.enemy_id === roles.tanker))) entry.enemy_id = roles.grunt;
+        if (!entry.boss && ((index < 3 && visualId(entry) === roles.rusher) || (index < 6 && visualId(entry) === roles.tanker))) entry.enemy_id = roles.grunt;
       }
     }
   }
@@ -105,11 +110,11 @@ for (const arc of arcs) {
       for (const [index, wave] of stage.waves.entries()) {
         waveChecks++;
         for (const entry of wave.entries) {
-          assert.ok(enemies.has(entry.enemy_id), `${stage.id} references a spawnable enemy`);
+          assert.ok(enemies.has(visualId(entry)), `${stage.id} references a spawnable enemy`);
           assert.ok(Number.isInteger(entry.count) && entry.count > 0, 'entry count stays a positive integer');
           if (entry.boss) continue;
-          assert.ok(index >= 3 || entry.enemy_id !== roles.rusher, `${stage.id}/${mode}/wave${index + 1}: rusher unlocks at4`);
-          assert.ok(index >= 6 || entry.enemy_id !== roles.tanker, `${stage.id}/${mode}/wave${index + 1}: tanker unlocks at7`);
+          assert.ok(index >= 3 || visualId(entry) !== roles.rusher, `${stage.id}/${mode}/wave${index + 1}: rusher unlocks at4`);
+          assert.ok(index >= 6 || visualId(entry) !== roles.tanker, `${stage.id}/${mode}/wave${index + 1}: tanker unlocks at7`);
         }
       }
     }

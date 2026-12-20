@@ -65,9 +65,9 @@
     },
     {
       "id": "C309_PRODUCTION_READINESS",
-      "version": "0.30.0",
+      "version": "0.32.0",
       "status": "IN_PROGRESS",
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-20",
       "contract_file": "docs/contracts/C309_PRODUCTION_READINESS.md"
     },
     {
@@ -163,10 +163,10 @@
     },
     {
       "id": "C274_THREE_VPS_DEPLOYMENT",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "status": "IN_PROGRESS",
       "contract_file": "docs/contracts/C274_THREE_VPS_DEPLOYMENT.md",
-      "updated_at": "2026-12-15"
+      "updated_at": "2026-12-20"
     },
     {
       "id": "C272_ADMIN_CREEP_PERFORMANCE",
@@ -328,7 +328,7 @@
     },
     {
       "id": "C243_SOFT_GATE",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "status": "IN_PROGRESS",
       "contract_file": "docs/contracts/C243_SOFT_GATE.md"
     },
@@ -347,9 +347,9 @@
     },
     {
       "id": "C239_LEVELLED_ENEMY_FRAMEWORK",
-      "version": "1.9.1",
+      "version": "1.9.2",
       "status": "ACTIVE",
-      "updated_at": "2026-12-14",
+      "updated_at": "2026-12-20",
       "contract_file": "docs/contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md"
     },
     {

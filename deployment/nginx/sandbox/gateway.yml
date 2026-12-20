@@ -1,0 +1,19 @@
+services:
+  gateway:
+    ports: !reset []
+    command:
+      - /bin/sh
+      - -ec
+      - 'exec ./node_modules/.bin/wrangler dev --env develop --ip 0.0.0.0 --port 8787 --var "SANDBOX_NGINX:true" --var "PROBE_HOST_OVERRIDE:$$PROBE_HOST_OVERRIDE" --var "UPSTREAM_SERVERS:$$UPSTREAM_SERVERS" --var "MAINTENANCE_MODE:$$MAINTENANCE_MODE"'
+  nginx:
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8080"
+    volumes:
+      - ../server/nakama/.node-state-sandbox/gateway.conf:/etc/nginx/nginx.conf:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/route"]
+      interval: 5s
+      timeout: 5s
+      retries: 12

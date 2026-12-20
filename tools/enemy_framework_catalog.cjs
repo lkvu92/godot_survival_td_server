@@ -40,23 +40,26 @@ function buildFramework(){
  return {version:2,max_level:200,boss_interactive_passives:require("../data/c315_boss_interactive_passives.json"),creep_early_level_scale:{factor:0.85,full_through_level:30,restore_at_level:40},boss_element_baselines:require("./c239_role_balance.cjs").baseline.boss_elements,species,skill_atlas,enemy_skill_bindings:native.bindings,native_defaults:native.defaults,loadout_templates:templates};
 }
 function buildPilot(source,{levelOffset=0}={}){
+ const {sourceId}=require('./c239_source_id.cjs');
+ const definitions=require('../data/progression.json').enemy_framework.species;
+ const native=require('./creep_boss_skill_atlas.cjs').load();
  const stage=structuredClone(source);stage.id='stage_c239_pilot';stage.arc_id='arc_c239_pilot';stage.display_name='C239 Levelled Enemy Pilot';
  stage.stage_rules={enemy_framework_version:2,generation_seed:239};
  delete stage.campaign_pressure_version;delete stage.campaign_opening_relief_version;delete stage.boss_skill_ids;delete stage.boss_skill_entry_indexes;
  for(const [wi,wave] of stage.waves.entries()){
   delete wave.boss_id;
   wave.entries=wave.entries.map((old,index)=>{
-   const row=SPECIES.find(s=>old.enemy_id.includes(s[1]));if(!row)throw Error('Unknown pilot source '+old.enemy_id);
+   const visualId=sourceId(old,definitions,stage.id);
+   const row=SPECIES.find(s=>visualId.includes(s[1]));if(!row)throw Error('Unknown pilot source '+visualId);
    const level=60+Math.floor(wi/4)+levelOffset;
    // Explicit spread includes neutral/all-five; weighted random appears on late waves.
    const elements=index===0&&wi===0?[]:index===1&&wi===0?[...ELEMENTS]:index%3===0?['wood','fire']:[ELEMENTS[(wi+index)%5]];
    const skillElement=elements.includes('fire')?'fire':elements[0];
    const skillList=lv=>!skillElement?[]:[{skill_id:`${skillElement}_strike`,level:lv},...(row[2]==='boss'?[{skill_id:`${skillElement}_burst`,level:lv}]:[]),...(row[2]==='tank'?[{skill_id:`${skillElement}_vitality`,level:lv}]:[])];
-   const entry={species_id:row[0],level,elements,count:old.count,interval:old.interval,start_delay:old.start_delay||0,boss:!!old.boss,spawn_role:old.spawn_role,formation_lead_seconds:old.formation_lead_seconds||0,exp:old.modifiers?.exp||1,skills:skillList(2),difficulty_overrides:{epic:{level:level+5,skills:skillList(3)},legend:{level:level+10,skills:skillList(4)}}};
+   const entry={species_id:row[0],level,elements,count:old.count,interval:old.interval,start_delay:old.start_delay||0,boss:!!old.boss,spawn_role:old.spawn_role,formation_lead_seconds:old.formation_lead_seconds||0,exp:old.exp??old.modifiers?.exp??1,skills:skillList(2),difficulty_overrides:{epic:{level:level+5,skills:skillList(3)},legend:{level:level+10,skills:skillList(4)}}};
    if(wi>=8&&index===1){delete entry.elements;entry.random_elements={pool:['wood','fire'],weights:{wood:2,fire:1},count:2};entry.skills=[{skill_id:'fire_strike',level:2}];entry.difficulty_overrides.epic.skills=[{skill_id:'fire_strike',level:3}];entry.difficulty_overrides.legend.skills=[{skill_id:'fire_strike',level:4}];}
-   const native=require('./creep_boss_skill_atlas.cjs').load();
-   const binding=native.bindings[old.enemy_id];
-   if(!binding)throw Error('Missing native pilot binding '+old.enemy_id);
+   const binding=native.bindings[visualId];
+   if(!binding)throw Error('Missing native pilot binding '+visualId);
    const nativeSkills=lv=>[...(binding.attack_skill?[{...binding.attack_skill,level:lv,slot:'attack_skill'}]:[]),...binding.boss_skills.map(ref=>({...ref,level:lv,slot:'boss_skills'})),...binding.generic_skills.map(ref=>({...ref,level:lv,slot:'generic_skills'}))];
    entry.skills=nativeSkills(1);
    delete entry.random_elements;

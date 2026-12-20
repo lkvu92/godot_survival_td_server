@@ -2,7 +2,7 @@
 - [C311 Full Talisman Overhaul](contracts/C311_TALISMAN_OVERHAUL.md) v1.1.0 (ACTIVE): passive `%` stats, `spirit` amplification, `damage_scaling` multi-stat + Boss cap, Option A alignments, 9-sheet shared VFX pack, redesigned `c311_v2/` + `#18/#24/#27` (`1200×1200`) sheets, and multi-wave/shockwave upgrades across all 30 talismans.
 - [C310 Stat Engine V2](contracts/C310_STAT_ENGINE_V2.md) v2.2.0
 
-- [C239 Balance X](contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md) v1.9.1
+- [C239 species migration](contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md) v1.9.2
 
 [C105 v2.3.0](contracts/C105_PROGRESSION.md) covers daily stamina purchases.
 
@@ -49,7 +49,7 @@
 - [C119 v2.0.1 guarded local catalog repair](contracts/C119_CONFIG_SEED_INTEGRITY.md): explicit migration for empty catalogs with existing profile storage; public one-time seed guard unchanged.
 - [C274 v1.2 callback gateway audit](reports/C274_CALLBACK_GATEWAY_AUDIT.md): ingress inventory, fixes, focused tests and provider/key/deployment dependencies.
 - [C276 Controlled DB failback](CONTROLLED_DB_FAILBACK.md): global hold, assisted single-writer handover, pinned restore; provider adapters/live acceptance pending.
-- [C274 Three VPS deployment](contracts/C274_THREE_VPS_DEPLOYMENT.md) v1.3.0 IN_PROGRESS. Covers node deployment, bounded bootstrap fallback, callback ingress and worker lease acquisition and renewal.
+- [C274 Three VPS deployment](contracts/C274_THREE_VPS_DEPLOYMENT.md) v1.3.1 IN_PROGRESS. Covers node deployment, bounded bootstrap fallback, callback ingress and worker lease acquisition and renewal.
 - [Implementation plan đối chiếu mã C274](IMPLEMENTATION_PLAN.md): v1.1.0; hiện trạng ba VPS, commands/data_center mới và roadmap fallback có giới hạn, audit retry/identity trước triển khai; không coi N-node/instant failover là đã có.
 - [C274 implementation evidence](reports/C274_DEPLOYMENT_ACCEPTANCE.md): scoped tests, environment blockers and remaining production acceptance.
 - [C2741.1 bounded fallback evidence](reports/C274_BOUNDED_FALLBACK_ACCEPTANCE.md): configured candidates, transport-only verification, generation/fence checks; Gateway and Godot results, live acceptance pending.
@@ -387,7 +387,7 @@ C015 v1.18.0: talisman and element enhancement gold x1000.
 
 - C239 1.6: role baselines and multi-element boss stats (see contract).
 - [C242 health reminders](contracts/C242_HEALTH_REMINDERS.md): account activity heartbeat and 30/60-minute reminders.
-- [C243 Soft Gate](contracts/C243_SOFT_GATE.md): lobby preview, mock OTP/guardian and server time admission.
+- [C243 Soft Gate 1.2.0 — account profile reminder](contracts/C243_SOFT_GATE.md): lobby preview, mock OTP/guardian and server time admission.
 - [C244 payment reconciliation](contracts/C244_PAYMENT_RECONCILIATION.md): B1 read-only report and policy.
 - [C245 Account history](contracts/C245_ACCOUNT_HISTORY.md): B2 customer lookup and server-authoritative summaries.
 - [C246 Google financial records](contracts/C246_GOOGLE_FINANCIALS.md): v1.1.0 — trusted order totals/refunds, `is_test_purchase`/`accounting_class` separation, 10-year `ON DELETE RESTRICT` retention, Google Play settlement breakdown (`buyer_total`, `buyer_tax`, `base_price`, `platform_fee`, `estimated_payout`) and B1/B2 integration.
@@ -539,7 +539,7 @@ C225 v1.1.0: DB-only persistent caps/EXP arrays; strict config, explicit one-tim
 - C306 v0.3.1 gives the Arc 10 assassin a forward blink toward its hero target.
 - [C308 Thiên Đạo Season 1](contracts/C308_THIEN_DAO_SEASON1.md) v0.2.12 IN_PROGRESS: boss chung theo server, nhân vật boss có Balance X, lượt tuần, EXP/cap, thưởng thắng/thua trực tiếp, thư quà một lần khi boss chết và thông báo khiêu chiến; nghiệm thu end-to-end còn chờ.
 
-- [C309 Production readiness](contracts/C309_PRODUCTION_READINESS.md) v0.30.0 IN_PROGRESS
+- [C309 Production readiness](contracts/C309_PRODUCTION_READINESS.md) v0.32.0 IN_PROGRESS
 - [C252 Responsive catalog bootstrap](contracts/C252_RESPONSIVE_BOOTSTRAP.md) v1.2.0 ACTIVE: opt-in `defer_stage_waves` for v2 campaign stages (omits ~19.75 MB wave rows when `LOG_CAMPAIGN_DURABLE_ENABLED=true`), live stamp-validated `C277StaticCatalog` serialized catalog cache, and single-query `buildStoreConfigs` rewards batching.
 - [C281 Evolving tribulation spirits](contracts/C281_EVOLVING_TRIBULATION_SPIRITS.md) v2.0.0 ACTIVE: 4 Lôi Linh character stat model (`balance_version = 4`, `base_attributes + level * growth_per_level * balance_x` via shared `StatBalance`), replacing the 9-row `boss_profiles` table across server RPC, seed/DB, Godot client, and Admin UI.
 - [C312 Hero skill impact and shockwave — Hero 1 layered meteors](contracts/C312_HERO_SKILL_IMPACT_SHOCKWAVE.md) v1.2.0

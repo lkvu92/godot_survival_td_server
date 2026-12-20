@@ -131,10 +131,12 @@ function simulateWave({wave, waveIndex, totalWaves, hero, persistentLevel, runLe
   const enemyById = new Map(enemies.map(enemy => [enemy.id, enemy]));
   const units = [];
   for (const entry of wave.entries || []) {
-    const enemy = enemyById.get(entry.enemy_id);
+    const visualId = require('./c239_source_id.cjs').sourceId(entry,
+      require('../data/progression.json').enemy_framework.species, wave.id);
+    const enemy = enemyById.get(visualId);
     if (!enemy) continue;
     const stats = effectiveStats(entry, enemy, difficulty);
-    for (const spawnAt of spawnTimes(entry, stats)) units.push({enemy_id:entry.enemy_id, spawn_at:spawnAt, ...stats, hp:stats.hp * stageFactor});
+    for (const spawnAt of spawnTimes(entry, stats)) units.push({enemy_id:visualId, spawn_at:spawnAt, ...stats, hp:stats.hp * stageFactor});
   }
   units.sort((a,b) => a.spawn_at - b.spawn_at || a.enemy_id.localeCompare(b.enemy_id));
   // Analytical target policy: focus earliest spawned live target. This is a

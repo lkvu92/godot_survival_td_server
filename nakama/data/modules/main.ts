@@ -176,11 +176,31 @@ function privacyWithdraw(ctx:nkruntime.Context,nk:nkruntime.Nakama,req:any):any 
       return {success:true,privacy:privacyView(ctx,nk),message:'Đạo hữu đã lưu lựa chọn sử dụng dữ liệu.'};
     }catch(_e){return complianceFailure('PRIVACY_CHANGED','Lựa chọn đã thay đổi hoặc chưa sẵn sàng. Đạo hữu hãy tải lại hồ sơ.');}
 }
+function complianceVerifiedForAccount(ctx:nkruntime.Context,value:any):boolean {
+    const env=ctx.env||{};
+    return !!value && value.is_phone_verified===true && (value.verification_method!=='mock' ||
+        (env.APP_ENVIRONMENT==='develop' && String(env.COMPLIANCE_ALLOW_MOCK)==='true'));
+}
+
+function compliancePromptDue(ctx:nkruntime.Context,nk:nkruntime.Nakama):boolean {
+    const refs=['profile','reminder'].map(key=>({collection:'compliance_activation',key,userId:ctx.userId}));
+    for(const row of nk.storageRead(refs)){
+        if(row.key==='profile' && complianceVerifiedForAccount(ctx,row.value)) return false;
+        if(row.key==='reminder' && Number(row.value.remind_at)>Date.now()/1000) return false;
+    }
+    return true;
+}
+
 function complianceAccess(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
     if(!ctx.userId)return JSON.stringify(complianceFailure('AUTH_REQUIRED','Đạo hữu hãy đăng nhập lại.'));
     let req:any,p:any;
     try {req=JSON.parse(payload||'{}');if(!req||typeof req!=='object'||Array.isArray(req))throw Error();p=compliancePolicy(nk,ctx);} catch(_e){return JSON.stringify(complianceFailure('POLICY_UNAVAILABLE','Thiết lập xác thực chưa sẵn sàng. Đạo hữu hãy thử lại sau.'));}
     const action=String(req.action||'status');
+    if(action==='defer_profile'){
+      const remind_at=Math.floor(Date.now()/1000)+86400;
+      nk.storageWrite([{collection:'compliance_activation',key:'reminder',userId:ctx.userId,value:{remind_at},permissionRead:0,permissionWrite:0}]);
+      return JSON.stringify({success:true,remind_at});
+    }
     if(action==='privacy_withdraw')return JSON.stringify(privacyWithdraw(ctx,nk,req));
     if(action==='profile'){
       const saved=nk.storageRead([{collection:'compliance_activation',key:'profile',userId:ctx.userId}])[0];
@@ -303,7 +323,7 @@ function complianceAccess(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkru
     return JSON.stringify(complianceFailure('INVALID_ACTION','Thao tác chưa hợp lệ.'));
 }
 function complianceCombatGate(id:string,ctx:nkruntime.Context,nk:nkruntime.Nakama):string|null {
-    const combat=['start_stage','start_trial_tower','prepare_trial_tower','start_ruins','pick_ruins_card','sweep_ruins','tribulation_action','start_sweep','award_stage_progression','finish_trial_tower'];
+    const combat=['thien_dao_start','start_stage','start_trial_tower','prepare_trial_tower','start_ruins','pick_ruins_card','sweep_ruins','tribulation_action','start_sweep','award_stage_progression','finish_trial_tower'];
     if(combat.indexOf(id)<0||!ctx.userId)return null;
     try {const result=complianceStatus(ctx,nk,compliancePolicy(nk,ctx),true);return result.allowed?null:JSON.stringify(result);}
     catch(_e){return JSON.stringify(complianceFailure('POLICY_UNAVAILABLE','Thiết lập quyền chơi chưa sẵn sàng. Đạo hữu hãy thử lại sau.'));}
@@ -792,6 +812,14 @@ function diagnosticRpc_admin_item_group_update(ctx: nkruntime.Context, logger: n
 
 function diagnosticRpc_item_batch_get(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return withRpcDiagnostics('item_batch_get', rpcItemBatchGet)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_tribulation_get(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_tribulation_get", rpcAdminTribulationGet)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_tribulation_publish(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_tribulation_publish", rpcAdminTribulationPublish)(ctx, logger, nk, payload);
 }
 
 function diagnosticRpc_admin_pack_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
@@ -1553,7 +1581,7 @@ function InitModule(
         nk.sqlQuery('SELECT email FROM account_identity_signup_reservations LIMIT 0', []);
         logger.info('C232_GOOGLE_SIGNUP_GUARD_ACTIVE');
     }
-    initializer.registerBeforeAuthenticateDevice(beforeSingleLogin);
+    initializer.registerBeforeAuthenticateDevice(beforeDeviceRate);
     initializer.registerAfterAuthenticateDevice(afterSingleLogin);
     initializer.registerBeforeAuthenticateCustom(identityBeforeCustom);
     initializer.registerAfterAuthenticateCustom(afterSingleLogin);
@@ -1646,8 +1674,8 @@ function InitModule(
         catch(e){logger.warn('C308 boss stream worker startup failed: %s',String(e));}
     }
     initializer.registerRpc("admin_ruins_get", diagnosticRpc_admin_ruins_get);
-    initializer.registerRpc("admin_tribulation_get", rpcAdminTribulationGet);
-    initializer.registerRpc("admin_tribulation_publish", rpcAdminTribulationPublish);
+    initializer.registerRpc("admin_tribulation_get", diagnosticRpc_admin_tribulation_get);
+    initializer.registerRpc("admin_tribulation_publish", diagnosticRpc_admin_tribulation_publish);
     initializer.registerRpc("admin_ruins_publish", diagnosticRpc_admin_ruins_publish);
     initializer.registerRpc("start_ruins", linkedRpc_start_ruins);
     initializer.registerRpc("get_ruins_run", linkedRpc_get_ruins_run);

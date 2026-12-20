@@ -1,6 +1,6 @@
 # C309 Production readiness
 
-Version 0.30.0 · IN_PROGRESS · 2026-12-15
+Version 0.32.0 · IN_PROGRESS · 2026-12-20
 
 Scope and acceptance: [plan, T01–T08](../../../infra/18_PRODUCTION_DDOS_READINESS.md).
 No new public RPC or persistent gameplay schema. Keep existing auth, session epochs,
@@ -75,6 +75,12 @@ existing catalog fallback for other errors. Payloads, receipts and storage
 schemas stay unchanged. Unset the flag to roll back.
 
 ## Changelog
+
+- 0.32.0 (2026-12-20) Separate session, bootstrap and compliance budgets from gameplay. Preserve admission errors through the RPC facade, respect retry delays, coalesce selected reads, fence retries by account and context, never replay writes on throttling.
+
+- 0.31.1 (2026-12-20) Allow 30 authenticated bootstrap reads per minute. Preserve RATE_LIMIT during heartbeat and defer recovery probes until retry_after. Keep the run paused during verification. Log sampled denials with pseudonymous account IDs.
+
+- 0.31.0 (2026-12-20) Shared sandbox login and authenticated RPC budgets across nodes and transports. Optional installation_id is advisory. Return RATE_LIMIT with retry_after in seconds before mutation. Preserve session and transaction IDs.
 - 0.30.0 (2026-12-15) Optional WORKER_REDIS_USERNAME selects Redis ACL AUTH with REDIS_PASSWORD on all three schedulers. Empty username preserves legacy AUTH. Named authentication requires endpoint and password and never retries as default. No RPC, gameplay or offline changes.
 - 0.29.9 (2026-12-15) Attempt a token-checked release after loss of the first confirmation. If Redis remains unreachable, wait for expiry. No gameplay or RPC schema changes.
 - 0.29.8 (2026-12-15) Bound abandoned initial scheduler reservations to a provisional TTL. A lost confirmation response can still leave a full lease. Require a successful acknowledgement before dispatch.

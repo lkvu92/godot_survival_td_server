@@ -537,7 +537,7 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
         { collection: "player_heroes", key: "states", userId: ctx.userId },
         { collection: "player_inventory", key: "items", userId: ctx.userId },
         { collection: "player_settings", key: "prefs", userId: ctx.userId },
-        { collection: "player_compliance_profiles", key: "profile", userId: ctx.userId },
+        { collection: "compliance_activation", key: "profile", userId: ctx.userId },
         { collection: "player_stage_runs", key: "active", userId: ctx.userId },
     ];
     let objects = nk.storageRead(reads);
@@ -565,7 +565,7 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
             case "player_heroes": result.heroes = obj.value; break;
             case "player_inventory": result.inventory = obj.value; inventoryObject = obj; break;
             case "player_settings": result.settings = obj.value; break;
-            case "player_compliance_profiles": result.compliance_profile = obj.value; break;
+            case "compliance_activation": result.compliance_profile = compliancePublicProfile(obj.value); break;
 			case "player_stage_runs": activeRunObject = obj; break;
         }
     }
@@ -775,51 +775,7 @@ const saveComplianceProfile: nkruntime.RpcFunction = (
     if (!ctx.userId) {
         return JSON.stringify({ success: false, message: "Unauthorized" });
     }
-    let data: any = {};
-    try {
-        data = JSON.parse(payload || "{}");
-    } catch (e) {
-        return JSON.stringify({ success: false, message: "Invalid payload JSON" });
-    }
-
-    const fullName = String(data.full_name || "").trim().slice(0, 100);
-    const birthDate = String(data.birth_date || "").trim().slice(0, 30);
-    const idNumber = String(data.id_number || "").trim().slice(0, 30);
-    const phoneNumber = String(data.phone_number || "").replace(/[\s.-]/g, '').replace(/^\+84/, '0');
-    if (phoneNumber && !/^0[35789]\d{8}$/.test(phoneNumber)) {
-        return JSON.stringify({ success: false, message: "Chỉ hỗ trợ số di động Việt Nam hợp lệ." });
-    }
-    const email = String(data.email || "").trim().slice(0, 120);
-
-    const complianceData: any = {
-        user_id: ctx.userId,
-        full_name: fullName,
-        birth_date: birthDate,
-        id_number: idNumber,
-        phone_number: phoneNumber,
-        email: email,
-        is_verified: fullName.length >= 2 && phoneNumber.length >= 8,
-        updated_at: Math.floor(Date.now() / 1000)
-    };
-
-    nk.storageWrite([
-        {
-            collection: "player_compliance_profiles",
-            key: "profile",
-            userId: ctx.userId,
-            value: complianceData,
-            permissionRead: 1,
-            permissionWrite: 0
-        }
-    ]);
-	if (eventProfileComplete(complianceData)) {
-		eventRecord(nk, ctx.userId, "profile_complete", 1, {}, `profile:${complianceData.updated_at}`);
-	}
-
-    return JSON.stringify({
-        success: true,
-        profile: complianceData
-    });
+    return JSON.stringify({success:false,reason:"OTP_REQUIRED",message:"Vui lòng cập nhật hồ sơ qua xác thực số điện thoại."});
 };
 
 const getComplianceProfile: nkruntime.RpcFunction = (
@@ -832,12 +788,12 @@ const getComplianceProfile: nkruntime.RpcFunction = (
         return JSON.stringify({ success: false, message: "Unauthorized" });
     }
     const objects = nk.storageRead([
-        { collection: "player_compliance_profiles", key: "profile", userId: ctx.userId }
+        { collection: "compliance_activation", key: "profile", userId: ctx.userId }
     ]);
     if (objects.length > 0 && objects[0].value) {
         return JSON.stringify({
             success: true,
-            profile: objects[0].value
+            profile: compliancePublicProfile(objects[0].value)
         });
     }
     return JSON.stringify({

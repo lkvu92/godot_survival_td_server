@@ -392,9 +392,7 @@ function eventRequirements(campaign: any, profile: any): any {
 }
 
 function eventProfileComplete(compliance: any): boolean {
-    return compliance.is_verified === true && String(compliance.full_name || "").length >= 2
-        && String(compliance.birth_date || "").length > 0 && String(compliance.id_number || "").length > 0
-        && String(compliance.phone_number || "").length >= 8 && String(compliance.email || "").indexOf("@") > 0;
+    return compliance.is_phone_verified === true;
 }
 
 function eventQuestProgress(quest: any, state: any, profile: any, compliance: any): number {
@@ -402,7 +400,7 @@ function eventQuestProgress(quest: any, state: any, profile: any, compliance: an
     const type = String(quest.type || "");
     let value = Math.max(0, Number(eventObject(state.progress)[id] || 0));
     if (type === "user_level_reached") value = Math.max(value, Number(profile.level || 1));
-    if (type === "profile_complete") value = Math.max(value, eventProfileComplete(compliance) ? 1 : 0);
+    if (type === "profile_complete") value = eventProfileComplete(compliance) ? 1 : 0;
     return value;
 }
 
@@ -622,14 +620,14 @@ const eventList: nkruntime.RpcFunction = (ctx, _logger, nk, _payload): string =>
     const now = Date.now();
     const base = nk.storageRead([
         { collection: "player_profiles", key: "main", userId: ctx.userId },
-        { collection: "player_compliance_profiles", key: "profile", userId: ctx.userId }
+        { collection: "compliance_activation", key: "profile", userId: ctx.userId }
     ]);
     const profileObject = base.find((entry: any) => entry.collection === "player_profiles");
     if (!profileObject) return JSON.stringify({ success: false, message: "Hồ sơ người chơi chưa khả dụng" });
     const profile = eventObject(profileObject.value);
     profile.vip = readVipProgress(nk, ctx.userId, monetizationMode(ctx)).level;
-    const complianceObject = base.find((entry: any) => entry.collection === "player_compliance_profiles");
-    const compliance = complianceObject ? eventObject(complianceObject.value) : {};
+    const complianceObject = base.find((entry: any) => entry.collection === "compliance_activation");
+    const compliance = complianceObject && complianceVerifiedForAccount(ctx,complianceObject.value) ? eventObject(complianceObject.value) : {};
     const activeEvents: any[] = [];
     const upcomingEvents: any[] = [];
     for (const campaign of eventDefinitions(nk)) {
@@ -718,17 +716,17 @@ function eventClaimPlan(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:string
     const objects = nk.storageRead([
         { collection: "player_profiles", key: "main", userId: ctx.userId },
         { collection: "player_inventory", key: "items", userId: ctx.userId },
-        { collection: "player_compliance_profiles", key: "profile", userId: ctx.userId }
+        { collection: "compliance_activation", key: "profile", userId: ctx.userId }
     ]);
     const profileObject = objects.find((entry: any) => entry.collection === "player_profiles");
     const inventoryObject = objects.find((entry: any) => entry.collection === "player_inventory");
-    const complianceObject = objects.find((entry: any) => entry.collection === "player_compliance_profiles");
+    const complianceObject = objects.find((entry: any) => entry.collection === "compliance_activation");
     if (!profileObject || !inventoryObject) return JSON.stringify({ success: false, message: "Dữ liệu người chơi chưa đầy đủ" });
     const profile = eventObject(profileObject.value);
     profile.vip = readVipProgress(nk, ctx.userId, monetizationMode(ctx)).level;
     const inventory = eventObject(inventoryObject.value);
     const items: any[] = Array.isArray(inventory.items) ? inventory.items : [];
-    const compliance = complianceObject ? eventObject(complianceObject.value) : {};
+    const compliance = complianceObject && complianceVerifiedForAccount(ctx,complianceObject.value) ? eventObject(complianceObject.value) : {};
     const requirements = eventRequirements(campaign, profile);
     if (!requirements.eligible) return JSON.stringify({ success: false, message: "Chưa đủ điều kiện tham gia sự kiện" });
     const quest = campaign.quests.find((entry: any) => String(entry.quest_id || "") === questId);

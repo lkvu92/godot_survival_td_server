@@ -1,3 +1,5 @@
+const {sourceId} = require('../tools/c239_source_id.cjs');
+const visualId = entry => sourceId(entry, require('../data/progression.json').enemy_framework.species, 'campaign');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -24,7 +26,7 @@ for (let wave = 1; wave < 50; wave++) {
 assert.equal(getWaveExp(20), 1900);
 for (const invalid of [0, -1, 1.5, 50, NaN, '1']) assert.throws(() => getWaveExp(invalid));
 
-const expTotal = wave => wave.entries.reduce((sum, entry) => sum + entry.count * entry.modifiers.exp, 0);
+const expTotal = wave => wave.entries.reduce((sum, entry) => sum + entry.count * (entry.exp ?? entry.modifiers.exp), 0);
 const identity = entry => {
   const copy = clone(entry);
   delete copy.count;
@@ -67,7 +69,7 @@ for (let stageIndex = 0; stageIndex < synthetic.length; stageIndex++) {
     for (const [entryIndex, entry] of old.entries.entries()) assert.equal(identity(wave.entries[entryIndex]), identity(entry), 'primary entry indexes remain stable');
     for (const entry of wave.entries) {
       assert.ok(Number.isInteger(entry.count) && entry.count > 0);
-      assert.ok(Number.isInteger(entry.modifiers.exp) && entry.modifiers.exp > 0);
+      assert.ok(Number.isInteger((entry.exp ?? entry.modifiers.exp)) && (entry.exp ?? entry.modifiers.exp) > 0);
     }
     for (const entry of old.entries) {
       const values = wave.entries.filter(part => identity(part) === identity(entry)).map(part => part.modifiers.exp);
@@ -77,14 +79,14 @@ for (let stageIndex = 0; stageIndex < synthetic.length; stageIndex++) {
 }
 assert.deepEqual(synthetic[0].waves[0], original[0].waves[0], 'already-correct waves untouched');
 const bossWave = synthetic[0].waves[4];
-assert.equal(bossWave.entries.filter(entry => entry.boss).reduce((sum, entry) => sum + entry.count * entry.modifiers.exp, 0), Math.round(getWaveExp(5) * 0.75));
+assert.equal(bossWave.entries.filter(entry => entry.boss).reduce((sum, entry) => sum + entry.count * (entry.exp ?? entry.modifiers.exp), 0), Math.round(getWaveExp(5) * 0.75));
 const once = clone(synthetic);
 assert.equal(rebalanceWaveExp(synthetic), 0);
 assert.deepEqual(synthetic, once, 'idempotence');
 
 const stages = read('stages');
 const levels = read('stage_levels');
-const campaignArcIds = new Set(read('arcs').filter(arc => Number(arc.order) >= 1).map(arc => arc.id));
+const campaignArcIds = new Set(read('arcs').filter(arc => Number(arc.order) >= 1 && Number(arc.order) <= 7).map(arc => arc.id));
 const enemies = new Map(read('enemies').map(enemy => [enemy.id, enemy]));
 let stageCount = 0;
 let waveCount = 0;
@@ -106,12 +108,12 @@ for (const stage of stages.filter(candidate => campaignArcIds.has(candidate.arc_
       }
       assert.equal(expTotal(wave), getWaveExp(index + 1), `${stage.id}/${mode}/wave${index + 1}`);
       for (const entry of wave.entries) {
-        assert.ok(Number.isInteger(entry.modifiers.exp) && entry.modifiers.exp > 0);
-        assert.ok(entry.boss || index >= 3 || entry.enemy_id !== roles?.rusher, 'rusher gate preserved');
-        const isTank = roles ? entry.enemy_id === roles.tanker : enemies.get(entry.enemy_id)?.arc6_role === 'tank';
+        assert.ok(Number.isInteger((entry.exp ?? entry.modifiers.exp)) && (entry.exp ?? entry.modifiers.exp) > 0);
+        assert.ok(entry.boss || index >= 3 || visualId(entry) !== roles?.rusher, 'rusher gate preserved');
+        const isTank = roles ? visualId(entry) === roles.tanker : enemies.get(visualId(entry))?.arc6_role === 'tank';
         assert.ok(entry.boss || index >= 6 || !isTank, 'tanker gate preserved');
         for (let kill = 0; kill < entry.count; kill++) {
-          carriedExp += entry.modifiers.exp;
+          carriedExp += (entry.exp ?? entry.modifiers.exp);
           while (carriedExp >= getWaveExp(level)) { carriedExp -= getWaveExp(level); level++; }
         }
       }
@@ -125,6 +127,15 @@ assert.equal(legacyWaves, 985, 'original five arcs retain their 985 waves');
 assert.equal(stageCount, 70);
 assert.equal(waveCount, 1385);
 assert.equal(combinations, 210);
+const speciesFixture = [{arc_id:'arc_frozen_realm',waves:[{entries:[
+  {species_id:'a2_snow_skeleton',count:3,exp:1,level:10}
+]}]}];
+assert.equal(rebalanceWaveExp(speciesFixture),1);
+const adjusted = speciesFixture[0].waves[0];
+assert.equal(expTotal(adjusted),getWaveExp(1));
+assert.equal(adjusted.entries.reduce((sum,e)=>sum+e.count,0),3);
+assert(adjusted.entries.every(e=>e.species_id==='a2_snow_skeleton' && !e.modifiers && e.level===10));
+assert.equal(rebalanceWaveExp(speciesFixture),0);
 const actualBefore = clone(stages);
 assert.equal(rebalanceWaveExp(stages), 0, 'seed already exact');
 assert.deepEqual(stages, actualBefore);

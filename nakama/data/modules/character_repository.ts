@@ -19,7 +19,8 @@ function characterRuntime(base: nkruntime.Nakama, context: GameServerContext): n
     const observed:any={};
     const identity=(ref:any)=>(ref.userId||context.accountId)+'/'+ref.collection+'/'+ref.key;
     const encode=(ref:any,write:boolean)=>{
-        if(!allowed(ref.collection))throw new Error('Unregistered Storage collection: '+ref.collection);
+        const accountProfile = !write && ref.collection==='compliance_activation' && ref.key==='profile' && ref.userId===context.accountId;
+        if(!accountProfile && !allowed(ref.collection))throw new Error('Unregistered Storage collection: '+ref.collection);
         const userId=ref.userId||context.accountId;
         if(write && userId!==context.accountId)throw new Error('Cross-account character write');
         return Object.assign({},ref,{userId,key:scoped(ref.collection)?characterStorageKey(context,ref.key):ref.key},

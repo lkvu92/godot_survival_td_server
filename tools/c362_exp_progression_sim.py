@@ -45,10 +45,9 @@ def main():
     if args.seed:
         root = Path(__file__).resolve().parents[1] / 'data'
         normal = json.loads((root / 'stages.json').read_text(encoding='utf8'))
-        arc8 = json.loads((root / 'c287_ma_uyen_authoring.json').read_text(encoding='utf8'))['stages']
-        arc9_10 = json.loads((root / 'c301_thien_ma_authoring.json').read_text(encoding='utf8'))['stages']
-        authored = [s for s in normal + arc8 + arc9_10 if s['arc_id'] != 'arc_0']
-        if len(authored) != 100: raise ValueError('Expected 100 authored stages')
+        authored = [s for s in normal if s['arc_id'] != 'arc_0']
+        if len(authored) != 100 or len({s['id'] for s in authored}) != 100:
+            raise ValueError('Expected 100 unique campaign stages')
         requirements = json.loads((root / 'progression.json').read_text(encoding='utf8'))['persistent_leveling']['user_exp_required']
         stages = []
         for stage in authored:

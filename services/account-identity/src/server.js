@@ -1,5 +1,6 @@
 import http from 'node:http';
 import {identityIngress,observeIngress} from './ingress.js';
+import {createGameRate} from './game-rate.js';
 import {createReadBudget} from './read-budget.js';
 import {recentActivityReader,recentMatchReader} from './recent-matches.js';
 import {archivedPlayerIdentity} from './player-export.js';
@@ -22,6 +23,7 @@ const passwordValid=p=>typeof p==='string'&&[...p].length>=8&&Buffer.byteLength(
 
 export async function createService(env=process.env,overrides={}) {
  const ingress=identityIngress(env);
+ const gameRate=createGameRate(env);
  const readBudget=createReadBudget(env);
  const maxWaiting=Number(env.IDENTITY_MAX_WAITING||0);
  if(!Number.isSafeInteger(maxWaiting)||maxWaiting<0||maxWaiting>10000)throw new Error('Invalid IDENTITY_MAX_WAITING');
@@ -289,6 +291,9 @@ export async function createService(env=process.env,overrides={}) {
        return json(res,503,{success:false,code:'OVERLOADED',message:'Dịch vụ đang bận. Vui lòng thử lại sau.'});
      };
      if(maxWaiting && pool.waitingCount>=maxWaiting && !internalPath)return overloaded();
+     if(path==='/account/internal/game-rate'&&gameRate){
+       return json(res,200,await gameRate.check(await readBody(req)));
+     }
      if(path==='/account/internal/read-budget'){
        if(!readBudget)throw fail('NOT_FOUND',404);
        const request=await readBody(req);
@@ -408,12 +413,14 @@ export async function createService(env=process.env,overrides={}) {
  server.requestTimeout=15000;server.headersTimeout=10000;
  let timer;
  return {server,pool,tick,async start(){
+   if(gameRate)void gameRate.start().catch(()=>console.warn("Game rate unavailable"));
    if(readBudget)void readBudget.start().catch(()=>console.warn('read budget unavailable'));
    timer=setInterval(()=>tick().catch(()=>console.warn('account-identity: worker unavailable')),5000);
    await new Promise(resolve=>server.listen(Number(env.PORT||8080),'0.0.0.0',resolve));
    console.info('C232_GOOGLE_SUBJECT_PROOF_ACTIVE');
  },async close(){
    clearInterval(timer);
+   gameRate?.close();
    readBudget?.close();
    await new Promise(resolve=>server.close(resolve));
    await pool.end();
