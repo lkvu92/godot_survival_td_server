@@ -811,7 +811,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_7",
       "skill_name": "Liệt Địa Phá Nham Kích",
-      "skill_description": "Hy sinh 10% MaxHP giáng chùy chấn động diện rộng (r=280–360px), gây sát thương kép theo MaxHP% + DEF%, đẩy lùi mạnh 175–231px và Choáng.",
+      "skill_description": "Hy sinh 10% MaxHP giáng chùy chấn động diện rộng (r=280–360px), gây sát thương kép theo MaxHP% + DEF%, đẩy lùi mạnh 210–270px và Choáng.",
       "base_stats": {
         "atk": 22,
         "atk_pct": 3.5,
@@ -927,7 +927,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_9",
       "skill_name": "Phần Phong Hỏa Diễm Phiến",
-      "skill_description": "Quạt 2 đợt (7–9 luồng sóng lửa Phượng Hoàng mỗi đợt) rộng tới 100° tầm 920px, nổ va chạm, đẩy lùi mạnh 130–190px và thiêu đốt.",
+      "skill_description": "Quạt 2 đợt (7–9 luồng sóng lửa Phượng Hoàng mỗi đợt) rộng tới 100° tầm 920px, nổ va chạm, đẩy lùi mạnh 55–75px, đợt cuối 150–210px và thiêu đốt.",
       "base_stats": {
         "atk": 21,
         "atk_pct": 3.5,
@@ -1101,7 +1101,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_12",
       "skill_name": "Hoàng Thổ Phản Giáp Trận",
-      "skill_description": "Dựng Kết giới Hoàng Thổ tăng mạnh 45–75% DEF trong 6s và phát xung chấn địa mỗi giây theo DEF% làm chậm địch áp sát.",
+      "skill_description": "Dựng Kết giới Hoàng Thổ tăng mạnh 45–75% DEF trong 6s và phát xung chấn địa mỗi giây theo DEF% làm chậm địch áp sát. Chấn động mở đầu đẩy 100–140px.",
       "base_stats": {
         "def": 12,
         "def_pct": 6.5,
@@ -1497,7 +1497,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_19",
       "skill_name": "Phần Thiên Hỏa Bạo Lô",
-      "skill_description": "Bùng phát Hỏa Bạo (35% uy lực) và duy trì Lò Lửa lớn (r=310–406px) thiêu đốt 65% uy lực, mỗi 0.65s tỏa sóng lửa xung kích đẩy lùi 125–173px.",
+      "skill_description": "Bùng phát Hỏa Bạo (35% uy lực) và duy trì Lò Lửa lớn (r=310–406px) thiêu đốt 65% uy lực, đẩy 145–205px khi mở và 55–75px mỗi 0.65s.",
       "base_stats": {
         "atk": 34,
         "atk_pct": 6.5,
@@ -1554,7 +1554,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_20",
       "skill_name": "Kim Cương Chấn Tâm Kính",
-      "skill_description": "Bung Chuông Kim Cương gây sát thương theo DEF% đẩy lùi 140px & Choáng 1.2s, giảm 55–75% sát thương nhận vào và phản đòn.",
+      "skill_description": "Bung Chuông Kim Cương gây sát thương theo DEF% đẩy lùi 175–235px & Choáng 1.2s, giảm 55–75% sát thương nhận vào và phản đòn.",
       "base_stats": {
         "hp": 620,
         "hp_pct": 10.5,
@@ -1839,7 +1839,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_25",
       "skill_name": "Thái Sơn Song Chấn Ấn",
-      "skill_description": "Giáng Đại Ấn khổng lồ tạo 2 đợt sóng địa chấn liên hoàn (r=330–426px), gây sát thương kép DEF% + ATK%, Choáng 1.4–2.2s, hất văng 160–216px và Làm Chậm.",
+      "skill_description": "Giáng Đại Ấn khổng lồ tạo 2 đợt sóng địa chấn liên hoàn (r=330–426px), gây sát thương kép DEF% + ATK%, Choáng 1.4–2.2s, hất văng 55–75px, đợt cuối 180–240px và Làm Chậm.",
       "base_stats": {
         "hp": 580,
         "hp_pct": 9.5,
@@ -1898,7 +1898,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_26",
       "skill_name": "Tru Tiên Khai Thiên Trảm",
-      "skill_description": "Phóng 6–9 đạo Kiếm Khí xuyên 100% DEF phủ toàn chiến trường; kết liễu creep <= 18–28% HP và tăng mạnh sát thương lên Boss < 40% HP.",
+      "skill_description": "Phóng 6–9 đạo Kiếm Khí xuyên 100% DEF phủ toàn chiến trường; kết liễu creep <= 18–28% HP và tăng mạnh sát thương lên Boss < 40% HP. Nhát cuối đẩy 190–250px.",
       "base_stats": {
         "atk": 55,
         "atk_pct": 14.0,
@@ -2134,7 +2134,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_30",
       "skill_name": "Hồng Hoang Khai Thiên Phủ",
-      "skill_description": "Bổ Khai Thiên Phủ (r=260–340px) phát 2 đợt sóng xung kích chấn thiên và kích nổ 5 cột lửa Hồng Hoang (r=260–340px), gây True Damage + Thiêu Đốt 60–100% ATK/s.",
+      "skill_description": "Bổ Khai Thiên Phủ (r=260–340px) phát 2 đợt sóng xung kích chấn thiên và kích nổ 5 cột lửa Hồng Hoang (r=260–340px), gây True Damage + Thiêu Đốt 60–100% ATK/s. Cột cuối hất văng 220–300px.",
       "base_stats": {
         "atk": 58,
         "atk_pct": 15.0,

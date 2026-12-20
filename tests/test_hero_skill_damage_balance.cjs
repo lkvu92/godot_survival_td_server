@@ -70,7 +70,7 @@ assert.deepEqual(index.hero_1_skill_1.levels.map(l=>l.stats.damage_pct),[97.5,10
 assert.deepEqual(index.hero_5_skill_1.levels.map(l=>l.stats.damage_pct),[60,75,85,100,120]);
 const phoenix=index.hero_2_skill_2;
 const h5Curves={
- hero_5_skill_1:{explosion_damage_pct:[25,30,35,40,45],aoe_radius:[45,50,60,70,80],knockback_distance:[30,35,40,45,50],range:[700,720,740,760,780]},
+ hero_5_skill_1:{explosion_damage_pct:[25,30,35,40,45],aoe_radius:[45,50,60,70,80],knockback_distance:[30,35,40,45,50],range:[760,780,805,830,850]},
  hero_5_skill_2:{cooldown:[6.5,6,5.5,5,4.5],radius:[80,90,100,120,140],range:[720,740,760,780,800],rune_damage_pct:[25,30,35,40,45],rune_hp_percent:[0.002,0.003,0.006,0.008,0.01],stun_duration:[0.1,0.125,0.15,0.175,0.2]},
  hero_5_skill_3:{cooldown:[11,10,9,8,7],radius:[145,155,165,175,185],wave_radius:[240,265,290,315,340],wave_damage_pct:[30,40,50,60,70],wave_count:[1,2,2,3,3],stun_duration:[0.1,0.15,0.2,0.25,0.3],crack_burn_hp_percent:[0.005,0.006,0.007,0.008,0.01]}
 };
@@ -89,7 +89,7 @@ index.hero_5_skill_3.levels.forEach(l=>{
 });
 const golden=index.hero_5_skill_4;
 assert.deepEqual(golden.punch_vfx_frames,Array.from({length:9},(_,i)=>`hero_5_skill1_effect1_${i}`));
-assert.deepEqual(golden.levels.map(l=>l.stats.target_radius),[700,730,760,790,820]);
+assert.deepEqual(golden.levels.map(l=>l.stats.target_radius),[800,840,875,915,950]);
 assert.deepEqual(golden.levels.map(l=>l.stats.punch_count),[12,14,16,18,20]);
 golden.levels.forEach(l=>{
  assert.equal(l.stats.protection_duration,0.5);assert.equal(l.stats.golden_duration,2);
@@ -162,8 +162,8 @@ formation.levels.forEach((l,i)=>{
 const vortex=index.hero_4_skill_4;
 assert.deepEqual(vortex.needle_vfx_frames,Array.from({length:9},(_,i)=>`hero_4_skill_4b_frame_${i}`));
 const h4Curves={
- hero_4_skill_1:{cooldown:[2.4,2.2,2,1.8,1.6],range:[680,700,720,740,760],projectile_count:[1,2,2,3,3]},
- hero_4_skill_2:{cooldown:[6.5,6,5.5,5,4.5],range:[700,720,740,760,780]},
+ hero_4_skill_1:{cooldown:[2.4,2.2,2,1.8,1.6],range:[750,775,800,825,850],projectile_count:[1,2,2,3,3]},
+ hero_4_skill_2:{cooldown:[6.5,6,5.5,5,4.5],range:[800,830,860,890,920]},
  hero_4_skill_3:{radius:[85,95,105,115,125],trigger_radius:[125,145,165,185,205],range:[725,750,775,800,825],trap_lifetime:[12.5,15,17.5,20,25],max_traps:[3,4,5,6,9],explosion_vfx_scale:[0.897,1.014,1.131,1.248,1.404]},
  hero_4_skill_4:{radius:[115,125,135,145,155],needle_range:[280,305,330,355,380]}
 };

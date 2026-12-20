@@ -20,12 +20,12 @@ BEGIN
   IF jsonb_typeof(published.snapshot) IS DISTINCT FROM 'object'
     OR jsonb_typeof(COALESCE(published.snapshot->'system','{}'::JSONB)) IS DISTINCT FROM 'object' THEN
     RAISE EXCEPTION 'Invalid published config snapshot'; END IF;
-  minimum:='1.1.0'; latest:='1.1.0';
+  minimum:='1.0.57'; latest:='1.0.57';
   IF published.min_app_version ~ '^[0-9]+[.][0-9]+[.][0-9]+$' THEN
-    IF string_to_array(published.min_app_version,'.')::INT[]>=ARRAY[1,1,0] THEN minimum:=published.min_app_version; END IF;
+    minimum:=published.min_app_version;
   END IF;
   IF published.latest_app_version ~ '^[0-9]+[.][0-9]+[.][0-9]+$' THEN
-    IF string_to_array(published.latest_app_version,'.')::INT[]>=ARRAY[1,1,0] THEN latest:=published.latest_app_version; END IF;
+    latest:=published.latest_app_version;
   END IF;
   IF string_to_array(latest,'.')::INT[]<string_to_array(minimum,'.')::INT[] THEN latest:=minimum; END IF;
   new_snapshot:=published.snapshot||jsonb_build_object('system',COALESCE(published.snapshot->'system','{}'::JSONB)

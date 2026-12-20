@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {orderHash,integrityVerifier,evaluate} from '../src/integrity.js';
+import {buildVerifier,orderHash,integrityVerifier,evaluate} from '../src/integrity.js';
 const order={account:'user',server:'s001',generation:2,product:'gold',nonce:'a'.repeat(32),token:'fixture'};
 const config={packageName:'com.example.fixture',certs:['a'.repeat(43)]};
 const env={APP_ENVIRONMENT:'production',C309_INTEGRITY_MODE:'observe',C309_PLAY_CERTIFICATES:config.certs[0],GOOGLE_PLAY_PACKAGE_NAME:config.packageName};
@@ -36,4 +36,18 @@ test('off, misconfiguration, provider error, invalid input and cleared replay',a
  const simulate=integrityVerifier(env,async()=>calls++?{}:payload);
  assert.equal(await simulate(order),'pass');
  assert.equal(await simulate(order),'binding');
+});
+
+test('verified login uses signed versionCode and server challenge only',async()=>{
+ const pkg='vn.lkvu92.survivaltd', digest='f'.repeat(64);
+ const signed={...payload, requestDetails:{...payload.requestDetails,requestPackageName:pkg,requestHash:digest},
+   appIntegrity:{...payload.appIntegrity,packageName:pkg,versionCode:'57'}};
+ const verify=buildVerifier({...env,GOOGLE_PLAY_PACKAGE_NAME:pkg},async()=>signed,{'57':'1.0.57'});
+ const input={digest,token:'fixture',app_version:'99.99.99'};
+ assert.deepEqual(await verify(input),{decision:'pass',version:'1.0.57'});
+ assert.equal((await verify({...input,digest:'e'.repeat(64)})).decision,'binding');
+ signed.appIntegrity.versionCode='999';
+ assert.equal((await verify(input)).decision,'unknown_build');
+ signed.appIntegrity.certificateSha256Digest=[];
+ assert.equal((await verify(input)).decision,'signer');
 });

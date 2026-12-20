@@ -9,7 +9,7 @@
     "per_stack_cc_reduction": 0.18,
     "unstoppable_seconds": 3.5,
     "cleanse_pulse_radius": 155.0,
-    "cleanse_pushback_px": 75.0
+    "cleanse_pushback_px": 110.0
   },
   "burst_aegis": {
     "damage_window_seconds": 3.5,
@@ -24,7 +24,7 @@
     "break_vulnerability_seconds": 4.5,
     "expire_nova_radius": 220.0,
     "expire_nova_atk_multiplier": 1.20,
-    "expire_pushback_px": 110.0,
+    "expire_pushback_px": 165.0,
     "expire_next_skill_bonus": 0.22,
     "expire_next_skill_seconds": 5.0
   },

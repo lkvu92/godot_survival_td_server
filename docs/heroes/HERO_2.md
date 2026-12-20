@@ -67,7 +67,7 @@ Thông số cố định cho cả 5 cấp:
 
 ## Skill 2 — Chu Tước Hỏa Xung
 
-Phải tách rõ **cast_range=700px** (tầm xuất skill/tìm mục tiêu) và **range=1024px** (tầm bay). Bán kính 100/115/130/145/160px và VFX đã được chỉnh tương ứng. Chu Tước dùng artwork không phủ alpha tùy chỉnh và chỉ đẩy lùi nhẹ 24/27/30/33/36px trong 0,15s.
+Phải tách rõ **cast_range=900px** (tầm xuất skill/tìm mục tiêu) và **range=1024px** (tầm bay). Bán kính 100/115/130/145/160px và VFX đã được chỉnh tương ứng. Chu Tước dùng artwork không phủ alpha tùy chỉnh và chỉ đẩy lùi nhẹ 24/27/30/33/36px trong 0,15s.
 
 ### Chỉ số gameplay
 
@@ -86,7 +86,7 @@ Thông số cố định cho cả 5 cấp:
 | Range cơ sở (px) (`range`) | 1024 |
 | Số mục tiêu xuyên (`pierce`) | 999 |
 | Thời gian đẩy lùi (s) (`knockback_duration`) | 0.15 |
-| Tầm tìm mục tiêu để xuất skill (px) (`cast_range`) | 700 |
+| Tầm tìm mục tiêu để xuất skill (px) (`cast_range`) | 900 |
 
 
 ### Thông số hiển thị và đồng bộ va chạm

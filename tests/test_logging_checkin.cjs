@@ -42,7 +42,7 @@ const nk={sqlQuery(sql,args){
  assert.fail(sql);
  },storageRead(refs){return refs.map(r=>stored.get(r.collection+'/'+r.key)).filter(Boolean).map(clone);},
  storageWrite(batch){writes++;for(const w of batch)stored.set(w.collection+'/'+w.key,{...clone(w),version:'legacy-'+writes});return batch.map(w=>({collection:w.collection,key:w.key,version:'legacy-'+writes}));}};
-const request={campaign_id:'fixture',day:1,request_id:'claim_1'};
+const request={app_version:'1.0.57',campaign_id:'fixture',day:1,request_id:'claim_1'};
 const run=(body=request,c=ctx)=>JSON.parse(rpc(c,{},nk,JSON.stringify(body)));
 const first=run();assert(first.success);assert.equal(commits,1);assert.equal(writes,0);
 assert.deepEqual(first.inventory,[{item_id:'crystal',quantity:2,acquired_at:first.inventory[0].acquired_at}]);

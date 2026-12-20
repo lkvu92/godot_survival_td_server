@@ -1,6 +1,6 @@
 # C311 — Full Talisman Overhaul (Stats, Multi-Stat Scaling, Roles, Range & Multi-Layer VFX)
 
-Version: 1.1.0 | Status: ACTIVE | Updated: 2026-12-16
+Version: 1.2.0 | Status: ACTIVE | Updated: 2026-12-21
 
 ## 1. Scope & Authority
 
@@ -108,5 +108,28 @@ Preserves all existing catalog elements (`5 metal, 6 wood, 7 water, 6 fire, 6 ea
 
 | Version | Date | Change |
 |---|---|---|
+| 1.2.0 | 2026-12-21 | Per-level knockback, lighter setup hits and final slash/pillar impact. |
 | 1.1.0 | 2026-12-16 | C311.1 Visual & Gameplay Polish: added 9th shared sheet (`talisman_shared_armor_shatter`), redesigned 7 low-tier sheets (`c311_v2/`), `#18`, `#24` (3 sheets), and `#27` Đông Hoàng Hỗn Độn Chung (`1200×1200`, `coordinate_size: 400`, `pivot: [200, 322]`); added `Projectile` peak-frame looping (`2..5`), multi-wave/multi-point volleys across 20 talismans, `UiDialog.get_content_scroll()`, OpenGL `720×1280` screenshot audit, live PostgreSQL migration, and removal of unused legacy VFX assets. |
 | 1.0.0 | 2026-12-16 | Initial C311 contract: passive `%` stats, `spirit` amplification, `damage_scaling` multi-stat & Boss cap, Option A alignments, expanded range/budget across all 30 talismans, and 8-sheet composable multi-layer VFX pack. |
+
+## C311.2 Knockback
+
+Base px before C126 scaling, T1 to T5. Existing cast_config merged by level, no new RPC or offline data. setup_knockback is used before the last wave (#9,16,22,25) or on periodic pulses (#19). finisher_knockback applies to the last slash (#26) or last pillar (#30). Earlier axe pillars keep their destination cap. Other bindings, damage, durations and costs are unchanged.
+
+| ID | T1 | T2 | T3 | T4 | T5 |
+|---|---|---|---|---|---|
+| 4 | 140 | 150 | 160 | 170 | 180 |
+| 5 | 130 | 140 | 150 | 160 | 170 |
+| 7 | 210 | 225 | 240 | 255 | 270 |
+| 9 | 150 | 165 | 180 | 195 | 210 |
+| 11 | 150 | 165 | 180 | 195 | 210 |
+| 12 | 100 | 110 | 120 | 130 | 140 |
+| 15 | 130 | 140 | 150 | 160 | 170 |
+| 16 | 150 | 165 | 180 | 195 | 210 |
+| 19 | 145 | 160 | 175 | 190 | 205 |
+| 20 | 175 | 190 | 205 | 220 | 235 |
+| 22 | 140 | 155 | 170 | 185 | 200 |
+| 25 | 180 | 195 | 210 | 225 | 240 |
+| 26 | 190 | 205 | 220 | 235 | 250 |
+| 28 | 130 | 140 | 150 | 160 | 170 |
+| 30 | 220 | 240 | 260 | 280 | 300 |

@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { google } from "googleapis";
-import { integrityVerifier } from "./integrity.js";
+import { readFileSync } from "node:fs";
+import { buildVerifier, integrityVerifier } from "./integrity.js";
 import { syncFinancialBatch } from "./play_financials.js";
 import { processAdmobCallback, ssvErrorReason, ssvErrorStatus } from "./admob_ssv.js";
 import { recoveryKey, enqueueReceipt, validatePushIdentity, enqueueNotification, recoverBatch, trackPendingPurchase, inspectJob, expireCheckouts } from "./purchase_recovery.js";
@@ -15,7 +16,7 @@ const appEnvironment = String(process.env.APP_ENVIRONMENT || "develop").toLowerC
   : "develop";
 const verifierSecret = process.env.MONETIZATION_VERIFIER_SECRET || "";
 let integrityAuth;
-const checkOrderIntegrity=integrityVerifier(process.env,async (packageName,token)=>{
+const decodeIntegrity=async (packageName,token)=>{
   integrityAuth ??= new google.auth.GoogleAuth({scopes:["https://www.googleapis.com/auth/playintegrity"]});
   const client=await integrityAuth.getClient();
   const response=await client.request({
@@ -23,7 +24,10 @@ const checkOrderIntegrity=integrityVerifier(process.env,async (packageName,token
     method:"POST",data:{integrity_token:token},timeout:2000,retry:false,
   });
   return response.data.tokenPayloadExternal;
-});
+};
+const checkOrderIntegrity=integrityVerifier(process.env,decodeIntegrity);
+const checkBuild=buildVerifier(process.env,decodeIntegrity,
+  JSON.parse(readFileSync(new URL("./android-builds.json",import.meta.url),"utf8")));
 const selectedNakamaUrl = appEnvironment === "production"
   ? process.env.NAKAMA_PRODUCTION_URL
   : process.env.NAKAMA_DEVELOP_URL;
@@ -163,6 +167,10 @@ const server = createServer(async (request, response) => {
     route = url.pathname;
     if (request.method === "GET" && url.pathname === "/health") return json(response, 200, { ok: true });
 
+    if (request.method === "POST" && route === "/internal/build-integrity") {
+      if (!authorize(request)) return json(response,403,{error:"forbidden"});
+      return json(response,200,await checkBuild(await readJson(request)));
+    }
     if (request.method === "POST" && route === "/internal/order-integrity" && checkOrderIntegrity) {
       if (!authorize(request)) return json(response,403,{error:"forbidden"});
       const decision=await checkOrderIntegrity(await readJson(request));

@@ -446,7 +446,7 @@ function requireCurrentAppVersion(nk: nkruntime.Nakama, payload: string): string
     if (!active.version || !system || !/^\d+\.\d+\.\d+$/.test(String(system.min_app_version)) || !/^\d+\.\d+\.\d+$/.test(String(system.latest_app_version)))
         return JSON.stringify({success:false,status:"error",code:503,reason:"CONFIG_UNAVAILABLE",message:"No valid published app-version policy"});
     const appVersion = typeof request.app_version === "string" && /^\d+\.\d+\.\d+$/.test(request.app_version) ? request.app_version : "0.0.0";
-    if (compareVersions(appVersion, system.min_app_version) >= 0) return null;
+    if (appVersion !== "0.0.0" && compareVersions(appVersion, system.min_app_version) >= 0) return null;
     const platform = String(request.platform || "").toLowerCase();
     let url = releaseStoreUrl(active.config, platform, "");
     if (!url && platform === "android" && !(system.store_urls && typeof system.store_urls.android === "string")) {
@@ -493,7 +493,7 @@ const getConfigBootstrap: nkruntime.RpcFunction = (
     }
     row.store_url=releaseStoreUrl(snapshot, platform, String(row.store_url || ""));
     const appVersion = typeof request.app_version === "string" && /^\d+\.\d+\.\d+$/.test(request.app_version) ? request.app_version : "0.0.0";
-    if (compareVersions(appVersion, String(row.min_app_version)) < 0) {
+    if (appVersion === "0.0.0" || compareVersions(appVersion, String(row.min_app_version)) < 0) {
         return JSON.stringify({ success: false, error: "force_update", code: 426, status: "force_update", config_version: Number(row.config_version),
             min_app_version: row.min_app_version, latest_app_version: row.latest_app_version, store_url: row.store_url,
             server_time: Number(row.server_time) });
@@ -663,6 +663,9 @@ function publishValidatedConfig(publisher:string, nk:nkruntime.Nakama, payload:s
         const catalogVersion=enemyCatalogVersion(nk);
         if(catalogVersion!=='0')snapshot.system.enemy_catalog_version=catalogVersion;
     }
+    snapshot.system.store_urls = Object.assign({}, snapshot.system.store_urls || {}, {
+        android: snapshot.system.store_urls?.android || "https://play.google.com/store/apps/details?id=vn.lkvu92.survivaltd"
+    });
     const invalid=validateReleaseSnapshot(nk,snapshot);
     if(invalid)return invalid;
     const minVersion=String(snapshot.system.min_app_version);
@@ -672,7 +675,7 @@ function publishValidatedConfig(publisher:string, nk:nkruntime.Nakama, payload:s
     nk.sqlExec(`INSERT INTO remote_config_releases
         (config_version, snapshot, min_app_version, latest_app_version, store_url, published_by)
         VALUES ($1, $2::jsonb, $3, $4, $5, $6)`,
-        [version, JSON.stringify(snapshot), minVersion, latestVersion, String(request.store_url || ""), publisher]);
+        [version, JSON.stringify(snapshot), minVersion, latestVersion, snapshot.system.store_urls.android, publisher]);
     return JSON.stringify({ status: "ok", config_version: version });
 };
 
@@ -704,6 +707,8 @@ function validateReleaseSnapshot(nk:nkruntime.Nakama,snapshot:any):string|null {
     }
     try{featureValidateConfig(snapshot.system.feature_unlocks,snapshot.system.realm_milestones);}
     catch(_error){return JSON.stringify({status:"error",code:422,message:"Missing or invalid system.feature_unlocks / realm_milestones"});}
+    if (snapshot.system.store_urls?.android && snapshot.system.store_urls.android !== "https://play.google.com/store/apps/details?id=vn.lkvu92.survivaltd")
+        return JSON.stringify({status:"error",code:422,message:"Invalid Google Play URL"});
     const minVersion = String(snapshot.system.min_app_version || "");
     try{staminaConfigValue(snapshot.system);}catch(_){return JSON.stringify({status:"error",code:422,message:"Invalid stamina settings"});}
     if(snapshot.system.campaign_wave_pressure!==undefined && !validCampaignWavePressure(snapshot.system.campaign_wave_pressure))

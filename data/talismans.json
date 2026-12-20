@@ -294,7 +294,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Chùy nặng nghìn cân phá đá khai sơn, nện đất chấn động uy lực kinh người.",
-    "skill": "Hy sinh 10% MaxHP giáng chùy chấn động diện rộng (r=280–360px), gây sát thương kép theo MaxHP% + DEF%, đẩy lùi mạnh 175–231px và Choáng.",
+    "skill": "Hy sinh 10% MaxHP giáng chùy chấn động diện rộng (r=280–360px), gây sát thương kép theo MaxHP% + DEF%, đẩy lùi mạnh 210–270px và Choáng.",
     "stats": {
       "atk": 22,
       "atk_pct": 3.5,
@@ -332,7 +332,7 @@
     "severe_repair_item_quantity": 2,
     "element": "earth",
     "quality": "low",
-    "skill_description": "Hy sinh 10% MaxHP giáng chùy chấn động diện rộng (r=280–360px), gây sát thương kép theo MaxHP% + DEF%, đẩy lùi mạnh 175–231px và Choáng.",
+    "skill_description": "Hy sinh 10% MaxHP giáng chùy chấn động diện rộng (r=280–360px), gây sát thương kép theo MaxHP% + DEF%, đẩy lùi mạnh 210–270px và Choáng.",
     "skill_name": "Liệt Địa Phá Nham Kích"
   },
   {
@@ -390,7 +390,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Quạt lông dệt bằng tơ mây hỏa diệm, phẩy nhẹ sinh bão lửa thiêu rụi bầy yêu.",
-    "skill": "Quạt 2 đợt (7–9 luồng sóng lửa Phượng Hoàng mỗi đợt) rộng tới 100° tầm 920px, nổ va chạm, đẩy lùi mạnh 130–190px và thiêu đốt.",
+    "skill": "Quạt 2 đợt (7–9 luồng sóng lửa Phượng Hoàng mỗi đợt) rộng tới 100° tầm 920px, nổ va chạm, đẩy lùi mạnh 55–75px, đợt cuối 150–210px và thiêu đốt.",
     "stats": {
       "atk": 21,
       "atk_pct": 3.5,
@@ -426,7 +426,7 @@
     "severe_repair_item_quantity": 2,
     "element": "fire",
     "quality": "low",
-    "skill_description": "Quạt 2 đợt (7–9 luồng sóng lửa Phượng Hoàng mỗi đợt) rộng tới 100° tầm 920px, nổ va chạm, đẩy lùi mạnh 130–190px và thiêu đốt.",
+    "skill_description": "Quạt 2 đợt (7–9 luồng sóng lửa Phượng Hoàng mỗi đợt) rộng tới 100° tầm 920px, nổ va chạm, đẩy lùi mạnh 55–75px, đợt cuối 150–210px và thiêu đốt.",
     "skill_name": "Phần Phong Hỏa Diễm Phiến"
   },
   {
@@ -534,7 +534,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Ấn triện khắc từ đất hoàng thổ nguyên chất, nặng như thái sơn che chở chân thân.",
-    "skill": "Dựng Kết giới Hoàng Thổ tăng mạnh 45–75% DEF trong 6s và phát xung chấn địa mỗi giây theo DEF% làm chậm địch áp sát.",
+    "skill": "Dựng Kết giới Hoàng Thổ tăng mạnh 45–75% DEF trong 6s và phát xung chấn địa mỗi giây theo DEF% làm chậm địch áp sát. Chấn động mở đầu đẩy 100–140px.",
     "stats": {
       "def": 12,
       "def_pct": 6.5,
@@ -570,7 +570,7 @@
     "severe_repair_item_quantity": 2,
     "element": "earth",
     "quality": "low",
-    "skill_description": "Dựng Kết giới Hoàng Thổ tăng mạnh 45–75% DEF trong 6s và phát xung chấn địa mỗi giây theo DEF% làm chậm địch áp sát.",
+    "skill_description": "Dựng Kết giới Hoàng Thổ tăng mạnh 45–75% DEF trong 6s và phát xung chấn địa mỗi giây theo DEF% làm chậm địch áp sát. Chấn động mở đầu đẩy 100–140px.",
     "skill_name": "Hoàng Thổ Phản Giáp Trận"
   },
   {
@@ -870,7 +870,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Lò luyện thu nhỏ chứa địa hỏa hung hãn thiêu đốt vạn vật.",
-    "skill": "Bùng phát Hỏa Bạo (35% uy lực) và duy trì Lò Lửa lớn (r=310–406px) thiêu đốt 65% uy lực, mỗi 0.65s tỏa sóng lửa xung kích đẩy lùi 125–173px.",
+    "skill": "Bùng phát Hỏa Bạo (35% uy lực) và duy trì Lò Lửa lớn (r=310–406px) thiêu đốt 65% uy lực, đẩy 145–205px khi mở và 55–75px mỗi 0.65s.",
     "stats": {
       "atk": 34,
       "atk_pct": 6.5,
@@ -908,7 +908,7 @@
     "severe_repair_item_quantity": 2,
     "quality": "mid",
     "element": "fire",
-    "skill_description": "Bùng phát Hỏa Bạo (35% uy lực) và duy trì Lò Lửa lớn (r=310–406px) thiêu đốt 65% uy lực, mỗi 0.65s tỏa sóng lửa xung kích đẩy lùi 125–173px.",
+    "skill_description": "Bùng phát Hỏa Bạo (35% uy lực) và duy trì Lò Lửa lớn (r=310–406px) thiêu đốt 65% uy lực, đẩy 145–205px khi mở và 55–75px mỗi 0.65s.",
     "skill_name": "Phần Thiên Hỏa Bạo Lô"
   },
   {
@@ -920,7 +920,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Kính hộ tâm đúc từ hợp kim bất hoại dát vàng ròng phù chú.",
-    "skill": "Bung Chuông Kim Cương gây sát thương theo DEF% đẩy lùi 140px & Choáng 1.2s, giảm 55–75% sát thương nhận vào và phản đòn.",
+    "skill": "Bung Chuông Kim Cương gây sát thương theo DEF% đẩy lùi 175–235px & Choáng 1.2s, giảm 55–75% sát thương nhận vào và phản đòn.",
     "stats": {
       "hp": 620,
       "hp_pct": 10.5,
@@ -958,7 +958,7 @@
     "severe_repair_item_quantity": 2,
     "quality": "mid",
     "element": "earth",
-    "skill_description": "Bung Chuông Kim Cương gây sát thương theo DEF% đẩy lùi 140px & Choáng 1.2s, giảm 55–75% sát thương nhận vào và phản đòn.",
+    "skill_description": "Bung Chuông Kim Cương gây sát thương theo DEF% đẩy lùi 175–235px & Choáng 1.2s, giảm 55–75% sát thương nhận vào và phản đòn.",
     "skill_name": "Kim Cương Chấn Tâm Kính"
   },
   {
@@ -1170,7 +1170,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Đại ấn ngưng tụ trọng lượng của cả một ngọn núi linh thiêng hùng vĩ.",
-    "skill": "Giáng Đại Ấn khổng lồ tạo 2 đợt sóng địa chấn liên hoàn (r=330–426px), gây sát thương kép DEF% + ATK%, Choáng 1.4–2.2s, hất văng 160–216px và Làm Chậm.",
+    "skill": "Giáng Đại Ấn khổng lồ tạo 2 đợt sóng địa chấn liên hoàn (r=330–426px), gây sát thương kép DEF% + ATK%, Choáng 1.4–2.2s, hất văng 55–75px, đợt cuối 180–240px và Làm Chậm.",
     "stats": {
       "hp": 580,
       "hp_pct": 9.5,
@@ -1210,7 +1210,7 @@
     "severe_repair_item_quantity": 2,
     "quality": "mid",
     "element": "earth",
-    "skill_description": "Giáng Đại Ấn khổng lồ tạo 2 đợt sóng địa chấn liên hoàn (r=330–426px), gây sát thương kép DEF% + ATK%, Choáng 1.4–2.2s, hất văng 160–216px và Làm Chậm.",
+    "skill_description": "Giáng Đại Ấn khổng lồ tạo 2 đợt sóng địa chấn liên hoàn (r=330–426px), gây sát thương kép DEF% + ATK%, Choáng 1.4–2.2s, hất văng 55–75px, đợt cuối 180–240px và Làm Chậm.",
     "skill_name": "Thái Sơn Song Chấn Ấn"
   },
   {
@@ -1222,7 +1222,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Thần kiếm thượng cổ do thánh nhân lưu lại, hàm chứa thiên uy sát phạt vô song.",
-    "skill": "Phóng 6–9 đạo Kiếm Khí xuyên 100% DEF phủ toàn chiến trường; kết liễu creep <= 18–28% HP và tăng mạnh sát thương lên Boss < 40% HP.",
+    "skill": "Phóng 6–9 đạo Kiếm Khí xuyên 100% DEF phủ toàn chiến trường; kết liễu creep <= 18–28% HP và tăng mạnh sát thương lên Boss < 40% HP. Nhát cuối đẩy 190–250px.",
     "stats": {
       "atk": 55,
       "atk_pct": 14.0,
@@ -1262,7 +1262,7 @@
     "severe_repair_item_quantity": 2,
     "quality": "high",
     "element": "metal",
-    "skill_description": "Phóng 6–9 đạo Kiếm Khí xuyên 100% DEF phủ toàn chiến trường; kết liễu creep <= 18–28% HP và tăng mạnh sát thương lên Boss < 40% HP.",
+    "skill_description": "Phóng 6–9 đạo Kiếm Khí xuyên 100% DEF phủ toàn chiến trường; kết liễu creep <= 18–28% HP và tăng mạnh sát thương lên Boss < 40% HP. Nhát cuối đẩy 190–250px.",
     "skill_name": "Tru Tiên Khai Thiên Trảm"
   },
   {
@@ -1430,7 +1430,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Cây rìu khai thiên lập địa khai mở hồng hoang, sở hữu sức mạnh phá vỡ mọi quy tắc giới hạn.",
-    "skill": "Bổ Khai Thiên Phủ (r=260–340px) phát 2 đợt sóng xung kích chấn thiên và kích nổ 5 cột lửa Hồng Hoang (r=260–340px), gây True Damage + Thiêu Đốt 60–100% ATK/s.",
+    "skill": "Bổ Khai Thiên Phủ (r=260–340px) phát 2 đợt sóng xung kích chấn thiên và kích nổ 5 cột lửa Hồng Hoang (r=260–340px), gây True Damage + Thiêu Đốt 60–100% ATK/s. Cột cuối hất văng 220–300px.",
     "stats": {
       "atk": 58,
       "atk_pct": 15.0,
@@ -1472,7 +1472,7 @@
     "severe_repair_item_quantity": 2,
     "quality": "high",
     "element": "fire",
-    "skill_description": "Bổ Khai Thiên Phủ (r=260–340px) phát 2 đợt sóng xung kích chấn thiên và kích nổ 5 cột lửa Hồng Hoang (r=260–340px), gây True Damage + Thiêu Đốt 60–100% ATK/s.",
+    "skill_description": "Bổ Khai Thiên Phủ (r=260–340px) phát 2 đợt sóng xung kích chấn thiên và kích nổ 5 cột lửa Hồng Hoang (r=260–340px), gây True Damage + Thiêu Đốt 60–100% ATK/s. Cột cuối hất văng 220–300px.",
     "skill_name": "Hồng Hoang Khai Thiên Phủ"
   }
 ]

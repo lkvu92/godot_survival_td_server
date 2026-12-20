@@ -53,6 +53,12 @@ function identityBeforeEmail(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:n
     if(email)(req.account||{}).email=email;
     return req;
 }
+function guardNativeStorageMutation(ctx:nkruntime.Context,l:nkruntime.Logger,nk:nkruntime.Nakama,req:any):any {
+    // Production gameplay mutations must go through version-gated RPCs.
+    if (ctx.userId && ctx.env?.APP_ENVIRONMENT==="production") throw Error("RPC_REQUIRED");
+    return identityGuardNative(ctx,l,nk,req);
+}
+
 function identityGuardNative(ctx:nkruntime.Context,_l:nkruntime.Logger,nk:nkruntime.Nakama,req:any):any {
     if(req&&(req.collection==='privacy_consent'||[...(req.objects||[]),...(req.objectIds||[])].some((x:any)=>x.collection==='privacy_consent')))throw Error('Đạo hữu hãy sử dụng chức năng quyền riêng tư trong hồ sơ.');
     if(identityRestoreBlocked(nk))throw Error('Máy chủ đang đối soát dữ liệu khôi phục. Đạo hữu vui lòng thử lại sau.');

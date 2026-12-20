@@ -19,7 +19,7 @@
   "source_sha256": {
     "nakama/data/modules/build/resource_rpc.js": "d0aa760712d034be5299378e74a4c6215bb09c925dfcc5147a7f9e832f01121d",
     "nakama/data/modules/build/progression_rpc.js": "131ee9aa68a86ff0a52176925835539e4c35452118f528773a96413ea65fafc3",
-    "nakama/data/modules/build/config_rpc.js": "8d4bdf837d2b4aab759f3d5fd11cae76f633175faf75485fdd7b5893b6993605",
+    "nakama/data/modules/build/config_rpc.js": "7507931332139badca38e29785badac20958baf28d0c3a88cf1494a54b110a33",
     "nakama/data/modules/build/spirit_root_rpc.js": "2df2eb176603f2c97edb8a6a1f93cd5bf9674b4dfadcc4939b621900dad4f801",
     "nakama/data/modules/build/combat_power.js": "6fe16778494720e253a84ada6d96c7d5b0310225eed8dad3cc21e069c72505ec",
     "nakama/data/modules/build/enemy_catalog_rpc.js": "53e328a069f2ab15883dd4ddbe8742f722dc7675f99c967b70d2ebd8652afcc0",

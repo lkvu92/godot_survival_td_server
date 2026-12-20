@@ -2,6 +2,8 @@ $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path $PSScriptRoot -Parent
 Push-Location $repoRoot
 try {
+    & node tests/test_android_build_gate.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'Android build gate regression failed' }
     & node --no-warnings tests/test_boss_resistance.cjs
     if ($LASTEXITCODE -ne 0) { throw 'C306 boss resistance regression failed' }
     & node --no-warnings tests/test_late_arc_resilience.cjs

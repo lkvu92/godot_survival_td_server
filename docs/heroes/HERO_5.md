@@ -38,7 +38,7 @@ Kích thước tia hiển thị có hệ số bù **3,135×** từ manifest (C20
 |---|---:|---:|---:|---:|---:|
 | Sát thương tia trực tiếp (% ATK) (`damage_pct`) | 60 | 75 | 85 | 100 | 120 |
 | Hồi chiêu (s) (`cooldown`) | 2 | 1.9 | 1.8 | 1.7 | 1.6 |
-| Range cơ sở (px) (`range`) | 700 | 720 | 740 | 760 | 780 |
+| Range cơ sở (px) (`range`) | 760 | 780 | 805 | 830 | 850 |
 | Tốc độ bay (% tốc độ di chuyển hero) (`speed_pct`) | 240 | 250 | 260 | 270 | 280 |
 | Số projectile (`projectile_count`) | 1 | 1 | 2 | 2 | 3 |
 | Bán kính radius (px) (`radius`) | 24 | 26 | 28 | 30 | 32 |
@@ -205,7 +205,7 @@ Tầng 3: size ấn ban đầu giảm **30% (0,7×)** ở mọi cấp theo C202;
 | Sát thương (% ATK) (`damage_pct`) | 40 | 40 | 50 | 55 | 60 |
 | Hồi chiêu (s) (`cooldown`) | 14 | 13.1 | 12.2 | 11.3 | 10 |
 | Số quyền (`punch_count`) | 12 | 14 | 16 | 18 | 20 |
-| Bán kính tìm mục tiêu từ hero (px) (`target_radius`) | 700 | 730 | 760 | 790 | 820 |
+| Bán kính tìm mục tiêu từ hero (px) (`target_radius`) | 800 | 840 | 875 | 915 | 950 |
 
 Thông số cố định cho cả 5 cấp:
 

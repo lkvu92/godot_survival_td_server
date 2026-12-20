@@ -452,7 +452,8 @@ function seedBootstrapDefaults(nk: nkruntime.Nakama): void {
             realm_milestones: REALM_MILESTONE_DEFAULTS,
             stage_sweep: SWEEP_DEFAULTS,
             tower_sweep: TOWER_SWEEP_DEFAULTS,
-            min_app_version: "1.0.0", latest_app_version: "1.0.0",
+            min_app_version: "1.0.57", latest_app_version: "1.0.57",
+            store_urls: {android: "https://play.google.com/store/apps/details?id=vn.lkvu92.survivaltd", ios: ""},
             supported_languages: ["vi", "en"], default_language: "vi",
             stamina_regen_interval_sec: 300, stamina_regen_amount: 1,
             // Stamina economy.  Keep every stamina grant server-authoritative.
@@ -498,7 +499,7 @@ function seedBootstrapDefaults(nk: nkruntime.Nakama): void {
     }));
     nk.sqlExec(`INSERT INTO remote_config_releases
                     (config_version, snapshot, min_app_version, latest_app_version, store_url, published_by)
-                VALUES (1, $1::jsonb, '1.0.0', '1.0.0', '', 'system')
+                VALUES (1, $1::jsonb, '1.0.57', '1.0.57', 'https://play.google.com/store/apps/details?id=vn.lkvu92.survivaltd', 'system')
                 ON CONFLICT (config_version) DO NOTHING`, [JSON.stringify(defaultSettings)]);
     if (typeof seedDefaultLeaderboardRewards === "function") {
         seedDefaultLeaderboardRewards(nk);

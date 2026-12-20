@@ -1870,7 +1870,7 @@
         ],
         "growth_per_level": {
           "hp": 78,
-          "atk": 5.75,
+          "atk": 7.2738,
           "def": 1.84,
           "move_speed": 0,
           "attack_range": 0,
@@ -1923,7 +1923,7 @@
         ],
         "growth_per_level": {
           "hp": 71.5,
-          "atk": 6.325,
+          "atk": 8.0011,
           "def": 1.725,
           "move_speed": 0,
           "attack_range": 0,
@@ -1976,7 +1976,7 @@
         ],
         "growth_per_level": {
           "hp": 123.5,
-          "atk": 5.175,
+          "atk": 6.5464,
           "def": 5.75,
           "move_speed": 0,
           "attack_range": 0,
@@ -2029,7 +2029,7 @@
         ],
         "growth_per_level": {
           "hp": 41.6,
-          "atk": 8.05,
+          "atk": 10.1833,
           "def": 0.69,
           "move_speed": 0,
           "attack_range": 0,
@@ -2082,7 +2082,7 @@
         ],
         "growth_per_level": {
           "hp": 84.5,
-          "atk": 6.325,
+          "atk": 8.0011,
           "def": 2.07,
           "move_speed": 0,
           "attack_range": 0,
@@ -2135,7 +2135,7 @@
         ],
         "growth_per_level": {
           "hp": 62.4,
-          "atk": 6.9,
+          "atk": 8.7285,
           "def": 1.38,
           "move_speed": 0,
           "attack_range": 0,
@@ -2188,7 +2188,7 @@
         ],
         "growth_per_level": {
           "hp": 45.5,
-          "atk": 8.625,
+          "atk": 10.9106,
           "def": 0.805,
           "move_speed": 0,
           "attack_range": 0,
@@ -2241,7 +2241,7 @@
         ],
         "growth_per_level": {
           "hp": 2340,
-          "atk": 12.65,
+          "atk": 17.3938,
           "def": 9.2,
           "move_speed": 0,
           "attack_range": 0,
@@ -2296,7 +2296,7 @@
         ],
         "growth_per_level": {
           "hp": 26.91,
-          "atk": 4.6552,
+          "atk": 5.8888,
           "def": 0.304175,
           "move_speed": 0,
           "attack_speed": 0,
@@ -2354,7 +2354,7 @@
         ],
         "growth_per_level": {
           "hp": 55.315,
-          "atk": 1.45475,
+          "atk": 1.8402,
           "def": 0.36501,
           "move_speed": 0,
           "attack_speed": 0,
@@ -2409,7 +2409,7 @@
         ],
         "growth_per_level": {
           "hp": 35.1325,
-          "atk": 2.79312,
+          "atk": 3.5333,
           "def": 1.46004,
           "move_speed": 0,
           "attack_speed": 0,
@@ -2467,7 +2467,7 @@
         ],
         "growth_per_level": {
           "hp": 131.56,
-          "atk": 3.02588,
+          "atk": 3.8278,
           "def": 3.6501,
           "move_speed": 0,
           "attack_speed": 0,
@@ -2525,7 +2525,7 @@
         ],
         "growth_per_level": {
           "hp": 560.625,
-          "atk": 8.7285,
+          "atk": 5.632,
           "def": 2.281312,
           "move_speed": 0,
           "attack_speed": 0,
@@ -2581,7 +2581,7 @@
         ],
         "growth_per_level": {
           "hp": 784.875,
-          "atk": 11.638,
+          "atk": 5.632,
           "def": 2.737575,
           "move_speed": 0,
           "attack_speed": 0,
@@ -2637,7 +2637,7 @@
         ],
         "growth_per_level": {
           "hp": 26.91,
-          "atk": 4.6552,
+          "atk": 5.8888,
           "def": 0.304175,
           "move_speed": 0,
           "attack_speed": 0,
@@ -2695,7 +2695,7 @@
         ],
         "growth_per_level": {
           "hp": 71.76,
-          "atk": 2.67674,
+          "atk": 3.3861,
           "def": 1.2167,
           "move_speed": 0,
           "attack_speed": 0,
@@ -2753,7 +2753,7 @@
         ],
         "growth_per_level": {
           "hp": 425.140625,
-          "atk": 3.66597,
+          "atk": 5.632,
           "def": 1.916302,
           "move_speed": 0,
           "attack_speed": 0,
@@ -2813,7 +2813,7 @@
         ],
         "growth_per_level": {
           "hp": 71.76,
-          "atk": 2.67674,
+          "atk": 3.3861,
           "def": 1.2167,
           "move_speed": 0,
           "attack_speed": 0,
@@ -2868,7 +2868,7 @@
         ],
         "growth_per_level": {
           "hp": 26.91,
-          "atk": 4.6552,
+          "atk": 5.8888,
           "def": 0.304175,
           "move_speed": 0,
           "attack_speed": 0,
@@ -2923,7 +2923,7 @@
         ],
         "growth_per_level": {
           "hp": 71.76,
-          "atk": 2.67674,
+          "atk": 3.3861,
           "def": 1.2167,
           "move_speed": 0,
           "attack_speed": 0,
@@ -2978,7 +2978,7 @@
         ],
         "growth_per_level": {
           "hp": 35.1325,
-          "atk": 2.79312,
+          "atk": 3.5333,
           "def": 1.46004,
           "move_speed": 0,
           "attack_speed": 0,
@@ -3033,7 +3033,7 @@
         ],
         "growth_per_level": {
           "hp": 26.91,
-          "atk": 4.6552,
+          "atk": 5.8888,
           "def": 0.304175,
           "move_speed": 0,
           "attack_speed": 0,
@@ -3088,7 +3088,7 @@
         ],
         "growth_per_level": {
           "hp": 35.1325,
-          "atk": 2.79312,
+          "atk": 3.5333,
           "def": 1.46004,
           "move_speed": 0,
           "attack_speed": 0,
@@ -3143,7 +3143,7 @@
         ],
         "growth_per_level": {
           "hp": 131.56,
-          "atk": 3.02588,
+          "atk": 3.8278,
           "def": 3.6501,
           "move_speed": 0,
           "attack_speed": 0,
@@ -3198,7 +3198,7 @@
         ],
         "growth_per_level": {
           "hp": 614.087556,
-          "atk": 2.481117,
+          "atk": 5.632,
           "def": 2.547266,
           "move_speed": 0,
           "attack_speed": 0,
@@ -3254,7 +3254,7 @@
         ],
         "growth_per_level": {
           "hp": 523.780562,
-          "atk": 3.38334,
+          "atk": 5.632,
           "def": 2.228856,
           "move_speed": 0,
           "attack_speed": 0,
@@ -3310,7 +3310,7 @@
         ],
         "growth_per_level": {
           "hp": 26.91,
-          "atk": 4.6552,
+          "atk": 5.8888,
           "def": 0.304175,
           "move_speed": 0,
           "attack_speed": 0,
@@ -3368,7 +3368,7 @@
         ],
         "growth_per_level": {
           "hp": 55.315,
-          "atk": 1.45475,
+          "atk": 1.8402,
           "def": 0.36501,
           "move_speed": 0,
           "attack_speed": 0,
@@ -3423,7 +3423,7 @@
         ],
         "growth_per_level": {
           "hp": 35.1325,
-          "atk": 2.79312,
+          "atk": 3.5333,
           "def": 1.46004,
           "move_speed": 0,
           "attack_speed": 0,
@@ -3481,7 +3481,7 @@
         ],
         "growth_per_level": {
           "hp": 131.56,
-          "atk": 3.02588,
+          "atk": 3.8278,
           "def": 3.6501,
           "move_speed": 0,
           "attack_speed": 0,
@@ -3536,7 +3536,7 @@
         ],
         "growth_per_level": {
           "hp": 560.625,
-          "atk": 8.7285,
+          "atk": 5.632,
           "def": 2.281312,
           "move_speed": 0,
           "attack_speed": 0,
@@ -3592,7 +3592,7 @@
         ],
         "growth_per_level": {
           "hp": 710.125,
-          "atk": 11.638,
+          "atk": 5.632,
           "def": 2.737575,
           "move_speed": 0,
           "attack_speed": 0,
@@ -3648,7 +3648,7 @@
         ],
         "growth_per_level": {
           "hp": 35.1325,
-          "atk": 2.79312,
+          "atk": 3.5333,
           "def": 1.46004,
           "move_speed": 0,
           "attack_speed": 0,
@@ -3703,7 +3703,7 @@
         ],
         "growth_per_level": {
           "hp": 55.315,
-          "atk": 1.45475,
+          "atk": 1.8402,
           "def": 0.36501,
           "move_speed": 0,
           "attack_speed": 0,
@@ -3758,7 +3758,7 @@
         ],
         "growth_per_level": {
           "hp": 35.1325,
-          "atk": 2.79312,
+          "atk": 3.5333,
           "def": 1.46004,
           "move_speed": 0,
           "attack_speed": 0,
@@ -3816,7 +3816,7 @@
         ],
         "growth_per_level": {
           "hp": 131.56,
-          "atk": 3.02588,
+          "atk": 3.8278,
           "def": 3.6501,
           "move_speed": 0,
           "attack_speed": 0,
@@ -3874,7 +3874,7 @@
         ],
         "growth_per_level": {
           "hp": 598,
-          "atk": 10.18325,
+          "atk": 5.632,
           "def": 2.4334,
           "move_speed": 0,
           "attack_speed": 0,
@@ -3930,7 +3930,7 @@
         ],
         "growth_per_level": {
           "hp": 598,
-          "atk": 10.18325,
+          "atk": 5.632,
           "def": 2.4334,
           "move_speed": 0,
           "attack_speed": 0,
@@ -3986,7 +3986,7 @@
         ],
         "growth_per_level": {
           "hp": 26.91,
-          "atk": 4.6552,
+          "atk": 5.8888,
           "def": 0.304175,
           "move_speed": 0,
           "attack_speed": 0,
@@ -4044,7 +4044,7 @@
         ],
         "growth_per_level": {
           "hp": 55.315,
-          "atk": 1.45475,
+          "atk": 1.8402,
           "def": 0.36501,
           "move_speed": 0,
           "attack_speed": 0,
@@ -4099,7 +4099,7 @@
         ],
         "growth_per_level": {
           "hp": 35.1325,
-          "atk": 2.79312,
+          "atk": 3.5333,
           "def": 1.46004,
           "move_speed": 0,
           "attack_speed": 0,
@@ -4157,7 +4157,7 @@
         ],
         "growth_per_level": {
           "hp": 131.56,
-          "atk": 3.02588,
+          "atk": 3.8278,
           "def": 3.6501,
           "move_speed": 0,
           "attack_speed": 0,
@@ -4215,7 +4215,7 @@
         ],
         "growth_per_level": {
           "hp": 598,
-          "atk": 10.18325,
+          "atk": 5.632,
           "def": 2.4334,
           "move_speed": 0,
           "attack_speed": 0,
@@ -4271,7 +4271,7 @@
         ],
         "growth_per_level": {
           "hp": 598,
-          "atk": 10.18325,
+          "atk": 5.632,
           "def": 2.4334,
           "move_speed": 0,
           "attack_speed": 0,
@@ -4327,7 +4327,7 @@
         ],
         "growth_per_level": {
           "hp": 26.91,
-          "atk": 4.6552,
+          "atk": 5.8888,
           "def": 0.304175,
           "move_speed": 0,
           "attack_speed": 0,
@@ -4385,7 +4385,7 @@
         ],
         "growth_per_level": {
           "hp": 55.315,
-          "atk": 1.45475,
+          "atk": 1.8402,
           "def": 0.36501,
           "move_speed": 0,
           "attack_speed": 0,
@@ -4440,7 +4440,7 @@
         ],
         "growth_per_level": {
           "hp": 35.1325,
-          "atk": 2.79312,
+          "atk": 3.5333,
           "def": 1.46004,
           "move_speed": 0,
           "attack_speed": 0,
@@ -4498,7 +4498,7 @@
         ],
         "growth_per_level": {
           "hp": 131.56,
-          "atk": 3.02588,
+          "atk": 3.8278,
           "def": 3.6501,
           "move_speed": 0,
           "attack_speed": 0,
@@ -4556,7 +4556,7 @@
         ],
         "growth_per_level": {
           "hp": 598,
-          "atk": 10.18325,
+          "atk": 5.632,
           "def": 2.4334,
           "move_speed": 0,
           "attack_speed": 0,
@@ -4612,7 +4612,7 @@
         ],
         "growth_per_level": {
           "hp": 598,
-          "atk": 10.18325,
+          "atk": 5.632,
           "def": 2.4334,
           "move_speed": 0,
           "attack_speed": 0,
@@ -33221,6 +33221,14 @@
         ]
       }
     },
+    "skill_knockback": {
+      "earth_punch": {"creep_px": 48, "boss_px": 115},
+      "fire_stomp": {"creep_px": 55, "boss_px": 130},
+      "metal_aftershock_scale": 1.8,
+      "tiger_setup_scale": 0.7,
+      "tiger_finisher_scale": 3.6,
+      "tiger_wave_scale": 2.6
+    },
     "boss_interactive_passives": {
       "contract": "C315",
       "version": 1,
@@ -33232,7 +33240,7 @@
         "per_stack_cc_reduction": 0.18,
         "unstoppable_seconds": 3.5,
         "cleanse_pulse_radius": 155,
-        "cleanse_pushback_px": 75
+        "cleanse_pushback_px": 110
       },
       "burst_aegis": {
         "damage_window_seconds": 3.5,
@@ -33247,7 +33255,7 @@
         "break_vulnerability_seconds": 4.5,
         "expire_nova_radius": 220,
         "expire_nova_atk_multiplier": 1.2,
-        "expire_pushback_px": 110,
+        "expire_pushback_px": 165,
         "expire_next_skill_bonus": 0.22,
         "expire_next_skill_seconds": 5
       },

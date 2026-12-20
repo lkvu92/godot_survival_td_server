@@ -29,7 +29,7 @@ try{
  assert.deepEqual(json('SELECT snapshot FROM remote_config_releases WHERE config_version=7'),original,'published history is immutable');
  const upgraded=json('SELECT snapshot FROM remote_config_releases WHERE config_version=8');
  assert.equal(upgraded.system.stage_sweep.round_duration_ms,90000);assert.equal(upgraded.system.ads_enabled,false,'pending draft must not publish');assert.equal(upgraded.system.custom,'preserve');assert.deepEqual(upgraded.game_play,original.game_play);
- assert.equal(upgraded.system.min_app_version,'1.1.0');assert.equal(upgraded.system.latest_app_version,'1.1.0');
+ assert.equal(upgraded.system.min_app_version,'1.0.0');assert.equal(upgraded.system.latest_app_version,'1.0.0');
  assert.equal(Number(sql("SELECT COUNT(*) FROM game_items WHERE id='campaign_sweep_ticket'",[],true)),1);
  const custom=JSON.parse(rules);custom.enabled=false;custom.round_duration_ms=120000;upgraded.system.stage_sweep=custom;
  sql("INSERT INTO remote_config_releases VALUES(9,$1::JSONB,'2.0.0','2.1.0','custom-store','operator');UPDATE game_items SET max_stack=400 WHERE id='campaign_sweep_ticket'",[JSON.stringify(upgraded)]);

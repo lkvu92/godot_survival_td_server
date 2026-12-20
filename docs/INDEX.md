@@ -1,7 +1,9 @@
 - [C365 Usage limits](contracts/C365_USAGE_LIMITS.md) v1.0.0 IN_PROGRESS
+
+- [C121 v1.6.1 Android release verification](contracts/C121_ONLINE_ONLY_CONFIG.md)
 - [C318 Hero Domain System (Lĩnh Vực)](contracts/C318_HERO_DOMAIN_SYSTEM.md) v1.0.2 (IN_PROGRESS): mở khóa User/Hero Lv.70, 30 cấp / 3 tầng, vật phẩm `domain_stone` & `domain_enhance_charm`, Pity `7.5%` cấp 30; **M1 Backend & M2 Client Core hoàn tất** (`DomainCombatController`, Clash Áp chế, `C308` verifier & Godot compile PASS).
-- [C311 Full Talisman Overhaul](contracts/C311_TALISMAN_OVERHAUL.md) v1.1.0 (ACTIVE): passive `%` stats, `spirit` amplification, `damage_scaling` multi-stat + Boss cap, Option A alignments, 9-sheet shared VFX pack, redesigned `c311_v2/` + `#18/#24/#27` (`1200×1200`) sheets, and multi-wave/shockwave upgrades across all 30 talismans.
-- [C310 Stat Engine V2](contracts/C310_STAT_ENGINE_V2.md) v2.2.0
+- [C311 Full Talisman Overhaul](contracts/C311_TALISMAN_OVERHAUL.md) v1.2.0 (ACTIVE): passive `%` stats, `spirit` amplification, `damage_scaling` multi-stat + Boss cap, Option A alignments, 9-sheet shared VFX pack, redesigned `c311_v2/` + `#18/#24/#27` (`1200×1200`) sheets, and multi-wave/shockwave upgrades across all 30 talismans.
+- [C310 Stat Engine V2](contracts/C310_STAT_ENGINE_V2.md) v2.2.1
 
 - [C239 species migration](contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md) v1.9.2
 
@@ -57,6 +59,7 @@
 - [Kế hoạch triển khai ba VPS](THREE_VPS_DEPLOYMENT_PLAN.md): IN_PROGRESS; sv1 ưu tiên, sv2 dự phòng, PostgreSQL/PgBouncer/Redis trên VPS 3, backup S3 và khôi phục DB lên sv2; mã triển khai có, nghiệm thu VPS thật còn pending.
 - C268 v1.1: every hero starts at 100 SPD; wood remains fastest-growing through its existing growth factor. Skill flight stays deferred.
 - [C268 Canonical SPD engine](contracts/C268_CANONICAL_SPD_ENGINE.md): 100 SPD = 1 attack/sec; factory/basic/CP units first, skill flight deferred.
+- [C316 Hero combo ranges](contracts/C316_HERO_SKILLS_ORIGINAL_REWORK.md) v1.3.0
 - [C267 Hero skill travel SPD](contracts/C267_HERO_SKILL_TRAVEL_SPEED.md): server-authored SPD multiplier for hero projectiles only.
 - [C263 Tra cứu và trích xuất dữ liệu người chơi](contracts/C263_PLAYER_DATA_EXPORT.md): contract IN_PROGRESS; chưa triển khai hoặc nghiệm thu production.
 - C232 3.4.0: vô hiệu hóa cleanup gameplay tự động sau archive trong mã; cần áp dụng migration SQL và triển khai service, kiểm thử integration và đường hard delete/server riêng.

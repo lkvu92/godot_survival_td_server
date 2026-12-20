@@ -6,9 +6,9 @@ export function orderHash({account,server,generation,product,nonce}) {
   ])).digest("hex");
 }
 
-export function evaluate(payload,order,config,now=Date.now()) {
+export function evaluate(payload,order,config,now=Date.now(),expectedHash=orderHash(order)) {
   const request=payload?.requestDetails, app=payload?.appIntegrity;
-  if(!request || request.requestPackageName!==config.packageName || request.requestHash!==orderHash(order))
+  if(!request || request.requestPackageName!==config.packageName || request.requestHash!==expectedHash)
     return "binding";
   const timestamp=Number(request.timestampMillis);
   if(!Number.isSafeInteger(timestamp)||now-timestamp>120000||timestamp-now>10000)return "stale";
@@ -43,5 +43,30 @@ export function integrityVerifier(env,decode) {
       return evaluate(decoded,order,config);
     }catch{return "unavailable";}
     finally{active--;}
+  };
+}
+
+// Only the authenticated Nakama service supplies the pending login's challenge.
+export function buildVerifier(env,decode,versions) {
+  const config={packageName:env.GOOGLE_PLAY_PACKAGE_NAME,
+    certs:(env.C309_PLAY_CERTIFICATES||"").split(",").map(s=>s.trim())};
+  let active=0;
+  return async ({digest,token})=>{
+    if(env.APP_ENVIRONMENT!=="production" || config.packageName!=="vn.lkvu92.survivaltd" ||
+       !config.certs.every(v=>/^[a-zA-Z0-9_-]{43}=?$/.test(v)) || active>=8)
+      return {decision:"unavailable"};
+    if(typeof digest!=="string" || !/^[a-f0-9]{64}$/.test(digest) ||
+       typeof token!=="string" || !token || token.length>32768) return {decision:"invalid"};
+    active++;
+    try {
+      const payload=await decode(config.packageName,token);
+      const decision=evaluate(payload,null,config,Date.now(),digest);
+      if(decision!=="pass")return {decision};
+      const code=String(payload.appIntegrity.versionCode);
+      const version=versions[code];
+      if(!/^[1-9][0-9]*$/.test(code) || !/^\d+\.\d+\.\d+$/.test(version))return {decision:"unknown_build"};
+      return {decision,version};
+    } catch {return {decision:"unavailable"};}
+    finally {active--;}
   };
 }

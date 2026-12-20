@@ -43,7 +43,7 @@ const nk={storageRead(refs){return refs.map(r=>state.get(r.collection+'/'+r.key)
   }
   assert.fail(sql);
  }};
-const request={element:'metal',use_charm:false,request_id:'root1'},rpc=get('upgradeElement');
+const request={app_version:'1.0.57',element:'metal',use_charm:false,request_id:'root1'},rpc=get('upgradeElement');
 const run=(r=request,context=ctx)=>JSON.parse(rpc(context,{},nk,typeof r==='string'?r:JSON.stringify(r)));
 const first=run();assert(first.success);assert.equal(first.new_level,1);assert.equal(writes,0);
 checks.push('actual_element_planner_commits_gold_material_root_result_and_progress_without_native_writes');

@@ -1,11 +1,12 @@
 # C310 Stat Engine V2
 
-Version 2.2.0 | ACTIVE | 2026-12-16
+Version 2.2.1 | ACTIVE | 2026-12-20
 
 ## Changelog
 
 | Version | Change |
 |---|---|
+| 2.2.1 | Increase authoritative ATK growth by 15% for Creep and 25% for Boss and Boss Special, rounded to four decimals. Keep base ATK, balance matrices, and Boss Season unchanged. |
 | 2.0.0 | Introduce a shadow evaluator for C238/C239, preserve authoritative V1 until P3 acceptance. |
 | 2.1.0 | Complete P3–P7 & P2.7: power budget & DEF/combat matrix calibration, Global Base/16 professions/75 mapped characters (`352`), separated combat roles & difficulty profiles, historical version provenance & NĐ 147 audit + slim `hero_inputs.leveling` snapshot packing (`353`), atomic coordinated cutover/rollback rehearsal (`c310_cutover.py`), Boss capture/aptitude/profession switch and 64-bit Season Boss contribution ledger (`354`). |
 | 2.2.0 | Live V2 activation & P7 RPCs: add `formula_version`, `balance_stats`, `combat_rates` to `public.game_heroes` (`355`); wire Nakama Hero V2 read/validation/growth/combat-power paths; register 5 server-authoritative P7 RPCs (`v2_capture_boss`, `v2_change_profession`, `v2_set_aptitude`, `v2_season_boss_status`, `v2_season_boss_contribute`); complete live V2 cutover across all 5 Heroes, 69 `enemy_framework.species`, `thien_dao`, `tribulation`, and `combat_speed`; fix `BattleStatsDialog` bottom ornament inset clipping. |

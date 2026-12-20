@@ -4754,8 +4754,9 @@ function seedBootstrapDefaults(nk) {
       realm_milestones: REALM_MILESTONE_DEFAULTS,
       stage_sweep: SWEEP_DEFAULTS,
       tower_sweep: TOWER_SWEEP_DEFAULTS,
-      min_app_version: "1.0.0",
-      latest_app_version: "1.0.0",
+      min_app_version: "1.0.57",
+      latest_app_version: "1.0.57",
+      store_urls: { android: "https://play.google.com/store/apps/details?id=vn.lkvu92.survivaltd", ios: "" },
       supported_languages: ["vi", "en"],
       default_language: "vi",
       stamina_regen_interval_sec: 300,
@@ -4811,7 +4812,7 @@ function seedBootstrapDefaults(nk) {
   }));
   nk.sqlExec(`INSERT INTO remote_config_releases
                     (config_version, snapshot, min_app_version, latest_app_version, store_url, published_by)
-                VALUES (1, $1::jsonb, '1.0.0', '1.0.0', '', 'system')
+                VALUES (1, $1::jsonb, '1.0.57', '1.0.57', 'https://play.google.com/store/apps/details?id=vn.lkvu92.survivaltd', 'system')
                 ON CONFLICT (config_version) DO NOTHING`, [JSON.stringify(defaultSettings)]);
   if (typeof seedDefaultLeaderboardRewards === "function") {
     seedDefaultLeaderboardRewards(nk);
@@ -9205,7 +9206,7 @@ function requireCurrentAppVersion(nk, payload) {
   if (!active.version || !system || !/^\d+\.\d+\.\d+$/.test(String(system.min_app_version)) || !/^\d+\.\d+\.\d+$/.test(String(system.latest_app_version)))
     return JSON.stringify({ success: false, status: "error", code: 503, reason: "CONFIG_UNAVAILABLE", message: "No valid published app-version policy" });
   const appVersion = typeof request.app_version === "string" && /^\d+\.\d+\.\d+$/.test(request.app_version) ? request.app_version : "0.0.0";
-  if (compareVersions(appVersion, system.min_app_version) >= 0) return null;
+  if (appVersion !== "0.0.0" && compareVersions(appVersion, system.min_app_version) >= 0) return null;
   const platform = String(request.platform || "").toLowerCase();
   let url = releaseStoreUrl(active.config, platform, "");
   if (!url && platform === "android" && !(system.store_urls && typeof system.store_urls.android === "string")) {
@@ -9277,7 +9278,7 @@ const getConfigBootstrap = (ctx, _logger, nk, payload) => {
   }
   row.store_url = releaseStoreUrl(snapshot, platform, String(row.store_url || ""));
   const appVersion = typeof request.app_version === "string" && /^\d+\.\d+\.\d+$/.test(request.app_version) ? request.app_version : "0.0.0";
-  if (compareVersions(appVersion, String(row.min_app_version)) < 0) {
+  if (appVersion === "0.0.0" || compareVersions(appVersion, String(row.min_app_version)) < 0) {
     return JSON.stringify({
       success: false,
       error: "force_update",
@@ -9433,6 +9434,7 @@ const publishConfigRelease = (ctx, _logger, nk, payload) => {
   return publishValidatedConfig(ctx.userId, nk, payload);
 };
 function publishValidatedConfig(publisher, nk, payload) {
+  var _a;
   let request = {};
   try {
     request = JSON.parse(payload || "{}");
@@ -9453,6 +9455,9 @@ function publishValidatedConfig(publisher, nk, payload) {
     const catalogVersion = enemyCatalogVersion(nk);
     if (catalogVersion !== "0") snapshot.system.enemy_catalog_version = catalogVersion;
   }
+  snapshot.system.store_urls = Object.assign({}, snapshot.system.store_urls || {}, {
+    android: ((_a = snapshot.system.store_urls) == null ? void 0 : _a.android) || "https://play.google.com/store/apps/details?id=vn.lkvu92.survivaltd"
+  });
   const invalid = validateReleaseSnapshot(nk, snapshot);
   if (invalid) return invalid;
   const minVersion = String(snapshot.system.min_app_version);
@@ -9463,7 +9468,7 @@ function publishValidatedConfig(publisher, nk, payload) {
     `INSERT INTO remote_config_releases
         (config_version, snapshot, min_app_version, latest_app_version, store_url, published_by)
         VALUES ($1, $2::jsonb, $3, $4, $5, $6)`,
-    [version, JSON.stringify(snapshot), minVersion, latestVersion, String(request.store_url || ""), publisher]
+    [version, JSON.stringify(snapshot), minVersion, latestVersion, snapshot.system.store_urls.android, publisher]
   );
   return JSON.stringify({ status: "ok", config_version: version });
 }
@@ -9477,6 +9482,7 @@ function validCampaignWavePressure(value) {
   return value.opening_count_multiplier > 0;
 }
 function validateReleaseSnapshot(nk, snapshot) {
+  var _a;
   if (!snapshot || !snapshot.system || typeof snapshot.system !== "object")
     return JSON.stringify({ status: "error", code: 422, message: "Missing system config" });
   if (snapshot.system.payment_financials !== void 0) {
@@ -9517,6 +9523,8 @@ function validateReleaseSnapshot(nk, snapshot) {
   } catch (_error) {
     return JSON.stringify({ status: "error", code: 422, message: "Missing or invalid system.feature_unlocks / realm_milestones" });
   }
+  if (((_a = snapshot.system.store_urls) == null ? void 0 : _a.android) && snapshot.system.store_urls.android !== "https://play.google.com/store/apps/details?id=vn.lkvu92.survivaltd")
+    return JSON.stringify({ status: "error", code: 422, message: "Invalid Google Play URL" });
   const minVersion = String(snapshot.system.min_app_version || "");
   try {
     staminaConfigValue(snapshot.system);
@@ -10737,6 +10745,11 @@ function identityBeforeEmail(ctx, _logger, nk, req) {
   if (email) (req.account || {}).email = email;
   return req;
 }
+function guardNativeStorageMutation(ctx, l, nk, req) {
+  var _a;
+  if (ctx.userId && ((_a = ctx.env) == null ? void 0 : _a.APP_ENVIRONMENT) === "production") throw Error("RPC_REQUIRED");
+  return identityGuardNative(ctx, l, nk, req);
+}
 function identityGuardNative(ctx, _l, nk, req) {
   if (req && (req.collection === "privacy_consent" || [...req.objects || [], ...req.objectIds || []].some((x) => x.collection === "privacy_consent"))) throw Error("\u0110\u1EA1o h\u1EEFu h\xE3y s\u1EED d\u1EE5ng ch\u1EE9c n\u0103ng quy\u1EC1n ri\xEAng t\u01B0 trong h\u1ED3 s\u01A1.");
   if (identityRestoreBlocked(nk)) throw Error("M\xE1y ch\u1EE7 \u0111ang \u0111\u1ED1i so\xE1t d\u1EEF li\u1EC7u kh\xF4i ph\u1EE5c. \u0110\u1EA1o h\u1EEFu vui l\xF2ng th\u1EED l\u1EA1i sau.");
@@ -10920,6 +10933,11 @@ function createSingleLoginTable(nk) {
         user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
         generation TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )`, []);
+  nk.sqlExec(`ALTER TABLE player_login_sessions
+  ADD COLUMN IF NOT EXISTS build_challenge text,
+  ADD COLUMN IF NOT EXISTS challenge_until timestamptz,
+  ADD COLUMN IF NOT EXISTS verified_build text,
+  ADD COLUMN IF NOT EXISTS verified_until timestamptz;`, []);
 }
 function gameRate(ctx, nk, kind, id, request) {
   const mode = ctx.env && ctx.env.GAME_RATE_MODE;
@@ -10977,23 +10995,109 @@ function afterSingleLogin(ctx, logger, nk, _session, request) {
   const generation = String((ctx.vars || {}).login_generation || ((request.account || {}).vars || {}).login_generation || "");
   if (!ctx.userId || !generation) throw Error("Missing server login generation");
   nk.sqlExec(`INSERT INTO player_login_sessions(user_id,generation) VALUES($1::UUID,$2)
-        ON CONFLICT(user_id) DO UPDATE SET generation=EXCLUDED.generation,updated_at=NOW()`, [ctx.userId, generation]);
+        ON CONFLICT(user_id) DO UPDATE SET generation=EXCLUDED.generation,updated_at=NOW(),
+        build_challenge=NULL,challenge_until=NULL,verified_build=NULL,verified_until=NULL`, [ctx.userId, generation]);
   try {
     nk.notificationSend(ctx.userId, "Session changed", { type: "session_changed" }, 131, void 0, false);
   } catch (error) {
     logger.warn("Login change push failed; reconnect/RPC guards remain authoritative");
   }
 }
-function requireCurrentLogin(ctx, nk) {
+function requireCurrentLogin(ctx, nk, buildRequest) {
+  var _a;
   if (!ctx.userId) return null;
   const generation = String((ctx.vars || {}).login_generation || "");
-  const rows = generation ? nk.sqlQuery("SELECT generation FROM player_login_sessions WHERE user_id=$1::UUID", [ctx.userId]) : [];
+  const enforce = buildRequest !== void 0 && ((_a = ctx.env) == null ? void 0 : _a.APP_ENVIRONMENT) === "production";
+  const rows = generation ? nk.sqlQuery(enforce ? `SELECT generation,verified_build,
+        COALESCE(verified_until>now(),false) AS fresh,
+        (SELECT min_app_version FROM remote_config_releases ORDER BY config_version DESC LIMIT 1) AS minimum
+        FROM player_login_sessions WHERE user_id=$1::UUID` : "SELECT generation FROM player_login_sessions WHERE user_id=$1::UUID", [ctx.userId]) : [];
   if (!generation || !rows.length || String(rows[0].generation) !== generation) {
     return JSON.stringify({ success: false, status: "error", code: 401, reason: "SESSION_REPLACED", message: LOGIN_REPLACED_MESSAGE });
   }
+  if (enforce) {
+    const row = rows[0];
+    let request;
+    try {
+      request = JSON.parse(buildRequest || "{}");
+    } catch (e) {
+      return buildFailure("BAD_REQUEST", 400);
+    }
+    if (!/^\d+\.\d+\.\d+$/.test(row.minimum || "")) return buildFailure("CONFIG_UNAVAILABLE", 503);
+    if (!row.verified_build || compareVersions(row.verified_build, row.minimum) < 0)
+      return JSON.stringify({
+        success: false,
+        status: "force_update",
+        error: "force_update",
+        code: 426,
+        min_app_version: row.minimum,
+        store_url: "https://play.google.com/store/apps/details?id=vn.lkvu92.survivaltd"
+      });
+    if (!row.fresh) return buildFailure("BUILD_EXPIRED", 403);
+    if ((request == null ? void 0 : request.app_version) !== row.verified_build) return buildFailure("BUILD_MISMATCH", 403);
+  }
   return null;
 }
-const sessionStatus = (_ctx, _logger, _nk) => JSON.stringify({ success: true });
+function buildFailure(reason, code) {
+  return JSON.stringify({ success: false, status: "error", reason, code, message: "Kh\xF4ng x\xE1c minh \u0111\u01B0\u1EE3c phi\xEAn b\u1EA3n. Vui l\xF2ng th\u1EED l\u1EA1i." });
+}
+const sessionStatus = (ctx, _logger, nk, payload) => {
+  var _a, _b;
+  let req;
+  try {
+    req = JSON.parse(payload || "{}");
+  } catch (e) {
+    return buildFailure("BAD_REQUEST", 400);
+  }
+  if (!(req == null ? void 0 : req.build_action)) return JSON.stringify({ success: true });
+  const generation = (_a = ctx.vars) == null ? void 0 : _a.login_generation;
+  if (!ctx.userId || !generation || ((_b = ctx.env) == null ? void 0 : _b.APP_ENVIRONMENT) !== "production")
+    return buildFailure("INVALID_SESSION", 403);
+  if (req.build_action === "challenge") {
+    const digest2 = (nk.uuidv4() + nk.uuidv4()).replace(/-/g, "");
+    const issued = nk.sqlQuery(
+      `UPDATE player_login_sessions SET build_challenge=$3,
+            challenge_until=now()+interval '2 minutes' WHERE user_id=$1::uuid AND generation=$2 RETURNING generation`,
+      [ctx.userId, generation, digest2]
+    );
+    return issued.length ? JSON.stringify({ success: true, digest: digest2 }) : buildFailure("INVALID_SESSION", 403);
+  }
+  if (req.build_action !== "verify" || typeof req.token !== "string" || !req.token || req.token.length > 32768)
+    return buildFailure("INVALID_PROOF", 400);
+  const pending = nk.sqlQuery(`SELECT build_challenge FROM player_login_sessions WHERE user_id=$1::uuid
+        AND generation=$2 AND challenge_until>now() AND build_challenge IS NOT NULL`, [ctx.userId, generation]);
+  if (!pending.length) return buildFailure("INVALID_CHALLENGE", 403);
+  const digest = pending[0].build_challenge;
+  const consumed = nk.sqlQuery(
+    `UPDATE player_login_sessions SET build_challenge=NULL,challenge_until=NULL
+        WHERE user_id=$1::uuid AND generation=$2 AND build_challenge=$3 AND challenge_until>now() RETURNING generation`,
+    [ctx.userId, generation, digest]
+  );
+  if (!consumed.length) return buildFailure("INVALID_CHALLENGE", 403);
+  if (!ctx.env.MONETIZATION_VERIFIER_SECRET) return buildFailure("BUILD_UNAVAILABLE", 503);
+  try {
+    const reply = nk.httpRequest(
+      "http://monetization-verifier:8080/internal/build-integrity",
+      "POST",
+      { "Content-Type": "application/json", "Authorization": "Bearer " + ctx.env.MONETIZATION_VERIFIER_SECRET },
+      JSON.stringify({ digest, token: req.token }),
+      3500
+    );
+    const result = reply.code === 200 ? JSON.parse(reply.body) : null;
+    if (!result || result.decision === "unavailable") return buildFailure("BUILD_UNAVAILABLE", 503);
+    if (result.decision !== "pass" || !/^\d+\.\d+\.\d+$/.test(result.version || ""))
+      return buildFailure("INVALID_BUILD", 403);
+    const granted = nk.sqlQuery(
+      `UPDATE player_login_sessions SET verified_build=$3,
+            verified_until=now()+interval '30 minutes' WHERE user_id=$1::uuid AND generation=$2 RETURNING generation`,
+      [ctx.userId, generation, result.version]
+    );
+    if (!granted.length) return buildFailure("INVALID_SESSION", 403);
+    return JSON.stringify({ success: true, app_version: result.version });
+  } catch (e) {
+    return buildFailure("BUILD_UNAVAILABLE", 503);
+  }
+};
 function createAccountLinkTables(nk) {
   nk.sqlExec(`CREATE TABLE IF NOT EXISTS account_link_state (
         user_id UUID PRIMARY KEY, status TEXT NOT NULL DEFAULT 'active',
@@ -11216,7 +11320,8 @@ function accountGuardedRpc(id, handler, preflight = false) {
       reqNk.__requestScopedConfigCache = true;
       nk = reqNk;
     }
-    const rejected = requireCurrentLogin(ctx, nk);
+    const checkBuild = !isAppVersionExemptRpc(id) || ["get_config_bootstrap", "create_character", "enter_server", "health_heartbeat"].indexOf(id) >= 0;
+    const rejected = requireCurrentLogin(ctx, nk, checkBuild ? payload || "{}" : void 0);
     if (rejected) return rejected;
     if (ctx.userId && !isAppVersionExemptRpc(id)) {
       const versionRejected = requireCurrentAppVersion(nk, payload);
@@ -28334,12 +28439,12 @@ BEGIN
   IF jsonb_typeof(published.snapshot) IS DISTINCT FROM 'object'
     OR jsonb_typeof(COALESCE(published.snapshot->'system','{}'::JSONB)) IS DISTINCT FROM 'object' THEN
     RAISE EXCEPTION 'Invalid published config snapshot'; END IF;
-  minimum:='1.1.0'; latest:='1.1.0';
+  minimum:='1.0.57'; latest:='1.0.57';
   IF published.min_app_version ~ '^[0-9]+[.][0-9]+[.][0-9]+$' THEN
-    IF string_to_array(published.min_app_version,'.')::INT[]>=ARRAY[1,1,0] THEN minimum:=published.min_app_version; END IF;
+    minimum:=published.min_app_version;
   END IF;
   IF published.latest_app_version ~ '^[0-9]+[.][0-9]+[.][0-9]+$' THEN
-    IF string_to_array(published.latest_app_version,'.')::INT[]>=ARRAY[1,1,0] THEN latest:=published.latest_app_version; END IF;
+    latest:=published.latest_app_version;
   END IF;
   IF string_to_array(latest,'.')::INT[]<string_to_array(minimum,'.')::INT[] THEN latest:=minimum; END IF;
   new_snapshot:=published.snapshot||jsonb_build_object('system',COALESCE(published.snapshot->'system','{}'::JSONB)
@@ -37311,8 +37416,8 @@ function InitModule(ctx, logger, nk, initializer) {
   initializer.registerBeforeUpdateAccount(identityBeforeUpdate);
   initializer.registerBeforeReadStorageObjects(identityGuardNative);
   initializer.registerBeforeListStorageObjects(identityGuardNative);
-  initializer.registerBeforeWriteStorageObjects(identityGuardNative);
-  initializer.registerBeforeDeleteStorageObjects(identityGuardNative);
+  initializer.registerBeforeWriteStorageObjects(guardNativeStorageMutation);
+  initializer.registerBeforeDeleteStorageObjects(guardNativeStorageMutation);
   initializer.registerBeforeGetAccount(identityGuardNative);
   initializer.registerBeforeLinkCustom(identityGuardNative);
   initializer.registerBeforeUnlinkCustom(identityGuardNative);

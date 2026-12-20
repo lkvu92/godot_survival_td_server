@@ -1,8 +1,17 @@
 # C121 Online-only gameplay configuration
 
-Version: 1.4.0
+Version: 1.6.1
 Status: ACTIVE
-Updated: 2026-11-25
+Updated: 2026-12-20
+
+## Changelog
+
+| Version | Change |
+|---|---|
+| 1.6.1 | Configure the Survival TD Cloud project and Play signing certificate for production. |
+| 1.6.0 | Android release gate. Seed minimum 1.0.57. Production requires Play verification. |
+
+session_status accepts {build_action: "challenge"} returning {digest}, then {build_action: "verify", token} returning {success, app_version}. Bind the one-time challenge and 30 minute grant to the current login generation. Only the verifier resolves versionCode to app_version from approved builds. Check app_version against the published minimum on gameplay and bootstrap. Return force_update (426) for obsolete builds, block with retry when verification is unavailable. No offline access.
 
 ## Authority and storage
 

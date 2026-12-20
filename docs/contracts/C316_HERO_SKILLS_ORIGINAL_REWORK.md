@@ -1,6 +1,6 @@
 # C316 — Hero Skill Original Rework (5 Skills Across Hero 1–4, Non-VLTK1 & Non-Domain)
 
-Version: 1.2.0 | Status: ACTIVE | Updated: 2026-12-19
+Version: 1.3.0 | Status: ACTIVE | Updated: 2026-12-21
 
 ## 1. Scope & Design Authority
 
@@ -28,10 +28,10 @@ All new 3×3 (`1200×1200` RGBA, `400×400`/frame) VFX sheets and skill icons li
 ## 3. Mechanics & Anti-Exploit Guards
 
 1. **Hero 1 S3 (`glacial_prism_tether`)**:
-   - Floating ice prism above anchor target (`cast_range = 768px`), opening frost wave light knockback (`45→65px`) + 50% stun (`0.1s`).
+   - Floating ice prism above anchor target (`range = 850px`), opening frost wave light knockback (`45→65px`) + 50% stun (`0.1s`).
    - Chains up to `3/4/5/6/7` nearby enemies within `chain_radius = 260→340px` for `3.5→5.5s` (moving with targets; NO ground domain). Single-target Boss mode triggers **Tỏa Hồn Đơn** (`1.5×` shatter damage).
    - Linked enemies suffer `DEF -15→25%`, `ATK_SPD -20→30%`, `Move_SPD -20→36%`, and `damage_share_pct = 12→20%` (non-recursive guard via `_prism_sharing_damage` flag).
-   - Shatters at expiration, anchor death, or anchor freeze (after minimum `1.2s` tether) for `65→125% ATK` (`shatter_radius = 90px`) + freeze `0.35→0.55s`.
+   - Shatters only at the configured duration, even if the anchor dies or freezes; deals `65→125% ATK` (`shatter_radius = 90px`) + freeze `0.35→0.55s`.
 2. **Hero 2 S4 (`hero_2_solar_barrage`)**:
    - **Phase 1 (`0.6s` Lock-On)**: Non-blocking Solar Halo charge behind Hero 2 (S1/S2 can still cast) + procedural converging `SolarAimLockEffect` sightline & reticle prioritizing Boss or highest-HP enemy within `960px`.
    - **Phase 2 (Solar Arrow & Meteor Rain)**: Fires 1 ultra-fast piercing Solar Arrow (`range = 960px`, `pierce = 999`, `140→200% ATK`, knockback `45→65px`) applying real scoped **Nhật Viêm Ấn** (`id = "curse"`, `scope_key = "hero_2_solar_brand"`, `duration = 3.0s`, `+12→20%` Fire damage taken via `CombatFormulaService`), auto-priming Burn (`15→24% ATK/s`, `2.5s`) if target is unburned; followed (`+0.30s`) by `5/6/7/8/9` multi-streak Meteor Rain volleys (`0.12s` apart, `28→45% ATK`, `r = 110→140px`, ground drop reticle, scorch Burn `12→20% ATK/s` for `1.5s`), detonating Burn once per target per cast for `+3.5→6.0% Max HP` and spreading Burn (`20% ATK/s`, `2.0s`) if the target was pre-burned by Hero 2's other skills.
@@ -58,7 +58,26 @@ All new 3×3 (`1200×1200` RGBA, `400×400`/frame) VFX sheets and skill icons li
 
 | Version | Date | Summary |
 |---|---|---|
+| 1.3.0 | 2026-12-21 | Combo acquisition ranges after knockback. Phoenix keeps 1024 px flight. |
+| 1.2.1 | 2026-12-20 | Hero 1 S3 prism and remaining live tethers persist for the full configured duration; removed early shatter on anchor death/freeze and obsolete `min_early_shatter_time`. |
 | 1.2.0 | 2026-12-19 | Upgraded `hero_2_skill_4` (Phệ Nhật Lưu Tinh Tiễn) into a 3-phase Boss finisher (`SolarAimLockEffect` lock-on, scoped `Nhật Viêm Ấn` `+12→20%` Fire vulnerability & Burn self-prime, Meteor Rain scorch + Burn spread, `Phệ Nhật Trụy Lạc` finale with `+25%/+40%` Domain Hỏa Ấn synergy) and disabled combat screen shake. |
 | 1.1.1 | 2026-12-18 | Nerfed `hero_4_skill_2` (Kính Ảnh Liên Nỏ) per-arrow damage from `20→33% ATK` to `9→15% ATK`, reduced `pierce` `2→1`, and tightened repeat-hit decay to `0.40×` from the 3rd hit/target to bring burst DPS back in line with other Hero Skill 2s. |
 | 1.1.0 | 2026-12-18 | Reworked all 5 new skill icons (`*_icon_v2.png`) into isolated floating RGBA cutouts (`alpha = 0` background); upgraded `hero_1_skill1_v2.png` to sleek halo-free RGBA ice-crystal sword qi matching `hero_1_skill1_projectile.png`; synchronized `hero_1_skill_1` descriptions and full `HERO_1..4.md` spec tables. |
 | 1.0.0 | 2026-12-18 | Initial C316 specification for the 5-skill original rework & Hero 4 S1→S3 passive consolidation. |
+
+## Combo range (1.3.0)
+
+Existing online game_skills.levels[].stats, no new fields, RPC or offline fallback.
+
+| Skill | Field | Lv1-5 (px) |
+|---|---|---|
+| hero_1_skill_1 | range | 850, 850, 850, 850, 850 |
+| hero_1_skill_2 | range | 800, 825, 850, 875, 900 |
+| hero_1_skill_3 | range | 850, 850, 850, 850, 850 |
+| hero_2_skill_2 | cast_range | 900, 900, 900, 900, 900 |
+| hero_3_skill_2 | range | 760, 800, 840, 880, 920 |
+| hero_4_skill_1 | range | 750, 775, 800, 825, 850 |
+| hero_4_skill_2 | range | 800, 830, 860, 890, 920 |
+| hero_4_skill_4 | range | 800, 840, 880, 920, 960 |
+| hero_5_skill_1 | range | 760, 780, 805, 830, 850 |
+| hero_5_skill_4 | target_radius | 800, 840, 875, 915, 950 |

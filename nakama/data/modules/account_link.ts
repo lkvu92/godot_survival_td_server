@@ -6,6 +6,11 @@ function createSingleLoginTable(nk: nkruntime.Nakama): void {
         user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
         generation TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )`, []);
+    nk.sqlExec(`ALTER TABLE player_login_sessions
+  ADD COLUMN IF NOT EXISTS build_challenge text,
+  ADD COLUMN IF NOT EXISTS challenge_until timestamptz,
+  ADD COLUMN IF NOT EXISTS verified_build text,
+  ADD COLUMN IF NOT EXISTS verified_until timestamptz;`, []);
 }
 
 function gameRate(ctx:nkruntime.Context,nk:nkruntime.Nakama,kind:string,id:string,request?:any):number {
@@ -57,7 +62,8 @@ function afterSingleLogin(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: 
     const generation = String((ctx.vars || {}).login_generation || ((request.account || {}).vars || {}).login_generation || "");
     if (!ctx.userId || !generation) throw Error("Missing server login generation");
     nk.sqlExec(`INSERT INTO player_login_sessions(user_id,generation) VALUES($1::UUID,$2)
-        ON CONFLICT(user_id) DO UPDATE SET generation=EXCLUDED.generation,updated_at=NOW()`, [ctx.userId,generation]);
+        ON CONFLICT(user_id) DO UPDATE SET generation=EXCLUDED.generation,updated_at=NOW(),
+        build_challenge=NULL,challenge_until=NULL,verified_build=NULL,verified_until=NULL`, [ctx.userId,generation]);
     // Broadcast an invalidation hint, not the secret generation. Receivers check
     // ownership once; self/reordered notifications cannot evict the new owner.
     try {
@@ -67,17 +73,76 @@ function afterSingleLogin(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: 
     }
 }
 
-function requireCurrentLogin(ctx: nkruntime.Context, nk: nkruntime.Nakama): string | null {
+function requireCurrentLogin(ctx: nkruntime.Context, nk: nkruntime.Nakama, buildRequest?: string): string | null {
     if (!ctx.userId) return null; // Internal HTTP-key callbacks retain existing guards.
     const generation = String((ctx.vars || {}).login_generation || "");
-    const rows = generation ? nk.sqlQuery("SELECT generation FROM player_login_sessions WHERE user_id=$1::UUID", [ctx.userId]) : [];
+    const enforce = buildRequest !== undefined && ctx.env?.APP_ENVIRONMENT === "production";
+    const rows = generation ? nk.sqlQuery(enforce ? `SELECT generation,verified_build,
+        COALESCE(verified_until>now(),false) AS fresh,
+        (SELECT min_app_version FROM remote_config_releases ORDER BY config_version DESC LIMIT 1) AS minimum
+        FROM player_login_sessions WHERE user_id=$1::UUID` :
+        "SELECT generation FROM player_login_sessions WHERE user_id=$1::UUID", [ctx.userId]) : [];
     if (!generation || !rows.length || String(rows[0].generation) !== generation) {
         return JSON.stringify({success:false,status:"error",code:401,reason:"SESSION_REPLACED",message:LOGIN_REPLACED_MESSAGE});
+    }
+    if (enforce) {
+        const row=rows[0];
+        let request;
+        try { request=JSON.parse(buildRequest || "{}"); } catch { return buildFailure("BAD_REQUEST",400); }
+        if (!/^\d+\.\d+\.\d+$/.test(row.minimum || "")) return buildFailure("CONFIG_UNAVAILABLE",503);
+        if (!row.verified_build || compareVersions(row.verified_build,row.minimum)<0)
+            return JSON.stringify({success:false,status:"force_update",error:"force_update",code:426,
+                min_app_version:row.minimum,store_url:"https://play.google.com/store/apps/details?id=vn.lkvu92.survivaltd"});
+        if (!row.fresh) return buildFailure("BUILD_EXPIRED",403);
+        if (request?.app_version!==row.verified_build) return buildFailure("BUILD_MISMATCH",403);
     }
     return null;
 }
 
-const sessionStatus: nkruntime.RpcFunction = (_ctx, _logger, _nk) => JSON.stringify({success:true});
+function buildFailure(reason:string,code:number):string {
+    return JSON.stringify({success:false,status:"error",reason,code,message:"Không xác minh được phiên bản. Vui lòng thử lại."});
+}
+
+const sessionStatus: nkruntime.RpcFunction = (ctx, _logger, nk, payload) => {
+    let req;
+    try { req=JSON.parse(payload || "{}"); } catch { return buildFailure("BAD_REQUEST",400); }
+    if (!req?.build_action) return JSON.stringify({success:true});
+    const generation=ctx.vars?.login_generation;
+    if (!ctx.userId || !generation || ctx.env?.APP_ENVIRONMENT!=="production")
+        return buildFailure("INVALID_SESSION",403);
+    if (req.build_action==="challenge") {
+        const digest=(nk.uuidv4()+nk.uuidv4()).replace(/-/g,"");
+        const issued=nk.sqlQuery(`UPDATE player_login_sessions SET build_challenge=$3,
+            challenge_until=now()+interval '2 minutes' WHERE user_id=$1::uuid AND generation=$2 RETURNING generation`,
+            [ctx.userId,generation,digest]);
+        return issued.length ? JSON.stringify({success:true,digest}) : buildFailure("INVALID_SESSION",403);
+    }
+    if (req.build_action!=="verify" || typeof req.token!=="string" || !req.token || req.token.length>32768)
+        return buildFailure("INVALID_PROOF",400);
+    const pending=nk.sqlQuery(`SELECT build_challenge FROM player_login_sessions WHERE user_id=$1::uuid
+        AND generation=$2 AND challenge_until>now() AND build_challenge IS NOT NULL`,[ctx.userId,generation]);
+    if (!pending.length) return buildFailure("INVALID_CHALLENGE",403);
+    const digest=pending[0].build_challenge;
+    const consumed=nk.sqlQuery(`UPDATE player_login_sessions SET build_challenge=NULL,challenge_until=NULL
+        WHERE user_id=$1::uuid AND generation=$2 AND build_challenge=$3 AND challenge_until>now() RETURNING generation`,
+        [ctx.userId,generation,digest]);
+    if (!consumed.length) return buildFailure("INVALID_CHALLENGE",403);
+    if (!ctx.env.MONETIZATION_VERIFIER_SECRET) return buildFailure("BUILD_UNAVAILABLE",503);
+    try {
+        const reply=nk.httpRequest("http://monetization-verifier:8080/internal/build-integrity","POST",
+            {"Content-Type":"application/json","Authorization":"Bearer "+ctx.env.MONETIZATION_VERIFIER_SECRET},
+            JSON.stringify({digest,token:req.token}),3500);
+        const result=reply.code===200 ? JSON.parse(reply.body) : null;
+        if (!result || result.decision==="unavailable") return buildFailure("BUILD_UNAVAILABLE",503);
+        if (result.decision!=="pass" || !/^\d+\.\d+\.\d+$/.test(result.version || ""))
+            return buildFailure("INVALID_BUILD",403);
+        const granted=nk.sqlQuery(`UPDATE player_login_sessions SET verified_build=$3,
+            verified_until=now()+interval '30 minutes' WHERE user_id=$1::uuid AND generation=$2 RETURNING generation`,
+            [ctx.userId,generation,result.version]);
+        if (!granted.length) return buildFailure("INVALID_SESSION",403);
+        return JSON.stringify({success:true,app_version:result.version});
+    } catch { return buildFailure("BUILD_UNAVAILABLE",503); }
+};
 
 // C117: Google proof stays in memory; account conflict commit is one SQL transaction.
 function createAccountLinkTables(nk: nkruntime.Nakama): void {
@@ -304,7 +369,9 @@ function accountGuardedRpc(id: string, handler: nkruntime.RpcFunction, preflight
             reqNk.__requestScopedConfigCache = true;
             nk = reqNk;
         }
-        const rejected = requireCurrentLogin(ctx, nk);
+        const checkBuild = !isAppVersionExemptRpc(id) ||
+            ["get_config_bootstrap","create_character","enter_server","health_heartbeat"].indexOf(id)>=0;
+        const rejected = requireCurrentLogin(ctx, nk, checkBuild ? (payload || "{}") : undefined);
         if (rejected) return rejected;
         if (ctx.userId && !isAppVersionExemptRpc(id)) {
             const versionRejected = requireCurrentAppVersion(nk, payload);

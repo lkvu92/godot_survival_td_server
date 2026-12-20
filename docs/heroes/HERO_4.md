@@ -39,7 +39,7 @@ Mỗi tiêu gây 40/55/70/85/100% ATK trực tiếp, đặt độc 12,5/15/17,5/
 |---|---:|---:|---:|---:|---:|
 | Sát thương (% ATK) (`damage_pct`) | 40 | 55 | 70 | 85 | 100 |
 | Tốc độ bay (% tốc độ di chuyển hero) (`speed_pct`) | 230 | 244 | 258 | 274 | 292 |
-| Range cơ sở (px) (`range`) | 680 | 700 | 720 | 740 | 760 |
+| Range cơ sở (px) (`range`) | 750 | 775 | 800 | 825 | 850 |
 | Số projectile (`projectile_count`) | 1 | 2 | 2 | 3 | 3 |
 | Khoảng cách giữa tiêu (s) (`volley_interval`) | 0.12 | 0.12 | 0.12 | 0.12 | 0.1 |
 | Hồi chiêu (s) (`cooldown`) | 2.4 | 2.2 | 2 | 1.8 | 1.6 |
@@ -88,7 +88,7 @@ Mỗi mũi tên khí trúng địch gây **9/10,5/12/13,5/15% ATK** (`×0,4` t�
 | Sát thương mỗi mũi tên khí (% ATK) (`damage_pct`) | 9 | 10.5 | 12 | 13.5 | 15 |
 | Số mũi tên khí song song (`arrow_count`) | 10 | 12 | 14 | 16 | 20 |
 | Bề rộng dải bắn song song (px) (`corridor_width`) | 110 | 120 | 130 | 145 | 160 |
-| Range cơ sở (px) (`range`) | 720 | 745 | 770 | 795 | 820 |
+| Range cơ sở (px) (`range`) | 800 | 830 | 860 | 890 | 920 |
 | Đẩy lùi nhẹ mỗi mũi (px) (`knockback_distance`) | 18 | 20 | 22 | 24 | 26 |
 | Hồi chiêu (s) (`cooldown`) | 6.5 | 6 | 5.5 | 5 | 4.5 |
 | Tăng Né Tránh bản thân (`dodge_bonus_pct`) | 0.15 | 0.175 | 0.2 | 0.225 | 0.25 |
@@ -176,7 +176,7 @@ Tại `0,5s`, bão phóng **`4/5/6/7/8` độc châm theo xoắn ốc vàng 360�
 | Tổng sát thương xoáy (% ATK) (`damage_pct`) | 120 | 130 | 140 | 150 | 160 |
 | Sát thương mỗi kim (% ATK) (`needle_damage_pct`) | 25 | 27.5 | 30 | 35 | 40 |
 | Độc Bạo Thần Phong kết màn (% ATK) (`finale_damage_pct`) | 45 | 52 | 60 | 67 | 75 |
-| Range cơ sở (px) (`range`) | 700 | 730 | 765 | 805 | 860 |
+| Range cơ sở (px) (`range`) | 800 | 840 | 880 | 920 | 960 |
 | Hồi chiêu (s) (`cooldown`) | 13.5 | 12.6 | 11.7 | 10.8 | 9.6 |
 | Bán kính bão (px) (`radius`) | 115 | 125 | 135 | 145 | 155 |
 | Lực hút vào tâm mỗi nhịp (px) (`pull_distance`) | 22 | 25 | 28 | 31 | 34 |

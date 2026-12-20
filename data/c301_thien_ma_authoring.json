@@ -103,7 +103,7 @@
       ],
       "growth_per_level": {
         "hp": 127.4,
-        "atk": 3.4499999999999997,
+        "atk": 4.3643,
         "def": 0.7475,
         "move_speed": 0,
         "attack_speed": 0,
@@ -161,7 +161,7 @@
       ],
       "growth_per_level": {
         "hp": 109.2,
-        "atk": 4.0249999999999995,
+        "atk": 5.0916,
         "def": 0.598,
         "move_speed": 0,
         "attack_speed": 0,
@@ -219,7 +219,7 @@
       ],
       "growth_per_level": {
         "hp": 163.8,
-        "atk": 3.7949999999999995,
+        "atk": 4.8007,
         "def": 0.897,
         "move_speed": 0,
         "attack_speed": 0,
@@ -277,7 +277,7 @@
       ],
       "growth_per_level": {
         "hp": 509.6,
-        "atk": 4.6,
+        "atk": 5.819,
         "def": 2.99,
         "move_speed": 0,
         "attack_speed": 0,
@@ -335,7 +335,7 @@
       ],
       "growth_per_level": {
         "hp": 12740,
-        "atk": 8.049999999999999,
+        "atk": 11.0688,
         "def": 2.2425,
         "move_speed": 0,
         "attack_speed": 0,
@@ -393,7 +393,7 @@
       ],
       "growth_per_level": {
         "hp": 16380,
-        "atk": 9.2,
+        "atk": 12.65,
         "def": 2.691,
         "move_speed": 0,
         "attack_speed": 0,
@@ -451,7 +451,7 @@
       ],
       "growth_per_level": {
         "hp": 156.975,
-        "atk": 3.9674999999999994,
+        "atk": 5.0189,
         "def": 0.92575,
         "move_speed": 0,
         "attack_speed": 0,
@@ -509,7 +509,7 @@
       ],
       "growth_per_level": {
         "hp": 134.55,
-        "atk": 4.628749999999999,
+        "atk": 5.8555,
         "def": 0.7406,
         "move_speed": 0,
         "attack_speed": 0,
@@ -567,7 +567,7 @@
       ],
       "growth_per_level": {
         "hp": 201.825,
-        "atk": 4.364249999999999,
+        "atk": 5.5208,
         "def": 1.1109,
         "move_speed": 0,
         "attack_speed": 0,
@@ -625,7 +625,7 @@
       ],
       "growth_per_level": {
         "hp": 627.9,
-        "atk": 5.289999999999999,
+        "atk": 6.6919,
         "def": 3.703,
         "move_speed": 0,
         "attack_speed": 0,
@@ -683,7 +683,7 @@
       ],
       "growth_per_level": {
         "hp": 15697.5,
-        "atk": 9.257499999999999,
+        "atk": 12.7291,
         "def": 2.77725,
         "move_speed": 0,
         "attack_speed": 0,
@@ -741,7 +741,7 @@
       ],
       "growth_per_level": {
         "hp": 20182.5,
-        "atk": 10.579999999999998,
+        "atk": 14.5475,
         "def": 3.3327,
         "move_speed": 0,
         "attack_speed": 0,

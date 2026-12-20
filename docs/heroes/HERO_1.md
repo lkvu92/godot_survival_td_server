@@ -45,7 +45,7 @@ Thông số cố định cho cả 5 cấp:
 
 | Thông số | Giá trị |
 |---|---:|
-| Range cơ sở (px) (`range`) | 768 |
+| Range cơ sở (px) (`range`) | 850 |
 | Bán kính radius (px) (`radius`) | 22 |
 | Số mục tiêu xuyên (`pierce`) | 0 |
 
@@ -96,7 +96,7 @@ Thông số cố định cho cả 5 cấp:
 
 | Thông số | Giá trị |
 |---|---:|
-| Range cơ sở (px) (`range`) | 600 |
+| Range cơ sở (px) (`range`) | 800 | 825 | 850 | 875 | 900 |
 | Độ trễ chạm đất (s) (`impact_delay`) | 0.35 |
 | Độ cao rơi (px) (`above_height`) | 360 |
 | Sát thương pha phụ (% ATK) (`second_damage_pct`) | 0 |
@@ -125,11 +125,11 @@ Thân băng và vệt rơi dùng chung tỉ lệ pha A × 0,70. Mức giảm 30%
 
 ## Skill 3 — Hàn Kính Tỏa Phách
 
-Thay thế hoàn toàn *Cực Địa Băng Giới* từ **C316** (loại bỏ vùng Lĩnh Vực cố định dưới đất). Khi kích hoạt (`active` / `glacial_prism_tether`), Thánh Nữ dựng **1 Băng Lăng Kính** lơ lửng phía trên mục tiêu ưu tiên (Boss/Elite hoặc gần nhất trong 768px), tỏa sóng hàn băng mở màn chỉ đẩy lùi địch xung quanh trong bán kính 260px một khoảng `45→65px` + `50%` choáng `0,1s`, đồng thời phóng **Xiềng Xích Hàn Băng** liên kết tối đa `3/4/5/6/7` kẻ địch trong `260→340px`.
+Thay thế hoàn toàn *Cực Địa Băng Giới* từ **C316** (loại bỏ vùng Lĩnh Vực cố định dưới đất). Khi kích hoạt (`active` / `glacial_prism_tether`), Thánh Nữ dựng **1 Băng Lăng Kính** lơ lửng phía trên mục tiêu ưu tiên (Boss/Elite hoặc gần nhất trong 850px), tỏa sóng hàn băng mở màn chỉ đẩy lùi địch xung quanh trong bán kính 260px một khoảng `45→65px` + `50%` choáng `0,1s`, đồng thời phóng **Xiềng Xích Hàn Băng** liên kết tối đa `3/4/5/6/7` kẻ địch trong `260→340px`.
 
 Mục tiêu chính được miễn đẩy lùi từ sóng mở màn, vẫn chịu hiệu ứng liên kết và có thể bị choáng.
 
-Trong thời gian liên kết (`3,5→5,5s`), mục tiêu bị xích chịu phá giáp, giảm tốc đánh, làm chậm và **chia sẻ sát thương `12→20%`** qua dây xích (không đệ quy). Khi hết thời gian, mục tiêu chính chết hoặc bị đóng băng bởi **S4 Hàn Băng Thấu Thể** (sau tối thiểu `1,2s`), Lăng Kính vỡ tan gây sát thương AoE `65→125% ATK` (`×1,5` lên mục tiêu bị xích cuối cùng) + **đóng băng `0,35→0,55s`**.
+Trong thời gian liên kết (`3,5→5,5s`), mục tiêu bị xích chịu phá giáp, giảm tốc đánh, làm chậm và **chia sẻ sát thương `12→20%`** qua dây xích (không đệ quy). Lăng Kính giữ đủ thời gian cấu hình kể cả khi mục tiêu chính chết hoặc bị đóng băng, rồi vỡ tan gây sát thương AoE `65→125% ATK` (`×1,5` khi chỉ còn một mục tiêu bị xích) + **đóng băng `0,35→0,55s`**.
 
 ### Chỉ số gameplay
 
@@ -151,10 +151,9 @@ Thông số cố định cho cả 5 cấp:
 
 | Thông số | Giá trị |
 |---|---:|
-| Tầm chọn mục tiêu (px) (`range`) | 768 |
+| Tầm chọn mục tiêu (px) (`range`) | 850 |
 | Bán kính nổ vỡ kính quanh từng mục tiêu (px) (`shatter_radius`) | 90 |
 | Hệ số nổ vỡ kính lên mục tiêu bị xích cuối cùng (`single_target_shatter_mult`) | 1.5 |
-| Thời gian giữ xích tối thiểu trước khi kích nổ sớm bằng đóng băng (s) (`min_early_shatter_time`) | 1.2 |
 | Tỷ lệ choáng mở màn (%) (`impact_stun_chance`) | 50 |
 | Thời gian choáng mở màn (s) (`impact_stun_duration`) | 0.1 |
 
@@ -216,6 +215,7 @@ Thông số cố định cho cả 5 cấp:
 
 | Version | Ngày | Thay đổi |
 |---|---|---|
+| 1.3.1 | 2026-12-20 | Skill 3 giữ Lăng Kính đủ thời gian cấu hình, kể cả khi mục tiêu neo chết hoặc bị đóng băng. |
 | 1.3.0 | 2026-12-19 | Đồng bộ kiếm khí, các lượt băng thạch, điều kiện vỡ kính và nội tại chỉ tăng Skill 1. |
 | 1.2.0 | 2026-12-18 | C316: Thay thế Skill 3 thành **Hàn Kính Tỏa Phách** (`glacial_prism_tether`), cập nhật icon RGBA `hero_1_skill3_icon_v2.png` và vẽ lại `hero_1_skill1_v2.png` theo dáng kiếm khí băng tinh sạch nền RGBA. |
 | 1.0.0 | 2026-10-24 | Tổng hợp đầy đủ config và hành vi sau các thay đổi trong phiên; tách thông số hiện tại khỏi thiết kế lịch sử. |

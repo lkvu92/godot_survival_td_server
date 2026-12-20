@@ -37,7 +37,13 @@ function build(){
    });
   }
   return stage;
- });assert.equal(stages.length,10);return require('./c239_authoritative_balance.cjs').applyCatalog(require('./c239_loadout_templates.cjs').compact(require('./c239_role_balance.cjs').apply({version:1,arc_id:'arc_titan_realm',species,stages})));
+ });assert.equal(stages.length,10);
+ const migration=require('./c239_role_balance.cjs').apply({version:1,arc_id:'arc_titan_realm',species,stages});
+ for(const stage of migration.stages)for(const wave of stage.waves)for(const entry of wave.entries)if(!entry.boss){
+  entry.difficulty_overrides.epic.level=stage.level;
+  entry.difficulty_overrides.legend.level=stage.level;
+ }
+ return require('./c239_authoritative_balance.cjs').applyCatalog(require('./c239_loadout_templates.cjs').compact(migration));
 }
 function load(){return JSON.parse(fs.readFileSync(file,'utf8'));}
 if(require.main===module){const value=build();if(process.argv.includes('--write'))fs.writeFileSync(file,JSON.stringify(value,null,2)+'\n');else assert.deepEqual(load(),value);console.log(`PASS Arc 5 migration: ${value.stages.length} stages, ${Object.keys(value.species).length} species`);}

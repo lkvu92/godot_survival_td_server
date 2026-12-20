@@ -1572,8 +1572,8 @@ function InitModule(
     // Native API access must not bypass game RPC gates with an old signed session.
     (initializer as any).registerBeforeReadStorageObjects(identityGuardNative);
     (initializer as any).registerBeforeListStorageObjects(identityGuardNative);
-    (initializer as any).registerBeforeWriteStorageObjects(identityGuardNative);
-    (initializer as any).registerBeforeDeleteStorageObjects(identityGuardNative);
+    (initializer as any).registerBeforeWriteStorageObjects(guardNativeStorageMutation);
+    (initializer as any).registerBeforeDeleteStorageObjects(guardNativeStorageMutation);
     (initializer as any).registerBeforeGetAccount(identityGuardNative);
     (initializer as any).registerBeforeLinkCustom(identityGuardNative);
     (initializer as any).registerBeforeUnlinkCustom(identityGuardNative);

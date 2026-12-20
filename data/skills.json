@@ -1874,7 +1874,7 @@
         "stats": {
           "damage_pct": 143,
           "second_damage_pct": 78,
-          "range": 620,
+          "range": 760,
           "cooldown": 8,
           "radius": 70,
           "second_radius": 135,
@@ -1908,7 +1908,7 @@
           ]
         },
         "description_rows": [
-          "Phase 1 AoE seal 143% ATK (r=70px, range 620px, delay 0.32s)",
+          "Phase 1 AoE seal 143% ATK (r=70px, range 760px, delay 0.32s)",
           "Phase 2 8-sword burst 78% ATK (r=135px)",
           "3 sound waves x 26% ATK (0.3s apart, 30% stun 0.2s, r=135px)",
           "CD 8s"
@@ -1925,7 +1925,7 @@
         "stats": {
           "damage_pct": 153.5,
           "second_damage_pct": 82.5,
-          "range": 650,
+          "range": 800,
           "cooldown": 7.5,
           "radius": 82,
           "second_radius": 149,
@@ -1959,7 +1959,7 @@
           ]
         },
         "description_rows": [
-          "Phase 1 AoE seal 153.5% ATK (r=82px, range 650px, delay 0.32s)",
+          "Phase 1 AoE seal 153.5% ATK (r=82px, range 800px, delay 0.32s)",
           "Phase 2 8-sword burst 82.5% ATK (r=149px)",
           "3 sound waves x 27.5% ATK (0.3s apart, 30% stun 0.2s, r=149px)",
           "CD 7.5s"
@@ -1976,7 +1976,7 @@
         "stats": {
           "damage_pct": 165.5,
           "second_damage_pct": 88.5,
-          "range": 690,
+          "range": 840,
           "cooldown": 7,
           "radius": 96,
           "second_radius": 162,
@@ -2010,7 +2010,7 @@
           ]
         },
         "description_rows": [
-          "Phase 1 AoE seal 165.5% ATK (r=96px, range 690px, delay 0.3s)",
+          "Phase 1 AoE seal 165.5% ATK (r=96px, range 840px, delay 0.3s)",
           "Phase 2 8-sword burst 88.5% ATK (r=162px)",
           "3 sound waves x 29.5% ATK (0.3s apart, 30% stun 0.2s, r=162px)",
           "CD 7s"
@@ -2027,7 +2027,7 @@
         "stats": {
           "damage_pct": 180.5,
           "second_damage_pct": 96,
-          "range": 735,
+          "range": 880,
           "cooldown": 6.5,
           "radius": 112,
           "second_radius": 176,
@@ -2061,7 +2061,7 @@
           ]
         },
         "description_rows": [
-          "Phase 1 AoE seal 180.5% ATK (r=112px, range 735px, delay 0.28s)",
+          "Phase 1 AoE seal 180.5% ATK (r=112px, range 880px, delay 0.28s)",
           "Phase 2 8-sword burst 96% ATK (r=176px)",
           "3 sound waves x 32% ATK (0.3s apart, 30% stun 0.2s, r=176px)",
           "CD 6.5s"
@@ -2078,7 +2078,7 @@
         "stats": {
           "damage_pct": 200,
           "second_damage_pct": 105,
-          "range": 795,
+          "range": 920,
           "cooldown": 6,
           "radius": 130,
           "second_radius": 189,
@@ -2112,7 +2112,7 @@
           ]
         },
         "description_rows": [
-          "Phase 1 AoE seal 200% ATK (r=130px, range 795px, delay 0.26s)",
+          "Phase 1 AoE seal 200% ATK (r=130px, range 920px, delay 0.26s)",
           "Phase 2 8-sword burst 105% ATK (r=189px)",
           "3 sound waves x 35% ATK (0.3s apart, 30% stun 0.2s, r=189px)",
           "CD 6s"
@@ -2848,7 +2848,7 @@
     "deployment": {
       "type": "line_area"
     },
-    "description": "Piercing phoenix fire wave (pierce=999, r=100-160px, cast 700px, flight 1024px): 39-54% ATK + knockback 24-36px + burn 10% hit/s for 3s, CD 7.5-5.5s.",
+    "description": "Piercing phoenix fire wave (pierce=999, r=100-160px, cast 900px, flight 1024px): 39-54% ATK + knockback 24-36px + burn 10% hit/s for 3s, CD 7.5-5.5s.",
     "vfx_frames": [
       "hero_2_skill2_frame_0",
       "hero_2_skill2_frame_1",
@@ -2873,10 +2873,10 @@
           "knockback_distance": 24,
           "knockback_duration": 0.15,
           "vfx_scale": 0.694444,
-          "cast_range": 700
+          "cast_range": 900
         },
         "description_rows": [
-          "Piercing line wave (pierce 999, r=100px, cast 700px, flight 1024px)",
+          "Piercing line wave (pierce 999, r=100px, cast 900px, flight 1024px)",
           "Damage 39% ATK | Knockback 24px",
           "Burn 10% hit dmg/s for 3s",
           "SPD 240% Move; CD 7.5s"
@@ -2899,10 +2899,10 @@
           "knockback_distance": 27,
           "knockback_duration": 0.15,
           "vfx_scale": 0.800633,
-          "cast_range": 700
+          "cast_range": 900
         },
         "description_rows": [
-          "Piercing line wave (pierce 999, r=115px, cast 700px, flight 1024px)",
+          "Piercing line wave (pierce 999, r=115px, cast 900px, flight 1024px)",
           "Damage 42% ATK | Knockback 27px",
           "Burn 10% hit dmg/s for 3s",
           "SPD 250% Move; CD 7s"
@@ -2925,10 +2925,10 @@
           "knockback_distance": 30,
           "knockback_duration": 0.15,
           "vfx_scale": 0.901734,
-          "cast_range": 700
+          "cast_range": 900
         },
         "description_rows": [
-          "Piercing line wave (pierce 999, r=130px, cast 700px, flight 1024px)",
+          "Piercing line wave (pierce 999, r=130px, cast 900px, flight 1024px)",
           "Damage 45.375% ATK | Knockback 30px",
           "Burn 10% hit dmg/s for 3s",
           "SPD 260% Move; CD 6.5s"
@@ -2951,10 +2951,10 @@
           "knockback_distance": 33,
           "knockback_duration": 0.15,
           "vfx_scale": 1.008021,
-          "cast_range": 700
+          "cast_range": 900
         },
         "description_rows": [
-          "Piercing line wave (pierce 999, r=145px, cast 700px, flight 1024px)",
+          "Piercing line wave (pierce 999, r=145px, cast 900px, flight 1024px)",
           "Damage 49.125% ATK | Knockback 33px",
           "Burn 10% hit dmg/s for 3s",
           "SPD 270% Move; CD 6s"
@@ -2977,10 +2977,10 @@
           "knockback_distance": 36,
           "knockback_duration": 0.15,
           "vfx_scale": 1.108911,
-          "cast_range": 700
+          "cast_range": 900
         },
         "description_rows": [
-          "Piercing line wave (pierce 999, r=160px, cast 700px, flight 1024px)",
+          "Piercing line wave (pierce 999, r=160px, cast 900px, flight 1024px)",
           "Damage 54% ATK | Knockback 36px",
           "Burn 10% hit dmg/s for 3s",
           "SPD 280% Move; CD 5.5s"
@@ -3440,7 +3440,7 @@
     "deployment": {
       "type": "single_target"
     },
-    "description": "Single-target volley of 1-3 poison darts (0.12-0.1s interval, range 680-760px): 40-100% ATK + Poison 12.5-22.5% ATK/s for 2s + Slow 15-20%; CD 2.4-1.6s.",
+    "description": "Single-target volley of 1-3 poison darts (0.12-0.1s interval, range 750-850px): 40-100% ATK + Poison 12.5-22.5% ATK/s for 2s + Slow 15-20%; CD 2.4-1.6s.",
     "vfx_frames": [
       "hero_4_skill_1_frame_0",
       "hero_4_skill_1_frame_1",
@@ -3458,7 +3458,7 @@
         "stats": {
           "damage_pct": 40,
           "speed_pct": 230,
-          "range": 680,
+          "range": 750,
           "projectile_count": 1,
           "volley_interval": 0.12,
           "cooldown": 2.4,
@@ -3466,7 +3466,7 @@
           "vfx_scale": 0.09
         },
         "description_rows": [
-          "Single-target volley: 1 dart(s) (0.12s interval, range 680px)",
+          "Single-target volley: 1 dart(s) (0.12s interval, range 750px)",
           "Damage 40% ATK",
           "Poison 12.5% ATK/s for 2s | Slow 15% (2s)",
           "CD 2.4s"
@@ -3494,7 +3494,7 @@
         "stats": {
           "damage_pct": 55,
           "speed_pct": 244,
-          "range": 700,
+          "range": 775,
           "projectile_count": 2,
           "volley_interval": 0.12,
           "cooldown": 2.2,
@@ -3502,7 +3502,7 @@
           "vfx_scale": 0.095
         },
         "description_rows": [
-          "Single-target volley: 2 dart(s) (0.12s interval, range 700px)",
+          "Single-target volley: 2 dart(s) (0.12s interval, range 775px)",
           "Damage 55% ATK",
           "Poison 15% ATK/s for 2s | Slow 16% (2s)",
           "CD 2.2s"
@@ -3530,7 +3530,7 @@
         "stats": {
           "damage_pct": 70,
           "speed_pct": 258,
-          "range": 720,
+          "range": 800,
           "projectile_count": 2,
           "volley_interval": 0.12,
           "cooldown": 2,
@@ -3538,7 +3538,7 @@
           "vfx_scale": 0.0975
         },
         "description_rows": [
-          "Single-target volley: 2 dart(s) (0.12s interval, range 720px)",
+          "Single-target volley: 2 dart(s) (0.12s interval, range 800px)",
           "Damage 70% ATK",
           "Poison 17.5% ATK/s for 2s | Slow 17.5% (2s)",
           "CD 2s"
@@ -3566,7 +3566,7 @@
         "stats": {
           "damage_pct": 85,
           "speed_pct": 274,
-          "range": 740,
+          "range": 825,
           "projectile_count": 3,
           "volley_interval": 0.12,
           "cooldown": 1.8,
@@ -3574,7 +3574,7 @@
           "vfx_scale": 0.1025
         },
         "description_rows": [
-          "Single-target volley: 3 dart(s) (0.12s interval, range 740px)",
+          "Single-target volley: 3 dart(s) (0.12s interval, range 825px)",
           "Damage 85% ATK",
           "Poison 20% ATK/s for 2s | Slow 19% (2s)",
           "CD 1.8s"
@@ -3602,7 +3602,7 @@
         "stats": {
           "damage_pct": 100,
           "speed_pct": 292,
-          "range": 760,
+          "range": 850,
           "projectile_count": 3,
           "volley_interval": 0.1,
           "cooldown": 1.6,
@@ -3610,7 +3610,7 @@
           "vfx_scale": 0.105
         },
         "description_rows": [
-          "Single-target volley: 3 dart(s) (0.1s interval, range 760px)",
+          "Single-target volley: 3 dart(s) (0.1s interval, range 850px)",
           "Damage 100% ATK",
           "Poison 22.5% ATK/s for 2s | Slow 20% (2s)",
           "CD 1.6s"
@@ -3704,7 +3704,7 @@
       }
     ],
     "element": "wood",
-    "description": "Manifests a Phantom Crossbow & shatters an upright Poison Magic Ring, unleashing 10-20 parallel ethereal venom energy arrows across a wide lane (width 110-160px, range 720-820px, pierce=1): 9-15% ATK/arrow (0.4x from 3rd hit/target), light knockback 18-26px, Poison 22-35% ATK/s (2s), Slow 15-25% (2s); grants Hero +15-25% Dodge for 2.5s; CD 6.5-4.5s.",
+    "description": "Manifests a Phantom Crossbow & shatters an upright Poison Magic Ring, unleashing 10-20 parallel ethereal venom energy arrows across a wide lane (width 110-160px, range 800-920px, pierce=1): 9-15% ATK/arrow (0.4x from 3rd hit/target), light knockback 18-26px, Poison 22-35% ATK/s (2s), Slow 15-25% (2s); grants Hero +15-25% Dodge for 2.5s; CD 6.5-4.5s.",
     "ui_description": "Triệu hồi Hư Ảnh Liên Nỏ phá vỡ Vòng Ma Pháp Độc trước mặt, tuôn trào vô số mũi tên khí độc bay song song diện rộng đẩy lùi nhẹ kẻ địch và gia tăng Né Tránh bản thân.",
     "levels": [
       {
@@ -3712,7 +3712,7 @@
         "stats": {
           "damage_pct": 9,
           "speed_pct": 330,
-          "range": 720,
+          "range": 800,
           "cooldown": 6.5,
           "radius": 24,
           "pierce": 1,
@@ -3745,7 +3745,7 @@
           }
         ],
         "description_rows": [
-          "Phantom Crossbow shatters Poison Ring -> 10 parallel energy arrows (width 110px, range 720px, pierce=1)",
+          "Phantom Crossbow shatters Poison Ring -> 10 parallel energy arrows (width 110px, range 800px, pierce=1)",
           "Damage 9% ATK/arrow (0.4x from 3rd hit) + light knockback 18px",
           "Poison 22% ATK/s (2s) | Slow 15% (2s) | Self Dodge +15% (2.5s)",
           "CD 6.5s"
@@ -3761,7 +3761,7 @@
         "stats": {
           "damage_pct": 10.5,
           "speed_pct": 330,
-          "range": 745,
+          "range": 830,
           "cooldown": 6.0,
           "radius": 24,
           "pierce": 1,
@@ -3794,7 +3794,7 @@
           }
         ],
         "description_rows": [
-          "Phantom Crossbow shatters Poison Ring -> 12 parallel energy arrows (width 120px, range 745px, pierce=1)",
+          "Phantom Crossbow shatters Poison Ring -> 12 parallel energy arrows (width 120px, range 830px, pierce=1)",
           "Damage 10.5% ATK/arrow (0.4x from 3rd hit) + light knockback 20px",
           "Poison 25% ATK/s (2s) | Slow 17.5% (2s) | Self Dodge +17.5% (2.5s)",
           "CD 6s"
@@ -3810,7 +3810,7 @@
         "stats": {
           "damage_pct": 12,
           "speed_pct": 330,
-          "range": 770,
+          "range": 860,
           "cooldown": 5.5,
           "radius": 24,
           "pierce": 1,
@@ -3843,7 +3843,7 @@
           }
         ],
         "description_rows": [
-          "Phantom Crossbow shatters Poison Ring -> 14 parallel energy arrows (width 130px, range 770px, pierce=1)",
+          "Phantom Crossbow shatters Poison Ring -> 14 parallel energy arrows (width 130px, range 860px, pierce=1)",
           "Damage 12% ATK/arrow (0.4x from 3rd hit) + light knockback 22px",
           "Poison 28% ATK/s (2s) | Slow 20% (2s) | Self Dodge +20% (2.5s)",
           "CD 5.5s"
@@ -3859,7 +3859,7 @@
         "stats": {
           "damage_pct": 13.5,
           "speed_pct": 330,
-          "range": 795,
+          "range": 890,
           "cooldown": 5.0,
           "radius": 24,
           "pierce": 1,
@@ -3892,7 +3892,7 @@
           }
         ],
         "description_rows": [
-          "Phantom Crossbow shatters Poison Ring -> 16 parallel energy arrows (width 145px, range 795px, pierce=1)",
+          "Phantom Crossbow shatters Poison Ring -> 16 parallel energy arrows (width 145px, range 890px, pierce=1)",
           "Damage 13.5% ATK/arrow (0.4x from 3rd hit) + light knockback 24px",
           "Poison 31% ATK/s (2s) | Slow 22.5% (2s) | Self Dodge +22.5% (2.5s)",
           "CD 5s"
@@ -3908,7 +3908,7 @@
         "stats": {
           "damage_pct": 15,
           "speed_pct": 330,
-          "range": 820,
+          "range": 920,
           "cooldown": 4.5,
           "radius": 24,
           "pierce": 1,
@@ -3941,7 +3941,7 @@
           }
         ],
         "description_rows": [
-          "Phantom Crossbow shatters Poison Ring -> 20 parallel energy arrows (width 160px, range 820px, pierce=1)",
+          "Phantom Crossbow shatters Poison Ring -> 20 parallel energy arrows (width 160px, range 920px, pierce=1)",
           "Damage 15% ATK/arrow (0.4x from 3rd hit) + light knockback 26px",
           "Poison 35% ATK/s (2s) | Slow 25% (2s) | Self Dodge +25% (2.5s)",
           "CD 4.5s"
@@ -4245,7 +4245,7 @@
         "stats": {
           "damage_pct": 120,
           "needle_damage_pct": 25,
-          "range": 700,
+          "range": 800,
           "cooldown": 13.5,
           "radius": 115,
           "needle_count": 4,
@@ -4302,7 +4302,7 @@
         "stats": {
           "damage_pct": 130,
           "needle_damage_pct": 27.5,
-          "range": 730,
+          "range": 840,
           "cooldown": 12.6,
           "radius": 125,
           "needle_count": 5,
@@ -4359,7 +4359,7 @@
         "stats": {
           "damage_pct": 140,
           "needle_damage_pct": 30,
-          "range": 765,
+          "range": 880,
           "cooldown": 11.7,
           "radius": 135,
           "needle_count": 6,
@@ -4416,7 +4416,7 @@
         "stats": {
           "damage_pct": 150,
           "needle_damage_pct": 35,
-          "range": 805,
+          "range": 920,
           "cooldown": 10.8,
           "radius": 145,
           "needle_count": 7,
@@ -4473,7 +4473,7 @@
         "stats": {
           "damage_pct": 160,
           "needle_damage_pct": 40,
-          "range": 860,
+          "range": 960,
           "cooldown": 9.6,
           "radius": 155,
           "needle_count": 8,
@@ -4695,7 +4695,7 @@
         "stats": {
           "damage_pct": 97.5,
           "speed_pct": 200,
-          "range": 768,
+          "range": 850,
           "strike_count": 1,
           "projectile_count": 1,
           "cooldown": 2,
@@ -4704,7 +4704,7 @@
           "pierce": 0
         },
         "description_rows": [
-          "Ice-crystal sword qi: 1 blade(s) (97.5% ATK, r=22px, range 768px)",
+          "Ice-crystal sword qi: 1 blade(s) (97.5% ATK, r=22px, range 850px)",
           "Slow 10% for 2s",
           "CD 2s"
         ],
@@ -4726,7 +4726,7 @@
         "stats": {
           "damage_pct": 103.5,
           "speed_pct": 220,
-          "range": 768,
+          "range": 850,
           "strike_count": 1,
           "projectile_count": 1,
           "cooldown": 1.9,
@@ -4735,7 +4735,7 @@
           "pierce": 0
         },
         "description_rows": [
-          "Ice-crystal sword qi: 1 blade(s) (103.5% ATK, r=22px, range 768px)",
+          "Ice-crystal sword qi: 1 blade(s) (103.5% ATK, r=22px, range 850px)",
           "Slow 15% for 2s",
           "CD 1.9s"
         ],
@@ -4757,7 +4757,7 @@
         "stats": {
           "damage_pct": 111,
           "speed_pct": 240,
-          "range": 768,
+          "range": 850,
           "strike_count": 2,
           "projectile_count": 2,
           "cooldown": 1.8,
@@ -4766,7 +4766,7 @@
           "pierce": 0
         },
         "description_rows": [
-          "Ice-crystal sword qi: 2 blade(s) (111% ATK, r=22px, range 768px)",
+          "Ice-crystal sword qi: 2 blade(s) (111% ATK, r=22px, range 850px)",
           "Slow 20% for 2s",
           "CD 1.8s"
         ],
@@ -4788,7 +4788,7 @@
         "stats": {
           "damage_pct": 120,
           "speed_pct": 260,
-          "range": 768,
+          "range": 850,
           "strike_count": 2,
           "projectile_count": 2,
           "cooldown": 1.7,
@@ -4798,7 +4798,7 @@
           "impact_aoe_vortex": 1
         },
         "description_rows": [
-          "Ice-crystal sword qi: 2 blade(s) (120% ATK, r=22px, range 768px)",
+          "Ice-crystal sword qi: 2 blade(s) (120% ATK, r=22px, range 850px)",
           "Slow 25% for 2s | Impact Ice Vortex (r=65px, slow 20% 2s)",
           "CD 1.7s"
         ],
@@ -4821,7 +4821,7 @@
         "stats": {
           "damage_pct": 130.5,
           "speed_pct": 280,
-          "range": 768,
+          "range": 850,
           "strike_count": 3,
           "projectile_count": 3,
           "cooldown": 1.6,
@@ -4831,7 +4831,7 @@
           "impact_aoe_vortex": 1
         },
         "description_rows": [
-          "Ice-crystal sword qi: 3 blade(s) (130.5% ATK, r=22px, range 768px)",
+          "Ice-crystal sword qi: 3 blade(s) (130.5% ATK, r=22px, range 850px)",
           "Slow 30% for 2s | Impact Ice Vortex (r=65px, slow 20% 2s)",
           "CD 1.6s"
         ],
@@ -4857,7 +4857,7 @@
       }
     ],
     "element": "water",
-    "description": "Ice-crystal sword qi line: fires 1-3 parallel blades (97.5-130.5% ATK, r=22px, range 768px) + slow 10-30% 2s; Lv4-5 spawns 65px ice vortex (slow 20% 2s); CD 2-1.6s.",
+    "description": "Ice-crystal sword qi line: fires 1-3 parallel blades (97.5-130.5% ATK, r=22px, range 850px) + slow 10-30% 2s; Lv4-5 spawns 65px ice vortex (slow 20% 2s); CD 2-1.6s.",
     "ui_description": "Phóng kiếm khí băng tinh theo đường thẳng, gây sát thương và làm chậm. Từ cấp 4, kiếm khí tạo xoáy băng khi trúng địch."
   },
   {
@@ -4903,7 +4903,7 @@
           "vfx_scale": 0.46,
           "phase_a_vfx_scale": 0.46,
           "cooldown": 6,
-          "range": 600,
+          "range": 800,
           "impact_delay": 0.35,
           "above_height": 360,
           "second_damage_pct": 0,
@@ -4912,7 +4912,7 @@
           "phase_b_vfx_scale": 0.5428
         },
         "description_rows": [
-          "1 ice meteor strike(s), range 600px, delay 0.35s",
+          "1 ice meteor strike(s), range 800px, delay 0.35s",
           "Each hit: 65% ATK, r=125px, knockback 40px over 0.16s",
           "CD 6s"
         ],
@@ -4931,7 +4931,7 @@
           "vfx_scale": 0.56,
           "phase_a_vfx_scale": 0.56,
           "cooldown": 5.6,
-          "range": 600,
+          "range": 825,
           "impact_delay": 0.35,
           "above_height": 360,
           "second_damage_pct": 0,
@@ -4940,7 +4940,7 @@
           "phase_b_vfx_scale": 0.6608
         },
         "description_rows": [
-          "1 ice meteor strike(s), range 600px, delay 0.35s",
+          "1 ice meteor strike(s), range 825px, delay 0.35s",
           "Each hit: 75% ATK, r=145px, knockback 45px over 0.16s",
           "CD 5.6s"
         ],
@@ -4959,7 +4959,7 @@
           "vfx_scale": 0.68,
           "phase_a_vfx_scale": 0.68,
           "cooldown": 5.2,
-          "range": 600,
+          "range": 850,
           "impact_delay": 0.35,
           "above_height": 360,
           "second_damage_pct": 0,
@@ -4968,7 +4968,7 @@
           "phase_b_vfx_scale": 0.8024
         },
         "description_rows": [
-          "2 ice meteor strike(s), range 600px, delay 0.35s, 0.22s apart near first impact",
+          "2 ice meteor strike(s), range 850px, delay 0.35s, 0.22s apart near first impact",
           "Each hit: 85% ATK, r=165px, knockback 50px over 0.16s",
           "CD 5.2s"
         ],
@@ -4987,7 +4987,7 @@
           "vfx_scale": 0.85,
           "phase_a_vfx_scale": 0.85,
           "cooldown": 4.8,
-          "range": 600,
+          "range": 875,
           "impact_delay": 0.35,
           "above_height": 360,
           "second_damage_pct": 0,
@@ -4996,7 +4996,7 @@
           "phase_b_vfx_scale": 1.003
         },
         "description_rows": [
-          "2 ice meteor strike(s), range 600px, delay 0.35s, 0.22s apart near first impact",
+          "2 ice meteor strike(s), range 875px, delay 0.35s, 0.22s apart near first impact",
           "Each hit: 95% ATK, r=185px, knockback 55px over 0.16s",
           "CD 4.8s"
         ],
@@ -5015,7 +5015,7 @@
           "vfx_scale": 1.0854,
           "phase_a_vfx_scale": 1.0854,
           "cooldown": 4.2,
-          "range": 600,
+          "range": 900,
           "impact_delay": 0.35,
           "above_height": 360,
           "second_damage_pct": 0,
@@ -5024,7 +5024,7 @@
           "phase_b_vfx_scale": 1.2808
         },
         "description_rows": [
-          "3 ice meteor strike(s), range 600px, delay 0.35s, 0.22s apart near first impact",
+          "3 ice meteor strike(s), range 900px, delay 0.35s, 0.22s apart near first impact",
           "Each hit: 105% ATK, r=205px, knockback 60px over 0.16s",
           "CD 4.2s"
         ],
@@ -5103,15 +5103,15 @@
       }
     ],
     "element": "water",
-    "description": "Floating Glacial Prism above priority enemy (range 768px): opening frost knockback on surrounding enemies only 45-65px + 50% stun 0.1s; tethers 3-7 nearby enemies (chain_radius 260-340px) for 3.5-5.5s applying DEF -15-25%, ATK_SPD -20-30%, Move_SPD -20-36%, and 12-20% damage share; shatters on end/anchor death/freeze for 65-125% ATK (1.5x with one surviving link) + freeze 0.35-0.55s; CD 14-12s.",
-    "ui_description": "Dựng Băng Lăng Kính liên kết kẻ địch, giảm phòng thủ, tốc đánh và tốc chạy. Kẻ địch bị xích chia sẻ sát thương. Khi kính vỡ, hàn khí gây sát thương và đóng băng.",
+    "description": "Floating Glacial Prism above priority enemy (range 850px): opening frost knockback on surrounding enemies only 45-65px + 50% stun 0.1s; tethers 3-7 nearby enemies (chain_radius 260-340px) for 3.5-5.5s applying DEF -15-25%, ATK_SPD -20-30%, Move_SPD -20-36%, and 12-20% damage share; shatters only when the configured duration expires for 65-125% ATK (1.5x with one surviving link) + freeze 0.35-0.55s; CD 14-12s.",
+    "ui_description": "Dựng Băng Lăng Kính liên kết kẻ địch trong 3,5–5,5 giây theo cấp, giảm phòng thủ, tốc đánh và tốc chạy. Kẻ địch bị xích chia sẻ sát thương. Khi hết thời gian, kính vỡ gây sát thương và đóng băng.",
     "levels": [
       {
         "level": 1,
         "stats": {
           "cooldown": 14.0,
           "damage_pct": 65,
-          "range": 768,
+          "range": 850,
           "tether_duration": 3.5,
           "max_links": 3,
           "chain_radius": 260,
@@ -5122,7 +5122,6 @@
           "shatter_damage_pct": 65,
           "shatter_radius": 90,
           "single_target_shatter_mult": 1.5,
-          "min_early_shatter_time": 1.2,
           "shatter_freeze_duration": 0.35,
           "impact_stun_chance": 0.5,
           "impact_stun_duration": 0.1,
@@ -5148,7 +5147,7 @@
         "stats": {
           "cooldown": 13.5,
           "damage_pct": 78,
-          "range": 768,
+          "range": 850,
           "tether_duration": 4.0,
           "max_links": 4,
           "chain_radius": 280,
@@ -5159,7 +5158,6 @@
           "shatter_damage_pct": 78,
           "shatter_radius": 90,
           "single_target_shatter_mult": 1.5,
-          "min_early_shatter_time": 1.2,
           "shatter_freeze_duration": 0.4,
           "impact_stun_chance": 0.5,
           "impact_stun_duration": 0.1,
@@ -5185,7 +5183,7 @@
         "stats": {
           "cooldown": 13.0,
           "damage_pct": 92,
-          "range": 768,
+          "range": 850,
           "tether_duration": 4.5,
           "max_links": 5,
           "chain_radius": 300,
@@ -5196,7 +5194,6 @@
           "shatter_damage_pct": 92,
           "shatter_radius": 90,
           "single_target_shatter_mult": 1.5,
-          "min_early_shatter_time": 1.2,
           "shatter_freeze_duration": 0.45,
           "impact_stun_chance": 0.5,
           "impact_stun_duration": 0.1,
@@ -5222,7 +5219,7 @@
         "stats": {
           "cooldown": 12.5,
           "damage_pct": 108,
-          "range": 768,
+          "range": 850,
           "tether_duration": 5.0,
           "max_links": 6,
           "chain_radius": 320,
@@ -5233,7 +5230,6 @@
           "shatter_damage_pct": 108,
           "shatter_radius": 90,
           "single_target_shatter_mult": 1.5,
-          "min_early_shatter_time": 1.2,
           "shatter_freeze_duration": 0.5,
           "impact_stun_chance": 0.5,
           "impact_stun_duration": 0.1,
@@ -5259,7 +5255,7 @@
         "stats": {
           "cooldown": 12.0,
           "damage_pct": 125,
-          "range": 768,
+          "range": 850,
           "tether_duration": 5.5,
           "max_links": 7,
           "chain_radius": 340,
@@ -5270,7 +5266,6 @@
           "shatter_damage_pct": 125,
           "shatter_radius": 90,
           "single_target_shatter_mult": 1.5,
-          "min_early_shatter_time": 1.2,
           "shatter_freeze_duration": 0.55,
           "impact_stun_chance": 0.5,
           "impact_stun_duration": 0.1,
@@ -5507,7 +5502,7 @@
         "stats": {
           "damage_pct": 60,
           "cooldown": 2,
-          "range": 700,
+          "range": 760,
           "speed_pct": 240,
           "projectile_count": 1,
           "radius": 24,
@@ -5520,7 +5515,7 @@
           "fan_angle": 10
         },
         "description_rows": [
-          "Bolts: 1 (pierce 0, 10 deg fan, r=24px, range 700px)",
+          "Bolts: 1 (pierce 0, 10 deg fan, r=24px, range 760px)",
           "Direct 60% ATK | On-hit AoE burst 25% ATK (r=45px)",
           "Knockback 30px | SPD 240% Move",
           "CD 2s"
@@ -5543,7 +5538,7 @@
         "stats": {
           "damage_pct": 75,
           "cooldown": 1.9,
-          "range": 720,
+          "range": 780,
           "speed_pct": 250,
           "projectile_count": 1,
           "radius": 26,
@@ -5556,7 +5551,7 @@
           "fan_angle": 10
         },
         "description_rows": [
-          "Bolts: 1 (pierce 0, 10 deg fan, r=26px, range 720px)",
+          "Bolts: 1 (pierce 0, 10 deg fan, r=26px, range 780px)",
           "Direct 75% ATK | On-hit AoE burst 30% ATK (r=50px)",
           "Knockback 35px | SPD 250% Move",
           "CD 1.9s"
@@ -5579,7 +5574,7 @@
         "stats": {
           "damage_pct": 85,
           "cooldown": 1.8,
-          "range": 740,
+          "range": 805,
           "speed_pct": 260,
           "projectile_count": 2,
           "radius": 28,
@@ -5592,7 +5587,7 @@
           "fan_angle": 10
         },
         "description_rows": [
-          "Bolts: 2 (pierce 0, 10 deg fan, r=28px, range 740px)",
+          "Bolts: 2 (pierce 0, 10 deg fan, r=28px, range 805px)",
           "Direct 85% ATK | On-hit AoE burst 35% ATK (r=60px)",
           "Knockback 40px | SPD 260% Move",
           "CD 1.8s"
@@ -5615,7 +5610,7 @@
         "stats": {
           "damage_pct": 100,
           "cooldown": 1.7,
-          "range": 760,
+          "range": 830,
           "speed_pct": 270,
           "projectile_count": 2,
           "radius": 30,
@@ -5628,7 +5623,7 @@
           "fan_angle": 10
         },
         "description_rows": [
-          "Bolts: 2 (pierce 0, 10 deg fan, r=30px, range 760px)",
+          "Bolts: 2 (pierce 0, 10 deg fan, r=30px, range 830px)",
           "Direct 100% ATK | On-hit AoE burst 40% ATK (r=70px)",
           "Knockback 45px | SPD 270% Move",
           "CD 1.7s"
@@ -5651,7 +5646,7 @@
         "stats": {
           "damage_pct": 120,
           "cooldown": 1.6,
-          "range": 780,
+          "range": 850,
           "speed_pct": 280,
           "projectile_count": 3,
           "radius": 32,
@@ -5664,7 +5659,7 @@
           "fan_angle": 10
         },
         "description_rows": [
-          "Bolts: 3 (pierce 0, 10 deg fan, r=32px, range 780px)",
+          "Bolts: 3 (pierce 0, 10 deg fan, r=32px, range 850px)",
           "Direct 120% ATK | On-hit AoE burst 45% ATK (r=80px)",
           "Knockback 50px | SPD 280% Move",
           "CD 1.6s"
@@ -5690,7 +5685,7 @@
       }
     ],
     "element": "metal",
-    "description": "Fires 1-3 non-piercing golden bolts (10 deg fan, r=24-32px, range 700-780px): 60-120% ATK direct + 25-45% ATK AoE burst (r=45-80px) + knockback 30-50px; CD 2-1.6s.",
+    "description": "Fires 1-3 non-piercing golden bolts (10 deg fan, r=24-32px, range 760-850px): 60-120% ATK direct + 25-45% ATK AoE burst (r=45-80px) + knockback 30-50px; CD 2-1.6s.",
     "ui_description": "Điểm xuất Hoàng Kim Chỉ mang theo Phật quang sắc bén, chạm mục tiêu sẽ bạo phá diện rộng và đánh bật kẻ địch lui bước."
   },
   {
@@ -6386,7 +6381,7 @@
           "explosion_vfx_scale": 0.4,
           "protection_duration": 0.5,
           "punch_interval": 0.2,
-          "target_radius": 700,
+          "target_radius": 800,
           "mark_pair_window": 0.5,
           "mark_stun_window": 1,
           "mark_reset_gap": 1,
@@ -6397,7 +6392,7 @@
         },
         "description_rows": [
           "Fixed golden avatar 2s: cleanse harmful debuffs; 0.5s immunity + nova knockback 65px (r=220px)",
-          "12x arc punches (40% ATK each, every 0.2s, target r=700px)",
+          "12x arc punches (40% ATK each, every 0.2s, target r=800px)",
           "First hit 100% dmg; repeat target 50% dmg",
           "3 consecutive hits within 1s stun 0.5s; follow-up marks +5% size",
           "CD 14s"
@@ -6407,7 +6402,7 @@
           "Hóa thân Kim Thân 2 giây: giải trừ bất lợi, miễn nhiễm 0.5s đầu và chấn lùi địch gần (65 đơn vị)",
           "Liên hoàn vung 12 quyền (40% Công Kích/quyền; đánh trúng lại giảm còn 50%)",
           "Mỗi 3 quyền liên tiếp trong 1 giây làm choáng địch 0.5 giây",
-          "Tầm đánh 700 đơn vị · Hồi chiêu: 14 giây"
+          "Tầm đánh 800 đơn vị · Hồi chiêu: 14 giây"
         ]
       },
       {
@@ -6425,7 +6420,7 @@
           "explosion_vfx_scale": 0.42,
           "protection_duration": 0.5,
           "punch_interval": 0.2,
-          "target_radius": 730,
+          "target_radius": 840,
           "mark_pair_window": 0.5,
           "mark_stun_window": 1,
           "mark_reset_gap": 1,
@@ -6436,7 +6431,7 @@
         },
         "description_rows": [
           "Fixed golden avatar 2s: cleanse harmful debuffs; 0.5s immunity + nova knockback 70px (r=220px)",
-          "14x arc punches (40% ATK each, every 0.2s, target r=730px)",
+          "14x arc punches (40% ATK each, every 0.2s, target r=840px)",
           "First hit 100% dmg; repeat target 50% dmg",
           "3 consecutive hits within 1s stun 0.5s; follow-up marks +5% size",
           "CD 13.1s"
@@ -6446,7 +6441,7 @@
           "Hóa thân Kim Thân 2 giây: giải trừ bất lợi, miễn nhiễm 0.5s đầu và chấn lùi địch gần (70 đơn vị)",
           "Liên hoàn vung 14 quyền (40% Công Kích/quyền; đánh trúng lại giảm còn 50%)",
           "Mỗi 3 quyền liên tiếp trong 1 giây làm choáng địch 0.5 giây",
-          "Tầm đánh 730 đơn vị · Hồi chiêu: 13.1 giây"
+          "Tầm đánh 840 đơn vị · Hồi chiêu: 13.1 giây"
         ]
       },
       {
@@ -6464,7 +6459,7 @@
           "explosion_vfx_scale": 0.44,
           "protection_duration": 0.5,
           "punch_interval": 0.2,
-          "target_radius": 760,
+          "target_radius": 875,
           "mark_pair_window": 0.5,
           "mark_stun_window": 1,
           "mark_reset_gap": 1,
@@ -6475,7 +6470,7 @@
         },
         "description_rows": [
           "Fixed golden avatar 2s: cleanse harmful debuffs; 0.5s immunity + nova knockback 75px (r=220px)",
-          "16x arc punches (50% ATK each, every 0.2s, target r=760px)",
+          "16x arc punches (50% ATK each, every 0.2s, target r=875px)",
           "First hit 100% dmg; repeat target 50% dmg",
           "3 consecutive hits within 1s stun 0.5s; follow-up marks +5% size",
           "CD 12.2s"
@@ -6485,7 +6480,7 @@
           "Hóa thân Kim Thân 2 giây: giải trừ bất lợi, miễn nhiễm 0.5s đầu và chấn lùi địch gần (75 đơn vị)",
           "Liên hoàn vung 16 quyền (50% Công Kích/quyền; đánh trúng lại giảm còn 50%)",
           "Mỗi 3 quyền liên tiếp trong 1 giây làm choáng địch 0.5 giây",
-          "Tầm đánh 760 đơn vị · Hồi chiêu: 12.2 giây"
+          "Tầm đánh 875 đơn vị · Hồi chiêu: 12.2 giây"
         ]
       },
       {
@@ -6503,7 +6498,7 @@
           "explosion_vfx_scale": 0.46,
           "protection_duration": 0.5,
           "punch_interval": 0.2,
-          "target_radius": 790,
+          "target_radius": 915,
           "mark_pair_window": 0.5,
           "mark_stun_window": 1,
           "mark_reset_gap": 1,
@@ -6514,7 +6509,7 @@
         },
         "description_rows": [
           "Fixed golden avatar 2s: cleanse harmful debuffs; 0.5s immunity + nova knockback 80px (r=220px)",
-          "18x arc punches (55% ATK each, every 0.2s, target r=790px)",
+          "18x arc punches (55% ATK each, every 0.2s, target r=915px)",
           "First hit 100% dmg; repeat target 50% dmg",
           "3 consecutive hits within 1s stun 0.5s; follow-up marks +5% size",
           "CD 11.3s"
@@ -6524,7 +6519,7 @@
           "Hóa thân Kim Thân 2 giây: giải trừ bất lợi, miễn nhiễm 0.5s đầu và chấn lùi địch gần (80 đơn vị)",
           "Liên hoàn vung 18 quyền (55% Công Kích/quyền; đánh trúng lại giảm còn 50%)",
           "Mỗi 3 quyền liên tiếp trong 1 giây làm choáng địch 0.5 giây",
-          "Tầm đánh 790 đơn vị · Hồi chiêu: 11.3 giây"
+          "Tầm đánh 915 đơn vị · Hồi chiêu: 11.3 giây"
         ]
       },
       {
@@ -6542,7 +6537,7 @@
           "explosion_vfx_scale": 0.5,
           "protection_duration": 0.5,
           "punch_interval": 0.2,
-          "target_radius": 820,
+          "target_radius": 950,
           "mark_pair_window": 0.5,
           "mark_stun_window": 1,
           "mark_reset_gap": 1,
@@ -6553,7 +6548,7 @@
         },
         "description_rows": [
           "Fixed golden avatar 2s: cleanse harmful debuffs; 0.5s immunity + nova knockback 85px (r=220px)",
-          "20x arc punches (60% ATK each, every 0.2s, target r=820px)",
+          "20x arc punches (60% ATK each, every 0.2s, target r=950px)",
           "First hit 100% dmg; repeat target 50% dmg",
           "3 consecutive hits within 1s stun 0.5s; follow-up marks +5% size",
           "CD 10s"
@@ -6563,7 +6558,7 @@
           "Hóa thân Kim Thân 2 giây: giải trừ bất lợi, miễn nhiễm 0.5s đầu và chấn lùi địch gần (85 đơn vị)",
           "Liên hoàn vung 20 quyền (60% Công Kích/quyền; đánh trúng lại giảm còn 50%)",
           "Mỗi 3 quyền liên tiếp trong 1 giây làm choáng địch 0.5 giây",
-          "Tầm đánh 820 đơn vị · Hồi chiêu: 10 giây"
+          "Tầm đánh 950 đơn vị · Hồi chiêu: 10 giây"
         ]
       }
     ],
@@ -6574,7 +6569,7 @@
       }
     ],
     "element": "metal",
-    "description": "Fixed golden avatar 2s (cleanse debuffs, 0.5s full immunity, opening nova r=220px knockback 65-85px): unleashes 12-20 arc punches x 40-60% ATK (0.2s apart, r=700-820px; repeat target 50%; 3 hits/1s stun 0.5s +5% size); CD 14-10s.",
+    "description": "Fixed golden avatar 2s (cleanse debuffs, 0.5s full immunity, opening nova r=220px knockback 65-85px): unleashes 12-20 arc punches x 40-60% ATK (0.2s apart, r=800-950px; repeat target 50%; 3 hits/1s stun 0.5s +5% size); CD 14-10s.",
     "ui_description": "Hóa thân Vạn Trượng Kim Thân thanh tẩy mọi bất lợi, bất tử ngắn và tỏa sóng Phật Quang đẩy lùi địch áp sát, liên hoàn vung hàng chục kim quyền chấn ngất cường địch."
   },
   {
@@ -7838,7 +7833,7 @@
     "deployment": {
       "type": "self_buff"
     },
-    "description": "Khi kích hoạt nổ Sóng Kim Thiết r=220–280px đẩy lùi 110px (sát thương theo DEF%, trần Boss 800% ATK); tạo Khiên 18–30% MaxHP, +30–50% DEF và Miễn Bạo Kích.",
+    "description": "Khi kích hoạt nổ Sóng Kim Thiết r=220–280px đẩy lùi 140–180px (sát thương theo DEF%, trần Boss 800% ATK); tạo Khiên 18–30% MaxHP, +30–50% DEF và Miễn Bạo Kích.",
     "cast_config": {
       "duration": 5.0,
       "vfx_scale": 0.52,
@@ -7855,7 +7850,7 @@
       ],
       "loop_start_frame": 2,
       "loop_end_frame": 6,
-      "nova_knockback": 110,
+      "nova_knockback": 140,
       "boss_non_atk_cap_atk_pct": 800,
       "shake_intensity": 4.0,
       "shake_duration": 0.18,
@@ -7986,7 +7981,7 @@
       ]
     },
     "description_rows": [
-      "Bung Sóng Kim Thiết (r=220px) đẩy lùi 110px, gây 380% DEF (trần Boss 800% ATK).",
+      "Bung Sóng Kim Thiết (r=220px) đẩy lùi 140px, gây 380% DEF (trần Boss 800% ATK).",
       "Tạo Khiên 18% Max HP, +30% DEF & Miễn Bạo Kích 5.0s.",
       "Hồi chiêu: 30 giây."
     ],
@@ -8031,7 +8026,8 @@
             {
               "id": "critical_immunity"
             }
-          ]
+          ],
+          "nova_knockback": 140
         },
         "effects": [
           {
@@ -8043,7 +8039,7 @@
           }
         ],
         "description_rows": [
-          "Bung Sóng Kim Thiết (r=220px) đẩy lùi 110px, gây 380% DEF (trần Boss 800% ATK).",
+          "Bung Sóng Kim Thiết (r=220px) đẩy lùi 140px, gây 380% DEF (trần Boss 800% ATK).",
           "Tạo Khiên 18% Max HP, +30% DEF & Miễn Bạo Kích 5.0s.",
           "Hồi chiêu: 30 giây."
         ],
@@ -8082,7 +8078,8 @@
             {
               "id": "critical_immunity"
             }
-          ]
+          ],
+          "nova_knockback": 150
         },
         "effects": [
           {
@@ -8094,7 +8091,7 @@
           }
         ],
         "description_rows": [
-          "Bung Sóng Kim Thiết (r=235px) đẩy lùi 110px, gây 435% DEF (trần Boss 800% ATK).",
+          "Bung Sóng Kim Thiết (r=235px) đẩy lùi 150px, gây 435% DEF (trần Boss 800% ATK).",
           "Tạo Khiên 21% Max HP, +35% DEF & Miễn Bạo Kích 5.5s.",
           "Hồi chiêu: 29 giây."
         ],
@@ -8133,7 +8130,8 @@
             {
               "id": "critical_immunity"
             }
-          ]
+          ],
+          "nova_knockback": 160
         },
         "effects": [
           {
@@ -8145,7 +8143,7 @@
           }
         ],
         "description_rows": [
-          "Bung Sóng Kim Thiết (r=250px) đẩy lùi 110px, gây 490% DEF (trần Boss 800% ATK).",
+          "Bung Sóng Kim Thiết (r=250px) đẩy lùi 160px, gây 490% DEF (trần Boss 800% ATK).",
           "Tạo Khiên 24% Max HP, +40% DEF & Miễn Bạo Kích 6.0s.",
           "Hồi chiêu: 28 giây."
         ],
@@ -8184,7 +8182,8 @@
             {
               "id": "critical_immunity"
             }
-          ]
+          ],
+          "nova_knockback": 170
         },
         "effects": [
           {
@@ -8196,7 +8195,7 @@
           }
         ],
         "description_rows": [
-          "Bung Sóng Kim Thiết (r=265px) đẩy lùi 110px, gây 545% DEF (trần Boss 800% ATK).",
+          "Bung Sóng Kim Thiết (r=265px) đẩy lùi 170px, gây 545% DEF (trần Boss 800% ATK).",
           "Tạo Khiên 27% Max HP, +45% DEF & Miễn Bạo Kích 6.5s.",
           "Hồi chiêu: 27 giây."
         ],
@@ -8235,7 +8234,8 @@
             {
               "id": "critical_immunity"
             }
-          ]
+          ],
+          "nova_knockback": 180
         },
         "effects": [
           {
@@ -8247,7 +8247,7 @@
           }
         ],
         "description_rows": [
-          "Bung Sóng Kim Thiết (r=280px) đẩy lùi 110px, gây 600% DEF (trần Boss 800% ATK).",
+          "Bung Sóng Kim Thiết (r=280px) đẩy lùi 180px, gây 600% DEF (trần Boss 800% ATK).",
           "Tạo Khiên 30% Max HP, +50% DEF & Miễn Bạo Kích 7.0s.",
           "Hồi chiêu: 26 giây."
         ],
@@ -8289,7 +8289,7 @@
     "deployment": {
       "type": "self_buff"
     },
-    "description": "Thanh tẩy, miễn khống chế 4–6s, hồi tức thì 12–20% + 4–6% MaxHP/s và bung sóng Thủy Ba r=230–290px đẩy lùi 120px + làm chậm 40% trong 4s.",
+    "description": "Thanh tẩy, miễn khống chế 4–6s, hồi tức thì 12–20% + 4–6% MaxHP/s và bung sóng Thủy Ba r=230–290px đẩy lùi 130–170px + làm chậm 40% trong 4s.",
     "cast_config": {
       "duration": 4.0,
       "cleanse_on_cast": true,
@@ -8305,7 +8305,7 @@
       ],
       "loop_start_frame": 2,
       "loop_end_frame": 6,
-      "nova_knockback": 120,
+      "nova_knockback": 130,
       "nova_effects": [
         {
           "id": "slow",
@@ -8436,7 +8436,7 @@
     },
     "description_rows": [
       "Thanh tẩy & miễn khống chế 4.0s; hồi tức thì 12% Max HP + 4%/s.",
-      "Bung Thủy Ba (r=230px) đẩy lùi 120px và làm chậm 40% (4s).",
+      "Bung Thủy Ba (r=230px) đẩy lùi 130px và làm chậm 40% (4s).",
       "Hồi chiêu: 30 giây."
     ],
     "vfx_frames": [
@@ -8473,7 +8473,8 @@
               "tick_interval": 1,
               "hp_percent_per_sec": 0.04
             }
-          ]
+          ],
+          "nova_knockback": 130
         },
         "effects": [
           {
@@ -8484,7 +8485,7 @@
         ],
         "description_rows": [
           "Thanh tẩy & miễn khống chế 4.0s; hồi tức thì 12% Max HP + 4%/s.",
-          "Bung Thủy Ba (r=230px) đẩy lùi 120px và làm chậm 40% (4s).",
+          "Bung Thủy Ba (r=230px) đẩy lùi 130px và làm chậm 40% (4s).",
           "Hồi chiêu: 30 giây."
         ],
         "ui_description_rows": [
@@ -8515,7 +8516,8 @@
               "tick_interval": 1,
               "hp_percent_per_sec": 0.045
             }
-          ]
+          ],
+          "nova_knockback": 140
         },
         "effects": [
           {
@@ -8526,7 +8528,7 @@
         ],
         "description_rows": [
           "Thanh tẩy & miễn khống chế 4.5s; hồi tức thì 14% Max HP + 4%/s.",
-          "Bung Thủy Ba (r=245px) đẩy lùi 120px và làm chậm 40% (4s).",
+          "Bung Thủy Ba (r=245px) đẩy lùi 140px và làm chậm 40% (4s).",
           "Hồi chiêu: 29 giây."
         ],
         "ui_description_rows": [
@@ -8557,7 +8559,8 @@
               "tick_interval": 1,
               "hp_percent_per_sec": 0.05
             }
-          ]
+          ],
+          "nova_knockback": 150
         },
         "effects": [
           {
@@ -8568,7 +8571,7 @@
         ],
         "description_rows": [
           "Thanh tẩy & miễn khống chế 5.0s; hồi tức thì 16% Max HP + 5%/s.",
-          "Bung Thủy Ba (r=260px) đẩy lùi 120px và làm chậm 40% (4s).",
+          "Bung Thủy Ba (r=260px) đẩy lùi 150px và làm chậm 40% (4s).",
           "Hồi chiêu: 28 giây."
         ],
         "ui_description_rows": [
@@ -8599,7 +8602,8 @@
               "tick_interval": 1,
               "hp_percent_per_sec": 0.055
             }
-          ]
+          ],
+          "nova_knockback": 160
         },
         "effects": [
           {
@@ -8610,7 +8614,7 @@
         ],
         "description_rows": [
           "Thanh tẩy & miễn khống chế 5.5s; hồi tức thì 18% Max HP + 5%/s.",
-          "Bung Thủy Ba (r=275px) đẩy lùi 120px và làm chậm 40% (4s).",
+          "Bung Thủy Ba (r=275px) đẩy lùi 160px và làm chậm 40% (4s).",
           "Hồi chiêu: 27 giây."
         ],
         "ui_description_rows": [
@@ -8641,7 +8645,8 @@
               "tick_interval": 1,
               "hp_percent_per_sec": 0.06
             }
-          ]
+          ],
+          "nova_knockback": 170
         },
         "effects": [
           {
@@ -8652,7 +8657,7 @@
         ],
         "description_rows": [
           "Thanh tẩy & miễn khống chế 6.0s; hồi tức thì 20% Max HP + 6%/s.",
-          "Bung Thủy Ba (r=290px) đẩy lùi 120px và làm chậm 40% (4s).",
+          "Bung Thủy Ba (r=290px) đẩy lùi 170px và làm chậm 40% (4s).",
           "Hồi chiêu: 26 giây."
         ],
         "ui_description_rows": [
@@ -9129,7 +9134,7 @@
     "deployment": {
       "type": "area"
     },
-    "description": "Tầm 720px, bán kính r=280–360px; tiêu hao 10% MaxHP để gây 20–34% MaxHP + 250–400% DEF (trần Boss 850% ATK), Choáng 1.2–2.0s, đẩy lùi mạnh 175–231px và Làm chậm 35% 4s.",
+    "description": "Tầm 720px, bán kính r=280–360px; tiêu hao 10% MaxHP để gây 20–34% MaxHP + 250–400% DEF (trần Boss 850% ATK), Choáng 1.2–2.0s, đẩy lùi mạnh 210–270px và Làm chậm 35% 4s.",
     "cast_config": {
       "range": 720,
       "damage_pct": 380,
@@ -9140,7 +9145,7 @@
       "vfx_duration": 0.68,
       "vfx_layer": 66,
       "vfx_at_feet": true,
-      "knockback_distance": 175,
+      "knockback_distance": 210,
       "boss_non_atk_cap_atk_pct": 850,
       "shake_intensity": 8.0,
       "shake_duration": 0.28,
@@ -9360,7 +9365,7 @@
     },
     "description_rows": [
       "Tiêu hao 10% MaxHP đập nát vùng r=280–360px: 20–34% MaxHP + 250–400% DEF (trần Boss 850% ATK).",
-      "Choáng 1.2–2.0s, sóng chấn động đẩy lùi 175–231px & Làm chậm 35% 4s.",
+      "Choáng 1.2–2.0s, sóng chấn động đẩy lùi 210–270px & Làm chậm 35% 4s.",
       "Hồi chiêu: 30–26 giây."
     ],
     "vfx_frames": [
@@ -9402,17 +9407,17 @@
           "status_chance": 1.0,
           "status_duration": 1.2,
           "vfx_scale": 1.55,
-          "knockback_distance": 175
+          "knockback_distance": 210
         },
         "effects": [],
         "description_rows": [
           "Tiêu hao 10% MaxHP nổ địa chấn r=280px: 20% MaxHP + 250% DEF.",
-          "Choáng 1.2s, đẩy lùi 175px & Làm chậm 35% 4s.",
+          "Choáng 1.2s, đẩy lùi 210px & Làm chậm 35% 4s.",
           "Hồi chiêu: 30 giây."
         ],
         "ui_description_rows": [
           "Rút 10% Sinh Lực đập nát mặt đất (r=280px), gây 20% Max HP + 250% DEF.",
-          "Choáng 1.2 giây, đẩy lùi mạnh 175px và làm chậm 35% trong 4 giây.",
+          "Choáng 1.2 giây, đẩy lùi mạnh 210px và làm chậm 35% trong 4 giây.",
           "Hồi chiêu 30s."
         ]
       },
@@ -9443,17 +9448,17 @@
           "status_chance": 1.0,
           "status_duration": 1.4,
           "vfx_scale": 1.55,
-          "knockback_distance": 189
+          "knockback_distance": 225
         },
         "effects": [],
         "description_rows": [
           "Tiêu hao 10% MaxHP nổ địa chấn r=300px: 23.5% MaxHP + 288% DEF.",
-          "Choáng 1.4s, đẩy lùi 189px & Làm chậm 35% 4s.",
+          "Choáng 1.4s, đẩy lùi 225px & Làm chậm 35% 4s.",
           "Hồi chiêu: 29 giây."
         ],
         "ui_description_rows": [
           "Rút 10% Sinh Lực đập nát mặt đất (r=300px), gây 23.5% Max HP + 288% DEF.",
-          "Choáng 1.4 giây, đẩy lùi mạnh 189px và làm chậm 35% trong 4 giây.",
+          "Choáng 1.4 giây, đẩy lùi mạnh 225px và làm chậm 35% trong 4 giây.",
           "Hồi chiêu 29s."
         ]
       },
@@ -9484,17 +9489,17 @@
           "status_chance": 1.0,
           "status_duration": 1.6,
           "vfx_scale": 1.55,
-          "knockback_distance": 203
+          "knockback_distance": 240
         },
         "effects": [],
         "description_rows": [
           "Tiêu hao 10% MaxHP nổ địa chấn r=320px: 27% MaxHP + 325% DEF.",
-          "Choáng 1.6s, đẩy lùi 203px & Làm chậm 35% 4s.",
+          "Choáng 1.6s, đẩy lùi 240px & Làm chậm 35% 4s.",
           "Hồi chiêu: 28 giây."
         ],
         "ui_description_rows": [
           "Rút 10% Sinh Lực đập nát mặt đất (r=320px), gây 27% Max HP + 325% DEF.",
-          "Choáng 1.6 giây, đẩy lùi mạnh 203px và làm chậm 35% trong 4 giây.",
+          "Choáng 1.6 giây, đẩy lùi mạnh 240px và làm chậm 35% trong 4 giây.",
           "Hồi chiêu 28s."
         ]
       },
@@ -9525,17 +9530,17 @@
           "status_chance": 1.0,
           "status_duration": 1.8,
           "vfx_scale": 1.55,
-          "knockback_distance": 217
+          "knockback_distance": 255
         },
         "effects": [],
         "description_rows": [
           "Tiêu hao 10% MaxHP nổ địa chấn r=340px: 30.5% MaxHP + 362% DEF.",
-          "Choáng 1.8s, đẩy lùi 217px & Làm chậm 35% 4s.",
+          "Choáng 1.8s, đẩy lùi 255px & Làm chậm 35% 4s.",
           "Hồi chiêu: 27 giây."
         ],
         "ui_description_rows": [
           "Rút 10% Sinh Lực đập nát mặt đất (r=340px), gây 30.5% Max HP + 362% DEF.",
-          "Choáng 1.8 giây, đẩy lùi mạnh 217px và làm chậm 35% trong 4 giây.",
+          "Choáng 1.8 giây, đẩy lùi mạnh 255px và làm chậm 35% trong 4 giây.",
           "Hồi chiêu 27s."
         ]
       },
@@ -9566,17 +9571,17 @@
           "status_chance": 1.0,
           "status_duration": 2.0,
           "vfx_scale": 1.55,
-          "knockback_distance": 231
+          "knockback_distance": 270
         },
         "effects": [],
         "description_rows": [
           "Tiêu hao 10% MaxHP nổ địa chấn r=360px: 34% MaxHP + 400% DEF.",
-          "Choáng 2.0s, đẩy lùi 231px & Làm chậm 35% 4s.",
+          "Choáng 2.0s, đẩy lùi 270px & Làm chậm 35% 4s.",
           "Hồi chiêu: 26 giây."
         ],
         "ui_description_rows": [
           "Rút 10% Sinh Lực đập nát mặt đất (r=360px), gây 34% Max HP + 400% DEF.",
-          "Choáng 2.0 giây, đẩy lùi mạnh 231px và làm chậm 35% trong 4 giây.",
+          "Choáng 2.0 giây, đẩy lùi mạnh 270px và làm chậm 35% trong 4 giây.",
           "Hồi chiêu 26s."
         ]
       }
@@ -9587,10 +9592,10 @@
         "timing": "cast"
       }
     ],
-    "ui_description": "Hy sinh 10% MaxHP giáng chùy chấn động diện rộng (r=280–360px), gây sát thương kép theo MaxHP% + DEF%, đẩy lùi mạnh 175–231px và Choáng.",
+    "ui_description": "Hy sinh 10% MaxHP giáng chùy chấn động diện rộng (r=280–360px), gây sát thương kép theo MaxHP% + DEF%, đẩy lùi mạnh 210–270px và Choáng.",
     "ui_description_rows": [
       "Hy sinh 10% Sinh Lực giáng chùy nổ sóng chấn động r=280–360px theo MaxHP% + DEF%.",
-      "Choáng 1.2–2.0s, đẩy lùi mạnh 175–231px và Làm Chậm 35%. Hồi chiêu 30–26s."
+      "Choáng 1.2–2.0s, đẩy lùi mạnh 210–270px và Làm Chậm 35%. Hồi chiêu 30–26s."
     ]
   },
   {
@@ -10000,7 +10005,7 @@
     "deployment": {
       "type": "line_area"
     },
-    "description": "Quạt 2 đợt × 7–9 luồng sóng lửa xuyên thấu tầm 920px (rộng 82px, tổng 420–680% ATK), đẩy lùi 130–190px và áp Thiêu Đốt 4s.",
+    "description": "Quạt 2 đợt × 7–9 luồng sóng lửa xuyên thấu tầm 920px (rộng 82px, tổng 420–680% ATK), đẩy lùi 55–75px, đợt cuối 150–210px và áp Thiêu Đốt 4s.",
     "cast_config": {
       "range": 920,
       "damage_pct": 420,
@@ -10009,7 +10014,7 @@
       "status_id": "knockback",
       "status_chance": 1.0,
       "status_duration": 0.25,
-      "knockback_distance": 110,
+      "knockback_distance": 150,
       "vfx_scale": 0.72,
       "frame_duration": 0.06,
       "ray_angles": [
@@ -10196,11 +10201,12 @@
       "wave_interval": 0.2,
       "loop_start_frame": 2,
       "loop_end_frame": 5,
-      "hold_last_frame": false
+      "hold_last_frame": false,
+      "setup_knockback": 55
     },
     "description_rows": [
       "2 đợt × 7–9 luồng sóng lửa xuyên suốt 920px, tổng 420–680% ATK.",
-      "Nổ lửa va chạm, đẩy lùi 130–190px & Thiêu Đốt 4 giây.",
+      "Nổ lửa va chạm, đẩy lùi 55–75px, đợt cuối 150–210px & Thiêu Đốt 4 giây.",
       "Hồi chiêu: 30–26 giây."
     ],
     "vfx_frames": [
@@ -10242,7 +10248,7 @@
             28,
             42
           ],
-          "knockback_distance": 130,
+          "knockback_distance": 150,
           "extra_effects": [
             {
               "id": "burn",
@@ -10253,17 +10259,18 @@
           ],
           "vfx_scale": 0.72,
           "wave_count": 2,
-          "wave_interval": 0.2
+          "wave_interval": 0.2,
+          "setup_knockback": 55
         },
         "effects": [],
         "description_rows": [
           "2 đợt × 7 sóng lửa xuyên suốt 920px, tổng 420% ATK.",
-          "Đẩy lùi 130px & Thiêu Đốt 4s.",
+          "Đẩy lùi 55px, đợt cuối 150px & Thiêu Đốt 4s.",
           "Hồi chiêu: 30 giây."
         ],
         "ui_description_rows": [
           "Quạt 2 đợt × 7 luồng sóng lửa Phượng Hoàng, tổng 420% Công Kích xuyên suốt 920px.",
-          "Nổ va chạm, đẩy lùi mạnh 130px giải vây và Thiêu Đốt 4 giây.",
+          "Nổ va chạm, đẩy lùi mạnh 55px, đợt cuối 150px giải vây và Thiêu Đốt 4 giây.",
           "Hồi chiêu 30s."
         ]
       },
@@ -10294,7 +10301,7 @@
             28,
             42
           ],
-          "knockback_distance": 145,
+          "knockback_distance": 165,
           "extra_effects": [
             {
               "id": "burn",
@@ -10305,17 +10312,18 @@
           ],
           "vfx_scale": 0.72,
           "wave_count": 2,
-          "wave_interval": 0.2
+          "wave_interval": 0.2,
+          "setup_knockback": 60
         },
         "effects": [],
         "description_rows": [
           "2 đợt × 7 sóng lửa xuyên suốt 920px, tổng 485% ATK.",
-          "Đẩy lùi 145px & Thiêu Đốt 4s.",
+          "Đẩy lùi 60px, đợt cuối 165px & Thiêu Đốt 4s.",
           "Hồi chiêu: 29 giây."
         ],
         "ui_description_rows": [
           "Quạt 2 đợt × 7 luồng sóng lửa Phượng Hoàng, tổng 485% Công Kích xuyên suốt 920px.",
-          "Nổ va chạm, đẩy lùi mạnh 145px giải vây và Thiêu Đốt 4 giây.",
+          "Nổ va chạm, đẩy lùi mạnh 60px, đợt cuối 165px giải vây và Thiêu Đốt 4 giây.",
           "Hồi chiêu 29s."
         ]
       },
@@ -10348,7 +10356,7 @@
             36,
             48
           ],
-          "knockback_distance": 160,
+          "knockback_distance": 180,
           "extra_effects": [
             {
               "id": "burn",
@@ -10359,17 +10367,18 @@
           ],
           "vfx_scale": 0.72,
           "wave_count": 2,
-          "wave_interval": 0.2
+          "wave_interval": 0.2,
+          "setup_knockback": 65
         },
         "effects": [],
         "description_rows": [
           "2 đợt × 9 sóng lửa xuyên suốt 920px, tổng 550% ATK.",
-          "Đẩy lùi 160px & Thiêu Đốt 4s.",
+          "Đẩy lùi 65px, đợt cuối 180px & Thiêu Đốt 4s.",
           "Hồi chiêu: 28 giây."
         ],
         "ui_description_rows": [
           "Quạt 2 đợt × 9 luồng sóng lửa Phượng Hoàng, tổng 550% Công Kích xuyên suốt 920px.",
-          "Nổ va chạm, đẩy lùi mạnh 160px giải vây và Thiêu Đốt 4 giây.",
+          "Nổ va chạm, đẩy lùi mạnh 65px, đợt cuối 180px giải vây và Thiêu Đốt 4 giây.",
           "Hồi chiêu 28s."
         ]
       },
@@ -10402,7 +10411,7 @@
             36,
             48
           ],
-          "knockback_distance": 175,
+          "knockback_distance": 195,
           "extra_effects": [
             {
               "id": "burn",
@@ -10413,17 +10422,18 @@
           ],
           "vfx_scale": 0.72,
           "wave_count": 2,
-          "wave_interval": 0.2
+          "wave_interval": 0.2,
+          "setup_knockback": 70
         },
         "effects": [],
         "description_rows": [
           "2 đợt × 9 sóng lửa xuyên suốt 920px, tổng 615% ATK.",
-          "Đẩy lùi 175px & Thiêu Đốt 4s.",
+          "Đẩy lùi 70px, đợt cuối 195px & Thiêu Đốt 4s.",
           "Hồi chiêu: 27 giây."
         ],
         "ui_description_rows": [
           "Quạt 2 đợt × 9 luồng sóng lửa Phượng Hoàng, tổng 615% Công Kích xuyên suốt 920px.",
-          "Nổ va chạm, đẩy lùi mạnh 175px giải vây và Thiêu Đốt 4 giây.",
+          "Nổ va chạm, đẩy lùi mạnh 70px, đợt cuối 195px giải vây và Thiêu Đốt 4 giây.",
           "Hồi chiêu 27s."
         ]
       },
@@ -10456,7 +10466,7 @@
             37.5,
             50
           ],
-          "knockback_distance": 190,
+          "knockback_distance": 210,
           "extra_effects": [
             {
               "id": "burn",
@@ -10467,17 +10477,18 @@
           ],
           "vfx_scale": 0.72,
           "wave_count": 2,
-          "wave_interval": 0.2
+          "wave_interval": 0.2,
+          "setup_knockback": 75
         },
         "effects": [],
         "description_rows": [
           "2 đợt × 9 sóng lửa xuyên suốt 920px, tổng 680% ATK.",
-          "Đẩy lùi 190px & Thiêu Đốt 4s.",
+          "Đẩy lùi 75px, đợt cuối 210px & Thiêu Đốt 4s.",
           "Hồi chiêu: 26 giây."
         ],
         "ui_description_rows": [
           "Quạt 2 đợt × 9 luồng sóng lửa Phượng Hoàng, tổng 680% Công Kích xuyên suốt 920px.",
-          "Nổ va chạm, đẩy lùi mạnh 190px giải vây và Thiêu Đốt 4 giây.",
+          "Nổ va chạm, đẩy lùi mạnh 75px, đợt cuối 210px giải vây và Thiêu Đốt 4 giây.",
           "Hồi chiêu 26s."
         ]
       }
@@ -10488,10 +10499,10 @@
         "timing": "cast"
       }
     ],
-    "ui_description": "Quạt 2 đợt (7–9 luồng sóng lửa Phượng Hoàng mỗi đợt) rộng tới 100° tầm 920px, nổ va chạm, đẩy lùi mạnh 130–190px và thiêu đốt.",
+    "ui_description": "Quạt 2 đợt (7–9 luồng sóng lửa Phượng Hoàng mỗi đợt) rộng tới 100° tầm 920px, nổ va chạm, đẩy lùi mạnh 55–75px, đợt cuối 150–210px và thiêu đốt.",
     "ui_description_rows": [
       "Quạt 2 đợt sóng lửa Phượng Hoàng (7–9 luồng/đợt) càn quét 920px.",
-      "Đẩy lùi mạnh 130–190px giải vây và Thiêu Đốt 4 giây. Hồi chiêu 30–26s."
+      "Đẩy lùi mạnh 55–75px, đợt cuối 150–210px giải vây và Thiêu Đốt 4 giây. Hồi chiêu 30–26s."
     ]
   },
   {
@@ -10959,7 +10970,7 @@
     "deployment": {
       "type": "multi_target"
     },
-    "description": "Liên xạ 5 loạt tên xoắn gió (kèm tiễn ảnh hộ phong) tăng dần sức mạnh tổng 460–750% ATK, mũi cuối xuyên 2 mục tiêu và nổ Bão Gió r=190px hất văng 130px.",
+    "description": "Liên xạ 5 loạt tên xoắn gió (kèm tiễn ảnh hộ phong) tăng dần sức mạnh tổng 460–750% ATK, mũi cuối xuyên 2 mục tiêu và nổ Bão Gió r=190px hất văng 150–210px.",
     "cast_config": {
       "range": 1152,
       "damage_pct_by_shot": [
@@ -10977,11 +10988,11 @@
         1.75
       ],
       "knockback_by_shot": [
+        20,
         30,
         45,
-        60,
-        80,
-        130
+        65,
+        150
       ],
       "shot_interval": 0.1,
       "knockback_duration": 0.18,
@@ -11198,7 +11209,7 @@
     },
     "description_rows": [
       "Liên xạ 5 loạt tên xoắn gió tăng tiến tổng 460–750% ATK; +25% tốc chạy.",
-      "Loạt cuối xuyên 2 mục tiêu & nổ Bão Gió r=190px (150–280% ATK) đẩy lùi 130px.",
+      "Loạt cuối xuyên 2 mục tiêu & nổ Bão Gió r=190px (150–280% ATK) đẩy lùi 150–210px.",
       "Hồi chiêu: 30–26 giây."
     ],
     "vfx_frames": [
@@ -11233,17 +11244,24 @@
             140
           ],
           "final_aoe_pct": 150,
-          "vfx_scale": 0.68
+          "vfx_scale": 0.68,
+          "knockback_by_shot": [
+            20,
+            30,
+            45,
+            65,
+            150
+          ]
         },
         "effects": [],
         "description_rows": [
           "5 loạt tên xoắn gió tổng 460% ATK; +25% tốc chạy.",
-          "Mũi cuối xuyên 2 địch & nổ Bão Gió r=190px (150% ATK) đẩy lùi 130px.",
+          "Mũi cuối xuyên 2 địch & nổ Bão Gió r=190px (150% ATK) đẩy lùi 150px.",
           "Hồi chiêu: 30 giây."
         ],
         "ui_description_rows": [
           "Liên xạ 5 loạt Tật Phong Tiễn hộ phong tăng tiến tổng 460% Công Kích.",
-          "Mũi cuối xuyên tuyến phát nổ Bão Gió r=190px (150% ATK) đẩy lùi 130px; tăng +25% tốc chạy.",
+          "Mũi cuối xuyên tuyến phát nổ Bão Gió r=190px (150% ATK) đẩy lùi 150px; tăng +25% tốc chạy.",
           "Hồi chiêu 30s."
         ]
       },
@@ -11267,17 +11285,24 @@
             165
           ],
           "final_aoe_pct": 180,
-          "vfx_scale": 0.68
+          "vfx_scale": 0.68,
+          "knockback_by_shot": [
+            20,
+            30,
+            45,
+            65,
+            165
+          ]
         },
         "effects": [],
         "description_rows": [
           "5 loạt tên xoắn gió tổng 535% ATK; +25% tốc chạy.",
-          "Mũi cuối xuyên 2 địch & nổ Bão Gió r=190px (180% ATK) đẩy lùi 130px.",
+          "Mũi cuối xuyên 2 địch & nổ Bão Gió r=190px (180% ATK) đẩy lùi 165px.",
           "Hồi chiêu: 29 giây."
         ],
         "ui_description_rows": [
           "Liên xạ 5 loạt Tật Phong Tiễn hộ phong tăng tiến tổng 535% Công Kích.",
-          "Mũi cuối xuyên tuyến phát nổ Bão Gió r=190px (180% ATK) đẩy lùi 130px; tăng +25% tốc chạy.",
+          "Mũi cuối xuyên tuyến phát nổ Bão Gió r=190px (180% ATK) đẩy lùi 165px; tăng +25% tốc chạy.",
           "Hồi chiêu 29s."
         ]
       },
@@ -11301,17 +11326,24 @@
             188
           ],
           "final_aoe_pct": 210,
-          "vfx_scale": 0.68
+          "vfx_scale": 0.68,
+          "knockback_by_shot": [
+            20,
+            30,
+            45,
+            65,
+            180
+          ]
         },
         "effects": [],
         "description_rows": [
           "5 loạt tên xoắn gió tổng 610% ATK; +25% tốc chạy.",
-          "Mũi cuối xuyên 2 địch & nổ Bão Gió r=190px (210% ATK) đẩy lùi 130px.",
+          "Mũi cuối xuyên 2 địch & nổ Bão Gió r=190px (210% ATK) đẩy lùi 180px.",
           "Hồi chiêu: 28 giây."
         ],
         "ui_description_rows": [
           "Liên xạ 5 loạt Tật Phong Tiễn hộ phong tăng tiến tổng 610% Công Kích.",
-          "Mũi cuối xuyên tuyến phát nổ Bão Gió r=190px (210% ATK) đẩy lùi 130px; tăng +25% tốc chạy.",
+          "Mũi cuối xuyên tuyến phát nổ Bão Gió r=190px (210% ATK) đẩy lùi 180px; tăng +25% tốc chạy.",
           "Hồi chiêu 28s."
         ]
       },
@@ -11335,17 +11367,24 @@
             208
           ],
           "final_aoe_pct": 240,
-          "vfx_scale": 0.68
+          "vfx_scale": 0.68,
+          "knockback_by_shot": [
+            20,
+            30,
+            45,
+            65,
+            195
+          ]
         },
         "effects": [],
         "description_rows": [
           "5 loạt tên xoắn gió tổng 678% ATK; +25% tốc chạy.",
-          "Mũi cuối xuyên 2 địch & nổ Bão Gió r=190px (240% ATK) đẩy lùi 130px.",
+          "Mũi cuối xuyên 2 địch & nổ Bão Gió r=190px (240% ATK) đẩy lùi 195px.",
           "Hồi chiêu: 27 giây."
         ],
         "ui_description_rows": [
           "Liên xạ 5 loạt Tật Phong Tiễn hộ phong tăng tiến tổng 678% Công Kích.",
-          "Mũi cuối xuyên tuyến phát nổ Bão Gió r=190px (240% ATK) đẩy lùi 130px; tăng +25% tốc chạy.",
+          "Mũi cuối xuyên tuyến phát nổ Bão Gió r=190px (240% ATK) đẩy lùi 195px; tăng +25% tốc chạy.",
           "Hồi chiêu 27s."
         ]
       },
@@ -11369,17 +11408,24 @@
             230
           ],
           "final_aoe_pct": 280,
-          "vfx_scale": 0.68
+          "vfx_scale": 0.68,
+          "knockback_by_shot": [
+            20,
+            30,
+            45,
+            65,
+            210
+          ]
         },
         "effects": [],
         "description_rows": [
           "5 loạt tên xoắn gió tổng 750% ATK; +25% tốc chạy.",
-          "Mũi cuối xuyên 2 địch & nổ Bão Gió r=190px (280% ATK) đẩy lùi 130px.",
+          "Mũi cuối xuyên 2 địch & nổ Bão Gió r=190px (280% ATK) đẩy lùi 210px.",
           "Hồi chiêu: 26 giây."
         ],
         "ui_description_rows": [
           "Liên xạ 5 loạt Tật Phong Tiễn hộ phong tăng tiến tổng 750% Công Kích.",
-          "Mũi cuối xuyên tuyến phát nổ Bão Gió r=190px (280% ATK) đẩy lùi 130px; tăng +25% tốc chạy.",
+          "Mũi cuối xuyên tuyến phát nổ Bão Gió r=190px (280% ATK) đẩy lùi 210px; tăng +25% tốc chạy.",
           "Hồi chiêu 26s."
         ]
       }
@@ -11393,7 +11439,7 @@
     "ui_description": "Liên xạ 5 loạt Tật Phong Tiễn hộ phong tăng tiến uy lực, tăng +25% tốc chạy; loạt cuối xuyên 2 địch và nổ Bão Gió hất văng.",
     "ui_description_rows": [
       "Liên xạ 5 loạt Tật Phong Tiễn xoắn khí tăng tiến uy lực, tăng +25% tốc chạy.",
-      "Loạt cuối xuyên tuyến phát nổ Bão Gió r=190px đẩy lùi 130px. Hồi chiêu 30–26s."
+      "Loạt cuối xuyên tuyến phát nổ Bão Gió r=190px đẩy lùi 150–210px. Hồi chiêu 30–26s."
     ]
   },
   {
@@ -11414,7 +11460,7 @@
     "deployment": {
       "type": "self_buff"
     },
-    "description": "Tăng 45–75% DEF trong 6s; bung chấn động kích hoạt + 5 nhịp xung chấn đất mỗi 1s (r=240px) gây tổng 420–680% DEF (trần Boss 800% ATK) + Làm chậm 35%.",
+    "description": "Tăng 45–75% DEF trong 6s; bung chấn động kích hoạt + 5 nhịp xung chấn đất mỗi 1s (r=240px) gây tổng 420–680% DEF (trần Boss 800% ATK) + Làm chậm 35%. Chấn động mở đầu đẩy 100–140px.",
     "cast_config": {
       "duration": 6.0,
       "vfx_scale": 0.68,
@@ -11430,7 +11476,7 @@
       "loop_start_frame": 2,
       "loop_end_frame": 6,
       "nova_radius": 240,
-      "nova_knockback": 75,
+      "nova_knockback": 100,
       "pulse_count": 5,
       "pulse_interval": 1.0,
       "pulse_radius": 240,
@@ -11578,7 +11624,7 @@
     },
     "description_rows": [
       "Tăng +45% DEF trong 6s; kết giới r=240px kích hoạt + 5 xung chấn đất mỗi 1s.",
-      "Tổng uy lực 420% DEF (trần Boss 800% ATK) & Làm chậm 35% kẻ địch áp sát.",
+      "Tổng uy lực 420% DEF (trần Boss 800% ATK) & Làm chậm 35% kẻ địch áp sát. Chấn động mở đầu đẩy 100px.",
       "Hồi chiêu: 30 giây."
     ],
     "vfx_frames": [
@@ -11617,7 +11663,8 @@
               "defense_percent": 0.45,
               "defense_flat": 0
             }
-          ]
+          ],
+          "nova_knockback": 100
         },
         "effects": [
           {
@@ -11628,12 +11675,12 @@
         ],
         "description_rows": [
           "Tăng +45% DEF trong 6s; kết giới r=240px kích hoạt + 5 xung chấn đất mỗi 1s.",
-          "Tổng uy lực 420% DEF (trần Boss 800% ATK) & Làm chậm 35% kẻ địch áp sát.",
+          "Tổng uy lực 420% DEF (trần Boss 800% ATK) & Làm chậm 35% kẻ địch áp sát. Chấn động mở đầu đẩy 100px.",
           "Hồi chiêu: 30 giây."
         ],
         "ui_description_rows": [
           "Dựng kết giới Hoàng Thổ tăng +45% Phòng Thủ suốt 6 giây.",
-          "Mỗi giây phát xung chấn đất bán kính 240px gây sát thương theo DEF% và Làm Chậm 35%.",
+          "Mỗi giây phát xung chấn đất bán kính 240px gây sát thương theo DEF% và Làm Chậm 35%. Chấn động mở đầu đẩy 100px.",
           "Hồi chiêu 30s."
         ]
       },
@@ -11661,7 +11708,8 @@
               "defense_percent": 0.52,
               "defense_flat": 0
             }
-          ]
+          ],
+          "nova_knockback": 110
         },
         "effects": [
           {
@@ -11672,12 +11720,12 @@
         ],
         "description_rows": [
           "Tăng +52% DEF trong 6s; kết giới r=240px kích hoạt + 5 xung chấn đất mỗi 1s.",
-          "Tổng uy lực 485% DEF (trần Boss 800% ATK) & Làm chậm 35% kẻ địch áp sát.",
+          "Tổng uy lực 485% DEF (trần Boss 800% ATK) & Làm chậm 35% kẻ địch áp sát. Chấn động mở đầu đẩy 110px.",
           "Hồi chiêu: 29 giây."
         ],
         "ui_description_rows": [
           "Dựng kết giới Hoàng Thổ tăng +52% Phòng Thủ suốt 6 giây.",
-          "Mỗi giây phát xung chấn đất bán kính 240px gây sát thương theo DEF% và Làm Chậm 35%.",
+          "Mỗi giây phát xung chấn đất bán kính 240px gây sát thương theo DEF% và Làm Chậm 35%. Chấn động mở đầu đẩy 110px.",
           "Hồi chiêu 29s."
         ]
       },
@@ -11705,7 +11753,8 @@
               "defense_percent": 0.6,
               "defense_flat": 0
             }
-          ]
+          ],
+          "nova_knockback": 120
         },
         "effects": [
           {
@@ -11716,12 +11765,12 @@
         ],
         "description_rows": [
           "Tăng +60% DEF trong 6s; kết giới r=240px kích hoạt + 5 xung chấn đất mỗi 1s.",
-          "Tổng uy lực 550% DEF (trần Boss 800% ATK) & Làm chậm 35% kẻ địch áp sát.",
+          "Tổng uy lực 550% DEF (trần Boss 800% ATK) & Làm chậm 35% kẻ địch áp sát. Chấn động mở đầu đẩy 120px.",
           "Hồi chiêu: 28 giây."
         ],
         "ui_description_rows": [
           "Dựng kết giới Hoàng Thổ tăng +60% Phòng Thủ suốt 6 giây.",
-          "Mỗi giây phát xung chấn đất bán kính 240px gây sát thương theo DEF% và Làm Chậm 35%.",
+          "Mỗi giây phát xung chấn đất bán kính 240px gây sát thương theo DEF% và Làm Chậm 35%. Chấn động mở đầu đẩy 120px.",
           "Hồi chiêu 28s."
         ]
       },
@@ -11749,7 +11798,8 @@
               "defense_percent": 0.68,
               "defense_flat": 0
             }
-          ]
+          ],
+          "nova_knockback": 130
         },
         "effects": [
           {
@@ -11760,12 +11810,12 @@
         ],
         "description_rows": [
           "Tăng +68% DEF trong 6s; kết giới r=240px kích hoạt + 5 xung chấn đất mỗi 1s.",
-          "Tổng uy lực 615% DEF (trần Boss 800% ATK) & Làm chậm 35% kẻ địch áp sát.",
+          "Tổng uy lực 615% DEF (trần Boss 800% ATK) & Làm chậm 35% kẻ địch áp sát. Chấn động mở đầu đẩy 130px.",
           "Hồi chiêu: 27 giây."
         ],
         "ui_description_rows": [
           "Dựng kết giới Hoàng Thổ tăng +68% Phòng Thủ suốt 6 giây.",
-          "Mỗi giây phát xung chấn đất bán kính 240px gây sát thương theo DEF% và Làm Chậm 35%.",
+          "Mỗi giây phát xung chấn đất bán kính 240px gây sát thương theo DEF% và Làm Chậm 35%. Chấn động mở đầu đẩy 130px.",
           "Hồi chiêu 27s."
         ]
       },
@@ -11793,7 +11843,8 @@
               "defense_percent": 0.75,
               "defense_flat": 0
             }
-          ]
+          ],
+          "nova_knockback": 140
         },
         "effects": [
           {
@@ -11804,12 +11855,12 @@
         ],
         "description_rows": [
           "Tăng +75% DEF trong 6s; kết giới r=240px kích hoạt + 5 xung chấn đất mỗi 1s.",
-          "Tổng uy lực 680% DEF (trần Boss 800% ATK) & Làm chậm 35% kẻ địch áp sát.",
+          "Tổng uy lực 680% DEF (trần Boss 800% ATK) & Làm chậm 35% kẻ địch áp sát. Chấn động mở đầu đẩy 140px.",
           "Hồi chiêu: 26 giây."
         ],
         "ui_description_rows": [
           "Dựng kết giới Hoàng Thổ tăng +75% Phòng Thủ suốt 6 giây.",
-          "Mỗi giây phát xung chấn đất bán kính 240px gây sát thương theo DEF% và Làm Chậm 35%.",
+          "Mỗi giây phát xung chấn đất bán kính 240px gây sát thương theo DEF% và Làm Chậm 35%. Chấn động mở đầu đẩy 140px.",
           "Hồi chiêu 26s."
         ]
       }
@@ -11820,10 +11871,10 @@
         "timing": "cast"
       }
     ],
-    "ui_description": "Dựng Kết giới Hoàng Thổ tăng mạnh 45–75% DEF trong 6s và phát xung chấn địa mỗi giây theo DEF% làm chậm địch áp sát.",
+    "ui_description": "Dựng Kết giới Hoàng Thổ tăng mạnh 45–75% DEF trong 6s và phát xung chấn địa mỗi giây theo DEF% làm chậm địch áp sát. Chấn động mở đầu đẩy 100–140px.",
     "ui_description_rows": [
       "Dựng kết giới Hoàng Thổ tăng +45% Phòng Thủ suốt 6 giây.",
-      "Mỗi giây phát xung chấn đất bán kính 240px gây sát thương theo DEF% và Làm Chậm 35%.",
+      "Mỗi giây phát xung chấn đất bán kính 240px gây sát thương theo DEF% và Làm Chậm 35%. Chấn động mở đầu đẩy 100px.",
       "Hồi chiêu 30s."
     ]
   },
@@ -12766,7 +12817,7 @@
     "deployment": {
       "type": "self_buff"
     },
-    "description": "Bị động: 4–6 linh châu (r=380px) gây 45–75% ATK + 3–5% MaxHP & Làm chậm 35%. Mỗi 5 va chạm hoặc khi HP < 40% tự nổ Sóng Thủy Triều r=230px đẩy lùi 120px.",
+    "description": "Bị động: 4–6 linh châu (r=380px) gây 45–75% ATK + 3–5% MaxHP & Làm chậm 35%. Mỗi 5 va chạm hoặc khi HP < 40% tự nổ Sóng Thủy Triều r=230px đẩy lùi 130–170px.",
     "cast_config": {
       "orb_count": 4,
       "orbit_radius": 380,
@@ -12780,7 +12831,7 @@
       "target_contact_cooldown": 0.4,
       "nova_every_contacts": 5,
       "nova_radius": 230,
-      "nova_knockback": 120,
+      "nova_knockback": 130,
       "emergency_hp_ratio": 0.4,
       "emergency_cooldown": 8.0,
       "boss_non_atk_cap_atk_pct": 500,
@@ -12970,7 +13021,7 @@
     },
     "description_rows": [
       "4 Linh Châu hộ thể (r=380px) gây 45% ATK + 3% Max HP & Làm chậm 35%.",
-      "Mỗi 5 va chạm hoặc khi HP < 40% nổ Sóng Thủy Triều 180% ATK + 8% Max HP (r=230px, đẩy 120px)."
+      "Mỗi 5 va chạm hoặc khi HP < 40% nổ Sóng Thủy Triều 180% ATK + 8% Max HP (r=230px, đẩy 130px)."
     ],
     "vfx_frames": [
       "skill_mang_quang_ho_linh_0",
@@ -13018,16 +13069,17 @@
               "pct": 8
             }
           ],
-          "vfx_scale": 0.38
+          "vfx_scale": 0.38,
+          "nova_knockback": 130
         },
         "effects": [],
         "description_rows": [
           "4 Linh Châu hộ thể (r=380px) gây 45% ATK + 3% Max HP & Làm chậm 35%.",
-          "Mỗi 5 va chạm hoặc khi HP < 40% nổ Sóng Thủy Triều 180% ATK + 8% Max HP (r=230px, đẩy 120px)."
+          "Mỗi 5 va chạm hoặc khi HP < 40% nổ Sóng Thủy Triều 180% ATK + 8% Max HP (r=230px, đẩy 130px)."
         ],
         "ui_description_rows": [
           "Triệu hồi 4 Dạ Quang Châu xoay quanh làm chậm 35% và gây 45% ATK + 3% Max HP.",
-          "Tự động bung Sóng Thủy Triều đẩy lùi 120px mỗi 5 lần chạm hoặc khi Sinh Lực dưới 40%."
+          "Tự động bung Sóng Thủy Triều đẩy lùi 130px mỗi 5 lần chạm hoặc khi Sinh Lực dưới 40%."
         ]
       },
       {
@@ -13064,16 +13116,17 @@
               "pct": 9.5
             }
           ],
-          "vfx_scale": 0.38
+          "vfx_scale": 0.38,
+          "nova_knockback": 140
         },
         "effects": [],
         "description_rows": [
           "4 Linh Châu hộ thể (r=380px) gây 52% ATK + 3.5% Max HP & Làm chậm 35%.",
-          "Mỗi 5 va chạm hoặc khi HP < 40% nổ Sóng Thủy Triều 210% ATK + 9.5% Max HP (r=230px, đẩy 120px)."
+          "Mỗi 5 va chạm hoặc khi HP < 40% nổ Sóng Thủy Triều 210% ATK + 9.5% Max HP (r=230px, đẩy 140px)."
         ],
         "ui_description_rows": [
           "Triệu hồi 4 Dạ Quang Châu xoay quanh làm chậm 35% và gây 52% ATK + 3.5% Max HP.",
-          "Tự động bung Sóng Thủy Triều đẩy lùi 120px mỗi 5 lần chạm hoặc khi Sinh Lực dưới 40%."
+          "Tự động bung Sóng Thủy Triều đẩy lùi 140px mỗi 5 lần chạm hoặc khi Sinh Lực dưới 40%."
         ]
       },
       {
@@ -13110,16 +13163,17 @@
               "pct": 11
             }
           ],
-          "vfx_scale": 0.38
+          "vfx_scale": 0.38,
+          "nova_knockback": 150
         },
         "effects": [],
         "description_rows": [
           "5 Linh Châu hộ thể (r=380px) gây 60% ATK + 4% Max HP & Làm chậm 35%.",
-          "Mỗi 5 va chạm hoặc khi HP < 40% nổ Sóng Thủy Triều 240% ATK + 11% Max HP (r=230px, đẩy 120px)."
+          "Mỗi 5 va chạm hoặc khi HP < 40% nổ Sóng Thủy Triều 240% ATK + 11% Max HP (r=230px, đẩy 150px)."
         ],
         "ui_description_rows": [
           "Triệu hồi 5 Dạ Quang Châu xoay quanh làm chậm 35% và gây 60% ATK + 4% Max HP.",
-          "Tự động bung Sóng Thủy Triều đẩy lùi 120px mỗi 5 lần chạm hoặc khi Sinh Lực dưới 40%."
+          "Tự động bung Sóng Thủy Triều đẩy lùi 150px mỗi 5 lần chạm hoặc khi Sinh Lực dưới 40%."
         ]
       },
       {
@@ -13156,16 +13210,17 @@
               "pct": 12.5
             }
           ],
-          "vfx_scale": 0.38
+          "vfx_scale": 0.38,
+          "nova_knockback": 160
         },
         "effects": [],
         "description_rows": [
           "5 Linh Châu hộ thể (r=380px) gây 68% ATK + 4.5% Max HP & Làm chậm 35%.",
-          "Mỗi 5 va chạm hoặc khi HP < 40% nổ Sóng Thủy Triều 270% ATK + 12.5% Max HP (r=230px, đẩy 120px)."
+          "Mỗi 5 va chạm hoặc khi HP < 40% nổ Sóng Thủy Triều 270% ATK + 12.5% Max HP (r=230px, đẩy 160px)."
         ],
         "ui_description_rows": [
           "Triệu hồi 5 Dạ Quang Châu xoay quanh làm chậm 35% và gây 68% ATK + 4.5% Max HP.",
-          "Tự động bung Sóng Thủy Triều đẩy lùi 120px mỗi 5 lần chạm hoặc khi Sinh Lực dưới 40%."
+          "Tự động bung Sóng Thủy Triều đẩy lùi 160px mỗi 5 lần chạm hoặc khi Sinh Lực dưới 40%."
         ]
       },
       {
@@ -13202,16 +13257,17 @@
               "pct": 14
             }
           ],
-          "vfx_scale": 0.38
+          "vfx_scale": 0.38,
+          "nova_knockback": 170
         },
         "effects": [],
         "description_rows": [
           "6 Linh Châu hộ thể (r=380px) gây 75% ATK + 5% Max HP & Làm chậm 35%.",
-          "Mỗi 5 va chạm hoặc khi HP < 40% nổ Sóng Thủy Triều 300% ATK + 14% Max HP (r=230px, đẩy 120px)."
+          "Mỗi 5 va chạm hoặc khi HP < 40% nổ Sóng Thủy Triều 300% ATK + 14% Max HP (r=230px, đẩy 170px)."
         ],
         "ui_description_rows": [
           "Triệu hồi 6 Dạ Quang Châu xoay quanh làm chậm 35% và gây 75% ATK + 5% Max HP.",
-          "Tự động bung Sóng Thủy Triều đẩy lùi 120px mỗi 5 lần chạm hoặc khi Sinh Lực dưới 40%."
+          "Tự động bung Sóng Thủy Triều đẩy lùi 170px mỗi 5 lần chạm hoặc khi Sinh Lực dưới 40%."
         ]
       }
     ],
@@ -13224,7 +13280,7 @@
     "ui_description": "4–6 Linh Châu hộ thân xoay quanh Hero, làm chậm địch chạm phải và tự bung Sóng Thủy Triều đẩy lùi mỗi 5 lần chạm hoặc khi HP < 40%.",
     "ui_description_rows": [
       "Triệu hồi 4 Dạ Quang Châu xoay quanh làm chậm 35% và gây 45% ATK + 3% Max HP.",
-      "Tự động bung Sóng Thủy Triều đẩy lùi 120px mỗi 5 lần chạm hoặc khi Sinh Lực dưới 40%."
+      "Tự động bung Sóng Thủy Triều đẩy lùi 130px mỗi 5 lần chạm hoặc khi Sinh Lực dưới 40%."
     ]
   },
   {
@@ -13244,7 +13300,7 @@
     "deployment": {
       "type": "area"
     },
-    "description": "4 đợt băng kiếm đa điểm mở rộng x1/x1.22/x1.49/x1.82 (r gốc 220–308px, đợt cuối 400–560px), tổng 520–840% ATK, đẩy lùi 75–115px, đóng băng 2.5–3.8s + nổ Băng Toái +25%.",
+    "description": "4 đợt băng kiếm đa điểm mở rộng x1/x1.22/x1.49/x1.82 (r gốc 220–308px, đợt cuối 400–560px), tổng 520–840% ATK, đẩy lùi 25–45px, đợt cuối 150–210px, đóng băng 2.5–3.8s + nổ Băng Toái +25%.",
     "vfx_frames": [
       "talisman_16_main_cold_ice_sword_0",
       "talisman_16_main_cold_ice_sword_1",
@@ -13287,17 +13343,18 @@
           ],
           "pulse_interval": 0.32,
           "pulse_scale_step": 1.22,
-          "pulse_knockback": 75
+          "pulse_knockback": 150,
+          "setup_knockback": 25
         },
         "effects": [],
         "description_rows": [
-          "4 đợt băng kiếm mở rộng r=220→399px, tổng 520% ATK & đẩy lùi 75px.",
+          "4 đợt băng kiếm mở rộng r=220→399px, tổng 520% ATK & đẩy lùi 25px, đợt cuối 150px.",
           "Đóng băng 2.5s & nổ Băng Toái +25% trên mục tiêu đóng băng.",
           "Hồi chiêu: 30 giây."
         ],
         "ui_description_rows": [
           "Triệu hồi 4 đợt Hàn Băng Phách Kiếm đa điểm mở rộng tới 399px, tổng 520% Công Kích.",
-          "Đẩy lùi 75px, Đóng băng 2.5 giây và kích nổ Băng Toái lên mục tiêu đóng băng.",
+          "Đẩy lùi 25px, đợt cuối 150px, Đóng băng 2.5 giây và kích nổ Băng Toái lên mục tiêu đóng băng.",
           "Hồi chiêu 30s."
         ]
       },
@@ -13331,17 +13388,18 @@
           ],
           "pulse_interval": 0.32,
           "pulse_scale_step": 1.22,
-          "pulse_knockback": 85
+          "pulse_knockback": 165,
+          "setup_knockback": 30
         },
         "effects": [],
         "description_rows": [
-          "4 đợt băng kiếm mở rộng r=242→439px, tổng 600% ATK & đẩy lùi 85px.",
+          "4 đợt băng kiếm mở rộng r=242→439px, tổng 600% ATK & đẩy lùi 30px, đợt cuối 165px.",
           "Đóng băng 2.8s & nổ Băng Toái +25% trên mục tiêu đóng băng.",
           "Hồi chiêu: 29 giây."
         ],
         "ui_description_rows": [
           "Triệu hồi 4 đợt Hàn Băng Phách Kiếm đa điểm mở rộng tới 439px, tổng 600% Công Kích.",
-          "Đẩy lùi 85px, Đóng băng 2.8 giây và kích nổ Băng Toái lên mục tiêu đóng băng.",
+          "Đẩy lùi 30px, đợt cuối 165px, Đóng băng 2.8 giây và kích nổ Băng Toái lên mục tiêu đóng băng.",
           "Hồi chiêu 29s."
         ]
       },
@@ -13375,17 +13433,18 @@
           ],
           "pulse_interval": 0.32,
           "pulse_scale_step": 1.22,
-          "pulse_knockback": 95
+          "pulse_knockback": 180,
+          "setup_knockback": 35
         },
         "effects": [],
         "description_rows": [
-          "4 đợt băng kiếm mở rộng r=264→479px, tổng 680% ATK & đẩy lùi 95px.",
+          "4 đợt băng kiếm mở rộng r=264→479px, tổng 680% ATK & đẩy lùi 35px, đợt cuối 180px.",
           "Đóng băng 3.1s & nổ Băng Toái +25% trên mục tiêu đóng băng.",
           "Hồi chiêu: 28 giây."
         ],
         "ui_description_rows": [
           "Triệu hồi 4 đợt Hàn Băng Phách Kiếm đa điểm mở rộng tới 479px, tổng 680% Công Kích.",
-          "Đẩy lùi 95px, Đóng băng 3.1 giây và kích nổ Băng Toái lên mục tiêu đóng băng.",
+          "Đẩy lùi 35px, đợt cuối 180px, Đóng băng 3.1 giây và kích nổ Băng Toái lên mục tiêu đóng băng.",
           "Hồi chiêu 28s."
         ]
       },
@@ -13419,17 +13478,18 @@
           ],
           "pulse_interval": 0.32,
           "pulse_scale_step": 1.22,
-          "pulse_knockback": 105
+          "pulse_knockback": 195,
+          "setup_knockback": 40
         },
         "effects": [],
         "description_rows": [
-          "4 đợt băng kiếm mở rộng r=286→519px, tổng 760% ATK & đẩy lùi 105px.",
+          "4 đợt băng kiếm mở rộng r=286→519px, tổng 760% ATK & đẩy lùi 40px, đợt cuối 195px.",
           "Đóng băng 3.4s & nổ Băng Toái +25% trên mục tiêu đóng băng.",
           "Hồi chiêu: 27 giây."
         ],
         "ui_description_rows": [
           "Triệu hồi 4 đợt Hàn Băng Phách Kiếm đa điểm mở rộng tới 519px, tổng 760% Công Kích.",
-          "Đẩy lùi 105px, Đóng băng 3.4 giây và kích nổ Băng Toái lên mục tiêu đóng băng.",
+          "Đẩy lùi 40px, đợt cuối 195px, Đóng băng 3.4 giây và kích nổ Băng Toái lên mục tiêu đóng băng.",
           "Hồi chiêu 27s."
         ]
       },
@@ -13463,17 +13523,18 @@
           ],
           "pulse_interval": 0.32,
           "pulse_scale_step": 1.22,
-          "pulse_knockback": 115
+          "pulse_knockback": 210,
+          "setup_knockback": 45
         },
         "effects": [],
         "description_rows": [
-          "4 đợt băng kiếm mở rộng r=308→559px, tổng 840% ATK & đẩy lùi 115px.",
+          "4 đợt băng kiếm mở rộng r=308→559px, tổng 840% ATK & đẩy lùi 45px, đợt cuối 210px.",
           "Đóng băng 3.8s & nổ Băng Toái +25% trên mục tiêu đóng băng.",
           "Hồi chiêu: 26 giây."
         ],
         "ui_description_rows": [
           "Triệu hồi 4 đợt Hàn Băng Phách Kiếm đa điểm mở rộng tới 559px, tổng 840% Công Kích.",
-          "Đẩy lùi 115px, Đóng băng 3.8 giây và kích nổ Băng Toái lên mục tiêu đóng băng.",
+          "Đẩy lùi 45px, đợt cuối 210px, Đóng băng 3.8 giây và kích nổ Băng Toái lên mục tiêu đóng băng.",
           "Hồi chiêu 26s."
         ]
       }
@@ -13762,11 +13823,12 @@
           "pct": 520
         }
       ],
-      "pulse_knockback": 75,
-      "max_impacts_per_phase": 10
+      "pulse_knockback": 150,
+      "max_impacts_per_phase": 10,
+      "setup_knockback": 25
     },
     "description_rows": [
-      "4 đợt băng kiếm đa điểm mở rộng tới 400–560px, tổng 520–840% ATK & đẩy lùi 75–115px.",
+      "4 đợt băng kiếm đa điểm mở rộng tới 400–560px, tổng 520–840% ATK & đẩy lùi 25–45px, đợt cuối 150–210px.",
       "Đóng băng 2.5–3.8s + nổ Băng Toái +25% lên mục tiêu đang bị đóng băng.",
       "Hồi chiêu: 30–26 giây."
     ],
@@ -15047,7 +15109,7 @@
     "deployment": {
       "type": "area"
     },
-    "description": "Bùng Sóng Hỏa Bạo 35% khi bật, duy trì Vòng Lửa r=310–406px tỏa sóng xung kích đẩy lùi 125–173px mỗi 0.65s và Thiêu Đốt 65% trong 4–6s; tổng 540–880% ATK.",
+    "description": "Bùng Sóng Hỏa Bạo 35% khi bật, duy trì Vòng Lửa r=310–406px đẩy 145–205px khi mở và 55–75px mỗi 0.65s và Thiêu Đốt 65% trong 4–6s; tổng 540–880% ATK.",
     "vfx_frames": [
       "talisman_19_fire_array_0",
       "talisman_19_fire_array_1",
@@ -15098,17 +15160,18 @@
             }
           ],
           "pulse_interval": 0.65,
-          "nova_knockback": 125
+          "nova_knockback": 145,
+          "setup_knockback": 55
         },
         "effects": [],
         "description_rows": [
           "Lò Lửa r=310px: nổ 35% + Thiêu Đốt 4s (65%), tổng 540% ATK.",
-          "Mỗi 0.65s tỏa sóng xung kích lửa đẩy lùi 125px.",
+          "Nổ đầu đẩy 145px, sau đó đẩy 55px mỗi 0.65s.",
           "Hồi chiêu: 30 giây."
         ],
         "ui_description_rows": [
           "Bùng phát Phần Thiên Lô bán kính 310px (35% nổ trực tiếp + 65% Thiêu Đốt suốt 4s), tổng 540% Công Kích.",
-          "Mỗi 0.65s tỏa sóng lửa xung kích đẩy lùi 125px giải vây quanh Hero.",
+          "Nổ đầu đẩy 145px, sau đó đẩy 55px mỗi 0.65s.",
           "Hồi chiêu 30s."
         ]
       },
@@ -15150,17 +15213,18 @@
             }
           ],
           "pulse_interval": 0.65,
-          "nova_knockback": 137
+          "nova_knockback": 160,
+          "setup_knockback": 60
         },
         "effects": [],
         "description_rows": [
           "Lò Lửa r=334px: nổ 35% + Thiêu Đốt 4.5s (65%), tổng 625% ATK.",
-          "Mỗi 0.65s tỏa sóng xung kích lửa đẩy lùi 137px.",
+          "Nổ đầu đẩy 160px, sau đó đẩy 60px mỗi 0.65s.",
           "Hồi chiêu: 29 giây."
         ],
         "ui_description_rows": [
           "Bùng phát Phần Thiên Lô bán kính 334px (35% nổ trực tiếp + 65% Thiêu Đốt suốt 4.5s), tổng 625% Công Kích.",
-          "Mỗi 0.65s tỏa sóng lửa xung kích đẩy lùi 137px giải vây quanh Hero.",
+          "Nổ đầu đẩy 160px, sau đó đẩy 60px mỗi 0.65s.",
           "Hồi chiêu 29s."
         ]
       },
@@ -15202,17 +15266,18 @@
             }
           ],
           "pulse_interval": 0.65,
-          "nova_knockback": 149
+          "nova_knockback": 175,
+          "setup_knockback": 65
         },
         "effects": [],
         "description_rows": [
           "Lò Lửa r=358px: nổ 35% + Thiêu Đốt 5s (65%), tổng 710% ATK.",
-          "Mỗi 0.65s tỏa sóng xung kích lửa đẩy lùi 149px.",
+          "Nổ đầu đẩy 175px, sau đó đẩy 65px mỗi 0.65s.",
           "Hồi chiêu: 28 giây."
         ],
         "ui_description_rows": [
           "Bùng phát Phần Thiên Lô bán kính 358px (35% nổ trực tiếp + 65% Thiêu Đốt suốt 5s), tổng 710% Công Kích.",
-          "Mỗi 0.65s tỏa sóng lửa xung kích đẩy lùi 149px giải vây quanh Hero.",
+          "Nổ đầu đẩy 175px, sau đó đẩy 65px mỗi 0.65s.",
           "Hồi chiêu 28s."
         ]
       },
@@ -15254,17 +15319,18 @@
             }
           ],
           "pulse_interval": 0.65,
-          "nova_knockback": 161
+          "nova_knockback": 190,
+          "setup_knockback": 70
         },
         "effects": [],
         "description_rows": [
           "Lò Lửa r=382px: nổ 35% + Thiêu Đốt 5.5s (65%), tổng 795% ATK.",
-          "Mỗi 0.65s tỏa sóng xung kích lửa đẩy lùi 161px.",
+          "Nổ đầu đẩy 190px, sau đó đẩy 70px mỗi 0.65s.",
           "Hồi chiêu: 27 giây."
         ],
         "ui_description_rows": [
           "Bùng phát Phần Thiên Lô bán kính 382px (35% nổ trực tiếp + 65% Thiêu Đốt suốt 5.5s), tổng 795% Công Kích.",
-          "Mỗi 0.65s tỏa sóng lửa xung kích đẩy lùi 161px giải vây quanh Hero.",
+          "Nổ đầu đẩy 190px, sau đó đẩy 70px mỗi 0.65s.",
           "Hồi chiêu 27s."
         ]
       },
@@ -15306,17 +15372,18 @@
             }
           ],
           "pulse_interval": 0.65,
-          "nova_knockback": 173
+          "nova_knockback": 205,
+          "setup_knockback": 75
         },
         "effects": [],
         "description_rows": [
           "Lò Lửa r=406px: nổ 35% + Thiêu Đốt 6s (65%), tổng 880% ATK.",
-          "Mỗi 0.65s tỏa sóng xung kích lửa đẩy lùi 173px.",
+          "Nổ đầu đẩy 205px, sau đó đẩy 75px mỗi 0.65s.",
           "Hồi chiêu: 26 giây."
         ],
         "ui_description_rows": [
           "Bùng phát Phần Thiên Lô bán kính 406px (35% nổ trực tiếp + 65% Thiêu Đốt suốt 6s), tổng 880% Công Kích.",
-          "Mỗi 0.65s tỏa sóng lửa xung kích đẩy lùi 173px giải vây quanh Hero.",
+          "Nổ đầu đẩy 205px, sau đó đẩy 75px mỗi 0.65s.",
           "Hồi chiêu 26s."
         ]
       }
@@ -15329,7 +15396,7 @@
     ],
     "description_rows": [
       "Hỏa Bạo 35% + Vòng Lửa r=310–406px Thiêu Đốt 65% trong 4–6s (tổng 540–880% ATK).",
-      "Mỗi 0.65s tỏa sóng xung kích lửa đẩy lùi 125–173px quanh Hero.",
+      "Nổ đầu đẩy 145–205px, sau đó đẩy 55–75px mỗi 0.65s.",
       "Hồi chiêu: 30–26 giây."
     ],
     "cast_config": {
@@ -15444,7 +15511,7 @@
       },
       "aura_offset_y": 10,
       "direct_nova_ratio": 0.35,
-      "nova_knockback": 125,
+      "nova_knockback": 145,
       "shake_intensity": 5.5,
       "shake_duration": 0.18,
       "bonus_layers": [
@@ -15570,13 +15637,14 @@
         }
       ],
       "pulse_interval": 0.65,
-      "max_impacts_per_phase": 10
+      "max_impacts_per_phase": 10,
+      "setup_knockback": 55
     },
     "element": "fire",
-    "ui_description": "Bùng phát Hỏa Bạo (35% uy lực) và duy trì Lò Lửa lớn (r=310–406px) thiêu đốt 65% uy lực, mỗi 0.65s tỏa sóng lửa xung kích đẩy lùi 125–173px.",
+    "ui_description": "Bùng phát Hỏa Bạo (35% uy lực) và duy trì Lò Lửa lớn (r=310–406px) thiêu đốt 65% uy lực, đẩy 145–205px khi mở và 55–75px mỗi 0.65s.",
     "ui_description_rows": [
       "Dựng Lò Lửa Phần Thiên r=310–406px bùng nổ 35% và Thiêu Đốt 65% uy lực.",
-      "Mỗi 0.65s tỏa sóng xung kích lửa đẩy lùi 125–173px giải vây. Hồi chiêu 30–26s."
+      "Nổ đầu đẩy 145–205px, sau đó đẩy 55–75px mỗi 0.65s. Hồi chiêu 30–26s."
     ]
   },
   {
@@ -15596,7 +15664,7 @@
     "deployment": {
       "type": "self_buff"
     },
-    "description": "Bật Chuông r=280–360px gây 520–860% DEF (trần Boss 1000% ATK), đẩy lùi 140px + Choáng 1.2s; giảm 55–75% sát thương, miễn khống chế 5–7s và phản đòn.",
+    "description": "Bật Chuông r=280–360px gây 520–860% DEF (trần Boss 1000% ATK), đẩy lùi 175–235px + Choáng 1.2s; giảm 55–75% sát thương, miễn khống chế 5–7s và phản đòn.",
     "vfx_frames": [
       "talisman_20_lotus_0",
       "talisman_20_lotus_1",
@@ -15660,16 +15728,17 @@
               "duration": 1.2,
               "apply_once_per_cast_target": true
             }
-          ]
+          ],
+          "nova_knockback": 175
         },
         "effects": [],
         "description_rows": [
-          "Chấn chuông r=280px gây 520% DEF (trần Boss 1000% ATK), đẩy 140px & Choáng 1.2s.",
+          "Chấn chuông r=280px gây 520% DEF (trần Boss 1000% ATK), đẩy 175px & Choáng 1.2s.",
           "Giảm 55% ST nhận vào, phản 50% & miễn khống chế 5.0s.",
           "Hồi chiêu: 30 giây."
         ],
         "ui_description_rows": [
-          "Chấn động Kim Cương (r=280px) gây 520% Phòng Thủ, đẩy lùi 140px và Choáng 1.2s.",
+          "Chấn động Kim Cương (r=280px) gây 520% Phòng Thủ, đẩy lùi 175px và Choáng 1.2s.",
           "Giảm 55% sát thương gánh chịu, phản đòn và miễn khống chế 5.0 giây.",
           "Hồi chiêu 30s."
         ]
@@ -15725,16 +15794,17 @@
               "duration": 1.2,
               "apply_once_per_cast_target": true
             }
-          ]
+          ],
+          "nova_knockback": 190
         },
         "effects": [],
         "description_rows": [
-          "Chấn chuông r=300px gây 605% DEF (trần Boss 1000% ATK), đẩy 140px & Choáng 1.2s.",
+          "Chấn chuông r=300px gây 605% DEF (trần Boss 1000% ATK), đẩy 190px & Choáng 1.2s.",
           "Giảm 60% ST nhận vào, phản 55% & miễn khống chế 5.5s.",
           "Hồi chiêu: 29 giây."
         ],
         "ui_description_rows": [
-          "Chấn động Kim Cương (r=300px) gây 605% Phòng Thủ, đẩy lùi 140px và Choáng 1.2s.",
+          "Chấn động Kim Cương (r=300px) gây 605% Phòng Thủ, đẩy lùi 190px và Choáng 1.2s.",
           "Giảm 60% sát thương gánh chịu, phản đòn và miễn khống chế 5.5 giây.",
           "Hồi chiêu 29s."
         ]
@@ -15790,16 +15860,17 @@
               "duration": 1.2,
               "apply_once_per_cast_target": true
             }
-          ]
+          ],
+          "nova_knockback": 205
         },
         "effects": [],
         "description_rows": [
-          "Chấn chuông r=320px gây 690% DEF (trần Boss 1000% ATK), đẩy 140px & Choáng 1.2s.",
+          "Chấn chuông r=320px gây 690% DEF (trần Boss 1000% ATK), đẩy 205px & Choáng 1.2s.",
           "Giảm 65% ST nhận vào, phản 60% & miễn khống chế 6.0s.",
           "Hồi chiêu: 28 giây."
         ],
         "ui_description_rows": [
-          "Chấn động Kim Cương (r=320px) gây 690% Phòng Thủ, đẩy lùi 140px và Choáng 1.2s.",
+          "Chấn động Kim Cương (r=320px) gây 690% Phòng Thủ, đẩy lùi 205px và Choáng 1.2s.",
           "Giảm 65% sát thương gánh chịu, phản đòn và miễn khống chế 6.0 giây.",
           "Hồi chiêu 28s."
         ]
@@ -15855,16 +15926,17 @@
               "duration": 1.2,
               "apply_once_per_cast_target": true
             }
-          ]
+          ],
+          "nova_knockback": 220
         },
         "effects": [],
         "description_rows": [
-          "Chấn chuông r=340px gây 775% DEF (trần Boss 1000% ATK), đẩy 140px & Choáng 1.2s.",
+          "Chấn chuông r=340px gây 775% DEF (trần Boss 1000% ATK), đẩy 220px & Choáng 1.2s.",
           "Giảm 70% ST nhận vào, phản 65% & miễn khống chế 6.5s.",
           "Hồi chiêu: 27 giây."
         ],
         "ui_description_rows": [
-          "Chấn động Kim Cương (r=340px) gây 775% Phòng Thủ, đẩy lùi 140px và Choáng 1.2s.",
+          "Chấn động Kim Cương (r=340px) gây 775% Phòng Thủ, đẩy lùi 220px và Choáng 1.2s.",
           "Giảm 70% sát thương gánh chịu, phản đòn và miễn khống chế 6.5 giây.",
           "Hồi chiêu 27s."
         ]
@@ -15920,16 +15992,17 @@
               "duration": 1.2,
               "apply_once_per_cast_target": true
             }
-          ]
+          ],
+          "nova_knockback": 235
         },
         "effects": [],
         "description_rows": [
-          "Chấn chuông r=360px gây 860% DEF (trần Boss 1000% ATK), đẩy 140px & Choáng 1.2s.",
+          "Chấn chuông r=360px gây 860% DEF (trần Boss 1000% ATK), đẩy 235px & Choáng 1.2s.",
           "Giảm 75% ST nhận vào, phản 70% & miễn khống chế 7.0s.",
           "Hồi chiêu: 26 giây."
         ],
         "ui_description_rows": [
-          "Chấn động Kim Cương (r=360px) gây 860% Phòng Thủ, đẩy lùi 140px và Choáng 1.2s.",
+          "Chấn động Kim Cương (r=360px) gây 860% Phòng Thủ, đẩy lùi 235px và Choáng 1.2s.",
           "Giảm 75% sát thương gánh chịu, phản đòn và miễn khống chế 7.0 giây.",
           "Hồi chiêu 26s."
         ]
@@ -15942,7 +16015,7 @@
       }
     ],
     "description_rows": [
-      "Chấn chuông r=280px gây 520% DEF (trần Boss 1000% ATK), đẩy 140px & Choáng 1.2s.",
+      "Chấn chuông r=280px gây 520% DEF (trần Boss 1000% ATK), đẩy 175px & Choáng 1.2s.",
       "Giảm 55% ST nhận vào, phản 50% & miễn khống chế 5.0s.",
       "Hồi chiêu: 30 giây."
     ],
@@ -16070,7 +16143,7 @@
           "layer": 40
         }
       },
-      "nova_knockback": 140,
+      "nova_knockback": 175,
       "boss_non_atk_cap_atk_pct": 1000,
       "shake_intensity": 5.5,
       "shake_duration": 0.22,
@@ -16199,9 +16272,9 @@
       "nova_radius": 280
     },
     "element": "earth",
-    "ui_description": "Bung Chuông Kim Cương gây sát thương theo DEF% đẩy lùi 140px & Choáng 1.2s, giảm 55–75% sát thương nhận vào và phản đòn.",
+    "ui_description": "Bung Chuông Kim Cương gây sát thương theo DEF% đẩy lùi 175–235px & Choáng 1.2s, giảm 55–75% sát thương nhận vào và phản đòn.",
     "ui_description_rows": [
-      "Chấn động Kim Cương (r=280px) gây 520% Phòng Thủ, đẩy lùi 140px và Choáng 1.2s.",
+      "Chấn động Kim Cương (r=280px) gây 520% Phòng Thủ, đẩy lùi 175px và Choáng 1.2s.",
       "Giảm 55% sát thương gánh chịu, phản đòn và miễn khống chế 5.0 giây.",
       "Hồi chiêu 30s."
     ]
@@ -16853,7 +16926,7 @@
     "deployment": {
       "type": "self_buff"
     },
-    "description": "Tạo Khiên 25–40% MaxHP + Hồi 4–6% MaxHP/s (5s) và triệu hồi 3 nhịp Long Quyển (r=280–340px) gây tổng 45–75% MaxHP (trần Boss 1000% ATK) + đẩy lùi 110px + Làm chậm 40%.",
+    "description": "Tạo Khiên 25–40% MaxHP + Hồi 4–6% MaxHP/s (5s) và triệu hồi 3 nhịp Long Quyển (r=280–340px) gây tổng 45–75% MaxHP (trần Boss 1000% ATK) + đẩy lùi 40–60px, đợt cuối 140–200px + Làm chậm 40%.",
     "vfx_frames": [
       "talisman_22_wood_dragon_0",
       "talisman_22_wood_dragon_1",
@@ -16921,12 +16994,14 @@
               "slow_percent": 0.4,
               "apply_once_per_cast_target": true
             }
-          ]
+          ],
+          "nova_knockback": 140,
+          "setup_knockback": 40
         },
         "effects": [],
         "description_rows": [
           "Khiên 25% Max HP & Hồi 4.0%/s (5s).",
-          "3 nhịp Long Quyển (r=280px) gây tổng 45% Max HP (trần Boss 1000% ATK) + đẩy 110px & Làm chậm 40%.",
+          "3 nhịp Long Quyển (r=280px) gây tổng 45% Max HP (trần Boss 1000% ATK) + đẩy 40px, đợt cuối 140px & Làm chậm 40%.",
           "Hồi chiêu: 30 giây."
         ],
         "ui_description_rows": [
@@ -16990,12 +17065,14 @@
               "slow_percent": 0.4,
               "apply_once_per_cast_target": true
             }
-          ]
+          ],
+          "nova_knockback": 155,
+          "setup_knockback": 45
         },
         "effects": [],
         "description_rows": [
           "Khiên 28% Max HP & Hồi 4.5%/s (5s).",
-          "3 nhịp Long Quyển (r=295px) gây tổng 52% Max HP (trần Boss 1000% ATK) + đẩy 110px & Làm chậm 40%.",
+          "3 nhịp Long Quyển (r=295px) gây tổng 52% Max HP (trần Boss 1000% ATK) + đẩy 45px, đợt cuối 155px & Làm chậm 40%.",
           "Hồi chiêu: 29 giây."
         ],
         "ui_description_rows": [
@@ -17059,12 +17136,14 @@
               "slow_percent": 0.4,
               "apply_once_per_cast_target": true
             }
-          ]
+          ],
+          "nova_knockback": 170,
+          "setup_knockback": 50
         },
         "effects": [],
         "description_rows": [
           "Khiên 33% Max HP & Hồi 5.0%/s (5s).",
-          "3 nhịp Long Quyển (r=310px) gây tổng 60% Max HP (trần Boss 1000% ATK) + đẩy 110px & Làm chậm 40%.",
+          "3 nhịp Long Quyển (r=310px) gây tổng 60% Max HP (trần Boss 1000% ATK) + đẩy 50px, đợt cuối 170px & Làm chậm 40%.",
           "Hồi chiêu: 28 giây."
         ],
         "ui_description_rows": [
@@ -17128,12 +17207,14 @@
               "slow_percent": 0.4,
               "apply_once_per_cast_target": true
             }
-          ]
+          ],
+          "nova_knockback": 185,
+          "setup_knockback": 55
         },
         "effects": [],
         "description_rows": [
           "Khiên 37% Max HP & Hồi 5.5%/s (5s).",
-          "3 nhịp Long Quyển (r=325px) gây tổng 68% Max HP (trần Boss 1000% ATK) + đẩy 110px & Làm chậm 40%.",
+          "3 nhịp Long Quyển (r=325px) gây tổng 68% Max HP (trần Boss 1000% ATK) + đẩy 55px, đợt cuối 185px & Làm chậm 40%.",
           "Hồi chiêu: 27 giây."
         ],
         "ui_description_rows": [
@@ -17197,12 +17278,14 @@
               "slow_percent": 0.4,
               "apply_once_per_cast_target": true
             }
-          ]
+          ],
+          "nova_knockback": 200,
+          "setup_knockback": 60
         },
         "effects": [],
         "description_rows": [
           "Khiên 40% Max HP & Hồi 6.0%/s (5s).",
-          "3 nhịp Long Quyển (r=340px) gây tổng 75% Max HP (trần Boss 1000% ATK) + đẩy 110px & Làm chậm 40%.",
+          "3 nhịp Long Quyển (r=340px) gây tổng 75% Max HP (trần Boss 1000% ATK) + đẩy 60px, đợt cuối 200px & Làm chậm 40%.",
           "Hồi chiêu: 26 giây."
         ],
         "ui_description_rows": [
@@ -17220,7 +17303,7 @@
     ],
     "description_rows": [
       "Khiên 25% Max HP & Hồi 4.0%/s (5s).",
-      "3 nhịp Long Quyển (r=280px) gây tổng 45% Max HP (trần Boss 1000% ATK) + đẩy 110px & Làm chậm 40%.",
+      "3 nhịp Long Quyển (r=280px) gây tổng 45% Max HP (trần Boss 1000% ATK) + đẩy 40px, đợt cuối 140px & Làm chậm 40%.",
       "Hồi chiêu: 30 giây."
     ],
     "cast_config": {
@@ -17353,7 +17436,7 @@
       },
       "cyclone_pulses": 3,
       "pulse_interval": 1.2,
-      "nova_knockback": 110,
+      "nova_knockback": 140,
       "boss_non_atk_cap_atk_pct": 1000,
       "shake_intensity": 4.0,
       "shake_duration": 0.16,
@@ -17479,7 +17562,8 @@
           "pct": 45
         }
       ],
-      "nova_radius": 280
+      "nova_radius": 280,
+      "setup_knockback": 40
     },
     "element": "wood",
     "ui_description": "Thanh Mộc Long bảo hộ Hero bằng Khiên 25–40% MaxHP, hồi 4–6% MaxHP/s và quét 3 nhịp Long Quyển gây sát thương theo MaxHP% + đẩy lùi.",
@@ -18841,7 +18925,7 @@
     "deployment": {
       "type": "area"
     },
-    "description": "Đại Ấn (tầm 900px, r=330–426px) gây 500–820% DEF + 250–420% ATK (trần Boss 1000% ATK) qua Ấn + 2 vòng địa chấn, Choáng 1.4–2.2s, đẩy 160–216px & Làm Chậm 30%.",
+    "description": "Đại Ấn (tầm 900px, r=330–426px) gây 500–820% DEF + 250–420% ATK (trần Boss 1000% ATK) qua Ấn + 2 vòng địa chấn, Choáng 1.4–2.2s, đẩy 55–75px, đợt cuối 180–240px & Làm Chậm 30%.",
     "vfx_frames": [
       "talisman_25_seal_sigil_0",
       "talisman_25_seal_sigil_1",
@@ -18879,7 +18963,7 @@
           ],
           "radius": 330,
           "stun_duration": 1.4,
-          "knockback_distance": 160,
+          "knockback_distance": 180,
           "effect_bindings": [
             {
               "id": "stun",
@@ -18897,7 +18981,7 @@
               "target": "hit_enemies",
               "chance": 1,
               "duration": 0.18,
-              "distance": 130,
+              "distance": 180,
               "apply_once_per_cast_target": true
             },
             {
@@ -18912,17 +18996,18 @@
             }
           ],
           "wave_count": 2,
-          "wave_interval": 0.36
+          "wave_interval": 0.36,
+          "setup_knockback": 55
         },
         "effects": [],
         "description_rows": [
           "Đại Ấn + 2 đợt địa chấn r=330px: 500% DEF + 250% ATK.",
-          "Choáng 1.4s, hất văng 160px & Làm Chậm 30% 5s.",
+          "Choáng 1.4s, hất văng 55px, đợt cuối 180px & Làm Chậm 30% 5s.",
           "Hồi chiêu: 30 giây."
         ],
         "ui_description_rows": [
           "Giáng Trấn Nhạc Ấn (r=330px) phát 2 đợt địa chấn gây 500% DEF + 250% ATK.",
-          "Choáng 1.4 giây, hất văng 160px và Làm Chậm 30% suốt 5 giây.",
+          "Choáng 1.4 giây, hất văng 55px, đợt cuối 180px và Làm Chậm 30% suốt 5 giây.",
           "Hồi chiêu 30s."
         ]
       },
@@ -18951,7 +19036,7 @@
           ],
           "radius": 354,
           "stun_duration": 1.6,
-          "knockback_distance": 174,
+          "knockback_distance": 195,
           "effect_bindings": [
             {
               "id": "stun",
@@ -18969,7 +19054,7 @@
               "target": "hit_enemies",
               "chance": 1,
               "duration": 0.18,
-              "distance": 142,
+              "distance": 195,
               "apply_once_per_cast_target": true
             },
             {
@@ -18984,17 +19069,18 @@
             }
           ],
           "wave_count": 2,
-          "wave_interval": 0.36
+          "wave_interval": 0.36,
+          "setup_knockback": 60
         },
         "effects": [],
         "description_rows": [
           "Đại Ấn + 2 đợt địa chấn r=354px: 580% DEF + 292% ATK.",
-          "Choáng 1.6s, hất văng 174px & Làm Chậm 30% 5s.",
+          "Choáng 1.6s, hất văng 60px, đợt cuối 195px & Làm Chậm 30% 5s.",
           "Hồi chiêu: 29 giây."
         ],
         "ui_description_rows": [
           "Giáng Trấn Nhạc Ấn (r=354px) phát 2 đợt địa chấn gây 580% DEF + 292% ATK.",
-          "Choáng 1.6 giây, hất văng 174px và Làm Chậm 30% suốt 5 giây.",
+          "Choáng 1.6 giây, hất văng 60px, đợt cuối 195px và Làm Chậm 30% suốt 5 giây.",
           "Hồi chiêu 29s."
         ]
       },
@@ -19023,7 +19109,7 @@
           ],
           "radius": 378,
           "stun_duration": 1.8,
-          "knockback_distance": 188,
+          "knockback_distance": 210,
           "effect_bindings": [
             {
               "id": "stun",
@@ -19041,7 +19127,7 @@
               "target": "hit_enemies",
               "chance": 1,
               "duration": 0.18,
-              "distance": 155,
+              "distance": 210,
               "apply_once_per_cast_target": true
             },
             {
@@ -19056,17 +19142,18 @@
             }
           ],
           "wave_count": 2,
-          "wave_interval": 0.36
+          "wave_interval": 0.36,
+          "setup_knockback": 65
         },
         "effects": [],
         "description_rows": [
           "Đại Ấn + 2 đợt địa chấn r=378px: 660% DEF + 335% ATK.",
-          "Choáng 1.8s, hất văng 188px & Làm Chậm 30% 5s.",
+          "Choáng 1.8s, hất văng 65px, đợt cuối 210px & Làm Chậm 30% 5s.",
           "Hồi chiêu: 28 giây."
         ],
         "ui_description_rows": [
           "Giáng Trấn Nhạc Ấn (r=378px) phát 2 đợt địa chấn gây 660% DEF + 335% ATK.",
-          "Choáng 1.8 giây, hất văng 188px và Làm Chậm 30% suốt 5 giây.",
+          "Choáng 1.8 giây, hất văng 65px, đợt cuối 210px và Làm Chậm 30% suốt 5 giây.",
           "Hồi chiêu 28s."
         ]
       },
@@ -19095,7 +19182,7 @@
           ],
           "radius": 402,
           "stun_duration": 2.0,
-          "knockback_distance": 202,
+          "knockback_distance": 225,
           "effect_bindings": [
             {
               "id": "stun",
@@ -19113,7 +19200,7 @@
               "target": "hit_enemies",
               "chance": 1,
               "duration": 0.18,
-              "distance": 168,
+              "distance": 225,
               "apply_once_per_cast_target": true
             },
             {
@@ -19128,17 +19215,18 @@
             }
           ],
           "wave_count": 2,
-          "wave_interval": 0.36
+          "wave_interval": 0.36,
+          "setup_knockback": 70
         },
         "effects": [],
         "description_rows": [
           "Đại Ấn + 2 đợt địa chấn r=402px: 740% DEF + 378% ATK.",
-          "Choáng 2.0s, hất văng 202px & Làm Chậm 30% 5s.",
+          "Choáng 2.0s, hất văng 70px, đợt cuối 225px & Làm Chậm 30% 5s.",
           "Hồi chiêu: 27 giây."
         ],
         "ui_description_rows": [
           "Giáng Trấn Nhạc Ấn (r=402px) phát 2 đợt địa chấn gây 740% DEF + 378% ATK.",
-          "Choáng 2.0 giây, hất văng 202px và Làm Chậm 30% suốt 5 giây.",
+          "Choáng 2.0 giây, hất văng 70px, đợt cuối 225px và Làm Chậm 30% suốt 5 giây.",
           "Hồi chiêu 27s."
         ]
       },
@@ -19167,7 +19255,7 @@
           ],
           "radius": 426,
           "stun_duration": 2.2,
-          "knockback_distance": 216,
+          "knockback_distance": 240,
           "effect_bindings": [
             {
               "id": "stun",
@@ -19185,7 +19273,7 @@
               "target": "hit_enemies",
               "chance": 1,
               "duration": 0.18,
-              "distance": 180,
+              "distance": 240,
               "apply_once_per_cast_target": true
             },
             {
@@ -19200,17 +19288,18 @@
             }
           ],
           "wave_count": 2,
-          "wave_interval": 0.36
+          "wave_interval": 0.36,
+          "setup_knockback": 75
         },
         "effects": [],
         "description_rows": [
           "Đại Ấn + 2 đợt địa chấn r=426px: 820% DEF + 420% ATK.",
-          "Choáng 2.2s, hất văng 216px & Làm Chậm 30% 5s.",
+          "Choáng 2.2s, hất văng 75px, đợt cuối 240px & Làm Chậm 30% 5s.",
           "Hồi chiêu: 26 giây."
         ],
         "ui_description_rows": [
           "Giáng Trấn Nhạc Ấn (r=426px) phát 2 đợt địa chấn gây 820% DEF + 420% ATK.",
-          "Choáng 2.2 giây, hất văng 216px và Làm Chậm 30% suốt 5 giây.",
+          "Choáng 2.2 giây, hất văng 75px, đợt cuối 240px và Làm Chậm 30% suốt 5 giây.",
           "Hồi chiêu 26s."
         ]
       }
@@ -19223,7 +19312,7 @@
     ],
     "description_rows": [
       "Đại Ấn + 2 đợt địa chấn (r=330–426px): 500–820% DEF + 250–420% ATK (trần Boss 1000% ATK).",
-      "Choáng 1.4–2.2s, hất văng 160–216px & Làm Chậm 30% trong 5 giây.",
+      "Choáng 1.4–2.2s, hất văng 55–75px, đợt cuối 180–240px & Làm Chậm 30% trong 5 giây.",
       "Hồi chiêu: 30–26 giây."
     ],
     "cast_config": {
@@ -19233,7 +19322,7 @@
       "radius": 330,
       "seal_ratio": 0.5,
       "wave_ratio": 0.5,
-      "knockback_distance": 160,
+      "knockback_distance": 180,
       "effect_bindings": [
         {
           "id": "stun",
@@ -19251,7 +19340,7 @@
           "target": "hit_enemies",
           "chance": 1,
           "duration": 0.18,
-          "distance": 130,
+          "distance": 180,
           "apply_once_per_cast_target": true
         },
         {
@@ -19563,13 +19652,14 @@
           "pct": 250
         }
       ],
-      "max_impacts_per_phase": 12
+      "max_impacts_per_phase": 12,
+      "setup_knockback": 55
     },
     "element": "earth",
-    "ui_description": "Giáng Đại Ấn khổng lồ tạo 2 đợt sóng địa chấn liên hoàn (r=330–426px), gây sát thương kép DEF% + ATK%, Choáng 1.4–2.2s, hất văng 160–216px và Làm Chậm.",
+    "ui_description": "Giáng Đại Ấn khổng lồ tạo 2 đợt sóng địa chấn liên hoàn (r=330–426px), gây sát thương kép DEF% + ATK%, Choáng 1.4–2.2s, hất văng 55–75px, đợt cuối 180–240px và Làm Chậm.",
     "ui_description_rows": [
       "Giáng Trấn Nhạc Đại Ấn (r=330–426px) phát 2 đợt sóng xung kích địa chấn theo DEF% + ATK%.",
-      "Choáng 1.4–2.2s, hất văng 160–216px và Làm Chậm 30%. Hồi chiêu 30–26s."
+      "Choáng 1.4–2.2s, hất văng 55–75px, đợt cuối 180–240px và Làm Chậm 30%. Hồi chiêu 30–26s."
     ]
   },
   {
@@ -19589,7 +19679,7 @@
     "deployment": {
       "type": "line_area"
     },
-    "description": "6–9 đạo kiếm khí (rộng 110–180px, tầm 1152px) tổng 820–1320% ATK xuyên 100% DEF; kết liễu creep <= 18–28% HP & +35–60% ST lên Boss < 40% HP (trần +450% ATK).",
+    "description": "6–9 đạo kiếm khí (rộng 110–180px, tầm 1152px) tổng 820–1320% ATK xuyên 100% DEF; kết liễu creep <= 18–28% HP & +35–60% ST lên Boss < 40% HP (trần +450% ATK). Nhát cuối đẩy 190–250px.",
     "vfx_frames": [
       "talisman_26_main_xuanyuan_sword_0"
     ],
@@ -19618,17 +19708,18 @@
           "execute_threshold": 0.18,
           "boss_low_hp_bonus_pct": 0.35,
           "duration": 2.0,
-          "range": 1152
+          "range": 1152,
+          "finisher_knockback": 190
         },
         "effects": [],
         "description_rows": [
           "Phóng 6 đạo Kiếm Khí (rộng 110px) tổng 820% ATK, bỏ qua 100% DEF.",
-          "Kết liễu creep <= 18% HP; Boss < 40% HP chịu thêm +35% ST (trần 450% ATK).",
+          "Kết liễu creep <= 18% HP; Boss < 40% HP chịu thêm +35% ST (trần 450% ATK). Nhát cuối đẩy 190px.",
           "Hồi chiêu: 30 giây."
         ],
         "ui_description_rows": [
           "Vung Tru Tiên Kiếm phóng 6 đạo kiếm khí rộng 110px, tổng 820% Công Kích xuyên 100% Giáp.",
-          "Tức tử creep dưới 18% HP và tăng +35% sát thương lên Boss dưới 40% HP.",
+          "Tức tử creep dưới 18% HP và tăng +35% sát thương lên Boss dưới 40% HP. Nhát cuối đẩy 190px.",
           "Hồi chiêu 30s."
         ]
       },
@@ -19656,17 +19747,18 @@
           "execute_threshold": 0.2,
           "boss_low_hp_bonus_pct": 0.41,
           "duration": 2.15,
-          "range": 1152
+          "range": 1152,
+          "finisher_knockback": 205
         },
         "effects": [],
         "description_rows": [
           "Phóng 7 đạo Kiếm Khí (rộng 125px) tổng 945% ATK, bỏ qua 100% DEF.",
-          "Kết liễu creep <= 20% HP; Boss < 40% HP chịu thêm +41% ST (trần 450% ATK).",
+          "Kết liễu creep <= 20% HP; Boss < 40% HP chịu thêm +41% ST (trần 450% ATK). Nhát cuối đẩy 205px.",
           "Hồi chiêu: 28.5 giây."
         ],
         "ui_description_rows": [
           "Vung Tru Tiên Kiếm phóng 7 đạo kiếm khí rộng 125px, tổng 945% Công Kích xuyên 100% Giáp.",
-          "Tức tử creep dưới 20% HP và tăng +41% sát thương lên Boss dưới 40% HP.",
+          "Tức tử creep dưới 20% HP và tăng +41% sát thương lên Boss dưới 40% HP. Nhát cuối đẩy 205px.",
           "Hồi chiêu 28.5s."
         ]
       },
@@ -19694,17 +19786,18 @@
           "execute_threshold": 0.23,
           "boss_low_hp_bonus_pct": 0.47,
           "duration": 2.15,
-          "range": 1152
+          "range": 1152,
+          "finisher_knockback": 220
         },
         "effects": [],
         "description_rows": [
           "Phóng 7 đạo Kiếm Khí (rộng 140px) tổng 1070% ATK, bỏ qua 100% DEF.",
-          "Kết liễu creep <= 23% HP; Boss < 40% HP chịu thêm +47% ST (trần 450% ATK).",
+          "Kết liễu creep <= 23% HP; Boss < 40% HP chịu thêm +47% ST (trần 450% ATK). Nhát cuối đẩy 220px.",
           "Hồi chiêu: 27 giây."
         ],
         "ui_description_rows": [
           "Vung Tru Tiên Kiếm phóng 7 đạo kiếm khí rộng 140px, tổng 1070% Công Kích xuyên 100% Giáp.",
-          "Tức tử creep dưới 23% HP và tăng +47% sát thương lên Boss dưới 40% HP.",
+          "Tức tử creep dưới 23% HP và tăng +47% sát thương lên Boss dưới 40% HP. Nhát cuối đẩy 220px.",
           "Hồi chiêu 27s."
         ]
       },
@@ -19732,17 +19825,18 @@
           "execute_threshold": 0.25,
           "boss_low_hp_bonus_pct": 0.54,
           "duration": 2.3,
-          "range": 1152
+          "range": 1152,
+          "finisher_knockback": 235
         },
         "effects": [],
         "description_rows": [
           "Phóng 8 đạo Kiếm Khí (rộng 160px) tổng 1195% ATK, bỏ qua 100% DEF.",
-          "Kết liễu creep <= 25% HP; Boss < 40% HP chịu thêm +54% ST (trần 450% ATK).",
+          "Kết liễu creep <= 25% HP; Boss < 40% HP chịu thêm +54% ST (trần 450% ATK). Nhát cuối đẩy 235px.",
           "Hồi chiêu: 25.5 giây."
         ],
         "ui_description_rows": [
           "Vung Tru Tiên Kiếm phóng 8 đạo kiếm khí rộng 160px, tổng 1195% Công Kích xuyên 100% Giáp.",
-          "Tức tử creep dưới 25% HP và tăng +54% sát thương lên Boss dưới 40% HP.",
+          "Tức tử creep dưới 25% HP và tăng +54% sát thương lên Boss dưới 40% HP. Nhát cuối đẩy 235px.",
           "Hồi chiêu 25.5s."
         ]
       },
@@ -19770,17 +19864,18 @@
           "execute_threshold": 0.28,
           "boss_low_hp_bonus_pct": 0.6,
           "duration": 2.45,
-          "range": 1152
+          "range": 1152,
+          "finisher_knockback": 250
         },
         "effects": [],
         "description_rows": [
           "Phóng 9 đạo Kiếm Khí (rộng 180px) tổng 1320% ATK, bỏ qua 100% DEF.",
-          "Kết liễu creep <= 28% HP; Boss < 40% HP chịu thêm +60% ST (trần 450% ATK).",
+          "Kết liễu creep <= 28% HP; Boss < 40% HP chịu thêm +60% ST (trần 450% ATK). Nhát cuối đẩy 250px.",
           "Hồi chiêu: 24 giây."
         ],
         "ui_description_rows": [
           "Vung Tru Tiên Kiếm phóng 9 đạo kiếm khí rộng 180px, tổng 1320% Công Kích xuyên 100% Giáp.",
-          "Tức tử creep dưới 28% HP và tăng +60% sát thương lên Boss dưới 40% HP.",
+          "Tức tử creep dưới 28% HP và tăng +60% sát thương lên Boss dưới 40% HP. Nhát cuối đẩy 250px.",
           "Hồi chiêu 24s."
         ]
       }
@@ -20028,17 +20123,18 @@
           "pct": 820
         }
       ],
-      "boss_low_hp_bonus_pct": 0.35
+      "boss_low_hp_bonus_pct": 0.35,
+      "finisher_knockback": 190
     },
-    "ui_description": "Phóng 6–9 đạo Kiếm Khí xuyên 100% DEF phủ toàn chiến trường; kết liễu creep <= 18–28% HP và tăng mạnh sát thương lên Boss < 40% HP.",
+    "ui_description": "Phóng 6–9 đạo Kiếm Khí xuyên 100% DEF phủ toàn chiến trường; kết liễu creep <= 18–28% HP và tăng mạnh sát thương lên Boss < 40% HP. Nhát cuối đẩy 190–250px.",
     "description_rows": [
       "Phóng 6 đạo Kiếm Khí (rộng 110px) tổng 820% ATK, bỏ qua 100% DEF.",
-      "Kết liễu creep <= 18% HP; Boss < 40% HP chịu thêm +35% ST (trần 450% ATK).",
+      "Kết liễu creep <= 18% HP; Boss < 40% HP chịu thêm +35% ST (trần 450% ATK). Nhát cuối đẩy 190px.",
       "Hồi chiêu: 30 giây."
     ],
     "ui_description_rows": [
       "Vung Tru Tiên Kiếm phóng 6 đạo kiếm khí rộng 110px, tổng 820% Công Kích xuyên 100% Giáp.",
-      "Tức tử creep dưới 18% HP và tăng +35% sát thương lên Boss dưới 40% HP.",
+      "Tức tử creep dưới 18% HP và tăng +35% sát thương lên Boss dưới 40% HP. Nhát cuối đẩy 190px.",
       "Hồi chiêu 30s."
     ]
   },
@@ -20609,7 +20705,7 @@
     "deployment": {
       "type": "self_buff"
     },
-    "description": "Hấp thụ & hồi 65–85% ST, phản đòn 45–75% qua 8–12 tia (tầm 440–580px); mỗi 1.5s phát Vòng Thái Cực gây 12–20% MaxHP True Damage (trần Boss 1200% ATK) + đẩy lùi 100px.",
+    "description": "Hấp thụ & hồi 65–85% ST, phản đòn 45–75% qua 8–12 tia (tầm 440–580px); mỗi 1.5s phát Vòng Thái Cực gây 12–20% MaxHP True Damage (trần Boss 1200% ATK) + đẩy lùi 130–170px.",
     "vfx_frames": [
       "talisman_28_taiji_ground_formation_0",
       "talisman_28_taiji_ground_formation_1",
@@ -20641,12 +20737,13 @@
           "counter_directions": 8,
           "counter_range": 440,
           "active_pulse_max_hp_pct": 12,
-          "active_pulse_radius": 400
+          "active_pulse_radius": 400,
+          "active_pulse_knockback": 130
         },
         "effects": [],
         "description_rows": [
           "Duy trì 7s: chuyển 65% ST thành hồi phục, phản 45% (8 tia, tầm 440px).",
-          "Mỗi 1.5s phát Vòng Thái Cực (r=400px) gây 12% Max HP True Damage (trần Boss 1200% ATK) & đẩy 100px.",
+          "Mỗi 1.5s phát Vòng Thái Cực (r=400px) gây 12% Max HP True Damage (trần Boss 1200% ATK) & đẩy 130px.",
           "Hồi chiêu: 30 giây."
         ],
         "ui_description_rows": [
@@ -20674,12 +20771,13 @@
           "counter_directions": 9,
           "counter_range": 475,
           "active_pulse_max_hp_pct": 14,
-          "active_pulse_radius": 430
+          "active_pulse_radius": 430,
+          "active_pulse_knockback": 140
         },
         "effects": [],
         "description_rows": [
           "Duy trì 8s: chuyển 70% ST thành hồi phục, phản 52% (9 tia, tầm 475px).",
-          "Mỗi 1.5s phát Vòng Thái Cực (r=430px) gây 14% Max HP True Damage (trần Boss 1200% ATK) & đẩy 100px.",
+          "Mỗi 1.5s phát Vòng Thái Cực (r=430px) gây 14% Max HP True Damage (trần Boss 1200% ATK) & đẩy 140px.",
           "Hồi chiêu: 28.5 giây."
         ],
         "ui_description_rows": [
@@ -20707,12 +20805,13 @@
           "counter_directions": 10,
           "counter_range": 510,
           "active_pulse_max_hp_pct": 16,
-          "active_pulse_radius": 460
+          "active_pulse_radius": 460,
+          "active_pulse_knockback": 150
         },
         "effects": [],
         "description_rows": [
           "Duy trì 9s: chuyển 75% ST thành hồi phục, phản 60% (10 tia, tầm 510px).",
-          "Mỗi 1.5s phát Vòng Thái Cực (r=460px) gây 16% Max HP True Damage (trần Boss 1200% ATK) & đẩy 100px.",
+          "Mỗi 1.5s phát Vòng Thái Cực (r=460px) gây 16% Max HP True Damage (trần Boss 1200% ATK) & đẩy 150px.",
           "Hồi chiêu: 27 giây."
         ],
         "ui_description_rows": [
@@ -20740,12 +20839,13 @@
           "counter_directions": 11,
           "counter_range": 545,
           "active_pulse_max_hp_pct": 18,
-          "active_pulse_radius": 490
+          "active_pulse_radius": 490,
+          "active_pulse_knockback": 160
         },
         "effects": [],
         "description_rows": [
           "Duy trì 10s: chuyển 80% ST thành hồi phục, phản 68% (11 tia, tầm 545px).",
-          "Mỗi 1.5s phát Vòng Thái Cực (r=490px) gây 18% Max HP True Damage (trần Boss 1200% ATK) & đẩy 100px.",
+          "Mỗi 1.5s phát Vòng Thái Cực (r=490px) gây 18% Max HP True Damage (trần Boss 1200% ATK) & đẩy 160px.",
           "Hồi chiêu: 25.5 giây."
         ],
         "ui_description_rows": [
@@ -20773,12 +20873,13 @@
           "counter_directions": 12,
           "counter_range": 580,
           "active_pulse_max_hp_pct": 20,
-          "active_pulse_radius": 520
+          "active_pulse_radius": 520,
+          "active_pulse_knockback": 170
         },
         "effects": [],
         "description_rows": [
           "Duy trì 11s: chuyển 85% ST thành hồi phục, phản 75% (12 tia, tầm 580px).",
-          "Mỗi 1.5s phát Vòng Thái Cực (r=520px) gây 20% Max HP True Damage (trần Boss 1200% ATK) & đẩy 100px.",
+          "Mỗi 1.5s phát Vòng Thái Cực (r=520px) gây 20% Max HP True Damage (trần Boss 1200% ATK) & đẩy 170px.",
           "Hồi chiêu: 24 giây."
         ],
         "ui_description_rows": [
@@ -20915,7 +21016,7 @@
       "counter_travel": 0.25,
       "active_pulse_interval": 1.5,
       "active_pulse_first_at": 1.5,
-      "active_pulse_knockback": 100,
+      "active_pulse_knockback": 130,
       "boss_non_atk_cap_atk_pct": 1200,
       "bonus_layers": [
         {
@@ -21039,7 +21140,7 @@
     "ui_description": "Chuyển hóa 65–85% sát thương nhận vào thành Hồi Máu và phóng 8–12 tia Bát Quái True Damage; mỗi 1.5s chủ động phát Vòng Thái Cực đẩy lùi theo MaxHP%.",
     "description_rows": [
       "Duy trì 7s: chuyển 65% ST thành hồi phục, phản 45% (8 tia, tầm 440px).",
-      "Mỗi 1.5s phát Vòng Thái Cực (r=400px) gây 12% Max HP True Damage (trần Boss 1200% ATK) & đẩy 100px.",
+      "Mỗi 1.5s phát Vòng Thái Cực (r=400px) gây 12% Max HP True Damage (trần Boss 1200% ATK) & đẩy 130px.",
       "Hồi chiêu: 30 giây."
     ],
     "ui_description_rows": [
@@ -21632,7 +21733,7 @@
     "deployment": {
       "type": "line_area"
     },
-    "description": "Bổ Phủ 50% (r=260–340px, 2 đợt sóng xung kích) + 5 cột lửa Hồng Hoang 50% (r=260–340px) tổng 800–1280% True Damage, đẩy dồn 140–200px & Thiêu Đốt 60–100% ATK/s trong 4s.",
+    "description": "Bổ Phủ 50% (r=260–340px, 2 đợt sóng xung kích) + 5 cột lửa Hồng Hoang 50% (r=260–340px) tổng 800–1280% True Damage, đẩy dồn 140–200px & Thiêu Đốt 60–100% ATK/s trong 4s. Cột cuối hất văng 220–300px.",
     "vfx_frames": [
       "talisman_30_pangu_axe_0",
       "talisman_30_pangu_axe_1",
@@ -21668,17 +21769,18 @@
           "pillar_radius": 260,
           "pillar_push_distance": 140,
           "burn_dps_pct": 60,
-          "range": 1152
+          "range": 1152,
+          "finisher_knockback": 220
         },
         "effects": [],
         "description_rows": [
           "Bổ Phủ (r=260px, 2 sóng xung kích) + 5 cột lửa (r=260px): 800% True Damage.",
-          "Đẩy dồn 140px & Thiêu Đốt 60% ATK/s trong 4s.",
+          "Đẩy dồn 140px & Thiêu Đốt 60% ATK/s trong 4s. Cột cuối hất văng 220px.",
           "Hồi chiêu: 30 giây."
         ],
         "ui_description_rows": [
           "Bổ Bàn Cổ Phủ (r=260px) tỏa 2 đợt sóng xung kích và phóng 5 cột lửa Hồng Hoang (r=260px) gây 800% True Damage.",
-          "Đẩy dồn 140px và Thiêu Đốt 60% ATK mỗi giây suốt 4 giây.",
+          "Đẩy dồn 140px và Thiêu Đốt 60% ATK mỗi giây suốt 4 giây. Cột cuối hất văng 220px.",
           "Hồi chiêu 30s."
         ]
       },
@@ -21705,17 +21807,18 @@
           "pillar_radius": 280,
           "pillar_push_distance": 155,
           "burn_dps_pct": 70,
-          "range": 1152
+          "range": 1152,
+          "finisher_knockback": 240
         },
         "effects": [],
         "description_rows": [
           "Bổ Phủ (r=280px, 2 sóng xung kích) + 5 cột lửa (r=280px): 920% True Damage.",
-          "Đẩy dồn 155px & Thiêu Đốt 70% ATK/s trong 4s.",
+          "Đẩy dồn 155px & Thiêu Đốt 70% ATK/s trong 4s. Cột cuối hất văng 240px.",
           "Hồi chiêu: 28 giây."
         ],
         "ui_description_rows": [
           "Bổ Bàn Cổ Phủ (r=280px) tỏa 2 đợt sóng xung kích và phóng 5 cột lửa Hồng Hoang (r=280px) gây 920% True Damage.",
-          "Đẩy dồn 155px và Thiêu Đốt 70% ATK mỗi giây suốt 4 giây.",
+          "Đẩy dồn 155px và Thiêu Đốt 70% ATK mỗi giây suốt 4 giây. Cột cuối hất văng 240px.",
           "Hồi chiêu 28s."
         ]
       },
@@ -21742,17 +21845,18 @@
           "pillar_radius": 300,
           "pillar_push_distance": 170,
           "burn_dps_pct": 80,
-          "range": 1152
+          "range": 1152,
+          "finisher_knockback": 260
         },
         "effects": [],
         "description_rows": [
           "Bổ Phủ (r=300px, 2 sóng xung kích) + 5 cột lửa (r=300px): 1040% True Damage.",
-          "Đẩy dồn 170px & Thiêu Đốt 80% ATK/s trong 4s.",
+          "Đẩy dồn 170px & Thiêu Đốt 80% ATK/s trong 4s. Cột cuối hất văng 260px.",
           "Hồi chiêu: 27 giây."
         ],
         "ui_description_rows": [
           "Bổ Bàn Cổ Phủ (r=300px) tỏa 2 đợt sóng xung kích và phóng 5 cột lửa Hồng Hoang (r=300px) gây 1040% True Damage.",
-          "Đẩy dồn 170px và Thiêu Đốt 80% ATK mỗi giây suốt 4 giây.",
+          "Đẩy dồn 170px và Thiêu Đốt 80% ATK mỗi giây suốt 4 giây. Cột cuối hất văng 260px.",
           "Hồi chiêu 27s."
         ]
       },
@@ -21779,17 +21883,18 @@
           "pillar_radius": 320,
           "pillar_push_distance": 185,
           "burn_dps_pct": 90,
-          "range": 1152
+          "range": 1152,
+          "finisher_knockback": 280
         },
         "effects": [],
         "description_rows": [
           "Bổ Phủ (r=320px, 2 sóng xung kích) + 5 cột lửa (r=320px): 1160% True Damage.",
-          "Đẩy dồn 185px & Thiêu Đốt 90% ATK/s trong 4s.",
+          "Đẩy dồn 185px & Thiêu Đốt 90% ATK/s trong 4s. Cột cuối hất văng 280px.",
           "Hồi chiêu: 25 giây."
         ],
         "ui_description_rows": [
           "Bổ Bàn Cổ Phủ (r=320px) tỏa 2 đợt sóng xung kích và phóng 5 cột lửa Hồng Hoang (r=320px) gây 1160% True Damage.",
-          "Đẩy dồn 185px và Thiêu Đốt 90% ATK mỗi giây suốt 4 giây.",
+          "Đẩy dồn 185px và Thiêu Đốt 90% ATK mỗi giây suốt 4 giây. Cột cuối hất văng 280px.",
           "Hồi chiêu 25s."
         ]
       },
@@ -21816,17 +21921,18 @@
           "pillar_radius": 340,
           "pillar_push_distance": 200,
           "burn_dps_pct": 100,
-          "range": 1152
+          "range": 1152,
+          "finisher_knockback": 300
         },
         "effects": [],
         "description_rows": [
           "Bổ Phủ (r=340px, 2 sóng xung kích) + 5 cột lửa (r=340px): 1280% True Damage.",
-          "Đẩy dồn 200px & Thiêu Đốt 100% ATK/s trong 4s.",
+          "Đẩy dồn 200px & Thiêu Đốt 100% ATK/s trong 4s. Cột cuối hất văng 300px.",
           "Hồi chiêu: 24 giây."
         ],
         "ui_description_rows": [
           "Bổ Bàn Cổ Phủ (r=340px) tỏa 2 đợt sóng xung kích và phóng 5 cột lửa Hồng Hoang (r=340px) gây 1280% True Damage.",
-          "Đẩy dồn 200px và Thiêu Đốt 100% ATK mỗi giây suốt 4 giây.",
+          "Đẩy dồn 200px và Thiêu Đốt 100% ATK mỗi giây suốt 4 giây. Cột cuối hất văng 300px.",
           "Hồi chiêu 24s."
         ]
       }
@@ -22189,17 +22295,18 @@
           "stat": "atk",
           "pct": 800
         }
-      ]
+      ],
+      "finisher_knockback": 220
     },
-    "ui_description": "Bổ Khai Thiên Phủ (r=260–340px) phát 2 đợt sóng xung kích chấn thiên và kích nổ 5 cột lửa Hồng Hoang (r=260–340px), gây True Damage + Thiêu Đốt 60–100% ATK/s.",
+    "ui_description": "Bổ Khai Thiên Phủ (r=260–340px) phát 2 đợt sóng xung kích chấn thiên và kích nổ 5 cột lửa Hồng Hoang (r=260–340px), gây True Damage + Thiêu Đốt 60–100% ATK/s. Cột cuối hất văng 220–300px.",
     "description_rows": [
       "Bổ Phủ + 2 sóng xung kích & 5 cột lửa Hồng Hoang (r=260–340px): 800–1280% True Damage.",
-      "Đẩy dồn 140–200px & Thiêu Đốt 60–100% ATK/s trong 4 giây.",
+      "Đẩy dồn 140–200px & Thiêu Đốt 60–100% ATK/s trong 4 giây. Cột cuối hất văng 220–300px.",
       "Hồi chiêu: 30–24 giây."
     ],
     "ui_description_rows": [
       "Bổ Bàn Cổ Phủ (r=260–340px) tỏa 2 đợt sóng xung kích và phóng 5 cột lửa Hồng Hoang True Damage.",
-      "Đẩy dồn 140–200px và Thiêu Đốt 60–100% ATK/s suốt 4 giây. Hồi chiêu 30–24s."
+      "Đẩy dồn 140–200px và Thiêu Đốt 60–100% ATK/s suốt 4 giây. Hồi chiêu 30–24s. Cột cuối hất văng 220–300px."
     ]
   }
 ]

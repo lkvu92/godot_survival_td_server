@@ -83,7 +83,7 @@ Kiếm lớn gây một hit lên mục tiêu đã khóa; tám kiếm là **một
 |---|---:|---:|---:|---:|---:|
 | Sát thương (% ATK) (`damage_pct`) | 143 | 153.5 | 165.5 | 180.5 | 200 |
 | Sát thương pha phụ (% ATK) (`second_damage_pct`) | 78 | 82.5 | 88.5 | 96 | 105 |
-| Range cơ sở (px) (`range`) | 620 | 650 | 690 | 735 | 795 |
+| Range cơ sở (px) (`range`) | 760 | 800 | 840 | 880 | 920 |
 | Hồi chiêu (s) (`cooldown`) | 8 | 7.5 | 7 | 6.5 | 6 |
 | Bán kính radius (px) (`radius`) | 70 | 82 | 96 | 112 | 130 |
 | Bán kính AOE pha phụ (px) (`second_radius`) | 135 | 149 | 162 | 176 | 189 |

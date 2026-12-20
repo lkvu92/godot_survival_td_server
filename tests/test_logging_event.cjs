@@ -44,7 +44,7 @@ const nk={sqlQuery(sql,args){
  assert.fail(sql);
  },storageRead(refs){return refs.map(r=>stored.get(r.collection+'/'+r.key)).filter(Boolean).map(clone);},
  storageWrite(batch){writes++;for(const w of batch)stored.set(w.collection+'/'+w.key,{...clone(w),version:'legacy'});return batch.map(w=>({collection:w.collection,key:w.key,version:'legacy'}));}};
-const request={event_id:'fixture_event',version:2,occurrence_id:String(start),quest_id:'level',track:'normal',request_id:'claim1'};
+const request={app_version:'1.0.57',event_id:'fixture_event',version:2,occurrence_id:String(start),quest_id:'level',track:'normal',request_id:'claim1'};
 const run=(body=request,c=ctx)=>JSON.parse(get('eventClaim')(c,{},nk,typeof body==='string'?body:JSON.stringify(body)));
 const first=run();assert(first.success);assert.equal(first.profile.resources.gold,107);assert.equal(commits,1);assert.equal(writes,0);
 checks.push('version_exact_campaign_reward_planner_dispatches_atomic_profile_inventory_marker_without_storage_write');
