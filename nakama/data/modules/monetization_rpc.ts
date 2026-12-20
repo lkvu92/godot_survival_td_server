@@ -20,8 +20,18 @@ function financialSnapshot(value:any):any {
     });
     return {schema_version:1,source:'google_orders_api',google_order_id:value.google_order_id,currency:value.currency,paid_amount:value.paid_amount,tax_amount:value.tax_amount,refunded_amount:value.refunded_amount,provider_state:value.provider_state,provider_event_at:String(value.provider_event_at),events:events};
 }
+// Nakama transaction IDs can be purchase tokens. Only expose a validated Play order ID.
+function financialOrdersSql():string {
+    return `SELECT o.id,o.created_at,COALESCE(NULLIF(o.store_product_id,''),o.product_id) AS store_product_id,
+        COALESCE(NULLIF(p.raw_response->>'orderId',''),o.transaction_id) AS google_order_id
+      FROM monetization_purchase_orders o
+      LEFT JOIN purchase p ON p.transaction_id=o.transaction_id AND p.user_id::text=o.user_id
+        AND p.store=1 AND p.product_id=COALESCE(NULLIF(o.store_product_id,''),o.product_id)
+      WHERE o.platform='android' AND o.status='fulfilled' AND COALESCE(o.vip_environment,'')<>'mock'
+        AND COALESCE(NULLIF(p.raw_response->>'orderId',''),o.transaction_id) ~ '^GPA[.][0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{5}$'`;
+}
 function financialRecordSql():string {
-    return `WITH binding AS (SELECT id FROM monetization_purchase_orders WHERE id=$1 AND transaction_id=$2 AND platform='android' AND status='fulfilled' AND COALESCE(vip_environment,'')<>'mock'),
+    return `WITH binding AS (SELECT id FROM (${financialOrdersSql()}) eligible WHERE id=$1 AND google_order_id=$2),
       record AS (INSERT INTO payment_financial_records(purchase_order_id,google_order_id,currency,original_amount,tax_amount)
       SELECT id,$2,$3,$4::numeric,$5::numeric FROM binding WHERE $6::numeric<=$4::numeric
       ON CONFLICT(purchase_order_id) DO UPDATE SET last_synced_at=NOW()
@@ -39,10 +49,9 @@ function googlePlayFinancialSync(ctx:nkruntime.Context,_logger:nkruntime.Logger,
     let p:any;try{p=financialPolicy(getRemoteConfigValue(nk,'system','payment_financials'));}catch(_e){return JSON.stringify({success:false,reason:'POLICY_UNAVAILABLE'});}
     if(!p.enabled)return JSON.stringify(req.action==='batch'?{success:true,policy:p,orders:[]}:{success:false,reason:'SYNC_DISABLED'});
     if(req.action==='batch'){
-        const orders=nk.sqlQuery(`SELECT o.id AS purchase_order_id,o.transaction_id AS google_order_id,COALESCE(NULLIF(o.store_product_id,''),o.product_id) AS store_product_id
-          FROM monetization_purchase_orders o LEFT JOIN payment_financial_records f ON f.purchase_order_id=o.id LEFT JOIN payment_financial_attempts a ON a.purchase_order_id=o.id
-          WHERE o.platform='android' AND o.status='fulfilled' AND o.transaction_id<>'' AND COALESCE(o.vip_environment,'')<>'mock'
-          AND o.created_at>=NOW()-($1*INTERVAL '1 day') AND (f.last_synced_at IS NULL OR f.last_synced_at<NOW()-($2*INTERVAL '1 second'))
+        const orders=nk.sqlQuery(`SELECT o.id AS purchase_order_id,o.google_order_id,o.store_product_id
+          FROM (${financialOrdersSql()}) o LEFT JOIN payment_financial_records f ON f.purchase_order_id=o.id LEFT JOIN payment_financial_attempts a ON a.purchase_order_id=o.id
+          WHERE o.created_at>=NOW()-($1*INTERVAL '1 day') AND (f.last_synced_at IS NULL OR f.last_synced_at<NOW()-($2*INTERVAL '1 second'))
           AND (a.last_attempt_at IS NULL OR a.last_attempt_at<NOW()-($3*INTERVAL '1 second'))
           ORDER BY COALESCE(a.last_attempt_at,o.created_at),o.id LIMIT $4`,[p.lookback_days,p.resync_seconds,p.retry_seconds,p.batch_size]);
         return JSON.stringify({success:true,policy:p,orders:orders});

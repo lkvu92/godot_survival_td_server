@@ -14,7 +14,7 @@ test('invalid status/cursor/page rejected before querying SQL',()=>{const before
 test('summary contains server resources only',()=>{const r=call({});assert.deepEqual(r.summary.resources,{gold:123,gems:45});assert.equal(r.summary.inventory_entry_count,1);});
 if(process.argv.includes('--postgres')){
  const setup=`BEGIN;CREATE TEMP TABLE game_store_products(product_id TEXT,display_name TEXT);INSERT INTO game_store_products VALUES('pack','Goi thu');
- CREATE TEMP TABLE monetization_purchase_orders(id TEXT,user_id TEXT,product_id TEXT,platform TEXT,status TEXT,created_at TIMESTAMPTZ,target_server_id TEXT,target_generation INT);
+ CREATE TEMP TABLE monetization_purchase_orders(id TEXT,user_id TEXT,product_id TEXT,platform TEXT,status TEXT,created_at TIMESTAMPTZ,target_server_id TEXT,target_generation INT,is_test_purchase BOOLEAN DEFAULT false,vip_environment TEXT);
  CREATE TEMP TABLE monetization_purchases(id INT,user_id TEXT,request_id TEXT,purchase_order_id TEXT,product_id TEXT,platform TEXT,status TEXT,created_at TIMESTAMPTZ,target_server_id TEXT,target_generation INT);
  INSERT INTO monetization_purchase_orders VALUES('a','owner','pack','android','fulfilled','2026-11-02T00:00:00.000001Z','s001',1),('b','owner','pack','android','pending','2026-11-02T00:00:00.000001Z','s002',2),('secret','victim','pack','android','fulfilled','2026-11-02T01:00:00Z','s003',1);
  INSERT INTO monetization_purchases VALUES(1,'owner','a','a','pack','android','voided','2026-11-02T00:00:00Z','s001',1),(2,'owner','legacy','','pack','android','granted','2026-11-01T00:00:00Z','',0);
@@ -22,7 +22,7 @@ if(process.argv.includes('--postgres')){
  INSERT INTO payment_financial_records VALUES('a',19000,'VND','google_orders_api',NOW());
  CREATE TEMP TABLE payment_financial_snapshots(purchase_order_id TEXT,refunded_amount NUMERIC(30,9),provider_event_at TIMESTAMPTZ,synced_at TIMESTAMPTZ);
  INSERT INTO payment_financial_snapshots VALUES('a',5000,NOW(),NOW());`;
- function query(args){const literal=v=>typeof v==='number'?String(v):"'"+String(v).replaceAll("'","''")+"'";const q=ctx.accountHistoryQuery().replace(/\$(\d+)/g,(_,i)=>literal(args[Number(i)-1]));const text=cp.execFileSync('docker',['exec','-i','survival_td_local-postgres-1','psql','-U','postgres','-d','nakama','-XAtq','-v','ON_ERROR_STOP=1'],{input:setup+'SELECT COALESCE(json_agg(t),\'[]\'::json) FROM ('+q+') t; ROLLBACK;',encoding:'utf8'});return JSON.parse(text.trim());}
+ function query(args){const literal=v=>typeof v==='number'?String(v):"'"+String(v).replaceAll("'","''")+"'";const q=ctx.accountHistoryQuery().replace(/\$(\d+)/g,(_,i)=>literal(args[Number(i)-1]));const text=cp.execFileSync('docker',['exec','-i',process.env.TEST_PG_CONTAINER||'survival_td_local-postgres-1','psql','-U',process.env.TEST_PG_USER||'postgres','-d','nakama','-XAtq','-v','ON_ERROR_STOP=1'],{input:setup+'SELECT COALESCE(json_agg(t),\'[]\'::json) FROM ('+q+') t; ROLLBACK;',encoding:'utf8'});return JSON.parse(text.trim());}
  const first=query(['owner','','','',2]);
  test('PostgreSQL account isolation, tie order and refund status',()=>{assert.deepEqual(first.map(r=>r.reference),['order:b','order:a']);assert.equal(first[1].status,'voided');assert(!JSON.stringify(first).includes('secret'));});
  test('PostgreSQL returns verified financial amounts as exact strings',()=>{assert.equal(first[1].paid_amount,'19000.000000000');assert.equal(first[1].currency,'VND');assert.equal(first[1].refunded_amount,'5000.000000000');assert.equal(first[0].paid_amount,null);});

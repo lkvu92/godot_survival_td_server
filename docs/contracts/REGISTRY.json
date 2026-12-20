@@ -1,6 +1,13 @@
 {
   "contracts": [
     {
+      "id": "C365_USAGE_LIMITS",
+      "version": "1.0.0",
+      "status": "IN_PROGRESS",
+      "updated_at": "2026-12-20",
+      "contract_file": "docs/contracts/C365_USAGE_LIMITS.md"
+    },
+    {
       "id": "C362_ARC_EXP_PROGRESSION",
       "version": "1.0.0",
       "status": "ACTIVE",
@@ -309,9 +316,9 @@
     },
     {
       "id": "C246_GOOGLE_FINANCIALS",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "status": "IN_PROGRESS",
-      "updated_at": "2026-11-18",
+      "updated_at": "2026-12-20",
       "contract_file": "docs/contracts/C246_GOOGLE_FINANCIALS.md"
     },
     {

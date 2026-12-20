@@ -7,7 +7,7 @@ const nk={uuidv4:()=>`id-${++seq}`,base64Encode:x=>Buffer.from(x).toString('base
 const ctx=(user,ip='10.0.0.1')=>({userId:user,clientIp:ip,env:{APP_ENVIRONMENT:'develop',COMPLIANCE_ALLOW_MOCK:'true'}}),call=(user,req,ip)=>JSON.parse(c.complianceAccess(ctx(user,ip),{},nk,JSON.stringify(req))),req={action:'request',full_name:'Test User',birth_date:'1990-01-01',phone_number:'0901234567'};
 let r=call('a',req);assert(r.success);assert.equal(r.expires_at-r.server_time,300);assert.equal(r.resend_at-r.server_time,60);
 r=call('a',req);assert.equal(r.reason,'OTP_COOLDOWN');assert.equal(r.retry_at-now,60);
-assert(call('a',{action:'verify',otp:'12345'}).allowed);r=call('a',{action:'profile'});assert.equal(r.retry_at-now,60);r=call('a',req);assert.equal(r.reason,'OTP_COOLDOWN');assert.equal(r.retry_at-now,60);
+assert(call('a',{action:'verify',otp:'12345'}).allowed);r=call('a',{action:'profile'});assert.equal(r.retry_at-now,60);assert.equal(r.profile_update_at-now,172800);r=call('a',req);assert.equal(r.reason,'PROFILE_UPDATE_COOLDOWN');assert.equal(r.retry_at-now,172800);
 now+=60;assert(call('b',req,'10.0.0.2').success);r=call('c',req,'10.0.0.3');assert.equal(r.reason,'OTP_COOLDOWN');assert.equal(r.retry_at,1800003600);
 assert([...rows.keys()].filter(k=>k.includes('/otp_rate_limit/')).every(k=>!k.includes('0901234567')&&!k.includes('10.0.0.')));
 now=1800003600;assert(call('c',req,'10.0.0.3').success);assert.equal(call('c',{action:'verify',otp:'12345'}).allowed,true);

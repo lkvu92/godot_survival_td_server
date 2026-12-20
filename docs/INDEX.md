@@ -1,3 +1,4 @@
+- [C365 Usage limits](contracts/C365_USAGE_LIMITS.md) v1.0.0 IN_PROGRESS
 - [C318 Hero Domain System (Lĩnh Vực)](contracts/C318_HERO_DOMAIN_SYSTEM.md) v1.0.2 (IN_PROGRESS): mở khóa User/Hero Lv.70, 30 cấp / 3 tầng, vật phẩm `domain_stone` & `domain_enhance_charm`, Pity `7.5%` cấp 30; **M1 Backend & M2 Client Core hoàn tất** (`DomainCombatController`, Clash Áp chế, `C308` verifier & Godot compile PASS).
 - [C311 Full Talisman Overhaul](contracts/C311_TALISMAN_OVERHAUL.md) v1.1.0 (ACTIVE): passive `%` stats, `spirit` amplification, `damage_scaling` multi-stat + Boss cap, Option A alignments, 9-sheet shared VFX pack, redesigned `c311_v2/` + `#18/#24/#27` (`1200×1200`) sheets, and multi-wave/shockwave upgrades across all 30 talismans.
 - [C310 Stat Engine V2](contracts/C310_STAT_ENGINE_V2.md) v2.2.0
@@ -390,7 +391,7 @@ C015 v1.18.0: talisman and element enhancement gold x1000.
 - [C243 Soft Gate 1.2.0 — account profile reminder](contracts/C243_SOFT_GATE.md): lobby preview, mock OTP/guardian and server time admission.
 - [C244 payment reconciliation](contracts/C244_PAYMENT_RECONCILIATION.md): B1 read-only report and policy.
 - [C245 Account history](contracts/C245_ACCOUNT_HISTORY.md): B2 customer lookup and server-authoritative summaries.
-- [C246 Google financial records](contracts/C246_GOOGLE_FINANCIALS.md): v1.1.0 — trusted order totals/refunds, `is_test_purchase`/`accounting_class` separation, 10-year `ON DELETE RESTRICT` retention, Google Play settlement breakdown (`buyer_total`, `buyer_tax`, `base_price`, `platform_fee`, `estimated_payout`) and B1/B2 integration.
+- [C246 Google financial records](contracts/C246_GOOGLE_FINANCIALS.md): v1.1.1 verified GPA binding and sandbox labels, trusted order totals/refunds, `is_test_purchase`/`accounting_class` separation, 10-year `ON DELETE RESTRICT` retention, Google Play settlement breakdown (`buyer_total`, `buyer_tax`, `base_price`, `platform_fee`, `estimated_payout`) and B1/B2 integration.
 - [C247 Protected profile lifecycle](contracts/C247_PROFILE_LIFECYCLE.md): B3 owner lookup, masked phone, atomic audit and re-verification.
 
 # C248 SpeedSMS OTP: [contract](contracts/C248_SPEEDSMS_OTP.md)

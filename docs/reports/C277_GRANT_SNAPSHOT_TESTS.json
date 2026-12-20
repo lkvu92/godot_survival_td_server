@@ -8,8 +8,8 @@
   ],
   "scope": "coherent snapshot and full reader plus real item helper; native business settlement separate",
   "source_sha256": {
-    "nakama/data/modules/progression_rpc.ts": "c351804f8f20b9c4a2a961867e497a601310def2ca8918ffea2c51682a5867d7",
-    "nakama/data/modules/build/progression_rpc.js": "3bfef21a71ea452a1acc47d6956a3747f137c0f25ffb3506b65314601477fa52",
+    "nakama/data/modules/progression_rpc.ts": "1b5ed1420bd4c05dc226a94c9d84e309a42c1ad2093d0372e7447df1c84cdfd7",
+    "nakama/data/modules/build/progression_rpc.js": "131ee9aa68a86ff0a52176925835539e4c35452118f528773a96413ea65fafc3",
     "tests/test_logging_campaign_grant_snapshot.cjs": "8bd384492fadfa5d236454e19ce895a2a4154a8050316b8849cba0434941ba6b",
     "tests/fixtures/c277_campaign_snapshot.cjs": "4fe4e5342b3e626ab2be7c98ecfa014bcf79a87829a2f27fd0d92b5256428f5d"
   }

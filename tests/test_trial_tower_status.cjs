@@ -11,6 +11,7 @@ const fn = name => vm.runInContext(name, sandbox);
 const identity = ref => [ref.userId, ref.collection, ref.key].join('/');
 const nk = {
     sqlQuery(sql, params) {
+        if(sql.startsWith("SELECT level_cap FROM game_servers"))return [{level_cap:99}];
         if (sql === 'SELECT payload FROM game_content_configs WHERE id = $1 AND active = TRUE') {
             assert.equal(params.length, 1);
             assert.equal(params[0], 'trial_tower');
@@ -63,34 +64,36 @@ assert.equal(status.snapshot.floors[19].repeat_rewards.find(r=>r.kind==='item').
 assert.equal(status.snapshot.floors[20].repeat_rewards.find(r=>r.kind==='item').item_id,'law_fragment_high');
 assert.equal(status.snapshot.floors[29].repeat_rewards.find(r=>r.kind==='item').item_id,'law_fragment_high');
 assert.equal(status.snapshot.highest_cleared, 0);
-assert.equal(status.snapshot.tickets, 5);
+assert.equal(status.snapshot.tickets, 2);
 let saved = clone(db);
 rpc(); assert.deepEqual(db, saved, 'Repeated reads must not grant tickets');
 now += 120000; // Midnight in UTC+7, not UTC.
-assert.equal(rpc().snapshot.tickets, 10);
+assert.equal(rpc().snapshot.tickets, 4);
 saved = clone(db);
 rpc(); assert.deepEqual(db, saved);
-now += 20 * 86400000;
+now += 5 * 86400000;
+assert.equal(rpc().snapshot.tickets, 14);
+now += 15 * 86400000;
 assert.equal(rpc().snapshot.tickets, 20);
 const stored = Object.values(db)[0];
 stored.value.tickets = 0; // Simulate a later authoritative spend at cap.
 assert.equal(rpc().snapshot.tickets, 0, 'Overflow at cap must not be banked');
 now -= 86400000;
 assert.equal(rpc().snapshot.tickets, 0, 'Backward clock must not grant');
-assert.equal(rpc(scope('s002')).snapshot.tickets, 5);
-assert.equal(rpc(scope('s001', 2)).snapshot.tickets, 5);
-assert.equal(rpc(scope('s001', 1, 'b'), 'b').snapshot.tickets, 5);
+assert.equal(rpc(scope('s002')).snapshot.tickets, 2);
+assert.equal(rpc(scope('s001', 2)).snapshot.tickets, 2);
+assert.equal(rpc(scope('s001', 1, 'b'), 'b').snapshot.tickets, 2);
 assert.equal(Object.keys(db).length, 4, 'Account/server/generation isolation');
 activeConfig = {}; assert.equal(rpc().code, 503); activeConfig = config;
 stored.value.highest_cleared = 31;
 assert.equal(rpc().code, 503);
 db = {}; now += 86400000;
 race = () => { assert(rpc().success); };
-assert.equal(rpc().snapshot.tickets, 5, 'CAS retry after competing first request');
+assert.equal(rpc().snapshot.tickets, 2, 'CAS retry after competing first request');
 assert.equal(Object.keys(db).length, 1);
 now += 86400000;
-race = () => { assert.equal(rpc().snapshot.tickets, 10); };
-assert.equal(rpc().snapshot.tickets, 10, 'Concurrent daily grant occurs once');
+race = () => { assert.equal(rpc().snapshot.tickets, 4); };
+assert.equal(rpc().snapshot.tickets, 4, 'Concurrent daily grant occurs once');
 const adminState = Object.values(db)[0].value;
 adminState.tickets = 100;
 assert.equal(rpc().code, 503, 'Ordinary balances above 20 remain invalid');

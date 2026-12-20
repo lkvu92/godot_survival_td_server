@@ -20072,7 +20072,7 @@ function trialTowerStatus(ctx, logger, nk, _payload) {
   const fail = (code, message) => JSON.stringify({ success: false, code, message });
   if (!ctx.userId) return fail(401, "Authentication required");
   const config = readContentConfig(nk, "trial_tower");
-  if (JSON.stringify(config.element_cycle) !== JSON.stringify(["water", "fire", "earth", "wood", "metal"]) || config.floor_count !== 30 || config.daily_tickets !== 5 || config.ticket_cap !== 20 || config.base_stat_multiplier !== 0.7 || config.stat_increase_per_floor !== 0.1 || config.speed_increase_per_floor !== 0.05 || !Array.isArray(config.floors) || config.floors.length !== 30)
+  if (JSON.stringify(config.element_cycle) !== JSON.stringify(["water", "fire", "earth", "wood", "metal"]) || config.floor_count !== 30 || config.daily_tickets !== 2 || config.ticket_cap !== 20 || config.base_stat_multiplier !== 0.7 || config.stat_increase_per_floor !== 0.1 || config.speed_increase_per_floor !== 0.05 || !Array.isArray(config.floors) || config.floors.length !== 30)
     return fail(503, "Th\xE1p ch\u01B0a \u0111\u01B0\u1EE3c c\u1EA5u h\xECnh.");
   const validRewards = (rewards) => Array.isArray(rewards) && rewards.every((r) => r && typeof r.label === "string" && r.label.trim().length > 0);
   for (let i = 0; i < config.floors.length; i++) {
@@ -20092,9 +20092,9 @@ function trialTowerStatus(ctx, logger, nk, _payload) {
     if (previous && (!Number.isInteger(previous.highest_cleared) || previous.highest_cleared < 0 || previous.highest_cleared > 30 || !Number.isInteger(previous.tickets) || previous.tickets < 0 || previous.tickets > ticketCap || !Number.isSafeInteger(previous.last_ticket_day) || previous.last_ticket_day < 0))
       return fail(503, "Ti\u1EBFn \u0111\u1ED9 th\xE1p kh\xF4ng h\u1EE3p l\u1EC7.");
     if (rows.length && !previous) return fail(503, "Ti\u1EBFn \u0111\u1ED9 th\xE1p kh\xF4ng h\u1EE3p l\u1EC7.");
-    const state = previous ? Object.assign({}, previous) : { highest_cleared: 0, tickets: 5, last_ticket_day: day };
+    const state = previous ? Object.assign({}, previous) : { highest_cleared: 0, tickets: config.daily_tickets, last_ticket_day: day };
     if (previous && day > previous.last_ticket_day) {
-      state.tickets = Math.max(previous.tickets, Math.min(20, previous.tickets + Math.min(4, day - previous.last_ticket_day) * 5));
+      state.tickets = Math.max(previous.tickets, Math.min(config.ticket_cap, previous.tickets + (day - previous.last_ticket_day) * config.daily_tickets));
       state.last_ticket_day = day;
     }
     if (!previous || state.last_ticket_day !== previous.last_ticket_day) {
@@ -20127,7 +20127,7 @@ function trialTowerStatus(ctx, logger, nk, _payload) {
       })),
       highest_cleared: state.highest_cleared,
       tickets: state.tickets,
-      daily_tickets: 5,
+      daily_tickets: config.daily_tickets,
       ticket_cap: ticketCap,
       server_time: Math.floor(now / 1e3),
       next_ticket_at: Math.floor(((Math.max(day, state.last_ticket_day) + 1) * 864e5 - 7 * 36e5) / 1e3)
@@ -24012,8 +24012,17 @@ function financialSnapshot(value) {
   });
   return { schema_version: 1, source: "google_orders_api", google_order_id: value.google_order_id, currency: value.currency, paid_amount: value.paid_amount, tax_amount: value.tax_amount, refunded_amount: value.refunded_amount, provider_state: value.provider_state, provider_event_at: String(value.provider_event_at), events };
 }
+function financialOrdersSql() {
+  return `SELECT o.id,o.created_at,COALESCE(NULLIF(o.store_product_id,''),o.product_id) AS store_product_id,
+        COALESCE(NULLIF(p.raw_response->>'orderId',''),o.transaction_id) AS google_order_id
+      FROM monetization_purchase_orders o
+      LEFT JOIN purchase p ON p.transaction_id=o.transaction_id AND p.user_id::text=o.user_id
+        AND p.store=1 AND p.product_id=COALESCE(NULLIF(o.store_product_id,''),o.product_id)
+      WHERE o.platform='android' AND o.status='fulfilled' AND COALESCE(o.vip_environment,'')<>'mock'
+        AND COALESCE(NULLIF(p.raw_response->>'orderId',''),o.transaction_id) ~ '^GPA[.][0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{5}$'`;
+}
 function financialRecordSql() {
-  return `WITH binding AS (SELECT id FROM monetization_purchase_orders WHERE id=$1 AND transaction_id=$2 AND platform='android' AND status='fulfilled' AND COALESCE(vip_environment,'')<>'mock'),
+  return `WITH binding AS (SELECT id FROM (${financialOrdersSql()}) eligible WHERE id=$1 AND google_order_id=$2),
       record AS (INSERT INTO payment_financial_records(purchase_order_id,google_order_id,currency,original_amount,tax_amount)
       SELECT id,$2,$3,$4::numeric,$5::numeric FROM binding WHERE $6::numeric<=$4::numeric
       ON CONFLICT(purchase_order_id) DO UPDATE SET last_synced_at=NOW()
@@ -24040,10 +24049,9 @@ function googlePlayFinancialSync(ctx, _logger, nk, payload) {
   }
   if (!p.enabled) return JSON.stringify(req.action === "batch" ? { success: true, policy: p, orders: [] } : { success: false, reason: "SYNC_DISABLED" });
   if (req.action === "batch") {
-    const orders = nk.sqlQuery(`SELECT o.id AS purchase_order_id,o.transaction_id AS google_order_id,COALESCE(NULLIF(o.store_product_id,''),o.product_id) AS store_product_id
-          FROM monetization_purchase_orders o LEFT JOIN payment_financial_records f ON f.purchase_order_id=o.id LEFT JOIN payment_financial_attempts a ON a.purchase_order_id=o.id
-          WHERE o.platform='android' AND o.status='fulfilled' AND o.transaction_id<>'' AND COALESCE(o.vip_environment,'')<>'mock'
-          AND o.created_at>=NOW()-($1*INTERVAL '1 day') AND (f.last_synced_at IS NULL OR f.last_synced_at<NOW()-($2*INTERVAL '1 second'))
+    const orders = nk.sqlQuery(`SELECT o.id AS purchase_order_id,o.google_order_id,o.store_product_id
+          FROM (${financialOrdersSql()}) o LEFT JOIN payment_financial_records f ON f.purchase_order_id=o.id LEFT JOIN payment_financial_attempts a ON a.purchase_order_id=o.id
+          WHERE o.created_at>=NOW()-($1*INTERVAL '1 day') AND (f.last_synced_at IS NULL OR f.last_synced_at<NOW()-($2*INTERVAL '1 second'))
           AND (a.last_attempt_at IS NULL OR a.last_attempt_at<NOW()-($3*INTERVAL '1 second'))
           ORDER BY COALESCE(a.last_attempt_at,o.created_at),o.id LIMIT $4`, [p.lookback_days, p.resync_seconds, p.retry_seconds, p.batch_size]);
     return JSON.stringify({ success: true, policy: p, orders });
@@ -35977,6 +35985,22 @@ function complianceVerifiedForAccount(ctx, value) {
   const env = ctx.env || {};
   return !!value && value.is_phone_verified === true && (value.verification_method !== "mock" || env.APP_ENVIRONMENT === "develop" && String(env.COMPLIANCE_ALLOW_MOCK) === "true");
 }
+function profileUpdateAt(ctx, row, now) {
+  if (!row || !complianceVerifiedForAccount(ctx, row.value)) return 0;
+  const verified = Number(row.value.verified_at);
+  const until = verified + 48 * 3600;
+  return Number.isFinite(verified) && verified > 0 && until > now ? until : 0;
+}
+function profileCooldownResponse(now, until) {
+  return JSON.stringify({
+    success: false,
+    reason: "PROFILE_UPDATE_COOLDOWN",
+    server_time: now,
+    profile_update_at: until,
+    retry_at: until,
+    message: "C\xF3 th\u1EC3 c\u1EADp nh\u1EADt h\u1ED3 s\u01A1 sau 48 gi\u1EDD k\u1EC3 t\u1EEB l\u1EA7n x\xE1c th\u1EF1c g\u1EA7n nh\u1EA5t."
+  });
+}
 function compliancePromptDue(ctx, nk) {
   const refs = ["profile", "reminder"].map((key) => ({ collection: "compliance_activation", key, userId: ctx.userId }));
   for (const row of nk.storageRead(refs)) {
@@ -36013,7 +36037,7 @@ function complianceAccess(ctx, _logger, nk, payload) {
     }
     const publicProfile = compliancePublicProfile(saved ? saved.value : null);
     if (privacy) publicProfile.consent = privacy.state;
-    return JSON.stringify(Object.assign({ success: true, profile: publicProfile, privacy, policy: p, retry_at: otpAccountRetry(ctx, nk, p, now2) }, otpTiming(now2, pending ? pending.value : null)));
+    return JSON.stringify(Object.assign({ success: true, profile: publicProfile, privacy, policy: p, profile_update_at: profileUpdateAt(ctx, saved, now2), retry_at: otpAccountRetry(ctx, nk, p, now2) }, otpTiming(now2, pending ? pending.value : null)));
   }
   if (action === "status" || action === "heartbeat") return JSON.stringify(complianceStatus(ctx, nk, p, action === "heartbeat" && req.playing === true));
   const env = ctx.env || {};
@@ -36023,6 +36047,8 @@ function complianceAccess(ctx, _logger, nk, payload) {
   if (action === "request") {
     if (stored && Number(stored.value.resend_at) > now) return JSON.stringify(Object.assign(complianceFailure("OTP_COOLDOWN", "\u0110\u1EA1o h\u1EEFu h\xE3y ch\u1EDD tr\u01B0\u1EDBc khi y\xEAu c\u1EA7u m\xE3 m\u1EDBi."), otpTiming(now, stored.value), { retry_at: Number(stored.value.resend_at) }));
     const current = nk.storageRead([{ collection: "compliance_activation", key: "profile", userId: ctx.userId }])[0];
+    const until = profileUpdateAt(ctx, current, now);
+    if (until) return profileCooldownResponse(now, until);
     if (current && String(current.value.birth_date) !== String(req.birth_date) && p.allow_birth_date_change !== true) return JSON.stringify(complianceFailure("DOB_REVIEW_REQUIRED", "\u0110\u1EA1o h\u1EEFu h\xE3y li\xEAn h\u1EC7 h\u1ED7 tr\u1EE3 \u0111\u1EC3 \u0111i\u1EC1u ch\u1EC9nh ng\xE0y sinh \u0111\xE3 x\xE1c th\u1EF1c."));
     const minAge = Number.isSafeInteger(p.min_age) ? p.min_age : 12;
     const age = complianceAge(String(req.birth_date || ""), now), guardian = age >= minAge && age < p.guardian_below_age;
@@ -36093,6 +36119,8 @@ function complianceAccess(ctx, _logger, nk, payload) {
     try {
       const old = nk.storageRead([{ collection: "compliance_activation", key: "profile", userId: ctx.userId }])[0];
       if ((old ? old.version : "*") !== value.base_profile_version) throw Error("profile changed");
+      const until = profileUpdateAt(ctx, old, now);
+      if (until) return profileCooldownResponse(now, until);
       locks = compliancePhoneLocks(nk, ctx, String(old && old.value.phone_number || ""), String(value.phone_number));
       const counts = nk.sqlQuery(`SELECT COUNT(*) FILTER (WHERE COALESCE(value->>'phone_owner','self')='self') AS personal_count, COUNT(*) FILTER (WHERE value->>'phone_owner'='guardian') AS guardian_count FROM storage WHERE collection='compliance_activation' AND key='profile' AND user_id<>$1::uuid AND value->>'phone_number'=$2 AND value->>'is_phone_verified'='true' AND ($3::boolean OR COALESCE(value->>'verification_method','')<>'mock')`, [ctx.userId, value.phone_number, p.provider === "mock"])[0];
       if (!counts || !Number.isSafeInteger(Number(counts.personal_count)) || !Number.isSafeInteger(Number(counts.guardian_count))) throw Error("phone check unavailable");
@@ -36202,15 +36230,15 @@ function accountHistoryCte() {
   return `WITH history AS (
       SELECT 'order:'||o.id AS reference,o.product_id,o.platform,
       CASE WHEN EXISTS(SELECT 1 FROM monetization_purchases p WHERE p.user_id=o.user_id AND COALESCE(NULLIF(p.purchase_order_id,''),p.request_id)=o.id AND p.status='voided') THEN 'voided' ELSE o.status END AS status,
-      o.created_at,o.target_server_id,o.target_generation,o.id AS financial_order_ref FROM monetization_purchase_orders o WHERE o.user_id=$1
+      o.created_at,o.target_server_id,o.target_generation,o.id AS financial_order_ref,(o.is_test_purchase OR o.vip_environment='sandbox') AS is_test_purchase FROM monetization_purchase_orders o WHERE o.user_id=$1
       UNION ALL
-      SELECT 'legacy:'||p.id::text,p.product_id,p.platform,p.status,p.created_at,p.target_server_id,p.target_generation,NULL::text
+      SELECT 'legacy:'||p.id::text,p.product_id,p.platform,p.status,p.created_at,p.target_server_id,p.target_generation,NULL::text,false
       FROM monetization_purchases p WHERE p.user_id=$1 AND NOT EXISTS(SELECT 1 FROM monetization_purchase_orders o WHERE o.user_id=p.user_id AND o.id=COALESCE(NULLIF(p.purchase_order_id,''),p.request_id)))`;
 }
 function accountHistoryQuery() {
   return accountHistoryCte() + `
       SELECT reference,product_id,COALESCE((SELECT display_name FROM game_store_products s WHERE s.product_id=history.product_id),product_id) AS product_name,platform,status,to_char(created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS created_at,target_server_id,target_generation,
-      f.original_amount::text AS paid_amount,f.currency,f.source AS price_source,to_char(f.last_synced_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS financial_synced_at,snap.refunded_amount::text AS refunded_amount
+      history.is_test_purchase,f.original_amount::text AS paid_amount,f.currency,f.source AS price_source,to_char(f.last_synced_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS financial_synced_at,snap.refunded_amount::text AS refunded_amount
       FROM history LEFT JOIN payment_financial_records f ON f.purchase_order_id=history.financial_order_ref
       LEFT JOIN LATERAL (SELECT refunded_amount FROM payment_financial_snapshots WHERE purchase_order_id=f.purchase_order_id ORDER BY provider_event_at DESC,synced_at DESC LIMIT 1) snap ON TRUE
       WHERE ($2='' OR status=$2) AND ($3='' OR (created_at,reference)<(NULLIF($3,'')::timestamptz,$4))
@@ -36253,7 +36281,7 @@ function accountHistory(ctx, _logger, nk, payload) {
     page = Math.min(req.page, totalPages);
   }
   const rows = nk.sqlQuery(accountHistoryQuery() + (numbered ? " OFFSET $6" : ""), numbered ? [ctx.userId, status, "", "", limit + 1, (page - 1) * limit] : [ctx.userId, status, cursor.created_at, cursor.reference, limit + 1]);
-  const hasMore = rows.length > limit, transactions = rows.slice(0, limit).map((r) => ({ reference: r.reference, product_id: r.product_id, product_name: r.product_name, platform: r.platform, status: r.status, created_at: r.created_at, target_server_id: r.target_server_id, target_generation: Number(r.target_generation), paid_amount: r.paid_amount == null ? null : String(r.paid_amount), currency: r.currency || null, price_recorded: r.paid_amount != null, price_source: r.price_source || null, refunded_amount: r.refunded_amount == null ? null : String(r.refunded_amount), financial_synced_at: r.financial_synced_at || null }));
+  const hasMore = rows.length > limit, transactions = rows.slice(0, limit).map((r) => ({ reference: r.reference, product_id: r.product_id, product_name: r.product_name, platform: r.platform, status: r.status, created_at: r.created_at, target_server_id: r.target_server_id, target_generation: Number(r.target_generation), is_test_purchase: r.is_test_purchase === true, paid_amount: r.paid_amount == null ? null : String(r.paid_amount), currency: r.currency || null, price_recorded: r.paid_amount != null, price_source: r.price_source || null, refunded_amount: r.refunded_amount == null ? null : String(r.refunded_amount), financial_synced_at: r.financial_synced_at || null }));
   const last = transactions[transactions.length - 1];
   const stored = nk.storageRead([{ collection: "player_profiles", key: "main", userId: ctx.userId }, { collection: "player_inventory", key: "items", userId: ctx.userId }]);
   const profile = stored.find((r) => r.collection === "player_profiles"), inventory = stored.find((r) => r.collection === "player_inventory");

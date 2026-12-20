@@ -1,5 +1,9 @@
 # C246 Google verified financial records
-Version 1.1.0; Status IN_PROGRESS; Updated 2026-11-18. B1/B2 extension.
+Version 1.1.1; Status IN_PROGRESS; Updated 2026-12-20. B1/B2 extension.
+
+## 1.1.1 (2026-12-20)
+
+Resolve Google order IDs from verified Nakama purchases bound to the same user, transaction, store and product. Recheck binding on save. History returns is_test_purchase and labels sandbox amounts separately.
 
 Verifier worker obtains Orders API data using trusted stored Google order ID, never client prices. Internal google_play_financial_sync RPC (HTTP key + verifier secret, no authenticated player sessions) actions batch/record/error; policy system.payment_financials controls enabled, batch_size, retry_seconds, resync_seconds, lookback_days. Default disabled until credentials/permissions approved. Batch includes only fulfilled Android nonmock orders with known transaction IDs; failure retries/backfill via stored IDs, not tokens. Does not grant/refund money or rewards.
 

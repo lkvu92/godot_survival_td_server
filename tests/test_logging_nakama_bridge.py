@@ -3748,8 +3748,8 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
                 resume_sql("SELECT log_economy.import_profile_resources('"+owner+"','"+scope+"','"+key+"','"+seeded['version']+"');SELECT log_economy.enable_projection_guard('"+owner+"','"+scope+"');")
                 with ThreadPoolExecutor(max_workers=6) as pool:
                     daily=list(pool.map(lambda i:tower_call(dict(action='status',scoped=scoped),i),range(12)))
-                assert all(r['success'] and r['snapshot']['tickets']==5 for r in daily),daily
-                assert resume_sql("SELECT balance FROM log_economy.resource_balance WHERE user_id='"+owner+"' AND scope='"+scope+"' AND asset_id='tower_entry' AND asset_type='energy'")=='5'
+                assert all(r['success'] and r['snapshot']['tickets']==2 for r in daily),daily
+                assert resume_sql("SELECT balance FROM log_economy.resource_balance WHERE user_id='"+owner+"' AND scope='"+scope+"' AND asset_id='tower_entry' AND asset_type='energy'")=='2'
                 start=dict(action='start',scoped=scoped,floor=1,hero_id='hero_1',request_id='tower_native_start')
                 with ThreadPoolExecutor(max_workers=6) as pool: starts=list(pool.map(lambda i:tower_call(start,i),range(12)))
                 assert all(r['success'] for r in starts),starts
@@ -3764,16 +3764,16 @@ INSERT INTO public.game_items(id) VALUES('campaign_sweep_ticket'),('tower_sweep_
                 with ThreadPoolExecutor(max_workers=6) as pool: finished=list(pool.map(lambda i:tower_call(finish,i),range(12)))
                 assert all(r['success'] for r in finished),finished
                 assert tower_call(dict(finish,result='loss'))['code']=='OPERATION_CONFLICT'
-                assert resume_sql("SELECT balance FROM log_economy.resource_balance WHERE user_id='"+owner+"' AND scope='"+scope+"' AND asset_id='tower_entry' AND asset_type='energy'")=='4'
-                started=tower_call(dict(action='start',scoped=scoped,sweep_type='tower',floor=1,hero_id='hero_1',rounds=2,request_id='tower_native_sweep'),route='fixture_sweep')
+                assert resume_sql("SELECT balance FROM log_economy.resource_balance WHERE user_id='"+owner+"' AND scope='"+scope+"' AND asset_id='tower_entry' AND asset_type='energy'")=='1'
+                started=tower_call(dict(action='start',scoped=scoped,sweep_type='tower',floor=1,hero_id='hero_1',rounds=1,request_id='tower_native_sweep'),route='fixture_sweep')
                 assert started['success'],started
-                settled=tower_call(dict(action='finish',scoped=scoped,session_id=started['session']['session_id'],max_cost_gems=10),route='fixture_sweep')
-                assert settled['success'] and settled['profile']['resources']['gems']==90,settled
-                assert resume_sql("SELECT balance FROM log_economy.resource_balance WHERE user_id='"+owner+"' AND scope='"+scope+"' AND asset_id='tower_entry' AND asset_type='energy'")=='2'
+                settled=tower_call(dict(action='finish',scoped=scoped,session_id=started['session']['session_id'],max_cost_gems=5),route='fixture_sweep')
+                assert settled['success'] and settled['profile']['resources']['gems']==95,settled
+                assert resume_sql("SELECT balance FROM log_economy.resource_balance WHERE user_id='"+owner+"' AND scope='"+scope+"' AND asset_id='tower_entry' AND asset_type='energy'")=='0'
                 inspect=json.loads(resume_sql("SELECT log_economy.inspect_pouch_cutover('"+owner+"','"+scope+"')"))
                 assert inspect['profile_ready'] and inspect['inventory_ready'],inspect
                 tower_checks.append(dict(scope=scope,daily_calls=12,start_calls=12,prepare_calls=12,finish_calls=12,
-                    opening_entries=5,remaining_entries=2,sweep_gem_debit=10,reconciled=True,conflicting_result_rejected=True))
+                    opening_entries=2,remaining_entries=0,sweep_gem_debit=5,reconciled=True,conflicting_result_rejected=True))
             storage_checks=[]
             for scoped in (False,True):
                 storage_auth=http('/v2/account/authenticate/custom?create=true',{'id':'c277_storage_'+suffix+str(scoped)},auth)

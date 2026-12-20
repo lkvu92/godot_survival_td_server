@@ -3,7 +3,7 @@
   "base_stat_multiplier": 0.7,
   "stat_increase_per_floor": 0.1,
   "speed_increase_per_floor": 0.05,
-  "daily_tickets": 5,
+  "daily_tickets": 2,
   "ticket_cap": 20,
   "arena": {
     "world_size": [

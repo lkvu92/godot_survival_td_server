@@ -9,8 +9,8 @@ assert.equal(call('self-dup',req('0901234567',true,'0901234567')).reason,'GUARDI
 assert(activate('parent','0901234567').allowed);assert.equal(activate('other','0901234567').reason,'PHONE_ALREADY_USED');
 for(const id of ['child1','child2'])assert(activate(id,'0901234567',true).allowed);
 assert.equal(activate('child3','0901234567',true).reason,'GUARDIAN_PHONE_LIMIT');
-clock+=61000;assert(call('parent',req('0912345678')).success);assert(verify('parent').allowed);assert(activate('new-owner','0901234567').allowed);
-clock+=61000;assert(call('parent',req('0901234567')).success);assert.equal(verify('parent').reason,'PHONE_ALREADY_USED');assert.equal(rows.get('parent/compliance_activation/profile').value.phone_number,'0912345678');
+clock+=48*3600000;assert(call('parent',req('0912345678')).success);assert(verify('parent').allowed);assert(activate('new-owner','0901234567').allowed);
+clock+=48*3600000;assert(call('parent',req('0901234567')).success);assert.equal(verify('parent').reason,'PHONE_ALREADY_USED');assert.equal(rows.get('parent/compliance_activation/profile').value.phone_number,'0912345678');
 assert(call('race-a',req('0987654321')).success);assert(call('race-b',req('0987654321')).success);race=()=>assert(verify('race-b').allowed);assert.equal(verify('race-a').reason,'PROFILE_CHANGED');assert(!rows.has('race-a/compliance_activation/profile'));
 assert([...rows.keys()].filter(k=>k.includes('/compliance_phone_locks/')).every(k=>!k.includes('0901234567')));
 console.log('PASS phone ownership fixture: unique personal, shared guardian cap, parent as guardian, verified change/release, old profile retained, race CAS, pseudonymous lock.');

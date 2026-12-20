@@ -182,6 +182,18 @@ function complianceVerifiedForAccount(ctx:nkruntime.Context,value:any):boolean {
         (env.APP_ENVIRONMENT==='develop' && String(env.COMPLIANCE_ALLOW_MOCK)==='true'));
 }
 
+function profileUpdateAt(ctx:nkruntime.Context,row:any,now:number):number {
+    if(!row || !complianceVerifiedForAccount(ctx,row.value))return 0;
+    const verified=Number(row.value.verified_at);
+    const until=verified+48*3600;
+    return Number.isFinite(verified)&&verified>0&&until>now?until:0;
+}
+
+function profileCooldownResponse(now:number,until:number):string {
+    return JSON.stringify({success:false,reason:'PROFILE_UPDATE_COOLDOWN',server_time:now,
+        profile_update_at:until,retry_at:until,message:'Có thể cập nhật hồ sơ sau 48 giờ kể từ lần xác thực gần nhất.'});
+}
+
 function compliancePromptDue(ctx:nkruntime.Context,nk:nkruntime.Nakama):boolean {
     const refs=['profile','reminder'].map(key=>({collection:'compliance_activation',key,userId:ctx.userId}));
     for(const row of nk.storageRead(refs)){
@@ -208,7 +220,7 @@ function complianceAccess(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkru
       const now=Date.now()/1000;
       let privacy:any=null;try{privacy=privacyView(ctx,nk);}catch(_e){}
       const publicProfile=compliancePublicProfile(saved?saved.value:null);if(privacy)publicProfile.consent=privacy.state;
-      return JSON.stringify(Object.assign({success:true,profile:publicProfile,privacy:privacy,policy:p,retry_at:otpAccountRetry(ctx,nk,p,now)},otpTiming(now,pending?pending.value:null)));
+      return JSON.stringify(Object.assign({success:true,profile:publicProfile,privacy:privacy,policy:p,profile_update_at:profileUpdateAt(ctx,saved,now),retry_at:otpAccountRetry(ctx,nk,p,now)},otpTiming(now,pending?pending.value:null)));
     }
     if(action==='status'||action==='heartbeat')return JSON.stringify(complianceStatus(ctx,nk,p,action==='heartbeat'&&req.playing===true));
     const env=ctx.env||{};
@@ -218,6 +230,8 @@ function complianceAccess(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkru
     if(action==='request') {
       if(stored&&Number(stored.value.resend_at)>now)return JSON.stringify(Object.assign(complianceFailure('OTP_COOLDOWN','Đạo hữu hãy chờ trước khi yêu cầu mã mới.'),otpTiming(now,stored.value),{retry_at:Number(stored.value.resend_at)}));
       const current=nk.storageRead([{collection:'compliance_activation',key:'profile',userId:ctx.userId}])[0];
+      const until=profileUpdateAt(ctx,current,now);
+      if(until)return profileCooldownResponse(now,until);
       if(current&&String(current.value.birth_date)!==String(req.birth_date)&&p.allow_birth_date_change!==true)return JSON.stringify(complianceFailure('DOB_REVIEW_REQUIRED','Đạo hữu hãy liên hệ hỗ trợ để điều chỉnh ngày sinh đã xác thực.'));
       const minAge=Number.isSafeInteger(p.min_age)?p.min_age:12;
       const age=complianceAge(String(req.birth_date||''),now),guardian=age>=minAge&&age<p.guardian_below_age;
@@ -279,6 +293,8 @@ function complianceAccess(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkru
       try {
         const old=nk.storageRead([{collection:'compliance_activation',key:'profile',userId:ctx.userId}])[0];
         if((old?old.version:'*')!==value.base_profile_version)throw Error('profile changed');
+        const until=profileUpdateAt(ctx,old,now);
+        if(until)return profileCooldownResponse(now,until);
         locks=compliancePhoneLocks(nk,ctx,String(old&&old.value.phone_number||''),String(value.phone_number));
         const counts=nk.sqlQuery(`SELECT COUNT(*) FILTER (WHERE COALESCE(value->>'phone_owner','self')='self') AS personal_count, COUNT(*) FILTER (WHERE value->>'phone_owner'='guardian') AS guardian_count FROM storage WHERE collection='compliance_activation' AND key='profile' AND user_id<>$1::uuid AND value->>'phone_number'=$2 AND value->>'is_phone_verified'='true' AND ($3::boolean OR COALESCE(value->>'verification_method','')<>'mock')`,[ctx.userId,value.phone_number,p.provider==='mock'])[0];
         if(!counts||!Number.isSafeInteger(Number(counts.personal_count))||!Number.isSafeInteger(Number(counts.guardian_count)))throw Error('phone check unavailable');
@@ -352,15 +368,15 @@ function accountHistoryCte():string {
     return `WITH history AS (
       SELECT 'order:'||o.id AS reference,o.product_id,o.platform,
       CASE WHEN EXISTS(SELECT 1 FROM monetization_purchases p WHERE p.user_id=o.user_id AND COALESCE(NULLIF(p.purchase_order_id,''),p.request_id)=o.id AND p.status='voided') THEN 'voided' ELSE o.status END AS status,
-      o.created_at,o.target_server_id,o.target_generation,o.id AS financial_order_ref FROM monetization_purchase_orders o WHERE o.user_id=$1
+      o.created_at,o.target_server_id,o.target_generation,o.id AS financial_order_ref,(o.is_test_purchase OR o.vip_environment='sandbox') AS is_test_purchase FROM monetization_purchase_orders o WHERE o.user_id=$1
       UNION ALL
-      SELECT 'legacy:'||p.id::text,p.product_id,p.platform,p.status,p.created_at,p.target_server_id,p.target_generation,NULL::text
+      SELECT 'legacy:'||p.id::text,p.product_id,p.platform,p.status,p.created_at,p.target_server_id,p.target_generation,NULL::text,false
       FROM monetization_purchases p WHERE p.user_id=$1 AND NOT EXISTS(SELECT 1 FROM monetization_purchase_orders o WHERE o.user_id=p.user_id AND o.id=COALESCE(NULLIF(p.purchase_order_id,''),p.request_id)))`;
 }
 function accountHistoryQuery():string {
     return accountHistoryCte()+`
       SELECT reference,product_id,COALESCE((SELECT display_name FROM game_store_products s WHERE s.product_id=history.product_id),product_id) AS product_name,platform,status,to_char(created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS created_at,target_server_id,target_generation,
-      f.original_amount::text AS paid_amount,f.currency,f.source AS price_source,to_char(f.last_synced_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS financial_synced_at,snap.refunded_amount::text AS refunded_amount
+      history.is_test_purchase,f.original_amount::text AS paid_amount,f.currency,f.source AS price_source,to_char(f.last_synced_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS financial_synced_at,snap.refunded_amount::text AS refunded_amount
       FROM history LEFT JOIN payment_financial_records f ON f.purchase_order_id=history.financial_order_ref
       LEFT JOIN LATERAL (SELECT refunded_amount FROM payment_financial_snapshots WHERE purchase_order_id=f.purchase_order_id ORDER BY provider_event_at DESC,synced_at DESC LIMIT 1) snap ON TRUE
       WHERE ($2='' OR status=$2) AND ($3='' OR (created_at,reference)<(NULLIF($3,'')::timestamptz,$4))
@@ -390,7 +406,7 @@ function accountHistory(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkrunt
         page=Math.min(req.page,totalPages);
     }
     const rows=nk.sqlQuery(accountHistoryQuery()+(numbered?' OFFSET $6':''),numbered?[ctx.userId,status,'','',limit+1,(page-1)*limit]:[ctx.userId,status,cursor.created_at,cursor.reference,limit+1]);
-    const hasMore=rows.length>limit,transactions=rows.slice(0,limit).map((r:any)=>({reference:r.reference,product_id:r.product_id,product_name:r.product_name,platform:r.platform,status:r.status,created_at:r.created_at,target_server_id:r.target_server_id,target_generation:Number(r.target_generation),paid_amount:r.paid_amount==null?null:String(r.paid_amount),currency:r.currency||null,price_recorded:r.paid_amount!=null,price_source:r.price_source||null,refunded_amount:r.refunded_amount==null?null:String(r.refunded_amount),financial_synced_at:r.financial_synced_at||null}));
+    const hasMore=rows.length>limit,transactions=rows.slice(0,limit).map((r:any)=>({reference:r.reference,product_id:r.product_id,product_name:r.product_name,platform:r.platform,status:r.status,created_at:r.created_at,target_server_id:r.target_server_id,target_generation:Number(r.target_generation),is_test_purchase:r.is_test_purchase===true,paid_amount:r.paid_amount==null?null:String(r.paid_amount),currency:r.currency||null,price_recorded:r.paid_amount!=null,price_source:r.price_source||null,refunded_amount:r.refunded_amount==null?null:String(r.refunded_amount),financial_synced_at:r.financial_synced_at||null}));
     const last=transactions[transactions.length-1];
     const stored=nk.storageRead([{collection:'player_profiles',key:'main',userId:ctx.userId},{collection:'player_inventory',key:'items',userId:ctx.userId}]);
     const profile=stored.find((r:any)=>r.collection==='player_profiles'),inventory=stored.find((r:any)=>r.collection==='player_inventory');

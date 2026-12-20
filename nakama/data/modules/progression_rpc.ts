@@ -1566,7 +1566,7 @@ function trialTowerStatus(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: 
     const fail = (code: number, message: string) => JSON.stringify({success:false,code,message});
     if (!ctx.userId) return fail(401, "Authentication required");
     const config = readContentConfig(nk, "trial_tower");
-    if (JSON.stringify(config.element_cycle) !== JSON.stringify(["water","fire","earth","wood","metal"]) || config.floor_count !== 30 || config.daily_tickets !== 5 || config.ticket_cap !== 20
+    if (JSON.stringify(config.element_cycle) !== JSON.stringify(["water","fire","earth","wood","metal"]) || config.floor_count !== 30 || config.daily_tickets !== 2 || config.ticket_cap !== 20
         || config.base_stat_multiplier !== 0.7 || config.stat_increase_per_floor !== 0.1 || config.speed_increase_per_floor !== 0.05 || !Array.isArray(config.floors) || config.floors.length !== 30)
         return fail(503, "Tháp chưa được cấu hình.");
     const validRewards = (rewards: any) => Array.isArray(rewards) && rewards.every((r: any) =>
@@ -1590,9 +1590,9 @@ function trialTowerStatus(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: 
             || previous.tickets > ticketCap || !Number.isSafeInteger(previous.last_ticket_day) || previous.last_ticket_day < 0))
             return fail(503, "Tiến độ tháp không hợp lệ.");
         if (rows.length && !previous) return fail(503, "Tiến độ tháp không hợp lệ.");
-        const state = previous ? Object.assign({}, previous) : {highest_cleared:0,tickets:5,last_ticket_day:day};
+        const state = previous ? Object.assign({}, previous) : {highest_cleared:0,tickets:config.daily_tickets,last_ticket_day:day};
         if (previous && day > previous.last_ticket_day) {
-            state.tickets = Math.max(previous.tickets, Math.min(20, previous.tickets + Math.min(4, day - previous.last_ticket_day) * 5));
+            state.tickets = Math.max(previous.tickets, Math.min(config.ticket_cap, previous.tickets + (day - previous.last_ticket_day) * config.daily_tickets));
             state.last_ticket_day = day;
         }
         if (!previous || state.last_ticket_day !== previous.last_ticket_day) {
@@ -1610,7 +1610,7 @@ function trialTowerStatus(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: 
         return JSON.stringify({success:true,snapshot:{
             floors:config.floors.map((f:any)=>Object.assign({},f,{demon_element:config.element_cycle[(f.floor-1)%5],first_rewards:towerRewardEntries(nk,f.first_rewards,rewardProfile,f.floor),repeat_rewards:towerRewardEntries(nk,f.repeat_rewards,rewardProfile,f.floor),stat_multiplier:Math.round((config.base_stat_multiplier+(f.floor-1)*config.stat_increase_per_floor)*10000)/10000,
                 speed_multiplier:Math.round((config.base_stat_multiplier+(f.floor-1)*config.speed_increase_per_floor)*10000)/10000})),
-            highest_cleared:state.highest_cleared,tickets:state.tickets,daily_tickets:5,ticket_cap:ticketCap,
+            highest_cleared:state.highest_cleared,tickets:state.tickets,daily_tickets:config.daily_tickets,ticket_cap:ticketCap,
             server_time:Math.floor(now/1000),next_ticket_at:Math.floor(((Math.max(day,state.last_ticket_day)+1)*86400000-7*3600000)/1000)
         }});
     }

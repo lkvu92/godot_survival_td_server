@@ -11,10 +11,26 @@ async function rpc(body){const r=await post('/v2/rpc/compliance_access',JSON.str
  assert((await rpc(personal)).success);
  r=await rpc({action:'verify',otp:'12345'});assert.equal(r.profile.revision,1);assert.equal(r.profile.phone_mask,'******1111');assert.equal(r.profile.phone_number,'0900001111');responses.push({phase:'first-verified-mock',response:r});
  const updated={...personal,full_name:'Fixture updated',phone_number:'0910002222'};
- r=await rpc(updated);assert.equal(r.reason,'OTP_COOLDOWN');await new Promise(resolve=>setTimeout(resolve,Math.ceil((r.retry_at-r.server_time)*1000)+250));assert((await rpc(updated)).success);
+ // Advance only the disposable mock profile's verification timestamp.
+ const ageFixture=()=>{
+   assert(/^[a-f0-9-]{36}$/.test(uid));
+   cp.execFileSync('docker',['exec','survival_td_local-postgres-1','psql','-U','postgres','-d','nakama','-v','ON_ERROR_STOP=1','-c',
+    `UPDATE storage SET value=jsonb_set(value,'{verified_at}',to_jsonb((extract(epoch from now())-172801)::bigint))
+     WHERE user_id='${uid}' AND collection='compliance_activation' AND key='profile' AND value->>'verification_method'='mock'`]);
+ };
+ r=await rpc(updated);assert.equal(r.reason,'PROFILE_UPDATE_COOLDOWN');assert(r.retry_at-r.server_time>172700);
+ ageFixture();
+ r=await rpc(updated);
+ if(r.reason==='OTP_COOLDOWN'){
+   assert(r.retry_at-r.server_time<=300);
+   await new Promise(resolve=>setTimeout(resolve,Math.ceil((r.retry_at-r.server_time)*1000)+250));
+   r=await rpc(updated);
+ }
+ assert(r.success);
  const wrong=await rpc({action:'verify',otp:'000000'});assert.equal(wrong.reason,'OTP_INVALID');
  r=await rpc({action:'profile',user_id:'not-the-owner'});assert.equal(r.profile.revision,1);assert.equal(r.profile.full_name,'Fixture player');assert.equal(r.profile.phone_number,'0900001111');responses.push({phase:'wrong-code-keeps-old-profile',response:r});
  r=await rpc({action:'verify',otp:'12345'});assert.equal(r.profile.revision,2);assert.equal(r.profile.phone_mask,'******2222');assert.equal(r.profile.phone_number,'0910002222');responses.push({phase:'updated-after-reverification',response:r});
+ ageFixture();
  r=await rpc({...personal,birth_date:'2015-01-01'});assert.equal(r.reason,'DOB_REVIEW_REQUIRED');responses.push({phase:'dob-change-needs-review',response:r});
  const audit=cp.execFileSync('docker',['exec','survival_td_local-postgres-1','psql','-U','postgres','-d','nakama','-XAtq','-c',`SELECT json_build_object('audit_count',COUNT(*),'protected',BOOL_AND((to_jsonb(s)->>'read')::INT=0 AND (to_jsonb(s)->>'write')::INT=0),'revisions',json_agg((value->>'revision')::INT ORDER BY (value->>'revision')::INT)) FROM storage s WHERE user_id='${uid}'::uuid AND collection='compliance_activation' AND key LIKE 'audit:%'`],{encoding:'utf8'});
  const stats=JSON.parse(audit.trim());assert.equal(stats.audit_count,2);assert.equal(stats.protected,true);assert.deepEqual(stats.revisions,[1,2]);
