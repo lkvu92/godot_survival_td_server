@@ -1,6 +1,6 @@
 # C277 — Log, Sanity Check and Query
 
-Version: 1.188.2 | Status: IN_PROGRESS | Updated: 2026-12-21
+Version: 1.188.3 | Status: IN_PROGRESS | Updated: 2026-12-22
 
 ## P3.9.6 Settlement profiling and transaction cost
 
@@ -2499,6 +2499,7 @@ fences mutation. The client performs no local debit on failure.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.188.3 | 2026-12-22 | P3.12.3/4 local 1000 WS, 75 actors, VM and SQL contention. No wire change. |
 | 1.188.2 | 2026-12-21 | P3.12.1 reuse committed hero/inventory/meridian values for leaderboard scoring, trace Nakama VM acquisition and SQL intervals at 75 active players. No client wire change. Independent 30–60 minute run remains open. |
 | 1.188.1 | 2026-12-21 | P3.12 isolated capped soak with per-minute telemetry, concurrent backup, archive and PITR. |
 | 1.188.0 | 2026-12-21 | P3.11 opt-in block history, bounded attribution maintenance, compact storage and lifecycle rehearsal. Preserve holds, replay and PITR. |

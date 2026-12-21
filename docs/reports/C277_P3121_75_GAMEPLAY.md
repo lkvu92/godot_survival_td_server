@@ -1,5 +1,21 @@
 # P3.12.1 — 75 tài khoản kết toán đồng thời
 
+## Kết quả local 30 phút
+
+[JSON](C277_P3121_LOCAL30.json) · [30 cửa sổ từng phút](C277_P3121_LOCAL30.windows.jsonl). Từ server chạy `python tools/c277_p3121_controller.py local docs/reports/NEW_LOCAL30.json --minutes 30` với tên đầu ra mới. Bộ phát cùng host, không qua SSH. Hai node mỗi node 4 VM, 2 vCPU, 2.600 MiB. PostgreSQL và pgBackRest chung 4 vCPU, 6 GiB. Chỉ bản sao OTP mock nâng trần lưu thể lực lên 2.000 để cấp trước 936 thể lực mỗi người. Lần làm nóng trước đó bị MATCH_STAMINA_STATE_CONFLICT khi cấp vượt trần. Có thử lại đăng nhập khi khởi động gặp 503.
+
+Trong 1.800,56 giây, 500 WS và 75 tài khoản hoàn tất 11.250 trận được DB chấp nhận, 11.250 replay khớp phản hồi, 1.875 phiên quét sáu lượt, 75.000 cặp ping/list, không lỗi. 11.246 trận xong tại phút 30, bốn trận còn lại hoàn tất sau mốc. CPU host 78,3%, Nakama 2,70/4 lõi, DB 1,23/4 lõi gồm thời gian khởi tạo kết nối. p95 mở/kết toán/replay 718/615/321 ms. p95 lấy VM mở trận 267 ms, kết toán gộp replay 220 ms gồm làm nóng. SQL kết toán 94 ms gồm commit 45 ms. Vượt mục tiêu p95 và CPU Nakama 65%, vẫn xử lý đủ tải.
+
+Full 10,42 MB, incremental 42,80 MB sau khi DB nhỏ tăng dữ liệu dưới tải. Không ngoại suy tỷ lệ này sang backup ngày. WAL 75 thành công, 0 lỗi. S3 local 6/6 cặp sau xác minh và chạy bù. PITR 29,71 giây khớp 11.451 phiên gồm fixture và 75.891 dòng ledger. Chưa đối chiếu ledger riêng quanh từng replay. Đây là kết quả local, chưa nghiệm thu VPS.
+
+## Chạy với máy phát tải độc lập
+
+Từ thư mục server, dùng `python tools/c277_p3121_controller.py HOST docs/reports/C277_P3121_REMOTE30.json --minutes 30`. HOST là máy Linux được chỉ định cho thử tải, có Python 3, aiohttp, psutil, SSH cho phép chuyển tiếp ngược và hai cổng loopback 17350, 17351 còn trống. Máy điều phối chạy Docker và image chẩn đoán `c277-nakama-vmwait:3.24.2`. Độ trễ RPC bao gồm tunnel SSH. CPU container lấy trung bình từ trước khi thiết lập kết nối đến khi nhận báo cáo.
+
+Lượt 30 phút dự kiến 11.250 trận, 11.250 replay, 1.875 phiên quét và 75.000 cặp ping/list_servers. Lượt 60 phút gấp đôi. Máy phát đối chiếu phản hồi replay. Máy điều phối đếm trận đã kết toán và đối soát ledger khi PITR. Chưa kiểm tra riêng biến động ledger quanh từng replay qua mạng. Checkpoint từng phút lưu tạm trên máy phát. Mất SSH trước khi trả báo cáo có thể làm mất các checkpoint này.
+
+Đã kiểm tra cấu hình cả hai thời lượng. [Lượt thử cục bộ một phút](C277_P3121_LOCAL_SMOKE.json) thay SSH bằng tiến trình Python, dùng cụm Docker thật. Đạt 375 trận, 375 replay, 2.500 cặp phản hồi nền, 63 phiên quét, 6 cặp S3 và PITR khớp 3.185 dòng ledger. Báo cáo gốc giữ trạng thái incomplete vì bộ đếm cũ dự kiến 62 phiên quét và lịch một phút chỉ chạy full backup. Đã sửa bộ đếm theo pha tài khoản và kiểm tra lại trên dữ liệu gốc. Sau lượt này đã thêm truyền từng cửa sổ về file .windows.jsonl trên máy điều phối để giữ các phút đã nhận nếu SSH ngắt. Chưa chạy tích hợp SSH hoặc xác minh incremental trong lượt này.
+
 Ngày 21/12/2026. Hai lượt 500 WebSocket nền, 75 tài khoản gameplay, sáu vòng cách 12 giây, hai Nakama giới hạn mỗi node 2 vCPU và 2.600 MiB, PostgreSQL 4 vCPU và 6 GiB. Worker S3, full/incremental pgBackRest và PITR chạy trong từng lượt. Bộ phát tải vẫn cùng máy vật lý với các container; lượt này kéo dài khoảng 72–74 giây. Chưa đáp ứng yêu cầu 30–60 phút trên máy phát tải độc lập.
 
 Thay đổi runtime dùng `player_heroes` và `player_inventory` đã chuẩn bị trong giao dịch để tính combat power sau commit. Trước đó đường ghi bảng xếp hạng đọc lại hai bản ghi Storage ngay sau commit. Hàm tính điểm, số bản ghi bảng xếp hạng, điều kiện ghi, replay và receipt không đổi. Trường hợp thiếu bản ghi chuẩn bị vẫn dùng đường đọc Storage hiện có.

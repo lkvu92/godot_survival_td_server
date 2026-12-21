@@ -4593,6 +4593,22 @@ function createGameConfigTables(nk, logger) {
   nk.sqlExec("ALTER TABLE game_stage_levels ADD COLUMN IF NOT EXISTS gold_reward INT DEFAULT 0", []);
   nk.sqlExec("ALTER TABLE game_stage_levels ADD COLUMN IF NOT EXISTS boss_loot_table JSONB DEFAULT '[]'", []);
   nk.sqlExec(`
+        CREATE TABLE IF NOT EXISTS stage_lowest_clear_records (
+            server_id    TEXT NOT NULL,
+            generation   INT NOT NULL,
+            stage_id     TEXT NOT NULL,
+            level_id     TEXT NOT NULL,
+            lowest_power BIGINT NOT NULL,
+            user_id      TEXT NOT NULL,
+            display_name TEXT NOT NULL DEFAULT '',
+            avatar_url   TEXT NOT NULL DEFAULT 'hero_1',
+            hero_id      TEXT NOT NULL DEFAULT 'hero_1',
+            achieved_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            PRIMARY KEY (server_id, generation, stage_id, level_id)
+        )
+    `, []);
+  nk.sqlExec("ALTER TABLE stage_lowest_clear_records ADD COLUMN IF NOT EXISTS hero_id TEXT NOT NULL DEFAULT 'hero_1'", []);
+  nk.sqlExec(`
         CREATE TABLE IF NOT EXISTS game_cards (
             id              TEXT PRIMARY KEY,
             display_name    TEXT NOT NULL,
@@ -18422,7 +18438,7 @@ function economyCampaignPrepareSettlement(ctx, nk, payload) {
   };
 }
 function economyCampaignCommitSettlement(ctx, nk, plan, verdict) {
-  var _a;
+  var _a, _b, _c, _d;
   if (!plan.prepared) return plan.response;
   const prepared = plan.prepared;
   const replay = () => economyMatchSettlementReplay(ctx, nk, prepared.request.matchId, prepared.request.scope, prepared.request.report);
@@ -18464,13 +18480,14 @@ function economyCampaignCommitSettlement(ctx, nk, plan, verdict) {
     plans,
     ((_a = ctx.env) == null ? void 0 : _a.LOG_CAMPAIGN_WAVE_SHADOW_ENABLED) === "true" ? prepared.request.waveObservation : void 0
   );
+  let computedPower = null;
   if (prepared.refreshPlayerScores !== false && prepared.leaderboardProfile && typeof writePlayerLeaderboardRecords === "function") {
     try {
       const leaderboardProfile = prepared.leaderboardProfile.meridian_progress === void 0 && typeof mrdReadPlayerRows === "function" ? __spreadProps(__spreadValues({}, prepared.leaderboardProfile), { meridian_progress: mrdReadPlayerRows(nk, ctx.userId, prepared.leaderboardProfile) }) : prepared.leaderboardProfile;
       const hero = prepared.extraWrites.find((row) => row.collection === "player_heroes");
       const inventory = prepared.extraWrites.find((row) => row.collection === "player_inventory");
-      const power = hero && inventory && typeof calculatePreparedCombatPower === "function" ? calculatePreparedCombatPower(nk, ctx.userId, leaderboardProfile, readCombatPowerCatalog(nk), hero.value, inventory.value, true) : null;
-      writePlayerLeaderboardRecords(nk, ctx.userId, leaderboardProfile, String(leaderboardProfile.display_name || ""), true, 0, power, true);
+      computedPower = hero && inventory && typeof calculatePreparedCombatPower === "function" ? calculatePreparedCombatPower(nk, ctx.userId, leaderboardProfile, readCombatPowerCatalog(nk), hero.value, inventory.value, true) : null;
+      writePlayerLeaderboardRecords(nk, ctx.userId, leaderboardProfile, String(leaderboardProfile.display_name || ""), true, 0, computedPower, true);
     } catch (_lbErr) {
     }
   }
@@ -18478,6 +18495,32 @@ function economyCampaignCommitSettlement(ctx, nk, plan, verdict) {
     try {
       writeStageRunLeaderboardRecords(nk, ctx.userId, prepared.leaderboardProfile, prepared.runLeaderboard, String(prepared.leaderboardProfile.display_name || ""));
     } catch (_runLbErr) {
+    }
+  }
+  if (verdict === "accepted" && typeof maybeRecordStageLowestClear === "function") {
+    const clearObs = prepared.observations.find((row) => row.type === "specific_stage_clear");
+    if (clearObs) {
+      const profileObj = prepared.leaderboardProfile || prepared.profile.value;
+      let clearPower = extractCombatPowerScore(computedPower || (profileObj == null ? void 0 : profileObj.combat_power));
+      let clearName = String((profileObj == null ? void 0 : profileObj.display_name) || "");
+      let clearAvatar = String((profileObj == null ? void 0 : profileObj.avatar_url) || "");
+      if (clearPower <= 0 && typeof extractProfileCombatPower === "function") {
+        const info = extractProfileCombatPower(nk, ctx.userId, profileObj);
+        clearPower = info.power;
+        if (!clearName) clearName = info.displayName;
+        if (!clearAvatar) clearAvatar = info.avatarUrl;
+      }
+      maybeRecordStageLowestClear(
+        ctx,
+        null,
+        nk,
+        String(((_b = clearObs.context) == null ? void 0 : _b.stage_id) || ""),
+        String(((_c = clearObs.context) == null ? void 0 : _c.difficulty_id) || ""),
+        clearPower,
+        clearName,
+        clearAvatar,
+        String(((_d = prepared.runLeaderboard) == null ? void 0 : _d.hero_id) || "")
+      );
     }
   }
   return committed;
@@ -23856,6 +23899,7 @@ function prepareStageSettlement(ctx, nk, payload, frozenRewardInput, frozenEquip
   return result;
 }
 const awardStageProgression = (ctx, _logger, nk, payload) => {
+  var _a;
   const plan = prepareStageSettlement(ctx, nk, payload);
   if (plan.writes.some((row) => row.collection === "player_stage_runs" && row.value.match_session_id))
     return economyMatchError("MATCH_FEATURE_UNAVAILABLE");
@@ -23885,6 +23929,21 @@ const awardStageProgression = (ctx, _logger, nk, payload) => {
       writeStageRunLeaderboardRecords(nk, ctx.userId, plan.leaderboardProfile, plan.runLeaderboard, String(plan.leaderboardProfile.display_name || ""));
     } catch (_runLbErr) {
     }
+  }
+  if (clear && plan.writes.length && typeof maybeRecordStageLowestClear === "function") {
+    const profileObj = plan.leaderboardProfile || {};
+    const info = typeof extractProfileCombatPower === "function" ? extractProfileCombatPower(nk, ctx.userId, Object.keys(profileObj).length ? profileObj : null) : { power: 0, displayName: "", avatarUrl: "" };
+    maybeRecordStageLowestClear(
+      ctx,
+      _logger,
+      nk,
+      String(clear.context.stage_id || ""),
+      String(clear.context.difficulty_id || ""),
+      info.power,
+      info.displayName,
+      info.avatarUrl,
+      String(((_a = plan.runLeaderboard) == null ? void 0 : _a.hero_id) || "")
+    );
   }
   return plan.response;
 };
@@ -36166,6 +36225,208 @@ const rpcAdminHistoryAuditList = (ctx, _logger, nk, payload) => {
   });
 };
 
+const STAGE_LOWEST_LIST_TTL_MS = 3e4;
+const stageLowestPowerCache = {};
+const stageLowestListCache = {};
+let stageLowestTableReady = false;
+function ensureStageLowestClearTable(nk) {
+  if (stageLowestTableReady) return;
+  nk.sqlExec(`
+        CREATE TABLE IF NOT EXISTS stage_lowest_clear_records (
+            server_id    TEXT NOT NULL,
+            generation   INT NOT NULL,
+            stage_id     TEXT NOT NULL,
+            level_id     TEXT NOT NULL,
+            lowest_power BIGINT NOT NULL,
+            user_id      TEXT NOT NULL,
+            display_name TEXT NOT NULL DEFAULT '',
+            avatar_url   TEXT NOT NULL DEFAULT 'hero_1',
+            hero_id      TEXT NOT NULL DEFAULT 'hero_1',
+            achieved_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            PRIMARY KEY (server_id, generation, stage_id, level_id)
+        )
+    `, []);
+  nk.sqlExec("ALTER TABLE stage_lowest_clear_records ADD COLUMN IF NOT EXISTS hero_id TEXT NOT NULL DEFAULT 'hero_1'", []);
+  stageLowestTableReady = true;
+}
+function stageLowestScopeKey(serverId, generation) {
+  return `${serverId}:g${generation}`;
+}
+function stageLowestRecordKey(serverId, generation, stageId, levelId) {
+  return `${serverId}:g${generation}:${stageId}:${levelId}`;
+}
+function extractCombatPowerScore(raw) {
+  if (typeof raw === "number" && isFinite(raw)) {
+    return Math.floor(raw);
+  }
+  if (!raw || typeof raw !== "object") return 0;
+  const obj = raw;
+  if (typeof obj.score === "number" && isFinite(obj.score)) {
+    return Math.floor(obj.score);
+  }
+  if (typeof obj.total === "number" && isFinite(obj.total)) {
+    return Math.floor(obj.total);
+  }
+  if (typeof obj.power === "number" && isFinite(obj.power)) {
+    return Math.floor(obj.power);
+  }
+  if (obj.combat_power !== void 0) {
+    return extractCombatPowerScore(obj.combat_power);
+  }
+  return 0;
+}
+function extractProfileCombatPower(nk, userId, profileHint) {
+  let profile = profileHint && typeof profileHint === "object" ? profileHint : {};
+  if (!profileHint) {
+    try {
+      const rows = nk.storageRead([{ collection: "player_profiles", key: "main", userId }]);
+      if (rows.length && rows[0].value && typeof rows[0].value === "object") {
+        profile = rows[0].value;
+      }
+    } catch (_e) {
+    }
+  }
+  let power = extractCombatPowerScore(profile.combat_power);
+  if (power <= 0 && typeof readCombatPowerCatalog === "function" && typeof readPlayerCombatPower === "function") {
+    try {
+      const catalog = readCombatPowerCatalog(nk);
+      const computed = readPlayerCombatPower(nk, userId, profile, catalog, true);
+      power = extractCombatPowerScore(computed);
+    } catch (_e) {
+    }
+  }
+  let displayName = String(profile.display_name || "").trim();
+  let avatarUrl = String(profile.avatar_url || "").trim();
+  if ((!displayName || !avatarUrl) && typeof nk.usersGetId === "function") {
+    try {
+      const users = nk.usersGetId([userId]);
+      if (users && users.length) {
+        const u = users[0];
+        if (!displayName) displayName = String(u.displayName || u.username || "").trim();
+        if (!avatarUrl) avatarUrl = String(u.avatarUrl || "").trim();
+      }
+    } catch (_e) {
+    }
+  }
+  if (!displayName) displayName = "\u0110\u1EA1o H\u1EEFu";
+  if (!avatarUrl) avatarUrl = "hero_1";
+  return { power, displayName, avatarUrl };
+}
+function maybeRecordStageLowestClear(ctx, logger, nk, stageId, levelId, heroPower, displayNameHint, avatarUrlHint, heroIdHint) {
+  try {
+    if (!ctx || !ctx.userId) return;
+    const sid = String(stageId || "").trim();
+    const lid = String(levelId || "").trim();
+    if (!sid || !lid || sid === "stage_0_admin_test" || sid === "stage_0_admin_performance") return;
+    const charCtx = typeof characterContext === "function" ? characterContext(nk) : null;
+    if (!charCtx || !charCtx.serverId || !Number.isSafeInteger(charCtx.generation) || charCtx.generation < 1) {
+      return;
+    }
+    const power = Math.floor(Number(heroPower || 0));
+    if (!isFinite(power) || power <= 0) return;
+    const cacheKey = stageLowestRecordKey(charCtx.serverId, charCtx.generation, sid, lid);
+    const cached = stageLowestPowerCache[cacheKey];
+    if (cached && cached > 0 && power >= cached) {
+      return;
+    }
+    let displayName = String(displayNameHint || "").trim();
+    let avatarUrl = String(avatarUrlHint || "").trim();
+    if ((!displayName || !avatarUrl) && typeof nk.usersGetId === "function") {
+      try {
+        const users = nk.usersGetId([ctx.userId]);
+        if (users && users.length) {
+          if (!displayName) displayName = String(users[0].displayName || users[0].username || "").trim();
+          if (!avatarUrl) avatarUrl = String(users[0].avatarUrl || "").trim();
+        }
+      } catch (_e) {
+      }
+    }
+    if (!displayName) displayName = "\u0110\u1EA1o H\u1EEFu";
+    if (!avatarUrl) avatarUrl = "hero_1";
+    const heroId = String(heroIdHint || "").trim() || avatarUrl || "hero_1";
+    const rows = nk.sqlQuery(
+      `INSERT INTO stage_lowest_clear_records
+                (server_id, generation, stage_id, level_id, lowest_power, user_id, display_name, avatar_url, hero_id, achieved_at)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW())
+             ON CONFLICT (server_id, generation, stage_id, level_id) DO UPDATE
+             SET lowest_power = EXCLUDED.lowest_power,
+                 user_id      = EXCLUDED.user_id,
+                 display_name = EXCLUDED.display_name,
+                 avatar_url   = EXCLUDED.avatar_url,
+                 hero_id      = EXCLUDED.hero_id,
+                 achieved_at  = NOW()
+             WHERE EXCLUDED.lowest_power < stage_lowest_clear_records.lowest_power
+             RETURNING lowest_power`,
+      [charCtx.serverId, charCtx.generation, sid, lid, power, ctx.userId, displayName, avatarUrl, heroId]
+    );
+    const scopeKey = stageLowestScopeKey(charCtx.serverId, charCtx.generation);
+    if (rows && rows.length) {
+      stageLowestPowerCache[cacheKey] = Number(rows[0].lowest_power || power);
+      delete stageLowestListCache[scopeKey];
+    } else {
+      const existing = nk.sqlQuery(
+        `SELECT lowest_power FROM stage_lowest_clear_records
+                 WHERE server_id = $1 AND generation = $2 AND stage_id = $3 AND level_id = $4`,
+        [charCtx.serverId, charCtx.generation, sid, lid]
+      );
+      if (existing && existing.length) {
+        const dbLowest = Math.floor(Number(existing[0].lowest_power || 0));
+        if (dbLowest > 0) stageLowestPowerCache[cacheKey] = dbLowest;
+      }
+    }
+  } catch (err) {
+    if (logger && typeof logger.warn === "function") {
+      logger.warn("stage_lowest_clear record failed: %s", String(err));
+    }
+  }
+}
+const rpcGetStageLowestClears = (_ctx, logger, nk, _payload) => {
+  try {
+    const charCtx = typeof characterContext === "function" ? characterContext(nk) : null;
+    if (!charCtx || !charCtx.serverId || !Number.isSafeInteger(charCtx.generation) || charCtx.generation < 1) {
+      return JSON.stringify({ ok: true, records: {} });
+    }
+    const scopeKey = stageLowestScopeKey(charCtx.serverId, charCtx.generation);
+    const now = Date.now();
+    const cachedList = stageLowestListCache[scopeKey];
+    if (cachedList && cachedList.expiresAt > now) {
+      return JSON.stringify({ ok: true, records: cachedList.records });
+    }
+    const rows = nk.sqlQuery(
+      `SELECT stage_id, level_id, lowest_power, user_id, display_name, avatar_url, hero_id
+             FROM stage_lowest_clear_records
+             WHERE server_id = $1 AND generation = $2`,
+      [charCtx.serverId, charCtx.generation]
+    );
+    const records = {};
+    for (const row of rows || []) {
+      const sid = String(row.stage_id || "");
+      const lid = String(row.level_id || "");
+      const lowestPower = Math.floor(Number(row.lowest_power || 0));
+      if (!sid || !lid || lowestPower <= 0) continue;
+      const avatarUrl = String(row.avatar_url || "hero_1");
+      records[`${sid}:${lid}`] = {
+        lowest_power: lowestPower,
+        user_id: String(row.user_id || ""),
+        display_name: String(row.display_name || "\u0110\u1EA1o H\u1EEFu"),
+        avatar_url: avatarUrl,
+        hero_id: String(row.hero_id || avatarUrl || "hero_1")
+      };
+      stageLowestPowerCache[stageLowestRecordKey(charCtx.serverId, charCtx.generation, sid, lid)] = lowestPower;
+    }
+    stageLowestListCache[scopeKey] = {
+      expiresAt: now + STAGE_LOWEST_LIST_TTL_MS,
+      records
+    };
+    return JSON.stringify({ ok: true, records });
+  } catch (err) {
+    if (logger && typeof logger.warn === "function") {
+      logger.warn("get_stage_lowest_clears failed: %s", String(err));
+    }
+    return JSON.stringify({ ok: true, records: {} });
+  }
+};
+
 var __defProp = Object.defineProperty;
 var __getOwnPropSymbols = Object.getOwnPropertySymbols;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
@@ -37279,6 +37540,9 @@ function linkedRpc_event_claim(ctx, logger, nk, payload) {
 function linkedRpc_start_stage(ctx, logger, nk, payload) {
   return accountGuardedRpc("start_stage", gatedStartStage)(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
+function linkedRpc_get_stage_lowest_clears(ctx, logger, nk, payload) {
+  return accountGuardedRpc("get_stage_lowest_clears", rpcGetStageLowestClears)(ctx, logger, nk, payload);
+}
 function linkedRpc_resume_match_session(_ctx, _logger, _nk, _payload) {
   return JSON.stringify({ success: false, code: "MATCH_RESUME_DISABLED" });
 }
@@ -37464,6 +37728,12 @@ function InitModule(ctx, logger, nk, initializer) {
   var _a, _b, _c, _d;
   const schemaBootstrap = ((_a = ctx.env) == null ? void 0 : _a.DB_SCHEMA_BOOTSTRAP_ENABLED) !== "false";
   if (schemaBootstrap) createSupportTables(nk);
+  if (schemaBootstrap) {
+    try {
+      ensureStageLowestClearTable(nk);
+    } catch (_e) {
+    }
+  }
   initializer.registerRpc("support_create", diagnosticRpc_support_create);
   initializer.registerRpc("support_list", diagnosticRpc_support_list);
   initializer.registerRpc("support_get", diagnosticRpc_support_get);
@@ -37779,6 +38049,7 @@ function InitModule(ctx, logger, nk, initializer) {
   initializer.registerRpc("event_list", linkedRpc_event_list);
   initializer.registerRpc("event_claim", linkedRpc_event_claim);
   initializer.registerRpc("start_stage", linkedRpc_start_stage);
+  initializer.registerRpc("get_stage_lowest_clears", linkedRpc_get_stage_lowest_clears);
   initializer.registerRpc("resume_match_session", linkedRpc_resume_match_session);
   initializer.registerRpc("save_match_checkpoint", linkedRpc_save_match_checkpoint);
   initializer.registerRpc("upgrade_element", linkedRpc_upgrade_element);

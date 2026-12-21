@@ -1145,6 +1145,9 @@ function linkedRpc_event_claim(ctx: nkruntime.Context, logger: nkruntime.Logger,
 function linkedRpc_start_stage(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return accountGuardedRpc("start_stage", gatedStartStage)(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
+function linkedRpc_get_stage_lowest_clears(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return accountGuardedRpc("get_stage_lowest_clears", rpcGetStageLowestClears)(ctx, logger, nk, payload);
+}
 function linkedRpc_resume_match_session(_ctx:nkruntime.Context,_logger:nkruntime.Logger,_nk:nkruntime.Nakama,_payload:string):string {
  return JSON.stringify({success:false,code:'MATCH_RESUME_DISABLED'});
 }
@@ -1323,6 +1326,9 @@ function InitModule(
 ): void {
     const schemaBootstrap = ctx.env?.DB_SCHEMA_BOOTSTRAP_ENABLED !== 'false';
     if (schemaBootstrap) createSupportTables(nk);
+    if (schemaBootstrap) {
+        try { ensureStageLowestClearTable(nk); } catch (_e) {}
+    }
     initializer.registerRpc('support_create', diagnosticRpc_support_create);
     initializer.registerRpc('support_list', diagnosticRpc_support_list);
     initializer.registerRpc('support_get', diagnosticRpc_support_get);
@@ -1647,6 +1653,7 @@ function InitModule(
     initializer.registerRpc("event_list", linkedRpc_event_list);
     initializer.registerRpc("event_claim", linkedRpc_event_claim);
     initializer.registerRpc("start_stage", linkedRpc_start_stage);
+    initializer.registerRpc("get_stage_lowest_clears", linkedRpc_get_stage_lowest_clears);
     initializer.registerRpc("resume_match_session", linkedRpc_resume_match_session);
     initializer.registerRpc("save_match_checkpoint", linkedRpc_save_match_checkpoint);
     initializer.registerRpc("upgrade_element", linkedRpc_upgrade_element);

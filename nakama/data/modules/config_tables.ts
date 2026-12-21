@@ -250,6 +250,24 @@ function createGameConfigTables(nk: nkruntime.Nakama, logger: nkruntime.Logger) 
 	nk.sqlExec("ALTER TABLE game_stage_levels ADD COLUMN IF NOT EXISTS gold_reward INT DEFAULT 0", []);
     nk.sqlExec("ALTER TABLE game_stage_levels ADD COLUMN IF NOT EXISTS boss_loot_table JSONB DEFAULT '[]'", []);
 
+    // ── stage lowest clear records (per server_id & generation) ──
+    nk.sqlExec(`
+        CREATE TABLE IF NOT EXISTS stage_lowest_clear_records (
+            server_id    TEXT NOT NULL,
+            generation   INT NOT NULL,
+            stage_id     TEXT NOT NULL,
+            level_id     TEXT NOT NULL,
+            lowest_power BIGINT NOT NULL,
+            user_id      TEXT NOT NULL,
+            display_name TEXT NOT NULL DEFAULT '',
+            avatar_url   TEXT NOT NULL DEFAULT 'hero_1',
+            hero_id      TEXT NOT NULL DEFAULT 'hero_1',
+            achieved_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            PRIMARY KEY (server_id, generation, stage_id, level_id)
+        )
+    `, []);
+    nk.sqlExec("ALTER TABLE stage_lowest_clear_records ADD COLUMN IF NOT EXISTS hero_id TEXT NOT NULL DEFAULT 'hero_1'", []);
+
     // ── cards ──
     nk.sqlExec(`
         CREATE TABLE IF NOT EXISTS game_cards (

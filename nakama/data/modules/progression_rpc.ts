@@ -4735,6 +4735,21 @@ const awardStageProgression:nkruntime.RpcFunction=(ctx,_logger,nk,payload):strin
     if(plan.leaderboardProfile&&plan.runLeaderboard&&typeof writeStageRunLeaderboardRecords==='function'){
         try{writeStageRunLeaderboardRecords(nk,ctx.userId,plan.leaderboardProfile,plan.runLeaderboard,String(plan.leaderboardProfile.display_name||''));}catch(_runLbErr){}
     }
+    if(clear&&plan.writes.length&&typeof maybeRecordStageLowestClear==='function'){
+        const profileObj=(plan.leaderboardProfile||{}) as Record<string,unknown>;
+        const info=typeof extractProfileCombatPower==='function'
+            ? extractProfileCombatPower(nk,ctx.userId,Object.keys(profileObj).length?profileObj:null)
+            : {power:0,displayName:'',avatarUrl:''};
+        maybeRecordStageLowestClear(
+            ctx,_logger,nk,
+            String(clear.context.stage_id||''),
+            String(clear.context.difficulty_id||''),
+            info.power,
+            info.displayName,
+            info.avatarUrl,
+            String(plan.runLeaderboard?.hero_id||'')
+        );
+    }
     return plan.response;
 };
 

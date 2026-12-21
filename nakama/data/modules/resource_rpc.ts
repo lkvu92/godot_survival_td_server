@@ -2264,6 +2264,7 @@ function economyCampaignCommitSettlement(ctx:nkruntime.Context,nk:nkruntime.Naka
     const committed=economyMatchSettlementCommit(ctx,nk,prepared.request,verdict,prepared.profile.version as string,
         prepared.profile.value,JSON.parse(plan.response),prepared.extraWrites,plans,
         ctx.env?.LOG_CAMPAIGN_WAVE_SHADOW_ENABLED==='true'?prepared.request.waveObservation:undefined);
+    let computedPower: any = null;
     if(prepared.refreshPlayerScores!==false&&prepared.leaderboardProfile&&typeof writePlayerLeaderboardRecords==='function'){
         try{
             const leaderboardProfile=prepared.leaderboardProfile.meridian_progress===undefined&&typeof mrdReadPlayerRows==='function'
@@ -2271,13 +2272,37 @@ function economyCampaignCommitSettlement(ctx:nkruntime.Context,nk:nkruntime.Naka
                 : prepared.leaderboardProfile;
             const hero=prepared.extraWrites.find(row=>row.collection==='player_heroes');
             const inventory=prepared.extraWrites.find(row=>row.collection==='player_inventory');
-            const power=hero&&inventory&&typeof calculatePreparedCombatPower==='function'
+            computedPower=hero&&inventory&&typeof calculatePreparedCombatPower==='function'
                 ? calculatePreparedCombatPower(nk,ctx.userId,leaderboardProfile,readCombatPowerCatalog(nk),hero.value,inventory.value,true):null;
-            writePlayerLeaderboardRecords(nk,ctx.userId,leaderboardProfile,String(leaderboardProfile.display_name||''),true,0,power,true);
+            writePlayerLeaderboardRecords(nk,ctx.userId,leaderboardProfile,String(leaderboardProfile.display_name||''),true,0,computedPower,true);
         }catch(_lbErr){}
     }
     if(prepared.leaderboardProfile&&prepared.runLeaderboard&&typeof writeStageRunLeaderboardRecords==='function'){
         try{writeStageRunLeaderboardRecords(nk,ctx.userId,prepared.leaderboardProfile,prepared.runLeaderboard,String(prepared.leaderboardProfile.display_name||''));}catch(_runLbErr){}
+    }
+    if(verdict==='accepted'&&typeof maybeRecordStageLowestClear==='function'){
+        const clearObs=prepared.observations.find(row=>row.type==='specific_stage_clear');
+        if(clearObs){
+            const profileObj=(prepared.leaderboardProfile||prepared.profile.value) as Record<string,unknown>;
+            let clearPower=extractCombatPowerScore(computedPower||profileObj?.combat_power);
+            let clearName=String(profileObj?.display_name||'');
+            let clearAvatar=String(profileObj?.avatar_url||'');
+            if(clearPower<=0&&typeof extractProfileCombatPower==='function'){
+                const info=extractProfileCombatPower(nk,ctx.userId,profileObj);
+                clearPower=info.power;
+                if(!clearName)clearName=info.displayName;
+                if(!clearAvatar)clearAvatar=info.avatarUrl;
+            }
+            maybeRecordStageLowestClear(
+                ctx,null,nk,
+                String(clearObs.context?.stage_id||''),
+                String(clearObs.context?.difficulty_id||''),
+                clearPower,
+                clearName,
+                clearAvatar,
+                String(prepared.runLeaderboard?.hero_id||'')
+            );
+        }
     }
     return committed;
 }
