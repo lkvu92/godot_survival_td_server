@@ -2789,7 +2789,7 @@ function thienDaoRules(nk) {
   const lawValid = !combat.than_luan || Number.isSafeInteger(combat.than_luan.level) && combat.than_luan.level >= 1 && combat.than_luan.level <= 100 && typeof combat.than_luan.aura_id === "string" && combat.than_luan.aura_id.length > 0 && ["persistent_damage_reduction", "dot_damage_reduction", "control_duration_reduction"].every((k) => typeof lawStats[k] === "number" && Number.isFinite(lawStats[k]) && lawStats[k] >= 0 && lawStats[k] <= 0.95);
   const skillLevelValid = combat.skill_level === void 0 || Number.isSafeInteger(combat.skill_level) && combat.skill_level >= 1 && combat.skill_level <= 5;
   const skillLevelsValid = Array.isArray(combat.skills) && combat.skills.every((s) => s.levels === void 0 || Array.isArray(s.levels) && s.levels.length === 5 && s.levels.every((row, idx) => row && row.level === idx + 1));
-  if (rules.version !== 1 || rules.season_id !== "season_1" || rules.boss_id !== "thien_dao_ha_gioi" || rules.boss_level !== 100 || gate.user_level !== 99 || !Number.isSafeInteger(gate.ascension_exp_required) || gate.ascension_exp_required < 1 || gate.ascension_progress_bps !== 9999 || quota.base !== 3 || quota.timezone !== "Asia/Ho_Chi_Minh" || !Array.isArray(bonuses) || bonuses.length !== 13 || bonuses[0] !== 0 || bonuses.some((v, i) => !Number.isSafeInteger(v) || v < 0 || v > 97 || i > 0 && v < bonuses[i - 1]) || !Number.isSafeInteger(combat.arena_duration_seconds) || combat.arena_duration_seconds < 60 || combat.arena_duration_seconds > 600 || !Number.isSafeInteger(combat.shared_max_hp) || combat.shared_max_hp < 1 || combat.shared_max_hp > Number.MAX_SAFE_INTEGER || !Number.isSafeInteger(combat.regen_hp_per_second) || combat.regen_hp_per_second < 0 || combat.regen_hp_per_second > combat.shared_max_hp / 3600 || !Array.isArray(combat.defensive_elements) || combat.defensive_elements.length !== 5 || combat.defensive_elements.some((v, i) => v !== elements[i]) || !Array.isArray(combat.skills) || combat.skills.length !== 6 || combat.skills.some((v, i) => !v || v.slot !== "s" + i || !elements.includes(v.element) && v.element !== "neutral") || !lawValid || !skillLevelValid || !skillLevelsValid || enrage.starts_after_seconds !== 90 || !Number.isSafeInteger(enrage.ramp_interval_seconds) || enrage.ramp_interval_seconds < 5 || enrage.ramp_interval_seconds > 60 || !Number.isSafeInteger(enrage.resistance_per_step_bps) || enrage.resistance_per_step_bps < 0 || !Number.isSafeInteger(enrage.max_resistance_bps) || enrage.max_resistance_bps < 0 || enrage.max_resistance_bps > 9e3 || enrage.resistance_per_step_bps > enrage.max_resistance_bps || !Number.isSafeInteger(benefits.exp_multiplier_bps) || benefits.exp_multiplier_bps <= 1e4 || benefits.exp_multiplier_bps > 1e5 || benefits.level_cap !== 200 || benefits.heavenly_map !== true || typeof benefits.heavenly_heroes !== "boolean" || !reference.level_100_attributes || !["hp", "atk", "def"].every((k) => Number.isSafeInteger(reference.level_100_attributes[k]) && reference.level_100_attributes[k] > 0) || !Number.isFinite(reference.level_100_attributes.crit_rate) || reference.level_100_attributes.crit_rate < 0 || reference.level_100_attributes.crit_rate > 1 || !Number.isFinite(reference.level_100_attributes.crit_damage) || reference.level_100_attributes.crit_damage < 1 || reference.level_100_attributes.crit_damage > 10 || !Number.isFinite(reference.level_100_attributes.dodge_rate) || reference.level_100_attributes.dodge_rate < 0 || reference.level_100_attributes.dodge_rate > 0.6 || reference.level_100_attributes.regen_percent_per_10s !== 0 || !Number.isFinite(reference.level_100_attributes.move_speed) || reference.level_100_attributes.move_speed < 0 || reference.level_100_attributes.move_speed > 1e3)
+  if (rules.version !== 1 || rules.season_id !== "season_1" || rules.boss_id !== "thien_dao_ha_gioi" || rules.boss_level !== 100 || gate.user_level !== 99 || !Number.isSafeInteger(gate.ascension_exp_required) || gate.ascension_exp_required < 1 || gate.ascension_progress_bps !== 9999 || quota.base !== 3 || quota.timezone !== "Asia/Ho_Chi_Minh" || !Array.isArray(bonuses) || bonuses.length !== 13 || bonuses[0] !== 0 || bonuses.some((v, i) => !Number.isSafeInteger(v) || v < 0 || v > 97 || i > 0 && v < bonuses[i - 1]) || !Number.isSafeInteger(combat.arena_duration_seconds) || combat.arena_duration_seconds < 60 || combat.arena_duration_seconds > 600 || !Number.isSafeInteger(combat.shared_max_hp) || combat.shared_max_hp < 1 || combat.shared_max_hp > Number.MAX_SAFE_INTEGER || !Number.isSafeInteger(combat.regen_hp_per_second) || combat.regen_hp_per_second < 0 || combat.regen_hp_per_second > combat.shared_max_hp / 3600 || !Array.isArray(combat.defensive_elements) || combat.defensive_elements.length !== 5 || combat.defensive_elements.some((v, i) => v !== elements[i]) || !Array.isArray(combat.skills) || combat.skills.length !== 6 || combat.skills.some((v, i) => !v || v.slot !== "s" + i || !elements.includes(v.element) && v.element !== "neutral") || !lawValid || !skillLevelValid || !skillLevelsValid || !Number.isSafeInteger(enrage.starts_after_seconds) || enrage.starts_after_seconds < 30 || enrage.starts_after_seconds > 300 || !Number.isSafeInteger(enrage.ramp_interval_seconds) || enrage.ramp_interval_seconds < 5 || enrage.ramp_interval_seconds > 60 || !Number.isSafeInteger(enrage.resistance_per_step_bps) || enrage.resistance_per_step_bps < 0 || !Number.isSafeInteger(enrage.max_resistance_bps) || enrage.max_resistance_bps < 0 || enrage.max_resistance_bps > 9e3 || enrage.resistance_per_step_bps > enrage.max_resistance_bps || !Number.isSafeInteger(benefits.exp_multiplier_bps) || benefits.exp_multiplier_bps <= 1e4 || benefits.exp_multiplier_bps > 1e5 || benefits.level_cap !== 200 || benefits.heavenly_map !== true || typeof benefits.heavenly_heroes !== "boolean" || !reference.level_100_attributes || !["hp", "atk", "def"].every((k) => Number.isSafeInteger(reference.level_100_attributes[k]) && reference.level_100_attributes[k] > 0) || !Number.isFinite(reference.level_100_attributes.crit_rate) || reference.level_100_attributes.crit_rate < 0 || reference.level_100_attributes.crit_rate > 1 || !Number.isFinite(reference.level_100_attributes.crit_damage) || reference.level_100_attributes.crit_damage < 1 || reference.level_100_attributes.crit_damage > 10 || !Number.isFinite(reference.level_100_attributes.dodge_rate) || reference.level_100_attributes.dodge_rate < 0 || reference.level_100_attributes.dodge_rate > 0.6 || reference.level_100_attributes.regen_percent_per_10s !== 0 || !Number.isFinite(reference.level_100_attributes.move_speed) || reference.level_100_attributes.move_speed < 0 || reference.level_100_attributes.move_speed > 1e3)
     throw Error("THIEN_DAO_CONFIG_INVALID");
   nk.__c308Rules = rules;
   return rules;
@@ -3191,7 +3191,7 @@ function verifyThienDaoEnvelopeReport(fightRow, report) {
   const combat = snapshot == null ? void 0 : snapshot.boss_combat;
   const sharedMax = Number(snapshot == null ? void 0 : snapshot.shared_max_hp);
   const wallElapsed = Number(fightRow == null ? void 0 : fightRow.server_elapsed_ms);
-  const duration = Math.min(18e4, Number(combat == null ? void 0 : combat.arena_duration_seconds) * 1e3);
+  const duration = Math.min(6e5, Number((combat == null ? void 0 : combat.arena_duration_seconds) || 300) * 1e3);
   if (!baseAttrs || !boss || !combat || !Number.isSafeInteger(sharedMax) || sharedMax < 1 || !Number.isSafeInteger(wallElapsed) || wallElapsed < 0 || !Number.isFinite(duration) || duration < 1e3)
     return reject("ENVELOPE_SNAPSHOT_UNAVAILABLE");
   const attrs = Object.assign({}, baseAttrs);
@@ -3242,7 +3242,7 @@ function verifyThienDaoEnvelopeReport(fightRow, report) {
   if (!Number.isSafeInteger(report.boss_hp_end) || report.boss_hp_end < 0 || !Number.isSafeInteger(report.player_hp_end) || report.player_hp_end < 0 || report.player_hp_end > Math.ceil(Number(attrs.hp) * 3) || report.boss_hp_end !== Math.max(0, Math.round(Number(boss.hp)) - report.claimed_damage) || report.result === "win" && report.boss_hp_end !== 0 || report.result === "loss" && report.player_hp_end !== 0 || report.result === "timeout" && report.elapsed_ms < duration - 1e3)
     return reject("ENVELOPE_HP_MISMATCH");
   const buckets = report.damage_buckets, casts = report.hero_casts, talismans = report.talisman_casts;
-  if (!Array.isArray(buckets) || buckets.length > 19 || !Array.isArray(casts) || casts.length > 32 || !Array.isArray(talismans) || talismans.length > 100 || !Number.isSafeInteger(report.basic_attacks) || report.basic_attacks < 0 || report.basic_attacks > 4096)
+  if (!Array.isArray(buckets) || buckets.length > 31 || !Array.isArray(casts) || casts.length > 64 || !Array.isArray(talismans) || talismans.length > 150 || !Number.isSafeInteger(report.basic_attacks) || report.basic_attacks < 0 || report.basic_attacks > 8192)
     return reject("INVALID_ENVELOPE_SCHEMA");
   let total = 0, basicHits = 0, otherHits = 0, previousBucket = -1;
   for (const row of buckets) {
@@ -3369,7 +3369,7 @@ function verifyThienDaoFinishReport(fightRow, report) {
   }
   const snapshot = (fightRow == null ? void 0 : fightRow.snapshot) ? parseJsonb(fightRow.snapshot) : null;
   const combat = (snapshot == null ? void 0 : snapshot.boss_combat) || {};
-  const maxDurationMs = (Number(combat.arena_duration_seconds || 180) + 15) * 1e3;
+  const maxDurationMs = (Number(combat.arena_duration_seconds || 300) + 15) * 1e3;
   if (report.elapsed_ms > maxDurationMs) {
     return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["ELAPSED_OUT_OF_BOUNDS"] };
   }
@@ -3576,7 +3576,7 @@ function verifyThienDaoFinishReport(fightRow, report) {
   const bossAttrs = (snapshot == null ? void 0 : snapshot.boss_attributes) || null;
   const hasEnvelope = Boolean(snapshot && buildAttrs && bossAttrs);
   const enrage = combat.enrage || {};
-  const enrageStartMs = Number((_m = enrage.starts_after_seconds) != null ? _m : 90) * 1e3;
+  const enrageStartMs = Number((_m = enrage.starts_after_seconds) != null ? _m : 180) * 1e3;
   const rampMs = Math.max(1e3, Number((_n = enrage.ramp_interval_seconds) != null ? _n : 15) * 1e3);
   const stepBps = Math.max(0, Number((_o = enrage.resistance_per_step_bps) != null ? _o : 500));
   const maxEnrageBps = Math.max(0, Number((_p = enrage.max_resistance_bps) != null ? _p : 5e3));
@@ -3644,7 +3644,7 @@ function verifyThienDaoFinishReport(fightRow, report) {
     expectedBossHp = event.post_local_hp;
     if (hasEnvelope) {
       const steps = event.t_ms > enrageStartMs ? Math.floor((event.t_ms - enrageStartMs) / rampMs) : 0;
-      const enragePdr = Math.min(maxEnrageBps, steps * stepBps) / 1e4;
+      const enragePdr = enrageStartMs >= 18e4 ? 0 : Math.min(maxEnrageBps, steps * stepBps) / 1e4;
       const totalPdr = Math.min(0.95, thanLuanPdr + s5BasePdr + enragePdr);
       const singleHitCeiling = Math.ceil(heroAtk * 35 * critMult * 2.5 * defMit * (1 - totalPdr)) + 100;
       if (event.damage > singleHitCeiling) {
@@ -4738,8 +4738,11 @@ function createGameConfigTables(nk, logger) {
   logger.info("Game config tables created/verified.");
 }
 const BOOTSTRAP_SETTING_DESCRIPTIONS = {
-  "game_play.boss_enrage_after_sec": "Th\u1EDDi gian (gi\xE2y) t\u1EEB l\xFAc Boss xu\u1EA5t hi\u1EC7n \u0111\u1EBFn khi k\xEDch ho\u1EA1t tr\u1EA1ng th\xE1i Cu\u1ED3ng N\u1ED9 (ch\u1EC9 \xE1p d\u1EE5ng cho m\xE0n non-v2)",
-  "game_play.boss_enrage_hero_atk_per_sec": "H\u1EC7 s\u1ED1 t\u0103ng ATK cho Boss m\u1ED7i gi\xE2y sau khi Cu\u1ED3ng N\u1ED9, nh\xE2n theo ATK hi\u1EC7n t\u1EA1i c\u1EE7a Hero (0.01 = +1%/gi\xE2y; m\xE0n non-v2)",
+  "game_play.boss_enrage_after_sec": "Th\u1EDDi gian (gi\xE2y) t\u1EEB l\xFAc Boss xu\u1EA5t hi\u1EC7n \u0111\u1EBFn khi k\xEDch ho\u1EA1t tr\u1EA1ng th\xE1i Cu\u1ED3ng N\u1ED9 (m\u1EB7c \u0111\u1ECBnh 180s cho m\u1ECDi Boss)",
+  "game_play.boss_enrage_hero_atk_per_sec": "[Legacy] H\u1EC7 s\u1ED1 c\u0169; hi\u1EC7n d\xF9ng boss_enrage_atk_pct_per_sec (t\u0103ng % Base ATK Boss m\u1ED7i gi\xE2y)",
+  "game_play.boss_enrage_atk_pct_per_sec": "H\u1EC7 s\u1ED1 t\u0103ng Base ATK Boss m\u1ED7i gi\xE2y sau khi Cu\u1ED3ng N\u1ED9 (0.01 = +1%/gi\xE2y)",
+  "game_play.boss_enrage_cc_resist_per_sec": "H\u1EC7 s\u1ED1 t\u0103ng kh\xE1ng hi\u1EC7u \u1EE9ng kh\u1ED1ng ch\u1EBF cho Boss m\u1ED7i gi\xE2y sau khi Cu\u1ED3ng N\u1ED9 (0.01 = +1%/gi\xE2y, tr\u1EA7n 100%)",
+  "game_play.boss_time_limit_sec": "Gi\u1EDBi h\u1EA1n th\u1EDDi gian (gi\xE2y) c\u1EE7a wave Boss / tr\u1EADn PK (m\u1EB7c \u0111\u1ECBnh 300s = 5 ph\xFAt)",
   "game_play.element_upgrade_stones": "[Legacy/Migration] B\u1EA3ng s\u1ED1 l\u01B0\u1EE3ng \u0111\xE1 n\xE2ng c\u1EA5p linh c\u0103n c\u0169 theo b\u1EADc; hi\u1EC7n ch\u1EC9 d\xF9ng cho script migration, gameplay \u0111\u1ECDc t\u1EEB game_spirit_root_levels",
   "game_play.exp_to_level": "[Legacy/Migration] B\u1EA3ng EXP t\xEDch l\u0169y theo c\u1EA5p c\u0169 (51 m\u1ED1c); hi\u1EC7n ch\u1EC9 d\xF9ng \u0111\u1EC3 quy \u0111\u1ED5i d\u1EEF li\u1EC7u legacy sang progression.persistent_leveling",
   "game_play.regular_wave_warning_delay_sec": "Th\u1EDDi gian \xE2n h\u1EA1n (gi\xE2y) \u0111\u1EBFm ng\u01B0\u1EE3c sau khi hi\u1EC7n c\u1EA3nh b\xE1o timeout wave th\u01B0\u1EDDng tr\u01B0\u1EDBc khi t\u1EF1 \u0111\u1ED9ng \xE9p sang wave ti\u1EBFp theo",
@@ -4823,8 +4826,11 @@ function seedBootstrapDefaults(nk) {
       }
     },
     game_play: {
-      boss_enrage_after_sec: 90,
+      boss_enrage_after_sec: 180,
       boss_enrage_hero_atk_per_sec: 0.01,
+      boss_enrage_atk_pct_per_sec: 0.01,
+      boss_enrage_cc_resist_per_sec: 0.01,
+      boss_time_limit_sec: 300,
       regular_wave_warning_sec: 120,
       regular_wave_warning_delay_sec: 10,
       exp_to_level: [0, 1e3, 2228, 5894, 13516, 26718, 47211, 76776, 117254, 170541, 238580, 323359, 426906, 551285, 698596, 870972, 1070576, 1299600, 1560264, 1854813, 2185519, 2554677, 2964606, 3417646, 3916159, 4462528, 5059155, 5708462, 6412889, 7174895, 7996957, 8881567, 9831236, 10848491, 11935873, 13095940, 14331265, 15644436, 17038054, 18514736, 20077111, 21727823, 23469528, 25304896, 27236610, 29267364, 31399865, 33636833, 35980999, 38435105, 41001905],
@@ -20059,7 +20065,8 @@ function finishRuins(ctx, logger, nk, payload) {
       return fail("NOT_STARTED", "Tr\u1EADn ch\u01B0a b\u1EAFt \u0111\u1EA7u.");
     if (now >= run.expires_at_ms) return fail("RUN_EXPIRED", "Phi\xEAn Di t\xEDch \u0111\xE3 h\u1EBFt h\u1EA1n.");
     const hp = req.player_hp_ratio, bossHp = req.boss_hp_ratio;
-    if (![hp, bossHp].every(combatSettlementHealthValid) || (req.result === "win" ? hp <= 0 || bossHp !== 0 : hp !== 0))
+    const timedOutBossLoss = req.result === "loss" && bossHp > 0 && hp > 0 && now - run.combat_started_at_ms >= 298e3;
+    if (![hp, bossHp].every(combatSettlementHealthValid) || (req.result === "win" ? hp <= 0 || bossHp !== 0 : hp !== 0 && !timedOutBossLoss))
       return fail("INVALID_RESULT", "Sinh l\u1EF1c k\u1EBFt th\xFAc kh\xF4ng h\u1EE3p l\u1EC7.");
     if (req.result === "win") {
       if (combatSettlementVictoryTooEarly(now, run.combat_started_at_ms, run.min_win_duration_ms))
@@ -20466,7 +20473,7 @@ function startTrialTower(ctx, logger, nk, payload) {
   const config = readContentConfig(nk, "trial_tower"), rules = config.combat_rules, arena = config.arena;
   if (!arena || !Array.isArray(arena.world_size) || arena.world_size.length !== 2 || arena.world_size.some((v) => !Number.isFinite(v) || v > 1e4) || arena.world_size[0] < 720 || arena.world_size[1] < 1280 || !Number.isFinite(arena.edge_margin) || arena.edge_margin <= 0 || arena.edge_margin >= Math.min(...arena.world_size) / 4 || !Number.isFinite(arena.spawn_gap) || arena.spawn_gap <= 0 || arena.spawn_gap >= arena.world_size[1] - 2 * arena.edge_margin)
     return fail("CONFIG_INVALID", "Ch\u01B0a c\u1EA5u h\xECnh \u0111\u1EA5u tr\u01B0\u1EDDng th\xE1p.");
-  if (!rules || !Number.isFinite(rules.frenzy_after_sec) || rules.frenzy_after_sec <= 0 || !(rules.frenzy_atk_per_sec > 0) || !(rules.frenzy_resist_per_sec > 0) || !(rules.frenzy_resist_cap >= 0 && rules.frenzy_resist_cap < 100) || !(rules.frenzy_control_resist_per_sec > 0) || rules.damage_multiplier !== void 0 && (!Number.isFinite(rules.damage_multiplier) || rules.damage_multiplier <= 0 || rules.damage_multiplier > 1))
+  if (!rules || rules.frenzy_after_sec !== void 0 && (!Number.isFinite(rules.frenzy_after_sec) || rules.frenzy_after_sec < 0) || rules.frenzy_atk_per_sec !== void 0 && !(rules.frenzy_atk_per_sec >= 0) || rules.frenzy_resist_per_sec !== void 0 && !(rules.frenzy_resist_per_sec >= 0) || rules.frenzy_resist_cap !== void 0 && !(rules.frenzy_resist_cap >= 0 && rules.frenzy_resist_cap <= 100) || rules.frenzy_control_resist_per_sec !== void 0 && !(rules.frenzy_control_resist_per_sec >= 0) || rules.damage_multiplier !== void 0 && (!Number.isFinite(rules.damage_multiplier) || rules.damage_multiplier <= 0 || rules.damage_multiplier > 1))
     return fail("CONFIG_INVALID", "Ch\u01B0a c\u1EA5u h\xECnh tr\u1EADn th\xE1p.");
   const refs = [
     { collection: "player_profiles", key: "main", userId: ctx.userId },
@@ -20706,7 +20713,11 @@ function finishTrialTower(ctx, logger, nk, payload, refreshDaily = true) {
   if (req.result !== "abandon") {
     if (run.phase !== "countdown" || !Number.isFinite(run.combat_started_at_ms) || Date.now() < run.combat_started_at_ms) return fail("NOT_STARTED", "Tr\u1EADn ch\u01B0a b\u1EAFt \u0111\u1EA7u.");
     if (Date.now() > run.expires_at_ms) return fail("RUN_EXPIRED", "Tr\u1EADn \u0111\xE3 h\u1EBFt h\u1EA1n.");
-    if (!Number.isFinite(req.player_hp) || !Number.isFinite(req.demon_hp) || req.player_hp < 0 || req.demon_hp < 0 || (req.result === "win" ? req.player_hp <= 0 || req.demon_hp !== 0 : req.player_hp !== 0)) return fail("INVALID_RESULT", "Sinh l\u1EF1c k\u1EBFt th\xFAc kh\xF4ng h\u1EE3p l\u1EC7.");
+    const elapsedMs = Date.now() - run.combat_started_at_ms;
+    const timedOut = elapsedMs >= 298e3;
+    const validWin = req.player_hp > 0 && (req.demon_hp === 0 || timedOut && req.player_hp > req.demon_hp);
+    const validLoss = req.player_hp === 0 || timedOut && req.player_hp <= req.demon_hp;
+    if (!Number.isFinite(req.player_hp) || !Number.isFinite(req.demon_hp) || req.player_hp < 0 || req.demon_hp < 0 || (req.result === "win" ? !validWin : !validLoss)) return fail("INVALID_RESULT", "Sinh l\u1EF1c k\u1EBFt th\xFAc kh\xF4ng h\u1EE3p l\u1EC7.");
     if (req.result === "win" && Date.now() - run.combat_started_at_ms < run.min_win_duration_ms) return fail("TOO_EARLY", "Ch\u01B0a th\u1EC3 x\xE1c nh\u1EADn k\u1EBFt qu\u1EA3. H\xE3y th\u1EED l\u1EA1i.");
   }
   const chargeEntry = req.result === "win" && run.charge_entry_on_win === true;

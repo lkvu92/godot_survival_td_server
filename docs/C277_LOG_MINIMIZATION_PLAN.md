@@ -10,6 +10,8 @@ Trạng thái: IN_PROGRESS / sampling, cold archive và dọn phiên mới đã 
 
 **[P3.12 — Đã đo tải kéo dài cục bộ, chưa nghiệm thu production](reports/C277_P312_SOAK.md)**. 500 WS nền và 50 tài khoản Legend đạt 1.250/1.250 trận trong lượt đối chứng, p95 mở/kết toán 359/238 ms. 100 tài khoản trên 500 hoặc 1.000 WS vượt CPU và độ trễ. Đã sửa chạy bù nhiều ngày S3 và xác minh 18/18 cặp trong hai lượt sau. Cần tách máy phát tải và kiểm chứng trên hai VPS thực.
 
+**[P3.12.3 / P3.12.4 local](reports/C277_P31234_LOCAL.md)** 1.000 WS + 75 gameplay, 30 min x 2, 4/6 VM, 11.250/11.250 games per run, PITR + S3 PASS.
+
 **[P3.12.1 — Đã đo VM và SQL riêng, còn thiếu máy phát tải riêng](reports/C277_P3121_75_GAMEPLAY.md)**. Bỏ lần đọc lại hero/inventory và kinh mạch khi cập nhật bảng xếp hạng sau commit. Mỗi lượt 75 tài khoản ngắn đạt 450/450 trận, S3 6/6 và PITR. Đo trực tiếp `rp.Get(ctx)` cho thấy p95 chờ VM khoảng 1 giây khi CPU toàn máy trên 90%; 8 VM làm p95 RPC xấu đi. Cần chạy 30–60 phút trên máy phát tải độc lập trước nghiệm thu.
 
 **[P3.11 — Đã triển khai thử nghiệm lưu trữ và chạy lại 504 kịch bản](reports/C277_P311_STORAGE.md)**. 500 CCU đỉnh, block và khóa gọn, dọn 50% attribution dự kiến 177,98 GB SSD và đỉnh 413,05 GB S3. Nếu đủ điều kiện dọn 100% thì 128,68 / 321,86 GB. Chưa bật production. Tiếp theo đo tải dài hạn trên hai VPS và kiểm chứng tốc độ dọn ngày lớn. Kiểm thử tĩnh toàn server còn vướng C306.

@@ -1443,8 +1443,9 @@ function finishRuins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrun
             return fail("NOT_STARTED", "Trận chưa bắt đầu.");
         if (now >= run.expires_at_ms) return fail("RUN_EXPIRED", "Phiên Di tích đã hết hạn.");
         const hp = req.player_hp_ratio, bossHp = req.boss_hp_ratio;
+        const timedOutBossLoss = req.result === "loss" && bossHp > 0 && hp > 0 && now - run.combat_started_at_ms >= 298000;
         if (![hp, bossHp].every(combatSettlementHealthValid)
-            || (req.result === "win" ? hp <= 0 || bossHp !== 0 : hp !== 0))
+            || (req.result === "win" ? hp <= 0 || bossHp !== 0 : (hp !== 0 && !timedOutBossLoss)))
             return fail("INVALID_RESULT", "Sinh lực kết thúc không hợp lệ.");
         if (req.result === "win") {
             if (combatSettlementVictoryTooEarly(now, run.combat_started_at_ms, run.min_win_duration_ms))
@@ -1742,9 +1743,11 @@ function startTrialTower(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: n
         ||arena.edge_margin<=0||arena.edge_margin>=Math.min(...arena.world_size)/4
         ||!Number.isFinite(arena.spawn_gap)||arena.spawn_gap<=0||arena.spawn_gap>=arena.world_size[1]-2*arena.edge_margin)
         return fail('CONFIG_INVALID','Chưa cấu hình đấu trường tháp.');
-    if(!rules||!Number.isFinite(rules.frenzy_after_sec)||rules.frenzy_after_sec<=0
-        ||!(rules.frenzy_atk_per_sec>0)||!(rules.frenzy_resist_per_sec>0)
-        ||!(rules.frenzy_resist_cap>=0&&rules.frenzy_resist_cap<100)||!(rules.frenzy_control_resist_per_sec>0)
+    if(!rules||(rules.frenzy_after_sec!==undefined&&(!Number.isFinite(rules.frenzy_after_sec)||rules.frenzy_after_sec<0))
+        ||(rules.frenzy_atk_per_sec!==undefined&&!(rules.frenzy_atk_per_sec>=0))
+        ||(rules.frenzy_resist_per_sec!==undefined&&!(rules.frenzy_resist_per_sec>=0))
+        ||(rules.frenzy_resist_cap!==undefined&&!(rules.frenzy_resist_cap>=0&&rules.frenzy_resist_cap<=100))
+        ||(rules.frenzy_control_resist_per_sec!==undefined&&!(rules.frenzy_control_resist_per_sec>=0))
         ||(rules.damage_multiplier!==undefined&&(!Number.isFinite(rules.damage_multiplier)||rules.damage_multiplier<=0||rules.damage_multiplier>1)))
         return fail('CONFIG_INVALID','Chưa cấu hình trận tháp.');
     const refs=[{collection:'player_profiles',key:'main',userId:ctx.userId},
@@ -1930,8 +1933,12 @@ function finishTrialTower(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkrun
     if(req.result!=='abandon') {
         if(run.phase!=='countdown'||!Number.isFinite(run.combat_started_at_ms)||Date.now()<run.combat_started_at_ms)return fail('NOT_STARTED','Trận chưa bắt đầu.');
         if(Date.now()>run.expires_at_ms)return fail('RUN_EXPIRED','Trận đã hết hạn.');
+        const elapsedMs = Date.now() - run.combat_started_at_ms;
+        const timedOut = elapsedMs >= 298000;
+        const validWin = req.player_hp > 0 && (req.demon_hp === 0 || (timedOut && req.player_hp > req.demon_hp));
+        const validLoss = req.player_hp === 0 || (timedOut && req.player_hp <= req.demon_hp);
         if(!Number.isFinite(req.player_hp)||!Number.isFinite(req.demon_hp)||req.player_hp<0||req.demon_hp<0
-            ||(req.result==='win'?(req.player_hp<=0||req.demon_hp!==0):(req.player_hp!==0)))return fail('INVALID_RESULT','Sinh lực kết thúc không hợp lệ.');
+            ||(req.result==='win'?!validWin:!validLoss))return fail('INVALID_RESULT','Sinh lực kết thúc không hợp lệ.');
         if(req.result==='win'&&Date.now()-run.combat_started_at_ms<run.min_win_duration_ms)return fail('TOO_EARLY','Chưa thể xác nhận kết quả. Hãy thử lại.');
     }
     const chargeEntry=req.result==='win'&&run.charge_entry_on_win===true;

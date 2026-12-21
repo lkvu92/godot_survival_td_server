@@ -416,8 +416,11 @@ function createGameConfigTables(nk: nkruntime.Nakama, logger: nkruntime.Logger) 
 }
 
 const BOOTSTRAP_SETTING_DESCRIPTIONS: { [fullKey: string]: string } = {
-    "game_play.boss_enrage_after_sec": "Thời gian (giây) từ lúc Boss xuất hiện đến khi kích hoạt trạng thái Cuồng Nộ (chỉ áp dụng cho màn non-v2)",
-    "game_play.boss_enrage_hero_atk_per_sec": "Hệ số tăng ATK cho Boss mỗi giây sau khi Cuồng Nộ, nhân theo ATK hiện tại của Hero (0.01 = +1%/giây; màn non-v2)",
+    "game_play.boss_enrage_after_sec": "Thời gian (giây) từ lúc Boss xuất hiện đến khi kích hoạt trạng thái Cuồng Nộ (mặc định 180s cho mọi Boss)",
+    "game_play.boss_enrage_hero_atk_per_sec": "[Legacy] Hệ số cũ; hiện dùng boss_enrage_atk_pct_per_sec (tăng % Base ATK Boss mỗi giây)",
+    "game_play.boss_enrage_atk_pct_per_sec": "Hệ số tăng Base ATK Boss mỗi giây sau khi Cuồng Nộ (0.01 = +1%/giây)",
+    "game_play.boss_enrage_cc_resist_per_sec": "Hệ số tăng kháng hiệu ứng khống chế cho Boss mỗi giây sau khi Cuồng Nộ (0.01 = +1%/giây, trần 100%)",
+    "game_play.boss_time_limit_sec": "Giới hạn thời gian (giây) của wave Boss / trận PK (mặc định 300s = 5 phút)",
     "game_play.element_upgrade_stones": "[Legacy/Migration] Bảng số lượng đá nâng cấp linh căn cũ theo bậc; hiện chỉ dùng cho script migration, gameplay đọc từ game_spirit_root_levels",
     "game_play.exp_to_level": "[Legacy/Migration] Bảng EXP tích lũy theo cấp cũ (51 mốc); hiện chỉ dùng để quy đổi dữ liệu legacy sang progression.persistent_leveling",
     "game_play.regular_wave_warning_delay_sec": "Thời gian ân hạn (giây) đếm ngược sau khi hiện cảnh báo timeout wave thường trước khi tự động ép sang wave tiếp theo",
@@ -496,7 +499,9 @@ function seedBootstrapDefaults(nk: nkruntime.Nakama): void {
             }
         },
         game_play: {
-            boss_enrage_after_sec: 90, boss_enrage_hero_atk_per_sec: 0.01,
+            boss_enrage_after_sec: 180, boss_enrage_hero_atk_per_sec: 0.01,
+            boss_enrage_atk_pct_per_sec: 0.01, boss_enrage_cc_resist_per_sec: 0.01,
+            boss_time_limit_sec: 300,
             regular_wave_warning_sec: 120, regular_wave_warning_delay_sec: 10,
             exp_to_level: [0, 1000, 2228, 5894, 13516, 26718, 47211, 76776, 117254, 170541, 238580, 323359, 426906, 551285, 698596, 870972, 1070576, 1299600, 1560264, 1854813, 2185519, 2554677, 2964606, 3417646, 3916159, 4462528, 5059155, 5708462, 6412889, 7174895, 7996957, 8881567, 9831236, 10848491, 11935873, 13095940, 14331265, 15644436, 17038054, 18514736, 20077111, 21727823, 23469528, 25304896, 27236610, 29267364, 31399865, 33636833, 35980999, 38435105, 41001905],
             element_upgrade_stones: [10, 25, 50, 100, 200]

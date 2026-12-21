@@ -123,6 +123,7 @@ def simulate(r, peak, hours, eligible, down, ratios, wal_pair, days=MONTHS[-1], 
     path = []
     high = 0
     version_window = ratios.get("version_window", 8)
+    full_interval = ratios.get("full_interval", 7)
     for d in range(1, days + 1):
         # A recovery-day stress envelope at each date, not a continuous outage.
         old = max(0, d - 67 - down)
@@ -139,7 +140,7 @@ def simulate(r, peak, hours, eligible, down, ratios, wal_pair, days=MONTHS[-1], 
         wal = (r["wal"] + (eligible * pinned * wal_pair if old else 0)) * scale
         ssd = (db + 10 * 2**30 / GB + 2 + down * wal) * 1.25
         versions = [(expiry, size) for expiry, size in versions if expiry > d]
-        if (d - 1) % 7 == 0:
+        if (d - 1) % full_interval == 0:
             chains.append([db * ratios["full"], 0])
         else:
             chains[-1][1] += chains[-1][0] * ratios["incr"]
@@ -149,7 +150,7 @@ def simulate(r, peak, hours, eligible, down, ratios, wal_pair, days=MONTHS[-1], 
         backup = sum(sum(c) for c in chains)
         stale = sum(size for _, size in versions)
         archive = cold_day * (d + min(d, 9))
-        wal_archive = wal * ratios["wal"] * min(d, 14 + version_window)
+        wal_archive = wal * ratios["wal"] * min(d, 2 * full_interval + version_window)
         s3 = archive + backup + stale + wal_archive
         high = max(high, s3)
         path.append(

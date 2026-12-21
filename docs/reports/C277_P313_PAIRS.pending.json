@@ -1,0 +1,131 @@
+[
+  {
+    "age": 30,
+    "db": 71287311,
+    "sessions": 3007,
+    "base": {
+      "kind": "full",
+      "seconds": 2.36225549998926,
+      "bytes": 7713976,
+      "label": "20261221-185249F",
+      "chain": 1,
+      "metadata": 903216,
+      "wal_repo": 7726752,
+      "repo": 16343208
+    },
+    "incr": {
+      "kind": "incr",
+      "seconds": 1.5167982999701053,
+      "bytes": 3338256,
+      "label": "20261221-185249F_20261221-185256I",
+      "chain": 2,
+      "metadata": 1911984,
+      "wal_repo": 8783264,
+      "repo": 21746744
+    },
+    "full": {
+      "kind": "full",
+      "seconds": 1.7040818000095896,
+      "bytes": 7967544,
+      "label": "20261221-185258F",
+      "chain": 3,
+      "metadata": 2818256,
+      "wal_repo": 1060144,
+      "repo": 22897440
+    },
+    "ratio": 0.4189818091999241,
+    "wal_records_bytes": 2518537,
+    "fpi_bytes": 928286,
+    "records_with_blocks": 9090,
+    "unique_blocks": 4795,
+    "replaced_on_incr": 3232,
+    "replaced_on_full": 7729808,
+    "incr_repo_growth_ex_wal": 4347024
+  },
+  {
+    "age": 90,
+    "db": 112378383,
+    "sessions": 9013,
+    "base": {
+      "kind": "full",
+      "seconds": 2.1035015000379644,
+      "bytes": 10298632,
+      "label": "20261221-185326F",
+      "chain": 2,
+      "metadata": 1814416,
+      "wal_repo": 4076560,
+      "repo": 24156416
+    },
+    "incr": {
+      "kind": "incr",
+      "seconds": 1.2520778000471182,
+      "bytes": 2242816,
+      "label": "20261221-185326F_20261221-185333I",
+      "chain": 3,
+      "metadata": 2826016,
+      "wal_repo": 5488704,
+      "repo": 28822976
+    },
+    "full": {
+      "kind": "full",
+      "seconds": 1.9348798000137322,
+      "bytes": 10392832,
+      "label": "20261221-185335F",
+      "chain": 3,
+      "metadata": 2826656,
+      "wal_repo": 1415792,
+      "repo": 27175992
+    },
+    "ratio": 0.21580412345739833,
+    "wal_records_bytes": 3185029,
+    "fpi_bytes": 2095467,
+    "records_with_blocks": 3868,
+    "unique_blocks": 598,
+    "replaced_on_incr": 4704,
+    "replaced_on_full": 12953416,
+    "incr_repo_growth_ex_wal": 3254416
+  },
+  {
+    "age": 180,
+    "db": 174201879,
+    "sessions": 18019,
+    "base": {
+      "kind": "full",
+      "seconds": 1.8444006000063382,
+      "bytes": 13966568,
+      "label": "20261221-185417F",
+      "chain": 2,
+      "metadata": 1817632,
+      "wal_repo": 7378976,
+      "repo": 33555272
+    },
+    "incr": {
+      "kind": "incr",
+      "seconds": 1.961302199983038,
+      "bytes": 3198296,
+      "label": "20261221-185417F_20261221-185426I",
+      "chain": 3,
+      "metadata": 2831440,
+      "wal_repo": 9410416,
+      "repo": 39798816
+    },
+    "full": {
+      "kind": "full",
+      "seconds": 2.455947699956596,
+      "bytes": 14050016,
+      "label": "20261221-185429F",
+      "chain": 3,
+      "metadata": 2833472,
+      "wal_repo": 2035072,
+      "repo": 36082688
+    },
+    "ratio": 0.22763646674850763,
+    "wal_records_bytes": 3905006,
+    "fpi_bytes": 2817526,
+    "records_with_blocks": 3861,
+    "unique_blocks": 738,
+    "replaced_on_incr": 4736,
+    "replaced_on_full": 18681776,
+    "incr_repo_growth_ex_wal": 4212104
+  }
+]

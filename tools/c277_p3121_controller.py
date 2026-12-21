@@ -119,13 +119,15 @@ AND (snapshot #>> '{system,stamina_storage_max}')::int < 2000;
                                                      for i,a in zip(group,before)]
                 result["gc"] = [(b[0]-a[0], b[1]-a[1]) for a,b in zip(gc0,gc_sample(group[1:3]))]
                 result["memory_end"] = [live.bench.sample(i)[1] for i in group]
+                result["js_vms_per_node"] = args.js_vms
                 result["accepted"] = db.execute(count).fetchone()[0] - baseline
                 return result
 
             data = live.probe(db, cid, seed, workload, True, lambda path: timed(db,path),
                               prewarm_stage=live.bench.STAGE, cpu_limit=2, memory_limit="2600m",
                               go_memory="1800MiB", pooled=True, session_seconds=5400, gc_trace=True,
-                              nakama_image="c277-nakama-vmwait:3.24.2", capture_vm_wait=True)
+                              nakama_image="c277-nakama-vmwait:3.24.2", capture_vm_wait=True,
+                              js_vm_count=args.js_vms)
             pending = args.output.with_suffix(".pending.json")
             pending.write_text(json.dumps(data))
             try:
@@ -160,4 +162,5 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--minutes", type=int, choices=(30,60), default=30)
     parser.add_argument("--ws", type=int, choices=(500,1000), default=500)
+    parser.add_argument("--js-vms", type=int, choices=(4,6), default=4)
     main(parser.parse_args())

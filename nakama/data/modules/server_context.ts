@@ -89,7 +89,7 @@ function thienDaoRules(nk:nkruntime.Nakama):any {
       ||!Array.isArray(combat.skills)||combat.skills.length!==6
       ||combat.skills.some((v:any,i:number)=>!v||v.slot!=='s'+i||!elements.includes(v.element)&&v.element!=='neutral')
       ||!lawValid||!skillLevelValid||!skillLevelsValid
-      ||enrage.starts_after_seconds!==90||!Number.isSafeInteger(enrage.ramp_interval_seconds)
+      ||!Number.isSafeInteger(enrage.starts_after_seconds)||enrage.starts_after_seconds<30||enrage.starts_after_seconds>300||!Number.isSafeInteger(enrage.ramp_interval_seconds)
       ||enrage.ramp_interval_seconds<5||enrage.ramp_interval_seconds>60
       ||!Number.isSafeInteger(enrage.resistance_per_step_bps)||enrage.resistance_per_step_bps<0
       ||!Number.isSafeInteger(enrage.max_resistance_bps)||enrage.max_resistance_bps<0
@@ -424,7 +424,7 @@ function verifyThienDaoEnvelopeReport(fightRow:any,report:any):{verdict:'accepte
     const combat=snapshot?.boss_combat;
     const sharedMax=Number(snapshot?.shared_max_hp);
     const wallElapsed=Number(fightRow?.server_elapsed_ms);
-    const duration=Math.min(180000,Number(combat?.arena_duration_seconds)*1000);
+    const duration=Math.min(600000,Number(combat?.arena_duration_seconds||300)*1000);
     if(!baseAttrs||!boss||!combat||!Number.isSafeInteger(sharedMax)||sharedMax<1
       ||!Number.isSafeInteger(wallElapsed)||wallElapsed<0||!Number.isFinite(duration)||duration<1000)
         return reject('ENVELOPE_SNAPSHOT_UNAVAILABLE');
@@ -483,9 +483,9 @@ function verifyThienDaoEnvelopeReport(fightRow:any,report:any):{verdict:'accepte
       ||(report.result==='timeout'&&report.elapsed_ms<duration-1000))
         return reject('ENVELOPE_HP_MISMATCH');
     const buckets=report.damage_buckets,casts=report.hero_casts,talismans=report.talisman_casts;
-    if(!Array.isArray(buckets)||buckets.length>19||!Array.isArray(casts)||casts.length>32
-      ||!Array.isArray(talismans)||talismans.length>100
-      ||!Number.isSafeInteger(report.basic_attacks)||report.basic_attacks<0||report.basic_attacks>4096)
+    if(!Array.isArray(buckets)||buckets.length>31||!Array.isArray(casts)||casts.length>64
+      ||!Array.isArray(talismans)||talismans.length>150
+      ||!Number.isSafeInteger(report.basic_attacks)||report.basic_attacks<0||report.basic_attacks>8192)
         return reject('INVALID_ENVELOPE_SCHEMA');
     let total=0,basicHits=0,otherHits=0,previousBucket=-1;
     for(const row of buckets){
@@ -591,7 +591,7 @@ function verifyThienDaoFinishReport(fightRow:any,report:any):{verdict:'accepted'
     }
     const snapshot=fightRow?.snapshot?parseJsonb(fightRow.snapshot):null;
     const combat=snapshot?.boss_combat||{};
-    const maxDurationMs=(Number(combat.arena_duration_seconds||180)+15)*1000;
+    const maxDurationMs=(Number(combat.arena_duration_seconds||300)+15)*1000;
     if(report.elapsed_ms>maxDurationMs){
         return {verdict:'rejected',validatedDamage:0,reasonCodes:['ELAPSED_OUT_OF_BOUNDS']};
     }
@@ -853,7 +853,7 @@ function verifyThienDaoFinishReport(fightRow:any,report:any):{verdict:'accepted'
     const bossAttrs=snapshot?.boss_attributes||null;
     const hasEnvelope=Boolean(snapshot&&buildAttrs&&bossAttrs);
     const enrage=combat.enrage||{};
-    const enrageStartMs=Number(enrage.starts_after_seconds??90)*1000;
+    const enrageStartMs=Number(enrage.starts_after_seconds??180)*1000;
     const rampMs=Math.max(1000,Number(enrage.ramp_interval_seconds??15)*1000);
     const stepBps=Math.max(0,Number(enrage.resistance_per_step_bps??500));
     const maxEnrageBps=Math.max(0,Number(enrage.max_resistance_bps??5000));
@@ -934,7 +934,8 @@ function verifyThienDaoFinishReport(fightRow:any,report:any):{verdict:'accepted'
         expectedBossHp=event.post_local_hp;
         if(hasEnvelope){
             const steps=event.t_ms>enrageStartMs?Math.floor((event.t_ms-enrageStartMs)/rampMs):0;
-            const enragePdr=Math.min(maxEnrageBps,steps*stepBps)/10000;
+            // New unified 180s boss enrage ramps ATK + CC resist (no PDR); keep PDR only for legacy 90s seasons.
+            const enragePdr=enrageStartMs>=180000?0:Math.min(maxEnrageBps,steps*stepBps)/10000;
             const totalPdr=Math.min(0.95,thanLuanPdr+s5BasePdr+enragePdr);
             const singleHitCeiling=Math.ceil(heroAtk*35.0*critMult*2.5*defMit*(1.0-totalPdr))+100;
             if(event.damage>singleHitCeiling){

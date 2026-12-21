@@ -163,20 +163,21 @@ pg_ctl -D /tmp/restored -m fast -w stop >/dev/null""",
     )
 
 
-def fixtures(db, days=4):
+def fixtures(db, days=4, *, end_offset=1, expected_sessions=1):
     # Populate closed days exclusively on the disposable catalog clone.
     if (
         db.info.host != "127.0.0.1"
         or db.execute("select count(*) from log_economy.match_session").fetchone()[0]
-        != 1
+        != expected_sessions
     ):
-        raise RuntimeError("expected single synthetic warmup")
+        raise RuntimeError("unexpected synthetic session count")
+    prior = db.execute("select count(*) from log_economy.resource_operation where op_date<current_date").fetchone()[0]
     with db.transaction():
         # Copy already packed rows as a fixture, never re-run insert packing triggers.
         db.execute("set local session_replication_role=replica")
         db.execute(
-            """create temp table fixture as select gen_random_uuid() id,i,
-            (now() at time zone 'UTC')::date-1-(i-1)/100 as d from generate_series(1,%s) i""", (100 * days,)
+            """create temp table fixture on commit drop as select gen_random_uuid() id,i,
+            (now() at time zone 'UTC')::date-%s::int-(i-1)/100 as d from generate_series(1,%s) i""", (end_offset,100 * days)
         )
         db.execute(
             """insert into log_economy.match_session
@@ -202,7 +203,7 @@ def fixtures(db, days=4):
             db.execute(
                 "select count(*) from log_economy.resource_operation where op_date<current_date"
             ).fetchone()[0]
-            != 100 * days
+            != prior + 100 * days
         ):
             raise RuntimeError("operation fixtures missing")
 
