@@ -1,0 +1,1878 @@
+{
+  "dev_count_packed_rowbytes": {
+    "attempt_meridian_unlock": [
+      50,
+      0,
+      62096
+    ],
+    "match_start": [
+      279,
+      276,
+      432694
+    ],
+    "profile_load": [
+      56,
+      0,
+      10752
+    ],
+    "tribulation_finish": [
+      4,
+      0,
+      49024
+    ],
+    "sweep_transition": [
+      136,
+      0,
+      38080
+    ],
+    "tower_daily": [
+      7,
+      0,
+      1344
+    ],
+    "upgrade_element": [
+      110,
+      0,
+      1948112
+    ],
+    "purchase_hero": [
+      5,
+      0,
+      1720
+    ],
+    "tower_finish": [
+      21,
+      0,
+      148904
+    ],
+    "use_consumable": [
+      60,
+      0,
+      1069792
+    ],
+    "tribulation_start": [
+      4,
+      0,
+      51288
+    ],
+    "upgrade_than_luan": [
+      9,
+      0,
+      105056
+    ],
+    "rename_player": [
+      2,
+      0,
+      4336
+    ],
+    "match_settle": [
+      186,
+      131,
+      175726
+    ],
+    "tower_start": [
+      23,
+      12,
+      141859
+    ],
+    "event_claim": [
+      9,
+      0,
+      121016
+    ],
+    "attempt_hero_domain_upgrade": [
+      124,
+      0,
+      169336
+    ],
+    "thien_dao_reward": [
+      1,
+      0,
+      608
+    ],
+    "checkin_claim": [
+      15,
+      0,
+      197216
+    ],
+    "combat_pouch": [
+      945,
+      653,
+      1427885
+    ],
+    "talisman_action": [
+      214,
+      0,
+      727360
+    ],
+    "talisman_cast": [
+      54,
+      0,
+      43304
+    ],
+    "admin_exp_test": [
+      2,
+      0,
+      1280
+    ],
+    "tower_prepare": [
+      23,
+      0,
+      103712
+    ],
+    "mail_claim": [
+      90,
+      78,
+      297422
+    ],
+    "purchase_stamina": [
+      17,
+      0,
+      6760
+    ],
+    "storage_transition": [
+      326,
+      0,
+      207200
+    ]
+  },
+  "image": "ttl-postgres-backrest:16.15-1",
+  "workload": "Four sources, 3 synthetic users, two nodes per cluster",
+  "relation_columns": [
+    "name",
+    "table_with_toast",
+    "indexes",
+    "total"
+  ],
+  "schema_sha256": "43e47eb601b0a266520223d46a8bf9159926a596cc2d20ef5ae8882fde8de385",
+  "A": {
+    "runtime": "6f8057964d784f3509f2902e30b63f715d1fd55ef185f08ac01b7572cc039975",
+    "catalog": "27e77130d47ca1ce6c671659da4598681d7c1a98523bb448bfaec01fa480b8e5",
+    "result": {
+      "trials": [
+        {
+          "source": "talisman_action",
+          "trial": 0,
+          "metrics": {
+            "ms": 1302.4251000024378,
+            "gross": {
+              "pg_us": 291408,
+              "nakama_us": 5189398,
+              "wal_bytes": 209,
+              "lsn_bytes": 52080,
+              "checkpoints": 0,
+              "records": 51767
+            },
+            "idle": {
+              "pg_us": 42617,
+              "nakama_us": 40472,
+              "wal_bytes": 51558,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 248791,
+              "nakama_us": 5148926,
+              "wal_bytes": -51349,
+              "lsn_bytes": 52080,
+              "checkpoints": 0,
+              "records": 51767
+            }
+          },
+          "replay": {
+            "ms": 395.3751999652013,
+            "gross": {
+              "pg_us": 226328,
+              "nakama_us": 506840,
+              "wal_bytes": 264,
+              "lsn_bytes": 280,
+              "checkpoints": 0,
+              "records": 264
+            },
+            "idle": {
+              "pg_us": 38593,
+              "nakama_us": 37632,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 187735,
+              "nakama_us": 469208,
+              "wal_bytes": 264,
+              "lsn_bytes": 280,
+              "checkpoints": 0,
+              "records": 264
+            }
+          },
+          "row_bytes": 1784,
+          "packed": false,
+          "ms": 1302.4251000024378,
+          "retry_ms": [
+            413.92340004676953,
+            415.5569999711588
+          ],
+          "conflict": "OPERATION_CONFLICT",
+          "hash_match": true
+        },
+        {
+          "source": "checkin_claim",
+          "trial": 0,
+          "metrics": {
+            "ms": 488.058999995701,
+            "gross": {
+              "pg_us": 267104,
+              "nakama_us": 766845,
+              "wal_bytes": 7242,
+              "lsn_bytes": 7328,
+              "checkpoints": 0,
+              "records": 7242
+            },
+            "idle": {
+              "pg_us": 105712,
+              "nakama_us": 37704,
+              "wal_bytes": 50,
+              "lsn_bytes": 414968,
+              "checkpoints": 0,
+              "records": 378055
+            },
+            "net": {
+              "pg_us": 161392,
+              "nakama_us": 729141,
+              "wal_bytes": 7192,
+              "lsn_bytes": -407640,
+              "checkpoints": 0,
+              "records": -370813
+            }
+          },
+          "replay": {
+            "ms": 393.31699995091185,
+            "gross": {
+              "pg_us": 234893,
+              "nakama_us": 246627,
+              "wal_bytes": 499,
+              "lsn_bytes": 528,
+              "checkpoints": 0,
+              "records": 499
+            },
+            "idle": {
+              "pg_us": 39723,
+              "nakama_us": 38473,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 195170,
+              "nakama_us": 208154,
+              "wal_bytes": 499,
+              "lsn_bytes": 528,
+              "checkpoints": 0,
+              "records": 499
+            }
+          },
+          "row_bytes": 3352,
+          "packed": false,
+          "ms": 488.058999995701,
+          "retry_ms": [
+            415.2457000454888,
+            422.54669999238104
+          ],
+          "conflict": "OPERATION_CONFLICT",
+          "hash_match": true
+        },
+        {
+          "source": "tribulation_start",
+          "trial": 0,
+          "metrics": {
+            "ms": 92.76369999861345,
+            "gross": {
+              "pg_us": 93301,
+              "nakama_us": 79024,
+              "wal_bytes": 6230,
+              "lsn_bytes": 6320,
+              "checkpoints": 0,
+              "records": 6230
+            },
+            "idle": {
+              "pg_us": 37027,
+              "nakama_us": 95818,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 56274,
+              "nakama_us": -16794,
+              "wal_bytes": 6230,
+              "lsn_bytes": 6320,
+              "checkpoints": 0,
+              "records": 6230
+            }
+          },
+          "replay": {
+            "ms": 373.7169000087306,
+            "gross": {
+              "pg_us": 217376,
+              "nakama_us": 244784,
+              "wal_bytes": 505,
+              "lsn_bytes": 536,
+              "checkpoints": 0,
+              "records": 505
+            },
+            "idle": {
+              "pg_us": 35972,
+              "nakama_us": 37615,
+              "wal_bytes": 50,
+              "lsn_bytes": 56,
+              "checkpoints": 0,
+              "records": 50
+            },
+            "net": {
+              "pg_us": 181404,
+              "nakama_us": 207169,
+              "wal_bytes": 455,
+              "lsn_bytes": 480,
+              "checkpoints": 0,
+              "records": 455
+            }
+          },
+          "row_bytes": 1928,
+          "packed": false,
+          "ms": 92.76369999861345,
+          "retry_ms": [
+            399.8460999573581,
+            55.58089999249205
+          ],
+          "conflict": "OPERATION_CONFLICT",
+          "hash_match": true
+        },
+        {
+          "source": "tribulation_finish",
+          "trial": 0,
+          "metrics": {
+            "ms": 424.7995000332594,
+            "gross": {
+              "pg_us": 235212,
+              "nakama_us": 858685,
+              "wal_bytes": 6280,
+              "lsn_bytes": 242032,
+              "checkpoints": 0,
+              "records": 240136
+            },
+            "idle": {
+              "pg_us": 77842,
+              "nakama_us": 36905,
+              "wal_bytes": 242473,
+              "lsn_bytes": 8696,
+              "checkpoints": 0,
+              "records": 8617
+            },
+            "net": {
+              "pg_us": 157370,
+              "nakama_us": 821780,
+              "wal_bytes": -236193,
+              "lsn_bytes": 233336,
+              "checkpoints": 0,
+              "records": 231519
+            }
+          },
+          "replay": {
+            "ms": 384.7673999844119,
+            "gross": {
+              "pg_us": 239492,
+              "nakama_us": 236989,
+              "wal_bytes": 505,
+              "lsn_bytes": 536,
+              "checkpoints": 0,
+              "records": 505
+            },
+            "idle": {
+              "pg_us": 39007,
+              "nakama_us": 45277,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 200485,
+              "nakama_us": 191712,
+              "wal_bytes": 505,
+              "lsn_bytes": 536,
+              "checkpoints": 0,
+              "records": 505
+            }
+          },
+          "row_bytes": 1848,
+          "packed": false,
+          "ms": 424.7995000332594,
+          "retry_ms": [
+            451.8464999855496,
+            460.22830001311377
+          ],
+          "conflict": "OPERATION_CONFLICT",
+          "hash_match": true
+        },
+        {
+          "source": "talisman_action",
+          "trial": 1,
+          "metrics": {
+            "ms": 1051.2307999888435,
+            "gross": {
+              "pg_us": 152352,
+              "nakama_us": 4996385,
+              "wal_bytes": 68152,
+              "lsn_bytes": 68592,
+              "checkpoints": 0,
+              "records": 68152
+            },
+            "idle": {
+              "pg_us": 40697,
+              "nakama_us": 39204,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 111655,
+              "nakama_us": 4957181,
+              "wal_bytes": 68152,
+              "lsn_bytes": 68592,
+              "checkpoints": 0,
+              "records": 68152
+            }
+          },
+          "replay": {
+            "ms": 63.65409999853,
+            "gross": {
+              "pg_us": 75269,
+              "nakama_us": 51909,
+              "wal_bytes": 264,
+              "lsn_bytes": 280,
+              "checkpoints": 0,
+              "records": 264
+            },
+            "idle": {
+              "pg_us": 47847,
+              "nakama_us": 39244,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 27422,
+              "nakama_us": 12665,
+              "wal_bytes": 264,
+              "lsn_bytes": 280,
+              "checkpoints": 0,
+              "records": 264
+            }
+          },
+          "row_bytes": 1760,
+          "packed": false,
+          "ms": 1051.2307999888435,
+          "retry_ms": [
+            37.042400042992085,
+            47.40699997637421
+          ],
+          "conflict": "OPERATION_CONFLICT",
+          "hash_match": true
+        },
+        {
+          "source": "checkin_claim",
+          "trial": 1,
+          "metrics": {
+            "ms": 99.97560002375394,
+            "gross": {
+              "pg_us": 87060,
+              "nakama_us": 81455,
+              "wal_bytes": 8271,
+              "lsn_bytes": 8360,
+              "checkpoints": 0,
+              "records": 8271
+            },
+            "idle": {
+              "pg_us": 42238,
+              "nakama_us": 38834,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 44822,
+              "nakama_us": 42621,
+              "wal_bytes": 8271,
+              "lsn_bytes": 8360,
+              "checkpoints": 0,
+              "records": 8271
+            }
+          },
+          "replay": {
+            "ms": 59.942200023215264,
+            "gross": {
+              "pg_us": 75003,
+              "nakama_us": 51903,
+              "wal_bytes": 314,
+              "lsn_bytes": 336,
+              "checkpoints": 0,
+              "records": 314
+            },
+            "idle": {
+              "pg_us": 39607,
+              "nakama_us": 38423,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 35396,
+              "nakama_us": 13480,
+              "wal_bytes": 314,
+              "lsn_bytes": 336,
+              "checkpoints": 0,
+              "records": 314
+            }
+          },
+          "row_bytes": 3344,
+          "packed": false,
+          "ms": 99.97560002375394,
+          "retry_ms": [
+            49.5626000338234,
+            48.108500021044165
+          ],
+          "conflict": "OPERATION_CONFLICT",
+          "hash_match": true
+        },
+        {
+          "source": "tribulation_start",
+          "trial": 1,
+          "metrics": {
+            "ms": 91.27269999589771,
+            "gross": {
+              "pg_us": 94506,
+              "nakama_us": 79423,
+              "wal_bytes": 0,
+              "lsn_bytes": 6296,
+              "checkpoints": 0,
+              "records": 6203
+            },
+            "idle": {
+              "pg_us": 44398,
+              "nakama_us": 38010,
+              "wal_bytes": 6203,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 50108,
+              "nakama_us": 41413,
+              "wal_bytes": -6203,
+              "lsn_bytes": 6296,
+              "checkpoints": 0,
+              "records": 6203
+            }
+          },
+          "replay": {
+            "ms": 64.08409995492548,
+            "gross": {
+              "pg_us": 86765,
+              "nakama_us": 62048,
+              "wal_bytes": 505,
+              "lsn_bytes": 536,
+              "checkpoints": 0,
+              "records": 505
+            },
+            "idle": {
+              "pg_us": 38156,
+              "nakama_us": 37110,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 48609,
+              "nakama_us": 24938,
+              "wal_bytes": 505,
+              "lsn_bytes": 536,
+              "checkpoints": 0,
+              "records": 505
+            }
+          },
+          "row_bytes": 1912,
+          "packed": false,
+          "ms": 91.27269999589771,
+          "retry_ms": [
+            70.12690004194155,
+            65.3349999920465
+          ],
+          "conflict": "OPERATION_CONFLICT",
+          "hash_match": true
+        },
+        {
+          "source": "tribulation_finish",
+          "trial": 1,
+          "metrics": {
+            "ms": 66.74630002817139,
+            "gross": {
+              "pg_us": 93936,
+              "nakama_us": 57788,
+              "wal_bytes": 39311,
+              "lsn_bytes": 39944,
+              "checkpoints": 0,
+              "records": 39361
+            },
+            "idle": {
+              "pg_us": 49546,
+              "nakama_us": 40605,
+              "wal_bytes": 50,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 44390,
+              "nakama_us": 17183,
+              "wal_bytes": 39261,
+              "lsn_bytes": 39944,
+              "checkpoints": 0,
+              "records": 39361
+            }
+          },
+          "replay": {
+            "ms": 66.1993000539951,
+            "gross": {
+              "pg_us": 77935,
+              "nakama_us": 51171,
+              "wal_bytes": 562,
+              "lsn_bytes": 600,
+              "checkpoints": 0,
+              "records": 562
+            },
+            "idle": {
+              "pg_us": 37251,
+              "nakama_us": 39959,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 40684,
+              "nakama_us": 11212,
+              "wal_bytes": 562,
+              "lsn_bytes": 600,
+              "checkpoints": 0,
+              "records": 562
+            }
+          },
+          "row_bytes": 1832,
+          "packed": false,
+          "ms": 66.74630002817139,
+          "retry_ms": [
+            411.82879998814315,
+            55.92559999786317
+          ],
+          "conflict": "OPERATION_CONFLICT",
+          "hash_match": true
+        },
+        {
+          "source": "talisman_action",
+          "trial": 2,
+          "metrics": {
+            "ms": 836.677800049074,
+            "gross": {
+              "pg_us": 114287,
+              "nakama_us": 5067033,
+              "wal_bytes": 51663,
+              "lsn_bytes": 51968,
+              "checkpoints": 0,
+              "records": 51663
+            },
+            "idle": {
+              "pg_us": 37342,
+              "nakama_us": 37043,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 76945,
+              "nakama_us": 5029990,
+              "wal_bytes": 51663,
+              "lsn_bytes": 51968,
+              "checkpoints": 0,
+              "records": 51663
+            }
+          },
+          "replay": {
+            "ms": 48.130700015462935,
+            "gross": {
+              "pg_us": 76909,
+              "nakama_us": 51976,
+              "wal_bytes": 264,
+              "lsn_bytes": 280,
+              "checkpoints": 0,
+              "records": 264
+            },
+            "idle": {
+              "pg_us": 40063,
+              "nakama_us": 38710,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 36846,
+              "nakama_us": 13266,
+              "wal_bytes": 264,
+              "lsn_bytes": 280,
+              "checkpoints": 0,
+              "records": 264
+            }
+          },
+          "row_bytes": 1760,
+          "packed": false,
+          "ms": 836.677800049074,
+          "retry_ms": [
+            414.57049996824935,
+            44.336499995552
+          ],
+          "conflict": "OPERATION_CONFLICT",
+          "hash_match": true
+        },
+        {
+          "source": "checkin_claim",
+          "trial": 2,
+          "metrics": {
+            "ms": 94.61560001363978,
+            "gross": {
+              "pg_us": 103789,
+              "nakama_us": 79344,
+              "wal_bytes": 30840,
+              "lsn_bytes": 31280,
+              "checkpoints": 0,
+              "records": 30840
+            },
+            "idle": {
+              "pg_us": 36886,
+              "nakama_us": 37067,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 66903,
+              "nakama_us": 42277,
+              "wal_bytes": 30840,
+              "lsn_bytes": 31280,
+              "checkpoints": 0,
+              "records": 30840
+            }
+          },
+          "replay": {
+            "ms": 47.699399990960956,
+            "gross": {
+              "pg_us": 76515,
+              "nakama_us": 52439,
+              "wal_bytes": 264,
+              "lsn_bytes": 280,
+              "checkpoints": 0,
+              "records": 264
+            },
+            "idle": {
+              "pg_us": 38990,
+              "nakama_us": 38546,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 37525,
+              "nakama_us": 13893,
+              "wal_bytes": 264,
+              "lsn_bytes": 280,
+              "checkpoints": 0,
+              "records": 264
+            }
+          },
+          "row_bytes": 3344,
+          "packed": false,
+          "ms": 94.61560001363978,
+          "retry_ms": [
+            419.0441999817267,
+            68.74910002807155
+          ],
+          "conflict": "OPERATION_CONFLICT",
+          "hash_match": true
+        },
+        {
+          "source": "tribulation_start",
+          "trial": 2,
+          "metrics": {
+            "ms": 101.02639999240637,
+            "gross": {
+              "pg_us": 94369,
+              "nakama_us": 85590,
+              "wal_bytes": 6070,
+              "lsn_bytes": 6152,
+              "checkpoints": 0,
+              "records": 6070
+            },
+            "idle": {
+              "pg_us": 36540,
+              "nakama_us": 40062,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 57829,
+              "nakama_us": 45528,
+              "wal_bytes": 6070,
+              "lsn_bytes": 6152,
+              "checkpoints": 0,
+              "records": 6070
+            }
+          },
+          "replay": {
+            "ms": 65.9876000136137,
+            "gross": {
+              "pg_us": 75197,
+              "nakama_us": 58778,
+              "wal_bytes": 505,
+              "lsn_bytes": 536,
+              "checkpoints": 0,
+              "records": 505
+            },
+            "idle": {
+              "pg_us": 35914,
+              "nakama_us": 39019,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 39283,
+              "nakama_us": 19759,
+              "wal_bytes": 505,
+              "lsn_bytes": 536,
+              "checkpoints": 0,
+              "records": 505
+            }
+          },
+          "row_bytes": 1912,
+          "packed": false,
+          "ms": 101.02639999240637,
+          "retry_ms": [
+            53.18320001242682,
+            62.65430001076311
+          ],
+          "conflict": "OPERATION_CONFLICT",
+          "hash_match": true
+        },
+        {
+          "source": "tribulation_finish",
+          "trial": 2,
+          "metrics": {
+            "ms": 61.68560002697632,
+            "gross": {
+              "pg_us": 94042,
+              "nakama_us": 55850,
+              "wal_bytes": 6060,
+              "lsn_bytes": 6136,
+              "checkpoints": 0,
+              "records": 6060
+            },
+            "idle": {
+              "pg_us": 37853,
+              "nakama_us": 92468,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 56189,
+              "nakama_us": -36618,
+              "wal_bytes": 6060,
+              "lsn_bytes": 6136,
+              "checkpoints": 0,
+              "records": 6060
+            }
+          },
+          "replay": {
+            "ms": 56.19460000889376,
+            "gross": {
+              "pg_us": 78937,
+              "nakama_us": 49404,
+              "wal_bytes": 0,
+              "lsn_bytes": 536,
+              "checkpoints": 0,
+              "records": 505
+            },
+            "idle": {
+              "pg_us": 45680,
+              "nakama_us": 39482,
+              "wal_bytes": 505,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 33257,
+              "nakama_us": 9922,
+              "wal_bytes": -505,
+              "lsn_bytes": 536,
+              "checkpoints": 0,
+              "records": 505
+            }
+          },
+          "row_bytes": 1832,
+          "packed": false,
+          "ms": 61.68560002697632,
+          "retry_ms": [
+            402.34279999276623,
+            50.18210003618151
+          ],
+          "conflict": "OPERATION_CONFLICT",
+          "hash_match": true
+        }
+      ],
+      "sizes": {
+        "ledger_20261214": [
+          30,
+          6822,
+          16384,
+          65536
+        ],
+        "profile_command_receipt": [
+          24,
+          30328,
+          106496,
+          40960
+        ],
+        "resource_balance": [
+          21,
+          1581,
+          16384,
+          16384
+        ],
+        "resource_operation": [
+          27,
+          15732,
+          57344,
+          49152
+        ],
+        "resource_profile_scope": [
+          3,
+          312,
+          16384,
+          32768
+        ],
+        "runtime_admission_policy": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "storage": [
+          133,
+          75048,
+          131072,
+          163840
+        ]
+      },
+      "exported": 30,
+      "parquet_bytes": 12849,
+      "objects": 2,
+      "held": true,
+      "deleted": 12,
+      "expired": 4
+    }
+  },
+  "B": {
+    "runtime": "6f8057964d784f3509f2902e30b63f715d1fd55ef185f08ac01b7572cc039975",
+    "catalog": "27e77130d47ca1ce6c671659da4598681d7c1a98523bb448bfaec01fa480b8e5",
+    "result": {
+      "trials": [
+        {
+          "source": "talisman_action",
+          "trial": 0,
+          "metrics": {
+            "ms": 1324.888400034979,
+            "gross": {
+              "pg_us": 295740,
+              "nakama_us": 5489763,
+              "wal_bytes": 209,
+              "lsn_bytes": 51496,
+              "checkpoints": 0,
+              "records": 51159
+            },
+            "idle": {
+              "pg_us": 43097,
+              "nakama_us": 38791,
+              "wal_bytes": 50950,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 252643,
+              "nakama_us": 5450972,
+              "wal_bytes": -50741,
+              "lsn_bytes": 51496,
+              "checkpoints": 0,
+              "records": 51159
+            }
+          },
+          "replay": {
+            "ms": 404.53070000512525,
+            "gross": {
+              "pg_us": 222097,
+              "nakama_us": 245084,
+              "wal_bytes": 264,
+              "lsn_bytes": 280,
+              "checkpoints": 0,
+              "records": 264
+            },
+            "idle": {
+              "pg_us": 40191,
+              "nakama_us": 39048,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 181906,
+              "nakama_us": 206036,
+              "wal_bytes": 264,
+              "lsn_bytes": 280,
+              "checkpoints": 0,
+              "records": 264
+            }
+          },
+          "row_bytes": 1184,
+          "packed": true,
+          "ms": 1324.888400034979,
+          "retry_ms": [
+            427.08649998530746,
+            425.2443000441417
+          ],
+          "conflict": "OPERATION_CONFLICT",
+          "hash_match": true
+        },
+        {
+          "source": "checkin_claim",
+          "trial": 0,
+          "metrics": {
+            "ms": 468.3412999729626,
+            "gross": {
+              "pg_us": 251705,
+              "nakama_us": 774727,
+              "wal_bytes": 6147,
+              "lsn_bytes": 6240,
+              "checkpoints": 0,
+              "records": 6147
+            },
+            "idle": {
+              "pg_us": 131270,
+              "nakama_us": 37001,
+              "wal_bytes": 50,
+              "lsn_bytes": 566280,
+              "checkpoints": 0,
+              "records": 424007
+            },
+            "net": {
+              "pg_us": 120435,
+              "nakama_us": 737726,
+              "wal_bytes": 6097,
+              "lsn_bytes": -560040,
+              "checkpoints": 0,
+              "records": -417860
+            }
+          },
+          "replay": {
+            "ms": 374.09229995682836,
+            "gross": {
+              "pg_us": 218667,
+              "nakama_us": 243497,
+              "wal_bytes": 499,
+              "lsn_bytes": 528,
+              "checkpoints": 0,
+              "records": 499
+            },
+            "idle": {
+              "pg_us": 41450,
+              "nakama_us": 39099,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 177217,
+              "nakama_us": 204398,
+              "wal_bytes": 499,
+              "lsn_bytes": 528,
+              "checkpoints": 0,
+              "records": 499
+            }
+          },
+          "row_bytes": 2256,
+          "packed": true,
+          "ms": 468.3412999729626,
+          "retry_ms": [
+            435.30479999026284,
+            437.4280000338331
+          ],
+          "conflict": "OPERATION_CONFLICT",
+          "hash_match": true
+        },
+        {
+          "source": "tribulation_start",
+          "trial": 0,
+          "metrics": {
+            "ms": 84.76090000476688,
+            "gross": {
+              "pg_us": 86458,
+              "nakama_us": 77144,
+              "wal_bytes": 5564,
+              "lsn_bytes": 5656,
+              "checkpoints": 0,
+              "records": 5564
+            },
+            "idle": {
+              "pg_us": 38263,
+              "nakama_us": 93192,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 48195,
+              "nakama_us": -16048,
+              "wal_bytes": 5564,
+              "lsn_bytes": 5656,
+              "checkpoints": 0,
+              "records": 5564
+            }
+          },
+          "replay": {
+            "ms": 384.70649998635054,
+            "gross": {
+              "pg_us": 226034,
+              "nakama_us": 246631,
+              "wal_bytes": 505,
+              "lsn_bytes": 536,
+              "checkpoints": 0,
+              "records": 505
+            },
+            "idle": {
+              "pg_us": 38487,
+              "nakama_us": 41308,
+              "wal_bytes": 50,
+              "lsn_bytes": 56,
+              "checkpoints": 0,
+              "records": 50
+            },
+            "net": {
+              "pg_us": 187547,
+              "nakama_us": 205323,
+              "wal_bytes": 455,
+              "lsn_bytes": 480,
+              "checkpoints": 0,
+              "records": 455
+            }
+          },
+          "row_bytes": 1269,
+          "packed": true,
+          "ms": 84.76090000476688,
+          "retry_ms": [
+            399.3629000033252,
+            62.653400003910065
+          ],
+          "conflict": "OPERATION_CONFLICT",
+          "hash_match": true
+        },
+        {
+          "source": "tribulation_finish",
+          "trial": 0,
+          "metrics": {
+            "ms": 403.25719997053966,
+            "gross": {
+              "pg_us": 266717,
+              "nakama_us": 241187,
+              "wal_bytes": 248134,
+              "lsn_bytes": 250112,
+              "checkpoints": 0,
+              "records": 248134
+            },
+            "idle": {
+              "pg_us": 39828,
+              "nakama_us": 39733,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 226889,
+              "nakama_us": 201454,
+              "wal_bytes": 248134,
+              "lsn_bytes": 250112,
+              "checkpoints": 0,
+              "records": 248134
+            }
+          },
+          "replay": {
+            "ms": 411.3732000114396,
+            "gross": {
+              "pg_us": 256623,
+              "nakama_us": 242718,
+              "wal_bytes": 505,
+              "lsn_bytes": 536,
+              "checkpoints": 0,
+              "records": 505
+            },
+            "idle": {
+              "pg_us": 38783,
+              "nakama_us": 38202,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 217840,
+              "nakama_us": 204516,
+              "wal_bytes": 505,
+              "lsn_bytes": 536,
+              "checkpoints": 0,
+              "records": 505
+            }
+          },
+          "row_bytes": 1230,
+          "packed": true,
+          "ms": 403.25719997053966,
+          "retry_ms": [
+            399.3439999758266,
+            395.66699997521937
+          ],
+          "conflict": "OPERATION_CONFLICT",
+          "hash_match": true
+        },
+        {
+          "source": "talisman_action",
+          "trial": 1,
+          "metrics": {
+            "ms": 1031.4020999940112,
+            "gross": {
+              "pg_us": 138109,
+              "nakama_us": 5291810,
+              "wal_bytes": 67584,
+              "lsn_bytes": 67968,
+              "checkpoints": 0,
+              "records": 67534
+            },
+            "idle": {
+              "pg_us": 38109,
+              "nakama_us": 37744,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 100000,
+              "nakama_us": 5254066,
+              "wal_bytes": 67584,
+              "lsn_bytes": 67968,
+              "checkpoints": 0,
+              "records": 67534
+            }
+          },
+          "replay": {
+            "ms": 46.34190001524985,
+            "gross": {
+              "pg_us": 74557,
+              "nakama_us": 52284,
+              "wal_bytes": 264,
+              "lsn_bytes": 280,
+              "checkpoints": 0,
+              "records": 264
+            },
+            "idle": {
+              "pg_us": 47615,
+              "nakama_us": 38047,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 26942,
+              "nakama_us": 14237,
+              "wal_bytes": 264,
+              "lsn_bytes": 280,
+              "checkpoints": 0,
+              "records": 264
+            }
+          },
+          "row_bytes": 1184,
+          "packed": true,
+          "ms": 1031.4020999940112,
+          "retry_ms": [
+            40.88010004488751,
+            52.3222999763675
+          ],
+          "conflict": "OPERATION_CONFLICT",
+          "hash_match": true
+        },
+        {
+          "source": "checkin_claim",
+          "trial": 1,
+          "metrics": {
+            "ms": 109.4366000033915,
+            "gross": {
+              "pg_us": 87031,
+              "nakama_us": 82978,
+              "wal_bytes": 7196,
+              "lsn_bytes": 7288,
+              "checkpoints": 0,
+              "records": 7196
+            },
+            "idle": {
+              "pg_us": 42300,
+              "nakama_us": 36822,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 44731,
+              "nakama_us": 46156,
+              "wal_bytes": 7196,
+              "lsn_bytes": 7288,
+              "checkpoints": 0,
+              "records": 7196
+            }
+          },
+          "replay": {
+            "ms": 48.846099991351366,
+            "gross": {
+              "pg_us": 75246,
+              "nakama_us": 53163,
+              "wal_bytes": 314,
+              "lsn_bytes": 280,
+              "checkpoints": 0,
+              "records": 264
+            },
+            "idle": {
+              "pg_us": 39744,
+              "nakama_us": 39547,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 35502,
+              "nakama_us": 13616,
+              "wal_bytes": 314,
+              "lsn_bytes": 280,
+              "checkpoints": 0,
+              "records": 264
+            }
+          },
+          "row_bytes": 2256,
+          "packed": true,
+          "ms": 109.4366000033915,
+          "retry_ms": [
+            49.34480000520125,
+            51.33600003318861
+          ],
+          "conflict": "OPERATION_CONFLICT",
+          "hash_match": true
+        },
+        {
+          "source": "tribulation_start",
+          "trial": 1,
+          "metrics": {
+            "ms": 98.13599998597056,
+            "gross": {
+              "pg_us": 91437,
+              "nakama_us": 81038,
+              "wal_bytes": 0,
+              "lsn_bytes": 5656,
+              "checkpoints": 0,
+              "records": 5557
+            },
+            "idle": {
+              "pg_us": 43383,
+              "nakama_us": 44880,
+              "wal_bytes": 5557,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 48054,
+              "nakama_us": 36158,
+              "wal_bytes": -5557,
+              "lsn_bytes": 5656,
+              "checkpoints": 0,
+              "records": 5557
+            }
+          },
+          "replay": {
+            "ms": 83.8584000011906,
+            "gross": {
+              "pg_us": 76535,
+              "nakama_us": 61759,
+              "wal_bytes": 504,
+              "lsn_bytes": 536,
+              "checkpoints": 0,
+              "records": 504
+            },
+            "idle": {
+              "pg_us": 38393,
+              "nakama_us": 37032,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 38142,
+              "nakama_us": 24727,
+              "wal_bytes": 504,
+              "lsn_bytes": 536,
+              "checkpoints": 0,
+              "records": 504
+            }
+          },
+          "row_bytes": 1266,
+          "packed": true,
+          "ms": 98.13599998597056,
+          "retry_ms": [
+            56.549200031440705,
+            61.42260000342503
+          ],
+          "conflict": "OPERATION_CONFLICT",
+          "hash_match": true
+        },
+        {
+          "source": "tribulation_finish",
+          "trial": 1,
+          "metrics": {
+            "ms": 64.8458999930881,
+            "gross": {
+              "pg_us": 97061,
+              "nakama_us": 54061,
+              "wal_bytes": 38731,
+              "lsn_bytes": 39328,
+              "checkpoints": 0,
+              "records": 38731
+            },
+            "idle": {
+              "pg_us": 36822,
+              "nakama_us": 38170,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 60239,
+              "nakama_us": 15891,
+              "wal_bytes": 38731,
+              "lsn_bytes": 39328,
+              "checkpoints": 0,
+              "records": 38731
+            }
+          },
+          "replay": {
+            "ms": 55.324000015389174,
+            "gross": {
+              "pg_us": 81459,
+              "nakama_us": 52041,
+              "wal_bytes": 562,
+              "lsn_bytes": 600,
+              "checkpoints": 0,
+              "records": 562
+            },
+            "idle": {
+              "pg_us": 39803,
+              "nakama_us": 38399,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 41656,
+              "nakama_us": 13642,
+              "wal_bytes": 562,
+              "lsn_bytes": 600,
+              "checkpoints": 0,
+              "records": 562
+            }
+          },
+          "row_bytes": 1228,
+          "packed": true,
+          "ms": 64.8458999930881,
+          "retry_ms": [
+            382.41239998023957,
+            49.51919999439269
+          ],
+          "conflict": "OPERATION_CONFLICT",
+          "hash_match": true
+        },
+        {
+          "source": "talisman_action",
+          "trial": 2,
+          "metrics": {
+            "ms": 845.3240999951959,
+            "gross": {
+              "pg_us": 113419,
+              "nakama_us": 4970304,
+              "wal_bytes": 51086,
+              "lsn_bytes": 51392,
+              "checkpoints": 0,
+              "records": 51086
+            },
+            "idle": {
+              "pg_us": 39320,
+              "nakama_us": 38852,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 74099,
+              "nakama_us": 4931452,
+              "wal_bytes": 51086,
+              "lsn_bytes": 51392,
+              "checkpoints": 0,
+              "records": 51086
+            }
+          },
+          "replay": {
+            "ms": 54.37199998414144,
+            "gross": {
+              "pg_us": 70750,
+              "nakama_us": 49818,
+              "wal_bytes": 264,
+              "lsn_bytes": 280,
+              "checkpoints": 0,
+              "records": 264
+            },
+            "idle": {
+              "pg_us": 37931,
+              "nakama_us": 37663,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 32819,
+              "nakama_us": 12155,
+              "wal_bytes": 264,
+              "lsn_bytes": 280,
+              "checkpoints": 0,
+              "records": 264
+            }
+          },
+          "row_bytes": 1175,
+          "packed": true,
+          "ms": 845.3240999951959,
+          "retry_ms": [
+            393.70519999647513,
+            42.84519999055192
+          ],
+          "conflict": "OPERATION_CONFLICT",
+          "hash_match": true
+        },
+        {
+          "source": "checkin_claim",
+          "trial": 2,
+          "metrics": {
+            "ms": 103.36579999420792,
+            "gross": {
+              "pg_us": 106319,
+              "nakama_us": 84142,
+              "wal_bytes": 29753,
+              "lsn_bytes": 30200,
+              "checkpoints": 0,
+              "records": 29753
+            },
+            "idle": {
+              "pg_us": 36335,
+              "nakama_us": 35928,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 69984,
+              "nakama_us": 48214,
+              "wal_bytes": 29753,
+              "lsn_bytes": 30200,
+              "checkpoints": 0,
+              "records": 29753
+            }
+          },
+          "replay": {
+            "ms": 68.51120002102107,
+            "gross": {
+              "pg_us": 73620,
+              "nakama_us": 53582,
+              "wal_bytes": 264,
+              "lsn_bytes": 280,
+              "checkpoints": 0,
+              "records": 264
+            },
+            "idle": {
+              "pg_us": 39764,
+              "nakama_us": 36988,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 33856,
+              "nakama_us": 16594,
+              "wal_bytes": 264,
+              "lsn_bytes": 280,
+              "checkpoints": 0,
+              "records": 264
+            }
+          },
+          "row_bytes": 2255,
+          "packed": true,
+          "ms": 103.36579999420792,
+          "retry_ms": [
+            384.2491999967024,
+            49.26820000400767
+          ],
+          "conflict": "OPERATION_CONFLICT",
+          "hash_match": true
+        },
+        {
+          "source": "tribulation_start",
+          "trial": 2,
+          "metrics": {
+            "ms": 101.27360001206398,
+            "gross": {
+              "pg_us": 94882,
+              "nakama_us": 84238,
+              "wal_bytes": 5421,
+              "lsn_bytes": 5504,
+              "checkpoints": 0,
+              "records": 5421
+            },
+            "idle": {
+              "pg_us": 39123,
+              "nakama_us": 40308,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 55759,
+              "nakama_us": 43930,
+              "wal_bytes": 5421,
+              "lsn_bytes": 5504,
+              "checkpoints": 0,
+              "records": 5421
+            }
+          },
+          "replay": {
+            "ms": 76.7776999855414,
+            "gross": {
+              "pg_us": 76410,
+              "nakama_us": 60994,
+              "wal_bytes": 505,
+              "lsn_bytes": 536,
+              "checkpoints": 0,
+              "records": 505
+            },
+            "idle": {
+              "pg_us": 36332,
+              "nakama_us": 37050,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 40078,
+              "nakama_us": 23944,
+              "wal_bytes": 505,
+              "lsn_bytes": 536,
+              "checkpoints": 0,
+              "records": 505
+            }
+          },
+          "row_bytes": 1263,
+          "packed": true,
+          "ms": 101.27360001206398,
+          "retry_ms": [
+            51.88169999746606,
+            57.571399956941605
+          ],
+          "conflict": "OPERATION_CONFLICT",
+          "hash_match": true
+        },
+        {
+          "source": "tribulation_finish",
+          "trial": 2,
+          "metrics": {
+            "ms": 71.28179998835549,
+            "gross": {
+              "pg_us": 98725,
+              "nakama_us": 61674,
+              "wal_bytes": 5450,
+              "lsn_bytes": 5528,
+              "checkpoints": 0,
+              "records": 5450
+            },
+            "idle": {
+              "pg_us": 49634,
+              "nakama_us": 97691,
+              "wal_bytes": 0,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 49091,
+              "nakama_us": -36017,
+              "wal_bytes": 5450,
+              "lsn_bytes": 5528,
+              "checkpoints": 0,
+              "records": 5450
+            }
+          },
+          "replay": {
+            "ms": 47.851999988779426,
+            "gross": {
+              "pg_us": 70182,
+              "nakama_us": 51308,
+              "wal_bytes": 0,
+              "lsn_bytes": 536,
+              "checkpoints": 0,
+              "records": 505
+            },
+            "idle": {
+              "pg_us": 42583,
+              "nakama_us": 38880,
+              "wal_bytes": 505,
+              "lsn_bytes": 0,
+              "checkpoints": 0,
+              "records": 0
+            },
+            "net": {
+              "pg_us": 27599,
+              "nakama_us": 12428,
+              "wal_bytes": -505,
+              "lsn_bytes": 536,
+              "checkpoints": 0,
+              "records": 505
+            }
+          },
+          "row_bytes": 1222,
+          "packed": true,
+          "ms": 71.28179998835549,
+          "retry_ms": [
+            383.6608999990858,
+            49.575099954381585
+          ],
+          "conflict": "OPERATION_CONFLICT",
+          "hash_match": true
+        }
+      ],
+      "sizes": {
+        "ledger_20261214": [
+          30,
+          6822,
+          16384,
+          65536
+        ],
+        "profile_command_receipt": [
+          24,
+          21508,
+          65536,
+          40960
+        ],
+        "receipt_compression_source": [
+          0,
+          0,
+          16384,
+          16384
+        ],
+        "resource_balance": [
+          21,
+          1581,
+          16384,
+          16384
+        ],
+        "resource_operation": [
+          27,
+          15732,
+          57344,
+          49152
+        ],
+        "resource_profile_scope": [
+          3,
+          312,
+          16384,
+          32768
+        ],
+        "runtime_admission_policy": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "storage": [
+          133,
+          75064,
+          131072,
+          163840
+        ]
+      },
+      "exported": 30,
+      "parquet_bytes": 12827,
+      "objects": 2,
+      "held": true,
+      "deleted": 12,
+      "expired": 4
+    }
+  }
+}

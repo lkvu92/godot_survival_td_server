@@ -1742,7 +1742,20 @@ function InitModule(
     initializer.registerRpc("get_leaderboard_records", linkedRpc_get_leaderboard_records);
     initializer.registerRpc("sync_all_leaderboards", linkedRpc_sync_all_leaderboards);
 
-    try { if (typeof c277EnsureCatalog === 'function') c277EnsureCatalog(nk, true); } catch (_warmErr) {}
+    const warmStarted = Date.now();
+    try {
+        const catalog = typeof c277EnsureCatalog === 'function' ? c277EnsureCatalog(nk, true, 2000, true) : null;
+        if (catalog) {
+            const stage = ctx.env?.C277_PREWARM_STAGE_ID;
+            if (stage) {
+                if (!Object.prototype.hasOwnProperty.call(catalog.stagesById, stage)) throw Error('UNKNOWN_PREWARM_STAGE');
+                if (!c277StageWaves(catalog, nk, stage).length) throw Error('EMPTY_PREWARM_STAGE');
+                const waves = catalog.stageWavesByStageId[stage];
+                nk.localcachePut?.(C277_BOOT_KEY + catalog.stamp + ':waves:' + stage, JSON.stringify(waves), 180);
+            }
+            logger.info('C277_INIT_CATALOG_READY ms=' + (Date.now()-warmStarted) + ' stage=' + Boolean(stage));
+        } else logger.warn('C277_INIT_CATALOG_UNAVAILABLE');
+    } catch (_warmErr) { logger.warn('C277_INIT_CATALOG_FAILED ms=' + (Date.now()-warmStarted)); }
 
     logger.info("Survival TD — Server modules initialized.");
 }

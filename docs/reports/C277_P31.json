@@ -1,0 +1,71 @@
+[
+  {
+    "before": {
+      "removed": 0,
+      "worker_us": 171875,
+      "seconds": 1.1565327999996953,
+      "cpu_us": 432257,
+      "idle_us": 43233,
+      "net_cpu_us": 389024,
+      "wal": 78408
+    },
+    "after": {
+      "removed": 500,
+      "worker_us": 15625,
+      "seconds": 0.15511789999436587,
+      "cpu_us": 135697,
+      "idle_us": 39289,
+      "net_cpu_us": 96408,
+      "wal": 217512
+    },
+    "source_bytes": 513100,
+    "remaining_bytes": 81268,
+    "archive_bytes": 8337
+  },
+  {
+    "before": {
+      "removed": 0,
+      "worker_us": 265625,
+      "seconds": 0.9551460000220686,
+      "cpu_us": 352234,
+      "idle_us": 35121,
+      "net_cpu_us": 317113,
+      "wal": 78384
+    },
+    "after": {
+      "removed": 500,
+      "worker_us": 15625,
+      "seconds": 0.14922119997208938,
+      "cpu_us": 133349,
+      "idle_us": 37360,
+      "net_cpu_us": 95989,
+      "wal": 217416
+    },
+    "source_bytes": 513100,
+    "remaining_bytes": 81268,
+    "archive_bytes": 8321
+  },
+  {
+    "before": {
+      "removed": 0,
+      "worker_us": 343750,
+      "seconds": 1.0684941000072286,
+      "cpu_us": 398657,
+      "idle_us": 37894,
+      "net_cpu_us": 360763,
+      "wal": 78408
+    },
+    "after": {
+      "removed": 500,
+      "worker_us": 78125,
+      "seconds": 0.1501696999766864,
+      "cpu_us": 135640,
+      "idle_us": 35274,
+      "net_cpu_us": 100366,
+      "wal": 218152
+    },
+    "source_bytes": 513100,
+    "remaining_bytes": 81268,
+    "archive_bytes": 8338
+  }
+]

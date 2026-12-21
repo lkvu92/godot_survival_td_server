@@ -1,0 +1,86 @@
+{
+  "before": {
+    "match_session": {
+      "n": 84,
+      "oldest": 83,
+      "disk": 172032,
+      "logical": 61320
+    },
+    "resource_operation": {
+      "n": 84,
+      "oldest": 83,
+      "disk": 106496,
+      "logical": 19908
+    },
+    "profile_command_receipt": {
+      "n": 84,
+      "oldest": 83,
+      "disk": 90112,
+      "logical": 10749
+    }
+  },
+  "objects": {
+    ".parquet": 1042710,
+    ".json": 50568
+  },
+  "weeks": 3,
+  "0": {
+    "deleted": [
+      77,
+      70,
+      20
+    ],
+    "seconds": 0.2517173999804072,
+    "rows_per_second": 663.4424160308293,
+    "after": {
+      "match_session": {
+        "n": 14,
+        "oldest": 13,
+        "disk": 131072,
+        "logical": 10220
+      },
+      "resource_operation": {
+        "n": 64,
+        "oldest": 83,
+        "disk": 114688,
+        "logical": 15168
+      },
+      "profile_command_receipt": {
+        "n": 7,
+        "oldest": 6,
+        "disk": 90112,
+        "logical": 893
+      }
+    }
+  },
+  "1": {
+    "deleted": [
+      0,
+      0,
+      0
+    ],
+    "seconds": 0.17519659997196868,
+    "rows_per_second": 0.0,
+    "after": {
+      "match_session": {
+        "n": 14,
+        "oldest": 13,
+        "disk": 131072,
+        "logical": 10220
+      },
+      "resource_operation": {
+        "n": 64,
+        "oldest": 83,
+        "disk": 114688,
+        "logical": 15168
+      },
+      "profile_command_receipt": {
+        "n": 7,
+        "oldest": 6,
+        "disk": 90112,
+        "logical": 893
+      }
+    }
+  },
+  "keys": 20
+}

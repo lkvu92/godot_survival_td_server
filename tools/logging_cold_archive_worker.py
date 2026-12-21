@@ -87,9 +87,9 @@ def _pending_days(conn, dataset: str, today_utc, max_days: int):
     return [row['op_date'] for row in conn.execute(sql, (today_utc, max_days)).fetchall()]
 
 
-def _fetch_rows(conn, dataset: str, op_date):
+def _day_query(dataset):
     if dataset == 'match_session':
-        rows = conn.execute("""
+        return """
             SELECT m.match_id::text, m.user_id::text, m.scope, m.mode, m.rule_version, m.status, m.verdict,
                    m.pack_sha256, m.started_at, m.settled_at, m.abandoned_at, m.expires_at,
                    m.request_id, m.request_hash, m.report_hash, m.decision_hash,
@@ -98,9 +98,9 @@ def _fetch_rows(conn, dataset: str, op_date):
             FROM log_economy.match_session m
             WHERE (m.started_at AT TIME ZONE 'UTC')::date = %s AND m.status IN ('settled', 'expired')
             ORDER BY m.started_at, m.match_id
-        """, (op_date,)).fetchall()
+        """
     elif dataset == 'campaign_wave_observation':
-        rows = conn.execute("""
+        return """
             SELECT w.match_id::text, w.event_id::text, m.user_id::text, m.scope, w.rule_version,
                    w.observed_verdict, w.enforcement_decision, w.reason_codes::text AS reason_codes_json,
                    w.observed_at, w.client_build
@@ -108,16 +108,31 @@ def _fetch_rows(conn, dataset: str, op_date):
             JOIN log_economy.match_session m ON m.match_id = w.match_id
             WHERE (w.observed_at AT TIME ZONE 'UTC')::date = %s
             ORDER BY w.observed_at, w.match_id, w.event_id
-        """, (op_date,)).fetchall()
+        """
     else:
-        rows = conn.execute("""
+        return """
             SELECT o.operation_id, o.user_id::text, o.scope, o.source, o.ref_id, o.op_date,
                    o.created_at, o.ledger_entry_count, o.request_hash, o.command_hash, o.result::text AS result_json
             FROM log_economy.resource_operation o
             WHERE o.op_date = %s
             ORDER BY o.created_at, o.operation_id
-        """, (op_date,)).fetchall()
-    return rows
+        """
+
+
+
+def _fetch_rows(conn, dataset: str, op_date, guard=None):
+    sql = _day_query(dataset)
+    if guard is None:
+        return conn.execute(sql, (op_date,)).fetchall()
+    rows = []
+    with conn.transaction(), conn.cursor(name='cold_day') as cursor:
+        cursor.execute(sql, (op_date,))
+        while True:
+            batch = cursor.fetchmany(guard.batch_size())
+            if not batch:
+                return rows
+            guard.account(batch)
+            rows.extend(batch)
 
 
 def _encode_parquet(dataset: str, rows):
@@ -133,28 +148,40 @@ def _encode_parquet(dataset: str, rows):
     return buf.getvalue()
 
 
-def export_cold_archives(conn, s3_client, bucket: str, prefix: str, max_days: int = 7):
+def export_cold_archives(conn, s3_client, bucket: str, prefix: str, max_days: int = 7, *, guard=None):
     today_utc = conn.execute("SELECT (clock_timestamp() AT TIME ZONE 'UTC')::date AS d").fetchone()['d']
     clean_prefix = prefix.strip('/')
     exported = []
     for dataset in DATASETS:
+        if guard:
+            guard.batch_size()
         days = _pending_days(conn, dataset, today_utc, max_days)
         for day in days:
-            rows = _fetch_rows(conn, dataset, day)
+            if guard:
+                guard.reset()
+            rows = _fetch_rows(conn, dataset, day, guard)
+            if not rows:
+                continue
             if dataset == 'match_session':
                 prior = conn.execute("""
                     SELECT object_key,file_sha256 FROM log_economy.cold_archive_export
                     WHERE dataset='match_session' AND op_date=%s
                 """, (day,)).fetchone()
                 if prior:
-                    previous_bytes = s3_client.get_object(Bucket=bucket, Key=prior['object_key'])['Body'].read()
+                    body = s3_client.get_object(Bucket=bucket, Key=prior['object_key'])['Body']
+                    previous_bytes = body.read(64 * 1024 * 1024 + 1) if guard else body.read()
+                    if guard and len(previous_bytes) > 64 * 1024 * 1024:
+                        raise RuntimeError('COLD_DAY_LIMIT')
                     if _sha(previous_bytes) != prior['file_sha256']:
                         raise RuntimeError('COLD_MATCH_PREVIOUS_CHECKSUM_MISMATCH')
-                    old_rows = pq.read_table(io.BytesIO(previous_bytes)).to_pylist()
+                    if guard:
+                        old_rows = guard.previous(previous_bytes)
+                    else:
+                        old_rows = pq.read_table(io.BytesIO(previous_bytes)).to_pylist()
                     merged = {r['match_id']: r for r in old_rows}
                     merged.update({r['match_id']: r for r in rows})
                     rows = list(merged.values())
-            parquet_bytes = _encode_parquet(dataset, rows)
+            parquet_bytes = guard.encode(dataset, rows) if guard else _encode_parquet(dataset, rows)
             file_sha256 = _sha(parquet_bytes)
             # Immutable content address keeps the previous catalog object intact until readback succeeds.
             object_key = f"{clean_prefix}/{dataset}/dt={day.isoformat()}/part-{file_sha256[:16]}.parquet"
@@ -174,6 +201,10 @@ def export_cold_archives(conn, s3_client, bucket: str, prefix: str, max_days: in
             read_back = s3_client.get_object(Bucket=bucket, Key=object_key)['Body'].read()
             if _sha(read_back) != file_sha256:
                 raise RuntimeError(f'COLD_ARCHIVE_READBACK_MISMATCH:{object_key}')
+            if guard:
+                manifest = s3_client.get_object(Bucket=bucket, Key=object_key + '.manifest.json')['Body'].read()
+                if _sha(manifest) != manifest_sha256:
+                    raise RuntimeError('COLD_MANIFEST_READBACK_MISMATCH')
             if dataset == 'match_session':
                 conn.execute(
                     'SELECT log_economy.record_cold_match_archive_export(%s,%s,%s,%s,%s,%s::uuid[])',
@@ -197,6 +228,7 @@ def export_cold_archives(conn, s3_client, bucket: str, prefix: str, max_days: in
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--guarded', action='store_true')
     parser.add_argument('--bucket', required=True)
     parser.add_argument('--prefix', default='logs/cold')
     parser.add_argument('--max-days', type=int, default=7)
@@ -208,7 +240,14 @@ def main():
         config=Config(connect_timeout=5, read_timeout=20, retries={'mode': 'standard', 'max_attempts': 3}),
     )
     with psycopg.connect(args.dsn, autocommit=True, row_factory=dict_row, connect_timeout=5) as conn:
-        report = export_cold_archives(conn, client, args.bucket, args.prefix, max_days=args.max_days)
+        if args.guarded:
+            from logging_compression_worker import Guard, run
+            report = run(conn, client, args.bucket, Guard())
+            if report['status'] != 'PASS':
+                print(json.dumps(report))
+                return 2
+        else:
+            report = export_cold_archives(conn, client, args.bucket, args.prefix, max_days=args.max_days)
     print(json.dumps(report))
     return 0
 

@@ -64,12 +64,20 @@ const ctx={userId:owner,env:{LOG_MATCH_SESSIONS_ENABLED:'true',LOG_ECONOMY_ENABL
 const reportInput={run_id:owner,stage_id:'stage_fixture',difficulty_id:'normal',hero_id:'hero_fixture',won:true,base_exp:6,killed_enemies:3,objective_hp_ratio:1};
 const corrupted=clone(snapshot);corrupted.reward_rules.max_base_exp=7;
 let queries=[];
-const nk={sqlQuery(sql){queries.push(sql);if(sql.includes('FROM log_economy.match_session'))return [{match_id:owner,snapshot:corrupted,rule_version:snapshot.rule_version}];
- return [{result:{success:true,match_session_id:owner}}];}};
+const nk={sqlQuery(sql,params){
+  queries.push(sql);
+  assert(sql.includes('profile_settlement_result(match_id'));
+  assert(sql.includes('FROM log_economy.match_session'));
+  assert.equal(JSON.parse(params[3]).run_id,owner);
+  return [{match_id:owner,snapshot:corrupted,rule_version:snapshot.rule_version,
+    receipt:JSON.stringify({success:true,match_session_id:owner})}];
+}};
 const begin=get('economyMatchSettlementBegin');
-assert(JSON.parse(begin(ctx,nk,JSON.stringify(reportInput)).prior).success);assert.equal(queries.length,2);
-assert.throws(()=>begin(ctx,{sqlQuery(sql){return sql.includes('FROM log_economy.match_session')?[{match_id:owner,snapshot:corrupted,rule_version:snapshot.rule_version}]:[{result:null}];}},JSON.stringify(reportInput)),/MATCH_SNAPSHOT_INVALID/);
-assert.throws(()=>begin(ctx,{sqlQuery(sql){return sql.includes('FROM log_economy.match_session')?[{match_id:owner,snapshot,rule_version:'wrong'}]:[{result:null}];}},JSON.stringify(reportInput)),/MATCH_SNAPSHOT_INVALID/);
+assert(JSON.parse(begin(ctx,nk,JSON.stringify(reportInput)).prior).success);assert.equal(queries.length,1);
+const pending=(value,version,receipt)=>({sqlQuery(){return [{match_id:owner,snapshot:value,rule_version:version,receipt}];}});
+assert.throws(()=>begin(ctx,pending(corrupted,snapshot.rule_version,'null'),JSON.stringify(reportInput)),/MATCH_SNAPSHOT_INVALID/);
+assert.throws(()=>begin(ctx,pending(snapshot,'wrong','null'),JSON.stringify(reportInput)),/MATCH_SNAPSHOT_INVALID/);
+assert.throws(()=>begin(ctx,pending(snapshot,snapshot.rule_version,undefined),JSON.stringify(reportInput)),/MATCH_RECEIPT_INVALID/);
 checks.push('settlement_receipt_precedes_full_admission_but_unsettled_corruption_and_rule_mismatch_reject');
 let commits=0;const start=get('economyMatchStartCommit'),command={scope:'legacy',requestId:'fixture',command:{hero_id:'hero_fixture',stage_id:'stage_fixture',difficulty_id:'normal',enemy_catalog_version:'catalog-v1'}};
 const startNk={sqlQuery(){commits++;return [{result:{success:true,match_session_id:owner}}];}};
@@ -77,7 +85,38 @@ assert(JSON.parse(start(ctx,startNk,command,snapshot,snapshot.rule_version,3600,
 assert.throws(()=>start(ctx,startNk,command,snapshot,'wrong',3600,'p-v1',{level:3},{},'*',{}),/MATCH_SNAPSHOT_INVALID/);
 assert.equal(commits,1);
 checks.push('start_rule_identity_admission_precedes_sql');
+{
+ const calls=[];
+ const sql={sqlQuery(statement,params){calls.push([statement,clone(params)]);return [{result:{success:true,match_session_id:owner}}];}};
+ const response={success:true,wave_pack_ref:'a'.repeat(64),label:'Thử nghiệm'};
+ const commit=(receipt,version='p-v1')=>start(ctx,sql,command,snapshot,snapshot.rule_version,3600,version,
+  {level:3},receipt,'*',{run_id:snapshot.run_id},[],true);
+ commit(response);
+ commit(JSON.stringify(response));
+ assert.deepStrictEqual(calls[0],calls[1]);
+ assert(calls[0][0].includes('start_profile_session_events_ref'));
+ assert.deepStrictEqual(JSON.parse(calls[1][1][9]),response);
+ assert.throws(()=>commit(JSON.stringify(response),'stale-version'),/MATCH_SNAPSHOT_INVALID/);
+ assert.throws(()=>commit('{'),/JSON|Unexpected/);
+ assert.equal(calls.length,2);
+ checks.push('trusted_start_preserves_sql_parameters_and_rejects_stale_profile');
+}
 const jsonbSize=get('economyCampaignJsonbSize');
+const utf8Size=get('economyCampaignUtf8Size');
+for(const length of [1023,1024,1025,524275,524276,524277]){
+ const text='x'.repeat(length);
+ assert.equal(utf8Size(text),length);
+ assert.equal(jsonbSize({value:text}),length+13);
+}
+for(const text of ['Việt Nam 🎯'.repeat(512),'\x00a\x7f\u0080\u07ff\u0800'.repeat(512),'😀'+'a'.repeat(8192)+'中']){
+ assert.equal(utf8Size(text),Buffer.byteLength(text));
+ assert.equal(jsonbSize(text),Buffer.byteLength(JSON.stringify(text)));
+}
+for(const text of ['\ud800'+'a'.repeat(2048)+'\udc00','a'.repeat(2048)+'\ud800','\udc00'+'a'.repeat(2048)])
+ assert.throws(()=>utf8Size(text),/MATCH_REWARD_RULES_INVALID/);
+for(const n of [0,-0,1e-6,-1e-6,1e20,-1e20,999999999999999900000])
+ assert.equal(jsonbSize(n),JSON.stringify(n).length);
+for(const n of [NaN,Infinity,-Infinity])assert.throws(()=>jsonbSize({n}),/MATCH_CAMPAIGN_SOURCE_INVALID/);
 for(const [value,expected] of [[{},2],[[],2],[{a:1,b:[2,3]},21],['Tiếng Việt',Buffer.byteLength(JSON.stringify('Tiếng Việt'))],
  [1e21,22],[1e-7,9],[-1.23e-7,12],[1e100,101],[5e-324,326]])assert.equal(jsonbSize(value),expected);
 assert.equal(jsonbSize({value:'x'.repeat(262131)}),262144);

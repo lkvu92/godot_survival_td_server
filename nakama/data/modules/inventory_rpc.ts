@@ -472,12 +472,12 @@ function talismanUpgradeQuote(nk: nkruntime.Nakama, level: number, items: any[],
 
 function talismanServerNowMs(): number { return Date.now(); }
 
-function talismanCreateStageRun(nk: nkruntime.Nakama, userId: string, stageId: string, difficultyId: string, heroId?: string): any {
-    const auraProfile=nk.storageRead([{collection:'player_profiles',key:'main',userId}])[0];
+function talismanCreateStageRun(nk: nkruntime.Nakama, userId: string, stageId: string, difficultyId: string, heroId?: string, inputs?: nkruntime.StorageObject[]): any {
+    const auraProfile=inputs?inputs.find(row=>row.collection==="player_profiles"):nk.storageRead([{collection:'player_profiles',key:'main',userId}])[0];
     const auraConfig=thanLuanConfig(nk);
     const thanLuanSnapshot=auraProfile?thanLuanBattleSnapshot(auraProfile.value,auraConfig):{};
     const meridianSnapshot=auraProfile&&typeof mrdBattleSnapshot==='function'?mrdBattleSnapshot(nk,userId,cpObject(auraProfile.value)):{};
-    const objects = nk.storageRead([
+    const objects = inputs || nk.storageRead([
         { collection: "player_inventory", key: "items", userId },
         { collection: "player_stage_runs", key: "active", userId },
         { collection: "player_heroes", key: "states", userId }

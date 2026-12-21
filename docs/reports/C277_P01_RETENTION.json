@@ -1,0 +1,5 @@
+{
+  "test": "tests/test_logging_receipt_retention.py",
+  "exit": 0,
+  "evidence": "PASS receipt retention: slim storage_transition, 7d prune, hold guard, expired/conflict replay checks"
+}

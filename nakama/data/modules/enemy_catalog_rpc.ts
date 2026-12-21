@@ -1114,7 +1114,7 @@ const getStagePlan:nkruntime.RpcFunction=(ctx,_l,nk,payload)=>{
     if(run.enemy_catalog_version!==enemyCatalogVersion(nk))return ecError(409,'Content changed; start a new run');
     if(typeof run.wave_pack_ref==='string'){
         if(!/^[0-9a-f]{64}$/.test(run.wave_pack_ref)||!Number.isSafeInteger(run.wave_seed))return ecError(409,'Invalid wave pack reference');
-        const packs=nk.sqlQuery('SELECT pack FROM log_economy.campaign_wave_pack_catalog WHERE pack_sha256=$1',
+        const packs=nk.sqlQuery('SELECT pack::text AS pack FROM log_economy.campaign_wave_pack_catalog WHERE pack_sha256=$1',
             [run.wave_pack_ref]);
         if(packs.length!==1)return ecError(409,'Wave pack unavailable');
         const pack=parseJsonb(packs[0].pack);

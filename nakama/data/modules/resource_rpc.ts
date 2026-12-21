@@ -440,8 +440,8 @@ function economyMatchStartBegin(ctx:nkruntime.Context,nk:nkruntime.Nakama,payloa
         if(typeof request.hero_id!=='string'||!request.hero_id.length||request.hero_id.length>128)throw Error('INVALID_MATCH_REQUEST');
         command.hero_id=request.hero_id;
     }
-    const rows=nk.sqlQuery(`SELECT log_economy.profile_command_result($1::uuid,$2,'match_start',$3,$4::jsonb) AS result,
-        log_economy.session_start_result($1::uuid,$2,$3,$4::jsonb) AS session`,
+    const rows=nk.sqlQuery(`SELECT log_economy.profile_command_result($1::uuid,$2,'match_start',$3,$4::jsonb)::text AS result,
+        log_economy.session_start_result($1::uuid,$2,$3,$4::jsonb)::text AS session`,
         [ctx.userId,scope,request.request_id,JSON.stringify(command)]);
     if(rows.length!==1)throw Error('MATCH_RECEIPT_INVALID');
     const prior=economyMatchResponse(rows[0].result);
@@ -506,18 +506,25 @@ function economyMatchStartCommit(ctx:nkruntime.Context,nk:nkruntime.Nakama,reque
             ||wave.content_version!==request.command.enemy_catalog_version||wave.total_exp!==snapshot.max_stage_base_exp)
             throw Error('MATCH_SNAPSHOT_INVALID');
     }
-    const packRef=economyMatchObject(response).wave_pack_ref;
+    // The trusted planner already produced the exact JSON receipt sent to SQL.
+    const responseJson=trustedSnapshot&&typeof response==='string'?response:JSON.stringify(response);
+    // Both projections are built together by the trusted planner. SQL verifies
+    // the reference against the response and the immutable wave catalog.
+    const plannedRef=trustedSnapshot && typeof response==='string' ? economyMatchObject(run).wave_pack_ref : undefined;
+    // Older planners can supply the reference only on the response.
+    const packRef=typeof plannedRef==='string' ? plannedRef :
+        economyMatchObject(trustedSnapshot&&typeof response==='string'?JSON.parse(response):response).wave_pack_ref;
     if(typeof packRef==='string'){
         const wave=economyMatchObject(preparedSnapshot.wave_inputs);
         preparedSnapshot=Object.assign({},preparedSnapshot,{wave_inputs:{pack_ref:packRef,run_id:wave.run_id,seed:wave.seed}});
     }
     const params:unknown[]=[ctx.userId,request.scope,request.requestId,JSON.stringify(request.command),JSON.stringify(preparedSnapshot),ruleVersion,
-        ttlSeconds,profileVersion,JSON.stringify(profile),JSON.stringify(response),runVersion,JSON.stringify(run)];
+        ttlSeconds,profileVersion,JSON.stringify(profile),responseJson,runVersion,JSON.stringify(run)];
     const statement=typeof packRef==='string'
-        ? "SELECT log_economy.start_profile_session_events_ref($1::uuid,$2,$3,$4::jsonb,'campaign',$5::jsonb,$6,$7::int,$8,$9::jsonb,$10::jsonb,$11,$12::jsonb,$13::jsonb) AS result"
+        ? "SELECT log_economy.start_profile_session_events_ref($1::uuid,$2,$3,$4::jsonb,'campaign',$5::jsonb,$6,$7::int,$8,$9::jsonb,$10::jsonb,$11,$12::jsonb,$13::jsonb)::text AS result"
         : eventPlans===undefined
-        ? "SELECT log_economy.start_profile_session($1::uuid,$2,$3,$4::jsonb,'campaign',$5::jsonb,$6,$7::int,$8,$9::jsonb,$10::jsonb,$11,$12::jsonb) AS result"
-        : "SELECT log_economy.start_profile_session_events($1::uuid,$2,$3,$4::jsonb,'campaign',$5::jsonb,$6,$7::int,$8,$9::jsonb,$10::jsonb,$11,$12::jsonb,$13::jsonb) AS result";
+        ? "SELECT log_economy.start_profile_session($1::uuid,$2,$3,$4::jsonb,'campaign',$5::jsonb,$6,$7::int,$8,$9::jsonb,$10::jsonb,$11,$12::jsonb)::text AS result"
+        : "SELECT log_economy.start_profile_session_events($1::uuid,$2,$3,$4::jsonb,'campaign',$5::jsonb,$6,$7::int,$8,$9::jsonb,$10::jsonb,$11,$12::jsonb,$13::jsonb)::text AS result";
     if(eventPlans!==undefined)params.push(JSON.stringify(eventPlans));
     else if(typeof packRef==='string')params.push(null);
     const rows=nk.sqlQuery(statement,params);
@@ -1338,21 +1345,24 @@ function economyMatchSettlementBegin(ctx:nkruntime.Context,nk:nkruntime.Nakama,p
         report.wave_skill_ids = ids;
     }
     const cat=(nk as any).__c277Catalog as C277StaticCatalog|undefined;
-    let rows:Record<string,unknown>[];
+    // Validate the report against its durable receipt in the same round trip.
+    // The commit path still rechecks for a concurrent winner.
+    const packed=cat&&cat.hasPackCols;
+    const params:unknown[]=[ctx.userId,scope,runId,JSON.stringify(report)];
+    if(packed)params.push(JSON.stringify(Array.from(_C277_PACK_CACHE_MAP.keys())),
+        JSON.stringify(Array.from(_C277_ROADMAP_SHA_CACHE_MAP.keys())));
+    const snapshotExpr=packed
+        ? `CASE WHEN pack_sha256 IN(SELECT jsonb_array_elements_text($5::jsonb))
+                  AND roadmap_sha256 IN(SELECT jsonb_array_elements_text($6::jsonb))
+                THEN snapshot ELSE log_economy.hydrate_match_snapshot(snapshot) END`
+        : 'log_economy.hydrate_match_snapshot(snapshot)';
+    const rows=nk.sqlQuery(`SELECT match_id, rule_version, ${packed?'pack_sha256, roadmap_sha256,':''}
+        (${snapshotExpr})::text AS snapshot,
+        COALESCE(log_economy.profile_settlement_result(match_id,$1::uuid,$2,$4::jsonb)::text,'null') AS receipt
+        FROM log_economy.match_session
+        WHERE user_id=ANY(log_economy.resolve_owner_aliases($1::uuid)) AND scope=$2
+          AND profile_backed AND mode='campaign' AND snapshot->>'run_id'=$3`,params);
     let usedPackedFastPath=false;
-    if(cat&&cat.hasPackCols){
-        const pKeys=Array.from(_C277_PACK_CACHE_MAP.keys()),rKeys=Array.from(_C277_ROADMAP_SHA_CACHE_MAP.keys());
-        rows=nk.sqlQuery(`SELECT match_id, rule_version, pack_sha256, roadmap_sha256,
-            (CASE WHEN pack_sha256 IN(SELECT jsonb_array_elements_text($4::jsonb))
-                  AND roadmap_sha256 IN(SELECT jsonb_array_elements_text($5::jsonb))
-                 THEN snapshot ELSE log_economy.hydrate_match_snapshot(snapshot) END)::TEXT AS snapshot
-            FROM log_economy.match_session
-            WHERE user_id=ANY(log_economy.resolve_owner_aliases($1::uuid)) AND scope=$2 AND profile_backed AND mode='campaign' AND snapshot->>'run_id'=$3`,
-            [ctx.userId,scope,runId,JSON.stringify(pKeys),JSON.stringify(rKeys)]);
-    }else{
-        rows=nk.sqlQuery(`SELECT match_id,log_economy.hydrate_match_snapshot(snapshot)::TEXT AS snapshot,rule_version FROM log_economy.match_session
-            WHERE user_id=ANY(log_economy.resolve_owner_aliases($1::uuid)) AND scope=$2 AND profile_backed AND mode='campaign' AND snapshot->>'run_id'=$3`,[ctx.userId,scope,runId]);
-    }
     if(rows.length!==1)throw Error('MATCH_NOT_FOUND');
     const matchId=economyMatchUuid(rows[0].match_id),rawSnap=economyMatchObject(parseJsonb(rows[0].snapshot));
     const packSha=typeof rows[0].pack_sha256==='string'?rows[0].pack_sha256:'';
@@ -1379,10 +1389,8 @@ function economyMatchSettlementBegin(ctx:nkruntime.Context,nk:nkruntime.Nakama,p
         throw Error('MATCH_REPORT_CONFLICT');
     if(snapshot.hero_inputs!==undefined&&economyHeroObject(snapshot.hero_inputs).hero_id!==report.hero_id)
         throw Error('MATCH_REPORT_CONFLICT');
-    const result=nk.sqlQuery('SELECT log_economy.profile_settlement_result($1::uuid,$2::uuid,$3,$4::jsonb) AS result',
-        [matchId,ctx.userId,scope,JSON.stringify(report)]);
-    if(result.length!==1)throw Error('MATCH_RECEIPT_INVALID');
-    const prior=economyMatchResponse(result[0].result);
+    if(typeof rows[0].receipt!=='string')throw Error('MATCH_RECEIPT_INVALID');
+    const prior=economyMatchResponse(rows[0].receipt);
     if (prior === null && waveCounters) {
         const expected = campaignWaveSkillIds(snapshot);
         const supplied = report.wave_skill_ids as string[]|undefined;
@@ -1434,7 +1442,7 @@ function economyMatchSettlementBegin(ctx:nkruntime.Context,nk:nkruntime.Nakama,p
     return {scope,matchId,report,snapshot:preparedSnapshot,ruleVersion:String(rows[0].rule_version),prior,waveObservation,clientBuild,trusted};
 }
 function economyMatchSettlementReplay(ctx:nkruntime.Context,nk:nkruntime.Nakama,matchId:string,scope:string,report:Record<string,unknown>):string|null {
-    const result=nk.sqlQuery('SELECT log_economy.profile_settlement_result($1::uuid,$2::uuid,$3,$4::jsonb) AS result',
+    const result=nk.sqlQuery('SELECT log_economy.profile_settlement_result($1::uuid,$2::uuid,$3,$4::jsonb)::text AS result',
         [matchId,ctx.userId,scope,JSON.stringify(report)]);
     if(result.length!==1)throw Error('MATCH_RECEIPT_INVALID');
     return economyMatchResponse(result[0].result);
@@ -1444,10 +1452,10 @@ function economyMatchSettlementCommit(ctx:nkruntime.Context,nk:nkruntime.Nakama,
     const params:unknown[]=[request.matchId,ctx.userId,request.scope,JSON.stringify(request.report),verdict,profileVersion,
          JSON.stringify(profile),JSON.stringify(response),JSON.stringify(extraWrites)];
     const statement=waveObservation!==undefined
-        ?'SELECT log_economy.settle_profile_session_shadow($1::uuid,$2::uuid,$3,$4::jsonb,$5,$6,$7::jsonb,$8::jsonb,$9::jsonb,$10::jsonb,$11::jsonb) AS result'
+        ?'SELECT log_economy.settle_profile_session_shadow($1::uuid,$2::uuid,$3,$4::jsonb,$5,$6,$7::jsonb,$8::jsonb,$9::jsonb,$10::jsonb,$11::jsonb)::text AS result'
         :eventPlans===undefined
-        ?'SELECT log_economy.settle_profile_session($1::uuid,$2::uuid,$3,$4::jsonb,$5,$6,$7::jsonb,$8::jsonb,$9::jsonb) AS result'
-        :'SELECT log_economy.settle_profile_session_events($1::uuid,$2::uuid,$3,$4::jsonb,$5,$6,$7::jsonb,$8::jsonb,$9::jsonb,$10::jsonb) AS result';
+        ?'SELECT log_economy.settle_profile_session($1::uuid,$2::uuid,$3,$4::jsonb,$5,$6,$7::jsonb,$8::jsonb,$9::jsonb)::text AS result'
+        :'SELECT log_economy.settle_profile_session_events($1::uuid,$2::uuid,$3,$4::jsonb,$5,$6,$7::jsonb,$8::jsonb,$9::jsonb,$10::jsonb)::text AS result';
     if(eventPlans!==undefined || waveObservation!==undefined)params.push(eventPlans===undefined?null:JSON.stringify(eventPlans));
     if(waveObservation!==undefined)params.push(JSON.stringify({...waveObservation,client_build:request.clientBuild,
         sample_percent:ctx.env?.LOG_CAMPAIGN_WAVE_SAMPLE_PERCENT}));
@@ -1865,22 +1873,26 @@ interface StageStartObservation {
     type:string; amount:number; context:Record<string,string>; ref_id:string;
 }
 interface StageStartPlan {
-    response:string;
+    readonly rawResponse?:unknown;
+    readonly response:string;
     writes:nkruntime.StorageWriteRequest[];
     observations:StageStartObservation[];
 }
 function stageStartReply(value:unknown,writes:nkruntime.StorageWriteRequest[]=[],observations:StageStartObservation[]=[]):StageStartPlan {
-    return {response:JSON.stringify(value),writes,observations};
+    // The durable planner consumes the object, not a stringify/parse copy of the encounter.
+    let encoded:string|undefined;
+    return {rawResponse:value,get response(){return encoded ?? (encoded=JSON.stringify(value));},writes,observations};
 }
-function prepareStageStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:string):StageStartPlan {
+function prepareStageStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:string,inputs?:nkruntime.StorageObject[]):StageStartPlan {
     let req: any = {};
     try { req = JSON.parse(payload || "{}"); } catch (_) { return stageStartReply({ success: false, message: "Dữ liệu yêu cầu không hợp lệ" }); }
     const stageId = String(req.stage_id || "");
     const levelId = String(req.level_id || "");
     if (!stageId || !levelId) return stageStartReply({ success: false, message: "Ải không hợp lệ" });
-    const stored = nk.storageRead([{ collection: "player_profiles", key: "main", userId: ctx.userId }]);
+    const stored = inputs ? inputs.filter(row=>row.collection==="player_profiles") : nk.storageRead([{ collection: "player_profiles", key: "main", userId: ctx.userId }]);
     if (stored.length === 0) return stageStartReply({ success: false, message: "Hồ sơ người chơi chưa đầy đủ" });
-    const profile = parseJsonObject(stored[0].value);
+    // Planning mutates stamina and unlocks. The snapshot must see the original profile.
+    const profile = parseJsonObject(inputs ? JSON.parse(JSON.stringify(stored[0].value)) : stored[0].value);
     const stageRequirement = nk.sqlQuery("SELECT arc_id, stage_rules FROM game_stages WHERE id=$1", [stageId]);
     if (stageRequirement.length && String(stageRequirement[0].arc_id || "") === "arc_0" && !isConfigAdmin(ctx)) {
         return stageStartReply({ success: false, code: "FORBIDDEN", message: "Diễn Võ Trường chỉ dành cho quản trị viên." });
@@ -1898,14 +1910,14 @@ function prepareStageStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:str
     if (sweepBlock) return stageStartReply(sweepBlock);
     if(req.combat_items_protocol!==1)return stageStartReply({success:false,code:"CLIENT_UPDATE_REQUIRED",message:"Vui lòng cập nhật phiên bản mới để đồng bộ túi vật phẩm chiến đấu"});
     if ((profile.breakthrough || {}).in_tribulation === true) return stageStartReply({success:false,code:'COMBAT_ACTIVE',message:'Đang trong trận Thiên Kiếp'});
-    const existingRuns=nk.storageRead([{collection:'player_stage_runs',key:'active',userId:ctx.userId}]);
+    const existingRuns=inputs?inputs.filter(row=>row.collection==="player_stage_runs"):nk.storageRead([{collection:'player_stage_runs',key:'active',userId:ctx.userId}]);
     if(existingRuns.length&&existingRuns[0].value.status==='active'&&Number(existingRuns[0].value.expires_at_ms)>Date.now()){
         const run=existingRuns[0].value;
         if(run.match_session_id)return stageStartReply({success:false,code:'COMBAT_ACTIVE',message:'Đang có trận chiến chưa kết thúc'});
         if(typeof req.request_id==='string'&&req.request_id===run.start_request_id&&run.stage_id===stageId&&run.difficulty_id===levelId)return stageStartReply({success:true,run_id:run.run_id,encounter_plan:run.encounter_plan||null,hero_growth_input:run.hero_growth_input,talisman:run.talisman,than_luan_snapshot:run.than_luan_snapshot,domain_snapshot:run.domain_snapshot||{},stamina_cost:0,stamina_remaining:profile.stamina});
         return stageStartReply({success:false,code:'COMBAT_ACTIVE',message:'Đang có trận chiến chưa kết thúc'});
     }
-    const pendingPouches=nk.storageRead([{collection:"player_combat_items",key:"active",userId:ctx.userId}]);
+    const pendingPouches=inputs?inputs.filter(row=>row.collection==="player_combat_items"):nk.storageRead([{collection:"player_combat_items",key:"active",userId:ctx.userId}]);
     if(pendingPouches.length&&!pendingPouches[0].value.closed)return stageStartReply({success:false,code:"POUCH_RECOVERY_REQUIRED",message:"Vui lòng đối soát túi vật phẩm trận trước đó"});
     if(req.config_version!==undefined&&typeof getActiveRemoteConfig==='function'&&typeof enemyCatalogVersion==='function'&&enemyCatalogVersion(nk)!=='0'){
         const activeCfgVer=getActiveRemoteConfig(nk)?.version;
@@ -1955,7 +1967,7 @@ function prepareStageStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:str
             profile.last_stamina_update = Math.floor(Date.now() / 1000);
         }
     }
-	const runState = talismanCreateStageRun(nk, ctx.userId, stageId, levelId, typeof req.hero_id === "string" ? req.hero_id : undefined);
+	const runState = talismanCreateStageRun(nk, ctx.userId, stageId, levelId, typeof req.hero_id === "string" ? req.hero_id : undefined, inputs);
     runState.run.combat_items_protocol=1;
     runState.run.server_exp_multiplier_bps=typeof progressionServerExpBps==='function'?progressionServerExpBps(nk):10000;
     try {
@@ -2011,7 +2023,23 @@ function economyCampaignPrepareStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,p
     if(request===null)return null;
     if(request.prior!==null)return {response:request.prior};
     if(typeof request.command.hero_id!=='string')throw Error('MATCH_HERO_INPUTS_INVALID');
-    const plan=prepareStageStart(ctx,nk,payload),response=economyMatchObject(JSON.parse(plan.response));
+    // One request-local read. Never retain player data on the static catalog.
+    const hasCat=!!(nk as any).__c277Catalog;
+    const inputs=hasCat?nk.storageRead([
+        {collection:'player_profiles',key:'main',userId:ctx.userId},
+        {collection:'player_stage_runs',key:'active',userId:ctx.userId},
+        {collection:'player_combat_items',key:'active',userId:ctx.userId},
+        {collection:'player_heroes',key:'states',userId:ctx.userId},
+        {collection:'player_inventory',key:'items',userId:ctx.userId}
+    ]):undefined;
+    // A previous start may have committed between the receipt lookup and this read.
+    // Recheck the exact command before rejecting a different, active run.
+    const active=inputs?.find(row=>row.collection==='player_stage_runs' && row.key==='active' && row.userId===ctx.userId)?.value;
+    if(active?.status==='active' && active.match_session_id && Number(active.expires_at_ms)>Date.now()){
+        const winner=economyMatchStartBegin(ctx,nk,payload);
+        return {response:winner?.prior??JSON.stringify({success:false,code:'COMBAT_ACTIVE',message:'Đang có trận chiến chưa kết thúc'})};
+    }
+    const plan=prepareStageStart(ctx,nk,payload,inputs),response=economyMatchObject(plan.rawResponse??JSON.parse(plan.response));
     if(response.success!==true){
         const winner=economyMatchStartBegin(ctx,nk,payload);
         return {response:winner?.prior??plan.response};
@@ -2020,7 +2048,7 @@ function economyCampaignPrepareStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,p
     const profile=plan.writes.find(row=>row.collection==='player_profiles'&&row.key==='main'&&row.userId===ctx.userId);
     const run=plan.writes.find(row=>row.collection==='player_stage_runs'&&row.key==='active'&&row.userId===ctx.userId);
     if(plan.writes.length!==2||!profile||!run)throw Error('MATCH_START_PLAN_INVALID');
-    const rows=nk.storageRead([{collection:'player_profiles',key:'main',userId:ctx.userId},
+    const rows=inputs||nk.storageRead([{collection:'player_profiles',key:'main',userId:ctx.userId},
         {collection:'player_heroes',key:'states',userId:ctx.userId},{collection:'player_inventory',key:'items',userId:ctx.userId}]);
     const source=(collection:string,key:string):nkruntime.StorageObject=>{
         const found=rows.filter(row=>row.collection===collection&&row.key===key&&row.userId===ctx.userId);
@@ -2031,8 +2059,7 @@ function economyCampaignPrepareStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,p
     const plannedRun=economyMatchObject(run.value),plannedProfile=economyMatchObject(profile.value);
     const snapshot=economyCampaignSnapshot(nk,ctx.userId,String(request.command.hero_id),original,
         source('player_heroes','states'),source('player_inventory','items'),String(request.command.stage_id),
-        String(request.command.difficulty_id),String(plannedRun.run_id),String(request.command.enemy_catalog_version));
-    const hasCat=!!(nk as any).__c277Catalog;
+        String(request.command.difficulty_id),String(plannedRun.run_id),String(request.command.enemy_catalog_version),ctx.env?.C277_PREWARM_STAGE_ID);
     const policy=hasCat?economyHeroObject(snapshot.settlement_inputs):economyCampaignReadSettlementInputs(snapshot.settlement_inputs);
     if(policy.version===2&&!progressionArcModeAllowed(economyCampaignRoadmapScope(nk,policy.roadmap,hasCat).nk,plannedProfile,String(request.command.stage_id),String(request.command.difficulty_id)))throw Error('MATCH_CAMPAIGN_CONTENT_CHANGED');
     const wave=hasCat?economyHeroObject(snapshot.wave_inputs):economyCampaignReadWaveInputs(snapshot.wave_inputs);
@@ -2045,14 +2072,11 @@ function economyCampaignPrepareStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,p
             throw Error('MATCH_CAMPAIGN_CONTENT_CHANGED');
         encounter=plannedEnc;
     }else{
-        encounter=economyCampaignResolveWave(wave.document,wave.framework,String(wave.difficulty_id),Number(wave.seed),String(wave.content_version));
+        // Resolve once. The client projection also validates the selected template.
+        encounter=economyCampaignClientEncounter(wave);
         if(encounter.version===1?economyCampaignJsonIdentity(plannedRun.encounter_plan)!==economyCampaignJsonIdentity(encounter):plannedRun.encounter_plan!=null)
             throw Error('MATCH_CAMPAIGN_CONTENT_CHANGED');
     }
-    // Keep the client response and durable run on the same selected-mode
-    // document as the frozen session snapshot. The legacy planner may carry
-    // unused difficulty branches in its encounter_plan.
-    if(encounter.version===2)encounter=economyCampaignClientEncounter(wave);
     if(response.stamina_cost!==snapshot.stamina_cost||response.stamina_remaining!==plannedProfile.stamina
         ||Number(economyMatchObject(original.value).stamina)-Number(snapshot.stamina_cost)!==plannedProfile.stamina
         ||plannedRun.stage_id!==request.command.stage_id||plannedRun.difficulty_id!==request.command.difficulty_id
@@ -2063,11 +2087,23 @@ function economyCampaignPrepareStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,p
     const law=hasCat?economyHeroObject(snapshot.law_inputs):economyCampaignReadLawInputs(snapshot.law_inputs),aura=law.active===null?{}:law.active;
     let wavePackRef:string|null=null;
     if(encounter.version===2){
-        const pack=Object.assign({},wave);delete pack.run_id;delete pack.seed;
-        const found=nk.sqlQuery('SELECT pack_sha256 FROM log_economy.campaign_wave_pack_catalog WHERE stage_id=$1 AND difficulty_id=$2 AND content_version=$3',
-            [wave.stage_id,wave.difficulty_id,wave.content_version]);
-        wavePackRef=found.length?String(found[0].pack_sha256):String(nk.sqlQuery(
-            'SELECT log_economy.register_campaign_wave_pack($1::jsonb) AS ref',[JSON.stringify(pack)])[0].ref);
+        const refKey=hasCat && ctx.env?.C277_PREWARM_STAGE_ID===wave.stage_id
+            ? 'wave-ref:v1:'+JSON.stringify([(nk as any).__c277Catalog.stamp,wave.stage_id,wave.difficulty_id,wave.content_version]) : '';
+        const hint=refKey?c277BootText(nk,refKey):'';
+        if(/^[0-9a-f]{64}$/.test(hint))wavePackRef=hint;
+        else{
+            const found=nk.sqlQuery('SELECT pack_sha256 FROM log_economy.campaign_wave_pack_catalog WHERE stage_id=$1 AND difficulty_id=$2 AND content_version=$3',
+                [wave.stage_id,wave.difficulty_id,wave.content_version]);
+            if(found.length)wavePackRef=String(found[0].pack_sha256);
+            else{
+                const pack=Object.assign({},wave);delete pack.run_id;delete pack.seed;
+                wavePackRef=String(nk.sqlQuery(
+                    'SELECT log_economy.register_campaign_wave_pack($1::jsonb) AS ref',[JSON.stringify(pack)])[0].ref);
+            }
+            if(refKey && /^[0-9a-f]{64}$/.test(wavePackRef)){
+                try{nk.localcachePut(C277_BOOT_KEY+refKey,wavePackRef,180);}catch(_){ /* SQL remains authoritative. */ }
+            }
+        }
         if(!/^[0-9a-f]{64}$/.test(wavePackRef))throw Error('CAMPAIGN_WAVE_PACK_UNAVAILABLE');
     }
     const runBase=Object.assign({},plannedRun),responseBase=Object.assign({},response);
@@ -2085,7 +2121,7 @@ function economyCampaignPrepareStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,p
         Object.assign(responseBase,{hero_growth_input:growthInput});
     }
     if(wavePackRef){delete runBase.encounter_plan;delete responseBase.encounter_plan;}
-    const domainSnap=typeof hdBattleSnapshot==='function'
+    const domainSnap=inputs&&plannedRun.domain_snapshot?plannedRun.domain_snapshot:typeof hdBattleSnapshot==='function'
         ?hdBattleSnapshot(nk,ctx.userId,economyMatchObject(original.value),String(request.command.hero_id),Number(heroInputs.hero_level)||1)
         :{};
     run.value=Object.assign({},runBase,wavePackRef?{wave_pack_ref:wavePackRef,wave_seed:wave.seed}:{encounter_plan:encounter},
@@ -2112,14 +2148,14 @@ function economyCampaignCommitStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,pa
         throw error;
     }
     return economyMatchStartCommit(ctx,nk,p.request,p.snapshot,String(p.snapshot.rule_version),ttlSeconds,
-        p.profile.version as string,p.profile.value,JSON.parse(plan.response),p.run.version as string,p.run.value,eventPlans,p.trusted===true);
+        p.profile.version as string,p.profile.value,p.trusted?plan.response:JSON.parse(plan.response),p.run.version as string,p.run.value,eventPlans,p.trusted===true);
 }
 interface EconomyCampaignSettlementPlan {
     response:string;
     prepared?:{request:EconomyMatchSettlement;profile:nkruntime.StorageWriteRequest;
         extraWrites:{collection:string;expected_version:string;value:unknown}[];
         observations:StageSettlementObservation[];leaderboardProfile?:Record<string,unknown>;
-        runLeaderboard?:RunLeaderboardStats;enforcementRejected?:boolean};
+        refreshPlayerScores?:boolean;runLeaderboard?:RunLeaderboardStats;enforcementRejected?:boolean};
 }
 function economyCampaignRejectedPlan(ctx:nkruntime.Context,nk:nkruntime.Nakama,
     request:EconomyMatchSettlement):EconomyCampaignSettlementPlan {
@@ -2207,7 +2243,7 @@ function economyCampaignPrepareSettlement(ctx:nkruntime.Context,nk:nkruntime.Nak
     }
     return {response:JSON.stringify(Object.assign({},response,{run_id:request.report.run_id,match_session_id:request.matchId})),
         prepared:{request,profile,extraWrites:plan.writes.filter(row=>row!==profile).map(row=>({collection:row.collection,
-            expected_version:row.version as string,value:row.value})),observations:plan.observations,leaderboardProfile:plan.leaderboardProfile,runLeaderboard:plan.runLeaderboard}};
+            expected_version:row.version as string,value:row.value})),observations:plan.observations,leaderboardProfile:plan.leaderboardProfile,refreshPlayerScores:plan.refreshPlayerScores,runLeaderboard:plan.runLeaderboard}};
 }
 function economyCampaignCommitSettlement(ctx:nkruntime.Context,nk:nkruntime.Nakama,
     plan:EconomyCampaignSettlementPlan,verdict:'accepted'|'flagged'):string {
@@ -2228,8 +2264,17 @@ function economyCampaignCommitSettlement(ctx:nkruntime.Context,nk:nkruntime.Naka
     const committed=economyMatchSettlementCommit(ctx,nk,prepared.request,verdict,prepared.profile.version as string,
         prepared.profile.value,JSON.parse(plan.response),prepared.extraWrites,plans,
         ctx.env?.LOG_CAMPAIGN_WAVE_SHADOW_ENABLED==='true'?prepared.request.waveObservation:undefined);
-    if(prepared.leaderboardProfile&&typeof writePlayerLeaderboardRecords==='function'){
-        try{writePlayerLeaderboardRecords(nk,ctx.userId,prepared.leaderboardProfile,String(prepared.leaderboardProfile.display_name||''));}catch(_lbErr){}
+    if(prepared.refreshPlayerScores!==false&&prepared.leaderboardProfile&&typeof writePlayerLeaderboardRecords==='function'){
+        try{
+            const leaderboardProfile=prepared.leaderboardProfile.meridian_progress===undefined&&typeof mrdReadPlayerRows==='function'
+                ? {...prepared.leaderboardProfile,meridian_progress:mrdReadPlayerRows(nk,ctx.userId,prepared.leaderboardProfile)}
+                : prepared.leaderboardProfile;
+            const hero=prepared.extraWrites.find(row=>row.collection==='player_heroes');
+            const inventory=prepared.extraWrites.find(row=>row.collection==='player_inventory');
+            const power=hero&&inventory&&typeof calculatePreparedCombatPower==='function'
+                ? calculatePreparedCombatPower(nk,ctx.userId,leaderboardProfile,readCombatPowerCatalog(nk),hero.value,inventory.value,true):null;
+            writePlayerLeaderboardRecords(nk,ctx.userId,leaderboardProfile,String(leaderboardProfile.display_name||''),true,0,power,true);
+        }catch(_lbErr){}
     }
     if(prepared.leaderboardProfile&&prepared.runLeaderboard&&typeof writeStageRunLeaderboardRecords==='function'){
         try{writeStageRunLeaderboardRecords(nk,ctx.userId,prepared.leaderboardProfile,prepared.runLeaderboard,String(prepared.leaderboardProfile.display_name||''));}catch(_runLbErr){}

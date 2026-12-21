@@ -1,0 +1,240 @@
+{
+  "dev_count_packed_rowbytes": {
+    "attempt_meridian_unlock": [
+      50,
+      0,
+      62096
+    ],
+    "match_start": [
+      272,
+      272,
+      425752
+    ],
+    "profile_load": [
+      49,
+      0,
+      9408
+    ],
+    "tribulation_finish": [
+      4,
+      0,
+      49024
+    ],
+    "sweep_transition": [
+      134,
+      0,
+      37520
+    ],
+    "tower_daily": [
+      7,
+      0,
+      1344
+    ],
+    "upgrade_element": [
+      109,
+      0,
+      1938664
+    ],
+    "purchase_hero": [
+      5,
+      0,
+      1720
+    ],
+    "tower_finish": [
+      21,
+      0,
+      148904
+    ],
+    "use_consumable": [
+      59,
+      0,
+      1065312
+    ],
+    "tribulation_start": [
+      4,
+      0,
+      51288
+    ],
+    "upgrade_than_luan": [
+      9,
+      0,
+      105056
+    ],
+    "rename_player": [
+      2,
+      0,
+      4336
+    ],
+    "match_settle": [
+      176,
+      127,
+      137954
+    ],
+    "tower_start": [
+      23,
+      12,
+      141859
+    ],
+    "event_claim": [
+      9,
+      0,
+      121016
+    ],
+    "attempt_hero_domain_upgrade": [
+      124,
+      0,
+      169336
+    ],
+    "thien_dao_reward": [
+      1,
+      0,
+      608
+    ],
+    "checkin_claim": [
+      14,
+      0,
+      191048
+    ],
+    "combat_pouch": [
+      922,
+      642,
+      1379371
+    ],
+    "talisman_action": [
+      214,
+      0,
+      727360
+    ],
+    "talisman_cast": [
+      54,
+      0,
+      43304
+    ],
+    "admin_exp_test": [
+      2,
+      0,
+      1280
+    ],
+    "tower_prepare": [
+      23,
+      0,
+      103712
+    ],
+    "mail_claim": [
+      71,
+      71,
+      165339
+    ],
+    "purchase_stamina": [
+      17,
+      0,
+      6760
+    ],
+    "storage_transition": [
+      318,
+      0,
+      202744
+    ]
+  },
+  "image": "ttl-postgres-backrest:16.15-1",
+  "workload": "P394 Godot HTTP reply loss and restart",
+  "relation_columns": [
+    "name",
+    "table_with_toast",
+    "indexes",
+    "total"
+  ],
+  "schema_sha256": "edb460940461657e40595d6f38d31f3f1ce54d0a03e298e43f04020ae543e548",
+  "A": {
+    "runtime": "ea0b29e5fea9f71975bda11a46542b836e96b728e33970005d2852d593cc2435",
+    "catalog": "fa8fd3dcbb926476d15b77b8c847225c2f3cd86ec0a105ce9755ef94ea06225c",
+    "result": {
+      "start": {
+        "before": {
+          "ledger": 9,
+          "checksum": "4ceef6af8f710f4797c2b8855b5da4f2",
+          "stamina": 180,
+          "states": []
+        },
+        "after_command": {
+          "ledger": 10,
+          "checksum": "f3bbf5748033e56092cc5bf375d9320e",
+          "stamina": 177,
+          "states": [
+            "started"
+          ]
+        },
+        "after": {
+          "ledger": 10,
+          "checksum": "f3bbf5748033e56092cc5bf375d9320e",
+          "stamina": 177,
+          "states": [
+            "expired"
+          ]
+        },
+        "blocked": 0,
+        "calls": 1,
+        "replay_seconds": 0.0,
+        "next_match": true
+      },
+      "award": {
+        "before": {
+          "ledger": 10,
+          "checksum": "5264360faaa822876f6657bb5b0d397c",
+          "stamina": 177,
+          "states": [
+            "started"
+          ]
+        },
+        "after_command": {
+          "ledger": 15,
+          "checksum": "48575cb2106e9604e77af11ab5f993ca",
+          "stamina": 177,
+          "states": [
+            "settled"
+          ]
+        },
+        "after": {
+          "ledger": 15,
+          "checksum": "48575cb2106e9604e77af11ab5f993ca",
+          "stamina": 177,
+          "states": [
+            "settled"
+          ]
+        },
+        "blocked": 0,
+        "calls": 1,
+        "replay_seconds": 0.0,
+        "next_match": true
+      },
+      "outage": {
+        "before": {
+          "ledger": 9,
+          "checksum": "c251e4e475de4c747b2d57e2c46c2a98",
+          "stamina": 180,
+          "states": []
+        },
+        "after_command": {
+          "ledger": 10,
+          "checksum": "176f6a82afc12e5e0e734f53ec93425c",
+          "stamina": 177,
+          "states": [
+            "started"
+          ]
+        },
+        "after": {
+          "ledger": 10,
+          "checksum": "176f6a82afc12e5e0e734f53ec93425c",
+          "stamina": 177,
+          "states": [
+            "started"
+          ]
+        },
+        "blocked": 1,
+        "calls": 2,
+        "replay_seconds": 91.34,
+        "next_match": false
+      }
+    }
+  }
+}

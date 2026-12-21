@@ -46,5 +46,21 @@ assert(allowed('a1','normal'));assert(!allowed('a2','normal'));assert.equal(star
 clear('a1','normal');assert(allowed('a2','normal'));assert(!allowed('a3','normal'));
 for(const id of ['a1','a2','a3'])clear(id,'epic');assert(!allowed('a1','legend'),'Forged/migrated epic history alone cannot bypass normal arc');
 profile.stage_grades={'a1:epic':'S'};assert.throws(()=>fn('sweepPreviewData')(nk,{profile,heroes:{heroes:[{hero_id:'h',owned:true}]}},{stage_id:'a1',level_id:'epic',hero_id:'h'}),/ARC_MODE_LOCKED/);
+const fullCatalog=rows, reference=fn('progressionArcModeFromRows'), reconcile=fn('progressionReconcileArcModes');
+for(let mask=0;mask<4096;mask++){
+    rows=mask%5===0?fullCatalog.filter(r=>r.stage_id!=='a2'||r.level_id!=='epic'):fullCatalog;
+    const state={completed_stage_levels:fullCatalog.filter((_,i)=>mask&(1<<i)),unlocked_stages:['a1',{stage_id:'a3',unlocked_levels:['legend']},'b1']};
+    const expected=clone(state.unlocked_stages);
+    for(const {id} of stages){
+        const levels=['normal','epic','legend'].filter(mode=>reference(state,id,mode,rows));
+        const pos=expected.findIndex(s=>(s.stage_id||s)===id);
+        const entry={stage_id:id,unlocked_levels:levels};
+        if(pos>=0)expected[pos]=entry;
+        else if(levels.includes('epic'))expected.push(entry);
+    }
+    reconcile(nk,state);
+    assert.deepStrictEqual(clone(state.unlocked_stages),expected,'mask '+mask);
+    assert(!reconcile(nk,state));
+}
 rows=[];assert(!allowed('a1','epic'),'Missing catalog fails closed');
 console.log('PASS C192 arc gates: complete prior mode and previous stage in current mode, cross-arc isolation, stale rights repair/idempotency, real start rejection without writes/stamina, missing config');

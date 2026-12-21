@@ -1,0 +1,55 @@
+{
+  "rule": {
+    "ID": "C277-pgbackrest-versions",
+    "Status": "Enabled",
+    "Filter": {
+      "Prefix": "ttl/postgres/"
+    },
+    "NoncurrentVersionExpiration": {
+      "NoncurrentDays": 7
+    },
+    "AbortIncompleteMultipartUpload": {
+      "DaysAfterInitiation": 7
+    }
+  },
+  "observed": [
+    {
+      "day": 6,
+      "versions": 4,
+      "partial": 1
+    },
+    {
+      "day": 7,
+      "versions": 3,
+      "partial": 0
+    },
+    {
+      "day": 8,
+      "versions": 3,
+      "partial": 0
+    }
+  ],
+  "engine": "manual logical days, real S3 version API",
+  "policy": {
+    "Rules": [
+      {
+        "ID": "C277-pgbackrest-versions",
+        "Status": "Enabled",
+        "Filter": {
+          "Prefix": "ttl/postgres/"
+        },
+        "NoncurrentVersionExpiration": {
+          "NoncurrentDays": 7
+        },
+        "AbortIncompleteMultipartUpload": {
+          "DaysAfterInitiation": 7
+        },
+        "Expiration": {
+          "ExpiredObjectDeleteMarker": true
+        }
+      }
+    ]
+  },
+  "expired_marker_removed": true,
+  "retained_wal_verified": true
+}

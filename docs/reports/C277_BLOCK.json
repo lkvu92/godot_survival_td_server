@@ -1,0 +1,1672 @@
+{
+  "dev_count_packed_rowbytes": {
+    "attempt_meridian_unlock": [
+      50,
+      0,
+      62096
+    ],
+    "match_start": [
+      276,
+      276,
+      427910
+    ],
+    "profile_load": [
+      54,
+      0,
+      10368
+    ],
+    "tribulation_finish": [
+      4,
+      0,
+      49024
+    ],
+    "sweep_transition": [
+      136,
+      0,
+      38080
+    ],
+    "tower_daily": [
+      7,
+      0,
+      1344
+    ],
+    "upgrade_element": [
+      110,
+      0,
+      1948112
+    ],
+    "purchase_hero": [
+      5,
+      0,
+      1720
+    ],
+    "tower_finish": [
+      21,
+      0,
+      148904
+    ],
+    "use_consumable": [
+      60,
+      0,
+      1069792
+    ],
+    "tribulation_start": [
+      4,
+      0,
+      51288
+    ],
+    "upgrade_than_luan": [
+      9,
+      0,
+      105056
+    ],
+    "rename_player": [
+      2,
+      0,
+      4336
+    ],
+    "match_settle": [
+      182,
+      131,
+      142718
+    ],
+    "tower_start": [
+      23,
+      12,
+      141859
+    ],
+    "event_claim": [
+      9,
+      0,
+      121016
+    ],
+    "attempt_hero_domain_upgrade": [
+      124,
+      0,
+      169336
+    ],
+    "thien_dao_reward": [
+      1,
+      0,
+      608
+    ],
+    "checkin_claim": [
+      15,
+      0,
+      197216
+    ],
+    "combat_pouch": [
+      938,
+      653,
+      1398581
+    ],
+    "talisman_action": [
+      214,
+      0,
+      727360
+    ],
+    "talisman_cast": [
+      54,
+      0,
+      43304
+    ],
+    "admin_exp_test": [
+      2,
+      0,
+      1280
+    ],
+    "tower_prepare": [
+      23,
+      0,
+      103712
+    ],
+    "mail_claim": [
+      78,
+      78,
+      183846
+    ],
+    "purchase_stamina": [
+      17,
+      0,
+      6760
+    ],
+    "storage_transition": [
+      323,
+      0,
+      206096
+    ]
+  },
+  "image": "ttl-postgres-backrest:16.15-1",
+  "workload": "Matched sealed data shadow tables on synthetic Legend mixed, no production mutation",
+  "relation_columns": [
+    "name",
+    "table_with_toast",
+    "indexes",
+    "total"
+  ],
+  "schema_sha256": "5ccc54df2c24ada3f8a763b394be148082749edc2c6ddd2117d4868b149aec36",
+  "A": {
+    "runtime": "6f8057964d784f3509f2902e30b63f715d1fd55ef185f08ac01b7572cc039975",
+    "catalog": "8bfa5bc6de4fad37090d84b5805c0285d44b890f7cbe9965c3c63a4ba8d6c4c2",
+    "result": [
+      {
+        "trial": 0,
+        "width": 4,
+        "before": 339707,
+        "after": 241204,
+        "tables": {
+          "match_session": {
+            "count": 20,
+            "original": 65936,
+            "refs": [
+              20,
+              11480,
+              24576,
+              49152
+            ],
+            "blocks": [
+              5,
+              12941,
+              65536,
+              16384
+            ],
+            "verified": 20,
+            "delta": 41515,
+            "pack_seconds": 0.017460400005802512
+          },
+          "profile_command_receipt": {
+            "count": 86,
+            "original": 87205,
+            "refs": [
+              86,
+              15652,
+              24576,
+              81920
+            ],
+            "blocks": [
+              22,
+              48405,
+              106496,
+              16384
+            ],
+            "verified": 86,
+            "delta": 23148,
+            "pack_seconds": 0.018811399990227073
+          },
+          "settlement_event_attribution": {
+            "count": 20,
+            "original": 27114,
+            "refs": [
+              20,
+              2117,
+              16384,
+              32768
+            ],
+            "blocks": [
+              5,
+              3444,
+              16384,
+              16384
+            ],
+            "verified": 20,
+            "delta": 21553,
+            "pack_seconds": 0.009109799982979894
+          },
+          "resource_operation": {
+            "count": 86,
+            "original": 60390,
+            "refs": [
+              86,
+              29252,
+              40960,
+              98304
+            ],
+            "blocks": [
+              22,
+              18851,
+              57344,
+              16384
+            ],
+            "verified": 86,
+            "delta": 12287,
+            "pack_seconds": 0.014289700018707663
+          }
+        }
+      },
+      {
+        "trial": 0,
+        "width": 8,
+        "before": 339707,
+        "after": 213736,
+        "tables": {
+          "match_session": {
+            "count": 20,
+            "original": 65936,
+            "refs": [
+              20,
+              11480,
+              24576,
+              49152
+            ],
+            "blocks": [
+              3,
+              9998,
+              65536,
+              16384
+            ],
+            "verified": 20,
+            "delta": 44458,
+            "pack_seconds": 0.013867700006812811
+          },
+          "profile_command_receipt": {
+            "count": 86,
+            "original": 87205,
+            "refs": [
+              86,
+              15652,
+              24576,
+              81920
+            ],
+            "blocks": [
+              11,
+              29452,
+              81920,
+              16384
+            ],
+            "verified": 86,
+            "delta": 42101,
+            "pack_seconds": 0.017347600020002574
+          },
+          "settlement_event_attribution": {
+            "count": 20,
+            "original": 27114,
+            "refs": [
+              20,
+              2117,
+              16384,
+              32768
+            ],
+            "blocks": [
+              3,
+              2497,
+              16384,
+              16384
+            ],
+            "verified": 20,
+            "delta": 22500,
+            "pack_seconds": 0.008201299991924316
+          },
+          "resource_operation": {
+            "count": 86,
+            "original": 60390,
+            "refs": [
+              86,
+              29252,
+              40960,
+              98304
+            ],
+            "blocks": [
+              11,
+              14226,
+              49152,
+              16384
+            ],
+            "verified": 86,
+            "delta": 16912,
+            "pack_seconds": 0.014161299972329289
+          }
+        }
+      },
+      {
+        "trial": 0,
+        "width": 16,
+        "before": 339707,
+        "after": 199884,
+        "tables": {
+          "match_session": {
+            "count": 20,
+            "original": 65936,
+            "refs": [
+              20,
+              11480,
+              24576,
+              49152
+            ],
+            "blocks": [
+              2,
+              8458,
+              65536,
+              16384
+            ],
+            "verified": 20,
+            "delta": 45998,
+            "pack_seconds": 0.014724600012414157
+          },
+          "profile_command_receipt": {
+            "count": 86,
+            "original": 87205,
+            "refs": [
+              86,
+              15652,
+              24576,
+              81920
+            ],
+            "blocks": [
+              6,
+              19776,
+              73728,
+              16384
+            ],
+            "verified": 86,
+            "delta": 51777,
+            "pack_seconds": 0.015671600005589426
+          },
+          "settlement_event_attribution": {
+            "count": 20,
+            "original": 27114,
+            "refs": [
+              20,
+              2117,
+              16384,
+              32768
+            ],
+            "blocks": [
+              2,
+              2003,
+              16384,
+              16384
+            ],
+            "verified": 20,
+            "delta": 22994,
+            "pack_seconds": 0.008677600009832531
+          },
+          "resource_operation": {
+            "count": 86,
+            "original": 60390,
+            "refs": [
+              86,
+              29252,
+              40960,
+              98304
+            ],
+            "blocks": [
+              6,
+              12084,
+              65536,
+              16384
+            ],
+            "verified": 86,
+            "delta": 19054,
+            "pack_seconds": 0.015216000028885901
+          }
+        }
+      },
+      {
+        "trial": 1,
+        "width": 4,
+        "before": 276951,
+        "after": 186966,
+        "tables": {
+          "match_session": {
+            "count": 20,
+            "original": 65950,
+            "refs": [
+              20,
+              11480,
+              24576,
+              49152
+            ],
+            "blocks": [
+              5,
+              12919,
+              65536,
+              16384
+            ],
+            "verified": 20,
+            "delta": 41551,
+            "pack_seconds": 0.01409150002291426
+          },
+          "profile_command_receipt": {
+            "count": 86,
+            "original": 80538,
+            "refs": [
+              86,
+              15652,
+              24576,
+              81920
+            ],
+            "blocks": [
+              22,
+              50352,
+              106496,
+              16384
+            ],
+            "verified": 86,
+            "delta": 14534,
+            "pack_seconds": 0.01864299998851493
+          },
+          "settlement_event_attribution": {
+            "count": 20,
+            "original": 27120,
+            "refs": [
+              20,
+              2117,
+              16384,
+              32768
+            ],
+            "blocks": [
+              5,
+              3368,
+              16384,
+              16384
+            ],
+            "verified": 20,
+            "delta": 21635,
+            "pack_seconds": 0.00919169996632263
+          },
+          "resource_operation": {
+            "count": 86,
+            "original": 60390,
+            "refs": [
+              86,
+              29252,
+              40960,
+              98304
+            ],
+            "blocks": [
+              22,
+              18873,
+              57344,
+              16384
+            ],
+            "verified": 86,
+            "delta": 12265,
+            "pack_seconds": 0.015010700037237257
+          }
+        }
+      },
+      {
+        "trial": 1,
+        "width": 8,
+        "before": 276951,
+        "after": 158507,
+        "tables": {
+          "match_session": {
+            "count": 20,
+            "original": 65950,
+            "refs": [
+              20,
+              11480,
+              24576,
+              49152
+            ],
+            "blocks": [
+              3,
+              9982,
+              65536,
+              16384
+            ],
+            "verified": 20,
+            "delta": 44488,
+            "pack_seconds": 0.013746100012212992
+          },
+          "profile_command_receipt": {
+            "count": 86,
+            "original": 80538,
+            "refs": [
+              86,
+              15652,
+              24576,
+              81920
+            ],
+            "blocks": [
+              11,
+              30420,
+              81920,
+              16384
+            ],
+            "verified": 86,
+            "delta": 34466,
+            "pack_seconds": 0.01604460005182773
+          },
+          "settlement_event_attribution": {
+            "count": 20,
+            "original": 27120,
+            "refs": [
+              20,
+              2117,
+              16384,
+              32768
+            ],
+            "blocks": [
+              3,
+              2424,
+              16384,
+              16384
+            ],
+            "verified": 20,
+            "delta": 22579,
+            "pack_seconds": 0.012774700007867068
+          },
+          "resource_operation": {
+            "count": 86,
+            "original": 60390,
+            "refs": [
+              86,
+              29252,
+              40960,
+              98304
+            ],
+            "blocks": [
+              11,
+              14227,
+              49152,
+              16384
+            ],
+            "verified": 86,
+            "delta": 16911,
+            "pack_seconds": 0.014053400023840368
+          }
+        }
+      },
+      {
+        "trial": 1,
+        "width": 16,
+        "before": 276951,
+        "after": 144223,
+        "tables": {
+          "match_session": {
+            "count": 20,
+            "original": 65950,
+            "refs": [
+              20,
+              11480,
+              24576,
+              49152
+            ],
+            "blocks": [
+              2,
+              8431,
+              65536,
+              16384
+            ],
+            "verified": 20,
+            "delta": 46039,
+            "pack_seconds": 0.01293730002362281
+          },
+          "profile_command_receipt": {
+            "count": 86,
+            "original": 80538,
+            "refs": [
+              86,
+              15652,
+              24576,
+              81920
+            ],
+            "blocks": [
+              6,
+              20328,
+              73728,
+              16384
+            ],
+            "verified": 86,
+            "delta": 44558,
+            "pack_seconds": 0.015113999950699508
+          },
+          "settlement_event_attribution": {
+            "count": 20,
+            "original": 27120,
+            "refs": [
+              20,
+              2117,
+              16384,
+              32768
+            ],
+            "blocks": [
+              2,
+              1925,
+              16384,
+              16384
+            ],
+            "verified": 20,
+            "delta": 23078,
+            "pack_seconds": 0.008573800034355372
+          },
+          "resource_operation": {
+            "count": 86,
+            "original": 60390,
+            "refs": [
+              86,
+              29252,
+              40960,
+              98304
+            ],
+            "blocks": [
+              6,
+              12085,
+              65536,
+              16384
+            ],
+            "verified": 86,
+            "delta": 19053,
+            "pack_seconds": 0.015242599998600781
+          }
+        }
+      },
+      {
+        "trial": 2,
+        "width": 4,
+        "before": 279098,
+        "after": 188960,
+        "tables": {
+          "match_session": {
+            "count": 20,
+            "original": 65830,
+            "refs": [
+              20,
+              11480,
+              24576,
+              49152
+            ],
+            "blocks": [
+              5,
+              12909,
+              65536,
+              16384
+            ],
+            "verified": 20,
+            "delta": 41441,
+            "pack_seconds": 0.01655069994740188
+          },
+          "profile_command_receipt": {
+            "count": 86,
+            "original": 81312,
+            "refs": [
+              86,
+              15652,
+              24576,
+              81920
+            ],
+            "blocks": [
+              22,
+              50883,
+              106496,
+              16384
+            ],
+            "verified": 86,
+            "delta": 14777,
+            "pack_seconds": 0.017882299958728254
+          },
+          "settlement_event_attribution": {
+            "count": 20,
+            "original": 27120,
+            "refs": [
+              20,
+              2117,
+              16384,
+              32768
+            ],
+            "blocks": [
+              5,
+              3372,
+              16384,
+              16384
+            ],
+            "verified": 20,
+            "delta": 21631,
+            "pack_seconds": 0.010245100012980402
+          },
+          "resource_operation": {
+            "count": 86,
+            "original": 60390,
+            "refs": [
+              86,
+              29252,
+              40960,
+              98304
+            ],
+            "blocks": [
+              22,
+              18849,
+              57344,
+              16384
+            ],
+            "verified": 86,
+            "delta": 12289,
+            "pack_seconds": 0.018139799998607486
+          }
+        }
+      },
+      {
+        "trial": 2,
+        "width": 8,
+        "before": 279098,
+        "after": 160282,
+        "tables": {
+          "match_session": {
+            "count": 20,
+            "original": 65830,
+            "refs": [
+              20,
+              11480,
+              24576,
+              49152
+            ],
+            "blocks": [
+              3,
+              9971,
+              65536,
+              16384
+            ],
+            "verified": 20,
+            "delta": 44379,
+            "pack_seconds": 0.014824100013356656
+          },
+          "profile_command_receipt": {
+            "count": 86,
+            "original": 81312,
+            "refs": [
+              86,
+              15652,
+              24576,
+              81920
+            ],
+            "blocks": [
+              11,
+              30748,
+              81920,
+              16384
+            ],
+            "verified": 86,
+            "delta": 34912,
+            "pack_seconds": 0.018655900028534234
+          },
+          "settlement_event_attribution": {
+            "count": 20,
+            "original": 27120,
+            "refs": [
+              20,
+              2117,
+              16384,
+              32768
+            ],
+            "blocks": [
+              3,
+              2421,
+              16384,
+              16384
+            ],
+            "verified": 20,
+            "delta": 22582,
+            "pack_seconds": 0.009758999978657812
+          },
+          "resource_operation": {
+            "count": 86,
+            "original": 60390,
+            "refs": [
+              86,
+              29252,
+              40960,
+              98304
+            ],
+            "blocks": [
+              11,
+              14195,
+              49152,
+              16384
+            ],
+            "verified": 86,
+            "delta": 16943,
+            "pack_seconds": 0.016388699994422495
+          }
+        }
+      },
+      {
+        "trial": 2,
+        "width": 16,
+        "before": 279098,
+        "after": 145916,
+        "tables": {
+          "match_session": {
+            "count": 20,
+            "original": 65830,
+            "refs": [
+              20,
+              11480,
+              24576,
+              49152
+            ],
+            "blocks": [
+              2,
+              8438,
+              65536,
+              16384
+            ],
+            "verified": 20,
+            "delta": 45912,
+            "pack_seconds": 0.0151791000389494
+          },
+          "profile_command_receipt": {
+            "count": 86,
+            "original": 81312,
+            "refs": [
+              86,
+              15652,
+              24576,
+              81920
+            ],
+            "blocks": [
+              6,
+              20531,
+              73728,
+              16384
+            ],
+            "verified": 86,
+            "delta": 45129,
+            "pack_seconds": 0.01616119995014742
+          },
+          "settlement_event_attribution": {
+            "count": 20,
+            "original": 27120,
+            "refs": [
+              20,
+              2117,
+              16384,
+              32768
+            ],
+            "blocks": [
+              2,
+              1921,
+              16384,
+              16384
+            ],
+            "verified": 20,
+            "delta": 23082,
+            "pack_seconds": 0.009861400001682341
+          },
+          "resource_operation": {
+            "count": 86,
+            "original": 60390,
+            "refs": [
+              86,
+              29252,
+              40960,
+              98304
+            ],
+            "blocks": [
+              6,
+              12079,
+              65536,
+              16384
+            ],
+            "verified": 86,
+            "delta": 19059,
+            "pack_seconds": 0.014354600047226995
+          }
+        }
+      }
+    ]
+  },
+  "B": {
+    "runtime": "6f8057964d784f3509f2902e30b63f715d1fd55ef185f08ac01b7572cc039975",
+    "catalog": "8bfa5bc6de4fad37090d84b5805c0285d44b890f7cbe9965c3c63a4ba8d6c4c2",
+    "result": [
+      {
+        "trial": 0,
+        "width": 4,
+        "before": 337745,
+        "after": 242528,
+        "tables": {
+          "match_session": {
+            "count": 20,
+            "original": 66004,
+            "refs": [
+              20,
+              11480,
+              24576,
+              49152
+            ],
+            "blocks": [
+              5,
+              12914,
+              65536,
+              16384
+            ],
+            "verified": 20,
+            "delta": 41610,
+            "pack_seconds": 0.014275000023189932
+          },
+          "profile_command_receipt": {
+            "count": 86,
+            "original": 88002,
+            "refs": [
+              86,
+              15652,
+              24576,
+              81920
+            ],
+            "blocks": [
+              22,
+              48793,
+              106496,
+              16384
+            ],
+            "verified": 86,
+            "delta": 23557,
+            "pack_seconds": 0.01907140004914254
+          },
+          "settlement_event_attribution": {
+            "count": 20,
+            "original": 23114,
+            "refs": [
+              20,
+              2117,
+              16384,
+              32768
+            ],
+            "blocks": [
+              5,
+              3286,
+              16384,
+              16384
+            ],
+            "verified": 20,
+            "delta": 17711,
+            "pack_seconds": 0.009989999991375953
+          },
+          "resource_operation": {
+            "count": 86,
+            "original": 60390,
+            "refs": [
+              86,
+              29252,
+              40960,
+              98304
+            ],
+            "blocks": [
+              22,
+              18799,
+              57344,
+              16384
+            ],
+            "verified": 86,
+            "delta": 12339,
+            "pack_seconds": 0.016002400021534413
+          }
+        }
+      },
+      {
+        "trial": 0,
+        "width": 8,
+        "before": 337745,
+        "after": 215021,
+        "tables": {
+          "match_session": {
+            "count": 20,
+            "original": 66004,
+            "refs": [
+              20,
+              11480,
+              24576,
+              49152
+            ],
+            "blocks": [
+              3,
+              9994,
+              65536,
+              16384
+            ],
+            "verified": 20,
+            "delta": 44530,
+            "pack_seconds": 0.014613199979066849
+          },
+          "profile_command_receipt": {
+            "count": 86,
+            "original": 88002,
+            "refs": [
+              86,
+              15652,
+              24576,
+              81920
+            ],
+            "blocks": [
+              11,
+              29720,
+              81920,
+              16384
+            ],
+            "verified": 86,
+            "delta": 42630,
+            "pack_seconds": 0.01712439995026216
+          },
+          "settlement_event_attribution": {
+            "count": 20,
+            "original": 23114,
+            "refs": [
+              20,
+              2117,
+              16384,
+              32768
+            ],
+            "blocks": [
+              3,
+              2384,
+              16384,
+              16384
+            ],
+            "verified": 20,
+            "delta": 18613,
+            "pack_seconds": 0.007705099997110665
+          },
+          "resource_operation": {
+            "count": 86,
+            "original": 60390,
+            "refs": [
+              86,
+              29252,
+              40960,
+              98304
+            ],
+            "blocks": [
+              11,
+              14187,
+              49152,
+              16384
+            ],
+            "verified": 86,
+            "delta": 16951,
+            "pack_seconds": 0.013467999990098178
+          }
+        }
+      },
+      {
+        "trial": 0,
+        "width": 16,
+        "before": 337745,
+        "after": 201185,
+        "tables": {
+          "match_session": {
+            "count": 20,
+            "original": 66004,
+            "refs": [
+              20,
+              11480,
+              24576,
+              49152
+            ],
+            "blocks": [
+              2,
+              8463,
+              65536,
+              16384
+            ],
+            "verified": 20,
+            "delta": 46061,
+            "pack_seconds": 0.01367219997337088
+          },
+          "profile_command_receipt": {
+            "count": 86,
+            "original": 88002,
+            "refs": [
+              86,
+              15652,
+              24576,
+              81920
+            ],
+            "blocks": [
+              6,
+              19989,
+              73728,
+              16384
+            ],
+            "verified": 86,
+            "delta": 52361,
+            "pack_seconds": 0.016606200020760298
+          },
+          "settlement_event_attribution": {
+            "count": 20,
+            "original": 23114,
+            "refs": [
+              20,
+              2117,
+              16384,
+              32768
+            ],
+            "blocks": [
+              2,
+              1923,
+              16384,
+              16384
+            ],
+            "verified": 20,
+            "delta": 19074,
+            "pack_seconds": 0.00904969999101013
+          },
+          "resource_operation": {
+            "count": 86,
+            "original": 60390,
+            "refs": [
+              86,
+              29252,
+              40960,
+              98304
+            ],
+            "blocks": [
+              6,
+              12074,
+              65536,
+              16384
+            ],
+            "verified": 86,
+            "delta": 19064,
+            "pack_seconds": 0.014822199998889118
+          }
+        }
+      },
+      {
+        "trial": 1,
+        "width": 4,
+        "before": 272969,
+        "after": 186467,
+        "tables": {
+          "match_session": {
+            "count": 20,
+            "original": 65992,
+            "refs": [
+              20,
+              11480,
+              24576,
+              49152
+            ],
+            "blocks": [
+              5,
+              12904,
+              65536,
+              16384
+            ],
+            "verified": 20,
+            "delta": 41608,
+            "pack_seconds": 0.014114999969024211
+          },
+          "profile_command_receipt": {
+            "count": 86,
+            "original": 80809,
+            "refs": [
+              86,
+              15652,
+              24576,
+              81920
+            ],
+            "blocks": [
+              22,
+              50374,
+              106496,
+              16384
+            ],
+            "verified": 86,
+            "delta": 14783,
+            "pack_seconds": 0.01829019997967407
+          },
+          "settlement_event_attribution": {
+            "count": 20,
+            "original": 23120,
+            "refs": [
+              20,
+              2117,
+              16384,
+              32768
+            ],
+            "blocks": [
+              5,
+              3232,
+              16384,
+              16384
+            ],
+            "verified": 20,
+            "delta": 17771,
+            "pack_seconds": 0.009320000011939555
+          },
+          "resource_operation": {
+            "count": 86,
+            "original": 60390,
+            "refs": [
+              86,
+              29252,
+              40960,
+              98304
+            ],
+            "blocks": [
+              22,
+              18798,
+              57344,
+              16384
+            ],
+            "verified": 86,
+            "delta": 12340,
+            "pack_seconds": 0.01445160002913326
+          }
+        }
+      },
+      {
+        "trial": 1,
+        "width": 8,
+        "before": 272969,
+        "after": 158144,
+        "tables": {
+          "match_session": {
+            "count": 20,
+            "original": 65992,
+            "refs": [
+              20,
+              11480,
+              24576,
+              49152
+            ],
+            "blocks": [
+              3,
+              9963,
+              65536,
+              16384
+            ],
+            "verified": 20,
+            "delta": 44549,
+            "pack_seconds": 0.013453999999910593
+          },
+          "profile_command_receipt": {
+            "count": 86,
+            "original": 80809,
+            "refs": [
+              86,
+              15652,
+              24576,
+              81920
+            ],
+            "blocks": [
+              11,
+              30498,
+              81920,
+              16384
+            ],
+            "verified": 86,
+            "delta": 34659,
+            "pack_seconds": 0.014538199990056455
+          },
+          "settlement_event_attribution": {
+            "count": 20,
+            "original": 23120,
+            "refs": [
+              20,
+              2117,
+              16384,
+              32768
+            ],
+            "blocks": [
+              3,
+              2321,
+              16384,
+              16384
+            ],
+            "verified": 20,
+            "delta": 18682,
+            "pack_seconds": 0.009425600001122802
+          },
+          "resource_operation": {
+            "count": 86,
+            "original": 60390,
+            "refs": [
+              86,
+              29252,
+              40960,
+              98304
+            ],
+            "blocks": [
+              11,
+              14203,
+              49152,
+              16384
+            ],
+            "verified": 86,
+            "delta": 16935,
+            "pack_seconds": 0.013960000011138618
+          }
+        }
+      },
+      {
+        "trial": 1,
+        "width": 16,
+        "before": 272969,
+        "after": 143911,
+        "tables": {
+          "match_session": {
+            "count": 20,
+            "original": 65992,
+            "refs": [
+              20,
+              11480,
+              24576,
+              49152
+            ],
+            "blocks": [
+              2,
+              8436,
+              65536,
+              16384
+            ],
+            "verified": 20,
+            "delta": 46076,
+            "pack_seconds": 0.013970899977721274
+          },
+          "profile_command_receipt": {
+            "count": 86,
+            "original": 80809,
+            "refs": [
+              86,
+              15652,
+              24576,
+              81920
+            ],
+            "blocks": [
+              6,
+              20398,
+              73728,
+              16384
+            ],
+            "verified": 86,
+            "delta": 44759,
+            "pack_seconds": 0.016304400051012635
+          },
+          "settlement_event_attribution": {
+            "count": 20,
+            "original": 23120,
+            "refs": [
+              20,
+              2117,
+              16384,
+              32768
+            ],
+            "blocks": [
+              2,
+              1858,
+              16384,
+              16384
+            ],
+            "verified": 20,
+            "delta": 19145,
+            "pack_seconds": 0.00877260003471747
+          },
+          "resource_operation": {
+            "count": 86,
+            "original": 60390,
+            "refs": [
+              86,
+              29252,
+              40960,
+              98304
+            ],
+            "blocks": [
+              6,
+              12060,
+              65536,
+              16384
+            ],
+            "verified": 86,
+            "delta": 19078,
+            "pack_seconds": 0.017221100046299398
+          }
+        }
+      },
+      {
+        "trial": 2,
+        "width": 4,
+        "before": 273453,
+        "after": 187115,
+        "tables": {
+          "match_session": {
+            "count": 20,
+            "original": 65998,
+            "refs": [
+              20,
+              11480,
+              24576,
+              49152
+            ],
+            "blocks": [
+              5,
+              12893,
+              65536,
+              16384
+            ],
+            "verified": 20,
+            "delta": 41625,
+            "pack_seconds": 0.016040400019846857
+          },
+          "profile_command_receipt": {
+            "count": 86,
+            "original": 80855,
+            "refs": [
+              86,
+              15652,
+              24576,
+              81920
+            ],
+            "blocks": [
+              22,
+              50582,
+              106496,
+              16384
+            ],
+            "verified": 86,
+            "delta": 14621,
+            "pack_seconds": 0.018659599998500198
+          },
+          "settlement_event_attribution": {
+            "count": 20,
+            "original": 23120,
+            "refs": [
+              20,
+              2117,
+              16384,
+              32768
+            ],
+            "blocks": [
+              5,
+              3232,
+              16384,
+              16384
+            ],
+            "verified": 20,
+            "delta": 17771,
+            "pack_seconds": 0.009454699989873916
+          },
+          "resource_operation": {
+            "count": 86,
+            "original": 60390,
+            "refs": [
+              86,
+              29252,
+              40960,
+              98304
+            ],
+            "blocks": [
+              22,
+              18817,
+              57344,
+              16384
+            ],
+            "verified": 86,
+            "delta": 12321,
+            "pack_seconds": 0.015071099973283708
+          }
+        }
+      },
+      {
+        "trial": 2,
+        "width": 8,
+        "before": 273453,
+        "after": 158636,
+        "tables": {
+          "match_session": {
+            "count": 20,
+            "original": 65998,
+            "refs": [
+              20,
+              11480,
+              24576,
+              49152
+            ],
+            "blocks": [
+              3,
+              9959,
+              65536,
+              16384
+            ],
+            "verified": 20,
+            "delta": 44559,
+            "pack_seconds": 0.015134699991904199
+          },
+          "profile_command_receipt": {
+            "count": 86,
+            "original": 80855,
+            "refs": [
+              86,
+              15652,
+              24576,
+              81920
+            ],
+            "blocks": [
+              11,
+              30545,
+              81920,
+              16384
+            ],
+            "verified": 86,
+            "delta": 34658,
+            "pack_seconds": 0.019188700011000037
+          },
+          "settlement_event_attribution": {
+            "count": 20,
+            "original": 23120,
+            "refs": [
+              20,
+              2117,
+              16384,
+              32768
+            ],
+            "blocks": [
+              3,
+              2326,
+              16384,
+              16384
+            ],
+            "verified": 20,
+            "delta": 18677,
+            "pack_seconds": 0.009315899980720133
+          },
+          "resource_operation": {
+            "count": 86,
+            "original": 60390,
+            "refs": [
+              86,
+              29252,
+              40960,
+              98304
+            ],
+            "blocks": [
+              11,
+              14215,
+              49152,
+              16384
+            ],
+            "verified": 86,
+            "delta": 16923,
+            "pack_seconds": 0.016300099960062653
+          }
+        }
+      },
+      {
+        "trial": 2,
+        "width": 16,
+        "before": 273453,
+        "after": 144366,
+        "tables": {
+          "match_session": {
+            "count": 20,
+            "original": 65998,
+            "refs": [
+              20,
+              11480,
+              24576,
+              49152
+            ],
+            "blocks": [
+              2,
+              8441,
+              65536,
+              16384
+            ],
+            "verified": 20,
+            "delta": 46077,
+            "pack_seconds": 0.015010299975983799
+          },
+          "profile_command_receipt": {
+            "count": 86,
+            "original": 80855,
+            "refs": [
+              86,
+              15652,
+              24576,
+              81920
+            ],
+            "blocks": [
+              6,
+              20395,
+              73728,
+              16384
+            ],
+            "verified": 86,
+            "delta": 44808,
+            "pack_seconds": 0.01640880003105849
+          },
+          "settlement_event_attribution": {
+            "count": 20,
+            "original": 23120,
+            "refs": [
+              20,
+              2117,
+              16384,
+              32768
+            ],
+            "blocks": [
+              2,
+              1860,
+              16384,
+              16384
+            ],
+            "verified": 20,
+            "delta": 19143,
+            "pack_seconds": 0.01094149996060878
+          },
+          "resource_operation": {
+            "count": 86,
+            "original": 60390,
+            "refs": [
+              86,
+              29252,
+              40960,
+              98304
+            ],
+            "blocks": [
+              6,
+              12079,
+              65536,
+              16384
+            ],
+            "verified": 86,
+            "delta": 19059,
+            "pack_seconds": 0.014599299989640713
+          }
+        }
+      }
+    ]
+  }
+}

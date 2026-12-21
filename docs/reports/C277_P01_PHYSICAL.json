@@ -1,0 +1,4544 @@
+{
+  "dev_count_packed_rowbytes": {
+    "attempt_meridian_unlock": [
+      50,
+      0,
+      62096
+    ],
+    "match_start": [
+      285,
+      276,
+      442278
+    ],
+    "profile_load": [
+      59,
+      0,
+      11328
+    ],
+    "tribulation_finish": [
+      4,
+      0,
+      49024
+    ],
+    "sweep_transition": [
+      136,
+      0,
+      38080
+    ],
+    "tower_daily": [
+      7,
+      0,
+      1344
+    ],
+    "upgrade_element": [
+      110,
+      0,
+      1948112
+    ],
+    "purchase_hero": [
+      5,
+      0,
+      1720
+    ],
+    "tower_finish": [
+      21,
+      0,
+      148904
+    ],
+    "use_consumable": [
+      60,
+      0,
+      1069792
+    ],
+    "tribulation_start": [
+      4,
+      0,
+      51288
+    ],
+    "upgrade_than_luan": [
+      9,
+      0,
+      105056
+    ],
+    "rename_player": [
+      2,
+      0,
+      4336
+    ],
+    "match_settle": [
+      188,
+      131,
+      194062
+    ],
+    "tower_start": [
+      23,
+      12,
+      141859
+    ],
+    "event_claim": [
+      9,
+      0,
+      121016
+    ],
+    "attempt_hero_domain_upgrade": [
+      124,
+      0,
+      169336
+    ],
+    "thien_dao_reward": [
+      2,
+      0,
+      1216
+    ],
+    "checkin_claim": [
+      15,
+      0,
+      197216
+    ],
+    "combat_pouch": [
+      957,
+      653,
+      1483261
+    ],
+    "talisman_action": [
+      214,
+      0,
+      727360
+    ],
+    "talisman_cast": [
+      54,
+      0,
+      43304
+    ],
+    "admin_exp_test": [
+      2,
+      0,
+      1280
+    ],
+    "tower_prepare": [
+      23,
+      0,
+      103712
+    ],
+    "mail_claim": [
+      90,
+      78,
+      297422
+    ],
+    "purchase_stamina": [
+      17,
+      0,
+      6760
+    ],
+    "storage_transition": [
+      326,
+      0,
+      207200
+    ]
+  },
+  "image": "ttl-postgres-backrest:16.15-1",
+  "workload": "SQL commit_profile_operation, synthetic inventory, 50 writes then 50 historical reads per new user",
+  "relation_columns": [
+    "name",
+    "table_with_toast",
+    "indexes",
+    "total"
+  ],
+  "schema_sha256": "67153623a7f1b571281cf563af72c25d643d69a5f2ed99f4b3215d3b515a3f55",
+  "A": {
+    "before": [
+      [
+        "log_economy.admin_audit_event",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.admin_storage_receipt",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.audit_payload_outbox",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.campaign_shadow_stream_receipt",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.campaign_wave_observation",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.campaign_wave_pack_catalog",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.checkpoint_card_catalog",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.cold_archive_export",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.cold_archive_unavailable",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.cold_match_archive_member",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.ledger_20261130",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.ledger_20261207",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.ledger_20261214",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.ledger_20261221",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.mail_receipt_snapshot",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_checkpoint",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_checkpoint_intent",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_checkpoint_policy",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_checkpoint_receipt",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.match_progression",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_progression_receipt",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.match_session",
+        8192,
+        57344,
+        65536
+      ],
+      [
+        "log_economy.owner_alias",
+        0,
+        24576,
+        24576
+      ],
+      [
+        "log_economy.profile_command_receipt",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.profile_rejection_rate",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.regulatory_export_job",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.resource_archive_day",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.resource_archive_query",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_archive_reader",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.resource_balance",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.resource_compaction_job",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_compaction_quarantine",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_compaction_revision",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_compaction_source",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.resource_export_batch",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.resource_export_member",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.resource_member_retired_day",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.resource_operation",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.resource_profile_scope",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_retention_hold",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_retired_week",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.retired_operation_key",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.roadmap_catalog",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.runtime_admission_policy",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.runtime_legacy_scope",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.settlement_event_attribution",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.snapshot_pack_catalog",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.thien_dao_admin_receipt",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.thien_dao_announcement_outbox",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.thien_dao_damage_receipt",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.thien_dao_fight",
+        8192,
+        49152,
+        57344
+      ],
+      [
+        "log_economy.thien_dao_outbox",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.thien_dao_pass_mail_awards",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.thien_dao_report_review",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.thien_dao_stream_delivery",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.thien_dao_talisman_cast",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "public.storage",
+        8192,
+        73728,
+        81920
+      ]
+    ],
+    "cases": {
+      "lv1_items5": {
+        "trials": [
+          {
+            "write": {
+              "n": 50,
+              "seconds": 0.27060180000262335,
+              "wal": 260562,
+              "idle_wal": 0,
+              "net_wal": 260562,
+              "cpu_us": 378499,
+              "idle_cpu_us": 37654,
+              "net_cpu_us": 340845,
+              "p50_ms": 5.162499961443245,
+              "p95_ms": 7.013300026301295,
+              "p99_ms": 12.386100017465651
+            },
+            "replay": {
+              "n": 50,
+              "seconds": 0.04415380000136793,
+              "wal": 177,
+              "idle_wal": 0,
+              "net_wal": 177,
+              "cpu_us": 55302,
+              "idle_cpu_us": 35562,
+              "net_cpu_us": 19740,
+              "p50_ms": 0.8494000067003071,
+              "p95_ms": 1.2183000217191875,
+              "p99_ms": 1.5299000078812242
+            },
+            "archive": {
+              "first": "000000010000000000000003",
+              "last": "000000010000000000000003",
+              "segments": 1,
+              "gzip_bytes": 74004
+            },
+            "receipt_bytes": 30000,
+            "balances": {
+              "bag": 1,
+              "gold": 150
+            },
+            "ledger_entries": 100,
+            "conflict_rejected": true
+          },
+          {
+            "write": {
+              "n": 50,
+              "seconds": 0.2597793000168167,
+              "wal": 322271,
+              "idle_wal": 0,
+              "net_wal": 322271,
+              "cpu_us": 160781,
+              "idle_cpu_us": 37956,
+              "net_cpu_us": 122825,
+              "p50_ms": 5.1539499836508185,
+              "p95_ms": 5.9624999994412065,
+              "p99_ms": 6.066900037694722
+            },
+            "replay": {
+              "n": 50,
+              "seconds": 0.04638279997743666,
+              "wal": 236,
+              "idle_wal": 0,
+              "net_wal": 236,
+              "cpu_us": 55449,
+              "idle_cpu_us": 37941,
+              "net_cpu_us": 17508,
+              "p50_ms": 0.8917000086512417,
+              "p95_ms": 1.1934000067412853,
+              "p99_ms": 1.3578999787569046
+            },
+            "archive": {
+              "first": "000000010000000000000005",
+              "last": "000000010000000000000005",
+              "segments": 1,
+              "gzip_bytes": 93932
+            },
+            "receipt_bytes": 30000,
+            "balances": {
+              "bag": 1,
+              "gold": 150
+            },
+            "ledger_entries": 100,
+            "conflict_rejected": true
+          },
+          {
+            "write": {
+              "n": 50,
+              "seconds": 0.24524990003556013,
+              "wal": 309607,
+              "idle_wal": 0,
+              "net_wal": 309607,
+              "cpu_us": 147804,
+              "idle_cpu_us": 38393,
+              "net_cpu_us": 109411,
+              "p50_ms": 4.87674999749288,
+              "p95_ms": 5.585399980191141,
+              "p99_ms": 5.723899987060577
+            },
+            "replay": {
+              "n": 50,
+              "seconds": 0.062430999998468906,
+              "wal": 236,
+              "idle_wal": 0,
+              "net_wal": 236,
+              "cpu_us": 64203,
+              "idle_cpu_us": 40788,
+              "net_cpu_us": 23415,
+              "p50_ms": 1.210899994475767,
+              "p95_ms": 1.6965999966487288,
+              "p99_ms": 1.9446000223979354
+            },
+            "archive": {
+              "first": "000000010000000000000007",
+              "last": "000000010000000000000007",
+              "segments": 1,
+              "gzip_bytes": 93623
+            },
+            "receipt_bytes": 30000,
+            "balances": {
+              "bag": 1,
+              "gold": 150
+            },
+            "ledger_entries": 100,
+            "conflict_rejected": true
+          }
+        ],
+        "min_median_max": {
+          "write": {
+            "n": [
+              50,
+              50,
+              50
+            ],
+            "seconds": [
+              0.24524990003556013,
+              0.2597793000168167,
+              0.27060180000262335
+            ],
+            "wal": [
+              260562,
+              309607,
+              322271
+            ],
+            "idle_wal": [
+              0,
+              0,
+              0
+            ],
+            "net_wal": [
+              260562,
+              309607,
+              322271
+            ],
+            "cpu_us": [
+              147804,
+              160781,
+              378499
+            ],
+            "idle_cpu_us": [
+              37654,
+              37956,
+              38393
+            ],
+            "net_cpu_us": [
+              109411,
+              122825,
+              340845
+            ],
+            "p50_ms": [
+              4.87674999749288,
+              5.1539499836508185,
+              5.162499961443245
+            ],
+            "p95_ms": [
+              5.585399980191141,
+              5.9624999994412065,
+              7.013300026301295
+            ],
+            "p99_ms": [
+              5.723899987060577,
+              6.066900037694722,
+              12.386100017465651
+            ]
+          },
+          "replay": {
+            "n": [
+              50,
+              50,
+              50
+            ],
+            "seconds": [
+              0.04415380000136793,
+              0.04638279997743666,
+              0.062430999998468906
+            ],
+            "wal": [
+              177,
+              236,
+              236
+            ],
+            "idle_wal": [
+              0,
+              0,
+              0
+            ],
+            "net_wal": [
+              177,
+              236,
+              236
+            ],
+            "cpu_us": [
+              55302,
+              55449,
+              64203
+            ],
+            "idle_cpu_us": [
+              35562,
+              37941,
+              40788
+            ],
+            "net_cpu_us": [
+              17508,
+              19740,
+              23415
+            ],
+            "p50_ms": [
+              0.8494000067003071,
+              0.8917000086512417,
+              1.210899994475767
+            ],
+            "p95_ms": [
+              1.1934000067412853,
+              1.2183000217191875,
+              1.6965999966487288
+            ],
+            "p99_ms": [
+              1.3578999787569046,
+              1.5299000078812242,
+              1.9446000223979354
+            ]
+          }
+        }
+      },
+      "lv50_items50": {
+        "trials": [
+          {
+            "write": {
+              "n": 50,
+              "seconds": 0.33594700001413,
+              "wal": 397472,
+              "idle_wal": 0,
+              "net_wal": 397472,
+              "cpu_us": 229844,
+              "idle_cpu_us": 38216,
+              "net_cpu_us": 191628,
+              "p50_ms": 6.637349986704066,
+              "p95_ms": 7.644600002095103,
+              "p99_ms": 8.176700037438422
+            },
+            "replay": {
+              "n": 50,
+              "seconds": 0.048631199984811246,
+              "wal": 234,
+              "idle_wal": 0,
+              "net_wal": 234,
+              "cpu_us": 55691,
+              "idle_cpu_us": 42801,
+              "net_cpu_us": 12890,
+              "p50_ms": 0.9008499910123646,
+              "p95_ms": 1.2510999804362655,
+              "p99_ms": 1.4270999818108976
+            },
+            "archive": {
+              "first": "000000010000000000000009",
+              "last": "000000010000000000000009",
+              "segments": 1,
+              "gzip_bytes": 119681
+            },
+            "receipt_bytes": 37184,
+            "balances": {
+              "bag": 1,
+              "gold": 150
+            },
+            "ledger_entries": 100,
+            "conflict_rejected": true
+          },
+          {
+            "write": {
+              "n": 50,
+              "seconds": 0.3885500999749638,
+              "wal": 365268,
+              "idle_wal": 0,
+              "net_wal": 365268,
+              "cpu_us": 265154,
+              "idle_cpu_us": 43210,
+              "net_cpu_us": 221944,
+              "p50_ms": 7.555750024039298,
+              "p95_ms": 9.178899985272437,
+              "p99_ms": 9.895400027744472
+            },
+            "replay": {
+              "n": 50,
+              "seconds": 0.05784480000147596,
+              "wal": 236,
+              "idle_wal": 0,
+              "net_wal": 236,
+              "cpu_us": 62279,
+              "idle_cpu_us": 40426,
+              "net_cpu_us": 21853,
+              "p50_ms": 1.0660999978426844,
+              "p95_ms": 1.5603999490849674,
+              "p99_ms": 1.5713999746367335
+            },
+            "archive": {
+              "first": "00000001000000000000000B",
+              "last": "00000001000000000000000B",
+              "segments": 1,
+              "gzip_bytes": 112485
+            },
+            "receipt_bytes": 37184,
+            "balances": {
+              "bag": 1,
+              "gold": 150
+            },
+            "ledger_entries": 100,
+            "conflict_rejected": true
+          },
+          {
+            "write": {
+              "n": 50,
+              "seconds": 0.3233081999933347,
+              "wal": 392323,
+              "idle_wal": 0,
+              "net_wal": 392323,
+              "cpu_us": 210071,
+              "idle_cpu_us": 37263,
+              "net_cpu_us": 172808,
+              "p50_ms": 6.3526000012643635,
+              "p95_ms": 7.097500027157366,
+              "p99_ms": 7.216199999675155
+            },
+            "replay": {
+              "n": 50,
+              "seconds": 0.04974819999188185,
+              "wal": 177,
+              "idle_wal": 0,
+              "net_wal": 177,
+              "cpu_us": 60420,
+              "idle_cpu_us": 39747,
+              "net_cpu_us": 20673,
+              "p50_ms": 0.9212000004481524,
+              "p95_ms": 1.2806000304408371,
+              "p99_ms": 1.4554999652318656
+            },
+            "archive": {
+              "first": "00000001000000000000000D",
+              "last": "00000001000000000000000D",
+              "segments": 1,
+              "gzip_bytes": 125217
+            },
+            "receipt_bytes": 37184,
+            "balances": {
+              "bag": 1,
+              "gold": 150
+            },
+            "ledger_entries": 100,
+            "conflict_rejected": true
+          }
+        ],
+        "min_median_max": {
+          "write": {
+            "n": [
+              50,
+              50,
+              50
+            ],
+            "seconds": [
+              0.3233081999933347,
+              0.33594700001413,
+              0.3885500999749638
+            ],
+            "wal": [
+              365268,
+              392323,
+              397472
+            ],
+            "idle_wal": [
+              0,
+              0,
+              0
+            ],
+            "net_wal": [
+              365268,
+              392323,
+              397472
+            ],
+            "cpu_us": [
+              210071,
+              229844,
+              265154
+            ],
+            "idle_cpu_us": [
+              37263,
+              38216,
+              43210
+            ],
+            "net_cpu_us": [
+              172808,
+              191628,
+              221944
+            ],
+            "p50_ms": [
+              6.3526000012643635,
+              6.637349986704066,
+              7.555750024039298
+            ],
+            "p95_ms": [
+              7.097500027157366,
+              7.644600002095103,
+              9.178899985272437
+            ],
+            "p99_ms": [
+              7.216199999675155,
+              8.176700037438422,
+              9.895400027744472
+            ]
+          },
+          "replay": {
+            "n": [
+              50,
+              50,
+              50
+            ],
+            "seconds": [
+              0.048631199984811246,
+              0.04974819999188185,
+              0.05784480000147596
+            ],
+            "wal": [
+              177,
+              234,
+              236
+            ],
+            "idle_wal": [
+              0,
+              0,
+              0
+            ],
+            "net_wal": [
+              177,
+              234,
+              236
+            ],
+            "cpu_us": [
+              55691,
+              60420,
+              62279
+            ],
+            "idle_cpu_us": [
+              39747,
+              40426,
+              42801
+            ],
+            "net_cpu_us": [
+              12890,
+              20673,
+              21853
+            ],
+            "p50_ms": [
+              0.9008499910123646,
+              0.9212000004481524,
+              1.0660999978426844
+            ],
+            "p95_ms": [
+              1.2510999804362655,
+              1.2806000304408371,
+              1.5603999490849674
+            ],
+            "p99_ms": [
+              1.4270999818108976,
+              1.4554999652318656,
+              1.5713999746367335
+            ]
+          }
+        }
+      },
+      "lv99_items100": {
+        "trials": [
+          {
+            "write": {
+              "n": 50,
+              "seconds": 0.4781141999992542,
+              "wal": 441740,
+              "idle_wal": 0,
+              "net_wal": 441740,
+              "cpu_us": 350630,
+              "idle_cpu_us": 37519,
+              "net_cpu_us": 313111,
+              "p50_ms": 9.347800019895658,
+              "p95_ms": 11.862099985592067,
+              "p99_ms": 13.691100000869483
+            },
+            "replay": {
+              "n": 50,
+              "seconds": 0.05785109999123961,
+              "wal": 236,
+              "idle_wal": 0,
+              "net_wal": 236,
+              "cpu_us": 60811,
+              "idle_cpu_us": 38099,
+              "net_cpu_us": 22712,
+              "p50_ms": 1.066299999365583,
+              "p95_ms": 1.4479000237770379,
+              "p99_ms": 1.7446000128984451
+            },
+            "archive": {
+              "first": "00000001000000000000000F",
+              "last": "00000001000000000000000F",
+              "segments": 1,
+              "gzip_bytes": 132314
+            },
+            "receipt_bytes": 53600,
+            "balances": {
+              "bag": 1,
+              "gold": 150
+            },
+            "ledger_entries": 100,
+            "conflict_rejected": true
+          },
+          {
+            "write": {
+              "n": 50,
+              "seconds": 0.43292050005402416,
+              "wal": 487500,
+              "idle_wal": 0,
+              "net_wal": 487500,
+              "cpu_us": 323905,
+              "idle_cpu_us": 38380,
+              "net_cpu_us": 285525,
+              "p50_ms": 8.535200002370402,
+              "p95_ms": 9.453599981497973,
+              "p99_ms": 9.908400010317564
+            },
+            "replay": {
+              "n": 50,
+              "seconds": 0.07221389998449013,
+              "wal": 236,
+              "idle_wal": 0,
+              "net_wal": 236,
+              "cpu_us": 66505,
+              "idle_cpu_us": 40486,
+              "net_cpu_us": 26019,
+              "p50_ms": 1.299199997447431,
+              "p95_ms": 1.914899970870465,
+              "p99_ms": 2.410500019323081
+            },
+            "archive": {
+              "first": "000000010000000000000011",
+              "last": "000000010000000000000011",
+              "segments": 1,
+              "gzip_bytes": 151339
+            },
+            "receipt_bytes": 53600,
+            "balances": {
+              "bag": 1,
+              "gold": 150
+            },
+            "ledger_entries": 100,
+            "conflict_rejected": true
+          },
+          {
+            "write": {
+              "n": 50,
+              "seconds": 0.5313934999867342,
+              "wal": 485790,
+              "idle_wal": 0,
+              "net_wal": 485790,
+              "cpu_us": 405974,
+              "idle_cpu_us": 41290,
+              "net_cpu_us": 364684,
+              "p50_ms": 9.457549982471392,
+              "p95_ms": 15.239200030919164,
+              "p99_ms": 17.65940000768751
+            },
+            "replay": {
+              "n": 50,
+              "seconds": 0.08149100001901388,
+              "wal": 177,
+              "idle_wal": 0,
+              "net_wal": 177,
+              "cpu_us": 70083,
+              "idle_cpu_us": 48903,
+              "net_cpu_us": 21180,
+              "p50_ms": 1.4873000036459416,
+              "p95_ms": 2.2175999474711716,
+              "p99_ms": 2.5597999920137227
+            },
+            "archive": {
+              "first": "000000010000000000000013",
+              "last": "000000010000000000000013",
+              "segments": 1,
+              "gzip_bytes": 154212
+            },
+            "receipt_bytes": 53600,
+            "balances": {
+              "bag": 1,
+              "gold": 150
+            },
+            "ledger_entries": 100,
+            "conflict_rejected": true
+          }
+        ],
+        "min_median_max": {
+          "write": {
+            "n": [
+              50,
+              50,
+              50
+            ],
+            "seconds": [
+              0.43292050005402416,
+              0.4781141999992542,
+              0.5313934999867342
+            ],
+            "wal": [
+              441740,
+              485790,
+              487500
+            ],
+            "idle_wal": [
+              0,
+              0,
+              0
+            ],
+            "net_wal": [
+              441740,
+              485790,
+              487500
+            ],
+            "cpu_us": [
+              323905,
+              350630,
+              405974
+            ],
+            "idle_cpu_us": [
+              37519,
+              38380,
+              41290
+            ],
+            "net_cpu_us": [
+              285525,
+              313111,
+              364684
+            ],
+            "p50_ms": [
+              8.535200002370402,
+              9.347800019895658,
+              9.457549982471392
+            ],
+            "p95_ms": [
+              9.453599981497973,
+              11.862099985592067,
+              15.239200030919164
+            ],
+            "p99_ms": [
+              9.908400010317564,
+              13.691100000869483,
+              17.65940000768751
+            ]
+          },
+          "replay": {
+            "n": [
+              50,
+              50,
+              50
+            ],
+            "seconds": [
+              0.05785109999123961,
+              0.07221389998449013,
+              0.08149100001901388
+            ],
+            "wal": [
+              177,
+              236,
+              236
+            ],
+            "idle_wal": [
+              0,
+              0,
+              0
+            ],
+            "net_wal": [
+              177,
+              236,
+              236
+            ],
+            "cpu_us": [
+              60811,
+              66505,
+              70083
+            ],
+            "idle_cpu_us": [
+              38099,
+              40486,
+              48903
+            ],
+            "net_cpu_us": [
+              21180,
+              22712,
+              26019
+            ],
+            "p50_ms": [
+              1.066299999365583,
+              1.299199997447431,
+              1.4873000036459416
+            ],
+            "p95_ms": [
+              1.4479000237770379,
+              1.914899970870465,
+              2.2175999474711716
+            ],
+            "p99_ms": [
+              1.7446000128984451,
+              2.410500019323081,
+              2.5597999920137227
+            ]
+          }
+        }
+      },
+      "lv99_items500": {
+        "trials": [
+          {
+            "write": {
+              "n": 50,
+              "seconds": 1.8620542000280693,
+              "wal": 837642,
+              "idle_wal": 50,
+              "net_wal": 837592,
+              "cpu_us": 1741169,
+              "idle_cpu_us": 42998,
+              "net_cpu_us": 1698171,
+              "p50_ms": 36.48579999571666,
+              "p95_ms": 40.426199964713305,
+              "p99_ms": 42.359700019005686
+            },
+            "replay": {
+              "n": 50,
+              "seconds": 0.13174320000689477,
+              "wal": 236,
+              "idle_wal": 0,
+              "net_wal": 236,
+              "cpu_us": 91099,
+              "idle_cpu_us": 41200,
+              "net_cpu_us": 49899,
+              "p50_ms": 2.318300015758723,
+              "p95_ms": 2.977499971166253,
+              "p99_ms": 3.1911999685689807
+            },
+            "archive": {
+              "first": "000000010000000000000015",
+              "last": "000000010000000000000015",
+              "segments": 1,
+              "gzip_bytes": 201587
+            },
+            "receipt_bytes": 187200,
+            "balances": {
+              "bag": 1,
+              "gold": 150
+            },
+            "ledger_entries": 100,
+            "conflict_rejected": true
+          },
+          {
+            "write": {
+              "n": 50,
+              "seconds": 1.8684884999529459,
+              "wal": 873193,
+              "idle_wal": 0,
+              "net_wal": 873193,
+              "cpu_us": 1747556,
+              "idle_cpu_us": 39139,
+              "net_cpu_us": 1708417,
+              "p50_ms": 36.052399984328076,
+              "p95_ms": 44.34790002414957,
+              "p99_ms": 48.038499953690916
+            },
+            "replay": {
+              "n": 50,
+              "seconds": 0.0962316999793984,
+              "wal": 236,
+              "idle_wal": 0,
+              "net_wal": 236,
+              "cpu_us": 72603,
+              "idle_cpu_us": 41707,
+              "net_cpu_us": 30896,
+              "p50_ms": 1.6529499844182283,
+              "p95_ms": 2.239299996290356,
+              "p99_ms": 2.6774000143632293
+            },
+            "archive": {
+              "first": "000000010000000000000017",
+              "last": "000000010000000000000017",
+              "segments": 1,
+              "gzip_bytes": 217405
+            },
+            "receipt_bytes": 187200,
+            "balances": {
+              "bag": 1,
+              "gold": 150
+            },
+            "ledger_entries": 100,
+            "conflict_rejected": true
+          },
+          {
+            "write": {
+              "n": 50,
+              "seconds": 1.8359117000363767,
+              "wal": 858497,
+              "idle_wal": 0,
+              "net_wal": 858497,
+              "cpu_us": 1716502,
+              "idle_cpu_us": 40017,
+              "net_cpu_us": 1676485,
+              "p50_ms": 35.78565001953393,
+              "p95_ms": 42.34770004404709,
+              "p99_ms": 44.195700029376894
+            },
+            "replay": {
+              "n": 50,
+              "seconds": 0.09645730000920594,
+              "wal": 177,
+              "idle_wal": 0,
+              "net_wal": 177,
+              "cpu_us": 78990,
+              "idle_cpu_us": 40966,
+              "net_cpu_us": 38024,
+              "p50_ms": 1.634100015508011,
+              "p95_ms": 2.1630999981425703,
+              "p99_ms": 2.9618999687954783
+            },
+            "archive": {
+              "first": "000000010000000000000019",
+              "last": "000000010000000000000019",
+              "segments": 1,
+              "gzip_bytes": 211863
+            },
+            "receipt_bytes": 187200,
+            "balances": {
+              "bag": 1,
+              "gold": 150
+            },
+            "ledger_entries": 100,
+            "conflict_rejected": true
+          }
+        ],
+        "min_median_max": {
+          "write": {
+            "n": [
+              50,
+              50,
+              50
+            ],
+            "seconds": [
+              1.8359117000363767,
+              1.8620542000280693,
+              1.8684884999529459
+            ],
+            "wal": [
+              837642,
+              858497,
+              873193
+            ],
+            "idle_wal": [
+              0,
+              0,
+              50
+            ],
+            "net_wal": [
+              837592,
+              858497,
+              873193
+            ],
+            "cpu_us": [
+              1716502,
+              1741169,
+              1747556
+            ],
+            "idle_cpu_us": [
+              39139,
+              40017,
+              42998
+            ],
+            "net_cpu_us": [
+              1676485,
+              1698171,
+              1708417
+            ],
+            "p50_ms": [
+              35.78565001953393,
+              36.052399984328076,
+              36.48579999571666
+            ],
+            "p95_ms": [
+              40.426199964713305,
+              42.34770004404709,
+              44.34790002414957
+            ],
+            "p99_ms": [
+              42.359700019005686,
+              44.195700029376894,
+              48.038499953690916
+            ]
+          },
+          "replay": {
+            "n": [
+              50,
+              50,
+              50
+            ],
+            "seconds": [
+              0.0962316999793984,
+              0.09645730000920594,
+              0.13174320000689477
+            ],
+            "wal": [
+              177,
+              236,
+              236
+            ],
+            "idle_wal": [
+              0,
+              0,
+              0
+            ],
+            "net_wal": [
+              177,
+              236,
+              236
+            ],
+            "cpu_us": [
+              72603,
+              78990,
+              91099
+            ],
+            "idle_cpu_us": [
+              40966,
+              41200,
+              41707
+            ],
+            "net_cpu_us": [
+              30896,
+              38024,
+              49899
+            ],
+            "p50_ms": [
+              1.634100015508011,
+              1.6529499844182283,
+              2.318300015758723
+            ],
+            "p95_ms": [
+              2.1630999981425703,
+              2.239299996290356,
+              2.977499971166253
+            ],
+            "p99_ms": [
+              2.6774000143632293,
+              2.9618999687954783,
+              3.1911999685689807
+            ]
+          }
+        }
+      }
+    },
+    "settings": {
+      "archive_mode": "on",
+      "autovacuum": "off",
+      "checkpoint_timeout": "900",
+      "full_page_writes": "on",
+      "server_version": "16.15 (Debian 16.15-1.pgdg12+2)",
+      "shared_buffers": "16384",
+      "synchronous_commit": "on",
+      "wal_compression": "lz4",
+      "wal_segment_size": "16777216"
+    },
+    "after": [
+      [
+        "log_economy.admin_audit_event",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.admin_storage_receipt",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.audit_payload_outbox",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.campaign_shadow_stream_receipt",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.campaign_wave_observation",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.campaign_wave_pack_catalog",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.checkpoint_card_catalog",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.cold_archive_export",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.cold_archive_unavailable",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.cold_match_archive_member",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.ledger_20261130",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.ledger_20261207",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.ledger_20261214",
+        811008,
+        1220608,
+        2031616
+      ],
+      [
+        "log_economy.ledger_20261221",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.mail_receipt_snapshot",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_checkpoint",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_checkpoint_intent",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_checkpoint_policy",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_checkpoint_receipt",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.match_progression",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_progression_receipt",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.match_session",
+        8192,
+        57344,
+        65536
+      ],
+      [
+        "log_economy.owner_alias",
+        0,
+        24576,
+        24576
+      ],
+      [
+        "log_economy.profile_command_receipt",
+        1081344,
+        188416,
+        1269760
+      ],
+      [
+        "log_economy.profile_rejection_rate",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.regulatory_export_job",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.resource_archive_day",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.resource_archive_query",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_archive_reader",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.resource_balance",
+        327680,
+        139264,
+        466944
+      ],
+      [
+        "log_economy.resource_compaction_job",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_compaction_quarantine",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_compaction_revision",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_compaction_source",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.resource_export_batch",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.resource_export_member",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.resource_member_retired_day",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.resource_operation",
+        393216,
+        262144,
+        655360
+      ],
+      [
+        "log_economy.resource_profile_scope",
+        16384,
+        32768,
+        49152
+      ],
+      [
+        "log_economy.resource_retention_hold",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_retired_week",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.retired_operation_key",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.roadmap_catalog",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.runtime_admission_policy",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.runtime_legacy_scope",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.settlement_event_attribution",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.snapshot_pack_catalog",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.thien_dao_admin_receipt",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.thien_dao_announcement_outbox",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.thien_dao_damage_receipt",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.thien_dao_fight",
+        8192,
+        49152,
+        57344
+      ],
+      [
+        "log_economy.thien_dao_outbox",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.thien_dao_pass_mail_awards",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.thien_dao_report_review",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.thien_dao_stream_delivery",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.thien_dao_talisman_cast",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "public.storage",
+        737280,
+        114688,
+        851968
+      ]
+    ],
+    "space_columns": [
+      "relation",
+      "heap_bytes",
+      "live_tuple_bytes",
+      "dead_tuple_bytes",
+      "free_bytes"
+    ],
+    "pre_vacuum": [
+      [
+        "log_economy.ledger_20261214",
+        778240,
+        725349,
+        0,
+        15152
+      ],
+      [
+        "log_economy.profile_command_receipt",
+        401408,
+        391152,
+        0,
+        6484
+      ],
+      [
+        "log_economy.resource_balance",
+        294912,
+        143208,
+        11168,
+        122464
+      ],
+      [
+        "log_economy.resource_operation",
+        360448,
+        324180,
+        1428,
+        26876
+      ],
+      [
+        "log_economy.resource_profile_scope",
+        8192,
+        780,
+        0,
+        7252
+      ],
+      [
+        "pg_toast.pg_toast_16792",
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        "pg_toast.pg_toast_16898",
+        614400,
+        545460,
+        0,
+        65100
+      ],
+      [
+        "pg_toast.pg_toast_16973",
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        "pg_toast.pg_toast_17005",
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        "pg_toast.pg_toast_17016",
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        "pg_toast.pg_toast_18492",
+        630784,
+        10578,
+        529413,
+        86612
+      ],
+      [
+        "storage",
+        40960,
+        8352,
+        1280,
+        6324
+      ]
+    ],
+    "post_vacuum": [
+      [
+        "log_economy.ledger_20261214",
+        778240,
+        725349,
+        0,
+        15152
+      ],
+      [
+        "log_economy.profile_command_receipt",
+        401408,
+        391152,
+        0,
+        6484
+      ],
+      [
+        "log_economy.resource_balance",
+        294912,
+        143208,
+        0,
+        134432
+      ],
+      [
+        "log_economy.resource_operation",
+        360448,
+        324180,
+        0,
+        28320
+      ],
+      [
+        "log_economy.resource_profile_scope",
+        8192,
+        780,
+        0,
+        7252
+      ],
+      [
+        "pg_toast.pg_toast_16792",
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        "pg_toast.pg_toast_16898",
+        614400,
+        545460,
+        0,
+        65100
+      ],
+      [
+        "pg_toast.pg_toast_16973",
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        "pg_toast.pg_toast_17005",
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        "pg_toast.pg_toast_17016",
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        "pg_toast.pg_toast_18492",
+        630784,
+        10578,
+        0,
+        617716
+      ],
+      [
+        "storage",
+        40960,
+        8352,
+        0,
+        28748
+      ]
+    ],
+    "sizes_after_vacuum": [
+      [
+        "log_economy.admin_audit_event",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.admin_storage_receipt",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.audit_payload_outbox",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.campaign_shadow_stream_receipt",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.campaign_wave_observation",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.campaign_wave_pack_catalog",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.checkpoint_card_catalog",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.cold_archive_export",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.cold_archive_unavailable",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.cold_match_archive_member",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.ledger_20261130",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.ledger_20261207",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.ledger_20261214",
+        819200,
+        1220608,
+        2039808
+      ],
+      [
+        "log_economy.ledger_20261221",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.mail_receipt_snapshot",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_checkpoint",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_checkpoint_intent",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_checkpoint_policy",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_checkpoint_receipt",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.match_progression",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_progression_receipt",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.match_session",
+        8192,
+        57344,
+        65536
+      ],
+      [
+        "log_economy.owner_alias",
+        0,
+        24576,
+        24576
+      ],
+      [
+        "log_economy.profile_command_receipt",
+        1097728,
+        188416,
+        1286144
+      ],
+      [
+        "log_economy.profile_rejection_rate",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.regulatory_export_job",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.resource_archive_day",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.resource_archive_query",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_archive_reader",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.resource_balance",
+        335872,
+        139264,
+        475136
+      ],
+      [
+        "log_economy.resource_compaction_job",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_compaction_quarantine",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_compaction_revision",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_compaction_source",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.resource_export_batch",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.resource_export_member",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.resource_member_retired_day",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.resource_operation",
+        401408,
+        262144,
+        663552
+      ],
+      [
+        "log_economy.resource_profile_scope",
+        49152,
+        32768,
+        81920
+      ],
+      [
+        "log_economy.resource_retention_hold",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_retired_week",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.retired_operation_key",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.roadmap_catalog",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.runtime_admission_policy",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.runtime_legacy_scope",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.settlement_event_attribution",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.snapshot_pack_catalog",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.thien_dao_admin_receipt",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.thien_dao_announcement_outbox",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.thien_dao_damage_receipt",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.thien_dao_fight",
+        8192,
+        49152,
+        57344
+      ],
+      [
+        "log_economy.thien_dao_outbox",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.thien_dao_pass_mail_awards",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.thien_dao_report_review",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.thien_dao_stream_delivery",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.thien_dao_talisman_cast",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "public.storage",
+        753664,
+        114688,
+        868352
+      ]
+    ]
+  },
+  "B": {
+    "before": [
+      [
+        "log_economy.admin_audit_event",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.admin_storage_receipt",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.audit_payload_outbox",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.campaign_shadow_stream_receipt",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.campaign_wave_observation",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.campaign_wave_pack_catalog",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.checkpoint_card_catalog",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.cold_archive_export",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.cold_archive_unavailable",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.cold_match_archive_member",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.ledger_20261130",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.ledger_20261207",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.ledger_20261214",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.ledger_20261221",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.mail_receipt_snapshot",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_checkpoint",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_checkpoint_intent",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_checkpoint_policy",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_checkpoint_receipt",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.match_progression",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_progression_receipt",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.match_session",
+        8192,
+        57344,
+        65536
+      ],
+      [
+        "log_economy.owner_alias",
+        0,
+        24576,
+        24576
+      ],
+      [
+        "log_economy.profile_command_receipt",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.profile_rejection_rate",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.regulatory_export_job",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.resource_archive_day",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.resource_archive_query",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_archive_reader",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.resource_balance",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.resource_compaction_job",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_compaction_quarantine",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_compaction_revision",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_compaction_source",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.resource_export_batch",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.resource_export_member",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.resource_member_retired_day",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.resource_operation",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.resource_profile_scope",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_retention_hold",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_retired_week",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.retired_operation_key",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.roadmap_catalog",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.runtime_admission_policy",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.runtime_legacy_scope",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.settlement_event_attribution",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.snapshot_pack_catalog",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.thien_dao_admin_receipt",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.thien_dao_announcement_outbox",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.thien_dao_damage_receipt",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.thien_dao_fight",
+        8192,
+        49152,
+        57344
+      ],
+      [
+        "log_economy.thien_dao_outbox",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.thien_dao_pass_mail_awards",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.thien_dao_report_review",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.thien_dao_stream_delivery",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.thien_dao_talisman_cast",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "public.storage",
+        8192,
+        73728,
+        81920
+      ]
+    ],
+    "cases": {
+      "lv1_items5": {
+        "trials": [
+          {
+            "write": {
+              "n": 50,
+              "seconds": 0.25765120005235076,
+              "wal": 260558,
+              "idle_wal": 0,
+              "net_wal": 260558,
+              "cpu_us": 370599,
+              "idle_cpu_us": 37694,
+              "net_cpu_us": 332905,
+              "p50_ms": 4.931299976306036,
+              "p95_ms": 6.529300007969141,
+              "p99_ms": 12.36700004665181
+            },
+            "replay": {
+              "n": 50,
+              "seconds": 0.04663489997619763,
+              "wal": 177,
+              "idle_wal": 0,
+              "net_wal": 177,
+              "cpu_us": 56357,
+              "idle_cpu_us": 39589,
+              "net_cpu_us": 16768,
+              "p50_ms": 0.8855499909259379,
+              "p95_ms": 1.1565000168047845,
+              "p99_ms": 1.4182999730110168
+            },
+            "archive": {
+              "first": "000000010000000000000003",
+              "last": "000000010000000000000003",
+              "segments": 1,
+              "gzip_bytes": 73998
+            },
+            "receipt_bytes": 30000,
+            "balances": {
+              "bag": 1,
+              "gold": 150
+            },
+            "ledger_entries": 100,
+            "conflict_rejected": true
+          },
+          {
+            "write": {
+              "n": 50,
+              "seconds": 0.2696103000198491,
+              "wal": 322270,
+              "idle_wal": 0,
+              "net_wal": 322270,
+              "cpu_us": 171039,
+              "idle_cpu_us": 39014,
+              "net_cpu_us": 132025,
+              "p50_ms": 5.383549956604838,
+              "p95_ms": 6.2821999890729785,
+              "p99_ms": 7.998800021596253
+            },
+            "replay": {
+              "n": 50,
+              "seconds": 0.044383900007233024,
+              "wal": 236,
+              "idle_wal": 0,
+              "net_wal": 236,
+              "cpu_us": 55080,
+              "idle_cpu_us": 40155,
+              "net_cpu_us": 14925,
+              "p50_ms": 0.8443000260740519,
+              "p95_ms": 1.096600026357919,
+              "p99_ms": 1.261900004465133
+            },
+            "archive": {
+              "first": "000000010000000000000005",
+              "last": "000000010000000000000005",
+              "segments": 1,
+              "gzip_bytes": 93862
+            },
+            "receipt_bytes": 30000,
+            "balances": {
+              "bag": 1,
+              "gold": 150
+            },
+            "ledger_entries": 100,
+            "conflict_rejected": true
+          },
+          {
+            "write": {
+              "n": 50,
+              "seconds": 0.2499940999550745,
+              "wal": 309601,
+              "idle_wal": 0,
+              "net_wal": 309601,
+              "cpu_us": 162948,
+              "idle_cpu_us": 35781,
+              "net_cpu_us": 127167,
+              "p50_ms": 4.916299978503957,
+              "p95_ms": 5.786599998828024,
+              "p99_ms": 6.056600017473102
+            },
+            "replay": {
+              "n": 50,
+              "seconds": 0.04795330000342801,
+              "wal": 236,
+              "idle_wal": 0,
+              "net_wal": 236,
+              "cpu_us": 55492,
+              "idle_cpu_us": 40018,
+              "net_cpu_us": 15474,
+              "p50_ms": 0.8934000215958804,
+              "p95_ms": 1.3270999770611525,
+              "p99_ms": 1.3957999763078988
+            },
+            "archive": {
+              "first": "000000010000000000000007",
+              "last": "000000010000000000000007",
+              "segments": 1,
+              "gzip_bytes": 93670
+            },
+            "receipt_bytes": 30000,
+            "balances": {
+              "bag": 1,
+              "gold": 150
+            },
+            "ledger_entries": 100,
+            "conflict_rejected": true
+          }
+        ],
+        "min_median_max": {
+          "write": {
+            "n": [
+              50,
+              50,
+              50
+            ],
+            "seconds": [
+              0.2499940999550745,
+              0.25765120005235076,
+              0.2696103000198491
+            ],
+            "wal": [
+              260558,
+              309601,
+              322270
+            ],
+            "idle_wal": [
+              0,
+              0,
+              0
+            ],
+            "net_wal": [
+              260558,
+              309601,
+              322270
+            ],
+            "cpu_us": [
+              162948,
+              171039,
+              370599
+            ],
+            "idle_cpu_us": [
+              35781,
+              37694,
+              39014
+            ],
+            "net_cpu_us": [
+              127167,
+              132025,
+              332905
+            ],
+            "p50_ms": [
+              4.916299978503957,
+              4.931299976306036,
+              5.383549956604838
+            ],
+            "p95_ms": [
+              5.786599998828024,
+              6.2821999890729785,
+              6.529300007969141
+            ],
+            "p99_ms": [
+              6.056600017473102,
+              7.998800021596253,
+              12.36700004665181
+            ]
+          },
+          "replay": {
+            "n": [
+              50,
+              50,
+              50
+            ],
+            "seconds": [
+              0.044383900007233024,
+              0.04663489997619763,
+              0.04795330000342801
+            ],
+            "wal": [
+              177,
+              236,
+              236
+            ],
+            "idle_wal": [
+              0,
+              0,
+              0
+            ],
+            "net_wal": [
+              177,
+              236,
+              236
+            ],
+            "cpu_us": [
+              55080,
+              55492,
+              56357
+            ],
+            "idle_cpu_us": [
+              39589,
+              40018,
+              40155
+            ],
+            "net_cpu_us": [
+              14925,
+              15474,
+              16768
+            ],
+            "p50_ms": [
+              0.8443000260740519,
+              0.8855499909259379,
+              0.8934000215958804
+            ],
+            "p95_ms": [
+              1.096600026357919,
+              1.1565000168047845,
+              1.3270999770611525
+            ],
+            "p99_ms": [
+              1.261900004465133,
+              1.3957999763078988,
+              1.4182999730110168
+            ]
+          }
+        }
+      },
+      "lv50_items50": {
+        "trials": [
+          {
+            "write": {
+              "n": 50,
+              "seconds": 0.32937849999871105,
+              "wal": 397476,
+              "idle_wal": 0,
+              "net_wal": 397476,
+              "cpu_us": 231686,
+              "idle_cpu_us": 44221,
+              "net_cpu_us": 187465,
+              "p50_ms": 6.419100012863055,
+              "p95_ms": 7.259499980136752,
+              "p99_ms": 8.20530002238229
+            },
+            "replay": {
+              "n": 50,
+              "seconds": 0.06723829999100417,
+              "wal": 234,
+              "idle_wal": 0,
+              "net_wal": 234,
+              "cpu_us": 70634,
+              "idle_cpu_us": 38165,
+              "net_cpu_us": 32469,
+              "p50_ms": 1.2229499989189208,
+              "p95_ms": 1.8119000014849007,
+              "p99_ms": 2.3884999682195485
+            },
+            "archive": {
+              "first": "000000010000000000000009",
+              "last": "000000010000000000000009",
+              "segments": 1,
+              "gzip_bytes": 119670
+            },
+            "receipt_bytes": 37184,
+            "balances": {
+              "bag": 1,
+              "gold": 150
+            },
+            "ledger_entries": 100,
+            "conflict_rejected": true
+          },
+          {
+            "write": {
+              "n": 50,
+              "seconds": 0.3191087000304833,
+              "wal": 365263,
+              "idle_wal": 0,
+              "net_wal": 365263,
+              "cpu_us": 225812,
+              "idle_cpu_us": 38267,
+              "net_cpu_us": 187545,
+              "p50_ms": 6.2446500232908875,
+              "p95_ms": 7.159399974625558,
+              "p99_ms": 7.399299996905029
+            },
+            "replay": {
+              "n": 50,
+              "seconds": 0.05279519996838644,
+              "wal": 236,
+              "idle_wal": 0,
+              "net_wal": 236,
+              "cpu_us": 60014,
+              "idle_cpu_us": 44037,
+              "net_cpu_us": 15977,
+              "p50_ms": 0.977849995251745,
+              "p95_ms": 1.451199990697205,
+              "p99_ms": 1.6615000204183161
+            },
+            "archive": {
+              "first": "00000001000000000000000B",
+              "last": "00000001000000000000000B",
+              "segments": 1,
+              "gzip_bytes": 112469
+            },
+            "receipt_bytes": 37184,
+            "balances": {
+              "bag": 1,
+              "gold": 150
+            },
+            "ledger_entries": 100,
+            "conflict_rejected": true
+          },
+          {
+            "write": {
+              "n": 50,
+              "seconds": 0.3224011999554932,
+              "wal": 392313,
+              "idle_wal": 0,
+              "net_wal": 392313,
+              "cpu_us": 220277,
+              "idle_cpu_us": 38076,
+              "net_cpu_us": 182201,
+              "p50_ms": 6.315849983366206,
+              "p95_ms": 6.975100026465952,
+              "p99_ms": 7.14880001032725
+            },
+            "replay": {
+              "n": 50,
+              "seconds": 0.04711829998996109,
+              "wal": 177,
+              "idle_wal": 0,
+              "net_wal": 177,
+              "cpu_us": 53896,
+              "idle_cpu_us": 38530,
+              "net_cpu_us": 15366,
+              "p50_ms": 0.8936000231187791,
+              "p95_ms": 1.1483000125735998,
+              "p99_ms": 1.4640000299550593
+            },
+            "archive": {
+              "first": "00000001000000000000000D",
+              "last": "00000001000000000000000D",
+              "segments": 1,
+              "gzip_bytes": 125247
+            },
+            "receipt_bytes": 37184,
+            "balances": {
+              "bag": 1,
+              "gold": 150
+            },
+            "ledger_entries": 100,
+            "conflict_rejected": true
+          }
+        ],
+        "min_median_max": {
+          "write": {
+            "n": [
+              50,
+              50,
+              50
+            ],
+            "seconds": [
+              0.3191087000304833,
+              0.3224011999554932,
+              0.32937849999871105
+            ],
+            "wal": [
+              365263,
+              392313,
+              397476
+            ],
+            "idle_wal": [
+              0,
+              0,
+              0
+            ],
+            "net_wal": [
+              365263,
+              392313,
+              397476
+            ],
+            "cpu_us": [
+              220277,
+              225812,
+              231686
+            ],
+            "idle_cpu_us": [
+              38076,
+              38267,
+              44221
+            ],
+            "net_cpu_us": [
+              182201,
+              187465,
+              187545
+            ],
+            "p50_ms": [
+              6.2446500232908875,
+              6.315849983366206,
+              6.419100012863055
+            ],
+            "p95_ms": [
+              6.975100026465952,
+              7.159399974625558,
+              7.259499980136752
+            ],
+            "p99_ms": [
+              7.14880001032725,
+              7.399299996905029,
+              8.20530002238229
+            ]
+          },
+          "replay": {
+            "n": [
+              50,
+              50,
+              50
+            ],
+            "seconds": [
+              0.04711829998996109,
+              0.05279519996838644,
+              0.06723829999100417
+            ],
+            "wal": [
+              177,
+              234,
+              236
+            ],
+            "idle_wal": [
+              0,
+              0,
+              0
+            ],
+            "net_wal": [
+              177,
+              234,
+              236
+            ],
+            "cpu_us": [
+              53896,
+              60014,
+              70634
+            ],
+            "idle_cpu_us": [
+              38165,
+              38530,
+              44037
+            ],
+            "net_cpu_us": [
+              15366,
+              15977,
+              32469
+            ],
+            "p50_ms": [
+              0.8936000231187791,
+              0.977849995251745,
+              1.2229499989189208
+            ],
+            "p95_ms": [
+              1.1483000125735998,
+              1.451199990697205,
+              1.8119000014849007
+            ],
+            "p99_ms": [
+              1.4640000299550593,
+              1.6615000204183161,
+              2.3884999682195485
+            ]
+          }
+        }
+      },
+      "lv99_items100": {
+        "trials": [
+          {
+            "write": {
+              "n": 50,
+              "seconds": 0.4246300000231713,
+              "wal": 441738,
+              "idle_wal": 0,
+              "net_wal": 441738,
+              "cpu_us": 312166,
+              "idle_cpu_us": 38469,
+              "net_cpu_us": 273697,
+              "p50_ms": 8.385350025491789,
+              "p95_ms": 9.164999995846301,
+              "p99_ms": 10.461999976541847
+            },
+            "replay": {
+              "n": 50,
+              "seconds": 0.07003469998016953,
+              "wal": 236,
+              "idle_wal": 0,
+              "net_wal": 236,
+              "cpu_us": 65322,
+              "idle_cpu_us": 37678,
+              "net_cpu_us": 27644,
+              "p50_ms": 1.197000005049631,
+              "p95_ms": 2.002799999900162,
+              "p99_ms": 2.6151000056415796
+            },
+            "archive": {
+              "first": "00000001000000000000000F",
+              "last": "00000001000000000000000F",
+              "segments": 1,
+              "gzip_bytes": 132280
+            },
+            "receipt_bytes": 53600,
+            "balances": {
+              "bag": 1,
+              "gold": 150
+            },
+            "ledger_entries": 100,
+            "conflict_rejected": true
+          },
+          {
+            "write": {
+              "n": 50,
+              "seconds": 0.5260253000305966,
+              "wal": 487529,
+              "idle_wal": 0,
+              "net_wal": 487529,
+              "cpu_us": 391055,
+              "idle_cpu_us": 40016,
+              "net_cpu_us": 351039,
+              "p50_ms": 10.348749987315387,
+              "p95_ms": 12.598800007253885,
+              "p99_ms": 13.179500005207956
+            },
+            "replay": {
+              "n": 50,
+              "seconds": 0.07728160003898665,
+              "wal": 236,
+              "idle_wal": 0,
+              "net_wal": 236,
+              "cpu_us": 75403,
+              "idle_cpu_us": 41271,
+              "net_cpu_us": 34132,
+              "p50_ms": 1.4511000190395862,
+              "p95_ms": 2.098900033161044,
+              "p99_ms": 2.1223999792709947
+            },
+            "archive": {
+              "first": "000000010000000000000011",
+              "last": "000000010000000000000011",
+              "segments": 1,
+              "gzip_bytes": 151424
+            },
+            "receipt_bytes": 53600,
+            "balances": {
+              "bag": 1,
+              "gold": 150
+            },
+            "ledger_entries": 100,
+            "conflict_rejected": true
+          },
+          {
+            "write": {
+              "n": 50,
+              "seconds": 0.4684056999976747,
+              "wal": 485795,
+              "idle_wal": 0,
+              "net_wal": 485795,
+              "cpu_us": 339798,
+              "idle_cpu_us": 41872,
+              "net_cpu_us": 297926,
+              "p50_ms": 9.074849978787825,
+              "p95_ms": 10.672700009308755,
+              "p99_ms": 11.845700035337359
+            },
+            "replay": {
+              "n": 50,
+              "seconds": 0.12267090001842007,
+              "wal": 177,
+              "idle_wal": 0,
+              "net_wal": 177,
+              "cpu_us": 86721,
+              "idle_cpu_us": 36999,
+              "net_cpu_us": 49722,
+              "p50_ms": 2.2597999777644873,
+              "p95_ms": 3.1448000227101147,
+              "p99_ms": 3.792000003159046
+            },
+            "archive": {
+              "first": "000000010000000000000013",
+              "last": "000000010000000000000013",
+              "segments": 1,
+              "gzip_bytes": 154210
+            },
+            "receipt_bytes": 53600,
+            "balances": {
+              "bag": 1,
+              "gold": 150
+            },
+            "ledger_entries": 100,
+            "conflict_rejected": true
+          }
+        ],
+        "min_median_max": {
+          "write": {
+            "n": [
+              50,
+              50,
+              50
+            ],
+            "seconds": [
+              0.4246300000231713,
+              0.4684056999976747,
+              0.5260253000305966
+            ],
+            "wal": [
+              441738,
+              485795,
+              487529
+            ],
+            "idle_wal": [
+              0,
+              0,
+              0
+            ],
+            "net_wal": [
+              441738,
+              485795,
+              487529
+            ],
+            "cpu_us": [
+              312166,
+              339798,
+              391055
+            ],
+            "idle_cpu_us": [
+              38469,
+              40016,
+              41872
+            ],
+            "net_cpu_us": [
+              273697,
+              297926,
+              351039
+            ],
+            "p50_ms": [
+              8.385350025491789,
+              9.074849978787825,
+              10.348749987315387
+            ],
+            "p95_ms": [
+              9.164999995846301,
+              10.672700009308755,
+              12.598800007253885
+            ],
+            "p99_ms": [
+              10.461999976541847,
+              11.845700035337359,
+              13.179500005207956
+            ]
+          },
+          "replay": {
+            "n": [
+              50,
+              50,
+              50
+            ],
+            "seconds": [
+              0.07003469998016953,
+              0.07728160003898665,
+              0.12267090001842007
+            ],
+            "wal": [
+              177,
+              236,
+              236
+            ],
+            "idle_wal": [
+              0,
+              0,
+              0
+            ],
+            "net_wal": [
+              177,
+              236,
+              236
+            ],
+            "cpu_us": [
+              65322,
+              75403,
+              86721
+            ],
+            "idle_cpu_us": [
+              36999,
+              37678,
+              41271
+            ],
+            "net_cpu_us": [
+              27644,
+              34132,
+              49722
+            ],
+            "p50_ms": [
+              1.197000005049631,
+              1.4511000190395862,
+              2.2597999777644873
+            ],
+            "p95_ms": [
+              2.002799999900162,
+              2.098900033161044,
+              3.1448000227101147
+            ],
+            "p99_ms": [
+              2.1223999792709947,
+              2.6151000056415796,
+              3.792000003159046
+            ]
+          }
+        }
+      },
+      "lv99_items500": {
+        "trials": [
+          {
+            "write": {
+              "n": 50,
+              "seconds": 1.8604872000287287,
+              "wal": 837668,
+              "idle_wal": 0,
+              "net_wal": 837668,
+              "cpu_us": 1725500,
+              "idle_cpu_us": 41294,
+              "net_cpu_us": 1684206,
+              "p50_ms": 36.13574997871183,
+              "p95_ms": 40.4720000224188,
+              "p99_ms": 45.97180004930124
+            },
+            "replay": {
+              "n": 50,
+              "seconds": 0.12136509997071698,
+              "wal": 236,
+              "idle_wal": 0,
+              "net_wal": 236,
+              "cpu_us": 85763,
+              "idle_cpu_us": 41395,
+              "net_cpu_us": 44368,
+              "p50_ms": 2.1166499936953187,
+              "p95_ms": 2.8876999858766794,
+              "p99_ms": 3.1894000130705535
+            },
+            "archive": {
+              "first": "000000010000000000000015",
+              "last": "000000010000000000000015",
+              "segments": 1,
+              "gzip_bytes": 201655
+            },
+            "receipt_bytes": 187200,
+            "balances": {
+              "bag": 1,
+              "gold": 150
+            },
+            "ledger_entries": 100,
+            "conflict_rejected": true
+          },
+          {
+            "write": {
+              "n": 50,
+              "seconds": 1.8928086999803782,
+              "wal": 873219,
+              "idle_wal": 0,
+              "net_wal": 873219,
+              "cpu_us": 1766475,
+              "idle_cpu_us": 39868,
+              "net_cpu_us": 1726607,
+              "p50_ms": 36.473199957981706,
+              "p95_ms": 42.86819999106228,
+              "p99_ms": 46.068500028923154
+            },
+            "replay": {
+              "n": 50,
+              "seconds": 0.10086370003409684,
+              "wal": 236,
+              "idle_wal": 0,
+              "net_wal": 236,
+              "cpu_us": 78673,
+              "idle_cpu_us": 37359,
+              "net_cpu_us": 41314,
+              "p50_ms": 1.7417000199202448,
+              "p95_ms": 2.330699993763119,
+              "p99_ms": 2.732899971306324
+            },
+            "archive": {
+              "first": "000000010000000000000017",
+              "last": "000000010000000000000017",
+              "segments": 1,
+              "gzip_bytes": 217385
+            },
+            "receipt_bytes": 187200,
+            "balances": {
+              "bag": 1,
+              "gold": 150
+            },
+            "ledger_entries": 100,
+            "conflict_rejected": true
+          },
+          {
+            "write": {
+              "n": 50,
+              "seconds": 1.8514614999876358,
+              "wal": 858531,
+              "idle_wal": 0,
+              "net_wal": 858531,
+              "cpu_us": 1733816,
+              "idle_cpu_us": 42362,
+              "net_cpu_us": 1691454,
+              "p50_ms": 36.559399974066764,
+              "p95_ms": 40.28950002975762,
+              "p99_ms": 42.92460001306608
+            },
+            "replay": {
+              "n": 50,
+              "seconds": 0.11186459998134524,
+              "wal": 177,
+              "idle_wal": 0,
+              "net_wal": 177,
+              "cpu_us": 87067,
+              "idle_cpu_us": 40390,
+              "net_cpu_us": 46677,
+              "p50_ms": 1.8454500241205096,
+              "p95_ms": 2.8224000125192106,
+              "p99_ms": 3.1703999848105013
+            },
+            "archive": {
+              "first": "000000010000000000000019",
+              "last": "000000010000000000000019",
+              "segments": 1,
+              "gzip_bytes": 211843
+            },
+            "receipt_bytes": 187200,
+            "balances": {
+              "bag": 1,
+              "gold": 150
+            },
+            "ledger_entries": 100,
+            "conflict_rejected": true
+          }
+        ],
+        "min_median_max": {
+          "write": {
+            "n": [
+              50,
+              50,
+              50
+            ],
+            "seconds": [
+              1.8514614999876358,
+              1.8604872000287287,
+              1.8928086999803782
+            ],
+            "wal": [
+              837668,
+              858531,
+              873219
+            ],
+            "idle_wal": [
+              0,
+              0,
+              0
+            ],
+            "net_wal": [
+              837668,
+              858531,
+              873219
+            ],
+            "cpu_us": [
+              1725500,
+              1733816,
+              1766475
+            ],
+            "idle_cpu_us": [
+              39868,
+              41294,
+              42362
+            ],
+            "net_cpu_us": [
+              1684206,
+              1691454,
+              1726607
+            ],
+            "p50_ms": [
+              36.13574997871183,
+              36.473199957981706,
+              36.559399974066764
+            ],
+            "p95_ms": [
+              40.28950002975762,
+              40.4720000224188,
+              42.86819999106228
+            ],
+            "p99_ms": [
+              42.92460001306608,
+              45.97180004930124,
+              46.068500028923154
+            ]
+          },
+          "replay": {
+            "n": [
+              50,
+              50,
+              50
+            ],
+            "seconds": [
+              0.10086370003409684,
+              0.11186459998134524,
+              0.12136509997071698
+            ],
+            "wal": [
+              177,
+              236,
+              236
+            ],
+            "idle_wal": [
+              0,
+              0,
+              0
+            ],
+            "net_wal": [
+              177,
+              236,
+              236
+            ],
+            "cpu_us": [
+              78673,
+              85763,
+              87067
+            ],
+            "idle_cpu_us": [
+              37359,
+              40390,
+              41395
+            ],
+            "net_cpu_us": [
+              41314,
+              44368,
+              46677
+            ],
+            "p50_ms": [
+              1.7417000199202448,
+              1.8454500241205096,
+              2.1166499936953187
+            ],
+            "p95_ms": [
+              2.330699993763119,
+              2.8224000125192106,
+              2.8876999858766794
+            ],
+            "p99_ms": [
+              2.732899971306324,
+              3.1703999848105013,
+              3.1894000130705535
+            ]
+          }
+        }
+      }
+    },
+    "settings": {
+      "archive_mode": "on",
+      "autovacuum": "off",
+      "checkpoint_timeout": "900",
+      "full_page_writes": "on",
+      "server_version": "16.15 (Debian 16.15-1.pgdg12+2)",
+      "shared_buffers": "16384",
+      "synchronous_commit": "on",
+      "wal_compression": "lz4",
+      "wal_segment_size": "16777216"
+    },
+    "after": [
+      [
+        "log_economy.admin_audit_event",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.admin_storage_receipt",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.audit_payload_outbox",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.campaign_shadow_stream_receipt",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.campaign_wave_observation",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.campaign_wave_pack_catalog",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.checkpoint_card_catalog",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.cold_archive_export",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.cold_archive_unavailable",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.cold_match_archive_member",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.ledger_20261130",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.ledger_20261207",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.ledger_20261214",
+        811008,
+        1220608,
+        2031616
+      ],
+      [
+        "log_economy.ledger_20261221",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.mail_receipt_snapshot",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_checkpoint",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_checkpoint_intent",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_checkpoint_policy",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_checkpoint_receipt",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.match_progression",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_progression_receipt",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.match_session",
+        8192,
+        57344,
+        65536
+      ],
+      [
+        "log_economy.owner_alias",
+        0,
+        24576,
+        24576
+      ],
+      [
+        "log_economy.profile_command_receipt",
+        1081344,
+        188416,
+        1269760
+      ],
+      [
+        "log_economy.profile_rejection_rate",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.regulatory_export_job",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.resource_archive_day",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.resource_archive_query",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_archive_reader",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.resource_balance",
+        327680,
+        139264,
+        466944
+      ],
+      [
+        "log_economy.resource_compaction_job",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_compaction_quarantine",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_compaction_revision",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_compaction_source",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.resource_export_batch",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.resource_export_member",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.resource_member_retired_day",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.resource_operation",
+        393216,
+        262144,
+        655360
+      ],
+      [
+        "log_economy.resource_profile_scope",
+        16384,
+        32768,
+        49152
+      ],
+      [
+        "log_economy.resource_retention_hold",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_retired_week",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.retired_operation_key",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.roadmap_catalog",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.runtime_admission_policy",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.runtime_legacy_scope",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.settlement_event_attribution",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.snapshot_pack_catalog",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.thien_dao_admin_receipt",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.thien_dao_announcement_outbox",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.thien_dao_damage_receipt",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.thien_dao_fight",
+        8192,
+        49152,
+        57344
+      ],
+      [
+        "log_economy.thien_dao_outbox",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.thien_dao_pass_mail_awards",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.thien_dao_report_review",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.thien_dao_stream_delivery",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.thien_dao_talisman_cast",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "public.storage",
+        737280,
+        114688,
+        851968
+      ]
+    ],
+    "space_columns": [
+      "relation",
+      "heap_bytes",
+      "live_tuple_bytes",
+      "dead_tuple_bytes",
+      "free_bytes"
+    ],
+    "pre_vacuum": [
+      [
+        "log_economy.ledger_20261214",
+        778240,
+        725349,
+        0,
+        15152
+      ],
+      [
+        "log_economy.profile_command_receipt",
+        401408,
+        391152,
+        0,
+        6484
+      ],
+      [
+        "log_economy.resource_balance",
+        294912,
+        143208,
+        11168,
+        122464
+      ],
+      [
+        "log_economy.resource_operation",
+        360448,
+        324180,
+        1428,
+        26876
+      ],
+      [
+        "log_economy.resource_profile_scope",
+        8192,
+        780,
+        0,
+        7252
+      ],
+      [
+        "pg_toast.pg_toast_16792",
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        "pg_toast.pg_toast_16898",
+        614400,
+        545460,
+        0,
+        65100
+      ],
+      [
+        "pg_toast.pg_toast_16973",
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        "pg_toast.pg_toast_17005",
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        "pg_toast.pg_toast_17016",
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        "pg_toast.pg_toast_18492",
+        630784,
+        10578,
+        529413,
+        86612
+      ],
+      [
+        "storage",
+        40960,
+        8352,
+        1280,
+        6324
+      ]
+    ],
+    "post_vacuum": [
+      [
+        "log_economy.ledger_20261214",
+        778240,
+        725349,
+        0,
+        15152
+      ],
+      [
+        "log_economy.profile_command_receipt",
+        401408,
+        391152,
+        0,
+        6484
+      ],
+      [
+        "log_economy.resource_balance",
+        294912,
+        143208,
+        0,
+        134432
+      ],
+      [
+        "log_economy.resource_operation",
+        360448,
+        324180,
+        0,
+        28320
+      ],
+      [
+        "log_economy.resource_profile_scope",
+        8192,
+        780,
+        0,
+        7252
+      ],
+      [
+        "pg_toast.pg_toast_16792",
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        "pg_toast.pg_toast_16898",
+        614400,
+        545460,
+        0,
+        65100
+      ],
+      [
+        "pg_toast.pg_toast_16973",
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        "pg_toast.pg_toast_17005",
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        "pg_toast.pg_toast_17016",
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        "pg_toast.pg_toast_18492",
+        630784,
+        10578,
+        0,
+        617716
+      ],
+      [
+        "storage",
+        40960,
+        8352,
+        0,
+        28748
+      ]
+    ],
+    "sizes_after_vacuum": [
+      [
+        "log_economy.admin_audit_event",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.admin_storage_receipt",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.audit_payload_outbox",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.campaign_shadow_stream_receipt",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.campaign_wave_observation",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.campaign_wave_pack_catalog",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.checkpoint_card_catalog",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.cold_archive_export",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.cold_archive_unavailable",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.cold_match_archive_member",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.ledger_20261130",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.ledger_20261207",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.ledger_20261214",
+        819200,
+        1220608,
+        2039808
+      ],
+      [
+        "log_economy.ledger_20261221",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.mail_receipt_snapshot",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_checkpoint",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_checkpoint_intent",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_checkpoint_policy",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_checkpoint_receipt",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.match_progression",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.match_progression_receipt",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.match_session",
+        8192,
+        57344,
+        65536
+      ],
+      [
+        "log_economy.owner_alias",
+        0,
+        24576,
+        24576
+      ],
+      [
+        "log_economy.profile_command_receipt",
+        1097728,
+        188416,
+        1286144
+      ],
+      [
+        "log_economy.profile_rejection_rate",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.regulatory_export_job",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.resource_archive_day",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.resource_archive_query",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_archive_reader",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.resource_balance",
+        335872,
+        139264,
+        475136
+      ],
+      [
+        "log_economy.resource_compaction_job",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_compaction_quarantine",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_compaction_revision",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_compaction_source",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.resource_export_batch",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.resource_export_member",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.resource_member_retired_day",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.resource_operation",
+        401408,
+        262144,
+        663552
+      ],
+      [
+        "log_economy.resource_profile_scope",
+        49152,
+        32768,
+        81920
+      ],
+      [
+        "log_economy.resource_retention_hold",
+        8192,
+        16384,
+        24576
+      ],
+      [
+        "log_economy.resource_retired_week",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.retired_operation_key",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.roadmap_catalog",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.runtime_admission_policy",
+        0,
+        8192,
+        8192
+      ],
+      [
+        "log_economy.runtime_legacy_scope",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.settlement_event_attribution",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.snapshot_pack_catalog",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.thien_dao_admin_receipt",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.thien_dao_announcement_outbox",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.thien_dao_damage_receipt",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.thien_dao_fight",
+        8192,
+        49152,
+        57344
+      ],
+      [
+        "log_economy.thien_dao_outbox",
+        8192,
+        32768,
+        40960
+      ],
+      [
+        "log_economy.thien_dao_pass_mail_awards",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "log_economy.thien_dao_report_review",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.thien_dao_stream_delivery",
+        8192,
+        24576,
+        32768
+      ],
+      [
+        "log_economy.thien_dao_talisman_cast",
+        8192,
+        8192,
+        16384
+      ],
+      [
+        "public.storage",
+        753664,
+        114688,
+        868352
+      ]
+    ]
+  }
+}

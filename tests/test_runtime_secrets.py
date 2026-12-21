@@ -15,6 +15,16 @@ SPEC.loader.exec_module(runtime)
 
 
 class RuntimeSecretsTests(unittest.TestCase):
+    def test_stage_prewarm_is_optional(self):
+        key = "C277_PREWARM_STAGE_ID"
+        base = self.env()
+        self.assertFalse(any(v.startswith(key+"=") for v in runtime.make_config(base)["runtime"]["env"]))
+        values = runtime.make_config({**base, key:"stage_flame_frontier"})["runtime"]["env"]
+        self.assertIn(key+"=stage_flame_frontier", values)
+        for invalid in ("x"*129,"stage 1","stage\nX=1"):
+            with self.assertRaises(runtime.ConfigError):
+                runtime.make_config({**base, key:invalid})
+
     def test_settlement_preflight(self):
         key = "C309_SETTLEMENT_PREFLIGHT"
         for value, expected in [(None, "false"), ("false", "false"), ("true", "true"), ("TRUE", "true")]:

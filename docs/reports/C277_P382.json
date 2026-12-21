@@ -1,0 +1,2886 @@
+{
+  "dev_count_packed_rowbytes": {
+    "attempt_meridian_unlock": [
+      50,
+      0,
+      62096
+    ],
+    "match_start": [
+      272,
+      272,
+      424761
+    ],
+    "profile_load": [
+      50,
+      0,
+      9600
+    ],
+    "tribulation_finish": [
+      4,
+      0,
+      49024
+    ],
+    "sweep_transition": [
+      136,
+      0,
+      38080
+    ],
+    "tower_daily": [
+      7,
+      0,
+      1344
+    ],
+    "upgrade_element": [
+      110,
+      0,
+      1948112
+    ],
+    "purchase_hero": [
+      5,
+      0,
+      1720
+    ],
+    "tower_finish": [
+      21,
+      0,
+      148904
+    ],
+    "use_consumable": [
+      60,
+      0,
+      1069792
+    ],
+    "tribulation_start": [
+      4,
+      0,
+      51288
+    ],
+    "upgrade_than_luan": [
+      9,
+      0,
+      105056
+    ],
+    "rename_player": [
+      2,
+      0,
+      4336
+    ],
+    "match_settle": [
+      178,
+      128,
+      139804
+    ],
+    "tower_start": [
+      23,
+      12,
+      141859
+    ],
+    "event_claim": [
+      9,
+      0,
+      121016
+    ],
+    "attempt_hero_domain_upgrade": [
+      124,
+      0,
+      169336
+    ],
+    "thien_dao_reward": [
+      1,
+      0,
+      608
+    ],
+    "checkin_claim": [
+      15,
+      0,
+      197216
+    ],
+    "combat_pouch": [
+      930,
+      645,
+      1380688
+    ],
+    "talisman_action": [
+      214,
+      0,
+      727360
+    ],
+    "talisman_cast": [
+      54,
+      0,
+      43304
+    ],
+    "admin_exp_test": [
+      2,
+      0,
+      1280
+    ],
+    "tower_prepare": [
+      23,
+      0,
+      103712
+    ],
+    "mail_claim": [
+      75,
+      75,
+      176140
+    ],
+    "purchase_stamina": [
+      17,
+      0,
+      6760
+    ],
+    "storage_transition": [
+      323,
+      0,
+      206096
+    ]
+  },
+  "image": "ttl-postgres-backrest:16.15-1",
+  "workload": "P3.8.2 paired local runs with identical schema and catalog, per-start storage and SQL counters",
+  "relation_columns": [
+    "name",
+    "table_with_toast",
+    "indexes",
+    "total"
+  ],
+  "schema_sha256": "37225886f1a61cf3367f1a4a488fee4d546ef9617ed9ee9c74ff1a6880d65224",
+  "before": {
+    "runtime": "bbb21166e07dfe181cb640b70d222a94430fc11d1a37e6014f70600ff1db6218",
+    "catalog": "b068552c0bd4c53b5a8159cb6ca98b87b11430521448af138ccda0cb2bf776d0",
+    "result": [
+      {
+        "ccu": 500,
+        "trial": 0,
+        "host_cpu_pct": 44.1,
+        "maintenance": null,
+        "seconds": 9.455542100011371,
+        "wal_bytes": 1203304,
+        "background_ok": 500,
+        "games_ok": 12,
+        "games": 12,
+        "errors": [],
+        "metrics": [
+          {
+            "cores": 0.6786832983369915,
+            "memory_end": 243118080,
+            "cpu_ns": 6417318500
+          },
+          {
+            "cores": 1.1308003482938478,
+            "memory_end": 1026674688,
+            "cpu_ns": 10692330300
+          },
+          {
+            "cores": 1.1510677214357612,
+            "memory_end": 1080221696,
+            "cpu_ns": 10883969300
+          }
+        ],
+        "rpc": {
+          "attachCombatStartBundle": {
+            "n": 12,
+            "p95_ms": 6,
+            "p99_ms": 6
+          },
+          "award_stage_progression": {
+            "n": 12,
+            "p95_ms": 576.57,
+            "p99_ms": 576.57
+          },
+          "c277BuildCatalog": {
+            "n": 12,
+            "p95_ms": 0,
+            "p99_ms": 0
+          },
+          "c277EnsureCatalog": {
+            "n": 12,
+            "p95_ms": 28,
+            "p99_ms": 28
+          },
+          "c277StageWaves": {
+            "n": 9,
+            "p95_ms": 12,
+            "p99_ms": 12
+          },
+          "campaignWaveSkillIds": {
+            "n": 12,
+            "p95_ms": 0,
+            "p99_ms": 0
+          },
+          "commitSQL": {
+            "n": 12,
+            "p95_ms": 110,
+            "p99_ms": 110
+          },
+          "economyCampaignCommitStart": {
+            "n": 12,
+            "p95_ms": 698,
+            "p99_ms": 698
+          },
+          "economyCampaignJsonbSize": {
+            "n": 12,
+            "p95_ms": 50,
+            "p99_ms": 50
+          },
+          "economyCampaignPrepareStart": {
+            "n": 12,
+            "p95_ms": 580,
+            "p99_ms": 580
+          },
+          "economyCampaignSnapshot": {
+            "n": 12,
+            "p95_ms": 317,
+            "p99_ms": 317
+          },
+          "economyMatchStartBegin": {
+            "n": 12,
+            "p95_ms": 10,
+            "p99_ms": 10
+          },
+          "economyMatchStartCommit": {
+            "n": 12,
+            "p95_ms": 116,
+            "p99_ms": 116
+          },
+          "eventPrepareProgressPlans": {
+            "n": 12,
+            "p95_ms": 19,
+            "p99_ms": 19
+          },
+          "finish_sweep": {
+            "n": 2,
+            "p95_ms": 110.04,
+            "p99_ms": 110.04
+          },
+          "getActiveRemoteConfig": {
+            "n": 12,
+            "p95_ms": 1,
+            "p99_ms": 1
+          },
+          "get_stage_plan": {
+            "n": 12,
+            "p95_ms": 524.03,
+            "p99_ms": 524.03
+          },
+          "hdBattleSnapshot": {
+            "n": 12,
+            "p95_ms": 10,
+            "p99_ms": 10
+          },
+          "mrdBattleSnapshot": {
+            "n": 12,
+            "p95_ms": 16,
+            "p99_ms": 16
+          },
+          "prepareStageStart": {
+            "n": 12,
+            "p95_ms": 215,
+            "p99_ms": 215
+          },
+          "prepare_combat_items": {
+            "n": 12,
+            "p95_ms": 93.11,
+            "p99_ms": 93.11
+          },
+          "progressionArcModeAllowed": {
+            "n": 12,
+            "p95_ms": 3,
+            "p99_ms": 3
+          },
+          "progressionMaxStageBaseExp": {
+            "n": 12,
+            "p95_ms": 79,
+            "p99_ms": 79
+          },
+          "progressionReconcileArcModes": {
+            "n": 12,
+            "p95_ms": 112,
+            "p99_ms": 112
+          },
+          "progressionReconcileCampaignUnlocks": {
+            "n": 12,
+            "p95_ms": 1,
+            "p99_ms": 1
+          },
+          "readCalls": {
+            "n": 12,
+            "p95_ms": 11,
+            "p99_ms": 11
+          },
+          "server": {
+            "n": 12,
+            "p95_ms": 739,
+            "p99_ms": 739
+          },
+          "settle_combat_items": {
+            "n": 12,
+            "p95_ms": 432.59,
+            "p99_ms": 432.59
+          },
+          "settlement_retry": {
+            "n": 12,
+            "p95_ms": 137.44,
+            "p99_ms": 137.44
+          },
+          "sqlCalls": {
+            "n": 12,
+            "p95_ms": 30,
+            "p99_ms": 30
+          },
+          "start_stage": {
+            "n": 12,
+            "p95_ms": 744.51,
+            "p99_ms": 744.51
+          },
+          "start_sweep": {
+            "n": 2,
+            "p95_ms": 178.9,
+            "p99_ms": 178.9
+          },
+          "talismanCreateStageRun": {
+            "n": 12,
+            "p95_ms": 118,
+            "p99_ms": 118
+          },
+          "thanLuanConfig": {
+            "n": 12,
+            "p95_ms": 3,
+            "p99_ms": 3
+          }
+        },
+        "ping": {
+          "n": 500,
+          "p95_ms": 4.21,
+          "p99_ms": 13.55
+        },
+        "list_servers": {
+          "n": 500,
+          "p95_ms": 30.63,
+          "p99_ms": 46.68
+        },
+        "pg_io": [
+          13,
+          0,
+          439517,
+          185
+        ],
+        "sessions": [
+          12,
+          12
+        ]
+      },
+      {
+        "ccu": 500,
+        "trial": 1,
+        "host_cpu_pct": 41.7,
+        "maintenance": {
+          "parquet": {
+            "match_session": [
+              15,
+              29887
+            ],
+            "campaign_wave_observation": [
+              16,
+              4895
+            ],
+            "resource_operation": [
+              118,
+              23652
+            ]
+          },
+          "encode_s": 0.4438195999828167,
+          "dump_bytes": 2727430,
+          "dump_s": 0.9920593000133522
+        },
+        "seconds": 8.999268700019456,
+        "wal_bytes": 1953280,
+        "background_ok": 500,
+        "games_ok": 12,
+        "games": 12,
+        "errors": [],
+        "metrics": [
+          {
+            "cores": 0.8123015817923289,
+            "memory_end": 249307136,
+            "cpu_ns": 7310120200
+          },
+          {
+            "cores": 0.9112399766419098,
+            "memory_end": 1137025024,
+            "cpu_ns": 8200493400
+          },
+          {
+            "cores": 0.8950249590816847,
+            "memory_end": 1174507520,
+            "cpu_ns": 8054570100
+          }
+        ],
+        "rpc": {
+          "attachCombatStartBundle": {
+            "n": 12,
+            "p95_ms": 4,
+            "p99_ms": 4
+          },
+          "award_stage_progression": {
+            "n": 12,
+            "p95_ms": 646.94,
+            "p99_ms": 646.94
+          },
+          "c277BuildCatalog": {
+            "n": 12,
+            "p95_ms": 0,
+            "p99_ms": 0
+          },
+          "c277EnsureCatalog": {
+            "n": 12,
+            "p95_ms": 36,
+            "p99_ms": 36
+          },
+          "c277StageWaves": {
+            "n": 6,
+            "p95_ms": 8,
+            "p99_ms": 8
+          },
+          "campaignWaveSkillIds": {
+            "n": 12,
+            "p95_ms": 1,
+            "p99_ms": 1
+          },
+          "commitSQL": {
+            "n": 12,
+            "p95_ms": 125,
+            "p99_ms": 125
+          },
+          "economyCampaignCommitStart": {
+            "n": 12,
+            "p95_ms": 548,
+            "p99_ms": 548
+          },
+          "economyCampaignJsonbSize": {
+            "n": 12,
+            "p95_ms": 67,
+            "p99_ms": 67
+          },
+          "economyCampaignPrepareStart": {
+            "n": 12,
+            "p95_ms": 442,
+            "p99_ms": 442
+          },
+          "economyCampaignSnapshot": {
+            "n": 12,
+            "p95_ms": 292,
+            "p99_ms": 292
+          },
+          "economyMatchStartBegin": {
+            "n": 12,
+            "p95_ms": 9,
+            "p99_ms": 9
+          },
+          "economyMatchStartCommit": {
+            "n": 12,
+            "p95_ms": 131,
+            "p99_ms": 131
+          },
+          "eventPrepareProgressPlans": {
+            "n": 12,
+            "p95_ms": 29,
+            "p99_ms": 29
+          },
+          "finish_sweep": {
+            "n": 2,
+            "p95_ms": 76.28,
+            "p99_ms": 76.28
+          },
+          "getActiveRemoteConfig": {
+            "n": 12,
+            "p95_ms": 1,
+            "p99_ms": 1
+          },
+          "get_stage_plan": {
+            "n": 12,
+            "p95_ms": 123.2,
+            "p99_ms": 123.2
+          },
+          "hdBattleSnapshot": {
+            "n": 12,
+            "p95_ms": 9,
+            "p99_ms": 9
+          },
+          "mrdBattleSnapshot": {
+            "n": 12,
+            "p95_ms": 9,
+            "p99_ms": 9
+          },
+          "prepareStageStart": {
+            "n": 12,
+            "p95_ms": 103,
+            "p99_ms": 103
+          },
+          "prepare_combat_items": {
+            "n": 12,
+            "p95_ms": 71.24,
+            "p99_ms": 71.24
+          },
+          "progressionArcModeAllowed": {
+            "n": 12,
+            "p95_ms": 4,
+            "p99_ms": 4
+          },
+          "progressionMaxStageBaseExp": {
+            "n": 12,
+            "p95_ms": 62,
+            "p99_ms": 62
+          },
+          "progressionReconcileArcModes": {
+            "n": 12,
+            "p95_ms": 26,
+            "p99_ms": 26
+          },
+          "progressionReconcileCampaignUnlocks": {
+            "n": 12,
+            "p95_ms": 1,
+            "p99_ms": 1
+          },
+          "readCalls": {
+            "n": 12,
+            "p95_ms": 11,
+            "p99_ms": 11
+          },
+          "server": {
+            "n": 12,
+            "p95_ms": 602,
+            "p99_ms": 602
+          },
+          "settle_combat_items": {
+            "n": 12,
+            "p95_ms": 57.67,
+            "p99_ms": 57.67
+          },
+          "settlement_retry": {
+            "n": 12,
+            "p95_ms": 104.7,
+            "p99_ms": 104.7
+          },
+          "sqlCalls": {
+            "n": 12,
+            "p95_ms": 29,
+            "p99_ms": 29
+          },
+          "start_stage": {
+            "n": 12,
+            "p95_ms": 658.78,
+            "p99_ms": 658.78
+          },
+          "start_sweep": {
+            "n": 2,
+            "p95_ms": 171.66,
+            "p99_ms": 171.66
+          },
+          "talismanCreateStageRun": {
+            "n": 12,
+            "p95_ms": 75,
+            "p99_ms": 75
+          },
+          "thanLuanConfig": {
+            "n": 12,
+            "p95_ms": 3,
+            "p99_ms": 3
+          }
+        },
+        "ping": {
+          "n": 500,
+          "p95_ms": 2.91,
+          "p99_ms": 9.41
+        },
+        "list_servers": {
+          "n": 500,
+          "p95_ms": 24.93,
+          "p99_ms": 35.3
+        },
+        "pg_io": [
+          2394,
+          720,
+          457434,
+          107
+        ],
+        "sessions": [
+          24,
+          24
+        ]
+      },
+      {
+        "ccu": 500,
+        "trial": 2,
+        "host_cpu_pct": 39.4,
+        "maintenance": null,
+        "seconds": 9.25026010000147,
+        "wal_bytes": 1035648,
+        "background_ok": 500,
+        "games_ok": 12,
+        "games": 12,
+        "errors": [],
+        "metrics": [
+          {
+            "cores": 0.6131079384458713,
+            "memory_end": 273604608,
+            "cpu_ns": 5671407900
+          },
+          {
+            "cores": 0.8319735571542228,
+            "memory_end": 1222492160,
+            "cpu_ns": 7695971800
+          },
+          {
+            "cores": 0.8415711467398375,
+            "memory_end": 1216249856,
+            "cpu_ns": 7784752000
+          }
+        ],
+        "rpc": {
+          "attachCombatStartBundle": {
+            "n": 12,
+            "p95_ms": 2,
+            "p99_ms": 2
+          },
+          "award_stage_progression": {
+            "n": 12,
+            "p95_ms": 556.14,
+            "p99_ms": 556.14
+          },
+          "c277BuildCatalog": {
+            "n": 12,
+            "p95_ms": 0,
+            "p99_ms": 0
+          },
+          "c277EnsureCatalog": {
+            "n": 12,
+            "p95_ms": 28,
+            "p99_ms": 28
+          },
+          "c277StageWaves": {
+            "n": 4,
+            "p95_ms": 8,
+            "p99_ms": 8
+          },
+          "campaignWaveSkillIds": {
+            "n": 12,
+            "p95_ms": 0,
+            "p99_ms": 0
+          },
+          "commitSQL": {
+            "n": 12,
+            "p95_ms": 105,
+            "p99_ms": 105
+          },
+          "economyCampaignCommitStart": {
+            "n": 12,
+            "p95_ms": 566,
+            "p99_ms": 566
+          },
+          "economyCampaignJsonbSize": {
+            "n": 12,
+            "p95_ms": 46,
+            "p99_ms": 46
+          },
+          "economyCampaignPrepareStart": {
+            "n": 12,
+            "p95_ms": 457,
+            "p99_ms": 457
+          },
+          "economyCampaignSnapshot": {
+            "n": 12,
+            "p95_ms": 292,
+            "p99_ms": 292
+          },
+          "economyMatchStartBegin": {
+            "n": 12,
+            "p95_ms": 9,
+            "p99_ms": 9
+          },
+          "economyMatchStartCommit": {
+            "n": 12,
+            "p95_ms": 111,
+            "p99_ms": 111
+          },
+          "eventPrepareProgressPlans": {
+            "n": 12,
+            "p95_ms": 18,
+            "p99_ms": 18
+          },
+          "finish_sweep": {
+            "n": 2,
+            "p95_ms": 117.67,
+            "p99_ms": 117.67
+          },
+          "getActiveRemoteConfig": {
+            "n": 12,
+            "p95_ms": 0,
+            "p99_ms": 0
+          },
+          "get_stage_plan": {
+            "n": 12,
+            "p95_ms": 429.6,
+            "p99_ms": 429.6
+          },
+          "hdBattleSnapshot": {
+            "n": 12,
+            "p95_ms": 6,
+            "p99_ms": 6
+          },
+          "mrdBattleSnapshot": {
+            "n": 12,
+            "p95_ms": 3,
+            "p99_ms": 3
+          },
+          "prepareStageStart": {
+            "n": 12,
+            "p95_ms": 173,
+            "p99_ms": 173
+          },
+          "prepare_combat_items": {
+            "n": 12,
+            "p95_ms": 85.27,
+            "p99_ms": 85.27
+          },
+          "progressionArcModeAllowed": {
+            "n": 12,
+            "p95_ms": 3,
+            "p99_ms": 3
+          },
+          "progressionMaxStageBaseExp": {
+            "n": 12,
+            "p95_ms": 123,
+            "p99_ms": 123
+          },
+          "progressionReconcileArcModes": {
+            "n": 12,
+            "p95_ms": 91,
+            "p99_ms": 91
+          },
+          "progressionReconcileCampaignUnlocks": {
+            "n": 12,
+            "p95_ms": 6,
+            "p99_ms": 6
+          },
+          "readCalls": {
+            "n": 12,
+            "p95_ms": 11,
+            "p99_ms": 11
+          },
+          "server": {
+            "n": 12,
+            "p95_ms": 626,
+            "p99_ms": 626
+          },
+          "settle_combat_items": {
+            "n": 12,
+            "p95_ms": 82.02,
+            "p99_ms": 82.02
+          },
+          "settlement_retry": {
+            "n": 12,
+            "p95_ms": 96.53,
+            "p99_ms": 96.53
+          },
+          "sqlCalls": {
+            "n": 12,
+            "p95_ms": 26,
+            "p99_ms": 26
+          },
+          "start_stage": {
+            "n": 12,
+            "p95_ms": 632.91,
+            "p99_ms": 632.91
+          },
+          "start_sweep": {
+            "n": 2,
+            "p95_ms": 176.38,
+            "p99_ms": 176.38
+          },
+          "talismanCreateStageRun": {
+            "n": 12,
+            "p95_ms": 129,
+            "p99_ms": 129
+          },
+          "thanLuanConfig": {
+            "n": 12,
+            "p95_ms": 3,
+            "p99_ms": 3
+          }
+        },
+        "ping": {
+          "n": 500,
+          "p95_ms": 2.68,
+          "p99_ms": 5.74
+        },
+        "list_servers": {
+          "n": 500,
+          "p95_ms": 22.68,
+          "p99_ms": 40.49
+        },
+        "pg_io": [
+          0,
+          0,
+          394036,
+          55
+        ],
+        "sessions": [
+          36,
+          36
+        ]
+      },
+      {
+        "ccu": 1000,
+        "trial": 0,
+        "host_cpu_pct": 56.1,
+        "maintenance": null,
+        "seconds": 9.63501649996033,
+        "wal_bytes": 2302536,
+        "background_ok": 1000,
+        "games_ok": 24,
+        "games": 24,
+        "errors": [],
+        "metrics": [
+          {
+            "cores": 1.2123104200234731,
+            "memory_end": 261799936,
+            "cpu_ns": 11680630900
+          },
+          {
+            "cores": 1.6038371288791904,
+            "memory_end": 1296596992,
+            "cpu_ns": 15452997200
+          },
+          {
+            "cores": 1.5296518796891196,
+            "memory_end": 1310560256,
+            "cpu_ns": 14738221100
+          }
+        ],
+        "rpc": {
+          "attachCombatStartBundle": {
+            "n": 24,
+            "p95_ms": 3,
+            "p99_ms": 5
+          },
+          "award_stage_progression": {
+            "n": 24,
+            "p95_ms": 592.45,
+            "p99_ms": 598.44
+          },
+          "c277BuildCatalog": {
+            "n": 24,
+            "p95_ms": 0,
+            "p99_ms": 0
+          },
+          "c277EnsureCatalog": {
+            "n": 24,
+            "p95_ms": 44,
+            "p99_ms": 69
+          },
+          "c277StageWaves": {
+            "n": 8,
+            "p95_ms": 15,
+            "p99_ms": 15
+          },
+          "campaignWaveSkillIds": {
+            "n": 24,
+            "p95_ms": 1,
+            "p99_ms": 1
+          },
+          "commitSQL": {
+            "n": 24,
+            "p95_ms": 140,
+            "p99_ms": 144
+          },
+          "economyCampaignCommitStart": {
+            "n": 24,
+            "p95_ms": 725,
+            "p99_ms": 736
+          },
+          "economyCampaignJsonbSize": {
+            "n": 24,
+            "p95_ms": 76,
+            "p99_ms": 106
+          },
+          "economyCampaignPrepareStart": {
+            "n": 24,
+            "p95_ms": 610,
+            "p99_ms": 618
+          },
+          "economyCampaignSnapshot": {
+            "n": 24,
+            "p95_ms": 365,
+            "p99_ms": 417
+          },
+          "economyMatchStartBegin": {
+            "n": 24,
+            "p95_ms": 9,
+            "p99_ms": 10
+          },
+          "economyMatchStartCommit": {
+            "n": 24,
+            "p95_ms": 145,
+            "p99_ms": 155
+          },
+          "eventPrepareProgressPlans": {
+            "n": 24,
+            "p95_ms": 14,
+            "p99_ms": 18
+          },
+          "finish_sweep": {
+            "n": 4,
+            "p95_ms": 206.5,
+            "p99_ms": 206.5
+          },
+          "getActiveRemoteConfig": {
+            "n": 24,
+            "p95_ms": 0,
+            "p99_ms": 2
+          },
+          "get_stage_plan": {
+            "n": 24,
+            "p95_ms": 160.88,
+            "p99_ms": 165.2
+          },
+          "hdBattleSnapshot": {
+            "n": 24,
+            "p95_ms": 8,
+            "p99_ms": 10
+          },
+          "mrdBattleSnapshot": {
+            "n": 24,
+            "p95_ms": 3,
+            "p99_ms": 17
+          },
+          "prepareStageStart": {
+            "n": 24,
+            "p95_ms": 133,
+            "p99_ms": 197
+          },
+          "prepare_combat_items": {
+            "n": 24,
+            "p95_ms": 115.01,
+            "p99_ms": 140.19
+          },
+          "progressionArcModeAllowed": {
+            "n": 24,
+            "p95_ms": 3,
+            "p99_ms": 4
+          },
+          "progressionMaxStageBaseExp": {
+            "n": 24,
+            "p95_ms": 74,
+            "p99_ms": 91
+          },
+          "progressionReconcileArcModes": {
+            "n": 24,
+            "p95_ms": 33,
+            "p99_ms": 115
+          },
+          "progressionReconcileCampaignUnlocks": {
+            "n": 24,
+            "p95_ms": 1,
+            "p99_ms": 1
+          },
+          "readCalls": {
+            "n": 24,
+            "p95_ms": 11,
+            "p99_ms": 11
+          },
+          "server": {
+            "n": 24,
+            "p95_ms": 757,
+            "p99_ms": 808
+          },
+          "settle_combat_items": {
+            "n": 24,
+            "p95_ms": 98.33,
+            "p99_ms": 185.85
+          },
+          "settlement_retry": {
+            "n": 24,
+            "p95_ms": 98.04,
+            "p99_ms": 167.18
+          },
+          "sqlCalls": {
+            "n": 24,
+            "p95_ms": 26,
+            "p99_ms": 30
+          },
+          "start_stage": {
+            "n": 24,
+            "p95_ms": 772.72,
+            "p99_ms": 816.08
+          },
+          "start_sweep": {
+            "n": 4,
+            "p95_ms": 166.09,
+            "p99_ms": 166.09
+          },
+          "talismanCreateStageRun": {
+            "n": 24,
+            "p95_ms": 89,
+            "p99_ms": 99
+          },
+          "thanLuanConfig": {
+            "n": 24,
+            "p95_ms": 3,
+            "p99_ms": 4
+          }
+        },
+        "ping": {
+          "n": 1000,
+          "p95_ms": 5.01,
+          "p99_ms": 9.19
+        },
+        "list_servers": {
+          "n": 1000,
+          "p95_ms": 44.28,
+          "p99_ms": 94.12
+        },
+        "pg_io": [
+          311,
+          0,
+          708074,
+          126
+        ],
+        "sessions": [
+          60,
+          60
+        ]
+      },
+      {
+        "ccu": 1000,
+        "trial": 1,
+        "host_cpu_pct": 61.1,
+        "maintenance": {
+          "parquet": {
+            "match_session": [
+              66,
+              47428
+            ],
+            "campaign_wave_observation": [
+              67,
+              7634
+            ],
+            "resource_operation": [
+              339,
+              64993
+            ]
+          },
+          "encode_s": 0.03282520000357181,
+          "dump_bytes": 3054061,
+          "dump_s": 1.2947021999862045
+        },
+        "seconds": 9.314091800013557,
+        "wal_bytes": 1980664,
+        "background_ok": 1000,
+        "games_ok": 24,
+        "games": 24,
+        "errors": [],
+        "metrics": [
+          {
+            "cores": 1.526687454377388,
+            "memory_end": 309506048,
+            "cpu_ns": 14219707100
+          },
+          {
+            "cores": 1.6097825769741905,
+            "memory_end": 1312026624,
+            "cpu_ns": 14993662700
+          },
+          {
+            "cores": 1.559368450714525,
+            "memory_end": 1326899200,
+            "cpu_ns": 14524100900
+          }
+        ],
+        "rpc": {
+          "attachCombatStartBundle": {
+            "n": 24,
+            "p95_ms": 3,
+            "p99_ms": 4
+          },
+          "award_stage_progression": {
+            "n": 24,
+            "p95_ms": 645.42,
+            "p99_ms": 853.69
+          },
+          "c277BuildCatalog": {
+            "n": 24,
+            "p95_ms": 0,
+            "p99_ms": 0
+          },
+          "c277EnsureCatalog": {
+            "n": 24,
+            "p95_ms": 49,
+            "p99_ms": 98
+          },
+          "c277StageWaves": {
+            "n": 2,
+            "p95_ms": 33,
+            "p99_ms": 33
+          },
+          "campaignWaveSkillIds": {
+            "n": 24,
+            "p95_ms": 1,
+            "p99_ms": 1
+          },
+          "commitSQL": {
+            "n": 24,
+            "p95_ms": 149,
+            "p99_ms": 154
+          },
+          "economyCampaignCommitStart": {
+            "n": 24,
+            "p95_ms": 709,
+            "p99_ms": 713
+          },
+          "economyCampaignJsonbSize": {
+            "n": 24,
+            "p95_ms": 139,
+            "p99_ms": 142
+          },
+          "economyCampaignPrepareStart": {
+            "n": 24,
+            "p95_ms": 568,
+            "p99_ms": 585
+          },
+          "economyCampaignSnapshot": {
+            "n": 24,
+            "p95_ms": 316,
+            "p99_ms": 380
+          },
+          "economyMatchStartBegin": {
+            "n": 24,
+            "p95_ms": 11,
+            "p99_ms": 17
+          },
+          "economyMatchStartCommit": {
+            "n": 24,
+            "p95_ms": 155,
+            "p99_ms": 163
+          },
+          "eventPrepareProgressPlans": {
+            "n": 24,
+            "p95_ms": 11,
+            "p99_ms": 13
+          },
+          "finish_sweep": {
+            "n": 4,
+            "p95_ms": 234.4,
+            "p99_ms": 234.4
+          },
+          "getActiveRemoteConfig": {
+            "n": 24,
+            "p95_ms": 0,
+            "p99_ms": 1
+          },
+          "get_stage_plan": {
+            "n": 24,
+            "p95_ms": 171.72,
+            "p99_ms": 210.12
+          },
+          "hdBattleSnapshot": {
+            "n": 24,
+            "p95_ms": 6,
+            "p99_ms": 8
+          },
+          "mrdBattleSnapshot": {
+            "n": 24,
+            "p95_ms": 3,
+            "p99_ms": 13
+          },
+          "prepareStageStart": {
+            "n": 24,
+            "p95_ms": 187,
+            "p99_ms": 188
+          },
+          "prepare_combat_items": {
+            "n": 24,
+            "p95_ms": 73.47,
+            "p99_ms": 172.6
+          },
+          "progressionArcModeAllowed": {
+            "n": 24,
+            "p95_ms": 4,
+            "p99_ms": 4
+          },
+          "progressionMaxStageBaseExp": {
+            "n": 24,
+            "p95_ms": 131,
+            "p99_ms": 143
+          },
+          "progressionReconcileArcModes": {
+            "n": 24,
+            "p95_ms": 31,
+            "p99_ms": 60
+          },
+          "progressionReconcileCampaignUnlocks": {
+            "n": 24,
+            "p95_ms": 2,
+            "p99_ms": 2
+          },
+          "readCalls": {
+            "n": 24,
+            "p95_ms": 11,
+            "p99_ms": 11
+          },
+          "server": {
+            "n": 24,
+            "p95_ms": 740,
+            "p99_ms": 741
+          },
+          "settle_combat_items": {
+            "n": 24,
+            "p95_ms": 89.63,
+            "p99_ms": 106.33
+          },
+          "settlement_retry": {
+            "n": 24,
+            "p95_ms": 70.73,
+            "p99_ms": 72.01
+          },
+          "sqlCalls": {
+            "n": 24,
+            "p95_ms": 25,
+            "p99_ms": 25
+          },
+          "start_stage": {
+            "n": 24,
+            "p95_ms": 748.24,
+            "p99_ms": 748.78
+          },
+          "start_sweep": {
+            "n": 4,
+            "p95_ms": 166.77,
+            "p99_ms": 166.77
+          },
+          "talismanCreateStageRun": {
+            "n": 24,
+            "p95_ms": 152,
+            "p99_ms": 157
+          },
+          "thanLuanConfig": {
+            "n": 24,
+            "p95_ms": 3,
+            "p99_ms": 6
+          }
+        },
+        "ping": {
+          "n": 1000,
+          "p95_ms": 9.3,
+          "p99_ms": 23.81
+        },
+        "list_servers": {
+          "n": 1000,
+          "p95_ms": 57.71,
+          "p99_ms": 111.76
+        },
+        "pg_io": [
+          0,
+          0,
+          732814,
+          120
+        ],
+        "sessions": [
+          84,
+          84
+        ]
+      },
+      {
+        "ccu": 1000,
+        "trial": 2,
+        "host_cpu_pct": 55.1,
+        "maintenance": null,
+        "seconds": 9.493501399992965,
+        "wal_bytes": 2009152,
+        "background_ok": 1000,
+        "games_ok": 24,
+        "games": 24,
+        "errors": [],
+        "metrics": [
+          {
+            "cores": 1.2194658021547855,
+            "memory_end": 251457536,
+            "cpu_ns": 11577000300
+          },
+          {
+            "cores": 1.3913617582665325,
+            "memory_end": 1312342016,
+            "cpu_ns": 13208894800
+          },
+          {
+            "cores": 1.3533763633309752,
+            "memory_end": 1327775744,
+            "cpu_ns": 12848280400
+          }
+        ],
+        "rpc": {
+          "attachCombatStartBundle": {
+            "n": 24,
+            "p95_ms": 2,
+            "p99_ms": 3
+          },
+          "award_stage_progression": {
+            "n": 24,
+            "p95_ms": 518.71,
+            "p99_ms": 552.95
+          },
+          "c277BuildCatalog": {
+            "n": 24,
+            "p95_ms": 0,
+            "p99_ms": 0
+          },
+          "c277EnsureCatalog": {
+            "n": 24,
+            "p95_ms": 30,
+            "p99_ms": 30
+          },
+          "c277StageWaves": {
+            "n": 2,
+            "p95_ms": 11,
+            "p99_ms": 11
+          },
+          "campaignWaveSkillIds": {
+            "n": 24,
+            "p95_ms": 0,
+            "p99_ms": 1
+          },
+          "commitSQL": {
+            "n": 24,
+            "p95_ms": 151,
+            "p99_ms": 219
+          },
+          "economyCampaignCommitStart": {
+            "n": 24,
+            "p95_ms": 626,
+            "p99_ms": 700
+          },
+          "economyCampaignJsonbSize": {
+            "n": 24,
+            "p95_ms": 67,
+            "p99_ms": 101
+          },
+          "economyCampaignPrepareStart": {
+            "n": 24,
+            "p95_ms": 471,
+            "p99_ms": 582
+          },
+          "economyCampaignSnapshot": {
+            "n": 24,
+            "p95_ms": 276,
+            "p99_ms": 399
+          },
+          "economyMatchStartBegin": {
+            "n": 24,
+            "p95_ms": 9,
+            "p99_ms": 14
+          },
+          "economyMatchStartCommit": {
+            "n": 24,
+            "p95_ms": 159,
+            "p99_ms": 231
+          },
+          "eventPrepareProgressPlans": {
+            "n": 24,
+            "p95_ms": 22,
+            "p99_ms": 22
+          },
+          "finish_sweep": {
+            "n": 4,
+            "p95_ms": 260.43,
+            "p99_ms": 260.43
+          },
+          "getActiveRemoteConfig": {
+            "n": 24,
+            "p95_ms": 1,
+            "p99_ms": 1
+          },
+          "get_stage_plan": {
+            "n": 24,
+            "p95_ms": 185.38,
+            "p99_ms": 187.83
+          },
+          "hdBattleSnapshot": {
+            "n": 24,
+            "p95_ms": 8,
+            "p99_ms": 8
+          },
+          "mrdBattleSnapshot": {
+            "n": 24,
+            "p95_ms": 3,
+            "p99_ms": 4
+          },
+          "prepareStageStart": {
+            "n": 24,
+            "p95_ms": 138,
+            "p99_ms": 146
+          },
+          "prepare_combat_items": {
+            "n": 24,
+            "p95_ms": 77.58,
+            "p99_ms": 121.76
+          },
+          "progressionArcModeAllowed": {
+            "n": 24,
+            "p95_ms": 6,
+            "p99_ms": 21
+          },
+          "progressionMaxStageBaseExp": {
+            "n": 24,
+            "p95_ms": 82,
+            "p99_ms": 103
+          },
+          "progressionReconcileArcModes": {
+            "n": 24,
+            "p95_ms": 30,
+            "p99_ms": 36
+          },
+          "progressionReconcileCampaignUnlocks": {
+            "n": 24,
+            "p95_ms": 1,
+            "p99_ms": 1
+          },
+          "readCalls": {
+            "n": 24,
+            "p95_ms": 11,
+            "p99_ms": 11
+          },
+          "server": {
+            "n": 24,
+            "p95_ms": 665,
+            "p99_ms": 741
+          },
+          "settle_combat_items": {
+            "n": 24,
+            "p95_ms": 98.52,
+            "p99_ms": 121.12
+          },
+          "settlement_retry": {
+            "n": 24,
+            "p95_ms": 85.39,
+            "p99_ms": 116.31
+          },
+          "sqlCalls": {
+            "n": 24,
+            "p95_ms": 25,
+            "p99_ms": 26
+          },
+          "start_stage": {
+            "n": 24,
+            "p95_ms": 672.47,
+            "p99_ms": 748.28
+          },
+          "start_sweep": {
+            "n": 4,
+            "p95_ms": 256.19,
+            "p99_ms": 256.19
+          },
+          "talismanCreateStageRun": {
+            "n": 24,
+            "p95_ms": 92,
+            "p99_ms": 111
+          },
+          "thanLuanConfig": {
+            "n": 24,
+            "p95_ms": 3,
+            "p99_ms": 3
+          }
+        },
+        "ping": {
+          "n": 1000,
+          "p95_ms": 4.03,
+          "p99_ms": 8.82
+        },
+        "list_servers": {
+          "n": 1000,
+          "p95_ms": 45.74,
+          "p99_ms": 79.07
+        },
+        "pg_io": [
+          71,
+          0,
+          746741,
+          123
+        ],
+        "sessions": [
+          108,
+          108
+        ]
+      }
+    ],
+    "bundle_sha256": "41d42e6015dd0ab0054573284b0a159686c3ed74dab83eec2c6c5cb10e41c8f0"
+  },
+  "after": {
+    "runtime": "ba2e211424f7c706f2ad261cd09857841cb939f09479c35a1270d555f97943bd",
+    "catalog": "b068552c0bd4c53b5a8159cb6ca98b87b11430521448af138ccda0cb2bf776d0",
+    "result": [
+      {
+        "ccu": 500,
+        "trial": 0,
+        "host_cpu_pct": 46.6,
+        "maintenance": null,
+        "seconds": 9.49022649996914,
+        "wal_bytes": 1182608,
+        "background_ok": 500,
+        "games_ok": 12,
+        "games": 12,
+        "errors": [],
+        "metrics": [
+          {
+            "cores": 0.6420271001982738,
+            "memory_end": 258002944,
+            "cpu_ns": 6092982600
+          },
+          {
+            "cores": 1.0945548138428285,
+            "memory_end": 1132150784,
+            "cpu_ns": 10387573100
+          },
+          {
+            "cores": 1.0383657228868082,
+            "memory_end": 1166548992,
+            "cpu_ns": 9854325900
+          }
+        ],
+        "rpc": {
+          "attachCombatStartBundle": {
+            "n": 12,
+            "p95_ms": 6,
+            "p99_ms": 6
+          },
+          "award_stage_progression": {
+            "n": 12,
+            "p95_ms": 551.41,
+            "p99_ms": 551.41
+          },
+          "c277BuildCatalog": {
+            "n": 12,
+            "p95_ms": 34,
+            "p99_ms": 34
+          },
+          "c277EnsureCatalog": {
+            "n": 12,
+            "p95_ms": 374,
+            "p99_ms": 374
+          },
+          "c277StageWaves": {
+            "n": 12,
+            "p95_ms": 9,
+            "p99_ms": 9
+          },
+          "campaignWaveSkillIds": {
+            "n": 12,
+            "p95_ms": 0,
+            "p99_ms": 0
+          },
+          "commitSQL": {
+            "n": 12,
+            "p95_ms": 159,
+            "p99_ms": 159
+          },
+          "economyCampaignCommitStart": {
+            "n": 12,
+            "p95_ms": 604,
+            "p99_ms": 604
+          },
+          "economyCampaignJsonbSize": {
+            "n": 12,
+            "p95_ms": 76,
+            "p99_ms": 76
+          },
+          "economyCampaignPrepareStart": {
+            "n": 12,
+            "p95_ms": 428,
+            "p99_ms": 428
+          },
+          "economyCampaignSnapshot": {
+            "n": 12,
+            "p95_ms": 302,
+            "p99_ms": 302
+          },
+          "economyMatchStartBegin": {
+            "n": 12,
+            "p95_ms": 10,
+            "p99_ms": 10
+          },
+          "economyMatchStartCommit": {
+            "n": 12,
+            "p95_ms": 166,
+            "p99_ms": 166
+          },
+          "eventPrepareProgressPlans": {
+            "n": 12,
+            "p95_ms": 31,
+            "p99_ms": 31
+          },
+          "finish_sweep": {
+            "n": 2,
+            "p95_ms": 104.8,
+            "p99_ms": 104.8
+          },
+          "getActiveRemoteConfig": {
+            "n": 12,
+            "p95_ms": 1,
+            "p99_ms": 1
+          },
+          "get_stage_plan": {
+            "n": 12,
+            "p95_ms": 180.75,
+            "p99_ms": 180.75
+          },
+          "hdBattleSnapshot": {
+            "n": 12,
+            "p95_ms": 9,
+            "p99_ms": 9
+          },
+          "mrdBattleSnapshot": {
+            "n": 12,
+            "p95_ms": 13,
+            "p99_ms": 13
+          },
+          "prepareStageStart": {
+            "n": 12,
+            "p95_ms": 45,
+            "p99_ms": 45
+          },
+          "prepare_combat_items": {
+            "n": 12,
+            "p95_ms": 73.87,
+            "p99_ms": 73.87
+          },
+          "progressionArcModeAllowed": {
+            "n": 12,
+            "p95_ms": 3,
+            "p99_ms": 3
+          },
+          "progressionMaxStageBaseExp": {
+            "n": 12,
+            "p95_ms": 1,
+            "p99_ms": 1
+          },
+          "progressionReconcileArcModes": {
+            "n": 12,
+            "p95_ms": 27,
+            "p99_ms": 27
+          },
+          "progressionReconcileCampaignUnlocks": {
+            "n": 12,
+            "p95_ms": 1,
+            "p99_ms": 1
+          },
+          "readCalls": {
+            "n": 12,
+            "p95_ms": 6,
+            "p99_ms": 6
+          },
+          "server": {
+            "n": 12,
+            "p95_ms": 910,
+            "p99_ms": 910
+          },
+          "settle_combat_items": {
+            "n": 12,
+            "p95_ms": 54.73,
+            "p99_ms": 54.73
+          },
+          "settlement_retry": {
+            "n": 12,
+            "p95_ms": 134.44,
+            "p99_ms": 134.44
+          },
+          "sqlCalls": {
+            "n": 12,
+            "p95_ms": 36,
+            "p99_ms": 36
+          },
+          "start_stage": {
+            "n": 12,
+            "p95_ms": 916.72,
+            "p99_ms": 916.72
+          },
+          "start_sweep": {
+            "n": 2,
+            "p95_ms": 100.07,
+            "p99_ms": 100.07
+          },
+          "talismanCreateStageRun": {
+            "n": 12,
+            "p95_ms": 28,
+            "p99_ms": 28
+          },
+          "thanLuanConfig": {
+            "n": 12,
+            "p95_ms": 2,
+            "p99_ms": 2
+          }
+        },
+        "ping": {
+          "n": 500,
+          "p95_ms": 3.18,
+          "p99_ms": 8.51
+        },
+        "list_servers": {
+          "n": 500,
+          "p95_ms": 24.01,
+          "p99_ms": 41.39
+        },
+        "pg_io": [
+          13,
+          0,
+          421724,
+          183
+        ],
+        "sessions": [
+          12,
+          12
+        ]
+      },
+      {
+        "ccu": 500,
+        "trial": 1,
+        "host_cpu_pct": 47.2,
+        "maintenance": {
+          "parquet": {
+            "match_session": [
+              15,
+              29908
+            ],
+            "campaign_wave_observation": [
+              15,
+              4852
+            ],
+            "resource_operation": [
+              117,
+              23477
+            ]
+          },
+          "encode_s": 0.021645699976943433,
+          "dump_bytes": 2724211,
+          "dump_s": 1.1007908000028692
+        },
+        "seconds": 9.204451900033746,
+        "wal_bytes": 1974248,
+        "background_ok": 500,
+        "games_ok": 12,
+        "games": 12,
+        "errors": [],
+        "metrics": [
+          {
+            "cores": 0.8492905699220765,
+            "memory_end": 245628928,
+            "cpu_ns": 7817254200
+          },
+          {
+            "cores": 0.8416057777401824,
+            "memory_end": 1203691520,
+            "cpu_ns": 7746519900
+          },
+          {
+            "cores": 0.9066926407610869,
+            "memory_end": 1210847232,
+            "cpu_ns": 8345608800
+          }
+        ],
+        "rpc": {
+          "attachCombatStartBundle": {
+            "n": 12,
+            "p95_ms": 9,
+            "p99_ms": 9
+          },
+          "award_stage_progression": {
+            "n": 12,
+            "p95_ms": 593.83,
+            "p99_ms": 593.83
+          },
+          "c277BuildCatalog": {
+            "n": 12,
+            "p95_ms": 0,
+            "p99_ms": 0
+          },
+          "c277EnsureCatalog": {
+            "n": 12,
+            "p95_ms": 34,
+            "p99_ms": 34
+          },
+          "c277StageWaves": {
+            "n": 12,
+            "p95_ms": 8,
+            "p99_ms": 8
+          },
+          "campaignWaveSkillIds": {
+            "n": 12,
+            "p95_ms": 1,
+            "p99_ms": 1
+          },
+          "commitSQL": {
+            "n": 12,
+            "p95_ms": 155,
+            "p99_ms": 155
+          },
+          "economyCampaignCommitStart": {
+            "n": 12,
+            "p95_ms": 627,
+            "p99_ms": 627
+          },
+          "economyCampaignJsonbSize": {
+            "n": 12,
+            "p95_ms": 88,
+            "p99_ms": 88
+          },
+          "economyCampaignPrepareStart": {
+            "n": 12,
+            "p95_ms": 496,
+            "p99_ms": 496
+          },
+          "economyCampaignSnapshot": {
+            "n": 12,
+            "p95_ms": 339,
+            "p99_ms": 339
+          },
+          "economyMatchStartBegin": {
+            "n": 12,
+            "p95_ms": 7,
+            "p99_ms": 7
+          },
+          "economyMatchStartCommit": {
+            "n": 12,
+            "p95_ms": 164,
+            "p99_ms": 164
+          },
+          "eventPrepareProgressPlans": {
+            "n": 12,
+            "p95_ms": 16,
+            "p99_ms": 16
+          },
+          "finish_sweep": {
+            "n": 2,
+            "p95_ms": 95.12,
+            "p99_ms": 95.12
+          },
+          "getActiveRemoteConfig": {
+            "n": 12,
+            "p95_ms": 0,
+            "p99_ms": 0
+          },
+          "get_stage_plan": {
+            "n": 12,
+            "p95_ms": 124.87,
+            "p99_ms": 124.87
+          },
+          "hdBattleSnapshot": {
+            "n": 12,
+            "p95_ms": 11,
+            "p99_ms": 11
+          },
+          "mrdBattleSnapshot": {
+            "n": 12,
+            "p95_ms": 20,
+            "p99_ms": 20
+          },
+          "prepareStageStart": {
+            "n": 12,
+            "p95_ms": 67,
+            "p99_ms": 67
+          },
+          "prepare_combat_items": {
+            "n": 12,
+            "p95_ms": 78.02,
+            "p99_ms": 78.02
+          },
+          "progressionArcModeAllowed": {
+            "n": 12,
+            "p95_ms": 4,
+            "p99_ms": 4
+          },
+          "progressionMaxStageBaseExp": {
+            "n": 12,
+            "p95_ms": 1,
+            "p99_ms": 1
+          },
+          "progressionReconcileArcModes": {
+            "n": 12,
+            "p95_ms": 25,
+            "p99_ms": 25
+          },
+          "progressionReconcileCampaignUnlocks": {
+            "n": 12,
+            "p95_ms": 1,
+            "p99_ms": 1
+          },
+          "readCalls": {
+            "n": 12,
+            "p95_ms": 6,
+            "p99_ms": 6
+          },
+          "server": {
+            "n": 12,
+            "p95_ms": 703,
+            "p99_ms": 703
+          },
+          "settle_combat_items": {
+            "n": 12,
+            "p95_ms": 83.71,
+            "p99_ms": 83.71
+          },
+          "settlement_retry": {
+            "n": 12,
+            "p95_ms": 194.15,
+            "p99_ms": 194.15
+          },
+          "sqlCalls": {
+            "n": 12,
+            "p95_ms": 27,
+            "p99_ms": 27
+          },
+          "start_stage": {
+            "n": 12,
+            "p95_ms": 712.36,
+            "p99_ms": 712.36
+          },
+          "start_sweep": {
+            "n": 2,
+            "p95_ms": 104.65,
+            "p99_ms": 104.65
+          },
+          "talismanCreateStageRun": {
+            "n": 12,
+            "p95_ms": 34,
+            "p99_ms": 34
+          },
+          "thanLuanConfig": {
+            "n": 12,
+            "p95_ms": 7,
+            "p99_ms": 7
+          }
+        },
+        "ping": {
+          "n": 500,
+          "p95_ms": 2.51,
+          "p99_ms": 4.81
+        },
+        "list_servers": {
+          "n": 500,
+          "p95_ms": 24.15,
+          "p99_ms": 35.68
+        },
+        "pg_io": [
+          2394,
+          720,
+          478803,
+          114
+        ],
+        "sessions": [
+          24,
+          24
+        ]
+      },
+      {
+        "ccu": 500,
+        "trial": 2,
+        "host_cpu_pct": 41.3,
+        "maintenance": null,
+        "seconds": 9.542699200042989,
+        "wal_bytes": 1027208,
+        "background_ok": 500,
+        "games_ok": 12,
+        "games": 12,
+        "errors": [],
+        "metrics": [
+          {
+            "cores": 0.6039890998528,
+            "memory_end": 242167808,
+            "cpu_ns": 5763686300
+          },
+          {
+            "cores": 0.7397224361811803,
+            "memory_end": 1228382208,
+            "cpu_ns": 7058948700
+          },
+          {
+            "cores": 0.8678905859217159,
+            "memory_end": 1237647360,
+            "cpu_ns": 8282018800
+          }
+        ],
+        "rpc": {
+          "attachCombatStartBundle": {
+            "n": 12,
+            "p95_ms": 2,
+            "p99_ms": 2
+          },
+          "award_stage_progression": {
+            "n": 12,
+            "p95_ms": 595.37,
+            "p99_ms": 595.37
+          },
+          "c277BuildCatalog": {
+            "n": 12,
+            "p95_ms": 0,
+            "p99_ms": 0
+          },
+          "c277EnsureCatalog": {
+            "n": 12,
+            "p95_ms": 31,
+            "p99_ms": 31
+          },
+          "c277StageWaves": {
+            "n": 12,
+            "p95_ms": 10,
+            "p99_ms": 10
+          },
+          "campaignWaveSkillIds": {
+            "n": 12,
+            "p95_ms": 1,
+            "p99_ms": 1
+          },
+          "commitSQL": {
+            "n": 12,
+            "p95_ms": 126,
+            "p99_ms": 126
+          },
+          "economyCampaignCommitStart": {
+            "n": 12,
+            "p95_ms": 560,
+            "p99_ms": 560
+          },
+          "economyCampaignJsonbSize": {
+            "n": 12,
+            "p95_ms": 68,
+            "p99_ms": 68
+          },
+          "economyCampaignPrepareStart": {
+            "n": 12,
+            "p95_ms": 453,
+            "p99_ms": 453
+          },
+          "economyCampaignSnapshot": {
+            "n": 12,
+            "p95_ms": 328,
+            "p99_ms": 328
+          },
+          "economyMatchStartBegin": {
+            "n": 12,
+            "p95_ms": 11,
+            "p99_ms": 11
+          },
+          "economyMatchStartCommit": {
+            "n": 12,
+            "p95_ms": 134,
+            "p99_ms": 134
+          },
+          "eventPrepareProgressPlans": {
+            "n": 12,
+            "p95_ms": 13,
+            "p99_ms": 13
+          },
+          "finish_sweep": {
+            "n": 2,
+            "p95_ms": 120.15,
+            "p99_ms": 120.15
+          },
+          "getActiveRemoteConfig": {
+            "n": 12,
+            "p95_ms": 0,
+            "p99_ms": 0
+          },
+          "get_stage_plan": {
+            "n": 12,
+            "p95_ms": 253.52,
+            "p99_ms": 253.52
+          },
+          "hdBattleSnapshot": {
+            "n": 12,
+            "p95_ms": 10,
+            "p99_ms": 10
+          },
+          "mrdBattleSnapshot": {
+            "n": 12,
+            "p95_ms": 13,
+            "p99_ms": 13
+          },
+          "prepareStageStart": {
+            "n": 12,
+            "p95_ms": 50,
+            "p99_ms": 50
+          },
+          "prepare_combat_items": {
+            "n": 12,
+            "p95_ms": 65.72,
+            "p99_ms": 65.72
+          },
+          "progressionArcModeAllowed": {
+            "n": 12,
+            "p95_ms": 3,
+            "p99_ms": 3
+          },
+          "progressionMaxStageBaseExp": {
+            "n": 12,
+            "p95_ms": 1,
+            "p99_ms": 1
+          },
+          "progressionReconcileArcModes": {
+            "n": 12,
+            "p95_ms": 34,
+            "p99_ms": 34
+          },
+          "progressionReconcileCampaignUnlocks": {
+            "n": 12,
+            "p95_ms": 1,
+            "p99_ms": 1
+          },
+          "readCalls": {
+            "n": 12,
+            "p95_ms": 6,
+            "p99_ms": 6
+          },
+          "server": {
+            "n": 12,
+            "p95_ms": 616,
+            "p99_ms": 616
+          },
+          "settle_combat_items": {
+            "n": 12,
+            "p95_ms": 60.08,
+            "p99_ms": 60.08
+          },
+          "settlement_retry": {
+            "n": 12,
+            "p95_ms": 86.77,
+            "p99_ms": 86.77
+          },
+          "sqlCalls": {
+            "n": 12,
+            "p95_ms": 24,
+            "p99_ms": 24
+          },
+          "start_stage": {
+            "n": 12,
+            "p95_ms": 622.71,
+            "p99_ms": 622.71
+          },
+          "start_sweep": {
+            "n": 2,
+            "p95_ms": 102.25,
+            "p99_ms": 102.25
+          },
+          "talismanCreateStageRun": {
+            "n": 12,
+            "p95_ms": 32,
+            "p99_ms": 32
+          },
+          "thanLuanConfig": {
+            "n": 12,
+            "p95_ms": 2,
+            "p99_ms": 2
+          }
+        },
+        "ping": {
+          "n": 500,
+          "p95_ms": 3.22,
+          "p99_ms": 16.49
+        },
+        "list_servers": {
+          "n": 500,
+          "p95_ms": 23.66,
+          "p99_ms": 55.03
+        },
+        "pg_io": [
+          0,
+          0,
+          422367,
+          52
+        ],
+        "sessions": [
+          36,
+          36
+        ]
+      },
+      {
+        "ccu": 1000,
+        "trial": 0,
+        "host_cpu_pct": 63.9,
+        "maintenance": null,
+        "seconds": 9.322437900002114,
+        "wal_bytes": 2052552,
+        "background_ok": 1000,
+        "games_ok": 24,
+        "games": 24,
+        "errors": [],
+        "metrics": [
+          {
+            "cores": 1.352790443366444,
+            "memory_end": 271368192,
+            "cpu_ns": 12611304900
+          },
+          {
+            "cores": 1.916509392891311,
+            "memory_end": 1345921024,
+            "cpu_ns": 17866539800
+          },
+          {
+            "cores": 1.389361928599928,
+            "memory_end": 1383493632,
+            "cpu_ns": 12952240300
+          }
+        ],
+        "rpc": {
+          "attachCombatStartBundle": {
+            "n": 24,
+            "p95_ms": 3,
+            "p99_ms": 4
+          },
+          "award_stage_progression": {
+            "n": 24,
+            "p95_ms": 604.72,
+            "p99_ms": 711.74
+          },
+          "c277BuildCatalog": {
+            "n": 24,
+            "p95_ms": 0,
+            "p99_ms": 0
+          },
+          "c277EnsureCatalog": {
+            "n": 24,
+            "p95_ms": 48,
+            "p99_ms": 55
+          },
+          "c277StageWaves": {
+            "n": 24,
+            "p95_ms": 11,
+            "p99_ms": 13
+          },
+          "campaignWaveSkillIds": {
+            "n": 24,
+            "p95_ms": 1,
+            "p99_ms": 1
+          },
+          "commitSQL": {
+            "n": 24,
+            "p95_ms": 185,
+            "p99_ms": 211
+          },
+          "economyCampaignCommitStart": {
+            "n": 24,
+            "p95_ms": 649,
+            "p99_ms": 795
+          },
+          "economyCampaignJsonbSize": {
+            "n": 24,
+            "p95_ms": 85,
+            "p99_ms": 86
+          },
+          "economyCampaignPrepareStart": {
+            "n": 24,
+            "p95_ms": 507,
+            "p99_ms": 639
+          },
+          "economyCampaignSnapshot": {
+            "n": 24,
+            "p95_ms": 373,
+            "p99_ms": 505
+          },
+          "economyMatchStartBegin": {
+            "n": 24,
+            "p95_ms": 11,
+            "p99_ms": 12
+          },
+          "economyMatchStartCommit": {
+            "n": 24,
+            "p95_ms": 205,
+            "p99_ms": 220
+          },
+          "eventPrepareProgressPlans": {
+            "n": 24,
+            "p95_ms": 16,
+            "p99_ms": 17
+          },
+          "finish_sweep": {
+            "n": 4,
+            "p95_ms": 239.44,
+            "p99_ms": 239.44
+          },
+          "getActiveRemoteConfig": {
+            "n": 24,
+            "p95_ms": 0,
+            "p99_ms": 0
+          },
+          "get_stage_plan": {
+            "n": 24,
+            "p95_ms": 176.94,
+            "p99_ms": 222.09
+          },
+          "hdBattleSnapshot": {
+            "n": 24,
+            "p95_ms": 8,
+            "p99_ms": 9
+          },
+          "mrdBattleSnapshot": {
+            "n": 24,
+            "p95_ms": 3,
+            "p99_ms": 4
+          },
+          "prepareStageStart": {
+            "n": 24,
+            "p95_ms": 61,
+            "p99_ms": 104
+          },
+          "prepare_combat_items": {
+            "n": 24,
+            "p95_ms": 95.79,
+            "p99_ms": 135.95
+          },
+          "progressionArcModeAllowed": {
+            "n": 24,
+            "p95_ms": 3,
+            "p99_ms": 3
+          },
+          "progressionMaxStageBaseExp": {
+            "n": 24,
+            "p95_ms": 1,
+            "p99_ms": 1
+          },
+          "progressionReconcileArcModes": {
+            "n": 24,
+            "p95_ms": 33,
+            "p99_ms": 82
+          },
+          "progressionReconcileCampaignUnlocks": {
+            "n": 24,
+            "p95_ms": 2,
+            "p99_ms": 2
+          },
+          "readCalls": {
+            "n": 24,
+            "p95_ms": 6,
+            "p99_ms": 6
+          },
+          "server": {
+            "n": 24,
+            "p95_ms": 745,
+            "p99_ms": 858
+          },
+          "settle_combat_items": {
+            "n": 24,
+            "p95_ms": 60.99,
+            "p99_ms": 144.04
+          },
+          "settlement_retry": {
+            "n": 24,
+            "p95_ms": 106.51,
+            "p99_ms": 144.98
+          },
+          "sqlCalls": {
+            "n": 24,
+            "p95_ms": 24,
+            "p99_ms": 24
+          },
+          "start_stage": {
+            "n": 24,
+            "p95_ms": 755.25,
+            "p99_ms": 865.02
+          },
+          "start_sweep": {
+            "n": 4,
+            "p95_ms": 120.54,
+            "p99_ms": 120.54
+          },
+          "talismanCreateStageRun": {
+            "n": 24,
+            "p95_ms": 25,
+            "p99_ms": 30
+          },
+          "thanLuanConfig": {
+            "n": 24,
+            "p95_ms": 4,
+            "p99_ms": 5
+          }
+        },
+        "ping": {
+          "n": 1000,
+          "p95_ms": 8.45,
+          "p99_ms": 21.69
+        },
+        "list_servers": {
+          "n": 1000,
+          "p95_ms": 55.11,
+          "p99_ms": 98.75
+        },
+        "pg_io": [
+          0,
+          0,
+          677824,
+          133
+        ],
+        "sessions": [
+          60,
+          60
+        ]
+      },
+      {
+        "ccu": 1000,
+        "trial": 1,
+        "host_cpu_pct": 49.1,
+        "maintenance": {
+          "parquet": {
+            "match_session": [
+              66,
+              47427
+            ],
+            "campaign_wave_observation": [
+              66,
+              7611
+            ],
+            "resource_operation": [
+              338,
+              65003
+            ]
+          },
+          "encode_s": 0.03224390000104904,
+          "dump_bytes": 3051963,
+          "dump_s": 1.1921578999608755
+        },
+        "seconds": 9.528525799978524,
+        "wal_bytes": 1999504,
+        "background_ok": 1000,
+        "games_ok": 24,
+        "games": 24,
+        "errors": [],
+        "metrics": [
+          {
+            "cores": 1.258908476695003,
+            "memory_end": 269209600,
+            "cpu_ns": 11995541900
+          },
+          {
+            "cores": 1.2282688891944207,
+            "memory_end": 1346158592,
+            "cpu_ns": 11703591800
+          },
+          {
+            "cores": 1.2943631532201756,
+            "memory_end": 1383546880,
+            "cpu_ns": 12333372700
+          }
+        ],
+        "rpc": {
+          "attachCombatStartBundle": {
+            "n": 24,
+            "p95_ms": 3,
+            "p99_ms": 5
+          },
+          "award_stage_progression": {
+            "n": 24,
+            "p95_ms": 349.85,
+            "p99_ms": 610.74
+          },
+          "c277BuildCatalog": {
+            "n": 24,
+            "p95_ms": 0,
+            "p99_ms": 0
+          },
+          "c277EnsureCatalog": {
+            "n": 24,
+            "p95_ms": 33,
+            "p99_ms": 83
+          },
+          "c277StageWaves": {
+            "n": 24,
+            "p95_ms": 0,
+            "p99_ms": 8
+          },
+          "campaignWaveSkillIds": {
+            "n": 24,
+            "p95_ms": 0,
+            "p99_ms": 1
+          },
+          "commitSQL": {
+            "n": 24,
+            "p95_ms": 161,
+            "p99_ms": 181
+          },
+          "economyCampaignCommitStart": {
+            "n": 24,
+            "p95_ms": 479,
+            "p99_ms": 518
+          },
+          "economyCampaignJsonbSize": {
+            "n": 24,
+            "p95_ms": 48,
+            "p99_ms": 52
+          },
+          "economyCampaignPrepareStart": {
+            "n": 24,
+            "p95_ms": 355,
+            "p99_ms": 405
+          },
+          "economyCampaignSnapshot": {
+            "n": 24,
+            "p95_ms": 250,
+            "p99_ms": 292
+          },
+          "economyMatchStartBegin": {
+            "n": 24,
+            "p95_ms": 10,
+            "p99_ms": 10
+          },
+          "economyMatchStartCommit": {
+            "n": 24,
+            "p95_ms": 177,
+            "p99_ms": 190
+          },
+          "eventPrepareProgressPlans": {
+            "n": 24,
+            "p95_ms": 11,
+            "p99_ms": 16
+          },
+          "finish_sweep": {
+            "n": 4,
+            "p95_ms": 109.62,
+            "p99_ms": 109.62
+          },
+          "getActiveRemoteConfig": {
+            "n": 24,
+            "p95_ms": 0,
+            "p99_ms": 0
+          },
+          "get_stage_plan": {
+            "n": 24,
+            "p95_ms": 208.09,
+            "p99_ms": 210.55
+          },
+          "hdBattleSnapshot": {
+            "n": 24,
+            "p95_ms": 6,
+            "p99_ms": 7
+          },
+          "mrdBattleSnapshot": {
+            "n": 24,
+            "p95_ms": 3,
+            "p99_ms": 3
+          },
+          "prepareStageStart": {
+            "n": 24,
+            "p95_ms": 36,
+            "p99_ms": 38
+          },
+          "prepare_combat_items": {
+            "n": 24,
+            "p95_ms": 87.24,
+            "p99_ms": 88.05
+          },
+          "progressionArcModeAllowed": {
+            "n": 24,
+            "p95_ms": 2,
+            "p99_ms": 3
+          },
+          "progressionMaxStageBaseExp": {
+            "n": 24,
+            "p95_ms": 1,
+            "p99_ms": 1
+          },
+          "progressionReconcileArcModes": {
+            "n": 24,
+            "p95_ms": 20,
+            "p99_ms": 20
+          },
+          "progressionReconcileCampaignUnlocks": {
+            "n": 24,
+            "p95_ms": 1,
+            "p99_ms": 2
+          },
+          "readCalls": {
+            "n": 24,
+            "p95_ms": 6,
+            "p99_ms": 6
+          },
+          "server": {
+            "n": 24,
+            "p95_ms": 520,
+            "p99_ms": 549
+          },
+          "settle_combat_items": {
+            "n": 24,
+            "p95_ms": 64.46,
+            "p99_ms": 70.48
+          },
+          "settlement_retry": {
+            "n": 24,
+            "p95_ms": 68.05,
+            "p99_ms": 69.9
+          },
+          "sqlCalls": {
+            "n": 24,
+            "p95_ms": 23,
+            "p99_ms": 24
+          },
+          "start_stage": {
+            "n": 24,
+            "p95_ms": 530.44,
+            "p99_ms": 555.9
+          },
+          "start_sweep": {
+            "n": 4,
+            "p95_ms": 184.0,
+            "p99_ms": 184.0
+          },
+          "talismanCreateStageRun": {
+            "n": 24,
+            "p95_ms": 13,
+            "p99_ms": 16
+          },
+          "thanLuanConfig": {
+            "n": 24,
+            "p95_ms": 4,
+            "p99_ms": 4
+          }
+        },
+        "ping": {
+          "n": 1000,
+          "p95_ms": 4.76,
+          "p99_ms": 14.24
+        },
+        "list_servers": {
+          "n": 1000,
+          "p95_ms": 47.36,
+          "p99_ms": 84.25
+        },
+        "pg_io": [
+          0,
+          0,
+          711959,
+          126
+        ],
+        "sessions": [
+          84,
+          84
+        ]
+      },
+      {
+        "ccu": 1000,
+        "trial": 2,
+        "host_cpu_pct": 53.4,
+        "maintenance": null,
+        "seconds": 9.44284679996781,
+        "wal_bytes": 1994776,
+        "background_ok": 1000,
+        "games_ok": 24,
+        "games": 24,
+        "errors": [],
+        "metrics": [
+          {
+            "cores": 1.1934033283308605,
+            "memory_end": 300273664,
+            "cpu_ns": 11269124800
+          },
+          {
+            "cores": 1.0996601787540805,
+            "memory_end": 1346633728,
+            "cpu_ns": 10383922600
+          },
+          {
+            "cores": 1.116384404334076,
+            "memory_end": 1353662464,
+            "cpu_ns": 10541846900
+          }
+        ],
+        "rpc": {
+          "attachCombatStartBundle": {
+            "n": 24,
+            "p95_ms": 3,
+            "p99_ms": 4
+          },
+          "award_stage_progression": {
+            "n": 24,
+            "p95_ms": 233.67,
+            "p99_ms": 502.17
+          },
+          "c277BuildCatalog": {
+            "n": 24,
+            "p95_ms": 0,
+            "p99_ms": 0
+          },
+          "c277EnsureCatalog": {
+            "n": 24,
+            "p95_ms": 47,
+            "p99_ms": 57
+          },
+          "c277StageWaves": {
+            "n": 24,
+            "p95_ms": 0,
+            "p99_ms": 0
+          },
+          "campaignWaveSkillIds": {
+            "n": 24,
+            "p95_ms": 0,
+            "p99_ms": 1
+          },
+          "commitSQL": {
+            "n": 24,
+            "p95_ms": 140,
+            "p99_ms": 159
+          },
+          "economyCampaignCommitStart": {
+            "n": 24,
+            "p95_ms": 337,
+            "p99_ms": 339
+          },
+          "economyCampaignJsonbSize": {
+            "n": 24,
+            "p95_ms": 46,
+            "p99_ms": 50
+          },
+          "economyCampaignPrepareStart": {
+            "n": 24,
+            "p95_ms": 188,
+            "p99_ms": 209
+          },
+          "economyCampaignSnapshot": {
+            "n": 24,
+            "p95_ms": 47,
+            "p99_ms": 51
+          },
+          "economyMatchStartBegin": {
+            "n": 24,
+            "p95_ms": 11,
+            "p99_ms": 16
+          },
+          "economyMatchStartCommit": {
+            "n": 24,
+            "p95_ms": 148,
+            "p99_ms": 168
+          },
+          "eventPrepareProgressPlans": {
+            "n": 24,
+            "p95_ms": 12,
+            "p99_ms": 19
+          },
+          "finish_sweep": {
+            "n": 4,
+            "p95_ms": 155.37,
+            "p99_ms": 155.37
+          },
+          "getActiveRemoteConfig": {
+            "n": 24,
+            "p95_ms": 0,
+            "p99_ms": 1
+          },
+          "get_stage_plan": {
+            "n": 24,
+            "p95_ms": 155.63,
+            "p99_ms": 250.85
+          },
+          "hdBattleSnapshot": {
+            "n": 24,
+            "p95_ms": 1,
+            "p99_ms": 1
+          },
+          "mrdBattleSnapshot": {
+            "n": 24,
+            "p95_ms": 4,
+            "p99_ms": 34
+          },
+          "prepareStageStart": {
+            "n": 24,
+            "p95_ms": 40,
+            "p99_ms": 87
+          },
+          "prepare_combat_items": {
+            "n": 24,
+            "p95_ms": 85.44,
+            "p99_ms": 85.81
+          },
+          "progressionArcModeAllowed": {
+            "n": 24,
+            "p95_ms": 3,
+            "p99_ms": 4
+          },
+          "progressionMaxStageBaseExp": {
+            "n": 24,
+            "p95_ms": 1,
+            "p99_ms": 1
+          },
+          "progressionReconcileArcModes": {
+            "n": 24,
+            "p95_ms": 25,
+            "p99_ms": 41
+          },
+          "progressionReconcileCampaignUnlocks": {
+            "n": 24,
+            "p95_ms": 1,
+            "p99_ms": 1
+          },
+          "readCalls": {
+            "n": 24,
+            "p95_ms": 6,
+            "p99_ms": 6
+          },
+          "server": {
+            "n": 24,
+            "p95_ms": 420,
+            "p99_ms": 425
+          },
+          "settle_combat_items": {
+            "n": 24,
+            "p95_ms": 83.99,
+            "p99_ms": 142.56
+          },
+          "settlement_retry": {
+            "n": 24,
+            "p95_ms": 175.83,
+            "p99_ms": 183.03
+          },
+          "sqlCalls": {
+            "n": 24,
+            "p95_ms": 19,
+            "p99_ms": 19
+          },
+          "start_stage": {
+            "n": 24,
+            "p95_ms": 438.74,
+            "p99_ms": 452.24
+          },
+          "start_sweep": {
+            "n": 4,
+            "p95_ms": 95.37,
+            "p99_ms": 95.37
+          },
+          "talismanCreateStageRun": {
+            "n": 24,
+            "p95_ms": 8,
+            "p99_ms": 39
+          },
+          "thanLuanConfig": {
+            "n": 24,
+            "p95_ms": 3,
+            "p99_ms": 4
+          }
+        },
+        "ping": {
+          "n": 1000,
+          "p95_ms": 3.59,
+          "p99_ms": 15.58
+        },
+        "list_servers": {
+          "n": 1000,
+          "p95_ms": 30.96,
+          "p99_ms": 63.11
+        },
+        "pg_io": [
+          71,
+          0,
+          667793,
+          126
+        ],
+        "sessions": [
+          108,
+          108
+        ]
+      }
+    ],
+    "bundle_sha256": "41003dcc247c0b1b28d4118d3eb0330fa7f422533196679bf626fbd9d8d85c33"
+  }
+}

@@ -277,7 +277,7 @@ function cpEvaluate(hero: any, level: number, affinities: any, roots: any, equip
     const utility = Math.max(0,cpNumber(a.move_speed))*cpNumber(cfg.movement_weight)+Math.max(0,cpNumber(a.attack_range))*cpNumber(cfg.range_weight);
     return {score:cpRound(offense+survival+utility),offense,survival,utility};
 }
-function calculateCombatPower(profile: any, states: any[], inventory: any[], heroes: any[], skills: any[], progression: any, items: any[]): any {
+function calculateCombatPower(profile: any, states: any[], inventory: any[], heroes: any[], skills: any[], progression: any, items: any[], scoreOnly=false): any {
     const cfg = cpObject(progression.combat_power);
     const result: any = {version:cpNumber(cfg.version),configured:false,score:0,hero_id:"",heroes:[]};
     if (!cpValidSpeedUnits(progression) || cfg.version!==2 || !(cfg.horizon_seconds>0) || !(cfg.offense_weight>0) || !(cfg.survival_weight>0)
@@ -292,16 +292,9 @@ function calculateCombatPower(profile: any, states: any[], inventory: any[], her
         const price = cpObject(hero.price), owned = state ? state.owned === true : cpNumber(price.gold) <= 0 && cpNumber(price.gems) <= 0;
         if (!owned) continue;
         const level = cpNumber(state && state.level,1);
-        const base = cpEvaluate(hero,level,{}, {},[],skills,progression);
-        const innate = cpEvaluate(hero,level,affinities,{},[],skills,progression);
-        const root = cpEvaluate(hero,level,affinities,roots,[],skills,progression);
-        const equippedEval = cpEvaluate(hero,level,affinities,roots,equipped,skills,progression);
-        const equippedScore=equippedEval.score;
-        const full = cpEvaluate(hero,level,affinities,roots,equipped,skills,progression,meridianStats);
-        const meridianDelta = full.score - equippedScore;
         const domainStats = cpDomainStats(profile, progression, String(hero.id || ""), level);
-        const domainEval = Object.keys(domainStats).length ? cpEvaluate(hero,level,affinities,roots,equipped,skills,progression,meridianStats,domainStats) : full;
-        const domainDelta = domainEval.score - full.score;
+        const hasDomain = Object.keys(domainStats).length > 0;
+        const domainEval = cpEvaluate(hero,level,affinities,roots,equipped,skills,progression,meridianStats,hasDomain ? domainStats : null);
         const preLawScore = domainEval.score;
         const tlUnlock=cpNumber(cpObject(progression.than_luan).unlock_level,30);
         const auraLevel=Number(profile.level||1)>=tlUnlock?cpNumber(cpObject(profile.than_luan).level):0;
@@ -310,8 +303,18 @@ function calculateCombatPower(profile: any, states: any[], inventory: any[], her
         domainEval.survival/=1-reduction;
         domainEval.score=cpRound(domainEval.offense+domainEval.survival+domainEval.utility);
         domainEval.hero_id = hero.id;
-        domainEval.breakdown = {hero:base.score,talent:innate.score-base.score,roots:root.score-innate.score,talisman:equippedScore-root.score,meridian:meridianDelta,domain:domainDelta,than_luan:domainEval.score-preLawScore};
-        result.heroes.push(domainEval);
+        if (!scoreOnly) {
+            const base = cpEvaluate(hero,level,{}, {},[],skills,progression);
+            const innate = cpEvaluate(hero,level,affinities,{},[],skills,progression);
+            const root = cpEvaluate(hero,level,affinities,roots,[],skills,progression);
+            const equippedEval = cpEvaluate(hero,level,affinities,roots,equipped,skills,progression);
+            const equippedScore=equippedEval.score;
+            const fullScore = hasDomain ? cpEvaluate(hero,level,affinities,roots,equipped,skills,progression,meridianStats).score : preLawScore;
+            const meridianDelta = fullScore - equippedScore;
+            const domainDelta = preLawScore - fullScore;
+            domainEval.breakdown = {hero:base.score,talent:innate.score-base.score,roots:root.score-innate.score,talisman:equippedScore-root.score,meridian:meridianDelta,domain:domainDelta,than_luan:domainEval.score-preLawScore};
+            result.heroes.push(domainEval);
+        }
         if (!result.hero_id || domainEval.score>result.score) {result.score=domainEval.score;result.hero_id=hero.id;}
     }
     return result;
@@ -327,12 +330,16 @@ function readCombatPowerCatalog(nk: nkruntime.Nakama): any {
         skills:nk.sqlQuery("SELECT id, levels, cast_config, skill_class FROM game_skills ORDER BY id",[]),
         items:nk.sqlQuery("SELECT id, category, attributes FROM game_items WHERE category='talisman' ORDER BY id",[])};
 }
-function readPlayerCombatPower(nk: nkruntime.Nakama, userId: string, profile: any, catalog: any): any {
+function readPlayerCombatPower(nk: nkruntime.Nakama, userId: string, profile: any, catalog: any, scoreOnly=false): any {
     const stored = nk.storageRead([{collection:"player_heroes",key:"states",userId},{collection:"player_inventory",key:"items",userId}]);
     const hero = stored.find(s=>s.collection==="player_heroes"), inventory=stored.find(s=>s.collection==="player_inventory");
+    return calculatePreparedCombatPower(nk,userId,profile,catalog,hero&&hero.value,inventory&&inventory.value,scoreOnly);
+}
+function calculatePreparedCombatPower(nk: nkruntime.Nakama,userId:string,profile:any,catalog:any,
+    heroValue:any,inventoryValue:any,scoreOnly=false):any {
     const resolvedProfile = profile.meridian_progress === undefined && typeof mrdReadPlayerRows === "function"
         ? {...profile, meridian_progress:mrdReadPlayerRows(nk,userId,profile)} : profile;
-    const result = calculateCombatPower(resolvedProfile,cpArray(hero&&hero.value&&hero.value.heroes),cpArray(inventory&&inventory.value&&inventory.value.items),catalog.heroes,catalog.skills,catalog.progression,catalog.items);
+    const result = calculateCombatPower(resolvedProfile,cpArray(heroValue&&heroValue.heroes),cpArray(inventoryValue&&inventoryValue.items),catalog.heroes,catalog.skills,catalog.progression,catalog.items,scoreOnly);
     if (!result.configured) throw Error("C118 combat power config missing; deploy progression.combat_power before syncing");
     return result;
 }

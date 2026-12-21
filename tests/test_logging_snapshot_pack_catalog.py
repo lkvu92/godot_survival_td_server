@@ -1,4 +1,5 @@
 """Disposable PostgreSQL acceptance for immutable snapshot pack catalog, session FK, hydration, and retention deletion."""
+import argparse
 import concurrent.futures
 import json
 from pathlib import Path
@@ -10,6 +11,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--compact', action='store_true')
+    parser.add_argument('--reuse', action='store_true')
+    args = parser.parse_args()
     name = 'ttl-c277-pack-' + uuid.uuid4().hex[:10]
     checks = []
 
@@ -54,7 +59,7 @@ def main():
                        '-e', 'POSTGRES_HOST_AUTH_METHOD=trust', 'postgres:16-alpine'])
         assert res.returncode == 0, res.stderr
         for _ in range(60):
-            if command(['docker', 'exec', name, 'pg_isready', '-U', 'postgres']).returncode == 0:
+            if command(['docker', 'exec', name, 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres']).returncode == 0:
                 break
             time.sleep(0.5)
         else:
@@ -66,6 +71,18 @@ def main():
             sql(text)
             if mig.startswith('277_snapshot_pack'):
                 sql(text)
+        if args.compact:
+            migration = (ROOT / 'migrations/370_compact_match_pack.sql').read_text(encoding='utf-8')
+            sql(migration)
+            sql(migration)
+            checks.append('compact_pack_trigger_enabled')
+        if args.reuse:
+            migration = (ROOT / 'migrations/369_reuse_snapshot_catalog.sql').read_text(encoding='utf-8')
+            sql(migration)
+            sql(migration)
+            sql("ALTER DATABASE postgres SET c277.reuse_snapshot_catalog='on'")
+            assert sql('SHOW c277.reuse_snapshot_catalog').stdout.strip() == 'on'
+            checks.append('reuse_enabled')
         checks.append('migration_rerunnable')
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
@@ -110,6 +127,10 @@ def main():
         assert s2_again == json.loads(snap2)
         checks.append('player_retention_deletion_preserves_shared_catalog')
 
+        if args.compact:
+            sql((ROOT / 'deployment/log-worker/p384-pack-rollback.sql').read_text(encoding='utf-8'))
+            assert json.loads(sql("SELECT log_economy.hydrate_match_snapshot(snapshot) FROM log_economy.match_session WHERE user_id='00000000-0000-0000-0000-000000000282'").stdout) == json.loads(snap2)
+            checks.append('compact_rollback_hydrates_existing_session')
         print(json.dumps({'status': 'PASS', 'checks': checks}))
     finally:
         command(['docker', 'rm', '-f', name])

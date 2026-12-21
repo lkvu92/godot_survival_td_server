@@ -1,0 +1,10 @@
+[Unit]
+Description=C277 closed UTC day compression
+
+[Timer]
+OnBootSec=120s
+OnUnitInactiveSec=60s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

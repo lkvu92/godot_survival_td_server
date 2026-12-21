@@ -131,6 +131,12 @@ const stageNk={storageRead:()=>[{value:{run_id:run,status:'active',expires_at_ms
  stage_id:'stage_fixture',difficulty_id:'legend',enemy_catalog_version:'catalog-v1',wave_pack_ref:packRef,wave_seed:selected.seed}}],
  sqlQuery:()=>[{pack:selectedPack}]};
 const stageReply=JSON.parse(get('getStagePlan')({userId:run},null,stageNk,JSON.stringify({run_id:run})));
+stageNk.sqlQuery=(sql,params)=>{
+ assert(sql.includes('pack::text AS pack'));
+ assert.equal(params[0],packRef);
+ return [{pack:JSON.stringify(selectedPack)}];
+};
+assert.deepStrictEqual(JSON.parse(get('getStagePlan')({userId:run},null,stageNk,JSON.stringify({run_id:run}))),stageReply);
 assert.equal(stageReply.wave_pack_ref,packRef);
 assert.equal(stageReply.encounter_plan.stage.waves[0].entries[0].skills[0].skill_id,'metal_burst');
 checks.push('owned_active_run_fetches_selected_immutable_pack_plan');

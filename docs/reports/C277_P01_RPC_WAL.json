@@ -1,0 +1,1016 @@
+{
+  "dev_count_packed_rowbytes": {
+    "attempt_meridian_unlock": [
+      50,
+      0,
+      62096
+    ],
+    "match_start": [
+      285,
+      276,
+      442278
+    ],
+    "profile_load": [
+      59,
+      0,
+      11328
+    ],
+    "tribulation_finish": [
+      4,
+      0,
+      49024
+    ],
+    "sweep_transition": [
+      136,
+      0,
+      38080
+    ],
+    "tower_daily": [
+      7,
+      0,
+      1344
+    ],
+    "upgrade_element": [
+      110,
+      0,
+      1948112
+    ],
+    "purchase_hero": [
+      5,
+      0,
+      1720
+    ],
+    "tower_finish": [
+      21,
+      0,
+      148904
+    ],
+    "use_consumable": [
+      60,
+      0,
+      1069792
+    ],
+    "tribulation_start": [
+      4,
+      0,
+      51288
+    ],
+    "upgrade_than_luan": [
+      9,
+      0,
+      105056
+    ],
+    "rename_player": [
+      2,
+      0,
+      4336
+    ],
+    "match_settle": [
+      188,
+      131,
+      194062
+    ],
+    "tower_start": [
+      23,
+      12,
+      141859
+    ],
+    "event_claim": [
+      9,
+      0,
+      121016
+    ],
+    "attempt_hero_domain_upgrade": [
+      124,
+      0,
+      169336
+    ],
+    "thien_dao_reward": [
+      2,
+      0,
+      1216
+    ],
+    "checkin_claim": [
+      15,
+      0,
+      197216
+    ],
+    "combat_pouch": [
+      957,
+      653,
+      1483261
+    ],
+    "talisman_action": [
+      214,
+      0,
+      727360
+    ],
+    "talisman_cast": [
+      54,
+      0,
+      43304
+    ],
+    "admin_exp_test": [
+      2,
+      0,
+      1280
+    ],
+    "tower_prepare": [
+      23,
+      0,
+      103712
+    ],
+    "mail_claim": [
+      90,
+      78,
+      297422
+    ],
+    "purchase_stamina": [
+      17,
+      0,
+      6760
+    ],
+    "storage_transition": [
+      326,
+      0,
+      207200
+    ]
+  },
+  "image": "ttl-postgres-backrest:16.15-1",
+  "workload": "Nakama synthetic user, 3 campaign starts with replay then abandon",
+  "relation_columns": [
+    "name",
+    "table_with_toast",
+    "indexes",
+    "total"
+  ],
+  "schema_sha256": "25e25cf0c19b6bfaf800fea076de860d300167fc63c25a3f265b55757605f8c7",
+  "A": {
+    "trials": [
+      {
+        "start": {
+          "ms": 914.4476999645121,
+          "gross": {
+            "pg_us": 332797,
+            "nakama_us": 960611,
+            "wal_bytes": 81083,
+            "lsn_bytes": 81664,
+            "checkpoints": 0,
+            "records": 81083
+          },
+          "idle": {
+            "pg_us": 38497,
+            "nakama_us": 38641,
+            "wal_bytes": 50,
+            "lsn_bytes": 56,
+            "checkpoints": 0,
+            "records": 50
+          },
+          "net": {
+            "pg_us": 294300,
+            "nakama_us": 921970,
+            "wal_bytes": 81033,
+            "lsn_bytes": 81608,
+            "checkpoints": 0,
+            "records": 81033
+          }
+        },
+        "replay": {
+          "ms": 450.19080000929534,
+          "gross": {
+            "pg_us": 231588,
+            "nakama_us": 652543,
+            "wal_bytes": 505,
+            "lsn_bytes": 536,
+            "checkpoints": 0,
+            "records": 505
+          },
+          "idle": {
+            "pg_us": 41940,
+            "nakama_us": 38135,
+            "wal_bytes": 0,
+            "lsn_bytes": 0,
+            "checkpoints": 0,
+            "records": 0
+          },
+          "net": {
+            "pg_us": 189648,
+            "nakama_us": 614408,
+            "wal_bytes": 505,
+            "lsn_bytes": 536,
+            "checkpoints": 0,
+            "records": 505
+          }
+        },
+        "abandon": {
+          "ms": 392.3339999746531,
+          "gross": {
+            "pg_us": 228884,
+            "nakama_us": 244684,
+            "wal_bytes": 6298,
+            "lsn_bytes": 6384,
+            "checkpoints": 0,
+            "records": 6298
+          },
+          "idle": {
+            "pg_us": 41890,
+            "nakama_us": 39947,
+            "wal_bytes": 0,
+            "lsn_bytes": 0,
+            "checkpoints": 0,
+            "records": 0
+          },
+          "net": {
+            "pg_us": 186994,
+            "nakama_us": 204737,
+            "wal_bytes": 6298,
+            "lsn_bytes": 6384,
+            "checkpoints": 0,
+            "records": 6298
+          }
+        }
+      },
+      {
+        "start": {
+          "ms": 923.7420999561436,
+          "gross": {
+            "pg_us": 331674,
+            "nakama_us": 1108547,
+            "wal_bytes": 16456,
+            "lsn_bytes": 16624,
+            "checkpoints": 0,
+            "records": 16456
+          },
+          "idle": {
+            "pg_us": 38591,
+            "nakama_us": 40611,
+            "wal_bytes": 0,
+            "lsn_bytes": 0,
+            "checkpoints": 0,
+            "records": 0
+          },
+          "net": {
+            "pg_us": 293083,
+            "nakama_us": 1067936,
+            "wal_bytes": 16456,
+            "lsn_bytes": 16624,
+            "checkpoints": 0,
+            "records": 16456
+          }
+        },
+        "replay": {
+          "ms": 486.64339998504147,
+          "gross": {
+            "pg_us": 236324,
+            "nakama_us": 820118,
+            "wal_bytes": 555,
+            "lsn_bytes": 592,
+            "checkpoints": 0,
+            "records": 555
+          },
+          "idle": {
+            "pg_us": 39657,
+            "nakama_us": 38452,
+            "wal_bytes": 0,
+            "lsn_bytes": 0,
+            "checkpoints": 0,
+            "records": 0
+          },
+          "net": {
+            "pg_us": 196667,
+            "nakama_us": 781666,
+            "wal_bytes": 555,
+            "lsn_bytes": 592,
+            "checkpoints": 0,
+            "records": 555
+          }
+        },
+        "abandon": {
+          "ms": 403.0622999998741,
+          "gross": {
+            "pg_us": 233680,
+            "nakama_us": 241976,
+            "wal_bytes": 6130,
+            "lsn_bytes": 6208,
+            "checkpoints": 0,
+            "records": 6130
+          },
+          "idle": {
+            "pg_us": 37184,
+            "nakama_us": 38875,
+            "wal_bytes": 0,
+            "lsn_bytes": 0,
+            "checkpoints": 0,
+            "records": 0
+          },
+          "net": {
+            "pg_us": 196496,
+            "nakama_us": 203101,
+            "wal_bytes": 6130,
+            "lsn_bytes": 6208,
+            "checkpoints": 0,
+            "records": 6130
+          }
+        }
+      },
+      {
+        "start": {
+          "ms": 894.8143000015989,
+          "gross": {
+            "pg_us": 308470,
+            "nakama_us": 1347021,
+            "wal_bytes": 16514,
+            "lsn_bytes": 16688,
+            "checkpoints": 0,
+            "records": 16514
+          },
+          "idle": {
+            "pg_us": 36854,
+            "nakama_us": 37669,
+            "wal_bytes": 0,
+            "lsn_bytes": 0,
+            "checkpoints": 0,
+            "records": 0
+          },
+          "net": {
+            "pg_us": 271616,
+            "nakama_us": 1309352,
+            "wal_bytes": 16514,
+            "lsn_bytes": 16688,
+            "checkpoints": 0,
+            "records": 16514
+          }
+        },
+        "replay": {
+          "ms": 447.2442999831401,
+          "gross": {
+            "pg_us": 235521,
+            "nakama_us": 298935,
+            "wal_bytes": 505,
+            "lsn_bytes": 536,
+            "checkpoints": 0,
+            "records": 505
+          },
+          "idle": {
+            "pg_us": 37695,
+            "nakama_us": 37588,
+            "wal_bytes": 50,
+            "lsn_bytes": 56,
+            "checkpoints": 0,
+            "records": 50
+          },
+          "net": {
+            "pg_us": 197826,
+            "nakama_us": 261347,
+            "wal_bytes": 455,
+            "lsn_bytes": 480,
+            "checkpoints": 0,
+            "records": 455
+          }
+        },
+        "abandon": {
+          "ms": 82.8341000014916,
+          "gross": {
+            "pg_us": 84437,
+            "nakama_us": 51594,
+            "wal_bytes": 6130,
+            "lsn_bytes": 6208,
+            "checkpoints": 0,
+            "records": 6130
+          },
+          "idle": {
+            "pg_us": 37187,
+            "nakama_us": 38968,
+            "wal_bytes": 0,
+            "lsn_bytes": 0,
+            "checkpoints": 0,
+            "records": 0
+          },
+          "net": {
+            "pg_us": 47250,
+            "nakama_us": 12626,
+            "wal_bytes": 6130,
+            "lsn_bytes": 6208,
+            "checkpoints": 0,
+            "records": 6130
+          }
+        }
+      }
+    ],
+    "min_median_max": {
+      "start": {
+        "ms": [
+          894.8143000015989,
+          914.4476999645121,
+          923.7420999561436
+        ],
+        "pg_us": [
+          271616,
+          293083,
+          294300
+        ],
+        "nakama_us": [
+          921970,
+          1067936,
+          1309352
+        ],
+        "wal_bytes": [
+          16456,
+          16514,
+          81033
+        ],
+        "lsn_bytes": [
+          16624,
+          16688,
+          81608
+        ],
+        "checkpoints": [
+          0,
+          0,
+          0
+        ],
+        "records": [
+          16456,
+          16514,
+          81033
+        ]
+      },
+      "replay": {
+        "ms": [
+          447.2442999831401,
+          450.19080000929534,
+          486.64339998504147
+        ],
+        "pg_us": [
+          189648,
+          196667,
+          197826
+        ],
+        "nakama_us": [
+          261347,
+          614408,
+          781666
+        ],
+        "wal_bytes": [
+          455,
+          505,
+          555
+        ],
+        "lsn_bytes": [
+          480,
+          536,
+          592
+        ],
+        "checkpoints": [
+          0,
+          0,
+          0
+        ],
+        "records": [
+          455,
+          505,
+          555
+        ]
+      },
+      "abandon": {
+        "ms": [
+          82.8341000014916,
+          392.3339999746531,
+          403.0622999998741
+        ],
+        "pg_us": [
+          47250,
+          186994,
+          196496
+        ],
+        "nakama_us": [
+          12626,
+          203101,
+          204737
+        ],
+        "wal_bytes": [
+          6130,
+          6130,
+          6298
+        ],
+        "lsn_bytes": [
+          6208,
+          6208,
+          6384
+        ],
+        "checkpoints": [
+          0,
+          0,
+          0
+        ],
+        "records": [
+          6130,
+          6130,
+          6298
+        ]
+      }
+    },
+    "states": [
+      [
+        "expired",
+        3
+      ]
+    ],
+    "runtime": "6f8057964d784f3509f2902e30b63f715d1fd55ef185f08ac01b7572cc039975",
+    "catalog": "aba9be96cb823e3139441e99995c57af472d367da7b7f04d52812c57b1108c1c",
+    "ctx": {
+      "server_id": "s0000",
+      "generation": 1,
+      "app_version": "1.0.57",
+      "config_version": 90
+    },
+    "profile_rows": [
+      [
+        "player_settings",
+        1
+      ],
+      [
+        "player_mail_deliveries",
+        1
+      ],
+      [
+        "player_profiles",
+        1
+      ],
+      [
+        "player_mail",
+        1
+      ],
+      [
+        "compliance_activation",
+        2
+      ],
+      [
+        "player_inventory",
+        1
+      ],
+      [
+        "compliance_phone_locks",
+        1
+      ],
+      [
+        "player_stage_runs",
+        1
+      ],
+      [
+        "player_event_progress",
+        1
+      ],
+      [
+        "otp_rate_limit",
+        3
+      ],
+      [
+        "player_heroes",
+        1
+      ],
+      [
+        "privacy_consent",
+        2
+      ],
+      [
+        "player_identity",
+        1
+      ]
+    ]
+  },
+  "B": {
+    "trials": [
+      {
+        "start": {
+          "ms": 881.8439000169747,
+          "gross": {
+            "pg_us": 320402,
+            "nakama_us": 933784,
+            "wal_bytes": 81079,
+            "lsn_bytes": 81680,
+            "checkpoints": 0,
+            "records": 81079
+          },
+          "idle": {
+            "pg_us": 41344,
+            "nakama_us": 37754,
+            "wal_bytes": 50,
+            "lsn_bytes": 56,
+            "checkpoints": 0,
+            "records": 50
+          },
+          "net": {
+            "pg_us": 279058,
+            "nakama_us": 896030,
+            "wal_bytes": 81029,
+            "lsn_bytes": 81624,
+            "checkpoints": 0,
+            "records": 81029
+          }
+        },
+        "replay": {
+          "ms": 495.9021999966353,
+          "gross": {
+            "pg_us": 257475,
+            "nakama_us": 655320,
+            "wal_bytes": 505,
+            "lsn_bytes": 536,
+            "checkpoints": 0,
+            "records": 505
+          },
+          "idle": {
+            "pg_us": 37532,
+            "nakama_us": 38667,
+            "wal_bytes": 0,
+            "lsn_bytes": 0,
+            "checkpoints": 0,
+            "records": 0
+          },
+          "net": {
+            "pg_us": 219943,
+            "nakama_us": 616653,
+            "wal_bytes": 505,
+            "lsn_bytes": 536,
+            "checkpoints": 0,
+            "records": 505
+          }
+        },
+        "abandon": {
+          "ms": 386.8357999599539,
+          "gross": {
+            "pg_us": 222177,
+            "nakama_us": 231654,
+            "wal_bytes": 6290,
+            "lsn_bytes": 6376,
+            "checkpoints": 0,
+            "records": 6290
+          },
+          "idle": {
+            "pg_us": 41311,
+            "nakama_us": 38044,
+            "wal_bytes": 0,
+            "lsn_bytes": 0,
+            "checkpoints": 0,
+            "records": 0
+          },
+          "net": {
+            "pg_us": 180866,
+            "nakama_us": 193610,
+            "wal_bytes": 6290,
+            "lsn_bytes": 6376,
+            "checkpoints": 0,
+            "records": 6290
+          }
+        }
+      },
+      {
+        "start": {
+          "ms": 896.9846000545658,
+          "gross": {
+            "pg_us": 318940,
+            "nakama_us": 1114092,
+            "wal_bytes": 16465,
+            "lsn_bytes": 16632,
+            "checkpoints": 0,
+            "records": 16465
+          },
+          "idle": {
+            "pg_us": 40137,
+            "nakama_us": 39364,
+            "wal_bytes": 0,
+            "lsn_bytes": 0,
+            "checkpoints": 0,
+            "records": 0
+          },
+          "net": {
+            "pg_us": 278803,
+            "nakama_us": 1074728,
+            "wal_bytes": 16465,
+            "lsn_bytes": 16632,
+            "checkpoints": 0,
+            "records": 16465
+          }
+        },
+        "replay": {
+          "ms": 467.95850002672523,
+          "gross": {
+            "pg_us": 229120,
+            "nakama_us": 774877,
+            "wal_bytes": 555,
+            "lsn_bytes": 592,
+            "checkpoints": 0,
+            "records": 555
+          },
+          "idle": {
+            "pg_us": 39726,
+            "nakama_us": 38811,
+            "wal_bytes": 0,
+            "lsn_bytes": 0,
+            "checkpoints": 0,
+            "records": 0
+          },
+          "net": {
+            "pg_us": 189394,
+            "nakama_us": 736066,
+            "wal_bytes": 555,
+            "lsn_bytes": 592,
+            "checkpoints": 0,
+            "records": 555
+          }
+        },
+        "abandon": {
+          "ms": 410.2855999954045,
+          "gross": {
+            "pg_us": 225247,
+            "nakama_us": 256526,
+            "wal_bytes": 6112,
+            "lsn_bytes": 6192,
+            "checkpoints": 0,
+            "records": 6112
+          },
+          "idle": {
+            "pg_us": 39163,
+            "nakama_us": 41108,
+            "wal_bytes": 0,
+            "lsn_bytes": 0,
+            "checkpoints": 0,
+            "records": 0
+          },
+          "net": {
+            "pg_us": 186084,
+            "nakama_us": 215418,
+            "wal_bytes": 6112,
+            "lsn_bytes": 6192,
+            "checkpoints": 0,
+            "records": 6112
+          }
+        }
+      },
+      {
+        "start": {
+          "ms": 893.2133000344038,
+          "gross": {
+            "pg_us": 294492,
+            "nakama_us": 1408128,
+            "wal_bytes": 16523,
+            "lsn_bytes": 16696,
+            "checkpoints": 0,
+            "records": 16523
+          },
+          "idle": {
+            "pg_us": 37441,
+            "nakama_us": 38667,
+            "wal_bytes": 0,
+            "lsn_bytes": 0,
+            "checkpoints": 0,
+            "records": 0
+          },
+          "net": {
+            "pg_us": 257051,
+            "nakama_us": 1369461,
+            "wal_bytes": 16523,
+            "lsn_bytes": 16696,
+            "checkpoints": 0,
+            "records": 16523
+          }
+        },
+        "replay": {
+          "ms": 414.183100045193,
+          "gross": {
+            "pg_us": 228494,
+            "nakama_us": 270002,
+            "wal_bytes": 505,
+            "lsn_bytes": 536,
+            "checkpoints": 0,
+            "records": 505
+          },
+          "idle": {
+            "pg_us": 41560,
+            "nakama_us": 36490,
+            "wal_bytes": 50,
+            "lsn_bytes": 56,
+            "checkpoints": 0,
+            "records": 50
+          },
+          "net": {
+            "pg_us": 186934,
+            "nakama_us": 233512,
+            "wal_bytes": 455,
+            "lsn_bytes": 480,
+            "checkpoints": 0,
+            "records": 455
+          }
+        },
+        "abandon": {
+          "ms": 50.825700047425926,
+          "gross": {
+            "pg_us": 77244,
+            "nakama_us": 50459,
+            "wal_bytes": 6122,
+            "lsn_bytes": 6200,
+            "checkpoints": 0,
+            "records": 6122
+          },
+          "idle": {
+            "pg_us": 40431,
+            "nakama_us": 40487,
+            "wal_bytes": 0,
+            "lsn_bytes": 0,
+            "checkpoints": 0,
+            "records": 0
+          },
+          "net": {
+            "pg_us": 36813,
+            "nakama_us": 9972,
+            "wal_bytes": 6122,
+            "lsn_bytes": 6200,
+            "checkpoints": 0,
+            "records": 6122
+          }
+        }
+      }
+    ],
+    "min_median_max": {
+      "start": {
+        "ms": [
+          881.8439000169747,
+          893.2133000344038,
+          896.9846000545658
+        ],
+        "pg_us": [
+          257051,
+          278803,
+          279058
+        ],
+        "nakama_us": [
+          896030,
+          1074728,
+          1369461
+        ],
+        "wal_bytes": [
+          16465,
+          16523,
+          81029
+        ],
+        "lsn_bytes": [
+          16632,
+          16696,
+          81624
+        ],
+        "checkpoints": [
+          0,
+          0,
+          0
+        ],
+        "records": [
+          16465,
+          16523,
+          81029
+        ]
+      },
+      "replay": {
+        "ms": [
+          414.183100045193,
+          467.95850002672523,
+          495.9021999966353
+        ],
+        "pg_us": [
+          186934,
+          189394,
+          219943
+        ],
+        "nakama_us": [
+          233512,
+          616653,
+          736066
+        ],
+        "wal_bytes": [
+          455,
+          505,
+          555
+        ],
+        "lsn_bytes": [
+          480,
+          536,
+          592
+        ],
+        "checkpoints": [
+          0,
+          0,
+          0
+        ],
+        "records": [
+          455,
+          505,
+          555
+        ]
+      },
+      "abandon": {
+        "ms": [
+          50.825700047425926,
+          386.8357999599539,
+          410.2855999954045
+        ],
+        "pg_us": [
+          36813,
+          180866,
+          186084
+        ],
+        "nakama_us": [
+          9972,
+          193610,
+          215418
+        ],
+        "wal_bytes": [
+          6112,
+          6122,
+          6290
+        ],
+        "lsn_bytes": [
+          6192,
+          6200,
+          6376
+        ],
+        "checkpoints": [
+          0,
+          0,
+          0
+        ],
+        "records": [
+          6112,
+          6122,
+          6290
+        ]
+      }
+    },
+    "states": [
+      [
+        "expired",
+        3
+      ]
+    ],
+    "runtime": "6f8057964d784f3509f2902e30b63f715d1fd55ef185f08ac01b7572cc039975",
+    "catalog": "aba9be96cb823e3139441e99995c57af472d367da7b7f04d52812c57b1108c1c",
+    "ctx": {
+      "server_id": "s0000",
+      "generation": 1,
+      "app_version": "1.0.57",
+      "config_version": 90
+    },
+    "profile_rows": [
+      [
+        "player_settings",
+        1
+      ],
+      [
+        "player_mail_deliveries",
+        1
+      ],
+      [
+        "player_profiles",
+        1
+      ],
+      [
+        "player_mail",
+        1
+      ],
+      [
+        "compliance_activation",
+        2
+      ],
+      [
+        "player_inventory",
+        1
+      ],
+      [
+        "compliance_phone_locks",
+        1
+      ],
+      [
+        "player_stage_runs",
+        1
+      ],
+      [
+        "player_event_progress",
+        1
+      ],
+      [
+        "otp_rate_limit",
+        3
+      ],
+      [
+        "player_heroes",
+        1
+      ],
+      [
+        "privacy_consent",
+        2
+      ],
+      [
+        "player_identity",
+        1
+      ]
+    ]
+  }
+}

@@ -1,0 +1,4324 @@
+{
+  "dev_count_packed_rowbytes": {
+    "attempt_meridian_unlock": [
+      49,
+      0,
+      60944
+    ],
+    "match_start": [
+      270,
+      270,
+      424515
+    ],
+    "profile_load": [
+      46,
+      0,
+      8832
+    ],
+    "tribulation_finish": [
+      4,
+      0,
+      49024
+    ],
+    "sweep_transition": [
+      134,
+      0,
+      37520
+    ],
+    "tower_daily": [
+      7,
+      0,
+      1344
+    ],
+    "upgrade_element": [
+      99,
+      0,
+      1804888
+    ],
+    "purchase_hero": [
+      3,
+      0,
+      1040
+    ],
+    "tower_finish": [
+      21,
+      0,
+      148904
+    ],
+    "use_consumable": [
+      59,
+      0,
+      1065312
+    ],
+    "tribulation_start": [
+      4,
+      0,
+      51288
+    ],
+    "upgrade_than_luan": [
+      9,
+      0,
+      105056
+    ],
+    "rename_player": [
+      2,
+      0,
+      4336
+    ],
+    "match_settle": [
+      173,
+      126,
+      135503
+    ],
+    "tower_start": [
+      23,
+      12,
+      141859
+    ],
+    "event_claim": [
+      9,
+      0,
+      121016
+    ],
+    "attempt_hero_domain_upgrade": [
+      124,
+      0,
+      169336
+    ],
+    "thien_dao_reward": [
+      1,
+      0,
+      608
+    ],
+    "checkin_claim": [
+      14,
+      0,
+      191048
+    ],
+    "combat_pouch": [
+      903,
+      637,
+      1367040
+    ],
+    "talisman_action": [
+      214,
+      0,
+      727360
+    ],
+    "talisman_cast": [
+      54,
+      0,
+      43304
+    ],
+    "admin_exp_test": [
+      2,
+      0,
+      1280
+    ],
+    "tower_prepare": [
+      23,
+      0,
+      103712
+    ],
+    "mail_claim": [
+      71,
+      71,
+      165339
+    ],
+    "purchase_stamina": [
+      17,
+      0,
+      6760
+    ],
+    "storage_transition": [
+      316,
+      0,
+      201384
+    ]
+  },
+  "image": "ttl-postgres-backrest:16.15-1",
+  "workload": "420 stamina, scenarios=[(140, 2), (140, 5), (140, 10)], trials=3",
+  "relation_columns": [
+    "name",
+    "table_with_toast",
+    "indexes",
+    "total"
+  ],
+  "schema_sha256": "92bd9077cacb1a53af62118d1166afb12c4ded86334299c5ff0baeec90cd5eeb",
+  "A": {
+    "runtime": "aadba0634e89ac44858f8c14c26efd330f0dc0793ab832f97d2b07158684b77e",
+    "catalog": "8c1688d28736dac7e3c65114f1624dec8d0f8f43dcf2f94929d84fcc7949f018",
+    "result": [
+      {
+        "day": 140,
+        "trial": 0,
+        "windows": [],
+        "gross": {
+          "wal": 282080,
+          "checkpoints": 0,
+          "pg_cpu_us": 437861,
+          "nakama_cpu_us": 2714819,
+          "reads": 28,
+          "hits": 14056,
+          "writes": 0,
+          "read_ms": 0.0,
+          "write_ms": 0.0,
+          "wal_records": 269788
+        },
+        "elapsed_s": 2.3439999999827705,
+        "matches": [
+          {
+            "start": 512.198000040371,
+            "plan": 273.2488000183366,
+            "prepare": 23.443999991286546,
+            "close": 27.30010001687333,
+            "settle": 400.2324999892153,
+            "replay": 48.824199999216944
+          },
+          {
+            "start": 224.92210002383217,
+            "plan": 64.06439997954294,
+            "prepare": 23.61219999147579,
+            "close": 21.47599996533245,
+            "settle": 355.6150000076741,
+            "replay": 35.025799996219575
+          }
+        ],
+        "sizes": {
+          "campaign_wave_observation": [
+            2,
+            454,
+            16384,
+            49152
+          ],
+          "campaign_wave_pack_catalog": [
+            1,
+            21648,
+            73728,
+            32768
+          ],
+          "checkpoint_card_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ledger_20261221": [
+            27,
+            5827,
+            32768,
+            0
+          ],
+          "match_checkpoint_policy": [
+            2,
+            802,
+            16384,
+            16384
+          ],
+          "match_session": [
+            2,
+            9198,
+            32768,
+            114688
+          ],
+          "profile_command_receipt": [
+            10,
+            7950,
+            32768,
+            0
+          ],
+          "resource_balance": [
+            11,
+            912,
+            0,
+            0
+          ],
+          "resource_operation": [
+            10,
+            7026,
+            32768,
+            0
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "roadmap_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "settlement_event_attribution": [
+            2,
+            2306,
+            16384,
+            16384
+          ],
+          "snapshot_pack_catalog": [
+            1,
+            26408,
+            81920,
+            16384
+          ],
+          "storage": [
+            33,
+            23560,
+            73728,
+            8192
+          ]
+        },
+        "rounds": 60,
+        "batches": [
+          {
+            "n": 58,
+            "start_ms": 42.78439999325201,
+            "retry_ms": 19.665699976030737,
+            "finish_ms": 207.68829999724403,
+            "replay_ms": 44.141999969724566
+          }
+        ],
+        "mid": [
+          10,
+          21,
+          62,
+          174
+        ],
+        "before": [
+          2,
+          9,
+          60,
+          180
+        ],
+        "after": [
+          12,
+          36,
+          4,
+          0
+        ]
+      },
+      {
+        "day": 140,
+        "trial": 0,
+        "windows": [],
+        "gross": {
+          "wal": 27175,
+          "checkpoints": 0,
+          "pg_cpu_us": 98953,
+          "nakama_cpu_us": 321858,
+          "reads": 0,
+          "hits": 940,
+          "writes": 0,
+          "read_ms": 0.0,
+          "write_ms": 0.0,
+          "wal_records": 69092
+        },
+        "elapsed_s": 0.3899999999557622,
+        "matches": [],
+        "sizes": {
+          "campaign_wave_observation": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "campaign_wave_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "checkpoint_card_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ledger_20261221": [
+            14,
+            3014,
+            0,
+            0
+          ],
+          "match_checkpoint_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "match_session": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "profile_command_receipt": [
+            2,
+            560,
+            0,
+            0
+          ],
+          "resource_balance": [
+            1,
+            80,
+            0,
+            0
+          ],
+          "resource_operation": [
+            2,
+            1410,
+            0,
+            0
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "roadmap_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "settlement_event_attribution": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "snapshot_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            1,
+            496,
+            8192,
+            0
+          ]
+        },
+        "rounds": 60,
+        "batches": [
+          {
+            "n": 60,
+            "start_ms": 44.564399984665215,
+            "retry_ms": 38.732999993953854,
+            "finish_ms": 250.79870002809912,
+            "replay_ms": 47.693600005004555
+          }
+        ],
+        "mid": [
+          13,
+          39,
+          60,
+          180
+        ],
+        "before": [
+          13,
+          39,
+          60,
+          180
+        ],
+        "after": [
+          15,
+          53,
+          0,
+          0
+        ]
+      },
+      {
+        "day": 140,
+        "trial": 0,
+        "windows": [],
+        "gross": {
+          "wal": 69092,
+          "checkpoints": 0,
+          "pg_cpu_us": 89212,
+          "nakama_cpu_us": 167457,
+          "reads": 0,
+          "hits": 3598,
+          "writes": 0,
+          "read_ms": 0.0,
+          "write_ms": 0.0,
+          "wal_records": 71501
+        },
+        "elapsed_s": 0.21799999999348074,
+        "matches": [],
+        "sizes": {
+          "campaign_wave_observation": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "campaign_wave_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "checkpoint_card_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ledger_20261221": [
+            10,
+            2146,
+            0,
+            0
+          ],
+          "match_checkpoint_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "match_session": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "profile_command_receipt": [
+            2,
+            560,
+            0,
+            0
+          ],
+          "resource_balance": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "resource_operation": [
+            2,
+            1410,
+            0,
+            0
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "roadmap_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "settlement_event_attribution": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "snapshot_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            1,
+            -376,
+            0,
+            0
+          ]
+        },
+        "rounds": 20,
+        "batches": [
+          {
+            "n": 20,
+            "start_ms": 66.552700009197,
+            "retry_ms": 20.784499996807426,
+            "finish_ms": 99.64049997506663,
+            "replay_ms": 23.908899980597198
+          }
+        ],
+        "mid": [
+          16,
+          56,
+          20,
+          60
+        ],
+        "before": [
+          16,
+          56,
+          20,
+          60
+        ],
+        "after": [
+          18,
+          66,
+          0,
+          0
+        ]
+      },
+      {
+        "day": 140,
+        "trial": 1,
+        "windows": [],
+        "gross": {
+          "wal": 302153,
+          "checkpoints": 0,
+          "pg_cpu_us": 327977,
+          "nakama_cpu_us": 935328,
+          "reads": 0,
+          "hits": 11698,
+          "writes": 0,
+          "read_ms": 0.0,
+          "write_ms": 0.0,
+          "wal_records": 230916
+        },
+        "elapsed_s": 1.0310000000172295,
+        "matches": [
+          {
+            "start": 142.78789999661967,
+            "plan": 55.156500020530075,
+            "prepare": 40.48629995668307,
+            "close": 24.242900020908564,
+            "settle": 86.69589995406568,
+            "replay": 37.71399997640401
+          },
+          {
+            "start": 119.44450001465157,
+            "plan": 44.468100008089095,
+            "prepare": 21.21189999161288,
+            "close": 19.882299995515496,
+            "settle": 88.74650002690032,
+            "replay": 39.660500013269484
+          }
+        ],
+        "sizes": {
+          "campaign_wave_observation": [
+            2,
+            454,
+            0,
+            0
+          ],
+          "campaign_wave_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "checkpoint_card_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ledger_20261221": [
+            25,
+            5383,
+            8192,
+            24576
+          ],
+          "match_checkpoint_policy": [
+            2,
+            802,
+            0,
+            0
+          ],
+          "match_session": [
+            2,
+            9207,
+            65536,
+            0
+          ],
+          "profile_command_receipt": [
+            10,
+            8367,
+            8192,
+            0
+          ],
+          "resource_balance": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "resource_operation": [
+            10,
+            7026,
+            8192,
+            0
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "roadmap_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "settlement_event_attribution": [
+            2,
+            2312,
+            0,
+            0
+          ],
+          "snapshot_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            1,
+            1360,
+            57344,
+            0
+          ]
+        },
+        "rounds": 60,
+        "batches": [
+          {
+            "n": 58,
+            "start_ms": 36.16159997181967,
+            "retry_ms": 20.827400032430887,
+            "finish_ms": 197.92240002425388,
+            "replay_ms": 36.760899994987994
+          }
+        ],
+        "mid": [
+          27,
+          80,
+          63,
+          174
+        ],
+        "before": [
+          19,
+          69,
+          60,
+          180
+        ],
+        "after": [
+          29,
+          94,
+          5,
+          0
+        ]
+      },
+      {
+        "day": 140,
+        "trial": 1,
+        "windows": [],
+        "gross": {
+          "wal": 264,
+          "checkpoints": 0,
+          "pg_cpu_us": 94080,
+          "nakama_cpu_us": 521396,
+          "reads": 0,
+          "hits": 211,
+          "writes": 0,
+          "read_ms": 0.0,
+          "write_ms": 0.0,
+          "wal_records": 87006
+        },
+        "elapsed_s": 0.375,
+        "matches": [],
+        "sizes": {
+          "campaign_wave_observation": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "campaign_wave_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "checkpoint_card_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ledger_20261221": [
+            14,
+            3014,
+            0,
+            0
+          ],
+          "match_checkpoint_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "match_session": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "profile_command_receipt": [
+            2,
+            560,
+            0,
+            0
+          ],
+          "resource_balance": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "resource_operation": [
+            2,
+            1410,
+            0,
+            0
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "roadmap_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "settlement_event_attribution": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "snapshot_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            1,
+            392,
+            0,
+            0
+          ]
+        },
+        "rounds": 60,
+        "batches": [
+          {
+            "n": 60,
+            "start_ms": 53.60560002736747,
+            "retry_ms": 46.35040002176538,
+            "finish_ms": 233.67729998426512,
+            "replay_ms": 31.291200022678822
+          }
+        ],
+        "mid": [
+          30,
+          97,
+          60,
+          180
+        ],
+        "before": [
+          30,
+          97,
+          60,
+          180
+        ],
+        "after": [
+          32,
+          111,
+          0,
+          0
+        ]
+      },
+      {
+        "day": 140,
+        "trial": 1,
+        "windows": [],
+        "gross": {
+          "wal": 87065,
+          "checkpoints": 0,
+          "pg_cpu_us": 103396,
+          "nakama_cpu_us": 166139,
+          "reads": 0,
+          "hits": 3696,
+          "writes": 0,
+          "read_ms": 0.0,
+          "write_ms": 0.0,
+          "wal_records": 93317
+        },
+        "elapsed_s": 0.18699999997625127,
+        "matches": [],
+        "sizes": {
+          "campaign_wave_observation": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "campaign_wave_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "checkpoint_card_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ledger_20261221": [
+            12,
+            2580,
+            8192,
+            0
+          ],
+          "match_checkpoint_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "match_session": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "profile_command_receipt": [
+            2,
+            560,
+            0,
+            0
+          ],
+          "resource_balance": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "resource_operation": [
+            2,
+            1410,
+            8192,
+            0
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "roadmap_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "settlement_event_attribution": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "snapshot_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            1,
+            -504,
+            0,
+            0
+          ]
+        },
+        "rounds": 20,
+        "batches": [
+          {
+            "n": 20,
+            "start_ms": 41.09199997037649,
+            "retry_ms": 21.479499991983175,
+            "finish_ms": 91.3482999894768,
+            "replay_ms": 21.38539997395128
+          }
+        ],
+        "mid": [
+          33,
+          114,
+          20,
+          60
+        ],
+        "before": [
+          33,
+          114,
+          20,
+          60
+        ],
+        "after": [
+          35,
+          126,
+          0,
+          0
+        ]
+      },
+      {
+        "day": 140,
+        "trial": 2,
+        "windows": [],
+        "gross": {
+          "wal": 302556,
+          "checkpoints": 0,
+          "pg_cpu_us": 359143,
+          "nakama_cpu_us": 992919,
+          "reads": 0,
+          "hits": 11498,
+          "writes": 0,
+          "read_ms": 0.0,
+          "write_ms": 0.0,
+          "wal_records": 232769
+        },
+        "elapsed_s": 1.2189999999827705,
+        "matches": [
+          {
+            "start": 205.8602999895811,
+            "plan": 62.32909997925162,
+            "prepare": 32.935300027020276,
+            "close": 23.162600002251565,
+            "settle": 116.0381999798119,
+            "replay": 42.99799998989329
+          },
+          {
+            "start": 127.99850001465529,
+            "plan": 65.87240000953898,
+            "prepare": 22.540300036780536,
+            "close": 38.39170001447201,
+            "settle": 88.78759999061003,
+            "replay": 49.64990000007674
+          }
+        ],
+        "sizes": {
+          "campaign_wave_observation": [
+            2,
+            454,
+            0,
+            0
+          ],
+          "campaign_wave_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "checkpoint_card_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ledger_20261221": [
+            25,
+            5373,
+            0,
+            0
+          ],
+          "match_checkpoint_policy": [
+            2,
+            850,
+            0,
+            0
+          ],
+          "match_session": [
+            2,
+            9198,
+            8192,
+            0
+          ],
+          "profile_command_receipt": [
+            10,
+            8409,
+            8192,
+            0
+          ],
+          "resource_balance": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "resource_operation": [
+            10,
+            7026,
+            8192,
+            0
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "roadmap_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "settlement_event_attribution": [
+            2,
+            2312,
+            0,
+            0
+          ],
+          "snapshot_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            1,
+            1296,
+            57344,
+            0
+          ]
+        },
+        "rounds": 60,
+        "batches": [
+          {
+            "n": 58,
+            "start_ms": 32.7953000087291,
+            "retry_ms": 37.87159995408729,
+            "finish_ms": 209.25359998364002,
+            "replay_ms": 44.348199968226254
+          }
+        ],
+        "mid": [
+          44,
+          139,
+          62,
+          174
+        ],
+        "before": [
+          36,
+          129,
+          60,
+          180
+        ],
+        "after": [
+          46,
+          154,
+          4,
+          0
+        ]
+      },
+      {
+        "day": 140,
+        "trial": 2,
+        "windows": [],
+        "gross": {
+          "wal": 23471,
+          "checkpoints": 0,
+          "pg_cpu_us": 96106,
+          "nakama_cpu_us": 509006,
+          "reads": 0,
+          "hits": 1059,
+          "writes": 0,
+          "read_ms": 0.0,
+          "write_ms": 0.0,
+          "wal_records": 103753
+        },
+        "elapsed_s": 0.3130000000237487,
+        "matches": [],
+        "sizes": {
+          "campaign_wave_observation": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "campaign_wave_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "checkpoint_card_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ledger_20261221": [
+            14,
+            3014,
+            8192,
+            0
+          ],
+          "match_checkpoint_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "match_session": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "profile_command_receipt": [
+            2,
+            560,
+            0,
+            0
+          ],
+          "resource_balance": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "resource_operation": [
+            2,
+            1410,
+            0,
+            0
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "roadmap_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "settlement_event_attribution": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "snapshot_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            1,
+            416,
+            0,
+            0
+          ]
+        },
+        "rounds": 60,
+        "batches": [
+          {
+            "n": 60,
+            "start_ms": 37.43289998965338,
+            "retry_ms": 21.352000010665506,
+            "finish_ms": 211.6616999846883,
+            "replay_ms": 28.674399945884943
+          }
+        ],
+        "mid": [
+          47,
+          157,
+          60,
+          180
+        ],
+        "before": [
+          47,
+          157,
+          60,
+          180
+        ],
+        "after": [
+          49,
+          171,
+          0,
+          0
+        ]
+      },
+      {
+        "day": 140,
+        "trial": 2,
+        "windows": [],
+        "gross": {
+          "wal": 103814,
+          "checkpoints": 0,
+          "pg_cpu_us": 89670,
+          "nakama_cpu_us": 192843,
+          "reads": 0,
+          "hits": 3902,
+          "writes": 0,
+          "read_ms": 0.0,
+          "write_ms": 0.0,
+          "wal_records": 101405
+        },
+        "elapsed_s": 0.25,
+        "matches": [],
+        "sizes": {
+          "campaign_wave_observation": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "campaign_wave_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "checkpoint_card_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ledger_20261221": [
+            13,
+            2797,
+            0,
+            0
+          ],
+          "match_checkpoint_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "match_session": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "profile_command_receipt": [
+            2,
+            560,
+            0,
+            0
+          ],
+          "resource_balance": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "resource_operation": [
+            2,
+            1410,
+            0,
+            0
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "roadmap_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "settlement_event_attribution": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "snapshot_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            1,
+            -304,
+            0,
+            0
+          ]
+        },
+        "rounds": 20,
+        "batches": [
+          {
+            "n": 20,
+            "start_ms": 44.870899990200996,
+            "retry_ms": 25.04059998318553,
+            "finish_ms": 118.68849996244535,
+            "replay_ms": 41.17819998646155
+          }
+        ],
+        "mid": [
+          50,
+          174,
+          20,
+          60
+        ],
+        "before": [
+          50,
+          174,
+          20,
+          60
+        ],
+        "after": [
+          52,
+          187,
+          0,
+          0
+        ]
+      },
+      {
+        "day": 140,
+        "trial": 0,
+        "windows": [],
+        "gross": {
+          "wal": 545675,
+          "checkpoints": 0,
+          "pg_cpu_us": 962803,
+          "nakama_cpu_us": 2853081,
+          "reads": 0,
+          "hits": 22943,
+          "writes": 0,
+          "read_ms": 0.0,
+          "write_ms": 0.0,
+          "wal_records": 466415
+        },
+        "elapsed_s": 3.3119999999762513,
+        "matches": [
+          {
+            "start": 138.5648000286892,
+            "plan": 50.42609997326508,
+            "prepare": 30.52240004763007,
+            "close": 38.88950002146885,
+            "settle": 100.63689999515191,
+            "replay": 69.29440004751086
+          },
+          {
+            "start": 176.07119999593124,
+            "plan": 115.17119995551184,
+            "prepare": 45.58630002429709,
+            "close": 37.193400028627366,
+            "settle": 155.1152999745682,
+            "replay": 92.52860001288354
+          },
+          {
+            "start": 297.6897000335157,
+            "plan": 81.2273999908939,
+            "prepare": 26.188299991190434,
+            "close": 21.300300024449825,
+            "settle": 103.08580001583323,
+            "replay": 61.07789999805391
+          },
+          {
+            "start": 140.9097999567166,
+            "plan": 87.95149996876717,
+            "prepare": 54.16850000619888,
+            "close": 38.96350000286475,
+            "settle": 170.01810000510886,
+            "replay": 95.4685999895446
+          },
+          {
+            "start": 272.1445999923162,
+            "plan": 142.8135999594815,
+            "prepare": 45.59910000534728,
+            "close": 36.12089995294809,
+            "settle": 137.06000003730878,
+            "replay": 44.66989997308701
+          }
+        ],
+        "sizes": {
+          "campaign_wave_observation": [
+            5,
+            1135,
+            0,
+            0
+          ],
+          "campaign_wave_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "checkpoint_card_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ledger_20261221": [
+            38,
+            8168,
+            8192,
+            0
+          ],
+          "match_checkpoint_policy": [
+            5,
+            2045,
+            0,
+            0
+          ],
+          "match_session": [
+            5,
+            23017,
+            40960,
+            0
+          ],
+          "profile_command_receipt": [
+            22,
+            20193,
+            24576,
+            0
+          ],
+          "resource_balance": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "resource_operation": [
+            22,
+            15450,
+            24576,
+            0
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "roadmap_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "settlement_event_attribution": [
+            5,
+            5780,
+            32768,
+            0
+          ],
+          "snapshot_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            1,
+            1272,
+            139264,
+            0
+          ]
+        },
+        "rounds": 60,
+        "batches": [
+          {
+            "n": 55,
+            "start_ms": 35.32909997738898,
+            "retry_ms": 19.574500038288534,
+            "finish_ms": 261.2222000025213,
+            "replay_ms": 23.982199956662953
+          }
+        ],
+        "mid": [
+          73,
+          215,
+          64,
+          165
+        ],
+        "before": [
+          53,
+          190,
+          60,
+          180
+        ],
+        "after": [
+          75,
+          228,
+          9,
+          0
+        ]
+      },
+      {
+        "day": 140,
+        "trial": 0,
+        "windows": [],
+        "gross": {
+          "wal": 22084,
+          "checkpoints": 0,
+          "pg_cpu_us": 84135,
+          "nakama_cpu_us": 284887,
+          "reads": 0,
+          "hits": 1217,
+          "writes": 0,
+          "read_ms": 0.0,
+          "write_ms": 0.0,
+          "wal_records": 117272
+        },
+        "elapsed_s": 0.3440000000409782,
+        "matches": [],
+        "sizes": {
+          "campaign_wave_observation": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "campaign_wave_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "checkpoint_card_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ledger_20261221": [
+            13,
+            2797,
+            0,
+            0
+          ],
+          "match_checkpoint_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "match_session": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "profile_command_receipt": [
+            2,
+            560,
+            0,
+            0
+          ],
+          "resource_balance": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "resource_operation": [
+            2,
+            1410,
+            0,
+            0
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "roadmap_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "settlement_event_attribution": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "snapshot_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            1,
+            432,
+            8192,
+            0
+          ]
+        },
+        "rounds": 60,
+        "batches": [
+          {
+            "n": 60,
+            "start_ms": 58.16090002190322,
+            "retry_ms": 21.10989997163415,
+            "finish_ms": 233.99239999707788,
+            "replay_ms": 29.35240004444495
+          }
+        ],
+        "mid": [
+          76,
+          231,
+          60,
+          180
+        ],
+        "before": [
+          76,
+          231,
+          60,
+          180
+        ],
+        "after": [
+          78,
+          244,
+          0,
+          0
+        ]
+      },
+      {
+        "day": 140,
+        "trial": 0,
+        "windows": [],
+        "gross": {
+          "wal": 117322,
+          "checkpoints": 0,
+          "pg_cpu_us": 124092,
+          "nakama_cpu_us": 786252,
+          "reads": 0,
+          "hits": 4042,
+          "writes": 0,
+          "read_ms": 0.0,
+          "write_ms": 0.0,
+          "wal_records": 131284
+        },
+        "elapsed_s": 0.375,
+        "matches": [],
+        "sizes": {
+          "campaign_wave_observation": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "campaign_wave_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "checkpoint_card_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ledger_20261221": [
+            11,
+            2363,
+            8192,
+            16384
+          ],
+          "match_checkpoint_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "match_session": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "profile_command_receipt": [
+            2,
+            560,
+            0,
+            0
+          ],
+          "resource_balance": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "resource_operation": [
+            2,
+            1410,
+            0,
+            0
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "roadmap_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "settlement_event_attribution": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "snapshot_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            1,
+            -360,
+            0,
+            0
+          ]
+        },
+        "rounds": 20,
+        "batches": [
+          {
+            "n": 20,
+            "start_ms": 65.54589996812865,
+            "retry_ms": 36.13439999753609,
+            "finish_ms": 220.67489998880774,
+            "replay_ms": 35.674799990374595
+          }
+        ],
+        "mid": [
+          79,
+          247,
+          20,
+          60
+        ],
+        "before": [
+          79,
+          247,
+          20,
+          60
+        ],
+        "after": [
+          81,
+          258,
+          0,
+          0
+        ]
+      },
+      {
+        "day": 140,
+        "trial": 1,
+        "windows": [],
+        "gross": {
+          "wal": 590422,
+          "checkpoints": 0,
+          "pg_cpu_us": 695996,
+          "nakama_cpu_us": 1799432,
+          "reads": 0,
+          "hits": 21544,
+          "writes": 0,
+          "read_ms": 0.0,
+          "write_ms": 0.0,
+          "wal_records": 504313
+        },
+        "elapsed_s": 2.3589999999967404,
+        "matches": [
+          {
+            "start": 150.76569997472689,
+            "plan": 48.64090000046417,
+            "prepare": 23.409799963701516,
+            "close": 21.80919999955222,
+            "settle": 84.82739998726174,
+            "replay": 58.5156999877654
+          },
+          {
+            "start": 122.03990004491061,
+            "plan": 53.155000030528754,
+            "prepare": 27.53989998018369,
+            "close": 25.117099983617663,
+            "settle": 106.82899999665096,
+            "replay": 59.42970002070069
+          },
+          {
+            "start": 146.1280999938026,
+            "plan": 48.445999971590936,
+            "prepare": 22.515499964356422,
+            "close": 21.055999968666583,
+            "settle": 90.86380002554506,
+            "replay": 56.55269999988377
+          },
+          {
+            "start": 141.13799994811416,
+            "plan": 76.69479999458417,
+            "prepare": 23.48649996565655,
+            "close": 21.605700021609664,
+            "settle": 85.25120001286268,
+            "replay": 68.66570003330708
+          },
+          {
+            "start": 144.01590003399178,
+            "plan": 67.3899999819696,
+            "prepare": 21.91320003475994,
+            "close": 41.248699999414384,
+            "settle": 84.94929998414591,
+            "replay": 38.4419999900274
+          }
+        ],
+        "sizes": {
+          "campaign_wave_observation": [
+            5,
+            1135,
+            0,
+            0
+          ],
+          "campaign_wave_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "checkpoint_card_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ledger_20261221": [
+            39,
+            8367,
+            8192,
+            16384
+          ],
+          "match_checkpoint_policy": [
+            5,
+            2005,
+            0,
+            0
+          ],
+          "match_session": [
+            5,
+            23016,
+            24576,
+            0
+          ],
+          "profile_command_receipt": [
+            22,
+            20083,
+            16384,
+            40960
+          ],
+          "resource_balance": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "resource_operation": [
+            22,
+            15450,
+            24576,
+            32768
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "roadmap_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "settlement_event_attribution": [
+            5,
+            5780,
+            8192,
+            0
+          ],
+          "snapshot_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            1,
+            1360,
+            163840,
+            0
+          ]
+        },
+        "rounds": 60,
+        "batches": [
+          {
+            "n": 55,
+            "start_ms": 32.619900011923164,
+            "retry_ms": 20.617000001948327,
+            "finish_ms": 230.96399998757988,
+            "replay_ms": 53.68569999700412
+          }
+        ],
+        "mid": [
+          102,
+          285,
+          64,
+          165
+        ],
+        "before": [
+          82,
+          261,
+          60,
+          180
+        ],
+        "after": [
+          104,
+          300,
+          9,
+          0
+        ]
+      },
+      {
+        "day": 140,
+        "trial": 1,
+        "windows": [],
+        "gross": {
+          "wal": 45125,
+          "checkpoints": 0,
+          "pg_cpu_us": 86888,
+          "nakama_cpu_us": 287625,
+          "reads": 0,
+          "hits": 3049,
+          "writes": 0,
+          "read_ms": 0.0,
+          "write_ms": 0.0,
+          "wal_records": 124677
+        },
+        "elapsed_s": 0.39100000000325963,
+        "matches": [],
+        "sizes": {
+          "campaign_wave_observation": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "campaign_wave_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "checkpoint_card_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ledger_20261221": [
+            15,
+            3231,
+            0,
+            0
+          ],
+          "match_checkpoint_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "match_session": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "profile_command_receipt": [
+            2,
+            560,
+            0,
+            0
+          ],
+          "resource_balance": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "resource_operation": [
+            2,
+            1410,
+            0,
+            0
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "roadmap_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "settlement_event_attribution": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "snapshot_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            1,
+            392,
+            8192,
+            0
+          ]
+        },
+        "rounds": 60,
+        "batches": [
+          {
+            "n": 60,
+            "start_ms": 56.2818999751471,
+            "retry_ms": 43.35479997098446,
+            "finish_ms": 243.35200001951307,
+            "replay_ms": 27.804500015918165
+          }
+        ],
+        "mid": [
+          105,
+          303,
+          60,
+          180
+        ],
+        "before": [
+          105,
+          303,
+          60,
+          180
+        ],
+        "after": [
+          107,
+          318,
+          0,
+          0
+        ]
+      },
+      {
+        "day": 140,
+        "trial": 1,
+        "windows": [],
+        "gross": {
+          "wal": 124677,
+          "checkpoints": 0,
+          "pg_cpu_us": 96209,
+          "nakama_cpu_us": 173007,
+          "reads": 0,
+          "hits": 4240,
+          "writes": 0,
+          "read_ms": 0.0,
+          "write_ms": 0.0,
+          "wal_records": 116329
+        },
+        "elapsed_s": 0.21899999998277053,
+        "matches": [],
+        "sizes": {
+          "campaign_wave_observation": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "campaign_wave_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "checkpoint_card_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ledger_20261221": [
+            11,
+            2363,
+            8192,
+            8192
+          ],
+          "match_checkpoint_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "match_session": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "profile_command_receipt": [
+            2,
+            560,
+            0,
+            0
+          ],
+          "resource_balance": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "resource_operation": [
+            2,
+            1410,
+            0,
+            0
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "roadmap_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "settlement_event_attribution": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "snapshot_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            1,
+            -192,
+            8192,
+            0
+          ]
+        },
+        "rounds": 20,
+        "batches": [
+          {
+            "n": 20,
+            "start_ms": 42.16780001297593,
+            "retry_ms": 22.145099996123463,
+            "finish_ms": 97.89179998915642,
+            "replay_ms": 40.56780005339533
+          }
+        ],
+        "mid": [
+          108,
+          321,
+          20,
+          60
+        ],
+        "before": [
+          108,
+          321,
+          20,
+          60
+        ],
+        "after": [
+          110,
+          332,
+          0,
+          0
+        ]
+      },
+      {
+        "day": 140,
+        "trial": 2,
+        "windows": [],
+        "gross": {
+          "wal": 568016,
+          "checkpoints": 0,
+          "pg_cpu_us": 764845,
+          "nakama_cpu_us": 2240670,
+          "reads": 0,
+          "hits": 22296,
+          "writes": 0,
+          "read_ms": 0.0,
+          "write_ms": 0.0,
+          "wal_records": 489398
+        },
+        "elapsed_s": 2.8589999999967404,
+        "matches": [
+          {
+            "start": 145.70649998495355,
+            "plan": 68.28469998436049,
+            "prepare": 49.55120000522584,
+            "close": 25.532899948302656,
+            "settle": 106.29319999134168,
+            "replay": 64.24550001975149
+          },
+          {
+            "start": 147.69549999618903,
+            "plan": 46.130099974107,
+            "prepare": 21.91000001039356,
+            "close": 19.676700001582503,
+            "settle": 83.2632000092417,
+            "replay": 56.854200025554746
+          },
+          {
+            "start": 124.7647000127472,
+            "plan": 52.32399998931214,
+            "prepare": 23.919600003864616,
+            "close": 21.112499991431832,
+            "settle": 92.04050002153963,
+            "replay": 52.85899998852983
+          },
+          {
+            "start": 159.96349998749793,
+            "plan": 46.99459997937083,
+            "prepare": 21.841100009623915,
+            "close": 19.55999998608604,
+            "settle": 106.12350003793836,
+            "replay": 66.69120001606643
+          },
+          {
+            "start": 148.24860001681373,
+            "plan": 52.25319997407496,
+            "prepare": 21.901600004639477,
+            "close": 19.97349999146536,
+            "settle": 95.0598000199534,
+            "replay": 54.32890000520274
+          }
+        ],
+        "sizes": {
+          "campaign_wave_observation": [
+            5,
+            1135,
+            0,
+            0
+          ],
+          "campaign_wave_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "checkpoint_card_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ledger_20261221": [
+            39,
+            8393,
+            8192,
+            16384
+          ],
+          "match_checkpoint_policy": [
+            5,
+            2085,
+            32768,
+            0
+          ],
+          "match_session": [
+            5,
+            23016,
+            32768,
+            0
+          ],
+          "profile_command_receipt": [
+            22,
+            20172,
+            24576,
+            0
+          ],
+          "resource_balance": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "resource_operation": [
+            22,
+            15450,
+            24576,
+            0
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "roadmap_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "settlement_event_attribution": [
+            5,
+            5780,
+            0,
+            0
+          ],
+          "snapshot_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            1,
+            1184,
+            155648,
+            0
+          ]
+        },
+        "rounds": 60,
+        "batches": [
+          {
+            "n": 55,
+            "start_ms": 60.49249996431172,
+            "retry_ms": 52.04300000332296,
+            "finish_ms": 555.2022000192665,
+            "replay_ms": 91.274100006558
+          }
+        ],
+        "mid": [
+          131,
+          360,
+          63,
+          165
+        ],
+        "before": [
+          111,
+          335,
+          60,
+          180
+        ],
+        "after": [
+          133,
+          374,
+          8,
+          0
+        ]
+      },
+      {
+        "day": 140,
+        "trial": 2,
+        "windows": [],
+        "gross": {
+          "wal": 37711,
+          "checkpoints": 0,
+          "pg_cpu_us": 110675,
+          "nakama_cpu_us": 705792,
+          "reads": 0,
+          "hits": 3162,
+          "writes": 0,
+          "read_ms": 0.0,
+          "write_ms": 0.0,
+          "wal_records": 116672
+        },
+        "elapsed_s": 0.48399999999674037,
+        "matches": [],
+        "sizes": {
+          "campaign_wave_observation": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "campaign_wave_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "checkpoint_card_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ledger_20261221": [
+            13,
+            2797,
+            0,
+            0
+          ],
+          "match_checkpoint_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "match_session": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "profile_command_receipt": [
+            2,
+            560,
+            0,
+            0
+          ],
+          "resource_balance": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "resource_operation": [
+            2,
+            1410,
+            0,
+            0
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "roadmap_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "settlement_event_attribution": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "snapshot_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            1,
+            544,
+            8192,
+            0
+          ]
+        },
+        "rounds": 60,
+        "batches": [
+          {
+            "n": 60,
+            "start_ms": 57.347599999047816,
+            "retry_ms": 25.007399963214993,
+            "finish_ms": 312.64209997607395,
+            "replay_ms": 60.43299997691065
+          }
+        ],
+        "mid": [
+          134,
+          377,
+          60,
+          180
+        ],
+        "before": [
+          134,
+          377,
+          60,
+          180
+        ],
+        "after": [
+          136,
+          390,
+          0,
+          0
+        ]
+      },
+      {
+        "day": 140,
+        "trial": 2,
+        "windows": [],
+        "gross": {
+          "wal": 116733,
+          "checkpoints": 0,
+          "pg_cpu_us": 79984,
+          "nakama_cpu_us": 156801,
+          "reads": 0,
+          "hits": 4279,
+          "writes": 0,
+          "read_ms": 0.0,
+          "write_ms": 0.0,
+          "wal_records": 129736
+        },
+        "elapsed_s": 0.18700000003445894,
+        "matches": [],
+        "sizes": {
+          "campaign_wave_observation": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "campaign_wave_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "checkpoint_card_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ledger_20261221": [
+            10,
+            2146,
+            0,
+            8192
+          ],
+          "match_checkpoint_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "match_session": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "profile_command_receipt": [
+            2,
+            560,
+            0,
+            0
+          ],
+          "resource_balance": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "resource_operation": [
+            2,
+            1410,
+            0,
+            0
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "roadmap_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "settlement_event_attribution": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "snapshot_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            1,
+            -416,
+            8192,
+            0
+          ]
+        },
+        "rounds": 20,
+        "batches": [
+          {
+            "n": 20,
+            "start_ms": 38.3797999820672,
+            "retry_ms": 20.87130001746118,
+            "finish_ms": 91.28980000969023,
+            "replay_ms": 35.80040001543239
+          }
+        ],
+        "mid": [
+          137,
+          393,
+          20,
+          60
+        ],
+        "before": [
+          137,
+          393,
+          20,
+          60
+        ],
+        "after": [
+          139,
+          403,
+          0,
+          0
+        ]
+      },
+      {
+        "day": 140,
+        "trial": 0,
+        "windows": [],
+        "gross": {
+          "wal": 903306,
+          "checkpoints": 0,
+          "pg_cpu_us": 1453226,
+          "nakama_cpu_us": 3775375,
+          "reads": 0,
+          "hits": 40278,
+          "writes": 0,
+          "read_ms": 0.0,
+          "write_ms": 0.0,
+          "wal_records": 882501
+        },
+        "elapsed_s": 4.828000000037719,
+        "matches": [
+          {
+            "start": 239.44030003622174,
+            "plan": 85.94550000270829,
+            "prepare": 49.90830004680902,
+            "close": 31.59510000841692,
+            "settle": 202.85670005250722,
+            "replay": 73.18900001700968
+          },
+          {
+            "start": 154.9724000506103,
+            "plan": 67.99879996106029,
+            "prepare": 21.901400003116578,
+            "close": 19.719799980521202,
+            "settle": 114.67330000596121,
+            "replay": 42.50889999093488
+          },
+          {
+            "start": 135.65430004382506,
+            "plan": 47.85549995722249,
+            "prepare": 20.56889998493716,
+            "close": 38.09059999184683,
+            "settle": 85.91789996717125,
+            "replay": 55.04770000698045
+          },
+          {
+            "start": 133.53439996717498,
+            "plan": 52.954700018744916,
+            "prepare": 21.549099998082966,
+            "close": 21.101999969687313,
+            "settle": 81.31889998912811,
+            "replay": 69.22830000985414
+          },
+          {
+            "start": 201.89440000103787,
+            "plan": 79.9494000384584,
+            "prepare": 37.51840000040829,
+            "close": 28.76999997533858,
+            "settle": 144.11520003341138,
+            "replay": 64.99059998895973
+          },
+          {
+            "start": 135.04269998520613,
+            "plan": 51.53050000080839,
+            "prepare": 24.677199951838702,
+            "close": 33.12909998930991,
+            "settle": 95.52079997956753,
+            "replay": 62.034800008405
+          },
+          {
+            "start": 121.47120002191514,
+            "plan": 76.00000000093132,
+            "prepare": 23.53939996100962,
+            "close": 19.969700020737946,
+            "settle": 103.82679995382205,
+            "replay": 37.28029999183491
+          },
+          {
+            "start": 135.28390001738444,
+            "plan": 45.63629999756813,
+            "prepare": 38.19569997722283,
+            "close": 29.109900002367795,
+            "settle": 110.06149998866022,
+            "replay": 46.13249999238178
+          },
+          {
+            "start": 139.64730000589043,
+            "plan": 48.785699997097254,
+            "prepare": 22.805800021160394,
+            "close": 20.812500035390258,
+            "settle": 84.77990003302693,
+            "replay": 67.11940001696348
+          },
+          {
+            "start": 124.00020001223311,
+            "plan": 50.8768999716267,
+            "prepare": 28.950300009455532,
+            "close": 31.66799998143688,
+            "settle": 107.43679996812716,
+            "replay": 43.507799971848726
+          }
+        ],
+        "sizes": {
+          "campaign_wave_observation": [
+            10,
+            2270,
+            0,
+            0
+          ],
+          "campaign_wave_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "checkpoint_card_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ledger_20261221": [
+            62,
+            13306,
+            16384,
+            32768
+          ],
+          "match_checkpoint_policy": [
+            10,
+            4090,
+            0,
+            0
+          ],
+          "match_session": [
+            10,
+            46031,
+            65536,
+            0
+          ],
+          "profile_command_receipt": [
+            42,
+            39805,
+            40960,
+            8192
+          ],
+          "resource_balance": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "resource_operation": [
+            42,
+            29490,
+            40960,
+            40960
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "roadmap_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "settlement_event_attribution": [
+            10,
+            11560,
+            16384,
+            0
+          ],
+          "snapshot_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            1,
+            1520,
+            344064,
+            0
+          ]
+        },
+        "rounds": 60,
+        "batches": [
+          {
+            "n": 50,
+            "start_ms": 59.236700006294996,
+            "retry_ms": 21.245299954898655,
+            "finish_ms": 210.2043000049889,
+            "replay_ms": 27.447099972050637
+          }
+        ],
+        "mid": [
+          180,
+          456,
+          69,
+          150
+        ],
+        "before": [
+          140,
+          406,
+          60,
+          180
+        ],
+        "after": [
+          182,
+          468,
+          19,
+          0
+        ]
+      },
+      {
+        "day": 140,
+        "trial": 0,
+        "windows": [],
+        "gross": {
+          "wal": 108927,
+          "checkpoints": 0,
+          "pg_cpu_us": 92631,
+          "nakama_cpu_us": 347577,
+          "reads": 0,
+          "hits": 7753,
+          "writes": 0,
+          "read_ms": 0.0,
+          "write_ms": 0.0,
+          "wal_records": 129415
+        },
+        "elapsed_s": 0.40600000001722947,
+        "matches": [],
+        "sizes": {
+          "campaign_wave_observation": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "campaign_wave_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "checkpoint_card_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ledger_20261221": [
+            14,
+            3014,
+            0,
+            16384
+          ],
+          "match_checkpoint_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "match_session": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "profile_command_receipt": [
+            2,
+            560,
+            0,
+            0
+          ],
+          "resource_balance": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "resource_operation": [
+            2,
+            1410,
+            8192,
+            0
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "roadmap_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "settlement_event_attribution": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "snapshot_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            1,
+            480,
+            8192,
+            0
+          ]
+        },
+        "rounds": 60,
+        "batches": [
+          {
+            "n": 60,
+            "start_ms": 46.04469996411353,
+            "retry_ms": 34.092399990186095,
+            "finish_ms": 264.6551999496296,
+            "replay_ms": 46.39169998699799
+          }
+        ],
+        "mid": [
+          183,
+          471,
+          60,
+          180
+        ],
+        "before": [
+          183,
+          471,
+          60,
+          180
+        ],
+        "after": [
+          185,
+          485,
+          0,
+          0
+        ]
+      },
+      {
+        "day": 140,
+        "trial": 0,
+        "windows": [],
+        "gross": {
+          "wal": 129408,
+          "checkpoints": 0,
+          "pg_cpu_us": 97745,
+          "nakama_cpu_us": 197417,
+          "reads": 0,
+          "hits": 4561,
+          "writes": 0,
+          "read_ms": 0.0,
+          "write_ms": 0.0,
+          "wal_records": 122427
+        },
+        "elapsed_s": 0.21799999999348074,
+        "matches": [],
+        "sizes": {
+          "campaign_wave_observation": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "campaign_wave_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "checkpoint_card_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ledger_20261221": [
+            11,
+            2363,
+            8192,
+            0
+          ],
+          "match_checkpoint_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "match_session": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "profile_command_receipt": [
+            2,
+            560,
+            0,
+            0
+          ],
+          "resource_balance": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "resource_operation": [
+            2,
+            1410,
+            0,
+            0
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "roadmap_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "settlement_event_attribution": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "snapshot_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            1,
+            -424,
+            8192,
+            0
+          ]
+        },
+        "rounds": 20,
+        "batches": [
+          {
+            "n": 20,
+            "start_ms": 56.11149995820597,
+            "retry_ms": 26.372899999842048,
+            "finish_ms": 115.76359998434782,
+            "replay_ms": 21.93980000447482
+          }
+        ],
+        "mid": [
+          186,
+          488,
+          20,
+          60
+        ],
+        "before": [
+          186,
+          488,
+          20,
+          60
+        ],
+        "after": [
+          188,
+          499,
+          0,
+          0
+        ]
+      },
+      {
+        "day": 140,
+        "trial": 1,
+        "windows": [],
+        "gross": {
+          "wal": 1006785,
+          "checkpoints": 0,
+          "pg_cpu_us": 1414007,
+          "nakama_cpu_us": 3789538,
+          "reads": 0,
+          "hits": 44726,
+          "writes": 0,
+          "read_ms": 0.0,
+          "write_ms": 0.0,
+          "wal_records": 955589
+        },
+        "elapsed_s": 4.75,
+        "matches": [
+          {
+            "start": 135.181299992837,
+            "plan": 80.60300000943244,
+            "prepare": 25.23189998464659,
+            "close": 24.40510003361851,
+            "settle": 111.8068000068888,
+            "replay": 65.29869994847104
+          },
+          {
+            "start": 144.67840001452714,
+            "plan": 52.325199998449534,
+            "prepare": 23.401200014632195,
+            "close": 32.3179000406526,
+            "settle": 94.00889999233186,
+            "replay": 71.47569995140657
+          },
+          {
+            "start": 136.39199995668605,
+            "plan": 58.559599972795695,
+            "prepare": 24.489900039043278,
+            "close": 20.137499959673733,
+            "settle": 93.26100000180304,
+            "replay": 56.94979999680072
+          },
+          {
+            "start": 122.11719999322668,
+            "plan": 53.67430002661422,
+            "prepare": 25.02150001237169,
+            "close": 19.445099984295666,
+            "settle": 87.10850001079962,
+            "replay": 47.492199984844774
+          },
+          {
+            "start": 138.32039997214451,
+            "plan": 49.59929996402934,
+            "prepare": 21.984599996358156,
+            "close": 36.89779998967424,
+            "settle": 102.6061000302434,
+            "replay": 44.109800015576184
+          },
+          {
+            "start": 137.19810004113242,
+            "plan": 48.04830002831295,
+            "prepare": 23.563899972941726,
+            "close": 22.208100010175258,
+            "settle": 104.80309999547899,
+            "replay": 41.78560001309961
+          },
+          {
+            "start": 121.27969996072352,
+            "plan": 58.60809999285266,
+            "prepare": 38.50189998047426,
+            "close": 45.07230001036078,
+            "settle": 83.25859997421503,
+            "replay": 41.626199963502586
+          },
+          {
+            "start": 188.11469996580854,
+            "plan": 60.443000053055584,
+            "prepare": 23.162900004535913,
+            "close": 20.57500003138557,
+            "settle": 88.89319997979328,
+            "replay": 65.85600000107661
+          },
+          {
+            "start": 151.68680000351742,
+            "plan": 48.780799959786236,
+            "prepare": 39.5583999925293,
+            "close": 20.07570001296699,
+            "settle": 90.1521000196226,
+            "replay": 74.16149997152388
+          },
+          {
+            "start": 213.5868000332266,
+            "plan": 81.69130003079772,
+            "prepare": 35.282100026961416,
+            "close": 29.322899994440377,
+            "settle": 160.67190002650023,
+            "replay": 48.910100013017654
+          }
+        ],
+        "sizes": {
+          "campaign_wave_observation": [
+            10,
+            2270,
+            32768,
+            0
+          ],
+          "campaign_wave_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "checkpoint_card_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ledger_20261221": [
+            66,
+            14214,
+            16384,
+            16384
+          ],
+          "match_checkpoint_policy": [
+            10,
+            4090,
+            8192,
+            0
+          ],
+          "match_session": [
+            10,
+            46025,
+            57344,
+            0
+          ],
+          "profile_command_receipt": [
+            42,
+            39790,
+            40960,
+            24576
+          ],
+          "resource_balance": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "resource_operation": [
+            42,
+            29490,
+            40960,
+            16384
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "roadmap_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "settlement_event_attribution": [
+            10,
+            11560,
+            8192,
+            0
+          ],
+          "snapshot_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            1,
+            1440,
+            245760,
+            0
+          ]
+        },
+        "rounds": 60,
+        "batches": [
+          {
+            "n": 50,
+            "start_ms": 42.20079997321591,
+            "retry_ms": 24.810600036289543,
+            "finish_ms": 367.76930000633,
+            "replay_ms": 34.542699984740466
+          }
+        ],
+        "mid": [
+          229,
+          556,
+          68,
+          150
+        ],
+        "before": [
+          189,
+          502,
+          60,
+          180
+        ],
+        "after": [
+          231,
+          568,
+          18,
+          0
+        ]
+      },
+      {
+        "day": 140,
+        "trial": 1,
+        "windows": [],
+        "gross": {
+          "wal": 71181,
+          "checkpoints": 0,
+          "pg_cpu_us": 86933,
+          "nakama_cpu_us": 280430,
+          "reads": 0,
+          "hits": 6284,
+          "writes": 0,
+          "read_ms": 0.0,
+          "write_ms": 0.0,
+          "wal_records": 123555
+        },
+        "elapsed_s": 0.3440000000409782,
+        "matches": [],
+        "sizes": {
+          "campaign_wave_observation": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "campaign_wave_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "checkpoint_card_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ledger_20261221": [
+            13,
+            2797,
+            0,
+            0
+          ],
+          "match_checkpoint_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "match_session": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "profile_command_receipt": [
+            2,
+            560,
+            8192,
+            0
+          ],
+          "resource_balance": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "resource_operation": [
+            2,
+            1410,
+            0,
+            0
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "roadmap_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "settlement_event_attribution": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "snapshot_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            1,
+            576,
+            16384,
+            0
+          ]
+        },
+        "rounds": 60,
+        "batches": [
+          {
+            "n": 60,
+            "start_ms": 67.812200053595,
+            "retry_ms": 22.17539999401197,
+            "finish_ms": 222.66239998862147,
+            "replay_ms": 28.049999964423478
+          }
+        ],
+        "mid": [
+          232,
+          571,
+          60,
+          180
+        ],
+        "before": [
+          232,
+          571,
+          60,
+          180
+        ],
+        "after": [
+          234,
+          584,
+          0,
+          0
+        ]
+      },
+      {
+        "day": 140,
+        "trial": 1,
+        "windows": [],
+        "gross": {
+          "wal": 123616,
+          "checkpoints": 0,
+          "pg_cpu_us": 119012,
+          "nakama_cpu_us": 521281,
+          "reads": 0,
+          "hits": 4721,
+          "writes": 0,
+          "read_ms": 0.0,
+          "write_ms": 0.0,
+          "wal_records": 103489
+        },
+        "elapsed_s": 0.28100000001722947,
+        "matches": [],
+        "sizes": {
+          "campaign_wave_observation": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "campaign_wave_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "checkpoint_card_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ledger_20261221": [
+            12,
+            2580,
+            0,
+            0
+          ],
+          "match_checkpoint_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "match_session": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "profile_command_receipt": [
+            2,
+            560,
+            0,
+            0
+          ],
+          "resource_balance": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "resource_operation": [
+            2,
+            1410,
+            0,
+            0
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "roadmap_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "settlement_event_attribution": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "snapshot_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            1,
+            -368,
+            8192,
+            0
+          ]
+        },
+        "rounds": 20,
+        "batches": [
+          {
+            "n": 20,
+            "start_ms": 56.48770002881065,
+            "retry_ms": 31.324799987487495,
+            "finish_ms": 155.42249998543411,
+            "replay_ms": 24.75030004279688
+          }
+        ],
+        "mid": [
+          235,
+          587,
+          20,
+          60
+        ],
+        "before": [
+          235,
+          587,
+          20,
+          60
+        ],
+        "after": [
+          237,
+          599,
+          0,
+          0
+        ]
+      },
+      {
+        "day": 140,
+        "trial": 2,
+        "windows": [],
+        "gross": {
+          "wal": 1019024,
+          "checkpoints": 0,
+          "pg_cpu_us": 1893518,
+          "nakama_cpu_us": 4120694,
+          "reads": 0,
+          "hits": 48772,
+          "writes": 0,
+          "read_ms": 0.0,
+          "write_ms": 0.0,
+          "wal_records": 1007506
+        },
+        "elapsed_s": 5.875,
+        "matches": [
+          {
+            "start": 177.97559994505718,
+            "plan": 87.66520000062883,
+            "prepare": 30.039799981750548,
+            "close": 29.48229998582974,
+            "settle": 114.10690000047907,
+            "replay": 58.61270002787933
+          },
+          {
+            "start": 204.4268999597989,
+            "plan": 61.793900036718696,
+            "prepare": 36.94510000059381,
+            "close": 31.93729999475181,
+            "settle": 154.08300003036857,
+            "replay": 65.47100003808737
+          },
+          {
+            "start": 189.16169996373355,
+            "plan": 96.19190002558753,
+            "prepare": 30.031900038011372,
+            "close": 25.484699988737702,
+            "settle": 109.87960000056773,
+            "replay": 50.69870001170784
+          },
+          {
+            "start": 166.4895000285469,
+            "plan": 54.99690002761781,
+            "prepare": 48.63830003887415,
+            "close": 26.648800005204976,
+            "settle": 109.47500000474975,
+            "replay": 56.99730000924319
+          },
+          {
+            "start": 210.3662000154145,
+            "plan": 118.67329996312037,
+            "prepare": 52.087999996729195,
+            "close": 45.40479998104274,
+            "settle": 164.9011999834329,
+            "replay": 73.27979995170608
+          },
+          {
+            "start": 190.07870001951233,
+            "plan": 76.39140001265332,
+            "prepare": 35.88729997863993,
+            "close": 47.14939999394119,
+            "settle": 111.5964999771677,
+            "replay": 63.47670004470274
+          },
+          {
+            "start": 168.83350000716746,
+            "plan": 69.51280002249405,
+            "prepare": 28.172400023322552,
+            "close": 30.54330003215,
+            "settle": 146.5671999612823,
+            "replay": 57.61919997166842
+          },
+          {
+            "start": 171.91530001582578,
+            "plan": 82.80560001730919,
+            "prepare": 36.84349998366088,
+            "close": 28.453600010834634,
+            "settle": 119.21430000802502,
+            "replay": 48.78190002636984
+          },
+          {
+            "start": 157.9933000029996,
+            "plan": 120.45589997433126,
+            "prepare": 43.24369999812916,
+            "close": 42.81799995806068,
+            "settle": 141.43580000381917,
+            "replay": 66.59150001360103
+          },
+          {
+            "start": 292.22780000418425,
+            "plan": 99.00699998252094,
+            "prepare": 37.666100019123405,
+            "close": 45.05600000265986,
+            "settle": 120.98669999977574,
+            "replay": 73.9596999483183
+          }
+        ],
+        "sizes": {
+          "campaign_wave_observation": [
+            10,
+            2270,
+            0,
+            0
+          ],
+          "campaign_wave_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "checkpoint_card_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ledger_20261221": [
+            60,
+            12850,
+            16384,
+            16384
+          ],
+          "match_checkpoint_policy": [
+            10,
+            4090,
+            0,
+            0
+          ],
+          "match_session": [
+            10,
+            46032,
+            65536,
+            0
+          ],
+          "profile_command_receipt": [
+            42,
+            39802,
+            40960,
+            0
+          ],
+          "resource_balance": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "resource_operation": [
+            42,
+            29490,
+            40960,
+            8192
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "roadmap_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "settlement_event_attribution": [
+            10,
+            11560,
+            16384,
+            0
+          ],
+          "snapshot_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            1,
+            1368,
+            270336,
+            32768
+          ]
+        },
+        "rounds": 60,
+        "batches": [
+          {
+            "n": 50,
+            "start_ms": 53.642300015781075,
+            "retry_ms": 26.331799977924675,
+            "finish_ms": 223.84429996600375,
+            "replay_ms": 27.251600055024028
+          }
+        ],
+        "mid": [
+          278,
+          649,
+          69,
+          150
+        ],
+        "before": [
+          238,
+          602,
+          60,
+          180
+        ],
+        "after": [
+          280,
+          662,
+          19,
+          0
+        ]
+      },
+      {
+        "day": 140,
+        "trial": 2,
+        "windows": [],
+        "gross": {
+          "wal": 91967,
+          "checkpoints": 0,
+          "pg_cpu_us": 124171,
+          "nakama_cpu_us": 949361,
+          "reads": 0,
+          "hits": 5401,
+          "writes": 0,
+          "read_ms": 0.0,
+          "write_ms": 0.0,
+          "wal_records": 125450
+        },
+        "elapsed_s": 0.6089999999967404,
+        "matches": [],
+        "sizes": {
+          "campaign_wave_observation": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "campaign_wave_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "checkpoint_card_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ledger_20261221": [
+            13,
+            2797,
+            0,
+            8192
+          ],
+          "match_checkpoint_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "match_session": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "profile_command_receipt": [
+            2,
+            560,
+            0,
+            0
+          ],
+          "resource_balance": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "resource_operation": [
+            2,
+            1410,
+            8192,
+            0
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "roadmap_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "settlement_event_attribution": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "snapshot_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            1,
+            584,
+            16384,
+            0
+          ]
+        },
+        "rounds": 60,
+        "batches": [
+          {
+            "n": 60,
+            "start_ms": 68.80830001318827,
+            "retry_ms": 56.959600013215095,
+            "finish_ms": 422.6733999676071,
+            "replay_ms": 42.96909994445741
+          }
+        ],
+        "mid": [
+          281,
+          665,
+          60,
+          180
+        ],
+        "before": [
+          281,
+          665,
+          60,
+          180
+        ],
+        "after": [
+          283,
+          678,
+          0,
+          0
+        ]
+      },
+      {
+        "day": 140,
+        "trial": 2,
+        "windows": [],
+        "gross": {
+          "wal": 125393,
+          "checkpoints": 0,
+          "pg_cpu_us": 113296,
+          "nakama_cpu_us": 200575,
+          "reads": 0,
+          "hits": 4974,
+          "writes": 0,
+          "read_ms": 0.0,
+          "write_ms": 0.0,
+          "wal_records": 112842
+        },
+        "elapsed_s": 0.25,
+        "matches": [],
+        "sizes": {
+          "campaign_wave_observation": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "campaign_wave_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "checkpoint_card_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ledger_20261221": [
+            12,
+            2580,
+            8192,
+            0
+          ],
+          "match_checkpoint_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "match_session": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "profile_command_receipt": [
+            2,
+            560,
+            0,
+            0
+          ],
+          "resource_balance": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "resource_operation": [
+            2,
+            1410,
+            0,
+            0
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "roadmap_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "settlement_event_attribution": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "snapshot_pack_catalog": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            1,
+            -376,
+            8192,
+            0
+          ]
+        },
+        "rounds": 20,
+        "batches": [
+          {
+            "n": 20,
+            "start_ms": 52.203400002326816,
+            "retry_ms": 24.59459996316582,
+            "finish_ms": 136.20950002223253,
+            "replay_ms": 25.84189997287467
+          }
+        ],
+        "mid": [
+          284,
+          681,
+          20,
+          60
+        ],
+        "before": [
+          284,
+          681,
+          20,
+          60
+        ],
+        "after": [
+          286,
+          693,
+          0,
+          0
+        ]
+      }
+    ]
+  }
+}

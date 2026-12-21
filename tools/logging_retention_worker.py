@@ -1,0 +1,124 @@
+"""One guarded attribution archive day per invocation. Read-only by default."""
+import json
+import os
+
+import boto3
+from botocore.config import Config
+import psycopg
+from psycopg.rows import dict_row
+
+from logging_attribution_archive import (
+    operation_catalog,
+    prepare,
+    retire_batches,
+    verify_manifest,
+)
+from logging_compression_worker import Guard, Deferred
+from logging_regulatory_export_worker import _read_s3_parquet_rows
+
+
+def run(db, client, bucket, guard, *, apply=False, retention_days=60, after=None):
+    if retention_days < 60 or not db.autocommit:
+        raise ValueError("retention or transaction mode")
+    with db.transaction():
+        db.execute("SET LOCAL TIME ZONE 'UTC'")
+        db.execute("SET LOCAL lock_timeout='2s'")
+        if not db.execute("SELECT pg_try_advisory_xact_lock(277,311) ok").fetchone()[
+            "ok"
+        ]:
+            return {"status": "BUSY"}
+        if db.execute("SELECT pg_is_in_recovery() standby").fetchone()["standby"]:
+            return {"status": "STANDBY"}
+        if not db.execute("SELECT log_economy.lock_retention_if_clear() ok").fetchone()[
+            "ok"
+        ]:
+            return {"status": "HELD"}
+        row = db.execute(
+            """
+            SELECT c.op_date FROM log_economy.cold_archive_export c
+            JOIN log_economy.resource_retired_week w
+              ON w.week_start=date_trunc('week',c.op_date)::date
+            WHERE c.dataset='resource_operation'
+              AND c.op_date < (now() AT TIME ZONE 'UTC')::date-%s
+              AND (%s::date IS NULL OR c.op_date>%s::date)
+              AND EXISTS (SELECT FROM log_economy.resource_operation o
+                  JOIN log_economy.settlement_event_attribution a USING(operation_id)
+                  WHERE o.op_date=c.op_date AND o.created_at<now()-%s*interval '1 day'
+                  AND NOT EXISTS (SELECT FROM log_economy.profile_command_receipt r WHERE r.operation_id=o.operation_id))
+            ORDER BY c.op_date LIMIT 1""",
+            (retention_days, after, after, retention_days),
+        ).fetchone()
+        day = row["op_date"] if row else None
+        result = dict(day=day.isoformat() if day else None, removed=0, members=0)
+        if not apply:
+            return dict(result, status="PREVIEW")
+        guard.batch_size()
+        if day:
+            if not db.execute(
+                "SELECT pg_try_advisory_xact_lock(hashtextextended('attribution:'||%s,277)) ok",
+                (day.isoformat(),),
+            ).fetchone()["ok"]:
+                return dict(result, status="BUSY")
+            archive = operation_catalog(db, day)
+            verify_manifest(client, bucket, day, archive)
+            rows, digest = _read_s3_parquet_rows(client, bucket, archive["object_key"])
+            operations = {r["operation_id"]: r for r in rows}
+            if (
+                digest != archive["file_sha256"]
+                or len(rows) != archive["row_count"]
+                or len(operations) != len(rows)
+            ):
+                raise ValueError("OPERATION_ARCHIVE_INVALID")
+            guard.batch_size()
+            details = prepare(db, client, bucket, day, operations, retention_days)
+            guard.batch_size()
+            result["removed"] = retire_batches(
+                db, details, operations, retention_days, restricted=True
+            )
+        result["members"] = db.execute(
+            """
+            SELECT log_economy.prune_retired_export_members(
+              (clock_timestamp() AT TIME ZONE 'UTC')::date-7,5000) result"""
+        ).fetchone()["result"]["deleted_rows"]
+        return dict(
+            result, status="RETAINED" if day and not result["removed"] else "PASS"
+        )
+
+
+def main():
+    endpoint = os.environ["C277_S3_ENDPOINT"]
+    bucket = os.environ["C277_COLD_BUCKET"]
+    dsn = os.environ["C277_RETENTION_DSN"]
+    if not endpoint.startswith("https://") or not bucket or not dsn:
+        raise ValueError("configuration")
+    client = boto3.client(
+        "s3",
+        endpoint_url=endpoint,
+        config=Config(connect_timeout=5, read_timeout=20, retries={"max_attempts": 2}),
+    )
+    with psycopg.connect(
+        dsn,
+        autocommit=True,
+        row_factory=dict_row,
+        connect_timeout=5,
+        options="-c statement_timeout=60000 -c idle_in_transaction_session_timeout=90000",
+    ) as db:
+        return run(
+            db,
+            client,
+            bucket,
+            Guard(),
+            apply=os.getenv("C277_RETIRE_ATTRIBUTION") == "1",
+            retention_days=int(os.getenv("C277_RETENTION_DAYS", "60")),
+            after=os.getenv("C277_AFTER_DAY") or None,
+        )
+
+
+if __name__ == "__main__":
+    try:
+        print(json.dumps(main()))
+    except Deferred:
+        print(json.dumps({"status": "DEFER_CPU"}))
+    except Exception as error:
+        print(json.dumps({"status": "FAILED", "error": type(error).__name__}))
+        raise SystemExit(1)

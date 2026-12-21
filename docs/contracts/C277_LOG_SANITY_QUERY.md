@@ -1,6 +1,193 @@
 # C277 — Log, Sanity Check and Query
 
-Version: 1.157.0 | Status: IN_PROGRESS | Updated: 2026-12-15
+Version: 1.188.2 | Status: IN_PROGRESS | Updated: 2026-12-21
+
+## P3.9.6 Settlement profiling and transaction cost
+
+Measure first settlement separately from receipt replay on disposable nodes.
+No changes to client payload, offline recovery, persisted schema, reward validation or ledger atomicity.
+Keep version checks, scope validation and replay on concurrent settlement.
+
+## P3.9.4 Saturation and recovery verification
+
+[Isolated measurements](../reports/C277_P394_20261221.md) cover whole-host CPU pressure,
+lost campaign replies and fresh login. Latency and sweep failures block capacity sign-off.
+No change to runtime, receipt format, or reward semantics.
+
+## P3.9.3 CPU pressure and uncertain campaign commands
+
+Within the same authenticated context the client keeps pending start IDs per stage,
+difficulty, hero and catalog version. One delayed retry is allowed on missing transport
+response only, using the original command. A distinct intent cannot claim an active run.
+Exact replay still checks the SQL receipt before the early active-run rejection.
+Settlement and final pouch retries preserve their run and report. No new schema or RPC.
+Scheduled data_center backups use one process at low priority with bounded CPU admission.
+[Measurements and limits](../reports/C277_P393_20261221.md).
+
+## P3.9.2 transaction and catalog initialization
+
+Optional migration 371 preserves the command signature, lock, command digest and both replay
+lookups. A new command uses the hydrated snapshot returned by start_session and metadata from
+UPDATE RETURNING. The trusted run may supply a wave reference. SQL checks the reference against
+the receipt and immutable catalog. Older planners retain response parsing. Only the progression
+row of game_config is used in the static bundle. Build default level-one hero states on demand.
+No new runtime role or worker. [Load and recovery report](../reports/C277_P392_20261221.md).
+
+## P3.9.1 static hero and equipment cache
+
+For the configured stage only, cache validated static definitions and skills by exact catalog
+stamp, hero and equipment type. At most 16 slots per node, TTL 180 seconds. No instance,
+rolled stats, level, durability or player keys are shared. Recompute dynamic JSONB size per
+request and preserve the 524288-byte bound, SQL validation and replay format. No new
+worker, DB role, migration or RPC. [Combined measurements](../reports/C277_P391_20261221.md).
+
+## P3.9 node-local static campaign waves
+
+C277_PREWARM_STAGE_ID selects one stage per node. After successful compilation, share only
+the static wave and reward base for 180 seconds per catalog stamp, stage and difficulty.
+Build the run ID, seed, player data and settlement inputs on every start. Preserve the
+524288-byte check, commit validation and replay format. Cache misses use the existing compiler.
+[Benchmark and rollout limits](../reports/C277_P39_20261221.md).
+
+## P3.8.5 snapshot pack contention
+
+Optional staging pre-registration verifies approved static pack digests and target card content.
+Each operation is idempotent and transactional. Keep the P3.8.4 runtime, schema, replay and
+commit checks. No new worker, RPC or grants. Lazy atlas decoding remains experimental.
+[Timing and operational limits](../reports/C277_P385_20261221.md).
+
+## P3.8.4 boot cache and immutable catalogs
+
+Publish static catalog text only at boot with a 180 second node-local lifetime.
+A new JS VM must check the database stamp before using it. The VM TTL remains 2 seconds.
+Optional C277_PREWARM_STAGE_ID selects one stage for preloading. The skill and non-VIP
+feature groups are loaded in the same SQL snapshot, decoded on demand. Migration 370
+only changes intermediate JSONB allocation. The existing packed format, replay and
+commit checks are unchanged. [Report](../reports/C277_P384_20261221.md).
+
+## P3.8.3 catalog load and commit concurrency
+
+Use JSON aggregation for the transport envelope. The roadmap hash retains its canonical JSONB
+encoding. Load only the version projection of enemy_catalog_state. Keep stamp dependencies and
+TTL unchanged. A failed forced refresh cannot grant another TTL hit to the previous catalog.
+No schema, replay, transaction or RPC changes. [Evidence](../reports/C277_P383_20261221.md).
+
+## P3.8.2 start_stage preparation and commit
+
+The cached campaign path reads the original profile, run, pouch, heroes and inventory together.
+The planner mutates a private copy of the profile. Domain projection is reused within this request.
+Wave count and EXP use the same stage waves as the stamped catalog. The internal serialized
+response can be passed to the existing SQL transaction. Version checks, replay and RPC schema
+remain unchanged. No additional player cache or database migration.
+[Paired benchmark](../reports/C277_P382_20261221.md).
+
+## P3.8.1 start_stage snapshot sizing
+
+Preserve the 524288-byte JSONB limit, UTF-8 validation, separator accounting and exponent expansion.
+Only disposable benchmark bundles expose nested timing data. No changes to RPC payloads, replay keys,
+storage or settlement. [Results and open latency gate](../reports/C277_P38_20261221.md).
+
+## P3.7 continuous workload
+
+Use disposable loopback S3 and PostgreSQL only. Run the actual cold archive worker on synthetic closed UTC days during gameplay, verify manifests and Parquet, run physical full/incremental backups and verify named PITR on an isolated socket. No live data mutations, RPC or retention changes.
+
+## P3.7 - Isolated load measurement
+
+Disposable database and two loopback Nakama nodes only. Use synthetic identities. Measure connected WebSockets separately from active Legend runs, replay consistency, server CPU, memory, WAL and I/O. Report aggregate results only. No RPC, retention or offline behavior change.
+
+## P3.6 - Backup and WAL capacity
+
+Block incremental and bundling are opt-in. The offline lifecycle proposal is scoped to the
+backup prefix and leaves current objects and evidence intact. No RPC or retention cutover.
+[Restore results and capacity](../reports/C277_P36_20261221.md).
+
+## P3.5 - Pending ledger index and local worker activation
+
+Local Windows ColdArchive and the LocalOps cold stage use the same advisory lock and CPU thresholds.
+Linux production activation is separate. The optional maintenance SQL replaces only the pending
+ledger_id index with a partial op_date index. Claim ordering, ownership, unique constraints and
+foreign keys stay intact. See [P3.5](../reports/C277_P35_20261221.md).
+
+## P3.4 - Optional cold compression timer
+
+One session lock (277034), one closed UTC day per dataset per invocation.
+Read and encode in batches of 64 or 16 at host CPU >=60%. Defer at >=75%.
+Verify both Parquet and manifest before catalog registration. No source pruning,
+receipt changes or RPC changes. Production disabled pending load and restore validation.
+See [measurements](../reports/C277_P34_20261221.md).
+
+## P3.3 - Reuse immutable snapshot inputs
+
+Migration 369 keeps the JSONB schemas and both register_*_catalog(jsonb) interfaces.
+When c277.reuse_snapshot_catalog=on, look up the digest before writing. A hit requires equal content.
+A miss still uses the existing constraints and unique key. Concurrent conflicts are rechecked against the stored document.
+No local fallback, no changes to hydration, archive format, RPC or gameplay. Disable via off.
+
+## P3.2 - Single insert for profile operations
+
+Migration 368 keeps profile RPC input, receipt format and existing row schema. For commands with
+asset changes the opt-in path passes command_digest to the internal ledger writer. Operation fingerprint,
+transaction, locks, ledger rules, atomic receipt and replay checks remain mandatory. No offline fallback.
+Enable only with c277.insert_command_hash=on and EXECUTE on the new invoker helper.
+Default and rollback use the prior path, including the existing null-only hash update.
+
+## P3.1 - Settlement attribution retention
+
+No gameplay RPC or client payload change. Migration 367 adds an archive catalog keyed by UTC operation day.
+The maintenance worker may opt in with C277_RETIRE_ATTRIBUTION=1 after policy approval.
+Default off. Require a retired ledger week, at least 60 days and the configured longer floor,
+no open hold, verified operation Parquet and manifest, and full readback of the linked attribution
+Parquet and manifest. Schema v1 stores operation_id, plans_json and applied_json as strings.
+The manifest binds day, count, key, digest and the exact operation archive digest.
+read_attribution_day returns validated rows keyed by operation ID. Missing, stale or inconsistent evidence
+aborts retirement. Delete detail and operation in one savepoint with the existing retired key trigger.
+Retain all archive objects, their catalog and retired keys when disabling further cleanup.
+
+## Sealed batch experiment (2026-12-21)
+
+[Isolated measurements](../reports/C277_P25_20261221.md) cover restore, replay and capacity sensitivity.
+Retain the current hot schema and retention policy. The measured candidate groups terminal match data
+and event attribution separately by user, scope and UTC day. It does not change the gameplay RPC contract.
+
+## Match archive validation experiment (2026-12-21)
+
+Measure index use and validate exact reconstruction of snapshots on disposable databases.
+A compact v3 snapshot requires its immutable pack and roadmap. Never substitute current config
+when the archived dependency is absent. No production index, RPC, WAL or cleanup changes.
+
+## Shared profile experiment (2026-12-21)
+
+On isolated copies only, compare packed use_consumable with sharing sweep alone or a stable subset
+of progression fields through the existing content-addressed mail catalog. Keep historical resources
+and the rest of the response local to the receipt. Preserve JSON, original command hash and the existing
+mail reader. Disable the new writer before rollback and retain decoding and reference cleanup.
+No RPC or offline behavior changes.
+
+## Export member metadata experiment (2026-12-21)
+
+Disposable copies only. Keep batch ID, ledger identity, owner, scope and payload SHA-256. Verify archived
+object, manifest, checksum, key set and owner before removing a shadow payload. Missing evidence, duplicate
+batches, holds or quarantine block cleanup. Query and compact through a verified adapter. Do not change
+the operational SQL retention guards, RPCs, authorization or online-only requirements.
+
+## Pouch storage experiment (2026-12-21)
+
+Clone only. Reserve and close reference one compressed JSONB inventory by the existing close operation
+key derived from account, character scope, mode, run and phase. Close can store final length and an
+ordered array of zero-based replacement positions. Missing base on write or larger encoding uses
+the standalone format. Missing or corrupt referenced data on read must fail closed. No API, hash,
+offline or reward change. Disable the experimental writer first and retain the decoder and reference
+cleanup until all references expire. No automatic production schema installation.
+
+## Receipt compression experiment (2026-12-21)
+
+Migration 366 keeps migration 357 sources enabled. Additional sources require an explicit DBA row in
+`log_economy.receipt_compression_source(source text primary key)`. An empty table is the default.
+The experiment uses the existing packed_result format only for a JSONB datum of at least 1024 bytes
+when the encoded payload saves more than 100 bytes. No change to request, response, command hash,
+scope, replay, export contract or the online-only requirement. Stop future compression for an
+experimental source by removing its policy row. Keep both legacy and packed readers during rollback.
+No automatic backfill or pruning is authorized by this migration.
 
 ## Tower and Tribulation wave observations (2026-12-15)
 
@@ -2312,6 +2499,45 @@ fences mutation. The client performs no local debit on failure.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.188.2 | 2026-12-21 | P3.12.1 reuse committed hero/inventory/meridian values for leaderboard scoring, trace Nakama VM acquisition and SQL intervals at 75 active players. No client wire change. Independent 30–60 minute run remains open. |
+| 1.188.1 | 2026-12-21 | P3.12 isolated capped soak with per-minute telemetry, concurrent backup, archive and PITR. |
+| 1.188.0 | 2026-12-21 | P3.11 opt-in block history, bounded attribution maintenance, compact storage and lifecycle rehearsal. Preserve holds, replay and PITR. |
+| 1.187.5 | 2026-12-21 | P3.10 disposable retention and backup drills, calendar capacity evidence and high-water limits. No runtime or production policy change. |
+| 1.187.4 | 2026-12-21 | Read immutable encounter packs as JSON text. Keep ownership, expiry, content and stage checks. |
+| 1.187.3 | 2026-12-21 | Index arc modes and clear history per reconciliation, preserving catalog order and legacy repair. |
+| 1.187.2 | 2026-12-21 | Measure RPC segments, project start receipts as text and read server preferences with the server list. Campaign leaderboards may request score and winner only. Wire format unchanged. |
+| 1.187.1 | 2026-12-21 | Validate sweep daily progress on CRLF metadata definitions and test bounded runtime pools. |
+| 1.187.0 | 2026-12-21 | P3.9.6 settlement phase timing and SQL read optimization. |
+| 1.186.0 | 2026-12-21 | P3.9.5 isolated 50/100 actor trials with 500 sockets, identical maintenance schedules and dispatch timing. No RPC or runtime changes. |
+| 1.185.1 | 2026-12-21 | Benchmark 30 Legend accounts at 200 and 500 background sockets with scheduled backups. No runtime or wire changes. |
+| 1.185.0 | 2026-12-21 | Host saturation and Godot recovery probes |
+| 1.184.0 | 2026-12-21 | Scoped transport replay, early active-run check, single encounter resolution and backup admission. |
+| 1.183.0 | 2026-12-21 | Single hydration on new start commands, wave reference hints and mixed-load validation. |
+| 1.182.0 | 2026-12-21 | Bounded static hero and equipment cache, snapshot size accounting and combined CPU/GC benchmark. |
+| 1.181.0 | 2026-12-21 | Node-local static waves for the selected stage and synchronized snapshot profiling. |
+| 1.180.0 | 2026-12-21 | Staging preload of approved snapshot packs and target cards, synchronized RPC timing. |
+| 1.179.0 | 2026-12-21 | Node-local boot cache, grouped catalog decode, optional compact pack trigger and roadmap pre-registration. |
+| 1.178.0 | 2026-12-21 | Streamlined catalog JSON and concurrent transaction profiling. |
+| 1.177.0 | 2026-12-21 | Reuse request-local start inputs, catalog wave data and encoded response. |
+| 1.176.0 | 2026-12-21 | Faster snapshot byte accounting and nested start_stage benchmark. |
+| 1.175.0 | 2026-12-21 | P3.7 continuous load with local S3 and pgBackRest. |
+| 1.174.0 | 2026-12-21 | P3.7 isolated mixed-load benchmark. |
+| 1.173.0 | 2026-12-21 | Optional block backup, PITR drill and version-aware capacity projection. |
+| 1.172.0 | 2026-12-21 | Local guarded cold archive enabled. Optional pending ledger date index and rollback. |
+| 1.171.0 | 2026-12-21 | Optional CPU-aware cold export timer and separate database grants. |
+| 1.170.0 | 2026-12-21 | Opt-in lookup before registration for immutable pack and roadmap. |
+| 1.169.0 | 2026-12-21 | Opt-in command hash assignment on initial profile operation insert. |
+| 1.168.0 | 2026-12-21 | Opt-in settlement attribution archive, guarded retirement and recovery. |
+| 1.167.0 | 2026-12-21 | Indexed JSON batches on isolated copies, replay and rollback fixture. |
+| 1.166.0 | 2026-12-21 | Paired sealed-row sizing and lookup cost on isolated shadow tables. |
+| 1.165.0 | 2026-12-21 | Clone-only event plan normalization and rollback measurements. |
+| 1.164.0 | 2026-12-21 | Isolated capacity and retention benchmark. |
+| 1.163.0 | 2026-12-21 | Match archive dependency and index audit. |
+| 1.162.0 | 2026-12-21 | Clone-only shared profile fields and concurrency trial. |
+| 1.161.0 | 2026-12-21 | Clone-only verified export member metadata read and compaction trial. |
+| 1.160.0 | 2026-12-21 | Clone-only ordered inventory delta and reference lifecycle trial. |
+| 1.159.0 | 2026-12-21 | P0.2 opt-in source policy for the existing receipt codec. Writer default unchanged. |
+| 1.158.0 | 2026-12-21 | P0.1 isolated SQL receipt baseline with synthetic inputs, WAL, CPU, latency and relation sizes. No RPC or gameplay changes. |
 | 1.157.0 | 2026-12-15 | Add optional bounded Tower and Tribulation wave reports to the existing settlement RPC. Keep observations separate from rewards. |
 | 1.156.8 | 2026-12-15 | Verify compressed receipt JSON and aggregate sizes on demand. Measure match receipt coverage and align the isolated server fixture with admission queries. |
 | 1.156.7 | 2026-12-15 | Reject an ineligible explicit VIP event claim before planning grants for a ledger operation, matching 277_event_claims.sql. Existing receipts still replay first. Flag-off track selection is unchanged. |

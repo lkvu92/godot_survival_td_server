@@ -3,6 +3,7 @@
   "scope": "real start preparation and snapshot compiler in Node; no session commit or live cutover",
   "checks": [
     "actual_admission_and_coherent_snapshot_form_read_only_cas_bundle_with_frozen_projections",
+    "request_local_inputs_preserve_original_and_recheck_pouch_on_next_start",
     "spending_from_full_sets_regen_clock_in_the_atomic_start_plan",
     "committed_receipt_precedes_all_admission_source_and_snapshot_reads",
     "disabled_feature_does_not_prepare_or_read_sources",
@@ -12,17 +13,17 @@
     "wave_content_change_between_admission_and_snapshot_fails_closed"
   ],
   "source_sha256": {
-    "nakama/data/modules/build/resource_rpc.js": "d0aa760712d034be5299378e74a4c6215bb09c925dfcc5147a7f9e832f01121d",
-    "nakama/data/modules/build/progression_rpc.js": "131ee9aa68a86ff0a52176925835539e4c35452118f528773a96413ea65fafc3",
+    "nakama/data/modules/build/resource_rpc.js": "f3a1276d403f024922cd3bda5e4d49fbf3885956b42e960ac158cde4ea55e7c7",
+    "nakama/data/modules/build/progression_rpc.js": "259d3f900fd26fb15ed66455f6e89f383050febdb33200a26855d64da57aa7b7",
     "nakama/data/modules/build/config_rpc.js": "7507931332139badca38e29785badac20958baf28d0c3a88cf1494a54b110a33",
     "nakama/data/modules/build/spirit_root_rpc.js": "2df2eb176603f2c97edb8a6a1f93cd5bf9674b4dfadcc4939b621900dad4f801",
     "nakama/data/modules/build/combat_power.js": "6fe16778494720e253a84ada6d96c7d5b0310225eed8dad3cc21e069c72505ec",
     "nakama/data/modules/build/enemy_catalog_rpc.js": "53e328a069f2ab15883dd4ddbe8742f722dc7675f99c967b70d2ebd8652afcc0",
     "nakama/data/modules/build/sweep_rpc.js": "2c96a78ec418123392eeda903b1e0ec0309b5752d10b62fe0557f45208149584",
-    "nakama/data/modules/resource_rpc.ts": "41f6cc836057360284bf3d1cb597c5e9837a15291d1a43756d1e0861a92bfe45",
-    "tests/test_logging_campaign_start_prepare.cjs": "973fee41fcec2f5ce489bfc03b679701efbb1ea42da0947c118562cc092d786c",
+    "nakama/data/modules/resource_rpc.ts": "27a44ffc87722a463026c8f4656a9dd324d7dc17fb530470da48081cf9598125",
+    "tests/test_logging_campaign_start_prepare.cjs": "a7568b6d2b4c7c22d1358e7c79595158eebae311b80d8d09eaf7384fb5b58631",
     "tests/fixtures/c277_campaign_snapshot.cjs": "4fe4e5342b3e626ab2be7c98ecfa014bcf79a87829a2f27fd0d92b5256428f5d",
     "tests/fixtures/c277_campaign_loadout.cjs": "89ef1eb86868d58fda1e9e4acbf5a540864116f1949e874c8f582e7b551bb85d",
-    "data/progression.json": "efe369fddeb38bedf815f5f265ef0d8d7724cfc2b25e3ec823846deef64cddf0"
+    "data/progression.json": "8eef3acdfeeb8fbbbaf5357242d9703761aa032f0e621fc6b30270df8c3df8e2"
   }
 }

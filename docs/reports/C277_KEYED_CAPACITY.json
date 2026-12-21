@@ -1,0 +1,153 @@
+{
+  "note": "Illustrative only. Constant disk factor, 1 day before sealing, no extra maintenance WAL or migration space included.",
+  "ratio": {
+    "match_session": 0.3487889097648911,
+    "settlement_event_attribution": 0.15462858465723298
+  },
+  "rows": [
+    {
+      "peak": 500,
+      "day": 30,
+      "down": 0,
+      "ssd": 41.464,
+      "s3": 37.811,
+      "ssd_margin": 78.536,
+      "s3_margin": 162.189
+    },
+    {
+      "peak": 500,
+      "day": 30,
+      "down": 1,
+      "ssd": 45.166,
+      "s3": 38.009,
+      "ssd_margin": 74.834,
+      "s3_margin": 161.991
+    },
+    {
+      "peak": 500,
+      "day": 90,
+      "down": 0,
+      "ssd": 65.633,
+      "s3": 63.5,
+      "ssd_margin": 54.367,
+      "s3_margin": 136.5
+    },
+    {
+      "peak": 500,
+      "day": 90,
+      "down": 1,
+      "ssd": 69.829,
+      "s3": 64.095,
+      "ssd_margin": 50.171,
+      "s3_margin": 135.905
+    },
+    {
+      "peak": 500,
+      "day": 365,
+      "down": 0,
+      "ssd": 92.361,
+      "s3": 114.01,
+      "ssd_margin": 27.639,
+      "s3_margin": 85.99
+    },
+    {
+      "peak": 500,
+      "day": 365,
+      "down": 1,
+      "ssd": 96.558,
+      "s3": 114.605,
+      "ssd_margin": 23.442,
+      "s3_margin": 85.395
+    },
+    {
+      "peak": 500,
+      "day": 730,
+      "down": 0,
+      "ssd": 127.838,
+      "s3": 181.051,
+      "ssd_margin": -7.838,
+      "s3_margin": 18.949
+    },
+    {
+      "peak": 500,
+      "day": 730,
+      "down": 1,
+      "ssd": 132.034,
+      "s3": 181.646,
+      "ssd_margin": -12.034,
+      "s3_margin": 18.354
+    },
+    {
+      "peak": 1000,
+      "day": 30,
+      "down": 0,
+      "ssd": 62.929,
+      "s3": 65.622,
+      "ssd_margin": 57.071,
+      "s3_margin": 134.378
+    },
+    {
+      "peak": 1000,
+      "day": 30,
+      "down": 1,
+      "ssd": 70.331,
+      "s3": 66.018,
+      "ssd_margin": 49.669,
+      "s3_margin": 133.982
+    },
+    {
+      "peak": 1000,
+      "day": 90,
+      "down": 0,
+      "ssd": 111.265,
+      "s3": 117.0,
+      "ssd_margin": 8.735,
+      "s3_margin": 83.0
+    },
+    {
+      "peak": 1000,
+      "day": 90,
+      "down": 1,
+      "ssd": 119.658,
+      "s3": 118.19,
+      "ssd_margin": 0.342,
+      "s3_margin": 81.81
+    },
+    {
+      "peak": 1000,
+      "day": 365,
+      "down": 0,
+      "ssd": 164.723,
+      "s3": 218.02,
+      "ssd_margin": -44.723,
+      "s3_margin": -18.02
+    },
+    {
+      "peak": 1000,
+      "day": 365,
+      "down": 1,
+      "ssd": 173.116,
+      "s3": 219.21,
+      "ssd_margin": -53.116,
+      "s3_margin": -19.21
+    },
+    {
+      "peak": 1000,
+      "day": 730,
+      "down": 0,
+      "ssd": 235.676,
+      "s3": 352.102,
+      "ssd_margin": -115.676,
+      "s3_margin": -152.102
+    },
+    {
+      "peak": 1000,
+      "day": 730,
+      "down": 1,
+      "ssd": 244.069,
+      "s3": 353.291,
+      "ssd_margin": -124.069,
+      "s3_margin": -153.291
+    }
+  ]
+}

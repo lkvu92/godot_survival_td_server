@@ -1,0 +1,463 @@
+{
+  "limits": [
+    {
+      "Memory": 6442450944,
+      "MemorySwap": 6442450944,
+      "NanoCpus": 4000000000
+    },
+    {
+      "Memory": 2726297600,
+      "MemorySwap": 2726297600,
+      "NanoCpus": 2000000000
+    },
+    {
+      "Memory": 2726297600,
+      "MemorySwap": 2726297600,
+      "NanoCpus": 2000000000
+    }
+  ],
+  "samples": [
+    {
+      "time": "2026-12-21T13:44:43.063306+00:00",
+      "db_bytes": 52173847,
+      "pg_wal_bytes": 83886080,
+      "wal_records": 142357,
+      "wal_bytes": 46391866,
+      "locks": 0,
+      "sessions": 14,
+      "active": 0,
+      "deadlocks": 0,
+      "temp_bytes": 0,
+      "rollbacks": 11,
+      "matches": 0,
+      "ledger": 450,
+      "archived": 3,
+      "failed": 0,
+      "cpu_stat": [
+        {
+          "nr_periods": 104,
+          "nr_throttled": 0,
+          "throttled_time": 0
+        },
+        {
+          "nr_periods": 68,
+          "nr_throttled": 2,
+          "throttled_time": 3354200
+        },
+        {
+          "nr_periods": 73,
+          "nr_throttled": 1,
+          "throttled_time": 5539500
+        }
+      ]
+    },
+    {
+      "time": "2026-12-21T13:45:08.65084+00:00",
+      "db_bytes": 60824599,
+      "pg_wal_bytes": 100663667,
+      "wal_records": 208770,
+      "wal_bytes": 59594554,
+      "locks": 0,
+      "sessions": 14,
+      "active": 2,
+      "deadlocks": 0,
+      "temp_bytes": 0,
+      "rollbacks": 14,
+      "matches": 681,
+      "ledger": 1005,
+      "archived": 7,
+      "failed": 0,
+      "cpu_stat": [
+        {
+          "nr_periods": 355,
+          "nr_throttled": 0,
+          "throttled_time": 0
+        },
+        {
+          "nr_periods": 281,
+          "nr_throttled": 9,
+          "throttled_time": 8022400
+        },
+        {
+          "nr_periods": 298,
+          "nr_throttled": 7,
+          "throttled_time": 16274500
+        }
+      ]
+    },
+    {
+      "time": "2026-12-21T13:45:34.061557+00:00",
+      "db_bytes": 65174551,
+      "pg_wal_bytes": 100663667,
+      "wal_records": 259938,
+      "wal_bytes": 68236307,
+      "locks": 0,
+      "sessions": 14,
+      "active": 4,
+      "deadlocks": 0,
+      "temp_bytes": 0,
+      "rollbacks": 14,
+      "matches": 787,
+      "ledger": 1707,
+      "archived": 7,
+      "failed": 0,
+      "cpu_stat": [
+        {
+          "nr_periods": 610,
+          "nr_throttled": 0,
+          "throttled_time": 0
+        },
+        {
+          "nr_periods": 535,
+          "nr_throttled": 16,
+          "throttled_time": 21118300
+        },
+        {
+          "nr_periods": 552,
+          "nr_throttled": 16,
+          "throttled_time": 69685200
+        }
+      ]
+    },
+    {
+      "time": "2026-12-21T13:45:59.485304+00:00",
+      "db_bytes": 69614615,
+      "pg_wal_bytes": 100663667,
+      "wal_records": 312794,
+      "wal_bytes": 77624120,
+      "locks": 0,
+      "sessions": 14,
+      "active": 3,
+      "deadlocks": 0,
+      "temp_bytes": 0,
+      "rollbacks": 14,
+      "matches": 893,
+      "ledger": 2412,
+      "archived": 8,
+      "failed": 0,
+      "cpu_stat": [
+        {
+          "nr_periods": 864,
+          "nr_throttled": 0,
+          "throttled_time": 0
+        },
+        {
+          "nr_periods": 790,
+          "nr_throttled": 18,
+          "throttled_time": 24697900
+        },
+        {
+          "nr_periods": 807,
+          "nr_throttled": 18,
+          "throttled_time": 74413900
+        }
+      ]
+    },
+    {
+      "time": "2026-12-21T13:46:24.898617+00:00",
+      "db_bytes": 72563735,
+      "pg_wal_bytes": 100663667,
+      "wal_records": 360320,
+      "wal_bytes": 85778173,
+      "locks": 0,
+      "sessions": 14,
+      "active": 1,
+      "deadlocks": 0,
+      "temp_bytes": 0,
+      "rollbacks": 14,
+      "matches": 998,
+      "ledger": 3140,
+      "archived": 8,
+      "failed": 0,
+      "cpu_stat": [
+        {
+          "nr_periods": 1118,
+          "nr_throttled": 0,
+          "throttled_time": 0
+        },
+        {
+          "nr_periods": 1044,
+          "nr_throttled": 26,
+          "throttled_time": 36656800
+        },
+        {
+          "nr_periods": 1061,
+          "nr_throttled": 20,
+          "throttled_time": 74939300
+        }
+      ]
+    },
+    {
+      "time": "2026-12-21T13:46:50.332944+00:00",
+      "db_bytes": 76766231,
+      "pg_wal_bytes": 100663667,
+      "wal_records": 407531,
+      "wal_bytes": 93850657,
+      "locks": 0,
+      "sessions": 14,
+      "active": 1,
+      "deadlocks": 0,
+      "temp_bytes": 0,
+      "rollbacks": 14,
+      "matches": 1105,
+      "ledger": 3834,
+      "archived": 9,
+      "failed": 0,
+      "cpu_stat": [
+        {
+          "nr_periods": 1373,
+          "nr_throttled": 0,
+          "throttled_time": 0
+        },
+        {
+          "nr_periods": 1299,
+          "nr_throttled": 29,
+          "throttled_time": 111768200
+        },
+        {
+          "nr_periods": 1315,
+          "nr_throttled": 22,
+          "throttled_time": 78912000
+        }
+      ]
+    },
+    {
+      "time": "2026-12-21T13:47:15.858859+00:00",
+      "db_bytes": 79731735,
+      "pg_wal_bytes": 100663667,
+      "wal_records": 457715,
+      "wal_bytes": 102464517,
+      "locks": 0,
+      "sessions": 14,
+      "active": 1,
+      "deadlocks": 0,
+      "temp_bytes": 0,
+      "rollbacks": 14,
+      "matches": 1211,
+      "ledger": 4541,
+      "archived": 9,
+      "failed": 0,
+      "cpu_stat": [
+        {
+          "nr_periods": 1627,
+          "nr_throttled": 0,
+          "throttled_time": 0
+        },
+        {
+          "nr_periods": 1554,
+          "nr_throttled": 32,
+          "throttled_time": 111949400
+        },
+        {
+          "nr_periods": 1570,
+          "nr_throttled": 28,
+          "throttled_time": 93882600
+        }
+      ]
+    },
+    {
+      "time": "2026-12-21T13:47:41.304745+00:00",
+      "db_bytes": 82361367,
+      "pg_wal_bytes": 100663667,
+      "wal_records": 505237,
+      "wal_bytes": 113259020,
+      "locks": 0,
+      "sessions": 14,
+      "active": 3,
+      "deadlocks": 0,
+      "temp_bytes": 0,
+      "rollbacks": 14,
+      "matches": 1317,
+      "ledger": 5246,
+      "archived": 12,
+      "failed": 0,
+      "cpu_stat": [
+        {
+          "nr_periods": 1882,
+          "nr_throttled": 0,
+          "throttled_time": 0
+        },
+        {
+          "nr_periods": 1808,
+          "nr_throttled": 37,
+          "throttled_time": 123095800
+        },
+        {
+          "nr_periods": 1826,
+          "nr_throttled": 35,
+          "throttled_time": 97716400
+        }
+      ]
+    },
+    {
+      "time": "2026-12-21T13:48:06.924717+00:00",
+      "db_bytes": 84409367,
+      "pg_wal_bytes": 100663667,
+      "wal_records": 556212,
+      "wal_bytes": 123581338,
+      "locks": 0,
+      "sessions": 14,
+      "active": 2,
+      "deadlocks": 0,
+      "temp_bytes": 0,
+      "rollbacks": 14,
+      "matches": 1423,
+      "ledger": 5940,
+      "archived": 13,
+      "failed": 0,
+      "cpu_stat": [
+        {
+          "nr_periods": 2141,
+          "nr_throttled": 0,
+          "throttled_time": 0
+        },
+        {
+          "nr_periods": 2067,
+          "nr_throttled": 50,
+          "throttled_time": 147797500
+        },
+        {
+          "nr_periods": 2084,
+          "nr_throttled": 49,
+          "throttled_time": 127348100
+        }
+      ]
+    },
+    {
+      "time": "2026-12-21T13:48:32.650504+00:00",
+      "db_bytes": 86891543,
+      "pg_wal_bytes": 100663667,
+      "wal_records": 602209,
+      "wal_bytes": 131849319,
+      "locks": 0,
+      "sessions": 14,
+      "active": 2,
+      "deadlocks": 0,
+      "temp_bytes": 0,
+      "rollbacks": 14,
+      "matches": 1531,
+      "ledger": 6638,
+      "archived": 13,
+      "failed": 0,
+      "cpu_stat": [
+        {
+          "nr_periods": 2395,
+          "nr_throttled": 0,
+          "throttled_time": 0
+        },
+        {
+          "nr_periods": 2322,
+          "nr_throttled": 62,
+          "throttled_time": 810903700
+        },
+        {
+          "nr_periods": 2339,
+          "nr_throttled": 61,
+          "throttled_time": 142323800
+        }
+      ]
+    },
+    {
+      "time": "2026-12-21T13:48:58.165217+00:00",
+      "db_bytes": 90102807,
+      "pg_wal_bytes": 100663667,
+      "wal_records": 651669,
+      "wal_bytes": 140521590,
+      "locks": 0,
+      "sessions": 14,
+      "active": 2,
+      "deadlocks": 0,
+      "temp_bytes": 0,
+      "rollbacks": 14,
+      "matches": 1637,
+      "ledger": 7346,
+      "archived": 14,
+      "failed": 0,
+      "cpu_stat": [
+        {
+          "nr_periods": 2651,
+          "nr_throttled": 0,
+          "throttled_time": 0
+        },
+        {
+          "nr_periods": 2578,
+          "nr_throttled": 73,
+          "throttled_time": 888804300
+        },
+        {
+          "nr_periods": 2595,
+          "nr_throttled": 70,
+          "throttled_time": 154592100
+        }
+      ]
+    },
+    {
+      "time": "2026-12-21T13:49:23.793379+00:00",
+      "db_bytes": 92740631,
+      "pg_wal_bytes": 100663667,
+      "wal_records": 698766,
+      "wal_bytes": 148989862,
+      "locks": 0,
+      "sessions": 14,
+      "active": 1,
+      "deadlocks": 0,
+      "temp_bytes": 0,
+      "rollbacks": 14,
+      "matches": 1744,
+      "ledger": 8065,
+      "archived": 14,
+      "failed": 0,
+      "cpu_stat": [
+        {
+          "nr_periods": 2908,
+          "nr_throttled": 0,
+          "throttled_time": 0
+        },
+        {
+          "nr_periods": 2833,
+          "nr_throttled": 83,
+          "throttled_time": 903722600
+        },
+        {
+          "nr_periods": 2850,
+          "nr_throttled": 83,
+          "throttled_time": 274165700
+        }
+      ]
+    },
+    {
+      "time": "2026-12-21T13:49:49.442012+00:00",
+      "db_bytes": 96484375,
+      "pg_wal_bytes": 100663667,
+      "wal_records": 745060,
+      "wal_bytes": 157342705,
+      "locks": 0,
+      "sessions": 14,
+      "active": 1,
+      "deadlocks": 0,
+      "temp_bytes": 0,
+      "rollbacks": 14,
+      "matches": 1850,
+      "ledger": 8785,
+      "archived": 15,
+      "failed": 0,
+      "cpu_stat": [
+        {
+          "nr_periods": 3165,
+          "nr_throttled": 0,
+          "throttled_time": 0
+        },
+        {
+          "nr_periods": 3090,
+          "nr_throttled": 90,
+          "throttled_time": 915250800
+        },
+        {
+          "nr_periods": 3108,
+          "nr_throttled": 94,
+          "throttled_time": 286860800
+        }
+      ]
+    }
+  ]
+}

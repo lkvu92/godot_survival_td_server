@@ -1,0 +1,522 @@
+{
+  "dev_count_packed_rowbytes": {
+    "attempt_meridian_unlock": [
+      50,
+      0,
+      62096
+    ],
+    "match_start": [
+      276,
+      276,
+      427910
+    ],
+    "profile_load": [
+      54,
+      0,
+      10368
+    ],
+    "tribulation_finish": [
+      4,
+      0,
+      49024
+    ],
+    "sweep_transition": [
+      136,
+      0,
+      38080
+    ],
+    "tower_daily": [
+      7,
+      0,
+      1344
+    ],
+    "upgrade_element": [
+      110,
+      0,
+      1948112
+    ],
+    "purchase_hero": [
+      5,
+      0,
+      1720
+    ],
+    "tower_finish": [
+      21,
+      0,
+      148904
+    ],
+    "use_consumable": [
+      60,
+      0,
+      1069792
+    ],
+    "tribulation_start": [
+      4,
+      0,
+      51288
+    ],
+    "upgrade_than_luan": [
+      9,
+      0,
+      105056
+    ],
+    "rename_player": [
+      2,
+      0,
+      4336
+    ],
+    "match_settle": [
+      182,
+      131,
+      142718
+    ],
+    "tower_start": [
+      23,
+      12,
+      141859
+    ],
+    "event_claim": [
+      9,
+      0,
+      121016
+    ],
+    "attempt_hero_domain_upgrade": [
+      124,
+      0,
+      169336
+    ],
+    "thien_dao_reward": [
+      1,
+      0,
+      608
+    ],
+    "checkin_claim": [
+      15,
+      0,
+      197216
+    ],
+    "combat_pouch": [
+      938,
+      653,
+      1398581
+    ],
+    "talisman_action": [
+      214,
+      0,
+      727360
+    ],
+    "talisman_cast": [
+      54,
+      0,
+      43304
+    ],
+    "admin_exp_test": [
+      2,
+      0,
+      1280
+    ],
+    "tower_prepare": [
+      23,
+      0,
+      103712
+    ],
+    "mail_claim": [
+      78,
+      78,
+      183846
+    ],
+    "purchase_stamina": [
+      17,
+      0,
+      6760
+    ],
+    "storage_transition": [
+      323,
+      0,
+      206096
+    ]
+  },
+  "image": "ttl-postgres-backrest:16.15-1",
+  "workload": "Campaign before/after release, exact Parquet recovery and hot/cold registration",
+  "relation_columns": [
+    "name",
+    "table_with_toast",
+    "indexes",
+    "total"
+  ],
+  "schema_sha256": "4dcaf94873d4e85f082d9e7c2a1cbccfada6f19b6aa64a16e46723de8daf3f20",
+  "A": {
+    "runtime": "6f8057964d784f3509f2902e30b63f715d1fd55ef185f08ac01b7572cc039975",
+    "catalog": "f7586b589884ee35e4382fc54f59c584d3e75675bb778f280c176364a04c6fc2",
+    "result": {
+      "versions": [
+        90,
+        91
+      ],
+      "archive_bytes": 25131,
+      "sidecars": {
+        "snapshot_pack_catalog": {
+          "count": 1,
+          "raw_bytes": 158367,
+          "sha256": "29a724be7a7a7c4e6a0edb497d206b6db755c0126c591dc0c79074cd722263d3"
+        },
+        "roadmap_catalog": {
+          "count": 1,
+          "raw_bytes": 32539,
+          "sha256": "9c4a0b76189620f2448b9bb23427cf616063523948e38b4d07c81c3088334b37"
+        }
+      },
+      "missing": [
+        "MATCH_PACK_UNAVAILABLE",
+        "MATCH_PACK_UNAVAILABLE",
+        "MATCH_ROADMAP_UNAVAILABLE",
+        "MATCH_ROADMAP_UNAVAILABLE"
+      ],
+      "exact_snapshots": 2,
+      "settlement_matches": 2
+    },
+    "measurements": {
+      "snapshot_pack": {
+        "bytes": 140464,
+        "trials": [
+          {
+            "trial": 0,
+            "cold": false,
+            "n": 60,
+            "net_cpu_us": 351578,
+            "gross_cpu_us": 392972,
+            "idle_cpu_us": 41394,
+            "wal": 0,
+            "p50": 6.8008000089321285,
+            "p95": 7.764599984511733,
+            "max_ms": 8.601500012446195
+          },
+          {
+            "trial": 0,
+            "cold": true,
+            "n": 20,
+            "net_cpu_us": 229278,
+            "gross_cpu_us": 270980,
+            "idle_cpu_us": 41702,
+            "wal": 602336,
+            "p50": 14.281400013715029,
+            "p95": 15.732200001366436,
+            "max_ms": 16.74970000749454
+          },
+          {
+            "trial": 1,
+            "cold": false,
+            "n": 60,
+            "net_cpu_us": 362624,
+            "gross_cpu_us": 400399,
+            "idle_cpu_us": 37775,
+            "wal": -56,
+            "p50": 6.8611000024247915,
+            "p95": 7.754300022497773,
+            "max_ms": 8.424700004979968
+          },
+          {
+            "trial": 1,
+            "cold": true,
+            "n": 20,
+            "net_cpu_us": 257856,
+            "gross_cpu_us": 294830,
+            "idle_cpu_us": 36974,
+            "wal": 609760,
+            "p50": 15.570049989037216,
+            "p95": 18.543299986049533,
+            "max_ms": 21.682399965357035
+          },
+          {
+            "trial": 2,
+            "cold": false,
+            "n": 60,
+            "net_cpu_us": 353085,
+            "gross_cpu_us": 390313,
+            "idle_cpu_us": 37228,
+            "wal": 0,
+            "p50": 6.823200004873797,
+            "p95": 7.6911000069230795,
+            "max_ms": 9.442100010346621
+          },
+          {
+            "trial": 2,
+            "cold": true,
+            "n": 20,
+            "net_cpu_us": 236785,
+            "gross_cpu_us": 276811,
+            "idle_cpu_us": 40026,
+            "wal": 612088,
+            "p50": 14.515100017888471,
+            "p95": 17.168100050184876,
+            "max_ms": 18.30649998737499
+          }
+        ]
+      },
+      "roadmap": {
+        "bytes": 28289,
+        "trials": [
+          {
+            "trial": 0,
+            "cold": false,
+            "n": 60,
+            "net_cpu_us": 59524,
+            "gross_cpu_us": 112157,
+            "idle_cpu_us": 52633,
+            "wal": 0,
+            "p50": 1.830150024034083,
+            "p95": 2.4213999859057367,
+            "max_ms": 2.7062000008299947
+          },
+          {
+            "trial": 0,
+            "cold": true,
+            "n": 20,
+            "net_cpu_us": 54539,
+            "gross_cpu_us": 92897,
+            "idle_cpu_us": 38358,
+            "wal": 82608,
+            "p50": 5.497750011272728,
+            "p95": 5.759399966336787,
+            "max_ms": 6.960300030186772
+          },
+          {
+            "trial": 1,
+            "cold": false,
+            "n": 60,
+            "net_cpu_us": 78194,
+            "gross_cpu_us": 116779,
+            "idle_cpu_us": 38585,
+            "wal": 0,
+            "p50": 2.0281500183045864,
+            "p95": 2.51429999480024,
+            "max_ms": 3.349500009790063
+          },
+          {
+            "trial": 1,
+            "cold": true,
+            "n": 20,
+            "net_cpu_us": 53911,
+            "gross_cpu_us": 93119,
+            "idle_cpu_us": 39208,
+            "wal": 85520,
+            "p50": 5.3354000265244395,
+            "p95": 6.190499989315867,
+            "max_ms": 6.345000001601875
+          },
+          {
+            "trial": 2,
+            "cold": false,
+            "n": 60,
+            "net_cpu_us": 84209,
+            "gross_cpu_us": 123315,
+            "idle_cpu_us": 39106,
+            "wal": 0,
+            "p50": 2.0622499869205058,
+            "p95": 2.695400035008788,
+            "max_ms": 3.1119000050239265
+          },
+          {
+            "trial": 2,
+            "cold": true,
+            "n": 20,
+            "net_cpu_us": 44141,
+            "gross_cpu_us": 83945,
+            "idle_cpu_us": 39804,
+            "wal": 89304,
+            "p50": 4.877450002823025,
+            "p95": 5.474900011904538,
+            "max_ms": 5.821299972012639
+          }
+        ]
+      }
+    }
+  },
+  "B": {
+    "runtime": "6f8057964d784f3509f2902e30b63f715d1fd55ef185f08ac01b7572cc039975",
+    "catalog": "f7586b589884ee35e4382fc54f59c584d3e75675bb778f280c176364a04c6fc2",
+    "result": {
+      "versions": [
+        90,
+        91
+      ],
+      "archive_bytes": 25121,
+      "sidecars": {
+        "snapshot_pack_catalog": {
+          "count": 1,
+          "raw_bytes": 158367,
+          "sha256": "29a724be7a7a7c4e6a0edb497d206b6db755c0126c591dc0c79074cd722263d3"
+        },
+        "roadmap_catalog": {
+          "count": 1,
+          "raw_bytes": 32539,
+          "sha256": "9c4a0b76189620f2448b9bb23427cf616063523948e38b4d07c81c3088334b37"
+        }
+      },
+      "missing": [
+        "MATCH_PACK_UNAVAILABLE",
+        "MATCH_PACK_UNAVAILABLE",
+        "MATCH_ROADMAP_UNAVAILABLE",
+        "MATCH_ROADMAP_UNAVAILABLE"
+      ],
+      "exact_snapshots": 2,
+      "settlement_matches": 2
+    },
+    "measurements": {
+      "snapshot_pack": {
+        "bytes": 140464,
+        "trials": [
+          {
+            "trial": 0,
+            "cold": false,
+            "n": 60,
+            "net_cpu_us": 346804,
+            "gross_cpu_us": 386766,
+            "idle_cpu_us": 39962,
+            "wal": 0,
+            "p50": 6.721749989083037,
+            "p95": 7.398799993097782,
+            "max_ms": 8.16359999589622
+          },
+          {
+            "trial": 0,
+            "cold": true,
+            "n": 20,
+            "net_cpu_us": 227979,
+            "gross_cpu_us": 267860,
+            "idle_cpu_us": 39881,
+            "wal": 602312,
+            "p50": 14.463800005614758,
+            "p95": 15.848999959416687,
+            "max_ms": 16.339799971319735
+          },
+          {
+            "trial": 1,
+            "cold": false,
+            "n": 60,
+            "net_cpu_us": 352764,
+            "gross_cpu_us": 393112,
+            "idle_cpu_us": 40348,
+            "wal": -56,
+            "p50": 6.77379997796379,
+            "p95": 8.198499970603734,
+            "max_ms": 8.850399986840785
+          },
+          {
+            "trial": 1,
+            "cold": true,
+            "n": 20,
+            "net_cpu_us": 212769,
+            "gross_cpu_us": 253644,
+            "idle_cpu_us": 40875,
+            "wal": 609784,
+            "p50": 13.529600022593513,
+            "p95": 16.057999979238957,
+            "max_ms": 17.042400024365634
+          },
+          {
+            "trial": 2,
+            "cold": false,
+            "n": 60,
+            "net_cpu_us": 353555,
+            "gross_cpu_us": 391508,
+            "idle_cpu_us": 37953,
+            "wal": 0,
+            "p50": 6.747700012056157,
+            "p95": 7.448799966368824,
+            "max_ms": 7.996800006367266
+          },
+          {
+            "trial": 2,
+            "cold": true,
+            "n": 20,
+            "net_cpu_us": 228539,
+            "gross_cpu_us": 268546,
+            "idle_cpu_us": 40007,
+            "wal": 612064,
+            "p50": 14.332799997646362,
+            "p95": 15.501399990171194,
+            "max_ms": 18.398999993223697
+          }
+        ]
+      },
+      "roadmap": {
+        "bytes": 28289,
+        "trials": [
+          {
+            "trial": 0,
+            "cold": false,
+            "n": 60,
+            "net_cpu_us": 78378,
+            "gross_cpu_us": 116817,
+            "idle_cpu_us": 38439,
+            "wal": 0,
+            "p50": 2.0285500213503838,
+            "p95": 2.5423000333830714,
+            "max_ms": 2.8645999846048653
+          },
+          {
+            "trial": 0,
+            "cold": true,
+            "n": 20,
+            "net_cpu_us": 47547,
+            "gross_cpu_us": 85998,
+            "idle_cpu_us": 38451,
+            "wal": 82608,
+            "p50": 5.029550025938079,
+            "p95": 5.40200003888458,
+            "max_ms": 6.446699961088598
+          },
+          {
+            "trial": 1,
+            "cold": false,
+            "n": 60,
+            "net_cpu_us": 74162,
+            "gross_cpu_us": 113205,
+            "idle_cpu_us": 39043,
+            "wal": 0,
+            "p50": 1.825899991672486,
+            "p95": 2.4160000029951334,
+            "max_ms": 2.6631999644450843
+          },
+          {
+            "trial": 1,
+            "cold": true,
+            "n": 20,
+            "net_cpu_us": 52184,
+            "gross_cpu_us": 87966,
+            "idle_cpu_us": 35782,
+            "wal": 85552,
+            "p50": 5.017599993152544,
+            "p95": 5.315800022799522,
+            "max_ms": 5.834300012793392
+          },
+          {
+            "trial": 2,
+            "cold": false,
+            "n": 60,
+            "net_cpu_us": 71590,
+            "gross_cpu_us": 109188,
+            "idle_cpu_us": 37598,
+            "wal": 0,
+            "p50": 1.7452500178478658,
+            "p95": 2.1099000005051494,
+            "max_ms": 2.4698000052012503
+          },
+          {
+            "trial": 2,
+            "cold": true,
+            "n": 20,
+            "net_cpu_us": 43819,
+            "gross_cpu_us": 81411,
+            "idle_cpu_us": 37592,
+            "wal": 89304,
+            "p50": 4.781399999046698,
+            "p95": 5.153999954927713,
+            "max_ms": 5.207400012295693
+          }
+        ]
+      }
+    }
+  }
+}

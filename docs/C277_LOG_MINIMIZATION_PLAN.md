@@ -5,7 +5,40 @@ Trạng thái: IN_PROGRESS / sampling, cold archive và dọn phiên mới đã 
 <a id="c277-20261221"></a>
 ## Việc tiếp theo — Đo và tối ưu dung lượng C277 (21/12/2026)
 
-**TODO · Chưa nghiệm thu.** Tiếp nối [hàng đợi 10.5](LOG_SANITY_QUERY_IMPLEMENTATION_CHECKLIST.md#105-hàng-đợi-công-việc-tiếp-theo). Mục tiêu thử nghiệm là giảm 20–35% byte dữ liệu dòng trên cùng workload. Đánh giá riêng dung lượng SSD, WAL phát sinh và S3 lưu giữ. Không cộng tỷ lệ tiết kiệm giữa các thử nghiệm có chung payload. Giữ nguyên bằng chứng tài sản, hash quyết định, audit, chi tiết bất thường và chính sách sampling.
+**Đã đo P0.1–P2.2 và đạt mục tiêu thử nghiệm byte dòng trên clone. Chưa đạt ngân sách 24 tháng.** Tiếp nối [hàng đợi 10.5](LOG_SANITY_QUERY_IMPLEMENTATION_CHECKLIST.md#105-hàng-đợi-công-việc-tiếp-theo). Mục tiêu thử nghiệm là giảm 20–35% byte dữ liệu dòng trên cùng workload. Đánh giá riêng dung lượng SSD, WAL phát sinh và S3 lưu giữ. Không cộng tỷ lệ tiết kiệm giữa các thử nghiệm có chung payload. Giữ nguyên bằng chứng tài sản, hash quyết định, audit, chi tiết bất thường và chính sách sampling.
+
+
+**[P3.12 — Đã đo tải kéo dài cục bộ, chưa nghiệm thu production](reports/C277_P312_SOAK.md)**. 500 WS nền và 50 tài khoản Legend đạt 1.250/1.250 trận trong lượt đối chứng, p95 mở/kết toán 359/238 ms. 100 tài khoản trên 500 hoặc 1.000 WS vượt CPU và độ trễ. Đã sửa chạy bù nhiều ngày S3 và xác minh 18/18 cặp trong hai lượt sau. Cần tách máy phát tải và kiểm chứng trên hai VPS thực.
+
+**[P3.12.1 — Đã đo VM và SQL riêng, còn thiếu máy phát tải riêng](reports/C277_P3121_75_GAMEPLAY.md)**. Bỏ lần đọc lại hero/inventory và kinh mạch khi cập nhật bảng xếp hạng sau commit. Mỗi lượt 75 tài khoản ngắn đạt 450/450 trận, S3 6/6 và PITR. Đo trực tiếp `rp.Get(ctx)` cho thấy p95 chờ VM khoảng 1 giây khi CPU toàn máy trên 90%; 8 VM làm p95 RPC xấu đi. Cần chạy 30–60 phút trên máy phát tải độc lập trước nghiệm thu.
+
+**[P3.11 — Đã triển khai thử nghiệm lưu trữ và chạy lại 504 kịch bản](reports/C277_P311_STORAGE.md)**. 500 CCU đỉnh, block và khóa gọn, dọn 50% attribution dự kiến 177,98 GB SSD và đỉnh 413,05 GB S3. Nếu đủ điều kiện dọn 100% thì 128,68 / 321,86 GB. Chưa bật production. Tiếp theo đo tải dài hạn trên hai VPS và kiểm chứng tốc độ dọn ngày lớn. Kiểm thử tĩnh toàn server còn vướng C306.
+
+**[P3.10 — Đã kiểm thử chu kỳ lưu trữ, chưa đạt ngân sách 24 tháng](reports/C277_P310_CAPACITY.md)**. Đã chạy hai chu kỳ 22 ngày, PITR từ bản tải lại qua S3, kiểm tra phân vùng 730 ngày và dự toán 731 ngày. Với 500 CCU đỉnh, 1.500 DAU, 20 trận tay và 120 lượt quét mỗi người mỗi ngày, kế hoạch mặc định cần 228,39 GB SSD và đỉnh 733,96 GB S3. Block giảm đỉnh S3 còn 507,58 GB. Chưa duyệt 120/200 GB cho tải này. Tiếp theo đo phân bố trận thật, xác minh tỷ lệ backup trên DB đủ lớn và tốc độ xử lý backlog trước khi quyết định ngân sách.
+
+**[P3.9.7 — Đạt tải cô lập 30, 50 và 100 tài khoản trên 500 WS](reports/C277_P397_HIGH_LOAD.md)**. Mức 100 đạt 600/600 trận, p95 mở/kết toán 246/203 ms, CPU Nakama 58,71%. Đã đối soát replay, S3, WAL và PITR. Tiếp theo đo dung lượng theo ngày và kiểm tra tải kéo dài trên hai VPS trước khi nghiệm thu production.
+
+**[P3.9.5 — 50 và 100 tài khoản trên 500 WS](reports/C277_P395_20261221.md)**. P95 kết toán vượt 500 ms từ mức 50. Lượt đối chứng 100 có 13 lỗi. Ưu tiên P3.9.6 trước nghiệm thu dung lượng.
+
+**[P3.9.4 — CPU bão hòa và khôi phục phiên](reports/C277_P394_20261221.md)**. Chưa đạt p95 mở trận. Cần truy vết SWEEP_ACTIVE và kiểm tra trên hai VPS với backup thật.
+
+**[P3.9.3 — CPU, mất phản hồi và lịch backup](reports/C277_P393_20261221.md)** — Đo trên hai node giới hạn CPU, kiểm tra lại đúng giao dịch mở trận, đóng túi, kết toán và từ chối yêu cầu khác. Giảm dựng lại dữ liệu. pgBackRest chạy một tiến trình backup ưu tiên thấp. Chưa nghiệm thu production.
+
+**[P3.9.2 — Giao dịch mở trận và tải kéo dài](reports/C277_P392_20261221.md)** — Migration 371 dùng lại snapshot đã phục dựng trong cùng giao dịch. Đo A/B trên hai node và kiểm tra gameplay cùng worker S3, pgBackRest, WAL và PITR ở cụm cô lập. Chưa nghiệm thu production.
+
+**[P3.9.1 — Nhân vật, trang bị và JSONB](reports/C277_P391_20261221.md)** — Cache định nghĩa tĩnh giữa các VM, tính riêng dung lượng dữ liệu động. Đo CPU, GC và SQL commit cùng bước đăng ký trước pack và thẻ ở cụm cô lập. Chưa nghiệm thu production.
+
+**[P3.9 — Chi phí tạo snapshot](reports/C277_P39_20261221.md)** — Đã bỏ thử nghiệm cache kích thước JSONB. Chia sẻ phần tĩnh đợt quái và phần thưởng giữa VM cùng node cho ải được chọn, đối chiếu P3.8.4 trên cùng cấu hình DB. Giữ giới hạn 512 KiB và kiểm tra lại dữ liệu từng phiên. Chưa nghiệm thu production.
+
+**[P3.8.5 — Snapshot pack và thời gian mở trận](reports/C277_P385_20261221.md)** — Đã đo riêng nạp trước pack và thẻ trên hai node cô lập. Giữ runtime P3.8.4 vì thử nghiệm giải mã từng kỹ năng tăng p95 khi cache ấm. Chưa đạt 500 ms. Cần đo tiếp economyCampaignSnapshot và thời gian chờ cấp VM trước khi triển khai production.
+
+**[P3.8.4 · Cache cấp node và roadmap](reports/C277_P384_20261221.md)** — 24/24 lần VM nạp mới dùng dữ liệu khởi động đã kiểm stamp. Vẫn vượt p95 500 ms. Ghi snapshot pack lần đầu còn chờ. Xem infra/21_C277_WORKERS.md trước canary.
+
+**[P3.8.3 · Nạp catalog và commit đồng thời](reports/C277_P383_20261221.md)** — thu gọn dữ liệu truyền và kiểm tra riêng các đợt tám tài khoản mở trận cùng lúc. Chưa nghiệm thu production.
+
+**[P3.8.2 · Đọc dữ liệu mở trận theo lô](reports/C277_P382_20261221.md)** — dùng chung dữ liệu trong một RPC, đo riêng thời gian gọi SQL commit và khởi tạo catalog. Chưa nghiệm thu production.
+
+**[P3.8.1 · Tối ưu kiểm tra kích thước snapshot](reports/C277_P38_20261221.md)** — 252/252 trận mỗi bản, trung vị p95 mở trận 633/466 ms. Chỉ 4/14 lượt dưới 500 ms. Còn mở đo đảo thứ tự tải, tách chi phí cache lạnh và kiểm tra qua Tunnel.
 
 ### Mẫu tham chiếu và giới hạn
 
@@ -20,17 +53,124 @@ Trạng thái: IN_PROGRESS / sampling, cold archive và dọn phiên mới đã 
 
 ### Trình tự thực hiện
 
-- [ ] **P0.1 · DBA và QA — Chốt đường cơ sở trước khi thay writer.** Dựng hai DB cô lập cùng phiên bản, cấu hình, dữ liệu đầu vào và trạng thái đầu kỳ. Dùng dữ liệu ẩn danh. Chạy tối thiểu ba lượt mỗi kịch bản, cùng số giao dịch và retry. Tách tải nền, migration, seed và bảo trì. Ghi số mẫu, trung vị và khoảng dao động. Chốt ngưỡng CPU, p95 ghi và replay theo SLO trước khi đánh giá.
+- [x] **P0.1 · DBA và QA — Chốt đường cơ sở trước khi thay writer.** Dựng hai DB cô lập cùng phiên bản, cấu hình, dữ liệu đầu vào và trạng thái đầu kỳ. Dùng dữ liệu ẩn danh. Chạy tối thiểu ba lượt mỗi kịch bản, cùng số giao dịch và retry. Tách tải nền, migration, seed và bảo trì. Ghi số mẫu, trung vị và khoảng dao động. Chốt ngưỡng CPU, p95 ghi và replay theo SLO trước khi đánh giá.
   - Mẫu ngày gồm 249 thể lực theo C362 và 420 thể lực theo giả định vận hành. Với 420, thử 140 trận, 20 trận + 120 lượt quét và 140 lượt quét. Tách nhóm cấp thấp, Lv50, Lv99, inventory lớn, dùng vật phẩm liên tục, bỏ trận, nhận thư lô và ngày nâng cấp nhiều.
   - Đo từng RPC bằng chênh lệch trước/sau của pg_stat_wal.wal_bytes trên cụm cô lập, trừ lượt chạy nền cùng thời lượng. Ghi checkpoint, WAL nén thực lưu, CPU và p95. Đo pg_table_size gồm TOAST, pg_indexes_size và pg_total_relation_size theo partition, tính catalog dùng chung một lần. Tách byte dòng, trang đã cấp phát và không gian tái sử dụng sau vacuum.
-- [ ] **P0.2 · Backend và DBA — Mở rộng thử nghiệm nén receipt.** Rà trigger thực chạy của [migration 357](../migrations/357_tower_talisman_receipt_compression.sql). Thử use_consumable trước, sau đó talisman_action, checkin_claim, tribulation_start và tribulation_finish. Giữ điều kiện payload từ 1.024 B và chỉ nén nếu tiết kiệm trên 100 B. Dùng migration mới, đọc được cả hai định dạng. Kiểm tra JSON, hash và replay sau giao dịch khác, retry đồng thời qua hai node, retry khác nội dung, export và prune. Đổi CPU nén/giải nén lấy mức giảm disk đo được.
-- [ ] **P1.1 · Backend và QA — Túi chiến đấu.** Lặp lại mẫu reserve/close ở đợt 2 bên dưới trên schema thật. So nén độc lập với inventory gốc + delta có thứ tự. Fallback khi thiếu base hoặc delta lớn hơn. Thử item trùng ID, đổi vị trí, instance, mất mạng, bỏ trận và prune lệch thứ tự. Kiểm số lượng hoàn, ledger, replay và giải phóng tham chiếu cuối. Tính cả chi phí đọc lại snapshot.
-- [ ] **P1.2 · Data và vận hành — Export member.** Đo backlog theo ngày, hold, quarantine, tuần đã retire và lý do chưa dọn. Ưu tiên khắc phục backlog hợp lệ trước khi đổi cấu trúc. Thử metadata + checksum trên bản sao sau khi archive verified. Cập nhật thử [reader](../tools/logging_archive_query.py) và compaction để đối chiếu tập khóa, payload và checksum. Giả lập S3 mất kết nối, thiếu object, sai hash và batch trùng. Phải chặn dọn khi thiếu bằng chứng. Đo thêm số GET, byte tải và p95 tra cứu sau khi bỏ nguồn nóng.
-- [ ] **P1.3 · Backend — Snapshot profile dùng chung.** So với P0.2 đã nén. Trên 20 receipt use_consumable, tách sweep chỉ giảm thêm khoảng 17 KB trước index. Thử nhóm trường ít đổi, giữ số dư lịch sử riêng và kiểm thử cạnh tranh tạo/xóa tham chiếu như migration 343. Bỏ phương án nếu catalog, khóa và index triệt tiêu lợi ích. Thay đổi response retry cần contract riêng.
-- [ ] **P2.1 · DBA và Backend — Snapshot trận và index.** Kiểm tra pack hiện có trước khi tách leveling. Dựng lại trận trước và sau publish sau khi phục hồi từ kho lạnh. Rà index theo truy vấn thực tế, kế hoạch thực thi và thời điểm reset thống kê. Đo p95 truy vấn CS, replay và export. Giữ ràng buộc unique chống trùng, độ bền giao dịch và khả năng khôi phục WAL.
-- [ ] **P2.2 · Vận hành và QA — Nghiệm thu dung lượng.** Thử dữ liệu trải qua ít nhất 21 ngày trên DB cô lập, theo dõi qua biên tuần và một lượt dọn đủ điều kiện. Kiểm receipt 7 ngày, phiên terminal 14 ngày, ledger theo tuần đủ tuổi, operation sau retire và export member theo guard. Đo tuổi bản ghi lâu nhất, backlog, tốc độ dọn, đỉnh disk trước dọn và mức ổn định sau dọn. Không mặc định mọi bảng biến mất sau 14 ngày.
+- [x] **P0.2 · Backend và DBA — Mở rộng thử nghiệm nén receipt.** Rà trigger thực chạy của [migration 357](../migrations/357_tower_talisman_receipt_compression.sql). Thử use_consumable trước, sau đó talisman_action, checkin_claim, tribulation_start và tribulation_finish. Giữ điều kiện payload từ 1.024 B và chỉ nén nếu tiết kiệm trên 100 B. Dùng migration mới, đọc được cả hai định dạng. Kiểm tra JSON, hash và replay sau giao dịch khác, retry đồng thời qua hai node, retry khác nội dung, export và prune. Đổi CPU nén/giải nén lấy mức giảm disk đo được.
+- [x] **P1.1 · Backend và QA — Túi chiến đấu.** Lặp lại mẫu reserve/close ở đợt 2 bên dưới trên schema thật. So nén độc lập với inventory gốc + delta có thứ tự. Fallback khi thiếu base hoặc delta lớn hơn. Thử item trùng ID, đổi vị trí, instance, mất mạng, bỏ trận và prune lệch thứ tự. Kiểm số lượng hoàn, ledger, replay và giải phóng tham chiếu cuối. Tính cả chi phí đọc lại snapshot.
+- [x] **P1.2 · Data và vận hành — Export member.** Đo backlog theo ngày, hold, quarantine, tuần đã retire và lý do chưa dọn. Ưu tiên khắc phục backlog hợp lệ trước khi đổi cấu trúc. Thử metadata + checksum trên bản sao sau khi archive verified. Cập nhật thử [reader](../tools/logging_archive_query.py) và compaction để đối chiếu tập khóa, payload và checksum. Giả lập S3 mất kết nối, thiếu object, sai hash và batch trùng. Phải chặn dọn khi thiếu bằng chứng. Đo thêm số GET, byte tải và p95 tra cứu sau khi bỏ nguồn nóng.
+- [x] **P1.3 · Backend — Snapshot profile dùng chung.** So với P0.2 đã nén. Trên 20 receipt use_consumable, tách sweep chỉ giảm thêm khoảng 17 KB trước index. Thử nhóm trường ít đổi, giữ số dư lịch sử riêng và kiểm thử cạnh tranh tạo/xóa tham chiếu như migration 343. Bỏ phương án nếu catalog, khóa và index triệt tiêu lợi ích. Thay đổi response retry cần contract riêng.
+- [x] **P2.1 · DBA và Backend — Snapshot trận và index.** Kiểm tra pack hiện có trước khi tách leveling. Dựng lại trận trước và sau publish sau khi phục hồi từ kho lạnh. Rà index theo truy vấn thực tế, kế hoạch thực thi và thời điểm reset thống kê. Đo p95 truy vấn CS, replay và export. Giữ ràng buộc unique chống trùng, độ bền giao dịch và khả năng khôi phục WAL.
+- [x] **P2.2 · Vận hành và QA — Nghiệm thu dung lượng.** Thử dữ liệu trải qua ít nhất 21 ngày trên DB cô lập, theo dõi qua biên tuần và một lượt dọn đủ điều kiện. Kiểm receipt 7 ngày, phiên terminal 14 ngày, ledger theo tuần đủ tuổi, operation sau retire và export member theo guard. Đo tuổi bản ghi lâu nhất, backlog, tốc độ dọn, đỉnh disk trước dọn và mức ổn định sau dọn. Không mặc định mọi bảng biến mất sau 14 ngày.
   - Lập kịch bản 500 và 1.000 CCU đỉnh. Dùng CCU trung bình × 24 / giờ online trung bình mỗi DAU để suy DAU. Ghi rõ giả định và kiểm tra số trận có phù hợp thời gian online. Đo tải đồng thời riêng với mô phỏng lưu trữ.
   - SSD cần tính DB nền, log nóng gồm index/TOAST, pg_wal tại chỗ, spool, bảo trì và dự phòng. S3 tính Parquet, manifest, bản chồng khi compaction, version cũ, backup và WAL nén theo thời hạn giữ riêng. Tránh cộng lại WAL thô đã phát sinh vào disk lưu giữ. Báo cáo tháng 1, 12, 24 và kịch bản worker dừng 24 giờ. Kết luận riêng cho SSD 120 GB và S3 200 GB, nêu phần dư hoặc thiếu và độ nhạy theo tỷ lệ quét.
+
+### P3.6 · Backup, WAL và S3 — 21/12/2026
+
+**[P3.7 liên tục với S3 và pgBackRest](reports/C277_P37_LIVE_20261221.md)** — Đã hoàn thành tích hợp local ngày 21/12. 432/432 trận accepted, 12 Parquet và manifest xác minh đạt, PITR đạt. P95 mở trận 688/529 ms ở 500/1.000 WS vượt 500 ms. Còn mở tối ưu PrepareStart và nghiệm thu tải dài hạn.
+
+**[P3.7 mở rộng](reports/C277_P37_PROFILE_20261221.md)** — 252/252 trận accepted, 6/12 lượt sau làm nóng vượt p95 500 ms. Tiếp theo đo sâu PrepareStart, đảo thứ tự tải và chạy dài với worker thật.
+
+**Cập nhật [P3.7](reports/C277_P37_20261221.md) ngày 21/12/2026.** Đã chạy 3 lượt mỗi mức 500/1.000 WS với 12/24 người chơi Legend riêng. 108 vòng đạt kiểm tra replay, 5/6 lượt vượt p95 mở trận 500 ms. Còn mở đo dài hạn với worker và CPU toàn máy.
+
+[P3.6](reports/C277_P36_20261221.md) đã thử PITR hai cấu hình, bổ sung theo dõi WAL và dự toán có versioning. Chưa đạt 200 GB S3. Giữ block backup tắt, chưa áp dụng lifecycle. Xem infra/22_C277_BACKUP_WAL_S3.md.
+
+### P3.5 · Index ledger — 21/12/2026
+
+[P3.5](reports/C277_P35_20261221.md) giảm 10,04% tổng byte index ledger trên mẫu. Đã kiểm tra rollback trên DB tạm. P3.4 đã chạy theo lịch dev Windows. Chưa bật production.
+
+### P3.4 · Nén nền theo tải CPU — 21/12/2026
+
+[P3.4](reports/C277_P34_20261221.md) đã có timer nén archive, role riêng và [test](../tests/test_c277_p34.py). Giữ tắt trên production đến khi đo CPU tổng, p95 và phục hồi trên staging. Xem infra/21_C277_WORKERS.md.
+
+### P3.3 · Dùng lại pack và roadmap — 21/12/2026
+
+[Phiếu đo](reports/C277_P33_20261221.md) · [trước](reports/C277_P33_BEFORE.json) · [sau](reports/C277_P33_AFTER.json) · [RPC](reports/C277_P33_RPC.json) · [test](../tests/test_c277_p33.py) · [hồi quy](reports/C277_P33_REGRESSION.json). CPU SQL khi đăng ký lại pack giảm 59,4%, roadmap giảm 58,3%. CPU tổng trung vị giảm 9,9% trong mẫu một người chơi có biến động đầu kỳ. p95 mở trận 618,75 ms vẫn vượt 500 ms nên giữ tắt. Không thay đổi retention hay dự toán.
+
+### P3.2 · Ghi hash cùng operation — 21/12/2026
+
+[Phiếu đo](reports/C277_P32_20261221.md) · [đối chứng đảo thứ tự](reports/C277_P32_PAIRED.json) · [test](../tests/test_c277_p32.py) · [retry hai node](reports/C277_P32_RPC.json). Mỗi giao dịch thay đổi tài sản qua commit_profile_operation_with_rule bớt một UPDATE. WAL ghi giảm 4,51%. CPU ghi và replay tăng 20,62% ở cụm B trong lượt xác nhận. Giữ nhánh mới tắt, đã thử hoàn tác và lỗi ghi receipt.
+
+### P3.1 · Vòng đời attribution — 21/12/2026
+
+[Triển khai và rollback](reports/C277_P31_20261221.md) · [test](../tests/test_c277_p31.py) · [benchmark](reports/C277_P31.json) · [24 tháng](reports/C277_P31_CAPACITY.json). Đã thử worker trên PostgreSQL tạm, đọc lại Parquet, kiểm khóa chống trùng, hold và FK. Lô 64 giảm CPU tác vụ bảo trì, tăng WAL khi thực sự xóa được dữ liệu. Mặc định tắt, chưa triển khai môi trường thật.
+
+### Xác nhận cuối trên clone — 21/12/2026
+
+[Phiếu thử](reports/C277_P25_20261221.md) · [phục hồi ba bảng](reports/C277_KEYED_RESTORE.json) · [phục hồi và replay hai bảng](reports/C277_KEYED_REPLAY.json) · [dự toán](reports/C277_KEYED_CAPACITY.json) · [test](../tests/test_c277_p25.py). Giữ nguyên receipt và operation. Nén theo lô phiên đã kết toán và attribution giảm **21,19%** byte dòng toàn cửa sổ hỗn hợp (60 trận và 360 lượt quét). 120/120 replay khớp với trước phục hồi. Dưới giả định thử nghiệm, SSD vẫn thiếu 7,8/115,7 GB ở 500/1.000 CCU. Chưa triển khai production.
+
+### Đọc trực tiếp phần tử trong lô — 21/12/2026
+
+[Phiếu thử](reports/C277_P25_20261221.md) · [sáu cặp](reports/C277_KEYED_16.json) · [RPC hai node](reports/C277_KEYED_RPC.json) · [test](../tests/test_c277_p25.py). Loại operation vì CPU, bỏ qua nhóm tăng kích thước. Mức giảm trên bản sao ngày hỗn hợp còn 20,11–22,68%. Đã rollback và đối soát receipt. Chưa mở rollout.
+
+### Đo theo lô sau thử nghiệm kế hoạch sự kiện — 21/12/2026
+
+[Phiếu thử](reports/C277_P24_20261221.md) · [số đo](reports/C277_BLOCK.json) · [tra cứu](reports/C277_BLOCK_READ_4.json) · [test](../tests/test_c277_p24.py). Lô 4 giảm 28,19–32,49% byte dòng ngày hỗn hợp trên bảng sao, đạt mục tiêu kích thước. Chưa đạt điều kiện triển khai vì CPU đọc tăng. Giữ nguyên writer và dự toán.
+
+### Thử nghiệm bổ sung sau P2.2 — 21/12/2026
+
+[Phiếu thử nén và dùng chung kế hoạch sự kiện](reports/C277_P23_20261221.md) · [test](../tests/test_c277_p23.py) · [số đo](reports/C277_EVENT_PLAN.json). Kiểm tra 20 trận và 120 lượt quét, thử cạnh tranh và rollback 14.600 bản ghi. Tổng byte dòng ngày giảm 3,89%, chưa đạt 20%. Dừng ở clone.
+
+### Nhật ký P2.2 — 21/12/2026
+
+[Phiếu 10.10](reports/C277_P22_20261221.md) · [test](../tests/test_c277_p22.py) · [worker](../tests/test_logging_export_worker.py) · [84 ngày](reports/C277_P22_AGE.json) · [500–1.000 CCU](reports/C277_P22_CCU.json) · [24 tháng](reports/C277_P22_CAPACITY.json). Tải hỗn hợp vượt cả hai ngân sách. Chưa có thay đổi đạt mức giảm 20–35% trên toàn workload qua đủ tiêu chí. Giữ nguyên production. Dấu tích xác nhận đã chạy thử, không cấp phép rollout.
+
+### Nhật ký P2.1 — 21/12/2026
+
+[Đối chiếu khôi phục và index](reports/C277_P21_20261221.md) · [Kiểm thử](../tests/test_c277_p21.py). Giữ nguyên index và snapshot. Dữ liệu lạnh cần cả hai catalog.
+
+### Nhật ký kiểm chứng P0.1 — 21/12/2026
+
+- Hoàn tất [tải farm](reports/C277_P01_DAY_FARM.json) 249 và 420 thể lực, 3 lượt mỗi cụm, tổng 1.338 trận. [Test đối soát](../tests/test_c277_p01_daily.py) và [tổng hợp](reports/C277_P01_DAY_SUMMARY.json) kiểm tra số phiên, operation, ledger, byte dòng và phân vị. 140 trận tăng trung vị 1.823.436/1.827.063 B dòng log_economy trên A/B. Chốt số đối chứng để thử nghiệm cô lập. Chưa được mở writer trên develop hoặc production vì SLO start còn vượt ở một số mẫu.
+
+- Lặp lại [đo từng RPC sau khi chờ thống kê](reports/C277_P01_TRACE_SUMMARY_FLUSH.json), [test](../tests/test_c277_p01_trace.py). 101/116 cặp khớp, còn 15 cặp lệch giữa pg_stat_wal và pg_walinspect. Dùng tổng record_length trong cửa sổ LSN cho so sánh từng RPC. Không dùng thống kê trễ để kết luận tiết kiệm.
+
+- Đã chạy [I/O và lock wait trên tải hỗn hợp](reports/C277_P01_DAY_MIXED_IO.json), [test theo ngày](../tests/test_c277_p01_daily.py). Không ghi nhận đợi khóa trên 100 ms. [Đo riêng CPU, WAL và thời gian từng RPC](reports/C277_P01_TRACE_SUMMARY.json), [test cửa sổ tải và nền](../tests/test_c277_p01_trace.py). Thống kê WAL khớp bản ghi thực ở 93/116 cặp cửa sổ. Không dùng pg_stat_wal riêng lẻ khi sai lệch.
+
+[Phiếu 10.10, lệnh tái lập và quyết định triển khai](reports/C277_P01_20261221.md). [Build sạch](reports/C277_P01_BUILD.json) bằng npm run build trong bản sao thư mục Nakama, SHA-256 khớp runtime dùng đo. [29 test Node liên quan](reports/C277_P01_STATIC.json) đạt. [Kiểm thử retention](../tests/test_logging_receipt_retention.py) đạt prune 7 ngày, giữ dữ liệu, replay hết hạn và khác nội dung. Bộ static đầy đủ vẫn lỗi C306.
+
+- Hoàn tất phép đo SQL riêng cho receipt trước tối ưu. [Script kiểm tra](../tools/c277_p01_sql.py) và [kết quả A/B](reports/C277_P01_SQL.json). Hai cụm PostgreSQL 16.15 dùng schema dev rỗng, cùng payload giả lập 500 item. Mỗi cụm chạy 3 lượt × (100 ghi + 100 replay), checkpoint đầu lượt. Cả 600 replay khớp JSON. Mỗi cụm có 300 receipt, 0 packed, tổng byte dòng 1.228.800 B. WAL trừ nền trung vị 624.630 B/lượt ở cả hai cụm. Trung vị p95 ghi A/B là 5,40/4,62 ms, replay 2,58/1,89 ms. Đây là INSERT và đọc lại SQL trực tiếp, chưa đo RPC, grant hoặc ledger. Các lượt tích lũy dòng. Không dùng kết quả này để nghiệm thu toàn P0.1.
+- Ngưỡng trước thử nghiệm theo [SLO dev](C277_DEV_ACCEPTANCE.md) cho cả ghi và replay tài sản p95/p99 ≤ 250/500 ms, Campaign ≤ 500/1.000 ms. Hồi quy không vượt max(1,2 × baseline, baseline + 25 ms). Tạm đặt trần CPU ròng mỗi giao dịch tăng 20% trên cùng tải cho thử nghiệm nội bộ vì bảng SLO chưa quy định CPU. Dừng mở rộng nếu vượt ngưỡng hoặc sai đối soát.
+
+- Hoàn tất baseline SQL cho giao dịch inventory. [Kịch bản](../tools/c277_p01_inventory.py), [báo cáo](reports/C277_P01_INVENTORY.json), [kiểm tra báo cáo](../tests/test_c277_p01_inventory.py) PASS. A/B cùng schema rỗng, 1 kết nối, mỗi nhóm 3 user mới × 50 lần dùng vật phẩm liên tiếp rồi đọc lại 50 kết quả. Tổng 1.200 ghi, 1.200 replay đúng JSON, 24 xung đột bị từ chối, 2.400 dòng ledger đúng delta, mỗi user còn 1 bag và 150 gold. Trung vị p95 ghi/replay (ms) như bảng dưới. Level chỉ là trường profile giả lập, thay đổi đồng thời với số item. Số đo bao gồm kết nối local qua Docker, chưa qua Nakama. Dung lượng bảng sau chạy gồm cả seed và opening. CPU có chi phí lấy mẫu cgroup. Hai cụm đều chạy writer cũ.
+
+| Level / số item | A ghi / replay | B ghi / replay | Byte dòng receipt / 50 giao dịch |
+| --- | --- | --- | --- |
+| 1 / 5 | 6,53 / 1,37 | 6,73 / 2,40 | 30.000 |
+| 50 / 50 | 7,63 / 1,44 | 7,54 / 2,04 | 37.184 |
+| 99 / 100 | 10,47 / 1,65 | 10,42 / 1,58 | 53.600 |
+| 99 / 500 | 39,95 / 2,60 | 38,41 / 3,31 | 187.200 |
+
+- Đo lại inventory với WAL LZ4, archive gzip -6 và autovacuum tắt để đo riêng bảo trì. [Kịch bản](../tools/c277_p01_inventory.py), [số đo vật lý](reports/C277_P01_PHYSICAL.json), [test báo cáo](../tests/test_c277_p01_inventory.py) PASS. Mỗi cụm 12 segment đã kiểm tra giải nén đủ 16 MiB, tổng gzip A/B 1.687.662/1.687.713 B. Ép chuyển segment sau seed và cuối mỗi lượt nên có padding và chi phí chuyển file. Không ngoại suy trực tiếp sang S3. Trên cả hai cụm, heap và TOAST khảo sát tăng phần trống từ 336.264 lên 903.204 B sau VACUUM ANALYZE. Tổng dung lượng bảng và index khảo sát tăng từ 6.545.408 lên 6.635.520 B. Phần trống có thể tái sử dụng trong quan hệ, chưa trả về SSD.
+
+- Campaign qua HTTP local, 1 CCU, Nakama 3.24.2 với catalog dev v90 và tài khoản giả lập trên từng cụm. [Script](../tools/c277_p01_rpc.py), [lượt đầu](reports/C277_P01_RPC.json), [đo CPU và WAL](reports/C277_P01_RPC_METRICS.json), [test](../tests/test_c277_p01_rpc.py). Mỗi cụm 3 lần start_stage → retry cùng request_id → abandon_run. Retry giữ run_id, mỗi cụm đúng 3 phiên expired. Lượt đo CPU có trung vị start A/B 800,7/857,8 ms, replay 394,1/418,0 ms. Cả 6 start vượt 500 ms. Mẫu nhỏ chưa đủ nghiệm thu p95. Số WAL từ pg_stat_wal có độ trễ qua ranh giới RPC trên pool tái sử dụng, ví dụ replay A trung vị 16.530 B trong khi LSN chỉ tăng 560 B. Loại số WAL theo RPC của lượt này khỏi dự toán.
+
+- [Đối chiếu WAL từng RPC](reports/C277_P01_RPC_WAL.json) bằng [script Nakama](../tools/c277_p01_rpc.py) và [test](../tests/test_c277_p01_rpc.py). Với conn_max_lifetime_ms=1000, so pg_stat_wal với tổng record_length của pg_walinspect giữa hai LSN cho từng cửa sổ tải và nền. 18/18 RPC khớp. Trung vị WAL ròng A/B theo byte là 16.514/16.523 khi start, 505/505 khi replay, 6.130/6.122 khi bỏ trận. Start đầu sau checkpoint đạt 81.033/81.029 B. Dùng lượt này cho WAL, giữ lượt pool mặc định cho latency. Không thay cấu hình dev.
+
+- [Kịch bản ngày Legend](../tools/c277_p01_daily.py) qua Nakama local và [test đối soát](../tests/test_c277_p01_daily.py) PASS cho [chỉ quét](reports/C277_P01_DAY_SWEEP.json) và [20 trận + 120 quét](reports/C277_P01_DAY_MIXED.json). Hai cụm × 3 lượt, Lv99, tiêu 3 thể lực/lượt. Tồn kho tối đa 200, chia thành đợt ≤ 180, cấp bù ngoài cửa sổ đo. Loại [lần thử vượt trần](reports/C277_P01_SWEEP.json). Quét trả gem để hoàn tất ngay. Có retry start và finish quét, đối soát vé sau phần đánh trận, thể lực và số giao dịch. 120 trận thắng có retry kết toán trùng JSON và không thêm operation/ledger. Bỏ kiểm tra thời lượng tối thiểu riêng trên clone. Thiết lập gói vật phẩm, cấp lại vé và checkpoint trước mỗi đợt nên không mô phỏng lịch nạp tự nhiên.
+- [Tổng hợp](reports/C277_P01_DAY_SUMMARY.json) bằng [script](../tools/c277_p01_summary.py). Trung vị tăng byte dòng log_economy A/B mỗi ngày quét 249 thể lực 9.397/9.968 B, quét 420 thể lực 14.084/14.301 B, hỗn hợp 420 thể lực 275.029/273.164 B. storage tách riêng, catalog dùng chung chỉ tính lúc phát sinh. Cùng tài khoản tích lũy qua từng đợt, loot ngẫu nhiên, các cụm dùng chung máy nên không dùng latency làm SLO tải độc lập. Lượt hỗn hợp chưa ghi CPU/WAL. Lượt quét ghi số thô gồm nền, ưu tiên wal_records khi thống kê cập nhật trễ.
+
+- [Tải tài sản](../tools/c277_p01_assets.py), [số đo](reports/C277_P01_ASSETS.json), [test](../tests/test_c277_p01_assets.py) PASS. Mỗi cụm 3 lượt, mỗi lượt nhận 1 thư đơn + 5 thư qua claim_all theo cursor, 20 use_consumable và 5 upgrade_element. Tổng 186 operation và 186 receipt. Retry từng thao tác, kiểm tra số dòng ledger, operation và hash trạng thái profile, túi, thư không đổi. JSON retry dùng vật phẩm và nâng cấp trùng kết quả ban đầu. Trung vị byte dòng receipt A/B mỗi use_consumable 1.920/1.936 B, mỗi upgrade_element 3.048/3.064 B. Mẫu này nhỏ hơn inventory 500 item. Thời gian nhận lô gồm mọi trang, kể cả trang có thư đã nhận.
+
+[Static suite](../tests/run_static_tests.ps1) dừng ở [C306](../tests/test_late_arc_resilience.cjs) với lỗi `Arc8 growth reproducible ma_linh_ha`. Chưa đạt Gate 4. P0.1 còn mở cho tải ngày, các RPC khác và các mục còn lại của phiếu 10.10. Chưa bật writer mới.
+
+### Nhật ký kiểm chứng P0.2 — 21/12/2026
+
+- Hoàn tất thử nghiệm bốn nguồn tiếp theo. [Kịch bản](../tools/c277_p02_sources.py), [số đo và export/prune](reports/C277_P02_SOURCES_WAL.json), [ngưỡng nén](reports/C277_P02_BOUNDARIES.json), [test](../tests/test_c277_p02_sources.py). 12 dòng mục tiêu giảm 33,15%, nhưng tổng trang khảo sát chỉ chênh 8 KiB và p95 replay vượt ngưỡng ở cả A/B. Giữ toàn bộ nguồn thử nghiệm tắt. Đây là quyết định dừng triển khai writer, không tính phần giảm vào dự toán.
+
+- Đã kiểm tra trigger pack_receipt_insert thực thi BEFORE INSERT, trạng thái O, danh sách đúng migration 357. Thử [migration 366](../migrations/366_receipt_compression_source.sql) trên clone. [Phiếu 10.10](reports/C277_P02_20261221.md), [đo A/B](reports/C277_P02_CONSUMABLE.json), [retry hai node](reports/C277_P02_RACE.json), [export và prune](reports/C277_P02_RETENTION.json), [test](../tests/test_c277_p02_consumable.py). Giảm 20,07% byte dòng receipt use_consumable nhưng CPU replay túi 500 item tăng khoảng 65%, WAL gzip tăng khoảng 45%. Dừng writer thử, kiểm tra đọc được sau rollback. Không triển khai lên dev. Bốn nguồn còn lại chưa nghiệm thu.
+
+### Nhật ký kiểm chứng P1.1 — 21/12/2026
+
+- [Phiếu đo](reports/C277_P11_20261221.md), [190 cặp × 3 lượt](reports/C277_P11_POUCH.json), [Godot hai node](reports/C277_P11_SDK.json) và [test](../tests/test_c277_p11.py). Giảm 29,72% byte dòng nhưng tăng 3,32% tổng cấp phát và 29,13% CPU replay. Dừng phương án, giữ writer cũ. Kiểm tra mất phản hồi, bỏ trận, retry, đối soát, export và thu hồi base đạt trên clone.
+
+### Nhật ký kiểm chứng P1.2 — 21/12/2026
+
+- [Backlog](reports/C277_P12_BACKLOG.json) có 13.715 member, không có dòng đủ điều kiện dọn theo tuần retire. [Thử metadata](reports/C277_P12_MEMBER.json), [test](../tests/test_c277_p12.py) và [phiếu 10.10](reports/C277_P12_20261221.md). Giảm 39,29% cấp phát trên bảng sao chép, tăng từ 1 lên 2 GET và vượt ngưỡng hồi quy p95 tra cứu. Bảy ca lỗi đều chặn dọn. Giữ payload trên dev.
+
+### Nhật ký kiểm chứng P1.3 — 21/12/2026
+
+- [Phiếu đo](reports/C277_P13_20261221.md), [SQL và cạnh tranh tham chiếu](reports/C277_P13_PROFILE.json), [RPC hai node](reports/C277_P13_RPC.json), [test](../tests/test_c277_p13.py). 60 receipt gồm snapshot dùng chung giảm từ 169.283 B đã nén xuống 101.290 B khi tách sweep hoặc 72.762 B khi tách thêm trường. CPU ghi và p95 không đạt nên giữ thử nghiệm tắt. Đã kiểm số dư lịch sử, replay, export, prune và thu hồi cuối.
 
 ### Điều kiện bàn giao và rollback
 

@@ -1,0 +1,129 @@
+--- a/nakama/data/modules/progression_rpc.ts
++++ b/nakama/data/modules/progression_rpc.ts
+@@ -135,7 +135,10 @@
+ )
+ SELECT st.stamp,
+   CASE WHEN st.stamp = $1 THEN NULL ELSE json_build_object(
+-    'game_config', COALESCE((SELECT json_agg(c) FROM (SELECT key, value FROM game_config) c), '[]'::json),
++    'game_config', COALESCE((SELECT json_agg(c) FROM (SELECT key,
++        CASE WHEN key='progression' AND jsonb_typeof(value#>'{enemy_framework,skill_atlas}')='object'
++             THEN value #- '{enemy_framework,skill_atlas}' ELSE value END AS value
++        FROM game_config) c), '[]'::json),
+     'remote_config_releases', COALESCE((SELECT json_agg(r) FROM (SELECT config_version, snapshot, min_app_version, latest_app_version, store_url FROM remote_config_releases ORDER BY config_version DESC LIMIT 1) r), '[]'::json),
+     'enemy_catalog_state', COALESCE((SELECT json_agg(e) FROM (SELECT COALESCE(metadata->>'runtime_version', active_release::TEXT) AS version FROM enemy_catalog_state WHERE id=1 LIMIT 2) e), '[]'::json),
+     'game_heroes', COALESCE((SELECT json_agg(h) FROM (SELECT id, element, auto_basic_attack, basic_attack_range, price, attributes, level_up_stats, balance_x, formula_version, balance_stats, combat_rates, starting_skills, skill_pool FROM game_heroes ORDER BY id) h), '[]'::json),
+@@ -153,7 +156,13 @@
+     'roadmap_sha', encode(sha256(convert_to(jsonb_build_object('version',1,'arcs',(SELECT COALESCE(jsonb_agg(a),'[]'::jsonb) FROM (SELECT id,level_min,sort_order FROM game_arcs ORDER BY sort_order,id LIMIT 129) a),'stages',(SELECT COALESCE(jsonb_agg(s),'[]'::jsonb) FROM (SELECT id,arc_id,sort_order FROM game_stages ORDER BY arc_id,sort_order,id LIMIT 2049) s),'levels',(SELECT COALESCE(jsonb_agg(l),'[]'::jsonb) FROM (SELECT stage_id,level_id,sort_order FROM game_stage_levels ORDER BY stage_id,sort_order,level_id LIMIT 6145) l))::text,'UTF8')),'hex')
+   )::TEXT END AS bundle,
+   CASE WHEN st.stamp = $1 THEN NULL ELSE (COALESCE((SELECT json_agg(k) FROM (SELECT id, element, skill_class, activation, skill_type, hero_level_unlock, criteria_unlock, cast_config, levels FROM game_skills ORDER BY id) k), '[]'::json))::text END AS game_skills,
+-  CASE WHEN st.stamp = $1 THEN NULL ELSE (COALESCE((SELECT json_agg(gc) FROM (SELECT id, active, payload FROM game_content_configs WHERE id<>'vip' AND active ORDER BY id) gc), '[]'::json))::text END AS game_content_configs
++  CASE WHEN st.stamp = $1 THEN NULL ELSE (COALESCE((SELECT json_agg(gc) FROM (SELECT id, active, payload FROM game_content_configs WHERE id<>'vip' AND active ORDER BY id) gc), '[]'::json))::text END AS game_content_configs,
++  CASE WHEN st.stamp = $1 THEN NULL ELSE COALESCE((
++    SELECT (SELECT COALESCE(json_object_agg(s.key,s.value::text),'{}'::json)::text
++            FROM jsonb_each(g.value#>'{enemy_framework,skill_atlas}') s)
++    FROM game_config g WHERE g.key='progression'
++        AND jsonb_typeof(g.value#>'{enemy_framework,skill_atlas}')='object'
++  ),'null') END AS skill_text
+ FROM stamp_calc st`;
+ 
+ // Keep each group from the same SQL snapshot. Decode once per catalog generation.
+@@ -169,10 +178,32 @@
+     };
+ }
+ 
++// Preserve enumeration and JSON output. Materialize each skill once per VM.
++function c277SkillAtlas(text:string):Record<string, unknown> {
++    const encoded = JSON.parse(text);
++    const atlas:Record<string, unknown> = Object.create(null);
++    for (const id of Object.keys(encoded)) {
++        const store = (value:unknown) => {
++            Object.defineProperty(atlas,id,{value,enumerable:true,writable:true,configurable:true});
++            delete encoded[id];
++            return value;
++        };
++        Object.defineProperty(atlas,id,{
++            enumerable:true, configurable:true,
++            get:()=>store(JSON.parse(encoded[id])), set:store
++        });
++    }
++    return atlas;
++}
++
+ function c277BuildCatalog(nk: nkruntime.Nakama, stamp: string, rawBundle: Record<string, unknown>): C277StaticCatalog {
+     const cfgList = (rawBundle.game_config as Record<string, unknown>[]) || [];
+     const progRow = cfgList.find(r => r.key === 'progression');
+     const rawProgression = Object.assign({}, parseJsonb(progRow ? progRow.value : {}) || {});
++    if (typeof rawBundle.skill_text==='string' && rawBundle.skill_text!=='null') {
++        const framework = economyHeroObject(rawProgression.enemy_framework);
++        framework.skill_atlas = c277SkillAtlas(rawBundle.skill_text);
++    }
+     const tlCfgRows = (rawBundle.game_than_luan_config as Record<string, unknown>[]) || [];
+     const tlLvlRows = (rawBundle.game_than_luan_levels as Record<string, unknown>[]) || [];
+     const srRows = (rawBundle.game_spirit_roots as Record<string, unknown>[]) || [];
+@@ -409,7 +440,7 @@
+ 
+ // InitModule and RPCs run in separate JS VMs. Only publish static SQL text at boot.
+ // A node-cache entry is a hint, never authority for the current database stamp.
+-const C277_BOOT_KEY = 'c277:boot:v1:';
++const C277_BOOT_KEY = 'c277:boot:v2:';
+ function c277BootText(nk:nkruntime.Nakama, key:string):string {
+     try {
+         const value = nk.localcacheGet?.(C277_BOOT_KEY + key);
+@@ -418,7 +449,7 @@
+ }
+ function c277BootCatalog(nk:nkruntime.Nakama, stamp:string):Record<string,string>|null {
+     const row:Record<string,string> = {stamp};
+-    for (const field of ['bundle','game_skills','game_content_configs']) {
++    for (const field of ['bundle','game_skills','game_content_configs','skill_text']) {
+         const text = c277BootText(nk, stamp + ':' + field);
+         if (!text) return null;
+         row[field] = text;
+@@ -449,10 +480,11 @@
+     if (!rawBundle || typeof rawBundle !== 'object') return null;
+     if (rows[0].game_skills != null) rawBundle.game_skills = rows[0].game_skills;
+     if (rows[0].game_content_configs != null) rawBundle.deferred_content = rows[0].game_content_configs;
++    if (rows[0].skill_text != null) rawBundle.skill_text = rows[0].skill_text;
+     const built = c277BuildCatalog(nk, stamp, rawBundle as Record<string, unknown>);
+     if (publishBoot && stamp && nk.localcachePut) {
+         try {
+-            for (const field of ['bundle','game_skills','game_content_configs']) {
++            for (const field of ['bundle','game_skills','game_content_configs','skill_text']) {
+                 const text = rows[0][field];
+                 if (typeof text !== 'string') throw Error('C277_BOOT_TEXT_INVALID');
+                 nk.localcachePut(C277_BOOT_KEY + stamp + ':' + field, text, 180);
+--- a/tests/test_c277_p384_boot.cjs
++++ b/tests/test_c277_p384_boot.cjs
+@@ -16,7 +16,7 @@
+         stampChecks++;
+         if (prior===stamp) return [{stamp,bundle:null}];
+         full++;
+-        return [{stamp,bundle:JSON.stringify({generation:stamp}),game_skills:"[]",game_content_configs:"[]"}];
++        return [{stamp,bundle:JSON.stringify({generation:stamp}),game_skills:"[]",game_content_configs:"[]",skill_text:"{}"}];
+     }
+ };
+ function runtime(){
+@@ -34,7 +34,7 @@
+ }
+ const init=runtime(),rpc=runtime();
+ const original=init.c277EnsureCatalog(nk,true,2000,true);
+-assert.equal(cache.size,4);
++assert.equal(cache.size,5);
+ const key=vm.runInContext("C277_BOOT_KEY",init);
+ const wave=init.c277StageWaves(original,nk,"stage_a");
+ nk.localcachePut(key+"A:waves:stage_a",JSON.stringify(wave),180);
+@@ -57,3 +57,15 @@
+ assert.equal(runtime().c277EnsureCatalog({...nk,localcacheGet(){throw Error("disabled")}}).stamp,"B");
+ assert.equal(full,4);
+ console.log("PASS stamp-checked node cache, separate VMs, expiry, catalog change and fallback");
++const atlasCtx=runtime();
++const raw=JSON.parse('{"__proto__":{"id":1},"bolt":{"levels":[1,2]},"ice":{"levels":[3]}}');
++const encoded=JSON.stringify(Object.fromEntries(Object.entries(raw).map(([k,v])=>[k,JSON.stringify(v)])));
++const atlas=atlasCtx.c277SkillAtlas(encoded);
++assert.deepEqual(Object.keys(atlas),Object.keys(raw));
++assert.equal(typeof Object.getOwnPropertyDescriptor(atlas,"ice").get,"function");
++assert.equal(atlas.bolt,atlas.bolt);
++assert.equal(Object.getOwnPropertyDescriptor(atlas,"bolt").get,undefined);
++assert.equal(typeof Object.getOwnPropertyDescriptor(atlas,"ice").get,"function");
++assert.deepEqual(JSON.parse(JSON.stringify(atlas)),raw);
++assert.throws(()=>atlasCtx.c277SkillAtlas('{"bad":"not-json"}').bad,/JSON|Unexpected/);
++console.log("PASS skill atlas lazy decode, identity, enumeration and exact serialization");

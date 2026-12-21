@@ -1,0 +1,8 @@
+[Unit]
+Description=Check one archived C277 day on the designated primary worker
+[Timer]
+OnBootSec=15min
+OnUnitInactiveSec=1h
+RandomizedDelaySec=300
+[Install]
+WantedBy=timers.target

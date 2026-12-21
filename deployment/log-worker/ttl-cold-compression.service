@@ -1,0 +1,19 @@
+[Unit]
+Description=C277 cold Parquet compression
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ttl-cold-compression
+WorkingDirectory=/opt/ttl/server
+EnvironmentFile=/etc/ttl-log-worker/cold-compression.env
+Environment=OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+ExecStart=/opt/ttl/server/.venv-log/bin/python /opt/ttl/server/tools/logging_compression_worker.py
+TimeoutStartSec=10min
+MemoryMax=512M
+CPUQuota=50%
+Nice=15
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes

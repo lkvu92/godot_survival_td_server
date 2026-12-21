@@ -1,0 +1,320 @@
+{
+  "dev_count_packed_rowbytes": {
+    "attempt_meridian_unlock": [
+      49,
+      0,
+      60944
+    ],
+    "match_start": [
+      270,
+      270,
+      424515
+    ],
+    "profile_load": [
+      46,
+      0,
+      8832
+    ],
+    "tribulation_finish": [
+      4,
+      0,
+      49024
+    ],
+    "sweep_transition": [
+      134,
+      0,
+      37520
+    ],
+    "tower_daily": [
+      7,
+      0,
+      1344
+    ],
+    "upgrade_element": [
+      99,
+      0,
+      1804888
+    ],
+    "purchase_hero": [
+      3,
+      0,
+      1040
+    ],
+    "tower_finish": [
+      21,
+      0,
+      148904
+    ],
+    "use_consumable": [
+      59,
+      0,
+      1065312
+    ],
+    "tribulation_start": [
+      4,
+      0,
+      51288
+    ],
+    "upgrade_than_luan": [
+      9,
+      0,
+      105056
+    ],
+    "rename_player": [
+      2,
+      0,
+      4336
+    ],
+    "match_settle": [
+      173,
+      126,
+      135503
+    ],
+    "tower_start": [
+      23,
+      12,
+      141859
+    ],
+    "event_claim": [
+      9,
+      0,
+      121016
+    ],
+    "attempt_hero_domain_upgrade": [
+      124,
+      0,
+      169336
+    ],
+    "thien_dao_reward": [
+      1,
+      0,
+      608
+    ],
+    "checkin_claim": [
+      14,
+      0,
+      191048
+    ],
+    "combat_pouch": [
+      903,
+      637,
+      1367040
+    ],
+    "talisman_action": [
+      214,
+      0,
+      727360
+    ],
+    "talisman_cast": [
+      54,
+      0,
+      43304
+    ],
+    "admin_exp_test": [
+      2,
+      0,
+      1280
+    ],
+    "tower_prepare": [
+      23,
+      0,
+      103712
+    ],
+    "mail_claim": [
+      71,
+      71,
+      165339
+    ],
+    "purchase_stamina": [
+      17,
+      0,
+      6760
+    ],
+    "storage_transition": [
+      316,
+      0,
+      201384
+    ]
+  },
+  "image": "ttl-postgres-backrest:16.15-1",
+  "workload": "P395: 30 Legend accounts, 6 x 12s, 500 WS, 2 CPUs per Nakama, dedicated=True, pooled=True, raw=True, bounded=True",
+  "relation_columns": [
+    "name",
+    "table_with_toast",
+    "indexes",
+    "total"
+  ],
+  "schema_sha256": "167d4d9ba7efd456cc650d19ca4cf59cf6e7f88b25f8a9c6d2e2ef2a83544a58",
+  "A": {
+    "runtime": "aadba0634e89ac44858f8c14c26efd330f0dc0793ab832f97d2b07158684b77e",
+    "catalog": "3ee614ec6665aca56ec26ead580d333cd8f4b6f5c7f5cee36ced7927412aa2b4",
+    "result": [
+      {
+        "gc": [
+          {
+            "cycles": 35,
+            "pause_ms": 3.757000000000002
+          },
+          {
+            "cycles": 36,
+            "pause_ms": 3.7750000000000017
+          }
+        ],
+        "ws": 500,
+        "actors": 30,
+        "dispatch": {
+          "n": 180,
+          "p95_ms": 18.3,
+          "p99_ms": 24.87
+        },
+        "seconds": 72.05582700000377,
+        "games": 180,
+        "accepted": 180,
+        "errors": [],
+        "transport_retries": [],
+        "background": 3000,
+        "background_errors": [],
+        "ping": {
+          "n": 3000,
+          "p95_ms": 2.39,
+          "p99_ms": 7.66
+        },
+        "list_servers": {
+          "n": 3000,
+          "p95_ms": 14.65,
+          "p99_ms": 19.3
+        },
+        "rpc": {
+          "award_stage_progression": {
+            "n": 180,
+            "p95_ms": 146.37,
+            "p99_ms": 529.81
+          },
+          "finish_sweep": {
+            "n": 30,
+            "p95_ms": 104.62,
+            "p99_ms": 121.57
+          },
+          "get_stage_plan": {
+            "n": 180,
+            "p95_ms": 90.13,
+            "p99_ms": 125.9
+          },
+          "prepare_combat_items": {
+            "n": 180,
+            "p95_ms": 42.61,
+            "p99_ms": 48.74
+          },
+          "settle_combat_items": {
+            "n": 180,
+            "p95_ms": 39.15,
+            "p99_ms": 49.05
+          },
+          "settlement_retry": {
+            "n": 180,
+            "p95_ms": 46.6,
+            "p99_ms": 72.66
+          },
+          "start_stage": {
+            "n": 180,
+            "p95_ms": 180.53,
+            "p99_ms": 274.98
+          },
+          "start_sweep": {
+            "n": 30,
+            "p95_ms": 78.75,
+            "p99_ms": 100.27
+          }
+        },
+        "host_cpu": 29.0,
+        "pg_io": [
+          1895,
+          8889,
+          886048,
+          1336
+        ],
+        "wal": 74383640,
+        "pg_nodes_s3": [
+          {
+            "cores": 0.38430520407459273,
+            "memory_end": 581828608
+          },
+          {
+            "cores": 0.39715794671260246,
+            "memory_end": 445210624
+          },
+          {
+            "cores": 0.40120317819679574,
+            "memory_end": 438067200
+          },
+          {
+            "cores": 0.007415496043088535,
+            "memory_end": 143548416
+          }
+        ],
+        "maintenance": [
+          {
+            "offset": 6.00550030003069,
+            "end": 20.916822900006082,
+            "kind": "full",
+            "seconds": 14.910685200011358,
+            "bytes": 6852816,
+            "games_overlapping": 39,
+            "game_completions": 38
+          },
+          {
+            "offset": 6.997704399982467,
+            "end": 7.997851499996614,
+            "seconds": 0.9996985000325367,
+            "count": 3,
+            "attempts": 1,
+            "games_overlapping": 3,
+            "game_completions": 2
+          },
+          {
+            "offset": 36.00208060001023,
+            "end": 39.4341319000232,
+            "kind": "incr",
+            "seconds": 3.429834399954416,
+            "bytes": 3132880,
+            "games_overlapping": 10,
+            "game_completions": 9
+          },
+          {
+            "offset": 36.00200959999347,
+            "end": 36.38077099999646,
+            "seconds": 0.37792400002945215,
+            "count": 3,
+            "attempts": 1,
+            "games_overlapping": 2,
+            "game_completions": 2
+          }
+        ],
+        "max_completion_gap_s": 0.76509260002058
+      }
+    ],
+    "s3_deferred": 0,
+    "maintenance_failed": [],
+    "s3": {
+      "files": 6,
+      "bytes": 77244,
+      "verified": true
+    },
+    "pitr": {
+      "verified": true,
+      "seconds": 12.108643400017172,
+      "counts": [
+        "381",
+        "1492",
+        "6",
+        "1"
+      ],
+      "repo_bytes": 24202849
+    },
+    "archiver": [
+      12,
+      0
+    ],
+    "bundle_sha256": "aadba0634e89ac44858f8c14c26efd330f0dc0793ab832f97d2b07158684b77e"
+  }
+}

@@ -115,7 +115,7 @@ def run_pass(config, force_maintenance: bool = False):
       ('export',['logging_export_worker.py','--bucket',bucket,'--prefix','logs/ledger',
         '--spool',str(PRIVATE/'ledger-spool'),'--limit','1000','--max-bytes',str(8*1024**2),
         '--spool-quota',str(1024**3),'--spool-grace-seconds','604800']),
-      ('cold_archive',['logging_cold_archive_worker.py','--bucket',bucket,'--prefix','logs/cold','--max-days','7']),
+      ('cold_archive',['logging_cold_archive_worker.py','--bucket',bucket,'--guarded']),
       ('regulatory_export',['logging_regulatory_export_worker.py','--bucket',bucket,'--prefix','logs/regulatory']),
       ('stream',['logging_stream_runner.py',*route,'--cycles','1','--min-idle-ms','60000',
         '--max-messages','100','--max-bytes',str(8*1024**2),'--dlq-maxlen','10000','--dlq-dedup-seconds','604800']),
@@ -215,9 +215,11 @@ def run_pass(config, force_maintenance: bool = False):
                               ON w.week_start=date_trunc('week',o.op_date)::date
                             WHERE o.op_date < %s ORDER BY o.op_date LIMIT 7
                         ''',(cutoff,)).fetchall()
-                        removed=sum(retire_operation_day(retention_conn,client,bucket,row['op_date']) for row in days)
+                        attribution_enabled=env.get('C277_RETIRE_ATTRIBUTION')=='1'
+                        removed=sum(retire_operation_day(retention_conn,client,bucket,row['op_date'],
+                            retire_attribution=attribution_enabled,retention_days=retention_days) for row in days)
                     checks.append({'stage':'sql_source_cleanup','status':'PASS',
-                        'retired_partitions':len(retired['retired_partitions']),'removed_operations':removed,'blocked_partitions':retired.get('blocked_partitions',[])})
+                        'retired_partitions':len(retired['retired_partitions']),'removed_operations':removed,'attribution_enabled':attribution_enabled,'blocked_partitions':retired.get('blocked_partitions',[])})
                 if held:
                     checks.append({'stage':'receipt_prune','status':'HELD','deleted_count':0})
                     checks.append({'stage':'export_member_prune','status':'HELD','deleted_rows':0})

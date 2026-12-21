@@ -38,6 +38,12 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'C277 Campaign enforcement regression failed' }
     & node tests/test_logging_campaign_start_prepare.cjs
     if ($LASTEXITCODE -ne 0) { throw 'C277 actual campaign start preparation regression failed' }
+    & node tests/test_c277_p382_start.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 stage wave cache regression failed' }
+    & node tests/test_c277_p383_catalog.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 catalog refresh regression failed' }
+    & node tests/test_c277_p384_boot.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C277 node cache regression failed' }
     & node tests/test_logging_campaign_snapshot.cjs
     if ($LASTEXITCODE -ne 0) { throw 'C277 coherent campaign snapshot regression failed' }
     & node tests/test_logging_combat_progression.cjs

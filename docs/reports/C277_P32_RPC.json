@@ -1,0 +1,276 @@
+{
+  "dev_count_packed_rowbytes": {
+    "attempt_meridian_unlock": [
+      50,
+      0,
+      62096
+    ],
+    "match_start": [
+      276,
+      276,
+      427910
+    ],
+    "profile_load": [
+      54,
+      0,
+      10368
+    ],
+    "tribulation_finish": [
+      4,
+      0,
+      49024
+    ],
+    "sweep_transition": [
+      136,
+      0,
+      38080
+    ],
+    "tower_daily": [
+      7,
+      0,
+      1344
+    ],
+    "upgrade_element": [
+      110,
+      0,
+      1948112
+    ],
+    "purchase_hero": [
+      5,
+      0,
+      1720
+    ],
+    "tower_finish": [
+      21,
+      0,
+      148904
+    ],
+    "use_consumable": [
+      60,
+      0,
+      1069792
+    ],
+    "tribulation_start": [
+      4,
+      0,
+      51288
+    ],
+    "upgrade_than_luan": [
+      9,
+      0,
+      105056
+    ],
+    "rename_player": [
+      2,
+      0,
+      4336
+    ],
+    "match_settle": [
+      182,
+      131,
+      142718
+    ],
+    "tower_start": [
+      23,
+      12,
+      141859
+    ],
+    "event_claim": [
+      9,
+      0,
+      121016
+    ],
+    "attempt_hero_domain_upgrade": [
+      124,
+      0,
+      169336
+    ],
+    "thien_dao_reward": [
+      1,
+      0,
+      608
+    ],
+    "checkin_claim": [
+      15,
+      0,
+      197216
+    ],
+    "combat_pouch": [
+      938,
+      653,
+      1398581
+    ],
+    "talisman_action": [
+      214,
+      0,
+      727360
+    ],
+    "talisman_cast": [
+      54,
+      0,
+      43304
+    ],
+    "admin_exp_test": [
+      2,
+      0,
+      1280
+    ],
+    "tower_prepare": [
+      23,
+      0,
+      103712
+    ],
+    "mail_claim": [
+      78,
+      78,
+      183846
+    ],
+    "purchase_stamina": [
+      17,
+      0,
+      6760
+    ],
+    "storage_transition": [
+      323,
+      0,
+      206096
+    ]
+  },
+  "image": "ttl-postgres-backrest:16.15-1",
+  "workload": "Before-insert check, concurrent spend, historical replay, conflicts, export, hold and prune",
+  "relation_columns": [
+    "name",
+    "table_with_toast",
+    "indexes",
+    "total"
+  ],
+  "schema_sha256": "34f25392c7ba2fa06120344cc2e44a03b83746b28fa658e3b22fc6492729781e",
+  "A": {
+    "runtime": "6f8057964d784f3509f2902e30b63f715d1fd55ef185f08ac01b7572cc039975",
+    "catalog": "5425dd5b7a7277d161ce10392f93707e38119fb340e1b7f3bbd3e193bb8ae89d",
+    "result": {
+      "retention": {
+        "exported": 10,
+        "parquet_bytes": 11299,
+        "objects": 2,
+        "deleted": 5,
+        "held": true,
+        "expired": 6,
+        "conflicts": 6
+      },
+      "nodes": 2,
+      "attempts": [
+        {
+          "delta": [
+            1,
+            1,
+            0,
+            1,
+            2,
+            -1,
+            75000
+          ],
+          "conflict": "OPERATION_CONFLICT"
+        },
+        {
+          "delta": [
+            1,
+            1,
+            0,
+            1,
+            2,
+            -1,
+            75000
+          ],
+          "conflict": "OPERATION_CONFLICT"
+        },
+        {
+          "delta": [
+            1,
+            1,
+            0,
+            1,
+            2,
+            -1,
+            75000
+          ],
+          "conflict": "OPERATION_CONFLICT"
+        }
+      ],
+      "final": [
+        5,
+        3,
+        2,
+        5,
+        10,
+        15,
+        376000
+      ],
+      "historical_reads": 8
+    }
+  },
+  "B": {
+    "runtime": "6f8057964d784f3509f2902e30b63f715d1fd55ef185f08ac01b7572cc039975",
+    "catalog": "5425dd5b7a7277d161ce10392f93707e38119fb340e1b7f3bbd3e193bb8ae89d",
+    "result": {
+      "retention": {
+        "exported": 10,
+        "parquet_bytes": 11313,
+        "objects": 2,
+        "deleted": 5,
+        "held": true,
+        "expired": 6,
+        "conflicts": 6
+      },
+      "nodes": 2,
+      "attempts": [
+        {
+          "delta": [
+            1,
+            1,
+            0,
+            1,
+            2,
+            -1,
+            75000
+          ],
+          "conflict": "OPERATION_CONFLICT"
+        },
+        {
+          "delta": [
+            1,
+            1,
+            0,
+            1,
+            2,
+            -1,
+            75000
+          ],
+          "conflict": "OPERATION_CONFLICT"
+        },
+        {
+          "delta": [
+            1,
+            1,
+            0,
+            1,
+            2,
+            -1,
+            75000
+          ],
+          "conflict": "OPERATION_CONFLICT"
+        }
+      ],
+      "final": [
+        5,
+        3,
+        2,
+        5,
+        10,
+        15,
+        376000
+      ],
+      "historical_reads": 8
+    }
+  }
+}

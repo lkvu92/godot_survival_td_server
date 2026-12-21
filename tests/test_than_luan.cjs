@@ -113,8 +113,24 @@ fixture.power=[];
 for(const level of [0,1,10,11,20,21,30,31,40,41,50]){
  const profile={level:35,than_luan:{level,revision:0},elements:{},element_affinities:{}};
  const result=fn('calculateCombatPower')(profile,states,[],fixture.heroes,fixture.skills,progression,fixture.items);
+ const ranked=fn('calculateCombatPower')(profile,states,[],fixture.heroes,fixture.skills,progression,fixture.items,true);
+ assert.deepStrictEqual([ranked.hero_id,ranked.score,ranked.version],[result.hero_id,result.score,result.version]);
  fixture.power.push({profile,states,result:copy(result)});
  if(level)assert(result.heroes.every(h=>h.breakdown.than_luan>0));
+}
+// Rank-only settlement must select the same score and hero after gear and level changes.
+for (const level of [1,35]) {
+ const owned=states.map(h=>({...h,level}));
+ const scores=[];
+ for (const gear of [[],[{item_id:"talisman_1",is_equipped:true,level:2,quantity:1,current_stats:{atk:500}}]]) {
+  const args=[{level:35},owned,gear,fixture.heroes,fixture.skills,progression,fixture.items];
+  const full=fn('calculateCombatPower')(...args);
+  const ranked=fn('calculateCombatPower')(...args,true);
+  assert(full.configured && full.hero_id);
+  assert.deepStrictEqual([ranked.hero_id,ranked.score],[full.hero_id,full.score]);
+  scores.push(ranked.score);
+ }
+ assert(scores[1]>scores[0]);
 }
 const output=path.resolve(root,'../tmp/than_luan_fixture.json');fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,JSON.stringify(fixture));
 console.log('PASS Pháp Tắc: 49 upgrades, exact costs, chance/charm caps, failed-attempt debits, immutable replays without RNG, revision/CAS fences, insufficient funds/charm, server isolation and rating fixtures');

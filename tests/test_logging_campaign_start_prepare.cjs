@@ -49,6 +49,41 @@ assert.equal(JSON.parse(result.response).talisman.item_id,'talisman_1');assert.e
 assert.equal(result.prepared.run.value.talisman.max_uses,3);assert.deepEqual(clone(result.prepared.run.value.than_luan_snapshot),{});
 assert(!JSON.stringify(result).includes('old lookup'));
 checks.push('actual_admission_and_coherent_snapshot_form_read_only_cas_bundle_with_frozen_projections');
+{
+ const cached=fixture(),original=clone(cached.objects),snapshot=context.economyCampaignSnapshot;
+ cached.f.nk.__c277Catalog={};
+ const captured=result.prepared.snapshot;
+ context.economyCampaignSnapshot=(_nk,userId,heroId,profile,heroes,inventory)=>{
+  assert.equal(userId,owner);
+  assert.equal(heroId,request.hero_id);
+  assert.deepEqual(clone([profile,heroes,inventory]),original);
+  return clone(captured);
+ };
+ const create=context.talismanCreateStageRun;
+ context.talismanCreateStageRun=(...args)=>{
+  assert.equal(args[5].length,3);
+  const state=create(...args);
+  state.run.domain_snapshot={level:3};
+  return state;
+ };
+ try {
+  const planned=cached.call();
+  assert.equal(cached.state.reads,1);
+  assert.equal(planned.prepared.profile.value.stamina,15);
+  assert.equal(planned.prepared.run.value.domain_snapshot.level,3);
+  assert.deepEqual(clone(cached.objects),original);
+  cached.objects.push({collection:'player_combat_items',key:'active',userId:owner,version:'v1',value:{closed:false}});
+  assert.equal(JSON.parse(cached.call().response).success,false);
+  assert.equal(cached.state.reads,2);
+  cached.state.prior='{"success":true}';
+  assert.equal(cached.call().response,cached.state.prior);
+  assert.equal(cached.state.reads,2);
+ } finally {
+  context.economyCampaignSnapshot=snapshot;
+  context.talismanCreateStageRun=create;
+ }
+ checks.push('request_local_inputs_preserve_original_and_recheck_pouch_on_next_start');
+}
 f=fixture();
 f.f.base.profile.value.stamina=30;
 f.f.base.profile.value.last_stamina_update=1;

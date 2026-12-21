@@ -7,10 +7,15 @@ from logging_cold_archive_worker import _fetch_rows, _encode_parquet
 from logging_regulatory_export_worker import _read_s3_parquet_rows
 
 
-def retire_operation_day(conn, client, bucket, day):
+def retire_operation_day(conn, client, bucket, day, *, retire_attribution=False, retention_days=60):
     with conn.transaction():
         conn.execute("SET LOCAL lock_timeout='2s'")
         conn.execute("LOCK TABLE log_economy.resource_retention_hold IN SHARE MODE")
+        if retire_attribution and not conn.execute(
+            "SELECT pg_try_advisory_xact_lock(hashtextextended('attribution:'||%s,277)) AS ready",
+            (day.isoformat(),)
+        ).fetchone()['ready']:
+            return 0
         archive = conn.execute("""
             SELECT object_key,file_sha256,row_count FROM log_economy.cold_archive_export
             WHERE dataset='resource_operation' AND op_date=%s
@@ -48,8 +53,15 @@ def retire_operation_day(conn, client, bucket, day):
         if len(by_id)!=len(archived) or any(by_id.get(row['operation_id'])!=row for row in source):
             raise ValueError('OPERATION_ARCHIVE_MISMATCH')
         removed=0
+        details = {}
+        if retire_attribution:
+            from logging_attribution_archive import prepare, retire_batches
+            details = prepare(conn, client, bucket, day, by_id, retention_days)
+            removed = retire_batches(conn, details, by_id, retention_days)
         # Recheck each complete row as part of DELETE. A concurrent change rolls back the day.
         for row in source:
+            if row['operation_id'] in details:
+                continue
             try:
                 with conn.transaction():
                     gone = conn.execute("""

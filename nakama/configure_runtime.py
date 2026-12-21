@@ -95,6 +95,11 @@ def make_config(env):
     ):
         raise ConfigError("Invalid C309_INTEGRITY_MODE or non-production environment")
     runtime_env.append("C309_INTEGRITY_MODE=" + integrity)
+    prewarm = env.get("C277_PREWARM_STAGE_ID") or ""
+    if prewarm:
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", prewarm):
+            raise ConfigError("Invalid C277_PREWARM_STAGE_ID")
+        runtime_env.append("C277_PREWARM_STAGE_ID=" + prewarm)
     c277_names = ["LOG_ECONOMY_ENABLED", "LOG_EVENT_PROGRESS_ENABLED", "LOG_MATCH_SESSIONS_ENABLED",
                   "LOG_COMBAT_POUCH_LEDGER_ENABLED", "LOG_CAMPAIGN_DURABLE_ENABLED",
                   "LOG_CAMPAIGN_WAVE_SHADOW_ENABLED", "LOG_CAMPAIGN_SANITY_ENFORCE_ENABLED", "LOG_SCOPE_ADMISSION_ENABLED"]

@@ -11,8 +11,8 @@
     "public_route_blocks_incomplete_flags_and_legacy_run_bypass"
   ],
   "source_sha256": {
-    "nakama/data/modules/resource_rpc.ts": "41f6cc836057360284bf3d1cb597c5e9837a15291d1a43756d1e0861a92bfe45",
-    "nakama/data/modules/build/resource_rpc.js": "d0aa760712d034be5299378e74a4c6215bb09c925dfcc5147a7f9e832f01121d",
+    "nakama/data/modules/resource_rpc.ts": "27a44ffc87722a463026c8f4656a9dd324d7dc17fb530470da48081cf9598125",
+    "nakama/data/modules/build/resource_rpc.js": "f3a1276d403f024922cd3bda5e4d49fbf3885956b42e960ac158cde4ea55e7c7",
     "tests/test_logging_campaign_enforcement.cjs": "205166bc37d95e2c67e5ae207d6643f17158f5ea8d749c9d18a87a2ce9c87fcf"
   }
 }

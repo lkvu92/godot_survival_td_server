@@ -1140,7 +1140,7 @@ def main():
             assert quarantined_batch['batch_id'] not in cleanup_spool(database,spool,60)['batch_ids']
             assert spool.path(quarantined_batch['batch_id'],'.parquet').exists()
             checks.append('spool_cleanup_serializes_with_quarantine_and_preserves_held_batch')
-            old_day = day - timedelta(days=21)
+            old_day = day - timedelta(days=84)
             debit = json.dumps([dict(asset_type='currency',asset_id='gold',
                                      expected_balance=0,delta=1)])
             receipt = '{"granted":1}'
@@ -1261,7 +1261,7 @@ def main():
                                  AWS_SESSION_TOKEN='fixture',AWS_DEFAULT_REGION='us-east-1')
             retention_env.update({'PG'+name.upper():value for name,value in psycopg.conninfo.conninfo_to_dict(dsn).items()})
             locked_cli = [sys.executable,str(ROOT/'tools/logging_ledger_retention_preview.py'),
-                          '--cutoff',str(current_start),'--verify-locked-week',str(old_start),
+                          '--cutoff',str(day-timedelta(days=61)),'--verify-locked-week',str(old_start),
                           '--bucket',bucket,'--prefix','logs/resource']
             archive_budget = len(original_data)+len(original_manifest)
             exact = retention_row(old_start,current_start,store=store,prefix='logs/resource',max_bytes=archive_budget)

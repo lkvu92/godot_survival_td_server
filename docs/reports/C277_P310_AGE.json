@@ -1,0 +1,86 @@
+{
+  "before": {
+    "match_session": {
+      "n": 731,
+      "oldest": 730,
+      "disk": 729088,
+      "logical": 533630
+    },
+    "resource_operation": {
+      "n": 731,
+      "oldest": 730,
+      "disk": 385024,
+      "logical": 173247
+    },
+    "profile_command_receipt": {
+      "n": 731,
+      "oldest": 730,
+      "disk": 262144,
+      "logical": 93565
+    }
+  },
+  "objects": {
+    ".parquet": 9072280,
+    ".json": 439460
+  },
+  "weeks": 96,
+  "0": {
+    "deleted": [
+      724,
+      717,
+      666
+    ],
+    "seconds": 8.485806799959391,
+    "rows_per_second": 248.29695627881642,
+    "after": {
+      "match_session": {
+        "n": 14,
+        "oldest": 13,
+        "disk": 204800,
+        "logical": 10220
+      },
+      "resource_operation": {
+        "n": 65,
+        "oldest": 730,
+        "disk": 393216,
+        "logical": 15405
+      },
+      "profile_command_receipt": {
+        "n": 7,
+        "oldest": 6,
+        "disk": 180224,
+        "logical": 893
+      }
+    }
+  },
+  "1": {
+    "deleted": [
+      0,
+      0,
+      0
+    ],
+    "seconds": 6.644102099991869,
+    "rows_per_second": 0.0,
+    "after": {
+      "match_session": {
+        "n": 14,
+        "oldest": 13,
+        "disk": 204800,
+        "logical": 10220
+      },
+      "resource_operation": {
+        "n": 65,
+        "oldest": 730,
+        "disk": 393216,
+        "logical": 15405
+      },
+      "profile_command_receipt": {
+        "n": 7,
+        "oldest": 6,
+        "disk": 204800,
+        "logical": 893
+      }
+    }
+  },
+  "keys": 666
+}

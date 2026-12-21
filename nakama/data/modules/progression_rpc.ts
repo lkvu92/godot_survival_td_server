@@ -65,6 +65,8 @@ function c277IsNativeNakama(nk: nkruntime.Nakama): boolean {
     return typeof (nk as any).leaderboardRecordWrite === 'function';
 }
 
+// The bundle is consumed as text. Avoid materializing an extra JSONB tree.
+// Keep the roadmap digest on canonical JSONB for replay compatibility.
 const C277_CATALOG_STAMP_SQL = `WITH stamp_calc AS MATERIALIZED (
   SELECT md5(string_agg(tag, '|')) AS stamp FROM (
     SELECT 'cv:'||(CASE WHEN to_regclass('public.static_catalog_version') IS NOT NULL
@@ -132,26 +134,40 @@ const C277_CATALOG_STAMP_SQL = `WITH stamp_calc AS MATERIALIZED (
   ) s
 )
 SELECT st.stamp,
-  CASE WHEN st.stamp = $1 THEN NULL ELSE jsonb_build_object(
-    'game_config', COALESCE((SELECT jsonb_agg(c) FROM (SELECT key, value FROM game_config) c), '[]'::jsonb),
-    'remote_config_releases', COALESCE((SELECT jsonb_agg(r) FROM (SELECT config_version, snapshot, min_app_version, latest_app_version, store_url FROM remote_config_releases ORDER BY config_version DESC LIMIT 1) r), '[]'::jsonb),
-    'enemy_catalog_state', COALESCE((SELECT jsonb_agg(e) FROM (SELECT revision, active_release, metadata, COALESCE(metadata->>'runtime_version', active_release::TEXT) AS version FROM enemy_catalog_state WHERE id=1 LIMIT 2) e), '[]'::jsonb),
-    'game_heroes', COALESCE((SELECT jsonb_agg(h) FROM (SELECT id, element, auto_basic_attack, basic_attack_range, price, attributes, level_up_stats, balance_x, formula_version, balance_stats, combat_rates, starting_skills, skill_pool FROM game_heroes ORDER BY id) h), '[]'::jsonb),
-    'game_skills', COALESCE((SELECT jsonb_agg(k) FROM (SELECT id, element, skill_class, activation, skill_type, hero_level_unlock, criteria_unlock, cast_config, levels FROM game_skills ORDER BY id) k), '[]'::jsonb),
-    'game_items', COALESCE((SELECT jsonb_agg(i) FROM (SELECT id, category, stackable, max_stack, attributes FROM game_items ORDER BY id) i), '[]'::jsonb),
-    'game_spirit_roots', COALESCE((SELECT jsonb_agg(r) FROM (SELECT r.id, r.display_name, r.description, r.icon_id, r.max_level, r.active, r.sort_order, r.material_prefix, r.amplification_multiplier, r.use_template, COALESCE(jsonb_agg(jsonb_build_object('level',l.level,'gold_cost',l.gold_cost::TEXT,'success_rate_bps',l.success_rate_bps,'materials',l.materials,'attributes',l.attributes) ORDER BY l.level) FILTER(WHERE l.level IS NOT NULL), '[]'::jsonb) AS levels FROM game_spirit_roots r LEFT JOIN game_spirit_root_levels l ON l.root_id=r.id GROUP BY r.id ORDER BY r.sort_order, r.id) r), '[]'::jsonb),
-    'game_spirit_root_level_templates', COALESCE((SELECT jsonb_agg(t) FROM (SELECT level, gold_cost::TEXT AS gold_cost, success_rate_bps, base_amplification_pct, materials FROM game_spirit_root_level_templates ORDER BY level ASC) t), '[]'::jsonb),
-    'game_than_luan_config', COALESCE((SELECT jsonb_agg(tc) FROM (SELECT unlock_level, max_level, charm_item_id, charm_multiplier FROM game_than_luan_config WHERE id='default' LIMIT 2) tc), '[]'::jsonb),
-    'game_than_luan_levels', COALESCE((SELECT jsonb_agg(tl) FROM (SELECT level, aura_id, gold_cost::TEXT AS gold_cost, success_rate, materials, persistent_damage_reduction, dot_damage_reduction, control_duration_reduction FROM game_than_luan_levels ORDER BY level ASC) tl), '[]'::jsonb),
-    'game_arcs', COALESCE((SELECT jsonb_agg(a) FROM (SELECT id, element, level_min, sort_order FROM game_arcs ORDER BY sort_order, id) a), '[]'::jsonb),
-    'game_stages', COALESCE((SELECT jsonb_agg(sg) FROM (SELECT id, arc_id, display_name, stage_rules, exp_weight, is_boss, sort_order FROM game_stages ORDER BY arc_id, sort_order, id) sg), '[]'::jsonb),
-    'game_stage_levels', COALESCE((SELECT jsonb_agg(sl) FROM (SELECT stage_id, level_id, sort_order, exp_multiplier, gold_reward, loot_table, boss_loot_table, stamina_cost FROM game_stage_levels ORDER BY stage_id, sort_order, level_id) sl), '[]'::jsonb),
-    'game_talismans', COALESCE((SELECT jsonb_agg(gt) FROM (SELECT id, element, tier FROM game_talismans ORDER BY tier, id) gt), '[]'::jsonb),
-    'game_content_configs', COALESCE((SELECT jsonb_agg(gc) FROM (SELECT id, active, payload FROM game_content_configs ORDER BY id) gc), '[]'::jsonb),
+  CASE WHEN st.stamp = $1 THEN NULL ELSE json_build_object(
+    'game_config', COALESCE((SELECT json_agg(c) FROM (SELECT key, value FROM game_config WHERE key='progression') c), '[]'::json),
+    'remote_config_releases', COALESCE((SELECT json_agg(r) FROM (SELECT config_version, snapshot, min_app_version, latest_app_version, store_url FROM remote_config_releases ORDER BY config_version DESC LIMIT 1) r), '[]'::json),
+    'enemy_catalog_state', COALESCE((SELECT json_agg(e) FROM (SELECT COALESCE(metadata->>'runtime_version', active_release::TEXT) AS version FROM enemy_catalog_state WHERE id=1 LIMIT 2) e), '[]'::json),
+    'game_heroes', COALESCE((SELECT json_agg(h) FROM (SELECT id, element, auto_basic_attack, basic_attack_range, price, attributes, level_up_stats, balance_x, formula_version, balance_stats, combat_rates, starting_skills, skill_pool FROM game_heroes ORDER BY id) h), '[]'::json),
+    'game_items', COALESCE((SELECT json_agg(i) FROM (SELECT id, category, stackable, max_stack, attributes FROM game_items ORDER BY id) i), '[]'::json),
+    'game_spirit_roots', COALESCE((SELECT json_agg(r) FROM (SELECT r.id, r.display_name, r.description, r.icon_id, r.max_level, r.active, r.sort_order, r.material_prefix, r.amplification_multiplier, r.use_template, COALESCE(jsonb_agg(jsonb_build_object('level',l.level,'gold_cost',l.gold_cost::TEXT,'success_rate_bps',l.success_rate_bps,'materials',l.materials,'attributes',l.attributes) ORDER BY l.level) FILTER(WHERE l.level IS NOT NULL), '[]'::jsonb) AS levels FROM game_spirit_roots r LEFT JOIN game_spirit_root_levels l ON l.root_id=r.id GROUP BY r.id ORDER BY r.sort_order, r.id) r), '[]'::json),
+    'game_spirit_root_level_templates', COALESCE((SELECT json_agg(t) FROM (SELECT level, gold_cost::TEXT AS gold_cost, success_rate_bps, base_amplification_pct, materials FROM game_spirit_root_level_templates ORDER BY level ASC) t), '[]'::json),
+    'game_than_luan_config', COALESCE((SELECT json_agg(tc) FROM (SELECT unlock_level, max_level, charm_item_id, charm_multiplier FROM game_than_luan_config WHERE id='default' LIMIT 2) tc), '[]'::json),
+    'game_than_luan_levels', COALESCE((SELECT json_agg(tl) FROM (SELECT level, aura_id, gold_cost::TEXT AS gold_cost, success_rate, materials, persistent_damage_reduction, dot_damage_reduction, control_duration_reduction FROM game_than_luan_levels ORDER BY level ASC) tl), '[]'::json),
+    'game_arcs', COALESCE((SELECT json_agg(a) FROM (SELECT id, element, level_min, sort_order FROM game_arcs ORDER BY sort_order, id) a), '[]'::json),
+    'game_stages', COALESCE((SELECT json_agg(sg) FROM (SELECT id, arc_id, display_name, stage_rules, exp_weight, is_boss, sort_order FROM game_stages ORDER BY arc_id, sort_order, id) sg), '[]'::json),
+    'game_stage_levels', COALESCE((SELECT json_agg(sl) FROM (SELECT stage_id, level_id, sort_order, exp_multiplier, gold_reward, loot_table, boss_loot_table, stamina_cost FROM game_stage_levels ORDER BY stage_id, sort_order, level_id) sl), '[]'::json),
+    'game_talismans', COALESCE((SELECT json_agg(gt) FROM (SELECT id, element, tier FROM game_talismans ORDER BY tier, id) gt), '[]'::json),
+    'game_content_configs', COALESCE((SELECT json_agg(gc) FROM (SELECT id, active, payload FROM game_content_configs WHERE id='vip' ORDER BY id) gc), '[]'::json),
     'has_pack_cols', EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='log_economy' AND table_name='match_session' AND column_name='pack_sha256'),
     'roadmap_sha', encode(sha256(convert_to(jsonb_build_object('version',1,'arcs',(SELECT COALESCE(jsonb_agg(a),'[]'::jsonb) FROM (SELECT id,level_min,sort_order FROM game_arcs ORDER BY sort_order,id LIMIT 129) a),'stages',(SELECT COALESCE(jsonb_agg(s),'[]'::jsonb) FROM (SELECT id,arc_id,sort_order FROM game_stages ORDER BY arc_id,sort_order,id LIMIT 2049) s),'levels',(SELECT COALESCE(jsonb_agg(l),'[]'::jsonb) FROM (SELECT stage_id,level_id,sort_order FROM game_stage_levels ORDER BY stage_id,sort_order,level_id LIMIT 6145) l))::text,'UTF8')),'hex')
-  )::TEXT END AS bundle
+  )::TEXT END AS bundle,
+  CASE WHEN st.stamp = $1 THEN NULL ELSE (COALESCE((SELECT json_agg(k) FROM (SELECT id, element, skill_class, activation, skill_type, hero_level_unlock, criteria_unlock, cast_config, levels FROM game_skills ORDER BY id) k), '[]'::json))::text END AS game_skills,
+  CASE WHEN st.stamp = $1 THEN NULL ELSE (COALESCE((SELECT json_agg(gc) FROM (SELECT id, active, payload FROM game_content_configs WHERE id<>'vip' AND active ORDER BY id) gc), '[]'::json))::text END AS game_content_configs
 FROM stamp_calc st`;
+
+// Keep each group from the same SQL snapshot. Decode once per catalog generation.
+function c277DeferredCatalogRows(input:unknown):()=>Record<string,unknown>[] {
+    let rows:Record<string,unknown>[]|undefined;
+    return () => {
+        if (rows) return rows;
+        const parsed = typeof input === 'string' ? JSON.parse(input) : input;
+        if (!Array.isArray(parsed)) throw Error('C277_CATALOG_GROUP_INVALID');
+        rows = parsed;
+        input = undefined;
+        return parsed;
+    };
+}
 
 function c277BuildCatalog(nk: nkruntime.Nakama, stamp: string, rawBundle: Record<string, unknown>): C277StaticCatalog {
     const cfgList = (rawBundle.game_config as Record<string, unknown>[]) || [];
@@ -216,9 +232,9 @@ function c277BuildCatalog(nk: nkruntime.Nakama, stamp: string, rawBundle: Record
     const heroesById: Record<string, Record<string, unknown>> = {};
     for (const h of heroesList) heroesById[String(h.id)] = h;
 
-    const skillsList = (rawBundle.game_skills as Record<string, unknown>[]) || [];
-    const skillsById: Record<string, Record<string, unknown>> = {};
-    for (const s of skillsList) skillsById[String(s.id)] = s;
+    const skillRows = c277DeferredCatalogRows(rawBundle.game_skills ?? []);
+    let skillIndex:Record<string, Record<string, unknown>> | undefined;
+    const featureRows = c277DeferredCatalogRows(rawBundle.deferred_content ?? []);
 
     const itemsList = (rawBundle.game_items as Record<string, unknown>[]) || [];
     const itemsById: Record<string, Record<string, unknown>> = {};
@@ -246,8 +262,14 @@ function c277BuildCatalog(nk: nkruntime.Nakama, stamp: string, rawBundle: Record
     }
 
     const stageLevels = (rawBundle.game_stage_levels as Record<string, unknown>[]) || [];
+    const levelsByStage = new Map<string, Record<string, unknown>[]>();
     const stageLevelsByPair: Record<string, Record<string, unknown>> = {};
-    for (const sl of stageLevels) stageLevelsByPair[String(sl.stage_id) + ':' + String(sl.level_id)] = sl;
+    for (const sl of stageLevels) {
+        const id = String(sl.stage_id);
+        stageLevelsByPair[id + ':' + String(sl.level_id)] = sl;
+        if (!levelsByStage.has(id)) levelsByStage.set(id, []);
+        levelsByStage.get(id)!.push(sl);
+    }
 
     const stageWaves = (rawBundle.game_stage_waves as Record<string, unknown>[]) || [];
     const stageWavesByStageId: Record<string, Record<string, unknown>[]> = {};
@@ -266,19 +288,25 @@ function c277BuildCatalog(nk: nkruntime.Nakama, stamp: string, rawBundle: Record
     const arcModeRows: Record<string, unknown>[] = [];
     const stagesForJoin = stagesList.slice().sort((a, b) => (String(a.arc_id) < String(b.arc_id) ? -1 : String(a.arc_id) > String(b.arc_id) ? 1 : Number(a.sort_order) - Number(b.sort_order) || (String(a.id) < String(b.id) ? -1 : 1)));
     for (const st of stagesForJoin) {
-        const ownedLevels = stageLevels.filter(l => l.stage_id === st.id).sort((a, b) => Number(a.sort_order) - Number(b.sort_order));
+        const ownedLevels = levelsByStage.get(String(st.id)) || []; // SQL orders levels by stage, sort_order and id.
         for (const l of ownedLevels) arcModeRows.push({ stage_id: st.id, arc_id: st.arc_id, level_id: l.level_id });
     }
 
+    let powerSkills:Record<string, unknown>[] | undefined;
     const combatPowerCatalog = {
         progression: overlaidProgression,
         heroes: heroesList.map(h => ({ id: h.id, element: h.element, auto_basic_attack: h.auto_basic_attack, price: h.price, attributes: h.attributes, level_up_stats: h.level_up_stats, balance_x: h.balance_x, formula_version: h.formula_version, balance_stats: h.balance_stats, combat_rates: h.combat_rates, starting_skills: h.starting_skills })),
-        skills: skillsList.map(s => ({ id: s.id, levels: s.levels, cast_config: s.cast_config, skill_class: s.skill_class })),
+        get skills() {
+            return powerSkills || (powerSkills = skillRows().map(s => ({
+                id: s.id, levels: s.levels, cast_config: s.cast_config, skill_class: s.skill_class
+            })));
+        },
         items: talismanItemsList,
     };
 
     const contentConfigRows = (rawBundle.game_content_configs as Record<string, unknown>[]) || [];
-    const contentConfigsById: Record<string, unknown> = {};
+    let featuresReady = false;
+    const contentConfigsById: Record<string, unknown> = Object.create(null);
     for (const row of contentConfigRows) {
         if (row.active === true || row.active === 't') {
             contentConfigsById[String(row.id)] = parseJsonb(row.payload) || {};
@@ -300,7 +328,8 @@ function c277BuildCatalog(nk: nkruntime.Nakama, stamp: string, rawBundle: Record
     } catch (_err) { vipCfg = undefined; }
 
     const lv1NextExp = persistentLevelingRules.hero_exp_required[0];
-    const defaultHeroStates: Record<string, unknown>[] = heroesList.map(h => {
+    let defaults: Record<string, unknown>[] | undefined;
+    const makeDefaults = () => heroesList.map(h => {
         const price = economyHeroObject(h.price);
         const freeHero = Number(price.gold || 0) <= 0 && Number(price.gems || 0) <= 0;
         const attrs = Object.assign({}, economyHeroObject(h.attributes));
@@ -336,8 +365,15 @@ function c277BuildCatalog(nk: nkruntime.Nakama, stamp: string, rawBundle: Record
         enemyFramework: economyHeroObject(rawProgression.enemy_framework || {}),
         heroesById,
         heroesList,
-        skillsById,
-        skillsList,
+        get skillsById() {
+            if (!skillIndex) {
+                const index:Record<string, Record<string, unknown>> = Object.create(null);
+                for (const skill of skillRows()) index[String(skill.id)] = skill;
+                skillIndex = index;
+            }
+            return skillIndex;
+        },
+        get skillsList() { return skillRows(); },
         itemsById,
         talismanItemsList,
         talismansList: (rawBundle.game_talismans as Record<string, unknown>[]) || [],
@@ -358,34 +394,92 @@ function c277BuildCatalog(nk: nkruntime.Nakama, stamp: string, rawBundle: Record
         stageWaveCache: {},
         heroStaticCache: {},
         validatedStageDocs: {},
-        contentConfigsById,
+        get contentConfigsById() {
+            if (!featuresReady) {
+                for (const row of featureRows()) contentConfigsById[String(row.id)] = parseJsonb(row.payload) || {};
+                featuresReady = true;
+            }
+            return contentConfigsById;
+        },
         staminaCfg,
         vipCfg,
-        defaultHeroStates,
+        get defaultHeroStates() {
+            if (!defaults) defaults = makeDefaults();
+            return defaults;
+        },
         serializedAllCatalog: {},
     };
 }
 
-function c277EnsureCatalog(nk: nkruntime.Nakama, forceCheck = false, ttlMs = 2000): C277StaticCatalog | null {
+// InitModule and RPCs run in separate JS VMs. Only publish static SQL text at boot.
+// A node-cache entry is a hint, never authority for the current database stamp.
+const C277_BOOT_KEY = 'c277:boot:v1:';
+function c277BootText(nk:nkruntime.Nakama, key:string):string {
+    try {
+        const value = nk.localcacheGet?.(C277_BOOT_KEY + key);
+        return typeof value === 'string' ? value : '';
+    } catch (_) { return ''; }
+}
+function c277BootCatalog(nk:nkruntime.Nakama, stamp:string):Record<string,string>|null {
+    const row:Record<string,string> = {stamp};
+    for (const field of ['bundle','game_skills','game_content_configs']) {
+        const text = c277BootText(nk, stamp + ':' + field);
+        if (!text) return null;
+        row[field] = text;
+    }
+    return row;
+}
+function c277EnsureCatalog(nk: nkruntime.Nakama, forceCheck = false, ttlMs = 2000, publishBoot = false): C277StaticCatalog | null {
     if (!c277IsNativeNakama(nk)) return null;
     const prev = _C277_CATALOG_MAP.get('current') || null;
     const now = Date.now();
     if (!forceCheck && prev && ttlMs > 0 && (now - _C277_STAMP_CHECKED_AT) < ttlMs) return prev;
-    const rows = nk.sqlQuery(C277_CATALOG_STAMP_SQL, [prev ? prev.stamp : '']);
+    // A failed forced refresh must not make an older catalog eligible for TTL hits.
+    _C277_STAMP_CHECKED_AT = 0;
+    const hint = !prev && !publishBoot ? c277BootText(nk, 'stamp') : '';
+    let rows = nk.sqlQuery(C277_CATALOG_STAMP_SQL, [prev ? prev.stamp : hint]);
     if (!rows || !rows.length) return null;
+    if (hint && rows[0].stamp === hint) {
+        const shared = c277BootCatalog(nk, hint);
+        rows = shared ? [shared] : nk.sqlQuery(C277_CATALOG_STAMP_SQL, ['']);
+        if (!rows || !rows.length) return null;
+    }
     const stamp = String(rows[0].stamp || '');
-    _C277_STAMP_CHECKED_AT = Date.now();
-    if (prev && prev.stamp === stamp) return prev;
+    if (prev && prev.stamp === stamp) {
+        _C277_STAMP_CHECKED_AT = Date.now();
+        return prev;
+    }
     const rawBundle = parseJsonb(rows[0].bundle);
     if (!rawBundle || typeof rawBundle !== 'object') return null;
+    if (rows[0].game_skills != null) rawBundle.game_skills = rows[0].game_skills;
+    if (rows[0].game_content_configs != null) rawBundle.deferred_content = rows[0].game_content_configs;
     const built = c277BuildCatalog(nk, stamp, rawBundle as Record<string, unknown>);
+    if (publishBoot && stamp && nk.localcachePut) {
+        try {
+            for (const field of ['bundle','game_skills','game_content_configs']) {
+                const text = rows[0][field];
+                if (typeof text !== 'string') throw Error('C277_BOOT_TEXT_INVALID');
+                nk.localcachePut(C277_BOOT_KEY + stamp + ':' + field, text, 180);
+            }
+            nk.localcachePut(C277_BOOT_KEY + 'stamp', stamp, 180);
+        } catch (_) { /* The normal SQL path remains available. */ }
+    }
     _C277_CATALOG_MAP.set('current', built);
+    _C277_STAMP_CHECKED_AT = now;
     return built;
 }
 
 function c277StageWaves(cat: C277StaticCatalog, nk: nkruntime.Nakama, stageId: string): Record<string, unknown>[] {
     let waves = cat.stageWavesByStageId[stageId];
     if (!waves) {
+        const text = c277BootText(nk, cat.stamp + ':waves:' + stageId);
+        if (text) {
+            const saved = parseJsonb(text);
+            if (Array.isArray(saved) && saved.length && saved.every(r=>r.stage_id===stageId)) {
+                cat.stageWavesByStageId[stageId] = saved;
+                return saved;
+            }
+        }
         const rows = nk.sqlQuery('SELECT stage_id, wave_id, display_name, entries::TEXT AS entries, wave_index FROM game_stage_waves WHERE stage_id=$1 ORDER BY wave_index', [stageId]);
         waves = rows.map((r: Record<string, unknown>) => ({ stage_id: r.stage_id, wave_id: r.wave_id, display_name: r.display_name, entries: parseJsonb(r.entries), wave_index: r.wave_index }));
         cat.stageWavesByStageId[stageId] = waves;
@@ -408,6 +502,10 @@ function c277WithStaticCatalog(nk: nkruntime.Nakama, logger?: nkruntime.Logger, 
     (wrapped as any).__c277Catalog = catalog;
     (wrapped as any).__c277RawNk = nk;
     wrapped.sqlQuery = (sql: string, params: unknown[] = []) => {
+        // All catalog lookups below target one of these table families.
+        // Pass transactional SQL through without allocating a normalized copy.
+        if (sql.indexOf("game_") < 0 && sql.indexOf("remote_config_releases") < 0
+            && sql.indexOf("enemy_catalog_state") < 0) return nk.sqlQuery(sql, params);
         const q = sql.replace(/\s+/g, ' ').trim();
         if (q === PERSISTENT_LEVELING_SQL) return [{ value: Object.assign({}, catalog.overlaidProgression) }];
         if (q === "SELECT config_version, snapshot FROM remote_config_releases ORDER BY config_version DESC LIMIT 1") return catalog.latestReleaseRows;
@@ -433,6 +531,10 @@ function c277WithStaticCatalog(nk: nkruntime.Nakama, logger?: nkruntime.Logger, 
             const l = catalog.stageLevelsByPair[String(params[0]) + ':' + String(params[1])];
             return l ? [l] : [];
         }
+        if (q === "SELECT COUNT(*) AS wave_count FROM game_stage_waves WHERE stage_id = $1")
+            return [{ wave_count: c277StageWaves(catalog, nk, String(params[0])).length }];
+        if (q === "SELECT entries FROM game_stage_waves WHERE stage_id = $1")
+            return c277StageWaves(catalog, nk, String(params[0]));
         if (q === "SELECT * FROM game_stage_waves WHERE stage_id=$1 ORDER BY wave_index") return c277StageWaves(catalog, nk, String(params[0]));
         if (q === "SELECT id, level_min, sort_order FROM game_arcs ORDER BY sort_order" || q === "SELECT id FROM game_arcs WHERE level_min <= $1 ORDER BY sort_order") {
             return q.indexOf('<= $1') >= 0 ? catalog.arcsList.filter(a => Number(a.level_min) <= Number(params[0])) : catalog.arcsList;
@@ -2221,7 +2323,11 @@ function economyCampaignJsonSize(value:unknown):number {
     return economyCampaignUtf8Size(JSON.stringify(value));
 }
 function economyCampaignUtf8Size(text:string):number {
-    let bytes=0;
+    // Collapse ASCII runs in native code. Keep one separator so isolated
+    // surrogate halves on either side can never become a valid pair.
+    const originalLength=text.length;
+    if(originalLength>=1024)text=text.replace(/[\x00-\x7f]+/g,' ');
+    let bytes=originalLength-text.length;
     for(let index=0;index<text.length;index++){
         const code=text.charCodeAt(index);
         if(code<128)bytes++;else if(code<2048)bytes+=2;
@@ -2239,6 +2345,9 @@ function economyCampaignJsonbSize(value:unknown):number {
     function visit(node:unknown):void {
         if(typeof node==='number'){
             if(!Number.isFinite(node))throw Error('MATCH_CAMPAIGN_SOURCE_INVALID');
+            // ECMAScript only uses exponent notation outside this interval.
+            const magnitude=Math.abs(node);
+            if(magnitude===0||(magnitude>=1e-6&&magnitude<1e21))return;
             const text=String(node),match=/^(-?)(\d+)(?:\.(\d+))?e([+-]?\d+)$/.exec(text);
             if(match){
                 const digits=match[2].length+(match[3]||'').length,point=match[2].length+Number(match[4]);
@@ -3323,8 +3432,68 @@ function economyCampaignReadSettlementInputs(input:unknown):Record<string,unknow
     if(data.version===2)result.roadmap=economyCampaignReadRoadmap(raw.roadmap);
     return result;
 }
+// Shared only on this node for the operator-selected stage. The DB stamp
+// scopes the entry, and the per-run seed and ID are added after lookup.
+function c277SharedWaveKey(nk:nkruntime.Nakama,cat:C277StaticCatalog,stage:string,mode:string,selected?:string):string {
+    if(!cat.stamp || !stage || !nk.localcacheGet || !nk.localcachePut)return '';
+    if(selected!==stage)return '';
+    return cat.stamp+':static-wave:v2:'+mode+':'+stage;
+}
+function c277ReadSharedWave(nk:nkruntime.Nakama,key:string,stage:string,mode:string,version:string){
+    if(!key)return undefined;
+    try{
+        const text=c277BootText(nk,key);
+        if(!text || text.length>524288)return undefined;
+        const sw=JSON.parse(text),wave=sw.wave_base;
+        if(!Number.isSafeInteger(sw.sizeDelta) || sw.sizeDelta<0 || sw.doc_size_ok!==true || wave.version!==1 || wave.stage_id!==stage || wave.difficulty_id!==mode ||
+            wave.content_version!==version || 'run_id' in wave || 'seed' in wave ||
+            !wave.document || wave.document.id!==stage || !wave.framework || sw.reward_base.version!==2 ||
+            !Number.isSafeInteger(sw.min_time) || sw.min_time<3000 || sw.min_time>120000 ||
+            !Number.isSafeInteger(sw.stamina_cost) || sw.stamina_cost<0 ||
+            !Number.isSafeInteger(sw.total_exp) || sw.total_exp!==wave.total_exp)return undefined;
+        return sw;
+    }catch(_){return undefined;}
+}
+
+// Each node holds at most 16 hero/equipment combinations. A slot collision
+// only evicts an entry. Always compare the entire generation and both IDs.
+function c277HeroSlot(key:string):string {
+    let slot=0;
+    for(let i=0;i<key.length;i++)slot=(slot*31+key.charCodeAt(i))&15;
+    return 'hero-static:v1:'+slot;
+}
+function c277ReadHeroStatic(nk:nkruntime.Nakama,key:string,equipped:boolean){
+    if(!key)return undefined;
+    try{
+        const text=c277BootText(nk,c277HeroSlot(key));
+        if(!text || text.length>262144)return undefined;
+        const row=JSON.parse(text),hs=row.value;
+        if(row.key!==key || !hs.definition || !Array.isArray(hs.skills) || !hs.eqRules ||
+            !Array.isArray(hs.eqSkills) || (equipped ? !hs.eqDef : hs.eqDef!==null) ||
+            !Number.isSafeInteger(hs.sizeDelta) || hs.sizeDelta<0)return undefined;
+        return hs;
+    }catch(_){return undefined;}
+}
+// Replacing an object with null preserves its key and both adjacent separators.
+// Joining two non-empty JSONB objects removes two braces and adds ", ".
+function c277StaticDelta(parts:unknown[]):number {
+    let bytes=0;
+    for(const part of parts)bytes+=economyCampaignJsonbSize(part)-4;
+    return bytes;
+}
+function c277DynamicSnapshotSize(snapshot:Record<string,unknown>,waveDelta:number,heroDelta:number):number {
+    const hero=snapshot.hero_inputs as Record<string,unknown>;
+    const settlement=snapshot.settlement_inputs as Record<string,unknown>;
+    const wave=snapshot.wave_inputs as Record<string,unknown>;
+    return waveDelta+heroDelta+economyCampaignJsonbSize(Object.assign({},snapshot,{
+        wave_inputs:{run_id:wave.run_id,seed:wave.seed},reward_rules:null,combat_rules:null,combat_leveling:null,
+        settlement_inputs:Object.assign({},settlement,{roadmap:null}),
+        hero_inputs:Object.assign({},hero,{definition:null,skills:null})
+    }));
+}
+
 function economyCampaignSnapshot(nk:nkruntime.Nakama,userId:string,heroId:string,profile:nkruntime.StorageObject,
-    heroes:nkruntime.StorageObject,inventory:nkruntime.StorageObject,stageId:string,difficulty:string,runId:string,expectedContentVersion:string):Record<string,unknown> {
+    heroes:nkruntime.StorageObject,inventory:nkruntime.StorageObject,stageId:string,difficulty:string,runId:string,expectedContentVersion:string,prewarmStage?:string):Record<string,unknown> {
     economyCampaignText(stageId,128);economyMatchUuid(runId);economyCampaignText(expectedContentVersion,128);
     if(['normal','epic','legend'].indexOf(difficulty)<0)throw Error('MATCH_CAMPAIGN_SOURCE_INVALID');
     const cachedCat=(nk as any).__c277Catalog as C277StaticCatalog|undefined;
@@ -3333,7 +3502,12 @@ function economyCampaignSnapshot(nk:nkruntime.Nakama,userId:string,heroId:string
         if(cachedCat.contentVersion==='0'||cachedCat.contentVersion!==expectedContentVersion
             ||String(cachedCat.enemyFramework.catalog_version)!==cachedCat.contentVersion)throw Error('MATCH_CAMPAIGN_CONTENT_CHANGED');
         const swKey=stageId+':'+difficulty;
-        let sw=cachedCat.stageWaveCache[swKey] as {wave_base:Record<string,unknown>;reward_base:Record<string,unknown>;min_time:number;stamina_cost:number;total_exp:number;doc_size_ok:boolean}|undefined;
+        let sw=cachedCat.stageWaveCache[swKey] as {wave_base:Record<string,unknown>;reward_base:Record<string,unknown>;min_time:number;stamina_cost:number;total_exp:number;doc_size_ok:boolean;sizeDelta?:number}|undefined;
+        const sharedKey=sw?'':c277SharedWaveKey(nk,cachedCat,stageId,difficulty,prewarmStage);
+        if(!sw && sharedKey){
+            sw=c277ReadSharedWave(nk,sharedKey,stageId,difficulty,cachedCat.contentVersion);
+            if(sw)cachedCat.stageWaveCache[swKey]=sw;
+        }
         if(!sw){
             const stRow=cachedCat.stagesById[stageId],lvlRow=cachedCat.stageLevelsByPair[swKey];
             const wRows=c277StageWaves(cachedCat,nk,stageId);
@@ -3379,12 +3553,26 @@ function economyCampaignSnapshot(nk:nkruntime.Nakama,userId:string,heroId:string
                 total_exp:Number(waveBuilt.total_exp),
                 doc_size_ok:true
             };
+            if(sharedKey)sw.sizeDelta=economyCampaignJsonbSize(waveBase)+c277StaticDelta([
+                sw.reward_base,cachedCat.combatRules,cachedCat.combatLeveling,cachedCat.roadmap]);
             cachedCat.stageWaveCache[swKey]=sw as unknown as Record<string,unknown>;
+            if(sharedKey){
+                try{
+                    const serialized=JSON.stringify(sw);
+                    if(serialized.length<=524288)nk.localcachePut(C277_BOOT_KEY+sharedKey,serialized,180);
+                }catch(_){ /* Keep using the validated VM-local value. */ }
+            }
         }
         const selectedEq=economyCampaignEquipmentSelection(userId,inventory);
         const itemId=selectedEq.length?economyCampaignText(selectedEq[0].item_id,160,'MATCH_EQUIPMENT_INPUTS_INVALID'):'';
-        const hKey=heroId+':'+itemId;
-        let hs=cachedCat.heroStaticCache[hKey] as {definition:Record<string,unknown>;skills:Record<string,unknown>[];eqRules:Record<string,unknown>;eqDef:Record<string,unknown>|null;eqSkills:Record<string,unknown>[]}|undefined;
+        const hKey=JSON.stringify([heroId,itemId]);
+        const sharedHeroKey=prewarmStage===stageId && cachedCat.stamp && nk.localcacheGet && nk.localcachePut
+            ? JSON.stringify([cachedCat.stamp,heroId,itemId]):'';
+        let hs=cachedCat.heroStaticCache[hKey] as {definition:Record<string,unknown>;skills:Record<string,unknown>[];eqRules:Record<string,unknown>;eqDef:Record<string,unknown>|null;eqSkills:Record<string,unknown>[];sizeDelta?:number}|undefined;
+        if(!hs && sharedHeroKey){
+            hs=c277ReadHeroStatic(nk,sharedHeroKey,!!itemId);
+            if(hs)cachedCat.heroStaticCache[hKey]=hs;
+        }
         if(!hs){
             const heroRow=cachedCat.heroesById[heroId];
             if(!heroRow)throw Error('MATCH_HERO_INPUTS_INVALID');
@@ -3428,6 +3616,13 @@ function economyCampaignSnapshot(nk:nkruntime.Nakama,userId:string,heroId:string
                 economyCampaignValidateSkills(eqSkills,[String(eqDef.skill_id)]);
             }
             hs={definition:defObj,skills:hSkills,eqRules,eqDef,eqSkills};
+            if(sharedHeroKey){
+                hs.sizeDelta=c277StaticDelta([defObj,hSkills]);
+                try{
+                    const text=JSON.stringify({key:sharedHeroKey,value:hs});
+                    if(text.length<=262144)nk.localcachePut(C277_BOOT_KEY+c277HeroSlot(sharedHeroKey),text,180);
+                }catch(_){ /* VM-local fallback. */ }
+            }
             cachedCat.heroStaticCache[hKey]=hs as unknown as Record<string,unknown>;
         }
         for(const pair of [[profile,'player_profiles','main'],[heroes,'player_heroes','states']]){
@@ -3506,7 +3701,9 @@ function economyCampaignSnapshot(nk:nkruntime.Nakama,userId:string,heroId:string
             stamina_cost:sw.stamina_cost,
             settlement_inputs:{version:2,stamina:rel.rules.stamina,boosts:economyCampaignBoostInputs(profVal.gameplay_boosts),roadmap}
         };
-        if(economyCampaignJsonbSize(snapshot)>524288)throw Error('MATCH_CAMPAIGN_SOURCE_LIMIT');
+        const snapshotBytes=sw.sizeDelta!==undefined && hs.sizeDelta!==undefined
+            ? c277DynamicSnapshotSize(snapshot,sw.sizeDelta,hs.sizeDelta) : economyCampaignJsonbSize(snapshot);
+        if(snapshotBytes>524288)throw Error('MATCH_CAMPAIGN_SOURCE_LIMIT');
         return snapshot;
     }
     let captured:Record<string,unknown>|null=null,calls=0;
@@ -4222,10 +4419,23 @@ interface RunLeaderboardStats {
     hero_id: string;
     is_training: boolean;
 }
+// Only compare score inputs settlement can mutate. EXP, loot, durability and
+// per-run counters alone do not change permanent player scores.
+function campaignPlayerScoreInputs(profile:any,heroes:any[],items:any[]):string {
+    return JSON.stringify([
+        profile.level, Array.isArray(profile.unlocked_stages)?profile.unlocked_stages.length:0,
+        profile.than_luan?.level, profile.element_affinities, profile.elements,
+        heroes.map(h=>h&&[h.hero_id,h.owned,h.level]),
+        items.filter(i=>i&&i.is_equipped===true&&Number(i.quantity??1)>0)
+            .map(i=>[i.item_id,i.instance_id,i.level,i.current_stats])
+    ]);
+}
+
 interface StageSettlementPlan {
     response:string;writes:nkruntime.StorageWriteRequest[];observations:StageSettlementObservation[];
     leaderboardProfile?:Record<string,unknown>;
     runLeaderboard?:RunLeaderboardStats;
+    refreshPlayerScores?:boolean;
 }
 function stageSettlementReply(value:unknown,writes:nkruntime.StorageWriteRequest[]=[],
     observations:StageSettlementObservation[]=[],leaderboardProfile?:Record<string,unknown>,runLeaderboard?:RunLeaderboardStats):StageSettlementPlan {
@@ -4367,6 +4577,7 @@ function prepareStageSettlement(ctx:nkruntime.Context,nk:nkruntime.Nakama,payloa
             ||typeof selected[0].exp!=='number'||!Number.isSafeInteger(selected[0].exp)||selected[0].exp<0)
             throw Error('MATCH_GROWTH_STATE_CONFLICT');
     }
+    const previousScores=campaignPlayerScoreInputs(profile,heroes,inventoryItems);
     progressionMigrate(nk, profile, heroes);
     cultivationEnsureProfile(nk, profile, false);
     const awardedRuns: string[] = Array.isArray(profile._progression_run_ids) ? profile._progression_run_ids : [];
@@ -4496,13 +4707,15 @@ function prepareStageSettlement(ctx:nkruntime.Context,nk:nkruntime.Nakama,payloa
     userResult.unlocked_stages = profile.unlocked_stages;
     userResult.completed_stage_levels = profile.completed_stage_levels;
     userResult.stage_grades=profile.stage_grades;
-	return stageSettlementReply({ success: true, grade, best_grade:(profile.stage_grades||{})[stageId+':'+difficultyId]||'', stage_reward: stageRewardSummary(run), exp_awarded: awardedExp, first_clear: firstClear,
+	const result = stageSettlementReply({ success: true, grade, best_grade:(profile.stage_grades||{})[stageId+':'+difficultyId]||'', stage_reward: stageRewardSummary(run), exp_awarded: awardedExp, first_clear: firstClear,
 		first_clear_bonus_exp: boostedFirstClearBonusExp, gameplay_boosts: {exp:expBoostMultiplier,gold:goldBoostMultiplier}, profile: userResult,
 		inventory: inventoryValue, resources: profile.resources, loot, talisman_durability: talismanDurability, hero: {
 
         hero_id: heroId, level: heroLevel, exp: heroExp, next_level_exp: heroNext, levels_gained: heroLevelsGained,
         current_attribute: hero.current_attribute || {}
     }},writes,observations,profile,{ wave_reached: waveReached, killed_enemies: killedEnemies, won, stage_id: stageId, difficulty_id: difficultyId, hero_id: heroId, is_training: isTrainingStage });
+    result.refreshPlayerScores=previousScores!==campaignPlayerScoreInputs(profile,heroes,inventoryItems);
+    return result;
 }
 const awardStageProgression:nkruntime.RpcFunction=(ctx,_logger,nk,payload):string=>{
     const plan=prepareStageSettlement(ctx,nk,payload);
@@ -4516,7 +4729,7 @@ const awardStageProgression:nkruntime.RpcFunction=(ctx,_logger,nk,payload):strin
     }
     if(plan.writes.length)nk.storageWrite(plan.writes);
     for(const observation of plan.observations)eventRecord(nk,ctx.userId,observation.type,observation.amount,observation.context,observation.ref_id);
-    if(plan.leaderboardProfile&&typeof writePlayerLeaderboardRecords==='function'){
+    if(plan.refreshPlayerScores!==false&&plan.leaderboardProfile&&typeof writePlayerLeaderboardRecords==='function'){
         try{writePlayerLeaderboardRecords(nk,ctx.userId,plan.leaderboardProfile,plan.leaderboardProfile.display_name);}catch(_lbErr){}
     }
     if(plan.leaderboardProfile&&plan.runLeaderboard&&typeof writeStageRunLeaderboardRecords==='function'){
@@ -4827,14 +5040,46 @@ function progressionCampaignArcAllowed(nk:nkruntime.Nakama,profile:any,arcId:str
 function progressionReconcileArcModes(nk:nkruntime.Nakama,profile:any):boolean {
     const rows=progressionArcModeRows(nk),stages=Array.isArray(profile.unlocked_stages)?profile.unlocked_stages:[];
     const before=JSON.stringify(stages);
-    for(const row of rows.filter(r=>r.level_id==='normal'&&r.arc_id&&r.arc_id!=='arc_0')) {
-        let entry=stages.find((s:any)=>String(s.stage_id||s)===row.stage_id);
-        if(!entry&&progressionArcModeFromRows(profile,row.stage_id,'epic',rows)){
-            entry={stage_id:row.stage_id,unlocked_levels:['normal']};stages.push(entry);
+    // Stage IDs are unique across arcs. Keep player progress local to this call.
+    const catalog:any=Object.create(null), cleared:any=Object.create(null), arcs:any=Object.create(null);
+    const positions:any=Object.create(null);
+    stages.forEach((s:any,i:number)=>{
+        const id=String(s.stage_id||s);
+        if(positions[id]===undefined)positions[id]=i;
+    });
+    for(const c of Array.isArray(profile.completed_stage_levels)?profile.completed_stage_levels:[]){
+        if(c&&typeof c.stage_id==='string'&&typeof c.level_id==='string'){
+            const modes=cleared[c.stage_id]||(cleared[c.stage_id]=Object.create(null));
+            modes[c.level_id]=true;
         }
-        if(typeof entry==='string'){const index=stages.indexOf(entry);entry={stage_id:row.stage_id,unlocked_levels:['normal']};stages[index]=entry;}
+    }
+    for(const r of rows){
+        const modes=catalog[r.stage_id]||(catalog[r.stage_id]=Object.create(null));
+        modes[r.level_id]=true;
+    }
+    const normal=rows.filter(r=>r.level_id==='normal'&&r.arc_id&&r.arc_id!=='arc_0');
+    for(const r of normal){
+        const arc=arcs[r.arc_id]||(arcs[r.arc_id]={normal:true,epic:true,previous:null});
+        const done=cleared[r.stage_id];
+        if(!done||!done.normal)arc.normal=false;
+        if(!done||!done.epic||!catalog[r.stage_id].epic)arc.epic=false;
+    }
+    for(const row of normal){
+        const id=row.stage_id, arc=arcs[row.arc_id], previous=arc.previous;
+        arc.previous=cleared[id]||Object.create(null);
+        const epic=arc.normal&&catalog[id].epic&&(!previous||previous.epic);
+        const index=positions[id];
+        let entry=stages[index];
+        if(!entry&&epic){
+            entry={stage_id:id,unlocked_levels:['normal']};stages.push(entry);
+        }
+        if(typeof entry==='string'){entry={stage_id:id,unlocked_levels:['normal']};stages[index]=entry;}
         if(!entry||typeof entry!=='object')continue;
-        entry.unlocked_levels=['normal','epic','legend'].filter(mode=>progressionArcModeFromRows(profile,row.stage_id,mode,rows));
+        const levels:string[]=[];
+        if(!previous||previous.normal)levels.push('normal');
+        if(epic)levels.push('epic');
+        if(arc.normal&&arc.epic&&catalog[id].legend&&(!previous||previous.legend))levels.push('legend');
+        entry.unlocked_levels=levels;
     }
     if(JSON.stringify(stages)===before)return false;
     profile.unlocked_stages=stages;return true;

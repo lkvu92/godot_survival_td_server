@@ -7,7 +7,7 @@ import boto3
 import psycopg
 from psycopg.rows import dict_row
 
-from logging_cold_archive_worker import export_cold_archives
+from logging_compression_worker import Guard, run
 from logging_verify_cold_archive import load_local_s3_credentials
 
 
@@ -31,8 +31,8 @@ def main():
     s3 = boto3.client('s3', endpoint_url='http://127.0.0.1:18333', region_name='us-east-1')
     s3.head_bucket(Bucket='c277-local-archive')
     with psycopg.connect(**_develop_db_config(), autocommit=True, row_factory=dict_row) as conn:
-        report = export_cold_archives(conn, s3, 'c277-local-archive', 'logs/cold', max_days=7)
-    print(json.dumps({'status': report['status'], 'exported_count': report['exported_count']}))
+        report = run(conn, s3, 'c277-local-archive', Guard())
+    print(json.dumps({'status': report['status'], 'exported_count': report.get('exported_count', 0)}))
 
 
 if __name__ == '__main__':

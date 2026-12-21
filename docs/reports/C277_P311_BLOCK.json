@@ -1,0 +1,766 @@
+{
+  "dev_count_packed_rowbytes": {
+    "attempt_meridian_unlock": [
+      49,
+      0,
+      60944
+    ],
+    "match_start": [
+      266,
+      266,
+      421361
+    ],
+    "profile_load": [
+      46,
+      0,
+      8832
+    ],
+    "tribulation_finish": [
+      4,
+      0,
+      49024
+    ],
+    "sweep_transition": [
+      134,
+      0,
+      37520
+    ],
+    "tower_daily": [
+      7,
+      0,
+      1344
+    ],
+    "upgrade_element": [
+      57,
+      0,
+      886656
+    ],
+    "purchase_hero": [
+      3,
+      0,
+      1040
+    ],
+    "tower_finish": [
+      21,
+      0,
+      148904
+    ],
+    "use_consumable": [
+      56,
+      0,
+      1025248
+    ],
+    "tribulation_start": [
+      4,
+      0,
+      51288
+    ],
+    "upgrade_than_luan": [
+      9,
+      0,
+      105056
+    ],
+    "rename_player": [
+      2,
+      0,
+      4336
+    ],
+    "match_settle": [
+      169,
+      124,
+      132406
+    ],
+    "tower_start": [
+      23,
+      12,
+      141859
+    ],
+    "event_claim": [
+      9,
+      0,
+      121016
+    ],
+    "attempt_hero_domain_upgrade": [
+      124,
+      0,
+      169336
+    ],
+    "thien_dao_reward": [
+      1,
+      0,
+      608
+    ],
+    "checkin_claim": [
+      13,
+      0,
+      176312
+    ],
+    "combat_pouch": [
+      862,
+      629,
+      1346571
+    ],
+    "talisman_action": [
+      203,
+      0,
+      698552
+    ],
+    "talisman_cast": [
+      54,
+      0,
+      43304
+    ],
+    "admin_exp_test": [
+      2,
+      0,
+      1280
+    ],
+    "tower_prepare": [
+      23,
+      0,
+      103712
+    ],
+    "mail_claim": [
+      62,
+      62,
+      146509
+    ],
+    "purchase_stamina": [
+      17,
+      0,
+      6760
+    ],
+    "storage_transition": [
+      302,
+      0,
+      192152
+    ]
+  },
+  "image": "ttl-postgres-backrest:16.15-1",
+  "workload": "P3.11 block + active history",
+  "relation_columns": [
+    "name",
+    "table_with_toast",
+    "indexes",
+    "total"
+  ],
+  "schema_sha256": "41ff93d5bd1b8933df98e3ae1c562ab5b7af0878e92bdc3a1b26fec780f5e212",
+  "A": {
+    "runtime": "aadba0634e89ac44858f8c14c26efd330f0dc0793ab832f97d2b07158684b77e",
+    "catalog": "8ee793140ca618b3a40d1a450e3c46f055c2687b336fbfeea13a4ae03b400152",
+    "result": {
+      "days": [
+        {
+          "day": 0,
+          "db": 65362967,
+          "wal": 1319512,
+          "backup": {
+            "kind": "full",
+            "seconds": 2.689937200048007,
+            "bytes": 7645800
+          },
+          "chain": 1,
+          "exports": [
+            {
+              "seconds": 1.3070542000350542,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 7674928,
+          "history_bytes": 112576,
+          "history_files": 1,
+          "repo": 16227704,
+          "versions_model": 0,
+          "games": 6,
+          "replays": 6,
+          "sweeps": 1,
+          "seconds": 8.65600000001723
+        },
+        {
+          "day": 1,
+          "db": 65682455,
+          "wal": 659576,
+          "backup": {
+            "kind": "incr",
+            "seconds": 1.9465862999786623,
+            "bytes": 217984
+          },
+          "chain": 2,
+          "exports": [
+            {
+              "seconds": 0.6500827000127174,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 7894112,
+          "history_bytes": 226048,
+          "history_files": 2,
+          "repo": 17676808,
+          "versions_model": 3232,
+          "games": 6,
+          "replays": 6,
+          "sweeps": 1,
+          "seconds": 6.48399999999674
+        },
+        {
+          "day": 2,
+          "db": 65977367,
+          "wal": 693728,
+          "backup": {
+            "kind": "incr",
+            "seconds": 1.5734929000027478,
+            "bytes": 239896
+          },
+          "chain": 3,
+          "exports": [
+            {
+              "seconds": 0.40008719998877496,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 8132784,
+          "history_bytes": 339568,
+          "history_files": 3,
+          "repo": 19167872,
+          "versions_model": 8096,
+          "games": 6,
+          "replays": 6,
+          "sweeps": 1,
+          "seconds": 5.952999999979511
+        },
+        {
+          "day": 3,
+          "db": 66444311,
+          "wal": 925784,
+          "backup": {
+            "kind": "incr",
+            "seconds": 1.4963407999603078,
+            "bytes": 302464
+          },
+          "chain": 4,
+          "exports": [
+            {
+              "seconds": 0.4327908999985084,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 8461568,
+          "history_bytes": 453184,
+          "history_files": 4,
+          "repo": 20811808,
+          "versions_model": 14752,
+          "games": 6,
+          "replays": 6,
+          "sweeps": 1,
+          "seconds": 6.01600000000326
+        },
+        {
+          "day": 4,
+          "db": 66796567,
+          "wal": 728096,
+          "backup": {
+            "kind": "incr",
+            "seconds": 1.0486568000051193,
+            "bytes": 254720
+          },
+          "chain": 5,
+          "exports": [
+            {
+              "seconds": 0.42005189997144043,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 8705504,
+          "history_bytes": 566848,
+          "history_files": 5,
+          "repo": 22324288,
+          "versions_model": 23232,
+          "games": 6,
+          "replays": 6,
+          "sweeps": 1,
+          "seconds": 5.0
+        },
+        {
+          "day": 5,
+          "db": 67165207,
+          "wal": 752328,
+          "backup": {
+            "kind": "incr",
+            "seconds": 1.7513896999880672,
+            "bytes": 263136
+          },
+          "chain": 6,
+          "exports": [
+            {
+              "seconds": 0.4029753999784589,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 8960016,
+          "history_bytes": 680544,
+          "history_files": 6,
+          "repo": 23855952,
+          "versions_model": 33632,
+          "games": 6,
+          "replays": 6,
+          "sweeps": 1,
+          "seconds": 5.922000000020489
+        },
+        {
+          "day": 6,
+          "db": 67566615,
+          "wal": 796728,
+          "backup": {
+            "kind": "incr",
+            "seconds": 1.9416657999972813,
+            "bytes": 272928
+          },
+          "chain": 7,
+          "exports": [
+            {
+              "seconds": 0.4001348000019789,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 9229984,
+          "history_bytes": 794224,
+          "history_files": 7,
+          "repo": 25412784,
+          "versions_model": 46016,
+          "games": 6,
+          "replays": 6,
+          "sweeps": 1,
+          "seconds": 6.045999999972992
+        },
+        {
+          "day": 7,
+          "db": 67845143,
+          "wal": 732144,
+          "backup": {
+            "kind": "full",
+            "seconds": 2.4978198999888264,
+            "bytes": 8012136
+          },
+          "chain": 8,
+          "exports": [],
+          "wal_repo": 1791808,
+          "history_bytes": 907072,
+          "history_files": 8,
+          "repo": 26894024,
+          "versions_model": 7733536,
+          "games": 6,
+          "replays": 6,
+          "sweeps": 1,
+          "seconds": 6.547000000020489
+        },
+        {
+          "day": 8,
+          "db": 68189207,
+          "wal": 881848,
+          "backup": {
+            "kind": "incr",
+            "seconds": 1.486138199979905,
+            "bytes": 275920
+          },
+          "chain": 9,
+          "exports": [
+            {
+              "seconds": 0.39101159997517243,
+              "count": 3,
+              "attempts": 1
+            },
+            {
+              "seconds": 0.40774359996430576,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 2082032,
+          "history_bytes": 1020672,
+          "history_files": 9,
+          "repo": 28473032,
+          "versions_model": 7746208,
+          "games": 6,
+          "replays": 6,
+          "sweeps": 1,
+          "seconds": 7.48399999999674
+        },
+        {
+          "day": 9,
+          "db": 68779031,
+          "wal": 1253688,
+          "backup": {
+            "kind": "incr",
+            "seconds": 2.858060500002466,
+            "bytes": 688016
+          },
+          "chain": 10,
+          "exports": [
+            {
+              "seconds": 0.4261467999895103,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 2575776,
+          "history_bytes": 1134784,
+          "history_files": 10,
+          "repo": 30670888,
+          "versions_model": 7758912,
+          "games": 6,
+          "replays": 6,
+          "sweeps": 1,
+          "seconds": 7.48499999998603
+        },
+        {
+          "day": 10,
+          "db": 68918295,
+          "wal": 789664,
+          "backup": {
+            "kind": "incr",
+            "seconds": 2.081830599985551,
+            "bytes": 290520
+          },
+          "chain": 11,
+          "exports": [
+            {
+              "seconds": 0.40883700002450496,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 2838944,
+          "history_bytes": 1248992,
+          "history_files": 11,
+          "repo": 32242112,
+          "versions_model": 7771584,
+          "games": 6,
+          "replays": 6,
+          "sweeps": 1,
+          "seconds": 6.73399999999674
+        },
+        {
+          "day": 11,
+          "db": 69082135,
+          "wal": 858576,
+          "backup": {
+            "kind": "incr",
+            "seconds": 1.5720929999952205,
+            "bytes": 303416
+          },
+          "chain": 12,
+          "exports": [
+            {
+              "seconds": 0.4747912000166252,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 3123984,
+          "history_bytes": 1363200,
+          "history_files": 12,
+          "repo": 33848328,
+          "versions_model": 7784288,
+          "games": 6,
+          "replays": 6,
+          "sweeps": 1,
+          "seconds": 5.9060000000172295
+        },
+        {
+          "day": 12,
+          "db": 69278743,
+          "wal": 988064,
+          "backup": {
+            "kind": "incr",
+            "seconds": 1.4727889000205323,
+            "bytes": 373264
+          },
+          "chain": 13,
+          "exports": [
+            {
+              "seconds": 0.4350195999722928,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 3480160,
+          "history_bytes": 1477408,
+          "history_files": 13,
+          "repo": 35595208,
+          "versions_model": 7796992,
+          "games": 6,
+          "replays": 6,
+          "sweeps": 1,
+          "seconds": 5.89100000000326
+        },
+        {
+          "day": 13,
+          "db": 69458967,
+          "wal": 925432,
+          "backup": {
+            "kind": "incr",
+            "seconds": 1.8866267999983393,
+            "bytes": 335480
+          },
+          "chain": 14,
+          "exports": [
+            {
+              "seconds": 0.40529120003338903,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 3790176,
+          "history_bytes": 1591664,
+          "history_files": 14,
+          "repo": 37258960,
+          "versions_model": 7809696,
+          "games": 6,
+          "replays": 6,
+          "sweeps": 1,
+          "seconds": 5.9689999999827705
+        },
+        {
+          "day": 14,
+          "db": 69614615,
+          "wal": 872424,
+          "backup": {
+            "kind": "full",
+            "seconds": 2.0450883000157773,
+            "bytes": 8461784
+          },
+          "chain": 8,
+          "exports": [
+            {
+              "seconds": 0.4364454000024125,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 2285616,
+          "history_bytes": 910928,
+          "history_files": 8,
+          "repo": 28945368,
+          "versions_model": 18108352,
+          "games": 6,
+          "replays": 6,
+          "sweeps": 1,
+          "seconds": 6.467999999993481
+        },
+        {
+          "day": 15,
+          "db": 69794839,
+          "wal": 944104,
+          "backup": {
+            "kind": "incr",
+            "seconds": 1.085476899985224,
+            "bytes": 340904
+          },
+          "chain": 9,
+          "exports": [
+            {
+              "seconds": 0.4211958000087179,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 2601344,
+          "history_bytes": 1025136,
+          "history_files": 9,
+          "repo": 30618704,
+          "versions_model": 18108384,
+          "games": 6,
+          "replays": 6,
+          "sweeps": 1,
+          "seconds": 5.454000000027008
+        },
+        {
+          "day": 16,
+          "db": 70212631,
+          "wal": 973880,
+          "backup": {
+            "kind": "incr",
+            "seconds": 1.749655999999959,
+            "bytes": 346112
+          },
+          "chain": 10,
+          "exports": [
+            {
+              "seconds": 0.42868900002213195,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 2937696,
+          "history_bytes": 1139376,
+          "history_files": 10,
+          "repo": 32318416,
+          "versions_model": 18108416,
+          "games": 6,
+          "replays": 6,
+          "sweeps": 1,
+          "seconds": 6.48499999998603
+        },
+        {
+          "day": 17,
+          "db": 70589463,
+          "wal": 949272,
+          "backup": {
+            "kind": "incr",
+            "seconds": 1.2553273999947123,
+            "bytes": 345568
+          },
+          "chain": 11,
+          "exports": [
+            {
+              "seconds": 0.38243270001839846,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 3268224,
+          "history_bytes": 1253632,
+          "history_files": 11,
+          "repo": 34011808,
+          "versions_model": 18108448,
+          "games": 6,
+          "replays": 6,
+          "sweeps": 1,
+          "seconds": 6.0
+        },
+        {
+          "day": 18,
+          "db": 71023639,
+          "wal": 1014256,
+          "backup": {
+            "kind": "incr",
+            "seconds": 1.4511444000527263,
+            "bytes": 379488
+          },
+          "chain": 12,
+          "exports": [
+            {
+              "seconds": 0.3975413999869488,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 3620096,
+          "history_bytes": 1367856,
+          "history_files": 12,
+          "repo": 35760496,
+          "versions_model": 18108448,
+          "games": 6,
+          "replays": 6,
+          "sweeps": 1,
+          "seconds": 5.625
+        },
+        {
+          "day": 19,
+          "db": 71556119,
+          "wal": 1588368,
+          "backup": {
+            "kind": "incr",
+            "seconds": 1.5406388000119478,
+            "bytes": 957872
+          },
+          "chain": 13,
+          "exports": [
+            {
+              "seconds": 1.8835811000317335,
+              "count": 3,
+              "attempts": 2
+            }
+          ],
+          "wal_repo": 4308640,
+          "history_bytes": 1482256,
+          "history_files": 13,
+          "repo": 38424736,
+          "versions_model": 18108448,
+          "games": 6,
+          "replays": 6,
+          "sweeps": 1,
+          "seconds": 6.967999999993481
+        },
+        {
+          "day": 20,
+          "db": 71719959,
+          "wal": 961920,
+          "backup": {
+            "kind": "incr",
+            "seconds": 1.7000982000026852,
+            "bytes": 369464
+          },
+          "chain": 14,
+          "exports": [
+            {
+              "seconds": 0.3802735999925062,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 4641296,
+          "history_bytes": 1596720,
+          "history_files": 14,
+          "repo": 40146088,
+          "versions_model": 18108448,
+          "games": 6,
+          "replays": 6,
+          "sweeps": 1,
+          "seconds": 6.0
+        },
+        {
+          "day": 21,
+          "db": 71834647,
+          "wal": 895584,
+          "backup": {
+            "kind": "full",
+            "seconds": 2.4357365999603644,
+            "bytes": 8905064
+          },
+          "chain": 8,
+          "exports": [],
+          "wal_repo": 2663472,
+          "history_bytes": 912832,
+          "history_files": 8,
+          "repo": 30699264,
+          "versions_model": 19706464,
+          "games": 6,
+          "replays": 6,
+          "sweeps": 1,
+          "seconds": 7.047000000020489
+        }
+      ],
+      "cold": {
+        "files": 63,
+        "bytes": 810834,
+        "verified": true
+      },
+      "dr": {
+        "download_bytes": 30863360,
+        "verified": true,
+        "seconds": 17.08645439997781,
+        "counts": [
+          "2233",
+          "917",
+          "63",
+          "1"
+        ],
+        "repo_bytes": 30937456,
+        "incremental_label": "20261221-131828F_20261221-131905I",
+        "full_balance_operation_ledger_check": true
+      },
+      "archiver": [
+        72,
+        0
+      ]
+    }
+  }
+}

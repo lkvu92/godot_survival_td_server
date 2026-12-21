@@ -1410,7 +1410,11 @@ function validatedServer(nk: nkruntime.Nakama, req: any): any {
 const listGameServers: nkruntime.RpcFunction=(ctx,_logger,nk)=>{
     if (!ctx.userId) return serverFailure('AUTH_REQUIRED',401,'Authentication required');
     if(!ctx.env || ctx.env.MULTI_SERVER_ENABLED!=='true') return JSON.stringify({success:true,server_mode:'legacy',servers:[],last_server_id:''});
-    const servers=nk.sqlQuery(`SELECT s.server_id,s.display_name,s.status,s.generation,s.revision,
+    // The preferences row must survive even when there are no visible servers.
+    const rows=nk.sqlQuery(`SELECT visible.*, pref.last_server_id AS preferred_server
+      FROM (SELECT CASE WHEN count(*)=0 THEN '' ELSE max(last_server_id) END AS last_server_id
+            FROM player_server_preferences WHERE account_id=$1::UUID) pref
+      LEFT JOIN (SELECT s.server_id,s.display_name,s.status,s.generation,s.revision,
       EXTRACT(EPOCH FROM s.opens_at)*1000 AS opens_at_ms,EXTRACT(EPOCH FROM s.created_at)*1000 AS created_at_ms,s.allow_new_characters,
       (s.status='open' AND s.opens_at<=NOW()) AS available,
       COALESCE(c.status='ready' AND c.generation=s.generation,FALSE) AS has_character,
@@ -1419,9 +1423,14 @@ const listGameServers: nkruntime.RpcFunction=(ctx,_logger,nk)=>{
       FROM game_servers s LEFT JOIN player_characters c ON c.server_id=s.server_id AND c.account_id=$1::UUID
       LEFT JOIN storage p ON p.user_id=c.account_id AND p.collection='player_profiles'
         AND p.key=s.server_id||':g'||s.generation||':main'
-      WHERE s.status NOT IN ('deleted','provisioning','failed') ORDER BY s.created_at DESC,s.server_id DESC`,[ctx.userId]);
-    const prefs=nk.sqlQuery('SELECT last_server_id FROM player_server_preferences WHERE account_id=$1::UUID',[ctx.userId]);
-    return JSON.stringify({success:true,server_mode:'multi',servers,last_server_id:prefs.length?prefs[0].last_server_id:''});
+      WHERE s.status NOT IN ('deleted','provisioning','failed')) visible ON TRUE
+      ORDER BY visible.created_at_ms DESC, visible.server_id DESC`,[ctx.userId]);
+    const last_server_id=rows.length?rows[0].preferred_server:'';
+    const servers=rows.filter(row=>row.server_id!=null).map(row=>{
+        const {preferred_server,...server}=row;
+        return server;
+    });
+    return JSON.stringify({success:true,server_mode:'multi',servers,last_server_id});
 };
 
 const listMyCharacters: nkruntime.RpcFunction=(ctx,_logger,nk)=>{

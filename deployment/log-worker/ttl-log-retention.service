@@ -1,0 +1,20 @@
+[Unit]
+Description=C277 guarded attribution retention
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ttl-log-retention
+WorkingDirectory=/opt/ttl/server
+EnvironmentFile=/etc/ttl-log-worker/retention.env
+Environment=OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+ExecStart=/opt/ttl/server/.venv-log/bin/python /opt/ttl/server/tools/logging_retention_worker.py
+TimeoutStartSec=10min
+MemoryMax=1024M
+CPUQuota=50%
+Nice=15
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+

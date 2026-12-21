@@ -1,0 +1,3640 @@
+{
+  "dev_count_packed_rowbytes": {
+    "attempt_meridian_unlock": [
+      50,
+      0,
+      62096
+    ],
+    "match_start": [
+      282,
+      276,
+      437502
+    ],
+    "profile_load": [
+      59,
+      0,
+      11328
+    ],
+    "tribulation_finish": [
+      4,
+      0,
+      49024
+    ],
+    "sweep_transition": [
+      136,
+      0,
+      38080
+    ],
+    "tower_daily": [
+      7,
+      0,
+      1344
+    ],
+    "upgrade_element": [
+      110,
+      0,
+      1948112
+    ],
+    "purchase_hero": [
+      5,
+      0,
+      1720
+    ],
+    "tower_finish": [
+      21,
+      0,
+      148904
+    ],
+    "use_consumable": [
+      60,
+      0,
+      1069792
+    ],
+    "tribulation_start": [
+      4,
+      0,
+      51288
+    ],
+    "upgrade_than_luan": [
+      9,
+      0,
+      105056
+    ],
+    "rename_player": [
+      2,
+      0,
+      4336
+    ],
+    "match_settle": [
+      188,
+      131,
+      194062
+    ],
+    "tower_start": [
+      23,
+      12,
+      141859
+    ],
+    "event_claim": [
+      9,
+      0,
+      121016
+    ],
+    "attempt_hero_domain_upgrade": [
+      124,
+      0,
+      169336
+    ],
+    "thien_dao_reward": [
+      1,
+      0,
+      608
+    ],
+    "checkin_claim": [
+      15,
+      0,
+      197216
+    ],
+    "combat_pouch": [
+      950,
+      653,
+      1450037
+    ],
+    "talisman_action": [
+      214,
+      0,
+      727360
+    ],
+    "talisman_cast": [
+      54,
+      0,
+      43304
+    ],
+    "admin_exp_test": [
+      2,
+      0,
+      1280
+    ],
+    "tower_prepare": [
+      23,
+      0,
+      103712
+    ],
+    "mail_claim": [
+      90,
+      78,
+      297422
+    ],
+    "purchase_stamina": [
+      17,
+      0,
+      6760
+    ],
+    "storage_transition": [
+      326,
+      0,
+      207200
+    ]
+  },
+  "image": "ttl-postgres-backrest:16.15-1",
+  "workload": "Single and bulk mail, 20 consumables, 5 element upgrades with retry per trial",
+  "relation_columns": [
+    "name",
+    "table_with_toast",
+    "indexes",
+    "total"
+  ],
+  "schema_sha256": "c534bce9f25c65ff1f8f8b4824468282106894d9b5f3368b6823ef82dd0f5087",
+  "A": {
+    "runtime": "6f8057964d784f3509f2902e30b63f715d1fd55ef185f08ac01b7572cc039975",
+    "catalog": "b08c987fb33e67585e51cdf58a7897d83be042fce6a13a49b6b7b05da335286e",
+    "result": [
+      {
+        "measures": [
+          {
+            "rpc": "mail_claim",
+            "windows": [
+              {
+                "ms": 474.6178000350483,
+                "gross": {
+                  "pg_us": 297814,
+                  "nakama_us": 275849,
+                  "wal_bytes": 69050,
+                  "lsn_bytes": 69456,
+                  "checkpoints": 0,
+                  "records": 69050
+                },
+                "idle": {
+                  "pg_us": 39245,
+                  "nakama_us": 41155,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 258569,
+                  "nakama_us": 234694,
+                  "wal_bytes": 69050,
+                  "lsn_bytes": 69456,
+                  "checkpoints": 0,
+                  "records": 69050
+                }
+              },
+              {
+                "ms": 419.7188999969512,
+                "gross": {
+                  "pg_us": 245228,
+                  "nakama_us": 593488,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                },
+                "idle": {
+                  "pg_us": 48385,
+                  "nakama_us": 41286,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 196843,
+                  "nakama_us": 552202,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                }
+              }
+            ],
+            "pages": 1,
+            "ms": 474.6178000350483,
+            "replay_ms": 419.7188999969512,
+            "operations": 1,
+            "ledger": 4,
+            "receipt_bytes": 790
+          },
+          {
+            "rpc": "mail_claim_all",
+            "windows": [
+              {
+                "ms": 483.2557999761775,
+                "gross": {
+                  "pg_us": 322276,
+                  "nakama_us": 285297,
+                  "wal_bytes": 51878,
+                  "lsn_bytes": 52440,
+                  "checkpoints": 0,
+                  "records": 51878
+                },
+                "idle": {
+                  "pg_us": 40682,
+                  "nakama_us": 40166,
+                  "wal_bytes": 50,
+                  "lsn_bytes": 56,
+                  "checkpoints": 0,
+                  "records": 50
+                },
+                "net": {
+                  "pg_us": 281594,
+                  "nakama_us": 245131,
+                  "wal_bytes": 51828,
+                  "lsn_bytes": 52384,
+                  "checkpoints": 0,
+                  "records": 51828
+                }
+              },
+              {
+                "ms": 455.39140002802014,
+                "gross": {
+                  "pg_us": 229435,
+                  "nakama_us": 709198,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                },
+                "idle": {
+                  "pg_us": 40141,
+                  "nakama_us": 40739,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 189294,
+                  "nakama_us": 668459,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                }
+              }
+            ],
+            "pages": 1,
+            "ms": 483.2557999761775,
+            "replay_ms": 455.39140002802014,
+            "operations": 5,
+            "ledger": 10,
+            "receipt_bytes": 3878
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [
+              {
+                "ms": 412.2808999964036,
+                "gross": {
+                  "pg_us": 258507,
+                  "nakama_us": 251831,
+                  "wal_bytes": 7678,
+                  "lsn_bytes": 7752,
+                  "checkpoints": 0,
+                  "records": 7678
+                },
+                "idle": {
+                  "pg_us": 42371,
+                  "nakama_us": 106466,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 216136,
+                  "nakama_us": 145365,
+                  "wal_bytes": 7678,
+                  "lsn_bytes": 7752,
+                  "checkpoints": 0,
+                  "records": 7678
+                }
+              },
+              {
+                "ms": 388.8589000562206,
+                "gross": {
+                  "pg_us": 231356,
+                  "nakama_us": 246123,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                },
+                "idle": {
+                  "pg_us": 40200,
+                  "nakama_us": 40062,
+                  "wal_bytes": 50,
+                  "lsn_bytes": 56,
+                  "checkpoints": 0,
+                  "records": 50
+                },
+                "net": {
+                  "pg_us": 191156,
+                  "nakama_us": 206061,
+                  "wal_bytes": 214,
+                  "lsn_bytes": 224,
+                  "checkpoints": 0,
+                  "records": 214
+                }
+              }
+            ],
+            "pages": 1,
+            "ms": 412.2808999964036,
+            "replay_ms": 388.8589000562206,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 457.96660002088174,
+            "replay_ms": 359.06669998075813,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 30.70320002734661,
+            "replay_ms": 386.118299968075,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 60.527200053911656,
+            "replay_ms": 387.6182999811135,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 427.40829999092966,
+            "replay_ms": 404.3361999792978,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 440.51370001398027,
+            "replay_ms": 21.395099989604205,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 34.971000044606626,
+            "replay_ms": 19.707800005562603,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 32.680500007700175,
+            "replay_ms": 19.313699973281473,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 29.462600010447204,
+            "replay_ms": 15.723399992566556,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 35.27300001587719,
+            "replay_ms": 34.537100000306964,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 24.990399950183928,
+            "replay_ms": 14.090999960899353,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 23.419999983161688,
+            "replay_ms": 11.767699965275824,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 42.754099995363504,
+            "replay_ms": 11.793299985583872,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 21.556299994699657,
+            "replay_ms": 28.077099996153265,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 21.700299985241145,
+            "replay_ms": 12.889600009657443,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 47.963100019842386,
+            "replay_ms": 38.16759999608621,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 25.189900014083833,
+            "replay_ms": 12.501000019256026,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 26.035299990326166,
+            "replay_ms": 34.83550000237301,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 34.048200002871454,
+            "replay_ms": 31.177000026218593,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 23.950700007844716,
+            "replay_ms": 29.646000009961426,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [
+              {
+                "ms": 121.28759996267036,
+                "gross": {
+                  "pg_us": 115648,
+                  "nakama_us": 97630,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 13072,
+                  "checkpoints": 0,
+                  "records": 12904
+                },
+                "idle": {
+                  "pg_us": 52301,
+                  "nakama_us": 50845,
+                  "wal_bytes": 12904,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 63347,
+                  "nakama_us": 46785,
+                  "wal_bytes": -12904,
+                  "lsn_bytes": 13072,
+                  "checkpoints": 0,
+                  "records": 12904
+                }
+              },
+              {
+                "ms": 74.61820001481101,
+                "gross": {
+                  "pg_us": 93954,
+                  "nakama_us": 65614,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                },
+                "idle": {
+                  "pg_us": 45525,
+                  "nakama_us": 46947,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 48429,
+                  "nakama_us": 18667,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                }
+              }
+            ],
+            "pages": 1,
+            "ms": 121.28759996267036,
+            "replay_ms": 74.61820001481101,
+            "operations": 1,
+            "ledger": 1,
+            "receipt_bytes": 3056
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [],
+            "pages": 1,
+            "ms": 142.39390002330765,
+            "replay_ms": 40.3019999503158,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 3048
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [],
+            "pages": 1,
+            "ms": 90.88459995109588,
+            "replay_ms": 29.95220001321286,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 3056
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [],
+            "pages": 1,
+            "ms": 87.68900000723079,
+            "replay_ms": 25.15040000434965,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 3056
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [],
+            "pages": 1,
+            "ms": 75.65020001493394,
+            "replay_ms": 20.43119998415932,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 3056
+          }
+        ],
+        "sizes": {
+          "ledger_20261214": [
+            63,
+            13215,
+            32768,
+            0
+          ],
+          "mail_receipt_snapshot": [
+            1,
+            1352,
+            16384,
+            16384
+          ],
+          "profile_command_receipt": [
+            31,
+            58500,
+            114688,
+            8192
+          ],
+          "resource_balance": [
+            3,
+            240,
+            0,
+            0
+          ],
+          "resource_operation": [
+            31,
+            19163,
+            40960,
+            0
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            28,
+            20184,
+            32768,
+            0
+          ]
+        }
+      },
+      {
+        "measures": [
+          {
+            "rpc": "mail_claim",
+            "windows": [
+              {
+                "ms": 79.34289996046573,
+                "gross": {
+                  "pg_us": 101373,
+                  "nakama_us": 62938,
+                  "wal_bytes": 71573,
+                  "lsn_bytes": 71960,
+                  "checkpoints": 0,
+                  "records": 71573
+                },
+                "idle": {
+                  "pg_us": 38459,
+                  "nakama_us": 38826,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 62914,
+                  "nakama_us": 24112,
+                  "wal_bytes": 71573,
+                  "lsn_bytes": 71960,
+                  "checkpoints": 0,
+                  "records": 71573
+                }
+              },
+              {
+                "ms": 74.0226999623701,
+                "gross": {
+                  "pg_us": 82001,
+                  "nakama_us": 56678,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                },
+                "idle": {
+                  "pg_us": 41809,
+                  "nakama_us": 42560,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 40192,
+                  "nakama_us": 14118,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                }
+              }
+            ],
+            "pages": 1,
+            "ms": 79.34289996046573,
+            "replay_ms": 74.0226999623701,
+            "operations": 1,
+            "ledger": 4,
+            "receipt_bytes": 794
+          },
+          {
+            "rpc": "mail_claim_all",
+            "windows": [
+              {
+                "ms": 206.1593999969773,
+                "gross": {
+                  "pg_us": 173574,
+                  "nakama_us": 173778,
+                  "wal_bytes": 61956,
+                  "lsn_bytes": 62512,
+                  "checkpoints": 0,
+                  "records": 61956
+                },
+                "idle": {
+                  "pg_us": 44850,
+                  "nakama_us": 52589,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 128724,
+                  "nakama_us": 121189,
+                  "wal_bytes": 61956,
+                  "lsn_bytes": 62512,
+                  "checkpoints": 0,
+                  "records": 61956
+                }
+              },
+              {
+                "ms": 58.71440004557371,
+                "gross": {
+                  "pg_us": 87390,
+                  "nakama_us": 63830,
+                  "wal_bytes": 314,
+                  "lsn_bytes": 336,
+                  "checkpoints": 0,
+                  "records": 314
+                },
+                "idle": {
+                  "pg_us": 36853,
+                  "nakama_us": 38221,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 50537,
+                  "nakama_us": 25609,
+                  "wal_bytes": 314,
+                  "lsn_bytes": 336,
+                  "checkpoints": 0,
+                  "records": 314
+                }
+              },
+              {
+                "ms": 51.34349997388199,
+                "gross": {
+                  "pg_us": 72974,
+                  "nakama_us": 61786,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                },
+                "idle": {
+                  "pg_us": 37599,
+                  "nakama_us": 39025,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 35375,
+                  "nakama_us": 22761,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                }
+              },
+              {
+                "ms": 69.16140002431348,
+                "gross": {
+                  "pg_us": 78489,
+                  "nakama_us": 54992,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                },
+                "idle": {
+                  "pg_us": 41746,
+                  "nakama_us": 41056,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 36743,
+                  "nakama_us": 13936,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                }
+              }
+            ],
+            "pages": 2,
+            "ms": 264.873800042551,
+            "replay_ms": 120.50489999819547,
+            "operations": 5,
+            "ledger": 10,
+            "receipt_bytes": 3891
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [
+              {
+                "ms": 88.03749998332933,
+                "gross": {
+                  "pg_us": 98561,
+                  "nakama_us": 57503,
+                  "wal_bytes": 7748,
+                  "lsn_bytes": 7824,
+                  "checkpoints": 0,
+                  "records": 7748
+                },
+                "idle": {
+                  "pg_us": 42221,
+                  "nakama_us": 41449,
+                  "wal_bytes": 50,
+                  "lsn_bytes": 56,
+                  "checkpoints": 0,
+                  "records": 50
+                },
+                "net": {
+                  "pg_us": 56340,
+                  "nakama_us": 16054,
+                  "wal_bytes": 7698,
+                  "lsn_bytes": 7768,
+                  "checkpoints": 0,
+                  "records": 7698
+                }
+              },
+              {
+                "ms": 65.88249997003004,
+                "gross": {
+                  "pg_us": 81035,
+                  "nakama_us": 54851,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                },
+                "idle": {
+                  "pg_us": 39049,
+                  "nakama_us": 45278,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 41986,
+                  "nakama_us": 9573,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                }
+              }
+            ],
+            "pages": 1,
+            "ms": 88.03749998332933,
+            "replay_ms": 65.88249997003004,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 70.82620001165196,
+            "replay_ms": 32.54919999744743,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 33.17920002155006,
+            "replay_ms": 19.006699963938445,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 33.04139996180311,
+            "replay_ms": 23.687499982770532,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 30.321299971546978,
+            "replay_ms": 17.67540001310408,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 28.908600041177124,
+            "replay_ms": 18.889800005126745,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 28.32659997511655,
+            "replay_ms": 16.69050002237782,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 23.876899969764054,
+            "replay_ms": 29.088800016324967,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 36.27610002877191,
+            "replay_ms": 15.23530000122264,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 22.423400019761175,
+            "replay_ms": 12.499300006311387,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 23.036899976432323,
+            "replay_ms": 11.822100030258298,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 22.700600035022944,
+            "replay_ms": 12.919899949338287,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 23.80520000588149,
+            "replay_ms": 13.905500003602356,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 21.993600006680936,
+            "replay_ms": 12.998700025491416,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 22.180600033607334,
+            "replay_ms": 11.96850003907457,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 20.181500003673136,
+            "replay_ms": 13.81150004453957,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 21.63760003168136,
+            "replay_ms": 13.329600042197853,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 40.87170003913343,
+            "replay_ms": 11.853399977553636,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 23.17800000309944,
+            "replay_ms": 27.116000012028962,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 45.154400053434074,
+            "replay_ms": 12.434700038284063,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [
+              {
+                "ms": 102.65640000579879,
+                "gross": {
+                  "pg_us": 104003,
+                  "nakama_us": 77853,
+                  "wal_bytes": 13176,
+                  "lsn_bytes": 13352,
+                  "checkpoints": 0,
+                  "records": 13176
+                },
+                "idle": {
+                  "pg_us": 40874,
+                  "nakama_us": 40996,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 63129,
+                  "nakama_us": 36857,
+                  "wal_bytes": 13176,
+                  "lsn_bytes": 13352,
+                  "checkpoints": 0,
+                  "records": 13176
+                }
+              },
+              {
+                "ms": 46.63359996629879,
+                "gross": {
+                  "pg_us": 75270,
+                  "nakama_us": 53705,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                },
+                "idle": {
+                  "pg_us": 39612,
+                  "nakama_us": 42723,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 35658,
+                  "nakama_us": 10982,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                }
+              }
+            ],
+            "pages": 1,
+            "ms": 102.65640000579879,
+            "replay_ms": 46.63359996629879,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 3056
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [],
+            "pages": 1,
+            "ms": 159.03440001420677,
+            "replay_ms": 25.180900003761053,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 3056
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [],
+            "pages": 1,
+            "ms": 83.13609997276217,
+            "replay_ms": 25.045599963050336,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 3056
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [],
+            "pages": 1,
+            "ms": 68.06769996182993,
+            "replay_ms": 23.464799975045025,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 3056
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [],
+            "pages": 1,
+            "ms": 36.34669998427853,
+            "replay_ms": 18.224900006316602,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 3056
+          }
+        ],
+        "sizes": {
+          "ledger_20261214": [
+            64,
+            13432,
+            16384,
+            24576
+          ],
+          "mail_receipt_snapshot": [
+            1,
+            1352,
+            0,
+            0
+          ],
+          "profile_command_receipt": [
+            31,
+            58685,
+            65536,
+            0
+          ],
+          "resource_balance": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "resource_operation": [
+            31,
+            19163,
+            24576,
+            0
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            0,
+            4248,
+            8192,
+            0
+          ]
+        }
+      },
+      {
+        "measures": [
+          {
+            "rpc": "mail_claim",
+            "windows": [
+              {
+                "ms": 90.50550003303215,
+                "gross": {
+                  "pg_us": 95291,
+                  "nakama_us": 967395,
+                  "wal_bytes": 84701,
+                  "lsn_bytes": 85192,
+                  "checkpoints": 0,
+                  "records": 84701
+                },
+                "idle": {
+                  "pg_us": 37413,
+                  "nakama_us": 36996,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 57878,
+                  "nakama_us": 930399,
+                  "wal_bytes": 84701,
+                  "lsn_bytes": 85192,
+                  "checkpoints": 0,
+                  "records": 84701
+                }
+              },
+              {
+                "ms": 69.72499995026737,
+                "gross": {
+                  "pg_us": 80350,
+                  "nakama_us": 55310,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                },
+                "idle": {
+                  "pg_us": 39472,
+                  "nakama_us": 40375,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 40878,
+                  "nakama_us": 14935,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                }
+              }
+            ],
+            "pages": 1,
+            "ms": 90.50550003303215,
+            "replay_ms": 69.72499995026737,
+            "operations": 1,
+            "ledger": 4,
+            "receipt_bytes": 795
+          },
+          {
+            "rpc": "mail_claim_all",
+            "windows": [
+              {
+                "ms": 161.86299995752051,
+                "gross": {
+                  "pg_us": 125474,
+                  "nakama_us": 102073,
+                  "wal_bytes": 54672,
+                  "lsn_bytes": 55184,
+                  "checkpoints": 0,
+                  "records": 54672
+                },
+                "idle": {
+                  "pg_us": 38287,
+                  "nakama_us": 43003,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 87187,
+                  "nakama_us": 59070,
+                  "wal_bytes": 54672,
+                  "lsn_bytes": 55184,
+                  "checkpoints": 0,
+                  "records": 54672
+                }
+              },
+              {
+                "ms": 100.00949999084696,
+                "gross": {
+                  "pg_us": 120087,
+                  "nakama_us": 73253,
+                  "wal_bytes": 10777,
+                  "lsn_bytes": 10896,
+                  "checkpoints": 0,
+                  "records": 10777
+                },
+                "idle": {
+                  "pg_us": 38530,
+                  "nakama_us": 39416,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 81557,
+                  "nakama_us": 33837,
+                  "wal_bytes": 10777,
+                  "lsn_bytes": 10896,
+                  "checkpoints": 0,
+                  "records": 10777
+                }
+              },
+              {
+                "ms": 56.873599998652935,
+                "gross": {
+                  "pg_us": 80456,
+                  "nakama_us": 62054,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                },
+                "idle": {
+                  "pg_us": 40025,
+                  "nakama_us": 37215,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 40431,
+                  "nakama_us": 24839,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                }
+              },
+              {
+                "ms": 47.72789997514337,
+                "gross": {
+                  "pg_us": 77682,
+                  "nakama_us": 55185,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                },
+                "idle": {
+                  "pg_us": 45830,
+                  "nakama_us": 96760,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 31852,
+                  "nakama_us": -41575,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                }
+              }
+            ],
+            "pages": 2,
+            "ms": 261.8724999483675,
+            "replay_ms": 104.60149997379631,
+            "operations": 5,
+            "ledger": 10,
+            "receipt_bytes": 3894
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [
+              {
+                "ms": 69.20090003404766,
+                "gross": {
+                  "pg_us": 90053,
+                  "nakama_us": 55963,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 8664,
+                  "checkpoints": 0,
+                  "records": 8589
+                },
+                "idle": {
+                  "pg_us": 47796,
+                  "nakama_us": 47289,
+                  "wal_bytes": 8589,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 42257,
+                  "nakama_us": 8674,
+                  "wal_bytes": -8589,
+                  "lsn_bytes": 8664,
+                  "checkpoints": 0,
+                  "records": 8589
+                }
+              },
+              {
+                "ms": 47.68209997564554,
+                "gross": {
+                  "pg_us": 78139,
+                  "nakama_us": 54321,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                },
+                "idle": {
+                  "pg_us": 38630,
+                  "nakama_us": 37873,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 39509,
+                  "nakama_us": 16448,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                }
+              }
+            ],
+            "pages": 1,
+            "ms": 69.20090003404766,
+            "replay_ms": 47.68209997564554,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 70.72570000309497,
+            "replay_ms": 22.45500002754852,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 54.96320000384003,
+            "replay_ms": 22.31719996780157,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 33.78009999869391,
+            "replay_ms": 19.97930003562942,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 27.309899975080043,
+            "replay_ms": 15.249099989887327,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 25.87459998903796,
+            "replay_ms": 37.78279997641221,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 39.756599988322705,
+            "replay_ms": 16.25889999559149,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 24.768600007519126,
+            "replay_ms": 32.881999970413744,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 23.561100009828806,
+            "replay_ms": 17.830599972512573,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 28.23929995065555,
+            "replay_ms": 14.263099990785122,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 26.909900014288723,
+            "replay_ms": 16.23379997909069,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 27.819400012958795,
+            "replay_ms": 34.85279995948076,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 23.52350001456216,
+            "replay_ms": 16.327699995599687,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 22.7679000236094,
+            "replay_ms": 12.95349997235462,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 43.52360003395006,
+            "replay_ms": 34.281999978702515,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 23.654600023292005,
+            "replay_ms": 16.563599987421185,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 34.532399964518845,
+            "replay_ms": 15.12860000366345,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 24.308200052473694,
+            "replay_ms": 14.893399958964437,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 54.67740003950894,
+            "replay_ms": 12.398799997754395,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 25.442499958444387,
+            "replay_ms": 12.523699959274381,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1936
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [
+              {
+                "ms": 109.82309997780249,
+                "gross": {
+                  "pg_us": 105880,
+                  "nakama_us": 82016,
+                  "wal_bytes": 16640,
+                  "lsn_bytes": 16840,
+                  "checkpoints": 0,
+                  "records": 16640
+                },
+                "idle": {
+                  "pg_us": 43589,
+                  "nakama_us": 40734,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 62291,
+                  "nakama_us": 41282,
+                  "wal_bytes": 16640,
+                  "lsn_bytes": 16840,
+                  "checkpoints": 0,
+                  "records": 16640
+                }
+              },
+              {
+                "ms": 74.92479996290058,
+                "gross": {
+                  "pg_us": 79476,
+                  "nakama_us": 55144,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                },
+                "idle": {
+                  "pg_us": 38014,
+                  "nakama_us": 38954,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 41462,
+                  "nakama_us": 16190,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                }
+              }
+            ],
+            "pages": 1,
+            "ms": 109.82309997780249,
+            "replay_ms": 74.92479996290058,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 3056
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [],
+            "pages": 1,
+            "ms": 132.93640001211315,
+            "replay_ms": 26.38120000483468,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 3056
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [],
+            "pages": 1,
+            "ms": 64.0514999977313,
+            "replay_ms": 23.4063999960199,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 3056
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [],
+            "pages": 1,
+            "ms": 86.24899998540059,
+            "replay_ms": 24.57369997864589,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 3056
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [],
+            "pages": 1,
+            "ms": 34.40090001095086,
+            "replay_ms": 19.715000002179295,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 3056
+          }
+        ],
+        "sizes": {
+          "ledger_20261214": [
+            64,
+            13432,
+            16384,
+            32768
+          ],
+          "mail_receipt_snapshot": [
+            1,
+            1352,
+            0,
+            0
+          ],
+          "profile_command_receipt": [
+            31,
+            58689,
+            65536,
+            32768
+          ],
+          "resource_balance": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "resource_operation": [
+            31,
+            19163,
+            24576,
+            40960
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            0,
+            4248,
+            16384,
+            0
+          ]
+        }
+      }
+    ]
+  },
+  "B": {
+    "runtime": "6f8057964d784f3509f2902e30b63f715d1fd55ef185f08ac01b7572cc039975",
+    "catalog": "b08c987fb33e67585e51cdf58a7897d83be042fce6a13a49b6b7b05da335286e",
+    "result": [
+      {
+        "measures": [
+          {
+            "rpc": "mail_claim",
+            "windows": [
+              {
+                "ms": 494.7718000039458,
+                "gross": {
+                  "pg_us": 302605,
+                  "nakama_us": 564160,
+                  "wal_bytes": 69047,
+                  "lsn_bytes": 69464,
+                  "checkpoints": 0,
+                  "records": 69047
+                },
+                "idle": {
+                  "pg_us": 39715,
+                  "nakama_us": 48522,
+                  "wal_bytes": 50,
+                  "lsn_bytes": 56,
+                  "checkpoints": 0,
+                  "records": 50
+                },
+                "net": {
+                  "pg_us": 262890,
+                  "nakama_us": 515638,
+                  "wal_bytes": 68997,
+                  "lsn_bytes": 69408,
+                  "checkpoints": 0,
+                  "records": 68997
+                }
+              },
+              {
+                "ms": 453.0259000021033,
+                "gross": {
+                  "pg_us": 250063,
+                  "nakama_us": 310927,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                },
+                "idle": {
+                  "pg_us": 40452,
+                  "nakama_us": 40036,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 209611,
+                  "nakama_us": 270891,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                }
+              }
+            ],
+            "pages": 1,
+            "ms": 494.7718000039458,
+            "replay_ms": 453.0259000021033,
+            "operations": 1,
+            "ledger": 4,
+            "receipt_bytes": 788
+          },
+          {
+            "rpc": "mail_claim_all",
+            "windows": [
+              {
+                "ms": 535.8259999775328,
+                "gross": {
+                  "pg_us": 304817,
+                  "nakama_us": 662577,
+                  "wal_bytes": 51840,
+                  "lsn_bytes": 52400,
+                  "checkpoints": 0,
+                  "records": 51840
+                },
+                "idle": {
+                  "pg_us": 39816,
+                  "nakama_us": 42785,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 265001,
+                  "nakama_us": 619792,
+                  "wal_bytes": 51840,
+                  "lsn_bytes": 52400,
+                  "checkpoints": 0,
+                  "records": 51840
+                }
+              },
+              {
+                "ms": 438.97020001895726,
+                "gross": {
+                  "pg_us": 245275,
+                  "nakama_us": 285822,
+                  "wal_bytes": 314,
+                  "lsn_bytes": 336,
+                  "checkpoints": 0,
+                  "records": 314
+                },
+                "idle": {
+                  "pg_us": 44798,
+                  "nakama_us": 46244,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 200477,
+                  "nakama_us": 239578,
+                  "wal_bytes": 314,
+                  "lsn_bytes": 336,
+                  "checkpoints": 0,
+                  "records": 314
+                }
+              }
+            ],
+            "pages": 1,
+            "ms": 535.8259999775328,
+            "replay_ms": 438.97020001895726,
+            "operations": 5,
+            "ledger": 10,
+            "receipt_bytes": 3851
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [
+              {
+                "ms": 450.46199997887015,
+                "gross": {
+                  "pg_us": 252782,
+                  "nakama_us": 732276,
+                  "wal_bytes": 7666,
+                  "lsn_bytes": 7744,
+                  "checkpoints": 0,
+                  "records": 7666
+                },
+                "idle": {
+                  "pg_us": 39520,
+                  "nakama_us": 46257,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 213262,
+                  "nakama_us": 686019,
+                  "wal_bytes": 7666,
+                  "lsn_bytes": 7744,
+                  "checkpoints": 0,
+                  "records": 7666
+                }
+              },
+              {
+                "ms": 391.6701999842189,
+                "gross": {
+                  "pg_us": 243255,
+                  "nakama_us": 245518,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                },
+                "idle": {
+                  "pg_us": 39210,
+                  "nakama_us": 41235,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 204045,
+                  "nakama_us": 204283,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                }
+              }
+            ],
+            "pages": 1,
+            "ms": 450.46199997887015,
+            "replay_ms": 391.6701999842189,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1920
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 475.30619997996837,
+            "replay_ms": 393.278100003954,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1920
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 31.649099953938276,
+            "replay_ms": 370.3236000146717,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1920
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 49.82159996870905,
+            "replay_ms": 332.67249999335036,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1920
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 368.165299994871,
+            "replay_ms": 478.56070002308115,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1920
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 486.33119999431074,
+            "replay_ms": 35.29049997450784,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1920
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 57.227499957662076,
+            "replay_ms": 18.562199955340475,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1920
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 31.38319996651262,
+            "replay_ms": 19.09509999677539,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1920
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 37.45199996046722,
+            "replay_ms": 16.26209996175021,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1920
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 40.99099995801225,
+            "replay_ms": 15.529900032561272,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1920
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 23.751300002913922,
+            "replay_ms": 13.8440000009723,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1920
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 45.174999977461994,
+            "replay_ms": 11.716699984390289,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1920
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 28.30170001834631,
+            "replay_ms": 19.08320002257824,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1920
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 52.60090000228956,
+            "replay_ms": 13.474299979861826,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1920
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 35.624600015580654,
+            "replay_ms": 31.353299971669912,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1920
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 23.51480000652373,
+            "replay_ms": 11.109199956990778,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1920
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 21.28599997377023,
+            "replay_ms": 30.157300003338605,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1920
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 22.383300005458295,
+            "replay_ms": 11.572199990041554,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1920
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 22.55440002772957,
+            "replay_ms": 10.869599995203316,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1920
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 20.12040000408888,
+            "replay_ms": 27.83489995636046,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1920
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [
+              {
+                "ms": 142.23120000679046,
+                "gross": {
+                  "pg_us": 128683,
+                  "nakama_us": 95533,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 13040,
+                  "checkpoints": 0,
+                  "records": 12904
+                },
+                "idle": {
+                  "pg_us": 44294,
+                  "nakama_us": 41982,
+                  "wal_bytes": 12904,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 84389,
+                  "nakama_us": 53551,
+                  "wal_bytes": -12904,
+                  "lsn_bytes": 13040,
+                  "checkpoints": 0,
+                  "records": 12904
+                }
+              },
+              {
+                "ms": 48.198700009379536,
+                "gross": {
+                  "pg_us": 76435,
+                  "nakama_us": 56195,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 304,
+                  "checkpoints": 0,
+                  "records": 264
+                },
+                "idle": {
+                  "pg_us": 39787,
+                  "nakama_us": 38335,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 36648,
+                  "nakama_us": 17860,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 304,
+                  "checkpoints": 0,
+                  "records": 264
+                }
+              }
+            ],
+            "pages": 1,
+            "ms": 142.23120000679046,
+            "replay_ms": 48.198700009379536,
+            "operations": 1,
+            "ledger": 1,
+            "receipt_bytes": 3048
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [],
+            "pages": 1,
+            "ms": 139.8633000208065,
+            "replay_ms": 26.431199978105724,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 3048
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [],
+            "pages": 1,
+            "ms": 76.35849999496713,
+            "replay_ms": 24.51459999429062,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 3048
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [],
+            "pages": 1,
+            "ms": 75.21099998848513,
+            "replay_ms": 23.52909999899566,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 3048
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [],
+            "pages": 1,
+            "ms": 83.58450001105666,
+            "replay_ms": 40.047199989203364,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 3056
+          }
+        ],
+        "sizes": {
+          "ledger_20261214": [
+            63,
+            13215,
+            32768,
+            0
+          ],
+          "mail_receipt_snapshot": [
+            1,
+            1352,
+            16384,
+            16384
+          ],
+          "profile_command_receipt": [
+            31,
+            58287,
+            114688,
+            8192
+          ],
+          "resource_balance": [
+            3,
+            240,
+            0,
+            0
+          ],
+          "resource_operation": [
+            31,
+            19163,
+            40960,
+            0
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            28,
+            20184,
+            32768,
+            0
+          ]
+        }
+      },
+      {
+        "measures": [
+          {
+            "rpc": "mail_claim",
+            "windows": [
+              {
+                "ms": 89.40229995641857,
+                "gross": {
+                  "pg_us": 97679,
+                  "nakama_us": 57315,
+                  "wal_bytes": 71575,
+                  "lsn_bytes": 71944,
+                  "checkpoints": 0,
+                  "records": 71575
+                },
+                "idle": {
+                  "pg_us": 40359,
+                  "nakama_us": 41345,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 56,
+                  "checkpoints": 0,
+                  "records": 50
+                },
+                "net": {
+                  "pg_us": 57320,
+                  "nakama_us": 15970,
+                  "wal_bytes": 71575,
+                  "lsn_bytes": 71888,
+                  "checkpoints": 0,
+                  "records": 71525
+                }
+              },
+              {
+                "ms": 53.671800007577986,
+                "gross": {
+                  "pg_us": 81961,
+                  "nakama_us": 55031,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 304,
+                  "checkpoints": 0,
+                  "records": 264
+                },
+                "idle": {
+                  "pg_us": 40745,
+                  "nakama_us": 41607,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 41216,
+                  "nakama_us": 13424,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 304,
+                  "checkpoints": 0,
+                  "records": 264
+                }
+              }
+            ],
+            "pages": 1,
+            "ms": 89.40229995641857,
+            "replay_ms": 53.671800007577986,
+            "operations": 1,
+            "ledger": 4,
+            "receipt_bytes": 791
+          },
+          {
+            "rpc": "mail_claim_all",
+            "windows": [
+              {
+                "ms": 157.62399998493493,
+                "gross": {
+                  "pg_us": 138517,
+                  "nakama_us": 97573,
+                  "wal_bytes": 62115,
+                  "lsn_bytes": 62696,
+                  "checkpoints": 0,
+                  "records": 62115
+                },
+                "idle": {
+                  "pg_us": 55762,
+                  "nakama_us": 101341,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 82755,
+                  "nakama_us": -3768,
+                  "wal_bytes": 62115,
+                  "lsn_bytes": 62696,
+                  "checkpoints": 0,
+                  "records": 62115
+                }
+              },
+              {
+                "ms": 61.164200014900416,
+                "gross": {
+                  "pg_us": 73389,
+                  "nakama_us": 51626,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                },
+                "idle": {
+                  "pg_us": 38167,
+                  "nakama_us": 40420,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 35222,
+                  "nakama_us": 11206,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                }
+              },
+              {
+                "ms": 65.10420003905892,
+                "gross": {
+                  "pg_us": 77343,
+                  "nakama_us": 61404,
+                  "wal_bytes": 314,
+                  "lsn_bytes": 336,
+                  "checkpoints": 0,
+                  "records": 314
+                },
+                "idle": {
+                  "pg_us": 40774,
+                  "nakama_us": 39102,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 36569,
+                  "nakama_us": 22302,
+                  "wal_bytes": 314,
+                  "lsn_bytes": 336,
+                  "checkpoints": 0,
+                  "records": 314
+                }
+              },
+              {
+                "ms": 52.225599996745586,
+                "gross": {
+                  "pg_us": 81056,
+                  "nakama_us": 55141,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                },
+                "idle": {
+                  "pg_us": 39532,
+                  "nakama_us": 38334,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 41524,
+                  "nakama_us": 16807,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                }
+              }
+            ],
+            "pages": 2,
+            "ms": 218.78819999983534,
+            "replay_ms": 117.32980003580451,
+            "operations": 5,
+            "ledger": 10,
+            "receipt_bytes": 3873
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [
+              {
+                "ms": 73.88420001370832,
+                "gross": {
+                  "pg_us": 97592,
+                  "nakama_us": 56174,
+                  "wal_bytes": 7729,
+                  "lsn_bytes": 7808,
+                  "checkpoints": 0,
+                  "records": 7729
+                },
+                "idle": {
+                  "pg_us": 38550,
+                  "nakama_us": 41639,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 59042,
+                  "nakama_us": 14535,
+                  "wal_bytes": 7729,
+                  "lsn_bytes": 7808,
+                  "checkpoints": 0,
+                  "records": 7729
+                }
+              },
+              {
+                "ms": 52.46030003763735,
+                "gross": {
+                  "pg_us": 84682,
+                  "nakama_us": 52203,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                },
+                "idle": {
+                  "pg_us": 44674,
+                  "nakama_us": 51435,
+                  "wal_bytes": 50,
+                  "lsn_bytes": 56,
+                  "checkpoints": 0,
+                  "records": 50
+                },
+                "net": {
+                  "pg_us": 40008,
+                  "nakama_us": 768,
+                  "wal_bytes": 214,
+                  "lsn_bytes": 224,
+                  "checkpoints": 0,
+                  "records": 214
+                }
+              }
+            ],
+            "pages": 1,
+            "ms": 73.88420001370832,
+            "replay_ms": 52.46030003763735,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 87.77360001113266,
+            "replay_ms": 25.32069996232167,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 36.203600000590086,
+            "replay_ms": 23.60190002946183,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 47.317099990323186,
+            "replay_ms": 23.76040001399815,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 38.80469995783642,
+            "replay_ms": 17.707800026983023,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 31.75069997087121,
+            "replay_ms": 39.06590002588928,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 31.49309998843819,
+            "replay_ms": 18.951599951833487,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 42.37819998525083,
+            "replay_ms": 21.96049998747185,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 27.164600032847375,
+            "replay_ms": 18.626300035975873,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 26.342600001953542,
+            "replay_ms": 17.401000019162893,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 31.037399952765554,
+            "replay_ms": 17.593100026715547,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 27.284299954771996,
+            "replay_ms": 30.57860000990331,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 59.48009999701753,
+            "replay_ms": 22.823099978268147,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 29.958900006022304,
+            "replay_ms": 15.723599994089454,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 28.243499982636422,
+            "replay_ms": 41.26869997708127,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 29.207999992650002,
+            "replay_ms": 18.403800029773265,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 75.80920000327751,
+            "replay_ms": 17.642199993133545,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 27.429900015704334,
+            "replay_ms": 15.09139995323494,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 27.13559998665005,
+            "replay_ms": 23.712100053671747,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 22.09819998824969,
+            "replay_ms": 35.399399988818914,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [
+              {
+                "ms": 151.49250003742054,
+                "gross": {
+                  "pg_us": 119945,
+                  "nakama_us": 85941,
+                  "wal_bytes": 13158,
+                  "lsn_bytes": 13344,
+                  "checkpoints": 0,
+                  "records": 13158
+                },
+                "idle": {
+                  "pg_us": 39546,
+                  "nakama_us": 40667,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 80399,
+                  "nakama_us": 45274,
+                  "wal_bytes": 13158,
+                  "lsn_bytes": 13344,
+                  "checkpoints": 0,
+                  "records": 13158
+                }
+              },
+              {
+                "ms": 50.64599995967001,
+                "gross": {
+                  "pg_us": 78174,
+                  "nakama_us": 56216,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                },
+                "idle": {
+                  "pg_us": 39168,
+                  "nakama_us": 38701,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 39006,
+                  "nakama_us": 17515,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                }
+              }
+            ],
+            "pages": 1,
+            "ms": 151.49250003742054,
+            "replay_ms": 50.64599995967001,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 3056
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [],
+            "pages": 1,
+            "ms": 145.61880001565441,
+            "replay_ms": 37.79989999020472,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 3056
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [],
+            "pages": 1,
+            "ms": 97.05929999472573,
+            "replay_ms": 24.368699989281595,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 3056
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [],
+            "pages": 1,
+            "ms": 70.18039998365566,
+            "replay_ms": 24.179400003049523,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 3056
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [],
+            "pages": 1,
+            "ms": 61.63449998712167,
+            "replay_ms": 40.80980003345758,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 3056
+          }
+        ],
+        "sizes": {
+          "ledger_20261214": [
+            64,
+            13432,
+            16384,
+            24576
+          ],
+          "mail_receipt_snapshot": [
+            1,
+            1352,
+            0,
+            0
+          ],
+          "profile_command_receipt": [
+            31,
+            58504,
+            65536,
+            0
+          ],
+          "resource_balance": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "resource_operation": [
+            31,
+            19163,
+            24576,
+            0
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            0,
+            4248,
+            8192,
+            0
+          ]
+        }
+      },
+      {
+        "measures": [
+          {
+            "rpc": "mail_claim",
+            "windows": [
+              {
+                "ms": 83.98890000535175,
+                "gross": {
+                  "pg_us": 105255,
+                  "nakama_us": 59987,
+                  "wal_bytes": 87058,
+                  "lsn_bytes": 87544,
+                  "checkpoints": 0,
+                  "records": 87058
+                },
+                "idle": {
+                  "pg_us": 47360,
+                  "nakama_us": 43186,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 57895,
+                  "nakama_us": 16801,
+                  "wal_bytes": 87058,
+                  "lsn_bytes": 87544,
+                  "checkpoints": 0,
+                  "records": 87058
+                }
+              },
+              {
+                "ms": 48.378200037404895,
+                "gross": {
+                  "pg_us": 78356,
+                  "nakama_us": 58442,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                },
+                "idle": {
+                  "pg_us": 43428,
+                  "nakama_us": 40073,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 34928,
+                  "nakama_us": 18369,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                }
+              }
+            ],
+            "pages": 1,
+            "ms": 83.98890000535175,
+            "replay_ms": 48.378200037404895,
+            "operations": 1,
+            "ledger": 4,
+            "receipt_bytes": 792
+          },
+          {
+            "rpc": "mail_claim_all",
+            "windows": [
+              {
+                "ms": 135.8417000155896,
+                "gross": {
+                  "pg_us": 124601,
+                  "nakama_us": 93285,
+                  "wal_bytes": 51293,
+                  "lsn_bytes": 51816,
+                  "checkpoints": 0,
+                  "records": 51293
+                },
+                "idle": {
+                  "pg_us": 37442,
+                  "nakama_us": 40855,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 87159,
+                  "nakama_us": 52430,
+                  "wal_bytes": 51293,
+                  "lsn_bytes": 51816,
+                  "checkpoints": 0,
+                  "records": 51293
+                }
+              },
+              {
+                "ms": 101.3816999620758,
+                "gross": {
+                  "pg_us": 101776,
+                  "nakama_us": 61257,
+                  "wal_bytes": 10714,
+                  "lsn_bytes": 10824,
+                  "checkpoints": 0,
+                  "records": 10714
+                },
+                "idle": {
+                  "pg_us": 36697,
+                  "nakama_us": 37640,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 65079,
+                  "nakama_us": 23617,
+                  "wal_bytes": 10714,
+                  "lsn_bytes": 10824,
+                  "checkpoints": 0,
+                  "records": 10714
+                }
+              },
+              {
+                "ms": 58.878400013782084,
+                "gross": {
+                  "pg_us": 83882,
+                  "nakama_us": 58841,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                },
+                "idle": {
+                  "pg_us": 44428,
+                  "nakama_us": 41729,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 39454,
+                  "nakama_us": 17112,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                }
+              },
+              {
+                "ms": 47.93780000181869,
+                "gross": {
+                  "pg_us": 82081,
+                  "nakama_us": 52482,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                },
+                "idle": {
+                  "pg_us": 37882,
+                  "nakama_us": 102274,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 56,
+                  "checkpoints": 0,
+                  "records": 50
+                },
+                "net": {
+                  "pg_us": 44199,
+                  "nakama_us": -49792,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 224,
+                  "checkpoints": 0,
+                  "records": 214
+                }
+              }
+            ],
+            "pages": 2,
+            "ms": 237.2233999776654,
+            "replay_ms": 106.81620001560077,
+            "operations": 5,
+            "ledger": 10,
+            "receipt_bytes": 3887
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [
+              {
+                "ms": 70.99659997038543,
+                "gross": {
+                  "pg_us": 100652,
+                  "nakama_us": 63624,
+                  "wal_bytes": 50,
+                  "lsn_bytes": 8648,
+                  "checkpoints": 0,
+                  "records": 8568
+                },
+                "idle": {
+                  "pg_us": 41861,
+                  "nakama_us": 38001,
+                  "wal_bytes": 8568,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 58791,
+                  "nakama_us": 25623,
+                  "wal_bytes": -8518,
+                  "lsn_bytes": 8648,
+                  "checkpoints": 0,
+                  "records": 8568
+                }
+              },
+              {
+                "ms": 70.56060002651066,
+                "gross": {
+                  "pg_us": 94848,
+                  "nakama_us": 58456,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                },
+                "idle": {
+                  "pg_us": 39575,
+                  "nakama_us": 39606,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 55273,
+                  "nakama_us": 18850,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                }
+              }
+            ],
+            "pages": 1,
+            "ms": 70.99659997038543,
+            "replay_ms": 70.56060002651066,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 75.37949999095872,
+            "replay_ms": 27.27620000950992,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 39.195000019390136,
+            "replay_ms": 22.545999963767827,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 33.61060004681349,
+            "replay_ms": 22.238000005017966,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 26.851800037547946,
+            "replay_ms": 19.4220999837853,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 27.290800004266202,
+            "replay_ms": 36.811300029512495,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 25.44190001208335,
+            "replay_ms": 14.841500029433519,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 63.5057000326924,
+            "replay_ms": 38.75529998913407,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 36.63679998135194,
+            "replay_ms": 36.26550000626594,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 19.49919998878613,
+            "replay_ms": 12.341400026343763,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 19.596900034230202,
+            "replay_ms": 13.15369998337701,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 18.633600033354014,
+            "replay_ms": 11.994700005743653,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 20.867799990810454,
+            "replay_ms": 14.366500021424145,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 24.51019996078685,
+            "replay_ms": 34.62260001106188,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 36.31130000576377,
+            "replay_ms": 11.53890002751723,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 45.49989994848147,
+            "replay_ms": 36.27310000592843,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 20.745099987834692,
+            "replay_ms": 36.320900020655245,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 44.3179999710992,
+            "replay_ms": 16.342399991117418,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 26.211699994746596,
+            "replay_ms": 11.224200017750263,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "use_consumable",
+            "windows": [],
+            "pages": 1,
+            "ms": 24.798099999316037,
+            "replay_ms": 11.782799963839352,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 1928
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [
+              {
+                "ms": 99.0816000266932,
+                "gross": {
+                  "pg_us": 108475,
+                  "nakama_us": 69044,
+                  "wal_bytes": 12328,
+                  "lsn_bytes": 12448,
+                  "checkpoints": 0,
+                  "records": 12328
+                },
+                "idle": {
+                  "pg_us": 43025,
+                  "nakama_us": 42841,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 65450,
+                  "nakama_us": 26203,
+                  "wal_bytes": 12328,
+                  "lsn_bytes": 12448,
+                  "checkpoints": 0,
+                  "records": 12328
+                }
+              },
+              {
+                "ms": 64.47450001724064,
+                "gross": {
+                  "pg_us": 88454,
+                  "nakama_us": 57771,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                },
+                "idle": {
+                  "pg_us": 43427,
+                  "nakama_us": 37771,
+                  "wal_bytes": 0,
+                  "lsn_bytes": 0,
+                  "checkpoints": 0,
+                  "records": 0
+                },
+                "net": {
+                  "pg_us": 45027,
+                  "nakama_us": 20000,
+                  "wal_bytes": 264,
+                  "lsn_bytes": 280,
+                  "checkpoints": 0,
+                  "records": 264
+                }
+              }
+            ],
+            "pages": 1,
+            "ms": 99.0816000266932,
+            "replay_ms": 64.47450001724064,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 3056
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [],
+            "pages": 1,
+            "ms": 119.46809996152297,
+            "replay_ms": 26.416099979542196,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 3048
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [],
+            "pages": 1,
+            "ms": 71.87789998715743,
+            "replay_ms": 40.20479996688664,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 3048
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [],
+            "pages": 1,
+            "ms": 68.86950001353398,
+            "replay_ms": 30.058000003919005,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 3048
+          },
+          {
+            "rpc": "upgrade_element",
+            "windows": [],
+            "pages": 1,
+            "ms": 58.664800017140806,
+            "replay_ms": 36.2520000198856,
+            "operations": 1,
+            "ledger": 2,
+            "receipt_bytes": 3048
+          }
+        ],
+        "sizes": {
+          "ledger_20261214": [
+            64,
+            13432,
+            16384,
+            32768
+          ],
+          "mail_receipt_snapshot": [
+            1,
+            1352,
+            0,
+            0
+          ],
+          "profile_command_receipt": [
+            31,
+            58487,
+            65536,
+            32768
+          ],
+          "resource_balance": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "resource_operation": [
+            31,
+            19163,
+            24576,
+            32768
+          ],
+          "resource_profile_scope": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "runtime_admission_policy": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "storage": [
+            0,
+            4248,
+            16384,
+            0
+          ]
+        }
+      }
+    ]
+  }
+}

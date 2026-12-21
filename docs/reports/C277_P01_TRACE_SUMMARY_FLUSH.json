@@ -1,0 +1,2234 @@
+{
+  "A/award_stage_progression/first": {
+    "n": 3,
+    "stat_wal_agrees": 2,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 440.150199981872,
+      "median": 790.9950999892317,
+      "p95": 820.1365999993868,
+      "p99": 820.1365999993868,
+      "maximum": 820.1365999993868
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 100807,
+        "median": 255043,
+        "p95": 257939,
+        "p99": 257939,
+        "maximum": 257939
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 335908,
+        "median": 537920,
+        "p95": 641148,
+        "p99": 641148,
+        "maximum": 641148
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": 27408,
+        "median": 28054,
+        "p95": 33077,
+        "p99": 33077,
+        "maximum": 33077
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 27680,
+        "median": 28408,
+        "p95": 33512,
+        "p99": 33512,
+        "maximum": 33512
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 27358,
+        "median": 28054,
+        "p95": 33077,
+        "p99": 33077,
+        "maximum": 33077
+      }
+    }
+  },
+  "A/award_stage_progression/retry": {
+    "n": 3,
+    "stat_wal_agrees": 3,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 79.87909996882081,
+      "median": 96.93060000427067,
+      "p95": 484.8358000162989,
+      "p99": 484.8358000162989,
+      "maximum": 484.8358000162989
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 52688,
+        "median": 56038,
+        "p95": 218837,
+        "p99": 218837,
+        "maximum": 218837
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": -24552,
+        "median": 28335,
+        "p95": 772284,
+        "p99": 772284,
+        "maximum": 772284
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": 505,
+        "median": 506,
+        "p95": 555,
+        "p99": 555,
+        "maximum": 555
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 536,
+        "median": 536,
+        "p95": 616,
+        "p99": 616,
+        "maximum": 616
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 505,
+        "median": 506,
+        "p95": 555,
+        "p99": 555,
+        "maximum": 555
+      }
+    }
+  },
+  "A/finish_sweep/first": {
+    "n": 3,
+    "stat_wal_agrees": 2,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 91.00909996777773,
+      "median": 97.76949998922646,
+      "p95": 113.08189999544993,
+      "p99": 113.08189999544993,
+      "maximum": 113.08189999544993
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 60685,
+        "median": 64918,
+        "p95": 68564,
+        "p99": 68564,
+        "maximum": 68564
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 20773,
+        "median": 30441,
+        "p95": 91541,
+        "p99": 91541,
+        "maximum": 91541
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": 15770,
+        "median": 16058,
+        "p95": 16251,
+        "p99": 16251,
+        "maximum": 16251
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 15920,
+        "median": 16216,
+        "p95": 16352,
+        "p99": 16352,
+        "maximum": 16352
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 15770,
+        "median": 16058,
+        "p95": 16201,
+        "p99": 16201,
+        "maximum": 16201
+      }
+    }
+  },
+  "A/finish_sweep/retry": {
+    "n": 3,
+    "stat_wal_agrees": 3,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 47.164699994027615,
+      "median": 49.4380000163801,
+      "p95": 473.0971999815665,
+      "p99": 473.0971999815665,
+      "maximum": 473.0971999815665
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 34383,
+        "median": 35795,
+        "p95": 188939,
+        "p99": 188939,
+        "maximum": 188939
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 8093,
+        "median": 13358,
+        "p95": 1367270,
+        "p99": 1367270,
+        "maximum": 1367270
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": 264,
+        "median": 264,
+        "p95": 264,
+        "p99": 264,
+        "maximum": 264
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 280,
+        "median": 280,
+        "p95": 280,
+        "p99": 280,
+        "maximum": 280
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 264,
+        "median": 264,
+        "p95": 264,
+        "p99": 264,
+        "maximum": 264
+      }
+    }
+  },
+  "A/get_stage_plan/first": {
+    "n": 3,
+    "stat_wal_agrees": 3,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 103.83900004671887,
+      "median": 474.20810000039637,
+      "p95": 544.3992999498732,
+      "p99": 544.3992999498732,
+      "maximum": 544.3992999498732
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 34591,
+        "median": 183745,
+        "p95": 208393,
+        "p99": 208393,
+        "maximum": 208393
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 74256,
+        "median": 293892,
+        "p95": 764181,
+        "p99": 764181,
+        "maximum": 764181
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": 264,
+        "median": 264,
+        "p95": 264,
+        "p99": 264,
+        "maximum": 264
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 280,
+        "median": 280,
+        "p95": 280,
+        "p99": 280,
+        "maximum": 280
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 264,
+        "median": 264,
+        "p95": 264,
+        "p99": 264,
+        "maximum": 264
+      }
+    }
+  },
+  "A/mail_claim/first": {
+    "n": 3,
+    "stat_wal_agrees": 3,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 79.34289996046573,
+      "median": 90.50550003303215,
+      "p95": 474.6178000350483,
+      "p99": 474.6178000350483,
+      "maximum": 474.6178000350483
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 57878,
+        "median": 62914,
+        "p95": 258569,
+        "p99": 258569,
+        "maximum": 258569
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 24112,
+        "median": 234694,
+        "p95": 930399,
+        "p99": 930399,
+        "maximum": 930399
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": 69050,
+        "median": 71573,
+        "p95": 84701,
+        "p99": 84701,
+        "maximum": 84701
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 69456,
+        "median": 71960,
+        "p95": 85192,
+        "p99": 85192,
+        "maximum": 85192
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 69050,
+        "median": 71573,
+        "p95": 84701,
+        "p99": 84701,
+        "maximum": 84701
+      }
+    }
+  },
+  "A/mail_claim/retry": {
+    "n": 3,
+    "stat_wal_agrees": 3,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 69.72499995026737,
+      "median": 74.0226999623701,
+      "p95": 419.7188999969512,
+      "p99": 419.7188999969512,
+      "maximum": 419.7188999969512
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 40192,
+        "median": 40878,
+        "p95": 196843,
+        "p99": 196843,
+        "maximum": 196843
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 14118,
+        "median": 14935,
+        "p95": 552202,
+        "p99": 552202,
+        "maximum": 552202
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": 264,
+        "median": 264,
+        "p95": 264,
+        "p99": 264,
+        "maximum": 264
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 280,
+        "median": 280,
+        "p95": 280,
+        "p99": 280,
+        "maximum": 280
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 264,
+        "median": 264,
+        "p95": 264,
+        "p99": 264,
+        "maximum": 264
+      }
+    }
+  },
+  "A/mail_claim_all/first": {
+    "n": 5,
+    "stat_wal_agrees": 5,
+    "latency_ms": {
+      "n": 5,
+      "minimum": 58.71440004557371,
+      "median": 161.86299995752051,
+      "p95": 483.2557999761775,
+      "p99": 483.2557999761775,
+      "maximum": 483.2557999761775
+    },
+    "net": {
+      "pg_us": {
+        "n": 5,
+        "minimum": 50537,
+        "median": 87187,
+        "p95": 281594,
+        "p99": 281594,
+        "maximum": 281594
+      },
+      "nakama_us": {
+        "n": 5,
+        "minimum": 25609,
+        "median": 59070,
+        "p95": 245131,
+        "p99": 245131,
+        "maximum": 245131
+      },
+      "wal_bytes": {
+        "n": 5,
+        "minimum": 314,
+        "median": 51828,
+        "p95": 61956,
+        "p99": 61956,
+        "maximum": 61956
+      },
+      "lsn_bytes": {
+        "n": 5,
+        "minimum": 336,
+        "median": 52384,
+        "p95": 62512,
+        "p99": 62512,
+        "maximum": 62512
+      },
+      "checkpoints": {
+        "n": 5,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 5,
+        "minimum": 314,
+        "median": 51828,
+        "p95": 61956,
+        "p99": 61956,
+        "maximum": 61956
+      }
+    }
+  },
+  "A/mail_claim_all/retry": {
+    "n": 5,
+    "stat_wal_agrees": 5,
+    "latency_ms": {
+      "n": 5,
+      "minimum": 47.72789997514337,
+      "median": 56.873599998652935,
+      "p95": 455.39140002802014,
+      "p99": 455.39140002802014,
+      "maximum": 455.39140002802014
+    },
+    "net": {
+      "pg_us": {
+        "n": 5,
+        "minimum": 31852,
+        "median": 36743,
+        "p95": 189294,
+        "p99": 189294,
+        "maximum": 189294
+      },
+      "nakama_us": {
+        "n": 5,
+        "minimum": -41575,
+        "median": 22761,
+        "p95": 668459,
+        "p99": 668459,
+        "maximum": 668459
+      },
+      "wal_bytes": {
+        "n": 5,
+        "minimum": 264,
+        "median": 264,
+        "p95": 264,
+        "p99": 264,
+        "maximum": 264
+      },
+      "lsn_bytes": {
+        "n": 5,
+        "minimum": 280,
+        "median": 280,
+        "p95": 280,
+        "p99": 280,
+        "maximum": 280
+      },
+      "checkpoints": {
+        "n": 5,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 5,
+        "minimum": 264,
+        "median": 264,
+        "p95": 264,
+        "p99": 264,
+        "maximum": 264
+      }
+    }
+  },
+  "A/prepare_combat_items/first": {
+    "n": 3,
+    "stat_wal_agrees": 3,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 70.43829996837303,
+      "median": 416.74800001783296,
+      "p95": 436.7002999642864,
+      "p99": 436.7002999642864,
+      "maximum": 436.7002999642864
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 42091,
+        "median": 194642,
+        "p95": 213471,
+        "p99": 213471,
+        "maximum": 213471
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 18444,
+        "median": 218576,
+        "p95": 988630,
+        "p99": 988630,
+        "maximum": 988630
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": 9266,
+        "median": 9620,
+        "p95": 10627,
+        "p99": 10627,
+        "maximum": 10627
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 9376,
+        "median": 9728,
+        "p95": 10720,
+        "p99": 10720,
+        "maximum": 10720
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 9266,
+        "median": 9620,
+        "p95": 10627,
+        "p99": 10627,
+        "maximum": 10627
+      }
+    }
+  },
+  "A/settle_combat_items/first": {
+    "n": 3,
+    "stat_wal_agrees": 3,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 65.68579998565838,
+      "median": 418.53480000281706,
+      "p95": 451.88529998995364,
+      "p99": 451.88529998995364,
+      "maximum": 451.88529998995364
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 59913,
+        "median": 196590,
+        "p95": 210661,
+        "p99": 210661,
+        "maximum": 210661
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 12900,
+        "median": 222938,
+        "p95": 689289,
+        "p99": 689289,
+        "maximum": 689289
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": 6511,
+        "median": 10563,
+        "p95": 10902,
+        "p99": 10902,
+        "maximum": 10902
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 6576,
+        "median": 10688,
+        "p95": 11032,
+        "p99": 11032,
+        "maximum": 11032
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 6511,
+        "median": 10563,
+        "p95": 10902,
+        "p99": 10902,
+        "maximum": 10902
+      }
+    }
+  },
+  "A/start_stage/first": {
+    "n": 3,
+    "stat_wal_agrees": 3,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 676.3792000128888,
+      "median": 682.0901000173762,
+      "p95": 1047.773199970834,
+      "p99": 1047.773199970834,
+      "maximum": 1047.773199970834
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 137704,
+        "median": 140024,
+        "p95": 323795,
+        "p99": 323795,
+        "maximum": 323795
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 522358,
+        "median": 1022757,
+        "p95": 1302753,
+        "p99": 1302753,
+        "maximum": 1302753
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": 66761,
+        "median": 70777,
+        "p95": 94815,
+        "p99": 94815,
+        "maximum": 94815
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 67192,
+        "median": 71232,
+        "p95": 95416,
+        "p99": 95416,
+        "maximum": 95416
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 66761,
+        "median": 70777,
+        "p95": 94815,
+        "p99": 94815,
+        "maximum": 94815
+      }
+    }
+  },
+  "A/start_sweep/first": {
+    "n": 3,
+    "stat_wal_agrees": 3,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 120.87199999950826,
+      "median": 129.51990001602098,
+      "p95": 465.6976000405848,
+      "p99": 465.6976000405848,
+      "maximum": 465.6976000405848
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 57637,
+        "median": 61283,
+        "p95": 210379,
+        "p99": 210379,
+        "maximum": 210379
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 57420,
+        "median": 64371,
+        "p95": 247481,
+        "p99": 247481,
+        "maximum": 247481
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": 7546,
+        "median": 7550,
+        "p95": 48188,
+        "p99": 48188,
+        "maximum": 48188
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 7648,
+        "median": 7648,
+        "p95": 48416,
+        "p99": 48416,
+        "maximum": 48416
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 7546,
+        "median": 7550,
+        "p95": 48188,
+        "p99": 48188,
+        "maximum": 48188
+      }
+    }
+  },
+  "A/start_sweep/retry": {
+    "n": 3,
+    "stat_wal_agrees": 2,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 52.35970002831891,
+      "median": 59.23730001086369,
+      "p95": 418.3935000328347,
+      "p99": 418.3935000328347,
+      "maximum": 418.3935000328347
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 27526,
+        "median": 38291,
+        "p95": 210513,
+        "p99": 210513,
+        "maximum": 210513
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 16733,
+        "median": 17933,
+        "p95": 209440,
+        "p99": 209440,
+        "maximum": 209440
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": 505,
+        "median": 505,
+        "p95": 505,
+        "p99": 505,
+        "maximum": 505
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 536,
+        "median": 560,
+        "p95": 592,
+        "p99": 592,
+        "maximum": 592
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 505,
+        "median": 505,
+        "p95": 555,
+        "p99": 555,
+        "maximum": 555
+      }
+    }
+  },
+  "A/upgrade_element/first": {
+    "n": 3,
+    "stat_wal_agrees": 2,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 102.65640000579879,
+      "median": 109.82309997780249,
+      "p95": 121.28759996267036,
+      "p99": 121.28759996267036,
+      "maximum": 121.28759996267036
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 62291,
+        "median": 63129,
+        "p95": 63347,
+        "p99": 63347,
+        "maximum": 63347
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 36857,
+        "median": 41282,
+        "p95": 46785,
+        "p99": 46785,
+        "maximum": 46785
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": -12904,
+        "median": 13176,
+        "p95": 16640,
+        "p99": 16640,
+        "maximum": 16640
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 13072,
+        "median": 13352,
+        "p95": 16840,
+        "p99": 16840,
+        "maximum": 16840
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 12904,
+        "median": 13176,
+        "p95": 16640,
+        "p99": 16640,
+        "maximum": 16640
+      }
+    }
+  },
+  "A/upgrade_element/retry": {
+    "n": 3,
+    "stat_wal_agrees": 3,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 46.63359996629879,
+      "median": 74.61820001481101,
+      "p95": 74.92479996290058,
+      "p99": 74.92479996290058,
+      "maximum": 74.92479996290058
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 35658,
+        "median": 41462,
+        "p95": 48429,
+        "p99": 48429,
+        "maximum": 48429
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 10982,
+        "median": 16190,
+        "p95": 18667,
+        "p99": 18667,
+        "maximum": 18667
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": 264,
+        "median": 264,
+        "p95": 264,
+        "p99": 264,
+        "maximum": 264
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 280,
+        "median": 280,
+        "p95": 280,
+        "p99": 280,
+        "maximum": 280
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 264,
+        "median": 264,
+        "p95": 264,
+        "p99": 264,
+        "maximum": 264
+      }
+    }
+  },
+  "A/use_consumable/first": {
+    "n": 3,
+    "stat_wal_agrees": 2,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 69.20090003404766,
+      "median": 88.03749998332933,
+      "p95": 412.2808999964036,
+      "p99": 412.2808999964036,
+      "maximum": 412.2808999964036
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 42257,
+        "median": 56340,
+        "p95": 216136,
+        "p99": 216136,
+        "maximum": 216136
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 8674,
+        "median": 16054,
+        "p95": 145365,
+        "p99": 145365,
+        "maximum": 145365
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": -8589,
+        "median": 7678,
+        "p95": 7698,
+        "p99": 7698,
+        "maximum": 7698
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 7752,
+        "median": 7768,
+        "p95": 8664,
+        "p99": 8664,
+        "maximum": 8664
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 7678,
+        "median": 7698,
+        "p95": 8589,
+        "p99": 8589,
+        "maximum": 8589
+      }
+    }
+  },
+  "A/use_consumable/retry": {
+    "n": 3,
+    "stat_wal_agrees": 3,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 47.68209997564554,
+      "median": 65.88249997003004,
+      "p95": 388.8589000562206,
+      "p99": 388.8589000562206,
+      "maximum": 388.8589000562206
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 39509,
+        "median": 41986,
+        "p95": 191156,
+        "p99": 191156,
+        "maximum": 191156
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 9573,
+        "median": 16448,
+        "p95": 206061,
+        "p99": 206061,
+        "maximum": 206061
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": 214,
+        "median": 264,
+        "p95": 264,
+        "p99": 264,
+        "maximum": 264
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 224,
+        "median": 280,
+        "p95": 280,
+        "p99": 280,
+        "maximum": 280
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 214,
+        "median": 264,
+        "p95": 264,
+        "p99": 264,
+        "maximum": 264
+      }
+    }
+  },
+  "B/award_stage_progression/first": {
+    "n": 3,
+    "stat_wal_agrees": 2,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 411.87049995642155,
+      "median": 775.9030999732204,
+      "p95": 863.1523000076413,
+      "p99": 863.1523000076413,
+      "maximum": 863.1523000076413
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 99385,
+        "median": 251893,
+        "p95": 255416,
+        "p99": 255416,
+        "maximum": 255416
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 305550,
+        "median": 523538,
+        "p95": 1042014,
+        "p99": 1042014,
+        "maximum": 1042014
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": 27414,
+        "median": 27811,
+        "p95": 31867,
+        "p99": 31867,
+        "maximum": 31867
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 27712,
+        "median": 28192,
+        "p95": 32280,
+        "p99": 32280,
+        "maximum": 32280
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 27364,
+        "median": 27811,
+        "p95": 31867,
+        "p99": 31867,
+        "maximum": 31867
+      }
+    }
+  },
+  "B/award_stage_progression/retry": {
+    "n": 3,
+    "stat_wal_agrees": 3,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 75.55740000680089,
+      "median": 121.15290004294366,
+      "p95": 410.0406999932602,
+      "p99": 410.0406999932602,
+      "maximum": 410.0406999932602
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 52788,
+        "median": 59226,
+        "p95": 198193,
+        "p99": 198193,
+        "maximum": 198193
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 27072,
+        "median": 38011,
+        "p95": 212465,
+        "p99": 212465,
+        "maximum": 212465
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": 505,
+        "median": 505,
+        "p95": 505,
+        "p99": 505,
+        "maximum": 505
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 536,
+        "median": 536,
+        "p95": 536,
+        "p99": 536,
+        "maximum": 536
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 505,
+        "median": 505,
+        "p95": 505,
+        "p99": 505,
+        "maximum": 505
+      }
+    }
+  },
+  "B/finish_sweep/first": {
+    "n": 3,
+    "stat_wal_agrees": 1,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 101.87810001662001,
+      "median": 108.72780001955107,
+      "p95": 113.08260000078008,
+      "p99": 113.08260000078008,
+      "maximum": 113.08260000078008
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 67993,
+        "median": 75492,
+        "p95": 76740,
+        "p99": 76740,
+        "maximum": 76740
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": -30962,
+        "median": 28896,
+        "p95": 29458,
+        "p99": 29458,
+        "maximum": 29458
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": 15578,
+        "median": 15915,
+        "p95": 16884,
+        "p99": 16884,
+        "maximum": 16884
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 15680,
+        "median": 16072,
+        "p95": 16992,
+        "p99": 16992,
+        "maximum": 16992
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 15528,
+        "median": 15915,
+        "p95": 16834,
+        "p99": 16834,
+        "maximum": 16834
+      }
+    }
+  },
+  "B/finish_sweep/retry": {
+    "n": 3,
+    "stat_wal_agrees": 3,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 45.771699980832636,
+      "median": 50.41650001658127,
+      "p95": 462.51240000128746,
+      "p99": 462.51240000128746,
+      "maximum": 462.51240000128746
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 36874,
+        "median": 39028,
+        "p95": 206225,
+        "p99": 206225,
+        "maximum": 206225
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 12562,
+        "median": 16908,
+        "p95": 260457,
+        "p99": 260457,
+        "maximum": 260457
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": 264,
+        "median": 264,
+        "p95": 264,
+        "p99": 264,
+        "maximum": 264
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 280,
+        "median": 280,
+        "p95": 280,
+        "p99": 280,
+        "maximum": 280
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 264,
+        "median": 264,
+        "p95": 264,
+        "p99": 264,
+        "maximum": 264
+      }
+    }
+  },
+  "B/get_stage_plan/first": {
+    "n": 3,
+    "stat_wal_agrees": 3,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 103.61420002300292,
+      "median": 465.03790002316236,
+      "p95": 566.9109000009485,
+      "p99": 566.9109000009485,
+      "maximum": 566.9109000009485
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 34981,
+        "median": 183750,
+        "p95": 241783,
+        "p99": 241783,
+        "maximum": 241783
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 66486,
+        "median": 602985,
+        "p95": 1089594,
+        "p99": 1089594,
+        "maximum": 1089594
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": 264,
+        "median": 264,
+        "p95": 314,
+        "p99": 314,
+        "maximum": 314
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 280,
+        "median": 280,
+        "p95": 336,
+        "p99": 336,
+        "maximum": 336
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 264,
+        "median": 264,
+        "p95": 314,
+        "p99": 314,
+        "maximum": 314
+      }
+    }
+  },
+  "B/mail_claim/first": {
+    "n": 3,
+    "stat_wal_agrees": 2,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 83.98890000535175,
+      "median": 89.40229995641857,
+      "p95": 494.7718000039458,
+      "p99": 494.7718000039458,
+      "maximum": 494.7718000039458
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 57320,
+        "median": 57895,
+        "p95": 262890,
+        "p99": 262890,
+        "maximum": 262890
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 15970,
+        "median": 16801,
+        "p95": 515638,
+        "p99": 515638,
+        "maximum": 515638
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": 68997,
+        "median": 71575,
+        "p95": 87058,
+        "p99": 87058,
+        "maximum": 87058
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 69408,
+        "median": 71888,
+        "p95": 87544,
+        "p99": 87544,
+        "maximum": 87544
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 68997,
+        "median": 71525,
+        "p95": 87058,
+        "p99": 87058,
+        "maximum": 87058
+      }
+    }
+  },
+  "B/mail_claim/retry": {
+    "n": 3,
+    "stat_wal_agrees": 3,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 48.378200037404895,
+      "median": 53.671800007577986,
+      "p95": 453.0259000021033,
+      "p99": 453.0259000021033,
+      "maximum": 453.0259000021033
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 34928,
+        "median": 41216,
+        "p95": 209611,
+        "p99": 209611,
+        "maximum": 209611
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 13424,
+        "median": 18369,
+        "p95": 270891,
+        "p99": 270891,
+        "maximum": 270891
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": 264,
+        "median": 264,
+        "p95": 264,
+        "p99": 264,
+        "maximum": 264
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 280,
+        "median": 280,
+        "p95": 304,
+        "p99": 304,
+        "maximum": 304
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 264,
+        "median": 264,
+        "p95": 264,
+        "p99": 264,
+        "maximum": 264
+      }
+    }
+  },
+  "B/mail_claim_all/first": {
+    "n": 5,
+    "stat_wal_agrees": 5,
+    "latency_ms": {
+      "n": 5,
+      "minimum": 61.164200014900416,
+      "median": 135.8417000155896,
+      "p95": 535.8259999775328,
+      "p99": 535.8259999775328,
+      "maximum": 535.8259999775328
+    },
+    "net": {
+      "pg_us": {
+        "n": 5,
+        "minimum": 35222,
+        "median": 82755,
+        "p95": 265001,
+        "p99": 265001,
+        "maximum": 265001
+      },
+      "nakama_us": {
+        "n": 5,
+        "minimum": -3768,
+        "median": 23617,
+        "p95": 619792,
+        "p99": 619792,
+        "maximum": 619792
+      },
+      "wal_bytes": {
+        "n": 5,
+        "minimum": 264,
+        "median": 51293,
+        "p95": 62115,
+        "p99": 62115,
+        "maximum": 62115
+      },
+      "lsn_bytes": {
+        "n": 5,
+        "minimum": 280,
+        "median": 51816,
+        "p95": 62696,
+        "p99": 62696,
+        "maximum": 62696
+      },
+      "checkpoints": {
+        "n": 5,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 5,
+        "minimum": 264,
+        "median": 51293,
+        "p95": 62115,
+        "p99": 62115,
+        "maximum": 62115
+      }
+    }
+  },
+  "B/mail_claim_all/retry": {
+    "n": 5,
+    "stat_wal_agrees": 4,
+    "latency_ms": {
+      "n": 5,
+      "minimum": 47.93780000181869,
+      "median": 58.878400013782084,
+      "p95": 438.97020001895726,
+      "p99": 438.97020001895726,
+      "maximum": 438.97020001895726
+    },
+    "net": {
+      "pg_us": {
+        "n": 5,
+        "minimum": 36569,
+        "median": 41524,
+        "p95": 200477,
+        "p99": 200477,
+        "maximum": 200477
+      },
+      "nakama_us": {
+        "n": 5,
+        "minimum": -49792,
+        "median": 17112,
+        "p95": 239578,
+        "p99": 239578,
+        "maximum": 239578
+      },
+      "wal_bytes": {
+        "n": 5,
+        "minimum": 264,
+        "median": 264,
+        "p95": 314,
+        "p99": 314,
+        "maximum": 314
+      },
+      "lsn_bytes": {
+        "n": 5,
+        "minimum": 224,
+        "median": 280,
+        "p95": 336,
+        "p99": 336,
+        "maximum": 336
+      },
+      "checkpoints": {
+        "n": 5,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 5,
+        "minimum": 214,
+        "median": 264,
+        "p95": 314,
+        "p99": 314,
+        "maximum": 314
+      }
+    }
+  },
+  "B/prepare_combat_items/first": {
+    "n": 3,
+    "stat_wal_agrees": 3,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 57.37410002620891,
+      "median": 443.6967999790795,
+      "p95": 460.1241999771446,
+      "p99": 460.1241999771446,
+      "maximum": 460.1241999771446
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 47625,
+        "median": 218897,
+        "p95": 225030,
+        "p99": 225030,
+        "maximum": 225030
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 15194,
+        "median": 234988,
+        "p95": 641508,
+        "p99": 641508,
+        "maximum": 641508
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": 9003,
+        "median": 9578,
+        "p95": 10501,
+        "p99": 10501,
+        "maximum": 10501
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 9104,
+        "median": 9680,
+        "p95": 10592,
+        "p99": 10592,
+        "maximum": 10592
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 9003,
+        "median": 9578,
+        "p95": 10501,
+        "p99": 10501,
+        "maximum": 10501
+      }
+    }
+  },
+  "B/settle_combat_items/first": {
+    "n": 3,
+    "stat_wal_agrees": 2,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 91.0583000513725,
+      "median": 389.3833999754861,
+      "p95": 400.47880000201985,
+      "p99": 400.47880000201985,
+      "maximum": 400.47880000201985
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 73049,
+        "median": 195025,
+        "p95": 201892,
+        "p99": 201892,
+        "maximum": 201892
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 18883,
+        "median": 193042,
+        "p95": 199595,
+        "p99": 199595,
+        "maximum": 199595
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": 6563,
+        "median": 10427,
+        "p95": 10760,
+        "p99": 10760,
+        "maximum": 10760
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 6576,
+        "median": 10528,
+        "p95": 10888,
+        "p99": 10888,
+        "maximum": 10888
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 6513,
+        "median": 10427,
+        "p95": 10760,
+        "p99": 10760,
+        "maximum": 10760
+      }
+    }
+  },
+  "B/start_stage/first": {
+    "n": 3,
+    "stat_wal_agrees": 3,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 690.7076999777928,
+      "median": 712.3043000465259,
+      "p95": 1079.5269000227563,
+      "p99": 1079.5269000227563,
+      "maximum": 1079.5269000227563
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 155809,
+        "median": 162875,
+        "p95": 317734,
+        "p99": 317734,
+        "maximum": 317734
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 561887,
+        "median": 1083860,
+        "p95": 1353640,
+        "p99": 1353640,
+        "maximum": 1353640
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": 66205,
+        "median": 67974,
+        "p95": 94842,
+        "p99": 94842,
+        "maximum": 94842
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 66672,
+        "median": 68416,
+        "p95": 95456,
+        "p99": 95456,
+        "maximum": 95456
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 66205,
+        "median": 67974,
+        "p95": 94842,
+        "p99": 94842,
+        "maximum": 94842
+      }
+    }
+  },
+  "B/start_sweep/first": {
+    "n": 3,
+    "stat_wal_agrees": 2,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 122.33119999291375,
+      "median": 124.99509996268898,
+      "p95": 506.3236999558285,
+      "p99": 506.3236999558285,
+      "maximum": 506.3236999558285
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 60706,
+        "median": 67554,
+        "p95": 230563,
+        "p99": 230563,
+        "maximum": 230563
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 64358,
+        "median": 67579,
+        "p95": 294917,
+        "p99": 294917,
+        "maximum": 294917
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": 7498,
+        "median": 7552,
+        "p95": 48192,
+        "p99": 48192,
+        "maximum": 48192
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 7536,
+        "median": 7648,
+        "p95": 48448,
+        "p99": 48448,
+        "maximum": 48448
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 7448,
+        "median": 7552,
+        "p95": 48192,
+        "p99": 48192,
+        "maximum": 48192
+      }
+    }
+  },
+  "B/start_sweep/retry": {
+    "n": 3,
+    "stat_wal_agrees": 2,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 53.18400001851842,
+      "median": 60.793399985414,
+      "p95": 422.5136999739334,
+      "p99": 422.5136999739334,
+      "maximum": 422.5136999739334
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 39879,
+        "median": 40328,
+        "p95": 194336,
+        "p99": 194336,
+        "maximum": 194336
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 15890,
+        "median": 16379,
+        "p95": 849527,
+        "p99": 849527,
+        "maximum": 849527
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": 505,
+        "median": 505,
+        "p95": 506,
+        "p99": 506,
+        "maximum": 506
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 536,
+        "median": 536,
+        "p95": 592,
+        "p99": 592,
+        "maximum": 592
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 505,
+        "median": 506,
+        "p95": 555,
+        "p99": 555,
+        "maximum": 555
+      }
+    }
+  },
+  "B/upgrade_element/first": {
+    "n": 3,
+    "stat_wal_agrees": 2,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 99.0816000266932,
+      "median": 142.23120000679046,
+      "p95": 151.49250003742054,
+      "p99": 151.49250003742054,
+      "maximum": 151.49250003742054
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 65450,
+        "median": 80399,
+        "p95": 84389,
+        "p99": 84389,
+        "maximum": 84389
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 26203,
+        "median": 45274,
+        "p95": 53551,
+        "p99": 53551,
+        "maximum": 53551
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": -12904,
+        "median": 12328,
+        "p95": 13158,
+        "p99": 13158,
+        "maximum": 13158
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 12448,
+        "median": 13040,
+        "p95": 13344,
+        "p99": 13344,
+        "maximum": 13344
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 12328,
+        "median": 12904,
+        "p95": 13158,
+        "p99": 13158,
+        "maximum": 13158
+      }
+    }
+  },
+  "B/upgrade_element/retry": {
+    "n": 3,
+    "stat_wal_agrees": 3,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 48.198700009379536,
+      "median": 50.64599995967001,
+      "p95": 64.47450001724064,
+      "p99": 64.47450001724064,
+      "maximum": 64.47450001724064
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 36648,
+        "median": 39006,
+        "p95": 45027,
+        "p99": 45027,
+        "maximum": 45027
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 17515,
+        "median": 17860,
+        "p95": 20000,
+        "p99": 20000,
+        "maximum": 20000
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": 264,
+        "median": 264,
+        "p95": 264,
+        "p99": 264,
+        "maximum": 264
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 280,
+        "median": 280,
+        "p95": 304,
+        "p99": 304,
+        "maximum": 304
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 264,
+        "median": 264,
+        "p95": 264,
+        "p99": 264,
+        "maximum": 264
+      }
+    }
+  },
+  "B/use_consumable/first": {
+    "n": 3,
+    "stat_wal_agrees": 2,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 70.99659997038543,
+      "median": 73.88420001370832,
+      "p95": 450.46199997887015,
+      "p99": 450.46199997887015,
+      "maximum": 450.46199997887015
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 58791,
+        "median": 59042,
+        "p95": 213262,
+        "p99": 213262,
+        "maximum": 213262
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 14535,
+        "median": 25623,
+        "p95": 686019,
+        "p99": 686019,
+        "maximum": 686019
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": -8518,
+        "median": 7666,
+        "p95": 7729,
+        "p99": 7729,
+        "maximum": 7729
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 7744,
+        "median": 7808,
+        "p95": 8648,
+        "p99": 8648,
+        "maximum": 8648
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 7666,
+        "median": 7729,
+        "p95": 8568,
+        "p99": 8568,
+        "maximum": 8568
+      }
+    }
+  },
+  "B/use_consumable/retry": {
+    "n": 3,
+    "stat_wal_agrees": 3,
+    "latency_ms": {
+      "n": 3,
+      "minimum": 52.46030003763735,
+      "median": 70.56060002651066,
+      "p95": 391.6701999842189,
+      "p99": 391.6701999842189,
+      "maximum": 391.6701999842189
+    },
+    "net": {
+      "pg_us": {
+        "n": 3,
+        "minimum": 40008,
+        "median": 55273,
+        "p95": 204045,
+        "p99": 204045,
+        "maximum": 204045
+      },
+      "nakama_us": {
+        "n": 3,
+        "minimum": 768,
+        "median": 18850,
+        "p95": 204283,
+        "p99": 204283,
+        "maximum": 204283
+      },
+      "wal_bytes": {
+        "n": 3,
+        "minimum": 214,
+        "median": 264,
+        "p95": 264,
+        "p99": 264,
+        "maximum": 264
+      },
+      "lsn_bytes": {
+        "n": 3,
+        "minimum": 224,
+        "median": 280,
+        "p95": 280,
+        "p99": 280,
+        "maximum": 280
+      },
+      "checkpoints": {
+        "n": 3,
+        "minimum": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "maximum": 0
+      },
+      "records": {
+        "n": 3,
+        "minimum": 214,
+        "median": 264,
+        "p95": 264,
+        "p99": 264,
+        "maximum": 264
+      }
+    }
+  }
+}

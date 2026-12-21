@@ -1,0 +1,363 @@
+{
+  "dev_count_packed_rowbytes": {
+    "attempt_meridian_unlock": [
+      50,
+      0,
+      62096
+    ],
+    "match_start": [
+      276,
+      276,
+      427910
+    ],
+    "profile_load": [
+      54,
+      0,
+      10368
+    ],
+    "tribulation_finish": [
+      4,
+      0,
+      49024
+    ],
+    "sweep_transition": [
+      136,
+      0,
+      38080
+    ],
+    "tower_daily": [
+      7,
+      0,
+      1344
+    ],
+    "upgrade_element": [
+      110,
+      0,
+      1948112
+    ],
+    "purchase_hero": [
+      5,
+      0,
+      1720
+    ],
+    "tower_finish": [
+      21,
+      0,
+      148904
+    ],
+    "use_consumable": [
+      60,
+      0,
+      1069792
+    ],
+    "tribulation_start": [
+      4,
+      0,
+      51288
+    ],
+    "upgrade_than_luan": [
+      9,
+      0,
+      105056
+    ],
+    "rename_player": [
+      2,
+      0,
+      4336
+    ],
+    "match_settle": [
+      182,
+      131,
+      142718
+    ],
+    "tower_start": [
+      23,
+      12,
+      141859
+    ],
+    "event_claim": [
+      9,
+      0,
+      121016
+    ],
+    "attempt_hero_domain_upgrade": [
+      124,
+      0,
+      169336
+    ],
+    "thien_dao_reward": [
+      1,
+      0,
+      608
+    ],
+    "checkin_claim": [
+      15,
+      0,
+      197216
+    ],
+    "combat_pouch": [
+      938,
+      653,
+      1398581
+    ],
+    "talisman_action": [
+      214,
+      0,
+      727360
+    ],
+    "talisman_cast": [
+      54,
+      0,
+      43304
+    ],
+    "admin_exp_test": [
+      2,
+      0,
+      1280
+    ],
+    "tower_prepare": [
+      23,
+      0,
+      103712
+    ],
+    "mail_claim": [
+      78,
+      78,
+      183846
+    ],
+    "purchase_stamina": [
+      17,
+      0,
+      6760
+    ],
+    "storage_transition": [
+      323,
+      0,
+      206096
+    ]
+  },
+  "image": "ttl-postgres-backrest:16.15-1",
+  "workload": "190 anonymous inventory pairs x3. Synthetic pouch shell and operation IDs, direct SQL.",
+  "relation_columns": [
+    "name",
+    "table_with_toast",
+    "indexes",
+    "total"
+  ],
+  "schema_sha256": "825a821a16e67f8381c2db9281a40ab093b39f69b1a3814d271ef0b8fc7834f3",
+  "A": {
+    "trials": [
+      {
+        "write": {
+          "ms": {
+            "n": 380,
+            "median": 3.872350003803149,
+            "p95": 4.849899967666715,
+            "maximum": 10.03649999620393
+          },
+          "cpu_us": 472495
+        },
+        "replay": {
+          "ms": {
+            "n": 380,
+            "median": 1.7178500129375607,
+            "p95": 2.8629000298678875,
+            "maximum": 5.504400003701448
+          },
+          "cpu_us": 379940
+        },
+        "wal": 1206226,
+        "sizes": [
+          [
+            "profile_command_receipt",
+            770048,
+            147456,
+            917504
+          ]
+        ]
+      },
+      {
+        "write": {
+          "ms": {
+            "n": 380,
+            "median": 4.0037000144366175,
+            "p95": 4.984900006093085,
+            "maximum": 7.2465999983251095
+          },
+          "cpu_us": 514405
+        },
+        "replay": {
+          "ms": {
+            "n": 380,
+            "median": 1.4954500074964017,
+            "p95": 2.2893999703228474,
+            "maximum": 3.240100049879402
+          },
+          "cpu_us": 329857
+        },
+        "wal": 1388545,
+        "sizes": [
+          [
+            "profile_command_receipt",
+            1458176,
+            262144,
+            1720320
+          ]
+        ]
+      },
+      {
+        "write": {
+          "ms": {
+            "n": 380,
+            "median": 4.261299996869639,
+            "p95": 6.0678000445477664,
+            "maximum": 23.539200017694384
+          },
+          "cpu_us": 578175
+        },
+        "replay": {
+          "ms": {
+            "n": 380,
+            "median": 1.7111499910242856,
+            "p95": 2.6687999488785863,
+            "maximum": 3.909299965016544
+          },
+          "cpu_us": 370712
+        },
+        "wal": 1492135,
+        "sizes": [
+          [
+            "profile_command_receipt",
+            2154496,
+            311296,
+            2465792
+          ]
+        ]
+      }
+    ],
+    "receipts": 1140,
+    "row_bytes": 1966602
+  },
+  "B": {
+    "trials": [
+      {
+        "write": {
+          "ms": {
+            "n": 380,
+            "median": 4.482500022277236,
+            "p95": 6.026299961376935,
+            "maximum": 10.906599985901266
+          },
+          "cpu_us": 679445
+        },
+        "replay": {
+          "ms": {
+            "n": 380,
+            "median": 2.011300006415695,
+            "p95": 3.44619998941198,
+            "maximum": 6.777800037525594
+          },
+          "cpu_us": 485684
+        },
+        "wal": 1201022,
+        "sizes": [
+          [
+            "pouch_base",
+            573440,
+            49152,
+            622592
+          ],
+          [
+            "profile_command_receipt",
+            188416,
+            196608,
+            385024
+          ]
+        ]
+      },
+      {
+        "write": {
+          "ms": {
+            "n": 380,
+            "median": 4.680899961385876,
+            "p95": 5.948300007730722,
+            "maximum": 6.970499991439283
+          },
+          "cpu_us": 710833
+        },
+        "replay": {
+          "ms": {
+            "n": 380,
+            "median": 2.0545499864965677,
+            "p95": 3.3287000260315835,
+            "maximum": 5.208899965509772
+          },
+          "cpu_us": 478697
+        },
+        "wal": 1436525,
+        "sizes": [
+          [
+            "pouch_base",
+            1064960,
+            81920,
+            1146880
+          ],
+          [
+            "profile_command_receipt",
+            344064,
+            344064,
+            688128
+          ]
+        ]
+      },
+      {
+        "write": {
+          "ms": {
+            "n": 380,
+            "median": 4.582250025123358,
+            "p95": 5.787600006442517,
+            "maximum": 6.695200048852712
+          },
+          "cpu_us": 689298
+        },
+        "replay": {
+          "ms": {
+            "n": 380,
+            "median": 1.851750013884157,
+            "p95": 2.9867999837733805,
+            "maximum": 4.0963999927043915
+          },
+          "cpu_us": 434024
+        },
+        "wal": 1497025,
+        "sizes": [
+          [
+            "pouch_base",
+            1548288,
+            90112,
+            1638400
+          ],
+          [
+            "profile_command_receipt",
+            499712,
+            409600,
+            909312
+          ]
+        ]
+      }
+    ],
+    "receipts": 1140,
+    "row_bytes": 1382206,
+    "bases": 570,
+    "base_bytes": 944482,
+    "paired": 552,
+    "edge_shared": [
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "remaining_bases": 0
+  }
+}

@@ -1050,7 +1050,63 @@ Bản thiết kế trong repo khớp byte với bản Downloads khi kiểm tra n
 
 ### 10.5 Hàng đợi công việc tiếp theo
 
-**Đợt tối ưu dung lượng C277 ngày 21/12/2026 — TODO.** [Kế hoạch chi tiết, mẫu đo và điều kiện dừng](C277_LOG_MINIMIZATION_PLAN.md#c277-20261221). Theo dõi tiến độ tại kế hoạch này. Dùng phiếu 10.10 cho từng phép đo và quy tắc rollback 10.8.
+**[P3.12 — Đã đo tải kéo dài cục bộ, chưa nghiệm thu production](reports/C277_P312_SOAK.md)**. 500 WS nền và 50 tài khoản Legend đạt 1.250/1.250 trận trong lượt đối chứng, p95 mở/kết toán 359/238 ms. 100 tài khoản trên 500 hoặc 1.000 WS vượt CPU và độ trễ. Đã sửa chạy bù nhiều ngày S3 và xác minh 18/18 cặp trong hai lượt sau. Cần tách máy phát tải và kiểm chứng trên hai VPS thực.
+
+**[P3.12.1 — Đã đo 75 tài khoản trong 72–76 giây, chưa nghiệm thu tải dài](reports/C277_P3121_75_GAMEPLAY.md)**. Tái dùng dữ liệu nhân vật, túi đồ và kinh mạch sau commit cho bảng xếp hạng; mỗi lượt đạt 450/450 trận, S3 6/6 và PITR. Đã đo trực tiếp thời gian lấy VM trong Nakama và SQL riêng trong RPC. 8 VM làm p95 RPC xấu đi khi CPU cao. Còn thiếu bài 30–60 phút với máy phát tải độc lập; không chốt production.
+
+**[P3.11 — Đã triển khai thử nghiệm lưu trữ và chạy lại 504 kịch bản](reports/C277_P311_STORAGE.md)**. 500 CCU đỉnh, block và khóa gọn, dọn 50% attribution dự kiến 177,98 GB SSD và đỉnh 413,05 GB S3. Nếu đủ điều kiện dọn 100% thì 128,68 / 321,86 GB. Chưa bật production. Tiếp theo đo tải dài hạn trên hai VPS và kiểm chứng tốc độ dọn ngày lớn. Kiểm thử tĩnh toàn server còn vướng C306.
+
+**[P3.10 — Đã kiểm thử chu kỳ lưu trữ, chưa đạt ngân sách 24 tháng](reports/C277_P310_CAPACITY.md)**. Đã chạy hai chu kỳ 22 ngày, PITR từ bản tải lại qua S3, kiểm tra phân vùng 730 ngày và dự toán 731 ngày. Với 500 CCU đỉnh, 1.500 DAU, 20 trận tay và 120 lượt quét mỗi người mỗi ngày, kế hoạch mặc định cần 228,39 GB SSD và đỉnh 733,96 GB S3. Block giảm đỉnh S3 còn 507,58 GB. Chưa duyệt 120/200 GB cho tải này. Tiếp theo đo phân bố trận thật, xác minh tỷ lệ backup trên DB đủ lớn và tốc độ xử lý backlog trước khi quyết định ngân sách.
+
+**[P3.9.7 — Đạt tải cô lập 30, 50 và 100 tài khoản trên 500 WS](reports/C277_P397_HIGH_LOAD.md)**. Mức 100 đạt 600/600 trận, p95 mở/kết toán 246/203 ms, CPU Nakama 58,71%. Đã đối soát replay, S3, WAL và PITR. Tiếp theo đo dung lượng theo ngày và kiểm tra tải kéo dài trên hai VPS trước khi nghiệm thu production.
+
+**[P3.9.5 — 50 và 100 tài khoản trên 500 WS](reports/C277_P395_20261221.md)**. P95 kết toán vượt 500 ms từ mức 50. Lượt đối chứng 100 có 13 lỗi. Ưu tiên P3.9.6 trước nghiệm thu dung lượng.
+
+**[30 tài khoản Legend liên tục](reports/C277_30_ACTORS.json)** — 200 và 500 WS nền, mỗi mức 6 vòng cách nhau 12 giây, mở trận lệch nhau 400 ms. Hai Nakama giới hạn 2 CPU mỗi node. 360/360 trận được chấp nhận, 4.200/4.200 kiểm tra nền, không lỗi. p95 mở trận 271,59 và 272,26 ms. p95 kết toán 543,06 và 283,98 ms. Chỉ mức đầu chạy full backup. PITR đạt. Chưa đo 500 tài khoản gameplay đồng thời. Chạy lại bằng `python tools/c277_30_actors.py --output run30.json` trong server.
+
+**[P3.9.4 — CPU bão hòa và khôi phục phiên](reports/C277_P394_20261221.md)**. Chưa đạt p95 mở trận. Cần truy vết SWEEP_ACTIVE và kiểm tra trên hai VPS với backup thật.
+
+**[P3.9.3 — CPU, mất phản hồi và lịch backup](reports/C277_P393_20261221.md)** — Đo trên hai node giới hạn CPU, kiểm tra lại đúng giao dịch mở trận, đóng túi, kết toán và từ chối yêu cầu khác. Giảm dựng lại dữ liệu. pgBackRest chạy một tiến trình backup ưu tiên thấp. Chưa nghiệm thu production.
+
+**[P3.9.2 — Giao dịch mở trận và tải kéo dài](reports/C277_P392_20261221.md)** — Migration 371 dùng lại snapshot đã phục dựng trong cùng giao dịch. Đo A/B trên hai node và kiểm tra gameplay cùng worker S3, pgBackRest, WAL và PITR ở cụm cô lập. Chưa nghiệm thu production.
+
+**[P3.9.1 — Nhân vật, trang bị và JSONB](reports/C277_P391_20261221.md)** — Cache định nghĩa tĩnh giữa các VM, tính riêng dung lượng dữ liệu động. Đo CPU, GC và SQL commit cùng bước đăng ký trước pack và thẻ ở cụm cô lập. Chưa nghiệm thu production.
+
+**[P3.9 — Chi phí tạo snapshot](reports/C277_P39_20261221.md)** — Đã bỏ thử nghiệm cache kích thước JSONB. Chia sẻ phần tĩnh đợt quái và phần thưởng giữa VM cùng node cho ải được chọn, đối chiếu P3.8.4 trên cùng cấu hình DB. Giữ giới hạn 512 KiB và kiểm tra lại dữ liệu từng phiên. Chưa nghiệm thu production.
+
+**[P3.8.5 — Snapshot pack và thời gian mở trận](reports/C277_P385_20261221.md)** — Đã đo riêng nạp trước pack và thẻ trên hai node cô lập. Giữ runtime P3.8.4 vì thử nghiệm giải mã từng kỹ năng tăng p95 khi cache ấm. Chưa đạt 500 ms. Cần đo tiếp economyCampaignSnapshot và thời gian chờ cấp VM trước khi triển khai production.
+
+**[P3.8.4 · Cache cấp node và roadmap](reports/C277_P384_20261221.md)** — 24/24 lần VM nạp mới dùng dữ liệu khởi động đã kiểm stamp. Vẫn vượt p95 500 ms. Ghi snapshot pack lần đầu còn chờ. Xem infra/21_C277_WORKERS.md trước canary.
+
+**[P3.8.3 · Nạp catalog và commit đồng thời](reports/C277_P383_20261221.md)** — thu gọn dữ liệu truyền và kiểm tra riêng các đợt tám tài khoản mở trận cùng lúc. Chưa nghiệm thu production.
+
+**[P3.8.2 · Đọc dữ liệu mở trận theo lô](reports/C277_P382_20261221.md)** — dùng chung dữ liệu trong một RPC, đo riêng thời gian gọi SQL commit và khởi tạo catalog. Chưa nghiệm thu production.
+
+**[P3.8.1 · Tối ưu kiểm tra kích thước snapshot](reports/C277_P38_20261221.md)** — 252/252 trận mỗi bản, trung vị p95 mở trận 633/466 ms. Chỉ 4/14 lượt dưới 500 ms. Còn mở đo đảo thứ tự tải, tách chi phí cache lạnh và kiểm tra qua Tunnel.
+
+
+**[P3.7 liên tục với S3 và pgBackRest](reports/C277_P37_LIVE_20261221.md)** — Đã hoàn thành tích hợp local ngày 21/12. 432/432 trận accepted, 12 Parquet và manifest xác minh đạt, PITR đạt. P95 mở trận 688/529 ms ở 500/1.000 WS vượt 500 ms. Còn mở tối ưu PrepareStart và nghiệm thu tải dài hạn.
+
+**[P3.7 mở rộng](reports/C277_P37_PROFILE_20261221.md)** — 252/252 trận accepted, 6/12 lượt sau làm nóng vượt p95 500 ms. Tiếp theo đo sâu PrepareStart, đảo thứ tự tải và chạy dài với worker thật.
+
+**Cập nhật [P3.7](reports/C277_P37_20261221.md) ngày 21/12/2026.** Đã chạy 3 lượt mỗi mức 500/1.000 WS với 12/24 người chơi Legend riêng. 108 vòng đạt kiểm tra replay, 5/6 lượt vượt p95 mở trận 500 ms. Còn mở đo dài hạn với worker và CPU toàn máy.
+
+[P3.6](reports/C277_P36_20261221.md) đã thử PITR hai cấu hình, bổ sung theo dõi WAL và dự toán có versioning. Chưa đạt 200 GB S3. Giữ block backup tắt, chưa áp dụng lifecycle. Xem infra/22_C277_BACKUP_WAL_S3.md.
+
+
+[P3.5](reports/C277_P35_20261221.md) giảm 10,04% tổng byte index ledger trên mẫu. Đã kiểm tra rollback trên DB tạm. P3.4 đã chạy theo lịch dev Windows. Chưa bật production.
+
+
+[P3.4](reports/C277_P34_20261221.md) đã có timer nén archive, role riêng và [test](../tests/test_c277_p34.py). Giữ tắt trên production đến khi đo CPU tổng, p95 và phục hồi trên staging. Xem infra/21_C277_WORKERS.md.
+
+
+[P3.3](reports/C277_P33_20261221.md) giảm chi phí đăng ký lại cấu hình bất biến trên clone. [Test](../tests/test_c277_p33.py) đạt, giữ cờ tắt vì p95 mở trận còn vượt SLO.
+
+[P3.2](reports/C277_P32_20261221.md) đã đo trên clone. Giữ nhánh ghi hash mới tắt vì CPU vượt ngưỡng ở lượt đảo thứ tự. [Test giao dịch và rollback](../tests/test_c277_p32.py).
+
+[P3.1](reports/C277_P31_20261221.md) đã triển khai worker theo cờ mặc định tắt. [Test tích hợp](../tests/test_c277_p31.py) xác minh archive, dọn theo nhóm và đọc lại. Chưa mở rollout.
+
+**Đợt tối ưu dung lượng C277 ngày 21/12/2026 — đã đo [P1.1](reports/C277_P11_20261221.md), [P1.2](reports/C277_P12_20261221.md), [P1.3](reports/C277_P13_20261221.md), [P2.1](reports/C277_P21_20261221.md) trên clone, [P2.2](reports/C277_P22_20261221.md) vượt ngân sách 24 tháng ở tải hỗn hợp.** [Kế hoạch và nhật ký](C277_LOG_MINIMIZATION_PLAN.md#c277-20261221). Đã chốt [baseline P0.1](reports/C277_P01_20261221.md). [P0.2](reports/C277_P02_20261221.md) giữ năm nguồn thử tắt vì CPU replay hoặc p95 vượt ngưỡng. Dùng phiếu 10.10 cho từng phép đo và quy tắc rollback 10.8. [Kết quả thử trên clone](reports/C277_P25_20261221.md) giảm 21,19% byte dòng trên tải hỗn hợp. [Test replay và phục hồi](../tests/test_c277_p25.py). Giữ nguyên production.
 
 | Ưu tiên | Công việc tiếp theo | Bằng chứng cần bàn giao |
 | --- | --- | --- |
