@@ -231,10 +231,36 @@ function cpApplyDomain(attributes: any, domainStats: any, cfg: any, elementCfg: 
     if (typeof hdApplyStatsToAttributes === "function") return hdApplyStatsToAttributes(attributes, stats, elementCfg, cfg);
     return attributes;
 }
-function cpEvaluate(hero: any, level: number, affinities: any, roots: any, equipped: any[], skills: any[], progression: any, meridianStats: any = null, domainStats: any = null): any {
+function cpApplyThanLuan(attributes: any, lawStats: any, cfg: any): any {
+    const stats = cpObject(lawStats);
+    if (!Object.keys(stats).length) return attributes;
+    const result = Object.assign({}, attributes);
+    const pdr = cpClamp(cpNumber(stats.persistent_damage_reduction, 0), 0, 0.95);
+    if (pdr > 0) {
+        const existingPdr = cpClamp(cpNumber(result.persistent_damage_reduction, 0), 0, 0.95);
+        result.persistent_damage_reduction = cpClamp(1 - (1 - existingPdr) * (1 - pdr), 0, 0.95);
+    }
+    if (stats.dot_damage_reduction !== undefined) {
+        result.dot_damage_reduction = cpClamp(cpNumber(stats.dot_damage_reduction, 0), 0, 0.95);
+    }
+    if (stats.control_duration_reduction !== undefined) {
+        result.control_duration_reduction = cpClamp(cpNumber(stats.control_duration_reduction, 0), 0, 0.95);
+    }
+    const critRate = cpNumber(stats.crit_rate, 0);
+    if (critRate > 0) {
+        result.crit_rate = cpClamp(cpNumber(result.crit_rate, 0) + critRate, 0, 1);
+    }
+    const critDmg = cpNumber(stats.crit_damage, 0);
+    if (critDmg > 0) {
+        result.crit_damage = cpClamp(cpNumber(result.crit_damage, 1) + critDmg, 1, cpNumber(cfg && cfg.crit_damage_cap, 10));
+    }
+    return result;
+}
+function cpEvaluate(hero: any, level: number, affinities: any, roots: any, equipped: any[], skills: any[], progression: any, meridianStats: any = null, domainStats: any = null, lawStats: any = null): any {
     const cfg = progression.combat_power, ec = progression.element_combat;
     const baseAttrs = cpApplyMeridian(cpApplyEquipment(cpHeroAttributes(hero,level,progression),equipped,cfg,ec),meridianStats,cfg,ec);
-    const a = cpApplyDomain(baseAttrs, domainStats, cfg, ec);
+    const domainAttrs = cpApplyDomain(baseAttrs, domainStats, cfg, ec);
+    const a = cpApplyThanLuan(domainAttrs, lawStats, cfg);
     const crit = 1+cpClamp(cpNumber(a.crit_rate),0,1)*(cpClamp(cpNumber(a.crit_damage,1),1,cpNumber(cfg.crit_damage_cap))-1);
     const element = String(hero.element || ""), amp = cpAmplification(cpNumber(roots[element]),progression,element);
     const attackMultiplier = 1+Math.max(0,cpNumber(affinities[element]))*amp*0.0001;
@@ -299,10 +325,13 @@ function calculateCombatPower(profile: any, states: any[], inventory: any[], her
         const tlUnlock=cpNumber(cpObject(progression.than_luan).unlock_level,30);
         const auraLevel=Number(profile.level||1)>=tlUnlock?cpNumber(cpObject(profile.than_luan).level):0;
         const auraRow=cpArray(cpObject(progression.than_luan).levels).find(r=>r.level===auraLevel);
-        const reduction=cpClamp(cpNumber(cpObject(auraRow&&auraRow.stats).persistent_damage_reduction),0,.95);
-        domainEval.survival/=1-reduction;
-        domainEval.score=cpRound(domainEval.offense+domainEval.survival+domainEval.utility);
-        domainEval.hero_id = hero.id;
+        const lawStats = cpObject(auraRow && auraRow.stats);
+        const hasLaw = Object.keys(lawStats).length > 0;
+        const finalEval = hasLaw ? cpEvaluate(hero,level,affinities,roots,equipped,skills,progression,meridianStats,hasDomain ? domainStats : null, lawStats) : domainEval;
+        const reduction=cpClamp(cpNumber(lawStats.persistent_damage_reduction),0,.95);
+        finalEval.survival/=1-reduction;
+        finalEval.score=cpRound(finalEval.offense+finalEval.survival+finalEval.utility);
+        finalEval.hero_id = hero.id;
         if (!scoreOnly) {
             const base = cpEvaluate(hero,level,{}, {},[],skills,progression);
             const innate = cpEvaluate(hero,level,affinities,{},[],skills,progression);
@@ -312,10 +341,10 @@ function calculateCombatPower(profile: any, states: any[], inventory: any[], her
             const fullScore = hasDomain ? cpEvaluate(hero,level,affinities,roots,equipped,skills,progression,meridianStats).score : preLawScore;
             const meridianDelta = fullScore - equippedScore;
             const domainDelta = preLawScore - fullScore;
-            domainEval.breakdown = {hero:base.score,talent:innate.score-base.score,roots:root.score-innate.score,talisman:equippedScore-root.score,meridian:meridianDelta,domain:domainDelta,than_luan:domainEval.score-preLawScore};
-            result.heroes.push(domainEval);
+            finalEval.breakdown = {hero:base.score,talent:innate.score-base.score,roots:root.score-innate.score,talisman:equippedScore-root.score,meridian:meridianDelta,domain:domainDelta,than_luan:finalEval.score-preLawScore};
+            result.heroes.push(finalEval);
         }
-        if (!result.hero_id || domainEval.score>result.score) {result.score=domainEval.score;result.hero_id=hero.id;}
+        if (!result.hero_id || finalEval.score>result.score) {result.score=finalEval.score;result.hero_id=hero.id;}
     }
     return result;
 }

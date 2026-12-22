@@ -143,7 +143,7 @@ SELECT st.stamp,
     'game_spirit_roots', COALESCE((SELECT json_agg(r) FROM (SELECT r.id, r.display_name, r.description, r.icon_id, r.max_level, r.active, r.sort_order, r.material_prefix, r.amplification_multiplier, r.use_template, COALESCE(jsonb_agg(jsonb_build_object('level',l.level,'gold_cost',l.gold_cost::TEXT,'success_rate_bps',l.success_rate_bps,'materials',l.materials,'attributes',l.attributes) ORDER BY l.level) FILTER(WHERE l.level IS NOT NULL), '[]'::jsonb) AS levels FROM game_spirit_roots r LEFT JOIN game_spirit_root_levels l ON l.root_id=r.id GROUP BY r.id ORDER BY r.sort_order, r.id) r), '[]'::json),
     'game_spirit_root_level_templates', COALESCE((SELECT json_agg(t) FROM (SELECT level, gold_cost::TEXT AS gold_cost, success_rate_bps, base_amplification_pct, materials FROM game_spirit_root_level_templates ORDER BY level ASC) t), '[]'::json),
     'game_than_luan_config', COALESCE((SELECT json_agg(tc) FROM (SELECT unlock_level, max_level, charm_item_id, charm_multiplier FROM game_than_luan_config WHERE id='default' LIMIT 2) tc), '[]'::json),
-    'game_than_luan_levels', COALESCE((SELECT json_agg(tl) FROM (SELECT level, aura_id, gold_cost::TEXT AS gold_cost, success_rate, materials, persistent_damage_reduction, dot_damage_reduction, control_duration_reduction FROM game_than_luan_levels ORDER BY level ASC) tl), '[]'::json),
+    'game_than_luan_levels', COALESCE((SELECT json_agg(tl) FROM (SELECT level, aura_id, gold_cost::TEXT AS gold_cost, success_rate, materials, persistent_damage_reduction, dot_damage_reduction, control_duration_reduction, crit_rate, crit_damage FROM game_than_luan_levels ORDER BY level ASC) tl), '[]'::json),
     'game_arcs', COALESCE((SELECT json_agg(a) FROM (SELECT id, element, level_min, sort_order FROM game_arcs ORDER BY sort_order, id) a), '[]'::json),
     'game_stages', COALESCE((SELECT json_agg(sg) FROM (SELECT id, arc_id, display_name, stage_rules, exp_weight, is_boss, sort_order FROM game_stages ORDER BY arc_id, sort_order, id) sg), '[]'::json),
     'game_stage_levels', COALESCE((SELECT json_agg(sl) FROM (SELECT stage_id, level_id, sort_order, exp_multiplier, gold_reward, loot_table, boss_loot_table, stamina_cost FROM game_stage_levels ORDER BY stage_id, sort_order, level_id) sl), '[]'::json),
@@ -185,7 +185,7 @@ function c277BuildCatalog(nk: nkruntime.Nakama, stamp: string, rawBundle: Record
                 return [{ cfg_tbl: tlCfgRows.length ? 'game_than_luan_config' : null, lvl_tbl: tlLvlRows.length ? 'game_than_luan_levels' : null }];
             if (q === "SELECT unlock_level, max_level, charm_item_id, charm_multiplier FROM game_than_luan_config WHERE id = 'default'")
                 return tlCfgRows;
-            if (q === 'SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials, persistent_damage_reduction, dot_damage_reduction, control_duration_reduction FROM game_than_luan_levels ORDER BY level ASC')
+            if (q === 'SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials, persistent_damage_reduction, dot_damage_reduction, control_duration_reduction, crit_rate, crit_damage FROM game_than_luan_levels ORDER BY level ASC')
                 return tlLvlRows;
             if (q === 'SELECT level, gold_cost::TEXT, success_rate_bps, base_amplification_pct, materials FROM game_spirit_root_level_templates ORDER BY level ASC')
                 return srTplRows;
@@ -2987,8 +2987,11 @@ function economyCampaignReadLawInputs(input:unknown):Record<string,unknown> {
     else {
         const active=economyHeroObject(data.active);economyHeroKeys(active,['level','aura_id','stats']);
         if(active.level!==level||TL_VALID_AURAS.indexOf(String(active.aura_id))<0)throw Error('MATCH_LAW_INPUTS_INVALID');
-        const stats=economyHeroObject(active.stats),keys=['persistent_damage_reduction','dot_damage_reduction','control_duration_reduction'];
-        economyHeroKeys(stats,keys);for(const key of keys)economyCampaignNumber(stats[key],0,.95);
+        const stats=economyHeroObject(active.stats),baseKeys=['persistent_damage_reduction','dot_damage_reduction','control_duration_reduction'];
+        const hasCrit=stats.crit_rate!==undefined||stats.crit_damage!==undefined;
+        economyHeroKeys(stats,hasCrit?baseKeys.concat(['crit_rate','crit_damage']):baseKeys);
+        for(const key of baseKeys)economyCampaignNumber(stats[key],0,.95);
+        if(hasCrit){economyCampaignNumber(stats.crit_rate,0,1.0);economyCampaignNumber(stats.crit_damage,0,5.0);}
     }
     return data;
 }
@@ -3962,7 +3965,8 @@ function tlReadRelationalConfig(nk: nkruntime.Nakama): any | null {
     if (!cfgRows.length) return null;
     const lvlRows = nk.sqlQuery(
         `SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials,
-            persistent_damage_reduction, dot_damage_reduction, control_duration_reduction
+            persistent_damage_reduction, dot_damage_reduction, control_duration_reduction,
+            crit_rate, crit_damage
          FROM game_than_luan_levels ORDER BY level ASC`,
         []
     );
@@ -3991,6 +3995,8 @@ function tlReadRelationalConfig(nk: nkruntime.Nakama): any | null {
                     persistent_damage_reduction: Number(row.persistent_damage_reduction),
                     dot_damage_reduction: Number(row.dot_damage_reduction),
                     control_duration_reduction: Number(row.control_duration_reduction),
+                    crit_rate: Number(row.crit_rate || 0),
+                    crit_damage: Number(row.crit_damage || 0),
                 },
                 success_rate: Number(row.success_rate),
                 materials: mats,
@@ -4050,6 +4056,14 @@ function tlNormalizeAndValidateConfig(config: any): any {
         )) {
             throw Error('THAN_LUAN_CONFIG_INVALID');
         }
+        const critRate = stats.crit_rate === undefined ? 0 : stats.crit_rate;
+        const critDmg = stats.crit_damage === undefined ? 0 : stats.crit_damage;
+        if (typeof critRate !== 'number' || !Number.isFinite(critRate) || critRate < 0 || critRate > 1.0
+            || typeof critDmg !== 'number' || !Number.isFinite(critDmg) || critDmg < 0 || critDmg > 5.0) {
+            throw Error('THAN_LUAN_CONFIG_INVALID');
+        }
+        stats.crit_rate = critRate;
+        stats.crit_damage = critDmg;
     }
     return config;
 }

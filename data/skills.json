@@ -4105,8 +4105,8 @@
       }
     ],
     "element": "wood",
-    "description": "Nội tại: Mọi kỹ năng của Độc Tôn đều gây Cấm Hồi Máu và tích điểm độc; tích đủ 3 điểm sẽ kích nổ AoE độc nhỏ đồng thời ghim lại 1 Phi Tiêu. Cứ mỗi 30 giây thu hồi toàn bộ Phi Tiêu, mỗi thanh tạo +1% HP tối đa Lá Chắn. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.",
-    "ui_description": "Nội tại: Mọi kỹ năng của Độc Tôn đều gây Cấm Hồi Máu và tích điểm độc; tích đủ 3 điểm sẽ kích nổ AoE độc nhỏ đồng thời ghim lại 1 Phi Tiêu. Cứ mỗi 30 giây thu hồi toàn bộ Phi Tiêu, mỗi thanh tạo +1% HP tối đa Lá Chắn. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.",
+    "description": "Nội tại: Mọi kỹ năng của Độc Tôn đều gây Cấm Hồi Máu và tích điểm độc; tích đủ 3 điểm sẽ kích nổ AoE độc nhỏ đồng thời ghim lại 1 Phi Tiêu. Cứ mỗi 30 giây thu hồi toàn bộ Phi Tiêu, mỗi thanh tạo +0.5% HP tối đa Lá Chắn. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.",
+    "ui_description": "Nội tại: Mọi kỹ năng của Độc Tôn đều gây Cấm Hồi Máu và tích điểm độc; tích đủ 3 điểm sẽ kích nổ AoE độc nhỏ đồng thời ghim lại 1 Phi Tiêu. Cứ mỗi 30 giây thu hồi toàn bộ Phi Tiêu, mỗi thanh tạo +0.5% HP tối đa Lá Chắn. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.",
     "levels": [
       {
         "level": 1,
@@ -4114,14 +4114,14 @@
           "cooldown": 30,
           "stack_icd": 0.15,
           "vfx_scale": 0.19,
-          "max_shield_pct": 0.25,
+          "max_shield_pct": 0.1,
           "burst_vfx_scale": 0.48,
-          "shield_duration": 8,
+          "shield_duration": 6,
           "max_visual_darts": 40,
           "anti_heal_duration": 2.5,
           "poison_burst_radius": 90,
           "poison_burst_stacks": 3,
-          "shield_pct_per_dart": 0.01,
+          "shield_pct_per_dart": 0.005,
           "dart_recall_interval": 30,
           "poison_burst_damage_pct": 46.0075
         },
@@ -4137,12 +4137,12 @@
         "description_rows": [
           "All Hero 4 skills apply 100% Anti-Heal (2.5s) & stack poison points",
           "At 3 points: small AoE burst 46.0075% skill power (r=90px) & embeds 1 Poison Dart",
-          "Every 30s: recalls all embedded darts -> +1% Max HP Shield/dart (cap 25%, 8s)"
+          "Every 30s: recalls all embedded darts -> +0.5% Max HP Shield/dart (cap 10%, 6s)"
         ],
         "ui_description_rows": [
           "Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 2.5 giây và tích điểm độc",
           "Đủ 3 điểm kích nổ AoE nhỏ (bán kính 90 đơn vị) gây 46.0075% sức mạnh kỹ năng và ghim 1 Phi Tiêu",
-          "Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +1% HP tối đa Lá Chắn (tối đa 25% trong 8 giây)"
+          "Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +0.5% HP tối đa Lá Chắn (tối đa 10% trong 6 giây)"
         ]
       },
       {
@@ -4151,14 +4151,14 @@
           "cooldown": 30,
           "stack_icd": 0.15,
           "vfx_scale": 0.19,
-          "max_shield_pct": 0.3,
+          "max_shield_pct": 0.12,
           "burst_vfx_scale": 0.48,
-          "shield_duration": 9,
+          "shield_duration": 6.5,
           "max_visual_darts": 40,
           "anti_heal_duration": 3,
           "poison_burst_radius": 98,
           "poison_burst_stacks": 3,
-          "shield_pct_per_dart": 0.01,
+          "shield_pct_per_dart": 0.005,
           "dart_recall_interval": 30,
           "poison_burst_damage_pct": 54.3725
         },
@@ -4174,12 +4174,12 @@
         "description_rows": [
           "All Hero 4 skills apply 100% Anti-Heal (3s) & stack poison points",
           "At 3 points: small AoE burst 54.3725% skill power (r=98px) & embeds 1 Poison Dart",
-          "Every 30s: recalls all embedded darts -> +1% Max HP Shield/dart (cap 30%, 9s)"
+          "Every 30s: recalls all embedded darts -> +0.5% Max HP Shield/dart (cap 12%, 6.5s)"
         ],
         "ui_description_rows": [
           "Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 3 giây và tích điểm độc",
           "Đủ 3 điểm kích nổ AoE nhỏ (bán kính 98 đơn vị) gây 54.3725% sức mạnh kỹ năng và ghim 1 Phi Tiêu",
-          "Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +1% HP tối đa Lá Chắn (tối đa 30% trong 9 giây)"
+          "Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +0.5% HP tối đa Lá Chắn (tối đa 12% trong 6.5 giây)"
         ]
       },
       {
@@ -4188,14 +4188,14 @@
           "cooldown": 30,
           "stack_icd": 0.15,
           "vfx_scale": 0.19,
-          "max_shield_pct": 0.35,
+          "max_shield_pct": 0.14,
           "burst_vfx_scale": 0.48,
-          "shield_duration": 10,
+          "shield_duration": 7,
           "max_visual_darts": 40,
           "anti_heal_duration": 3.5,
           "poison_burst_radius": 106,
           "poison_burst_stacks": 3,
-          "shield_pct_per_dart": 0.01,
+          "shield_pct_per_dart": 0.005,
           "dart_recall_interval": 30,
           "poison_burst_damage_pct": 62.7375
         },
@@ -4211,12 +4211,12 @@
         "description_rows": [
           "All Hero 4 skills apply 100% Anti-Heal (3.5s) & stack poison points",
           "At 3 points: small AoE burst 62.7375% skill power (r=106px) & embeds 1 Poison Dart",
-          "Every 30s: recalls all embedded darts -> +1% Max HP Shield/dart (cap 35%, 10s)"
+          "Every 30s: recalls all embedded darts -> +0.5% Max HP Shield/dart (cap 14%, 7s)"
         ],
         "ui_description_rows": [
           "Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 3.5 giây và tích điểm độc",
           "Đủ 3 điểm kích nổ AoE nhỏ (bán kính 106 đơn vị) gây 62.7375% sức mạnh kỹ năng và ghim 1 Phi Tiêu",
-          "Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +1% HP tối đa Lá Chắn (tối đa 35% trong 10 giây)"
+          "Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +0.5% HP tối đa Lá Chắn (tối đa 14% trong 7 giây)"
         ]
       },
       {
@@ -4225,14 +4225,14 @@
           "cooldown": 30,
           "stack_icd": 0.15,
           "vfx_scale": 0.19,
-          "max_shield_pct": 0.4,
+          "max_shield_pct": 0.16,
           "burst_vfx_scale": 0.48,
-          "shield_duration": 11,
+          "shield_duration": 7.5,
           "max_visual_darts": 40,
           "anti_heal_duration": 4,
           "poison_burst_radius": 114,
           "poison_burst_stacks": 3,
-          "shield_pct_per_dart": 0.01,
+          "shield_pct_per_dart": 0.005,
           "dart_recall_interval": 30,
           "poison_burst_damage_pct": 75.285
         },
@@ -4248,12 +4248,12 @@
         "description_rows": [
           "All Hero 4 skills apply 100% Anti-Heal (4s) & stack poison points",
           "At 3 points: small AoE burst 75.285% skill power (r=114px) & embeds 1 Poison Dart",
-          "Every 30s: recalls all embedded darts -> +1% Max HP Shield/dart (cap 40%, 11s)"
+          "Every 30s: recalls all embedded darts -> +0.5% Max HP Shield/dart (cap 16%, 7.5s)"
         ],
         "ui_description_rows": [
           "Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 4 giây và tích điểm độc",
           "Đủ 3 điểm kích nổ AoE nhỏ (bán kính 114 đơn vị) gây 75.285% sức mạnh kỹ năng và ghim 1 Phi Tiêu",
-          "Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +1% HP tối đa Lá Chắn (tối đa 40% trong 11 giây)"
+          "Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +0.5% HP tối đa Lá Chắn (tối đa 16% trong 7.5 giây)"
         ]
       },
       {
@@ -4262,14 +4262,14 @@
           "cooldown": 30,
           "stack_icd": 0.15,
           "vfx_scale": 0.19,
-          "max_shield_pct": 0.5,
+          "max_shield_pct": 0.2,
           "burst_vfx_scale": 0.48,
-          "shield_duration": 12,
+          "shield_duration": 8,
           "max_visual_darts": 40,
           "anti_heal_duration": 4.5,
           "poison_burst_radius": 122,
           "poison_burst_stacks": 3,
-          "shield_pct_per_dart": 0.01,
+          "shield_pct_per_dart": 0.005,
           "dart_recall_interval": 30,
           "poison_burst_damage_pct": 87.8325
         },
@@ -4285,12 +4285,12 @@
         "description_rows": [
           "All Hero 4 skills apply 100% Anti-Heal (4.5s) & stack poison points",
           "At 3 points: small AoE burst 87.8325% skill power (r=122px) & embeds 1 Poison Dart",
-          "Every 30s: recalls all embedded darts -> +1% Max HP Shield/dart (cap 50%, 12s)"
+          "Every 30s: recalls all embedded darts -> +0.5% Max HP Shield/dart (cap 20%, 8s)"
         ],
         "ui_description_rows": [
           "Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 4.5 giây và tích điểm độc",
           "Đủ 3 điểm kích nổ AoE nhỏ (bán kính 122 đơn vị) gây 87.8325% sức mạnh kỹ năng và ghim 1 Phi Tiêu",
-          "Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +1% HP tối đa Lá Chắn (tối đa 50% trong 12 giây)"
+          "Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +0.5% HP tối đa Lá Chắn (tối đa 20% trong 8 giây)"
         ]
       }
     ],
@@ -7050,7 +7050,7 @@
       "caster_effects": [
         {
           "id": "haste",
-          "duration": 4.0,
+          "duration": 4,
           "speed_percent": 0.2
         }
       ],
@@ -7077,14 +7077,14 @@
             1.15,
             1.15
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.55,
-            1.0,
+            1,
             0.8,
-            1.0
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -7120,9 +7120,9 @@
           "blend_mode": "add",
           "tint": [
             0.55,
-            1.0,
+            1,
             0.8,
-            1.0
+            1
           ],
           "layer": 6,
           "coordinate_size": 400,
@@ -7153,14 +7153,14 @@
             0.95,
             0.95
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.55,
-            1.0,
+            1,
             0.8,
-            1.0
+            1
           ],
           "layer": 70,
           "coordinate_size": 400,
@@ -7191,14 +7191,14 @@
             0.78,
             0.78
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.9,
             0.48,
-            1.0
+            1
           ],
           "layer": 69,
           "coordinate_size": 400,
@@ -7280,14 +7280,14 @@
             1.15,
             1.15
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.55,
             0.18,
-            1.0
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -7318,14 +7318,14 @@
             0.95,
             0.95
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.55,
             0.18,
-            1.0
+            1
           ],
           "layer": 69,
           "coordinate_size": 400,
@@ -7356,14 +7356,14 @@
             0.85,
             0.85
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.55,
             0.18,
-            1.0
+            1
           ],
           "layer": 68,
           "coordinate_size": 400,
@@ -7398,10 +7398,10 @@
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.88,
             0.42,
-            1.0
+            1
           ],
           "layer": 72,
           "coordinate_size": 400,
@@ -7417,7 +7417,7 @@
       "extra_effects": [
         {
           "id": "burn",
-          "duration": 4.0,
+          "duration": 4,
           "tick_interval": 0.5,
           "dps_pct": 35
         }
@@ -7463,7 +7463,7 @@
           "extra_effects": [
             {
               "id": "burn",
-              "duration": 4.0,
+              "duration": 4,
               "tick_interval": 0.5,
               "dps_pct": 35
             }
@@ -7504,7 +7504,7 @@
           "extra_effects": [
             {
               "id": "burn",
-              "duration": 4.0,
+              "duration": 4,
               "tick_interval": 0.5,
               "dps_pct": 40
             }
@@ -7545,7 +7545,7 @@
           "extra_effects": [
             {
               "id": "burn",
-              "duration": 4.0,
+              "duration": 4,
               "tick_interval": 0.5,
               "dps_pct": 45
             }
@@ -7586,7 +7586,7 @@
           "extra_effects": [
             {
               "id": "burn",
-              "duration": 4.0,
+              "duration": 4,
               "tick_interval": 0.5,
               "dps_pct": 50
             }
@@ -7627,7 +7627,7 @@
           "extra_effects": [
             {
               "id": "burn",
-              "duration": 4.0,
+              "duration": 4,
               "tick_interval": 0.5,
               "dps_pct": 55
             }
@@ -7695,7 +7695,7 @@
       "extra_effects": [
         {
           "id": "armor_break",
-          "duration": 6.0,
+          "duration": 6,
           "defense_percent": 0.3
         }
       ],
@@ -7722,14 +7722,14 @@
             1.15,
             1.15
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.9,
             0.48,
-            1.0
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -7760,14 +7760,14 @@
             0.88,
             0.88
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.85,
             0.96,
-            1.0,
-            1.0
+            1,
+            1
           ],
           "layer": 68,
           "coordinate_size": 400,
@@ -7802,10 +7802,10 @@
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.9,
             0.48,
-            1.0
+            1
           ],
           "layer": 70,
           "coordinate_size": 400,
@@ -8057,7 +8057,7 @@
     },
     "description": "Khi kích hoạt nổ Sóng Kim Thiết r=220–280px đẩy lùi 140–180px (sát thương theo DEF%, trần Boss 800% ATK); tạo Khiên 18–30% MaxHP, +30–50% DEF và Miễn Bạo Kích.",
     "cast_config": {
-      "duration": 5.0,
+      "duration": 5,
       "vfx_scale": 0.52,
       "vfx_offset_y": -6,
       "vfx_layer": 8,
@@ -8074,7 +8074,7 @@
       "loop_end_frame": 6,
       "nova_knockback": 140,
       "boss_non_atk_cap_atk_pct": 800,
-      "shake_intensity": 4.0,
+      "shake_intensity": 4,
       "shake_duration": 0.18,
       "bonus_layers": [
         {
@@ -8099,14 +8099,14 @@
             0.85,
             0.85
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.85,
             0.42,
-            1.0
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -8137,14 +8137,14 @@
             1.35,
             1.35
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.85,
             0.42,
-            1.0
+            1
           ],
           "layer": 8,
           "coordinate_size": 400,
@@ -8175,14 +8175,14 @@
             1.5,
             1.5
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.85,
             0.42,
-            1.0
+            1
           ],
           "layer": 6,
           "coordinate_size": 400,
@@ -8230,7 +8230,7 @@
           "vfx_scale": 0.52
         },
         "cast_config": {
-          "duration": 5.0,
+          "duration": 5,
           "nova_radius": 220,
           "shield_max_hp_pct": 18,
           "damage_pct": 380,
@@ -8334,7 +8334,7 @@
           "vfx_scale": 0.52
         },
         "cast_config": {
-          "duration": 6.0,
+          "duration": 6,
           "nova_radius": 250,
           "shield_max_hp_pct": 24,
           "damage_pct": 490,
@@ -8438,7 +8438,7 @@
           "vfx_scale": 0.52
         },
         "cast_config": {
-          "duration": 7.0,
+          "duration": 7,
           "nova_radius": 280,
           "shield_max_hp_pct": 30,
           "damage_pct": 600,
@@ -8513,7 +8513,7 @@
     },
     "description": "Thanh tẩy, miễn khống chế 4–6s, hồi tức thì 12–20% + 4–6% MaxHP/s và bung sóng Thủy Ba r=230–290px đẩy lùi 130–170px + làm chậm 40% trong 4s.",
     "cast_config": {
-      "duration": 4.0,
+      "duration": 4,
       "cleanse_on_cast": true,
       "vfx_scale": 0.52,
       "vfx_offset_y": -6,
@@ -8531,7 +8531,7 @@
       "nova_effects": [
         {
           "id": "slow",
-          "duration": 4.0,
+          "duration": 4,
           "slow_percent": 0.4
         }
       ],
@@ -8558,14 +8558,14 @@
             0.85,
             0.85
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.37,
             0.83,
-            1.0,
-            1.0
+            1,
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -8596,14 +8596,14 @@
             1.35,
             1.35
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.37,
             0.83,
-            1.0,
-            1.0
+            1,
+            1
           ],
           "layer": 8,
           "coordinate_size": 400,
@@ -8634,14 +8634,14 @@
             1.55,
             1.55
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.37,
             0.83,
-            1.0,
-            1.0
+            1,
+            1
           ],
           "layer": 6,
           "coordinate_size": 400,
@@ -8684,7 +8684,7 @@
           "vfx_scale": 0.52
         },
         "cast_config": {
-          "duration": 4.0,
+          "duration": 4,
           "damage_pct": 0,
           "instant_heal_max_hp_pct": 12,
           "heal_max_hp_pct": 12,
@@ -8770,7 +8770,7 @@
           "vfx_scale": 0.52
         },
         "cast_config": {
-          "duration": 5.0,
+          "duration": 5,
           "damage_pct": 0,
           "instant_heal_max_hp_pct": 16,
           "heal_max_hp_pct": 16,
@@ -8856,7 +8856,7 @@
           "vfx_scale": 0.52
         },
         "cast_config": {
-          "duration": 6.0,
+          "duration": 6,
           "damage_pct": 0,
           "instant_heal_max_hp_pct": 20,
           "heal_max_hp_pct": 20,
@@ -8929,7 +8929,7 @@
       "vfx_layer": 8,
       "allow_sanctuary_with_enemies": true,
       "sanctuary_ticks": 5,
-      "sanctuary_interval": 1.0,
+      "sanctuary_interval": 1,
       "sanctuary_ratio": 0.2,
       "boss_non_atk_cap_atk_pct": 800,
       "bonus_layers": [
@@ -8955,14 +8955,14 @@
             1.25,
             1.25
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.35,
             0.94,
             0.55,
-            1.0
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -8993,14 +8993,14 @@
             1.35,
             1.35
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.35,
             0.94,
             0.55,
-            1.0
+            1
           ],
           "layer": 8,
           "coordinate_size": 400,
@@ -9031,14 +9031,14 @@
             1.2,
             1.2
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.35,
             0.94,
             0.55,
-            1.0
+            1
           ],
           "layer": 7,
           "coordinate_size": 400,
@@ -9049,7 +9049,7 @@
         }
       ],
       "heal_max_hp_pct": 18,
-      "sanctuary_heal_max_hp_pct": 2.0,
+      "sanctuary_heal_max_hp_pct": 2,
       "sanctuary_radius": 230,
       "damage_pct": 180,
       "damage_scaling": [
@@ -9066,7 +9066,7 @@
         },
         {
           "id": "poison",
-          "duration": 2.0,
+          "duration": 2,
           "tick_interval": 0.5,
           "dps_pct": 25
         }
@@ -9101,7 +9101,7 @@
         },
         "cast_config": {
           "heal_max_hp_pct": 18,
-          "sanctuary_heal_max_hp_pct": 2.0,
+          "sanctuary_heal_max_hp_pct": 2,
           "sanctuary_radius": 230,
           "damage_pct": 180,
           "damage_scaling": [
@@ -9118,7 +9118,7 @@
             },
             {
               "id": "poison",
-              "duration": 2.0,
+              "duration": 2,
               "tick_interval": 0.5,
               "dps_pct": 25
             }
@@ -9165,7 +9165,7 @@
             },
             {
               "id": "poison",
-              "duration": 2.0,
+              "duration": 2,
               "tick_interval": 0.5,
               "dps_pct": 30
             }
@@ -9195,7 +9195,7 @@
         },
         "cast_config": {
           "heal_max_hp_pct": 24,
-          "sanctuary_heal_max_hp_pct": 3.0,
+          "sanctuary_heal_max_hp_pct": 3,
           "sanctuary_radius": 260,
           "damage_pct": 240,
           "damage_scaling": [
@@ -9212,7 +9212,7 @@
             },
             {
               "id": "poison",
-              "duration": 2.0,
+              "duration": 2,
               "tick_interval": 0.5,
               "dps_pct": 35
             }
@@ -9259,7 +9259,7 @@
             },
             {
               "id": "poison",
-              "duration": 2.0,
+              "duration": 2,
               "tick_interval": 0.5,
               "dps_pct": 40
             }
@@ -9289,7 +9289,7 @@
         },
         "cast_config": {
           "heal_max_hp_pct": 30,
-          "sanctuary_heal_max_hp_pct": 4.0,
+          "sanctuary_heal_max_hp_pct": 4,
           "sanctuary_radius": 290,
           "damage_pct": 300,
           "damage_scaling": [
@@ -9306,7 +9306,7 @@
             },
             {
               "id": "poison",
-              "duration": 2.0,
+              "duration": 2,
               "tick_interval": 0.5,
               "dps_pct": 45
             }
@@ -9369,12 +9369,12 @@
       "vfx_at_feet": true,
       "knockback_distance": 210,
       "boss_non_atk_cap_atk_pct": 850,
-      "shake_intensity": 8.0,
+      "shake_intensity": 8,
       "shake_duration": 0.28,
       "extra_effects": [
         {
           "id": "slow",
-          "duration": 4.0,
+          "duration": 4,
           "slow_percent": 0.35
         }
       ],
@@ -9401,14 +9401,14 @@
             1.5,
             1.5
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.8,
             0.36,
-            1.0
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -9430,8 +9430,8 @@
             "talisman_shared_ground_crater_7",
             "talisman_shared_ground_crater_8"
           ],
-          "duration": 1.0,
-          "cycle": 1.0,
+          "duration": 1,
+          "cycle": 1,
           "loop": false,
           "hold": false,
           "opacity": 0.95,
@@ -9439,14 +9439,14 @@
             1.95,
             1.95
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.8,
             0.36,
-            1.0
+            1
           ],
           "layer": 3,
           "coordinate_size": 400,
@@ -9477,14 +9477,14 @@
             1.45,
             1.45
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.8,
             0.36,
-            1.0
+            1
           ],
           "layer": 65,
           "coordinate_size": 400,
@@ -9519,10 +9519,10 @@
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.88,
             0.42,
-            1.0
+            1
           ],
           "layer": 72,
           "coordinate_size": 400,
@@ -9553,14 +9553,14 @@
             0.72,
             0.72
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.8,
             0.36,
-            1.0
+            1
           ],
           "layer": 69,
           "coordinate_size": 400,
@@ -9581,7 +9581,7 @@
         }
       ],
       "status_id": "stun",
-      "status_chance": 1.0,
+      "status_chance": 1,
       "status_duration": 1.2,
       "max_impacts_per_phase": 10
     },
@@ -9626,7 +9626,7 @@
             }
           ],
           "status_id": "stun",
-          "status_chance": 1.0,
+          "status_chance": 1,
           "status_duration": 1.2,
           "vfx_scale": 1.55,
           "knockback_distance": 210
@@ -9667,7 +9667,7 @@
             }
           ],
           "status_id": "stun",
-          "status_chance": 1.0,
+          "status_chance": 1,
           "status_duration": 1.4,
           "vfx_scale": 1.55,
           "knockback_distance": 225
@@ -9708,7 +9708,7 @@
             }
           ],
           "status_id": "stun",
-          "status_chance": 1.0,
+          "status_chance": 1,
           "status_duration": 1.6,
           "vfx_scale": 1.55,
           "knockback_distance": 240
@@ -9749,7 +9749,7 @@
             }
           ],
           "status_id": "stun",
-          "status_chance": 1.0,
+          "status_chance": 1,
           "status_duration": 1.8,
           "vfx_scale": 1.55,
           "knockback_distance": 255
@@ -9790,8 +9790,8 @@
             }
           ],
           "status_id": "stun",
-          "status_chance": 1.0,
-          "status_duration": 2.0,
+          "status_chance": 1,
+          "status_duration": 2,
           "vfx_scale": 1.55,
           "knockback_distance": 270
         },
@@ -9884,14 +9884,14 @@
             1.05,
             1.05
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.62,
             0.94,
-            1.0,
-            1.0
+            1,
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -9922,14 +9922,14 @@
             0.75,
             0.75
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.62,
             0.94,
-            1.0,
-            1.0
+            1,
+            1
           ],
           "layer": 69,
           "coordinate_size": 400,
@@ -10171,7 +10171,7 @@
           ],
           "status_id": "freeze",
           "status_chance": 0.7,
-          "status_duration": 2.0,
+          "status_duration": 2,
           "wave_count": 3,
           "wave_interval": 0.15,
           "fan_spread_deg": 8.5,
@@ -10234,7 +10234,7 @@
       "speed": 620,
       "hit_radius": 82,
       "status_id": "knockback",
-      "status_chance": 1.0,
+      "status_chance": 1,
       "status_duration": 0.25,
       "knockback_distance": 150,
       "vfx_scale": 0.72,
@@ -10273,14 +10273,14 @@
             1.2,
             1.2
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.55,
             0.18,
-            1.0
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -10315,10 +10315,10 @@
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.88,
             0.42,
-            1.0
+            1
           ],
           "layer": 70,
           "coordinate_size": 400,
@@ -10349,14 +10349,14 @@
             1.15,
             1.15
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.55,
             0.18,
-            1.0
+            1
           ],
           "layer": 69,
           "coordinate_size": 400,
@@ -10387,14 +10387,14 @@
             0.85,
             0.85
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.88,
             0.42,
-            1.0
+            1
           ],
           "layer": 70,
           "coordinate_size": 400,
@@ -10414,7 +10414,7 @@
       "extra_effects": [
         {
           "id": "burn",
-          "duration": 4.0,
+          "duration": 4,
           "tick_interval": 0.5,
           "dps_pct": 45
         }
@@ -10474,7 +10474,7 @@
           "extra_effects": [
             {
               "id": "burn",
-              "duration": 4.0,
+              "duration": 4,
               "tick_interval": 0.5,
               "dps_pct": 45
             }
@@ -10527,7 +10527,7 @@
           "extra_effects": [
             {
               "id": "burn",
-              "duration": 4.0,
+              "duration": 4,
               "tick_interval": 0.5,
               "dps_pct": 52
             }
@@ -10582,7 +10582,7 @@
           "extra_effects": [
             {
               "id": "burn",
-              "duration": 4.0,
+              "duration": 4,
               "tick_interval": 0.5,
               "dps_pct": 60
             }
@@ -10637,7 +10637,7 @@
           "extra_effects": [
             {
               "id": "burn",
-              "duration": 4.0,
+              "duration": 4,
               "tick_interval": 0.5,
               "dps_pct": 68
             }
@@ -10692,7 +10692,7 @@
           "extra_effects": [
             {
               "id": "burn",
-              "duration": 4.0,
+              "duration": 4,
               "tick_interval": 0.5,
               "dps_pct": 75
             }
@@ -10763,12 +10763,12 @@
       "second_ring_delay": 0.35,
       "second_ring_ratio": 0.35,
       "boss_non_atk_cap_atk_pct": 800,
-      "shake_intensity": 5.0,
+      "shake_intensity": 5,
       "shake_duration": 0.2,
       "extra_effects": [
         {
           "id": "weaken",
-          "duration": 5.0,
+          "duration": 5,
           "attack_percent": 0.25
         }
       ],
@@ -10795,14 +10795,14 @@
             1.5,
             1.5
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.8,
             0.36,
-            1.0
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -10838,9 +10838,9 @@
           "blend_mode": "add",
           "tint": [
             0.55,
-            1.0,
+            1,
             0.85,
-            1.0
+            1
           ],
           "layer": 72,
           "coordinate_size": 400,
@@ -10871,14 +10871,14 @@
             1.25,
             1.25
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.8,
             0.36,
-            1.0
+            1
           ],
           "layer": 66,
           "coordinate_size": 400,
@@ -10909,14 +10909,14 @@
             0.68,
             0.68
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.8,
             0.36,
-            1.0
+            1
           ],
           "layer": 69,
           "coordinate_size": 400,
@@ -11224,7 +11224,7 @@
       "frame_duration": 0.05,
       "final_pierce": 2,
       "final_aoe_radius": 190,
-      "shake_intensity": 4.0,
+      "shake_intensity": 4,
       "shake_duration": 0.16,
       "caster_effects": [
         {
@@ -11256,14 +11256,14 @@
             1.15,
             1.15
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.38,
             0.98,
             0.58,
-            1.0
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -11299,9 +11299,9 @@
           "blend_mode": "add",
           "tint": [
             0.55,
-            1.0,
+            1,
             0.8,
-            1.0
+            1
           ],
           "layer": 66,
           "coordinate_size": 400,
@@ -11332,14 +11332,14 @@
             1.1,
             1.1
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.55,
-            1.0,
+            1,
             0.8,
-            1.0
+            1
           ],
           "layer": 70,
           "coordinate_size": 400,
@@ -11375,9 +11375,9 @@
           "blend_mode": "add",
           "tint": [
             0.55,
-            1.0,
+            1,
             0.8,
-            1.0
+            1
           ],
           "layer": 72,
           "coordinate_size": 400,
@@ -11408,14 +11408,14 @@
             1.55,
             1.55
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.38,
             0.98,
             0.58,
-            1.0
+            1
           ],
           "layer": 69,
           "coordinate_size": 400,
@@ -11684,7 +11684,7 @@
     },
     "description": "Tăng 45–75% DEF trong 6s; bung chấn động kích hoạt + 5 nhịp xung chấn đất mỗi 1s (r=240px) gây tổng 420–680% DEF (trần Boss 800% ATK) + Làm chậm 35%. Chấn động mở đầu đẩy 100–140px.",
     "cast_config": {
-      "duration": 6.0,
+      "duration": 6,
       "vfx_scale": 0.68,
       "vfx_offset_y": -14,
       "vfx_layer": 8,
@@ -11700,16 +11700,16 @@
       "nova_radius": 240,
       "nova_knockback": 100,
       "pulse_count": 5,
-      "pulse_interval": 1.0,
+      "pulse_interval": 1,
       "pulse_radius": 240,
       "pulse_ratio": 0.24,
       "boss_non_atk_cap_atk_pct": 800,
-      "shake_intensity": 4.0,
+      "shake_intensity": 4,
       "shake_duration": 0.16,
       "nova_effects": [
         {
           "id": "slow",
-          "duration": 2.0,
+          "duration": 2,
           "slow_percent": 0.35
         }
       ],
@@ -11743,14 +11743,14 @@
             1.25,
             1.25
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.91,
             0.66,
             0.3,
-            1.0
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -11781,14 +11781,14 @@
             1.2,
             1.2
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "linear",
           "blend_mode": "normal",
           "tint": [
             0.91,
             0.66,
             0.3,
-            1.0
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -11819,14 +11819,14 @@
             1.35,
             1.35
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.91,
             0.66,
             0.3,
-            1.0
+            1
           ],
           "layer": 6,
           "coordinate_size": 400,
@@ -12143,7 +12143,7 @@
           "duration": 1.5
         }
       ],
-      "shake_intensity": 5.0,
+      "shake_intensity": 5,
       "shake_duration": 0.2,
       "bonus_layers": [
         {
@@ -12168,14 +12168,14 @@
             1.2,
             1.2
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.55,
             0.18,
-            1.0
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -12206,14 +12206,14 @@
             1.1,
             1.1
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.55,
             0.18,
-            1.0
+            1
           ],
           "layer": 68,
           "coordinate_size": 400,
@@ -12244,14 +12244,14 @@
             1.05,
             1.05
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.88,
             0.42,
-            1.0
+            1
           ],
           "layer": 69,
           "coordinate_size": 400,
@@ -12286,10 +12286,10 @@
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.88,
             0.42,
-            1.0
+            1
           ],
           "layer": 71,
           "coordinate_size": 400,
@@ -12324,10 +12324,10 @@
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.88,
             0.42,
-            1.0
+            1
           ],
           "layer": 72,
           "coordinate_size": 400,
@@ -12639,14 +12639,14 @@
             1.25,
             1.25
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.35,
             0.96,
             0.56,
-            1.0
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -12677,14 +12677,14 @@
             1.35,
             1.35
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.32,
             0.32,
-            1.0
+            1
           ],
           "layer": 68,
           "coordinate_size": 400,
@@ -12715,14 +12715,14 @@
             1.45,
             1.45
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.32,
             0.32,
-            1.0
+            1
           ],
           "layer": 69,
           "coordinate_size": 400,
@@ -12760,7 +12760,7 @@
             0.35,
             0.96,
             0.56,
-            1.0
+            1
           ],
           "layer": 6,
           "coordinate_size": 400,
@@ -12951,7 +12951,7 @@
           ],
           "lifesteal_pct": 0.47,
           "min_heal_max_hp_pct": 22.5,
-          "root_duration": 2.0,
+          "root_duration": 2,
           "vfx_scale": 1.42,
           "radius": 310
         },
@@ -13055,7 +13055,7 @@
       "nova_radius": 230,
       "nova_knockback": 130,
       "emergency_hp_ratio": 0.4,
-      "emergency_cooldown": 8.0,
+      "emergency_cooldown": 8,
       "boss_non_atk_cap_atk_pct": 500,
       "extra_effects": [
         {
@@ -13087,14 +13087,14 @@
             0.82,
             0.82
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.42,
             0.88,
-            1.0,
-            1.0
+            1,
+            1
           ],
           "layer": 68,
           "coordinate_size": 400,
@@ -13125,14 +13125,14 @@
             0.72,
             0.72
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.42,
             0.88,
-            1.0,
-            1.0
+            1,
+            1
           ],
           "layer": 67,
           "coordinate_size": 400,
@@ -13169,8 +13169,8 @@
           "tint": [
             0.42,
             0.88,
-            1.0,
-            1.0
+            1,
+            1
           ],
           "layer": 6,
           "coordinate_size": 400,
@@ -13207,8 +13207,8 @@
           "tint": [
             0.42,
             0.88,
-            1.0,
-            1.0
+            1,
+            1
           ],
           "layer": 66,
           "coordinate_size": 400,
@@ -13908,14 +13908,14 @@
             1.45,
             1.45
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.62,
             0.94,
-            1.0,
-            1.0
+            1,
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -13946,14 +13946,14 @@
             1.25,
             1.25
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.62,
             0.94,
-            1.0,
-            1.0
+            1,
+            1
           ],
           "layer": 66,
           "coordinate_size": 400,
@@ -13990,8 +13990,8 @@
           "tint": [
             0.62,
             0.94,
-            1.0,
-            1.0
+            1,
+            1
           ],
           "layer": 72,
           "coordinate_size": 400,
@@ -14022,14 +14022,14 @@
             0.85,
             0.85
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.85,
             0.96,
-            1.0,
-            1.0
+            1,
+            1
           ],
           "layer": 70,
           "coordinate_size": 400,
@@ -14524,14 +14524,14 @@
             1.35,
             1.35
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.38,
             0.98,
             0.58,
-            1.0
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -14569,7 +14569,7 @@
             0.38,
             0.98,
             0.58,
-            1.0
+            1
           ],
           "layer": 6,
           "coordinate_size": 400,
@@ -14600,14 +14600,14 @@
             0.95,
             0.95
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.38,
             0.98,
             0.58,
-            1.0
+            1
           ],
           "layer": 68,
           "coordinate_size": 400,
@@ -14690,7 +14690,7 @@
               "layer": "lightning_pillar",
               "target": "primary_target",
               "chance": 0.6,
-              "duration": 1.0,
+              "duration": 1,
               "apply_once_per_cast_target": true
             },
             {
@@ -14699,7 +14699,7 @@
               "layer": "electric_field",
               "target": "hit_enemies",
               "chance": 1,
-              "duration": 3.0,
+              "duration": 3,
               "slow_percent": 0.4,
               "apply_once_per_cast_target": true
             },
@@ -14709,7 +14709,7 @@
               "layer": "electric_field",
               "target": "hit_enemies",
               "chance": 1,
-              "duration": 3.0,
+              "duration": 3,
               "slow_percent": 0.4,
               "apply_once_per_cast_target": true
             }
@@ -14765,7 +14765,7 @@
               "layer": "electric_field",
               "target": "hit_enemies",
               "chance": 1,
-              "duration": 3.0,
+              "duration": 3,
               "slow_percent": 0.4,
               "apply_once_per_cast_target": true
             },
@@ -14775,7 +14775,7 @@
               "layer": "electric_field",
               "target": "hit_enemies",
               "chance": 1,
-              "duration": 3.0,
+              "duration": 3,
               "slow_percent": 0.4,
               "apply_once_per_cast_target": true
             }
@@ -14831,7 +14831,7 @@
               "layer": "electric_field",
               "target": "hit_enemies",
               "chance": 1,
-              "duration": 3.0,
+              "duration": 3,
               "slow_percent": 0.4,
               "apply_once_per_cast_target": true
             },
@@ -14841,7 +14841,7 @@
               "layer": "electric_field",
               "target": "hit_enemies",
               "chance": 1,
-              "duration": 3.0,
+              "duration": 3,
               "slow_percent": 0.4,
               "apply_once_per_cast_target": true
             }
@@ -14897,7 +14897,7 @@
               "layer": "electric_field",
               "target": "hit_enemies",
               "chance": 1,
-              "duration": 3.0,
+              "duration": 3,
               "slow_percent": 0.4,
               "apply_once_per_cast_target": true
             },
@@ -14907,7 +14907,7 @@
               "layer": "electric_field",
               "target": "hit_enemies",
               "chance": 1,
-              "duration": 3.0,
+              "duration": 3,
               "slow_percent": 0.4,
               "apply_once_per_cast_target": true
             }
@@ -14963,7 +14963,7 @@
               "layer": "electric_field",
               "target": "hit_enemies",
               "chance": 1,
-              "duration": 3.0,
+              "duration": 3,
               "slow_percent": 0.4,
               "apply_once_per_cast_target": true
             },
@@ -14973,7 +14973,7 @@
               "layer": "electric_field",
               "target": "hit_enemies",
               "chance": 1,
-              "duration": 3.0,
+              "duration": 3,
               "slow_percent": 0.4,
               "apply_once_per_cast_target": true
             }
@@ -15023,7 +15023,7 @@
           "layer": "lightning_pillar",
           "target": "primary_target",
           "chance": 0.6,
-          "duration": 1.0,
+          "duration": 1,
           "apply_once_per_cast_target": true
         },
         {
@@ -15032,7 +15032,7 @@
           "layer": "electric_field",
           "target": "hit_enemies",
           "chance": 1,
-          "duration": 3.0,
+          "duration": 3,
           "slow_percent": 0.4,
           "apply_once_per_cast_target": true
         },
@@ -15042,7 +15042,7 @@
           "layer": "electric_field",
           "target": "hit_enemies",
           "chance": 1,
-          "duration": 3.0,
+          "duration": 3,
           "slow_percent": 0.4,
           "apply_once_per_cast_target": true
         }
@@ -15143,7 +15143,7 @@
       "chain_count": 4,
       "chain_radius": 260,
       "chain_ratio": 0.45,
-      "shake_intensity": 5.0,
+      "shake_intensity": 5,
       "shake_duration": 0.18,
       "max_impacts_per_phase": 12,
       "bonus_layers": [
@@ -15169,14 +15169,14 @@
             1.45,
             1.45
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.42,
             0.9,
-            1.0,
-            1.0
+            1,
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -15213,8 +15213,8 @@
           "tint": [
             0.42,
             0.9,
-            1.0,
-            1.0
+            1,
+            1
           ],
           "layer": 70,
           "coordinate_size": 400,
@@ -15245,14 +15245,14 @@
             1.15,
             1.15
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.42,
             0.9,
-            1.0,
-            1.0
+            1,
+            1
           ],
           "layer": 71,
           "coordinate_size": 400,
@@ -15289,8 +15289,8 @@
           "tint": [
             0.42,
             0.9,
-            1.0,
-            1.0
+            1,
+            1
           ],
           "layer": 72,
           "coordinate_size": 400,
@@ -15763,10 +15763,10 @@
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.88,
             0.42,
-            1.0
+            1
           ],
           "layer": 72,
           "coordinate_size": 400,
@@ -15797,14 +15797,14 @@
             1.55,
             1.55
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.55,
             0.18,
-            1.0
+            1
           ],
           "layer": 66,
           "coordinate_size": 400,
@@ -15835,14 +15835,14 @@
             0.88,
             0.88
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.88,
             0.42,
-            1.0
+            1
           ],
           "layer": 70,
           "coordinate_size": 400,
@@ -15920,7 +15920,7 @@
           ],
           "nova_radius": 280,
           "damage_reduction": 0.55,
-          "effect_duration": 5.0,
+          "effect_duration": 5,
           "duration": 5.12,
           "effect_bindings": [
             {
@@ -15929,7 +15929,7 @@
               "layer": "golden_bell",
               "target": "caster",
               "chance": 1,
-              "duration": 5.0,
+              "duration": 5,
               "reduction_pct": 0.55,
               "reflect_pct": 0.5
             },
@@ -15939,7 +15939,7 @@
               "layer": "golden_bell",
               "target": "caster",
               "chance": 1,
-              "duration": 5.0
+              "duration": 5
             },
             {
               "id": "stun",
@@ -16052,7 +16052,7 @@
           ],
           "nova_radius": 320,
           "damage_reduction": 0.65,
-          "effect_duration": 6.0,
+          "effect_duration": 6,
           "duration": 6.12,
           "effect_bindings": [
             {
@@ -16061,7 +16061,7 @@
               "layer": "golden_bell",
               "target": "caster",
               "chance": 1,
-              "duration": 6.0,
+              "duration": 6,
               "reduction_pct": 0.65,
               "reflect_pct": 0.6
             },
@@ -16071,7 +16071,7 @@
               "layer": "golden_bell",
               "target": "caster",
               "chance": 1,
-              "duration": 6.0
+              "duration": 6
             },
             {
               "id": "stun",
@@ -16184,7 +16184,7 @@
           ],
           "nova_radius": 360,
           "damage_reduction": 0.75,
-          "effect_duration": 7.0,
+          "effect_duration": 7,
           "duration": 7.12,
           "effect_bindings": [
             {
@@ -16193,7 +16193,7 @@
               "layer": "golden_bell",
               "target": "caster",
               "chance": 1,
-              "duration": 7.0,
+              "duration": 7,
               "reduction_pct": 0.75,
               "reflect_pct": 0.7
             },
@@ -16203,7 +16203,7 @@
               "layer": "golden_bell",
               "target": "caster",
               "chance": 1,
-              "duration": 7.0
+              "duration": 7
             },
             {
               "id": "stun",
@@ -16247,7 +16247,7 @@
       "duration": 5.12,
       "damage_reduction": 0.55,
       "control_immunity": true,
-      "effect_duration": 5.0,
+      "effect_duration": 5,
       "effect_bindings": [
         {
           "id": "damage_reduction",
@@ -16255,7 +16255,7 @@
           "layer": "golden_bell",
           "target": "caster",
           "chance": 1,
-          "duration": 5.0,
+          "duration": 5,
           "reduction_pct": 0.55,
           "reflect_pct": 0.5
         },
@@ -16265,7 +16265,7 @@
           "layer": "golden_bell",
           "target": "caster",
           "chance": 1,
-          "duration": 5.0
+          "duration": 5
         },
         {
           "id": "stun",
@@ -16392,14 +16392,14 @@
             1.25,
             1.25
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.91,
             0.66,
             0.3,
-            1.0
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -16430,14 +16430,14 @@
             1.75,
             1.75
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.91,
             0.66,
             0.3,
-            1.0
+            1
           ],
           "layer": 8,
           "coordinate_size": 400,
@@ -16468,14 +16468,14 @@
             1.9,
             1.9
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.91,
             0.66,
             0.3,
-            1.0
+            1
           ],
           "layer": 6,
           "coordinate_size": 400,
@@ -16571,7 +16571,7 @@
               "layer": "poison_wraith",
               "target": "hit_enemies",
               "chance": 1,
-              "duration": 5.0,
+              "duration": 5,
               "defense_percent": 0.2,
               "apply_once_per_cast_target": true
             }
@@ -16630,7 +16630,7 @@
               "layer": "poison_wraith",
               "target": "hit_enemies",
               "chance": 1,
-              "duration": 5.0,
+              "duration": 5,
               "defense_percent": 0.2,
               "apply_once_per_cast_target": true
             }
@@ -16689,7 +16689,7 @@
               "layer": "poison_wraith",
               "target": "hit_enemies",
               "chance": 1,
-              "duration": 5.0,
+              "duration": 5,
               "defense_percent": 0.2,
               "apply_once_per_cast_target": true
             }
@@ -16748,7 +16748,7 @@
               "layer": "poison_wraith",
               "target": "hit_enemies",
               "chance": 1,
-              "duration": 5.0,
+              "duration": 5,
               "defense_percent": 0.2,
               "apply_once_per_cast_target": true
             }
@@ -16807,7 +16807,7 @@
               "layer": "poison_wraith",
               "target": "hit_enemies",
               "chance": 1,
-              "duration": 5.0,
+              "duration": 5,
               "defense_percent": 0.2,
               "apply_once_per_cast_target": true
             }
@@ -16867,7 +16867,7 @@
           "layer": "poison_wraith",
           "target": "hit_enemies",
           "chance": 1,
-          "duration": 5.0,
+          "duration": 5,
           "defense_percent": 0.2,
           "apply_once_per_cast_target": true
         }
@@ -16986,14 +16986,14 @@
             1.5,
             1.5
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.45,
-            1.0,
+            1,
             0.36,
-            1.0
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -17024,14 +17024,14 @@
             1.25,
             1.25
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.45,
-            1.0,
+            1,
             0.36,
-            1.0
+            1
           ],
           "layer": 70,
           "coordinate_size": 400,
@@ -17062,14 +17062,14 @@
             1.05,
             1.05
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.45,
-            1.0,
+            1,
             0.36,
-            1.0
+            1
           ],
           "layer": 71,
           "coordinate_size": 400,
@@ -17105,9 +17105,9 @@
           "blend_mode": "add",
           "tint": [
             0.45,
-            1.0,
+            1,
             0.36,
-            1.0
+            1
           ],
           "layer": 72,
           "coordinate_size": 400,
@@ -17660,7 +17660,7 @@
       "pulse_interval": 1.2,
       "nova_knockback": 140,
       "boss_non_atk_cap_atk_pct": 1000,
-      "shake_intensity": 4.0,
+      "shake_intensity": 4,
       "shake_duration": 0.16,
       "bonus_layers": [
         {
@@ -17685,14 +17685,14 @@
             1.25,
             1.25
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.35,
             0.94,
             0.55,
-            1.0
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -17723,14 +17723,14 @@
             1.65,
             1.65
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.35,
             0.94,
             0.55,
-            1.0
+            1
           ],
           "layer": 8,
           "coordinate_size": 400,
@@ -17761,14 +17761,14 @@
             1.75,
             1.75
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.35,
             0.94,
             0.55,
-            1.0
+            1
           ],
           "layer": 6,
           "coordinate_size": 400,
@@ -18325,14 +18325,14 @@
             1.15,
             1.15
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.37,
             0.83,
-            1.0,
-            1.0
+            1,
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -18363,14 +18363,14 @@
             0.7,
             0.7
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.37,
             0.83,
-            1.0,
-            1.0
+            1,
+            1
           ],
           "layer": 68,
           "coordinate_size": 400,
@@ -18401,14 +18401,14 @@
             1.5,
             1.5
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.37,
             0.83,
-            1.0,
-            1.0
+            1,
+            1
           ],
           "layer": 6,
           "coordinate_size": 400,
@@ -18439,14 +18439,14 @@
             1.25,
             1.25
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.37,
             0.83,
-            1.0,
-            1.0
+            1,
+            1
           ],
           "layer": 68,
           "coordinate_size": 400,
@@ -18522,8 +18522,8 @@
           ],
           "radius": 300,
           "max_targets": 12,
-          "root_duration": 2.0,
-          "silence_duration": 3.0,
+          "root_duration": 2,
+          "silence_duration": 3,
           "duration": 4.35,
           "effect_bindings": [
             {
@@ -18532,7 +18532,7 @@
               "layer": "binding_eruption",
               "target": "selected_hit_enemies",
               "chance": 1,
-              "duration": 2.0,
+              "duration": 2,
               "apply_once_per_cast_target": true
             },
             {
@@ -18541,7 +18541,7 @@
               "layer": "binding_eruption",
               "target": "selected_hit_enemies",
               "chance": 1,
-              "duration": 3.0,
+              "duration": 3,
               "apply_once_per_cast_target": true
             },
             {
@@ -18550,7 +18550,7 @@
               "layer": "binding_eruption",
               "target": "selected_hit_enemies",
               "chance": 1,
-              "duration": 4.0,
+              "duration": 4,
               "tick_interval": 0.5,
               "damage_budget_ratio": 0.4,
               "dps_resolution": "cast_damage_budget * 0.40 / 4.0",
@@ -18621,7 +18621,7 @@
               "layer": "binding_eruption",
               "target": "selected_hit_enemies",
               "chance": 1,
-              "duration": 4.0,
+              "duration": 4,
               "tick_interval": 0.5,
               "damage_budget_ratio": 0.4,
               "dps_resolution": "cast_damage_budget * 0.40 / 4.0",
@@ -18692,7 +18692,7 @@
               "layer": "binding_eruption",
               "target": "selected_hit_enemies",
               "chance": 1,
-              "duration": 4.0,
+              "duration": 4,
               "tick_interval": 0.5,
               "damage_budget_ratio": 0.4,
               "dps_resolution": "cast_damage_budget * 0.40 / 4.0",
@@ -18763,7 +18763,7 @@
               "layer": "binding_eruption",
               "target": "selected_hit_enemies",
               "chance": 1,
-              "duration": 4.0,
+              "duration": 4,
               "tick_interval": 0.5,
               "damage_budget_ratio": 0.4,
               "dps_resolution": "cast_damage_budget * 0.40 / 4.0",
@@ -18834,7 +18834,7 @@
               "layer": "binding_eruption",
               "target": "selected_hit_enemies",
               "chance": 1,
-              "duration": 4.0,
+              "duration": 4,
               "tick_interval": 0.5,
               "damage_budget_ratio": 0.4,
               "dps_resolution": "cast_damage_budget * 0.40 / 4.0",
@@ -18874,8 +18874,8 @@
       "duration": 4.35,
       "radius": 300,
       "max_targets": 12,
-      "root_duration": 2.0,
-      "silence_duration": 3.0,
+      "root_duration": 2,
+      "silence_duration": 3,
       "effect_bindings": [
         {
           "id": "root",
@@ -18883,7 +18883,7 @@
           "layer": "binding_eruption",
           "target": "selected_hit_enemies",
           "chance": 1,
-          "duration": 2.0,
+          "duration": 2,
           "apply_once_per_cast_target": true
         },
         {
@@ -18892,7 +18892,7 @@
           "layer": "binding_eruption",
           "target": "selected_hit_enemies",
           "chance": 1,
-          "duration": 3.0,
+          "duration": 3,
           "apply_once_per_cast_target": true
         },
         {
@@ -18901,7 +18901,7 @@
           "layer": "binding_eruption",
           "target": "selected_hit_enemies",
           "chance": 1,
-          "duration": 4.0,
+          "duration": 4,
           "tick_interval": 0.5,
           "damage_budget_ratio": 0.4,
           "dps_resolution": "cast_damage_budget * 0.40 / 4.0",
@@ -18957,8 +18957,8 @@
             365
           ],
           "scale": [
-            1.0,
-            1.0
+            1,
+            1
           ],
           "coordinate_size": 400,
           "start_at": 0.12,
@@ -19021,14 +19021,14 @@
             1.5,
             1.5
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.55,
             0.18,
-            1.0
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -19059,14 +19059,14 @@
             1.15,
             1.15
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.88,
             0.42,
-            1.0
+            1
           ],
           "layer": 70,
           "coordinate_size": 400,
@@ -19101,10 +19101,10 @@
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.88,
             0.42,
-            1.0
+            1
           ],
           "layer": 72,
           "coordinate_size": 400,
@@ -19120,7 +19120,7 @@
           "pct": 460
         }
       ],
-      "shake_intensity": 5.0,
+      "shake_intensity": 5,
       "max_impacts_per_phase": 14
     },
     "element": "fire",
@@ -19212,7 +19212,7 @@
               "layer": "earth_shockwave",
               "target": "hit_enemies",
               "chance": 1,
-              "duration": 5.0,
+              "duration": 5,
               "slow_percent": 0.3,
               "apply_once_per_cast_target": true
             }
@@ -19285,7 +19285,7 @@
               "layer": "earth_shockwave",
               "target": "hit_enemies",
               "chance": 1,
-              "duration": 5.0,
+              "duration": 5,
               "slow_percent": 0.3,
               "apply_once_per_cast_target": true
             }
@@ -19358,7 +19358,7 @@
               "layer": "earth_shockwave",
               "target": "hit_enemies",
               "chance": 1,
-              "duration": 5.0,
+              "duration": 5,
               "slow_percent": 0.3,
               "apply_once_per_cast_target": true
             }
@@ -19403,7 +19403,7 @@
             }
           ],
           "radius": 402,
-          "stun_duration": 2.0,
+          "stun_duration": 2,
           "knockback_distance": 225,
           "effect_bindings": [
             {
@@ -19412,7 +19412,7 @@
               "layer": "earth_shockwave",
               "target": "hit_enemies",
               "chance": 1,
-              "duration": 2.0,
+              "duration": 2,
               "apply_once_per_cast_target": true
             },
             {
@@ -19431,7 +19431,7 @@
               "layer": "earth_shockwave",
               "target": "hit_enemies",
               "chance": 1,
-              "duration": 5.0,
+              "duration": 5,
               "slow_percent": 0.3,
               "apply_once_per_cast_target": true
             }
@@ -19504,7 +19504,7 @@
               "layer": "earth_shockwave",
               "target": "hit_enemies",
               "chance": 1,
-              "duration": 5.0,
+              "duration": 5,
               "slow_percent": 0.3,
               "apply_once_per_cast_target": true
             }
@@ -19571,7 +19571,7 @@
           "layer": "earth_shockwave",
           "target": "hit_enemies",
           "chance": 1,
-          "duration": 5.0,
+          "duration": 5,
           "slow_percent": 0.3,
           "apply_once_per_cast_target": true
         }
@@ -19670,7 +19670,7 @@
       "wave_count": 2,
       "wave_interval": 0.36,
       "boss_non_atk_cap_atk_pct": 1000,
-      "shake_intensity": 8.0,
+      "shake_intensity": 8,
       "shake_duration": 0.22,
       "bonus_layers": [
         {
@@ -19695,14 +19695,14 @@
             1.7,
             1.7
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.8,
             0.36,
-            1.0
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -19724,8 +19724,8 @@
             "talisman_shared_ground_crater_7",
             "talisman_shared_ground_crater_8"
           ],
-          "duration": 1.0,
-          "cycle": 1.0,
+          "duration": 1,
+          "cycle": 1,
           "loop": false,
           "hold": false,
           "opacity": 0.95,
@@ -19733,14 +19733,14 @@
             2.15,
             2.15
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.8,
             0.36,
-            1.0
+            1
           ],
           "layer": 3,
           "coordinate_size": 400,
@@ -19771,14 +19771,14 @@
             1.35,
             1.35
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.8,
             0.36,
-            1.0
+            1
           ],
           "layer": 55,
           "coordinate_size": 400,
@@ -19813,10 +19813,10 @@
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.88,
             0.42,
-            1.0
+            1
           ],
           "layer": 72,
           "coordinate_size": 400,
@@ -19847,14 +19847,14 @@
             0.65,
             0.65
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.8,
             0.36,
-            1.0
+            1
           ],
           "layer": 68,
           "coordinate_size": 400,
@@ -19929,7 +19929,7 @@
           "width": 110,
           "execute_threshold": 0.18,
           "boss_low_hp_bonus_pct": 0.35,
-          "duration": 2.0,
+          "duration": 2,
           "range": 1152,
           "finisher_knockback": 190
         },
@@ -20111,7 +20111,7 @@
     "element": "metal",
     "cast_config": {
       "behavior": "slash",
-      "duration": 2.0,
+      "duration": 2,
       "range": 1152,
       "damage_pct": 820,
       "width": 110,
@@ -20121,7 +20121,7 @@
       "rift_at": 0.22,
       "rays_at": 0.24,
       "sword_offset": 100,
-      "defense_ignore_pct": 1.0,
+      "defense_ignore_pct": 1,
       "execute_threshold": 0.18,
       "layers": {
         "sword": {
@@ -20246,14 +20246,14 @@
             1.35,
             1.35
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.85,
             0.42,
-            1.0
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -20284,14 +20284,14 @@
             0.85,
             0.85
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.85,
             0.42,
-            1.0
+            1
           ],
           "layer": 68,
           "coordinate_size": 400,
@@ -20319,17 +20319,17 @@
           "hold": false,
           "opacity": 0.92,
           "scale": [
-            2.0,
-            2.0
+            2,
+            2
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.85,
             0.42,
-            1.0
+            1
           ],
           "layer": 6,
           "coordinate_size": 400,
@@ -20415,7 +20415,7 @@
           ],
           "bell_radius": 220,
           "ring_radius": 560,
-          "stasis_duration": 3.0,
+          "stasis_duration": 3,
           "shield_max_hp_pct": 20,
           "range": 1050
         },
@@ -20614,7 +20614,7 @@
       "dust_at": 0.38,
       "ring_count": 3,
       "ring_interval": 0.35,
-      "stasis_duration": 3.0,
+      "stasis_duration": 3,
       "layers": {
         "bell": {
           "frames": [
@@ -20728,7 +20728,7 @@
       "bell_ratio": 0.4,
       "ring_radius": 560,
       "ring_ratio": 0.2,
-      "shield_duration": 6.0,
+      "shield_duration": 6,
       "boss_non_atk_cap_atk_pct": 1350,
       "shake_intensity": 6.5,
       "shake_duration": 0.24,
@@ -20761,8 +20761,8 @@
           "tint": [
             0.92,
             0.68,
-            1.0,
-            1.0
+            1,
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -20793,14 +20793,14 @@
             2.05,
             2.05
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "linear",
           "blend_mode": "normal",
           "tint": [
             0.95,
             0.74,
             0.36,
-            1.0
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -20835,10 +20835,10 @@
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.86,
             0.42,
-            1.0
+            1
           ],
           "layer": 24,
           "coordinate_size": 400,
@@ -20875,8 +20875,8 @@
           "tint": [
             0.85,
             0.52,
-            1.0,
-            1.0
+            1,
+            1
           ],
           "layer": 18,
           "coordinate_size": 400,
@@ -21263,14 +21263,14 @@
             1.55,
             1.55
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.37,
             0.83,
-            1.0,
-            1.0
+            1,
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -21301,14 +21301,14 @@
             1.85,
             1.85
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.37,
             0.83,
-            1.0,
-            1.0
+            1,
+            1
           ],
           "layer": 8,
           "coordinate_size": 400,
@@ -21339,14 +21339,14 @@
             2.05,
             2.05
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.37,
             0.83,
-            1.0,
-            1.0
+            1,
+            1
           ],
           "layer": 6,
           "coordinate_size": 400,
@@ -21461,7 +21461,7 @@
           "radius": 515,
           "attack_reduction": 0.29,
           "speed_reduction": 0.29,
-          "root_duration": 2.0,
+          "root_duration": 2,
           "range": 1100,
           "mountain_count": 5
         },
@@ -21749,14 +21749,14 @@
             2.85,
             2.85
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.38,
             0.98,
             0.58,
-            1.0
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -21787,14 +21787,14 @@
             2.85,
             2.85
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.38,
             0.98,
             0.58,
-            1.0
+            1
           ],
           "layer": 3,
           "coordinate_size": 400,
@@ -21825,14 +21825,14 @@
             1.85,
             1.85
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.38,
             0.98,
             0.58,
-            1.0
+            1
           ],
           "layer": 65,
           "coordinate_size": 400,
@@ -21870,7 +21870,7 @@
             0.38,
             0.98,
             0.58,
-            1.0
+            1
           ],
           "layer": 72,
           "coordinate_size": 400,
@@ -21901,14 +21901,14 @@
             0.88,
             0.88
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
             0.38,
             0.98,
             0.58,
-            1.0
+            1
           ],
           "layer": 69,
           "coordinate_size": 400,
@@ -22307,9 +22307,9 @@
         }
       },
       "axe_radius": 230,
-      "burn_duration": 4.0,
+      "burn_duration": 4,
       "axe_foot_offset": 26,
-      "impact_shake_intensity": 9.0,
+      "impact_shake_intensity": 9,
       "impact_shake_duration": 0.25,
       "pillar_push_distance": 140,
       "pillar_push_duration": 0.2,
@@ -22343,14 +22343,14 @@
             2.1,
             2.1
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.55,
             0.18,
-            1.0
+            1
           ],
           "layer": 2,
           "coordinate_size": 400,
@@ -22372,8 +22372,8 @@
             "talisman_shared_ground_crater_7",
             "talisman_shared_ground_crater_8"
           ],
-          "duration": 1.0,
-          "cycle": 1.0,
+          "duration": 1,
+          "cycle": 1,
           "loop": false,
           "hold": false,
           "opacity": 0.92,
@@ -22381,14 +22381,14 @@
             2.45,
             2.45
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.55,
             0.18,
-            1.0
+            1
           ],
           "layer": 3,
           "coordinate_size": 400,
@@ -22419,14 +22419,14 @@
             1.45,
             1.45
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.55,
             0.18,
-            1.0
+            1
           ],
           "layer": 64,
           "coordinate_size": 400,
@@ -22461,10 +22461,10 @@
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.88,
             0.42,
-            1.0
+            1
           ],
           "layer": 74,
           "coordinate_size": 400,
@@ -22495,14 +22495,14 @@
             0.92,
             0.92
           ],
-          "grow_from": 1.0,
+          "grow_from": 1,
           "scale_curve": "ease_out",
           "blend_mode": "add",
           "tint": [
-            1.0,
+            1,
             0.88,
             0.42,
-            1.0
+            1
           ],
           "layer": 70,
           "coordinate_size": 400,

@@ -19,6 +19,8 @@ CREATE TABLE IF NOT EXISTS game_than_luan_levels (
   persistent_damage_reduction DOUBLE PRECISION NOT NULL DEFAULT 0 CHECK (persistent_damage_reduction >= 0 AND persistent_damage_reduction <= 0.95),
   dot_damage_reduction DOUBLE PRECISION NOT NULL DEFAULT 0 CHECK (dot_damage_reduction >= 0 AND dot_damage_reduction <= 0.95),
   control_duration_reduction DOUBLE PRECISION NOT NULL DEFAULT 0 CHECK (control_duration_reduction >= 0 AND control_duration_reduction <= 0.95),
+  crit_rate DOUBLE PRECISION NOT NULL DEFAULT 0 CHECK (crit_rate >= 0 AND crit_rate <= 1.0),
+  crit_damage DOUBLE PRECISION NOT NULL DEFAULT 0 CHECK (crit_damage >= 0 AND crit_damage <= 5.0),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -48,6 +50,8 @@ DECLARE
   v_pdr DOUBLE PRECISION;
   v_ddr DOUBLE PRECISION;
   v_cdr DOUBLE PRECISION;
+  v_crit_rate DOUBLE PRECISION;
+  v_crit_damage DOUBLE PRECISION;
 BEGIN
   PERFORM pg_advisory_xact_lock(hashtext('than_luan:default'));
 
@@ -111,8 +115,16 @@ BEGIN
     v_pdr := COALESCE((row->'stats'->>'persistent_damage_reduction')::DOUBLE PRECISION, -1);
     v_ddr := COALESCE((row->'stats'->>'dot_damage_reduction')::DOUBLE PRECISION, -1);
     v_cdr := COALESCE((row->'stats'->>'control_duration_reduction')::DOUBLE PRECISION, -1);
+    v_crit_rate := COALESCE((row->'stats'->>'crit_rate')::DOUBLE PRECISION, 0);
+    v_crit_damage := COALESCE((row->'stats'->>'crit_damage')::DOUBLE PRECISION, 0);
     IF v_pdr < 0 OR v_pdr > 0.95 OR v_ddr < 0 OR v_ddr > 0.95 OR v_cdr < 0 OR v_cdr > 0.95 THEN
       RAISE EXCEPTION 'Chỉ số giảm trừ phải nằm trong khoảng 0..0.95 tại cấp %', idx;
+    END IF;
+    IF v_crit_rate < 0 OR v_crit_rate > 1.0 THEN
+      RAISE EXCEPTION 'Tỷ lệ bạo kích phải nằm trong khoảng 0..1.0 tại cấp %', idx;
+    END IF;
+    IF v_crit_damage < 0 OR v_crit_damage > 5.0 THEN
+      RAISE EXCEPTION 'Sát thương bạo kích phải nằm trong khoảng 0..5.0 tại cấp %', idx;
     END IF;
   END LOOP;
 
@@ -129,7 +141,8 @@ BEGIN
   FOR row IN SELECT value FROM jsonb_array_elements(levels) LOOP
     INSERT INTO game_than_luan_levels (
       level, aura_id, gold_cost, success_rate, materials,
-      persistent_damage_reduction, dot_damage_reduction, control_duration_reduction, updated_at
+      persistent_damage_reduction, dot_damage_reduction, control_duration_reduction,
+      crit_rate, crit_damage, updated_at
     ) VALUES (
       (row->>'level')::INT,
       row->>'aura_id',
@@ -139,6 +152,8 @@ BEGIN
       (row->'stats'->>'persistent_damage_reduction')::DOUBLE PRECISION,
       (row->'stats'->>'dot_damage_reduction')::DOUBLE PRECISION,
       (row->'stats'->>'control_duration_reduction')::DOUBLE PRECISION,
+      COALESCE((row->'stats'->>'crit_rate')::DOUBLE PRECISION, 0),
+      COALESCE((row->'stats'->>'crit_damage')::DOUBLE PRECISION, 0),
       NOW()
     );
   END LOOP;

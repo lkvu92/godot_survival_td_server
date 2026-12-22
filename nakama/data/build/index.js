@@ -2786,7 +2786,7 @@ function thienDaoRules(nk) {
   const benefits = rules.pass_benefits || {};
   const elements = ["metal", "wood", "water", "fire", "earth"];
   const lawStats = ((_a = combat.than_luan) == null ? void 0 : _a.stats) || {};
-  const lawValid = !combat.than_luan || Number.isSafeInteger(combat.than_luan.level) && combat.than_luan.level >= 1 && combat.than_luan.level <= 100 && typeof combat.than_luan.aura_id === "string" && combat.than_luan.aura_id.length > 0 && ["persistent_damage_reduction", "dot_damage_reduction", "control_duration_reduction"].every((k) => typeof lawStats[k] === "number" && Number.isFinite(lawStats[k]) && lawStats[k] >= 0 && lawStats[k] <= 0.95);
+  const lawValid = !combat.than_luan || Number.isSafeInteger(combat.than_luan.level) && combat.than_luan.level >= 1 && combat.than_luan.level <= 100 && typeof combat.than_luan.aura_id === "string" && combat.than_luan.aura_id.length > 0 && ["persistent_damage_reduction", "dot_damage_reduction", "control_duration_reduction"].every((k) => typeof lawStats[k] === "number" && Number.isFinite(lawStats[k]) && lawStats[k] >= 0 && lawStats[k] <= 0.95) && (lawStats.crit_rate === void 0 || typeof lawStats.crit_rate === "number" && Number.isFinite(lawStats.crit_rate) && lawStats.crit_rate >= 0 && lawStats.crit_rate <= 1) && (lawStats.crit_damage === void 0 || typeof lawStats.crit_damage === "number" && Number.isFinite(lawStats.crit_damage) && lawStats.crit_damage >= 0 && lawStats.crit_damage <= 5);
   const skillLevelValid = combat.skill_level === void 0 || Number.isSafeInteger(combat.skill_level) && combat.skill_level >= 1 && combat.skill_level <= 5;
   const skillLevelsValid = Array.isArray(combat.skills) && combat.skills.every((s) => s.levels === void 0 || Array.isArray(s.levels) && s.levels.length === 5 && s.levels.every((row, idx) => row && row.level === idx + 1));
   if (rules.version !== 1 || rules.season_id !== "season_1" || rules.boss_id !== "thien_dao_ha_gioi" || rules.boss_level !== 100 || gate.user_level !== 99 || !Number.isSafeInteger(gate.ascension_exp_required) || gate.ascension_exp_required < 1 || gate.ascension_progress_bps !== 9999 || quota.base !== 3 || quota.timezone !== "Asia/Ho_Chi_Minh" || !Array.isArray(bonuses) || bonuses.length !== 13 || bonuses[0] !== 0 || bonuses.some((v, i) => !Number.isSafeInteger(v) || v < 0 || v > 97 || i > 0 && v < bonuses[i - 1]) || !Number.isSafeInteger(combat.arena_duration_seconds) || combat.arena_duration_seconds < 60 || combat.arena_duration_seconds > 600 || !Number.isSafeInteger(combat.shared_max_hp) || combat.shared_max_hp < 1 || combat.shared_max_hp > Number.MAX_SAFE_INTEGER || !Number.isSafeInteger(combat.regen_hp_per_second) || combat.regen_hp_per_second < 0 || combat.regen_hp_per_second > combat.shared_max_hp / 3600 || !Array.isArray(combat.defensive_elements) || combat.defensive_elements.length !== 5 || combat.defensive_elements.some((v, i) => v !== elements[i]) || !Array.isArray(combat.skills) || combat.skills.length !== 6 || combat.skills.some((v, i) => !v || v.slot !== "s" + i || !elements.includes(v.element) && v.element !== "neutral") || !lawValid || !skillLevelValid || !skillLevelsValid || !Number.isSafeInteger(enrage.starts_after_seconds) || enrage.starts_after_seconds < 30 || enrage.starts_after_seconds > 300 || !Number.isSafeInteger(enrage.ramp_interval_seconds) || enrage.ramp_interval_seconds < 5 || enrage.ramp_interval_seconds > 60 || !Number.isSafeInteger(enrage.resistance_per_step_bps) || enrage.resistance_per_step_bps < 0 || !Number.isSafeInteger(enrage.max_resistance_bps) || enrage.max_resistance_bps < 0 || enrage.max_resistance_bps > 9e3 || enrage.resistance_per_step_bps > enrage.max_resistance_bps || !Number.isSafeInteger(benefits.exp_multiplier_bps) || benefits.exp_multiplier_bps <= 1e4 || benefits.exp_multiplier_bps > 1e5 || benefits.level_cap !== 200 || benefits.heavenly_map !== true || typeof benefits.heavenly_heroes !== "boolean" || !reference.level_100_attributes || !["hp", "atk", "def"].every((k) => Number.isSafeInteger(reference.level_100_attributes[k]) && reference.level_100_attributes[k] > 0) || !Number.isFinite(reference.level_100_attributes.crit_rate) || reference.level_100_attributes.crit_rate < 0 || reference.level_100_attributes.crit_rate > 1 || !Number.isFinite(reference.level_100_attributes.crit_damage) || reference.level_100_attributes.crit_damage < 1 || reference.level_100_attributes.crit_damage > 10 || !Number.isFinite(reference.level_100_attributes.dodge_rate) || reference.level_100_attributes.dodge_rate < 0 || reference.level_100_attributes.dodge_rate > 0.6 || reference.level_100_attributes.regen_percent_per_10s !== 0 || !Number.isFinite(reference.level_100_attributes.move_speed) || reference.level_100_attributes.move_speed < 0 || reference.level_100_attributes.move_speed > 1e3)
@@ -2944,14 +2944,14 @@ function thienDaoBuildCombat(nk, userId, heroId) {
     catalog.progression.element_combat,
     catalog.progression.combat_power
   ) : base;
-  const attributes = typeof hdApplyStatsToAttributes === "function" && Object.keys(cpObject(domain.self_stats)).length ? hdApplyStatsToAttributes(
+  const attributesDom = typeof hdApplyStatsToAttributes === "function" && Object.keys(cpObject(domain.self_stats)).length ? hdApplyStatsToAttributes(
     attributesMrd,
     cpObject(domain.self_stats),
     catalog.progression.element_combat,
     catalog.progression.combat_power
   ) : attributesMrd;
   const lawConfig = thanLuanConfig(nk);
-  Object.assign(attributes, thanLuanStats(profile, lawConfig));
+  const attributes = cpApplyThanLuan(attributesDom, thanLuanStats(profile, lawConfig), catalog.progression.combat_power);
   if (!(Number(attributes.hp) > 0) || !(Number(attributes.atk) > 0) || Object.values(attributes).some((value) => typeof value === "number" && !Number.isFinite(value))) throw Error("COMBAT_ATTRIBUTES_INVALID");
   const starting = startingSkills.map((entry) => typeof entry === "string" ? entry : (entry == null ? void 0 : entry.skill_id) || (entry == null ? void 0 : entry.id)).find((id) => typeof id === "string" && skillPool.includes(id));
   if (!starting) throw Error("COMBAT_STARTING_SKILL_MISSING");
@@ -3146,7 +3146,7 @@ function thienDaoDamageCore(request, attacker, defender, attackProfile, defenseP
     const modifier = Math.max(finite(config == null ? void 0 : config.modifier_floor_pct, -80), attackBonus + counter - baseResistance - equipmentResistance);
     elementMultiplier = Math.max(0, 1 + modifier * 0.01);
   }
-  const ignore = clamp(finite(request == null ? void 0 : request.defense_ignore_pct), 0, 1);
+  const ignore = clamp(finite(request == null ? void 0 : request.defense_ignore_pct) + Math.max(finite(attacker == null ? void 0 : attacker.defense_ignore_pct), 0), 0, 1);
   const defense = Math.max(finite(defender == null ? void 0 : defender.def), 0) * (1 - ignore);
   const beforeMinimum = rawAfter * crit * elementMultiplier * 100 / (100 + defense);
   let damage = Math.max(beforeMinimum, 1);
@@ -3369,7 +3369,7 @@ function verifyThienDaoFinishReport(fightRow, report) {
   }
   const snapshot = (fightRow == null ? void 0 : fightRow.snapshot) ? parseJsonb(fightRow.snapshot) : null;
   const combat = (snapshot == null ? void 0 : snapshot.boss_combat) || {};
-  const maxDurationMs = (Number(combat.arena_duration_seconds || 300) + 15) * 1e3;
+  const maxDurationMs = (Number(combat.arena_duration_seconds || 360) + 15) * 1e3;
   if (report.elapsed_ms > maxDurationMs) {
     return { verdict: "rejected", validatedDamage: 0, reasonCodes: ["ELAPSED_OUT_OF_BOUNDS"] };
   }
@@ -3576,7 +3576,7 @@ function verifyThienDaoFinishReport(fightRow, report) {
   const bossAttrs = (snapshot == null ? void 0 : snapshot.boss_attributes) || null;
   const hasEnvelope = Boolean(snapshot && buildAttrs && bossAttrs);
   const enrage = combat.enrage || {};
-  const enrageStartMs = Number((_m = enrage.starts_after_seconds) != null ? _m : 180) * 1e3;
+  const enrageStartMs = Number((_m = enrage.starts_after_seconds) != null ? _m : 240) * 1e3;
   const rampMs = Math.max(1e3, Number((_n = enrage.ramp_interval_seconds) != null ? _n : 15) * 1e3);
   const stepBps = Math.max(0, Number((_o = enrage.resistance_per_step_bps) != null ? _o : 500));
   const maxEnrageBps = Math.max(0, Number((_p = enrage.max_resistance_bps) != null ? _p : 5e3));
@@ -4738,11 +4738,11 @@ function createGameConfigTables(nk, logger) {
   logger.info("Game config tables created/verified.");
 }
 const BOOTSTRAP_SETTING_DESCRIPTIONS = {
-  "game_play.boss_enrage_after_sec": "Th\u1EDDi gian (gi\xE2y) t\u1EEB l\xFAc Boss xu\u1EA5t hi\u1EC7n \u0111\u1EBFn khi k\xEDch ho\u1EA1t tr\u1EA1ng th\xE1i Cu\u1ED3ng N\u1ED9 (m\u1EB7c \u0111\u1ECBnh 180s cho m\u1ECDi Boss)",
+  "game_play.boss_enrage_after_sec": "Th\u1EDDi gian (gi\xE2y) t\u1EEB l\xFAc Boss xu\u1EA5t hi\u1EC7n \u0111\u1EBFn khi k\xEDch ho\u1EA1t tr\u1EA1ng th\xE1i Cu\u1ED3ng N\u1ED9 (m\u1EB7c \u0111\u1ECBnh 240s cho m\u1ECDi Boss)",
   "game_play.boss_enrage_hero_atk_per_sec": "[Legacy] H\u1EC7 s\u1ED1 c\u0169; hi\u1EC7n d\xF9ng boss_enrage_atk_pct_per_sec (t\u0103ng % Base ATK Boss m\u1ED7i gi\xE2y)",
   "game_play.boss_enrage_atk_pct_per_sec": "H\u1EC7 s\u1ED1 t\u0103ng Base ATK Boss m\u1ED7i gi\xE2y sau khi Cu\u1ED3ng N\u1ED9 (0.01 = +1%/gi\xE2y)",
   "game_play.boss_enrage_cc_resist_per_sec": "H\u1EC7 s\u1ED1 t\u0103ng kh\xE1ng hi\u1EC7u \u1EE9ng kh\u1ED1ng ch\u1EBF cho Boss m\u1ED7i gi\xE2y sau khi Cu\u1ED3ng N\u1ED9 (0.01 = +1%/gi\xE2y, tr\u1EA7n 100%)",
-  "game_play.boss_time_limit_sec": "Gi\u1EDBi h\u1EA1n th\u1EDDi gian (gi\xE2y) c\u1EE7a wave Boss / tr\u1EADn PK (m\u1EB7c \u0111\u1ECBnh 300s = 5 ph\xFAt)",
+  "game_play.boss_time_limit_sec": "Gi\u1EDBi h\u1EA1n th\u1EDDi gian (gi\xE2y) c\u1EE7a wave Boss / tr\u1EADn PK (m\u1EB7c \u0111\u1ECBnh 360s = 6 ph\xFAt)",
   "game_play.element_upgrade_stones": "[Legacy/Migration] B\u1EA3ng s\u1ED1 l\u01B0\u1EE3ng \u0111\xE1 n\xE2ng c\u1EA5p linh c\u0103n c\u0169 theo b\u1EADc; hi\u1EC7n ch\u1EC9 d\xF9ng cho script migration, gameplay \u0111\u1ECDc t\u1EEB game_spirit_root_levels",
   "game_play.exp_to_level": "[Legacy/Migration] B\u1EA3ng EXP t\xEDch l\u0169y theo c\u1EA5p c\u0169 (51 m\u1ED1c); hi\u1EC7n ch\u1EC9 d\xF9ng \u0111\u1EC3 quy \u0111\u1ED5i d\u1EEF li\u1EC7u legacy sang progression.persistent_leveling",
   "game_play.regular_wave_warning_delay_sec": "Th\u1EDDi gian \xE2n h\u1EA1n (gi\xE2y) \u0111\u1EBFm ng\u01B0\u1EE3c sau khi hi\u1EC7n c\u1EA3nh b\xE1o timeout wave th\u01B0\u1EDDng tr\u01B0\u1EDBc khi t\u1EF1 \u0111\u1ED9ng \xE9p sang wave ti\u1EBFp theo",
@@ -4826,11 +4826,11 @@ function seedBootstrapDefaults(nk) {
       }
     },
     game_play: {
-      boss_enrage_after_sec: 180,
+      boss_enrage_after_sec: 240,
       boss_enrage_hero_atk_per_sec: 0.01,
       boss_enrage_atk_pct_per_sec: 0.01,
       boss_enrage_cc_resist_per_sec: 0.01,
-      boss_time_limit_sec: 300,
+      boss_time_limit_sec: 360,
       regular_wave_warning_sec: 120,
       regular_wave_warning_delay_sec: 10,
       exp_to_level: [0, 1e3, 2228, 5894, 13516, 26718, 47211, 76776, 117254, 170541, 238580, 323359, 426906, 551285, 698596, 870972, 1070576, 1299600, 1560264, 1854813, 2185519, 2554677, 2964606, 3417646, 3916159, 4462528, 5059155, 5708462, 6412889, 7174895, 7996957, 8881567, 9831236, 10848491, 11935873, 13095940, 14331265, 15644436, 17038054, 18514736, 20077111, 21727823, 23469528, 25304896, 27236610, 29267364, 31399865, 33636833, 35980999, 38435105, 41001905],
@@ -12462,6 +12462,8 @@ function createThanLuanTables(nk) {
 			persistent_damage_reduction DOUBLE PRECISION NOT NULL DEFAULT 0 CHECK (persistent_damage_reduction >= 0 AND persistent_damage_reduction <= 0.95),
 			dot_damage_reduction DOUBLE PRECISION NOT NULL DEFAULT 0 CHECK (dot_damage_reduction >= 0 AND dot_damage_reduction <= 0.95),
 			control_duration_reduction DOUBLE PRECISION NOT NULL DEFAULT 0 CHECK (control_duration_reduction >= 0 AND control_duration_reduction <= 0.95),
+			crit_rate DOUBLE PRECISION NOT NULL DEFAULT 0 CHECK (crit_rate >= 0 AND crit_rate <= 1.0),
+			crit_damage DOUBLE PRECISION NOT NULL DEFAULT 0 CHECK (crit_damage >= 0 AND crit_damage <= 5.0),
 			updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 		)`,
     []
@@ -12484,7 +12486,8 @@ function tlReadAdminBundle(nk) {
   );
   const lvlRows = nk.sqlQuery(
     `SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials,
-			persistent_damage_reduction, dot_damage_reduction, control_duration_reduction
+			persistent_damage_reduction, dot_damage_reduction, control_duration_reduction,
+			crit_rate, crit_damage
 		 FROM game_than_luan_levels ORDER BY level ASC`,
     []
   );
@@ -12515,7 +12518,9 @@ function tlReadAdminBundle(nk) {
           stats: {
             persistent_damage_reduction: Number(row.persistent_damage_reduction),
             dot_damage_reduction: Number(row.dot_damage_reduction),
-            control_duration_reduction: Number(row.control_duration_reduction)
+            control_duration_reduction: Number(row.control_duration_reduction),
+            crit_rate: Number(row.crit_rate || 0),
+            crit_damage: Number(row.crit_damage || 0)
           }
         };
       })
@@ -12555,7 +12560,9 @@ function tlReadAdminBundle(nk) {
         stats: {
           persistent_damage_reduction: Number(stats.persistent_damage_reduction || 0),
           dot_damage_reduction: Number(stats.dot_damage_reduction || 0),
-          control_duration_reduction: Number(stats.control_duration_reduction || 0)
+          control_duration_reduction: Number(stats.control_duration_reduction || 0),
+          crit_rate: Number(stats.crit_rate || 0),
+          crit_damage: Number(stats.crit_damage || 0)
         }
       };
     })
@@ -12617,6 +12624,14 @@ function tlValidateAdminPayload(input) {
       if (!Number.isFinite(val) || val < 0 || val > 0.95) {
         return prefix + `Ch\u1EC9 s\u1ED1 ${k} ph\u1EA3i n\u1EB1m trong kho\u1EA3ng 0 .. 0.95 (t\u1ED1i \u0111a 95%)`;
       }
+    }
+    const critRate = stats.crit_rate === void 0 ? 0 : Number(stats.crit_rate);
+    if (!Number.isFinite(critRate) || critRate < 0 || critRate > 1) {
+      return prefix + "Ch\u1EC9 s\u1ED1 crit_rate ph\u1EA3i n\u1EB1m trong kho\u1EA3ng 0 .. 1.0 (t\u1ED1i \u0111a 100%)";
+    }
+    const critDmg = stats.crit_damage === void 0 ? 0 : Number(stats.crit_damage);
+    if (!Number.isFinite(critDmg) || critDmg < 0 || critDmg > 5) {
+      return prefix + "Ch\u1EC9 s\u1ED1 crit_damage ph\u1EA3i n\u1EB1m trong kho\u1EA3ng 0 .. 5.0 (t\u1ED1i \u0111a 500%)";
     }
   }
   return "";
@@ -18997,7 +19012,7 @@ SELECT st.stamp,
     'game_spirit_roots', COALESCE((SELECT json_agg(r) FROM (SELECT r.id, r.display_name, r.description, r.icon_id, r.max_level, r.active, r.sort_order, r.material_prefix, r.amplification_multiplier, r.use_template, COALESCE(jsonb_agg(jsonb_build_object('level',l.level,'gold_cost',l.gold_cost::TEXT,'success_rate_bps',l.success_rate_bps,'materials',l.materials,'attributes',l.attributes) ORDER BY l.level) FILTER(WHERE l.level IS NOT NULL), '[]'::jsonb) AS levels FROM game_spirit_roots r LEFT JOIN game_spirit_root_levels l ON l.root_id=r.id GROUP BY r.id ORDER BY r.sort_order, r.id) r), '[]'::json),
     'game_spirit_root_level_templates', COALESCE((SELECT json_agg(t) FROM (SELECT level, gold_cost::TEXT AS gold_cost, success_rate_bps, base_amplification_pct, materials FROM game_spirit_root_level_templates ORDER BY level ASC) t), '[]'::json),
     'game_than_luan_config', COALESCE((SELECT json_agg(tc) FROM (SELECT unlock_level, max_level, charm_item_id, charm_multiplier FROM game_than_luan_config WHERE id='default' LIMIT 2) tc), '[]'::json),
-    'game_than_luan_levels', COALESCE((SELECT json_agg(tl) FROM (SELECT level, aura_id, gold_cost::TEXT AS gold_cost, success_rate, materials, persistent_damage_reduction, dot_damage_reduction, control_duration_reduction FROM game_than_luan_levels ORDER BY level ASC) tl), '[]'::json),
+    'game_than_luan_levels', COALESCE((SELECT json_agg(tl) FROM (SELECT level, aura_id, gold_cost::TEXT AS gold_cost, success_rate, materials, persistent_damage_reduction, dot_damage_reduction, control_duration_reduction, crit_rate, crit_damage FROM game_than_luan_levels ORDER BY level ASC) tl), '[]'::json),
     'game_arcs', COALESCE((SELECT json_agg(a) FROM (SELECT id, element, level_min, sort_order FROM game_arcs ORDER BY sort_order, id) a), '[]'::json),
     'game_stages', COALESCE((SELECT json_agg(sg) FROM (SELECT id, arc_id, display_name, stage_rules, exp_weight, is_boss, sort_order FROM game_stages ORDER BY arc_id, sort_order, id) sg), '[]'::json),
     'game_stage_levels', COALESCE((SELECT json_agg(sl) FROM (SELECT stage_id, level_id, sort_order, exp_multiplier, gold_reward, loot_table, boss_loot_table, stamina_cost FROM game_stage_levels ORDER BY stage_id, sort_order, level_id) sl), '[]'::json),
@@ -19036,7 +19051,7 @@ function c277BuildCatalog(nk, stamp, rawBundle) {
         return [{ cfg_tbl: tlCfgRows.length ? "game_than_luan_config" : null, lvl_tbl: tlLvlRows.length ? "game_than_luan_levels" : null }];
       if (q === "SELECT unlock_level, max_level, charm_item_id, charm_multiplier FROM game_than_luan_config WHERE id = 'default'")
         return tlCfgRows;
-      if (q === "SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials, persistent_damage_reduction, dot_damage_reduction, control_duration_reduction FROM game_than_luan_levels ORDER BY level ASC")
+      if (q === "SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials, persistent_damage_reduction, dot_damage_reduction, control_duration_reduction, crit_rate, crit_damage FROM game_than_luan_levels ORDER BY level ASC")
         return tlLvlRows;
       if (q === "SELECT level, gold_cost::TEXT, success_rate_bps, base_amplification_pct, materials FROM game_spirit_root_level_templates ORDER BY level ASC")
         return srTplRows;
@@ -22231,9 +22246,14 @@ function economyCampaignReadLawInputs(input) {
     const active = economyHeroObject(data.active);
     economyHeroKeys(active, ["level", "aura_id", "stats"]);
     if (active.level !== level || TL_VALID_AURAS.indexOf(String(active.aura_id)) < 0) throw Error("MATCH_LAW_INPUTS_INVALID");
-    const stats = economyHeroObject(active.stats), keys = ["persistent_damage_reduction", "dot_damage_reduction", "control_duration_reduction"];
-    economyHeroKeys(stats, keys);
-    for (const key of keys) economyCampaignNumber(stats[key], 0, 0.95);
+    const stats = economyHeroObject(active.stats), baseKeys = ["persistent_damage_reduction", "dot_damage_reduction", "control_duration_reduction"];
+    const hasCrit = stats.crit_rate !== void 0 || stats.crit_damage !== void 0;
+    economyHeroKeys(stats, hasCrit ? baseKeys.concat(["crit_rate", "crit_damage"]) : baseKeys);
+    for (const key of baseKeys) economyCampaignNumber(stats[key], 0, 0.95);
+    if (hasCrit) {
+      economyCampaignNumber(stats.crit_rate, 0, 1);
+      economyCampaignNumber(stats.crit_damage, 0, 5);
+    }
   }
   return data;
 }
@@ -23351,7 +23371,8 @@ function tlReadRelationalConfig(nk) {
   if (!cfgRows.length) return null;
   const lvlRows = nk.sqlQuery(
     `SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials,
-            persistent_damage_reduction, dot_damage_reduction, control_duration_reduction
+            persistent_damage_reduction, dot_damage_reduction, control_duration_reduction,
+            crit_rate, crit_damage
          FROM game_than_luan_levels ORDER BY level ASC`,
     []
   );
@@ -23378,7 +23399,9 @@ function tlReadRelationalConfig(nk) {
         stats: {
           persistent_damage_reduction: Number(row.persistent_damage_reduction),
           dot_damage_reduction: Number(row.dot_damage_reduction),
-          control_duration_reduction: Number(row.control_duration_reduction)
+          control_duration_reduction: Number(row.control_duration_reduction),
+          crit_rate: Number(row.crit_rate || 0),
+          crit_damage: Number(row.crit_damage || 0)
         },
         success_rate: Number(row.success_rate),
         materials: mats,
@@ -23428,6 +23451,13 @@ function tlNormalizeAndValidateConfig(config) {
     )) {
       throw Error("THAN_LUAN_CONFIG_INVALID");
     }
+    const critRate = stats.crit_rate === void 0 ? 0 : stats.crit_rate;
+    const critDmg = stats.crit_damage === void 0 ? 0 : stats.crit_damage;
+    if (typeof critRate !== "number" || !Number.isFinite(critRate) || critRate < 0 || critRate > 1 || typeof critDmg !== "number" || !Number.isFinite(critDmg) || critDmg < 0 || critDmg > 5) {
+      throw Error("THAN_LUAN_CONFIG_INVALID");
+    }
+    stats.crit_rate = critRate;
+    stats.crit_damage = critDmg;
   }
   return config;
 }
@@ -27380,10 +27410,36 @@ function cpApplyDomain(attributes, domainStats, cfg, elementCfg) {
   if (typeof hdApplyStatsToAttributes === "function") return hdApplyStatsToAttributes(attributes, stats, elementCfg, cfg);
   return attributes;
 }
-function cpEvaluate(hero, level, affinities, roots, equipped, skills, progression, meridianStats = null, domainStats = null) {
+function cpApplyThanLuan(attributes, lawStats, cfg) {
+  const stats = cpObject(lawStats);
+  if (!Object.keys(stats).length) return attributes;
+  const result = Object.assign({}, attributes);
+  const pdr = cpClamp(cpNumber(stats.persistent_damage_reduction, 0), 0, 0.95);
+  if (pdr > 0) {
+    const existingPdr = cpClamp(cpNumber(result.persistent_damage_reduction, 0), 0, 0.95);
+    result.persistent_damage_reduction = cpClamp(1 - (1 - existingPdr) * (1 - pdr), 0, 0.95);
+  }
+  if (stats.dot_damage_reduction !== void 0) {
+    result.dot_damage_reduction = cpClamp(cpNumber(stats.dot_damage_reduction, 0), 0, 0.95);
+  }
+  if (stats.control_duration_reduction !== void 0) {
+    result.control_duration_reduction = cpClamp(cpNumber(stats.control_duration_reduction, 0), 0, 0.95);
+  }
+  const critRate = cpNumber(stats.crit_rate, 0);
+  if (critRate > 0) {
+    result.crit_rate = cpClamp(cpNumber(result.crit_rate, 0) + critRate, 0, 1);
+  }
+  const critDmg = cpNumber(stats.crit_damage, 0);
+  if (critDmg > 0) {
+    result.crit_damage = cpClamp(cpNumber(result.crit_damage, 1) + critDmg, 1, cpNumber(cfg && cfg.crit_damage_cap, 10));
+  }
+  return result;
+}
+function cpEvaluate(hero, level, affinities, roots, equipped, skills, progression, meridianStats = null, domainStats = null, lawStats = null) {
   const cfg = progression.combat_power, ec = progression.element_combat;
   const baseAttrs = cpApplyMeridian(cpApplyEquipment(cpHeroAttributes(hero, level, progression), equipped, cfg, ec), meridianStats, cfg, ec);
-  const a = cpApplyDomain(baseAttrs, domainStats, cfg, ec);
+  const domainAttrs = cpApplyDomain(baseAttrs, domainStats, cfg, ec);
+  const a = cpApplyThanLuan(domainAttrs, lawStats, cfg);
   const crit = 1 + cpClamp(cpNumber(a.crit_rate), 0, 1) * (cpClamp(cpNumber(a.crit_damage, 1), 1, cpNumber(cfg.crit_damage_cap)) - 1);
   const element = String(hero.element || ""), amp = cpAmplification(cpNumber(roots[element]), progression, element);
   const attackMultiplier = 1 + Math.max(0, cpNumber(affinities[element])) * amp * 1e-4;
@@ -27442,10 +27498,13 @@ function calculateCombatPower(profile, states, inventory, heroes, skills, progre
     const tlUnlock = cpNumber(cpObject(progression.than_luan).unlock_level, 30);
     const auraLevel = Number(profile.level || 1) >= tlUnlock ? cpNumber(cpObject(profile.than_luan).level) : 0;
     const auraRow = cpArray(cpObject(progression.than_luan).levels).find((r) => r.level === auraLevel);
-    const reduction = cpClamp(cpNumber(cpObject(auraRow && auraRow.stats).persistent_damage_reduction), 0, 0.95);
-    domainEval.survival /= 1 - reduction;
-    domainEval.score = cpRound(domainEval.offense + domainEval.survival + domainEval.utility);
-    domainEval.hero_id = hero.id;
+    const lawStats = cpObject(auraRow && auraRow.stats);
+    const hasLaw = Object.keys(lawStats).length > 0;
+    const finalEval = hasLaw ? cpEvaluate(hero, level, affinities, roots, equipped, skills, progression, meridianStats, hasDomain ? domainStats : null, lawStats) : domainEval;
+    const reduction = cpClamp(cpNumber(lawStats.persistent_damage_reduction), 0, 0.95);
+    finalEval.survival /= 1 - reduction;
+    finalEval.score = cpRound(finalEval.offense + finalEval.survival + finalEval.utility);
+    finalEval.hero_id = hero.id;
     if (!scoreOnly) {
       const base = cpEvaluate(hero, level, {}, {}, [], skills, progression);
       const innate = cpEvaluate(hero, level, affinities, {}, [], skills, progression);
@@ -27455,11 +27514,11 @@ function calculateCombatPower(profile, states, inventory, heroes, skills, progre
       const fullScore = hasDomain ? cpEvaluate(hero, level, affinities, roots, equipped, skills, progression, meridianStats).score : preLawScore;
       const meridianDelta = fullScore - equippedScore;
       const domainDelta = preLawScore - fullScore;
-      domainEval.breakdown = { hero: base.score, talent: innate.score - base.score, roots: root.score - innate.score, talisman: equippedScore - root.score, meridian: meridianDelta, domain: domainDelta, than_luan: domainEval.score - preLawScore };
-      result.heroes.push(domainEval);
+      finalEval.breakdown = { hero: base.score, talent: innate.score - base.score, roots: root.score - innate.score, talisman: equippedScore - root.score, meridian: meridianDelta, domain: domainDelta, than_luan: finalEval.score - preLawScore };
+      result.heroes.push(finalEval);
     }
-    if (!result.hero_id || domainEval.score > result.score) {
-      result.score = domainEval.score;
+    if (!result.hero_id || finalEval.score > result.score) {
+      result.score = finalEval.score;
       result.hero_id = hero.id;
     }
   }

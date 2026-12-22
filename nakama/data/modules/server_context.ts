@@ -69,7 +69,9 @@ function thienDaoRules(nk:nkruntime.Nakama):any {
       Number.isSafeInteger(combat.than_luan.level)&&combat.than_luan.level>=1&&combat.than_luan.level<=100
       &&typeof combat.than_luan.aura_id==='string'&&combat.than_luan.aura_id.length>0
       &&['persistent_damage_reduction','dot_damage_reduction','control_duration_reduction'].every(k=>
-        typeof lawStats[k]==='number'&&Number.isFinite(lawStats[k])&&lawStats[k]>=0&&lawStats[k]<=0.95));
+        typeof lawStats[k]==='number'&&Number.isFinite(lawStats[k])&&lawStats[k]>=0&&lawStats[k]<=0.95)
+      &&(lawStats.crit_rate===undefined||(typeof lawStats.crit_rate==='number'&&Number.isFinite(lawStats.crit_rate)&&lawStats.crit_rate>=0&&lawStats.crit_rate<=1.0))
+      &&(lawStats.crit_damage===undefined||(typeof lawStats.crit_damage==='number'&&Number.isFinite(lawStats.crit_damage)&&lawStats.crit_damage>=0&&lawStats.crit_damage<=5.0)));
     const skillLevelValid=combat.skill_level===undefined
       ||(Number.isSafeInteger(combat.skill_level)&&combat.skill_level>=1&&combat.skill_level<=5);
     const skillLevelsValid=Array.isArray(combat.skills)&&combat.skills.every((s:any)=>
@@ -228,11 +230,11 @@ function thienDaoBuildCombat(nk:nkruntime.Nakama,userId:string,heroId:string):an
     const attributesMrd=typeof mrdApplyStatsToAttributes==='function'&&Object.keys(cpObject(meridian.stats)).length
         ?mrdApplyStatsToAttributes(base,cpObject(meridian.stats),
             catalog.progression.element_combat,catalog.progression.combat_power):base;
-    const attributes=typeof hdApplyStatsToAttributes==='function'&&Object.keys(cpObject(domain.self_stats)).length
+    const attributesDom=typeof hdApplyStatsToAttributes==='function'&&Object.keys(cpObject(domain.self_stats)).length
         ?hdApplyStatsToAttributes(attributesMrd,cpObject(domain.self_stats),
             catalog.progression.element_combat,catalog.progression.combat_power):attributesMrd;
     const lawConfig=thanLuanConfig(nk);
-    Object.assign(attributes,thanLuanStats(profile,lawConfig));
+    const attributes=cpApplyThanLuan(attributesDom,thanLuanStats(profile,lawConfig),catalog.progression.combat_power);
     if(!(Number(attributes.hp)>0)||!(Number(attributes.atk)>0)
       ||Object.values(attributes).some((value:any)=>typeof value==='number'&&!Number.isFinite(value)))throw Error('COMBAT_ATTRIBUTES_INVALID');
     const starting=startingSkills.map((entry:any)=>typeof entry==='string'?entry:entry?.skill_id||entry?.id)
@@ -378,7 +380,7 @@ function thienDaoDamageCore(request:any,attacker:any,defender:any,attackProfile:
         const modifier=Math.max(finite(config?.modifier_floor_pct,-80),attackBonus+counter-baseResistance-equipmentResistance);
         elementMultiplier=Math.max(0,1+modifier*0.01);
     }
-    const ignore=clamp(finite(request?.defense_ignore_pct),0,1);
+    const ignore=clamp(finite(request?.defense_ignore_pct)+Math.max(finite(attacker?.defense_ignore_pct),0),0,1);
     const defense=Math.max(finite(defender?.def),0)*(1-ignore);
     const beforeMinimum=rawAfter*crit*elementMultiplier*100/(100+defense);
     let damage=Math.max(beforeMinimum,1);
@@ -591,7 +593,7 @@ function verifyThienDaoFinishReport(fightRow:any,report:any):{verdict:'accepted'
     }
     const snapshot=fightRow?.snapshot?parseJsonb(fightRow.snapshot):null;
     const combat=snapshot?.boss_combat||{};
-    const maxDurationMs=(Number(combat.arena_duration_seconds||300)+15)*1000;
+    const maxDurationMs=(Number(combat.arena_duration_seconds||360)+15)*1000;
     if(report.elapsed_ms>maxDurationMs){
         return {verdict:'rejected',validatedDamage:0,reasonCodes:['ELAPSED_OUT_OF_BOUNDS']};
     }
@@ -853,7 +855,7 @@ function verifyThienDaoFinishReport(fightRow:any,report:any):{verdict:'accepted'
     const bossAttrs=snapshot?.boss_attributes||null;
     const hasEnvelope=Boolean(snapshot&&buildAttrs&&bossAttrs);
     const enrage=combat.enrage||{};
-    const enrageStartMs=Number(enrage.starts_after_seconds??180)*1000;
+    const enrageStartMs=Number(enrage.starts_after_seconds??240)*1000;
     const rampMs=Math.max(1000,Number(enrage.ramp_interval_seconds??15)*1000);
     const stepBps=Math.max(0,Number(enrage.resistance_per_step_bps??500));
     const maxEnrageBps=Math.max(0,Number(enrage.max_resistance_bps??5000));

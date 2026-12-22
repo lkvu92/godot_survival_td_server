@@ -1034,7 +1034,9 @@
         "stats": {
           "persistent_damage_reduction": 0.003,
           "dot_damage_reduction": 0.006,
-          "control_duration_reduction": 0.008
+          "control_duration_reduction": 0.008,
+          "crit_rate": 0.01,
+          "crit_damage": 0.01
         },
         "cost": {
           "item_id": "",
@@ -1049,7 +1051,9 @@
         "stats": {
           "persistent_damage_reduction": 0.006,
           "dot_damage_reduction": 0.012,
-          "control_duration_reduction": 0.016
+          "control_duration_reduction": 0.016,
+          "crit_rate": 0.0149,
+          "crit_damage": 0.02
         },
         "cost": {
           "item_id": "law_fragment_low",
@@ -1064,7 +1068,9 @@
         "stats": {
           "persistent_damage_reduction": 0.009,
           "dot_damage_reduction": 0.018,
-          "control_duration_reduction": 0.024
+          "control_duration_reduction": 0.024,
+          "crit_rate": 0.0198,
+          "crit_damage": 0.03
         },
         "cost": {
           "item_id": "law_fragment_low",
@@ -1079,7 +1085,9 @@
         "stats": {
           "persistent_damage_reduction": 0.012,
           "dot_damage_reduction": 0.024,
-          "control_duration_reduction": 0.032
+          "control_duration_reduction": 0.032,
+          "crit_rate": 0.0247,
+          "crit_damage": 0.04
         },
         "cost": {
           "item_id": "law_fragment_low",
@@ -1094,7 +1102,9 @@
         "stats": {
           "persistent_damage_reduction": 0.015,
           "dot_damage_reduction": 0.03,
-          "control_duration_reduction": 0.04
+          "control_duration_reduction": 0.04,
+          "crit_rate": 0.0296,
+          "crit_damage": 0.05
         },
         "cost": {
           "item_id": "law_fragment_low",
@@ -1109,7 +1119,9 @@
         "stats": {
           "persistent_damage_reduction": 0.018,
           "dot_damage_reduction": 0.036,
-          "control_duration_reduction": 0.048
+          "control_duration_reduction": 0.048,
+          "crit_rate": 0.0345,
+          "crit_damage": 0.06
         },
         "cost": {
           "item_id": "law_fragment_low",
@@ -1124,7 +1136,9 @@
         "stats": {
           "persistent_damage_reduction": 0.021,
           "dot_damage_reduction": 0.042,
-          "control_duration_reduction": 0.056
+          "control_duration_reduction": 0.056,
+          "crit_rate": 0.0394,
+          "crit_damage": 0.07
         },
         "cost": {
           "item_id": "law_fragment_low",
@@ -1139,7 +1153,9 @@
         "stats": {
           "persistent_damage_reduction": 0.024,
           "dot_damage_reduction": 0.048,
-          "control_duration_reduction": 0.064
+          "control_duration_reduction": 0.064,
+          "crit_rate": 0.0443,
+          "crit_damage": 0.08
         },
         "cost": {
           "item_id": "law_fragment_low",
@@ -1154,7 +1170,9 @@
         "stats": {
           "persistent_damage_reduction": 0.027,
           "dot_damage_reduction": 0.054,
-          "control_duration_reduction": 0.072
+          "control_duration_reduction": 0.072,
+          "crit_rate": 0.0492,
+          "crit_damage": 0.09
         },
         "cost": {
           "item_id": "law_fragment_low",
@@ -1169,7 +1187,9 @@
         "stats": {
           "persistent_damage_reduction": 0.03,
           "dot_damage_reduction": 0.06,
-          "control_duration_reduction": 0.08
+          "control_duration_reduction": 0.08,
+          "crit_rate": 0.0541,
+          "crit_damage": 0.1
         },
         "cost": {
           "item_id": "law_fragment_low",
@@ -1184,7 +1204,9 @@
         "stats": {
           "persistent_damage_reduction": 0.033,
           "dot_damage_reduction": 0.066,
-          "control_duration_reduction": 0.088
+          "control_duration_reduction": 0.088,
+          "crit_rate": 0.059,
+          "crit_damage": 0.11
         },
         "cost": {
           "item_id": "law_fragment_medium",
@@ -1199,7 +1221,9 @@
         "stats": {
           "persistent_damage_reduction": 0.036,
           "dot_damage_reduction": 0.072,
-          "control_duration_reduction": 0.096
+          "control_duration_reduction": 0.096,
+          "crit_rate": 0.0639,
+          "crit_damage": 0.12
         },
         "cost": {
           "item_id": "law_fragment_medium",
@@ -1214,7 +1238,9 @@
         "stats": {
           "persistent_damage_reduction": 0.039,
           "dot_damage_reduction": 0.078,
-          "control_duration_reduction": 0.104
+          "control_duration_reduction": 0.104,
+          "crit_rate": 0.0688,
+          "crit_damage": 0.13
         },
         "cost": {
           "item_id": "law_fragment_medium",
@@ -1229,7 +1255,9 @@
         "stats": {
           "persistent_damage_reduction": 0.042,
           "dot_damage_reduction": 0.084,
-          "control_duration_reduction": 0.112
+          "control_duration_reduction": 0.112,
+          "crit_rate": 0.0737,
+          "crit_damage": 0.14
         },
         "cost": {
           "item_id": "law_fragment_medium",
@@ -1244,7 +1272,9 @@
         "stats": {
           "persistent_damage_reduction": 0.045,
           "dot_damage_reduction": 0.09,
-          "control_duration_reduction": 0.12
+          "control_duration_reduction": 0.12,
+          "crit_rate": 0.0786,
+          "crit_damage": 0.15
         },
         "cost": {
           "item_id": "law_fragment_medium",
@@ -1259,7 +1289,9 @@
         "stats": {
           "persistent_damage_reduction": 0.048,
           "dot_damage_reduction": 0.096,
-          "control_duration_reduction": 0.128
+          "control_duration_reduction": 0.128,
+          "crit_rate": 0.0835,
+          "crit_damage": 0.16
         },
         "cost": {
           "item_id": "law_fragment_medium",
@@ -1274,7 +1306,9 @@
         "stats": {
           "persistent_damage_reduction": 0.051,
           "dot_damage_reduction": 0.102,
-          "control_duration_reduction": 0.136
+          "control_duration_reduction": 0.136,
+          "crit_rate": 0.0884,
+          "crit_damage": 0.17
         },
         "cost": {
           "item_id": "law_fragment_medium",
@@ -1289,7 +1323,9 @@
         "stats": {
           "persistent_damage_reduction": 0.054,
           "dot_damage_reduction": 0.108,
-          "control_duration_reduction": 0.144
+          "control_duration_reduction": 0.144,
+          "crit_rate": 0.0933,
+          "crit_damage": 0.18
         },
         "cost": {
           "item_id": "law_fragment_medium",
@@ -1304,7 +1340,9 @@
         "stats": {
           "persistent_damage_reduction": 0.057,
           "dot_damage_reduction": 0.114,
-          "control_duration_reduction": 0.152
+          "control_duration_reduction": 0.152,
+          "crit_rate": 0.0982,
+          "crit_damage": 0.19
         },
         "cost": {
           "item_id": "law_fragment_medium",
@@ -1319,7 +1357,9 @@
         "stats": {
           "persistent_damage_reduction": 0.06,
           "dot_damage_reduction": 0.12,
-          "control_duration_reduction": 0.16
+          "control_duration_reduction": 0.16,
+          "crit_rate": 0.1031,
+          "crit_damage": 0.2
         },
         "cost": {
           "item_id": "law_fragment_medium",
@@ -1334,7 +1374,9 @@
         "stats": {
           "persistent_damage_reduction": 0.063,
           "dot_damage_reduction": 0.126,
-          "control_duration_reduction": 0.168
+          "control_duration_reduction": 0.168,
+          "crit_rate": 0.108,
+          "crit_damage": 0.21
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1349,7 +1391,9 @@
         "stats": {
           "persistent_damage_reduction": 0.066,
           "dot_damage_reduction": 0.132,
-          "control_duration_reduction": 0.176
+          "control_duration_reduction": 0.176,
+          "crit_rate": 0.1129,
+          "crit_damage": 0.22
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1364,7 +1408,9 @@
         "stats": {
           "persistent_damage_reduction": 0.069,
           "dot_damage_reduction": 0.138,
-          "control_duration_reduction": 0.184
+          "control_duration_reduction": 0.184,
+          "crit_rate": 0.1178,
+          "crit_damage": 0.23
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1379,7 +1425,9 @@
         "stats": {
           "persistent_damage_reduction": 0.072,
           "dot_damage_reduction": 0.144,
-          "control_duration_reduction": 0.192
+          "control_duration_reduction": 0.192,
+          "crit_rate": 0.1227,
+          "crit_damage": 0.24
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1394,7 +1442,9 @@
         "stats": {
           "persistent_damage_reduction": 0.075,
           "dot_damage_reduction": 0.15,
-          "control_duration_reduction": 0.2
+          "control_duration_reduction": 0.2,
+          "crit_rate": 0.1276,
+          "crit_damage": 0.25
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1409,7 +1459,9 @@
         "stats": {
           "persistent_damage_reduction": 0.078,
           "dot_damage_reduction": 0.156,
-          "control_duration_reduction": 0.208
+          "control_duration_reduction": 0.208,
+          "crit_rate": 0.1324,
+          "crit_damage": 0.26
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1424,7 +1476,9 @@
         "stats": {
           "persistent_damage_reduction": 0.081,
           "dot_damage_reduction": 0.162,
-          "control_duration_reduction": 0.216
+          "control_duration_reduction": 0.216,
+          "crit_rate": 0.1373,
+          "crit_damage": 0.27
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1439,7 +1493,9 @@
         "stats": {
           "persistent_damage_reduction": 0.084,
           "dot_damage_reduction": 0.168,
-          "control_duration_reduction": 0.224
+          "control_duration_reduction": 0.224,
+          "crit_rate": 0.1422,
+          "crit_damage": 0.28
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1454,7 +1510,9 @@
         "stats": {
           "persistent_damage_reduction": 0.087,
           "dot_damage_reduction": 0.174,
-          "control_duration_reduction": 0.232
+          "control_duration_reduction": 0.232,
+          "crit_rate": 0.1471,
+          "crit_damage": 0.29
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1469,7 +1527,9 @@
         "stats": {
           "persistent_damage_reduction": 0.09,
           "dot_damage_reduction": 0.18,
-          "control_duration_reduction": 0.24
+          "control_duration_reduction": 0.24,
+          "crit_rate": 0.152,
+          "crit_damage": 0.3
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1484,7 +1544,9 @@
         "stats": {
           "persistent_damage_reduction": 0.093,
           "dot_damage_reduction": 0.186,
-          "control_duration_reduction": 0.248
+          "control_duration_reduction": 0.248,
+          "crit_rate": 0.1569,
+          "crit_damage": 0.31
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1499,7 +1561,9 @@
         "stats": {
           "persistent_damage_reduction": 0.096,
           "dot_damage_reduction": 0.192,
-          "control_duration_reduction": 0.256
+          "control_duration_reduction": 0.256,
+          "crit_rate": 0.1618,
+          "crit_damage": 0.32
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1514,7 +1578,9 @@
         "stats": {
           "persistent_damage_reduction": 0.099,
           "dot_damage_reduction": 0.198,
-          "control_duration_reduction": 0.264
+          "control_duration_reduction": 0.264,
+          "crit_rate": 0.1667,
+          "crit_damage": 0.33
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1529,7 +1595,9 @@
         "stats": {
           "persistent_damage_reduction": 0.102,
           "dot_damage_reduction": 0.204,
-          "control_duration_reduction": 0.272
+          "control_duration_reduction": 0.272,
+          "crit_rate": 0.1716,
+          "crit_damage": 0.34
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1544,7 +1612,9 @@
         "stats": {
           "persistent_damage_reduction": 0.105,
           "dot_damage_reduction": 0.21,
-          "control_duration_reduction": 0.28
+          "control_duration_reduction": 0.28,
+          "crit_rate": 0.1765,
+          "crit_damage": 0.35
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1559,7 +1629,9 @@
         "stats": {
           "persistent_damage_reduction": 0.108,
           "dot_damage_reduction": 0.216,
-          "control_duration_reduction": 0.288
+          "control_duration_reduction": 0.288,
+          "crit_rate": 0.1814,
+          "crit_damage": 0.36
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1574,7 +1646,9 @@
         "stats": {
           "persistent_damage_reduction": 0.111,
           "dot_damage_reduction": 0.222,
-          "control_duration_reduction": 0.296
+          "control_duration_reduction": 0.296,
+          "crit_rate": 0.1863,
+          "crit_damage": 0.37
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1589,7 +1663,9 @@
         "stats": {
           "persistent_damage_reduction": 0.114,
           "dot_damage_reduction": 0.228,
-          "control_duration_reduction": 0.304
+          "control_duration_reduction": 0.304,
+          "crit_rate": 0.1912,
+          "crit_damage": 0.38
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1604,7 +1680,9 @@
         "stats": {
           "persistent_damage_reduction": 0.117,
           "dot_damage_reduction": 0.234,
-          "control_duration_reduction": 0.312
+          "control_duration_reduction": 0.312,
+          "crit_rate": 0.1961,
+          "crit_damage": 0.39
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1619,7 +1697,9 @@
         "stats": {
           "persistent_damage_reduction": 0.12,
           "dot_damage_reduction": 0.24,
-          "control_duration_reduction": 0.32
+          "control_duration_reduction": 0.32,
+          "crit_rate": 0.201,
+          "crit_damage": 0.4
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1634,7 +1714,9 @@
         "stats": {
           "persistent_damage_reduction": 0.123,
           "dot_damage_reduction": 0.246,
-          "control_duration_reduction": 0.328
+          "control_duration_reduction": 0.328,
+          "crit_rate": 0.2059,
+          "crit_damage": 0.41
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1649,7 +1731,9 @@
         "stats": {
           "persistent_damage_reduction": 0.126,
           "dot_damage_reduction": 0.252,
-          "control_duration_reduction": 0.336
+          "control_duration_reduction": 0.336,
+          "crit_rate": 0.2108,
+          "crit_damage": 0.42
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1664,7 +1748,9 @@
         "stats": {
           "persistent_damage_reduction": 0.129,
           "dot_damage_reduction": 0.258,
-          "control_duration_reduction": 0.344
+          "control_duration_reduction": 0.344,
+          "crit_rate": 0.2157,
+          "crit_damage": 0.43
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1679,7 +1765,9 @@
         "stats": {
           "persistent_damage_reduction": 0.132,
           "dot_damage_reduction": 0.264,
-          "control_duration_reduction": 0.352
+          "control_duration_reduction": 0.352,
+          "crit_rate": 0.2206,
+          "crit_damage": 0.44
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1694,7 +1782,9 @@
         "stats": {
           "persistent_damage_reduction": 0.135,
           "dot_damage_reduction": 0.27,
-          "control_duration_reduction": 0.36
+          "control_duration_reduction": 0.36,
+          "crit_rate": 0.2255,
+          "crit_damage": 0.45
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1709,7 +1799,9 @@
         "stats": {
           "persistent_damage_reduction": 0.138,
           "dot_damage_reduction": 0.276,
-          "control_duration_reduction": 0.368
+          "control_duration_reduction": 0.368,
+          "crit_rate": 0.2304,
+          "crit_damage": 0.46
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1724,7 +1816,9 @@
         "stats": {
           "persistent_damage_reduction": 0.141,
           "dot_damage_reduction": 0.282,
-          "control_duration_reduction": 0.376
+          "control_duration_reduction": 0.376,
+          "crit_rate": 0.2353,
+          "crit_damage": 0.47
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1739,7 +1833,9 @@
         "stats": {
           "persistent_damage_reduction": 0.144,
           "dot_damage_reduction": 0.288,
-          "control_duration_reduction": 0.384
+          "control_duration_reduction": 0.384,
+          "crit_rate": 0.2402,
+          "crit_damage": 0.48
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1754,7 +1850,9 @@
         "stats": {
           "persistent_damage_reduction": 0.147,
           "dot_damage_reduction": 0.294,
-          "control_duration_reduction": 0.392
+          "control_duration_reduction": 0.392,
+          "crit_rate": 0.2451,
+          "crit_damage": 0.49
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1769,7 +1867,9 @@
         "stats": {
           "persistent_damage_reduction": 0.15,
           "dot_damage_reduction": 0.3,
-          "control_duration_reduction": 0.4
+          "control_duration_reduction": 0.4,
+          "crit_rate": 0.25,
+          "crit_damage": 0.5
         },
         "cost": {
           "item_id": "law_fragment_high",
@@ -1902,7 +2002,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -1942,7 +2042,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -2004,7 +2104,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -2044,7 +2144,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -2106,7 +2206,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -2146,7 +2246,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -2408,9 +2508,9 @@
         },
         "profession_id": "cuong_cong",
         "base_attributes": {
-          "hp": 144000.0,
+          "hp": 144000,
           "atk": 545.7,
-          "def": 57.0,
+          "def": 57,
           "crit_rate": 0,
           "move_speed": 55.2,
           "crit_damage": 1.5,
@@ -2429,7 +2529,7 @@
           "move_speed": 0,
           "crit_damage": 0,
           "attack_range": 0,
-          "attack_speed": 0.0,
+          "attack_speed": 0,
           "element_resist_pct": 0.096,
           "regen_percent_per_10s": 0
         },
@@ -3057,9 +3157,9 @@
         },
         "profession_id": "tanker",
         "base_attributes": {
-          "hp": 7800.0,
-          "atk": 264.0,
-          "def": 87.0,
+          "hp": 7800,
+          "atk": 264,
+          "def": 87,
           "crit_rate": 0,
           "move_speed": 140.4449,
           "crit_damage": 1.5,
@@ -3199,7 +3299,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -3239,7 +3339,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -3301,7 +3401,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -3341,7 +3441,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -3403,7 +3503,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -3443,7 +3543,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -3705,7 +3805,7 @@
         },
         "profession_id": "cuong_thu",
         "base_attributes": {
-          "hp": 176700.0,
+          "hp": 176700,
           "atk": 546.25,
           "def": 79.3,
           "crit_rate": 0,
@@ -6283,14 +6383,14 @@
         },
         "profession_id": "balanced",
         "base_attributes": {
-          "hp": 2100.0,
-          "atk": 172.0,
-          "def": 25.0,
+          "hp": 2100,
+          "atk": 172,
+          "def": 25,
           "crit_rate": 0,
           "move_speed": 172.2319,
           "crit_damage": 1.5,
           "attack_range": 70,
-          "attack_speed": 66.0,
+          "attack_speed": 66,
           "projectile_speed": 320,
           "element_resist_pct": 2,
           "regen_percent_per_10s": 0
@@ -6425,7 +6525,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -6465,7 +6565,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -6527,7 +6627,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -6567,7 +6667,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -6629,7 +6729,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -6669,7 +6769,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -6931,7 +7031,7 @@
         },
         "profession_id": "cuong_cong",
         "base_attributes": {
-          "hp": 3456.0,
+          "hp": 3456,
           "atk": 23.54,
           "def": 7.6,
           "crit_rate": 0,
@@ -6951,7 +7051,7 @@
           "move_speed": 0,
           "crit_damage": 0,
           "attack_range": 0,
-          "attack_speed": 0.0,
+          "attack_speed": 0,
           "element_resist_pct": 0,
           "regen_percent_per_10s": 0
         },
@@ -8223,25 +8323,25 @@
         },
         "profession_id": "warrior",
         "base_attributes": {
-          "hp": 18.0,
-          "atk": 4.0,
+          "hp": 18,
+          "atk": 4,
           "def": 0.25,
-          "crit_rate": 0.0,
+          "crit_rate": 0,
           "move_speed": 94.4,
           "crit_damage": 1.5,
-          "attack_range": 36.0,
+          "attack_range": 36,
           "attack_speed": 50.75,
           "projectile_speed": 340,
-          "regen_percent_per_10s": 0.0
+          "regen_percent_per_10s": 0
         },
         "formula_version": 2,
         "growth_per_level": {
           "hp": 32.292,
           "atk": 5.8888,
           "def": 0.3498,
-          "move_speed": 0.0,
-          "attack_range": 0.0,
-          "attack_speed": 0.0
+          "move_speed": 0,
+          "attack_range": 0,
+          "attack_speed": 0
         },
         "visual_definition_id": "flame_imp",
         "presentation_variants": [
@@ -8366,7 +8466,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -8406,7 +8506,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -8468,7 +8568,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -8508,7 +8608,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -8570,7 +8670,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -8610,7 +8710,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -8873,7 +8973,7 @@
         "profession_id": "cuong_thu",
         "balance_profile": "element_boss",
         "base_attributes": {
-          "hp": 1767.0,
+          "hp": 1767,
           "atk": 30.4,
           "def": 10.98,
           "crit_rate": 0,
@@ -9563,13 +9663,13 @@
           "hp": 25.3801,
           "atk": 2.5921,
           "def": 1.2961,
-          "crit_rate": 0.0,
+          "crit_rate": 0,
           "move_speed": 98.4961,
           "crit_damage": 1.5,
-          "attack_range": 290.0,
+          "attack_range": 290,
           "attack_speed": 113.4001,
           "projectile_speed": 340,
-          "regen_percent_per_10s": 0.0
+          "regen_percent_per_10s": 0
         },
         "formula_version": 2,
         "growth_per_level": {
@@ -9577,7 +9677,7 @@
           "atk": 3.8161,
           "def": 1.8134,
           "move_speed": 0.0001,
-          "attack_range": 0.0,
+          "attack_range": 0,
           "attack_speed": 0.0001
         },
         "visual_definition_id": "snow_mage",
@@ -10851,25 +10951,25 @@
         },
         "profession_id": "tanker",
         "base_attributes": {
-          "hp": 88.0,
+          "hp": 88,
           "atk": 2.6,
-          "def": 3.0,
-          "crit_rate": 0.0,
+          "def": 3,
+          "crit_rate": 0,
           "move_speed": 92.8,
           "crit_damage": 1.5,
-          "attack_range": 68.0,
+          "attack_range": 68,
           "attack_speed": 54.25,
           "projectile_speed": 340,
-          "regen_percent_per_10s": 0.0
+          "regen_percent_per_10s": 0
         },
         "formula_version": 2,
         "growth_per_level": {
           "hp": 157.872,
           "atk": 3.8278,
           "def": 4.1976,
-          "move_speed": 0.0,
-          "attack_range": 0.0,
-          "attack_speed": 0.0
+          "move_speed": 0,
+          "attack_range": 0,
+          "attack_speed": 0
         },
         "visual_definition_id": "lava_brute",
         "presentation_variants": [
@@ -11502,22 +11602,22 @@
           "hp": 23.5,
           "atk": 2.4,
           "def": 1.2,
-          "crit_rate": 0.0,
+          "crit_rate": 0,
           "move_speed": 91.2,
           "crit_damage": 1.5,
-          "attack_range": 320.0,
-          "attack_speed": 105.0,
+          "attack_range": 320,
+          "attack_speed": 105,
           "projectile_speed": 340,
-          "regen_percent_per_10s": 0.0
+          "regen_percent_per_10s": 0
         },
         "formula_version": 2,
         "growth_per_level": {
           "hp": 42.159,
           "atk": 3.5333,
           "def": 1.679,
-          "move_speed": 0.0,
-          "attack_range": 0.0,
-          "attack_speed": 0.0
+          "move_speed": 0,
+          "attack_range": 0,
+          "attack_speed": 0
         },
         "visual_definition_id": "pyromancer",
         "presentation_variants": [
@@ -12150,13 +12250,13 @@
           "hp": 39.9601,
           "atk": 1.3501,
           "def": 0.3241,
-          "crit_rate": 0.0,
+          "crit_rate": 0,
           "move_speed": 185.2417,
           "crit_damage": 1.5,
-          "attack_range": 34.0,
+          "attack_range": 34,
           "attack_speed": 117.9361,
           "projectile_speed": 340,
-          "regen_percent_per_10s": 0.0
+          "regen_percent_per_10s": 0
         },
         "formula_version": 2,
         "growth_per_level": {
@@ -12164,7 +12264,7 @@
           "atk": 1.9875,
           "def": 0.4535,
           "move_speed": 0.0001,
-          "attack_range": 0.0,
+          "attack_range": 0,
           "attack_speed": 0.0001
         },
         "visual_definition_id": "frost_wolf"
@@ -13434,9 +13534,9 @@
         },
         "profession_id": "balanced",
         "base_attributes": {
-          "hp": 3100.0,
-          "atk": 204.0,
-          "def": 36.0,
+          "hp": 3100,
+          "atk": 204,
+          "def": 36,
           "crit_rate": 0,
           "move_speed": 172.2319,
           "crit_damage": 1.5,
@@ -14080,9 +14180,9 @@
         },
         "profession_id": "balanced",
         "base_attributes": {
-          "hp": 4900.0,
-          "atk": 255.0,
-          "def": 53.0,
+          "hp": 4900,
+          "atk": 255,
+          "def": 53,
           "crit_rate": 0,
           "move_speed": 172.2319,
           "crit_damage": 1.5,
@@ -14222,7 +14322,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -14262,7 +14362,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -14324,7 +14424,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -14364,7 +14464,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -14426,7 +14526,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -14466,7 +14566,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -14729,7 +14829,7 @@
         "profession_id": "cuong_thu",
         "balance_profile": "element_boss",
         "base_attributes": {
-          "hp": 1674.0,
+          "hp": 1674,
           "atk": 28.5,
           "def": 9.76,
           "crit_rate": 0,
@@ -15416,25 +15516,25 @@
         },
         "profession_id": "assassin",
         "base_attributes": {
-          "hp": 37.0,
+          "hp": 37,
           "atk": 1.25,
           "def": 0.3,
-          "crit_rate": 0.0,
+          "crit_rate": 0,
           "move_speed": 171.52,
           "crit_damage": 1.5,
-          "attack_range": 32.0,
+          "attack_range": 32,
           "attack_speed": 109.2,
           "projectile_speed": 340,
-          "regen_percent_per_10s": 0.0
+          "regen_percent_per_10s": 0
         },
         "formula_version": 2,
         "growth_per_level": {
           "hp": 66.378,
           "atk": 1.8402,
           "def": 0.4198,
-          "move_speed": 0.0,
-          "attack_range": 0.0,
-          "attack_speed": 0.0
+          "move_speed": 0,
+          "attack_range": 0,
+          "attack_speed": 0
         },
         "visual_definition_id": "magma_hound"
       },
@@ -16064,13 +16164,13 @@
           "hp": 95.0401,
           "atk": 2.8081,
           "def": 3.2401,
-          "crit_rate": 0.0,
+          "crit_rate": 0,
           "move_speed": 100.2241,
           "crit_damage": 1.5,
-          "attack_range": 54.0,
+          "attack_range": 54,
           "attack_speed": 58.5901,
           "projectile_speed": 340,
-          "regen_percent_per_10s": 0.0
+          "regen_percent_per_10s": 0
         },
         "formula_version": 2,
         "growth_per_level": {
@@ -16078,7 +16178,7 @@
           "atk": 4.1341,
           "def": 4.5335,
           "move_speed": 0.0001,
-          "attack_range": 0.0,
+          "attack_range": 0,
           "attack_speed": 0.0001
         },
         "visual_definition_id": "horn_cactus"
@@ -16201,7 +16301,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -16241,7 +16341,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -16303,7 +16403,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -16343,7 +16443,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -16405,7 +16505,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -16445,7 +16545,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -16708,7 +16808,7 @@
         "profession_id": "cuong_thu",
         "balance_profile": "element_boss",
         "base_attributes": {
-          "hp": 2046.0,
+          "hp": 2046,
           "atk": 32.3,
           "def": 10.98,
           "crit_rate": 0,
@@ -17394,9 +17494,9 @@
         },
         "profession_id": "ranger",
         "base_attributes": {
-          "hp": 2500.0,
-          "atk": 218.0,
-          "def": 30.0,
+          "hp": 2500,
+          "atk": 218,
+          "def": 30,
           "crit_rate": 0,
           "move_speed": 118.3328,
           "crit_damage": 1.5,
@@ -18179,7 +18279,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -18219,7 +18319,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -18281,7 +18381,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -18321,7 +18421,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -18383,7 +18483,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -18423,7 +18523,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -18686,14 +18786,14 @@
         "profession_id": "phap_tu",
         "balance_profile": "element_boss",
         "base_attributes": {
-          "hp": 2470.0,
+          "hp": 2470,
           "atk": 41.04,
           "def": 9.6,
           "crit_rate": 0,
           "move_speed": 15.64,
           "crit_damage": 1.5,
           "attack_range": 160,
-          "attack_speed": 32.0,
+          "attack_speed": 32,
           "projectile_speed": 340,
           "element_resist_pct": 0,
           "regen_percent_per_10s": 0
@@ -18707,7 +18807,7 @@
           "move_speed": 0,
           "crit_damage": 0,
           "attack_range": 0,
-          "attack_speed": 0.0,
+          "attack_speed": 0,
           "element_resist_pct": 0,
           "regen_percent_per_10s": 0
         },
@@ -18868,7 +18968,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -18908,7 +19008,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -18970,7 +19070,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -19010,7 +19110,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -19072,7 +19172,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -19112,7 +19212,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -19375,14 +19475,14 @@
         "profession_id": "hon_su",
         "balance_profile": "element_boss",
         "base_attributes": {
-          "hp": 2112.0,
+          "hp": 2112,
           "atk": 30.94,
           "def": 8.73,
           "crit_rate": 0,
           "move_speed": 12.88,
           "crit_damage": 1.5,
           "attack_range": 205,
-          "attack_speed": 40.0,
+          "attack_speed": 40,
           "projectile_speed": 340,
           "element_resist_pct": 0,
           "regen_percent_per_10s": 0
@@ -19396,7 +19496,7 @@
           "move_speed": 0,
           "crit_damage": 0,
           "attack_range": 0,
-          "attack_speed": 0.0,
+          "attack_speed": 0,
           "element_resist_pct": 0,
           "regen_percent_per_10s": 0
         },
@@ -20065,13 +20165,13 @@
           "hp": 43.157,
           "atk": 1.4582,
           "def": 0.3501,
-          "crit_rate": 0.0,
+          "crit_rate": 0,
           "move_speed": 200.0611,
           "crit_damage": 1.5,
-          "attack_range": 34.0,
+          "attack_range": 34,
           "attack_speed": 127.3711,
           "projectile_speed": 340,
-          "regen_percent_per_10s": 0.0
+          "regen_percent_per_10s": 0
         },
         "formula_version": 2,
         "growth_per_level": {
@@ -20079,7 +20179,7 @@
           "atk": 2.1466,
           "def": 0.4899,
           "move_speed": 0.0002,
-          "attack_range": 0.0,
+          "attack_range": 0,
           "attack_speed": 0.0002
         },
         "visual_definition_id": "venom_spider"
@@ -20710,13 +20810,13 @@
           "hp": 27.4106,
           "atk": 2.7996,
           "def": 1.3999,
-          "crit_rate": 0.0,
+          "crit_rate": 0,
           "move_speed": 106.3759,
           "crit_damage": 1.5,
-          "attack_range": 340.0,
+          "attack_range": 340,
           "attack_speed": 122.4722,
           "projectile_speed": 340,
-          "regen_percent_per_10s": 0.0
+          "regen_percent_per_10s": 0
         },
         "formula_version": 2,
         "growth_per_level": {
@@ -20724,7 +20824,7 @@
           "atk": 4.1215,
           "def": 1.9586,
           "move_speed": 0.0002,
-          "attack_range": 0.0,
+          "attack_range": 0,
           "attack_speed": 0.0002
         },
         "visual_definition_id": "amber_spirit"
@@ -21355,13 +21455,13 @@
           "hp": 50.3386,
           "atk": 1.7011,
           "def": 0.4086,
-          "crit_rate": 0.0,
+          "crit_rate": 0,
           "move_speed": 233.3515,
           "crit_damage": 1.5,
-          "attack_range": 36.0,
+          "attack_range": 36,
           "attack_speed": 148.5659,
           "projectile_speed": 340,
-          "regen_percent_per_10s": 0.0
+          "regen_percent_per_10s": 0
         },
         "formula_version": 2,
         "growth_per_level": {
@@ -21369,7 +21469,7 @@
           "atk": 2.504,
           "def": 0.5716,
           "move_speed": 0.0004,
-          "attack_range": 0.0,
+          "attack_range": 0,
           "attack_speed": 0.0004
         },
         "visual_definition_id": "sand_stalker"
@@ -21997,25 +22097,25 @@
         },
         "profession_id": "balanced",
         "base_attributes": {
-          "hp": 48.0,
+          "hp": 48,
           "atk": 2.3,
-          "def": 1.0,
-          "crit_rate": 0.0,
+          "def": 1,
+          "crit_rate": 0,
           "move_speed": 143.36,
           "crit_damage": 1.5,
-          "attack_range": 52.0,
+          "attack_range": 52,
           "attack_speed": 52.5,
           "projectile_speed": 340,
-          "regen_percent_per_10s": 0.0
+          "regen_percent_per_10s": 0
         },
         "formula_version": 2,
         "growth_per_level": {
           "hp": 86.112,
           "atk": 3.3861,
           "def": 1.3992,
-          "move_speed": 0.0,
-          "attack_range": 0.0,
-          "attack_speed": 0.0
+          "move_speed": 0,
+          "attack_range": 0,
+          "attack_speed": 0
         },
         "visual_definition_id": "arc6_frost_knight",
         "presentation_variants": [
@@ -22648,13 +22748,13 @@
           "hp": 24.4892,
           "atk": 5.4424,
           "def": 0.3405,
-          "crit_rate": 0.0,
+          "crit_rate": 0,
           "move_speed": 128.4307,
           "crit_damage": 1.5,
-          "attack_range": 85.0,
+          "attack_range": 85,
           "attack_speed": 69.0453,
           "projectile_speed": 340,
-          "regen_percent_per_10s": 0.0
+          "regen_percent_per_10s": 0
         },
         "formula_version": 2,
         "growth_per_level": {
@@ -22662,7 +22762,7 @@
           "atk": 8.0121,
           "def": 0.4764,
           "move_speed": 0.0004,
-          "attack_range": 0.0,
+          "attack_range": 0,
           "attack_speed": 0.0004
         },
         "visual_definition_id": "arc6_frost_lancer",
@@ -23296,13 +23396,13 @@
           "hp": 19.4401,
           "atk": 4.3201,
           "def": 0.2701,
-          "crit_rate": 0.0,
+          "crit_rate": 0,
           "move_speed": 101.9521,
           "crit_damage": 1.5,
-          "attack_range": 38.0,
+          "attack_range": 38,
           "attack_speed": 54.8101,
           "projectile_speed": 340,
-          "regen_percent_per_10s": 0.0
+          "regen_percent_per_10s": 0
         },
         "formula_version": 2,
         "growth_per_level": {
@@ -23310,7 +23410,7 @@
           "atk": 6.36,
           "def": 0.3779,
           "move_speed": 0.0001,
-          "attack_range": 0.0,
+          "attack_range": 0,
           "attack_speed": 0.0001
         },
         "visual_definition_id": "snow_skeleton",
@@ -23944,13 +24044,13 @@
           "hp": 102.6434,
           "atk": 3.0328,
           "def": 3.4994,
-          "crit_rate": 0.0,
+          "crit_rate": 0,
           "move_speed": 108.2421,
           "crit_damage": 1.5,
-          "attack_range": 64.0,
+          "attack_range": 64,
           "attack_speed": 63.2774,
           "projectile_speed": 340,
-          "regen_percent_per_10s": 0.0
+          "regen_percent_per_10s": 0
         },
         "formula_version": 2,
         "growth_per_level": {
@@ -23958,7 +24058,7 @@
           "atk": 4.4649,
           "def": 4.8963,
           "move_speed": 0.0002,
-          "attack_range": 0.0,
+          "attack_range": 0,
           "attack_speed": 0.0002
         },
         "visual_definition_id": "ent_protector",
@@ -24592,13 +24692,13 @@
           "hp": 20.9954,
           "atk": 4.6658,
           "def": 0.2918,
-          "crit_rate": 0.0,
+          "crit_rate": 0,
           "move_speed": 110.1084,
           "crit_damage": 1.5,
-          "attack_range": 38.0,
+          "attack_range": 38,
           "attack_speed": 59.195,
           "projectile_speed": 340,
-          "regen_percent_per_10s": 0.0
+          "regen_percent_per_10s": 0
         },
         "formula_version": 2,
         "growth_per_level": {
@@ -24606,7 +24706,7 @@
           "atk": 6.8689,
           "def": 0.4082,
           "move_speed": 0.0002,
-          "attack_range": 0.0,
+          "attack_range": 0,
           "attack_speed": 0.0002
         },
         "visual_definition_id": "spore_crawler",
@@ -25240,22 +25340,22 @@
           "hp": 23.5,
           "atk": 2.4,
           "def": 1.2,
-          "crit_rate": 0.0,
+          "crit_rate": 0,
           "move_speed": 91.2,
           "crit_damage": 1.5,
-          "attack_range": 310.0,
-          "attack_speed": 105.0,
+          "attack_range": 310,
+          "attack_speed": 105,
           "projectile_speed": 340,
-          "regen_percent_per_10s": 0.0
+          "regen_percent_per_10s": 0
         },
         "formula_version": 2,
         "growth_per_level": {
           "hp": 42.159,
           "atk": 3.5333,
           "def": 1.679,
-          "move_speed": 0.0,
-          "attack_range": 0.0,
-          "attack_speed": 0.0
+          "move_speed": 0,
+          "attack_range": 0,
+          "attack_speed": 0
         },
         "visual_definition_id": "thorn_spitter",
         "presentation_variants": [
@@ -25380,7 +25480,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -25420,7 +25520,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -25482,7 +25582,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -25522,7 +25622,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -25584,7 +25684,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -25624,7 +25724,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -25887,7 +25987,7 @@
         "profession_id": "duong_sinh",
         "balance_profile": "element_boss",
         "base_attributes": {
-          "hp": 2464.0,
+          "hp": 2464,
           "atk": 31.96,
           "def": 7.92,
           "crit_rate": 0,
@@ -26069,7 +26169,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -26109,7 +26209,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -26171,7 +26271,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -26211,7 +26311,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -26273,7 +26373,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -26313,7 +26413,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -26576,7 +26676,7 @@
         "profession_id": "tran_phap_su",
         "balance_profile": "element_boss",
         "base_attributes": {
-          "hp": 2244.0,
+          "hp": 2244,
           "atk": 33.66,
           "def": 9.18,
           "crit_rate": 0,
@@ -26758,7 +26858,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -26798,7 +26898,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -26860,7 +26960,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -26900,7 +27000,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -26962,7 +27062,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -27002,7 +27102,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -27265,14 +27365,14 @@
         "profession_id": "phap_tu",
         "balance_profile": "element_boss",
         "base_attributes": {
-          "hp": 2090.0,
+          "hp": 2090,
           "atk": 36.72,
           "def": 8.64,
           "crit_rate": 0,
           "move_speed": 12.88,
           "crit_damage": 1.5,
           "attack_range": 210,
-          "attack_speed": 30.0,
+          "attack_speed": 30,
           "projectile_speed": 340,
           "element_resist_pct": 0,
           "regen_percent_per_10s": 0
@@ -27286,7 +27386,7 @@
           "move_speed": 0,
           "crit_damage": 0,
           "attack_range": 0,
-          "attack_speed": 0.0,
+          "attack_speed": 0,
           "element_resist_pct": 0,
           "regen_percent_per_10s": 0
         },
@@ -27955,13 +28055,13 @@
           "hp": 29.6035,
           "atk": 3.0237,
           "def": 1.512,
-          "crit_rate": 0.0,
+          "crit_rate": 0,
           "move_speed": 114.8861,
           "crit_damage": 1.5,
-          "attack_range": 340.0,
+          "attack_range": 340,
           "attack_speed": 132.2701,
           "projectile_speed": 340,
-          "regen_percent_per_10s": 0.0
+          "regen_percent_per_10s": 0
         },
         "formula_version": 2,
         "growth_per_level": {
@@ -27969,7 +28069,7 @@
           "atk": 4.4513,
           "def": 2.1154,
           "move_speed": 0.0003,
-          "attack_range": 0.0,
+          "attack_range": 0,
           "attack_speed": 0.0003
         },
         "visual_definition_id": "seismic_shaman",
@@ -28095,7 +28195,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -28135,7 +28235,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -28197,7 +28297,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -28237,7 +28337,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -28299,7 +28399,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -28339,7 +28439,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -28602,7 +28702,7 @@
         "profession_id": "cuong_cong",
         "balance_profile": "element_boss",
         "base_attributes": {
-          "hp": 3072.0,
+          "hp": 3072,
           "atk": 44.94,
           "def": 9.5,
           "crit_rate": 0,
@@ -28623,7 +28723,7 @@
           "move_speed": 0,
           "crit_damage": 0,
           "attack_range": 0,
-          "attack_speed": 0.0,
+          "attack_speed": 0,
           "element_resist_pct": 0,
           "regen_percent_per_10s": 0
         },
@@ -29292,13 +29392,13 @@
           "hp": 110.855,
           "atk": 3.2755,
           "def": 3.7795,
-          "crit_rate": 0.0,
+          "crit_rate": 0,
           "move_speed": 116.9016,
           "crit_damage": 1.5,
-          "attack_range": 64.0,
+          "attack_range": 64,
           "attack_speed": 68.3397,
           "projectile_speed": 340,
-          "regen_percent_per_10s": 0.0
+          "regen_percent_per_10s": 0
         },
         "formula_version": 2,
         "growth_per_level": {
@@ -29306,7 +29406,7 @@
           "atk": 4.8222,
           "def": 5.2881,
           "move_speed": 0.0003,
-          "attack_range": 0.0,
+          "attack_range": 0,
           "attack_speed": 0.0003
         },
         "visual_definition_id": "shield_sentinel",
@@ -29940,13 +30040,13 @@
           "hp": 22.6751,
           "atk": 5.0392,
           "def": 0.3152,
-          "crit_rate": 0.0,
+          "crit_rate": 0,
           "move_speed": 118.9172,
           "crit_damage": 1.5,
-          "attack_range": 40.0,
+          "attack_range": 40,
           "attack_speed": 63.9307,
           "projectile_speed": 340,
-          "regen_percent_per_10s": 0.0
+          "regen_percent_per_10s": 0
         },
         "formula_version": 2,
         "growth_per_level": {
@@ -29954,7 +30054,7 @@
           "atk": 7.4185,
           "def": 0.441,
           "move_speed": 0.0003,
-          "attack_range": 0.0,
+          "attack_range": 0,
           "attack_speed": 0.0003
         },
         "visual_definition_id": "steam_automaton",
@@ -30588,13 +30688,13 @@
           "hp": 46.6097,
           "atk": 1.575,
           "def": 0.3782,
-          "crit_rate": 0.0,
+          "crit_rate": 0,
           "move_speed": 216.0661,
           "crit_damage": 1.5,
-          "attack_range": 34.0,
+          "attack_range": 34,
           "attack_speed": 137.5609,
           "projectile_speed": 340,
-          "regen_percent_per_10s": 0.0
+          "regen_percent_per_10s": 0
         },
         "formula_version": 2,
         "growth_per_level": {
@@ -30602,7 +30702,7 @@
           "atk": 2.3184,
           "def": 0.5292,
           "move_speed": 0.0003,
-          "attack_range": 0.0,
+          "attack_range": 0,
           "attack_speed": 0.0003
         },
         "visual_definition_id": "clockwork_spider"
@@ -30725,7 +30825,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -30765,7 +30865,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -30827,7 +30927,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -30867,7 +30967,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -30929,7 +31029,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -30969,7 +31069,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -31232,7 +31332,7 @@
         "profession_id": "cuong_thu",
         "balance_profile": "element_boss",
         "base_attributes": {
-          "hp": 2046.0,
+          "hp": 2046,
           "atk": 32.3,
           "def": 10.98,
           "crit_rate": 0,
@@ -31922,13 +32022,13 @@
           "hp": 25.3801,
           "atk": 2.5921,
           "def": 1.2961,
-          "crit_rate": 0.0,
+          "crit_rate": 0,
           "move_speed": 98.4961,
           "crit_damage": 1.5,
-          "attack_range": 320.0,
+          "attack_range": 320,
           "attack_speed": 113.4001,
           "projectile_speed": 340,
-          "regen_percent_per_10s": 0.0
+          "regen_percent_per_10s": 0
         },
         "formula_version": 2,
         "growth_per_level": {
@@ -31936,7 +32036,7 @@
           "atk": 3.8161,
           "def": 1.8134,
           "move_speed": 0.0001,
-          "attack_range": 0.0,
+          "attack_range": 0,
           "attack_speed": 0.0001
         },
         "visual_definition_id": "iron_crossbowman",
@@ -32570,13 +32670,13 @@
           "hp": 119.7235,
           "atk": 3.5376,
           "def": 4.082,
-          "crit_rate": 0.0,
+          "crit_rate": 0,
           "move_speed": 126.2538,
           "crit_damage": 1.5,
-          "attack_range": 68.0,
+          "attack_range": 68,
           "attack_speed": 73.807,
           "projectile_speed": 340,
-          "regen_percent_per_10s": 0.0
+          "regen_percent_per_10s": 0
         },
         "formula_version": 2,
         "growth_per_level": {
@@ -32584,7 +32684,7 @@
           "atk": 5.2081,
           "def": 5.7112,
           "move_speed": 0.0004,
-          "attack_range": 0.0,
+          "attack_range": 0,
           "attack_speed": 0.0004
         },
         "visual_definition_id": "granite_colossus",
@@ -32710,7 +32810,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -32750,7 +32850,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -32812,7 +32912,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -32852,7 +32952,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -32914,7 +33014,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -32954,7 +33054,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -33907,9 +34007,9 @@
         },
         "profession_id": "mage",
         "base_attributes": {
-          "hp": 2600.0,
-          "atk": 200.0,
-          "def": 30.0,
+          "hp": 2600,
+          "atk": 200,
+          "def": 30,
           "crit_rate": 0,
           "move_speed": 118.3328,
           "crit_damage": 1.5,
@@ -35199,8 +35299,8 @@
         },
         "profession_id": "mage",
         "base_attributes": {
-          "hp": 2990.0,
-          "atk": 230.0,
+          "hp": 2990,
+          "atk": 230,
           "def": 34.5,
           "crit_rate": 0,
           "move_speed": 121.8829,
@@ -35845,7 +35945,7 @@
         },
         "profession_id": "tanker",
         "base_attributes": {
-          "hp": 9200.0,
+          "hp": 9200,
           "atk": 280.0778,
           "def": 92.2985,
           "crit_rate": 0,
@@ -36633,7 +36733,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -36673,7 +36773,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -36735,7 +36835,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -36775,7 +36875,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -36837,7 +36937,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -36877,7 +36977,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -37139,14 +37239,14 @@
         },
         "profession_id": "phap_tu",
         "base_attributes": {
-          "hp": 57000.0,
-          "atk": 648.0,
+          "hp": 57000,
+          "atk": 648,
           "def": 76.8,
           "crit_rate": 0,
           "move_speed": 103.5,
           "crit_damage": 1.5,
           "attack_range": 215,
-          "attack_speed": 30.0,
+          "attack_speed": 30,
           "projectile_speed": 340,
           "element_resist_pct": 2,
           "regen_percent_per_10s": 0
@@ -37160,7 +37260,7 @@
           "move_speed": 0,
           "crit_damage": 0,
           "attack_range": 0,
-          "attack_speed": 0.0,
+          "attack_speed": 0,
           "element_resist_pct": 0.104,
           "regen_percent_per_10s": 0
         },
@@ -37792,13 +37892,13 @@
           "hp": 129.3015,
           "atk": 3.8207,
           "def": 4.4087,
-          "crit_rate": 0.0,
+          "crit_rate": 0,
           "move_speed": 136.3542,
           "crit_damage": 1.5,
-          "attack_range": 170.0,
+          "attack_range": 170,
           "attack_speed": 79.7117,
           "projectile_speed": 320,
-          "regen_percent_per_10s": 0.0
+          "regen_percent_per_10s": 0
         },
         "formula_version": 2,
         "growth_per_level": {
@@ -37806,7 +37906,7 @@
           "atk": 5.6248,
           "def": 6.1682,
           "move_speed": 0.0005,
-          "attack_range": 0.0,
+          "attack_range": 0,
           "attack_speed": 0.0005
         },
         "visual_definition_id": "arc7_co_giap_long_te_fire"
@@ -38437,13 +38537,13 @@
           "hp": 55.9874,
           "atk": 2.6829,
           "def": 1.1666,
-          "crit_rate": 0.0,
+          "crit_rate": 0,
           "move_speed": 167.2153,
           "crit_damage": 1.5,
-          "attack_range": 70.0,
+          "attack_range": 70,
           "attack_speed": 61.2362,
           "projectile_speed": 320,
-          "regen_percent_per_10s": 0.0
+          "regen_percent_per_10s": 0
         },
         "formula_version": 2,
         "growth_per_level": {
@@ -38451,7 +38551,7 @@
           "atk": 3.9498,
           "def": 1.6322,
           "move_speed": 0.0002,
-          "attack_range": 0.0,
+          "attack_range": 0,
           "attack_speed": 0.0002
         },
         "visual_definition_id": "arc7_pha_son_cu_vien_fire"
@@ -39220,7 +39320,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -39260,7 +39360,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -39322,7 +39422,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -39362,7 +39462,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -39424,7 +39524,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -39464,7 +39564,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -39726,14 +39826,14 @@
         },
         "profession_id": "phap_tu",
         "base_attributes": {
-          "hp": 65550.0,
+          "hp": 65550,
           "atk": 745.2,
           "def": 88.32,
           "crit_rate": 0,
           "move_speed": 103.5,
           "crit_damage": 1.5,
           "attack_range": 215,
-          "attack_speed": 30.0,
+          "attack_speed": 30,
           "projectile_speed": 340,
           "element_resist_pct": 2,
           "regen_percent_per_10s": 0
@@ -39747,7 +39847,7 @@
           "move_speed": 0,
           "crit_damage": 0,
           "attack_range": 0,
-          "attack_speed": 0.0,
+          "attack_speed": 0,
           "element_resist_pct": 0.112,
           "regen_percent_per_10s": 0
         },
@@ -41025,13 +41125,13 @@
           "hp": 51.8401,
           "atk": 2.4841,
           "def": 1.0801,
-          "crit_rate": 0.0,
+          "crit_rate": 0,
           "move_speed": 154.8289,
           "crit_damage": 1.5,
-          "attack_range": 80.0,
+          "attack_range": 80,
           "attack_speed": 56.7001,
           "projectile_speed": 320,
-          "regen_percent_per_10s": 0.0
+          "regen_percent_per_10s": 0
         },
         "formula_version": 2,
         "growth_per_level": {
@@ -41039,7 +41139,7 @@
           "atk": 3.6571,
           "def": 1.5112,
           "move_speed": 0.0001,
-          "attack_range": 0.0,
+          "attack_range": 0,
           "attack_speed": 0.0001
         },
         "visual_definition_id": "arc7_loi_trao_hung_bi_fire"
@@ -41808,7 +41908,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -41848,7 +41948,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -41910,7 +42010,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -41950,7 +42050,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -42012,7 +42112,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -42052,7 +42152,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -42314,8 +42414,8 @@
         },
         "profession_id": "cuong_cong",
         "base_attributes": {
-          "hp": 43200.0,
-          "atk": 535.0,
+          "hp": 43200,
+          "atk": 535,
           "def": 61.75,
           "crit_rate": 0,
           "move_speed": 126.5,
@@ -42335,7 +42435,7 @@
           "move_speed": 0,
           "crit_damage": 0,
           "attack_range": 0,
-          "attack_speed": 0.0,
+          "attack_speed": 0,
           "element_resist_pct": 0.104,
           "regen_percent_per_10s": 0
         },
@@ -42459,7 +42559,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -42499,7 +42599,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -42561,7 +42661,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -42601,7 +42701,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -42663,7 +42763,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -42703,7 +42803,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -42987,7 +43087,7 @@
           "move_speed": 0,
           "crit_damage": 0,
           "attack_range": 0,
-          "attack_speed": 0.0,
+          "attack_speed": 0,
           "element_resist_pct": 0,
           "regen_percent_per_10s": 0
         },
@@ -43148,7 +43248,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -43188,7 +43288,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -43250,7 +43350,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -43290,7 +43390,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -43352,7 +43452,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -43392,7 +43492,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -43676,7 +43776,7 @@
           "move_speed": 0,
           "crit_damage": 0,
           "attack_range": 0,
-          "attack_speed": 0.0,
+          "attack_speed": 0,
           "element_resist_pct": 0,
           "regen_percent_per_10s": 0
         },
@@ -44345,13 +44445,13 @@
           "hp": 27.4106,
           "atk": 2.7996,
           "def": 1.3999,
-          "crit_rate": 0.0,
+          "crit_rate": 0,
           "move_speed": 106.3759,
           "crit_damage": 1.5,
-          "attack_range": 330.0,
+          "attack_range": 330,
           "attack_speed": 122.4722,
           "projectile_speed": 320,
-          "regen_percent_per_10s": 0.0
+          "regen_percent_per_10s": 0
         },
         "formula_version": 2,
         "growth_per_level": {
@@ -44359,7 +44459,7 @@
           "atk": 4.1215,
           "def": 1.9586,
           "move_speed": 0.0002,
-          "attack_range": 0.0,
+          "attack_range": 0,
           "attack_speed": 0.0002
         },
         "visual_definition_id": "arc7_doc_tich_man_ngac_fire"
@@ -44990,13 +45090,13 @@
           "hp": 29.6035,
           "atk": 3.0237,
           "def": 1.512,
-          "crit_rate": 0.0,
+          "crit_rate": 0,
           "move_speed": 114.8861,
           "crit_damage": 1.5,
-          "attack_range": 350.0,
+          "attack_range": 350,
           "attack_speed": 132.2701,
           "projectile_speed": 320,
-          "regen_percent_per_10s": 0.0
+          "regen_percent_per_10s": 0
         },
         "formula_version": 2,
         "growth_per_level": {
@@ -45004,7 +45104,7 @@
           "atk": 4.4513,
           "def": 2.1154,
           "move_speed": 0.0003,
-          "attack_range": 0.0,
+          "attack_range": 0,
           "attack_speed": 0.0003
         },
         "visual_definition_id": "arc7_man_cot_toan_nghe_fire"
@@ -45127,7 +45227,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -45167,7 +45267,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -45229,7 +45329,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -45269,7 +45369,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -45331,7 +45431,7 @@
               "from_level": 1
             },
             {
-              "factor": 1.0,
+              "factor": 1,
               "to_level": 20,
               "from_level": 11
             },
@@ -45371,7 +45471,7 @@
               "from_level": 81
             },
             {
-              "factor": 2.0,
+              "factor": 2,
               "to_level": 100,
               "from_level": 91
             },
@@ -45633,7 +45733,7 @@
         },
         "profession_id": "cuong_cong",
         "base_attributes": {
-          "hp": 49680.0,
+          "hp": 49680,
           "atk": 615.25,
           "def": 71.0125,
           "crit_rate": 0,
@@ -45654,7 +45754,7 @@
           "move_speed": 0,
           "crit_damage": 0,
           "attack_range": 0,
-          "attack_speed": 0.0,
+          "attack_speed": 0,
           "element_resist_pct": 0.112,
           "regen_percent_per_10s": 0
         },
@@ -46286,13 +46386,13 @@
           "hp": 26.4484,
           "atk": 5.8779,
           "def": 0.3678,
-          "crit_rate": 0.0,
+          "crit_rate": 0,
           "move_speed": 138.7053,
           "crit_damage": 1.5,
-          "attack_range": 195.0,
+          "attack_range": 195,
           "attack_speed": 74.569,
           "projectile_speed": 320,
-          "regen_percent_per_10s": 0.0
+          "regen_percent_per_10s": 0
         },
         "formula_version": 2,
         "growth_per_level": {
@@ -46300,7 +46400,7 @@
           "atk": 8.6532,
           "def": 0.5146,
           "move_speed": 0.0005,
-          "attack_range": 0.0,
+          "attack_range": 0,
           "attack_speed": 0.0005
         },
         "visual_definition_id": "arc7_huyen_lan_long_bao_fire"
@@ -46931,13 +47031,13 @@
           "hp": 28.5644,
           "atk": 6.3482,
           "def": 0.3973,
-          "crit_rate": 0.0,
+          "crit_rate": 0,
           "move_speed": 149.8018,
           "crit_damage": 1.5,
-          "attack_range": 65.0,
+          "attack_range": 65,
           "attack_speed": 80.5346,
           "projectile_speed": 320,
-          "regen_percent_per_10s": 0.0
+          "regen_percent_per_10s": 0
         },
         "formula_version": 2,
         "growth_per_level": {
@@ -46945,7 +47045,7 @@
           "atk": 9.3456,
           "def": 0.5559,
           "move_speed": 0.0006,
-          "attack_range": 0.0,
+          "attack_range": 0,
           "attack_speed": 0.0006
         },
         "visual_definition_id": "arc7_huyet_man_cuong_su_fire"

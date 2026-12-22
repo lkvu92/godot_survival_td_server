@@ -50,8 +50,8 @@
       "element": "water",
       "description": "Cực Hàn Băng Ý ngưng tụ thành đại trận lục giác dưới chân Thánh Nữ, tỏa hàn khí đóng băng địch quân và kích nổ mảnh băng lan tỏa khắp chiến trường.",
       "self_stats": {
-        "min_lv1": { "hp_pct": 5.0, "element_resist_pct": 4.0, "cooldown_reduction_pct": 3.0 },
-        "max_lv30": { "hp_pct": 25.0, "element_resist_pct": 18.0, "cooldown_reduction_pct": 12.0 }
+        "min_lv1": { "hp_pct": 5.0, "atk_pct": 3.0, "def_pct": 4.0, "element_resist_pct": 4.0, "cooldown_reduction_pct": 3.0 },
+        "max_lv30": { "hp_pct": 25.0, "atk_pct": 15.0, "def_pct": 20.0, "element_resist_pct": 18.0, "cooldown_reduction_pct": 12.0 }
       },
       "tier_effects": {
         "tier_1": {
@@ -86,8 +86,8 @@
       "element": "fire",
       "description": "Chu Tước Chân Hỏa trải rộng thành Hỏa Vực dưới chân Tiễn Tôn, khắc Hỏa Ấn tối đa 3 tầng khi trúng chiêu, thiêu rụi hộ giáp và hấp thu sinh lực địch.",
       "self_stats": {
-        "min_lv1": { "atk_pct": 6.0, "crit_rate": 0.03, "crit_damage": 0.10 },
-        "max_lv30": { "atk_pct": 28.0, "crit_rate": 0.12, "crit_damage": 0.35 }
+        "min_lv1": { "hp_pct": 3.0, "atk_pct": 6.0, "def_pct": 2.0, "crit_rate": 0.03, "crit_damage": 0.10 },
+        "max_lv30": { "hp_pct": 15.0, "atk_pct": 28.0, "def_pct": 10.0, "crit_rate": 0.12, "crit_damage": 0.35 }
       },
       "tier_effects": {
         "tier_1": {
@@ -134,8 +134,8 @@
       "element": "earth",
       "description": "Kiếm ý Thái Hư hóa thành Bát Quái Kiếm Đồ Hoàng Thổ, chấn lùi kẻ áp sát, triệu hồi Địa Kiếm xuyên giáp gây xuất huyết – choáng váng và cộng hưởng Vạn Kiếm Quy Tông.",
       "self_stats": {
-        "min_lv1": { "atk_pct": 5.0, "def_pct": 8.0, "defense_ignore_pct": 0.04 },
-        "max_lv30": { "atk_pct": 22.0, "def_pct": 30.0, "defense_ignore_pct": 0.15 }
+        "min_lv1": { "hp_pct": 4.0, "atk_pct": 5.0, "def_pct": 8.0, "defense_ignore_pct": 0.04 },
+        "max_lv30": { "hp_pct": 20.0, "atk_pct": 22.0, "def_pct": 30.0, "defense_ignore_pct": 0.15 }
       },
       "tier_effects": {
         "tier_1": {
@@ -169,8 +169,8 @@
       "element": "wood",
       "description": "U Minh Độc Chướng khuếch tán thành Cổ Trùng Ma Trận tím lục, tích tụ độc tố cộng hưởng U Độc Thu Tiêu, ăn mòn hộ giáp và kết tụ Khiên Độc hộ thân.",
       "self_stats": {
-        "min_lv1": { "attack_speed": 15.0, "move_speed_pct": 4.0, "dodge_rate": 0.04 },
-        "max_lv30": { "attack_speed": 65.0, "move_speed_pct": 15.0, "dodge_rate": 0.14 }
+        "min_lv1": { "hp_pct": 4.0, "atk_pct": 5.0, "def_pct": 2.0, "attack_speed": 15.0, "move_speed_pct": 4.0, "dodge_rate": 0.04 },
+        "max_lv30": { "hp_pct": 18.0, "atk_pct": 25.0, "def_pct": 10.0, "attack_speed": 65.0, "move_speed_pct": 15.0, "dodge_rate": 0.14 }
       },
       "tier_effects": {
         "tier_1": {
@@ -208,8 +208,8 @@
       "element": "metal",
       "description": "Phật Môn Pháp Nhãn Vạn Tự khai mở Kim Cương Phạm Trận, áp chế sát khí địch quân, giáng Phật Chung định thân đẩy lùi và thanh tẩy tà khí hộ thân.",
       "self_stats": {
-        "min_lv1": { "hp_pct": 6.0, "def_pct": 6.0, "persistent_damage_reduction": 0.03 },
-        "max_lv30": { "hp_pct": 28.0, "def_pct": 25.0, "persistent_damage_reduction": 0.12 }
+        "min_lv1": { "hp_pct": 6.0, "atk_pct": 2.0, "def_pct": 6.0, "persistent_damage_reduction": 0.03 },
+        "max_lv30": { "hp_pct": 28.0, "atk_pct": 10.0, "def_pct": 25.0, "persistent_damage_reduction": 0.12 }
       },
       "tier_effects": {
         "tier_1": {

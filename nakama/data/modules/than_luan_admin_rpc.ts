@@ -8,6 +8,8 @@ interface ThanLuanStats {
 	persistent_damage_reduction: number;
 	dot_damage_reduction: number;
 	control_duration_reduction: number;
+	crit_rate: number;
+	crit_damage: number;
 }
 
 interface ThanLuanLevelAdminRow {
@@ -71,6 +73,8 @@ function createThanLuanTables(nk: nkruntime.Nakama): void {
 			persistent_damage_reduction DOUBLE PRECISION NOT NULL DEFAULT 0 CHECK (persistent_damage_reduction >= 0 AND persistent_damage_reduction <= 0.95),
 			dot_damage_reduction DOUBLE PRECISION NOT NULL DEFAULT 0 CHECK (dot_damage_reduction >= 0 AND dot_damage_reduction <= 0.95),
 			control_duration_reduction DOUBLE PRECISION NOT NULL DEFAULT 0 CHECK (control_duration_reduction >= 0 AND control_duration_reduction <= 0.95),
+			crit_rate DOUBLE PRECISION NOT NULL DEFAULT 0 CHECK (crit_rate >= 0 AND crit_rate <= 1.0),
+			crit_damage DOUBLE PRECISION NOT NULL DEFAULT 0 CHECK (crit_damage >= 0 AND crit_damage <= 5.0),
 			updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 		)`,
 		[]
@@ -94,7 +98,8 @@ function tlReadAdminBundle(nk: nkruntime.Nakama): ThanLuanAdminBundle {
 	);
 	const lvlRows = nk.sqlQuery(
 		`SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials,
-			persistent_damage_reduction, dot_damage_reduction, control_duration_reduction
+			persistent_damage_reduction, dot_damage_reduction, control_duration_reduction,
+			crit_rate, crit_damage
 		 FROM game_than_luan_levels ORDER BY level ASC`,
 		[]
 	);
@@ -126,6 +131,8 @@ function tlReadAdminBundle(nk: nkruntime.Nakama): ThanLuanAdminBundle {
 						persistent_damage_reduction: Number(row.persistent_damage_reduction),
 						dot_damage_reduction: Number(row.dot_damage_reduction),
 						control_duration_reduction: Number(row.control_duration_reduction),
+						crit_rate: Number(row.crit_rate || 0),
+						crit_damage: Number(row.crit_damage || 0),
 					},
 				};
 			}),
@@ -172,6 +179,8 @@ function tlReadAdminBundle(nk: nkruntime.Nakama): ThanLuanAdminBundle {
 					persistent_damage_reduction: Number(stats.persistent_damage_reduction || 0),
 					dot_damage_reduction: Number(stats.dot_damage_reduction || 0),
 					control_duration_reduction: Number(stats.control_duration_reduction || 0),
+					crit_rate: Number(stats.crit_rate || 0),
+					crit_damage: Number(stats.crit_damage || 0),
 				},
 			};
 		}),
@@ -244,6 +253,14 @@ function tlValidateAdminPayload(input: unknown): string {
 			if (!Number.isFinite(val) || val < 0 || val > 0.95) {
 				return prefix + `Chỉ số ${k} phải nằm trong khoảng 0 .. 0.95 (tối đa 95%)`;
 			}
+		}
+		const critRate = stats.crit_rate === undefined ? 0 : Number(stats.crit_rate);
+		if (!Number.isFinite(critRate) || critRate < 0 || critRate > 1.0) {
+			return prefix + "Chỉ số crit_rate phải nằm trong khoảng 0 .. 1.0 (tối đa 100%)";
+		}
+		const critDmg = stats.crit_damage === undefined ? 0 : Number(stats.crit_damage);
+		if (!Number.isFinite(critDmg) || critDmg < 0 || critDmg > 5.0) {
+			return prefix + "Chỉ số crit_damage phải nằm trong khoảng 0 .. 5.0 (tối đa 500%)";
 		}
 	}
 
