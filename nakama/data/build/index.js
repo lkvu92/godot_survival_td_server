@@ -27330,7 +27330,32 @@ function readEnlightenmentScore(nk, userId, profile) {
   const thanLuan = Number(cpObject(profile.than_luan).level || 0);
   if (!Number.isSafeInteger(thanLuan) || thanLuan < 0 || thanLuan > Number(thanConfig.max_level))
     throw new Error("Invalid Than Luan progress");
-  return { score: spiritRoots + meridianNodes + thanLuan, spirit_roots: spiritRoots, meridian_nodes: meridianNodes, than_luan: thanLuan };
+  let heroDomains = 0;
+  const domainContainer = cpObject(profile.hero_domains);
+  const domainHeroes = cpObject(domainContainer.heroes);
+  const domainBundle = typeof hdReadBundle === "function" ? hdReadBundle(nk) : null;
+  const domainBundleValid = Boolean(domainBundle && (typeof hdValidateBundle !== "function" || !hdValidateBundle(domainBundle)));
+  const domainMaxLevel = domainBundleValid ? Number(domainBundle.config.max_level || 30) : 30;
+  const validKitIds = domainBundleValid && Array.isArray(domainBundle.kits) ? domainBundle.kits.reduce((acc, kit) => {
+    const hid = String(kit && kit.hero_id || "");
+    if (hid) acc[hid] = true;
+    return acc;
+  }, {}) : null;
+  for (const heroId of Object.keys(domainHeroes)) {
+    if (validKitIds && !validKitIds[heroId]) continue;
+    const entry = cpObject(domainHeroes[heroId]);
+    const level = Number(Object.prototype.hasOwnProperty.call(entry, "level") ? entry.level : 0);
+    if (!Number.isSafeInteger(level) || level < 0 || level > domainMaxLevel)
+      throw new Error("Invalid hero domain progress");
+    heroDomains += level;
+  }
+  return {
+    score: spiritRoots + meridianNodes + thanLuan + heroDomains,
+    spirit_roots: spiritRoots,
+    meridian_nodes: meridianNodes,
+    than_luan: thanLuan,
+    hero_domains: heroDomains
+  };
 }
 function previousEnlightenmentScore(nk, userId, current, progressDelta) {
   try {
@@ -27450,7 +27475,12 @@ function writePlayerLeaderboardRecords(nk, userId, profile, displayName, weeklyA
     power_version: power.version,
     power_hero_id: power.hero_id
   };
-  metadata.enlightenment_detail = { spirit_roots: enlightenment.spirit_roots, meridian_nodes: enlightenment.meridian_nodes, than_luan: enlightenment.than_luan };
+  metadata.enlightenment_detail = {
+    spirit_roots: enlightenment.spirit_roots,
+    meridian_nodes: enlightenment.meridian_nodes,
+    than_luan: enlightenment.than_luan,
+    hero_domains: enlightenment.hero_domains
+  };
   nk.leaderboardRecordWrite("cultivation_realm", userId, name, level, 0, metadata);
   nk.leaderboardRecordWrite("campaign_stage", userId, name, highestStage, 0, metadata);
   nk.leaderboardRecordWrite("combat_power_v2", userId, name, combatPower, 0, metadata);

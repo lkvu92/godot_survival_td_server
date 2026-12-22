@@ -17,17 +17,17 @@
     "actual_settlement_executes_cultivation_level_unlock_and_stage_completion_without_live_roadmap_queries_or_roadmap_mocks"
   ],
   "source_sha256": {
-    "nakama/data/modules/build/resource_rpc.js": "dc2ee1063f7af3939a22fa64af2f2af497739c4b5cd9fba24126ec20e3b2812a",
-    "nakama/data/modules/build/progression_rpc.js": "534fc34e32539f191304cc87c7dc31f29802c211017bd679eb1b075c0c349130",
+    "nakama/data/modules/build/resource_rpc.js": "bba62e348e114c3ef0d17b6c60712c4e1ff650347d42743d93fc7b971200963f",
+    "nakama/data/modules/build/progression_rpc.js": "43d964ef88ad0e82917c40bdd24bedc9e045c723a0862f0433c341bbbcf15fd4",
     "nakama/data/modules/build/config_rpc.js": "7507931332139badca38e29785badac20958baf28d0c3a88cf1494a54b110a33",
     "nakama/data/modules/build/spirit_root_rpc.js": "2df2eb176603f2c97edb8a6a1f93cd5bf9674b4dfadcc4939b621900dad4f801",
-    "nakama/data/modules/build/combat_power.js": "d92672b00415f2e40d080d68d4fe3f6080e49cc88235f11a899f43ea6b4d09b0",
+    "nakama/data/modules/build/combat_power.js": "3f2aa837bb9ec2437ede2ec68c2582523614278d7139d67b741c21e87bedd4dc",
     "nakama/data/modules/build/enemy_catalog_rpc.js": "29836704319c6cc60bb12b48366d1af7ca4933fe5d1cd657b52ae904f48b4678",
     "nakama/data/modules/build/sweep_rpc.js": "2c96a78ec418123392eeda903b1e0ec0309b5752d10b62fe0557f45208149584",
-    "nakama/data/modules/progression_rpc.ts": "0e7b27c066ac1b9e6e2b1049285306e7089a075af12eb7b0737319bfb872fa3d",
+    "nakama/data/modules/progression_rpc.ts": "550b556607057f0640eab7c4523665ddc34e174f2e9d835000875c918068c6aa",
     "tests/test_logging_campaign_settlement_growth.cjs": "82b46f2b4a098cb0df9164f0cede864c22b2fa8805ffb697c91cb2fa49f4d898",
     "tests/fixtures/c277_campaign_snapshot.cjs": "4fe4e5342b3e626ab2be7c98ecfa014bcf79a87829a2f27fd0d92b5256428f5d",
     "tests/fixtures/c277_campaign_loadout.cjs": "89ef1eb86868d58fda1e9e4acbf5a540864116f1949e874c8f582e7b551bb85d",
-    "data/progression.json": "8eef3acdfeeb8fbbbaf5357242d9703761aa032f0e621fc6b30270df8c3df8e2"
+    "data/progression.json": "52d64d7dc0cebd962fa14be2ea16232c55c44b2118ccec5564f3cbaf99023b43"
   }
 }

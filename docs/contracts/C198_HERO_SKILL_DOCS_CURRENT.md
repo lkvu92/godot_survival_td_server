@@ -1,6 +1,6 @@
 # C198 Current hero skill documentation
 
-Version: 1.1.0
+Version: 1.2.1
 Status: ACTIVE
 
 ## Current source alignment (2026-11-24)
@@ -44,3 +44,10 @@ static suites. Source hashes before/after must prove no gameplay edits.
 
 Validation: PASS both complete repository static suites; checked40 skill sections (20 mirrored), every configured stat row and source fingerprint,54 relative page/source links, referenced PNG existence, revised contract/registry versions and unchanged gameplay source hashes. At documentation1.0.0, C197 awaited the HP curve; resolved by1.0.1. Gate score9/10. Documentation-only task complete; no seed/publication/deployment.
 
+
+## Changelog
+
+| Version | Change |
+| --- | --- |
+| 1.2.0 | 2026-12-22. S1 bolts travel straight after launch, including split arrows. H3 recall keeps dodge and haste. H4 darts grant 0.8% HP each capped at 20–40%. H4 S4 and H5 S2 pull without a final push. Lotus grants haste for three distinct hits. H5 S3 range and S4 target_radius use 800–950 px. try_cast rejects missing targets before consumption. Existing authenticated skills snapshot, no new RPC or offline fallback. |
+| 1.2.1 | H5 S2 final wave adds 25–45% ATK per target in range, replacing haste. No minimum enemy count. |

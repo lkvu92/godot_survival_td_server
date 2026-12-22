@@ -1,0 +1,73 @@
+{
+  "retired_keys": {
+    "v0_344_text": {
+      "rows": 30000,
+      "heap_bytes": 6643712,
+      "index_bytes": 4186112,
+      "total_bytes": 10870784,
+      "bytes_per_key": 362.36,
+      "insert_ms": 298.0,
+      "lookup_2k_ms": 12.47
+    },
+    "v1_p311_compact": {
+      "rows": 30000,
+      "heap_bytes": 5021696,
+      "index_bytes": 4186112,
+      "total_bytes": 9248768,
+      "bytes_per_key": 308.29,
+      "insert_ms": 184.5,
+      "lookup_2k_ms": 8.07
+    },
+    "v2_p314_binary_sha256": {
+      "rows": 30000,
+      "heap_bytes": 3768320,
+      "index_bytes": 2383872,
+      "total_bytes": 6193152,
+      "bytes_per_key": 206.44,
+      "insert_ms": 6132.6,
+      "lookup_2k_ms": 8.19,
+      "savings_vs_344_pct": 43.03,
+      "savings_vs_p311_pct": 33.04,
+      "replay_and_rollback_verified": true
+    },
+    "v2b_monthly_partitioned": {
+      "rows": 30000,
+      "partitions": 13,
+      "heap_bytes": 4046848,
+      "index_bytes": 2400256,
+      "total_bytes": 6979584,
+      "bytes_per_key": 232.65,
+      "savings_vs_344_pct": 35.8
+    }
+  },
+  "ledger_p35_index": {
+    "rows": 40000,
+    "partitions": 20,
+    "index_bytes_before": 7643136,
+    "index_bytes_after": 7643136,
+    "index_reduction_pct": 0.0,
+    "rollback_verified": true
+  },
+  "slim_payloads": {
+    "attribution": {
+      "rows": 10000,
+      "verbose_bytes": 6422528,
+      "slim_bytes": 3293184,
+      "disk_reduction_pct": 48.72,
+      "wal_verbose_bytes": 7015080,
+      "wal_slim_bytes": 3878232,
+      "wal_reduction_pct": 44.72
+    },
+    "receipt_app_slim": {
+      "rows": 2000,
+      "verbose_bytes": 2490368,
+      "slim_bytes": 860160,
+      "disk_reduction_pct": 65.46,
+      "wal_verbose_bytes": 2355960,
+      "wal_slim_bytes": 928536,
+      "wal_reduction_pct": 60.59,
+      "read_2k_verbose_ms": 33.6,
+      "read_2k_slim_ms": 15.06
+    }
+  }
+}

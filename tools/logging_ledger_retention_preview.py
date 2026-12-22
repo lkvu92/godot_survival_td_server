@@ -36,9 +36,17 @@ SELECT count(*) AS rows,
  count(*) FILTER (WHERE l.exported_at IS NULL OR b.status IS DISTINCT FROM 'marked'
     OR b.verified_at IS NULL OR b.marked_at IS NULL
     OR b.object_key IS NULL OR b.file_sha256 IS NULL) AS unverified_rows,
- count(*) FILTER (WHERE m.batch_id IS DISTINCT FROM l.export_batch_id
+ count(*) FILTER (WHERE (
+    m.batch_id IS DISTINCT FROM l.export_batch_id
     OR m.batch_id IS NULL OR m.payload_text IS DISTINCT FROM
-       log_economy.ledger_archive_payload(to_jsonb(l))::text) AS invalid_member_rows,
+       log_economy.ledger_archive_payload(to_jsonb(l))::text
+   ) AND NOT (
+    m.batch_id IS NULL AND EXISTS (
+     SELECT 1 FROM log_economy.resource_member_retired_day rd
+     JOIN log_economy.resource_archive_day ad ON ad.op_date=rd.op_date AND ad.revision_id=rd.revision_id
+     WHERE rd.op_date=l.op_date
+    )
+   )) AS invalid_member_rows,
  count(*) FILTER (WHERE NOT EXISTS (
     SELECT 1 FROM log_economy.resource_archive_groups g
     WHERE g.op_date=l.op_date AND l.export_batch_id=ANY(g.source_batches)
@@ -78,18 +86,48 @@ def verify_archive(connection, store, prefix, start, end, max_bytes):
             FROM log_economy.resource_export_member
             WHERE batch_id=ANY(%s::uuid[]) AND op_date=%s
         """,(batches,group['op_date'])).fetchone()
-        if summary['rows']!=group['row_count']:
-            raise ExportError('retention_archive_member_count')
-        if summary['rows']>25000 or summary['bytes']>max_bytes:
-            raise ExportError('retention_member_budget')
-        expected = {
-            identity(member): (member['payload_text'],member['payload_sha256'])
-            for member in connection.execute("""
-                SELECT op_date,operation_id,entry_no,payload_text,payload_sha256
-                FROM log_economy.resource_export_member
-                WHERE batch_id=ANY(%s::uuid[]) AND op_date=%s
-            """,(batches,group['op_date']))
-        }
+        members_retired = (
+            summary['rows'] == 0
+            and group['group_id'].startswith('compact:')
+            and connection.execute("""
+                SELECT EXISTS(
+                    SELECT 1 FROM log_economy.resource_member_retired_day rd
+                    JOIN log_economy.resource_archive_day ad
+                      ON ad.op_date=rd.op_date AND ad.revision_id=rd.revision_id
+                    WHERE rd.op_date=%s
+                ) AS ok
+            """, (group['op_date'],)).fetchone()['ok']
+        )
+        if members_retired:
+            # Verify hot resource_ledger rows directly byte-for-byte against the compacted S3 Parquet.
+            ledger_rows = connection.execute("""
+                SELECT l.op_date, l.operation_id, l.entry_no,
+                       log_economy.ledger_archive_payload(to_jsonb(l))::text AS payload_text,
+                       encode(sha256(convert_to(log_economy.ledger_archive_payload(to_jsonb(l))::text,'UTF8')),'hex') AS payload_sha256
+                FROM log_economy.resource_ledger l
+                WHERE l.export_batch_id=ANY(%s::uuid[]) AND l.op_date=%s
+            """, (batches, group['op_date'])).fetchall()
+            if len(ledger_rows) != group['row_count']:
+                raise ExportError('retention_archive_member_count')
+            if len(ledger_rows) > 25000 or sum(len(r['payload_text'].encode('utf-8')) for r in ledger_rows) > max_bytes:
+                raise ExportError('retention_member_budget')
+            expected = {
+                identity(member): (member['payload_text'], member['payload_sha256'])
+                for member in ledger_rows
+            }
+        else:
+            if summary['rows']!=group['row_count']:
+                raise ExportError('retention_archive_member_count')
+            if summary['rows']>25000 or summary['bytes']>max_bytes:
+                raise ExportError('retention_member_budget')
+            expected = {
+                identity(member): (member['payload_text'],member['payload_sha256'])
+                for member in connection.execute("""
+                    SELECT op_date,operation_id,entry_no,payload_text,payload_sha256
+                    FROM log_economy.resource_export_member
+                    WHERE batch_id=ANY(%s::uuid[]) AND op_date=%s
+                """,(batches,group['op_date']))
+            }
         for obj in group['objects']:
             key = obj['object_key']
             if not key.startswith(prefix.rstrip('/')+'/'):

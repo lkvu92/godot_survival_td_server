@@ -17,9 +17,79 @@ from logging_compression_worker import Guard, Deferred
 from logging_regulatory_export_worker import _read_s3_parquet_rows
 
 
-def run(db, client, bucket, guard, *, apply=False, retention_days=60, after=None):
-    if retention_days < 60 or not db.autocommit:
+def run(
+    db,
+    client,
+    bucket,
+    guard,
+    *,
+    apply=False,
+    retention_days=60,
+    after=None,
+    max_days=1,
+    prune_compacted_members=False,
+    member_grace_days=7,
+):
+    if retention_days < 60 or not db.autocommit or not 1 <= max_days <= 14 or member_grace_days < 7:
         raise ValueError("retention or transaction mode")
+    if max_days == 1 and not prune_compacted_members:
+        return _run_single(
+            db,
+            client,
+            bucket,
+            guard,
+            apply=apply,
+            retention_days=retention_days,
+            after=after,
+            prune_compacted_members=False,
+            member_grace_days=member_grace_days,
+        )
+    days_processed = []
+    total_removed = 0
+    total_members = 0
+    cursor = after
+    last_status = "PASS"
+    for _ in range(max_days):
+        step = _run_single(
+            db,
+            client,
+            bucket,
+            guard,
+            apply=apply,
+            retention_days=retention_days,
+            after=cursor,
+            prune_compacted_members=prune_compacted_members,
+            member_grace_days=member_grace_days,
+        )
+        last_status = step["status"]
+        total_removed += step["removed"]
+        total_members += step["members"]
+        if step["day"]:
+            days_processed.append(step["day"])
+            cursor = step["day"]
+        if last_status in ("BUSY", "STANDBY", "HELD", "PREVIEW") or not step["day"]:
+            break
+    return dict(
+        day=days_processed[-1] if days_processed else None,
+        days=days_processed,
+        removed=total_removed,
+        members=total_members,
+        status=last_status,
+    )
+
+
+def _run_single(
+    db,
+    client,
+    bucket,
+    guard,
+    *,
+    apply=False,
+    retention_days=60,
+    after=None,
+    prune_compacted_members=False,
+    member_grace_days=7,
+):
     with db.transaction():
         db.execute("SET LOCAL TIME ZONE 'UTC'")
         db.execute("SET LOCAL lock_timeout='2s'")
@@ -75,11 +145,20 @@ def run(db, client, bucket, guard, *, apply=False, retention_days=60, after=None
             result["removed"] = retire_batches(
                 db, details, operations, retention_days, restricted=True
             )
-        result["members"] = db.execute(
-            """
-            SELECT log_economy.prune_retired_export_members(
-              (clock_timestamp() AT TIME ZONE 'UTC')::date-7,5000) result"""
-        ).fetchone()["result"]["deleted_rows"]
+        if prune_compacted_members:
+            result["members"] = db.execute(
+                """
+                SELECT log_economy.prune_compacted_export_members(
+                  (clock_timestamp() AT TIME ZONE 'UTC')::date - %s::int, 5000) result""",
+                (member_grace_days,),
+            ).fetchone()["result"]["deleted_rows"]
+        else:
+            result["members"] = db.execute(
+                """
+                SELECT log_economy.prune_retired_export_members(
+                  (clock_timestamp() AT TIME ZONE 'UTC')::date - %s::int, 5000) result""",
+                (member_grace_days,),
+            ).fetchone()["result"]["deleted_rows"]
         return dict(
             result, status="RETAINED" if day and not result["removed"] else "PASS"
         )
@@ -111,6 +190,9 @@ def main():
             apply=os.getenv("C277_RETIRE_ATTRIBUTION") == "1",
             retention_days=int(os.getenv("C277_RETENTION_DAYS", "60")),
             after=os.getenv("C277_AFTER_DAY") or None,
+            max_days=int(os.getenv("C277_RETENTION_MAX_DAYS_PER_RUN", "1")),
+            prune_compacted_members=os.getenv("C277_PRUNE_COMPACTED_MEMBERS") == "1",
+            member_grace_days=int(os.getenv("C277_EXPORT_MEMBER_PRUNE_DAYS", "7")),
         )
 
 

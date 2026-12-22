@@ -1,6 +1,6 @@
 # C306 — Arc 8–10 resilience and released power
 
-Version: 0.3.2 | Status: IN_PROGRESS | Updated: 2026-12-15
+Version: 0.3.3 | Status: IN_PROGRESS | Updated: 2026-12-22
 
 ## Authority and transport
 
@@ -43,3 +43,4 @@ Add one shared neutral native enemy_trait skill boss_elemental_resistance (Ma Th
 | 0.3.0 | 2026-12-08 | Add explicit boss resistance passive at Arc8 +25, Arc9 +30, Arc10 +40 percentage points. |
 | 0.3.1 | 2026-12-14 | Blink toward the hero for the Arc 10 assassin. Preserve the threshold, charges and protection window. |
 | 0.3.2 | 2026-12-15 | Regression fixture composes C306 with subsequent C239 v1.8.0 growth and boss speed and the current campaign Balance X bands. Preserve all authored fields, passive behavior and runtime contracts. |
+| 0.3.3 | 2026-12-22 | Regression fixture composes the subsequent published 2026-12-19 (`ATK x1.10`) and C310 2026-12-20 (`creep ATK x1.15`, `boss ATK x1.25`, 4-decimal rounded) ATK growth passes across all 7 Arc 8 species while keeping the historical pre-C306 baseline and authored seed data unchanged. |

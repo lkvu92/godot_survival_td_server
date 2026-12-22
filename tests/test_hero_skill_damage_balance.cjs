@@ -199,7 +199,7 @@ for(const level of seal.levels) {
 }
 console.log(`PASS hero damage balance: ${Object.keys(curves).length} skills, ${components} ATK curves, two DOT curves; retained direct/secondary curves; C010 three sound waves, 30%/0.2s stun and nine-frame sheets`);
 
-assert.deepEqual(index.hero_5_skill_3.levels.map(l=>l.stats.range),[1920, 1920, 1920, 1920, 1920]);
+assert.deepEqual(index.hero_5_skill_3.levels.map(l=>l.stats.range),[800, 840, 875, 915, 950]);
 
 assert.deepEqual(index.hero_5_skill_3.levels.map(l=>l.stats.radius),[145, 155, 165, 175, 185]);
 

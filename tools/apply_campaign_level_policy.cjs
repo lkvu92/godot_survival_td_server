@@ -17,9 +17,10 @@ for (const arc of arcs) {
     const rows = stages.filter(stage => stage.arc_id === arc.id);
     assert.equal(rows.length, 10, arc.id);
     for (const stage of rows) {
-        stage.level = stageLevel(range[0], Number(stage.order));
+        const reqLevel = gateLevel(range[1], Number(stage.order));
+        stage.level = reqLevel;
         stage.stage_rules ||= {};
-        stage.stage_rules.required_user_level = gateLevel(range[1], Number(stage.order));
+        stage.stage_rules.required_user_level = reqLevel;
     }
 }
 write('arcs', arcs);
@@ -33,9 +34,9 @@ maUyen.arc.level_min = range[0];
 maUyen.arc.level_max = range[1];
 for (const stage of maUyen.stages) {
     const number = Number(stage.order);
-    const level = stageLevel(range, number);
+    const level = number === 10 ? range[1] : range[0] + Math.floor((number - 1) / 2);
     stage.level = level;
-    stage.stage_rules.required_user_level = number === 10 ? range[1] : range[0] + Math.floor((number - 1) / 2);
+    stage.stage_rules.required_user_level = level;
     for (const wave of stage.waves) {
         for (const entry of wave.entries) {
             entry.level = level;

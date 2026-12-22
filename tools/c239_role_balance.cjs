@@ -21,7 +21,7 @@ function apply(migration){
  const range=arcs[migration.arc_id];if(!range)throw Error('Unknown arc '+migration.arc_id);
  for(const stage of migration.stages){
   const number=Number(stage.order);if(!Number.isInteger(number)||number<1||number>10)throw Error('Invalid stage order '+stage.id);
-  stage.level=stageLevel(range[0],number);stage.stage_rules.required_user_level=gateLevel(range[1],number);
+  const reqLevel=gateLevel(range[1],number);stage.level=reqLevel;stage.stage_rules.required_user_level=reqLevel;
   for(const wave of stage.waves){
    for(const e of wave.entries){
     const level=stage.level;

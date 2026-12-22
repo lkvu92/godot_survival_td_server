@@ -28,11 +28,15 @@ const bands=[0.75,0.85,1.15,1.25,1.4].map((factor,i)=>({
 }));
 const arc8=ts.filter(t=>t.arc===8);
 assert.deepEqual(arc8.map(t=>t.id).sort(),Object.keys(baseline).sort());
+const round4=v=>Number(Math.round(Number(v.toFixed(10))*10000)/10000);
 for(const t of arc8){
  const expected=scale(baseline[t.id],8);
  for(const [stat,factor] of [['hp',1.30],['atk',1.15],['def',1.15]]){
   expected.growth_per_level[stat]=Number((expected.growth_per_level[stat]*factor).toFixed(6));
  }
+ // Compose subsequent published ATK growth passes (2026-12-19 x1.10 and C310 2026-12-20 creep x1.15 / boss x1.25, 4-decimal rounded).
+ const atkAfter20261219=round4(round4(expected.growth_per_level.atk)*1.10);
+ expected.growth_per_level.atk=round4(atkAfter20261219*(expected.role==='boss'?1.25:1.15));
  if(expected.role==='boss'){
   expected.base_attributes.move_speed=Number((expected.base_attributes.move_speed*1.15).toFixed(6));
  }

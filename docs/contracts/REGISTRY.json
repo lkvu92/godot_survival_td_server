@@ -93,9 +93,9 @@
     },
     {
       "id": "C300_ENLIGHTENMENT_LEADERBOARD",
-      "version": "1.0.0",
-      "status": "IMPLEMENTING",
-      "updated_at": "2026-12-07",
+      "version": "1.1.0",
+      "status": "ACTIVE",
+      "updated_at": "2026-12-22",
       "contract_file": "docs/contracts/C300_ENLIGHTENMENT_LEADERBOARD.md"
     },
     {
@@ -149,10 +149,10 @@
     },
     {
       "id": "C277_LOG_SANITY_QUERY",
-      "version": "1.189.0",
+      "version": "1.191.0",
       "status": "IN_PROGRESS",
       "contract_file": "docs/contracts/C277_LOG_SANITY_QUERY.md",
-      "updated_at": "2026-12-21"
+      "updated_at": "2026-12-22"
     },
     {
       "id": "C276_CONTROLLED_DB_FAILBACK",
@@ -501,9 +501,9 @@
     },
     {
       "id": "C198_HERO_SKILL_DOCS_CURRENT",
-      "version": "1.1.0",
+      "version": "1.2.1",
       "status": "ACTIVE",
-      "updated_at": "2026-12-16",
+      "updated_at": "2026-12-22",
       "contract_file": "docs/contracts/C198_HERO_SKILL_DOCS_CURRENT.md"
     },
     {
@@ -627,9 +627,9 @@
     },
     {
       "id": "C178_THAN_LUAN",
-      "version": "2.3.2",
+      "version": "2.4.2",
       "status": "ACTIVE",
-      "updated_at": "2026-12-14",
+      "updated_at": "2026-12-22",
       "contract_file": "docs/contracts/C178_THAN_LUAN.md"
     },
     {
@@ -1097,9 +1097,9 @@
     },
     {
       "id": "C306_LATE_ARC_RESILIENCE",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "status": "IN_PROGRESS",
-      "updated_at": "2026-12-15",
+      "updated_at": "2026-12-22",
       "contract_file": "docs/contracts/C306_LATE_ARC_RESILIENCE.md"
     }
   ],

@@ -87,16 +87,18 @@ def review(x, expected=EXPECTED):
     )
 
 
-def audit(data, monitor, expected=EXPECTED):
+def audit(data, monitor, expected=EXPECTED, expected_runtime=None):
     errors = []
     if [r["ws"] for r in data["result"]] != list(expected):
         errors.append("tiers")
-    if (
-        data["runtime"]
-        != hashlib.sha256(
+    target_runtime = (
+        expected_runtime
+        if expected_runtime is not None
+        else hashlib.sha256(
             (ROOT / "nakama/data/build/index.js").read_bytes()
         ).hexdigest()
-    ):
+    )
+    if data["runtime"] != target_runtime:
         errors.append("build mismatch")
     if (
         data["maintenance_failed"]

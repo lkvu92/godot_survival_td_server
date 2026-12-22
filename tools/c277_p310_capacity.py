@@ -141,9 +141,10 @@ def simulate(r, peak, hours, eligible, down, ratios, wal_pair, days=MONTHS[-1], 
         ssd = (db + 10 * 2**30 / GB + 2 + down * wal) * 1.25
         versions = [(expiry, size) for expiry, size in versions if expiry > d]
         if (d - 1) % full_interval == 0:
-            chains.append([db * ratios["full"], 0])
+            chains.append([db * ratios["full"], ratios.get("full_metadata_bytes", 0) / GB])
         else:
             chains[-1][1] += chains[-1][0] * ratios["incr"]
+            chains[-1][1] += ratios.get("incr_metadata_bytes", 0) / GB
         # Include the new full before expiry, and a day of lifecycle lag.
         if len(chains) > 2:
             versions.append((d + version_window, sum(chains.pop(0))))

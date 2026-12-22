@@ -39,7 +39,7 @@ battleRow.stats.persistent_damage_reduction=999;
 assert.notEqual(activeConfig.than_luan.levels[19].stats.persistent_damage_reduction,999);
 assert.equal(Object.keys(fn('thanLuanBattleSnapshot')({level:29,than_luan:{level:50}},activeConfig.than_luan)).length,0);
 const openingCost=progression.than_luan.levels[1].cost;
-assert.deepEqual(openingCost,{item_id:'law_fragment_low',quantity:4,gold:14});
+assert.deepEqual(openingCost,{item_id:'law_fragment_low',quantity:4,gold:14000});
 let nk=scoped();setup(nk);
 assert(invoke('getThanLuanState',nk).success);assert.equal(read(nk).value.than_luan.level,1);
 const saved=copy([...db]);invoke('getThanLuanState',nk);assert.deepEqual([...db],saved,'Reconcile is idempotent');

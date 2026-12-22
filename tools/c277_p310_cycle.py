@@ -50,14 +50,22 @@ def transfer(cid, s3):
     return len(copy)
 
 
-def cycle(db, cid, node, url, key, s3, block):
+def cycle(db, cid, node, url, key, s3, block, interval=7):
+    last = 3 * interval
     q = db.execute
-    user = bench.provision_virtual_user(1, [url], key)
+    for attempt in range(4):
+        try:
+            user = bench.provision_virtual_user(1, [url], key)
+            break
+        except RuntimeError as exc:
+            if "HTTP_503" not in str(exc) or attempt == 3:
+                raise
+            time.sleep(1)
     bench.setup(db, user, 60, "p310_seed")
     bench.play(db, url, user, "warm310_0_1", [])
-    live.fixtures(db, 21)
+    live.fixtures(db, last)
     days, old, stale = [], {}, []
-    for day in range(22):
+    for day in range(last + 1):
         t = time.monotonic()
         lsn = q("select pg_current_wal_insert_lsn()::text").fetchone()[0]
         events = []
@@ -69,7 +77,7 @@ def cycle(db, cid, node, url, key, s3, block):
             raise RuntimeError("replay count")
         # Skip day 7 and drain both days on day 8. One closed cohort per export.
         exports = []
-        for _ in range(0 if day in (7, 21) else 2 if day == 8 else 1):
+        for _ in range(0 if day in (interval, last) else 2 if day == interval + 1 else 1):
             exports.append(live.archive(db, s3, 20))
         wal = int(
             q(
@@ -77,9 +85,9 @@ def cycle(db, cid, node, url, key, s3, block):
             ).fetchone()[0]
         )
         size = q("select pg_database_size(current_database())").fetchone()[0]
-        job = live.backup(cid, "full" if day % 7 == 0 else "incr")
+        job = live.backup(cid, "full" if day % interval == 0 else "incr")
         chain = json.loads(live.shell(cid, "back --output=json info"))[0]["backup"]
-        if sum(b["type"] == "full" for b in chain) != min(2, day // 7 + 1) or any(
+        if sum(b["type"] == "full" for b in chain) != min(2, day // interval + 1) or any(
             b.get("error") for b in chain
         ):
             raise RuntimeError("chain expiry")
@@ -109,8 +117,8 @@ def cycle(db, cid, node, url, key, s3, block):
         days.append(row)
         print(day, job["kind"], job["bytes"], len(chain), exports, flush=True)
         OUT.with_suffix(".pending.json").write_text(json.dumps(days, indent=2))
-    verified = live.verify(db, s3, 21)
-    if sum(d["sweeps"] for d in days) != 22:
+    verified = live.verify(db, s3, last)
+    if sum(d["sweeps"] for d in days) != last + 1:
         raise RuntimeError("sweep count")
     dr = {}
 
@@ -148,12 +156,19 @@ if __name__ == "__main__":
         action="store_true",
         help="P3.11 block with history only for retained backups",
     )
+    parser.add_argument("--eight-day", action="store_true")
     args = parser.parse_args()
+    if args.eight_day:
+        args.active_history = True
     block = args.block or args.active_history
     if block:
         OUT = OUT.with_name("C277_P310_BLOCK.json")
     if args.active_history:
         OUT = OUT.with_name("C277_P311_BLOCK.json")
+    if args.eight_day:
+        OUT = OUT.with_name("C277_P313_CYCLE8.json")
+        if OUT.exists():
+            raise FileExistsError(OUT)
     bench.EXTENDED = True
     seed = mock_seed()
     with live.store() as (s3, sid):
@@ -169,7 +184,7 @@ if __name__ == "__main__":
                 db,
                 cid,
                 seed,
-                lambda *args: cycle(*args, s3, block),
+                lambda *params: cycle(*params, s3, block, 8 if args.eight_day else 7),
                 instrument=lambda path: configure(db, path, raw=True),
                 prewarm_stage=bench.STAGE,
                 pooled=True,
@@ -178,7 +193,7 @@ if __name__ == "__main__":
         live.main(
             run,
             OUT,
-            "P3.11 block + active history"
+            "P3.13 full every 8 logical days" if args.eight_day else "P3.11 block + active history"
             if args.active_history
             else "P3.10 weekly full, daily incremental, local DR, block=" + str(block),
             live.ARGS,

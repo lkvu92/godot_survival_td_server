@@ -39,10 +39,6 @@ function build(){
   return stage;
  });assert.equal(stages.length,10);
  const migration=require('./c239_role_balance.cjs').apply({version:1,arc_id:'arc_titan_realm',species,stages});
- for(const stage of migration.stages)for(const wave of stage.waves)for(const entry of wave.entries)if(!entry.boss){
-  entry.difficulty_overrides.epic.level=stage.level;
-  entry.difficulty_overrides.legend.level=stage.level;
- }
  return require('./c239_authoritative_balance.cjs').applyCatalog(require('./c239_loadout_templates.cjs').compact(migration));
 }
 function load(){return JSON.parse(fs.readFileSync(file,'utf8'));}

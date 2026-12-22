@@ -2445,8 +2445,8 @@
       }
     ],
     "element": "earth",
-    "description": "Passive Blade Recall: base Dodge +8-24%, S2 CD -15-35%, S3 Crit DMG +10-30%. Hits from S1/S2/S3 embed cyan Phantom Blades (max 6-12); at max cap or every 9-7s (min 2 blades), recalls all blades straight back to Hero 3 (920px/s, pierce=999, 28-48% ATK/blade, 0.45x from 3rd hit/target), granting 1.2% Max HP Shield/blade (cap 12% Max HP) + 6% Dodge & +8-20% Move SPD for 4s.",
-    "ui_description": "Kiếm ý S1/S2/S3 găm Tàn Ảnh Kiếm khắp chiến trường; khi đủ ngưỡng hoặc theo chu kỳ sẽ giật ngược toàn bộ kiếm xuyên ngang chiến trường thu về hộ thể tạo Giáp Kiếm Khí, tăng mạnh Né Tránh, Tốc Chạy và cường hóa S2/S3.",
+    "description": "Passive Blade Recall: base Dodge +8-24%, S2 CD -15-35%, S3 Crit DMG +10-30%. Hits from S1/S2/S3 embed cyan Phantom Blades (max 6-12); at max cap or every 9-7s (min 2 blades), recalls all blades straight back to Hero 3 (920px/s, pierce=999, 28-48% ATK/blade, 0.45x from 3rd hit/target), granting 6% Dodge & +8-20% Move SPD for 4s.",
+    "ui_description": "Kiếm ý S1/S2/S3 găm Tàn Ảnh Kiếm khắp chiến trường; khi đủ ngưỡng hoặc theo chu kỳ sẽ giật ngược toàn bộ kiếm xuyên ngang chiến trường thu về, tăng mạnh Né Tránh, Tốc Chạy và cường hóa S2/S3.",
     "levels": [
       {
         "level": 1,
@@ -2465,8 +2465,6 @@
           "recall_radius": 36,
           "repeat_hit_multiplier": 0.45,
           "repeat_hit_threshold": 3,
-          "shield_pct_per_blade": 0.012,
-          "max_shield_pct": 0.12,
           "recall_buff_duration": 4.0,
           "recall_move_speed_pct": 8,
           "vfx_scale": 0.24,
@@ -2483,12 +2481,12 @@
           "Base Dodge +8% | S2 CD -15% | S3 Crit DMG +10%",
           "S1/S2/S3 embed up to 6 Phantom Blades (recall at cap or every 9s)",
           "Recalled blades pierce back for 28% ATK each (0.45x from 3rd hit/target)",
-          "Each recalled blade grants +1.2% Max HP Shield (cap 12%) + 6% Dodge & +8% Move SPD (4s)"
+          "Recall grants 6% Dodge & +8% Move SPD (4s)"
         ],
         "ui_description_rows": [
           "Tăng +8% Né Tránh nền, giảm 15% hồi chiêu Kiếm Ấn và +10% sát thương chí mạng Vạn Kiếm",
           "Chiêu S1/S2/S3 găm tối đa 6 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 28% Công Kích mỗi thanh (chu kỳ 9 giây)",
-          "Mỗi kiếm thu về chuyển hóa +1.2% HP Lá Chắn (tối đa 12%), +6% Né Tránh và +8% Tốc Chạy trong 4 giây"
+          "Thu kiếm tăng +6% Né Tránh và +8% Tốc Chạy trong 4 giây"
         ]
       },
       {
@@ -2508,8 +2506,6 @@
           "recall_radius": 36,
           "repeat_hit_multiplier": 0.45,
           "repeat_hit_threshold": 3,
-          "shield_pct_per_blade": 0.012,
-          "max_shield_pct": 0.12,
           "recall_buff_duration": 4.0,
           "recall_move_speed_pct": 11,
           "vfx_scale": 0.24,
@@ -2526,12 +2522,12 @@
           "Base Dodge +12% | S2 CD -20% | S3 Crit DMG +15%",
           "S1/S2/S3 embed up to 8 Phantom Blades (recall at cap or every 8.5s)",
           "Recalled blades pierce back for 32% ATK each (0.45x from 3rd hit/target)",
-          "Each recalled blade grants +1.2% Max HP Shield (cap 12%) + 6% Dodge & +11% Move SPD (4s)"
+          "Recall grants 6% Dodge & +11% Move SPD (4s)"
         ],
         "ui_description_rows": [
           "Tăng +12% Né Tránh nền, giảm 20% hồi chiêu Kiếm Ấn và +15% sát thương chí mạng Vạn Kiếm",
           "Chiêu S1/S2/S3 găm tối đa 8 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 32% Công Kích mỗi thanh (chu kỳ 8.5 giây)",
-          "Mỗi kiếm thu về chuyển hóa +1.2% HP Lá Chắn (tối đa 12%), +6% Né Tránh và +11% Tốc Chạy trong 4 giây"
+          "Thu kiếm tăng +6% Né Tránh và +11% Tốc Chạy trong 4 giây"
         ]
       },
       {
@@ -2551,8 +2547,6 @@
           "recall_radius": 36,
           "repeat_hit_multiplier": 0.45,
           "repeat_hit_threshold": 3,
-          "shield_pct_per_blade": 0.012,
-          "max_shield_pct": 0.12,
           "recall_buff_duration": 4.0,
           "recall_move_speed_pct": 14,
           "vfx_scale": 0.24,
@@ -2569,12 +2563,12 @@
           "Base Dodge +16% | S2 CD -25% | S3 Crit DMG +20%",
           "S1/S2/S3 embed up to 9 Phantom Blades (recall at cap or every 8s)",
           "Recalled blades pierce back for 36% ATK each (0.45x from 3rd hit/target)",
-          "Each recalled blade grants +1.2% Max HP Shield (cap 12%) + 6% Dodge & +14% Move SPD (4s)"
+          "Recall grants 6% Dodge & +14% Move SPD (4s)"
         ],
         "ui_description_rows": [
           "Tăng +16% Né Tránh nền, giảm 25% hồi chiêu Kiếm Ấn và +20% sát thương chí mạng Vạn Kiếm",
           "Chiêu S1/S2/S3 găm tối đa 9 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 36% Công Kích mỗi thanh (chu kỳ 8 giây)",
-          "Mỗi kiếm thu về chuyển hóa +1.2% HP Lá Chắn (tối đa 12%), +6% Né Tránh và +14% Tốc Chạy trong 4 giây"
+          "Thu kiếm tăng +6% Né Tránh và +14% Tốc Chạy trong 4 giây"
         ]
       },
       {
@@ -2594,8 +2588,6 @@
           "recall_radius": 36,
           "repeat_hit_multiplier": 0.45,
           "repeat_hit_threshold": 3,
-          "shield_pct_per_blade": 0.012,
-          "max_shield_pct": 0.12,
           "recall_buff_duration": 4.0,
           "recall_move_speed_pct": 17,
           "vfx_scale": 0.24,
@@ -2612,12 +2604,12 @@
           "Base Dodge +20% | S2 CD -30% | S3 Crit DMG +25%",
           "S1/S2/S3 embed up to 10 Phantom Blades (recall at cap or every 7.5s)",
           "Recalled blades pierce back for 42% ATK each (0.45x from 3rd hit/target)",
-          "Each recalled blade grants +1.2% Max HP Shield (cap 12%) + 6% Dodge & +17% Move SPD (4s)"
+          "Recall grants 6% Dodge & +17% Move SPD (4s)"
         ],
         "ui_description_rows": [
           "Tăng +20% Né Tránh nền, giảm 30% hồi chiêu Kiếm Ấn và +25% sát thương chí mạng Vạn Kiếm",
           "Chiêu S1/S2/S3 găm tối đa 10 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 42% Công Kích mỗi thanh (chu kỳ 7.5 giây)",
-          "Mỗi kiếm thu về chuyển hóa +1.2% HP Lá Chắn (tối đa 12%), +6% Né Tránh và +17% Tốc Chạy trong 4 giây"
+          "Thu kiếm tăng +6% Né Tránh và +17% Tốc Chạy trong 4 giây"
         ]
       },
       {
@@ -2637,8 +2629,6 @@
           "recall_radius": 36,
           "repeat_hit_multiplier": 0.45,
           "repeat_hit_threshold": 3,
-          "shield_pct_per_blade": 0.012,
-          "max_shield_pct": 0.12,
           "recall_buff_duration": 4.0,
           "recall_move_speed_pct": 20,
           "vfx_scale": 0.24,
@@ -2655,12 +2645,12 @@
           "Base Dodge +24% | S2 CD -35% | S3 Crit DMG +30%",
           "S1/S2/S3 embed up to 12 Phantom Blades (recall at cap or every 7s)",
           "Recalled blades pierce back for 48% ATK each (0.45x from 3rd hit/target)",
-          "Each recalled blade grants +1.2% Max HP Shield (cap 12%) + 6% Dodge & +20% Move SPD (4s)"
+          "Recall grants 6% Dodge & +20% Move SPD (4s)"
         ],
         "ui_description_rows": [
           "Tăng +24% Né Tránh nền, giảm 35% hồi chiêu Kiếm Ấn và +30% sát thương chí mạng Vạn Kiếm",
           "Chiêu S1/S2/S3 găm tối đa 12 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 48% Công Kích mỗi thanh (chu kỳ 7 giây)",
-          "Mỗi kiếm thu về chuyển hóa +1.2% HP Lá Chắn (tối đa 12%), +6% Né Tránh và +20% Tốc Chạy trong 4 giây"
+          "Thu kiếm tăng +6% Né Tránh và +20% Tốc Chạy trong 4 giây"
         ]
       }
     ]
@@ -2685,7 +2675,7 @@
     "deployment": {
       "type": "multi_target"
     },
-    "description": "Sequential random-target homing fire arrows (1-4 bolts, 0.1s interval, r=13-15px, range 896px): 91-93% ATK/arrow (repeat hits on same target 50% dmg), CD 2.4-1.8s.",
+    "description": "Sequential random-target straight fire arrows (1-4 bolts, 0.1s interval, r=13-15px, range 896px): 91-93% ATK/arrow (repeat hits on same target 50% dmg), CD 2.4-1.8s.",
     "vfx_frames": [
       "hero_2_skill1_frame_0",
       "hero_2_skill1_frame_1",
@@ -2712,12 +2702,12 @@
           "same_target_damage_multiplier": 0.5
         },
         "description_rows": [
-          "1 homing arrow(s) (0.1s interval, r=13px, range 896px)",
+          "1 straight arrow(s) (0.1s interval, r=13px, range 896px)",
           "Damage 91% ATK/arrow (50% on repeat hits to same target)",
           "SPD 260% Move; CD 2.4s"
         ],
         "ui_description_rows": [
-          "Liên tiếp bắn 1 hỏa tiễn tự truy kích mục tiêu trong tầm",
+          "Liên tiếp bắn 1 hỏa tiễn bay thẳng về phía mục tiêu trong tầm",
           "Sát thương: 91% Công Kích mỗi tiễn (trúng cùng mục tiêu giảm còn 50%)",
           "Hồi chiêu: 2.4 giây"
         ]
@@ -2736,12 +2726,12 @@
           "same_target_damage_multiplier": 0.5
         },
         "description_rows": [
-          "2 homing arrow(s) (0.1s interval, r=13.5px, range 896px)",
+          "2 straight arrow(s) (0.1s interval, r=13.5px, range 896px)",
           "Damage 48.5% ATK/arrow (50% on repeat hits to same target)",
           "SPD 270% Move; CD 2.25s"
         ],
         "ui_description_rows": [
-          "Liên tiếp bắn 2 hỏa tiễn tự truy kích mục tiêu trong tầm",
+          "Liên tiếp bắn 2 hỏa tiễn bay thẳng về phía mục tiêu trong tầm",
           "Sát thương: 48.5% Công Kích mỗi tiễn (trúng cùng mục tiêu giảm còn 50%)",
           "Hồi chiêu: 2.25 giây"
         ]
@@ -2760,12 +2750,12 @@
           "same_target_damage_multiplier": 0.5
         },
         "description_rows": [
-          "3 homing arrow(s) (0.1s interval, r=14px, range 896px)",
+          "3 straight arrow(s) (0.1s interval, r=14px, range 896px)",
           "Damage 70% ATK/arrow (50% on repeat hits to same target)",
           "SPD 280% Move; CD 2.1s"
         ],
         "ui_description_rows": [
-          "Liên tiếp bắn 3 hỏa tiễn tự truy kích mục tiêu trong tầm",
+          "Liên tiếp bắn 3 hỏa tiễn bay thẳng về phía mục tiêu trong tầm",
           "Sát thương: 70% Công Kích mỗi tiễn (trúng cùng mục tiêu giảm còn 50%)",
           "Hồi chiêu: 2.1 giây"
         ]
@@ -2784,12 +2774,12 @@
           "same_target_damage_multiplier": 0.5
         },
         "description_rows": [
-          "3 homing arrow(s) (0.1s interval, r=14.5px, range 896px)",
+          "3 straight arrow(s) (0.1s interval, r=14.5px, range 896px)",
           "Damage 76% ATK/arrow (50% on repeat hits to same target)",
           "SPD 290% Move; CD 1.95s"
         ],
         "ui_description_rows": [
-          "Liên tiếp bắn 3 hỏa tiễn tự truy kích mục tiêu trong tầm",
+          "Liên tiếp bắn 3 hỏa tiễn bay thẳng về phía mục tiêu trong tầm",
           "Sát thương: 76% Công Kích mỗi tiễn (trúng cùng mục tiêu giảm còn 50%)",
           "Hồi chiêu: 1.95 giây"
         ]
@@ -2808,12 +2798,12 @@
           "same_target_damage_multiplier": 0.5
         },
         "description_rows": [
-          "4 homing arrow(s) (0.1s interval, r=15px, range 896px)",
+          "4 straight arrow(s) (0.1s interval, r=15px, range 896px)",
           "Damage 93% ATK/arrow (50% on repeat hits to same target)",
           "SPD 300% Move; CD 1.8s"
         ],
         "ui_description_rows": [
-          "Liên tiếp bắn 4 hỏa tiễn tự truy kích mục tiêu trong tầm",
+          "Liên tiếp bắn 4 hỏa tiễn bay thẳng về phía mục tiêu trong tầm",
           "Sát thương: 93% Công Kích mỗi tiễn (trúng cùng mục tiêu giảm còn 50%)",
           "Hồi chiêu: 1.8 giây"
         ]
@@ -2826,7 +2816,7 @@
       }
     ],
     "element": "fire",
-    "ui_description": "Liên tiếp phóng Liệt Diễm Liên Tiễn truy kích ngẫu nhiên kẻ địch trong tầm (trùng mục tiêu từ tiễn thứ 2 gây 50% sát thương), kích hoạt phân tách và thiêu đốt."
+    "ui_description": "Liên tiếp phóng Liệt Diễm Liên Tiễn theo đường thẳng về phía kẻ địch trong tầm (trùng mục tiêu từ tiễn thứ 2 gây 50% sát thương), kích hoạt phân tách và thiêu đốt."
   },
   {
     "id": "hero_2_skill_2",
@@ -3021,7 +3011,7 @@
     "deployment": {
       "type": "self_buff"
     },
-    "description": "Passive enhancer for hero_2_skill_1: -10-30% CD, adds burn 12.5-30% total ATK over 3s, splits 1-3 minor homing arrows on hit (35% main dmg each, range 360px).",
+    "description": "Passive enhancer for hero_2_skill_1: -10-30% CD, adds burn 12.5-30% total ATK over 3s, splits 1-3 minor straight arrows on hit (35% main dmg each, range 360px).",
     "vfx_frames": [
       "hero_2_skill1_frame_4"
     ],
@@ -3039,12 +3029,12 @@
         "description_rows": [
           "hero_2_skill_1 CD -10%",
           "Adds burn total 12.5% ATK over 3s (1s tick)",
-          "Splits 1 homing arrow(s) on hit: 35% main dmg each (range 360px)"
+          "Splits 1 straight arrow(s) on hit: 35% main dmg each (range 360px)"
         ],
         "ui_description_rows": [
           "Giảm 10% thời gian hồi chiêu của Liệt Diễm Liên Tiễn",
           "Đạn trúng đích thiêu đốt tổng 12.5% Công Kích trong 3 giây",
-          "Phân tách 1 hỏa tiễn nhỏ tự truy kích (mỗi tiễn 35% sát thương)"
+          "Phân tách 1 hỏa tiễn nhỏ bay thẳng (mỗi tiễn 35% sát thương)"
         ]
       },
       {
@@ -3060,12 +3050,12 @@
         "description_rows": [
           "hero_2_skill_1 CD -15%",
           "Adds burn total 16.5% ATK over 3s (1s tick)",
-          "Splits 1 homing arrow(s) on hit: 35% main dmg each (range 360px)"
+          "Splits 1 straight arrow(s) on hit: 35% main dmg each (range 360px)"
         ],
         "ui_description_rows": [
           "Giảm 15% thời gian hồi chiêu của Liệt Diễm Liên Tiễn",
           "Đạn trúng đích thiêu đốt tổng 16.5% Công Kích trong 3 giây",
-          "Phân tách 1 hỏa tiễn nhỏ tự truy kích (mỗi tiễn 35% sát thương)"
+          "Phân tách 1 hỏa tiễn nhỏ bay thẳng (mỗi tiễn 35% sát thương)"
         ]
       },
       {
@@ -3081,12 +3071,12 @@
         "description_rows": [
           "hero_2_skill_1 CD -20%",
           "Adds burn total 21% ATK over 3s (1s tick)",
-          "Splits 2 homing arrow(s) on hit: 35% main dmg each (range 360px)"
+          "Splits 2 straight arrow(s) on hit: 35% main dmg each (range 360px)"
         ],
         "ui_description_rows": [
           "Giảm 20% thời gian hồi chiêu của Liệt Diễm Liên Tiễn",
           "Đạn trúng đích thiêu đốt tổng 21% Công Kích trong 3 giây",
-          "Phân tách 2 hỏa tiễn nhỏ tự truy kích (mỗi tiễn 35% sát thương)"
+          "Phân tách 2 hỏa tiễn nhỏ bay thẳng (mỗi tiễn 35% sát thương)"
         ]
       },
       {
@@ -3102,12 +3092,12 @@
         "description_rows": [
           "hero_2_skill_1 CD -25%",
           "Adds burn total 25.5% ATK over 3s (1s tick)",
-          "Splits 2 homing arrow(s) on hit: 35% main dmg each (range 360px)"
+          "Splits 2 straight arrow(s) on hit: 35% main dmg each (range 360px)"
         ],
         "ui_description_rows": [
           "Giảm 25% thời gian hồi chiêu của Liệt Diễm Liên Tiễn",
           "Đạn trúng đích thiêu đốt tổng 25.5% Công Kích trong 3 giây",
-          "Phân tách 2 hỏa tiễn nhỏ tự truy kích (mỗi tiễn 35% sát thương)"
+          "Phân tách 2 hỏa tiễn nhỏ bay thẳng (mỗi tiễn 35% sát thương)"
         ]
       },
       {
@@ -3123,12 +3113,12 @@
         "description_rows": [
           "hero_2_skill_1 CD -30%",
           "Adds burn total 30% ATK over 3s (1s tick)",
-          "Splits 3 homing arrow(s) on hit: 35% main dmg each (range 360px)"
+          "Splits 3 straight arrow(s) on hit: 35% main dmg each (range 360px)"
         ],
         "ui_description_rows": [
           "Giảm 30% thời gian hồi chiêu của Liệt Diễm Liên Tiễn",
           "Đạn trúng đích thiêu đốt tổng 30% Công Kích trong 3 giây",
-          "Phân tách 3 hỏa tiễn nhỏ tự truy kích (mỗi tiễn 35% sát thương)"
+          "Phân tách 3 hỏa tiễn nhỏ bay thẳng (mỗi tiễn 35% sát thương)"
         ]
       }
     ],
@@ -3139,7 +3129,7 @@
       }
     ],
     "element": "fire",
-    "ui_description": "Ngộ ra Phần Thiên Tiễn Ý giúp Liệt Diễm Liên Tiễn hồi chiêu thần tốc, đốt cháy kẻ trúng đòn và phân tách thêm tiểu tiễn truy kích."
+    "ui_description": "Ngộ ra Phần Thiên Tiễn Ý giúp Liệt Diễm Liên Tiễn hồi chiêu thần tốc, đốt cháy kẻ trúng đòn và phân tách thêm tiểu tiễn bay thẳng."
   },
   {
     "id": "hero_2_skill_4",
@@ -3641,7 +3631,7 @@
       }
     ],
     "element": "wood",
-    "ui_description": "Phóng liên hoàn Độc Phi Tiêu nhắm chuẩn vào kẻ thù, gây sát thương trực tiếp kèm kịch độc và làm chậm."
+    "ui_description": "Phóng liên hoàn Độc Phi Tiêu bay thẳng về phía kẻ thù, gây sát thương trực tiếp kèm kịch độc và làm chậm."
   },
   {
     "id": "hero_4_skill_2",
@@ -4007,8 +3997,8 @@
       }
     ],
     "element": "wood",
-    "description": "Passive Venom Dart Mastery: all Hero 4 skills apply 100% Anti-Heal (2.5-4.5s) and accumulate poison points; at 3 points detonates a small toxic AoE (55-105% ATK, r=90-122px) and embeds 1 Poison Dart at the detonation spot. Every 30s recalls all embedded darts to Hero 4, granting +1% Max HP Shield per dart (cap 25-50% Max HP, duration 8-12s).",
-    "ui_description": "Nội tại: Mọi kỹ năng của Độc Tôn đều gây Cấm Hồi Máu và tích điểm độc; tích đủ 3 điểm sẽ kích nổ AoE độc nhỏ đồng thời ghim lại 1 Phi Tiêu. Cứ mỗi 30 giây thu hồi toàn bộ Phi Tiêu, mỗi thanh tạo +1% HP tối đa Lá Chắn.",
+    "description": "Passive Venom Dart Mastery: all Hero 4 skills apply 100% Anti-Heal (2.5-4.5s) and accumulate poison points; at 3 points detonates a small toxic AoE (55-105% ATK, r=90-122px) and embeds 1 Poison Dart at the detonation spot. Every 30s recalls all embedded darts to Hero 4, granting +0.8% Max HP Shield per dart (cap 20-40% Max HP, duration 8-12s).",
+    "ui_description": "Nội tại: Mọi kỹ năng của Độc Tôn đều gây Cấm Hồi Máu và tích điểm độc; tích đủ 3 điểm sẽ kích nổ AoE độc nhỏ đồng thời ghim lại 1 Phi Tiêu. Cứ mỗi 30 giây thu hồi toàn bộ Phi Tiêu, mỗi thanh tạo +0.8% HP tối đa Lá Chắn.",
     "levels": [
       {
         "level": 1,
@@ -4020,8 +4010,8 @@
           "stack_icd": 0.15,
           "anti_heal_duration": 2.5,
           "dart_recall_interval": 30.0,
-          "shield_pct_per_dart": 0.01,
-          "max_shield_pct": 0.25,
+          "shield_pct_per_dart": 0.008,
+          "max_shield_pct": 0.2,
           "shield_duration": 8.0,
           "max_visual_darts": 40,
           "vfx_scale": 0.19,
@@ -4039,12 +4029,12 @@
         "description_rows": [
           "All Hero 4 skills apply 100% Anti-Heal (2.5s) & stack poison points",
           "At 3 points: small AoE burst 55% ATK (r=90px) & embeds 1 Poison Dart",
-          "Every 30s: recalls all embedded darts -> +1% Max HP Shield/dart (cap 25%, 8s)"
+          "Every 30s: recalls all embedded darts -> +0.8% Max HP Shield/dart (cap 20%, 8s)"
         ],
         "ui_description_rows": [
           "Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 2.5 giây và tích điểm độc",
           "Đủ 3 điểm kích nổ AoE nhỏ (bán kính 90 đơn vị) gây 55% Công Kích và ghim 1 Phi Tiêu",
-          "Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +1% HP tối đa Lá Chắn (tối đa 25% trong 8 giây)"
+          "Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +0.8% HP tối đa Lá Chắn (tối đa 20% trong 8 giây)"
         ]
       },
       {
@@ -4057,8 +4047,8 @@
           "stack_icd": 0.15,
           "anti_heal_duration": 3.0,
           "dart_recall_interval": 30.0,
-          "shield_pct_per_dart": 0.01,
-          "max_shield_pct": 0.3,
+          "shield_pct_per_dart": 0.008,
+          "max_shield_pct": 0.24,
           "shield_duration": 9.0,
           "max_visual_darts": 40,
           "vfx_scale": 0.19,
@@ -4076,12 +4066,12 @@
         "description_rows": [
           "All Hero 4 skills apply 100% Anti-Heal (3s) & stack poison points",
           "At 3 points: small AoE burst 65% ATK (r=98px) & embeds 1 Poison Dart",
-          "Every 30s: recalls all embedded darts -> +1% Max HP Shield/dart (cap 30%, 9s)"
+          "Every 30s: recalls all embedded darts -> +0.8% Max HP Shield/dart (cap 24%, 9s)"
         ],
         "ui_description_rows": [
           "Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 3 giây và tích điểm độc",
           "Đủ 3 điểm kích nổ AoE nhỏ (bán kính 98 đơn vị) gây 65% Công Kích và ghim 1 Phi Tiêu",
-          "Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +1% HP tối đa Lá Chắn (tối đa 30% trong 9 giây)"
+          "Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +0.8% HP tối đa Lá Chắn (tối đa 24% trong 9 giây)"
         ]
       },
       {
@@ -4094,8 +4084,8 @@
           "stack_icd": 0.15,
           "anti_heal_duration": 3.5,
           "dart_recall_interval": 30.0,
-          "shield_pct_per_dart": 0.01,
-          "max_shield_pct": 0.35,
+          "shield_pct_per_dart": 0.008,
+          "max_shield_pct": 0.28,
           "shield_duration": 10.0,
           "max_visual_darts": 40,
           "vfx_scale": 0.19,
@@ -4113,12 +4103,12 @@
         "description_rows": [
           "All Hero 4 skills apply 100% Anti-Heal (3.5s) & stack poison points",
           "At 3 points: small AoE burst 75% ATK (r=106px) & embeds 1 Poison Dart",
-          "Every 30s: recalls all embedded darts -> +1% Max HP Shield/dart (cap 35%, 10s)"
+          "Every 30s: recalls all embedded darts -> +0.8% Max HP Shield/dart (cap 28%, 10s)"
         ],
         "ui_description_rows": [
           "Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 3.5 giây và tích điểm độc",
           "Đủ 3 điểm kích nổ AoE nhỏ (bán kính 106 đơn vị) gây 75% Công Kích và ghim 1 Phi Tiêu",
-          "Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +1% HP tối đa Lá Chắn (tối đa 35% trong 10 giây)"
+          "Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +0.8% HP tối đa Lá Chắn (tối đa 28% trong 10 giây)"
         ]
       },
       {
@@ -4131,8 +4121,8 @@
           "stack_icd": 0.15,
           "anti_heal_duration": 4.0,
           "dart_recall_interval": 30.0,
-          "shield_pct_per_dart": 0.01,
-          "max_shield_pct": 0.4,
+          "shield_pct_per_dart": 0.008,
+          "max_shield_pct": 0.32,
           "shield_duration": 11.0,
           "max_visual_darts": 40,
           "vfx_scale": 0.19,
@@ -4150,12 +4140,12 @@
         "description_rows": [
           "All Hero 4 skills apply 100% Anti-Heal (4s) & stack poison points",
           "At 3 points: small AoE burst 90% ATK (r=114px) & embeds 1 Poison Dart",
-          "Every 30s: recalls all embedded darts -> +1% Max HP Shield/dart (cap 40%, 11s)"
+          "Every 30s: recalls all embedded darts -> +0.8% Max HP Shield/dart (cap 32%, 11s)"
         ],
         "ui_description_rows": [
           "Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 4 giây và tích điểm độc",
           "Đủ 3 điểm kích nổ AoE nhỏ (bán kính 114 đơn vị) gây 90% Công Kích và ghim 1 Phi Tiêu",
-          "Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +1% HP tối đa Lá Chắn (tối đa 40% trong 11 giây)"
+          "Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +0.8% HP tối đa Lá Chắn (tối đa 32% trong 11 giây)"
         ]
       },
       {
@@ -4168,8 +4158,8 @@
           "stack_icd": 0.15,
           "anti_heal_duration": 4.5,
           "dart_recall_interval": 30.0,
-          "shield_pct_per_dart": 0.01,
-          "max_shield_pct": 0.5,
+          "shield_pct_per_dart": 0.008,
+          "max_shield_pct": 0.4,
           "shield_duration": 12.0,
           "max_visual_darts": 40,
           "vfx_scale": 0.19,
@@ -4187,12 +4177,12 @@
         "description_rows": [
           "All Hero 4 skills apply 100% Anti-Heal (4.5s) & stack poison points",
           "At 3 points: small AoE burst 105% ATK (r=122px) & embeds 1 Poison Dart",
-          "Every 30s: recalls all embedded darts -> +1% Max HP Shield/dart (cap 50%, 12s)"
+          "Every 30s: recalls all embedded darts -> +0.8% Max HP Shield/dart (cap 40%, 12s)"
         ],
         "ui_description_rows": [
           "Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 4.5 giây và tích điểm độc",
           "Đủ 3 điểm kích nổ AoE nhỏ (bán kính 122 đơn vị) gây 105% Công Kích và ghim 1 Phi Tiêu",
-          "Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +1% HP tối đa Lá Chắn (tối đa 50% trong 12 giây)"
+          "Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +0.8% HP tối đa Lá Chắn (tối đa 40% trong 12 giây)"
         ]
       }
     ]
@@ -4216,7 +4206,7 @@
     "deployment": {
       "type": "area"
     },
-    "description": "2.5D multi-layer venom cyclone at target (2.5s, 5 ticks total 120-160% ATK, r=115-155px, inward pull 22-34px/tick, 20% stun 0.1s/tick, Slow 10-30% 2-3s, grants +20-25% Dodge 3s) + 4-8 golden-spiral needles x 25-40% ATK (range 280-380px, +8% ATK poison DPS & +0.5s ext, dynamic cap up to 10000 DPS) + collapse Độc Bạo Thần Phong finale (45-75% ATK, +35% vs poisoned, +15% inside Hero 4 Domain, radial knockback 45-65px); CD 13.5-9.6s.",
+    "description": "2.5D multi-layer venom cyclone at target (2.5s, 5 ticks total 120-160% ATK, r=115-155px, inward pull 22-34px/tick, 20% stun 0.1s/tick, Slow 10-30% 2-3s, grants +20-25% Dodge 3s) + 4-8 golden-spiral needles x 25-40% ATK (range 280-380px, +8% ATK poison DPS & +0.5s ext, dynamic cap up to 10000 DPS) + collapse Độc Bạo Thần Phong finale (45-75% ATK, +35% vs poisoned, +15% inside Hero 4 Domain); CD 13.5-9.6s.",
     "vfx_frames": [
       "hero_4_skill_4a_frame_0",
       "hero_4_skill_4a_frame_1",
@@ -4269,15 +4259,13 @@
           "needle_poison_duration_extension": 0.5,
           "needle_poison_dps_cap": 10000,
           "dodge_bonus_pct": 0.2,
-          "dodge_duration": 3,
-          "knockback_distance": 45,
-          "knockback_duration": 0.16
+          "dodge_duration": 3
         },
         "description_rows": [
           "Venom cyclone (2.5s, 5 ticks, r=115px): 120% ATK total + inward pull 22px/tick; spin 400 deg/s",
           "Each tick: 20% stun 0.1s | Slow 10% (2s) | Self Dodge +20% (3s)",
           "Spiral needles: 4x 25% ATK (delay 0.5s, 0.1s apart, r=26px, range 280px, +8% ATK poison DPS & +0.5s)",
-          "Finale Độc Bạo at 2.5s: 45% ATK (+35% poisoned, +15% in Domain) + knockback 45px | CD 13.5s"
+          "Finale Độc Bạo at 2.5s: 45% ATK (+35% poisoned, +15% in Domain) | CD 13.5s"
         ],
         "effects": [
           {
@@ -4294,7 +4282,7 @@
         "ui_description_rows": [
           "Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 120% Công Kích, tăng +20% Né Tránh trong 3 giây",
           "Mỗi nhịp làm chậm 10% (2 giây), có 20% làm choáng nhẹ; phóng xoáy 4 độc châm (25% Công Kích/châm) cộng dồn độc tố",
-          "Kết màn bùng nổ Độc Bạo Thần Phong gây 45% Công Kích (+35% với địch trúng độc, +15% trong Lĩnh Vực) và hất tung địch · Hồi chiêu: 13.5 giây"
+          "Kết màn bùng nổ Độc Bạo Thần Phong gây 45% Công Kích (+35% với địch trúng độc, +15% trong Lĩnh Vực) · Hồi chiêu: 13.5 giây"
         ]
       },
       {
@@ -4326,15 +4314,13 @@
           "needle_poison_duration_extension": 0.5,
           "needle_poison_dps_cap": 10000,
           "dodge_bonus_pct": 0.21,
-          "dodge_duration": 3,
-          "knockback_distance": 50,
-          "knockback_duration": 0.16
+          "dodge_duration": 3
         },
         "description_rows": [
           "Venom cyclone (2.5s, 5 ticks, r=125px): 130% ATK total + inward pull 25px/tick; spin 400 deg/s",
           "Each tick: 20% stun 0.1s | Slow 15% (2.2s) | Self Dodge +21% (3s)",
           "Spiral needles: 5x 27.5% ATK (delay 0.5s, 0.1s apart, r=27px, range 305px, +8% ATK poison DPS & +0.5s)",
-          "Finale Độc Bạo at 2.5s: 52% ATK (+35% poisoned, +15% in Domain) + knockback 50px | CD 12.6s"
+          "Finale Độc Bạo at 2.5s: 52% ATK (+35% poisoned, +15% in Domain) | CD 12.6s"
         ],
         "effects": [
           {
@@ -4351,7 +4337,7 @@
         "ui_description_rows": [
           "Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 130% Công Kích, tăng +21% Né Tránh trong 3 giây",
           "Mỗi nhịp làm chậm 15% (2.2 giây), có 20% làm choáng nhẹ; phóng xoáy 5 độc châm (27.5% Công Kích/châm) cộng dồn độc tố",
-          "Kết màn bùng nổ Độc Bạo Thần Phong gây 52% Công Kích (+35% với địch trúng độc, +15% trong Lĩnh Vực) và hất tung địch · Hồi chiêu: 12.6 giây"
+          "Kết màn bùng nổ Độc Bạo Thần Phong gây 52% Công Kích (+35% với địch trúng độc, +15% trong Lĩnh Vực) · Hồi chiêu: 12.6 giây"
         ]
       },
       {
@@ -4383,15 +4369,13 @@
           "needle_poison_duration_extension": 0.5,
           "needle_poison_dps_cap": 10000,
           "dodge_bonus_pct": 0.225,
-          "dodge_duration": 3,
-          "knockback_distance": 55,
-          "knockback_duration": 0.16
+          "dodge_duration": 3
         },
         "description_rows": [
           "Venom cyclone (2.5s, 5 ticks, r=135px): 140% ATK total + inward pull 28px/tick; spin 400 deg/s",
           "Each tick: 20% stun 0.1s | Slow 20% (2.4s) | Self Dodge +22.5% (3s)",
           "Spiral needles: 6x 30% ATK (delay 0.5s, 0.1s apart, r=28px, range 330px, +8% ATK poison DPS & +0.5s)",
-          "Finale Độc Bạo at 2.5s: 60% ATK (+35% poisoned, +15% in Domain) + knockback 55px | CD 11.7s"
+          "Finale Độc Bạo at 2.5s: 60% ATK (+35% poisoned, +15% in Domain) | CD 11.7s"
         ],
         "effects": [
           {
@@ -4408,7 +4392,7 @@
         "ui_description_rows": [
           "Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 140% Công Kích, tăng +22.5% Né Tránh trong 3 giây",
           "Mỗi nhịp làm chậm 20% (2.4 giây), có 20% làm choáng nhẹ; phóng xoáy 6 độc châm (30% Công Kích/châm) cộng dồn độc tố",
-          "Kết màn bùng nổ Độc Bạo Thần Phong gây 60% Công Kích (+35% với địch trúng độc, +15% trong Lĩnh Vực) và hất tung địch · Hồi chiêu: 11.7 giây"
+          "Kết màn bùng nổ Độc Bạo Thần Phong gây 60% Công Kích (+35% với địch trúng độc, +15% trong Lĩnh Vực) · Hồi chiêu: 11.7 giây"
         ]
       },
       {
@@ -4440,15 +4424,13 @@
           "needle_poison_duration_extension": 0.5,
           "needle_poison_dps_cap": 10000,
           "dodge_bonus_pct": 0.24,
-          "dodge_duration": 3,
-          "knockback_distance": 60,
-          "knockback_duration": 0.16
+          "dodge_duration": 3
         },
         "description_rows": [
           "Venom cyclone (2.5s, 5 ticks, r=145px): 150% ATK total + inward pull 31px/tick; spin 400 deg/s",
           "Each tick: 20% stun 0.1s | Slow 25% (2.6s) | Self Dodge +24% (3s)",
           "Spiral needles: 7x 35% ATK (delay 0.5s, 0.1s apart, r=29px, range 355px, +8% ATK poison DPS & +0.5s)",
-          "Finale Độc Bạo at 2.5s: 67% ATK (+35% poisoned, +15% in Domain) + knockback 60px | CD 10.8s"
+          "Finale Độc Bạo at 2.5s: 67% ATK (+35% poisoned, +15% in Domain) | CD 10.8s"
         ],
         "effects": [
           {
@@ -4465,7 +4447,7 @@
         "ui_description_rows": [
           "Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 150% Công Kích, tăng +24% Né Tránh trong 3 giây",
           "Mỗi nhịp làm chậm 25% (2.6 giây), có 20% làm choáng nhẹ; phóng xoáy 7 độc châm (35% Công Kích/châm) cộng dồn độc tố",
-          "Kết màn bùng nổ Độc Bạo Thần Phong gây 67% Công Kích (+35% với địch trúng độc, +15% trong Lĩnh Vực) và hất tung địch · Hồi chiêu: 10.8 giây"
+          "Kết màn bùng nổ Độc Bạo Thần Phong gây 67% Công Kích (+35% với địch trúng độc, +15% trong Lĩnh Vực) · Hồi chiêu: 10.8 giây"
         ]
       },
       {
@@ -4497,15 +4479,13 @@
           "needle_poison_duration_extension": 0.5,
           "needle_poison_dps_cap": 10000,
           "dodge_bonus_pct": 0.25,
-          "dodge_duration": 3,
-          "knockback_distance": 65,
-          "knockback_duration": 0.16
+          "dodge_duration": 3
         },
         "description_rows": [
           "Venom cyclone (2.5s, 5 ticks, r=155px): 160% ATK total + inward pull 34px/tick; spin 400 deg/s",
           "Each tick: 20% stun 0.1s | Slow 30% (3s) | Self Dodge +25% (3s)",
           "Spiral needles: 8x 40% ATK (delay 0.5s, 0.1s apart, r=30px, range 380px, +8% ATK poison DPS & +0.5s)",
-          "Finale Độc Bạo at 2.5s: 75% ATK (+35% poisoned, +15% in Domain) + knockback 65px | CD 9.6s"
+          "Finale Độc Bạo at 2.5s: 75% ATK (+35% poisoned, +15% in Domain) | CD 9.6s"
         ],
         "effects": [
           {
@@ -4522,7 +4502,7 @@
         "ui_description_rows": [
           "Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 160% Công Kích, tăng +25% Né Tránh trong 3 giây",
           "Mỗi nhịp làm chậm 30% (3 giây), có 20% làm choáng nhẹ; phóng xoáy 8 độc châm (40% Công Kích/châm) cộng dồn độc tố",
-          "Kết màn bùng nổ Độc Bạo Thần Phong gây 75% Công Kích (+35% với địch trúng độc, +15% trong Lĩnh Vực) và hất tung địch · Hồi chiêu: 9.6 giây"
+          "Kết màn bùng nổ Độc Bạo Thần Phong gây 75% Công Kích (+35% với địch trúng độc, +15% trong Lĩnh Vực) · Hồi chiêu: 9.6 giây"
         ]
       }
     ],
@@ -4537,7 +4517,7 @@
       }
     ],
     "element": "wood",
-    "ui_description": "Triệu hồi Vạn Độc Thần Phong cuộn hút địch vào tâm bão, tăng Né Tránh bản thân, phóng xoáy hàng loạt độc châm cộng dồn kịch độc trước khi kích nổ Độc Bạo Thần Phong hất tung mục tiêu (gây thêm sát thương lên kẻ trúng độc và địch trong Lĩnh Vực)."
+    "ui_description": "Triệu hồi Vạn Độc Thần Phong cuộn hút địch vào tâm bão, tăng Né Tránh bản thân, phóng xoáy hàng loạt độc châm cộng dồn kịch độc trước khi kích nổ Độc Bạo Thần Phong (gây thêm sát thương lên kẻ trúng độc và địch trong Lĩnh Vực)."
   },
   {
     "id": "heal_30_percent",
@@ -5742,8 +5722,8 @@
       }
     ],
     "element": "metal",
-    "description": "Colossal Nine-Tier Golden Lotus blossoms at priority enemy (range 760-840px): pulls enemies in (pull_radius 220-300px) & blasts r=150-220px for 85-150% ATK + 100% holy_stun 0.4-0.6s; emits 3 expanding Lotus Dharma Waves at 0.55/0.95/1.35s (r=190-280px) dealing 30-55% ATK + 0.4-1.2% Max HP, Weaken -15-25% ATK (3s), 35% stun 0.15s; finale light knockback 40-60px and grants 4-8% Max HP Shield (4s) if hitting >=3 targets; CD 7-5s.",
-    "ui_description": "Triệu hồi đóa Cửu Phẩm Kim Liên chín tầng khổng lồ bừng nở hút gom và trấn áp định thân cụm địch, liên tiếp phóng 3 đợt Sóng Hoa Sen gây sát thương theo Công Kích lẫn % Sinh Lực tối đa, suy yếu địch và kết tụ Lá Chắn Kim Liên khi trúng từ 3 mục tiêu trở lên.",
+    "description": "Colossal Nine-Tier Golden Lotus blossoms at priority enemy (range 760-840px): pulls enemies in (pull_radius 220-300px) & blasts r=150-220px for 85-150% ATK + 100% holy_stun 0.4-0.6s; emits 3 expanding Lotus Dharma Waves at 0.55/0.95/1.35s (r=190-280px) dealing 30-55% ATK + 0.4-1.2% Max HP, Weaken -15-25% ATK (3s), 35% stun 0.15s; last wave deals an additional 25-45% ATK; CD 7-5s.",
+    "ui_description": "Triệu hồi đóa Cửu Phẩm Kim Liên chín tầng khổng lồ bừng nở hút gom và trấn áp định thân cụm địch, liên tiếp phóng 3 đợt Sóng Hoa Sen gây sát thương theo Công Kích lẫn % Sinh Lực tối đa, làm suy yếu địch. Đợt sóng cuối gây thêm 25–45% Công Kích.",
     "levels": [
       {
         "level": 1,
@@ -5769,11 +5749,7 @@
           "weaken_pct": 0.15,
           "weaken_duration": 3.0,
           "finale_delay": 1.5,
-          "knockback_distance": 40,
-          "knockback_duration": 0.16,
-          "shield_max_hp_pct": 0.04,
-          "shield_duration": 4.0,
-          "shield_min_targets": 3,
+          "final_wave_bonus_pct": 25,
           "vfx_scale": 1.05
         },
         "effects": [
@@ -5791,13 +5767,13 @@
         "description_rows": [
           "Golden Lotus bloom (r=150px, pull r=220px): 85% ATK + 100% holy_stun 0.4s",
           "3 Lotus Waves at 0.55/0.95/1.35s (r=190px): 30% ATK + 0.4% Max HP + Weaken -15% ATK (3s) + 35% stun 0.15s",
-          "Finale knockback 40px | Grants +4% Max HP Shield (4s) if hitting >=3 targets",
+          "Last wave deals an additional 25% ATK",
           "CD 7s"
         ],
         "ui_description_rows": [
           "Cửu Phẩm Kim Liên bừng nở hút gom (bán kính 220 đơn vị), nổ 85% Công Kích (r=150) và định thân 0.4 giây",
           "Phóng 3 đợt Sóng Hoa Sen (bán kính 190 đơn vị): mỗi đợt gây 30% Công Kích + 0.4% Sinh Lực tối đa, giảm 15% Công Kích địch (3 giây)",
-          "Kết chiêu đẩy lùi nhẹ 40 đơn vị; trúng từ 3 mục tiêu trở lên nhận +4% HP Lá Chắn (4 giây) · Hồi chiêu: 7 giây"
+          "Đợt sóng cuối gây thêm 25% Công Kích · Hồi chiêu: 7 giây"
         ]
       },
       {
@@ -5824,11 +5800,7 @@
           "weaken_pct": 0.175,
           "weaken_duration": 3.0,
           "finale_delay": 1.5,
-          "knockback_distance": 45,
-          "knockback_duration": 0.16,
-          "shield_max_hp_pct": 0.05,
-          "shield_duration": 4.0,
-          "shield_min_targets": 3,
+          "final_wave_bonus_pct": 30,
           "vfx_scale": 1.15
         },
         "effects": [
@@ -5846,13 +5818,13 @@
         "description_rows": [
           "Golden Lotus bloom (r=165px, pull r=240px): 100% ATK + 100% holy_stun 0.45s",
           "3 Lotus Waves at 0.55/0.95/1.35s (r=210px): 36% ATK + 0.6% Max HP + Weaken -17.5% ATK (3s) + 35% stun 0.15s",
-          "Finale knockback 45px | Grants +5% Max HP Shield (4s) if hitting >=3 targets",
+          "Last wave deals an additional 30% ATK",
           "CD 6.5s"
         ],
         "ui_description_rows": [
           "Cửu Phẩm Kim Liên bừng nở hút gom (bán kính 240 đơn vị), nổ 100% Công Kích (r=165) và định thân 0.45 giây",
           "Phóng 3 đợt Sóng Hoa Sen (bán kính 210 đơn vị): mỗi đợt gây 36% Công Kích + 0.6% Sinh Lực tối đa, giảm 17.5% Công Kích địch (3 giây)",
-          "Kết chiêu đẩy lùi nhẹ 45 đơn vị; trúng từ 3 mục tiêu trở lên nhận +5% HP Lá Chắn (4 giây) · Hồi chiêu: 6.5 giây"
+          "Đợt sóng cuối gây thêm 30% Công Kích · Hồi chiêu: 6.5 giây"
         ]
       },
       {
@@ -5879,11 +5851,7 @@
           "weaken_pct": 0.2,
           "weaken_duration": 3.0,
           "finale_delay": 1.5,
-          "knockback_distance": 50,
-          "knockback_duration": 0.16,
-          "shield_max_hp_pct": 0.06,
-          "shield_duration": 4.0,
-          "shield_min_targets": 3,
+          "final_wave_bonus_pct": 35,
           "vfx_scale": 1.25
         },
         "effects": [
@@ -5901,13 +5869,13 @@
         "description_rows": [
           "Golden Lotus bloom (r=180px, pull r=260px): 115% ATK + 100% holy_stun 0.5s",
           "3 Lotus Waves at 0.55/0.95/1.35s (r=230px): 42% ATK + 0.8% Max HP + Weaken -20% ATK (3s) + 35% stun 0.15s",
-          "Finale knockback 50px | Grants +6% Max HP Shield (4s) if hitting >=3 targets",
+          "Last wave deals an additional 35% ATK",
           "CD 6s"
         ],
         "ui_description_rows": [
           "Cửu Phẩm Kim Liên bừng nở hút gom (bán kính 260 đơn vị), nổ 115% Công Kích (r=180) và định thân 0.5 giây",
           "Phóng 3 đợt Sóng Hoa Sen (bán kính 230 đơn vị): mỗi đợt gây 42% Công Kích + 0.8% Sinh Lực tối đa, giảm 20% Công Kích địch (3 giây)",
-          "Kết chiêu đẩy lùi nhẹ 50 đơn vị; trúng từ 3 mục tiêu trở lên nhận +6% HP Lá Chắn (4 giây) · Hồi chiêu: 6 giây"
+          "Đợt sóng cuối gây thêm 35% Công Kích · Hồi chiêu: 6 giây"
         ]
       },
       {
@@ -5934,11 +5902,7 @@
           "weaken_pct": 0.225,
           "weaken_duration": 3.0,
           "finale_delay": 1.5,
-          "knockback_distance": 55,
-          "knockback_duration": 0.16,
-          "shield_max_hp_pct": 0.07,
-          "shield_duration": 4.0,
-          "shield_min_targets": 3,
+          "final_wave_bonus_pct": 40,
           "vfx_scale": 1.38
         },
         "effects": [
@@ -5956,13 +5920,13 @@
         "description_rows": [
           "Golden Lotus bloom (r=200px, pull r=280px): 130% ATK + 100% holy_stun 0.55s",
           "3 Lotus Waves at 0.55/0.95/1.35s (r=255px): 48% ATK + 1% Max HP + Weaken -22.5% ATK (3s) + 35% stun 0.15s",
-          "Finale knockback 55px | Grants +7% Max HP Shield (4s) if hitting >=3 targets",
+          "Last wave deals an additional 40% ATK",
           "CD 5.5s"
         ],
         "ui_description_rows": [
           "Cửu Phẩm Kim Liên bừng nở hút gom (bán kính 280 đơn vị), nổ 130% Công Kích (r=200) và định thân 0.55 giây",
           "Phóng 3 đợt Sóng Hoa Sen (bán kính 255 đơn vị): mỗi đợt gây 48% Công Kích + 1% Sinh Lực tối đa, giảm 22.5% Công Kích địch (3 giây)",
-          "Kết chiêu đẩy lùi nhẹ 55 đơn vị; trúng từ 3 mục tiêu trở lên nhận +7% HP Lá Chắn (4 giây) · Hồi chiêu: 5.5 giây"
+          "Đợt sóng cuối gây thêm 40% Công Kích · Hồi chiêu: 5.5 giây"
         ]
       },
       {
@@ -5989,11 +5953,7 @@
           "weaken_pct": 0.25,
           "weaken_duration": 3.0,
           "finale_delay": 1.5,
-          "knockback_distance": 60,
-          "knockback_duration": 0.16,
-          "shield_max_hp_pct": 0.08,
-          "shield_duration": 4.0,
-          "shield_min_targets": 3,
+          "final_wave_bonus_pct": 45,
           "vfx_scale": 1.5
         },
         "effects": [
@@ -6011,13 +5971,13 @@
         "description_rows": [
           "Golden Lotus bloom (r=220px, pull r=300px): 150% ATK + 100% holy_stun 0.6s",
           "3 Lotus Waves at 0.55/0.95/1.35s (r=280px): 55% ATK + 1.2% Max HP + Weaken -25% ATK (3s) + 35% stun 0.15s",
-          "Finale knockback 60px | Grants +8% Max HP Shield (4s) if hitting >=3 targets",
+          "Last wave deals an additional 45% ATK",
           "CD 5s"
         ],
         "ui_description_rows": [
           "Cửu Phẩm Kim Liên bừng nở hút gom (bán kính 300 đơn vị), nổ 150% Công Kích (r=220) và định thân 0.6 giây",
           "Phóng 3 đợt Sóng Hoa Sen (bán kính 280 đơn vị): mỗi đợt gây 55% Công Kích + 1.2% Sinh Lực tối đa, giảm 25% Công Kích địch (3 giây)",
-          "Kết chiêu đẩy lùi nhẹ 60 đơn vị; trúng từ 3 mục tiêu trở lên nhận +8% HP Lá Chắn (4 giây) · Hồi chiêu: 5 giây"
+          "Đợt sóng cuối gây thêm 45% Công Kích · Hồi chiêu: 5 giây"
         ]
       }
     ]
@@ -6086,7 +6046,7 @@
         "stats": {
           "damage_pct": 100,
           "cooldown": 11,
-          "range": 1920,
+          "range": 800,
           "radius": 145,
           "impact_delay": 0.35,
           "above_height": 400,
@@ -6110,7 +6070,7 @@
           "knockback_duration": 0.16
         },
         "description_rows": [
-          "Palm slam 100% ATK (r=145px, range 1920px, delay 0.35s) + knockback 45px",
+          "Palm slam 100% ATK (r=145px, range 800px, delay 0.35s) + knockback 45px",
           "Crack burns 0.5% Max HP over 1s (0.5s tick)",
           "1 shockwave(s) x 30% ATK (r=240px, 0.2s apart)",
           "Wave 20% stun 0.1s",
@@ -6129,7 +6089,7 @@
         "stats": {
           "damage_pct": 110,
           "cooldown": 10,
-          "range": 1920,
+          "range": 840,
           "radius": 155,
           "impact_delay": 0.35,
           "above_height": 400,
@@ -6153,7 +6113,7 @@
           "knockback_duration": 0.16
         },
         "description_rows": [
-          "Palm slam 110% ATK (r=155px, range 1920px, delay 0.35s) + knockback 50px",
+          "Palm slam 110% ATK (r=155px, range 840px, delay 0.35s) + knockback 50px",
           "Crack burns 0.6% Max HP over 1s (0.5s tick)",
           "2 shockwave(s) x 40% ATK (r=265px, 0.2s apart)",
           "Wave 20% stun 0.15s",
@@ -6172,7 +6132,7 @@
         "stats": {
           "damage_pct": 120,
           "cooldown": 9,
-          "range": 1920,
+          "range": 875,
           "radius": 165,
           "impact_delay": 0.35,
           "above_height": 400,
@@ -6196,7 +6156,7 @@
           "knockback_duration": 0.16
         },
         "description_rows": [
-          "Palm slam 120% ATK (r=165px, range 1920px, delay 0.35s) + knockback 55px",
+          "Palm slam 120% ATK (r=165px, range 875px, delay 0.35s) + knockback 55px",
           "Crack burns 0.7% Max HP over 1s (0.5s tick)",
           "2 shockwave(s) x 50% ATK (r=290px, 0.2s apart)",
           "Wave 20% stun 0.2s",
@@ -6215,7 +6175,7 @@
         "stats": {
           "damage_pct": 130,
           "cooldown": 8,
-          "range": 1920,
+          "range": 915,
           "radius": 175,
           "impact_delay": 0.35,
           "above_height": 400,
@@ -6239,7 +6199,7 @@
           "knockback_duration": 0.16
         },
         "description_rows": [
-          "Palm slam 130% ATK (r=175px, range 1920px, delay 0.35s) + knockback 60px",
+          "Palm slam 130% ATK (r=175px, range 915px, delay 0.35s) + knockback 60px",
           "Crack burns 0.8% Max HP over 1s (0.5s tick)",
           "3 shockwave(s) x 60% ATK (r=315px, 0.2s apart)",
           "Wave 20% stun 0.25s",
@@ -6258,7 +6218,7 @@
         "stats": {
           "damage_pct": 140,
           "cooldown": 7,
-          "range": 1920,
+          "range": 950,
           "radius": 185,
           "impact_delay": 0.35,
           "above_height": 400,
@@ -6282,7 +6242,7 @@
           "knockback_duration": 0.16
         },
         "description_rows": [
-          "Palm slam 140% ATK (r=185px, range 1920px, delay 0.35s) + knockback 65px",
+          "Palm slam 140% ATK (r=185px, range 950px, delay 0.35s) + knockback 65px",
           "Crack burns 1% Max HP over 1s (0.5s tick)",
           "3 shockwave(s) x 70% ATK (r=340px, 0.2s apart)",
           "Wave 20% stun 0.3s",
@@ -6308,7 +6268,7 @@
       }
     ],
     "element": "metal",
-    "description": "Sky-fall Buddha palm (100-140% ATK, r=145-185px, range 1920px, light knockback 45-65px) + ground crack burn 0.5-1% Max HP over 1s + 1-3 shockwaves x 30-70% ATK (r=240-340px, 0.2s interval, 20% stun 0.1-0.3s); CD 11-7s.",
+    "description": "Sky-fall Buddha palm (100-140% ATK, r=145-185px, range 800-950px, light knockback 45-65px) + ground crack burn 0.5-1% Max HP over 1s + 1-3 shockwaves x 30-70% ATK (r=240-340px, 0.2s interval, 20% stun 0.1-0.3s); CD 11-7s.",
     "ui_description": "Vận Như Lai Thần Chưởng từ tầng mây ép xuống nghiền nát và chấn lùi trận địa, địa liệt thiêu đốt sinh lực và phát ra nhiều tầng Phật Ba rộng lớn làm choáng."
   },
   {

@@ -1,0 +1,689 @@
+{
+  "dev_count_packed_rowbytes": {
+    "attempt_meridian_unlock": [
+      46,
+      0,
+      56648
+    ],
+    "match_start": [
+      259,
+      259,
+      420102
+    ],
+    "profile_load": [
+      50,
+      0,
+      9600
+    ],
+    "tribulation_finish": [
+      2,
+      0,
+      37880
+    ],
+    "sweep_transition": [
+      136,
+      0,
+      38080
+    ],
+    "tower_daily": [
+      6,
+      0,
+      1152
+    ],
+    "upgrade_element": [
+      19,
+      0,
+      183376
+    ],
+    "purchase_hero": [
+      2,
+      0,
+      696
+    ],
+    "tower_finish": [
+      19,
+      0,
+      64496
+    ],
+    "use_consumable": [
+      62,
+      0,
+      1258560
+    ],
+    "tribulation_start": [
+      2,
+      0,
+      39688
+    ],
+    "upgrade_than_luan": [
+      6,
+      0,
+      63640
+    ],
+    "rename_player": [
+      2,
+      0,
+      4336
+    ],
+    "match_settle": [
+      163,
+      121,
+      126876
+    ],
+    "tower_start": [
+      20,
+      16,
+      111015
+    ],
+    "event_claim": [
+      9,
+      0,
+      121016
+    ],
+    "attempt_hero_domain_upgrade": [
+      124,
+      0,
+      169336
+    ],
+    "thien_dao_reward": [
+      1,
+      0,
+      608
+    ],
+    "checkin_claim": [
+      14,
+      0,
+      206336
+    ],
+    "combat_pouch": [
+      806,
+      612,
+      1361599
+    ],
+    "talisman_action": [
+      188,
+      0,
+      674368
+    ],
+    "talisman_cast": [
+      57,
+      0,
+      44528
+    ],
+    "admin_exp_test": [
+      2,
+      0,
+      1280
+    ],
+    "tower_prepare": [
+      20,
+      0,
+      63880
+    ],
+    "mail_claim": [
+      69,
+      69,
+      165465
+    ],
+    "purchase_stamina": [
+      15,
+      0,
+      5960
+    ],
+    "storage_transition": [
+      287,
+      0,
+      183648
+    ]
+  },
+  "image": "ttl-postgres-backrest:16.15-1",
+  "workload": "P3.14.5 winning-bundle 22-day cycle, cold S3, encrypted PITR & post-PITR replay",
+  "relation_columns": [
+    "name",
+    "table_with_toast",
+    "indexes",
+    "total"
+  ],
+  "schema_sha256": "487a157048e23757b8a9cbc88eb36732a8f7a5debc4240d4d2b7096e68a379df",
+  "A": {
+    "runtime": "720e9a527d94bf2ac682622cbf4e2a0b3a7d61b8efff3d6748f723fa7b495899",
+    "catalog": "7e2a02ef711e92495627eee5c4cf4d86acfe20db80e1c262b4d267e56db707a1",
+    "result": {
+      "pruned_compacted_members": {
+        "cutoff": "2026-12-14",
+        "status": "PASS",
+        "deleted_rows": 260
+      },
+      "days": [
+        {
+          "day": 0,
+          "db": 65920023,
+          "wal": 476648,
+          "backup": {
+            "kind": "full",
+            "seconds": 2.4496027999557555,
+            "bytes": 7550800
+          },
+          "chain": 1,
+          "frozen_parts": 2,
+          "exports": [
+            {
+              "seconds": 0.80292119999649,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 8218176,
+          "history_files": 1,
+          "repo": 16683072,
+          "seconds": 6.33
+        },
+        {
+          "day": 1,
+          "db": 66042903,
+          "wal": 798112,
+          "backup": {
+            "kind": "incr",
+            "seconds": 1.8078199999872595,
+            "bytes": 2188184
+          },
+          "chain": 2,
+          "frozen_parts": 0,
+          "exports": [
+            {
+              "seconds": 0.3487107999972068,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 8625584,
+          "history_files": 2,
+          "repo": 20299048,
+          "seconds": 4.75
+        },
+        {
+          "day": 2,
+          "db": 66305047,
+          "wal": 623584,
+          "backup": {
+            "kind": "incr",
+            "seconds": 0.9571283999830484,
+            "bytes": 238816
+          },
+          "chain": 3,
+          "frozen_parts": 0,
+          "exports": [
+            {
+              "seconds": 0.3327162000350654,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 8913376,
+          "history_files": 3,
+          "repo": 21851144,
+          "seconds": 3.89
+        },
+        {
+          "day": 3,
+          "db": 66690071,
+          "wal": 648872,
+          "backup": {
+            "kind": "incr",
+            "seconds": 1.0203472999855876,
+            "bytes": 232048
+          },
+          "chain": 4,
+          "frozen_parts": 0,
+          "exports": [
+            {
+              "seconds": 0.34505170001648366,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 9200832,
+          "history_files": 4,
+          "repo": 23396328,
+          "seconds": 4.09
+        },
+        {
+          "day": 4,
+          "db": 67001367,
+          "wal": 667160,
+          "backup": {
+            "kind": "incr",
+            "seconds": 1.0567756000091322,
+            "bytes": 261344
+          },
+          "chain": 5,
+          "frozen_parts": 0,
+          "exports": [
+            {
+              "seconds": 0.3342467999900691,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 9511328,
+          "history_files": 5,
+          "repo": 24994360,
+          "seconds": 3.92
+        },
+        {
+          "day": 5,
+          "db": 67320855,
+          "wal": 826912,
+          "backup": {
+            "kind": "incr",
+            "seconds": 1.1529517999733798,
+            "bytes": 320480
+          },
+          "chain": 6,
+          "frozen_parts": 0,
+          "exports": [
+            {
+              "seconds": 0.3344902999815531,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 9920128,
+          "history_files": 6,
+          "repo": 26749448,
+          "seconds": 4.03
+        },
+        {
+          "day": 6,
+          "db": 67681303,
+          "wal": 708064,
+          "backup": {
+            "kind": "incr",
+            "seconds": 0.9664039999479428,
+            "bytes": 271808
+          },
+          "chain": 7,
+          "frozen_parts": 0,
+          "exports": [
+            {
+              "seconds": 0.3449455000227317,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 10249264,
+          "history_files": 7,
+          "repo": 28376872,
+          "seconds": 3.98
+        },
+        {
+          "day": 7,
+          "db": 68131863,
+          "wal": 677944,
+          "backup": {
+            "kind": "full",
+            "seconds": 1.6730207999935374,
+            "bytes": 8078200
+          },
+          "chain": 8,
+          "frozen_parts": 2,
+          "exports": [],
+          "wal_repo": 3082720,
+          "history_files": 8,
+          "repo": 30206480,
+          "seconds": 4.36
+        },
+        {
+          "day": 8,
+          "db": 68410391,
+          "wal": 821488,
+          "backup": {
+            "kind": "incr",
+            "seconds": 1.3176847999566235,
+            "bytes": 344552
+          },
+          "chain": 9,
+          "frozen_parts": 0,
+          "exports": [
+            {
+              "seconds": 0.33207110001239926,
+              "count": 3,
+              "attempts": 1
+            },
+            {
+              "seconds": 0.35044720000587404,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 3516736,
+          "history_files": 9,
+          "repo": 32009496,
+          "seconds": 4.66
+        },
+        {
+          "day": 9,
+          "db": 68770839,
+          "wal": 789960,
+          "backup": {
+            "kind": "incr",
+            "seconds": 0.9860785999917425,
+            "bytes": 312680
+          },
+          "chain": 10,
+          "frozen_parts": 0,
+          "exports": [
+            {
+              "seconds": 0.3534038999932818,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 3932800,
+          "history_files": 10,
+          "repo": 33763936,
+          "seconds": 4.02
+        },
+        {
+          "day": 10,
+          "db": 69090327,
+          "wal": 721392,
+          "backup": {
+            "kind": "incr",
+            "seconds": 1.1122943999944255,
+            "bytes": 296152
+          },
+          "chain": 11,
+          "frozen_parts": 0,
+          "exports": [
+            {
+              "seconds": 0.3447456000139937,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 4285840,
+          "history_files": 11,
+          "repo": 35439496,
+          "seconds": 4.03
+        },
+        {
+          "day": 11,
+          "db": 69483543,
+          "wal": 744112,
+          "backup": {
+            "kind": "incr",
+            "seconds": 0.9957278000074439,
+            "bytes": 308648
+          },
+          "chain": 12,
+          "frozen_parts": 0,
+          "exports": [
+            {
+              "seconds": 0.3325581999961287,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 4646080,
+          "history_files": 12,
+          "repo": 37134912,
+          "seconds": 4.0
+        },
+        {
+          "day": 12,
+          "db": 69893143,
+          "wal": 811536,
+          "backup": {
+            "kind": "incr",
+            "seconds": 0.9376938000204973,
+            "bytes": 349752
+          },
+          "chain": 13,
+          "frozen_parts": 0,
+          "exports": [
+            {
+              "seconds": 0.3284150999970734,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 5060672,
+          "history_files": 13,
+          "repo": 38925720,
+          "seconds": 3.99
+        },
+        {
+          "day": 13,
+          "db": 70351895,
+          "wal": 800608,
+          "backup": {
+            "kind": "incr",
+            "seconds": 0.9463163000182249,
+            "bytes": 319144
+          },
+          "chain": 14,
+          "frozen_parts": 0,
+          "exports": [
+            {
+              "seconds": 0.3414629999897443,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 5451008,
+          "history_files": 14,
+          "repo": 40662032,
+          "seconds": 4.01
+        },
+        {
+          "day": 14,
+          "db": 70908951,
+          "wal": 822736,
+          "backup": {
+            "kind": "full",
+            "seconds": 1.3151395000168122,
+            "bytes": 8521568
+          },
+          "chain": 8,
+          "frozen_parts": 2,
+          "exports": [
+            {
+              "seconds": 0.32998270000098273,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 3225872,
+          "history_files": 8,
+          "repo": 29750440,
+          "seconds": 4.33
+        },
+        {
+          "day": 15,
+          "db": 71318551,
+          "wal": 1221056,
+          "backup": {
+            "kind": "incr",
+            "seconds": 1.7181298999930732,
+            "bytes": 1080008
+          },
+          "chain": 9,
+          "frozen_parts": 0,
+          "exports": [
+            {
+              "seconds": 0.3390866999980062,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 3918512,
+          "history_files": 9,
+          "repo": 32550224,
+          "seconds": 4.67
+        },
+        {
+          "day": 16,
+          "db": 71441431,
+          "wal": 869104,
+          "backup": {
+            "kind": "incr",
+            "seconds": 1.0180042999563739,
+            "bytes": 368864
+          },
+          "chain": 10,
+          "frozen_parts": 0,
+          "exports": [
+            {
+              "seconds": 0.34122000000206754,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 4365104,
+          "history_files": 10,
+          "repo": 34395360,
+          "seconds": 3.99
+        },
+        {
+          "day": 17,
+          "db": 71580695,
+          "wal": 845392,
+          "backup": {
+            "kind": "incr",
+            "seconds": 1.0405481000198051,
+            "bytes": 369560
+          },
+          "chain": 11,
+          "frozen_parts": 0,
+          "exports": [
+            {
+              "seconds": 0.3182603999739513,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 4796944,
+          "history_files": 11,
+          "repo": 36226760,
+          "seconds": 4.0
+        },
+        {
+          "day": 18,
+          "db": 71744535,
+          "wal": 838176,
+          "backup": {
+            "kind": "incr",
+            "seconds": 0.9751888000173494,
+            "bytes": 363744
+          },
+          "chain": 12,
+          "frozen_parts": 0,
+          "exports": [
+            {
+              "seconds": 0.3240190999931656,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 5226704,
+          "history_files": 12,
+          "repo": 38050408,
+          "seconds": 4.0
+        },
+        {
+          "day": 19,
+          "db": 71900183,
+          "wal": 819920,
+          "backup": {
+            "kind": "incr",
+            "seconds": 0.9763010999886319,
+            "bytes": 352856
+          },
+          "chain": 13,
+          "frozen_parts": 0,
+          "exports": [
+            {
+              "seconds": 0.35903829999733716,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 5637616,
+          "history_files": 13,
+          "repo": 39844432,
+          "seconds": 4.0
+        },
+        {
+          "day": 20,
+          "db": 72047639,
+          "wal": 903320,
+          "backup": {
+            "kind": "incr",
+            "seconds": 1.0081661000149325,
+            "bytes": 424856
+          },
+          "chain": 14,
+          "frozen_parts": 0,
+          "exports": [
+            {
+              "seconds": 0.3448690000222996,
+              "count": 3,
+              "attempts": 1
+            }
+          ],
+          "wal_repo": 6121648,
+          "history_files": 14,
+          "repo": 41783688,
+          "seconds": 4.08
+        },
+        {
+          "day": 21,
+          "db": 72178711,
+          "wal": 763584,
+          "backup": {
+            "kind": "full",
+            "seconds": 1.4688631999888457,
+            "bytes": 8922560
+          },
+          "chain": 8,
+          "frozen_parts": 2,
+          "exports": [],
+          "wal_repo": 3780576,
+          "history_files": 8,
+          "repo": 32203280,
+          "seconds": 4.28
+        }
+      ],
+      "cold": {
+        "files": 63,
+        "bytes": 810795,
+        "verified": true
+      },
+      "dr": {
+        "download_bytes": 32368640,
+        "verified": true,
+        "seconds": 11.598072200024035,
+        "counts": [
+          "2233",
+          "914",
+          "63",
+          "1"
+        ],
+        "repo_bytes": 32439872,
+        "restore_label": "20261221-193702F_20261221-193727I",
+        "post_pitr_anti_duplicate_verified": true
+      },
+      "archiver": [
+        72,
+        0
+      ],
+      "summary": {
+        "fulls": 4,
+        "incrementals": 18,
+        "median_full_to_db": 0.12018,
+        "median_incr_to_full": 0.04244
+      }
+    }
+  }
+}

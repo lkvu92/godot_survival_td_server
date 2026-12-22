@@ -1,0 +1,43 @@
+{
+  "checks": {
+    "legal_hold_blocks_member_prune": "PASS",
+    "grace_7d_floor_enforced": "PASS",
+    "post_compaction_7d_member_prune": "PASS",
+    "quarantine_and_inflight_batch_protected": "PASS",
+    "reconcile_after_member_prune": "PASS",
+    "reconcile_after_30d_ledger_drop": "PASS",
+    "multiday_attribution_catchup": "PASS",
+    "retired_key_blocks_duplicate_replay": "PASS",
+    "rollback_script_rehearsed": "PASS"
+  },
+  "measurements": {
+    "export_members_before": 384,
+    "export_members_after_7d_prune": 72,
+    "export_member_bytes_before": 368640,
+    "export_member_bytes_after_7d_prune": 114688,
+    "export_member_reduction_pct": 68.89,
+    "attribution_catchup_days": 4,
+    "attribution_catchup_removed": 16,
+    "ledger_bytes_after_60d": 786432,
+    "ledger_bytes_after_30d": 532480,
+    "ledger_30d_extra_weeks_dropped": 2,
+    "ledger_30d_reduction_vs_60d_pct": 32.29,
+    "parquet_zstd_30k_ledger": {
+      "1": {
+        "bytes": 231101,
+        "ratio": 0.0292,
+        "ms": 15.9
+      },
+      "3": {
+        "bytes": 249366,
+        "ratio": 0.0315,
+        "ms": 15.8
+      },
+      "6": {
+        "bytes": 246150,
+        "ratio": 0.0311,
+        "ms": 26.1
+      }
+    }
+  }
+}

@@ -17,6 +17,18 @@
         "crit_damage": 1.5,
         "regen_percent_per_10s": 0
       },
+      "growth_per_level": {
+        "hp": 26.91,
+        "atk": 5.8888,
+        "def": 0.304175,
+        "move_speed": 0,
+        "attack_speed": 0,
+        "attack_range": 0
+      },
+      "reward": {
+        "exp": 1,
+        "gold": 10
+      },
       "balance_x": [
         {
           "from_level": 1,
@@ -43,19 +55,7 @@
           "to_level": 100,
           "factor": 1.4
         }
-      ],
-      "growth_per_level": {
-        "hp": 26.91,
-        "atk": 4.6552,
-        "def": 0.304175,
-        "move_speed": 0,
-        "attack_speed": 0,
-        "attack_range": 0
-      },
-      "reward": {
-        "exp": 1,
-        "gold": 10
-      }
+      ]
     },
     "a1_magma_hound": {
       "visual_definition_id": "magma_hound",
@@ -72,6 +72,18 @@
         "crit_damage": 1.5,
         "regen_percent_per_10s": 0
       },
+      "growth_per_level": {
+        "hp": 55.315,
+        "atk": 1.8402,
+        "def": 0.36501,
+        "move_speed": 0,
+        "attack_speed": 0,
+        "attack_range": 0
+      },
+      "reward": {
+        "exp": 1,
+        "gold": 13
+      },
       "balance_x": [
         {
           "from_level": 1,
@@ -98,19 +110,7 @@
           "to_level": 100,
           "factor": 1.4
         }
-      ],
-      "growth_per_level": {
-        "hp": 55.315,
-        "atk": 1.45475,
-        "def": 0.36501,
-        "move_speed": 0,
-        "attack_speed": 0,
-        "attack_range": 0
-      },
-      "reward": {
-        "exp": 1,
-        "gold": 13
-      }
+      ]
     },
     "a1_pyromancer": {
       "visual_definition_id": "pyromancer",
@@ -127,6 +127,18 @@
         "crit_damage": 1.5,
         "regen_percent_per_10s": 0
       },
+      "growth_per_level": {
+        "hp": 35.1325,
+        "atk": 3.5333,
+        "def": 1.46004,
+        "move_speed": 0,
+        "attack_speed": 0,
+        "attack_range": 0
+      },
+      "reward": {
+        "exp": 1,
+        "gold": 16
+      },
       "balance_x": [
         {
           "from_level": 1,
@@ -153,19 +165,7 @@
           "to_level": 100,
           "factor": 1.4
         }
-      ],
-      "growth_per_level": {
-        "hp": 35.1325,
-        "atk": 2.79312,
-        "def": 1.46004,
-        "move_speed": 0,
-        "attack_speed": 0,
-        "attack_range": 0
-      },
-      "reward": {
-        "exp": 1,
-        "gold": 16
-      }
+      ]
     },
     "a1_lava_brute": {
       "visual_definition_id": "lava_brute",
@@ -182,6 +182,18 @@
         "crit_damage": 1.5,
         "regen_percent_per_10s": 0
       },
+      "growth_per_level": {
+        "hp": 131.56,
+        "atk": 3.8278,
+        "def": 3.6501,
+        "move_speed": 0,
+        "attack_speed": 0,
+        "attack_range": 0
+      },
+      "reward": {
+        "exp": 1,
+        "gold": 22
+      },
       "balance_x": [
         {
           "from_level": 1,
@@ -208,19 +220,7 @@
           "to_level": 100,
           "factor": 1.4
         }
-      ],
-      "growth_per_level": {
-        "hp": 131.56,
-        "atk": 3.02588,
-        "def": 3.6501,
-        "move_speed": 0,
-        "attack_speed": 0,
-        "attack_range": 0
-      },
-      "reward": {
-        "exp": 1,
-        "gold": 22
-      }
+      ]
     },
     "a1_magma_golem": {
       "visual_definition_id": "magma_golem",
@@ -237,6 +237,19 @@
         "crit_damage": 1.5,
         "regen_percent_per_10s": 0
       },
+      "growth_per_level": {
+        "hp": 560.625,
+        "atk": 5.632,
+        "def": 2.281312,
+        "move_speed": 0,
+        "attack_speed": 0,
+        "attack_range": 0
+      },
+      "reward": {
+        "exp": 1,
+        "gold": 120
+      },
+      "balance_profile": "element_boss",
       "balance_x": [
         {
           "from_level": 1,
@@ -263,20 +276,7 @@
           "to_level": 100,
           "factor": 1.4
         }
-      ],
-      "growth_per_level": {
-        "hp": 560.625,
-        "atk": 8.7285,
-        "def": 2.281312,
-        "move_speed": 0,
-        "attack_speed": 0,
-        "attack_range": 0
-      },
-      "reward": {
-        "exp": 1,
-        "gold": 120
-      },
-      "balance_profile": "element_boss"
+      ]
     },
     "a1_infernal_dragon": {
       "visual_definition_id": "infernal_dragon",
@@ -293,6 +293,19 @@
         "crit_damage": 1.5,
         "regen_percent_per_10s": 0
       },
+      "growth_per_level": {
+        "hp": 784.875,
+        "atk": 5.632,
+        "def": 2.737575,
+        "move_speed": 0,
+        "attack_speed": 0,
+        "attack_range": 0
+      },
+      "reward": {
+        "exp": 1,
+        "gold": 180
+      },
+      "balance_profile": "element_boss",
       "balance_x": [
         {
           "from_level": 1,
@@ -319,20 +332,7 @@
           "to_level": 100,
           "factor": 1.4
         }
-      ],
-      "growth_per_level": {
-        "hp": 784.875,
-        "atk": 11.638,
-        "def": 2.737575,
-        "move_speed": 0,
-        "attack_speed": 0,
-        "attack_range": 0
-      },
-      "reward": {
-        "exp": 1,
-        "gold": 180
-      },
-      "balance_profile": "element_boss"
+      ]
     }
   },
   "stages": [

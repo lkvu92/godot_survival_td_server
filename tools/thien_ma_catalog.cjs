@@ -141,7 +141,7 @@ function build(){
    result.species[id]=resilience.scale(result.species[id],arc);
   }
   for(let i=1;i<=10;i++){const id=`stage_${arc}_${String(i).padStart(2,'0')}`,level=start+i-1,bossStage=[5,10].includes(i),number=(arc===9?70:80)+i;
-   const stage={id,arc_id:arcId,level,order:i,campaign_stage_number:number,display_name:`${number}. ${stageNames[i-1]}`,description:arc===9?'Thiên Ma Sơ Xâm':'Thiên Ma Đổ Bộ',is_boss:bossStage,exp_weight:1,background:'res://assets/bg/arc9_thien_ma_xam_lan.png',stage_rules:{enemy_framework_version:2,campaign_arc_order:arc,required_user_level:level},waves:[]};
+   const stage={id,arc_id:arcId,level,order:i,campaign_stage_number:number,display_name:stageNames[i-1],description:arc===9?'Thiên Ma Sơ Xâm':'Thiên Ma Đổ Bộ',is_boss:bossStage,exp_weight:1,background:'res://assets/bg/arc9_thien_ma_xam_lan.png',stage_rules:{enemy_framework_version:2,campaign_arc_order:arc,required_user_level:level},waves:[]};
    for(let w=1;w<=20;w++){const boss=bossStage&&w===20,entries=[],total=boss?7:Math.min(16,6+Math.floor(w/2)),budget=getWaveExp(w);
     for(let n=0;n<total;n++){const choices=i<=3?[0,1]:i<=5?[0,1,2]:[0,1,2,3];const a=boss&&n===0?actors[i===5?4:5]:actors[choices[(w+n+i)%choices.length]],species_id=`arc${arc}_${a[1]}`,keys=['B',1,2,3,4].map(k=>`${a[0]}-${k}`);
      const loadout=(rank)=>keys.map(key=>({skill_id:sid(key),level:(arc===9?1:4)+rank,slot:passive.has(key)?'generic_skills':key.endsWith('-B')?'attack_skill':'boss_skills'}));

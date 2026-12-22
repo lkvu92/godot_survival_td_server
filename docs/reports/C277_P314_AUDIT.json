@@ -1,0 +1,3817 @@
+{
+  "dev_count_packed_rowbytes": {
+    "attempt_meridian_unlock": [
+      46,
+      0,
+      56648
+    ],
+    "match_start": [
+      259,
+      259,
+      420102
+    ],
+    "profile_load": [
+      50,
+      0,
+      9600
+    ],
+    "tribulation_finish": [
+      2,
+      0,
+      37880
+    ],
+    "sweep_transition": [
+      136,
+      0,
+      38080
+    ],
+    "tower_daily": [
+      6,
+      0,
+      1152
+    ],
+    "upgrade_element": [
+      19,
+      0,
+      183376
+    ],
+    "purchase_hero": [
+      2,
+      0,
+      696
+    ],
+    "tower_finish": [
+      19,
+      0,
+      64496
+    ],
+    "use_consumable": [
+      62,
+      0,
+      1258560
+    ],
+    "tribulation_start": [
+      2,
+      0,
+      39688
+    ],
+    "upgrade_than_luan": [
+      6,
+      0,
+      63640
+    ],
+    "rename_player": [
+      2,
+      0,
+      4336
+    ],
+    "match_settle": [
+      163,
+      121,
+      126876
+    ],
+    "tower_start": [
+      20,
+      16,
+      111015
+    ],
+    "event_claim": [
+      9,
+      0,
+      121016
+    ],
+    "attempt_hero_domain_upgrade": [
+      124,
+      0,
+      169336
+    ],
+    "thien_dao_reward": [
+      1,
+      0,
+      608
+    ],
+    "checkin_claim": [
+      14,
+      0,
+      206336
+    ],
+    "combat_pouch": [
+      806,
+      612,
+      1361599
+    ],
+    "talisman_action": [
+      188,
+      0,
+      674368
+    ],
+    "talisman_cast": [
+      57,
+      0,
+      44528
+    ],
+    "admin_exp_test": [
+      2,
+      0,
+      1280
+    ],
+    "tower_prepare": [
+      20,
+      0,
+      63880
+    ],
+    "mail_claim": [
+      69,
+      69,
+      165465
+    ],
+    "purchase_stamina": [
+      15,
+      0,
+      5960
+    ],
+    "storage_transition": [
+      287,
+      0,
+      183648
+    ]
+  },
+  "image": "ttl-postgres-backrest:16.15-1",
+  "workload": "P3.14.1 forensic storage, WAL/FPI and incremental manifest audit",
+  "relation_columns": [
+    "name",
+    "table_with_toast",
+    "indexes",
+    "total"
+  ],
+  "schema_sha256": "f76d3138a37008b305c769268a5d69b650d2b4e6b849ea22077b36477242cfa1",
+  "A": {
+    "runtime": "720e9a527d94bf2ac682622cbf4e2a0b3a7d61b8efff3d6748f723fa7b495899",
+    "catalog": "d7571f095ac6d88ad846220c682f0c477607397f4038f72c46c29999a8fad9c2",
+    "result": {
+      "milestones": [
+        {
+          "age": 30,
+          "db_bytes": 79805463,
+          "base": {
+            "kind": "full",
+            "seconds": 2.366215899994131,
+            "bytes": 10448872,
+            "label": "20261221-191708F",
+            "chain": 1,
+            "metadata": 918188,
+            "wal_repo": 10926117,
+            "repo": 22292667
+          },
+          "incr": {
+            "kind": "incr",
+            "seconds": 1.1311172000132501,
+            "bytes": 1657233,
+            "label": "20261221-191708F_20261221-191714I",
+            "chain": 2,
+            "metadata": 1940531,
+            "wal_repo": 11416596,
+            "repo": 25462722
+          },
+          "full": {
+            "kind": "full",
+            "seconds": 1.88142260001041,
+            "bytes": 10669299,
+            "label": "20261221-191716F",
+            "chain": 3,
+            "metadata": 2858765,
+            "wal_repo": 493763,
+            "repo": 26127422
+          },
+          "incr_to_full_ratio": 0.155327,
+          "full_to_db_ratio": 0.133691,
+          "wal_records_bytes": 2184864,
+          "fpi_bytes": 481300,
+          "fpi_ratio": 0.2203,
+          "records_with_blocks": 7349,
+          "wal_by_rmgr": [
+            {
+              "rmgr": "Btree",
+              "records": 5015,
+              "record_bytes": 1126089,
+              "fpi_bytes": 437783
+            },
+            {
+              "rmgr": "Heap",
+              "records": 2250,
+              "record_bytes": 1027791,
+              "fpi_bytes": 35377
+            },
+            {
+              "rmgr": "Heap2",
+              "records": 74,
+              "record_bytes": 19221,
+              "fpi_bytes": 8140
+            },
+            {
+              "rmgr": "Transaction",
+              "records": 165,
+              "record_bytes": 10521,
+              "fpi_bytes": 0
+            },
+            {
+              "rmgr": "Sequence",
+              "records": 10,
+              "record_bytes": 990,
+              "fpi_bytes": 0
+            },
+            {
+              "rmgr": "Standby",
+              "records": 6,
+              "record_bytes": 252,
+              "fpi_bytes": 0
+            }
+          ],
+          "wal_by_relation": [
+            {
+              "relation": "log_economy.resource_export_member",
+              "touches": 1463,
+              "unique_blocks": 52,
+              "fpi_bytes": 29900,
+              "data_bytes": 342376,
+              "total_block_bytes": 372276,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.match_session",
+              "touches": 453,
+              "unique_blocks": 47,
+              "fpi_bytes": 148811,
+              "data_bytes": 90566,
+              "total_block_bytes": 239377,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.resource_operation",
+              "touches": 902,
+              "unique_blocks": 32,
+              "fpi_bytes": 41743,
+              "data_bytes": 158428,
+              "total_block_bytes": 200171,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.profile_command_receipt",
+              "touches": 612,
+              "unique_blocks": 25,
+              "fpi_bytes": 16597,
+              "data_bytes": 148063,
+              "total_block_bytes": 164660,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "toast:match_session",
+              "touches": 184,
+              "unique_blocks": 25,
+              "fpi_bytes": 5641,
+              "data_bytes": 142008,
+              "total_block_bytes": 147649,
+              "kinds": [
+                "i",
+                "t"
+              ]
+            },
+            {
+              "relation": "public.storage",
+              "touches": 982,
+              "unique_blocks": 19,
+              "fpi_bytes": 17905,
+              "data_bytes": 105161,
+              "total_block_bytes": 123066,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.campaign_wave_observation",
+              "touches": 196,
+              "unique_blocks": 25,
+              "fpi_bytes": 91099,
+              "data_bytes": 16773,
+              "total_block_bytes": 107872,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "toast:storage",
+              "touches": 170,
+              "unique_blocks": 14,
+              "fpi_bytes": 2269,
+              "data_bytes": 90173,
+              "total_block_bytes": 92442,
+              "kinds": [
+                "i",
+                "t"
+              ]
+            },
+            {
+              "relation": "log_economy.resource_ledger",
+              "touches": 322,
+              "unique_blocks": 11,
+              "fpi_bytes": 2399,
+              "data_bytes": 62496,
+              "total_block_bytes": 64895,
+              "kinds": [
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.resource_ledger_pkey",
+              "touches": 346,
+              "unique_blocks": 10,
+              "fpi_bytes": 6314,
+              "data_bytes": 55256,
+              "total_block_bytes": 61570,
+              "kinds": [
+                "i"
+              ]
+            },
+            {
+              "relation": "log_economy.settlement_event_attribution",
+              "touches": 96,
+              "unique_blocks": 11,
+              "fpi_bytes": 15409,
+              "data_bytes": 38855,
+              "total_block_bytes": 54264,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.match_checkpoint_policy",
+              "touches": 96,
+              "unique_blocks": 11,
+              "fpi_bytes": 32480,
+              "data_bytes": 21779,
+              "total_block_bytes": 54259,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.resource_ledger_owner_idx",
+              "touches": 338,
+              "unique_blocks": 6,
+              "fpi_bytes": 3119,
+              "data_bytes": 23760,
+              "total_block_bytes": 26879,
+              "kinds": [
+                "i"
+              ]
+            },
+            {
+              "relation": "pg_catalog.pg_depend",
+              "touches": 60,
+              "unique_blocks": 6,
+              "fpi_bytes": 15444,
+              "data_bytes": 1104,
+              "total_block_bytes": 16548,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "pg_catalog.pg_class",
+              "touches": 34,
+              "unique_blocks": 5,
+              "fpi_bytes": 14054,
+              "data_bytes": 1432,
+              "total_block_bytes": 15486,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "pg_catalog.pg_attribute",
+              "touches": 164,
+              "unique_blocks": 4,
+              "fpi_bytes": 7091,
+              "data_bytes": 8080,
+              "total_block_bytes": 15171,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "pg_catalog.pg_type",
+              "touches": 32,
+              "unique_blocks": 4,
+              "fpi_bytes": 11687,
+              "data_bytes": 1422,
+              "total_block_bytes": 13109,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.resource_ledger_unassigned_idx",
+              "touches": 325,
+              "unique_blocks": 4,
+              "fpi_bytes": 2953,
+              "data_bytes": 8424,
+              "total_block_bytes": 11377,
+              "kinds": [
+                "i"
+              ]
+            },
+            {
+              "relation": "log_economy.resource_ledger_pending_idx",
+              "touches": 322,
+              "unique_blocks": 2,
+              "fpi_bytes": 1570,
+              "data_bytes": 5120,
+              "total_block_bytes": 6690,
+              "kinds": [
+                "i"
+              ]
+            },
+            {
+              "relation": "public.leaderboard_record",
+              "touches": 79,
+              "unique_blocks": 4,
+              "fpi_bytes": 2224,
+              "data_bytes": 4465,
+              "total_block_bytes": 6689,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            }
+          ],
+          "tables": [
+            {
+              "name": "public.enemy_stage_entries",
+              "partitions": 1,
+              "main_bytes": 22675456,
+              "toast_bytes": 8192,
+              "index_bytes": 1032192,
+              "total_bytes": 23740416,
+              "live_tup": 15812,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "log_economy.resource_export_member",
+              "partitions": 1,
+              "main_bytes": 6881280,
+              "toast_bytes": 8192,
+              "index_bytes": 3096576,
+              "total_bytes": 10010624,
+              "live_tup": 8400,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "log_economy.match_session",
+              "partitions": 1,
+              "main_bytes": 1990656,
+              "toast_bytes": 5046272,
+              "index_bytes": 376832,
+              "total_bytes": 7438336,
+              "live_tup": 1206,
+              "dead_tup": 12,
+              "tup_upd": 18,
+              "tup_hot_upd": 6
+            },
+            {
+              "name": "log_economy.resource_ledger",
+              "partitions": 6,
+              "main_bytes": 1949696,
+              "toast_bytes": 49152,
+              "index_bytes": 2924544,
+              "total_bytes": 5070848,
+              "live_tup": 8451,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.game_stage_waves",
+              "partitions": 1,
+              "main_bytes": 2883584,
+              "toast_bytes": 1376256,
+              "index_bytes": 180224,
+              "total_bytes": 4464640,
+              "live_tup": 1988,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "log_economy.resource_operation",
+              "partitions": 1,
+              "main_bytes": 2048000,
+              "toast_bytes": 8192,
+              "index_bytes": 2138112,
+              "total_bytes": 4218880,
+              "live_tup": 5188,
+              "dead_tup": 3,
+              "tup_upd": 27,
+              "tup_hot_upd": 26
+            },
+            {
+              "name": "log_economy.settlement_event_attribution",
+              "partitions": 1,
+              "main_bytes": 835584,
+              "toast_bytes": 8192,
+              "index_bytes": 180224,
+              "total_bytes": 1048576,
+              "live_tup": 1206,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.enemy_skill_catalog",
+              "partitions": 1,
+              "main_bytes": 524288,
+              "toast_bytes": 65536,
+              "index_bytes": 40960,
+              "total_bytes": 655360,
+              "live_tup": 284,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "log_economy.profile_command_receipt",
+              "partitions": 1,
+              "main_bytes": 352256,
+              "toast_bytes": 8192,
+              "index_bytes": 253952,
+              "total_bytes": 638976,
+              "live_tup": 715,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.game_stage_levels",
+              "partitions": 1,
+              "main_bytes": 524288,
+              "toast_bytes": 8192,
+              "index_bytes": 81920,
+              "total_bytes": 638976,
+              "live_tup": 305,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "log_economy.match_checkpoint_policy",
+              "partitions": 1,
+              "main_bytes": 532480,
+              "toast_bytes": 8192,
+              "index_bytes": 65536,
+              "total_bytes": 630784,
+              "live_tup": 1206,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "log_economy.campaign_wave_observation",
+              "partitions": 1,
+              "main_bytes": 303104,
+              "toast_bytes": 8192,
+              "index_bytes": 221184,
+              "total_bytes": 557056,
+              "live_tup": 1206,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.game_talisman_levels",
+              "partitions": 1,
+              "main_bytes": 425984,
+              "toast_bytes": 8192,
+              "index_bytes": 40960,
+              "total_bytes": 499712,
+              "live_tup": 900,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.game_enemies",
+              "partitions": 1,
+              "main_bytes": 262144,
+              "toast_bytes": 172032,
+              "index_bytes": 16384,
+              "total_bytes": 475136,
+              "live_tup": 118,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.storage",
+              "partitions": 1,
+              "main_bytes": 73728,
+              "toast_bytes": 147456,
+              "index_bytes": 147456,
+              "total_bytes": 393216,
+              "live_tup": 48,
+              "dead_tup": 93,
+              "tup_upd": 101,
+              "tup_hot_upd": 11
+            },
+            {
+              "name": "public.game_config",
+              "partitions": 1,
+              "main_bytes": 8192,
+              "toast_bytes": 311296,
+              "index_bytes": 16384,
+              "total_bytes": 335872,
+              "live_tup": 2,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.game_skills",
+              "partitions": 1,
+              "main_bytes": 131072,
+              "toast_bytes": 155648,
+              "index_bytes": 16384,
+              "total_bytes": 327680,
+              "live_tup": 62,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.enemy_visual_assets",
+              "partitions": 1,
+              "main_bytes": 131072,
+              "toast_bytes": 8192,
+              "index_bytes": 106496,
+              "total_bytes": 270336,
+              "live_tup": 708,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.game_items",
+              "partitions": 1,
+              "main_bytes": 163840,
+              "toast_bytes": 8192,
+              "index_bytes": 16384,
+              "total_bytes": 212992,
+              "live_tup": 132,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.users",
+              "partitions": 1,
+              "main_bytes": 8192,
+              "toast_bytes": 8192,
+              "index_bytes": 163840,
+              "total_bytes": 180224,
+              "live_tup": 2,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            }
+          ],
+          "indexes": [
+            {
+              "index": "log_economy.resource_export_member_batch_id_operation_id_entry_no_op_da_key",
+              "table": "log_economy.resource_export_member",
+              "bytes": 1589248,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.resource_export_member_pkey",
+              "table": "log_economy.resource_export_member",
+              "bytes": 1318912,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "public.enemy_stage_entries_pkey",
+              "table": "public.enemy_stage_entries",
+              "bytes": 851968,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.resource_operation_operation_id_op_date_key",
+              "table": "log_economy.resource_operation",
+              "bytes": 819200,
+              "scans": 15,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.resource_operation_pkey",
+              "table": "log_economy.resource_operation",
+              "bytes": 819200,
+              "scans": 185,
+              "tup_read": 133
+            },
+            {
+              "index": "log_economy.resource_operation_owner_idx",
+              "table": "log_economy.resource_operation",
+              "bytes": 499712,
+              "scans": 16,
+              "tup_read": 51787
+            },
+            {
+              "index": "log_economy.ledger_20261130_pkey",
+              "table": "log_economy.ledger_20261130",
+              "bytes": 368640,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.ledger_20261207_pkey",
+              "table": "log_economy.ledger_20261207",
+              "bytes": 368640,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.ledger_20261123_pkey",
+              "table": "log_economy.ledger_20261123",
+              "bytes": 352256,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.ledger_20261116_pkey",
+              "table": "log_economy.ledger_20261116",
+              "bytes": 278528,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.ledger_20261214_pkey",
+              "table": "log_economy.ledger_20261214",
+              "bytes": 221184,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "public.enemy_entries_stage_idx",
+              "table": "public.enemy_stage_entries",
+              "bytes": 180224,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.settlement_event_attribution_pkey",
+              "table": "log_economy.settlement_event_attribution",
+              "bytes": 180224,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.match_session_user_id_scope_request_id_key",
+              "table": "log_economy.match_session",
+              "bytes": 155648,
+              "scans": 65,
+              "tup_read": 22896
+            },
+            {
+              "index": "log_economy.ledger_20261123_user_id_scope_created_at_idx",
+              "table": "log_economy.ledger_20261123",
+              "bytes": 139264,
+              "scans": 9,
+              "tup_read": 17640
+            },
+            {
+              "index": "log_economy.ledger_20261207_user_id_scope_created_at_idx",
+              "table": "log_economy.ledger_20261207",
+              "bytes": 139264,
+              "scans": 11,
+              "tup_read": 17640
+            },
+            {
+              "index": "log_economy.ledger_20261130_user_id_scope_created_at_idx",
+              "table": "log_economy.ledger_20261130",
+              "bytes": 139264,
+              "scans": 11,
+              "tup_read": 17640
+            },
+            {
+              "index": "log_economy.campaign_wave_observation_event_id_key",
+              "table": "log_economy.campaign_wave_observation",
+              "bytes": 139264,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.profile_command_receipt_pkey",
+              "table": "log_economy.profile_command_receipt",
+              "bytes": 122880,
+              "scans": 47,
+              "tup_read": 5
+            },
+            {
+              "index": "log_economy.profile_command_receipt_created_idx",
+              "table": "log_economy.profile_command_receipt",
+              "bytes": 122880,
+              "scans": 0,
+              "tup_read": 0
+            }
+          ],
+          "manifest_incr_diff": {
+            "referenced_raw_bytes": 69476641,
+            "copied_repo_bytes": 1657233,
+            "top_copied": [
+              {
+                "target": "log_economy.resource_operation",
+                "files": 2,
+                "raw_bytes": 2072576,
+                "repo_bytes": 728561,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.resource_ledger",
+                "files": 8,
+                "raw_bytes": 1998848,
+                "repo_bytes": 286042,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.match_session [index]",
+                "files": 7,
+                "raw_bytes": 376832,
+                "repo_bytes": 90676,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.match_session",
+                "files": 2,
+                "raw_bytes": 2015232,
+                "repo_bytes": 83314,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.campaign_wave_observation [index]",
+                "files": 3,
+                "raw_bytes": 221184,
+                "repo_bytes": 59391,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.resource_operation [index]",
+                "files": 3,
+                "raw_bytes": 2138112,
+                "repo_bytes": 40440,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.profile_command_receipt",
+                "files": 2,
+                "raw_bytes": 376832,
+                "repo_bytes": 36632,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.resource_export_member",
+                "files": 2,
+                "raw_bytes": 6905856,
+                "repo_bytes": 35428,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.resource_export_member [index]",
+                "files": 4,
+                "raw_bytes": 3096576,
+                "repo_bytes": 33150,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.profile_command_receipt [index]",
+                "files": 2,
+                "raw_bytes": 245760,
+                "repo_bytes": 27775,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.match_checkpoint_policy [index]",
+                "files": 1,
+                "raw_bytes": 65536,
+                "repo_bytes": 26738,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.match_checkpoint_policy",
+                "files": 2,
+                "raw_bytes": 557056,
+                "repo_bytes": 25184,
+                "block_incr_files": 0
+              },
+              {
+                "target": "public.storage",
+                "files": 2,
+                "raw_bytes": 98304,
+                "repo_bytes": 14769,
+                "block_incr_files": 0
+              },
+              {
+                "target": "pg_catalog.pg_index",
+                "files": 1,
+                "raw_bytes": 163840,
+                "repo_bytes": 13488,
+                "block_incr_files": 0
+              },
+              {
+                "target": "toast:storage [toast]",
+                "files": 2,
+                "raw_bytes": 131072,
+                "repo_bytes": 12236,
+                "block_incr_files": 0
+              },
+              {
+                "target": "pg_catalog.pg_class [index]",
+                "files": 3,
+                "raw_bytes": 229376,
+                "repo_bytes": 12066,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.resource_ledger_pkey [index]",
+                "files": 2,
+                "raw_bytes": 237568,
+                "repo_bytes": 11377,
+                "block_incr_files": 0
+              },
+              {
+                "target": "toast:match_session [toast]",
+                "files": 2,
+                "raw_bytes": 4972544,
+                "repo_bytes": 11370,
+                "block_incr_files": 0
+              },
+              {
+                "target": "pg_catalog.pg_attribute",
+                "files": 1,
+                "raw_bytes": 1433600,
+                "repo_bytes": 10858,
+                "block_incr_files": 0
+              },
+              {
+                "target": "public.storage [index]",
+                "files": 9,
+                "raw_bytes": 147456,
+                "repo_bytes": 10385,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.settlement_event_attribution [index]",
+                "files": 1,
+                "raw_bytes": 180224,
+                "repo_bytes": 9832,
+                "block_incr_files": 0
+              },
+              {
+                "target": "pg_catalog.pg_depend [index]",
+                "files": 2,
+                "raw_bytes": 516096,
+                "repo_bytes": 9217,
+                "block_incr_files": 0
+              },
+              {
+                "target": "pg_catalog.pg_type [index]",
+                "files": 2,
+                "raw_bytes": 131072,
+                "repo_bytes": 6771,
+                "block_incr_files": 0
+              },
+              {
+                "target": "pg_catalog.pg_trigger",
+                "files": 1,
+                "raw_bytes": 81920,
+                "repo_bytes": 6464,
+                "block_incr_files": 0
+              },
+              {
+                "target": "pg_catalog.pg_class",
+                "files": 1,
+                "raw_bytes": 335872,
+                "repo_bytes": 5750,
+                "block_incr_files": 0
+              }
+            ]
+          }
+        },
+        {
+          "age": 90,
+          "db_bytes": 130638351,
+          "base": {
+            "kind": "full",
+            "seconds": 2.4888254000106826,
+            "bytes": 18005752,
+            "label": "20261221-191728F",
+            "chain": 2,
+            "metadata": 1880355,
+            "wal_repo": 10074026,
+            "repo": 40628922
+          },
+          "incr": {
+            "kind": "incr",
+            "seconds": 1.7932450999505818,
+            "bytes": 1922040,
+            "label": "20261221-191728F_20261221-191734I",
+            "chain": 3,
+            "metadata": 2950147,
+            "wal_repo": 10942270,
+            "repo": 44488998
+          },
+          "full": {
+            "kind": "full",
+            "seconds": 2.037384600029327,
+            "bytes": 18218842,
+            "label": "20261221-191737F",
+            "chain": 3,
+            "metadata": 2992764,
+            "wal_repo": 954028,
+            "repo": 42092916
+          },
+          "incr_to_full_ratio": 0.105497,
+          "full_to_db_ratio": 0.13946,
+          "wal_records_bytes": 2963443,
+          "fpi_bytes": 1304158,
+          "fpi_ratio": 0.4401,
+          "records_with_blocks": 7152,
+          "wal_by_rmgr": [
+            {
+              "rmgr": "Btree",
+              "records": 4805,
+              "record_bytes": 1839214,
+              "fpi_bytes": 1184578
+            },
+            {
+              "rmgr": "Heap",
+              "records": 2227,
+              "record_bytes": 1058584,
+              "fpi_bytes": 74228
+            },
+            {
+              "rmgr": "Heap2",
+              "records": 110,
+              "record_bytes": 53886,
+              "fpi_bytes": 45352
+            },
+            {
+              "rmgr": "Transaction",
+              "records": 164,
+              "record_bytes": 10487,
+              "fpi_bytes": 0
+            },
+            {
+              "rmgr": "Sequence",
+              "records": 10,
+              "record_bytes": 990,
+              "fpi_bytes": 0
+            },
+            {
+              "rmgr": "Standby",
+              "records": 6,
+              "record_bytes": 252,
+              "fpi_bytes": 0
+            },
+            {
+              "rmgr": "XLOG",
+              "records": 1,
+              "record_bytes": 30,
+              "fpi_bytes": 0
+            }
+          ],
+          "wal_by_relation": [
+            {
+              "relation": "log_economy.resource_operation",
+              "touches": 905,
+              "unique_blocks": 90,
+              "fpi_bytes": 299330,
+              "data_bytes": 158715,
+              "total_block_bytes": 458045,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.resource_export_member",
+              "touches": 1440,
+              "unique_blocks": 83,
+              "fpi_bytes": 132355,
+              "data_bytes": 314508,
+              "total_block_bytes": 446863,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.match_session",
+              "touches": 445,
+              "unique_blocks": 88,
+              "fpi_bytes": 322714,
+              "data_bytes": 85645,
+              "total_block_bytes": 408359,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.profile_command_receipt",
+              "touches": 632,
+              "unique_blocks": 33,
+              "fpi_bytes": 44584,
+              "data_bytes": 166220,
+              "total_block_bytes": 210804,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.campaign_wave_observation",
+              "touches": 194,
+              "unique_blocks": 45,
+              "fpi_bytes": 191010,
+              "data_bytes": 16181,
+              "total_block_bytes": 207191,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "toast:match_session",
+              "touches": 184,
+              "unique_blocks": 25,
+              "fpi_bytes": 6627,
+              "data_bytes": 142010,
+              "total_block_bytes": 148637,
+              "kinds": [
+                "i",
+                "t"
+              ]
+            },
+            {
+              "relation": "toast:storage",
+              "touches": 210,
+              "unique_blocks": 13,
+              "fpi_bytes": 11669,
+              "data_bytes": 108775,
+              "total_block_bytes": 120444,
+              "kinds": [
+                "i",
+                "t"
+              ]
+            },
+            {
+              "relation": "log_economy.match_checkpoint_policy",
+              "touches": 92,
+              "unique_blocks": 19,
+              "fpi_bytes": 83361,
+              "data_bytes": 18019,
+              "total_block_bytes": 101380,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "public.storage",
+              "touches": 742,
+              "unique_blocks": 16,
+              "fpi_bytes": 22865,
+              "data_bytes": 66815,
+              "total_block_bytes": 89680,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.settlement_event_attribution",
+              "touches": 96,
+              "unique_blocks": 15,
+              "fpi_bytes": 49450,
+              "data_bytes": 38327,
+              "total_block_bytes": 87777,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.resource_ledger_pkey",
+              "touches": 352,
+              "unique_blocks": 14,
+              "fpi_bytes": 8127,
+              "data_bytes": 60052,
+              "total_block_bytes": 68179,
+              "kinds": [
+                "i"
+              ]
+            },
+            {
+              "relation": "log_economy.resource_ledger",
+              "touches": 320,
+              "unique_blocks": 10,
+              "fpi_bytes": 2237,
+              "data_bytes": 62088,
+              "total_block_bytes": 64325,
+              "kinds": [
+                "r"
+              ]
+            },
+            {
+              "relation": "pg_catalog.pg_attribute",
+              "touches": 192,
+              "unique_blocks": 26,
+              "fpi_bytes": 39784,
+              "data_bytes": 3282,
+              "total_block_bytes": 43066,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.resource_ledger_owner_idx",
+              "touches": 337,
+              "unique_blocks": 6,
+              "fpi_bytes": 4303,
+              "data_bytes": 23820,
+              "total_block_bytes": 28123,
+              "kinds": [
+                "i"
+              ]
+            },
+            {
+              "relation": "pg_catalog.pg_depend",
+              "touches": 65,
+              "unique_blocks": 9,
+              "fpi_bytes": 20902,
+              "data_bytes": 4867,
+              "total_block_bytes": 25769,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "pg_catalog.pg_class",
+              "touches": 42,
+              "unique_blocks": 8,
+              "fpi_bytes": 17216,
+              "data_bytes": 1248,
+              "total_block_bytes": 18464,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "pg_catalog.pg_type",
+              "touches": 32,
+              "unique_blocks": 4,
+              "fpi_bytes": 13182,
+              "data_bytes": 1422,
+              "total_block_bytes": 14604,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.resource_ledger_unassigned_idx",
+              "touches": 323,
+              "unique_blocks": 4,
+              "fpi_bytes": 3611,
+              "data_bytes": 8376,
+              "total_block_bytes": 11987,
+              "kinds": [
+                "i"
+              ]
+            },
+            {
+              "relation": "log_economy.resource_ledger_pending_idx",
+              "touches": 323,
+              "unique_blocks": 4,
+              "fpi_bytes": 5277,
+              "data_bytes": 5760,
+              "total_block_bytes": 11037,
+              "kinds": [
+                "i"
+              ]
+            },
+            {
+              "relation": "log_economy.resource_export_batch",
+              "touches": 3,
+              "unique_blocks": 3,
+              "fpi_bytes": 7473,
+              "data_bytes": 0,
+              "total_block_bytes": 7473,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            }
+          ],
+          "tables": [
+            {
+              "name": "public.enemy_stage_entries",
+              "partitions": 1,
+              "main_bytes": 22675456,
+              "toast_bytes": 8192,
+              "index_bytes": 1032192,
+              "total_bytes": 23748608,
+              "live_tup": 15812,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "log_economy.match_session",
+              "partitions": 1,
+              "main_bytes": 6004736,
+              "toast_bytes": 15179776,
+              "index_bytes": 999424,
+              "total_bytes": 22216704,
+              "live_tup": 3653,
+              "dead_tup": 27,
+              "tup_upd": 36,
+              "tup_hot_upd": 12
+            },
+            {
+              "name": "log_economy.resource_export_member",
+              "partitions": 1,
+              "main_bytes": 14909440,
+              "toast_bytes": 8192,
+              "index_bytes": 6602752,
+              "total_bytes": 21553152,
+              "live_tup": 18200,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "log_economy.resource_ledger",
+              "partitions": 15,
+              "main_bytes": 5881856,
+              "toast_bytes": 122880,
+              "index_bytes": 8724480,
+              "total_bytes": 15138816,
+              "live_tup": 25576,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "log_economy.resource_operation",
+              "partitions": 1,
+              "main_bytes": 6160384,
+              "toast_bytes": 8192,
+              "index_bytes": 6512640,
+              "total_bytes": 12713984,
+              "live_tup": 15710,
+              "dead_tup": 9,
+              "tup_upd": 53,
+              "tup_hot_upd": 52
+            },
+            {
+              "name": "public.game_stage_waves",
+              "partitions": 1,
+              "main_bytes": 2400256,
+              "toast_bytes": 1376256,
+              "index_bytes": 180224,
+              "total_bytes": 3989504,
+              "live_tup": 1988,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "log_economy.settlement_event_attribution",
+              "partitions": 1,
+              "main_bytes": 2506752,
+              "toast_bytes": 8192,
+              "index_bytes": 516096,
+              "total_bytes": 3063808,
+              "live_tup": 3653,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "log_economy.match_checkpoint_policy",
+              "partitions": 1,
+              "main_bytes": 1581056,
+              "toast_bytes": 8192,
+              "index_bytes": 163840,
+              "total_bytes": 1785856,
+              "live_tup": 3653,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "log_economy.campaign_wave_observation",
+              "partitions": 1,
+              "main_bytes": 884736,
+              "toast_bytes": 8192,
+              "index_bytes": 581632,
+              "total_bytes": 1507328,
+              "live_tup": 3653,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "log_economy.retired_operation_key",
+              "partitions": 1,
+              "main_bytes": 794624,
+              "toast_bytes": 8192,
+              "index_bytes": 524288,
+              "total_bytes": 1351680,
+              "live_tup": 3432,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "log_economy.profile_command_receipt",
+              "partitions": 1,
+              "main_bytes": 458752,
+              "toast_bytes": 8192,
+              "index_bytes": 335872,
+              "total_bytes": 827392,
+              "live_tup": 917,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.enemy_skill_catalog",
+              "partitions": 1,
+              "main_bytes": 524288,
+              "toast_bytes": 65536,
+              "index_bytes": 40960,
+              "total_bytes": 655360,
+              "live_tup": 284,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.game_stage_levels",
+              "partitions": 1,
+              "main_bytes": 524288,
+              "toast_bytes": 8192,
+              "index_bytes": 81920,
+              "total_bytes": 638976,
+              "live_tup": 305,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.game_talisman_levels",
+              "partitions": 1,
+              "main_bytes": 425984,
+              "toast_bytes": 8192,
+              "index_bytes": 40960,
+              "total_bytes": 499712,
+              "live_tup": 900,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.storage",
+              "partitions": 1,
+              "main_bytes": 81920,
+              "toast_bytes": 229376,
+              "index_bytes": 147456,
+              "total_bytes": 491520,
+              "live_tup": 49,
+              "dead_tup": 92,
+              "tup_upd": 202,
+              "tup_hot_upd": 25
+            },
+            {
+              "name": "public.game_enemies",
+              "partitions": 1,
+              "main_bytes": 262144,
+              "toast_bytes": 172032,
+              "index_bytes": 16384,
+              "total_bytes": 475136,
+              "live_tup": 118,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.game_config",
+              "partitions": 1,
+              "main_bytes": 8192,
+              "toast_bytes": 311296,
+              "index_bytes": 16384,
+              "total_bytes": 335872,
+              "live_tup": 2,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.game_skills",
+              "partitions": 1,
+              "main_bytes": 131072,
+              "toast_bytes": 155648,
+              "index_bytes": 16384,
+              "total_bytes": 327680,
+              "live_tup": 62,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.enemy_visual_assets",
+              "partitions": 1,
+              "main_bytes": 131072,
+              "toast_bytes": 8192,
+              "index_bytes": 106496,
+              "total_bytes": 270336,
+              "live_tup": 708,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.game_items",
+              "partitions": 1,
+              "main_bytes": 163840,
+              "toast_bytes": 8192,
+              "index_bytes": 16384,
+              "total_bytes": 212992,
+              "live_tup": 132,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            }
+          ],
+          "indexes": [
+            {
+              "index": "log_economy.resource_export_member_batch_id_operation_id_entry_no_op_da_key",
+              "table": "log_economy.resource_export_member",
+              "bytes": 3358720,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.resource_export_member_pkey",
+              "table": "log_economy.resource_export_member",
+              "bytes": 2818048,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.resource_operation_operation_id_op_date_key",
+              "table": "log_economy.resource_operation",
+              "bytes": 2506752,
+              "scans": 28,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.resource_operation_pkey",
+              "table": "log_economy.resource_operation",
+              "bytes": 2498560,
+              "scans": 368,
+              "tup_read": 262
+            },
+            {
+              "index": "log_economy.resource_operation_owner_idx",
+              "table": "log_economy.resource_operation",
+              "bytes": 1507328,
+              "scans": 18,
+              "tup_read": 62167
+            },
+            {
+              "index": "public.enemy_stage_entries_pkey",
+              "table": "public.enemy_stage_entries",
+              "bytes": 851968,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.retired_operation_key_pkey",
+              "table": "log_economy.retired_operation_key",
+              "bytes": 524288,
+              "scans": 3580,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.settlement_event_attribution_pkey",
+              "table": "log_economy.settlement_event_attribution",
+              "bytes": 516096,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.match_session_user_id_scope_request_id_key",
+              "table": "log_economy.match_session",
+              "bytes": 401408,
+              "scans": 112,
+              "tup_read": 28939
+            },
+            {
+              "index": "log_economy.ledger_20261005_pkey",
+              "table": "log_economy.ledger_20261005",
+              "bytes": 385024,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.ledger_20260921_pkey",
+              "table": "log_economy.ledger_20260921",
+              "bytes": 385024,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.ledger_20261102_pkey",
+              "table": "log_economy.ledger_20261102",
+              "bytes": 376832,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.ledger_20261026_pkey",
+              "table": "log_economy.ledger_20261026",
+              "bytes": 376832,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.ledger_20261019_pkey",
+              "table": "log_economy.ledger_20261019",
+              "bytes": 376832,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.ledger_20261207_pkey",
+              "table": "log_economy.ledger_20261207",
+              "bytes": 368640,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.ledger_20261130_pkey",
+              "table": "log_economy.ledger_20261130",
+              "bytes": 368640,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.ledger_20261116_pkey",
+              "table": "log_economy.ledger_20261116",
+              "bytes": 368640,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.ledger_20261012_pkey",
+              "table": "log_economy.ledger_20261012",
+              "bytes": 368640,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.ledger_20260928_pkey",
+              "table": "log_economy.ledger_20260928",
+              "bytes": 368640,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.ledger_20261109_pkey",
+              "table": "log_economy.ledger_20261109",
+              "bytes": 360448,
+              "scans": 0,
+              "tup_read": 0
+            }
+          ],
+          "manifest_incr_diff": {
+            "referenced_raw_bytes": 79733025,
+            "copied_repo_bytes": 1922040,
+            "top_copied": [
+              {
+                "target": "log_economy.resource_ledger",
+                "files": 15,
+                "raw_bytes": 4587520,
+                "repo_bytes": 584926,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.match_session [index]",
+                "files": 7,
+                "raw_bytes": 999424,
+                "repo_bytes": 200316,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.resource_operation [index]",
+                "files": 3,
+                "raw_bytes": 6512640,
+                "repo_bytes": 189799,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.match_session",
+                "files": 2,
+                "raw_bytes": 6029312,
+                "repo_bytes": 171242,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.campaign_wave_observation [index]",
+                "files": 3,
+                "raw_bytes": 581632,
+                "repo_bytes": 128529,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.resource_export_member [index]",
+                "files": 4,
+                "raw_bytes": 6602752,
+                "repo_bytes": 89019,
+                "block_incr_files": 0
+              },
+              {
+                "target": "pg_catalog.pg_statistic",
+                "files": 1,
+                "raw_bytes": 417792,
+                "repo_bytes": 86329,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.match_checkpoint_policy [index]",
+                "files": 1,
+                "raw_bytes": 163840,
+                "repo_bytes": 65997,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.profile_command_receipt",
+                "files": 2,
+                "raw_bytes": 483328,
+                "repo_bytes": 55958,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.match_checkpoint_policy",
+                "files": 2,
+                "raw_bytes": 1605632,
+                "repo_bytes": 51114,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.resource_export_member",
+                "files": 2,
+                "raw_bytes": 14934016,
+                "repo_bytes": 36342,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.resource_operation",
+                "files": 2,
+                "raw_bytes": 6184960,
+                "repo_bytes": 33969,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.profile_command_receipt [index]",
+                "files": 2,
+                "raw_bytes": 327680,
+                "repo_bytes": 31298,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.settlement_event_attribution [index]",
+                "files": 1,
+                "raw_bytes": 516096,
+                "repo_bytes": 29089,
+                "block_incr_files": 0
+              },
+              {
+                "target": "pg_catalog.pg_attribute",
+                "files": 3,
+                "raw_bytes": 1466368,
+                "repo_bytes": 26687,
+                "block_incr_files": 0
+              },
+              {
+                "target": "public.storage",
+                "files": 3,
+                "raw_bytes": 114688,
+                "repo_bytes": 14528,
+                "block_incr_files": 0
+              },
+              {
+                "target": "toast:match_session [toast]",
+                "files": 2,
+                "raw_bytes": 14991360,
+                "repo_bytes": 13532,
+                "block_incr_files": 0
+              },
+              {
+                "target": "toast:storage [toast]",
+                "files": 2,
+                "raw_bytes": 212992,
+                "repo_bytes": 13192,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.resource_ledger_pkey [index]",
+                "files": 2,
+                "raw_bytes": 311296,
+                "repo_bytes": 12703,
+                "block_incr_files": 0
+              },
+              {
+                "target": "pg_catalog.pg_depend [index]",
+                "files": 2,
+                "raw_bytes": 548864,
+                "repo_bytes": 11971,
+                "block_incr_files": 0
+              },
+              {
+                "target": "public.storage [index]",
+                "files": 6,
+                "raw_bytes": 98304,
+                "repo_bytes": 8982,
+                "block_incr_files": 0
+              },
+              {
+                "target": "pg_catalog.pg_type [index]",
+                "files": 2,
+                "raw_bytes": 131072,
+                "repo_bytes": 7267,
+                "block_incr_files": 0
+              },
+              {
+                "target": "pg_catalog.pg_class [index]",
+                "files": 3,
+                "raw_bytes": 253952,
+                "repo_bytes": 5504,
+                "block_incr_files": 0
+              },
+              {
+                "target": "pg_catalog.pg_class",
+                "files": 3,
+                "raw_bytes": 368640,
+                "repo_bytes": 5157,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.settlement_event_attribution",
+                "files": 2,
+                "raw_bytes": 2531328,
+                "repo_bytes": 4984,
+                "block_incr_files": 0
+              }
+            ]
+          }
+        },
+        {
+          "age": 180,
+          "db_bytes": 191865359,
+          "base": {
+            "kind": "full",
+            "seconds": 2.3833799000130966,
+            "bytes": 27339429,
+            "label": "20261221-191754F",
+            "chain": 2,
+            "metadata": 1969951,
+            "wal_repo": 12966086,
+            "repo": 60493798
+          },
+          "incr": {
+            "kind": "incr",
+            "seconds": 1.8144994999747723,
+            "bytes": 2503538,
+            "label": "20261221-191754F_20261221-191801I",
+            "chain": 3,
+            "metadata": 3092735,
+            "wal_repo": 14022524,
+            "repo": 65176558
+          },
+          "full": {
+            "kind": "full",
+            "seconds": 2.0738204999943264,
+            "bytes": 27557720,
+            "label": "20261221-191803F",
+            "chain": 3,
+            "metadata": 3139739,
+            "wal_repo": 1059725,
+            "repo": 61599641
+          },
+          "incr_to_full_ratio": 0.090847,
+          "full_to_db_ratio": 0.143631,
+          "wal_records_bytes": 3322888,
+          "fpi_bytes": 1636096,
+          "fpi_ratio": 0.4924,
+          "records_with_blocks": 7162,
+          "wal_by_rmgr": [
+            {
+              "rmgr": "Btree",
+              "records": 4828,
+              "record_bytes": 2230430,
+              "fpi_bytes": 1562063
+            },
+            {
+              "rmgr": "Heap",
+              "records": 2240,
+              "record_bytes": 1063343,
+              "fpi_bytes": 68592
+            },
+            {
+              "rmgr": "Heap2",
+              "records": 84,
+              "record_bytes": 17386,
+              "fpi_bytes": 5441
+            },
+            {
+              "rmgr": "Transaction",
+              "records": 164,
+              "record_bytes": 10487,
+              "fpi_bytes": 0
+            },
+            {
+              "rmgr": "Sequence",
+              "records": 10,
+              "record_bytes": 990,
+              "fpi_bytes": 0
+            },
+            {
+              "rmgr": "Standby",
+              "records": 6,
+              "record_bytes": 252,
+              "fpi_bytes": 0
+            }
+          ],
+          "wal_by_relation": [
+            {
+              "relation": "log_economy.match_session",
+              "touches": 460,
+              "unique_blocks": 123,
+              "fpi_bytes": 491110,
+              "data_bytes": 91962,
+              "total_block_bytes": 583072,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.resource_export_member",
+              "touches": 1488,
+              "unique_blocks": 89,
+              "fpi_bytes": 132222,
+              "data_bytes": 343000,
+              "total_block_bytes": 475222,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.resource_operation",
+              "touches": 903,
+              "unique_blocks": 87,
+              "fpi_bytes": 288545,
+              "data_bytes": 149087,
+              "total_block_bytes": 437632,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.campaign_wave_observation",
+              "touches": 194,
+              "unique_blocks": 72,
+              "fpi_bytes": 332384,
+              "data_bytes": 15037,
+              "total_block_bytes": 347421,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.profile_command_receipt",
+              "touches": 622,
+              "unique_blocks": 30,
+              "fpi_bytes": 31613,
+              "data_bytes": 160388,
+              "total_block_bytes": 192001,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.match_checkpoint_policy",
+              "touches": 92,
+              "unique_blocks": 32,
+              "fpi_bytes": 162459,
+              "data_bytes": 17340,
+              "total_block_bytes": 179799,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "toast:match_session",
+              "touches": 184,
+              "unique_blocks": 25,
+              "fpi_bytes": 6995,
+              "data_bytes": 142003,
+              "total_block_bytes": 148998,
+              "kinds": [
+                "i",
+                "t"
+              ]
+            },
+            {
+              "relation": "toast:storage",
+              "touches": 216,
+              "unique_blocks": 15,
+              "fpi_bytes": 17029,
+              "data_bytes": 112799,
+              "total_block_bytes": 129828,
+              "kinds": [
+                "i",
+                "t"
+              ]
+            },
+            {
+              "relation": "public.storage",
+              "touches": 734,
+              "unique_blocks": 17,
+              "fpi_bytes": 30743,
+              "data_bytes": 71061,
+              "total_block_bytes": 101804,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.settlement_event_attribution",
+              "touches": 96,
+              "unique_blocks": 16,
+              "fpi_bytes": 46944,
+              "data_bytes": 37814,
+              "total_block_bytes": 84758,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.resource_ledger",
+              "touches": 322,
+              "unique_blocks": 11,
+              "fpi_bytes": 4140,
+              "data_bytes": 62504,
+              "total_block_bytes": 66644,
+              "kinds": [
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.resource_ledger_pkey",
+              "touches": 346,
+              "unique_blocks": 12,
+              "fpi_bytes": 10486,
+              "data_bytes": 55064,
+              "total_block_bytes": 65550,
+              "kinds": [
+                "i"
+              ]
+            },
+            {
+              "relation": "log_economy.resource_ledger_owner_idx",
+              "touches": 345,
+              "unique_blocks": 7,
+              "fpi_bytes": 5099,
+              "data_bytes": 27828,
+              "total_block_bytes": 32927,
+              "kinds": [
+                "i"
+              ]
+            },
+            {
+              "relation": "pg_catalog.pg_depend",
+              "touches": 59,
+              "unique_blocks": 6,
+              "fpi_bytes": 14462,
+              "data_bytes": 1063,
+              "total_block_bytes": 15525,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "pg_catalog.pg_attribute",
+              "touches": 163,
+              "unique_blocks": 4,
+              "fpi_bytes": 6952,
+              "data_bytes": 7944,
+              "total_block_bytes": 14896,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "pg_catalog.pg_type",
+              "touches": 32,
+              "unique_blocks": 4,
+              "fpi_bytes": 13398,
+              "data_bytes": 1422,
+              "total_block_bytes": 14820,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "pg_catalog.pg_class",
+              "touches": 34,
+              "unique_blocks": 5,
+              "fpi_bytes": 12618,
+              "data_bytes": 1386,
+              "total_block_bytes": 14004,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.resource_ledger_unassigned_idx",
+              "touches": 325,
+              "unique_blocks": 4,
+              "fpi_bytes": 4284,
+              "data_bytes": 8656,
+              "total_block_bytes": 12940,
+              "kinds": [
+                "i"
+              ]
+            },
+            {
+              "relation": "log_economy.resource_ledger_pending_idx",
+              "touches": 325,
+              "unique_blocks": 4,
+              "fpi_bytes": 4760,
+              "data_bytes": 5792,
+              "total_block_bytes": 10552,
+              "kinds": [
+                "i"
+              ]
+            },
+            {
+              "relation": "log_economy.resource_export_batch",
+              "touches": 3,
+              "unique_blocks": 3,
+              "fpi_bytes": 7697,
+              "data_bytes": 0,
+              "total_block_bytes": 7697,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            }
+          ],
+          "tables": [
+            {
+              "name": "log_economy.match_session",
+              "partitions": 1,
+              "main_bytes": 11976704,
+              "toast_bytes": 30277632,
+              "index_bytes": 1892352,
+              "total_bytes": 44179456,
+              "live_tup": 7300,
+              "dead_tup": 41,
+              "tup_upd": 56,
+              "tup_hot_upd": 19
+            },
+            {
+              "name": "log_economy.resource_ledger",
+              "partitions": 28,
+              "main_bytes": 11747328,
+              "toast_bytes": 229376,
+              "index_bytes": 17293312,
+              "total_bytes": 29999104,
+              "live_tup": 51098,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "log_economy.resource_operation",
+              "partitions": 1,
+              "main_bytes": 12386304,
+              "toast_bytes": 8192,
+              "index_bytes": 12894208,
+              "total_bytes": 25321472,
+              "live_tup": 31391,
+              "dead_tup": 19,
+              "tup_upd": 81,
+              "tup_hot_upd": 78
+            },
+            {
+              "name": "public.enemy_stage_entries",
+              "partitions": 1,
+              "main_bytes": 22675456,
+              "toast_bytes": 8192,
+              "index_bytes": 1032192,
+              "total_bytes": 23748608,
+              "live_tup": 15812,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "log_economy.resource_export_member",
+              "partitions": 1,
+              "main_bytes": 15138816,
+              "toast_bytes": 8192,
+              "index_bytes": 6725632,
+              "total_bytes": 21905408,
+              "live_tup": 18480,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "log_economy.settlement_event_attribution",
+              "partitions": 1,
+              "main_bytes": 5005312,
+              "toast_bytes": 8192,
+              "index_bytes": 1064960,
+              "total_bytes": 6111232,
+              "live_tup": 7299,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "log_economy.retired_operation_key",
+              "partitions": 1,
+              "main_bytes": 3538944,
+              "toast_bytes": 8192,
+              "index_bytes": 2392064,
+              "total_bytes": 5963776,
+              "live_tup": 15312,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.game_stage_waves",
+              "partitions": 1,
+              "main_bytes": 2400256,
+              "toast_bytes": 1376256,
+              "index_bytes": 180224,
+              "total_bytes": 3989504,
+              "live_tup": 1988,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "log_economy.match_checkpoint_policy",
+              "partitions": 1,
+              "main_bytes": 3153920,
+              "toast_bytes": 8192,
+              "index_bytes": 303104,
+              "total_bytes": 3497984,
+              "live_tup": 7300,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "log_economy.campaign_wave_observation",
+              "partitions": 1,
+              "main_bytes": 1769472,
+              "toast_bytes": 8192,
+              "index_bytes": 1105920,
+              "total_bytes": 2916352,
+              "live_tup": 7299,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "log_economy.profile_command_receipt",
+              "partitions": 1,
+              "main_bytes": 565248,
+              "toast_bytes": 8192,
+              "index_bytes": 393216,
+              "total_bytes": 991232,
+              "live_tup": 1118,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.enemy_skill_catalog",
+              "partitions": 1,
+              "main_bytes": 524288,
+              "toast_bytes": 65536,
+              "index_bytes": 40960,
+              "total_bytes": 655360,
+              "live_tup": 284,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.game_stage_levels",
+              "partitions": 1,
+              "main_bytes": 524288,
+              "toast_bytes": 8192,
+              "index_bytes": 81920,
+              "total_bytes": 638976,
+              "live_tup": 305,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.storage",
+              "partitions": 1,
+              "main_bytes": 122880,
+              "toast_bytes": 319488,
+              "index_bytes": 147456,
+              "total_bytes": 622592,
+              "live_tup": 50,
+              "dead_tup": 182,
+              "tup_upd": 313,
+              "tup_hot_upd": 45
+            },
+            {
+              "name": "public.game_talisman_levels",
+              "partitions": 1,
+              "main_bytes": 425984,
+              "toast_bytes": 8192,
+              "index_bytes": 40960,
+              "total_bytes": 499712,
+              "live_tup": 900,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.game_enemies",
+              "partitions": 1,
+              "main_bytes": 262144,
+              "toast_bytes": 172032,
+              "index_bytes": 16384,
+              "total_bytes": 475136,
+              "live_tup": 118,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.game_config",
+              "partitions": 1,
+              "main_bytes": 8192,
+              "toast_bytes": 311296,
+              "index_bytes": 16384,
+              "total_bytes": 335872,
+              "live_tup": 2,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.game_skills",
+              "partitions": 1,
+              "main_bytes": 131072,
+              "toast_bytes": 155648,
+              "index_bytes": 16384,
+              "total_bytes": 327680,
+              "live_tup": 62,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.enemy_visual_assets",
+              "partitions": 1,
+              "main_bytes": 131072,
+              "toast_bytes": 8192,
+              "index_bytes": 106496,
+              "total_bytes": 270336,
+              "live_tup": 708,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.game_items",
+              "partitions": 1,
+              "main_bytes": 163840,
+              "toast_bytes": 8192,
+              "index_bytes": 16384,
+              "total_bytes": 212992,
+              "live_tup": 132,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            }
+          ],
+          "indexes": [
+            {
+              "index": "log_economy.resource_operation_operation_id_op_date_key",
+              "table": "log_economy.resource_operation",
+              "bytes": 5070848,
+              "scans": 42,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.resource_operation_pkey",
+              "table": "log_economy.resource_operation",
+              "bytes": 4931584,
+              "scans": 573,
+              "tup_read": 408
+            },
+            {
+              "index": "log_economy.resource_export_member_batch_id_operation_id_entry_no_op_da_key",
+              "table": "log_economy.resource_export_member",
+              "bytes": 3416064,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.resource_operation_owner_idx",
+              "table": "log_economy.resource_operation",
+              "bytes": 2891776,
+              "scans": 18,
+              "tup_read": 62167
+            },
+            {
+              "index": "log_economy.resource_export_member_pkey",
+              "table": "log_economy.resource_export_member",
+              "bytes": 2875392,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.retired_operation_key_pkey",
+              "table": "log_economy.retired_operation_key",
+              "bytes": 2392064,
+              "scans": 15542,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.settlement_event_attribution_pkey",
+              "table": "log_economy.settlement_event_attribution",
+              "bytes": 1064960,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "public.enemy_stage_entries_pkey",
+              "table": "public.enemy_stage_entries",
+              "bytes": 851968,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.match_session_user_id_scope_request_id_key",
+              "table": "log_economy.match_session",
+              "bytes": 827392,
+              "scans": 161,
+              "tup_read": 28946
+            },
+            {
+              "index": "log_economy.campaign_wave_observation_event_id_key",
+              "table": "log_economy.campaign_wave_observation",
+              "bytes": 712704,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.match_session_run_id_idx",
+              "table": "log_economy.match_session",
+              "bytes": 581632,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.ledger_20260921_pkey",
+              "table": "log_economy.ledger_20260921",
+              "bytes": 385024,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.ledger_20260803_pkey",
+              "table": "log_economy.ledger_20260803",
+              "bytes": 385024,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.ledger_20260706_pkey",
+              "table": "log_economy.ledger_20260706",
+              "bytes": 385024,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.ledger_20261005_pkey",
+              "table": "log_economy.ledger_20261005",
+              "bytes": 385024,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.ledger_20260824_pkey",
+              "table": "log_economy.ledger_20260824",
+              "bytes": 376832,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.ledger_20261019_pkey",
+              "table": "log_economy.ledger_20261019",
+              "bytes": 376832,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.ledger_20260629_pkey",
+              "table": "log_economy.ledger_20260629",
+              "bytes": 376832,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.ledger_20261026_pkey",
+              "table": "log_economy.ledger_20261026",
+              "bytes": 376832,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.ledger_20260713_pkey",
+              "table": "log_economy.ledger_20260713",
+              "bytes": 376832,
+              "scans": 0,
+              "tup_read": 0
+            }
+          ],
+          "manifest_incr_diff": {
+            "referenced_raw_bytes": 98042145,
+            "copied_repo_bytes": 2503538,
+            "top_copied": [
+              {
+                "target": "log_economy.resource_ledger",
+                "files": 18,
+                "raw_bytes": 6389760,
+                "repo_bytes": 882278,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.match_session [index]",
+                "files": 7,
+                "raw_bytes": 1892352,
+                "repo_bytes": 315894,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.match_session",
+                "files": 2,
+                "raw_bytes": 12001280,
+                "repo_bytes": 266237,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.campaign_wave_observation [index]",
+                "files": 3,
+                "raw_bytes": 1105920,
+                "repo_bytes": 227910,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.resource_operation [index]",
+                "files": 3,
+                "raw_bytes": 12894208,
+                "repo_bytes": 186549,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.match_checkpoint_policy [index]",
+                "files": 1,
+                "raw_bytes": 303104,
+                "repo_bytes": 127968,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.resource_export_member [index]",
+                "files": 4,
+                "raw_bytes": 6725632,
+                "repo_bytes": 89978,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.match_checkpoint_policy",
+                "files": 2,
+                "raw_bytes": 3178496,
+                "repo_bytes": 75755,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.profile_command_receipt",
+                "files": 2,
+                "raw_bytes": 589824,
+                "repo_bytes": 43394,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.resource_operation",
+                "files": 2,
+                "raw_bytes": 12410880,
+                "repo_bytes": 37440,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.resource_export_member",
+                "files": 2,
+                "raw_bytes": 15163392,
+                "repo_bytes": 36350,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.profile_command_receipt [index]",
+                "files": 2,
+                "raw_bytes": 385024,
+                "repo_bytes": 32590,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.settlement_event_attribution [index]",
+                "files": 1,
+                "raw_bytes": 1064960,
+                "repo_bytes": 27720,
+                "block_incr_files": 0
+              },
+              {
+                "target": "toast:match_session [toast]",
+                "files": 2,
+                "raw_bytes": 29925376,
+                "repo_bytes": 19680,
+                "block_incr_files": 0
+              },
+              {
+                "target": "public.storage",
+                "files": 2,
+                "raw_bytes": 147456,
+                "repo_bytes": 17521,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.resource_ledger_pkey [index]",
+                "files": 2,
+                "raw_bytes": 360448,
+                "repo_bytes": 13808,
+                "block_incr_files": 0
+              },
+              {
+                "target": "toast:storage [toast]",
+                "files": 2,
+                "raw_bytes": 303104,
+                "repo_bytes": 13427,
+                "block_incr_files": 0
+              },
+              {
+                "target": "public.storage [index]",
+                "files": 6,
+                "raw_bytes": 98304,
+                "repo_bytes": 9451,
+                "block_incr_files": 0
+              },
+              {
+                "target": "pg_catalog.pg_depend [index]",
+                "files": 2,
+                "raw_bytes": 589824,
+                "repo_bytes": 8163,
+                "block_incr_files": 0
+              },
+              {
+                "target": "pg_catalog.pg_type [index]",
+                "files": 2,
+                "raw_bytes": 131072,
+                "repo_bytes": 7891,
+                "block_incr_files": 0
+              },
+              {
+                "target": "pg_catalog.pg_class [index]",
+                "files": 3,
+                "raw_bytes": 262144,
+                "repo_bytes": 7239,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.settlement_event_attribution",
+                "files": 2,
+                "raw_bytes": 5029888,
+                "repo_bytes": 6944,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.campaign_wave_observation",
+                "files": 2,
+                "raw_bytes": 1794048,
+                "repo_bytes": 4852,
+                "block_incr_files": 0
+              },
+              {
+                "target": "pg_catalog.pg_attribute [index]",
+                "files": 2,
+                "raw_bytes": 606208,
+                "repo_bytes": 4727,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.resource_ledger_unassigned_idx [index]",
+                "files": 2,
+                "raw_bytes": 90112,
+                "repo_bytes": 4504,
+                "block_incr_files": 0
+              }
+            ]
+          }
+        },
+        {
+          "age": 365,
+          "db_bytes": 317268495,
+          "base": {
+            "kind": "full",
+            "seconds": 3.1775209000334144,
+            "bytes": 46692046,
+            "label": "20261221-191835F",
+            "chain": 2,
+            "metadata": 2122729,
+            "wal_repo": 28315394,
+            "repo": 104687379
+          },
+          "incr": {
+            "kind": "incr",
+            "seconds": 1.2617414999986067,
+            "bytes": 4626602,
+            "label": "20261221-191835F_20261221-191844I",
+            "chain": 3,
+            "metadata": 3362697,
+            "wal_repo": 29949559,
+            "repo": 112188114
+          },
+          "full": {
+            "kind": "full",
+            "seconds": 2.432090599962976,
+            "bytes": 46907414,
+            "label": "20261221-191846F",
+            "chain": 3,
+            "metadata": 3468406,
+            "wal_repo": 1683812,
+            "repo": 103377770
+          },
+          "incr_to_full_ratio": 0.098633,
+          "full_to_db_ratio": 0.147848,
+          "wal_records_bytes": 4301577,
+          "fpi_bytes": 2634415,
+          "fpi_ratio": 0.6124,
+          "records_with_blocks": 7205,
+          "wal_by_rmgr": [
+            {
+              "rmgr": "Btree",
+              "records": 4820,
+              "record_bytes": 3139749,
+              "fpi_bytes": 2506703
+            },
+            {
+              "rmgr": "Heap",
+              "records": 2282,
+              "record_bytes": 1078014,
+              "fpi_bytes": 68043
+            },
+            {
+              "rmgr": "Heap2",
+              "records": 93,
+              "record_bytes": 72085,
+              "fpi_bytes": 59669
+            },
+            {
+              "rmgr": "Transaction",
+              "records": 164,
+              "record_bytes": 10487,
+              "fpi_bytes": 0
+            },
+            {
+              "rmgr": "Sequence",
+              "records": 10,
+              "record_bytes": 990,
+              "fpi_bytes": 0
+            },
+            {
+              "rmgr": "Standby",
+              "records": 6,
+              "record_bytes": 252,
+              "fpi_bytes": 0
+            }
+          ],
+          "wal_by_relation": [
+            {
+              "relation": "log_economy.resource_operation",
+              "touches": 904,
+              "unique_blocks": 252,
+              "fpi_bytes": 997007,
+              "data_bytes": 127701,
+              "total_block_bytes": 1124708,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.match_session",
+              "touches": 429,
+              "unique_blocks": 129,
+              "fpi_bytes": 537249,
+              "data_bytes": 82837,
+              "total_block_bytes": 620086,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.resource_export_member",
+              "touches": 1505,
+              "unique_blocks": 91,
+              "fpi_bytes": 138367,
+              "data_bytes": 336844,
+              "total_block_bytes": 475211,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.campaign_wave_observation",
+              "touches": 194,
+              "unique_blocks": 80,
+              "fpi_bytes": 372129,
+              "data_bytes": 14661,
+              "total_block_bytes": 386790,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.profile_command_receipt",
+              "touches": 625,
+              "unique_blocks": 32,
+              "fpi_bytes": 48963,
+              "data_bytes": 162005,
+              "total_block_bytes": 210968,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.match_checkpoint_policy",
+              "touches": 92,
+              "unique_blocks": 37,
+              "fpi_bytes": 193184,
+              "data_bytes": 17643,
+              "total_block_bytes": 210827,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.settlement_event_attribution",
+              "touches": 92,
+              "unique_blocks": 36,
+              "fpi_bytes": 154941,
+              "data_bytes": 32343,
+              "total_block_bytes": 187284,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "toast:match_session",
+              "touches": 184,
+              "unique_blocks": 25,
+              "fpi_bytes": 5539,
+              "data_bytes": 142014,
+              "total_block_bytes": 147553,
+              "kinds": [
+                "i",
+                "t"
+              ]
+            },
+            {
+              "relation": "toast:storage",
+              "touches": 267,
+              "unique_blocks": 23,
+              "fpi_bytes": 6412,
+              "data_bytes": 123871,
+              "total_block_bytes": 130283,
+              "kinds": [
+                "i",
+                "t"
+              ]
+            },
+            {
+              "relation": "public.storage",
+              "touches": 697,
+              "unique_blocks": 16,
+              "fpi_bytes": 20422,
+              "data_bytes": 69138,
+              "total_block_bytes": 89560,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.resource_ledger_pkey",
+              "touches": 350,
+              "unique_blocks": 14,
+              "fpi_bytes": 12555,
+              "data_bytes": 59272,
+              "total_block_bytes": 71827,
+              "kinds": [
+                "i"
+              ]
+            },
+            {
+              "relation": "log_economy.resource_ledger",
+              "touches": 322,
+              "unique_blocks": 12,
+              "fpi_bytes": 4050,
+              "data_bytes": 62504,
+              "total_block_bytes": 66554,
+              "kinds": [
+                "r"
+              ]
+            },
+            {
+              "relation": "pg_catalog.pg_statistic",
+              "touches": 21,
+              "unique_blocks": 21,
+              "fpi_bytes": 49911,
+              "data_bytes": 0,
+              "total_block_bytes": 49911,
+              "kinds": [
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.resource_ledger_owner_idx",
+              "touches": 346,
+              "unique_blocks": 10,
+              "fpi_bytes": 4956,
+              "data_bytes": 28596,
+              "total_block_bytes": 33552,
+              "kinds": [
+                "i"
+              ]
+            },
+            {
+              "relation": "pg_catalog.pg_depend",
+              "touches": 65,
+              "unique_blocks": 9,
+              "fpi_bytes": 21051,
+              "data_bytes": 4897,
+              "total_block_bytes": 25948,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "pg_catalog.pg_attribute",
+              "touches": 164,
+              "unique_blocks": 4,
+              "fpi_bytes": 7801,
+              "data_bytes": 8074,
+              "total_block_bytes": 15875,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "pg_catalog.pg_class",
+              "touches": 33,
+              "unique_blocks": 5,
+              "fpi_bytes": 13535,
+              "data_bytes": 1358,
+              "total_block_bytes": 14893,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.resource_ledger_unassigned_idx",
+              "touches": 328,
+              "unique_blocks": 5,
+              "fpi_bytes": 5078,
+              "data_bytes": 9192,
+              "total_block_bytes": 14270,
+              "kinds": [
+                "i"
+              ]
+            },
+            {
+              "relation": "pg_catalog.pg_type",
+              "touches": 32,
+              "unique_blocks": 4,
+              "fpi_bytes": 8790,
+              "data_bytes": 1422,
+              "total_block_bytes": 10212,
+              "kinds": [
+                "i",
+                "r"
+              ]
+            },
+            {
+              "relation": "log_economy.resource_ledger_pending_idx",
+              "touches": 325,
+              "unique_blocks": 4,
+              "fpi_bytes": 4284,
+              "data_bytes": 5792,
+              "total_block_bytes": 10076,
+              "kinds": [
+                "i"
+              ]
+            }
+          ],
+          "tables": [
+            {
+              "name": "log_economy.match_session",
+              "partitions": 1,
+              "main_bytes": 24182784,
+              "toast_bytes": 61120512,
+              "index_bytes": 3702784,
+              "total_bytes": 89038848,
+              "live_tup": 14745,
+              "dead_tup": 51,
+              "tup_upd": 75,
+              "tup_hot_upd": 25
+            },
+            {
+              "name": "log_economy.resource_ledger",
+              "partitions": 54,
+              "main_bytes": 23740416,
+              "toast_bytes": 442368,
+              "index_bytes": 34938880,
+              "total_bytes": 60661760,
+              "live_tup": 103211,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "log_economy.resource_operation",
+              "partitions": 1,
+              "main_bytes": 25059328,
+              "toast_bytes": 8192,
+              "index_bytes": 25886720,
+              "total_bytes": 50987008,
+              "live_tup": 63404,
+              "dead_tup": 6,
+              "tup_upd": 107,
+              "tup_hot_upd": 101
+            },
+            {
+              "name": "public.enemy_stage_entries",
+              "partitions": 1,
+              "main_bytes": 22675456,
+              "toast_bytes": 8192,
+              "index_bytes": 1032192,
+              "total_bytes": 23748608,
+              "live_tup": 15812,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "log_economy.resource_export_member",
+              "partitions": 1,
+              "main_bytes": 15368192,
+              "toast_bytes": 8192,
+              "index_bytes": 6840320,
+              "total_bytes": 22249472,
+              "live_tup": 18760,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "log_economy.retired_operation_key",
+              "partitions": 1,
+              "main_bytes": 9199616,
+              "toast_bytes": 8192,
+              "index_bytes": 6209536,
+              "total_bytes": 15450112,
+              "live_tup": 39732,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "log_economy.settlement_event_attribution",
+              "partitions": 1,
+              "main_bytes": 10084352,
+              "toast_bytes": 8192,
+              "index_bytes": 2097152,
+              "total_bytes": 12222464,
+              "live_tup": 14745,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "log_economy.match_checkpoint_policy",
+              "partitions": 1,
+              "main_bytes": 6365184,
+              "toast_bytes": 8192,
+              "index_bytes": 589824,
+              "total_bytes": 6995968,
+              "live_tup": 14745,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "log_economy.campaign_wave_observation",
+              "partitions": 1,
+              "main_bytes": 3555328,
+              "toast_bytes": 8192,
+              "index_bytes": 2244608,
+              "total_bytes": 5840896,
+              "live_tup": 14745,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.game_stage_waves",
+              "partitions": 1,
+              "main_bytes": 2400256,
+              "toast_bytes": 1376256,
+              "index_bytes": 180224,
+              "total_bytes": 3989504,
+              "live_tup": 1988,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "log_economy.profile_command_receipt",
+              "partitions": 1,
+              "main_bytes": 671744,
+              "toast_bytes": 8192,
+              "index_bytes": 458752,
+              "total_bytes": 1163264,
+              "live_tup": 1311,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.enemy_skill_catalog",
+              "partitions": 1,
+              "main_bytes": 524288,
+              "toast_bytes": 65536,
+              "index_bytes": 40960,
+              "total_bytes": 655360,
+              "live_tup": 284,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.game_stage_levels",
+              "partitions": 1,
+              "main_bytes": 524288,
+              "toast_bytes": 8192,
+              "index_bytes": 81920,
+              "total_bytes": 638976,
+              "live_tup": 305,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.storage",
+              "partitions": 1,
+              "main_bytes": 122880,
+              "toast_bytes": 327680,
+              "index_bytes": 147456,
+              "total_bytes": 630784,
+              "live_tup": 50,
+              "dead_tup": 79,
+              "tup_upd": 415,
+              "tup_hot_upd": 70
+            },
+            {
+              "name": "public.game_talisman_levels",
+              "partitions": 1,
+              "main_bytes": 425984,
+              "toast_bytes": 8192,
+              "index_bytes": 40960,
+              "total_bytes": 499712,
+              "live_tup": 900,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.game_enemies",
+              "partitions": 1,
+              "main_bytes": 262144,
+              "toast_bytes": 172032,
+              "index_bytes": 16384,
+              "total_bytes": 475136,
+              "live_tup": 118,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.game_config",
+              "partitions": 1,
+              "main_bytes": 8192,
+              "toast_bytes": 311296,
+              "index_bytes": 16384,
+              "total_bytes": 335872,
+              "live_tup": 2,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.game_skills",
+              "partitions": 1,
+              "main_bytes": 131072,
+              "toast_bytes": 155648,
+              "index_bytes": 16384,
+              "total_bytes": 327680,
+              "live_tup": 62,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.enemy_visual_assets",
+              "partitions": 1,
+              "main_bytes": 131072,
+              "toast_bytes": 8192,
+              "index_bytes": 106496,
+              "total_bytes": 270336,
+              "live_tup": 708,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            },
+            {
+              "name": "public.game_items",
+              "partitions": 1,
+              "main_bytes": 163840,
+              "toast_bytes": 8192,
+              "index_bytes": 16384,
+              "total_bytes": 212992,
+              "live_tup": 132,
+              "dead_tup": 0,
+              "tup_upd": 0,
+              "tup_hot_upd": 0
+            }
+          ],
+          "indexes": [
+            {
+              "index": "log_economy.resource_operation_operation_id_op_date_key",
+              "table": "log_economy.resource_operation",
+              "bytes": 10346496,
+              "scans": 55,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.resource_operation_pkey",
+              "table": "log_economy.resource_operation",
+              "bytes": 9838592,
+              "scans": 758,
+              "tup_read": 549
+            },
+            {
+              "index": "log_economy.retired_operation_key_pkey",
+              "table": "log_economy.retired_operation_key",
+              "bytes": 6209536,
+              "scans": 40031,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.resource_operation_owner_idx",
+              "table": "log_economy.resource_operation",
+              "bytes": 5701632,
+              "scans": 18,
+              "tup_read": 62167
+            },
+            {
+              "index": "log_economy.resource_export_member_batch_id_operation_id_entry_no_op_da_key",
+              "table": "log_economy.resource_export_member",
+              "bytes": 3473408,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.resource_export_member_pkey",
+              "table": "log_economy.resource_export_member",
+              "bytes": 2916352,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.settlement_event_attribution_pkey",
+              "table": "log_economy.settlement_event_attribution",
+              "bytes": 2097152,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.match_session_user_id_scope_request_id_key",
+              "table": "log_economy.match_session",
+              "bytes": 1687552,
+              "scans": 197,
+              "tup_read": 28946
+            },
+            {
+              "index": "log_economy.campaign_wave_observation_event_id_key",
+              "table": "log_economy.campaign_wave_observation",
+              "bytes": 1490944,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.match_session_run_id_idx",
+              "table": "log_economy.match_session",
+              "bytes": 1146880,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "public.enemy_stage_entries_pkey",
+              "table": "public.enemy_stage_entries",
+              "bytes": 851968,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.match_session_pkey",
+              "table": "log_economy.match_session",
+              "bytes": 589824,
+              "scans": 242,
+              "tup_read": 360
+            },
+            {
+              "index": "log_economy.campaign_wave_observation_pkey",
+              "table": "log_economy.campaign_wave_observation",
+              "bytes": 589824,
+              "scans": 25,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.match_checkpoint_policy_pkey",
+              "table": "log_economy.match_checkpoint_policy",
+              "bytes": 589824,
+              "scans": 2,
+              "tup_read": 8506
+            },
+            {
+              "index": "log_economy.ledger_20261005_pkey",
+              "table": "log_economy.ledger_20261005",
+              "bytes": 385024,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.ledger_20260706_pkey",
+              "table": "log_economy.ledger_20260706",
+              "bytes": 385024,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.ledger_20260119_pkey",
+              "table": "log_economy.ledger_20260119",
+              "bytes": 385024,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.ledger_20260921_pkey",
+              "table": "log_economy.ledger_20260921",
+              "bytes": 385024,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.ledger_20260216_pkey",
+              "table": "log_economy.ledger_20260216",
+              "bytes": 385024,
+              "scans": 0,
+              "tup_read": 0
+            },
+            {
+              "index": "log_economy.ledger_20260316_pkey",
+              "table": "log_economy.ledger_20260316",
+              "bytes": 385024,
+              "scans": 0,
+              "tup_read": 0
+            }
+          ],
+          "manifest_incr_diff": {
+            "referenced_raw_bytes": 130957601,
+            "copied_repo_bytes": 4626602,
+            "top_copied": [
+              {
+                "target": "log_economy.resource_ledger",
+                "files": 31,
+                "raw_bytes": 12525568,
+                "repo_bytes": 1799631,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.match_session",
+                "files": 2,
+                "raw_bytes": 24207360,
+                "repo_bytes": 600088,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.resource_operation [index]",
+                "files": 3,
+                "raw_bytes": 25886720,
+                "repo_bytes": 597609,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.match_session [index]",
+                "files": 7,
+                "raw_bytes": 3702784,
+                "repo_bytes": 351327,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.campaign_wave_observation [index]",
+                "files": 3,
+                "raw_bytes": 2244608,
+                "repo_bytes": 259553,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.match_checkpoint_policy",
+                "files": 2,
+                "raw_bytes": 6389760,
+                "repo_bytes": 154016,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.match_checkpoint_policy [index]",
+                "files": 1,
+                "raw_bytes": 589824,
+                "repo_bytes": 153723,
+                "block_incr_files": 0
+              },
+              {
+                "target": "pg_catalog.pg_statistic",
+                "files": 1,
+                "raw_bytes": 688128,
+                "repo_bytes": 124861,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.resource_export_member [index]",
+                "files": 4,
+                "raw_bytes": 6840320,
+                "repo_bytes": 93217,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.settlement_event_attribution [index]",
+                "files": 1,
+                "raw_bytes": 2097152,
+                "repo_bytes": 88459,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.profile_command_receipt",
+                "files": 2,
+                "raw_bytes": 696320,
+                "repo_bytes": 56635,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.resource_operation",
+                "files": 2,
+                "raw_bytes": 25083904,
+                "repo_bytes": 43325,
+                "block_incr_files": 0
+              },
+              {
+                "target": "pg_system:base",
+                "files": 158,
+                "raw_bytes": 393216,
+                "repo_bytes": 42574,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.resource_export_member",
+                "files": 2,
+                "raw_bytes": 15392768,
+                "repo_bytes": 36753,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.profile_command_receipt [index]",
+                "files": 2,
+                "raw_bytes": 450560,
+                "repo_bytes": 35358,
+                "block_incr_files": 0
+              },
+              {
+                "target": "toast:match_session [toast]",
+                "files": 2,
+                "raw_bytes": 60432384,
+                "repo_bytes": 23235,
+                "block_incr_files": 0
+              },
+              {
+                "target": "toast:storage [toast]",
+                "files": 3,
+                "raw_bytes": 311296,
+                "repo_bytes": 18957,
+                "block_incr_files": 0
+              },
+              {
+                "target": "toast:pg_statistic [toast]",
+                "files": 1,
+                "raw_bytes": 933888,
+                "repo_bytes": 15331,
+                "block_incr_files": 0
+              },
+              {
+                "target": "public.storage",
+                "files": 3,
+                "raw_bytes": 155648,
+                "repo_bytes": 14919,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.resource_ledger_pkey [index]",
+                "files": 2,
+                "raw_bytes": 417792,
+                "repo_bytes": 14852,
+                "block_incr_files": 0
+              },
+              {
+                "target": "pg_catalog.pg_depend [index]",
+                "files": 2,
+                "raw_bytes": 671744,
+                "repo_bytes": 10974,
+                "block_incr_files": 0
+              },
+              {
+                "target": "log_economy.settlement_event_attribution",
+                "files": 2,
+                "raw_bytes": 10108928,
+                "repo_bytes": 10839,
+                "block_incr_files": 0
+              },
+              {
+                "target": "public.storage [index]",
+                "files": 6,
+                "raw_bytes": 98304,
+                "repo_bytes": 9329,
+                "block_incr_files": 0
+              },
+              {
+                "target": "pg_catalog.pg_class [index]",
+                "files": 3,
+                "raw_bytes": 278528,
+                "repo_bytes": 7990,
+                "block_incr_files": 0
+              },
+              {
+                "target": "pg_catalog.pg_statistic [index]",
+                "files": 1,
+                "raw_bytes": 65536,
+                "repo_bytes": 7025,
+                "block_incr_files": 0
+              }
+            ]
+          }
+        }
+      ],
+      "parquet_zstd": {
+        "match_session": {
+          "rows": 40,
+          "raw_json_bytes": 275360,
+          "levels": {
+            "1": {
+              "bytes": 19442,
+              "ratio": 0.0706,
+              "ms": 1.76
+            },
+            "3": {
+              "bytes": 19386,
+              "ratio": 0.0704,
+              "ms": 1.5
+            },
+            "6": {
+              "bytes": 19324,
+              "ratio": 0.0702,
+              "ms": 2.05
+            },
+            "9": {
+              "bytes": 19287,
+              "ratio": 0.07,
+              "ms": 1.62
+            }
+          }
+        },
+        "campaign_wave_observation": {
+          "rows": 40,
+          "raw_json_bytes": 15840,
+          "levels": {
+            "1": {
+              "bytes": 5561,
+              "ratio": 0.3511,
+              "ms": 0.75
+            },
+            "3": {
+              "bytes": 5589,
+              "ratio": 0.3528,
+              "ms": 0.44
+            },
+            "6": {
+              "bytes": 5552,
+              "ratio": 0.3505,
+              "ms": 0.47
+            },
+            "9": {
+              "bytes": 5555,
+              "ratio": 0.3507,
+              "ms": 0.48
+            }
+          }
+        },
+        "resource_operation": {
+          "rows": 172,
+          "raw_json_bytes": 95132,
+          "levels": {
+            "1": {
+              "bytes": 25234,
+              "ratio": 0.2653,
+              "ms": 0.96
+            },
+            "3": {
+              "bytes": 25926,
+              "ratio": 0.2725,
+              "ms": 0.79
+            },
+            "6": {
+              "bytes": 25939,
+              "ratio": 0.2727,
+              "ms": 1.27
+            },
+            "9": {
+              "bytes": 25946,
+              "ratio": 0.2727,
+              "ms": 1.45
+            }
+          }
+        },
+        "resource_ledger": {
+          "rows": 280,
+          "raw_json_bytes": 82244,
+          "levels": {
+            "1": {
+              "bytes": 9213,
+              "ratio": 0.112,
+              "ms": 0.65
+            },
+            "3": {
+              "bytes": 9437,
+              "ratio": 0.1147,
+              "ms": 0.5
+            },
+            "6": {
+              "bytes": 9441,
+              "ratio": 0.1148,
+              "ms": 0.59
+            },
+            "9": {
+              "bytes": 9440,
+              "ratio": 0.1148,
+              "ms": 0.68
+            }
+          }
+        },
+        "settlement_event_attribution": {
+          "rows": 40,
+          "raw_json_bytes": 23351,
+          "levels": {
+            "1": {
+              "bytes": 4634,
+              "ratio": 0.1984,
+              "ms": 0.37
+            },
+            "3": {
+              "bytes": 4663,
+              "ratio": 0.1997,
+              "ms": 0.28
+            },
+            "6": {
+              "bytes": 4653,
+              "ratio": 0.1993,
+              "ms": 0.23
+            },
+            "9": {
+              "bytes": 4653,
+              "ratio": 0.1993,
+              "ms": 0.24
+            }
+          }
+        }
+      },
+      "archiver": [
+        60,
+        0
+      ]
+    }
+  }
+}

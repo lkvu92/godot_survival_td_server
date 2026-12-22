@@ -8,7 +8,11 @@ Trạng thái: IN_PROGRESS / sampling, cold archive và dọn phiên mới đã 
 **Đã đo P0.1–P2.2 và đạt mục tiêu thử nghiệm byte dòng trên clone. Chưa đạt ngân sách 24 tháng.** Tiếp nối [hàng đợi 10.5](LOG_SANITY_QUERY_IMPLEMENTATION_CHECKLIST.md#105-hàng-đợi-công-việc-tiếp-theo). Mục tiêu thử nghiệm là giảm 20–35% byte dữ liệu dòng trên cùng workload. Đánh giá riêng dung lượng SSD, WAL phát sinh và S3 lưu giữ. Không cộng tỷ lệ tiết kiệm giữa các thử nghiệm có chung payload. Giữ nguyên bằng chứng tài sản, hash quyết định, audit, chi tiết bất thường và chính sách sampling.
 
 
+**[P3.14.1–P3.14.5 local cô lập — PASS](reports/C277_P314_BUDGET.md)** ([kế hoạch](C277_P314_STORAGE_OPTIMIZATION_PLAN.md)). Giảm incremental 365 ngày **-54,1%** (`4,63 → 2,12 MB`, trung vị `5,55%`), `export_member` **-68,9%**, `retired_operation_v2` **`206,44 B/khóa` (-43,0%)**, PITR chuỗi trước qua SeaweedFS `11,60s` + chống cấp trùng sau PITR PASS. Ở 500 CCU tải `mixed` (95% eligible, planning 25% full): 60d đạt `100,0 GB SSD / 138,7 GB S3`, 30d* đạt `86,5 GB SSD / 125,1 GB S3` (đều đạt 120/200 GB). Mọi thành phần `opt-in`, chưa chạm DB gốc/production (Contract `v1.191.0`).
+
 **[P3.12 — Đã đo tải kéo dài cục bộ, chưa nghiệm thu production](reports/C277_P312_SOAK.md)**. 500 WS nền và 50 tài khoản Legend đạt 1.250/1.250 trận trong lượt đối chứng, p95 mở/kết toán 359/238 ms. 100 tài khoản trên 500 hoặc 1.000 WS vượt CPU và độ trễ. Đã sửa chạy bù nhiều ngày S3 và xác minh 18/18 cặp trong hai lượt sau. Cần tách máy phát tải và kiểm chứng trên hai VPS thực.
+
+**[P3.13.1–5 local](reports/C277_P313_BUDGET.md)** Đã đo 4 cặp backup, phục hồi PITR, thử lịch 8 ngày và tính 180 kịch bản. Giữ lịch tuần. Ngân sách 24 tháng còn phụ thuộc tỷ lệ thay đổi dữ liệu thực tế.
 
 **[P3.12.3 / P3.12.4 local](reports/C277_P31234_LOCAL.md)** 1.000 WS + 75 gameplay, 30 min x 2, 4/6 VM, 11.250/11.250 games per run, PITR + S3 PASS.
 

@@ -1,6 +1,26 @@
 # C277 — Log, Sanity Check and Query
 
-Version: 1.189.0 | Status: IN_PROGRESS | Updated: 2026-12-22
+Version: 1.191.0 | Status: IN_PROGRESS | Updated: 2026-12-22
+
+## P3.14.1–P3.14.5 Local Isolated Storage Optimization, PITR and 24-Month Capacity Calibration
+
+Local disposable-cluster execution completed ([budget report](../reports/C277_P314_BUDGET.md), [audit](../reports/C277_P314_AUDIT.md), [churn](../reports/C277_P314_CHURN.md), [storage](../reports/C277_P314_STORAGE.md), [DR](../reports/C277_P314_DR.json), [capacity](../reports/C277_P314_CAPACITY.json)) with zero changes to live/dev databases, client wire format or production schedules:
+- Opt-in migration `375_export_member_post_compaction_prune.sql` adds `prune_compacted_export_members(DATE, INT)` (7-day grace post verified compaction with legal hold, quarantine and in-flight batch guards) and retired-member fallback in `resource_archive_groups_for_owner`/`begin_resource_archive_query` matched by `logging_archive_query.py` and `logging_ledger_retention_preview.py` (direct row-by-row hot `resource_ledger` vs S3 Parquet SHA-256 verification before partition retirement).
+- Opt-in `logging_retention_worker.py` adds bounded multi-day catch-up (`C277_RETENTION_MAX_DAYS_PER_RUN`, default `1`) and opt-in post-compaction member pruning (`C277_PRUNE_COMPACTED_MEMBERS`, default `0`); defaults remain identical to P3.11.
+- Opt-in DBA cutover `deployment/log-worker/p314-compact-keys-v2.sql` stores 256-bit SHA-256 binary tombstones (`206.44 B/key`, `-43.03%` vs migration 344) while keeping legacy rows readable and zero-loss writer rollback (`p314-compact-keys-v2-rollback.sql`).
+- Opt-in `deployment/log-worker/p314-hot-fillfactor.sql` (`fillfactor=85` on `resource_balance`/`storage`), pre-full `VACUUM (FREEZE, ANALYZE)` on closed weekly partitions, `wal_compression=zstd` and `checkpoint_timeout=30min` cut 365-day incremental backup by `-54.1%` (`4.63 -> 2.12 MB`, median `5.55%` of full), WAL by `-18.6%` and FPI by `-30.0%`.
+- Integrated 22-day cycle (4 full / 18 incr, 2 chain expiries, 63/63 S3 cold Parquet verified, 72/72 WAL archived, 0 errors) passed encrypted SeaweedFS PITR from prior-chain incremental (`11.60s`) and post-PITR anti-duplicate replay verification (`OPERATION_RECEIPT_EXPIRED` / `OPERATION_CONFLICT`).
+- Recalibrated 24-month capacity (`mixed` 20 manual + 120 sweep, 95% eligible catch-up, 25% planning full): 200 CCU `57.1 GB SSD / 63.0 GB S3` (60d); 500 CCU `100.0 GB SSD / 138.7 GB S3` (60d) and `86.5 GB SSD / 125.1 GB S3` (draft 30d pending Owner + Legal approval); 1,000 CCU `171.6 GB SSD / 264.8 GB S3` (requires upgraded tier; never shorten PITR or evidence).
+
+## P3.14 Storage, hot/cold lifecycle, incremental churn and capacity optimization plan
+
+Phase 1 Architect specification ([detailed design plan](../C277_P314_STORAGE_OPTIMIZATION_PLAN.md)) targeting measurable SSD, WAL/FPI, pgBackRest incremental and S3 storage reductions across five gated sub-phases (`P3.14.1` relation/index/WAL/FPI/incremental manifest audit; `P3.14.2` hot/cold lifecycle decoupling for `resource_export_member` 7d grace, parameterized 30d vs 60d `resource_ledger`, short-lived partition evaluation, bounded multi-day attribution catch-up and Zstd Parquet tuning; `P3.14.3` write-amplification and page-churn reduction via closed-partition `VACUUM FREEZE`, `fillfactor`/HOT updates, checkpoint/WAL tuning, pgBackRest block/compression A/B and two-component incremental calibration; `P3.14.4` opt-in storage compaction for partitioned binary `retired_operation_key`, `resource_export_member`, P3.5 ledger index, app-level slim receipts and attribution; `P3.14.5` integrated aged PITR from prior-chain incremental and 24-month capacity recalibration).
+
+Mandatory invariants and boundaries:
+- Preserve zero duplicate grants, exact replay, `OPERATION_CONFLICT`, `OPERATION_RECEIPT_EXPIRED` across `resolve_owner_aliases`, `full_history_matches_balance`, NĐ 147 v1/v2 regulatory export parity, `resource_retention_hold` (legal hold), quarantine, S3 SHA-256 read-back and immutable snapshot/roadmap/card catalogs.
+- Keep weekly full, daily incremental, continuous WAL archiving and `BACKUP_RETENTION_FULL=2`; never manually delete WAL, shorten PITR chains or apply S3 lifecycle to `logs/cold` or held objects.
+- Keep online-only C121 resilience with no client wire format changes and no offline/client JSON fallback; every new worker flag, migration or PostgreSQL/pgBackRest parameter defaults OFF (`opt-in`), fails closed on missing S3/checksum/hold verification and requires rehearsed offline rollback plus SLO compliance (`start_stage p95 <= 500 ms`, `resource/settle p95 <= 250 ms`, net CPU delta `<= +20%`).
+- No production or live schema changes in Phase 1; any production reduction of `resource_ledger` hot retention from 60d to 30d remains blocked on separate Owner and Legal approval in `C277_PRODUCTION_RETENTION_POLICY.md`.
 
 ## P3.9.6 Settlement profiling and transaction cost
 
@@ -2499,6 +2519,8 @@ fences mutation. The client performs no local debit on failure.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.191.0 | 2026-12-22 | P3.14.1–P3.14.5 local isolated storage audit, opt-in 7d compacted export_member prune & retired-member archive query/preview verification, multi-day retention catch-up, VACUUM FREEZE/fillfactor/WAL churn reduction, binary SHA-256 retired keys V2, integrated encrypted PITR & 24-month capacity recalibration. No live/dev DB or production changes. |
+| 1.190.0 | 2026-12-22 | P3.14 Phase 1 Architect design plan (P3.14.1–P3.14.5) for relation/WAL/incremental audit, hot/cold lifecycle, write-amplification reduction, ledger/receipt/attribution/tombstone storage optimization, and PITR/24-month capacity recalibration. No runtime, schema or production changes. |
 | 1.189.0 | 2026-12-22 | P3.13 local aged backup pairs, WAL, lifecycle and PITR capacity calibration. No gameplay or production changes. |
 | 1.188.3 | 2026-12-22 | P3.12.3/4 local 1000 WS, 75 actors, VM and SQL contention. No wire change. |
 | 1.188.2 | 2026-12-21 | P3.12.1 reuse committed hero/inventory/meridian values for leaderboard scoring, trace Nakama VM acquisition and SQL intervals at 75 active players. No client wire change. Independent 30–60 minute run remains open. |

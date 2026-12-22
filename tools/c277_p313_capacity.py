@@ -13,8 +13,10 @@ def project():
         raise RuntimeError("incomplete backup or PITR evidence")
     old, base = read("P311_CAPACITY"), read("P310_CAPACITY")
     costs = [r["incr_repo_growth_ex_wal"]/r["full"]["bytes"] for r in rows]
+    metadata = median(r["incr"]["metadata"]-r["base"]["metadata"] for r in rows)
     profiles = {"weekly_reference":old["profiles"]["block_planning"]["incr"],
                 "prior_metadata":old["profiles"]["metadata_stress"]["incr"],
+                "fixed_metadata":median(r["ratio"] for r in rows),
                 "paired_median":median(costs), "paired_high":max(costs)}
     output = []
     for peak in (200,500,1000):
@@ -23,6 +25,8 @@ def project():
                 for name,ratio in profiles.items():
                     ratios = dict(full=0.5, wal=0.35, version_window=8,
                                   incr=ratio,full_interval=interval)
+                    if name=="fixed_metadata":
+                        ratios.update(full_metadata_bytes=metadata,incr_metadata_bytes=metadata)
                     path = simulate(base["rates"]["mixed"],peak,2,eligible,0,ratios,
                                     base["wal_per_attribution_pair"],key_bytes=old["key_bytes"])
                     summary = summarize(path)
@@ -33,7 +37,7 @@ def project():
                         if ref["months"]!=summary["months"]:
                             raise RuntimeError("weekly reference drift")
                     output.append(dict(peak=peak,eligible=eligible,interval=interval,profile=name,**summary))
-    return dict(profiles=profiles,rows=output,
+    return dict(profiles=profiles,metadata_bytes_per_backup=metadata,rows=output,
                 proposed_lifecycle=propose({"Rules":[]},"ttl/postgres",7,expired_markers=True))
 
 
@@ -42,6 +46,6 @@ if __name__=="__main__":
     (ROOT/"C277_P313_CAPACITY.json").write_text(json.dumps(result,indent=2))
     print(result["profiles"])
     for r in result["rows"]:
-        if r["eligible"]==0.5 and r["profile"] in ("paired_median","paired_high"):
+        if r["eligible"]==0.5 and r["profile"]=="fixed_metadata":
             print(r["peak"],r["profile"],r["interval"],r["ssd_exceed"],r["s3_exceed"],
                   [(round(m["ssd"],1),round(m["peak_s3"],1)) for m in r["months"]])

@@ -1,6 +1,6 @@
 # C178 — Pháp Tắc
 
-Version: 2.3.2 | Status: ACTIVE | Date: 2026-12-14
+Version: 2.4.2 | Status: ACTIVE | Date: 2026-12-22
 
 ## Shared Pháp Bảo material rule 2.3.2
 
@@ -19,7 +19,7 @@ Feature `laws` is Pháp Tắc. Character/server scoped, shared by owned heroes. 
 Dedicated consumable `than_luan_boost_charm` (Pháp Tắc Phù), rare, stackable 999999, context `than_luan`, multiplier 1.5, icon `than_luan_charm`. Ngộ Đạo Phù remains exclusive to Linh Căn; it cannot substitute or be consumed here. The shared picker only offers ads for explicitly registered item placements.
 
 ## Economy
-For target T=2..50, consume `4 × (T−1)` law fragments. Targets 2..10 use low, 11..20 medium, and 21..50 high. Gold per target T: 2..10 = 10+4(T-1); 11..20 = 50+10(T-11); 21..50 = 200+20(T-21). Failure consumes all selected costs, leaves level/stats unchanged, and never downgrades. No conversion or separate breakthrough. Base chance at target T is talisman success_rates_by_current_level[floor((T-2)*29/48)] for T=2..50, snapshotted into authoritative per-level rows. Selected dedicated Pháp Tắc Phù multiplies base by 1.5, rounded half-up and capped at 100. Fragment totals are the all-success minimum, not a guaranteed farm duration after failures. Existing tower rewards remain unchanged.
+For target T=2..50, consume `4 × (T−1)` law fragments. Targets 2..10 use low, 11..20 medium, and 21..50 high. Gold per target T (aligned with Pháp Bảo at Lv.2..30 and continuing `+20,000`/level up to Lv.50): 2..10 = `(10 + 4(T-1)) × 1,000` (`14,000..46,000`); 11..20 = `(50 + 10(T-11)) × 1,000` (`50,000..140,000`); 21..50 = `(200 + 20(T-21)) × 1,000` (`200,000..780,000`). Failure consumes all selected costs, leaves level/stats unchanged, and never downgrades. No conversion or separate breakthrough. Base chance at target T is talisman success_rates_by_current_level[floor((T-2)*29/48)] for T=2..50, snapshotted into authoritative per-level rows. Selected dedicated Pháp Tắc Phù multiplies base by 1.5, rounded half-up and capped at 100. Fragment totals are the all-success minimum, not a guaranteed farm duration after failures. Existing tower rewards remain unchanged.
 
 ## Battle integration 2.2
 Campaign, breakthrough and tower bind an immutable server-issued aura row at battle entry, including an explicitly empty row for locked users. Breakthrough stores its row in the authoritative encounter state and returns it on start. Shared HUD shows aura level and all three active reductions from the actor snapshot; BattleStatsDialog includes aura level and cosmetic visibility. Hiding the visual does not disable permanent stats. Actor halo uses hero-head geometry (diameter 1.17H, center 0.12H below the top), independent of facing. No demon inherits the player aura.
@@ -36,6 +36,7 @@ Test all level/tier boundaries, authoritative unlock/reconcile, every cost, dupl
 ## Changelog
 | Version | Date | Change |
 |---|---|---|
+|2.4.2|2026-12-22|Fix missing `× 1,000` scale on Pháp Tắc upgrade gold costs (`14..780` → `14,000..780,000`, matching Pháp Bảo at Lv.2..30 and continuing `+20,000`/level to Lv.50) across `progression.json`, `seed_than_luan_v2.sql`, migration `376_than_luan_gold_cost_scale_1000.sql`, and live `game_than_luan_levels`.|
 |2.3.2|2026-12-14|Set law-fragment quantity to four times current level, matching Pháp Bảo.|
 |2.3.1|2026-12-14|Point Pháp Tắc Phù to its dedicated client icon `than_luan_charm`; gameplay unchanged.|
 |2.3.0|2026-10-27|Standardize the player-facing and documentation name as Pháp Tắc. Preserve `than_luan` in storage, config, RPC, service/class/file names and snapshots for compatibility; no progression or combat formula changes.|

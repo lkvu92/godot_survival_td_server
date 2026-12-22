@@ -1,0 +1,372 @@
+{
+  "dev_count_packed_rowbytes": {
+    "attempt_meridian_unlock": [
+      46,
+      0,
+      56648
+    ],
+    "match_start": [
+      259,
+      259,
+      420102
+    ],
+    "profile_load": [
+      50,
+      0,
+      9600
+    ],
+    "tribulation_finish": [
+      2,
+      0,
+      37880
+    ],
+    "sweep_transition": [
+      136,
+      0,
+      38080
+    ],
+    "tower_daily": [
+      6,
+      0,
+      1152
+    ],
+    "upgrade_element": [
+      19,
+      0,
+      183376
+    ],
+    "purchase_hero": [
+      2,
+      0,
+      696
+    ],
+    "tower_finish": [
+      19,
+      0,
+      64496
+    ],
+    "use_consumable": [
+      62,
+      0,
+      1258560
+    ],
+    "tribulation_start": [
+      2,
+      0,
+      39688
+    ],
+    "upgrade_than_luan": [
+      6,
+      0,
+      63640
+    ],
+    "rename_player": [
+      2,
+      0,
+      4336
+    ],
+    "match_settle": [
+      163,
+      121,
+      126876
+    ],
+    "tower_start": [
+      20,
+      16,
+      111015
+    ],
+    "event_claim": [
+      9,
+      0,
+      121016
+    ],
+    "attempt_hero_domain_upgrade": [
+      124,
+      0,
+      169336
+    ],
+    "thien_dao_reward": [
+      1,
+      0,
+      608
+    ],
+    "checkin_claim": [
+      14,
+      0,
+      206336
+    ],
+    "combat_pouch": [
+      806,
+      612,
+      1361599
+    ],
+    "talisman_action": [
+      188,
+      0,
+      674368
+    ],
+    "talisman_cast": [
+      57,
+      0,
+      44528
+    ],
+    "admin_exp_test": [
+      2,
+      0,
+      1280
+    ],
+    "tower_prepare": [
+      20,
+      0,
+      63880
+    ],
+    "mail_claim": [
+      69,
+      69,
+      165465
+    ],
+    "purchase_stamina": [
+      15,
+      0,
+      5960
+    ],
+    "storage_transition": [
+      287,
+      0,
+      183648
+    ]
+  },
+  "image": "ttl-postgres-backrest:16.15-1",
+  "workload": "P3.14.3 optimized write amplification, VACUUM FREEZE & encrypted PITR",
+  "relation_columns": [
+    "name",
+    "table_with_toast",
+    "indexes",
+    "total"
+  ],
+  "schema_sha256": "c7da875ee07d578ed942681bb3c94f0b53bfff92bbb4e050de059bcb59fe5289",
+  "A": {
+    "runtime": "720e9a527d94bf2ac682622cbf4e2a0b3a7d61b8efff3d6748f723fa7b495899",
+    "catalog": "09dbc7bec76d49def292940a0b04ded2573486c1100bf4bf4adbe88aa15d206d",
+    "result": {
+      "rows": [
+        {
+          "age": 30,
+          "db_bytes": 80059415,
+          "frozen_partitions": 4,
+          "base": {
+            "kind": "full",
+            "seconds": 2.487634600023739,
+            "bytes": 10587312,
+            "label": "20261221-192900F",
+            "chain": 1,
+            "metadata": 922784,
+            "wal_repo": 11415168,
+            "repo": 22924528
+          },
+          "incr": {
+            "kind": "incr",
+            "seconds": 1.194530599983409,
+            "bytes": 655920,
+            "label": "20261221-192900F_20261221-192906I",
+            "chain": 2,
+            "metadata": 1949776,
+            "wal_repo": 12000496,
+            "repo": 25192768
+          },
+          "full": {
+            "kind": "full",
+            "seconds": 1.9779981999890879,
+            "bytes": 10811896,
+            "label": "20261221-192908F",
+            "chain": 3,
+            "metadata": 2872224,
+            "wal_repo": 588960,
+            "repo": 25515576
+          },
+          "incr_to_full_ratio": 0.060667,
+          "full_to_db_ratio": 0.135048,
+          "wal_records_bytes": 2013369,
+          "fpi_bytes": 321290,
+          "fpi_ratio": 0.1596,
+          "records_with_blocks": 7317,
+          "unique_blocks": 328,
+          "hot_upd_total": 118,
+          "hot_upd_hits": 44,
+          "hot_upd_ratio": 0.3729,
+          "replaced_on_incr": 3232,
+          "replaced_on_full": 11418224,
+          "incr_repo_growth_ex_wal": 1682912
+        },
+        {
+          "age": 90,
+          "db_bytes": 131406871,
+          "frozen_partitions": 13,
+          "base": {
+            "kind": "full",
+            "seconds": 1.6868352000019513,
+            "bytes": 18194992,
+            "label": "20261221-192921F",
+            "chain": 2,
+            "metadata": 1887664,
+            "wal_repo": 10836208,
+            "repo": 41730024
+          },
+          "incr": {
+            "kind": "incr",
+            "seconds": 1.6560390000231564,
+            "bytes": 1145088,
+            "label": "20261221-192921F_20261221-192927I",
+            "chain": 3,
+            "metadata": 2960752,
+            "wal_repo": 11993312,
+            "repo": 45105304
+          },
+          "full": {
+            "kind": "full",
+            "seconds": 2.1556226999964565,
+            "bytes": 18405960,
+            "label": "20261221-192929F",
+            "chain": 3,
+            "metadata": 3001760,
+            "wal_repo": 1258864,
+            "repo": 42005928
+          },
+          "incr_to_full_ratio": 0.062213,
+          "full_to_db_ratio": 0.140068,
+          "wal_records_bytes": 2530543,
+          "fpi_bytes": 867178,
+          "fpi_ratio": 0.3427,
+          "records_with_blocks": 7170,
+          "unique_blocks": 530,
+          "hot_upd_total": 121,
+          "hot_upd_hits": 48,
+          "hot_upd_ratio": 0.3967,
+          "replaced_on_incr": 4736,
+          "replaced_on_full": 22573640,
+          "incr_repo_growth_ex_wal": 2218176
+        },
+        {
+          "age": 180,
+          "db_bytes": 193477655,
+          "frozen_partitions": 26,
+          "base": {
+            "kind": "full",
+            "seconds": 2.464232500002254,
+            "bytes": 27717912,
+            "label": "20261221-192948F",
+            "chain": 2,
+            "metadata": 1981776,
+            "wal_repo": 14300576,
+            "repo": 62405488
+          },
+          "incr": {
+            "kind": "incr",
+            "seconds": 1.12339849997079,
+            "bytes": 1405880,
+            "label": "20261221-192948F_20261221-192955I",
+            "chain": 3,
+            "metadata": 3114704,
+            "wal_repo": 15758992,
+            "repo": 66402712
+          },
+          "full": {
+            "kind": "full",
+            "seconds": 2.2745122999767773,
+            "bytes": 27930928,
+            "label": "20261221-192957F",
+            "chain": 3,
+            "metadata": 3167760,
+            "wal_repo": 1462048,
+            "repo": 61683792
+          },
+          "incr_to_full_ratio": 0.050334,
+          "full_to_db_ratio": 0.144363,
+          "wal_records_bytes": 2812489,
+          "fpi_bytes": 1139430,
+          "fpi_ratio": 0.4051,
+          "records_with_blocks": 7130,
+          "unique_blocks": 583,
+          "hot_upd_total": 98,
+          "hot_upd_hits": 43,
+          "hot_upd_ratio": 0.4388,
+          "replaced_on_incr": 4736,
+          "replaced_on_full": 33673080,
+          "incr_repo_growth_ex_wal": 2538808
+        },
+        {
+          "age": 365,
+          "db_bytes": 319020055,
+          "frozen_partitions": 52,
+          "base": {
+            "kind": "full",
+            "seconds": 4.15269769995939,
+            "bytes": 47019224,
+            "label": "20261221-193034F",
+            "chain": 2,
+            "metadata": 2142160,
+            "wal_repo": 29482896,
+            "repo": 106574472
+          },
+          "incr": {
+            "kind": "incr",
+            "seconds": 1.233068400004413,
+            "bytes": 2123296,
+            "label": "20261221-193034F_20261221-193045I",
+            "chain": 3,
+            "metadata": 3395520,
+            "wal_repo": 31631344,
+            "repo": 112099576
+          },
+          "full": {
+            "kind": "full",
+            "seconds": 2.571074200037401,
+            "bytes": 47237480,
+            "label": "20261221-193047F",
+            "chain": 3,
+            "metadata": 3502960,
+            "wal_repo": 2152080,
+            "repo": 102034304
+          },
+          "incr_to_full_ratio": 0.044949,
+          "full_to_db_ratio": 0.148071,
+          "wal_records_bytes": 3495845,
+          "fpi_bytes": 1837845,
+          "fpi_ratio": 0.5257,
+          "records_with_blocks": 7170,
+          "unique_blocks": 846,
+          "hot_upd_total": 108,
+          "hot_upd_hits": 48,
+          "hot_upd_ratio": 0.4444,
+          "replaced_on_incr": 4736,
+          "replaced_on_full": 58433424,
+          "incr_repo_growth_ex_wal": 3376656
+        }
+      ],
+      "two_component_model": {
+        "daily_hot_churn_bytes": 266328.8,
+        "cold_leakage_per_db_byte": 0.005891,
+        "median_incr_to_full": 0.0555,
+        "median_full_to_db": 0.142215
+      },
+      "dr": {
+        "download_bytes": 102154240,
+        "verified": true,
+        "seconds": 17.472987399960402,
+        "counts": [
+          "14745",
+          "103219",
+          "0",
+          "1"
+        ],
+        "repo_bytes": 102161520
+      },
+      "restore_label": "20261221-193034F_20261221-193045I",
+      "archiver": [
+        62,
+        0
+      ],
+      "fillfactor_rollback_verified": true
+    }
+  }
+}

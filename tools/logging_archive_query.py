@@ -102,11 +102,13 @@ def query_ledger(database, store, prefix, owner, scope, first_day, last_day,
         selected = []
         download_bytes,decoded_bytes = 0,0
         all_keys = set()
+        retired_owned_rows = 0
         for group in plan['groups']:
             check_time()
+            retired_members = (group['selected_rows'] < 0)
             members = by_group[group['group_id']]
-            expected = {identity(member_row(member)):member for member in members}
-            if len(expected)!=group['selected_rows']: raise ExportError('query_member_count')
+            expected = {} if retired_members else {identity(member_row(member)):member for member in members}
+            if not retired_members and len(expected)!=group['selected_rows']: raise ExportError('query_member_count')
             seen = set()
             group_keys = set()
             for obj in group['objects']:
@@ -131,14 +133,17 @@ def query_ledger(database, store, prefix, owner, scope, first_day, last_day,
                 group_keys.update(keys)
                 # Full object verified first; only the authorized requested user/scope (plus linked aliases) enters DuckDB.
                 owned = table.filter(pc.and_(pc.is_in(table['user_id'],value_set=alias_array),pc.equal(table['scope'],scope)))
-                for row in owned.select(['op_date','operation_id','entry_no','payload_text','payload_sha256','member_tuple_text']).to_pylist():
-                    key = identity(row)
-                    if key not in expected or key in seen or any(row[field]!=expected[key][field]
-                        for field in ['payload_text','payload_sha256','member_tuple_text']):
-                        raise ExportError('query_owned_membership')
-                    seen.add(key)
+                if retired_members:
+                    retired_owned_rows += owned.num_rows
+                else:
+                    for row in owned.select(['op_date','operation_id','entry_no','payload_text','payload_sha256','member_tuple_text']).to_pylist():
+                        key = identity(row)
+                        if key not in expected or key in seen or any(row[field]!=expected[key][field]
+                            for field in ['payload_text','payload_sha256','member_tuple_text']):
+                            raise ExportError('query_owned_membership')
+                        seen.add(key)
                 selected.append(owned)
-            if seen!=set(expected): raise ExportError('query_missing_entries')
+            if not retired_members and seen!=set(expected): raise ExportError('query_missing_entries')
             all_keys.update(group_keys)
         hot = by_group['hot']
         if len(hot)!=plan['hot_rows']: raise ExportError('query_hot_count')
@@ -155,8 +160,9 @@ def query_ledger(database, store, prefix, owner, scope, first_day, last_day,
         engine = duckdb.connect(config={'enable_external_access':'false','memory_limit':'128MB','threads':'1','max_temp_directory_size':'0B'})
         engine.register('verified_ledger',table)
         alias_placeholders = ','.join('?' for _ in aliases)
+        effective_source_rows = plan['source_rows'] + retired_owned_rows
         if totals:
-            if table.num_rows != plan['source_rows']:
+            if table.num_rows != effective_source_rows:
                 raise ExportError('query_source_count')
             cursor = engine.execute(f'''SELECT asset_type,asset_id,sum(delta) AS net_delta,count(*) AS entry_count
               FROM verified_ledger WHERE user_id IN ({alias_placeholders}) AND scope=? AND op_date BETWEEN ? AND ?
@@ -171,9 +177,9 @@ def query_ledger(database, store, prefix, owner, scope, first_day, last_day,
         columns = [column[0] for column in cursor.description]
         rows = [dict(zip(columns,row)) for row in cursor.fetchall()]
         truncated = len(rows)>result_limit
-        if totals and (truncated or sum(row['entry_count'] for row in rows)!=plan['source_rows']):
+        if totals and (truncated or sum(row['entry_count'] for row in rows)!=effective_source_rows):
             raise ExportError('query_totals_incomplete')
-        if require_complete and (truncated or (not totals and len(rows)!=plan['source_rows'])):
+        if require_complete and (truncated or (not totals and len(rows)!=effective_source_rows)):
             raise ExportError('query_result_incomplete')
         rows = rows[:result_limit]
         if include_source and not totals:
@@ -181,7 +187,7 @@ def query_ledger(database, store, prefix, owner, scope, first_day, last_day,
             for row in rows:
                 row['source'] = 'postgres_hot' if identity(row) in hot_keys else 'verified_archive'
         if reconcile:
-            if not plan['source_rows']:
+            if not effective_source_rows:
                 raise ExportError('query_reconciliation_empty_ledger')
             operations = {(row['operation_id'],row['op_date']): row['ledger_entry_count']
                           for row in response['operations']}
@@ -213,8 +219,8 @@ def query_ledger(database, store, prefix, owner, scope, first_day, last_day,
             raise ExportError('query_lease_lost')
         result = {'status':'success','query_id':query_id,('asset_totals' if totals else 'entries'):rows,'truncated':truncated,
                 'coverage':{'archive_groups':len(plan['groups']),'objects':plan['object_count'],
-                            'hot_rows':plan['hot_rows'],'source_rows':plan['source_rows'],
-                            'complete_for_planned_range':not truncated and (totals or len(rows)==plan['source_rows']),
+                            'hot_rows':plan['hot_rows'],'source_rows':effective_source_rows,
+                            'complete_for_planned_range':not truncated and (totals or len(rows)==effective_source_rows),
                             'download_bytes':download_bytes,'decoded_bytes':decoded_bytes,
                             'snapshot':'repeatable-read plan; later commits excluded'}}
         if reconcile:
