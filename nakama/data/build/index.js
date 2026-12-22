@@ -18149,6 +18149,10 @@ function economyMatchSettlementBegin(ctx, nk, payload) {
     if (typeof request.wave_reached !== "number" || !Number.isSafeInteger(request.wave_reached) || request.wave_reached < 0 || request.wave_reached > 1e3) throw Error("INVALID_MATCH_REQUEST");
     report.wave_reached = request.wave_reached;
   }
+  if (request.boss_wave_duration_ms !== void 0) {
+    if (typeof request.boss_wave_duration_ms !== "number" || !Number.isSafeInteger(request.boss_wave_duration_ms) || request.boss_wave_duration_ms < 0 || request.boss_wave_duration_ms > 144e5) throw Error("INVALID_MATCH_REQUEST");
+    report.boss_wave_duration_ms = request.boss_wave_duration_ms;
+  }
   let waveCounters = null;
   if (request.wave_counters !== void 0) {
     waveCounters = validateMatchWaveCounters(request.wave_counters);
@@ -24630,9 +24634,11 @@ function prepareStageSettlement(ctx, nk, payload, frozenRewardInput, frozenEquip
   if (typeof sweepReconcileStageGrades === "function") sweepReconcileStageGrades(profile);
   const isBossStage = Boolean(frozen ? frozen.is_boss : (_c = stageRows[0]) == null ? void 0 : _c.is_boss);
   const itemsUsed = won ? combatPouchUsedCount(nk, ctx.userId, runId) : 0;
-  const durationMs = Math.max(0, settlementNow - Number(run.started_at_ms || settlementNow));
+  const totalRunDurationMs = Math.max(0, settlementNow - Number(run.started_at_ms || settlementNow));
+  const rawBossWaveMs = req.boss_wave_duration_ms;
+  const bossWaveDurationMs = typeof rawBossWaveMs === "number" && Number.isSafeInteger(rawBossWaveMs) && rawBossWaveMs >= 0 && rawBossWaveMs <= 144e5 ? rawBossWaveMs : totalRunDurationMs;
   const gradesConfig = frozen ? frozen.grades : sweepConfig(nk).grades;
-  const gradeEval = evaluateStageGradeCriteria(gradesConfig, Number(req.objective_hp_ratio), itemsUsed, durationMs, isBossStage, won);
+  const gradeEval = evaluateStageGradeCriteria(gradesConfig, Number(req.objective_hp_ratio), itemsUsed, bossWaveDurationMs, isBossStage, won);
   const grade = gradeEval.grade;
   if (won) sweepSetBest(profile, stageId, difficultyId, grade);
   delete profile.activity;

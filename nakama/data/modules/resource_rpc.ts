@@ -1332,6 +1332,11 @@ function economyMatchSettlementBegin(ctx:nkruntime.Context,nk:nkruntime.Nakama,p
             || request.wave_reached < 0 || request.wave_reached > 1000) throw Error('INVALID_MATCH_REQUEST');
         report.wave_reached = request.wave_reached;
     }
+    if (request.boss_wave_duration_ms !== undefined) {
+        if (typeof request.boss_wave_duration_ms !== 'number' || !Number.isSafeInteger(request.boss_wave_duration_ms)
+            || request.boss_wave_duration_ms < 0 || request.boss_wave_duration_ms > 14400000) throw Error('INVALID_MATCH_REQUEST');
+        report.boss_wave_duration_ms = request.boss_wave_duration_ms;
+    }
     let waveCounters:ReturnType<typeof validateMatchWaveCounters>|null = null;
     if (request.wave_counters !== undefined) {
         waveCounters = validateMatchWaveCounters(request.wave_counters);
