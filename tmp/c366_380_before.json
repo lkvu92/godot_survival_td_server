@@ -1,0 +1,69 @@
+{
+  "id": "hero_basic_attack",
+  "levels": [
+    {
+      "level": 1,
+      "stats": {
+        "damage_pct": 75,
+        "impact_vfx_scale": 0.45
+      },
+      "description_rows": [
+        "Single-target hit-scan to nearest enemy in Hero basic range",
+        "Damage 75% ATK; cadence max(0.2, 2.0 - ATK_SPD * 0.005)s"
+      ],
+      "ui_description_rows": [
+        "Tự động xuất kích kẻ địch gần nhất trong tầm đánh",
+        "Sát thương: 75% Công Kích"
+      ]
+    }
+  ],
+  "element": "neutral",
+  "category": "basic",
+  "metadata": {
+    "icon_id": "hero_basic_attack",
+    "sfx_events": [
+      {
+        "sfx_id": "hero-basic-attack",
+        "timing": "cast"
+      }
+    ],
+    "ui_description": "Vung binh khí xuất kích tức thời vào kẻ địch ở cự ly gần nhất, gây sát thương theo Công Kích bản thân.",
+    "impact_vfx_frames": [
+      "skill_basic_animation_0",
+      "skill_basic_animation_1",
+      "skill_basic_animation_2",
+      "skill_basic_animation_3",
+      "skill_basic_animation_4",
+      "skill_basic_animation_5",
+      "skill_basic_animation_6",
+      "skill_basic_animation_7",
+      "skill_basic_animation_8"
+    ]
+  },
+  "activation": "auto",
+  "created_at": "2026-11-12T05:46:18.387693+00:00",
+  "deployment": {
+    "type": "single_target"
+  },
+  "skill_type": "basic_instant",
+  "updated_at": "2026-12-01T18:01:28.297211+00:00",
+  "vfx_frames": [
+    "skill_basic_projectile"
+  ],
+  "cast_config": {},
+  "description": "Hit-scan basic attack to nearest enemy in Hero range: 75% ATK damage; cooldown max(0.2, 2.0 - attack_speed * 0.005)s.",
+  "positioning": {
+    "type": "enemy_ground",
+    "hit_rule": "instant"
+  },
+  "skill_class": "active",
+  "display_name": "Đánh Thường",
+  "scaling_config": {
+    "mode": "atk_only",
+    "c366_version": "0.2.0",
+    "scaling_version": 1
+  },
+  "criteria_unlock": {},
+  "description_rows": [],
+  "hero_level_unlock": 1
+}

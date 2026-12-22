@@ -15,27 +15,274 @@
           "combat_level": 20,
           "preparation_mode": "draft",
           "gameplay_mode": "default",
-          "boss_elements": ["metal", "wood", "water", "fire", "earth"],
-          "waves": [{"id": "guardian", "kind": "boss", "entries": []}],
-          "boss_base": {"hp": 4500, "atk": 105, "def": 16, "move_speed": 299},
-          "boss_growth": {"hp": 1235, "atk": 7.9063, "def": 1.725},
+          "boss_elements": [
+            "metal",
+            "wood",
+            "water",
+            "fire",
+            "earth"
+          ],
+          "waves": [
+            {
+              "id": "guardian",
+              "kind": "boss",
+              "entries": []
+            }
+          ],
+          "boss_base": {
+            "hp": 4590.0,
+            "atk": 103.95,
+            "def": 16.32,
+            "crit_rate": 0.05,
+            "move_speed": 260,
+            "crit_damage": 1.5,
+            "attack_range": 360,
+            "attack_speed": 100,
+            "element_resist_pct": 0,
+            "regen_percent_per_10s": 0
+          },
+          "boss_growth": {
+            "hp": 1526.46,
+            "atk": 8.0644,
+            "def": 2.0433,
+            "crit_rate": 0,
+            "move_speed": 0,
+            "crit_damage": 0,
+            "attack_range": 0,
+            "attack_speed": 0,
+            "element_resist_pct": 0,
+            "regen_percent_per_10s": 0
+          },
           "grades": [
             {
-              "id": "low", "stars": 1, "required_user_level": 5, "stone_min": 1, "stone_max": 3,
-              "boss_level": 20, "exp": 500, "gold": 1000,
-              "skills": {"thien_mon_kim_trao": 1, "thien_nhan_lam_quang": 1}
+              "id": "low",
+              "stars": 1,
+              "required_user_level": 5,
+              "stone_min": 1,
+              "stone_max": 3,
+              "boss_level": 20,
+              "exp": 500,
+              "gold": 1000,
+              "skills": {
+                "thien_mon_kim_trao": 1,
+                "thien_nhan_lam_quang": 1
+              }
             },
             {
-              "id": "medium", "stars": 2, "required_user_level": 20, "stone_min": 3, "stone_max": 5,
-              "boss_level": 30, "exp": 1500, "gold": 2500,
-              "skills": {"thien_mon_kim_trao": 2, "thien_nhan_lam_quang": 2, "van_vu_thien_tru": 2}
+              "id": "medium",
+              "stars": 2,
+              "required_user_level": 20,
+              "stone_min": 3,
+              "stone_max": 5,
+              "boss_level": 30,
+              "exp": 1500,
+              "gold": 2500,
+              "skills": {
+                "thien_mon_kim_trao": 2,
+                "thien_nhan_lam_quang": 2,
+                "van_vu_thien_tru": 2
+              }
             },
             {
-              "id": "high", "stars": 3, "required_user_level": 30, "stone_min": 5, "stone_max": 10,
-              "boss_level": 40, "exp": 3000, "gold": 5000,
-              "skills": {"thien_mon_kim_trao": 3, "thien_nhan_lam_quang": 3, "van_vu_thien_tru": 3, "cuu_thien_bach_trach_an": 3}
+              "id": "high",
+              "stars": 3,
+              "required_user_level": 30,
+              "stone_min": 5,
+              "stone_max": 10,
+              "boss_level": 40,
+              "exp": 3000,
+              "gold": 5000,
+              "skills": {
+                "thien_mon_kim_trao": 3,
+                "thien_nhan_lam_quang": 3,
+                "van_vu_thien_tru": 3,
+                "cuu_thien_bach_trach_an": 3
+              }
             }
-          ]
+          ],
+          "formula_version": 2,
+          "balance_x": [
+            {
+              "factor": 1,
+              "to_level": 100,
+              "from_level": 1
+            }
+          ],
+          "balance_stats": {
+            "hp": [
+              {
+                "from_level": 1,
+                "to_level": 10,
+                "factor": 1.05
+              },
+              {
+                "from_level": 11,
+                "to_level": 20,
+                "factor": 1.1
+              },
+              {
+                "from_level": 21,
+                "to_level": 30,
+                "factor": 1.15
+              },
+              {
+                "from_level": 31,
+                "to_level": 40,
+                "factor": 1.2
+              },
+              {
+                "from_level": 41,
+                "to_level": 50,
+                "factor": 1.35
+              },
+              {
+                "from_level": 51,
+                "to_level": 60,
+                "factor": 1.5
+              },
+              {
+                "from_level": 61,
+                "to_level": 70,
+                "factor": 1.65
+              },
+              {
+                "from_level": 71,
+                "to_level": 80,
+                "factor": 1.8
+              },
+              {
+                "from_level": 81,
+                "to_level": 90,
+                "factor": 1.95
+              },
+              {
+                "from_level": 91,
+                "to_level": 100,
+                "factor": 2.1
+              }
+            ],
+            "atk": [
+              {
+                "from_level": 1,
+                "to_level": 10,
+                "factor": 1.05
+              },
+              {
+                "from_level": 11,
+                "to_level": 20,
+                "factor": 1.1
+              },
+              {
+                "from_level": 21,
+                "to_level": 30,
+                "factor": 1.15
+              },
+              {
+                "from_level": 31,
+                "to_level": 40,
+                "factor": 1.2
+              },
+              {
+                "from_level": 41,
+                "to_level": 50,
+                "factor": 1.35
+              },
+              {
+                "from_level": 51,
+                "to_level": 60,
+                "factor": 1.5
+              },
+              {
+                "from_level": 61,
+                "to_level": 70,
+                "factor": 1.65
+              },
+              {
+                "from_level": 71,
+                "to_level": 80,
+                "factor": 1.8
+              },
+              {
+                "from_level": 81,
+                "to_level": 90,
+                "factor": 1.95
+              },
+              {
+                "from_level": 91,
+                "to_level": 100,
+                "factor": 2.1
+              }
+            ],
+            "def": [
+              {
+                "from_level": 1,
+                "to_level": 10,
+                "factor": 1.05
+              },
+              {
+                "from_level": 11,
+                "to_level": 20,
+                "factor": 1.1
+              },
+              {
+                "from_level": 21,
+                "to_level": 30,
+                "factor": 1.15
+              },
+              {
+                "from_level": 31,
+                "to_level": 40,
+                "factor": 1.2
+              },
+              {
+                "from_level": 41,
+                "to_level": 50,
+                "factor": 1.35
+              },
+              {
+                "from_level": 51,
+                "to_level": 60,
+                "factor": 1.5
+              },
+              {
+                "from_level": 61,
+                "to_level": 70,
+                "factor": 1.65
+              },
+              {
+                "from_level": 71,
+                "to_level": 80,
+                "factor": 1.8
+              },
+              {
+                "from_level": 81,
+                "to_level": 90,
+                "factor": 1.95
+              },
+              {
+                "from_level": 91,
+                "to_level": 100,
+                "factor": 2.1
+              }
+            ],
+            "move_speed": [
+              {
+                "factor": 1,
+                "to_level": 100,
+                "from_level": 1
+              }
+            ],
+            "attack_speed": [
+              {
+                "factor": 1,
+                "to_level": 100,
+                "from_level": 1
+              }
+            ]
+          },
+          "description": "Trận pháp nhận sức mạnh từ Công, HP và Phòng thủ.",
+          "profession_id": "tran_phap_su",
+          "scaling_mode": "weighted"
         }
       ]
     }

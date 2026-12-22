@@ -1,30 +1,94 @@
-# Hero 3 — Vô Cực Kiếm Tôn
+# Hero 3 — Vô Cực Kiếm Tôn · Cường Thủ
 
-Version: 1.2.0
-Cập nhật: 2026-12-18
+C366 v0.2.1 · 22/12/2026 · [Chỉ số](../HERO_STATS_CURRENT.md) · [Cách đọc hệ số](../HERO_SKILLS_CURRENT.md)
 
-[Danh sách 5 hero](../HERO_SKILLS_CURRENT.md) · [Config skill nguồn](../../data/skills.json)
+Cường Thủ. Dùng giáp nuôi kiếm khí. Phòng thủ vừa giảm sát thương nhận vào vừa tăng uy lực kiếm. Đại tông sư Ngự Kiếm Thuật lĩnh ngộ Thái Hư Kiếm Điển, lấy thân làm kiếm, vạn kiếm quy tông. Bạt kiếm xuất Kiếm Phiến đẩy lùi bầy quái, tế khởi Kiếm Ấn Giáng Lâm chấn nhiếp địa mạch, phóng Vạn Kiếm Liên Hoàn xuyên thấu phòng tuyến và búng kiếm thi triển Vạn Kiếm Quy Tông giật ngược toàn bộ Tàn Ảnh Kiếm xé ngang chiến trường hóa thành Giáp Kiếm Khí hộ thân.
 
-Tài liệu phản ánh **source hiện tại**, không xác nhận config đang chạy trên local/VPS. Giá trị là cơ sở trước buff trang bị, giảm hồi chiêu chung, phòng thủ và chí mạng. Gameplay vẫn cần snapshot server hợp lệ; không dùng tài liệu làm fallback.
+## Chỉ số tự nhiên
 
-Các cột Lv1–Lv5 là **cấp skill trong trận**. Level hero mở skill và level trong trận để chọn thẻ là hai điều kiện riêng. `speed_pct` là % tốc độ di chuyển của hero, ngoại trừ bonus tốc độ của nội tại Hero 1 Skill 4; `projectile_speed` là px/s cố định. Hệ số phần trăm dạng 0–1 được đổi sang % khi nhãn ghi (%); raw key giữ trong ngoặc để đối chiếu JSON.
+| Chỉ số | Base | Growth |
+| --- | --- | --- |
+| hp | 528.528 | 203.8608 |
+| atk | 22.44 | 11.9437 |
+| def | 25.08 | 4.9896 |
+| luck | 0.0 | 0.0 |
+| crit_rate | 0.08 | 0.004 |
+| move_speed | 290.0 | 0.58 |
+| crit_damage | 1.5 | 0.0065 |
+| attack_range | 250.0 | 0.0 |
+| attack_speed | 100 | 1 |
+| element_resist_pct | 15.0 | 0.0 |
+| regen_percent_per_10s | 0.015 | 0.001 |
 
-| Slot | Skill | Level hero mở | Level trong trận | Loại |
-|---|---|---:|---:|---|
-| 1 | Kiếm Phiến | 1 | 1 | `fan_projectile` / `active` |
-| 2 | Kiếm Ấn Giáng Lâm | 10 | 5 | `two_phase_aoe` / `active` |
-| 3 | Vạn Kiếm Liên Hoàn | 20 | 10 | `arc_sequence` / `active` |
-| 4 | Vạn Kiếm Quy Tông | 30 | 15 | `hero_3_blade_recall` / `passive` |
+| Cấp | HP | ATK | DEF | SPD | EHP |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 528.528 | 22.44 | 25.08 | 100 | 661.0828 |
+| 10 | 2455.0126 | 135.308 | 72.2317 | 109 | 4228.3099 |
+| 20 | 4697.4814 | 266.6887 | 127.1173 | 119 | 10668.7929 |
+| 30 | 7041.8806 | 404.0412 | 184.4977 | 129 | 20033.9883 |
+| 45 | 10864.2706 | 627.9856 | 278.0527 | 144 | 41072.6683 |
+| 60 | 15298.243 | 887.7611 | 386.5765 | 159 | 74437.6554 |
+| 75 | 20496.6934 | 1192.3254 | 513.8113 | 174 | 125811.0202 |
+| 90 | 26306.7262 | 1532.7209 | 656.0149 | 189 | 198882.7698 |
+| 99 | 30159.6953 | 1758.4568 | 750.3184 | 198 | 256453.4385 |
 
-## Chỉ số hero và tăng cấp — C238
+## Kỹ năng
 
-[Bảng chung và hệ số JSON](../HERO_STATS_CURRENT.md). Lv dưới đây là cấp hero ngoài trận, khác cấp skill. Cấp tạm trong trận dùng cùng hệ số với mức 25% cho nhóm nhân.
+Trọng số chuẩn gồm 70% Phòng thủ, 20% Công, 10% HP.
 
-| Lv | HP | ATK | DEF | Tốc chạy | Tốc đánh | Tầm đánh | Chí mạng (%) | ST chí mạng (%) | Hồi HP/10s (%) | HP hồi/10s | Sức tấn công lý thuyết |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 440.00 | 26.00 | 15.00 | 290.00 | 1.55 | 250.00 | 8.00 | 165.00 | 1.50 | 6.60 | 42.40 |
-| 50 | 7646.10 | 899.47 | 163.82 | 319.83 | 2.52 | 250.00 | 27.60 | 238.50 | 6.40 | 489.35 | 3138.03 |
-| 70 | 24522.08 | 3820.83 | 434.66 | 332.87 | 3.08 | 250.00 | 35.60 | 268.50 | 8.40 | 2059.86 | 18825.47 |
+| Chiêu | Mở | Hệ số % | Bậc 1 | Bậc 2 | Bậc 3 | Bậc 4 | Bậc 5 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Kiếm Phiến | 1 | damage_pct | 77.3058 | 82.5528 | 88.8492 | 96.195 | 104.5902 |
+| Kiếm Ấn Giáng Lâm | 10 | damage_pct | 100.0428 | 107.3886 | 115.7838 | 126.2778 | 139.92 |
+| Kiếm Ấn Giáng Lâm | 10 | wave_damage_pct | 18.1896 | 19.239 | 20.6382 | 22.3872 | 24.486 |
+| Kiếm Ấn Giáng Lâm | 10 | second_damage_pct | 54.5688 | 57.717 | 61.9146 | 67.1616 | 73.458 |
+| Vạn Kiếm Liên Hoàn | 20 | damage_pct | 8.745 | 10.494 | 12.243 | 13.992 | 17.49 |
+| Vạn Kiếm Liên Hoàn | 20 | final_damage_pct | 69.96 | 90.948 | 97.944 | 104.94 | 111.936 |
+| Vạn Kiếm Quy Tông | 30 | recall_damage_pct | 19.5888 | 22.3872 | 25.1856 | 29.3832 | 33.5808 |
+
+### Kiếm Phiến
+
+Phất tay vung Kiếm Phiến tán kiếm khí thành hình quạt đẩy lùi kẻ địch, mỗi tầng tăng thêm số lượng đạo kiếm sắc bén. Trọng số theo chỉ số chuẩn của Cường Thủ: 70% Phòng thủ, 20% Công, 10% HP.
+
+- **Bậc 1** Phất kiếm phóng 1 đạo kiếm khí hình quạt, gây 77.3058% sức mạnh kỹ năng mỗi đạo · Đẩy lùi kẻ địch trúng chiêu đi 35 đơn vị · Hồi chiêu: 2.4 giây
+- **Bậc 2** Phất kiếm phóng 2 đạo kiếm khí hình quạt, gây 82.5528% sức mạnh kỹ năng mỗi đạo · Đẩy lùi kẻ địch trúng chiêu đi 35 đơn vị · Hồi chiêu: 2.25 giây
+- **Bậc 3** Phất kiếm phóng 3 đạo kiếm khí hình quạt, gây 88.8492% sức mạnh kỹ năng mỗi đạo · Đẩy lùi kẻ địch trúng chiêu đi 35 đơn vị · Hồi chiêu: 2.05 giây
+- **Bậc 4** Phất kiếm phóng 4 đạo kiếm khí hình quạt, gây 96.195% sức mạnh kỹ năng mỗi đạo · Đẩy lùi kẻ địch trúng chiêu đi 35 đơn vị · Hồi chiêu: 1.85 giây
+- **Bậc 5** Phất kiếm phóng 5 đạo kiếm khí hình quạt, gây 104.5902% sức mạnh kỹ năng mỗi đạo · Đẩy lùi kẻ địch trúng chiêu đi 35 đơn vị · Hồi chiêu: 1.6 giây
+
+### Kiếm Ấn Giáng Lâm
+
+Triệu hoán Cự Kiếm Ấn từ trên trời giáng xuống chấn nát khu vực mục tiêu, kế tiếp bát kiếm bùng nổ cùng ba đợt kiếm minh làm choáng quân địch. Trọng số theo chỉ số chuẩn của Cường Thủ: 70% Phòng thủ, 20% Công, 10% HP.
+
+- **Bậc 1** Đại kiếm giáng ấn gây 100.0428% sức mạnh kỹ năng diện rộng (bán kính 70 đơn vị) · Bát kiếm bung nổ 54.5688% sức mạnh kỹ năng kèm 3 đợt âm ba (18.1896% sức mạnh kỹ năng/đợt) · Mỗi đợt âm ba có 30% tỷ lệ làm choáng 0.2 giây · Hồi chiêu: 8 giây
+- **Bậc 2** Đại kiếm giáng ấn gây 107.3886% sức mạnh kỹ năng diện rộng (bán kính 82 đơn vị) · Bát kiếm bung nổ 57.717% sức mạnh kỹ năng kèm 3 đợt âm ba (19.239% sức mạnh kỹ năng/đợt) · Mỗi đợt âm ba có 30% tỷ lệ làm choáng 0.2 giây · Hồi chiêu: 7.5 giây
+- **Bậc 3** Đại kiếm giáng ấn gây 115.7838% sức mạnh kỹ năng diện rộng (bán kính 96 đơn vị) · Bát kiếm bung nổ 61.9146% sức mạnh kỹ năng kèm 3 đợt âm ba (20.6382% sức mạnh kỹ năng/đợt) · Mỗi đợt âm ba có 30% tỷ lệ làm choáng 0.2 giây · Hồi chiêu: 7 giây
+- **Bậc 4** Đại kiếm giáng ấn gây 126.2778% sức mạnh kỹ năng diện rộng (bán kính 112 đơn vị) · Bát kiếm bung nổ 67.1616% sức mạnh kỹ năng kèm 3 đợt âm ba (22.3872% sức mạnh kỹ năng/đợt) · Mỗi đợt âm ba có 30% tỷ lệ làm choáng 0.2 giây · Hồi chiêu: 6.5 giây
+- **Bậc 5** Đại kiếm giáng ấn gây 139.92% sức mạnh kỹ năng diện rộng (bán kính 130 đơn vị) · Bát kiếm bung nổ 73.458% sức mạnh kỹ năng kèm 3 đợt âm ba (24.486% sức mạnh kỹ năng/đợt) · Mỗi đợt âm ba có 30% tỷ lệ làm choáng 0.2 giây · Hồi chiêu: 6 giây
+
+### Vạn Kiếm Liên Hoàn
+
+Thi triển Vạn Kiếm Liên Hoàn phóng chuỗi phi kiếm uốn lượn xuyên thấu, kết thúc bằng một đạo trọng kiếm khổng lồ bùng nổ kiếm ý chấn lùi đội hình địch. Trọng số theo chỉ số chuẩn của Cường Thủ: 70% Phòng thủ, 20% Công, 10% HP.
+
+- **Bậc 1** Phóng 6 đạo phi kiếm uốn lượn xuyên thấu (8.745% sức mạnh kỹ năng/kiếm) · Kết thúc bằng trọng kiếm xuyên thấu uy lực 69.96% sức mạnh kỹ năng (bán kính 85 đơn vị) · Sóng kiếm ý đẩy lùi kẻ địch 65 đơn vị · Hồi chiêu: 12 giây
+- **Bậc 2** Phóng 8 đạo phi kiếm uốn lượn xuyên thấu (10.494% sức mạnh kỹ năng/kiếm) · Kết thúc bằng trọng kiếm xuyên thấu uy lực 90.948% sức mạnh kỹ năng (bán kính 95 đơn vị) · Sóng kiếm ý đẩy lùi kẻ địch 72 đơn vị · Hồi chiêu: 11 giây
+- **Bậc 3** Phóng 10 đạo phi kiếm uốn lượn xuyên thấu (12.243% sức mạnh kỹ năng/kiếm) · Kết thúc bằng trọng kiếm xuyên thấu uy lực 97.944% sức mạnh kỹ năng (bán kính 105 đơn vị) · Sóng kiếm ý đẩy lùi kẻ địch 80 đơn vị · Hồi chiêu: 10 giây
+- **Bậc 4** Phóng 12 đạo phi kiếm uốn lượn xuyên thấu (13.992% sức mạnh kỹ năng/kiếm) · Kết thúc bằng trọng kiếm xuyên thấu uy lực 104.94% sức mạnh kỹ năng (bán kính 115 đơn vị) · Sóng kiếm ý đẩy lùi kẻ địch 88 đơn vị · Hồi chiêu: 9 giây
+- **Bậc 5** Phóng 14 đạo phi kiếm uốn lượn xuyên thấu (17.49% sức mạnh kỹ năng/kiếm) · Kết thúc bằng trọng kiếm xuyên thấu uy lực 111.936% sức mạnh kỹ năng (bán kính 125 đơn vị) · Sóng kiếm ý đẩy lùi kẻ địch 96 đơn vị · Hồi chiêu: 8 giây
+
+### Vạn Kiếm Quy Tông
+
+Kiếm ý S1/S2/S3 găm Tàn Ảnh Kiếm khắp chiến trường; khi đủ ngưỡng hoặc theo chu kỳ sẽ giật ngược toàn bộ kiếm xuyên ngang chiến trường thu về hộ thể tạo Giáp Kiếm Khí, tăng mạnh Né Tránh, Tốc Chạy và cường hóa S2/S3. Trọng số theo chỉ số chuẩn của Cường Thủ: 70% Phòng thủ, 20% Công, 10% HP.
+
+- **Bậc 1** Tăng +8% Né Tránh nền, giảm 15% hồi chiêu Kiếm Ấn và +10% sát thương chí mạng Vạn Kiếm · Chiêu S1/S2/S3 găm tối đa 6 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 19.5888% sức mạnh kỹ năng mỗi thanh (chu kỳ 9 giây) · Mỗi kiếm thu về chuyển hóa +1.2% HP Lá Chắn (tối đa 12%), +6% Né Tránh và +8% Tốc Chạy trong 4 giây
+- **Bậc 2** Tăng +12% Né Tránh nền, giảm 20% hồi chiêu Kiếm Ấn và +15% sát thương chí mạng Vạn Kiếm · Chiêu S1/S2/S3 găm tối đa 8 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 22.3872% sức mạnh kỹ năng mỗi thanh (chu kỳ 8.5 giây) · Mỗi kiếm thu về chuyển hóa +1.2% HP Lá Chắn (tối đa 12%), +6% Né Tránh và +11% Tốc Chạy trong 4 giây
+- **Bậc 3** Tăng +16% Né Tránh nền, giảm 25% hồi chiêu Kiếm Ấn và +20% sát thương chí mạng Vạn Kiếm · Chiêu S1/S2/S3 găm tối đa 9 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 25.1856% sức mạnh kỹ năng mỗi thanh (chu kỳ 8 giây) · Mỗi kiếm thu về chuyển hóa +1.2% HP Lá Chắn (tối đa 12%), +6% Né Tránh và +14% Tốc Chạy trong 4 giây
+- **Bậc 4** Tăng +20% Né Tránh nền, giảm 30% hồi chiêu Kiếm Ấn và +25% sát thương chí mạng Vạn Kiếm · Chiêu S1/S2/S3 găm tối đa 10 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 29.3832% sức mạnh kỹ năng mỗi thanh (chu kỳ 7.5 giây) · Mỗi kiếm thu về chuyển hóa +1.2% HP Lá Chắn (tối đa 12%), +6% Né Tránh và +17% Tốc Chạy trong 4 giây
+- **Bậc 5** Tăng +24% Né Tránh nền, giảm 35% hồi chiêu Kiếm Ấn và +30% sát thương chí mạng Vạn Kiếm · Chiêu S1/S2/S3 găm tối đa 12 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 33.5808% sức mạnh kỹ năng mỗi thanh (chu kỳ 7 giây) · Mỗi kiếm thu về chuyển hóa +1.2% HP Lá Chắn (tối đa 12%), +6% Né Tránh và +20% Tốc Chạy trong 4 giây
+
+## Số liệu và cơ chế trước migration 379
+
+<details><summary>Lịch sử triển khai, VFX và thông số cũ</summary>
 
 ## Skill 1 — Kiếm Phiến
 
@@ -256,3 +320,5 @@ C195 v1.1.0: Skill1 tăng30% lên416px/s; phi kiếm thường tầng1 Skill3 gi
 - Nội tại nền: **Né Tránh `+8→24%`**, giảm hồi chiêu S2 **`-15→35%`**, tăng hệ số chí mạng S3 **`+0,10→0,30`**.
 - Mọi đòn S1/S2/S3 găm **Tàn Ảnh Kiếm** thanh lam lên địch (tối đa `6/8/9/10/12` thanh, giữ `6s` nếu địch chết); đạt trần hoặc theo chu kỳ `9,0→7,0s` (tối thiểu `2` thanh) sẽ **giật ngược toàn bộ kiếm xuyên ngang chiến trường về Hero 3** (`920px/s`, `pierce = 999`, `28→48% ATK`/thanh, `0,45×` từ thanh thứ 3 trúng cùng mục tiêu), chuyển hóa mỗi thanh thành **`+1,2% Max HP` Lá Chắn** (trần `12%`) + **`+6%` Né Tránh** & **`+8→20%` Tốc Chạy** trong `4s`.
 - Asset mới tại `client/assets/hero/hero_3/`: `hero_3_skill_4_impaler.png`, `hero_3_skill_4_recall.png`, `hero_3_skill_4_icon_v2.png`.
+
+</details>

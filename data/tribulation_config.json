@@ -479,103 +479,907 @@
   "forms": [
     {
       "id": "tribulation_loi_linh_1",
-      "display_name": "Tử Điện Lôi Linh",
-      "base_attributes": {
-        "hp": 1200,
-        "atk": 55,
-        "def": 45
-      },
-      "growth_per_level": {
-        "hp": 220,
-        "atk": 12.375,
-        "def": 0.06
-      },
       "balance_x": [
-        { "from_level": 1, "to_level": 18, "factor": 1.0 },
-        { "from_level": 19, "to_level": 28, "factor": 1.35 },
-        { "from_level": 29, "to_level": 38, "factor": 2.05 },
-        { "from_level": 39, "to_level": 48, "factor": 3.3 },
-        { "from_level": 49, "to_level": 58, "factor": 5.5 },
-        { "from_level": 59, "to_level": 68, "factor": 9.5 },
-        { "from_level": 69, "to_level": 78, "factor": 16.5 },
-        { "from_level": 79, "to_level": 88, "factor": 29.0 },
-        { "from_level": 89, "to_level": 110, "factor": 52.0 }
-      ]
+        {
+          "factor": 1,
+          "to_level": 110,
+          "from_level": 1
+        }
+      ],
+      "display_name": "Tử Điện Lôi Linh",
+      "scaling_mode": "weighted",
+      "balance_stats": {
+        "hp": [
+          {
+            "from_level": 1,
+            "to_level": 10,
+            "factor": 1.05
+          },
+          {
+            "from_level": 11,
+            "to_level": 20,
+            "factor": 1.1
+          },
+          {
+            "from_level": 21,
+            "to_level": 30,
+            "factor": 1.15
+          },
+          {
+            "from_level": 31,
+            "to_level": 40,
+            "factor": 1.2
+          },
+          {
+            "from_level": 41,
+            "to_level": 50,
+            "factor": 1.35
+          },
+          {
+            "from_level": 51,
+            "to_level": 60,
+            "factor": 1.5
+          },
+          {
+            "from_level": 61,
+            "to_level": 70,
+            "factor": 1.65
+          },
+          {
+            "from_level": 71,
+            "to_level": 80,
+            "factor": 1.8
+          },
+          {
+            "from_level": 81,
+            "to_level": 90,
+            "factor": 1.95
+          },
+          {
+            "from_level": 91,
+            "to_level": 100,
+            "factor": 2.1
+          },
+          {
+            "from_level": 101,
+            "to_level": 110,
+            "factor": 2.25
+          }
+        ],
+        "atk": [
+          {
+            "from_level": 1,
+            "to_level": 10,
+            "factor": 1.05
+          },
+          {
+            "from_level": 11,
+            "to_level": 20,
+            "factor": 1.1
+          },
+          {
+            "from_level": 21,
+            "to_level": 30,
+            "factor": 1.15
+          },
+          {
+            "from_level": 31,
+            "to_level": 40,
+            "factor": 1.2
+          },
+          {
+            "from_level": 41,
+            "to_level": 50,
+            "factor": 1.35
+          },
+          {
+            "from_level": 51,
+            "to_level": 60,
+            "factor": 1.5
+          },
+          {
+            "from_level": 61,
+            "to_level": 70,
+            "factor": 1.65
+          },
+          {
+            "from_level": 71,
+            "to_level": 80,
+            "factor": 1.8
+          },
+          {
+            "from_level": 81,
+            "to_level": 90,
+            "factor": 1.95
+          },
+          {
+            "from_level": 91,
+            "to_level": 100,
+            "factor": 2.1
+          },
+          {
+            "from_level": 101,
+            "to_level": 110,
+            "factor": 2.25
+          }
+        ],
+        "def": [
+          {
+            "from_level": 1,
+            "to_level": 10,
+            "factor": 1.05
+          },
+          {
+            "from_level": 11,
+            "to_level": 20,
+            "factor": 1.1
+          },
+          {
+            "from_level": 21,
+            "to_level": 30,
+            "factor": 1.15
+          },
+          {
+            "from_level": 31,
+            "to_level": 40,
+            "factor": 1.2
+          },
+          {
+            "from_level": 41,
+            "to_level": 50,
+            "factor": 1.35
+          },
+          {
+            "from_level": 51,
+            "to_level": 60,
+            "factor": 1.5
+          },
+          {
+            "from_level": 61,
+            "to_level": 70,
+            "factor": 1.65
+          },
+          {
+            "from_level": 71,
+            "to_level": 80,
+            "factor": 1.8
+          },
+          {
+            "from_level": 81,
+            "to_level": 90,
+            "factor": 1.95
+          },
+          {
+            "from_level": 91,
+            "to_level": 100,
+            "factor": 2.1
+          },
+          {
+            "from_level": 101,
+            "to_level": 110,
+            "factor": 2.25
+          }
+        ],
+        "move_speed": [
+          {
+            "factor": 1,
+            "to_level": 110,
+            "from_level": 1
+          }
+        ],
+        "attack_speed": [
+          {
+            "factor": 1,
+            "to_level": 110,
+            "from_level": 1
+          }
+        ]
+      },
+      "profession_id": "phap_tu",
+      "base_attributes": {
+        "hp": 1140.0,
+        "atk": 59.4,
+        "def": 43.2,
+        "move_speed": 0,
+        "attack_speed": 100,
+        "attack_range": 600,
+        "crit_rate": 0.05,
+        "crit_damage": 1.5,
+        "regen_percent_per_10s": 0,
+        "element_resist_pct": 0
+      },
+      "formula_version": 2,
+      "growth_per_level": {
+        "hp": 248.16,
+        "atk": 13.6125,
+        "def": 1.6215,
+        "move_speed": 0,
+        "attack_speed": 0.0,
+        "attack_range": 0,
+        "crit_rate": 0,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0,
+        "element_resist_pct": 0
+      },
+      "description": "Pháp thuật phụ thuộc Công. Giảm Công làm yếu các đòn phép."
     },
     {
       "id": "tribulation_loi_linh_2",
-      "display_name": "Cửu Tiêu Lôi Kiếp",
-      "base_attributes": {
-        "hp": 1500,
-        "atk": 65,
-        "def": 60
-      },
-      "growth_per_level": {
-        "hp": 255,
-        "atk": 14.4375,
-        "def": 0.075
-      },
       "balance_x": [
-        { "from_level": 1, "to_level": 18, "factor": 1.0 },
-        { "from_level": 19, "to_level": 28, "factor": 1.35 },
-        { "from_level": 29, "to_level": 38, "factor": 2.05 },
-        { "from_level": 39, "to_level": 48, "factor": 3.3 },
-        { "from_level": 49, "to_level": 58, "factor": 5.5 },
-        { "from_level": 59, "to_level": 68, "factor": 9.5 },
-        { "from_level": 69, "to_level": 78, "factor": 16.5 },
-        { "from_level": 79, "to_level": 88, "factor": 29.0 },
-        { "from_level": 89, "to_level": 110, "factor": 52.0 }
-      ]
+        {
+          "factor": 1,
+          "to_level": 110,
+          "from_level": 1
+        }
+      ],
+      "display_name": "Cửu Tiêu Lôi Kiếp",
+      "scaling_mode": "weighted",
+      "balance_stats": {
+        "hp": [
+          {
+            "from_level": 1,
+            "to_level": 10,
+            "factor": 1.05
+          },
+          {
+            "from_level": 11,
+            "to_level": 20,
+            "factor": 1.1
+          },
+          {
+            "from_level": 21,
+            "to_level": 30,
+            "factor": 1.15
+          },
+          {
+            "from_level": 31,
+            "to_level": 40,
+            "factor": 1.2
+          },
+          {
+            "from_level": 41,
+            "to_level": 50,
+            "factor": 1.35
+          },
+          {
+            "from_level": 51,
+            "to_level": 60,
+            "factor": 1.5
+          },
+          {
+            "from_level": 61,
+            "to_level": 70,
+            "factor": 1.65
+          },
+          {
+            "from_level": 71,
+            "to_level": 80,
+            "factor": 1.8
+          },
+          {
+            "from_level": 81,
+            "to_level": 90,
+            "factor": 1.95
+          },
+          {
+            "from_level": 91,
+            "to_level": 100,
+            "factor": 2.1
+          },
+          {
+            "from_level": 101,
+            "to_level": 110,
+            "factor": 2.25
+          }
+        ],
+        "atk": [
+          {
+            "from_level": 1,
+            "to_level": 10,
+            "factor": 1.05
+          },
+          {
+            "from_level": 11,
+            "to_level": 20,
+            "factor": 1.1
+          },
+          {
+            "from_level": 21,
+            "to_level": 30,
+            "factor": 1.15
+          },
+          {
+            "from_level": 31,
+            "to_level": 40,
+            "factor": 1.2
+          },
+          {
+            "from_level": 41,
+            "to_level": 50,
+            "factor": 1.35
+          },
+          {
+            "from_level": 51,
+            "to_level": 60,
+            "factor": 1.5
+          },
+          {
+            "from_level": 61,
+            "to_level": 70,
+            "factor": 1.65
+          },
+          {
+            "from_level": 71,
+            "to_level": 80,
+            "factor": 1.8
+          },
+          {
+            "from_level": 81,
+            "to_level": 90,
+            "factor": 1.95
+          },
+          {
+            "from_level": 91,
+            "to_level": 100,
+            "factor": 2.1
+          },
+          {
+            "from_level": 101,
+            "to_level": 110,
+            "factor": 2.25
+          }
+        ],
+        "def": [
+          {
+            "from_level": 1,
+            "to_level": 10,
+            "factor": 1.05
+          },
+          {
+            "from_level": 11,
+            "to_level": 20,
+            "factor": 1.1
+          },
+          {
+            "from_level": 21,
+            "to_level": 30,
+            "factor": 1.15
+          },
+          {
+            "from_level": 31,
+            "to_level": 40,
+            "factor": 1.2
+          },
+          {
+            "from_level": 41,
+            "to_level": 50,
+            "factor": 1.35
+          },
+          {
+            "from_level": 51,
+            "to_level": 60,
+            "factor": 1.5
+          },
+          {
+            "from_level": 61,
+            "to_level": 70,
+            "factor": 1.65
+          },
+          {
+            "from_level": 71,
+            "to_level": 80,
+            "factor": 1.8
+          },
+          {
+            "from_level": 81,
+            "to_level": 90,
+            "factor": 1.95
+          },
+          {
+            "from_level": 91,
+            "to_level": 100,
+            "factor": 2.1
+          },
+          {
+            "from_level": 101,
+            "to_level": 110,
+            "factor": 2.25
+          }
+        ],
+        "move_speed": [
+          {
+            "factor": 1,
+            "to_level": 110,
+            "from_level": 1
+          }
+        ],
+        "attack_speed": [
+          {
+            "factor": 1,
+            "to_level": 110,
+            "from_level": 1
+          }
+        ]
+      },
+      "profession_id": "phap_tu",
+      "base_attributes": {
+        "hp": 1425.0,
+        "atk": 70.2,
+        "def": 57.6,
+        "move_speed": 0,
+        "attack_speed": 100,
+        "attack_range": 600,
+        "crit_rate": 0.05,
+        "crit_damage": 1.5,
+        "regen_percent_per_10s": 0,
+        "element_resist_pct": 0
+      },
+      "formula_version": 2,
+      "growth_per_level": {
+        "hp": 287.64,
+        "atk": 15.8813,
+        "def": 2.162,
+        "move_speed": 0,
+        "attack_speed": 0.0,
+        "attack_range": 0,
+        "crit_rate": 0,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0,
+        "element_resist_pct": 0
+      },
+      "description": "Pháp thuật phụ thuộc Công. Giảm Công làm yếu các đòn phép."
     },
     {
       "id": "tribulation_loi_linh_3",
-      "display_name": "Ngũ Hành Thần Lôi",
-      "base_attributes": {
-        "hp": 1900,
-        "atk": 75,
-        "def": 75
-      },
-      "growth_per_level": {
-        "hp": 295,
-        "atk": 17.1875,
-        "def": 0.09
-      },
       "balance_x": [
-        { "from_level": 1, "to_level": 18, "factor": 1.0 },
-        { "from_level": 19, "to_level": 28, "factor": 1.35 },
-        { "from_level": 29, "to_level": 38, "factor": 2.05 },
-        { "from_level": 39, "to_level": 48, "factor": 3.3 },
-        { "from_level": 49, "to_level": 58, "factor": 5.5 },
-        { "from_level": 59, "to_level": 68, "factor": 9.5 },
-        { "from_level": 69, "to_level": 78, "factor": 16.5 },
-        { "from_level": 79, "to_level": 88, "factor": 29.0 },
-        { "from_level": 89, "to_level": 110, "factor": 52.0 }
-      ]
+        {
+          "factor": 1,
+          "to_level": 110,
+          "from_level": 1
+        }
+      ],
+      "display_name": "Ngũ Hành Thần Lôi",
+      "scaling_mode": "weighted",
+      "balance_stats": {
+        "hp": [
+          {
+            "from_level": 1,
+            "to_level": 10,
+            "factor": 1.05
+          },
+          {
+            "from_level": 11,
+            "to_level": 20,
+            "factor": 1.1
+          },
+          {
+            "from_level": 21,
+            "to_level": 30,
+            "factor": 1.15
+          },
+          {
+            "from_level": 31,
+            "to_level": 40,
+            "factor": 1.2
+          },
+          {
+            "from_level": 41,
+            "to_level": 50,
+            "factor": 1.35
+          },
+          {
+            "from_level": 51,
+            "to_level": 60,
+            "factor": 1.5
+          },
+          {
+            "from_level": 61,
+            "to_level": 70,
+            "factor": 1.65
+          },
+          {
+            "from_level": 71,
+            "to_level": 80,
+            "factor": 1.8
+          },
+          {
+            "from_level": 81,
+            "to_level": 90,
+            "factor": 1.95
+          },
+          {
+            "from_level": 91,
+            "to_level": 100,
+            "factor": 2.1
+          },
+          {
+            "from_level": 101,
+            "to_level": 110,
+            "factor": 2.25
+          }
+        ],
+        "atk": [
+          {
+            "from_level": 1,
+            "to_level": 10,
+            "factor": 1.05
+          },
+          {
+            "from_level": 11,
+            "to_level": 20,
+            "factor": 1.1
+          },
+          {
+            "from_level": 21,
+            "to_level": 30,
+            "factor": 1.15
+          },
+          {
+            "from_level": 31,
+            "to_level": 40,
+            "factor": 1.2
+          },
+          {
+            "from_level": 41,
+            "to_level": 50,
+            "factor": 1.35
+          },
+          {
+            "from_level": 51,
+            "to_level": 60,
+            "factor": 1.5
+          },
+          {
+            "from_level": 61,
+            "to_level": 70,
+            "factor": 1.65
+          },
+          {
+            "from_level": 71,
+            "to_level": 80,
+            "factor": 1.8
+          },
+          {
+            "from_level": 81,
+            "to_level": 90,
+            "factor": 1.95
+          },
+          {
+            "from_level": 91,
+            "to_level": 100,
+            "factor": 2.1
+          },
+          {
+            "from_level": 101,
+            "to_level": 110,
+            "factor": 2.25
+          }
+        ],
+        "def": [
+          {
+            "from_level": 1,
+            "to_level": 10,
+            "factor": 1.05
+          },
+          {
+            "from_level": 11,
+            "to_level": 20,
+            "factor": 1.1
+          },
+          {
+            "from_level": 21,
+            "to_level": 30,
+            "factor": 1.15
+          },
+          {
+            "from_level": 31,
+            "to_level": 40,
+            "factor": 1.2
+          },
+          {
+            "from_level": 41,
+            "to_level": 50,
+            "factor": 1.35
+          },
+          {
+            "from_level": 51,
+            "to_level": 60,
+            "factor": 1.5
+          },
+          {
+            "from_level": 61,
+            "to_level": 70,
+            "factor": 1.65
+          },
+          {
+            "from_level": 71,
+            "to_level": 80,
+            "factor": 1.8
+          },
+          {
+            "from_level": 81,
+            "to_level": 90,
+            "factor": 1.95
+          },
+          {
+            "from_level": 91,
+            "to_level": 100,
+            "factor": 2.1
+          },
+          {
+            "from_level": 101,
+            "to_level": 110,
+            "factor": 2.25
+          }
+        ],
+        "move_speed": [
+          {
+            "factor": 1,
+            "to_level": 110,
+            "from_level": 1
+          }
+        ],
+        "attack_speed": [
+          {
+            "factor": 1,
+            "to_level": 110,
+            "from_level": 1
+          }
+        ]
+      },
+      "profession_id": "truong_sinh",
+      "base_attributes": {
+        "hp": 2090.0,
+        "atk": 72.0,
+        "def": 68.25,
+        "move_speed": 0,
+        "attack_speed": 100,
+        "attack_range": 600,
+        "crit_rate": 0.05,
+        "crit_damage": 1.5,
+        "regen_percent_per_10s": 0,
+        "element_resist_pct": 0
+      },
+      "formula_version": 2,
+      "growth_per_level": {
+        "hp": 403.56,
+        "atk": 16.1562,
+        "def": 4.048,
+        "move_speed": 0,
+        "attack_speed": 0,
+        "attack_range": 0,
+        "crit_rate": 0,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0,
+        "element_resist_pct": 0
+      },
+      "description": "Lấy sinh lực nuôi pháp thuật. Ưu tiên né vùng sát thương kéo dài."
     },
     {
       "id": "tribulation_loi_linh_4",
-      "display_name": "Tử Tiêu Thiên Phạt",
-      "base_attributes": {
-        "hp": 2400,
-        "atk": 88,
-        "def": 90
-      },
-      "growth_per_level": {
-        "hp": 340,
-        "atk": 21.725,
-        "def": 0.105
-      },
       "balance_x": [
-        { "from_level": 1, "to_level": 18, "factor": 1.0 },
-        { "from_level": 19, "to_level": 28, "factor": 1.35 },
-        { "from_level": 29, "to_level": 38, "factor": 2.05 },
-        { "from_level": 39, "to_level": 48, "factor": 3.3 },
-        { "from_level": 49, "to_level": 58, "factor": 5.5 },
-        { "from_level": 59, "to_level": 68, "factor": 9.5 },
-        { "from_level": 69, "to_level": 78, "factor": 16.5 },
-        { "from_level": 79, "to_level": 88, "factor": 29.0 },
-        { "from_level": 89, "to_level": 110, "factor": 52.0 }
-      ]
+        {
+          "factor": 1,
+          "to_level": 110,
+          "from_level": 1
+        }
+      ],
+      "display_name": "Tử Tiêu Thiên Phạt",
+      "scaling_mode": "weighted",
+      "balance_stats": {
+        "hp": [
+          {
+            "from_level": 1,
+            "to_level": 10,
+            "factor": 1.05
+          },
+          {
+            "from_level": 11,
+            "to_level": 20,
+            "factor": 1.1
+          },
+          {
+            "from_level": 21,
+            "to_level": 30,
+            "factor": 1.15
+          },
+          {
+            "from_level": 31,
+            "to_level": 40,
+            "factor": 1.2
+          },
+          {
+            "from_level": 41,
+            "to_level": 50,
+            "factor": 1.35
+          },
+          {
+            "from_level": 51,
+            "to_level": 60,
+            "factor": 1.5
+          },
+          {
+            "from_level": 61,
+            "to_level": 70,
+            "factor": 1.65
+          },
+          {
+            "from_level": 71,
+            "to_level": 80,
+            "factor": 1.8
+          },
+          {
+            "from_level": 81,
+            "to_level": 90,
+            "factor": 1.95
+          },
+          {
+            "from_level": 91,
+            "to_level": 100,
+            "factor": 2.1
+          },
+          {
+            "from_level": 101,
+            "to_level": 110,
+            "factor": 2.25
+          }
+        ],
+        "atk": [
+          {
+            "from_level": 1,
+            "to_level": 10,
+            "factor": 1.05
+          },
+          {
+            "from_level": 11,
+            "to_level": 20,
+            "factor": 1.1
+          },
+          {
+            "from_level": 21,
+            "to_level": 30,
+            "factor": 1.15
+          },
+          {
+            "from_level": 31,
+            "to_level": 40,
+            "factor": 1.2
+          },
+          {
+            "from_level": 41,
+            "to_level": 50,
+            "factor": 1.35
+          },
+          {
+            "from_level": 51,
+            "to_level": 60,
+            "factor": 1.5
+          },
+          {
+            "from_level": 61,
+            "to_level": 70,
+            "factor": 1.65
+          },
+          {
+            "from_level": 71,
+            "to_level": 80,
+            "factor": 1.8
+          },
+          {
+            "from_level": 81,
+            "to_level": 90,
+            "factor": 1.95
+          },
+          {
+            "from_level": 91,
+            "to_level": 100,
+            "factor": 2.1
+          },
+          {
+            "from_level": 101,
+            "to_level": 110,
+            "factor": 2.25
+          }
+        ],
+        "def": [
+          {
+            "from_level": 1,
+            "to_level": 10,
+            "factor": 1.05
+          },
+          {
+            "from_level": 11,
+            "to_level": 20,
+            "factor": 1.1
+          },
+          {
+            "from_level": 21,
+            "to_level": 30,
+            "factor": 1.15
+          },
+          {
+            "from_level": 31,
+            "to_level": 40,
+            "factor": 1.2
+          },
+          {
+            "from_level": 41,
+            "to_level": 50,
+            "factor": 1.35
+          },
+          {
+            "from_level": 51,
+            "to_level": 60,
+            "factor": 1.5
+          },
+          {
+            "from_level": 61,
+            "to_level": 70,
+            "factor": 1.65
+          },
+          {
+            "from_level": 71,
+            "to_level": 80,
+            "factor": 1.8
+          },
+          {
+            "from_level": 81,
+            "to_level": 90,
+            "factor": 1.95
+          },
+          {
+            "from_level": 91,
+            "to_level": 100,
+            "factor": 2.1
+          },
+          {
+            "from_level": 101,
+            "to_level": 110,
+            "factor": 2.25
+          }
+        ],
+        "move_speed": [
+          {
+            "factor": 1,
+            "to_level": 110,
+            "from_level": 1
+          }
+        ],
+        "attack_speed": [
+          {
+            "factor": 1,
+            "to_level": 110,
+            "from_level": 1
+          }
+        ]
+      },
+      "profession_id": "truong_sinh",
+      "base_attributes": {
+        "hp": 2640.0,
+        "atk": 84.48,
+        "def": 81.9,
+        "move_speed": 0,
+        "attack_speed": 100,
+        "attack_range": 600,
+        "crit_rate": 0.05,
+        "crit_damage": 1.5,
+        "regen_percent_per_10s": 0,
+        "element_resist_pct": 0
+      },
+      "formula_version": 2,
+      "growth_per_level": {
+        "hp": 465.12,
+        "atk": 20.4215,
+        "def": 6.072,
+        "move_speed": 0,
+        "attack_speed": 0,
+        "attack_range": 0,
+        "crit_rate": 0,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0,
+        "element_resist_pct": 0
+      },
+      "description": "Lấy sinh lực nuôi pháp thuật. Ưu tiên né vùng sát thương kéo dài."
     }
   ],
   "wave_loadouts": [

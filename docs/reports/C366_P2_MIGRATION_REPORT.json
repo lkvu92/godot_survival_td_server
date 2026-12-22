@@ -1,0 +1,62 @@
+{
+  "generated_at": "2026-12-22T11:18:43.012370+07:00",
+  "mode": "DRY_RUN",
+  "backup_id": "c366_backup_20261222_111843",
+  "backup_file": null,
+  "pre_hash": "fb4c696df196865b2fba891d632fa4e24b81f17393ede6fc7566f098390c8634",
+  "dry_run_1": {
+    "ruins_prof": "tran_phap_su",
+    "state_hash": "6b8f2f26cfdfa68ee9bcb014ceeb6b54",
+    "thien_dao_fv": 2,
+    "roster_digest": "c43d8c9105ce613fce464deb327d30bc",
+    "thien_dao_prof": "phap_tu",
+    "creep_professions": 8,
+    "professions_count": 19,
+    "tribulation_profs": [
+      "phap_tu",
+      "phap_tu",
+      "truong_sinh",
+      "truong_sinh"
+    ],
+    "heroes_v2_with_prof": 5,
+    "match_session_count": 485,
+    "hero_skills_weighted": 20,
+    "playable_professions": 11,
+    "other_skills_atk_only": 42,
+    "thien_dao_fight_count": 40,
+    "validate_weights_100_ok": true,
+    "boss_in_creep_dao_violations": 0,
+    "validate_weights_120_songtu_ok": true,
+    "creep_in_playable_dao_violations": 0,
+    "validate_weights_120_other_reject": false
+  },
+  "dry_run_2_idempotency": {
+    "ruins_prof": "tran_phap_su",
+    "state_hash": "6b8f2f26cfdfa68ee9bcb014ceeb6b54",
+    "thien_dao_fv": 2,
+    "roster_digest": "c43d8c9105ce613fce464deb327d30bc",
+    "thien_dao_prof": "phap_tu",
+    "creep_professions": 8,
+    "professions_count": 19,
+    "tribulation_profs": [
+      "phap_tu",
+      "phap_tu",
+      "truong_sinh",
+      "truong_sinh"
+    ],
+    "heroes_v2_with_prof": 5,
+    "match_session_count": 485,
+    "hero_skills_weighted": 20,
+    "playable_professions": 11,
+    "other_skills_atk_only": 42,
+    "thien_dao_fight_count": 40,
+    "validate_weights_100_ok": true,
+    "boss_in_creep_dao_violations": 0,
+    "validate_weights_120_songtu_ok": true,
+    "creep_in_playable_dao_violations": 0,
+    "validate_weights_120_other_reject": false
+  },
+  "idempotent_hash_match": true,
+  "rollback_rehearsal_clean": true,
+  "applied_readback": null
+}

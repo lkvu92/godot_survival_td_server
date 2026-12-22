@@ -1667,6 +1667,44 @@ function rpcAdminHeroUpdate(ctx: nkruntime.Context, logger: nkruntime.Logger, nk
         nextAutoBasic = req.auto_basic_attack;
     }
 
+    const v2Catalog = typeof v2ReadCatalog === "function" ? v2ReadCatalog(nk) : null;
+    let nextProfessionId: string | null = existing.profession_id ? String(existing.profession_id) : null;
+    let professionChanged = false;
+    if (req.profession_id !== undefined && req.profession_id !== null && String(req.profession_id).trim() !== "") {
+        const pid = String(req.profession_id).trim();
+        if (v2Catalog && !isProfessionAllowedForRoleC366(v2Catalog, pid, "hero")) {
+            return portalError(422, `Nghề "${pid}" không hợp lệ cho Anh hùng (từ chối nghề Creep hoặc không tồn tại).`);
+        }
+        professionChanged = nextProfessionId !== pid;
+        nextProfessionId = pid;
+    }
+
+    let nextScalingOverride: Record<string, any> =
+        existing.scaling_override && typeof existing.scaling_override === "object" && !Array.isArray(existing.scaling_override)
+            ? Object.assign({}, existing.scaling_override)
+            : {};
+    if (professionChanged && req.scaling_override === undefined) {
+        nextScalingOverride = {};
+    } else if (req.scaling_override !== undefined) {
+        if (req.scaling_override === null || (typeof req.scaling_override === "object" && !Array.isArray(req.scaling_override) && Object.keys(req.scaling_override).length === 0)) {
+            nextScalingOverride = {};
+        } else if (typeof req.scaling_override === "object" && !Array.isArray(req.scaling_override)) {
+            const ov: any = Object.assign({}, req.scaling_override);
+            if (ov.mode !== undefined && ov.mode !== "weighted" && ov.mode !== "atk_only") {
+                return portalError(422, "scaling_override.mode phải là 'weighted' hoặc 'atk_only'.");
+            }
+            if (ov.weights !== undefined) {
+                const wc = validateWeightsC366(ov.weights, nextProfessionId || "");
+                if (!wc.ok || !wc.normalized) return portalError(422, "Trọng số ghi đè không hợp lệ: " + wc.error);
+                ov.weights = wc.normalized;
+            }
+            if (nextProfessionId) ov.profession_id = nextProfessionId;
+            nextScalingOverride = ov;
+        } else {
+            return portalError(422, "scaling_override không hợp lệ.");
+        }
+    }
+
     try {
         const updatedRows = nk.sqlQuery(
             `UPDATE game_heroes
@@ -1680,6 +1718,8 @@ function rpcAdminHeroUpdate(ctx: nkruntime.Context, logger: nkruntime.Logger, nk
                  balance_x = $9::jsonb,
                  balance_stats = $10::jsonb,
                  combat_rates = $11::jsonb,
+                 profession_id = $12,
+                 scaling_override = $13::jsonb,
                  updated_at = NOW()
              WHERE id = $1
              RETURNING *`,
@@ -1695,6 +1735,8 @@ function rpcAdminHeroUpdate(ctx: nkruntime.Context, logger: nkruntime.Logger, nk
                 JSON.stringify(nextBalance),
                 JSON.stringify(nextBalanceStats),
                 JSON.stringify(nextCombatRates),
+                nextProfessionId,
+                JSON.stringify(nextScalingOverride),
             ],
         );
         if (!updatedRows.length) return portalError(404, "Không tìm thấy anh hùng.");

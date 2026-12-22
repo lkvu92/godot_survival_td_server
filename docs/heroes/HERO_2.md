@@ -1,31 +1,93 @@
-# Hero 2 — Liệt Diễm Tiễn Tôn
+# Hero 2 — Liệt Diễm Tiễn Tôn · Kiếm Tu
 
-Version: 1.5.0
-Cập nhật: 2026-12-19
+C366 v0.2.1 · 22/12/2026 · [Chỉ số](../HERO_STATS_CURRENT.md) · [Cách đọc hệ số](../HERO_SKILLS_CURRENT.md)
 
-[Danh sách 5 hero](../HERO_SKILLS_CURRENT.md) · [Config skill nguồn](../../data/skills.json)
+Kiếm Tu. Đòn đánh mạnh, phòng thủ thấp. Tăng Công để dồn sát thương từ xa. Thần tiễn thủ Liệt Hỏa Tông, dung hợp Chu Tước Chân Hỏa vào Tiễn Đạo Chí Cao. Xuất Liệt Diễm Liên Tiễn truy kích liên hoàn, thúc Chu Tước Hỏa Xung đẩy lùi yêu tà, lĩnh ngộ Phần Thiên Tiễn Ý thiêu đốt không ngừng và khai hỏa Phệ Nhật Lưu Tinh Tiễn khóa hồn khắc Nhật Viêm Ấn, dẫn động mưa sao băng cùng Phệ Nhật Trụy Lạc kết liễu đầu lĩnh từ cự ly siêu xa.
 
-Tài liệu phản ánh **source hiện tại**, không xác nhận config đang chạy trên local/VPS. Giá trị là cơ sở trước buff trang bị, giảm hồi chiêu chung, phòng thủ và chí mạng. Gameplay vẫn cần snapshot server hợp lệ; không dùng tài liệu làm fallback.
+## Chỉ số tự nhiên
 
-Các cột Lv1–Lv5 là **cấp skill trong trận**. Level hero mở skill và level trong trận để chọn thẻ là hai điều kiện riêng. `speed_pct` là % tốc độ di chuyển của hero, ngoại trừ bonus tốc độ của nội tại Hero 1 Skill 4; `projectile_speed` là px/s cố định. Hệ số phần trăm dạng 0–1 được đổi sang % khi nhãn ghi (%); raw key giữ trong ngoặc để đối chiếu JSON.
+| Chỉ số | Base | Growth |
+| --- | --- | --- |
+| hp | 453.024 | 193.4064 |
+| atk | 47.19 | 28.4811 |
+| def | 8.976 | 1.9305 |
+| luck | 0.0 | 0.0 |
+| crit_rate | 0.12 | 0.0033 |
+| move_speed | 295.0 | 0.59 |
+| crit_damage | 1.52 | 0.01 |
+| attack_range | 450.0 | 0.0 |
+| attack_speed | 106 | 1.08 |
+| element_resist_pct | 0.0 | 0.0 |
+| regen_percent_per_10s | 0.01 | 0.0008 |
 
-| Slot | Skill | Level hero mở | Level trong trận | Loại |
-|---|---|---:|---:|---|
-| 1 | Liệt Diễm Liên Tiễn | 1 | 1 | `hero_2_flame_arrow` / `active` |
-| 2 | Chu Tước Hỏa Xung | 10 | 5 | `hero_2_phoenix` / `active` |
-| 3 | Phần Thiên Tiễn Ý | 20 | 10 | `hero_2_flame_arrow_mastery` / `passive` |
-| 4 | Phệ Nhật Lưu Tinh Tiễn | 30 | 15 | `hero_2_solar_barrage` / `active` |
+| Cấp | HP | ATK | DEF | SPD | EHP |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 453.024 | 47.19 | 8.976 | 106.0 | 493.6874 |
+| 10 | 2280.7145 | 316.3364 | 27.2192 | 115.72 | 2901.5067 |
+| 20 | 4408.1849 | 629.6285 | 48.4547 | 126.52 | 6544.1577 |
+| 30 | 6632.3585 | 957.1611 | 70.6555 | 137.32 | 11318.4846 |
+| 45 | 10258.7285 | 1491.1818 | 106.8524 | 153.52 | 21220.4261 |
+| 60 | 14465.3177 | 2110.6457 | 148.8407 | 169.72 | 35995.5978 |
+| 75 | 19397.1809 | 2836.9137 | 198.0685 | 185.92 | 57816.8862 |
+| 90 | 24909.2633 | 3648.6251 | 253.0877 | 202.12 | 87951.5449 |
+| 99 | 28564.6442 | 4186.9179 | 289.5742 | 211.84 | 111280.4841 |
 
-## Chỉ số hero và tăng cấp — C238
+## Kỹ năng
 
-[Bảng chung và hệ số JSON](../HERO_STATS_CURRENT.md). Lv dưới đây là cấp hero ngoài trận, khác cấp skill. Cấp tạm trong trận dùng cùng hệ số với mức 25% cho nhóm nhân.
+Trọng số chuẩn gồm 80% Công, 20% Tốc đánh.
 
-| Lv | HP | ATK | DEF | Tốc chạy | Tốc đánh | Tầm đánh | Chí mạng (%) | ST chí mạng (%) | Hồi HP/10s (%) | HP hồi/10s | Sức tấn công lý thuyết |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 360.00 | 30.00 | 5.00 | 295.00 | 1.45 | 450.00 | 12.00 | 175.00 | 1.00 | 3.60 | 47.42 |
-| 30 | 1803.57 | 265.32 | 15.59 | 312.60 | 2.05 | 450.00 | 21.57 | 233.00 | 3.32 | 59.88 | 699.69 |
-| 50 | 5479.93 | 1192.96 | 34.17 | 325.34 | 2.60 | 450.00 | 28.17 | 273.00 | 4.92 | 269.61 | 4615.82 |
-| 70 | 16650.11 | 5363.94 | 74.86 | 338.61 | 3.30 | 450.00 | 34.77 | 313.00 | 6.52 | 1085.59 | 30832.32 |
+| Chiêu | Mở | Hệ số % | Bậc 1 | Bậc 2 | Bậc 3 | Bậc 4 | Bậc 5 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Liệt Diễm Liên Tiễn | 1 | damage_pct | 174.3651 | 92.9308 | 134.127 | 145.6236 | 178.1973 |
+| Chu Tước Hỏa Xung | 10 | damage_pct | 74.7279 | 80.4762 | 86.943 | 94.1284 | 103.4694 |
+| Phần Thiên Tiễn Ý | 20 | burn_total_damage_pct | 23.9512 | 31.6156 | 40.2381 | 48.8605 | 57.483 |
+| Phệ Nhật Lưu Tinh Tiễn | 30 | damage_pct | 268.254 | 296.9955 | 325.737 | 354.4785 | 383.22 |
+| Phệ Nhật Lưu Tinh Tiễn | 30 | finale_damage_pct | 172.449 | 201.1905 | 229.932 | 258.6735 | 287.415 |
+| Phệ Nhật Lưu Tinh Tiễn | 30 | meteor_damage_pct | 53.6508 | 61.3152 | 68.9796 | 76.644 | 86.2245 |
+
+### Liệt Diễm Liên Tiễn
+
+Liên tiếp phóng Liệt Diễm Liên Tiễn truy kích ngẫu nhiên kẻ địch trong tầm (trùng mục tiêu từ tiễn thứ 2 gây 50% sát thương), kích hoạt phân tách và thiêu đốt. Trọng số theo chỉ số chuẩn của Kiếm Tu: 80% Công, 20% Tốc đánh.
+
+- **Bậc 1** Liên tiếp bắn 1 hỏa tiễn tự truy kích mục tiêu trong tầm · Sát thương: 174.3651% sức mạnh kỹ năng mỗi tiễn (trúng cùng mục tiêu giảm còn 50%) · Hồi chiêu: 2.4 giây
+- **Bậc 2** Liên tiếp bắn 2 hỏa tiễn tự truy kích mục tiêu trong tầm · Sát thương: 92.9308% sức mạnh kỹ năng mỗi tiễn (trúng cùng mục tiêu giảm còn 50%) · Hồi chiêu: 2.25 giây
+- **Bậc 3** Liên tiếp bắn 3 hỏa tiễn tự truy kích mục tiêu trong tầm · Sát thương: 134.127% sức mạnh kỹ năng mỗi tiễn (trúng cùng mục tiêu giảm còn 50%) · Hồi chiêu: 2.1 giây
+- **Bậc 4** Liên tiếp bắn 3 hỏa tiễn tự truy kích mục tiêu trong tầm · Sát thương: 145.6236% sức mạnh kỹ năng mỗi tiễn (trúng cùng mục tiêu giảm còn 50%) · Hồi chiêu: 1.95 giây
+- **Bậc 5** Liên tiếp bắn 4 hỏa tiễn tự truy kích mục tiêu trong tầm · Sát thương: 178.1973% sức mạnh kỹ năng mỗi tiễn (trúng cùng mục tiêu giảm còn 50%) · Hồi chiêu: 1.8 giây
+
+### Chu Tước Hỏa Xung
+
+Thúc giục Chu Tước Hỏa Xung càn quét thẳng qua toàn bộ hàng địch, đẩy lùi mục tiêu và lưu lại dư hỏa thiêu đốt. Trọng số theo chỉ số chuẩn của Kiếm Tu: 80% Công, 20% Tốc đánh.
+
+- **Bậc 1** Phóng hỏa khí Phượng Hoàng xuyên thấu mọi địch (rộng 100 đơn vị) · Sát thương 74.7279% sức mạnh kỹ năng, đẩy lùi nhẹ 24 đơn vị · Thiêu đốt 10% sát thương gây ra/giây trong 3 giây · Hồi chiêu: 7.5 giây
+- **Bậc 2** Phóng hỏa khí Phượng Hoàng xuyên thấu mọi địch (rộng 115 đơn vị) · Sát thương 80.4762% sức mạnh kỹ năng, đẩy lùi nhẹ 27 đơn vị · Thiêu đốt 10% sát thương gây ra/giây trong 3 giây · Hồi chiêu: 7 giây
+- **Bậc 3** Phóng hỏa khí Phượng Hoàng xuyên thấu mọi địch (rộng 130 đơn vị) · Sát thương 86.943% sức mạnh kỹ năng, đẩy lùi nhẹ 30 đơn vị · Thiêu đốt 10% sát thương gây ra/giây trong 3 giây · Hồi chiêu: 6.5 giây
+- **Bậc 4** Phóng hỏa khí Phượng Hoàng xuyên thấu mọi địch (rộng 145 đơn vị) · Sát thương 94.1284% sức mạnh kỹ năng, đẩy lùi nhẹ 33 đơn vị · Thiêu đốt 10% sát thương gây ra/giây trong 3 giây · Hồi chiêu: 6 giây
+- **Bậc 5** Phóng hỏa khí Phượng Hoàng xuyên thấu mọi địch (rộng 160 đơn vị) · Sát thương 103.4694% sức mạnh kỹ năng, đẩy lùi nhẹ 36 đơn vị · Thiêu đốt 10% sát thương gây ra/giây trong 3 giây · Hồi chiêu: 5.5 giây
+
+### Phần Thiên Tiễn Ý
+
+Ngộ ra Phần Thiên Tiễn Ý giúp Liệt Diễm Liên Tiễn hồi chiêu thần tốc, đốt cháy kẻ trúng đòn và phân tách thêm tiểu tiễn truy kích. Trọng số theo chỉ số chuẩn của Kiếm Tu: 80% Công, 20% Tốc đánh.
+
+- **Bậc 1** Giảm 10% thời gian hồi chiêu của Liệt Diễm Liên Tiễn · Đạn trúng đích thiêu đốt tổng 23.9512% sức mạnh kỹ năng trong 3 giây · Phân tách 1 hỏa tiễn nhỏ tự truy kích (mỗi tiễn 35% sát thương)
+- **Bậc 2** Giảm 15% thời gian hồi chiêu của Liệt Diễm Liên Tiễn · Đạn trúng đích thiêu đốt tổng 31.6156% sức mạnh kỹ năng trong 3 giây · Phân tách 1 hỏa tiễn nhỏ tự truy kích (mỗi tiễn 35% sát thương)
+- **Bậc 3** Giảm 20% thời gian hồi chiêu của Liệt Diễm Liên Tiễn · Đạn trúng đích thiêu đốt tổng 40.2381% sức mạnh kỹ năng trong 3 giây · Phân tách 2 hỏa tiễn nhỏ tự truy kích (mỗi tiễn 35% sát thương)
+- **Bậc 4** Giảm 25% thời gian hồi chiêu của Liệt Diễm Liên Tiễn · Đạn trúng đích thiêu đốt tổng 48.8605% sức mạnh kỹ năng trong 3 giây · Phân tách 2 hỏa tiễn nhỏ tự truy kích (mỗi tiễn 35% sát thương)
+- **Bậc 5** Giảm 30% thời gian hồi chiêu của Liệt Diễm Liên Tiễn · Đạn trúng đích thiêu đốt tổng 57.483% sức mạnh kỹ năng trong 3 giây · Phân tách 3 hỏa tiễn nhỏ tự truy kích (mỗi tiễn 35% sát thương)
+
+### Phệ Nhật Lưu Tinh Tiễn
+
+Khóa mục tiêu 0.6 giây rồi phóng Thần Tiễn Xích Nhật xuyên tuyến khắc Nhật Viêm Ấn (tăng sát thương Hỏa nhận vào trong 3 giây và tự mồi Thiêu Đốt), gọi Mưa Lưu Tinh rải dư hỏa, kích nổ lan Thiêu Đốt theo % Sinh Lực tối đa, rồi giáng Phệ Nhật Trụy Lạc dứt điểm (cộng hưởng mạnh với Hỏa Ấn Lĩnh Vực). Trọng số theo chỉ số chuẩn của Kiếm Tu: 80% Công, 20% Tốc đánh.
+
+- **Bậc 1** Khóa mục tiêu 0.6 giây, phóng Thần Tiễn xuyên thấu gây 268.254% sức mạnh kỹ năng, đẩy lùi, khắc Nhật Viêm Ấn (+12% sát thương Hỏa nhận vào trong 3 giây) và tự mồi Thiêu Đốt · Giáng 5 đợt Mưa Lưu Tinh (53.6508% sức mạnh kỹ năng/đợt) lưu dư hỏa đốt cháy; kích nổ lan Thiêu Đốt trên địch mang Ấn gây thêm +3.5% Sinh Lực tối đa · Kết màn Phệ Nhật Trụy Lạc giáng xuống gây 172.449% sức mạnh kỹ năng diện rộng (+25%/+40% khi địch mang 2/3 Hỏa Ấn Lĩnh Vực) · Hồi chiêu: 16 giây
+- **Bậc 2** Khóa mục tiêu 0.6 giây, phóng Thần Tiễn xuyên thấu gây 296.9955% sức mạnh kỹ năng, đẩy lùi, khắc Nhật Viêm Ấn (+14% sát thương Hỏa nhận vào trong 3 giây) và tự mồi Thiêu Đốt · Giáng 6 đợt Mưa Lưu Tinh (61.3152% sức mạnh kỹ năng/đợt) lưu dư hỏa đốt cháy; kích nổ lan Thiêu Đốt trên địch mang Ấn gây thêm +4% Sinh Lực tối đa · Kết màn Phệ Nhật Trụy Lạc giáng xuống gây 201.1905% sức mạnh kỹ năng diện rộng (+25%/+40% khi địch mang 2/3 Hỏa Ấn Lĩnh Vực) · Hồi chiêu: 15 giây
+- **Bậc 3** Khóa mục tiêu 0.6 giây, phóng Thần Tiễn xuyên thấu gây 325.737% sức mạnh kỹ năng, đẩy lùi, khắc Nhật Viêm Ấn (+16% sát thương Hỏa nhận vào trong 3 giây) và tự mồi Thiêu Đốt · Giáng 7 đợt Mưa Lưu Tinh (68.9796% sức mạnh kỹ năng/đợt) lưu dư hỏa đốt cháy; kích nổ lan Thiêu Đốt trên địch mang Ấn gây thêm +4.5% Sinh Lực tối đa · Kết màn Phệ Nhật Trụy Lạc giáng xuống gây 229.932% sức mạnh kỹ năng diện rộng (+25%/+40% khi địch mang 2/3 Hỏa Ấn Lĩnh Vực) · Hồi chiêu: 14 giây
+- **Bậc 4** Khóa mục tiêu 0.6 giây, phóng Thần Tiễn xuyên thấu gây 354.4785% sức mạnh kỹ năng, đẩy lùi, khắc Nhật Viêm Ấn (+18% sát thương Hỏa nhận vào trong 3 giây) và tự mồi Thiêu Đốt · Giáng 8 đợt Mưa Lưu Tinh (76.644% sức mạnh kỹ năng/đợt) lưu dư hỏa đốt cháy; kích nổ lan Thiêu Đốt trên địch mang Ấn gây thêm +5% Sinh Lực tối đa · Kết màn Phệ Nhật Trụy Lạc giáng xuống gây 258.6735% sức mạnh kỹ năng diện rộng (+25%/+40% khi địch mang 2/3 Hỏa Ấn Lĩnh Vực) · Hồi chiêu: 13 giây
+- **Bậc 5** Khóa mục tiêu 0.6 giây, phóng Thần Tiễn xuyên thấu gây 383.22% sức mạnh kỹ năng, đẩy lùi, khắc Nhật Viêm Ấn (+20% sát thương Hỏa nhận vào trong 3 giây) và tự mồi Thiêu Đốt · Giáng 9 đợt Mưa Lưu Tinh (86.2245% sức mạnh kỹ năng/đợt) lưu dư hỏa đốt cháy; kích nổ lan Thiêu Đốt trên địch mang Ấn gây thêm +6% Sinh Lực tối đa · Kết màn Phệ Nhật Trụy Lạc giáng xuống gây 287.415% sức mạnh kỹ năng diện rộng (+25%/+40% khi địch mang 2/3 Hỏa Ấn Lĩnh Vực) · Hồi chiêu: 12 giây
+
+## Số liệu và cơ chế trước migration 379
+
+<details><summary>Lịch sử triển khai, VFX và thông số cũ</summary>
 
 ## Skill 1 — Liệt Diễm Liên Tiễn
 
@@ -224,3 +286,5 @@ Thông số cố định cho cả 5 cấp:
 - **Pha 2**: Nhật Viêm Ấn (`3s`) trở thành debuff thực (`curse` scoped) cộng `+12→20%` sát thương Hỏa nhận vào; tự mồi `Burn` (`15→24% ATK/s`, `2,5s`) nếu mục tiêu chưa cháy; Mưa Lưu Tinh kèm vòng cảnh báo rơi, vệt lưu tinh phụ, dư hỏa đốt đất (`12→20% ATK/s`, `1,5s`) và lan `Burn` (`20% ATK/s`, `2s`) nếu mục tiêu đã cháy sẵn trước khi trúng S4.
 - **Pha 3**: Đòn kết màn **Phệ Nhật Trụy Lạc** (`90→150% ATK`, `r = 150→190px`) nhận thưởng `+25%` (2 Hỏa Ấn) hoặc `+40%` (3 Hỏa Ấn) từ Lĩnh Vực Hero 2.
 - Bỏ hoàn toàn rung màn hình chiến đấu (`Main.gd`, `HeroVfxDirector`, `BossVfxDirector`).
+
+</details>

@@ -91,6 +91,12 @@ function processHero(row: any): any {
     if (row.combat_rates !== undefined && row.combat_rates !== null) {
         row.combat_rates = parseJsonb(row.combat_rates) || {};
     }
+    if (row.profession_id !== undefined && row.profession_id !== null) {
+        row.profession_id = String(row.profession_id);
+    }
+    if (row.scaling_override !== undefined && row.scaling_override !== null) {
+        row.scaling_override = parseJsonb(row.scaling_override) || {};
+    }
     row.price = parseJsonb(row.price);
     row.require = parseJsonb(row.require);
     row.skill_pool = parseJsonb(row.skill_pool);
@@ -134,6 +140,9 @@ function processSkill(row: any): any {
     row.vfx_frames = parseJsonb(row.vfx_frames);
     row.cast_config = parseJsonb(row.cast_config) || {};
     row.description_rows = parseJsonb(row.description_rows) || [];
+    if (row.scaling_config !== undefined && row.scaling_config !== null) {
+        row.scaling_config = parseJsonb(row.scaling_config) || {};
+    }
     return row;
 }
 

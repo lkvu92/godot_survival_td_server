@@ -1,3 +1,81 @@
+# Kỹ năng Hero — C366 v0.2.1
+
+22/12/2026 · [Seed của 20 kỹ năng](../data/skills.json) · [Chỉ số Hero](HERO_STATS_CURRENT.md) · [Công thức](contracts/C366_PROFESSION_SKILL_SCALING.md)
+
+Đánh thường dùng 75% Công (atk_only), 100 SPD tương ứng 1 đòn/giây. Migration 380 cập nhật mô tả, giữ nguyên chỉ số DB.
+
+Kỹ năng theo nghề dùng hệ số tính theo sức mạnh kỹ năng. Mỗi stat được chia cho tham chiếu riêng cùng cấp trước khi nhân trọng số nghề. Ở chỉ số tự nhiên, bốn tỷ số bằng 1 và sức mạnh kỹ năng bằng budget_atk. Mỗi dòng dưới đây mô tả một nguồn, chưa cộng hiệu ứng phụ, số lần trúng, crit hoặc giảm trừ. Riêng H1 S4 là phần trăm tăng sát thương S1. Các hệ số trong DB đã được hiệu chỉnh, không nhân lại c366_calibrated_mult.
+
+## [Hero 1 — Băng Tuyết Thánh Nữ · Trường Sinh](heroes/HERO_1.md)
+
+70% HP, 30% Công.
+
+| Chiêu | Mở | Hệ số % | Bậc 1 | Bậc 2 | Bậc 3 | Bậc 4 | Bậc 5 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Băng Luân Song Hành | 1 | damage_pct | 104.6175 | 111.0555 | 119.103 | 128.76 | 140.0265 |
+| Thiên Băng Vẫn Thạch | 10 | damage_pct | 69.745 | 80.475 | 91.205 | 101.935 | 112.665 |
+| Thiên Băng Vẫn Thạch | 10 | second_damage_pct | 0 | 0 | 0 | 0 | 0 |
+| Hàn Kính Tỏa Phách | 20 | damage_pct | 69.745 | 83.694 | 98.716 | 115.884 | 134.125 |
+| Hàn Kính Tỏa Phách | 20 | shatter_damage_pct | 69.745 | 83.694 | 98.716 | 115.884 | 134.125 |
+| Hàn Băng Thấu Thể | 30 | Tăng S1 | 13.4125 | 16.095 | 18.7775 | 21.46 | 24.1425 |
+
+## [Hero 2 — Liệt Diễm Tiễn Tôn · Kiếm Tu](heroes/HERO_2.md)
+
+80% Công, 20% Tốc đánh.
+
+| Chiêu | Mở | Hệ số % | Bậc 1 | Bậc 2 | Bậc 3 | Bậc 4 | Bậc 5 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Liệt Diễm Liên Tiễn | 1 | damage_pct | 174.3651 | 92.9308 | 134.127 | 145.6236 | 178.1973 |
+| Chu Tước Hỏa Xung | 10 | damage_pct | 74.7279 | 80.4762 | 86.943 | 94.1284 | 103.4694 |
+| Phần Thiên Tiễn Ý | 20 | burn_total_damage_pct | 23.9512 | 31.6156 | 40.2381 | 48.8605 | 57.483 |
+| Phệ Nhật Lưu Tinh Tiễn | 30 | damage_pct | 268.254 | 296.9955 | 325.737 | 354.4785 | 383.22 |
+| Phệ Nhật Lưu Tinh Tiễn | 30 | finale_damage_pct | 172.449 | 201.1905 | 229.932 | 258.6735 | 287.415 |
+| Phệ Nhật Lưu Tinh Tiễn | 30 | meteor_damage_pct | 53.6508 | 61.3152 | 68.9796 | 76.644 | 86.2245 |
+
+## [Hero 3 — Vô Cực Kiếm Tôn · Cường Thủ](heroes/HERO_3.md)
+
+70% Phòng thủ, 20% Công, 10% HP.
+
+| Chiêu | Mở | Hệ số % | Bậc 1 | Bậc 2 | Bậc 3 | Bậc 4 | Bậc 5 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Kiếm Phiến | 1 | damage_pct | 77.3058 | 82.5528 | 88.8492 | 96.195 | 104.5902 |
+| Kiếm Ấn Giáng Lâm | 10 | damage_pct | 100.0428 | 107.3886 | 115.7838 | 126.2778 | 139.92 |
+| Kiếm Ấn Giáng Lâm | 10 | wave_damage_pct | 18.1896 | 19.239 | 20.6382 | 22.3872 | 24.486 |
+| Kiếm Ấn Giáng Lâm | 10 | second_damage_pct | 54.5688 | 57.717 | 61.9146 | 67.1616 | 73.458 |
+| Vạn Kiếm Liên Hoàn | 20 | damage_pct | 8.745 | 10.494 | 12.243 | 13.992 | 17.49 |
+| Vạn Kiếm Liên Hoàn | 20 | final_damage_pct | 69.96 | 90.948 | 97.944 | 104.94 | 111.936 |
+| Vạn Kiếm Quy Tông | 30 | recall_damage_pct | 19.5888 | 22.3872 | 25.1856 | 29.3832 | 33.5808 |
+
+## [Hero 4 — U Ảnh Độc Tôn · Hồn Sư](heroes/HERO_4.md)
+
+70% Tốc đánh, 30% Công.
+
+| Chiêu | Mở | Hệ số % | Bậc 1 | Bậc 2 | Bậc 3 | Bậc 4 | Bậc 5 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Độc Phi Tiêu | 1 | damage_pct | 33.46 | 46.0075 | 58.555 | 71.1025 | 83.65 |
+| Kính Ảnh Liên Nỏ | 10 | damage_pct | 7.5285 | 8.7833 | 10.038 | 11.2927 | 12.5475 |
+| U Độc Thu Tiêu | 20 | poison_burst_damage_pct | 46.0075 | 54.3725 | 62.7375 | 75.285 | 87.8325 |
+| Vạn Độc Thần Phong | 30 | damage_pct | 100.38 | 108.745 | 117.11 | 125.475 | 133.84 |
+| Vạn Độc Thần Phong | 30 | finale_damage_pct | 37.6425 | 43.498 | 50.19 | 56.0455 | 62.7375 |
+| Vạn Độc Thần Phong | 30 | needle_damage_pct | 20.9125 | 23.0038 | 25.095 | 29.2775 | 33.46 |
+
+## [Hero 5 — Vạn Tượng Quán Âm · Pháp Thể Song Tu](heroes/HERO_5.md)
+
+⅓ Công, ⅓ HP, ⅓ Phòng thủ.
+
+| Chiêu | Mở | Hệ số % | Bậc 1 | Bậc 2 | Bậc 3 | Bậc 4 | Bậc 5 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Hoàng Kim Chỉ | 1 | damage_pct | 39.954 | 49.9425 | 56.6015 | 66.59 | 79.908 |
+| Hoàng Kim Chỉ | 1 | explosion_damage_pct | 16.6475 | 19.977 | 23.3065 | 26.636 | 29.9655 |
+| Cửu Phẩm Kim Liên | 10 | damage_pct | 56.6015 | 66.59 | 76.5785 | 86.567 | 99.885 |
+| Cửu Phẩm Kim Liên | 10 | rune_damage_pct | 19.977 | 23.9724 | 27.9678 | 31.9632 | 36.6245 |
+| Như Lai Thần Chưởng | 20 | damage_pct | 66.59 | 73.249 | 79.908 | 86.567 | 93.226 |
+| Như Lai Thần Chưởng | 20 | wave_damage_pct | 19.977 | 26.636 | 33.295 | 39.954 | 46.613 |
+| Vạn Trượng Kim Thân | 30 | damage_pct | 26.636 | 26.636 | 33.295 | 36.6245 | 39.954 |
+
+<details><summary>Tài liệu lịch sử trước C366, không dùng cho cân bằng hiện tại</summary>
+
+
 <!-- 2026-11-24: current source card gates are Lv1; persistent hero gates stay 1/10/20/30. Historical combat-level tables below are superseded. -->
 # Skill hero — thông số source hiện tại
 
@@ -79,3 +157,5 @@ Hero5: [C199 — asset3×3/400px](contracts/C199_HERO5_ASSET_GRID.md) chuẩn h�
 | 1.0.2 | 2026-10-24 | Đồng bộ chuẩn grid và asset nổ Hero5. |
 | 1.0.1 | 2026-10-24 | Hoàn tất phần % HP tầng cổ ngữ Hero5. |
 | 1.0.0 | 2026-10-24 | Hợp nhất thông số, cơ chế, asset và các mục chờ chốt của 5 hero theo source hiện tại. |
+
+</details>

@@ -1,3 +1,162 @@
+# Chỉ số Hero — C366 v0.2.1
+
+22/12/2026 · PostgreSQL dev, migration 379. Đã đối chiếu với get_game_config SV1. Xem [seed](../data/heroes.json), [nghề](PROFESSIONS.md) và [kỹ năng](HERO_SKILLS_CURRENT.md).
+
+Chỉ số tự nhiên = base + growth × tổng hệ số từ cấp 2 đến cấp đang xét trên từng dải balance_stats hoặc balance_x. Áp giới hạn chỉ số sau cộng. SPD là điểm tốc đánh. EHP chỉ xét giáp, bằng HP × (1 + DEF/100). Không bao gồm trang bị hoặc tăng trưởng trong trận. [Bảng trước và sau](reports/C366_HERO_LEVEL_COMPARISON.md) dùng cột sau cho chỉ số và cột trước cho sát thương chuẩn sau khi đồng bộ tham chiếu.
+
+## Hero 1 — Băng Tuyết Thánh Nữ · Trường Sinh
+
+Sinh lực dồi dào, giáp mỏng. Ưu tiên HP để tăng uy lực băng thuật.
+
+| Chỉ số | Base | Growth |
+| --- | --- | --- |
+| hp | 929.28 | 439.0848 |
+| atk | 25.74 | 13.2299 |
+| def | 7.92 | 1.6632 |
+| luck | 0.0 | 0.0 |
+| crit_rate | 0.06 | 0.004 |
+| move_speed | 280.0 | 0.56 |
+| crit_damage | 1.5 | 0.0075 |
+| attack_range | 350.0 | 0.0 |
+| attack_speed | 100 | 1 |
+| element_resist_pct | 0.0 | 0.0 |
+| regen_percent_per_10s | 0.03 | 0.001 |
+
+| Cấp | HP | ATK | DEF | SPD | EHP |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 929.28 | 25.74 | 7.92 | 100 | 1002.879 |
+| 10 | 5078.6314 | 150.7626 | 23.6372 | 109 | 6279.0777 |
+| 20 | 9908.5642 | 296.2915 | 41.9324 | 119 | 14063.463 |
+| 30 | 14958.0394 | 448.4353 | 61.0592 | 129 | 24091.2986 |
+| 45 | 23190.8794 | 696.4959 | 92.2442 | 144 | 44583.1206 |
+| 60 | 32740.9738 | 984.2463 | 128.4188 | 159 | 74786.5395 |
+| 75 | 43937.6362 | 1321.6087 | 170.8304 | 174 | 118996.4759 |
+| 90 | 56451.553 | 1698.6609 | 218.2316 | 189 | 179646.6803 |
+| 99 | 64750.2557 | 1948.706 | 249.6661 | 198 | 226409.6938 |
+
+## Hero 2 — Liệt Diễm Tiễn Tôn · Kiếm Tu
+
+Đòn đánh mạnh, phòng thủ thấp. Tăng Công để dồn sát thương từ xa.
+
+| Chỉ số | Base | Growth |
+| --- | --- | --- |
+| hp | 453.024 | 193.4064 |
+| atk | 47.19 | 28.4811 |
+| def | 8.976 | 1.9305 |
+| luck | 0.0 | 0.0 |
+| crit_rate | 0.12 | 0.0033 |
+| move_speed | 295.0 | 0.59 |
+| crit_damage | 1.52 | 0.01 |
+| attack_range | 450.0 | 0.0 |
+| attack_speed | 106 | 1.08 |
+| element_resist_pct | 0.0 | 0.0 |
+| regen_percent_per_10s | 0.01 | 0.0008 |
+
+| Cấp | HP | ATK | DEF | SPD | EHP |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 453.024 | 47.19 | 8.976 | 106.0 | 493.6874 |
+| 10 | 2280.7145 | 316.3364 | 27.2192 | 115.72 | 2901.5067 |
+| 20 | 4408.1849 | 629.6285 | 48.4547 | 126.52 | 6544.1577 |
+| 30 | 6632.3585 | 957.1611 | 70.6555 | 137.32 | 11318.4846 |
+| 45 | 10258.7285 | 1491.1818 | 106.8524 | 153.52 | 21220.4261 |
+| 60 | 14465.3177 | 2110.6457 | 148.8407 | 169.72 | 35995.5978 |
+| 75 | 19397.1809 | 2836.9137 | 198.0685 | 185.92 | 57816.8862 |
+| 90 | 24909.2633 | 3648.6251 | 253.0877 | 202.12 | 87951.5449 |
+| 99 | 28564.6442 | 4186.9179 | 289.5742 | 211.84 | 111280.4841 |
+
+## Hero 3 — Vô Cực Kiếm Tôn · Cường Thủ
+
+Dùng giáp nuôi kiếm khí. Phòng thủ vừa giảm sát thương nhận vào vừa tăng uy lực kiếm.
+
+| Chỉ số | Base | Growth |
+| --- | --- | --- |
+| hp | 528.528 | 203.8608 |
+| atk | 22.44 | 11.9437 |
+| def | 25.08 | 4.9896 |
+| luck | 0.0 | 0.0 |
+| crit_rate | 0.08 | 0.004 |
+| move_speed | 290.0 | 0.58 |
+| crit_damage | 1.5 | 0.0065 |
+| attack_range | 250.0 | 0.0 |
+| attack_speed | 100 | 1 |
+| element_resist_pct | 15.0 | 0.0 |
+| regen_percent_per_10s | 0.015 | 0.001 |
+
+| Cấp | HP | ATK | DEF | SPD | EHP |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 528.528 | 22.44 | 25.08 | 100 | 661.0828 |
+| 10 | 2455.0126 | 135.308 | 72.2317 | 109 | 4228.3099 |
+| 20 | 4697.4814 | 266.6887 | 127.1173 | 119 | 10668.7929 |
+| 30 | 7041.8806 | 404.0412 | 184.4977 | 129 | 20033.9883 |
+| 45 | 10864.2706 | 627.9856 | 278.0527 | 144 | 41072.6683 |
+| 60 | 15298.243 | 887.7611 | 386.5765 | 159 | 74437.6554 |
+| 75 | 20496.6934 | 1192.3254 | 513.8113 | 174 | 125811.0202 |
+| 90 | 26306.7262 | 1532.7209 | 656.0149 | 189 | 198882.7698 |
+| 99 | 30159.6953 | 1758.4568 | 750.3184 | 198 | 256453.4385 |
+
+## Hero 4 — U Ảnh Độc Tôn · Hồn Sư
+
+Lấy tốc độ bù sức mạnh từng đòn. Ưu tiên Tốc đánh để tăng uy lực độc thuật.
+
+| Chỉ số | Base | Growth |
+| --- | --- | --- |
+| hp | 482.064 | 206.4744 |
+| atk | 25.74 | 13.2299 |
+| def | 9.768 | 2.1384 |
+| luck | 0.0 | 0.0 |
+| crit_rate | 0.16 | 0.005 |
+| move_speed | 335.0 | 1.005 |
+| crit_damage | 1.55 | 0.0085 |
+| attack_range | 400.0 | 0.0 |
+| attack_speed | 170 | 1.95 |
+| element_resist_pct | 0.0 | 0.0 |
+| regen_percent_per_10s | 0.012 | 0.0008 |
+
+| Cấp | HP | ATK | DEF | SPD | EHP |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 482.064 | 25.74 | 9.768 | 170.0 | 529.152 |
+| 10 | 2433.2471 | 150.7626 | 29.9759 | 187.55 | 3162.6348 |
+| 20 | 4704.4655 | 296.2915 | 53.4983 | 207.05 | 7221.2746 |
+| 30 | 7078.9211 | 448.4353 | 78.0899 | 226.55 | 12606.8435 |
+| 45 | 10950.3161 | 696.4959 | 118.1849 | 255.8 | 23891.9362 |
+| 60 | 15441.1343 | 984.2463 | 164.6951 | 285.05 | 40871.9259 |
+| 75 | 20706.2315 | 1321.6087 | 219.2243 | 314.3 | 66099.3226 |
+| 90 | 26590.7519 | 1698.6609 | 280.1687 | 343.55 | 101089.7158 |
+| 99 | 30493.118 | 1948.706 | 320.5844 | 361.1 | 128249.2974 |
+
+## Hero 5 — Vạn Tượng Quán Âm · Pháp Thể Song Tu
+
+Công, HP và Phòng thủ đóng góp ngang nhau ở mốc chuẩn.
+
+| Chỉ số | Base | Growth |
+| --- | --- | --- |
+| hp | 580.8 | 261.36 |
+| atk | 33 | 18.3749 |
+| def | 13.2 | 2.97 |
+| luck | 0.0 | 0.0 |
+| crit_rate | 0.08 | 0.004 |
+| move_speed | 285.0 | 0.57 |
+| crit_damage | 1.5 | 0.008 |
+| attack_range | 350.0 | 0.0 |
+| attack_speed | 100 | 1 |
+| element_resist_pct | 0.0 | 0.0 |
+| regen_percent_per_10s | 0.02 | 0.001 |
+
+| Cấp | HP | ATK | DEF | SPD | EHP |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 580.8 | 33.0 | 13.2 | 100 | 657.4656 |
+| 10 | 3050.652 | 206.6428 | 41.2665 | 109 | 4309.5493 |
+| 20 | 5925.612 | 408.7667 | 73.9365 | 119 | 10306.8021 |
+| 30 | 8931.252 | 620.0781 | 108.0915 | 129 | 18585.1763 |
+| 45 | 13831.752 | 964.6074 | 163.779 | 144 | 36485.2571 |
+| 60 | 19516.332 | 1364.2615 | 228.3765 | 159 | 64087.0479 |
+| 75 | 26181.012 | 1832.8215 | 304.1115 | 174 | 105800.4803 |
+| 90 | 33629.772 | 2356.5061 | 388.7565 | 189 | 164367.6966 |
+| 99 | 38569.476 | 2703.7917 | 444.8895 | 198 | 210161.0249 |
+
+<details><summary>Tài liệu lịch sử trước C366, không dùng cho cân bằng hiện tại</summary>
+
+
 C268 v1.1 (2026-11-05): all heroes start at 100 SPD. SPD(L)=100*growth^(L-1); equipment and buffs excluded. Growth factors are unchanged; wood grows fastest. SPD and theoretical offense-proxy columns below have been recalculated. Basic runtime/CP use SPD/100; skill flight remains deferred.
 
 # Chỉ số hero — cân bằng vòng 3
@@ -84,3 +243,5 @@ Vòng 3 đã đồng bộ riêng growth H2/H4 vào DB local, đọc lại khớp
 ## Production — 2026-10-30
 
 Đã triển khai sáu trường growth H2/H4 lên production và đối soát DB, seed, API HTTPS. Chỉ số Lv1, các trường khác và profile người chơi được giữ nguyên. Không cần build/restart server hay publish settings; cần đăng nhập/bootstrap lại và vào trận mới. Xem [báo cáo triển khai](reports/C238_PRODUCTION_ROLLOUT.md). Các ghi chú chỉ-local ở trên là lịch sử trước triển khai này.
+
+</details>

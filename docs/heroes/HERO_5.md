@@ -1,30 +1,94 @@
-# Hero 5 — Vạn Tượng Quán Âm
+# Hero 5 — Vạn Tượng Quán Âm · Pháp Thể Song Tu
 
-Version: 1.2.0
-Cập nhật: 2026-12-18
+C366 v0.2.1 · 22/12/2026 · [Chỉ số](../HERO_STATS_CURRENT.md) · [Cách đọc hệ số](../HERO_SKILLS_CURRENT.md)
 
-[Danh sách 5 hero](../HERO_SKILLS_CURRENT.md) · [Config skill nguồn](../../data/skills.json)
+Pháp Thể Song Tu. Công, HP và Phòng thủ đóng góp ngang nhau ở mốc chuẩn. Phật Môn Thế Tôn đắc đạo Kim Cương Bất Hoại Thần Thể, chưởng quản uy năng vạn tượng trấn áp cửu u tà ma. Giáng thế thi triển Hoàng Kim Chỉ nổ tung kim quang đẩy lùi yêu khí, triệu hồi Cửu Phẩm Kim Liên hút gom trấn áp phóng sóng hoa sen hộ thể, dẫn động Như Lai Thần Chưởng long trời lở đất và kích phát Vạn Trượng Kim Thân hủy diệt vạn ma.
 
-Tài liệu phản ánh **source hiện tại**, không xác nhận config đang chạy trên local/VPS. Giá trị là cơ sở trước buff trang bị, giảm hồi chiêu chung, phòng thủ và chí mạng. Gameplay vẫn cần snapshot server hợp lệ; không dùng tài liệu làm fallback.
+## Chỉ số tự nhiên
 
-Các cột Lv1–Lv5 là **cấp skill trong trận**. Level hero mở skill và level trong trận để chọn thẻ là hai điều kiện riêng. `speed_pct` là % tốc độ di chuyển của hero, ngoại trừ bonus tốc độ của nội tại Hero 1 Skill 4; `projectile_speed` là px/s cố định. Hệ số phần trăm dạng 0–1 được đổi sang % khi nhãn ghi (%); raw key giữ trong ngoặc để đối chiếu JSON.
+| Chỉ số | Base | Growth |
+| --- | --- | --- |
+| hp | 580.8 | 261.36 |
+| atk | 33 | 18.3749 |
+| def | 13.2 | 2.97 |
+| luck | 0.0 | 0.0 |
+| crit_rate | 0.08 | 0.004 |
+| move_speed | 285.0 | 0.57 |
+| crit_damage | 1.5 | 0.008 |
+| attack_range | 350.0 | 0.0 |
+| attack_speed | 100 | 1 |
+| element_resist_pct | 0.0 | 0.0 |
+| regen_percent_per_10s | 0.02 | 0.001 |
 
-| Slot | Skill | Level hero mở | Level trong trận | Loại |
-|---|---|---:|---:|---|
-| 1 | Hoàng Kim Chỉ | 1 | 1 | `buddha_gold_finger` / `active` |
-| 2 | Cửu Phẩm Kim Liên | 10 | 5 | `buddha_six_syllable` / `active` |
-| 3 | Như Lai Thần Chưởng | 20 | 10 | `buddha_palm` / `active` |
-| 4 | Vạn Trượng Kim Thân | 30 | 15 | `buddha_golden_body` / `active` |
+| Cấp | HP | ATK | DEF | SPD | EHP |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 580.8 | 33.0 | 13.2 | 100 | 657.4656 |
+| 10 | 3050.652 | 206.6428 | 41.2665 | 109 | 4309.5493 |
+| 20 | 5925.612 | 408.7667 | 73.9365 | 119 | 10306.8021 |
+| 30 | 8931.252 | 620.0781 | 108.0915 | 129 | 18585.1763 |
+| 45 | 13831.752 | 964.6074 | 163.779 | 144 | 36485.2571 |
+| 60 | 19516.332 | 1364.2615 | 228.3765 | 159 | 64087.0479 |
+| 75 | 26181.012 | 1832.8215 | 304.1115 | 174 | 105800.4803 |
+| 90 | 33629.772 | 2356.5061 | 388.7565 | 189 | 164367.6966 |
+| 99 | 38569.476 | 2703.7917 | 444.8895 | 198 | 210161.0249 |
 
-## Chỉ số hero và tăng cấp — C238
+## Kỹ năng
 
-[Bảng chung và hệ số JSON](../HERO_STATS_CURRENT.md). Lv dưới đây là cấp hero ngoài trận, khác cấp skill. Cấp tạm trong trận dùng cùng hệ số với mức 25% cho nhóm nhân.
+Trọng số chuẩn gồm ⅓ Công, ⅓ HP, ⅓ Phòng thủ.
 
-| Lv | HP | ATK | DEF | Tốc chạy | Tốc đánh | Tầm đánh | Chí mạng (%) | ST chí mạng (%) | Hồi HP/10s (%) | HP hồi/10s | Sức tấn công lý thuyết |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 470.00 | 24.00 | 12.00 | 285.00 | 1.50 | 350.00 | 8.00 | 165.00 | 2.00 | 9.40 | 37.87 |
-| 50 | 10285.58 | 830.28 | 131.06 | 314.31 | 2.44 | 350.00 | 27.60 | 238.50 | 6.90 | 709.70 | 2803.20 |
-| 70 | 36242.72 | 3526.92 | 347.73 | 327.13 | 2.98 | 350.00 | 35.60 | 268.50 | 8.90 | 3225.60 | 16816.80 |
+| Chiêu | Mở | Hệ số % | Bậc 1 | Bậc 2 | Bậc 3 | Bậc 4 | Bậc 5 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Hoàng Kim Chỉ | 1 | damage_pct | 39.954 | 49.9425 | 56.6015 | 66.59 | 79.908 |
+| Hoàng Kim Chỉ | 1 | explosion_damage_pct | 16.6475 | 19.977 | 23.3065 | 26.636 | 29.9655 |
+| Cửu Phẩm Kim Liên | 10 | damage_pct | 56.6015 | 66.59 | 76.5785 | 86.567 | 99.885 |
+| Cửu Phẩm Kim Liên | 10 | rune_damage_pct | 19.977 | 23.9724 | 27.9678 | 31.9632 | 36.6245 |
+| Như Lai Thần Chưởng | 20 | damage_pct | 66.59 | 73.249 | 79.908 | 86.567 | 93.226 |
+| Như Lai Thần Chưởng | 20 | wave_damage_pct | 19.977 | 26.636 | 33.295 | 39.954 | 46.613 |
+| Vạn Trượng Kim Thân | 30 | damage_pct | 26.636 | 26.636 | 33.295 | 36.6245 | 39.954 |
+
+### Hoàng Kim Chỉ
+
+Điểm xuất Hoàng Kim Chỉ mang theo Phật quang sắc bén, chạm mục tiêu sẽ bạo phá diện rộng và đánh bật kẻ địch lui bước. Trọng số theo chỉ số chuẩn của Pháp Thể Song Tu: ⅓ Công, ⅓ HP, ⅓ Phòng thủ.
+
+- **Bậc 1** Bắn 1 tia Hoàng Kim Chỉ gây 39.954% sức mạnh kỹ năng mỗi tia · Chạm đích phát nổ 16.6475% sức mạnh kỹ năng (bán kính 45 đơn vị) · Đẩy lùi mục tiêu 30 đơn vị · Hồi chiêu: 2 giây
+- **Bậc 2** Bắn 1 tia Hoàng Kim Chỉ gây 49.9425% sức mạnh kỹ năng mỗi tia · Chạm đích phát nổ 19.977% sức mạnh kỹ năng (bán kính 50 đơn vị) · Đẩy lùi mục tiêu 35 đơn vị · Hồi chiêu: 1.9 giây
+- **Bậc 3** Bắn 2 tia Hoàng Kim Chỉ gây 56.6015% sức mạnh kỹ năng mỗi tia · Chạm đích phát nổ 23.3065% sức mạnh kỹ năng (bán kính 60 đơn vị) · Đẩy lùi mục tiêu 40 đơn vị · Hồi chiêu: 1.8 giây
+- **Bậc 4** Bắn 2 tia Hoàng Kim Chỉ gây 66.59% sức mạnh kỹ năng mỗi tia · Chạm đích phát nổ 26.636% sức mạnh kỹ năng (bán kính 70 đơn vị) · Đẩy lùi mục tiêu 45 đơn vị · Hồi chiêu: 1.7 giây
+- **Bậc 5** Bắn 3 tia Hoàng Kim Chỉ gây 79.908% sức mạnh kỹ năng mỗi tia · Chạm đích phát nổ 29.9655% sức mạnh kỹ năng (bán kính 80 đơn vị) · Đẩy lùi mục tiêu 50 đơn vị · Hồi chiêu: 1.6 giây
+
+### Cửu Phẩm Kim Liên
+
+Triệu hồi đóa Cửu Phẩm Kim Liên chín tầng khổng lồ bừng nở hút gom và trấn áp định thân cụm địch, liên tiếp phóng 3 đợt Sóng Hoa Sen gây sát thương theo Công Kích lẫn % Sinh Lực tối đa, suy yếu địch và kết tụ Lá Chắn Kim Liên khi trúng từ 3 mục tiêu trở lên. Trọng số theo chỉ số chuẩn của Pháp Thể Song Tu: ⅓ Công, ⅓ HP, ⅓ Phòng thủ.
+
+- **Bậc 1** Cửu Phẩm Kim Liên bừng nở hút gom (bán kính 220 đơn vị), nổ 56.6015% sức mạnh kỹ năng (r=150) và định thân 0.4 giây · Phóng 3 đợt Sóng Hoa Sen (bán kính 190 đơn vị): mỗi đợt gây 19.977% sức mạnh kỹ năng + 0.4% Sinh Lực tối đa, giảm 15% Công Kích địch (3 giây) · Kết chiêu đẩy lùi nhẹ 40 đơn vị; trúng từ 3 mục tiêu trở lên nhận +4% HP Lá Chắn (4 giây) · Hồi chiêu: 7 giây
+- **Bậc 2** Cửu Phẩm Kim Liên bừng nở hút gom (bán kính 240 đơn vị), nổ 66.59% sức mạnh kỹ năng (r=165) và định thân 0.45 giây · Phóng 3 đợt Sóng Hoa Sen (bán kính 210 đơn vị): mỗi đợt gây 23.9724% sức mạnh kỹ năng + 0.6% Sinh Lực tối đa, giảm 17.5% Công Kích địch (3 giây) · Kết chiêu đẩy lùi nhẹ 45 đơn vị; trúng từ 3 mục tiêu trở lên nhận +5% HP Lá Chắn (4 giây) · Hồi chiêu: 6.5 giây
+- **Bậc 3** Cửu Phẩm Kim Liên bừng nở hút gom (bán kính 260 đơn vị), nổ 76.5785% sức mạnh kỹ năng (r=180) và định thân 0.5 giây · Phóng 3 đợt Sóng Hoa Sen (bán kính 230 đơn vị): mỗi đợt gây 27.9678% sức mạnh kỹ năng + 0.8% Sinh Lực tối đa, giảm 20% Công Kích địch (3 giây) · Kết chiêu đẩy lùi nhẹ 50 đơn vị; trúng từ 3 mục tiêu trở lên nhận +6% HP Lá Chắn (4 giây) · Hồi chiêu: 6 giây
+- **Bậc 4** Cửu Phẩm Kim Liên bừng nở hút gom (bán kính 280 đơn vị), nổ 86.567% sức mạnh kỹ năng (r=200) và định thân 0.55 giây · Phóng 3 đợt Sóng Hoa Sen (bán kính 255 đơn vị): mỗi đợt gây 31.9632% sức mạnh kỹ năng + 1% Sinh Lực tối đa, giảm 22.5% Công Kích địch (3 giây) · Kết chiêu đẩy lùi nhẹ 55 đơn vị; trúng từ 3 mục tiêu trở lên nhận +7% HP Lá Chắn (4 giây) · Hồi chiêu: 5.5 giây
+- **Bậc 5** Cửu Phẩm Kim Liên bừng nở hút gom (bán kính 300 đơn vị), nổ 99.885% sức mạnh kỹ năng (r=220) và định thân 0.6 giây · Phóng 3 đợt Sóng Hoa Sen (bán kính 280 đơn vị): mỗi đợt gây 36.6245% sức mạnh kỹ năng + 1.2% Sinh Lực tối đa, giảm 25% Công Kích địch (3 giây) · Kết chiêu đẩy lùi nhẹ 60 đơn vị; trúng từ 3 mục tiêu trở lên nhận +8% HP Lá Chắn (4 giây) · Hồi chiêu: 5 giây
+
+### Như Lai Thần Chưởng
+
+Vận Như Lai Thần Chưởng từ tầng mây ép xuống nghiền nát và chấn lùi trận địa, địa liệt thiêu đốt sinh lực và phát ra nhiều tầng Phật Ba rộng lớn làm choáng. Trọng số theo chỉ số chuẩn của Pháp Thể Song Tu: ⅓ Công, ⅓ HP, ⅓ Phòng thủ.
+
+- **Bậc 1** Như Lai Thần Chưởng giáng đập gây 66.59% sức mạnh kỹ năng (bán kính 145 đơn vị), đẩy lùi nhẹ 45 đơn vị · Địa liệt thiêu đốt 0.5% Sinh Lực tối đa trong 1 giây · Phát 1 lớp Phật Ba rộng 240 đơn vị (19.977% sức mạnh kỹ năng/lớp), 20% choáng 0.1 giây · Hồi chiêu: 11 giây
+- **Bậc 2** Như Lai Thần Chưởng giáng đập gây 73.249% sức mạnh kỹ năng (bán kính 155 đơn vị), đẩy lùi nhẹ 50 đơn vị · Địa liệt thiêu đốt 0.6% Sinh Lực tối đa trong 1 giây · Phát 2 lớp Phật Ba rộng 265 đơn vị (26.636% sức mạnh kỹ năng/lớp), 20% choáng 0.15 giây · Hồi chiêu: 10 giây
+- **Bậc 3** Như Lai Thần Chưởng giáng đập gây 79.908% sức mạnh kỹ năng (bán kính 165 đơn vị), đẩy lùi nhẹ 55 đơn vị · Địa liệt thiêu đốt 0.7% Sinh Lực tối đa trong 1 giây · Phát 2 lớp Phật Ba rộng 290 đơn vị (33.295% sức mạnh kỹ năng/lớp), 20% choáng 0.2 giây · Hồi chiêu: 9 giây
+- **Bậc 4** Như Lai Thần Chưởng giáng đập gây 86.567% sức mạnh kỹ năng (bán kính 175 đơn vị), đẩy lùi nhẹ 60 đơn vị · Địa liệt thiêu đốt 0.8% Sinh Lực tối đa trong 1 giây · Phát 3 lớp Phật Ba rộng 315 đơn vị (39.954% sức mạnh kỹ năng/lớp), 20% choáng 0.25 giây · Hồi chiêu: 8 giây
+- **Bậc 5** Như Lai Thần Chưởng giáng đập gây 93.226% sức mạnh kỹ năng (bán kính 185 đơn vị), đẩy lùi nhẹ 65 đơn vị · Địa liệt thiêu đốt 1% Sinh Lực tối đa trong 1 giây · Phát 3 lớp Phật Ba rộng 340 đơn vị (46.613% sức mạnh kỹ năng/lớp), 20% choáng 0.3 giây · Hồi chiêu: 7 giây
+
+### Vạn Trượng Kim Thân
+
+Hóa thân Vạn Trượng Kim Thân thanh tẩy mọi bất lợi, bất tử ngắn và tỏa sóng Phật Quang đẩy lùi địch áp sát, liên hoàn vung hàng chục kim quyền chấn ngất cường địch. Trọng số theo chỉ số chuẩn của Pháp Thể Song Tu: ⅓ Công, ⅓ HP, ⅓ Phòng thủ.
+
+- **Bậc 1** Hóa thân Kim Thân 2 giây: giải trừ bất lợi, miễn nhiễm 0.5s đầu và chấn lùi địch gần (65 đơn vị) · Liên hoàn vung 12 quyền (26.636% sức mạnh kỹ năng/quyền; đánh trúng lại giảm còn 50%) · Mỗi 3 quyền liên tiếp trong 1 giây làm choáng địch 0.5 giây · Tầm đánh 800 đơn vị · Hồi chiêu: 14 giây
+- **Bậc 2** Hóa thân Kim Thân 2 giây: giải trừ bất lợi, miễn nhiễm 0.5s đầu và chấn lùi địch gần (70 đơn vị) · Liên hoàn vung 14 quyền (26.636% sức mạnh kỹ năng/quyền; đánh trúng lại giảm còn 50%) · Mỗi 3 quyền liên tiếp trong 1 giây làm choáng địch 0.5 giây · Tầm đánh 840 đơn vị · Hồi chiêu: 13.1 giây
+- **Bậc 3** Hóa thân Kim Thân 2 giây: giải trừ bất lợi, miễn nhiễm 0.5s đầu và chấn lùi địch gần (75 đơn vị) · Liên hoàn vung 16 quyền (33.295% sức mạnh kỹ năng/quyền; đánh trúng lại giảm còn 50%) · Mỗi 3 quyền liên tiếp trong 1 giây làm choáng địch 0.5 giây · Tầm đánh 875 đơn vị · Hồi chiêu: 12.2 giây
+- **Bậc 4** Hóa thân Kim Thân 2 giây: giải trừ bất lợi, miễn nhiễm 0.5s đầu và chấn lùi địch gần (80 đơn vị) · Liên hoàn vung 18 quyền (36.6245% sức mạnh kỹ năng/quyền; đánh trúng lại giảm còn 50%) · Mỗi 3 quyền liên tiếp trong 1 giây làm choáng địch 0.5 giây · Tầm đánh 915 đơn vị · Hồi chiêu: 11.3 giây
+- **Bậc 5** Hóa thân Kim Thân 2 giây: giải trừ bất lợi, miễn nhiễm 0.5s đầu và chấn lùi địch gần (85 đơn vị) · Liên hoàn vung 20 quyền (39.954% sức mạnh kỹ năng/quyền; đánh trúng lại giảm còn 50%) · Mỗi 3 quyền liên tiếp trong 1 giây làm choáng địch 0.5 giây · Tầm đánh 950 đơn vị · Hồi chiêu: 10 giây
+
+## Số liệu và cơ chế trước migration 379
+
+<details><summary>Lịch sử triển khai, VFX và thông số cũ</summary>
 
 ## Skill 1 — Hoàng Kim Chỉ
 
@@ -280,3 +344,5 @@ C199 v1.1.0: chưởng tầng 2 Skill 4 dùng hero_5_skill4_effect1.png, chạy 
 ## Cập nhật C312 (2026-12-16)
 - **Như Lai Thần Chưởng (`hero_5_skill_3`)**: bổ sung **Chưởng Ấn Kim Quang lưu ảnh (`0.46s`)** tại điểm chạm đất, nâng bán kính chưởng **`145 / 155 / 165 / 175 / 185px`**, bán kính sóng Phật Ba **`240 / 265 / 290 / 315 / 340px`** và **đẩy lùi nhẹ `45 / 50 / 55 / 60 / 65px`**.
 - **Vạn Trượng Kim Thân (`hero_5_skill_4`)**: bổ sung **Sóng Phật Quang hộ thể mở màn (`nova_radius = 220px`, đẩy lùi nhẹ `65 / 70 / 75 / 80 / 85px`)** khi hóa Kim Thân.
+
+</details>

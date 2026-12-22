@@ -1,5 +1,7 @@
 # Enemy catalog administration — C259
 
+> [C366 · Đối soát nghề theo từng ID trước khi chuyển đổi](ENEMY_PROFESSIONS.md). Thiết kế chưa phát hành.
+
 The editor is `/dashboard/enemies` in `web_client`. Database drafts replace manual
 gameplay JSON authoring for migrated enemies. Hero authoring remains separate.
 See [C259](contracts/C259_ENEMY_CATALOG_ADMIN.md) for the RPC contract.

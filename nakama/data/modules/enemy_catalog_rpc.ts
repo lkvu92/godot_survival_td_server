@@ -443,6 +443,18 @@ function ecValidData(kind:string,id:string,data:any,checkSize=true):string[] {
             const cap=bx.length?Number(bx[bx.length-1]?.to_level):0;
             if(!bx.length||cumulativeV2(bx,1,cap)<0)errors.push('V2 Balance X must cover contiguous 1..cap');
         }
+        if(data.profession_id!==undefined&&data.profession_id!==null&&data.profession_id!==''){
+            const pid=String(data.profession_id);
+            const creepProfs=['balanced','tanker','warrior','ranger','mage','assassin','summoner','support'];
+            const bossProfs=['cuong_cong','cuong_thu','duong_sinh','kiem_tu','phap_tu','truong_sinh','ngu_thu_su','hon_su','khoi_loi_su','tran_phap_su','phap_the_song_tu'];
+            if(data.kind==='creep'&&!creepProfs.includes(pid))errors.push('Creep cannot use playable Dao profession: '+pid);
+            if(data.kind==='boss'&&!bossProfs.includes(pid))errors.push('Boss must use playable Dao profession: '+pid);
+        }
+        if(data.scaling_mode!==undefined&&data.scaling_mode!=='atk_only'&&data.scaling_mode!=='weighted')errors.push('Invalid scaling_mode');
+        if(data.scaling_override!==undefined&&data.scaling_override!==null&&typeof data.scaling_override==='object'&&data.scaling_override.weights!==undefined){
+            const wc=validateWeightsC366(data.scaling_override.weights,String(data.profession_id||''));
+            if(!wc.ok)errors.push('Invalid scaling_override: '+wc.error);
+        }
         if(!ecObject(data.reward)||['exp','gold'].some(k=>!Number.isSafeInteger(data.reward[k])||data.reward[k]<0))errors.push('Invalid reward');
         if(data.balance_profile!==undefined&&data.balance_profile!=='element_boss')errors.push('Unknown balance profile');
         if(data.presentation_variants!==undefined&&(!Array.isArray(data.presentation_variants)||data.presentation_variants.some((v:any)=>typeof v!=='string'||!EC_ID.test(v))))errors.push('Invalid presentation variants');

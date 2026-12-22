@@ -797,9 +797,14 @@ function ruinsConfigArcs(config: any, now: number, ranks: any = {}): any[]|null 
                     }
                 }
             }
+            if (stage.scaling_mode !== undefined && !["weighted","atk_only"].includes(stage.scaling_mode)) return null;
+            if ((stage.scaling_mode === "weighted" || stage.profession_id !== undefined) &&
+                !["cuong_cong","cuong_thu","duong_sinh","kiem_tu","phap_tu","truong_sinh","ngu_thu_su","hon_su","khoi_loi_su","tran_phap_su","phap_the_song_tu"].includes(stage.profession_id)) return null;
+            if (stage.description !== undefined && (typeof stage.description !== "string" || stage.description.length > 2000)) return null;
             stageIds.push(stage.id);
             stages.push({id: stage.id, display_name: stage.display_name, boss_id:stage.boss_id,
                 ...(stage.formula_version === 2 ? {formula_version: 2} : {}),
+                profession_id:stage.profession_id, scaling_mode:stage.scaling_mode, description:stage.description,
                 boss_elements:stage.boss_elements, boss_base:stage.boss_base, boss_growth:stage.boss_growth, balance_x:stage.balance_x,
                 ...(stage.balance_stats ? {balance_stats: stage.balance_stats} : {}),
                 arena:stage.arena, combat_level:combatLevel, preparation_mode:preparationMode, gameplay_mode:gameplayMode, waves, grades});
@@ -1116,6 +1121,7 @@ function startRuins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
         gameplay_mode:stage.gameplay_mode, wave_count:stage.waves.length, waves:stage.waves,
         boss_element: seeds[random % seeds.length], week_start_ms: status.week_start_ms,
         boss_id:stage.boss_id, boss_level:grade.boss_level, boss_skills:grade.skills,
+        boss_profession_id:stage.profession_id, boss_scaling_mode:stage.scaling_mode,
         boss_cast_interval_ms:grade.cast_interval_ms,
         boss_skill_multipliers:bossSkillMultipliers,
         config_revision:status.config_revision,

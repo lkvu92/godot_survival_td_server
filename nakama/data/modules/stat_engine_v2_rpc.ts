@@ -149,9 +149,12 @@ const v2ChangeProfession: nkruntime.RpcFunction = (ctx, _logger, nk, payload) =>
     roster[charId] = Object.assign({}, existing, {
         character_id: charId,
         profession_id: newProfId,
+        dao: changed.dao || String(prof.dao || ""),
         role: "hero",
         level,
         player_growth_bonus: aptitude,
+        scaling_override: null,
+        scaling_version: Number(catalog.scaling_version || 1),
         updated_at_ms: Date.now(),
     });
     try {
@@ -163,6 +166,10 @@ const v2ChangeProfession: nkruntime.RpcFunction = (ctx, _logger, nk, payload) =>
         success: true,
         character_id: charId,
         profession_id: newProfId,
+        dao: changed.dao || String(prof.dao || ""),
+        scaling_version: Number(catalog.scaling_version || 1),
+        c366_version: String(catalog.c366_version || "0.2.0"),
+        skill_scaling: changed.skill_scaling || null,
         level,
         player_growth_bonus: aptitude,
         attributes: changed.attributes,
@@ -448,9 +455,57 @@ const rpcAdminStatEngineV2Save: nkruntime.RpcFunction = (ctx, logger, nk, payloa
         }
         next.balance_profiles = req.balance_profiles;
     }
+    if (req.professions !== undefined) {
+        if (!req.professions || typeof req.professions !== "object" || Array.isArray(req.professions)) {
+            return v2Fail(422, "INVALID_PROFESSIONS", "professions không hợp lệ.");
+        }
+        for (const pid of Object.keys(req.professions)) {
+            const p = req.professions[pid];
+            if (!p || typeof p !== "object" || typeof p.dao !== "string") {
+                return v2Fail(422, "INVALID_PROFESSIONS", "Nghề thiếu dao: " + pid);
+            }
+            if (p.dao !== "creep" && C366_PLAYABLE_DAOS.indexOf(p.dao) < 0) {
+                return v2Fail(422, "INVALID_PROFESSIONS", "Đạo không hợp lệ cho nghề: " + pid);
+            }
+        }
+        next.professions = req.professions;
+    }
+    if (req.skill_scaling !== undefined) {
+        if (!req.skill_scaling || typeof req.skill_scaling !== "object" || Array.isArray(req.skill_scaling)) {
+            return v2Fail(422, "INVALID_SKILL_SCALING", "skill_scaling không hợp lệ.");
+        }
+        const pw = req.skill_scaling.profession_weights;
+        if (!pw || typeof pw !== "object" || Array.isArray(pw)) {
+            return v2Fail(422, "INVALID_SKILL_SCALING", "Thiếu profession_weights.");
+        }
+        for (const pid of Object.keys(pw)) {
+            const entry = pw[pid];
+            const check = validateWeightsC366(entry?.weights, pid);
+            if (!check.ok) {
+                return v2Fail(422, "INVALID_SKILL_WEIGHTS", `Trọng số nghề "${pid}" không hợp lệ: ${check.error}`);
+            }
+            if (entry?.experimental_120_weights !== undefined) {
+                const expCheck = validateWeightsC366(entry.experimental_120_weights, pid);
+                if (!expCheck.ok) {
+                    return v2Fail(422, "INVALID_SKILL_WEIGHTS", `Trọng số 120 của "${pid}" không hợp lệ: ${expCheck.error}`);
+                }
+            }
+        }
+        next.skill_scaling = req.skill_scaling;
+    }
     if (req.characters !== undefined) {
         if (!req.characters || typeof req.characters !== "object" || Array.isArray(req.characters)) {
             return v2Fail(422, "INVALID_CHARACTERS", "characters không hợp lệ.");
+        }
+        for (const cid of Object.keys(req.characters)) {
+            const ch = req.characters[cid];
+            const roles: string[] = Array.isArray(ch?.allowed_roles) ? ch.allowed_roles : [];
+            const pid = String(ch?.profession_id || "");
+            for (const r of roles) {
+                if (pid && !isProfessionAllowedForRoleC366(next, pid, r)) {
+                    return v2Fail(422, "INVALID_ROLE_PROFESSION", `Nhân vật "${cid}" (vai trò ${r}) không được gán nghề "${pid}".`);
+                }
+            }
         }
         next.characters = req.characters;
     }

@@ -1,0 +1,1579 @@
+{
+  "generated_at": "2026-12-22T11:16:45.831318+07:00",
+  "contract": "C366",
+  "version": "0.2.0",
+  "policy": {
+    "song_tu_switch_policy": "RESTRICTED_SERVER_AUTHORITATIVE",
+    "song_tu_release_weight_mode": "100_BALANCED",
+    "song_tu_120_branch": "EXPERIMENTAL_TEST_ONLY",
+    "dps_tolerance_pct": 5.0,
+    "boss_ttk_tolerance_pct": 5.0,
+    "survival_tolerance_pct": 5.0,
+    "clear_rate_tolerance_pp": 3.0,
+    "dual_gain_warning_pct": 3.0,
+    "player_roster_preservation": "Preserve user-chosen profession_id, level, and player_growth_bonus (e.g. huyen_minh_kiem_de -> cuong_thu Lv.50)"
+  },
+  "anomalies": [
+    {
+      "id": "arc10_phe_gioi_ma_hoang",
+      "issue": "BOSS_MISCLASSIFIED_AS_CREEP",
+      "old_roles": [
+        "creep"
+      ],
+      "old_profession": "balanced",
+      "fix_roles": [
+        "hero",
+        "boss",
+        "special_boss",
+        "season_boss"
+      ],
+      "fix_profession": "phap_tu"
+    },
+    {
+      "id": "arc10_thien_khong_ma_long",
+      "issue": "BOSS_MISCLASSIFIED_AS_CREEP",
+      "old_roles": [
+        "creep"
+      ],
+      "old_profession": "balanced",
+      "fix_roles": [
+        "hero",
+        "boss",
+        "special_boss",
+        "season_boss"
+      ],
+      "fix_profession": "cuong_cong"
+    },
+    {
+      "id": "arc9_phe_gioi_ma_hoang",
+      "issue": "BOSS_MISCLASSIFIED_AS_CREEP",
+      "old_roles": [
+        "creep"
+      ],
+      "old_profession": "balanced",
+      "fix_roles": [
+        "hero",
+        "boss",
+        "special_boss",
+        "season_boss"
+      ],
+      "fix_profession": "phap_tu"
+    },
+    {
+      "id": "arc9_thien_khong_ma_long",
+      "issue": "BOSS_MISCLASSIFIED_AS_CREEP",
+      "old_roles": [
+        "creep"
+      ],
+      "old_profession": "balanced",
+      "fix_roles": [
+        "hero",
+        "boss",
+        "special_boss",
+        "season_boss"
+      ],
+      "fix_profession": "cuong_cong"
+    },
+    {
+      "id": "ma_quan",
+      "issue": "BOSS_MISCLASSIFIED_AS_CREEP",
+      "old_roles": [
+        "creep"
+      ],
+      "old_profession": "balanced",
+      "fix_roles": [
+        "hero",
+        "boss",
+        "special_boss",
+        "season_boss"
+      ],
+      "fix_profession": "cuong_cong"
+    },
+    {
+      "id": "ma_vuong",
+      "issue": "BOSS_MISCLASSIFIED_AS_CREEP",
+      "old_roles": [
+        "creep"
+      ],
+      "old_profession": "balanced",
+      "fix_roles": [
+        "hero",
+        "boss",
+        "special_boss",
+        "season_boss"
+      ],
+      "fix_profession": "cuong_thu"
+    },
+    {
+      "id": "thien_dao_ha_gioi",
+      "issue": "THIEN_DAO_REVERTED_TO_V1_3STATS",
+      "old_fv": null,
+      "fix": "Restore C310 V2 10 stats + season_boss balance_stats (+0.3) + HP Lv.100 = 500M + profession_id=phap_tu"
+    }
+  ],
+  "counts": {
+    "heroes": 5,
+    "bosses_species": 21,
+    "creeps_species": 49,
+    "mode_bosses": 6,
+    "player_v2_roster": 1
+  },
+  "heroes": [
+    {
+      "catalog": "game_heroes",
+      "id": "hero_1",
+      "display_name": "Băng Tuyết Thánh Nữ",
+      "role": "hero",
+      "allowed_roles": [
+        "hero"
+      ],
+      "seed_profession": "phap_tu",
+      "db_profession": "phap_tu",
+      "proposed_profession": "truong_sinh",
+      "dao": "luyen_khi",
+      "skills": [
+        "hero_1_skill_1",
+        "hero_1_skill_2",
+        "hero_1_skill_3",
+        "hero_1_skill_4"
+      ],
+      "cap_level": 99,
+      "approval_status": "APPROVED_P0",
+      "reason": "C366 v0.2.0 Hero mapping (phap_tu -> truong_sinh)"
+    },
+    {
+      "catalog": "game_heroes",
+      "id": "hero_2",
+      "display_name": "Liệt Diễm Tiễn Tôn",
+      "role": "hero",
+      "allowed_roles": [
+        "hero"
+      ],
+      "seed_profession": "kiem_tu",
+      "db_profession": "kiem_tu",
+      "proposed_profession": "kiem_tu",
+      "dao": "luyen_khi",
+      "skills": [
+        "hero_2_skill_1",
+        "hero_2_skill_2",
+        "hero_2_skill_3",
+        "hero_2_skill_4"
+      ],
+      "cap_level": 99,
+      "approval_status": "APPROVED_P0",
+      "reason": "C366 v0.2.0 Hero mapping (kiem_tu -> kiem_tu)"
+    },
+    {
+      "catalog": "game_heroes",
+      "id": "hero_3",
+      "display_name": "Vô Cực Kiếm Tôn",
+      "role": "hero",
+      "allowed_roles": [
+        "hero"
+      ],
+      "seed_profession": "cuong_cong",
+      "db_profession": "cuong_cong",
+      "proposed_profession": "cuong_thu",
+      "dao": "luyen_the",
+      "skills": [
+        "hero_3_skill_1",
+        "hero_3_skill_2",
+        "hero_3_skill_3",
+        "hero_3_skill_4"
+      ],
+      "cap_level": 99,
+      "approval_status": "APPROVED_P0",
+      "reason": "C366 v0.2.0 Hero mapping (cuong_cong -> cuong_thu)"
+    },
+    {
+      "catalog": "game_heroes",
+      "id": "hero_4",
+      "display_name": "U Ảnh Độc Tôn",
+      "role": "hero",
+      "allowed_roles": [
+        "hero"
+      ],
+      "seed_profession": "hon_su",
+      "db_profession": "hon_su",
+      "proposed_profession": "hon_su",
+      "dao": "luyen_hon",
+      "skills": [
+        "hero_4_skill_1",
+        "hero_4_skill_2",
+        "hero_4_skill_3",
+        "hero_4_skill_4"
+      ],
+      "cap_level": 99,
+      "approval_status": "APPROVED_P0",
+      "reason": "C366 v0.2.0 Hero mapping (hon_su -> hon_su)"
+    },
+    {
+      "catalog": "game_heroes",
+      "id": "hero_5",
+      "display_name": "Vạn Tượng Quán Âm",
+      "role": "hero",
+      "allowed_roles": [
+        "hero"
+      ],
+      "seed_profession": "cuong_thu",
+      "db_profession": "cuong_thu",
+      "proposed_profession": "phap_the_song_tu",
+      "dao": "hon_nguyen",
+      "skills": [
+        "hero_5_skill_1",
+        "hero_5_skill_2",
+        "hero_5_skill_3",
+        "hero_5_skill_4"
+      ],
+      "cap_level": 99,
+      "approval_status": "APPROVED_P0",
+      "reason": "C366 v0.2.0 Hero mapping (cuong_thu -> phap_the_song_tu)"
+    }
+  ],
+  "bosses": [
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a1_infernal_dragon",
+      "role": "boss",
+      "allowed_roles": [
+        "hero",
+        "boss",
+        "special_boss",
+        "season_boss"
+      ],
+      "seed_profession": "cuong_cong",
+      "db_profession": "cuong_cong",
+      "proposed_profession": "cuong_cong",
+      "dao": "luyen_the",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Hỏa Long tầm xa sát thương cao, tốc đánh trung bình"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a1_magma_golem",
+      "role": "boss",
+      "allowed_roles": [
+        "hero",
+        "boss",
+        "special_boss",
+        "season_boss"
+      ],
+      "seed_profession": "cuong_cong",
+      "db_profession": "cuong_cong",
+      "proposed_profession": "cuong_thu",
+      "dao": "luyen_the",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Golem nham thạch cận chiến thiên giáp và chống chịu"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a2_ghost_medium",
+      "role": "boss",
+      "allowed_roles": [
+        "hero",
+        "boss",
+        "special_boss",
+        "season_boss"
+      ],
+      "seed_profession": "cuong_cong",
+      "db_profession": "cuong_cong",
+      "proposed_profession": "phap_tu",
+      "dao": "luyen_khi",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Pháp sư Thủy/Băng sử dụng song kỹ năng phép tầm xa"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a2_ice_golem",
+      "role": "boss",
+      "allowed_roles": [
+        "hero",
+        "boss",
+        "special_boss",
+        "season_boss"
+      ],
+      "seed_profession": "cuong_cong",
+      "db_profession": "cuong_cong",
+      "proposed_profession": "cuong_thu",
+      "dao": "luyen_the",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Golem băng cận chiến phòng thủ và khống chế"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a3_ancient_treant",
+      "role": "boss",
+      "allowed_roles": [
+        "hero",
+        "boss",
+        "special_boss",
+        "season_boss"
+      ],
+      "seed_profession": "cuong_cong",
+      "db_profession": "cuong_cong",
+      "proposed_profession": "duong_sinh",
+      "dao": "luyen_the",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Cổ Thụ thiên sinh lực và hồi phục bền bỉ"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a3_poison_hydra",
+      "role": "boss",
+      "allowed_roles": [
+        "hero",
+        "boss",
+        "special_boss",
+        "season_boss"
+      ],
+      "seed_profession": "cuong_cong",
+      "db_profession": "cuong_cong",
+      "proposed_profession": "hon_su",
+      "dao": "luyen_hon",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Độc Xà tốc đánh cao (35.71), đầm độc + linh hồn truy kích"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a4_dreadnought_tank",
+      "role": "boss",
+      "allowed_roles": [
+        "hero",
+        "boss",
+        "special_boss",
+        "season_boss"
+      ],
+      "seed_profession": "cuong_cong",
+      "db_profession": "cuong_cong",
+      "proposed_profession": "cuong_thu",
+      "dao": "luyen_the",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Chiến xa cơ giới thiên giáp trụ cận chiến"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a4_mecha_overlord",
+      "role": "boss",
+      "allowed_roles": [
+        "hero",
+        "boss",
+        "special_boss",
+        "season_boss"
+      ],
+      "seed_profession": "cuong_cong",
+      "db_profession": "cuong_cong",
+      "proposed_profession": "tran_phap_su",
+      "dao": "luyen_kim",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Cơ giới tầm xa 210, hỏa lực + cấu trúc trận hình"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a5_earth_titan",
+      "role": "boss",
+      "allowed_roles": [
+        "hero",
+        "boss",
+        "special_boss",
+        "season_boss"
+      ],
+      "seed_profession": "cuong_cong",
+      "db_profession": "cuong_cong",
+      "proposed_profession": "cuong_thu",
+      "dao": "luyen_the",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Thổ Cự Nhân cận chiến giáp dày và chấn động"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a5_primordial_god",
+      "role": "boss",
+      "allowed_roles": [
+        "hero",
+        "boss",
+        "special_boss",
+        "season_boss"
+      ],
+      "seed_profession": "cuong_cong",
+      "db_profession": "cuong_cong",
+      "proposed_profession": "phap_tu",
+      "dao": "luyen_khi",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Cổ Thần tầm xa 210 thiên sát thương phép diện rộng"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a6_primordial_wraith",
+      "role": "boss",
+      "allowed_roles": [
+        "hero",
+        "boss",
+        "special_boss",
+        "season_boss"
+      ],
+      "seed_profession": "cuong_cong",
+      "db_profession": "cuong_cong",
+      "proposed_profession": "truong_sinh",
+      "dao": "luyen_khi",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Oan Linh Ngũ Tổ sinh lực và giáp cân bằng, sát thương phép"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a7_arc7_bach_ho_yeu_vuong",
+      "role": "boss",
+      "allowed_roles": [
+        "hero",
+        "boss",
+        "special_boss",
+        "season_boss"
+      ],
+      "seed_profession": "cuong_cong",
+      "db_profession": "cuong_cong",
+      "proposed_profession": "cuong_cong",
+      "dao": "luyen_the",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Bạch Hổ cận chiến liên kích 3 quyền + Cuồng Dã dưới 50% HP"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a7_arc7_chu_tuoc_nu_vuong",
+      "role": "boss",
+      "allowed_roles": [
+        "hero",
+        "boss",
+        "special_boss",
+        "season_boss"
+      ],
+      "seed_profession": "cuong_cong",
+      "db_profession": "cuong_cong",
+      "proposed_profession": "phap_tu",
+      "dao": "luyen_khi",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Chu Tước tầm xa 210 vũ bão lông vũ + Niết Bàn Trọng Sinh"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "arc10_phe_gioi_ma_hoang",
+      "role": "boss",
+      "allowed_roles": [
+        "hero",
+        "boss",
+        "special_boss",
+        "season_boss"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "phap_tu",
+      "dao": "luyen_khi",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Sửa lỗi phân loại creep->boss; Ma Hoàng Arc 10 tầm xa 215"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "arc10_thien_khong_ma_long",
+      "role": "boss",
+      "allowed_roles": [
+        "hero",
+        "boss",
+        "special_boss",
+        "season_boss"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "cuong_cong",
+      "dao": "luyen_the",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Sửa lỗi phân loại creep->boss; Ma Long Arc 10 công kích cao"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "arc9_phe_gioi_ma_hoang",
+      "role": "boss",
+      "allowed_roles": [
+        "hero",
+        "boss",
+        "special_boss",
+        "season_boss"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "phap_tu",
+      "dao": "luyen_khi",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Sửa lỗi phân loại creep->boss; Ma Hoàng tầm xa 215 sát thương cao"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "arc9_thien_khong_ma_long",
+      "role": "boss",
+      "allowed_roles": [
+        "hero",
+        "boss",
+        "special_boss",
+        "season_boss"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "cuong_cong",
+      "dao": "luyen_the",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Sửa lỗi phân loại creep->boss; Ma Long công kích diện rộng"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "huyen_minh_kiem_de",
+      "role": "boss",
+      "allowed_roles": [
+        "hero",
+        "boss",
+        "special_boss",
+        "season_boss"
+      ],
+      "seed_profession": "kiem_tu",
+      "db_profession": "kiem_tu",
+      "proposed_profession": "kiem_tu",
+      "dao": "luyen_khi",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Kiếm Đế thuần Kiếm Tu (đã giữ nguyên từ seed C310)"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "ma_quan",
+      "role": "boss",
+      "allowed_roles": [
+        "hero",
+        "boss",
+        "special_boss",
+        "season_boss"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "cuong_cong",
+      "dao": "luyen_the",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Sửa lỗi phân loại creep->boss; Ma Quân cận chiến công kích cao"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "ma_vuong",
+      "role": "boss",
+      "allowed_roles": [
+        "hero",
+        "boss",
+        "special_boss",
+        "season_boss"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "cuong_thu",
+      "dao": "luyen_the",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Sửa lỗi phân loại creep->boss; Ma Vương HP 190k + DEF 65 chống chịu"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "tiger_king",
+      "role": "boss",
+      "allowed_roles": [
+        "hero",
+        "boss",
+        "special_boss",
+        "season_boss"
+      ],
+      "seed_profession": "cuong_cong",
+      "db_profession": "cuong_cong",
+      "proposed_profession": "cuong_cong",
+      "dao": "luyen_the",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Hổ Vương thiên tấn công vật lý cận chiến"
+    }
+  ],
+  "creeps": [
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a1_flame_imp",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "warrior",
+      "db_profession": "warrior",
+      "proposed_profession": "warrior",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Cận chiến công kích cơ bản"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a1_lava_brute",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "tanker",
+      "db_profession": "tanker",
+      "proposed_profession": "tanker",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Cận chiến HP 88 / DEF 3 tuyến đầu"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a1_magma_hound",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "assassin",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Cận chiến tốc đánh cao SPD 109.2"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a1_pyromancer",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "mage",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Pháp sư hỏa cầu tầm xa 320"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a2_frost_wolf",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "assassin",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Cận chiến tốc đánh cao SPD 109.2"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a2_horn_cactus",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "tanker",
+      "db_profession": "tanker",
+      "proposed_profession": "tanker",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Cận chiến HP 88 / DEF 3 giáp gai"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a2_snow_mage",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "mage",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Pháp sư băng tầm xa 290 (SPD 80)"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a2_snow_skeleton",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "warrior",
+      "db_profession": "warrior",
+      "proposed_profession": "warrior",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Cận chiến công kích cơ bản"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a3_ent_protector",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "tanker",
+      "db_profession": "tanker",
+      "proposed_profession": "tanker",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Cận chiến HP 88 / DEF 3 hộ vệ"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a3_spore_crawler",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "warrior",
+      "db_profession": "warrior",
+      "proposed_profession": "warrior",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Cận chiến công kích cơ bản"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a3_thorn_spitter",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "ranger",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Xạ kích gai độc tầm xa 310 SPD 105"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a3_venom_spider",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "assassin",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Cận chiến tốc đánh cao SPD 109.2"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a4_clockwork_spider",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "assassin",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Cận chiến tốc đánh cao SPD 109.2"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a4_iron_crossbowman",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "ranger",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Nỏ thủ cơ giới tầm xa 320 SPD 105"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a4_shield_sentinel",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "tanker",
+      "db_profession": "tanker",
+      "proposed_profession": "tanker",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Cận chiến HP 88 / DEF 3 khiên cơ giới"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a4_steam_automaton",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "warrior",
+      "db_profession": "warrior",
+      "proposed_profession": "warrior",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Cận chiến công kích cơ bản"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a5_amber_spirit",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "mage",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Linh thể thổ tầm xa 340"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a5_granite_colossus",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "tanker",
+      "db_profession": "tanker",
+      "proposed_profession": "tanker",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Cận chiến HP 88 / DEF 3 thạch tượng"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a5_sand_stalker",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "assassin",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Cận chiến tốc đánh cao SPD 109.2"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a5_seismic_shaman",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "mage",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Vu sư địa chấn tầm xa 340"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a6_frost_knight",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "balanced",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Creep đa dụng chuẩn (giữ công thức đánh thường nếu không có kỹ năng chủ động)"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a6_frost_lancer",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "warrior",
+      "db_profession": "warrior",
+      "proposed_profession": "warrior",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Cận chiến thương băng"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a7_arc7_co_giap_long_te",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "tanker",
+      "db_profession": "tanker",
+      "proposed_profession": "tanker",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Tuyến đầu HP 88 / DEF 3 cổ giáp"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a7_arc7_doc_tich_man_ngac",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "ranger",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Xạ kích tầm xa 330 SPD 105"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a7_arc7_huyen_lan_long_bao",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "warrior",
+      "db_profession": "warrior",
+      "proposed_profession": "warrior",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Cận chiến tấn công"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a7_arc7_huyet_man_cuong_su",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "warrior",
+      "db_profession": "warrior",
+      "proposed_profession": "warrior",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Cận chiến cuồng bạo"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a7_arc7_loi_trao_hung_bi",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "balanced",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Creep đa dụng chuẩn (giữ công thức đánh thường nếu không có kỹ năng chủ động)"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a7_arc7_man_cot_toan_nghe",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "ranger",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Xạ kích tầm xa 350 SPD 105"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "a7_arc7_pha_son_cu_vien",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "balanced",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Creep đa dụng chuẩn (giữ công thức đánh thường nếu không có kỹ năng chủ động)"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "arc10_liet_khong_ma_anh",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "balanced",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Creep đa dụng chuẩn (giữ công thức đánh thường nếu không có kỹ năng chủ động)"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "arc10_luyen_gioi_ma_su",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "mage",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Ma Sư tầm xa 280 Arc 10"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "arc10_phe_linh_ma_khuyen",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "balanced",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Creep đa dụng chuẩn (giữ công thức đánh thường nếu không có kỹ năng chủ động)"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "arc10_tran_gioi_thi_ma",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "tanker",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Tuyến đầu Arc 10 HP 9200 / DEF 92"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "arc9_liet_khong_ma_anh",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "balanced",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Creep đa dụng chuẩn (giữ công thức đánh thường nếu không có kỹ năng chủ động)"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "arc9_luyen_gioi_ma_su",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "mage",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Ma Sư tầm xa 280 Arc 9"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "arc9_phe_linh_ma_khuyen",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "balanced",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Creep đa dụng chuẩn (giữ công thức đánh thường nếu không có kỹ năng chủ động)"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "arc9_tran_gioi_thi_ma",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "tanker",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Tuyến đầu Arc 9 HP 8000 / DEF 80"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "armored_rhino",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "tanker",
+      "db_profession": "tanker",
+      "proposed_profession": "tanker",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Giáp dày HP 190 / DEF 5"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "blood_lion",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "balanced",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Creep đa dụng chuẩn (giữ công thức đánh thường nếu không có kỹ năng chủ động)"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "bone_beast",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "ranger",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Xạ kích tầm xa 360"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "ma_linh_ha",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "balanced",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Creep đa dụng chuẩn (giữ công thức đánh thường nếu không có kỹ năng chủ động)"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "ma_linh_thuong",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "ranger",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Tầm xa 330 Ma Uyên"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "ma_linh_trung",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "balanced",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Creep đa dụng chuẩn (giữ công thức đánh thường nếu không có kỹ năng chủ động)"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "ma_thong_linh",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "balanced",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Creep đa dụng chuẩn (giữ công thức đánh thường nếu không có kỹ năng chủ động)"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "ma_tuong",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "tanker",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Ma Tướng tuyến đầu HP 7800 / DEF 87"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "shadow_leopard",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "assassin",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Sát thủ tốc độ cao"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "stone_ape",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "balanced",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Creep đa dụng chuẩn (giữ công thức đánh thường nếu không có kỹ năng chủ động)"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "thunder_bear",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "balanced",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Creep đa dụng chuẩn (giữ công thức đánh thường nếu không có kỹ năng chủ động)"
+    },
+    {
+      "catalog": "enemy_framework.species",
+      "id": "venom_croc",
+      "role": "creep",
+      "allowed_roles": [
+        "creep"
+      ],
+      "seed_profession": "balanced",
+      "db_profession": "balanced",
+      "proposed_profession": "ranger",
+      "dao": "creep",
+      "cap_level": 200,
+      "approval_status": "APPROVED_P0",
+      "reason": "Phun độc tầm xa 360"
+    }
+  ],
+  "mode_bosses": [
+    {
+      "catalog": "tribulation",
+      "id": "tribulation_loi_linh_1",
+      "role": "special_boss",
+      "allowed_roles": [
+        "special_boss"
+      ],
+      "seed_profession": null,
+      "db_profession": null,
+      "proposed_profession": "phap_tu",
+      "dao": "luyen_khi",
+      "cap_level": 110,
+      "approval_status": "APPROVED_P0",
+      "reason": "Lôi Linh bậc 1 — lôi pháp tầm xa"
+    },
+    {
+      "catalog": "tribulation",
+      "id": "tribulation_loi_linh_2",
+      "role": "special_boss",
+      "allowed_roles": [
+        "special_boss"
+      ],
+      "seed_profession": null,
+      "db_profession": null,
+      "proposed_profession": "phap_tu",
+      "dao": "luyen_khi",
+      "cap_level": 110,
+      "approval_status": "APPROVED_P0",
+      "reason": "Lôi Linh bậc 2 — lôi pháp tăng cường"
+    },
+    {
+      "catalog": "tribulation",
+      "id": "tribulation_loi_linh_3",
+      "role": "special_boss",
+      "allowed_roles": [
+        "special_boss"
+      ],
+      "seed_profession": null,
+      "db_profession": null,
+      "proposed_profession": "truong_sinh",
+      "dao": "luyen_khi",
+      "cap_level": 110,
+      "approval_status": "APPROVED_P0",
+      "reason": "Lôi Linh bậc 3 — sinh lực cao chuyển hóa lôi pháp"
+    },
+    {
+      "catalog": "tribulation",
+      "id": "tribulation_loi_linh_4",
+      "role": "special_boss",
+      "allowed_roles": [
+        "special_boss"
+      ],
+      "seed_profession": null,
+      "db_profession": null,
+      "proposed_profession": "truong_sinh",
+      "dao": "luyen_khi",
+      "cap_level": 110,
+      "approval_status": "APPROVED_P0",
+      "reason": "Lôi Linh bậc 4 — Đại Kiếp sinh lực và lôi uy"
+    },
+    {
+      "catalog": "ruins",
+      "id": "bach_trach",
+      "role": "special_boss",
+      "allowed_roles": [
+        "special_boss"
+      ],
+      "seed_profession": null,
+      "db_profession": null,
+      "proposed_profession": "tran_phap_su",
+      "dao": "luyen_kim",
+      "cap_level": 100,
+      "approval_status": "APPROVED_P0",
+      "reason": "Bạch Trạch Di Tích — trận pháp & cơ chế đa tầng"
+    },
+    {
+      "catalog": "thien_dao",
+      "id": "thien_dao_ha_gioi",
+      "role": "season_boss",
+      "allowed_roles": [
+        "season_boss"
+      ],
+      "seed_profession": null,
+      "db_profession": null,
+      "proposed_profession": "phap_tu",
+      "dao": "luyen_khi",
+      "cap_level": 100,
+      "approval_status": "APPROVED_P0",
+      "reason": "Thiên Đạo Hạ Giới — không gán Hỗn Nguyên khi chưa duyệt riêng; giữ mốc HP 500M Lv.100"
+    }
+  ],
+  "player_v2_roster": [
+    {
+      "key": "s0000:g1:roster",
+      "value": {
+        "entries": {
+          "huyen_minh_kiem_de": {
+            "role": "hero",
+            "level": 50,
+            "character_id": "huyen_minh_kiem_de",
+            "profession_id": "cuong_thu",
+            "updated_at_ms": 1797411538720,
+            "captured_at_ms": 1797411538208,
+            "stripped_skills": [
+              "boss_thien_uy_kiem_vuc"
+            ],
+            "captured_from_boss": true,
+            "player_growth_bonus": {
+              "atk": 0.25
+            }
+          }
+        },
+        "version": 2,
+        "updated_at_ms": 1797411538720
+      },
+      "user_id": "3d7de1b5-4583-4b1a-82f3-1170af238e25"
+    }
+  ],
+  "godot_direct_atk_files": [
+    {
+      "file": "client/src/managers/SkillManager.gd",
+      "count": 3
+    },
+    {
+      "file": "client/src/services/SharedSkillService.gd",
+      "count": 1
+    },
+    {
+      "file": "client/src/actors/Player.gd",
+      "count": 4
+    },
+    {
+      "file": "client/src/actors/Enemy.gd",
+      "count": 13
+    },
+    {
+      "file": "client/src/ui/AdminSpecialBossActor.gd",
+      "count": 8
+    },
+    {
+      "file": "client/src/ui/AdminOpponentSkills.gd",
+      "count": 2
+    },
+    {
+      "file": "client/src/combat/Arc2ModeCombat.gd",
+      "count": 5
+    },
+    {
+      "file": "client/src/combat/Arc3ModeCombat.gd",
+      "count": 4
+    },
+    {
+      "file": "client/src/combat/Arc4ModeCombat.gd",
+      "count": 4
+    },
+    {
+      "file": "client/src/combat/Arc5ModeCombat.gd",
+      "count": 4
+    },
+    {
+      "file": "client/src/combat/Arc6ModeCombat.gd",
+      "count": 1
+    },
+    {
+      "file": "client/src/combat/Arc7Cast.gd",
+      "count": 1
+    },
+    {
+      "file": "client/src/combat/Arc7ModeCombat.gd",
+      "count": 1
+    },
+    {
+      "file": "client/src/combat/ArcModeCombat.gd",
+      "count": 4
+    },
+    {
+      "file": "client/src/combat/BoundaryRifts.gd",
+      "count": 1
+    },
+    {
+      "file": "client/src/combat/CreepFireCast.gd",
+      "count": 1
+    },
+    {
+      "file": "client/src/combat/DomainCombatController.gd",
+      "count": 2
+    },
+    {
+      "file": "client/src/combat/EarthBossCast.gd",
+      "count": 1
+    },
+    {
+      "file": "client/src/combat/NativeCastState.gd",
+      "count": 3
+    },
+    {
+      "file": "client/src/combat/PolicyBasicCast.gd",
+      "count": 1
+    },
+    {
+      "file": "client/src/combat/PolicyEnemyProjectile.gd",
+      "count": 2
+    },
+    {
+      "file": "client/src/combat/ThienMaCombat.gd",
+      "count": 2
+    },
+    {
+      "file": "client/src/combat/TigerCast.gd",
+      "count": 1
+    },
+    {
+      "file": "client/src/combat/VermilionCast.gd",
+      "count": 1
+    },
+    {
+      "file": "client/src/combat/WraithBossCast.gd",
+      "count": 1
+    },
+    {
+      "file": "client/src/tribulation/TribulationBalance.gd",
+      "count": 3
+    },
+    {
+      "file": "client/src/tribulation/TribulationBoss.gd",
+      "count": 2
+    }
+  ]
+}

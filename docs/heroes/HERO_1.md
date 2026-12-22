@@ -1,30 +1,93 @@
-# Hero 1 — Băng Tuyết Thánh Nữ
+# Hero 1 — Băng Tuyết Thánh Nữ · Trường Sinh
 
-Version: 1.3.0
-Cập nhật: 2026-12-19
+C366 v0.2.1 · 22/12/2026 · [Chỉ số](../HERO_STATS_CURRENT.md) · [Cách đọc hệ số](../HERO_SKILLS_CURRENT.md)
 
-[Danh sách 5 hero](../HERO_SKILLS_CURRENT.md) · [Config skill nguồn](../../data/skills.json)
+Trường Sinh. Sinh lực dồi dào, giáp mỏng. Ưu tiên HP để tăng uy lực băng thuật. Thiên chi kiêu nữ Băng Tuyết Thần Cung, trời sinh Cực Hàn Băng Thể. Nàng phóng kiếm khí băng tinh làm chậm địch quân, triệu gọi Thiên Băng Vẫn Thạch giáng từ không trung, dựng Hàn Kính Tỏa Phách xiềng xích liên kết chia sẻ sát thương rồi vỡ tan đóng băng vạn vật, đồng thời vận chuyển Hàn Băng Thấu Thể cường hóa uy lực kiếm khí.
 
-Tài liệu phản ánh **source hiện tại**, không xác nhận config đang chạy trên local/VPS. Giá trị là cơ sở trước buff trang bị, giảm hồi chiêu chung, phòng thủ và chí mạng. Gameplay vẫn cần snapshot server hợp lệ; không dùng tài liệu làm fallback.
+## Chỉ số tự nhiên
 
-Các cột Lv1–Lv5 là **cấp skill trong trận**. Level hero mở skill và level trong trận để chọn thẻ là hai điều kiện riêng. `speed_pct` là % tốc độ di chuyển của hero, ngoại trừ bonus tốc độ của nội tại Hero 1 Skill 4; `projectile_speed` là px/s cố định. Hệ số phần trăm dạng 0–1 được đổi sang % khi nhãn ghi (%); raw key giữ trong ngoặc để đối chiếu JSON.
+| Chỉ số | Base | Growth |
+| --- | --- | --- |
+| hp | 929.28 | 439.0848 |
+| atk | 25.74 | 13.2299 |
+| def | 7.92 | 1.6632 |
+| luck | 0.0 | 0.0 |
+| crit_rate | 0.06 | 0.004 |
+| move_speed | 280.0 | 0.56 |
+| crit_damage | 1.5 | 0.0075 |
+| attack_range | 350.0 | 0.0 |
+| attack_speed | 100 | 1 |
+| element_resist_pct | 0.0 | 0.0 |
+| regen_percent_per_10s | 0.03 | 0.001 |
 
-| Slot | Skill | Level hero mở | Level trong trận | Loại |
-|---|---|---:|---:|---|
-| 1 | Băng Luân Song Hành | 1 | 1 | `projectile` / `active` |
-| 2 | Thiên Băng Vẫn Thạch | 10 | 1 | `two_phase_aoe` / `active` |
-| 3 | Hàn Kính Tỏa Phách | 20 | 1 | `glacial_prism_tether` / `active` |
-| 4 | Hàn Băng Thấu Thể | 30 | 1 | `support_heal` / `passive` |
+| Cấp | HP | ATK | DEF | SPD | EHP |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 929.28 | 25.74 | 7.92 | 100 | 1002.879 |
+| 10 | 5078.6314 | 150.7626 | 23.6372 | 109 | 6279.0777 |
+| 20 | 9908.5642 | 296.2915 | 41.9324 | 119 | 14063.463 |
+| 30 | 14958.0394 | 448.4353 | 61.0592 | 129 | 24091.2986 |
+| 45 | 23190.8794 | 696.4959 | 92.2442 | 144 | 44583.1206 |
+| 60 | 32740.9738 | 984.2463 | 128.4188 | 159 | 74786.5395 |
+| 75 | 43937.6362 | 1321.6087 | 170.8304 | 174 | 118996.4759 |
+| 90 | 56451.553 | 1698.6609 | 218.2316 | 189 | 179646.6803 |
+| 99 | 64750.2557 | 1948.706 | 249.6661 | 198 | 226409.6938 |
 
-## Chỉ số hero và tăng cấp — C238
+## Kỹ năng
 
-[Bảng chung và hệ số JSON](../HERO_STATS_CURRENT.md). Lv dưới đây là cấp hero ngoài trận, khác cấp skill. Cấp tạm trong trận dùng cùng hệ số với mức 25% cho nhóm nhân.
+Trọng số chuẩn gồm 70% HP, 30% Công.
 
-| Lv | HP | ATK | DEF | Tốc chạy | Tốc đánh | Tầm đánh | Chí mạng (%) | ST chí mạng (%) | Hồi HP/10s (%) | HP hồi/10s | Sức tấn công lý thuyết |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 480.00 | 23.00 | 10.00 | 280.00 | 1.50 | 350.00 | 6.00 | 150.00 | 3.00 | 14.40 | 35.54 |
-| 50 | 8341.20 | 795.69 | 86.44 | 308.80 | 2.44 | 350.00 | 25.60 | 223.50 | 7.90 | 658.95 | 2557.94 |
-| 70 | 26751.36 | 3379.96 | 208.46 | 321.39 | 2.98 | 350.00 | 33.60 | 253.50 | 9.90 | 2648.39 | 15268.92 |
+| Chiêu | Mở | Hệ số % | Bậc 1 | Bậc 2 | Bậc 3 | Bậc 4 | Bậc 5 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Băng Luân Song Hành | 1 | damage_pct | 104.6175 | 111.0555 | 119.103 | 128.76 | 140.0265 |
+| Thiên Băng Vẫn Thạch | 10 | damage_pct | 69.745 | 80.475 | 91.205 | 101.935 | 112.665 |
+| Thiên Băng Vẫn Thạch | 10 | second_damage_pct | 0 | 0 | 0 | 0 | 0 |
+| Hàn Kính Tỏa Phách | 20 | damage_pct | 69.745 | 83.694 | 98.716 | 115.884 | 134.125 |
+| Hàn Kính Tỏa Phách | 20 | shatter_damage_pct | 69.745 | 83.694 | 98.716 | 115.884 | 134.125 |
+| Hàn Băng Thấu Thể | 30 | Tăng S1 | 13.4125 | 16.095 | 18.7775 | 21.46 | 24.1425 |
+
+### Băng Luân Song Hành
+
+Phóng ra kiếm khí băng tinh sắc bén lao thẳng tới trước gây sát thương và làm chậm kẻ địch; đạt cấp cao còn lưu lại xoáy băng đóng lạnh chiến trường. Trọng số theo chỉ số chuẩn của Trường Sinh: 70% HP, 30% Công.
+
+- **Bậc 1** Phóng 1 luồng kiếm khí băng tinh gây 104.6175% sức mạnh kỹ năng · Làm chậm mục tiêu 10% trong 2 giây · Hồi chiêu: 2 giây
+- **Bậc 2** Phóng 1 luồng kiếm khí băng tinh gây 111.0555% sức mạnh kỹ năng · Làm chậm mục tiêu 15% trong 2 giây · Hồi chiêu: 1.9 giây
+- **Bậc 3** Phóng 2 luồng kiếm khí băng tinh gây 119.103% sức mạnh kỹ năng · Làm chậm mục tiêu 20% trong 2 giây · Hồi chiêu: 1.8 giây
+- **Bậc 4** Phóng 2 luồng kiếm khí băng tinh gây 128.76% sức mạnh kỹ năng · Làm chậm mục tiêu 25% trong 2 giây · Trúng đích tạo xoáy băng (bán kính 65 đơn vị, làm chậm 20% trong 2 giây) · Hồi chiêu: 1.7 giây
+- **Bậc 5** Phóng 3 luồng kiếm khí băng tinh gây 140.0265% sức mạnh kỹ năng · Làm chậm mục tiêu 30% trong 2 giây · Trúng đích tạo xoáy băng (bán kính 65 đơn vị, làm chậm 20% trong 2 giây) · Hồi chiêu: 1.6 giây
+
+### Thiên Băng Vẫn Thạch
+
+Triệu hoán Thiên Băng Vẫn Thạch từ thiên khung giáng xuống đập nát và chấn lùi đội hình địch, từ tầng 2 gọi thêm luồng băng tiễn hỗ trợ xung quanh. Trọng số theo chỉ số chuẩn của Trường Sinh: 70% HP, 30% Công.
+
+- **Bậc 1** Thiên Băng rơi xuống nổ 69.745% sức mạnh kỹ năng (bán kính 125 đơn vị), đẩy lùi nhẹ 40 đơn vị · Hồi chiêu: 6 giây
+- **Bậc 2** Thiên Băng rơi xuống nổ 80.475% sức mạnh kỹ năng (bán kính 145 đơn vị), đẩy lùi nhẹ 45 đơn vị · Gọi thêm 1 luồng băng phụ (40% sát thương chính, làm chậm 30%) · Hồi chiêu: 5.6 giây
+- **Bậc 3** Thiên Băng rơi xuống nổ 91.205% sức mạnh kỹ năng (bán kính 165 đơn vị), đẩy lùi nhẹ 50 đơn vị · Gọi thêm 2 luồng băng phụ (40% sát thương chính, làm chậm 30%) · Hồi chiêu: 5.2 giây
+- **Bậc 4** Thiên Băng rơi xuống nổ 101.935% sức mạnh kỹ năng (bán kính 185 đơn vị), đẩy lùi nhẹ 55 đơn vị · Gọi thêm 3 luồng băng phụ (40% sát thương chính, làm chậm 30%) · Hồi chiêu: 4.8 giây
+- **Bậc 5** Thiên Băng rơi xuống nổ 112.665% sức mạnh kỹ năng (bán kính 205 đơn vị), đẩy lùi nhẹ 60 đơn vị · Gọi thêm 4 luồng băng phụ (40% sát thương chính, làm chậm 30%) · Hồi chiêu: 4.2 giây
+
+### Hàn Kính Tỏa Phách
+
+Triệu hồi Băng Lăng Kính lơ lửng phóng Xiềng Xích Hàn Băng liên kết cụm địch, chia sẻ sát thương và suy giảm mạnh giáp, tốc đánh, tốc chạy trước khi vỡ tan đóng băng diện rộng. Trọng số theo chỉ số chuẩn của Trường Sinh: 70% HP, 30% Công.
+
+- **Bậc 1** Dựng Băng Lăng Kính khóa xích tối đa 3 mục tiêu trong 3.5 giây (đẩy lùi nhẹ 45 đơn vị lúc giáng thế) · Phá 15% Phòng Thủ, giảm 20% Tốc Đánh, làm chậm 20% và chia sẻ 12% sát thương qua xích · Vỡ kính gây 69.745% sức mạnh kỹ năng (x1.5 lên mục tiêu đơn) và đóng băng 0.35 giây · Hồi chiêu: 14 giây
+- **Bậc 2** Dựng Băng Lăng Kính khóa xích tối đa 4 mục tiêu trong 4 giây (đẩy lùi nhẹ 50 đơn vị lúc giáng thế) · Phá 17.5% Phòng Thủ, giảm 22.5% Tốc Đánh, làm chậm 24% và chia sẻ 14% sát thương qua xích · Vỡ kính gây 83.694% sức mạnh kỹ năng (x1.5 lên mục tiêu đơn) và đóng băng 0.4 giây · Hồi chiêu: 13.5 giây
+- **Bậc 3** Dựng Băng Lăng Kính khóa xích tối đa 5 mục tiêu trong 4.5 giây (đẩy lùi nhẹ 55 đơn vị lúc giáng thế) · Phá 20% Phòng Thủ, giảm 25% Tốc Đánh, làm chậm 28% và chia sẻ 16% sát thương qua xích · Vỡ kính gây 98.716% sức mạnh kỹ năng (x1.5 lên mục tiêu đơn) và đóng băng 0.45 giây · Hồi chiêu: 13 giây
+- **Bậc 4** Dựng Băng Lăng Kính khóa xích tối đa 6 mục tiêu trong 5 giây (đẩy lùi nhẹ 60 đơn vị lúc giáng thế) · Phá 22.5% Phòng Thủ, giảm 27.5% Tốc Đánh, làm chậm 32% và chia sẻ 18% sát thương qua xích · Vỡ kính gây 115.884% sức mạnh kỹ năng (x1.5 lên mục tiêu đơn) và đóng băng 0.5 giây · Hồi chiêu: 12.5 giây
+- **Bậc 5** Dựng Băng Lăng Kính khóa xích tối đa 7 mục tiêu trong 5.5 giây (đẩy lùi nhẹ 65 đơn vị lúc giáng thế) · Phá 25% Phòng Thủ, giảm 30% Tốc Đánh, làm chậm 36% và chia sẻ 20% sát thương qua xích · Vỡ kính gây 134.125% sức mạnh kỹ năng (x1.5 lên mục tiêu đơn) và đóng băng 0.55 giây · Hồi chiêu: 12 giây
+
+### Hàn Băng Thấu Thể
+
+Tu luyện Hàn Băng Thấu Thể cường hóa uy lực Băng Luân Song Hành: luân băng xuyên thấu toàn bộ kẻ địch, gia tăng sát thương, số tia và có tỷ lệ đóng băng kèm bạo phá. Trọng số theo chỉ số chuẩn của Trường Sinh: 70% HP, 30% Công.
+
+- **Bậc 1** Cường hóa Băng Luân: +13.4125% Sát Thương và +15% tốc độ bay · Xuyên thấu toàn bộ mục tiêu (giảm 20% mỗi đoạn bay xa, tối thiểu 100) · 30% đóng băng 0.2 giây kèm nổ hàn khí gây 25% sát thương tia chính
+- **Bậc 2** Cường hóa Băng Luân: +16.095% Sát Thương và +20% tốc độ bay · Xuyên thấu toàn bộ mục tiêu (giảm 17.5% mỗi đoạn bay xa, tối thiểu 100) · 30% đóng băng 0.2 giây kèm nổ hàn khí gây 25% sát thương tia chính
+- **Bậc 3** Cường hóa Băng Luân: +18.7775% Sát Thương và +25% tốc độ bay · Bổ sung thêm +1 luân băng cho Băng Luân Song Hành · Xuyên thấu toàn bộ mục tiêu (giảm 15% mỗi đoạn bay xa, tối thiểu 100) · 30% đóng băng 0.2 giây kèm nổ hàn khí gây 25% sát thương tia chính
+- **Bậc 4** Cường hóa Băng Luân: +21.46% Sát Thương và +30% tốc độ bay · Bổ sung thêm +1 luân băng cho Băng Luân Song Hành · Xuyên thấu toàn bộ mục tiêu (giảm 12.5% mỗi đoạn bay xa, tối thiểu 100) · 30% đóng băng 0.2 giây kèm nổ hàn khí gây 25% sát thương tia chính
+- **Bậc 5** Cường hóa Băng Luân: +24.1425% Sát Thương và +35% tốc độ bay · Bổ sung thêm +2 luân băng cho Băng Luân Song Hành · Xuyên thấu toàn bộ mục tiêu (giảm 10% mỗi đoạn bay xa, tối thiểu 100) · 30% đóng băng 0.2 giây kèm nổ hàn khí gây 25% sát thương tia chính
+
+## Số liệu và cơ chế trước migration 379
+
+<details><summary>Lịch sử triển khai, VFX và thông số cũ</summary>
 
 ## Skill 1 — Băng Luân Song Hành
 
@@ -219,3 +282,5 @@ Thông số cố định cho cả 5 cấp:
 | 1.3.0 | 2026-12-19 | Đồng bộ kiếm khí, các lượt băng thạch, điều kiện vỡ kính và nội tại chỉ tăng Skill 1. |
 | 1.2.0 | 2026-12-18 | C316: Thay thế Skill 3 thành **Hàn Kính Tỏa Phách** (`glacial_prism_tether`), cập nhật icon RGBA `hero_1_skill3_icon_v2.png` và vẽ lại `hero_1_skill1_v2.png` theo dáng kiếm khí băng tinh sạch nền RGBA. |
 | 1.0.0 | 2026-10-24 | Tổng hợp đầy đủ config và hành vi sau các thay đổi trong phiên; tách thông số hiện tại khỏi thiết kế lịch sử. |
+
+</details>

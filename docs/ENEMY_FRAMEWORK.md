@@ -1,5 +1,7 @@
 # Enemy framework v2 — C239
 
+> [C366 · Tra nghề Boss, Creep và cách tách HP theo quy mô trận](ENEMY_PROFESSIONS.md). Thiết kế chưa phát hành.
+
 Khung v2 được bật bằng `stage_rules.enemy_framework_version: 2`. Local hiện có 70 stage campaign đã chuyển đổi. Từ C259, quản lý enemy/stats/asset/skill/stage entries qua DB và admin RPC; xem [hướng dẫn vận hành](ENEMY_CATALOG_ADMIN.md). Các phần seed/pilot phía dưới là lịch sử và công cụ tham chiếu, không ghi đè catalog đã quản lý.
 
 ## Nguồn dữ liệu

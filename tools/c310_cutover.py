@@ -80,6 +80,8 @@ assert double_blocked, 'Double speed conversion must be rejected'
 profiles_v2 = json.loads((ROOT / 'data/c310_stat_engine_v2_profiles.json').read_text(encoding='utf-8'))
 prog_v2['stat_engine_v2'] = {
     'version': 2,
+    'c366_version': profiles_v2.get('c366_version', '0.2.0'),
+    'scaling_version': profiles_v2.get('scaling_version', 1),
     'cap_level': profiles_v2['cap_level'],
     'global_base_stats': profiles_v2['global_base_stats'],
     'professions': profiles_v2['professions'],
@@ -88,6 +90,7 @@ prog_v2['stat_engine_v2'] = {
     'balance_profiles': profiles_v2['balance_profiles'],
     'combat_roles': profiles_v2['combat_roles'],
     'difficulty_profiles': profiles_v2['difficulty_profiles'],
+    'skill_scaling': profiles_v2.get('skill_scaling', {}),
     'characters': profiles_v2['characters'],
 }
 prog_v2, species_upgraded = c310_catalog.species_v2_candidate(prog_v2, pre.get('enemy_kinds'))
@@ -104,8 +107,14 @@ for h in pre['heroes']:
         item = c310_catalog.hero_candidate(h, persistent_cap, source='C238', combat_max_level=combat_cap)
     item['attributes'] = c310_catalog.round4_dict(item['attributes'])
     item['level_up_stats'] = c310_catalog.round4_dict(item['level_up_stats'])
-    item['balance_x'] = deepcopy(hero_bx)
-    item['balance_stats'] = deepcopy(hero_bs)
+    # A rerun must not replace a calibrated hero's bands with a generic preset.
+    if h.get('formula_version') == 2 and h.get('combat_rates') and h.get('balance_stats'):
+        ref = profiles_v2.get('skill_scaling', {}).get('hero_reference_curves', {}).get(h['id'])
+        if ref and any(item['balance_stats'].get(k) != bands for k, bands in ref['balance_stats'].items()):
+            raise ValueError(f"Hero bands differ from C366 reference: {h['id']}")
+    else:
+        item['balance_x'] = deepcopy(hero_bx)
+        item['balance_stats'] = deepcopy(hero_bs)
     heroes_v2.append(item)
 assert len(heroes_v2) == 5 and all(h['formula_version'] == 2 for h in heroes_v2)
 assert all(
@@ -222,6 +231,7 @@ m354 = load_mig('354_stat_engine_v2_gameplay_p7.sql')
 m355 = load_mig('355_stat_engine_v2_heroes_columns.sql')
 m359 = load_mig('359_thien_dao_balance_stats.sql')
 m360 = load_mig('360_thien_dao_full_character_stats.sql')
+m378 = load_mig('378_c366_profession_skill_scaling.sql')
 
 hero_updates = []
 for h in heroes_v2:
@@ -273,6 +283,7 @@ SET LOCAL lock_timeout = '5s';
 {m355}
 {m359}
 {m360}
+{m378}
 
 -- Step A: Stamp historical versions BEFORE mutating catalog to V2 (STAT_ENGINE_V2 §6 & §9.5)
 CREATE TEMP TABLE _c310_cut_bf(res jsonb) ON COMMIT DROP;

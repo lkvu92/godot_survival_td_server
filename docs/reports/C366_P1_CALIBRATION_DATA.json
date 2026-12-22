@@ -1,0 +1,2255 @@
+{
+  "generated_at": "2026-12-22T11:16:46.049912+07:00",
+  "contract": "C366",
+  "version": "0.2.0",
+  "p1_1_compat_max_diff": 0.0,
+  "p1_1_median_ref_key_levels": {
+    "1": {
+      "hp": 580.8,
+      "atk": 33.0,
+      "def": 13.2,
+      "move_speed": 290.0,
+      "attack_speed": 100.0,
+      "attack_range": 350.0,
+      "crit_rate": 0.08,
+      "crit_damage": 1.5,
+      "regen_percent_per_10s": 0.015,
+      "element_resist_pct": 0.0,
+      "luck": 0.0
+    },
+    "10": {
+      "hp": 3050.652,
+      "atk": 205.4088,
+      "def": 41.2665,
+      "move_speed": 295.22,
+      "attack_speed": 109.0,
+      "attack_range": 350.0,
+      "crit_rate": 0.116,
+      "crit_damage": 1.572,
+      "regen_percent_per_10s": 0.024,
+      "element_resist_pct": 0.0,
+      "luck": 0.0
+    },
+    "30": {
+      "hp": 8931.252,
+      "atk": 619.0488,
+      "def": 108.0915,
+      "move_speed": 306.82,
+      "attack_speed": 129.0,
+      "attack_range": 350.0,
+      "crit_rate": 0.196,
+      "crit_damage": 1.732,
+      "regen_percent_per_10s": 0.044,
+      "element_resist_pct": 0.0,
+      "luck": 0.0
+    },
+    "60": {
+      "hp": 19516.332,
+      "atk": 1363.6008,
+      "def": 228.3765,
+      "move_speed": 324.22,
+      "attack_speed": 159.0,
+      "attack_range": 350.0,
+      "crit_rate": 0.316,
+      "crit_damage": 1.972,
+      "regen_percent_per_10s": 0.074,
+      "element_resist_pct": 0.0,
+      "luck": 0.0
+    },
+    "99": {
+      "hp": 38569.476,
+      "atk": 2703.7944,
+      "def": 444.8895,
+      "move_speed": 346.84,
+      "attack_speed": 198.0,
+      "attack_range": 350.0,
+      "crit_rate": 0.472,
+      "crit_damage": 2.284,
+      "regen_percent_per_10s": 0.113,
+      "element_resist_pct": 0.0,
+      "luck": 0.0
+    }
+  },
+  "p1_1_old_combat": {
+    "1": {
+      "median_single_dps": 125.5375,
+      "median_multi_dps": 249.926,
+      "median_survival_sec": 20.8655,
+      "boss_hp": 7260.0,
+      "boss_def": 13.0,
+      "boss_in_dps": 36.5259,
+      "heroes": {
+        "hero_1": {
+          "single_dps": 86.9956,
+          "multi_dps": 180.989,
+          "boss_ttk_sec": 83.4525,
+          "survival_sec": 20.8655,
+          "ehp": 717.2352,
+          "detail_single": {
+            "total_damage": 5219.733,
+            "dps_60s": 86.9956,
+            "basic_dps": 20.755,
+            "scaled_skill_dps": 66.2406,
+            "dot_dps": 0.0,
+            "fixed_hp_pct_dps": 0.0,
+            "burst_5s_damage": 500.2244,
+            "per_skill_dps": {
+              "s1": 45.142,
+              "s2": 6.9183,
+              "s3": 7.2066,
+              "s4": 6.9737
+            }
+          }
+        },
+        "hero_2": {
+          "single_dps": 89.0446,
+          "multi_dps": 157.8167,
+          "boss_ttk_sec": 81.5322,
+          "survival_sec": 14.0636,
+          "ehp": 506.5632,
+          "detail_single": {
+            "total_damage": 5342.6758,
+            "dps_60s": 89.0446,
+            "basic_dps": 27.9233,
+            "scaled_skill_dps": 54.755,
+            "dot_dps": 6.3664,
+            "fixed_hp_pct_dps": 0.0,
+            "burst_5s_damage": 512.0064,
+            "per_skill_dps": {
+              "s1": 48.0901,
+              "s2": 3.6554,
+              "s3": 5.8407,
+              "s4": 3.5352
+            }
+          }
+        },
+        "hero_3": {
+          "single_dps": 154.3299,
+          "multi_dps": 409.7349,
+          "boss_ttk_sec": 47.0421,
+          "survival_sec": 47.0515,
+          "ehp": 915.5242,
+          "detail_single": {
+            "total_damage": 9259.7963,
+            "dps_60s": 154.3299,
+            "basic_dps": 23.6899,
+            "scaled_skill_dps": 130.64,
+            "dot_dps": 0.0,
+            "fixed_hp_pct_dps": 0.0,
+            "burst_5s_damage": 887.3971,
+            "per_skill_dps": {
+              "s1": 70.8328,
+              "s2": 33.2064,
+              "s3": 12.5222,
+              "s4": 14.0786
+            }
+          }
+        },
+        "hero_4": {
+          "single_dps": 125.5375,
+          "multi_dps": 249.926,
+          "boss_ttk_sec": 57.8313,
+          "survival_sec": 17.1017,
+          "ehp": 612.0944,
+          "detail_single": {
+            "total_damage": 7532.251,
+            "dps_60s": 125.5375,
+            "basic_dps": 23.8301,
+            "scaled_skill_dps": 85.9091,
+            "dot_dps": 15.7983,
+            "fixed_hp_pct_dps": 0.0,
+            "burst_5s_damage": 721.8407,
+            "per_skill_dps": {
+              "s1": 67.7887,
+              "s2": 10.0502,
+              "s3": 5.5604,
+              "s4": 18.3082
+            }
+          }
+        },
+        "hero_5": {
+          "single_dps": 151.7094,
+          "multi_dps": 298.8686,
+          "boss_ttk_sec": 47.8546,
+          "survival_sec": 30.4653,
+          "ehp": 718.6714,
+          "detail_single": {
+            "total_damage": 9102.5611,
+            "dps_60s": 151.7094,
+            "basic_dps": 21.8676,
+            "scaled_skill_dps": 96.1993,
+            "dot_dps": 0.0,
+            "fixed_hp_pct_dps": 33.6425,
+            "burst_5s_damage": 872.3288,
+            "per_skill_dps": {
+              "s1": 57.1291,
+              "s2": 18.3688,
+              "s3": 14.5784,
+              "s4": 6.1229
+            }
+          }
+        }
+      }
+    },
+    "10": {
+      "median_single_dps": 579.0739,
+      "median_multi_dps": 1134.5862,
+      "median_survival_sec": 21.2649,
+      "boss_hp": 45189.936,
+      "boss_def": 40.0,
+      "boss_in_dps": 239.4194,
+      "heroes": {
+        "hero_1": {
+          "single_dps": 439.1302,
+          "multi_dps": 903.6107,
+          "boss_ttk_sec": 102.9078,
+          "survival_sec": 21.2649,
+          "ehp": 4701.3265,
+          "detail_single": {
+            "total_damage": 26347.8136,
+            "dps_60s": 439.1302,
+            "basic_dps": 111.7939,
+            "scaled_skill_dps": 327.3363,
+            "dot_dps": 0.0,
+            "fixed_hp_pct_dps": 0.0,
+            "burst_5s_damage": 2524.9988,
+            "per_skill_dps": {
+              "s1": 223.0751,
+              "s2": 34.1877,
+              "s3": 35.6122,
+              "s4": 34.4612
+            }
+          }
+        },
+        "hero_2": {
+          "single_dps": 509.2825,
+          "multi_dps": 888.4847,
+          "boss_ttk_sec": 88.7326,
+          "survival_sec": 12.1846,
+          "ehp": 2857.3413,
+          "detail_single": {
+            "total_damage": 30556.9474,
+            "dps_60s": 509.2825,
+            "basic_dps": 171.4702,
+            "scaled_skill_dps": 303.4634,
+            "dot_dps": 34.3488,
+            "fixed_hp_pct_dps": 0.0,
+            "burst_5s_damage": 2928.3741,
+            "per_skill_dps": {
+              "s1": 266.5251,
+              "s2": 20.259,
+              "s3": 31.5127,
+              "s4": 19.5155
+            }
+          }
+        },
+        "hero_3": {
+          "single_dps": 847.8811,
+          "multi_dps": 2232.628,
+          "boss_ttk_sec": 53.2975,
+          "survival_sec": 61.4862,
+          "ehp": 6686.4472,
+          "detail_single": {
+            "total_damage": 50872.8639,
+            "dps_60s": 847.8811,
+            "basic_dps": 139.8266,
+            "scaled_skill_dps": 708.0545,
+            "dot_dps": 0.0,
+            "fixed_hp_pct_dps": 0.0,
+            "burst_5s_damage": 4875.3161,
+            "per_skill_dps": {
+              "s1": 383.5609,
+              "s2": 179.813,
+              "s3": 68.4448,
+              "s4": 76.2357
+            }
+          }
+        },
+        "hero_4": {
+          "single_dps": 579.0739,
+          "multi_dps": 1134.5862,
+          "boss_ttk_sec": 78.0383,
+          "survival_sec": 14.9789,
+          "ehp": 3485.9893,
+          "detail_single": {
+            "total_damage": 34744.436,
+            "dps_60s": 579.0739,
+            "basic_dps": 123.3164,
+            "scaled_skill_dps": 387.1189,
+            "dot_dps": 68.6387,
+            "fixed_hp_pct_dps": 0.0,
+            "burst_5s_damage": 3329.6751,
+            "per_skill_dps": {
+              "s1": 304.1396,
+              "s2": 44.554,
+              "s3": 25.0558,
+              "s4": 82.0082
+            }
+          }
+        },
+        "hero_5": {
+          "single_dps": 820.1736,
+          "multi_dps": 1610.3383,
+          "boss_ttk_sec": 55.098,
+          "survival_sec": 38.4484,
+          "ehp": 5331.2268,
+          "detail_single": {
+            "total_damage": 49210.4174,
+            "dps_60s": 820.1736,
+            "basic_dps": 127.9026,
+            "scaled_skill_dps": 516.2063,
+            "dot_dps": 0.0,
+            "fixed_hp_pct_dps": 176.0647,
+            "burst_5s_damage": 4715.9983,
+            "per_skill_dps": {
+              "s1": 306.5556,
+              "s2": 98.5671,
+              "s3": 78.2279,
+              "s4": 32.8557
+            }
+          }
+        }
+      }
+    },
+    "30": {
+      "median_single_dps": 1377.9483,
+      "median_multi_dps": 2608.5242,
+      "median_survival_sec": 22.2094,
+      "boss_hp": 136190.736,
+      "boss_def": 100.0,
+      "boss_in_dps": 1032.5098,
+      "heroes": {
+        "hero_1": {
+          "single_dps": 1025.0688,
+          "multi_dps": 2060.926,
+          "boss_ttk_sec": 132.8601,
+          "survival_sec": 22.2094,
+          "ehp": 20274.7377,
+          "detail_single": {
+            "total_damage": 61504.1264,
+            "dps_60s": 1025.0688,
+            "basic_dps": 295.0624,
+            "scaled_skill_dps": 730.0063,
+            "dot_dps": 0.0,
+            "fixed_hp_pct_dps": 0.0,
+            "burst_5s_damage": 5894.1454,
+            "per_skill_dps": {
+              "s1": 497.489,
+              "s2": 76.2435,
+              "s3": 79.4203,
+              "s4": 76.8535
+            }
+          }
+        },
+        "hero_2": {
+          "single_dps": 1239.8208,
+          "multi_dps": 2092.5023,
+          "boss_ttk_sec": 109.8471,
+          "survival_sec": 10.4074,
+          "ehp": 10386.8392,
+          "detail_single": {
+            "total_damage": 74389.2492,
+            "dps_60s": 1239.8208,
+            "basic_dps": 475.4561,
+            "scaled_skill_dps": 691.6367,
+            "dot_dps": 72.7279,
+            "fixed_hp_pct_dps": 0.0,
+            "burst_5s_damage": 7128.9697,
+            "per_skill_dps": {
+              "s1": 607.4489,
+              "s2": 46.1732,
+              "s3": 66.7229,
+              "s4": 44.0196
+            }
+          }
+        },
+        "hero_3": {
+          "single_dps": 1969.6249,
+          "multi_dps": 5095.119,
+          "boss_ttk_sec": 69.1455,
+          "survival_sec": 99.3328,
+          "ehp": 32663.9977,
+          "detail_single": {
+            "total_damage": 118177.4959,
+            "dps_60s": 1969.6249,
+            "basic_dps": 372.5849,
+            "scaled_skill_dps": 1597.0401,
+            "dot_dps": 0.0,
+            "fixed_hp_pct_dps": 0.0,
+            "burst_5s_damage": 11325.3434,
+            "per_skill_dps": {
+              "s1": 863.5881,
+              "s2": 404.8494,
+              "s3": 156.9577,
+              "s4": 171.6449
+            }
+          }
+        },
+        "hero_4": {
+          "single_dps": 1377.9483,
+          "multi_dps": 2608.5242,
+          "boss_ttk_sec": 98.8359,
+          "survival_sec": 13.2417,
+          "ehp": 13063.3124,
+          "detail_single": {
+            "total_damage": 82676.8989,
+            "dps_60s": 1377.9483,
+            "basic_dps": 359.6368,
+            "scaled_skill_dps": 877.1192,
+            "dot_dps": 141.1924,
+            "fixed_hp_pct_dps": 0.0,
+            "burst_5s_damage": 7923.2028,
+            "per_skill_dps": {
+              "s1": 681.6596,
+              "s2": 96.8293,
+              "s3": 56.7704,
+              "s4": 183.0523
+            }
+          }
+        },
+        "hero_5": {
+          "single_dps": 1881.615,
+          "multi_dps": 3687.1143,
+          "boss_ttk_sec": 72.3797,
+          "survival_sec": 48.7153,
+          "ehp": 24923.3394,
+          "detail_single": {
+            "total_damage": 112896.9002,
+            "dps_60s": 1881.615,
+            "basic_dps": 342.4297,
+            "scaled_skill_dps": 1167.756,
+            "dot_dps": 0.0,
+            "fixed_hp_pct_dps": 371.4293,
+            "burst_5s_damage": 10819.2863,
+            "per_skill_dps": {
+              "s1": 693.4865,
+              "s2": 222.9775,
+              "s3": 176.9663,
+              "s4": 74.3258
+            }
+          }
+        }
+      }
+    },
+    "60": {
+      "median_single_dps": 2648.2356,
+      "median_multi_dps": 4777.3148,
+      "median_survival_sec": 23.7948,
+      "boss_hp": 299992.176,
+      "boss_def": 190.0,
+      "boss_in_dps": 3560.3916,
+      "heroes": {
+        "hero_1": {
+          "single_dps": 1881.4062,
+          "multi_dps": 3663.3297,
+          "boss_ttk_sec": 159.451,
+          "survival_sec": 23.7948,
+          "ehp": 69913.1432,
+          "detail_single": {
+            "total_damage": 112884.3736,
+            "dps_60s": 1881.4062,
+            "basic_dps": 625.6198,
+            "scaled_skill_dps": 1255.7864,
+            "dot_dps": 0.0,
+            "fixed_hp_pct_dps": 0.0,
+            "burst_5s_damage": 10818.0858,
+            "per_skill_dps": {
+              "s1": 855.8007,
+              "s2": 131.1572,
+              "s3": 136.6221,
+              "s4": 132.2065
+            }
+          }
+        },
+        "hero_2": {
+          "single_dps": 2370.8684,
+          "multi_dps": 3825.9657,
+          "boss_ttk_sec": 126.5326,
+          "survival_sec": 9.1006,
+          "ehp": 30798.6215,
+          "detail_single": {
+            "total_damage": 142252.1047,
+            "dps_60s": 2370.8684,
+            "basic_dps": 1052.2342,
+            "scaled_skill_dps": 1208.042,
+            "dot_dps": 110.5922,
+            "fixed_hp_pct_dps": 0.0,
+            "burst_5s_damage": 13632.4934,
+            "per_skill_dps": {
+              "s1": 1060.996,
+              "s2": 80.6481,
+              "s3": 101.4607,
+              "s4": 75.5293
+            }
+          }
+        },
+        "hero_3": {
+          "single_dps": 3527.657,
+          "multi_dps": 8896.4078,
+          "boss_ttk_sec": 85.0401,
+          "survival_sec": 225.3748,
+          "ehp": 122857.2359,
+          "detail_single": {
+            "total_damage": 211659.4216,
+            "dps_60s": 3527.657,
+            "basic_dps": 786.5675,
+            "scaled_skill_dps": 2741.0896,
+            "dot_dps": 0.0,
+            "fixed_hp_pct_dps": 0.0,
+            "burst_5s_damage": 20284.0279,
+            "per_skill_dps": {
+              "s1": 1479.1426,
+              "s2": 693.4208,
+              "s3": 274.5351,
+              "s4": 293.9911
+            }
+          }
+        },
+        "hero_4": {
+          "single_dps": 2648.2356,
+          "multi_dps": 4777.3148,
+          "boss_ttk_sec": 113.28,
+          "survival_sec": 12.038,
+          "ehp": 40008.8115,
+          "detail_single": {
+            "total_damage": 158894.1382,
+            "dps_60s": 2648.2356,
+            "basic_dps": 861.2993,
+            "scaled_skill_dps": 1573.9337,
+            "dot_dps": 213.0026,
+            "fixed_hp_pct_dps": 0.0,
+            "burst_5s_damage": 15227.3549,
+            "per_skill_dps": {
+              "s1": 1202.212,
+              "s2": 162.1491,
+              "s3": 101.8708,
+              "s4": 320.7045
+            }
+          }
+        },
+        "hero_5": {
+          "single_dps": 3325.0999,
+          "multi_dps": 6514.6094,
+          "boss_ttk_sec": 90.2205,
+          "survival_sec": 65.2153,
+          "ehp": 90748.0035,
+          "detail_single": {
+            "total_damage": 199505.9921,
+            "dps_60s": 3325.0999,
+            "basic_dps": 732.949,
+            "scaled_skill_dps": 2027.9023,
+            "dot_dps": 0.0,
+            "fixed_hp_pct_dps": 564.2486,
+            "burst_5s_damage": 19119.3242,
+            "per_skill_dps": {
+              "s1": 1204.2951,
+              "s2": 387.2183,
+              "s3": 307.3161,
+              "s4": 129.0728
+            }
+          }
+        }
+      }
+    },
+    "99": {
+      "median_single_dps": 5214.5403,
+      "median_multi_dps": 8899.7376,
+      "median_survival_sec": 26.2289,
+      "boss_hp": 594834.768,
+      "boss_def": 307.0,
+      "boss_in_dps": 11675.6125,
+      "heroes": {
+        "hero_1": {
+          "single_dps": 3498.523,
+          "multi_dps": 6562.1736,
+          "boss_ttk_sec": 170.0245,
+          "survival_sec": 26.2289,
+          "ehp": 229266.5726,
+          "detail_single": {
+            "total_damage": 209911.381,
+            "dps_60s": 3498.523,
+            "basic_dps": 1339.4569,
+            "scaled_skill_dps": 2159.0662,
+            "dot_dps": 0.0,
+            "fixed_hp_pct_dps": 0.0,
+            "burst_5s_damage": 20116.5073,
+            "per_skill_dps": {
+              "s1": 1471.3731,
+              "s2": 225.4978,
+              "s3": 234.8935,
+              "s4": 227.3018
+            }
+          }
+        },
+        "hero_2": {
+          "single_dps": 4601.5341,
+          "multi_dps": 7063.3112,
+          "boss_ttk_sec": 129.2688,
+          "survival_sec": 8.2486,
+          "ehp": 89761.9716,
+          "detail_single": {
+            "total_damage": 276092.046,
+            "dps_60s": 4601.5341,
+            "basic_dps": 2338.1718,
+            "scaled_skill_dps": 2107.0507,
+            "dot_dps": 156.3116,
+            "fixed_hp_pct_dps": 0.0,
+            "burst_5s_damage": 26458.8211,
+            "per_skill_dps": {
+              "s1": 1850.5751,
+              "s2": 140.6654,
+              "s3": 143.4051,
+              "s4": 128.7166
+            }
+          }
+        },
+        "hero_3": {
+          "single_dps": 6323.3428,
+          "multi_dps": 15457.7399,
+          "boss_ttk_sec": 94.0697,
+          "survival_sec": 300.0,
+          "ehp": 425930.0821,
+          "detail_single": {
+            "total_damage": 379400.5687,
+            "dps_60s": 6323.3428,
+            "basic_dps": 1662.6517,
+            "scaled_skill_dps": 4660.6911,
+            "dot_dps": 0.0,
+            "fixed_hp_pct_dps": 0.0,
+            "burst_5s_damage": 36359.2212,
+            "per_skill_dps": {
+              "s1": 2510.7721,
+              "s2": 1177.0477,
+              "s3": 473.8358,
+              "s4": 499.0354
+            }
+          }
+        },
+        "hero_4": {
+          "single_dps": 5214.5403,
+          "multi_dps": 8899.7376,
+          "boss_ttk_sec": 114.0723,
+          "survival_sec": 11.3263,
+          "ehp": 119959.1775,
+          "detail_single": {
+            "total_damage": 312872.4178,
+            "dps_60s": 5214.5403,
+            "basic_dps": 2066.4856,
+            "scaled_skill_dps": 2847.9837,
+            "dot_dps": 300.071,
+            "fixed_hp_pct_dps": 0.0,
+            "burst_5s_damage": 29983.6067,
+            "per_skill_dps": {
+              "s1": 2130.9914,
+              "s2": 268.8613,
+              "s3": 184.332,
+              "s4": 563.87
+            }
+          }
+        },
+        "hero_5": {
+          "single_dps": 5901.8025,
+          "multi_dps": 11560.5751,
+          "boss_ttk_sec": 100.7887,
+          "survival_sec": 99.2267,
+          "ehp": 308243.1088,
+          "detail_single": {
+            "total_damage": 354108.1503,
+            "dps_60s": 5901.8025,
+            "basic_dps": 1584.3978,
+            "scaled_skill_dps": 3520.2172,
+            "dot_dps": 0.0,
+            "fixed_hp_pct_dps": 797.1875,
+            "burst_5s_damage": 33935.3644,
+            "per_skill_dps": {
+              "s1": 2090.5249,
+              "s2": 672.1688,
+              "s3": 533.4673,
+              "s4": 224.0562
+            }
+          }
+        }
+      }
+    }
+  },
+  "p1_2_playable_professions_11": {
+    "cuong_cong": {
+      "profession_id": "cuong_cong",
+      "dao": "luyen_the",
+      "name": "Cường Công",
+      "ratios": {
+        "hp": 0.85,
+        "atk": 1.4,
+        "def": 0.75,
+        "attack_speed": 1.0
+      },
+      "weights": {
+        "atk": 70,
+        "hp": 20,
+        "def": 10,
+        "attack_speed": 0
+      },
+      "base": {
+        "hp": 493.68,
+        "atk": 46.2,
+        "def": 9.9,
+        "move_speed": 290.0,
+        "attack_speed": 100.0,
+        "attack_range": 350.0,
+        "crit_rate": 0.08,
+        "crit_damage": 1.5,
+        "regen_percent_per_10s": 0.015,
+        "element_resist_pct": 0.0
+      },
+      "growth": {
+        "hp": 222.156,
+        "atk": 25.7249,
+        "def": 2.2275,
+        "move_speed": 0.58,
+        "attack_speed": 1.0,
+        "attack_range": 0.0,
+        "crit_rate": 0.004,
+        "crit_damage": 0.008,
+        "regen_percent_per_10s": 0.001,
+        "element_resist_pct": 0.0
+      }
+    },
+    "cuong_thu": {
+      "profession_id": "cuong_thu",
+      "dao": "luyen_the",
+      "name": "Cường Thủ",
+      "ratios": {
+        "hp": 0.8,
+        "atk": 0.7,
+        "def": 1.5,
+        "attack_speed": 1.0
+      },
+      "weights": {
+        "atk": 20,
+        "hp": 10,
+        "def": 70,
+        "attack_speed": 0
+      },
+      "base": {
+        "hp": 464.64,
+        "atk": 23.1,
+        "def": 19.8,
+        "move_speed": 290.0,
+        "attack_speed": 100.0,
+        "attack_range": 350.0,
+        "crit_rate": 0.08,
+        "crit_damage": 1.5,
+        "regen_percent_per_10s": 0.015,
+        "element_resist_pct": 0.0
+      },
+      "growth": {
+        "hp": 209.088,
+        "atk": 12.8624,
+        "def": 4.455,
+        "move_speed": 0.58,
+        "attack_speed": 1.0,
+        "attack_range": 0.0,
+        "crit_rate": 0.004,
+        "crit_damage": 0.008,
+        "regen_percent_per_10s": 0.001,
+        "element_resist_pct": 0.0
+      }
+    },
+    "duong_sinh": {
+      "profession_id": "duong_sinh",
+      "dao": "luyen_the",
+      "name": "Dưỡng Sinh",
+      "ratios": {
+        "hp": 1.6,
+        "atk": 0.65,
+        "def": 0.75,
+        "attack_speed": 0.9
+      },
+      "weights": {
+        "atk": 10,
+        "hp": 70,
+        "def": 20,
+        "attack_speed": 0
+      },
+      "base": {
+        "hp": 929.28,
+        "atk": 21.45,
+        "def": 9.9,
+        "move_speed": 290.0,
+        "attack_speed": 90.0,
+        "attack_range": 350.0,
+        "crit_rate": 0.08,
+        "crit_damage": 1.5,
+        "regen_percent_per_10s": 0.035,
+        "element_resist_pct": 0.0
+      },
+      "growth": {
+        "hp": 418.176,
+        "atk": 11.9437,
+        "def": 2.2275,
+        "move_speed": 0.58,
+        "attack_speed": 0.9,
+        "attack_range": 0.0,
+        "crit_rate": 0.004,
+        "crit_damage": 0.008,
+        "regen_percent_per_10s": 0.0012,
+        "element_resist_pct": 0.0
+      }
+    },
+    "kiem_tu": {
+      "profession_id": "kiem_tu",
+      "dao": "luyen_khi",
+      "name": "Kiếm Tu",
+      "ratios": {
+        "hp": 0.75,
+        "atk": 1.35,
+        "def": 0.7,
+        "attack_speed": 1.2
+      },
+      "weights": {
+        "atk": 80,
+        "hp": 0,
+        "def": 0,
+        "attack_speed": 20
+      },
+      "base": {
+        "hp": 435.6,
+        "atk": 44.55,
+        "def": 9.24,
+        "move_speed": 290.0,
+        "attack_speed": 100.0,
+        "attack_range": 350.0,
+        "crit_rate": 0.08,
+        "crit_damage": 1.5,
+        "regen_percent_per_10s": 0.015,
+        "element_resist_pct": 0.0
+      },
+      "growth": {
+        "hp": 196.02,
+        "atk": 24.8061,
+        "def": 2.079,
+        "move_speed": 0.58,
+        "attack_speed": 1.4041,
+        "attack_range": 0.0,
+        "crit_rate": 0.004,
+        "crit_damage": 0.008,
+        "regen_percent_per_10s": 0.001,
+        "element_resist_pct": 0.0
+      }
+    },
+    "phap_tu": {
+      "profession_id": "phap_tu",
+      "dao": "luyen_khi",
+      "name": "Pháp Tu",
+      "ratios": {
+        "hp": 0.75,
+        "atk": 1.6,
+        "def": 0.65,
+        "attack_speed": 0.9
+      },
+      "weights": {
+        "atk": 100,
+        "hp": 0,
+        "def": 0,
+        "attack_speed": 0
+      },
+      "base": {
+        "hp": 435.6,
+        "atk": 52.8,
+        "def": 8.58,
+        "move_speed": 290.0,
+        "attack_speed": 90.0,
+        "attack_range": 350.0,
+        "crit_rate": 0.08,
+        "crit_damage": 1.5,
+        "regen_percent_per_10s": 0.015,
+        "element_resist_pct": 0.0
+      },
+      "growth": {
+        "hp": 196.02,
+        "atk": 29.3999,
+        "def": 1.9305,
+        "move_speed": 0.58,
+        "attack_speed": 0.9,
+        "attack_range": 0.0,
+        "crit_rate": 0.004,
+        "crit_damage": 0.008,
+        "regen_percent_per_10s": 0.001,
+        "element_resist_pct": 0.0
+      }
+    },
+    "truong_sinh": {
+      "profession_id": "truong_sinh",
+      "dao": "luyen_khi",
+      "name": "Trường Sinh",
+      "ratios": {
+        "hp": 1.5,
+        "atk": 0.8,
+        "def": 0.7,
+        "attack_speed": 1.0
+      },
+      "weights": {
+        "atk": 30,
+        "hp": 70,
+        "def": 0,
+        "attack_speed": 0
+      },
+      "base": {
+        "hp": 871.2,
+        "atk": 26.4,
+        "def": 9.24,
+        "move_speed": 290.0,
+        "attack_speed": 100.0,
+        "attack_range": 350.0,
+        "crit_rate": 0.08,
+        "crit_damage": 1.5,
+        "regen_percent_per_10s": 0.025,
+        "element_resist_pct": 0.0
+      },
+      "growth": {
+        "hp": 392.04,
+        "atk": 14.6999,
+        "def": 2.079,
+        "move_speed": 0.58,
+        "attack_speed": 1.0,
+        "attack_range": 0.0,
+        "crit_rate": 0.004,
+        "crit_damage": 0.008,
+        "regen_percent_per_10s": 0.001,
+        "element_resist_pct": 0.0
+      }
+    },
+    "ngu_thu_su": {
+      "profession_id": "ngu_thu_su",
+      "dao": "luyen_hon",
+      "name": "Ngự Thú Sư",
+      "ratios": {
+        "hp": 1.1,
+        "atk": 1.0,
+        "def": 0.9,
+        "attack_speed": 1.0
+      },
+      "weights": {
+        "atk": 40,
+        "hp": 40,
+        "def": 20,
+        "attack_speed": 0
+      },
+      "base": {
+        "hp": 638.88,
+        "atk": 33.0,
+        "def": 11.88,
+        "move_speed": 290.0,
+        "attack_speed": 100.0,
+        "attack_range": 350.0,
+        "crit_rate": 0.08,
+        "crit_damage": 1.5,
+        "regen_percent_per_10s": 0.015,
+        "element_resist_pct": 0.0
+      },
+      "growth": {
+        "hp": 287.496,
+        "atk": 18.3749,
+        "def": 2.673,
+        "move_speed": 0.58,
+        "attack_speed": 1.0,
+        "attack_range": 0.0,
+        "crit_rate": 0.004,
+        "crit_damage": 0.008,
+        "regen_percent_per_10s": 0.001,
+        "element_resist_pct": 0.0
+      }
+    },
+    "hon_su": {
+      "profession_id": "hon_su",
+      "dao": "luyen_hon",
+      "name": "Hồn Sư",
+      "ratios": {
+        "hp": 0.8,
+        "atk": 0.85,
+        "def": 0.75,
+        "attack_speed": 1.6
+      },
+      "weights": {
+        "atk": 30,
+        "hp": 0,
+        "def": 0,
+        "attack_speed": 70
+      },
+      "base": {
+        "hp": 464.64,
+        "atk": 28.05,
+        "def": 9.9,
+        "move_speed": 290.0,
+        "attack_speed": 100.0,
+        "attack_range": 350.0,
+        "crit_rate": 0.08,
+        "crit_damage": 1.5,
+        "regen_percent_per_10s": 0.015,
+        "element_resist_pct": 0.0
+      },
+      "growth": {
+        "hp": 209.088,
+        "atk": 15.6187,
+        "def": 2.2275,
+        "move_speed": 0.58,
+        "attack_speed": 2.2122,
+        "attack_range": 0.0,
+        "crit_rate": 0.004,
+        "crit_damage": 0.008,
+        "regen_percent_per_10s": 0.001,
+        "element_resist_pct": 0.0
+      }
+    },
+    "khoi_loi_su": {
+      "profession_id": "khoi_loi_su",
+      "dao": "luyen_kim",
+      "name": "Khôi Lỗi Sư",
+      "ratios": {
+        "hp": 1.0,
+        "atk": 0.75,
+        "def": 1.25,
+        "attack_speed": 0.9
+      },
+      "weights": {
+        "atk": 20,
+        "hp": 30,
+        "def": 50,
+        "attack_speed": 0
+      },
+      "base": {
+        "hp": 580.8,
+        "atk": 24.75,
+        "def": 16.5,
+        "move_speed": 290.0,
+        "attack_speed": 90.0,
+        "attack_range": 350.0,
+        "crit_rate": 0.08,
+        "crit_damage": 1.5,
+        "regen_percent_per_10s": 0.015,
+        "element_resist_pct": 0.0
+      },
+      "growth": {
+        "hp": 261.36,
+        "atk": 13.7812,
+        "def": 3.7125,
+        "move_speed": 0.58,
+        "attack_speed": 0.9,
+        "attack_range": 0.0,
+        "crit_rate": 0.004,
+        "crit_damage": 0.008,
+        "regen_percent_per_10s": 0.001,
+        "element_resist_pct": 0.0
+      }
+    },
+    "tran_phap_su": {
+      "profession_id": "tran_phap_su",
+      "dao": "luyen_kim",
+      "name": "Trận Pháp Sư",
+      "ratios": {
+        "hp": 1.0,
+        "atk": 1.05,
+        "def": 0.95,
+        "attack_speed": 1.0
+      },
+      "weights": {
+        "atk": 50,
+        "hp": 25,
+        "def": 25,
+        "attack_speed": 0
+      },
+      "base": {
+        "hp": 580.8,
+        "atk": 34.65,
+        "def": 12.54,
+        "move_speed": 290.0,
+        "attack_speed": 100.0,
+        "attack_range": 350.0,
+        "crit_rate": 0.08,
+        "crit_damage": 1.5,
+        "regen_percent_per_10s": 0.015,
+        "element_resist_pct": 0.0
+      },
+      "growth": {
+        "hp": 261.36,
+        "atk": 19.2937,
+        "def": 2.8215,
+        "move_speed": 0.58,
+        "attack_speed": 1.0,
+        "attack_range": 0.0,
+        "crit_rate": 0.004,
+        "crit_damage": 0.008,
+        "regen_percent_per_10s": 0.001,
+        "element_resist_pct": 0.0
+      }
+    },
+    "phap_the_song_tu": {
+      "profession_id": "phap_the_song_tu",
+      "dao": "hon_nguyen",
+      "name": "Pháp Thể Song Tu",
+      "ratios": {
+        "hp": 1.0,
+        "atk": 1.0,
+        "def": 1.0,
+        "attack_speed": 1.0
+      },
+      "weights": {
+        "atk": 33.3334,
+        "hp": 33.3333,
+        "def": 33.3333,
+        "attack_speed": 0
+      },
+      "base": {
+        "hp": 580.8,
+        "atk": 33.0,
+        "def": 13.2,
+        "move_speed": 290.0,
+        "attack_speed": 100.0,
+        "attack_range": 350.0,
+        "crit_rate": 0.08,
+        "crit_damage": 1.5,
+        "regen_percent_per_10s": 0.015,
+        "element_resist_pct": 0.0
+      },
+      "growth": {
+        "hp": 261.36,
+        "atk": 18.3749,
+        "def": 2.97,
+        "move_speed": 0.58,
+        "attack_speed": 1.0,
+        "attack_range": 0.0,
+        "crit_rate": 0.004,
+        "crit_damage": 0.008,
+        "regen_percent_per_10s": 0.001,
+        "element_resist_pct": 0.0
+      }
+    }
+  },
+  "p1_2_creep_professions_8": {
+    "balanced": {
+      "dao": "creep",
+      "name": "Balanced",
+      "weights": {
+        "atk": 40,
+        "hp": 30,
+        "def": 30,
+        "attack_speed": 0
+      }
+    },
+    "tanker": {
+      "dao": "creep",
+      "name": "Tanker",
+      "weights": {
+        "atk": 20,
+        "hp": 45,
+        "def": 35,
+        "attack_speed": 0
+      }
+    },
+    "warrior": {
+      "dao": "creep",
+      "name": "Warrior",
+      "weights": {
+        "atk": 60,
+        "hp": 20,
+        "def": 20,
+        "attack_speed": 0
+      }
+    },
+    "ranger": {
+      "dao": "creep",
+      "name": "Ranger",
+      "weights": {
+        "atk": 65,
+        "hp": 0,
+        "def": 0,
+        "attack_speed": 35
+      }
+    },
+    "mage": {
+      "dao": "creep",
+      "name": "Mage",
+      "weights": {
+        "atk": 100,
+        "hp": 0,
+        "def": 0,
+        "attack_speed": 0
+      }
+    },
+    "assassin": {
+      "dao": "creep",
+      "name": "Assassin",
+      "weights": {
+        "atk": 40,
+        "hp": 0,
+        "def": 0,
+        "attack_speed": 60
+      }
+    },
+    "summoner": {
+      "dao": "creep",
+      "name": "Summoner",
+      "weights": {
+        "atk": 50,
+        "hp": 35,
+        "def": 15,
+        "attack_speed": 0
+      }
+    },
+    "support": {
+      "dao": "creep",
+      "name": "Support",
+      "weights": {
+        "atk": 30,
+        "hp": 40,
+        "def": 30,
+        "attack_speed": 0
+      }
+    }
+  },
+  "p1_3_calibrated_heroes": {
+    "hero_1": {
+      "id": "hero_1",
+      "profession_id": "truong_sinh",
+      "dao": "luyen_khi",
+      "attributes": {
+        "hp": 871.2,
+        "atk": 26.4,
+        "def": 9.24,
+        "luck": 0.0,
+        "crit_rate": 0.06,
+        "move_speed": 280.0,
+        "crit_damage": 1.5,
+        "attack_range": 350.0,
+        "attack_speed": 100.0,
+        "regen_percent_per_10s": 0.03,
+        "element_resist_pct": 0.0
+      },
+      "level_up_stats": {
+        "hp": 392.04,
+        "atk": 14.6999,
+        "def": 2.079,
+        "luck": 0.0,
+        "crit_rate": 0.004,
+        "move_speed": 0.56,
+        "crit_damage": 0.0075,
+        "attack_range": 0.0,
+        "attack_speed": 1.0,
+        "regen_percent_per_10s": 0.001,
+        "element_resist_pct": 0.0
+      },
+      "curve_error_scan_1_99": {
+        "hp": {
+          "max_err_pct": 0.0,
+          "worst_level": 1
+        },
+        "atk": {
+          "max_err_pct": 2.5702,
+          "worst_level": 2
+        },
+        "def": {
+          "max_err_pct": 0.0006,
+          "worst_level": 4
+        },
+        "attack_speed": {
+          "max_err_pct": 0.0,
+          "worst_level": 1
+        }
+      }
+    },
+    "hero_2": {
+      "id": "hero_2",
+      "profession_id": "kiem_tu",
+      "dao": "luyen_khi",
+      "attributes": {
+        "hp": 435.6,
+        "atk": 44.55,
+        "def": 9.24,
+        "luck": 0.0,
+        "crit_rate": 0.12,
+        "move_speed": 295.0,
+        "crit_damage": 1.52,
+        "attack_range": 450.0,
+        "attack_speed": 120.0,
+        "regen_percent_per_10s": 0.01,
+        "element_resist_pct": 0.0
+      },
+      "level_up_stats": {
+        "hp": 196.02,
+        "atk": 24.8061,
+        "def": 2.079,
+        "luck": 0.0,
+        "crit_rate": 0.0033,
+        "move_speed": 0.59,
+        "crit_damage": 0.01,
+        "attack_range": 0.0,
+        "attack_speed": 1.2,
+        "regen_percent_per_10s": 0.0008,
+        "element_resist_pct": 0.0
+      },
+      "curve_error_scan_1_99": {
+        "hp": {
+          "max_err_pct": 0.0,
+          "worst_level": 1
+        },
+        "atk": {
+          "max_err_pct": 2.5703,
+          "worst_level": 2
+        },
+        "def": {
+          "max_err_pct": 0.0006,
+          "worst_level": 4
+        },
+        "attack_speed": {
+          "max_err_pct": 0.0,
+          "worst_level": 1
+        }
+      }
+    },
+    "hero_3": {
+      "id": "hero_3",
+      "profession_id": "cuong_thu",
+      "dao": "luyen_the",
+      "attributes": {
+        "hp": 464.64,
+        "atk": 23.1,
+        "def": 19.8,
+        "luck": 0.0,
+        "crit_rate": 0.08,
+        "move_speed": 290.0,
+        "crit_damage": 1.5,
+        "attack_range": 250.0,
+        "attack_speed": 100.0,
+        "element_resist_pct": 15.0,
+        "regen_percent_per_10s": 0.015
+      },
+      "level_up_stats": {
+        "hp": 209.088,
+        "atk": 12.8624,
+        "def": 4.455,
+        "luck": 0.0,
+        "crit_rate": 0.004,
+        "move_speed": 0.58,
+        "crit_damage": 0.0065,
+        "attack_range": 0.0,
+        "attack_speed": 1.0,
+        "regen_percent_per_10s": 0.001,
+        "element_resist_pct": 0.0
+      },
+      "curve_error_scan_1_99": {
+        "hp": {
+          "max_err_pct": 0.0,
+          "worst_level": 1
+        },
+        "atk": {
+          "max_err_pct": 2.5703,
+          "worst_level": 2
+        },
+        "def": {
+          "max_err_pct": 0.0003,
+          "worst_level": 4
+        },
+        "attack_speed": {
+          "max_err_pct": 0.0,
+          "worst_level": 1
+        }
+      }
+    },
+    "hero_4": {
+      "id": "hero_4",
+      "profession_id": "hon_su",
+      "dao": "luyen_hon",
+      "attributes": {
+        "hp": 464.64,
+        "atk": 28.05,
+        "def": 9.9,
+        "luck": 0.0,
+        "crit_rate": 0.16,
+        "move_speed": 335.0,
+        "crit_damage": 1.55,
+        "attack_range": 400.0,
+        "attack_speed": 160.0,
+        "regen_percent_per_10s": 0.012,
+        "element_resist_pct": 0.0
+      },
+      "level_up_stats": {
+        "hp": 209.088,
+        "atk": 15.6187,
+        "def": 2.2275,
+        "luck": 0.0,
+        "crit_rate": 0.005,
+        "move_speed": 1.005,
+        "crit_damage": 0.0085,
+        "attack_range": 0.0,
+        "attack_speed": 1.6,
+        "regen_percent_per_10s": 0.0008,
+        "element_resist_pct": 0.0
+      },
+      "curve_error_scan_1_99": {
+        "hp": {
+          "max_err_pct": 0.0,
+          "worst_level": 1
+        },
+        "atk": {
+          "max_err_pct": 2.5704,
+          "worst_level": 2
+        },
+        "def": {
+          "max_err_pct": 0.0001,
+          "worst_level": 27
+        },
+        "attack_speed": {
+          "max_err_pct": 0.0,
+          "worst_level": 1
+        }
+      }
+    },
+    "hero_5": {
+      "id": "hero_5",
+      "profession_id": "phap_the_song_tu",
+      "dao": "hon_nguyen",
+      "attributes": {
+        "hp": 580.8,
+        "atk": 33.0,
+        "def": 13.2,
+        "luck": 0.0,
+        "crit_rate": 0.08,
+        "move_speed": 285.0,
+        "crit_damage": 1.5,
+        "attack_range": 350.0,
+        "attack_speed": 100.0,
+        "regen_percent_per_10s": 0.02,
+        "element_resist_pct": 0.0
+      },
+      "level_up_stats": {
+        "hp": 261.36,
+        "atk": 18.3749,
+        "def": 2.97,
+        "luck": 0.0,
+        "crit_rate": 0.004,
+        "move_speed": 0.57,
+        "crit_damage": 0.008,
+        "attack_range": 0.0,
+        "attack_speed": 1.0,
+        "regen_percent_per_10s": 0.001,
+        "element_resist_pct": 0.0
+      },
+      "curve_error_scan_1_99": {
+        "hp": {
+          "max_err_pct": 0.0,
+          "worst_level": 1
+        },
+        "atk": {
+          "max_err_pct": 2.5703,
+          "worst_level": 2
+        },
+        "def": {
+          "max_err_pct": 0.0,
+          "worst_level": 1
+        },
+        "attack_speed": {
+          "max_err_pct": 0.0,
+          "worst_level": 1
+        }
+      }
+    }
+  },
+  "p1_4_hero_damage_calibration": {
+    "hero_1": {
+      "profession_id": "truong_sinh",
+      "target_ratio": 0.8,
+      "target_dps_lv60": 2118.5885,
+      "fixed_dps_lv60": 573.9991,
+      "unscaled_skill_dps_lv60": 1439.5166,
+      "damage_pct_multiplier": 1.073,
+      "post_dps_lv60": 2118.6004,
+      "post_ratio_vs_median": 0.8,
+      "deviation_pct_from_target": 0.0006
+    },
+    "hero_2": {
+      "profession_id": "kiem_tu",
+      "target_ratio": 1.2,
+      "target_dps_lv60": 3177.8827,
+      "fixed_dps_lv60": 1226.2718,
+      "unscaled_skill_dps_lv60": 1018.5076,
+      "damage_pct_multiplier": 1.9161,
+      "post_dps_lv60": 3177.8342,
+      "post_ratio_vs_median": 1.2,
+      "deviation_pct_from_target": -0.0015
+    },
+    "hero_3": {
+      "profession_id": "cuong_thu",
+      "target_ratio": 0.85,
+      "target_dps_lv60": 2251.0003,
+      "fixed_dps_lv60": 502.3296,
+      "unscaled_skill_dps_lv60": 2499.5889,
+      "damage_pct_multiplier": 0.6996,
+      "post_dps_lv60": 2251.042,
+      "post_ratio_vs_median": 0.85,
+      "deviation_pct_from_target": 0.0019
+    },
+    "hero_4": {
+      "profession_id": "hon_su",
+      "target_ratio": 1.1,
+      "target_dps_lv60": 2913.0592,
+      "fixed_dps_lv60": 1127.9747,
+      "unscaled_skill_dps_lv60": 2133.9699,
+      "damage_pct_multiplier": 0.8365,
+      "post_dps_lv60": 2913.0406,
+      "post_ratio_vs_median": 1.1,
+      "deviation_pct_from_target": -0.0006
+    },
+    "hero_5": {
+      "profession_id": "phap_the_song_tu",
+      "target_ratio": 1.0,
+      "target_dps_lv60": 2648.2356,
+      "fixed_dps_lv60": 1297.8261,
+      "unscaled_skill_dps_lv60": 2027.9023,
+      "damage_pct_multiplier": 0.6659,
+      "post_dps_lv60": 2648.2062,
+      "post_ratio_vs_median": 1.0,
+      "deviation_pct_from_target": -0.0011
+    }
+  },
+  "p1_5_combined_by_level": {
+    "1": {
+      "hero_1": {
+        "single_dps": 95.3044,
+        "multi_dps": 204.9291,
+        "ratio_vs_median": 0.7592,
+        "target_ratio": 0.8,
+        "dps_dev_from_target_pct": -5.1037,
+        "dps_vs_old_pct": 9.5508,
+        "boss_ttk_sec": 76.177,
+        "survival_balanced_sec": 28.2648,
+        "survival_heavy_sec": 23.0158,
+        "survival_pierce_sec": 26.5869,
+        "surv_vs_old_pct": 35.4619,
+        "ehp": 951.6989,
+        "breakdown": {
+          "basic_dps": 18.0478,
+          "scaled_skill_dps": 77.2566,
+          "dot_dps": 0.0,
+          "burst_5s": 548.0002
+        }
+      },
+      "hero_2": {
+        "single_dps": 135.2919,
+        "multi_dps": 245.1037,
+        "ratio_vs_median": 1.0777,
+        "target_ratio": 1.2,
+        "dps_dev_from_target_pct": -10.1916,
+        "dps_vs_old_pct": 51.9372,
+        "boss_ttk_sec": 53.6617,
+        "survival_balanced_sec": 13.1997,
+        "survival_heavy_sec": 10.8817,
+        "survival_pierce_sec": 12.4649,
+        "surv_vs_old_pct": -6.1428,
+        "ehp": 475.8494,
+        "breakdown": {
+          "basic_dps": 37.6964,
+          "scaled_skill_dps": 87.43,
+          "dot_dps": 10.1655,
+          "burst_5s": 777.9284
+        }
+      },
+      "hero_3": {
+        "single_dps": 103.8258,
+        "multi_dps": 275.6348,
+        "ratio_vs_median": 0.8271,
+        "target_ratio": 0.85,
+        "dps_dev_from_target_pct": -2.7,
+        "dps_vs_old_pct": -32.7248,
+        "boss_ttk_sec": 69.9248,
+        "survival_balanced_sec": 32.0232,
+        "survival_heavy_sec": 23.6927,
+        "survival_pierce_sec": 26.8603,
+        "surv_vs_old_pct": -31.9401,
+        "ehp": 732.4194,
+        "breakdown": {
+          "basic_dps": 15.9451,
+          "scaled_skill_dps": 87.8806,
+          "dot_dps": 0.0,
+          "burst_5s": 596.9981
+        }
+      },
+      "hero_4": {
+        "single_dps": 117.4872,
+        "multi_dps": 221.5383,
+        "ratio_vs_median": 0.9359,
+        "target_ratio": 1.1,
+        "dps_dev_from_target_pct": -14.9206,
+        "dps_vs_old_pct": -6.4127,
+        "boss_ttk_sec": 61.794,
+        "survival_balanced_sec": 16.5576,
+        "survival_heavy_sec": 13.6266,
+        "survival_pierce_sec": 15.57,
+        "surv_vs_old_pct": -3.1816,
+        "ehp": 593.0005,
+        "breakdown": {
+          "basic_dps": 32.4089,
+          "scaled_skill_dps": 71.863,
+          "dot_dps": 13.2153,
+          "burst_5s": 675.5514
+        }
+      },
+      "hero_5": {
+        "single_dps": 124.5512,
+        "multi_dps": 218.4622,
+        "ratio_vs_median": 0.9921,
+        "target_ratio": 1.0,
+        "dps_dev_from_target_pct": -0.7857,
+        "dps_vs_old_pct": -17.9015,
+        "boss_ttk_sec": 58.2893,
+        "survival_balanced_sec": 26.6272,
+        "survival_heavy_sec": 20.2211,
+        "survival_pierce_sec": 23.7463,
+        "surv_vs_old_pct": -12.5983,
+        "ehp": 657.4656,
+        "breakdown": {
+          "basic_dps": 22.7788,
+          "scaled_skill_dps": 66.7282,
+          "dot_dps": 0.0,
+          "burst_5s": 716.1693
+        }
+      }
+    },
+    "10": {
+      "hero_1": {
+        "single_dps": 499.1586,
+        "multi_dps": 1063.0117,
+        "ratio_vs_median": 0.862,
+        "target_ratio": 0.8,
+        "dps_dev_from_target_pct": 7.7493,
+        "dps_vs_old_pct": 13.6698,
+        "boss_ttk_sec": 90.5322,
+        "survival_balanced_sec": 27.252,
+        "survival_heavy_sec": 21.7721,
+        "survival_pierce_sec": 22.9269,
+        "surv_vs_old_pct": 28.1548,
+        "ehp": 5897.8225,
+        "breakdown": {
+          "basic_dps": 101.7907,
+          "scaled_skill_dps": 397.3679,
+          "dot_dps": 0.0,
+          "burst_5s": 2870.1618
+        }
+      },
+      "hero_2": {
+        "single_dps": 715.6092,
+        "multi_dps": 1279.4329,
+        "ratio_vs_median": 1.2358,
+        "target_ratio": 1.2,
+        "dps_dev_from_target_pct": 2.9818,
+        "dps_vs_old_pct": 40.5132,
+        "boss_ttk_sec": 63.1489,
+        "survival_balanced_sec": 12.5835,
+        "survival_heavy_sec": 10.2103,
+        "survival_pierce_sec": 10.7165,
+        "surv_vs_old_pct": 3.2738,
+        "ehp": 2948.9112,
+        "breakdown": {
+          "basic_dps": 213.3269,
+          "scaled_skill_dps": 451.2101,
+          "dot_dps": 51.0722,
+          "burst_5s": 4114.7527
+        }
+      },
+      "hero_3": {
+        "single_dps": 542.3845,
+        "multi_dps": 1427.2386,
+        "ratio_vs_median": 0.9366,
+        "target_ratio": 0.85,
+        "dps_dev_from_target_pct": 10.1931,
+        "dps_vs_old_pct": -36.0306,
+        "boss_ttk_sec": 83.3172,
+        "survival_balanced_sec": 37.7235,
+        "survival_heavy_sec": 26.3742,
+        "survival_pierce_sec": 23.959,
+        "surv_vs_old_pct": -38.6472,
+        "ehp": 5198.9468,
+        "breakdown": {
+          "basic_dps": 89.9372,
+          "scaled_skill_dps": 452.4472,
+          "dot_dps": 0.0,
+          "burst_5s": 3118.7107
+        }
+      },
+      "hero_4": {
+        "single_dps": 626.0368,
+        "multi_dps": 1163.3864,
+        "ratio_vs_median": 1.0811,
+        "target_ratio": 1.1,
+        "dps_dev_from_target_pct": -1.7182,
+        "dps_vs_old_pct": 8.11,
+        "boss_ttk_sec": 72.1842,
+        "survival_balanced_sec": 15.9769,
+        "survival_heavy_sec": 12.9255,
+        "survival_pierce_sec": 13.459,
+        "surv_vs_old_pct": 6.6627,
+        "ehp": 3711.322,
+        "breakdown": {
+          "basic_dps": 185.1805,
+          "scaled_skill_dps": 374.4618,
+          "dot_dps": 66.3945,
+          "burst_5s": 3599.7116
+        }
+      },
+      "hero_5": {
+        "single_dps": 649.5352,
+        "multi_dps": 1135.2365,
+        "ratio_vs_median": 1.1217,
+        "target_ratio": 1.0,
+        "dps_dev_from_target_pct": 12.1679,
+        "dps_vs_old_pct": -20.8052,
+        "boss_ttk_sec": 69.5727,
+        "survival_balanced_sec": 27.281,
+        "survival_heavy_sec": 20.0913,
+        "survival_pierce_sec": 20.1302,
+        "surv_vs_old_pct": -29.0452,
+        "ehp": 4309.5493,
+        "breakdown": {
+          "basic_dps": 128.671,
+          "scaled_skill_dps": 343.7418,
+          "dot_dps": 0.0,
+          "burst_5s": 3734.8272
+        }
+      }
+    },
+    "30": {
+      "hero_1": {
+        "single_dps": 1165.6477,
+        "multi_dps": 2436.1574,
+        "ratio_vs_median": 0.8459,
+        "target_ratio": 0.8,
+        "dps_dev_from_target_pct": 5.7412,
+        "dps_vs_old_pct": 13.7141,
+        "boss_ttk_sec": 116.837,
+        "survival_balanced_sec": 26.3338,
+        "survival_heavy_sec": 20.3589,
+        "survival_pierce_sec": 18.1706,
+        "surv_vs_old_pct": 18.5705,
+        "ehp": 23533.5052,
+        "breakdown": {
+          "basic_dps": 270.2733,
+          "scaled_skill_dps": 895.3744,
+          "dot_dps": 0.0,
+          "burst_5s": 6702.4743
+        }
+      },
+      "hero_2": {
+        "single_dps": 1703.2092,
+        "multi_dps": 2966.4142,
+        "ratio_vs_median": 1.236,
+        "target_ratio": 1.2,
+        "dps_dev_from_target_pct": 3.0039,
+        "dps_vs_old_pct": 37.3754,
+        "boss_ttk_sec": 79.9612,
+        "survival_balanced_sec": 11.8444,
+        "survival_heavy_sec": 9.3705,
+        "survival_pierce_sec": 8.4354,
+        "surv_vs_old_pct": 13.8075,
+        "ehp": 11766.7526,
+        "breakdown": {
+          "basic_dps": 570.8413,
+          "scaled_skill_dps": 1024.6252,
+          "dot_dps": 107.7428,
+          "burst_5s": 9793.4532
+        }
+      },
+      "hero_3": {
+        "single_dps": 1257.5134,
+        "multi_dps": 3252.1526,
+        "ratio_vs_median": 0.9126,
+        "target_ratio": 0.85,
+        "dps_dev_from_target_pct": 7.3645,
+        "dps_vs_old_pct": -36.1547,
+        "boss_ttk_sec": 108.3016,
+        "survival_balanced_sec": 49.1315,
+        "survival_heavy_sec": 31.2037,
+        "survival_pierce_sec": 20.609,
+        "surv_vs_old_pct": -50.5385,
+        "ehp": 24644.3609,
+        "breakdown": {
+          "basic_dps": 238.3086,
+          "scaled_skill_dps": 1019.2049,
+          "dot_dps": 0.0,
+          "burst_5s": 7230.7021
+        }
+      },
+      "hero_4": {
+        "single_dps": 1517.2498,
+        "multi_dps": 2738.0174,
+        "ratio_vs_median": 1.1011,
+        "target_ratio": 1.1,
+        "dps_dev_from_target_pct": 0.0994,
+        "dps_vs_old_pct": 10.1093,
+        "boss_ttk_sec": 89.7616,
+        "survival_balanced_sec": 15.3365,
+        "survival_heavy_sec": 12.0752,
+        "survival_pierce_sec": 10.7051,
+        "surv_vs_old_pct": 15.8197,
+        "ehp": 15024.0244,
+        "breakdown": {
+          "basic_dps": 507.0546,
+          "scaled_skill_dps": 870.1282,
+          "dot_dps": 140.067,
+          "burst_5s": 8724.1863
+        }
+      },
+      "hero_5": {
+        "single_dps": 1492.6546,
+        "multi_dps": 2611.1756,
+        "ratio_vs_median": 1.0832,
+        "target_ratio": 1.0,
+        "dps_dev_from_target_pct": 8.3244,
+        "dps_vs_old_pct": -20.6716,
+        "boss_ttk_sec": 91.2406,
+        "survival_balanced_sec": 28.8554,
+        "survival_heavy_sec": 20.235,
+        "survival_pierce_sec": 15.8794,
+        "surv_vs_old_pct": -40.7673,
+        "ehp": 18585.1763,
+        "breakdown": {
+          "basic_dps": 342.999,
+          "scaled_skill_dps": 777.6087,
+          "dot_dps": 0.0,
+          "burst_5s": 8582.7641
+        }
+      }
+    },
+    "60": {
+      "hero_1": {
+        "single_dps": 2118.6004,
+        "multi_dps": 4310.3436,
+        "ratio_vs_median": 0.8,
+        "target_ratio": 0.8,
+        "dps_dev_from_target_pct": 0.0006,
+        "dps_vs_old_pct": 12.6073,
+        "boss_ttk_sec": 141.5992,
+        "survival_balanced_sec": 26.3839,
+        "survival_heavy_sec": 19.6295,
+        "survival_pierce_sec": 14.4747,
+        "surv_vs_old_pct": 10.8809,
+        "ehp": 76073.7644,
+        "breakdown": {
+          "basic_dps": 573.9991,
+          "scaled_skill_dps": 1544.6013,
+          "dot_dps": 0.0,
+          "burst_5s": 12181.9522
+        }
+      },
+      "hero_2": {
+        "single_dps": 3177.8342,
+        "multi_dps": 5331.3604,
+        "ratio_vs_median": 1.2,
+        "target_ratio": 1.2,
+        "dps_dev_from_target_pct": -0.0015,
+        "dps_vs_old_pct": 34.0367,
+        "boss_ttk_sec": 94.4015,
+        "survival_balanced_sec": 11.3787,
+        "survival_heavy_sec": 8.7744,
+        "survival_pierce_sec": 6.6555,
+        "surv_vs_old_pct": 25.0324,
+        "ehp": 38036.8822,
+        "breakdown": {
+          "basic_dps": 1226.2718,
+          "scaled_skill_dps": 1787.8873,
+          "dot_dps": 163.6751,
+          "burst_5s": 18272.5468
+        }
+      },
+      "hero_3": {
+        "single_dps": 2251.042,
+        "multi_dps": 5676.1038,
+        "ratio_vs_median": 0.85,
+        "target_ratio": 0.85,
+        "dps_dev_from_target_pct": 0.0019,
+        "dps_vs_old_pct": -36.1888,
+        "boss_ttk_sec": 133.2681,
+        "survival_balanced_sec": 68.4113,
+        "survival_heavy_sec": 37.8901,
+        "survival_pierce_sec": 18.4261,
+        "surv_vs_old_pct": -69.6455,
+        "ehp": 90918.3323,
+        "breakdown": {
+          "basic_dps": 502.3296,
+          "scaled_skill_dps": 1748.7124,
+          "dot_dps": 0.0,
+          "burst_5s": 12943.4914
+        }
+      },
+      "hero_4": {
+        "single_dps": 2913.0406,
+        "multi_dps": 5039.891,
+        "ratio_vs_median": 1.1,
+        "target_ratio": 1.1,
+        "dps_dev_from_target_pct": -0.0006,
+        "dps_vs_old_pct": 9.9993,
+        "boss_ttk_sec": 102.9825,
+        "survival_balanced_sec": 15.0456,
+        "survival_heavy_sec": 11.5213,
+        "survival_pierce_sec": 8.5581,
+        "surv_vs_old_pct": 24.9842,
+        "ehp": 49187.0312,
+        "breakdown": {
+          "basic_dps": 1127.9747,
+          "scaled_skill_dps": 1572.2862,
+          "dot_dps": 212.7797,
+          "burst_5s": 16749.9834
+        }
+      },
+      "hero_5": {
+        "single_dps": 2648.2062,
+        "multi_dps": 4645.5218,
+        "ratio_vs_median": 1.0,
+        "target_ratio": 1.0,
+        "dps_dev_from_target_pct": -0.0011,
+        "dps_vs_old_pct": -20.3571,
+        "boss_ttk_sec": 113.2813,
+        "survival_balanced_sec": 31.59,
+        "survival_heavy_sec": 20.9425,
+        "survival_pierce_sec": 12.905,
+        "surv_vs_old_pct": -51.5604,
+        "ehp": 64087.0479,
+        "breakdown": {
+          "basic_dps": 733.3041,
+          "scaled_skill_dps": 1350.3801,
+          "dot_dps": 0.0,
+          "burst_5s": 15227.1857
+        }
+      }
+    },
+    "99": {
+      "hero_1": {
+        "single_dps": 3888.4816,
+        "multi_dps": 7661.1159,
+        "ratio_vs_median": 0.7457,
+        "target_ratio": 0.8,
+        "dps_dev_from_target_pct": -6.7875,
+        "dps_vs_old_pct": 11.1464,
+        "boss_ttk_sec": 152.9735,
+        "survival_balanced_sec": 27.5847,
+        "survival_heavy_sec": 19.653,
+        "survival_pierce_sec": 11.9387,
+        "surv_vs_old_pct": 5.1691,
+        "ehp": 238025.3693,
+        "breakdown": {
+          "basic_dps": 1229.7688,
+          "scaled_skill_dps": 2658.7128,
+          "dot_dps": 0.0,
+          "burst_5s": 22358.7691
+        }
+      },
+      "hero_2": {
+        "single_dps": 6009.4811,
+        "multi_dps": 9651.3995,
+        "ratio_vs_median": 1.1524,
+        "target_ratio": 1.2,
+        "dps_dev_from_target_pct": -3.9628,
+        "dps_vs_old_pct": 30.5973,
+        "boss_ttk_sec": 98.9827,
+        "survival_balanced_sec": 11.2027,
+        "survival_heavy_sec": 8.437,
+        "survival_pierce_sec": 5.4265,
+        "surv_vs_old_pct": 35.8134,
+        "ehp": 119012.6847,
+        "breakdown": {
+          "basic_dps": 2661.0948,
+          "scaled_skill_dps": 3117.1411,
+          "dot_dps": 231.2452,
+          "burst_5s": 34554.5165
+        }
+      },
+      "hero_3": {
+        "single_dps": 4034.0825,
+        "multi_dps": 9860.6533,
+        "ratio_vs_median": 0.7736,
+        "target_ratio": 0.85,
+        "dps_dev_from_target_pct": -8.9857,
+        "dps_vs_old_pct": -36.2033,
+        "boss_ttk_sec": 147.4523,
+        "survival_balanced_sec": 110.6804,
+        "survival_heavy_sec": 48.0437,
+        "survival_pierce_sec": 17.3098,
+        "surv_vs_old_pct": -63.1065,
+        "ehp": 311533.4527,
+        "breakdown": {
+          "basic_dps": 1061.1609,
+          "scaled_skill_dps": 2972.9216,
+          "dot_dps": 0.0,
+          "burst_5s": 23195.9742
+        }
+      },
+      "hero_4": {
+        "single_dps": 5701.5918,
+        "multi_dps": 9393.5507,
+        "ratio_vs_median": 1.0934,
+        "target_ratio": 1.1,
+        "dps_dev_from_target_pct": -0.5998,
+        "dps_vs_old_pct": 9.3403,
+        "boss_ttk_sec": 104.3278,
+        "survival_balanced_sec": 15.1295,
+        "survival_heavy_sec": 11.2817,
+        "survival_pierce_sec": 7.0788,
+        "surv_vs_old_pct": 33.5785,
+        "ehp": 155392.8415,
+        "breakdown": {
+          "basic_dps": 2547.7609,
+          "scaled_skill_dps": 2853.2093,
+          "dot_dps": 300.6216,
+          "burst_5s": 32784.1526
+        }
+      },
+      "hero_5": {
+        "single_dps": 4725.6955,
+        "multi_dps": 8315.4249,
+        "ratio_vs_median": 0.9063,
+        "target_ratio": 1.0,
+        "dps_dev_from_target_pct": -9.3746,
+        "dps_vs_old_pct": -19.9279,
+        "boss_ttk_sec": 125.8724,
+        "survival_balanced_sec": 36.0288,
+        "survival_heavy_sec": 22.3245,
+        "survival_pierce_sec": 11.0397,
+        "surv_vs_old_pct": -63.6904,
+        "ehp": 210161.0249,
+        "breakdown": {
+          "basic_dps": 1584.3962,
+          "scaled_skill_dps": 2344.1126,
+          "dot_dps": 0.0,
+          "burst_5s": 27172.7494
+        }
+      }
+    }
+  },
+  "p1_5_ablation_lv60": {
+    "hero_1": {
+      "0_old_atk_only": 1881.4062,
+      "1_scaling_only_at_S_eq_R": 1881.4062,
+      "2_base_only_atk_only": 1875.1431,
+      "3_growth_only_atk_only": 1732.432,
+      "4_combined_calibrated": 2118.6004
+    },
+    "hero_2": {
+      "0_old_atk_only": 2370.8684,
+      "1_scaling_only_at_S_eq_R": 2370.8684,
+      "2_base_only_atk_only": 2501.0739,
+      "3_growth_only_atk_only": 2466.7349,
+      "4_combined_calibrated": 3177.8342
+    },
+    "hero_3": {
+      "0_old_atk_only": 3527.657,
+      "1_scaling_only_at_S_eq_R": 3527.657,
+      "2_base_only_atk_only": 3501.188,
+      "3_growth_only_atk_only": 2279.3546,
+      "4_combined_calibrated": 2251.042
+    },
+    "hero_4": {
+      "0_old_atk_only": 2648.2356,
+      "1_scaling_only_at_S_eq_R": 2648.2356,
+      "2_base_only_atk_only": 2897.5729,
+      "3_growth_only_atk_only": 2688.126,
+      "4_combined_calibrated": 2913.0406
+    },
+    "hero_5": {
+      "0_old_atk_only": 3325.0999,
+      "1_scaling_only_at_S_eq_R": 3325.0999,
+      "2_base_only_atk_only": 3328.3186,
+      "3_growth_only_atk_only": 3323.4921,
+      "4_combined_calibrated": 2648.2062
+    }
+  },
+  "p1_5_gear_builds_lv60": {
+    "hero_1": {
+      "old_atk_gear": {
+        "dps": 2533.5522,
+        "survival_sec": 26.3839,
+        "ehp": 76073.7644
+      },
+      "optimal_hp_gear": {
+        "dps": 2551.0888,
+        "survival_sec": 40.7666,
+        "ehp": 106503.2701
+      },
+      "optimal_def_gear": {
+        "dps": 2118.6004,
+        "survival_sec": 34.8925,
+        "ehp": 94793.4592
+      },
+      "optimal_spd_gear": {
+        "dps": 2348.2,
+        "survival_sec": 26.3839,
+        "ehp": 76073.7644
+      },
+      "balanced_gear": {
+        "dps": 2393.6003,
+        "survival_sec": 32.0704,
+        "ehp": 88829.073
+      }
+    },
+    "hero_2": {
+      "old_atk_gear": {
+        "dps": 4292.843,
+        "survival_sec": 11.3787,
+        "ehp": 38036.8822
+      },
+      "optimal_hp_gear": {
+        "dps": 3177.8342,
+        "survival_sec": 16.356,
+        "ehp": 53251.6351
+      },
+      "optimal_def_gear": {
+        "dps": 3177.8342,
+        "survival_sec": 14.4094,
+        "ehp": 47396.7296
+      },
+      "optimal_spd_gear": {
+        "dps": 3824.468,
+        "survival_sec": 11.3787,
+        "ehp": 38036.8822
+      },
+      "balanced_gear": {
+        "dps": 3630.5076,
+        "survival_sec": 13.4331,
+        "ehp": 44414.5365
+      }
+    },
+    "hero_3": {
+      "old_atk_gear": {
+        "dps": 2591.8708,
+        "survival_sec": 68.4113,
+        "ehp": 90918.3323
+      },
+      "optimal_hp_gear": {
+        "dps": 2320.9904,
+        "survival_sec": 291.6468,
+        "ehp": 127285.665
+      },
+      "optimal_def_gear": {
+        "dps": 2740.6813,
+        "survival_sec": 186.5933,
+        "ehp": 119068.2582
+      },
+      "optimal_spd_gear": {
+        "dps": 2451.9738,
+        "survival_sec": 68.4113,
+        "ehp": 90918.3323
+      },
+      "balanced_gear": {
+        "dps": 2531.4025,
+        "survival_sec": 117.65,
+        "ehp": 107751.401
+      }
+    },
+    "hero_4": {
+      "old_atk_gear": {
+        "dps": 3578.4383,
+        "survival_sec": 15.0456,
+        "ehp": 49187.0312
+      },
+      "optimal_hp_gear": {
+        "dps": 2913.0406,
+        "survival_sec": 21.842,
+        "ehp": 68861.8435
+      },
+      "optimal_def_gear": {
+        "dps": 2913.0406,
+        "survival_sec": 19.279,
+        "ehp": 61609.3301
+      },
+      "optimal_spd_gear": {
+        "dps": 3864.0489,
+        "survival_sec": 15.0456,
+        "ehp": 49187.0312
+      },
+      "balanced_gear": {
+        "dps": 3328.4219,
+        "survival_sec": 17.8647,
+        "ehp": 57521.8567
+      }
+    },
+    "hero_5": {
+      "old_atk_gear": {
+        "dps": 3301.865,
+        "survival_sec": 31.59,
+        "ehp": 64087.0479
+      },
+      "optimal_hp_gear": {
+        "dps": 2828.2567,
+        "survival_sec": 63.3612,
+        "ehp": 89721.8671
+      },
+      "optimal_def_gear": {
+        "dps": 2828.2567,
+        "survival_sec": 51.1135,
+        "ehp": 81915.3343
+      },
+      "optimal_spd_gear": {
+        "dps": 2941.5278,
+        "survival_sec": 31.59,
+        "ehp": 64087.0479
+      },
+      "balanced_gear": {
+        "dps": 2993.6904,
+        "survival_sec": 42.8799,
+        "ehp": 75398.5422
+      }
+    }
+  },
+  "p1_5_song_tu_100_vs_120": {
+    "raw_skill_100_at_S_eq_R": 2045.4012,
+    "raw_skill_120_at_S_eq_R": 2454.4814,
+    "raw_skill_ratio_120_over_100": 1.2,
+    "dps_60s_100": 2648.2062,
+    "dps_60s_120": 2918.2823,
+    "total_dps_lift_pct": 10.1985,
+    "decision": "Release default = 100 (33.3334/33.3333/33.3333) hits exact 100% DPS target; 120 (40/40/40) lifts total DPS by +10.20% without trade-off -> keep 120 as opt-in experimental preset only."
+  },
+  "p1_6_seeded_winrate": {
+    "seeds": 100,
+    "trials_per_arm": 500,
+    "old_win_rate_pct": 54.0,
+    "new_win_rate_pct": 71.2,
+    "diff_pp": 17.2,
+    "ci95_pp": [
+      11.2975,
+      23.1025
+    ]
+  },
+  "p1_6_dominance_check": {
+    "top_single_dps": "hero_2",
+    "top_multi_dps": "hero_3",
+    "top_survival": "hero_3",
+    "no_dominant_hero": true
+  },
+  "p1_6_season_boss_hp_scale_invariance": {
+    "dmg_at_250m_hp": 66864.0,
+    "dmg_at_500m_hp": 66864.0,
+    "invariant": true
+  },
+  "warnings": [
+    "DUAL_GAIN_CHECK: hero_1 Lv.1 dps=+9.55% surv=+35.46%",
+    "DPS_DEV_GT_5PCT: hero_1 Lv.10 ratio=0.8620 target=0.80 dev=+7.75%",
+    "DUAL_GAIN_CHECK: hero_1 Lv.10 dps=+13.67% surv=+28.15%",
+    "DUAL_GAIN_CHECK: hero_2 Lv.10 dps=+40.51% surv=+3.27%",
+    "DPS_DEV_GT_5PCT: hero_3 Lv.10 ratio=0.9366 target=0.85 dev=+10.19%",
+    "DUAL_GAIN_CHECK: hero_4 Lv.10 dps=+8.11% surv=+6.66%",
+    "DPS_DEV_GT_5PCT: hero_5 Lv.10 ratio=1.1217 target=1.00 dev=+12.17%",
+    "DPS_DEV_GT_5PCT: hero_1 Lv.30 ratio=0.8459 target=0.80 dev=+5.74%",
+    "DUAL_GAIN_CHECK: hero_1 Lv.30 dps=+13.71% surv=+18.57%",
+    "DUAL_GAIN_CHECK: hero_2 Lv.30 dps=+37.38% surv=+13.81%",
+    "DPS_DEV_GT_5PCT: hero_3 Lv.30 ratio=0.9126 target=0.85 dev=+7.36%",
+    "DUAL_GAIN_CHECK: hero_4 Lv.30 dps=+10.11% surv=+15.82%",
+    "DPS_DEV_GT_5PCT: hero_5 Lv.30 ratio=1.0832 target=1.00 dev=+8.32%",
+    "DUAL_GAIN_CHECK: hero_1 Lv.60 dps=+12.61% surv=+10.88%",
+    "DUAL_GAIN_CHECK: hero_2 Lv.60 dps=+34.04% surv=+25.03%",
+    "DUAL_GAIN_CHECK: hero_4 Lv.60 dps=+10.00% surv=+24.98%",
+    "DPS_DEV_GT_5PCT: hero_1 Lv.99 ratio=0.7457 target=0.80 dev=-6.79%",
+    "DUAL_GAIN_CHECK: hero_1 Lv.99 dps=+11.15% surv=+5.17%",
+    "DUAL_GAIN_CHECK: hero_2 Lv.99 dps=+30.60% surv=+35.81%",
+    "DPS_DEV_GT_5PCT: hero_3 Lv.99 ratio=0.7736 target=0.85 dev=-8.99%",
+    "DUAL_GAIN_CHECK: hero_4 Lv.99 dps=+9.34% surv=+33.58%",
+    "DPS_DEV_GT_5PCT: hero_5 Lv.99 ratio=0.9063 target=1.00 dev=-9.37%"
+  ]
+}

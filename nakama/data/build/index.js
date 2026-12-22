@@ -5146,6 +5146,8 @@ function createMonetizationTables(nk, logger) {
 }
 
 var __defProp = Object.defineProperty;
+var __defProps = Object.defineProperties;
+var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
 var __getOwnPropSymbols = Object.getOwnPropertySymbols;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __propIsEnum = Object.prototype.propertyIsEnumerable;
@@ -5161,6 +5163,7 @@ var __spreadValues = (a, b) => {
     }
   return a;
 };
+var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 function seedSqlLiteral(value) {
   if (value === null || value === void 0) return "NULL";
   if (typeof value === "boolean") return value ? "TRUE" : "FALSE";
@@ -5797,22 +5800,221 @@ function applyFinalModifiersV2(evalResult, modifiers) {
   }
   return { attributes: attrs, rejected_modifiers: rejected };
 }
-function captureBossV2(catalog, characterId, level, cap, aptitude = {}) {
+const C366_PLAYABLE_DAOS = ["luyen_the", "luyen_khi", "luyen_hon", "luyen_kim", "hon_nguyen"];
+const C366_WEIGHT_KEYS = ["atk", "hp", "def", "attack_speed"];
+function roundStat4(value) {
+  if (!Number.isFinite(value)) return 0;
+  return Math.round(value * 1e4) / 1e4;
+}
+function validateWeightsC366(weights, professionId = "") {
+  if (!weights || typeof weights !== "object" || Array.isArray(weights)) {
+    return { ok: false, error: "weights must be an object" };
+  }
+  const norm = { atk: 0, hp: 0, def: 0, attack_speed: 0 };
+  let sum = 0;
+  for (const k of C366_WEIGHT_KEYS) {
+    const raw = weights[k] === void 0 ? 0 : Number(weights[k]);
+    if (!Number.isFinite(raw) || raw < 0 || raw > 120) {
+      return { ok: false, error: `Invalid weight for ${k}` };
+    }
+    if (Math.abs(roundStat4(raw) - raw) > 1e-9) {
+      return { ok: false, error: `Weight ${k} exceeds 4 decimal places` };
+    }
+    norm[k] = roundStat4(raw);
+    sum += norm[k];
+  }
+  const roundedSum = roundStat4(sum);
+  if (roundedSum === 100) return { ok: true, normalized: norm };
+  if (professionId === "phap_the_song_tu" && roundedSum === 120) return { ok: true, normalized: norm };
+  return { ok: false, error: `Weight sum must be 100 (or 120 for phap_the_song_tu), got ${roundedSum}` };
+}
+function isProfessionAllowedForRoleC366(catalog, professionId, roleId) {
   var _a;
+  const prof = (_a = catalog == null ? void 0 : catalog.professions) == null ? void 0 : _a[professionId];
+  if (!prof || typeof prof !== "object") return false;
+  const dao = String(prof.dao || "");
+  if (roleId === "creep") return dao === "creep";
+  if (roleId === "hero" || roleId === "boss" || roleId === "special_boss" || roleId === "season_boss") {
+    return C366_PLAYABLE_DAOS.indexOf(dao) >= 0;
+  }
+  return false;
+}
+function stripMatchHpScaleC366(stats, matchHpScale = 1) {
+  const out = Object.assign({}, stats);
+  if (Number.isFinite(matchHpScale) && matchHpScale > 0 && matchHpScale !== 1 && Number.isFinite(out.hp)) {
+    out.hp = roundStat4(out.hp / matchHpScale);
+  }
+  return out;
+}
+function resolveScalingC366(catalog, params) {
+  var _a, _b, _c, _d, _e, _f;
+  if (!catalog || typeof catalog !== "object") return null;
+  const scalingCfg = catalog.skill_scaling;
+  if (!scalingCfg || typeof scalingCfg !== "object") return null;
+  const role = String(params.role || "hero");
+  const charId = String(params.characterId || "");
+  const ch = (_a = catalog.characters) == null ? void 0 : _a[charId];
+  const profId = String(params.professionId || (ch == null ? void 0 : ch.profession_id) || "");
+  if (!profId || !isProfessionAllowedForRoleC366(catalog, profId, role)) return null;
+  const prof = catalog.professions[profId];
+  const profWeightEntry = (_b = scalingCfg.profession_weights) == null ? void 0 : _b[profId];
+  if (!profWeightEntry || !profWeightEntry.weights) return null;
+  const level = Math.max(1, Math.floor(Number(params.level || 1)));
+  const skillCfg = params.skillConfig && typeof params.skillConfig === "object" ? params.skillConfig : null;
+  const charOv = params.characterOverride && typeof params.characterOverride === "object" ? params.characterOverride : null;
+  let mode = String(scalingCfg.default_mode || "atk_only");
+  if ((charOv == null ? void 0 : charOv.mode) === "weighted" || (charOv == null ? void 0 : charOv.mode) === "atk_only") mode = charOv.mode;
+  if ((skillCfg == null ? void 0 : skillCfg.mode) === "weighted" || (skillCfg == null ? void 0 : skillCfg.mode) === "atk_only") mode = skillCfg.mode;
+  let overrideSource = "profession";
+  let weights = profWeightEntry.weights;
+  if (profId === "phap_the_song_tu" && (params.useExperimental120 === true || scalingCfg.song_tu_active_preset === "120") && profWeightEntry.experimental_120_weights) {
+    weights = profWeightEntry.experimental_120_weights;
+    overrideSource = "profession_experimental_120";
+  }
+  if ((charOv == null ? void 0 : charOv.weights) && (!charOv.profession_id || charOv.profession_id === profId)) {
+    weights = charOv.weights;
+    overrideSource = "character";
+  }
+  if (skillCfg) {
+    const lvlKey = String(params.skillLevel || "");
+    const perLevel = (_c = skillCfg.per_level_overrides) == null ? void 0 : _c[lvlKey];
+    const effOv = params.effectId && ((_d = perLevel == null ? void 0 : perLevel.effects) == null ? void 0 : _d[params.effectId]);
+    if ((effOv == null ? void 0 : effOv.weights) && (!effOv.profession_id || effOv.profession_id === profId)) {
+      weights = effOv.weights;
+      overrideSource = "skill_effect";
+    } else if ((perLevel == null ? void 0 : perLevel.weights) && (!perLevel.profession_id || perLevel.profession_id === profId)) {
+      weights = perLevel.weights;
+      overrideSource = "skill_level";
+    } else if (skillCfg.weights_override && (!skillCfg.profession_id || skillCfg.profession_id === profId)) {
+      weights = skillCfg.weights_override;
+      overrideSource = "skill";
+    }
+  }
+  const wCheck = validateWeightsC366(weights, profId);
+  if (!wCheck.ok || !wCheck.normalized) return null;
+  let reference = null;
+  let budgetAtk = 0;
+  if (params.referenceOverride) {
+    reference = {
+      atk: Number(params.referenceOverride.atk),
+      hp: Number(params.referenceOverride.hp),
+      def: Number(params.referenceOverride.def),
+      attack_speed: Number(params.referenceOverride.attack_speed)
+    };
+    budgetAtk = Number(params.budgetAtkOverride || reference.atk);
+  } else if (role === "hero" && ((_e = scalingCfg.hero_reference_curves) == null ? void 0 : _e[charId])) {
+    const curve = scalingCfg.hero_reference_curves[charId];
+    const cap = Number(curve.cap_level || 99);
+    const clampedLv = Math.max(1, Math.min(cap, level));
+    reference = {};
+    for (const k of C366_WEIGHT_KEYS) {
+      const bands = ((_f = curve.balance_stats) == null ? void 0 : _f[k]) || [{ from_level: 1, to_level: cap, factor: 1 }];
+      const fac = cumulativeV2(bands, clampedLv, cap);
+      if (fac < 0) return null;
+      reference[k] = roundStat4(Number(curve.base[k] || 0) + Number(curve.growth[k] || 0) * fac);
+    }
+    const bCurve = curve.budget_atk_curve;
+    if (bCurve) {
+      const bCap = Number(bCurve.cap_level || cap);
+      const bFac = cumulativeV2(bCurve.balance_bands || [{ from_level: 1, to_level: bCap, factor: 1 }], Math.min(bCap, clampedLv), bCap);
+      if (bFac < 0) return null;
+      budgetAtk = roundStat4(Number(bCurve.base || 0) + Number(bCurve.growth || 0) * bFac);
+    } else {
+      budgetAtk = reference.atk;
+    }
+  } else if (ch) {
+    const evalChar = Object.assign({}, ch, { profession_id: profId });
+    const cap = Number(catalog.cap_level || 200);
+    const ev = evaluateCharacterV2(catalog, evalChar, role, Math.min(cap, level), cap, {}, "");
+    if (!ev) return null;
+    reference = {
+      atk: roundStat4(Number(ev.attributes.atk || 0)),
+      hp: roundStat4(Number(ev.attributes.hp || 0)),
+      def: roundStat4(Number(ev.attributes.def || 0)),
+      attack_speed: roundStat4(Number(ev.attributes.attack_speed || 100))
+    };
+    budgetAtk = Number(params.budgetAtkOverride || reference.atk);
+  }
+  if (!reference) return null;
+  if (mode === "weighted") {
+    if (!Number.isFinite(budgetAtk) || budgetAtk <= 0) return null;
+    for (const k of C366_WEIGHT_KEYS) {
+      if (wCheck.normalized[k] > 0 && (!Number.isFinite(reference[k]) || reference[k] <= 0)) return null;
+    }
+  }
+  return {
+    formula_version: 2,
+    scaling_version: Number(scalingCfg.version || 1),
+    catalog_version: Number(params.catalogVersion || 0),
+    role,
+    character_id: charId,
+    profession_id: profId,
+    dao: String(prof.dao || ""),
+    mode,
+    override_source: overrideSource,
+    weights: wCheck.normalized,
+    reference,
+    budget_atk: roundStat4(budgetAtk),
+    level
+  };
+}
+function computeSkillDamageC366(snapshot, stats, damagePct, matchHpScale = 1) {
+  if (!snapshot || typeof snapshot !== "object" || !stats || typeof stats !== "object") return null;
+  const pct = Number(damagePct);
+  if (!Number.isFinite(pct) || pct < 0) return null;
+  const effStats = stripMatchHpScaleC366(stats, matchHpScale);
+  if (snapshot.mode === "atk_only") {
+    const atk = Number(effStats.atk || 0);
+    if (!Number.isFinite(atk) || atk < 0) return null;
+    const raw = roundStat4(atk * pct / 100);
+    return { raw, parts: { atk: raw, hp: 0, def: 0, attack_speed: 0 } };
+  }
+  if (snapshot.mode !== "weighted") return null;
+  const budgetAtk = Number(snapshot.budget_atk);
+  if (!Number.isFinite(budgetAtk) || budgetAtk <= 0) return null;
+  const wCheck = validateWeightsC366(snapshot.weights, String(snapshot.profession_id || ""));
+  if (!wCheck.ok || !wCheck.normalized) return null;
+  const ref = snapshot.reference;
+  if (!ref || typeof ref !== "object") return null;
+  const base = budgetAtk * pct / 100;
+  const parts = { atk: 0, hp: 0, def: 0, attack_speed: 0 };
+  let total = 0;
+  for (const k of C366_WEIGHT_KEYS) {
+    const w = wCheck.normalized[k];
+    if (w === 0) continue;
+    const r = Number(ref[k]);
+    const s = Number(effStats[k] || 0);
+    if (!Number.isFinite(r) || r <= 0 || !Number.isFinite(s) || s < 0) return null;
+    const part = base * (w / 100) * (s / r);
+    parts[k] = roundStat4(part);
+    total += part;
+  }
+  return { raw: roundStat4(total), parts };
+}
+function captureBossV2(catalog, characterId, level, cap, aptitude = {}) {
+  var _a, _b;
   const ch = (_a = catalog == null ? void 0 : catalog.characters) == null ? void 0 : _a[characterId];
   if (!ch || !Array.isArray(ch.allowed_roles)) return null;
   const bossCapable = ch.allowed_roles.includes("boss") || ch.allowed_roles.includes("special_boss") || ch.allowed_roles.includes("season_boss");
   if (!bossCapable || !ch.allowed_roles.includes("hero")) return null;
+  const profId = String(ch.profession_id || "");
+  if (!isProfessionAllowedForRoleC366(catalog, profId, "hero")) return null;
   const evaluated = evaluateCharacterV2(catalog, ch, "hero", level, cap, aptitude, "");
   if (!evaluated) return null;
   const bossOnly = Array.isArray(ch.exclusive_boss_skills) ? ch.exclusive_boss_skills : [];
   const rawSkills = Array.isArray(ch.hero_skills) ? ch.hero_skills : [];
   const cleanSkills = rawSkills.filter((s) => !bossOnly.includes(s));
+  const prof = (_b = catalog == null ? void 0 : catalog.professions) == null ? void 0 : _b[profId];
+  const scalingSnapshot = resolveScalingC366(catalog, { role: "hero", characterId, professionId: profId, level }) || null;
   return {
     owned_hero_id: characterId,
     source_boss_id: characterId,
     role_id: "hero",
-    profession_id: String(ch.profession_id || ""),
+    profession_id: profId,
+    dao: String((prof == null ? void 0 : prof.dao) || ""),
+    scaling_version: Number((catalog == null ? void 0 : catalog.scaling_version) || 1),
+    c366_version: String((catalog == null ? void 0 : catalog.c366_version) || "0.2.0"),
+    skill_scaling: scalingSnapshot,
     level,
     aptitude: Object.assign({}, aptitude),
     skills: cleanSkills,
@@ -5821,13 +6023,17 @@ function captureBossV2(catalog, characterId, level, cap, aptitude = {}) {
     applied_player_growth_stats: evaluated.applied_player_growth_stats
   };
 }
-function changeProfessionV2(catalog, ownedState, newProfessionId, cap) {
-  var _a, _b;
+function changeProfessionV2(catalog, ownedState, newProfessionId, cap, allowSpecial = false) {
+  var _a, _b, _c;
   const prof = (_a = catalog == null ? void 0 : catalog.professions) == null ? void 0 : _a[newProfessionId];
-  if (!prof || prof.dao === "creep") return null;
+  if (!prof || prof.dao === "creep" || !isProfessionAllowedForRoleC366(catalog, newProfessionId, "hero")) return null;
   const cid = String((ownedState == null ? void 0 : ownedState.owned_hero_id) || (ownedState == null ? void 0 : ownedState.character_id) || "");
   const baseChar = (_b = catalog == null ? void 0 : catalog.characters) == null ? void 0 : _b[cid];
   if (!baseChar) return null;
+  const restricted = prof.special_restricted === true || newProfessionId === "phap_the_song_tu" && ((_c = catalog == null ? void 0 : catalog.skill_scaling) == null ? void 0 : _c.song_tu_switch_restricted) !== false;
+  if (restricted && !allowSpecial && baseChar.profession_id !== newProfessionId && (ownedState == null ? void 0 : ownedState.profession_id) !== newProfessionId) {
+    return null;
+  }
   const ch = Object.assign({}, baseChar, { profession_id: newProfessionId });
   delete ch.stat_profile_id;
   delete ch.growth_profile_id;
@@ -5836,8 +6042,14 @@ function changeProfessionV2(catalog, ownedState, newProfessionId, cap) {
   const aptitude = ownedState.aptitude || {};
   const evaluated = evaluateCharacterV2(catalog, ch, "hero", level, cap, aptitude, "");
   if (!evaluated) return null;
+  const scalingSnapshot = resolveScalingC366(catalog, { role: "hero", characterId: cid, professionId: newProfessionId, level }) || null;
   return Object.assign({}, ownedState, {
     profession_id: newProfessionId,
+    dao: String(prof.dao || ""),
+    scaling_version: Number((catalog == null ? void 0 : catalog.scaling_version) || 1),
+    c366_version: String((catalog == null ? void 0 : catalog.c366_version) || "0.2.0"),
+    scaling_override: null,
+    skill_scaling: scalingSnapshot,
     attributes: evaluated.attributes,
     applied_player_growth_stats: evaluated.applied_player_growth_stats
   });
@@ -5967,6 +6179,18 @@ function validateEnemyFrameworkCatalog(value) {
   }
   return "";
 }
+function seedWriteColumns(table) {
+  const fields = seedExtensionColumns()[table] || {};
+  if (table === "heroes") return __spreadProps(__spreadValues({}, fields), {
+    formula_version: "INT",
+    balance_stats: "JSONB",
+    combat_rates: "JSONB",
+    profession_id: "TEXT",
+    scaling_override: "JSONB"
+  });
+  if (table === "skills") return __spreadProps(__spreadValues({}, fields), { scaling_config: "JSONB" });
+  return fields;
+}
 function validateSeedRequest(data) {
   const tables = ["heroes", "enemies", "items", "skills", "stages", "stage_levels", "arcs", "cards", "effects", "talismans", "store_catalog", "content_configs", "config", "remote_settings", "spirit_roots"];
   if (tables.indexOf(data.table) < 0) return "Unknown table";
@@ -5984,13 +6208,16 @@ function validateSeedRequest(data) {
     return "";
   }
   const ids = {};
-  const extensions = seedExtensionColumns()[data.table] || {};
+  const extensions = seedWriteColumns(data.table);
   for (const row of data.rows) {
     if (!row || typeof row !== "object" || Array.isArray(row)) return "Invalid row";
     const id = data.table === "remote_settings" ? row.module + ":" + row.key : row.id;
     if (typeof id !== "string" && typeof id !== "number" || !String(id) || ids[String(id)]) return "Missing or duplicate id";
     ids[String(id)] = true;
     if (data.table === "skills" && ["neutral", "metal", "water", "wood", "fire", "earth", "thunder"].indexOf(row.element) < 0) return "Missing or invalid fixed skill element";
+    if (data.table === "heroes" && row.formula_version !== void 0) {
+      if (row.formula_version !== 2 || !row.balance_stats || !row.attributes || !(row.attributes.attack_speed >= 10) || cumulativeV2(row.balance_x, 1, 99) < 0 || ["hp", "atk", "def", "move_speed", "attack_speed"].some((k) => cumulativeV2(row.balance_stats[k], 1, 99) < 0)) return "Invalid V2 hero";
+    }
     if (data.table === "heroes" && row.balance_x !== void 0 && !validStatBalance(row.balance_x)) return "Invalid hero Balance X";
     if (data.table === "skills" && row.id === "hero_basic_attack" && row.element !== "neutral") return "Basic attack must be neutral";
     if (data.table === "store_catalog") {
@@ -6579,7 +6806,7 @@ const seedCompileRequest = (ctx, logger, nk, payload) => {
       default:
         return JSON.stringify({ error: `Unknown table: ${table}` });
     }
-    const columns = seedExtensionColumns()[table];
+    const columns = seedWriteColumns(table);
     if (columns) for (const row of rows) {
       if (table === "stages" && preservedLevelledStages.indexOf(String(row.id)) >= 0) continue;
       const fields = Object.keys(columns).filter((key) => key === "metadata" || row[key] !== void 0);
@@ -6607,7 +6834,8 @@ const seedCompileRequest = (ctx, logger, nk, payload) => {
             "createria_unlock",
             "hero_level_unlock",
             "levels",
-            "metadata"
+            "metadata",
+            "scaling_config"
           ].forEach((k) => delete value[k]);
         }
         params.push(columns[key] === "JSONB" ? JSON.stringify(value) : value);
@@ -8906,6 +9134,12 @@ function processHero(row) {
   if (row.combat_rates !== void 0 && row.combat_rates !== null) {
     row.combat_rates = parseJsonb(row.combat_rates) || {};
   }
+  if (row.profession_id !== void 0 && row.profession_id !== null) {
+    row.profession_id = String(row.profession_id);
+  }
+  if (row.scaling_override !== void 0 && row.scaling_override !== null) {
+    row.scaling_override = parseJsonb(row.scaling_override) || {};
+  }
   row.price = parseJsonb(row.price);
   row.require = parseJsonb(row.require);
   row.skill_pool = parseJsonb(row.skill_pool);
@@ -8951,6 +9185,9 @@ function processSkill(row) {
   row.vfx_frames = parseJsonb(row.vfx_frames);
   row.cast_config = parseJsonb(row.cast_config) || {};
   row.description_rows = parseJsonb(row.description_rows) || [];
+  if (row.scaling_config !== void 0 && row.scaling_config !== null) {
+    row.scaling_config = parseJsonb(row.scaling_config) || {};
+  }
   return row;
 }
 function processArc(row) {
@@ -19358,12 +19595,18 @@ function ruinsConfigArcs(config, now, ranks = {}) {
           }
         }
       }
+      if (stage.scaling_mode !== void 0 && !["weighted", "atk_only"].includes(stage.scaling_mode)) return null;
+      if ((stage.scaling_mode === "weighted" || stage.profession_id !== void 0) && !["cuong_cong", "cuong_thu", "duong_sinh", "kiem_tu", "phap_tu", "truong_sinh", "ngu_thu_su", "hon_su", "khoi_loi_su", "tran_phap_su", "phap_the_song_tu"].includes(stage.profession_id)) return null;
+      if (stage.description !== void 0 && (typeof stage.description !== "string" || stage.description.length > 2e3)) return null;
       stageIds.push(stage.id);
       stages.push(__spreadProps(__spreadValues(__spreadProps(__spreadValues({
         id: stage.id,
         display_name: stage.display_name,
         boss_id: stage.boss_id
       }, stage.formula_version === 2 ? { formula_version: 2 } : {}), {
+        profession_id: stage.profession_id,
+        scaling_mode: stage.scaling_mode,
+        description: stage.description,
         boss_elements: stage.boss_elements,
         boss_base: stage.boss_base,
         boss_growth: stage.boss_growth,
@@ -19722,6 +19965,8 @@ function startRuins(ctx, logger, nk, payload) {
     boss_id: stage.boss_id,
     boss_level: grade.boss_level,
     boss_skills: grade.skills,
+    boss_profession_id: stage.profession_id,
+    boss_scaling_mode: stage.scaling_mode,
     boss_cast_interval_ms: grade.cast_interval_ms,
     boss_skill_multipliers: bossSkillMultipliers,
     config_revision: status.config_revision,
@@ -32246,6 +32491,39 @@ function rpcAdminHeroUpdate(ctx, logger, nk, payload) {
     if (typeof req.auto_basic_attack !== "boolean") return portalError(422, "auto_basic_attack kh\xF4ng h\u1EE3p l\u1EC7.");
     nextAutoBasic = req.auto_basic_attack;
   }
+  const v2Catalog = typeof v2ReadCatalog === "function" ? v2ReadCatalog(nk) : null;
+  let nextProfessionId = existing.profession_id ? String(existing.profession_id) : null;
+  let professionChanged = false;
+  if (req.profession_id !== void 0 && req.profession_id !== null && String(req.profession_id).trim() !== "") {
+    const pid = String(req.profession_id).trim();
+    if (v2Catalog && !isProfessionAllowedForRoleC366(v2Catalog, pid, "hero")) {
+      return portalError(422, `Ngh\u1EC1 "${pid}" kh\xF4ng h\u1EE3p l\u1EC7 cho Anh h\xF9ng (t\u1EEB ch\u1ED1i ngh\u1EC1 Creep ho\u1EB7c kh\xF4ng t\u1ED3n t\u1EA1i).`);
+    }
+    professionChanged = nextProfessionId !== pid;
+    nextProfessionId = pid;
+  }
+  let nextScalingOverride = existing.scaling_override && typeof existing.scaling_override === "object" && !Array.isArray(existing.scaling_override) ? Object.assign({}, existing.scaling_override) : {};
+  if (professionChanged && req.scaling_override === void 0) {
+    nextScalingOverride = {};
+  } else if (req.scaling_override !== void 0) {
+    if (req.scaling_override === null || typeof req.scaling_override === "object" && !Array.isArray(req.scaling_override) && Object.keys(req.scaling_override).length === 0) {
+      nextScalingOverride = {};
+    } else if (typeof req.scaling_override === "object" && !Array.isArray(req.scaling_override)) {
+      const ov = Object.assign({}, req.scaling_override);
+      if (ov.mode !== void 0 && ov.mode !== "weighted" && ov.mode !== "atk_only") {
+        return portalError(422, "scaling_override.mode ph\u1EA3i l\xE0 'weighted' ho\u1EB7c 'atk_only'.");
+      }
+      if (ov.weights !== void 0) {
+        const wc = validateWeightsC366(ov.weights, nextProfessionId || "");
+        if (!wc.ok || !wc.normalized) return portalError(422, "Tr\u1ECDng s\u1ED1 ghi \u0111\xE8 kh\xF4ng h\u1EE3p l\u1EC7: " + wc.error);
+        ov.weights = wc.normalized;
+      }
+      if (nextProfessionId) ov.profession_id = nextProfessionId;
+      nextScalingOverride = ov;
+    } else {
+      return portalError(422, "scaling_override kh\xF4ng h\u1EE3p l\u1EC7.");
+    }
+  }
   try {
     const updatedRows = nk.sqlQuery(
       `UPDATE game_heroes
@@ -32259,6 +32537,8 @@ function rpcAdminHeroUpdate(ctx, logger, nk, payload) {
                  balance_x = $9::jsonb,
                  balance_stats = $10::jsonb,
                  combat_rates = $11::jsonb,
+                 profession_id = $12,
+                 scaling_override = $13::jsonb,
                  updated_at = NOW()
              WHERE id = $1
              RETURNING *`,
@@ -32273,7 +32553,9 @@ function rpcAdminHeroUpdate(ctx, logger, nk, payload) {
         JSON.stringify(nextGrowth),
         JSON.stringify(nextBalance),
         JSON.stringify(nextBalanceStats),
-        JSON.stringify(nextCombatRates)
+        JSON.stringify(nextCombatRates),
+        nextProfessionId,
+        JSON.stringify(nextScalingOverride)
       ]
     );
     if (!updatedRows.length) return portalError(404, "Kh\xF4ng t\xECm th\u1EA5y anh h\xF9ng.");
@@ -33172,6 +33454,18 @@ function ecValidData(kind, id, data, checkSize = true) {
       const bx = Array.isArray(data.balance_x) ? data.balance_x : [];
       const cap = bx.length ? Number((_b = bx[bx.length - 1]) == null ? void 0 : _b.to_level) : 0;
       if (!bx.length || cumulativeV2(bx, 1, cap) < 0) errors.push("V2 Balance X must cover contiguous 1..cap");
+    }
+    if (data.profession_id !== void 0 && data.profession_id !== null && data.profession_id !== "") {
+      const pid = String(data.profession_id);
+      const creepProfs = ["balanced", "tanker", "warrior", "ranger", "mage", "assassin", "summoner", "support"];
+      const bossProfs = ["cuong_cong", "cuong_thu", "duong_sinh", "kiem_tu", "phap_tu", "truong_sinh", "ngu_thu_su", "hon_su", "khoi_loi_su", "tran_phap_su", "phap_the_song_tu"];
+      if (data.kind === "creep" && !creepProfs.includes(pid)) errors.push("Creep cannot use playable Dao profession: " + pid);
+      if (data.kind === "boss" && !bossProfs.includes(pid)) errors.push("Boss must use playable Dao profession: " + pid);
+    }
+    if (data.scaling_mode !== void 0 && data.scaling_mode !== "atk_only" && data.scaling_mode !== "weighted") errors.push("Invalid scaling_mode");
+    if (data.scaling_override !== void 0 && data.scaling_override !== null && typeof data.scaling_override === "object" && data.scaling_override.weights !== void 0) {
+      const wc = validateWeightsC366(data.scaling_override.weights, String(data.profession_id || ""));
+      if (!wc.ok) errors.push("Invalid scaling_override: " + wc.error);
     }
     if (!ecObject(data.reward) || ["exp", "gold"].some((k) => !Number.isSafeInteger(data.reward[k]) || data.reward[k] < 0)) errors.push("Invalid reward");
     if (data.balance_profile !== void 0 && data.balance_profile !== "element_boss") errors.push("Unknown balance profile");
@@ -35694,9 +35988,12 @@ const v2ChangeProfession = (ctx, _logger, nk, payload) => {
   roster[charId] = Object.assign({}, existing, {
     character_id: charId,
     profession_id: newProfId,
+    dao: changed.dao || String(prof.dao || ""),
     role: "hero",
     level,
     player_growth_bonus: aptitude,
+    scaling_override: null,
+    scaling_version: Number(catalog.scaling_version || 1),
     updated_at_ms: Date.now()
   });
   try {
@@ -35708,6 +36005,10 @@ const v2ChangeProfession = (ctx, _logger, nk, payload) => {
     success: true,
     character_id: charId,
     profession_id: newProfId,
+    dao: changed.dao || String(prof.dao || ""),
+    scaling_version: Number(catalog.scaling_version || 1),
+    c366_version: String(catalog.c366_version || "0.2.0"),
+    skill_scaling: changed.skill_scaling || null,
     level,
     player_growth_bonus: aptitude,
     attributes: changed.attributes
@@ -35994,9 +36295,57 @@ const rpcAdminStatEngineV2Save = (ctx, logger, nk, payload) => {
     }
     next.balance_profiles = req.balance_profiles;
   }
+  if (req.professions !== void 0) {
+    if (!req.professions || typeof req.professions !== "object" || Array.isArray(req.professions)) {
+      return v2Fail(422, "INVALID_PROFESSIONS", "professions kh\xF4ng h\u1EE3p l\u1EC7.");
+    }
+    for (const pid of Object.keys(req.professions)) {
+      const p = req.professions[pid];
+      if (!p || typeof p !== "object" || typeof p.dao !== "string") {
+        return v2Fail(422, "INVALID_PROFESSIONS", "Ngh\u1EC1 thi\u1EBFu dao: " + pid);
+      }
+      if (p.dao !== "creep" && C366_PLAYABLE_DAOS.indexOf(p.dao) < 0) {
+        return v2Fail(422, "INVALID_PROFESSIONS", "\u0110\u1EA1o kh\xF4ng h\u1EE3p l\u1EC7 cho ngh\u1EC1: " + pid);
+      }
+    }
+    next.professions = req.professions;
+  }
+  if (req.skill_scaling !== void 0) {
+    if (!req.skill_scaling || typeof req.skill_scaling !== "object" || Array.isArray(req.skill_scaling)) {
+      return v2Fail(422, "INVALID_SKILL_SCALING", "skill_scaling kh\xF4ng h\u1EE3p l\u1EC7.");
+    }
+    const pw = req.skill_scaling.profession_weights;
+    if (!pw || typeof pw !== "object" || Array.isArray(pw)) {
+      return v2Fail(422, "INVALID_SKILL_SCALING", "Thi\u1EBFu profession_weights.");
+    }
+    for (const pid of Object.keys(pw)) {
+      const entry = pw[pid];
+      const check = validateWeightsC366(entry == null ? void 0 : entry.weights, pid);
+      if (!check.ok) {
+        return v2Fail(422, "INVALID_SKILL_WEIGHTS", `Tr\u1ECDng s\u1ED1 ngh\u1EC1 "${pid}" kh\xF4ng h\u1EE3p l\u1EC7: ${check.error}`);
+      }
+      if ((entry == null ? void 0 : entry.experimental_120_weights) !== void 0) {
+        const expCheck = validateWeightsC366(entry.experimental_120_weights, pid);
+        if (!expCheck.ok) {
+          return v2Fail(422, "INVALID_SKILL_WEIGHTS", `Tr\u1ECDng s\u1ED1 120 c\u1EE7a "${pid}" kh\xF4ng h\u1EE3p l\u1EC7: ${expCheck.error}`);
+        }
+      }
+    }
+    next.skill_scaling = req.skill_scaling;
+  }
   if (req.characters !== void 0) {
     if (!req.characters || typeof req.characters !== "object" || Array.isArray(req.characters)) {
       return v2Fail(422, "INVALID_CHARACTERS", "characters kh\xF4ng h\u1EE3p l\u1EC7.");
+    }
+    for (const cid of Object.keys(req.characters)) {
+      const ch = req.characters[cid];
+      const roles = Array.isArray(ch == null ? void 0 : ch.allowed_roles) ? ch.allowed_roles : [];
+      const pid = String((ch == null ? void 0 : ch.profession_id) || "");
+      for (const r of roles) {
+        if (pid && !isProfessionAllowedForRoleC366(next, pid, r)) {
+          return v2Fail(422, "INVALID_ROLE_PROFESSION", `Nh\xE2n v\u1EADt "${cid}" (vai tr\xF2 ${r}) kh\xF4ng \u0111\u01B0\u1EE3c g\xE1n ngh\u1EC1 "${pid}".`);
+        }
+      }
     }
     next.characters = req.characters;
   }

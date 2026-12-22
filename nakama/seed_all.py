@@ -229,7 +229,9 @@ def main(argv=None):
             seed_file("spirit_roots", "spirit_roots.json")
             seed_file("stages", "stages.json", batch_size=5)
             seed_file("stage_levels", "stage_levels.json", batch_size=30)
-            invoke_seed("config", {"config_key": "progression", "config_value": read_json("progression.json")})
+            progression = read_json("progression.json")
+            progression["stat_engine_v2"] = read_json("c310_stat_engine_v2_profiles.json")
+            invoke_seed("config", {"config_key": "progression", "config_value": progression})
             seed_commerce(args.replace_all)
             invoke_seed("remote_settings", {"rows": [
                 {"module": "system", "key": key, "value_type": "json",

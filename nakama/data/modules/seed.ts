@@ -634,21 +634,261 @@ function applyFinalModifiersV2(evalResult: any, modifiers: any[]): Record<string
     return { attributes: attrs, rejected_modifiers: rejected };
 }
 
+const C366_PLAYABLE_DAOS = ["luyen_the", "luyen_khi", "luyen_hon", "luyen_kim", "hon_nguyen"];
+const C366_WEIGHT_KEYS = ["atk", "hp", "def", "attack_speed"];
+
+function roundStat4(value: number): number {
+    if (!Number.isFinite(value)) return 0;
+    return Math.round(value * 10000) / 10000;
+}
+
+function validateWeightsC366(weights: any, professionId: string = ""): { ok: boolean; error?: string; normalized?: Record<string, number> } {
+    if (!weights || typeof weights !== "object" || Array.isArray(weights)) {
+        return { ok: false, error: "weights must be an object" };
+    }
+    const norm: Record<string, number> = { atk: 0, hp: 0, def: 0, attack_speed: 0 };
+    let sum = 0;
+    for (const k of C366_WEIGHT_KEYS) {
+        const raw = weights[k] === undefined ? 0 : Number(weights[k]);
+        if (!Number.isFinite(raw) || raw < 0 || raw > 120) {
+            return { ok: false, error: `Invalid weight for ${k}` };
+        }
+        if (Math.abs(roundStat4(raw) - raw) > 1e-9) {
+            return { ok: false, error: `Weight ${k} exceeds 4 decimal places` };
+        }
+        norm[k] = roundStat4(raw);
+        sum += norm[k];
+    }
+    const roundedSum = roundStat4(sum);
+    if (roundedSum === 100) return { ok: true, normalized: norm };
+    if (professionId === "phap_the_song_tu" && roundedSum === 120) return { ok: true, normalized: norm };
+    return { ok: false, error: `Weight sum must be 100 (or 120 for phap_the_song_tu), got ${roundedSum}` };
+}
+
+function isProfessionAllowedForRoleC366(catalog: any, professionId: string, roleId: string): boolean {
+    const prof = catalog?.professions?.[professionId];
+    if (!prof || typeof prof !== "object") return false;
+    const dao = String(prof.dao || "");
+    if (roleId === "creep") return dao === "creep";
+    if (roleId === "hero" || roleId === "boss" || roleId === "special_boss" || roleId === "season_boss") {
+        return C366_PLAYABLE_DAOS.indexOf(dao) >= 0;
+    }
+    return false;
+}
+
+function stripMatchHpScaleC366(stats: Record<string, number>, matchHpScale: number = 1): Record<string, number> {
+    const out = Object.assign({}, stats);
+    if (Number.isFinite(matchHpScale) && matchHpScale > 0 && matchHpScale !== 1 && Number.isFinite(out.hp)) {
+        out.hp = roundStat4(out.hp / matchHpScale);
+    }
+    return out;
+}
+
+function resolveScalingC366(
+    catalog: any,
+    params: {
+        catalogVersion?: number;
+        role: string;
+        characterId: string;
+        professionId?: string;
+        skillId?: string;
+        skillLevel?: number;
+        effectId?: string;
+        level: number;
+        characterOverride?: any;
+        skillConfig?: any;
+        referenceOverride?: Record<string, number>;
+        budgetAtkOverride?: number;
+        useExperimental120?: boolean;
+    }
+): Record<string, any> | null {
+    if (!catalog || typeof catalog !== "object") return null;
+    const scalingCfg = catalog.skill_scaling;
+    if (!scalingCfg || typeof scalingCfg !== "object") return null;
+    const role = String(params.role || "hero");
+    const charId = String(params.characterId || "");
+    const ch = catalog.characters?.[charId];
+    const profId = String(params.professionId || ch?.profession_id || "");
+    if (!profId || !isProfessionAllowedForRoleC366(catalog, profId, role)) return null;
+    const prof = catalog.professions[profId];
+    const profWeightEntry = scalingCfg.profession_weights?.[profId];
+    if (!profWeightEntry || !profWeightEntry.weights) return null;
+
+    const level = Math.max(1, Math.floor(Number(params.level || 1)));
+    const skillCfg = params.skillConfig && typeof params.skillConfig === "object" ? params.skillConfig : null;
+    const charOv = params.characterOverride && typeof params.characterOverride === "object" ? params.characterOverride : null;
+
+    // Resolve mode: skill-level explicit mode > character override > global default_mode ('atk_only')
+    let mode = String(scalingCfg.default_mode || "atk_only");
+    if (charOv?.mode === "weighted" || charOv?.mode === "atk_only") mode = charOv.mode;
+    if (skillCfg?.mode === "weighted" || skillCfg?.mode === "atk_only") mode = skillCfg.mode;
+
+    // Priority: skill level/effect override > character override (bound to current profession) > profession default
+    let overrideSource = "profession";
+    let weights = profWeightEntry.weights;
+    if (
+        profId === "phap_the_song_tu" &&
+        (params.useExperimental120 === true || scalingCfg.song_tu_active_preset === "120") &&
+        profWeightEntry.experimental_120_weights
+    ) {
+        weights = profWeightEntry.experimental_120_weights;
+        overrideSource = "profession_experimental_120";
+    }
+    if (charOv?.weights && (!charOv.profession_id || charOv.profession_id === profId)) {
+        weights = charOv.weights;
+        overrideSource = "character";
+    }
+    if (skillCfg) {
+        const lvlKey = String(params.skillLevel || "");
+        const perLevel = skillCfg.per_level_overrides?.[lvlKey];
+        const effOv = params.effectId && perLevel?.effects?.[params.effectId];
+        if (effOv?.weights && (!effOv.profession_id || effOv.profession_id === profId)) {
+            weights = effOv.weights;
+            overrideSource = "skill_effect";
+        } else if (perLevel?.weights && (!perLevel.profession_id || perLevel.profession_id === profId)) {
+            weights = perLevel.weights;
+            overrideSource = "skill_level";
+        } else if (skillCfg.weights_override && (!skillCfg.profession_id || skillCfg.profession_id === profId)) {
+            weights = skillCfg.weights_override;
+            overrideSource = "skill";
+        }
+    }
+
+    const wCheck = validateWeightsC366(weights, profId);
+    if (!wCheck.ok || !wCheck.normalized) return null;
+
+    // Build fixed versioned reference R(level) & budget_atk(level) without reading live player build
+    let reference: Record<string, number> | null = null;
+    let budgetAtk = 0;
+    if (params.referenceOverride) {
+        reference = {
+            atk: Number(params.referenceOverride.atk),
+            hp: Number(params.referenceOverride.hp),
+            def: Number(params.referenceOverride.def),
+            attack_speed: Number(params.referenceOverride.attack_speed),
+        };
+        budgetAtk = Number(params.budgetAtkOverride || reference.atk);
+    } else if (role === "hero" && scalingCfg.hero_reference_curves?.[charId]) {
+        const curve = scalingCfg.hero_reference_curves[charId];
+        const cap = Number(curve.cap_level || 99);
+        const clampedLv = Math.max(1, Math.min(cap, level));
+        reference = {};
+        for (const k of C366_WEIGHT_KEYS) {
+            const bands = curve.balance_stats?.[k] || [{ from_level: 1, to_level: cap, factor: 1 }];
+            const fac = cumulativeV2(bands, clampedLv, cap);
+            if (fac < 0) return null;
+            reference[k] = roundStat4(Number(curve.base[k] || 0) + Number(curve.growth[k] || 0) * fac);
+        }
+        const bCurve = curve.budget_atk_curve;
+        if (bCurve) {
+            const bCap = Number(bCurve.cap_level || cap);
+            const bFac = cumulativeV2(bCurve.balance_bands || [{ from_level: 1, to_level: bCap, factor: 1 }], Math.min(bCap, clampedLv), bCap);
+            if (bFac < 0) return null;
+            budgetAtk = roundStat4(Number(bCurve.base || 0) + Number(bCurve.growth || 0) * bFac);
+        } else {
+            budgetAtk = reference.atk;
+        }
+    } else if (ch) {
+        const evalChar = Object.assign({}, ch, { profession_id: profId });
+        const cap = Number(catalog.cap_level || 200);
+        const ev = evaluateCharacterV2(catalog, evalChar, role, Math.min(cap, level), cap, {}, "");
+        if (!ev) return null;
+        reference = {
+            atk: roundStat4(Number(ev.attributes.atk || 0)),
+            hp: roundStat4(Number(ev.attributes.hp || 0)),
+            def: roundStat4(Number(ev.attributes.def || 0)),
+            attack_speed: roundStat4(Number(ev.attributes.attack_speed || 100)),
+        };
+        budgetAtk = Number(params.budgetAtkOverride || reference.atk);
+    }
+
+    if (!reference) return null;
+    if (mode === "weighted") {
+        if (!Number.isFinite(budgetAtk) || budgetAtk <= 0) return null;
+        for (const k of C366_WEIGHT_KEYS) {
+            if (wCheck.normalized[k] > 0 && (!Number.isFinite(reference[k]) || reference[k] <= 0)) return null;
+        }
+    }
+
+    return {
+        formula_version: 2,
+        scaling_version: Number(scalingCfg.version || 1),
+        catalog_version: Number(params.catalogVersion || 0),
+        role,
+        character_id: charId,
+        profession_id: profId,
+        dao: String(prof.dao || ""),
+        mode,
+        override_source: overrideSource,
+        weights: wCheck.normalized,
+        reference,
+        budget_atk: roundStat4(budgetAtk),
+        level,
+    };
+}
+
+function computeSkillDamageC366(
+    snapshot: Record<string, any>,
+    stats: Record<string, number>,
+    damagePct: number,
+    matchHpScale: number = 1
+): { raw: number; parts: Record<string, number> } | null {
+    if (!snapshot || typeof snapshot !== "object" || !stats || typeof stats !== "object") return null;
+    const pct = Number(damagePct);
+    if (!Number.isFinite(pct) || pct < 0) return null;
+    const effStats = stripMatchHpScaleC366(stats, matchHpScale);
+    if (snapshot.mode === "atk_only") {
+        const atk = Number(effStats.atk || 0);
+        if (!Number.isFinite(atk) || atk < 0) return null;
+        const raw = roundStat4(atk * pct / 100);
+        return { raw, parts: { atk: raw, hp: 0, def: 0, attack_speed: 0 } };
+    }
+    if (snapshot.mode !== "weighted") return null;
+    const budgetAtk = Number(snapshot.budget_atk);
+    if (!Number.isFinite(budgetAtk) || budgetAtk <= 0) return null;
+    const wCheck = validateWeightsC366(snapshot.weights, String(snapshot.profession_id || ""));
+    if (!wCheck.ok || !wCheck.normalized) return null;
+    const ref = snapshot.reference;
+    if (!ref || typeof ref !== "object") return null;
+    const base = budgetAtk * pct / 100;
+    const parts: Record<string, number> = { atk: 0, hp: 0, def: 0, attack_speed: 0 };
+    let total = 0;
+    for (const k of C366_WEIGHT_KEYS) {
+        const w = wCheck.normalized[k];
+        if (w === 0) continue;
+        const r = Number(ref[k]);
+        const s = Number(effStats[k] || 0);
+        if (!Number.isFinite(r) || r <= 0 || !Number.isFinite(s) || s < 0) return null;
+        const part = base * (w / 100) * (s / r);
+        parts[k] = roundStat4(part);
+        total += part;
+    }
+    return { raw: roundStat4(total), parts };
+}
+
 function captureBossV2(catalog: any, characterId: string, level: number, cap: number, aptitude: Record<string, number> = {}): Record<string, any> | null {
     const ch = catalog?.characters?.[characterId];
     if (!ch || !Array.isArray(ch.allowed_roles)) return null;
     const bossCapable = ch.allowed_roles.includes("boss") || ch.allowed_roles.includes("special_boss") || ch.allowed_roles.includes("season_boss");
     if (!bossCapable || !ch.allowed_roles.includes("hero")) return null;
+    const profId = String(ch.profession_id || "");
+    if (!isProfessionAllowedForRoleC366(catalog, profId, "hero")) return null;
     const evaluated = evaluateCharacterV2(catalog, ch, "hero", level, cap, aptitude, "");
     if (!evaluated) return null;
     const bossOnly: string[] = Array.isArray(ch.exclusive_boss_skills) ? ch.exclusive_boss_skills : [];
     const rawSkills: string[] = Array.isArray(ch.hero_skills) ? ch.hero_skills : [];
     const cleanSkills = rawSkills.filter(s => !bossOnly.includes(s));
+    const prof = catalog?.professions?.[profId];
+    const scalingSnapshot = resolveScalingC366(catalog, { role: "hero", characterId, professionId: profId, level }) || null;
     return {
         owned_hero_id: characterId,
         source_boss_id: characterId,
         role_id: "hero",
-        profession_id: String(ch.profession_id || ""),
+        profession_id: profId,
+        dao: String(prof?.dao || ""),
+        scaling_version: Number(catalog?.scaling_version || 1),
+        c366_version: String(catalog?.c366_version || "0.2.0"),
+        skill_scaling: scalingSnapshot,
         level,
         aptitude: Object.assign({}, aptitude),
         skills: cleanSkills,
@@ -658,12 +898,16 @@ function captureBossV2(catalog: any, characterId: string, level: number, cap: nu
     };
 }
 
-function changeProfessionV2(catalog: any, ownedState: any, newProfessionId: string, cap: number): Record<string, any> | null {
+function changeProfessionV2(catalog: any, ownedState: any, newProfessionId: string, cap: number, allowSpecial: boolean = false): Record<string, any> | null {
     const prof = catalog?.professions?.[newProfessionId];
-    if (!prof || prof.dao === "creep") return null;
+    if (!prof || prof.dao === "creep" || !isProfessionAllowedForRoleC366(catalog, newProfessionId, "hero")) return null;
     const cid = String(ownedState?.owned_hero_id || ownedState?.character_id || "");
     const baseChar = catalog?.characters?.[cid];
     if (!baseChar) return null;
+    const restricted = prof.special_restricted === true || (newProfessionId === "phap_the_song_tu" && catalog?.skill_scaling?.song_tu_switch_restricted !== false);
+    if (restricted && !allowSpecial && baseChar.profession_id !== newProfessionId && ownedState?.profession_id !== newProfessionId) {
+        return null;
+    }
     const ch = Object.assign({}, baseChar, { profession_id: newProfessionId });
     delete ch.stat_profile_id;
     delete ch.growth_profile_id;
@@ -672,8 +916,14 @@ function changeProfessionV2(catalog: any, ownedState: any, newProfessionId: stri
     const aptitude = ownedState.aptitude || {};
     const evaluated = evaluateCharacterV2(catalog, ch, "hero", level, cap, aptitude, "");
     if (!evaluated) return null;
+    const scalingSnapshot = resolveScalingC366(catalog, { role: "hero", characterId: cid, professionId: newProfessionId, level }) || null;
     return Object.assign({}, ownedState, {
         profession_id: newProfessionId,
+        dao: String(prof.dao || ""),
+        scaling_version: Number(catalog?.scaling_version || 1),
+        c366_version: String(catalog?.c366_version || "0.2.0"),
+        scaling_override: null,
+        skill_scaling: scalingSnapshot,
         attributes: evaluated.attributes,
         applied_player_growth_stats: evaluated.applied_player_growth_stats
     });
@@ -810,6 +1060,15 @@ function validateEnemyFrameworkCatalog(value: any): string {
     return "";
 }
 
+// V2 columns are defined by migrations 355 and 378, not nullable presentation extensions.
+function seedWriteColumns(table: string): {[key: string]: string} {
+    const fields = seedExtensionColumns()[table] || {};
+    if (table === "heroes") return {...fields, formula_version:"INT", balance_stats:"JSONB",
+        combat_rates:"JSONB", profession_id:"TEXT", scaling_override:"JSONB"};
+    if (table === "skills") return {...fields, scaling_config:"JSONB"};
+    return fields;
+}
+
 function validateSeedRequest(data: any): string {
     const tables = ["heroes","enemies","items","skills","stages","stage_levels","arcs","cards","effects","talismans","store_catalog","content_configs","config","remote_settings","spirit_roots"];
     if (tables.indexOf(data.table) < 0) return "Unknown table";
@@ -823,13 +1082,19 @@ function validateSeedRequest(data: any): string {
         return "";
     }
     const ids: {[id:string]: boolean} = {};
-    const extensions = seedExtensionColumns()[data.table] || {};
+    const extensions = seedWriteColumns(data.table);
     for (const row of data.rows) {
         if (!row || typeof row !== "object" || Array.isArray(row)) return "Invalid row";
         const id = data.table === "remote_settings" ? row.module + ":" + row.key : row.id;
         if ((typeof id !== "string" && typeof id !== "number") || !String(id) || ids[String(id)]) return "Missing or duplicate id";
         ids[String(id)] = true;
         if (data.table === "skills" && ["neutral","metal","water","wood","fire","earth","thunder"].indexOf(row.element) < 0) return "Missing or invalid fixed skill element";
+        if (data.table === "heroes" && row.formula_version !== undefined) {
+            if (row.formula_version !== 2 || !row.balance_stats || !row.attributes ||
+                !(row.attributes.attack_speed >= 10) || cumulativeV2(row.balance_x,1,99) < 0 ||
+                ["hp","atk","def","move_speed","attack_speed"].some(k =>
+                    cumulativeV2(row.balance_stats[k],1,99) < 0)) return "Invalid V2 hero";
+        }
         if (data.table === "heroes" && row.balance_x !== undefined && !validStatBalance(row.balance_x)) return "Invalid hero Balance X";
         if (data.table === "skills" && row.id === "hero_basic_attack" && row.element !== "neutral") return "Basic attack must be neutral";
         if (data.table === "store_catalog") {
@@ -1380,7 +1645,7 @@ const seedCompileRequest: nkruntime.RpcFunction = (
             return JSON.stringify({ error: `Unknown table: ${table}` });
     }
 
-    const columns = seedExtensionColumns()[table];
+    const columns = seedWriteColumns(table);
     if (columns) for (const row of rows) {
         if(table==='stages'&&preservedLevelledStages.indexOf(String(row.id))>=0)continue;
         const fields = Object.keys(columns).filter(key => key === "metadata" || row[key] !== undefined);
@@ -1392,7 +1657,7 @@ const seedCompileRequest: nkruntime.RpcFunction = (
                 value = {...row};
                 ["id","display_name","category","skill_class","activation","skill_type","element","description",
                  "positioning","deployment","vfx_frames","cast_config","description_rows","criteria_unlock",
-                 "createria_unlock","hero_level_unlock","levels","metadata"].forEach(k => delete value[k]);
+                 "createria_unlock","hero_level_unlock","levels","metadata","scaling_config"].forEach(k => delete value[k]);
             }
             params.push(columns[key] === "JSONB" ? JSON.stringify(value) : value);
             return `${key}=$${params.length}${columns[key] === "JSONB" ? "::jsonb" : ""}`;

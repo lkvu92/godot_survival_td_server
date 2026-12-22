@@ -1,33 +1,93 @@
-# Hero 4 — U Ảnh Độc Tôn
+# Hero 4 — U Ảnh Độc Tôn · Hồn Sư
 
-Version: 1.7.0
-Cập nhật: 2026-12-19
+C366 v0.2.1 · 22/12/2026 · [Chỉ số](../HERO_STATS_CURRENT.md) · [Cách đọc hệ số](../HERO_SKILLS_CURRENT.md)
 
-[Danh sách 5 hero](../HERO_SKILLS_CURRENT.md) · [Config skill nguồn](../../data/skills.json)
+Hồn Sư. Lấy tốc độ bù sức mạnh từng đòn. Ưu tiên Tốc đánh để tăng uy lực độc thuật. Quỷ tài Độc Vương Cốc đắc chân truyền Cửu U Độc Cơ Quan, thân pháp xuất quỷ nhập thần. Phóng Độc Phi Tiêu liên hoàn, triệu hồi Kính Ảnh Liên Nỏ phá vỡ vòng ma pháp độc tuôn trào vô số mũi tên khí độc đẩy lùi tuyến địch, vận nội tại U Độc Thu Tiêu cấm hồi máu, kích nổ tích độc ghim phi tiêu thu hồi tạo lá chắn và ngưng tụ Vạn Độc Thần Phong cuốn gom kẻ thù, phóng vạn độc châm rồi bùng nổ Độc Bạo Thần Phong quét sạch chiến trường.
 
-Tài liệu phản ánh **source hiện tại**, không xác nhận config đang chạy trên local/VPS. Giá trị là cơ sở trước buff trang bị, giảm hồi chiêu chung, phòng thủ và chí mạng. Gameplay vẫn cần snapshot server hợp lệ; không dùng tài liệu làm fallback.
+## Chỉ số tự nhiên
 
-Các cột Lv1–Lv5 là **cấp skill trong trận**. Level hero mở skill và level trong trận để chọn thẻ là hai điều kiện riêng. `speed_pct` là % tốc độ di chuyển của hero, ngoại trừ bonus tốc độ của nội tại Hero 1 Skill 4; `projectile_speed` là px/s cố định. Hệ số phần trăm dạng 0–1 được đổi sang % khi nhãn ghi (%); raw key giữ trong ngoặc để đối chiếu JSON.
+| Chỉ số | Base | Growth |
+| --- | --- | --- |
+| hp | 482.064 | 206.4744 |
+| atk | 25.74 | 13.2299 |
+| def | 9.768 | 2.1384 |
+| luck | 0.0 | 0.0 |
+| crit_rate | 0.16 | 0.005 |
+| move_speed | 335.0 | 1.005 |
+| crit_damage | 1.55 | 0.0085 |
+| attack_range | 400.0 | 0.0 |
+| attack_speed | 170 | 1.95 |
+| element_resist_pct | 0.0 | 0.0 |
+| regen_percent_per_10s | 0.012 | 0.0008 |
 
-| Slot | Skill | Level hero mở | Level trong trận | Loại |
-|---|---|---:|---:|---|
-| 1 | Độc Phi Tiêu | 1 | 1 | `volley_projectile` / `active` |
-| 2 | Kính Ảnh Liên Nỏ | 10 | 5 | `hero_4_phantom_crossbow` / `active` |
-| 3 | U Độc Thu Tiêu | 20 | 10 | `hero_4_poison_dart_mastery` / `passive` |
-| 4 | Vạn Độc Thần Phong | 30 | 15 | `poison_vortex` / `active` |
+| Cấp | HP | ATK | DEF | SPD | EHP |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 482.064 | 25.74 | 9.768 | 170.0 | 529.152 |
+| 10 | 2433.2471 | 150.7626 | 29.9759 | 187.55 | 3162.6348 |
+| 20 | 4704.4655 | 296.2915 | 53.4983 | 207.05 | 7221.2746 |
+| 30 | 7078.9211 | 448.4353 | 78.0899 | 226.55 | 12606.8435 |
+| 45 | 10950.3161 | 696.4959 | 118.1849 | 255.8 | 23891.9362 |
+| 60 | 15441.1343 | 984.2463 | 164.6951 | 285.05 | 40871.9259 |
+| 75 | 20706.2315 | 1321.6087 | 219.2243 | 314.3 | 66099.3226 |
+| 90 | 26590.7519 | 1698.6609 | 280.1687 | 343.55 | 101089.7158 |
+| 99 | 30493.118 | 1948.706 | 320.5844 | 361.1 | 128249.2974 |
 
-**C196 v1.5:** Skill 1 tăng sát thương trực tiếp lên 40/55/70/85/100% ATK sau C238; Skill 2–3 chuyển 50% sát thương trực tiếp sang độc, giữ tổng hệ số thô khi trúng một lần và độc chạy đủ thời gian. Độc vẫn dùng strongest/refresh, nên không coi đây là tổng damage bảo đảm khi trúng nhiều lần hoặc chồng với độc khác.
+## Kỹ năng
 
-## Chỉ số hero và tăng cấp — C238
+Trọng số chuẩn gồm 70% Tốc đánh, 30% Công.
 
-[Bảng chung và hệ số JSON](../HERO_STATS_CURRENT.md). Lv dưới đây là cấp hero ngoài trận, khác cấp skill. Cấp tạm trong trận dùng cùng hệ số với mức 25% cho nhóm nhân.
+| Chiêu | Mở | Hệ số % | Bậc 1 | Bậc 2 | Bậc 3 | Bậc 4 | Bậc 5 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Độc Phi Tiêu | 1 | damage_pct | 33.46 | 46.0075 | 58.555 | 71.1025 | 83.65 |
+| Kính Ảnh Liên Nỏ | 10 | damage_pct | 7.5285 | 8.7833 | 10.038 | 11.2927 | 12.5475 |
+| U Độc Thu Tiêu | 20 | poison_burst_damage_pct | 46.0075 | 54.3725 | 62.7375 | 75.285 | 87.8325 |
+| Vạn Độc Thần Phong | 30 | damage_pct | 100.38 | 108.745 | 117.11 | 125.475 | 133.84 |
+| Vạn Độc Thần Phong | 30 | finale_damage_pct | 37.6425 | 43.498 | 50.19 | 56.0455 | 62.7375 |
+| Vạn Độc Thần Phong | 30 | needle_damage_pct | 20.9125 | 23.0038 | 25.095 | 29.2775 | 33.46 |
 
-| Lv | HP | ATK | DEF | Tốc chạy | Tốc đánh | Tầm đánh | Chí mạng (%) | ST chí mạng (%) | Hồi HP/10s (%) | HP hồi/10s | Sức tấn công lý thuyết |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 370.00 | 25.00 | 6.00 | 335.00 | 1.95 | 400.00 | 16.00 | 180.00 | 1.20 | 4.44 | 54.99 |
-| 30 | 1819.35 | 155.27 | 18.71 | 365.40 | 3.13 | 400.00 | 30.50 | 214.80 | 3.52 | 64.04 | 656.84 |
-| 50 | 5457.09 | 547.11 | 41.00 | 387.96 | 4.35 | 400.00 | 40.50 | 238.80 | 5.12 | 279.40 | 3713.95 |
-| 70 | 16368.39 | 1927.80 | 89.84 | 411.92 | 6.03 | 400.00 | 50.50 | 262.80 | 6.72 | 1099.96 | 21170.69 |
+### Độc Phi Tiêu
+
+Phóng liên hoàn Độc Phi Tiêu nhắm chuẩn vào kẻ thù, gây sát thương trực tiếp kèm kịch độc và làm chậm. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.
+
+- **Bậc 1** Phóng 1 Độc Phi Tiêu gây 33.46% sức mạnh kỹ năng mỗi tiêu · Nhiễm kịch độc 10.4563% sức mạnh kỹ năng/giây (2 giây) và làm chậm 15% · Hồi chiêu: 2.4 giây
+- **Bậc 2** Phóng 2 Độc Phi Tiêu gây 46.0075% sức mạnh kỹ năng mỗi tiêu · Nhiễm kịch độc 12.5475% sức mạnh kỹ năng/giây (2 giây) và làm chậm 16% · Hồi chiêu: 2.2 giây
+- **Bậc 3** Phóng 2 Độc Phi Tiêu gây 58.555% sức mạnh kỹ năng mỗi tiêu · Nhiễm kịch độc 14.6387% sức mạnh kỹ năng/giây (2 giây) và làm chậm 17.5% · Hồi chiêu: 2 giây
+- **Bậc 4** Phóng 3 Độc Phi Tiêu gây 71.1025% sức mạnh kỹ năng mỗi tiêu · Nhiễm kịch độc 16.73% sức mạnh kỹ năng/giây (2 giây) và làm chậm 19% · Hồi chiêu: 1.8 giây
+- **Bậc 5** Phóng 3 Độc Phi Tiêu gây 83.65% sức mạnh kỹ năng mỗi tiêu · Nhiễm kịch độc 18.8212% sức mạnh kỹ năng/giây (2 giây) và làm chậm 20% · Hồi chiêu: 1.6 giây
+
+### Kính Ảnh Liên Nỏ
+
+Triệu hồi Hư Ảnh Liên Nỏ phá vỡ Vòng Ma Pháp Độc trước mặt, tuôn trào vô số mũi tên khí độc bay song song diện rộng đẩy lùi nhẹ kẻ địch và gia tăng Né Tránh bản thân. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.
+
+- **Bậc 1** Hư Ảnh Nỏ phá vỡ Vòng Ma Pháp Độc xả 10 mũi tên khí độc bay song song (bề rộng 110 đơn vị) · Mỗi mũi gây 7.5285% sức mạnh kỹ năng (từ mũi thứ 3 trúng cùng mục tiêu còn 40%), đẩy lùi nhẹ 18 đơn vị kèm kịch độc 18.403% sức mạnh kỹ năng/giây · Tăng +15% Né Tránh bản thân trong 2.5 giây · Hồi chiêu: 6.5 giây
+- **Bậc 2** Hư Ảnh Nỏ phá vỡ Vòng Ma Pháp Độc xả 12 mũi tên khí độc bay song song (bề rộng 120 đơn vị) · Mỗi mũi gây 8.7833% sức mạnh kỹ năng (từ mũi thứ 3 trúng cùng mục tiêu còn 40%), đẩy lùi nhẹ 20 đơn vị kèm kịch độc 20.9125% sức mạnh kỹ năng/giây · Tăng +17.5% Né Tránh bản thân trong 2.5 giây · Hồi chiêu: 6 giây
+- **Bậc 3** Hư Ảnh Nỏ phá vỡ Vòng Ma Pháp Độc xả 14 mũi tên khí độc bay song song (bề rộng 130 đơn vị) · Mỗi mũi gây 10.038% sức mạnh kỹ năng (từ mũi thứ 3 trúng cùng mục tiêu còn 40%), đẩy lùi nhẹ 22 đơn vị kèm kịch độc 23.422% sức mạnh kỹ năng/giây · Tăng +20% Né Tránh bản thân trong 2.5 giây · Hồi chiêu: 5.5 giây
+- **Bậc 4** Hư Ảnh Nỏ phá vỡ Vòng Ma Pháp Độc xả 16 mũi tên khí độc bay song song (bề rộng 145 đơn vị) · Mỗi mũi gây 11.2927% sức mạnh kỹ năng (từ mũi thứ 3 trúng cùng mục tiêu còn 40%), đẩy lùi nhẹ 24 đơn vị kèm kịch độc 25.9315% sức mạnh kỹ năng/giây · Tăng +22.5% Né Tránh bản thân trong 2.5 giây · Hồi chiêu: 5 giây
+- **Bậc 5** Hư Ảnh Nỏ phá vỡ Vòng Ma Pháp Độc xả 20 mũi tên khí độc bay song song (bề rộng 160 đơn vị) · Mỗi mũi gây 12.5475% sức mạnh kỹ năng (từ mũi thứ 3 trúng cùng mục tiêu còn 40%), đẩy lùi nhẹ 26 đơn vị kèm kịch độc 29.2775% sức mạnh kỹ năng/giây · Tăng +25% Né Tránh bản thân trong 2.5 giây · Hồi chiêu: 4.5 giây
+
+### U Độc Thu Tiêu
+
+Nội tại: Mọi kỹ năng của Độc Tôn đều gây Cấm Hồi Máu và tích điểm độc; tích đủ 3 điểm sẽ kích nổ AoE độc nhỏ đồng thời ghim lại 1 Phi Tiêu. Cứ mỗi 30 giây thu hồi toàn bộ Phi Tiêu, mỗi thanh tạo +1% HP tối đa Lá Chắn. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.
+
+- **Bậc 1** Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 2.5 giây và tích điểm độc · Đủ 3 điểm kích nổ AoE nhỏ (bán kính 90 đơn vị) gây 46.0075% sức mạnh kỹ năng và ghim 1 Phi Tiêu · Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +1% HP tối đa Lá Chắn (tối đa 25% trong 8 giây)
+- **Bậc 2** Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 3 giây và tích điểm độc · Đủ 3 điểm kích nổ AoE nhỏ (bán kính 98 đơn vị) gây 54.3725% sức mạnh kỹ năng và ghim 1 Phi Tiêu · Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +1% HP tối đa Lá Chắn (tối đa 30% trong 9 giây)
+- **Bậc 3** Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 3.5 giây và tích điểm độc · Đủ 3 điểm kích nổ AoE nhỏ (bán kính 106 đơn vị) gây 62.7375% sức mạnh kỹ năng và ghim 1 Phi Tiêu · Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +1% HP tối đa Lá Chắn (tối đa 35% trong 10 giây)
+- **Bậc 4** Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 4 giây và tích điểm độc · Đủ 3 điểm kích nổ AoE nhỏ (bán kính 114 đơn vị) gây 75.285% sức mạnh kỹ năng và ghim 1 Phi Tiêu · Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +1% HP tối đa Lá Chắn (tối đa 40% trong 11 giây)
+- **Bậc 5** Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 4.5 giây và tích điểm độc · Đủ 3 điểm kích nổ AoE nhỏ (bán kính 122 đơn vị) gây 87.8325% sức mạnh kỹ năng và ghim 1 Phi Tiêu · Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +1% HP tối đa Lá Chắn (tối đa 50% trong 12 giây)
+
+### Vạn Độc Thần Phong
+
+Triệu hồi Vạn Độc Thần Phong cuộn hút địch vào tâm bão, tăng Né Tránh bản thân, phóng xoáy hàng loạt độc châm cộng dồn kịch độc trước khi kích nổ Độc Bạo Thần Phong hất tung mục tiêu (gây thêm sát thương lên kẻ trúng độc và địch trong Lĩnh Vực). Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.
+
+- **Bậc 1** Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 100.38% sức mạnh kỹ năng, tăng +20% Né Tránh trong 3 giây · Mỗi nhịp làm chậm 10% (2 giây), có 20% làm choáng nhẹ; phóng xoáy 4 độc châm (20.9125% sức mạnh kỹ năng/châm) cộng dồn độc tố · Kết màn bùng nổ Độc Bạo Thần Phong gây 37.6425% sức mạnh kỹ năng (+35% với địch trúng độc, +15% trong Lĩnh Vực) và hất tung địch · Hồi chiêu: 13.5 giây
+- **Bậc 2** Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 108.745% sức mạnh kỹ năng, tăng +21% Né Tránh trong 3 giây · Mỗi nhịp làm chậm 15% (2.2 giây), có 20% làm choáng nhẹ; phóng xoáy 5 độc châm (23.0038% sức mạnh kỹ năng/châm) cộng dồn độc tố · Kết màn bùng nổ Độc Bạo Thần Phong gây 43.498% sức mạnh kỹ năng (+35% với địch trúng độc, +15% trong Lĩnh Vực) và hất tung địch · Hồi chiêu: 12.6 giây
+- **Bậc 3** Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 117.11% sức mạnh kỹ năng, tăng +22.5% Né Tránh trong 3 giây · Mỗi nhịp làm chậm 20% (2.4 giây), có 20% làm choáng nhẹ; phóng xoáy 6 độc châm (25.095% sức mạnh kỹ năng/châm) cộng dồn độc tố · Kết màn bùng nổ Độc Bạo Thần Phong gây 50.19% sức mạnh kỹ năng (+35% với địch trúng độc, +15% trong Lĩnh Vực) và hất tung địch · Hồi chiêu: 11.7 giây
+- **Bậc 4** Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 125.475% sức mạnh kỹ năng, tăng +24% Né Tránh trong 3 giây · Mỗi nhịp làm chậm 25% (2.6 giây), có 20% làm choáng nhẹ; phóng xoáy 7 độc châm (29.2775% sức mạnh kỹ năng/châm) cộng dồn độc tố · Kết màn bùng nổ Độc Bạo Thần Phong gây 56.0455% sức mạnh kỹ năng (+35% với địch trúng độc, +15% trong Lĩnh Vực) và hất tung địch · Hồi chiêu: 10.8 giây
+- **Bậc 5** Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 133.84% sức mạnh kỹ năng, tăng +25% Né Tránh trong 3 giây · Mỗi nhịp làm chậm 30% (3 giây), có 20% làm choáng nhẹ; phóng xoáy 8 độc châm (33.46% sức mạnh kỹ năng/châm) cộng dồn độc tố · Kết màn bùng nổ Độc Bạo Thần Phong gây 62.7375% sức mạnh kỹ năng (+35% với địch trúng độc, +15% trong Lĩnh Vực) và hất tung địch · Hồi chiêu: 9.6 giây
+
+## Số liệu và cơ chế trước migration 379
+
+<details><summary>Lịch sử triển khai, VFX và thông số cũ</summary>
 
 ## Skill 1 — Độc Phi Tiêu
 
@@ -278,3 +338,5 @@ Chi tiết: [C200](../contracts/C200_HERO4_ASSET_GRID.md).
 - **Skill 2 (`hero_4_skill_2` — Kính Ảnh Liên Nỏ / `hero_4_phantom_crossbow`)**: triệu hồi **Hư Ảnh Nỏ** trước mặt Hero 4 → **Vòng Ma Pháp Độc** dựng đứng tan vỡ → bắn **`10/12/14/16/20` mũi tên khí độc** bay song song nhau trên phạm vi bề rộng `110→160px` (tạo cảm giác đường ống hoàn toàn bằng mật độ tia song song, không vẽ ống), `9→15% ATK`/mũi (`pierce = 1`, `0,4×` từ mũi thứ 3 trúng cùng mục tiêu), đẩy lùi nhẹ `18→26px`, Độc `22→35% ATK/s`, Slow `15→25%`, buff Né Tránh bản thân `+15→25%` (`2,5s`). CD `6,5→4,5s`.
 - **Skill 3 (`hero_4_skill_3` — U Độc Thu Tiêu / `hero_4_poison_dart_mastery`, Nội tại)**: mọi kỹ năng của Hero 4 áp đặt **Cấm Hồi Máu 100%** (`2,5→4,5s`) và tích điểm độc; đủ **3 điểm** kích nổ AoE độc nhỏ (`r = 90→122px`, `55→105% ATK`) đồng thời **ghim 1 Phi Tiêu Độc** tại điểm nổ; cứ mỗi **`30s`** thu hồi toàn bộ Phi Tiêu về Hero 4, mỗi thanh cộng **`+1% Max HP` Lá Chắn** (trần `25→50% Max HP`, kéo dài `8→12s`).
 - Asset mới tại `client/assets/hero/hero_4/`: `hero_4_skill_2_crossbow.png`, `hero_4_skill_2_ring_shatter.png`, `hero_4_skill_2_energy_arrow.png`, `hero_4_skill_2_icon_v2.png`, `hero_4_skill_3_embedded_dart.png`, `hero_4_skill_3_poison_burst.png`, `hero_4_skill_3_icon_v2.png`.
+
+</details>
