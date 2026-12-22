@@ -3,501 +3,5897 @@
   "arc_id": "arc_van_yeu_co_linh",
   "species": {
     "a7_arc7_pha_son_cu_vien": {
-      "visual_definition_id": "arc7_pha_son_cu_vien_fire",
       "role": "medium",
-      "base_attributes": {
-        "hp": 48,
-        "atk": 2.3,
-        "def": 1,
-        "move_speed": 143.36,
-        "attack_speed": 0.525,
-        "attack_range": 70,
-        "projectile_speed": 320,
-        "crit_rate": 0,
-        "crit_damage": 1.5,
-        "regen_percent_per_10s": 0
-      },
-      "growth_per_level": {
-        "hp": 71.76,
-        "atk": 3.3861,
-        "def": 1.2167,
-        "move_speed": 0,
-        "attack_speed": 0,
-        "attack_range": 0
-      },
       "reward": {
         "exp": 1,
         "gold": 100
       },
       "balance_x": [
         {
-          "from_level": 1,
+          "factor": 1,
+          "to_level": 10,
+          "from_level": 1
+        },
+        {
+          "factor": 1,
           "to_level": 20,
-          "factor": 0.75
+          "from_level": 11
         },
         {
-          "from_level": 21,
+          "factor": 1,
+          "to_level": 30,
+          "from_level": 21
+        },
+        {
+          "factor": 1,
           "to_level": 40,
-          "factor": 0.85
+          "from_level": 31
         },
         {
-          "from_level": 41,
+          "factor": 1,
+          "to_level": 50,
+          "from_level": 41
+        },
+        {
+          "factor": 1,
           "to_level": 60,
-          "factor": 1.15
+          "from_level": 51
         },
         {
-          "from_level": 61,
+          "factor": 1,
+          "to_level": 70,
+          "from_level": 61
+        },
+        {
+          "factor": 1,
           "to_level": 80,
-          "factor": 1.25
+          "from_level": 71
         },
         {
-          "from_level": 81,
+          "factor": 1,
+          "to_level": 90,
+          "from_level": 81
+        },
+        {
+          "factor": 1,
           "to_level": 100,
-          "factor": 1.4
+          "from_level": 91
+        },
+        {
+          "factor": 1,
+          "to_level": 110,
+          "from_level": 101
+        },
+        {
+          "factor": 1,
+          "to_level": 120,
+          "from_level": 111
+        },
+        {
+          "factor": 1,
+          "to_level": 130,
+          "from_level": 121
+        },
+        {
+          "factor": 1,
+          "to_level": 140,
+          "from_level": 131
+        },
+        {
+          "factor": 1,
+          "to_level": 150,
+          "from_level": 141
+        },
+        {
+          "factor": 1,
+          "to_level": 160,
+          "from_level": 151
+        },
+        {
+          "factor": 1,
+          "to_level": 170,
+          "from_level": 161
+        },
+        {
+          "factor": 1,
+          "to_level": 180,
+          "from_level": 171
+        },
+        {
+          "factor": 1,
+          "to_level": 190,
+          "from_level": 181
+        },
+        {
+          "factor": 1,
+          "to_level": 200,
+          "from_level": 191
         }
-      ]
+      ],
+      "scaling_mode": "atk_only",
+      "balance_stats": {
+        "hp": [
+          {
+            "factor": 0.9,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1.1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1.2,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1.3,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1.4,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1.5,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1.6,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1.75,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1.9,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 2.05,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 2.2,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 2.35,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 2.5,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 2.65,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 2.8,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 2.95,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 3.1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 3.25,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 3.4,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "atk": [
+          {
+            "factor": 0.9,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1.1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1.2,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1.3,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1.4,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1.5,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1.6,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1.75,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1.9,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 2.05,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 2.2,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 2.35,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 2.5,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 2.65,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 2.8,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 2.95,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 3.1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 3.25,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 3.4,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "def": [
+          {
+            "factor": 0.9,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1.1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1.2,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1.3,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1.4,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1.5,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1.6,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1.75,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1.9,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 2.05,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 2.2,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 2.35,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 2.5,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 2.65,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 2.8,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 2.95,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 3.1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 3.25,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 3.4,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "move_speed": [
+          {
+            "factor": 1,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 1,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 1,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 1,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 1,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 1,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 1,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 1,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 1,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 1,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "attack_speed": [
+          {
+            "factor": 1,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 1,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 1,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 1,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 1,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 1,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 1,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 1,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 1,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 1,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ]
+      },
+      "profession_id": "balanced",
+      "base_attributes": {
+        "hp": 55.9874,
+        "atk": 2.6829,
+        "def": 1.1666,
+        "crit_rate": 0,
+        "move_speed": 167.2153,
+        "crit_damage": 1.5,
+        "attack_range": 70,
+        "attack_speed": 61.2362,
+        "projectile_speed": 320,
+        "regen_percent_per_10s": 0
+      },
+      "formula_version": 2,
+      "growth_per_level": {
+        "hp": 100.4413,
+        "atk": 3.9498,
+        "def": 1.6322,
+        "move_speed": 0.0002,
+        "attack_range": 0,
+        "attack_speed": 0.0002
+      },
+      "visual_definition_id": "arc7_pha_son_cu_vien_fire"
     },
     "a7_arc7_huyen_lan_long_bao": {
-      "visual_definition_id": "arc7_huyen_lan_long_bao_fire",
       "role": "damage",
-      "base_attributes": {
-        "hp": 18,
-        "atk": 4,
-        "def": 0.25,
-        "move_speed": 94.4,
-        "attack_speed": 0.5075,
-        "attack_range": 195,
-        "projectile_speed": 320,
-        "crit_rate": 0,
-        "crit_damage": 1.5,
-        "regen_percent_per_10s": 0
-      },
-      "growth_per_level": {
-        "hp": 26.91,
-        "atk": 5.8888,
-        "def": 0.304175,
-        "move_speed": 0,
-        "attack_speed": 0,
-        "attack_range": 0
-      },
       "reward": {
         "exp": 1,
         "gold": 100
       },
       "balance_x": [
         {
-          "from_level": 1,
+          "factor": 1,
+          "to_level": 10,
+          "from_level": 1
+        },
+        {
+          "factor": 1,
           "to_level": 20,
-          "factor": 0.75
+          "from_level": 11
         },
         {
-          "from_level": 21,
+          "factor": 1,
+          "to_level": 30,
+          "from_level": 21
+        },
+        {
+          "factor": 1,
           "to_level": 40,
-          "factor": 0.85
+          "from_level": 31
         },
         {
-          "from_level": 41,
+          "factor": 1,
+          "to_level": 50,
+          "from_level": 41
+        },
+        {
+          "factor": 1,
           "to_level": 60,
-          "factor": 1.15
+          "from_level": 51
         },
         {
-          "from_level": 61,
+          "factor": 1,
+          "to_level": 70,
+          "from_level": 61
+        },
+        {
+          "factor": 1,
           "to_level": 80,
-          "factor": 1.25
+          "from_level": 71
         },
         {
-          "from_level": 81,
+          "factor": 1,
+          "to_level": 90,
+          "from_level": 81
+        },
+        {
+          "factor": 1,
           "to_level": 100,
-          "factor": 1.4
+          "from_level": 91
+        },
+        {
+          "factor": 1,
+          "to_level": 110,
+          "from_level": 101
+        },
+        {
+          "factor": 1,
+          "to_level": 120,
+          "from_level": 111
+        },
+        {
+          "factor": 1,
+          "to_level": 130,
+          "from_level": 121
+        },
+        {
+          "factor": 1,
+          "to_level": 140,
+          "from_level": 131
+        },
+        {
+          "factor": 1,
+          "to_level": 150,
+          "from_level": 141
+        },
+        {
+          "factor": 1,
+          "to_level": 160,
+          "from_level": 151
+        },
+        {
+          "factor": 1,
+          "to_level": 170,
+          "from_level": 161
+        },
+        {
+          "factor": 1,
+          "to_level": 180,
+          "from_level": 171
+        },
+        {
+          "factor": 1,
+          "to_level": 190,
+          "from_level": 181
+        },
+        {
+          "factor": 1,
+          "to_level": 200,
+          "from_level": 191
         }
-      ]
+      ],
+      "scaling_mode": "atk_only",
+      "balance_stats": {
+        "hp": [
+          {
+            "factor": 0.9,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1.1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1.2,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1.3,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1.4,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1.5,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1.6,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1.75,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1.9,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 2.05,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 2.2,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 2.35,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 2.5,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 2.65,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 2.8,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 2.95,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 3.1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 3.25,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 3.4,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "atk": [
+          {
+            "factor": 0.9,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1.1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1.2,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1.3,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1.4,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1.5,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1.6,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1.75,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1.9,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 2.05,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 2.2,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 2.35,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 2.5,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 2.65,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 2.8,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 2.95,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 3.1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 3.25,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 3.4,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "def": [
+          {
+            "factor": 0.9,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1.1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1.2,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1.3,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1.4,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1.5,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1.6,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1.75,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1.9,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 2.05,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 2.2,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 2.35,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 2.5,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 2.65,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 2.8,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 2.95,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 3.1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 3.25,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 3.4,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "move_speed": [
+          {
+            "factor": 1,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 1,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 1,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 1,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 1,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 1,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 1,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 1,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 1,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 1,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "attack_speed": [
+          {
+            "factor": 1,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 1,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 1,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 1,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 1,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 1,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 1,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 1,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 1,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 1,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ]
+      },
+      "profession_id": "warrior",
+      "base_attributes": {
+        "hp": 26.4484,
+        "atk": 5.8779,
+        "def": 0.3678,
+        "crit_rate": 0,
+        "move_speed": 138.7053,
+        "crit_damage": 1.5,
+        "attack_range": 195,
+        "attack_speed": 74.569,
+        "projectile_speed": 320,
+        "regen_percent_per_10s": 0
+      },
+      "formula_version": 2,
+      "growth_per_level": {
+        "hp": 47.4481,
+        "atk": 8.6532,
+        "def": 0.5146,
+        "move_speed": 0.0005,
+        "attack_range": 0,
+        "attack_speed": 0.0005
+      },
+      "visual_definition_id": "arc7_huyen_lan_long_bao_fire"
     },
     "a7_arc7_loi_trao_hung_bi": {
-      "visual_definition_id": "arc7_loi_trao_hung_bi_fire",
       "role": "medium",
-      "base_attributes": {
-        "hp": 48,
-        "atk": 2.3,
-        "def": 1,
-        "move_speed": 143.36,
-        "attack_speed": 0.525,
-        "attack_range": 80,
-        "projectile_speed": 320,
-        "crit_rate": 0,
-        "crit_damage": 1.5,
-        "regen_percent_per_10s": 0
-      },
-      "growth_per_level": {
-        "hp": 71.76,
-        "atk": 3.3861,
-        "def": 1.2167,
-        "move_speed": 0,
-        "attack_speed": 0,
-        "attack_range": 0
-      },
       "reward": {
         "exp": 1,
         "gold": 100
       },
       "balance_x": [
         {
-          "from_level": 1,
+          "factor": 1,
+          "to_level": 10,
+          "from_level": 1
+        },
+        {
+          "factor": 1,
           "to_level": 20,
-          "factor": 0.75
+          "from_level": 11
         },
         {
-          "from_level": 21,
+          "factor": 1,
+          "to_level": 30,
+          "from_level": 21
+        },
+        {
+          "factor": 1,
           "to_level": 40,
-          "factor": 0.85
+          "from_level": 31
         },
         {
-          "from_level": 41,
+          "factor": 1,
+          "to_level": 50,
+          "from_level": 41
+        },
+        {
+          "factor": 1,
           "to_level": 60,
-          "factor": 1.15
+          "from_level": 51
         },
         {
-          "from_level": 61,
+          "factor": 1,
+          "to_level": 70,
+          "from_level": 61
+        },
+        {
+          "factor": 1,
           "to_level": 80,
-          "factor": 1.25
+          "from_level": 71
         },
         {
-          "from_level": 81,
+          "factor": 1,
+          "to_level": 90,
+          "from_level": 81
+        },
+        {
+          "factor": 1,
           "to_level": 100,
-          "factor": 1.4
+          "from_level": 91
+        },
+        {
+          "factor": 1,
+          "to_level": 110,
+          "from_level": 101
+        },
+        {
+          "factor": 1,
+          "to_level": 120,
+          "from_level": 111
+        },
+        {
+          "factor": 1,
+          "to_level": 130,
+          "from_level": 121
+        },
+        {
+          "factor": 1,
+          "to_level": 140,
+          "from_level": 131
+        },
+        {
+          "factor": 1,
+          "to_level": 150,
+          "from_level": 141
+        },
+        {
+          "factor": 1,
+          "to_level": 160,
+          "from_level": 151
+        },
+        {
+          "factor": 1,
+          "to_level": 170,
+          "from_level": 161
+        },
+        {
+          "factor": 1,
+          "to_level": 180,
+          "from_level": 171
+        },
+        {
+          "factor": 1,
+          "to_level": 190,
+          "from_level": 181
+        },
+        {
+          "factor": 1,
+          "to_level": 200,
+          "from_level": 191
         }
-      ]
+      ],
+      "scaling_mode": "atk_only",
+      "balance_stats": {
+        "hp": [
+          {
+            "factor": 0.9,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1.1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1.2,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1.3,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1.4,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1.5,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1.6,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1.75,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1.9,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 2.05,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 2.2,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 2.35,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 2.5,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 2.65,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 2.8,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 2.95,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 3.1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 3.25,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 3.4,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "atk": [
+          {
+            "factor": 0.9,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1.1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1.2,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1.3,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1.4,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1.5,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1.6,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1.75,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1.9,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 2.05,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 2.2,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 2.35,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 2.5,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 2.65,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 2.8,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 2.95,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 3.1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 3.25,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 3.4,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "def": [
+          {
+            "factor": 0.9,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1.1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1.2,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1.3,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1.4,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1.5,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1.6,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1.75,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1.9,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 2.05,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 2.2,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 2.35,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 2.5,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 2.65,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 2.8,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 2.95,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 3.1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 3.25,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 3.4,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "move_speed": [
+          {
+            "factor": 1,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 1,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 1,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 1,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 1,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 1,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 1,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 1,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 1,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 1,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "attack_speed": [
+          {
+            "factor": 1,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 1,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 1,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 1,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 1,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 1,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 1,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 1,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 1,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 1,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ]
+      },
+      "profession_id": "balanced",
+      "base_attributes": {
+        "hp": 51.8401,
+        "atk": 2.4841,
+        "def": 1.0801,
+        "crit_rate": 0,
+        "move_speed": 154.8289,
+        "crit_damage": 1.5,
+        "attack_range": 80,
+        "attack_speed": 56.7001,
+        "projectile_speed": 320,
+        "regen_percent_per_10s": 0
+      },
+      "formula_version": 2,
+      "growth_per_level": {
+        "hp": 93.0011,
+        "atk": 3.6571,
+        "def": 1.5112,
+        "move_speed": 0.0001,
+        "attack_range": 0,
+        "attack_speed": 0.0001
+      },
+      "visual_definition_id": "arc7_loi_trao_hung_bi_fire"
     },
     "a7_arc7_man_cot_toan_nghe": {
-      "visual_definition_id": "arc7_man_cot_toan_nghe_fire",
       "role": "ranger",
-      "base_attributes": {
-        "hp": 23.5,
-        "atk": 2.4,
-        "def": 1.2,
-        "move_speed": 91.2,
-        "attack_speed": 1.05,
-        "attack_range": 350,
-        "projectile_speed": 320,
-        "crit_rate": 0,
-        "crit_damage": 1.5,
-        "regen_percent_per_10s": 0
-      },
-      "growth_per_level": {
-        "hp": 35.1325,
-        "atk": 3.5333,
-        "def": 1.46004,
-        "move_speed": 0,
-        "attack_speed": 0,
-        "attack_range": 0
-      },
       "reward": {
         "exp": 1,
         "gold": 100
       },
       "balance_x": [
         {
-          "from_level": 1,
+          "factor": 1,
+          "to_level": 10,
+          "from_level": 1
+        },
+        {
+          "factor": 1,
           "to_level": 20,
-          "factor": 0.75
+          "from_level": 11
         },
         {
-          "from_level": 21,
+          "factor": 1,
+          "to_level": 30,
+          "from_level": 21
+        },
+        {
+          "factor": 1,
           "to_level": 40,
-          "factor": 0.85
+          "from_level": 31
         },
         {
-          "from_level": 41,
+          "factor": 1,
+          "to_level": 50,
+          "from_level": 41
+        },
+        {
+          "factor": 1,
           "to_level": 60,
-          "factor": 1.15
+          "from_level": 51
         },
         {
-          "from_level": 61,
+          "factor": 1,
+          "to_level": 70,
+          "from_level": 61
+        },
+        {
+          "factor": 1,
           "to_level": 80,
-          "factor": 1.25
+          "from_level": 71
         },
         {
-          "from_level": 81,
+          "factor": 1,
+          "to_level": 90,
+          "from_level": 81
+        },
+        {
+          "factor": 1,
           "to_level": 100,
-          "factor": 1.4
+          "from_level": 91
+        },
+        {
+          "factor": 1,
+          "to_level": 110,
+          "from_level": 101
+        },
+        {
+          "factor": 1,
+          "to_level": 120,
+          "from_level": 111
+        },
+        {
+          "factor": 1,
+          "to_level": 130,
+          "from_level": 121
+        },
+        {
+          "factor": 1,
+          "to_level": 140,
+          "from_level": 131
+        },
+        {
+          "factor": 1,
+          "to_level": 150,
+          "from_level": 141
+        },
+        {
+          "factor": 1,
+          "to_level": 160,
+          "from_level": 151
+        },
+        {
+          "factor": 1,
+          "to_level": 170,
+          "from_level": 161
+        },
+        {
+          "factor": 1,
+          "to_level": 180,
+          "from_level": 171
+        },
+        {
+          "factor": 1,
+          "to_level": 190,
+          "from_level": 181
+        },
+        {
+          "factor": 1,
+          "to_level": 200,
+          "from_level": 191
         }
-      ]
+      ],
+      "scaling_mode": "atk_only",
+      "balance_stats": {
+        "hp": [
+          {
+            "factor": 0.9,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1.1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1.2,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1.3,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1.4,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1.5,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1.6,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1.75,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1.9,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 2.05,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 2.2,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 2.35,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 2.5,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 2.65,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 2.8,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 2.95,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 3.1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 3.25,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 3.4,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "atk": [
+          {
+            "factor": 0.9,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1.1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1.2,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1.3,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1.4,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1.5,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1.6,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1.75,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1.9,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 2.05,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 2.2,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 2.35,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 2.5,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 2.65,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 2.8,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 2.95,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 3.1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 3.25,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 3.4,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "def": [
+          {
+            "factor": 0.9,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1.1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1.2,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1.3,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1.4,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1.5,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1.6,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1.75,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1.9,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 2.05,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 2.2,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 2.35,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 2.5,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 2.65,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 2.8,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 2.95,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 3.1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 3.25,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 3.4,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "move_speed": [
+          {
+            "factor": 1,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 1,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 1,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 1,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 1,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 1,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 1,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 1,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 1,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 1,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "attack_speed": [
+          {
+            "factor": 1,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 1,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 1,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 1,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 1,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 1,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 1,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 1,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 1,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 1,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ]
+      },
+      "profession_id": "ranger",
+      "base_attributes": {
+        "hp": 29.6035,
+        "atk": 3.0237,
+        "def": 1.512,
+        "crit_rate": 0,
+        "move_speed": 114.8861,
+        "crit_damage": 1.5,
+        "attack_range": 350,
+        "attack_speed": 132.2701,
+        "projectile_speed": 320,
+        "regen_percent_per_10s": 0
+      },
+      "formula_version": 2,
+      "growth_per_level": {
+        "hp": 53.1085,
+        "atk": 4.4513,
+        "def": 2.1154,
+        "move_speed": 0.0003,
+        "attack_range": 0,
+        "attack_speed": 0.0003
+      },
+      "visual_definition_id": "arc7_man_cot_toan_nghe_fire"
     },
     "a7_arc7_huyet_man_cuong_su": {
-      "visual_definition_id": "arc7_huyet_man_cuong_su_fire",
       "role": "damage",
-      "base_attributes": {
-        "hp": 18,
-        "atk": 4,
-        "def": 0.25,
-        "move_speed": 94.4,
-        "attack_speed": 0.5075,
-        "attack_range": 65,
-        "projectile_speed": 320,
-        "crit_rate": 0,
-        "crit_damage": 1.5,
-        "regen_percent_per_10s": 0
-      },
-      "growth_per_level": {
-        "hp": 26.91,
-        "atk": 5.8888,
-        "def": 0.304175,
-        "move_speed": 0,
-        "attack_speed": 0,
-        "attack_range": 0
-      },
       "reward": {
         "exp": 1,
         "gold": 100
       },
       "balance_x": [
         {
-          "from_level": 1,
+          "factor": 1,
+          "to_level": 10,
+          "from_level": 1
+        },
+        {
+          "factor": 1,
           "to_level": 20,
-          "factor": 0.75
+          "from_level": 11
         },
         {
-          "from_level": 21,
+          "factor": 1,
+          "to_level": 30,
+          "from_level": 21
+        },
+        {
+          "factor": 1,
           "to_level": 40,
-          "factor": 0.85
+          "from_level": 31
         },
         {
-          "from_level": 41,
+          "factor": 1,
+          "to_level": 50,
+          "from_level": 41
+        },
+        {
+          "factor": 1,
           "to_level": 60,
-          "factor": 1.15
+          "from_level": 51
         },
         {
-          "from_level": 61,
+          "factor": 1,
+          "to_level": 70,
+          "from_level": 61
+        },
+        {
+          "factor": 1,
           "to_level": 80,
-          "factor": 1.25
+          "from_level": 71
         },
         {
-          "from_level": 81,
+          "factor": 1,
+          "to_level": 90,
+          "from_level": 81
+        },
+        {
+          "factor": 1,
           "to_level": 100,
-          "factor": 1.4
+          "from_level": 91
+        },
+        {
+          "factor": 1,
+          "to_level": 110,
+          "from_level": 101
+        },
+        {
+          "factor": 1,
+          "to_level": 120,
+          "from_level": 111
+        },
+        {
+          "factor": 1,
+          "to_level": 130,
+          "from_level": 121
+        },
+        {
+          "factor": 1,
+          "to_level": 140,
+          "from_level": 131
+        },
+        {
+          "factor": 1,
+          "to_level": 150,
+          "from_level": 141
+        },
+        {
+          "factor": 1,
+          "to_level": 160,
+          "from_level": 151
+        },
+        {
+          "factor": 1,
+          "to_level": 170,
+          "from_level": 161
+        },
+        {
+          "factor": 1,
+          "to_level": 180,
+          "from_level": 171
+        },
+        {
+          "factor": 1,
+          "to_level": 190,
+          "from_level": 181
+        },
+        {
+          "factor": 1,
+          "to_level": 200,
+          "from_level": 191
         }
-      ]
+      ],
+      "scaling_mode": "atk_only",
+      "balance_stats": {
+        "hp": [
+          {
+            "factor": 0.9,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1.1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1.2,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1.3,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1.4,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1.5,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1.6,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1.75,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1.9,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 2.05,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 2.2,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 2.35,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 2.5,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 2.65,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 2.8,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 2.95,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 3.1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 3.25,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 3.4,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "atk": [
+          {
+            "factor": 0.9,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1.1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1.2,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1.3,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1.4,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1.5,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1.6,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1.75,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1.9,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 2.05,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 2.2,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 2.35,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 2.5,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 2.65,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 2.8,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 2.95,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 3.1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 3.25,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 3.4,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "def": [
+          {
+            "factor": 0.9,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1.1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1.2,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1.3,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1.4,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1.5,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1.6,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1.75,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1.9,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 2.05,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 2.2,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 2.35,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 2.5,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 2.65,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 2.8,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 2.95,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 3.1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 3.25,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 3.4,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "move_speed": [
+          {
+            "factor": 1,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 1,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 1,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 1,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 1,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 1,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 1,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 1,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 1,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 1,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "attack_speed": [
+          {
+            "factor": 1,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 1,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 1,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 1,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 1,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 1,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 1,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 1,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 1,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 1,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ]
+      },
+      "profession_id": "warrior",
+      "base_attributes": {
+        "hp": 28.5644,
+        "atk": 6.3482,
+        "def": 0.3973,
+        "crit_rate": 0,
+        "move_speed": 149.8018,
+        "crit_damage": 1.5,
+        "attack_range": 65,
+        "attack_speed": 80.5346,
+        "projectile_speed": 320,
+        "regen_percent_per_10s": 0
+      },
+      "formula_version": 2,
+      "growth_per_level": {
+        "hp": 51.244,
+        "atk": 9.3456,
+        "def": 0.5559,
+        "move_speed": 0.0006,
+        "attack_range": 0,
+        "attack_speed": 0.0006
+      },
+      "visual_definition_id": "arc7_huyet_man_cuong_su_fire"
     },
     "a7_arc7_doc_tich_man_ngac": {
-      "visual_definition_id": "arc7_doc_tich_man_ngac_fire",
       "role": "ranger",
-      "base_attributes": {
-        "hp": 23.5,
-        "atk": 2.4,
-        "def": 1.2,
-        "move_speed": 91.2,
-        "attack_speed": 1.05,
-        "attack_range": 330,
-        "projectile_speed": 320,
-        "crit_rate": 0,
-        "crit_damage": 1.5,
-        "regen_percent_per_10s": 0
-      },
-      "growth_per_level": {
-        "hp": 35.1325,
-        "atk": 3.5333,
-        "def": 1.46004,
-        "move_speed": 0,
-        "attack_speed": 0,
-        "attack_range": 0
-      },
       "reward": {
         "exp": 1,
         "gold": 100
       },
       "balance_x": [
         {
-          "from_level": 1,
+          "factor": 1,
+          "to_level": 10,
+          "from_level": 1
+        },
+        {
+          "factor": 1,
           "to_level": 20,
-          "factor": 0.75
+          "from_level": 11
         },
         {
-          "from_level": 21,
+          "factor": 1,
+          "to_level": 30,
+          "from_level": 21
+        },
+        {
+          "factor": 1,
           "to_level": 40,
-          "factor": 0.85
+          "from_level": 31
         },
         {
-          "from_level": 41,
+          "factor": 1,
+          "to_level": 50,
+          "from_level": 41
+        },
+        {
+          "factor": 1,
           "to_level": 60,
-          "factor": 1.15
+          "from_level": 51
         },
         {
-          "from_level": 61,
+          "factor": 1,
+          "to_level": 70,
+          "from_level": 61
+        },
+        {
+          "factor": 1,
           "to_level": 80,
-          "factor": 1.25
+          "from_level": 71
         },
         {
-          "from_level": 81,
+          "factor": 1,
+          "to_level": 90,
+          "from_level": 81
+        },
+        {
+          "factor": 1,
           "to_level": 100,
-          "factor": 1.4
+          "from_level": 91
+        },
+        {
+          "factor": 1,
+          "to_level": 110,
+          "from_level": 101
+        },
+        {
+          "factor": 1,
+          "to_level": 120,
+          "from_level": 111
+        },
+        {
+          "factor": 1,
+          "to_level": 130,
+          "from_level": 121
+        },
+        {
+          "factor": 1,
+          "to_level": 140,
+          "from_level": 131
+        },
+        {
+          "factor": 1,
+          "to_level": 150,
+          "from_level": 141
+        },
+        {
+          "factor": 1,
+          "to_level": 160,
+          "from_level": 151
+        },
+        {
+          "factor": 1,
+          "to_level": 170,
+          "from_level": 161
+        },
+        {
+          "factor": 1,
+          "to_level": 180,
+          "from_level": 171
+        },
+        {
+          "factor": 1,
+          "to_level": 190,
+          "from_level": 181
+        },
+        {
+          "factor": 1,
+          "to_level": 200,
+          "from_level": 191
         }
-      ]
+      ],
+      "scaling_mode": "atk_only",
+      "balance_stats": {
+        "hp": [
+          {
+            "factor": 0.9,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1.1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1.2,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1.3,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1.4,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1.5,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1.6,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1.75,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1.9,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 2.05,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 2.2,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 2.35,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 2.5,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 2.65,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 2.8,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 2.95,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 3.1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 3.25,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 3.4,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "atk": [
+          {
+            "factor": 0.9,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1.1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1.2,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1.3,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1.4,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1.5,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1.6,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1.75,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1.9,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 2.05,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 2.2,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 2.35,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 2.5,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 2.65,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 2.8,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 2.95,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 3.1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 3.25,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 3.4,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "def": [
+          {
+            "factor": 0.9,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1.1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1.2,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1.3,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1.4,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1.5,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1.6,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1.75,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1.9,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 2.05,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 2.2,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 2.35,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 2.5,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 2.65,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 2.8,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 2.95,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 3.1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 3.25,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 3.4,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "move_speed": [
+          {
+            "factor": 1,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 1,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 1,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 1,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 1,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 1,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 1,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 1,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 1,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 1,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "attack_speed": [
+          {
+            "factor": 1,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 1,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 1,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 1,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 1,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 1,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 1,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 1,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 1,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 1,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ]
+      },
+      "profession_id": "ranger",
+      "base_attributes": {
+        "hp": 27.4106,
+        "atk": 2.7996,
+        "def": 1.3999,
+        "crit_rate": 0,
+        "move_speed": 106.3759,
+        "crit_damage": 1.5,
+        "attack_range": 330,
+        "attack_speed": 122.4722,
+        "projectile_speed": 320,
+        "regen_percent_per_10s": 0
+      },
+      "formula_version": 2,
+      "growth_per_level": {
+        "hp": 49.1744,
+        "atk": 4.1215,
+        "def": 1.9586,
+        "move_speed": 0.0002,
+        "attack_range": 0,
+        "attack_speed": 0.0002
+      },
+      "visual_definition_id": "arc7_doc_tich_man_ngac_fire"
     },
     "a7_arc7_co_giap_long_te": {
-      "visual_definition_id": "arc7_co_giap_long_te_fire",
       "role": "tank",
-      "base_attributes": {
-        "hp": 88,
-        "atk": 2.6,
-        "def": 3,
-        "move_speed": 92.8,
-        "attack_speed": 0.5425,
-        "attack_range": 170,
-        "projectile_speed": 320,
-        "crit_rate": 0,
-        "crit_damage": 1.5,
-        "regen_percent_per_10s": 0
-      },
-      "growth_per_level": {
-        "hp": 131.56,
-        "atk": 3.8278,
-        "def": 3.6501,
-        "move_speed": 0,
-        "attack_speed": 0,
-        "attack_range": 0
-      },
       "reward": {
         "exp": 1,
         "gold": 100
       },
       "balance_x": [
         {
-          "from_level": 1,
+          "factor": 1,
+          "to_level": 10,
+          "from_level": 1
+        },
+        {
+          "factor": 1,
           "to_level": 20,
-          "factor": 0.75
+          "from_level": 11
         },
         {
-          "from_level": 21,
+          "factor": 1,
+          "to_level": 30,
+          "from_level": 21
+        },
+        {
+          "factor": 1,
           "to_level": 40,
-          "factor": 0.85
+          "from_level": 31
         },
         {
-          "from_level": 41,
+          "factor": 1,
+          "to_level": 50,
+          "from_level": 41
+        },
+        {
+          "factor": 1,
           "to_level": 60,
-          "factor": 1.15
+          "from_level": 51
         },
         {
-          "from_level": 61,
+          "factor": 1,
+          "to_level": 70,
+          "from_level": 61
+        },
+        {
+          "factor": 1,
           "to_level": 80,
-          "factor": 1.25
+          "from_level": 71
         },
         {
-          "from_level": 81,
+          "factor": 1,
+          "to_level": 90,
+          "from_level": 81
+        },
+        {
+          "factor": 1,
           "to_level": 100,
-          "factor": 1.4
+          "from_level": 91
+        },
+        {
+          "factor": 1,
+          "to_level": 110,
+          "from_level": 101
+        },
+        {
+          "factor": 1,
+          "to_level": 120,
+          "from_level": 111
+        },
+        {
+          "factor": 1,
+          "to_level": 130,
+          "from_level": 121
+        },
+        {
+          "factor": 1,
+          "to_level": 140,
+          "from_level": 131
+        },
+        {
+          "factor": 1,
+          "to_level": 150,
+          "from_level": 141
+        },
+        {
+          "factor": 1,
+          "to_level": 160,
+          "from_level": 151
+        },
+        {
+          "factor": 1,
+          "to_level": 170,
+          "from_level": 161
+        },
+        {
+          "factor": 1,
+          "to_level": 180,
+          "from_level": 171
+        },
+        {
+          "factor": 1,
+          "to_level": 190,
+          "from_level": 181
+        },
+        {
+          "factor": 1,
+          "to_level": 200,
+          "from_level": 191
         }
-      ]
+      ],
+      "scaling_mode": "atk_only",
+      "balance_stats": {
+        "hp": [
+          {
+            "factor": 0.9,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1.1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1.2,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1.3,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1.4,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1.5,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1.6,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1.75,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1.9,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 2.05,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 2.2,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 2.35,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 2.5,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 2.65,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 2.8,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 2.95,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 3.1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 3.25,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 3.4,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "atk": [
+          {
+            "factor": 0.9,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1.1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1.2,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1.3,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1.4,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1.5,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1.6,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1.75,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1.9,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 2.05,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 2.2,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 2.35,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 2.5,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 2.65,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 2.8,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 2.95,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 3.1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 3.25,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 3.4,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "def": [
+          {
+            "factor": 0.9,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1.1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1.2,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1.3,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1.4,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1.5,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1.6,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1.75,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1.9,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 2.05,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 2.2,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 2.35,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 2.5,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 2.65,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 2.8,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 2.95,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 3.1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 3.25,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 3.4,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "move_speed": [
+          {
+            "factor": 1,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 1,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 1,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 1,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 1,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 1,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 1,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 1,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 1,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 1,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "attack_speed": [
+          {
+            "factor": 1,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 1,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 1,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 1,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 1,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 1,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 1,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 1,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 1,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 1,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ]
+      },
+      "profession_id": "tanker",
+      "base_attributes": {
+        "hp": 129.3015,
+        "atk": 3.8207,
+        "def": 4.4087,
+        "crit_rate": 0,
+        "move_speed": 136.3542,
+        "crit_damage": 1.5,
+        "attack_range": 170,
+        "attack_speed": 79.7117,
+        "projectile_speed": 320,
+        "regen_percent_per_10s": 0
+      },
+      "formula_version": 2,
+      "growth_per_level": {
+        "hp": 231.9665,
+        "atk": 5.6248,
+        "def": 6.1682,
+        "move_speed": 0.0005,
+        "attack_range": 0,
+        "attack_speed": 0.0005
+      },
+      "visual_definition_id": "arc7_co_giap_long_te_fire"
     },
     "a7_arc7_bach_ho_yeu_vuong": {
-      "visual_definition_id": "arc7_bach_ho_yeu_vuong_fire",
       "role": "boss",
-      "base_attributes": {
-        "hp": 3286.0872516499994,
-        "atk": 21.3190956,
-        "def": 20.935856549999997,
-        "move_speed": 36.8,
-        "attack_speed": 0.175,
-        "attack_range": 110,
-        "projectile_speed": 320,
-        "crit_rate": 0,
-        "crit_damage": 1.5,
-        "regen_percent_per_10s": 0
-      },
-      "growth_per_level": {
-        "hp": 614.087556,
-        "atk": 5.632,
-        "def": 2.547266,
-        "move_speed": 0,
-        "attack_speed": 0,
-        "attack_range": 0
-      },
       "reward": {
         "exp": 1,
         "gold": 1000
       },
-      "balance_profile": "element_boss",
       "balance_x": [
         {
-          "from_level": 1,
+          "factor": 1,
+          "to_level": 10,
+          "from_level": 1
+        },
+        {
+          "factor": 1,
           "to_level": 20,
-          "factor": 0.75
+          "from_level": 11
         },
         {
-          "from_level": 21,
+          "factor": 1,
+          "to_level": 30,
+          "from_level": 21
+        },
+        {
+          "factor": 1,
           "to_level": 40,
-          "factor": 0.85
+          "from_level": 31
         },
         {
-          "from_level": 41,
+          "factor": 1,
+          "to_level": 50,
+          "from_level": 41
+        },
+        {
+          "factor": 1,
           "to_level": 60,
-          "factor": 1.15
+          "from_level": 51
         },
         {
-          "from_level": 61,
+          "factor": 1,
+          "to_level": 70,
+          "from_level": 61
+        },
+        {
+          "factor": 1,
           "to_level": 80,
-          "factor": 1.25
+          "from_level": 71
         },
         {
-          "from_level": 81,
+          "factor": 1,
+          "to_level": 90,
+          "from_level": 81
+        },
+        {
+          "factor": 1,
           "to_level": 100,
-          "factor": 1.4
+          "from_level": 91
+        },
+        {
+          "factor": 1,
+          "to_level": 110,
+          "from_level": 101
+        },
+        {
+          "factor": 1,
+          "to_level": 120,
+          "from_level": 111
+        },
+        {
+          "factor": 1,
+          "to_level": 130,
+          "from_level": 121
+        },
+        {
+          "factor": 1,
+          "to_level": 140,
+          "from_level": 131
+        },
+        {
+          "factor": 1,
+          "to_level": 150,
+          "from_level": 141
+        },
+        {
+          "factor": 1,
+          "to_level": 160,
+          "from_level": 151
+        },
+        {
+          "factor": 1,
+          "to_level": 170,
+          "from_level": 161
+        },
+        {
+          "factor": 1,
+          "to_level": 180,
+          "from_level": 171
+        },
+        {
+          "factor": 1,
+          "to_level": 190,
+          "from_level": 181
+        },
+        {
+          "factor": 1,
+          "to_level": 200,
+          "from_level": 191
         }
-      ]
+      ],
+      "description": "Đòn mạnh, giáp mỏng. Tránh vùng báo đòn trước khi phản công.",
+      "scaling_mode": "weighted",
+      "balance_stats": {
+        "hp": [
+          {
+            "factor": 0.95,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1.05,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1.1,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1.25,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1.4,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1.55,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1.7,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1.85,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 2,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 2.15,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 2.3,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 2.45,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 2.6,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 2.75,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 2.9,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 3.05,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 3.2,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 3.35,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 3.5,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "atk": [
+          {
+            "factor": 0.95,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1.05,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1.1,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1.25,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1.4,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1.55,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1.7,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1.85,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 2,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 2.15,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 2.3,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 2.45,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 2.6,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 2.75,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 2.9,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 3.05,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 3.2,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 3.35,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 3.5,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "def": [
+          {
+            "factor": 0.95,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1.05,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1.1,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1.25,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1.4,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1.55,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1.7,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1.85,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 2,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 2.15,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 2.3,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 2.45,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 2.6,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 2.75,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 2.9,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 3.05,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 3.2,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 3.35,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 3.5,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "move_speed": [
+          {
+            "factor": 1,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 1,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 1,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 1,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 1,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 1,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 1,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 1,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 1,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 1,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "attack_speed": [
+          {
+            "factor": 1,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 1,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 1,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 1,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 1,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 1,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 1,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 1,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 1,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 1,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ]
+      },
+      "profession_id": "cuong_cong",
+      "balance_profile": "element_boss",
+      "base_attributes": {
+        "hp": 3154.6438,
+        "atk": 22.8114,
+        "def": 19.8891,
+        "crit_rate": 0,
+        "move_speed": 36.8,
+        "crit_damage": 1.5,
+        "attack_range": 110,
+        "attack_speed": 33.95,
+        "projectile_speed": 320,
+        "element_resist_pct": 0,
+        "regen_percent_per_10s": 0
+      },
+      "formula_version": 2,
+      "growth_per_level": {
+        "hp": 4146.4431,
+        "atk": 8.3159,
+        "def": 17.2283,
+        "crit_rate": 0,
+        "move_speed": 0,
+        "crit_damage": 0,
+        "attack_range": 0,
+        "attack_speed": 0,
+        "element_resist_pct": 0,
+        "regen_percent_per_10s": 0
+      },
+      "element_baselines": {
+        "fire": {
+          "hp": 2211.84,
+          "atk": 5.136,
+          "def": 5.7,
+          "move_speed": 118,
+          "attack_speed": 40.74
+        },
+        "wood": {
+          "hp": 2273.28,
+          "atk": 4.28,
+          "def": 6.84,
+          "move_speed": 134,
+          "attack_speed": 43.65
+        },
+        "earth": {
+          "hp": 2703.36,
+          "atk": 4.4512,
+          "def": 17.1,
+          "move_speed": 116,
+          "attack_speed": 40.74
+        },
+        "metal": {
+          "hp": 2887.68,
+          "atk": 4.1088,
+          "def": 13.68,
+          "move_speed": 114,
+          "attack_speed": 38.8
+        },
+        "water": {
+          "hp": 2949.12,
+          "atk": 3.9376,
+          "def": 11.4,
+          "move_speed": 112,
+          "attack_speed": 38.8
+        }
+      },
+      "visual_definition_id": "arc7_bach_ho_yeu_vuong_fire"
     },
     "a7_arc7_chu_tuoc_nu_vuong": {
-      "visual_definition_id": "arc7_chu_tuoc_nu_vuong_fire",
       "role": "boss",
-      "base_attributes": {
-        "hp": 2802.8391265,
-        "atk": 19.380996,
-        "def": 18.318874349999998,
-        "move_speed": 27.6,
-        "attack_speed": 0.1225,
-        "attack_range": 500,
-        "projectile_speed": 320,
-        "crit_rate": 0,
-        "crit_damage": 1.5,
-        "regen_percent_per_10s": 0
-      },
-      "growth_per_level": {
-        "hp": 523.780562,
-        "atk": 5.632,
-        "def": 2.228856,
-        "move_speed": 0,
-        "attack_speed": 0,
-        "attack_range": 0
-      },
       "reward": {
         "exp": 1,
         "gold": 1000
       },
-      "balance_profile": "element_boss",
       "balance_x": [
         {
-          "from_level": 1,
+          "factor": 1,
+          "to_level": 10,
+          "from_level": 1
+        },
+        {
+          "factor": 1,
           "to_level": 20,
-          "factor": 0.75
+          "from_level": 11
         },
         {
-          "from_level": 21,
+          "factor": 1,
+          "to_level": 30,
+          "from_level": 21
+        },
+        {
+          "factor": 1,
           "to_level": 40,
-          "factor": 0.85
+          "from_level": 31
         },
         {
-          "from_level": 41,
+          "factor": 1,
+          "to_level": 50,
+          "from_level": 41
+        },
+        {
+          "factor": 1,
           "to_level": 60,
-          "factor": 1.15
+          "from_level": 51
         },
         {
-          "from_level": 61,
+          "factor": 1,
+          "to_level": 70,
+          "from_level": 61
+        },
+        {
+          "factor": 1,
           "to_level": 80,
-          "factor": 1.25
+          "from_level": 71
         },
         {
-          "from_level": 81,
+          "factor": 1,
+          "to_level": 90,
+          "from_level": 81
+        },
+        {
+          "factor": 1,
           "to_level": 100,
-          "factor": 1.4
+          "from_level": 91
+        },
+        {
+          "factor": 1,
+          "to_level": 110,
+          "from_level": 101
+        },
+        {
+          "factor": 1,
+          "to_level": 120,
+          "from_level": 111
+        },
+        {
+          "factor": 1,
+          "to_level": 130,
+          "from_level": 121
+        },
+        {
+          "factor": 1,
+          "to_level": 140,
+          "from_level": 131
+        },
+        {
+          "factor": 1,
+          "to_level": 150,
+          "from_level": 141
+        },
+        {
+          "factor": 1,
+          "to_level": 160,
+          "from_level": 151
+        },
+        {
+          "factor": 1,
+          "to_level": 170,
+          "from_level": 161
+        },
+        {
+          "factor": 1,
+          "to_level": 180,
+          "from_level": 171
+        },
+        {
+          "factor": 1,
+          "to_level": 190,
+          "from_level": 181
+        },
+        {
+          "factor": 1,
+          "to_level": 200,
+          "from_level": 191
         }
-      ]
+      ],
+      "description": "Pháp thuật phụ thuộc Công. Giảm Công làm yếu các đòn phép.",
+      "scaling_mode": "weighted",
+      "balance_stats": {
+        "hp": [
+          {
+            "factor": 0.95,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1.05,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1.1,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1.25,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1.4,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1.55,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1.7,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1.85,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 2,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 2.15,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 2.3,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 2.45,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 2.6,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 2.75,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 2.9,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 3.05,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 3.2,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 3.35,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 3.5,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "atk": [
+          {
+            "factor": 0.95,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1.05,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1.1,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1.25,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1.4,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1.55,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1.7,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1.85,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 2,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 2.15,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 2.3,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 2.45,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 2.6,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 2.75,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 2.9,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 3.05,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 3.2,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 3.35,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 3.5,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "def": [
+          {
+            "factor": 0.95,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1.05,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1.1,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1.25,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1.4,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1.55,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1.7,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1.85,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 2,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 2.15,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 2.3,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 2.45,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 2.6,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 2.75,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 2.9,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 3.05,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 3.2,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 3.35,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 3.5,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "move_speed": [
+          {
+            "factor": 1,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 1,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 1,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 1,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 1,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 1,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 1,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 1,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 1,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 1,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ],
+        "attack_speed": [
+          {
+            "factor": 1,
+            "to_level": 10,
+            "from_level": 1
+          },
+          {
+            "factor": 1,
+            "to_level": 20,
+            "from_level": 11
+          },
+          {
+            "factor": 1,
+            "to_level": 30,
+            "from_level": 21
+          },
+          {
+            "factor": 1,
+            "to_level": 40,
+            "from_level": 31
+          },
+          {
+            "factor": 1,
+            "to_level": 50,
+            "from_level": 41
+          },
+          {
+            "factor": 1,
+            "to_level": 60,
+            "from_level": 51
+          },
+          {
+            "factor": 1,
+            "to_level": 70,
+            "from_level": 61
+          },
+          {
+            "factor": 1,
+            "to_level": 80,
+            "from_level": 71
+          },
+          {
+            "factor": 1,
+            "to_level": 90,
+            "from_level": 81
+          },
+          {
+            "factor": 1,
+            "to_level": 100,
+            "from_level": 91
+          },
+          {
+            "factor": 1,
+            "to_level": 110,
+            "from_level": 101
+          },
+          {
+            "factor": 1,
+            "to_level": 120,
+            "from_level": 111
+          },
+          {
+            "factor": 1,
+            "to_level": 130,
+            "from_level": 121
+          },
+          {
+            "factor": 1,
+            "to_level": 140,
+            "from_level": 131
+          },
+          {
+            "factor": 1,
+            "to_level": 150,
+            "from_level": 141
+          },
+          {
+            "factor": 1,
+            "to_level": 160,
+            "from_level": 151
+          },
+          {
+            "factor": 1,
+            "to_level": 170,
+            "from_level": 161
+          },
+          {
+            "factor": 1,
+            "to_level": 180,
+            "from_level": 171
+          },
+          {
+            "factor": 1,
+            "to_level": 190,
+            "from_level": 181
+          },
+          {
+            "factor": 1,
+            "to_level": 200,
+            "from_level": 191
+          }
+        ]
+      },
+      "profession_id": "phap_tu",
+      "balance_profile": "element_boss",
+      "base_attributes": {
+        "hp": 2662.6971,
+        "atk": 20.9315,
+        "def": 17.5861,
+        "crit_rate": 0,
+        "move_speed": 27.6,
+        "crit_damage": 1.5,
+        "attack_range": 210,
+        "attack_speed": 33.6,
+        "projectile_speed": 320,
+        "element_resist_pct": 0,
+        "regen_percent_per_10s": 0
+      },
+      "formula_version": 2,
+      "growth_per_level": {
+        "hp": 4216.3054,
+        "atk": 8.5336,
+        "def": 17.1536,
+        "crit_rate": 0,
+        "move_speed": 0,
+        "crit_damage": 0,
+        "attack_range": 0,
+        "attack_speed": 0,
+        "element_resist_pct": 0,
+        "regen_percent_per_10s": 0
+      },
+      "element_baselines": {
+        "fire": {
+          "hp": 2188.8,
+          "atk": 5.184,
+          "def": 5.76,
+          "move_speed": 118,
+          "attack_speed": 40.32
+        },
+        "wood": {
+          "hp": 2249.6,
+          "atk": 4.32,
+          "def": 6.912,
+          "move_speed": 134,
+          "attack_speed": 43.2
+        },
+        "earth": {
+          "hp": 2675.2,
+          "atk": 4.4928,
+          "def": 17.28,
+          "move_speed": 116,
+          "attack_speed": 40.32
+        },
+        "metal": {
+          "hp": 2857.6,
+          "atk": 4.1472,
+          "def": 13.824,
+          "move_speed": 114,
+          "attack_speed": 38.4
+        },
+        "water": {
+          "hp": 2918.4,
+          "atk": 3.9744,
+          "def": 11.52,
+          "move_speed": 112,
+          "attack_speed": 38.4
+        }
+      },
+      "visual_definition_id": "arc7_chu_tuoc_nu_vuong_fire"
     }
   },
   "presentation_variants": {},

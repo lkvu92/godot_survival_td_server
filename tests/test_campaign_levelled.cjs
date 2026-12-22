@@ -3,23 +3,23 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const data=path.resolve(__dirname,'../data'),read=n=>JSON.parse(fs.readFileSync(path.join(data,n+'.json'),'utf8'));
 const original=read('stages'),catalog=read('progression').enemy_framework;
 const ranges={2:[[10,20],[10,20]],3:[[20,30],[15,30]],4:[[30,40],[25,40]],5:[[40,50],[35,50]],6:[[50,60],[45,60]],7:[[55,65],[55,65]]};
-const roleValues=require('../data/c239_role_baselines.json').roles;
+const {level}=require('../tools/c239_awakened.cjs');
 let stages=0,waves=0,entries=0;
 for(let order=2;order<=7;order++){
  const module=order<=5?require('../tools/arc'+order+'_levelled_catalog.cjs'):require('../tools/arc67_levelled_catalog.cjs'),migration=order<=5?module.load():module.load(order);
  assert.deepEqual(order<=5?module.build():module.build(order),migration,'authored migration reproducible');assert.equal(migration.stages.length,10);
- for(const [id,species]of Object.entries(migration.species)){const actual={...catalog.species[id]};delete actual.presentation_variants;assert.deepEqual(actual,species);assert(!species.elements&&!species.skills&&!species.element);for(const stat of ['hp','atk','def','move_speed','attack_speed','attack_range'])assert(Number.isFinite(species.base_attributes[stat])&&Number.isFinite(species.growth_per_level[stat]));}
- for(const [stageIndex,stage] of migration.stages.entries()){stages++;const policy=require('../tools/c239_role_balance.cjs');const expected=policy.stageLevel(ranges[order][0],stageIndex+1);assert.equal(stage.level,expected);assert.equal(stage.stage_rules.required_user_level,policy.gateLevel(ranges[order][1],stageIndex+1));const old=original.find(s=>s.id===stage.id);assert(old&&old.arc_id===migration.arc_id);assert.equal(stage.waves.length,old.waves.length);assert.equal(stage.stage_rules.campaign_arc_order,order);
+ for(const [id,species]of Object.entries(migration.species)){const actual={...catalog.species[id]};assert.deepEqual(actual,species);assert(!species.elements&&!species.skills&&!species.element);for(const stat of ['hp','atk','def','move_speed','attack_speed','attack_range'])assert(Number.isFinite(species.base_attributes[stat])&&Number.isFinite(species.growth_per_level[stat]));}
+ for(const [stageIndex,stage] of migration.stages.entries()){stages++;const policy=require('../tools/c239_role_balance.cjs');const expected=policy.gateLevel(ranges[order][1],stageIndex+1);assert.equal(stage.level,expected);assert.equal(stage.stage_rules.required_user_level,policy.gateLevel(ranges[order][1],stageIndex+1));const old=original.find(s=>s.id===stage.id);assert(old&&old.arc_id===migration.arc_id);assert.equal(stage.waves.length,old.waves.length);assert.equal(stage.stage_rules.campaign_arc_order,order);
   for(const [i,w]of stage.waves.entries()){waves++;assert.equal(w.entries.length,old.waves[i].entries.length);for(const [j,e]of w.entries.entries()){entries++;const prior=old.waves[i].entries[j];assert.equal(e.count,prior.count);assert.equal(e.interval,prior.interval);assert.equal(e.start_delay,prior.start_delay||0);assert.equal(e.species_id,prior.species_id,stage.id);
    assert.equal(e.presentation_id,prior.presentation_id,stage.id);
    assert.equal(e.exp,prior.exp,stage.id);assert(!e.modifiers);assert(catalog.species[e.species_id]);
-   const expectedLevel=stage.level;assert.equal(e.level,expectedLevel);assert.equal(e.difficulty_overrides.epic.level,expectedLevel+3);assert.equal(e.difficulty_overrides.legend.level,expectedLevel+5);const role=catalog.species[e.species_id].role;if(!e.boss){
-    const species=catalog.species[e.species_id],snowMage=e.species_id==='a2_snow_mage';
-    if(snowMage)assert.equal(species.growth_per_level.attack_speed,0);
-    for(const [stat,val] of Object.entries(roleValues[role])){
-     const expected=snowMage&&stat==='attack_speed'?0.80:val;
-     assert.equal(species.base_attributes[stat],expected,e.species_id+'.'+stat);
-    }
+   const expectedLevel=e.boss||order===7?stage.level:level(order,stage.order);assert.equal(e.level,expectedLevel);assert.equal(e.difficulty_overrides.epic.level,expectedLevel+3);assert.equal(e.difficulty_overrides.legend.level,expectedLevel+5);const role=catalog.species[e.species_id].role;if(!e.boss){
+    const species=catalog.species[e.species_id];
+    assert.equal(species.formula_version,2);
+    assert(species.base_attributes.attack_speed>=10,e.species_id);
+    assert.equal(species.balance_x.at(-1).to_level,catalog.max_level);
+    for(const k of ['hp','atk','def','move_speed','attack_speed'])
+      assert.equal(species.balance_stats[k].at(-1).to_level,catalog.max_level);
    }else assert.equal(catalog.species[e.species_id].balance_profile,'element_boss');
    if(e.presentation_id && e.presentation_id!==catalog.species[e.species_id].visual_definition_id)assert(catalog.species[e.species_id].presentation_variants.includes(e.presentation_id),'presentation variant is explicitly bound to species');
    if(!e.boss){assert.equal(e.random_elements.count,1);assert.equal(e.random_elements.second_element_chance,order>=6?.1:0);for(const row of [e,...Object.values(e.difficulty_overrides)]){const map=catalog.loadout_templates[row.loadout_template_id];assert(map);for(const primary of e.random_elements.pool){assert(Array.isArray(map[primary]));for(const ref of map[primary]){const skill=catalog.skill_atlas[ref.skill_id];assert(skill&&skill.levels.some(l=>l.level===ref.level));assert(skill.element==='neutral'||skill.element===primary);}}}}

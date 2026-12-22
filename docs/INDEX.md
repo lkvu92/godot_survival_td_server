@@ -7,6 +7,7 @@
 - [C311 Full Talisman Overhaul](contracts/C311_TALISMAN_OVERHAUL.md) v1.2.0 (ACTIVE): passive `%` stats, `spirit` amplification, `damage_scaling` multi-stat + Boss cap, Option A alignments, 9-sheet shared VFX pack, redesigned `c311_v2/` + `#18/#24/#27` (`1200×1200`) sheets, and multi-wave/shockwave upgrades across all 30 talismans.
 - [C310 Stat Engine V2](contracts/C310_STAT_ENGINE_V2.md) v2.2.1
 
+- [C239 v1.10.0 · Arc 1–6 creep balance, seed and migration 388](reports/C239_ARC_BALANCE_388.md)
 - [C239 species migration](contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md) v1.9.2
 
 [C105 v2.3.0](contracts/C105_PROGRESSION.md) covers daily stamina purchases.
@@ -557,3 +558,4 @@ C225 v1.1.0: DB-only persistent caps/EXP arrays; strict config, explicit one-tim
 - [C130 v3.0.0](contracts/C130_CONSUMABLE_USE.md) ? Combat inventory snapshots and incremental consumption.
 
 - [C362 EXP 10 Arc](contracts/C362_ARC_EXP_PROGRESSION.md) v1.0.0. C?n b?ng EXP Chi?n d?ch ??n User Lv.99.
+- [C367 Multi-Language Localization](contracts/C367_I18N_LOCALIZATION.md) v1.0.0 IN_PROGRESS: hệ thống đa ngôn ngữ `vi/en/zh` tách theo 15 module, 2 public HTTP RPC (`get_lang_manifest`, `get_lang_bundle`), 7 admin RPC (`admin_lang_*`), Web Admin Dashboard và Godot `Loc` autoload với APK default fallback.

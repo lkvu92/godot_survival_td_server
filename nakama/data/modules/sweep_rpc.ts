@@ -50,6 +50,62 @@ function sweepGrade(nk:nkruntime.Nakama,ratio:number,won:boolean=true):string {
     if(!Number.isFinite(ratio)||ratio<0||ratio>1)throw new Error('INVALID_OBJECTIVE_HP');
     return sweepConfig(nk).grades.find((r:any)=>ratio>r.above).grade;
 }
+function evaluateStageGradeCriteria(
+    gradesConfig: Array<{ grade: string; above: number }>,
+    hpRatio: number,
+    itemsUsed: number,
+    durationMs: number,
+    isBossStage: boolean,
+    won: boolean
+): {
+    grade: string;
+    criteria: {
+        hp: { grade: string; passed: boolean; ratio: number };
+        items: { grade: string; passed: boolean; used: number; max_s: number };
+        time: { applicable: boolean; grade: string; passed: boolean; duration_ms: number; max_s_ms: number };
+    } | null;
+} {
+    if (!won) return { grade: '', criteria: null };
+    if (!Number.isFinite(hpRatio) || hpRatio < 0 || hpRatio > 1) throw new Error('INVALID_OBJECTIVE_HP');
+    const ORDER = ['S', 'A', 'B', 'C', 'D'];
+    const hpMatch = gradesConfig.find(r => hpRatio > r.above);
+    const hpGrade = hpMatch ? hpMatch.grade : 'D';
+    const hpPassed = hpGrade === 'S';
+
+    const safeItems = Math.max(0, Math.floor(Number(itemsUsed) || 0));
+    const itemsGrade = safeItems <= 1 ? 'S' : safeItems === 2 ? 'A' : safeItems === 3 ? 'B' : safeItems === 4 ? 'C' : 'D';
+    const itemsPassed = itemsGrade === 'S';
+
+    const safeDuration = Math.max(0, Number(durationMs) || 0);
+    const timeGrade = !isBossStage
+        ? 'S'
+        : safeDuration < 180000
+            ? 'S'
+            : safeDuration < 240000
+                ? 'A'
+                : safeDuration < 300000
+                    ? 'B'
+                    : safeDuration < 360000
+                        ? 'C'
+                        : 'D';
+    const timePassed = !isBossStage || timeGrade === 'S';
+
+    let worstIdx = Math.max(ORDER.indexOf(hpGrade), ORDER.indexOf(itemsGrade));
+    if (isBossStage) {
+        worstIdx = Math.max(worstIdx, ORDER.indexOf(timeGrade));
+    }
+    if (worstIdx < 0) worstIdx = ORDER.length - 1;
+    const finalGrade = ORDER[worstIdx];
+
+    return {
+        grade: finalGrade,
+        criteria: {
+            hp: { grade: hpGrade, passed: hpPassed, ratio: hpRatio },
+            items: { grade: itemsGrade, passed: itemsPassed, used: safeItems, max_s: 1 },
+            time: { applicable: isBossStage, grade: timeGrade, passed: timePassed, duration_ms: safeDuration, max_s_ms: 180000 }
+        }
+    };
+}
 function sweepQuantity(nk:nkruntime.Nakama,row:any,grade:string,rules:any=null):number {
     const base=Math.max(0,Math.floor(Number(row.base_quantity===undefined?(row.max_qty===undefined?(row.quantity===undefined?row.min_qty:row.quantity):row.max_qty):row.base_quantity)||0));
     const rule=(rules||sweepConfig(nk)).grades.find((r:any)=>r.grade===grade);

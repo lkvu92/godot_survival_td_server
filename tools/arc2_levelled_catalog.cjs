@@ -34,7 +34,7 @@ function build(){
   }
   return stage;
  });assert.equal(stages.length,10);const catalog = require('./c239_authoritative_balance.cjs').applyCatalog(require('./c239_loadout_templates.cjs').compact(require('./c239_role_balance.cjs').apply({version:1,arc_id:'arc_frozen_realm',species,stages})));
- catalog.species.a2_snow_mage.base_attributes.attack_speed = 0.8;
+
  return catalog;
 }
 function load(){return JSON.parse(fs.readFileSync(file,'utf8'));}

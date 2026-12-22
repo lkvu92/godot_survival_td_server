@@ -91,7 +91,8 @@ let recordCache;
 function records(){return recordCache??=read(path.join(root,'../output/arc1-7-skill-modes/effects.json')).skills.filter(r=>r.arc===6);}
 function buildUnretimed(){
  const migration=read(path.join(root,'data/c239_arc6_migration.json')),rows=records(),skills={},pairs={};assert.equal(rows.length,32);
- for(const row of rows){(pairs[row.species_id]??={})[row.mode]=row.id;
+ for(const row of rows){const species = row.species_id === 'a6_primordial_wraith' ? row.species_id : require('./c239_awakened.cjs').awakened(row.species_id);
+  (pairs[species]??={})[row.mode]=row.id;
   const elements=coeff[row.recipe]===0?['neutral']:row.species_id==='a6_primordial_wraith'?['earth']:ELEMENTS;
   for(const encounter of row.species_id==='a6_primordial_wraith'?['mid','final']:['default'])for(const element of elements){const skill=authorSkill(row,element,encounter);assert(!skills[skill.id]);skills[skill.id]=skill;}
  }

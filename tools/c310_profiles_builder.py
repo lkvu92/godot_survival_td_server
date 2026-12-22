@@ -240,7 +240,7 @@ def build():
         role_growth_overrides = {role_id: {}}
         for stat in ('hp', 'atk', 'def', 'move_speed', 'attack_speed', 'attack_range'):
             raw_base = float(base_attrs.get(stat, GLOBAL_BASE[stat]))
-            if stat == 'attack_speed':
+            if stat == 'attack_speed' and seed_prog['combat_speed']['version'] != 2:
                 raw_base = raw_base * 100.0  # V2 SPD points
             rmul = float(rmuls.get(stat, 1.0))
             unscaled_target = raw_base / rmul if rmul > 0 else raw_base
@@ -249,7 +249,7 @@ def build():
             if abs(delta_flat) > 1e-9:
                 flat_bonus[stat] = delta_flat
             raw_g = float(growth_attrs.get(stat, 0.0))
-            if stat == 'attack_speed':
+            if stat == 'attack_speed' and seed_prog['combat_speed']['version'] != 2:
                 raw_g = raw_g * 100.0
             unscaled_g = round(raw_g / rmul if rmul > 0 else raw_g, 8)
             if abs(unscaled_g - float(gp_prof['growth'].get(stat, 0.0))) > 1e-9:

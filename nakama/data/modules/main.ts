@@ -1747,6 +1747,17 @@ function InitModule(
     initializer.registerRpc("weekly_leaderboard_tick", diagnosticRpc_weekly_leaderboard_tick);
     initializer.registerRpc("sync_player_leaderboards", linkedRpc_sync_player_leaderboards);
     initializer.registerRpc("get_leaderboard_records", linkedRpc_get_leaderboard_records);
+    // C367: Multi-Language Localization RPCs (public HTTP reads + admin management)
+    initializer.registerRpc("get_lang_manifest", publicRpc_get_lang_manifest);
+    initializer.registerRpc("get_lang_bundle", publicRpc_get_lang_bundle);
+    initializer.registerRpc("admin_lang_list", diagnosticRpc_admin_lang_list);
+    initializer.registerRpc("admin_lang_upsert", diagnosticRpc_admin_lang_upsert);
+    initializer.registerRpc("admin_lang_bulk_upsert", diagnosticRpc_admin_lang_bulk_upsert);
+    initializer.registerRpc("admin_lang_delete", diagnosticRpc_admin_lang_delete);
+    initializer.registerRpc("admin_lang_manifest", diagnosticRpc_admin_lang_manifest);
+    initializer.registerRpc("admin_lang_publish", diagnosticRpc_admin_lang_publish);
+    initializer.registerRpc("admin_lang_export_seed", diagnosticRpc_admin_lang_export_seed);
+
     initializer.registerRpc("sync_all_leaderboards", linkedRpc_sync_all_leaderboards);
 
     const warmStarted = Date.now();
@@ -1822,4 +1833,33 @@ function diagnosticRpc_admin_ruins_get(ctx:nkruntime.Context, logger:nkruntime.L
 
 function diagnosticRpc_admin_ruins_publish(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama, payload:string):string {
     return withRpcDiagnostics("admin_ruins_publish", rpcAdminRuinsPublish)(ctx,logger,nk,payload);
+}
+
+// C367: Named wrappers for Localization RPCs (required by verify_runtime.cjs).
+function publicRpc_get_lang_manifest(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama, payload:string):string {
+    return withRpcDiagnostics("get_lang_manifest", rpcGetLangManifest)(ctx, logger, c277WithStaticCatalog(nk), payload);
+}
+function publicRpc_get_lang_bundle(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama, payload:string):string {
+    return withRpcDiagnostics("get_lang_bundle", rpcGetLangBundle)(ctx, logger, c277WithStaticCatalog(nk), payload);
+}
+function diagnosticRpc_admin_lang_list(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama, payload:string):string {
+    return withRpcDiagnostics("admin_lang_list", rpcAdminLangList)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_lang_upsert(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama, payload:string):string {
+    return withRpcDiagnostics("admin_lang_upsert", rpcAdminLangUpsert)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_lang_bulk_upsert(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama, payload:string):string {
+    return withRpcDiagnostics("admin_lang_bulk_upsert", rpcAdminLangBulkUpsert)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_lang_delete(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama, payload:string):string {
+    return withRpcDiagnostics("admin_lang_delete", rpcAdminLangDelete)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_lang_manifest(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama, payload:string):string {
+    return withRpcDiagnostics("admin_lang_manifest", rpcAdminLangManifest)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_lang_publish(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama, payload:string):string {
+    return withRpcDiagnostics("admin_lang_publish", rpcAdminLangPublish)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_lang_export_seed(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama, payload:string):string {
+    return withRpcDiagnostics("admin_lang_export_seed", rpcAdminLangExportSeed)(ctx, logger, nk, payload);
 }

@@ -1,6 +1,13 @@
 {
   "contracts": [
     {
+      "id": "C367_I18N_LOCALIZATION",
+      "version": "1.0.0",
+      "status": "IN_PROGRESS",
+      "updated_at": "2026-12-22",
+      "contract_file": "docs/contracts/C367_I18N_LOCALIZATION.md"
+    },
+    {
       "id": "C365_USAGE_LIMITS",
       "version": "1.0.0",
       "status": "IN_PROGRESS",
@@ -354,9 +361,9 @@
     },
     {
       "id": "C239_LEVELLED_ENEMY_FRAMEWORK",
-      "version": "1.9.2",
+      "version": "1.10.0",
       "status": "ACTIVE",
-      "updated_at": "2026-12-20",
+      "updated_at": "2026-12-22",
       "contract_file": "docs/contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md"
     },
     {

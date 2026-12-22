@@ -4796,7 +4796,7 @@ function seedBootstrapDefaults(nk) {
       min_app_version: "1.0.57",
       latest_app_version: "1.0.57",
       store_urls: { android: "https://play.google.com/store/apps/details?id=vn.lkvu92.survivaltd", ios: "" },
-      supported_languages: ["vi", "en"],
+      supported_languages: ["vi", "en", "zh"],
       default_language: "vi",
       stamina_regen_interval_sec: 300,
       stamina_regen_amount: 1,
@@ -4859,6 +4859,40 @@ function seedBootstrapDefaults(nk) {
   if (typeof seedDefaultLeaderboardRewards === "function") {
     seedDefaultLeaderboardRewards(nk);
   }
+  nk.sqlExec(`
+        CREATE TABLE IF NOT EXISTS lang_keys (
+            module      TEXT NOT NULL,
+            key         TEXT NOT NULL,
+            vi          TEXT NOT NULL,
+            en          TEXT NOT NULL DEFAULT '',
+            zh          TEXT NOT NULL DEFAULT '',
+            note        TEXT NOT NULL DEFAULT '',
+            updated_by  TEXT NOT NULL DEFAULT '',
+            updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            PRIMARY KEY (module, key)
+        )
+    `, []);
+  nk.sqlExec("CREATE INDEX IF NOT EXISTS idx_lang_keys_module ON lang_keys (module)", []);
+  nk.sqlExec(`
+        CREATE TABLE IF NOT EXISTS lang_module_versions (
+            locale       TEXT NOT NULL,
+            module       TEXT NOT NULL,
+            version      INT NOT NULL DEFAULT 1,
+            content_hash TEXT NOT NULL DEFAULT '',
+            published_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            PRIMARY KEY (locale, module)
+        )
+    `, []);
+  nk.sqlExec(`
+        CREATE TABLE IF NOT EXISTS lang_published_bundles (
+            locale       TEXT NOT NULL,
+            module       TEXT NOT NULL,
+            version      INT NOT NULL DEFAULT 1,
+            payload      JSONB NOT NULL DEFAULT '{}'::jsonb,
+            published_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            PRIMARY KEY (locale, module)
+        )
+    `, []);
 }
 
 function createMonetizationTables(nk, logger) {
@@ -6807,7 +6841,7 @@ const seedCompileRequest = (ctx, logger, nk, payload) => {
         return JSON.stringify({ error: `Unknown table: ${table}` });
     }
     const columns = seedWriteColumns(table);
-    if (columns) for (const row of rows) {
+    if (columns && Array.isArray(rows)) for (const row of rows) {
       if (table === "stages" && preservedLevelledStages.indexOf(String(row.id)) >= 0) continue;
       const fields = Object.keys(columns).filter((key) => key === "metadata" || row[key] !== void 0);
       if (!fields.length) continue;
@@ -14678,6 +14712,591 @@ function rpcAdminHeroDomainAuditList(ctx, _logger, nk, payload) {
   }
 }
 
+const I18N_LOCALES = ["vi", "en", "zh"];
+const I18N_DEFAULT_LOCALE = "vi";
+const I18N_SCHEMA_VERSION = 1;
+const I18N_CORE_MODULES = ["common", "auth", "error", "hud", "setting"];
+const I18N_FEATURE_MODULES = [
+  "hero",
+  "skill",
+  "item",
+  "combat",
+  "stage",
+  "boss",
+  "cultivation",
+  "shop",
+  "social",
+  "tutorial"
+];
+const I18N_ALL_MODULES = I18N_CORE_MODULES.concat(I18N_FEATURE_MODULES);
+const I18N_KEY_RE = /^[a-z0-9][a-z0-9_.-]{0,127}$/;
+function i18nIsObj(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value) ? value : {};
+}
+function i18nIsValidLocale(locale) {
+  return I18N_LOCALES.indexOf(locale) >= 0;
+}
+function i18nIsValidModule(mod) {
+  return I18N_ALL_MODULES.indexOf(mod) >= 0;
+}
+function i18nIsValidKey(key) {
+  return I18N_KEY_RE.test(key);
+}
+function i18nComputeHash(input) {
+  let h1 = 2166136261;
+  let h2 = 16777619;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input.charCodeAt(i);
+    h1 ^= ch;
+    h1 = h1 + ((h1 << 1) + (h1 << 4) + (h1 << 7) + (h1 << 8) + (h1 << 24)) >>> 0;
+    h2 ^= ch + i & 65535;
+    h2 = h2 + ((h2 << 1) + (h2 << 4) + (h2 << 7) + (h2 << 8) + (h2 << 24)) >>> 0;
+  }
+  return ("00000000" + h1.toString(16)).slice(-8) + ("00000000" + h2.toString(16)).slice(-8);
+}
+function i18nStableJson(map) {
+  const keys = Object.keys(map).sort();
+  const parts = [];
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    parts.push(JSON.stringify(k) + ":" + JSON.stringify(map[k]));
+  }
+  return "{" + parts.join(",") + "}";
+}
+function i18nExtractPlaceholders(text) {
+  if (!text) return [];
+  const seen = {};
+  const out = [];
+  const re = /\{([a-zA-Z0-9_]+)\}/g;
+  let match;
+  while ((match = re.exec(text)) !== null) {
+    const name = match[1];
+    if (!seen[name]) {
+      seen[name] = true;
+      out.push(name);
+    }
+  }
+  out.sort();
+  return out;
+}
+function i18nCheckPlaceholderWarnings(vi, en, zh) {
+  const warnings = [];
+  const base = i18nExtractPlaceholders(vi);
+  const compare = (label, text) => {
+    if (!text || !text.trim()) return;
+    const found = i18nExtractPlaceholders(text);
+    if (found.join(",") !== base.join(",")) {
+      warnings.push(
+        `${label} placeholder mismatch: expected [${base.join(", ")}] got [${found.join(", ")}]`
+      );
+    }
+  };
+  compare("en", en);
+  compare("zh", zh);
+  return warnings;
+}
+function i18nBuildManifest(nk) {
+  const locales = { vi: {}, en: {}, zh: {} };
+  for (let i = 0; i < I18N_LOCALES.length; i++) {
+    const loc = I18N_LOCALES[i];
+    for (let j = 0; j < I18N_ALL_MODULES.length; j++) {
+      locales[loc][I18N_ALL_MODULES[j]] = 0;
+    }
+  }
+  try {
+    const rows = nk.sqlQuery(
+      `SELECT locale, module, version FROM lang_module_versions ORDER BY locale ASC, module ASC`,
+      []
+    );
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      const loc = String(r.locale || "");
+      const mod = String(r.module || "");
+      const ver = Number(r.version || 0);
+      if (i18nIsValidLocale(loc) && i18nIsValidModule(mod)) {
+        locales[loc][mod] = ver;
+      }
+    }
+  } catch (_e) {
+  }
+  return { schema_version: I18N_SCHEMA_VERSION, locales };
+}
+function i18nReadModuleBundle(nk, locale, moduleName) {
+  var _a;
+  const rows = nk.sqlQuery(
+    `SELECT version, payload FROM lang_published_bundles WHERE locale = $1 AND module = $2 LIMIT 1`,
+    [locale, moduleName]
+  );
+  if (rows.length > 0) {
+    const r = rows[0];
+    const parsed = parseJsonb(r.payload);
+    const map2 = {};
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      const obj = parsed;
+      const keys = Object.keys(obj);
+      for (let i = 0; i < keys.length; i++) {
+        map2[keys[i]] = String((_a = obj[keys[i]]) != null ? _a : "");
+      }
+    }
+    return { version: Number(r.version || 0), payload: map2 };
+  }
+  const keyRows = nk.sqlQuery(
+    `SELECT key, vi, en, zh FROM lang_keys WHERE module = $1 ORDER BY key ASC`,
+    [moduleName]
+  );
+  const map = {};
+  for (let i = 0; i < keyRows.length; i++) {
+    const r = keyRows[i];
+    const k = String(r.key || "");
+    const val = String(r[locale] || "");
+    if (val.length > 0) {
+      map[k] = val;
+    }
+  }
+  return { version: 0, payload: map };
+}
+function rpcGetLangManifest(_ctx, _logger, nk, _payload) {
+  const manifest = i18nBuildManifest(nk);
+  return JSON.stringify({
+    success: true,
+    schema_version: manifest.schema_version,
+    default_locale: I18N_DEFAULT_LOCALE,
+    supported_locales: I18N_LOCALES,
+    core_modules: I18N_CORE_MODULES,
+    locales: manifest.locales
+  });
+}
+function rpcGetLangBundle(_ctx, _logger, nk, payload) {
+  let req = {};
+  try {
+    req = i18nIsObj(JSON.parse(payload || "{}"));
+  } catch (_e) {
+    return JSON.stringify({ success: false, code: 400, message: "JSON kh\xF4ng h\u1EE3p l\u1EC7" });
+  }
+  const locale = String(req.locale || I18N_DEFAULT_LOCALE).trim().toLowerCase();
+  if (!i18nIsValidLocale(locale)) {
+    return JSON.stringify({ success: false, code: 400, message: `Ng\xF4n ng\u1EEF kh\xF4ng h\u1EE3p l\u1EC7: ${locale}` });
+  }
+  let modules = [];
+  if (Array.isArray(req.modules) && req.modules.length > 0) {
+    for (let i = 0; i < req.modules.length; i++) {
+      const m = String(req.modules[i] || "").trim().toLowerCase();
+      if (!i18nIsValidModule(m)) {
+        return JSON.stringify({ success: false, code: 400, message: `Module kh\xF4ng h\u1EE3p l\u1EC7: ${m}` });
+      }
+      if (modules.indexOf(m) < 0) modules.push(m);
+    }
+  } else {
+    modules = I18N_ALL_MODULES.slice();
+  }
+  const versions = {};
+  const bundles = {};
+  for (let i = 0; i < modules.length; i++) {
+    const mod = modules[i];
+    const res = i18nReadModuleBundle(nk, locale, mod);
+    versions[mod] = res.version;
+    bundles[mod] = res.payload;
+  }
+  return JSON.stringify({
+    success: true,
+    locale,
+    versions,
+    bundles
+  });
+}
+function i18nAssertAdmin(ctx) {
+  if (!isConfigAdmin(ctx)) {
+    throw { message: "Forbidden", code: 7 };
+  }
+}
+function rpcAdminLangList(ctx, _logger, nk, payload) {
+  i18nAssertAdmin(ctx);
+  let req = {};
+  try {
+    req = i18nIsObj(JSON.parse(payload || "{}"));
+  } catch (_e) {
+    return JSON.stringify({ success: false, code: 400, message: "JSON kh\xF4ng h\u1EE3p l\u1EC7" });
+  }
+  const moduleFilter = String(req.module || "").trim().toLowerCase();
+  const search = String(req.search || "").trim();
+  const missingLocale = String(req.missing_locale || "").trim().toLowerCase();
+  const limit = Math.min(200, Math.max(1, Number(req.limit) || 50));
+  const offset = Math.max(0, Number(req.offset) || 0);
+  const where = [];
+  const params = [];
+  if (moduleFilter && moduleFilter !== "all") {
+    if (!i18nIsValidModule(moduleFilter)) {
+      return JSON.stringify({ success: false, code: 400, message: `Module kh\xF4ng h\u1EE3p l\u1EC7: ${moduleFilter}` });
+    }
+    params.push(moduleFilter);
+    where.push(`module = $${params.length}`);
+  }
+  if (search) {
+    params.push("%" + search + "%");
+    const p = `$${params.length}`;
+    where.push(`(key ILIKE ${p} OR vi ILIKE ${p} OR en ILIKE ${p} OR zh ILIKE ${p})`);
+  }
+  if (missingLocale === "en") {
+    where.push(`BTRIM(en) = ''`);
+  } else if (missingLocale === "zh") {
+    where.push(`BTRIM(zh) = ''`);
+  }
+  const whereSql = where.length > 0 ? "WHERE " + where.join(" AND ") : "";
+  const countRows = nk.sqlQuery(`SELECT COUNT(*)::INT AS total FROM lang_keys ${whereSql}`, params);
+  const total = countRows.length > 0 ? Number(countRows[0].total || 0) : 0;
+  const dataParams = params.concat([limit, offset]);
+  const rows = nk.sqlQuery(
+    `SELECT module, key, vi, en, zh, note, updated_by, updated_at::TEXT AS updated_at
+         FROM lang_keys ${whereSql}
+         ORDER BY module ASC, key ASC
+         LIMIT $${dataParams.length - 1} OFFSET $${dataParams.length}`,
+    dataParams
+  );
+  const items = rows.map((raw) => {
+    const vi = String(raw.vi || "");
+    const en = String(raw.en || "");
+    const zh = String(raw.zh || "");
+    return {
+      module: String(raw.module || ""),
+      key: String(raw.key || ""),
+      vi,
+      en,
+      zh,
+      note: String(raw.note || ""),
+      updated_by: String(raw.updated_by || ""),
+      updated_at: String(raw.updated_at || ""),
+      placeholder_warnings: i18nCheckPlaceholderWarnings(vi, en, zh)
+    };
+  });
+  const statsRows = nk.sqlQuery(
+    `SELECT
+            COUNT(*)::INT AS total_keys,
+            COUNT(*) FILTER (WHERE BTRIM(en) <> '')::INT AS translated_en,
+            COUNT(*) FILTER (WHERE BTRIM(zh) <> '')::INT AS translated_zh
+         FROM lang_keys`,
+    []
+  );
+  const st = statsRows[0] || {};
+  return JSON.stringify({
+    success: true,
+    total,
+    limit,
+    offset,
+    items,
+    stats: {
+      total_keys: Number(st.total_keys || 0),
+      translated_en: Number(st.translated_en || 0),
+      translated_zh: Number(st.translated_zh || 0)
+    }
+  });
+}
+function rpcAdminLangUpsert(ctx, _logger, nk, payload) {
+  var _a, _b, _c, _d;
+  i18nAssertAdmin(ctx);
+  let req = {};
+  try {
+    req = i18nIsObj(JSON.parse(payload || "{}"));
+  } catch (_e) {
+    return JSON.stringify({ success: false, code: 400, message: "JSON kh\xF4ng h\u1EE3p l\u1EC7" });
+  }
+  const mod = String(req.module || "").trim().toLowerCase();
+  const key = String(req.key || "").trim();
+  const vi = String((_a = req.vi) != null ? _a : "");
+  const en = String((_b = req.en) != null ? _b : "");
+  const zh = String((_c = req.zh) != null ? _c : "");
+  const note = String((_d = req.note) != null ? _d : "").slice(0, 500);
+  if (!i18nIsValidModule(mod)) {
+    return JSON.stringify({ success: false, code: 422, message: `Module kh\xF4ng h\u1EE3p l\u1EC7: ${mod}` });
+  }
+  if (!i18nIsValidKey(key)) {
+    return JSON.stringify({ success: false, code: 422, message: `Key kh\xF4ng h\u1EE3p l\u1EC7 (d\xF9ng snake_case): ${key}` });
+  }
+  if (!vi.trim()) {
+    return JSON.stringify({ success: false, code: 422, message: "N\u1ED9i dung ti\u1EBFng Vi\u1EC7t (vi) kh\xF4ng \u0111\u01B0\u1EE3c \u0111\u1EC3 tr\u1ED1ng" });
+  }
+  const actor = String(ctx.userId || "admin");
+  nk.sqlExec(
+    `INSERT INTO lang_keys (module, key, vi, en, zh, note, updated_by, updated_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, NOW())
+         ON CONFLICT (module, key) DO UPDATE SET
+            vi = EXCLUDED.vi,
+            en = EXCLUDED.en,
+            zh = EXCLUDED.zh,
+            note = EXCLUDED.note,
+            updated_by = EXCLUDED.updated_by,
+            updated_at = NOW()`,
+    [mod, key, vi, en, zh, note, actor]
+  );
+  const placeholderWarnings = i18nCheckPlaceholderWarnings(vi, en, zh);
+  return JSON.stringify({
+    success: true,
+    item: {
+      module: mod,
+      key,
+      vi,
+      en,
+      zh,
+      note,
+      updated_by: actor,
+      updated_at: (/* @__PURE__ */ new Date()).toISOString(),
+      placeholder_warnings: placeholderWarnings
+    },
+    placeholder_warnings: placeholderWarnings
+  });
+}
+function rpcAdminLangBulkUpsert(ctx, _logger, nk, payload) {
+  var _a, _b, _c, _d;
+  i18nAssertAdmin(ctx);
+  let req = {};
+  try {
+    req = i18nIsObj(JSON.parse(payload || "{}"));
+  } catch (_e) {
+    return JSON.stringify({ success: false, code: 400, message: "JSON kh\xF4ng h\u1EE3p l\u1EC7" });
+  }
+  const rawItems = Array.isArray(req.items) ? req.items : [];
+  if (rawItems.length === 0) {
+    return JSON.stringify({ success: false, code: 422, message: "Danh s\xE1ch items r\u1ED7ng" });
+  }
+  if (rawItems.length > 1e3) {
+    return JSON.stringify({ success: false, code: 422, message: "T\u1ED1i \u0111a 1000 key m\u1ED7i l\u1EA7n import" });
+  }
+  const actor = String(ctx.userId || "admin");
+  let upserted = 0;
+  const errors = [];
+  for (let i = 0; i < rawItems.length; i++) {
+    const it = i18nIsObj(rawItems[i]);
+    const mod = String(it.module || "").trim().toLowerCase();
+    const key = String(it.key || "").trim();
+    const vi = String((_a = it.vi) != null ? _a : "");
+    const en = String((_b = it.en) != null ? _b : "");
+    const zh = String((_c = it.zh) != null ? _c : "");
+    const note = String((_d = it.note) != null ? _d : "").slice(0, 500);
+    if (!i18nIsValidModule(mod)) {
+      errors.push(`#${i + 1}: module kh\xF4ng h\u1EE3p l\u1EC7 (${mod})`);
+      continue;
+    }
+    if (!i18nIsValidKey(key)) {
+      errors.push(`#${i + 1}: key kh\xF4ng h\u1EE3p l\u1EC7 (${key})`);
+      continue;
+    }
+    if (!vi.trim()) {
+      errors.push(`#${i + 1}: ${mod}.${key} thi\u1EBFu n\u1ED9i dung vi`);
+      continue;
+    }
+    nk.sqlExec(
+      `INSERT INTO lang_keys (module, key, vi, en, zh, note, updated_by, updated_at)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, NOW())
+             ON CONFLICT (module, key) DO UPDATE SET
+                vi = EXCLUDED.vi,
+                en = EXCLUDED.en,
+                zh = EXCLUDED.zh,
+                note = EXCLUDED.note,
+                updated_by = EXCLUDED.updated_by,
+                updated_at = NOW()`,
+      [mod, key, vi, en, zh, note, actor]
+    );
+    upserted++;
+  }
+  return JSON.stringify({
+    success: true,
+    upserted,
+    errors
+  });
+}
+function rpcAdminLangDelete(ctx, _logger, nk, payload) {
+  i18nAssertAdmin(ctx);
+  let req = {};
+  try {
+    req = i18nIsObj(JSON.parse(payload || "{}"));
+  } catch (_e) {
+    return JSON.stringify({ success: false, code: 400, message: "JSON kh\xF4ng h\u1EE3p l\u1EC7" });
+  }
+  const mod = String(req.module || "").trim().toLowerCase();
+  const key = String(req.key || "").trim();
+  if (!i18nIsValidModule(mod) || !i18nIsValidKey(key)) {
+    return JSON.stringify({ success: false, code: 422, message: "Module ho\u1EB7c key kh\xF4ng h\u1EE3p l\u1EC7" });
+  }
+  nk.sqlExec(`DELETE FROM lang_keys WHERE module = $1 AND key = $2`, [mod, key]);
+  return JSON.stringify({ success: true, module: mod, key });
+}
+function rpcAdminLangManifest(ctx, _logger, nk, _payload) {
+  i18nAssertAdmin(ctx);
+  const manifest = i18nBuildManifest(nk);
+  const counts = nk.sqlQuery(
+    `SELECT
+            module,
+            COUNT(*)::INT AS total_keys,
+            COUNT(*) FILTER (WHERE BTRIM(en) <> '')::INT AS translated_en,
+            COUNT(*) FILTER (WHERE BTRIM(zh) <> '')::INT AS translated_zh
+         FROM lang_keys
+         GROUP BY module`,
+    []
+  );
+  const countMap = {};
+  for (let i = 0; i < counts.length; i++) {
+    const r = counts[i];
+    countMap[String(r.module || "")] = {
+      total: Number(r.total_keys || 0),
+      en: Number(r.translated_en || 0),
+      zh: Number(r.translated_zh || 0)
+    };
+  }
+  const versionRows = nk.sqlQuery(
+    `SELECT locale, module, version, content_hash, published_at::TEXT AS published_at
+         FROM lang_module_versions`,
+    []
+  );
+  const hashMap = {};
+  const verMap = {};
+  for (let i = 0; i < versionRows.length; i++) {
+    const r = versionRows[i];
+    const k = `${String(r.locale || "")}:${String(r.module || "")}`;
+    hashMap[k] = String(r.content_hash || "");
+    verMap[k] = Number(r.version || 0);
+  }
+  const allRows = nk.sqlQuery(`SELECT module, key, vi, en, zh FROM lang_keys ORDER BY module ASC, key ASC`, []);
+  const draftMaps = { vi: {}, en: {}, zh: {} };
+  for (let i = 0; i < allRows.length; i++) {
+    const r = allRows[i];
+    const mod = String(r.module || "");
+    const key = String(r.key || "");
+    for (let l = 0; l < I18N_LOCALES.length; l++) {
+      const loc = I18N_LOCALES[l];
+      const val = String(r[loc] || "");
+      if (val.length > 0) {
+        if (!draftMaps[loc][mod]) draftMaps[loc][mod] = {};
+        draftMaps[loc][mod][key] = val;
+      }
+    }
+  }
+  const moduleStatuses = I18N_ALL_MODULES.map((mod) => {
+    const c = countMap[mod] || { total: 0, en: 0, zh: 0 };
+    const dirtyLocales = [];
+    for (let l = 0; l < I18N_LOCALES.length; l++) {
+      const loc = I18N_LOCALES[l];
+      const jsonStr = i18nStableJson(draftMaps[loc][mod] || {});
+      const nextHash = i18nComputeHash(jsonStr);
+      const curHash = hashMap[`${loc}:${mod}`] || "";
+      if (nextHash !== curHash && (c.total > 0 || curHash.length > 0)) {
+        dirtyLocales.push(loc);
+      }
+    }
+    return {
+      module: mod,
+      is_core: I18N_CORE_MODULES.indexOf(mod) >= 0,
+      total_keys: c.total,
+      translated_en: c.en,
+      translated_zh: c.zh,
+      versions: {
+        vi: verMap[`vi:${mod}`] || 0,
+        en: verMap[`en:${mod}`] || 0,
+        zh: verMap[`zh:${mod}`] || 0
+      },
+      dirty_locales: dirtyLocales
+    };
+  });
+  return JSON.stringify({
+    success: true,
+    schema_version: manifest.schema_version,
+    locales: manifest.locales,
+    modules: moduleStatuses
+  });
+}
+function rpcAdminLangPublish(ctx, _logger, nk, payload) {
+  i18nAssertAdmin(ctx);
+  let req = {};
+  try {
+    req = i18nIsObj(JSON.parse(payload || "{}"));
+  } catch (_e) {
+    return JSON.stringify({ success: false, code: 400, message: "JSON kh\xF4ng h\u1EE3p l\u1EC7" });
+  }
+  const targetModules = Array.isArray(req.modules) && req.modules.length > 0 ? req.modules.map((m) => String(m || "").trim().toLowerCase()).filter(i18nIsValidModule) : I18N_ALL_MODULES.slice();
+  const targetLocales = Array.isArray(req.locales) && req.locales.length > 0 ? req.locales.map((l) => String(l || "").trim().toLowerCase()).filter(i18nIsValidLocale) : I18N_LOCALES.slice();
+  const published = [];
+  const unchanged = [];
+  const existingRows = nk.sqlQuery(
+    `SELECT locale, module, version, content_hash FROM lang_module_versions`,
+    []
+  );
+  const existingMap = {};
+  for (let i = 0; i < existingRows.length; i++) {
+    const r = existingRows[i];
+    existingMap[`${String(r.locale || "")}:${String(r.module || "")}`] = {
+      version: Number(r.version || 0),
+      hash: String(r.content_hash || "")
+    };
+  }
+  for (let i = 0; i < targetModules.length; i++) {
+    const mod = targetModules[i];
+    const rows = nk.sqlQuery(
+      `SELECT key, vi, en, zh FROM lang_keys WHERE module = $1 ORDER BY key ASC`,
+      [mod]
+    );
+    for (let l = 0; l < targetLocales.length; l++) {
+      const loc = targetLocales[l];
+      const map = {};
+      for (let k = 0; k < rows.length; k++) {
+        const r = rows[k];
+        const val = String(r[loc] || "");
+        if (val.length > 0) map[String(r.key || "")] = val;
+      }
+      const jsonStr = i18nStableJson(map);
+      const nextHash = i18nComputeHash(jsonStr);
+      const keyId = `${loc}:${mod}`;
+      const prev = existingMap[keyId];
+      if (prev && prev.hash === nextHash) {
+        unchanged.push({ locale: loc, module: mod, version: prev.version });
+        continue;
+      }
+      const nextVersion = prev ? prev.version + 1 : 1;
+      nk.sqlExec(
+        `INSERT INTO lang_module_versions (locale, module, version, content_hash, published_at)
+                 VALUES ($1, $2, $3, $4, NOW())
+                 ON CONFLICT (locale, module) DO UPDATE SET
+                    version = EXCLUDED.version,
+                    content_hash = EXCLUDED.content_hash,
+                    published_at = NOW()`,
+        [loc, mod, nextVersion, nextHash]
+      );
+      nk.sqlExec(
+        `INSERT INTO lang_published_bundles (locale, module, version, payload, published_at)
+                 VALUES ($1, $2, $3, $4::jsonb, NOW())
+                 ON CONFLICT (locale, module) DO UPDATE SET
+                    version = EXCLUDED.version,
+                    payload = EXCLUDED.payload,
+                    published_at = NOW()`,
+        [loc, mod, nextVersion, jsonStr]
+      );
+      published.push({ locale: loc, module: mod, version: nextVersion });
+    }
+  }
+  return JSON.stringify({
+    success: true,
+    published,
+    unchanged,
+    manifest: i18nBuildManifest(nk)
+  });
+}
+function rpcAdminLangExportSeed(ctx, _logger, nk, _payload) {
+  i18nAssertAdmin(ctx);
+  const manifest = i18nBuildManifest(nk);
+  const bundles = { vi: {}, en: {}, zh: {} };
+  for (let l = 0; l < I18N_LOCALES.length; l++) {
+    const loc = I18N_LOCALES[l];
+    for (let m = 0; m < I18N_ALL_MODULES.length; m++) {
+      const mod = I18N_ALL_MODULES[m];
+      const res = i18nReadModuleBundle(nk, loc, mod);
+      bundles[loc][mod] = res.payload;
+    }
+  }
+  return JSON.stringify({
+    success: true,
+    schema_version: manifest.schema_version,
+    manifest,
+    bundles
+  });
+}
+
 var __defProp = Object.defineProperty;
 var __defProps = Object.defineProperties;
 var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
@@ -16021,6 +16640,14 @@ function combatPouchCommit(ctx, nk, objects, pouch, phase, writes, response) {
 function combatPouchReady(nk, userId, runId, allowForfeited = false) {
   const rows = nk.storageRead([{ collection: "player_combat_items", key: "active", userId }]);
   return rows.length === 1 && rows[0].value.run_id === runId && rows[0].value.closed === true && (rows[0].value.valid === true || allowForfeited);
+}
+function combatPouchUsedCount(nk, userId, runId) {
+  var _a, _b;
+  const rows = nk.storageRead([{ collection: "player_combat_items", key: "active", userId }]);
+  if (rows.length === 1 && ((_a = rows[0].value) == null ? void 0 : _a.run_id) === runId && ((_b = rows[0].value) == null ? void 0 : _b.closed) === true && Array.isArray(rows[0].value.events)) {
+    return rows[0].value.events.length;
+  }
+  return 0;
 }
 const prepareCombatItems = (ctx, _logger, nk, payload) => {
   var _a;
@@ -23905,7 +24532,7 @@ function stageSettlementReply(value, writes = [], observations = [], leaderboard
   return { response: JSON.stringify(value), writes, observations, leaderboardProfile, runLeaderboard };
 }
 function prepareStageSettlement(ctx, nk, payload, frozenRewardInput, frozenEquipmentInput, frozenHeroInput, frozenSettlementInput, frozenLawInput, frozenGrantInput, trustedSnapshot = false) {
-  var _a, _b;
+  var _a, _b, _c;
   let req = {};
   try {
     req = JSON.parse(payload || "{}");
@@ -24001,7 +24628,12 @@ function prepareStageSettlement(ctx, nk, payload, frozenRewardInput, frozenEquip
   if (requestedBaseExp > maxBaseExp) return stageSettlementReply({ success: false, message: "Invalid stage EXP" });
   const profile = progressionObject(profileObject.value);
   if (typeof sweepReconcileStageGrades === "function") sweepReconcileStageGrades(profile);
-  const grade = frozen ? economyCampaignGrade(frozen, Number(req.objective_hp_ratio), won) : sweepGrade(nk, Number(req.objective_hp_ratio), won);
+  const isBossStage = Boolean(frozen ? frozen.is_boss : (_c = stageRows[0]) == null ? void 0 : _c.is_boss);
+  const itemsUsed = won ? combatPouchUsedCount(nk, ctx.userId, runId) : 0;
+  const durationMs = Math.max(0, settlementNow - Number(run.started_at_ms || settlementNow));
+  const gradesConfig = frozen ? frozen.grades : sweepConfig(nk).grades;
+  const gradeEval = evaluateStageGradeCriteria(gradesConfig, Number(req.objective_hp_ratio), itemsUsed, durationMs, isBossStage, won);
+  const grade = gradeEval.grade;
   if (won) sweepSetBest(profile, stageId, difficultyId, grade);
   delete profile.activity;
   const heroesData = progressionObject(heroesObject.value);
@@ -24161,6 +24793,7 @@ function prepareStageSettlement(ctx, nk, payload, frozenRewardInput, frozenEquip
   const result = stageSettlementReply({
     success: true,
     grade,
+    grade_criteria: gradeEval.criteria,
     best_grade: (profile.stage_grades || {})[stageId + ":" + difficultyId] || "",
     stage_reward: stageRewardSummary(run),
     exp_awarded: awardedExp,
@@ -28472,6 +29105,34 @@ function sweepGrade(nk, ratio, won = true) {
   if (!won) return "";
   if (!Number.isFinite(ratio) || ratio < 0 || ratio > 1) throw new Error("INVALID_OBJECTIVE_HP");
   return sweepConfig(nk).grades.find((r) => ratio > r.above).grade;
+}
+function evaluateStageGradeCriteria(gradesConfig, hpRatio, itemsUsed, durationMs, isBossStage, won) {
+  if (!won) return { grade: "", criteria: null };
+  if (!Number.isFinite(hpRatio) || hpRatio < 0 || hpRatio > 1) throw new Error("INVALID_OBJECTIVE_HP");
+  const ORDER = ["S", "A", "B", "C", "D"];
+  const hpMatch = gradesConfig.find((r) => hpRatio > r.above);
+  const hpGrade = hpMatch ? hpMatch.grade : "D";
+  const hpPassed = hpGrade === "S";
+  const safeItems = Math.max(0, Math.floor(Number(itemsUsed) || 0));
+  const itemsGrade = safeItems <= 1 ? "S" : safeItems === 2 ? "A" : safeItems === 3 ? "B" : safeItems === 4 ? "C" : "D";
+  const itemsPassed = itemsGrade === "S";
+  const safeDuration = Math.max(0, Number(durationMs) || 0);
+  const timeGrade = !isBossStage ? "S" : safeDuration < 18e4 ? "S" : safeDuration < 24e4 ? "A" : safeDuration < 3e5 ? "B" : safeDuration < 36e4 ? "C" : "D";
+  const timePassed = !isBossStage || timeGrade === "S";
+  let worstIdx = Math.max(ORDER.indexOf(hpGrade), ORDER.indexOf(itemsGrade));
+  if (isBossStage) {
+    worstIdx = Math.max(worstIdx, ORDER.indexOf(timeGrade));
+  }
+  if (worstIdx < 0) worstIdx = ORDER.length - 1;
+  const finalGrade = ORDER[worstIdx];
+  return {
+    grade: finalGrade,
+    criteria: {
+      hp: { grade: hpGrade, passed: hpPassed, ratio: hpRatio },
+      items: { grade: itemsGrade, passed: itemsPassed, used: safeItems, max_s: 1 },
+      time: { applicable: isBossStage, grade: timeGrade, passed: timePassed, duration_ms: safeDuration, max_s_ms: 18e4 }
+    }
+  };
 }
 function sweepQuantity(nk, row, grade, rules = null) {
   const base = Math.max(0, Math.floor(Number(row.base_quantity === void 0 ? row.max_qty === void 0 ? row.quantity === void 0 ? row.min_qty : row.quantity : row.max_qty : row.base_quantity) || 0));
@@ -38595,6 +39256,15 @@ function InitModule(ctx, logger, nk, initializer) {
   initializer.registerRpc("weekly_leaderboard_tick", diagnosticRpc_weekly_leaderboard_tick);
   initializer.registerRpc("sync_player_leaderboards", linkedRpc_sync_player_leaderboards);
   initializer.registerRpc("get_leaderboard_records", linkedRpc_get_leaderboard_records);
+  initializer.registerRpc("get_lang_manifest", publicRpc_get_lang_manifest);
+  initializer.registerRpc("get_lang_bundle", publicRpc_get_lang_bundle);
+  initializer.registerRpc("admin_lang_list", diagnosticRpc_admin_lang_list);
+  initializer.registerRpc("admin_lang_upsert", diagnosticRpc_admin_lang_upsert);
+  initializer.registerRpc("admin_lang_bulk_upsert", diagnosticRpc_admin_lang_bulk_upsert);
+  initializer.registerRpc("admin_lang_delete", diagnosticRpc_admin_lang_delete);
+  initializer.registerRpc("admin_lang_manifest", diagnosticRpc_admin_lang_manifest);
+  initializer.registerRpc("admin_lang_publish", diagnosticRpc_admin_lang_publish);
+  initializer.registerRpc("admin_lang_export_seed", diagnosticRpc_admin_lang_export_seed);
   initializer.registerRpc("sync_all_leaderboards", linkedRpc_sync_all_leaderboards);
   const warmStarted = Date.now();
   try {
@@ -38703,4 +39373,31 @@ function diagnosticRpc_admin_ruins_get(ctx, logger, nk, payload) {
 }
 function diagnosticRpc_admin_ruins_publish(ctx, logger, nk, payload) {
   return withRpcDiagnostics("admin_ruins_publish", rpcAdminRuinsPublish)(ctx, logger, nk, payload);
+}
+function publicRpc_get_lang_manifest(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("get_lang_manifest", rpcGetLangManifest)(ctx, logger, c277WithStaticCatalog(nk), payload);
+}
+function publicRpc_get_lang_bundle(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("get_lang_bundle", rpcGetLangBundle)(ctx, logger, c277WithStaticCatalog(nk), payload);
+}
+function diagnosticRpc_admin_lang_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_lang_list", rpcAdminLangList)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_lang_upsert(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_lang_upsert", rpcAdminLangUpsert)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_lang_bulk_upsert(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_lang_bulk_upsert", rpcAdminLangBulkUpsert)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_lang_delete(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_lang_delete", rpcAdminLangDelete)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_lang_manifest(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_lang_manifest", rpcAdminLangManifest)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_lang_publish(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_lang_publish", rpcAdminLangPublish)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_lang_export_seed(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_lang_export_seed", rpcAdminLangExportSeed)(ctx, logger, nk, payload);
 }

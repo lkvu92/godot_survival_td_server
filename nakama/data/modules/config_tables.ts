@@ -475,7 +475,7 @@ function seedBootstrapDefaults(nk: nkruntime.Nakama): void {
             tower_sweep: TOWER_SWEEP_DEFAULTS,
             min_app_version: "1.0.57", latest_app_version: "1.0.57",
             store_urls: {android: "https://play.google.com/store/apps/details?id=vn.lkvu92.survivaltd", ios: ""},
-            supported_languages: ["vi", "en"], default_language: "vi",
+            supported_languages: ["vi", "en", "zh"], default_language: "vi",
             stamina_regen_interval_sec: 300, stamina_regen_amount: 1,
             // Stamina economy.  Keep every stamina grant server-authoritative.
             stamina_max: 30, stamina_storage_max: 200,
@@ -527,5 +527,41 @@ function seedBootstrapDefaults(nk: nkruntime.Nakama): void {
     if (typeof seedDefaultLeaderboardRewards === "function") {
         seedDefaultLeaderboardRewards(nk);
     }
+
+    // ── C367: Multi-Language Localization tables ──
+    nk.sqlExec(`
+        CREATE TABLE IF NOT EXISTS lang_keys (
+            module      TEXT NOT NULL,
+            key         TEXT NOT NULL,
+            vi          TEXT NOT NULL,
+            en          TEXT NOT NULL DEFAULT '',
+            zh          TEXT NOT NULL DEFAULT '',
+            note        TEXT NOT NULL DEFAULT '',
+            updated_by  TEXT NOT NULL DEFAULT '',
+            updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            PRIMARY KEY (module, key)
+        )
+    `, []);
+    nk.sqlExec("CREATE INDEX IF NOT EXISTS idx_lang_keys_module ON lang_keys (module)", []);
+    nk.sqlExec(`
+        CREATE TABLE IF NOT EXISTS lang_module_versions (
+            locale       TEXT NOT NULL,
+            module       TEXT NOT NULL,
+            version      INT NOT NULL DEFAULT 1,
+            content_hash TEXT NOT NULL DEFAULT '',
+            published_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            PRIMARY KEY (locale, module)
+        )
+    `, []);
+    nk.sqlExec(`
+        CREATE TABLE IF NOT EXISTS lang_published_bundles (
+            locale       TEXT NOT NULL,
+            module       TEXT NOT NULL,
+            version      INT NOT NULL DEFAULT 1,
+            payload      JSONB NOT NULL DEFAULT '{}'::jsonb,
+            published_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            PRIMARY KEY (locale, module)
+        )
+    `, []);
 
 }

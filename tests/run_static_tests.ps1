@@ -90,6 +90,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'C251 profile consent regression failed' }
     & node tests/test_retention_assessment.cjs
     if ($LASTEXITCODE -ne 0) { throw 'C249 retention assessment regression failed' }
+    & node tests/test_c239_388.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C239 Arc 1-6 balance regression' }
     & node tests/test_campaign_levelled.cjs
     if ($LASTEXITCODE -ne 0) { throw 'Campaign levelled migration regression failed' }
     & node tests/test_campaign_level_policy.cjs

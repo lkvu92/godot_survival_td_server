@@ -8,7 +8,11 @@ function build(order){
  const canonical=id=>order===7?id.replace(/_(metal|water|wood|fire|earth)$/,''):(enemies[id].source_enemy_id||id);
  const previous=Object.assign({},...[1,2,3,4,5].map(n=>require('./arc'+n+'_levelled_catalog.cjs').load().species));
  const previousByVisual=Object.fromEntries(Object.entries(previous).map(([key,s])=>[s.visual_definition_id,key]));
- const speciesKey=id=>order===6&&previousByVisual[canonical(id)]?previousByVisual[canonical(id)]:'a'+order+'_'+canonical(id);
+ const speciesKey=id=>{
+  const key=previousByVisual[canonical(id)] || 'a'+order+'_'+canonical(id);
+  if(order===6 && !enemies[id].is_boss) return require('./c239_awakened.cjs').awakened(key);
+  return 'a'+order+'_'+canonical(id);
+ };
  const oldIds=[...new Set(source.flatMap(s=>s.waves.flatMap(w=>w.entries.map(e=>sourceId(e,definitions,s.id)))))];
  for(const id of oldIds){const enemy=enemies[id],baseId=canonical(id),key=speciesKey(id);if(species[key]||previous[key])continue;const visual=order===7?baseId+'_fire':id,ref=enemies[visual],boss=!!ref.is_boss,ranger=ref.attack_type==='ranged',tank=/sentinel|protector|colossus|brute|co_giap/.test(id),role=boss?'boss':tank?'tank':ranger?'ranger':'fighter';const a=ref.attributes;
   const hp=Number(a.hp)*.35,atk=Number(a.atk)*.3,def=Number(a.def)*.35;

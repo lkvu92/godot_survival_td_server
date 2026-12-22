@@ -5,17 +5,17 @@
   "scaling_version": 1,
   "cap_level": 200,
   "global_base_stats": {
-    "hp": 100.0,
-    "atk": 10.0,
-    "def": 5.0,
-    "luck": 0.0,
+    "hp": 100,
+    "atk": 10,
+    "def": 5,
+    "luck": 0,
     "crit_rate": 0.05,
-    "dodge_rate": 0.0,
-    "move_speed": 260.0,
+    "dodge_rate": 0,
+    "move_speed": 260,
     "crit_damage": 1.5,
-    "attack_range": 320.0,
-    "attack_speed": 100.0,
-    "regen_percent_per_10s": 0.0
+    "attack_range": 320,
+    "attack_speed": 100,
+    "regen_percent_per_10s": 0
   },
   "professions": {
     "mage": {
@@ -168,16 +168,16 @@
       "base_bonus": {
         "hp": -0.05,
         "atk": 0.15,
-        "def": 0.0,
+        "def": 0,
         "move_speed": 0.05
       },
       "flat_bonus": {}
     },
     "sp_kiem_tu": {
       "base_bonus": {
-        "hp": 0.0,
+        "hp": 0,
         "atk": 0.2,
-        "def": 0.0,
+        "def": 0,
         "attack_speed": 0.1
       },
       "flat_bonus": {}
@@ -227,7 +227,7 @@
     "sp_khoi_loi_su": {
       "base_bonus": {
         "hp": 0.2,
-        "atk": 0.0,
+        "atk": 0,
         "def": 0.25
       },
       "flat_bonus": {}
@@ -259,7 +259,7 @@
     },
     "sp_creep_support": {
       "base_bonus": {
-        "hp": 0.0,
+        "hp": 0,
         "atk": -0.1,
         "def": 0.15,
         "attack_range": 0.15
@@ -310,7 +310,7 @@
         "hp": 0.5,
         "atk": -0.2,
         "def": -0.3,
-        "attack_speed": 0.0
+        "attack_speed": 0
       },
       "flat_bonus": {
         "regen_percent_per_10s": 0.025
@@ -318,10 +318,10 @@
     },
     "sp_phap_the_song_tu": {
       "base_bonus": {
-        "hp": 0.0,
-        "atk": 0.0,
-        "def": 0.0,
-        "attack_speed": 0.0
+        "hp": 0,
+        "atk": 0,
+        "def": 0,
+        "attack_speed": 0
       },
       "flat_bonus": {
         "regen_percent_per_10s": 0.015
@@ -331,114 +331,114 @@
   "growth_profiles": {
     "gp_hon_su": {
       "growth": {
-        "hp": 11.0,
+        "hp": 11,
         "atk": 3.2,
         "def": 1.1
       }
     },
     "gp_kiem_tu": {
       "growth": {
-        "hp": 10.0,
-        "atk": 3.0,
-        "def": 1.0
+        "hp": 10,
+        "atk": 3,
+        "def": 1
       }
     },
     "gp_phap_tu": {
       "growth": {
-        "hp": 8.0,
+        "hp": 8,
         "atk": 4.5,
         "def": 0.8
       }
     },
     "gp_cuong_thu": {
       "growth": {
-        "hp": 25.0,
+        "hp": 25,
         "atk": 1.5,
-        "def": 3.0
+        "def": 3
       }
     },
     "gp_creep_mage": {
       "growth": {
-        "hp": 50.0,
-        "atk": 6.0,
+        "hp": 50,
+        "atk": 6,
         "def": 0.8
       }
     },
     "gp_cuong_cong": {
       "growth": {
-        "hp": 18.0,
+        "hp": 18,
         "atk": 2.8,
         "def": 1.8
       }
     },
     "gp_ngu_thu_su": {
       "growth": {
-        "hp": 14.0,
+        "hp": 14,
         "atk": 2.2,
         "def": 1.5
       }
     },
     "gp_khoi_loi_su": {
       "growth": {
-        "hp": 20.0,
-        "atk": 2.0,
+        "hp": 20,
+        "atk": 2,
         "def": 2.5
       }
     },
     "gp_creep_ranger": {
       "growth": {
-        "hp": 55.0,
+        "hp": 55,
         "atk": 5.5,
         "def": 0.9
       }
     },
     "gp_creep_tanker": {
       "growth": {
-        "hp": 105.0,
-        "atk": 3.0,
+        "hp": 105,
+        "atk": 3,
         "def": 2.2
       }
     },
     "gp_tran_phap_su": {
       "growth": {
-        "hp": 13.0,
+        "hp": 13,
         "atk": 2.6,
         "def": 1.9
       }
     },
     "gp_creep_support": {
       "growth": {
-        "hp": 65.0,
+        "hp": 65,
         "atk": 3.5,
         "def": 1.3
       }
     },
     "gp_creep_warrior": {
       "growth": {
-        "hp": 80.0,
-        "atk": 5.0,
+        "hp": 80,
+        "atk": 5,
         "def": 1.4
       }
     },
     "gp_creep_assassin": {
       "growth": {
-        "hp": 55.0,
+        "hp": 55,
         "atk": 6.5,
         "def": 0.8
       }
     },
     "gp_creep_balanced": {
       "growth": {
-        "hp": 70.0,
-        "atk": 4.0,
+        "hp": 70,
+        "atk": 4,
         "def": 1.2
       }
     },
     "gp_creep_summoner": {
       "growth": {
-        "hp": 60.0,
+        "hp": 60,
         "atk": 4.5,
-        "def": 1.0
+        "def": 1
       }
     },
     "gp_duong_sinh": {
@@ -448,11 +448,11 @@
         "def": 2.2275,
         "move_speed": 0.58,
         "attack_speed": 0.9,
-        "attack_range": 0.0,
+        "attack_range": 0,
         "crit_rate": 0.004,
         "crit_damage": 0.008,
         "regen_percent_per_10s": 0.0012,
-        "element_resist_pct": 0.0
+        "element_resist_pct": 0
       }
     },
     "gp_truong_sinh": {
@@ -461,12 +461,12 @@
         "atk": 14.6999,
         "def": 2.079,
         "move_speed": 0.58,
-        "attack_speed": 1.0,
-        "attack_range": 0.0,
+        "attack_speed": 1,
+        "attack_range": 0,
         "crit_rate": 0.004,
         "crit_damage": 0.008,
         "regen_percent_per_10s": 0.001,
-        "element_resist_pct": 0.0
+        "element_resist_pct": 0
       }
     },
     "gp_phap_the_song_tu": {
@@ -475,12 +475,12 @@
         "atk": 18.3749,
         "def": 2.97,
         "move_speed": 0.58,
-        "attack_speed": 1.0,
-        "attack_range": 0.0,
+        "attack_speed": 1,
+        "attack_range": 0,
         "crit_rate": 0.004,
         "crit_damage": 0.008,
         "regen_percent_per_10s": 0.001,
-        "element_resist_pct": 0.0
+        "element_resist_pct": 0
       }
     }
   },
@@ -490,7 +490,7 @@
       "ranges": [
         {
           "stats": {},
-          "default": 1.0,
+          "default": 1,
           "to_level": 100,
           "from_level": 1
         },
@@ -501,7 +501,7 @@
             "def": 1.1,
             "attack_speed": 0.5
           },
-          "default": 1.0,
+          "default": 1,
           "to_level": 200,
           "from_level": 101
         }
@@ -542,7 +542,7 @@
         },
         {
           "stats": {},
-          "default": 1.0,
+          "default": 1,
           "to_level": 200,
           "from_level": 101
         }
@@ -552,20 +552,20 @@
   "combat_roles": {
     "boss": {
       "multipliers": {
-        "hp": 10.0,
+        "hp": 10,
         "atk": 1.5,
         "def": 1.5,
         "move_speed": 0.9,
-        "attack_speed": 1.0
+        "attack_speed": 1
       }
     },
     "hero": {
       "multipliers": {
-        "hp": 1.0,
-        "atk": 1.0,
-        "def": 1.0,
-        "move_speed": 1.0,
-        "attack_speed": 1.0
+        "hp": 1,
+        "atk": 1,
+        "def": 1,
+        "move_speed": 1,
+        "attack_speed": 1
       }
     },
     "creep": {
@@ -573,26 +573,26 @@
         "hp": 0.6,
         "atk": 0.7,
         "def": 0.5,
-        "move_speed": 1.0,
+        "move_speed": 1,
         "attack_speed": 0.9
       }
     },
     "season_boss": {
       "multipliers": {
-        "hp": 1.0,
+        "hp": 1,
         "atk": 2.5,
         "def": 2.5,
-        "move_speed": 1.0,
+        "move_speed": 1,
         "attack_speed": 1.1
       },
       "season_hp_budget_separated": true
     },
     "special_boss": {
       "multipliers": {
-        "hp": 35.0,
-        "atk": 2.0,
-        "def": 2.0,
-        "move_speed": 1.0,
+        "hp": 35,
+        "atk": 2,
+        "def": 2,
+        "move_speed": 1,
         "attack_speed": 1.1
       }
     }
@@ -614,9 +614,9 @@
     },
     "normal": {
       "multipliers": {
-        "hp": 1.0,
-        "atk": 1.0,
-        "def": 1.0
+        "hp": 1,
+        "atk": 1,
+        "def": 1
       }
     }
   },
@@ -1050,7 +1050,7 @@
         },
         "profession_id": "truong_sinh",
         "budget_atk_curve": {
-          "base": 33.0,
+          "base": 33,
           "growth": 18.3749,
           "cap_level": 99,
           "balance_bands": [
@@ -1334,7 +1334,7 @@
         },
         "profession_id": "kiem_tu",
         "budget_atk_curve": {
-          "base": 33.0,
+          "base": 33,
           "growth": 18.3749,
           "cap_level": 99,
           "balance_bands": [
@@ -1618,7 +1618,7 @@
         },
         "profession_id": "cuong_thu",
         "budget_atk_curve": {
-          "base": 33.0,
+          "base": 33,
           "growth": 18.3749,
           "cap_level": 99,
           "balance_bands": [
@@ -1902,7 +1902,7 @@
         },
         "profession_id": "hon_su",
         "budget_atk_curve": {
-          "base": 33.0,
+          "base": 33,
           "growth": 18.3749,
           "cap_level": 99,
           "balance_bands": [
@@ -2186,7 +2186,7 @@
         },
         "profession_id": "phap_the_song_tu",
         "budget_atk_curve": {
-          "base": 33.0,
+          "base": 33,
           "growth": 18.3749,
           "cap_level": 99,
           "balance_bands": [
@@ -2256,8 +2256,8 @@
         "atk": 17.86,
         "def": 8.7,
         "crit_rate": 0.01,
-        "move_speed": 20.0,
-        "attack_range": -18.0,
+        "move_speed": 20,
+        "attack_range": -18,
         "regen_percent_per_10s": 0.03
       },
       "growth_bonus": {
@@ -2271,7 +2271,7 @@
       "balance_stats": {
         "hp": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 2,
             "from_level": 1
           },
@@ -2768,7 +2768,7 @@
         ],
         "atk": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 2,
             "from_level": 1
           },
@@ -3265,7 +3265,7 @@
         ],
         "def": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 2,
             "from_level": 1
           },
@@ -3762,14 +3762,14 @@
         ],
         "crit_rate": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 200,
             "from_level": 1
           }
         ],
         "move_speed": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 2,
             "from_level": 1
           },
@@ -4266,14 +4266,14 @@
         ],
         "crit_damage": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 200,
             "from_level": 1
           }
         ],
         "attack_speed": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 2,
             "from_level": 1
           },
@@ -4770,7 +4770,7 @@
         ],
         "regen_percent_per_10s": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 200,
             "from_level": 1
           }
@@ -4782,7 +4782,7 @@
           "crit_rate": 0.004,
           "move_speed": 0.56,
           "crit_damage": 0.015,
-          "attack_speed": 1.0,
+          "attack_speed": 1,
           "regen_percent_per_10s": 0.001
         }
       }
@@ -4795,10 +4795,10 @@
         "atk": 27.6,
         "def": 1.6,
         "crit_rate": 0.07,
-        "move_speed": 35.0,
+        "move_speed": 35,
         "crit_damage": 0.25,
-        "attack_range": 130.0,
-        "attack_speed": -10.0,
+        "attack_range": 130,
+        "attack_speed": -10,
         "regen_percent_per_10s": 0.01
       },
       "growth_bonus": {
@@ -4812,7 +4812,7 @@
       "balance_stats": {
         "hp": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 2,
             "from_level": 1
           },
@@ -5309,7 +5309,7 @@
         ],
         "atk": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 2,
             "from_level": 1
           },
@@ -5806,7 +5806,7 @@
         ],
         "def": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 2,
             "from_level": 1
           },
@@ -6303,14 +6303,14 @@
         ],
         "crit_rate": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 200,
             "from_level": 1
           }
         ],
         "move_speed": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 2,
             "from_level": 1
           },
@@ -6807,14 +6807,14 @@
         ],
         "crit_damage": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 200,
             "from_level": 1
           }
         ],
         "attack_speed": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 2,
             "from_level": 1
           },
@@ -7311,7 +7311,7 @@
         ],
         "regen_percent_per_10s": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 200,
             "from_level": 1
           }
@@ -7336,9 +7336,9 @@
         "atk": 22.82,
         "def": 14.3,
         "crit_rate": 0.03,
-        "move_speed": 30.0,
+        "move_speed": 30,
         "crit_damage": 0.15,
-        "attack_range": -70.0,
+        "attack_range": -70,
         "regen_percent_per_10s": 0.015
       },
       "growth_bonus": {
@@ -7352,7 +7352,7 @@
       "balance_stats": {
         "hp": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 2,
             "from_level": 1
           },
@@ -7849,7 +7849,7 @@
         ],
         "atk": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 2,
             "from_level": 1
           },
@@ -8346,7 +8346,7 @@
         ],
         "def": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 2,
             "from_level": 1
           },
@@ -8843,14 +8843,14 @@
         ],
         "crit_rate": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 200,
             "from_level": 1
           }
         ],
         "move_speed": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 2,
             "from_level": 1
           },
@@ -9347,14 +9347,14 @@
         ],
         "crit_damage": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 200,
             "from_level": 1
           }
         ],
         "attack_speed": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 2,
             "from_level": 1
           },
@@ -9851,7 +9851,7 @@
         ],
         "regen_percent_per_10s": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 200,
             "from_level": 1
           }
@@ -9863,7 +9863,7 @@
           "crit_rate": 0.004,
           "move_speed": 0.58,
           "crit_damage": 0.015,
-          "attack_speed": 1.0,
+          "attack_speed": 1,
           "regen_percent_per_10s": 0.001
         }
       }
@@ -9876,9 +9876,9 @@
         "atk": 21.5,
         "def": 2.92,
         "crit_rate": 0.11,
-        "move_speed": 62.0,
+        "move_speed": 62,
         "crit_damage": 0.3,
-        "attack_range": 80.0,
+        "attack_range": 80,
         "regen_percent_per_10s": 0.012
       },
       "growth_bonus": {
@@ -9892,7 +9892,7 @@
       "balance_stats": {
         "hp": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 2,
             "from_level": 1
           },
@@ -10389,7 +10389,7 @@
         ],
         "atk": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 2,
             "from_level": 1
           },
@@ -10886,7 +10886,7 @@
         ],
         "def": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 2,
             "from_level": 1
           },
@@ -11383,14 +11383,14 @@
         ],
         "crit_rate": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 200,
             "from_level": 1
           }
         ],
         "move_speed": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 2,
             "from_level": 1
           },
@@ -11887,14 +11887,14 @@
         ],
         "crit_damage": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 200,
             "from_level": 1
           }
         ],
         "attack_speed": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 2,
             "from_level": 1
           },
@@ -12391,7 +12391,7 @@
         ],
         "regen_percent_per_10s": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 200,
             "from_level": 1
           }
@@ -12416,9 +12416,9 @@
         "atk": 22.18,
         "def": 9.09,
         "crit_rate": 0.03,
-        "move_speed": 25.0,
+        "move_speed": 25,
         "crit_damage": 0.15,
-        "attack_range": 30.0,
+        "attack_range": 30,
         "regen_percent_per_10s": 0.02
       },
       "growth_bonus": {
@@ -12432,7 +12432,7 @@
       "balance_stats": {
         "hp": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 2,
             "from_level": 1
           },
@@ -12929,7 +12929,7 @@
         ],
         "atk": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 2,
             "from_level": 1
           },
@@ -13426,7 +13426,7 @@
         ],
         "def": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 2,
             "from_level": 1
           },
@@ -13923,14 +13923,14 @@
         ],
         "crit_rate": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 200,
             "from_level": 1
           }
         ],
         "move_speed": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 2,
             "from_level": 1
           },
@@ -14427,14 +14427,14 @@
         ],
         "crit_damage": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 200,
             "from_level": 1
           }
         ],
         "attack_speed": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 2,
             "from_level": 1
           },
@@ -14931,7 +14931,7 @@
         ],
         "regen_percent_per_10s": [
           {
-            "factor": 1.0,
+            "factor": 1,
             "to_level": 200,
             "from_level": 1
           }
@@ -14943,7 +14943,7 @@
           "crit_rate": 0.004,
           "move_speed": 0.57,
           "crit_damage": 0.015,
-          "attack_speed": 1.0,
+          "attack_speed": 1,
           "regen_percent_per_10s": 0.001
         }
       }
@@ -14952,12 +14952,12 @@
       "id": "ma_quan",
       "element": "neutral",
       "flat_bonus": {
-        "hp": 249900.0,
+        "hp": 249900,
         "atk": 718.57142857,
-        "def": 115.0,
+        "def": 115,
         "move_speed": -204.8,
-        "attack_range": -60.0,
-        "attack_speed": -70.0
+        "attack_range": -60,
+        "attack_speed": -70
       },
       "source_scope": "local_only",
       "allowed_roles": [
@@ -14969,7 +14969,7 @@
       "profession_id": "cuong_cong",
       "role_growth_overrides": {
         "creep": {
-          "hp": 11661.0,
+          "hp": 11661,
           "atk": 10.49290429,
           "def": 2.89088
         }
@@ -14979,11 +14979,11 @@
       "id": "ma_tuong",
       "element": "neutral",
       "flat_bonus": {
-        "hp": 12900.0,
+        "hp": 12900,
         "atk": 367.14285714,
-        "def": 169.0,
-        "move_speed": -172.0,
-        "attack_range": -216.0,
+        "def": 169,
+        "move_speed": -172,
+        "attack_range": -216,
         "attack_speed": -62.22222222
       },
       "source_scope": "local_only",
@@ -15005,9 +15005,9 @@
       "flat_bonus": {
         "hp": 316566.66666667,
         "atk": 811.42857143,
-        "def": 125.0,
+        "def": 125,
         "move_speed": -211.7,
-        "attack_range": 30.0,
+        "attack_range": 30,
         "attack_speed": -72.22222222
       },
       "source_scope": "local_only",
@@ -15030,11 +15030,11 @@
       "id": "stone_ape",
       "element": "neutral",
       "flat_bonus": {
-        "hp": 100.0,
+        "hp": 100,
         "atk": 4.28571429,
         "def": -1.8,
         "move_speed": -213.6,
-        "attack_range": -100.0,
+        "attack_range": -100,
         "attack_speed": -61.11111111
       },
       "source_scope": "both",
@@ -15044,7 +15044,7 @@
       "profession_id": "balanced",
       "role_growth_overrides": {
         "creep": {
-          "hp": 130.0,
+          "hp": 130,
           "atk": 8.21428571,
           "def": 3.68
         }
@@ -15056,9 +15056,9 @@
       "flat_bonus": {
         "hp": 83.33333333,
         "atk": 5.71428571,
-        "def": -2.0,
+        "def": -2,
         "move_speed": -208.8,
-        "attack_range": -100.0,
+        "attack_range": -100,
         "attack_speed": -61.11111111
       },
       "source_scope": "both",
@@ -15082,7 +15082,7 @@
         "atk": 11.42857143,
         "def": -3.6,
         "move_speed": -220.8,
-        "attack_range": 40.0,
+        "attack_range": 40,
         "attack_speed": -61.11111111
       },
       "source_scope": "both",
@@ -15102,11 +15102,11 @@
       "id": "ma_linh_ha",
       "element": "neutral",
       "flat_bonus": {
-        "hp": 3400.0,
+        "hp": 3400,
         "atk": 235.71428571,
-        "def": 45.0,
-        "move_speed": -108.0,
-        "attack_range": -250.0,
+        "def": 45,
+        "move_speed": -108,
+        "attack_range": -250,
         "attack_speed": -26.66666667
       },
       "source_scope": "local_only",
@@ -15126,11 +15126,11 @@
       "id": "tiger_king",
       "element": "neutral",
       "flat_bonus": {
-        "hp": 235.0,
+        "hp": 235,
         "atk": 3.16666667,
         "def": -0.16666667,
         "move_speed": -229.33333333,
-        "attack_range": -60.0,
+        "attack_range": -60,
         "attack_speed": -82.5
       },
       "source_scope": "both",
@@ -15146,7 +15146,7 @@
       ],
       "role_growth_overrides": {
         "boss": {
-          "hp": 234.0,
+          "hp": 234,
           "atk": 8.43333333,
           "def": 6.13333333
         }
@@ -15157,10 +15157,10 @@
       "element": "neutral",
       "flat_bonus": {
         "hp": 6.66666667,
-        "atk": 10.0,
+        "atk": 10,
         "def": -3.8,
         "move_speed": -220.8,
-        "attack_range": 40.0,
+        "attack_range": 40,
         "attack_speed": -61.11111111
       },
       "source_scope": "both",
@@ -15180,12 +15180,15 @@
       "id": "a1_flame_imp",
       "element": "neutral",
       "flat_bonus": {
-        "hp": -85.0,
-        "atk": -5.78571429,
-        "def": -5.0,
+        "hp": -85,
+        "atk": -5.7857,
+        "def": -5,
         "move_speed": -165.6,
-        "attack_range": -284.0,
-        "attack_speed": -43.61111111
+        "attack_range": -284,
+        "attack_speed": -43.6111,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
       },
       "source_scope": "both",
       "allowed_roles": [
@@ -15194,9 +15197,15 @@
       "profession_id": "warrior",
       "role_growth_overrides": {
         "creep": {
-          "hp": 44.85,
-          "atk": 6.65028571,
-          "def": 0.60835
+          "hp": 53.82,
+          "atk": 8.4126,
+          "def": 0.6996,
+          "attack_speed": 0,
+          "move_speed": 0,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
         }
       }
     },
@@ -15204,11 +15213,11 @@
       "id": "a2_ice_golem",
       "element": "neutral",
       "flat_bonus": {
-        "hp": 65.0,
+        "hp": 65,
         "atk": 9.83333333,
         "def": 0.5,
         "move_speed": -250.8,
-        "attack_range": -250.0,
+        "attack_range": -250,
         "attack_speed": -72.5
       },
       "source_scope": "both",
@@ -15234,12 +15243,15 @@
       "id": "a2_snow_mage",
       "element": "neutral",
       "flat_bonus": {
-        "hp": -60.83333333,
-        "atk": -6.57142857,
-        "def": -2.6,
-        "move_speed": -168.8,
-        "attack_range": -30.0,
-        "attack_speed": -11.11111111
+        "hp": -34.3158,
+        "atk": -8.6674,
+        "def": -1.6578,
+        "move_speed": -161.5039,
+        "attack_range": -110,
+        "attack_speed": 26.0001,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
       },
       "source_scope": "both",
       "allowed_roles": [
@@ -15248,9 +15260,15 @@
       "profession_id": "mage",
       "role_growth_overrides": {
         "creep": {
-          "hp": 58.55416667,
-          "atk": 3.99017143,
-          "def": 2.92008
+          "hp": 81.9572,
+          "atk": 5.6424,
+          "def": 3.6268,
+          "attack_speed": 0.0001,
+          "move_speed": 0.0001,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
         }
       }
     },
@@ -15262,7 +15280,7 @@
         "atk": 5.71428571,
         "def": -1.4,
         "move_speed": -213.6,
-        "attack_range": -100.0,
+        "attack_range": -100,
         "attack_speed": -61.11111111
       },
       "source_scope": "both",
@@ -15282,12 +15300,15 @@
       "id": "a1_lava_brute",
       "element": "neutral",
       "flat_bonus": {
-        "hp": 11.66666667,
-        "atk": -4.78571429,
-        "def": -1.0,
+        "hp": 11.6667,
+        "atk": -4.7857,
+        "def": -1,
         "move_speed": -167.2,
-        "attack_range": -252.0,
-        "attack_speed": -39.72222222
+        "attack_range": -252,
+        "attack_speed": -39.7222,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
       },
       "source_scope": "both",
       "allowed_roles": [
@@ -15296,9 +15317,15 @@
       "profession_id": "tanker",
       "role_growth_overrides": {
         "creep": {
-          "hp": 219.26666667,
-          "atk": 4.32268571,
-          "def": 7.3002
+          "hp": 263.12,
+          "atk": 5.4683,
+          "def": 8.3952,
+          "attack_speed": 0,
+          "move_speed": 0,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
         }
       }
     },
@@ -15306,11 +15333,15 @@
       "id": "a1_pyromancer",
       "element": "neutral",
       "flat_bonus": {
-        "hp": -60.83333333,
-        "atk": -6.57142857,
-        "def": -2.6,
+        "hp": -40.8333,
+        "atk": -9.0714,
+        "def": -1.85,
         "move_speed": -168.8,
-        "attack_speed": 16.66666667
+        "attack_speed": 16.6667,
+        "attack_range": -80,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
       },
       "source_scope": "both",
       "allowed_roles": [
@@ -15319,9 +15350,15 @@
       "profession_id": "mage",
       "role_growth_overrides": {
         "creep": {
-          "hp": 58.55416667,
-          "atk": 3.99017143,
-          "def": 2.92008
+          "hp": 70.265,
+          "atk": 5.0476,
+          "def": 3.358,
+          "attack_speed": 0,
+          "move_speed": 0,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
         }
       }
     },
@@ -15329,12 +15366,15 @@
       "id": "a2_frost_wolf",
       "element": "neutral",
       "flat_bonus": {
-        "hp": -38.33333333,
-        "atk": -8.21428571,
-        "def": -4.4,
-        "move_speed": -88.48,
-        "attack_range": -286.0,
-        "attack_speed": 21.33333333
+        "hp": -8.0718,
+        "atk": -11.0037,
+        "def": -4.3518,
+        "move_speed": -113.7583,
+        "attack_range": -286,
+        "attack_speed": 31.0401,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
       },
       "source_scope": "both",
       "allowed_roles": [
@@ -15343,9 +15383,15 @@
       "profession_id": "assassin",
       "role_growth_overrides": {
         "creep": {
-          "hp": 92.19166667,
-          "atk": 2.07821429,
-          "def": 0.73002
+          "hp": 129.039,
+          "atk": 2.9387,
+          "def": 0.907,
+          "attack_speed": 0.0001,
+          "move_speed": 0.0001,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
         }
       }
     },
@@ -15355,9 +15401,9 @@
       "flat_bonus": {
         "hp": 181.66666667,
         "atk": 4.35714286,
-        "def": 3.0,
+        "def": 3,
         "move_speed": -220.8,
-        "attack_range": -100.0,
+        "attack_range": -100,
         "attack_speed": -61.11111111
       },
       "source_scope": "both",
@@ -15379,9 +15425,9 @@
       "flat_bonus": {
         "hp": 5066.66666667,
         "atk": 281.42857143,
-        "def": 67.0,
-        "move_speed": -136.0,
-        "attack_range": -228.0,
+        "def": 67,
+        "move_speed": -136,
+        "attack_range": -228,
         "attack_speed": -45.55555556
       },
       "source_scope": "local_only",
@@ -15403,9 +15449,9 @@
       "flat_bonus": {
         "hp": 8066.66666667,
         "atk": 354.28571429,
-        "def": 101.0,
-        "move_speed": -150.0,
-        "attack_range": -110.0,
+        "def": 101,
+        "move_speed": -150,
+        "attack_range": -110,
         "attack_speed": -52.22222222
       },
       "source_scope": "local_only",
@@ -15425,11 +15471,11 @@
       "id": "a1_magma_golem",
       "element": "neutral",
       "flat_bonus": {
-        "hp": 55.0,
+        "hp": 55,
         "atk": 8.5,
         "def": -0.16666667,
         "move_speed": -247.73333333,
-        "attack_range": -245.0,
+        "attack_range": -245,
         "attack_speed": -72.5
       },
       "source_scope": "both",
@@ -15455,12 +15501,15 @@
       "id": "a1_magma_hound",
       "element": "neutral",
       "flat_bonus": {
-        "hp": -38.33333333,
-        "atk": -8.21428571,
+        "hp": -18.3333,
+        "atk": -11.2143,
         "def": -4.4,
-        "move_speed": -88.48,
-        "attack_range": -288.0,
-        "attack_speed": 21.33333333
+        "move_speed": -127.48,
+        "attack_range": -288,
+        "attack_speed": 21.3333,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
       },
       "source_scope": "both",
       "allowed_roles": [
@@ -15469,9 +15518,15 @@
       "profession_id": "assassin",
       "role_growth_overrides": {
         "creep": {
-          "hp": 92.19166667,
-          "atk": 2.07821429,
-          "def": 0.73002
+          "hp": 110.63,
+          "atk": 2.6289,
+          "def": 0.8396,
+          "attack_speed": 0,
+          "move_speed": 0,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
         }
       }
     },
@@ -15479,12 +15534,15 @@
       "id": "a2_horn_cactus",
       "element": "neutral",
       "flat_bonus": {
-        "hp": 11.66666667,
-        "atk": -4.78571429,
-        "def": -1.0,
-        "move_speed": -167.2,
-        "attack_range": -266.0,
-        "attack_speed": -39.72222222
+        "hp": 36.0722,
+        "atk": -4.348,
+        "def": -0.5198,
+        "move_speed": -159.7759,
+        "attack_range": -266,
+        "attack_speed": -34.8999,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
       },
       "source_scope": "both",
       "allowed_roles": [
@@ -15493,9 +15551,15 @@
       "profession_id": "tanker",
       "role_growth_overrides": {
         "creep": {
-          "hp": 219.26666667,
-          "atk": 4.32268571,
-          "def": 7.3002
+          "hp": 306.9035,
+          "atk": 6.1126,
+          "def": 9.067,
+          "attack_speed": 0.0001,
+          "move_speed": 0.0001,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
         }
       }
     },
@@ -15503,11 +15567,11 @@
       "id": "a5_earth_titan",
       "element": "neutral",
       "flat_bonus": {
-        "hp": 95.0,
+        "hp": 95,
         "atk": 11.16666667,
         "def": 0.5,
         "move_speed": -245.68888889,
-        "attack_range": -225.0,
+        "attack_range": -225,
         "attack_speed": -77.5
       },
       "source_scope": "both",
@@ -15535,9 +15599,9 @@
       "flat_bonus": {
         "hp": 4066.66666667,
         "atk": 301.42857143,
-        "def": 55.0,
-        "move_speed": -152.0,
-        "attack_range": 10.0,
+        "def": 55,
+        "move_speed": -152,
+        "attack_range": 10,
         "attack_speed": -53.33333333
       },
       "source_scope": "local_only",
@@ -15557,11 +15621,11 @@
       "id": "shadow_leopard",
       "element": "neutral",
       "flat_bonus": {
-        "hp": 60.0,
+        "hp": 60,
         "atk": 7.14285714,
         "def": -2.6,
-        "move_speed": -204.0,
-        "attack_range": -100.0,
+        "move_speed": -204,
+        "attack_range": -100,
         "attack_speed": -61.11111111
       },
       "source_scope": "both",
@@ -15571,7 +15635,7 @@
       "profession_id": "assassin",
       "role_growth_overrides": {
         "creep": {
-          "hp": 104.0,
+          "hp": 104,
           "atk": 9.85714286,
           "def": 2.76
         }
@@ -15581,11 +15645,11 @@
       "id": "a2_ghost_medium",
       "element": "neutral",
       "flat_bonus": {
-        "hp": 135.0,
+        "hp": 135,
         "atk": 13.83333333,
         "def": 1.16666667,
         "move_speed": -242.62222222,
-        "attack_range": -170.0,
+        "attack_range": -170,
         "attack_speed": -72.5
       },
       "source_scope": "both",
@@ -15611,12 +15675,12 @@
       "id": "a3_poison_hydra",
       "element": "neutral",
       "flat_bonus": {
-        "hp": 95.0,
+        "hp": 95,
         "atk": 11.16666667,
         "def": 0.5,
         "move_speed": -245.68888889,
-        "attack_range": 60.0,
-        "attack_speed": -71.0
+        "attack_range": 60,
+        "attack_speed": -71
       },
       "source_scope": "both",
       "allowed_roles": [
@@ -15641,12 +15705,15 @@
       "id": "a3_venom_spider",
       "element": "neutral",
       "flat_bonus": {
-        "hp": -38.33333333,
-        "atk": -8.21428571,
-        "def": -4.4,
-        "move_speed": -88.48,
-        "attack_range": -286.0,
-        "attack_speed": 21.33333333
+        "hp": 2.7175,
+        "atk": -10.7501,
+        "def": -4.2998,
+        "move_speed": -92.9371,
+        "attack_range": -286,
+        "attack_speed": 41.5234,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
       },
       "source_scope": "both",
       "allowed_roles": [
@@ -15655,9 +15722,15 @@
       "profession_id": "assassin",
       "role_growth_overrides": {
         "creep": {
-          "hp": 92.19166667,
-          "atk": 2.07821429,
-          "def": 0.73002
+          "hp": 148.395,
+          "atk": 3.3119,
+          "def": 0.9798,
+          "attack_speed": 0.0002,
+          "move_speed": 0.0002,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
         }
       }
     },
@@ -15665,12 +15738,15 @@
       "id": "a5_amber_spirit",
       "element": "neutral",
       "flat_bonus": {
-        "hp": -60.83333333,
-        "atk": -6.57142857,
-        "def": -2.6,
-        "move_speed": -168.8,
-        "attack_range": 20.0,
-        "attack_speed": 16.66666667
+        "hp": -33.8588,
+        "atk": -8.4606,
+        "def": -1.4502,
+        "move_speed": -148.3053,
+        "attack_range": -60,
+        "attack_speed": 36.0802,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
       },
       "source_scope": "both",
       "allowed_roles": [
@@ -15679,9 +15755,15 @@
       "profession_id": "mage",
       "role_growth_overrides": {
         "creep": {
-          "hp": 58.55416667,
-          "atk": 3.99017143,
-          "def": 2.92008
+          "hp": 82.7768,
+          "atk": 5.9467,
+          "def": 3.9172,
+          "attack_speed": 0.0002,
+          "move_speed": 0.0002,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
         }
       }
     },
@@ -15689,12 +15771,15 @@
       "id": "a5_sand_stalker",
       "element": "neutral",
       "flat_bonus": {
-        "hp": -38.33333333,
-        "atk": -8.21428571,
-        "def": -4.4,
-        "move_speed": -88.48,
-        "attack_range": -284.0,
-        "attack_speed": 21.33333333
+        "hp": 4.7367,
+        "atk": -10.5456,
+        "def": -4.1828,
+        "move_speed": -53.9809,
+        "attack_range": -284,
+        "attack_speed": 65.0732,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
       },
       "source_scope": "both",
       "allowed_roles": [
@@ -15703,9 +15788,15 @@
       "profession_id": "assassin",
       "role_growth_overrides": {
         "creep": {
-          "hp": 92.19166667,
-          "atk": 2.07821429,
-          "def": 0.73002
+          "hp": 152.0168,
+          "atk": 3.6129,
+          "def": 1.1432,
+          "attack_speed": 0.0004,
+          "move_speed": 0.0004,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
         }
       }
     },
@@ -15713,11 +15804,11 @@
       "id": "a6_frost_knight",
       "element": "neutral",
       "flat_bonus": {
-        "hp": -20.0,
+        "hp": -20,
         "atk": -6.71428571,
-        "def": -3.0,
+        "def": -3,
         "move_speed": -116.64,
-        "attack_range": -268.0,
+        "attack_range": -268,
         "attack_speed": -41.66666667
       },
       "source_scope": "both",
@@ -15737,11 +15828,11 @@
       "id": "a6_frost_lancer",
       "element": "neutral",
       "flat_bonus": {
-        "hp": -85.0,
+        "hp": -85,
         "atk": -5.78571429,
-        "def": -5.0,
+        "def": -5,
         "move_speed": -165.6,
-        "attack_range": -235.0,
+        "attack_range": -235,
         "attack_speed": -43.61111111
       },
       "source_scope": "both",
@@ -15761,12 +15852,15 @@
       "id": "a2_snow_skeleton",
       "element": "neutral",
       "flat_bonus": {
-        "hp": -85.0,
-        "atk": -5.78571429,
-        "def": -5.0,
-        "move_speed": -165.6,
-        "attack_range": -282.0,
-        "attack_speed": -43.61111111
+        "hp": -80.0078,
+        "atk": -5.1124,
+        "def": -4.9598,
+        "move_speed": -158.0479,
+        "attack_range": -282,
+        "attack_speed": -39.0999,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
       },
       "source_scope": "both",
       "allowed_roles": [
@@ -15775,9 +15869,15 @@
       "profession_id": "warrior",
       "role_growth_overrides": {
         "creep": {
-          "hp": 44.85,
-          "atk": 6.65028571,
-          "def": 0.60835
+          "hp": 62.7758,
+          "atk": 9.4037,
+          "def": 0.7558,
+          "attack_speed": 0.0001,
+          "move_speed": 0.0001,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
         }
       }
     },
@@ -15785,12 +15885,15 @@
       "id": "a3_ent_protector",
       "element": "neutral",
       "flat_bonus": {
-        "hp": 11.66666667,
-        "atk": -4.78571429,
-        "def": -1.0,
-        "move_speed": -167.2,
-        "attack_range": -256.0,
-        "attack_speed": -39.72222222
+        "hp": 61.7332,
+        "atk": -3.8209,
+        "def": -0.0012,
+        "move_speed": -148.5106,
+        "attack_range": -256,
+        "attack_speed": -29.6918,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
       },
       "source_scope": "both",
       "allowed_roles": [
@@ -15799,9 +15902,15 @@
       "profession_id": "tanker",
       "role_growth_overrides": {
         "creep": {
-          "hp": 219.26666667,
-          "atk": 4.32268571,
-          "def": 7.3002
+          "hp": 352.9392,
+          "atk": 6.8887,
+          "def": 9.7926,
+          "attack_speed": 0.0002,
+          "move_speed": 0.0002,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
         }
       }
     },
@@ -15809,12 +15918,15 @@
       "id": "a3_spore_crawler",
       "element": "neutral",
       "flat_bonus": {
-        "hp": -85.0,
-        "atk": -5.78571429,
-        "def": -5.0,
-        "move_speed": -165.6,
-        "attack_range": -282.0,
-        "attack_speed": -43.61111111
+        "hp": -74.7588,
+        "atk": -4.3013,
+        "def": -4.9164,
+        "move_speed": -146.5883,
+        "attack_range": -282,
+        "attack_speed": -34.2278,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
       },
       "source_scope": "both",
       "allowed_roles": [
@@ -15823,9 +15935,15 @@
       "profession_id": "warrior",
       "role_growth_overrides": {
         "creep": {
-          "hp": 44.85,
-          "atk": 6.65028571,
-          "def": 0.60835
+          "hp": 72.1923,
+          "atk": 10.5977,
+          "def": 0.8164,
+          "attack_speed": 0.0002,
+          "move_speed": 0.0002,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
         }
       }
     },
@@ -15833,12 +15951,15 @@
       "id": "a3_thorn_spitter",
       "element": "neutral",
       "flat_bonus": {
-        "hp": -60.83333333,
-        "atk": -6.57142857,
+        "hp": -39.9583,
+        "atk": -8.2971,
         "def": -2.6,
-        "move_speed": -168.8,
-        "attack_range": -10.0,
-        "attack_speed": 16.66666667
+        "move_speed": -166.064,
+        "attack_range": -90,
+        "attack_speed": 16.6667,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
       },
       "source_scope": "both",
       "allowed_roles": [
@@ -15847,9 +15968,15 @@
       "profession_id": "ranger",
       "role_growth_overrides": {
         "creep": {
-          "hp": 58.55416667,
-          "atk": 3.99017143,
-          "def": 2.92008
+          "hp": 80.8047,
+          "atk": 5.4514,
+          "def": 3.358,
+          "attack_speed": 0,
+          "move_speed": 0,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
         }
       }
     },
@@ -15857,11 +15984,11 @@
       "id": "a3_ancient_treant",
       "element": "neutral",
       "flat_bonus": {
-        "hp": 95.0,
+        "hp": 95,
         "atk": 11.16666667,
         "def": 0.5,
         "move_speed": -249.77777778,
-        "attack_range": 80.0,
+        "attack_range": 80,
         "attack_speed": -77.5
       },
       "source_scope": "both",
@@ -15887,11 +16014,11 @@
       "id": "a4_mecha_overlord",
       "element": "neutral",
       "flat_bonus": {
-        "hp": 95.0,
+        "hp": 95,
         "atk": 11.16666667,
         "def": 0.5,
         "move_speed": -246.71111111,
-        "attack_range": 70.0,
+        "attack_range": 70,
         "attack_speed": -72.5
       },
       "source_scope": "both",
@@ -15917,11 +16044,11 @@
       "id": "a5_primordial_god",
       "element": "neutral",
       "flat_bonus": {
-        "hp": 95.0,
+        "hp": 95,
         "atk": 11.16666667,
         "def": 0.5,
         "move_speed": -245.68888889,
-        "attack_range": 80.0,
+        "attack_range": 80,
         "attack_speed": -72.5
       },
       "source_scope": "both",
@@ -15947,12 +16074,15 @@
       "id": "a5_seismic_shaman",
       "element": "neutral",
       "flat_bonus": {
-        "hp": -60.83333333,
-        "atk": -6.57142857,
-        "def": -2.6,
-        "move_speed": -168.8,
-        "attack_range": 20.0,
-        "attack_speed": 16.66666667
+        "hp": -30.1675,
+        "atk": -8.1373,
+        "def": -1.226,
+        "move_speed": -139.3696,
+        "attack_range": -60,
+        "attack_speed": 46.9668,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
       },
       "source_scope": "both",
       "allowed_roles": [
@@ -15961,9 +16091,15 @@
       "profession_id": "mage",
       "role_growth_overrides": {
         "creep": {
-          "hp": 58.55416667,
-          "atk": 3.99017143,
-          "def": 2.92008
+          "hp": 89.3993,
+          "atk": 6.4226,
+          "def": 4.2308,
+          "attack_speed": 0.0003,
+          "move_speed": 0.0003,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
         }
       }
     },
@@ -15971,12 +16107,12 @@
       "id": "a1_infernal_dragon",
       "element": "neutral",
       "flat_bonus": {
-        "hp": 195.0,
+        "hp": 195,
         "atk": 16.5,
         "def": 1.16666667,
         "move_speed": -241.6,
-        "attack_range": 40.0,
-        "attack_speed": -69.0
+        "attack_range": 40,
+        "attack_speed": -69
       },
       "source_scope": "both",
       "allowed_roles": [
@@ -16001,12 +16137,15 @@
       "id": "a4_shield_sentinel",
       "element": "neutral",
       "flat_bonus": {
-        "hp": 11.66666667,
-        "atk": -4.78571429,
-        "def": -1.0,
-        "move_speed": -167.2,
-        "attack_range": -256.0,
-        "attack_speed": -39.72222222
+        "hp": 75.6245,
+        "atk": -3.4464,
+        "def": 0.559,
+        "move_speed": -137.2533,
+        "attack_range": -256,
+        "attack_speed": -24.067,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
       },
       "source_scope": "both",
       "allowed_roles": [
@@ -16015,9 +16154,15 @@
       "profession_id": "tanker",
       "role_growth_overrides": {
         "creep": {
-          "hp": 219.26666667,
-          "atk": 4.32268571,
-          "def": 7.3002
+          "hp": 377.86,
+          "atk": 7.44,
+          "def": 10.5762,
+          "attack_speed": 0.0003,
+          "move_speed": 0.0003,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
         }
       }
     },
@@ -16025,12 +16170,15 @@
       "id": "a4_steam_automaton",
       "element": "neutral",
       "flat_bonus": {
-        "hp": -85.0,
-        "atk": -5.78571429,
-        "def": -5.0,
-        "move_speed": -165.6,
-        "attack_range": -280.0,
-        "attack_speed": -43.61111111
+        "hp": -71.9173,
+        "atk": -3.7253,
+        "def": -4.8696,
+        "move_speed": -135.1369,
+        "attack_range": -280,
+        "attack_speed": -28.9659,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
       },
       "source_scope": "both",
       "allowed_roles": [
@@ -16039,9 +16187,15 @@
       "profession_id": "warrior",
       "role_growth_overrides": {
         "creep": {
-          "hp": 44.85,
-          "atk": 6.65028571,
-          "def": 0.60835
+          "hp": 77.2898,
+          "atk": 11.4457,
+          "def": 0.882,
+          "attack_speed": 0.0003,
+          "move_speed": 0.0003,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
         }
       }
     },
@@ -16066,12 +16220,15 @@
       "id": "a4_clockwork_spider",
       "element": "neutral",
       "flat_bonus": {
-        "hp": -38.33333333,
-        "atk": -8.21428571,
-        "def": -4.4,
-        "move_speed": -88.48,
-        "attack_range": -286.0,
-        "attack_speed": 21.33333333
+        "hp": 8.5585,
+        "atk": -10.57,
+        "def": -4.2436,
+        "move_speed": -72.1306,
+        "attack_range": -286,
+        "attack_speed": 52.8454,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
       },
       "source_scope": "both",
       "allowed_roles": [
@@ -16080,9 +16237,15 @@
       "profession_id": "assassin",
       "role_growth_overrides": {
         "creep": {
-          "hp": 92.19166667,
-          "atk": 2.07821429,
-          "def": 0.73002
+          "hp": 158.8733,
+          "atk": 3.577,
+          "def": 1.0584,
+          "attack_speed": 0.0003,
+          "move_speed": 0.0003,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
         }
       }
     },
@@ -16090,12 +16253,12 @@
       "id": "a4_dreadnought_tank",
       "element": "neutral",
       "flat_bonus": {
-        "hp": 95.0,
+        "hp": 95,
         "atk": 11.16666667,
         "def": 0.5,
         "move_speed": -244.66666667,
-        "attack_range": -230.0,
-        "attack_speed": -76.0
+        "attack_range": -230,
+        "attack_speed": -76
       },
       "source_scope": "both",
       "allowed_roles": [
@@ -16120,11 +16283,15 @@
       "id": "a4_iron_crossbowman",
       "element": "neutral",
       "flat_bonus": {
-        "hp": -60.83333333,
-        "atk": -6.57142857,
-        "def": -2.6,
-        "move_speed": -168.8,
-        "attack_speed": 16.66666667
+        "hp": -36.7778,
+        "atk": -8.0007,
+        "def": -2.4078,
+        "move_speed": -156.5791,
+        "attack_speed": 26.0001,
+        "attack_range": -80,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
       },
       "source_scope": "both",
       "allowed_roles": [
@@ -16133,9 +16300,15 @@
       "profession_id": "ranger",
       "role_growth_overrides": {
         "creep": {
-          "hp": 58.55416667,
-          "atk": 3.99017143,
-          "def": 2.92008
+          "hp": 86.5105,
+          "atk": 5.8877,
+          "def": 3.6268,
+          "attack_speed": 0.0001,
+          "move_speed": 0.0001,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
         }
       }
     },
@@ -16143,12 +16316,15 @@
       "id": "a5_granite_colossus",
       "element": "neutral",
       "flat_bonus": {
-        "hp": 11.66666667,
-        "atk": -4.78571429,
-        "def": -1.0,
-        "move_speed": -167.2,
-        "attack_range": -252.0,
-        "attack_speed": -39.72222222
+        "hp": 66.5345,
+        "atk": -3.3957,
+        "def": 1.164,
+        "move_speed": -127.4335,
+        "attack_range": -252,
+        "attack_speed": -17.9922,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
       },
       "source_scope": "both",
       "allowed_roles": [
@@ -16157,9 +16333,15 @@
       "profession_id": "tanker",
       "role_growth_overrides": {
         "creep": {
-          "hp": 219.26666667,
-          "atk": 4.32268571,
-          "def": 7.3002
+          "hp": 361.5525,
+          "atk": 7.5146,
+          "def": 11.4224,
+          "attack_speed": 0.0004,
+          "move_speed": 0.0004,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
         }
       }
     },
@@ -16169,10 +16351,10 @@
       "flat_bonus": {
         "hp": 102.5,
         "atk": 9.5,
-        "def": 5.0,
+        "def": 5,
         "move_speed": -245.68888889,
-        "attack_range": -235.0,
-        "attack_speed": -72.0
+        "attack_range": -235,
+        "attack_speed": -72
       },
       "source_scope": "both",
       "allowed_roles": [
@@ -16199,9 +16381,9 @@
       "flat_bonus": {
         "hp": 4233.33333333,
         "atk": 275.71428571,
-        "def": 55.0,
-        "move_speed": -155.0,
-        "attack_range": -40.0,
+        "def": 55,
+        "move_speed": -155,
+        "attack_range": -40,
         "attack_speed": -26.66666667
       },
       "source_scope": "local_only",
@@ -16211,7 +16393,7 @@
       "profession_id": "mage",
       "role_growth_overrides": {
         "creep": {
-          "hp": 273.0,
+          "hp": 273,
           "atk": 5.42142857,
           "def": 1.794
         }
@@ -16223,9 +16405,9 @@
       "flat_bonus": {
         "hp": 13233.33333333,
         "atk": 318.57142857,
-        "def": 155.0,
-        "move_speed": -178.0,
-        "attack_range": -230.0,
+        "def": 155,
+        "move_speed": -178,
+        "attack_range": -230,
         "attack_speed": -26.66666667
       },
       "source_scope": "local_only",
@@ -16247,9 +16429,9 @@
       "flat_bonus": {
         "hp": 4883.33333333,
         "atk": 318.57142857,
-        "def": 64.0,
-        "move_speed": -155.0,
-        "attack_range": -40.0,
+        "def": 64,
+        "move_speed": -155,
+        "attack_range": -40,
         "attack_speed": -26.66666667
       },
       "source_scope": "local_only",
@@ -16271,9 +16453,9 @@
       "flat_bonus": {
         "hp": 15233.33333333,
         "atk": 367.85714286,
-        "def": 179.0,
-        "move_speed": -178.0,
-        "attack_range": -230.0,
+        "def": 179,
+        "move_speed": -178,
+        "attack_range": -230,
         "attack_speed": -26.66666667
       },
       "source_scope": "local_only",
@@ -16293,11 +16475,11 @@
       "id": "arc9_liet_khong_ma_anh",
       "element": "neutral",
       "flat_bonus": {
-        "hp": 2900.0,
+        "hp": 2900,
         "atk": 261.42857143,
-        "def": 39.0,
-        "move_speed": -105.0,
-        "attack_range": -230.0,
+        "def": 39,
+        "move_speed": -105,
+        "attack_range": -230,
         "attack_speed": -26.66666667
       },
       "source_scope": "local_only",
@@ -16307,7 +16489,7 @@
       "profession_id": "balanced",
       "role_growth_overrides": {
         "creep": {
-          "hp": 182.0,
+          "hp": 182,
           "atk": 5.75,
           "def": 1.196
         }
@@ -16317,11 +16499,11 @@
       "id": "arc9_phe_gioi_ma_hoang",
       "element": "neutral",
       "flat_bonus": {
-        "hp": 99900.0,
+        "hp": 99900,
         "atk": 847.14285714,
-        "def": 155.0,
+        "def": 155,
         "move_speed": -156.5,
-        "attack_range": 20.0,
+        "attack_range": 20,
         "attack_speed": -26.66666667
       },
       "source_scope": "local_only",
@@ -16334,7 +16516,7 @@
       "profession_id": "phap_tu",
       "role_growth_overrides": {
         "creep": {
-          "hp": 27300.0,
+          "hp": 27300,
           "atk": 13.14285714,
           "def": 5.382
         }
@@ -16346,9 +16528,9 @@
       "flat_bonus": {
         "hp": 11.66666667,
         "atk": -4.78571429,
-        "def": -1.0,
+        "def": -1,
         "move_speed": -167.2,
-        "attack_range": -150.0,
+        "attack_range": -150,
         "attack_speed": -39.72222222
       },
       "source_scope": "both",
@@ -16368,11 +16550,11 @@
       "id": "a7_arc7_pha_son_cu_vien",
       "element": "neutral",
       "flat_bonus": {
-        "hp": -20.0,
+        "hp": -20,
         "atk": -6.71428571,
-        "def": -3.0,
+        "def": -3,
         "move_speed": -116.64,
-        "attack_range": -250.0,
+        "attack_range": -250,
         "attack_speed": -41.66666667
       },
       "source_scope": "both",
@@ -16392,11 +16574,11 @@
       "id": "arc10_liet_khong_ma_anh",
       "element": "neutral",
       "flat_bonus": {
-        "hp": 3350.0,
+        "hp": 3350,
         "atk": 302.14285714,
         "def": 45.6,
-        "move_speed": -105.0,
-        "attack_range": -230.0,
+        "move_speed": -105,
+        "attack_range": -230,
         "attack_speed": -26.66666667
       },
       "source_scope": "local_only",
@@ -16416,11 +16598,11 @@
       "id": "arc10_phe_gioi_ma_hoang",
       "element": "neutral",
       "flat_bonus": {
-        "hp": 114900.0,
+        "hp": 114900,
         "atk": 975.71428571,
-        "def": 179.0,
+        "def": 179,
         "move_speed": -156.5,
-        "attack_range": 20.0,
+        "attack_range": 20,
         "attack_speed": -26.66666667
       },
       "source_scope": "local_only",
@@ -16444,10 +16626,10 @@
       "element": "neutral",
       "flat_bonus": {
         "hp": 3566.66666667,
-        "atk": 240.0,
-        "def": 51.0,
-        "move_speed": -115.0,
-        "attack_range": -235.0,
+        "atk": 240,
+        "def": 51,
+        "move_speed": -115,
+        "attack_range": -235,
         "attack_speed": -26.66666667
       },
       "source_scope": "local_only",
@@ -16467,11 +16649,11 @@
       "id": "a7_arc7_loi_trao_hung_bi",
       "element": "neutral",
       "flat_bonus": {
-        "hp": -20.0,
+        "hp": -20,
         "atk": -6.71428571,
-        "def": -3.0,
+        "def": -3,
         "move_speed": -116.64,
-        "attack_range": -240.0,
+        "attack_range": -240,
         "attack_speed": -41.66666667
       },
       "source_scope": "both",
@@ -16494,8 +16676,8 @@
         "hp": 4116.66666667,
         "atk": 277.5,
         "def": 59.4,
-        "move_speed": -115.0,
-        "attack_range": -235.0,
+        "move_speed": -115,
+        "attack_range": -235,
         "attack_speed": -26.66666667
       },
       "source_scope": "local_only",
@@ -16515,11 +16697,11 @@
       "id": "arc9_thien_khong_ma_long",
       "element": "neutral",
       "flat_bonus": {
-        "hp": 74900.0,
+        "hp": 74900,
         "atk": 704.28571429,
-        "def": 125.0,
+        "def": 125,
         "move_speed": -133.5,
-        "attack_range": 20.0,
+        "attack_range": 20,
         "attack_speed": -26.66666667
       },
       "source_scope": "local_only",
@@ -16546,7 +16728,7 @@
         "atk": 2.7127304,
         "def": 8.4572377,
         "move_speed": -219.11111111,
-        "attack_range": -210.0,
+        "attack_range": -210,
         "attack_speed": -82.5
       },
       "source_scope": "both",
@@ -16576,7 +16758,7 @@
         "atk": 1.420664,
         "def": 6.7125829,
         "move_speed": -229.33333333,
-        "attack_range": 180.0,
+        "attack_range": 180,
         "attack_speed": -87.75
       },
       "source_scope": "both",
@@ -16606,7 +16788,7 @@
         "atk": -6.57142857,
         "def": -2.6,
         "move_speed": -168.8,
-        "attack_range": 10.0,
+        "attack_range": 10,
         "attack_speed": 16.66666667
       },
       "source_scope": "both",
@@ -16630,7 +16812,7 @@
         "atk": -6.57142857,
         "def": -2.6,
         "move_speed": -168.8,
-        "attack_range": 30.0,
+        "attack_range": 30,
         "attack_speed": 16.66666667
       },
       "source_scope": "both",
@@ -16650,11 +16832,11 @@
       "id": "arc10_thien_khong_ma_long",
       "element": "neutral",
       "flat_bonus": {
-        "hp": 86150.0,
+        "hp": 86150,
         "atk": 811.42857143,
         "def": 144.5,
         "move_speed": -133.5,
-        "attack_range": 20.0,
+        "attack_range": 20,
         "attack_speed": -26.66666667
       },
       "source_scope": "local_only",
@@ -16677,11 +16859,11 @@
       "id": "a7_arc7_huyen_lan_long_bao",
       "element": "neutral",
       "flat_bonus": {
-        "hp": -85.0,
+        "hp": -85,
         "atk": -5.78571429,
-        "def": -5.0,
+        "def": -5,
         "move_speed": -165.6,
-        "attack_range": -125.0,
+        "attack_range": -125,
         "attack_speed": -43.61111111
       },
       "source_scope": "both",
@@ -16701,11 +16883,11 @@
       "id": "a7_arc7_huyet_man_cuong_su",
       "element": "neutral",
       "flat_bonus": {
-        "hp": -85.0,
+        "hp": -85,
         "atk": -5.78571429,
-        "def": -5.0,
+        "def": -5,
         "move_speed": -165.6,
-        "attack_range": -255.0,
+        "attack_range": -255,
         "attack_speed": -43.61111111
       },
       "source_scope": "both",
@@ -16718,6 +16900,501 @@
           "hp": 44.85,
           "atk": 6.65028571,
           "def": 0.60835
+        }
+      }
+    },
+    "a6_awakened_snow_skeleton": {
+      "id": "a6_awakened_snow_skeleton",
+      "element": "neutral",
+      "flat_bonus": {
+        "hp": -41.6797,
+        "atk": -3.0384,
+        "def": -4.3086,
+        "move_speed": -142.7551,
+        "attack_range": -282,
+        "attack_speed": -34.2279,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
+      },
+      "source_scope": "both",
+      "allowed_roles": [
+        "creep"
+      ],
+      "profession_id": "balanced",
+      "role_growth_overrides": {
+        "creep": {
+          "hp": 104.6265,
+          "atk": 10.2487,
+          "def": 0.9674,
+          "attack_speed": 0.0001,
+          "move_speed": 0.0001,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
+        }
+      }
+    },
+    "a6_awakened_flame_imp": {
+      "id": "a6_awakened_flame_imp",
+      "element": "neutral",
+      "flat_bonus": {
+        "hp": -61,
+        "atk": -5.0543,
+        "def": -4.86,
+        "move_speed": -151.44,
+        "attack_range": -284,
+        "attack_speed": -39.1,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
+      },
+      "source_scope": "both",
+      "allowed_roles": [
+        "creep"
+      ],
+      "profession_id": "warrior",
+      "role_growth_overrides": {
+        "creep": {
+          "hp": 96.876,
+          "atk": 9.4894,
+          "def": 0.8954,
+          "attack_speed": 0,
+          "move_speed": 0,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
+        }
+      }
+    },
+    "a6_awakened_snow_mage": {
+      "id": "a6_awakened_snow_mage",
+      "element": "neutral",
+      "flat_bonus": {
+        "hp": -3.8597,
+        "atk": -8.323,
+        "def": -0.932,
+        "move_speed": -146.7295,
+        "attack_range": -110,
+        "attack_speed": 36.0801,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
+      },
+      "source_scope": "both",
+      "allowed_roles": [
+        "creep"
+      ],
+      "profession_id": "mage",
+      "role_growth_overrides": {
+        "creep": {
+          "hp": 136.5953,
+          "atk": 6.1494,
+          "def": 4.6424,
+          "attack_speed": 0.0001,
+          "move_speed": 0.0001,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
+        }
+      }
+    },
+    "a6_awakened_frost_lancer": {
+      "id": "a6_awakened_frost_lancer",
+      "element": "neutral",
+      "flat_bonus": {
+        "hp": -41.5323,
+        "atk": -2.73,
+        "def": -4.6284,
+        "move_speed": -112.3047,
+        "attack_range": -235,
+        "attack_speed": -17.1457,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
+      },
+      "source_scope": "both",
+      "allowed_roles": [
+        "creep"
+      ],
+      "profession_id": "warrior",
+      "role_growth_overrides": {
+        "creep": {
+          "hp": 131.7998,
+          "atk": 12.9109,
+          "def": 1.2196,
+          "attack_speed": 0.0004,
+          "move_speed": 0.0005,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
+        }
+      }
+    },
+    "a6_awakened_steam_automaton": {
+      "id": "a6_awakened_steam_automaton",
+      "element": "neutral",
+      "flat_bonus": {
+        "hp": -31.9747,
+        "atk": -1.8797,
+        "def": -4.193,
+        "move_speed": -123.2452,
+        "attack_range": -280,
+        "attack_speed": -23.2831,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
+      },
+      "source_scope": "both",
+      "allowed_roles": [
+        "creep"
+      ],
+      "profession_id": "balanced",
+      "role_growth_overrides": {
+        "creep": {
+          "hp": 122.0367,
+          "atk": 11.9544,
+          "def": 1.129,
+          "attack_speed": 0.0003,
+          "move_speed": 0.0003,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
+        }
+      }
+    },
+    "a6_awakened_thorn_spitter": {
+      "id": "a6_awakened_thorn_spitter",
+      "element": "neutral",
+      "flat_bonus": {
+        "hp": -14.5,
+        "atk": -8.1326,
+        "def": -1.928,
+        "move_speed": -155.12,
+        "attack_range": -90,
+        "attack_speed": 26,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
+      },
+      "source_scope": "both",
+      "allowed_roles": [
+        "creep"
+      ],
+      "profession_id": "ranger",
+      "role_growth_overrides": {
+        "creep": {
+          "hp": 126.477,
+          "atk": 5.6937,
+          "def": 4.2982,
+          "attack_speed": 0,
+          "move_speed": 0,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
+        }
+      }
+    },
+    "a6_awakened_pyromancer": {
+      "id": "a6_awakened_pyromancer",
+      "element": "neutral",
+      "flat_bonus": {
+        "hp": -9.5,
+        "atk": -8.6326,
+        "def": -1.178,
+        "move_speed": -155.12,
+        "attack_speed": 26,
+        "attack_range": -80,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
+      },
+      "source_scope": "both",
+      "allowed_roles": [
+        "creep"
+      ],
+      "profession_id": "mage",
+      "role_growth_overrides": {
+        "creep": {
+          "hp": 126.477,
+          "atk": 5.6937,
+          "def": 4.2982,
+          "attack_speed": 0,
+          "move_speed": 0,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
+        }
+      }
+    },
+    "a6_awakened_seismic_shaman": {
+      "id": "a6_awakened_seismic_shaman",
+      "element": "neutral",
+      "flat_bonus": {
+        "hp": 8.8105,
+        "atk": -7.6276,
+        "def": -0.3792,
+        "move_speed": -127.881,
+        "attack_range": -60,
+        "attack_speed": 58.7241,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
+      },
+      "source_scope": "both",
+      "allowed_roles": [
+        "creep"
+      ],
+      "profession_id": "mage",
+      "role_growth_overrides": {
+        "creep": {
+          "hp": 159.3255,
+          "atk": 7.173,
+          "def": 5.4154,
+          "attack_speed": 0.0003,
+          "move_speed": 0.0003,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
+        }
+      }
+    },
+    "a6_awakened_spore_crawler": {
+      "id": "a6_awakened_spore_crawler",
+      "element": "neutral",
+      "flat_bonus": {
+        "hp": -52.0138,
+        "atk": -3.9814,
+        "def": -4.753,
+        "move_speed": -133.3753,
+        "attack_range": -282,
+        "attack_speed": -28.966,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
+      },
+      "source_scope": "both",
+      "allowed_roles": [
+        "creep"
+      ],
+      "profession_id": "warrior",
+      "role_growth_overrides": {
+        "creep": {
+          "hp": 112.9968,
+          "atk": 11.0687,
+          "def": 1.045,
+          "attack_speed": 0.0002,
+          "move_speed": 0.0002,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
+        }
+      }
+    },
+    "a6_awakened_ent_protector": {
+      "id": "a6_awakened_ent_protector",
+      "element": "neutral",
+      "flat_bonus": {
+        "hp": 63.4438,
+        "atk": -3.6129,
+        "def": 0.5588,
+        "move_speed": -140.9337,
+        "attack_range": -256,
+        "attack_speed": -24.0671,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
+      },
+      "source_scope": "both",
+      "allowed_roles": [
+        "creep"
+      ],
+      "profession_id": "tanker",
+      "role_growth_overrides": {
+        "creep": {
+          "hp": 356.0083,
+          "atk": 7.1949,
+          "def": 10.576,
+          "attack_speed": 0.0002,
+          "move_speed": 0.0002,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
+        }
+      }
+    },
+    "a6_awakened_shield_sentinel": {
+      "id": "a6_awakened_shield_sentinel",
+      "element": "neutral",
+      "flat_bonus": {
+        "hp": 79.3197,
+        "atk": -3.2217,
+        "def": 1.1638,
+        "move_speed": -131.4082,
+        "attack_range": -256,
+        "attack_speed": -17.9923,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
+      },
+      "source_scope": "both",
+      "allowed_roles": [
+        "creep"
+      ],
+      "profession_id": "tanker",
+      "role_growth_overrides": {
+        "creep": {
+          "hp": 384.4892,
+          "atk": 7.7706,
+          "def": 11.4222,
+          "attack_speed": 0.0003,
+          "move_speed": 0.0003,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
+        }
+      }
+    },
+    "a6_awakened_iron_crossbowman": {
+      "id": "a6_awakened_iron_crossbowman",
+      "element": "neutral",
+      "flat_bonus": {
+        "hp": -8.8597,
+        "atk": -7.823,
+        "def": -1.682,
+        "move_speed": -146.7295,
+        "attack_speed": 36.0801,
+        "attack_range": -80,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
+      },
+      "source_scope": "both",
+      "allowed_roles": [
+        "creep"
+      ],
+      "profession_id": "ranger",
+      "role_growth_overrides": {
+        "creep": {
+          "hp": 136.5953,
+          "atk": 6.1494,
+          "def": 4.6424,
+          "attack_speed": 0.0001,
+          "move_speed": 0.0001,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
+        }
+      }
+    },
+    "a6_awakened_granite_colossus": {
+      "id": "a6_awakened_granite_colossus",
+      "element": "neutral",
+      "flat_bonus": {
+        "hp": 96.4655,
+        "atk": -2.7994,
+        "def": 1.8172,
+        "move_speed": -121.1208,
+        "attack_range": -252,
+        "attack_speed": -11.4316,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
+      },
+      "source_scope": "both",
+      "allowed_roles": [
+        "creep"
+      ],
+      "profession_id": "tanker",
+      "role_growth_overrides": {
+        "creep": {
+          "hp": 415.2485,
+          "atk": 8.3924,
+          "def": 12.3362,
+          "attack_speed": 0.0004,
+          "move_speed": 0.0004,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
+        }
+      }
+    },
+    "a6_awakened_lava_brute": {
+      "id": "a6_awakened_lava_brute",
+      "element": "neutral",
+      "flat_bonus": {
+        "hp": 35.1333,
+        "atk": -4.3103,
+        "def": -0.52,
+        "move_speed": -157.92,
+        "attack_range": -252,
+        "attack_speed": -34.9,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
+      },
+      "source_scope": "both",
+      "allowed_roles": [
+        "creep"
+      ],
+      "profession_id": "tanker",
+      "role_growth_overrides": {
+        "creep": {
+          "hp": 305.2192,
+          "atk": 6.1683,
+          "def": 9.0668,
+          "attack_speed": 0,
+          "move_speed": 0,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
+        }
+      }
+    },
+    "a6_awakened_frost_knight": {
+      "id": "a6_awakened_frost_knight",
+      "element": "neutral",
+      "flat_bonus": {
+        "hp": 44,
+        "atk": -6.2937,
+        "def": -2.44,
+        "move_speed": -95.136,
+        "attack_range": -268,
+        "attack_speed": -37,
+        "crit_rate": -0.05,
+        "crit_damage": 0,
+        "regen_percent_per_10s": 0
+      },
+      "source_scope": "both",
+      "allowed_roles": [
+        "creep"
+      ],
+      "profession_id": "balanced",
+      "role_growth_overrides": {
+        "creep": {
+          "hp": 258.336,
+          "atk": 5.4564,
+          "def": 3.582,
+          "attack_speed": 0,
+          "move_speed": 0,
+          "attack_range": 0,
+          "crit_rate": 0,
+          "crit_damage": 0,
+          "regen_percent_per_10s": 0
         }
       }
     }

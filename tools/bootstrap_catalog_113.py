@@ -1,4 +1,4 @@
-﻿"""Capture a release from local dev or install it on a newly seeded Docker rehearsal DB."""
+"""Capture a release from local dev or install it on a newly seeded Docker rehearsal DB."""
 import argparse
 import gzip
 import hashlib
@@ -18,7 +18,7 @@ COLUMNS.update(
 )
 FILTERS = {
     'enemy_catalog_releases': ' WHERE version=(SELECT active_release FROM enemy_catalog_state WHERE id=1)',
-    'enemy_catalog_state': ' WHERE id=1 AND active_release=113',
+    'enemy_catalog_state': ' WHERE id=1 AND active_release=125',
     'game_config': " WHERE key='progression'",
 }
 
@@ -76,14 +76,14 @@ def install(container, database):
     SELECT enemy_catalog_apply_projection(snapshot) FROM tmp_enemy_catalog_releases;
     DO $$ BEGIN
       IF NOT EXISTS(SELECT FROM game_config WHERE key='progression' AND value=(SELECT value FROM tmp_game_config)
-          AND value#>>'{enemy_framework,catalog_version}'='113'
+          AND value#>>'{enemy_framework,catalog_version}'='125'
           AND value#>>'{combat_speed,enemy_source_unit}'='spd_points')
         OR (SELECT count(*) FROM game_heroes WHERE formula_version=2)<>5
-        OR (SELECT count(*) FROM enemy_catalog WHERE data->>'formula_version'='2')<>69
+        OR (SELECT count(*) FROM enemy_catalog WHERE data->>'formula_version'='2')<>84
         OR (SELECT count(*) FROM game_stage_waves)<>1988
       THEN RAISE EXCEPTION 'Release mismatch'; END IF;
     END $$;
-    ALTER SEQUENCE enemy_catalog_releases_version_seq RESTART WITH 114;
+    ALTER SEQUENCE enemy_catalog_releases_version_seq RESTART WITH 126;
     COMMIT;
     """)
     psql(container, database, b''.join(sql))

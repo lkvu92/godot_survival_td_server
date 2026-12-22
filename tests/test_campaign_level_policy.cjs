@@ -21,16 +21,17 @@ for (let order = 1; order <= 8; order++) {
     assert.equal(arc.level_max, range[1][1], arcId);
     let bosses = 0;
     for (const stage of migration.stages) {
-        const expected = stageLevel(range[0], Number(stage.order));
+        const creepLevel = order <= 6 ? require("../tools/c239_awakened.cjs").level(order,stage.order) : null;
         const required = order === 8 ? (stage.order === 10 ? 70 : 65 + Math.floor((stage.order - 1) / 2)) : gateLevel(range[1], Number(stage.order));
-        assert.equal(stage.level, expected, stage.id);
+        assert.equal(stage.level, required, stage.id);
         assert.equal(stage.stage_rules.required_user_level, required, stage.id);
         if (order <= 7) {
             const seed = seedStages.find(row => row.id === stage.id);
-            assert(seed && seed.level === expected && seed.stage_rules.required_user_level === required, stage.id);
+            assert(seed && seed.level === required && seed.stage_rules.required_user_level === required, stage.id);
         }
         for (const wave of stage.waves) {
             for (const entry of wave.entries) {
+                const expected = entry.boss ? required : (creepLevel ?? required);
                 assert.equal(entry.level, expected, stage.id);
                 assert.equal(entry.difficulty_overrides.epic.level, expected + 3, stage.id);
                 assert.equal(entry.difficulty_overrides.legend.level, expected + 5, stage.id);

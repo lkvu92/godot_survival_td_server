@@ -1646,7 +1646,7 @@ const seedCompileRequest: nkruntime.RpcFunction = (
     }
 
     const columns = seedWriteColumns(table);
-    if (columns) for (const row of rows) {
+    if (columns && Array.isArray(rows)) for (const row of rows) {
         if(table==='stages'&&preservedLevelledStages.indexOf(String(row.id))>=0)continue;
         const fields = Object.keys(columns).filter(key => key === "metadata" || row[key] !== undefined);
         if (!fields.length) continue;

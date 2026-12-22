@@ -39,3 +39,19 @@ Mỗi dòng gồm catalog, ID ổn định, vai trò, nghề seed, nghề DB, ng
 ## ??ng b? seed v? release DB dev
 
 Ng?y 22/12/2026, seed progression ???c xu?t t? `game_config.progression.enemy_framework` sau migration 382 v? 383. ?? b? sung ?? 13 species arc 8?10 c?n thi?u. Release enemy catalog m?i ???c t?o t? c?ng framework v? ??i chi?u to?n b? 69 species v?i `enemy_catalog`. M? t? v? ch? s? runtime c?a Creep theo DB dev l? ngu?n chu?n. Ch?a ch?y nghi?m thu combat th?c chi?n.
+
+## Cân bằng DEF Boss Arc 1–7 và công thức DEF K = 200 (migration 389)
+
+Ngày 22/12/2026: `growth_per_level.def` của 13 species Boss Arc 1–7 (14 màn Boss) được hạ từ `13.1884–20.2767` xuống `1.60–2.45` để nối mượt sang Arc 8 (`ma_quan = 2.2083`) và nằm dưới `hero_3` (`4.9896`). Đồng thời đổi hằng số giảm sát thương theo giáp trong `CombatDamageService.gd`, `CombatPowerService.gd`, và `BoundaryRifts.gd` từ `100 / (100 + DEF)` sang `200 / (200 + DEF)` (C154 v1.1.0, C240 v1.0.3).
+
+## Nghiệm thu Creep Arc 1–6 & 15 biến thể Arc 6 Thức Tỉnh (migration 388, release 125)
+
+Ngày 22/12/2026: Đã áp dụng [388_c239_awakened_creeps.sql](../migrations/388_c239_awakened_creeps.sql) qua [migrate_c239_388.cjs](../tools/migrate_c239_388.cjs) nối tiếp migration `389` (nâng `active_release` từ `123` → **`125`**):
+
+- **15 biến thể Arc 6 độc lập**: Đủ 15/15 `a6_awakened_*` (`formula_version = 2`, 5 cột `balance_stats`); 0 species dùng chung không phải `a6_` còn sót trong các màn Arc 6.
+- **Phân bố vai trò Arc 6** (`species.role`, `n = 2,544`): `damage 814 (32.0%)`, `ranger 712 (28.0%)`, `medium 636 (25.0%)`, `tank 382 (15.0%)`.
+- **Đường cong level Normal**: Arc 1 (`1–10`), Arc 2 (`10–20`), Arc 3 (`20–30`), Arc 4 (`30–40`), Arc 5 (`40–50`), Arc 6 (`50–59`), Arc 7 (`55–65`). Chuyển tiếp `5-10 → 6-1` tại Lv.50: `EHP(K=200)` `8,631 → 9,298 (+7.7%)`, `DPS` `263.8 → 269.2 (+2.0%)`.
+- **Đường cong Lv.60 (`K=200`, Arc 7 = 100%)**: Arc 1 `47.5%`, Arc 2 `58.5%`, Arc 3 `78.9%`, Arc 4 `87.6%`, Arc 5 `91.8%`, Arc 6 `97.9%`, Arc 7 `100%` (tăng đơn điệu).
+- **Bảo toàn migration `389`**: Toàn bộ 13/13 Boss Arc 1–7 giữ nguyên `growth_per_level.def` mới.
+- **Đồng bộ seed & initdata**: Đã khớp toàn bộ 84 species giữa DB release `125` và [progression.json](../data/progression.json), đồng thời cập nhật snapshot initdata tại [bootstrap_113/](../data/bootstrap_113/) qua [bootstrap_catalog_113.py](../tools/bootstrap_catalog_113.py) (`--capture-dev`, `active_release = 125`, `enemy_catalog = 84`). Chưa chạy nghiệm thu thực chiến Đợt 4.
+

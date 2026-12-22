@@ -4,6 +4,8 @@
 
 22/12/2026 · PostgreSQL dev ttl-data-dev-postgres-1 / nakama, truy vấn chỉ đọc. game_heroes cập nhật 04:18:37 UTC (11:18:37 giờ Việt Nam). Không xác nhận production hay cache của phiên đang chơi.
 
+> **Cập nhật 22/12/2026 (sau migration 389):** Hằng số đường cong DEF toàn game đã đổi từ `K = 100` sang **`K = 200`** (`200 / (200 + d)`). Các bảng `Nhận`, `EHP` và ví dụ phía dưới giữ số liệu lịch sử khi phân tích với `K = 100` để đối chiếu.
+
 [So sánh DB và phương án thử theo cấp](reports/C366_HERO_LEVEL_COMPARISON.md)
 
 ## Kết luận từ DB
@@ -14,8 +16,7 @@ C366 đã được ghi vào DB dev. Hero 3 có EHP thấp hơn Hero 5 đến h�
 
 [CombatDamageService.gd](../../client/src/services/CombatDamageService.gd#L89) nhận X sau crit và hệ. Với D là DEF người nhận và p là tỷ lệ xuyên giáp trong [0,1], đặt d = max(D,0) × (1−p).
 
-- Sau giáp nhận X × 100/(100+d). Áp sàn 1 rồi mới giảm sát thương thường trực, DOT và kháng hệ tạm thời theo điều kiện.
-- EHP xấp xỉ HP × (1+d/100) khi chỉ xét giáp và chưa chạm sàn. Mỗi 10 DEF thêm 10% HP gốc vào EHP khi p=0. Tăng từ 0 lên 100 DEF giảm một nửa sát thương, từ 100 lên 200 giảm thêm một phần ba so với lượng đang nhận.
+- *(Lịch sử `K = 100`, đã đổi sang **`K = 200`** ngày 22/12/2026 — xem C154 v1.1.0)*: Công thức hiện hành sau giáp nhận `X × 200/(200+d)`. Áp sàn 1 rồi mới giảm sát thương thường trực, DOT và kháng hệ tạm thời theo điều kiện. EHP xấp xỉ `HP × (1+d/200)` khi chỉ xét giáp và chưa chạm sàn (mỗi 20 DEF thêm 10% HP gốc). Tăng từ 0 lên 200 DEF giảm một nửa sát thương.
 - DEF áp cùng tỷ lệ với đòn lớn và nhỏ khi chưa chạm sàn. Khi chạm sàn, nhiều đòn nhỏ có thể gây tổng sát thương cao hơn một đòn lớn cùng tổng X. Khiên, né, hồi phục, khống chế và cơ chế theo hit cần đo riêng.
 - [SkillValueService.gd](../../client/src/services/SkillValueService.gd) gọi [StatBalance.gd](../../client/src/services/StatBalance.gd) để giải hệ số C366. game_skills có 20 bản ghi weighted và 42 atk_only. Nghề Hero 3 dùng 70% DEF, 20% ATK, 10% HP. Hero 5 đang dùng tổng 100, tỷ trọng DEF 33,3333%. Tổng 120 là cấu hình thử.
 

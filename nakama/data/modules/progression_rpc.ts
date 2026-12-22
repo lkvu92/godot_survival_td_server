@@ -4566,7 +4566,12 @@ function prepareStageSettlement(ctx:nkruntime.Context,nk:nkruntime.Nakama,payloa
 
     const profile = progressionObject(profileObject.value);
     if (typeof sweepReconcileStageGrades === "function") sweepReconcileStageGrades(profile);
-    const grade = frozen?economyCampaignGrade(frozen,Number(req.objective_hp_ratio),won):sweepGrade(nk, Number(req.objective_hp_ratio), won);
+    const isBossStage = Boolean(frozen ? frozen.is_boss : stageRows[0]?.is_boss);
+    const itemsUsed = won ? combatPouchUsedCount(nk, ctx.userId, runId) : 0;
+    const durationMs = Math.max(0, settlementNow - Number(run.started_at_ms || settlementNow));
+    const gradesConfig = frozen ? frozen.grades : sweepConfig(nk).grades;
+    const gradeEval = evaluateStageGradeCriteria(gradesConfig, Number(req.objective_hp_ratio), itemsUsed, durationMs, isBossStage, won);
+    const grade = gradeEval.grade;
     if(won) sweepSetBest(profile,stageId,difficultyId,grade);
     delete profile.activity;
     const heroesData = progressionObject(heroesObject.value);
@@ -4734,7 +4739,7 @@ function prepareStageSettlement(ctx:nkruntime.Context,nk:nkruntime.Nakama,payloa
     userResult.unlocked_stages = profile.unlocked_stages;
     userResult.completed_stage_levels = profile.completed_stage_levels;
     userResult.stage_grades=profile.stage_grades;
-	const result = stageSettlementReply({ success: true, grade, best_grade:(profile.stage_grades||{})[stageId+':'+difficultyId]||'', stage_reward: stageRewardSummary(run), exp_awarded: awardedExp, first_clear: firstClear,
+	const result = stageSettlementReply({ success: true, grade, grade_criteria: gradeEval.criteria, best_grade:(profile.stage_grades||{})[stageId+':'+difficultyId]||'', stage_reward: stageRewardSummary(run), exp_awarded: awardedExp, first_clear: firstClear,
 		first_clear_bonus_exp: boostedFirstClearBonusExp, gameplay_boosts: {exp:expBoostMultiplier,gold:goldBoostMultiplier}, profile: userResult,
 		inventory: inventoryValue, resources: profile.resources, loot, talisman_durability: talismanDurability, hero: {
 
