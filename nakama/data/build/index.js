@@ -20726,6 +20726,13 @@ function ruinsCombatSnapshot(nk, profile, items, owned, heroId, stage, grade, us
       boss[key] = clampBossExtendedStat(key, baseVal + growthLevel * growVal);
     }
   }
+  const specialRoleMults = cpObject(cpObject(cpObject(catalog.progression.stat_engine_v2).combat_roles).special_boss).multipliers || { hp: 10, atk: 1, def: 0.8, move_speed: 0.9, attack_speed: 0.75 };
+  for (const key of ["hp", "atk", "def", "move_speed", "attack_speed"]) {
+    const mult = Number(specialRoleMults[key]);
+    if (Number.isFinite(boss[key]) && Number.isFinite(mult) && mult > 0) {
+      boss[key] = roundBossStat4(boss[key] * mult);
+    }
+  }
   return __spreadProps(__spreadValues({
     attributes,
     boss_attributes: boss,
@@ -34548,14 +34555,6 @@ function ecRpc(ctx, _logger, nk, payload, kind, action) {
         }
         stats[stat] = row.base_attributes[stat] + factor * (row.growth_per_level[stat] || 0);
       }
-      const roleCfgRow = nk.sqlQuery("SELECT value->'stat_engine_v2'->'combat_roles' AS roles FROM game_config WHERE key='progression' LIMIT 1", [])[0];
-      const combatRoles = parseJsonb(roleCfgRow && roleCfgRow.roles) || {};
-      const isBossPreview = row.kind === "boss" || row.balance_profile === "element_boss" || row.role === "boss";
-      const roleKey = isBossPreview ? "boss" : "creep";
-      const roleMults = combatRoles[roleKey] && combatRoles[roleKey].multipliers || (isBossPreview ? { hp: 10, atk: 1, def: 0.8, move_speed: 0.9, attack_speed: 0.75 } : { hp: 0.6, atk: 0.7, def: 0.5, move_speed: 0.6, attack_speed: 0.6 });
-      for (const stat of ["hp", "atk", "def", "move_speed", "attack_speed"]) {
-        if (typeof stats[stat] === "number" && typeof roleMults[stat] === "number" && Number.isFinite(roleMults[stat])) stats[stat] = stats[stat] * roleMults[stat];
-      }
       if (row.balance_profile === "element_boss") {
         if (!req.elements.length) return ecError(400, "Boss preview requires element");
         for (const stat of ["hp", "atk", "def", "attack_speed", "move_speed"]) {
@@ -34563,6 +34562,14 @@ function ecRpc(ctx, _logger, nk, payload, kind, action) {
           stats[stat] = elementalBossStat(row, stat, base, req.level, maxCap);
           if (!Number.isFinite(stats[stat]) || stats[stat] < 0) return ecError(400, "Invalid boss growth");
         }
+      }
+      const roleCfgRow = nk.sqlQuery("SELECT value->'stat_engine_v2'->'combat_roles' AS roles FROM game_config WHERE key='progression' LIMIT 1", [])[0];
+      const combatRoles = parseJsonb(roleCfgRow && roleCfgRow.roles) || {};
+      const isBossPreview = row.kind === "boss" || row.balance_profile === "element_boss" || row.role === "boss";
+      const roleKey = isBossPreview ? "boss" : "creep";
+      const roleMults = combatRoles[roleKey] && combatRoles[roleKey].multipliers || (isBossPreview ? { hp: 10, atk: 1, def: 0.8, move_speed: 0.9, attack_speed: 0.75 } : { hp: 0.6, atk: 0.7, def: 0.5, move_speed: 0.6, attack_speed: 0.6 });
+      for (const stat of ["hp", "atk", "def", "move_speed", "attack_speed"]) {
+        if (typeof stats[stat] === "number" && typeof roleMults[stat] === "number" && Number.isFinite(roleMults[stat])) stats[stat] = stats[stat] * roleMults[stat];
       }
       const entryStageIds = nk.sqlQuery("SELECT DISTINCT data->>'stage_id' AS stage_id FROM enemy_stage_entries WHERE active AND data->>'enemy_id'=$1", [req.enemy_id]).map((r) => String(r.stage_id));
       const campaignStages = parseJsonb(stateRow && stateRow.campaign_stages) || {};

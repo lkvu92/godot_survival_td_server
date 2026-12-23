@@ -1220,6 +1220,14 @@ function ruinsCombatSnapshot(nk: nkruntime.Nakama, profile: any, items: any[], o
             boss[key] = clampBossExtendedStat(key, baseVal + growthLevel * growVal);
         }
     }
+    const specialRoleMults = (cpObject(cpObject(cpObject(catalog.progression.stat_engine_v2).combat_roles).special_boss).multipliers)
+        || { hp: 10, atk: 1, def: 0.8, move_speed: 0.9, attack_speed: 0.75 };
+    for (const key of ["hp", "atk", "def", "move_speed", "attack_speed"]) {
+        const mult = Number(specialRoleMults[key]);
+        if (Number.isFinite(boss[key]) && Number.isFinite(mult) && mult > 0) {
+            boss[key] = roundBossStat4(boss[key] * mult);
+        }
+    }
     return {attributes, boss_attributes:boss, arena, meridian_snapshot:meridianSnap, domain_snapshot:domainSnap,
         ...(hero?.balance_x !== undefined ? { hero_growth_input: {
             balance_x:cpArray(hero.balance_x), level_up_stats:cpObject(hero.level_up_stats),
