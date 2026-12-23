@@ -3148,7 +3148,7 @@ function thienDaoDamageCore(request, attacker, defender, attackProfile, defenseP
   }
   const ignore = clamp(finite(request == null ? void 0 : request.defense_ignore_pct) + Math.max(finite(attacker == null ? void 0 : attacker.defense_ignore_pct), 0), 0, 1);
   const defense = Math.max(finite(defender == null ? void 0 : defender.def), 0) * (1 - ignore);
-  const beforeMinimum = rawAfter * crit * elementMultiplier * 100 / (100 + defense);
+  const beforeMinimum = rawAfter * crit * elementMultiplier * 500 / (500 + defense);
   let damage = Math.max(beforeMinimum, 1);
   damage *= 1 - clamp(finite(defender == null ? void 0 : defender.persistent_damage_reduction), 0, 0.95);
   if ((request == null ? void 0 : request.is_dot) === true) damage *= 1 - clamp(finite(defender == null ? void 0 : defender.dot_damage_reduction), 0, 0.95);
@@ -3586,7 +3586,7 @@ function verifyThienDaoFinishReport(fightRow, report) {
   const heroAtk = hasEnvelope ? Math.max(1, Number(buildAttrs.atk || 1)) : 0;
   const critMult = hasEnvelope ? Math.max(2, 1 + Number(buildAttrs.crit_damage || 1.5)) : 2;
   const bossDef = hasEnvelope ? Math.max(0, Number(bossAttrs.def || 0)) : 0;
-  const defMit = 100 / (100 + bossDef * 0.25);
+  const defMit = 500 / (500 + bossDef * 0.25);
   let total = 0, lastTime = -1;
   let openingReplayMismatch = false;
   let heroRngState = report.schema_version === 3 ? thienDaoRngInitial(report.boss_rng_seed, 2654435769) : 0;
@@ -28110,7 +28110,7 @@ function cpEvaluate(hero, level, affinities, roots, equipped, skills, progressio
       healing += cpNumber(a.hp) * cpNumber(effect.hp_percent_per_sec) * cpNumber(stats.duration) * casts;
     }
   }
-  const defense = 100 / (100 + defenseValue);
+  const defense = 500 / (500 + defenseValue);
   const regen = cpClamp(cpNumber(a.regen_percent_per_10s), 0, cpNumber(cfg.regen_cap));
   const hp = Math.max(0, cpNumber(a.hp)) * (1 + regen * cpNumber(cfg.horizon_seconds) / 10) + healing;
   const ehp = hp / (Math.max(cpNumber(cfg.min_defense_multiplier), incoming) * defense * (1 - cpClamp(cpNumber(a.dodge_rate), 0, cpNumber(cfg.dodge_cap))));
@@ -34548,6 +34548,14 @@ function ecRpc(ctx, _logger, nk, payload, kind, action) {
         }
         stats[stat] = row.base_attributes[stat] + factor * (row.growth_per_level[stat] || 0);
       }
+      const roleCfgRow = nk.sqlQuery("SELECT value->'stat_engine_v2'->'combat_roles' AS roles FROM game_config WHERE key='progression' LIMIT 1", [])[0];
+      const combatRoles = parseJsonb(roleCfgRow && roleCfgRow.roles) || {};
+      const isBossPreview = row.kind === "boss" || row.balance_profile === "element_boss" || row.role === "boss";
+      const roleKey = isBossPreview ? "boss" : "creep";
+      const roleMults = combatRoles[roleKey] && combatRoles[roleKey].multipliers || (isBossPreview ? { hp: 10, atk: 1, def: 0.8, move_speed: 0.9, attack_speed: 0.75 } : { hp: 0.6, atk: 0.7, def: 0.5, move_speed: 0.6, attack_speed: 0.6 });
+      for (const stat of ["hp", "atk", "def", "move_speed", "attack_speed"]) {
+        if (typeof stats[stat] === "number" && typeof roleMults[stat] === "number" && Number.isFinite(roleMults[stat])) stats[stat] = stats[stat] * roleMults[stat];
+      }
       if (row.balance_profile === "element_boss") {
         if (!req.elements.length) return ecError(400, "Boss preview requires element");
         for (const stat of ["hp", "atk", "def", "attack_speed", "move_speed"]) {
@@ -36990,7 +36998,7 @@ const rpcAdminStatEngineV2Save = (ctx, logger, nk, payload) => {
       if (!m || typeof m !== "object") return v2Fail(422, "INVALID_COMBAT_ROLES", "Thi\u1EBFu multipliers cho vai tr\xF2: " + roleId);
       for (const sk of Object.keys(m)) {
         const v = Number(m[sk]);
-        if (!Number.isFinite(v) || v <= 0 || v > 1e3) return v2Fail(422, "INVALID_COMBAT_ROLES", `H\u1EC7 s\u1ED1 kh\xF4ng h\u1EE3p l\u1EC7: ${roleId}.${sk}`);
+        if (!Number.isFinite(v) || v <= 0 || v > 1e5) return v2Fail(422, "INVALID_COMBAT_ROLES", `H\u1EC7 s\u1ED1 kh\xF4ng h\u1EE3p l\u1EC7: ${roleId}.${sk}`);
       }
     }
     next.combat_roles = req.combat_roles;

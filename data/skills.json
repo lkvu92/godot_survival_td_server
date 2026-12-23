@@ -3278,7 +3278,7 @@
           "cooldown": 16,
           "speed_pct": 320,
           "vfx_scale": 0.64,
-          "damage_pct": 268.254,
+          "damage_pct": 134.127,
           "charge_time": 0.6,
           "meteor_count": 5,
           "meteor_delay": 0.3,
@@ -3288,29 +3288,30 @@
           "meteor_interval": 0.12,
           "finale_vfx_scale": 0.86,
           "meteor_vfx_scale": 0.42,
-          "finale_damage_pct": 172.449,
-          "meteor_damage_pct": 53.6508,
+          "finale_damage_pct": 86.2245,
+          "meteor_damage_pct": 26.8254,
           "brand_fire_amp_pct": 0.12,
           "knockback_distance": 45,
           "knockback_duration": 0.16,
-          "prime_burn_dps_pct": 28.7415,
+          "prime_burn_dps_pct": 14.3708,
           "prime_burn_duration": 2.5,
-          "scorch_burn_dps_pct": 22.9932,
+          "scorch_burn_dps_pct": 11.4966,
           "scorch_burn_duration": 1.5,
           "finale_domain_bonus_2": 0.25,
           "finale_domain_bonus_3": 0.4,
-          "burn_detonate_max_hp_pct": 0.035
+          "burn_detonate_max_hp_pct": 0.035,
+          "burn_detonate_boss_cap_atk_pct": 150
         },
         "description_rows": [
-          "0.6s Solar Lock -> Solar Arrow 268.254% skill power (range 960px, pierce=999, kb 45px) + Solar Brand 3s (+12% Fire dmg taken, primes Burn 28.7415% skill power/s)",
-          "Meteor Rain: 5 volleys x 53.6508% skill power (r=110px) + Scorch Burn 22.9932% skill power/s (1.5s)",
-          "Burn Detonate & Spread: +3.5% Max HP (once/cast) + Phệ Nhật Finale 172.449% skill power (r=150px, +25%/+40% vs 2/3 Domain Marks)",
+          "0.6s Solar Lock -> Solar Arrow 134.127% skill power (range 960px, pierce=999, kb 45px) + Solar Brand 3s (+12% Fire dmg taken, primes Burn 14.3708% skill power/s)",
+          "Meteor Rain: 5 volleys x 26.8254% skill power (r=110px) + Scorch Burn 11.4966% skill power/s (1.5s)",
+          "Burn Detonate & Spread: +3.5% Max HP (once/cast, cap 150% skill power vs Boss) + Phệ Nhật Finale 86.2245% skill power (r=150px, +25%/+40% vs 2/3 Domain Marks)",
           "CD 16s"
         ],
         "ui_description_rows": [
-          "Khóa mục tiêu 0.6 giây, phóng Thần Tiễn xuyên thấu gây 268.254% sức mạnh kỹ năng, đẩy lùi, khắc Nhật Viêm Ấn (+12% sát thương Hỏa nhận vào trong 3 giây) và tự mồi Thiêu Đốt",
-          "Giáng 5 đợt Mưa Lưu Tinh (53.6508% sức mạnh kỹ năng/đợt) lưu dư hỏa đốt cháy; kích nổ lan Thiêu Đốt trên địch mang Ấn gây thêm +3.5% Sinh Lực tối đa",
-          "Kết màn Phệ Nhật Trụy Lạc giáng xuống gây 172.449% sức mạnh kỹ năng diện rộng (+25%/+40% khi địch mang 2/3 Hỏa Ấn Lĩnh Vực) · Hồi chiêu: 16 giây"
+          "Khóa mục tiêu 0.6 giây, phóng Thần Tiễn xuyên thấu gây 134.127% sức mạnh kỹ năng, đẩy lùi, khắc Nhật Viêm Ấn (+12% sát thương Hỏa nhận vào trong 3 giây) và tự mồi Thiêu Đốt",
+          "Giáng 5 đợt Mưa Lưu Tinh (26.8254% sức mạnh kỹ năng/đợt) lưu dư hỏa đốt cháy; kích nổ lan Thiêu Đốt trên địch mang Ấn gây thêm +3.5% Sinh Lực tối đa (tối đa 150% sức mạnh kỹ năng lên Boss)",
+          "Kết màn Phệ Nhật Trụy Lạc giáng xuống gây 86.2245% sức mạnh kỹ năng diện rộng (+25%/+40% khi địch mang 2/3 Hỏa Ấn Lĩnh Vực) · Hồi chiêu: 16 giây"
         ]
       },
       {
@@ -3322,7 +3323,7 @@
           "cooldown": 15,
           "speed_pct": 330,
           "vfx_scale": 0.68,
-          "damage_pct": 296.9955,
+          "damage_pct": 148.4978,
           "charge_time": 0.6,
           "meteor_count": 6,
           "meteor_delay": 0.3,
@@ -3332,29 +3333,30 @@
           "meteor_interval": 0.12,
           "finale_vfx_scale": 0.89,
           "meteor_vfx_scale": 0.42,
-          "finale_damage_pct": 201.1905,
-          "meteor_damage_pct": 61.3152,
+          "finale_damage_pct": 100.5952,
+          "meteor_damage_pct": 30.6576,
           "brand_fire_amp_pct": 0.14,
           "knockback_distance": 50,
           "knockback_duration": 0.16,
-          "prime_burn_dps_pct": 32.5737,
+          "prime_burn_dps_pct": 16.2869,
           "prime_burn_duration": 2.5,
-          "scorch_burn_dps_pct": 26.8254,
+          "scorch_burn_dps_pct": 13.4127,
           "scorch_burn_duration": 1.5,
           "finale_domain_bonus_2": 0.25,
           "finale_domain_bonus_3": 0.4,
-          "burn_detonate_max_hp_pct": 0.04
+          "burn_detonate_max_hp_pct": 0.04,
+          "burn_detonate_boss_cap_atk_pct": 175
         },
         "description_rows": [
-          "0.6s Solar Lock -> Solar Arrow 296.9955% skill power (range 960px, pierce=999, kb 50px) + Solar Brand 3s (+14% Fire dmg taken, primes Burn 32.5737% skill power/s)",
-          "Meteor Rain: 6 volleys x 61.3152% skill power (r=118px) + Scorch Burn 26.8254% skill power/s (1.5s)",
-          "Burn Detonate & Spread: +4% Max HP (once/cast) + Phệ Nhật Finale 201.1905% skill power (r=160px, +25%/+40% vs 2/3 Domain Marks)",
+          "0.6s Solar Lock -> Solar Arrow 148.4978% skill power (range 960px, pierce=999, kb 50px) + Solar Brand 3s (+14% Fire dmg taken, primes Burn 16.2869% skill power/s)",
+          "Meteor Rain: 6 volleys x 30.6576% skill power (r=118px) + Scorch Burn 13.4127% skill power/s (1.5s)",
+          "Burn Detonate & Spread: +4% Max HP (once/cast, cap 175% skill power vs Boss) + Phệ Nhật Finale 100.5952% skill power (r=160px, +25%/+40% vs 2/3 Domain Marks)",
           "CD 15s"
         ],
         "ui_description_rows": [
-          "Khóa mục tiêu 0.6 giây, phóng Thần Tiễn xuyên thấu gây 296.9955% sức mạnh kỹ năng, đẩy lùi, khắc Nhật Viêm Ấn (+14% sát thương Hỏa nhận vào trong 3 giây) và tự mồi Thiêu Đốt",
-          "Giáng 6 đợt Mưa Lưu Tinh (61.3152% sức mạnh kỹ năng/đợt) lưu dư hỏa đốt cháy; kích nổ lan Thiêu Đốt trên địch mang Ấn gây thêm +4% Sinh Lực tối đa",
-          "Kết màn Phệ Nhật Trụy Lạc giáng xuống gây 201.1905% sức mạnh kỹ năng diện rộng (+25%/+40% khi địch mang 2/3 Hỏa Ấn Lĩnh Vực) · Hồi chiêu: 15 giây"
+          "Khóa mục tiêu 0.6 giây, phóng Thần Tiễn xuyên thấu gây 148.4978% sức mạnh kỹ năng, đẩy lùi, khắc Nhật Viêm Ấn (+14% sát thương Hỏa nhận vào trong 3 giây) và tự mồi Thiêu Đốt",
+          "Giáng 6 đợt Mưa Lưu Tinh (30.6576% sức mạnh kỹ năng/đợt) lưu dư hỏa đốt cháy; kích nổ lan Thiêu Đốt trên địch mang Ấn gây thêm +4% Sinh Lực tối đa (tối đa 175% sức mạnh kỹ năng lên Boss)",
+          "Kết màn Phệ Nhật Trụy Lạc giáng xuống gây 100.5952% sức mạnh kỹ năng diện rộng (+25%/+40% khi địch mang 2/3 Hỏa Ấn Lĩnh Vực) · Hồi chiêu: 15 giây"
         ]
       },
       {
@@ -3366,7 +3368,7 @@
           "cooldown": 14,
           "speed_pct": 340,
           "vfx_scale": 0.72,
-          "damage_pct": 325.737,
+          "damage_pct": 162.8685,
           "charge_time": 0.6,
           "meteor_count": 7,
           "meteor_delay": 0.3,
@@ -3376,29 +3378,30 @@
           "meteor_interval": 0.12,
           "finale_vfx_scale": 0.92,
           "meteor_vfx_scale": 0.42,
-          "finale_damage_pct": 229.932,
-          "meteor_damage_pct": 68.9796,
+          "finale_damage_pct": 114.966,
+          "meteor_damage_pct": 34.4898,
           "brand_fire_amp_pct": 0.16,
           "knockback_distance": 55,
           "knockback_duration": 0.16,
-          "prime_burn_dps_pct": 36.4059,
+          "prime_burn_dps_pct": 18.203,
           "prime_burn_duration": 2.5,
-          "scorch_burn_dps_pct": 30.6576,
+          "scorch_burn_dps_pct": 15.3288,
           "scorch_burn_duration": 1.5,
           "finale_domain_bonus_2": 0.25,
           "finale_domain_bonus_3": 0.4,
-          "burn_detonate_max_hp_pct": 0.045
+          "burn_detonate_max_hp_pct": 0.045,
+          "burn_detonate_boss_cap_atk_pct": 200
         },
         "description_rows": [
-          "0.6s Solar Lock -> Solar Arrow 325.737% skill power (range 960px, pierce=999, kb 55px) + Solar Brand 3s (+16% Fire dmg taken, primes Burn 36.4059% skill power/s)",
-          "Meteor Rain: 7 volleys x 68.9796% skill power (r=125px) + Scorch Burn 30.6576% skill power/s (1.5s)",
-          "Burn Detonate & Spread: +4.5% Max HP (once/cast) + Phệ Nhật Finale 229.932% skill power (r=170px, +25%/+40% vs 2/3 Domain Marks)",
+          "0.6s Solar Lock -> Solar Arrow 162.8685% skill power (range 960px, pierce=999, kb 55px) + Solar Brand 3s (+16% Fire dmg taken, primes Burn 18.203% skill power/s)",
+          "Meteor Rain: 7 volleys x 34.4898% skill power (r=125px) + Scorch Burn 15.3288% skill power/s (1.5s)",
+          "Burn Detonate & Spread: +4.5% Max HP (once/cast, cap 200% skill power vs Boss) + Phệ Nhật Finale 114.966% skill power (r=170px, +25%/+40% vs 2/3 Domain Marks)",
           "CD 14s"
         ],
         "ui_description_rows": [
-          "Khóa mục tiêu 0.6 giây, phóng Thần Tiễn xuyên thấu gây 325.737% sức mạnh kỹ năng, đẩy lùi, khắc Nhật Viêm Ấn (+16% sát thương Hỏa nhận vào trong 3 giây) và tự mồi Thiêu Đốt",
-          "Giáng 7 đợt Mưa Lưu Tinh (68.9796% sức mạnh kỹ năng/đợt) lưu dư hỏa đốt cháy; kích nổ lan Thiêu Đốt trên địch mang Ấn gây thêm +4.5% Sinh Lực tối đa",
-          "Kết màn Phệ Nhật Trụy Lạc giáng xuống gây 229.932% sức mạnh kỹ năng diện rộng (+25%/+40% khi địch mang 2/3 Hỏa Ấn Lĩnh Vực) · Hồi chiêu: 14 giây"
+          "Khóa mục tiêu 0.6 giây, phóng Thần Tiễn xuyên thấu gây 162.8685% sức mạnh kỹ năng, đẩy lùi, khắc Nhật Viêm Ấn (+16% sát thương Hỏa nhận vào trong 3 giây) và tự mồi Thiêu Đốt",
+          "Giáng 7 đợt Mưa Lưu Tinh (34.4898% sức mạnh kỹ năng/đợt) lưu dư hỏa đốt cháy; kích nổ lan Thiêu Đốt trên địch mang Ấn gây thêm +4.5% Sinh Lực tối đa (tối đa 200% sức mạnh kỹ năng lên Boss)",
+          "Kết màn Phệ Nhật Trụy Lạc giáng xuống gây 114.966% sức mạnh kỹ năng diện rộng (+25%/+40% khi địch mang 2/3 Hỏa Ấn Lĩnh Vực) · Hồi chiêu: 14 giây"
         ]
       },
       {
@@ -3410,7 +3413,7 @@
           "cooldown": 13,
           "speed_pct": 350,
           "vfx_scale": 0.76,
-          "damage_pct": 354.4785,
+          "damage_pct": 177.2393,
           "charge_time": 0.6,
           "meteor_count": 8,
           "meteor_delay": 0.3,
@@ -3420,29 +3423,30 @@
           "meteor_interval": 0.12,
           "finale_vfx_scale": 0.95,
           "meteor_vfx_scale": 0.42,
-          "finale_damage_pct": 258.6735,
-          "meteor_damage_pct": 76.644,
+          "finale_damage_pct": 129.3368,
+          "meteor_damage_pct": 38.322,
           "brand_fire_amp_pct": 0.18,
           "knockback_distance": 60,
           "knockback_duration": 0.16,
-          "prime_burn_dps_pct": 40.2381,
+          "prime_burn_dps_pct": 20.1191,
           "prime_burn_duration": 2.5,
-          "scorch_burn_dps_pct": 34.4898,
+          "scorch_burn_dps_pct": 17.2449,
           "scorch_burn_duration": 1.5,
           "finale_domain_bonus_2": 0.25,
           "finale_domain_bonus_3": 0.4,
-          "burn_detonate_max_hp_pct": 0.05
+          "burn_detonate_max_hp_pct": 0.05,
+          "burn_detonate_boss_cap_atk_pct": 225
         },
         "description_rows": [
-          "0.6s Solar Lock -> Solar Arrow 354.4785% skill power (range 960px, pierce=999, kb 60px) + Solar Brand 3s (+18% Fire dmg taken, primes Burn 40.2381% skill power/s)",
-          "Meteor Rain: 8 volleys x 76.644% skill power (r=132px) + Scorch Burn 34.4898% skill power/s (1.5s)",
-          "Burn Detonate & Spread: +5% Max HP (once/cast) + Phệ Nhật Finale 258.6735% skill power (r=180px, +25%/+40% vs 2/3 Domain Marks)",
+          "0.6s Solar Lock -> Solar Arrow 177.2393% skill power (range 960px, pierce=999, kb 60px) + Solar Brand 3s (+18% Fire dmg taken, primes Burn 20.1191% skill power/s)",
+          "Meteor Rain: 8 volleys x 38.322% skill power (r=132px) + Scorch Burn 17.2449% skill power/s (1.5s)",
+          "Burn Detonate & Spread: +5% Max HP (once/cast, cap 225% skill power vs Boss) + Phệ Nhật Finale 129.3368% skill power (r=180px, +25%/+40% vs 2/3 Domain Marks)",
           "CD 13s"
         ],
         "ui_description_rows": [
-          "Khóa mục tiêu 0.6 giây, phóng Thần Tiễn xuyên thấu gây 354.4785% sức mạnh kỹ năng, đẩy lùi, khắc Nhật Viêm Ấn (+18% sát thương Hỏa nhận vào trong 3 giây) và tự mồi Thiêu Đốt",
-          "Giáng 8 đợt Mưa Lưu Tinh (76.644% sức mạnh kỹ năng/đợt) lưu dư hỏa đốt cháy; kích nổ lan Thiêu Đốt trên địch mang Ấn gây thêm +5% Sinh Lực tối đa",
-          "Kết màn Phệ Nhật Trụy Lạc giáng xuống gây 258.6735% sức mạnh kỹ năng diện rộng (+25%/+40% khi địch mang 2/3 Hỏa Ấn Lĩnh Vực) · Hồi chiêu: 13 giây"
+          "Khóa mục tiêu 0.6 giây, phóng Thần Tiễn xuyên thấu gây 177.2393% sức mạnh kỹ năng, đẩy lùi, khắc Nhật Viêm Ấn (+18% sát thương Hỏa nhận vào trong 3 giây) và tự mồi Thiêu Đốt",
+          "Giáng 8 đợt Mưa Lưu Tinh (38.322% sức mạnh kỹ năng/đợt) lưu dư hỏa đốt cháy; kích nổ lan Thiêu Đốt trên địch mang Ấn gây thêm +5% Sinh Lực tối đa (tối đa 225% sức mạnh kỹ năng lên Boss)",
+          "Kết màn Phệ Nhật Trụy Lạc giáng xuống gây 129.3368% sức mạnh kỹ năng diện rộng (+25%/+40% khi địch mang 2/3 Hỏa Ấn Lĩnh Vực) · Hồi chiêu: 13 giây"
         ]
       },
       {
@@ -3454,7 +3458,7 @@
           "cooldown": 12,
           "speed_pct": 360,
           "vfx_scale": 0.8,
-          "damage_pct": 383.22,
+          "damage_pct": 191.61,
           "charge_time": 0.6,
           "meteor_count": 9,
           "meteor_delay": 0.3,
@@ -3464,29 +3468,30 @@
           "meteor_interval": 0.12,
           "finale_vfx_scale": 0.98,
           "meteor_vfx_scale": 0.42,
-          "finale_damage_pct": 287.415,
-          "meteor_damage_pct": 86.2245,
+          "finale_damage_pct": 143.7075,
+          "meteor_damage_pct": 43.1123,
           "brand_fire_amp_pct": 0.2,
           "knockback_distance": 65,
           "knockback_duration": 0.16,
-          "prime_burn_dps_pct": 45.9864,
+          "prime_burn_dps_pct": 22.9932,
           "prime_burn_duration": 2.5,
-          "scorch_burn_dps_pct": 38.322,
+          "scorch_burn_dps_pct": 19.161,
           "scorch_burn_duration": 1.5,
           "finale_domain_bonus_2": 0.25,
           "finale_domain_bonus_3": 0.4,
-          "burn_detonate_max_hp_pct": 0.06
+          "burn_detonate_max_hp_pct": 0.06,
+          "burn_detonate_boss_cap_atk_pct": 250
         },
         "description_rows": [
-          "0.6s Solar Lock -> Solar Arrow 383.22% skill power (range 960px, pierce=999, kb 65px) + Solar Brand 3s (+20% Fire dmg taken, primes Burn 45.9864% skill power/s)",
-          "Meteor Rain: 9 volleys x 86.2245% skill power (r=140px) + Scorch Burn 38.322% skill power/s (1.5s)",
-          "Burn Detonate & Spread: +6% Max HP (once/cast) + Phệ Nhật Finale 287.415% skill power (r=190px, +25%/+40% vs 2/3 Domain Marks)",
+          "0.6s Solar Lock -> Solar Arrow 191.61% skill power (range 960px, pierce=999, kb 65px) + Solar Brand 3s (+20% Fire dmg taken, primes Burn 22.9932% skill power/s)",
+          "Meteor Rain: 9 volleys x 43.1123% skill power (r=140px) + Scorch Burn 19.161% skill power/s (1.5s)",
+          "Burn Detonate & Spread: +6% Max HP (once/cast, cap 250% skill power vs Boss) + Phệ Nhật Finale 143.7075% skill power (r=190px, +25%/+40% vs 2/3 Domain Marks)",
           "CD 12s"
         ],
         "ui_description_rows": [
-          "Khóa mục tiêu 0.6 giây, phóng Thần Tiễn xuyên thấu gây 383.22% sức mạnh kỹ năng, đẩy lùi, khắc Nhật Viêm Ấn (+20% sát thương Hỏa nhận vào trong 3 giây) và tự mồi Thiêu Đốt",
-          "Giáng 9 đợt Mưa Lưu Tinh (86.2245% sức mạnh kỹ năng/đợt) lưu dư hỏa đốt cháy; kích nổ lan Thiêu Đốt trên địch mang Ấn gây thêm +6% Sinh Lực tối đa",
-          "Kết màn Phệ Nhật Trụy Lạc giáng xuống gây 287.415% sức mạnh kỹ năng diện rộng (+25%/+40% khi địch mang 2/3 Hỏa Ấn Lĩnh Vực) · Hồi chiêu: 12 giây"
+          "Khóa mục tiêu 0.6 giây, phóng Thần Tiễn xuyên thấu gây 191.61% sức mạnh kỹ năng, đẩy lùi, khắc Nhật Viêm Ấn (+20% sát thương Hỏa nhận vào trong 3 giây) và tự mồi Thiêu Đốt",
+          "Giáng 9 đợt Mưa Lưu Tinh (43.1123% sức mạnh kỹ năng/đợt) lưu dư hỏa đốt cháy; kích nổ lan Thiêu Đốt trên địch mang Ấn gây thêm +6% Sinh Lực tối đa (tối đa 250% sức mạnh kỹ năng lên Boss)",
+          "Kết màn Phệ Nhật Trụy Lạc giáng xuống gây 143.7075% sức mạnh kỹ năng diện rộng (+25%/+40% khi địch mang 2/3 Hỏa Ấn Lĩnh Vực) · Hồi chiêu: 12 giây"
         ]
       }
     ],

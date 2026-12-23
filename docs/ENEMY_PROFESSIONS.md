@@ -55,3 +55,29 @@ Ngày 22/12/2026: Đã áp dụng [388_c239_awakened_creeps.sql](../migrations/3
 - **Bảo toàn migration `389`**: Toàn bộ 13/13 Boss Arc 1–7 giữ nguyên `growth_per_level.def` mới.
 - **Đồng bộ seed & initdata**: Đã khớp toàn bộ 84 species giữa DB release `125` và [progression.json](../data/progression.json), đồng thời cập nhật snapshot initdata tại [bootstrap_113/](../data/bootstrap_113/) qua [bootstrap_catalog_113.py](../tools/bootstrap_catalog_113.py) (`--capture-dev`, `active_release = 125`, `enemy_catalog = 84`). Chưa chạy nghiệm thu thực chiến Đợt 4.
 
+## Cập nhật 23/12/2026 — Đồng bộ level Creep Arc 1–7 & DEF curve K = 500 (migration 390, release 126)
+
+- **Level Creep Arc 1–7** (`70` stage): Đồng bộ toàn bộ `4,388` dòng `enemy_stage_entries` và `game_stage_waves` sao cho `normal = stage.level`, `epic = stage.level + 3`, `legend = stage.level + 5` (publish `enemy_catalog_releases = 126`, `config_version = 94`); đồng bộ seed [stages.json](../data/stages.json) (`5,660` creep entries + `10` boss lệch lịch sử).
+- **DEF curve `K = 500`**: Nâng hằng số đường cong giảm sát thương theo giáp từ `200` lên **`500`** (`500 / (500 + effective_defense)`) đồng bộ trên Godot client (`CombatDamageService.gd`, `CombatPowerService.gd`, `BoundaryRifts.gd`, `TowerCombatLog.gd`) và Nakama server (`combat_power.ts`, `server_context.ts`) — xem `C154 v1.2.0` và `C240 v1.0.4`.
+- **Cân bằng `hero_2_skill_4`**: Giảm 50% sát thương trực tiếp ở cả 5 cấp và thêm trần sát thương Boss `burn_detonate_boss_cap_atk_pct = 150 / 175 / 200 / 225 / 250%` sức mạnh kỹ năng cho nổ thiêu đốt `% Max HP`. SQL tái lập: [390_arc1_7_creep_level_and_hero2_s4_rebalance.sql](../migrations/390_arc1_7_creep_level_and_hero2_s4_rebalance.sql).
+
+## Tích hợp `combat_roles` thống nhất (migration 391, release 128)
+
+Ngày 23/12/2026: Áp dụng [391_combat_roles_unified_scaling.sql](../migrations/391_combat_roles_unified_scaling.sql) (publish `enemy_catalog_releases = 128`, `config_version = 96`):
+- Mọi thực thể dùng công thức `FinalStat(L) = (Base + Growth × cumulativeV2) × combat_roles[role][stat]` trên cả Nakama Server (`enemy_catalog_rpc.ts`) và Godot Client (`StatBalance.gd`, `EnemyFramework.gd`, `TribulationBalance.gd`, `AdminSpecialBossActor.gd`).
+- Hệ số `combat_roles`: `creep` (`hp 0.6, atk 0.7, def 0.5, move_speed 0.6, attack_speed 0.6`), `boss` & `special_boss` (`hp 10, atk 1, def 0.8, move_speed 0.9, attack_speed 0.75`), `season_boss` (`hp 10000, atk 2, def 1.5, move_speed 1, attack_speed 0.8`).
+- Quy đổi ngược `base_attributes` & `growth_per_level` của 64 Creep, 20 Boss, 4 form `tribulation`, Boss `ruins` (`bach_trach`), và chuẩn hóa `thien_dao.boss_character` về mặt bằng Hero (`HP(100) = 50,000 × 10,000 = 500,000,000 HP`) — bảo toàn 100% chất lượng chỉ số thực chiến.
+
+## Chuẩn hóa `base_attributes` & `growth_per_level` theo Vai trò × Chặng Arc (migration 392, release 129)
+
+Ngày 23/12/2026: Áp dụng [392_role_tier_base_growth_normalization.sql](../migrations/392_role_tier_base_growth_normalization.sql) (publish `enemy_catalog_releases = 129`, `config_version = 97`):
+- Khung `base_attributes` (`hp / atk / def`, trước nhân `combat_roles`):
+  - **Tanker**: Arc 1–3 `550/18/18` · Arc 4–6 `680/22/24` · Arc 7–10 `820/28/32`.
+  - **Warrior / Medium**: Arc 1–3 `450/24/12` · Arc 4–6 `560/30/16` · Arc 7–10 `680/38/22`.
+  - **Damage / Assassin**: Arc 1–3 `360/32/8` · Arc 4–6 `450/40/11` · Arc 7–10 `550/50/15`.
+  - **Ranger / Mage**: Arc 1–3 `320/36/7` · Arc 4–6 `400/45/10` · Arc 7–10 `500/56/13`.
+  - **Boss Campaign**: Arc 1–3 `550/32/14` · Arc 4–6 `720/42/20` · Arc 7–10 `920/55/28`.
+  - **Special Boss**: `tribulation` 1–2 `600/36/16`, `tribulation` 3 & `bach_trach` `750/45/22`, `tribulation` 4 `900/55/28`.
+  - **Season Boss** (`thien_dao_ha_gioi`): `1000/50/35`.
+- Bù phần chênh lệch vào `growth_per_level` tại $L_{\text{mốc}}$ của từng Arc (`10/20/30/40/50/60/65/75/85/95`, `tribulation = 30`, `ruins = 40`, `thien_dao = 100`), bảo toàn chỉ số thực chiến với sai số tối đa **`0.0056%`**.
+

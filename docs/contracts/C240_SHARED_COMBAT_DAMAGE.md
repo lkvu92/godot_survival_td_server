@@ -17,7 +17,7 @@ CombatDamageService.resolve(request, attacker_attributes, defender_attributes, a
 1. Reject non-finite/negative input safely; zero input remains zero.
 2. Sum outgoing additive damage bonuses once, then apply crit once (respect immunity and existing crit eligibility).
 3. Apply skill-element vs defender-element-set matchup once from the authoritative server matrix (+30%,0%,-30%); defender picks safest owned element. No-element defender receives1.3 from five-element attacks; all-five receives1.0. Neutral attack has matchup1.0 and no elemental affinity/amplification/resistance bonuses. No attacker-element counter is added.
-4. Keep existing additive affinity/amplification/element-resistance policy for elemental damage, floor and equipment caps. Apply hyperbolic DEF 200/(200+effective_defense), including defense-ignore once.
+4. Keep existing additive affinity/amplification/element-resistance policy for elemental damage, floor and equipment caps. Apply hyperbolic DEF 500/(500+effective_defense), including defense-ignore once.
 5. Apply existing persistent/DoT reductions and temporary elemental item resistance once, before actor-owned shields. True damage bypasses crit/element/DEF and these reductions; actor immunity/shields/death rules remain.
 6. Actor applies immunity/dodge/shields, HP/death/signals with existing game-mode rules; formula is not re-run after a shield.
 
@@ -36,3 +36,5 @@ Changelog 1.0.1 (2026-11-03): C252 moves client bulk parse/validation to worker,
 Changelog 1.0.2 (2026-12-14): Hero Skill 0 deals 52.5% of current ATK per hit (30% lower than 75%). Player and combat power read the authenticated progression multiplier. Thiên Đạo uses the multiplier frozen in the arena build for combat and replay. Skill catalog metadata and campaign models reflect the same coefficient. Cadence, targeting and damage processing retain their existing rules.
 
 Changelog 1.0.3 (2026-12-22): Updated hyperbolic DEF curve constant from `100` to `200` (`200 / (200 + effective_defense)`) to align with C154 v1.1.0 and Boss Arc 1–7 `growth_per_level.def` rebalance (migration 389).
+
+Changelog 1.0.4 (2026-12-23): Updated hyperbolic DEF curve constant from `200` to `500` (`500 / (500 + effective_defense)`) to align with C154 v1.2.0 across client and server.

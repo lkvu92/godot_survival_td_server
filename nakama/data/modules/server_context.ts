@@ -382,7 +382,7 @@ function thienDaoDamageCore(request:any,attacker:any,defender:any,attackProfile:
     }
     const ignore=clamp(finite(request?.defense_ignore_pct)+Math.max(finite(attacker?.defense_ignore_pct),0),0,1);
     const defense=Math.max(finite(defender?.def),0)*(1-ignore);
-    const beforeMinimum=rawAfter*crit*elementMultiplier*100/(100+defense);
+    const beforeMinimum=rawAfter*crit*elementMultiplier*500/(500+defense);
     let damage=Math.max(beforeMinimum,1);
     damage*=1-clamp(finite(defender?.persistent_damage_reduction),0,0.95);
     if(request?.is_dot===true)damage*=1-clamp(finite(defender?.dot_damage_reduction),0,0.95);
@@ -865,7 +865,7 @@ function verifyThienDaoFinishReport(fightRow:any,report:any):{verdict:'accepted'
     const heroAtk=hasEnvelope?Math.max(1,Number(buildAttrs.atk||1)):0;
     const critMult=hasEnvelope?Math.max(2.0,1.0+Number(buildAttrs.crit_damage||1.5)):2.0;
     const bossDef=hasEnvelope?Math.max(0,Number(bossAttrs.def||0)):0;
-    const defMit=100/(100+bossDef*0.25);
+    const defMit=500/(500+bossDef*0.25);
     let total=0,lastTime=-1;
     let openingReplayMismatch=false;
     let heroRngState=report.schema_version===3?thienDaoRngInitial(report.boss_rng_seed,0x9e3779b9):0;

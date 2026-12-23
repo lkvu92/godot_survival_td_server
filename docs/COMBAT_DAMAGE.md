@@ -16,7 +16,7 @@ Do not pre-apply outgoing bonuses, counters, crit or DEF. The adapter gathers cu
 
 Call `CombatDamageService.resolve(request, attacker_attributes, defender_attributes, attacker_profile, defender_profile, element_config, defender_mask, crit_roll)` with dictionaries and a supplied roll. This returns damage plus diagnostics without mutating actors or drawing randomness. Required elemental config comes from the validated server snapshot. Missing/invalid matrices reject elemental damage; there is no local balance fallback.
 
-Order: raw × outgoing additive bonuses → crit → one elemental modifier → `200/(200+DEF_after_ignore)` → minimum normal damage → persistent/DoT/item reductions → actor shields/HP. True damage bypasses these formula modifiers; actor immunity and shields still apply. Nonfinite/negative/zero input cannot produce positive damage.
+Order: raw × outgoing additive bonuses → crit → one elemental modifier → `500/(500+DEF_after_ignore)` → minimum normal damage → persistent/DoT/item reductions → actor shields/HP. True damage bypasses these formula modifiers; actor immunity and shields still apply. Nonfinite/negative/zero input cannot produce positive damage.
 
 Neutral damage receives no elemental affinity, amplification, resistance or counter modifier. For elemental skills, the defender's safest owned element determines the counter; the attacker actor's elements add no second counter. The cached 32×32 lookup uses `progression.element_combat.matchup_modifier_pct`, preserving the server's actual pair relations. No-element defenders take 1.3 from five-element attacks; all-five defenders use 1.0. Existing thunder hazards remain explicit thunder with neutral five-element matchup.
 

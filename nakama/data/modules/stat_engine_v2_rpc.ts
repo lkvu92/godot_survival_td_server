@@ -424,7 +424,7 @@ const rpcAdminStatEngineV2Save: nkruntime.RpcFunction = (ctx, logger, nk, payloa
             if (!m || typeof m !== "object") return v2Fail(422, "INVALID_COMBAT_ROLES", "Thiếu multipliers cho vai trò: " + roleId);
             for (const sk of Object.keys(m)) {
                 const v = Number(m[sk]);
-                if (!Number.isFinite(v) || v <= 0 || v > 1000) return v2Fail(422, "INVALID_COMBAT_ROLES", `Hệ số không hợp lệ: ${roleId}.${sk}`);
+                if (!Number.isFinite(v) || v <= 0 || v > 100000) return v2Fail(422, "INVALID_COMBAT_ROLES", `Hệ số không hợp lệ: ${roleId}.${sk}`);
             }
         }
         next.combat_roles = req.combat_roles;

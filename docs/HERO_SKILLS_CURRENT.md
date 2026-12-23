@@ -28,9 +28,10 @@ Kỹ năng theo nghề dùng hệ số tính theo sức mạnh kỹ năng. Mỗi
 | Liệt Diễm Liên Tiễn | 1 | damage_pct | 174.3651 | 92.9308 | 134.127 | 145.6236 | 178.1973 |
 | Chu Tước Hỏa Xung | 10 | damage_pct | 74.7279 | 80.4762 | 86.943 | 94.1284 | 103.4694 |
 | Phần Thiên Tiễn Ý | 20 | burn_total_damage_pct | 23.9512 | 31.6156 | 40.2381 | 48.8605 | 57.483 |
-| Phệ Nhật Lưu Tinh Tiễn | 30 | damage_pct | 268.254 | 296.9955 | 325.737 | 354.4785 | 383.22 |
-| Phệ Nhật Lưu Tinh Tiễn | 30 | finale_damage_pct | 172.449 | 201.1905 | 229.932 | 258.6735 | 287.415 |
-| Phệ Nhật Lưu Tinh Tiễn | 30 | meteor_damage_pct | 53.6508 | 61.3152 | 68.9796 | 76.644 | 86.2245 |
+| Phệ Nhật Lưu Tinh Tiễn | 30 | damage_pct | 134.127 | 148.4978 | 162.8685 | 177.2393 | 191.61 |
+| Phệ Nhật Lưu Tinh Tiễn | 30 | finale_damage_pct | 86.2245 | 100.5952 | 114.966 | 129.3368 | 143.7075 |
+| Phệ Nhật Lưu Tinh Tiễn | 30 | meteor_damage_pct | 26.8254 | 30.6576 | 34.4898 | 38.322 | 43.1123 |
+| Phệ Nhật Lưu Tinh Tiễn | 30 | burn_detonate_boss_cap_atk_pct | 150 | 175 | 200 | 225 | 250 |
 
 ## [Hero 3 — Vô Cực Kiếm Tôn · Cường Thủ](heroes/HERO_3.md)
 
@@ -90,7 +91,7 @@ Tài liệu không phải gameplay config và không chứng minh bản local/VP
 | Hero | Tài liệu | Các thay đổi hiện hành |
 |---|---|---|
 | 1 — Băng Tuyết Thánh Nữ | [Hero 1](heroes/HERO_1.md) | S1 phóng kiếm khí, tạo xoáy từ cấp 4. S2 giáng 1/1/2/2/3 lượt băng thạch, mỗi lượt gây sát thương và đẩy lùi. S3 liên kết địch bằng lăng kính rồi vỡ gây đóng băng. S4 chỉ cường hóa S1. |
-| 2 — Liệt Diễm Tiễn Tôn | [Hero 2](heroes/HERO_2.md) | Skill 1 volley 1/2/3/3/4 tia homing; Skill 3 burn 12,5–30% ATK; Skill 4 **Phệ Nhật Lưu Tinh Tiễn** (C316 v1.2.0 — 3 pha: khóa mục tiêu `0,6s`, Thần Tiễn khắc Nhật Viêm Ấn `+12→20%` ST Hỏa `3s` + tự mồi `Burn`, `5–9` đợt Lưu Tinh lưu dư hỏa & kích nổ lan `Burn` `+3,5–6% Max HP`, kết màn *Phệ Nhật Trụy Lạc* `90→150% ATK` cộng hưởng `+25%/+40%` với `2/3` Hỏa Ấn Lĩnh Vực). |
+| 2 — Liệt Diễm Tiễn Tôn | [Hero 2](heroes/HERO_2.md) | Skill 1 volley 1/2/3/3/4 tia homing; Skill 3 burn 12,5–30% ATK; Skill 4 **Phệ Nhật Lưu Tinh Tiễn** (C316 v1.2.0, giảm 50% sát thương trực tiếp & thêm trần Boss ngày 23/12/2026 — 3 pha: khóa mục tiêu `0,6s`, Thần Tiễn `134,127→191,61%` khắc Nhật Viêm Ấn `+12→20%` ST Hỏa `3s` + tự mồi `Burn`, `5–9` đợt Lưu Tinh `26,8254→43,1123%` lưu dư hỏa & kích nổ lan `Burn` `+3,5–6% Max HP` với trần Boss `150→250%` sức mạnh kỹ năng, kết màn *Phệ Nhật Trụy Lạc* `86,2245→143,7075%` cộng hưởng `+25%/+40%` với `2/3` Hỏa Ấn Lĩnh Vực). |
 | 3 — Vô Cực Kiếm Tôn | [Hero 3](heroes/HERO_3.md) | Kiếm Phiến 416px/s cố định; chuỗi kiếm mới cách 0,1s; Skill 4 **Vạn Kiếm Quy Tông** (C316 — bỏ vòng tròn dưới chân; S1/S2/S3 găm tối đa 6–12 Tàn Ảnh Kiếm rồi giật ngược toàn sân tạo Giáp Kiếm Khí + Né + Tốc chạy, giữ CDR S2 & Crit DMG S3). |
 | 4 — U Ảnh Độc Tôn | [Hero 4](heroes/HERO_4.md) | Skill 1 Độc Phi Tiêu thuần direct + poison + slow; Skill 2 **Kính Ảnh Liên Nỏ** (C316 — hư ảnh nỏ + vòng ma pháp độc vỡ xả 10–20 mũi tên khí độc song song diện rộng đẩy lùi nhẹ + buff Dodge); Skill 3 **U Độc Thu Tiêu** (C316 — nội tại Cấm Hồi Máu 100% mọi skill, tích 3 điểm độc nổ AoE nhỏ + ghim 1 phi tiêu, mỗi 30s thu hồi cho +1% Max HP Lá Chắn/phi tiêu); Skill 4 **Vạn Độc Thần Phong** (bão 2.5D đa tầng khớp hitbox `115→155px`, hút gom mỗi nhịp `22→34px`, phóng xoắn 4–8 độc châm 360°, kết màn **Độc Bạo Thần Phong** `45→75% ATK` cộng `+35%` địch trúng độc & `+15%` trong Lĩnh Vực + chấn lùi `45→65px`). |
 | 5 — Vạn Tượng Quán Âm | [Hero 5](heroes/HERO_5.md) | Skill 1 tia/nổ riêng; Skill 2 **Cửu Phẩm Kim Liên** (C317 — đài sen chín tầng hút gom `220→300px`, choáng 100% mở màn, 3 đợt sóng Hoa Sen `190→280px` gây `% ATK + 0,4→1,2% Max HP` + Suy Yếu + Lá Chắn `4→8% Max HP` khi trúng `>= 3` mục tiêu); chưởng/đất nứt/sóng lan; kim thân đứng yên, bảo vệ 0,5s. |
@@ -147,6 +148,7 @@ Hero5: [C199 — asset3×3/400px](contracts/C199_HERO5_ASSET_GRID.md) chuẩn h�
 
 | Version | Ngày | Thay đổi |
 |---|---|---|
+| 1.9.0 | 2026-12-23 | Cân bằng `hero_2_skill_4` (**Phệ Nhật Lưu Tinh Tiễn**, migration `390`): giảm 50% sát thương trực tiếp cả 5 cấp (`damage_pct`, `meteor_damage_pct`, `finale_damage_pct`, `prime_burn_dps_pct`, `scorch_burn_dps_pct`) và thêm trần sát thương Boss `burn_detonate_boss_cap_atk_pct = 150/175/200/225/250%` sức mạnh kỹ năng trong `SkillManager.gd`, DB và `skills.json`. |
 | 1.8.0 | 2026-12-19 | Đồng bộ bốn kỹ năng Hero 1 và bảng sát thương từng lượt băng thạch. |
 | 1.7.0 | 2026-12-19 | Nâng cấp `hero_4_skill_4` (**Vạn Độc Thần Phong**): bão 2.5D đa tầng `PoisonVortexEffect.gd` khớp hitbox `115→155px`, hút gom mỗi nhịp tick `22→34px`, độc châm xoắn 360° (`needle_vfx_scale 0.28→0.34`), kết màn **Độc Bạo Thần Phong** `45→75% ATK` (`+35%` địch trúng độc, `+15%` trong Lĩnh Vực) + chấn lùi `45→65px`. |
 | 1.6.0 | 2026-12-19 | Đồng bộ `C316 v1.2.0`: Nâng cấp `hero_2_skill_4` (**Phệ Nhật Lưu Tinh Tiễn**) lên 3 pha (`SolarAimLockEffect`, Nhật Viêm Ấn `+12→20%` ST Hỏa + tự mồi `Burn`, Mưa Lưu Tinh lưu dư hỏa & lan `Burn`, đòn kết màn *Phệ Nhật Trụy Lạc* `90→150% ATK` cộng hưởng `2/3` Hỏa Ấn Lĩnh Vực) và bỏ rung màn hình chiến đấu. |
