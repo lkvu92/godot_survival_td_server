@@ -32,9 +32,9 @@ const nk={
   if(sql.includes('log_economy.commit_profile_operation')){
    ledgerCalls++;if(ledgerFailure)throw Error('PROFILE_VERSION_CONFLICT');
    const command=JSON.parse(args[3]);
-   assert.equal(command.mode,'campaign');
+   assert(['campaign','ruins'].includes(command.mode));
    // Preserve the real SQL invariant responsible for the reported deadlock.
-   if(run().run_id!==command.run_id||run().status!=='active'||run().expires_at_ms<=Date.now())throw Error('RUN_MISMATCH');
+   if(command.phase!=='forfeit'&&(run().run_id!==command.run_id||run().status!=='active'||run().expires_at_ms<=Date.now()))throw Error('RUN_MISMATCH');
    const extras=JSON.parse(args[7]);
    const writes=[{collection:'player_profiles',key:'main',version:args[4],value:JSON.parse(args[5])},
     ...extras.map(w=>({collection:w.collection,key:w.key,version:w.expected_version,value:w.value}))];
@@ -92,3 +92,28 @@ reset();const retry=start();assert(retry.success);assert(prepare(retry.run_id).s
 ledgerFailure=true;const pending=clone(db);const failed=call('settleCombatItems',report(retry.run_id),true);assert.equal(failed.success,false);assert.deepEqual(db,pending);
 ledgerFailure=false;assert.equal(call('settleCombatItems',report(retry.run_id),true).success,true);assert.equal(quantity(),4);
 console.log('PASS C283 composed legacy campaign ledger lifecycle: actual start -> reserve -> abrupt exit -> fresh login -> terminal journal -> exact-run forfeiture -> actual next start/prepare; no refunds/rewards, stale identity protection, live/duplicate settlement and transient retry');
+
+// Ruins uses the same ledger guard, including after login abandonment.
+for (const endRun of [r=>r.status='abandoned', r=>r.status='settled',
+ r=>r.expires_at_ms=Date.now()-1, r=>r.run_id='newer-run']) {
+ reset();
+ row('player_stage_runs','active',{run_id:'ruins-1',mode:'ruins',phase:'countdown',status:'active',expires_at_ms:Date.now()+60000});
+ assert(call('prepareCombatItems',{run_id:'ruins-1',mode:'ruins'},true).success);
+ const journal={...report('ruins-1'),mode:'ruins'};
+ endRun(run());
+ const before=clone(db), priorCalls=ledgerCalls;
+ assert.equal(call('settleCombatItems',journal,true).code,'ITEM_RUN_INVALID');
+ assert.deepEqual(db,before);assert.equal(ledgerCalls,priorCalls);
+ assert.equal(call('forfeitCombatItems',{run_id:'newer-run'}).success,false);
+ assert.equal(call('forfeitCombatItems',{run_id:'ruins-1'}).success,true);
+ assert.equal(call('forfeitCombatItems',{run_id:'ruins-1'}).success,true);
+ assert.equal(quantity(),5);assert(pouch().closed&&!pouch().valid);
+ row('player_stage_runs','active',{run_id:'ruins-2',mode:'ruins',phase:'countdown',status:'active',expires_at_ms:Date.now()+60000});
+ assert(call('prepareCombatItems',{run_id:'ruins-2',mode:'ruins'},true).success);
+ assert.equal(call('forfeitCombatItems',{run_id:'ruins-1'}).success,false);
+ const final={...report('ruins-2'),mode:'ruins'};
+ assert(call('settleCombatItems',final,true).success);assert.equal(quantity(),4);
+ run().status='settled';
+ assert(call('settleCombatItems',final,true).duplicate);assert.equal(quantity(),4);
+}
+console.log('PASS ruins ledger recovery: ended runs, exact-run forfeit, next run, live settlement and duplicate receipt');

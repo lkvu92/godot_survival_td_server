@@ -1293,11 +1293,11 @@ const settleCombatItems: nkruntime.RpcFunction = (ctx,_logger,nk,payload): strin
             return JSON.stringify({success:true,duplicate:true,inventory:objects.inventory.value.items});
         }
         if (!pouch.valid) throw Error("ITEM_RESULT_REJECTED");
-        // Fresh login ends tribulation and legacy campaign participation before
+        // Fresh login ends tribulation, ruins and legacy campaign participation before
         // journal replay. Ledger escrow can no longer pass the active-run
         // guard; return a terminal domain code before mutating or refunding it.
         // The caller may then forfeit that exact pouch without granting items.
-        if (pouch.mode==="tribulation" || (pouch.mode==="campaign" && pouch.ledger_backed===true)) {
+        if (pouch.mode==="tribulation" || ((pouch.mode==="campaign" || pouch.mode==="ruins") && pouch.ledger_backed===true)) {
             try { combatPouchRun(objects,pouch.mode,pouch.run_id,true,nk,ctx.userId); }
             catch(error) {
                 if (String(error.message||error)!=="RUN_INVALID") throw error;
@@ -1390,6 +1390,6 @@ const forfeitCombatItems: nkruntime.RpcFunction = (ctx,_logger,nk,payload): stri
         return JSON.stringify({success:true});
     } catch(error){
         const code=String(error.message||error);
-        return JSON.stringify({success:false,message:code});
+        return JSON.stringify({success:false,code,message:code});
     }
 };

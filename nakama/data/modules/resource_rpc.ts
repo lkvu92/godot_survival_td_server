@@ -2353,6 +2353,12 @@ function attachCombatStartBundle(
             }
         } else if (mode === "tribulation") {
             runId = String(response.profile?.breakthrough?.encounter_id || response.encounter?.id || "");
+        } else if (mode === "trial_tower") {
+            if (response.run?.phase === "countdown") {
+                runId = String(response.run.run_id || "");
+            } else if (response.run_patch?.phase === "countdown") {
+                runId = String(response.run_patch.run_id || req.run_id || "");
+            }
         }
         if (runId) {
             try {

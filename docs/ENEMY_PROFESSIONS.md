@@ -81,3 +81,39 @@ Ngày 23/12/2026: Áp dụng [392_role_tier_base_growth_normalization.sql](../mi
   - **Season Boss** (`thien_dao_ha_gioi`): `1000/50/35`.
 - Bù phần chênh lệch vào `growth_per_level` tại $L_{\text{mốc}}$ của từng Arc (`10/20/30/40/50/60/65/75/85/95`, `tribulation = 30`, `ruins = 40`, `thien_dao = 100`), bảo toàn chỉ số thực chiến với sai số tối đa **`0.0056%`**.
 
+## Tăng `combat_roles.boss.hp = 20` & cân bằng `growth_per_level` Arc 1–7 (migration 393, release 130)
+
+Ngày 24/12/2026: Áp dụng [393_arc1_7_growth_rebalance.sql](../migrations/393_arc1_7_growth_rebalance.sql) (publish `enemy_catalog_releases = 130`, `config_version = 99`):
+- `combat_roles.boss.multipliers.hp`: `10` → **`20`** (giữ `special_boss.hp = 10`, `creep.atk = 0.4`).
+- Tăng `growth_per_level` (`hp / atk / def`) cho 65 species Arc 1–7 (không chạm `base_attributes` và Arc 8–10):
+  - **Arc 1–2**: `HP ×1.25`, `ATK ×1.2`, `DEF ×1.0`
+  - **Arc 3–5**: `HP ×1.5`, `ATK ×1.3`, `DEF ×1.2`
+  - **Arc 6**: `HP ×1.75`, `ATK ×1.4`, `DEF ×1.3`
+  - **Arc 7**: `HP ×2.0`, `ATK ×1.5`, `DEF ×1.4`
+
+## Tinh chỉnh `growth_per_level` Arc 1–7 đợt 2 (migration 394, release 131)
+
+Ngày 24/12/2026: Áp dụng [394_arc1_7_growth_tune_round2.sql](../migrations/394_arc1_7_growth_tune_round2.sql) (publish `enemy_catalog_releases = 131`, `config_version = 100`):
+- Tăng tiếp `growth_per_level` (`hp / atk / def`) cho 65 species Arc 1–7 (cả Creep & Boss, không chạm `base_attributes`, `combat_roles`, và Arc 8–10):
+  - **Arc 1–5**: `HP ×1.20`, `ATK ×1.10`, `DEF ×1.05`
+  - **Arc 6**: `HP ×1.20`, `ATK ×1.15`, `DEF ×1.10`
+  - **Arc 7**: `HP ×1.20`, `ATK ×1.20`, `DEF ×1.15`
+
+## Sửa skill creep Arc 7 Vạn Yêu Cổ Lĩnh (migration 395, release 132)
+
+Ngày 24/12/2026: Áp dụng [395_arc7_creep_skill_fix.sql](../migrations/395_arc7_creep_skill_fix.sql) (publish `enemy_catalog_releases = 132`, `config_version = 101`):
+- Client `Arc7Cast.gd`: giải phóng khóa caster của `beast_bolt` ngay sau `warning_time + recovery` (thay vì chờ hết `projectile_lifetime = 3.5s`, khóa cứng `4.35s`) nhờ `is_background_cast()`.
+- DB `enemy_skill_catalog` (`35` skill `C01–C07` cả 5 hệ):
+  - `C01 / C02`: `radius` `65 → 90px` (hết trượt ở `attack_range = 65–70px`).
+  - `C05`: `radius` `85 → 100px`.
+  - `C04 / C07` (`beast_bolt`): `hit_radius` `16 → 28px`.
+  - `C04` độc: `dps` `20 → 120 / 140 / 160 / 180 / 200` (Lv 1–5).
+  - Tất cả `C01–C07`: `damage_multiplier` `1.0..1.4 → 1.35 / 1.5 / 1.65 / 1.8 / 1.95` (Lv 1–5).
+
+## Giảm hồi máu Hero, tăng `creep.atk = 0.6` & chạy song song `attack_timer` (migration 396)
+
+Ngày 24/12/2026: Áp dụng [396_hero_regen_cap_and_creep_atk.sql](../migrations/396_hero_regen_cap_and_creep_atk.sql):
+- `combat_power.regen_cap`: `0.1 → 0.04` (`4% / 10s`); giảm `regen_percent_per_10s` cả 5 Hero (`hero_1..hero_5`) về `~1.97%–3.94% / 10s` ở Lv 99.
+- `combat_roles.creep.multipliers.atk`: `0.4 → 0.6` (giữ `attack_speed = 0.6`).
+- Client `Player.gd` đọc `regen_cap` động; `Enemy.gd` cho `attack_timer` của creep chạy song song khi cast foreground skill thường thay vì chờ cộng dồn sau cast.
+

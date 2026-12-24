@@ -540,6 +540,9 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
         { collection: "compliance_activation", key: "profile", userId: ctx.userId },
         { collection: "player_stage_runs", key: "active", userId: ctx.userId },
     ];
+    if (freshLogin) {
+        reads.push({ collection: "player_combat_items", key: "active", userId: ctx.userId });
+    }
     let objects = nk.storageRead(reads);
     const tRead=prof?Date.now():0;
     let campaignRecoveryRunId = "";
@@ -559,6 +562,7 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
     let profileObject: nkruntime.StorageObject | null = null;
     let inventoryObject: nkruntime.StorageObject | null = null;
 	let activeRunObject: nkruntime.StorageObject | null = null;
+	let activePouchObject: nkruntime.StorageObject | null = null;
     for (const obj of objects) {
         switch (obj.collection) {
             case "player_profiles": result.profile = obj.value; profileObject = obj; break;
@@ -567,6 +571,7 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
             case "player_settings": result.settings = obj.value; break;
             case "compliance_activation": result.compliance_profile = compliancePublicProfile(obj.value); break;
 			case "player_stage_runs": activeRunObject = obj; break;
+			case "player_combat_items": activePouchObject = obj; break;
         }
     }
 
@@ -590,6 +595,12 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
 	// fresh_login and never alter an active combat run.
     const durableRun = Boolean(activeRunObject?.value?.match_session_id);
     if (campaignRecoveryRunId) result.campaign_recovery_run_id = campaignRecoveryRunId;
+    if (freshLogin && activePouchObject?.value && activePouchObject.value.closed !== true) {
+        result.pouch_recovery_required = true;
+        if (!campaignRecoveryRunId && typeof activePouchObject.value.run_id === "string") {
+            result.pouch_recovery_run_id = activePouchObject.value.run_id;
+        }
+    }
 	if (freshLogin && activeRunObject && !durableRun) {
 		const activeRun: any = activeRunObject.value && typeof activeRunObject.value === "object" ? activeRunObject.value : {};
 		if (String(activeRun.status || "") === "active") {

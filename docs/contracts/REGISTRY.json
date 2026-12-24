@@ -944,9 +944,9 @@
     },
     {
       "id": "C130_CONSUMABLE_USE",
-      "version": "3.0.0",
+      "version": "3.0.1",
       "status": "ACTIVE",
-      "updated_at": "2026-12-19",
+      "updated_at": "2026-12-23",
       "contract_file": "docs/contracts/C130_CONSUMABLE_USE.md"
     },
     {

@@ -19,14 +19,14 @@
       "hp": 929.28,
       "atk": 25.74,
       "def": 7.92,
-      "luck": 0.0,
+      "luck": 0,
       "crit_rate": 0.06,
-      "move_speed": 280.0,
+      "move_speed": 280,
       "crit_damage": 1.5,
-      "attack_range": 350.0,
+      "attack_range": 350,
       "attack_speed": 100,
-      "element_resist_pct": 0.0,
-      "regen_percent_per_10s": 0.03
+      "element_resist_pct": 0,
+      "regen_percent_per_10s": 0.012
     },
     "balance_x": [
       {
@@ -84,14 +84,14 @@
       "hp": 439.0848,
       "atk": 13.2299,
       "def": 1.6632,
-      "luck": 0.0,
+      "luck": 0,
       "crit_rate": 0.004,
       "move_speed": 0.56,
       "crit_damage": 0.0075,
-      "attack_range": 0.0,
+      "attack_range": 0,
       "attack_speed": 1,
-      "element_resist_pct": 0.0,
-      "regen_percent_per_10s": 0.001
+      "element_resist_pct": 0,
+      "regen_percent_per_10s": 0.00028
     },
     "starting_skills": [
       "hero_1_skill_1"
@@ -543,14 +543,14 @@
       "hp": 453.024,
       "atk": 47.19,
       "def": 8.976,
-      "luck": 0.0,
+      "luck": 0,
       "crit_rate": 0.12,
-      "move_speed": 295.0,
+      "move_speed": 295,
       "crit_damage": 1.52,
-      "attack_range": 450.0,
+      "attack_range": 450,
       "attack_speed": 106,
-      "element_resist_pct": 0.0,
-      "regen_percent_per_10s": 0.01
+      "element_resist_pct": 0,
+      "regen_percent_per_10s": 0.005
     },
     "balance_x": [
       {
@@ -608,14 +608,14 @@
       "hp": 193.4064,
       "atk": 28.4811,
       "def": 1.9305,
-      "luck": 0.0,
+      "luck": 0,
       "crit_rate": 0.0033,
       "move_speed": 0.59,
       "crit_damage": 0.01,
-      "attack_range": 0.0,
+      "attack_range": 0,
       "attack_speed": 1.08,
-      "element_resist_pct": 0.0,
-      "regen_percent_per_10s": 0.0008
+      "element_resist_pct": 0,
+      "regen_percent_per_10s": 0.00015
     },
     "starting_skills": [
       "hero_2_skill_1"
@@ -1068,14 +1068,14 @@
       "hp": 528.528,
       "atk": 22.44,
       "def": 25.08,
-      "luck": 0.0,
+      "luck": 0,
       "crit_rate": 0.08,
-      "move_speed": 290.0,
+      "move_speed": 290,
       "crit_damage": 1.5,
-      "attack_range": 250.0,
+      "attack_range": 250,
       "attack_speed": 100,
-      "element_resist_pct": 15.0,
-      "regen_percent_per_10s": 0.015
+      "element_resist_pct": 15,
+      "regen_percent_per_10s": 0.008
     },
     "balance_x": [
       {
@@ -1133,14 +1133,14 @@
       "hp": 203.8608,
       "atk": 11.9437,
       "def": 4.9896,
-      "luck": 0.0,
+      "luck": 0,
       "crit_rate": 0.004,
       "move_speed": 0.58,
       "crit_damage": 0.0065,
-      "attack_range": 0.0,
+      "attack_range": 0,
       "attack_speed": 1,
-      "element_resist_pct": 0.0,
-      "regen_percent_per_10s": 0.001
+      "element_resist_pct": 0,
+      "regen_percent_per_10s": 0.0002
     },
     "starting_skills": [
       "hero_3_skill_1"
@@ -1593,14 +1593,14 @@
       "hp": 482.064,
       "atk": 25.74,
       "def": 9.768,
-      "luck": 0.0,
+      "luck": 0,
       "crit_rate": 0.16,
-      "move_speed": 335.0,
+      "move_speed": 335,
       "crit_damage": 1.55,
-      "attack_range": 400.0,
+      "attack_range": 400,
       "attack_speed": 170,
-      "element_resist_pct": 0.0,
-      "regen_percent_per_10s": 0.012
+      "element_resist_pct": 0,
+      "regen_percent_per_10s": 0.006
     },
     "balance_x": [
       {
@@ -1658,14 +1658,14 @@
       "hp": 206.4744,
       "atk": 13.2299,
       "def": 2.1384,
-      "luck": 0.0,
+      "luck": 0,
       "crit_rate": 0.005,
       "move_speed": 1.005,
       "crit_damage": 0.0085,
-      "attack_range": 0.0,
+      "attack_range": 0,
       "attack_speed": 1.95,
-      "element_resist_pct": 0.0,
-      "regen_percent_per_10s": 0.0008
+      "element_resist_pct": 0,
+      "regen_percent_per_10s": 0.00016
     },
     "starting_skills": [
       "hero_4_skill_1"
@@ -2118,14 +2118,14 @@
       "hp": 580.8,
       "atk": 33,
       "def": 13.2,
-      "luck": 0.0,
+      "luck": 0,
       "crit_rate": 0.08,
-      "move_speed": 285.0,
+      "move_speed": 285,
       "crit_damage": 1.5,
-      "attack_range": 350.0,
+      "attack_range": 350,
       "attack_speed": 100,
-      "element_resist_pct": 0.0,
-      "regen_percent_per_10s": 0.02
+      "element_resist_pct": 0,
+      "regen_percent_per_10s": 0.01
     },
     "balance_x": [
       {
@@ -2183,14 +2183,14 @@
       "hp": 261.36,
       "atk": 18.3749,
       "def": 2.97,
-      "luck": 0.0,
+      "luck": 0,
       "crit_rate": 0.004,
       "move_speed": 0.57,
       "crit_damage": 0.008,
-      "attack_range": 0.0,
+      "attack_range": 0,
       "attack_speed": 1,
-      "element_resist_pct": 0.0,
-      "regen_percent_per_10s": 0.001
+      "element_resist_pct": 0,
+      "regen_percent_per_10s": 0.00022
     },
     "starting_skills": [
       "hero_5_skill_1"

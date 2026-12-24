@@ -1057,6 +1057,13 @@ function validateEnemyFrameworkCatalog(value: any): string {
             if (!nonnegative(bip.burst_aegis[k]) || bip.burst_aegis[k] <= 0) return "Invalid boss burst_aegis parameter";
         if (!Array.isArray(bip.bloodline_phases.thresholds) || bip.bloodline_phases.thresholds.length !== 2 || bip.bloodline_phases.thresholds[0] <= bip.bloodline_phases.thresholds[1] || bip.bloodline_phases.thresholds[1] <= 0 || bip.bloodline_phases.thresholds[0] >= 1) return "Invalid boss bloodline thresholds";
     }
+    if (value.combat_cadence !== undefined) {
+        const cc = value.combat_cadence;
+        if (!object(cc) || cc.version !== 1) return "Invalid combat_cadence";
+        for (const k of ["creep_min_interval_seconds", "creep_skill_gcd_seconds", "boss_skill_gcd_seconds"]) {
+            if (typeof cc[k] !== "number" || !Number.isFinite(cc[k]) || cc[k] < 0 || cc[k] > 30) return "Invalid combat_cadence parameter: " + k;
+        }
+    }
     return "";
 }
 

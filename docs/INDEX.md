@@ -559,3 +559,5 @@ C225 v1.1.0: DB-only persistent caps/EXP arrays; strict config, explicit one-tim
 
 - [C362 EXP 10 Arc](contracts/C362_ARC_EXP_PROGRESSION.md) v1.0.0. C?n b?ng EXP Chi?n d?ch ??n User Lv.99.
 - [C367 Multi-Language Localization](contracts/C367_I18N_LOCALIZATION.md) v1.0.0 IN_PROGRESS: hệ thống đa ngôn ngữ `vi/en/zh` tách theo 15 module, 2 public HTTP RPC (`get_lang_manifest`, `get_lang_bundle`), 7 admin RPC (`admin_lang_*`), Web Admin Dashboard và Godot `Loc` autoload với APK default fallback.
+
+- [C130 v3.0.1](contracts/C130_CONSUMABLE_USE.md): terminal recovery for ledger-backed Di Tich pouches after run abandonment or expiry.

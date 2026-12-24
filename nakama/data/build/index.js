@@ -3027,6 +3027,9 @@ const thienDaoStart = (ctx, logger, nk, payload) => {
   if (!vip.configured || !Number.isSafeInteger(vip.level) || vip.level < 0 || vip.level > 12)
     return serverFailure("VIP_CONFIG_UNAVAILABLE", 503, "VIP configuration unavailable");
   const granted = rules.weekly_attempts.base + rules.weekly_attempts.vip_bonus_by_level[vip.level];
+  const pendingPouches = nk.storageRead([{ collection: "player_combat_items", key: "active", userId: ctx.userId }]);
+  if (pendingPouches.length && pendingPouches[0].value && pendingPouches[0].value.closed !== true)
+    return JSON.stringify({ success: false, code: "POUCH_RECOVERY_REQUIRED", reason: "POUCH_RECOVERY_REQUIRED", message: "Vui l\xF2ng \u0111\u1ED1i so\xE1t t\xFAi v\u1EADt ph\u1EA9m tr\u1EADn tr\u01B0\u1EDBc \u0111\xF3." });
   try {
     let build2 = null;
     try {
@@ -6210,6 +6213,13 @@ function validateEnemyFrameworkCatalog(value) {
     for (const k of ["damage_window_seconds", "hp_fraction_trigger", "cooldown_seconds", "shield_fraction_normal", "shield_fraction_epic", "shield_fraction_legend", "shield_duration_seconds", "break_stagger_seconds", "break_vulnerability_bonus", "break_vulnerability_seconds", "expire_nova_radius", "expire_nova_atk_multiplier", "expire_pushback_px", "expire_next_skill_bonus", "expire_next_skill_seconds"])
       if (!nonnegative(bip.burst_aegis[k]) || bip.burst_aegis[k] <= 0) return "Invalid boss burst_aegis parameter";
     if (!Array.isArray(bip.bloodline_phases.thresholds) || bip.bloodline_phases.thresholds.length !== 2 || bip.bloodline_phases.thresholds[0] <= bip.bloodline_phases.thresholds[1] || bip.bloodline_phases.thresholds[1] <= 0 || bip.bloodline_phases.thresholds[0] >= 1) return "Invalid boss bloodline thresholds";
+  }
+  if (value.combat_cadence !== void 0) {
+    const cc = value.combat_cadence;
+    if (!object(cc) || cc.version !== 1) return "Invalid combat_cadence";
+    for (const k of ["creep_min_interval_seconds", "creep_skill_gcd_seconds", "boss_skill_gcd_seconds"]) {
+      if (typeof cc[k] !== "number" || !Number.isFinite(cc[k]) || cc[k] < 0 || cc[k] > 30) return "Invalid combat_cadence parameter: " + k;
+    }
   }
   return "";
 }
@@ -10710,6 +10720,9 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
     { collection: "compliance_activation", key: "profile", userId: ctx.userId },
     { collection: "player_stage_runs", key: "active", userId: ctx.userId }
   ];
+  if (freshLogin) {
+    reads.push({ collection: "player_combat_items", key: "active", userId: ctx.userId });
+  }
   let objects = nk.storageRead(reads);
   const tRead = prof ? Date.now() : 0;
   let campaignRecoveryRunId = "";
@@ -10727,6 +10740,7 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
   let profileObject = null;
   let inventoryObject = null;
   let activeRunObject = null;
+  let activePouchObject = null;
   for (const obj of objects) {
     switch (obj.collection) {
       case "player_profiles":
@@ -10749,6 +10763,9 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
       case "player_stage_runs":
         activeRunObject = obj;
         break;
+      case "player_combat_items":
+        activePouchObject = obj;
+        break;
     }
   }
   const previousProfile = JSON.stringify(result.profile);
@@ -10765,6 +10782,12 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
   }
   const durableRun = Boolean((_e = activeRunObject == null ? void 0 : activeRunObject.value) == null ? void 0 : _e.match_session_id);
   if (campaignRecoveryRunId) result.campaign_recovery_run_id = campaignRecoveryRunId;
+  if (freshLogin && (activePouchObject == null ? void 0 : activePouchObject.value) && activePouchObject.value.closed !== true) {
+    result.pouch_recovery_required = true;
+    if (!campaignRecoveryRunId && typeof activePouchObject.value.run_id === "string") {
+      result.pouch_recovery_run_id = activePouchObject.value.run_id;
+    }
+  }
   if (freshLogin && activeRunObject && !durableRun) {
     const activeRun = activeRunObject.value && typeof activeRunObject.value === "object" ? activeRunObject.value : {};
     if (String(activeRun.status || "") === "active") {
@@ -16781,7 +16804,7 @@ const settleCombatItems = (ctx, _logger, nk, payload) => {
       return JSON.stringify({ success: true, duplicate: true, inventory: objects.inventory.value.items });
     }
     if (!pouch.valid) throw Error("ITEM_RESULT_REJECTED");
-    if (pouch.mode === "tribulation" || pouch.mode === "campaign" && pouch.ledger_backed === true) {
+    if (pouch.mode === "tribulation" || (pouch.mode === "campaign" || pouch.mode === "ruins") && pouch.ledger_backed === true) {
       try {
         combatPouchRun(objects, pouch.mode, pouch.run_id, true, nk, ctx.userId);
       } catch (error) {
@@ -16890,7 +16913,7 @@ const forfeitCombatItems = (ctx, _logger, nk, payload) => {
     return JSON.stringify({ success: true });
   } catch (error) {
     const code = String(error.message || error);
-    return JSON.stringify({ success: false, message: code });
+    return JSON.stringify({ success: false, code, message: code });
   }
 };
 
@@ -19422,11 +19445,11 @@ const startStage = (ctx, _logger, nk, payload) => {
   return plan.response;
 };
 function attachCombatStartBundle(ctx, logger, nk, payload, rawResponse, mode) {
-  var _a, _b, _c;
+  var _a, _b, _c, _d, _e;
   let response;
   try {
     response = JSON.parse(rawResponse || "{}");
-  } catch (_e) {
+  } catch (_e2) {
     return rawResponse;
   }
   if (!response || typeof response !== "object" || Array.isArray(response)) return rawResponse;
@@ -19434,7 +19457,7 @@ function attachCombatStartBundle(ctx, logger, nk, payload, rawResponse, mode) {
   let req = {};
   try {
     req = JSON.parse(payload || "{}");
-  } catch (_e) {
+  } catch (_e2) {
   }
   if (typeof srCurrentRoots === "function") {
     try {
@@ -19454,6 +19477,12 @@ function attachCombatStartBundle(ctx, logger, nk, payload, rawResponse, mode) {
       }
     } else if (mode === "tribulation") {
       runId = String(((_b = (_a = response.profile) == null ? void 0 : _a.breakthrough) == null ? void 0 : _b.encounter_id) || ((_c = response.encounter) == null ? void 0 : _c.id) || "");
+    } else if (mode === "trial_tower") {
+      if (((_d = response.run) == null ? void 0 : _d.phase) === "countdown") {
+        runId = String(response.run.run_id || "");
+      } else if (((_e = response.run_patch) == null ? void 0 : _e.phase) === "countdown") {
+        runId = String(response.run_patch.run_id || req.run_id || "");
+      }
     }
     if (runId) {
       try {
@@ -20555,11 +20584,15 @@ function startRuins(ctx, logger, nk, payload) {
     { collection: "player_profiles", key: "main", userId },
     { collection: "player_inventory", key: "items", userId },
     { collection: "player_heroes", key: "states", userId },
-    { collection: "player_stage_runs", key: "active", userId }
+    { collection: "player_stage_runs", key: "active", userId },
+    { collection: "player_combat_items", key: "active", userId }
   ]);
   const get = (collection) => rows.find((row) => row.collection === collection);
   const previous = replay(get(receiptRef.collection));
   if (previous) return previous;
+  const pendingPouch = get("player_combat_items");
+  if ((pendingPouch == null ? void 0 : pendingPouch.value) && pendingPouch.value.closed !== true)
+    return fail("POUCH_RECOVERY_REQUIRED", "Vui l\xF2ng \u0111\u1ED1i so\xE1t t\xFAi v\u1EADt ph\u1EA9m tr\u1EADn tr\u01B0\u1EDBc \u0111\xF3.");
   const p = get("player_profiles"), inv = get("player_inventory"), heroRows = get("player_heroes");
   const active = get("player_stage_runs");
   if (!p || !inv || !heroRows) return fail("PROFILE_INCOMPLETE", "Ch\u01B0a t\u1EA3i \u0111\u1EE7 h\u1ED3 s\u01A1.");
@@ -21378,10 +21411,14 @@ function startTrialTower(ctx, logger, nk, payload) {
     { collection: "player_heroes", key: "states", userId: ctx.userId },
     { collection: "player_stage_runs", key: "active", userId: ctx.userId },
     { collection: "player_inventory", key: "items", userId: ctx.userId },
-    { collection: "player_trial_tower", key: "main", userId: ctx.userId }
+    { collection: "player_trial_tower", key: "main", userId: ctx.userId },
+    { collection: "player_combat_items", key: "active", userId: ctx.userId }
   ];
   const rows = nk.storageRead(refs), p = rows.find((r) => r.collection === "player_profiles"), h = rows.find((r) => r.collection === "player_heroes"), old = rows.find((r) => r.collection === "player_stage_runs"), inv = rows.find((r) => r.collection === "player_inventory");
   if (!p || !h) return fail("PROFILE_INCOMPLETE", "Ch\u01B0a t\u1EA3i \u0111\u1EE7 nh\xE2n v\u1EADt.");
+  const pendingPouch = rows.find((r) => r.collection === "player_combat_items");
+  if ((pendingPouch == null ? void 0 : pendingPouch.value) && pendingPouch.value.closed !== true)
+    return fail("POUCH_RECOVERY_REQUIRED", "Vui l\xF2ng \u0111\u1ED1i so\xE1t t\xFAi v\u1EADt ph\u1EA9m tr\u1EADn tr\u01B0\u1EDBc \u0111\xF3.");
   const profile = cpObject(p.value), previous = old ? cpObject(old.value) : {};
   if (previous.request_id === req.request_id && previous.stage_id === "stage_trial_tower") {
     if (previous.hero_id !== req.hero_id || previous.floor !== req.floor) return fail("REQUEST_CONFLICT", "Y\xEAu c\u1EA7u \u0111\xE3 d\xF9ng.");
@@ -34567,7 +34604,7 @@ function ecRpc(ctx, _logger, nk, payload, kind, action) {
       const combatRoles = parseJsonb(roleCfgRow && roleCfgRow.roles) || {};
       const isBossPreview = row.kind === "boss" || row.balance_profile === "element_boss" || row.role === "boss";
       const roleKey = isBossPreview ? "boss" : "creep";
-      const roleMults = combatRoles[roleKey] && combatRoles[roleKey].multipliers || (isBossPreview ? { hp: 10, atk: 1, def: 0.8, move_speed: 0.9, attack_speed: 0.75 } : { hp: 0.6, atk: 0.7, def: 0.5, move_speed: 0.6, attack_speed: 0.6 });
+      const roleMults = combatRoles[roleKey] && combatRoles[roleKey].multipliers || (isBossPreview ? { hp: 20, atk: 1, def: 0.8, move_speed: 0.9, attack_speed: 0.75 } : { hp: 0.6, atk: 0.6, def: 0.5, move_speed: 0.6, attack_speed: 0.4 });
       for (const stat of ["hp", "atk", "def", "move_speed", "attack_speed"]) {
         if (typeof stats[stat] === "number" && typeof roleMults[stat] === "number" && Number.isFinite(roleMults[stat])) stats[stat] = stats[stat] * roleMults[stat];
       }

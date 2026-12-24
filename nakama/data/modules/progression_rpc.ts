@@ -1077,10 +1077,14 @@ function startRuins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
     };
     const rows = nk.storageRead([
         receiptRef, {collection:"player_profiles", key:"main", userId}, {collection:"player_inventory", key:"items", userId},
-        {collection:"player_heroes", key:"states", userId}, {collection:"player_stage_runs", key:"active", userId}]);
+        {collection:"player_heroes", key:"states", userId}, {collection:"player_stage_runs", key:"active", userId},
+        {collection:"player_combat_items", key:"active", userId}]);
     const get = (collection: string) => rows.find(row => row.collection === collection);
     const previous = replay(get(receiptRef.collection));
     if (previous) return previous;
+    const pendingPouch = get("player_combat_items");
+    if (pendingPouch?.value && pendingPouch.value.closed !== true)
+        return fail("POUCH_RECOVERY_REQUIRED", "Vui lòng đối soát túi vật phẩm trận trước đó.");
     const p = get("player_profiles"), inv = get("player_inventory"), heroRows = get("player_heroes");
     const active = get("player_stage_runs");
     if (!p || !inv || !heroRows) return fail("PROFILE_INCOMPLETE", "Chưa tải đủ hồ sơ.");
@@ -1766,10 +1770,14 @@ function startTrialTower(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: n
         return fail('CONFIG_INVALID','Chưa cấu hình trận tháp.');
     const refs=[{collection:'player_profiles',key:'main',userId:ctx.userId},
         {collection:'player_heroes',key:'states',userId:ctx.userId},{collection:'player_stage_runs',key:'active',userId:ctx.userId},
-        {collection:'player_inventory',key:'items',userId:ctx.userId},{collection:'player_trial_tower',key:'main',userId:ctx.userId}];
+        {collection:'player_inventory',key:'items',userId:ctx.userId},{collection:'player_trial_tower',key:'main',userId:ctx.userId},
+        {collection:'player_combat_items',key:'active',userId:ctx.userId}];
     const rows=nk.storageRead(refs),p=rows.find(r=>r.collection==='player_profiles'),h=rows.find(r=>r.collection==='player_heroes'),
         old=rows.find(r=>r.collection==='player_stage_runs'),inv=rows.find(r=>r.collection==='player_inventory');
     if(!p||!h)return fail('PROFILE_INCOMPLETE','Chưa tải đủ nhân vật.');
+    const pendingPouch=rows.find(r=>r.collection==='player_combat_items');
+    if(pendingPouch?.value&&pendingPouch.value.closed!==true)
+        return fail('POUCH_RECOVERY_REQUIRED','Vui lòng đối soát túi vật phẩm trận trước đó.');
     const profile=cpObject(p.value),previous=old?cpObject(old.value):{};
     if(previous.request_id===req.request_id&&previous.stage_id==='stage_trial_tower') {
         if(previous.hero_id!==req.hero_id||previous.floor!==req.floor)return fail('REQUEST_CONFLICT','Yêu cầu đã dùng.');

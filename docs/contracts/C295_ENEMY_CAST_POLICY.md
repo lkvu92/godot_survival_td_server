@@ -1,6 +1,6 @@
 # C295 — Enemy skill telegraph and interruption policy
 
-Version:0.2.0 | Status:IN_PROGRESS | Updated:2026-12-05
+Version:0.3.1 | Status:IN_PROGRESS | Updated:2026-12-24
 
 User approved INTERRUPT_AND_SNAPSHOT_PLAN.md v0.2. Arc1–7 native and mode casts warn/lock at least2 seconds before new effects, cancel unreleased components on effective CC, consume cooldown/once, and use existing arc7_snapshot art for appropriate circular warnings. Z04 Niết Bàn Trọng Sinh is preserve_existing: no timing/damage/VFX/CC/target/rebirth/cooldown change, no core. This explicit exception overrides the common minimum.
 
@@ -15,8 +15,19 @@ No player/reward or production writes. Target release uses read-only plan, revie
 |---|---|---|
 |0.1.0|2026-12-05|Define authoritative2s warning/interrupt policy, coordinated native/mode retiming and immutable Z04 exception.|
 |0.2.0|2026-12-05|Implement C295 authoritative warning/interrupt, immutable released hazards and progress restore; record technical evidence and remaining gates.|
+|0.3.0|2026-12-24|Migration 397: enable C295 `cast_policy` on all 16 Arc 1–6 Boss skills (`warning_seconds: 2.0`, `interrupt_recovery: 1.0`, `silence_interrupts: true`, `hp_interrupt_fraction: 0.08`, shorten `charge_duration`/`lock_duration` > `0.5s` to `0.5s`); add `CreepFireCast.is_background_cast()` so released DoT/projectile casts free Boss movement after the 2s windup; systematize 2-channel cadence under `enemy_framework.combat_cadence` (`creep_min_interval_seconds: 0.5`, `creep_skill_gcd_seconds: 1.5`, `boss_skill_gcd_seconds: 1.5`) with `combat_roles.creep.multipliers.attack_speed = 0.4`.|
+|0.3.1|2026-12-24|Migration 398 (release 134): enable C295 `cast_policy` on the 5 active Arc 7 Boss skills (`B02`, `B03`, `B04`, `Z02`, `Z03`), preserving `Z04` (`vermilion_domain`) and basics (`B01`, `Z01`); connect unified `boss_skill_gcd` (`1.5s`) across all Campaign Bosses Arc 1–10 (`_try_start_boss_skill`, `_try_arc7_boss_skill`, `_tick_shared_skills`, `ThienMaCombat`).|
 
 ## Implementation evidence
 
 Source/seed implementation and technical gates: `output/skill-vfx/telegraph-audit-2s/C295_IMPLEMENTATION.md` (workspace-relative). Full-wave Arc5–7:1800 waves, all-mode progress restore, native active/windup restore, Z04 payload/behavior preservation, local rollback-only rehearsal. Remains IN_PROGRESS: full server static growth mismatch, device/crowd visual QA and coordinated rollout. No production/catalog publication.
+
+## Arc 1–7 Boss C295 & Unified `combat_cadence` (Migrations 397–398, release 134)
+
+- **16 Boss skills Arc 1–6** (`fire_meteor`, `fire_formation`, `ice_trinity`, `ice_linglong`, `wood_swamp`, `wood_soul`, `metal_shatter`, `metal_fist`, `earth_stones`, `earth_dragon`, `wraith_volley`, `wraith_binding`, `wraith_calamity`, `wraith_ultimate`) and **5 active Boss skills Arc 7** (`B02 tiger_pounce`, `B03 tiger_roar`, `B04 tiger_bloodline`, `Z02 vermilion_sweep`, `Z03 vermilion_rain`) carry full 10-field `cast_policy` (`version: 1`, `warning_seconds: 2.0`, `interrupt_recovery: 1.0`, `lock_at: "cast_start"`, `cancel_consumes_cooldown: true`, `silence_interrupts: true`, `active_warning_time: 0`, `hp_interrupt_fraction: 0.08`, `projectile_hit_radius: 24`, `projectile_lifetime: 3.0`) across levels `1..5`. Basic attacks (`B01`, `Z01`) and `Z04 vermilion_domain` remain untouched (`preserve_existing`).
+- Unified `boss_skill_gcd_seconds` (`1.5s`) is enforced across all Campaign Bosses **Arc 1–10**: `_try_start_boss_skill` (Arc 1–6), `_try_arc7_boss_skill` (Arc 7), `_tick_shared_skills` for `cast_events` (Arc 8), and `ThienMaCombat.advance`/`begin_skill` for non-basic skills (Arc 9–10).
+- Any `charge_duration` or `lock_duration` `> 0.5s` on those 16 Boss skills is shortened to `0.5s` to avoid double-wait on top of the `2.0s` warning gate.
+- `CreepFireCast.is_background_cast()` (inherited by `EarthBossCast` and `WraithBossCast`) releases the Boss foreground lock once `policy_warning_elapsed >= warning_seconds`, preventing 4–8s caster freezes on released DoTs/projectiles while `boss_skill_gcd_seconds` (`1.5s`) blocks back-to-back Boss skills.
+- Unified cadence lives strictly at `enemy_framework.combat_cadence` (never inside `progression.combat_speed`, which has a strict 5-key whitelist in `progression_rpc.ts`) and is mirrored in both `enemy_catalog_state.metadata.framework` and `game_config.progression.enemy_framework`.
+- Creep 2-channel cadence (`Enemy.gd`): basic `attack_skill` scales naturally with `attack_speed` (`combat_roles.creep.multipliers.attack_speed = 0.4`) floored only by `creep_min_interval_seconds` (`0.5s`), while `shared_skills` (Arc 8–10) and active `Arc*ModeCombat._start()` skills (Arc 1–7) are gated by `can_start_creep_action()` / `commit_creep_action_gcd()` (`creep_skill_gcd_seconds = 1.5s`, also flooring `attack_timer` to `creep_min_interval_seconds`); exempts `death`/`death_commit` triggers and passive/defensive/heal behaviours (`shell_window`, `crystal_shell`, `front_guard`, `heal_allies`, `self_root_heal`, `stone_shell`). Both `creep_action_gcd` and `boss_skill_gcd` persist backward-compatibly in `build_run_state()`/`restore_run_state()` and reset on ObjectPool recycle.
 

@@ -175,3 +175,7 @@ DB configuration change is part of local implementation.
 
 This section supersedes escrow rules for new runs. prepare_combat_items returns pouch.version=2 with a quantity snapshot and leaves inventory unchanged. settle_combat_items retains {run_id,mode,current,events:[{seq,item_id,t_ms}],close}. CAS commits only new validated events together with the acknowledged prefix. Retry the same prefix after timeout. A checkpoint returns {success,closed:false}, close returns inventory too. Forfeit invalidates rewards without inventory changes for v2. Legacy v1 retains escrow and refunds server-recorded remaining counts on abandonment.
 CombatItems.use_item persists before prediction, flush batches dirty events after one real second (minimum three seconds between successful periodic sends under sustained use, close and revive bypass the timer), blocks additional use after five seconds without acknowledgement and waits for revive acknowledgement. Offline use is disabled. Keep journal for recovery. Deploy dual-reader clients before activating v2 on all servers. Never roll back to an escrow-only reader with v2 runs.
+
+## Changelog 3.0.1 (2026-12-23)
+
+Ledger-backed ruins pouches whose run is no longer active, has expired, or has been replaced return ITEM_RUN_INVALID before settlement writes. The existing client recovery forfeits the exact pouch identity; v2 preserves inventory and v1 retains the server-recorded escrow refund. Closed valid receipts still replay. Active ruins settlement retains all existing CAS and ledger guards.

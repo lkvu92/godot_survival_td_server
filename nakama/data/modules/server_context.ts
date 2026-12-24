@@ -285,6 +285,9 @@ const thienDaoStart:nkruntime.RpcFunction=(ctx,logger,nk,payload)=>{
     if(!vip.configured||!Number.isSafeInteger(vip.level)||vip.level<0||vip.level>12)
         return serverFailure('VIP_CONFIG_UNAVAILABLE',503,'VIP configuration unavailable');
     const granted=rules.weekly_attempts.base+rules.weekly_attempts.vip_bonus_by_level[vip.level];
+    const pendingPouches=nk.storageRead([{collection:'player_combat_items',key:'active',userId:ctx.userId}]);
+    if(pendingPouches.length&&pendingPouches[0].value&&pendingPouches[0].value.closed!==true)
+        return JSON.stringify({success:false,code:'POUCH_RECOVERY_REQUIRED',reason:'POUCH_RECOVERY_REQUIRED',message:'Vui lòng đối soát túi vật phẩm trận trước đó.'});
     try {
         let build:any=null;
         try{build=thienDaoBuildCombat(nk,ctx.userId,req.hero_id);}

@@ -743,7 +743,7 @@ function ecRpc(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkruntime.Nakam
             const combatRoles=parseJsonb(roleCfgRow&&roleCfgRow.roles)||{};
             const isBossPreview=row.kind==='boss'||row.balance_profile==='element_boss'||row.role==='boss';
             const roleKey=isBossPreview?'boss':'creep';
-            const roleMults=(combatRoles[roleKey]&&combatRoles[roleKey].multipliers)||(isBossPreview?{hp:10,atk:1,def:0.8,move_speed:0.9,attack_speed:0.75}:{hp:0.6,atk:0.7,def:0.5,move_speed:0.6,attack_speed:0.6});
+            const roleMults=(combatRoles[roleKey]&&combatRoles[roleKey].multipliers)||(isBossPreview?{hp:20,atk:1,def:0.8,move_speed:0.9,attack_speed:0.75}:{hp:0.6,atk:0.6,def:0.5,move_speed:0.6,attack_speed:0.4});
             for(const stat of ['hp','atk','def','move_speed','attack_speed']){
                 if(typeof stats[stat]==='number'&&typeof roleMults[stat]==='number'&&Number.isFinite(roleMults[stat]))stats[stat]=stats[stat]*roleMults[stat];
             }
