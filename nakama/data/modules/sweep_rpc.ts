@@ -53,7 +53,7 @@ function sweepGrade(nk:nkruntime.Nakama,ratio:number,won:boolean=true):string {
 function evaluateStageGradeCriteria(
     gradesConfig: Array<{ grade: string; above: number }>,
     hpRatio: number,
-    itemsUsed: number,
+    reviveUsed: boolean,
     durationMs: number,
     isBossStage: boolean,
     won: boolean
@@ -61,7 +61,7 @@ function evaluateStageGradeCriteria(
     grade: string;
     criteria: {
         hp: { grade: string; passed: boolean; ratio: number };
-        items: { grade: string; passed: boolean; used: number; max_s: number };
+        revive: { grade: string; passed: boolean; used: boolean };
         time: { applicable: boolean; grade: string; passed: boolean; duration_ms: number; max_s_ms: number };
     } | null;
 } {
@@ -72,9 +72,9 @@ function evaluateStageGradeCriteria(
     const hpGrade = hpMatch ? hpMatch.grade : 'D';
     const hpPassed = hpGrade === 'S';
 
-    const safeItems = Math.max(0, Math.floor(Number(itemsUsed) || 0));
-    const itemsGrade = safeItems <= 1 ? 'S' : safeItems === 2 ? 'A' : safeItems === 3 ? 'B' : safeItems === 4 ? 'C' : 'D';
-    const itemsPassed = itemsGrade === 'S';
+    const usedRevive = Boolean(reviveUsed);
+    const reviveGrade = usedRevive ? 'A' : 'S';
+    const revivePassed = !usedRevive;
 
     const safeDuration = Math.max(0, Number(durationMs) || 0);
     const timeGrade = !isBossStage
@@ -90,7 +90,7 @@ function evaluateStageGradeCriteria(
                         : 'D';
     const timePassed = !isBossStage || timeGrade === 'S';
 
-    let worstIdx = Math.max(ORDER.indexOf(hpGrade), ORDER.indexOf(itemsGrade));
+    let worstIdx = Math.max(ORDER.indexOf(hpGrade), ORDER.indexOf(reviveGrade));
     if (isBossStage) {
         worstIdx = Math.max(worstIdx, ORDER.indexOf(timeGrade));
     }
@@ -101,7 +101,7 @@ function evaluateStageGradeCriteria(
         grade: finalGrade,
         criteria: {
             hp: { grade: hpGrade, passed: hpPassed, ratio: hpRatio },
-            items: { grade: itemsGrade, passed: itemsPassed, used: safeItems, max_s: 1 },
+            revive: { grade: reviveGrade, passed: revivePassed, used: usedRevive },
             time: { applicable: isBossStage, grade: timeGrade, passed: timePassed, duration_ms: safeDuration, max_s_ms: 180000 }
         }
     };

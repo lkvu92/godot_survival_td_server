@@ -332,6 +332,71 @@ function v2AdminCheck(ctx: nkruntime.Context): void {
     }
 }
 
+const C295_ARC1_7_BOSS_TYPES = [
+    "fire_meteor", "fire_formation",
+    "ice_trinity", "ice_linglong",
+    "wood_swamp", "wood_soul",
+    "metal_shatter", "metal_fist",
+    "earth_stones", "earth_dragon",
+    "wraith_volley", "wraith_binding", "wraith_calamity", "wraith_ultimate",
+    "tiger_pounce", "tiger_roar", "tiger_bloodline",
+    "vermilion_sweep", "vermilion_rain",
+];
+const C295_ARC1_7_BOSS_TYPES_SQL = C295_ARC1_7_BOSS_TYPES.map((t) => `'${t}'`).join(",");
+
+function v2Round4(n: number): number {
+    return Math.round(n * 10000) / 10000;
+}
+
+function v2ReadGameplayConfig(nk: nkruntime.Nakama): any {
+    const rows = nk.sqlQuery(
+        `SELECT value->'enemy_framework'->'combat_cadence' AS combat_cadence,
+                value->'combat_power'->'regen_cap' AS regen_cap
+         FROM public.game_config WHERE key = 'progression' LIMIT 1`,
+        []
+    );
+    const cc = parseJsonb(rows[0]?.combat_cadence) || {};
+    const regenCapRaw = rows[0]?.regen_cap;
+    const regenCapParsed = typeof regenCapRaw === "number" ? regenCapRaw : Number(regenCapRaw);
+    const skillRows = nk.sqlQuery(
+        `SELECT
+            count(*)::int AS total_count,
+            count(*) FILTER (WHERE (data->'levels'->0->'payload'->'cast_policy'->>'version')::int = 1)::int AS applied_count,
+            (SELECT s2.data->'levels'->0->'payload'->'cast_policy'
+             FROM public.enemy_skill_catalog s2
+             WHERE s2.active AND s2.data->>'executor' = 'enemy_cast'
+               AND (s2.data->'levels'->0->'payload'->>'type') IN (${C295_ARC1_7_BOSS_TYPES_SQL})
+               AND (s2.data->'levels'->0->'payload'->'cast_policy'->>'version')::int = 1
+             ORDER BY s2.id LIMIT 1) AS sample_policy
+         FROM public.enemy_skill_catalog
+         WHERE active AND data->>'executor' = 'enemy_cast'
+           AND (data->'levels'->0->'payload'->>'type') IN (${C295_ARC1_7_BOSS_TYPES_SQL})`,
+        []
+    );
+    const sr = skillRows[0] || {};
+    const sp = parseJsonb(sr.sample_policy) || {};
+    return {
+        combat_cadence: {
+            version: 1,
+            creep_min_interval_seconds: Number.isFinite(Number(cc.creep_min_interval_seconds)) ? Number(cc.creep_min_interval_seconds) : 0.5,
+            creep_skill_gcd_seconds: Number.isFinite(Number(cc.creep_skill_gcd_seconds)) ? Number(cc.creep_skill_gcd_seconds) : 1.5,
+            boss_skill_gcd_seconds: Number.isFinite(Number(cc.boss_skill_gcd_seconds)) ? Number(cc.boss_skill_gcd_seconds) : 1.5,
+        },
+        regen_cap: Number.isFinite(regenCapParsed) ? regenCapParsed : 0.04,
+        boss_c295_policy: {
+            version: 1,
+            warning_seconds: Number.isFinite(Number(sp.warning_seconds)) ? Number(sp.warning_seconds) : 2.0,
+            interrupt_recovery: Number.isFinite(Number(sp.interrupt_recovery)) ? Number(sp.interrupt_recovery) : 1.0,
+            silence_interrupts: sp.silence_interrupts !== undefined ? Boolean(sp.silence_interrupts) : true,
+            hp_interrupt_fraction: Number.isFinite(Number(sp.hp_interrupt_fraction)) ? Number(sp.hp_interrupt_fraction) : 0.08,
+            projectile_hit_radius: Number.isFinite(Number(sp.projectile_hit_radius)) ? Number(sp.projectile_hit_radius) : 24,
+            projectile_lifetime: Number.isFinite(Number(sp.projectile_lifetime)) ? Number(sp.projectile_lifetime) : 3.0,
+            applied_count: Number(sr.applied_count || 0),
+            total_count: Number(sr.total_count || 0),
+        },
+    };
+}
+
 const rpcAdminStatEngineV2Get: nkruntime.RpcFunction = (ctx, _logger, nk, _payload) => {
     v2AdminCheck(ctx);
     const rows = nk.sqlQuery(
@@ -356,6 +421,7 @@ const rpcAdminStatEngineV2Get: nkruntime.RpcFunction = (ctx, _logger, nk, _paylo
             revision: String(r.revision),
             combat_speed: parseJsonb(r.combat_speed) || {},
             stat_engine_v2: parseJsonb(r.stat_engine_v2),
+            gameplay_config: v2ReadGameplayConfig(nk),
             summary: {
                 heroes_v2: Number(r.heroes_v2 || 0),
                 heroes_total: Number(r.heroes_total || 0),
@@ -510,6 +576,75 @@ const rpcAdminStatEngineV2Save: nkruntime.RpcFunction = (ctx, logger, nk, payloa
         next.characters = req.characters;
     }
 
+    let nextCadence: Record<string, number> | null = null;
+    if (req.combat_cadence !== undefined) {
+        const cc = req.combat_cadence;
+        if (!cc || typeof cc !== "object" || Array.isArray(cc) || Number(cc.version) !== 1) {
+            return v2Fail(422, "INVALID_COMBAT_CADENCE", "combat_cadence phải là object với version = 1.");
+        }
+        const cleaned: Record<string, number> = { version: 1 };
+        for (const k of ["creep_min_interval_seconds", "creep_skill_gcd_seconds", "boss_skill_gcd_seconds"]) {
+            const v = Number(cc[k]);
+            if (!Number.isFinite(v) || v < 0 || v > 30) {
+                return v2Fail(422, "INVALID_COMBAT_CADENCE", `Tham số combat_cadence.${k} không hợp lệ (0–30s).`);
+            }
+            cleaned[k] = v2Round4(v);
+        }
+        nextCadence = cleaned;
+    }
+
+    let nextRegenCap: number | null = null;
+    if (req.regen_cap !== undefined) {
+        const v = Number(req.regen_cap);
+        if (!Number.isFinite(v) || v < 0 || v > 0.5) {
+            return v2Fail(422, "INVALID_REGEN_CAP", "regen_cap phải nằm trong khoảng 0–0.5 (0–50%/10s).");
+        }
+        nextRegenCap = v2Round4(v);
+    }
+
+    let nextBossPolicy: Record<string, any> | null = null;
+    if (req.boss_c295_policy !== undefined) {
+        const bp = req.boss_c295_policy;
+        if (!bp || typeof bp !== "object" || Array.isArray(bp)) {
+            return v2Fail(422, "INVALID_BOSS_C295_POLICY", "boss_c295_policy không hợp lệ.");
+        }
+        const warningSeconds = Number(bp.warning_seconds);
+        const interruptRecovery = Number(bp.interrupt_recovery);
+        const hpInterruptFraction = Number(bp.hp_interrupt_fraction);
+        const projectileHitRadius = bp.projectile_hit_radius !== undefined ? Number(bp.projectile_hit_radius) : 24;
+        const projectileLifetime = bp.projectile_lifetime !== undefined ? Number(bp.projectile_lifetime) : 3.0;
+        if (!Number.isFinite(warningSeconds) || warningSeconds < 2 || warningSeconds > 120) {
+            return v2Fail(422, "INVALID_BOSS_C295_POLICY", "warning_seconds phải từ 2 đến 120 giây (chuẩn C295).");
+        }
+        if (!Number.isFinite(interruptRecovery) || interruptRecovery < 0.1 || interruptRecovery > 30) {
+            return v2Fail(422, "INVALID_BOSS_C295_POLICY", "interrupt_recovery phải từ 0.1 đến 30 giây.");
+        }
+        if (typeof bp.silence_interrupts !== "boolean") {
+            return v2Fail(422, "INVALID_BOSS_C295_POLICY", "silence_interrupts phải là boolean.");
+        }
+        if (!Number.isFinite(hpInterruptFraction) || hpInterruptFraction < 0 || hpInterruptFraction > 1) {
+            return v2Fail(422, "INVALID_BOSS_C295_POLICY", "hp_interrupt_fraction phải từ 0 đến 1 (0–100%).");
+        }
+        if (!Number.isFinite(projectileHitRadius) || projectileHitRadius < 1 || projectileHitRadius > 200) {
+            return v2Fail(422, "INVALID_BOSS_C295_POLICY", "projectile_hit_radius phải từ 1 đến 200.");
+        }
+        if (!Number.isFinite(projectileLifetime) || projectileLifetime < 0.1 || projectileLifetime > 120) {
+            return v2Fail(422, "INVALID_BOSS_C295_POLICY", "projectile_lifetime phải từ 0.1 đến 120.");
+        }
+        nextBossPolicy = {
+            version: 1,
+            warning_seconds: v2Round4(warningSeconds),
+            interrupt_recovery: v2Round4(interruptRecovery),
+            lock_at: "cast_start",
+            cancel_consumes_cooldown: true,
+            silence_interrupts: bp.silence_interrupts,
+            active_warning_time: 0,
+            hp_interrupt_fraction: v2Round4(hpInterruptFraction),
+            projectile_hit_radius: v2Round4(projectileHitRadius),
+            projectile_lifetime: v2Round4(projectileLifetime),
+        };
+    }
+
     const updated = nk.sqlQuery(
         `UPDATE public.game_config
          SET value = jsonb_set(value, '{stat_engine_v2}', $2::jsonb, true), updated_at = NOW()
@@ -521,17 +656,112 @@ const rpcAdminStatEngineV2Save: nkruntime.RpcFunction = (ctx, logger, nk, payloa
     if (!updated.length) {
         return v2Fail(409, "REVISION_CONFLICT", "Cấu hình vừa thay đổi trong lúc lưu. Hãy tải lại.");
     }
+
+    if (nextCadence) {
+        const cadenceJson = JSON.stringify(nextCadence);
+        nk.sqlQuery(
+            `UPDATE public.game_config
+             SET value = jsonb_set(value, '{enemy_framework,combat_cadence}', $1::jsonb, true), updated_at = NOW()
+             WHERE key = 'progression'`,
+            [cadenceJson]
+        );
+        nk.sqlQuery(
+            `UPDATE public.enemy_catalog_state
+             SET metadata = jsonb_set(metadata, '{framework,combat_cadence}', $1::jsonb, true), revision = revision + 1
+             WHERE id = 1`,
+            [cadenceJson]
+        );
+        nk.sqlQuery(
+            `UPDATE public.enemy_catalog_releases
+             SET snapshot = jsonb_set(snapshot, '{framework,combat_cadence}', $1::jsonb, true)
+             WHERE version = (SELECT active_release FROM public.enemy_catalog_state WHERE id = 1)`,
+            [cadenceJson]
+        );
+    }
+
+    if (nextRegenCap !== null) {
+        nk.sqlQuery(
+            `UPDATE public.game_config
+             SET value = jsonb_set(value, '{combat_power,regen_cap}', to_jsonb($1::double precision), true), updated_at = NOW()
+             WHERE key = 'progression'`,
+            [nextRegenCap]
+        );
+    }
+
+    if (nextBossPolicy) {
+        const policyJson = JSON.stringify(nextBossPolicy);
+        nk.sqlQuery(
+            `UPDATE public.enemy_skill_catalog s
+             SET data = jsonb_set(
+                   s.data,
+                   '{levels}',
+                   (
+                     SELECT jsonb_agg(
+                       jsonb_set(elem, '{payload,cast_policy}', $1::jsonb, true)
+                       ORDER BY ord
+                     )
+                     FROM jsonb_array_elements(s.data->'levels') WITH ORDINALITY AS t(elem, ord)
+                   ),
+                   true
+                 ),
+                 revision = s.revision + 1,
+                 updated_at = NOW()
+             WHERE s.active
+               AND s.data->>'executor' = 'enemy_cast'
+               AND (s.data->'levels'->0->'payload'->>'type') IN (${C295_ARC1_7_BOSS_TYPES_SQL})`,
+            [policyJson]
+        );
+        const atlasRows = nk.sqlQuery(
+            `SELECT COALESCE(jsonb_object_agg(id, data), '{}'::jsonb) AS atlas
+             FROM public.enemy_skill_catalog
+             WHERE active
+               AND data->>'executor' = 'enemy_cast'
+               AND (data->'levels'->0->'payload'->>'type') IN (${C295_ARC1_7_BOSS_TYPES_SQL})`,
+            []
+        );
+        const atlasJson = JSON.stringify(parseJsonb(atlasRows[0]?.atlas) || {});
+        nk.sqlQuery(
+            `UPDATE public.game_config
+             SET value = jsonb_set(
+                   value,
+                   '{enemy_framework,skill_atlas}',
+                   COALESCE(value->'enemy_framework'->'skill_atlas', '{}'::jsonb) || $1::jsonb,
+                   true
+                 ),
+                 updated_at = NOW()
+             WHERE key = 'progression'`,
+            [atlasJson]
+        );
+        nk.sqlQuery(
+            `UPDATE public.enemy_catalog_releases
+             SET snapshot = jsonb_set(
+                   snapshot,
+                   '{framework,skill_atlas}',
+                   COALESCE(snapshot->'framework'->'skill_atlas', '{}'::jsonb) || $1::jsonb,
+                   true
+                 )
+             WHERE version = (SELECT active_release FROM public.enemy_catalog_state WHERE id = 1)`,
+            [atlasJson]
+        );
+    }
+
     logger.info(JSON.stringify({
         event: "stat_engine_v2.admin.saved",
         actor: ctx.userId || "admin",
         reason,
         revision: String(updated[0].rev),
+        gameplay_updated: {
+            combat_cadence: Boolean(nextCadence),
+            regen_cap: nextRegenCap !== null,
+            boss_c295_policy: Boolean(nextBossPolicy),
+        },
     }));
     return JSON.stringify({
         success: true,
         data: {
             revision: String(updated[0].rev),
             stat_engine_v2: parseJsonb(updated[0].v2),
+            gameplay_config: v2ReadGameplayConfig(nk),
         },
     });
 };

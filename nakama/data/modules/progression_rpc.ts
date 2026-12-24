@@ -4583,12 +4583,12 @@ function prepareStageSettlement(ctx:nkruntime.Context,nk:nkruntime.Nakama,payloa
     const profile = progressionObject(profileObject.value);
     if (typeof sweepReconcileStageGrades === "function") sweepReconcileStageGrades(profile);
     const isBossStage = Boolean(frozen ? frozen.is_boss : stageRows[0]?.is_boss);
-    const itemsUsed = won ? combatPouchUsedCount(nk, ctx.userId, runId) : 0;
+    const reviveUsed = won && Number(run.item_revives || 0) > 0;
     const totalRunDurationMs = Math.max(0, settlementNow - Number(run.started_at_ms || settlementNow));
     const rawBossWaveMs = req.boss_wave_duration_ms;
     const bossWaveDurationMs = (typeof rawBossWaveMs === "number" && Number.isSafeInteger(rawBossWaveMs) && rawBossWaveMs >= 0 && rawBossWaveMs <= 14400000) ? rawBossWaveMs : totalRunDurationMs;
     const gradesConfig = frozen ? frozen.grades : sweepConfig(nk).grades;
-    const gradeEval = evaluateStageGradeCriteria(gradesConfig, Number(req.objective_hp_ratio), itemsUsed, bossWaveDurationMs, isBossStage, won);
+    const gradeEval = evaluateStageGradeCriteria(gradesConfig, Number(req.objective_hp_ratio), reviveUsed, bossWaveDurationMs, isBossStage, won);
     const grade = gradeEval.grade;
     if(won) sweepSetBest(profile,stageId,difficultyId,grade);
     delete profile.activity;

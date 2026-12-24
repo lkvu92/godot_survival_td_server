@@ -1172,13 +1172,6 @@ function combatPouchReady(nk: nkruntime.Nakama, userId: string, runId: string, a
     return rows.length===1 && rows[0].value.run_id===runId && rows[0].value.closed===true
         && (rows[0].value.valid===true || allowForfeited);
 }
-function combatPouchUsedCount(nk: nkruntime.Nakama, userId: string, runId: string): number {
-    const rows=nk.storageRead([{collection:"player_combat_items",key:"active",userId}]);
-    if (rows.length===1 && rows[0].value?.run_id===runId && rows[0].value?.closed===true && Array.isArray(rows[0].value.events)) {
-        return rows[0].value.events.length;
-    }
-    return 0;
-}
 const prepareCombatItems: nkruntime.RpcFunction = (ctx,_logger,nk,payload): string => {
     let runId:any="", mode:any="";
     try {
