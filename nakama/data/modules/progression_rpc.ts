@@ -3395,11 +3395,20 @@ function combatProgressionAdvance(input:unknown,stateInput:unknown,awardInput:un
 }
 function economyCampaignBoostInputs(input:unknown):Record<string,unknown> {
     const raw=input===undefined?{}:economyHeroObject(input),boosts:Record<string,unknown>={};
-    economyHeroKeys(raw,Object.keys(raw).filter(key=>key==='exp'||key==='gold'));
+    economyHeroKeys(raw,Object.keys(raw).filter(key=>key==='exp'||key==='gold'||key==='privilege_card'));
     for(const key of ['exp','gold']){
         if(raw[key]===undefined||raw[key]===null){boosts[key]=null;continue;}
         const value=economyHeroObject(raw[key]);economyHeroKeys(value,['multiplier','expires_at_ms']);
         boosts[key]={multiplier:economyCampaignNumber(value.multiplier,1,5),expires_at_ms:economyCampaignNumber(value.expires_at_ms,0,Number.MAX_SAFE_INTEGER,true)};
+    }
+    if(raw.privilege_card!==undefined&&raw.privilege_card!==null){
+        const priv=economyHeroObject(raw.privilege_card);
+        economyHeroKeys(priv,['expires_at_ms','gold_bonus','exp_bonus']);
+        boosts.privilege_card={
+            expires_at_ms:economyCampaignNumber(priv.expires_at_ms,0,Number.MAX_SAFE_INTEGER,true),
+            gold_bonus:economyCampaignNumber(priv.gold_bonus===undefined?0.2:priv.gold_bonus,0,2),
+            exp_bonus:economyCampaignNumber(priv.exp_bonus===undefined?0.1:priv.exp_bonus,0,2),
+        };
     }
     return boosts;
 }
@@ -3918,8 +3927,15 @@ function progressionGameplayBoostMultiplier(profile: any, resource: string, now:
     const boost = progressionObject(boosts[resource]);
     const expiry = Number(boost.expires_at_ms || 0);
     const multiplier = Number(boost.multiplier || 1);
-    if (expiry <= now || !Number.isFinite(multiplier) || multiplier < 1 || multiplier > 5) return 1;
-    return multiplier;
+    let total = (expiry > now && Number.isFinite(multiplier) && multiplier >= 1 && multiplier <= 5) ? multiplier : 1;
+    const priv = progressionObject(boosts.privilege_card);
+    if (Number(priv.expires_at_ms || 0) > now) {
+        const rawBonus = resource === 'gold' ? Number(priv.gold_bonus ?? 0.2) : (resource === 'exp' ? Number(priv.exp_bonus ?? 0.1) : 0);
+        if (Number.isFinite(rawBonus) && rawBonus > 0 && rawBonus <= 2) {
+            total = Math.min(5, Number((total + rawBonus).toFixed(4)));
+        }
+    }
+    return total;
 }
 
 function progressionServerExpBps(nk:nkruntime.Nakama):number {
@@ -4829,6 +4845,40 @@ const awardStageProgression:nkruntime.RpcFunction=(ctx,_logger,nk,payload):strin
             info.avatarUrl,
             String(plan.runLeaderboard?.hero_id||'')
         );
+    }
+    if(plan.writes.length&&typeof recordStageEndTelemetry==='function'){
+        try{
+            const parsedResp=JSON.parse(plan.response||'{}');
+            if(parsedResp&&parsedResp.success===true){
+                const runWrite=plan.writes.find(w=>w.collection==='player_stage_runs');
+                const runVal:any=runWrite?runWrite.value:{};
+                const profWrite=plan.writes.find(w=>w.collection==='player_profiles');
+                const profVal:any=profWrite?profWrite.value:{};
+                const stageId=String(plan.runLeaderboard?.stage_id||runVal.stage_id||'');
+                const arcRows=stageId?nk.sqlQuery('SELECT arc_id FROM game_stages WHERE id=$1',[stageId]):[];
+                const won=Boolean(plan.runLeaderboard?plan.runLeaderboard.won:runVal.won===true);
+                const durSec=Math.max(0,Math.round((Number(runVal.settled_at_ms||Date.now())-Number(runVal.started_at_ms||Date.now()))/1000));
+                const newLv=Math.max(1,Number(profVal.level||1));
+                const prevLv=Math.max(1,newLv-(Number(parsedResp.profile?.levels_gained||0)));
+                const cp=typeof extractCombatPowerScore==='function'?extractCombatPowerScore(profVal.combat_power):0;
+                recordStageEndTelemetry(nk,_logger,ctx.userId,{
+                    won,
+                    runId:String(runVal.run_id||''),
+                    arcId:arcRows.length?String(arcRows[0].arc_id||''):'',
+                    stageId,
+                    difficultyId:String(plan.runLeaderboard?.difficulty_id||runVal.difficulty_id||''),
+                    heroId:String(plan.runLeaderboard?.hero_id||runVal.hero_id||''),
+                    durationSec:durSec,
+                    failWave:Number(plan.runLeaderboard?.wave_reached||0),
+                    combatPower:cp,
+                    recommendedPower:Number(runVal.recommended_power||0),
+                    grade:String(parsedResp.grade||''),
+                    failReason:won?'':'defeat',
+                    oldLevel:prevLv,
+                    newLevel:newLv,
+                });
+            }
+        }catch(_telErr){}
     }
     return plan.response;
 };

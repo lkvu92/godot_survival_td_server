@@ -71,6 +71,26 @@ function afterSingleLogin(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: 
     } catch (error) {
         logger.warn("Login change push failed; reconnect/RPC guards remain authoritative");
     }
+    if (typeof recordTelemetryEvent === "function") {
+        const acct = (request && request.account) || {};
+        const method = acct.google_id || (acct.vars && acct.vars.c232_google_email) ? "google"
+            : acct.email ? "email"
+            : acct.id ? "device" : "custom";
+        const isNewUser = Boolean(_session && _session.created === true);
+        if (isNewUser) {
+            recordTelemetryEvent(nk, logger, {
+                eventName: "auth_register",
+                userId: ctx.userId,
+                eventKey: "auth_register:" + ctx.userId,
+                props: { method, is_new_user: true },
+            });
+        }
+        recordTelemetryEvent(nk, logger, {
+            eventName: "auth_login",
+            userId: ctx.userId,
+            props: { method, is_new_user: isNewUser },
+        });
+    }
 }
 
 function requireCurrentLogin(ctx: nkruntime.Context, nk: nkruntime.Nakama, buildRequest?: string): string | null {

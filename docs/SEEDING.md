@@ -123,3 +123,20 @@ never implicitly published by deploy. A missing/invalid `tower_sweep` or
 ## Campaign gold publication on Develop
 
 For the C144 v1.6.3 gold update, use `node tools/publish_campaign_gold_dev.cjs --check`, then `--apply` and `--verify`. This guarded Develop transaction backs up the 300 stage-mode gold values, changes only their completion gold and publishes the next config revision from the active snapshot. Arc 8–10 inherit the corresponding Arc 7 gold in their generators.
+
+## Standardized Baseline v1 & Snapshot CLI (preferred for new DBs)
+
+For fresh environments (Dev / Staging / Production / CI) and future schema/data snapshots, use `server/tools/db_lifecycle.py` (see [server/db/README.md](file:///e:/LKVU/survival_td_godot/server/db/README.md) and [DB_BASELINE_V1_ACCEPTANCE.md](reports/DB_BASELINE_V1_ACCEPTANCE.md)):
+
+```powershell
+# 1. Scaffold a new migration for schema changes
+.\server\tools\db.ps1 new-migration <ten_thay_doi>
+
+# 2. Refresh clean init data (version = 1, excludes logs/payments/TEST_* giftcodes)
+.\server\tools\db.ps1 snapshot-init --source-container ttl-data-dev-postgres-1 --source-db nakama
+
+# 3. Full isolated Docker E2E verification (migrate -> diff-schema -> seed -> diff-data -> create/release server)
+.\server\tools\db.ps1 verify-e2e
+```
+
+On Production, run `./server/tools/db.sh seed --container <pg> --db <db>` **without** `--with-test-users` so only `01_game_catalog.sql` and `02_users_admin.sql` are loaded.

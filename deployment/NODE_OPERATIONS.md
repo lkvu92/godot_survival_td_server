@@ -79,3 +79,36 @@ C274 v1.2 callback cutover: deploy gateway proxy support first. Configure AdMob 
 Internal verifier-to-Nakama and identity-to-Nakama stay node-local. Keep shared DB/session/identity/outbox/verifier/recovery credentials consistent. `PURCHASE_RECOVERY_ENABLED=false` or a missing recovery encryption key means payment recovery is not ready; routing alone does not enable purchase delivery. Never generate/change an existing recovery key blindly. Provider-console changes and actual signed delivery require separate rollout validation.
 
 Before callback gateway deployment, rebuild readiness and install the new Nginx `/callback-health/verifier` location on both nodes (`nginx -t` before reload). This endpoint combines node readiness and verifier health without adding a verifier dependency to normal game readiness. Gateway cannot use a node for callbacks until this endpoint returns 200.
+
+## Dựng database mới từ đầu (Baseline v1 & Init Data sạch)
+
+Khi triển khai cụm PostgreSQL 16 mới cho Staging hoặc Production (hoặc nghiệm thu định kỳ trên CI), **không** chạy tay thư mục `server/migrations/` lịch sử. Sử dụng quy trình chuẩn hóa `server/db/` qua `server/tools/db.sh` (Windows: `server/tools/db.ps1`; chi tiết xem [server/db/README.md](../db/README.md)):
+
+```bash
+# 1. Áp dụng roles, extensions, Nakama native migrate up, baseline v1 schema, partitions động, grants và hàm bootstrap_game_server
+./server/tools/db.sh migrate \
+  --container <pg-container> \
+  --db <db-name> \
+  --pg-password '<owner-password>' \
+  --runtime-password '<ttl_game_runtime-password>'
+
+# 2. Nạp init data sạch (version = 1, không log/payment cũ). KHÔNG truyền --with-test-users trên Production!
+./server/tools/db.sh seed --container <pg-container> --db <db-name>
+# (Chỉ Staging/Dev/CI mới thêm: --with-test-users)
+
+# 3. Đặt mật khẩu mạnh cho các login role còn lại (ttl_log_compactor, ttl_log_exporter, ttl_log_query)
+#    và đổi mật khẩu Nakama Console admin + Game Admin ngay sau lần đăng nhập đầu tiên.
+
+# 4. Khởi động node với DB_SCHEMA_BOOTSTRAP_ENABLED=false, MULTI_SERVER_ENABLED=true, POSTGRES_USER=ttl_game_runtime.
+
+# 5. Mở máy chủ đầu tiên (s0001, ...) qua endpoint admin_server_create -> admin_server_enable.
+#    Hai RPC này tự động gọi public.bootstrap_game_server(server_id, generation, release_at) để tạo:
+#    dict_scope, 7 bảng leaderboard, thien_dao_boss_instances, server_weekly_periods
+#    và đồng bộ ngày sự kiện/điểm danh (open_day = 1) khớp 00:00:00+07:00 ngày release.
+```
+
+Trước mỗi đợt release có thay đổi schema (`db.sh new-migration`) hoặc cập nhật balance (`db.sh snapshot-init`), bắt buộc chạy nghiệm thu toàn trình:
+
+```bash
+./server/tools/db.sh verify-e2e
+```

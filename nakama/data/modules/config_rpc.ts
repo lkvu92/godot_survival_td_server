@@ -765,6 +765,12 @@ function validateReleaseSnapshot(nk:nkruntime.Nakama,snapshot:any):string|null {
     if (typeof snapshot.system.ads_enabled !== "boolean" || typeof snapshot.system.payment_enabled !== "boolean") {
         return JSON.stringify({status: "error", code: 422, message: "Missing or invalid monetization flags"});
     }
+    if (snapshot.system.bonus_pct !== undefined) {
+        const bp = Number(snapshot.system.bonus_pct);
+        if (!Number.isSafeInteger(bp) || bp < 0 || bp > 500) {
+            return JSON.stringify({ status: "error", code: 422, message: "Invalid system.bonus_pct (integer 0..500 required)" });
+        }
+    }
     if (!/^\d+\.\d+\.\d+$/.test(minVersion) || !/^\d+\.\d+\.\d+$/.test(latestVersion) || compareVersions(minVersion, latestVersion) > 0) {
         return JSON.stringify({ status: "error", code: 422, message: "Invalid app-version settings" });
     }
@@ -830,6 +836,12 @@ function rpcAdminConfigUpdate(ctx: nkruntime.Context, _l: nkruntime.Logger, nk: 
     for (const item of items) {
         if (!item.module || !item.key || item.value === undefined) {
             return JSON.stringify({ success: false, status: 'error', code: 400, message: 'Module, key and value are required' });
+        }
+        if (String(item.module) === 'system' && String(item.key) === 'bonus_pct') {
+            const bp = Number(item.value);
+            if (!Number.isSafeInteger(bp) || bp < 0 || bp > 500) {
+                return JSON.stringify({ success: false, status: 'error', code: 422, message: 'system.bonus_pct phải là số nguyên từ 0 đến 500' });
+            }
         }
         const valStr = typeof item.value === 'object' ? JSON.stringify(item.value) : String(item.value);
         let valType = String(item.value_type || '');

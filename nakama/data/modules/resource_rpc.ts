@@ -2243,8 +2243,38 @@ function economyCampaignCommitStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,pa
         if(winner&&winner.prior!==null)return winner.prior;
         throw error;
     }
-    return economyMatchStartCommit(ctx,nk,p.request,p.snapshot,String(p.snapshot.rule_version),ttlSeconds,
+    const startedRaw=economyMatchStartCommit(ctx,nk,p.request,p.snapshot,String(p.snapshot.rule_version),ttlSeconds,
         p.profile.version as string,p.profile.value,p.trusted?plan.response:JSON.parse(plan.response),p.run.version as string,p.run.value,eventPlans,p.trusted===true);
+    if(typeof recordTelemetryEvent==='function'){
+        try{
+            const started=JSON.parse(startedRaw||'{}');
+            if(started&&started.success===true){
+                const cmd:any=(p.request&&p.request.command)||{};
+                const runVal:any=(p.run&&p.run.value)||{};
+                const profVal:any=(p.profile&&p.profile.value)||{};
+                const stageId=String(cmd.stage_id||runVal.stage_id||'');
+                const matchKey=String(started.match_session_id||started.run_id||runVal.run_id||'');
+                const arcRows=stageId?nk.sqlQuery('SELECT arc_id FROM game_stages WHERE id=$1',[stageId]):[];
+                const cp=Number(profVal?.combat_power?.total||profVal?.combat_power||0);
+                recordTelemetryEvent(nk,null,{
+                    eventName:'stage_start',
+                    userId:ctx.userId,
+                    releaseId:String((p.snapshot as any)?.release_id||''),
+                    eventKey:matchKey?'stage_start:'+matchKey:undefined,
+                    props:{
+                        arc_id:arcRows.length?String(arcRows[0].arc_id||''):'',
+                        stage_id:stageId,
+                        difficulty:String(cmd.difficulty_id||runVal.difficulty_id||''),
+                        hero_id:String(cmd.hero_id||runVal.hero_id||profVal.selected_hero_id||''),
+                        combat_power:Number.isFinite(cp)?Math.round(cp):0,
+                        recommended_power:Number(runVal.recommended_power||0),
+                        match_id:matchKey,
+                    },
+                });
+            }
+        }catch(_telErr){}
+    }
+    return startedRaw;
 }
 interface EconomyCampaignSettlementPlan {
     response:string;
@@ -2400,6 +2430,40 @@ function economyCampaignCommitSettlement(ctx:nkruntime.Context,nk:nkruntime.Naka
             );
         }
     }
+    if(typeof recordStageEndTelemetry==='function'){
+        try{
+            const rep:any=(prepared.request&&prepared.request.report)||{};
+            const runWrite=prepared.extraWrites.find(row=>row.collection==='player_stage_runs');
+            const runVal:any=runWrite?runWrite.value:{};
+            const profVal:any=prepared.profile.value||{};
+            const stageId=String(rep.stage_id||runVal.stage_id||'');
+            const arcRows=stageId?nk.sqlQuery('SELECT arc_id FROM game_stages WHERE id=$1',[stageId]):[];
+            const parsedResp=JSON.parse(plan.response||'{}');
+            const won=Boolean(prepared.runLeaderboard?prepared.runLeaderboard.won:runVal.won===true);
+            const durSec=Math.max(0,Math.round((Number(runVal.settled_at_ms||Date.now())-Number(runVal.started_at_ms||Date.now()))/1000));
+            const snapHero:any=prepared.request?.snapshot?.hero_inputs||{};
+            const oldLv=Math.max(1,Number(snapHero.user_level||profVal.level||1));
+            const newLv=Math.max(1,Number(profVal.level||1));
+            const cpScore=typeof extractCombatPowerScore==='function'?extractCombatPowerScore(computedPower||profVal.combat_power):0;
+            recordStageEndTelemetry(nk,null,ctx.userId,{
+                won,
+                matchId:String(prepared.request.matchId||''),
+                runId:String(rep.run_id||runVal.run_id||''),
+                arcId:arcRows.length?String(arcRows[0].arc_id||''):'',
+                stageId,
+                difficultyId:String(rep.difficulty_id||runVal.difficulty_id||''),
+                heroId:String(prepared.runLeaderboard?.hero_id||runVal.hero_id||rep.hero_id||''),
+                durationSec:durSec,
+                failWave:Number(rep.wave_reached||prepared.runLeaderboard?.wave_reached||0),
+                combatPower:cpScore,
+                recommendedPower:Number(runVal.recommended_power||0),
+                grade:String(parsedResp.grade||''),
+                failReason:won?'':String(rep.fail_reason||verdict||'defeat'),
+                oldLevel:oldLv,
+                newLevel:newLv,
+            });
+        }catch(_telErr){}
+    }
     return committed;
 }
 const startStage:nkruntime.RpcFunction=(ctx,_logger,nk,payload):string=>{
@@ -2407,6 +2471,38 @@ const startStage:nkruntime.RpcFunction=(ctx,_logger,nk,payload):string=>{
     const plan=prepareStageStart(ctx,nk,payload);
     if(plan.writes.length) nk.storageWrite(plan.writes);
     for(const observation of plan.observations) eventRecord(nk,ctx.userId,observation.type,observation.amount,observation.context,observation.ref_id);
+    if(typeof recordTelemetryEvent==='function'){
+        try{
+            const resp=JSON.parse(plan.response||'{}');
+            if(resp&&resp.success===true&&resp.run_id){
+                const req=JSON.parse(payload||'{}');
+                const stageId=String(req.stage_id||'');
+                if(stageId&&stageId!=='stage_0_admin_test'&&stageId!=='stage_0_admin_performance'){
+                    const runWrite=plan.writes.find(w=>w.collection==='player_stage_runs');
+                    const runVal:any=runWrite?runWrite.value:{};
+                    const profWrite=plan.writes.find(w=>w.collection==='player_profiles');
+                    const profVal:any=profWrite?profWrite.value:{};
+                    const arcRows=nk.sqlQuery('SELECT arc_id FROM game_stages WHERE id=$1',[stageId]);
+                    const arcId=arcRows.length?String(arcRows[0].arc_id||''):'';
+                    const cp=Number(profVal?.combat_power?.total||profVal?.combat_power||0);
+                    recordTelemetryEvent(nk,_logger,{
+                        eventName:'stage_start',
+                        userId:ctx.userId,
+                        eventKey:'stage_start:'+String(resp.run_id),
+                        props:{
+                            arc_id:arcId,
+                            stage_id:stageId,
+                            difficulty:String(req.level_id||runVal.difficulty_id||''),
+                            hero_id:String(req.hero_id||runVal.hero_id||profVal.selected_hero_id||''),
+                            combat_power:Number.isFinite(cp)?Math.round(cp):0,
+                            recommended_power:Number(runVal.recommended_power||0),
+                            match_id:String(resp.run_id),
+                        },
+                    });
+                }
+            }
+        }catch(_telErr){}
+    }
     return plan.response;
 };
 

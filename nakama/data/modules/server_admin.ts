@@ -393,7 +393,15 @@ function serverAdminHandler(action: string): nkruntime.RpcFunction {
                 }
                 return serverFailure('SERVER_EXISTS',409,'Server ID or request ID already exists');
             }
-            return JSON.stringify({success:true,server:rows[0],replayed:false});
+            return JSON.stringify({success:true,server:rows[0],replayed:false,bootstrap:(() => {
+                try {
+                    const b = nk.sqlQuery('SELECT public.bootstrap_game_server($1,1,$2::TIMESTAMPTZ) AS result',[req.server_id,req.opens_at]);
+                    return b.length ? parseJsonb(b[0].result) : null;
+                } catch (err) {
+                    _logger.warn('bootstrap_game_server failed during create for %s: %s', req.server_id, String(err));
+                    return null;
+                }
+            })()});
         }
         if(!Number.isSafeInteger(req.expected_revision)||req.expected_revision<1)return serverFailure('REVISION_REQUIRED',400,'Expected revision required');
         const opRequestId=typeof req.request_id==='string'&&/^[a-zA-Z0-9_-]{8,100}$/.test(req.request_id)?req.request_id:`${action}:${req.server_id}:rev${req.expected_revision}`;
@@ -454,7 +462,15 @@ function serverAdminHandler(action: string): nkruntime.RpcFunction {
               SELECT log_economy.record_admin_audit($3::text,'server',c.server_id,c.server_id,'server_enable',$4,$5,
                 (SELECT to_jsonb(p) FROM prev p),to_jsonb(c)) FROM changed c
             ) SELECT * FROM changed`,[req.server_id,req.expected_revision,ctx.userId,req.reason.trim(),opRequestId]);
-            return rows.length?JSON.stringify({success:true,server:rows[0]}):serverFailure('REVISION_OR_STATE_CONFLICT',409,'Server state, config or drain check failed');
+            if(!rows.length)return serverFailure('REVISION_OR_STATE_CONFLICT',409,'Server state, config or drain check failed');
+            let bootstrap:any=null;
+            try {
+                const b=nk.sqlQuery('SELECT public.bootstrap_game_server($1,$2::INT,NOW()) AS result',[req.server_id,Number(rows[0].generation||1)]);
+                bootstrap=b.length?parseJsonb(b[0].result):null;
+            } catch (err) {
+                _logger.warn('bootstrap_game_server failed during enable for %s: %s', req.server_id, String(err));
+            }
+            return JSON.stringify({success:true,server:rows[0],bootstrap});
         }
         if(action==='update') {
             if(typeof req.display_name!=='string'||!req.display_name.trim()||req.display_name.length>100||typeof req.allow_new_characters!=='boolean'

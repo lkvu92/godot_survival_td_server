@@ -1,0 +1,229 @@
+{
+  "started_at": "2026-12-25T10:19:46.660522+00:00",
+  "server_id_tested": "s0001",
+  "steps": {
+    "postgres_start": "OK",
+    "migrate": "OK",
+    "diff_schema": {
+      "ok": true,
+      "summary": {
+        "tables": {
+          "ref": 210,
+          "target": 210,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        },
+        "columns": {
+          "ref": 1719,
+          "target": 1719,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        },
+        "constraints": {
+          "ref": 727,
+          "target": 727,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        },
+        "indexes": {
+          "ref": 365,
+          "target": 365,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        },
+        "views": {
+          "ref": 12,
+          "target": 12,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        },
+        "functions": {
+          "ref": 252,
+          "target": 252,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        },
+        "triggers": {
+          "ref": 50,
+          "target": 50,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        },
+        "extensions": {
+          "ref": 2,
+          "target": 2,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        }
+      },
+      "diffs": {}
+    },
+    "diff_data": {
+      "ok": true,
+      "catalog_diffs": [],
+      "excluded_non_empty": [],
+      "version_checks": {
+        "remote_config_releases_count": 1,
+        "remote_config_version": 1,
+        "enemy_catalog_releases_count": 1,
+        "enemy_catalog_active": 1,
+        "enemy_catalog_revision": 1,
+        "content_release_count": 1,
+        "content_release_active": "rel_1_1_2b938299",
+        "static_catalog_version": 1,
+        "gift_codes_count": 2,
+        "test_gift_codes_count": 0
+      },
+      "catalog_tables_checked": 52,
+      "excluded_tables_checked": 143
+    },
+    "nakama_start": "OK",
+    "server_bootstrap_db": {
+      "server": {
+        "status": "open",
+        "generation": 1,
+        "config_version": 1,
+        "opens_at": "2026-12-25T10:21:03.79162+00:00"
+      },
+      "leaderboards": [
+        "s0001:g1:best_wave",
+        "s0001:g1:campaign_stage",
+        "s0001:g1:combat_power_v2",
+        "s0001:g1:cultivation_realm",
+        "s0001:g1:enlightenment",
+        "s0001:g1:most_kills",
+        "s0001:g1:total_wins"
+      ],
+      "dict_scopes": [
+        "s0001:g1"
+      ],
+      "thien_dao_boss": [
+        {
+          "season_id": "season_1",
+          "boss_id": "thien_dao_ha_gioi",
+          "status": "active",
+          "hp": 500000000,
+          "max_hp": 500000000,
+          "config_version": 1
+        }
+      ],
+      "weekly_periods": [
+        {
+          "period_id": 1797811200,
+          "status": "open",
+          "starts_at": "2026-12-21T00:00:00+00:00",
+          "closes_at": "2026-12-28T00:00:00+00:00",
+          "in_window": true
+        }
+      ],
+      "audit_actions": [
+        "create",
+        "enable"
+      ]
+    },
+    "player_rpcs": {
+      "create_character": {
+        "http": 200,
+        "success": true,
+        "created": true
+      },
+      "enter_server": {
+        "http": 200,
+        "success": true
+      },
+      "get_config_bootstrap": {
+        "http": 200,
+        "status": "ok",
+        "config_version": 1,
+        "release_id": "rel_1_1_2b938299"
+      },
+      "load_player_profile": {
+        "http": 200,
+        "has_profile": true,
+        "heroes_count": 5,
+        "config_version": 1,
+        "daily_rewards_date": "2026-12-25"
+      },
+      "daily_checkin_status": {
+        "http": 200,
+        "success": true,
+        "active": true,
+        "vn_today": "2026-12-25",
+        "campaign_id": "server_month_1_v1",
+        "today_day": 1,
+        "started_at_vn": "2026-12-25T00:00:00+07:00",
+        "duration_days": 30,
+        "ends_at_vn": "2027-01-24T00:00:00+07:00"
+      },
+      "event_list": {
+        "http": 200,
+        "success": true,
+        "active_count": 7,
+        "upcoming_count": 0,
+        "config_version": 1,
+        "active_events": [
+          {
+            "event_id": "weekly_element_upgrade_v1",
+            "starts_at_ms": 1798131600000,
+            "ends_at_ms": 1798390740000,
+            "starts_vn": "2026-12-25 00:00",
+            "ends_vn": "2026-12-27 23:59"
+          },
+          {
+            "event_id": "weekly_talisman_enhance_v1",
+            "starts_at_ms": 1798131600000,
+            "ends_at_ms": 1798390740000,
+            "starts_vn": "2026-12-25 00:00",
+            "ends_vn": "2026-12-27 23:59"
+          },
+          {
+            "event_id": "daily_assigned_stage",
+            "starts_at_ms": 1798131600000,
+            "ends_at_ms": 1798218000000,
+            "starts_vn": "2026-12-25 00:00",
+            "ends_vn": "2026-12-26 00:00"
+          },
+          {
+            "event_id": "weekly_rune_hunt_v1",
+            "starts_at_ms": 1798045200000,
+            "ends_at_ms": 1798390740000,
+            "starts_vn": "2026-12-24 00:00",
+            "ends_vn": "2026-12-27 23:59"
+          },
+          {
+            "event_id": "weekly_adventurer_v1",
+            "starts_at_ms": 1797786000000,
+            "ends_at_ms": 1798390740000,
+            "starts_vn": "2026-12-21 00:00",
+            "ends_vn": "2026-12-27 23:59"
+          },
+          {
+            "event_id": "weekly_profile_v1",
+            "starts_at_ms": 1797786000000,
+            "ends_at_ms": 1798390740000,
+            "starts_vn": "2026-12-21 00:00",
+            "ends_vn": "2026-12-27 23:59"
+          },
+          {
+            "event_id": "weekly_ruins_clear",
+            "starts_at_ms": 1797786000000,
+            "ends_at_ms": 1798390800000,
+            "starts_vn": "2026-12-21 00:00",
+            "ends_vn": "2026-12-28 00:00"
+          }
+        ],
+        "upcoming_events": []
+      }
+    }
+  },
+  "ok": true,
+  "finished_at": "2026-12-25T10:21:05.461140+00:00"
+}

@@ -2145,7 +2145,15 @@ function serverAdminHandler(action) {
         }
         return serverFailure("SERVER_EXISTS", 409, "Server ID or request ID already exists");
       }
-      return JSON.stringify({ success: true, server: rows[0], replayed: false });
+      return JSON.stringify({ success: true, server: rows[0], replayed: false, bootstrap: (() => {
+        try {
+          const b = nk.sqlQuery("SELECT public.bootstrap_game_server($1,1,$2::TIMESTAMPTZ) AS result", [req.server_id, req.opens_at]);
+          return b.length ? parseJsonb(b[0].result) : null;
+        } catch (err) {
+          _logger.warn("bootstrap_game_server failed during create for %s: %s", req.server_id, String(err));
+          return null;
+        }
+      })() });
     }
     if (!Number.isSafeInteger(req.expected_revision) || req.expected_revision < 1) return serverFailure("REVISION_REQUIRED", 400, "Expected revision required");
     const opRequestId = typeof req.request_id === "string" && /^[a-zA-Z0-9_-]{8,100}$/.test(req.request_id) ? req.request_id : `${action}:${req.server_id}:rev${req.expected_revision}`;
@@ -2206,7 +2214,15 @@ function serverAdminHandler(action) {
               SELECT log_economy.record_admin_audit($3::text,'server',c.server_id,c.server_id,'server_enable',$4,$5,
                 (SELECT to_jsonb(p) FROM prev p),to_jsonb(c)) FROM changed c
             ) SELECT * FROM changed`, [req.server_id, req.expected_revision, ctx.userId, req.reason.trim(), opRequestId]);
-      return rows.length ? JSON.stringify({ success: true, server: rows[0] }) : serverFailure("REVISION_OR_STATE_CONFLICT", 409, "Server state, config or drain check failed");
+      if (!rows.length) return serverFailure("REVISION_OR_STATE_CONFLICT", 409, "Server state, config or drain check failed");
+      let bootstrap = null;
+      try {
+        const b = nk.sqlQuery("SELECT public.bootstrap_game_server($1,$2::INT,NOW()) AS result", [req.server_id, Number(rows[0].generation || 1)]);
+        bootstrap = b.length ? parseJsonb(b[0].result) : null;
+      } catch (err) {
+        _logger.warn("bootstrap_game_server failed during enable for %s: %s", req.server_id, String(err));
+      }
+      return JSON.stringify({ success: true, server: rows[0], bootstrap });
     }
     if (action === "update") {
       if (typeof req.display_name !== "string" || !req.display_name.trim() || req.display_name.length > 100 || typeof req.allow_new_characters !== "boolean" || typeof req.opens_at !== "string" || !Number.isFinite(Date.parse(req.opens_at))) return serverFailure("INVALID_UPDATE", 400, "Name, opening time and admission flag required");
@@ -4435,6 +4451,155 @@ function c310HistoricalAuditEntry(row, comparison) {
   };
 }
 
+const TELEMETRY_PII_PATTERN = /(email|phone|token|password|passwd|secret|address|real_name|full_name|cccd|cmnd|receipt|ip_addr|remote_ip|authorization|cookie)/i;
+const TELEMETRY_UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+let _telemetryEnsuredMonth = "";
+function telemetryCurrentMonthUtc(nowMs) {
+  const d = new Date(nowMs === void 0 ? Date.now() : nowMs);
+  const y = d.getUTCFullYear();
+  const m = d.getUTCMonth() + 1;
+  return y + "-" + (m < 10 ? "0" + m : String(m)) + "-01";
+}
+function telemetrySanitizeProps(props) {
+  const clean = {};
+  if (!props || typeof props !== "object" || Array.isArray(props)) return clean;
+  const keys = Object.keys(props);
+  let count = 0;
+  for (let i = 0; i < keys.length && count < 24; i++) {
+    const rawKey = String(keys[i] || "").trim().slice(0, 64);
+    if (!rawKey || TELEMETRY_PII_PATTERN.test(rawKey)) continue;
+    const val = props[keys[i]];
+    if (val === void 0 || val === null) continue;
+    if (typeof val === "boolean") {
+      clean[rawKey] = val;
+      count++;
+    } else if (typeof val === "number") {
+      if (Number.isFinite(val)) {
+        clean[rawKey] = Math.round(val * 1e4) / 1e4;
+        count++;
+      }
+    } else if (typeof val === "string") {
+      clean[rawKey] = val.slice(0, 160);
+      count++;
+    }
+  }
+  return clean;
+}
+function telemetryResolveServerId(nk, explicit) {
+  if (explicit && typeof explicit === "string") return explicit.slice(0, 64);
+  const ctx = nk == null ? void 0 : nk.__characterContext;
+  if (ctx && typeof ctx.serverId === "string") return ctx.serverId.slice(0, 64);
+  return "";
+}
+function telemetryResolveReleaseId(nk, explicit) {
+  if (explicit && typeof explicit === "string") return explicit.slice(0, 128);
+  try {
+    if (typeof getActiveContentReleaseId === "function") {
+      const rel = getActiveContentReleaseId(nk);
+      if (rel) return String(rel).slice(0, 128);
+    }
+  } catch (_e) {
+  }
+  return "";
+}
+function recordTelemetryEvent(nk, logger, input) {
+  try {
+    if (!nk || !input) return;
+    const eventName = String(input.eventName || "").trim().slice(0, 64);
+    const userId = String(input.userId || "").trim();
+    if (!eventName || !TELEMETRY_UUID_PATTERN.test(userId)) return;
+    const month = telemetryCurrentMonthUtc();
+    if (_telemetryEnsuredMonth !== month) {
+      try {
+        nk.sqlExec("SELECT log_economy.ensure_telemetry_month($1::date)", [month]);
+        _telemetryEnsuredMonth = month;
+      } catch (_partErr) {
+      }
+    }
+    const serverId = telemetryResolveServerId(nk, input.serverId);
+    const releaseId = telemetryResolveReleaseId(nk, input.releaseId);
+    const source = input.source === "client_ftue" ? "client_ftue" : "server";
+    const rawKey = input.eventKey !== void 0 && input.eventKey !== null ? String(input.eventKey).trim().slice(0, 200) : "";
+    const eventKey = rawKey.length > 0 ? rawKey : null;
+    const propsJson = JSON.stringify(telemetrySanitizeProps(input.props));
+    if (eventKey) {
+      nk.sqlExec(
+        `INSERT INTO log_economy.telemetry_event
+                  (event_month, event_name, user_id, server_id, release_id, source, event_key, props)
+                 VALUES ($1::date, $2, $3::uuid, $4, $5, $6, $7, $8::jsonb)
+                 ON CONFLICT (event_month, event_key) WHERE event_key IS NOT NULL DO NOTHING`,
+        [month, eventName, userId, serverId, releaseId, source, eventKey, propsJson]
+      );
+    } else {
+      nk.sqlExec(
+        `INSERT INTO log_economy.telemetry_event
+                  (event_month, event_name, user_id, server_id, release_id, source, props)
+                 VALUES ($1::date, $2, $3::uuid, $4, $5, $6, $7::jsonb)`,
+        [month, eventName, userId, serverId, releaseId, source, propsJson]
+      );
+    }
+  } catch (error) {
+    if (logger && typeof logger.warn === "function") {
+      try {
+        logger.warn("telemetry_record_failed event=%s err=%s", String(input && input.eventName || ""), String(error).slice(0, 120));
+      } catch (_logErr) {
+      }
+    }
+  }
+}
+function recordStageEndTelemetry(nk, logger, userId, info) {
+  const keyBase = String(info.matchId || info.runId || "");
+  const eventName = info.won ? "stage_clear" : "stage_fail";
+  recordTelemetryEvent(nk, logger, {
+    eventName,
+    userId,
+    serverId: info.serverId,
+    eventKey: keyBase ? "stage_end:" + keyBase : void 0,
+    props: {
+      arc_id: String(info.arcId || ""),
+      stage_id: String(info.stageId || ""),
+      difficulty: String(info.difficultyId || ""),
+      hero_id: String(info.heroId || ""),
+      duration_sec: Number.isFinite(Number(info.durationSec)) ? Math.max(0, Number(info.durationSec)) : 0,
+      fail_wave: info.won ? 0 : Math.max(0, Math.floor(Number(info.failWave || 0))),
+      combat_power: Math.max(0, Math.round(Number(info.combatPower || 0))),
+      recommended_power: Math.max(0, Math.round(Number(info.recommendedPower || 0))),
+      grade: String(info.grade || ""),
+      fail_reason: info.won ? "" : String(info.failReason || "defeat")
+    }
+  });
+  const oldLv = Math.max(1, Math.floor(Number(info.oldLevel || 1)));
+  const newLv = Math.max(1, Math.floor(Number(info.newLevel || 1)));
+  if (newLv > oldLv) {
+    recordTelemetryEvent(nk, logger, {
+      eventName: "level_up",
+      userId,
+      serverId: info.serverId,
+      eventKey: keyBase ? "level_up:" + keyBase + ":" + newLv : void 0,
+      props: {
+        old_level: oldLv,
+        new_level: newLv,
+        hero_id: String(info.heroId || ""),
+        stage_id: String(info.stageId || "")
+      }
+    });
+    if (oldLv < 5 && newLv >= 5) {
+      const sid = telemetryResolveServerId(nk, info.serverId);
+      recordTelemetryEvent(nk, logger, {
+        eventName: "reach_level_5",
+        userId,
+        serverId: sid,
+        eventKey: "reach_level_5:" + userId + ":" + sid,
+        props: {
+          hero_id: String(info.heroId || ""),
+          stage_id: String(info.stageId || ""),
+          level: newLv
+        }
+      });
+    }
+  }
+}
+
 function seedExtensionColumns() {
   return {
     "heroes": {
@@ -4821,6 +4986,7 @@ const BOOTSTRAP_SETTING_DESCRIPTIONS = {
   "system.account_history": "C\u1EA5u h\xECnh tra c\u1EE9u l\u1ECBch s\u1EED giao d\u1ECBch & ho\u1EA1t \u0111\u1ED9ng t\xE0i kho\u1EA3n (s\u1ED1 d\xF2ng/trang, trang t\u1ED1i \u0111a, b\u1ED9 l\u1ECDc tr\u1EA1ng th\xE1i h\u1EE3p l\u1EC7 v\xE0 m\xFAi gi\u1EDD hi\u1EC3n th\u1ECB)",
   "system.ads_enabled": "C\u1EDD b\u1EADt/t\u1EAFt qu\u1EA3ng c\xE1o \u1EDF m\xF4i tr\u01B0\u1EDDng production (ki\u1EC3m tra c\u1EA3 client AdGate v\xE0 server confirmRewardedAd; m\xF4i tr\u01B0\u1EDDng dev t\u1EF1 cho ph\xE9p test)",
   "system.ads_interval_sec": "Th\u1EDDi gian ch\u1EDD t\u1ED1i thi\u1EC3u (gi\xE2y) gi\u1EEFa 2 l\u1EA7n hi\u1EC7n qu\u1EA3ng c\xE1o xen k\u1EBD (interstitial) \u1EDF client AdGate (hi\u1EC7n t\u1EA1i AdGate ch\u1EC9 b\u1EADt rewarded)",
+  "system.bonus_pct": "Ph\u1EA7n tr\u0103m th\u01B0\u1EDFng th\xEAm Gem v\xE0 V\xE0ng cho c\xE1c g\xF3i n\u1EA1p IAP (0 = t\u1EAFt, s\u1ED1 nguy\xEAn 0\u2013500%; l\xE0m tr\xF2n nguy\xEAn kh\xF4ng ch\u1EEF s\u1ED1 th\u1EADp ph\xE2n; \xE1p d\u1EE5ng c\u1EA3 d\xF2ng th\u01B0\u1EDFng l\u1EA7n \u0111\u1EA7u; kh\xF4ng nh\xE2n v\u1EADt ph\u1EA9m, th\u1EBB hay VIP EXP)",
   "system.campaign_wave_pressure": "Quy t\u1EAFc t\u0103ng \xE1p l\u1EF1c qu\xE1i th\u01B0\u1EDDng theo wave cho \u1EA3i chi\u1EBFn d\u1ECBch legacy (arc order >= 1, non-v2): chu k\u1EF3 t\u0103ng HP, DEF v\xE0 h\u1ED3i chi\xEAu qu\xE1i",
   "system.compliance_policy": "Ch\xEDnh s\xE1ch tu\xE2n th\u1EE7 ph\xE1p lu\u1EADt VN: x\xE1c th\u1EF1c KYC & OTP S\u0110T (SpeedSMS/mock), gi\u1EDBi h\u1EA1n S\u0110T gi\xE1m h\u1ED9 d\u01B0\u1EDBi 16 tu\u1ED5i v\xE0 h\u1EA1n m\u1EE9c gi\u1EDD ch\u01A1i theo \u0111\u1ED9 tu\u1ED5i",
   "system.default_language": "M\xE3 ng\xF4n ng\u1EEF m\u1EB7c \u0111\u1ECBnh tr\u1EA3 v\u1EC1 trong bootstrap config cho client (hi\u1EC7n l\xE0 'vi' - Ti\u1EBFng Vi\u1EC7t)",
@@ -4877,6 +5043,7 @@ function seedBootstrapDefaults(nk) {
       stamina_purchase_prices: [22, 30, 40, 50, 75],
       ads_enabled: false,
       ads_interval_sec: 120,
+      bonus_pct: 0,
       payment_enabled: false,
       gameplay_vip: { speed_3x: 3, auto_card_pick: 4 },
       rewarded_ads: {
@@ -9972,6 +10139,12 @@ function validateReleaseSnapshot(nk, snapshot) {
   if (typeof snapshot.system.ads_enabled !== "boolean" || typeof snapshot.system.payment_enabled !== "boolean") {
     return JSON.stringify({ status: "error", code: 422, message: "Missing or invalid monetization flags" });
   }
+  if (snapshot.system.bonus_pct !== void 0) {
+    const bp = Number(snapshot.system.bonus_pct);
+    if (!Number.isSafeInteger(bp) || bp < 0 || bp > 500) {
+      return JSON.stringify({ status: "error", code: 422, message: "Invalid system.bonus_pct (integer 0..500 required)" });
+    }
+  }
   if (!/^\d+\.\d+\.\d+$/.test(minVersion) || !/^\d+\.\d+\.\d+$/.test(latestVersion) || compareVersions(minVersion, latestVersion) > 0) {
     return JSON.stringify({ status: "error", code: 422, message: "Invalid app-version settings" });
   }
@@ -10043,6 +10216,12 @@ function rpcAdminConfigUpdate(ctx, _l, nk, payload) {
   for (const item of items) {
     if (!item.module || !item.key || item.value === void 0) {
       return JSON.stringify({ success: false, status: "error", code: 400, message: "Module, key and value are required" });
+    }
+    if (String(item.module) === "system" && String(item.key) === "bonus_pct") {
+      const bp = Number(item.value);
+      if (!Number.isSafeInteger(bp) || bp < 0 || bp > 500) {
+        return JSON.stringify({ success: false, status: "error", code: 422, message: "system.bonus_pct ph\u1EA3i l\xE0 s\u1ED1 nguy\xEAn t\u1EEB 0 \u0111\u1EBFn 500" });
+      }
     }
     const valStr = typeof item.value === "object" ? JSON.stringify(item.value) : String(item.value);
     let valType = String(item.value_type || "");
@@ -11431,6 +11610,24 @@ function afterSingleLogin(ctx, logger, nk, _session, request) {
     nk.notificationSend(ctx.userId, "Session changed", { type: "session_changed" }, 131, void 0, false);
   } catch (error) {
     logger.warn("Login change push failed; reconnect/RPC guards remain authoritative");
+  }
+  if (typeof recordTelemetryEvent === "function") {
+    const acct = request && request.account || {};
+    const method = acct.google_id || acct.vars && acct.vars.c232_google_email ? "google" : acct.email ? "email" : acct.id ? "device" : "custom";
+    const isNewUser = Boolean(_session && _session.created === true);
+    if (isNewUser) {
+      recordTelemetryEvent(nk, logger, {
+        eventName: "auth_register",
+        userId: ctx.userId,
+        eventKey: "auth_register:" + ctx.userId,
+        props: { method, is_new_user: true }
+      });
+    }
+    recordTelemetryEvent(nk, logger, {
+      eventName: "auth_login",
+      userId: ctx.userId,
+      props: { method, is_new_user: isNewUser }
+    });
   }
 }
 function requireCurrentLogin(ctx, nk, buildRequest) {
@@ -19486,7 +19683,7 @@ function economyCampaignPrepareStart(ctx, nk, payload) {
   };
 }
 function economyCampaignCommitStart(ctx, nk, payload, ttlSeconds) {
-  var _a;
+  var _a, _b, _c;
   nk = c277WithStaticCatalog(nk);
   const plan = economyCampaignPrepareStart(ctx, nk, payload);
   if (!plan) return null;
@@ -19501,7 +19698,7 @@ function economyCampaignCommitStart(ctx, nk, payload, ttlSeconds) {
     if (winner && winner.prior !== null) return winner.prior;
     throw error;
   }
-  return economyMatchStartCommit(
+  const startedRaw = economyMatchStartCommit(
     ctx,
     nk,
     p.request,
@@ -19516,6 +19713,37 @@ function economyCampaignCommitStart(ctx, nk, payload, ttlSeconds) {
     eventPlans,
     p.trusted === true
   );
+  if (typeof recordTelemetryEvent === "function") {
+    try {
+      const started = JSON.parse(startedRaw || "{}");
+      if (started && started.success === true) {
+        const cmd = p.request && p.request.command || {};
+        const runVal = p.run && p.run.value || {};
+        const profVal = p.profile && p.profile.value || {};
+        const stageId = String(cmd.stage_id || runVal.stage_id || "");
+        const matchKey = String(started.match_session_id || started.run_id || runVal.run_id || "");
+        const arcRows = stageId ? nk.sqlQuery("SELECT arc_id FROM game_stages WHERE id=$1", [stageId]) : [];
+        const cp = Number(((_b = profVal == null ? void 0 : profVal.combat_power) == null ? void 0 : _b.total) || (profVal == null ? void 0 : profVal.combat_power) || 0);
+        recordTelemetryEvent(nk, null, {
+          eventName: "stage_start",
+          userId: ctx.userId,
+          releaseId: String(((_c = p.snapshot) == null ? void 0 : _c.release_id) || ""),
+          eventKey: matchKey ? "stage_start:" + matchKey : void 0,
+          props: {
+            arc_id: arcRows.length ? String(arcRows[0].arc_id || "") : "",
+            stage_id: stageId,
+            difficulty: String(cmd.difficulty_id || runVal.difficulty_id || ""),
+            hero_id: String(cmd.hero_id || runVal.hero_id || profVal.selected_hero_id || ""),
+            combat_power: Number.isFinite(cp) ? Math.round(cp) : 0,
+            recommended_power: Number(runVal.recommended_power || 0),
+            match_id: matchKey
+          }
+        });
+      }
+    } catch (_telErr) {
+    }
+  }
+  return startedRaw;
 }
 function economyCampaignRejectedPlan(ctx, nk, request) {
   const rows = nk.storageRead([
@@ -19630,7 +19858,7 @@ function economyCampaignPrepareSettlement(ctx, nk, payload) {
   };
 }
 function economyCampaignCommitSettlement(ctx, nk, plan, verdict) {
-  var _a, _b, _c, _d;
+  var _a, _b, _c, _d, _e, _f, _g, _h;
   if (!plan.prepared) return plan.response;
   const prepared = plan.prepared;
   const replay = () => economyMatchSettlementReplay(ctx, nk, prepared.request.matchId, prepared.request.scope, prepared.request.report);
@@ -19715,13 +19943,82 @@ function economyCampaignCommitSettlement(ctx, nk, plan, verdict) {
       );
     }
   }
+  if (typeof recordStageEndTelemetry === "function") {
+    try {
+      const rep = prepared.request && prepared.request.report || {};
+      const runWrite = prepared.extraWrites.find((row) => row.collection === "player_stage_runs");
+      const runVal = runWrite ? runWrite.value : {};
+      const profVal = prepared.profile.value || {};
+      const stageId = String(rep.stage_id || runVal.stage_id || "");
+      const arcRows = stageId ? nk.sqlQuery("SELECT arc_id FROM game_stages WHERE id=$1", [stageId]) : [];
+      const parsedResp = JSON.parse(plan.response || "{}");
+      const won = Boolean(prepared.runLeaderboard ? prepared.runLeaderboard.won : runVal.won === true);
+      const durSec = Math.max(0, Math.round((Number(runVal.settled_at_ms || Date.now()) - Number(runVal.started_at_ms || Date.now())) / 1e3));
+      const snapHero = ((_f = (_e = prepared.request) == null ? void 0 : _e.snapshot) == null ? void 0 : _f.hero_inputs) || {};
+      const oldLv = Math.max(1, Number(snapHero.user_level || profVal.level || 1));
+      const newLv = Math.max(1, Number(profVal.level || 1));
+      const cpScore = typeof extractCombatPowerScore === "function" ? extractCombatPowerScore(computedPower || profVal.combat_power) : 0;
+      recordStageEndTelemetry(nk, null, ctx.userId, {
+        won,
+        matchId: String(prepared.request.matchId || ""),
+        runId: String(rep.run_id || runVal.run_id || ""),
+        arcId: arcRows.length ? String(arcRows[0].arc_id || "") : "",
+        stageId,
+        difficultyId: String(rep.difficulty_id || runVal.difficulty_id || ""),
+        heroId: String(((_g = prepared.runLeaderboard) == null ? void 0 : _g.hero_id) || runVal.hero_id || rep.hero_id || ""),
+        durationSec: durSec,
+        failWave: Number(rep.wave_reached || ((_h = prepared.runLeaderboard) == null ? void 0 : _h.wave_reached) || 0),
+        combatPower: cpScore,
+        recommendedPower: Number(runVal.recommended_power || 0),
+        grade: String(parsedResp.grade || ""),
+        failReason: won ? "" : String(rep.fail_reason || verdict || "defeat"),
+        oldLevel: oldLv,
+        newLevel: newLv
+      });
+    } catch (_telErr) {
+    }
+  }
   return committed;
 }
 const startStage = (ctx, _logger, nk, payload) => {
+  var _a;
   nk = c277WithStaticCatalog(nk);
   const plan = prepareStageStart(ctx, nk, payload);
   if (plan.writes.length) nk.storageWrite(plan.writes);
   for (const observation of plan.observations) eventRecord(nk, ctx.userId, observation.type, observation.amount, observation.context, observation.ref_id);
+  if (typeof recordTelemetryEvent === "function") {
+    try {
+      const resp = JSON.parse(plan.response || "{}");
+      if (resp && resp.success === true && resp.run_id) {
+        const req = JSON.parse(payload || "{}");
+        const stageId = String(req.stage_id || "");
+        if (stageId && stageId !== "stage_0_admin_test" && stageId !== "stage_0_admin_performance") {
+          const runWrite = plan.writes.find((w) => w.collection === "player_stage_runs");
+          const runVal = runWrite ? runWrite.value : {};
+          const profWrite = plan.writes.find((w) => w.collection === "player_profiles");
+          const profVal = profWrite ? profWrite.value : {};
+          const arcRows = nk.sqlQuery("SELECT arc_id FROM game_stages WHERE id=$1", [stageId]);
+          const arcId = arcRows.length ? String(arcRows[0].arc_id || "") : "";
+          const cp = Number(((_a = profVal == null ? void 0 : profVal.combat_power) == null ? void 0 : _a.total) || (profVal == null ? void 0 : profVal.combat_power) || 0);
+          recordTelemetryEvent(nk, _logger, {
+            eventName: "stage_start",
+            userId: ctx.userId,
+            eventKey: "stage_start:" + String(resp.run_id),
+            props: {
+              arc_id: arcId,
+              stage_id: stageId,
+              difficulty: String(req.level_id || runVal.difficulty_id || ""),
+              hero_id: String(req.hero_id || runVal.hero_id || profVal.selected_hero_id || ""),
+              combat_power: Number.isFinite(cp) ? Math.round(cp) : 0,
+              recommended_power: Number(runVal.recommended_power || 0),
+              match_id: String(resp.run_id)
+            }
+          });
+        }
+      }
+    } catch (_telErr) {
+    }
+  }
   return plan.response;
 };
 function attachCombatStartBundle(ctx, logger, nk, payload, rawResponse, mode) {
@@ -23654,7 +23951,7 @@ function combatProgressionAdvance(input, stateInput, awardInput) {
 }
 function economyCampaignBoostInputs(input) {
   const raw = input === void 0 ? {} : economyHeroObject(input), boosts = {};
-  economyHeroKeys(raw, Object.keys(raw).filter((key) => key === "exp" || key === "gold"));
+  economyHeroKeys(raw, Object.keys(raw).filter((key) => key === "exp" || key === "gold" || key === "privilege_card"));
   for (const key of ["exp", "gold"]) {
     if (raw[key] === void 0 || raw[key] === null) {
       boosts[key] = null;
@@ -23663,6 +23960,15 @@ function economyCampaignBoostInputs(input) {
     const value = economyHeroObject(raw[key]);
     economyHeroKeys(value, ["multiplier", "expires_at_ms"]);
     boosts[key] = { multiplier: economyCampaignNumber(value.multiplier, 1, 5), expires_at_ms: economyCampaignNumber(value.expires_at_ms, 0, Number.MAX_SAFE_INTEGER, true) };
+  }
+  if (raw.privilege_card !== void 0 && raw.privilege_card !== null) {
+    const priv = economyHeroObject(raw.privilege_card);
+    economyHeroKeys(priv, ["expires_at_ms", "gold_bonus", "exp_bonus"]);
+    boosts.privilege_card = {
+      expires_at_ms: economyCampaignNumber(priv.expires_at_ms, 0, Number.MAX_SAFE_INTEGER, true),
+      gold_bonus: economyCampaignNumber(priv.gold_bonus === void 0 ? 0.2 : priv.gold_bonus, 0, 2),
+      exp_bonus: economyCampaignNumber(priv.exp_bonus === void 0 ? 0.1 : priv.exp_bonus, 0, 2)
+    };
   }
   return boosts;
 }
@@ -24277,12 +24583,20 @@ function progressionNextUserExp(nk, level) {
   return progressionRequiredExp(nk, level, "user");
 }
 function progressionGameplayBoostMultiplier(profile, resource, now = Date.now()) {
+  var _a, _b;
   const boosts = progressionObject(profile && profile.gameplay_boosts);
   const boost = progressionObject(boosts[resource]);
   const expiry = Number(boost.expires_at_ms || 0);
   const multiplier = Number(boost.multiplier || 1);
-  if (expiry <= now || !Number.isFinite(multiplier) || multiplier < 1 || multiplier > 5) return 1;
-  return multiplier;
+  let total = expiry > now && Number.isFinite(multiplier) && multiplier >= 1 && multiplier <= 5 ? multiplier : 1;
+  const priv = progressionObject(boosts.privilege_card);
+  if (Number(priv.expires_at_ms || 0) > now) {
+    const rawBonus = resource === "gold" ? Number((_a = priv.gold_bonus) != null ? _a : 0.2) : resource === "exp" ? Number((_b = priv.exp_bonus) != null ? _b : 0.1) : 0;
+    if (Number.isFinite(rawBonus) && rawBonus > 0 && rawBonus <= 2) {
+      total = Math.min(5, Number((total + rawBonus).toFixed(4)));
+    }
+  }
+  return total;
 }
 function progressionServerExpBps(nk) {
   const scope = typeof characterContext === "function" ? characterContext(nk) : null;
@@ -25191,7 +25505,7 @@ function prepareStageSettlement(ctx, nk, payload, frozenRewardInput, frozenEquip
   return result;
 }
 const awardStageProgression = (ctx, _logger, nk, payload) => {
-  var _a;
+  var _a, _b, _c, _d, _e, _f;
   const plan = prepareStageSettlement(ctx, nk, payload);
   if (plan.writes.some((row) => row.collection === "player_stage_runs" && row.value.match_session_id))
     return economyMatchError("MATCH_FEATURE_UNAVAILABLE");
@@ -25236,6 +25550,41 @@ const awardStageProgression = (ctx, _logger, nk, payload) => {
       info.avatarUrl,
       String(((_a = plan.runLeaderboard) == null ? void 0 : _a.hero_id) || "")
     );
+  }
+  if (plan.writes.length && typeof recordStageEndTelemetry === "function") {
+    try {
+      const parsedResp = JSON.parse(plan.response || "{}");
+      if (parsedResp && parsedResp.success === true) {
+        const runWrite = plan.writes.find((w) => w.collection === "player_stage_runs");
+        const runVal = runWrite ? runWrite.value : {};
+        const profWrite = plan.writes.find((w) => w.collection === "player_profiles");
+        const profVal = profWrite ? profWrite.value : {};
+        const stageId = String(((_b = plan.runLeaderboard) == null ? void 0 : _b.stage_id) || runVal.stage_id || "");
+        const arcRows = stageId ? nk.sqlQuery("SELECT arc_id FROM game_stages WHERE id=$1", [stageId]) : [];
+        const won = Boolean(plan.runLeaderboard ? plan.runLeaderboard.won : runVal.won === true);
+        const durSec = Math.max(0, Math.round((Number(runVal.settled_at_ms || Date.now()) - Number(runVal.started_at_ms || Date.now())) / 1e3));
+        const newLv = Math.max(1, Number(profVal.level || 1));
+        const prevLv = Math.max(1, newLv - Number(((_c = parsedResp.profile) == null ? void 0 : _c.levels_gained) || 0));
+        const cp = typeof extractCombatPowerScore === "function" ? extractCombatPowerScore(profVal.combat_power) : 0;
+        recordStageEndTelemetry(nk, _logger, ctx.userId, {
+          won,
+          runId: String(runVal.run_id || ""),
+          arcId: arcRows.length ? String(arcRows[0].arc_id || "") : "",
+          stageId,
+          difficultyId: String(((_d = plan.runLeaderboard) == null ? void 0 : _d.difficulty_id) || runVal.difficulty_id || ""),
+          heroId: String(((_e = plan.runLeaderboard) == null ? void 0 : _e.hero_id) || runVal.hero_id || ""),
+          durationSec: durSec,
+          failWave: Number(((_f = plan.runLeaderboard) == null ? void 0 : _f.wave_reached) || 0),
+          combatPower: cp,
+          recommendedPower: Number(runVal.recommended_power || 0),
+          grade: String(parsedResp.grade || ""),
+          failReason: won ? "" : "defeat",
+          oldLevel: prevLv,
+          newLevel: newLv
+        });
+      }
+    } catch (_telErr) {
+    }
   }
   return plan.response;
 };
@@ -27297,18 +27646,128 @@ function addStoreInventoryItem(nk, inventory, itemId, quantity) {
   }
 }
 const DAILY_PACK_DAY_MS = 864e5;
-const DAILY_PACK_IDS = ["daily_deal", "flash_sale"];
+const DAILY_PACK_IDS = ["daily_deal", "flash_sale", "growth_fund"];
+const GROWTH_FUND_ID = "growth_fund";
+const PRIVILEGE_CARD_ID = "privilege_card";
+const PRIVILEGE_CARD_GOLD_BONUS = 0.2;
+const PRIVILEGE_CARD_EXP_BONUS = 0.1;
+function getActivePackBonusPct(nk) {
+  try {
+    const active = getActiveRemoteConfig(nk);
+    const raw = active && active.config && active.config.system ? Number(active.config.system.bonus_pct) : 0;
+    if (!Number.isSafeInteger(raw) || raw <= 0) return 0;
+    return Math.min(500, raw);
+  } catch (_e) {
+    return 0;
+  }
+}
+function applyPackCurrencyBonus(rewards, bonusPct) {
+  const pct = Number.isSafeInteger(bonusPct) && bonusPct > 0 ? Math.min(500, bonusPct) : 0;
+  if (pct <= 0) return rewards;
+  return (rewards || []).map((line) => {
+    if (line.reward_type === "currency" && (line.reward_id === "gems" || line.reward_id === "gold")) {
+      const baseQty = Number(line.quantity);
+      const bonusQty = Math.floor((baseQty * (100 + pct) + 50) / 100);
+      return {
+        reward_type: line.reward_type,
+        reward_id: line.reward_id,
+        quantity: bonusQty,
+        metadata: Object.assign({}, line.metadata || {}, { base_quantity: baseQty, bonus_pct: pct })
+      };
+    }
+    return line;
+  });
+}
+function dailyPackDurationDays(rewards, fallback = 30) {
+  for (const line of rewards || []) {
+    const d = Number(line && line.metadata ? line.metadata.daily_pack_days : 0);
+    if (Number.isSafeInteger(d) && d > 0) return d;
+  }
+  return fallback;
+}
+function dailyPackTotalDays(pack) {
+  if (!pack) return 0;
+  const explicit = Number(pack.duration_days || 0);
+  if (Number.isSafeInteger(explicit) && explicit > 0) return explicit;
+  const span = Number(pack.expires_at_ms || 0) - Number(pack.started_at_ms || 0);
+  if (span > 0) return Math.max(1, Math.round(span / DAILY_PACK_DAY_MS));
+  return 30;
+}
+function dailyPackAttachments(rewards) {
+  const attachments = [];
+  for (const reward of rewards || []) {
+    const amount = Number(reward.quantity);
+    if (!Number.isSafeInteger(amount) || amount <= 0) throw Error("Invalid reward quantity");
+    if (reward.reward_type === "currency" && ["gold", "gems"].indexOf(reward.reward_id) >= 0) {
+      attachments.push({ type: "resource", id: reward.reward_id, amount });
+    } else if (reward.reward_type === "item") {
+      attachments.push({ type: "item", id: String(reward.reward_id), amount });
+    } else if (reward.reward_type === "stamina" && reward.reward_id === "stamina") {
+      const normal = Math.floor(amount / 15), low = Math.ceil(amount % 15 / 5);
+      if (normal) attachments.push({ type: "item", id: "energy_elixir", amount: normal });
+      if (low) attachments.push({ type: "item", id: "energy_elixir_low", amount: low });
+    } else throw Error("Unsupported pack reward");
+  }
+  return attachments;
+}
+function dispatchGrowthFundDueMails(nk, userId, profile, profileVersion, now) {
+  const pack = profile && profile.daily_packs ? profile.daily_packs[GROWTH_FUND_ID] : null;
+  if (!pack || !Array.isArray(pack.rewards) || !pack.rewards.length) return 0;
+  const startedAt = Number(pack.started_at_ms || 0);
+  if (startedAt <= 0 || now < startedAt) return 0;
+  const totalDays = dailyPackTotalDays(pack);
+  const maxDayIndex = Math.min(totalDays - 1, Math.floor((now - startedAt) / DAILY_PACK_DAY_MS));
+  let lastClaimDay = Number(pack.last_claim_day);
+  if (!Number.isFinite(lastClaimDay)) lastClaimDay = -1;
+  if (maxDayIndex <= lastClaimDay) return 0;
+  const attachments = dailyPackAttachments(pack.rewards);
+  const writes = [];
+  const mailIds = [];
+  for (let dayIdx = lastClaimDay + 1; dayIdx <= maxDayIndex; dayIdx++) {
+    const source = "growth_fund:" + String(pack.grant_id) + ":" + dayIdx;
+    const mail = mailDefinition(nk, {
+      source_id: source,
+      source_type: "daily_pack",
+      title: "Qu\u1EF9 Tr\u01B0\u1EDFng Th\xE0nh \u2014 Ng\xE0y " + (dayIdx + 1) + "/" + totalDays,
+      body: "\u0110\u1EA1o h\u1EEFu h\xE3y nh\u1EADn 500 \u0110\xE1 Qu\xFD h\xF4m nay t\u1EEB Qu\u1EF9 Tr\u01B0\u1EDFng Th\xE0nh t\u1EA1i \u0111\xE2y.",
+      attachments
+    });
+    const marker = { collection: "player_mail_deliveries", key: mail.id, userId };
+    if (nk.storageRead([marker]).length) continue;
+    writes.push(Object.assign(mailWrite(mail, userId), { version: "*" }));
+    writes.push(Object.assign({}, marker, { value: { source_id: source, created_at_ms: mail.created_at_ms }, version: "*", permissionRead: 0, permissionWrite: 0 }));
+    mailIds.push(mail.id);
+  }
+  pack.last_claim_day = maxDayIndex;
+  writes.push({
+    collection: "player_profiles",
+    key: "main",
+    userId,
+    value: profile,
+    version: profileVersion || "*",
+    permissionRead: 1,
+    permissionWrite: 0
+  });
+  nk.storageWrite(writes);
+  for (const id of mailIds) mailPush(nk, userId, id);
+  return mailIds.length;
+}
 function dailyPackState(profile, now) {
   const result = {};
   for (const id of DAILY_PACK_IDS) {
     const pack = (profile.daily_packs || {})[id];
+    const totalDays = pack ? dailyPackTotalDays(pack) : 0;
     const active = !!pack && now >= Number(pack.started_at_ms) && now < Number(pack.expires_at_ms);
     const day = active ? Math.floor((now - Number(pack.started_at_ms)) / DAILY_PACK_DAY_MS) : -1;
+    const daysRemaining = active ? Math.max(0, totalDays - day) : 0;
+    const claimable = active && id !== GROWTH_FUND_ID && day > Number(pack.last_claim_day);
     result[id] = {
       active,
-      claimable: active && day > Number(pack.last_claim_day),
+      claimable,
       day: day + 1,
-      days_remaining: active ? 30 - day : 0,
+      days_remaining: daysRemaining,
+      duration_days: active ? totalDays : 0,
+      auto_mail: id === GROWTH_FUND_ID,
       expires_at: pack ? Math.floor(Number(pack.expires_at_ms) / 1e3) : 0,
       rewards: active && Array.isArray(pack.rewards) ? pack.rewards : [],
       next_claim_at: active ? Math.floor((Number(pack.started_at_ms) + (day + 1) * DAILY_PACK_DAY_MS) / 1e3) : 0
@@ -27316,14 +27775,53 @@ function dailyPackState(profile, now) {
   }
   return result;
 }
-function dailyPackResponse(userId, profile, now) {
-  return { user_id: userId, server_time: Math.floor(now / 1e3), packs: dailyPackState(profile, now) };
+function collectPurchasedProductIds(nk, userId, profile) {
+  const seen = {};
+  const add = (id) => {
+    const s = String(id || "").trim();
+    if (s) seen[s] = true;
+  };
+  if (profile && Array.isArray(profile.first_purchased_iap_products)) {
+    profile.first_purchased_iap_products.forEach(add);
+  }
+  if (profile && Array.isArray(profile.owned_iap_products)) {
+    profile.owned_iap_products.forEach(add);
+  }
+  try {
+    const scope = typeof characterContext === "function" ? characterContext(nk) : null;
+    if (scope) {
+      const rows = nk.sqlQuery(
+        "SELECT DISTINCT product_id FROM monetization_purchase_orders WHERE user_id = $1 AND target_server_id = $2 AND target_generation = $3 AND status = 'fulfilled'",
+        [userId, scope.serverId, scope.generation]
+      );
+      rows.forEach((r) => add(r && r.product_id));
+      const legacy = nk.sqlQuery(
+        "SELECT DISTINCT product_id FROM monetization_purchases WHERE user_id = $1 AND target_server_id = $2 AND target_generation = $3 AND status <> 'voided'",
+        [userId, scope.serverId, scope.generation]
+      );
+      legacy.forEach((r) => add(r && r.product_id));
+    }
+  } catch (_e) {
+  }
+  return Object.keys(seen);
+}
+function dailyPackResponse(userId, profile, now, purchasedProducts) {
+  const payload = { user_id: userId, server_time: Math.floor(now / 1e3), packs: dailyPackState(profile, now) };
+  if (Array.isArray(purchasedProducts)) payload.purchased_products = purchasedProducts;
+  return payload;
 }
 const getDailyPackStatus = (ctx, _logger, nk, _payload) => {
   if (!ctx.userId) return monetizationError(401, "Authentication required");
   const rows = nk.storageRead([{ collection: "player_profiles", key: "main", userId: ctx.userId }]);
   if (!rows.length) return monetizationError(404, "Player profile missing");
-  return JSON.stringify({ status: "success", data: dailyPackResponse(ctx.userId, rows[0].value, Date.now()) });
+  const now = Date.now();
+  const profile = rows[0].value;
+  try {
+    dispatchGrowthFundDueMails(nk, ctx.userId, profile, rows[0].version, now);
+  } catch (_e) {
+  }
+  const purchased = collectPurchasedProductIds(nk, ctx.userId, profile);
+  return JSON.stringify({ status: "success", data: dailyPackResponse(ctx.userId, profile, now, purchased) });
 };
 const claimDailyPack = (ctx, _logger, nk, payload) => {
   if (!ctx.userId) return monetizationError(401, "Authentication required");
@@ -27355,20 +27853,7 @@ const claimDailyPack = (ctx, _logger, nk, payload) => {
   const pack = profile.daily_packs[id];
   if (!Array.isArray(pack.rewards) || !pack.rewards.length) return monetizationError(409, "Pack rewards missing");
   try {
-    const attachments = [];
-    for (const reward of pack.rewards) {
-      const amount = Number(reward.quantity);
-      if (!Number.isSafeInteger(amount) || amount <= 0) throw Error("Invalid reward quantity");
-      if (reward.reward_type === "currency" && ["gold", "gems"].indexOf(reward.reward_id) >= 0) {
-        attachments.push({ type: "resource", id: reward.reward_id, amount });
-      } else if (reward.reward_type === "item") {
-        attachments.push({ type: "item", id: String(reward.reward_id), amount });
-      } else if (reward.reward_type === "stamina" && reward.reward_id === "stamina") {
-        const normal = Math.floor(amount / 15), low = Math.ceil(amount % 15 / 5);
-        if (normal) attachments.push({ type: "item", id: "energy_elixir", amount: normal });
-        if (low) attachments.push({ type: "item", id: "energy_elixir_low", amount: low });
-      } else throw Error("Unsupported pack reward");
-    }
+    const attachments = dailyPackAttachments(pack.rewards);
     const source = "daily_pack:" + pack.grant_id + ":" + (status.day - 1);
     const mail = mailDefinition(nk, {
       source_id: source,
@@ -27410,34 +27895,58 @@ function applyPurchaseStorageRewards(nk, userId, grantId, productId, fulfillment
   const profileObjects = nk.storageRead([{ collection: "player_profiles", key: "main", userId }]);
   if (profileObjects.length === 0) throw new Error("Player profile does not exist");
   const profile = profileObjects[0].value || {};
-  const dailyRewards = DAILY_PACK_IDS.indexOf(productId) >= 0 ? rewards.filter((line) => line.metadata && Number(line.metadata.daily_pack_days) === 30) : [];
+  const dailyRewards = DAILY_PACK_IDS.indexOf(productId) >= 0 ? rewards.filter((line) => line.metadata && Number(line.metadata.daily_pack_days) > 0) : [];
   const recurring = dailyRewards.length > 0;
+  let growthFundDay0Mail = null;
   if (recurring) {
     profile.daily_packs = profile.daily_packs || {};
     const existing = profile.daily_packs[productId];
     if (existing && existing.grant_id === grantId) return { daily_pack: existing };
     const now = Date.now();
     if (dailyPackState(profile, now)[productId].active) throw Error("Daily pack already active");
+    const durationDays = dailyPackDurationDays(dailyRewards, 30);
     const pack = {
       grant_id: grantId,
       started_at_ms: now,
-      expires_at_ms: now + 30 * DAILY_PACK_DAY_MS,
-      last_claim_day: -1,
+      expires_at_ms: now + durationDays * DAILY_PACK_DAY_MS,
+      duration_days: durationDays,
+      last_claim_day: productId === GROWTH_FUND_ID ? 0 : -1,
       rewards: dailyRewards.map((line) => ({ reward_type: line.reward_type, reward_id: line.reward_id, quantity: line.quantity }))
     };
     profile.daily_packs[productId] = pack;
     rewards = rewards.filter((line) => dailyRewards.indexOf(line) < 0);
+    const writes = [{
+      collection: "player_profiles",
+      key: "main",
+      userId,
+      value: profile,
+      permissionRead: 1,
+      permissionWrite: 0,
+      version: profileObjects[0].version
+    }];
+    if (productId === GROWTH_FUND_ID) {
+      const source = "growth_fund:" + grantId + ":0";
+      const mail = mailDefinition(nk, {
+        source_id: source,
+        source_type: "daily_pack",
+        title: "Qu\u1EF9 Tr\u01B0\u1EDFng Th\xE0nh \u2014 Ng\xE0y 1/" + durationDays,
+        body: "\u0110\u1EA1o h\u1EEFu h\xE3y nh\u1EADn 500 \u0110\xE1 Qu\xFD ng\xE0y \u0111\u1EA7u t\u1EEB Qu\u1EF9 Tr\u01B0\u1EDFng Th\xE0nh t\u1EA1i \u0111\xE2y.",
+        attachments: dailyPackAttachments(pack.rewards)
+      });
+      const marker = { collection: "player_mail_deliveries", key: mail.id, userId };
+      if (!nk.storageRead([marker]).length) {
+        writes.push(Object.assign(mailWrite(mail, userId), { version: "*" }));
+        writes.push(Object.assign({}, marker, { value: { source_id: source, created_at_ms: mail.created_at_ms }, version: "*", permissionRead: 0, permissionWrite: 0 }));
+        growthFundDay0Mail = mail;
+      }
+    }
     if (!rewards.length) {
-      nk.storageWrite([{
-        collection: "player_profiles",
-        key: "main",
-        userId,
-        value: profile,
-        permissionRead: 1,
-        permissionWrite: 0,
-        version: profileObjects[0].version
-      }]);
-      return { daily_pack: pack };
+      nk.storageWrite(writes);
+      if (growthFundDay0Mail) mailPush(nk, userId, growthFundDay0Mail.id);
+      return { daily_pack: pack, mail: growthFundDay0Mail };
+    }
+    if (growthFundDay0Mail) {
+      nk.storageWrite(writes.slice(1));
     }
   }
   const profileGrants = Array.isArray(profile._iap_reward_ids) ? profile._iap_reward_ids.map((value) => String(value)) : [];
@@ -27452,9 +27961,26 @@ function applyPurchaseStorageRewards(nk, userId, grantId, productId, fulfillment
     });
     const entitlements = profile.iap_entitlements || {};
     rewards.filter((line) => line.reward_type === "entitlement" && line.reward_id !== "no_ads_seconds").forEach((line) => {
-      entitlements[line.reward_id] = Math.max(0, Number(entitlements[line.reward_id] || 0)) + Number(line.quantity);
+      if (line.reward_id === "privilege_card_seconds") {
+        const nowMs = Date.now();
+        profile.gameplay_boosts = profile.gameplay_boosts || {};
+        const prev = profile.gameplay_boosts.privilege_card || {};
+        const prevExpiry = Number(prev.expires_at_ms || 0);
+        const newExpiry = Math.max(nowMs, prevExpiry) + Number(line.quantity) * 1e3;
+        profile.gameplay_boosts.privilege_card = {
+          expires_at_ms: newExpiry,
+          gold_bonus: PRIVILEGE_CARD_GOLD_BONUS,
+          exp_bonus: PRIVILEGE_CARD_EXP_BONUS
+        };
+        entitlements.privilege_card_expires_at = Math.floor(newExpiry / 1e3);
+      } else {
+        entitlements[line.reward_id] = Math.max(0, Number(entitlements[line.reward_id] || 0)) + Number(line.quantity);
+      }
     });
     profile.iap_entitlements = entitlements;
+    const firstPurchased = Array.isArray(profile.first_purchased_iap_products) ? profile.first_purchased_iap_products.map((value) => String(value)) : [];
+    if (firstPurchased.indexOf(productId) < 0) firstPurchased.push(productId);
+    profile.first_purchased_iap_products = firstPurchased;
     if (fulfillmentType === "non_consumable") {
       const owned = Array.isArray(profile.owned_iap_products) ? profile.owned_iap_products.map((value) => String(value)) : [];
       if (owned.indexOf(productId) < 0) owned.push(productId);
@@ -27597,7 +28123,16 @@ const createPurchaseOrder = (ctx, _logger, nk, payload) => {
   const storeProductId = platformProducts.length ? String(platformProducts[0].store_product_id) : productId;
   if (DAILY_PACK_IDS.indexOf(productId) >= 0) {
     const profiles = nk.storageRead([{ collection: "player_profiles", key: "main", userId: ctx.userId }]);
-    if (profiles.length && dailyPackState(profiles[0].value, Date.now())[productId].active) return monetizationError(409, "Daily pack already active; claim its daily reward instead");
+    if (profiles.length && dailyPackState(profiles[0].value, Date.now())[productId].active) {
+      return monetizationError(409, productId === GROWTH_FUND_ID ? "Qu\u1EF9 Tr\u01B0\u1EDFng Th\xE0nh \u0111\xE3 \u0111\u01B0\u1EE3c k\xEDch ho\u1EA1t tr\xEAn server n\xE0y" : "Daily pack already active; claim its daily reward instead");
+    }
+  }
+  if (productId === PRIVILEGE_CARD_ID) {
+    const profiles = nk.storageRead([{ collection: "player_profiles", key: "main", userId: ctx.userId }]);
+    const priv = profiles.length && profiles[0].value && profiles[0].value.gameplay_boosts ? profiles[0].value.gameplay_boosts.privilege_card : null;
+    if (priv && Number(priv.expires_at_ms || 0) > Date.now()) {
+      return monetizationError(409, "\u0110\u1EB7c Quy\u1EC1n Tu Ti\xEAn \u0111ang c\xF2n hi\u1EC7u l\u1EF1c");
+    }
   }
   const previousQuery = `SELECT id, status, catalog_retired, fulfillment_type, reward_snapshot, platform, store_product_id,
         COALESCE(checkout_state, 'OPEN') AS checkout_state,
@@ -27637,10 +28172,20 @@ const createPurchaseOrder = (ctx, _logger, nk, payload) => {
       already_fulfilled: true
     }, idempotent: true });
   }
-  const monthlyCatalog = DAILY_PACK_IDS.indexOf(productId) >= 0 && Number((parseJsonb(product.ui) || {}).duration_days) === 30;
+  const catalogDurationDays = DAILY_PACK_IDS.indexOf(productId) >= 0 ? Number((parseJsonb(product.ui) || {}).duration_days || 0) : 0;
   const catalogPricingVersion = Number((parseJsonb(product.ui) || {}).pricing_version || 0);
+  const activeBonusPct = getActivePackBonusPct(nk);
+  const matchesBonusSnapshot = (snapshot) => {
+    if (!Array.isArray(snapshot)) return false;
+    return snapshot.every((line) => {
+      if (line && line.reward_type === "currency" && (line.reward_id === "gems" || line.reward_id === "gold")) {
+        return Number((line.metadata || {}).bonus_pct || 0) === activeBonusPct;
+      }
+      return true;
+    });
+  };
   const isOpenCheckout = (row) => String(row.status) === "pending" && row.catalog_retired !== true && String(row.checkout_state || "OPEN") === "OPEN";
-  const isCompatibleOpenCheckout = (row) => isOpenCheckout(row) && row.is_expired !== true && String(row.platform || "android") === orderPlatform && String(row.store_product_id || productId) === storeProductId && (!monthlyCatalog || Array.isArray(parseJsonb(row.reward_snapshot)) && parseJsonb(row.reward_snapshot).length > 0 && parseJsonb(row.reward_snapshot).some((line) => Number((line.metadata || {}).daily_pack_days) === 30)) && (!catalogPricingVersion || Array.isArray(parseJsonb(row.reward_snapshot)) && parseJsonb(row.reward_snapshot).length > 0 && parseJsonb(row.reward_snapshot).every((line) => Number((line.metadata || {}).pricing_version || 0) === catalogPricingVersion));
+  const isCompatibleOpenCheckout = (row) => isOpenCheckout(row) && row.is_expired !== true && String(row.platform || "android") === orderPlatform && String(row.store_product_id || productId) === storeProductId && matchesBonusSnapshot(parseJsonb(row.reward_snapshot)) && (catalogDurationDays <= 0 || Array.isArray(parseJsonb(row.reward_snapshot)) && parseJsonb(row.reward_snapshot).length > 0 && parseJsonb(row.reward_snapshot).some((line) => Number((line.metadata || {}).daily_pack_days || 0) === catalogDurationDays)) && (!catalogPricingVersion || Array.isArray(parseJsonb(row.reward_snapshot)) && parseJsonb(row.reward_snapshot).length > 0 && parseJsonb(row.reward_snapshot).every((line) => Number((line.metadata || {}).pricing_version || 0) === catalogPricingVersion));
   const activePaid = previous.find((row) => isOpenCheckout(row) && row.has_payment_evidence === true);
   const recoverableOrder = activePaid || previous.find((row) => String(row.status) === "pending" && ["queued", "retry", "review", "delivered"].indexOf(String(row.job_status || "")) >= 0);
   if (recoverableOrder) {
@@ -27729,12 +28274,15 @@ const createPurchaseOrder = (ctx, _logger, nk, payload) => {
     "SELECT reward_type, reward_id, quantity, metadata FROM game_store_product_rewards WHERE product_id = $1 ORDER BY line_no",
     [productId]
   );
-  const rewards = rewardRows.map((row) => ({
-    reward_type: String(row.reward_type),
-    reward_id: String(row.reward_id),
-    quantity: Number(row.quantity),
-    metadata: parseJsonb(row.metadata) || {}
-  })).filter((line) => !line.metadata || line.metadata.condition !== "first_purchase" || fulfilled.length === 0);
+  const rewards = applyPackCurrencyBonus(
+    rewardRows.map((row) => ({
+      reward_type: String(row.reward_type),
+      reward_id: String(row.reward_id),
+      quantity: Number(row.quantity),
+      metadata: parseJsonb(row.metadata) || {}
+    })).filter((line) => !line.metadata || line.metadata.condition !== "first_purchase" || fulfilled.length === 0),
+    activeBonusPct
+  );
   if (rewards.length === 0) return monetizationError(409, "Product has no fulfillment lines");
   const vip = vipConfig(nk);
   const vipExp = Number(vip && vip.product_exp ? vip.product_exp[productId] : NaN);
@@ -28041,6 +28589,19 @@ function fulfillVerifiedStoreOrder(ctx, logger, nk, order, verified) {
             WHERE id=$1 AND status='pending'`, [purchaseOrderId, transactionId, grantId]);
     if (target) nk.sqlExec(`UPDATE monetization_purchases SET target_server_id=$2,target_generation=$3
           WHERE request_id=$1 AND purchase_order_id=$1`, [purchaseOrderId, target.serverId, target.generation]);
+    if (typeof recordTelemetryEvent === "function") {
+      recordTelemetryEvent(nk, logger, {
+        eventName: "iap_verified",
+        userId: ctx.userId,
+        eventKey: "iap_verified:" + purchaseOrderId,
+        props: {
+          product_id: productId,
+          platform: verified.platform,
+          is_test_purchase: Boolean(order.is_test_purchase || mode === "sandbox" || mode === "mock"),
+          fulfillment_type: fulfillmentType
+        }
+      });
+    }
     const data = buildMonetizationResponse(nk, ctx.userId, mode);
     data.reward = {
       product_id: productId,
@@ -28051,6 +28612,13 @@ function fulfillVerifiedStoreOrder(ctx, logger, nk, order, verified) {
     };
     return JSON.stringify({ status: "success", data, idempotent: seenBefore });
   } catch (_error) {
+    if (typeof recordTelemetryEvent === "function") {
+      recordTelemetryEvent(nk, logger, {
+        eventName: "iap_fail",
+        userId: ctx.userId,
+        props: { product_id: productId, platform: verified.platform, reason: "FULFILL_ERROR" }
+      });
+    }
     return monetizationError(500, "Could not grant purchase");
   }
 }
@@ -28365,6 +28933,22 @@ const prepareRewardedAd = (ctx, logger, nk, payload) => {
   const skipAd = String(sessions[0].delivery_source) === "no_ads" || String(sessions[0].status) === "verified" || String(sessions[0].status) === "granted";
   const granted = skipAd ? grantPreparedReward(nk, ctx.userId, adSessionId, "", logger) : {};
   if (skipAd && !granted.granted) return monetizationError(409, String(granted.message || "Reward is not available"));
+  if (typeof recordTelemetryEvent === "function") {
+    recordTelemetryEvent(nk, logger, {
+      eventName: "ad_start",
+      userId: ctx.userId,
+      eventKey: "ad_start:" + adSessionId,
+      props: { placement: placementId, ad_type: "rewarded", skip_ad: skipAd }
+    });
+    if (skipAd && granted.granted) {
+      recordTelemetryEvent(nk, logger, {
+        eventName: "ad_complete",
+        userId: ctx.userId,
+        eventKey: "ad_complete:" + adSessionId,
+        props: { placement: placementId, ad_type: "rewarded", reward_amount: Number(granted.reward_amount || reward.amount || 0), skip_ad: true }
+      });
+    }
+  }
   return JSON.stringify({
     status: "success",
     data: Object.assign({
@@ -28650,21 +29234,45 @@ const confirmRewardedAd = (ctx, logger, nk, payload) => {
   const adSessionId = String(req.ad_session_id || "");
   if (!adSessionId) return monetizationError(400, "ad_session_id is required");
   const mode = monetizationMode(ctx);
-  const delivery = nk.sqlQuery("SELECT delivery_source FROM monetization_ad_rewards WHERE ad_session_id=$1 AND user_id=$2", [adSessionId, ctx.userId]);
+  const delivery = nk.sqlQuery("SELECT delivery_source, placement_id FROM monetization_ad_rewards WHERE ad_session_id=$1 AND user_id=$2", [adSessionId, ctx.userId]);
   const noAdsDelivery = delivery.length && String(delivery[0].delivery_source) === "no_ads";
   if (noAdsDelivery || mode === "mock" || mode === "sandbox") {
     const reward = grantPreparedReward(nk, ctx.userId, adSessionId, noAdsDelivery ? "" : `${mode}:${adSessionId}`, logger);
+    if (reward.granted && typeof recordTelemetryEvent === "function") {
+      recordTelemetryEvent(nk, logger, {
+        eventName: "ad_complete",
+        userId: ctx.userId,
+        eventKey: "ad_complete:" + adSessionId,
+        props: { placement: String(delivery.length ? delivery[0].placement_id : reward.placement_id || ""), ad_type: "rewarded", reward_amount: Number(reward.reward_amount || 0) }
+      });
+    }
     return JSON.stringify({ status: reward.granted ? "success" : "error", data: reward, code: reward.granted ? void 0 : 409 });
   }
   const rows = nk.sqlQuery(
-    `SELECT status, reward_type, reward_amount, EXTRACT(EPOCH FROM created_at)::BIGINT AS created_at
+    `SELECT status, placement_id, reward_type, reward_amount, EXTRACT(EPOCH FROM created_at)::BIGINT AS created_at
          FROM monetization_ad_rewards WHERE ad_session_id = $1 AND user_id = $2`,
     [adSessionId, ctx.userId]
   );
   if (rows.length === 0) return monetizationError(404, "Reward session not found");
   if (["stage_reward_x2", "ruins_ticket"].includes(String(rows[0].reward_type)) && ["verified", "granted"].includes(String(rows[0].status))) {
     const reward = grantPreparedReward(nk, ctx.userId, adSessionId, "", logger);
+    if (reward.granted && typeof recordTelemetryEvent === "function") {
+      recordTelemetryEvent(nk, logger, {
+        eventName: "ad_complete",
+        userId: ctx.userId,
+        eventKey: "ad_complete:" + adSessionId,
+        props: { placement: String(rows[0].placement_id || ""), ad_type: "rewarded", reward_amount: Number(reward.reward_amount || rows[0].reward_amount || 0) }
+      });
+    }
     return JSON.stringify({ status: reward.granted ? "success" : "error", data: reward, code: reward.granted ? void 0 : 409 });
+  }
+  if (String(rows[0].status) === "granted" && typeof recordTelemetryEvent === "function") {
+    recordTelemetryEvent(nk, logger, {
+      eventName: "ad_complete",
+      userId: ctx.userId,
+      eventKey: "ad_complete:" + adSessionId,
+      props: { placement: String(rows[0].placement_id || ""), ad_type: "rewarded", reward_amount: Number(rows[0].reward_amount || 0) }
+    });
   }
   return JSON.stringify({ status: "success", data: rows[0] });
 };
@@ -31964,6 +32572,8 @@ const MAIL_PRODUCT_FALLBACK_NAMES = {
   flash_sale: "G\xF3i S\u1EF1 Ki\u1EC7n \u0110\u1ED9t Ph\xE1",
   gem_sack: "T\xFAi \u0110\xE1 Qu\xFD L\u1EDBn",
   gem_chest: "R\u01B0\u01A1ng \u0110\xE1 Qu\xFD C\u1EF1c Ph\u1EA9m",
+  gem_pack_50: "R\u01B0\u01A1ng \u0110\xE1 Qu\xFD \u0110\u1EA1i Th\u1EEBa",
+  gem_pack_100: "Kho B\xE1u Ti\xEAn Ng\u1ECDc",
   gold_vault: "Kho B\xE1u Ho\xE0ng Kim"
 };
 function mailWeeklyBoardName(boardId) {
@@ -32578,7 +33188,7 @@ function applyPurchaseMailRewards(nk, userId, grantId, productId, fulfillmentTyp
   const marker = { collection: "player_purchase_grants", key: grantId, userId };
   const p = nk.storageRead([{ collection: "player_profiles", key: "main", userId }])[0];
   if (nk.storageRead([marker]).length || p && Array.isArray(p.value._iap_reward_ids) && p.value._iap_reward_ids.indexOf(grantId) >= 0) return { idempotent: true };
-  const isDaily = (r) => DAILY_PACK_IDS.indexOf(productId) >= 0 && r.metadata && Number(r.metadata.daily_pack_days) === 30;
+  const isDaily = (r) => DAILY_PACK_IDS.indexOf(productId) >= 0 && r.metadata && Number(r.metadata.daily_pack_days) > 0;
   const mailed = rewards.filter((r) => !isDaily(r) && ["currency", "item", "hero"].indexOf(r.reward_type) >= 0);
   const immediate = rewards.filter((r) => isDaily(r) || ["currency", "item", "hero"].indexOf(r.reward_type) < 0);
   const writes = [], batch = Object.create(nk);
@@ -37602,7 +38212,7 @@ function pdProof(nk, order, hash) {
   const marker = scoped.storageRead([{ collection: "player_purchase_grants", key: hash, userId }])[0];
   const ledger = nk.sqlQuery("SELECT id,user_id,product_id,status,granted_seconds,target_server_id,target_generation,COALESCE(NULLIF(purchase_order_id,''),request_id) AS original_order_id FROM monetization_purchases WHERE purchase_token_hash=$1", [hash])[0];
   const vip = ledger && Number(order.vip_exp) > 0 ? nk.sqlQuery("SELECT user_id,environment,exp FROM player_vip_credits WHERE purchase_id=$1", [ledger.id])[0] : null;
-  const mailed = (parseJsonb(order.reward_snapshot) || []).some((r) => ["currency", "item", "hero"].includes(r.reward_type) && !(DAILY_PACK_IDS.includes(order.product_id) && r.metadata && Number(r.metadata.daily_pack_days) === 30));
+  const mailed = (parseJsonb(order.reward_snapshot) || []).some((r) => ["currency", "item", "hero"].includes(r.reward_type) && !(DAILY_PACK_IDS.includes(order.product_id) && r.metadata && Number(r.metadata.daily_pack_days) > 0));
   const mail = mailed ? scoped.storageRead([{ collection: "player_mail_deliveries", key: mailId(nk, "purchase:" + hash), userId }])[0] : null;
   const needsNoAds = (parseJsonb(order.reward_snapshot) || []).filter((r) => r.reward_type === "entitlement" && r.reward_id === "no_ads_seconds").reduce((n, r) => n + Number(r.quantity), 0);
   const inconsistent = !!ledger && (!marker || ledger.user_id !== userId || ledger.product_id !== order.product_id || Number(ledger.granted_seconds) !== needsNoAds || ledger.original_order_id !== order.id || ledger.target_server_id !== scope.serverId || Number(ledger.target_generation) !== scope.generation) || !!vip && (vip.user_id !== userId || vip.environment !== order.vip_environment || Number(vip.exp) !== Number(order.vip_exp)) || !!marker && mailed && !mail;
@@ -37719,6 +38329,13 @@ function pdApply(ctx, logger, nk, job, v) {
       { platform: "android", productId: order.product_id, storeProductId: v.product_id, transactionId: v.transaction_id, tokenHash: job.token_hash, seenBefore: false, receiptOwner: order.user_id, mode }
     ))));
     if (result.status !== "success") {
+      if (typeof recordTelemetryEvent === "function") {
+        recordTelemetryEvent(nk, logger, {
+          eventName: "iap_fail",
+          userId: order.user_id,
+          props: { product_id: String(order.product_id || ""), platform: "android", reason: String(result.reason || "DELIVERY_FAILED") }
+        });
+      }
       if (result.reason === "DUPLICATE_UNIQUE_PURCHASE_PAID") throw Error("DUPLICATE_UNIQUE_PURCHASE_PAID");
       throw Error("DELIVERY_RETRY_REQUIRED");
     }

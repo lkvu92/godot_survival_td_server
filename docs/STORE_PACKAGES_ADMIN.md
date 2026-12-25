@@ -107,3 +107,35 @@ CREATE TABLE IF NOT EXISTS game_store_product_rewards (
    * Chọn phần thưởng từ kho **Item Catalog** với tính năng tìm kiếm debounced.
    * Bấm **"Lưu Gói Sản Phẩm"**.
 
+---
+
+## 6. Bảng Giá & Cơ Chế Gói Chuẩn (pricing_version 250003)
+
+| Product ID | Giá | Trạng thái | Cơ chế |
+|---|---:|---|---|
+| `first_topup_pack` | `$4.99` | Active | Non-consumable: `hero_5` + 500 Gems + 100k Vàng + 3d bỏ QC · `500 VIP EXP` |
+| `remove_ads_1d` / `7d` / `30d` / `permanent` | `$0.99` / `$3.99` / `$9.99` / `$29.99` | Active | Bỏ QC (`remove_ads_3d` đã tắt `active: false`) |
+| `daily_deal` | `$0.99` | Active | Chu kỳ **7 ngày** (claim ngày; đơn 30 ngày `250002` cũ vẫn giữ hết hạn) |
+| `flash_sale` | `$2.99` | Active | Chu kỳ **7 ngày** (claim ngày; đơn 30 ngày `250002` cũ vẫn giữ hết hạn) |
+| `gem_sack` | `$4.99` | Active | 2,000 Gems + 200 thưởng `first_purchase` (per user + server) |
+| `gem_chest` | `$19.99` | Active | 9,000 Gems + 1,000 thưởng `first_purchase` (per user + server) |
+| `gem_pack_50` | `$49.99` | Active | 25,000 Gems + 2,500 thưởng `first_purchase` (per user + server) |
+| `gem_pack_100` | `$99.99` | Active | 55,000 Gems + 5,500 thưởng `first_purchase` (per user + server) |
+| `gold_vault` | `$9.99` | Active | 2,500,000 Vàng |
+| `growth_fund` | `$9.99` | Active | `consumable` (khóa `unique_purchase` 1 lần/acc/server), tự phát **500 Gems/ngày × 30 ngày = 15,000 Gems qua Hộp Thư** (`source_id = growth_fund:<grant>:<day>`) |
+| `privilege_card` | `$9.99` | Active | `consumable`, tối đa 1 lần/tháng, **+20% Vàng & +10% EXP trong 30 ngày** (cộng dồn song song với Thẻ EXP trong `gameplay_boosts.privilege_card`), hiển thị icon `PrivilegeCardBoost` trên navbar Home |
+| `weekly_card` / `monthly_card` | `$1.99` / `$4.99` | Inactive | Tạm tắt |
+
+---
+
+## 7. Cấu hình khuyến mãi phần trăm (`system.bonus_pct`)
+
+- **Key hệ thống**: `system.bonus_pct` (`remote_config_settings`, mặc định `0`, số nguyên `0..500`, đơn vị `%`).
+- **Luồng quản trị chuẩn**: Chỉnh sửa tại Web Admin `/dashboard/settings` → tab **Quảng cáo & Nạp** (bọc qua `ConfirmDialog`, gọi `admin_config_update` lưu bản nháp) → bấm **Publish Release** để phát hành xuống server & client.
+- **Quy tắc cấp phát authoritative (`create_purchase_order`)**:
+  - `final_quantity = Math.round(base_quantity * (1 + bonus_pct / 100))` (làm tròn nguyên, không chữ số thập phân).
+  - **Chỉ** nhân `reward_type === 'currency'` với `reward_id ∈ {'gems', 'gold'}`, áp dụng cho **cả dòng gốc lẫn dòng `first_purchase` (10%) và `first_topup_pack`**.
+  - **Không** nhân `item`, `stamina`, `hero`, `entitlement` và `VIP EXP`.
+  - Chụp đóng băng vào `reward_snapshot` của PO (`metadata.base_quantity`, `metadata.bonus_pct`) để an toàn đối soát. Khi admin đổi `bonus_pct` và Publish, open PO chưa có payment evidence tự retire để tạo PO mới đúng mức bonus.
+- **Hiển thị Game Client**: Khi `ConfigService.get_pack_bonus_pct() > 0`, các gói có Gem/Vàng hiện badge **`Bonus xx%`** ở góc phải trên (`#FFD700`) và thay giá trị hiển thị bằng số sau bonus in đậm màu vàng kim (`#FFD700` / `#FACC15`).
+

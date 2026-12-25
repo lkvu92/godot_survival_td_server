@@ -15,7 +15,7 @@ function pdProof(nk:nkruntime.Nakama,order:any,hash:string):any {
     const marker=scoped.storageRead([{collection:'player_purchase_grants',key:hash,userId}])[0];
     const ledger=nk.sqlQuery('SELECT id,user_id,product_id,status,granted_seconds,target_server_id,target_generation,COALESCE(NULLIF(purchase_order_id,\'\'),request_id) AS original_order_id FROM monetization_purchases WHERE purchase_token_hash=$1',[hash])[0];
     const vip=ledger&&Number(order.vip_exp)>0?nk.sqlQuery('SELECT user_id,environment,exp FROM player_vip_credits WHERE purchase_id=$1',[ledger.id])[0]:null;
-    const mailed=(parseJsonb(order.reward_snapshot)||[]).some((r:any)=>['currency','item','hero'].includes(r.reward_type)&&!(DAILY_PACK_IDS.includes(order.product_id)&&r.metadata&&Number(r.metadata.daily_pack_days)===30));
+    const mailed=(parseJsonb(order.reward_snapshot)||[]).some((r:any)=>['currency','item','hero'].includes(r.reward_type)&&!(DAILY_PACK_IDS.includes(order.product_id)&&r.metadata&&Number(r.metadata.daily_pack_days)>0));
     const mail=mailed?scoped.storageRead([{collection:'player_mail_deliveries',key:mailId(nk,'purchase:'+hash),userId}])[0]:null;
     const needsNoAds=(parseJsonb(order.reward_snapshot)||[]).filter((r:any)=>r.reward_type==='entitlement'&&r.reward_id==='no_ads_seconds').reduce((n:number,r:any)=>n+Number(r.quantity),0);
     const inconsistent=!!ledger&&(!marker||ledger.user_id!==userId||ledger.product_id!==order.product_id||Number(ledger.granted_seconds)!==needsNoAds
@@ -114,6 +114,13 @@ function pdApply(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Naka
     const result=JSON.parse(withActiveAccount(nk,order.user_id,()=>withServerRequest(nk,scope,()=>fulfillVerifiedStoreOrder(workerCtx,logger,characterRuntime(nk,scope),order,
       {platform:'android',productId:order.product_id,storeProductId:v.product_id,transactionId:v.transaction_id,tokenHash:job.token_hash,seenBefore:false,receiptOwner:order.user_id,mode}))));
     if(result.status!=='success'){
+        if(typeof recordTelemetryEvent==='function'){
+            recordTelemetryEvent(nk,logger,{
+                eventName:'iap_fail',
+                userId:order.user_id,
+                props:{product_id:String(order.product_id||''),platform:'android',reason:String(result.reason||'DELIVERY_FAILED')},
+            });
+        }
         if(result.reason==='DUPLICATE_UNIQUE_PURCHASE_PAID')throw Error('DUPLICATE_UNIQUE_PURCHASE_PAID');
         throw Error('DELIVERY_RETRY_REQUIRED');
     }

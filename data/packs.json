@@ -1,21 +1,9 @@
 {
   "tabs": [
-    {
-      "id": "privileges",
-      "name": "ĐẶC QUYỀN"
-    },
-    {
-      "id": "passes",
-      "name": "THẺ & PASS"
-    },
-    {
-      "id": "daily",
-      "name": "GÓI NGÀY"
-    },
-    {
-      "id": "resources",
-      "name": "TÀI NGUYÊN"
-    }
+    { "id": "privileges", "name": "ĐẶC QUYỀN" },
+    { "id": "passes", "name": "THẺ & PASS" },
+    { "id": "daily", "name": "GÓI NGÀY" },
+    { "id": "resources", "name": "TÀI NGUYÊN" }
   ],
   "packs_by_tab": {
     "supplemental": [
@@ -27,11 +15,7 @@
         "active": true,
         "fulfillment_type": "consumable",
         "rewards": [
-          {
-            "reward_type": "entitlement",
-            "reward_id": "no_ads_seconds",
-            "quantity": 86400
-          }
+          { "reward_type": "entitlement", "reward_id": "no_ads_seconds", "quantity": 86400 }
         ],
         "icon_type": "extra",
         "icon_key": "no_ads",
@@ -47,11 +31,7 @@
         "active": true,
         "fulfillment_type": "consumable",
         "rewards": [
-          {
-            "reward_type": "entitlement",
-            "reward_id": "no_ads_seconds",
-            "quantity": 604800
-          }
+          { "reward_type": "entitlement", "reward_id": "no_ads_seconds", "quantity": 604800 }
         ],
         "icon_type": "extra",
         "icon_key": "no_ads",
@@ -66,14 +46,10 @@
         "name": "Bỏ Quảng Cáo 3 Ngày",
         "price": "$1.99",
         "product_id": "remove_ads_3d",
-        "active": true,
+        "active": false,
         "fulfillment_type": "consumable",
         "rewards": [
-          {
-            "reward_type": "entitlement",
-            "reward_id": "no_ads_seconds",
-            "quantity": 259200
-          }
+          { "reward_type": "entitlement", "reward_id": "no_ads_seconds", "quantity": 259200 }
         ],
         "icon_type": "extra",
         "icon_key": "no_ads",
@@ -84,16 +60,12 @@
       {
         "id": "remove_ads_30d",
         "name": "Bỏ Quảng Cáo 30 Ngày",
-        "price": "$14.99",
+        "price": "$9.99",
         "product_id": "remove_ads_30d",
         "active": true,
         "fulfillment_type": "consumable",
         "rewards": [
-          {
-            "reward_type": "entitlement",
-            "reward_id": "no_ads_seconds",
-            "quantity": 2592000
-          }
+          { "reward_type": "entitlement", "reward_id": "no_ads_seconds", "quantity": 2592000 }
         ],
         "icon_type": "extra",
         "icon_key": "no_ads",
@@ -110,11 +82,7 @@
         "unique_purchase": true,
         "fulfillment_type": "non_consumable",
         "rewards": [
-          {
-            "reward_type": "entitlement",
-            "reward_id": "no_ads_seconds",
-            "quantity": 3153600000
-          }
+          { "reward_type": "entitlement", "reward_id": "no_ads_seconds", "quantity": 3153600000 }
         ],
         "icon_type": "extra",
         "icon_key": "ad_skip",
@@ -124,24 +92,29 @@
       },
       {
         "id": "privilege_card",
+        "pricing_version": 250003,
         "name": "Đặc Quyền Tu Tiên",
         "price": "$9.99",
         "product_id": "privilege_card",
-        "active": false,
-        "unique_purchase": true,
-        "fulfillment_type": "non_consumable",
+        "active": true,
+        "unique_purchase": false,
+        "fulfillment_type": "consumable",
+        "duration_days": 30,
+        "purchase_limit": 1,
+        "purchase_limit_period": "month",
         "rewards": [
           {
             "reward_type": "entitlement",
-            "reward_id": "privilege_card",
-            "quantity": 1
+            "reward_id": "privilege_card_seconds",
+            "quantity": 2592000,
+            "metadata": { "pricing_version": 250003 }
           }
         ],
         "icon_type": "pack",
         "icon_key": "privilege_card",
-        "badge": "VIP",
-        "desc": "+20% Vàng rơi ra, +10% EXP nhân vật",
-        "reward_summary": "+20% Vàng, +10% EXP"
+        "badge": "30 NGÀY",
+        "desc": "+20% Vàng & +10% EXP trong 30 ngày (cộng dồn song song với Thẻ tăng EXP); mỗi tháng mua tối đa 1 lần.",
+        "reward_summary": "+20% Vàng, +10% EXP (30 ngày)"
       }
     ],
     "passes": [
@@ -154,16 +127,8 @@
         "unique_purchase": true,
         "fulfillment_type": "non_consumable",
         "rewards": [
-          {
-            "reward_type": "currency",
-            "reward_id": "gems",
-            "quantity": 300
-          },
-          {
-            "reward_type": "entitlement",
-            "reward_id": "monthly_card_days",
-            "quantity": 30
-          }
+          { "reward_type": "currency", "reward_id": "gems", "quantity": 300 },
+          { "reward_type": "entitlement", "reward_id": "monthly_card_days", "quantity": 30 }
         ],
         "icon_type": "pack",
         "icon_key": "monthly_card",
@@ -173,24 +138,27 @@
       },
       {
         "id": "growth_fund",
+        "pricing_version": 250003,
         "name": "Quỹ Trưởng Thành",
-        "price": "$19.99",
+        "price": "$9.99",
         "product_id": "growth_fund",
-        "active": false,
+        "active": true,
         "unique_purchase": true,
-        "fulfillment_type": "non_consumable",
+        "fulfillment_type": "consumable",
+        "duration_days": 30,
         "rewards": [
           {
-            "reward_type": "entitlement",
-            "reward_id": "growth_fund",
-            "quantity": 1
+            "reward_type": "currency",
+            "reward_id": "gems",
+            "quantity": 500,
+            "metadata": { "pricing_version": 250003, "daily_pack_days": 30 }
           }
         ],
         "icon_type": "pack",
         "icon_key": "growth_fund",
-        "badge": "LỜI X10",
-        "desc": "Nhận đến 15.000 Đá Quý khi vượt qua các chương ải",
-        "reward_summary": "15.000 Đá Quý Theo Cấp"
+        "badge": "30 NGÀY",
+        "desc": "Nhận 500 Đá Quý mỗi ngày qua Hộp Thư trong 30 ngày (tổng 15.000 Đá Quý); mỗi tài khoản chỉ mua 1 lần/server.",
+        "reward_summary": "15.000 Đá Quý (500/ngày × 30 ngày)"
       },
       {
         "id": "weekly_card",
@@ -201,16 +169,8 @@
         "unique_purchase": true,
         "fulfillment_type": "non_consumable",
         "rewards": [
-          {
-            "reward_type": "currency",
-            "reward_id": "gems",
-            "quantity": 100
-          },
-          {
-            "reward_type": "entitlement",
-            "reward_id": "weekly_card_days",
-            "quantity": 7
-          }
+          { "reward_type": "currency", "reward_id": "gems", "quantity": 100 },
+          { "reward_type": "entitlement", "reward_id": "weekly_card_days", "quantity": 7 }
         ],
         "icon_type": "pack",
         "icon_key": "weekly_card",
@@ -222,197 +182,124 @@
     "daily": [
       {
         "id": "daily_deal",
-        "pricing_version": 250002,
+        "pricing_version": 250003,
         "name": "Lễ Bao Hằng Ngày",
         "price": "$0.99",
         "product_id": "daily_deal",
         "active": true,
-        "duration_days": 30,
+        "duration_days": 7,
         "purchase_limit": 0,
         "purchase_limit_period": "",
         "fulfillment_type": "consumable",
         "rewards": [
-          {
-            "reward_type": "item",
-            "reward_id": "campaign_sweep_ticket",
-            "quantity": 5,
-            "metadata": {
-              "pricing_version": 250002,
-              "daily_pack_days": 30
-            }
-          },
-          {
-            "reward_type": "currency",
-            "reward_id": "gems",
-            "quantity": 50,
-            "metadata": {
-              "pricing_version": 250002,
-              "daily_pack_days": 30
-            }
-          },
-          {
-            "reward_type": "currency",
-            "reward_id": "gold",
-            "quantity": 25000,
-            "metadata": {
-              "pricing_version": 250002,
-              "daily_pack_days": 30
-            }
-          },
-          {
-            "reward_type": "stamina",
-            "reward_id": "stamina",
-            "quantity": 15,
-            "metadata": {
-              "pricing_version": 250002,
-              "daily_pack_days": 30
-            }
-          }
+          { "reward_type": "item", "reward_id": "campaign_sweep_ticket", "quantity": 5, "metadata": { "pricing_version": 250003, "daily_pack_days": 7 } },
+          { "reward_type": "currency", "reward_id": "gems", "quantity": 50, "metadata": { "pricing_version": 250003, "daily_pack_days": 7 } },
+          { "reward_type": "currency", "reward_id": "gold", "quantity": 25000, "metadata": { "pricing_version": 250003, "daily_pack_days": 7 } },
+          { "reward_type": "stamina", "reward_id": "stamina", "quantity": 15, "metadata": { "pricing_version": 250003, "daily_pack_days": 7 } }
         ],
         "icon_type": "pack",
         "icon_key": "daily_deal",
-        "badge": "30 NGÀY",
-        "desc": "Mỗi ngày: 5 Vé Càn Quét + 50 Đá Quý + 25.000 Vàng + 15 Thể Lực trong 30 ngày; không cộng dồn ngày bỏ lỡ.",
-        "reward_summary": "Mỗi ngày: 5 Vé Càn Quét + 50 Đá Quý + 25.000 Vàng + 15 Thể Lực (30 ngày)"
+        "badge": "7 NGÀY",
+        "desc": "Mỗi ngày: 5 Vé Càn Quét + 50 Đá Quý + 25.000 Vàng + 15 Thể Lực trong 7 ngày; không cộng dồn ngày bỏ lỡ.",
+        "reward_summary": "Mỗi ngày: 5 Vé Càn Quét + 50 Đá Quý + 25.000 Vàng + 15 Thể Lực (7 ngày)"
       },
       {
         "id": "flash_sale",
-        "pricing_version": 250002,
-        "duration_days": 30,
+        "pricing_version": 250003,
+        "duration_days": 7,
         "name": "Gói Sự Kiện Đột Phá",
         "price": "$2.99",
         "product_id": "flash_sale",
         "active": true,
         "fulfillment_type": "consumable",
         "rewards": [
-          {
-            "reward_type": "item",
-            "reward_id": "talisman_enhance_charm",
-            "quantity": 1,
-            "metadata": {
-              "pricing_version": 250002,
-              "daily_pack_days": 30
-            }
-          },
-          {
-            "reward_type": "item",
-            "reward_id": "element_enlightenment_charm",
-            "quantity": 1,
-            "metadata": {
-              "pricing_version": 250002,
-              "daily_pack_days": 30
-            }
-          },
-          {
-            "reward_type": "item",
-            "reward_id": "exp_boost_card_10",
-            "quantity": 1,
-            "metadata": {
-              "pricing_version": 250002,
-              "daily_pack_days": 30
-            }
-          },
-          {
-            "reward_type": "currency",
-            "reward_id": "gems",
-            "quantity": 100,
-            "metadata": {
-              "pricing_version": 250002,
-              "daily_pack_days": 30
-            }
-          },
-          {
-            "reward_type": "currency",
-            "reward_id": "gold",
-            "quantity": 50000,
-            "metadata": {
-              "pricing_version": 250002,
-              "daily_pack_days": 30
-            }
-          },
-          {
-            "reward_type": "stamina",
-            "reward_id": "stamina",
-            "quantity": 30,
-            "metadata": {
-              "pricing_version": 250002,
-              "daily_pack_days": 30
-            }
-          },
-          {
-            "reward_type": "item",
-            "reward_id": "campaign_sweep_ticket",
-            "quantity": 10,
-            "metadata": {
-              "pricing_version": 250002,
-              "daily_pack_days": 30
-            }
-          }
+          { "reward_type": "item", "reward_id": "talisman_enhance_charm", "quantity": 1, "metadata": { "pricing_version": 250003, "daily_pack_days": 7 } },
+          { "reward_type": "item", "reward_id": "element_enlightenment_charm", "quantity": 1, "metadata": { "pricing_version": 250003, "daily_pack_days": 7 } },
+          { "reward_type": "item", "reward_id": "exp_boost_card_10", "quantity": 1, "metadata": { "pricing_version": 250003, "daily_pack_days": 7 } },
+          { "reward_type": "currency", "reward_id": "gems", "quantity": 100, "metadata": { "pricing_version": 250003, "daily_pack_days": 7 } },
+          { "reward_type": "currency", "reward_id": "gold", "quantity": 50000, "metadata": { "pricing_version": 250003, "daily_pack_days": 7 } },
+          { "reward_type": "stamina", "reward_id": "stamina", "quantity": 30, "metadata": { "pricing_version": 250003, "daily_pack_days": 7 } },
+          { "reward_type": "item", "reward_id": "campaign_sweep_ticket", "quantity": 10, "metadata": { "pricing_version": 250003, "daily_pack_days": 7 } }
         ],
         "icon_type": "pack",
         "icon_key": "flash_sale",
-        "badge": "SỰ KIỆN",
-        "desc": "Mỗi ngày: 1 Cường Hóa Phù + 1 Ngộ Đạo Phù + 1 Thẻ EXP +10% + 100 Đá Quý + 50.000 Vàng + 30 Thể Lực + 10 Vé Càn Quét trong 30 ngày; không cộng dồn ngày bỏ lỡ.",
-        "reward_summary": "Mỗi ngày: 1 Cường Hóa Phù + 1 Ngộ Đạo Phù + 1 Thẻ EXP +10% + 100 Đá Quý + 50.000 Vàng + 30 Thể Lực + 10 Vé Càn Quét (30 ngày)"
+        "badge": "7 NGÀY",
+        "desc": "Mỗi ngày: 1 Cường Hóa Phù + 1 Ngộ Đạo Phù + 1 Thẻ EXP +10% + 100 Đá Quý + 50.000 Vàng + 30 Thể Lực + 10 Vé Càn Quét trong 7 ngày; không cộng dồn ngày bỏ lỡ.",
+        "reward_summary": "Mỗi ngày: 1 Cường Hóa Phù + 1 Ngộ Đạo Phù + 1 Thẻ EXP +10% + 100 Đá Quý + 50.000 Vàng + 30 Thể Lực + 10 Vé Càn Quét (7 ngày)"
       }
     ],
     "resources": [
       {
         "id": "gem_sack",
+        "pricing_version": 250003,
         "name": "Túi Đá Quý Lớn",
         "price": "$4.99",
         "product_id": "gem_sack",
         "active": true,
         "fulfillment_type": "consumable",
         "rewards": [
-          {
-            "reward_type": "currency",
-            "reward_id": "gems",
-            "quantity": 2000,
-            "metadata": {
-              "pricing_version": 250001
-            }
-          },
-          {
-            "reward_type": "currency",
-            "reward_id": "gems",
-            "quantity": 2000,
-            "metadata": {
-              "condition": "first_purchase",
-              "pricing_version": 250001
-            }
-          }
+          { "reward_type": "currency", "reward_id": "gems", "quantity": 2000, "metadata": { "pricing_version": 250003 } },
+          { "reward_type": "currency", "reward_id": "gems", "quantity": 200, "metadata": { "condition": "first_purchase", "pricing_version": 250003 } }
         ],
         "icon_type": "pack",
         "icon_key": "gem_sack",
-        "badge": "X2 LẦN ĐẦU",
-        "desc": "2.000 Đá Quý; nhận 4.000 Đá Quý trong lần mua đầu",
-        "reward_summary": "2.000 Đá Quý (lần đầu: 4.000)",
-        "pricing_version": 250001
+        "badge": "+10% LẦN ĐẦU",
+        "desc": "2.000 Đá Quý; thưởng thêm 200 Đá Quý cho lần mua đầu trên mỗi server",
+        "reward_summary": "2.000 Đá Quý (lần đầu: +200)"
       },
       {
         "id": "gem_chest",
+        "pricing_version": 250003,
         "name": "Rương Đá Quý Cực Phẩm",
         "price": "$19.99",
         "product_id": "gem_chest",
         "active": true,
         "fulfillment_type": "consumable",
         "rewards": [
-          {
-            "reward_type": "currency",
-            "reward_id": "gems",
-            "quantity": 10000,
-            "metadata": {
-              "pricing_version": 250001
-            }
-          }
+          { "reward_type": "currency", "reward_id": "gems", "quantity": 9000, "metadata": { "pricing_version": 250003 } },
+          { "reward_type": "currency", "reward_id": "gems", "quantity": 1000, "metadata": { "condition": "first_purchase", "pricing_version": 250003 } }
         ],
         "icon_type": "pack",
         "icon_key": "gem_chest",
-        "badge": "+25%",
-        "desc": "8.000 Đá Quý cơ bản + 2.000 Đá Quý thưởng, tổng nhận 10.000 Đá Quý",
-        "reward_summary": "10.000 Đá Quý (đã gồm 2.000 thưởng)",
-        "pricing_version": 250001
+        "badge": "+1K LẦN ĐẦU",
+        "desc": "9.000 Đá Quý; thưởng thêm 1.000 Đá Quý cho lần mua đầu trên mỗi server",
+        "reward_summary": "9.000 Đá Quý (lần đầu: +1.000)"
+      },
+      {
+        "id": "gem_pack_50",
+        "pricing_version": 250003,
+        "name": "Rương Đá Quý Đại Thừa",
+        "price": "$49.99",
+        "product_id": "gem_pack_50",
+        "active": true,
+        "fulfillment_type": "consumable",
+        "rewards": [
+          { "reward_type": "currency", "reward_id": "gems", "quantity": 25000, "metadata": { "pricing_version": 250003 } },
+          { "reward_type": "currency", "reward_id": "gems", "quantity": 2500, "metadata": { "condition": "first_purchase", "pricing_version": 250003 } }
+        ],
+        "icon_type": "pack",
+        "icon_key": "gem_box",
+        "badge": "+10% LẦN ĐẦU",
+        "desc": "25.000 Đá Quý; thưởng thêm 2.500 Đá Quý cho lần mua đầu trên mỗi server",
+        "reward_summary": "25.000 Đá Quý (lần đầu: +2.500)"
+      },
+      {
+        "id": "gem_pack_100",
+        "pricing_version": 250003,
+        "name": "Kho Báu Tiên Ngọc",
+        "price": "$99.99",
+        "product_id": "gem_pack_100",
+        "active": true,
+        "fulfillment_type": "consumable",
+        "rewards": [
+          { "reward_type": "currency", "reward_id": "gems", "quantity": 55000, "metadata": { "pricing_version": 250003 } },
+          { "reward_type": "currency", "reward_id": "gems", "quantity": 5500, "metadata": { "condition": "first_purchase", "pricing_version": 250003 } }
+        ],
+        "icon_type": "pack",
+        "icon_key": "gem_chest",
+        "badge": "+10% LẦN ĐẦU",
+        "desc": "55.000 Đá Quý; thưởng thêm 5.500 Đá Quý cho lần mua đầu trên mỗi server",
+        "reward_summary": "55.000 Đá Quý (lần đầu: +5.500)"
       },
       {
         "id": "gold_vault",
@@ -422,14 +309,7 @@
         "active": true,
         "fulfillment_type": "consumable",
         "rewards": [
-          {
-            "reward_type": "currency",
-            "reward_id": "gold",
-            "quantity": 2500000,
-            "metadata": {
-              "pricing_version": 250002
-            }
-          }
+          { "reward_type": "currency", "reward_id": "gold", "quantity": 2500000, "metadata": { "pricing_version": 250002 } }
         ],
         "icon_type": "pack",
         "icon_key": "gold_vault",

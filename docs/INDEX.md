@@ -1,3 +1,5 @@
+- [DB Baseline v1 & Lifecycle CLI](../db/README.md) · [Báo cáo nghiệm thu E2E v1](reports/DB_BASELINE_V1_ACCEPTANCE.md): migration chuẩn `0000`–`0004` (`server/db/`), init data sạch reset `version = 1` (`rel_1_1_2b938299`), CLI `server/tools/db_lifecycle.py` (`db.ps1` / `db.sh`), `public.bootstrap_game_server` và kiểm thử Docker E2E 7/7 PASS dưới `ttl_game_runtime`.
+
 - [C366 v0.3.0](contracts/C366_PROFESSION_SKILL_SCALING.md) ACTIVE (Gate 9.5/10) · [Nghề nghiệp](PROFESSIONS.md) · [Boss và Creep](ENEMY_PROFESSIONS.md) · [Kế hoạch](C366_IMPLEMENTATION_PLAN.md) · [Nghiệm thu P5](reports/C366_P5_ACCEPTANCE.md)
 
 - [C365 Usage limits](contracts/C365_USAGE_LIMITS.md) v1.0.0 IN_PROGRESS

@@ -132,3 +132,13 @@ Verification: `python tests/test_empty_local_catalog.py` creates a disposable Po
 Initial seed now includes `system.privacy_consent` from data/privacy_consent.json; it was omitted in the earlier initial bundle. The deployed old DB remains unchanged until explicit repair/publication. This correction does not enable optional data processing.
 
 Core catalog seed, target-derived C239/C259 stage/enemy migration, admin server creation and private C234 giftcode import are separate provisioning steps. Historical local reports describe the old DB and do not mean these operational rows exist in a new DB. Gift definitions/secrets/counters must not be copied into public seed files. See GIFT_CODES.md for prepare-import and explicit publication.
+
+## Baseline Migration v1 & Clean Init Data (`server/db/`)
+
+For provisioning fresh PostgreSQL 16 databases and standardizing all future schema/init updates, use the unified lifecycle CLI (`server/tools/db_lifecycle.py`, wrappers `server/tools/db.ps1` / `server/tools/db.sh`) driven by `server/db/manifest.json`:
+
+- Full guide & standard workflows: [server/db/README.md](file:///e:/LKVU/survival_td_godot/server/db/README.md)
+- E2E acceptance report (100% schema/data match, `version = 1`, `s0001` bootstrap): [DB_BASELINE_V1_ACCEPTANCE.md](reports/DB_BASELINE_V1_ACCEPTANCE.md)
+- Protected reference DB guard prevents running `migrate` or `seed` against `ttl-data-dev-postgres-1/nakama`.
+- All active release versions are normalized to `1` in `01_game_catalog.sql` (`remote_config_releases`, `enemy_catalog_releases`, `enemy_catalog_state`, `log_economy.content_release*`, `static_catalog_version`), and all historical logs/audits/payments/sessions are excluded (`0` rows).
+- Releasing a server via `admin_server_create` → `admin_server_enable` automatically calls `public.bootstrap_game_server(server_id, generation, release_at)` (`SECURITY DEFINER`) to provision `dict_scope`, 7 scoped `leaderboard` entries, `thien_dao_boss_instances`, `server_weekly_periods`, and align per-server event dates to `00:00:00+07:00` on the release date.

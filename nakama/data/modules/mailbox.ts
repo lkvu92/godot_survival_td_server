@@ -25,6 +25,8 @@ const MAIL_PRODUCT_FALLBACK_NAMES: { [key: string]: string } = {
     flash_sale: 'Gói Sự Kiện Đột Phá',
     gem_sack: 'Túi Đá Quý Lớn',
     gem_chest: 'Rương Đá Quý Cực Phẩm',
+    gem_pack_50: 'Rương Đá Quý Đại Thừa',
+    gem_pack_100: 'Kho Báu Tiên Ngọc',
     gold_vault: 'Kho Báu Hoàng Kim',
 };
 function mailWeeklyBoardName(boardId: string): string {
@@ -464,7 +466,7 @@ function applyPurchaseMailRewards(nk:nkruntime.Nakama,userId:string,grantId:stri
     const marker={collection:'player_purchase_grants',key:grantId,userId};
     const p=nk.storageRead([{collection:'player_profiles',key:'main',userId}])[0];
     if(nk.storageRead([marker]).length||(p&&Array.isArray(p.value._iap_reward_ids)&&p.value._iap_reward_ids.indexOf(grantId)>=0))return {idempotent:true};
-    const isDaily=(r:StoreRewardLine)=>DAILY_PACK_IDS.indexOf(productId)>=0&&r.metadata&&Number(r.metadata.daily_pack_days)===30;
+    const isDaily=(r:StoreRewardLine)=>DAILY_PACK_IDS.indexOf(productId)>=0&&r.metadata&&Number(r.metadata.daily_pack_days)>0;
     const mailed=rewards.filter(r=>!isDaily(r)&&['currency','item','hero'].indexOf(r.reward_type)>=0);
     const immediate=rewards.filter(r=>isDaily(r)||['currency','item','hero'].indexOf(r.reward_type)<0);
     const writes:any[]=[],batch:any=Object.create(nk);batch.__purchaseBatch=true;batch.__mailBatch=true;

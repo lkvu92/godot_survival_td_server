@@ -430,6 +430,7 @@ const BOOTSTRAP_SETTING_DESCRIPTIONS: { [fullKey: string]: string } = {
     "system.account_history": "Cấu hình tra cứu lịch sử giao dịch & hoạt động tài khoản (số dòng/trang, trang tối đa, bộ lọc trạng thái hợp lệ và múi giờ hiển thị)",
     "system.ads_enabled": "Cờ bật/tắt quảng cáo ở môi trường production (kiểm tra cả client AdGate và server confirmRewardedAd; môi trường dev tự cho phép test)",
     "system.ads_interval_sec": "Thời gian chờ tối thiểu (giây) giữa 2 lần hiện quảng cáo xen kẽ (interstitial) ở client AdGate (hiện tại AdGate chỉ bật rewarded)",
+    "system.bonus_pct": "Phần trăm thưởng thêm Gem và Vàng cho các gói nạp IAP (0 = tắt, số nguyên 0–500%; làm tròn nguyên không chữ số thập phân; áp dụng cả dòng thưởng lần đầu; không nhân vật phẩm, thẻ hay VIP EXP)",
     "system.campaign_wave_pressure": "Quy tắc tăng áp lực quái thường theo wave cho ải chiến dịch legacy (arc order >= 1, non-v2): chu kỳ tăng HP, DEF và hồi chiêu quái",
     "system.compliance_policy": "Chính sách tuân thủ pháp luật VN: xác thực KYC & OTP SĐT (SpeedSMS/mock), giới hạn SĐT giám hộ dưới 16 tuổi và hạn mức giờ chơi theo độ tuổi",
     "system.default_language": "Mã ngôn ngữ mặc định trả về trong bootstrap config cho client (hiện là 'vi' - Tiếng Việt)",
@@ -481,7 +482,7 @@ function seedBootstrapDefaults(nk: nkruntime.Nakama): void {
             stamina_max: 30, stamina_storage_max: 200,
             stamina_ad_reward: 15, stamina_purchase_amount: 15,
             stamina_purchase_prices: [22, 30, 40, 50, 75],
-            ads_enabled: false, ads_interval_sec: 120, payment_enabled: false,
+            ads_enabled: false, ads_interval_sec: 120, bonus_pct: 0, payment_enabled: false,
             gameplay_vip: {speed_3x: 3, auto_card_pick: 4},
             rewarded_ads: {
                 schema_version: 2,

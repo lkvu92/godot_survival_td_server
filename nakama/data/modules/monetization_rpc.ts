@@ -539,31 +539,183 @@ function addStoreInventoryItem(nk: nkruntime.Nakama, inventory: any[], itemId: s
 }
 
 const DAILY_PACK_DAY_MS = 86400000;
-const DAILY_PACK_IDS = ["daily_deal", "flash_sale"];
+const DAILY_PACK_IDS = ["daily_deal", "flash_sale", "growth_fund"];
+const GROWTH_FUND_ID = "growth_fund";
+const PRIVILEGE_CARD_ID = "privilege_card";
+const PRIVILEGE_CARD_GOLD_BONUS = 0.2;
+const PRIVILEGE_CARD_EXP_BONUS = 0.1;
+
+function getActivePackBonusPct(nk: nkruntime.Nakama): number {
+    try {
+        const active = getActiveRemoteConfig(nk);
+        const raw = active && active.config && active.config.system ? Number(active.config.system.bonus_pct) : 0;
+        if (!Number.isSafeInteger(raw) || raw <= 0) return 0;
+        return Math.min(500, raw);
+    } catch (_e) {
+        return 0;
+    }
+}
+
+function applyPackCurrencyBonus(rewards: StoreRewardLine[], bonusPct: number): StoreRewardLine[] {
+    const pct = Number.isSafeInteger(bonusPct) && bonusPct > 0 ? Math.min(500, bonusPct) : 0;
+    if (pct <= 0) return rewards;
+    return (rewards || []).map((line: StoreRewardLine) => {
+        if (line.reward_type === "currency" && (line.reward_id === "gems" || line.reward_id === "gold")) {
+            const baseQty = Number(line.quantity);
+            const bonusQty = Math.floor((baseQty * (100 + pct) + 50) / 100);
+            return {
+                reward_type: line.reward_type,
+                reward_id: line.reward_id,
+                quantity: bonusQty,
+                metadata: Object.assign({}, line.metadata || {}, { base_quantity: baseQty, bonus_pct: pct }),
+            };
+        }
+        return line;
+    });
+}
+
+function dailyPackDurationDays(rewards: StoreRewardLine[], fallback: number = 30): number {
+    for (const line of rewards || []) {
+        const d = Number(line && line.metadata ? line.metadata.daily_pack_days : 0);
+        if (Number.isSafeInteger(d) && d > 0) return d;
+    }
+    return fallback;
+}
+
+function dailyPackTotalDays(pack: any): number {
+    if (!pack) return 0;
+    const explicit = Number(pack.duration_days || 0);
+    if (Number.isSafeInteger(explicit) && explicit > 0) return explicit;
+    const span = Number(pack.expires_at_ms || 0) - Number(pack.started_at_ms || 0);
+    if (span > 0) return Math.max(1, Math.round(span / DAILY_PACK_DAY_MS));
+    return 30;
+}
+
+function dailyPackAttachments(rewards: any[]): any[] {
+    const attachments: any[] = [];
+    for (const reward of rewards || []) {
+        const amount = Number(reward.quantity);
+        if (!Number.isSafeInteger(amount) || amount <= 0) throw Error("Invalid reward quantity");
+        if (reward.reward_type === "currency" && ["gold", "gems"].indexOf(reward.reward_id) >= 0) {
+            attachments.push({ type: "resource", id: reward.reward_id, amount });
+        } else if (reward.reward_type === "item") {
+            attachments.push({ type: "item", id: String(reward.reward_id), amount });
+        } else if (reward.reward_type === "stamina" && reward.reward_id === "stamina") {
+            const normal = Math.floor(amount / 15), low = Math.ceil((amount % 15) / 5);
+            if (normal) attachments.push({ type: "item", id: "energy_elixir", amount: normal });
+            if (low) attachments.push({ type: "item", id: "energy_elixir_low", amount: low });
+        } else throw Error("Unsupported pack reward");
+    }
+    return attachments;
+}
+
+function dispatchGrowthFundDueMails(nk: nkruntime.Nakama, userId: string, profile: any, profileVersion: string | undefined, now: number): number {
+    const pack = profile && profile.daily_packs ? profile.daily_packs[GROWTH_FUND_ID] : null;
+    if (!pack || !Array.isArray(pack.rewards) || !pack.rewards.length) return 0;
+    const startedAt = Number(pack.started_at_ms || 0);
+    if (startedAt <= 0 || now < startedAt) return 0;
+    const totalDays = dailyPackTotalDays(pack);
+    const maxDayIndex = Math.min(totalDays - 1, Math.floor((now - startedAt) / DAILY_PACK_DAY_MS));
+    let lastClaimDay = Number(pack.last_claim_day);
+    if (!Number.isFinite(lastClaimDay)) lastClaimDay = -1;
+    if (maxDayIndex <= lastClaimDay) return 0;
+    const attachments = dailyPackAttachments(pack.rewards);
+    const writes: any[] = [];
+    const mailIds: string[] = [];
+    for (let dayIdx = lastClaimDay + 1; dayIdx <= maxDayIndex; dayIdx++) {
+        const source = "growth_fund:" + String(pack.grant_id) + ":" + dayIdx;
+        const mail = mailDefinition(nk, {
+            source_id: source,
+            source_type: "daily_pack",
+            title: "Quỹ Trưởng Thành — Ngày " + (dayIdx + 1) + "/" + totalDays,
+            body: "Đạo hữu hãy nhận 500 Đá Quý hôm nay từ Quỹ Trưởng Thành tại đây.",
+            attachments,
+        });
+        const marker = { collection: "player_mail_deliveries", key: mail.id, userId };
+        if (nk.storageRead([marker]).length) continue;
+        writes.push(Object.assign(mailWrite(mail, userId), { version: "*" }));
+        writes.push(Object.assign({}, marker, { value: { source_id: source, created_at_ms: mail.created_at_ms }, version: "*", permissionRead: 0, permissionWrite: 0 }));
+        mailIds.push(mail.id);
+    }
+    pack.last_claim_day = maxDayIndex;
+    writes.push({
+        collection: "player_profiles", key: "main", userId, value: profile,
+        version: profileVersion || "*", permissionRead: 1, permissionWrite: 0,
+    });
+    nk.storageWrite(writes);
+    for (const id of mailIds) mailPush(nk, userId, id);
+    return mailIds.length;
+}
 
 function dailyPackState(profile: any, now: number): any {
     const result: any = {};
     for (const id of DAILY_PACK_IDS) {
         const pack = (profile.daily_packs || {})[id];
+        const totalDays = pack ? dailyPackTotalDays(pack) : 0;
         const active = !!pack && now >= Number(pack.started_at_ms) && now < Number(pack.expires_at_ms);
         const day = active ? Math.floor((now - Number(pack.started_at_ms)) / DAILY_PACK_DAY_MS) : -1;
-        result[id] = { active, claimable: active && day > Number(pack.last_claim_day), day: day + 1,
-            days_remaining: active ? 30 - day : 0, expires_at: pack ? Math.floor(Number(pack.expires_at_ms) / 1000) : 0,
+        const daysRemaining = active ? Math.max(0, totalDays - day) : 0;
+        const claimable = active && id !== GROWTH_FUND_ID && day > Number(pack.last_claim_day);
+        result[id] = {
+            active,
+            claimable,
+            day: day + 1,
+            days_remaining: daysRemaining,
+            duration_days: active ? totalDays : 0,
+            auto_mail: id === GROWTH_FUND_ID,
+            expires_at: pack ? Math.floor(Number(pack.expires_at_ms) / 1000) : 0,
             rewards: active && Array.isArray(pack.rewards) ? pack.rewards : [],
-            next_claim_at: active ? Math.floor((Number(pack.started_at_ms) + (day + 1) * DAILY_PACK_DAY_MS) / 1000) : 0 };
+            next_claim_at: active ? Math.floor((Number(pack.started_at_ms) + (day + 1) * DAILY_PACK_DAY_MS) / 1000) : 0,
+        };
     }
     return result;
 }
 
-function dailyPackResponse(userId: string, profile: any, now: number): any {
-    return { user_id: userId, server_time: Math.floor(now / 1000), packs: dailyPackState(profile, now) };
+function collectPurchasedProductIds(nk: nkruntime.Nakama, userId: string, profile: any): string[] {
+    const seen: { [key: string]: boolean } = {};
+    const add = (id: any) => {
+        const s = String(id || "").trim();
+        if (s) seen[s] = true;
+    };
+    if (profile && Array.isArray(profile.first_purchased_iap_products)) {
+        profile.first_purchased_iap_products.forEach(add);
+    }
+    if (profile && Array.isArray(profile.owned_iap_products)) {
+        profile.owned_iap_products.forEach(add);
+    }
+    try {
+        const scope = typeof characterContext === "function" ? characterContext(nk) : null;
+        if (scope) {
+            const rows = nk.sqlQuery(
+                "SELECT DISTINCT product_id FROM monetization_purchase_orders WHERE user_id = $1 AND target_server_id = $2 AND target_generation = $3 AND status = 'fulfilled'",
+                [userId, scope.serverId, scope.generation]
+            );
+            rows.forEach((r: any) => add(r && r.product_id));
+            const legacy = nk.sqlQuery(
+                "SELECT DISTINCT product_id FROM monetization_purchases WHERE user_id = $1 AND target_server_id = $2 AND target_generation = $3 AND status <> 'voided'",
+                [userId, scope.serverId, scope.generation]
+            );
+            legacy.forEach((r: any) => add(r && r.product_id));
+        }
+    } catch (_e) {}
+    return Object.keys(seen);
+}
+
+function dailyPackResponse(userId: string, profile: any, now: number, purchasedProducts?: string[]): any {
+    const payload: any = { user_id: userId, server_time: Math.floor(now / 1000), packs: dailyPackState(profile, now) };
+    if (Array.isArray(purchasedProducts)) payload.purchased_products = purchasedProducts;
+    return payload;
 }
 
 const getDailyPackStatus: nkruntime.RpcFunction = (ctx, _logger, nk, _payload) => {
     if (!ctx.userId) return monetizationError(401, "Authentication required");
     const rows = nk.storageRead([{ collection: "player_profiles", key: "main", userId: ctx.userId }]);
     if (!rows.length) return monetizationError(404, "Player profile missing");
-    return JSON.stringify({ status: "success", data: dailyPackResponse(ctx.userId, rows[0].value, Date.now()) });
+    const now = Date.now();
+    const profile: any = rows[0].value;
+    try { dispatchGrowthFundDueMails(nk, ctx.userId, profile, rows[0].version, now); } catch (_e) {}
+    const purchased = collectPurchasedProductIds(nk, ctx.userId, profile);
+    return JSON.stringify({ status: "success", data: dailyPackResponse(ctx.userId, profile, now, purchased) });
 };
 
 const claimDailyPack: nkruntime.RpcFunction = (ctx, _logger, nk, payload) => {
@@ -592,20 +744,7 @@ const claimDailyPack: nkruntime.RpcFunction = (ctx, _logger, nk, payload) => {
     const pack = profile.daily_packs[id];
     if (!Array.isArray(pack.rewards) || !pack.rewards.length) return monetizationError(409, "Pack rewards missing");
     try {
-        const attachments: any[] = [];
-        for (const reward of pack.rewards) {
-            const amount = Number(reward.quantity);
-            if (!Number.isSafeInteger(amount) || amount <= 0) throw Error("Invalid reward quantity");
-            if (reward.reward_type === "currency" && ["gold", "gems"].indexOf(reward.reward_id) >= 0) {
-                attachments.push({type:"resource", id:reward.reward_id, amount});
-            } else if (reward.reward_type === "item") {
-                attachments.push({type:"item", id:String(reward.reward_id), amount});
-            } else if (reward.reward_type === "stamina" && reward.reward_id === "stamina") {
-                const normal = Math.floor(amount / 15), low = Math.ceil((amount % 15) / 5);
-                if (normal) attachments.push({type:"item", id:"energy_elixir", amount:normal});
-                if (low) attachments.push({type:"item", id:"energy_elixir_low", amount:low});
-            } else throw Error("Unsupported pack reward");
-        }
+        const attachments = dailyPackAttachments(pack.rewards);
         const source = 'daily_pack:' + pack.grant_id + ':' + (status.day - 1);
         const mail = mailDefinition(nk,{source_id:source,source_type:'daily_pack',title:'Quà gói ngày',
             body:'Đạo hữu hãy nhận phần thưởng gói ngày tại đây.',attachments});
@@ -643,22 +782,53 @@ function applyPurchaseStorageRewards(
     if (profileObjects.length === 0) throw new Error("Player profile does not exist");
     const profile = profileObjects[0].value || {};
     const dailyRewards = DAILY_PACK_IDS.indexOf(productId) >= 0
-        ? rewards.filter(line => line.metadata && Number(line.metadata.daily_pack_days) === 30) : [];
+        ? rewards.filter(line => line.metadata && Number(line.metadata.daily_pack_days) > 0) : [];
     const recurring = dailyRewards.length > 0;
+    let growthFundDay0Mail: any = null;
     if (recurring) {
         profile.daily_packs = profile.daily_packs || {};
         const existing = profile.daily_packs[productId];
         if (existing && existing.grant_id === grantId) return { daily_pack: existing };
         const now = Date.now();
         if (dailyPackState(profile, now)[productId].active) throw Error("Daily pack already active");
-        const pack = { grant_id: grantId, started_at_ms: now, expires_at_ms: now + 30 * DAILY_PACK_DAY_MS, last_claim_day: -1,
-            rewards: dailyRewards.map(line => ({ reward_type: line.reward_type, reward_id: line.reward_id, quantity: line.quantity })) };
+        const durationDays = dailyPackDurationDays(dailyRewards, 30);
+        const pack = {
+            grant_id: grantId,
+            started_at_ms: now,
+            expires_at_ms: now + durationDays * DAILY_PACK_DAY_MS,
+            duration_days: durationDays,
+            last_claim_day: productId === GROWTH_FUND_ID ? 0 : -1,
+            rewards: dailyRewards.map(line => ({ reward_type: line.reward_type, reward_id: line.reward_id, quantity: line.quantity })),
+        };
         profile.daily_packs[productId] = pack;
         rewards = rewards.filter(line => dailyRewards.indexOf(line) < 0);
+        const writes: any[] = [{
+            collection: "player_profiles", key: "main", userId, value: profile,
+            permissionRead: 1, permissionWrite: 0, version: profileObjects[0].version,
+        }];
+        if (productId === GROWTH_FUND_ID) {
+            const source = "growth_fund:" + grantId + ":0";
+            const mail = mailDefinition(nk, {
+                source_id: source,
+                source_type: "daily_pack",
+                title: "Quỹ Trưởng Thành — Ngày 1/" + durationDays,
+                body: "Đạo hữu hãy nhận 500 Đá Quý ngày đầu từ Quỹ Trưởng Thành tại đây.",
+                attachments: dailyPackAttachments(pack.rewards),
+            });
+            const marker = { collection: "player_mail_deliveries", key: mail.id, userId };
+            if (!nk.storageRead([marker]).length) {
+                writes.push(Object.assign(mailWrite(mail, userId), { version: "*" }));
+                writes.push(Object.assign({}, marker, { value: { source_id: source, created_at_ms: mail.created_at_ms }, version: "*", permissionRead: 0, permissionWrite: 0 }));
+                growthFundDay0Mail = mail;
+            }
+        }
         if (!rewards.length) {
-            nk.storageWrite([{ collection: "player_profiles", key: "main", userId, value: profile,
-                permissionRead: 1, permissionWrite: 0, version: profileObjects[0].version }]);
-            return { daily_pack: pack };
+            nk.storageWrite(writes);
+            if (growthFundDay0Mail) mailPush(nk, userId, growthFundDay0Mail.id);
+            return { daily_pack: pack, mail: growthFundDay0Mail };
+        }
+        if (growthFundDay0Mail) {
+            nk.storageWrite(writes.slice(1));
         }
     }
     const profileGrants: string[] = Array.isArray(profile._iap_reward_ids)
@@ -674,9 +844,27 @@ function applyPurchaseStorageRewards(
         });
         const entitlements = profile.iap_entitlements || {};
         rewards.filter(line => line.reward_type === "entitlement" && line.reward_id !== "no_ads_seconds").forEach(line => {
-            entitlements[line.reward_id] = Math.max(0, Number(entitlements[line.reward_id] || 0)) + Number(line.quantity);
+            if (line.reward_id === "privilege_card_seconds") {
+                const nowMs = Date.now();
+                profile.gameplay_boosts = profile.gameplay_boosts || {};
+                const prev = profile.gameplay_boosts.privilege_card || {};
+                const prevExpiry = Number(prev.expires_at_ms || 0);
+                const newExpiry = Math.max(nowMs, prevExpiry) + Number(line.quantity) * 1000;
+                profile.gameplay_boosts.privilege_card = {
+                    expires_at_ms: newExpiry,
+                    gold_bonus: PRIVILEGE_CARD_GOLD_BONUS,
+                    exp_bonus: PRIVILEGE_CARD_EXP_BONUS,
+                };
+                entitlements.privilege_card_expires_at = Math.floor(newExpiry / 1000);
+            } else {
+                entitlements[line.reward_id] = Math.max(0, Number(entitlements[line.reward_id] || 0)) + Number(line.quantity);
+            }
         });
         profile.iap_entitlements = entitlements;
+        const firstPurchased: string[] = Array.isArray(profile.first_purchased_iap_products)
+            ? profile.first_purchased_iap_products.map((value: any) => String(value)) : [];
+        if (firstPurchased.indexOf(productId) < 0) firstPurchased.push(productId);
+        profile.first_purchased_iap_products = firstPurchased;
         if (fulfillmentType === "non_consumable") {
             const owned: string[] = Array.isArray(profile.owned_iap_products)
                 ? profile.owned_iap_products.map((value: any) => String(value)) : [];
@@ -795,7 +983,18 @@ const createPurchaseOrder: nkruntime.RpcFunction = (ctx, _logger, nk, payload) =
 
     if (DAILY_PACK_IDS.indexOf(productId) >= 0) {
         const profiles = nk.storageRead([{ collection: "player_profiles", key: "main", userId: ctx.userId }]);
-        if (profiles.length && dailyPackState(profiles[0].value, Date.now())[productId].active) return monetizationError(409, "Daily pack already active; claim its daily reward instead");
+        if (profiles.length && dailyPackState(profiles[0].value, Date.now())[productId].active) {
+            return monetizationError(409, productId === GROWTH_FUND_ID
+                ? "Quỹ Trưởng Thành đã được kích hoạt trên server này"
+                : "Daily pack already active; claim its daily reward instead");
+        }
+    }
+    if (productId === PRIVILEGE_CARD_ID) {
+        const profiles = nk.storageRead([{ collection: "player_profiles", key: "main", userId: ctx.userId }]);
+        const priv = profiles.length && profiles[0].value && profiles[0].value.gameplay_boosts ? profiles[0].value.gameplay_boosts.privilege_card : null;
+        if (priv && Number(priv.expires_at_ms || 0) > Date.now()) {
+            return monetizationError(409, "Đặc Quyền Tu Tiên đang còn hiệu lực");
+        }
     }
     const previousQuery = `SELECT id, status, catalog_retired, fulfillment_type, reward_snapshot, platform, store_product_id,
         COALESCE(checkout_state, 'OPEN') AS checkout_state,
@@ -828,10 +1027,21 @@ const createPurchaseOrder: nkruntime.RpcFunction = (ctx, _logger, nk, payload) =
             purchase_order_id: "", product_id: productId, fulfillment_type: String(product.fulfillment_type),
             already_fulfilled: true }, idempotent: true });
     }
-    const monthlyCatalog = DAILY_PACK_IDS.indexOf(productId) >= 0 && Number((parseJsonb(product.ui) || {}).duration_days) === 30;
+    const catalogDurationDays = DAILY_PACK_IDS.indexOf(productId) >= 0
+        ? Number((parseJsonb(product.ui) || {}).duration_days || 0) : 0;
     // Keep old snapshots claimable, but do not launch a new advertised purchase
-    // against an older catalog version, a legacy one-time monthly order, or an expired checkout.
+    // against an older catalog version, a different cycle length, or an expired checkout.
     const catalogPricingVersion = Number((parseJsonb(product.ui) || {}).pricing_version || 0);
+    const activeBonusPct = getActivePackBonusPct(nk);
+    const matchesBonusSnapshot = (snapshot: any): boolean => {
+        if (!Array.isArray(snapshot)) return false;
+        return snapshot.every((line: any) => {
+            if (line && line.reward_type === "currency" && (line.reward_id === "gems" || line.reward_id === "gold")) {
+                return Number((line.metadata || {}).bonus_pct || 0) === activeBonusPct;
+            }
+            return true;
+        });
+    };
     const isOpenCheckout = (row: any): boolean =>
         String(row.status) === "pending" && row.catalog_retired !== true && String(row.checkout_state || "OPEN") === "OPEN";
     const isCompatibleOpenCheckout = (row: any): boolean =>
@@ -839,9 +1049,10 @@ const createPurchaseOrder: nkruntime.RpcFunction = (ctx, _logger, nk, payload) =
         && row.is_expired !== true
         && String(row.platform || "android") === orderPlatform
         && String(row.store_product_id || productId) === storeProductId
-        && (!monthlyCatalog || (
+        && matchesBonusSnapshot(parseJsonb(row.reward_snapshot))
+        && (catalogDurationDays <= 0 || (
             Array.isArray(parseJsonb(row.reward_snapshot)) && parseJsonb(row.reward_snapshot).length > 0
-            && parseJsonb(row.reward_snapshot).some((line: any) => Number((line.metadata || {}).daily_pack_days) === 30)))
+            && parseJsonb(row.reward_snapshot).some((line: any) => Number((line.metadata || {}).daily_pack_days || 0) === catalogDurationDays)))
         && (!catalogPricingVersion || (Array.isArray(parseJsonb(row.reward_snapshot)) && parseJsonb(row.reward_snapshot).length > 0
             && parseJsonb(row.reward_snapshot).every((line: any) => Number((line.metadata || {}).pricing_version || 0) === catalogPricingVersion)));
 
@@ -934,9 +1145,12 @@ const createPurchaseOrder: nkruntime.RpcFunction = (ctx, _logger, nk, payload) =
         "SELECT reward_type, reward_id, quantity, metadata FROM game_store_product_rewards WHERE product_id = $1 ORDER BY line_no",
         [productId]
     );
-    const rewards: StoreRewardLine[] = rewardRows.map((row: any) => ({ reward_type: String(row.reward_type),
-        reward_id: String(row.reward_id), quantity: Number(row.quantity), metadata: parseJsonb(row.metadata) || {} }))
-        .filter((line: StoreRewardLine) => !line.metadata || line.metadata.condition !== "first_purchase" || fulfilled.length === 0);
+    const rewards: StoreRewardLine[] = applyPackCurrencyBonus(
+        rewardRows.map((row: any) => ({ reward_type: String(row.reward_type),
+            reward_id: String(row.reward_id), quantity: Number(row.quantity), metadata: parseJsonb(row.metadata) || {} }))
+            .filter((line: StoreRewardLine) => !line.metadata || line.metadata.condition !== "first_purchase" || fulfilled.length === 0),
+        activeBonusPct
+    );
     if (rewards.length === 0) return monetizationError(409, "Product has no fulfillment lines");
     const vip = vipConfig(nk);
     const vipExp = Number(vip && vip.product_exp ? vip.product_exp[productId] : NaN);
@@ -1197,11 +1411,31 @@ function fulfillVerifiedStoreOrder(ctx:nkruntime.Context,logger:nkruntime.Logger
             WHERE id=$1 AND status='pending'`, [purchaseOrderId, transactionId, grantId]);
         if(target)nk.sqlExec(`UPDATE monetization_purchases SET target_server_id=$2,target_generation=$3
           WHERE request_id=$1 AND purchase_order_id=$1`,[purchaseOrderId,target.serverId,target.generation]);
+        if(typeof recordTelemetryEvent==='function'){
+            recordTelemetryEvent(nk,logger,{
+                eventName:'iap_verified',
+                userId:ctx.userId,
+                eventKey:'iap_verified:'+purchaseOrderId,
+                props:{
+                    product_id:productId,
+                    platform:verified.platform,
+                    is_test_purchase:Boolean(order.is_test_purchase||mode==='sandbox'||mode==='mock'),
+                    fulfillment_type:fulfillmentType,
+                },
+            });
+        }
         const data = buildMonetizationResponse(nk, ctx.userId, mode);
         data.reward = { product_id: productId, purchase_order_id: purchaseOrderId,
             fulfillment_type: fulfillmentType, profile: granted, lines: rewardSnapshot };
         return JSON.stringify({ status: "success", data, idempotent: seenBefore });
     } catch (_error) {
+        if(typeof recordTelemetryEvent==='function'){
+            recordTelemetryEvent(nk,logger,{
+                eventName:'iap_fail',
+                userId:ctx.userId,
+                props:{ product_id:productId, platform:verified.platform, reason:'FULFILL_ERROR' },
+            });
+        }
         return monetizationError(500, "Could not grant purchase");
     }
 };
@@ -1479,6 +1713,22 @@ const prepareRewardedAd: nkruntime.RpcFunction = (ctx, logger, nk, payload) => {
     const skipAd = String(sessions[0].delivery_source) === "no_ads" || String(sessions[0].status) === "verified" || String(sessions[0].status) === "granted";
     const granted = skipAd ? grantPreparedReward(nk, ctx.userId, adSessionId, "", logger) : {};
     if (skipAd && !granted.granted) return monetizationError(409, String(granted.message || "Reward is not available"));
+    if (typeof recordTelemetryEvent === "function") {
+        recordTelemetryEvent(nk, logger, {
+            eventName: "ad_start",
+            userId: ctx.userId,
+            eventKey: "ad_start:" + adSessionId,
+            props: { placement: placementId, ad_type: "rewarded", skip_ad: skipAd },
+        });
+        if (skipAd && granted.granted) {
+            recordTelemetryEvent(nk, logger, {
+                eventName: "ad_complete",
+                userId: ctx.userId,
+                eventKey: "ad_complete:" + adSessionId,
+                props: { placement: placementId, ad_type: "rewarded", reward_amount: Number(granted.reward_amount || reward.amount || 0), skip_ad: true },
+            });
+        }
+    }
     return JSON.stringify({
         status: "success",
         data: Object.assign({
@@ -1741,21 +1991,45 @@ const confirmRewardedAd: nkruntime.RpcFunction = (ctx, logger, nk, payload) => {
     const adSessionId = String(req.ad_session_id || "");
     if (!adSessionId) return monetizationError(400, "ad_session_id is required");
     const mode = monetizationMode(ctx);
-    const delivery = nk.sqlQuery("SELECT delivery_source FROM monetization_ad_rewards WHERE ad_session_id=$1 AND user_id=$2", [adSessionId, ctx.userId]);
+    const delivery = nk.sqlQuery("SELECT delivery_source, placement_id FROM monetization_ad_rewards WHERE ad_session_id=$1 AND user_id=$2", [adSessionId, ctx.userId]);
     const noAdsDelivery = delivery.length && String(delivery[0].delivery_source) === "no_ads";
     if (noAdsDelivery || mode === "mock" || mode === "sandbox") {
         const reward = grantPreparedReward(nk, ctx.userId, adSessionId, noAdsDelivery ? "" : `${mode}:${adSessionId}`, logger);
+        if (reward.granted && typeof recordTelemetryEvent === "function") {
+            recordTelemetryEvent(nk, logger, {
+                eventName: "ad_complete",
+                userId: ctx.userId,
+                eventKey: "ad_complete:" + adSessionId,
+                props: { placement: String(delivery.length ? delivery[0].placement_id : reward.placement_id || ""), ad_type: "rewarded", reward_amount: Number(reward.reward_amount || 0) },
+            });
+        }
         return JSON.stringify({ status: reward.granted ? "success" : "error", data: reward, code: reward.granted ? undefined : 409 });
     }
     const rows = nk.sqlQuery(
-        `SELECT status, reward_type, reward_amount, EXTRACT(EPOCH FROM created_at)::BIGINT AS created_at
+        `SELECT status, placement_id, reward_type, reward_amount, EXTRACT(EPOCH FROM created_at)::BIGINT AS created_at
          FROM monetization_ad_rewards WHERE ad_session_id = $1 AND user_id = $2`,
         [adSessionId, ctx.userId]
     );
     if (rows.length === 0) return monetizationError(404, "Reward session not found");
     if (["stage_reward_x2", "ruins_ticket"].includes(String(rows[0].reward_type)) && ["verified", "granted"].includes(String(rows[0].status))) {
         const reward = grantPreparedReward(nk, ctx.userId, adSessionId, "", logger);
+        if (reward.granted && typeof recordTelemetryEvent === "function") {
+            recordTelemetryEvent(nk, logger, {
+                eventName: "ad_complete",
+                userId: ctx.userId,
+                eventKey: "ad_complete:" + adSessionId,
+                props: { placement: String(rows[0].placement_id || ""), ad_type: "rewarded", reward_amount: Number(reward.reward_amount || rows[0].reward_amount || 0) },
+            });
+        }
         return JSON.stringify({status: reward.granted ? "success" : "error", data: reward, code: reward.granted ? undefined : 409});
+    }
+    if (String(rows[0].status) === "granted" && typeof recordTelemetryEvent === "function") {
+        recordTelemetryEvent(nk, logger, {
+            eventName: "ad_complete",
+            userId: ctx.userId,
+            eventKey: "ad_complete:" + adSessionId,
+            props: { placement: String(rows[0].placement_id || ""), ad_type: "rewarded", reward_amount: Number(rows[0].reward_amount || 0) },
+        });
     }
     return JSON.stringify({ status: "success", data: rows[0] });
 };

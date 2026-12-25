@@ -1,0 +1,122 @@
+# Survival TD (Thông Thiên Lộ) — PostgreSQL Baseline v1 & Lifecycle CLI
+
+Thư mục này là **Single Source of Truth** cho quy trình quản lý schema, migration, init data sạch (`version = 1`) và bootstrap máy chủ mới trên PostgreSQL 16 + Nakama 3.24.2.
+
+> **Lưu ý:** Thư mục `server/migrations/` cũ được giữ nguyên làm lịch sử tham chiếu. Toàn bộ quy trình dựng DB mới, thêm migration mới và cập nhật init data về sau **bắt buộc** đi qua `server/db/` và CLI `server/tools/db_lifecycle.py` (wrapper: `server/tools/db.ps1` / `server/tools/db.sh`).
+
+---
+
+## 1. Cấu trúc thư mục
+
+```text
+server/
+├── db/
+│   ├── manifest.json                         # Single Source of Truth: schemas, roles, native tables, catalog tables, version resets, excluded tables
+│   ├── migrations/
+│   │   ├── 0000_roles_and_extensions.sql     # Extensions (pgcrypto, plpgsql) + 6 service roles (idempotent)
+│   │   ├── 0001_baseline_schema.sql          # Baseline v1 schema (sau `nakama migrate up`), giữ custom index/trigger trên public.storage
+│   │   ├── 0002_partitions_bootstrap.sql     # Hàm động log_economy.ensure_runtime_partitions(NOW())
+│   │   ├── 0003_grants_and_permissions.sql   # GRANT & ALTER DEFAULT PRIVILEGES cho 6 roles + propagate vào partition con
+│   │   ├── 0004_server_bootstrap_fn.sql      # Hàm public.bootstrap_game_server(server_id, generation, release_at)
+│   │   └── 0005_*.sql                        # Các migration tăng dần về sau
+│   ├── init_data/
+│   │   ├── 01_game_catalog.sql               # Toàn bộ catalog, config, store, giftcode sạch, i18n, event template (version = 1)
+│   │   ├── 02_users_admin.sql                # Nakama Console Admin + Game Admin
+│   │   ├── 03_users_test.sql                 # Bộ tài khoản test (chỉ nạp ở Dev/Staging/CI)
+│   │   └── checksums.json                    # SHA256 + row count + version normalization để đối soát
+│   └── server_bootstrap/
+│       └── bootstrap_server.sql              # Bản mirror tham chiếu của 0004_server_bootstrap_fn.sql
+└── tools/
+    ├── db_lifecycle.py                       # CLI duy nhất điều phối toàn bộ vòng đời DB
+    ├── db.ps1                                # Wrapper PowerShell (Windows)
+    └── db.sh                                 # Wrapper Bash (Linux/CI)
+```
+
+---
+
+## 2. Chuẩn hóa Reset Version = 1 trong Init Data
+
+Khi trích xuất `01_game_catalog.sql` bằng `snapshot-init`, CLI chỉ lấy bản phát hành **active/mới nhất** và chuẩn hóa về `version = 1`:
+
+| Bảng | Chuẩn hóa |
+|---|---|
+| `public.enemy_catalog_releases` | 1 dòng active mới nhất → `version = 1`, reset sequence `enemy_catalog_releases_version_seq` = `1`. |
+| `public.enemy_catalog_state` | `id = 1`, `revision = 1`, `active_release = 1`. |
+| `public.remote_config_releases` | 1 dòng mới nhất → `config_version = 1`. |
+| `log_economy.content_release` | 1 dòng active → `release_id = 'rel_1_1_<manifest_sha256[:8]>'`, `config_version = 1`, `content_version = '1'`. |
+| `log_economy.content_release_active` | Trỏ `id = 1` → `rel_1_1_<manifest_sha256[:8]>`. |
+| `log_economy.content_release_entity` / `stage` / `blob` | Chỉ giữ thực thể, ải và blob thuộc release active. |
+| `public.static_catalog_version` | Đặt lại `config_version = 1` ở cuối file (sau khi các trigger catalog chạy xong). |
+| `public.storage` (`gift_codes`) | Loại bỏ toàn bộ mã `TEST_*`, giữ mã chuẩn (`TANTHU`, `KHAIMOSERVER`), reset bộ đếm sử dụng về `0`. |
+
+Toàn bộ bảng **log / audit / receipt / outbox / ledger / payment / purchase / session / server cũ / player progress** (`excluded_tables` trong `manifest.json`) đều được đảm bảo **0 dòng** sau khi init.
+
+---
+
+## 3. Bộ lệnh chuẩn (`db_lifecycle.py`)
+
+Trên Windows (PowerShell): dùng `.\server\tools\db.ps1 <command> ...`
+Trên Linux/CI: dùng `./server/tools/db.sh <command> ...`
+
+| Lệnh | Mục đích | Ví dụ |
+|---|---|---|
+| `extract-baseline` | Trích xuất lại `0000`–`0003` từ DB chuẩn | `db.ps1 extract-baseline --source-container ttl-data-dev-postgres-1 --source-db nakama` |
+| `new-migration <slug>` | Tạo file migration mới đúng thứ tự (`0005_<slug>.sql`) | `db.ps1 new-migration add_guild_system` |
+| `migrate` | Chạy `0000` → `nakama migrate up` → `0001+` (kiểm tra checksum `schema_migrations_v1`) | `db.ps1 migrate --container <pg> --db <db>` |
+| `snapshot-init` | Trích xuất lại `01_game_catalog.sql`, `02_users_admin.sql`, `03_users_test.sql`, `checksums.json` | `db.ps1 snapshot-init --source-container ttl-data-dev-postgres-1 --source-db nakama` |
+| `seed` | Nạp init data (+ `--with-test-users` cho Dev/Staging/CI), tự verify `version = 1` | `db.ps1 seed --container <pg> --db <db> [--with-test-users]` |
+| `diff-schema` | So sánh 100% bảng, cột, kiểu, default, constraint, index, view, function, trigger, extension | `db.ps1 diff-schema --ref-container ttl-data-dev-postgres-1 --ref-db nakama --target-container <pg> --target-db <db>` |
+| `diff-data` | Đối soát row count & hash nội dung catalog, `version = 1`, và 0 dòng ở bảng loại trừ | `db.ps1 diff-data --ref-container ttl-data-dev-postgres-1 --ref-db nakama --target-container <pg> --target-db <db>` |
+| `verify-e2e` | Tự dựng Docker Postgres + Nakama mới (`ttl_game_runtime`) → `migrate` → `diff-schema` → `seed` → `diff-data` → `admin_server_create` → `admin_server_enable` → test RPC gameplay → dọn container | `db.ps1 verify-e2e` |
+
+> **Cơ chế bảo vệ:** Mọi lệnh ghi (`migrate`, `seed`) tự động **từ chối** chạy vào `ttl-data-dev-postgres-1/nakama` (khai báo trong `manifest.json -> protected_targets`).
+
+---
+
+## 4. Quy trình vận hành chuẩn về sau
+
+### A. Khi thay đổi schema (thêm/sửa bảng, cột, index, function, trigger)
+1. Tạo migration mới:
+   ```powershell
+   .\server\tools\db.ps1 new-migration ten_thay_doi
+   ```
+2. Viết SQL trong file mới (tuyệt đối **không sửa** file migration đã áp dụng vì sẽ lỗi checksum `schema_migrations_v1`).
+3. Nếu thêm bảng catalog mới hoặc bảng log/excluded mới, khai báo bổ sung vào `server/db/manifest.json`.
+4. Chạy kiểm thử toàn trình:
+   ```powershell
+   .\server\tools\db.ps1 verify-e2e
+   ```
+
+### B. Khi cập nhật dữ liệu game (hero, boss, creep, item, package, config, i18n)
+1. Chỉnh sửa và **Publish Release** trên Web Admin (hoặc DB nguồn chuẩn).
+2. Chạy snapshot lại init data sạch ở `version = 1`:
+   ```powershell
+   .\server\tools\db.ps1 snapshot-init --source-container ttl-data-dev-postgres-1 --source-db nakama
+   ```
+3. Kiểm tra lại toàn trình:
+   ```powershell
+   .\server\tools\db.ps1 verify-e2e
+   ```
+4. Commit `server/db/init_data/` và báo cáo nghiệm thu `server/docs/reports/db_baseline_v1_e2e_report.json`.
+
+### C. Khi dựng môi trường Staging / Production mới
+1. Khởi tạo PostgreSQL 16 trống và chạy `db.sh migrate --container <pg> --db <db> --pg-password <pw> --runtime-password <rt_pw>`.
+2. Đặt mật khẩu mạnh cho các login roles (`ttl_game_runtime`, `ttl_log_compactor`, `ttl_log_exporter`, `ttl_log_query`) qua secret manager.
+3. Nạp init data **không kèm user test** trên Production:
+   ```bash
+   ./server/tools/db.sh seed --container <pg> --db <db>
+   ```
+   *(Staging/Dev mới dùng thêm `--with-test-users`.)*
+4. Đổi mật khẩu `console_user` (`admin`) và Game Admin ngay sau lần đăng nhập đầu tiên.
+5. Khởi động cụm Nakama (`MULTI_SERVER_ENABLED=true`, `DB_SCHEMA_BOOTSTRAP_ENABLED=false`, kết nối bằng `ttl_game_runtime`).
+6. Mở máy chủ đầu tiên (`s0001`, ...) bằng đúng endpoint:
+   - `admin_server_create` (`config_version: 1`, `opens_at: <ISO>`)
+   - `admin_server_enable` (release chính thức)
+
+   Cả hai RPC đều tự động gọi `public.bootstrap_game_server(server_id, generation, release_at)` để khởi tạo:
+   - `log_economy.dict_scope` (`<server_id>:g<gen>`)
+   - 7 bảng `public.leaderboard` (`best_wave`, `campaign_stage`, `combat_power_v2`, `cultivation_realm`, `enlightenment`, `most_kills`, `total_wins`)
+   - `public.thien_dao_boss_instances` (`season_1`, `hp = max_hp`, `status = 'active'`)
+   - `public.server_weekly_periods` (mở kỳ tuần hiện tại khi `status = 'open'`)
+   - Căn chỉnh các `public.game_event_campaigns` theo `server_id` về `00:00:00+07:00` ngày release server.
+   - Điểm danh `daily_checkin` dùng `start_mode = 'server_opened'`, tự tính `open_day = 1` từ bản ghi `server_operation_audit` (`action = 'enable'`) / `opens_at`.

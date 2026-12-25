@@ -1,0 +1,1823 @@
+{
+  "created_at": "2026-12-25T08:39:21.253Z",
+  "container": "ttl-data-dev-postgres-1",
+  "untouched_counts": {
+    "game_heroes": 5,
+    "game_items": 132,
+    "game_stages": 103,
+    "game_stage_levels": 305
+  },
+  "game_store_products": [
+    {
+      "product_id": "daily_deal",
+      "pack_id": "daily_deal",
+      "tab_id": "daily",
+      "display_name": "Lễ Bao Hằng Ngày",
+      "description": "Mỗi ngày: 5 Vé Càn Quét + 50 Đá Quý + 25.000 Vàng + 15 Thể Lực trong 30 ngày; không cộng dồn ngày bỏ lỡ.",
+      "badge": "30 NGÀY",
+      "icon_type": "pack",
+      "icon_key": "daily_deal",
+      "fallback_price": "$0.99",
+      "google_product_type": "inapp",
+      "fulfillment_type": "consumable",
+      "active": true,
+      "unique_purchase": false,
+      "purchase_limit": 0,
+      "purchase_limit_period": "",
+      "ui": {
+        "id": "daily_deal",
+        "desc": "Mỗi ngày: 5 Vé Càn Quét + 50 Gem + 25.000 Vàng + 15 Thể Lực trong 30 ngày; không cộng dồn ngày bỏ lỡ.",
+        "name": "Lễ Bao Hằng Ngày",
+        "badge": "30 NGÀY",
+        "price": "$0.99",
+        "active": true,
+        "tab_id": "daily",
+        "rewards": [
+          {
+            "metadata": {
+              "daily_pack_days": 30,
+              "pricing_version": 250002
+            },
+            "quantity": 5,
+            "reward_id": "campaign_sweep_ticket",
+            "reward_type": "item"
+          },
+          {
+            "metadata": {
+              "daily_pack_days": 30,
+              "pricing_version": 250002
+            },
+            "quantity": 50,
+            "reward_id": "gems",
+            "reward_type": "currency"
+          },
+          {
+            "metadata": {
+              "daily_pack_days": 30,
+              "pricing_version": 250002
+            },
+            "quantity": 25000,
+            "reward_id": "gold",
+            "reward_type": "currency"
+          },
+          {
+            "metadata": {
+              "daily_pack_days": 30,
+              "pricing_version": 250002
+            },
+            "quantity": 15,
+            "reward_id": "stamina",
+            "reward_type": "stamina"
+          }
+        ],
+        "icon_key": "daily_deal",
+        "icon_type": "pack",
+        "product_id": "daily_deal",
+        "duration_days": 30,
+        "purchase_limit": 0,
+        "reward_summary": "Mỗi ngày: 5 Vé Càn Quét + 50 Gem + 25.000 Vàng + 15 Thể Lực (30 ngày)",
+        "pricing_version": 250002,
+        "fulfillment_type": "consumable",
+        "purchase_limit_period": ""
+      },
+      "created_at": "2026-11-12T05:46:18.387693+00:00",
+      "updated_at": "2026-11-12T05:46:18.387693+00:00"
+    },
+    {
+      "product_id": "first_topup_pack",
+      "pack_id": "first_topup_pack",
+      "tab_id": "first_topup",
+      "display_name": "GÓI TÂN THỦ",
+      "description": "Vạn Tượng Quán Âm • 500 Đá Quý • 100.000 Vàng • 3 ngày bỏ quảng cáo",
+      "badge": "",
+      "icon_type": "pack",
+      "icon_key": "first_purchase_pack",
+      "fallback_price": "$9.99",
+      "google_product_type": "inapp",
+      "fulfillment_type": "non_consumable",
+      "active": true,
+      "unique_purchase": true,
+      "purchase_limit": 0,
+      "purchase_limit_period": "",
+      "ui": {
+        "id": "first_topup_pack",
+        "desc": "Vạn Tượng Quán Âm • 500 Đá Quý • 100.000 Vàng • 3 ngày bỏ quảng cáo",
+        "gems": 500,
+        "gold": 100000,
+        "name": "GÓI TÂN THỦ",
+        "price": "$9.99",
+        "title": "GÓI TÂN THỦ",
+        "active": true,
+        "tab_id": "first_topup",
+        "hero_id": "hero_5",
+        "rewards": [
+          {
+            "quantity": 1,
+            "reward_id": "hero_5",
+            "reward_type": "hero"
+          },
+          {
+            "quantity": 500,
+            "reward_id": "gems",
+            "reward_type": "currency"
+          },
+          {
+            "quantity": 100000,
+            "reward_id": "gold",
+            "reward_type": "currency"
+          },
+          {
+            "quantity": 259200,
+            "reward_id": "no_ads_seconds",
+            "reward_type": "entitlement"
+          }
+        ],
+        "icon_key": "first_purchase_pack",
+        "subtitle": "Vạn Tượng Quán Âm • 500 Đá Quý • 100.000 Vàng • 3 ngày bỏ quảng cáo",
+        "hero_name": "Vạn Tượng Quán Âm",
+        "hero_role": "Đại Thừa Cảnh • Trợ Chiến & Trị Liệu",
+        "icon_type": "pack",
+        "price_usd": 9.99,
+        "product_id": "first_topup_pack",
+        "grant_lines": [
+          {
+            "quantity": 1,
+            "reward_id": "hero_5",
+            "reward_type": "hero"
+          },
+          {
+            "quantity": 500,
+            "reward_id": "gems",
+            "reward_type": "currency"
+          },
+          {
+            "quantity": 100000,
+            "reward_id": "gold",
+            "reward_type": "currency"
+          },
+          {
+            "quantity": 259200,
+            "reward_id": "no_ads_seconds",
+            "reward_type": "entitlement"
+          }
+        ],
+        "no_ads_days": 3,
+        "display_price": "$9.99",
+        "unique_purchase": true,
+        "fulfillment_type": "non_consumable",
+        "presentation_rewards": [
+          {
+            "id": "hero_5",
+            "desc": "Sở hữu ngay nhân vật hỗ trợ tối thượng",
+            "name": "Tướng 5★: Vạn Tượng Quán Âm",
+            "icon_key": "hero_5",
+            "icon_type": "hero"
+          },
+          {
+            "id": "gems_500",
+            "desc": "Tài nguyên triệu hồi và mua sắm quý giá",
+            "name": "500 Đá Quý",
+            "icon_key": "gem_sack",
+            "icon_type": "pack"
+          },
+          {
+            "id": "gold_100k",
+            "desc": "Nâng cấp kỹ năng và cường hóa ngũ hành",
+            "name": "100.000 Vàng",
+            "icon_key": "gold_chest",
+            "icon_type": "pack"
+          },
+          {
+            "id": "no_ads_3d",
+            "desc": "Trải nghiệm mượt mà không bị làm phiền",
+            "name": "3 Ngày Bỏ Quảng Cáo",
+            "icon_key": "no_ads",
+            "icon_type": "extra"
+          }
+        ]
+      },
+      "created_at": "2026-11-12T05:46:18.387693+00:00",
+      "updated_at": "2026-11-12T05:46:18.387693+00:00"
+    },
+    {
+      "product_id": "flash_sale",
+      "pack_id": "flash_sale",
+      "tab_id": "daily",
+      "display_name": "Gói Sự Kiện Đột Phá",
+      "description": "Mỗi ngày: 1 Cường Hóa Phù + 1 Ngộ Đạo Phù + 1 Thẻ EXP +10% + 100 Đá Quý + 50.000 Vàng + 30 Thể Lực + 10 Vé Càn Quét trong 30 ngày; không cộng dồn ngày bỏ lỡ.",
+      "badge": "SỰ KIỆN",
+      "icon_type": "pack",
+      "icon_key": "flash_sale",
+      "fallback_price": "$2.99",
+      "google_product_type": "inapp",
+      "fulfillment_type": "consumable",
+      "active": true,
+      "unique_purchase": false,
+      "purchase_limit": 0,
+      "purchase_limit_period": "",
+      "ui": {
+        "id": "flash_sale",
+        "desc": "Mỗi ngày: 1 Cường Hóa Phù + 1 Ngộ Đạo Phù + 1 Thẻ EXP +10% + 100 Gem + 50.000 Vàng + 30 Thể Lực + 10 Vé Càn Quét trong 30 ngày; không cộng dồn ngày bỏ lỡ.",
+        "name": "Gói Sự Kiện Đột Phá",
+        "badge": "SỰ KIỆN",
+        "price": "$2.99",
+        "active": true,
+        "tab_id": "daily",
+        "rewards": [
+          {
+            "metadata": {
+              "daily_pack_days": 30,
+              "pricing_version": 250002
+            },
+            "quantity": 1,
+            "reward_id": "talisman_enhance_charm",
+            "reward_type": "item"
+          },
+          {
+            "metadata": {
+              "daily_pack_days": 30,
+              "pricing_version": 250002
+            },
+            "quantity": 1,
+            "reward_id": "element_enlightenment_charm",
+            "reward_type": "item"
+          },
+          {
+            "metadata": {
+              "daily_pack_days": 30,
+              "pricing_version": 250002
+            },
+            "quantity": 1,
+            "reward_id": "exp_boost_card_10",
+            "reward_type": "item"
+          },
+          {
+            "metadata": {
+              "daily_pack_days": 30,
+              "pricing_version": 250002
+            },
+            "quantity": 100,
+            "reward_id": "gems",
+            "reward_type": "currency"
+          },
+          {
+            "metadata": {
+              "daily_pack_days": 30,
+              "pricing_version": 250002
+            },
+            "quantity": 50000,
+            "reward_id": "gold",
+            "reward_type": "currency"
+          },
+          {
+            "metadata": {
+              "daily_pack_days": 30,
+              "pricing_version": 250002
+            },
+            "quantity": 30,
+            "reward_id": "stamina",
+            "reward_type": "stamina"
+          },
+          {
+            "metadata": {
+              "daily_pack_days": 30,
+              "pricing_version": 250002
+            },
+            "quantity": 10,
+            "reward_id": "campaign_sweep_ticket",
+            "reward_type": "item"
+          }
+        ],
+        "icon_key": "flash_sale",
+        "icon_type": "pack",
+        "product_id": "flash_sale",
+        "duration_days": 30,
+        "reward_summary": "Mỗi ngày: 1 Cường Hóa Phù + 1 Ngộ Đạo Phù + 1 Thẻ EXP +10% + 100 Gem + 50.000 Vàng + 30 Thể Lực + 10 Vé Càn Quét (30 ngày)",
+        "pricing_version": 250002,
+        "fulfillment_type": "consumable"
+      },
+      "created_at": "2026-11-12T05:46:18.387693+00:00",
+      "updated_at": "2026-11-12T05:46:18.387693+00:00"
+    },
+    {
+      "product_id": "gem_chest",
+      "pack_id": "gem_chest",
+      "tab_id": "resources",
+      "display_name": "Rương Đá Quý Cực Phẩm",
+      "description": "8.000 Đá Quý cơ bản + 2.000 Đá Quý thưởng, tổng nhận 10.000 Đá Quý",
+      "badge": "+25%",
+      "icon_type": "pack",
+      "icon_key": "gem_chest",
+      "fallback_price": "$19.99",
+      "google_product_type": "inapp",
+      "fulfillment_type": "consumable",
+      "active": true,
+      "unique_purchase": false,
+      "purchase_limit": 0,
+      "purchase_limit_period": "",
+      "ui": {
+        "id": "gem_chest",
+        "desc": "8.000 Đá Quý cơ bản + 2.000 Đá Quý thưởng, tổng nhận 10.000 Đá Quý",
+        "name": "Rương Đá Quý Cực Phẩm",
+        "badge": "+25%",
+        "price": "$19.99",
+        "active": true,
+        "tab_id": "resources",
+        "rewards": [
+          {
+            "metadata": {
+              "pricing_version": 250001
+            },
+            "quantity": 10000,
+            "reward_id": "gems",
+            "reward_type": "currency"
+          }
+        ],
+        "icon_key": "gem_chest",
+        "icon_type": "pack",
+        "product_id": "gem_chest",
+        "reward_summary": "10.000 Đá Quý (đã gồm 2.000 thưởng)",
+        "pricing_version": 250001,
+        "fulfillment_type": "consumable"
+      },
+      "created_at": "2026-11-12T05:46:18.387693+00:00",
+      "updated_at": "2026-11-12T05:46:18.387693+00:00"
+    },
+    {
+      "product_id": "gem_sack",
+      "pack_id": "gem_sack",
+      "tab_id": "resources",
+      "display_name": "Túi Đá Quý Lớn",
+      "description": "2.000 Đá Quý; nhận 4.000 Đá Quý trong lần mua đầu",
+      "badge": "X2 LẦN ĐẦU",
+      "icon_type": "pack",
+      "icon_key": "gem_sack",
+      "fallback_price": "$4.99",
+      "google_product_type": "inapp",
+      "fulfillment_type": "consumable",
+      "active": true,
+      "unique_purchase": false,
+      "purchase_limit": 0,
+      "purchase_limit_period": "",
+      "ui": {
+        "id": "gem_sack",
+        "desc": "2.000 Đá Quý; nhận 4.000 Đá Quý trong lần mua đầu",
+        "name": "Túi Đá Quý Lớn",
+        "badge": "X2 LẦN ĐẦU",
+        "price": "$4.99",
+        "active": true,
+        "tab_id": "resources",
+        "rewards": [
+          {
+            "metadata": {
+              "pricing_version": 250001
+            },
+            "quantity": 2000,
+            "reward_id": "gems",
+            "reward_type": "currency"
+          },
+          {
+            "metadata": {
+              "condition": "first_purchase",
+              "pricing_version": 250001
+            },
+            "quantity": 2000,
+            "reward_id": "gems",
+            "reward_type": "currency"
+          }
+        ],
+        "icon_key": "gem_sack",
+        "icon_type": "pack",
+        "product_id": "gem_sack",
+        "reward_summary": "2.000 Đá Quý (lần đầu: 4.000)",
+        "pricing_version": 250001,
+        "fulfillment_type": "consumable"
+      },
+      "created_at": "2026-11-12T05:46:18.387693+00:00",
+      "updated_at": "2026-11-12T05:46:18.387693+00:00"
+    },
+    {
+      "product_id": "gold_vault",
+      "pack_id": "gold_vault",
+      "tab_id": "resources",
+      "display_name": "Kho Báu Hoàng Kim",
+      "description": "2.500.000 Vàng để cường hóa ngũ hành",
+      "badge": "DỒI DÀO",
+      "icon_type": "pack",
+      "icon_key": "gold_vault",
+      "fallback_price": "$9.99",
+      "google_product_type": "inapp",
+      "fulfillment_type": "consumable",
+      "active": true,
+      "unique_purchase": false,
+      "purchase_limit": 0,
+      "purchase_limit_period": "",
+      "ui": {
+        "id": "gold_vault",
+        "desc": "2.500.000 Vàng để cường hóa ngũ hành",
+        "name": "Kho Báu Hoàng Kim",
+        "badge": "DỒI DÀO",
+        "price": "$9.99",
+        "active": true,
+        "tab_id": "resources",
+        "rewards": [
+          {
+            "metadata": {
+              "pricing_version": 250002
+            },
+            "quantity": 2500000,
+            "reward_id": "gold",
+            "reward_type": "currency"
+          }
+        ],
+        "icon_key": "gold_vault",
+        "icon_type": "pack",
+        "product_id": "gold_vault",
+        "reward_summary": "2.500.000 Vàng",
+        "pricing_version": 250002,
+        "fulfillment_type": "consumable"
+      },
+      "created_at": "2026-11-12T05:46:18.387693+00:00",
+      "updated_at": "2026-11-12T05:46:18.387693+00:00"
+    },
+    {
+      "product_id": "growth_fund",
+      "pack_id": "growth_fund",
+      "tab_id": "passes",
+      "display_name": "Quỹ Trưởng Thành",
+      "description": "Nhận đến 15.000 Đá Quý khi vượt qua các chương ải",
+      "badge": "LỜI X10",
+      "icon_type": "pack",
+      "icon_key": "growth_fund",
+      "fallback_price": "$19.99",
+      "google_product_type": "inapp",
+      "fulfillment_type": "non_consumable",
+      "active": false,
+      "unique_purchase": true,
+      "purchase_limit": 0,
+      "purchase_limit_period": "",
+      "ui": {
+        "id": "growth_fund",
+        "desc": "Nhận đến 15.000 Đá Quý khi vượt qua các chương ải",
+        "name": "Quỹ Trưởng Thành",
+        "badge": "LỜI X10",
+        "price": "$19.99",
+        "active": false,
+        "tab_id": "passes",
+        "rewards": [
+          {
+            "quantity": 1,
+            "reward_id": "growth_fund",
+            "reward_type": "entitlement"
+          }
+        ],
+        "icon_key": "growth_fund",
+        "icon_type": "pack",
+        "product_id": "growth_fund",
+        "reward_summary": "15.000 Đá Quý Theo Cấp",
+        "unique_purchase": true,
+        "fulfillment_type": "non_consumable"
+      },
+      "created_at": "2026-11-12T05:46:18.387693+00:00",
+      "updated_at": "2026-11-12T05:46:18.387693+00:00"
+    },
+    {
+      "product_id": "monthly_card",
+      "pack_id": "monthly_card",
+      "tab_id": "passes",
+      "display_name": "Thẻ Tháng Tu Tiên",
+      "description": "Nhận ngay 300 Đá Quý + 100 Đá Quý mỗi ngày (30 ngày)",
+      "badge": "PHỔ BIẾN",
+      "icon_type": "pack",
+      "icon_key": "monthly_card",
+      "fallback_price": "$4.99",
+      "google_product_type": "inapp",
+      "fulfillment_type": "non_consumable",
+      "active": false,
+      "unique_purchase": true,
+      "purchase_limit": 0,
+      "purchase_limit_period": "",
+      "ui": {
+        "id": "monthly_card",
+        "desc": "Nhận ngay 300 Đá Quý + 100 Đá Quý mỗi ngày (30 ngày)",
+        "name": "Thẻ Tháng Tu Tiên",
+        "badge": "PHỔ BIẾN",
+        "price": "$4.99",
+        "active": false,
+        "tab_id": "passes",
+        "rewards": [
+          {
+            "quantity": 300,
+            "reward_id": "gems",
+            "reward_type": "currency"
+          },
+          {
+            "quantity": 30,
+            "reward_id": "monthly_card_days",
+            "reward_type": "entitlement"
+          }
+        ],
+        "icon_key": "monthly_card",
+        "icon_type": "pack",
+        "product_id": "monthly_card",
+        "reward_summary": "3.300 Đá Quý Tổng",
+        "unique_purchase": true,
+        "fulfillment_type": "non_consumable"
+      },
+      "created_at": "2026-11-12T05:46:18.387693+00:00",
+      "updated_at": "2026-11-12T05:46:18.387693+00:00"
+    },
+    {
+      "product_id": "privilege_card",
+      "pack_id": "privilege_card",
+      "tab_id": "privileges",
+      "display_name": "Đặc Quyền Tu Tiên",
+      "description": "+20% Vàng rơi ra, +10% EXP nhân vật",
+      "badge": "VIP",
+      "icon_type": "pack",
+      "icon_key": "privilege_card",
+      "fallback_price": "$9.99",
+      "google_product_type": "inapp",
+      "fulfillment_type": "non_consumable",
+      "active": false,
+      "unique_purchase": true,
+      "purchase_limit": 0,
+      "purchase_limit_period": "",
+      "ui": {
+        "id": "privilege_card",
+        "desc": "+20% Vàng rơi ra, +10% EXP nhân vật",
+        "name": "Đặc Quyền Tu Tiên",
+        "badge": "VIP",
+        "price": "$9.99",
+        "active": false,
+        "tab_id": "privileges",
+        "rewards": [
+          {
+            "quantity": 1,
+            "reward_id": "privilege_card",
+            "reward_type": "entitlement"
+          }
+        ],
+        "icon_key": "privilege_card",
+        "icon_type": "pack",
+        "product_id": "privilege_card",
+        "reward_summary": "+20% Vàng, +10% EXP",
+        "unique_purchase": true,
+        "fulfillment_type": "non_consumable"
+      },
+      "created_at": "2026-11-12T05:46:18.387693+00:00",
+      "updated_at": "2026-11-12T05:46:18.387693+00:00"
+    },
+    {
+      "product_id": "remove_ads_1d",
+      "pack_id": "remove_ads_1d",
+      "tab_id": "supplemental",
+      "display_name": "Bỏ Quảng Cáo 1 Ngày",
+      "description": "Tắt quảng cáo trong 1 ngày",
+      "badge": "1 NGÀY",
+      "icon_type": "extra",
+      "icon_key": "no_ads",
+      "fallback_price": "$0.99",
+      "google_product_type": "inapp",
+      "fulfillment_type": "consumable",
+      "active": true,
+      "unique_purchase": false,
+      "purchase_limit": 0,
+      "purchase_limit_period": "",
+      "ui": {
+        "id": "remove_ads_1d",
+        "desc": "Tắt quảng cáo trong 1 ngày",
+        "name": "Bỏ Quảng Cáo 1 Ngày",
+        "badge": "1 NGÀY",
+        "price": "$0.99",
+        "active": true,
+        "tab_id": "supplemental",
+        "rewards": [
+          {
+            "quantity": 86400,
+            "reward_id": "no_ads_seconds",
+            "reward_type": "entitlement"
+          }
+        ],
+        "icon_key": "no_ads",
+        "icon_type": "extra",
+        "product_id": "remove_ads_1d",
+        "reward_summary": "1 Ngày Bỏ Quảng Cáo",
+        "fulfillment_type": "consumable"
+      },
+      "created_at": "2026-11-12T05:46:18.387693+00:00",
+      "updated_at": "2026-11-12T05:46:18.387693+00:00"
+    },
+    {
+      "product_id": "remove_ads_30d",
+      "pack_id": "remove_ads_30d",
+      "tab_id": "privileges",
+      "display_name": "Bỏ Quảng Cáo 30 Ngày",
+      "description": "30 ngày trải nghiệm game mượt mà không phiền toái",
+      "badge": "HOT",
+      "icon_type": "extra",
+      "icon_key": "no_ads",
+      "fallback_price": "$14.99",
+      "google_product_type": "inapp",
+      "fulfillment_type": "consumable",
+      "active": true,
+      "unique_purchase": false,
+      "purchase_limit": 0,
+      "purchase_limit_period": "",
+      "ui": {
+        "id": "remove_ads_30d",
+        "desc": "30 ngày trải nghiệm game mượt mà không phiền toái",
+        "name": "Bỏ Quảng Cáo 30 Ngày",
+        "badge": "HOT",
+        "price": "$14.99",
+        "active": true,
+        "tab_id": "privileges",
+        "rewards": [
+          {
+            "quantity": 2592000,
+            "reward_id": "no_ads_seconds",
+            "reward_type": "entitlement"
+          }
+        ],
+        "icon_key": "no_ads",
+        "icon_type": "extra",
+        "product_id": "remove_ads_30d",
+        "reward_summary": "30 Ngày Bỏ Quảng Cáo",
+        "fulfillment_type": "consumable"
+      },
+      "created_at": "2026-11-12T05:46:18.387693+00:00",
+      "updated_at": "2026-11-12T05:46:18.387693+00:00"
+    },
+    {
+      "product_id": "remove_ads_3d",
+      "pack_id": "remove_ads_3d",
+      "tab_id": "privileges",
+      "display_name": "Bỏ Quảng Cáo 3 Ngày",
+      "description": "Tắt quảng cáo xen kẽ và banner trong 3 ngày",
+      "badge": "TIẾT KIỆM",
+      "icon_type": "extra",
+      "icon_key": "no_ads",
+      "fallback_price": "$1.99",
+      "google_product_type": "inapp",
+      "fulfillment_type": "consumable",
+      "active": true,
+      "unique_purchase": false,
+      "purchase_limit": 0,
+      "purchase_limit_period": "",
+      "ui": {
+        "id": "remove_ads_3d",
+        "desc": "Tắt quảng cáo xen kẽ và banner trong 3 ngày",
+        "name": "Bỏ Quảng Cáo 3 Ngày",
+        "badge": "TIẾT KIỆM",
+        "price": "$1.99",
+        "active": true,
+        "tab_id": "privileges",
+        "rewards": [
+          {
+            "quantity": 259200,
+            "reward_id": "no_ads_seconds",
+            "reward_type": "entitlement"
+          }
+        ],
+        "icon_key": "no_ads",
+        "icon_type": "extra",
+        "product_id": "remove_ads_3d",
+        "reward_summary": "3 Ngày Bỏ Quảng Cáo",
+        "fulfillment_type": "consumable"
+      },
+      "created_at": "2026-11-12T05:46:18.387693+00:00",
+      "updated_at": "2026-11-12T05:46:18.387693+00:00"
+    },
+    {
+      "product_id": "remove_ads_7d",
+      "pack_id": "remove_ads_7d",
+      "tab_id": "supplemental",
+      "display_name": "Bỏ Quảng Cáo 7 Ngày",
+      "description": "Tắt quảng cáo trong 7 ngày",
+      "badge": "7 NGÀY",
+      "icon_type": "extra",
+      "icon_key": "no_ads",
+      "fallback_price": "$3.99",
+      "google_product_type": "inapp",
+      "fulfillment_type": "consumable",
+      "active": true,
+      "unique_purchase": false,
+      "purchase_limit": 0,
+      "purchase_limit_period": "",
+      "ui": {
+        "id": "remove_ads_7d",
+        "desc": "Tắt quảng cáo trong 7 ngày",
+        "name": "Bỏ Quảng Cáo 7 Ngày",
+        "badge": "7 NGÀY",
+        "price": "$3.99",
+        "active": true,
+        "tab_id": "supplemental",
+        "rewards": [
+          {
+            "quantity": 604800,
+            "reward_id": "no_ads_seconds",
+            "reward_type": "entitlement"
+          }
+        ],
+        "icon_key": "no_ads",
+        "icon_type": "extra",
+        "product_id": "remove_ads_7d",
+        "reward_summary": "7 Ngày Bỏ Quảng Cáo",
+        "fulfillment_type": "consumable"
+      },
+      "created_at": "2026-11-12T05:46:18.387693+00:00",
+      "updated_at": "2026-11-12T05:46:18.387693+00:00"
+    },
+    {
+      "product_id": "remove_ads_permanent",
+      "pack_id": "remove_ads_permanent",
+      "tab_id": "privileges",
+      "display_name": "Bỏ Quảng Cáo Trọn Đời",
+      "description": "Sở hữu vĩnh viễn quyền miễn quảng cáo toàn diện",
+      "badge": "VĨNH VIỄN",
+      "icon_type": "extra",
+      "icon_key": "ad_skip",
+      "fallback_price": "$29.99",
+      "google_product_type": "inapp",
+      "fulfillment_type": "non_consumable",
+      "active": true,
+      "unique_purchase": true,
+      "purchase_limit": 0,
+      "purchase_limit_period": "",
+      "ui": {
+        "id": "remove_ads_permanent",
+        "desc": "Sở hữu vĩnh viễn quyền miễn quảng cáo toàn diện",
+        "name": "Bỏ Quảng Cáo Trọn Đời",
+        "badge": "VĨNH VIỄN",
+        "price": "$29.99",
+        "active": true,
+        "tab_id": "privileges",
+        "rewards": [
+          {
+            "quantity": 3153600000,
+            "reward_id": "no_ads_seconds",
+            "reward_type": "entitlement"
+          }
+        ],
+        "icon_key": "ad_skip",
+        "icon_type": "extra",
+        "product_id": "remove_ads_permanent",
+        "reward_summary": "Bỏ Quảng Cáo Trọn Đời",
+        "unique_purchase": true,
+        "fulfillment_type": "non_consumable"
+      },
+      "created_at": "2026-11-12T05:46:18.387693+00:00",
+      "updated_at": "2026-11-12T05:46:18.387693+00:00"
+    },
+    {
+      "product_id": "weekly_card",
+      "pack_id": "weekly_card",
+      "tab_id": "passes",
+      "display_name": "Thẻ Tuần Cường Hóa",
+      "description": "Nhận ngay 100 Đá Quý + 50 Đá Quý & 10 Thể Lực mỗi ngày",
+      "badge": "7 NGÀY",
+      "icon_type": "pack",
+      "icon_key": "weekly_card",
+      "fallback_price": "$1.99",
+      "google_product_type": "inapp",
+      "fulfillment_type": "non_consumable",
+      "active": false,
+      "unique_purchase": true,
+      "purchase_limit": 0,
+      "purchase_limit_period": "",
+      "ui": {
+        "id": "weekly_card",
+        "desc": "Nhận ngay 100 Đá Quý + 50 Đá Quý & 10 Thể Lực mỗi ngày",
+        "name": "Thẻ Tuần Cường Hóa",
+        "badge": "7 NGÀY",
+        "price": "$1.99",
+        "active": false,
+        "tab_id": "passes",
+        "rewards": [
+          {
+            "quantity": 100,
+            "reward_id": "gems",
+            "reward_type": "currency"
+          },
+          {
+            "quantity": 7,
+            "reward_id": "weekly_card_days",
+            "reward_type": "entitlement"
+          }
+        ],
+        "icon_key": "weekly_card",
+        "icon_type": "pack",
+        "product_id": "weekly_card",
+        "reward_summary": "450 Đá Quý + 70 Thể Lực",
+        "unique_purchase": true,
+        "fulfillment_type": "non_consumable"
+      },
+      "created_at": "2026-11-12T05:46:18.387693+00:00",
+      "updated_at": "2026-11-12T05:46:18.387693+00:00"
+    }
+  ],
+  "game_store_product_rewards": [
+    {
+      "product_id": "daily_deal",
+      "line_no": 1,
+      "reward_type": "item",
+      "reward_id": "campaign_sweep_ticket",
+      "quantity": 5,
+      "metadata": {
+        "daily_pack_days": 30,
+        "pricing_version": 250002
+      }
+    },
+    {
+      "product_id": "daily_deal",
+      "line_no": 2,
+      "reward_type": "currency",
+      "reward_id": "gems",
+      "quantity": 50,
+      "metadata": {
+        "daily_pack_days": 30,
+        "pricing_version": 250002
+      }
+    },
+    {
+      "product_id": "daily_deal",
+      "line_no": 3,
+      "reward_type": "currency",
+      "reward_id": "gold",
+      "quantity": 25000,
+      "metadata": {
+        "daily_pack_days": 30,
+        "pricing_version": 250002
+      }
+    },
+    {
+      "product_id": "daily_deal",
+      "line_no": 4,
+      "reward_type": "stamina",
+      "reward_id": "stamina",
+      "quantity": 15,
+      "metadata": {
+        "daily_pack_days": 30,
+        "pricing_version": 250002
+      }
+    },
+    {
+      "product_id": "first_topup_pack",
+      "line_no": 1,
+      "reward_type": "hero",
+      "reward_id": "hero_5",
+      "quantity": 1,
+      "metadata": {}
+    },
+    {
+      "product_id": "first_topup_pack",
+      "line_no": 2,
+      "reward_type": "currency",
+      "reward_id": "gems",
+      "quantity": 500,
+      "metadata": {}
+    },
+    {
+      "product_id": "first_topup_pack",
+      "line_no": 3,
+      "reward_type": "currency",
+      "reward_id": "gold",
+      "quantity": 100000,
+      "metadata": {}
+    },
+    {
+      "product_id": "first_topup_pack",
+      "line_no": 4,
+      "reward_type": "entitlement",
+      "reward_id": "no_ads_seconds",
+      "quantity": 259200,
+      "metadata": {}
+    },
+    {
+      "product_id": "flash_sale",
+      "line_no": 1,
+      "reward_type": "item",
+      "reward_id": "talisman_enhance_charm",
+      "quantity": 1,
+      "metadata": {
+        "daily_pack_days": 30,
+        "pricing_version": 250002
+      }
+    },
+    {
+      "product_id": "flash_sale",
+      "line_no": 2,
+      "reward_type": "item",
+      "reward_id": "element_enlightenment_charm",
+      "quantity": 1,
+      "metadata": {
+        "daily_pack_days": 30,
+        "pricing_version": 250002
+      }
+    },
+    {
+      "product_id": "flash_sale",
+      "line_no": 3,
+      "reward_type": "item",
+      "reward_id": "exp_boost_card_10",
+      "quantity": 1,
+      "metadata": {
+        "daily_pack_days": 30,
+        "pricing_version": 250002
+      }
+    },
+    {
+      "product_id": "flash_sale",
+      "line_no": 4,
+      "reward_type": "currency",
+      "reward_id": "gems",
+      "quantity": 100,
+      "metadata": {
+        "daily_pack_days": 30,
+        "pricing_version": 250002
+      }
+    },
+    {
+      "product_id": "flash_sale",
+      "line_no": 5,
+      "reward_type": "currency",
+      "reward_id": "gold",
+      "quantity": 50000,
+      "metadata": {
+        "daily_pack_days": 30,
+        "pricing_version": 250002
+      }
+    },
+    {
+      "product_id": "flash_sale",
+      "line_no": 6,
+      "reward_type": "stamina",
+      "reward_id": "stamina",
+      "quantity": 30,
+      "metadata": {
+        "daily_pack_days": 30,
+        "pricing_version": 250002
+      }
+    },
+    {
+      "product_id": "flash_sale",
+      "line_no": 7,
+      "reward_type": "item",
+      "reward_id": "campaign_sweep_ticket",
+      "quantity": 10,
+      "metadata": {
+        "daily_pack_days": 30,
+        "pricing_version": 250002
+      }
+    },
+    {
+      "product_id": "gem_chest",
+      "line_no": 1,
+      "reward_type": "currency",
+      "reward_id": "gems",
+      "quantity": 10000,
+      "metadata": {
+        "pricing_version": 250001
+      }
+    },
+    {
+      "product_id": "gem_sack",
+      "line_no": 1,
+      "reward_type": "currency",
+      "reward_id": "gems",
+      "quantity": 2000,
+      "metadata": {
+        "pricing_version": 250001
+      }
+    },
+    {
+      "product_id": "gem_sack",
+      "line_no": 2,
+      "reward_type": "currency",
+      "reward_id": "gems",
+      "quantity": 2000,
+      "metadata": {
+        "condition": "first_purchase",
+        "pricing_version": 250001
+      }
+    },
+    {
+      "product_id": "gold_vault",
+      "line_no": 1,
+      "reward_type": "currency",
+      "reward_id": "gold",
+      "quantity": 2500000,
+      "metadata": {
+        "pricing_version": 250002
+      }
+    },
+    {
+      "product_id": "growth_fund",
+      "line_no": 1,
+      "reward_type": "entitlement",
+      "reward_id": "growth_fund",
+      "quantity": 1,
+      "metadata": {}
+    },
+    {
+      "product_id": "monthly_card",
+      "line_no": 1,
+      "reward_type": "currency",
+      "reward_id": "gems",
+      "quantity": 300,
+      "metadata": {}
+    },
+    {
+      "product_id": "monthly_card",
+      "line_no": 2,
+      "reward_type": "entitlement",
+      "reward_id": "monthly_card_days",
+      "quantity": 30,
+      "metadata": {}
+    },
+    {
+      "product_id": "privilege_card",
+      "line_no": 1,
+      "reward_type": "entitlement",
+      "reward_id": "privilege_card",
+      "quantity": 1,
+      "metadata": {}
+    },
+    {
+      "product_id": "remove_ads_1d",
+      "line_no": 1,
+      "reward_type": "entitlement",
+      "reward_id": "no_ads_seconds",
+      "quantity": 86400,
+      "metadata": {}
+    },
+    {
+      "product_id": "remove_ads_30d",
+      "line_no": 1,
+      "reward_type": "entitlement",
+      "reward_id": "no_ads_seconds",
+      "quantity": 2592000,
+      "metadata": {}
+    },
+    {
+      "product_id": "remove_ads_3d",
+      "line_no": 1,
+      "reward_type": "entitlement",
+      "reward_id": "no_ads_seconds",
+      "quantity": 259200,
+      "metadata": {}
+    },
+    {
+      "product_id": "remove_ads_7d",
+      "line_no": 1,
+      "reward_type": "entitlement",
+      "reward_id": "no_ads_seconds",
+      "quantity": 604800,
+      "metadata": {}
+    },
+    {
+      "product_id": "remove_ads_permanent",
+      "line_no": 1,
+      "reward_type": "entitlement",
+      "reward_id": "no_ads_seconds",
+      "quantity": 3153600000,
+      "metadata": {}
+    },
+    {
+      "product_id": "weekly_card",
+      "line_no": 1,
+      "reward_type": "currency",
+      "reward_id": "gems",
+      "quantity": 100,
+      "metadata": {}
+    },
+    {
+      "product_id": "weekly_card",
+      "line_no": 2,
+      "reward_type": "entitlement",
+      "reward_id": "weekly_card_days",
+      "quantity": 7,
+      "metadata": {}
+    }
+  ],
+  "game_content_configs_vip": [
+    {
+      "id": "vip",
+      "payload": {
+        "levels": [
+          {
+            "level": 1,
+            "min_exp": 500
+          },
+          {
+            "level": 2,
+            "min_exp": 1000
+          },
+          {
+            "level": 3,
+            "min_exp": 2000
+          },
+          {
+            "level": 4,
+            "min_exp": 4000
+          },
+          {
+            "level": 5,
+            "min_exp": 8000
+          },
+          {
+            "level": 6,
+            "min_exp": 16000
+          },
+          {
+            "level": 7,
+            "min_exp": 32000
+          },
+          {
+            "level": 8,
+            "min_exp": 64000
+          },
+          {
+            "level": 9,
+            "min_exp": 128000
+          },
+          {
+            "level": 10,
+            "min_exp": 256000
+          },
+          {
+            "level": 11,
+            "min_exp": 512000
+          },
+          {
+            "level": 12,
+            "min_exp": 1024000
+          }
+        ],
+        "version": 3,
+        "max_level": 12,
+        "product_exp": {
+          "gem_sack": 500,
+          "gem_chest": 2000,
+          "daily_deal": 100,
+          "flash_sale": 300,
+          "gold_vault": 1000,
+          "growth_fund": 2000,
+          "weekly_card": 200,
+          "monthly_card": 500,
+          "remove_ads_1d": 100,
+          "remove_ads_3d": 200,
+          "remove_ads_7d": 400,
+          "privilege_card": 1000,
+          "remove_ads_30d": 1500,
+          "first_topup_pack": 1000,
+          "remove_ads_permanent": 3000
+        },
+        "milestone_rewards": [
+          {
+            "level": 1,
+            "rewards": [
+              {
+                "id": "healing_elixir",
+                "type": "item",
+                "amount": 10
+              },
+              {
+                "id": "shield_elixir",
+                "type": "item",
+                "amount": 10
+              },
+              {
+                "id": "energy_elixir",
+                "type": "item",
+                "amount": 3
+              },
+              {
+                "id": "campaign_sweep_ticket",
+                "type": "item",
+                "amount": 30
+              }
+            ]
+          },
+          {
+            "level": 2,
+            "rewards": [
+              {
+                "id": "healing_elixir",
+                "type": "item",
+                "amount": 10
+              },
+              {
+                "id": "energy_elixir",
+                "type": "item",
+                "amount": 5
+              },
+              {
+                "id": "exp_boost_card_10",
+                "type": "item",
+                "amount": 2
+              },
+              {
+                "id": "campaign_sweep_ticket",
+                "type": "item",
+                "amount": 60
+              }
+            ]
+          },
+          {
+            "level": 3,
+            "rewards": [
+              {
+                "id": "healing_elixir",
+                "type": "item",
+                "amount": 15
+              },
+              {
+                "id": "energy_elixir",
+                "type": "item",
+                "amount": 8
+              },
+              {
+                "id": "exp_boost_card_10",
+                "type": "item",
+                "amount": 2
+              },
+              {
+                "pool": [
+                  "stone_metal_low",
+                  "stone_water_low",
+                  "stone_wood_low",
+                  "stone_fire_low",
+                  "stone_earth_low"
+                ],
+                "type": "random_items",
+                "label": "Phù Thạch hạ phẩm ngẫu nhiên",
+                "amount": 50
+              },
+              {
+                "id": "campaign_sweep_ticket",
+                "type": "item",
+                "amount": 100
+              }
+            ]
+          },
+          {
+            "level": 4,
+            "rewards": [
+              {
+                "id": "healing_elixir",
+                "type": "item",
+                "amount": 20
+              },
+              {
+                "id": "energy_elixir",
+                "type": "item",
+                "amount": 11
+              },
+              {
+                "id": "exp_boost_card_25",
+                "type": "item",
+                "amount": 2
+              },
+              {
+                "pool": [
+                  "stone_metal_low",
+                  "stone_water_low",
+                  "stone_wood_low",
+                  "stone_fire_low",
+                  "stone_earth_low"
+                ],
+                "type": "random_items",
+                "label": "Phù Thạch hạ phẩm ngẫu nhiên",
+                "amount": 100
+              },
+              {
+                "id": "campaign_sweep_ticket",
+                "type": "item",
+                "amount": 150
+              }
+            ]
+          },
+          {
+            "level": 5,
+            "rewards": [
+              {
+                "id": "healing_elixir",
+                "type": "item",
+                "amount": 25
+              },
+              {
+                "id": "energy_elixir",
+                "type": "item",
+                "amount": 14
+              },
+              {
+                "id": "exp_boost_card_25",
+                "type": "item",
+                "amount": 2
+              },
+              {
+                "pool": [
+                  "stone_metal_low",
+                  "stone_water_low",
+                  "stone_wood_low",
+                  "stone_fire_low",
+                  "stone_earth_low"
+                ],
+                "type": "random_items",
+                "label": "Phù Thạch hạ phẩm ngẫu nhiên",
+                "amount": 150
+              },
+              {
+                "id": "campaign_sweep_ticket",
+                "type": "item",
+                "amount": 150
+              },
+              {
+                "id": "element_enlightenment_charm",
+                "type": "item",
+                "amount": 2
+              }
+            ]
+          },
+          {
+            "level": 6,
+            "rewards": [
+              {
+                "id": "healing_elixir",
+                "type": "item",
+                "amount": 30
+              },
+              {
+                "id": "energy_elixir",
+                "type": "item",
+                "amount": 17
+              },
+              {
+                "id": "exp_boost_card_25",
+                "type": "item",
+                "amount": 2
+              },
+              {
+                "pool": [
+                  "stone_metal_medium",
+                  "stone_water_medium",
+                  "stone_wood_medium",
+                  "stone_fire_medium",
+                  "stone_earth_medium"
+                ],
+                "type": "random_items",
+                "label": "Phù Thạch trung phẩm ngẫu nhiên",
+                "amount": 50
+              },
+              {
+                "id": "campaign_sweep_ticket",
+                "type": "item",
+                "amount": 150
+              },
+              {
+                "id": "element_enlightenment_charm",
+                "type": "item",
+                "amount": 2
+              },
+              {
+                "id": "talisman_enhance_charm",
+                "type": "item",
+                "amount": 2
+              }
+            ]
+          },
+          {
+            "level": 7,
+            "rewards": [
+              {
+                "id": "healing_elixir",
+                "type": "item",
+                "amount": 30
+              },
+              {
+                "id": "energy_elixir",
+                "type": "item",
+                "amount": 20
+              },
+              {
+                "id": "exp_boost_card_25",
+                "type": "item",
+                "amount": 2
+              },
+              {
+                "pool": [
+                  "stone_metal_medium",
+                  "stone_water_medium",
+                  "stone_wood_medium",
+                  "stone_fire_medium",
+                  "stone_earth_medium"
+                ],
+                "type": "random_items",
+                "label": "Phù Thạch trung phẩm ngẫu nhiên",
+                "amount": 100
+              },
+              {
+                "id": "campaign_sweep_ticket",
+                "type": "item",
+                "amount": 150
+              },
+              {
+                "id": "element_enlightenment_charm",
+                "type": "item",
+                "amount": 2
+              },
+              {
+                "id": "talisman_enhance_charm",
+                "type": "item",
+                "amount": 2
+              },
+              {
+                "pool": [
+                  "metal_aptitude_fruit",
+                  "water_aptitude_fruit",
+                  "wood_aptitude_fruit",
+                  "fire_aptitude_fruit",
+                  "earth_aptitude_fruit"
+                ],
+                "type": "random_items",
+                "label": "Linh quả ngũ hành ngẫu nhiên",
+                "amount": 1
+              }
+            ]
+          },
+          {
+            "level": 8,
+            "rewards": [
+              {
+                "id": "healing_elixir",
+                "type": "item",
+                "amount": 35
+              },
+              {
+                "id": "energy_elixir",
+                "type": "item",
+                "amount": 23
+              },
+              {
+                "id": "exp_boost_card_25",
+                "type": "item",
+                "amount": 3
+              },
+              {
+                "pool": [
+                  "rune_metal_high",
+                  "rune_water_high",
+                  "rune_wood_high",
+                  "rune_fire_high",
+                  "rune_earth_high"
+                ],
+                "type": "random_items",
+                "label": "Phù Văn thượng phẩm ngẫu nhiên",
+                "amount": 50
+              },
+              {
+                "id": "campaign_sweep_ticket",
+                "type": "item",
+                "amount": 150
+              },
+              {
+                "id": "element_enlightenment_charm",
+                "type": "item",
+                "amount": 2
+              },
+              {
+                "id": "talisman_enhance_charm",
+                "type": "item",
+                "amount": 2
+              },
+              {
+                "pool": [
+                  "metal_aptitude_fruit",
+                  "water_aptitude_fruit",
+                  "wood_aptitude_fruit",
+                  "fire_aptitude_fruit",
+                  "earth_aptitude_fruit"
+                ],
+                "type": "random_items",
+                "label": "Linh quả ngũ hành ngẫu nhiên",
+                "amount": 3
+              }
+            ]
+          },
+          {
+            "level": 9,
+            "rewards": [
+              {
+                "id": "healing_elixir",
+                "type": "item",
+                "amount": 35
+              },
+              {
+                "id": "energy_elixir",
+                "type": "item",
+                "amount": 23
+              },
+              {
+                "id": "exp_boost_card_25",
+                "type": "item",
+                "amount": 3
+              },
+              {
+                "pool": [
+                  "rune_metal_high",
+                  "rune_water_high",
+                  "rune_wood_high",
+                  "rune_fire_high",
+                  "rune_earth_high"
+                ],
+                "type": "random_items",
+                "label": "Phù Văn thượng phẩm ngẫu nhiên",
+                "amount": 100
+              },
+              {
+                "id": "campaign_sweep_ticket",
+                "type": "item",
+                "amount": 150
+              },
+              {
+                "id": "element_enlightenment_charm",
+                "type": "item",
+                "amount": 2
+              },
+              {
+                "id": "talisman_enhance_charm",
+                "type": "item",
+                "amount": 2
+              },
+              {
+                "pool": [
+                  "metal_aptitude_fruit",
+                  "water_aptitude_fruit",
+                  "wood_aptitude_fruit",
+                  "fire_aptitude_fruit",
+                  "earth_aptitude_fruit"
+                ],
+                "type": "random_items",
+                "label": "Linh quả ngũ hành ngẫu nhiên",
+                "amount": 3
+              },
+              {
+                "id": "spirit_root_reset",
+                "type": "item",
+                "amount": 2
+              }
+            ]
+          },
+          {
+            "level": 10,
+            "rewards": [
+              {
+                "id": "healing_elixir",
+                "type": "item",
+                "amount": 35
+              },
+              {
+                "id": "energy_elixir",
+                "type": "item",
+                "amount": 23
+              },
+              {
+                "id": "exp_boost_card_25",
+                "type": "item",
+                "amount": 3
+              },
+              {
+                "pool": [
+                  "rune_metal_high",
+                  "rune_water_high",
+                  "rune_wood_high",
+                  "rune_fire_high",
+                  "rune_earth_high"
+                ],
+                "type": "random_items",
+                "label": "Phù Văn thượng phẩm ngẫu nhiên",
+                "amount": 100
+              },
+              {
+                "id": "campaign_sweep_ticket",
+                "type": "item",
+                "amount": 150
+              },
+              {
+                "id": "element_enlightenment_charm",
+                "type": "item",
+                "amount": 2
+              },
+              {
+                "id": "talisman_enhance_charm",
+                "type": "item",
+                "amount": 2
+              },
+              {
+                "pool": [
+                  "metal_aptitude_fruit",
+                  "water_aptitude_fruit",
+                  "wood_aptitude_fruit",
+                  "fire_aptitude_fruit",
+                  "earth_aptitude_fruit"
+                ],
+                "type": "random_items",
+                "label": "Linh quả ngũ hành ngẫu nhiên",
+                "amount": 3
+              },
+              {
+                "id": "spirit_root_reset",
+                "type": "item",
+                "amount": 2
+              },
+              {
+                "pool": [
+                  "talisman_fragment_16",
+                  "talisman_fragment_17",
+                  "talisman_fragment_18",
+                  "talisman_fragment_19",
+                  "talisman_fragment_20",
+                  "talisman_fragment_21",
+                  "talisman_fragment_22",
+                  "talisman_fragment_23",
+                  "talisman_fragment_24",
+                  "talisman_fragment_25"
+                ],
+                "type": "random_item_bundle",
+                "label": "Mảnh pháp bảo trung cấp ngẫu nhiên (một loại)",
+                "amount": 50
+              }
+            ]
+          },
+          {
+            "level": 11,
+            "rewards": [
+              {
+                "id": "healing_elixir",
+                "type": "item",
+                "amount": 40
+              },
+              {
+                "id": "energy_elixir",
+                "type": "item",
+                "amount": 26
+              },
+              {
+                "id": "exp_boost_card_25",
+                "type": "item",
+                "amount": 4
+              },
+              {
+                "pool": [
+                  "rune_metal_high",
+                  "rune_water_high",
+                  "rune_wood_high",
+                  "rune_fire_high",
+                  "rune_earth_high"
+                ],
+                "type": "random_items",
+                "label": "Phù Văn thượng phẩm ngẫu nhiên",
+                "amount": 100
+              },
+              {
+                "id": "campaign_sweep_ticket",
+                "type": "item",
+                "amount": 150
+              },
+              {
+                "id": "element_enlightenment_charm",
+                "type": "item",
+                "amount": 8
+              },
+              {
+                "id": "talisman_enhance_charm",
+                "type": "item",
+                "amount": 8
+              },
+              {
+                "pool": [
+                  "metal_aptitude_fruit",
+                  "water_aptitude_fruit",
+                  "wood_aptitude_fruit",
+                  "fire_aptitude_fruit",
+                  "earth_aptitude_fruit"
+                ],
+                "type": "random_items",
+                "label": "Linh quả ngũ hành ngẫu nhiên",
+                "amount": 3
+              },
+              {
+                "id": "spirit_root_reset",
+                "type": "item",
+                "amount": 3
+              },
+              {
+                "pool": [
+                  "talisman_fragment_16",
+                  "talisman_fragment_17",
+                  "talisman_fragment_18",
+                  "talisman_fragment_19",
+                  "talisman_fragment_20",
+                  "talisman_fragment_21",
+                  "talisman_fragment_22",
+                  "talisman_fragment_23",
+                  "talisman_fragment_24",
+                  "talisman_fragment_25"
+                ],
+                "type": "random_item_bundle",
+                "label": "Mảnh pháp bảo trung cấp ngẫu nhiên (một loại)",
+                "amount": 70
+              }
+            ]
+          },
+          {
+            "level": 12,
+            "rewards": [
+              {
+                "id": "healing_elixir",
+                "type": "item",
+                "amount": 45
+              },
+              {
+                "id": "energy_elixir",
+                "type": "item",
+                "amount": 30
+              },
+              {
+                "id": "exp_boost_card_25",
+                "type": "item",
+                "amount": 4
+              },
+              {
+                "pool": [
+                  "rune_metal_high",
+                  "rune_water_high",
+                  "rune_wood_high",
+                  "rune_fire_high",
+                  "rune_earth_high"
+                ],
+                "type": "random_items",
+                "label": "Phù Văn thượng phẩm ngẫu nhiên",
+                "amount": 100
+              },
+              {
+                "id": "campaign_sweep_ticket",
+                "type": "item",
+                "amount": 150
+              },
+              {
+                "id": "element_enlightenment_charm",
+                "type": "item",
+                "amount": 10
+              },
+              {
+                "id": "talisman_enhance_charm",
+                "type": "item",
+                "amount": 10
+              },
+              {
+                "pool": [
+                  "metal_aptitude_fruit",
+                  "water_aptitude_fruit",
+                  "wood_aptitude_fruit",
+                  "fire_aptitude_fruit",
+                  "earth_aptitude_fruit"
+                ],
+                "type": "random_items",
+                "label": "Linh quả ngũ hành ngẫu nhiên",
+                "amount": 5
+              },
+              {
+                "id": "spirit_root_reset",
+                "type": "item",
+                "amount": 4
+              },
+              {
+                "pool": [
+                  "talisman_fragment_16",
+                  "talisman_fragment_17",
+                  "talisman_fragment_18",
+                  "talisman_fragment_19",
+                  "talisman_fragment_20",
+                  "talisman_fragment_21",
+                  "talisman_fragment_22",
+                  "talisman_fragment_23",
+                  "talisman_fragment_24",
+                  "talisman_fragment_25"
+                ],
+                "type": "random_item_bundle",
+                "label": "Mảnh pháp bảo trung cấp ngẫu nhiên (một loại)",
+                "amount": 100
+              }
+            ]
+          }
+        ],
+        "reward_bonus_per_level": 0.1
+      },
+      "active": true,
+      "updated_at": "2026-11-12T05:46:18.387693+00:00"
+    }
+  ],
+  "remote_config_bonus_pct": []
+}
