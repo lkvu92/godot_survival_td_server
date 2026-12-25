@@ -371,7 +371,7 @@ const getGameConfigTables: nkruntime.RpcFunction = (
         case "progression": {
             const rows = nk.sqlQuery("SELECT value FROM game_config WHERE key = 'progression'", []);
             if(!rows.length)return "{}";
-            const progression=hdOverlayProgression(nk,mrdOverlayProgression(nk,tlOverlayProgression(nk,srOverlayProgression(nk,parseJsonb(rows[0].value)))));
+            const progression=synthesisOverlayProgression(nk,hdOverlayProgression(nk,mrdOverlayProgression(nk,tlOverlayProgression(nk,srOverlayProgression(nk,parseJsonb(rows[0].value))))));
             progression.persistent_leveling=thienDaoLevelingOverlay(nk,persistentLevelingValue(progression.persistent_leveling));
             return JSON.stringify(progression);
         }
@@ -405,7 +405,7 @@ const getGameConfigTables: nkruntime.RpcFunction = (
             result.stage_levels = stageLevelsWithCompletionLoot(nk);
 
             const progRows = nk.sqlQuery("SELECT value FROM game_config WHERE key = 'progression'", []);
-            result.progression = hdOverlayProgression(nk, mrdOverlayProgression(nk, tlOverlayProgression(nk, srOverlayProgression(nk, progRows.length > 0 ? parseJsonb(progRows[0].value) : {}))));
+            result.progression = synthesisOverlayProgression(nk, hdOverlayProgression(nk, mrdOverlayProgression(nk, tlOverlayProgression(nk, srOverlayProgression(nk, progRows.length > 0 ? parseJsonb(progRows[0].value) : {})))));
             if(progRows.length)result.progression.persistent_leveling=thienDaoLevelingOverlay(nk,
               persistentLevelingValue(result.progression.persistent_leveling));
 
@@ -613,6 +613,7 @@ const gatedTalismanAction: nkruntime.RpcFunction = (ctx, logger, nk, payload) =>
 const gatedStorePurchase: nkruntime.RpcFunction = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, storePurchase);
 const gatedTalismanCast: nkruntime.RpcFunction = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, talismanCast);
 const gatedUseConsumable: nkruntime.RpcFunction = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, useConsumable);
+const gatedSynthesizeItem: nkruntime.RpcFunction = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, synthesizeItem);
 const gatedSpendResource: nkruntime.RpcFunction = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, spendResource);
 const gatedPurchaseStamina: nkruntime.RpcFunction = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, purchaseStamina);
 const gatedPurchaseHero: nkruntime.RpcFunction = (ctx, logger, nk, payload) => invokeWithVersionGate(ctx, logger, nk, payload, purchaseHero);

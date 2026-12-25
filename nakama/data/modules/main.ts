@@ -1120,6 +1120,9 @@ function linkedRpc_forfeit_combat_items(c:nkruntime.Context,l:nkruntime.Logger,n
 function linkedRpc_use_consumable(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return accountGuardedRpc("use_consumable", gatedUseConsumable)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
+function linkedRpc_synthesize_item(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return accountGuardedRpc("synthesize_item", gatedSynthesizeItem)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
+}
 function linkedRpc_talisman_cast(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return accountGuardedRpc("talisman_cast", gatedTalismanCast)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
@@ -1652,6 +1655,7 @@ function InitModule(
     initializer.registerRpc("store_purchase", linkedRpc_store_purchase);
     logger.info("Store purchase protocol v2 loaded: store_purchase requires explicit gold/gems");
     initializer.registerRpc("use_consumable", linkedRpc_use_consumable);
+    initializer.registerRpc("synthesize_item", linkedRpc_synthesize_item);
     initializer.registerRpc("prepare_combat_items", linkedRpc_prepare_combat_items);
     initializer.registerRpc("settle_combat_items", linkedRpc_settle_combat_items);
     initializer.registerRpc("forfeit_combat_items", linkedRpc_forfeit_combat_items);

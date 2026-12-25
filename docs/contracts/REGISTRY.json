@@ -1,6 +1,13 @@
 {
   "contracts": [
     {
+      "id": "C368_ITEM_SYNTHESIS",
+      "version": "1.0.0",
+      "status": "ACTIVE",
+      "updated_at": "2026-12-26",
+      "contract_file": "docs/contracts/C368_ITEM_SYNTHESIS.md"
+    },
+    {
       "id": "C367_I18N_LOCALIZATION",
       "version": "1.0.0",
       "status": "IN_PROGRESS",
