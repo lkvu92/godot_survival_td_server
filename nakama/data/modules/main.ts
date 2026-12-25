@@ -367,15 +367,17 @@ function accountHistoryPolicy(p:any):any {
 function accountHistoryCte():string {
     return `WITH history AS (
       SELECT 'order:'||o.id AS reference,o.product_id,o.platform,
-      CASE WHEN EXISTS(SELECT 1 FROM monetization_purchases p WHERE p.user_id=o.user_id AND COALESCE(NULLIF(p.purchase_order_id,''),p.request_id)=o.id AND p.status='voided') THEN 'voided' ELSE o.status END AS status,
-      o.created_at,o.target_server_id,o.target_generation,o.id AS financial_order_ref,(o.is_test_purchase OR o.vip_environment='sandbox') AS is_test_purchase FROM monetization_purchase_orders o WHERE o.user_id=$1
+      CASE WHEN EXISTS(SELECT 1 FROM monetization_purchases p WHERE p.user_id=o.user_id AND COALESCE(NULLIF(p.purchase_order_id,''),p.request_id)=o.id AND p.status='voided') THEN 'voided' WHEN o.status='canceled' THEN 'cancelled' ELSE o.status END AS status,
+      o.created_at,
+      CASE WHEN o.status='pending' THEN NULL ELSE COALESCE(o.validated_at,o.checkout_closed_at,o.updated_at) END AS processed_at,
+      o.target_server_id,o.target_generation,o.id AS financial_order_ref,(o.is_test_purchase OR o.vip_environment='sandbox') AS is_test_purchase FROM monetization_purchase_orders o WHERE o.user_id=$1
       UNION ALL
-      SELECT 'legacy:'||p.id::text,p.product_id,p.platform,p.status,p.created_at,p.target_server_id,p.target_generation,NULL::text,false
+      SELECT 'legacy:'||p.id::text,p.product_id,p.platform,p.status,p.created_at,p.created_at AS processed_at,p.target_server_id,p.target_generation,NULL::text,false
       FROM monetization_purchases p WHERE p.user_id=$1 AND NOT EXISTS(SELECT 1 FROM monetization_purchase_orders o WHERE o.user_id=p.user_id AND o.id=COALESCE(NULLIF(p.purchase_order_id,''),p.request_id)))`;
 }
 function accountHistoryQuery():string {
     return accountHistoryCte()+`
-      SELECT reference,product_id,COALESCE((SELECT display_name FROM game_store_products s WHERE s.product_id=history.product_id),product_id) AS product_name,platform,status,to_char(created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS created_at,target_server_id,target_generation,
+      SELECT reference,product_id,COALESCE((SELECT display_name FROM game_store_products s WHERE s.product_id=history.product_id),product_id) AS product_name,platform,status,to_char(created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS created_at,to_char(processed_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS processed_at,target_server_id,target_generation,
       history.is_test_purchase,f.original_amount::text AS paid_amount,f.currency,f.source AS price_source,to_char(f.last_synced_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS financial_synced_at,snap.refunded_amount::text AS refunded_amount
       FROM history LEFT JOIN payment_financial_records f ON f.purchase_order_id=history.financial_order_ref
       LEFT JOIN LATERAL (SELECT refunded_amount FROM payment_financial_snapshots WHERE purchase_order_id=f.purchase_order_id ORDER BY provider_event_at DESC,synced_at DESC LIMIT 1) snap ON TRUE
@@ -406,7 +408,7 @@ function accountHistory(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkrunt
         page=Math.min(req.page,totalPages);
     }
     const rows=nk.sqlQuery(accountHistoryQuery()+(numbered?' OFFSET $6':''),numbered?[ctx.userId,status,'','',limit+1,(page-1)*limit]:[ctx.userId,status,cursor.created_at,cursor.reference,limit+1]);
-    const hasMore=rows.length>limit,transactions=rows.slice(0,limit).map((r:any)=>({reference:r.reference,product_id:r.product_id,product_name:r.product_name,platform:r.platform,status:r.status,created_at:r.created_at,target_server_id:r.target_server_id,target_generation:Number(r.target_generation),is_test_purchase:r.is_test_purchase===true,paid_amount:r.paid_amount==null?null:String(r.paid_amount),currency:r.currency||null,price_recorded:r.paid_amount!=null,price_source:r.price_source||null,refunded_amount:r.refunded_amount==null?null:String(r.refunded_amount),financial_synced_at:r.financial_synced_at||null}));
+    const hasMore=rows.length>limit,transactions=rows.slice(0,limit).map((r:any)=>({reference:r.reference,product_id:r.product_id,product_name:r.product_name,platform:r.platform,status:r.status,created_at:r.created_at,processed_at:r.processed_at||null,target_server_id:r.target_server_id,target_generation:Number(r.target_generation),is_test_purchase:r.is_test_purchase===true,paid_amount:r.paid_amount==null?null:String(r.paid_amount),currency:r.currency||null,price_recorded:r.paid_amount!=null,price_source:r.price_source||null,refunded_amount:r.refunded_amount==null?null:String(r.refunded_amount),financial_synced_at:r.financial_synced_at||null}));
     const last=transactions[transactions.length-1];
     const stored=nk.storageRead([{collection:'player_profiles',key:'main',userId:ctx.userId},{collection:'player_inventory',key:'items',userId:ctx.userId}]);
     const profile=stored.find((r:any)=>r.collection==='player_profiles'),inventory=stored.find((r:any)=>r.collection==='player_inventory');
@@ -1157,6 +1159,15 @@ function linkedRpc_save_match_checkpoint(_ctx:nkruntime.Context,_logger:nkruntim
 function linkedRpc_get_stage_plan(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return accountGuardedRpc("get_stage_plan", getStagePlan)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
 }
+function linkedRpc_get_release_match_bundle(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return accountGuardedRpc("get_release_match_bundle", rpc_get_release_match_bundle)(ctx, logger, c277WithStaticCatalog(nk, logger), payload);
+}
+function linkedRpc_admin_publish_content_release(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_publish_content_release", rpc_admin_publish_content_release)(ctx, logger, nk, payload);
+}
+function linkedRpc_admin_content_release_status(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_content_release_status", rpc_admin_content_release_status)(ctx, logger, nk, payload);
+}
 function linkedRpc_get_element_upgrade_state(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return accountGuardedRpc("get_element_upgrade_state", getElementUpgradeState)(ctx, logger, c277WithStaticCatalog(nk), payload);
 }
@@ -1656,6 +1667,9 @@ function InitModule(
     initializer.registerRpc("get_stage_lowest_clears", linkedRpc_get_stage_lowest_clears);
     initializer.registerRpc("resume_match_session", linkedRpc_resume_match_session);
     initializer.registerRpc("save_match_checkpoint", linkedRpc_save_match_checkpoint);
+    initializer.registerRpc("get_release_match_bundle", linkedRpc_get_release_match_bundle);
+    initializer.registerRpc("admin_publish_content_release", linkedRpc_admin_publish_content_release);
+    initializer.registerRpc("admin_content_release_status", linkedRpc_admin_content_release_status);
     initializer.registerRpc("upgrade_element", linkedRpc_upgrade_element);
     initializer.registerRpc("complete_feature_tour", linkedRpc_complete_feature_tour);
     initializer.registerRpc("award_stage_progression", linkedRpc_award_stage_progression);

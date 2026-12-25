@@ -37,6 +37,7 @@ interface C277StaticCatalog {
     arcModeRows: Record<string, unknown>[];
     roadmap: Record<string, unknown>;
     roadmapSha: string;
+    activeReleaseId: string;
     hasPackCols: boolean;
     combatPowerCatalog: Record<string, unknown>;
     stageWaveCache: Record<string, Record<string, unknown>>;
@@ -131,6 +132,9 @@ const C277_CATALOG_STAMP_SQL = `WITH stamp_calc AS MATERIALIZED (
                         THEN (SELECT count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_event_quests)
                         ELSE '0' END)
     UNION ALL SELECT 'cnt:'||count(*)||':'||COALESCE(sum(xmin::text::bigint),0) FROM game_content_configs
+    UNION ALL SELECT 'cra:'||(CASE WHEN to_regclass('log_economy.content_release_active') IS NOT NULL
+                        THEN COALESCE((SELECT release_id FROM log_economy.content_release_active WHERE id=1),'')
+                        ELSE '' END)
   ) s
 )
 SELECT st.stamp,
@@ -150,6 +154,7 @@ SELECT st.stamp,
     'game_talismans', COALESCE((SELECT json_agg(gt) FROM (SELECT id, element, tier FROM game_talismans ORDER BY tier, id) gt), '[]'::json),
     'game_content_configs', COALESCE((SELECT json_agg(gc) FROM (SELECT id, active, payload FROM game_content_configs WHERE id='vip' ORDER BY id) gc), '[]'::json),
     'has_pack_cols', EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='log_economy' AND table_name='match_session' AND column_name='pack_sha256'),
+    'active_release_id', COALESCE((CASE WHEN to_regclass('log_economy.content_release_active') IS NOT NULL THEN (SELECT release_id FROM log_economy.content_release_active WHERE id=1) ELSE NULL END), ''),
     'roadmap_sha', encode(sha256(convert_to(jsonb_build_object('version',1,'arcs',(SELECT COALESCE(jsonb_agg(a),'[]'::jsonb) FROM (SELECT id,level_min,sort_order FROM game_arcs ORDER BY sort_order,id LIMIT 129) a),'stages',(SELECT COALESCE(jsonb_agg(s),'[]'::jsonb) FROM (SELECT id,arc_id,sort_order FROM game_stages ORDER BY arc_id,sort_order,id LIMIT 2049) s),'levels',(SELECT COALESCE(jsonb_agg(l),'[]'::jsonb) FROM (SELECT stage_id,level_id,sort_order FROM game_stage_levels ORDER BY stage_id,sort_order,level_id LIMIT 6145) l))::text,'UTF8')),'hex')
   )::TEXT END AS bundle,
   CASE WHEN st.stamp = $1 THEN NULL ELSE (COALESCE((SELECT json_agg(k) FROM (SELECT id, element, skill_class, activation, skill_type, hero_level_unlock, criteria_unlock, cast_config, levels FROM game_skills ORDER BY id) k), '[]'::json))::text END AS game_skills,
@@ -389,6 +394,7 @@ function c277BuildCatalog(nk: nkruntime.Nakama, stamp: string, rawBundle: Record
         arcModeRows,
         roadmap,
         roadmapSha: String(rawBundle.roadmap_sha || ''),
+        activeReleaseId: String(rawBundle.active_release_id || ''),
         hasPackCols: rawBundle.has_pack_cols === true,
         combatPowerCatalog,
         stageWaveCache: {},
@@ -3273,6 +3279,30 @@ function economyCampaignWaveInputs(document:unknown,frameworkInput:unknown,diffi
                 delete entry.skills;
                 entry.loadout_template_id=id;
             }
+            // Also deduplicate repeated inline skills_by_element loadouts across waves.
+            const repeatedSbe=new Map<string,number>(),refsSbe=new Map<string,string>();
+            for(const wave of frozenDoc.waves)for(const entry of wave.entries){
+                if(!entry.skills_by_element||typeof entry.skills_by_element!=='object'||Array.isArray(entry.skills_by_element)||entry.loadout_template_id)continue;
+                const identity=JSON.stringify(entry.skills_by_element);
+                repeatedSbe.set(identity,(repeatedSbe.get(identity)||0)+1);
+            }
+            let totalFrozen=references.size;
+            for(const wave of frozenDoc.waves)for(const entry of wave.entries){
+                if(!entry.skills_by_element||typeof entry.skills_by_element!=='object'||Array.isArray(entry.skills_by_element)||entry.loadout_template_id)continue;
+                const identity=JSON.stringify(entry.skills_by_element);
+                if((repeatedSbe.get(identity)||0)<2)continue;
+                let id=refsSbe.get(identity);
+                if(!id){
+                    if(totalFrozen>=64)continue;
+                    id='frozen_loadout_sbe_'+(refsSbe.size+1);
+                    if((framework.loadout_templates||{})[id]!==undefined||frozenTemplates[id]!==undefined)continue;
+                    refsSbe.set(identity,id);
+                    frozenTemplates[id]=entry.skills_by_element;
+                    totalFrozen++;
+                }
+                delete entry.skills_by_element;
+                entry.loadout_template_id=id;
+            }
         }
     }
     const species=new Set<string>(),skills=new Set<string>(),templates=new Set<string>();
@@ -5148,4 +5178,1110 @@ function progressionReconcileArcModes(nk:nkruntime.Nakama,profile:any):boolean {
     }
     if(JSON.stringify(stages)===before)return false;
     profile.unlocked_stages=stages;return true;
+}
+
+// ============================================================================
+// Content Release Store & Snapshot V4 (release_id + ID + dynamic player state)
+// ============================================================================
+
+const _C401_REL_CACHE = new Map<string, Record<string, unknown>>();
+const _C401_STAGE_CACHE = new Map<string, Record<string, unknown>>();
+const _C401_SETTLE_CACHE = new Map<string, Record<string, unknown>>();
+function c401CachePut(map: Map<string, Record<string, unknown>>, key: string, val: Record<string, unknown>, max: number): void {
+    if (map.size >= max) map.clear();
+    map.set(key, val);
+}
+
+function getActiveContentReleaseId(nk: nkruntime.Nakama): string {
+    const cat = (nk as any).__c277Catalog as C277StaticCatalog | undefined;
+    if (cat && cat.activeReleaseId) return cat.activeReleaseId;
+    const rawNk: nkruntime.Nakama = (nk as any).__c277RawNk || nk;
+    try {
+        const rows = rawNk.sqlQuery("SELECT release_id FROM log_economy.content_release_active WHERE id=1", []);
+        return rows.length && rows[0].release_id ? String(rows[0].release_id) : '';
+    } catch (_) { return ''; }
+}
+
+function c401IsV4Enabled(ctx: nkruntime.Context, nk: nkruntime.Nakama): boolean {
+    if (ctx.env && ctx.env.MATCH_SNAPSHOT_V4_ENABLED === 'false') return false;
+    return !!getActiveContentReleaseId(nk);
+}
+
+function c401BuildSkillLevelMap(atlas: Record<string, unknown>): Record<string, Record<number, unknown>> {
+    const map: Record<string, Record<number, unknown>> = Object.create(null);
+    for (const skId of Object.keys(atlas)) {
+        const sk = atlas[skId] as Record<string, unknown> | undefined;
+        if (!sk || !Array.isArray(sk.levels)) continue;
+        const lvls: Record<number, unknown> = Object.create(null);
+        for (const lrow of sk.levels as Record<string, unknown>[]) {
+            if (lrow && typeof lrow.level === 'number') lvls[lrow.level] = lrow;
+        }
+        map[skId] = lvls;
+    }
+    return map;
+}
+
+function c401CompactStageDoc(
+    doc: Record<string, unknown>,
+    framework: Record<string, unknown>,
+    difficulty: string,
+    _contentVersion: string,
+    skillLevelMap?: Record<string, Record<number, unknown>>,
+    nativeRefIds?: string[]
+): {
+    stageDoc: Record<string, unknown>;
+    species: string[];
+    skills: string[];
+    templates: string[];
+    totalCount: number;
+    totalExp: number;
+    minTime: number;
+} {
+    const rules = economyHeroObject(doc.stage_rules || {});
+    const isV2 = Number(rules.enemy_framework_version) === 2;
+    const isDesigner = Number(rules.stage_designer_version) === 1;
+    const authoredTpls = economyHeroObject(framework.loadout_templates || {});
+    const atlas = economyHeroObject(framework.skill_atlas || {});
+    const wavesIn = Array.isArray(doc.waves) ? doc.waves as Record<string, unknown>[] : [];
+    if (!wavesIn.length || wavesIn.length > 100) throw Error('MATCH_WAVE_INPUTS_INVALID');
+
+    const speciesSet = new Set<string>();
+    const skillsSet = new Set<string>();
+    const templatesSet = new Set<string>();
+    let totalCount = 0;
+    let totalExp = 0;
+    const frozenWaves: Record<string, unknown>[] = [];
+
+    for (const w of wavesIn) {
+        const rawEntries = Array.isArray(w.entries) ? w.entries as Record<string, unknown>[] : [];
+        if (!rawEntries.length || rawEntries.length > 100) throw Error('MATCH_WAVE_INPUTS_INVALID');
+        const frozenEntries: Record<string, unknown>[] = [];
+        for (const rawEntry of rawEntries) {
+            if (!isV2) {
+                const count = Number(rawEntry.count);
+                const rawExp = rawEntry.exp !== undefined ? rawEntry.exp : (rawEntry.modifiers as Record<string, unknown> | undefined)?.exp;
+                const exp = rawExp === undefined ? 0 : Number(rawExp);
+                if (!Number.isSafeInteger(count) || count < 0 || count > 10000 || !Number.isSafeInteger(exp) || exp < 0) {
+                    throw Error('MATCH_WAVE_INPUTS_INVALID');
+                }
+                totalCount += count;
+                totalExp += count * exp;
+                frozenEntries.push(rawEntry);
+                continue;
+            }
+            const ovs = economyHeroObject(rawEntry.difficulty_overrides || {});
+            const eff = isDesigner ? Object.assign({}, rawEntry) : ecEffectiveEntry(rawEntry, ovs[difficulty] || {});
+            if (!isDesigner) {
+                delete eff.difficulty_overrides;
+                const vErr = ecValidateEntry(eff, framework, doc, skillLevelMap);
+                if (vErr) throw Error('MATCH_WAVE_INPUTS_INVALID: ' + vErr);
+            }
+            const count = Number(eff.count);
+            const exp = Number(eff.exp);
+            if (!Number.isSafeInteger(count) || count < 1 || count > 1000 || !Number.isSafeInteger(exp) || exp < 0) {
+                throw Error('MATCH_WAVE_INPUTS_INVALID');
+            }
+            totalCount += count;
+            totalExp += count * exp;
+            if (typeof eff.species_id === 'string') speciesSet.add(eff.species_id);
+            const modes = isDesigner ? ['normal', 'epic', 'legend'] : [difficulty];
+            for (const m of modes) {
+                const mEff = isDesigner ? ecEffectiveEntry(rawEntry, ovs[m] || {}) : eff;
+                let branches: unknown[] = [];
+                if (typeof mEff.loadout_template_id === 'string' && mEff.loadout_template_id) {
+                    const tid = mEff.loadout_template_id;
+                    if (!Object.prototype.hasOwnProperty.call(authoredTpls, tid)) throw Error('MATCH_WAVE_INPUTS_INVALID');
+                    templatesSet.add(tid);
+                    branches = Object.values(economyHeroObject(authoredTpls[tid]));
+                } else if (mEff.skills_by_element && typeof mEff.skills_by_element === 'object') {
+                    branches = Object.values(economyHeroObject(mEff.skills_by_element));
+                } else if (Array.isArray(mEff.skills)) {
+                    branches = [mEff.skills];
+                }
+                for (const refs of branches) {
+                    if (!Array.isArray(refs)) throw Error('MATCH_WAVE_INPUTS_INVALID');
+                    for (const ref of refs) {
+                        const skId = (ref as Record<string, unknown>)?.skill_id;
+                        if (typeof skId === 'string' && skId) skillsSet.add(skId);
+                    }
+                }
+            }
+            frozenEntries.push(eff);
+        }
+        const fwOut: Record<string, unknown> = { id: w.id, display_name: w.display_name || '', entries: frozenEntries };
+        if (w.element_rates !== undefined) fwOut.element_rates = w.element_rates;
+        frozenWaves.push(fwOut);
+    }
+
+    if (totalCount < 1 || totalCount > 10000 || !Number.isSafeInteger(totalExp)) throw Error('MATCH_WAVE_INPUTS_LIMIT');
+
+    // Include native_defaults + enemy_skill_bindings skill references for referenced species
+    if (isV2) {
+        if (nativeRefIds) {
+            for (const sid of nativeRefIds) if (atlas[sid]) skillsSet.add(sid);
+        }
+        const esb = economyHeroObject(framework.enemy_skill_bindings || {});
+        const spMap = economyHeroObject(framework.species || {});
+        const bindKeys = new Set<string>(Array.from(speciesSet));
+        for (const spId of Array.from(speciesSet)) {
+            const sp = spMap[spId] as Record<string, unknown> | undefined;
+            if (!sp) continue;
+            if (typeof sp.visual_definition_id === 'string') bindKeys.add(sp.visual_definition_id);
+            if (Array.isArray(sp.presentation_variants)) {
+                for (const pv of sp.presentation_variants) bindKeys.add(String(pv));
+            }
+        }
+        for (const bk of Array.from(bindKeys)) {
+            const bv = esb[bk];
+            if (!bv) continue;
+            const bIds = new Set<string>();
+            economyWaveNativeRefs(bv, atlas, bIds);
+            for (const sid of Array.from(bIds)) skillsSet.add(sid);
+        }
+    }
+
+    const stageDoc: Record<string, unknown> = {
+        id: doc.id,
+        arc_id: doc.arc_id,
+        display_name: doc.display_name,
+        stage_rules: rules,
+        waves: frozenWaves,
+    };
+    const minTime = Math.min(120000, Math.max(3000, frozenWaves.length * 1500));
+    return {
+        stageDoc,
+        species: Array.from(speciesSet).sort(),
+        skills: Array.from(skillsSet).sort(),
+        templates: Array.from(templatesSet).sort(),
+        totalCount,
+        totalExp,
+        minTime,
+    };
+}
+
+function c401LoadReleaseHeader(nk: nkruntime.Nakama, releaseId: string): Record<string, unknown> {
+    const cached = _C401_REL_CACHE.get(releaseId);
+    if (cached) return cached;
+    const rawNk: nkruntime.Nakama = (nk as any).__c277RawNk || nk;
+    const rows = rawNk.sqlQuery(`
+        SELECT r.release_id, r.content_version, r.config_version, r.roadmap_sha256,
+               r.stamina_rules_json, r.sweep_rules_json,
+               b_cr.payload::text AS combat_rules,
+               b_cl.payload::text AS combat_leveling,
+               b_tr.payload::text AS talisman_rules,
+               b_tl.payload::text AS than_luan,
+               rm.roadmap::text AS roadmap
+          FROM log_economy.content_release r
+          JOIN log_economy.content_release_blob b_cr ON b_cr.blob_sha256 = r.combat_rules_sha256
+          JOIN log_economy.content_release_blob b_cl ON b_cl.blob_sha256 = r.combat_leveling_sha256
+          JOIN log_economy.content_release_blob b_tr ON b_tr.blob_sha256 = r.talisman_rules_sha256
+          JOIN log_economy.content_release_blob b_tl ON b_tl.blob_sha256 = r.than_luan_sha256
+          JOIN log_economy.roadmap_catalog rm ON rm.roadmap_sha256 = r.roadmap_sha256
+         WHERE r.release_id = $1`, [releaseId]);
+    if (rows.length !== 1) throw Error('CONTENT_RELEASE_UNAVAILABLE');
+    const row = rows[0];
+    const header: Record<string, unknown> = {
+        release_id: String(row.release_id),
+        content_version: String(row.content_version),
+        config_version: Number(row.config_version),
+        roadmap_sha256: String(row.roadmap_sha256),
+        stamina_rules: parseJsonb(row.stamina_rules_json),
+        sweep_rules: parseJsonb(row.sweep_rules_json),
+        combat_rules: parseJsonb(row.combat_rules),
+        combat_leveling: parseJsonb(row.combat_leveling),
+        talisman_rules: parseJsonb(row.talisman_rules),
+        than_luan: parseJsonb(row.than_luan),
+        roadmap: parseJsonb(row.roadmap),
+    };
+    c401CachePut(_C401_REL_CACHE, releaseId, header, 8);
+    return header;
+}
+
+function c401LoadReleaseStage(nk: nkruntime.Nakama, releaseId: string, stageId: string, difficulty: string): Record<string, unknown> {
+    const key = releaseId + '|' + stageId + '|' + difficulty;
+    const cached = _C401_STAGE_CACHE.get(key);
+    if (cached) return cached;
+    const rawNk: nkruntime.Nakama = (nk as any).__c277RawNk || nk;
+    const rows = rawNk.sqlQuery(`
+        SELECT release_id, stage_id, difficulty_id, arc_id, stage_doc_sha256, stage_doc::text AS stage_doc,
+               to_json(referenced_species)::text AS referenced_species,
+               to_json(referenced_skills)::text AS referenced_skills,
+               to_json(referenced_templates)::text AS referenced_templates,
+               to_json(wave_skill_ids)::text AS wave_skill_ids,
+               reward_rules::text AS reward_rules, total_count, total_exp, min_win_duration_ms,
+               stamina_cost, stage_sha256
+          FROM log_economy.content_release_stage
+         WHERE release_id = $1 AND stage_id = $2 AND difficulty_id = $3`,
+        [releaseId, stageId, difficulty]);
+    if (rows.length !== 1) throw Error('MATCH_CAMPAIGN_SOURCE_INVALID');
+    const r = rows[0];
+    const stageDoc = parseJsonb(r.stage_doc);
+    const refSpecies = parseJsonb(r.referenced_species);
+    const refSkills = parseJsonb(r.referenced_skills);
+    const refTemplates = parseJsonb(r.referenced_templates);
+    const waveSkillIds = parseJsonb(r.wave_skill_ids);
+    const out: Record<string, unknown> = {
+        release_id: String(r.release_id),
+        stage_id: String(r.stage_id),
+        difficulty_id: String(r.difficulty_id),
+        arc_id: String(r.arc_id),
+        stage_doc_sha256: String(r.stage_doc_sha256),
+        stage_doc: stageDoc,
+        wave_count: Array.isArray(stageDoc && stageDoc.waves) ? stageDoc.waves.length : 0,
+        referenced_species: Array.isArray(refSpecies) ? refSpecies : [],
+        referenced_skills: Array.isArray(refSkills) ? refSkills : [],
+        referenced_templates: Array.isArray(refTemplates) ? refTemplates : [],
+        wave_skill_ids: Array.isArray(waveSkillIds) ? waveSkillIds : [],
+        reward_rules: parseJsonb(r.reward_rules),
+        total_count: Number(r.total_count),
+        total_exp: Number(r.total_exp),
+        min_win_duration_ms: Number(r.min_win_duration_ms),
+        stamina_cost: Number(r.stamina_cost),
+        stage_sha256: String(r.stage_sha256),
+    };
+    c401CachePut(_C401_STAGE_CACHE, key, out, 128);
+    return out;
+}
+
+function c401LoadEntityBlob(nk: nkruntime.Nakama, releaseId: string, kind: string, id: string): { sha: string; payload: Record<string, unknown> } {
+    const rawNk: nkruntime.Nakama = (nk as any).__c277RawNk || nk;
+    const rows = rawNk.sqlQuery(`
+        SELECT e.blob_sha256, b.payload::text AS payload
+          FROM log_economy.content_release_entity e
+          JOIN log_economy.content_release_blob b ON b.blob_sha256 = e.blob_sha256
+         WHERE e.release_id = $1 AND e.entity_kind = $2 AND e.entity_id = $3`,
+        [releaseId, kind, id]);
+    if (rows.length !== 1) throw Error(kind === 'talisman' ? 'MATCH_EQUIPMENT_INPUTS_INVALID' : 'MATCH_HERO_INPUTS_INVALID');
+    return { sha: String(rows[0].blob_sha256), payload: parseJsonb(rows[0].payload) };
+}
+
+function c401LoadEntitiesByKind(nk: nkruntime.Nakama, releaseId: string, kind: string, ids?: string[]): Record<string, Record<string, unknown>> {
+    const rawNk: nkruntime.Nakama = (nk as any).__c277RawNk || nk;
+    const rows = ids !== undefined
+        ? (ids.length ? rawNk.sqlQuery(`
+            SELECT e.entity_id, b.payload::text AS payload
+              FROM log_economy.content_release_entity e
+              JOIN log_economy.content_release_blob b ON b.blob_sha256 = e.blob_sha256
+             WHERE e.release_id = $1 AND e.entity_kind = $2 AND e.entity_id = ANY($3::TEXT[])
+             ORDER BY e.entity_id`, [releaseId, kind, ids]) : [])
+        : rawNk.sqlQuery(`
+            SELECT e.entity_id, b.payload::text AS payload
+              FROM log_economy.content_release_entity e
+              JOIN log_economy.content_release_blob b ON b.blob_sha256 = e.blob_sha256
+             WHERE e.release_id = $1 AND e.entity_kind = $2
+             ORDER BY e.entity_id`, [releaseId, kind]);
+    const map: Record<string, Record<string, unknown>> = {};
+    for (const r of rows) map[String(r.entity_id)] = parseJsonb(r.payload);
+    return map;
+}
+
+function publishContentRelease(nk: nkruntime.Nakama): { release_id: string; stages: number; entities: number; content_version: string; config_version: number } {
+    c277InvalidateCatalogCache();
+    const rawNk: nkruntime.Nakama = (nk as any).__c277RawNk || nk;
+    const cat = c277EnsureCatalog(rawNk, true, 0, false);
+    if (!cat || !cat.release) throw Error('CONTENT_RELEASE_CATALOG_UNAVAILABLE');
+    const contentVersion = cat.contentVersion;
+    const configVersion = cat.release.config_version;
+    const fw = cat.enemyFramework;
+    if (contentVersion === '0' || String(fw.catalog_version) !== contentVersion) {
+        throw Error('CONTENT_RELEASE_VERSION_MISMATCH');
+    }
+
+    const tsCfg = economyHeroObject(cat.rawProgression.talisman_system);
+    const talismanRules: Record<string, unknown> = {
+        max_equipped_talismans: tsCfg.max_equipped_talismans,
+        durability_tiers: tsCfg.durability_tiers === undefined ? null : tsCfg.durability_tiers,
+        default_durability_loss_win: tsCfg.default_durability_loss_win,
+        default_durability_loss_loss: tsCfg.default_durability_loss_loss,
+    };
+
+    const caps = cat.persistentLevelingRules;
+    const entities: { kind: string; id: string; payload: unknown }[] = [];
+
+    // Heroes (+ embedded leveling caps for self-contained reconstruction)
+    for (const heroRow of cat.heroesList) {
+        const heroId = String(heroRow.id);
+        const starting = economyHeroIds(heroRow.starting_skills);
+        const pool = economyHeroIds(heroRow.skill_pool);
+        const isV2 = Number(heroRow.formula_version) === 2;
+        const defObj: Record<string, unknown> = {
+            element: heroRow.element,
+            auto_basic_attack: heroRow.auto_basic_attack,
+            basic_attack_range: heroRow.basic_attack_range,
+            attributes: economyHeroDecode(heroRow.attributes),
+            level_up_stats: economyHeroDecode(heroRow.level_up_stats),
+            ...economyHeroBalanceFields(heroRow.balance_x),
+            ...(isV2 ? {
+                formula_version: 2,
+                balance_stats: economyHeroObject(heroRow.balance_stats),
+                combat_rates: economyHeroObject(heroRow.combat_rates),
+            } : {}),
+            starting_skills: starting,
+            skill_pool: pool,
+        };
+        entities.push({
+            kind: 'hero',
+            id: heroId,
+            payload: {
+                id: heroId,
+                definition: defObj,
+                leveling: {
+                    max_user_level: caps.max_user_level,
+                    max_hero_level: caps.max_hero_level,
+                    user_exp_required: caps.user_exp_required,
+                    hero_exp_required: caps.hero_exp_required,
+                },
+            },
+        });
+    }
+
+    // Hero skills
+    for (const sk of cat.skillsList) {
+        entities.push({
+            kind: 'hero_skill',
+            id: String(sk.id),
+            payload: {
+                id: String(sk.id),
+                element: sk.element,
+                skill_class: sk.skill_class,
+                activation: sk.activation,
+                skill_type: sk.skill_type,
+                hero_level_unlock: sk.hero_level_unlock,
+                criteria_unlock: parseJsonb(sk.criteria_unlock),
+                cast_config: parseJsonb(sk.cast_config),
+                levels: parseJsonb(sk.levels),
+            },
+        });
+    }
+
+    // Talismans
+    for (const it of cat.talismanItemsList) {
+        const attrs = economyHeroObject(it.attributes);
+        const def: Record<string, unknown> = {};
+        for (const k of ['element', 'skill_id', 'max_level', 'max_durability', 'max_battle_uses', 'durability_cost_per_cast', 'durability_cost_per_battle', 'base_stats', 'stat_growth']) {
+            def[k] = attrs[k];
+        }
+        entities.push({ kind: 'talisman', id: String(it.id), payload: { id: String(it.id), definition: def } });
+    }
+
+    // Enemy framework deduplicated entities
+    const speciesMap = economyHeroObject(fw.species || {});
+    for (const spId of Object.keys(speciesMap).sort()) {
+        entities.push({ kind: 'enemy_species', id: spId, payload: speciesMap[spId] });
+    }
+    const atlasMap = economyHeroObject(fw.skill_atlas || {});
+    for (const skId of Object.keys(atlasMap).sort()) {
+        entities.push({ kind: 'enemy_skill', id: skId, payload: atlasMap[skId] });
+    }
+    const tplMap = economyHeroObject(fw.loadout_templates || {});
+    for (const tId of Object.keys(tplMap).sort()) {
+        entities.push({ kind: 'loadout_template', id: tId, payload: tplMap[tId] });
+    }
+    if (fw.native_defaults !== undefined) {
+        entities.push({ kind: 'native_defaults', id: 'default', payload: fw.native_defaults });
+    }
+    const esbMap = economyHeroObject(fw.enemy_skill_bindings || {});
+    for (const bId of Object.keys(esbMap).sort()) {
+        entities.push({ kind: 'enemy_skill_binding', id: bId, payload: esbMap[bId] });
+    }
+
+    // Other modes (Migration 403): thien_dao_boss, ruins_boss, tribulation_boss, tower_floor
+    const modeKindMap: Record<string, string> = {
+        thien_dao: 'thien_dao_boss',
+        ruins: 'ruins_boss',
+        tribulation: 'tribulation_boss',
+        trial_tower: 'tower_floor',
+    };
+    const modeCfgRows = rawNk.sqlQuery(
+        "SELECT id, payload FROM game_content_configs WHERE id IN ('thien_dao','ruins','tribulation','trial_tower') AND active = TRUE",
+        []
+    );
+    for (const mr of modeCfgRows) {
+        const mId = String(mr.id || '');
+        const kind = modeKindMap[mId];
+        if (!kind) continue;
+        entities.push({ kind, id: 'active', payload: parseJsonb(mr.payload) });
+    }
+
+    // Build all stage x difficulty entries
+    const readOnlyNk = {
+        sqlQuery: (sql: string, params: unknown[]) => {
+            if (sql === 'SELECT exp_weight,is_boss,arc_id FROM game_stages WHERE id=$1 LIMIT 2') {
+                const s = cat.stagesById[String(params[0])];
+                return s ? [s] : [];
+            }
+            if (sql === 'SELECT exp_multiplier,gold_reward,loot_table,boss_loot_table FROM game_stage_levels WHERE stage_id=$1 AND level_id=$2 LIMIT 2') {
+                const l = cat.stageLevelsByPair[String(params[0]) + ':' + String(params[1])];
+                return l ? [l] : [];
+            }
+            if (sql === 'SELECT element FROM game_arcs WHERE id = $1 LIMIT 2') {
+                const a = cat.arcsById[String(params[0])];
+                return a ? [a] : [];
+            }
+            if (sql === 'SELECT id, element FROM game_talismans WHERE tier = $1 ORDER BY id LIMIT 257') {
+                return cat.talismansList.filter(row => row.tier === params[0]);
+            }
+            throw Error('CONTENT_RELEASE_QUERY_INVALID');
+        },
+    } as unknown as nkruntime.Nakama;
+
+    const stagesOut: Record<string, unknown>[] = [];
+    const relRules = cat.release.rules;
+    const difficulties = ['normal', 'epic', 'legend'];
+    const skillLevelMap = c401BuildSkillLevelMap(atlasMap);
+    const nativeRefSet = new Set<string>();
+    if (fw.native_defaults !== undefined) economyWaveNativeRefs(fw.native_defaults, atlasMap, nativeRefSet);
+    const nativeRefIds = Array.from(nativeRefSet);
+
+    for (const stRow of cat.stagesList) {
+        const stageId = String(stRow.id);
+        if (stageId === 'stage_0_admin_test' || stageId === 'stage_0_admin_performance') continue;
+        const wRows = c277StageWaves(cat, rawNk, stageId);
+        if (!wRows || !wRows.length) continue;
+        const waves = wRows.map(row => ({ id: row.wave_id, display_name: row.display_name || '', entries: row.entries } as Record<string, unknown>));
+        const rules = economyHeroObject(stRow.stage_rules || {});
+        const rates = economyHeroObject(rules.wave_element_rates || {});
+        for (const wave of waves) {
+            if (rates[String(wave.id)]) wave.element_rates = rates[String(wave.id)];
+        }
+        const docObj = { id: stageId, arc_id: String(stRow.arc_id), display_name: String(stRow.display_name || ''), stage_rules: rules, waves };
+        const isDesigner = Number(rules.stage_designer_version) === 1;
+        if (isDesigner) {
+            const errs = campaignValidate(docObj, fw);
+            if (errs.length) throw Error('CONTENT_RELEASE_STAGE_INVALID: ' + stageId + ': ' + errs[0]);
+        }
+
+        for (const difficulty of difficulties) {
+            const lvlRow = cat.stageLevelsByPair[stageId + ':' + difficulty];
+            if (!lvlRow) continue;
+            const compact = c401CompactStageDoc(docObj, fw, difficulty, contentVersion, skillLevelMap, nativeRefIds);
+            const rewardBuilt = economyCampaignRewardSnapshot(
+                readOnlyNk, stageId, difficulty,
+                { max_stage_base_exp: compact.totalExp, min_win_duration_ms: compact.minTime },
+                { stage_sweep: relRules.stage_sweep, tower_sweep: relRules.tower_sweep }
+            );
+            const lootIds = new Set<string>(['campaign_sweep_ticket', 'tower_sweep_ticket']);
+            for (const k of ['loot_table', 'boss_loot_table']) {
+                const tbl = parseJsonb(lvlRow[k]);
+                if (Array.isArray(tbl)) {
+                    for (const it of tbl) {
+                        if (it && typeof it === 'object' && typeof (it as Record<string, unknown>).item_id === 'string') {
+                            lootIds.add(String((it as Record<string, unknown>).item_id));
+                        }
+                    }
+                }
+            }
+            if (difficulty === 'legend' && stRow.is_boss === true && /^stage_[1-7]_10$/.test(stageId)) {
+                for (const tal of cat.talismansList) lootIds.add('talisman_fragment_' + String(tal.id));
+            }
+            const grantRows: Record<string, unknown>[] = [];
+            for (const gid of Array.from(lootIds)) {
+                const gi = cat.itemsById[gid];
+                if (gi) grantRows.push({ id: gi.id, stackable: gi.stackable, max_stack: gi.max_stack });
+            }
+            rewardBuilt.grant_inputs = economyCampaignCaptureGrantInputs(grantRows, rewardBuilt);
+            (rewardBuilt as unknown as Record<string, unknown>).version = 2;
+
+            stagesOut.push({
+                stage_id: stageId,
+                difficulty_id: difficulty,
+                arc_id: String(stRow.arc_id),
+                stage_doc: compact.stageDoc,
+                referenced_species: compact.species,
+                referenced_skills: compact.skills,
+                referenced_templates: compact.templates,
+                wave_skill_ids: [],
+                reward_rules: rewardBuilt,
+                total_count: compact.totalCount,
+                total_exp: compact.totalExp,
+                min_win_duration_ms: compact.minTime,
+                stamina_cost: economyCampaignNumber(lvlRow.stamina_cost, 0, Number.MAX_SAFE_INTEGER, true),
+            });
+        }
+    }
+
+    const releasePayload = {
+        content_version: contentVersion,
+        config_version: configVersion,
+        combat_rules: cat.combatRules,
+        combat_leveling: cat.combatLeveling,
+        talisman_rules: talismanRules,
+        than_luan: cat.thanLuanCfg,
+        stamina_rules: relRules.stamina,
+        sweep_rules: { stage_sweep: relRules.stage_sweep, tower_sweep: relRules.tower_sweep },
+    };
+
+    const rows = rawNk.sqlQuery(
+        'SELECT log_economy.commit_content_release($1::jsonb, $2::jsonb, $3::jsonb, $4::jsonb) AS release_id',
+        [JSON.stringify(releasePayload), JSON.stringify(entities), JSON.stringify(stagesOut), JSON.stringify(cat.roadmap)]
+    );
+    const releaseId = rows.length ? String(rows[0].release_id || '') : '';
+    if (!releaseId) throw Error('CONTENT_RELEASE_COMMIT_FAILED');
+    _C401_REL_CACHE.clear();
+    _C401_STAGE_CACHE.clear();
+    _C401_SETTLE_CACHE.clear();
+    c277InvalidateCatalogCache();
+    return { release_id: releaseId, stages: stagesOut.length, entities: entities.length, content_version: contentVersion, config_version: configVersion };
+}
+
+function economyCampaignReadSnapshotV4(input: unknown): Record<string, unknown> {
+    const data = economyHeroObject(economyHeroBoundedCopy(economyHeroDecode(input, 16384), { bytes: 16384, nodes: 1024, depth: 8, array: 128 }));
+    economyHeroKeys(data, ['version', 'snapshot_version', 'rule_version', 'release_id', 'content_version', 'config_version',
+        'run_id', 'stage_id', 'difficulty_id', 'seed', 'stage_sha256', 'source_versions', 'player_ref', 'summary']);
+    if (data.version !== 4 || data.snapshot_version !== 4) throw Error('MATCH_SNAPSHOT_INVALID');
+    economyCampaignText(data.release_id, 128);
+    economyCampaignText(data.content_version, 128);
+    const cfg = economyCampaignNumber(data.config_version, 1, Number.MAX_SAFE_INTEGER, true);
+    if (data.rule_version !== 'campaign-v4:' + cfg + ':' + data.content_version) throw Error('MATCH_SNAPSHOT_INVALID');
+    economyMatchUuid(data.run_id);
+    economyCampaignText(data.stage_id, 128);
+    if (['normal', 'epic', 'legend'].indexOf(String(data.difficulty_id)) < 0) throw Error('MATCH_SNAPSHOT_INVALID');
+    economyCampaignNumber(data.seed, 0, 4294967295, true);
+    if (typeof data.stage_sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(data.stage_sha256)) throw Error('MATCH_SNAPSHOT_INVALID');
+    const sources = economyHeroObject(data.source_versions);
+    economyHeroKeys(sources, ['player_heroes', 'player_inventory', 'player_profile']);
+    for (const k of ['player_heroes', 'player_inventory', 'player_profile']) {
+        economyCampaignText(sources[k], 128);
+        if (sources[k] === '*') throw Error('MATCH_SNAPSHOT_INVALID');
+    }
+    const pref = economyHeroObject(data.player_ref);
+    economyHeroKeys(pref, ['hero_id', 'hero_blob_sha256', 'user_level', 'hero_level', 'main_element',
+        'element_affinities', 'root_levels', 'than_luan_level', 'than_luan_revision', 'equipped_talisman', 'boosts']);
+    economyCampaignText(pref.hero_id, 160);
+    if (typeof pref.hero_blob_sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(pref.hero_blob_sha256)) throw Error('MATCH_SNAPSHOT_INVALID');
+    economyCampaignNumber(pref.user_level, 1, 1000, true);
+    economyCampaignNumber(pref.hero_level, 1, Number(pref.user_level), true);
+    economyCampaignBoostInputs(pref.boosts);
+    const sum = economyHeroObject(data.summary);
+    economyHeroKeys(sum, ['wave_count', 'total_count', 'max_stage_base_exp', 'min_win_duration_ms', 'stamina_cost', 'formula_version', 'speed_version']);
+    economyCampaignNumber(sum.wave_count, 1, 100, true);
+    economyCampaignNumber(sum.total_count, 0, 10000, true);
+    economyCampaignNumber(sum.max_stage_base_exp, 0, Number.MAX_SAFE_INTEGER, true);
+    economyCampaignNumber(sum.min_win_duration_ms, 3000, 120000, true);
+    economyCampaignNumber(sum.stamina_cost, 0, Number.MAX_SAFE_INTEGER, true);
+    return data;
+}
+
+function economyCampaignSnapshotV4(
+    nk: nkruntime.Nakama,
+    userId: string,
+    heroId: string,
+    profile: nkruntime.StorageObject,
+    heroes: nkruntime.StorageObject,
+    inventory: nkruntime.StorageObject,
+    stageId: string,
+    difficulty: string,
+    runId: string,
+    expectedContentVersion: string,
+    expectedReleaseId?: string
+): { snapshot: Record<string, unknown>; stageSlice: Record<string, unknown>; heroBlob: Record<string, unknown>; talismanProjection: Record<string, unknown>; lawActive: Record<string, unknown> } {
+    economyMatchUuid(userId);
+    economyCampaignText(heroId, 160);
+    economyCampaignText(stageId, 128);
+    economyMatchUuid(runId);
+    if (['normal', 'epic', 'legend'].indexOf(difficulty) < 0) throw Error('MATCH_CAMPAIGN_SOURCE_INVALID');
+
+    const releaseId = getActiveContentReleaseId(nk);
+    if (!releaseId) throw Error('CONTENT_RELEASE_UNAVAILABLE');
+    if (expectedReleaseId && expectedReleaseId !== releaseId) throw Error('MATCH_CAMPAIGN_CONTENT_CHANGED');
+
+    const header = c401LoadReleaseHeader(nk, releaseId);
+    if (String(header.content_version) === '0' || String(header.content_version) !== expectedContentVersion) {
+        throw Error('MATCH_CAMPAIGN_CONTENT_CHANGED');
+    }
+    const stageSlice = c401LoadReleaseStage(nk, releaseId, stageId, difficulty);
+    const roadmap = economyHeroObject(header.roadmap);
+    if (!(roadmap.stages as Record<string, unknown>[]).some(r => r.id === stageId)
+        || (roadmap.levels as Record<string, unknown>[]).every(r => r.stage_id !== stageId || r.level_id !== difficulty)) {
+        throw Error('MATCH_SNAPSHOT_INVALID');
+    }
+
+    for (const pair of [[profile, 'player_profiles', 'main'], [heroes, 'player_heroes', 'states']]) {
+        const row = pair[0] as nkruntime.StorageObject;
+        if (!row || row.userId !== userId || row.collection !== pair[1] || row.key !== pair[2]
+            || typeof row.version !== 'string' || !row.version.length || row.version === '*') {
+            throw Error('MATCH_HERO_INPUTS_INVALID');
+        }
+    }
+    const profVal = economyHeroObject(profile.value);
+    const states = economyHeroObject(heroes.value).heroes;
+    if (!Array.isArray(states) || states.length > 256) throw Error('MATCH_HERO_INPUTS_LIMIT');
+    const hSel = states.filter(v => economyHeroObject(v).hero_id === heroId);
+    if (hSel.length !== 1 || hSel[0].owned !== true) throw Error('MATCH_HERO_NOT_OWNED');
+
+    const heroEnt = c401LoadEntityBlob(nk, releaseId, 'hero', heroId);
+    const heroBlob = heroEnt.payload;
+    const leveling = economyHeroObject(heroBlob.leveling);
+    const userLevel = economyCampaignNumber(profVal.level, 1, Number(leveling.max_user_level), true, 'MATCH_HERO_INPUTS_INVALID');
+    const heroLevel = economyCampaignNumber(hSel[0].level, 1, Math.min(userLevel, Number(leveling.max_hero_level)), true, 'MATCH_HERO_INPUTS_INVALID');
+    const mainEl = profVal.main_element === undefined ? null : profVal.main_element;
+    if (mainEl !== null) economyCampaignText(mainEl, 64);
+    economyHeroNumericMap(profVal.element_affinities, true);
+    const rootLevels = profVal.elements === undefined ? null : economyHeroNumericMap(profVal.elements, true, true);
+    if (rootLevels !== null) {
+        const combatRoots = economyHeroObject(economyHeroObject(economyHeroObject(header.combat_rules).element_combat).root_levels);
+        for (const id of Object.keys(rootLevels)) {
+            const root = combatRoots[id];
+            if (!root || !Object.prototype.hasOwnProperty.call(root, String(rootLevels[id]))) {
+                throw Error('MATCH_LOADOUT_CATALOG_INVALID');
+            }
+        }
+    }
+
+    const selectedEq = economyCampaignEquipmentSelection(userId, inventory);
+    let equippedTalisman: Record<string, unknown> | null = null;
+    let talismanEqInputs: Record<string, unknown> = {
+        version: 2,
+        inventory_version: inventory.version,
+        rules: header.talisman_rules,
+        equipped: [],
+        skills: [],
+    };
+    if (selectedEq.length) {
+        const item = selectedEq[0];
+        const itemId = economyCampaignText(item.item_id, 160, 'MATCH_EQUIPMENT_INPUTS_INVALID');
+        if (!/^talisman_[0-9]+$/.test(itemId)) throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+        const eqEnt = c401LoadEntityBlob(nk, releaseId, 'talisman', itemId);
+        const def = economyHeroObject(eqEnt.payload.definition);
+        const cap = economyCampaignNumber(def.max_level, 1, 1000, true, 'MATCH_EQUIPMENT_INPUTS_INVALID');
+        const durCap = economyCampaignNumber(def.max_durability, 1, 100, true, 'MATCH_EQUIPMENT_INPUTS_INVALID');
+        economyCampaignText(item.instance_id, 160, 'MATCH_EQUIPMENT_INPUTS_INVALID');
+        if (item.quantity !== 1) throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+        economyCampaignNumber(item.level, 1, cap, true, 'MATCH_EQUIPMENT_INPUTS_INVALID');
+        economyCampaignNumber(item.durability, 0, durCap, true, 'MATCH_EQUIPMENT_INPUTS_INVALID');
+        if (item.skill_id !== undefined && item.skill_id !== null && item.skill_id !== def.skill_id) throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+        if (item.max_battle_uses !== undefined && item.max_battle_uses !== null && item.max_battle_uses !== def.max_battle_uses) throw Error('MATCH_EQUIPMENT_INPUTS_INVALID');
+        if (item.current_stats !== undefined && item.current_stats !== null) economyHeroNumericMap(item.current_stats);
+        if (item.base_rolled_stats !== undefined && item.base_rolled_stats !== null) economyHeroNumericMap(item.base_rolled_stats);
+        equippedTalisman = {
+            instance_id: item.instance_id,
+            item_id: itemId,
+            blob_sha256: eqEnt.sha,
+            level: item.level,
+            durability: item.durability,
+            skill_id: item.skill_id === undefined ? null : item.skill_id,
+            max_battle_uses: item.max_battle_uses === undefined ? null : item.max_battle_uses,
+            current_stats: item.current_stats === undefined ? null : economyHeroDecode(item.current_stats),
+            base_rolled_stats: item.base_rolled_stats === undefined ? null : economyHeroDecode(item.base_rolled_stats),
+        };
+        const skBlob = c401LoadEntityBlob(nk, releaseId, 'hero_skill', String(def.skill_id)).payload;
+        talismanEqInputs = {
+            version: 2,
+            inventory_version: inventory.version,
+            rules: header.talisman_rules,
+            equipped: [{
+                instance_id: equippedTalisman.instance_id,
+                item_id: itemId,
+                quantity: 1,
+                level: equippedTalisman.level,
+                durability: equippedTalisman.durability,
+                skill_id: equippedTalisman.skill_id,
+                max_battle_uses: equippedTalisman.max_battle_uses,
+                current_stats: equippedTalisman.current_stats,
+                base_rolled_stats: equippedTalisman.base_rolled_stats,
+                definition: def,
+            }],
+            skills: [skBlob],
+        };
+    }
+
+    const lawInputs = economyCampaignLawInputs(profile, header.than_luan);
+    const lawState = lawInputs.state === null ? null : economyHeroObject(lawInputs.state);
+    const lawActive = lawInputs.active === null ? {} : economyHeroObject(lawInputs.active);
+    const heroDef = economyHeroObject(heroBlob.definition);
+    const combatRules = economyHeroObject(header.combat_rules);
+    const speedVer = Number(economyHeroObject(combatRules.combat_speed || {}).version || 2);
+    const formulaVer = Number(heroDef.formula_version || 2);
+
+    const snapshot: Record<string, unknown> = {
+        version: 4,
+        snapshot_version: 4,
+        rule_version: 'campaign-v4:' + Number(header.config_version) + ':' + String(header.content_version),
+        release_id: releaseId,
+        content_version: String(header.content_version),
+        config_version: Number(header.config_version),
+        run_id: runId,
+        stage_id: stageId,
+        difficulty_id: difficulty,
+        seed: campaignPlanSeed(runId),
+        stage_sha256: String(stageSlice.stage_sha256),
+        source_versions: {
+            player_heroes: heroes.version,
+            player_inventory: inventory.version,
+            player_profile: profile.version,
+        },
+        player_ref: {
+            hero_id: heroId,
+            hero_blob_sha256: heroEnt.sha,
+            user_level: userLevel,
+            hero_level: heroLevel,
+            main_element: mainEl,
+            element_affinities: profVal.element_affinities,
+            root_levels: rootLevels,
+            than_luan_level: lawState ? lawState.level : null,
+            than_luan_revision: lawState ? lawState.revision : null,
+            equipped_talisman: equippedTalisman,
+            boosts: economyCampaignBoostInputs(profVal.gameplay_boosts),
+        },
+        summary: {
+            wave_count: Number(stageSlice.wave_count),
+            total_count: Number(stageSlice.total_count),
+            max_stage_base_exp: Number(stageSlice.total_exp),
+            min_win_duration_ms: Number(stageSlice.min_win_duration_ms),
+            stamina_cost: Number(stageSlice.stamina_cost),
+            formula_version: formulaVer === 1 || formulaVer === 2 ? formulaVer : 2,
+            speed_version: speedVer === 1 || speedVer === 2 ? speedVer : 2,
+        },
+    };
+
+    const talismanProjection = economyCampaignTalismanProjection(talismanEqInputs, true);
+    return { snapshot, stageSlice, heroBlob, talismanProjection, lawActive };
+}
+
+function economyCampaignHydrateV4ForSettlement(nk: nkruntime.Nakama, rawSnap: Record<string, unknown>): Record<string, unknown> {
+    const snap = economyCampaignReadSnapshotV4(rawSnap);
+    const releaseId = String(snap.release_id);
+    const stageId = String(snap.stage_id);
+    const difficulty = String(snap.difficulty_id);
+    const sources = economyHeroObject(snap.source_versions);
+    const pref = economyHeroObject(snap.player_ref);
+    const sum = economyHeroObject(snap.summary);
+    const heroId = String(pref.hero_id);
+    const eq = pref.equipped_talisman ? economyHeroObject(pref.equipped_talisman) : null;
+    const eqItemId = eq ? String(eq.item_id) : '';
+
+    const header = c401LoadReleaseHeader(nk, releaseId);
+    const stageSlice = c401LoadReleaseStage(nk, releaseId, stageId, difficulty);
+    if (String(stageSlice.stage_sha256) !== String(snap.stage_sha256)) throw Error('MATCH_SNAPSHOT_INVALID');
+
+    const staticKey = releaseId + '|' + heroId + '|' + eqItemId;
+    let cachedStatic = _C401_SETTLE_CACHE.get(staticKey) as { heroDef: Record<string, unknown>; heroLeveling: Record<string, unknown>; heroSkills: Record<string, unknown>[]; eqDef: Record<string, unknown> | null; eqSkills: Record<string, unknown>[] } | undefined;
+    if (!cachedStatic) {
+        const heroBlob = c401LoadEntityBlob(nk, releaseId, 'hero', heroId).payload;
+        const heroDef = economyHeroObject(heroBlob.definition);
+        const heroLeveling = economyHeroObject(heroBlob.leveling);
+        const pool = economyHeroIds(heroDef.skill_pool);
+        const skillIds = pool.slice();
+        if (heroDef.auto_basic_attack && skillIds.indexOf('hero_basic_attack') < 0) skillIds.push('hero_basic_attack');
+        skillIds.sort();
+        const heroSkillsMap = c401LoadEntitiesByKind(nk, releaseId, 'hero_skill', skillIds);
+        const heroSkills = skillIds.map(id => heroSkillsMap[id]).filter(Boolean);
+        let eqDef: Record<string, unknown> | null = null;
+        let eqSkills: Record<string, unknown>[] = [];
+        if (eqItemId) {
+            const eqBlob = c401LoadEntityBlob(nk, releaseId, 'talisman', eqItemId).payload;
+            eqDef = economyHeroObject(eqBlob.definition);
+            const eqSkillMap = c401LoadEntitiesByKind(nk, releaseId, 'hero_skill', [String(eqDef.skill_id)]);
+            if (eqSkillMap[String(eqDef.skill_id)]) eqSkills = [eqSkillMap[String(eqDef.skill_id)]];
+        }
+        cachedStatic = { heroDef, heroLeveling, heroSkills, eqDef, eqSkills };
+        c401CachePut(_C401_SETTLE_CACHE, staticKey, cachedStatic as unknown as Record<string, unknown>, 64);
+    }
+
+    const tlCfg = economyHeroObject(header.than_luan);
+    const tlLevel = pref.than_luan_level === null || pref.than_luan_level === undefined ? null : Number(pref.than_luan_level);
+    const lawSyntheticProfile = {
+        collection: 'player_profiles',
+        key: 'main',
+        version: String(sources.player_profile),
+        value: {
+            level: Number(pref.user_level),
+            than_luan: tlLevel !== null ? { level: tlLevel, revision: Number(pref.than_luan_revision || 0) } : undefined,
+        },
+    } as unknown as nkruntime.StorageObject;
+    const lawInputs = economyCampaignLawInputs(lawSyntheticProfile, tlCfg);
+
+    const equipped = eq && cachedStatic.eqDef ? [{
+        instance_id: eq.instance_id,
+        item_id: eq.item_id,
+        quantity: 1,
+        level: eq.level,
+        durability: eq.durability,
+        skill_id: eq.skill_id === undefined ? null : eq.skill_id,
+        max_battle_uses: eq.max_battle_uses === undefined ? null : eq.max_battle_uses,
+        current_stats: eq.current_stats === undefined ? null : eq.current_stats,
+        base_rolled_stats: eq.base_rolled_stats === undefined ? null : eq.base_rolled_stats,
+        definition: cachedStatic.eqDef,
+    }] : [];
+
+    return {
+        version: 4,
+        snapshot_version: 4,
+        release_id: releaseId,
+        rule_version: snap.rule_version,
+        run_id: snap.run_id,
+        stage_id: stageId,
+        difficulty_id: difficulty,
+        content_version: snap.content_version,
+        config_version: snap.config_version,
+        seed: snap.seed,
+        stage_sha256: snap.stage_sha256,
+        source_versions: {
+            player_heroes: sources.player_heroes,
+            player_inventory: sources.player_inventory,
+        },
+        hero_inputs: {
+            version: 1,
+            hero_id: heroId,
+            profile_version: sources.player_profile,
+            heroes_version: sources.player_heroes,
+            user_level: pref.user_level,
+            hero_level: pref.hero_level,
+            main_element: pref.main_element,
+            element_affinities: pref.element_affinities,
+            root_levels: pref.root_levels,
+            leveling: cachedStatic.heroLeveling,
+            definition: cachedStatic.heroDef,
+            skills: cachedStatic.heroSkills,
+        },
+        equipment_inputs: {
+            version: 2,
+            inventory_version: sources.player_inventory,
+            rules: header.talisman_rules,
+            equipped,
+            skills: cachedStatic.eqSkills,
+        },
+        combat_rules: header.combat_rules,
+        combat_leveling: header.combat_leveling,
+        law_inputs: lawInputs,
+        wave_inputs: {
+            version: 1,
+            run_id: snap.run_id,
+            seed: snap.seed,
+            stage_id: stageId,
+            difficulty_id: difficulty,
+            content_version: snap.content_version,
+            document: stageSlice.stage_doc,
+            total_count: stageSlice.total_count,
+            total_exp: stageSlice.total_exp,
+        },
+        reward_rules: stageSlice.reward_rules,
+        max_stage_base_exp: sum.max_stage_base_exp,
+        min_win_duration_ms: sum.min_win_duration_ms,
+        stamina_cost: sum.stamina_cost,
+        settlement_inputs: {
+            version: 2,
+            stamina: header.stamina_rules,
+            boosts: pref.boosts,
+            roadmap: header.roadmap,
+        },
+    };
+}
+
+function economyGetReleaseMatchBundle(ctx: nkruntime.Context, nk: nkruntime.Nakama, matchId: string): string {
+    if (!ctx.userId) return JSON.stringify({ success: false, code: 'AUTH_REQUIRED' });
+    economyMatchUuid(matchId);
+    const scope = economyMatchScope(ctx, nk);
+    if (!scope) return JSON.stringify({ success: false, code: 'MATCH_FEATURE_UNAVAILABLE' });
+    const rawNk: nkruntime.Nakama = (nk as any).__c277RawNk || nk;
+    const rows = rawNk.sqlQuery(`
+        SELECT snapshot::text AS snapshot, release_id
+          FROM log_economy.match_session
+         WHERE match_id = $1::uuid AND user_id = $2::uuid AND scope = $3`,
+        [matchId, ctx.userId, scope]);
+    if (rows.length !== 1) return JSON.stringify({ success: false, code: 'MATCH_NOT_FOUND' });
+    const snap = economyHeroObject(parseJsonb(rows[0].snapshot));
+    if (Number(snap.snapshot_version) !== 4 || !rows[0].release_id) {
+        return JSON.stringify({ success: false, code: 'NOT_RELEASE_V4_SESSION' });
+    }
+    const releaseId = String(rows[0].release_id);
+    const stageId = String(snap.stage_id);
+    const difficulty = String(snap.difficulty_id);
+    const pref = economyHeroObject(snap.player_ref);
+    const heroId = String(pref.hero_id);
+    const eq = pref.equipped_talisman ? economyHeroObject(pref.equipped_talisman) : null;
+
+    const header = c401LoadReleaseHeader(rawNk, releaseId);
+    const stageSlice = c401LoadReleaseStage(rawNk, releaseId, stageId, difficulty);
+    const spIds = stageSlice.referenced_species as string[];
+    const skIds = stageSlice.referenced_skills as string[];
+    const tplIds = stageSlice.referenced_templates as string[];
+    const species = c401LoadEntitiesByKind(rawNk, releaseId, 'enemy_species', spIds);
+    const enemySkills = c401LoadEntitiesByKind(rawNk, releaseId, 'enemy_skill', skIds);
+    const loadoutTemplates = c401LoadEntitiesByKind(rawNk, releaseId, 'loadout_template', tplIds);
+    const nativeDefaultsMap = c401LoadEntitiesByKind(rawNk, releaseId, 'native_defaults', ['default']);
+    const heroBlob = c401LoadEntityBlob(rawNk, releaseId, 'hero', heroId).payload;
+    const heroDef = economyHeroObject(heroBlob.definition);
+    const hSkIds = economyHeroIds(heroDef.skill_pool).slice();
+    if (heroDef.auto_basic_attack && hSkIds.indexOf('hero_basic_attack') < 0) hSkIds.push('hero_basic_attack');
+    const heroSkills = c401LoadEntitiesByKind(rawNk, releaseId, 'hero_skill', hSkIds);
+    const talisman = eq ? c401LoadEntityBlob(rawNk, releaseId, 'talisman', String(eq.item_id)).payload : null;
+
+    return JSON.stringify({
+        success: true,
+        match_id: matchId,
+        release_id: releaseId,
+        content_version: header.content_version,
+        config_version: header.config_version,
+        stage_id: stageId,
+        difficulty_id: difficulty,
+        stage_sha256: stageSlice.stage_sha256,
+        stage_doc: stageSlice.stage_doc,
+        framework_slice: {
+            catalog_version: header.content_version,
+            species,
+            skill_atlas: enemySkills,
+            loadout_templates: loadoutTemplates,
+            native_defaults: nativeDefaultsMap.default || {},
+        },
+        hero: heroBlob,
+        hero_skills: heroSkills,
+        talisman,
+        combat_rules: header.combat_rules,
+        combat_leveling: header.combat_leveling,
+    });
+}
+
+function encodeStageProgressV2(profile: Record<string, unknown>): Record<string, string> {
+    const diffs = ['normal', 'epic', 'legend'];
+    const unlockedMap: Record<string, Record<string, boolean>> = {};
+    const unlockedList = Array.isArray(profile?.unlocked_stages) ? profile.unlocked_stages : [];
+    for (const entry of unlockedList) {
+        if (!entry || typeof entry !== 'object') continue;
+        const sid = String((entry as Record<string, unknown>).stage_id || '');
+        if (!sid) continue;
+        const lvls = Array.isArray((entry as Record<string, unknown>).unlocked_levels)
+            ? ((entry as Record<string, unknown>).unlocked_levels as unknown[])
+            : [];
+        if (!unlockedMap[sid]) unlockedMap[sid] = {};
+        for (const l of lvls) unlockedMap[sid][String(l)] = true;
+    }
+    const completedMap: Record<string, Record<string, boolean>> = {};
+    const completedList = Array.isArray(profile?.completed_stage_levels) ? profile.completed_stage_levels : [];
+    for (const entry of completedList) {
+        if (!entry || typeof entry !== 'object') continue;
+        const sid = String((entry as Record<string, unknown>).stage_id || '');
+        const lid = String((entry as Record<string, unknown>).level_id || '');
+        if (!sid || !lid) continue;
+        if (!completedMap[sid]) completedMap[sid] = {};
+        completedMap[sid][lid] = true;
+    }
+    const gradesMap = profile?.stage_grades && typeof profile.stage_grades === 'object' && !Array.isArray(profile.stage_grades)
+        ? (profile.stage_grades as Record<string, unknown>)
+        : {};
+    const stageIds = new Set<string>([
+        ...Object.keys(unlockedMap),
+        ...Object.keys(completedMap),
+    ]);
+    for (const k of Object.keys(gradesMap)) {
+        const idx = k.lastIndexOf(':');
+        if (idx > 0) stageIds.add(k.slice(0, idx));
+    }
+    const out: Record<string, string> = {};
+    for (const sid of Array.from(stageIds).sort()) {
+        let code = '';
+        for (const d of diffs) {
+            const rawGrade = gradesMap[sid + ':' + d];
+            const g = typeof rawGrade === 'string' && /^[SABCD]$/.test(rawGrade) ? rawGrade : '';
+            if (g) {
+                code += g;
+            } else if (completedMap[sid]?.[d]) {
+                code += 'X';
+            } else if (unlockedMap[sid]?.[d]) {
+                code += 'U';
+            } else {
+                code += '_';
+            }
+        }
+        if (code !== '___') out[sid] = code;
+    }
+    return out;
+}
+
+function compactInventoryV2(items: unknown): { version: 2; stackables: Record<string, number>; instances: Record<string, unknown>[] } {
+    const stackables: Record<string, number> = {};
+    const instances: Record<string, unknown>[] = [];
+    if (Array.isArray(items)) {
+        for (const raw of items) {
+            if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
+            const it = raw as Record<string, unknown>;
+            const iid = String(it.item_id || '');
+            if (!iid) continue;
+            const isInstance = Boolean(
+                it.instance_id || it.is_equipped === true || it.level !== undefined || it.durability !== undefined
+                || it.current_stats !== undefined || it.base_rolled_stats !== undefined || it.skill_id !== undefined
+            );
+            if (isInstance) {
+                const clone: Record<string, unknown> = Object.assign({}, it);
+                delete clone.definition;
+                instances.push(clone);
+            } else {
+                const qty = Math.max(0, Math.floor(Number(it.quantity || 0)));
+                if (qty > 0) stackables[iid] = (stackables[iid] || 0) + qty;
+            }
+        }
+    }
+    return { version: 2, stackables, instances };
+}
+
+function rpc_admin_publish_content_release(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, _payload: string): string {
+    if (!ctx.userId || !isConfigAdmin(ctx)) return JSON.stringify({ success: false, code: 403, message: 'Forbidden' });
+    try {
+        const res = publishContentRelease(nk);
+        return JSON.stringify({ success: true, data: res });
+    } catch (err) {
+        logger.error('admin_publish_content_release failed: %s', String(err));
+        return JSON.stringify({ success: false, code: 500, message: String(err) });
+    }
+}
+
+function rpc_admin_content_release_status(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, _payload: string): string {
+    if (!ctx.userId || !isConfigAdmin(ctx)) return JSON.stringify({ success: false, code: 403, message: 'Forbidden' });
+    try {
+        const activeRows = nk.sqlQuery(
+            `SELECT a.release_id, r.config_version, r.content_version,
+                    to_char(r.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS published_iso,
+                    (SELECT count(*)::int FROM log_economy.content_release_stage s WHERE s.release_id = a.release_id) AS stage_count,
+                    (SELECT count(*)::int FROM log_economy.content_release_entity e WHERE e.release_id = a.release_id) AS entity_count,
+                    (SELECT count(*)::int FROM log_economy.content_release_blob) AS blob_count
+             FROM log_economy.content_release_active a
+             JOIN log_economy.content_release r ON r.release_id = a.release_id
+             WHERE a.id = 1`,
+            []
+        );
+        const recentRows = nk.sqlQuery(
+            `SELECT release_id, config_version, content_version,
+                    to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS published_iso
+             FROM log_economy.content_release
+             ORDER BY created_at DESC LIMIT 8`,
+            []
+        );
+        const active = activeRows[0] || null;
+        const parseCatalogNum = (cv: unknown): number => {
+            const m = String(cv || '').match(/(\d+)/);
+            return m ? Number(m[1]) : 0;
+        };
+        return JSON.stringify({
+            success: true,
+            data: {
+                active_release_id: active ? String(active.release_id || '') : '',
+                config_version: active ? Number(active.config_version || 0) : 0,
+                enemy_catalog_version: active ? parseCatalogNum(active.content_version) : 0,
+                v4_enabled: c401IsV4Enabled(ctx, nk),
+                stage_count: active ? Number(active.stage_count || 0) : 0,
+                entity_count: active ? Number(active.entity_count || 0) : 0,
+                blob_count: active ? Number(active.blob_count || 0) : 0,
+                published_iso: active ? String(active.published_iso || '') : '',
+                releases: recentRows.map((r: any) => ({
+                    release_id: String(r.release_id || ''),
+                    config_version: Number(r.config_version || 0),
+                    enemy_catalog_version: parseCatalogNum(r.content_version),
+                    published_iso: String(r.published_iso || ''),
+                })),
+            },
+        });
+    } catch (err) {
+        logger.error('admin_content_release_status failed: %s', String(err));
+        return JSON.stringify({ success: false, code: 500, message: String(err) });
+    }
+}
+
+function rpc_get_release_match_bundle(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    try {
+        const req = JSON.parse(payload || '{}');
+        return economyGetReleaseMatchBundle(ctx, nk, String(req.match_session_id || ''));
+    } catch (err) {
+        logger.warn('get_release_match_bundle failed: %s', String(err));
+        return JSON.stringify({ success: false, code: 'MATCH_BUNDLE_UNAVAILABLE', message: String(err) });
+    }
 }

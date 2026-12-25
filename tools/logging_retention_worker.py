@@ -159,6 +159,15 @@ def _run_single(
                   (clock_timestamp() AT TIME ZONE 'UTC')::date - %s::int, 5000) result""",
                 (member_grace_days,),
             ).fetchone()["result"]["deleted_rows"]
+        retired_ttl_days = max(30, int(os.environ.get("C277_RETIRED_KEY_TTL_DAYS", "90")))
+        if db.execute(
+            "SELECT to_regprocedure('log_economy.drop_expired_retired_keys(integer)') IS NOT NULL AS ok"
+        ).fetchone()["ok"]:
+            dropped = db.execute(
+                "SELECT dropped_partition FROM log_economy.drop_expired_retired_keys(%s::int)",
+                (retired_ttl_days,),
+            ).fetchall()
+            result["dropped_retired_key_partitions"] = [r["dropped_partition"] for r in dropped]
         return dict(
             result, status="RETAINED" if day and not result["removed"] else "PASS"
         )

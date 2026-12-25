@@ -607,8 +607,8 @@ const claimDailyPack: nkruntime.RpcFunction = (ctx, _logger, nk, payload) => {
             } else throw Error("Unsupported pack reward");
         }
         const source = 'daily_pack:' + pack.grant_id + ':' + (status.day - 1);
-        const mail = mailDefinition(nk,{source_id:source,source_type:'daily_pack',title:'Qu? g?i ng?y',
-            body:'??o h?u h?y nh?n ph?n th??ng g?i ng?y t?i ??y.',attachments});
+        const mail = mailDefinition(nk,{source_id:source,source_type:'daily_pack',title:'Quà gói ngày',
+            body:'Đạo hữu hãy nhận phần thưởng gói ngày tại đây.',attachments});
         const marker = {collection:'player_mail_deliveries',key:mail.id,userId:ctx.userId};
         if (nk.storageRead([marker]).length) throw Error("Delivery already exists");
         pack.last_claim_day = status.day - 1;
@@ -866,7 +866,7 @@ const createPurchaseOrder: nkruntime.RpcFunction = (ctx, _logger, nk, payload) =
             });
         }
         if (fallback.revoked === true) {
-            nk.sqlExec(`UPDATE monetization_purchase_orders SET status='canceled',checkout_state='CLOSED',checkout_closed_at=NOW(),checkout_close_reason='payment_revoked',updated_at=NOW()
+            nk.sqlExec(`UPDATE monetization_purchase_orders SET status='cancelled',checkout_state='CLOSED',checkout_closed_at=NOW(),checkout_close_reason='payment_revoked',updated_at=NOW()
                 WHERE id=$1 AND user_id=$2 AND status='pending'`, [String(recoverableOrder.id), ctx.userId]);
         } else {
             if (fallback.review === true || (!fallback.attempted && String(recoverableOrder.job_status || "") === "review")) {

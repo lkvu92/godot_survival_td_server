@@ -379,3 +379,15 @@ Gate nghiệm thu: tài sản không đổi thiếu operation/ledger hoặc cấ
 
 - 1.2 (2026-12-10): kế hoạch tinh gọn theo từng dataset tại [C277_LOG_MINIMIZATION_PLAN.md](C277_LOG_MINIMIZATION_PLAN.md). Tách yêu cầu Điều 48/54/56 khỏi chính sách 730 ngày của dự án; không cắt bằng chứng nghiệp vụ chỉ để giảm dung lượng. Archive phiên v2 bổ sung hash/yêu cầu/kết quả trước khi xét dọn nguồn.
 - 1.1 (2026-11-13): hoàn thiện manifest Redis export, lộ trình operation/match_session, settlement nguyên tử, archive support/audit và compaction. Thiết kế mục tiêu; chưa chứng nhận code/hạ tầng đã triển khai.
+
+
+---
+
+## Bổ sung Kiến trúc Lưu trữ `match_session` & Hydrate Kết toán V4 (`snapshot_version = 4`, 2026-12-24)
+
+Tham chiếu chi tiết: [CONTENT_RELEASE_SNAPSHOT_V4.md](CONTENT_RELEASE_SNAPSHOT_V4.md) · Migration: `401_content_release_v4_schema.sql`.
+
+- **Kho Content Release bất biến (`log_economy.content_release*`)**: thay vì nhân bản `wave_pack` + `hero_static` + `combat_rules` + `reward_static` theo tích Đề-các `stage × difficulty × hero` vào `campaign_wave_pack_catalog` (18 MB) và `snapshot_pack_catalog` (17 MB), toàn bộ dữ liệu tĩnh được deduplicate theo `blob_sha256` vào `content_release_blob`, ánh xạ qua `content_release_entity`, và lát cắt ải lưu gọn (chỉ `stage_doc` không nhúng `species`/`skill_atlas`) tại `content_release_stage`. Trigger `reject_content_release_mutation()` chặn mọi `UPDATE`/`DELETE` (`IMMUTABLE_CONTENT_RELEASE`) đảm bảo bằng chứng NĐ 147.
+- **Lưu trữ `match_session` (`snapshot_version = 4`)**: chỉ lưu compact JSON `~1.7 KB` gồm `release_id`, `stage_id`, `difficulty_id`, `seed`, `stage_sha256`, `source_versions`, `player_ref`, `summary` qua `log_economy.start_profile_session_v4(...)` (bỏ qua `match_pack_storage_guard` tách pack).
+- **Đọc progression/checkpoint không hydrate**: `log_economy.read_match_progression` và `read_match_checkpoint` trả thẳng `session.snapshot` (`~1.9 KB`) + `combat_leveling` (không gọi `hydrate_match_snapshot`), loại bỏ vĩnh viễn lỗi vượt trần `328 KiB` khi resume (`stage_6_10`).
+- **Luồng hydrate kết toán v4**: `economyMatchSettlementBegin` bỏ qua `hydrate_match_snapshot` trong SQL với `snapshot_version = 4`, dùng `economyCampaignHydrateV4ForSettlement(nk, rawSnap)` (VM cache theo `(release_id, stage_id, difficulty_id, hero_id, talisman_id)`) để dựng đủ ngữ cảnh kết toán và sanity counters. Giữ nguyên nhánh `v2`/`v3` cho dữ liệu lịch sử; công tắc rollback tức thì `MATCH_SNAPSHOT_V4_ENABLED=false`.

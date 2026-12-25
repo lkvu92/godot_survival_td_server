@@ -46,6 +46,20 @@ function pdFinish(nk:nkruntime.Nakama,job:any,status:string,reason:string,state?
       WHERE token_hash=$1 AND lease_id=$2 AND lease_until>NOW() RETURNING token_hash`,[job.token_hash,job.lease_id,status,reason,state||null,nextReviewCode,caseId]);
     if(!rows.length)throw Error('STALE_DELIVERY_LEASE');
 }
+function pdCancelPurchaseOrder(nk:nkruntime.Nakama,job:any,reason:string):void {
+    const orderId=String(job.purchase_order_id||job.expected_order_id||'');
+    if(!orderId)return;
+    nk.sqlExec(
+        `UPDATE monetization_purchase_orders
+         SET status='cancelled',
+             checkout_state='CLOSED',
+             checkout_closed_at=COALESCE(checkout_closed_at,NOW()),
+             checkout_close_reason=CASE WHEN checkout_close_reason='' THEN $2 ELSE checkout_close_reason END,
+             updated_at=NOW()
+         WHERE id=$1 AND status='pending'`,
+        [orderId,reason]
+    );
+}
 function pdApply(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,job:any,v:any):any {
     if(!v||!['PENDING','PURCHASED','CANCELED','VOIDED'].includes(v.state)||v.package_name!==job.package_name)throw Error('INVALID_PROVIDER_STATE');
     if(v.state==='PENDING'){
@@ -60,7 +74,7 @@ function pdApply(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Naka
         return {delivered:false};
     }
     if(v.state==='CANCELED'||v.state==='VOIDED'){
-        nk.sqlQuery('SELECT void_store_purchase($1)',[job.token_hash]);pdFinish(nk,job,'blocked','PAYMENT_REVOKED',v.state);return {delivered:false};
+        nk.sqlQuery('SELECT void_store_purchase($1)',[job.token_hash]);pdCancelPurchaseOrder(nk,job,'payment_revoked');pdFinish(nk,job,'blocked','PAYMENT_REVOKED',v.state);return {delivered:false};
     }
     if(typeof v.order_id!=='string'||typeof v.user_id!=='string'||typeof v.product_id!=='string'||typeof v.transaction_id!=='string'||!v.transaction_id||v.quantity!==1)throw Error('UNSUPPORTED_PROVIDER_BINDING');
     const rows=nk.sqlQuery('SELECT * FROM monetization_purchase_orders WHERE id=$1',[v.order_id]);
@@ -401,6 +415,7 @@ function pdTryFallbackRecoverOrder(ctx:nkruntime.Context,logger:nkruntime.Logger
     }
     if(inspection.state==='CANCELED'||inspection.state==='VOIDED'){
         nk.sqlQuery('SELECT void_store_purchase($1)',[job.token_hash]);
+        pdCancelPurchaseOrder(nk,job,'payment_revoked');
         nk.sqlExec("UPDATE payment_delivery_jobs SET status='blocked',payment_state=$2,last_error='PAYMENT_REVOKED',lease_id='',lease_until=NULL,revision=revision+1,updated_at=NOW() WHERE token_hash=$1",[job.token_hash,String(inspection.state)]);
         return {attempted:true,delivered:false,revoked:true,payment_state:String(inspection.state)};
     }

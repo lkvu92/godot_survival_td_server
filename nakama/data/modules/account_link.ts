@@ -211,6 +211,9 @@ function createAccountLinkTables(nk: nkruntime.Nakama): void {
         IF a.id IS NULL OR b.id IS NULL OR COALESCE(EXTRACT(EPOCH FROM a.disable_time),0)>0
             OR COALESCE(EXTRACT(EPOCH FROM b.disable_time),0)>0 OR b.google_id IS DISTINCT FROM t.google_id THEN
             RAISE EXCEPTION 'Account identity changed'; END IF;
+        IF to_regclass('public.account_identity_deletions') IS NOT NULL AND EXISTS(
+            SELECT 1 FROM public.account_identity_deletions WHERE user_id IN(t.initiator,t.other_id) AND status<>'cancelled'
+        ) THEN RAISE EXCEPTION 'ACCOUNT_DELETING'; END IF;
         SELECT jsonb_object_agg(id::TEXT,jsonb_build_object('email',email,'google',google_id,'password',password,'custom',custom_id,'disabled',disable_time))
             INTO identities_now FROM users WHERE id IN(t.initiator,t.other_id);
         IF identities_now IS DISTINCT FROM t.identity_snapshot THEN RAISE EXCEPTION 'Account identity changed; refresh preview'; END IF;
@@ -625,7 +628,9 @@ function multiAccountLinkSummary(nk:nkruntime.Nakama,userId:string):any {
       LEFT JOIN storage p ON p.user_id=c.account_id AND p.collection='player_profiles' AND p.key=c.server_id||':g'||c.generation||':main'
       WHERE c.account_id=$1::UUID ORDER BY c.server_id`,[userId]);
     const entitlement=readEntitlementRow(nk,userId);
-    return {user_id:userId,name:nk.accountGetId(userId).user.username,level:1,heroes:[],resources:{},characters,
+    const account=nk.accountGetId(userId);
+    return {user_id:userId,name:account.user.username,email:String(account.email||''),vip:readVipProgress(nk,userId,vipRuntimeMode),
+      level:1,heroes:[],resources:{},characters,
       no_ads_expires_at:Number(entitlement.no_ads_expires_at||0),server_time:Number(entitlement.server_time||0)};
 }
 
@@ -676,6 +681,9 @@ function createMultiAccountLinkFunctions(nk:nkruntime.Nakama):void {
       IF a.id IS NULL OR b.id IS NULL OR identities_now IS DISTINCT FROM t.identity_snapshot
         OR b.google_id IS DISTINCT FROM t.google_id OR COALESCE(EXTRACT(EPOCH FROM a.disable_time),0)>0
         OR COALESCE(EXTRACT(EPOCH FROM b.disable_time),0)>0 THEN RAISE EXCEPTION 'IDENTITY_CHANGED'; END IF;
+      IF to_regclass('public.account_identity_deletions') IS NOT NULL AND EXISTS(
+        SELECT 1 FROM public.account_identity_deletions WHERE user_id IN(t.initiator,t.other_id) AND status<>'cancelled'
+      ) THEN RAISE EXCEPTION 'ACCOUNT_DELETING'; END IF;
       IF keep=a.id THEN w:=a;l:=b;ELSE w:=b;l:=a;END IF;
       IF COALESCE(a.email,'')<>'' AND COALESCE(b.email,'')<>'' AND LOWER(a.email)<>LOWER(b.email) THEN RAISE EXCEPTION 'EMAIL_CONFLICT'; END IF;
       IF COALESCE(a.google_id,'')<>'' AND COALESCE(b.google_id,'')<>'' AND a.google_id<>b.google_id THEN RAISE EXCEPTION 'GOOGLE_CONFLICT'; END IF;
@@ -706,11 +714,23 @@ function createMultiAccountLinkFunctions(nk:nkruntime.Nakama):void {
       INSERT INTO account_link_server_tasks(intent_id,server_id,generation,loser_id,winner_id,copy_records)
         SELECT t.id,c.server_id,c.generation,l.id,w.id,NOT EXISTS(SELECT 1 FROM player_characters x WHERE x.account_id=w.id AND x.server_id=c.server_id)
         FROM player_characters c WHERE c.account_id=l.id;
+      -- Pre-seed ruins ledger/usage before copying storage so c285_ruins_weekly_receipt treats copied receipts as already counted.
+      IF to_regclass('public.ruins_entry_ledger') IS NOT NULL THEN
+        INSERT INTO public.ruins_entry_ledger(account_id,receipt_key,week_start_ms,quantity)
+          SELECT w.id,receipt_key,week_start_ms,quantity FROM public.ruins_entry_ledger WHERE account_id=l.id
+          ON CONFLICT (account_id,receipt_key) DO NOTHING;
+      END IF;
+      IF to_regclass('public.ruins_weekly_usage') IS NOT NULL THEN
+        INSERT INTO public.ruins_weekly_usage(account_id,week_start_ms,attempts)
+          SELECT w.id,week_start_ms,attempts FROM public.ruins_weekly_usage WHERE account_id=l.id
+          ON CONFLICT (account_id,week_start_ms) DO UPDATE
+            SET attempts=LEAST(10,public.ruins_weekly_usage.attempts+EXCLUDED.attempts);
+      END IF;
       -- Only non-overlapping characters transfer. Exact keys and versions are preserved.
       INSERT INTO storage(collection,key,user_id,value,version,read,write,create_time,update_time)
         SELECT o.collection,o.key,w.id,o.value,o.version,0,0,o.create_time,NOW() FROM storage o JOIN player_characters c
           ON c.account_id=o.user_id AND left(o.key,length(c.server_id||':g'||c.generation||':'))=c.server_id||':g'||c.generation||':'
-        WHERE o.user_id=l.id AND o.collection=ANY('{player_trial_tower,player_profiles,player_inventory,player_heroes,player_stage_runs,player_identity,player_event_progress,player_daily_checkin,weekly_leaderboard_claims,player_purchase_grants,player_combat_items,player_item_requests,player_mail,player_mail_deliveries}'::TEXT[])
+        WHERE o.user_id=l.id AND o.collection=ANY('{player_trial_tower,player_profiles,player_inventory,player_heroes,player_stage_runs,player_identity,player_event_progress,player_daily_checkin,weekly_leaderboard_claims,player_purchase_grants,player_combat_items,player_item_requests,player_mail,player_mail_deliveries,player_v2_roster}'::TEXT[])
           AND NOT EXISTS(SELECT 1 FROM player_characters other WHERE other.account_id=w.id AND other.server_id=c.server_id);
       UPDATE server_weekly_scores s SET user_id=w.id WHERE user_id=l.id AND NOT EXISTS(SELECT 1 FROM player_characters c WHERE c.account_id=w.id AND c.server_id=s.server_id);
       UPDATE server_weekly_awards s SET user_id=w.id WHERE user_id=l.id AND NOT EXISTS(SELECT 1 FROM player_characters c WHERE c.account_id=w.id AND c.server_id=s.server_id);
@@ -719,6 +739,42 @@ function createMultiAccountLinkFunctions(nk:nkruntime.Nakama):void {
           AND NOT EXISTS(SELECT 1 FROM player_characters other WHERE other.account_id=w.id AND other.server_id=c.server_id);
       UPDATE player_characters SET status='retired' WHERE account_id=l.id;
       PERFORM log_economy.transfer_account_economy(t.id,w.id,l.id);
+      IF to_regclass('public.c310_season_boss_contribution') IS NOT NULL THEN
+        INSERT INTO public.c310_season_boss_contribution(season_id,user_id,total_damage,attempts,updated_at)
+          SELECT season_id,w.id,total_damage,attempts,updated_at
+          FROM public.c310_season_boss_contribution WHERE user_id=l.id
+          ON CONFLICT (season_id,user_id) DO UPDATE SET
+            total_damage=public.c310_season_boss_contribution.total_damage+EXCLUDED.total_damage,
+            attempts=public.c310_season_boss_contribution.attempts+EXCLUDED.attempts,
+            updated_at=GREATEST(public.c310_season_boss_contribution.updated_at,EXCLUDED.updated_at);
+        DELETE FROM public.c310_season_boss_contribution WHERE user_id=l.id;
+      END IF;
+      IF to_regclass('public.c310_season_boss_receipt') IS NOT NULL THEN
+        UPDATE public.c310_season_boss_receipt SET user_id=w.id WHERE user_id=l.id;
+      END IF;
+      IF to_regclass('log_economy.thien_dao_pass_mail_awards') IS NOT NULL THEN
+        INSERT INTO log_economy.thien_dao_pass_mail_awards(server_id,generation,season_id,user_id,user_level,required_exp,reward_exp,reward_gold,reward_gems,created_at)
+          SELECT server_id,generation,season_id,w.id,user_level,required_exp,reward_exp,reward_gold,reward_gems,created_at
+          FROM log_economy.thien_dao_pass_mail_awards WHERE user_id=l.id
+          ON CONFLICT (server_id,generation,season_id,user_id) DO NOTHING;
+      END IF;
+      IF to_regclass('public.account_identity_verifications') IS NOT NULL
+        AND COALESCE(NULLIF(w.email,''),l.email,'')<>'' THEN
+        INSERT INTO public.account_identity_verifications(user_id,email,verified_at,source,creation_intent)
+          SELECT w.id,COALESCE(NULLIF(w.email,''),l.email),v.verified_at,v.source,NULL
+          FROM public.account_identity_verifications v
+          WHERE v.user_id=l.id AND LOWER(v.email)=LOWER(COALESCE(NULLIF(w.email,''),l.email))
+          ON CONFLICT (user_id) DO NOTHING;
+      END IF;
+      IF to_regclass('public.compliance_playtime') IS NOT NULL THEN
+        INSERT INTO public.compliance_playtime(user_id,game_id,day,seconds,last_at,lease_until)
+          SELECT w.id,game_id,day,seconds,last_at,lease_until
+          FROM public.compliance_playtime WHERE user_id=l.id
+          ON CONFLICT (user_id,game_id,day) DO UPDATE SET
+            seconds=public.compliance_playtime.seconds+EXCLUDED.seconds,
+            last_at=GREATEST(public.compliance_playtime.last_at,EXCLUDED.last_at),
+            lease_until=GREATEST(public.compliance_playtime.lease_until,EXCLUDED.lease_until);
+      END IF;
       SELECT GREATEST(0,EXTRACT(EPOCH FROM no_ads_expires_at-NOW())) INTO seconds_left FROM player_monetization_entitlements WHERE user_id=l.id::TEXT FOR UPDATE;
       IF COALESCE(seconds_left,0)>0 THEN
         INSERT INTO player_monetization_entitlements(user_id,no_ads_expires_at,source) VALUES(w.id::TEXT,NOW()+make_interval(secs=>seconds_left),'account_link')
@@ -800,6 +856,10 @@ const prepareGoogleLink: nkruntime.RpcFunction = (ctx, _logger, nk, payload) => 
     try {google=nk.authenticateGoogle(token,"",false);}
     catch(error) {
         if (String(error).toLowerCase().indexOf("user account not found")<0) return JSON.stringify({success:false,code:401,message:"Google verification failed"});
+        const current=nk.accountGetId(ctx.userId);
+        if (current && current.user && current.user.googleId) {
+            return JSON.stringify({success:false,code:409,message:"GOOGLE_CONFLICT"});
+        }
         try { nk.linkGoogle(ctx.userId,token); return JSON.stringify({success:true,linked:true}); }
         catch(_e){return JSON.stringify({success:false,code:409,message:"Google identity changed; retry sign-in"});}
     }
@@ -808,6 +868,9 @@ const prepareGoogleLink: nkruntime.RpcFunction = (ctx, _logger, nk, payload) => 
         const multi=!!(ctx.env && ctx.env.MULTI_SERVER_ENABLED==='true');
         const a=nk.accountGetId(ctx.userId),b=nk.accountGetId(google.userId);
         if (a.disableTime||b.disableTime) throw new Error("Account is disabled");
+        if (typeof identityEnabled==='function' && identityEnabled(ctx) &&
+            nk.sqlQuery("SELECT 1 FROM public.account_identity_deletions WHERE user_id IN($1::UUID,$2::UUID) AND status<>'cancelled' LIMIT 1", [ctx.userId, google.userId]).length)
+            throw new Error("ACCOUNT_DELETING");
         if (a.email&&b.email&&a.email.toLowerCase()!==b.email.toLowerCase()) throw new Error("Different email credentials require support");
         if (a.user.googleId&&a.user.googleId!==b.user.googleId) throw new Error("Different Google identities require support");
         if (multi && nk.sqlQuery('SELECT 1 FROM player_characters x JOIN player_characters y ON y.server_id=x.server_id WHERE x.account_id=$1::UUID AND y.account_id=$2::UUID LIMIT 1', [ctx.userId, google.userId]).length)

@@ -388,6 +388,10 @@ const getGameConfigTables: nkruntime.RpcFunction = (
                 return cat.serializedAllCatalog[cacheKey];
             }
             const result: any = {schema_version: 2};
+            if (typeof getActiveContentReleaseId === "function") {
+                const relId = getActiveContentReleaseId(nk);
+                if (relId) result.release_id = relId;
+            }
             if (deferStageWaves) result.stage_waves_deferred = true;
             result.heroes = nk.sqlQuery("SELECT * FROM game_heroes ORDER BY id", []).map(processHero);
             result.enemies = nk.sqlQuery("SELECT * FROM game_enemies ORDER BY id", []).map(processEnemy);
@@ -507,10 +511,12 @@ const getConfigBootstrap: nkruntime.RpcFunction = (
             min_app_version: row.min_app_version, latest_app_version: row.latest_app_version, store_url: row.store_url,
             server_time: Number(row.server_time) });
     }
+    const activeRelId = typeof getActiveContentReleaseId === "function" ? getActiveContentReleaseId(nk) : "";
     return JSON.stringify({
         status: compareVersions(appVersion, String(row.latest_app_version)) < 0 ? "soft_update" : "ok",
         config_version: Number(row.config_version), min_app_version: row.min_app_version,
         latest_app_version: row.latest_app_version, store_url: row.store_url,
+        ...(activeRelId ? { release_id: activeRelId } : {}),
         config: snapshot, server_time: Number(row.server_time)
     });
 };
@@ -685,7 +691,11 @@ function publishValidatedConfig(publisher:string, nk:nkruntime.Nakama, payload:s
         (config_version, snapshot, min_app_version, latest_app_version, store_url, published_by)
         VALUES ($1, $2::jsonb, $3, $4, $5, $6)`,
         [version, JSON.stringify(snapshot), minVersion, latestVersion, snapshot.system.store_urls.android, publisher]);
-    return JSON.stringify({ status: "ok", config_version: version });
+    let releaseId = "";
+    if (typeof publishContentRelease === "function") {
+        try { releaseId = publishContentRelease(nk).release_id; } catch (_err) { /* Non-fatal if release table missing during early bootstrap */ }
+    }
+    return JSON.stringify(Object.assign({ status: "ok", config_version: version }, releaseId ? { release_id: releaseId } : {}));
 };
 
 function validCampaignWavePressure(value:any):boolean {

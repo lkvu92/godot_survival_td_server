@@ -297,6 +297,17 @@ const thienDaoStart:nkruntime.RpcFunction=(ctx,logger,nk,payload)=>{
             rules.eligibility.ascension_exp_required,build?JSON.stringify(build):null]);
         const result=rows.length?parseJsonb(rows[0].result):null;
         if(!result||typeof result!=='object')throw Error('ADMISSION_RESULT_INVALID');
+        if(result.success===true&&result.fight_id&&typeof c401IsV4Enabled==='function'&&c401IsV4Enabled(ctx,nk)){
+            try{
+                const relId=typeof getActiveContentReleaseId==='function'?getActiveContentReleaseId(nk):'';
+                if(relId){
+                    nk.sqlQuery('SELECT public.thien_dao_compact_snapshot_v2($1::uuid,$2)',[String(result.fight_id),relId]);
+                    result.release_id=relId;
+                }
+            }catch(compactErr){
+                logger.warn(JSON.stringify({event:'thien_dao.compact_v2_skipped',fight_id:result.fight_id,reason:String(compactErr)}));
+            }
+        }
         return JSON.stringify(result);
     } catch(_e) {return serverFailure('BOSS_ADMISSION_UNAVAILABLE',503,'Boss admission unavailable');}
 };
@@ -973,6 +984,56 @@ function verifyThienDaoFinishReport(fightRow:any,report:any):{verdict:'accepted'
         reasonCodes:[openingReplayMismatch?'OPENING_REPLAY_MISMATCH':'REPLAY_PENDING']};
 }
 
+function hydrateThienDaoSnapshot(nk:nkruntime.Nakama,rawSnap:any):any {
+    if(!rawSnap||typeof rawSnap!=='object'||Number(rawSnap.snapshot_version)!==2||!rawSnap.release_id)return rawSnap;
+    const relId=String(rawSnap.release_id);
+    const out:any=Object.assign({},rawSnap);
+    try{
+        if(!out.rules||!out.boss_combat){
+            const tdBlob=c401LoadEntityBlob(nk,relId,'thien_dao_boss','active').payload as any;
+            if(!out.rules&&tdBlob)out.rules=tdBlob;
+            if(!out.boss_combat&&tdBlob&&tdBlob.boss_combat)out.boss_combat=tdBlob.boss_combat;
+        }
+        const heroId=String(out.hero_id||'');
+        if(heroId&&(!out.hero_definition||!out.hero_skills)){
+            const heroBlob=c401LoadEntityBlob(nk,relId,'hero',heroId).payload as any;
+            const heroDef=heroBlob?.definition||null;
+            if(heroDef&&!out.hero_definition)out.hero_definition=heroDef;
+            if(heroDef&&!out.hero_skills){
+                const pool=Array.isArray(heroDef.skill_pool)?heroDef.skill_pool.slice():[];
+                if(heroDef.auto_basic_attack&&pool.indexOf('hero_basic_attack')<0)pool.push('hero_basic_attack');
+                const skillMap=c401LoadEntitiesByKind(nk,relId,'hero_skill',pool);
+                out.hero_skills=pool.map((id:string)=>skillMap[id]).filter(Boolean);
+            }
+        }
+        if(out.arena_build&&typeof out.arena_build==='object'&&!Array.isArray(out.arena_build.draft_catalog)&&heroId){
+            let supports:any[]=[];
+            try{
+                const towerBlob=c401LoadEntityBlob(nk,relId,'tower_floor','active').payload as any;
+                if(Array.isArray(towerBlob?.preparation?.supports))supports=towerBlob.preparation.supports;
+            }catch(_e){}
+            const heroLevel=Number(out.arena_build.hero_level||1);
+            const combatLevel=Number(out.arena_build.combat_level||20);
+            out.arena_build=Object.assign({},out.arena_build,{
+                draft_catalog:typeof towerHeroDraftCatalog==='function'?towerHeroDraftCatalog(nk,heroId,heroLevel,supports,combatLevel):[],
+            });
+        }
+        if(!out.item_definitions&&Array.isArray(out.equipped_items)&&out.equipped_items.length){
+            const defs:any[]=[];
+            for(const eq of out.equipped_items){
+                const iid=String(eq?.item_id||'');
+                if(!iid)continue;
+                try{
+                    const eqBlob=c401LoadEntityBlob(nk,relId,'talisman',iid).payload as any;
+                    if(eqBlob?.definition)defs.push({id:iid,attributes:eqBlob.definition});
+                }catch(_e){}
+            }
+            out.item_definitions=defs;
+        }
+    }catch(_hydrateErr){}
+    return out;
+}
+
 const thienDaoFinish:nkruntime.RpcFunction=(ctx,logger,nk,payload)=>{
     let req:any;try{req=serverRequest(payload);}catch(_e){return serverFailure('INVALID_REQUEST',400,'Invalid JSON');}
     const scope=characterContext(nk);
@@ -994,7 +1055,9 @@ const thienDaoFinish:nkruntime.RpcFunction=(ctx,logger,nk,payload)=>{
           WHERE fight_id=$1::uuid AND character_id=$2::uuid AND server_id=$3 AND generation=$4`,
           [req.fight_id,ctx.userId,scope.serverId,scope.generation]);
         if(!fights.length)return serverFailure('FIGHT_NOT_FOUND',404,'Fight unavailable');
-        const check=verifyThienDaoFinishReport(fights[0],report);
+        const hydratedSnap=hydrateThienDaoSnapshot(nk,parseJsonb(fights[0].snapshot));
+        const fightForCheck=Object.assign({},fights[0],{snapshot:hydratedSnap});
+        const check=verifyThienDaoFinishReport(fightForCheck,report);
         if(check.reasonCodes.includes('INVALID_REPORT_SCHEMA')||check.reasonCodes.includes('CLAIMED_DAMAGE_MISMATCH')
           ||check.reasonCodes.includes('BOSS_HP_MISMATCH')||check.reasonCodes.includes('INVALID_BOSS_SEED')
           ||check.reasonCodes.includes('INVALID_INPUT_TRACE')||check.reasonCodes.includes('INVALID_BOSS_CAST_TRACE')
@@ -1008,7 +1071,7 @@ const thienDaoFinish:nkruntime.RpcFunction=(ctx,logger,nk,payload)=>{
           ||(report.schema_version===4&&check.verdict==='rejected'&&check.reasonCodes[0]!=='ZERO_DAMAGE'
             &&check.reasonCodes[0]!=='ABANDONED'))
             return serverFailure('INVALID_REPORT',400,'Invalid combat report: '+check.reasonCodes[0]);
-        const frozenSnapshot=report.schema_version===4?null:parseJsonb(fights[0].snapshot);
+        const frozenSnapshot=report.schema_version===4?null:hydratedSnap;
         if(report.schema_version!==4&&report.result!=='abandon'&&Array.isArray(frozenSnapshot?.equipped_items)&&frozenSnapshot.equipped_items.length){
             const castRows=nk.sqlQuery(`SELECT cast_seq,skill_id FROM log_economy.thien_dao_talisman_cast
               WHERE fight_id=$1::uuid ORDER BY cast_seq`,[req.fight_id]);
@@ -1029,7 +1092,7 @@ const thienDaoFinish:nkruntime.RpcFunction=(ctx,logger,nk,payload)=>{
         const result=parseJsonb(rows[0].result);
         if(result?.success===true&&result.verdict==='accepted'
           &&(report.result==='win'||report.result==='loss')){
-            const frozen=parseJsonb(fights[0].snapshot);
+            const frozen=hydratedSnap;
             if(frozen?.rules?.challenge_rewards){
                 try{
                     const grant=thienDaoGrantChallengeReward(ctx,nk,req.fight_id,report.result,frozen);

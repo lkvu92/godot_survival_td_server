@@ -217,8 +217,18 @@ function sweepWrite(nk:nkruntime.Nakama,userId:string,s:any,full:boolean,ctx?:nk
     if(s.towerDirty&&s.t)writes.push({collection:'player_trial_tower',key:'main',userId,value:s.tower,version:s.t.version,permissionRead:0,permissionWrite:0});
     const staminaSpent=Math.max(0,Math.floor(Number(s.sweepStaminaSpent||0)));
     s.sweepStaminaSpent=0;
+    const itemsEarned:Record<string,number>=s.sweepItemsEarned||{};
+    s.sweepItemsEarned={};
     const sweepSession=s.profile?.sweep;
-    const eventTriggers=staminaSpent>0&&sweepSession?[{type:'stamina_spent',amount:staminaSpent,context:{stage_id:String(sweepSession.stage_id||''),difficulty_id:String(sweepSession.level_id||'')}}]:undefined;
+    const triggers:EconomyEventTrigger[]=[];
+    if(staminaSpent>0&&sweepSession){
+        triggers.push({type:'stamina_spent',amount:staminaSpent,context:{stage_id:String(sweepSession.stage_id||''),difficulty_id:String(sweepSession.level_id||'')}});
+    }
+    for(const itemId of Object.keys(itemsEarned).sort()){
+        const qty=Math.max(0,Math.floor(Number(itemsEarned[itemId]||0)));
+        if(qty>0)triggers.push({type:'item_earned',amount:qty,context:{item_id:itemId}});
+    }
+    const eventTriggers=triggers.length?triggers:undefined;
     if(ctx?.env?.LOG_ECONOMY_ENABLED==='true'){
         const session=s.profile.sweep;
         if(!session)throw Error('INVALID_SWEEP_TRANSITION');
@@ -233,7 +243,10 @@ function sweepWrite(nk:nkruntime.Nakama,userId:string,s:any,full:boolean,ctx?:nk
                 {success:true,session_id:session.session_id,state_version:session.state_version},
                 writes.slice(1).map(w=>({collection:w.collection,key:w.key,expected_version:w.version,value:w.value})));
             if(eventTriggers&&ctx.env?.LOG_EVENT_PROGRESS_ENABLED!=='true'&&typeof eventRecord==='function'){
-                eventRecord(nk,userId,'stamina_spent',staminaSpent,eventTriggers[0].context,requestId);
+                for(const trigger of eventTriggers){
+                    const key=trigger.type==='item_earned'?`${requestId}:${String(trigger.context.item_id||'')}`:requestId;
+                    eventRecord(nk,userId,trigger.type,trigger.amount,trigger.context,key);
+                }
             }
         }
         // A replay must return committed rewards and timestamps, not a speculative RNG plan.
@@ -242,8 +255,11 @@ function sweepWrite(nk:nkruntime.Nakama,userId:string,s:any,full:boolean,ctx?:nk
     }else{
         nk.storageWrite(writes);
         if(eventTriggers&&typeof eventRecord==='function'){
-            const refKey=sweepSession.session_id&&sweepSession.state_version?`sweep:${sweepSession.session_id}:${sweepSession.state_version}`:`sweep:${Date.now()}`;
-            eventRecord(nk,userId,'stamina_spent',staminaSpent,eventTriggers[0].context,refKey);
+            const refKey=sweepSession?.session_id&&sweepSession?.state_version?`sweep:${sweepSession.session_id}:${sweepSession.state_version}`:`sweep:${Date.now()}`;
+            for(const trigger of eventTriggers){
+                const key=trigger.type==='item_earned'?`${refKey}:${String(trigger.context.item_id||'')}`:refKey;
+                eventRecord(nk,userId,trigger.type,trigger.amount,trigger.context,key);
+            }
         }
     }
 }
@@ -357,7 +373,19 @@ function sweepProcess(nk:nkruntime.Nakama,userId:string,logger:nkruntime.Logger,
         if(towerMode){s.tower.tickets--;s.towerDirty=true;session.reserved_entries--;}
         const modifiers=session.config_snapshot.modifiers||{exp:1,gold:1};
         const rewards=sweepRoll(session.config_snapshot.items).map((r:any)=>r.resource_id==='gold'?Object.assign({},r,{quantity:Math.floor(r.quantity*modifiers.gold)}):r);
-        for(const reward of rewards){if(reward.item_id){if(!serverGrantInventoryItem(nk,items,reward.item_id,reward.quantity))throw new Error('REWARD_ITEM_INVALID');}else if(reward.resource_id){s.profile.resources=s.profile.resources||{};s.profile.resources[reward.resource_id]=Number(s.profile.resources[reward.resource_id]||0)+reward.quantity;}}
+        for(const reward of rewards){
+            if(reward.item_id){
+                if(!serverGrantInventoryItem(nk,items,reward.item_id,reward.quantity))throw new Error('REWARD_ITEM_INVALID');
+                const earnedQty=Math.max(0,Math.floor(Number(reward.quantity||0)));
+                if(earnedQty>0){
+                    if(!s.sweepItemsEarned)s.sweepItemsEarned={};
+                    s.sweepItemsEarned[reward.item_id]=(s.sweepItemsEarned[reward.item_id]||0)+earnedQty;
+                }
+            }else if(reward.resource_id){
+                s.profile.resources=s.profile.resources||{};
+                s.profile.resources[reward.resource_id]=Number(s.profile.resources[reward.resource_id]||0)+reward.quantity;
+            }
+        }
         const heroes=s.heroes.heroes||[],hero=heroes.find((h:any)=>h.hero_id===session.hero_id&&h.owned===true);if(!hero)throw new Error('HERO_NOT_OWNED');
         progressionMigrate(nk,s.profile,heroes);
         const baseExp=towerMode?Math.ceil(progressionNextUserExp(nk,Number(s.profile.level||1))*0.005*Number(s.profile.level||1)*Number(session.floor)/100/5000)*5000:session.config_snapshot.exp;

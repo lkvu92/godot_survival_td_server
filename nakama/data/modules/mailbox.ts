@@ -2,6 +2,66 @@
 const MAIL_COLLECTION = 'player_mail';
 const MAIL_DAY = 86400000;
 const MAIL_FILTERS = ['all','unread','read','reward','expiring','system','battle_report'];
+const MAIL_WEEKLY_BOARD_NAMES: { [key: string]: string } = {
+    cultivation_realm: 'Tu vi',
+    campaign_stage: 'Lịch duyệt',
+    enlightenment: 'Lĩnh ngộ',
+    combat_power: 'Chiến lực',
+    best_wave: 'Đợt cao nhất',
+    most_kills: 'Diệt địch',
+    total_wins: 'Tổng thắng',
+};
+const MAIL_PRODUCT_FALLBACK_NAMES: { [key: string]: string } = {
+    remove_ads_1d: 'Bỏ Quảng Cáo 1 Ngày',
+    remove_ads_3d: 'Bỏ Quảng Cáo 3 Ngày',
+    remove_ads_7d: 'Bỏ Quảng Cáo 7 Ngày',
+    remove_ads_30d: 'Bỏ Quảng Cáo 30 Ngày',
+    remove_ads_permanent: 'Bỏ Quảng Cáo Trọn Đời',
+    privilege_card: 'Đặc Quyền Tu Tiên',
+    monthly_card: 'Thẻ Tháng Tu Tiên',
+    growth_fund: 'Quỹ Trưởng Thành',
+    weekly_card: 'Thẻ Tuần Cường Hóa',
+    daily_deal: 'Lễ Bao Hằng Ngày',
+    flash_sale: 'Gói Sự Kiện Đột Phá',
+    gem_sack: 'Túi Đá Quý Lớn',
+    gem_chest: 'Rương Đá Quý Cực Phẩm',
+    gold_vault: 'Kho Báu Hoàng Kim',
+};
+function mailWeeklyBoardName(boardId: string): string {
+    return MAIL_WEEKLY_BOARD_NAMES[boardId] || boardId;
+}
+function mailResolveProductName(nk: nkruntime.Nakama, productId: string): string {
+    const id = String(productId || '').trim();
+    if (!id) return '';
+    const cache: { [key: string]: string } = (nk as any).__mailProductNameCache || ((nk as any).__mailProductNameCache = {});
+    if (cache[id]) return cache[id];
+    let resolved = '';
+    try {
+        const rows = nk.sqlQuery('SELECT display_name FROM game_store_products WHERE product_id=$1 LIMIT 1', [id]);
+        if (rows && rows.length && rows[0].display_name) resolved = String(rows[0].display_name).trim();
+    } catch (_e) {}
+    if (!resolved) resolved = MAIL_PRODUCT_FALLBACK_NAMES[id] || id;
+    cache[id] = resolved;
+    return resolved;
+}
+function mailNormalizePresentation(nk: nkruntime.Nakama, visible: any): void {
+    if (!visible || typeof visible !== 'object') return;
+    const src = String(visible.source_type || '');
+    const title = String(visible.title || '');
+    const body = String(visible.body || '');
+    if (src === 'daily_pack') {
+        if (title.indexOf('?') >= 0) visible.title = 'Quà gói ngày';
+        if (body.indexOf('?') >= 0) visible.body = 'Đạo hữu hãy nhận phần thưởng gói ngày tại đây.';
+    } else if (src === 'purchase') {
+        const m = /^Phần thưởng gói ([a-z0-9_.-]+)$/i.exec(title.trim());
+        if (m && m[1]) visible.title = 'Phần thưởng gói ' + mailResolveProductName(nk, m[1]);
+    } else if (src === 'weekly') {
+        const bm = /^Bảng ([a-z0-9_]+)([\s\S]*)$/.exec(body.trim());
+        if (bm && bm[1] && MAIL_WEEKLY_BOARD_NAMES[bm[1]]) {
+            visible.body = 'Bảng ' + MAIL_WEEKLY_BOARD_NAMES[bm[1]] + bm[2];
+        }
+    }
+}
 function mailSettings(nk:nkruntime.Nakama):any {
     let c: any = null;
     try { c = getRemoteConfigValue(nk, 'system', 'mailbox'); } catch (_e) {}
@@ -107,6 +167,7 @@ function mailSummary(nk:nkruntime.Nakama,userId:string,now:number):any {
 function mailPresent(nk:nkruntime.Nakama,row:any,now:number):any {
     const expired=row.expires_at_ms!==null&&now>=row.expires_at_ms;
     const visible=Object.assign({},row);delete visible.asset_changes;
+    mailNormalizePresentation(nk,visible);
     return Object.assign(visible,{expired,expiring:row.expires_at_ms!==null&&!expired&&row.expires_at_ms-now<=mailSettings(nk).warning_hours*3600000,read_at_ms:row.read_at_ms||row.claimed_at_ms||null,
         can_claim:row.attachments.length>0&&!row.claimed_at_ms&&!expired&&!row.deleted_at_ms,
         can_delete:row.attachments.length===0||!!row.claimed_at_ms});
@@ -143,7 +204,7 @@ function mailClaimOne(nk:nkruntime.Nakama,userId:string,id:string,ctx?:nkruntime
     if(!oldWeekly) {
         if (mail.attachments.some((r:any)=>r.type==='item' && /^talisman_[1-9][0-9]*$/.test(r.id))) {
             const grants = talismanRewardPlan(nk,i.value.items,mail.attachments);
-            if (!grants) return mailError('TALISMAN_CONFIG_INVALID','Kh?ng th? x?c ??nh s? m?nh gh?p. Th? v?n ch?a ???c nh?n.');
+            if (!grants) return mailError('TALISMAN_CONFIG_INVALID','Không thể xác định số mảnh ghép. Thư vẫn chưa được nhận.');
             mail.attachments = grants;
         }
         p.value.resources=p.value.resources||{};
@@ -249,7 +310,7 @@ function mailRecoverWeekly(nk:nkruntime.Nakama,userId:string):void {
     for(const a of awards) {
         const source='weekly:'+a.period_id+':'+a.board_id;
         const marker=nk.storageRead([{collection:'weekly_leaderboard_claims',key:weeklyClaimKey(a.period_id,a.board_id),userId}])[0];
-        const input={source_id:source,source_type:'weekly',category:'system',title:'Phần thưởng xếp hạng tuần',body:'Bảng '+a.board_id+' — Hạng '+a.rank+'.',
+        const input={source_id:source,source_type:'weekly',category:'system',title:'Phần thưởng xếp hạng tuần',body:'Bảng '+mailWeeklyBoardName(String(a.board_id||''))+' — Hạng '+a.rank+'.',
             attachments:parseJsonb(a.rewards),expires_at_ms:Math.floor(Number(a.expires_at_ms)),weekly:{period_id:String(a.period_id),board_id:a.board_id}};
         if(marker) {
             const id=mailId(nk,source);
@@ -409,7 +470,7 @@ function applyPurchaseMailRewards(nk:nkruntime.Nakama,userId:string,grantId:stri
     const writes:any[]=[],batch:any=Object.create(nk);batch.__purchaseBatch=true;batch.__mailBatch=true;
     batch.storageWrite=(changes:any[])=>{for(const w of changes)writes.push(w);return [];};
     const result=applyPurchaseStorageRewards(batch,userId,grantId,productId,fulfillmentType,immediate);
-    if(mailed.length)result.mail=deliverMail(batch,userId,{source_id:'purchase:'+grantId,source_type:'purchase',title:'Phần thưởng gói '+productId,
+    if(mailed.length)result.mail=deliverMail(batch,userId,{source_id:'purchase:'+grantId,source_type:'purchase',title:'Phần thưởng gói '+mailResolveProductName(nk,productId),
         body:'Thanh toán đã được xác nhận. Hãy nhận vật phẩm của gói tại đây.',attachments:mailed.map(r=>({type:r.reward_type==='currency'?'resource':r.reward_type,id:r.reward_id,amount:Number(r.quantity)}))});
     writes.push(Object.assign({},marker,{value:{product_id:productId,granted_at_ms:Date.now(),delivery:mailed.length?'mail':'direct'},version:'*',permissionRead:0,permissionWrite:0}));
     nk.storageWrite(writes);

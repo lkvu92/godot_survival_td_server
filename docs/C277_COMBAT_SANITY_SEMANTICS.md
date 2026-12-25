@@ -70,3 +70,11 @@ Tài liệu này chốt quy tắc tính cận và đánh giá cho 8 nhóm cơ ch
 
 - Hàm thuần `decodeMatchWaveCounters` và `evaluateCombatSanitySemantics` trong [resource_rpc.ts](../nakama/data/modules/resource_rpc.ts) (deterministic, không RNG, không mutate input, giữ nguyên toàn bộ chữ ký `validateMatchWaveCounters` và `observeCampaignWaveCounters` tương thích constraint SQL hiện có).
 - Suite hồi quy tự động: [test_logging_combat_sanity_semantics.cjs](../tests/test_logging_combat_sanity_semantics.cjs) · Báo cáo: [C277_COMBAT_SANITY_SEMANTICS_TESTS.json](reports/C277_COMBAT_SANITY_SEMANTICS_TESTS.json).
+
+## 8. Tương thích `snapshot_version = 4` (`content_release*`, 2026-12-24)
+
+Tham chiếu: [CONTENT_RELEASE_SNAPSHOT_V4.md](CONTENT_RELEASE_SNAPSHOT_V4.md).
+
+- `observeCampaignWaveCounters` và `campaignWaveSkillIds` trong [resource_rpc.ts](../nakama/data/modules/resource_rpc.ts) nhận cả snapshot `v2`/`v3` (inline) lẫn `v4` (`release_id + ID`):
+  - Với `v4`, trước khi tính cận `DMG_MAX_HIT`, `DMG_TOTAL`, `DMG_TOO_LOW`, `KILLS_EXCEED_SPAWN` và `SKILL_CD_VIOLATION`, server hydrate `wave_inputs` (lịch spawn + catalog quái/boss + skill atlas) và `hero_inputs.definition.skill_pool` từ bản bất biến `log_economy.content_release*` gắn với `snapshot.release_id`.
+  - Mọi công thức 8 nhóm ngữ nghĩa (mục 1–6) giữ nguyên 100%; nếu không hydrate được `release_id`, nhánh sanity fail-closed thay vì dùng config live.

@@ -320,8 +320,8 @@ def _collect_resource_operations(conn, s3_client, bucket, user_id, scope, from_a
     rows = {}
     hot = conn.execute("""
         SELECT operation_id, scope, source, ref_id, request_hash, command_hash,
-               ledger_entry_count, created_at, result::text AS result_json
-        FROM log_economy.resource_operation
+               ledger_entry_count, created_at, result_decoded::text AS result_json
+        FROM log_economy.v_resource_operation_decoded
         WHERE user_id=%s::uuid AND (%s='all' OR scope=%s)
           AND created_at >= %s AND created_at < %s
     """, (user_id, scope, scope, from_at, to_at)).fetchall()

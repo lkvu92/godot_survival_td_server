@@ -773,6 +773,18 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
         result.profile.vip_exp = vip.exp;
         result.profile.vip_progress = vip;
     }
+    if (request.compact_profile === true && result.profile && typeof result.profile === "object" && typeof encodeStageProgressV2 === "function") {
+        const wireProfile = Object.assign({}, result.profile);
+        wireProfile.stage_progress_v2 = encodeStageProgressV2(result.profile);
+        delete wireProfile.completed_stage_levels;
+        delete wireProfile.unlocked_stages;
+        delete wireProfile.stage_grades;
+        result.profile = wireProfile;
+    }
+    if (request.compact_inventory === true && result.inventory && Array.isArray(result.inventory.items) && typeof compactInventoryV2 === "function") {
+        result.inventory_v2 = compactInventoryV2(result.inventory.items);
+        result.inventory = { version: 2 };
+    }
     if(prof)logger.info('C277_PROF load_player_profile total=%d read=%d heroes=%d mon=%d postMon=%d lb=%d',
       tPostLb-t0, tRead-t0, tPostHeroes-tPreHeroes, tPostMon-tPreMon, tPostLb-tPostMon, tPostLb-t0);
     return JSON.stringify(result);

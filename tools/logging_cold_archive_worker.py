@@ -112,8 +112,8 @@ def _day_query(dataset):
     else:
         return """
             SELECT o.operation_id, o.user_id::text, o.scope, o.source, o.ref_id, o.op_date,
-                   o.created_at, o.ledger_entry_count, o.request_hash, o.command_hash, o.result::text AS result_json
-            FROM log_economy.resource_operation o
+                   o.created_at, o.ledger_entry_count, o.request_hash, o.command_hash, o.result_decoded::text AS result_json
+            FROM log_economy.v_resource_operation_decoded o
             WHERE o.op_date = %s
             ORDER BY o.created_at, o.operation_id
         """

@@ -454,6 +454,20 @@ function economyMatchStartBegin(ctx:nkruntime.Context,nk:nkruntime.Nakama,payloa
 function economyMatchStartCommit(ctx:nkruntime.Context,nk:nkruntime.Nakama,request:EconomyMatchStartCommand,
     snapshot:Record<string,unknown>,ruleVersion:string,ttlSeconds:number,profileVersion:string,
     profile:unknown,response:unknown,runVersion:string,run:unknown,eventPlans?:unknown[],trustedSnapshot:boolean=false):string {
+    if(snapshot.snapshot_version===4){
+        const v4Snap=economyCampaignReadSnapshotV4(snapshot);
+        if(v4Snap.rule_version!==ruleVersion)throw Error('MATCH_SNAPSHOT_INVALID');
+        const responseJson=trustedSnapshot&&typeof response==='string'?response:JSON.stringify(response);
+        const params:unknown[]=[ctx.userId,request.scope,request.requestId,JSON.stringify(request.command),JSON.stringify(v4Snap),ruleVersion,
+            ttlSeconds,profileVersion,JSON.stringify(profile),responseJson,runVersion,JSON.stringify(run),
+            eventPlans===undefined?null:JSON.stringify(eventPlans)];
+        const rows=nk.sqlQuery(
+            "SELECT log_economy.start_profile_session_v4($1::uuid,$2,$3,$4::jsonb,'campaign',$5::jsonb,$6,$7::int,$8,$9::jsonb,$10::jsonb,$11,$12::jsonb,$13::jsonb)::text AS result",
+            params);
+        if(rows.length!==1)throw Error('MATCH_RECEIPT_INVALID');
+        const result=economyMatchResponse(rows[0].result); if(result===null)throw Error('MATCH_RECEIPT_INVALID');
+        return result;
+    }
     let preparedSnapshot=snapshot;
     if(!trustedSnapshot){
         if(snapshot.snapshot_version!==undefined){
@@ -559,18 +573,22 @@ function economyMatchProgressionResume(ctx:nkruntime.Context,nk:nkruntime.Nakama
     const rows=nk.sqlQuery('SELECT log_economy.read_match_progression($1::uuid,$2::uuid,$3) AS result',
         [matchId,ctx.userId,scope]);
     if(rows.length!==1)throw Error('MATCH_RECEIPT_INVALID');
-    const result=economyMatchObject(economyHeroDecode(rows[0].result,335872));
+    const result=economyMatchObject(economyHeroDecode(rows[0].result,589824));
     const keys=Object.keys(result).sort().join(',');
     const legacyKeys='expires_at_ms,match_id,revision,rule_version,snapshot,state,success';
-    if(economyCampaignJsonSize(result)>335872
-        ||keys!==legacyKeys
+    const v4Keys='combat_leveling,expires_at_ms,match_id,revision,rule_version,snapshot,state,success';
+    const isV4=keys===v4Keys;
+    if(economyCampaignJsonSize(result)>589824
+        ||(keys!==legacyKeys&&!isV4)
         ||result.success!==true||result.match_id!==matchId
         ||typeof result.revision!=='number'||!Number.isInteger(result.revision)||result.revision<0||result.revision>4096
         ||typeof result.expires_at_ms!=='number'||!Number.isSafeInteger(result.expires_at_ms)||result.expires_at_ms<1)
         throw Error('MATCH_RECEIPT_INVALID');
-    const snapshot=economyCampaignReadSnapshot(result.snapshot);
-    if([2,3].indexOf(Number(snapshot.snapshot_version))<0||snapshot.rule_version!==result.rule_version)throw Error('MATCH_SNAPSHOT_INVALID');
-    const state=combatProgressionAdvance(snapshot.combat_leveling,result.state,{exp:0,direct_levels:0}).state;
+    const snapshot=isV4?economyCampaignReadSnapshotV4(result.snapshot):economyCampaignReadSnapshot(result.snapshot);
+    const expectedVers=isV4?[4]:[2,3];
+    if(expectedVers.indexOf(Number(snapshot.snapshot_version))<0||snapshot.rule_version!==result.rule_version)throw Error('MATCH_SNAPSHOT_INVALID');
+    const leveling=isV4?combatLevelingValue(result.combat_leveling):snapshot.combat_leveling;
+    const state=combatProgressionAdvance(leveling,result.state,{exp:0,direct_levels:0}).state;
     if(result.revision===0&&(state.level!==1||state.exp!==0))throw Error('MATCH_RECEIPT_INVALID');
     return JSON.stringify(Object.assign({},result,{snapshot,state}));
 }
@@ -1357,10 +1375,11 @@ function economyMatchSettlementBegin(ctx:nkruntime.Context,nk:nkruntime.Nakama,p
     if(packed)params.push(JSON.stringify(Array.from(_C277_PACK_CACHE_MAP.keys())),
         JSON.stringify(Array.from(_C277_ROADMAP_SHA_CACHE_MAP.keys())));
     const snapshotExpr=packed
-        ? `CASE WHEN pack_sha256 IN(SELECT jsonb_array_elements_text($5::jsonb))
+        ? `CASE WHEN snapshot->>'snapshot_version'='4' THEN snapshot
+                WHEN pack_sha256 IN(SELECT jsonb_array_elements_text($5::jsonb))
                   AND roadmap_sha256 IN(SELECT jsonb_array_elements_text($6::jsonb))
                 THEN snapshot ELSE log_economy.hydrate_match_snapshot(snapshot) END`
-        : 'log_economy.hydrate_match_snapshot(snapshot)';
+        : `CASE WHEN snapshot->>'snapshot_version'='4' THEN snapshot ELSE log_economy.hydrate_match_snapshot(snapshot) END`;
     const rows=nk.sqlQuery(`SELECT match_id, rule_version, ${packed?'pack_sha256, roadmap_sha256,':''}
         (${snapshotExpr})::text AS snapshot,
         COALESCE(log_economy.profile_settlement_result(match_id,$1::uuid,$2,$4::jsonb)::text,'null') AS receipt
@@ -1370,6 +1389,26 @@ function economyMatchSettlementBegin(ctx:nkruntime.Context,nk:nkruntime.Nakama,p
     let usedPackedFastPath=false;
     if(rows.length!==1)throw Error('MATCH_NOT_FOUND');
     const matchId=economyMatchUuid(rows[0].match_id),rawSnap=economyMatchObject(parseJsonb(rows[0].snapshot));
+    const isV4Snap=Number(rawSnap.snapshot_version)===4;
+    if(isV4Snap){
+        const hydratedV4=economyCampaignHydrateV4ForSettlement(nk,rawSnap);
+        if(hydratedV4.run_id!==runId||hydratedV4.stage_id!==report.stage_id||hydratedV4.difficulty_id!==report.difficulty_id)
+            throw Error('MATCH_REPORT_CONFLICT');
+        if(economyHeroObject(hydratedV4.hero_inputs).hero_id!==report.hero_id)
+            throw Error('MATCH_REPORT_CONFLICT');
+        if(typeof rows[0].receipt!=='string')throw Error('MATCH_RECEIPT_INVALID');
+        const priorV4=economyMatchResponse(rows[0].receipt);
+        if(priorV4===null&&waveCounters){
+            const expected=campaignWaveSkillIds(hydratedV4);
+            const supplied=report.wave_skill_ids as string[]|undefined;
+            if(!expected||!supplied||expected.length!==waveCounters.skills||expected.some((id,index)=>id!==supplied[index]))
+                throw Error('MATCH_WAVE_COUNTERS_INVALID');
+        }
+        if(priorV4===null&&hydratedV4.rule_version!==String(rows[0].rule_version))throw Error('MATCH_SNAPSHOT_INVALID');
+        const waveObservation=observeCampaignWaveCounters(hydratedV4,report,priorV4===null?waveCounters:null);
+        const clientBuild=typeof request.app_version==='string'&&request.app_version.length<=50?request.app_version:null;
+        return {scope,matchId,report,snapshot:hydratedV4,ruleVersion:String(rows[0].rule_version),prior:priorV4,waveObservation,clientBuild,trusted:true};
+    }
     const packSha=typeof rows[0].pack_sha256==='string'?rows[0].pack_sha256:'';
     const roadmapSha=typeof rows[0].roadmap_sha256==='string'?rows[0].roadmap_sha256:'';
     let snapshot=rawSnap;
@@ -1482,7 +1521,7 @@ function economyMatchError(error:unknown):string {
         'MATCH_EQUIPMENT_INPUTS_INVALID','MATCH_EQUIPMENT_INPUTS_LIMIT','MATCH_EQUIPMENT_STATE_CONFLICT','MATCH_COMBAT_RULES_INVALID',
         'MATCH_LOADOUT_CATALOG_INVALID','MATCH_LOADOUT_CATALOG_LIMIT','MATCH_LOADOUT_QUERY_INVALID',
         'MATCH_LAW_INPUTS_INVALID','MATCH_LAW_STATE_INVALID','MATCH_WAVE_INPUTS_INVALID','MATCH_WAVE_INPUTS_LIMIT',
-        'MATCH_CAMPAIGN_SOURCE_INVALID','MATCH_CAMPAIGN_SOURCE_LIMIT','MATCH_CAMPAIGN_CONTENT_CHANGED',
+        'MATCH_CAMPAIGN_SOURCE_INVALID','MATCH_CAMPAIGN_SOURCE_LIMIT','MATCH_CAMPAIGN_CONTENT_CHANGED','CONTENT_RELEASE_UNAVAILABLE',
         'INVALID_MATCH_PROGRESSION','MATCH_PROGRESSION_CONFLICT','MATCH_PROGRESSION_REF_CONFLICT',
         'MATCH_PROGRESSION_LIMIT','MATCH_PROGRESSION_INCONSISTENT','COMBAT_PROGRESSION_INVALID',
         'INVALID_MATCH_CHECKPOINT','MATCH_CHECKPOINT_CONFLICT','MATCH_CHECKPOINT_REVISION_CONFLICT','MATCH_CHECKPOINT_INCONSISTENT',
@@ -2062,6 +2101,58 @@ function economyCampaignPrepareStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,p
     const original=source('player_profiles','main');
     if(original.version!==profile.version)throw Error('PROFILE_VERSION_CONFLICT');
     const plannedRun=economyMatchObject(run.value),plannedProfile=economyMatchObject(profile.value);
+    const useV4 = typeof c401IsV4Enabled==='function' && c401IsV4Enabled(ctx,nk);
+    if(useV4){
+        const reqObj=economyMatchRequest(payload);
+        const expectedRelId=typeof reqObj.release_id==='string'&&reqObj.release_id.length>0?reqObj.release_id:undefined;
+        const v4Built=economyCampaignSnapshotV4(nk,ctx.userId,String(request.command.hero_id),original,
+            source('player_heroes','states'),source('player_inventory','items'),String(request.command.stage_id),
+            String(request.command.difficulty_id),String(plannedRun.run_id),String(request.command.enemy_catalog_version),expectedRelId);
+        const snapV4=v4Built.snapshot,sumV4=economyHeroObject(snapV4.summary),stageSlice=v4Built.stageSlice;
+        const headerV4=c401LoadReleaseHeader(nk,String(snapV4.release_id));
+        if(!progressionArcModeAllowed(economyCampaignRoadmapScope(nk,headerV4.roadmap,true).nk,plannedProfile,String(request.command.stage_id),String(request.command.difficulty_id)))
+            throw Error('MATCH_CAMPAIGN_CONTENT_CHANGED');
+        if(response.stamina_cost!==sumV4.stamina_cost||response.stamina_remaining!==plannedProfile.stamina
+            ||Number(economyMatchObject(original.value).stamina)-Number(sumV4.stamina_cost)!==plannedProfile.stamina
+            ||plannedRun.stage_id!==request.command.stage_id||plannedRun.difficulty_id!==request.command.difficulty_id
+            ||plannedRun.enemy_catalog_version!==snapV4.content_version||plannedRun.max_stage_base_exp!==sumV4.max_stage_base_exp
+            ||plannedRun.min_win_duration_ms!==sumV4.min_win_duration_ms)
+            throw Error('MATCH_CAMPAIGN_CONTENT_CHANGED');
+        const runBase=Object.assign({},plannedRun),responseBase=Object.assign({},response);
+        const heroDef=economyHeroObject(v4Built.heroBlob.definition);
+        const prefV4=economyHeroObject(snapV4.player_ref);
+        if(Array.isArray(heroDef.balance_x)){
+            const growthInput:Record<string,unknown>={hero_id:prefV4.hero_id,level:prefV4.hero_level,
+                attributes:heroDef.attributes,level_up_stats:heroDef.level_up_stats,balance_x:heroDef.balance_x};
+            if(Number(heroDef.formula_version)===2){
+                growthInput.formula_version=2;
+                growthInput.balance_stats=heroDef.balance_stats;
+                growthInput.combat_rates=heroDef.combat_rates;
+            }
+            Object.assign(runBase,{hero_growth_input:growthInput});
+            Object.assign(responseBase,{hero_growth_input:growthInput});
+        }
+        const encV4={version:2,stage_id:stageSlice.stage_id,difficulty_id:stageSlice.difficulty_id,
+            content_version:snapV4.content_version,seed:snapV4.seed,
+            stage:stageSlice.stage_doc,total_count:stageSlice.total_count,total_exp:stageSlice.total_exp};
+        const encJsonLen=economyCampaignJsonSize(encV4);
+        const inlineEnc=encJsonLen<48000;
+        const waveRef=String(stageSlice.stage_sha256);
+        delete runBase.encounter_plan;delete responseBase.encounter_plan;
+        const domainSnap=inputs&&plannedRun.domain_snapshot?plannedRun.domain_snapshot:typeof hdBattleSnapshot==='function'
+            ?hdBattleSnapshot(nk,ctx.userId,economyMatchObject(original.value),String(request.command.hero_id),Number(prefV4.hero_level)||1)
+            :{};
+        run.value=Object.assign({},runBase,
+            {release_id:snapV4.release_id,stage_sha256:waveRef,wave_seed:snapV4.seed,wave_pack_ref:waveRef},
+            {talisman:v4Built.talismanProjection,than_luan_snapshot:v4Built.lawActive,domain_snapshot:domainSnap});
+        const hPool=economyHeroIds(heroDef.skill_pool);
+        const waveSkillIds=hPool.length<=32?hPool.slice().sort():null;
+        return {response:JSON.stringify(Object.assign({},responseBase,
+            inlineEnc?{release_id:snapV4.release_id,encounter_plan:encV4}:{release_id:snapV4.release_id,wave_pack_ref:waveRef},
+            {talisman:v4Built.talismanProjection,than_luan_snapshot:v4Built.lawActive,domain_snapshot:domainSnap},
+            waveSkillIds===null?{}:{wave_skill_ids:waveSkillIds})),
+            prepared:{request,snapshot:snapV4,profile,run,observations:plan.observations,trusted:true}};
+    }
     const snapshot=economyCampaignSnapshot(nk,ctx.userId,String(request.command.hero_id),original,
         source('player_heroes','states'),source('player_inventory','items'),String(request.command.stage_id),
         String(request.command.difficulty_id),String(plannedRun.run_id),String(request.command.enemy_catalog_version),ctx.env?.C277_PREWARM_STAGE_ID);
@@ -2211,7 +2302,7 @@ function economyCampaignPrepareSettlement(ctx:nkruntime.Context,nk:nkruntime.Nak
         }
     }
     const snapshot=request.snapshot;
-    if(snapshot.snapshot_version!==3||economyHeroObject(snapshot.reward_rules).version!==2
+    if((snapshot.snapshot_version!==3&&snapshot.snapshot_version!==4)||economyHeroObject(snapshot.reward_rules).version!==2
         ||economyHeroObject(snapshot.settlement_inputs).version!==2)throw Error('MATCH_SNAPSHOT_VERSION_CONFLICT');
     const plan=prepareStageSettlement(ctx,nk,JSON.stringify(request.report),snapshot.reward_rules,
         snapshot.equipment_inputs,snapshot.hero_inputs,snapshot.settlement_inputs,snapshot.law_inputs,undefined,request.trusted===true);
@@ -2335,7 +2426,7 @@ function attachCombatStartBundle(
     let req: any = {};
     try { req = JSON.parse(payload || "{}"); } catch (_e) {}
 
-    if (typeof srCurrentRoots === "function") {
+    if (typeof srCurrentRoots === "function" && !(req && req.omit_full_inventory === true)) {
         try {
             const roots = srCurrentRoots(nk);
             if (Array.isArray(roots) && roots.length >= 5) {
@@ -2366,12 +2457,28 @@ function attachCombatStartBundle(
                 const prep = JSON.parse(prepRaw || "{}");
                 if (prep && prep.success === true && prep.pouch) {
                     response.combat_items_pouch = prep.pouch;
-                    if (Array.isArray(prep.inventory)) {
+                    if (Array.isArray(prep.inventory) && req.omit_full_inventory !== true) {
                         response.combat_items_inventory = prep.inventory;
                     }
                 }
             } catch (_pouchErr) {}
         }
+    }
+
+    if (req && req.compact_profile === true && response.profile && typeof response.profile === "object" && typeof encodeStageProgressV2 === "function") {
+        const wireProfile = Object.assign({}, response.profile);
+        wireProfile.stage_progress_v2 = encodeStageProgressV2(response.profile);
+        delete wireProfile.completed_stage_levels;
+        delete wireProfile.unlocked_stages;
+        delete wireProfile.stage_grades;
+        response.profile = wireProfile;
+    }
+
+    if (!response.release_id && typeof getActiveContentReleaseId === "function") {
+        try {
+            const relId = getActiveContentReleaseId(nk);
+            if (relId) response.release_id = relId;
+        } catch (_relErr) {}
     }
 
     return JSON.stringify(response);

@@ -764,7 +764,9 @@ function ecRpc(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkruntime.Nakam
                 if(current.some((r:any)=>!targetIds[r.id]))return ecError(422,'Target predates Stage Designer migration; use a complete content checkpoint');
             }
             const result=parseJsonb(nk.sqlQuery('SELECT enemy_catalog_publish($1::JSONB,$2::BIGINT,$3,$4,$5::BIGINT) AS result',[null,req.expected_revision,ctx.userId,req.note,req.version])[0].result);
-            return JSON.stringify({success:true,data:Object.assign({},result,{wave_pack_warmup:{status:'on_demand'}})});
+            let contentReleaseId='';
+            if(typeof publishContentRelease==='function'){try{contentReleaseId=publishContentRelease(nk).release_id;}catch(_err){}}
+            return JSON.stringify({success:true,data:Object.assign({},result,{wave_pack_warmup:{status:'on_demand'}},contentReleaseId?{release_id:contentReleaseId}:{})});
         }
         if(kind==='catalog'&&(action==='batch'||action==='save')){
             if(typeof req.expected_revision!=='string'||!/^\d{1,18}$/.test(req.expected_revision))return ecError(400,'expected_revision decimal string required');
@@ -855,9 +857,11 @@ function ecRpc(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkruntime.Nakam
             if(typeof req.note!=='string'||!req.note.trim()||req.note.length>1000)return ecError(400,'Release note required');
             const p=ecProject(draft);if(p.errors.length)return ecError(422,'Catalog validation failed',p.errors);
             const result=parseJsonb(nk.sqlQuery('SELECT enemy_catalog_publish($1::JSONB,$2::BIGINT,$3,$4,$5::BIGINT) AS result',[JSON.stringify(p.snapshot),req.expected_revision,ctx.userId,req.note,null])[0].result);
+            let contentReleaseId='';
+            if(typeof publishContentRelease==='function'){try{contentReleaseId=publishContentRelease(nk).release_id;}catch(_err){}}
             // Campaign admission registers its wave pack on demand. Do not block
             // the publish response while rebuilding every stage and difficulty.
-            return JSON.stringify({success:true,data:Object.assign({},result,{wave_pack_warmup:{status:'on_demand'}})});
+            return JSON.stringify({success:true,data:Object.assign({},result,{wave_pack_warmup:{status:'on_demand'}},contentReleaseId?{release_id:contentReleaseId}:{})});
         }
         if(action==='save'||action==='delete'){
             if(!EC_ID.test(req.id||''))return ecError(400,'Invalid ID');
@@ -1132,6 +1136,16 @@ const getStagePlan:nkruntime.RpcFunction=(ctx,_l,nk,payload)=>{
     const row=nk.storageRead([{collection:'player_stage_runs',key:'active',userId:ctx.userId}])[0],run=row&&row.value;
     if(!run||run.run_id!==req.run_id||run.status!=='active'||Date.now()>=Number(run.expires_at_ms))return ecError(404,'Active run not found');
     if(run.enemy_catalog_version!==enemyCatalogVersion(nk))return ecError(409,'Content changed; start a new run');
+    if(typeof run.release_id==='string'&&run.release_id.length>0&&typeof run.wave_pack_ref==='string'){
+        if(!/^[0-9a-f]{64}$/.test(run.wave_pack_ref)||!Number.isSafeInteger(run.wave_seed))return ecError(409,'Invalid wave pack reference');
+        const stageSlice=c401LoadReleaseStage(nk,String(run.release_id),String(run.stage_id),String(run.difficulty_id));
+        if(String(stageSlice.stage_sha256)!==String(run.wave_pack_ref))return ecError(409,'Wave pack mismatch');
+        const header=c401LoadReleaseHeader(nk,String(run.release_id));
+        const plan={version:2,stage_id:run.stage_id,difficulty_id:run.difficulty_id,
+            content_version:header.content_version,seed:run.wave_seed,
+            stage:stageSlice.stage_doc,total_count:stageSlice.total_count,total_exp:stageSlice.total_exp};
+        return JSON.stringify({success:true,run_id:run.run_id,release_id:run.release_id,wave_pack_ref:run.wave_pack_ref,encounter_plan:plan});
+    }
     if(typeof run.wave_pack_ref==='string'){
         if(!/^[0-9a-f]{64}$/.test(run.wave_pack_ref)||!Number.isSafeInteger(run.wave_seed))return ecError(409,'Invalid wave pack reference');
         const packs=nk.sqlQuery('SELECT pack::text AS pack FROM log_economy.campaign_wave_pack_catalog WHERE pack_sha256=$1',

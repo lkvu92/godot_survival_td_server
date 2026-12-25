@@ -934,9 +934,11 @@ const rpcAdminHistoryAuditList: nkruntime.RpcFunction = (ctx, _logger, nk, paylo
             []
         )[0] || {};
         const rows = nk.sqlQuery(
-            `SELECT fight_id::TEXT AS record_id, server_id, user_id::TEXT AS user_id,
+            `SELECT fight_id::TEXT AS record_id, server_id, character_id::TEXT AS user_id,
                     status, COALESCE(verdict, '') AS verdict,
                     formula_version, speed_version, COALESCE(catalog_version, '') AS catalog_version,
+                    COALESCE((snapshot->>'snapshot_version')::int, 1) AS snapshot_version,
+                    COALESCE(release_id, snapshot->>'release_id', '') AS release_id,
                     to_char(started_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS created_iso
              FROM log_economy.thien_dao_fight
              WHERE ($1::smallint IS NULL OR formula_version = $1::smallint)
@@ -961,6 +963,8 @@ const rpcAdminHistoryAuditList: nkruntime.RpcFunction = (ctx, _logger, nk, paylo
                     formula_version: r.formula_version === null ? null : Number(r.formula_version),
                     speed_version: r.speed_version === null ? null : Number(r.speed_version),
                     catalog_version: String(r.catalog_version || ""),
+                    snapshot_version: r.snapshot_version === null || r.snapshot_version === undefined ? undefined : Number(r.snapshot_version),
+                    release_id: String(r.release_id || ""),
                     created_iso: String(r.created_iso || ""),
                 })),
             },
@@ -979,6 +983,8 @@ const rpcAdminHistoryAuditList: nkruntime.RpcFunction = (ctx, _logger, nk, paylo
         `SELECT match_id::TEXT AS record_id, scope, user_id::TEXT AS user_id,
                 status, COALESCE(verdict, '') AS verdict,
                 formula_version, speed_version, COALESCE(catalog_version, '') AS catalog_version,
+                COALESCE((snapshot->>'snapshot_version')::int, (snapshot->>'version')::int, 1) AS snapshot_version,
+                COALESCE(release_id, '') AS release_id,
                 to_char(started_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS created_iso
          FROM log_economy.match_session
          WHERE ($1::smallint IS NULL OR formula_version = $1::smallint)
@@ -1003,6 +1009,8 @@ const rpcAdminHistoryAuditList: nkruntime.RpcFunction = (ctx, _logger, nk, paylo
                 formula_version: r.formula_version === null ? null : Number(r.formula_version),
                 speed_version: r.speed_version === null ? null : Number(r.speed_version),
                 catalog_version: String(r.catalog_version || ""),
+                snapshot_version: r.snapshot_version === null || r.snapshot_version === undefined ? undefined : Number(r.snapshot_version),
+                release_id: String(r.release_id || ""),
                 created_iso: String(r.created_iso || ""),
             })),
         },

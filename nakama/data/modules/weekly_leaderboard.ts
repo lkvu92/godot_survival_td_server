@@ -303,7 +303,7 @@ function economyClaimWeeklyMail(ctx:nkruntime.Context,nk:nkruntime.Nakama,payloa
                 if(!awards[0].available)return JSON.stringify({success:false,code:410,message:'Phần thưởng đã hết hạn nhận.'});
                 try {
                     deliverMail(nk,ctx.userId,{source_id:source,source_type:'weekly',category:'system',
-                        title:'Phần thưởng xếp hạng tuần',body:'Bảng '+board+'.',attachments:parseJsonb(awards[0].rewards),
+                        title:'Phần thưởng xếp hạng tuần',body:'Bảng '+(typeof mailWeeklyBoardName==='function'?mailWeeklyBoardName(board):board)+'.',attachments:parseJsonb(awards[0].rewards),
                         expires_at_ms:Math.floor(Number(awards[0].expires_at_ms)),weekly:{period_id:period,board_id:board}});
                 }catch(error){if(!mailRead(nk,ctx.userId,id))throw error;}
             }

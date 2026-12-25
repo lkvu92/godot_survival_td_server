@@ -1,0 +1,2189 @@
+{
+  "removed_skill_count": 56,
+  "removed_skills": [
+    {
+      "id": "native_beast_bloodline_neutral_5cecf445f7f5a405",
+      "trait_id": "beast_bloodline",
+      "display_name": "Cổ Huyết Bạo Thể"
+    },
+    {
+      "id": "native_beast_bloodline_neutral_af0852ab25e68091",
+      "trait_id": "beast_bloodline",
+      "display_name": "Cổ Huyết Bạo Thể"
+    },
+    {
+      "id": "native_beast_bloodline_neutral_be584ae051e6b4e0",
+      "trait_id": "beast_bloodline",
+      "display_name": "Cổ Huyết Bạo Thể"
+    },
+    {
+      "id": "boss_elemental_resistance",
+      "trait_id": "boss_elemental_resistance",
+      "display_name": "Ma Thể Kháng Pháp"
+    },
+    {
+      "id": "arc8_ma_linh_trung_lp",
+      "trait_id": "damage_reflect",
+      "display_name": "Phản Chấn Ma Phủ"
+    },
+    {
+      "id": "native_damage_reflect_neutral_38646735580c9543",
+      "trait_id": "damage_reflect",
+      "display_name": "Giáp Bào Tử"
+    },
+    {
+      "id": "native_damage_reflect_neutral_cdce6d2dcac3b5d7",
+      "trait_id": "damage_reflect",
+      "display_name": "Phản Sát Thương"
+    },
+    {
+      "id": "native_damage_reflect_neutral_e678364841d61a34",
+      "trait_id": "damage_reflect",
+      "display_name": "Phản Chấn Thép"
+    },
+    {
+      "id": "native_damage_reflect_neutral_f7de718395deaa57",
+      "trait_id": "damage_reflect",
+      "display_name": "Phản Kích Khiên Tháp"
+    },
+    {
+      "id": "native_damage_reflect_neutral_fe55d00c3201c932",
+      "trait_id": "damage_reflect",
+      "display_name": "Kim Cương Phản Chấn"
+    },
+    {
+      "id": "arc8_ma_linh_trung_ep",
+      "trait_id": "debuff_resistance",
+      "display_name": "Chiến Ý Bất Khuất"
+    },
+    {
+      "id": "arc8_ma_quan_ep",
+      "trait_id": "debuff_resistance",
+      "display_name": "Ma Quân Định Hồn"
+    },
+    {
+      "id": "native_debuff_resistance_neutral_080b31c14d80709c",
+      "trait_id": "debuff_resistance",
+      "display_name": "Hổ Phách Hộ Thể"
+    },
+    {
+      "id": "native_debuff_resistance_neutral_0ea9c75134ef254e",
+      "trait_id": "debuff_resistance",
+      "display_name": "Thần Thể Nguyên Sơ"
+    },
+    {
+      "id": "native_debuff_resistance_neutral_1302c363ec98b923",
+      "trait_id": "debuff_resistance",
+      "display_name": "Kháng Hiệu Ứng"
+    },
+    {
+      "id": "native_debuff_resistance_neutral_245bb58e6c47adcf",
+      "trait_id": "debuff_resistance",
+      "display_name": "debuff_resistance"
+    },
+    {
+      "id": "native_debuff_resistance_neutral_3cc7030138e5b66e",
+      "trait_id": "debuff_resistance",
+      "display_name": "Hỗn Mang Vô Tướng"
+    },
+    {
+      "id": "native_debuff_resistance_neutral_42374ee27319892d",
+      "trait_id": "debuff_resistance",
+      "display_name": "Van Xả Áp"
+    },
+    {
+      "id": "native_debuff_resistance_neutral_4d0c3b1e22908f01",
+      "trait_id": "debuff_resistance",
+      "display_name": "Yêu Thể Bất Phược"
+    },
+    {
+      "id": "native_debuff_resistance_neutral_758605f793e3c72a",
+      "trait_id": "debuff_resistance",
+      "display_name": "Frozen Will"
+    },
+    {
+      "id": "native_debuff_resistance_neutral_b367749797ee9028",
+      "trait_id": "debuff_resistance",
+      "display_name": "Bộ Lõi Ổn Định"
+    },
+    {
+      "id": "native_debuff_resistance_neutral_b63f654902338c9d",
+      "trait_id": "debuff_resistance",
+      "display_name": "Hàn Lưu Vô Tướng"
+    },
+    {
+      "id": "arc8_ma_tuong_ep",
+      "trait_id": "defense_buff",
+      "display_name": "Thiết Giáp Hộ Thể"
+    },
+    {
+      "id": "arc8_ma_vuong_ep",
+      "trait_id": "defense_buff",
+      "display_name": "Vương Giáp Hộ Thể"
+    },
+    {
+      "id": "native_defense_buff_neutral_03d4f97bf30beff6",
+      "trait_id": "defense_buff",
+      "display_name": "Gia Cố Giáp"
+    },
+    {
+      "id": "native_defense_buff_neutral_07624505061c0ef4",
+      "trait_id": "defense_buff",
+      "display_name": "Kim Cương Hộ Thể"
+    },
+    {
+      "id": "native_defense_buff_neutral_14ae1b449ceddab7",
+      "trait_id": "defense_buff",
+      "display_name": "Giáp Dung Nham"
+    },
+    {
+      "id": "native_defense_buff_neutral_158e823d2e82286d",
+      "trait_id": "defense_buff",
+      "display_name": "Địa Mạch Kiên Giáp"
+    },
+    {
+      "id": "native_defense_buff_neutral_4eb36cfeaef1181a",
+      "trait_id": "defense_buff",
+      "display_name": "Da Đá Titan"
+    },
+    {
+      "id": "native_defense_buff_neutral_82fd5ca898ecd67f",
+      "trait_id": "defense_buff",
+      "display_name": "Giáp Nham Thạch"
+    },
+    {
+      "id": "native_defense_buff_neutral_977064cbb09b1b44",
+      "trait_id": "defense_buff",
+      "display_name": "Giáp Bánh Răng"
+    },
+    {
+      "id": "native_defense_buff_neutral_bc85a6823fae7aec",
+      "trait_id": "defense_buff",
+      "display_name": "Thiết Mộc Kết Giáp"
+    },
+    {
+      "id": "native_defense_buff_neutral_f7f1a7bf75db2c44",
+      "trait_id": "defense_buff",
+      "display_name": "Dung Nham Kết Giáp"
+    },
+    {
+      "id": "arc8_ma_linh_ha_ep",
+      "trait_id": "haste",
+      "display_name": "Huyết Ảnh Tốc Hành"
+    },
+    {
+      "id": "native_haste_neutral_167b1b3419b2359f",
+      "trait_id": "haste",
+      "display_name": "Tăng Tốc"
+    },
+    {
+      "id": "native_haste_neutral_3232d777eb525451",
+      "trait_id": "haste",
+      "display_name": "Lẩn Cát"
+    },
+    {
+      "id": "native_haste_neutral_aebeb991afc6f5ec",
+      "trait_id": "haste",
+      "display_name": "Tàn Hỏa Bạo Phát"
+    },
+    {
+      "id": "native_haste_neutral_afca0c98416d36d6",
+      "trait_id": "haste",
+      "display_name": "Tro Tàn Bùng Cháy"
+    },
+    {
+      "id": "native_haste_neutral_c1dbc68e2154845b",
+      "trait_id": "haste",
+      "display_name": "Thợ Săn Đầm Lầy"
+    },
+    {
+      "id": "native_haste_neutral_d4a4528569e411ad",
+      "trait_id": "haste",
+      "display_name": "Săn Đuổi Dung Nham"
+    },
+    {
+      "id": "arc8_ma_thong_linh_ep",
+      "trait_id": "max_hp_buff",
+      "display_name": "Ma Kỳ Hộ Thân"
+    },
+    {
+      "id": "arc8_ma_tuong_lp",
+      "trait_id": "max_hp_buff",
+      "display_name": "Bất Hoại Ma Thân"
+    },
+    {
+      "id": "native_max_hp_buff_neutral_a3cf6d0a46cbb9d8",
+      "trait_id": "max_hp_buff",
+      "display_name": "Cường Hóa Sinh Lực"
+    },
+    {
+      "id": "native_max_hp_buff_neutral_c7c3f7effee6274f",
+      "trait_id": "max_hp_buff",
+      "display_name": "Lõi Hoa Cương"
+    },
+    {
+      "id": "native_pierce_guard_neutral_4d65fcde5bcc6a0d",
+      "trait_id": "pierce_guard",
+      "display_name": "Hộ Thể Giảm Xuyên"
+    },
+    {
+      "id": "native_pierce_guard_neutral_a2f49feb636129d6",
+      "trait_id": "pierce_guard",
+      "display_name": "Giáp Tấm Đan Xen"
+    },
+    {
+      "id": "native_pierce_guard_neutral_fb2390db69adcc51",
+      "trait_id": "pierce_guard",
+      "display_name": "Giáp Thiết Hạm"
+    },
+    {
+      "id": "arc8_ma_linh_thuong_ep",
+      "trait_id": "regeneration",
+      "display_name": "Tụ Khí Hồi Nguyên"
+    },
+    {
+      "id": "arc8_ma_thong_linh_lp",
+      "trait_id": "regeneration",
+      "display_name": "Ma Kỳ Tục Mệnh"
+    },
+    {
+      "id": "native_regeneration_neutral_0768d7c3590ce32a",
+      "trait_id": "regeneration",
+      "display_name": "Nhựa Cổ Thụ"
+    },
+    {
+      "id": "native_regeneration_neutral_145f57fe8ba2ee1a",
+      "trait_id": "regeneration",
+      "display_name": "Tái Sinh Địa Mạch"
+    },
+    {
+      "id": "native_regeneration_neutral_6057f6793c47639c",
+      "trait_id": "regeneration",
+      "display_name": "Hỗn Nguyên Tái Sinh"
+    },
+    {
+      "id": "native_regeneration_neutral_9ec3d0da5ae37a35",
+      "trait_id": "regeneration",
+      "display_name": "Tam Thủ Tái Sinh"
+    },
+    {
+      "id": "native_regeneration_neutral_afb4e6140b2c0479",
+      "trait_id": "regeneration",
+      "display_name": "Sinh Tức Bất Diệt"
+    },
+    {
+      "id": "native_regeneration_neutral_bbff74cb1e72d0ac",
+      "trait_id": "regeneration",
+      "display_name": "Tái Tạo Địa Mạch"
+    },
+    {
+      "id": "native_regeneration_neutral_cb9ee5259b1124d8",
+      "trait_id": "regeneration",
+      "display_name": "Hồi Phục"
+    }
+  ],
+  "native_defaults_removed": [
+    "enemy_skills.haste",
+    "enemy_skills.max_hp_buff",
+    "enemy_skills.defense_buff",
+    "enemy_skills.pierce_guard",
+    "enemy_skills.regeneration",
+    "enemy_skills.damage_reflect",
+    "enemy_skills.beast_bloodline",
+    "enemy_skills.debuff_resistance"
+  ],
+  "species_compensated": [
+    {
+      "species_id": "a1_flame_imp",
+      "applied": [
+        "haste(lvl=3,mspd*=1.225)"
+      ],
+      "before": {
+        "hp": 360,
+        "g_hp": 17.657,
+        "atk": 32,
+        "g_atk": 6.139,
+        "def": 5.2417,
+        "g_def": 0.1079,
+        "move_speed": 157.3333,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 360,
+        "g_hp": 17.657,
+        "atk": 32,
+        "g_atk": 6.139,
+        "def": 5.2417,
+        "g_def": 0.1079,
+        "move_speed": 192.7333,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a1_lava_brute",
+      "applied": [
+        "defense_buff(lvl=3,def*=1.3,+0.0)"
+      ],
+      "before": {
+        "hp": 550,
+        "g_hp": 287.9897,
+        "atk": 18,
+        "g_atk": 4.4011,
+        "def": 18,
+        "g_def": 6.5335,
+        "move_speed": 154.6667,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 550,
+        "g_hp": 287.9897,
+        "atk": 18,
+        "g_atk": 4.4011,
+        "def": 23.4,
+        "g_def": 8.4936,
+        "move_speed": 154.6667,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a1_magma_golem",
+      "applied": [
+        "defense_buff(lvl=3,def*=1.2,+0.0)"
+      ],
+      "before": {
+        "hp": 550,
+        "g_hp": 326.4404,
+        "atk": 32,
+        "g_atk": 5.7362,
+        "def": 14,
+        "g_def": 2.0454,
+        "move_speed": 12.2667,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 550,
+        "g_hp": 326.4404,
+        "atk": 32,
+        "g_atk": 5.7362,
+        "def": 16.8,
+        "g_def": 2.4545,
+        "move_speed": 12.2667,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a1_magma_hound",
+      "applied": [
+        "haste(lvl=3,mspd*=1.0875)"
+      ],
+      "before": {
+        "hp": 360,
+        "g_hp": 99.6283,
+        "atk": 19.6178,
+        "g_atk": 0.5078,
+        "def": 6.2906,
+        "g_def": 0.1296,
+        "move_speed": 285.8667,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 360,
+        "g_hp": 99.6283,
+        "atk": 19.6178,
+        "g_atk": 0.5078,
+        "def": 6.2906,
+        "g_def": 0.1296,
+        "move_speed": 310.88,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a2_ice_golem",
+      "applied": [
+        "debuff_resistance(lvl=3,removed_no_stat_mul)"
+      ],
+      "before": {
+        "hp": 550,
+        "g_hp": 394.5125,
+        "atk": 32,
+        "g_atk": 6.6802,
+        "def": 14,
+        "g_def": 2.4076,
+        "move_speed": 9.2,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 550,
+        "g_hp": 394.5125,
+        "atk": 32,
+        "g_atk": 6.6802,
+        "def": 14,
+        "g_def": 2.4076,
+        "move_speed": 9.2,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a3_ent_protector",
+      "applied": [
+        "regeneration(lvl=3,regen10s+=0.15)"
+      ],
+      "before": {
+        "hp": 550,
+        "g_hp": 552.095,
+        "atk": 18,
+        "g_atk": 8.2766,
+        "def": 18,
+        "g_def": 10.6762,
+        "move_speed": 185.8157,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 550,
+        "g_hp": 552.095,
+        "atk": 18,
+        "g_atk": 8.2766,
+        "def": 18,
+        "g_def": 10.6762,
+        "move_speed": 185.8157,
+        "regen_10s": 0.1,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a3_poison_hydra",
+      "applied": [
+        "regeneration(lvl=3,regen10s+=0.05)"
+      ],
+      "before": {
+        "hp": 550,
+        "g_hp": 577.8607,
+        "atk": 32,
+        "g_atk": 7.8,
+        "def": 14,
+        "g_def": 2.5018,
+        "move_speed": 14.3111,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 550,
+        "g_hp": 577.8607,
+        "atk": 32,
+        "g_atk": 7.8,
+        "def": 14,
+        "g_def": 2.5018,
+        "move_speed": 14.3111,
+        "regen_10s": 0.05,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a3_spore_crawler",
+      "applied": [
+        "damage_reflect(lvl=3,hp*=1.05,def*=1.05)"
+      ],
+      "before": {
+        "hp": 360,
+        "g_hp": 99.1505,
+        "atk": 32,
+        "g_atk": 12.5423,
+        "def": 8,
+        "g_def": 0.6368,
+        "move_speed": 189.0195,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 378.0,
+        "g_hp": 104.108,
+        "atk": 32,
+        "g_atk": 12.5423,
+        "def": 8.4,
+        "g_def": 0.6686,
+        "move_speed": 189.0195,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a3_venom_spider",
+      "applied": [
+        "haste(lvl=3,mspd*=1.21)"
+      ],
+      "before": {
+        "hp": 360,
+        "g_hp": 224.9636,
+        "atk": 32,
+        "g_atk": 2.9468,
+        "def": 8,
+        "g_def": 0.8266,
+        "move_speed": 343.4382,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 360,
+        "g_hp": 224.9636,
+        "atk": 32,
+        "g_atk": 2.9468,
+        "def": 8,
+        "g_def": 0.8266,
+        "move_speed": 415.5602,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a4_clockwork_spider",
+      "applied": [
+        "defense_buff(lvl=3,def*=1.2,+0.0)"
+      ],
+      "before": {
+        "hp": 450,
+        "g_hp": 243.1282,
+        "atk": 40,
+        "g_atk": 3.4272,
+        "def": 11,
+        "g_def": 0.9176,
+        "move_speed": 378.1157,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 450,
+        "g_hp": 243.1282,
+        "atk": 40,
+        "g_atk": 3.4272,
+        "def": 13.2,
+        "g_def": 1.1011,
+        "move_speed": 378.1157,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a4_dreadnought_tank",
+      "applied": [
+        "damage_reflect(lvl=3,hp*=1.05,def*=1.05)",
+        "pierce_guard(lvl=3,hp*=1.05,def*=1.08)"
+      ],
+      "before": {
+        "hp": 720,
+        "g_hp": 550.8631,
+        "atk": 42,
+        "g_atk": 7.9902,
+        "def": 20,
+        "g_def": 3.1535,
+        "move_speed": 15.3333,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 793.8,
+        "g_hp": 607.3266,
+        "atk": 42,
+        "g_atk": 7.9902,
+        "def": 22.68,
+        "g_def": 3.5761,
+        "move_speed": 15.3333,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a4_iron_crossbowman",
+      "applied": [
+        "pierce_guard(lvl=3,hp*=1.05,def*=1.08)"
+      ],
+      "before": {
+        "hp": 400,
+        "g_hp": 126.2813,
+        "atk": 45,
+        "g_atk": 6.2935,
+        "def": 10,
+        "g_def": 3.9084,
+        "move_speed": 172.3682,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 420.0,
+        "g_hp": 132.5954,
+        "atk": 45,
+        "g_atk": 6.2935,
+        "def": 10.8,
+        "g_def": 4.2211,
+        "move_speed": 172.3682,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a4_mecha_overlord",
+      "applied": [
+        "debuff_resistance(lvl=3,removed_no_stat_mul)"
+      ],
+      "before": {
+        "hp": 720,
+        "g_hp": 674.0266,
+        "atk": 42,
+        "g_atk": 9.1763,
+        "def": 20,
+        "g_def": 2.7353,
+        "move_speed": 13.2889,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 720,
+        "g_hp": 674.0266,
+        "atk": 42,
+        "g_atk": 9.1763,
+        "def": 20,
+        "g_def": 2.7353,
+        "move_speed": 13.2889,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a4_shield_sentinel",
+      "applied": [
+        "damage_reflect(lvl=3,hp*=1.05,def*=1.05)"
+      ],
+      "before": {
+        "hp": 680,
+        "g_hp": 593.6324,
+        "atk": 22,
+        "g_atk": 9.0446,
+        "def": 24,
+        "g_def": 11.5398,
+        "move_speed": 204.5778,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 714.0,
+        "g_hp": 623.314,
+        "atk": 22,
+        "g_atk": 9.0446,
+        "def": 25.2,
+        "g_def": 12.1168,
+        "move_speed": 204.5778,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a4_steam_automaton",
+      "applied": [
+        "debuff_resistance(lvl=3,removed_no_stat_mul)"
+      ],
+      "before": {
+        "hp": 450,
+        "g_hp": 109.1704,
+        "atk": 40,
+        "g_atk": 13.7215,
+        "def": 11,
+        "g_def": 0.7141,
+        "move_speed": 208.1052,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 450,
+        "g_hp": 109.1704,
+        "atk": 40,
+        "g_atk": 13.7215,
+        "def": 11,
+        "g_def": 0.7141,
+        "move_speed": 208.1052,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a5_amber_spirit",
+      "applied": [
+        "debuff_resistance(lvl=3,removed_no_stat_mul)"
+      ],
+      "before": {
+        "hp": 400,
+        "g_hp": 123.5023,
+        "atk": 45,
+        "g_atk": 6.6791,
+        "def": 10,
+        "g_def": 4.2911,
+        "move_speed": 186.1578,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 400,
+        "g_hp": 123.5023,
+        "atk": 45,
+        "g_atk": 6.6791,
+        "def": 10,
+        "g_def": 4.2911,
+        "move_speed": 186.1578,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a5_earth_titan",
+      "applied": [
+        "defense_buff(lvl=3,def*=1.2,+0.0)",
+        "regeneration(lvl=3,regen10s+=0.05)"
+      ],
+      "before": {
+        "hp": 720,
+        "g_hp": 581.1818,
+        "atk": 42,
+        "g_atk": 8.4326,
+        "def": 20,
+        "g_def": 3.3375,
+        "move_speed": 14.3111,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 720,
+        "g_hp": 581.1818,
+        "atk": 42,
+        "g_atk": 8.4326,
+        "def": 24.0,
+        "g_def": 4.005,
+        "move_speed": 14.3111,
+        "regen_10s": 0.05,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a5_granite_colossus",
+      "applied": [
+        "max_hp_buff(lvl=3,hp*=1.15)",
+        "regeneration(lvl=3,regen10s+=0.05)"
+      ],
+      "before": {
+        "hp": 680,
+        "g_hp": 571.3876,
+        "atk": 22,
+        "g_atk": 9.2694,
+        "def": 24,
+        "g_def": 12.6211,
+        "move_speed": 220.9442,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 782.0,
+        "g_hp": 657.0957,
+        "atk": 22,
+        "g_atk": 9.2694,
+        "def": 24,
+        "g_def": 12.6211,
+        "move_speed": 220.9442,
+        "regen_10s": 0.05,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a5_primordial_god",
+      "applied": [
+        "damage_reflect(lvl=3,hp*=1.05,def*=1.05)",
+        "debuff_resistance(lvl=3,removed_no_stat_mul)",
+        "regeneration(lvl=3,regen10s+=0.05)"
+      ],
+      "before": {
+        "hp": 720,
+        "g_hp": 638.2744,
+        "atk": 42,
+        "g_atk": 10.3869,
+        "def": 20,
+        "g_def": 2.6365,
+        "move_speed": 14.3111,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 756.0,
+        "g_hp": 670.1881,
+        "atk": 42,
+        "g_atk": 10.3869,
+        "def": 21.0,
+        "g_def": 2.7683,
+        "move_speed": 14.3111,
+        "regen_10s": 0.05,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a5_sand_stalker",
+      "applied": [
+        "haste(lvl=3,mspd*=1.1625)"
+      ],
+      "before": {
+        "hp": 450,
+        "g_hp": 235.3297,
+        "atk": 40,
+        "g_atk": 3.7567,
+        "def": 11,
+        "g_def": 1.083,
+        "move_speed": 408.3652,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 450,
+        "g_hp": 235.3297,
+        "atk": 40,
+        "g_atk": 3.7567,
+        "def": 11,
+        "g_def": 1.083,
+        "move_speed": 474.7245,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a6_awakened_ent_protector",
+      "applied": [
+        "defense_buff(lvl=3,def*=1.1,+0.0)",
+        "regeneration(lvl=3,regen10s+=0.15)"
+      ],
+      "before": {
+        "hp": 680,
+        "g_hp": 659.491,
+        "atk": 22,
+        "g_atk": 9.7818,
+        "def": 24,
+        "g_def": 13.3007,
+        "move_speed": 198.4438,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 680,
+        "g_hp": 659.491,
+        "atk": 22,
+        "g_atk": 9.7818,
+        "def": 26.4,
+        "g_def": 14.6308,
+        "move_speed": 198.4438,
+        "regen_10s": 0.1,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a6_awakened_flame_imp",
+      "applied": [
+        "defense_buff(lvl=3,def*=1.1,+0.0)",
+        "haste(lvl=3,mspd*=1.225)"
+      ],
+      "before": {
+        "hp": 450,
+        "g_hp": 172.1054,
+        "atk": 40,
+        "g_atk": 12.6741,
+        "def": 11,
+        "g_def": 0.9566,
+        "move_speed": 180.9333,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 450,
+        "g_hp": 172.1054,
+        "atk": 40,
+        "g_atk": 12.6741,
+        "def": 12.1,
+        "g_def": 1.0523,
+        "move_speed": 221.6433,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a6_awakened_frost_knight",
+      "applied": [
+        "debuff_resistance(lvl=3,removed_no_stat_mul)"
+      ],
+      "before": {
+        "hp": 560,
+        "g_hp": 476.7097,
+        "atk": 30,
+        "g_atk": 7.1428,
+        "def": 16,
+        "g_def": 4.356,
+        "move_speed": 274.7733,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 560,
+        "g_hp": 476.7097,
+        "atk": 30,
+        "g_atk": 7.1428,
+        "def": 16,
+        "g_def": 4.356,
+        "move_speed": 274.7733,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a6_awakened_frost_lancer",
+      "applied": [
+        "debuff_resistance(lvl=3,removed_no_stat_mul)"
+      ],
+      "before": {
+        "hp": 450,
+        "g_hp": 238.6516,
+        "atk": 40,
+        "g_atk": 17.5422,
+        "def": 11,
+        "g_def": 1.3783,
+        "move_speed": 246.1588,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 450,
+        "g_hp": 238.6516,
+        "atk": 40,
+        "g_atk": 17.5422,
+        "def": 11,
+        "g_def": 1.3783,
+        "move_speed": 246.1588,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a6_awakened_granite_colossus",
+      "applied": [
+        "max_hp_buff(lvl=3,hp*=1.15)",
+        "regeneration(lvl=3,regen10s+=0.05)"
+      ],
+      "before": {
+        "hp": 680,
+        "g_hp": 772.3714,
+        "atk": 22,
+        "g_atk": 11.4856,
+        "def": 24,
+        "g_def": 15.5898,
+        "move_speed": 231.4653,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 782.0,
+        "g_hp": 888.2271,
+        "atk": 22,
+        "g_atk": 11.4856,
+        "def": 24,
+        "g_def": 15.5898,
+        "move_speed": 231.4653,
+        "regen_10s": 0.05,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a6_awakened_iron_crossbowman",
+      "applied": [
+        "defense_buff(lvl=3,def*=1.12,+0.0)",
+        "pierce_guard(lvl=3,hp*=1.05,def*=1.08)"
+      ],
+      "before": {
+        "hp": 400,
+        "g_hp": 249.1771,
+        "atk": 45,
+        "g_atk": 7.8185,
+        "def": 10,
+        "g_def": 5.8486,
+        "move_speed": 188.7842,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 420.0,
+        "g_hp": 261.636,
+        "atk": 45,
+        "g_atk": 7.8185,
+        "def": 12.096,
+        "g_def": 7.0745,
+        "move_speed": 188.7842,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a6_awakened_lava_brute",
+      "applied": [
+        "defense_buff(lvl=3,def*=1.3,+0.0)",
+        "haste(lvl=3,mspd*=1.0525)"
+      ],
+      "before": {
+        "hp": 680,
+        "g_hp": 562.7139,
+        "atk": 22,
+        "g_atk": 8.3212,
+        "def": 24,
+        "g_def": 11.3378,
+        "move_speed": 170.1333,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 680,
+        "g_hp": 562.7139,
+        "atk": 22,
+        "g_atk": 8.3212,
+        "def": 31.2,
+        "g_def": 14.7391,
+        "move_speed": 179.0653,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a6_awakened_pyromancer",
+      "applied": [
+        "haste(lvl=3,mspd*=1.0525)"
+      ],
+      "before": {
+        "hp": 400,
+        "g_hp": 229.8968,
+        "atk": 45,
+        "g_atk": 7.1701,
+        "def": 10,
+        "g_def": 5.401,
+        "move_speed": 174.8,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 400,
+        "g_hp": 229.8968,
+        "atk": 45,
+        "g_atk": 7.1701,
+        "def": 10,
+        "g_def": 5.401,
+        "move_speed": 183.977,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a6_awakened_seismic_shaman",
+      "applied": [
+        "defense_buff(lvl=3,def*=1.12,+0.0)"
+      ],
+      "before": {
+        "hp": 400,
+        "g_hp": 292.4887,
+        "atk": 45,
+        "g_atk": 9.2749,
+        "def": 10,
+        "g_def": 6.8538,
+        "move_speed": 220.1983,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 400,
+        "g_hp": 292.4887,
+        "atk": 45,
+        "g_atk": 9.2749,
+        "def": 11.2,
+        "g_def": 7.6763,
+        "move_speed": 220.1983,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a6_awakened_shield_sentinel",
+      "applied": [
+        "damage_reflect(lvl=3,hp*=1.05,def*=1.05)",
+        "defense_buff(lvl=3,def*=1.12,+0.0)"
+      ],
+      "before": {
+        "hp": 680,
+        "g_hp": 713.7605,
+        "atk": 22,
+        "g_atk": 10.601,
+        "def": 24,
+        "g_def": 14.4012,
+        "move_speed": 214.3197,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 714.0,
+        "g_hp": 749.4485,
+        "atk": 22,
+        "g_atk": 10.601,
+        "def": 28.224,
+        "g_def": 16.9358,
+        "move_speed": 214.3197,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a6_awakened_snow_mage",
+      "applied": [
+        "debuff_resistance(lvl=3,removed_no_stat_mul)"
+      ],
+      "before": {
+        "hp": 400,
+        "g_hp": 249.1771,
+        "atk": 45,
+        "g_atk": 7.8185,
+        "def": 10,
+        "g_def": 5.8486,
+        "move_speed": 188.7842,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 400,
+        "g_hp": 249.1771,
+        "atk": 45,
+        "g_atk": 7.8185,
+        "def": 10,
+        "g_def": 5.8486,
+        "move_speed": 188.7842,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a6_awakened_spore_crawler",
+      "applied": [
+        "damage_reflect(lvl=3,hp*=1.05,def*=1.05)",
+        "regeneration(lvl=3,regen10s+=0.04)"
+      ],
+      "before": {
+        "hp": 450,
+        "g_hp": 202.8231,
+        "atk": 40,
+        "g_atk": 14.9211,
+        "def": 11,
+        "g_def": 1.1511,
+        "move_speed": 211.0412,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 472.5,
+        "g_hp": 212.9643,
+        "atk": 40,
+        "g_atk": 14.9211,
+        "def": 11.55,
+        "g_def": 1.2087,
+        "move_speed": 211.0412,
+        "regen_10s": 0.04,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a6_awakened_steam_automaton",
+      "applied": [
+        "debuff_resistance(lvl=3,removed_no_stat_mul)",
+        "defense_buff(lvl=3,def*=1.12,+0.0)"
+      ],
+      "before": {
+        "hp": 560,
+        "g_hp": 216.9954,
+        "atk": 30,
+        "g_atk": 16.3881,
+        "def": 16,
+        "g_def": 1.166,
+        "move_speed": 227.9247,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 560,
+        "g_hp": 216.9954,
+        "atk": 30,
+        "g_atk": 16.3881,
+        "def": 17.92,
+        "g_def": 1.3059,
+        "move_speed": 227.9247,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a6_awakened_thorn_spitter",
+      "applied": [
+        "regeneration(lvl=3,regen10s+=0.04)"
+      ],
+      "before": {
+        "hp": 400,
+        "g_hp": 229.8968,
+        "atk": 45,
+        "g_atk": 7.1701,
+        "def": 10,
+        "g_def": 5.401,
+        "move_speed": 174.8,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 400,
+        "g_hp": 229.8968,
+        "atk": 45,
+        "g_atk": 7.1701,
+        "def": 10,
+        "g_def": 5.401,
+        "move_speed": 174.8,
+        "regen_10s": 0.04,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a6_frost_knight",
+      "applied": [
+        "debuff_resistance(lvl=1,removed_no_stat_mul)"
+      ],
+      "before": {
+        "hp": 560,
+        "g_hp": 257.9311,
+        "atk": 30,
+        "g_atk": 6.2619,
+        "def": 16,
+        "g_def": 3.3369,
+        "move_speed": 238.9333,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 560,
+        "g_hp": 257.9311,
+        "atk": 30,
+        "g_atk": 6.2619,
+        "def": 16,
+        "g_def": 3.3369,
+        "move_speed": 238.9333,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a6_frost_lancer",
+      "applied": [
+        "debuff_resistance(lvl=1,removed_no_stat_mul)"
+      ],
+      "before": {
+        "hp": 450,
+        "g_hp": 127.0337,
+        "atk": 40,
+        "g_atk": 15.4578,
+        "def": 11,
+        "g_def": 1.0313,
+        "move_speed": 214.0512,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 450,
+        "g_hp": 127.0337,
+        "atk": 40,
+        "g_atk": 15.4578,
+        "def": 11,
+        "g_def": 1.0313,
+        "move_speed": 214.0512,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a6_primordial_wraith",
+      "applied": [
+        "debuff_resistance(lvl=3,removed_no_stat_mul)"
+      ],
+      "before": {
+        "hp": 720,
+        "g_hp": 925.9868,
+        "atk": 42,
+        "g_atk": 13.8386,
+        "def": 20,
+        "g_def": 3.0968,
+        "move_speed": 14.3111,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 720,
+        "g_hp": 925.9868,
+        "atk": 42,
+        "g_atk": 13.8386,
+        "def": 20,
+        "g_def": 3.0968,
+        "move_speed": 14.3111,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a7_arc7_bach_ho_yeu_vuong",
+      "applied": [
+        "beast_bloodline(lvl=3,atk*=1.105,mspd*=1.045)",
+        "debuff_resistance(lvl=3,removed_no_stat_mul)"
+      ],
+      "before": {
+        "hp": 920,
+        "g_hp": 878.0571,
+        "atk": 55,
+        "g_atk": 20.7572,
+        "def": 28,
+        "g_def": 4.2188,
+        "move_speed": 40.8889,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 920,
+        "g_hp": 878.0571,
+        "atk": 60.775,
+        "g_atk": 22.9367,
+        "def": 28,
+        "g_def": 4.2188,
+        "move_speed": 42.7289,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a7_arc7_chu_tuoc_nu_vuong",
+      "applied": [
+        "beast_bloodline(lvl=3,atk*=1.105,mspd*=1.045)",
+        "debuff_resistance(lvl=3,removed_no_stat_mul)"
+      ],
+      "before": {
+        "hp": 920,
+        "g_hp": 891.7171,
+        "atk": 55,
+        "g_atk": 22.2486,
+        "def": 28,
+        "g_def": 4.1657,
+        "move_speed": 30.6667,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 920,
+        "g_hp": 891.7171,
+        "atk": 60.775,
+        "g_atk": 24.5847,
+        "def": 28,
+        "g_def": 4.1657,
+        "move_speed": 32.0467,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a7_arc7_co_giap_long_te",
+      "applied": [
+        "beast_bloodline(lvl=3,atk*=1.105,mspd*=1.045)",
+        "debuff_resistance(lvl=3,removed_no_stat_mul)"
+      ],
+      "before": {
+        "hp": 820,
+        "g_hp": 817.808,
+        "atk": 28,
+        "g_atk": 11.838,
+        "def": 32,
+        "g_def": 16.4628,
+        "move_speed": 227.257,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 820,
+        "g_hp": 817.808,
+        "atk": 30.94,
+        "g_atk": 13.081,
+        "def": 32,
+        "g_def": 16.4628,
+        "move_speed": 237.4836,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a7_arc7_doc_tich_man_ngac",
+      "applied": [
+        "beast_bloodline(lvl=3,atk*=1.105,mspd*=1.045)",
+        "debuff_resistance(lvl=3,removed_no_stat_mul)"
+      ],
+      "before": {
+        "hp": 500,
+        "g_hp": 164.0472,
+        "atk": 56,
+        "g_atk": 7.9562,
+        "def": 13,
+        "g_def": 5.1761,
+        "move_speed": 177.2932,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 500,
+        "g_hp": 164.0472,
+        "atk": 61.88,
+        "g_atk": 8.7916,
+        "def": 13,
+        "g_def": 5.1761,
+        "move_speed": 185.2714,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a7_arc7_huyen_lan_long_bao",
+      "applied": [
+        "beast_bloodline(lvl=3,atk*=1.105,mspd*=1.045)",
+        "debuff_resistance(lvl=3,removed_no_stat_mul)"
+      ],
+      "before": {
+        "hp": 550,
+        "g_hp": 156.3583,
+        "atk": 50,
+        "g_atk": 18.0714,
+        "def": 15,
+        "g_def": 1.1502,
+        "move_speed": 231.1755,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 550,
+        "g_hp": 156.3583,
+        "atk": 55.25,
+        "g_atk": 19.9689,
+        "def": 15,
+        "g_def": 1.1502,
+        "move_speed": 241.5784,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a7_arc7_huyet_man_cuong_su",
+      "applied": [
+        "beast_bloodline(lvl=3,atk*=1.105,mspd*=1.045)",
+        "debuff_resistance(lvl=3,removed_no_stat_mul)"
+      ],
+      "before": {
+        "hp": 550,
+        "g_hp": 170.1244,
+        "atk": 50,
+        "g_atk": 19.5986,
+        "def": 15,
+        "g_def": 1.2644,
+        "move_speed": 249.6697,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 550,
+        "g_hp": 170.1244,
+        "atk": 55.25,
+        "g_atk": 21.6565,
+        "def": 15,
+        "g_def": 1.2644,
+        "move_speed": 260.9048,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a7_arc7_loi_trao_hung_bi",
+      "applied": [
+        "beast_bloodline(lvl=3,atk*=1.105,mspd*=1.045)",
+        "debuff_resistance(lvl=3,removed_no_stat_mul)"
+      ],
+      "before": {
+        "hp": 680,
+        "g_hp": 317.844,
+        "atk": 38,
+        "g_atk": 7.2961,
+        "def": 22,
+        "g_def": 3.7771,
+        "move_speed": 258.0482,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 680,
+        "g_hp": 317.844,
+        "atk": 41.99,
+        "g_atk": 8.0622,
+        "def": 22,
+        "g_def": 3.7771,
+        "move_speed": 269.6604,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a7_arc7_man_cot_toan_nghe",
+      "applied": [
+        "beast_bloodline(lvl=3,atk*=1.105,mspd*=1.045)",
+        "debuff_resistance(lvl=3,removed_no_stat_mul)"
+      ],
+      "before": {
+        "hp": 500,
+        "g_hp": 178.3147,
+        "atk": 56,
+        "g_atk": 8.6833,
+        "def": 13,
+        "g_def": 5.6092,
+        "move_speed": 191.4768,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 500,
+        "g_hp": 178.3147,
+        "atk": 61.88,
+        "g_atk": 9.595,
+        "def": 13,
+        "g_def": 5.6092,
+        "move_speed": 200.0933,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "a7_arc7_pha_son_cu_vien",
+      "applied": [
+        "beast_bloodline(lvl=3,atk*=1.105,mspd*=1.045)",
+        "debuff_resistance(lvl=3,removed_no_stat_mul)"
+      ],
+      "before": {
+        "hp": 680,
+        "g_hp": 344.8263,
+        "atk": 38,
+        "g_atk": 7.9418,
+        "def": 22,
+        "g_def": 4.1114,
+        "move_speed": 278.6922,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 680,
+        "g_hp": 344.8263,
+        "atk": 41.99,
+        "g_atk": 8.7757,
+        "def": 22,
+        "g_def": 4.1114,
+        "move_speed": 291.2333,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "arc10_phe_gioi_ma_hoang",
+      "applied": [
+        "boss_elemental_resistance(lvl=3,elem_res+=40.0)"
+      ],
+      "before": {
+        "hp": 920,
+        "g_hp": 3369.2289,
+        "atk": 55,
+        "g_atk": 28.7832,
+        "def": 28,
+        "g_def": 7.2233,
+        "move_speed": 115,
+        "regen_10s": 0,
+        "elem_res": 2
+      },
+      "after": {
+        "hp": 920,
+        "g_hp": 3369.2289,
+        "atk": 55,
+        "g_atk": 28.7832,
+        "def": 28,
+        "g_def": 7.2233,
+        "move_speed": 115,
+        "regen_10s": 0,
+        "elem_res": 42.0
+      }
+    },
+    {
+      "species_id": "arc10_thien_khong_ma_long",
+      "applied": [
+        "boss_elemental_resistance(lvl=3,elem_res+=40.0)"
+      ],
+      "before": {
+        "hp": 920,
+        "g_hp": 2590.9379,
+        "atk": 55,
+        "g_atk": 24.4458,
+        "def": 28,
+        "g_def": 6.0157,
+        "move_speed": 140.5556,
+        "regen_10s": 0,
+        "elem_res": 2
+      },
+      "after": {
+        "hp": 920,
+        "g_hp": 2590.9379,
+        "atk": 55,
+        "g_atk": 24.4458,
+        "def": 28,
+        "g_def": 6.0157,
+        "move_speed": 140.5556,
+        "regen_10s": 0,
+        "elem_res": 42.0
+      }
+    },
+    {
+      "species_id": "arc9_phe_gioi_ma_hoang",
+      "applied": [
+        "boss_elemental_resistance(lvl=2,elem_res+=30.0)"
+      ],
+      "before": {
+        "hp": 920,
+        "g_hp": 2685.8016,
+        "atk": 55,
+        "g_atk": 25.3702,
+        "def": 28,
+        "g_def": 5.8268,
+        "move_speed": 115,
+        "regen_10s": 0,
+        "elem_res": 2
+      },
+      "after": {
+        "hp": 920,
+        "g_hp": 2685.8016,
+        "atk": 55,
+        "g_atk": 25.3702,
+        "def": 28,
+        "g_def": 5.8268,
+        "move_speed": 115,
+        "regen_10s": 0,
+        "elem_res": 32.0
+      }
+    },
+    {
+      "species_id": "arc9_thien_khong_ma_long",
+      "applied": [
+        "boss_elemental_resistance(lvl=2,elem_res+=30.0)"
+      ],
+      "before": {
+        "hp": 920,
+        "g_hp": 2061.9252,
+        "atk": 55,
+        "g_atk": 21.4795,
+        "def": 28,
+        "g_def": 4.8268,
+        "move_speed": 140.5556,
+        "regen_10s": 0,
+        "elem_res": 2
+      },
+      "after": {
+        "hp": 920,
+        "g_hp": 2061.9252,
+        "atk": 55,
+        "g_atk": 21.4795,
+        "def": 28,
+        "g_def": 4.8268,
+        "move_speed": 140.5556,
+        "regen_10s": 0,
+        "elem_res": 32.0
+      }
+    },
+    {
+      "species_id": "armored_rhino",
+      "applied": [
+        "beast_bloodline(lvl=1,atk*=1.105,mspd*=1.045)",
+        "debuff_resistance(lvl=1,removed_no_stat_mul)"
+      ],
+      "before": {
+        "hp": 550,
+        "g_hp": 294.5612,
+        "atk": 18,
+        "g_atk": 9.7806,
+        "def": 18,
+        "g_def": 10.9218,
+        "move_speed": 65.3333,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 550,
+        "g_hp": 294.5612,
+        "atk": 19.89,
+        "g_atk": 10.8076,
+        "def": 18,
+        "g_def": 10.9218,
+        "move_speed": 68.2733,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "blood_lion",
+      "applied": [
+        "beast_bloodline(lvl=1,atk*=1.105,mspd*=1.045)",
+        "debuff_resistance(lvl=1,removed_no_stat_mul)"
+      ],
+      "before": {
+        "hp": 450,
+        "g_hp": 148.6057,
+        "atk": 24,
+        "g_atk": 11.6769,
+        "def": 12,
+        "g_def": 2.5494,
+        "move_speed": 85.3333,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 450,
+        "g_hp": 148.6057,
+        "atk": 26.52,
+        "g_atk": 12.903,
+        "def": 12,
+        "g_def": 2.5494,
+        "move_speed": 89.1733,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "bone_beast",
+      "applied": [
+        "beast_bloodline(lvl=1,atk*=1.105,mspd*=1.045)",
+        "debuff_resistance(lvl=1,removed_no_stat_mul)"
+      ],
+      "before": {
+        "hp": 320,
+        "g_hp": 88.9611,
+        "atk": 36,
+        "g_atk": 15.4697,
+        "def": 7,
+        "g_def": 1.0355,
+        "move_speed": 65.3333,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 320,
+        "g_hp": 88.9611,
+        "atk": 39.78,
+        "g_atk": 17.094,
+        "def": 7,
+        "g_def": 1.0355,
+        "move_speed": 68.2733,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "ma_linh_ha",
+      "applied": [
+        "haste(lvl=2,mspd*=1.18)"
+      ],
+      "before": {
+        "hp": 680,
+        "g_hp": 226.8598,
+        "atk": 38,
+        "g_atk": 8.0921,
+        "def": 22,
+        "g_def": 3.67,
+        "move_speed": 287.0532,
+        "regen_10s": 0,
+        "elem_res": 2
+      },
+      "after": {
+        "hp": 680,
+        "g_hp": 226.8598,
+        "atk": 38,
+        "g_atk": 8.0921,
+        "def": 22,
+        "g_def": 3.67,
+        "move_speed": 338.7228,
+        "regen_10s": 0,
+        "elem_res": 2
+      }
+    },
+    {
+      "species_id": "ma_linh_thuong",
+      "applied": [
+        "regeneration(lvl=2,regen10s+=0.06)"
+      ],
+      "before": {
+        "hp": 500,
+        "g_hp": 273.4688,
+        "atk": 56,
+        "g_atk": 9.3537,
+        "def": 13,
+        "g_def": 4.8739,
+        "move_speed": 197.2213,
+        "regen_10s": 0,
+        "elem_res": 2
+      },
+      "after": {
+        "hp": 500,
+        "g_hp": 273.4688,
+        "atk": 56,
+        "g_atk": 9.3537,
+        "def": 13,
+        "g_def": 4.8739,
+        "move_speed": 197.2213,
+        "regen_10s": 0.06,
+        "elem_res": 2
+      }
+    },
+    {
+      "species_id": "ma_linh_trung",
+      "applied": [
+        "damage_reflect(lvl=1,hp*=1.05,def*=1.05)",
+        "debuff_resistance(lvl=2,removed_no_stat_mul)"
+      ],
+      "before": {
+        "hp": 680,
+        "g_hp": 338.4427,
+        "atk": 38,
+        "g_atk": 8.5939,
+        "def": 22,
+        "g_def": 3.9114,
+        "move_speed": 287.0532,
+        "regen_10s": 0,
+        "elem_res": 2
+      },
+      "after": {
+        "hp": 714.0,
+        "g_hp": 355.3648,
+        "atk": 38,
+        "g_atk": 8.5939,
+        "def": 23.1,
+        "g_def": 4.107,
+        "move_speed": 287.0532,
+        "regen_10s": 0,
+        "elem_res": 2
+      }
+    },
+    {
+      "species_id": "ma_quan",
+      "applied": [
+        "boss_elemental_resistance(lvl=1,elem_res+=25.0)",
+        "debuff_resistance(lvl=2,removed_no_stat_mul)"
+      ],
+      "before": {
+        "hp": 920,
+        "g_hp": 1241.0744,
+        "atk": 55,
+        "g_atk": 20.9191,
+        "def": 28,
+        "g_def": 3.8526,
+        "move_speed": 61.3333,
+        "regen_10s": 0,
+        "elem_res": 2
+      },
+      "after": {
+        "hp": 920,
+        "g_hp": 1241.0744,
+        "atk": 55,
+        "g_atk": 20.9191,
+        "def": 28,
+        "g_def": 3.8526,
+        "move_speed": 61.3333,
+        "regen_10s": 0,
+        "elem_res": 27.0
+      }
+    },
+    {
+      "species_id": "ma_thong_linh",
+      "applied": [
+        "max_hp_buff(lvl=2,hp*=1.15)",
+        "regeneration(lvl=1,regen10s+=0.08)"
+      ],
+      "before": {
+        "hp": 680,
+        "g_hp": 539.292,
+        "atk": 38,
+        "g_atk": 10.2039,
+        "def": 22,
+        "g_def": 4.2847,
+        "move_speed": 287.0532,
+        "regen_10s": 0,
+        "elem_res": 2
+      },
+      "after": {
+        "hp": 782.0,
+        "g_hp": 620.1858,
+        "atk": 38,
+        "g_atk": 10.2039,
+        "def": 22,
+        "g_def": 4.2847,
+        "move_speed": 287.0532,
+        "regen_10s": 0.08,
+        "elem_res": 2
+      }
+    },
+    {
+      "species_id": "ma_tuong",
+      "applied": [
+        "defense_buff(lvl=2,def*=1.35,+0.0)",
+        "max_hp_buff(lvl=1,hp*=1.25)"
+      ],
+      "before": {
+        "hp": 820,
+        "g_hp": 861.3455,
+        "atk": 28,
+        "g_atk": 12.1091,
+        "def": 32,
+        "g_def": 14.2653,
+        "move_speed": 234.0748,
+        "regen_10s": 0,
+        "elem_res": 2
+      },
+      "after": {
+        "hp": 1025.0,
+        "g_hp": 1076.6819,
+        "atk": 28,
+        "g_atk": 12.1091,
+        "def": 43.2,
+        "g_def": 19.2582,
+        "move_speed": 234.0748,
+        "regen_10s": 0,
+        "elem_res": 2
+      }
+    },
+    {
+      "species_id": "ma_vuong",
+      "applied": [
+        "boss_elemental_resistance(lvl=1,elem_res+=25.0)",
+        "defense_buff(lvl=2,def*=1.35,+0.0)"
+      ],
+      "before": {
+        "hp": 920,
+        "g_hp": 1491.3261,
+        "atk": 55,
+        "g_atk": 21.4252,
+        "def": 28,
+        "g_def": 4.7855,
+        "move_speed": 53.6667,
+        "regen_10s": 0,
+        "elem_res": 2
+      },
+      "after": {
+        "hp": 920,
+        "g_hp": 1491.3261,
+        "atk": 55,
+        "g_atk": 21.4252,
+        "def": 37.8,
+        "g_def": 6.4604,
+        "move_speed": 53.6667,
+        "regen_10s": 0,
+        "elem_res": 27.0
+      }
+    },
+    {
+      "species_id": "shadow_leopard",
+      "applied": [
+        "beast_bloodline(lvl=1,atk*=1.105,mspd*=1.045)",
+        "debuff_resistance(lvl=1,removed_no_stat_mul)"
+      ],
+      "before": {
+        "hp": 360,
+        "g_hp": 135.1467,
+        "atk": 32,
+        "g_atk": 11.9326,
+        "def": 8,
+        "g_def": 2.2157,
+        "move_speed": 93.3333,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 360,
+        "g_hp": 135.1467,
+        "atk": 35.36,
+        "g_atk": 13.1855,
+        "def": 8,
+        "g_def": 2.2157,
+        "move_speed": 97.5333,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "stone_ape",
+      "applied": [
+        "beast_bloodline(lvl=1,atk*=1.105,mspd*=1.045)",
+        "debuff_resistance(lvl=1,removed_no_stat_mul)"
+      ],
+      "before": {
+        "hp": 450,
+        "g_hp": 168.9334,
+        "atk": 24,
+        "g_atk": 10.3132,
+        "def": 12,
+        "g_def": 2.8075,
+        "move_speed": 77.3333,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 450,
+        "g_hp": 168.9334,
+        "atk": 26.52,
+        "g_atk": 11.3961,
+        "def": 12,
+        "g_def": 2.8075,
+        "move_speed": 80.8133,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "thunder_bear",
+      "applied": [
+        "beast_bloodline(lvl=1,atk*=1.105,mspd*=1.045)",
+        "debuff_resistance(lvl=1,removed_no_stat_mul)"
+      ],
+      "before": {
+        "hp": 450,
+        "g_hp": 189.2612,
+        "atk": 24,
+        "g_atk": 11.6769,
+        "def": 12,
+        "g_def": 3.3237,
+        "move_speed": 77.3333,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 450,
+        "g_hp": 189.2612,
+        "atk": 26.52,
+        "g_atk": 12.903,
+        "def": 12,
+        "g_def": 3.3237,
+        "move_speed": 80.8133,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "tiger_king",
+      "applied": [
+        "beast_bloodline(lvl=1,atk*=1.105,mspd*=1.045)",
+        "debuff_resistance(lvl=1,removed_no_stat_mul)"
+      ],
+      "before": {
+        "hp": 550,
+        "g_hp": 324.0616,
+        "atk": 32,
+        "g_atk": 14.5978,
+        "def": 14,
+        "g_def": 2.3193,
+        "move_speed": 30.6667,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 550,
+        "g_hp": 324.0616,
+        "atk": 35.36,
+        "g_atk": 16.1306,
+        "def": 14,
+        "g_def": 2.3193,
+        "move_speed": 32.0467,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    },
+    {
+      "species_id": "venom_croc",
+      "applied": [
+        "beast_bloodline(lvl=1,atk*=1.105,mspd*=1.045)",
+        "debuff_resistance(lvl=1,removed_no_stat_mul)"
+      ],
+      "before": {
+        "hp": 320,
+        "g_hp": 76.7646,
+        "atk": 36,
+        "g_atk": 14.1059,
+        "def": 7,
+        "g_def": 0.7774,
+        "move_speed": 65.3333,
+        "regen_10s": 0,
+        "elem_res": 0
+      },
+      "after": {
+        "hp": 320,
+        "g_hp": 76.7646,
+        "atk": 39.78,
+        "g_atk": 15.587,
+        "def": 7,
+        "g_def": 0.7774,
+        "move_speed": 68.2733,
+        "regen_10s": 0,
+        "elem_res": 0
+      }
+    }
+  ],
+  "arc7_templates_created": [
+    "arc7_tpl_co_giap_long_te_21547ff9",
+    "arc7_tpl_co_giap_long_te_2d7e8eee",
+    "arc7_tpl_co_giap_long_te_c185ca8d",
+    "arc7_tpl_doc_tich_man_ngac_6da001c2",
+    "arc7_tpl_doc_tich_man_ngac_77728818",
+    "arc7_tpl_doc_tich_man_ngac_d6bf69df",
+    "arc7_tpl_huyen_lan_long_bao_025d74a3",
+    "arc7_tpl_huyen_lan_long_bao_a11b4709",
+    "arc7_tpl_huyen_lan_long_bao_cab673fb",
+    "arc7_tpl_huyet_man_cuong_su_4b113f5b",
+    "arc7_tpl_huyet_man_cuong_su_5abd7006",
+    "arc7_tpl_huyet_man_cuong_su_74a8f5da",
+    "arc7_tpl_loi_trao_hung_bi_059ee58b",
+    "arc7_tpl_loi_trao_hung_bi_43a11aa7",
+    "arc7_tpl_loi_trao_hung_bi_59cee408",
+    "arc7_tpl_man_cot_toan_nghe_7b36367e",
+    "arc7_tpl_man_cot_toan_nghe_8a25f0c2",
+    "arc7_tpl_man_cot_toan_nghe_d68751c0",
+    "arc7_tpl_pha_son_cu_vien_06fbd14c",
+    "arc7_tpl_pha_son_cu_vien_a5a657ef",
+    "arc7_tpl_pha_son_cu_vien_cd271f4a"
+  ],
+  "stats": {
+    "atlas_before": 350,
+    "atlas_after": 294,
+    "fw_bytes_before": 1395546,
+    "fw_bytes_after": 1277006,
+    "waves_updated": 994,
+    "ese_updated": 6606,
+    "wave_refs_removed": 98833,
+    "ese_refs_removed": 98833,
+    "esb_refs_removed": 140,
+    "tpl_refs_removed": 735,
+    "stage_7_10_bytes_after": 125727,
+    "stage_7_10_templates": 21
+  }
+}

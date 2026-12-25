@@ -156,10 +156,10 @@
     },
     {
       "id": "C277_LOG_SANITY_QUERY",
-      "version": "1.191.0",
-      "status": "IN_PROGRESS",
+      "version": "2.0.0",
+      "status": "ACTIVE",
       "contract_file": "docs/contracts/C277_LOG_SANITY_QUERY.md",
-      "updated_at": "2026-12-22"
+      "updated_at": "2026-12-25"
     },
     {
       "id": "C276_CONTROLLED_DB_FAILBACK",
