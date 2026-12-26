@@ -317,6 +317,7 @@ function buildStoreConfigs(nk: nkruntime.Nakama): any {
         ui.id = String(row.pack_id);
         ui.active = row.active === true;
         ui.fulfillment_type = String(row.fulfillment_type);
+        ui.unique_purchase = row.unique_purchase === true;
         ui.rewards = rewards;
         if (String(row.tab_id) === "first_topup") {
             ui.grant_lines = rewards;

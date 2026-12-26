@@ -635,6 +635,9 @@ function hdBattleSnapshot(
 	const kit = bundle.kits.find((k) => k.hero_id === heroId);
 	if (!lvlRow || !kit) return {};
 	const affinity = hdElementAffinity(profile, kit.element);
+	const t1 = hdObj(hdObj(kit.tier_effects).tier_1);
+	const kitPulse = hdNum(t1.pulse_interval_sec, 0);
+	const resolvedPulse = kitPulse >= 0.2 && kitPulse <= 10.0 ? kitPulse : bundle.config.pulse_interval_sec;
 	return {
 		version: bundle.config.version,
 		hero_id: heroId,
@@ -647,7 +650,7 @@ function hdBattleSnapshot(
 		domain_amp_pct: lvlRow.domain_amp_pct,
 		element_affinity: affinity,
 		effective_domain_amp_pct: hdComputeEffectiveDomainAmp(lvlRow.domain_amp_pct, affinity),
-		pulse_interval_sec: bundle.config.pulse_interval_sec,
+		pulse_interval_sec: resolvedPulse,
 		self_stats: hdComputeSelfStats(bundle, heroId, entry.level),
 		tier_effects: kit.tier_effects,
 	};

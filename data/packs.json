@@ -80,7 +80,7 @@
         "product_id": "remove_ads_permanent",
         "active": true,
         "unique_purchase": true,
-        "fulfillment_type": "non_consumable",
+        "fulfillment_type": "consumable",
         "rewards": [
           { "reward_type": "entitlement", "reward_id": "no_ads_seconds", "quantity": 3153600000 }
         ],
@@ -125,7 +125,7 @@
         "product_id": "monthly_card",
         "active": false,
         "unique_purchase": true,
-        "fulfillment_type": "non_consumable",
+        "fulfillment_type": "consumable",
         "rewards": [
           { "reward_type": "currency", "reward_id": "gems", "quantity": 300 },
           { "reward_type": "entitlement", "reward_id": "monthly_card_days", "quantity": 30 }
@@ -167,7 +167,7 @@
         "product_id": "weekly_card",
         "active": false,
         "unique_purchase": true,
-        "fulfillment_type": "non_consumable",
+        "fulfillment_type": "consumable",
         "rewards": [
           { "reward_type": "currency", "reward_id": "gems", "quantity": 100 },
           { "reward_type": "entitlement", "reward_id": "weekly_card_days", "quantity": 7 }

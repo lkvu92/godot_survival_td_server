@@ -1548,6 +1548,7 @@ const seedCompileRequest: nkruntime.RpcFunction = (
                         checks.push(`IF NOT EXISTS(SELECT 1 FROM ${refTable} WHERE id=${seedSqlLiteral(reward.reward_id)}) THEN RAISE EXCEPTION 'Store reward reference missing at commit'; END IF`);
                     }
                 }
+                const normalizedUi = { ...row, fulfillment_type: "consumable" };
                 write(`
                     INSERT INTO game_store_products
                         (product_id, pack_id, tab_id, display_name, description, badge,
@@ -1568,9 +1569,9 @@ const seedCompileRequest: nkruntime.RpcFunction = (
                     row.product_id, row.id, row.tab_id || "", row.name || row.title || row.id,
                     row.desc || row.subtitle || "", row.badge || "", row.icon_type || "pack",
                     row.icon_key || "", row.price || row.display_price || "", "inapp",
-                    row.fulfillment_type || "consumable", row.active === true,
+                    "consumable", row.active === true,
                     row.unique_purchase === true, Number(row.purchase_limit ?? 0),
-                    row.purchase_limit_period || "", JSON.stringify(row)
+                    row.purchase_limit_period || "", JSON.stringify(normalizedUi)
                 ]);
                 write("DELETE FROM game_store_product_rewards WHERE product_id = $1", [row.product_id]);
                 rewards.forEach((reward: any, index: number) => write(`

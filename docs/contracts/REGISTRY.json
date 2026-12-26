@@ -1,6 +1,13 @@
 {
   "contracts": [
     {
+      "id": "C369_HERO7_LINH_CO",
+      "version": "1.0.0",
+      "status": "ACTIVE",
+      "updated_at": "2026-12-26",
+      "contract_file": "docs/contracts/C369_HERO7_LINH_CO.md"
+    },
+    {
       "id": "C368_ITEM_SYNTHESIS",
       "version": "1.0.0",
       "status": "ACTIVE",

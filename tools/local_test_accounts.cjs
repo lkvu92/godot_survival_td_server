@@ -80,7 +80,17 @@ function prepare(){const ctx=runtime(),cache=new Map(),nk={sqlQuery:(text,args=[
   if(fresh){
    const ti=template.find(x=>x.collection==='player_inventory').value.items;const items=stackables.map(x=>({item_id:x.id,quantity:1000,acquired_at:new Date().toISOString()}));
    for(const row of talismans){const base=ti.find(x=>x.item_id===row.id&&x.category==='talisman');assert(base,'Missing complete template talisman '+row.id);const item=clone(base);item.instance_id='talisman_'+crypto.randomUUID();item.quantity=1;item.is_equipped=false;item.acquired_at=new Date().toISOString();items.push(item);}
-   const heroes=clone(template.find(x=>x.collection==='player_heroes').value.heroes);for(const hero of heroes){hero.level=Math.min(level,progression.persistent_leveling.max_hero_level);hero.exp=0;hero.next_level_exp=call(ctx,'progressionNextHeroExp',nk,hero.level);hero.current_attribute=call(ctx,'progressionHeroAttributes',nk,hero.hero_id,hero.level);assert(Object.keys(hero.current_attribute).length);}
+   const allHeroIds=query('SELECT id FROM game_heroes ORDER BY id').map(r=>r.id);
+   const tplHeroes=clone(template.find(x=>x.collection==='player_heroes').value.heroes);
+   const heroes=allHeroIds.map(hid=>{
+    const existing=tplHeroes.find(h=>h.hero_id===hid);
+    const h=existing?clone(existing):{hero_id:hid,owned:true,level:1,exp:0,next_level_exp:0,current_attribute:{}};
+    h.owned=true;h.level=Math.min(level,progression.persistent_leveling.max_hero_level);h.exp=0;
+    h.next_level_exp=call(ctx,'progressionNextHeroExp',nk,h.level);
+    h.current_attribute=call(ctx,'progressionHeroAttributes',nk,h.hero_id,h.level);
+    assert(Object.keys(h.current_attribute).length,'Missing attributes for '+hid);
+    return h;
+   });
    for(const [collection,value]of [['player_inventory',{items,_iap_reward_ids:[]}],['player_heroes',{heroes,_iap_reward_ids:[]}],['player_identity',{display_name:profile.display_name,name_changes_used:0}]]){const row=records.find(x=>x.collection===collection);assert(row);writes.push({user_id:user.id,collection,key:row.key,expected_version:row.version,value});}
   }
   summary.push({email:user.email,level:actual,exp:profile.exp,next_level_exp:profile.next_level_exp,new_account:fresh,clear_stages:eligible.length,clear_modes:eligible.length*3});

@@ -66,11 +66,14 @@ function createMonetizationTables(nk: nkruntime.Nakama, logger: nkruntime.Logger
     nk.sqlExec("CREATE UNIQUE INDEX IF NOT EXISTS purchase_orders_token_uq ON monetization_purchase_orders(purchase_token_hash) WHERE purchase_token_hash <> ''", []);
     nk.sqlExec(`
         CREATE TABLE IF NOT EXISTS player_monetization_entitlements (
-            user_id                 TEXT PRIMARY KEY,
+            user_id                 TEXT NOT NULL,
+            target_server_id        TEXT NOT NULL DEFAULT '',
+            target_generation       INT NOT NULL DEFAULT 0,
             no_ads_expires_at       TIMESTAMPTZ,
             source                  TEXT NOT NULL DEFAULT '',
             last_product_id         TEXT NOT NULL DEFAULT '',
-            updated_at              TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            updated_at              TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            PRIMARY KEY (user_id, target_server_id, target_generation)
         )
     `, []);
 
@@ -215,6 +218,57 @@ function createMonetizationTables(nk: nkruntime.Nakama, logger: nkruntime.Logger
           ALTER TABLE monetization_daily_fragment_rewards ADD PRIMARY KEY(user_id,target_server_id,target_generation,reward_date);
         END IF;
       END $scope$;
+      ALTER TABLE player_monetization_entitlements ADD COLUMN IF NOT EXISTS target_server_id TEXT NOT NULL DEFAULT '';
+      ALTER TABLE player_monetization_entitlements ADD COLUMN IF NOT EXISTS target_generation INT NOT NULL DEFAULT 0;
+      DO $ent_scope$ BEGIN
+        IF EXISTS (
+          SELECT 1 FROM pg_constraint
+          WHERE conrelid='player_monetization_entitlements'::regclass
+            AND contype='p'
+            AND pg_get_constraintdef(oid) NOT LIKE '%target_server_id%'
+        ) THEN
+          ALTER TABLE player_monetization_entitlements DROP CONSTRAINT player_monetization_entitlements_pkey;
+          ALTER TABLE player_monetization_entitlements ADD PRIMARY KEY (user_id, target_server_id, target_generation);
+          WITH scoped_totals AS (
+            SELECT
+              user_id,
+              target_server_id,
+              target_generation,
+              MIN(COALESCE(consumed_at, verified_at, created_at)) AS first_at,
+              SUM(granted_seconds) AS total_seconds,
+              MAX(COALESCE(consumed_at, verified_at, created_at)) AS last_at,
+              (ARRAY_AGG(product_id ORDER BY COALESCE(consumed_at, verified_at, created_at) DESC, id DESC))[1] AS last_product_id
+            FROM monetization_purchases
+            WHERE status <> 'voided' AND granted_seconds > 0 AND target_server_id <> ''
+            GROUP BY user_id, target_server_id, target_generation
+          )
+          INSERT INTO player_monetization_entitlements (user_id, target_server_id, target_generation, no_ads_expires_at, source, last_product_id, updated_at)
+          SELECT
+            s.user_id, s.target_server_id, s.target_generation,
+            LEAST(s.first_at + make_interval(secs => LEAST(s.total_seconds, 3153600000::BIGINT)::DOUBLE PRECISION), NOW() + INTERVAL '100 years'),
+            COALESCE(NULLIF(old.source, ''), 'google_play'),
+            s.last_product_id,
+            GREATEST(s.last_at, COALESCE(old.updated_at, s.last_at))
+          FROM scoped_totals s
+          LEFT JOIN player_monetization_entitlements old
+            ON old.user_id = s.user_id AND old.target_server_id = '' AND old.target_generation = 0
+          ON CONFLICT (user_id, target_server_id, target_generation) DO NOTHING;
+          DELETE FROM player_monetization_entitlements e
+          WHERE e.target_server_id = '' AND e.target_generation = 0
+            AND EXISTS (
+              SELECT 1 FROM player_monetization_entitlements s
+              WHERE s.user_id = e.user_id AND s.target_server_id <> ''
+            );
+        END IF;
+      END $ent_scope$;
+      UPDATE game_store_products
+      SET fulfillment_type = 'consumable',
+          ui = jsonb_set(COALESCE(ui, '{}'::jsonb), '{fulfillment_type}', '"consumable"'::jsonb, true),
+          updated_at = NOW()
+      WHERE fulfillment_type = 'non_consumable' OR COALESCE(ui->>'fulfillment_type', '') = 'non_consumable';
+      UPDATE monetization_purchase_orders
+      SET fulfillment_type = 'consumable', updated_at = NOW()
+      WHERE status = 'pending' AND fulfillment_type = 'non_consumable';
       CREATE TABLE IF NOT EXISTS server_financial_inbox(
         event_id TEXT PRIMARY KEY,event_type TEXT NOT NULL,user_id TEXT NOT NULL,target_server_id TEXT NOT NULL,target_generation INT NOT NULL,
         payload JSONB NOT NULL,status TEXT NOT NULL DEFAULT 'pending',reason TEXT NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());`,[]);
@@ -233,7 +287,8 @@ function createMonetizationTables(nk: nkruntime.Nakama, logger: nkruntime.Logger
             AND (value->>'expires_at_ms' IS NULL OR (value->>'expires_at_ms')::bigint > (EXTRACT(EPOCH FROM clock_timestamp())*1000)::bigint)
         ), entitlements AS (
           UPDATE player_monetization_entitlements e SET no_ads_expires_at=GREATEST(NOW(),e.no_ads_expires_at-(r.granted_seconds*INTERVAL '1 second')),
-            source='google_play_voided',updated_at=NOW() FROM revoked r WHERE e.user_id=r.user_id
+            source='google_play_voided',updated_at=NOW() FROM revoked r
+            WHERE e.user_id=r.user_id AND e.target_server_id=r.target_server_id AND e.target_generation=r.target_generation
         ), queued AS (
           INSERT INTO server_financial_inbox(event_id,event_type,user_id,target_server_id,target_generation,payload,reason)
           SELECT 'void:'||token,'store_void',user_id,target_server_id,target_generation,jsonb_build_object('purchase_id',id),'REVIEW_CONSUMABLE_REVOCATION'

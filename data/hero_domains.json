@@ -11,36 +11,306 @@
     "version": 1
   },
   "levels": [
-    { "level": 1,  "tier": 1, "stone_cost": 4,   "gold_cost": 20000,  "base_rate_pct": 100.0, "pity_step_pct": 100.0, "radius_px": 250, "domain_amp_pct": 2.0 },
-    { "level": 2,  "tier": 1, "stone_cost": 5,   "gold_cost": 23000,  "base_rate_pct": 100.0, "pity_step_pct": 100.0, "radius_px": 252, "domain_amp_pct": 3.0 },
-    { "level": 3,  "tier": 1, "stone_cost": 6,   "gold_cost": 26000,  "base_rate_pct": 100.0, "pity_step_pct": 100.0, "radius_px": 254, "domain_amp_pct": 4.0 },
-    { "level": 4,  "tier": 1, "stone_cost": 8,   "gold_cost": 30000,  "base_rate_pct": 90.0,  "pity_step_pct": 90.0,  "radius_px": 257, "domain_amp_pct": 5.0 },
-    { "level": 5,  "tier": 1, "stone_cost": 10,  "gold_cost": 34000,  "base_rate_pct": 90.0,  "pity_step_pct": 90.0,  "radius_px": 260, "domain_amp_pct": 6.0 },
-    { "level": 6,  "tier": 1, "stone_cost": 12,  "gold_cost": 38000,  "base_rate_pct": 90.0,  "pity_step_pct": 90.0,  "radius_px": 263, "domain_amp_pct": 8.0 },
-    { "level": 7,  "tier": 1, "stone_cost": 15,  "gold_cost": 44000,  "base_rate_pct": 80.0,  "pity_step_pct": 80.0,  "radius_px": 267, "domain_amp_pct": 10.0 },
-    { "level": 8,  "tier": 1, "stone_cost": 18,  "gold_cost": 50000,  "base_rate_pct": 80.0,  "pity_step_pct": 80.0,  "radius_px": 271, "domain_amp_pct": 12.0 },
-    { "level": 9,  "tier": 1, "stone_cost": 21,  "gold_cost": 56000,  "base_rate_pct": 80.0,  "pity_step_pct": 80.0,  "radius_px": 275, "domain_amp_pct": 14.0 },
-    { "level": 10, "tier": 1, "stone_cost": 25,  "gold_cost": 64000,  "base_rate_pct": 70.0,  "pity_step_pct": 70.0,  "radius_px": 280, "domain_amp_pct": 16.0 },
-    { "level": 11, "tier": 2, "stone_cost": 29,  "gold_cost": 72000,  "base_rate_pct": 70.0,  "pity_step_pct": 70.0,  "radius_px": 285, "domain_amp_pct": 18.0 },
-    { "level": 12, "tier": 2, "stone_cost": 33,  "gold_cost": 80000,  "base_rate_pct": 70.0,  "pity_step_pct": 70.0,  "radius_px": 290, "domain_amp_pct": 21.0 },
-    { "level": 13, "tier": 2, "stone_cost": 38,  "gold_cost": 91000,  "base_rate_pct": 60.0,  "pity_step_pct": 60.0,  "radius_px": 296, "domain_amp_pct": 24.0 },
-    { "level": 14, "tier": 2, "stone_cost": 43,  "gold_cost": 102000, "base_rate_pct": 60.0,  "pity_step_pct": 60.0,  "radius_px": 302, "domain_amp_pct": 27.0 },
-    { "level": 15, "tier": 2, "stone_cost": 48,  "gold_cost": 113000, "base_rate_pct": 60.0,  "pity_step_pct": 60.0,  "radius_px": 308, "domain_amp_pct": 30.0 },
-    { "level": 16, "tier": 2, "stone_cost": 54,  "gold_cost": 127000, "base_rate_pct": 50.0,  "pity_step_pct": 50.0,  "radius_px": 315, "domain_amp_pct": 33.0 },
-    { "level": 17, "tier": 2, "stone_cost": 60,  "gold_cost": 141000, "base_rate_pct": 50.0,  "pity_step_pct": 50.0,  "radius_px": 322, "domain_amp_pct": 36.0 },
-    { "level": 18, "tier": 2, "stone_cost": 66,  "gold_cost": 155000, "base_rate_pct": 50.0,  "pity_step_pct": 50.0,  "radius_px": 329, "domain_amp_pct": 40.0 },
-    { "level": 19, "tier": 2, "stone_cost": 73,  "gold_cost": 173000, "base_rate_pct": 37.5,  "pity_step_pct": 37.5,  "radius_px": 337, "domain_amp_pct": 44.0 },
-    { "level": 20, "tier": 2, "stone_cost": 80,  "gold_cost": 191000, "base_rate_pct": 37.5,  "pity_step_pct": 37.5,  "radius_px": 345, "domain_amp_pct": 48.0 },
-    { "level": 21, "tier": 3, "stone_cost": 87,  "gold_cost": 209000, "base_rate_pct": 37.5,  "pity_step_pct": 37.5,  "radius_px": 353, "domain_amp_pct": 52.0 },
-    { "level": 22, "tier": 3, "stone_cost": 95,  "gold_cost": 233000, "base_rate_pct": 25.0,  "pity_step_pct": 25.0,  "radius_px": 362, "domain_amp_pct": 56.0 },
-    { "level": 23, "tier": 3, "stone_cost": 103, "gold_cost": 257000, "base_rate_pct": 25.0,  "pity_step_pct": 25.0,  "radius_px": 371, "domain_amp_pct": 61.0 },
-    { "level": 24, "tier": 3, "stone_cost": 111, "gold_cost": 281000, "base_rate_pct": 25.0,  "pity_step_pct": 25.0,  "radius_px": 380, "domain_amp_pct": 66.0 },
-    { "level": 25, "tier": 3, "stone_cost": 121, "gold_cost": 313000, "base_rate_pct": 15.0,  "pity_step_pct": 15.0,  "radius_px": 391, "domain_amp_pct": 71.0 },
-    { "level": 26, "tier": 3, "stone_cost": 131, "gold_cost": 345000, "base_rate_pct": 15.0,  "pity_step_pct": 15.0,  "radius_px": 402, "domain_amp_pct": 76.0 },
-    { "level": 27, "tier": 3, "stone_cost": 141, "gold_cost": 377000, "base_rate_pct": 15.0,  "pity_step_pct": 15.0,  "radius_px": 413, "domain_amp_pct": 82.0 },
-    { "level": 28, "tier": 3, "stone_cost": 153, "gold_cost": 418000, "base_rate_pct": 7.5,   "pity_step_pct": 7.5,   "radius_px": 425, "domain_amp_pct": 88.0 },
-    { "level": 29, "tier": 3, "stone_cost": 165, "gold_cost": 459000, "base_rate_pct": 7.5,   "pity_step_pct": 7.5,   "radius_px": 437, "domain_amp_pct": 94.0 },
-    { "level": 30, "tier": 3, "stone_cost": 177, "gold_cost": 500000, "base_rate_pct": 7.5,   "pity_step_pct": 7.5,   "radius_px": 450, "domain_amp_pct": 100.0 }
+    {
+      "level": 1,
+      "tier": 1,
+      "stone_cost": 4,
+      "gold_cost": 20000,
+      "base_rate_pct": 100,
+      "pity_step_pct": 100,
+      "radius_px": 250,
+      "domain_amp_pct": 2
+    },
+    {
+      "level": 2,
+      "tier": 1,
+      "stone_cost": 5,
+      "gold_cost": 23000,
+      "base_rate_pct": 100,
+      "pity_step_pct": 100,
+      "radius_px": 252,
+      "domain_amp_pct": 3
+    },
+    {
+      "level": 3,
+      "tier": 1,
+      "stone_cost": 6,
+      "gold_cost": 26000,
+      "base_rate_pct": 100,
+      "pity_step_pct": 100,
+      "radius_px": 254,
+      "domain_amp_pct": 4
+    },
+    {
+      "level": 4,
+      "tier": 1,
+      "stone_cost": 8,
+      "gold_cost": 30000,
+      "base_rate_pct": 90,
+      "pity_step_pct": 90,
+      "radius_px": 257,
+      "domain_amp_pct": 5
+    },
+    {
+      "level": 5,
+      "tier": 1,
+      "stone_cost": 10,
+      "gold_cost": 34000,
+      "base_rate_pct": 90,
+      "pity_step_pct": 90,
+      "radius_px": 260,
+      "domain_amp_pct": 6
+    },
+    {
+      "level": 6,
+      "tier": 1,
+      "stone_cost": 12,
+      "gold_cost": 38000,
+      "base_rate_pct": 90,
+      "pity_step_pct": 90,
+      "radius_px": 263,
+      "domain_amp_pct": 8
+    },
+    {
+      "level": 7,
+      "tier": 1,
+      "stone_cost": 15,
+      "gold_cost": 44000,
+      "base_rate_pct": 80,
+      "pity_step_pct": 80,
+      "radius_px": 267,
+      "domain_amp_pct": 10
+    },
+    {
+      "level": 8,
+      "tier": 1,
+      "stone_cost": 18,
+      "gold_cost": 50000,
+      "base_rate_pct": 80,
+      "pity_step_pct": 80,
+      "radius_px": 271,
+      "domain_amp_pct": 12
+    },
+    {
+      "level": 9,
+      "tier": 1,
+      "stone_cost": 21,
+      "gold_cost": 56000,
+      "base_rate_pct": 80,
+      "pity_step_pct": 80,
+      "radius_px": 275,
+      "domain_amp_pct": 14
+    },
+    {
+      "level": 10,
+      "tier": 1,
+      "stone_cost": 25,
+      "gold_cost": 64000,
+      "base_rate_pct": 70,
+      "pity_step_pct": 70,
+      "radius_px": 280,
+      "domain_amp_pct": 16
+    },
+    {
+      "level": 11,
+      "tier": 2,
+      "stone_cost": 29,
+      "gold_cost": 72000,
+      "base_rate_pct": 70,
+      "pity_step_pct": 70,
+      "radius_px": 285,
+      "domain_amp_pct": 18
+    },
+    {
+      "level": 12,
+      "tier": 2,
+      "stone_cost": 33,
+      "gold_cost": 80000,
+      "base_rate_pct": 70,
+      "pity_step_pct": 70,
+      "radius_px": 290,
+      "domain_amp_pct": 21
+    },
+    {
+      "level": 13,
+      "tier": 2,
+      "stone_cost": 38,
+      "gold_cost": 91000,
+      "base_rate_pct": 60,
+      "pity_step_pct": 60,
+      "radius_px": 296,
+      "domain_amp_pct": 24
+    },
+    {
+      "level": 14,
+      "tier": 2,
+      "stone_cost": 43,
+      "gold_cost": 102000,
+      "base_rate_pct": 60,
+      "pity_step_pct": 60,
+      "radius_px": 302,
+      "domain_amp_pct": 27
+    },
+    {
+      "level": 15,
+      "tier": 2,
+      "stone_cost": 48,
+      "gold_cost": 113000,
+      "base_rate_pct": 60,
+      "pity_step_pct": 60,
+      "radius_px": 308,
+      "domain_amp_pct": 30
+    },
+    {
+      "level": 16,
+      "tier": 2,
+      "stone_cost": 54,
+      "gold_cost": 127000,
+      "base_rate_pct": 50,
+      "pity_step_pct": 50,
+      "radius_px": 315,
+      "domain_amp_pct": 33
+    },
+    {
+      "level": 17,
+      "tier": 2,
+      "stone_cost": 60,
+      "gold_cost": 141000,
+      "base_rate_pct": 50,
+      "pity_step_pct": 50,
+      "radius_px": 322,
+      "domain_amp_pct": 36
+    },
+    {
+      "level": 18,
+      "tier": 2,
+      "stone_cost": 66,
+      "gold_cost": 155000,
+      "base_rate_pct": 50,
+      "pity_step_pct": 50,
+      "radius_px": 329,
+      "domain_amp_pct": 40
+    },
+    {
+      "level": 19,
+      "tier": 2,
+      "stone_cost": 73,
+      "gold_cost": 173000,
+      "base_rate_pct": 37.5,
+      "pity_step_pct": 37.5,
+      "radius_px": 337,
+      "domain_amp_pct": 44
+    },
+    {
+      "level": 20,
+      "tier": 2,
+      "stone_cost": 80,
+      "gold_cost": 191000,
+      "base_rate_pct": 37.5,
+      "pity_step_pct": 37.5,
+      "radius_px": 345,
+      "domain_amp_pct": 48
+    },
+    {
+      "level": 21,
+      "tier": 3,
+      "stone_cost": 87,
+      "gold_cost": 209000,
+      "base_rate_pct": 37.5,
+      "pity_step_pct": 37.5,
+      "radius_px": 353,
+      "domain_amp_pct": 52
+    },
+    {
+      "level": 22,
+      "tier": 3,
+      "stone_cost": 95,
+      "gold_cost": 233000,
+      "base_rate_pct": 25,
+      "pity_step_pct": 25,
+      "radius_px": 362,
+      "domain_amp_pct": 56
+    },
+    {
+      "level": 23,
+      "tier": 3,
+      "stone_cost": 103,
+      "gold_cost": 257000,
+      "base_rate_pct": 25,
+      "pity_step_pct": 25,
+      "radius_px": 371,
+      "domain_amp_pct": 61
+    },
+    {
+      "level": 24,
+      "tier": 3,
+      "stone_cost": 111,
+      "gold_cost": 281000,
+      "base_rate_pct": 25,
+      "pity_step_pct": 25,
+      "radius_px": 380,
+      "domain_amp_pct": 66
+    },
+    {
+      "level": 25,
+      "tier": 3,
+      "stone_cost": 121,
+      "gold_cost": 313000,
+      "base_rate_pct": 15,
+      "pity_step_pct": 15,
+      "radius_px": 391,
+      "domain_amp_pct": 71
+    },
+    {
+      "level": 26,
+      "tier": 3,
+      "stone_cost": 131,
+      "gold_cost": 345000,
+      "base_rate_pct": 15,
+      "pity_step_pct": 15,
+      "radius_px": 402,
+      "domain_amp_pct": 76
+    },
+    {
+      "level": 27,
+      "tier": 3,
+      "stone_cost": 141,
+      "gold_cost": 377000,
+      "base_rate_pct": 15,
+      "pity_step_pct": 15,
+      "radius_px": 413,
+      "domain_amp_pct": 82
+    },
+    {
+      "level": 28,
+      "tier": 3,
+      "stone_cost": 153,
+      "gold_cost": 418000,
+      "base_rate_pct": 7.5,
+      "pity_step_pct": 7.5,
+      "radius_px": 425,
+      "domain_amp_pct": 88
+    },
+    {
+      "level": 29,
+      "tier": 3,
+      "stone_cost": 165,
+      "gold_cost": 459000,
+      "base_rate_pct": 7.5,
+      "pity_step_pct": 7.5,
+      "radius_px": 437,
+      "domain_amp_pct": 94
+    },
+    {
+      "level": 30,
+      "tier": 3,
+      "stone_cost": 177,
+      "gold_cost": 500000,
+      "base_rate_pct": 7.5,
+      "pity_step_pct": 7.5,
+      "radius_px": 450,
+      "domain_amp_pct": 100
+    }
   ],
   "kits": [
     {
@@ -50,15 +320,27 @@
       "element": "water",
       "description": "Cực Hàn Băng Ý ngưng tụ thành đại trận lục giác dưới chân Thánh Nữ, tỏa hàn khí đóng băng địch quân và kích nổ mảnh băng lan tỏa khắp chiến trường.",
       "self_stats": {
-        "min_lv1": { "hp_pct": 5.0, "atk_pct": 3.0, "def_pct": 4.0, "element_resist_pct": 4.0, "cooldown_reduction_pct": 3.0 },
-        "max_lv30": { "hp_pct": 25.0, "atk_pct": 15.0, "def_pct": 20.0, "element_resist_pct": 18.0, "cooldown_reduction_pct": 12.0 }
+        "min_lv1": {
+          "hp_pct": 5,
+          "atk_pct": 3,
+          "def_pct": 4,
+          "element_resist_pct": 4,
+          "cooldown_reduction_pct": 3
+        },
+        "max_lv30": {
+          "hp_pct": 25,
+          "atk_pct": 15,
+          "def_pct": 20,
+          "element_resist_pct": 18,
+          "cooldown_reduction_pct": 12
+        }
       },
       "tier_effects": {
         "tier_1": {
           "title": "Sơ Ngộ Ý Cảnh · Hàn Khí Xung Kích",
           "summary": "Mỗi 1.5 giây tỏa hàn khí gây 35%→55% công kích hệ Thủy và làm chậm 18%→28% thân pháp địch trong 1.5 giây.",
-          "pulse_damage_pct_min": 35.0,
-          "pulse_damage_pct_max": 55.0,
+          "pulse_damage_pct_min": 35,
+          "pulse_damage_pct_max": 55,
           "slow_pct_min": 0.18,
           "slow_pct_max": 0.28,
           "slow_duration": 1.5
@@ -73,9 +355,9 @@
           "title": "Chân Ngã Lĩnh Vực · Băng Phách Toái Vực",
           "summary": "Kẻ địch bị đóng băng trong vực chịu thêm 18% sát thương hệ Thủy; khi băng vỡ sẽ nổ lan tỏa gây 60%→90% công kích hệ Thủy.",
           "frozen_bonus_water_pct": 0.18,
-          "shatter_radius_px": 95.0,
-          "shatter_damage_pct_min": 60.0,
-          "shatter_damage_pct_max": 90.0
+          "shatter_radius_px": 95,
+          "shatter_damage_pct_min": 60,
+          "shatter_damage_pct_max": 90
         }
       }
     },
@@ -86,34 +368,46 @@
       "element": "fire",
       "description": "Chu Tước Chân Hỏa trải rộng thành Hỏa Vực dưới chân Tiễn Tôn, khắc Hỏa Ấn tối đa 3 tầng khi trúng chiêu, thiêu rụi hộ giáp và hấp thu sinh lực địch.",
       "self_stats": {
-        "min_lv1": { "hp_pct": 3.0, "atk_pct": 6.0, "def_pct": 2.0, "crit_rate": 0.03, "crit_damage": 0.10 },
-        "max_lv30": { "hp_pct": 15.0, "atk_pct": 28.0, "def_pct": 10.0, "crit_rate": 0.12, "crit_damage": 0.35 }
+        "min_lv1": {
+          "hp_pct": 3,
+          "atk_pct": 6,
+          "def_pct": 2,
+          "crit_rate": 0.03,
+          "crit_damage": 0.1
+        },
+        "max_lv30": {
+          "hp_pct": 15,
+          "atk_pct": 28,
+          "def_pct": 10,
+          "crit_rate": 0.12,
+          "crit_damage": 0.35
+        }
       },
       "tier_effects": {
         "tier_1": {
           "title": "Sơ Ngộ Ý Cảnh · Xung Nhiệt & Hỏa Ấn",
           "summary": "Mỗi 1.5 giây xung nhiệt gây 45%→70% công kích hệ Hỏa kèm thiêu đốt. Đánh trúng trực tiếp trong vực khắc 1 Hỏa Ấn (tối đa 3 tầng); rời vực quá 2 giây sẽ tự kích thiêu theo số ấn.",
-          "pulse_damage_pct_min": 45.0,
-          "pulse_damage_pct_max": 70.0,
-          "burn_dps_pct": 20.0,
-          "burn_duration": 2.0,
+          "pulse_damage_pct_min": 45,
+          "pulse_damage_pct_max": 70,
+          "burn_dps_pct": 20,
+          "burn_duration": 2,
           "max_marks": 3,
           "mark_apply_icd": 0.25,
-          "exit_reset_delay": 2.0,
-          "exit_burn_per_mark_min": 25.0,
-          "exit_burn_per_mark_max": 40.0,
-          "exit_burn_cap_pct": 120.0,
-          "exit_burn_icd": 4.0
+          "exit_reset_delay": 2,
+          "exit_burn_per_mark_min": 25,
+          "exit_burn_per_mark_max": 40,
+          "exit_burn_cap_pct": 120,
+          "exit_burn_icd": 4
         },
         "tier_2": {
           "title": "Hóa Hình Pháp Vực · Phá Giáp & Hỏa Ấn Bạo",
           "summary": "Địch mang từ 2 Hỏa Ấn trở lên trong vực bị giảm 12%→20% phòng thủ và kích nổ Hỏa Ấn dưới chân gây 55%→85% công kích hệ Hỏa xung quanh.",
           "trigger_marks": 2,
           "def_shred_min": 0.12,
-          "def_shred_max": 0.20,
-          "explosion_damage_pct_min": 55.0,
-          "explosion_damage_pct_max": 85.0,
-          "explosion_radius_px": 85.0,
+          "def_shred_max": 0.2,
+          "explosion_damage_pct_min": 55,
+          "explosion_damage_pct_max": 85,
+          "explosion_radius_px": 85,
           "explosion_icd": 1.5
         },
         "tier_3": {
@@ -122,8 +416,8 @@
           "trigger_marks": 3,
           "lifesteal_pct_lv21": 0.01,
           "lifesteal_pct_per_level": 0.005,
-          "lifesteal_window_sec": 0.20,
-          "lifesteal_max_hp_per_sec_cap": 0.10
+          "lifesteal_window_sec": 0.2,
+          "lifesteal_max_hp_per_sec_cap": 0.1
         }
       }
     },
@@ -134,24 +428,34 @@
       "element": "earth",
       "description": "Kiếm ý Thái Hư hóa thành Bát Quái Kiếm Đồ Hoàng Thổ, chấn lùi kẻ áp sát, triệu hồi Địa Kiếm xuyên giáp gây xuất huyết – choáng váng và cộng hưởng Vạn Kiếm Quy Tông.",
       "self_stats": {
-        "min_lv1": { "hp_pct": 4.0, "atk_pct": 5.0, "def_pct": 8.0, "defense_ignore_pct": 0.04 },
-        "max_lv30": { "hp_pct": 20.0, "atk_pct": 22.0, "def_pct": 30.0, "defense_ignore_pct": 0.15 }
+        "min_lv1": {
+          "hp_pct": 4,
+          "atk_pct": 5,
+          "def_pct": 8,
+          "defense_ignore_pct": 0.04
+        },
+        "max_lv30": {
+          "hp_pct": 20,
+          "atk_pct": 22,
+          "def_pct": 30,
+          "defense_ignore_pct": 0.15
+        }
       },
       "tier_effects": {
         "tier_1": {
           "title": "Sơ Ngộ Ý Cảnh · Kiếm Áp Chấn Tỏa",
           "summary": "Mỗi 1.5 giây kiếm áp chém 40%→65% công kích hệ Thổ và chấn lùi nhẹ kẻ địch áp sát.",
-          "pulse_damage_pct_min": 40.0,
-          "pulse_damage_pct_max": 65.0,
-          "close_knockback_px": 25.0,
-          "close_knockback_radius_px": 140.0
+          "pulse_damage_pct_min": 40,
+          "pulse_damage_pct_max": 65,
+          "close_knockback_px": 25,
+          "close_knockback_radius_px": 140
         },
         "tier_2": {
           "title": "Hóa Hình Pháp Vực · Địa Kiếm Xung Thiên",
           "summary": "Triệu hồi Địa Kiếm đâm từ lòng đất gây xuất huyết (18% công kích mỗi giây trong 2 giây), kèm 30% xác suất làm choáng 0.45 giây.",
-          "bleed_dps_pct": 18.0,
-          "bleed_duration": 2.0,
-          "stun_chance": 0.30,
+          "bleed_dps_pct": 18,
+          "bleed_duration": 2,
+          "stun_chance": 0.3,
           "stun_duration": 0.45
         },
         "tier_3": {
@@ -169,17 +473,31 @@
       "element": "wood",
       "description": "U Minh Độc Chướng khuếch tán thành Cổ Trùng Ma Trận tím lục, tích tụ độc tố cộng hưởng U Độc Thu Tiêu, ăn mòn hộ giáp và kết tụ Khiên Độc hộ thân.",
       "self_stats": {
-        "min_lv1": { "hp_pct": 4.0, "atk_pct": 5.0, "def_pct": 2.0, "attack_speed": 15.0, "move_speed_pct": 4.0, "dodge_rate": 0.04 },
-        "max_lv30": { "hp_pct": 18.0, "atk_pct": 25.0, "def_pct": 10.0, "attack_speed": 65.0, "move_speed_pct": 15.0, "dodge_rate": 0.14 }
+        "min_lv1": {
+          "hp_pct": 4,
+          "atk_pct": 5,
+          "def_pct": 2,
+          "attack_speed": 15,
+          "move_speed_pct": 4,
+          "dodge_rate": 0.04
+        },
+        "max_lv30": {
+          "hp_pct": 18,
+          "atk_pct": 25,
+          "def_pct": 10,
+          "attack_speed": 65,
+          "move_speed_pct": 15,
+          "dodge_rate": 0.14
+        }
       },
       "tier_effects": {
         "tier_1": {
           "title": "Sơ Ngộ Ý Cảnh · U Minh Độc Chướng",
           "summary": "Mỗi 1.5 giây tỏa chướng khí gây 32%→50% công kích hệ Mộc và khắc 1 tầng Độc cộng hưởng với U Độc Thu Tiêu.",
-          "pulse_damage_pct_min": 32.0,
-          "pulse_damage_pct_max": 50.0,
-          "poison_dps_pct": 18.0,
-          "poison_duration": 2.0
+          "pulse_damage_pct_min": 32,
+          "pulse_damage_pct_max": 50,
+          "poison_dps_pct": 18,
+          "poison_duration": 2
         },
         "tier_2": {
           "title": "Hóa Hình Pháp Vực · Thực Giáp Trệ Tốc",
@@ -194,10 +512,10 @@
           "summary": "Mỗi 3 giây kích phát Thực Hồn Độc Bạo gây thêm sát thương theo 1.5% sinh lực tối đa mục tiêu và ngưng tụ Khiên Độc bằng 1.5% sinh lực bản thân (tối đa 12%).",
           "detonate_every_pulses": 2,
           "target_max_hp_pct": 0.015,
-          "boss_cap_atk_pct": 120.0,
+          "boss_cap_atk_pct": 120,
           "shield_max_hp_pct": 0.015,
           "shield_cap_max_hp_pct": 0.12,
-          "shield_duration": 4.0
+          "shield_duration": 4
         }
       }
     },
@@ -208,33 +526,197 @@
       "element": "metal",
       "description": "Phật Môn Pháp Nhãn Vạn Tự khai mở Kim Cương Phạm Trận, áp chế sát khí địch quân, giáng Phật Chung định thân đẩy lùi và thanh tẩy tà khí hộ thân.",
       "self_stats": {
-        "min_lv1": { "hp_pct": 6.0, "atk_pct": 2.0, "def_pct": 6.0, "persistent_damage_reduction": 0.03 },
-        "max_lv30": { "hp_pct": 28.0, "atk_pct": 10.0, "def_pct": 25.0, "persistent_damage_reduction": 0.12 }
+        "min_lv1": {
+          "hp_pct": 6,
+          "atk_pct": 2,
+          "def_pct": 6,
+          "persistent_damage_reduction": 0.03
+        },
+        "max_lv30": {
+          "hp_pct": 28,
+          "atk_pct": 10,
+          "def_pct": 25,
+          "persistent_damage_reduction": 0.12
+        }
       },
       "tier_effects": {
         "tier_1": {
           "title": "Sơ Ngộ Ý Cảnh · Phạn Âm Suy Nhược",
           "summary": "Mỗi 1.5 giây phật quang chấn 38%→60% công kích hệ Kim và làm suy yếu 10%→18% uy lực địch trong 2 giây.",
-          "pulse_damage_pct_min": 38.0,
-          "pulse_damage_pct_max": 60.0,
-          "weaken_pct_min": 0.10,
+          "pulse_damage_pct_min": 38,
+          "pulse_damage_pct_max": 60,
+          "weaken_pct_min": 0.1,
           "weaken_pct_max": 0.18,
-          "weaken_duration": 2.0
+          "weaken_duration": 2
         },
         "tier_2": {
           "title": "Hóa Hình Pháp Vực · Phật Chung Chấn Pháp",
           "summary": "Mỗi 3 giây giáng Phật Chung gây định thân 0.7 giây và đẩy lùi toàn bộ kẻ địch áp sát quanh thân.",
           "bell_every_pulses": 2,
           "root_duration": 0.7,
-          "repulse_radius_px": 130.0,
-          "repulse_distance_px": 65.0
+          "repulse_radius_px": 130,
+          "repulse_distance_px": 65
         },
         "tier_3": {
           "title": "Chân Ngã Lĩnh Vực · Tịnh Thế Trụ Quang",
           "summary": "Mỗi 6 giây tự thanh tẩy 1 trạng thái bất lợi trên bản thân và cộng thêm 1.2%→2.0% sinh lực tối đa vào uy lực xung kích.",
-          "cleanse_interval_sec": 6.0,
+          "cleanse_interval_sec": 6,
           "self_max_hp_bonus_pct_min": 0.012,
-          "self_max_hp_bonus_pct_max": 0.020
+          "self_max_hp_bonus_pct_max": 0.02
+        }
+      }
+    },
+    {
+      "hero_id": "hero_6",
+      "domain_id": "domain_hero_6",
+      "display_name": "Tứ Tượng Thiên Cơ",
+      "element": "metal",
+      "description": "Kim Môn Tứ Tượng trận vực xoay chuyển dưới chân Cơ Kim Tuyền: mỗi 2 giây bạo phát kim quang khắc 1 Thiên Cơ Ấn; đủ 3 ấn triệu hồi Hư Ảnh Tứ Tượng (Thanh Long, Huyền Vũ, Bạch Hổ, Chu Tước) áp chế tối đa 4 ấn không cộng dồn.",
+      "self_stats": {
+        "min_lv1": {
+          "hp_pct": 4,
+          "atk_pct": 5,
+          "def_pct": 5,
+          "cooldown_reduction_pct": 3,
+          "element_resist_pct": 4
+        },
+        "max_lv30": {
+          "hp_pct": 22,
+          "atk_pct": 24,
+          "def_pct": 22,
+          "cooldown_reduction_pct": 12,
+          "element_resist_pct": 16
+        }
+      },
+      "tier_effects": {
+        "tier_1": {
+          "title": "Sơ Ngộ Ý Cảnh · Thiên Cơ Khắc Ấn",
+          "summary": "Mỗi 2 giây nổ kim quang gây 42%→66% công kích hệ Kim và khắc 1 Thiên Cơ Ấn. Đủ 3 ấn kích hoạt 1 Hư Ảnh Tứ Tượng khắc ấn (tối đa 4 ấn, không cộng dồn): Thanh Long giảm 25% Max HP tạm thời (có trần an toàn Boss Mùa), Huyền Vũ giảm 25% Thủ, Bạch Hổ giảm 25% Công, Chu Tước giảm 25% Tốc Đánh & Tốc Chạy.",
+          "pulse_interval_sec": 2,
+          "pulse_damage_pct_min": 42,
+          "pulse_damage_pct_max": 66,
+          "marks_required": 3,
+          "max_beast_seals": 4,
+          "beast_seal_duration": 10,
+          "dragon_max_hp_reduction_pct": 0.25,
+          "dragon_season_boss_max_hp_reduction_pct": 0.05,
+          "dragon_season_boss_cap_atk_mult": 25,
+          "xuanwu_def_reduction_pct": 0.25,
+          "tiger_atk_reduction_pct": 0.25,
+          "phoenix_atk_spd_reduction_pct": 0.25,
+          "phoenix_move_spd_reduction_pct": 0.25
+        },
+        "tier_2": {
+          "title": "Hóa Hình Pháp Vực · Tứ Tượng Hiến Uy",
+          "summary": "Khi kích hoạt Hư Ảnh Tứ Tượng gây thêm bạo nổ 65%→95% công kích hệ Kim tại mục tiêu và kéo dài thời gian ấn Tứ Tượng lên 12 giây.",
+          "beast_burst_damage_pct_min": 65,
+          "beast_burst_damage_pct_max": 95,
+          "beast_seal_duration_t2": 12
+        },
+        "tier_3": {
+          "title": "Chân Ngã Lĩnh Vực · Tứ Tượng Quy Nhất",
+          "summary": "Mỗi ấn Tứ Tượng đang tồn tại trên mục tiêu tăng thêm 4%→6% sát thương Lĩnh Vực nhận vào (tối đa 16%→24% khi đủ 4 ấn) và bùng nổ cổ tự Thiên Cơ.",
+          "per_seal_bonus_dmg_min": 0.04,
+          "per_seal_bonus_dmg_max": 0.06
+        }
+      }
+    },
+    {
+      "hero_id": "hero_7",
+      "domain_id": "domain_hero_7",
+      "display_name": "Thiên Cơ Khôi Lỗi Vực",
+      "element": "earth",
+      "description": "Trận pháp Thiên Ti Cơ Quan trải rộng dưới chân Linh Cơ, mỗi 2 giây phóng Thiên Ti cắt nổ bào mòn giáp mục tiêu, tích đủ ấn sẽ triệu hồi Khôi Lỗi và Thiên Cơ Thần Tướng đánh úp sau lưng địch.",
+      "self_stats": {
+        "min_lv1": {
+          "hp_pct": 5,
+          "atk_pct": 4,
+          "def_pct": 7,
+          "cooldown_reduction_pct": 3
+        },
+        "max_lv30": {
+          "hp_pct": 24,
+          "atk_pct": 18,
+          "def_pct": 28,
+          "cooldown_reduction_pct": 12
+        }
+      },
+      "tier_effects": {
+        "tier_1": {
+          "title": "Sơ Ngộ Ý Cảnh · Thiên Ti Phá Giáp",
+          "summary": "Mỗi 2 giây Thiên Ti cắt ngang kèm hiệu ứng nổ gây 38%→62% công kích hệ Thổ, giảm 5% giáp mục tiêu (tích lũy tối đa 10 tích = -50%; Special Boss giảm một nửa tối đa -25%; Season Boss giảm 75% tối đa -12.5%).",
+          "pulse_interval_sec": 2,
+          "pulse_damage_pct_min": 38,
+          "pulse_damage_pct_max": 62,
+          "def_shred_per_stack": 0.05,
+          "max_stacks": 10,
+          "special_boss_shred_scale": 0.5,
+          "season_boss_shred_scale": 0.25,
+          "exit_reset_delay": 3
+        },
+        "tier_2": {
+          "title": "Hóa Hình Pháp Vực · Khôi Lỗi Ám Kích",
+          "summary": "Khi mục tiêu tích đủ 5 tầng Thiên Ti, triệu hồi 1 Khôi Lỗi (từ kỹ năng 3) xuất hiện sau lưng mục tiêu tồn tại 15 giây, tối đa 4 bộ (bộ thứ 5 xuất hiện làm tan biến bộ thứ 1).",
+          "trigger_stacks": 5,
+          "summon_duration_sec": 15,
+          "max_puppets": 4,
+          "behind_offset_px": 58
+        },
+        "tier_3": {
+          "title": "Chân Ngã Lĩnh Vực · Thần Tướng Trấn Hậu",
+          "summary": "Khi mục tiêu tích đủ 10 tầng Thiên Ti, triệu hồi 1 Thiên Cơ Thần Tướng (từ kỹ năng 4) xuất hiện sau lưng mục tiêu tồn tại 15 giây, tối đa 2 bộ (bộ thứ 3 xuất hiện làm tan biến bộ thứ 1).",
+          "trigger_stacks": 10,
+          "summon_duration_sec": 15,
+          "max_generals": 2,
+          "behind_offset_px": 66
+        }
+      }
+    },
+    {
+      "hero_id": "hero_8",
+      "domain_id": "domain_hero_8",
+      "display_name": "Vạn Mộc Linh Khế",
+      "element": "wood",
+      "description": "Linh trận Ngự Thú trải dưới chân Bạch Linh Nữ: mỗi 2 giây kích nổ mục tiêu trong vùng và tích 1 Thú Ấn, đồng thời giảm 20% công kích đối thủ. Khi thu thập đủ 50 Thú Ấn sẽ kích hoạt Vạn Linh Hộ Chủ hồi 2% HP mỗi giây trong 5 nhịp, đẩy lùi và gây sát thương theo nhịp.",
+      "self_stats": {
+        "min_lv1": {
+          "hp_pct": 5,
+          "atk_pct": 5,
+          "def_pct": 5,
+          "cooldown_reduction_pct": 3
+        },
+        "max_lv30": {
+          "hp_pct": 24,
+          "atk_pct": 22,
+          "def_pct": 22,
+          "cooldown_reduction_pct": 12
+        }
+      },
+      "tier_effects": {
+        "tier_1": {
+          "title": "Sơ Ngộ Ý Cảnh · Diệp Vũ Tích Ấn",
+          "summary": "Mỗi 2 giây kích nổ kẻ địch trong phạm vi Lĩnh Vực gây 36%→60% công kích hệ Mộc và tích 1 Thú Ấn.",
+          "pulse_interval_sec": 2,
+          "pulse_damage_pct_min": 36,
+          "pulse_damage_pct_max": 60,
+          "beast_mark_per_pulse": 1,
+          "exit_reset_delay": 2.5
+        },
+        "tier_2": {
+          "title": "Hóa Hình Pháp Vực · Mộc Uy Áp Chế",
+          "summary": "Đối thủ trong phạm vi Lĩnh Vực bị giảm 20% ATK.",
+          "atk_debuff_pct": 0.2
+        },
+        "tier_3": {
+          "title": "Chân Ngã Lĩnh Vực · Vạn Linh Hộ Chủ",
+          "summary": "Khi thu thập đủ 50 Thú Ấn sẽ kích hoạt Vạn Linh Hộ Chủ: trong 5 nhịp (mỗi giây 1 nhịp), hồi 2% HP tối đa cho Bạch Linh, đồng thời đẩy lùi đối phương và gây 55%→95% sát thương hệ Mộc theo nhịp.",
+          "guardian_trigger_marks": 50,
+          "guardian_ticks": 5,
+          "guardian_tick_interval_sec": 1,
+          "guardian_heal_pct_per_tick": 0.02,
+          "guardian_knockback_px": 120,
+          "guardian_damage_pct_min": 55,
+          "guardian_damage_pct_max": 95
         }
       }
     }

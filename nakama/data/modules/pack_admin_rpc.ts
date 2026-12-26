@@ -154,7 +154,7 @@ function rpcAdminPackList(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: 
             icon_key: String(row.icon_key || ''),
             fallback_price: String(row.fallback_price || '$0.99'),
             google_product_type: String(row.google_product_type || 'inapp'),
-            fulfillment_type: isUnique ? 'non_consumable' : String(row.fulfillment_type || 'consumable'),
+            fulfillment_type: String(row.fulfillment_type || 'consumable'),
             active: isActive,
             unique_purchase: isUnique,
             purchase_limit: Number(row.purchase_limit) || 0,
@@ -280,7 +280,9 @@ function rpcAdminPackSave(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: 
     const iconKey = String(req.icon_key || productId).trim();
     const fallbackPrice = String(req.fallback_price || '$0.99').trim();
     const uniquePurchase = req.unique_purchase === true || String(req.fulfillment_type) === 'non_consumable';
-    const fulfillmentType = uniquePurchase ? 'non_consumable' : String(req.fulfillment_type || 'consumable').trim();
+    // IAP Multi-Server Rule: all store packs (including unique/periodic) must be consumable on store;
+    // per-server uniqueness and periodic limits are enforced server-side.
+    const fulfillmentType = 'consumable';
     const active = req.active === true;
     const purchaseLimit = uniquePurchase ? 0 : Math.max(0, Number(req.purchase_limit) || 0);
     const purchaseLimitPeriod = uniquePurchase ? '' : String(req.purchase_limit_period || '').trim().toLowerCase();

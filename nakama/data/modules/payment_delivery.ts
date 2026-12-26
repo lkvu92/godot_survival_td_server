@@ -18,10 +18,11 @@ function pdProof(nk:nkruntime.Nakama,order:any,hash:string):any {
     const mailed=(parseJsonb(order.reward_snapshot)||[]).some((r:any)=>['currency','item','hero'].includes(r.reward_type)&&!(DAILY_PACK_IDS.includes(order.product_id)&&r.metadata&&Number(r.metadata.daily_pack_days)>0));
     const mail=mailed?scoped.storageRead([{collection:'player_mail_deliveries',key:mailId(nk,'purchase:'+hash),userId}])[0]:null;
     const needsNoAds=(parseJsonb(order.reward_snapshot)||[]).filter((r:any)=>r.reward_type==='entitlement'&&r.reward_id==='no_ads_seconds').reduce((n:number,r:any)=>n+Number(r.quantity),0);
+    const entitlement=needsNoAds>0?nk.sqlQuery('SELECT 1 FROM player_monetization_entitlements WHERE user_id=$1 AND target_server_id=$2 AND target_generation=$3',[userId,scope.serverId,scope.generation])[0]:null;
     const inconsistent=!!ledger&&(!marker||ledger.user_id!==userId||ledger.product_id!==order.product_id||Number(ledger.granted_seconds)!==needsNoAds
       ||ledger.original_order_id!==order.id||ledger.target_server_id!==scope.serverId||Number(ledger.target_generation)!==scope.generation)
       ||!!vip&&(vip.user_id!==userId||vip.environment!==order.vip_environment||Number(vip.exp)!==Number(order.vip_exp))||!!marker&&mailed&&!mail;
-    return {complete:!!marker&&!!ledger&&ledger.status!=='voided'&&!inconsistent&&(!(Number(order.vip_exp)>0)||!!vip),inconsistent,marker:!!marker,claimed:!!(mail&&mail.value.claimed_at_ms),mail:!!mail};
+    return {complete:!!marker&&!!ledger&&ledger.status!=='voided'&&!inconsistent&&(!(Number(order.vip_exp)>0)||!!vip)&&(needsNoAds<=0||!!entitlement),inconsistent,marker:!!marker,claimed:!!(mail&&mail.value.claimed_at_ms),mail:!!mail};
 }
 function pdSummary(nk:nkruntime.Nakama,order:any):any {
     const checkoutState=String(order.checkout_state||(order.status==='fulfilled'||order.status==='superseded'?'CLOSED':order.status==='expired'?'EXPIRED':'OPEN'));

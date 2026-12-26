@@ -1922,6 +1922,18 @@ interface StageStartPlan {
     writes:nkruntime.StorageWriteRequest[];
     observations:StageStartObservation[];
 }
+function stageStartCombatActiveReply(run: any): Record<string, unknown> {
+    const stageId = String(run?.stage_id || "");
+    const activeMode = run?.mode === "ruins" ? "ruins" : (stageId === "stage_trial_tower" ? "trial_tower" : "campaign");
+    return {
+        success: false,
+        code: "COMBAT_ACTIVE",
+        message: "Đang có trận chiến chưa kết thúc",
+        active_mode: activeMode,
+        active_run_id: String(run?.run_id || ""),
+        active_stage_id: stageId
+    };
+}
 function stageStartReply(value:unknown,writes:nkruntime.StorageWriteRequest[]=[],observations:StageStartObservation[]=[]):StageStartPlan {
     // The durable planner consumes the object, not a stringify/parse copy of the encounter.
     let encoded:string|undefined;
@@ -1953,13 +1965,13 @@ function prepareStageStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:str
     const sweepBlock = sweepCombatError(profile);
     if (sweepBlock) return stageStartReply(sweepBlock);
     if(req.combat_items_protocol!==1)return stageStartReply({success:false,code:"CLIENT_UPDATE_REQUIRED",message:"Vui lòng cập nhật phiên bản mới để đồng bộ túi vật phẩm chiến đấu"});
-    if ((profile.breakthrough || {}).in_tribulation === true) return stageStartReply({success:false,code:'COMBAT_ACTIVE',message:'Đang trong trận Thiên Kiếp'});
+    if ((profile.breakthrough || {}).in_tribulation === true) return stageStartReply({success:false,code:'COMBAT_ACTIVE',message:'Đang trong trận Thiên Kiếp',active_mode:'tribulation',active_encounter_id:String((profile.breakthrough || {}).encounter_id || '')});
     const existingRuns=inputs?inputs.filter(row=>row.collection==="player_stage_runs"):nk.storageRead([{collection:'player_stage_runs',key:'active',userId:ctx.userId}]);
     if(existingRuns.length&&existingRuns[0].value.status==='active'&&Number(existingRuns[0].value.expires_at_ms)>Date.now()){
         const run=existingRuns[0].value;
-        if(run.match_session_id)return stageStartReply({success:false,code:'COMBAT_ACTIVE',message:'Đang có trận chiến chưa kết thúc'});
+        if(run.match_session_id)return stageStartReply(stageStartCombatActiveReply(run));
         if(typeof req.request_id==='string'&&req.request_id===run.start_request_id&&run.stage_id===stageId&&run.difficulty_id===levelId)return stageStartReply({success:true,run_id:run.run_id,encounter_plan:run.encounter_plan||null,hero_growth_input:run.hero_growth_input,talisman:run.talisman,than_luan_snapshot:run.than_luan_snapshot,domain_snapshot:run.domain_snapshot||{},stamina_cost:0,stamina_remaining:profile.stamina});
-        return stageStartReply({success:false,code:'COMBAT_ACTIVE',message:'Đang có trận chiến chưa kết thúc'});
+        return stageStartReply(stageStartCombatActiveReply(run));
     }
     const pendingPouches=inputs?inputs.filter(row=>row.collection==="player_combat_items"):nk.storageRead([{collection:"player_combat_items",key:"active",userId:ctx.userId}]);
     if(pendingPouches.length&&!pendingPouches[0].value.closed)return stageStartReply({success:false,code:"POUCH_RECOVERY_REQUIRED",message:"Vui lòng đối soát túi vật phẩm trận trước đó"});
@@ -2081,7 +2093,7 @@ function economyCampaignPrepareStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,p
     const active=inputs?.find(row=>row.collection==='player_stage_runs' && row.key==='active' && row.userId===ctx.userId)?.value;
     if(active?.status==='active' && active.match_session_id && Number(active.expires_at_ms)>Date.now()){
         const winner=economyMatchStartBegin(ctx,nk,payload);
-        return {response:winner?.prior??JSON.stringify({success:false,code:'COMBAT_ACTIVE',message:'Đang có trận chiến chưa kết thúc'})};
+        return {response:winner?.prior??JSON.stringify(stageStartCombatActiveReply(active))};
     }
     const plan=prepareStageStart(ctx,nk,payload,inputs),response=economyMatchObject(plan.rawResponse??JSON.parse(plan.response));
     if(response.success!==true){

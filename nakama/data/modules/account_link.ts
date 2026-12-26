@@ -183,7 +183,7 @@ function createAccountLinkTables(nk: nkruntime.Nakama): void {
     ALTER TABLE account_link_intents ADD COLUMN IF NOT EXISTS finance_snapshot JSONB NOT NULL DEFAULT '{}'`, []);
     nk.sqlExec(`CREATE OR REPLACE FUNCTION account_link_finance_snapshot(p_a UUID,p_b UUID)
     RETURNS JSONB LANGUAGE SQL STABLE AS $$ SELECT jsonb_build_object(
-        'entitlements',(SELECT COALESCE(jsonb_agg(to_jsonb(e) ORDER BY user_id),'[]'::JSONB) FROM player_monetization_entitlements e WHERE user_id IN(p_a::TEXT,p_b::TEXT)),
+        'entitlements',(SELECT COALESCE(jsonb_agg(to_jsonb(e) ORDER BY user_id,target_server_id,target_generation),'[]'::JSONB) FROM player_monetization_entitlements e WHERE user_id IN(p_a::TEXT,p_b::TEXT)),
         'purchases',(SELECT COALESCE(jsonb_agg(to_jsonb(p) ORDER BY id),'[]'::JSONB) FROM monetization_purchases p WHERE user_id IN(p_a::TEXT,p_b::TEXT)),
         'orders',(SELECT COALESCE(jsonb_agg(to_jsonb(o) ORDER BY id),'[]'::JSONB) FROM monetization_purchase_orders o WHERE user_id IN(p_a::TEXT,p_b::TEXT)),
         'vip',(SELECT COALESCE(jsonb_agg(to_jsonb(c) ORDER BY purchase_id),'[]'::JSONB) FROM player_vip_credits c WHERE user_id IN(p_a::TEXT,p_b::TEXT))
@@ -297,18 +297,23 @@ function createAccountLinkTables(nk: nkruntime.Nakama): void {
         END LOOP;
         profile_value:=jsonb_set(profile_value,'{owned_iap_products}',(SELECT COALESCE(jsonb_agg(DISTINCT product),'[]'::JSONB) FROM (
             SELECT jsonb_array_elements_text(COALESCE(profile_value->'owned_iap_products','[]'::JSONB)) AS product
-            UNION SELECT o.product_id FROM monetization_purchase_orders o WHERE o.user_id=l.id::TEXT AND o.status='fulfilled' AND o.fulfillment_type='non_consumable'
+            UNION SELECT o.product_id FROM monetization_purchase_orders o
+                LEFT JOIN game_store_products g ON g.product_id=o.product_id
+                WHERE o.user_id=l.id::TEXT AND o.status='fulfilled' AND (g.unique_purchase=TRUE OR o.fulfillment_type='non_consumable')
                 AND EXISTS(SELECT 1 FROM monetization_purchases p WHERE COALESCE(NULLIF(p.purchase_order_id,''),p.request_id)=o.id AND p.status IN('verified','consumed'))
         ) products));
         UPDATE storage SET value=profile_value,version=md5(random()::TEXT||clock_timestamp()::TEXT),update_time=NOW()
             WHERE user_id=w.id AND collection='player_profiles' AND key='main' AND value IS DISTINCT FROM profile_value;
-        SELECT GREATEST(0,EXTRACT(EPOCH FROM no_ads_expires_at-NOW())) INTO remaining_seconds FROM player_monetization_entitlements WHERE user_id=l.id::TEXT FOR UPDATE;
-        IF COALESCE(remaining_seconds,0)>0 THEN
-            INSERT INTO player_monetization_entitlements(user_id,no_ads_expires_at,source,updated_at)
-                VALUES(w.id::TEXT,NOW()+make_interval(secs=>remaining_seconds),'account_link',NOW())
-                ON CONFLICT(user_id) DO UPDATE SET no_ads_expires_at=GREATEST(NOW(),COALESCE(player_monetization_entitlements.no_ads_expires_at,NOW()))+make_interval(secs=>remaining_seconds),source='account_link',updated_at=NOW();
-            UPDATE player_monetization_entitlements SET no_ads_expires_at=NOW(),updated_at=NOW() WHERE user_id=l.id::TEXT;
-        END IF;
+        INSERT INTO player_monetization_entitlements(user_id,target_server_id,target_generation,no_ads_expires_at,source,last_product_id,updated_at)
+            SELECT w.id::TEXT,e.target_server_id,e.target_generation,
+                NOW()+(GREATEST(0,EXTRACT(EPOCH FROM e.no_ads_expires_at-NOW()))*INTERVAL '1 second'),
+                'account_link',e.last_product_id,NOW()
+            FROM player_monetization_entitlements e
+            WHERE e.user_id=l.id::TEXT AND e.no_ads_expires_at>NOW()
+            ON CONFLICT(user_id,target_server_id,target_generation) DO UPDATE SET
+                no_ads_expires_at=GREATEST(NOW(),COALESCE(player_monetization_entitlements.no_ads_expires_at,NOW()))+(GREATEST(0,EXTRACT(EPOCH FROM EXCLUDED.no_ads_expires_at-NOW()))*INTERVAL '1 second'),
+                source='account_link',updated_at=NOW();
+        UPDATE player_monetization_entitlements SET no_ads_expires_at=NOW(),updated_at=NOW() WHERE user_id=l.id::TEXT;
         UPDATE monetization_purchase_orders SET status='expired',checkout_state='EXPIRED',checkout_closed_at=COALESCE(checkout_closed_at,NOW()),checkout_close_reason=CASE WHEN checkout_close_reason='' THEN 'account_link_expired' ELSE checkout_close_reason END,updated_at=NOW() WHERE user_id IN(a.id::TEXT,b.id::TEXT) AND status='pending' AND expires_at<=NOW();
         UPDATE monetization_purchase_orders SET user_id=w.id::TEXT WHERE user_id=l.id::TEXT;
         UPDATE monetization_purchases SET user_id=w.id::TEXT WHERE user_id=l.id::TEXT;
@@ -647,7 +652,7 @@ function multiAccountLinkSummary(nk:nkruntime.Nakama,userId:string):any {
       FROM player_characters c JOIN game_servers s ON s.server_id=c.server_id
       LEFT JOIN storage p ON p.user_id=c.account_id AND p.collection='player_profiles' AND p.key=c.server_id||':g'||c.generation||':main'
       WHERE c.account_id=$1::UUID ORDER BY c.server_id`,[userId]);
-    const entitlement=readEntitlementRow(nk,userId);
+    const entitlement=readEntitlementRow(nk,userId,true);
     const account=nk.accountGetId(userId);
     return {user_id:userId,name:account.user.username,email:String(account.email||''),vip:readVipProgress(nk,userId,vipRuntimeMode),
       level:1,heroes:[],resources:{},characters,
@@ -795,12 +800,16 @@ function createMultiAccountLinkFunctions(nk:nkruntime.Nakama):void {
             last_at=GREATEST(public.compliance_playtime.last_at,EXCLUDED.last_at),
             lease_until=GREATEST(public.compliance_playtime.lease_until,EXCLUDED.lease_until);
       END IF;
-      SELECT GREATEST(0,EXTRACT(EPOCH FROM no_ads_expires_at-NOW())) INTO seconds_left FROM player_monetization_entitlements WHERE user_id=l.id::TEXT FOR UPDATE;
-      IF COALESCE(seconds_left,0)>0 THEN
-        INSERT INTO player_monetization_entitlements(user_id,no_ads_expires_at,source) VALUES(w.id::TEXT,NOW()+make_interval(secs=>seconds_left),'account_link')
-          ON CONFLICT(user_id) DO UPDATE SET no_ads_expires_at=GREATEST(NOW(),COALESCE(player_monetization_entitlements.no_ads_expires_at,NOW()))+make_interval(secs=>seconds_left),source='account_link',updated_at=NOW();
-        UPDATE player_monetization_entitlements SET no_ads_expires_at=NOW(),updated_at=NOW() WHERE user_id=l.id::TEXT;
-      END IF;
+      INSERT INTO player_monetization_entitlements(user_id,target_server_id,target_generation,no_ads_expires_at,source,last_product_id,updated_at)
+        SELECT w.id::TEXT,e.target_server_id,e.target_generation,
+          NOW()+(GREATEST(0,EXTRACT(EPOCH FROM e.no_ads_expires_at-NOW()))*INTERVAL '1 second'),
+          'account_link',e.last_product_id,NOW()
+        FROM player_monetization_entitlements e
+        WHERE e.user_id=l.id::TEXT AND e.no_ads_expires_at>NOW()
+        ON CONFLICT(user_id,target_server_id,target_generation) DO UPDATE SET
+          no_ads_expires_at=GREATEST(NOW(),COALESCE(player_monetization_entitlements.no_ads_expires_at,NOW()))+(GREATEST(0,EXTRACT(EPOCH FROM EXCLUDED.no_ads_expires_at-NOW()))*INTERVAL '1 second'),
+          source='account_link',updated_at=NOW();
+      UPDATE player_monetization_entitlements SET no_ads_expires_at=NOW(),updated_at=NOW() WHERE user_id=l.id::TEXT;
       UPDATE monetization_purchase_orders SET user_id=w.id::TEXT WHERE user_id=l.id::TEXT;
       UPDATE monetization_purchases SET user_id=w.id::TEXT WHERE user_id=l.id::TEXT;
       UPDATE player_vip_credits SET user_id=w.id::TEXT WHERE user_id=l.id::TEXT;

@@ -462,7 +462,7 @@ const rpcMailTick:nkruntime.RpcFunction=(ctx,logger,nk,_payload)=>{
     return JSON.stringify({success:failures.length===0,purged,delivered,failures});
 };
 
-function applyPurchaseMailRewards(nk:nkruntime.Nakama,userId:string,grantId:string,productId:string,fulfillmentType:string,rewards:StoreRewardLine[]):any {
+function applyPurchaseMailRewards(nk:nkruntime.Nakama,userId:string,grantId:string,productId:string,fulfillmentType:string,rewards:StoreRewardLine[],uniquePurchase:boolean=false):any {
     const marker={collection:'player_purchase_grants',key:grantId,userId};
     const p=nk.storageRead([{collection:'player_profiles',key:'main',userId}])[0];
     if(nk.storageRead([marker]).length||(p&&Array.isArray(p.value._iap_reward_ids)&&p.value._iap_reward_ids.indexOf(grantId)>=0))return {idempotent:true};
@@ -471,7 +471,7 @@ function applyPurchaseMailRewards(nk:nkruntime.Nakama,userId:string,grantId:stri
     const immediate=rewards.filter(r=>isDaily(r)||['currency','item','hero'].indexOf(r.reward_type)<0);
     const writes:any[]=[],batch:any=Object.create(nk);batch.__purchaseBatch=true;batch.__mailBatch=true;
     batch.storageWrite=(changes:any[])=>{for(const w of changes)writes.push(w);return [];};
-    const result=applyPurchaseStorageRewards(batch,userId,grantId,productId,fulfillmentType,immediate);
+    const result=applyPurchaseStorageRewards(batch,userId,grantId,productId,fulfillmentType,immediate,uniquePurchase);
     if(mailed.length)result.mail=deliverMail(batch,userId,{source_id:'purchase:'+grantId,source_type:'purchase',title:'Phần thưởng gói '+mailResolveProductName(nk,productId),
         body:'Thanh toán đã được xác nhận. Hãy nhận vật phẩm của gói tại đây.',attachments:mailed.map(r=>({type:r.reward_type==='currency'?'resource':r.reward_type,id:r.reward_id,amount:Number(r.quantity)}))});
     writes.push(Object.assign({},marker,{value:{product_id:productId,granted_at_ms:Date.now(),delivery:mailed.length?'mail':'direct'},version:'*',permissionRead:0,permissionWrite:0}));

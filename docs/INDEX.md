@@ -1,3 +1,5 @@
+- [C369 Hero 7: Linh Cơ (Khôi Lỗi Sư · Hệ Thổ)](contracts/C369_HERO7_LINH_CO.md) v1.0.0 ACTIVE: `hero_7` nghề `khoi_loi_su`, hệ `earth`, giá 5,500 Gem & Lv.50, bộ chiêu S0–S4, triệu hồi targetable `HeroSummonActor`, Lĩnh Vực `domain_hero_7` nhịp 2.0s kèm trần phá giáp Special/Season Boss.
+
 - [C368 Item Synthesis (Ghép Vật Phẩm)](contracts/C368_ITEM_SYNTHESIS.md) v1.0.0 ACTIVE: 14 công thức 3→1 một chiều (Linh Căn Thạch 5 hệ, Huyền Thiết, Mảnh Vỡ Pháp Tắc), 80%/70%, phí vàng 2,500/5,000, RPC `synthesize_item`.
 
 - [DB Baseline v1 & Lifecycle CLI](../db/README.md) · [Báo cáo nghiệm thu E2E v1](reports/DB_BASELINE_V1_ACCEPTANCE.md): migration chuẩn `0000`–`0004` (`server/db/`), init data sạch reset `version = 1` (`rel_1_1_2b938299`), CLI `server/tools/db_lifecycle.py` (`db.ps1` / `db.sh`), `public.bootstrap_game_server` và kiểm thử Docker E2E 7/7 PASS dưới `ttl_game_runtime`.

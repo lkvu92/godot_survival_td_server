@@ -505,5 +505,37 @@
       "healing_reduction": 0.1
     },
     "ui_icon_id": "deep_wound"
+  },
+  {
+    "id": "confuse",
+    "display_name": "Hỗn Loạn",
+    "category": "control",
+    "is_harmful": true,
+    "icon_frame": 18,
+    "priority": 102,
+    "stack_mode": "refresh",
+    "behavior": "confuse",
+    "default_props": {
+      "duration": 1.5,
+      "blocks_actions": true,
+      "wander_interval": 0.35
+    },
+    "ui_icon_id": "confuse"
+  },
+  {
+    "id": "max_hp_reduction",
+    "display_name": "Áp Chế Sinh Lực",
+    "category": "debuff",
+    "is_harmful": true,
+    "icon_frame": 17,
+    "priority": 68,
+    "stack_mode": "replace_stronger",
+    "behavior": "max_hp_reduction",
+    "default_props": {
+      "duration": 10.0,
+      "max_hp_reduction_pct": 0.25,
+      "season_boss_max_hp_reduction_pct": 0.05
+    },
+    "ui_icon_id": "max_hp_reduction"
   }
 ]

@@ -143,7 +143,7 @@ const accountIdentityStatus:nkruntime.RpcFunction=(ctx,_l,nk)=>{
     const rejected=requireCurrentLogin(ctx,nk);if(rejected)return rejected;
     const a=identityAccount(nk,ctx.userId);if(!a||a.deleting)throw Error('Account unavailable');
     const characters=nk.sqlQuery('SELECT count(*)::INT AS count FROM player_characters WHERE account_id=$1::UUID',[ctx.userId]);
-    const entitlement=nk.sqlQuery('SELECT no_ads_expires_at>NOW() AS active FROM player_monetization_entitlements WHERE user_id=$1',[ctx.userId]);
+    const entitlement=nk.sqlQuery('SELECT EXISTS (SELECT 1 FROM player_monetization_entitlements WHERE user_id=$1 AND no_ads_expires_at>NOW()) AS active',[ctx.userId]);
     const deletionRows=nk.sqlQuery("SELECT snapshot#>'{system,account_deletion}' AS policy FROM remote_config_releases ORDER BY config_version DESC LIMIT 1",[]);
     const deletionPolicy=deletionRows.length?parseJsonb(deletionRows[0].policy):null;
     const gameplay=deletionPolicy&&Array.isArray(deletionPolicy.datasets)?deletionPolicy.datasets.filter((d:any)=>d.id==='gameplay')[0]:null;

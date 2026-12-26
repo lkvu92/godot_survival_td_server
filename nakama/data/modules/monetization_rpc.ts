@@ -204,19 +204,47 @@ function monetizationError(code: number, message: string): string {
     return JSON.stringify({ status: "error", code, message });
 }
 
-function readEntitlementRow(nk: nkruntime.Nakama, userId: string): any {
-    const rows = nk.sqlQuery(
-        `SELECT user_id,
-                COALESCE(EXTRACT(EPOCH FROM no_ads_expires_at)::BIGINT, 0) AS no_ads_expires_at,
-                source, last_product_id,
-                EXISTS (SELECT 1 FROM monetization_purchases p WHERE p.user_id = $1 AND p.product_id = 'remove_ads_permanent' AND p.status <> 'voided') AS no_ads_permanent,
-                (EXTRACT(EPOCH FROM updated_at) * 1000000)::BIGINT AS revision,
-                EXTRACT(EPOCH FROM NOW())::BIGINT AS server_time
-         FROM player_monetization_entitlements
-         WHERE user_id = $1`,
-        [userId]
-    );
-    if (rows.length > 0) return rows[0];
+function entitlementScope(nk: nkruntime.Nakama): { serverId: string; generation: number } {
+    const scope = (nk as any).__characterContext;
+    return {
+        serverId: scope ? String(scope.serverId || "") : "",
+        generation: scope ? Number(scope.generation || 0) : 0,
+    };
+}
+
+function readEntitlementRow(nk: nkruntime.Nakama, userId: string, anyServer: boolean = false): any {
+    if (anyServer) {
+        const rows = nk.sqlQuery(
+            `SELECT $1::TEXT AS user_id,
+                    COALESCE(MAX(EXTRACT(EPOCH FROM no_ads_expires_at))::BIGINT, 0) AS no_ads_expires_at,
+                    '' AS source, '' AS last_product_id,
+                    EXISTS (SELECT 1 FROM monetization_purchases p WHERE p.user_id = $1 AND p.product_id = 'remove_ads_permanent' AND p.status <> 'voided') AS no_ads_permanent,
+                    COALESCE((MAX(EXTRACT(EPOCH FROM updated_at)) * 1000000)::BIGINT, 0) AS revision,
+                    EXTRACT(EPOCH FROM NOW())::BIGINT AS server_time
+             FROM player_monetization_entitlements
+             WHERE user_id = $1`,
+            [userId]
+        );
+        if (rows.length > 0) return rows[0];
+    } else {
+        const scope = entitlementScope(nk);
+        const rows = nk.sqlQuery(
+            `SELECT user_id,
+                    COALESCE(EXTRACT(EPOCH FROM no_ads_expires_at)::BIGINT, 0) AS no_ads_expires_at,
+                    source, last_product_id,
+                    EXISTS (
+                        SELECT 1 FROM monetization_purchases p
+                        WHERE p.user_id = $1 AND p.target_server_id = $2 AND p.target_generation = $3
+                          AND p.product_id = 'remove_ads_permanent' AND p.status <> 'voided'
+                    ) AS no_ads_permanent,
+                    (EXTRACT(EPOCH FROM updated_at) * 1000000)::BIGINT AS revision,
+                    EXTRACT(EPOCH FROM NOW())::BIGINT AS server_time
+             FROM player_monetization_entitlements
+             WHERE user_id = $1 AND target_server_id = $2 AND target_generation = $3`,
+            [userId, scope.serverId, scope.generation]
+        );
+        if (rows.length > 0) return rows[0];
+    }
     const nowRows = nk.sqlQuery("SELECT EXTRACT(EPOCH FROM NOW())::BIGINT AS server_time", []);
     return {
         user_id: userId,
@@ -402,6 +430,7 @@ function auditLegacyVipOrder(ctx: nkruntime.Context, nk: nkruntime.Nakama, order
 }
 
 function buildMonetizationResponse(nk: nkruntime.Nakama, userId: string, mode: string): any {
+    const scope = entitlementScope(nk);
     const row = readEntitlementRow(nk, userId);
     const serverTime = Number(row.server_time || Math.floor(Date.now() / 1000));
     const expiresAt = Number(row.no_ads_expires_at || 0);
@@ -411,6 +440,8 @@ function buildMonetizationResponse(nk: nkruntime.Nakama, userId: string, mode: s
     return {
         mode,
         user_id: userId,
+        target_server_id: scope.serverId,
+        target_generation: scope.generation,
         vip,
         server_time: serverTime,
         no_ads: {
@@ -468,20 +499,22 @@ function applyNoAdsGrant(
             return { applied: false, monetization: buildMonetizationResponse(nk, userId, source === "debug" ? "mock" : "production") };
         }
     }
+    const scope = entitlementScope(nk);
     const rows = nk.sqlQuery(
         `WITH inserted AS (
             INSERT INTO monetization_purchases
                 (request_id, user_id, platform, product_id, purchase_token_hash, order_id,
-                 status, granted_seconds, purchased_at, verified_at, consumed_at, purchase_order_id)
-            VALUES ($1, $2, $3, $4, $5, $6, 'consumed', $7, NOW(), NOW(), NOW(), $9)
+                 status, granted_seconds, purchased_at, verified_at, consumed_at, purchase_order_id,
+                 target_server_id, target_generation)
+            VALUES ($1, $2, $3, $4, $5, $6, 'consumed', $7, NOW(), NOW(), NOW(), $9, $10, $11)
             ON CONFLICT (request_id) DO NOTHING
             RETURNING granted_seconds
         ), entitlement AS (
             INSERT INTO player_monetization_entitlements
-                (user_id, no_ads_expires_at, source, last_product_id, updated_at)
-            SELECT $2, NOW() + make_interval(secs => granted_seconds), $8, $4, NOW()
+                (user_id, target_server_id, target_generation, no_ads_expires_at, source, last_product_id, updated_at)
+            SELECT $2, $10, $11, NOW() + make_interval(secs => granted_seconds::DOUBLE PRECISION), $8, $4, NOW()
             FROM inserted
-            ON CONFLICT (user_id) DO UPDATE SET
+            ON CONFLICT (user_id, target_server_id, target_generation) DO UPDATE SET
                 no_ads_expires_at = GREATEST(
                     NOW(),
                     COALESCE(player_monetization_entitlements.no_ads_expires_at, NOW())
@@ -492,7 +525,7 @@ function applyNoAdsGrant(
             RETURNING EXTRACT(EPOCH FROM no_ads_expires_at)::BIGINT AS expires_at
         )
         SELECT expires_at FROM entitlement`,
-        [requestId, userId, platform, productId, tokenHash, orderId, grantedSeconds, source, purchaseOrderId]
+        [requestId, userId, platform, productId, tokenHash, orderId, grantedSeconds, source, purchaseOrderId, scope.serverId, scope.generation]
     );
 
     const response = buildMonetizationResponse(nk, userId, source === "debug" ? "mock" : "production");
@@ -763,7 +796,7 @@ const claimDailyPack: nkruntime.RpcFunction = (ctx, _logger, nk, payload) => {
 
 function applyPurchaseStorageRewards(
     nk: nkruntime.Nakama, userId: string, grantId: string, productId: string,
-    fulfillmentType: string, rewards: StoreRewardLine[]
+    fulfillmentType: string, rewards: StoreRewardLine[], uniquePurchase: boolean = false
 ): any {
     if((nk as any).__characterContext && !(nk as any).__purchaseBatch) {
         const marker={collection:'player_purchase_grants',key:grantId,userId};
@@ -773,7 +806,7 @@ function applyPurchaseStorageRewards(
         const writes:nkruntime.StorageWriteRequest[]=[];
         const batch:any=Object.create(nk);batch.__purchaseBatch=true;
         batch.storageWrite=(changes:nkruntime.StorageWriteRequest[])=>{for(const change of changes)writes.push(change);return [];};
-        const result=applyPurchaseStorageRewards(batch,userId,grantId,productId,fulfillmentType,rewards);
+        const result=applyPurchaseStorageRewards(batch,userId,grantId,productId,fulfillmentType,rewards,uniquePurchase);
         writes.push(Object.assign({},marker,{value:{product_id:productId,granted_at_ms:Date.now()},version:'*',permissionRead:0,permissionWrite:0}));
         nk.storageWrite(writes);
         return result;
@@ -865,7 +898,7 @@ function applyPurchaseStorageRewards(
             ? profile.first_purchased_iap_products.map((value: any) => String(value)) : [];
         if (firstPurchased.indexOf(productId) < 0) firstPurchased.push(productId);
         profile.first_purchased_iap_products = firstPurchased;
-        if (fulfillmentType === "non_consumable") {
+        if (uniquePurchase || fulfillmentType === "non_consumable") {
             const owned: string[] = Array.isArray(profile.owned_iap_products)
                 ? profile.owned_iap_products.map((value: any) => String(value)) : [];
             if (owned.indexOf(productId) < 0) owned.push(productId);
@@ -974,7 +1007,10 @@ const createPurchaseOrder: nkruntime.RpcFunction = (ctx, _logger, nk, payload) =
     if (products.length === 0) return monetizationError(404, "Product is unavailable");
     const product = products[0];
     if (productId.startsWith('remove_ads_') && productId !== 'remove_ads_permanent') {
-        const ownedPermanent = nk.sqlQuery("SELECT 1 FROM monetization_purchases WHERE user_id=$1 AND product_id='remove_ads_permanent' AND status <> 'voided' LIMIT 1", [ctx.userId]);
+        const ownedPermanent = nk.sqlQuery(
+            "SELECT 1 FROM monetization_purchases WHERE user_id=$1 AND target_server_id=$2 AND target_generation=$3 AND product_id='remove_ads_permanent' AND status <> 'voided' LIMIT 1",
+            [ctx.userId, target ? target.serverId : "", target ? target.generation : 0]
+        );
         if (ownedPermanent.length > 0) return monetizationError(409, "No-ads is already permanent");
     }
     const platformProducts=nk.sqlQuery("SELECT store_product_id,active FROM game_store_platform_products WHERE platform=$1 AND product_id=$2",[orderPlatform,productId]);
@@ -1360,22 +1396,15 @@ function fulfillVerifiedStoreOrder(ctx:nkruntime.Context,logger:nkruntime.Logger
         }
         if (receiptOwner !== ctx.userId) return monetizationError(409, "Historical linked-account receipt requires support audit; rewards were not replayed");
         const prodMeta = nk.sqlQuery("SELECT unique_purchase FROM game_store_products WHERE product_id = $1", [productId]);
-        if (prodMeta.length > 0 && prodMeta[0].unique_purchase === true) {
-            const otherOwned = productId === "remove_ads_permanent"
-                ? nk.sqlQuery(
-                    `SELECT id FROM monetization_purchases
-                     WHERE user_id = $1 AND product_id = 'remove_ads_permanent'
-                       AND status <> 'voided' AND purchase_token_hash <> $2
-                     LIMIT 1`,
-                    [ctx.userId, grantId]
-                )
-                : nk.sqlQuery(
-                    `SELECT id FROM monetization_purchases
-                     WHERE user_id = $1 AND product_id = $2 AND target_server_id = $3 AND target_generation = $4
-                       AND status <> 'voided' AND purchase_token_hash <> $5
-                     LIMIT 1`,
-                    [ctx.userId, productId, target ? target.serverId : "", target ? target.generation : 0, grantId]
-                );
+        const isUniquePurchase = prodMeta.length > 0 && prodMeta[0].unique_purchase === true;
+        if (isUniquePurchase) {
+            const otherOwned = nk.sqlQuery(
+                `SELECT id FROM monetization_purchases
+                 WHERE user_id = $1 AND product_id = $2 AND target_server_id = $3 AND target_generation = $4
+                   AND status <> 'voided' AND purchase_token_hash <> $5
+                 LIMIT 1`,
+                [ctx.userId, productId, target ? target.serverId : "", target ? target.generation : 0, grantId]
+            );
             if (otherOwned.length > 0) {
                 return JSON.stringify({
                     status: "error",
@@ -1385,7 +1414,7 @@ function fulfillVerifiedStoreOrder(ctx:nkruntime.Context,logger:nkruntime.Logger
                 });
             }
         }
-        const granted = applyPurchaseMailRewards(nk, ctx.userId, grantId, productId, fulfillmentType, rewardSnapshot);
+        const granted = applyPurchaseMailRewards(nk, ctx.userId, grantId, productId, fulfillmentType, rewardSnapshot, isUniquePurchase);
         const noAdsSeconds = rewardSnapshot.filter(line => line.reward_type === "entitlement" && line.reward_id === "no_ads_seconds")
             .reduce((total, line) => total + Number(line.quantity), 0);
         if (noAdsSeconds > 0) {
@@ -2162,8 +2191,11 @@ const googlePlayRtdnConfirm: nkruntime.RpcFunction = (ctx, _logger, nk, payload)
     const row=revoked.length?parseJsonb(revoked[0].purchase):null;
     if(!row)return JSON.stringify({status:'success',data:{changed:false,recorded:true}});
     if(ctx.env.MULTI_SERVER_ENABLED==='true') {
-        const entitlement=readEntitlementRow(nk,String(row.user_id));
-        mirrorEntitlementStorage(nk,String(row.user_id),{no_ads_expires_at:Number(entitlement.no_ads_expires_at||0),source:entitlement.source,last_product_id:entitlement.last_product_id,updated_at:Number(entitlement.server_time||0)});
+        const scoped=row.target_server_id
+            ? characterRuntime(nk,{accountId:String(row.user_id),serverId:String(row.target_server_id),generation:Number(row.target_generation||0)})
+            : nk;
+        const entitlement=readEntitlementRow(scoped,String(row.user_id));
+        mirrorEntitlementStorage(scoped,String(row.user_id),{no_ads_expires_at:Number(entitlement.no_ads_expires_at||0),source:entitlement.source,last_product_id:entitlement.last_product_id,updated_at:Number(entitlement.server_time||0)});
         return JSON.stringify({status:'success',data:{changed:true}});
     }
     const response = buildMonetizationResponse(nk, String(row.user_id), "production");

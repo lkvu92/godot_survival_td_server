@@ -4,7 +4,7 @@
   "product_id": "first_topup_pack",
   "active": true,
   "unique_purchase": true,
-  "fulfillment_type": "non_consumable",
+  "fulfillment_type": "consumable",
   "price_usd": 4.99,
   "display_price": "$4.99",
   "hero_id": "hero_5",
