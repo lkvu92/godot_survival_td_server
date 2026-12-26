@@ -63,6 +63,7 @@ Trên Linux/CI: dùng `./server/tools/db.sh <command> ...`
 | `extract-baseline` | Trích xuất lại `0000`–`0003` từ DB chuẩn | `db.ps1 extract-baseline --source-container ttl-data-dev-postgres-1 --source-db nakama` |
 | `new-migration <slug>` | Tạo file migration mới đúng thứ tự (`0005_<slug>.sql`) | `db.ps1 new-migration add_guild_system` |
 | `migrate` | Chạy `0000` → `nakama migrate up` → `0001+` (kiểm tra checksum `schema_migrations_v1`) | `db.ps1 migrate --container <pg> --db <db>` |
+| `adopt-baseline` | Đánh dấu `0001`–`0003` đã áp dụng trên DB **đang chạy** và tự động chạy tiếp `0004+` | `db.ps1 adopt-baseline --container <pg> --db <db>` |
 | `snapshot-init` | Trích xuất lại `01_game_catalog.sql`, `02_users_admin.sql`, `03_users_test.sql`, `checksums.json` | `db.ps1 snapshot-init --source-container ttl-data-dev-postgres-1 --source-db nakama` |
 | `seed` | Nạp init data (+ `--with-test-users` cho Dev/Staging/CI), tự verify `version = 1` | `db.ps1 seed --container <pg> --db <db> [--with-test-users]` |
 | `diff-schema` | So sánh 100% bảng, cột, kiểu, default, constraint, index, view, function, trigger, extension | `db.ps1 diff-schema --ref-container ttl-data-dev-postgres-1 --ref-db nakama --target-container <pg> --target-db <db>` |
@@ -113,10 +114,16 @@ Trên Linux/CI: dùng `./server/tools/db.sh <command> ...`
    - `admin_server_create` (`config_version: 1`, `opens_at: <ISO>`)
    - `admin_server_enable` (release chính thức)
 
-   Cả hai RPC đều tự động gọi `public.bootstrap_game_server(server_id, generation, release_at)` để khởi tạo:
-   - `log_economy.dict_scope` (`<server_id>:g<gen>`)
-   - 7 bảng `public.leaderboard` (`best_wave`, `campaign_stage`, `combat_power_v2`, `cultivation_realm`, `enlightenment`, `most_kills`, `total_wins`)
-   - `public.thien_dao_boss_instances` (`season_1`, `hp = max_hp`, `status = 'active'`)
-   - `public.server_weekly_periods` (mở kỳ tuần hiện tại khi `status = 'open'`)
+   Cả hai RPC đều **Atomic & Fail-Closed** qua `public.admin_create_server_atomic(...)` / `public.admin_enable_server_atomic(...)` → `public.bootstrap_game_server(...)`:
+   - Nếu DB chưa áp dụng migration `0004_server_bootstrap_fn.sql`, API từ chối ngay với **`503 SERVER_BOOTSTRAP_MIGRATION_MISSING`** (không bao giờ tạo server rỗng hay mở `status = 'open'`).
+   - Mọi lỗi thiếu `dict_scope`, đủ `7` bảng `leaderboard`, `thien_dao_boss_instances` (khi có config `thien_dao`), hoặc `server_weekly_periods` (khi `open` và có bảng thưởng enabled) đều **rollback toàn bộ transaction**.
    - Căn chỉnh các `public.game_event_campaigns` theo `server_id` về `00:00:00+07:00` ngày release server.
    - Điểm danh `daily_checkin` dùng `start_mode = 'server_opened'`, tự tính `open_day = 1` từ bản ghi `server_operation_audit` (`action = 'enable'`) / `opens_at`.
+
+### D. Khi nâng cấp DB đang chạy (Local Dev / Staging / Production có sẵn)
+Trước khi triển khai bản Nakama runtime mới có phụ thuộc vào migration `0004+`, **bắt buộc** áp dụng:
+```bash
+# Đánh dấu baseline 0001-0003 đã có và tự chạy các file mới (0004+):
+./server/tools/db.sh adopt-baseline --container <pg> --db <db>
+```
+*(Trên Windows dev nếu chủ đích cập nhật `ttl-data-dev-postgres-1/nakama`, phải truyền thêm cờ `--allow-protected`.)*

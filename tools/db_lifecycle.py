@@ -1120,6 +1120,68 @@ CREATE TABLE IF NOT EXISTS public.schema_migrations_v1 (
     print("Migrations complete.")
 
 
+def cmd_adopt_baseline(args: argparse.Namespace) -> None:
+    """Adopt baseline migrations (0001-0003) on an existing DB and apply 0004+."""
+    manifest = load_manifest()
+    assert_not_protected(args.container, args.db, manifest, args.allow_protected)
+
+    has_mig = psql_exec(args.container, args.db, "SELECT to_regclass('public.migration_info') IS NOT NULL;", tuples_only=True).strip()
+    has_srv = psql_exec(args.container, args.db, "SELECT to_regclass('public.game_servers') IS NOT NULL;", tuples_only=True).strip()
+    if has_mig != "t" or has_srv != "t":
+        raise SystemExit(
+            f"adopt-baseline requires an existing initialized DB (migration_info={has_mig}, game_servers={has_srv}). "
+            "Use `migrate` for empty databases."
+        )
+
+    psql_exec(args.container, args.db, """
+CREATE TABLE IF NOT EXISTS public.schema_migrations_v1 (
+  filename TEXT PRIMARY KEY,
+  sha256 TEXT NOT NULL,
+  applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+""")
+
+    adopted_baseline = {
+        "0001_baseline_schema.sql",
+        "0002_partitions_bootstrap.sql",
+        "0003_grants_and_permissions.sql",
+    }
+    migration_files = sorted(p for p in MIGRATIONS_DIR.glob("*.sql") if p.name != "0000_roles_and_extensions.sql")
+    applied_raw = psql_exec(args.container, args.db, "SELECT filename || '|' || sha256 FROM public.schema_migrations_v1;", tuples_only=True)
+    applied: dict[str, str] = {}
+    for line in applied_raw.splitlines():
+        if "|" in line:
+            k, v = line.strip().split("|", 1)
+            applied[k] = v
+
+    for path in migration_files:
+        digest = sha256_file(path)
+        if path.name in applied:
+            if applied[path.name] != digest:
+                raise SystemExit(
+                    f"CHECKSUM MISMATCH for already-applied migration '{path.name}'! "
+                    f"Recorded={applied[path.name]}, Disk={digest}. Never modify applied migrations."
+                )
+            print(f"SKIP {path.name} (already recorded, checksum OK)")
+            continue
+        if path.name in adopted_baseline:
+            psql_exec(
+                args.container, args.db,
+                f"INSERT INTO public.schema_migrations_v1 (filename, sha256) VALUES ({sql_literal(path.name)}, {sql_literal(digest)});",
+            )
+            print(f"ADOPT {path.name} ({digest[:12]})")
+            continue
+        print(f"APPLY {path.name} ...")
+        psql_exec(args.container, args.db, path.read_bytes())
+        psql_exec(
+            args.container, args.db,
+            f"INSERT INTO public.schema_migrations_v1 (filename, sha256) VALUES ({sql_literal(path.name)}, {sql_literal(digest)});",
+        )
+        print(f"OK    {path.name} ({digest[:12]})")
+
+    print("Baseline adoption and incremental migrations complete.")
+
+
 def cmd_seed(args: argparse.Namespace) -> None:
     manifest = load_manifest()
     assert_not_protected(args.container, args.db, manifest, args.allow_protected)
@@ -1586,6 +1648,42 @@ UPDATE public.users SET password = crypt({sql_literal(test_pw)}, gen_salt('bf'))
         if e_code != 200 or not e_payload.get("success"):
             raise RuntimeError(f"admin_server_enable failed ({e_code}): {e_payload}")
 
+        c_boot = c_payload.get("bootstrap") or {}
+        e_boot = e_payload.get("bootstrap") or {}
+        assert c_boot.get("leaderboards_ensured") == 7, f"create bootstrap missing 7 leaderboards: {c_boot}"
+        assert c_boot.get("thien_dao_initialized") is True, f"create bootstrap missing thien_dao: {c_boot}"
+        assert e_boot.get("leaderboards_ensured") == 7, f"enable bootstrap missing 7 leaderboards: {e_boot}"
+        assert e_boot.get("thien_dao_initialized") is True, f"enable bootstrap missing thien_dao: {e_boot}"
+        assert e_boot.get("weekly_period_id") is not None, f"enable bootstrap missing weekly_period_id: {e_boot}"
+        report["steps"]["bootstrap_rpc_payloads"] = {"create": c_boot, "enable": e_boot}
+
+        # Verify Fail-Closed guard: temporarily hide admin_create_server_atomic and ensure create returns 503 with 0 rows written
+        psql_exec(pg_c, db_name, "ALTER FUNCTION public.admin_create_server_atomic(text,text,timestamptz,boolean,int,text,jsonb,uuid,text) RENAME TO admin_create_server_atomic_e2e_bak;")
+        try:
+            fc_code, fc_res = http_json(
+                f"{base_url}/v2/rpc/admin_server_create",
+                method="POST",
+                body=json.dumps({
+                    "request_id": f"verify-fc-{int(time.time())}",
+                    "server_id": "s0099",
+                    "display_name": "Should Fail Closed",
+                    "config_version": 1,
+                    "opens_at": opens_at,
+                    "allow_new_characters": True,
+                    "reason": "Fail-closed verification",
+                }),
+                headers=admin_hdr,
+            )
+            fc_payload = json.loads(fc_res["payload"]) if isinstance(fc_res.get("payload"), str) else fc_res
+            fc_cnt = int(psql_exec(pg_c, db_name, "SELECT COUNT(*) FROM public.game_servers WHERE server_id = 's0099';", tuples_only=True).strip())
+            assert fc_payload.get("reason") == "SERVER_BOOTSTRAP_MIGRATION_MISSING", f"Expected SERVER_BOOTSTRAP_MIGRATION_MISSING, got {fc_payload}"
+            assert fc_payload.get("code") == 503, f"Expected 503, got {fc_payload}"
+            assert fc_cnt == 0, f"Fail-closed violated: s0099 row was created!"
+            report["steps"]["fail_closed_check"] = {"http": fc_code, "code": fc_payload.get("code"), "reason": fc_payload.get("reason"), "rows_written": fc_cnt}
+            print("Fail-closed check: PASS (503 SERVER_BOOTSTRAP_MIGRATION_MISSING, 0 rows written)")
+        finally:
+            psql_exec(pg_c, db_name, "ALTER FUNCTION public.admin_create_server_atomic_e2e_bak(text,text,timestamptz,boolean,int,text,jsonb,uuid,text) RENAME TO admin_create_server_atomic;")
+
         # Inspect DB state after server release
         srv_state = psql_json(pg_c, db_name, f"""
 SELECT json_build_object(
@@ -1800,6 +1898,12 @@ def build_parser() -> argparse.ArgumentParser:
     pm.add_argument("--runtime-password", default="")
     pm.add_argument("--allow-protected", action="store_true")
     pm.set_defaults(func=cmd_migrate)
+
+    pa = sub.add_parser("adopt-baseline", help="Adopt baseline 0001-0003 on an existing DB and apply 0004+.")
+    pa.add_argument("--container", required=True)
+    pa.add_argument("--db", required=True)
+    pa.add_argument("--allow-protected", action="store_true")
+    pa.set_defaults(func=cmd_adopt_baseline)
 
     ps = sub.add_parser("snapshot-init", help="Export clean init data (version = 1) and users from a reference DB.")
     ps.add_argument("--source-container", default="ttl-data-dev-postgres-1")

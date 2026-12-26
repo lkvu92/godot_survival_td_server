@@ -106,7 +106,6 @@
     "public.game_store_products",
     "public.game_store_product_rewards",
     "public.game_store_platform_products",
-    "public.monetization_daily_fragment_rewards",
     "public.game_event_campaigns",
     "public.game_event_quests",
     "public.lang_keys",
@@ -258,6 +257,7 @@
     "public.meridian_admin_audit",
     "public.message",
     "public.monetization_ad_rewards",
+    "public.monetization_daily_fragment_rewards",
     "public.monetization_daily_reward_claims",
     "public.monetization_purchase_orders",
     "public.monetization_purchases",
@@ -317,7 +317,9 @@
   ],
   "diff_schema_ignore_functions": [
     "log_economy.ensure_runtime_partitions(p_now timestamp with time zone)",
-    "public.bootstrap_game_server(p_server_id text, p_generation integer, p_release_at timestamp with time zone)"
+    "public.bootstrap_game_server(p_server_id text, p_generation integer, p_release_at timestamp with time zone, p_config_version bigint, p_status text)",
+    "public.admin_create_server_atomic(p_server_id text, p_display_name text, p_opens_at timestamp with time zone, p_allow_new_characters boolean, p_config_version integer, p_request_id text, p_canonical_payload jsonb, p_actor_id uuid, p_reason text)",
+    "public.admin_enable_server_atomic(p_server_id text, p_expected_revision bigint, p_actor_id uuid, p_reason text, p_request_id text)"
   ],
   "protected_targets": [
     { "container": "ttl-data-dev-postgres-1", "db": "nakama" }

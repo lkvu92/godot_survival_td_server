@@ -102,9 +102,16 @@ Khi triển khai cụm PostgreSQL 16 mới cho Staging hoặc Production (hoặc
 # 4. Khởi động node với DB_SCHEMA_BOOTSTRAP_ENABLED=false, MULTI_SERVER_ENABLED=true, POSTGRES_USER=ttl_game_runtime.
 
 # 5. Mở máy chủ đầu tiên (s0001, ...) qua endpoint admin_server_create -> admin_server_enable.
-#    Hai RPC này tự động gọi public.bootstrap_game_server(server_id, generation, release_at) để tạo:
-#    dict_scope, 7 bảng leaderboard, thien_dao_boss_instances, server_weekly_periods
-#    và đồng bộ ngày sự kiện/điểm danh (open_day = 1) khớp 00:00:00+07:00 ngày release.
+#    Cả hai RPC chạy Atomic & Fail-Closed qua admin_create_server_atomic / admin_enable_server_atomic
+#    (tự trả 503 SERVER_BOOTSTRAP_MIGRATION_MISSING nếu DB chưa chạy migration 0004+).
+#    Toàn bộ dict_scope, 7 leaderboard, thien_dao_boss_instances, server_weekly_periods
+#    và căn chỉnh ngày sự kiện/điểm danh được tạo & kiểm tra post-condition trong cùng 1 transaction.
+```
+
+Đối với DB **đang chạy sẵn** nâng cấp từ `server/migrations/` cũ lên hệ thống `server/db/migrations/`:
+
+```bash
+./server/tools/db.sh adopt-baseline --container <pg-container> --db <db-name>
 ```
 
 Trước mỗi đợt release có thay đổi schema (`db.sh new-migration`) hoặc cập nhật balance (`db.sh snapshot-init`), bắt buộc chạy nghiệm thu toàn trình:

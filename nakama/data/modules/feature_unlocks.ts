@@ -1,5 +1,13 @@
 // C193: published feature configuration; no client gameplay authority.
 const FEATURE_IDS = ["mailbox", "checkin", "daily_quests", "shop", "leaderboard", "stage_epic", "sweep", "elements", "stage_legend", "talisman", "trial_tower", "laws", "guild_war", "ancient_battlefield", "multiverse", "ruins", "meridian", "domain"];
+const NEW_PLAYER_WELCOME_ATTACHMENTS = [
+  { "type": "item", "id": "energy_elixir_low", "amount": 2 },
+  { "type": "resource", "id": "gold", "amount": 20000 },
+  { "type": "resource", "id": "gems", "amount": 100 },
+  { "type": "item", "id": "healing_elixir", "amount": 10 },
+  { "type": "item", "id": "shield_elixir", "amount": 5 },
+  { "type": "item", "id": "revive_talisman", "amount": 2 }
+];
 const FEATURE_DEFAULTS: any = {
   "schema_version": 1,
   "features": {
@@ -11,8 +19,9 @@ const FEATURE_DEFAULTS: any = {
       "description": "Đọc thư và nhận phần thưởng từ hệ thống.",
       "tour_id": "mailbox_v1",
       "tour_mode": "dismiss_any",
-      "mail_title": "Đã khai mở: Hộp thư",
-      "mail_body": "Chúc mừng đạo hữu đạt cấp {level}! Hộp thư đã khai mở.\n\nĐọc thư và nhận phần thưởng từ hệ thống.\n\nTrở về Trang chủ để khám phá chức năng mới."
+      "mail_title": "Chào mừng đạo hữu gia nhập Thông Thiên Lộ",
+      "mail_body": "Chào mừng đạo hữu đạt cấp {level} và khai mở Hộp thư!\n\nThiên Đạo gửi tặng một phần quà nhập môn giúp đạo hữu thuận lợi trên con đường tu tiên. Hãy bấm Nhận quà bên dưới và trở về Trang chủ để bắt đầu hành trình!",
+      "mail_attachments": NEW_PLAYER_WELCOME_ATTACHMENTS
     },
     "checkin": {
       "required_user_level": 2,
@@ -327,7 +336,8 @@ function featurePrepareWriteBatch(base:nkruntime.Nakama,userId:string,input:any[
             const f=c.features[id];
             if(!state.unlocked[id]){
                 state.unlocked[id]=Date.now();
-                send({source_id:'feature_unlocked:'+id,source_type:'feature_unlocked',title:f.mail_title,body:f.mail_body.split('{level}').join(String(f.required_user_level))});
+                const attachments = Array.isArray(f.mail_attachments) ? f.mail_attachments : (id === 'mailbox' ? NEW_PLAYER_WELCOME_ATTACHMENTS : []);
+                send({source_id:'feature_unlocked:'+id,source_type:'feature_unlocked',title:f.mail_title,body:f.mail_body.split('{level}').join(String(f.required_user_level)),attachments});
             }
             if(migrating&&f.tour_id&&state.completed_tours.indexOf(f.tour_id)<0)state.completed_tours.push(f.tour_id);
         });

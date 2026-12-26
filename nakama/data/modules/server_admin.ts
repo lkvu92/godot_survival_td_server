@@ -374,18 +374,20 @@ function serverAdminHandler(action: string): nkruntime.RpcFunction {
             }
             const release=nk.sqlQuery('SELECT 1 FROM remote_config_releases WHERE config_version=$1',[req.config_version]);
             if(!release.length)return serverFailure('CONFIG_NOT_FOUND',409,'Published config release not found');
-            const rows=nk.sqlQuery(`WITH created AS (
-                INSERT INTO game_servers(server_id,display_name,status,opens_at,allow_new_characters,config_version,create_request_id,create_payload)
-                VALUES($1,$2,'disabled',$3::TIMESTAMPTZ,$4,$5,$6,$7::JSONB) ON CONFLICT DO NOTHING RETURNING *
-            ), audited AS (
-                INSERT INTO server_operation_audit(server_id,actor_id,action,reason,after_revision,request_id,target_id,before_data,after_data)
-                SELECT server_id,$8::UUID,'create',$9,revision,$6,server_id,'{}'::jsonb,to_jsonb(created) FROM created RETURNING id
-            ), economy_audit AS (
-                SELECT log_economy.record_admin_audit($8::text,'server',server_id,server_id,'server_create',$9,$6,'{}'::jsonb,to_jsonb(created))
-                FROM created
-            ) SELECT ${SERVER_ADMIN_PUBLIC_FIELDS} FROM created`,[req.server_id,req.display_name.trim(),req.opens_at,
-                req.allow_new_characters===true,req.config_version,req.request_id,canonical,ctx.userId,req.reason.trim()]);
-            if(!rows.length) {
+            const migCheck=nk.sqlQuery("SELECT to_regprocedure('public.admin_create_server_atomic(text,text,timestamp with time zone,boolean,integer,text,jsonb,uuid,text)') IS NOT NULL AS ready",[]);
+            if(!migCheck.length||migCheck[0].ready!==true)return serverFailure('SERVER_BOOTSTRAP_MIGRATION_MISSING',503,'Server bootstrap migration (0004_server_bootstrap_fn.sql) is not applied');
+            let createdRes:any=null;
+            try {
+                const rows=nk.sqlQuery(`SELECT public.admin_create_server_atomic($1,$2,$3::TIMESTAMPTZ,$4,$5,$6,$7::JSONB,$8::UUID,$9) AS result`,[
+                    req.server_id,req.display_name.trim(),req.opens_at,
+                    req.allow_new_characters===true,req.config_version,req.request_id,canonical,ctx.userId,req.reason.trim()
+                ]);
+                createdRes=rows.length&&rows[0].result!==null&&rows[0].result!==undefined?parseJsonb(rows[0].result):null;
+            } catch (err) {
+                _logger.error('admin_create_server_atomic failed for %s: %s', req.server_id, String(err));
+                return serverFailure('SERVER_BOOTSTRAP_FAILED',500,'Atomic server creation/bootstrap failed and was rolled back');
+            }
+            if(!createdRes||!createdRes.server) {
                 const raced=nk.sqlQuery(`SELECT ${SERVER_ADMIN_PUBLIC_FIELDS},create_payload=$2::JSONB AS same FROM game_servers WHERE create_request_id=$1`,[req.request_id,canonical]);
                 if(raced.length&&raced[0].same) {
                     const {same,...server}=raced[0];
@@ -393,15 +395,7 @@ function serverAdminHandler(action: string): nkruntime.RpcFunction {
                 }
                 return serverFailure('SERVER_EXISTS',409,'Server ID or request ID already exists');
             }
-            return JSON.stringify({success:true,server:rows[0],replayed:false,bootstrap:(() => {
-                try {
-                    const b = nk.sqlQuery('SELECT public.bootstrap_game_server($1,1,$2::TIMESTAMPTZ) AS result',[req.server_id,req.opens_at]);
-                    return b.length ? parseJsonb(b[0].result) : null;
-                } catch (err) {
-                    _logger.warn('bootstrap_game_server failed during create for %s: %s', req.server_id, String(err));
-                    return null;
-                }
-            })()});
+            return JSON.stringify({success:true,server:createdRes.server,replayed:false,bootstrap:createdRes.bootstrap||null});
         }
         if(!Number.isSafeInteger(req.expected_revision)||req.expected_revision<1)return serverFailure('REVISION_REQUIRED',400,'Expected revision required');
         const opRequestId=typeof req.request_id==='string'&&/^[a-zA-Z0-9_-]{8,100}$/.test(req.request_id)?req.request_id:`${action}:${req.server_id}:rev${req.expected_revision}`;
@@ -446,31 +440,20 @@ function serverAdminHandler(action: string): nkruntime.RpcFunction {
         }
         if(action==='enable') {
             if(!ctx.env || ctx.env.MULTI_SERVER_ENABLED!=='true')return serverFailure('FEATURE_DISABLED',409,'Enable multi-server only after migration and acceptance');
-            const rows=nk.sqlQuery(`WITH prev AS (
-              SELECT status,revision FROM game_servers WHERE server_id=$1 AND revision=$2
-            ), changed AS (
-              UPDATE game_servers s SET status='open',drain_until='-infinity',revision=revision+1,updated_at=NOW()
-              WHERE s.server_id=$1 AND s.revision=$2 AND s.status IN ('disabled','maintenance','scheduled') AND s.active_requests=0 AND NOW()>=s.drain_until
-                AND NOT EXISTS(SELECT 1 FROM server_lifecycle_jobs j WHERE j.server_id=s.server_id AND j.status<>'succeeded')
-                AND EXISTS(SELECT 1 FROM remote_config_releases r WHERE r.config_version=s.config_version)
-              RETURNING ${SERVER_ADMIN_PUBLIC_FIELDS}
-            ), audited AS (
-              INSERT INTO server_operation_audit(server_id,actor_id,action,reason,before_revision,after_revision,request_id,target_id,before_data,after_data)
-              SELECT c.server_id,$3::UUID,'enable',$4,$2,c.revision,$5,c.server_id,
-                (SELECT to_jsonb(p) FROM prev p),to_jsonb(c) FROM changed c RETURNING id
-            ), economy_audit AS (
-              SELECT log_economy.record_admin_audit($3::text,'server',c.server_id,c.server_id,'server_enable',$4,$5,
-                (SELECT to_jsonb(p) FROM prev p),to_jsonb(c)) FROM changed c
-            ) SELECT * FROM changed`,[req.server_id,req.expected_revision,ctx.userId,req.reason.trim(),opRequestId]);
-            if(!rows.length)return serverFailure('REVISION_OR_STATE_CONFLICT',409,'Server state, config or drain check failed');
-            let bootstrap:any=null;
+            const migCheck=nk.sqlQuery("SELECT to_regprocedure('public.admin_enable_server_atomic(text,bigint,uuid,text,text)') IS NOT NULL AS ready",[]);
+            if(!migCheck.length||migCheck[0].ready!==true)return serverFailure('SERVER_BOOTSTRAP_MIGRATION_MISSING',503,'Server bootstrap migration (0004_server_bootstrap_fn.sql) is not applied');
+            let enabledRes:any=null;
             try {
-                const b=nk.sqlQuery('SELECT public.bootstrap_game_server($1,$2::INT,NOW()) AS result',[req.server_id,Number(rows[0].generation||1)]);
-                bootstrap=b.length?parseJsonb(b[0].result):null;
+                const rows=nk.sqlQuery(`SELECT public.admin_enable_server_atomic($1,$2::BIGINT,$3::UUID,$4,$5) AS result`,[
+                    req.server_id,req.expected_revision,ctx.userId,req.reason.trim(),opRequestId
+                ]);
+                enabledRes=rows.length&&rows[0].result!==null&&rows[0].result!==undefined?parseJsonb(rows[0].result):null;
             } catch (err) {
-                _logger.warn('bootstrap_game_server failed during enable for %s: %s', req.server_id, String(err));
+                _logger.error('admin_enable_server_atomic failed for %s: %s', req.server_id, String(err));
+                return serverFailure('SERVER_BOOTSTRAP_FAILED',500,'Atomic server enable/bootstrap failed and was rolled back');
             }
-            return JSON.stringify({success:true,server:rows[0],bootstrap});
+            if(!enabledRes||!enabledRes.server)return serverFailure('REVISION_OR_STATE_CONFLICT',409,'Server state, config or drain check failed');
+            return JSON.stringify({success:true,server:enabledRes.server,bootstrap:enabledRes.bootstrap||null});
         }
         if(action==='update') {
             if(typeof req.display_name!=='string'||!req.display_name.trim()||req.display_name.length>100||typeof req.allow_new_characters!=='boolean'

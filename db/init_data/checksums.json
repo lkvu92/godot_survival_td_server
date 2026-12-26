@@ -1,21 +1,21 @@
 {
-  "generated_at": "2026-12-25T10:14:23.127317+00:00",
+  "generated_at": "2026-12-26T08:18:34.571935+00:00",
   "source": "ttl-data-dev-postgres-1/nakama",
   "source_versions": {
-    "enemy_catalog_releases": 142,
-    "remote_config_releases": 107,
-    "content_release_active": "rel_107_142_2b938299"
+    "enemy_catalog_releases": 143,
+    "remote_config_releases": 108,
+    "content_release_active": "rel_108_143_dfb52f85"
   },
   "normalized_versions": {
     "enemy_catalog_releases": 1,
     "remote_config_releases": 1,
-    "content_release_active": "rel_1_1_2b938299",
+    "content_release_active": "rel_1_1_dfb52f85",
     "static_catalog_version": 1
   },
   "files": {
-    "01_game_catalog.sql": "47b09ff5f528ba682b2c4ee1a6ca813a37135c08e6fe694a18dc0312ea632528",
-    "02_users_admin.sql": "83b8a2d03ff51dfff745375df1e734d3b784a6abdba10cd11c8f9dc6133e2df0",
-    "03_users_test.sql": "4c2e7db58fc86588f6770fb72d3bc7b611af2ab9b8e6e1e8aa63f0cd3fd42d72"
+    "01_game_catalog.sql": "80c6529348ecd27bb4a04bea472f83b8a2c30b7c5c8f31531c23bf38511af6d1",
+    "02_users_admin.sql": "256db999c224c47b07a57be92db8b7be4fbbbd0139dd92cf86680a0aa5fbc333",
+    "03_users_test.sql": "f6f5d40917247c4e1e77851c363c06465b6871dd96f5014e819bad30c5313f9a"
   },
   "row_counts": {
     "public.game_heroes": 5,
@@ -54,10 +54,9 @@
     "public.game_store_products": 17,
     "public.game_store_product_rewards": 35,
     "public.game_store_platform_products": 0,
-    "public.monetization_daily_fragment_rewards": 10,
     "public.game_event_campaigns": 5,
     "public.game_event_quests": 7,
-    "public.lang_keys": 4041,
+    "public.lang_keys": 4070,
     "public.lang_module_versions": 45,
     "public.lang_published_bundles": 45,
     "public.account_archive_restore_gate": 1,
@@ -66,7 +65,7 @@
     "public.operator_catalog_initializations": 1,
     "log_economy.dict_asset": 485,
     "log_economy.dict_rule": 5,
-    "log_economy.dict_source": 20,
+    "log_economy.dict_source": 23,
     "log_economy.checkpoint_card_catalog": 1,
     "log_economy.roadmap_catalog": 4,
     "log_economy.runtime_admission_policy": 1,

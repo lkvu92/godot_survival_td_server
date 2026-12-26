@@ -1,5 +1,5 @@
 {
-  "started_at": "2026-12-25T10:19:46.660522+00:00",
+  "started_at": "2026-12-26T04:13:04.285340+00:00",
   "server_id_tested": "s0001",
   "steps": {
     "postgres_start": "OK",
@@ -82,16 +82,48 @@
         "gift_codes_count": 2,
         "test_gift_codes_count": 0
       },
-      "catalog_tables_checked": 52,
-      "excluded_tables_checked": 143
+      "catalog_tables_checked": 51,
+      "excluded_tables_checked": 144
     },
     "nakama_start": "OK",
+    "bootstrap_rpc_payloads": {
+      "create": {
+        "scope": "s0001:g1",
+        "status": "disabled",
+        "server_id": "s0001",
+        "anchor_utc": "2026-12-26T04:14:32.082865+00:00",
+        "generation": 1,
+        "anchor_vn_date": "2026-12-26",
+        "weekly_period_id": null,
+        "leaderboards_ensured": 7,
+        "thien_dao_initialized": true,
+        "per_server_events_aligned": 0
+      },
+      "enable": {
+        "scope": "s0001:g1",
+        "status": "open",
+        "server_id": "s0001",
+        "anchor_utc": "2026-12-26T04:14:32.11697+00:00",
+        "generation": 1,
+        "anchor_vn_date": "2026-12-26",
+        "weekly_period_id": 1797811200,
+        "leaderboards_ensured": 7,
+        "thien_dao_initialized": true,
+        "per_server_events_aligned": 0
+      }
+    },
+    "fail_closed_check": {
+      "http": 200,
+      "code": 503,
+      "reason": "SERVER_BOOTSTRAP_MIGRATION_MISSING",
+      "rows_written": 0
+    },
     "server_bootstrap_db": {
       "server": {
         "status": "open",
         "generation": 1,
         "config_version": 1,
-        "opens_at": "2026-12-25T10:21:03.79162+00:00"
+        "opens_at": "2026-12-26T04:14:32.082865+00:00"
       },
       "leaderboards": [
         "s0001:g1:best_wave",
@@ -150,18 +182,18 @@
         "has_profile": true,
         "heroes_count": 5,
         "config_version": 1,
-        "daily_rewards_date": "2026-12-25"
+        "daily_rewards_date": "2026-12-26"
       },
       "daily_checkin_status": {
         "http": 200,
         "success": true,
         "active": true,
-        "vn_today": "2026-12-25",
+        "vn_today": "2026-12-26",
         "campaign_id": "server_month_1_v1",
         "today_day": 1,
-        "started_at_vn": "2026-12-25T00:00:00+07:00",
+        "started_at_vn": "2026-12-26T00:00:00+07:00",
         "duration_days": 30,
-        "ends_at_vn": "2027-01-24T00:00:00+07:00"
+        "ends_at_vn": "2027-01-25T00:00:00+07:00"
       },
       "event_list": {
         "http": 200,
@@ -170,6 +202,13 @@
         "upcoming_count": 0,
         "config_version": 1,
         "active_events": [
+          {
+            "event_id": "daily_assigned_stage",
+            "starts_at_ms": 1798218000000,
+            "ends_at_ms": 1798304400000,
+            "starts_vn": "2026-12-26 00:00",
+            "ends_vn": "2026-12-27 00:00"
+          },
           {
             "event_id": "weekly_element_upgrade_v1",
             "starts_at_ms": 1798131600000,
@@ -183,13 +222,6 @@
             "ends_at_ms": 1798390740000,
             "starts_vn": "2026-12-25 00:00",
             "ends_vn": "2026-12-27 23:59"
-          },
-          {
-            "event_id": "daily_assigned_stage",
-            "starts_at_ms": 1798131600000,
-            "ends_at_ms": 1798218000000,
-            "starts_vn": "2026-12-25 00:00",
-            "ends_vn": "2026-12-26 00:00"
           },
           {
             "event_id": "weekly_rune_hunt_v1",
@@ -225,5 +257,5 @@
     }
   },
   "ok": true,
-  "finished_at": "2026-12-25T10:21:05.461140+00:00"
+  "finished_at": "2026-12-26T04:14:34.548743+00:00"
 }

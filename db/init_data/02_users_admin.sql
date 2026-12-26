@@ -1,5 +1,5 @@
 -- 02_users_admin.sql
--- Extracted from ttl-data-dev-postgres-1/nakama on 2026-12-25T10:14:22.645875+00:00
+-- Extracted from ttl-data-dev-postgres-1/nakama on 2026-12-26T08:18:33.996521+00:00
 BEGIN;
 SET LOCAL client_min_messages = warning;
 
