@@ -66,4 +66,4 @@ Trận hút và làm chậm 40% trong 2,5 giây, giảm 20–50% DEF trong 6 gi�
 | --- | --- | --- |
 | 1 | Sơ Ngộ Ý Cảnh · Diệp Vũ Tích Ấn | Mỗi 2 giây kích nổ kẻ địch trong phạm vi Lĩnh Vực gây 36%→60% công kích hệ Mộc và tích 1 Thú Ấn. |
 | 2 | Hóa Hình Pháp Vực · Mộc Uy Áp Chế | Đối thủ trong phạm vi Lĩnh Vực bị giảm 20% ATK. |
-| 3 | Chân Ngã Lĩnh Vực · Vạn Linh Hộ Chủ | Khi thu thập đủ 50 Thú Ấn sẽ kích hoạt Vạn Linh Hộ Chủ: trong 5 nhịp (mỗi giây 1 nhịp), hồi 2% HP tối đa cho Bạch Linh, đồng thời đẩy lùi đối phương và gây 55%→95% sát thương hệ Mộc theo nhịp. |
+| 3 | Chân Ngã Lĩnh Vực · Vạn Linh Hộ Chủ | Khi thu thập đủ 50 Thú Ấn sẽ kích hoạt Vạn Linh Hộ Chủ: trong 5 nhịp (mỗi giây 1 nhịp), hồi 2% HP tối đa cho Bạch Linh, đồng thời gây 55%→95% sát thương hệ Mộc theo nhịp. |

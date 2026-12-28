@@ -677,7 +677,7 @@
       "domain_id": "domain_hero_8",
       "display_name": "Vạn Mộc Linh Khế",
       "element": "wood",
-      "description": "Linh trận Ngự Thú trải dưới chân Bạch Linh Nữ: mỗi 2 giây kích nổ mục tiêu trong vùng và tích 1 Thú Ấn, đồng thời giảm 20% công kích đối thủ. Khi thu thập đủ 50 Thú Ấn sẽ kích hoạt Vạn Linh Hộ Chủ hồi 2% HP mỗi giây trong 5 nhịp, đẩy lùi và gây sát thương theo nhịp.",
+      "description": "Linh trận Ngự Thú trải dưới chân Bạch Linh Nữ: mỗi 2 giây kích nổ mục tiêu trong vùng và tích 1 Thú Ấn, đồng thời giảm 20% công kích đối thủ. Khi thu thập đủ 50 Thú Ấn sẽ kích hoạt Vạn Linh Hộ Chủ hồi 2% HP mỗi giây trong 5 nhịp và gây sát thương theo nhịp.",
       "self_stats": {
         "min_lv1": {
           "hp_pct": 5,
@@ -709,12 +709,11 @@
         },
         "tier_3": {
           "title": "Chân Ngã Lĩnh Vực · Vạn Linh Hộ Chủ",
-          "summary": "Khi thu thập đủ 50 Thú Ấn sẽ kích hoạt Vạn Linh Hộ Chủ: trong 5 nhịp (mỗi giây 1 nhịp), hồi 2% HP tối đa cho Bạch Linh, đồng thời đẩy lùi đối phương và gây 55%→95% sát thương hệ Mộc theo nhịp.",
+          "summary": "Khi thu thập đủ 50 Thú Ấn sẽ kích hoạt Vạn Linh Hộ Chủ: trong 5 nhịp (mỗi giây 1 nhịp), hồi 2% HP tối đa cho Bạch Linh, đồng thời gây 55%→95% sát thương hệ Mộc theo nhịp.",
           "guardian_trigger_marks": 50,
           "guardian_ticks": 5,
           "guardian_tick_interval_sec": 1,
           "guardian_heal_pct_per_tick": 0.02,
-          "guardian_knockback_px": 120,
           "guardian_damage_pct_min": 55,
           "guardian_damage_pct_max": 95
         }
@@ -742,7 +741,7 @@
       },
       "tier_effects": {
         "tier_1": {
-          "title": "Khai Lô · Hỏa Bạo Tích Ấn",
+          "title": "Sơ Ngộ Ý Cảnh · Hỏa Bạo Tích Ấn",
           "summary": "Mỗi 2 giây mục tiêu trong phạm vi bị kích nổ gây 38%→64% công kích hệ Hỏa, tích 1 Hỏa Ấn và thiêu đốt mục tiêu trong 3 giây.",
           "pulse_interval_sec": 2,
           "pulse_damage_pct_min": 38,
@@ -753,13 +752,13 @@
           "exit_reset_delay": 2.5
         },
         "tier_2": {
-          "title": "Huyết Hỏa · Liệt Viêm Phá Giáp",
+          "title": "Hóa Hình Pháp Vực · Liệt Viêm Phá Giáp",
           "summary": "Kẻ địch trong phạm vi lĩnh vực bị giảm 15% phòng thủ.",
           "def_shred_pct": 0.15,
           "debuff_duration": 2.8
         },
         "tier_3": {
-          "title": "Chấn Địa Kình",
+          "title": "Chân Ngã Lĩnh Vực · Chấn Địa Kình",
           "summary": "Mỗi 4 giây chân trụ nện đất phóng vòng chấn lực gây 65%→110% công kích hệ Hỏa toàn lĩnh vực và làm mới thiêu đốt (không cộng thêm Hỏa Ấn).",
           "quake_interval_sec": 4,
           "quake_damage_pct_min": 65,

@@ -8,15 +8,15 @@ Pháp Tu hệ Thủy. Bạch Thanh gảy đàn tạo xoáy nước gom địch, 
 
 Tự động · Mở ở cấp hero 1
 
-Thủy nhận bay vòng cung bám mục tiêu ngẫu nhiên, dừng ở địch đầu tiên và làm chậm 20% trong 2 giây. Từ lần trúng thứ hai lên cùng địch trong một loạt, sát thương còn 50%.
+Mỗi thủy nhận xuất hiện từ một hướng ngẫu nhiên, cách mục tiêu 150 px, rồi lao thẳng vào vị trí đã khóa. Lưỡi nhận dừng ở địch đầu tiên, làm chậm 20% trong 2 giây. Từ lần trúng thứ hai lên cùng địch trong một loạt, sát thương còn 50%.
 
 | Cấp | Nội dung thẻ |
 | --- | --- |
-| 1 | Phóng 1 thủy nhận bám địch, mỗi lưỡi gây 60% sát thương Thủy. Làm chậm 20% trong 2 giây. Hồi chiêu 3,2 giây. |
-| 2 | Phóng 2 thủy nhận bám địch, mỗi lưỡi gây 74% sát thương Thủy. Làm chậm 20% trong 2 giây. Hồi chiêu 3,2 giây. |
-| 3 | Phóng 3 thủy nhận bám địch, mỗi lưỡi gây 88% sát thương Thủy. Làm chậm 20% trong 2 giây. Hồi chiêu 3,2 giây. |
-| 4 | Phóng 4 thủy nhận bám địch, mỗi lưỡi gây 102% sát thương Thủy. Làm chậm 20% trong 2 giây. Hồi chiêu 3,2 giây. |
-| 5 | Phóng 5 thủy nhận bám địch, mỗi lưỡi gây 118% sát thương Thủy. Làm chậm 20% trong 2 giây. Hồi chiêu 3,2 giây. |
+| 1 | Phóng 1 thủy nhận từ các hướng ngẫu nhiên, mỗi lưỡi gây 60% sát thương Thủy. Làm chậm 20% trong 2 giây. Hồi chiêu 3,2 giây. |
+| 2 | Phóng 2 thủy nhận từ các hướng ngẫu nhiên, mỗi lưỡi gây 74% sát thương Thủy. Làm chậm 20% trong 2 giây. Hồi chiêu 3,2 giây. |
+| 3 | Phóng 3 thủy nhận từ các hướng ngẫu nhiên, mỗi lưỡi gây 88% sát thương Thủy. Làm chậm 20% trong 2 giây. Hồi chiêu 3,2 giây. |
+| 4 | Phóng 4 thủy nhận từ các hướng ngẫu nhiên, mỗi lưỡi gây 102% sát thương Thủy. Làm chậm 20% trong 2 giây. Hồi chiêu 3,2 giây. |
+| 5 | Phóng 5 thủy nhận từ các hướng ngẫu nhiên, mỗi lưỡi gây 118% sát thương Thủy. Làm chậm 20% trong 2 giây. Hồi chiêu 3,2 giây. |
 
 ## S2 · Trầm Luân Thủy Âm · Drowning Refrain · 沉沦水音
 

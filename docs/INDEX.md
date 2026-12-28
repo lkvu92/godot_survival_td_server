@@ -1,4 +1,4 @@
-- [C370 Bạch Thanh S1–S4 và Lĩnh Vực](contracts/C370_HERO10_S1.md) v1.1.0 ACTIVE
+- [C370 Bạch Thanh S1–S4 và Lĩnh Vực](contracts/C370_HERO10_S1.md) v1.3.0 ACTIVE
 - [C369 Hero 7: Linh Cơ (Khôi Lỗi Sư · Hệ Thổ)](contracts/C369_HERO7_LINH_CO.md) v1.0.0 ACTIVE: `hero_7` nghề `khoi_loi_su`, hệ `earth`, giá 5,500 Gem & Lv.50, bộ chiêu S0–S4, triệu hồi targetable `HeroSummonActor`, Lĩnh Vực `domain_hero_7` nhịp 2.0s kèm trần phá giáp Special/Season Boss.
 
 - [C368 Item Synthesis (Ghép Vật Phẩm)](contracts/C368_ITEM_SYNTHESIS.md) v1.0.0 ACTIVE: 14 công thức 3→1 một chiều (Linh Căn Thạch 5 hệ, Huyền Thiết, Mảnh Vỡ Pháp Tắc), 80%/70%, phí vàng 2,500/5,000, RPC `synthesize_item`.
@@ -565,7 +565,7 @@ C225 v1.1.0: DB-only persistent caps/EXP arrays; strict config, explicit one-tim
 
 - [C371 Xích Vũ](contracts/C371_XICH_VU_FIRE_SEALS.md) v1.0.0
 
-- [C372 Bạch Linh Nữ](contracts/C372_BACH_LINH_BEAST_MARKS.md) v1.0.0
+- [C372 Bạch Linh Nữ](contracts/C372_BACH_LINH_BEAST_MARKS.md) v1.0.1
 
 - [C373 Linh Cơ](contracts/C373_LINH_CO_COMMAND.md) v1.0.0
 

@@ -25989,8 +25989,8 @@
     "deployment": {
       "type": "projectile"
     },
-    "description": "Thủy nhận bay vòng cung bám mục tiêu ngẫu nhiên, dừng ở địch đầu tiên và làm chậm 20% trong 2 giây. Từ lần trúng thứ hai lên cùng địch trong một loạt, sát thương còn 50%.",
-    "ui_description": "Thủy nhận bay vòng cung bám mục tiêu ngẫu nhiên, dừng ở địch đầu tiên và làm chậm 20% trong 2 giây. Từ lần trúng thứ hai lên cùng địch trong một loạt, sát thương còn 50%.",
+    "description": "Mỗi thủy nhận xuất hiện từ một hướng ngẫu nhiên, cách mục tiêu 150 px, rồi lao thẳng vào vị trí đã khóa. Lưỡi nhận dừng ở địch đầu tiên, làm chậm 20% trong 2 giây. Từ lần trúng thứ hai lên cùng địch trong một loạt, sát thương còn 50%.",
+    "ui_description": "Mỗi thủy nhận xuất hiện từ một hướng ngẫu nhiên, cách mục tiêu 150 px, rồi lao thẳng vào vị trí đã khóa. Lưỡi nhận dừng ở địch đầu tiên, làm chậm 20% trong 2 giây. Từ lần trúng thứ hai lên cùng địch trong một loạt, sát thương còn 50%.",
     "vfx_frames": [
       "hero_10_vfx_a",
       "hero_10_vfx_b"
@@ -26023,7 +26023,7 @@
           "blade_count": 1,
           "blade_interval": 0.09,
           "width_px": 211,
-          "range_px": 870,
+          "spawn_radius_px": 150,
           "slow_percent": 0.2,
           "slow_duration": 2.0,
           "range": 520,
@@ -26032,7 +26032,7 @@
         "effects": [],
         "ui_description_rows": [
           "Phóng 1 thủy nhận, mỗi lưỡi gây 60% sát thương Thủy.",
-          "Thủy nhận bay vòng cung bám mục tiêu ngẫu nhiên, dừng ở địch đầu tiên và làm chậm 20% trong 2 giây. Từ lần trúng thứ hai lên cùng địch trong một loạt, sát thương còn 50%."
+          "Mỗi thủy nhận xuất hiện từ một hướng ngẫu nhiên, cách mục tiêu 150 px, rồi lao thẳng vào vị trí đã khóa. Lưỡi nhận dừng ở địch đầu tiên, làm chậm 20% trong 2 giây. Từ lần trúng thứ hai lên cùng địch trong một loạt, sát thương còn 50%."
         ]
       },
       {
@@ -26042,7 +26042,7 @@
           "blade_count": 2,
           "blade_interval": 0.09,
           "width_px": 211,
-          "range_px": 870,
+          "spawn_radius_px": 150,
           "slow_percent": 0.2,
           "slow_duration": 2.0,
           "range": 520,
@@ -26051,7 +26051,7 @@
         "effects": [],
         "ui_description_rows": [
           "Phóng 2 thủy nhận, mỗi lưỡi gây 74% sát thương Thủy.",
-          "Thủy nhận bay vòng cung bám mục tiêu ngẫu nhiên, dừng ở địch đầu tiên và làm chậm 20% trong 2 giây. Từ lần trúng thứ hai lên cùng địch trong một loạt, sát thương còn 50%."
+          "Mỗi thủy nhận xuất hiện từ một hướng ngẫu nhiên, cách mục tiêu 150 px, rồi lao thẳng vào vị trí đã khóa. Lưỡi nhận dừng ở địch đầu tiên, làm chậm 20% trong 2 giây. Từ lần trúng thứ hai lên cùng địch trong một loạt, sát thương còn 50%."
         ]
       },
       {
@@ -26061,7 +26061,7 @@
           "blade_count": 3,
           "blade_interval": 0.09,
           "width_px": 211,
-          "range_px": 870,
+          "spawn_radius_px": 150,
           "slow_percent": 0.2,
           "slow_duration": 2.0,
           "range": 520,
@@ -26070,7 +26070,7 @@
         "effects": [],
         "ui_description_rows": [
           "Phóng 3 thủy nhận, mỗi lưỡi gây 88% sát thương Thủy.",
-          "Thủy nhận bay vòng cung bám mục tiêu ngẫu nhiên, dừng ở địch đầu tiên và làm chậm 20% trong 2 giây. Từ lần trúng thứ hai lên cùng địch trong một loạt, sát thương còn 50%."
+          "Mỗi thủy nhận xuất hiện từ một hướng ngẫu nhiên, cách mục tiêu 150 px, rồi lao thẳng vào vị trí đã khóa. Lưỡi nhận dừng ở địch đầu tiên, làm chậm 20% trong 2 giây. Từ lần trúng thứ hai lên cùng địch trong một loạt, sát thương còn 50%."
         ]
       },
       {
@@ -26080,7 +26080,7 @@
           "blade_count": 4,
           "blade_interval": 0.09,
           "width_px": 211,
-          "range_px": 870,
+          "spawn_radius_px": 150,
           "slow_percent": 0.2,
           "slow_duration": 2.0,
           "range": 520,
@@ -26089,7 +26089,7 @@
         "effects": [],
         "ui_description_rows": [
           "Phóng 4 thủy nhận, mỗi lưỡi gây 102% sát thương Thủy.",
-          "Thủy nhận bay vòng cung bám mục tiêu ngẫu nhiên, dừng ở địch đầu tiên và làm chậm 20% trong 2 giây. Từ lần trúng thứ hai lên cùng địch trong một loạt, sát thương còn 50%."
+          "Mỗi thủy nhận xuất hiện từ một hướng ngẫu nhiên, cách mục tiêu 150 px, rồi lao thẳng vào vị trí đã khóa. Lưỡi nhận dừng ở địch đầu tiên, làm chậm 20% trong 2 giây. Từ lần trúng thứ hai lên cùng địch trong một loạt, sát thương còn 50%."
         ]
       },
       {
@@ -26099,7 +26099,7 @@
           "blade_count": 5,
           "blade_interval": 0.09,
           "width_px": 211,
-          "range_px": 870,
+          "spawn_radius_px": 150,
           "slow_percent": 0.2,
           "slow_duration": 2.0,
           "range": 520,
@@ -26108,7 +26108,7 @@
         "effects": [],
         "ui_description_rows": [
           "Phóng 5 thủy nhận, mỗi lưỡi gây 118% sát thương Thủy.",
-          "Thủy nhận bay vòng cung bám mục tiêu ngẫu nhiên, dừng ở địch đầu tiên và làm chậm 20% trong 2 giây. Từ lần trúng thứ hai lên cùng địch trong một loạt, sát thương còn 50%."
+          "Mỗi thủy nhận xuất hiện từ một hướng ngẫu nhiên, cách mục tiêu 150 px, rồi lao thẳng vào vị trí đã khóa. Lưỡi nhận dừng ở địch đầu tiên, làm chậm 20% trong 2 giây. Từ lần trúng thứ hai lên cùng địch trong một loạt, sát thương còn 50%."
         ]
       }
     ]

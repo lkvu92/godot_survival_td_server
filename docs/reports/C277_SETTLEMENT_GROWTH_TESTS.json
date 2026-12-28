@@ -23,7 +23,7 @@
     "nakama/data/modules/build/spirit_root_rpc.js": "2df2eb176603f2c97edb8a6a1f93cd5bf9674b4dfadcc4939b621900dad4f801",
     "nakama/data/modules/build/combat_power.js": "94321ae4b8467fdde945a7892922e7db3e0549c3f81f648d9d8c658131539c83",
     "nakama/data/modules/build/enemy_catalog_rpc.js": "4b13ea62f21519eafa575675aa8b185bee8f5723b0ac01283dfcf097403ff318",
-    "nakama/data/modules/build/sweep_rpc.js": "7a883324b1eec0d8fc688626914956bf3a1fe195caaeb42b38435fef2b2197fd",
+    "nakama/data/modules/build/sweep_rpc.js": "9edf89c419f9e7d24959314a2cbad8a96020f05863ecd7fb0d40fdb2ec1d6fa5",
     "nakama/data/modules/progression_rpc.ts": "92acb4eab8f167a65212c816f62913ffa6776a3e0ca56584ec9115a437699e1e",
     "tests/test_logging_campaign_settlement_growth.cjs": "82b46f2b4a098cb0df9164f0cede864c22b2fa8805ffb697c91cb2fa49f4d898",
     "tests/fixtures/c277_campaign_snapshot.cjs": "8d3d437be7acc91facb3bd725339644ab4f11b79a2ce58949ab489a2d349bd06",
