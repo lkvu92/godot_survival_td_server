@@ -4,6 +4,14 @@ Trạng thái: mã/cấu hình triển khai trong repository, chưa nghiệm thu
 
 ## Chuẩn bị mỗi host Linux
 
+### Kiểm tra mạng container và giới hạn JavaScript
+
+Sau khi build image readiness và tạo tài khoản runtime ở Data Center, chạy `./deploy-node.sh check-links` trên **từng node** trước khi start. Khi đổi ACL, DNS, mật khẩu hoặc chuyển đích DR, chạy lại trước resume. Lệnh gọi ba container tạm qua Compose với `--no-deps`, không mở cổng và không chạy scheduler. Hai lần dùng môi trường readiness để kiểm tra `SELECT 1` qua PostgreSQL trực tiếp và PgBouncer. Lần còn lại dùng tài khoản của sweep-worker để gửi Redis PING có xác thực. Lệnh trả mã lỗi nếu bất kỳ bước nào thất bại. Kiểm tra cả quyền PING của Redis ACL và image nếu báo lỗi. Thành công chỉ xác nhận kết nối và quyền tối thiểu. Vẫn cần thử quyền của từng chức năng và đối chiếu đích Redis thật giữa hai node.
+
+Trên máy dev, dùng đúng project và env-file đang chạy, ví dụ `python nakama/node_operator.py check-links --develop --env-file nakama/.env.sv1.develop --project-name ttl-sv1`. Không sao chép file môi trường dev lên Production.
+
+Biến tùy chọn `NAKAMA_JS_COUNT` đặt cùng giá trị cho `runtime.js_min_count` và `runtime.js_max_count` trong khoảng 1–32. Để trống để dùng mặc định của image. Giảm số VM có thể giảm số bản catalog phải nạp đồng thời ở node dự phòng, nhưng khi DB chậm sẽ có ít VM xử lý request đang chờ. Xem [kết quả thử tải và chuyển node](../../infra/24_VPS_RUNTIME_LOAD.md). Thử trên standby đã drain trước. Chạy preflight, start, check-links, thử RPC qua loopback rồi mới resume theo quy trình bảo trì. Để quay lui, đặt lại giá trị cũ và lặp lại quy trình. Không chỉnh file secret do công cụ tự sinh.
+
 Docker Engine + Compose v2, Python >=3.10 + venv, Node/npm để build runtime, Nginx (chỉ loopback), `cloudflared` (systemd service) và Tailscale phải được cài sẵn; firewall đóng toàn bộ cổng inbound public (chi tiết xem [infra/15_HYBRID_CLOUDFLARED_INGRESS.md](../../infra/15_HYBRID_CLOUDFLARED_INGRESS.md)). Không chạy thao tác phá hủy volume production.
 
 ```bash

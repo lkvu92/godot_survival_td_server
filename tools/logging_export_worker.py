@@ -47,6 +47,14 @@ def member_row(member):
         rule_version = value.pop('rule_version')
         if not isinstance(rule_version,str) or not 1<=len(rule_version)<=128:
             raise ExportError('member_rule_version')
+    if 'asset_code' in value:
+        asset_code = value.pop('asset_code')
+        if asset_code is not None and type(asset_code) is not int:
+            raise ExportError('invalid_integer')
+    if 'rule_id' in value:
+        rule_id = value.pop('rule_id')
+        if rule_id is not None and type(rule_id) is not int:
+            raise ExportError('invalid_integer')
     if set(value) != PAYLOAD_FIELDS:
         raise ExportError('unknown_payload_schema')
     for key in ['ledger_id','entry_no','delta','balance_after']:

@@ -147,11 +147,13 @@ def run_pass(config, force_maintenance: bool = False):
     # Aggregate-only history starts the real observation window. It cannot
     # certify business RPC latency or manufacture elapsed multi-week evidence.
     try:
+        from datetime import timedelta
         from logging_pipeline_health import HealthDatabase,observe
         now=datetime.now(timezone.utc)
+        obs_window_days=min(365,max(1,int(env.get('C277_OBSERVATION_WINDOW_DAYS','365'))))
         database=HealthDatabase(env['C277_EXPORT_DSN'])
         try:
-            observation=observe(database,now.date(),now.date())
+            observation=observe(database,now.date()-timedelta(days=obs_window_days),now.date())
         finally:
             database.close()
         history=PRIVATE/'observations'
@@ -218,8 +220,26 @@ def run_pass(config, force_maintenance: bool = False):
                         attribution_enabled=env.get('C277_RETIRE_ATTRIBUTION')=='1'
                         removed=sum(retire_operation_day(retention_conn,client,bucket,row['op_date'],
                             retire_attribution=attribution_enabled,retention_days=retention_days) for row in days)
+                        dropped_retired=[]
+                        if retention_conn.execute(
+                            "SELECT to_regprocedure('log_economy.drop_expired_retired_keys(integer)') IS NOT NULL AS ok"
+                        ).fetchone()['ok']:
+                            retired_ttl_days=max(30,int(env.get('C277_RETIRED_KEY_TTL_DAYS','90')))
+                            dropped_retired=[r['dropped_partition'] for r in retention_conn.execute(
+                                'SELECT dropped_partition FROM log_economy.drop_expired_retired_keys(%s::int)',
+                                (retired_ttl_days,)).fetchall()]
+                        dropped_telemetry=[]
+                        if retention_conn.execute(
+                            "SELECT to_regprocedure('log_economy.drop_expired_telemetry_months(integer)') IS NOT NULL AS ok"
+                        ).fetchone()['ok']:
+                            telemetry_ttl_days=max(30,int(env.get('C277_TELEMETRY_TTL_DAYS','90')))
+                            dropped_telemetry=[r['dropped_partition'] for r in retention_conn.execute(
+                                'SELECT dropped_partition FROM log_economy.drop_expired_telemetry_months(%s::int)',
+                                (telemetry_ttl_days,)).fetchall()]
                     checks.append({'stage':'sql_source_cleanup','status':'PASS',
-                        'retired_partitions':len(retired['retired_partitions']),'removed_operations':removed,'attribution_enabled':attribution_enabled,'blocked_partitions':retired.get('blocked_partitions',[])})
+                        'retired_partitions':len(retired['retired_partitions']),'removed_operations':removed,'attribution_enabled':attribution_enabled,
+                        'dropped_retired_key_partitions':dropped_retired,'dropped_telemetry_partitions':dropped_telemetry,
+                        'blocked_partitions':retired.get('blocked_partitions',[])})
                 if held:
                     checks.append({'stage':'receipt_prune','status':'HELD','deleted_count':0})
                     checks.append({'stage':'export_member_prune','status':'HELD','deleted_rows':0})

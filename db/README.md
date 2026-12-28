@@ -8,6 +8,8 @@ Thư mục này là **Single Source of Truth** cho quy trình quản lý schema,
 
 ## 1. Cấu trúc thư mục
 
+Khi tạo DB trắng, `snapshot-init` chuẩn hóa cả `game_config.progression.enemy_framework.catalog_version` thành chuỗi `"1"` trước khi đặt lại `static_catalog_version`. Các bước `seed` và `diff-data` kiểm tra phiên bản này cùng phiên bản runtime và content release. Khi so sánh bảng `game_config`, công cụ chỉ quy đổi trường phiên bản nhúng đó. Xem [diễn tập C311](../../infra/23_C311_VPS_REHEARSAL.md) để kiểm tra thêm RPC vào trận.
+
 ```text
 server/
 ├── db/

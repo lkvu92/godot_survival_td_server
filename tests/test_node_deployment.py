@@ -26,6 +26,31 @@ def environment():
 
 
 class NodeConfigTests(unittest.TestCase):
+    def test_check_links_uses_ephemeral_jobs_without_credentials_in_argv(self):
+        env = {"POSTGRES_DIRECT_PORT": "15433", "POSTGRES_PASSWORD": "private-fixture"}
+        with mock.patch.object(operator.subprocess, "run") as command:
+            operator.check_data_links(["docker", "compose"], env)
+        self.assertEqual(command.call_count, 3)
+        jobs = [c.args[0] for c in command.call_args_list]
+        self.assertIn("PGPORT=15433", jobs[0])
+        self.assertNotIn("PGPORT=15433", jobs[1])
+        self.assertEqual([job[-4] for job in jobs], ["readiness", "readiness", "sweep-worker"])
+        for job in jobs:
+            self.assertIn("--no-deps", job)
+            self.assertIn("--rm", job)
+            self.assertNotIn("private-fixture", str(job))
+            compile(job[-1], "<probe>", "exec")
+
+    def test_check_links_reports_all_failed_services_and_hides_stderr(self):
+        failure = operator.subprocess.CalledProcessError(1, "fixture", stderr=b"secret")
+        with mock.patch.object(operator.subprocess, "run", side_effect=[failure, None, failure]):
+            with self.assertRaises(operator.OperatorError) as exc:
+                operator.check_data_links(["docker", "compose"], {})
+        self.assertIn("PostgreSQL, Redis", str(exc.exception))
+        self.assertNotIn("secret", str(exc.exception))
+        with self.assertRaises(operator.OperatorError):
+            operator.check_data_links([], {"POSTGRES_DIRECT_PORT": "65536"})
+
     def test_global_hold_blocks_writer_actions_without_docker(self):
         with tempfile.TemporaryDirectory() as temp:
             state = Path(temp) / "state"
@@ -81,6 +106,20 @@ class NodeConfigTests(unittest.TestCase):
         self.assertEqual(cfg["name"], "nakama-sv1")
         self.assertIn("@db.internal:6432/", cfg["database"]["address"][0])
         self.assertEqual(cfg["database"]["max_open_conns"], 20)
+
+    def test_fixed_javascript_pool(self):
+        env = environment()
+        env.update(NODE_ID="nakama-sv2", NAKAMA_JS_COUNT="")
+        for key in ("js_min_count", "js_max_count"):
+            self.assertNotIn(key, runtime.make_config(env)["runtime"])
+        for value in ("1", "8", "32"):
+            env["NAKAMA_JS_COUNT"] = value
+            cfg = runtime.make_config(env)["runtime"]
+            self.assertEqual((cfg["js_min_count"], cfg["js_max_count"]), (int(value), int(value)))
+        for value in ("0", "-1", "33", "1.5", "auto"):
+            env["NAKAMA_JS_COUNT"] = value
+            with self.assertRaises(runtime.ConfigError):
+                runtime.make_config(env)
 
     def test_invalid_host_port_and_node_do_not_echo_values(self):
         for key, value in [("POSTGRES_HOST", "host/path"), ("POSTGRES_PORT", "70000"),

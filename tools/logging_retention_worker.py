@@ -168,6 +168,15 @@ def _run_single(
                 (retired_ttl_days,),
             ).fetchall()
             result["dropped_retired_key_partitions"] = [r["dropped_partition"] for r in dropped]
+        telemetry_ttl_days = max(30, int(os.environ.get("C277_TELEMETRY_TTL_DAYS", "90")))
+        if db.execute(
+            "SELECT to_regprocedure('log_economy.drop_expired_telemetry_months(integer)') IS NOT NULL AS ok"
+        ).fetchone()["ok"]:
+            dropped_tel = db.execute(
+                "SELECT dropped_partition FROM log_economy.drop_expired_telemetry_months(%s::int)",
+                (telemetry_ttl_days,),
+            ).fetchall()
+            result["dropped_telemetry_partitions"] = [r["dropped_partition"] for r in dropped_tel]
         return dict(
             result, status="RETAINED" if day and not result["removed"] else "PASS"
         )

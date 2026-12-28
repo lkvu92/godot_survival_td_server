@@ -926,6 +926,8 @@ ORDER BY 1;
 
     # k) MUST be last so c277_bump_static_catalog_version trigger ends at exactly 1!
     catalog_chunks.extend([
+        # The game client reads this embedded version when starting a stage.
+        "UPDATE public.game_config SET value = jsonb_set(value, '{enemy_framework,catalog_version}', to_jsonb('1'::text), false) WHERE key = 'progression';",
         "-- Force static_catalog_version = 1 AFTER all catalog triggers fired",
         "INSERT INTO public.static_catalog_version (id, config_version, updated_at) VALUES (1, 1, NOW()) "
         "ON CONFLICT (id) DO UPDATE SET config_version = 1, updated_at = NOW();",
@@ -1221,6 +1223,9 @@ SELECT json_build_object(
   'remote_config_max', (SELECT MAX(config_version) FROM public.remote_config_releases),
   'enemy_catalog_active', (SELECT active_release FROM public.enemy_catalog_state WHERE id = 1),
   'enemy_catalog_rev', (SELECT revision FROM public.enemy_catalog_state WHERE id = 1),
+  'framework_version', (SELECT value#>>'{enemy_framework,catalog_version}' FROM public.game_config WHERE key='progression'),
+  'runtime_version', (SELECT COALESCE(metadata->>'runtime_version',active_release::text) FROM public.enemy_catalog_state WHERE id=1),
+  'release_content_version', (SELECT r.content_version FROM log_economy.content_release_active a JOIN log_economy.content_release r USING(release_id) WHERE a.id=1),
   'static_catalog_version', (SELECT config_version FROM public.static_catalog_version WHERE id = 1),
   'content_release_active', (SELECT release_id FROM log_economy.content_release_active WHERE id = 1)
 )::text;
@@ -1232,6 +1237,7 @@ SELECT json_build_object(
         or checks["enemy_catalog_active"] != 1
         or checks["enemy_catalog_rev"] != 1
         or checks["static_catalog_version"] != 1
+        or any(str(checks[k]) != "1" for k in ("framework_version", "runtime_version", "release_content_version"))
         or checks["content_release_active"] != expected_rel
     ):
         raise SystemExit(f"Version reset verification FAILED: {checks} (expected rel={expected_rel})")
@@ -1395,6 +1401,11 @@ def run_diff_data(ref_c: str, ref_db: str, tgt_c: str, tgt_db: str, manifest: di
         t_cnt = int(psql_exec(tgt_c, tgt_db, f"SELECT COUNT(*) FROM {tbl};", tuples_only=True).strip())
         # Order-independent row hash using md5 over sorted row text
         hash_sql = f"SELECT COALESCE(md5(string_agg(h, '' ORDER BY h)), 'empty') FROM (SELECT md5(t::text) AS h FROM {tbl} t) s;"
+        if tbl == "public.game_config":
+            # Only the embedded version differs by design. Verify the target version separately below.
+            hash_sql = hash_sql.replace("md5(t::text)", """md5((CASE WHEN t.key='progression'
+                THEN jsonb_set(to_jsonb(t), '{value,enemy_framework,catalog_version}', to_jsonb('1'::text), false)
+                ELSE to_jsonb(t) END)::text)""")
         r_hash = psql_exec(ref_c, ref_db, hash_sql, tuples_only=True).strip()
         t_hash = psql_exec(tgt_c, tgt_db, hash_sql, tuples_only=True).strip()
         if r_cnt != t_cnt or r_hash != t_hash:
@@ -1418,6 +1429,9 @@ SELECT json_build_object(
   'enemy_catalog_revision', (SELECT revision FROM public.enemy_catalog_state WHERE id = 1),
   'content_release_count', (SELECT COUNT(*) FROM log_economy.content_release),
   'content_release_active', (SELECT release_id FROM log_economy.content_release_active WHERE id = 1),
+  'framework_version', (SELECT value#>>'{enemy_framework,catalog_version}' FROM public.game_config WHERE key='progression'),
+  'runtime_version', (SELECT COALESCE(metadata->>'runtime_version',active_release::text) FROM public.enemy_catalog_state WHERE id=1),
+  'release_content_version', (SELECT r.content_version FROM log_economy.content_release_active a JOIN log_economy.content_release r USING(release_id) WHERE a.id=1),
   'static_catalog_version', (SELECT config_version FROM public.static_catalog_version WHERE id = 1),
   'gift_codes_count', (SELECT COUNT(*) FROM public.storage WHERE collection = 'gift_codes'),
   'test_gift_codes_count', (SELECT COUNT(*) FROM public.storage WHERE collection = 'gift_codes' AND key LIKE 'TEST_%')
@@ -1433,6 +1447,7 @@ SELECT json_build_object(
         or ver["content_release_count"] != 1
         or not str(ver["content_release_active"]).startswith("rel_1_1_")
         or ver["static_catalog_version"] != 1
+        or any(str(ver[k]) != "1" for k in ("framework_version", "runtime_version", "release_content_version"))
         or ver["test_gift_codes_count"] != 0
     ):
         report["ok"] = False

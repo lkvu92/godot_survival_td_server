@@ -581,13 +581,22 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
     const repairWrites: nkruntime.StorageWriteRequest[] = [];
     const ledgerWrites: unknown[] = [];
     let importedScope = "";
+    let dbNowEpoch = -1;
     if (ctx.env?.LOG_ECONOMY_ENABLED === "true" && ctx.userId) {
         const character = characterContext(nk);
         if ((!character && ctx.env?.MULTI_SERVER_ENABLED === "true") || (character && character.accountId !== ctx.userId))
             return economyProfileError(Error("ECONOMY_SCOPE_REQUIRED"));
         const scope = character ? character.serverId + ":g" + character.generation : "legacy";
-        if (nk.sqlQuery("SELECT 1 FROM log_economy.resource_profile_scope WHERE user_id=$1::uuid AND scope=$2", [ctx.userId,scope]).length)
-            importedScope = scope;
+        const scopeRows = nk.sqlQuery(
+            "SELECT EXTRACT(EPOCH FROM NOW())::BIGINT AS now, EXISTS(SELECT 1 FROM log_economy.resource_profile_scope WHERE user_id=$1::uuid AND scope=$2) AS imported",
+            [ctx.userId, scope]
+        );
+        if (scopeRows.length > 0) {
+            dbNowEpoch = Number(scopeRows[0].now || 0);
+            if (scopeRows[0].imported === true || scopeRows[0].imported === "t" || scopeRows[0].imported === 1) {
+                importedScope = scope;
+            }
+        }
     }
 	// Combat is intentionally not resumable. A new authenticated session
 	// abandons a still-live server run, so account-wide actions cannot remain
@@ -663,8 +672,11 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
         cultivationEnsurePreview(nk, result.profile);
         // Stamina regeneration uses server UTC and the currently published
         // interval/amount; device time is never trusted.
-        const nowRows = nk.sqlQuery("SELECT EXTRACT(EPOCH FROM NOW())::BIGINT AS now", []);
-        const realNow = Number(nowRows.length > 0 ? nowRows[0].now : 0);
+        let realNow = dbNowEpoch;
+        if (realNow < 0) {
+            const nowRows = nk.sqlQuery("SELECT EXTRACT(EPOCH FROM NOW())::BIGINT AS now", []);
+            realNow = Number(nowRows.length > 0 ? nowRows[0].now : 0);
+        }
         // Never advance beyond an unsettled historical sweep debit. The bounded
         // worker reconstructs regeneration between rounds after a restart.
         const now = Math.floor(sweepStaminaTime(result.profile,realNow*1000)/1000);

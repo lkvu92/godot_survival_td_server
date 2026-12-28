@@ -1,5 +1,5 @@
 {
-  "started_at": "2026-12-28T04:53:18.485352+00:00",
+  "started_at": "2026-12-28T07:14:50.326788+00:00",
   "server_id_tested": "s0001",
   "steps": {
     "postgres_start": "OK",
@@ -78,12 +78,15 @@
         "enemy_catalog_revision": 1,
         "content_release_count": 1,
         "content_release_active": "rel_1_1_bd8d2936",
+        "framework_version": "1",
+        "runtime_version": "1",
+        "release_content_version": "1",
         "static_catalog_version": 1,
         "gift_codes_count": 2,
         "test_gift_codes_count": 0
       },
-      "catalog_tables_checked": 52,
-      "excluded_tables_checked": 144
+      "catalog_tables_checked": 49,
+      "excluded_tables_checked": 147
     },
     "nakama_start": "OK",
     "bootstrap_rpc_payloads": {
@@ -91,7 +94,7 @@
         "scope": "s0001:g1",
         "status": "disabled",
         "server_id": "s0001",
-        "anchor_utc": "2026-12-28T04:54:53.099041+00:00",
+        "anchor_utc": "2026-12-28T07:16:33.336084+00:00",
         "generation": 1,
         "anchor_vn_date": "2026-12-28",
         "weekly_period_id": null,
@@ -103,7 +106,7 @@
         "scope": "s0001:g1",
         "status": "open",
         "server_id": "s0001",
-        "anchor_utc": "2026-12-28T04:54:53.133407+00:00",
+        "anchor_utc": "2026-12-28T07:16:33.38651+00:00",
         "generation": 1,
         "anchor_vn_date": "2026-12-28",
         "weekly_period_id": 1798416000,
@@ -123,7 +126,7 @@
         "status": "open",
         "generation": 1,
         "config_version": 1,
-        "opens_at": "2026-12-28T04:54:53.099041+00:00"
+        "opens_at": "2026-12-28T07:16:33.336084+00:00"
       },
       "leaderboards": [
         "s0001:g1:best_wave",
@@ -236,5 +239,5 @@
     }
   },
   "ok": true,
-  "finished_at": "2026-12-28T04:54:55.485413+00:00"
+  "finished_at": "2026-12-28T07:16:36.042690+00:00"
 }

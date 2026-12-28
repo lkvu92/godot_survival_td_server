@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T04:53:18.183609+00:00",
+  "generated_at": "2026-12-28T07:14:40.896900+00:00",
   "source": "ttl-data-dev-postgres-1/nakama",
   "source_versions": {
     "enemy_catalog_releases": 145,
@@ -13,9 +13,9 @@
     "static_catalog_version": 1
   },
   "files": {
-    "01_game_catalog.sql": "9393168409662ac7a5d67a929d8940520be7b893c33bf64f2001e428e72d7824",
-    "02_users_admin.sql": "480a71eef7ae55aba3c922251cc0c72d24530ec44d67768daa7f448ac02d0490",
-    "03_users_test.sql": "92603c4f1b523b150ff64abec8c9a6bf7e240edb3c8220a3f9037b01be430a12"
+    "01_game_catalog.sql": "ae4fea02cb044a4a9031b5208d01edec39e32ce94b8c4431fe61ed76724adcaa",
+    "02_users_admin.sql": "4b1fba61e417c691115b663c817c0d370ae6b581346798007649e7f63bd01f12",
+    "03_users_test.sql": "c7e5041776eeb13c1c3b614b0738026aeef2ab457cbf1f990f013081d4cc286f"
   },
   "row_counts": {
     "public.game_heroes": 10,
@@ -64,9 +64,6 @@
     "public.account_archive_worker_state": 1,
     "public.game_seed_initialization": 1,
     "public.operator_catalog_initializations": 1,
-    "log_economy.dict_asset": 490,
-    "log_economy.dict_rule": 19,
-    "log_economy.dict_source": 28,
     "log_economy.checkpoint_card_catalog": 1,
     "log_economy.roadmap_catalog": 4,
     "log_economy.runtime_admission_policy": 1,

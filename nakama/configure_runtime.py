@@ -161,6 +161,11 @@ def make_config(env):
         opened = budget("NAKAMA_DB_MAX_OPEN", 20, 1, 150)
         idle = budget("NAKAMA_DB_MAX_IDLE", 5, 0, opened)
         config["database"].update({"max_open_conns": opened, "max_idle_conns": idle})
+        # A fixed pool bounds per-VM catalog duplication during reconnect bursts.
+        # Leave both keys absent when the operator wants Nakama defaults.
+        if env.get("NAKAMA_JS_COUNT"):
+            count = budget("NAKAMA_JS_COUNT", 0, 1, 32)
+            config["runtime"].update(js_min_count=count, js_max_count=count)
         for name, field, ceiling in (
             ("NAKAMA_RT_MAX_BYTES", "max_message_size_bytes", 8388608),
             ("NAKAMA_RT_QUEUE", "outgoing_queue_size", 65535),

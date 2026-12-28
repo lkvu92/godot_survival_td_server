@@ -246,9 +246,46 @@ def maintenance(state, enabled):
         marker.unlink(missing_ok=True)
 
 
+def check_data_links(base, env):
+    """Use disposable Compose jobs. No writer startup or credential arguments."""
+    direct = str(env.get("POSTGRES_DIRECT_PORT", "5432"))
+    if not direct.isascii() or not direct.isdecimal() or len(direct) > 5 or not 1 <= int(direct) <= 65535:
+        raise OperatorError("Invalid POSTGRES_DIRECT_PORT")
+    pg = """import psycopg
+with psycopg.connect(connect_timeout=4, autocommit=True, tcp_user_timeout=5000) as conn:
+    if conn.execute('SELECT 1').fetchone() != (1,):
+        raise RuntimeError('Database probe failed')
+"""
+    redis = """import sys, os
+sys.path.insert(0, '/app')
+from redis_leader import RedisClient
+client = RedisClient(os.environ['REDIS_ADDR'], os.environ['REDIS_PASSWORD'],
+                     username=os.environ.get('WORKER_REDIS_USERNAME') or '')
+if client.command('PING') != 'PONG':
+    raise RuntimeError('Redis probe failed')
+"""
+    failed = []
+    for label, options, service, source in (
+        ("PostgreSQL", ["-e", "PGPORT=" + direct], "readiness", pg),
+        ("PgBouncer", [], "readiness", pg),
+        ("Redis", [], "sweep-worker", redis),
+    ):
+        cmd = base + ["run", "--rm", "--no-deps", "-T", "--entrypoint", "python",
+                      *options, service, "-B", "-c", source]
+        try:
+            subprocess.run(cmd, check=True, capture_output=True, timeout=45, cwd=ROOT)
+        except (OSError, subprocess.SubprocessError):
+            failed.append(label)
+        else:
+            print("[OK] Container probe " + label)
+    if failed:
+        raise OperatorError("Container probes failed for " + ", ".join(failed)
+                            + ". Check images, routing, ACL, port and service credentials.")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["render", "preflight", "migrate", "start", "workers-start", "stop", "status", "logs", "drain", "resume", "hold", "release-hold"])
+    parser.add_argument("action", choices=["render", "preflight", "check-links", "migrate", "start", "workers-start", "stop", "status", "logs", "drain", "resume", "hold", "release-hold"])
     parser.add_argument("--env-file", type=Path, default=ROOT / ".env.node")
     parser.add_argument("--project-name", default="ttl-node")
     parser.add_argument("--state-dir", type=Path, default=None)
@@ -285,6 +322,9 @@ def main(argv=None):
         # Explicit operator-requested inspection, never echo resolved config.
         return subprocess.call(base + (["ps"] if args.action == "status" else ["logs", "--tail", "100"]), cwd=ROOT)
     doc, env = load_config(base, args.develop) if args.develop else load_config(base)
+    if args.action == "check-links":
+        check_data_links(base, env)
+        return 0
     if args.action in ["preflight", "start"]:
         run(["node", str(ROOT / "verify_runtime.cjs")])
     if args.action in ["render", "preflight"]:
