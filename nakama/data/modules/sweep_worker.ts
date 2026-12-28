@@ -50,11 +50,11 @@ const rpcSweepTick: nkruntime.RpcFunction = (ctx, logger, nk, _payload) => {
                 runtime=mailCombatRuntime(characterRuntime(nk,scope),job.user_id);
                 const candidate=Object.assign({},ctx,{userId:job.user_id});
                 const admitted=typeof economyScopeAdmission==='function'?economyScopeAdmission(candidate,runtime):null;
-                session=withActiveAccount(nk,job.user_id,()=>withServerRequest(nk,scope!,()=>sweepProcess(runtime,job.user_id,logger,Date.now(),4,null,admitted?admitted.context:candidate)));
+                session=withActiveAccount(nk,job.user_id,()=>withServerRequest(nk,scope!,()=>sweepProcess(runtime,job.user_id,logger,Date.now(),10,null,admitted?admitted.context:candidate)));
             } else {
                 const candidate=Object.assign({},ctx,{userId:job.user_id});
                 const admitted=typeof economyScopeAdmission==='function'?economyScopeAdmission(candidate,nk):null;
-                session=withActiveAccount(nk,job.user_id,()=>sweepProcess(mailCombatRuntime(nk,job.user_id),job.user_id,logger,Date.now(),4,null,admitted?admitted.context:candidate));
+                session=withActiveAccount(nk,job.user_id,()=>sweepProcess(mailCombatRuntime(nk,job.user_id),job.user_id,logger,Date.now(),10,null,admitted?admitted.context:candidate));
             }
             nk.sqlExec(`DELETE FROM sweep_worker_claims WHERE user_id=$1::UUID AND storage_key=$2 AND lease_id=$3`,[job.user_id,job.storage_key,lease]);
             processed++;

@@ -24,13 +24,13 @@ def run(
     guard,
     *,
     apply=False,
-    retention_days=60,
+    retention_days=30,
     after=None,
     max_days=1,
     prune_compacted_members=False,
     member_grace_days=7,
 ):
-    if retention_days < 60 or not db.autocommit or not 1 <= max_days <= 14 or member_grace_days < 7:
+    if retention_days < 30 or not db.autocommit or not 1 <= max_days <= 14 or member_grace_days < 7:
         raise ValueError("retention or transaction mode")
     if max_days == 1 and not prune_compacted_members:
         return _run_single(
@@ -85,7 +85,7 @@ def _run_single(
     guard,
     *,
     apply=False,
-    retention_days=60,
+    retention_days=30,
     after=None,
     prune_compacted_members=False,
     member_grace_days=7,
@@ -168,7 +168,7 @@ def _run_single(
                 (retired_ttl_days,),
             ).fetchall()
             result["dropped_retired_key_partitions"] = [r["dropped_partition"] for r in dropped]
-        telemetry_ttl_days = max(30, int(os.environ.get("C277_TELEMETRY_TTL_DAYS", "90")))
+        telemetry_ttl_days = max(14, int(os.environ.get("C277_TELEMETRY_TTL_DAYS", "30")))
         if db.execute(
             "SELECT to_regprocedure('log_economy.drop_expired_telemetry_months(integer)') IS NOT NULL AS ok"
         ).fetchone()["ok"]:
@@ -206,7 +206,7 @@ def main():
             bucket,
             Guard(),
             apply=os.getenv("C277_RETIRE_ATTRIBUTION") == "1",
-            retention_days=int(os.getenv("C277_RETENTION_DAYS", "60")),
+            retention_days=int(os.getenv("C277_RETENTION_DAYS", "30")),
             after=os.getenv("C277_AFTER_DAY") or None,
             max_days=int(os.getenv("C277_RETENTION_MAX_DAYS_PER_RUN", "1")),
             prune_compacted_members=os.getenv("C277_PRUNE_COMPACTED_MEMBERS") == "1",

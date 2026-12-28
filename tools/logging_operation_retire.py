@@ -7,7 +7,7 @@ from logging_cold_archive_worker import _fetch_rows, _encode_parquet
 from logging_regulatory_export_worker import _read_s3_parquet_rows
 
 
-def retire_operation_day(conn, client, bucket, day, *, retire_attribution=False, retention_days=60):
+def retire_operation_day(conn, client, bucket, day, *, retire_attribution=False, retention_days=30):
     with conn.transaction():
         conn.execute("SET LOCAL lock_timeout='2s'")
         conn.execute("LOCK TABLE log_economy.resource_retention_hold IN SHARE MODE")
@@ -58,21 +58,39 @@ def retire_operation_day(conn, client, bucket, day, *, retire_attribution=False,
             from logging_attribution_archive import prepare, retire_batches
             details = prepare(conn, client, bucket, day, by_id, retention_days)
             removed = retire_batches(conn, details, by_id, retention_days)
+        has_v4 = conn.execute(
+            "SELECT to_regclass('log_economy.v_resource_operation_decoded') IS NOT NULL AS ok"
+        ).fetchone()['ok']
         # Recheck each complete row as part of DELETE. A concurrent change rolls back the day.
         for row in source:
             if row['operation_id'] in details:
                 continue
             try:
                 with conn.transaction():
-                    gone = conn.execute("""
-                        DELETE FROM log_economy.resource_operation o WHERE operation_id=%s
-                        AND user_id=%s AND scope=%s AND source=%s AND ref_id=%s AND op_date=%s
-                        AND created_at=%s AND ledger_entry_count IS NOT DISTINCT FROM %s
-                        AND request_hash=%s AND command_hash IS NOT DISTINCT FROM %s AND result=%s::jsonb
-                        AND created_at < current_timestamp - interval '14 days'
-                        RETURNING operation_id
-                    """, tuple(row[k] for k in ('operation_id','user_id','scope','source','ref_id','op_date',
-                             'created_at','ledger_entry_count','request_hash','command_hash','result_json'))).fetchone()
+                    if has_v4:
+                        gone = conn.execute("""
+                            DELETE FROM log_economy.resource_operation o
+                            USING log_economy.v_resource_operation_decoded vd
+                            WHERE o.operation_id = vd.operation_id
+                              AND o.operation_id=%s
+                              AND o.user_id=%s AND vd.scope=%s AND vd.source=%s AND o.ref_id=%s AND o.op_date=%s
+                              AND o.created_at=%s AND o.ledger_entry_count IS NOT DISTINCT FROM %s
+                              AND o.request_hash=%s AND o.command_hash IS NOT DISTINCT FROM %s
+                              AND vd.result_decoded=%s::jsonb
+                              AND o.created_at < current_timestamp - interval '14 days'
+                            RETURNING o.operation_id
+                        """, tuple(row[k] for k in ('operation_id','user_id','scope','source','ref_id','op_date',
+                                 'created_at','ledger_entry_count','request_hash','command_hash','result_json'))).fetchone()
+                    else:
+                        gone = conn.execute("""
+                            DELETE FROM log_economy.resource_operation o WHERE operation_id=%s
+                            AND user_id=%s AND scope=%s AND source=%s AND ref_id=%s AND op_date=%s
+                            AND created_at=%s AND ledger_entry_count IS NOT DISTINCT FROM %s
+                            AND request_hash=%s AND command_hash IS NOT DISTINCT FROM %s AND result=%s::jsonb
+                            AND created_at < current_timestamp - interval '14 days'
+                            RETURNING operation_id
+                        """, tuple(row[k] for k in ('operation_id','user_id','scope','source','ref_id','op_date',
+                                 'created_at','ledger_entry_count','request_hash','command_hash','result_json'))).fetchone()
                     if not gone:
                         raise ValueError('OPERATION_CHANGED_OR_TOO_RECENT')
                 removed+=1

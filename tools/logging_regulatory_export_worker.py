@@ -47,7 +47,7 @@ def _collect_identity_kyc(conn, user_id: str, scope: str):
     chars = []
     if _table_exists(conn, 'public.player_characters'):
         chars = conn.execute("""
-            SELECT server_id, generation, character_name, created_at, last_entered_at
+            SELECT server_id, generation, status, created_at, last_entered_at
             FROM public.player_characters WHERE account_id = %s::uuid ORDER BY created_at
         """, (user_id,)).fetchall()
     storage_rows = conn.execute("""
@@ -59,7 +59,7 @@ def _collect_identity_kyc(conn, user_id: str, scope: str):
     deletions = []
     if _table_exists(conn, 'public.account_identity_deletions'):
         deletions = conn.execute("""
-            SELECT status, reason, soft_deleted_at, restore_until, created_at
+            SELECT status, hold, soft_deleted_at, restore_until, archived_at, created_at
             FROM public.account_identity_deletions WHERE user_id = %s::uuid ORDER BY created_at DESC
         """, (user_id,)).fetchall()
     payload = {
@@ -244,7 +244,7 @@ def _collect_payments(conn, user_id: str, from_date, to_date):
                    p.tax_amount::text AS tax_amount, p.source AS payment_source
             FROM public.monetization_purchase_orders o
             LEFT JOIN public.payment_financial_records p ON p.purchase_order_id = o.id
-            WHERE o.user_id = %s::uuid
+            WHERE o.user_id::text = %s
               AND (o.created_at AT TIME ZONE 'UTC')::date BETWEEN %s AND %s
             ORDER BY o.created_at, o.id
         """, (user_id, from_date, to_date)).fetchall()

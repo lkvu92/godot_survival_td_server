@@ -104,7 +104,7 @@ def prepare(conn, client, bucket, day, operations, retention_days):
     """Called inside the operation worker transaction after verifying the operation day."""
     if not conn.execute(
         """SELECT %s::date < (now() at time zone 'UTC')::date - %s AS ready""",
-        (day, max(60, retention_days)),
+        (day, max(30, retention_days)),
     ).fetchone()["ready"]:
         return {}
     rows = conn.execute(
@@ -162,20 +162,40 @@ def retire_batches(conn, details, operations, retention_days, *, restricted=Fals
     """Keep the day transaction atomic. Bisect FK conflicts without committing a partial pair."""
     from psycopg.errors import ForeignKeyViolation
 
+    has_v4_decoded = conn.execute(
+        "SELECT to_regclass('log_economy.v_resource_operation_decoded') IS NOT NULL AS ok"
+    ).fetchone()["ok"]
+    has_v4_retired = conn.execute(
+        "SELECT to_regclass('log_economy.retired_operation_v4') IS NOT NULL AS ok"
+    ).fetchone()["ok"]
+
     def remove(ids):
         try:
             with conn.transaction():
                 table = "log_economy.lock_retirement_batch(%s)" if restricted else "log_economy.resource_operation"
                 locking = "" if restricted else "FOR UPDATE OF o"
-                query = f"""
-                    SELECT o.operation_id,o.user_id::text,o.scope,o.source,o.ref_id,o.op_date,
-                           o.created_at,o.ledger_entry_count,o.request_hash,o.command_hash,o.result::text result_json
-                    FROM {table} o
-                    WHERE o.operation_id=ANY(%s) AND o.created_at<current_timestamp-%s*interval '1 day'
-                    AND NOT EXISTS (SELECT FROM log_economy.profile_command_receipt r
-                                    WHERE r.operation_id=o.operation_id)
-                    ORDER BY o.operation_id {locking}"""
-                params = (ids, max(60, retention_days))
+                if has_v4_decoded:
+                    query = f"""
+                        SELECT o.operation_id,o.user_id::text,COALESCE(vd.scope,o.scope) AS scope,
+                               COALESCE(vd.source,o.source) AS source,o.ref_id,o.op_date,
+                               o.created_at,o.ledger_entry_count,o.request_hash,o.command_hash,
+                               COALESCE(vd.result_decoded,o.result)::text AS result_json
+                        FROM {table} o
+                        LEFT JOIN log_economy.v_resource_operation_decoded vd ON vd.operation_id=o.operation_id
+                        WHERE o.operation_id=ANY(%s) AND o.created_at<current_timestamp-%s*interval '1 day'
+                        AND NOT EXISTS (SELECT FROM log_economy.profile_command_receipt r
+                                        WHERE r.operation_id=o.operation_id)
+                        ORDER BY o.operation_id {locking}"""
+                else:
+                    query = f"""
+                        SELECT o.operation_id,o.user_id::text,o.scope,o.source,o.ref_id,o.op_date,
+                               o.created_at,o.ledger_entry_count,o.request_hash,o.command_hash,o.result::text result_json
+                        FROM {table} o
+                        WHERE o.operation_id=ANY(%s) AND o.created_at<current_timestamp-%s*interval '1 day'
+                        AND NOT EXISTS (SELECT FROM log_economy.profile_command_receipt r
+                                        WHERE r.operation_id=o.operation_id)
+                        ORDER BY o.operation_id {locking}"""
+                params = (ids, max(30, retention_days))
                 if restricted:
                     params = (ids, *params)
                 locked = conn.execute(query,params).fetchall()
@@ -198,17 +218,35 @@ def retire_batches(conn, details, operations, retention_days, *, restricted=Fals
                 ).rowcount
                 if count != len(keys):
                     raise ValueError("OPERATION_CHANGED")
-                marked = conn.execute(
-                    """SELECT operation_id,request_hash,command_hash
-                    FROM log_economy.retired_operation_key WHERE operation_id=ANY(%s)""",
-                    (keys,),
-                ).fetchall()
-                if len(marked) != count or any(
-                    any(
-                        row[k] != operations[row["operation_id"]][k]
-                        for k in ("request_hash", "command_hash")
-                    )
-                    for row in marked
+                marked_by_id = {
+                    row["operation_id"]: (row["request_hash"], row["command_hash"])
+                    for row in conn.execute(
+                        """SELECT operation_id,request_hash,command_hash
+                        FROM log_economy.retired_operation_key WHERE operation_id=ANY(%s)""",
+                        (keys,),
+                    ).fetchall()
+                }
+                if has_v4_retired and len(marked_by_id) < count:
+                    missing = [k for k in keys if k not in marked_by_id]
+                    v4_rows = conn.execute(
+                        """SELECT k.op_id AS operation_id,
+                                  encode(substring(r.packed from 1 for 32), 'hex') AS request_hash,
+                                  CASE WHEN octet_length(r.packed) = 64
+                                       THEN encode(substring(r.packed from 33 for 32), 'hex')
+                                  END AS command_hash
+                           FROM unnest(%s::text[]) AS k(op_id)
+                           JOIN LATERAL (
+                             SELECT packed FROM log_economy.retired_operation_v4
+                              WHERE op_hash = sha256(convert_to(k.op_id, 'UTF8'))
+                              ORDER BY retired_month DESC LIMIT 1
+                           ) r ON TRUE""",
+                        (missing,),
+                    ).fetchall()
+                    for row in v4_rows:
+                        marked_by_id[row["operation_id"]] = (row["request_hash"], row["command_hash"])
+                if len(marked_by_id) != count or any(
+                    marked_by_id.get(op_id) != (operations[op_id]["request_hash"], operations[op_id]["command_hash"])
+                    for op_id in keys
                 ):
                     raise ValueError("ATTRIBUTION_TOMBSTONE_MISSING")
                 return count

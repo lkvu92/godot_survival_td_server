@@ -24,7 +24,7 @@ from logging_ledger_retention_preview import RetentionBlocked, preview
 
 def retire_eligible(connection, cutoff, store, prefix, *, max_bytes=64 * 1024 * 1024,
                     hold_days=(), apply=False, retired_by='c277_retire_cli', backup_directory=None,
-                    min_retention_days=60):
+                    min_retention_days=30):
     if min_retention_days < 14:
         raise ExportError('retention_minimum_age')
     if apply:
@@ -83,7 +83,7 @@ def main():
     parser.add_argument('--max-bytes', type=int, default=64 * 1024 * 1024)
     parser.add_argument('--backup-directory', type=Path, help='Required for apply; retain verified binary week backups')
     parser.add_argument('--apply', action='store_true', help='Actually retire & drop verified eligible partitions')
-    parser.add_argument('--min-retention-days', type=int, default=60, help='Minimum hot retention days (>= 14)')
+    parser.add_argument('--min-retention-days', type=int, default=30, help='Minimum hot retention days (>= 14)')
     parser.add_argument('--retired-by', default='c277_retire_cli')
     args = parser.parse_args()
 

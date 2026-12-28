@@ -11114,13 +11114,22 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
   const repairWrites = [];
   const ledgerWrites = [];
   let importedScope = "";
+  let dbNowEpoch = -1;
   if (((_c = ctx.env) == null ? void 0 : _c.LOG_ECONOMY_ENABLED) === "true" && ctx.userId) {
     const character = characterContext(nk);
     if (!character && ((_d = ctx.env) == null ? void 0 : _d.MULTI_SERVER_ENABLED) === "true" || character && character.accountId !== ctx.userId)
       return economyProfileError(Error("ECONOMY_SCOPE_REQUIRED"));
     const scope = character ? character.serverId + ":g" + character.generation : "legacy";
-    if (nk.sqlQuery("SELECT 1 FROM log_economy.resource_profile_scope WHERE user_id=$1::uuid AND scope=$2", [ctx.userId, scope]).length)
-      importedScope = scope;
+    const scopeRows = nk.sqlQuery(
+      "SELECT EXTRACT(EPOCH FROM NOW())::BIGINT AS now, EXISTS(SELECT 1 FROM log_economy.resource_profile_scope WHERE user_id=$1::uuid AND scope=$2) AS imported",
+      [ctx.userId, scope]
+    );
+    if (scopeRows.length > 0) {
+      dbNowEpoch = Number(scopeRows[0].now || 0);
+      if (scopeRows[0].imported === true || scopeRows[0].imported === "t" || scopeRows[0].imported === 1) {
+        importedScope = scope;
+      }
+    }
   }
   const durableRun = Boolean((_e = activeRunObject == null ? void 0 : activeRunObject.value) == null ? void 0 : _e.match_session_id);
   if (campaignRecoveryRunId) result.campaign_recovery_run_id = campaignRecoveryRunId;
@@ -11213,8 +11222,11 @@ const loadPlayerProfile = (ctx, logger, nk, payload) => {
   if (result.profile && typeof result.profile === "object" && Object.keys(result.profile).length > 0) {
     cultivationEnsureProfile(nk, result.profile, freshLogin && !!profileObject);
     cultivationEnsurePreview(nk, result.profile);
-    const nowRows = nk.sqlQuery("SELECT EXTRACT(EPOCH FROM NOW())::BIGINT AS now", []);
-    const realNow = Number(nowRows.length > 0 ? nowRows[0].now : 0);
+    let realNow = dbNowEpoch;
+    if (realNow < 0) {
+      const nowRows = nk.sqlQuery("SELECT EXTRACT(EPOCH FROM NOW())::BIGINT AS now", []);
+      realNow = Number(nowRows.length > 0 ? nowRows[0].now : 0);
+    }
     const now = Math.floor(sweepStaminaTime(result.profile, realNow * 1e3) / 1e3);
     const staminaRules = staminaConfig(nk);
     const interval = staminaRules.stamina_regen_interval_sec, amount = staminaRules.stamina_regen_amount;
@@ -32103,6 +32115,7 @@ function sweepWrite(nk, userId, s, full, ctx) {
     );
     if (bounty) writes.push(bounty);
   }
+  s.bountyRounds = 0;
   if (s.towerDirty && s.t) writes.push({ collection: "player_trial_tower", key: "main", userId, value: s.tower, version: s.t.version, permissionRead: 0, permissionWrite: 0 });
   const staminaSpent = Math.max(0, Math.floor(Number(s.sweepStaminaSpent || 0)));
   s.sweepStaminaSpent = 0;
@@ -32268,12 +32281,16 @@ function sweepNotify(nk, userId, session, logger) {
     if (logger) logger.warn("Sweep notification deferred");
   }
 }
-function sweepProcess(nk, userId, logger, nowMs = Date.now(), limit = 4, atomicState = null, ctx) {
+function sweepProcess(nk, userId, logger, nowMs = Date.now(), limit = 10, atomicState = null, ctx) {
   var _a, _b;
   let regenCap;
-  for (let index = 0; index < (atomicState ? 100 : Math.min(8, Math.max(1, limit))); index++) {
-    const s = atomicState || sweepRead(nk, userId, nowMs), session = s.profile.sweep;
-    if (!sweepActive(s.profile) || session.status === "blocked") return session || null;
+  const s = atomicState || sweepRead(nk, userId, nowMs);
+  const maxRounds = atomicState ? 100 : Math.min(10, Math.max(1, limit));
+  let roundsMutated = 0, statusOnlyMutated = false;
+  for (let index = 0; index < maxRounds; index++) {
+    if (index > 0 && !atomicState) sweepRefreshStamina(nk, s.profile, nowMs);
+    const session = s.profile.sweep;
+    if (!sweepActive(s.profile) || session.status === "blocked") break;
     const cutoff = atomicState ? Infinity : session.cancel_at_ms === void 0 ? nowMs : Math.min(nowMs, session.cancel_at_ms);
     if (session.next_due_at_ms > cutoff || session.completed_rounds >= session.total_rounds) {
       if (session.cancel_at_ms !== void 0 || session.completed_rounds >= session.total_rounds) {
@@ -32284,9 +32301,9 @@ function sweepProcess(nk, userId, logger, nowMs = Date.now(), limit = 4, atomicS
         session.state_version++;
         delete s.profile.activity;
         sweepRefreshStamina(nk, s.profile, nowMs);
-        if (!atomicState) sweepWrite(nk, userId, s, false, ctx);
+        statusOnlyMutated = true;
       }
-      return session;
+      break;
     }
     const towerMode = session.sweep_type === "tower", ticket = towerMode ? TOWER_SWEEP_TICKET : SWEEP_TICKET;
     const defaultCampaignCost = session.level_id === "legend" ? 3 : session.level_id === "epic" ? 2 : 1;
@@ -32369,13 +32386,18 @@ function sweepProcess(nk, userId, logger, nowMs = Date.now(), limit = 4, atomicS
     }
     if (!sweepActive(s.profile)) sweepRefreshStamina(nk, s.profile, nowMs);
     s.inventory.items = items;
-    if (!atomicState) {
+    roundsMutated++;
+    if (!sweepActive(s.profile)) break;
+  }
+  if (!atomicState) {
+    if (roundsMutated > 0) {
       sweepWrite(nk, userId, s, true, ctx);
       sweepNotify(nk, userId, s.profile.sweep, logger);
+    } else if (statusOnlyMutated) {
+      sweepWrite(nk, userId, s, false, ctx);
     }
-    if (!sweepActive(s.profile)) return session;
   }
-  return sweepRead(nk, userId, nowMs).profile.sweep;
+  return s.profile.sweep || null;
 }
 function sweepInstantQuote(session, now = Date.now()) {
   const remaining = session && session.status === "running" ? Math.max(0, session.total_rounds - Math.max(session.completed_rounds, Math.floor((now - session.started_at_ms) / session.config_snapshot.round_duration_ms))) : 0;
@@ -32461,7 +32483,7 @@ const startSweep = sweepRpc((ctx, _logger, nk, req) => {
   return sweepResponse(s);
 });
 const getSweepStatus = sweepRpc((ctx, logger, nk) => {
-  sweepProcess(nk, ctx.userId, logger, Date.now(), 4, null, ctx);
+  sweepProcess(nk, ctx.userId, logger, Date.now(), 10, null, ctx);
   return sweepResponse(sweepRead(nk, ctx.userId));
 });
 const cancelSweep = sweepRpc((ctx, logger, nk, req) => {
@@ -32484,7 +32506,7 @@ const cancelSweep = sweepRpc((ctx, logger, nk, req) => {
     session.state_version++;
     sweepWrite(nk, ctx.userId, s, false, ctx);
   }
-  sweepProcess(nk, ctx.userId, logger, Date.now(), 4, null, ctx);
+  sweepProcess(nk, ctx.userId, logger, Date.now(), 10, null, ctx);
   return sweepResponse(sweepRead(nk, ctx.userId));
 });
 function sweepFinishVersionConflict(error) {
@@ -32566,11 +32588,11 @@ const rpcSweepTick = (ctx, logger, nk, _payload) => {
         runtime = mailCombatRuntime(characterRuntime(nk, scope), job.user_id);
         const candidate = Object.assign({}, ctx, { userId: job.user_id });
         const admitted = typeof economyScopeAdmission === "function" ? economyScopeAdmission(candidate, runtime) : null;
-        session = withActiveAccount(nk, job.user_id, () => withServerRequest(nk, scope, () => sweepProcess(runtime, job.user_id, logger, Date.now(), 4, null, admitted ? admitted.context : candidate)));
+        session = withActiveAccount(nk, job.user_id, () => withServerRequest(nk, scope, () => sweepProcess(runtime, job.user_id, logger, Date.now(), 10, null, admitted ? admitted.context : candidate)));
       } else {
         const candidate = Object.assign({}, ctx, { userId: job.user_id });
         const admitted = typeof economyScopeAdmission === "function" ? economyScopeAdmission(candidate, nk) : null;
-        session = withActiveAccount(nk, job.user_id, () => sweepProcess(mailCombatRuntime(nk, job.user_id), job.user_id, logger, Date.now(), 4, null, admitted ? admitted.context : candidate));
+        session = withActiveAccount(nk, job.user_id, () => sweepProcess(mailCombatRuntime(nk, job.user_id), job.user_id, logger, Date.now(), 10, null, admitted ? admitted.context : candidate));
       }
       nk.sqlExec(`DELETE FROM sweep_worker_claims WHERE user_id=$1::UUID AND storage_key=$2 AND lease_id=$3`, [job.user_id, job.storage_key, lease]);
       processed++;

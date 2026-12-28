@@ -232,7 +232,7 @@ def run_pass(config, force_maintenance: bool = False):
                         if retention_conn.execute(
                             "SELECT to_regprocedure('log_economy.drop_expired_telemetry_months(integer)') IS NOT NULL AS ok"
                         ).fetchone()['ok']:
-                            telemetry_ttl_days=max(30,int(env.get('C277_TELEMETRY_TTL_DAYS','90')))
+                            telemetry_ttl_days=max(14,int(env.get('C277_TELEMETRY_TTL_DAYS','30')))
                             dropped_telemetry=[r['dropped_partition'] for r in retention_conn.execute(
                                 'SELECT dropped_partition FROM log_economy.drop_expired_telemetry_months(%s::int)',
                                 (telemetry_ttl_days,)).fetchall()]

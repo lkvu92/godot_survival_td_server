@@ -1,5 +1,5 @@
 {
-  "started_at": "2026-12-28T07:14:50.326788+00:00",
+  "started_at": "2026-12-28T08:15:29.517302+00:00",
   "server_id_tested": "s0001",
   "steps": {
     "postgres_start": "OK",
@@ -43,15 +43,15 @@
           "changed": 0
         },
         "functions": {
-          "ref": 252,
-          "target": 252,
+          "ref": 256,
+          "target": 256,
           "missing": 0,
           "extra": 0,
           "changed": 0
         },
         "triggers": {
-          "ref": 50,
-          "target": 50,
+          "ref": 51,
+          "target": 51,
           "missing": 0,
           "extra": 0,
           "changed": 0
@@ -94,7 +94,7 @@
         "scope": "s0001:g1",
         "status": "disabled",
         "server_id": "s0001",
-        "anchor_utc": "2026-12-28T07:16:33.336084+00:00",
+        "anchor_utc": "2026-12-28T08:17:02.637417+00:00",
         "generation": 1,
         "anchor_vn_date": "2026-12-28",
         "weekly_period_id": null,
@@ -106,7 +106,7 @@
         "scope": "s0001:g1",
         "status": "open",
         "server_id": "s0001",
-        "anchor_utc": "2026-12-28T07:16:33.38651+00:00",
+        "anchor_utc": "2026-12-28T08:17:02.679235+00:00",
         "generation": 1,
         "anchor_vn_date": "2026-12-28",
         "weekly_period_id": 1798416000,
@@ -126,7 +126,7 @@
         "status": "open",
         "generation": 1,
         "config_version": 1,
-        "opens_at": "2026-12-28T07:16:33.336084+00:00"
+        "opens_at": "2026-12-28T08:17:02.637417+00:00"
       },
       "leaderboards": [
         "s0001:g1:best_wave",
@@ -239,5 +239,5 @@
     }
   },
   "ok": true,
-  "finished_at": "2026-12-28T07:16:36.042690+00:00"
+  "finished_at": "2026-12-28T08:17:05.088599+00:00"
 }

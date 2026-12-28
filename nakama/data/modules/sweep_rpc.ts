@@ -214,6 +214,7 @@ function sweepWrite(nk:nkruntime.Nakama,userId:string,s:any,full:boolean,ctx?:nk
             session.stage_id, session.level_id, s.bountyRounds);
         if (bounty) writes.push(bounty);
     }
+    s.bountyRounds = 0;
     if(s.towerDirty&&s.t)writes.push({collection:'player_trial_tower',key:'main',userId,value:s.tower,version:s.t.version,permissionRead:0,permissionWrite:0});
     const staminaSpent=Math.max(0,Math.floor(Number(s.sweepStaminaSpent||0)));
     s.sweepStaminaSpent=0;
@@ -348,14 +349,24 @@ function sweepNotify(nk:nkruntime.Nakama,userId:string,session:any,logger:nkrunt
     }
 }
 
-function sweepProcess(nk:nkruntime.Nakama,userId:string,logger:nkruntime.Logger,nowMs:number=Date.now(),limit:number=4,atomicState:any=null,ctx?:nkruntime.Context):any {
+function sweepProcess(nk:nkruntime.Nakama,userId:string,logger:nkruntime.Logger,nowMs:number=Date.now(),limit:number=10,atomicState:any=null,ctx?:nkruntime.Context):any {
     let regenCap: number | undefined;
-    for(let index=0;index<(atomicState?100:Math.min(8,Math.max(1,limit)));index++) {
-        const s=atomicState||sweepRead(nk,userId,nowMs),session=s.profile.sweep;if(!sweepActive(s.profile)||session.status==='blocked')return session||null;
+    const s=atomicState||sweepRead(nk,userId,nowMs);
+    const maxRounds=atomicState?100:Math.min(10,Math.max(1,limit));
+    let roundsMutated=0,statusOnlyMutated=false;
+    for(let index=0;index<maxRounds;index++) {
+        if(index>0&&!atomicState)sweepRefreshStamina(nk,s.profile,nowMs);
+        const session=s.profile.sweep;if(!sweepActive(s.profile)||session.status==='blocked')break;
         const cutoff=atomicState?Infinity:(session.cancel_at_ms===undefined?nowMs:Math.min(nowMs,session.cancel_at_ms));
         if(session.next_due_at_ms>cutoff||session.completed_rounds>=session.total_rounds) {
-            if(session.cancel_at_ms!==undefined||session.completed_rounds>=session.total_rounds){session.status=session.cancel_at_ms!==undefined?'cancelled':'completed';session.reserved_tickets=0;session.reserved_stamina=0;session.reserved_entries=0;session.state_version++;delete s.profile.activity;sweepRefreshStamina(nk,s.profile,nowMs);if(!atomicState)sweepWrite(nk,userId,s,false,ctx);}
-            return session;
+            if(session.cancel_at_ms!==undefined||session.completed_rounds>=session.total_rounds){
+                session.status=session.cancel_at_ms!==undefined?'cancelled':'completed';
+                session.reserved_tickets=0;session.reserved_stamina=0;session.reserved_entries=0;
+                session.state_version++;delete s.profile.activity;
+                sweepRefreshStamina(nk,s.profile,nowMs);
+                statusOnlyMutated=true;
+            }
+            break;
         }
         const towerMode=session.sweep_type==='tower',ticket=towerMode?TOWER_SWEEP_TICKET:SWEEP_TICKET;
         const defaultCampaignCost=session.level_id==='legend'?3:(session.level_id==='epic'?2:1);
@@ -406,13 +417,18 @@ function sweepProcess(nk:nkruntime.Nakama,userId:string,logger:nkruntime.Logger,
         if(session.completed_rounds===session.total_rounds||(session.cancel_at_ms!==undefined&&session.next_due_at_ms>session.cancel_at_ms)){session.status=session.cancel_at_ms!==undefined?'cancelled':'completed';session.reserved_tickets=0;session.reserved_stamina=0;session.reserved_entries=0;delete s.profile.activity;}
         if(!sweepActive(s.profile))sweepRefreshStamina(nk,s.profile,nowMs);
         s.inventory.items=items;
-        if(!atomicState){
+        roundsMutated++;
+        if(!sweepActive(s.profile))break;
+    }
+    if(!atomicState){
+        if(roundsMutated>0){
             sweepWrite(nk,userId,s,true,ctx);
             sweepNotify(nk,userId,s.profile.sweep,logger);
+        }else if(statusOnlyMutated){
+            sweepWrite(nk,userId,s,false,ctx);
         }
-        if(!sweepActive(s.profile))return session;
     }
-    return sweepRead(nk,userId,nowMs).profile.sweep;
+    return s.profile.sweep||null;
 }
 function sweepInstantQuote(session:any,now:number=Date.now()):any {
     const remaining=session&&session.status==='running'?Math.max(0,session.total_rounds-Math.max(session.completed_rounds,Math.floor((now-session.started_at_ms)/session.config_snapshot.round_duration_ms))):0;
@@ -472,7 +488,7 @@ const startSweep=sweepRpc((ctx:any,_logger:any,nk:any,req:any)=>{
     s.extraWrites=[sweepRequestReceiptWrite(receipt,fingerprint,{session_id:s.profile.sweep.session_id,created_at:now})];
     sweepWrite(nk,ctx.userId,s,false,ctx);return sweepResponse(s);
 });
-const getSweepStatus=sweepRpc((ctx:any,logger:any,nk:any)=>{sweepProcess(nk,ctx.userId,logger,Date.now(),4,null,ctx);return sweepResponse(sweepRead(nk,ctx.userId));});
+const getSweepStatus=sweepRpc((ctx:any,logger:any,nk:any)=>{sweepProcess(nk,ctx.userId,logger,Date.now(),10,null,ctx);return sweepResponse(sweepRead(nk,ctx.userId));});
 const cancelSweep=sweepRpc((ctx:any,logger:any,nk:any,req:any)=>{
     const s=sweepRead(nk,ctx.userId),session=s.profile.sweep;if(!session||session.session_id!==req.session_id)throw new Error('SESSION_NOT_FOUND');
     // A permanently invalid reward snapshot cannot be settled. Preserve every
@@ -481,7 +497,7 @@ const cancelSweep=sweepRpc((ctx:any,logger:any,nk:any,req:any)=>{
         session.cancel_at_ms=Date.now();session.status='cancelled';session.reserved_tickets=0;session.reserved_stamina=0;session.reserved_entries=0;session.state_version++;delete s.profile.activity;sweepWrite(nk,ctx.userId,s,false,ctx);return sweepResponse(s);
     }
     if(sweepActive(s.profile)&&session.cancel_at_ms===undefined){session.cancel_at_ms=Date.now();session.status='cancelling';session.state_version++;sweepWrite(nk,ctx.userId,s,false,ctx);}
-    sweepProcess(nk,ctx.userId,logger,Date.now(),4,null,ctx);return sweepResponse(sweepRead(nk,ctx.userId));
+    sweepProcess(nk,ctx.userId,logger,Date.now(),10,null,ctx);return sweepResponse(sweepRead(nk,ctx.userId));
 });
 
 function sweepFinishVersionConflict(error:unknown):boolean {

@@ -277,12 +277,12 @@ assert.equal(epicSession.session.reserved_stamina,6,'epic 3 rounds reserves 6 st
 now+=90000;process();
 assert.equal(profile().stamina,8,'1 epic sweep round deducts 2 stamina');
 assert.equal(profile().sweep.reserved_stamina,4);
-assert.deepEqual(recordedEvents.map(e=>({type:e.type,amount:e.amount})),[{type:'stamina_spent',amount:2}]);
+assert.deepEqual(recordedEvents.map(e=>({type:e.type,amount:e.amount})),[{type:'stamina_spent',amount:2},{type:'item_earned',amount:10}]);
 profile().resources.gems=20;
 const epicFinish=rpc('finishSweep',{session_id:epicSession.session.session_id,max_cost_gems:10});
 assert(epicFinish.success,JSON.stringify(epicFinish));
 assert.equal(profile().stamina,4,'3 epic rounds total deduct 6 stamina');
-assert.equal(recordedEvents.reduce((sum,e)=>sum+e.amount,0),6,'Huyền Thưởng stamina_spent totals 6 for 3 epic rounds');
+assert.equal(recordedEvents.filter(e=>e.type==='stamina_spent').reduce((sum,e)=>sum+e.amount,0),6,'Huyền Thưởng stamina_spent totals 6 for 3 epic rounds');
 
 reset();
 profile().stage_grades={'stage_1_1:normal':'S','stage_1_1:epic':'S','stage_1_1:legend':'S'};
@@ -294,15 +294,17 @@ assert.equal(legendSession.session.reserved_stamina,9,'legend 3 rounds reserves 
 const legendFinish=rpc('finishSweep',{session_id:legendSession.session.session_id,max_cost_gems:15});
 assert(legendFinish.success,JSON.stringify(legendFinish));
 assert.equal(profile().stamina,1,'3 legend rounds total deduct 9 stamina');
-assert.deepEqual(recordedEvents.map(e=>({type:e.type,amount:e.amount})),[{type:'stamina_spent',amount:9}]);
+assert.deepEqual(recordedEvents.filter(e=>e.type==='stamina_spent').map(e=>({type:e.type,amount:e.amount})),[{type:'stamina_spent',amount:9}]);
 
 // Atomic economy + eventProgress path (LOG_ECONOMY_ENABLED=true & LOG_EVENT_PROGRESS_ENABLED=true)
 reset();
 profile().stage_grades={'stage_1_1:legend':'S'};
 profile().stamina=10;profile().resources.gems=30;
 const committedEventTriggers=[];
+let economyCommits=0;
 c.economyProfileBegin=(_ctx,_nk,_source,_payload,_command)=>({scope:'legacy',requestId:'r',source:'sweep_transition',command:{},prior:null});
 c.economyProfileCommit=(_ctx,_nk,op,_v,nextProfile,_resp,_extras)=>{
+ economyCommits++;
  if(op.eventProgress)committedEventTriggers.push(...op.eventProgress);
  row('player_profiles','main',nextProfile);
  return JSON.stringify({success:true});
@@ -311,9 +313,14 @@ const logCtx={userId:'u',env:{LOG_ECONOMY_ENABLED:'true',LOG_EVENT_PROGRESS_ENAB
 const startLog=JSON.parse(fn('startSweep')(logCtx,logger,nk,JSON.stringify({stage_id:'stage_1_1',level_id:'legend',hero_id:'hero',rounds:2,request_id:'log_legend_'+(++sequence)})));
 assert(startLog.success,JSON.stringify(startLog));
 assert.equal(committedEventTriggers.length,0,'startSweep must not emit stamina_spent before rounds complete');
-const finishLog=JSON.parse(fn('finishSweep')(logCtx,logger,nk,JSON.stringify({session_id:startLog.session.session_id,max_cost_gems:10})));
-assert(finishLog.success,JSON.stringify(finishLog));
-assert.deepEqual(committedEventTriggers,[{type:'stamina_spent',amount:6,context:{stage_id:'stage_1_1',difficulty_id:'legend'}}]);
+economyCommits=0;
+now+=180000;
+fn('sweepProcess')(nk,'u',logger,now,10,null,logCtx);
+assert.equal(economyCommits,1,'Multiple due sweep rounds must batch into a single economyProfileCommit transaction');
+assert.deepEqual(committedEventTriggers,[
+ {type:'stamina_spent',amount:6,context:{stage_id:'stage_1_1',difficulty_id:'legend'}},
+ {type:'item_earned',amount:20,context:{item_id:'material'}},
+]);
 nk.sqlQuery=baseSql;
 console.log('PASS difficulty sweep stamina & Huyền Thưởng stamina_spent tracking: normal=1, epic=2, legend=3, atomic eventProgress');
 

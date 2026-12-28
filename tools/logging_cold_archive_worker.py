@@ -13,7 +13,7 @@ from psycopg.rows import dict_row
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-DATASETS = ('match_session', 'campaign_wave_observation', 'resource_operation')
+DATASETS = ('match_session', 'campaign_wave_observation', 'resource_operation', 'telemetry_event')
 
 SCHEMAS = {
     'match_session': pa.schema([
@@ -39,6 +39,12 @@ SCHEMAS = {
         ('created_at', pa.timestamp('us', tz='UTC')), ('ledger_entry_count', pa.int32()),
         ('request_hash', pa.string()), ('command_hash', pa.string()), ('result_json', pa.string()),
     ], metadata={b'dataset': b'resource_operation', b'schema_version': b'2'}),
+    'telemetry_event': pa.schema([
+        ('id', pa.int64()), ('event_time', pa.timestamp('us', tz='UTC')), ('event_month', pa.date32()),
+        ('event_name', pa.string()), ('user_id', pa.string()), ('server_id', pa.string()),
+        ('release_id', pa.string()), ('source', pa.string()), ('event_key', pa.string()),
+        ('props_json', pa.string()),
+    ], metadata={b'dataset': b'telemetry_event', b'schema_version': b'1'}),
 }
 
 
@@ -70,6 +76,19 @@ def _pending_days(conn, dataset: str, today_utc, max_days: int):
               AND NOT EXISTS (
                   SELECT 1 FROM log_economy.cold_archive_export e
                   WHERE e.dataset = 'campaign_wave_observation' AND e.op_date = (w.observed_at AT TIME ZONE 'UTC')::date
+              )
+            ORDER BY 1 LIMIT %s
+        """
+    elif dataset == 'telemetry_event':
+        if not conn.execute("SELECT to_regclass('log_economy.telemetry_event') IS NOT NULL AS ok").fetchone()['ok']:
+            return []
+        sql = """
+            SELECT DISTINCT (e.event_time AT TIME ZONE 'UTC')::date AS op_date
+            FROM log_economy.telemetry_event e
+            WHERE (e.event_time AT TIME ZONE 'UTC')::date < %s
+              AND NOT EXISTS (
+                  SELECT 1 FROM log_economy.cold_archive_export c
+                  WHERE c.dataset = 'telemetry_event' AND c.op_date = (e.event_time AT TIME ZONE 'UTC')::date
               )
             ORDER BY 1 LIMIT %s
         """
@@ -108,6 +127,14 @@ def _day_query(dataset):
             JOIN log_economy.match_session m ON m.match_id = w.match_id
             WHERE (w.observed_at AT TIME ZONE 'UTC')::date = %s
             ORDER BY w.observed_at, w.match_id, w.event_id
+        """
+    elif dataset == 'telemetry_event':
+        return """
+            SELECT e.id, e.event_time, e.event_month, e.event_name, e.user_id::text,
+                   e.server_id, e.release_id, e.source, e.event_key, e.props::text AS props_json
+            FROM log_economy.telemetry_event e
+            WHERE (e.event_time AT TIME ZONE 'UTC')::date = %s
+            ORDER BY e.event_time, e.id
         """
     else:
         return """
